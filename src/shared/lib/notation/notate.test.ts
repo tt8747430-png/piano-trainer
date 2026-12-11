@@ -78,7 +78,6 @@ describe('notate', () => {
         'restOn',
         undefined,
       ])
-      // A bar with notes, or a mark starting a bar, ends the run; a run of one is no multi-bar rest.
       expect(drawnOf([...notes, whole(62, 'D', 3)], [{}, { multiRest: 3 }, {}, {}, {}])).toEqual([
         undefined,
         'rest',
@@ -110,7 +109,6 @@ describe('notate', () => {
     expect(written(bar?.staves.staff0)).toEqual([72])
     expect(written(bar?.staves.staff1)).toEqual([43])
     expect(written(bar?.staves.treble)).toEqual([60])
-    // A single staff in the bass clef says so in every measure; the others keep their own.
     expect(bar?.clefs).toEqual({ staff1: 'bass' })
   })
 
@@ -261,7 +259,6 @@ describe('notate', () => {
     const score = notate(
       music(
         [
-          // A third voice's F♯ joins the chord starting with it, cut short where that chord ends.
           n(72, note('C'), 'rh', 0, 4 * B),
           n(69, note('A'), 'rh', 2 * B, B),
           n(66, note('F', 1), 'rh', 2 * B, 4 * B),
@@ -315,7 +312,6 @@ describe('notate', () => {
       slurStart: true as const,
       slurEnd: true as const,
     }
-    // A note from beat 2 to beat 4 is written as two tied quarters.
     const score = notate(music([n(72, note('C'), 'rh', beat, 2 * beat, { marks })]))
     const events = score.measures[0]?.staves.treble[0]?.events.filter((e) => e.kind === 'notes')
     expect(events?.map((event) => event.kind === 'notes' && event.marks)).toEqual([
@@ -394,7 +390,6 @@ describe('notate', () => {
       [{ count: 2, unit: 4 }, 2 * B],
       [{ count: 4, unit: 4 }, 4 * B],
     ])
-    // Its note from the bar's first beat: a dotted half, no rest before it.
     expect(score.measures[0]?.staves.treble.map((voice) => shape(voice.events))).toEqual([
       [['notes', 0, 3 * B]],
     ])
@@ -491,7 +486,6 @@ describe('notate a lead sheet (ADR 0114)', () => {
 
 describe('notate the words (ADR 0097)', () => {
   const sung = (text: string, hyphen = false, held = 0) => ({ text, hyphen, held })
-  /** Each voice's written notes' syllables in order, rests left out. */
   const verses = (score: ReturnType<typeof notate>, staff: StaffId) =>
     score.measures.flatMap((measure) =>
       (measure.staves[staff] ?? []).flatMap((voice) =>
@@ -550,7 +544,6 @@ describe('notate the words (ADR 0097)', () => {
       n(62, note('D'), 'rh', 2 * B, 2 * B),
     ]
     const score = notate(music(notes, OVER))
-    // Two voices on the treble: the upper sings, the lower under it is silent.
     expect(verses(score, 'treble')).toEqual([[sung('one')], null, null])
     expect(verses(score, 'staff0')).toEqual([null])
   })

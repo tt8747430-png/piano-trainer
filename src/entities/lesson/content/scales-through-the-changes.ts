@@ -1,11 +1,6 @@
 import { note } from '@/shared/lib/music'
 import type { Lesson } from '../model/types'
 
-/**
- * Jazz Lab's "A new approach to chord-scale theory" (each chord's scale written from one note, then a
- * few notes of it as a motif) and "The ultimate guide to cool chords" (chords from a mode, constant
- * structures).
- */
 const scalesThroughTheChanges: Lesson = {
   id: 'scales-through-the-changes',
   title: { en: 'Scales through the changes', ru: 'Гаммы сквозь гармонию' },

@@ -4,6 +4,8 @@ import { ContentError } from './content-error'
 import { testProgression, testSong } from '../testing/test-pieces'
 import {
   chartOf,
+  harmoniesOf,
+  harmonyChart,
   hasChartPlan,
   hasWrittenStaves,
   patternsOfPiece,
@@ -78,13 +80,11 @@ describe('stavesOf (ADR 0097)', () => {
 
 describe('the staff a piece’s lyrics are on (ADR 0097)', () => {
   const hands = { rh: 'C4/2 D4/2 | E4/4' }
-  /** What the upper staff's notes sing, in order. */
   const upper = (piece: Parameters<typeof chartOf>[0]) =>
     chartOf(piece)
       .sections.flatMap((section) => section.lines.flat())
       .flatMap((bar) => bar.hands?.rh ?? [])
       .flatMap((n) => n.lyrics?.[0]?.text ?? [])
-  /** What each single staff's notes sing, in order. */
   const sung = (piece: Parameters<typeof chartOf>[0]) =>
     stavesOf(piece).map(({ notes }) => notes.flatMap((n) => n.lyrics?.[0]?.text ?? []))
   const STAVES = [{ notes: 'G4/4 | A4/4' }, { notes: 'E4/4 | F4/4' }]
@@ -119,7 +119,6 @@ describe('the staff a piece’s lyrics are on (ADR 0097)', () => {
   })
 })
 
-/** A song of two sections, the second playing a pattern of its own. */
 const withSectionPattern = () => {
   const song = testSong(['C F'])
   const [verse] = song.sections
@@ -185,5 +184,40 @@ describe('hasWrittenStaves (A35)', () => {
   it('is a chart for a song whose piano plays its chords, a tune staff over it or not', () => {
     expect(hasWrittenStaves(testSong(['C G'], { staves: [{ notes: 'C5/4 D5/4' }] }))).toBe(false)
     expect(hasWrittenStaves(testProgression('ii:min:4 V:dom:4'))).toBe(false)
+  })
+})
+
+describe('harmonyChart', () => {
+  const song = testSong(['C G', 'F C'], {
+    harmonies: [
+      { id: 'turn', name: { en: 'Turn', ru: 'Оборот' }, sections: { 0: ['C@2-A7@2 G', 'F C'] } },
+      { id: 'short', name: { en: 'Short', ru: 'Короткий' }, sections: { 0: ['C', 'F C'] } },
+    ],
+  })
+  const written = chartOf(song)
+  const symbols = (id: string | null) =>
+    harmonyChart(song, written, id).sections[0]?.lines.map((line) =>
+      line.map((bar) => bar.chords.map(chordSymbol).join('-')),
+    )
+
+  it('lists a song’s chord versions', () => {
+    expect(harmoniesOf(song).map((each) => each.id)).toEqual(['turn', 'short'])
+    expect(harmoniesOf(testProgression('ii:min:4'))).toEqual([])
+  })
+
+  it('puts a chord version’s chords in its sections', () => {
+    expect(symbols('turn')).toEqual([
+      ['C-A7', 'G'],
+      ['F', 'C'],
+    ])
+  })
+
+  it('plays the written chords with none chosen or an unknown one', () => {
+    expect(harmonyChart(song, written, null)).toBe(written)
+    expect(harmonyChart(song, written, 'gone')).toBe(written)
+  })
+
+  it('refuses a chord version that changes the bars', () => {
+    expect(() => harmonyChart(song, written, 'short')).toThrow(ContentError)
   })
 })

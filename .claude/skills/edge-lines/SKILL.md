@@ -1,20 +1,20 @@
 ---
 name: edge-lines
-description: Use in piano-trainer on every screen or canvas board before a publish or port, and whenever the owner draws lines or boxes over a screenshot, says a card "feels wrong", spacing "feels too big" or "empty", things are "wrong aligned", or a page has "two focus points". Draws the screen's edges and gaps as the owner marks them, and judges grouping, cards, focus and floating actions by the laws of perception.
+description: Use in piano-trainer on every screen or canvas board before a publish or port, and whenever the owner draws lines or boxes over a screenshot, says a card "feels wrong", spacing "feels too big" or "empty", things are "wrong aligned", or a page has "two focus points".
 ---
 
 # Edge lines
 
 The owner checks a screen by drawing on it: lines down the left edges, across the tops, between blocks, boxes round
 what feels wrong. This skill does the same, measured, then names the law each mark breaks and fixes it the same turn
-(`owner-way`: fix what you notice). It runs with `seven-questions` and `scan-first`, never instead of them.
+(`owner-way`: fix what you notice). It runs with `seven-questions` (the seven and Scan first), never instead of them.
 
 The laws, their sources and what they ask here: [references/laws.md](references/laws.md). Read it once a session.
 
 ## 1. Draw the lines
 
 Shoot at the owner's own devices, never an invented size (owner, 2026-11-17: "why dont you take the real sizes of the
-devices that i gave you"): `phone` 402×874 (iPhone 17 Pro, the installed app), `phone-small` 393×852, `phone-side`
+devices that i gave you"): `phone` 402×874 (iPhone 17 Pro, the installed app), `phone-small` 393×852, `phone-safari` 393×695 (Safari's bars showing), `phone-side`
 852×393, `ipad` 744×1133, `tablet` 1024×768, `mac` 1710×904 (MacBook Air in Safari), `mac-app` 1710×984. A board is
 always shot at its own device and cropped to its screen; the shot is that screen, nothing round it.
 
@@ -26,11 +26,16 @@ RT=… node .claude/skills/edge-lines/scripts/lines.mjs PublicSongLaptop mac $SP
 node .claude/skills/edge-lines/scripts/lines.mjs http://localhost:5191/songs phone $SP/lines/songs.png '[{"scroll":600}]'
 # a flow: how a page changes into its sibling (All songs to Explore), at one device
 RT=… node .claude/skills/edge-lines/scripts/lines.mjs flow SongsLaptop '[]' ExploreLaptop '[]' mac $SP/lines/flow.png
+# many boards or screens in one run, several at once (JOBS), each overlay named after it; exits 1 on any PROBLEM
+RT=… node .claude/skills/edge-lines/scripts/lines.mjs each phone $SP/lines Songs Explore PublicSong
 ```
+
+A board is shot as soon as its screen has drawn and its fonts are in, an app screen once it has settled (the same wait
+as `shots.mjs`), never after a fixed pause. Without `RT` a board stops with a line saying so.
 
 **`WIRE=1`** draws the board as its wireframe (the mebis course's phases: sketch, wireframe, mockup, prototype; `ui-and-mockups`, Building a screen, 4): no colour, no words, no pictures, each surface a grey outline, each line of text a grey bar, so the structure (focus, groups, edges, frame) is judged before the look. A screen that throws prints `PROBLEM the screen throws` before anything else.
 
-Steps are a JSON list: `{"click": selector}`, `{"wait": ms}`, `{"scroll": px}`. It prints `PROBLEM` and `NOTE` lines
+Steps are a JSON list: `{"click": selector}`, `{"hover": selector}` (a tooltip or hover state), `{"wait": ms}`, `{"scroll": px}`, `{"shot": path}` (the page as it stands, before the overlay: a hover's tooltip shows only here), `{"eval": js}` (prints a measure, `EVAL [...]`). It prints `PROBLEM` and `NOTE` lines
 and writes the shot with:
 
 - dashed blue lines on every block's left edge and top; **red** where two blocks miss each other by 1–12px;
@@ -42,6 +47,8 @@ and writes the shot with:
 
 It judges those relations too (PROBLEM or NOTE):
 
+- the screen itself scrolled (its scrollLeft or scrollTop not 0): a focus or scrollIntoView moved a screen that hides its
+  overflow, so every layer stands off its edge while the shot, cut to the screen, looks whole;
 - a box's content off its centre (top and bottom insets differ by more than 4);
 - rows as far apart as the box's edge, or further: the box no longer reads as their group (the gap inside a group is
   smaller than the group's edge, proximity); a row holding a heading or a hairline starts a new group and is a break;
@@ -62,8 +69,10 @@ It judges those relations too (PROBLEM or NOTE):
 - a row cut in two: on a wide screen, a list row whose words end more than 240 from its trailing mark (a chevron, a Next, a value) reads as two things (proximity; owner, 2026-11-17, a course's lesson rows marked): narrow the list, set it in columns, or bring the end in. A table is read down its columns: rows lined up under a header row of three or more labels are not counted, so every column of a table carries its heading;
 - Fitts: a target under 44 on a phone or 40 on a laptop (its `::before` reach counted);
 - targets side by side 2–7 apart edge to edge (NOTE): 8 apart, or one joined row (0–1 apart, or inside one toolbar,
-  tab row, radio group or nav capsule), never in between (laws, A phone is not a small laptop 4);
-- Hick: more than seven choices at once in one bar, menu, tab row or radio group;
+  tab row, radio group or nav capsule), never in between (laws, A phone is not a small laptop 4); a target under
+  another layer at its centre (a chart's tile scrolled under docked keys) is no one's neighbour;
+- Hick: more than seven choices at once in one bar, menu, tab row or radio group (a menu or radio group counted by
+  its largest group between separators or headings, an open submenu apart; a menu is a layer, never a lone card);
 - Von Restorff: more than one honey act on a screen;
 - contrast: text under 4.5:1 (3:1 when large);
 - similarity: pills, round buttons or rounded controls of one screen at near-miss heights (1–6px apart).
@@ -85,7 +94,21 @@ band are read by their words; what runs the screen's full width has no edge to m
 centred in what is left, a margin set to auto) is room, not a gap. A sheet docked at the screen's foot, or a box whose
 row bleeds to its edges (the keys), is not judged by its insets, and a row hung outside its box is not its content. A
 board is opened at the device asked for (`mac` is a laptop, whatever the board's name). Scroll steps wheel over the
-page, never the sidebar. A finding the tool prints is a fault to fix on the board; a misreading is a fault in the tool,
+page, never the sidebar. A dialog is modal when it says so or a scrim wider or taller than it stands before it or a
+wrapper of it (Base UI's drawer), and then only it is read: a heading or gap under the scrim is not on the screen; a
+sheet's title in its head names the sheet; a 1px focus guard is no neighbour. A dialog is modal too when a fixed scrim covers the
+whole screen wherever its portal puts it (Base UI's dialog); then the band under it counts neither its honey nor its
+choices. Cards in two panes that each scroll on their own (a
+rail's panel beside the chart) are columns by their divide, and their edges are never read as crossing. Parts centred on one line (a band's two-line name
+beside its toolbar) meet by their middles, not their tops, each read by its own box (a heading in a centred row
+is not given the row's top for one end and its own bottom for the other). A popover, menu or list that opens at its
+control (inside Base UI's fixed positioner, its popup itself static) is a layer: its edges are its control's, never
+the page's. Two columns whose first headings share a line are level by their words, whatever their boxes (a panel's 64 head
+row beside a chart's 44 section row); a pane hung flush from the bar and over half the screen tall (a rail, a panel)
+is the frame, and its top is never an edge the content must meet. Alike is one shape in one fill: a white value pill and a filled act button are two parts, not one at two
+sizes. Two regions that scroll apart (a rail's panel and
+the chart) are compared only at rest; once either has scrolled their edges say nothing. A control is reached by a
+label stretched over its row (a switch row) or by the pseudo-element of the thumb it fills (a slider). A finding the tool prints is a fault to fix on the board; a misreading is a fault in the tool,
 fixed in the tool the same turn, never kept as a list of known false reads.
 
 Then **look at the shot** (Read the png). The script finds near-misses and off-scale gaps; only the eye finds the rest.

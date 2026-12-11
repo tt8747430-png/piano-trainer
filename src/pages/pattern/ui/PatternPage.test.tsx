@@ -38,7 +38,6 @@ describe('A pattern’s page', () => {
         'The right hand plays the chord on every beat over an octave held in the left.',
       ),
     ).toBeInTheDocument()
-    // Round and round in C, then through the keys.
     expect(
       screen.getByRole('heading', { level: 3, name: 'Practise in the Player' }),
     ).toBeInTheDocument()
@@ -80,7 +79,6 @@ describe('A pattern’s page', () => {
     const practise = (
       await screen.findByRole('heading', { level: 3, name: 'Practise in the Player' })
     ).closest('section')
-    // Its song's row, which plays the tune with the pattern under it.
     expect(within(practise ?? document.body).getByRole('link')).toHaveAttribute(
       'href',
       '/play/posylaet?pattern=r5',
@@ -200,7 +198,6 @@ describe('a pattern of the learner’s own in the Public library (ADR 0116)', ()
     })
     await user.click(await screen.findByRole('button', { name: 'More' }))
     await user.click(await screen.findByRole('menuitem', { name: 'Publish…' }))
-    // A window over the pattern, with no address of its own.
     const window = await screen.findByRole('dialog', { name: 'Publish' })
     expect(router.state.location.pathname).toBe('/practice/accompaniment/patterns/my-1')
     await user.type(

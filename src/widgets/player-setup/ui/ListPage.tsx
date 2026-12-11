@@ -1,28 +1,21 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Listbox } from '@/shared/ui'
 
-/** A choice on a list page: its name, and under it what it is or why it is closed. */
 interface SheetChoice {
   readonly key: string
   readonly label: string
   readonly note?: string | undefined
-  /** What it plays, drawn at the row's end: a hand's part's bar. */
   readonly picture?: ReactNode
   readonly selected: boolean
   readonly disabled?: boolean
   onChoose(): void
 }
 
-/** Choices under a name, or none. */
 interface SheetChoiceGroup {
   readonly label?: string
   readonly choices: readonly SheetChoice[]
 }
 
-/**
- * One of the sheet's lists, as a page of it (its Back in the sheet's header): it opens on the
- * choice it holds, so a keyboard user starts where they are. `children` follow the list (a way out).
- */
 export function ListPage({
   label,
   groups,

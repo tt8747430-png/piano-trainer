@@ -14,10 +14,6 @@ import { BackButton, RoundButton, ScreenHeader, KeysIcon } from '@/shared/ui'
 import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/chord-explorer'
 import { StepPanel } from '@/widgets/step-panel'
 
-/**
- * Chords, as its canvas board: a bar of glass over the stage (Back, the title, Piano opening the
- * Piano sheet), any chord built on any root, with its path step's panel when opened from one.
- */
 export function ChordsPage() {
   const { t } = useTranslation(['practice', 'player'])
   const { step, ...chord } = useSearch({ from: '/shell/practice/chords' })
@@ -55,7 +51,6 @@ export function ChordsPage() {
               })),
               low: framed.low,
               high: framed.high,
-              // Fit the chord forgets where the strip was dragged; a drag on it shows two octaves.
               onChange: (next) =>
                 setChords(
                   settings,

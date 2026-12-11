@@ -20,10 +20,8 @@ import {
 import { MILESTONE_ICON } from '../model/icons'
 
 const GROUPS = ['today', 'yesterday', 'earlier'] as const
-/** A badge's tiers, by their number from 1. */
 const TIERS = ['bronze', 'silver', 'gold', 'platinum'] as const
 
-/** Which group a notice falls in, by the day on the learner's calendar. */
 function groupOf(notice: Notice, now: Date): (typeof GROUPS)[number] {
   const day = localDay(new Date(notice.at))
   if (day === localDay(now)) return 'today'
@@ -32,7 +30,6 @@ function groupOf(notice: Notice, now: Date): (typeof GROUPS)[number] {
   return day === localDay(yesterday) ? 'yesterday' : 'earlier'
 }
 
-/** A notice's title, as the learner reads it. */
 function useNoticeTitle(): (notice: Notice) => string {
   const { t } = useTranslation('account')
   return ({ kind, ref }) => {
@@ -52,12 +49,6 @@ function useNoticeTitle(): (notice: Notice) => string {
 
 const KIND_ICON = { level: TrendingUp, tier: Medal, streak: Flame, accuracy: Target } as const
 
-/**
- * Notifications (B1, memory-palaces'): Today, Yesterday and Earlier, each notice its picture, what
- * was reached and when, unread ones marked; a row swiped or its × removes it; opening one marks it
- * read and goes to its badge or record. The bar's ⋯: Mark all read, Clear all (asked first).
- * Opening the page marks nothing.
- */
 export function NotificationsPage() {
   const { t } = useTranslation('account')
   const notices = useNotifications((held) => held.notices)
@@ -96,7 +87,6 @@ export function NotificationsPage() {
       />
       <div className="page-column flex flex-col gap-6">
         {notices.length === 0 ? (
-          // 8 under the bar on a phone, as Archive's and Trash's empty states
           <div className="max-lg:-mt-4">
             <Said
               icon={BellOff}

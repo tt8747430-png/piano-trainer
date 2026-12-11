@@ -8,7 +8,6 @@ const SAVES = [
   { table: 'pieces', key: 'pt-pieces' },
 ] as const
 
-/** A device: its storage, as its stores write to it, and what it told its stores another tab saved. */
 function device(cloud: CloudSync, start = 0) {
   let minute = start
   const storage = createMemoryStorage()
@@ -78,7 +77,6 @@ describe('a sync', () => {
     const laptop = device(cloud, 50)
     laptop.save('pt-settings', { theme: 'dark', records: { a: 1 } })
     await laptop.runner.syncNow()
-    // A new phone, its clock later than the laptop's, its settings its defaults and one record.
     const phone = device(cloud, 58)
     phone.save('pt-settings', { theme: 'system', records: { b: 2 } })
     await phone.runner.syncNow()
@@ -112,6 +110,20 @@ describe('a sync', () => {
       theme: 'light',
       titles: 'large',
       _version: 2,
+    })
+  })
+
+  it('keeps the cloud’s save of an older app version aside before writing over it', async () => {
+    const cloud = createFakeCloud()
+    const old = device(cloud)
+    old.save('pt-pieces', { songs: [{ id: 's1', title: 'One' }] }, 1)
+    await old.runner.syncNow()
+    const updated = device(cloud, 30)
+    updated.save('pt-pieces', { songs: [] }, 2)
+    await updated.runner.syncNow()
+    expect(updated.saved('pt-pieces.v1')).toEqual({
+      state: { songs: [{ id: 's1', title: 'One' }] },
+      version: 1,
     })
   })
 

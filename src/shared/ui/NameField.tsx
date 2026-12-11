@@ -2,12 +2,6 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/shared/lib'
 import { InputGroup, InputGroupInput } from './primitives/input-group'
 
-/**
- * A name the learner gives (a song's title, a pattern's or a take's name), the kit's NAMEFIELD: its
- * caption in the soft caps 16 in, 8 over a 52 field of 14 corners, its words 17 and 16 in; the phone's
- * keyboard capitalises each word and offers Done. `className` places the field. Music typed by name is
- * `TypedField`, in the book serif.
- */
 export function NameField({
   label,
   className,

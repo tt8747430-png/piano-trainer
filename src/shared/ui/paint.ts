@@ -1,13 +1,7 @@
 import type { KeyRole } from '@/shared/lib/music'
 
-/** The chrome's paints that name places and kinds of step (DESIGN.md, the paint set). */
 export type Paint = 'plain' | 'sand' | 'sky' | 'grass' | 'yellow' | 'lilac'
 
-/**
- * A paint as the book prints it on a place: its wash as a tile's fill, its deep shade as the icon on
- * it; at full strength, ink on it, for a chip while what it names sounds; and solid, a row's tile under
- * a white glyph. Plain is the page's quiet fill, the tools' (the Practice board's `pic`).
- */
 export const PAINT: Readonly<
   Record<
     Paint,
@@ -52,10 +46,6 @@ export const PAINT: Readonly<
   },
 }
 
-/**
- * What each role is painted, on every chord of a progression and its legend (A23, DESIGN.md,
- * Harmony; canvas 177): the tonic peach (sand), the predominant sky, the dominant sage (grass).
- */
 export const ROLE_PAINT: Readonly<Record<KeyRole, Paint>> = {
   home: 'sand',
   away: 'sky',

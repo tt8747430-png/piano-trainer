@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Reading drill: the left hand up to F3, reading F3, G3, A3 and B3 at the top of the bass staff. */
 const bassBAGF: Lesson = {
   id: 'bass-b-a-g-f',
   title: { en: 'B, A, G and F on the bass staff', ru: 'Си, ля, соль и фа на басовом стане' },

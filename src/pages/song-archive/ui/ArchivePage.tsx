@@ -7,20 +7,12 @@ import { DeleteFolderAsk, useLibraryActs } from '@/features/manage-library'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 
-/** An entry's key: a song's or a folder's, by its id. */
 const keyOf = (entry: ShelvedEntry) =>
   entry.kind === 'song' ? `song:${entry.id}` : `folder:${entry.folder.id}`
 
-/** Whether the learner's own: a song they made, a playlist that is not the app's. */
 const isOwn = (entry: ShelvedEntry) =>
   entry.kind === 'song' ? isOwnSongId(entry.id) : !entry.folder.builtIn
 
-/**
- * The archive (ADR 0106, Mindscape's `ArchivedDecksPage`; the Archive boards, canvas v408): what the
- * learner archived, the newest first, each with its ··· (Restore; Move to Trash for their own song,
- * with Undo, R34; Delete playlist for their own playlist, asked first); Select restores or moves to
- * the Trash what is picked, or all of it; empty, it says what it is for. The Trash is its own place.
- */
 export function ArchivePage() {
   const { t } = useTranslation('songs')
   const { archive } = useLibraryLayout()
@@ -79,7 +71,6 @@ export function ArchivePage() {
             label: t('shelf.toTrash'),
             allLabel: t('shelf.toTrashAll'),
             icon: Trash2,
-            // Only the learner's own songs go to the Trash; the app's and a playlist stay.
             can: (keys) => {
               const chosen = entriesOf(keys)
               return (

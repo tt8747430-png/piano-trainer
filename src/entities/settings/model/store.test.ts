@@ -9,7 +9,6 @@ import {
   DEFAULT_METRONOME,
   DEFAULT_MIDI,
   DEFAULT_PRACTICE,
-  DEFAULT_EDITING,
   DEFAULT_RECORDER,
   DEFAULT_SIDEBAR,
   DEFAULT_OTHER_HAND,
@@ -24,7 +23,6 @@ import {
   TEXT_SIZES,
 } from './types'
 
-/** Puts settings in storage as an earlier session would have saved them. */
 const writeSaved = (storage: Storage, state: unknown, version = SETTINGS_VERSION) =>
   storage.setItem(SETTINGS_STORAGE_KEY, JSON.stringify({ state, version }))
 
@@ -34,15 +32,12 @@ const restored = (state: unknown, version = SETTINGS_VERSION) => {
   return createSettingsStore({ storage, languages: ['en'] }).getState()
 }
 
-// The test setup's matchMedia answers false: no fine pointer, so no typing by default.
 const DEFAULTS = {
   practice: DEFAULT_PRACTICE,
   sound: DEFAULT_SOUND,
   trainer: DEFAULT_TRAINER,
   keyboard: defaultKeyboard(false),
-  keysWindow: { phone: null, side: null, wide: null },
   recorder: DEFAULT_RECORDER,
-  editing: DEFAULT_EDITING,
   sidebar: DEFAULT_SIDEBAR,
   paletteFolded: true,
   paletteCategory: null,
@@ -55,7 +50,6 @@ const DEFAULTS = {
   metronome: DEFAULT_METRONOME,
   foldedSections: [],
   practiceRecent: [],
-  // The palette's Recent before anything is used: the values, marks and lines written most.
   paletteRecent: [
     'quarter',
     'eighth',
@@ -107,11 +101,6 @@ describe('createSettingsStore', () => {
       input: true,
       device: null,
       sound: false,
-      throughPiano: false,
-      octaveShift: 0,
-      touch: 'normal',
-      pedal: 'normal',
-      latency: 0,
     })
   })
 
@@ -140,7 +129,7 @@ describe('createSettingsStore', () => {
         speedStep: 10,
       },
       otherHand: { look: 'show' },
-      sound: { staves: { bass: 35, staff0: 0 }, recording: 60, click: 5 },
+      sound: { staves: { bass: 35, staff0: 0 }, recording: 60, click: 5, master: 80, room: 'hall' },
       trainer: { autoNext: true },
       keyboard: {
         namedKeys: 'none',
@@ -148,13 +137,7 @@ describe('createSettingsStore', () => {
         folded: true,
         foldedLandscape: false,
       },
-      keysWindow: {
-        phone: { left: 8, bottom: 96, width: 386, height: 200 },
-        side: null,
-        wide: null,
-      },
       recorder: { click: false, tune: true, countIn: 2 },
-      editing: { hearNotes: false, paletteSide: 'right' },
       sidebar: 'collapsed',
       paletteFolded: false,
       paletteCategory: 'clef',
@@ -163,11 +146,6 @@ describe('createSettingsStore', () => {
         input: false,
         device: 'Piano',
         sound: true,
-        throughPiano: false,
-        octaveShift: 1,
-        touch: 'light',
-        pedal: 'normal',
-        latency: 45,
       },
       chordFinder: {
         remember: true,
@@ -183,14 +161,16 @@ describe('createSettingsStore', () => {
       tuner: { a4: 442 },
       scaleStaff: { tonic: true, tetrachords: false },
       scoreView: {
-        layout: 'vertical',
+        layout: 'panorama',
         music: 'grid',
-        diagrams: 'summary',
+        diagramsStrip: false,
         gridBars: null,
         chordNames: false,
         lyrics: false,
         pinned: false,
-        textSize: 130,
+        lyricsStrip: false,
+        textSize: 'large',
+        annotations: false,
         keys: false,
         hands: false,
         angle: 'seat',
@@ -286,25 +266,9 @@ describe('createSettingsStore', () => {
     expect(restored({ paletteCategory: ['clef'] }).paletteCategory).toBeNull()
   })
 
-  it('hears notes as they are edited unless the learner saved otherwise (round 28)', () => {
-    expect(DEFAULT_EDITING.hearNotes).toBe(true)
-    expect(restored({ editing: { hearNotes: 'no' } }).editing).toEqual(DEFAULT_EDITING)
-    expect(restored({ editing: { hearNotes: false } }).editing).toEqual({
-      ...DEFAULT_EDITING,
-      hearNotes: false,
-    })
-  })
-
-  it('opens the editor in Replace, its palette at the right, unless left otherwise (R29 B7, R31-E)', () => {
-    expect(DEFAULT_EDITING).toMatchObject({ paletteSide: 'right' })
-    expect(restored({ editorMode: 'chord', editing: { paletteSide: 'top' } })).toMatchObject({
-      editorMode: 'replace',
-      editing: DEFAULT_EDITING,
-    })
-    expect(restored({ editorMode: 'insert', editing: { paletteSide: 'left' } })).toMatchObject({
-      editorMode: 'insert',
-      editing: { ...DEFAULT_EDITING, paletteSide: 'left' },
-    })
+  it('opens the editor in Replace unless left otherwise (R29 B7, R31-E)', () => {
+    expect(restored({ editorMode: 'chord' }).editorMode).toBe('replace')
+    expect(restored({ editorMode: 'insert' }).editorMode).toBe('insert')
   })
 
   it('turns a click that is not a boolean on, its default', () => {
@@ -317,18 +281,21 @@ describe('createSettingsStore', () => {
       expect(restored({ scoreView: { music } }).scoreView.music).toBe(music)
   })
 
-  it('opens Diagrams animated, and a song in the view saved, asking nothing (ADR 0108)', () => {
-    expect(DEFAULT_SCORE_VIEW).toMatchObject({ diagrams: 'animated' })
-    expect(restored({ scoreView: { diagrams: 'summary' } }).scoreView.diagrams).toBe('summary')
+  it('opens Diagrams and Chords over lyrics with their beat strips, the marks shown (the View panel)', () => {
+    expect(DEFAULT_SCORE_VIEW).toMatchObject({
+      diagramsStrip: true,
+      lyricsStrip: true,
+      annotations: true,
+    })
+    expect(restored({ scoreView: { diagramsStrip: false } }).scoreView.diagramsStrip).toBe(false)
   })
 
   it('pins Chords over lyrics’ diagrams at its words’ own size, a size saved one of its steps (ADR 0108)', () => {
-    expect(DEFAULT_SCORE_VIEW).toMatchObject({ pinned: true, textSize: 100 })
-    expect(TEXT_SIZES).toContain(100)
+    expect(DEFAULT_SCORE_VIEW).toMatchObject({ pinned: true, textSize: 'medium' })
     for (const textSize of TEXT_SIZES)
       expect(restored({ scoreView: { textSize } }).scoreView.textSize).toBe(textSize)
-    for (const textSize of [99, '115', 0, null])
-      expect(restored({ scoreView: { textSize } }).scoreView.textSize).toBe(100)
+    for (const textSize of [99, 'huge', 0, null])
+      expect(restored({ scoreView: { textSize } }).scoreView.textSize).toBe('medium')
     expect(restored({ scoreView: { pinned: 'no' } }).scoreView.pinned).toBe(true)
   })
 
@@ -349,23 +316,10 @@ describe('createSettingsStore', () => {
   })
 
   it('starts afresh over a save of the version before the hands at the keys (R36)', () => {
-    expect(SETTINGS_VERSION).toBe(58)
+    expect(SETTINGS_VERSION).toBe(64)
     expect(restored({ theme: 'dark', editing: { hearNotes: false } }, 36)).toEqual(
       createSettingsStore({ storage: createMemoryStorage(), languages: ['en'] }).getState(),
     )
-  })
-
-  it('keeps the piano’s window per screen size where its sides are whole px, else none (loop round 24)', () => {
-    const window = { left: 8, bottom: 96, width: 386, height: 200 }
-    expect(
-      restored({ keysWindow: { phone: window, side: { ...window, width: -3 }, wide: 'tall' } })
-        .keysWindow,
-    ).toEqual({ phone: window, side: null, wide: null })
-    expect(restored({ keysWindow: 'tall' }).keysWindow).toEqual({
-      phone: null,
-      side: null,
-      wide: null,
-    })
   })
 
   it('keeps the Tuner’s A where it reads, 440 otherwise (R29 B11)', () => {
@@ -378,7 +332,6 @@ describe('createSettingsStore', () => {
     const speed = { on: false, from: 80, to: 120, step: 5, every: 4 }
     const plain = { levels: null, subdivision: 'none', trainer, speed, volume: 100, flash: false }
     expect(DEFAULT_METRONOME).toEqual({ bpm: 120, meter: '4/4', sound: 'click', ...plain })
-    // Any time signature it can count is kept; 4/3 is none.
     expect(restored({ metronome: { bpm: 400, meter: '7/8', sound: 'beep' } }).metronome).toEqual({
       bpm: 120,
       meter: '7/8',
@@ -394,14 +347,12 @@ describe('createSettingsStore', () => {
     expect(
       restored({ metronome: { trainer: { on: true, play: 3, mute: 9 } } }).metronome.trainer,
     ).toEqual({ on: true, play: 3, mute: 2 })
-    // The squares as set are kept for a meter of as many beats, else the meter's own.
     const levels = ['downbeat', 'silent', 'accent']
     expect(restored({ metronome: { meter: '3/4', levels } }).metronome.levels).toEqual(levels)
     expect(restored({ metronome: { meter: '4/4', levels } }).metronome.levels).toBeNull()
     expect(
       restored({ metronome: { subdivision: 'triplets', speed: { on: true, step: 0 } } }).metronome,
     ).toMatchObject({ subdivision: 'triplets', speed: { on: true, step: 5 } })
-    // Its volume one of its steps of ten, the flash a switch.
     expect(restored({ metronome: { volume: 40, flash: true } }).metronome).toMatchObject({
       volume: 40,
       flash: true,
@@ -414,7 +365,13 @@ describe('createSettingsStore', () => {
   })
 
   it('plays every part at full volume until the learner turns one down (ADR 0105)', () => {
-    expect(DEFAULT_SOUND).toEqual({ staves: {}, recording: 100, click: 100 })
+    expect(DEFAULT_SOUND).toEqual({
+      staves: {},
+      recording: 100,
+      click: 100,
+      master: 100,
+      room: 'off',
+    })
   })
 
   it('keeps each volume saved as a whole percent from 0 to 100, at full otherwise', () => {
@@ -427,7 +384,7 @@ describe('createSettingsStore', () => {
           extra: 3,
         },
       }).sound,
-    ).toEqual({ staves: { treble: 0, staff2: 40 }, recording: 100, click: 100 })
+    ).toEqual({ ...DEFAULT_SOUND, staves: { treble: 0, staff2: 40 } })
     expect(restored({ sound: { rh: 40, staves: 'loud' } }).sound).toEqual(DEFAULT_SOUND)
     expect(restored({ sound: 'loud' }).sound).toEqual(DEFAULT_SOUND)
   })
@@ -502,38 +459,11 @@ describe('createSettingsStore', () => {
   })
 
   it('restores the MIDI keyboard’s settings, an unknown value taking its default alone', () => {
-    const midi = {
-      input: false,
-      device: 'Piano',
-      sound: true,
-      throughPiano: true,
-      octaveShift: -2,
-      touch: 'heavy',
-      pedal: 'reversed',
-      latency: 120,
-    }
+    const midi = { input: false, device: 'Piano', sound: true }
     expect(restored({ midi }).midi).toEqual(midi)
-    expect(
-      restored({
-        midi: {
-          ...midi,
-          input: 1,
-          octaveShift: 3,
-          touch: 'soft',
-          device: '',
-          sound: 'yes',
-          latency: 42,
-        },
-      }).midi,
-    ).toEqual({
-      ...midi,
-      input: true,
-      octaveShift: 0,
-      touch: 'normal',
-      device: null,
-      sound: false,
-      latency: 0,
-    })
+    expect(restored({ midi: { ...midi, input: 1 } }).midi).toEqual({ ...midi, input: true })
+    expect(restored({ midi: { ...midi, device: '' } }).midi).toEqual({ ...midi, device: null })
+    expect(restored({ midi: { ...midi, sound: 'yes' } }).midi).toEqual({ ...midi, sound: false })
     expect(restored({ midi: { device: 'x'.repeat(101) } }).midi.device).toBeNull()
   })
 

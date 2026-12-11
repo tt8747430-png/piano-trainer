@@ -36,25 +36,14 @@ import type { ChordFinderView } from '../model/chord-finder-view'
 import { useChordFinder } from '../model/use-chord-finder'
 import { ChordFinderSettings } from './ChordFinderSettings'
 
-/** The keys the boards draw: C3 to C5 across a phone, C2 to C6 across a laptop, grown when a chord reaches past them. */
 const FINDER_KEYS = keysAround(60, [12, 12], [24, 24])
 
-/** The chords an empty Chord finder offers to try (R32), as its URL writes keys: C, Am7, D7. */
 const TRY = [
   ['major', '60-64-67'],
   ['minor7', '57-60-64-67'],
   ['dominant7', '62-66-69-72'],
 ] as const
 
-/**
- * The Chord finder (ADR 0052; canvas 181), a tool on Practice in the Practice pages' language: the
- * keys edge to edge under the bar, the input, marked by degree; the chord's name large at the left
- * with what it is in words, and Spelled in, the key it is spelled in; its notes as tiles with their
- * degrees; then, under it on a phone and beside it on a laptop, one group: Also read as, Played (where
- * the chords are remembered), In these keys (a sheet of the keys that hold it), Forget the chords
- * played. One floating bar: Clear · Play (the honey one) · Chords (open it there). Empty, the name
- * says what to do and three chords are offered to try. Its settings are a page off its gear.
- */
 export function ChordFinderPage() {
   const { t } = useTranslation(['practice', 'music'])
   const view = useSearch({ from: '/shell/practice/chord-finder' })
@@ -66,10 +55,7 @@ export function ChordFinderPage() {
   const { keys, finding } = finder
   const reading = finding.kind === 'chord' ? readingAt(finding.readings, finder.reading) : undefined
   const holding = useKeysHolding(finder.inKeys ? reading : undefined)
-  // Imaj7 in C major: the chord's numeral leads the key it is spelled in, that key's one home.
   const numeral = useChordNumeral(reading, finder.musicKey)
-  // Chords shows a chord over its bass only to its 3rd inversion and in four notes or fewer: a chord it
-  // would show over another bass (C9/E as C9) is not offered.
   const opensInChords = reading !== undefined && (!reading.bass || reading.inversion !== undefined)
   const play = () => playback.toggle('chord', () => chordSounds(keys, { arpeggio: false }))
   usePlayKey(play, keys.length > 0)

@@ -22,7 +22,6 @@ const SONG = PIECES.find(
     isPiece(piece) && !isDegreePiece(piece) && piece.kind === 'song' && !piece.recording,
 ) as ChartPiece
 
-/** A thing's page with its Settings' window open over it, as its ··· or gear opens it. */
 async function settingsOf(path: string, auth?: AuthGateway) {
   const content = createFakeContentEditing()
   const { router } = await renderApp(path, auth ? { auth, contentEditing: content } : {})
@@ -30,7 +29,6 @@ async function settingsOf(path: string, auth?: AuthGateway) {
   return screen.findByRole('dialog')
 }
 
-/** Whether `later` stands after `first` on the page. */
 const follows = (first: Element, later: Element) =>
   Boolean(first.compareDocumentPosition(later) & Node.DOCUMENT_POSITION_FOLLOWING)
 

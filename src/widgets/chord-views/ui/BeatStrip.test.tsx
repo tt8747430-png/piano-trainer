@@ -8,7 +8,6 @@ import { BeatStrip } from './BeatStrip'
 
 const B = TICKS_PER_BEAT
 
-/** Two lines of the chart, four bars of 4/4 each: thirty-two beats in all. */
 const piece: ChartPiece = {
   id: 'my-1',
   kind: 'song',

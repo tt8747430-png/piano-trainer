@@ -295,7 +295,6 @@ describe('builtRootSpelling', () => {
 })
 
 describe('the builder’s alterations', () => {
-  /** What each alteration puts in, above the root. */
   const ADDS = { b9: 13, s9: 15, s11: 18, b13: 20 } as const
 
   it('are the available tensions of the 7th chord they alter, but for the ♭5, which alters the chord', () => {

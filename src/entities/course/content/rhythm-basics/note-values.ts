@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** The beat, and the quarter, half and whole notes counted over it in bars of 4/4. */
 const noteValues: Lesson = {
   id: 'note-values',
   title: { en: 'Note value and rhythm', ru: 'Длительности и ритм' },

@@ -26,9 +26,7 @@ describe('KeepOnDeviceFields', () => {
         'Protected: the browser will not clear this data to free up space',
       ),
     )
-    // Once granted it stays on: a browser keeps no way to take it back.
     expect(keep).toBeChecked()
-    // Held on, and says why.
     expect(keep).toHaveAccessibleDescription(
       'Protected: the browser will not clear this data to free up space',
     )
@@ -52,7 +50,6 @@ describe('KeepOnDeviceFields', () => {
     )
     const keep = screen.getByRole('switch', { name: 'Protect from clearing' })
     expect(keep).toBeChecked()
-    // Held on, and says why.
     expect(keep).toHaveAccessibleDescription(
       'Protected: the browser will not clear this data to free up space',
     )

@@ -59,7 +59,6 @@ describe('PianoKeyboard', () => {
     const user = userEvent.setup()
     renderKeyboard()
     await user.click(screen.getByRole('button', { name: 'G4' }))
-    // A click takes no focus (Space after it is the pedal's), yet Tab comes back to the key clicked.
     expect(screen.getByRole('button', { name: 'G4' })).not.toHaveFocus()
     screen.getByRole('button', { name: 'After' }).focus()
     await user.tab({ shift: true })
@@ -185,19 +184,16 @@ describe('PianoKeyboard', () => {
   it('draws Fit’s keys 112 to 132 long, never longer than the screen’s share for the keys', () => {
     renderKeyboard()
     const keys = screen.getByRole('group', { name: 'Keyboard' })
-    // A phone on its side keeps the music more room than the shortest keys would leave it.
     expect(keys.style.height).toMatch(
       /^clamp\(min\(112px, var\(--keys-most\)\), .*, min\(132px, var\(--keys-most\)\)\)$/,
     )
   })
 
   it('narrows Fit’s keys, past their usual narrowest, until the keys asked to be in sight fit', () => {
-    // C2 to G4: nineteen white keys asked for, wider than the octave the keys fill.
     const asked = { from: midi(36), to: midi(67) }
     const { rerender } = renderKeyboard({ inView: asked, fitInView: true })
     const keys = screen.getByRole('group', { name: 'Keyboard' })
     expect(keys.style.height).toContain('100cqw / 19')
-    // A narrower span asked next leaves the keys as they are: they hold still (ADR 0062).
     rerender(
       <PianoKeyboard
         range={ONE_OCTAVE}

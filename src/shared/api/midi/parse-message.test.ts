@@ -22,8 +22,8 @@ describe('parseMidiMessage', () => {
 
   it('keeps a pedal held down until it comes up below 40, so a half pedal does not flutter', () => {
     const down = new Set(['sustain'] as const)
-    expect(parseMidiMessage([0xb0, 64, 50], 7, false, down)).toMatchObject({ down: true })
-    expect(parseMidiMessage([0xb0, 64, 39], 7, false, down)).toMatchObject({ down: false })
+    expect(parseMidiMessage([0xb0, 64, 50], 7, down)).toMatchObject({ down: true })
+    expect(parseMidiMessage([0xb0, 64, 39], 7, down)).toMatchObject({ down: false })
     expect(parseMidiMessage([0xb0, 64, 50], 7)).toMatchObject({ down: false })
   })
 
@@ -37,15 +37,6 @@ describe('parseMidiMessage', () => {
       down: true,
       time: 7,
     })
-  })
-
-  it.each([
-    [0, true],
-    [63, true],
-    [64, false],
-    [127, false],
-  ])('reads a reversed pedal’s %i as down %s', (value, down) => {
-    expect(parseMidiMessage([0xb0, 64, value], 7, true)).toMatchObject({ down })
   })
 
   it.each([[[0xb0, 120, 0]], [[0xb3, 123, 0]]])(

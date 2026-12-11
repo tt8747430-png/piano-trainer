@@ -26,13 +26,6 @@ import {
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/**
- * Record (R72's RECFORM, Flat's): what it hears (the piano connected, else Not connected, as a take
- * needs a MIDI keyboard; its row opening Connect a piano), the tempo, the Click and the Count-in (the recorder's own saved choices, the recording
- * bar's too), and Start recording: a song made at once, named "Recording", "Recording 2", in C
- * major and 4/4 at that tempo, opened in the score editor with Record pressed. Made where the
- * learner is (ADR 0106). A centred dialog on a laptop (`MakeSheet`).
- */
 export function RecordSheet({
   open,
   onOpenChange,

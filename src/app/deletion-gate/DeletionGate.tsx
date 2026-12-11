@@ -13,10 +13,6 @@ import {
 import { Button } from '@/shared/ui/primitives/button'
 import { dateSaid } from '@/shared/lib'
 
-/**
- * Signed in to an account that is to be deleted (ADR 0116): the learner keeps it (the deletion is
- * cancelled) or signs out and lets it go. Asked once each sign-in; offline, it waits for the next.
- */
 export function DeletionGate() {
   const { t } = useTranslation('settings')
   const locale = useLocale()
@@ -41,8 +37,6 @@ export function DeletionGate() {
   const date = purgeAfter === null ? '' : dateSaid(purgeAfter, locale)
   return (
     <AlertDialog open={account !== null && purgeAfter !== null}>
-      {/* The AppLayers board's gate, its dialog box: 22 corners, 20 about, a 20 title, then Sign out
-          and Keep account side by side, Keep account the screen's one honey act. */}
       <AlertDialogContent className="gap-3 rounded-sheet p-5">
         <AlertDialogHeader className="gap-3">
           <AlertDialogTitle className="text-xl">{t('deletionGate.title')}</AlertDialogTitle>

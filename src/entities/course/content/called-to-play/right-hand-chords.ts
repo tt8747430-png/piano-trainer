@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play's lesson 7: dotted chords, three chords up the keys, and inversions. */
 const rightHandChords: Lesson = {
   id: 'right-hand-chords',
   title: {

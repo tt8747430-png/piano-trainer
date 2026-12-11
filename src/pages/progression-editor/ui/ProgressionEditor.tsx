@@ -18,15 +18,8 @@ import {
 import { DraftScreen } from '@/widgets/content-editor'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 
-/** A line of numerals as the field holds it: none where it is empty. */
 const lineOf = (text: string): string | undefined => (text.trim() === '' ? undefined : text)
 
-/**
- * The progression as its board's form (`r54_practice_more.py`'s PEEDIT), in one language: its name
- * and how it sounds as fields, its style as chips, its lines of numerals typed in the serif in one
- * card, a key to a row, a line that does not read saying so under it. Each change saved to the draft
- * as it rests. Sections 24 apart, 8 inside.
- */
 function ProgressionDocument({
   initial,
   locale,
@@ -43,7 +36,6 @@ function ProgressionDocument({
     setProgression(next)
     onChange(next)
   }
-  // The lines written as one value: a progression keeps a line in one mode at least.
   const setLines = (major: string, minor: string) => {
     const { major: _major, minor: _minor, ...rest } = progression
     const minorReads = lineOf(minor) !== undefined
@@ -112,7 +104,6 @@ function ProgressionDocument({
   )
 }
 
-/** A key's line of numerals, typed at its row's end in the book serif (the board's GROUP `val` row). */
 function LineRow({
   label,
   value,
@@ -144,30 +135,21 @@ function LineRow({
   )
 }
 
-/**
- * An editor's progression editor (content as data, ADR 0116): a progression of the library's name
- * and how it sounds in English and Russian, its style, and its line of numerals in a major key, a
- * minor key or both, on its draft: one document in one language, the draft's state in the bar.
- */
 export function ProgressionEditor({
   progression,
   back,
   toProgressions,
 }: {
   progression: LibraryProgression
-  /** The screen's Back (`BackButton`). */
   back: ReactNode
-  /** A router `Link` to Progressions. */
   toProgressions: ReactElement
 }) {
   const { t } = useTranslation(['practice', 'common'])
   const shown = useLocale()
-  // The language written: the interface's to start with, switched in the bar.
   const [locale, setLocale] = useState<Locale>(shown)
   const draft = useProgressionDraft(progression)
   const settingsWindow = useSettingsWindow()
   const openPublish = () => void draft.flush().then(() => settingsWindow.openAt('publish'))
-  // A new progression's name is its draft's: the device has none of it.
   const opened = draft.load.state === 'ready' ? draft.load.value : progression
   const title = localText(opened.name, shown) || opened.id
   return (
@@ -183,9 +165,7 @@ export function ProgressionEditor({
         editorsWhy={t('progressions.edit.editorsWhy')}
         unreadable={t('progressions.edit.unreadable')}
         language={{ value: locale, onChange: setLocale }}
-        // Its Settings, a window over the editor, and Publish a page inside it (the ProgressionEdit boards).
         toPublish={{
-          // Its draft kept first, from the bar's honey Publish as from the menu's.
           link: <button type="button" onClick={openPublish} />,
           open: openPublish,
         }}

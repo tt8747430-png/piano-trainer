@@ -1,17 +1,10 @@
 import type { PatternSample } from '../model/pattern-sample'
 
-/** The roll's drawing room: a bar's width to its height, as the board's ROLL (340 × 68 on a phone, 280 × 68 on a laptop). */
 const WIDTH = 340
 const HEIGHT = 68
-/** Each hand's lane: the right hand's over the middle line, the left hand's under it. */
 const LANES = { rh: { top: 4, bottom: 30 }, lh: { top: 40, bottom: 64 } } as const
 const NOTE = 7
 
-/**
- * How a pattern plays, as a piano roll (the board's ROLL): each hand's notes in its lane, the right
- * hand amber over the middle line and the left hand blue under it, higher notes higher, on a grid of
- * its beats. `label` says it for readers.
- */
 export function PatternRoll({
   sample,
   label,
@@ -19,7 +12,6 @@ export function PatternRoll({
 }: {
   sample: PatternSample
   label: string
-  /** The bar's width in the drawing's units: fewer draw it taller for its width (the laptop's 280). */
   units?: number
 }) {
   const notes = sample.sounds.flatMap((sound) =>
@@ -28,7 +20,6 @@ export function PatternRoll({
       : [],
   )
   const end = Math.max(...notes.map((note) => note.at + note.duration), 0)
-  // A line on every beat of every bar, the bars' own lines stronger.
   const count = Number.parseInt(sample.music.meter, 10)
   const beats = Math.max(sample.music.bars.length, 1) * count
   const x = (seconds: number) => (end > 0 ? (seconds / end) * units : 0)

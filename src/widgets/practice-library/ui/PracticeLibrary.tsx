@@ -32,10 +32,8 @@ import { LibraryRow } from './LibraryRow'
 import { LibrarySearch } from './LibrarySearch'
 import { LibraryTable, type TableColumns } from './LibraryTable'
 
-/** How many rows a phone's run shows before Show all. */
 const FOLDED = 5
 
-/** A phone's run of rows under its name and count, folding away, after five Show all n. */
 function Section({
   section,
   folds,
@@ -43,7 +41,6 @@ function Section({
 }: {
   section: ShownSection
   folds: boolean
-  /** Its fold's place in Settings, the laptop table's too. */
   foldId: string
 }) {
   const { t } = useTranslation('practice')
@@ -55,7 +52,6 @@ function Section({
       title={section.name}
       count={section.items.length}
       fold={fold}
-      // the board's head: 44 with its words centred (6 under the section's top), the card 12 under its line, as every head
       className="gap-3 pt-1.5"
     >
       <ul className={GROUPED_LIST}>
@@ -73,17 +69,6 @@ function Section({
   )
 }
 
-/**
- * One library for Exercises, Accompaniment and Progressions (R30-4), the Songs library's shape: the
- * search with Sort and Filter. On a phone, Favourites while there are some, then each book (or style,
- * or the learner's folder) a run of rows, folded after five, Mine last; from a laptop's width the
- * same place chips under the title on Back's edge and, under them, the table of those runs, sorted by
- * its Sort and filter sheet: no second pane of places beside the sidebar (canvas v439). Arranged by the learner
- * (R32): the places and rows in their order, renamed, moved and hidden as set, each row's More with
- * Rename…, Move to… and Hide; in Edit (`editing`, the pencil in the page's bar) every place and row
- * with its handle, a place's More and New folder. What it shows is the URL's (`view`); the rows,
- * their books and the words are the page's.
- */
 export function PracticeLibrary({
   kind,
   view,
@@ -97,23 +82,16 @@ export function PracticeLibrary({
   header,
   editing = false,
 }: {
-  /** The page's bar: on a laptop the library's search and Sort and filter lead its tools. */
   header: ScreenHeaderProps
   kind: LibraryKind
   view: PracticeLibraryView
   items: readonly LibraryItem[]
-  /** Its books, or its styles, in their order. */
   groups: readonly LibraryGroup[]
   groupWord: GroupWord
-  /** Whether its content has levels to show, sort and filter by. */
   levels: boolean
-  /** The laptop table's columns, named as the board names them. */
   columns: TableColumns
-  /** Mine, where the learner makes rows of their own: what an empty Mine offers. */
   mine?: { empty: ReactNode }
-  /** The screen's name, for the search's shortcut. */
   screen: string
-  /** Edit: the places and rows to arrange, each with its handle. */
   editing?: boolean
 }) {
   const { t } = useTranslation(['practice', 'common'])
@@ -153,7 +131,6 @@ export function PracticeLibrary({
     groups: arranged.groups,
     groupWord,
     levels,
-    // A Key filter where the rows carry their keys (Progressions).
     modes: items.some((item) => item.modes !== undefined),
     screen,
     names,
@@ -177,9 +154,7 @@ export function PracticeLibrary({
     />
   )
   const body = (
-    // On a phone the search stands 8 under the bar, as the boards' library column.
     <div className="flex min-w-0 flex-col gap-4 max-lg:-mt-2">
-      {/* In Edit the search and the places stay where they are, inert (the board's): nothing moves */}
       <div
         inert={editing}
         className={cn('flex flex-col gap-4 empty:hidden', editing && 'opacity-50')}

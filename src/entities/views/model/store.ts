@@ -7,16 +7,13 @@ export const VIEWS_VERSION = 2
 
 export interface ViewsState {
   readonly views: Views
-  /** What the learner searched for last, the latest first (rule 27): Search's recent searches. */
   readonly searchRecent: readonly string[]
 }
 
-/** The recent searches the palette keeps. */
 export const MOST_RECENT_SEARCHES = 8
 
 export type ViewsStore = StoreApi<ViewsState>
 
-/** The screens' last views, saved under `pt-views` (ADR 0038). */
 export const createViewsStore = (saving: SavingOptions = {}): ViewsStore =>
   createSavedStore(
     {
@@ -28,10 +25,6 @@ export const createViewsStore = (saving: SavingOptions = {}): ViewsStore =>
     saving,
   )
 
-/**
- * Stored JSON is untrusted: paths from the root keep their views' params; the last 200 stand. The
- * recent searches keep their text, at most `MOST_RECENT_SEARCHES`.
- */
 function sanitize(persisted: unknown): ViewsState {
   const { views: saved, searchRecent } = savedObject<ViewsState>(persisted)
   return {

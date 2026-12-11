@@ -1,7 +1,6 @@
 import { note } from '@/shared/lib/music'
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play's lesson 2: major and minor chords, told apart by ear and by semitones. */
 const majorAndMinorChords: Lesson = {
   id: 'major-and-minor-chords',
   title: { en: 'Major and minor chords', ru: 'Мажорные и минорные аккорды' },

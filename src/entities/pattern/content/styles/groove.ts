@@ -1,6 +1,3 @@
-/**
- * Hip hop, disco, funk, reggae and Latin styles (R29 CP3), written by us for this app.
- */
 import type { WrittenStyle } from '../../model/style-types'
 import { SNARE_RUN, TOM_FILL } from './fills'
 
@@ -13,7 +10,6 @@ export const GROOVE_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Hip hop 1', ru: 'Хип-хоп 1' },
     tempo: 88,
     variations: [
-      // A laid-back beat: the kick off the beat, the snare on 2 and 4.
       {
         rh: 'hip',
         lh: 'o',
@@ -43,7 +39,6 @@ export const GROOVE_STYLES: readonly WrittenStyle[] = [
     tempo: 92,
     swing: true,
     variations: [
-      // A swung beat.
       {
         rh: 'hip',
         lh: 'o',
@@ -66,7 +61,6 @@ export const GROOVE_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Disco 1', ru: 'Диско 1' },
     tempo: 120,
     variations: [
-      // Four on the floor, the open hi-hat on the off-beats, the bass in octaves.
       {
         rh: 'r2',
         lh: 'o',
@@ -138,7 +132,6 @@ export const GROOVE_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Funk 1', ru: 'Фанк 1' },
     tempo: 100,
     variations: [
-      // Short stabs over 16ths, ghost notes on the snare.
       {
         rh: 'fun',
         lh: 'o',
@@ -200,7 +193,6 @@ export const GROOVE_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Reggae 1', ru: 'Регги 1' },
     tempo: 80,
     variations: [
-      // The one drop: the piano on the off-beats, the kick and the rim on beat 3.
       {
         rh: 'r2',
         lh: 'o',
@@ -234,7 +226,6 @@ export const GROOVE_STYLES: readonly WrittenStyle[] = [
     tempo: 76,
     swing: true,
     variations: [
-      // A swung one drop.
       {
         rh: 'r2',
         lh: 'o',
@@ -258,7 +249,6 @@ export const GROOVE_STYLES: readonly WrittenStyle[] = [
     tempo: 128,
     bass: 'bassUpright',
     variations: [
-      // The bass on the root and the 5th, the rim's two-bar clave read in one bar.
       {
         rh: 'sync',
         lh: 'fifth',
@@ -281,7 +271,6 @@ export const GROOVE_STYLES: readonly WrittenStyle[] = [
     name: { en: 'Samba', ru: 'Самба' },
     tempo: 104,
     variations: [
-      // The surdo's 2 on the kick, 16ths on the hi-hat.
       {
         rh: 'sal',
         lh: 'o',

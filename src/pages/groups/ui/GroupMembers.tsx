@@ -7,18 +7,11 @@ import { useGroups } from '@/shared/lib/groups'
 import { ActionMenu, RowsLoading, SettingsGroup } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** Asking before a member is removed. */
 export type MemberAsk = { readonly kind: 'remove'; readonly member: GroupMember }
 
-/** Its owner first, then the learner, then the rest in the order they joined. */
 const ordered = (members: readonly GroupMember[]) =>
   [...members].sort((a, b) => Number(b.owner) - Number(a.owner) || Number(b.me) - Number(a.me))
 
-/**
- * A group's members (R32-C): each its initial on a paint, its name (Member where it has none), You
- * and Owner where they are; the group's owner removes anyone else from their More, asked first. While
- * they are read, their outlines; unread, what happened and Try again.
- */
 export function GroupMembers({
   group,
   onAsk,

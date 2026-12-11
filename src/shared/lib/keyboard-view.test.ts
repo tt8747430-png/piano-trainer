@@ -9,7 +9,6 @@ import {
   viewFrame,
 } from './keyboard-view'
 
-/** The whole piano's 52 white keys, 100px wide each, with 1300px in view. */
 const at = (scrollLeft: number) => ({ scrollLeft, clientWidth: 1300, scrollWidth: 5200 })
 
 describe('the keyboard view', () => {
@@ -37,7 +36,6 @@ describe('the keyboard view', () => {
 })
 
 describe('revealing keys', () => {
-  // A span in percent of the whole keyboard: 1% is 52px here.
   const span = (left: number, right: number) => ({ left, right, whites: 0 })
 
   it('leaves the view where the keys are already in it', () => {
@@ -45,18 +43,13 @@ describe('revealing keys', () => {
   })
 
   it('scrolls only as far as brings them in, a little clear of the edge', () => {
-    // 50–55% is 2600–2860px; the view is 1300–2600: it moves right, the keys at its right edge.
     expect(scrollToReveal(at(1300), span(50, 55))).toBeCloseTo(2860 + 52 - 1300)
-    // 10–12% is 520–624px: it moves left, the keys at its left edge.
     expect(scrollToReveal(at(1300), span(10, 12))).toBeCloseTo(520 - 52)
   })
 
   it('keeps the top of a stretch wider than the view in sight: the melody, the right hand', () => {
-    // 20–60% is 1040–3120px; the view 1300–2600 shows its middle: it moves right to its top.
     expect(scrollToReveal(at(1300), span(20, 60))).toBeCloseTo(3120 + 52 - 1300)
-    // Its top in view already, a little clear of the edge: the keys hold still.
     expect(scrollToReveal(at(1900), span(20, 60))).toBeNull()
-    // 60–95% is 3120–4940px, the view 0–1300: it moves no further than brings the top in.
     expect(scrollToReveal(at(0), span(60, 95))).toBeCloseTo(4940 + 52 - 1300)
   })
 })
@@ -69,7 +62,6 @@ describe('opening on keys', () => {
   })
 
   it('opens on the top of a stretch wider than the view, a little clear of its edge', () => {
-    // 20–60% is 1040–3120px: the view ends 1% past its top.
     expect(scrollToShow(at(0), span(20, 60))).toBeCloseTo(3120 + 52 - 1300)
   })
 })

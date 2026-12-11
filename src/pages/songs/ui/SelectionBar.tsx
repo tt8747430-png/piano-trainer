@@ -9,22 +9,11 @@ import { DropZone, useCarrying } from '@/widgets/song-library'
 import { Button } from '@/shared/ui/primitives/button'
 import type { LibraryPage } from '../model/use-library-page'
 
-/**
- * Select's bar at the foot (R72's SELBAR, a glass dock in New's place): by default Add to folder,
- * Favourite and Archive (the learner's own choice in Settings › Select toolbar, the rest under More);
- * Favourite and Export… act on the songs chosen, Add to folder and Archive on every row chosen (folders
- * with all they hold), Delete where everything chosen can be deleted.
- * Its slots stay put as rows are chosen: one that cannot act on the choice is greyed, never taken
- * away; one the place never allows (a learner's built-in folder: Move and Delete, R29 B4) is not
- * there. While a row's face is carried, the bar is where it drops: Archive, and in a folder, out to
- * the place the folder stands in (iOS Files').
- */
 export function SelectionBar({
   page,
   folder,
 }: {
   page: LibraryPage
-  /** The folder open: what is carried may go out of it, to the place it stands in. */
   folder: ShelvedFolder | null
 }) {
   const { t } = useTranslation('songs')
@@ -32,7 +21,6 @@ export function SelectionBar({
   const carrying = useCarrying()
   const { select } = page
   const noSongs = select.songs.length === 0
-  // The learner's bar (R29 B10, Settings › Select toolbar), the rest under More.
   const chosen = useSettings((state) => barOf(state.bars, 'select.songs'))
   const acts: Partial<Record<BarAct, ReactNode>> = {
     favourite: (
@@ -78,7 +66,6 @@ export function SelectionBar({
       />
     ) : null,
   }
-  // What the place never allows is not there at all (R29 B4), in the bar or under More.
   const allowed = (act: BarAct) => acts[act] != null
   const shown = chosen.filter(allowed)
   const rest = BAR_CATALOG['select.songs'].filter((act) => !chosen.includes(act) && allowed(act))

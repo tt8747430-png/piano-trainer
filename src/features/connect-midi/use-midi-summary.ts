@@ -2,10 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { selectMidi, useSettings } from '@/entities/settings'
 import { useMidiConnection } from './use-midi-connection'
 
-/**
- * The MIDI keyboard's state in a word or a name, as Settings' row shows it at its right: the keyboard
- * heard (the one chosen, the one connected, or how many), else why there is none.
- */
 export function useMidiSummary(): string {
   const { t } = useTranslation('common')
   const chosen = useSettings((state) => selectMidi(state).device)

@@ -4,7 +4,6 @@ import { PIECES, pieceRecordBody, pieceRecordMeta } from '@/entities/piece'
 import type { ContentKind } from '@/shared/api/content'
 import { contentHash } from '@/shared/lib'
 
-/** One content item as the database holds it (ADR 0116): what lists show in `meta`, the whole item in `body`. */
 interface ContentRecord {
   readonly kind: ContentKind
   readonly id: string
@@ -22,10 +21,6 @@ const record = (
 
 const lessonMeta = (lesson: Lesson) => ({ title: lesson.title })
 
-/**
- * Every body the app carries, as the database keys it: a course's lesson as `<course>/<lesson>`, a
- * course's own as its record, a journey whole.
- */
 function bundledBodies(): readonly Omit<ContentRecord, 'version' | 'meta'>[] {
   return [
     ...PIECES.map((piece) => ({
@@ -50,7 +45,6 @@ function bundledBodies(): readonly Omit<ContentRecord, 'version' | 'meta'>[] {
   ]
 }
 
-/** The version of each body the app carries, by `<kind> <id>`: what the database's are compared with. */
 export function bundledVersions(): ReadonlyMap<string, string> {
   return new Map(
     bundledBodies().map(({ kind, id, body }) => [
@@ -60,11 +54,6 @@ export function bundledVersions(): ReadonlyMap<string, string> {
   )
 }
 
-/**
- * Every built-in piece, lesson and course as the database's records: the authored files are their
- * source until content is edited in the app (round 6). A course's lesson is `<course>/<lesson>`, its
- * id being unique only in its course; a course's own record its title and summary (round 12).
- */
 export function exportContent(): readonly ContentRecord[] {
   return [
     ...PIECES.map((piece) =>

@@ -8,16 +8,10 @@ import { OPEN_SETTINGS } from '@/shared/lib'
 import { LessonIcon, say, sayUndo, type MenuAction } from '@/shared/ui'
 import { deleteOwn } from '../model/delete-own'
 
-/** What a row holds: a lesson or a course of the learner's, by its id. */
 type OwnThing =
   | { readonly kind: 'lesson'; readonly id: OwnLesson['id'] }
   | { readonly kind: 'course'; readonly id: OwnCourse['id'] }
 
-/**
- * A row's More in Your lessons, one list for a lesson and a course: Open, Duplicate, Settings (its
- * page with the window over it), and
- * Delete at once with Undo in its toast.
- */
 export function useOwnRowActions(thing: OwnThing, title: string): readonly MenuAction[] {
   const { t } = useTranslation('learn')
   const navigate = useNavigate()

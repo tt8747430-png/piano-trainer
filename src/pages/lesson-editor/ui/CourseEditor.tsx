@@ -14,13 +14,6 @@ import { DocText, DraftScreen, Properties, PropertyRow } from '@/widgets/content
 import { CourseParts } from './CourseParts'
 import { OwnCourseEditor } from './OwnCourseEditor'
 
-/**
- * The course as one document in one language (round 21): its title as the page's heading and its
- * summary under it, written in place; its shelf, level and length as properties, each a choice in
- * place; its lessons as rows dragged into order, each opened in its editor or removed; Add lesson at
- * their end, finding a lesson it had by name, or making a new one. Each change saved to the draft as
- * it rests.
- */
 function CourseDocument({
   course,
   initial,
@@ -32,13 +25,11 @@ function CourseDocument({
   initial: CourseRecord
   locale: Locale
   onChange: (record: CourseRecord) => void
-  /** Makes a lesson of this name; resolves once it is listed and opened, false where it was not made. */
   onAdd: (name: string, record: CourseRecord) => Promise<boolean>
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const words = i18n.getFixedT(locale, 'learn')
   const [record, setRecord] = useState(initial)
-  // The record as last written: the About's document writes over it, whenever it was opened.
   const latest = useRef(initial)
   const change = (next: CourseRecord) => {
     latest.current = next
@@ -127,7 +118,6 @@ function CourseDocument({
           />
         </PropertyRow>
       </Properties>
-      {/* Its About (R29 B9): the lesson's document under the course's head, written in place. */}
       <section aria-labelledby="course-about" className="flex flex-col gap-2">
         <h2 id="course-about" className="font-sans text-xl font-bold">
           {t('learn:course.about')}
@@ -137,7 +127,6 @@ function CourseDocument({
           locale={locale}
           label={t('learn:course.about')}
           onChange={(about) => {
-            // An About with nothing in it is none; the document's own first steps save nothing.
             const { about: was, ...rest } = latest.current
             const next = hasAbout(about) ? about : undefined
             if (JSON.stringify(next) === JSON.stringify(was)) return
@@ -149,24 +138,16 @@ function CourseDocument({
   )
 }
 
-/** Where the course editor writes: an editor's draft of one of the app's courses, or the learner's own. */
 type CourseSource =
   | { readonly kind: 'draft'; readonly course: Course }
   | { readonly kind: 'own'; readonly course: OwnCourse }
 
 interface EditorProps {
-  /** The screen's Back (`BackButton`). */
   back: ReactNode
-  /** A router `Link` to the course's page. */
   toCourse: ReactElement
-  /** Its Edit, in Edit: Done at the bar's end. */
   edit?: EditAction | undefined
 }
 
-/**
- * The course editor (round 21): the course as one document. The same editor for an editor's draft of
- * the app's course (`source` `draft`) and for the learner's own (`own`, R30-5).
- */
 export function CourseEditor({ source, ...props }: EditorProps & { source: CourseSource }) {
   return source.kind === 'own' ? (
     <OwnCourseEditor {...props} course={source.course} />
@@ -175,20 +156,13 @@ export function CourseEditor({ source, ...props }: EditorProps & { source: Cours
   )
 }
 
-/**
- * An editor's course editor (ADR 0116, round 21): the course's draft as one document in the app's
- * language; each lesson is edited on its own page; Publish, one tap, and Done in the bar.
- */
 function DraftCourseEditor({ course, back, toCourse, edit }: EditorProps & { course: Course }) {
   const { t } = useTranslation('learn')
-  // Written in the app's language (Settings › Language, its one home).
   const locale = useLocale()
   const draft = useCourseDraft(course)
   const addLesson = useAddLesson(course.id)
   const navigate = useNavigate()
-  // The course as last written, for the document to open on again.
   const written = useRef<{ opened: number; record: CourseRecord } | null>(null)
-  // A new course's name is its draft's: the device has none of it.
   const title = localText(
     draft.load.state === 'ready' ? draft.load.value.title : course.title,
     locale,
@@ -197,7 +171,6 @@ function DraftCourseEditor({ course, back, toCourse, edit }: EditorProps & { cou
     written.current = { opened: draft.opened, record }
     draft.save(record)
   }
-  // A new lesson is made on the server, listed last in the course's draft, saved now, then opened.
   const add = async (name: string, record: CourseRecord) => {
     const ids = record.lessons ?? []
     const made = await addLesson(name, ids)
@@ -213,7 +186,6 @@ function DraftCourseEditor({ course, back, toCourse, edit }: EditorProps & { cou
   return (
     <DraftScreen
       draft={draft}
-      // The course's own name over it, as it reads: the page in Edit, not another page.
       heading={title}
       edit={edit}
       title={title}

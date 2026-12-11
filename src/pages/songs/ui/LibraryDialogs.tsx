@@ -7,10 +7,6 @@ import { DeleteAsk } from './DeleteAsk'
 import { NewSongSheet } from './NewSongSheet'
 import { RecordSheet } from './RecordSheet'
 
-/**
- * What the library's page opens over itself, one at a time (Mindscape's `LibraryDialogs`): Move to…,
- * the folder sheet, the asks before Delete, New song, Record and Export… of the songs chosen.
- */
 export function LibraryDialogs({
   page,
   folder,
@@ -20,7 +16,6 @@ export function LibraryDialogs({
 }) {
   const { pending } = page
   const repertoire = useRepertoire()
-  // The songs Select chose, each one's file in turn.
   const filesOf = useSongFiles()
   const chosen =
     pending?.kind === 'export-chosen'
@@ -33,8 +28,6 @@ export function LibraryDialogs({
     score: (format) => chosen.forEach((files) => files.score(format)),
     midi: () => chosen.forEach((files) => files.midi()),
   }
-  // One New song (round 26): in a collection's folder, an editor's is the collection's, for everyone
-  // (only an editor may add one there, R29 B4).
   const collection =
     folder && isSongCollectionId(folder.id) && page.may('addSong') ? folder.id : undefined
   const shut = (open: boolean) => {
@@ -48,7 +41,6 @@ export function LibraryDialogs({
         onOpenChange={(open) => {
           if (open) return
           page.close()
-          // A move chosen in Select ends it.
           if (page.select.on) page.select.exit()
         }}
       />
@@ -60,7 +52,6 @@ export function LibraryDialogs({
         folder={pending?.kind === 'delete-folder' ? pending.folder : null}
         onOpenChange={shut}
         onDeleted={() => {
-          // Its page leaves first: there is nothing to show once it is gone.
           if (pending?.kind === 'delete-folder' && pending.folder.id === folder?.id) page.leave()
         }}
       />

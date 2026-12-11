@@ -1,11 +1,6 @@
 import { notFound } from '@tanstack/react-router'
 import type { ContentKind, ContentPort } from '@/shared/api/content'
 
-/**
- * Brings a body a route's screen needs onto the device before it renders (ADR 0116): the route's
- * pending screen while it comes, its not found where the server has none for this learner, and the
- * route's error screen, which says when the device is offline, where it cannot come now.
- */
 export async function ensureContent(
   content: ContentPort,
   kind: ContentKind,

@@ -4,25 +4,16 @@ import { cn, useMediaQuery } from '@/shared/lib'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover'
 import { Sheet, SheetContent, SheetTrigger } from '../Sheet'
 
-/** Narrower than this, a picker opens as a bottom sheet; wider, as a popover under its value. */
 const SHEET_WIDTH = '(max-width: 29.99rem)'
 
-/** What a picker's panel is handed: how to close it, and where the focus lands as it opens. */
 interface PickerPanel {
   close(): void
-  /** Spread on what takes the focus as the panel opens: the value chosen. */
   start: { readonly 'data-picker-start': string }
 }
 
-/** The one look of a picker's value (A5, Apple's pop-up button): its name, the value, ⌃⌄. */
 const PICKER_TRIGGER =
   'inline-flex h-11 min-w-0 max-w-full items-center gap-2 rounded-control border border-border bg-card px-3 text-base whitespace-nowrap transition-colors duration-200 ease-out select-none hover:bg-muted data-popup-open:bg-muted'
 
-/**
- * A picker's value with ⌃⌄ (ChevronsUpDown), opening what chooses it: a popover under the value, or
- * a bottom sheet on a phone below 30rem. Its name in soft ink before the value, kept for a screen
- * reader where `bare` leaves it off; Esc closes it, and the panel closes it on a choice.
- */
 export function PickerShell({
   label,
   value,
@@ -35,18 +26,11 @@ export function PickerShell({
   children,
 }: {
   label: string
-  /** The value as the button shows it. */
   value: ReactNode
-  /** The value in words, where the button's face is a picture or a short name. */
   spoken: string
-  /** Under a name already printed: the value alone. */
   bare?: boolean
-  /** A panel that holds a picture (the circle of fifths): a wider popover. */
   wide?: boolean
-  /** A part of a name made of its pickers (a chord's root, type and bass; a scale's tonic and kind):
-   * the value alone, in the name's serif on its fill, with the name's taller ⌃⌄. */
   title?: boolean
-  /** A trigger that carries its own face (a floating bar's piece), in place of the picker's value. */
   trigger?: ReactElement
   className?: string
   children: (panel: PickerPanel) => ReactNode
@@ -54,10 +38,8 @@ export function PickerShell({
   const [open, setOpen] = useState(false)
   const id = useId()
   const sheet = useMediaQuery(SHEET_WIDTH)
-  // The value chosen takes the focus, so the arrows move from it at once.
   const focus = () => {
     const start = document.querySelector<HTMLElement>(`[data-picker-start="${id}"]`)
-    // A list marks itself: its own tab stop, the option chosen, takes the focus.
     return (
       (start?.hasAttribute('tabindex')
         ? start
@@ -72,7 +54,6 @@ export function PickerShell({
           {label}
         </span>
       )}
-      {/* The value bold, as the boards set a picker field (a progression's Key, the finder's Spelled in). */}
       <span aria-hidden className="min-w-0 truncate font-bold">
         {value}
       </span>
@@ -86,7 +67,7 @@ export function PickerShell({
   const trigger = ownTrigger ?? (
     <button
       type="button"
-      aria-label={`${label}: ${spoken}`}
+      aria-label={bare || title ? `${spoken}, ${label}` : `${label}: ${spoken}`}
       aria-haspopup="dialog"
       className={cn(PICKER_TRIGGER, title && TITLE_PART, className)}
     />
@@ -119,18 +100,9 @@ export function PickerShell({
   )
 }
 
-/**
- * One part of a name made of its pickers, the Chords canvas's PART value for value: the serif at 44
- * (56 on a laptop) and bold, on the fill, 14 round, 48 high at least, 2 8 4 12 inside; a long name
- * (half-whole diminished) wraps within the screen rather than running past it.
- */
 const TITLE_PART =
   'h-auto min-h-12 max-w-full items-center gap-2 whitespace-normal [&>span]:min-w-0 [&>span]:text-left [&>span]:text-balance rounded-card [&>span]:flex [&>span]:items-center border-0 bg-muted pt-0.5 pe-2 pb-1 ps-3 font-display text-5xl leading-[1.1] font-bold hover:bg-muted md:text-[3.5rem] [&>span]:font-bold'
 
-/**
- * The name's ⌃⌄, the canvas's CHEV_UD: two chevrons 7 by 3.5 of a 12 by 18 box drawn at 10 by 15,
- * a 1.8 line, in ink at 55%; taller than a field's, as the name it sits beside.
- */
 function TitleChevrons() {
   return (
     <svg

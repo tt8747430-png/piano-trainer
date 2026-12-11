@@ -16,7 +16,6 @@ async function signedIn() {
   return auth
 }
 
-/** The learner's own folder, Sunday, holding two of the app's hymns. */
 function sunday() {
   const storage = createMemoryStorage()
   storage.setItem(
@@ -168,7 +167,6 @@ describe('groups and the folders shared with them (R30 S6)', () => {
     me = 'ana'
     const { router } = await renderApp('/songs/groups', { auth: await signedIn(), groups })
     expect(await screen.findByText('No groups yet')).toBeInTheDocument()
-    // The bar's link, and the empty list's: either opens the sheet.
     await user.click(screen.getAllByRole('button', { name: 'Join with a link' })[0]!)
     const sheet = await screen.findByRole('dialog', { name: 'Join with a link' })
     const field = within(sheet).getByRole('textbox', { name: 'Invite link' })

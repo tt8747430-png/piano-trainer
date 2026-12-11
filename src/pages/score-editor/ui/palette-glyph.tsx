@@ -1,14 +1,9 @@
 import { SmuflGlyph, SmuflPath, SmuflRun, figures, type SmuflName } from '@/shared/ui/smufl'
 
-/**
- * A palette key's sign as the score prints it (A34, Flat's palettes): Bravura's glyphs at one size on
- * one baseline, centred in the key's 44px cell. A run (a tuplet's 3:2, 8va) is set on that baseline.
- */
 export function PaletteGlyph({ smufl }: { smufl: SmuflName | readonly SmuflName[] }) {
   return <SmuflGlyph names={typeof smufl === 'string' ? [smufl] : smufl} />
 }
 
-/** A tuplet's mark as a score prints it: its figure (or n:m) in the music font under a bracket, ⌐3¬. */
 export function TupletGlyph({ num, of }: { num: number; of?: number | undefined }) {
   const names: SmuflName[] = [
     ...figures(num, 'tuplet'),
@@ -36,7 +31,6 @@ export function TupletGlyph({ num, of }: { num: number; of?: number | undefined 
   )
 }
 
-/** The octave lines' marks: 8va over its dashed line, 8vb under it; 15ma and 15mb as Bravura sets them. */
 const OCTAVE_MARKS = {
   '8va': 'ottavaAlta',
   '8vb': 'ottavaBassaVb',
@@ -44,10 +38,8 @@ const OCTAVE_MARKS = {
   '15mb': 'quindicesimaBassaMb',
 } as const satisfies Readonly<Record<string, SmuflName>>
 
-/** The staff space every octave line's mark is drawn at in a 24-unit picture. */
 const OCTAVE_SPACE = 3.2
 
-/** An octave line's picture in a 24-unit square: its mark, Bravura's, and its dashed line with its hook. */
 export function OctaveLineGlyph({ line }: { line: keyof typeof OCTAVE_MARKS }) {
   const over = line.endsWith('a')
   return (

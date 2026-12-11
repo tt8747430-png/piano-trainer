@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play's final exam: a song of the learner's own plan, sung by a soloist and recorded. */
 const calledToPlayExam: Lesson = {
   id: 'called-to-play-exam',
   title: { en: 'Final exam', ru: 'Итоговый экзамен' },

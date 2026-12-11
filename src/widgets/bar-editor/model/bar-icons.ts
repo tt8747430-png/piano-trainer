@@ -10,7 +10,6 @@ import {
 import type { BarAct } from '@/entities/settings'
 import type { Paint } from '@/shared/ui'
 
-/** Each act's picture, the same wherever a bar draws it (R29 B10). */
 export const BAR_ICONS: Readonly<Record<BarAct, LucideIcon>> = {
   favourite: Heart,
   edit: Pencil,
@@ -20,7 +19,6 @@ export const BAR_ICONS: Readonly<Record<BarAct, LucideIcon>> = {
   delete: Trash2,
 }
 
-/** Each act's paint on a swipe's tray, as the library's rows wear it (`pages/songs` row actions). */
 export const BAR_PAINTS: Readonly<Record<BarAct, Paint>> = {
   favourite: 'sand',
   edit: 'grass',

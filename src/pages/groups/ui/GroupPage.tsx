@@ -18,16 +18,8 @@ import { GroupsState } from './GroupsState'
 import { GroupShared } from './GroupShared'
 import { InviteCard } from './InviteCard'
 
-/** What the page asks before: leaving, deleting the group, or removing a member. */
 type Asking = { readonly kind: 'leave' } | { readonly kind: 'delete' } | MemberAsk
 
-/**
- * A group's page (R30 S6, R32-C): its bar (its name, ✎ for its owner, renaming it in place; More with
- * Leave group, or Delete group for its owner, each asked first); its picture with how many it has;
- * its invite link; the folders shared with it and Share a folder…; its members. From a laptop's width
- * the head and the invite are the left column, the folders and members the right. While it is being
- * read, failed, offline, or gone, the page says so.
- */
 export function GroupPage() {
   const { t } = useTranslation('songs')
   const { groupId } = useParams({ from: '/shell/songs/groups/$groupId' })

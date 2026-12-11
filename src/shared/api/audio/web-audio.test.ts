@@ -8,7 +8,6 @@ import { kitSet, loaderOver, pitchedSet, SamplerContext, sampleNameOf } from './
 import { createWebAudioOutput } from './web-audio'
 import type { RecordingVoice } from './recording-player'
 
-/** Just enough of an AudioContext to see what the adapter builds. */
 class FakeContext {
   currentTime = 0
   outputLatency = 0
@@ -88,6 +87,14 @@ class FakeContext {
     return filter
   }
 
+  readonly convolvers: { buffer: unknown }[] = []
+
+  createConvolver() {
+    const convolver = this.node({ buffer: null as unknown })
+    this.convolvers.push(convolver)
+    return convolver
+  }
+
   createBuffer(_channels: number, length: number) {
     const samples = new Float32Array(length)
     return { getChannelData: () => samples }
@@ -114,7 +121,6 @@ class FakeContext {
   createOscillator() {
     const record = { type: 'sine', frequency: 0, start: -1, stop: -1 }
     this.oscillators.push(record)
-    // Built whole, not spread: a spread would drop the setters that record what is set.
     return {
       connect: (next: unknown) => next,
       disconnect: vi.fn(),
@@ -144,7 +150,6 @@ class FakeContext {
 const A4: Sound = { kind: 'note', midi: midi(69), at: 0.05, duration: 1, velocity: 0.2 }
 const CLICK: Sound = { kind: 'click', at: 0, accent: true }
 
-/** No recorded instrument at all: every note synthesised, as offline before any set is cached. */
 const noSamples = (context: AudioContext) =>
   createSampleLoader({ context, fetchJson: async () => null, fetchBytes: async () => null })
 
@@ -175,6 +180,19 @@ function setUp({
 }
 
 describe('createWebAudioOutput', () => {
+  it('rings in the room chosen, before the context opens or after', () => {
+    const chosenFirst = setUp()
+    chosenFirst.audio.room('hall')
+    chosenFirst.audio.play([A4], 0)
+    expect(chosenFirst.context.convolvers[0]?.buffer).not.toBeNull()
+
+    const { context, audio } = setUp()
+    audio.play([A4], 0)
+    expect(context.convolvers[0]?.buffer).toBeNull()
+    audio.room('cathedral')
+    expect(context.convolvers[0]?.buffer).not.toBeNull()
+  })
+
   it('creates no audio context before it is needed', () => {
     const { createContext, audio } = setUp()
     expect(createContext).not.toHaveBeenCalled()
@@ -202,7 +220,6 @@ describe('createWebAudioOutput', () => {
     const { context, audio } = setUp()
     audio.play([A4], 0)
     const [envelope] = context.gains.filter((gain) => gain.ramps.length > 0)
-    // Up to its peak in 8 ms, then decaying from there, then damped at its end.
     expect(envelope?.ramps).toEqual([{ value: 0.2, at: 0.058 }])
     expect(envelope?.targets).toEqual([
       { value: 0.0001, at: 0.058 },
@@ -214,7 +231,8 @@ describe('createWebAudioOutput', () => {
     const { context, audio } = setUp()
     audio.play([{ kind: 'pedal', at: 0, down: true }], 0)
     expect(context.oscillators).toHaveLength(0)
-    expect(context.gains).toHaveLength(0)
+    expect(context.sources).toHaveLength(0)
+    expect(context.gains.filter((gain) => gain.ramps.length + gain.targets.length > 0)).toEqual([])
   })
 
   it('keeps one voice a key: a key struck again damps the voice still ringing on it', () => {
@@ -241,7 +259,6 @@ describe('createWebAudioOutput', () => {
 
   it('places a moment of the page’s clock on the audio clock, as what was heard then', () => {
     const { context, page, audio } = setUp()
-    // No audio clock yet: the page's own, in seconds.
     expect(audio.audioTimeAt(2500)).toBe(2.5)
     audio.play([CLICK])
     context.currentTime = 10
@@ -319,7 +336,6 @@ describe('createWebAudioOutput', () => {
       ],
       0,
     )
-    // The woodblock and the kick from their recordings; the beep still a tone.
     const recorded = context.sources.filter((source) => source.buffer === buffer)
     expect(recorded.map((source) => source.playbackRate.value)).toEqual([1.5, 1])
     expect(context.oscillators).toHaveLength(1)
@@ -331,11 +347,8 @@ describe('createWebAudioOutput', () => {
     let level = 1
     const later: Sound = { ...A4, at: 1 }
     audio.play([A4, CLICK, later], 0, () => level)
-    // What sounds at once is rendered at its gain, in time: the click's peak its own, the note's its
-    // velocity.
     const peaks = () => context.gains.flatMap((gain) => gain.ramps.slice(0, 1).map((r) => r.value))
     expect(peaks()).toEqual([0.32, 0.16, 0.2])
-    // Turned down before the next note is rendered: it sounds at the new gain.
     level = 0.5
     context.currentTime = 0.8
     vi.advanceTimersByTime(25)
@@ -391,7 +404,6 @@ describe('createWebAudioOutput', () => {
     audio.play([A4, CLICK], 0)
     context.currentTime = 0.5
     audio.stop()
-    // Each voice's output: the note's envelope and the click's gain, faded out over 15 ms.
     expect(context.gains.flatMap((g) => g.fades)).toEqual([
       { value: 0, at: 0.515 },
       { value: 0, at: 0.515 },
@@ -430,68 +442,6 @@ describe('createWebAudioOutput', () => {
     expect(audio.isPlaying(audio.play([A4]))).toBe(false)
     expect(audio.struck().size).toBe(0)
     expect(createContext).toHaveBeenCalledOnce()
-  })
-})
-
-describe('through the piano', () => {
-  function pianoSpeaker() {
-    const sent: string[] = []
-    return {
-      sent,
-      output: {
-        noteOn: (key: number, velocity: number) => void sent.push(`on ${key} ${velocity}`),
-        noteOff: (key: number) => void sent.push(`off ${key}`),
-        clear: () => void sent.push('clear'),
-        sustain: (down: boolean) => void sent.push(`pedal ${down ? 'down' : 'up'}`),
-      },
-    }
-  }
-
-  it('sends the notes to the piano, and still sounds the click in the browser', () => {
-    const { context, audio } = setUp()
-    const { output, sent } = pianoSpeaker()
-    audio.notesTo(output)
-    audio.play([A4, CLICK], 0)
-    // Its off follows as it comes due.
-    expect(sent).toEqual(['on 69 104'])
-    expect(context.oscillators).toHaveLength(1)
-  })
-
-  it('sends a note to the piano at the velocity its gain leaves it (ADR 0105)', () => {
-    const { audio } = setUp()
-    const { output, sent } = pianoSpeaker()
-    audio.notesTo(output)
-    audio.play([A4], 0, () => 0.25)
-    // A quarter of 0.2 is struck at half the velocity: 52 of 104.
-    expect(sent).toEqual(['on 69 52'])
-  })
-
-  it('sends the pedal to the piano as the pedal, and plays nothing of it in the browser', () => {
-    const { context, audio } = setUp()
-    const { output, sent } = pianoSpeaker()
-    audio.notesTo(output)
-    audio.play([{ kind: 'pedal', at: 0, down: true }, A4], 0)
-    expect(sent).toEqual(['pedal down', 'on 69 104'])
-    expect(context.oscillators).toHaveLength(0)
-  })
-
-  it('sounds the notes in the browser again once the piano is let go', () => {
-    const { context, audio } = setUp()
-    const { output, sent } = pianoSpeaker()
-    audio.notesTo(output)
-    audio.notesTo(null)
-    audio.play([A4], 0)
-    expect(sent).toEqual(['clear'])
-    expect(context.oscillators).toHaveLength(3)
-  })
-
-  it('lets go of the piano’s notes on Stop', () => {
-    const { audio } = setUp()
-    const { output, sent } = pianoSpeaker()
-    audio.notesTo(output)
-    audio.play([A4], 0)
-    audio.stop()
-    expect(sent).toContain('clear')
   })
 })
 
@@ -541,14 +491,12 @@ describe('the live voice', () => {
     const peak = (context: FakeContext) => context.gains.flatMap((gain) => gain.ramps)[0]?.value
     expect(peak(plain.context)).toBeCloseTo(velocityGain(100))
     expect(peak(soft.context)).toBeCloseTo(velocityGain(100) * SOFT_GAIN)
-    // The tone's own filter, and the soft pedal's low-pass under A4's sixth partial.
     expect(soft.context.filters).toHaveLength(plain.context.filters.length + 1)
     expect(soft.context.filters[0]?.frequency.value).toBe(2640)
   })
 })
 
 describe('a recording', () => {
-  /** A voice the test reads, made for the adapter's own context. */
   const voiced = () => {
     const context = new FakeContext()
     const plays: Parameters<RecordingVoice['play']>[0][] = []
@@ -581,7 +529,6 @@ describe('a recording', () => {
       semitones: 2,
     })
     await vi.waitFor(() => expect(voice.plays).toHaveLength(1))
-    // The node goes out through the same output as the notes: its latency is theirs.
     expect(voice.plays[0]).toEqual({ output: 1, input: 3.26, rate: 0.75, semitones: 2 })
     expect(makeVoice).toHaveBeenCalledWith(context, 'vocal.m4a')
   })
@@ -606,7 +553,6 @@ describe('the recorded instruments (R29 SND)', () => {
     'bass-upright': pitchedSet('bassUpright', ['p', 'f']),
     drums: kitSet(['kick', 'snare', 'hatClosed', 'hatOpen']),
   }
-  /** The sets loaded by a loader of their own: the adapter's context only plays. */
   const withSets = () => {
     const loader = loaderOver(new SamplerContext(), SETS)
     return { loader, ...setUp({ loadSamples: () => loader }) }
@@ -626,13 +572,11 @@ describe('the recorded instruments (R29 SND)', () => {
   it('plays a note from the grand once its file is in, its damper falling at its end', async () => {
     const { context, audio, loader } = withSets()
     audio.play([A4], 0)
-    // Asked for as the note was scheduled: the grand's A4 is fetched, at the velocity's layer (p).
     await vi.waitFor(() => expect(loader.buffer('/samples/piano/p/69.m4a')).not.toBeNull())
     context.currentTime = 1
     audio.play([A4], 1)
     expect(recorded(context)).toEqual(['/samples/piano/p/69.m4a'])
     expect(context.noises.at(-1)?.start).toBe(1.05)
-    // Held its second, then A4's damper: 0.29 s, between the bass's 0.6 s and the treble's 0.25 s.
     expect(context.noises.at(-1)?.stop).toBeCloseTo(2.05 + 0.29375)
   })
 
@@ -649,7 +593,6 @@ describe('the recorded instruments (R29 SND)', () => {
       },
       { kind: 'drum', at: 0.5, piece: 'snare', velocity: 0.9 },
     ]
-    // Scheduled ahead, then stopped: their files are fetched all the same.
     audio.play(band, 2)
     audio.stop()
     await vi.waitFor(() => {

@@ -7,7 +7,6 @@ import { startRecorder, type RecorderPlan, type RecorderProgress } from './recor
 
 const B = TICKS_PER_BEAT
 
-/** 4/4 at 120: a beat is half a second, the count-in two seconds. */
 const PLAN: RecorderPlan = {
   bars: [
     { startTick: 0, beats: 4 },
@@ -20,7 +19,6 @@ const PLAN: RecorderPlan = {
   tune: [],
   along: { click: true, tune: false },
   countIn: 1,
-  late: 0,
 }
 
 function setUp(plan: RecorderPlan = PLAN) {
@@ -33,7 +31,6 @@ function setUp(plan: RecorderPlan = PLAN) {
     progress: (each) => progress.push(each),
     ended: (played) => ended.push(played),
   })
-  /** Moves the audio clock to `at` and lets the recorder look at it. */
   const reach = (at: number) => {
     audio.setNow(at)
     vi.advanceTimersByTime(25)
@@ -95,7 +92,6 @@ describe('startRecorder', () => {
     const { audio, keyboard, progress, ended, stop, reach } = setUp({ ...PLAN, countIn: 0 })
     reach(3)
     expect(progress).toEqual([{ stage: 'waiting' }])
-    // Nothing sounds while it waits.
     expect(audio.played).toEqual([])
     audio.setNow(5)
     keyboard.press(midi(60))
@@ -155,7 +151,6 @@ describe('startRecorder', () => {
   it('plays the song’s tune under the take from its downbeat, and stops it at Stop', () => {
     const tune = [{ kind: 'note', midi: midi(72), at: 0, duration: 0.5, velocity: 0.2 }] as const
     const { audio, stop } = setUp({ ...PLAN, tune, along: { click: true, tune: true } })
-    // Just after now (1 s), the count-in's 2 s, then the downbeat.
     expect(audio.played.at(-1)).toEqual({ sounds: tune, at: 3.1 })
     stop()
     expect(audio.stops).toBe(2)
@@ -169,13 +164,11 @@ describe('startRecorder', () => {
 
   it('turns the click after the count-in off and on again while it records, the count-in kept', () => {
     const { audio, along } = setUp()
-    // In the count-in (its beats 1.1, 1.6, 2.1 and 2.6 s): the rest of it, and no click after it.
     audio.setNow(1.5)
     along({ click: false, tune: false })
     expect(audio.stops).toBe(2)
     expect(audio.played.at(-1)?.at).toBeCloseTo(1.1)
     expect(audio.played.at(-1)?.sounds.map((click) => click.at)).toEqual([0.5, 1, 1.5])
-    // Recording, the click comes back from the next beat on.
     audio.setNow(3.3)
     along({ click: true, tune: false })
     expect(audio.stops).toBe(3)

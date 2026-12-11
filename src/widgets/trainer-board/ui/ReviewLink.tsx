@@ -4,10 +4,6 @@ import type { Question } from '@/features/trainer'
 import { qualityParams } from '@/shared/lib'
 import { keyParam, noteParam } from '@/shared/lib/music'
 
-/**
- * A missed round's link to its page, on the thing it asked (A41): a chord in Chords, an interval's
- * lower note in Intervals, a scale in Scales and a key in Scales' Key, a key's line in Progressions.
- */
 export function ReviewLink({
   question,
   ...props

@@ -4,7 +4,6 @@ import { isStaffId, type StaffId } from '@/shared/lib/notation'
 
 const isDynamic: (value: unknown) => value is Dynamic = isOneOf(DYNAMICS)
 
-/** The marks a learner types onto a song (R29 B8, D7): typed, never drawn. */
 export const ANNOTATION_KINDS = [
   'text',
   'fingering',
@@ -15,10 +14,8 @@ export const ANNOTATION_KINDS = [
 ] as const
 export type AnnotationKind = (typeof ANNOTATION_KINDS)[number]
 
-/** The longest text a mark keeps. */
 export const ANNOTATION_TEXT_MAX = 40
 
-/** A learner's mark on a song: where (its tick, on a staff), what, and its value where it has one. */
 export type Annotation = {
   readonly at: number
   readonly staff: StaffId
@@ -29,7 +26,6 @@ export type Annotation = {
   | { readonly kind: 'breath' | 'pause' | 'circle' }
 )
 
-/** A saved mark where it reads whole; null otherwise (a save is untrusted). */
 export function annotationOf(saved: unknown): Annotation | null {
   if (!isRecord(saved)) return null
   const { at, staff, kind, value } = saved
@@ -55,6 +51,5 @@ export function annotationOf(saved: unknown): Annotation | null {
   }
 }
 
-/** The same place and kind: a mark there of that kind is replaced, never doubled. */
 export const samePlace = (a: Annotation, b: Annotation): boolean =>
   a.at === b.at && a.staff === b.staff && a.kind === b.kind

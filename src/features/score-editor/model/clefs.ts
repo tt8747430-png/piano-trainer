@@ -4,20 +4,12 @@ import { isHandLayer, type Draft, type NoteLayer } from './draft'
 import { withBar } from './notes'
 import { barsOf } from './timeline'
 
-/**
- * The clef a staff is in at bar `index`: a hand's as its bars change it (ADR 0097), a single
- * staff's its own, the whole staff's (ADR 0097).
- */
 export function clefAt(draft: Draft, index: number, layer: NoteLayer): Clef {
   if (!isHandLayer(layer)) return draft.staves[staffPlace(layer)]?.clef ?? 'treble'
   const bars = barsOf(draft).map(({ bar }) => bar)
   return (clefsInForce(bars)[index] ?? HOME_CLEF)[layer]
 }
 
-/**
- * A hand's staff changed to `clef` from bar `index` on (ADR 0097): a change written there, or taken
- * away where the staff is in that clef already from the bars before.
- */
 export function setClef(draft: Draft, index: number, hand: Hand, clef: Clef): Draft {
   const bars = barsOf(draft).map(({ bar }) => bar)
   const before = index > 0 ? (clefsInForce(bars)[index - 1] ?? HOME_CLEF) : HOME_CLEF
@@ -28,14 +20,21 @@ export function setClef(draft: Draft, index: number, hand: Hand, clef: Clef): Dr
   })
 }
 
-/**
- * A hand's clef changed from the palette (R32-C, Flat's): over a range of bars chosen (`to`, its last
- * bar), the clef before it back after it; else from bar `index` until the next change.
- */
 export function setClefIn(draft: Draft, index: number, hand: Hand, clef: Clef, to?: number): Draft {
   if (to === undefined) return setClef(draft, index, hand, clef)
   const last = barsOf(draft).length - 1
   const after = to < last ? clefAt(draft, to + 1, hand) : null
   const changed = setClef(draft, index, hand, clef)
   return after === null ? changed : setClef(changed, to + 1, hand, after)
+}
+
+export function movedClef(draft: Draft, hand: Hand, from: number, to: number): Draft | null {
+  const bars = barsOf(draft)
+  const clef = bars[from]?.bar.clefs?.[hand]
+  if (from === 0 || to <= 0 || from === to || !clef || !bars[to]) return null
+  const lifted = withBar(draft, from, ({ clefs, ...bar }) => {
+    const { [hand]: _was, ...others } = clefs ?? {}
+    return Object.keys(others).length > 0 ? { ...bar, clefs: others } : bar
+  })
+  return setClef(lifted, to, hand, clef)
 }

@@ -8,11 +8,6 @@ import type { MenuAction } from '@/shared/ui'
 import { MoveSheet } from './MoveSheet'
 import { useLibraryActs } from './use-library-acts'
 
-/**
- * A song's place in the library as a menu's actions (the song's page's More, the Player's, ADR
- * 0106): Move to… (where it may leave its folder, R29 B4) and Archive, each saying so in a toast with
- * Undo; while it is archived, Restore alone. The Move sheet comes with them, for the page to place.
- */
 export function useSongActions(entry: Entry): {
   readonly actions: readonly MenuAction[]
   readonly sheet: ReactNode

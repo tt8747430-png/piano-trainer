@@ -6,7 +6,6 @@ import { splitReports } from './group-errors'
 import { overviewOf, type Overview } from './overview'
 import { useLoaded } from '@/shared/lib'
 
-/** The Overview's figures, loaded from the accounts, the errors, the reports and the drafts. */
 export function useOverview() {
   const admin = useAdmin()
   const editing = useContentEditing()

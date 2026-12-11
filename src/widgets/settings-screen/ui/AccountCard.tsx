@@ -7,17 +7,11 @@ import { useAccount, useSync } from '@/shared/lib/account'
 import { syncLine, type SyncLine } from '@/shared/lib/sync'
 import { Avatar, OpensMark } from '@/shared/ui'
 
-/**
- * The account card at the top of Settings (A15), as iOS's Apple Account: the learner's initial, name
- * and email, and one line of where the sync stands; it opens their Account, where Sync lives.
- * Signed out, it asks them to sign in and says why.
- */
 export function AccountCard({
   current = false,
   plain = false,
 }: {
   current?: boolean
-  /** The laptop dialog's nav row (LACCT): no card, a 36 picture, the name 15 semibold. */
   plain?: boolean
 }) {
   const { account } = useAccount()
@@ -28,7 +22,6 @@ export function AccountCard({
   return <AccountCardFace account={account} line={line} current={current} plain={plain} />
 }
 
-/** The card as drawn: the learner and their line of sync, or the way to sign in. */
 export function AccountCardFace({
   account,
   line,
@@ -37,9 +30,7 @@ export function AccountCardFace({
 }: {
   account: Account | null
   line: SyncLine
-  /** Whether the account is the page open beside the list (a laptop). */
   current?: boolean
-  /** A plain row in the laptop dialog's nav, no card (LACCT). */
   plain?: boolean
 }) {
   const { t } = useTranslation('settings')

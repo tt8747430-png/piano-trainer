@@ -6,10 +6,6 @@ import { RowLink, SettingsGroup } from '@/shared/ui'
 import { useOverview } from '../model/use-overview'
 import { LoadedState } from './LoadedState'
 
-/**
- * A figure of the week (the Admin board's tile): the number, what it counts, its comparison; each
- * opens Accounts, which it counts.
- */
 function Tile({ value, label, compare }: { value: string; label: string; compare: string }) {
   return (
     <Link
@@ -26,12 +22,6 @@ function Tile({ value, label, compare }: { value: string; label: string; compare
   )
 }
 
-/**
- * Administration › Overview (the Admin board, loop round 63): This week's three figures (accounts,
- * the week's new ones, its active ones), each with its comparison; then Needs attention, the open
- * reports, the week's errors and the unpublished drafts, each a row 60 tall opening its section. A count is
- * said once: what needs doing is a row, never a tile too.
- */
 export function OverviewTab() {
   const { t } = useTranslation('admin')
   const locale = useLocale()

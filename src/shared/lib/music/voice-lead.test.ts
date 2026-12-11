@@ -16,7 +16,6 @@ describe('voiceLead', () => {
   const voiced = (...symbols: string[]) => voiceLead(symbols.map(parseChordSymbol))
 
   it('leaves a 9th chord’s root to the bass, the hands alternating the two rootless shapes', () => {
-    // Dm9 7-9-3-5 (C E F A), G9 3-5-7-9 (B D F A), CMaj9 7-9-3-5 (B D E G), around middle C.
     expect(voiced('Dm9', 'G9', 'CMaj9')).toEqual([
       [50, 60, 64, 65, 69],
       [55, 59, 62, 65, 69],
@@ -35,7 +34,6 @@ describe('voiceLead', () => {
 
   it('leads a ii–V–I’s 7ths down a step to the next 3rd', () => {
     const [ii = [], v = [], one = []] = voiced('Dm7', 'G7', 'CMaj7')
-    // Dm7's 7th C falls to G7's 3rd B; G7's 7th F falls to C's 3rd E.
     expect(ii).toContain(72)
     expect(v).toContain(71)
     expect(v).toContain(65)
@@ -91,7 +89,6 @@ describe('voiceLead', () => {
   it('holds a big chord’s hand close, inside an octave: G13 is B D E F A, not a stack an 11th wide', () => {
     const [[, ...hand] = []] = voiced('G13')
     expect(hand).toEqual([59, 62, 64, 65, 69])
-    // Every chord of the table that one hand cannot stack.
     for (const quality of CHORD_QUALITIES.filter((each) => qualityIntervals(each).length >= 5)) {
       const [[bass = 0, ...keys] = []] = voiceLead([{ root: note('C'), quality }])
       expect(Math.max(...keys) - Math.min(...keys), quality).toBeLessThanOrEqual(11)
@@ -123,18 +120,18 @@ describe('voiceLead', () => {
       hands(inversion, nearest).map((hand) => pitchClass(Math.min(...hand)))
 
     it('starts on the inversion asked for', () => {
-      expect(lowestOf(0, true)[0]).toBe(0) // C
-      expect(lowestOf(1, true)[0]).toBe(4) // E
-      expect(lowestOf(2, true)[0]).toBe(7) // G
+      expect(lowestOf(0, true)[0]).toBe(0)
+      expect(lowestOf(1, true)[0]).toBe(4)
+      expect(lowestOf(2, true)[0]).toBe(7)
     })
 
     it('moves each chord after it to the nearest hand with Nearest', () => {
-      expect(lowestOf(1, true)).toEqual([4, 5, 2, 4]) // E G C, F A C, D G B, E G C
+      expect(lowestOf(1, true)).toEqual([4, 5, 2, 4])
     })
 
     it('keeps every chord in it without Nearest', () => {
-      expect(lowestOf(1, false)).toEqual([4, 9, 11, 4]) // each from its 3rd
-      expect(lowestOf(2, false)).toEqual([7, 0, 2, 7]) // each from its 5th
+      expect(lowestOf(1, false)).toEqual([4, 9, 11, 4])
+      expect(lowestOf(2, false)).toEqual([7, 0, 2, 7])
     })
 
     it('gives a triad asked for its 3rd inversion its 2nd', () => {
@@ -143,7 +140,7 @@ describe('voiceLead', () => {
 
     it('starts a rootless 9th chord on its 9th, where the root was', () => {
       const [dm9] = voiceLead([parseChordSymbol('Dm9')], { inversion: 0, nearest: true })
-      expect(pitchClass(Math.min(...(dm9 ?? []).slice(1)))).toBe(4) // E
+      expect(pitchClass(Math.min(...(dm9 ?? []).slice(1)))).toBe(4)
     })
   })
 })

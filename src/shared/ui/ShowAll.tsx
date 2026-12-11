@@ -1,10 +1,5 @@
 import { ChevronRight } from 'lucide-react'
 
-/**
- * A folded list's way to the rest, the boards' quiet link under its card (owner, 2026-11-16: "why the
- * show all is not under the add member"): "Show all n ›" in the link colour, its reach 44 tall, 4 in
- * from the card's edge with 4 of its own room.
- */
 export function ShowAll({ label, onClick }: { label: string; onClick: () => void }) {
   return (
     <button

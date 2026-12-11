@@ -1,15 +1,3 @@
-"""Each part from the main score as printed: its lines and pages, title frame, marks and tempo, and its words: a voice sings its own words where it has them, and elsewhere,
-bar by bar, the words of the voice it moves with, as a copyist writes a part.
-
-The sheet prints the words once for the voices that share them (between the staves, or under one staff). A part's
-notes are its own where its voice has a syllable or holds one (its lyric line, its slur, a tie); every other run of
-notes, between rests and its own syllables, takes the words of the voice whose notes start at the same moments over that
-stretch: in song 1, bar 13, the tenors move with the sopranos and take their words, the altos with the basses' echo
-and take theirs; in bar 38 the tenors sing their own "Miel Divin", then the sopranos' "ru-gă". Where no voice moves
-exactly with it, a run takes the words of the voice whose syllables all fall on its notes, the most syllables first,
-and the notes left over look to the others; a word comes whole from one voice. A note tied on takes no syllable, and a syllable taken over several notes
-is slurred, as a vocal part's melismas are. Where the main score has no words in a bar,
-the part keeps the words it was built with (a voice's own practice file may have them)."""
 
 import copy
 import os
@@ -24,12 +12,10 @@ from slurs import add_slur, copy_slurs, one_slur_each, plain_slurs, slur_pairs, 
 
 
 def events(staff, voice):
-    """A voice's chords and rests in order: (element, moment, bar index)."""
     return staff_events(staff, voice)
 
 
 def held_until(chord, t):
-    """Where a voice's own syllable stops being held: the end of its lyric line, or of a slur from its chord."""
     end = t
     for ly in chord.findall('Lyrics'):
         f = ly.findtext('ticks_f')
@@ -41,18 +27,14 @@ def held_until(chord, t):
 
 
 def shape(chord):
-    """A chord's written length: its duration and dots."""
     return chord.findtext('durationType'), chord.findtext('dots')
 
 
 def nearest(track, tracks):
-    """The other voices in the order a part looks to them: its staff's other voice, then the nearer staves."""
     return sorted((t for t in tracks if t != track), key=lambda t: (abs(t // 4 - track // 4), t // 4, t % 4))
 
 
 def join_syllables(ly, t, later):
-    """A syllable with the rest of its word that its verse sings on notes the part does not strike, sung on its one
-    note, joined by a hyphen ("de-a")."""
     no = ly.findtext('no') or '0'
     for e, u in later:
         nx = next((x for x in e.findall('Lyrics') if (x.findtext('no') or '0') == no), None)
@@ -62,9 +44,9 @@ def join_syllables(ly, t, later):
         after = nx.findtext('syllabic') or 'single'
         more = ''.join(nx.find('text').itertext()) if nx.find('text') is not None else ''
         if before not in ('begin', 'middle') or not more:
-            return  # only the rest of the word it began (song 51's altos hold "Sfânt" under the sopranos' "iz-")
+            return
         text = ly.find('text')
-        last = text[-1] if len(text) else None  # an italic syllable's words are in its <i>
+        last = text[-1] if len(text) else None
         if last is not None:
             last.text = (last.text or '') + '-' + more
         else:
@@ -83,8 +65,6 @@ def join_syllables(ly, t, later):
 
 
 def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_slurs=False, borrow=None):
-    """Rewrites a part's words from the main score; returns the chords given another voice's syllables. Staves in
-    `apart` (a solo staff, for a choir voice's part) lend it no words: a choir voice never sings the soloist's."""
     voices = {}
     for si, st in enumerate(main_staffs):
         if si in apart and si != track // 4:
@@ -93,8 +73,6 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
             ev = [(el, t, k) for el, t, k in events(st, v) if el.tag == 'Chord']
             if ev:
                 voices[si * 4 + v] = ev
-    # bars with words in the main score, and bars a syllable is held through (song 99, bars 20–21: "fi," held over
-    # two bars that strike no syllable; the part's own words from its build must not stay there)
     worded_bars = set()
     for ev in voices.values():
         for el, t, k in ev:
@@ -103,19 +81,10 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
                 worded_bars |= {kk for e, u, kk in ev if t <= u <= end}
     own = {t: el for el, t, k in voices.get(track, [])}
     part = events(part_staff, 0)
-    # the voice's own slurs (the sheet's): the notes after a slur's first are held
     slurred = set()
-    # a note the staff's other voice strikes at the same pitch with a new syllable (one head, two stems) holds
-    # nothing, though a slur ends on it: a phrase's arc (Cantarea cantarilor, bars 17–18: the altos' C to the shared
-    # B flat of "Doam-")
     mate = {t: el for el, t, k in voices.get(track ^ 1, []) if el.find('Lyrics') is not None and not tied_on(el)}
     shared = {t for el, t, k in voices.get(track, []) if t in mate
               and {n.findtext('pitch') for n in el.findall('Note')} == {n.findtext('pitch') for n in mate[t].findall('Note')}}
-    # a dashed slur holds in some verses only (men's 4, bar 16: verse 3's "vom"), so it holds no note by itself: each
-    # verse's words there come from the voice the part moves with
-    # with `verse-slurs`, a slur the staff-mate shares, its own words singing on under it in some verse, holds only
-    # the verses that hold (song 1, bar 79: verse 1 "ne-în" where verse 2 holds "ne___"): each verse's words come
-    # from the mate, as under a dashed slur
     staff = main_staffs[track // 4]
     mate_pairs = {(a, b) for a, b, d in slur_pairs(staff, (track % 4) ^ 1, True)} if verse_slurs else set()
     mate_sung = {t for el, t, k in voices.get(track ^ 1, []) if el.find('Lyrics') is not None and not tied_on(el)}
@@ -124,7 +93,6 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
             continue
         if not dashed:
             slurred |= {t for el, t, k in part if t0 < t <= t1 and t not in shared}
-    # the part's notes that are its own voice's: a syllable of its own, or held under one (to its last note)
     mine, held = {}, Fraction(-1)
     for el, t, k in part:
         o = own.get(t)
@@ -133,7 +101,6 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
             held = held_until(o, t)
         elif el.tag == 'Chord' and (t <= held or tied_on(el) or t in slurred):
             mine[t] = None
-    # the rest, in runs between rests, own syllables and bar lines: each takes the words of the voice it moves with
     runs, run = [], []
     for el, t, k in part:
         if el.tag == 'Rest' or mine.get(t) is not None:
@@ -146,8 +113,6 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
         runs.append(run)
     take, take_from, joined = {}, {}, {}
     if borrow:
-        # `part-words:` bars where the part sings a named voice's words at its own notes' moments, where the runs
-        # would take another's (song 28, bar 15: the altos with the men's "Sa-tan cu-rând", not the sopranos')
         kept = []
         for run in runs:
             piece = []
@@ -184,8 +149,6 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
                 continue
             starts = {t for t, el in inside.items() if not tied_on(el)}
             if starts == moments:
-                # of the voices that strike with it, the one whose notes are as long as its own (Colinde's
-                # "Bucurați-vă", bar 20: the tenors' half holds the sopranos' "lui", not the basses' quarter "Dom")
                 exact = exact or (other, inside)
                 if all(shape(inside[t]) == shape(el) for el, t, k in run):
                     exact = (other, inside)
@@ -194,12 +157,8 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
             if words <= moments and (partial is None or len(words) > len(partial[2])):
                 partial = (other, inside, words)
             if by_time and moments <= starts and not words <= moments and aligned is None:
-                # a note struck at the moment of each of its notes, and syllables between them: each note takes the
-                # one sung at its moment, or holds the one held there (the men's "Îngeri mii": the basses' quarters under the tenors' eighths numbered the
-                # tenors' syllables over the whole song, and taken in order every word from bar 3 fell a note late)
                 aligned = (other, inside)
             if len(words) == len(moments) and sequence is None:
-                # the same words in its own rhythm: one syllable to each of its notes, in order
                 sequence = (other, dict(zip(sorted(moments), (inside[t] for t in sorted(words)))))
         bars = {}
         for item in run:
@@ -207,15 +166,10 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
         mate = nearest(track, voices)[0]
         mate_words = any(el.find('Lyrics') is not None for el, t, k in voices.get(mate, []) if lo <= t <= hi)
         if not exact and len(bars) > 1 and mate_words and mate not in tried and (partial is None or partial[0] != mate):
-            # no voice moves with the whole run and the staff's other voice sings words in it: each bar finds its own
-            # (song 22, bar 9: the basses' own words after bars the tenors sang with the sopranos)
             queue += [(b, tried) for b in bars.values()]
             continue
         chosen = exact or (partial[:2] if partial else None) or aligned or sequence
         if not chosen:
-            # No voice fits the whole run (song 11: the altos' line runs unbroken from the first bar to the last):
-            # it is tried again bar by bar, and within a bar each note takes the syllable another voice sings at its
-            # moment, the nearest voice first.
             if len(bars) > 1:
                 queue += [(b, tried) for b in bars.values()]
                 continue
@@ -224,8 +178,6 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
                     src = next((e for e, u, kk in voices[other] if u == t), None)
                     if src is not None and src.find('Lyrics') is not None:
                         take[t], take_from[t] = src, other
-                        # syllables that voice strikes before the part's next note, in the bar: sung on this one
-                        # (men's "Îngeri mii", bar 3: the basses' quarter under the tenors' "de-a", two eighths)
                         nxt = min((u for e, u, kk in part if u > t and not (u in mine and mine[u] is None)), default=None)
                         if by_time:
                             joined[t] = (src, [(e, u) for e, u, kk in voices[other] if t < u and kk == k
@@ -248,7 +200,6 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
                 until = held_until(el, t) if chosen is not sequence else t
             elif t <= until or tied_on(el):
                 covered.add(t)
-        # notes this voice neither sings words on nor holds look to the other voices again
         rest, part_run = [], []
         for item in run:
             if item[1] in covered:
@@ -260,9 +211,6 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
         if part_run:
             rest.append(part_run)
         queue += [(r, tried | {other}) for r in rest]
-    # a bar whose struck notes are left partly without words, where the voice it takes words from sings as many
-    # syllables in that bar: one to each note, in order (song 69, bar 7: the tenors' two quarters under the sopranos'
-    # dotted quarter and eighth, "uit iu-")
     by_bar = {}
     for el, t, k in part:
         if el.tag == 'Chord' and not tied_on(el) and t not in mine:
@@ -272,14 +220,12 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
             continue
         sources = {take_from[t] for t in ts if t in take_from}
         if len(sources) != 1:
-            continue  # only the one voice the bar already sings with (another voice's words are not borrowed)
+            continue
         other = sources.pop()
         sung = [el for el, t, kk in voices.get(other, []) if kk == k and el.find('Lyrics') is not None]
         if len(sung) == len(ts):
             for t, el in zip(ts, sung):
                 take[t], take_from[t] = el, other
-    # whole words from one voice: a syllable that continues a word takes the word's earlier syllables from the same
-    # voice, where that voice sings them on the part's notes (song 1, bar 15: the altos' "lă-u", not "lău u")
     order = [t for el, t, k in part if el.tag == 'Chord' and t not in mine]
     sung = {other: {t: el for el, t, k in ev if el.find('Lyrics') is not None} for other, ev in voices.items()}
     for i, t in enumerate(order):
@@ -297,19 +243,15 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
     last_from = None
     for el, t, k in part:
         if el.tag != 'Chord' or k not in worded_bars:
-            continue  # the main score has no words here: the part keeps its own (from a voice's own file)
+            continue
         for ly in el.findall('Lyrics'):
             el.remove(ly)
         src = mine.get(t) or take.get(t)
         if src is None and tied_on(el) and last_from is not None:
-            # a tied note where the voice it moves with sings a verse on (a dashed tie: song 11, bar 20, "în-chi-na")
-            # (only where that voice's own note is tied there too: a voice that strikes a new note sings its own
-            # syllable, which the part's held note does not take; song 34, bar 5)
             src = next((e for e, u, kk in voices[last_from] if u == t and e.find('Lyrics') is not None
                         and tied_on(e)), None)
         if src is None:
             continue
-        # the voice the part last moved with; none after a syllable of its own (a tie after it holds that syllable)
         if src is mine.get(t):
             last_from = None
         elif t in take_from:
@@ -320,13 +262,11 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
         for ly in src.findall('Lyrics'):
             ly = copy.deepcopy(ly)
             for p in ly.findall('placement'):
-                ly.remove(p)  # a part's words stand under its own staff
+                ly.remove(p)
             if t in joined and joined[t][0] is src:
                 join_syllables(ly, t, joined[t][1])
             el.insert(at, ly)
             at += 1
-    # A syllable taken from another voice holds its line only until the part's own next syllable, in any verse (the
-    # sopranos hold "cit," while the altos sing on: song 9, bar 17, the altos' "cit," then "ești fe-ri-cit!").
     own_at = {t for t, o in mine.items() if o is not None}
     chords = [(el, t) for el, t, k in part if el.tag == 'Chord' and not tied_on(el)]
     for i, (el, t) in enumerate(chords):
@@ -348,9 +288,6 @@ def part_words(main_staffs, part_staff, track, apart=(), by_time=False, verse_sl
 
 
 def melismas(part_staff, copied, unslurred=(), wordless=()):
-    """A slur over each syllable the part sings across several notes, where it took the syllable from another
-    voice (its own syllables have their slurs from the score). A bar it sings without words ends the syllable before
-    it (Sprijin mi-e Hristos, bar 48: "sus" is not held over the men's line under verse 3)."""
     run = []
 
     def close():
@@ -374,13 +311,11 @@ def melismas(part_staff, copied, unslurred=(), wordless=()):
 
 
 def layout(main_staff, part_staff):
-    """A part's lines and pages as the main score's: the same bars start each line and page, the same numbers."""
     for mm, pm in zip(main_staff.findall('Measure'), part_staff.findall('Measure')):
         for b in pm.findall('LayoutBreak'):
             pm.remove(b)
         for i, b in enumerate(mm.findall('LayoutBreak')):
             pm.insert(i, copy.deepcopy(b))
-        # a bar's number hidden or shown as the score's (`unnumbered`)
         for b in pm.findall('measureNumberMode'):
             pm.remove(b)
         for b in mm.findall('measureNumberMode'):
@@ -388,8 +323,6 @@ def layout(main_staff, part_staff):
 
 
 def system_marks(main_staff, part_staff):
-    """The score's endings, Fine and D.C. or D.S. marks and tempo marks in the part, at the same bars (song 40): they
-    stand on the score's top staff alone, so a part from any other staff had none."""
     def bare(el):
         el = copy.deepcopy(el)
         for e in list(el.iter()):
@@ -406,8 +339,6 @@ def system_marks(main_staff, part_staff):
         for el in mm.findall('Marker') + mm.findall('Jump'):
             pm.insert(at, bare(el))
             at += 1
-        # and the score's tempo marks at a bar's start, so every part plays and prints at the score's tempo (only the
-        # part of the top staff's voice had them)
         for x in list(pv):
             if x.tag in ('Chord', 'Rest', 'location'):
                 break
@@ -428,7 +359,6 @@ MARKS = ('Dynamic', 'StaffText', 'SystemText', 'Expression', 'RehearsalMark', 'F
 
 
 def marks_of(staff, voice):
-    """A voice's marks with the moment each stands at: dynamics, texts, hairpins and fermatas."""
     at = {id(el): t for el, t, k in staff_events(staff, voice)}
     out = []
     for m in staff.findall('Measure'):
@@ -446,8 +376,6 @@ def marks_of(staff, voice):
 
 
 def mark_key(el):
-    """A dynamic or hairpin as itself, wherever it is placed: printed over the top staff and again under the
-    part's own (men's "Sus pe boltă": the basses' mf and hairpin), the part prints it once."""
     el = copy.deepcopy(el)
     for x in el.iter():
         for e in x.findall('placement') + x.findall('eid') + x.findall('linkedTo'):
@@ -456,8 +384,6 @@ def mark_key(el):
 
 
 def marks(main_staffs, part_staff, track):
-    """The part's marks as the score's: the dynamics, hairpins, texts and rehearsal marks printed for the system
-    (the top staff's, and its own staff's), and the fermatas over its own voice or printed once for its staff."""
     for v in part_staff.iter('voice'):
         for el in list(v):
             if el.tag in MARKS or (el.tag == 'Spanner' and el.get('type') == 'HairPin'):
@@ -465,9 +391,6 @@ def marks(main_staffs, part_staff, track):
     wanted, seen = [], set()
     own = (main_staffs[track // 4], track % 4)
     sources = [(main_staffs[0], 0), (main_staffs[track // 4], 0), own]
-    # a top staff's text naming its own voices, where this part's staff prints a text of its own at the same
-    # moment, is the top staff's alone (men's "O, Te privim": "T.1.div." over the tenors, "B.1.div." under the
-    # basses, bar 64; men's 32's "Ten.1+Ten.2 versurii"); a word for everyone ("liber", "Craciun") stays
     own_texts = {t for t, el in marks_of(main_staffs[track // 4], 0) if el.tag == 'StaffText'} if track >= 4 else set()
     names_voices = re.compile(r'\b(?:Ten|Sop|Alt|T|S|A)\.\s*\d|\b(?:Ten|Sop)\b')
     for st, v in dict.fromkeys(sources):
@@ -477,30 +400,23 @@ def marks(main_staffs, part_staff, track):
             if (st is main_staffs[0] and track >= 4 and el.tag == 'StaffText' and t in own_texts
                     and names_voices.search(''.join(el.find('text').itertext()))):
                 continue
-            # a word printed over the top staff and again at its own staff (men's 20's "rit.") once in the part
             words = el.find('text') if el.tag in ('StaffText', 'SystemText', 'Expression') else None
             key = (t, ''.join(words.itertext()).strip()) if words is not None else (t, mark_key(el))
             if key not in seen:
                 seen.add(key)
                 wanted.append((t, el))
-    # A fermata printed once over a staff (above its upper voice or below its lower) holds both its voices: the
-    # voice without one of its own takes it, where it sings or rests at that moment too.
     held = {t for t, el in wanted if el.tag == 'Fermata'}
-    mate = own[1] ^ 1  # the staff's other voice of the pair (voices 3 and 4 pair as 1 and 2 do)
+    mate = own[1] ^ 1
     for t, el in marks_of(own[0], mate):
         if el.tag == 'Fermata' and t not in held:
             held.add(t)
             wanted.append((t, el))
     slot = {t: el for el, t, k in staff_events(part_staff, 0)}
     parent = {id(c): v for v in part_staff.iter('voice') for c in v}
-    # the part's notes given a fermata: one each, its own or its staff-mate's
     crowned = {id(slot[t]) for t, el in wanted if el.tag == 'Fermata' and t in slot}
     for t, el in wanted:
         target = slot.get(t)
         if target is None and el.tag == 'Fermata':
-            # a fermata over its staff-mate's note struck while this part holds one struck before it (In această zi
-            # de sărbătoare, bar 38: the second tenors' dotted half under the first tenors' held E) goes on the
-            # part's held note
             before = [x for x in slot if x <= t]
             target = slot[max(before)] if before else None
             if target is None or id(target) in crowned:
@@ -513,12 +429,11 @@ def marks(main_staffs, part_staff, track):
         for e in el.findall('eid') + el.findall('linkedTo'):
             el.remove(e)
         if el.tag == 'Fermata' and el.find('subtype') is not None:
-            el.find('subtype').text = 'fermataAbove'  # a part's one voice: over the staff
+            el.find('subtype').text = 'fermataAbove'
         v.insert(list(v).index(target), el)
 
 
 def articulations(main_staffs, part_staff, track):
-    """The part's articulations (tenuto) as its voice's in the score, placed over its one voice (song 41)."""
     own = {tt: el for el, tt, k in staff_events(main_staffs[track // 4], track % 4) if el.tag == 'Chord'}
     for el, tt, k in staff_events(part_staff, 0):
         if el.tag != 'Chord':
@@ -537,8 +452,6 @@ def articulations(main_staffs, part_staff, track):
 
 
 def header(main_score, part_score, name, spatium):
-    """The part's title frame as the score's (title, composer, words' author), with the part's name; the frame grows
-    where the words' author runs over several lines up to its top, so the name stands above them (song 100's four)."""
     main_box = next(main_score.iter('VBox'), None)
     box = next(part_score.iter('VBox'), None)
     if main_box is None or box is None:
@@ -546,16 +459,12 @@ def header(main_score, part_score, name, spatium):
     for t in box.findall('Text'):
         box.remove(t)
     if main_box.find('height') is not None:
-        # the score's frame height (a subtitle of several lines, song 45)
         h = box.find('height')
         if h is None:
             h = ET.SubElement(box, 'height')
         h.text = main_box.findtext('height')
     for t in main_box.findall('Text'):
         t = copy.deepcopy(t)
-        # the style's alignment for each text (the words' author at the bottom left, under the part's name), never
-        # a file's own (song 9's "left,top" put it over the part's name); a text moved where the sheet prints it
-        # keeps its offset
         for e in t.findall('eid') + t.findall('linkedTo') + t.findall('align'):
             t.remove(e)
         box.append(t)
@@ -563,7 +472,7 @@ def header(main_score, part_score, name, spatium):
     ET.SubElement(label, 'style').text = 'instrument_excerpt'
     ET.SubElement(label, 'text').text = name
     poet = next((t.findtext('text') or '' for t in main_box.findall('Text') if t.findtext('style') == 'poet'), '')
-    need = (poet.count('\n') + 2) * 10 * 0.3528 * 1.2 / spatium  # its lines and the name's, 10 pt each, in spaces
+    need = (poet.count('\n') + 2) * 10 * 0.3528 * 1.2 / spatium
     h = box.find('height')
     if h is None:
         h = ET.SubElement(box, 'height')
@@ -573,9 +482,6 @@ def header(main_score, part_score, name, spatium):
 
 
 def apply(files, spec):
-    """Every part of a made file (its members by name) made from its main score: its lines and pages, its title
-    frame, its marks, its tempo shown or hidden and its eighths flagged or beamed as the score's, its words; for a song matched to its sheet, its slurs
-    too: its voice's slurs in the score, and a slur over each syllable it takes from another voice and holds."""
     main_score = ET.fromstring(files[main_name(files)]).find('Score')
     main = staves(main_score)
     owner = [(p.get('id'), sd.findtext('eid')) for p in main_score.findall('Part') for sd in p.findall('Staff')]
@@ -589,15 +495,12 @@ def apply(files, spec):
             continue
         part = staves(score)[0]
         track = int(tl.get('sTrack'))
-        # The part's instrument is the score's instrument its voice belongs to, by id, as MuseScore makes a part from
-        # a voice: under another id MuseScore adds that instrument, the whole staff, to the part when it opens it.
         score.find('Part').set('id', owner[track // 4][0])
         ipi = score.find('initialPartId')
         if ipi is None:
             ipi = ET.Element('initialPartId')
             score.insert(list(score).index(tl), ipi)
         ipi.text = owner[track // 4][0]
-        # its staff linked to the score's staff, by the staff definition's element id, as MuseScore links them
         sdef = score.find('Part').find('Staff')
         link = sdef.find('linkedTo')
         if link is None:
@@ -605,16 +508,9 @@ def apply(files, spec):
             at = list(sdef).index(sdef.find('eid')) + 1 if sdef.find('eid') is not None else 0
             sdef.insert(at, link)
         link.text = owner[track // 4][1]
-        # Its voice map as MuseScore reads it on opening: MuseScore 4.7 applies a part's Tracklist before it ties the
-        # part's staff to its own staff of the score, against the score's first staff, so the voice is given by its
-        # place within its staff (the basses, voice 2 of the second staff: sTrack 1). Opened, the part shows that
-        # voice of its own staff, and MuseScore saves it as sTrack 5. (A file MuseScore saved this way loses the
-        # choice on its next opening, MuseScore's own fault; the part still prints only its voice, as stored.)
         tl.set('sTrack', str(track % 4))
         matched = spec['matched']
-        # Its bars counted as the score's (a pickup the sheet counts as bar 1 is counted in the part too).
         for pm, sm in zip(part.findall('Measure'), main[0].findall('Measure')):
-            # and numbered as the score's (a line starting mid-bar carries the bar's number: men's 10)
             for tag in ('irregular', 'noOffset'):
                 for el in pm.findall(tag):
                     pm.remove(el)
@@ -634,8 +530,6 @@ def apply(files, spec):
             for tempo in score.iter('Tempo'):
                 hide(tempo)
         if matched:
-            # its own slurs, and where it sings in unison (its notes written only in the staff's other voice, `u:`)
-            # the slurs of that voice's notes it sings (song 102, bar 5: the dashed slur over the women's unison)
             staff, own = main[track // 4], track % 4
             sung = {t for el, t, k in staff_events(staff, own) if el.tag == 'Chord'}
             mine = slur_pairs(staff, own, True)
@@ -643,7 +537,6 @@ def apply(files, spec):
                       if not any(sl[0] <= t <= sl[1] for t in sung)
                       and not any(a <= sl[1] and sl[0] <= b for a, b, d in mine)]
             copy_slurs(part, mine + shared)
-        # the solo staff is the score's last until compose.solo_on_top moves it
         nums = bar_numbers(main[0].findall('Measure'), spec.get('count_pickup'))
         borrow = {}
         for bars, name in spec.get('part_words', {}).get(score.findtext('name') or '', []):
@@ -651,7 +544,6 @@ def apply(files, spec):
             borrow.update({k: names.index(name) // 2 * 4 + names.index(name) % 2 for k, n in enumerate(nums) if n in bars})
         copied = part_words(main, part, track, {len(main) - 1} if spec.get('solo') else (),
                             spec.get('words_by_time', False), spec.get('verse_slurs', False), borrow)
-        # bars the sheet prints no words for this voice: whatever another voice sings there is not its
         silent = spec.get('wordless', {}).get(score.findtext('name') or '', set())
         wordless = {k for k, n in enumerate(nums) if n in silent}
         for k, m in enumerate(part.findall('Measure')):
@@ -667,10 +559,6 @@ def apply(files, spec):
 
 
 def check(files, wordless=None):
-    """What a part's words get wrong, verse by verse: a note that neither starts a syllable nor is held (by a tie, a
-    slur or its syllable's line), and a slur over a note where every verse starts a new syllable (a slur for one
-verse's held syllable, where another sings on, stands). Bars a part sings without words (`wordless:`) are left
-out."""
     main = staves(ET.fromstring(files[main_name(files)]).find('Score'))
     nums = bar_numbers(main[0].findall('Measure'))
     problems = []
@@ -702,7 +590,6 @@ out."""
                     problems.append((name, nums[k], verse, 'a note with no syllable in any verse, not held'))
                 if el.findall('Lyrics'):
                     held_any = max([held_any] + [held_until(el, t)])
-                    # A syllable held up to its hyphen, with no line or slur (`Pri| _ -- ier`, men's 8, bar 25).
                     hyphen = any(ly.findtext('syllabic') in ('begin', 'middle') for ly in el.findall('Lyrics'))
                 for f in el.findall("Spanner[@type='Slur']/next/location/fractions"):
                     slur_start, slur_end = t, max(slur_end, t + Fraction(f.text))

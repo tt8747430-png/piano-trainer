@@ -5,11 +5,6 @@ import { cn } from '@/shared/lib'
 import { ChordText, PAINT } from '@/shared/ui'
 import { openingBars } from '../model/opening-bars'
 
-/**
- * A published song's picture (the Explore board's FEEDCARD cover): what it really holds, its opening
- * chords as a chart reads them, set large on the song's paint, a bar line between bars; `tile`, the
- * square of a phone's row, its first chord alone. A song with no chart shows a wave.
- */
 export function PublicCover({
   entry,
   tile = false,
@@ -18,7 +13,6 @@ export function PublicCover({
 }: {
   entry: PublicEntry
   tile?: boolean
-  /** A table row's 40 tile: its chord in the book's serif at 13, so Gmaj7 fits. */
   cell?: boolean
   className?: string
 }) {

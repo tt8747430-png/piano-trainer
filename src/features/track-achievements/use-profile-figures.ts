@@ -4,7 +4,6 @@ import { usePieces } from '@/entities/piece'
 import { profileFigures, useProgress, type ProfileFigures } from '@/entities/progress'
 import { useTakes } from '@/entities/take'
 
-/** What the Profile counts (B1), from the progress and the learner's takes, songs and folders. */
 export function useProfileFigures(): ProfileFigures {
   const progress = useProgress((state) => state)
   const recordings = useTakes((state) => state.takes.length)

@@ -1,10 +1,6 @@
 import type { Tick } from '@/shared/lib/music'
 import type { ScoreLayout } from './layout'
 
-/**
- * The heads sounding at `at` (R35): on each staff, those of its latest onset at or before it, a rest
- * there silencing the staff. By their engraved ids, so the score can light them in their hand's colour.
- */
 export function soundingHeads(layout: Pick<ScoreLayout, 'heads' | 'rests'>, at: Tick): string[] {
   const latest = new Map<string, Tick>()
   for (const onset of [...(layout.heads ?? []), ...(layout.rests ?? [])])

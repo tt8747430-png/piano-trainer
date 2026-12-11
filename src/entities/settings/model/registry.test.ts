@@ -6,7 +6,6 @@ import { createMemoryStorage } from '@/shared/lib'
 
 import { createSettingsStore } from './store'
 
-/** Every field of a saved settings value, a group's fields one by one. */
 function fields(value: object): string[] {
   return Object.entries(value).flatMap(([key, field]: [string, unknown]) =>
     field !== null && typeof field === 'object' && !Array.isArray(field)

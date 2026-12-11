@@ -5,18 +5,11 @@ import { useMidiSummary } from '@/features/connect-midi'
 import { setChordFinder } from '@/features/set-preference'
 import { GroupAction, GroupLink, GroupRows, GroupSwitch, sayUndo } from '@/shared/ui'
 
-/**
- * Chord finder settings, as ChordFinderLaptop draws them (`CF_SET66`): one group of what each
- * reading shows (an inversion as a slash chord, the keys that hold the chord, the key's scale on the
- * keyboard), whether the chords played are kept, and Forget them, at once with Undo in its toast;
- * then MIDI devices, its home's link. Forget is dimmed while nothing is kept.
- */
 export function ChordFinderSettings({
   canForget,
   onForget,
 }: {
   canForget: boolean
-  /** Forgets the chords played and returns what brings them back. */
   onForget: () => () => void
 }) {
   const { t } = useTranslation(['practice', 'settings'])

@@ -1,13 +1,14 @@
 import { RouterProvider } from '@tanstack/react-router'
+import { SpeedInsights } from '@vercel/speed-insights/react'
+import { Analytics } from '@vercel/analytics/react'
 import { ChordSheetsStoreProvider } from '@/entities/chord-sheet'
 import { DiagramInversionsStoreProvider } from '@/entities/diagram-inversion'
 import { LibraryStoreProvider } from '@/entities/library'
 import { NotificationsStoreProvider } from '@/entities/notification'
 import { OwnLessonsStoreProvider } from '@/entities/own-lessons'
-import { PageLayoutsStoreProvider } from '@/entities/page-layout'
 import { PatternsStoreProvider } from '@/entities/pattern'
 import { PracticeLibraryStoreProvider } from '@/entities/practice-library'
-import { PiecesStoreProvider } from '@/entities/piece'
+import { HistoryStoreProvider, PiecesStoreProvider } from '@/entities/piece'
 import { ProgressStoreProvider } from '@/entities/progress'
 import { SettingsStoreProvider } from '@/entities/settings'
 import { TakesStoreProvider } from '@/entities/take'
@@ -31,6 +32,7 @@ import { type Services, ServicesProvider } from '@/shared/lib/services'
 import type { SyncRunner } from '@/shared/lib/sync'
 import { ShortcutsProvider } from '@/shared/lib/shortcuts'
 import { Confirmer, Toaster } from '@/shared/ui'
+import { AudioRoom } from './providers/AudioRoom'
 import { AudioUnlock } from './providers/AudioUnlock'
 import { ErrorListener } from './providers/ErrorListener'
 import { LocaleSync } from './providers/LocaleSync'
@@ -71,6 +73,7 @@ export function App({
 }) {
   return (
     <ErrorReportsProvider reporter={errors}>
+      <Analytics />
       <ErrorListener />
       <AccountProvider auth={auth} sync={sync}>
         <ProfileProvider port={profile}>
@@ -86,17 +89,20 @@ export function App({
                             <PracticeLibraryStoreProvider store={stores.practiceLibrary}>
                               <OwnLessonsStoreProvider store={stores.ownLessons}>
                                 <PiecesStoreProvider store={stores.pieces}>
-                                  <TakesStoreProvider store={stores.takes}>
-                                    <LibraryStoreProvider store={stores.library}>
-                                      <DiagramInversionsStoreProvider
-                                        store={stores.diagramInversions}
-                                      >
-                                        <ChordSheetsStoreProvider store={stores.chordSheets}>
-                                          <NotificationsStoreProvider store={stores.notifications}>
-                                            <PageLayoutsStoreProvider store={stores.pageLayouts}>
+                                  <HistoryStoreProvider store={stores.moments}>
+                                    <TakesStoreProvider store={stores.takes}>
+                                      <LibraryStoreProvider store={stores.library}>
+                                        <DiagramInversionsStoreProvider
+                                          store={stores.diagramInversions}
+                                        >
+                                          <ChordSheetsStoreProvider store={stores.chordSheets}>
+                                            <NotificationsStoreProvider
+                                              store={stores.notifications}
+                                            >
                                               <ServicesProvider services={services}>
                                                 <LocaleSync />
                                                 <AudioUnlock />
+                                                <AudioRoom />
                                                 <MidiReconnect />
                                                 <MidiSync />
                                                 <ThemeProvider>
@@ -104,15 +110,16 @@ export function App({
                                                     <RouterProvider router={router} />
                                                     <Toaster />
                                                     <Confirmer />
+                                                    <SpeedInsights />
                                                   </ShortcutsProvider>
                                                 </ThemeProvider>
                                               </ServicesProvider>
-                                            </PageLayoutsStoreProvider>
-                                          </NotificationsStoreProvider>
-                                        </ChordSheetsStoreProvider>
-                                      </DiagramInversionsStoreProvider>
-                                    </LibraryStoreProvider>
-                                  </TakesStoreProvider>
+                                            </NotificationsStoreProvider>
+                                          </ChordSheetsStoreProvider>
+                                        </DiagramInversionsStoreProvider>
+                                      </LibraryStoreProvider>
+                                    </TakesStoreProvider>
+                                  </HistoryStoreProvider>
                                 </PiecesStoreProvider>
                               </OwnLessonsStoreProvider>
                             </PracticeLibraryStoreProvider>

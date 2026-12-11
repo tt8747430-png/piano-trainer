@@ -12,19 +12,15 @@ const bar = (...chords: ChartChord[]): ChartBar => ({
   chords,
   beats: chords.reduce((sum, each) => sum + each.beats, 0),
 })
-/** A bar of no chord symbol (ADR 0114). */
 const NONE: ChartBar = { chords: [], beats: 4 }
 
-/** A chart in G major of these sections. */
 const chart = (...sections: ChartSection[]): Chart => ({
   key: { tonic: note('G'), minor: false },
   meter: '4/4',
   sections,
 })
-/** A section of these lines. */
 const lines = (...written: ChartBar[][]): ChartSection => ({ lines: written })
 
-/** Each bar's chords, by line. */
 const symbols = (written: Chart) =>
   written.sections.flatMap((section) =>
     section.lines.map((line) => line.map((each) => each.chords.map(chordSymbol).join(' '))),

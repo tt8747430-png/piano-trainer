@@ -16,10 +16,6 @@ import { arrangePiece, ownChoice } from './arrange-piece'
 import { arrangeChromatic } from './chromatic'
 import { CHROMATIC } from './chromatic-choice'
 
-/**
- * Every voice of every measure fills its bar, its events end to end; one or two voices a staff, each
- * single staff's too (ADR 0097).
- */
 function expectWritten(score: Score) {
   for (const measure of score.measures) {
     for (const voices of score.staves.map((staff) => measure.staves[staff] ?? [])) {
@@ -98,7 +94,6 @@ describe('notation of the content', () => {
   })
 })
 
-/** How many of a score's notes carry a finger. */
 const fingersOf = (score: Score) =>
   score.measures
     .flatMap((measure) => score.staves.flatMap((staff) => measure.staves[staff] ?? []))
@@ -106,7 +101,6 @@ const fingersOf = (score: Score) =>
     .flatMap((event) => (event.kind === 'notes' ? event.notes : []))
     .filter((written) => written.finger !== undefined).length
 
-/** How many fingers a performance writes, and how many Verovio draws of them. */
 async function fingersDrawn(performance: Parameters<typeof notate>[0]) {
   const score = notate(performance)
   const host = document.createElement('div')
@@ -127,7 +121,6 @@ describe('engraving of the content', () => {
     },
   )
 
-  // Too long a line to engrave whole (the Player engraves it a line at a time): its MEI is checked.
   it('writes a chromatic walk of every chord with every finger for the engraver', () => {
     const [first, ...rest] = CHORD_QUALITIES
     if (!first) throw new Error('the table is empty')

@@ -21,14 +21,6 @@ import {
 import { DraftGate, NotOpen } from '@/widgets/content-editor'
 import { ScoreEditor } from './ScoreEditor'
 
-/**
- * A lesson's example of notes on its own score (round 27, plan §6b): the lesson's draft opened (a
- * course's lesson's where the route names its course), its `n`th example of notes written as a
- * score the score editor edits with all it has, each change written back into the draft as the
- * lesson writes the example; what the example cannot hold (a mark, notes struck together, a staff
- * more) said once, the example last written kept. Close and Done save the draft and go back to the
- * lesson's editor. An editor's alone.
- */
 export function ExampleEditorPage() {
   const { t } = useTranslation('editor')
   const { account } = useAccount()
@@ -50,7 +42,6 @@ export function ExampleEditorPage() {
 
 function ExampleOf({ lesson, draftId, at }: { lesson: Lesson; draftId: string; at: number }) {
   const { t } = useTranslation('editor')
-  // Up to the lesson's editor (its course's lesson's, under a course), the draft written first.
   const up = useUp()
   const draft = useLessonDraft(lesson, draftId)
   const { load, flush } = draft
@@ -73,7 +64,6 @@ function ExampleOf({ lesson, draftId, at }: { lesson: Lesson; draftId: string; a
   )
 }
 
-/** The example's score, opened once on the draft as read; its changes its own from then. */
 function ExampleScore({
   opened,
   block,
@@ -91,8 +81,6 @@ function ExampleScore({
   const locale = useLocale()
   const { t: tc } = useTranslation('common')
   const [target] = useState(() => {
-    // The lesson as last written here, each change replacing its example in it; and what the example
-    // could not hold, said once until it changes.
     let latest = opened
     let refused: ExampleRefusal | null = null
     return exampleTarget(

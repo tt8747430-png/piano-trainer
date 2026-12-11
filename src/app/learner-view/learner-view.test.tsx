@@ -27,17 +27,14 @@ describe('Preview as learner (R29 B5, R32: on the Account)', () => {
     const preview = await screen.findByRole('switch', { name: 'Preview as learner' })
     const before = saved()
     await user.click(preview)
-    // The notice over every screen says so, with Exit; the role stays said beside the switch.
     expect(await screen.findByText('Previewing as learner')).toBeVisible()
     expect(screen.getByRole('region', { name: 'Editorial access' })).toHaveTextContent(
       'Administrator',
     )
     expect(saved()).toBe(before)
-    // A learner's Settings: no Administration.
     await settings.router.navigate({ to: '/settings' })
     await screen.findByRole('region', { name: 'App' })
     expect(screen.queryByRole('link', { name: /^Administration/ })).toBeNull()
-    // An editor's controls are gone elsewhere too: a built-in lesson has no Edit.
     const lesson = LESSONS[0]!
     await settings.router.navigate({ to: '/lessons/$lessonId', params: { lessonId: lesson.id } })
     await screen.findByRole('heading', { level: 1, name: lesson.title.en })
@@ -54,7 +51,6 @@ describe('Preview as learner (R29 B5, R32: on the Account)', () => {
     expect(screen.queryByRole('switch', { name: 'Preview as learner' })).toBeNull()
     expect(screen.queryByRole('region', { name: 'Editorial access' })).toBeNull()
     unmount()
-    // One way to it (R32): neither Settings' list nor Administration has a second.
     const admin = await signedInAs('admin')
     const settings = await renderApp('/settings', { auth: admin })
     await screen.findByRole('link', { name: /^Administration/ })

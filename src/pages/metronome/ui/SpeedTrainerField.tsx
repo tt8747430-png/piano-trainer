@@ -5,11 +5,6 @@ import { GroupRow, GroupRows, GroupSwitch, Stepper } from '@/shared/ui'
 
 type Speed = MetronomeSettings['speed']
 
-/**
- * The speed trainer's sheet (A39, Pro Metronome's; canvas 179's Speed trainer ›): one group, its
- * switch with what it does behind its ⓘ, then Start tempo, Target tempo, Increase by and Every, each
- * a stepper, set whether it is on or off.
- */
 export function SpeedTrainerField({
   speed,
   onChange,

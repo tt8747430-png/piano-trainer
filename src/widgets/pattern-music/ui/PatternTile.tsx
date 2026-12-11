@@ -4,19 +4,12 @@ import type { Midi } from '@/shared/lib/music'
 import { PAINT } from '@/shared/ui'
 import { usePatternSample } from '../model/use-pattern-sample'
 
-/** The tile's room (the board's 44 square): the notes run from 6 to 38 across, a line at 21.5. */
 const LEFT = 6
 const SPAN = 32
-/** Each hand's four heights: the right hand's over the line, the left hand's under it. */
 const LEVELS = 4
 const STEP = 3.5
 const LOW = 33
 
-/**
- * A pattern as a library row's picture (the board's roll in small, the Accompaniment rows): its bar's
- * notes as short bars on its lilac tile, the right hand in ink over a faint line and the left in the
- * lilac's own ink under it, each hand's higher notes higher. A picture: hidden from readers.
- */
 export function PatternTile({ pattern, book }: { pattern: BookPattern; book: PatternBook }) {
   const sample = usePatternSample(pattern, book)
   const notes = sample.sounds.flatMap((sound) =>

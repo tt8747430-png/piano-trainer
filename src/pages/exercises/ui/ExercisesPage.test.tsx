@@ -6,7 +6,6 @@ import { untranslated } from '@/app/testing/untranslated'
 import { recordExercised } from '@/features/record-practised'
 import { stubMatchMedia } from '@/shared/test/match-media'
 
-/** A source's fold on a phone, named by its source and its count. */
 const fold = (name: string) => screen.findByRole('region', { name: new RegExp(`^${name}`) })
 
 describe('Practice → an exercises shelf on a phone (R30-4)', () => {
@@ -90,7 +89,6 @@ describe('Practice → an exercises shelf on a phone (R30-4)', () => {
     await user.clear(search)
     await user.type(search, 'zzz')
     expect(await screen.findByText('No exercises match “zzz”.')).toBeInTheDocument()
-    // The empty state's own Clear search, beside the box's ×.
     await user.click(screen.getByText('Clear search', { selector: 'button' }))
     expect(await screen.findByRole('link', { name: /2-5-1 scale/ })).toBeInTheDocument()
   })
@@ -173,7 +171,6 @@ describe('Practice → an exercises shelf on a laptop: the table (R30-4)', () =>
     const sort = await screen.findByRole('region', { name: 'Sort by' })
     await user.click(within(sort).getByRole('button', { name: 'Level' }))
     await waitFor(() => expect(router.state.location.search).toMatchObject({ sort: 'level' }))
-    // Each source's rows by level: Barry Harris's two Advanced before its three Professional.
     const levels = within(screen.getByRole('table'))
       .getAllByRole('rowheader')
       .slice(0, 5)

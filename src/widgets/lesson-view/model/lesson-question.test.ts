@@ -149,7 +149,6 @@ describe('questionReducer', () => {
     expect(two.stage).toBe('choosing')
     expect(toggle(two, 71).stage).toBe('right')
     expect(toggle(two, 70).stage).toBe('wrong')
-    // A note doubled an octave up is one note of the answer, not one more.
     expect(toggle(toggle(two, 76), 76).stage).toBe('choosing')
     expect(toggle(two, 76).stage).toBe('choosing')
   })
@@ -180,7 +179,6 @@ describe('questionKeys', () => {
     expect(questionKeys({ chosen: keys(64), stage: 'choosing' }, E_MINOR).selected).toEqual(
       new Set([64]),
     )
-    // Wrong: the keys that are not the answer's marked, the missing ones left to find.
     const wrong = questionKeys({ chosen: keys(64, 68, 71), stage: 'wrong' }, E_MINOR)
     expect(wrong.wrong).toEqual(new Set([68]))
     expect(wrong.keys).toEqual([64, 68, 71])

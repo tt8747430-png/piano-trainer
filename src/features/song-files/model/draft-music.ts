@@ -11,7 +11,6 @@ import {
 import { barMarksOf, chordSymbol, keySignature, TICKS_PER_BEAT } from '@/shared/lib/music'
 import { singleStaff, staffPlace, type TimedMusic, type TimedNote } from '@/shared/lib/notation'
 
-/** How a layer's notes are timed: a hand's, or a single staff's by its place. */
 const playedBy = (layer: NoteLayer): Pick<TimedNote, 'hand' | 'staff'> =>
   layer === 'rh' || layer === 'lh' ? { hand: layer } : { hand: 'staff', staff: staffPlace(layer) }
 
@@ -27,14 +26,9 @@ const timed = (notes: readonly DraftNote[], layer: NoteLayer, sings: boolean): T
     ...(sings && n.lyrics ? { lyrics: n.lyrics } : {}),
     ...(n.voice ? { voice: n.voice } : {}),
     ...(n.cross ? { cross: n.cross } : {}),
+    ...(n.courtesy ? { courtesy: n.courtesy } : {}),
   }))
 
-/**
- * The whole of a draft as timed music, as a file writes it (ADR 0107): every single staff and the
- * piano's two staves (a lead sheet's too: kept, its file says not printed), the words under the staff
- * they are on, each section's key and meter on its bars, the tempo over the first, the chord
- * symbols, the pedal's line.
- */
 export function draftMusic(draft: Draft): TimedMusic {
   const sung = lyricsLayer(draft)
   const notes = [

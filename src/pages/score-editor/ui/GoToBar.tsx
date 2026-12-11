@@ -5,12 +5,6 @@ import { PanelPopover } from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-/**
- * Go to bar (research F11, Flat's and Dorico's ⌘G; the EditorLaptop board's card): a small card
- * hung under the sheet's head, the caret's bar in its field and how many there are beside it; Enter
- * takes the caret to that bar's first beat, on the row it is on, and closes it, as a click outside
- * or Escape does.
- */
 export function GoToBar() {
   const { t } = useTranslation('editor')
   const { view, actions } = useScoreEditorContext()

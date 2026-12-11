@@ -1,9 +1,5 @@
 import { useEffect, useState } from 'react'
 
-/**
- * The section being read: the first of `ids` whose part of the page crosses the reading line, a
- * band under the pinned keys (the upper third of the screen). None until one is laid out.
- */
 export function useReadingSection(ids: readonly string[]): string | null {
   const [reading, setReading] = useState<string | null>(null)
   const key = ids.join(' ')

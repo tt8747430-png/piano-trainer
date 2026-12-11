@@ -9,10 +9,6 @@ import { TileMark } from '@/shared/ui'
 import { PieceMark } from '@/widgets/piece-cover'
 import { useSongByline } from '../model/use-song-byline'
 
-/**
- * A song's Publish (R29 B6), a page inside its Settings' window (the SongSettings boards), reached by
- * its Publish row: a learner's own song to Explore (round 27, Noji's). The window's bar is its bar.
- */
 export function SongPublish({
   piece,
   item,
@@ -30,7 +26,6 @@ export function SongPublish({
         kind: item.kind,
         title: item.title,
         meta: item.meta,
-        // The song's library tile at the head's 64, as its Settings' (SongCover).
         mark: (
           <span className="block shrink-0 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-thumb">
             <PieceMark entry={piece} />
@@ -43,7 +38,6 @@ export function SongPublish({
   )
 }
 
-/** One of the app's songs published to every learner, an editor's (R29 B6). */
 export function OriginalPublish({ piece, title }: { piece: ChartPiece; title: string }) {
   const { t } = useTranslation('editor')
   const draft = useOriginalDraft(piece)

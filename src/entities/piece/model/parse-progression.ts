@@ -20,10 +20,8 @@ import { fourToALine } from './chart-layout'
 import { ContentError, type ContentPosition } from './content-error'
 import { pieceKey, type DegreePiece } from './types'
 
-/** Roman numerals name the degrees of the major scale from the tonic. */
 const MAJOR_SCALE = scaleIntervals('major')
 
-/** How each function's chord grows with the chord size: triads, sevenths, ninths. */
 const FUNCTIONS = new Map<string, Readonly<Record<ChordSize, ChordQuality>>>([
   ['maj', { triads: 'maj', sevenths: 'maj7', ninths: 'maj9' }],
   ['min', { triads: 'min', sevenths: 'm7', ninths: 'm9' }],
@@ -42,13 +40,11 @@ const isQuality = isOneOf(CHORD_QUALITIES)
 
 const TOKEN = /^([b♭#♯]?)([ivIV]+):([^:]+):([^/]+)(?:\/(.))?$/
 
-/** A chord and how long it lasts, before it is packed into bars. */
 interface TimedChord {
   readonly chord: Chord
   readonly ticks: Tick
 }
 
-/** `degree:function:beats[/3|/5|/7]`, e.g. `♭VII:dom:2` or `i:min:2/3`. */
 function readChord(
   token: string,
   piece: DegreePiece,
@@ -81,7 +77,6 @@ function readChord(
   return { chord: { root, quality, bass }, ticks }
 }
 
-/** Fills bars of the meter in order, a chord longer than the room left tied into the next bar. */
 function packIntoBars(chords: readonly TimedChord[], meterTicks: Tick): ChartBar[] {
   const bars: ChartBar[] = []
   let current: ChartChord[] = []
@@ -105,10 +100,6 @@ function packIntoBars(chords: readonly TimedChord[], meterTicks: Tick): ChartBar
   return bars
 }
 
-/**
- * Reads a progression at a chord size into a chart of real bars: one string four bars a line, or
- * sections line by line, each line starting on a new bar.
- */
 export function parseProgression(piece: DegreePiece, size: ChordSize): Chart {
   if (!CHORD_SIZES.includes(size)) throw new RangeError(`Unknown chord size "${size}"`)
   const meterTicks = beatsPerBar(piece.meter) * TICKS_PER_BEAT

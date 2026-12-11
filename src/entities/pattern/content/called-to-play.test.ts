@@ -6,7 +6,6 @@ import { BUILT_IN_PATTERNS, type PatternId } from '../index'
 const SIXTEENTH = TICKS_PER_BEAT / 4
 const NAMES = ['C', 'C#', 'D', 'D#', 'E', 'F', 'F#', 'G', 'G#', 'A', 'A#', 'B']
 
-/** A bar of each chord, 4/4, in C. */
 const chart = (symbols: readonly string[]): Chart => ({
   key: { tonic: note('C'), minor: false },
   meter: '4/4',
@@ -25,7 +24,6 @@ const chart = (symbols: readonly string[]): Chart => ({
 const play = (id: PatternId, ...symbols: string[]) =>
   arrange(chart(symbols), { tonic: note('C'), pattern: BUILT_IN_PATTERNS.require(id).pattern })
 
-/** A hand's events in the figure notation's terms: `start/length` in 16ths, then its keys (`C4` is middle C). */
 function written(performance: Performance, hand: Hand): string[] {
   const events = new Map<string, string[]>()
   for (const n of performance.notes.filter((each) => each.hand === hand)) {
@@ -36,8 +34,6 @@ function written(performance: Performance, hand: Hand): string[] {
   return [...events].map(([at, keys]) => `${at} ${keys.join('+')}`)
 }
 
-// Each pattern over the chord its page shows (Called to Play, level 1, lessons 3–9): the right hand as
-// written there, the left in the app's bass register (its root from G1 to F♯2).
 describe('Called to Play’s ways and techniques, as the book writes them', () => {
   it('breaks the chord as the hand holds it: its upper notes, then its lowest (lesson 4’s G)', () => {
     expect(written(play('M2', 'C', 'G'), 'rh').slice(0, 2)).toEqual(['0/2 E4+G4', '2/2 C4'])

@@ -11,11 +11,6 @@ import { type SettingsWindowOpen } from '@/shared/lib'
 import { say, sayUndo, SettingsWindow, ThingHead } from '@/shared/ui'
 import { deleteOwn, InCoursesRow, OwnDeleteGroup, OwnItemRows } from '@/widgets/curriculum'
 
-/**
- * A lesson of the learner's own's Settings (R30-5), the same shape as a level's lesson's (the board's
- * THINGSET): the lesson at the head; The lesson, Rename, In courses and Duplicate (the copy opened); its Progress reset; and Delete last, at
- * once with Undo, its progress going with it. No Share link: the lesson lives on the learner's devices.
- */
 export function OwnLessonSettings({
   lesson,
   open,

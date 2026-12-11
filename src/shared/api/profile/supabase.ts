@@ -13,13 +13,8 @@ interface Row {
   readonly created_at: string
 }
 
-/** An uploaded picture is a path in the private `avatars` bucket: `${userId}/…`. */
 const isUploaded = (avatar: string | null): avatar is string => !!avatar && avatar.includes('/')
 
-/**
- * The learner's profile on Supabase (B1): the `learner_profiles` row they own, `handle_available`,
- * and their pictures in the `avatars` bucket (read through an address signed for an hour).
- */
 export function createSupabaseProfile(backend: Backend, { online }: NetOptions = {}): ProfilePort {
   const ask = <T>(run: (client: PianoClient, me: string) => Promise<T>) =>
     netResult(
@@ -69,7 +64,6 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
         return profileOf(client, data)
       }),
     save: (patch) =>
-      // An uploaded picture's address is never written back: only a built-in's id, or none.
       ask((client, me) =>
         write(
           client,

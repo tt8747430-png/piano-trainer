@@ -7,21 +7,17 @@ import { Button } from '../primitives/button'
 import { Input } from '../primitives/input'
 import { MenuPicker } from './MenuPicker'
 
-/** The tempo words Flat offers, as a score prints them (Italian in every language). */
 const TEMPO_TERMS = ['Largo', 'Adagio', 'Andante', 'Moderato', 'Allegro', 'Presto'] as const
 
-/** A tempo mark as the score writes it: its number, the note it counts, its words (none: null). */
 export interface TempoValue {
   readonly mark: number
   readonly unit: TempoUnit
   readonly text: string | null
 }
 
-/** How long a held − or + waits before it repeats, then how often it steps, in ms. */
 const HOLD = 400
 const REPEAT = 70
 
-/** A − or + that steps once on a press and again and again while it is held. */
 function HeldStep({
   label,
   disabled,
@@ -66,7 +62,6 @@ function HeldStep({
       onPointerUp={stop}
       onPointerLeave={stop}
       onPointerCancel={stop}
-      // A key press (Enter, Space) steps once; a pointer's press stepped already.
       onClick={(event) => (event.detail === 0 ? step.current() : undefined)}
     >
       {children}
@@ -74,12 +69,6 @@ function HeldStep({
   )
 }
 
-/**
- * The tempo control (A34, Flat's tempo popover): Beat, the note the mark counts (a dotted quarter
- * first in a compound meter); BPM, typed, ↑ ↓ a beat, ⇧ ten, − and + stepping while held; Tempo text,
- * Largo to Presto or the writer's own words, printed with the mark; ▶ Hear the tempo, four clicks at
- * it. `units` null leaves Beat out, `words` false the text (a mark mid-song counts the song's beat).
- */
 export function TempoField({
   value,
   onChange,
@@ -223,7 +212,6 @@ export function TempoField({
   )
 }
 
-/** A control's name at its left, as a settings row has it. */
 function Row({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <div className="flex min-h-11 items-center gap-3">

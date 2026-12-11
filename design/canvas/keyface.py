@@ -1,0 +1,29 @@
+import re
+KEYCSS = ('<style data-keys>'
+  '.pk { background: #CBC2B9 !important; isolation: isolate }'
+  '.pk::before { content: ""; position: absolute; left: 0; right: 0; top: 0; height: 4px; z-index: 5; pointer-events: none;'
+  ' background: linear-gradient(to bottom, #7C302C, #57211F); box-shadow: 0 2px 3px rgba(51,41,33,.22) }'
+  '.pk-w { border-radius: 0 0 9px 9px !important; border-right: 1px solid #CBC2B9 !important;'
+  ' box-shadow: inset 1px 0 0 rgba(255,255,255,.6), inset -1px 0 0 rgba(51,41,33,.12), 0 1px 2px rgba(51,41,33,.22) !important }'
+  '.pk-w::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;'
+  ' background: linear-gradient(to bottom, rgba(51,41,33,.16) 0, transparent 16%, transparent 80%, rgba(51,41,33,.06) 100%) }'
+  '.pk-w::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 6px; border-radius: 0 0 9px 9px; pointer-events: none;'
+  ' background: linear-gradient(to bottom, rgba(255,255,255,.6), rgba(51,41,33,.14)) }'
+  '.pk-b { z-index: 2; border-radius: 0 0 6px 6px !important;'
+  ' box-shadow: inset 2px 0 0 rgba(255,255,255,.12), inset -2px 0 0 rgba(51,41,33,.22), 1px 3px 4px rgba(51,41,33,.22) !important }'
+  '.pk-b::before { content: ""; position: absolute; inset: 0; border-radius: inherit; pointer-events: none;'
+  ' background: linear-gradient(to bottom, rgba(51,41,33,.22) 0, transparent 10%, rgba(255,255,255,.12) 84%, transparent 100%) }'
+  '.pk-b::after { content: ""; position: absolute; left: 0; right: 0; bottom: 0; height: 8px; border-radius: 0 0 6px 6px; pointer-events: none;'
+  ' background: linear-gradient(to bottom, rgba(255,255,255,.12), rgba(51,41,33,.3)) }'
+  '.pk-w > *, .pk-b > * { position: relative; z-index: 1 }'
+  '</style>')
+LIST = r'\{\{[\w.]*?(?:\.|\b)(whites|blacks|kbw|kbb)L?\}\}'
+FELT = re.compile(r'<div style="position: absolute; left: 0; right: 0; top: 0; height: [34]px; background: #(?:7C302C|5A2422)"></div>')
+def keyface(h):
+    if 'data-keys' in h or not re.search(LIST, h): return h
+    h = re.sub(r'(<sc-for list="' + LIST + r'" as="k"[^>]*>)<(span|button)',
+               lambda m: m.group(1) + '<' + m.group(3) + ' class="' + ('pk-w' if m.group(2) in ('whites', 'kbw') else 'pk-b') + '"', h)
+    h = re.sub(r'<div( role="img"[^>]*?| role="group" aria-label="Keyboard"| aria-hidden="true")? style="(position: relative;[^"]*)">(?=<sc-for list="' + LIST + ')',
+               lambda m: '<div class="pk"' + (m.group(1) or '') + ' style="' + m.group(2) + '">', h)
+    h = FELT.sub('', h)
+    return h.replace('</head>', KEYCSS + '</head>', 1)

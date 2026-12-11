@@ -1,7 +1,6 @@
 import type { NetResult } from '../network'
 import type { ChordSharePort, LivePlace, OnlineSheet, SheetLineEvents } from './types'
 
-/** Shared chord sheets in memory, every open line on one device hearing the others: for tests and checks. */
 export function createFakeChordShare({
   signedIn = true,
 }: { signedIn?: boolean } = {}): ChordSharePort {

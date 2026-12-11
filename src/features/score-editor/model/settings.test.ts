@@ -72,7 +72,6 @@ describe('transpose (ADR 0115)', () => {
   it('moves the key, the chords and the notes by semitones, the key spelled by its simplest signature', () => {
     const moved = transpose(draft, 3, { key: true, chords: true })
     expect(moved).toEqual(setKey(draft, { tonic: note('E', -1), minor: false }))
-    // Six sharps rather than six flats are F♯'s, as the walks spell them.
     expect(transpose(draft, 6, { key: true, chords: true }).key).toEqual({
       tonic: note('F', 1),
       minor: false,

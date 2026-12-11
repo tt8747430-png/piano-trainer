@@ -44,7 +44,6 @@ function renderPractice(performance: Performance, setup: Partial<PracticeSetup> 
   )
 }
 
-/** Moves the audio clock and lets the transport's timer see it. */
 const clockTo = (seconds: number) =>
   act(() => {
     audio.setNow(seconds)
@@ -55,7 +54,6 @@ const wait = (ms: number) => act(() => vi.advanceTimersByTime(ms))
 const notesOf = (sounds: readonly Sound[]) =>
   sounds.filter((sound): sound is NoteSound => sound.kind === 'note')
 const keysOf = (sounds: readonly Sound[]) => notesOf(sounds).map((sound) => sound.midi)
-/** The parts a play's notes are of, each once. */
 const partsOf = (sounds: readonly Sound[] = []) =>
   [...new Set(notesOf(sounds).map((sound) => sound.part))].sort()
 const VOCAL = { src: 'vocal.m4a', start: 2, tempo: 60 }
@@ -289,7 +287,6 @@ describe('usePractice: the mix (ADR 0105)', () => {
 
   it('sounds a beat group moved to as loud as the mix says', () => {
     const { result } = renderPractice(ONE_BAR, { mix: { ...FULL_MIX, bass: 0.16 } })
-    // Beat 3: the right hand's G and the left hand's octave.
     act(() => result.current.jumpToBeatGroup(2))
     const moved = audio.played[0]
     const lh = notesOf(moved?.sounds ?? []).find((sound) => sound.part === 'lh')
@@ -425,10 +422,8 @@ describe('usePractice: Wait mode', () => {
     act(() => keyboard.press(midi(36)))
     wait(150)
     wait(334)
-    // The audio clock stands still here: the wait runs from the start of the chain.
     wait(1000)
     expect(result.current.state.beatGroup).toBe(3)
-    // The off-beat 8th (beat group 1) is short and the 8th on the beat long: 1/3 then 2/3 of a beat.
     expect(audio.played.map((play) => Number(play.at.toFixed(4)))).toEqual([0.1, 0.1, 0.4333, 1.1])
   })
 

@@ -2,7 +2,6 @@ import { useSyncExternalStore } from 'react'
 import { ConfirmDialog } from './ConfirmDialog'
 import { confirmQueue } from './confirm'
 
-/** Shows what `confirm` asks, one question at a time (beside the app's `Toaster`). */
 export function Confirmer() {
   const asked = useSyncExternalStore(
     confirmQueue.subscribe,

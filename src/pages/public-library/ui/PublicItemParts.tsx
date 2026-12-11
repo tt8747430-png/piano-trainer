@@ -3,10 +3,6 @@ import type { PublicEntry } from '@/shared/api/public-library'
 import { Avatar, Skeleton } from '@/shared/ui'
 import { SavesCount, useAuthorName } from '@/widgets/song-preview'
 
-/**
- * Who shared an item (D12): their picture and name where their profile is public, else a learner's
- * mark and "Piano Trainer learner"; then its saves (its stars are the rating's, under it).
- */
 export function Byline({ entry }: { entry: PublicEntry }) {
   const { t } = useTranslation('songs')
   const author = useAuthorName(entry)
@@ -24,7 +20,6 @@ export function Byline({ entry }: { entry: PublicEntry }) {
   )
 }
 
-/** What its author wrote of it (Noji's About); nothing where they wrote nothing. */
 export function About({ entry }: { entry: PublicEntry }) {
   const { t } = useTranslation('songs')
   const text = entry.meta.description
@@ -39,7 +34,6 @@ export function About({ entry }: { entry: PublicEntry }) {
   )
 }
 
-/** Grey where the item will be, while it is read; said once, to a screen reader. */
 export function ReadingItem({ label }: { label: string }) {
   return (
     <div aria-busy className="flex flex-col gap-5">
@@ -62,10 +56,6 @@ export function ReadingItem({ label }: { label: string }) {
   )
 }
 
-/**
- * An item's facts as Flat's info pane lists them: each name over its value in two columns
- * (Composer, Type, Published, the rest its page gives), then its tags as chips.
- */
 export function Facts({
   facts,
   tags,

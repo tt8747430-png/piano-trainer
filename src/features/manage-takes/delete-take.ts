@@ -1,6 +1,5 @@
 import type { TakeId, TakesStore } from '@/entities/take'
 
-/** Deletes a take, its number never given again; what it returns puts it back where it was (its Undo). */
 export function deleteTake(store: TakesStore, id: TakeId): () => void {
   const at = store.getState().takes.findIndex((take) => take.id === id)
   const take = store.getState().takes[at]

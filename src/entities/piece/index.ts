@@ -10,6 +10,7 @@ export {
   type Listing,
   type Piece,
   type PieceId,
+  type Harmony,
   type Section,
   type KeyText,
   type SectionKind,
@@ -29,6 +30,8 @@ export {
 
 export {
   chartOf,
+  harmoniesOf,
+  harmonyChart,
   hasChartPlan,
   hasWrittenStaves,
   patternsOfPiece,
@@ -110,7 +113,23 @@ export {
   type PiecesStore,
   type SharedSong,
 } from './model/store'
-export { PiecesStoreProvider, usePieces, usePiecesStoreApi } from './model/context'
+export {
+  HistoryStoreProvider,
+  PiecesStoreProvider,
+  useHistory,
+  useHistoryStoreApi,
+  usePieces,
+  usePiecesStoreApi,
+} from './model/context'
+export {
+  createHistoryStore,
+  HISTORY_STORAGE_KEY,
+  MOMENT_SPAN_MS,
+  selectMoments,
+  withMoment,
+  type HistoryStore,
+  type Moment,
+} from './model/history'
 export { repertoire, type Repertoire } from './model/repertoire'
 export { useRepertoire } from './model/use-repertoire'
 export { writeBar } from './model/write-chart'
@@ -133,6 +152,7 @@ export {
   selectHasVersion,
   selectOwnSong,
   selectRecordingSync,
+  selectSongVersions,
   selectVersion,
   songCollections,
   versionableEntry,
@@ -154,7 +174,7 @@ export { PieceFactLine } from './ui/PieceFactLine'
 export { PieceLink } from './ui/PieceLink'
 export { SourceLine } from './ui/SourceLine'
 export { usePieceHeadings, usePieceHeadingsOf, useSectionHeading } from './ui/use-section-heading'
-export { staffNamesOf, useStaffNames, useStaffTitle } from './ui/use-staff-names'
+export { staffNamesOf, usePrintedNames, useStaffNames, useStaffTitle } from './ui/use-staff-names'
 export { TempoText } from './ui/TempoText'
 export { useTempoText } from './ui/use-tempo-text'
 export { COLLECTIONS, METHOD_BOOK_PIECES, PIECES, SONG_COLLECTIONS } from './content'
@@ -166,3 +186,16 @@ export {
   type AnnotationKind,
 } from './model/annotations'
 export { asChartPiece } from './model/degree-chart'
+export {
+  BUILT_IN_VERSIONS,
+  VERSION_NAME_MAX,
+  harmonyOfVersion,
+  harmonyVersionId,
+  isBuiltInVersion,
+  isFixedVersion,
+  isHarmonyId,
+  type BuiltInVersion,
+  type SavedVersion,
+  type SongVersions,
+  type VersionParams,
+} from './model/song-versions'

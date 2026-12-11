@@ -1,9 +1,5 @@
 import type { ReactNode } from 'react'
 
-/**
- * The piano's two views drawn as the canvas's Piano sheet draws them (PIC3D, PIC2D): 48 by 28, a
- * 1.6 line in ink, the black keys filled.
- */
 function Picture({ children }: { children: ReactNode }) {
   return (
     <svg
@@ -21,7 +17,6 @@ function Picture({ children }: { children: ReactNode }) {
   )
 }
 
-/** A piano seen from the seat, its keys running away from you. */
 export function Piano3DPicture() {
   return (
     <Picture>
@@ -35,7 +30,6 @@ export function Piano3DPicture() {
   )
 }
 
-/** The keys seen from above, flat. */
 export function Piano2DPicture() {
   return (
     <Picture>

@@ -1,2 +1,2 @@
 export { MidiSettingsPage } from './ui/MidiSettingsPage'
-export { TimingCalibrationPage } from './ui/TimingCalibrationPage'
+export { BluetoothPage } from './ui/BluetoothPage'

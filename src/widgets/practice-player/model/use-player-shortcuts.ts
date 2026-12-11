@@ -5,12 +5,6 @@ import type { PracticeView } from './practice-view'
 import { stepTempo } from './speeds'
 import type { PracticePlayer } from './use-practice-player'
 
-/**
- * The Player from the computer's keys: Space plays or stops, the arrows step and (in Listen) take
- * the tempo 5% up or down, R loops the bar, Home goes back to the first bar; Shift with ← → moves the
- * loop's far end a bar, with Home or End to the first or last bar, as the editor's Shift extends what
- * is chosen (ADR 0096); Escape lets go of the loop, else closes.
- */
 export function usePlayerShortcuts(
   player: PracticePlayer,
   view: PracticeView,
@@ -23,7 +17,6 @@ export function usePlayerShortcuts(
     label: t(by > 0 ? 'shortcuts.faster' : 'shortcuts.slower'),
     combo: by > 0 ? PLAYER_KEYS.faster : PLAYER_KEYS.slower,
     repeat: true,
-    // From the tempo heard: speed training's climb may be past the one chosen.
     run: () => player.listenAt(stepTempo(player.shownTempo, player.ownTempo, by)),
   })
   useShortcuts(t('shortcuts.group'), [
@@ -34,7 +27,6 @@ export function usePlayerShortcuts(
     },
     { label: t('shortcuts.back'), combo: PLAYER_KEYS.back, run: practice.prev },
     { label: t('shortcuts.next'), combo: PLAYER_KEYS.next, run: practice.next },
-    // Wait mode has no tempo to step.
     ...(view.mode === 'listen' ? [pace(1), pace(-1)] : []),
     { label: t('shortcuts.loop'), combo: PLAYER_KEYS.loop, run: player.toggleLoop },
     {

@@ -27,7 +27,6 @@ describe('the tempo ladder', () => {
     expect(
       tempoKey(exerciseOf('five-finger'), { ...inG, root: note('E', -1), tonality: 'minor' }),
     ).toBe('five-finger:Ebm')
-    // A minor tonality is the key's only where the exercise is played in minor.
     expect(tempoKey(exerciseOf('scale'), { ...inG, tonality: 'minor' })).toBe('scale:G')
   })
 })

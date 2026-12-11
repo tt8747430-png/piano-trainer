@@ -3,10 +3,6 @@ import type { ComponentProps } from 'react'
 import { cn } from '@/shared/lib'
 import { Button } from './primitives/button'
 
-/**
- * A chord or a note to tap: pressed while it sounds, with a square in its corner (tap again to
- * stop). What it holds, and its size, are its caller's.
- */
 export function PlayToggle({
   playing,
   className,

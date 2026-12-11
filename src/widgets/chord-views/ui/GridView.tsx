@@ -1,6 +1,6 @@
 import type { ScoreHeader } from '@/entities/piece'
 import { useGridBars } from '@/entities/settings'
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { writtenBarOf, type BarRange, type PlayedBeat } from '@/features/practice'
 import { barUnder, useElementSize, useScrollMotion } from '@/shared/lib'
@@ -12,18 +12,8 @@ import { loopedBars, playedOf } from '../model/beat-span'
 import { inSight } from '../model/in-sight'
 import { useFollow } from '../model/use-follow'
 import { BackToPlayhead } from './BackToPlayhead'
-import { gridWords } from '../model/lyric-lines'
 import { ViewTitle } from './ViewTitle'
 
-/**
- * The Grid (ADR 0108): the music's chord chart in beats under its title, its sections headed,
- * the beat sounding filled, the loop's bars on its band, a grip at each of its ends dragging it bar by
- * bar (`onLoop`); a beat tapped takes the cursor there. Its own scroller, with room to scroll its last line clear of the transport floating over its foot. The
- * bar the cursor is in is kept in sight as the music moves on, as the sheet keeps the line playing;
- * opening, the Grid stays at its top, its title in sight, where that bar is in sight there (a loop's
- * further on is brought to). With the View's Lyrics, each bar's words under the beats they are sung
- * on (ADR 0108).
- */
 export function GridView({
   title,
   credits,
@@ -31,7 +21,6 @@ export function GridView({
   headings,
   beat,
   loop,
-  words,
   playing,
   onBeat,
   onLoop,
@@ -42,24 +31,16 @@ export function GridView({
   headings: readonly string[]
   beat: PlayedBeat
   loop: BarRange | null
-  /** The View's Lyrics: the words under the beats. */
-  words: boolean
-  /** Whether the music plays: a scroll by hand then pauses following (A37). */
   playing: boolean
-  /** A beat tapped: the tick it is first played at. */
   onBeat: (at: Tick) => void
-  /** The loop dragged by a grip to other bars. */
   onLoop: (loop: BarRange) => void
 }) {
   const { t } = useTranslation('player')
   const bar = writtenBarOf(performance, beat.bar)
-  const perRow = useGridBars()
-  const sung = useMemo(() => (words ? gridWords(performance) : undefined), [words, performance])
+  const perRow = useGridBars().bars
   const scroller = useRef<HTMLElement>(null)
-  // The bar last kept in sight; none before the Grid opens.
   const kept = useRef<string | null>(null)
   const motion = useScrollMotion()
-  // The one follow rule (A37): a scroll by hand while it plays pauses it, the pill brings it back.
   const follow = useFollow(scroller, playing)
   const { following, returns } = follow
   useEffect(() => {
@@ -88,7 +69,6 @@ export function GridView({
           playing={bar}
           beat={beat.beat}
           looped={loopedBars(performance, loop)}
-          words={sung}
           onBar={(_, at) => onBeat(at)}
         />
         {loop ? <GridLoopGrips performance={performance} loop={loop} onLoop={onLoop} /> : null}
@@ -99,18 +79,12 @@ export function GridView({
   )
 }
 
-/** Where a grip stands over the chart: its centre on the bar's edge, down the bar. */
 interface GripPlace {
   readonly left: number
   readonly top: number
   readonly height: number
 }
 
-/**
- * The Grid's loop grips (R37): one on the loop's first bar's left edge, one on its last bar's right,
- * where the chart lays them out. A grip dragged to a bar as written takes the loop's end to that
- * bar's pass nearest it (`playedOf`), as the loop is bars played (ADR 0115).
- */
 function GridLoopGrips({
   performance,
   loop,
@@ -120,7 +94,6 @@ function GridLoopGrips({
   loop: BarRange
   onLoop: (loop: BarRange) => void
 }) {
-  // Over the chart, its whole box: the bars are placed from it.
   const frame = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(frame)
   const first = writtenBarOf(performance, loop.first)
@@ -170,7 +143,6 @@ function GridLoopGrips({
   )
 }
 
-/** Where the grips stand over the chart `frame` covers: on its first bar's left and last bar's right. */
 function gripPlaces(
   frame: HTMLElement | null,
   first: number,

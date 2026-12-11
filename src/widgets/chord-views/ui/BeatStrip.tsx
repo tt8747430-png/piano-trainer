@@ -7,19 +7,8 @@ import { LeadSymbol, LoopGrip } from '@/shared/ui'
 import { firstBeats } from '../model/strip-place'
 import { stripNames } from '../model/strip-names'
 
-/** A quarter rest in the music font: where the music turns to no chord. */
 const REST = '\u{1D13D}'
 
-/**
- * The beat strip (ADR 0108; loop round 61, the Player's Diagrams board): every beat as played in
- * one row, the repeats taken, each a small white cell 3px apart, a bar's first beat after an ink
- * line; a chord named in the beat where it changes and a rest where the music turns to none
- * (`stripNames`); the beat sounding filled in ink; the loop's beats on its wash, a grip at each of
- * its ends dragging it bar by bar (`onLoop`). The row follows the music, the beat sounding a third
- * of the way in; it scrolls by hand too. A beat tapped takes the cursor there (`onBeat`). It is a
- * picture of where the music is, hidden from a screen reader, its beats out of the tab order: the
- * transport and the chords' row are the way through.
- */
 export function BeatStrip({
   performance,
   bars,
@@ -30,12 +19,10 @@ export function BeatStrip({
   className,
 }: {
   performance: Performance
-  /** Every bar as played, in beats (`playedBeatCells`). */
   bars: readonly CellBar[]
   beat: PlayedBeat
   loop: BarRange | null
   onBeat: (at: Tick) => void
-  /** The loop dragged by a grip to other bars. */
   onLoop?: (loop: BarRange) => void
   className?: string
 }) {

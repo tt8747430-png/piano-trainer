@@ -43,16 +43,12 @@ import { firstPosition } from '../model/first-position'
 import { openingSystems } from '../model/opening-bars'
 import { EndRow } from './EndRow'
 
-/** How many bars the page writes, in two systems: the figure's first climbs (canvas v552). */
 const OPENING_BARS = 4
 const BARS_A_SYSTEM = 2
-/** The column's width at which a staff space is the board's 12.3px (scale 1 draws 10), and the largest it grows to. */
 const STAFF_WIDTH = 301
 const MAX_SCALE = 1.3
-/** How far one press of Tempo's − or + moves it. */
 const TEMPO_STEP = 4
 
-/** An exercise's page, before the Player (A41). */
 export function ExercisePage() {
   const { exerciseId } = useParams({ from: '/shell/practice/exercises/$exerciseId' })
   return isExerciseId(exerciseId) ? (
@@ -60,12 +56,6 @@ export function ExercisePage() {
   ) : null
 }
 
-/**
- * An exercise's page in the Chords page's shape (canvas 185, v552): the keys at the top with its
- * first position lit, its name with its ♡ and its group, its first four bars leading the page,
- * The exercise as one group (its Number, Hands, Rhythm, Next key, Octaves, Tempo and Target), How to
- * play in words, and one floating bar: Key (where it has one) · Start (the Player) · Listen.
- */
 function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   const { t } = useTranslation(['practice', 'player'])
   const locale = useLocale()
@@ -107,7 +97,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
     tonic: choice.root,
     minor: exercise.fields.tonality === true && choice.tonality === 'minor',
   }
-  // What the Player opens on, the same for Listen and Start.
   const playSearch = {
     root: noteParam(choice.root),
     ...(exercise.fields.tonality ? { tonality: choice.tonality } : {}),
@@ -129,14 +118,8 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
       <PinnedKeyboard
         shown={shown}
         place="top"
-        // The board's keys round the first key: a fifth under it to a twelfth over on a phone, an
-        // octave under to three over on a laptop.
         least={keysAround(Math.min(...shown.keys, 60), [5, 19], [12, 36])}
       />
-      {/* One column, as the board's (canvas v552): its name with its ♡ and its book, then the score,
-          which leads the page at reading size on the paper, then The exercise and How to play,
-          each heading 24 under what is above it and 8 over its group. On a laptop the column is
-          880 wide, centred. */}
       <div className="mx-auto flex w-full flex-col gap-4 lg:max-w-220 lg:gap-6 lg:pt-3">
         <div className="flex flex-col gap-4 lg:gap-5">
           <div className="flex flex-col gap-1">
@@ -147,11 +130,9 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
             <p className="ms-0.5 text-subhead/[normal] text-muted-foreground">{source}</p>
           </div>
           <figure className="mt-1 flex flex-col gap-2">
-            {/* Each system spans the column, its staff the board's size (12.3 a space at 370, 13 at 880). */}
             <div ref={column} className="flex min-w-0 flex-col gap-2">
               {width > 0
                 ? systems.map((system) => (
-                    // the board's system: 138 tall, its staff 49 under its top (r68_exercise)
                     <div key={system.from} className="pt-2.5 pb-1">
                       <TappableStaff
                         music={system.music}
@@ -264,7 +245,6 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                   increase={t('practice:exercisePage.faster')}
                 />
               </GroupRow>
-              {/* The tempo speed training climbs to, from the Tempo above: set, the Player starts it. */}
               <GroupRow label={t('practice:exercisePage.target')}>
                 <Stepper
                   label={t('practice:exercisePage.target')}

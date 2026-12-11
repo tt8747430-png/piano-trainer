@@ -12,31 +12,18 @@ import { useHeldOrder } from './use-held-order'
 import { REDUCED_MOTION, useMediaQuery } from './use-media-query'
 import { useDragSensors } from './use-drag-sensors'
 
-/** How a dropped row settles into its place: the app's one ease-out (DESIGN.md, Motion). */
 const DROP_ANIMATION: DropAnimation = { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
 
-/** A list sorted by drag, as `useSortableList` keeps it. */
 export interface SortableList<T extends UniqueIdentifier> {
-  /** The order to draw: the one the last drop asked for, until the list says the same. */
   readonly items: readonly T[]
-  /** The row in hand, for the drag's overlay. */
   readonly activeId: T | null
-  /** Spread on the `DndContext`: its sensors, how a drop finds its row, and the drag's handlers. */
   readonly dnd: Pick<
     DndContextProps,
     'sensors' | 'collisionDetection' | 'onDragStart' | 'onDragEnd' | 'onDragCancel'
   >
-  /** Spread on the `DragOverlay`: how the row settles, at once under reduced motion. */
   readonly overlay: { readonly dropAnimation: DropAnimation | null }
 }
 
-/**
- * One list sorted by drag (Mindscape's engine over dnd-kit): a mouse moves a row once it has gone
- * 8px, a finger once it has held it a quarter of a second, the keyboard's arrows once Space or Enter
- * picked it up; the row lands where `moveBlock` says; the order dropped goes to `onDrop`, which may
- * refuse it (`false`: the rows snap back), and is held on screen until `ids` say the same, so the
- * rows never snap back under the finger while the list catches up.
- */
 export function useSortableList<T extends UniqueIdentifier>({
   ids,
   onDrop,
@@ -48,7 +35,6 @@ export function useSortableList<T extends UniqueIdentifier>({
   const reduced = useMediaQuery(REDUCED_MOTION)
   const [activeId, setActiveId] = useState<T | null>(null)
   const { order: items, hold } = useHeldOrder(ids)
-  // dnd-kit hands back the ids its rows were given: these rows'.
   const own = (id: UniqueIdentifier) => items.find((item) => item === id)
 
   const onDragEnd = ({ active, over }: DragEndEvent) => {

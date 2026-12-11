@@ -24,15 +24,8 @@ const ICON = {
   scale: ScaleIcon,
 } as const
 
-/** Where a step stands on the level's spine: whether the learner has come to it, passed it, and its ends. */
 type Place = { reached: boolean; passed: boolean; first: boolean; last: boolean }
 
-/**
- * A step of a chapter as a timeline's row (the canvas's PATHROW): a lesson's tile its soft dot until
- * learned, its book ringed in honey where Continue leads, a check's square its kind's picture; its
- * title and one detail line (a lesson's number and the lessons to read first; a check's kind and how
- * much of it is known), Next where Continue leads. The whole row opens it.
- */
 function StepRow({
   step,
   number,
@@ -92,10 +85,6 @@ function StepRow({
   )
 }
 
-/**
- * A chapter: its number and name in the soft 14 over its line, how much of it is learned beside it
- * ("3 of 3"; at the row's end on a phone, beside the name on a laptop), its rows tucked 2 into its 28 band.
- */
 function ChapterGroup({
   chapter,
   n,
@@ -148,12 +137,6 @@ function ChapterGroup({
   )
 }
 
-/**
- * A level's page's body (the LearnLevel boards' LVHEAD and PATHF): what it teaches in a line of
- * reading (65ch at most), its stage and how much is learned over the 6 meter, then the one honey act,
- * Start, Continue or Review and the lesson it opens; then its chapters 32 apart (40 on a laptop), each a line of its
- * steps. Its name is the serif heading above it. Every step opens; the order only suggests.
- */
 export function LevelLessons({ journey }: { journey: Journey }) {
   const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
@@ -171,7 +154,6 @@ export function LevelLessons({ journey }: { journey: Journey }) {
   const go = steps.find((step) => !isDone(stepIdOf(step))) ?? steps[0]
   const goWord =
     progress.done === 0 ? 'start' : progress.done === progress.total ? 'review' : 'continue'
-  // Each chapter is its own line, as the board's: no spine above its first row or below its last.
   const placeOf = (id: StepId): Place => {
     const order = (
       journey.chapters.find((chapter) => chapter.steps.some((step) => stepIdOf(step) === id))

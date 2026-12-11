@@ -7,12 +7,6 @@ import type { LibraryItem } from '@/widgets/practice-library'
 import { LevelBars } from './LevelBars'
 import { PatternRoll } from './PatternRoll'
 
-/**
- * A pattern's row on the Pattern sheet (the PlayerApp board's): its two hands' picture, its name and
- * under it its hands (two lines at most), or what the music lacks for it, closed; its level as bars;
- * then Listen, which turns into Stop while it sounds, and its ♡. The one playing is washed in honey,
- * its name heavier.
- */
 export function PatternRow({
   item,
   pattern,
@@ -26,7 +20,6 @@ export function PatternRow({
   item: LibraryItem
   pattern: BookPattern
   chosen: boolean
-  /** What the music lacks for it, where it cannot play it. */
   need: string | null
   playing: boolean
   onChoose: () => void

@@ -3,7 +3,6 @@ import { useOnline } from '@/shared/lib'
 import { useSync } from '@/shared/lib/account'
 import { ActionRow } from '@/shared/ui'
 
-/** Sync now (R24): a row that does something, greyed offline or while a sync runs. */
 export function SyncNowRow() {
   const { t } = useTranslation(['settings', 'account'])
   const online = useOnline()

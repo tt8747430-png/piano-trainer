@@ -13,11 +13,6 @@ import {
   AlertDialogTitle,
 } from '@/shared/ui/primitives/alert-dialog'
 
-/**
- * The learner's version of a song reset to the book's, asked first: their chords, staves and parts
- * are lost. The page opens it (`open`) from its danger row; it has no trigger of its own, so it gives
- * the focus back to `returnTo` as it closes.
- */
 export function ResetVersionAsk({
   piece,
   open,
@@ -27,7 +22,6 @@ export function ResetVersionAsk({
   piece: { readonly id: PieceId; readonly title: string }
   open: boolean
   onOpenChange: (open: boolean) => void
-  /** What takes the focus as it closes: a part of the page holding the control that opened it. */
   returnTo: RefObject<HTMLElement | null>
 }) {
   const { t } = useTranslation('piece')

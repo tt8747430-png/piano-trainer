@@ -1,6 +1,6 @@
 ---
 name: ux-writing
-description: Use in piano-trainer when reviewing, rewriting, generating or harmonising the words on a canvas board or an app screen (labels, buttons, errors, empty states, toasts, settings), or when the owner says a label is unclear, asks what a button should say, or asks for a copy review.
+description: Use in piano-trainer when the words on a canvas board or an app screen are reviewed, rewritten, generated or harmonised, or the owner says a label is unclear, asks what a button should say, or asks for a copy review.
 ---
 
 # UX writing
@@ -11,32 +11,8 @@ Write in the language of the selected design or the user's request. When a file 
 
 ## On our canvas
 
-This skill was written for Figma. In Piano Trainer it runs on the owner's Design canvas (Claude Design), inside the
-loop `redesigning-a-screen` sets out; `owner-way` and `CLAUDE.md` still bind every change.
-
-| Written for Figma        | Here                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| the file                 | the area's published canvas (its link is the first line of the area's spec)               |
-| a frame                  | a board: `<Name>` for the phone, 402 wide; `<Name>Laptop` for the laptop, 1710 wide       |
-| the selection            | the board the owner names or has open; with none, the area being worked on                |
-| layers and auto layout   | the board's markup, written by its generator in `.scratch/<round>/canvas/` (flex, inline  |
-|                          | styles)                                                                                   |
-| components and instances | the kit's helpers (`GROUP`, `BSHEET`, `POPOVER`, `SEGC`, `TOGGLE`); in the app, the kit   |
-|                          | in `shared/ui`                                                                            |
-| variables and styles     | the kit's constants (`INK`, `SOFT`, `LINE`, `FILL`, `PAGE`, `SHEET`, `ACCENT`, `SHADOW`); |
-|                          | in the app, `DESIGN.md` and the theme                                                     |
-| inspecting a node        | run the board in the real runtime and measure it: `.scratch/r39/canvas/checks/`           |
-| editing the file         | change the generator, rebuild, run the layout check, look at whole-screen screenshots at  |
-|                          | both sizes, publish to the same canvas                                                    |
-
-- **Read the rulings first** (the area's spec, "The rulings as they stand"). Nothing a ruling removed comes back.
-- **What is found is fixed, the same turn** (`owner-way`: fix what you notice), as one turn of the loop: canvas,
-  checks, publish, the ruling in the spec, the feedback log, the drawing, commit and push. Only when the owner asked
-  for a review alone (a pasted skill with no words, `redesigning-a-screen`) does it change nothing.
-- **A change to the kit or a generator is ours** (`owner-way`, Whose decision): make it, then say in the report which
-  boards it changes.
-- **Measure, then say.** Every finding cites a number from the runtime or a line of the generator.
-- **The words are the owner's:** musician's terms, `avoid-words.test.ts`, every string in `en` and `ru` when ported.
+This skill was written for Figma. How it maps to the owner's Design canvas, and the rules every design skill
+keeps there, are in [on-our-canvas](../redesigning-a-screen/references/on-our-canvas.md): read it first.
 
 - **Both languages.** The canvas is drawn in English; a string that changes here changes in `en` and `ru` when it
   is ported, and a Russian string is checked for fit (it runs longer).
@@ -162,8 +138,8 @@ Resolve the interaction or information problem before polishing the sentence. Do
 - Keep a stable voice while adapting tone to the stakes: encouraging for low-risk onboarding, neutral for routine actions, calm for errors, and explicit for sensitive decisions.
 - Prefer concrete words over idioms, humor, or fashionable abstractions. A musician's term is never jargon here: it
   always wins over a plain-language paraphrase, and an option is never explained in a line under it (`CLAUDE.md`,
-  owner, canvas 158: "Chromatically", never "in every key, up by half steps"). "Diatonic | Chromatic",
-  not "In the key | Chromatic" (owner, canvas 109). Choices side by side are the same kind of word.
+  owner: "Chromatically", never "in every key, up by half steps"). "Diatonic | Chromatic",
+  not "In the key | Chromatic" (owner). Choices side by side are the same kind of word.
 - Use active constructions, one instruction at a time, and parallel structures for comparable choices.
 - Follow locale conventions for capitalization, punctuation, dates, numbers, and units.
 - Translate meaning and intent, not word order.
@@ -171,7 +147,7 @@ Resolve the interaction or information problem before polishing the sentence. Do
 ### Actions, Forms, and Links
 
 - Start action labels with a precise verb and name the real outcome.
-- Repeat the consequence in destructive confirmations: use “Delete project”, not “Yes”.
+- Repeat the consequence in destructive confirmations: use "Delete project", not "Yes".
 - Keep recurring actions consistent unless behavior differs.
 - Make link text identify its destination or purpose.
 - Keep a visible label for every field; use placeholders only for examples or formats.
@@ -182,7 +158,7 @@ Resolve the interaction or information problem before polishing the sentence. Do
 
 - For errors, say what happened, what is affected, and what the reader can do next.
 - Distinguish correctable validation from system failures requiring retry, reconnection, waiting, or support.
-- Avoid blame, jokes, “Oops”, and generic “Something went wrong” messages.
+- Avoid blame, jokes, "Oops", and generic "Something went wrong" messages.
 - Distinguish first use, no data, no results, filtered results, unavailable content, and loading failure.
 - Explain what belongs in an empty state and provide the most useful next action.
 - Distinguish saved, sent, uploaded, submitted, queued, processed, and published states.

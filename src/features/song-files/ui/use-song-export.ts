@@ -18,7 +18,6 @@ import { exportScore, type ScoreFormat } from '../model/export-music-xml'
 
 type Credit = NonNullable<Piece['credits']>[number]
 
-/** Who a credit names for a role a file keeps: the music's (composer), or the words' (lyricist). */
 function creditNames(credits: readonly Credit[] | undefined, roles: readonly string[]) {
   const names = (credits ?? []).flatMap((credit) =>
     credit.role !== 'unknown' && roles.includes(credit.role) ? [credit.names] : [],
@@ -26,21 +25,13 @@ function creditNames(credits: readonly Credit[] | undefined, roles: readonly str
   return names.length > 0 ? names.join(', ') : undefined
 }
 
-/** A piece as its chart in its key: one written in degrees as the editor writes it (ADR 0115). */
 const chartOf = (piece: Piece): ChartPiece => (isDegreePiece(piece) ? asChartPiece(piece) : piece)
 
-/** A song's files: its score as MusicXML, its music as played as MIDI. */
 export interface SongFiles {
   readonly score: (format?: ScoreFormat) => void
   readonly midi: () => void
 }
 
-/**
- * A song's files (ADR 0107), as its page's More, the Player's and Select's export them: its music as
- * written as MusicXML, under its title and who wrote it, its sections' headings, its staves' names and
- * the piano's in the learner's language; and its music as played in its own key and pattern as a
- * MIDI file, each part's track named as the screen names it. For any song: several chosen at once.
- */
 export function useSongFiles(): (piece: Piece) => SongFiles {
   const { t } = useTranslation(['music', 'common'])
   const locale = useLocale()
@@ -50,7 +41,6 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
     const chart = chartOf(piece)
     const title = entryTitles(piece, locale).primary
     const staffNames = staffNamesOf(chart.staves ?? [], locale)
-    // The score's own credits first (its Settings, round 28), else the catalog's.
     const composer =
       chart.header?.composer ?? creditNames(chart.credits, ['music', 'words-and-music', 'authors'])
     const lyricist = chart.header?.lyricist ?? creditNames(chart.credits, ['words', 'russian-text'])
@@ -87,5 +77,4 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
   }
 }
 
-/** One song's files (`useSongFiles`). */
 export const useSongExport = (piece: Piece): SongFiles => useSongFiles()(piece)

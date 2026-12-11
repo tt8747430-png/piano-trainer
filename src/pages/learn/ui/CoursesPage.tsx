@@ -6,11 +6,6 @@ import { useSetSearch } from '@/shared/lib'
 import { BackButton, ScreenHeader } from '@/shared/ui'
 import { CourseShelves, CoursesAbout, ShelfEditor, type LearnEdit } from '@/widgets/curriculum'
 
-/**
- * The Courses (canvas 163), opened from Learn's See all: their title in the bar with Back to Learn,
- * what the courses are in its ⓘ, and the shelves. An editor's Edit is the bar's glass word beside the
- * ⓘ, as the board's, and puts the shelves in Edit mode in place, where it becomes Done.
- */
 export function CoursesPage() {
   const { t } = useTranslation('learn')
   const { edit } = useSearch({ from: '/shell/courses' })
@@ -23,7 +18,6 @@ export function CoursesPage() {
       large
       back={<BackButton />}
       tools={<CoursesAbout />}
-      // The shelves' Publish, the glass word just before Done while editing (EDITR).
       edit={
         editable
           ? {

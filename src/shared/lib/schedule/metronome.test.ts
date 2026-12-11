@@ -12,7 +12,6 @@ import {
 } from './metronome'
 import type { ClickSound, DrumSound } from './schedule'
 
-/** A beat's sounds as their voices, `!` where accented. */
 const voices = (sounds: readonly (ClickSound | DrumSound)[]) =>
   sounds.map((sound) =>
     sound.kind === 'drum' ? sound.piece : `${sound.voice ?? 'click'}${sound.accent ? '!' : ''}`,
@@ -77,7 +76,6 @@ describe('the Metronome’s beats', () => {
 
 describe('plannedBeats', () => {
   it('plans each beat due before a time, round the bar, and says the next', () => {
-    // At 120 a beat is half a second.
     const { beats, next } = plannedBeats({ at: 1, beat: 2, bar: 0 }, 2.6, {
       bpm: 120,
       meter: '3/4',

@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play's lesson 9: sixths up and down the scale, the right hand's last technique. */
 const rightHandSixths: Lesson = {
   id: 'right-hand-sixths',
   title: { en: 'Right-hand techniques: sixths', ru: 'Техники правой руки: сексты' },

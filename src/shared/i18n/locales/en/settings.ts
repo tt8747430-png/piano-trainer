@@ -1,5 +1,4 @@
 export const settings = {
-  // Learner preview (R29 B5, R32): an editor or administrator sees the app as a learner, this session only.
   learnerView: {
     label: 'Preview as learner',
     info: 'Hides every editing and administration control for this session. Nothing is changed; the preview ends when you exit it, reload or sign out.',
@@ -7,7 +6,6 @@ export const settings = {
     exit: 'Exit',
   },
   title: 'Settings',
-  // The laptop's Settings dialog (claude.ai's): its close, its search over the places, a sub-page's Back.
   dialog: {
     close: 'Close',
     search: 'Search',
@@ -23,19 +21,17 @@ export const settings = {
     light: 'Light',
     dark: 'Dark',
   },
-  // Settings' groups (R32), in the list's order.
   groups: {
     general: { label: 'App' },
     piano: { label: 'Piano' },
     library: { label: 'Library' },
     support: { label: 'Support' },
   },
-  // Settings' pages, named for what they set (R32).
   pages: {
     general: 'General',
     appearance: 'Appearance',
     storage: 'Storage and backup',
-    connectPiano: 'MIDI devices',
+    connectPiano: 'MIDI keyboard',
     adminGroups: 'Groups',
     computerKeys: 'Computer keyboard',
     selectionToolbar: 'Selection toolbar',
@@ -43,35 +39,7 @@ export const settings = {
     guide: 'User guide',
     feedback: 'Report a problem',
     about: 'About',
-    pageLayouts: 'Page layouts',
   },
-  // Settings › General › Page layouts (R76): each page whose panels the learner arranged.
-  layouts: {
-    label: 'Layout',
-    changed: 'Changed by you',
-    asCame: 'As it came',
-    allAsCame: 'As they came',
-    count_one: '{{count}} changed',
-    count_other: '{{count}} changed',
-    reset: 'Reset',
-    resetName: 'Reset {{page}}’s layout',
-    resetAll: 'Reset every page',
-    pageReset: '{{page}}’s layout reset',
-    allReset: 'Every page’s layout reset',
-    undo: 'Undo',
-    pages: { 'chord-player': 'Chord player' },
-    more: '+ {{count}} more',
-    hidden: '{{panel}} hidden',
-    place: {
-      top: '{{panel}} at the top',
-      float: '{{panel}} floating',
-      bottom: '{{panel}} at the bottom',
-      left: '{{panel}} on the left',
-      right: '{{panel}} on the right',
-    },
-    size: '{{panel}} {{size}}',
-  },
-  // Storage and backup's Piano sound.
   piano: {
     sound: 'Piano sound',
   },
@@ -82,20 +50,18 @@ export const settings = {
     cancel: 'Cancel',
     confirm: 'Reset',
   },
-  // What this device keeps of the app, and protecting it from the browser's clearing (ADR 0116).
   storage: {
     label: 'Device storage',
     info: 'Your songs, progress and the app’s offline copy are stored by this browser. When a device runs low on space, a browser may clear an app’s data unless the app has asked it to keep the data.',
     reading: 'Calculating storage…',
     used: '{{size}} used on this device',
-    songs: 'Songs and takes {{size}}',
+    songs: 'Songs and recordings {{size}}',
     piano: 'Piano {{size}}',
     keepSafe: 'Protect from clearing',
     safe: 'Protected: the browser will not clear this data to free up space',
     refused:
       'This browser manages storage itself. Install the app or save a backup to keep your data safe.',
   },
-  // The grand piano's recorded notes on this device (A27, R29 SND).
   pianoSound: {
     info: 'The piano is a sampled grand: Salamander Grand Piano, a Yamaha C5. Its samples download as you first play each note. Download them all to hear the grand offline; until then, a lighter sampled piano plays offline.',
     reading: 'Calculating storage…',
@@ -131,7 +97,6 @@ export const settings = {
     cancel: 'Cancel',
     confirm: 'Restore',
   },
-  // The bars a learner arranges (R29 B10): Selection toolbar and Swipe actions.
   bars: {
     selectToolbar: 'Selection toolbar',
     swipeActions: 'Swipe actions',
@@ -187,8 +152,7 @@ export const settings = {
     waiting_one: '{{count}} change pending',
     waiting_other: '{{count}} changes pending',
     last: 'Last synced {{when}}',
-    what: 'Your songs, playlists, takes, progress and settings sync while you are signed in.',
-    // The account card's one line (A15).
+    what: 'Your songs, playlists, recordings, progress and settings sync while you are signed in.',
     line: {
       synced: 'Synced {{when}}',
       waiting_one: '{{count}} change pending',
@@ -201,11 +165,9 @@ export const settings = {
   },
   about: {
     version: 'Version',
-    // Software update, as iOS's: where the next version stands; a tap checks for one.
     update: {
       label: 'Software update',
       current: 'Up to date',
-      // About's row in Settings' list: the status in a word or two.
       row: 'Up to date',
       checking: 'Checking…',
       downloading: 'Downloading…',
@@ -217,7 +179,6 @@ export const settings = {
       check: 'Check for updates',
     },
   },
-  // The account's own page (round 3): its name, password, signing out, deleting it.
   accountPage: {
     title: 'Account',
     email: 'Email',
@@ -229,12 +190,10 @@ export const settings = {
     signedOut: 'You are not signed in.',
     signedOutWhy:
       'Your songs and progress stay on this device. Sign in to sync them across your devices.',
-    // Account's groups (Apple's Sign-In & Security): who it is, then how they sign in.
     profile: 'Profile',
     editProfile: 'Edit profile',
     privacy: 'Privacy',
     security: 'Sign-in and security',
-    // Email, its own page under Sign-in and security.
     emailPage: {
       current: 'Current email',
       send: 'Send confirmation link',
@@ -242,7 +201,6 @@ export const settings = {
     },
     signIn: 'Sign in',
     create: 'Create account',
-    // The role an editor or administrator holds, and their preview (R32).
     editorial: 'Editorial access',
     role: 'Role',
     roles: { learner: 'Learner', editor: 'Editor', admin: 'Administrator' },
@@ -256,14 +214,12 @@ export const settings = {
       scheduled: 'Your account will be deleted on {{date}}. Sign in before then to keep it.',
     },
   },
-  // Signing in to an account that is to be deleted.
   deletionGate: {
     title: 'Account scheduled for deletion',
     body: 'It will be deleted on {{date}}. Keep it, or sign out and let the deletion proceed.',
     keep: 'Keep account',
     signOut: 'Sign out',
   },
-  // Report a problem (R29 B2, R32): its own page, sent with the app's error reports.
   report: {
     label: 'Description',
     placeholder: 'What were you doing, and what happened?',
@@ -344,7 +300,7 @@ export const settings = {
       title: 'Play a MIDI keyboard',
       connect: 'Connect a keyboard by USB or Bluetooth, then choose it with the MIDI button.',
       settings:
-        'Settings › MIDI devices: MIDI input and output, local sound, the device the app listens to, octave shift and a MIDI log of incoming messages.',
+        'The MIDI button in the Player and editor, or Settings › MIDI keyboard: the keyboard the app listens to, and whether the app sounds as you play.',
       play: 'In Wait mode the Player listens for the notes you play; the Chord finder names the chord you hold.',
     },
     metronome: {

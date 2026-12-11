@@ -13,11 +13,6 @@ import { setPlayback, setSound } from '@/features/set-preference'
 import { formatPercent, useLocale } from '@/shared/i18n'
 import { RowLink, ChoiceCard, SettingsGroup, VolumeSlider } from '@/shared/ui'
 
-/**
- * How the Player plays, every song (the Player's Settings › Playback, R31-P, R32): the music's own
- * first (`children`: a score's Swing), then the count-in, the metronome (its page and its level) and
- * speed training's step; each choice a card. No pedalling: it plays as marked, else automatically (R37).
- */
 export function PlayerPlayback({ children }: { children?: ReactNode }) {
   const { t } = useTranslation(['player', 'music'])
   const locale = useLocale()

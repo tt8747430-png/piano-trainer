@@ -6,14 +6,8 @@ import {
   type PatternsStore,
 } from '@/entities/pattern'
 
-/** What the editor hands over: a name as typed and a figure for each hand. */
 export type OwnPatternDraft = Omit<OwnPattern, 'id'>
 
-/**
- * Saves the learner's pattern: under `id` in its place, or as a new one under the next number (as is
- * one deleted in another tab while it was changed). Hands back its id; null, and nothing saved, where
- * the name is empty once trimmed or too long.
- */
 export function saveOwnPattern(
   store: PatternsStore,
   draft: OwnPatternDraft,

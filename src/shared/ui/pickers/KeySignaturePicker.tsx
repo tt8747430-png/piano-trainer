@@ -5,24 +5,10 @@ import { PickerCell, PickerGrid } from './PickerGrid'
 import { usePickerLayout } from './picker-layout'
 import { SignatureSigns } from './picker-pictures'
 
-/**
- * The fifteen key signatures in Flat's reading order (A34): none first (C major, A minor), then one to
- * seven sharps, then one to seven flats.
- */
 const SIGNATURES = [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7] as const
-/** The palette's rows (Flat's): one to seven sharps, then one to seven flats. */
 const SHARPS = [1, 2, 3, 4, 5, 6, 7] as const
 const FLATS = [-1, -2, -3, -4, -5, -6, -7] as const
 
-/**
- * A key signature chosen as Flat and Dorico choose it (A34, ADR 0114): Major · Minor, then one grid of
- * the fifteen signatures, each drawn on a short staff and named under it by its major and its
- * relative minor (E♭ / Cm), the one in force tinted. Fifteen cells end their rows cleanly at three
- * across on the narrowest phone and five from 380px. The mode is the one written to the score: a cell
- * takes its signature's key in it, and Major · Minor changes the mode on the same tonic (C major to C minor). The
- * score editor's key, a new song's and every Practice page's (`KeyPicker`) are this one. Every tap
- * reports its key, the one in force too (a picker closes on it); the caller skips a key it already has.
- */
 export function KeySignaturePicker({
   value,
   onChange,
@@ -62,9 +48,6 @@ export function KeySignaturePicker({
       </PickerCell>
     )
   }
-  // In the score editor's palette (R32-C, Flat's Key signature): the signatures bare, one to seven
-  // sharps over one to seven flats, each named in its tooltip; Switch to natural under them while
-  // the key has any.
   if (layout === 'palette') {
     const bare = (each: number) => {
       const major = signatureKey(each, false)
@@ -104,20 +87,8 @@ export function KeySignaturePicker({
       </div>
     )
   }
-  // In a row (the score editor's folded palette, R31-E): the signatures alone.
-  if (layout === 'row')
-    return (
-      <div
-        role="group"
-        aria-label={t('music:key.label')}
-        className="flex shrink-0 items-center gap-0.5"
-      >
-        {SIGNATURES.map(cell)}
-      </div>
-    )
   return (
     <>
-      {/* The mode written to the score, on the same tonic: C major to C minor. */}
       <Segmented
         label={t('music:key.mode')}
         value={value.minor ? 'minor' : 'major'}

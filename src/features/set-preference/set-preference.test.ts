@@ -120,6 +120,8 @@ describe('set-preference', () => {
       staves: { bass: 40, staff0: 70 },
       recording: 100,
       click: 0,
+      master: 100,
+      room: 'off',
     })
   })
 
@@ -142,6 +144,8 @@ describe('set-preference', () => {
       staves: { treble: 100, bass: 100, staff0: 70 },
       recording: 0,
       click: 30,
+      master: 100,
+      room: 'off',
     })
   })
 
@@ -163,8 +167,8 @@ describe('set-preference', () => {
   it('setMidi saves one MIDI setting and keeps the rest', () => {
     const { storage, store } = setUp()
     setMidi(store, { device: 'Piano' })
-    setMidi(store, { touch: 'light' })
-    expect(saved(storage).midi).toMatchObject({ device: 'Piano', touch: 'light', sound: false })
+    setMidi(store, { sound: true })
+    expect(saved(storage).midi).toMatchObject({ device: 'Piano', sound: true, input: true })
   })
 
   it('setAutoNext saves whether a trainer moves on by itself', () => {

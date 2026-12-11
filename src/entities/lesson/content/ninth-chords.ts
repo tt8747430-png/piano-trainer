@@ -1,6 +1,5 @@
 import type { Lesson } from '../model/types'
 
-/** Three 9th chords, each two triads stacked over the bass, in two positions. */
 const ninthChords: Lesson = {
   id: 'ninth-chords',
   title: { en: 'Ninth chords', ru: 'Нонаккорды' },

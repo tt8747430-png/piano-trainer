@@ -6,14 +6,8 @@ import { useGroups } from '@/shared/lib/groups'
 import { folderShareOf } from './folder-share'
 import type { GroupsData } from './use-groups-data'
 
-/** How long the library rests before a changed folder is written to its groups again. */
 const SETTLE_MS = 1500
 
-/**
- * Keeps the learner's shared folders current (R30 S6): once the library rests after a change, each
- * folder they share is written to its groups again where its name, look or songs no longer match
- * the copy, then `onWritten` reads the groups again.
- */
 export function useKeepSharesCurrent(data: GroupsData, onWritten: () => void): void {
   const port = useGroups()
   const layout = useLibraryLayout()

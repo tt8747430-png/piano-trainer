@@ -6,11 +6,6 @@ import type { GroupsData } from '@/features/share-folder'
 import { ButtonLink, Said } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/**
- * What a group page shows in place of its groups (R32-C), each the kit's one empty state: signed out,
- * why groups need an account and Sign in; read with none, No groups yet and `actions`; failed or
- * offline, what happened and Try again.
- */
 export function GroupsState({
   data,
   onRetry,
@@ -18,11 +13,9 @@ export function GroupsState({
 }: {
   data: Exclude<GroupsData, { kind: 'loading' }>
   onRetry: () => void
-  /** What a read list with no groups offers: New group, Join with a link. */
   actions?: ReactNode
 }) {
   const { t } = useTranslation('songs')
-  // Failed or offline: the kit's one empty state, Try again its one honey way on.
   if (data.kind === 'failed')
     return (
       <Said
@@ -33,8 +26,6 @@ export function GroupsState({
         action={<Button onClick={onRetry}>{t('groups.retry')}</Button>}
       />
     )
-  // Signed out, or no group yet (the Groups board's states): the kit's one empty state, its way on
-  // Sign in, or Join with a link and New group.
   const guest = data.kind === 'guest'
   return guest ? (
     <Said

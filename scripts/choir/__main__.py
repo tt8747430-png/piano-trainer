@@ -1,21 +1,4 @@
-"""The choir's score builder. Run from the repo root (MuseScore Studio 4 as `mscore`, on a server under xvfb-run):
-
-    python3 scripts/choir build [song folder ...]     make the songs' scores (every song when none is named)
-    python3 scripts/choir compare <song> [out folder]  each system of the printed sheet above ours, as images
-    python3 scripts/choir notes <song> [staff voice]   a voice's notes bar by bar (every voice when none is named)
-    python3 scripts/choir heads <song> <page> <staff> [scan | ruler | x ...]
-                                                      the printed sheet's noteheads named by pitch, for writing a
-                                                      voice in from the sheet
-    python3 scripts/choir parts <song>                 what each part's words get wrong (a note not sung, a slur
-                                                      over a new syllable)
-    python3 scripts/choir musicxml [song ...]           the MusicXML 4.0 file: the open score, a part per
-                                                      voice (Dorico condenses it to SA and TB)
-    python3 scripts/choir template                    write the empty SATB and TTBB scores in template/
-    python3 scripts/choir index                       write INDEX.md
-
-A song is named by its folder name or its number (`2`; `men 2` for the men's choir). README.md beside this file
-says what each module does; MATCHING.md beside the songs says how a song is matched to its sheet.
-"""
+USAGE = "The choir's score builder. Run from the repo root (MuseScore Studio 4 as `mscore`, on a server under xvfb-run):\n\n    python3 scripts/choir build [song folder ...]     make the songs' scores (every song when none is named)\n    python3 scripts/choir compare <song> [out folder]  each system of the printed sheet above ours, as images\n    python3 scripts/choir notes <song> [staff voice]   a voice's notes bar by bar (every voice when none is named)\n    python3 scripts/choir heads <song> <page> <staff> [scan | ruler | x ...]\n                                                      the printed sheet's noteheads named by pitch, for writing a\n                                                      voice in from the sheet\n    python3 scripts/choir parts <song>                 what each part's words get wrong (a note not sung, a slur\n                                                      over a new syllable)\n    python3 scripts/choir musicxml [song ...]           the MusicXML 4.0 file: the open score, a part per\n                                                      voice (Dorico condenses it to SA and TB)\n    python3 scripts/choir template                    write the empty SATB and TTBB scores in template/\n    python3 scripts/choir index                       write INDEX.md\n\nA song is named by its folder name or its number (`2`; `men 2` for the men's choir). README.md beside this file\nsays what each module does; MATCHING.md beside the songs says how a song is matched to its sheet.\n"
 
 import os
 import sys
@@ -42,7 +25,7 @@ def notes(args):
 
 def main(argv):
     if not argv or argv[0] in ('-h', '--help', 'help'):
-        print(__doc__)
+        print(USAGE)
         return
     command, args = argv[0], argv[1:]
     if command == 'build':
@@ -62,7 +45,7 @@ def main(argv):
     elif command == 'index':
         index.main()
     else:
-        raise SystemExit(f'no command {command}: {__doc__}')
+        raise SystemExit(f'no command {command}: {USAGE}')
 
 
 if __name__ == '__main__':

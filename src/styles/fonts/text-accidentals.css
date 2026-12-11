@@ -1,9 +1,3 @@
-/*
- * ♭ ♮ ♯ 𝄪 𝄫 as text sets them: neither face has them, and Noto Music draws them for a staff, a sharp
- * low and small beside a letter. These are its signs scaled and raised by the capitals
- * (`scripts/text-accidentals.py` writes the font), which both faces take before Noto Music (theme.css),
- * so a chord symbol printed with them (`C♯m7`, `B♭`) reads alike in a title, a row or a key's label.
- */
 @font-face {
   font-family: 'Text Accidentals';
   font-style: normal;
@@ -12,13 +6,6 @@
   src: url('./text-accidentals.woff2') format('woff2');
   unicode-range: U+266D-266F, U+1D12A-1D12B;
 }
-
-/*
- * The other music signs a line of text may carry (♩ ♪ ♫ ♬, the staff signs 𝄞 𝄢), from Noto Music, for
- * text and nothing else: limited to the signs, so where the stack's own face is missing (Iowan Old
- * Style off Apple's systems) Noto Music, which has the space, is never the line's first face and
- * never sets its baseline, its tall metrics pushing a title's letters 4 pixels down.
- */
 @font-face {
   font-family: 'Text Music Signs';
   font-style: normal;

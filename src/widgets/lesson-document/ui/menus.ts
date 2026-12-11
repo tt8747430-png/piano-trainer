@@ -57,7 +57,6 @@ const INSERT_ICONS: Record<Insertable, LucideIcon> = {
   image: Image,
 }
 
-/** Which group of Insert's sheet a kind is in (the board's INSERT): words, music, or ask and link. */
 const GROUP_OF: Record<Insertable, 'text' | 'music' | 'learner'> = {
   text: 'text',
   steps: 'text',
@@ -77,24 +76,19 @@ const GROUP_OF: Record<Insertable, 'text' | 'music' | 'learner'> = {
   image: 'learner',
 }
 
-/** Insert's sheet's and the slash menu's rows: every kind, its picture, its name and its group. */
 export function insertActions(
   editor: Editor,
   locale: Locale,
   t: TFunction<'learn'>,
   before?: () => void,
 ): MenuAction[] {
-  // A page's About has no title or summary of its own, and no question.
   const offered = fixedBlocks(editor.state.doc) === 0 ? ABOUT_INSERTABLES : INSERTABLES
-  // A pattern only where some piece plays one, to be heard over.
   const kinds = firstPattern() ? offered : offered.filter((kind) => kind !== 'pattern')
   return kinds.map((kind) => ({
     key: kind,
     group: t(`edit.doc.groups.${GROUP_OF[kind]}`),
     label: insertableName(kind, t),
     icon: INSERT_ICONS[kind],
-    // Once the sheet or menu has closed and given the focus back: the caret then goes into
-    // the new block.
     onSelect: () =>
       void setTimeout(() => {
         before?.()
@@ -103,7 +97,6 @@ export function insertActions(
   }))
 }
 
-/** Turn into's kinds, each its picture: the Insert menu's own. */
 const TURN_ICONS: Record<TurnInto, LucideIcon> = {
   text: Pilcrow,
   section: Heading2,
@@ -112,16 +105,10 @@ const TURN_ICONS: Record<TurnInto, LucideIcon> = {
   takeaway: Quote,
 }
 
-/**
- * Block `index`'s menu (round 28, Notion's): words turned into another kind (ticked as what they
- * are), copied, deleted (said, with Undo). It is moved by dragging its handle, or Alt+↑/↓: never Move
- * up/down in a menu (the owner's rule).
- */
 export function blockActions(
   editor: Editor,
   index: number,
   t: TFunction<'learn'>,
-  /** Opens the block's style (R29 B9): its Style…, where the document offers one. */
   onStyle?: ((index: number) => void) | null,
 ): MenuAction[] {
   const { doc } = editor.state

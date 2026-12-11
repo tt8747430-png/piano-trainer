@@ -25,7 +25,6 @@ describe('matches', () => {
   })
 
   it('takes a character however the layout reaches it', () => {
-    // A question mark is Shift and / on one layout, Shift and 7 on another.
     expect(matches(press({ code: 'Slash', key: '?', shiftKey: true }), { key: '?' }, false)).toBe(
       true,
     )
@@ -73,7 +72,7 @@ describe('comboKeys', () => {
 
 describe('keyHint', () => {
   it('puts a control’s key after its name', () => {
-    expect(keyHint('Play', { key: ' ' })).toBe('Play (Space)')
-    expect(keyHint('Sidebar', { code: 'KeyB', mod: true }, true)).toBe('Sidebar (⌘ B)')
+    expect(keyHint('Play', { key: ' ' })).toBe('Play · Space')
+    expect(keyHint('Sidebar', { code: 'KeyB', mod: true }, true)).toBe('Sidebar · ⌘B')
   })
 })

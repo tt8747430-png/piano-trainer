@@ -36,7 +36,6 @@ describe('one selected style (R15)', () => {
   })
 
   it('marks the chosen by its fill alone, never a second highlight (a line, a colour)', () => {
-    // A switch is on or off, not chosen; a colour swatch is its own fill, so its ring marks it.
     const own = [
       'shared/ui/primitives/switch.tsx',
       'features/manage-library/ui/LookFields.tsx',
@@ -56,7 +55,6 @@ describe('one selected style (R15)', () => {
 
   it('is what the shared choices wear', () => {
     for (const file of [
-      'shared/ui/Segmented.tsx',
       'shared/ui/ChoiceChips.tsx',
       'shared/ui/PictureTiles.tsx',
       'shared/ui/primitives/toggle.tsx',

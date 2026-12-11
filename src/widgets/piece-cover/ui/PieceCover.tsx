@@ -7,15 +7,8 @@ import { keySymbol, printedSymbol } from '@/shared/lib/music'
 import { LazyScoreView, PAINT } from '@/shared/ui'
 import { incipitScore } from '../model/incipit'
 
-/** The engraving's scale per pixel of the cover's width: a 112 px cover draws at 0.47. */
 const SCALE_PER_PX = 1 / 200
 
-/**
- * A song's cover, wherever one is drawn (R34, Piano Forte's covers): the picture the learner chose on
- * its paint; else its opening bars engraved on the soft yellow, so a song is known by its music; a
- * song not yet written (a listing) its key letter. One implementation for the song page, its
- * Settings and Continue.
- */
 export function PieceCover({
   entry,
   className,
@@ -23,7 +16,6 @@ export function PieceCover({
 }: {
   entry: Entry
   className?: string
-  /** Inside a link or button that names the song: the cover adds nothing for a screen reader. */
   decorative?: boolean
 }) {
   const { t } = useTranslation('piece')
@@ -53,12 +45,10 @@ export function PieceCover({
   )
 }
 
-/** The song's opening bars, engraved to the cover's width once it is in sight. */
 function Incipit({ piece }: { piece: Piece }) {
   const box = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(box)
   const score = useMemo(() => incipitScore(piece), [piece])
-  // Inset from the cover's edge, as a printed incipit sits on its card.
   const inner = Math.round(width * 0.84)
   return (
     <div ref={box} aria-hidden className="grid w-full place-items-center">

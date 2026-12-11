@@ -13,7 +13,6 @@ describe('a key’s relations on the circle of fifths', () => {
   it('has a parallel key on its tonic, in the other mode, as a signature writes it', () => {
     expect(named(parallelKey(key('C')))).toBe('Cm')
     expect(named(parallelKey(key('Am')))).toBe('A')
-    // No signature writes D♭ minor: its parallel is C♯ minor.
     expect(named(parallelKey(key('Db')))).toBe('C#m')
     expect(named(parallelKey(key('G#m')))).toBe('A♭')
   })
@@ -31,7 +30,6 @@ describe('a key’s relations on the circle of fifths', () => {
   it('stands between its dominant key, a sharp more, and its subdominant key, a flat more', () => {
     expect(neighbourKeys(key('C')).map(named)).toEqual(['F', 'G'])
     expect(neighbourKeys(key('Am')).map(named)).toEqual(['Dm', 'Em'])
-    // Past seven sharps the circle goes on in flats.
     expect(neighbourKeys(key('C#')).map(named)).toEqual(['F#', 'A♭'])
     expect(neighbourKeys(key('Cb')).map(named)).toEqual(['E', 'G♭'])
   })

@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play's lesson 6: runs down to the root and up 1–2–3–5. */
 const rightHandRuns: Lesson = {
   id: 'right-hand-runs',
   title: { en: 'Right-hand techniques: runs', ru: 'Техники правой руки: пассажи' },

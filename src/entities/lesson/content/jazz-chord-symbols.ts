@@ -1,6 +1,5 @@
 import type { Lesson } from '../model/types'
 
-/** The jazz way of writing notes and chords: letters, signs for triads, the 7th and its other signs. */
 const jazzChordSymbols: Lesson = {
   id: 'jazz-chord-symbols',
   title: { en: 'Jazz chord symbols', ru: 'Джазовые обозначения аккордов' },

@@ -4,11 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { useCreateProgression } from '@/features/edit-original'
 import { NewSheet } from '@/shared/ui'
 
-/**
- * An editor's New progression (content as data, ADR 0116, round 25), the app's New sheet: its name;
- * Create progression makes it on the server unpublished and opens the progression editor on it, where
- * its chords and key are written.
- */
 export function NewProgressionSheet({
   open,
   onOpenChange,

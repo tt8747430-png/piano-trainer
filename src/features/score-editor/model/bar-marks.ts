@@ -11,7 +11,6 @@ import { barsOf } from './timeline'
 import { withEveryStaff, type Draft, type DraftBar, type DraftNote } from './draft'
 import { withBar } from './notes'
 
-/** What the palette's Barlines & repeats puts on the bars chosen (or the caret's): the barlines and endings. */
 export const BARLINE_CHOICES = [
   'repeatStart',
   'repeatEnd',
@@ -24,11 +23,8 @@ export const BARLINE_CHOICES = [
   'final',
   'plain',
 ] as const
-/** The signs and jumps beside them (ADR 0097). */
 export const JUMP_CHOICES = ['segno', 'coda', 'toCoda', 'fine', ...JUMPS] as const
-/** Flat's Measure's bar repeats, of one bar and two, and its multi-bar rest (ADR 0097). */
 export const REPEAT_BAR_CHOICES = ['barRepeat1', 'barRepeat2', 'multiRest'] as const
-/** Every mark a bar takes; `pageBreak`, the break before a bar (ADR 0097, Flat's Measure), starts a new page. */
 export type BarMarkChoice =
   (typeof BARLINE_CHOICES | typeof JUMP_CHOICES | typeof REPEAT_BAR_CHOICES)[number] | 'pageBreak'
 
@@ -43,46 +39,35 @@ const ENDING_OF: Partial<Record<BarMarkChoice, Ending>> = {
   ending3: 3,
   ending4: 4,
 }
-/** The marks that stand at a bar's start, and those at its end that are there or not. */
 const AT_START = ['repeatStart', 'segno', 'coda', 'pageBreak'] as const
 const AT_END = ['fine', 'toCoda'] as const
 
 const isOne = <T extends string>(all: readonly T[], value: string): value is T =>
   all.some((each) => each === value)
 
-/** A bar with one mark set to `value`, or without it where `value` is undefined. */
 function withMark<K extends keyof BarMarks>(bar: DraftBar, key: K, value: BarMarks[K]): DraftBar {
   const next: { -readonly [P in keyof DraftBar]: DraftBar[P] } = { ...bar }
-  // The copy's marks, written through: the mark moves to the end, as a spread would put it.
   const marks: { -readonly [P in keyof BarMarks]: BarMarks[P] } = next
   delete marks[key]
   if (value !== undefined) marks[key] = value
   return next
 }
 
-/** A bar with `value` at `key`, or without it where it is there already. */
 const toggled = <K extends keyof BarMarks>(bar: DraftBar, key: K, value: BarMarks[K]) =>
   withMark(bar, key, bar[key] === value ? undefined : value)
 
-/**
- * Barlines on the bars of `range`: a repeat, the sign or the coda's sign starting at its first bar;
- * a repeat's end, a double or the final barline, Fine, To Coda or a jump at its last; an ending over
- * them all; Plain taking every mark off. A mark a bar already has is taken off it.
- */
 export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkChoice): Draft {
   if (choice === 'barRepeat1' || choice === 'barRepeat2')
     return barRepeat(draft, { from, to }, choice === 'barRepeat1' ? 1 : 2)
   if (choice === 'multiRest') return multiRest(draft, { from, to })
   const barline = BARLINE_OF[choice]
   const ending = ENDING_OF[choice]
-  // A page break starts a line too: its bar the line's first (ADR 0097).
   if (choice === 'pageBreak') {
     const marked = withBar(draft, from, (bar) => toggled(bar, choice, true))
     return marked.sections === draft.sections || !barMarkOn(marked, from, 'pageBreak')
       ? marked
       : newLine(marked, from)
   }
-  // Flat's repeat ×N: the passage played once more each time, up to nine, then twice again.
   if (choice === 'repeatTimes')
     return withBar(draft, to, (bar) => {
       const times = bar.barline === 'repeat' ? (bar.times ?? 2) + 1 : 3
@@ -100,22 +85,36 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
   return marked
 }
 
-/** Whether the bar at `index` carries a mark. */
+export function stretchedEnding(draft: Draft, bar: number, to: number): Draft | null {
+  const bars = barsOf(draft)
+  const ending = bars[bar]?.bar.ending
+  if (ending === undefined) return null
+  let first = bar
+  while (first > 0 && bars[first - 1]?.bar.ending === ending) first -= 1
+  let last = bar
+  while (bars[last + 1]?.bar.ending === ending) last += 1
+  let until = Math.max(first, to)
+  for (let index = last + 1; index <= until; index += 1)
+    if (bars[index] === undefined || bars[index]?.bar.ending !== undefined) until = index - 1
+  if (until === last) return null
+  let marked = draft
+  for (let index = first + 1; index <= Math.max(last, until); index += 1)
+    marked = withBar(marked, index, (each) =>
+      withMark(each, 'ending', index <= until ? ending : undefined),
+    )
+  return marked
+}
+
 function barMarkOn(draft: Draft, index: number, key: keyof BarMarks): boolean {
   return barsOf(draft)[index]?.bar[key] !== undefined
 }
 
-/** A note `by` ticks later, ending by `end`. */
 const movedNote = (n: DraftNote, by: number, end: number): DraftNote => ({
   ...n,
   startTick: n.startTick + by,
   durationTicks: Math.min(n.durationTicks, end - n.startTick - by),
 })
 
-/**
- * Bar `to` written as bar `from` is, on every staff and in the chord row, the notes timed from its
- * start; the draft itself where they are not of one length.
- */
 function copiedBar(draft: Draft, from: number, to: number): Draft {
   const bars = barsOf(draft)
   const source = bars[from]
@@ -136,11 +135,6 @@ function copiedBar(draft: Draft, from: number, to: number): Draft {
   return withBar(copied, to, (bar) => ({ ...bar, chords: source.bar.chords }))
 }
 
-/**
- * Flat's bar repeat: each bar chosen written as the bar before (`1`), or the pairs from the first
- * bar chosen as the two bars before (`2`), marked so (ADR 0097); the mark taken off where the first
- * bar has it, the notes left. The draft itself where there are no bars before to repeat.
- */
 function barRepeat(draft: Draft, { from, to }: BarRange, length: 1 | 2): Draft {
   const bars = barsOf(draft)
   if (bars[from]?.bar.barRepeat === length) {
@@ -159,11 +153,6 @@ function barRepeat(draft: Draft, { from, to }: BarRange, length: 1 | 2): Draft {
   return repeated
 }
 
-/**
- * Flat's multi-bar rest: the bars chosen (a lone bar with the next) emptied on every staff and of
- * their chords, marked at the first with their count, drawn as one (ADR 0097); the mark taken off
- * where the first bar has it.
- */
 function multiRest(draft: Draft, { from, to }: BarRange): Draft {
   const bars = barsOf(draft)
   if (bars[from]?.bar.multiRest !== undefined)

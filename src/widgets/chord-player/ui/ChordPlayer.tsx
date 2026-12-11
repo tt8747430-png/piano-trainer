@@ -8,128 +8,164 @@ import {
 } from '@dnd-kit/core'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { useNavigate } from '@tanstack/react-router'
-import { Plus, Undo2 } from 'lucide-react'
-import { useLayoutEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import {
+  Cable,
+  Drum,
+  FileText,
+  Keyboard,
+  KeyboardMusic,
+  Music,
+  Plus,
+  Search,
+  Undo2,
+} from 'lucide-react'
+import { useMemo, useRef, useState, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectSaved, useChordSheets, useChordSheetsStoreApi } from '@/entities/chord-sheet'
+import {
+  selectSaved,
+  useChordSheets,
+  useChordSheetsStoreApi,
+  type ChordSheetSong,
+} from '@/entities/chord-sheet'
 import { styleBook, styleVariations, usePatternBook, type Style } from '@/entities/pattern'
 import { OWN_PROGRESSION_NAME_MAX, usePracticeLibraryStoreApi } from '@/entities/practice-library'
+import { libraryParam, progressionMode } from '@/entities/progression-library'
+import { selectChordPlayer, useSettings } from '@/entities/settings'
+import { LiveKeyboard } from '@/features/live-keyboard'
 import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-chord-sheets'
 import { saveProgression } from '@/features/manage-practice-library'
 import { saveOnline } from '@/features/share-chord-sheet'
-import { useChordShare } from '@/shared/lib/chord-share'
-import { libraryParam, progressionMode } from '@/entities/progression-library'
-import { selectChordPlayer, useSettings } from '@/entities/settings'
-import { PinnedKeyboard } from '@/features/live-keyboard'
+import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { localText, useKeyName, useLocale } from '@/shared/i18n'
 import {
   cn,
   downloadFile,
   fileTitle,
+  LANDSCAPE_PHONE,
   LAPTOP,
   midiFileName,
   REDUCED_MOTION,
   useDragSensors,
+  useElementSize,
   useLatestCallback,
   useMediaQuery,
   useRootSize,
-  WIDE,
 } from '@/shared/lib'
 import {
-  readChart,
-  sheetChart,
-  SECTION_KINDS,
-  type ReadChart,
-  duplicateSection,
+  addSection,
+  arrange,
   duplicateChord,
+  duplicateSection,
   insertChord,
   moveChordAcross,
   moveSection,
   MOST_SECTIONS,
   NO_MARKS,
+  randomSheet,
+  readChart,
   relayMeter,
   removeChord,
   removeSection,
   resizeChord,
+  SECTION_KINDS,
   sectionBars,
   sectionChords,
   setChord,
+  sheetChart,
+  sheetToChart,
   withSection,
-  addSection,
-  randomSheet,
+  writtenOrder,
   type ChordSheet,
+  type ReadChart,
   type SheetSection as Section,
 } from '@/shared/lib/arrangement'
+import { useChordShare } from '@/shared/lib/chord-share'
 import {
+  beatsPerBar,
   keyParam,
   numeralOf,
   numeralsParam,
   parseNumerals,
   printedChord,
-  printedNote,
+  rangeOf,
+  readChordSymbol,
+  rootsInCapitals,
+  type Chord,
   type Numeral,
 } from '@/shared/lib/music'
-import { useShortcuts } from '@/shared/lib/shortcuts'
+import { useLiveVoice } from '@/shared/lib/services'
+import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { useSearchPalette } from '@/widgets/search-palette'
+import { SongPrint } from '@/widgets/song-print'
 import {
-  BackButton,
-  FloatingBar,
-  FloatingBarPlay,
-  FloatingBarValue,
-  MoreMenu,
-  RoundButton,
+  ActionMenu,
+  Band,
+  BandButton,
+  BandClose,
+  BandOptions,
+  BandPill,
+  BandTransport,
+  CountInBeat,
+  GroupAction,
+  GroupRows,
+  KeysIcon,
+  PanelPopover,
+  PhoneBand,
+  PhoneBandButton,
+  PhoneTransport,
+  Rail,
+  RailButton,
+  RailPanel,
   say,
   sayUndo,
-  ScreenHeader,
-  Sheet,
-  SheetContent,
-  Stepper,
+  sayWhile,
   type MenuAction,
+  type MenuItem,
 } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
-import {
-  SHEET_PLAYS,
-  SHEET_TEMPO,
-  TRANSPOSE_RANGE,
-  type ChordSheetSong,
-} from '@/entities/chord-sheet'
-import { bandMidi, type BoxPlace } from '../model/engine'
-import type { ChordSheetInHand } from '../model/use-chord-sheet'
+import { boxName } from '../model/box-name'
+import { useServices } from '@/shared/lib/services'
+import { wavFile } from '@/shared/lib/wav'
+import { bandMidi, bandSounds, type BoxPlace } from '../model/engine'
 import { keyChords } from '../model/key-chords'
-import { CHORD_PLAYER_KEYS, CHORD_PLAYER_LAPTOP_KEYS, litKeys } from '../model/lit-keys'
-import { useArrangerFollow } from '../model/use-arranger-follow'
-import { useChordLayout, useResetChordLayout, type ChordPanel } from '../model/use-chord-layout'
-import { LayoutEditContext, useLayoutEdit } from '../model/use-layout-edit'
+import { KEYS_PX } from '../model/keys-px'
+import {
+  CHORD_PLAYER_KEYS,
+  CHORD_PLAYER_LAPTOP_KEYS,
+  litKeys,
+  WIDER_THAN_PHONE,
+} from '../model/lit-keys'
+import { sheetLayout } from '../model/sheet-columns'
+import { dropMove, landsOn, readDragId, sectionDragId } from '../model/sheet-dnd'
+import { useArrangerPlay } from '../model/use-arranger-play'
+import type { ChordSheetInHand } from '../model/use-chord-sheet'
 import { useOnlineSheet } from '../model/use-online-sheet'
-import { useChordTransport } from '../model/use-chord-transport'
-import { dropMove, readDragId, sectionDragId, landsOn } from '../model/sheet-dnd'
+import type { ChordPanel, ChordShow } from '../model/view'
 import { ArrangerSheet } from './ArrangerSheet'
-import { marksLine } from './marks-line'
 import { ArrangerStrip, type GenosSize } from './ArrangerStrip'
 import { ChordDialog } from './ChordDialog'
+import {
+  AudioBody,
+  ChartBody,
+  FollowRow,
+  KeyBody,
+  MidiBody,
+  PlaybackBody,
+  StyleRows,
+  TempoBody,
+} from './ChordPlayerPanels'
 import { ChordFace, type TileActs } from './ChordTile'
-import { KEYS_PX } from '../model/keys-px'
-import { KeysGrab } from './KeysGrab'
-import { HiddenTray, LayoutZones } from './LayoutZones'
-import { LibrarySheet } from './LibrarySheet'
-import { PanelTag } from './PanelTag'
-import { SectionSheet } from './SectionSheet'
-import { SheetSection } from './SheetSection'
-import { SheetsMenu } from './SheetsMenu'
 import { KeyChords } from './KeyChords'
-import { StyleSheet } from './StyleSheet'
+import { LibrarySheet } from './LibrarySheet'
+import { marksLine } from './marks-line'
+import { SectionSheet } from './SectionSheet'
+import { ChordSheetScore } from './ChordSheetScore'
+import { SheetSection } from './SheetSection'
+import { PhoneMenu, type PhonePage } from './PhoneMenu'
+import { useRecentSheets } from './use-recent-sheets'
 
-/** The keys that lift and drop a chord or a section: Space, as a list's, and Enter to drop. */
 const SHEET_KEYS = { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] }
-/** How a dropped tile settles into its place: the app's one ease-out (DESIGN.md, Motion). */
 const DROP_ANIMATION = { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
-/** The height of what floats over the keys, which the chord sounding keeps clear of. */
-const OVER_FOOT = { block: '--over-foot' }
 
-/**
- * What a drop may land on (memory-palaces' `useSortableBlock`): only what the thing in hand may land
- * among (a section among the sections, a chord among its own section's), the one under the pointer
- * first, else the nearest.
- */
 const scopedCollision: CollisionDetection = (args) => {
   const active = readDragId(args.active.id)
   const scoped = {
@@ -143,19 +179,13 @@ const scopedCollision: CollisionDetection = (args) => {
   return under.length > 0 ? under : closestCenter(scoped)
 }
 
-/** Where the Chord player's links go: a saved sheet opened, the sheet in hand, a progression put in hand. */
 export interface ChordPlayerRoutes {
-  /** One of My chord sheets opened (its id), or the sheet in hand (none). */
   openSheet(id: string | undefined): void
-  /** A progression from the library put in hand as one Verse: its numerals, in a major or minor key. */
   openLine(numerals: readonly Numeral[], minor: boolean, name: string): void
-  /** A song from the library put in hand, its sheet and tempo. */
   openSong(song: ChordSheetSong): void
-  /** A chart read from a file put in hand, under its title (else the file's name), at its tempo. */
   openChart(chart: ReadChart, name: string): void
 }
 
-/** Every chord of the sheet as a numeral in its key, or null where one is not (the Player's line). */
 function sheetNumerals(sheet: ChordSheet): Numeral[] | null {
   const numerals = sheet.sections.flatMap((section) =>
     sectionChords(section).map(({ chord }) => numeralOf(chord, sheet.key)),
@@ -164,122 +194,128 @@ function sheetNumerals(sheet: ChordSheet): Numeral[] | null {
   return numerals.length > 0 && known.length === numerals.length ? known : null
 }
 
-/** The dock's sheets, one open at a time. */
-type DockSheet = 'key' | 'tempo' | 'plays'
+type Popped = 'options' | 'key' | 'tempo' | 'style' | 'midi'
 
-/** The page's panels, in the order the tray lists them. */
-const PANELS: readonly ChordPanel[] = ['keys', 'dock', 'genos', 'chords']
+const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] = { side: 'none' }
 
-/**
- * A laptop's grid: the chart's column, and a column beside it on each side a panel stands in, all
- * 320 (Narrow) or 420 (Wide) as the board's sideW.
- */
-const COLUMNS: Readonly<Record<string, { readonly narrow: string; readonly wide: string }>> = {
-  '': { narrow: 'xl:grid-cols-[minmax(0,1fr)]', wide: 'xl:grid-cols-[minmax(0,1fr)]' },
-  L: { narrow: 'xl:grid-cols-[320px_minmax(0,1fr)]', wide: 'xl:grid-cols-[420px_minmax(0,1fr)]' },
-  R: { narrow: 'xl:grid-cols-[minmax(0,1fr)_320px]', wide: 'xl:grid-cols-[minmax(0,1fr)_420px]' },
-  LR: {
-    narrow: 'xl:grid-cols-[320px_minmax(0,1fr)_320px]',
-    wide: 'xl:grid-cols-[420px_minmax(0,1fr)_420px]',
-  },
-}
-const NO_COLUMNS = { narrow: 'xl:grid-cols-[minmax(0,1fr)]', wide: 'xl:grid-cols-[minmax(0,1fr)]' }
+const RAIL: readonly {
+  readonly panel: Exclude<ChordPanel, 'none'>
+  readonly icon: typeof Music
+}[] = [
+  { panel: 'chords', icon: Music },
+  { panel: 'styles', icon: Drum },
+  { panel: 'genos', icon: KeyboardMusic },
+  { panel: 'chart', icon: FileText },
+]
 
-/**
- * The Chord player (canvas R76): its bar (Undo, the gear, ⋯ a menu at its button), the sheet's name
- * as a menu of the recent sheets, the chart on its paper, and the page's panels, each where the
- * learner put it (`useChordLayout`): the Keys (Top or Bottom; Small, Medium, Large), the Controls
- * (Style · Key · Tempo · Repeats · Play, floating over the keys or at the top; Full or Play only), the
- * Genos while it is followed (Top, Floating, Bottom, and on a laptop Left or Right; Full, Compact,
- * Minimized) and a laptop's key Chords (Left or Right; Narrow or Wide). Edit layout outlines each
- * with its tag, the bar holding Reset and Done. One drag context holds the sections and their chords
- * (memory-palaces' fix): a mouse moves a thing after 8px, a finger after a quarter-second hold, the
- * keys after Space; the thing in hand is drawn in the overlay, lifted, and lands only where it may.
- */
+const FIRST_CHORD: BoxPlace = { section: 0, index: 0 }
+const FOOT = { block: '--docked' }
+const OVER = { block: '--over-docked' }
+const HEARD_MS = 750
+
 export function ChordPlayer({
   hand,
   sheetId,
   name,
   routes,
-  more,
-  settings,
-  editing,
-  onEditing,
+  panel,
+  onPanel,
+  keysShown,
+  onKeys,
+  show,
+  onShow,
   onNew,
+  onSaveAs,
+  onShare,
 }: {
   hand: ChordSheetInHand
-  /** One of My chord sheets (`?sheet=`), or none: the sheet in hand. */
   sheetId: string | undefined
-  /** Its name: a saved sheet's, or "New chord sheet". */
   name: string
   routes: ChordPlayerRoutes
-  /** The page's own acts on the sheet's file (Save as my chord sheet…, Share…), in ⋯. */
-  more: readonly MenuAction[]
-  /** The gear: the Chord player's Settings. */
-  settings: ReactNode
-  /** Edit layout on (`?layout=edit`). */
-  editing: boolean
-  onEditing(on: boolean): void
-  /** New sheet, from the sheet's name. */
+  panel: ChordPanel
+  onPanel(panel: ChordPanel): void
+  keysShown: boolean
+  onKeys(shown: boolean): void
+  show: ChordShow
+  onShow(show: ChordShow): void
   onNew(): void
+  onSaveAs(): void
+  onShare(): void
 }) {
   const navigate = useNavigate()
+  const palette = useSearchPalette()
+  const openShortcuts = useOpenShortcuts()
   const sheets = useChordSheetsStoreApi()
-  const { t } = useTranslation('practice')
+  const { t } = useTranslation(['practice', 'common', 'player'])
+  const { audio } = useServices()
+  const making = useRef(false)
   const locale = useLocale()
   const keyName = useKeyName()
   const patterns = usePatternBook()
   const book = useMemo(() => styleBook(patterns), [patterns])
   const prefs = useSettings(selectChordPlayer)
-  // Columns beside the chart from 80rem, as Settings and Songs: below it the chart takes the width.
-  const wideSide = useMediaQuery(WIDE)
-  // The keys' heights step up from 64rem, as every page's keys.
   const laptop = useMediaQuery(LAPTOP)
-  const layout = useChordLayout(wideSide)
-  const layoutEdit = useLayoutEdit(editing, wideSide, layout)
-  const resetLayout = useResetChordLayout()
+  const widerThanPhone = useMediaQuery(WIDER_THAN_PHONE)
+  const side = useMediaQuery(LANDSCAPE_PHONE)
   const { shown, entry } = hand
   const style = book.get(entry.style)
   const variations = styleVariations(style)
-  const transport = useChordTransport({
+  const band = useArrangerPlay({
     sheet: shown,
     style,
     tempo: entry.tempo,
     settings: entry.settings,
     block: prefs.voicing === 'block',
+    follow: prefs.follow,
+    styleName: localText(style.name, locale),
   })
-  // Following a MIDI arranger (a Genos): its clock lights the sheet, its Start/Stop is Play.
-  const follow = useArrangerFollow(shown, prefs.follow)
-  const device = follow.status?.state === 'connected' ? follow.status.device : 'Genos'
-  // The arranger leads only while one is connected: with Follow on and none there, the sheet plays itself.
-  const led = prefs.follow && follow.status?.state === 'connected'
-  const playing = led ? follow.running : transport.playing
-  const ownLit = led ? follow.lit : transport.lit
-  const ownBeat = led ? follow.beat : transport.beat
-  // Shared live: what this copy plays goes out; while it is stopped, the chord another copy plays lights.
+  const { playing, lit: ownLit, beat: ownBeat } = band
   const online = useOnlineSheet(sheetId, playing ? ownLit : null, playing ? ownBeat : null)
   const theirs = playing ? null : online.remote
   const lit = theirs ? { section: theirs.section, index: theirs.index } : ownLit
   const beat = theirs ? theirs.beat : ownBeat
   const link = useChordSheets(selectSaved(sheetId))?.online ?? null
   const chordShare = useChordShare()
-  /** The section whose arranger sheet is open. */
+  const [foot, setFoot] = useState<HTMLDivElement | null>(null)
+  useRootSize(foot, FOOT)
+  const [over, setOver] = useState<HTMLDivElement | null>(null)
+  useRootSize(over, OVER)
   const [tagged, setTagged] = useState<number | null>(null)
-  const [dialog, setDialog] = useState<{ place: BoxPlace; typed?: string } | null>(null)
-  /** The chord selected by a tap: Play starts from it (Musicca's). */
+  const [dialog, setDialog] = useState<{
+    place: BoxPlace
+    aside: 'start' | 'end'
+    typed?: string
+  } | null>(null)
+  const standsOnKeys = keysShown && !laptop && dialog !== null
   const [picked, setPicked] = useState<BoxPlace | null>(null)
-  // The selection follows the chord this copy plays (Musicca's): the chord Play started from lets go
-  // of it, and on Stop it stays on the last chord played, where Play goes on from.
   if (playing && ownLit && (ownLit.section !== picked?.section || ownLit.index !== picked.index))
     setPicked(ownLit)
   const [inHand, setInHand] = useState<string | null>(null)
   const reduced = useMediaQuery(REDUCED_MOTION)
   const [library, setLibrary] = useState(false)
-  const [styles, setStyles] = useState(false)
-  const [dock, setDock] = useState<DockSheet | null>(null)
-  /** The section whose sheet is open. */
   const [opened, setOpened] = useState<number | null>(null)
+  const [popped, setPopped] = useState<Popped | null>(null)
+  const [page, setPage] = useState<PhonePage | null>(null)
+  const [phoneGenos, setPhoneGenos] = useState<GenosSize>('compact')
   const meter = shown.meter
+  const chartBox = useRef<HTMLDivElement>(null)
+  const { width: chartWidth } = useElementSize(chartBox)
+  const layout = useMemo(
+    () =>
+      sheetLayout(
+        shown.sections.map((section) =>
+          sectionChords(section).map(({ chord, beats }) => ({
+            beats,
+            name: boxName(chord, shown.key, prefs.names),
+            inset: beats === 1 ? 4 : 8,
+          })),
+        ),
+        beatsPerBar(meter),
+        widerThanPhone ? 4 : 2,
+        chartWidth,
+      ),
+    [shown.sections, shown.key, prefs.names, meter, widerThanPhone, chartWidth],
+  )
 
   const inSection = (section: number, change: (each: Section) => Section) =>
     hand.editShown((sheet) => withSection(sheet, section, change))
@@ -287,11 +323,34 @@ export function ChordPlayer({
     const section = shown.sections[place.section]
     return section ? sectionChords(section)[place.index] : undefined
   }
-  /** A change made at once, said in its toast with Undo (a loss that can be undone, CLAUDE.md). */
+  const shownKeys = litKeys(chordAt(lit ?? picked ?? FIRST_CHORD)?.chord)
+  const sounds = lit !== null
+  const shownSounding = useMemo(() => new Set(sounds ? shownKeys.keys : []), [sounds, shownKeys])
+  const voice = useLiveVoice()
+  const hear = (chord: Chord) => {
+    if (playing) return
+    const { keys } = litKeys(chord)
+    const [first] = keys
+    if (first === undefined) return
+    voice.down(first, keys)
+    window.setTimeout(() => voice.up(first), HEARD_MS)
+  }
   const undoable = (message: string) => sayUndo(message, hand.undo)
   const openAt = useLatestCallback((place: BoxPlace, typed?: string) => {
     setPicked(place)
-    setDialog(typed === undefined ? { place } : { place, typed })
+    const box = document
+      .querySelector(`[data-place="${place.section}-${place.index}"]`)
+      ?.getBoundingClientRect()
+    const aside = box && box.left + box.width / 2 < window.innerWidth / 2 ? 'end' : 'start'
+    setDialog(typed === undefined ? { place, aside } : { place, aside, typed })
+    const read = typed === undefined ? null : readChordSymbol(rootsInCapitals(typed))
+    const held = shown.sections[place.section]
+    const now = held ? sectionChords(held)[place.index]?.chord : undefined
+    if (read) {
+      if (!now || printedChord(now) !== printedChord(read))
+        inSection(place.section, (each) => setChord(each, place.index, read))
+      hear(read)
+    }
   })
   const removeAt = useLatestCallback((place: BoxPlace) => {
     const gone = chordAt(place)
@@ -304,40 +363,81 @@ export function ChordPlayer({
   const resizeAt = useLatestCallback((place: BoxPlace, beats: number) =>
     inSection(place.section, (section) => resizeChord(section, place.index, beats)),
   )
-  const addTo = useLatestCallback((section: number) => {
+  const addTo = useLatestCallback((section: number, typed?: string) => {
     const held = shown.sections[section]
     const chords = held ? sectionChords(held) : []
-    const last = chords.at(-1)?.chord ?? {
-      root: shown.key.tonic,
-      quality: shown.key.minor ? 'min' : 'maj',
-    }
+    const read = typed === undefined ? null : readChordSymbol(rootsInCapitals(typed))
+    const last = read ??
+      chords.at(-1)?.chord ?? {
+        root: shown.key.tonic,
+        quality: shown.key.minor ? 'min' : 'maj',
+      }
     inSection(section, (each) => insertChord(each, sectionChords(each).length, last, meter))
-    setDialog({ place: { section, index: chords.length } })
+    setPicked({ section, index: chords.length })
   })
-  // Held for good, so the sheet's sections and chords render again only for what they show.
-  const acts = useMemo<TileActs & { add(section: number): void }>(
-    () => ({ open: openAt, select: setPicked, remove: removeAt, resize: resizeAt, add: addTo }),
-    [openAt, setPicked, removeAt, resizeAt, addTo],
+  const playAt = useLatestCallback((place: BoxPlace) => {
+    if (playing) return band.toggle()
+    setPicked(place)
+    band.toggle(place)
+  })
+  const moveBy = useLatestCallback((place: BoxPlace, step: -1 | 1) => {
+    const count = (section: number) => {
+      const held = shown.sections[section]
+      return held ? sectionChords(held).length : 0
+    }
+    const inside = place.index + step
+    const to: BoxPlace | null =
+      inside >= 0 && inside < count(place.section)
+        ? { section: place.section, index: inside }
+        : step < 0 && place.section > 0
+          ? { section: place.section - 1, index: count(place.section - 1) }
+          : step > 0 && place.section < shown.sections.length - 1
+            ? { section: place.section + 1, index: 0 }
+            : null
+    if (!to) return
+    hand.editShown((sheet) => moveChordAcross(sheet, place, to))
+    setPicked(to)
+    requestAnimationFrame(() =>
+      document.querySelector<HTMLElement>(`[data-place="${to.section}-${to.index}"]`)?.focus(),
+    )
+  })
+  const acts = useMemo<TileActs & { add(section: number, typed?: string): void }>(
+    () => ({
+      open: openAt,
+      select: setPicked,
+      remove: removeAt,
+      resize: resizeAt,
+      play: playAt,
+      move: moveBy,
+      add: addTo,
+    }),
+    [openAt, setPicked, removeAt, resizeAt, playAt, moveBy, addTo],
   )
   const changeSection = useLatestCallback(
     (index: number, change: Partial<Pick<Section, 'repeats' | 'variation'>>) =>
       inSection(index, (each) => ({ ...each, ...change })),
   )
 
-  const randomize = () => {
-    hand.edit((sheet) => randomSheet(sheet, Math.random))
-    undoable(t('chordPlayer.randomized', { key: keyName(shown.key) }))
-  }
-
   const numerals = sheetNumerals(shown)
   const hasChords = shown.sections.some((section) => section.bars.length > 0)
-  const toggle = () =>
-    led
-      ? follow.toggle()
-      : transport.playing
-        ? transport.stop()
-        : transport.play(transport.looped, picked && chordAt(picked) ? picked : undefined)
+  const toggle = () => band.toggle(picked && chordAt(picked) ? picked : undefined)
+  const first: BoxPlace = { section: 0, index: 0 }
+  const toStart = () => {
+    setPicked(first)
+    if (playing) band.playFrom(first)
+  }
+  const loopSection = picked?.section ?? lit?.section ?? 0
+  const toggleLoop = () => band.setLoop(band.looped === null ? loopSection : null)
+  const loopName = (index: number) =>
+    t(`chordPlayer.sections.${shown.sections[index]?.kind ?? 'verse'}`)
+  const loopLabel =
+    band.looped !== null
+      ? t('chordPlayer.looping', { name: loopName(band.looped) })
+      : t('chordPlayer.loop', { name: loopName(loopSection) })
+  const metronome = entry.settings.click
+  const toggleMetronome = () => hand.setSettings({ click: !metronome })
 
+  const caps = modifierCaps(useShortcutsPlatform())
   useShortcuts(t('chordPlayer.shortcuts.group'), [
     { label: t('chordPlayer.shortcuts.playStop'), combo: { key: ' ' }, run: toggle },
     { label: t('chordPlayer.shortcuts.undo'), combo: { code: 'KeyZ', mod: true }, run: hand.undo },
@@ -346,6 +446,12 @@ export function ChordPlayer({
       combo: { code: 'KeyZ', mod: true, shift: true },
       run: hand.redo,
     },
+    { label: t('chordPlayer.shortcuts.chords'), shown: ['← → ↑ ↓'] },
+    { label: t('chordPlayer.shortcuts.edit'), shown: ['Enter'] },
+    { label: t('chordPlayer.shortcuts.type'), shown: ['A – G'] },
+    { label: t('chordPlayer.shortcuts.length'), shown: [caps.shift, '← →'] },
+    { label: t('chordPlayer.shortcuts.move'), shown: [caps.alt, '← →'] },
+    { label: t('chordPlayer.shortcuts.remove'), shown: ['Backspace'] },
   ])
 
   const sensors = useDragSensors(SHEET_KEYS)
@@ -354,9 +460,8 @@ export function ChordPlayer({
     [shown.sections.length],
   )
   const tiles = keyChords(shown.key)
-  /** A style chosen: its tempo with it, the sheet laid out again in its time where that differs. */
   const chooseStyle = (chosen: Style) => {
-    hand.setEntry({ style: chosen.id, tempo: chosen.tempo })
+    hand.setEntry({ style: chosen.id })
     if (chosen.meter !== hand.sheet.meter) {
       hand.edit((sheet) => relayMeter(sheet, chosen.meter))
       undoable(t('chordPlayer.laidOut', { meter: chosen.meter }))
@@ -376,12 +481,20 @@ export function ChordPlayer({
         )
     }
   }
+  const addKeyChord = (chord: (typeof tiles)[number]) => {
+    if (picked && chordAt(picked)) {
+      inSection(picked.section, (each) => setChord(each, picked.index, chord))
+      return
+    }
+    const last = shown.sections.length - 1
+    if (!shown.sections[last]) return
+    inSection(last, (each) => insertChord(each, sectionChords(each).length, chord, meter))
+  }
   const held = readDragId(inHand)
   const heldChord =
     held?.kind === 'chord' ? chordAt({ section: held.section, index: held.index }) : undefined
   const heldSection = held?.kind === 'section' ? shown.sections[held.section] : undefined
   const heldKey = held?.kind === 'key' ? tiles[held.index] : undefined
-  /** A section deleted at once, Undo in its toast (a loss that can be undone, CLAUDE.md). */
   const deleteSection = useLatestCallback((index: number) => {
     const section = shown.sections[index]
     if (!section) return
@@ -391,189 +504,223 @@ export function ChordPlayer({
   })
   const openedSection = opened === null ? undefined : shown.sections[opened]
   const dialogChord = dialog ? chordAt(dialog.place) : undefined
-
-  /** The sheet's column, measured: the laptop's dock floats centred over it. */
-  /** Import chart's file picker, the system's. */
-  const chartPicker = useRef<HTMLInputElement>(null)
-  const column = useRef<HTMLDivElement>(null)
-  /** What floats over the keys (the dock, the Genos strip): its height is `--over-foot`, which the
-      chord sounding keeps clear of as the sheet follows it. */
-  const [floating, setFloating] = useState<HTMLDivElement | null>(null)
-  useRootSize(floating, OVER_FOOT)
-  const [over, setOver] = useState<{ left: number; width: number } | null>(null)
-  useLayoutEffect(() => {
-    const element = column.current
-    if (!element) return
-    const measure = () => {
-      const box = element.getBoundingClientRect()
-      setOver({ left: box.left, width: box.width })
-    }
-    measure()
-    const observer = new ResizeObserver(measure)
-    observer.observe(element)
-    window.addEventListener('resize', measure)
-    return () => {
-      observer.disconnect()
-      window.removeEventListener('resize', measure)
-    }
-  }, [])
-  const plays = entry.settings.plays
-  const transpose = entry.settings.transpose
-  const shortKey = `${printedNote(shown.key.tonic)}${shown.key.minor ? 'm' : ''}`
-  const practiceLibrary = usePracticeLibraryStoreApi()
-
-  // The page's panels where the learner put them (R76).
-  const keysOn = layout.shown('keys')
-  const keysTop = layout.place('keys') === 'top'
-  const keysSize = layout.panels.keys.size
-  const keysPx = KEYS_PX[laptop ? 'laptop' : 'phone']
-  const dockOn = layout.shown('dock')
-  const dockTop = layout.place('dock') === 'top'
-  const dockFull = layout.panels.dock.size === 'full'
-  const genosOn = prefs.follow && layout.shown('genos')
-  const genosPlace = layout.place('genos')
-  const genosSize: GenosSize =
-    layout.panels.genos.size === 'full'
-      ? 'full'
-      : layout.panels.genos.size === 'minimized'
-        ? 'minimized'
-        : 'compact'
-  const chordsOn = wideSide && layout.shown('chords')
-  const chordsPlace = layout.place('chords')
-  const sideWide = layout.panels.chords.size === 'wide'
-  const inColumn = (side: 'left' | 'right') =>
-    (chordsOn && chordsPlace === side) || (genosOn && genosPlace === side)
-  const columns =
-    COLUMNS[`${inColumn('left') ? 'L' : ''}${inColumn('right') ? 'R' : ''}`] ?? NO_COLUMNS
-  const hiddenPanels = PANELS.filter(
-    (panel) =>
-      !layout.shown(panel) &&
-      (panel !== 'genos' || prefs.follow) &&
-      (panel !== 'chords' || wideSide),
-  )
-
-  /** The Genos panel, in its size; its tag on its full and compact cards (the pill has none). */
-  const genosPanel = (where: 'over' | 'side') => (
-    <ArrangerStrip
-      follow={follow}
-      device={device}
-      size={genosSize}
-      wide={wideSide && where === 'over'}
-      flat={where === 'side'}
-      onSize={(size) => layout.set('genos', { size })}
-    >
-      {genosSize === 'minimized' ? null : (
-        <PanelTag panel="genos" className="-top-[22px] right-2" />
-      )}
-    </ArrangerStrip>
-  )
-  const playButton = (
-    <FloatingBarPlay
-      label={playing ? t('chordPlayer.stop') : t('chordPlayer.play')}
-      playing={playing}
-      disabled={!hasChords}
-      onClick={toggle}
-    />
-  )
-  /** The Controls: Style, Key, Tempo, Repeats and Play (Full), or Play alone (Play only). */
-  const controls = (top: boolean) =>
-    dockFull ? (
-      <div className="relative mx-auto w-full md:w-[35rem]">
-        <FloatingBar label={t('chordPlayer.transport')} className="w-full">
-          <FloatingBarValue
-            label={t('chordPlayer.style')}
-            value={localText(style.name, locale)}
-            onClick={() => setStyles(true)}
-          />
-          <FloatingBarValue
-            label={t('chordPlayer.dock.key')}
-            value={shortKey}
-            spoken={keyName(shown.key)}
-            onClick={() => setDock('key')}
-          />
-          <FloatingBarValue
-            label={t('chordPlayer.tempo')}
-            value={String(follow.tempo ?? entry.tempo)}
-            spoken={t('chordPlayer.bpm', { count: follow.tempo ?? entry.tempo })}
-            onClick={() => setDock('tempo')}
-          />
-          <FloatingBarValue
-            label={t('chordPlayer.dock.plays')}
-            value={plays === 0 ? '∞' : t('chordPlayer.times', { count: plays })}
-            spoken={
-              plays === 0
-                ? t('chordPlayer.dock.untilStop')
-                : t('chordPlayer.times', { count: plays })
-            }
-            onClick={() => setDock('plays')}
-          />
-          {playButton}
-        </FloatingBar>
-        <PanelTag panel="dock" className={top ? 'top-3 left-2' : '-top-[26px] left-2'} />
-      </div>
-    ) : (
-      <div className="relative self-end">
-        <FloatingBar label={t('chordPlayer.transport')} className="p-2">
-          {playButton}
-        </FloatingBar>
-        <PanelTag panel="dock" className="-top-[50px] right-0" />
-      </div>
+  const dialogBar = useMemo(() => {
+    const section = dialog ? shown.sections[dialog.place.section] : undefined
+    if (!dialog || !section) return null
+    const bars = sectionBars(section, meter)
+    const at = bars.findIndex((bar) =>
+      bar.pieces.some((piece) => piece.chord === dialog.place.index),
     )
-  /** A column beside the chart, on a laptop: the key's Chords and the Genos, where they were put. */
-  const side = (where: 'left' | 'right') =>
-    inColumn(where) ? (
-      <aside
-        className={cn(
-          // Its head 8 under the bar, as the board's column (the chart lifts its own 12).
-          'hidden min-w-0 flex-col gap-6 pt-1 pb-6 xl:-mt-4 xl:flex focus-mode:hidden',
-          where === 'left' && 'xl:order-first',
-        )}
-      >
-        {chordsOn && chordsPlace === where ? (
-          <div className="relative flex flex-col gap-4 pt-1">
-            <KeyChords
-              musicKey={shown.key}
-              chords={tiles}
-              onAdd={(chord) => {
-                // A tap puts it in the chosen chord's place, keeping that chord's length; with
-                // none chosen, after the last chord.
-                if (picked && chordAt(picked)) {
-                  inSection(picked.section, (each) => setChord(each, picked.index, chord))
-                  return
-                }
-                const last = shown.sections.length - 1
-                const held = shown.sections[last]
-                if (!held) return
-                inSection(last, (each) =>
-                  insertChord(each, sectionChords(each).length, chord, meter),
-                )
-              }}
-            />
-            <PanelTag panel="chords" className="-top-2 right-0" />
-          </div>
-        ) : null}
-        {genosOn && genosPlace === where ? genosPanel('side') : null}
-      </aside>
-    ) : null
-  const keys = (top: boolean) => (
-    <PinnedKeyboard
-      shown={litKeys(lit ? chordAt(lit)?.chord : undefined)}
-      range={laptop ? CHORD_PLAYER_LAPTOP_KEYS : CHORD_PLAYER_KEYS}
-      fitInView
-      sized={keysPx[keysSize] ?? keysPx.medium}
-      place={top ? 'top' : undefined}
-    >
-      <KeysGrab top={top} size={keysSize} heights={keysPx} />
-      <PanelTag panel="keys" className={top ? 'bottom-2 left-2' : 'top-2 left-2'} />
-    </PinnedKeyboard>
+    const bar = bars[at]
+    return bar?.wrong
+      ? t('chordPlayer.wrongBarSheet', { bar: at + 1, count: bar.beats, beats: beatsPerBar(meter) })
+      : null
+  }, [dialog, shown.sections, meter, t])
+
+  const chartPicker = useRef<HTMLInputElement>(null)
+  const practiceLibrary = usePracticeLibraryStoreApi()
+  const styleName = localText(style.name, locale)
+  const playLabel = playing ? t('chordPlayer.stop') : t('chordPlayer.play')
+  const keyHead = t('chordPlayer.keyChords', { key: keyName(shown.key) })
+  const state = hand.draft
+    ? t('chordPlayer.draft.label')
+    : online.live
+      ? t('chordPlayer.live')
+      : sheetId === undefined
+        ? t('chordPlayer.unsaved')
+        : t('chordPlayer.saved')
+
+  const playPlan = () => ({
+    sheet: shown,
+    style,
+    tempo: entry.tempo,
+    settings: entry.settings,
+    block: prefs.voicing === 'block',
+  })
+  const exportMidi = () =>
+    downloadFile(
+      bandMidi(playPlan(), name, {
+        piano: t('chordPlayer.settings.piano'),
+        bass: t('chordPlayer.settings.bass'),
+        drums: t('chordPlayer.settings.drums'),
+      }),
+      midiFileName(name, entry.tempo),
+      'audio/midi',
+    )
+  const exportAudio = useLatestCallback(async function makeAudio(): Promise<void> {
+    if (making.current) return
+    making.current = true
+    sayWhile(t('chordPlayer.exportMenu.making'))
+    const { sounds, seconds, gain } = bandSounds(playPlan())
+    const rendered = await audio
+      .bounce(sounds, seconds, gain)
+      .catch(() => null)
+      .finally(() => {
+        making.current = false
+      })
+    if (!rendered)
+      return say(t('chordPlayer.exportMenu.failed'), {
+        label: t('common:errors.retry'),
+        onClick: () => void makeAudio(),
+      })
+    const channels = Array.from({ length: rendered.numberOfChannels }, (_, at) =>
+      rendered.getChannelData(at),
+    )
+    downloadFile(wavFile(channels, rendered.sampleRate), `${fileTitle(name)}.wav`, 'audio/wav')
+    say(t('chordPlayer.exportMenu.made'))
+  })
+  const exportChart = () =>
+    downloadFile(
+      new TextEncoder().encode(
+        sheetChart(shown, { title: name, tempo: entry.tempo }, (kind) =>
+          t(`chordPlayer.sections.${kind}`),
+        ),
+      ),
+      `${fileTitle(name)}.txt`,
+      'text/plain;charset=utf-8',
+    )
+  const sectionHeadings = useMemo(
+    () =>
+      shown.sections.map(
+        (section) =>
+          t(`chordPlayer.sections.${section.kind}`) +
+          (section.repeats === 1 ? '' : ` ×${section.repeats}`),
+      ),
+    [shown.sections, t],
   )
-  const moreActions: MenuAction[] = [
+  const [printing, setPrinting] = useState(false)
+  const printed = useMemo(
+    () =>
+      printing
+        ? arrange(sheetToChart(shown, writtenOrder(shown)), {
+            tonic: shown.key.tonic,
+            pattern: patterns.require('block').pattern,
+          })
+        : null,
+    [printing, shown, patterns],
+  )
+  const printedName = useMemo(
+    () =>
+      prefs.names === 'chords'
+        ? undefined
+        : (chord: Chord) => boxName(chord, shown.key, prefs.names),
+    [prefs.names, shown.key],
+  )
+  const toProgressions = () => {
+    if (!numerals) return
+    saveProgression(practiceLibrary, {
+      name: name.slice(0, OWN_PROGRESSION_NAME_MAX),
+      line: numeralsParam(numerals),
+      minor: shown.key.minor,
+    })
+    say(t('chordPlayer.savedToProgressions'))
+  }
+  const inProgressions = () =>
+    void navigate({
+      to: '/practice/progressions/line',
+      search: { p: numeralsParam(numerals ?? []), key: keyParam(shown.key) },
+    })
+  const randomize = () => {
+    hand.edit((sheet) => randomSheet(sheet, Math.random))
+    undoable(t('chordPlayer.randomized', { key: keyName(shown.key) }))
+  }
+
+  const recent = useRecentSheets(sheetId, routes.openSheet)
+  const sheetActs: MenuAction[] = [
+    ...recent,
+    {
+      key: 'new',
+      group: 'sheets',
+      unnamed: true,
+      label: t('chordPlayer.sheets.new'),
+      onSelect: onNew,
+    },
+    {
+      key: 'all',
+      group: 'sheets',
+      unnamed: true,
+      label: t('chordPlayer.sheets.all'),
+      onSelect: () => setLibrary(true),
+    },
+  ]
+  const pickChart = useLatestCallback(() => chartPicker.current?.click())
+  const fileActs: MenuItem[] = [
+    {
+      key: 'share',
+      group: 'file',
+      unnamed: true,
+      label: t('chordPlayer.shareMenu'),
+      onSelect: onShare,
+    },
+    {
+      key: 'export',
+      group: 'file',
+      unnamed: true,
+      label: t('chordPlayer.exportMenu.label'),
+      hidden: !hasChords,
+      items: [
+        { key: 'export-midi', label: t('chordPlayer.exportMenu.midi'), onSelect: exportMidi },
+        { key: 'export-chart', label: t('chordPlayer.exportMenu.chart'), onSelect: exportChart },
+        {
+          key: 'export-audio',
+          label: t('chordPlayer.exportMenu.audio'),
+          onSelect: () => void exportAudio(),
+        },
+      ],
+    },
+    {
+      key: 'print',
+      group: 'file',
+      unnamed: true,
+      label: t('player:print'),
+      hidden: !hasChords,
+      onSelect: () => setPrinting(true),
+    },
+    {
+      key: 'import-chart',
+      group: 'file',
+      unnamed: true,
+      label: t('chordPlayer.import.action'),
+      onSelect: pickChart,
+    },
+    {
+      key: 'randomize',
+      group: 'file',
+      unnamed: true,
+      label: t('chordPlayer.randomize'),
+      onSelect: randomize,
+    },
+    {
+      key: 'to-progressions',
+      group: 'file',
+      unnamed: true,
+      label: t('chordPlayer.toProgressions'),
+      hidden: numerals === null,
+      onSelect: toProgressions,
+    },
+    {
+      key: 'progressions',
+      group: 'file',
+      unnamed: true,
+      label: t('chordPlayer.inProgressions'),
+      hidden: numerals === null,
+      onSelect: inProgressions,
+    },
+  ]
+  const saveAsAct: MenuAction = {
+    key: 'save-as',
+    group: 'save-as',
+    unnamed: true,
+    label: t('chordPlayer.saveAs'),
+    hidden: sheetId !== undefined,
+    onSelect: onSaveAs,
+  }
+  const draftActs: MenuAction[] = [
     {
       key: 'save-draft',
       label: t('chordPlayer.draft.save'),
       group: 'draft',
       unnamed: true,
-      // A view-only link's draft stays here: Save as my chord sheet keeps it.
       hidden:
         !hand.draft || sheetId === undefined || (link !== null && !link.mine && !link.canEdit),
       onSelect: () => {
@@ -590,8 +737,7 @@ export function ChordPlayer({
     },
     {
       key: 'discard-draft',
-      group: 'draft',
-      unnamed: true,
+      destructive: true,
       label: t('chordPlayer.draft.discard'),
       hidden: !hand.draft || sheetId === undefined,
       onSelect: () => {
@@ -603,84 +749,7 @@ export function ChordPlayer({
         )
       },
     },
-    ...more,
-    {
-      key: 'import-chart',
-      group: 'export',
-      unnamed: true,
-      label: t('chordPlayer.import.action'),
-      onSelect: () => chartPicker.current?.click(),
-    },
-    {
-      key: 'export-midi',
-      group: 'export',
-      unnamed: true,
-      label: t('chordPlayer.export.midi'),
-      onSelect: () =>
-        downloadFile(
-          bandMidi(
-            {
-              sheet: shown,
-              style,
-              tempo: entry.tempo,
-              settings: entry.settings,
-              block: prefs.voicing === 'block',
-            },
-            name,
-            {
-              piano: t('chordPlayer.settings.piano'),
-              bass: t('chordPlayer.settings.bass'),
-              drums: t('chordPlayer.settings.drums'),
-            },
-          ),
-          midiFileName(name, entry.tempo),
-          'audio/midi',
-        ),
-    },
-    {
-      key: 'export-chart',
-      group: 'export',
-      unnamed: true,
-      label: t('chordPlayer.export.chart'),
-      onSelect: () =>
-        downloadFile(
-          new TextEncoder().encode(
-            sheetChart(shown, { title: name, tempo: entry.tempo }, (kind) =>
-              t(`chordPlayer.sections.${kind}`),
-            ),
-          ),
-          `${fileTitle(name)}.txt`,
-          'text/plain;charset=utf-8',
-        ),
-    },
-    { key: 'layout', label: t('chordPlayer.layout.edit'), onSelect: () => onEditing(true) },
-    {
-      key: 'to-progressions',
-      label: t('chordPlayer.toProgressions'),
-      hidden: numerals === null,
-      onSelect: () => {
-        if (!numerals) return
-        saveProgression(practiceLibrary, {
-          name: name.slice(0, OWN_PROGRESSION_NAME_MAX),
-          line: numeralsParam(numerals),
-          minor: shown.key.minor,
-        })
-        say(t('chordPlayer.savedToProgressions'))
-      },
-    },
-    {
-      key: 'progressions',
-      label: t('chordPlayer.inProgressions'),
-      hidden: numerals === null,
-      onSelect: () =>
-        void navigate({
-          to: '/practice/progressions/line',
-          search: { p: numeralsParam(numerals ?? []), key: keyParam(shown.key) },
-        }),
-    },
-    { key: 'randomize', label: t('chordPlayer.randomize'), onSelect: randomize },
   ]
-  /** A chart file chosen: read, put in hand, or said to have no chords. */
   const importChart = async (file: File) => {
     const chart = readChart(
       await file.text(),
@@ -692,8 +761,264 @@ export function ChordPlayer({
     if (!chart) return say(t('chordPlayer.import.failed', { name: file.name }))
     routes.openChart(chart, chart.title ?? file.name.replace(/\.[^.]+$/, ''))
   }
+
+  const genosOn = prefs.follow
+  const genosInHeader = genosOn && !laptop && side && phoneGenos !== 'full'
+  const genosFloats = genosOn && !laptop && side && phoneGenos === 'full'
+  const arranger = { ...band.panel, toggle }
+  const genosStrip = (size: GenosSize, where: 'panel' | 'dock' | 'phone' | 'header') => (
+    <ArrangerStrip
+      panel={arranger}
+      device={band.device}
+      size={size}
+      wide={where === 'dock' || (where === 'phone' && genosFloats)}
+      flat={where === 'panel'}
+      noStart={where === 'header'}
+      onSize={(next) => {
+        if (where === 'phone' || where === 'header') return setPhoneGenos(next)
+        if (next === 'full') onPanel('genos')
+      }}
+    />
+  )
+
+  const chart = (
+    <DndContext
+      sensors={sensors}
+      collisionDetection={scopedCollision}
+      onDragStart={({ active }) => setInHand(String(active.id))}
+      onDragEnd={onDrop}
+      onDragCancel={() => setInHand(null)}
+    >
+      <div
+        data-toast-over={laptop ? (panel === 'none' ? 'rail' : 'panel') : undefined}
+        className="flex min-h-0 flex-1 flex-col lg:flex-row"
+      >
+        {laptop ? (
+          <>
+            <Rail
+              label={t('common:panels')}
+              foot={
+                <>
+                  <RailButton
+                    label={t('chordPlayer.rail.search')}
+                    icon={Search}
+                    tab={false}
+                    tip={`${t('chordPlayer.rail.search')} · ⌘K`}
+                    onClick={() => palette.open()}
+                  />
+                  <RailButton
+                    label={t('chordPlayer.rail.shortcuts')}
+                    icon={Keyboard}
+                    tab={false}
+                    tip={`${t('chordPlayer.rail.shortcuts')} · ?`}
+                    onClick={openShortcuts}
+                  />
+                </>
+              }
+            >
+              {RAIL.map((each) => (
+                <RailButton
+                  key={each.panel}
+                  label={t(`chordPlayer.rail.${each.panel}`)}
+                  icon={each.icon}
+                  selected={panel === each.panel}
+                  onClick={() => onPanel(panel === each.panel ? 'none' : each.panel)}
+                />
+              ))}
+            </Rail>
+            {panel === 'none' ? null : (
+              <RailPanel
+                title={panel === 'chords' ? keyHead : t(`chordPlayer.rail.${panel}`)}
+                onFold={() => onPanel('none')}
+              >
+                {panel === 'chords' ? (
+                  <KeyChords chords={tiles} onAdd={addKeyChord} />
+                ) : panel === 'styles' ? (
+                  <StyleRows book={book} value={style.id} onChoose={chooseStyle} />
+                ) : panel === 'genos' ? (
+                  <>
+                    <FollowRow />
+                    {genosOn ? genosStrip('full', 'panel') : null}
+                  </>
+                ) : (
+                  <ChartBody hand={hand} show={show} onShow={onShow} />
+                )}
+              </RailPanel>
+            )}
+          </>
+        ) : null}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <div
+            data-chart
+            ref={chartBox}
+            className={cn(
+              'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto *:shrink-0',
+              laptop ? 'px-10 pt-2.5 pb-6' : 'px-4 pt-4 pb-6',
+              genosFloats && 'pb-[calc(var(--over-docked)+32px)]',
+            )}
+          >
+            {laptop ? null : (
+              <div className="flex min-w-0 flex-wrap items-baseline gap-x-2 gap-y-2">
+                <ActionMenu
+                  label={t('chordPlayer.sheets.menu')}
+                  wide
+                  render={
+                    <button
+                      type="button"
+                      aria-label={t('chordPlayer.sheets.open', { name, state })}
+                      className="-my-2 min-h-11 min-w-0 rounded-control py-2 text-left text-foreground"
+                    />
+                  }
+                  trigger={
+                    <h1 className="line-clamp-2 font-sans text-[1.375rem]/7 font-semibold text-balance">
+                      <NameRun name={name} chevron="ml-1 align-[1px]" />
+                    </h1>
+                  }
+                  actions={[...sheetActs, saveAsAct, ...draftActs]}
+                />
+                <span
+                  className={cn(
+                    'flex shrink-0 items-center gap-2 text-footnote font-semibold',
+                    hand.draft ? 'text-honey-ink' : 'text-muted-foreground',
+                  )}
+                >
+                  {!hand.draft && online.live ? (
+                    <span aria-hidden className="size-2 rounded-pill bg-learned" />
+                  ) : null}
+                  {state}
+                </span>
+              </div>
+            )}
+            {show === 'sheet' ? (
+              <ChordSheetScore
+                sheet={shown}
+                style={style}
+                styleName={styleName}
+                block={prefs.voicing === 'block'}
+                headings={sectionHeadings}
+                playing={playing}
+                lit={lit}
+                beat={beat}
+                onPlayFrom={band.playFrom}
+                onChords={() => onShow('chords')}
+              />
+            ) : null}
+            {show === 'sheet' ? null : (
+              <SortableContext items={sectionIds} strategy={verticalListSortingStrategy}>
+                {shown.sections.map((section, index) => (
+                  <SheetSection
+                    key={sectionIds[index]}
+                    section={section}
+                    index={index}
+                    musicKey={shown.key}
+                    meter={meter}
+                    names={prefs.names}
+                    lit={lit?.section === index ? lit.index : null}
+                    beat={lit?.section === index ? beat : null}
+                    tag={prefs.follow ? marksLine(section.marks, t) : null}
+                    onTag={setTagged}
+                    selected={!lit && picked?.section === index ? picked.index : null}
+                    variations={variations.length}
+                    layout={layout}
+                    acts={acts}
+                    onOpen={setOpened}
+                    onChange={changeSection}
+                    onDelete={deleteSection}
+                  />
+                ))}
+              </SortableContext>
+            )}
+            {show === 'chords' && shown.sections.length < MOST_SECTIONS ? (
+              <div className="card overflow-hidden">
+                <button
+                  type="button"
+                  onClick={() => hand.edit((sheet) => addSection(sheet))}
+                  className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-base font-semibold text-link transition-colors duration-150 ease-out hover:bg-muted/60 focus-visible:-outline-offset-3"
+                >
+                  <span
+                    aria-hidden
+                    className="grid size-9 shrink-0 place-items-center rounded-pill bg-muted"
+                  >
+                    <Plus className="size-5" strokeWidth={2.2} />
+                  </span>
+                  {t('chordPlayer.addSection')}
+                </button>
+              </div>
+            ) : null}
+            {dialog !== null && !laptop ? <div aria-hidden className="h-[70dvh]" /> : null}
+          </div>
+          <div ref={setFoot} className="shrink-0">
+            {genosOn && laptop && panel !== 'genos' ? (
+              <div className="flex shrink-0 justify-center px-4 pb-3">
+                <div className="w-full max-w-140">{genosStrip('compact', 'dock')}</div>
+              </div>
+            ) : null}
+            {genosFloats && dialog === null && opened === null && tagged === null ? (
+              <div className="relative z-30 h-0 shrink-0">
+                <div ref={setOver} className="absolute inset-x-4 bottom-2">
+                  {genosStrip('full', 'phone')}
+                </div>
+              </div>
+            ) : null}
+            {genosOn && !laptop && !side ? (
+              <div
+                className={cn(
+                  'mx-4 my-2 shrink-0 sm:mx-auto sm:w-full sm:max-w-140',
+                  phoneGenos === 'minimized' && 'flex',
+                )}
+              >
+                {genosStrip(phoneGenos, 'phone')}
+              </div>
+            ) : null}
+            {keysShown ? (
+              <div
+                className={cn(
+                  'shrink-0 overflow-hidden shadow-[0_-1px_0_var(--color-border)]',
+                  standsOnKeys && 'relative z-60',
+                )}
+              >
+                <LiveKeyboard
+                  range={widerThanPhone ? CHORD_PLAYER_LAPTOP_KEYS : CHORD_PLAYER_KEYS}
+                  marks={shownKeys.marks}
+                  inView={rangeOf(shownKeys.keys)}
+                  sound={shownSounding}
+                  spotlight
+                  fitInView
+                  height={KEYS_PX[laptop ? 'laptop' : side ? 'side' : 'phone']}
+                  spacePedal={false}
+                />
+              </div>
+            ) : null}
+          </div>
+        </div>
+      </div>
+      <DragOverlay dropAnimation={reduced ? null : DROP_ANIMATION}>
+        {heldKey ? (
+          <ChordFace chord={heldKey} musicKey={shown.key} names={prefs.names} />
+        ) : heldChord ? (
+          <ChordFace chord={heldChord.chord} musicKey={shown.key} names={prefs.names} />
+        ) : heldSection ? (
+          <div className="flex min-h-14 items-center gap-3 card px-4 elevation-3">
+            <span className="font-semibold">{t(`chordPlayer.sections.${heldSection.kind}`)}</span>
+            <span className="text-sm text-muted-foreground tabular-nums">
+              {t('chordPlayer.bars', { count: sectionBars(heldSection, meter).length })}
+            </span>
+          </div>
+        ) : null}
+      </DragOverlay>
+    </DndContext>
+  )
+
+  const pop = (which: Popped) => ({
+    open: popped === which,
+    onOpenChange: (open: boolean) => setPopped(open ? which : null),
+    sideOffset: 20,
+    collisionAvoidance: UNDER_THE_BAND,
+  })
+  const keysLabel = t('common:pianoKeys')
+
   return (
-    <LayoutEditContext value={layoutEdit}>
+    <div className="flex min-h-0 flex-1 flex-col">
       <input
         ref={chartPicker}
         type="file"
@@ -702,353 +1027,364 @@ export function ChordPlayer({
         tabIndex={-1}
         onChange={(event) => {
           const [file] = event.target.files ?? []
-          // Cleared, so the same file chosen again is read again.
           event.target.value = ''
           if (file) void importChart(file)
         }}
       />
-      <div className="flex flex-col gap-4">
-        <ScreenHeader
-          title={t('pages.chordPlayer')}
-          titleOnPage
-          back={<BackButton />}
-          tools={
-            editing ? (
-              <>
-                <Button variant="bar" className="shrink-0 px-4" onClick={resetLayout}>
-                  {t('chordPlayer.layout.reset')}
-                </Button>
-                <Button variant="bar" className="shrink-0 px-4" onClick={() => onEditing(false)}>
-                  {t('chordPlayer.layout.done')}
-                </Button>
-              </>
-            ) : (
-              <RoundButton
-                label={t('chordPlayer.undo')}
-                icon={Undo2}
-                disabled={!hand.canUndo}
-                onClick={hand.undo}
+      {laptop ? (
+        <Band label={t('pages.chordPlayer')}>
+          <BandClose />
+          <ActionMenu
+            label={t('chordPlayer.sheets.menu')}
+            wide
+            render={
+              <button
+                type="button"
+                aria-label={t('chordPlayer.sheets.open', { name, state })}
+                className="flex min-h-12 max-w-80 min-w-30 shrink cursor-pointer items-center gap-2 rounded-control py-0.5 pr-2 pl-3 text-left text-on-band hover:bg-on-band/10 data-popup-open:bg-on-band/14"
               />
-            )
-          }
-          settings={editing ? null : settings}
-          more={editing ? null : <MoreMenu label={t('chordPlayer.more')} actions={moreActions} />}
-        />
-        <HiddenTray panels={hiddenPanels} />
-        {keysOn && keysTop ? keys(true) : null}
-        {dockOn && dockTop ? controls(true) : null}
-        {genosOn && genosPlace === 'top' ? genosPanel('over') : null}
-
-        <DndContext
-          sensors={sensors}
-          collisionDetection={scopedCollision}
-          onDragStart={({ active }) => setInHand(String(active.id))}
-          onDragEnd={onDrop}
-          onDragCancel={() => setInHand(null)}
-        >
-          {/* From 80rem the chart's column and, beside it, the columns the panels were put in. */}
-          <div
-            className={cn(
-              // 40 from the window's trailing edge, as the board's (the page keeps 56).
-              'flex flex-col gap-4 xl:-mr-4 xl:grid xl:items-start xl:gap-10 focus-mode:grid-cols-1',
-              sideWide ? columns.wide : columns.narrow,
-            )}
-          >
-            <div
-              ref={column}
-              // The chart 4 in from its column, as the board's scroll pads it.
-              className="flex min-w-0 flex-col gap-4 xl:px-1"
-              style={{ paddingBottom: 'calc(var(--over-foot, 0px) + 1.5rem)' }}
-            >
-              {/* The chart, a lead sheet on its paper: its name, its sections, Add section; its name 4
-                  under the bar, as the board's. */}
-              <div className="-mt-3 flex flex-col gap-4">
-                <div className="flex min-w-0 items-center gap-2">
-                  <SheetsMenu
-                    name={name}
-                    sheetId={sheetId}
-                    onOpen={routes.openSheet}
-                    onNew={onNew}
-                    onAll={() => setLibrary(true)}
-                  />
-                  {hand.draft ? (
-                    <span className="shrink-0 text-footnote font-semibold text-honey-ink">
-                      {t('chordPlayer.draft.label')}
-                    </span>
-                  ) : null}
-                  {online.live ? (
-                    <span
-                      className="inline-flex shrink-0 items-center gap-1.5 text-footnote font-semibold text-muted-foreground"
-                      title={t('chordPlayer.online.liveLabel')}
-                    >
-                      <span
-                        aria-hidden
-                        className={cn('size-2 rounded-pill', theirs ? 'bg-primary' : 'bg-learned')}
-                      />
-                      {t('chordPlayer.online.live')}
-                      {link && !link.mine && !link.canEdit ? (
-                        <span className="sr-only">{t('chordPlayer.online.viewOnlyNote')}</span>
-                      ) : null}
-                    </span>
-                  ) : null}
+            }
+            trigger={
+              <>
+                <span className="flex min-w-0 flex-col">
+                  <h1 className="line-clamp-2 font-sans text-[1.0625rem]/5 font-semibold">
+                    <NameRun name={name} chevron="ml-1 align-[-2px] text-on-band-soft" />
+                  </h1>{' '}
+                  <span className="text-[0.8125rem]/4 whitespace-nowrap text-on-band-soft">
+                    {state}
+                  </span>
+                </span>
+              </>
+            }
+            actions={[...sheetActs, saveAsAct, ...fileActs, ...draftActs]}
+          />
+          <BandTransport
+            keys={{ play: { key: ' ' } }}
+            playing={playing}
+            playLabel={playLabel}
+            canPlay={hasChords}
+            onStart={toStart}
+            onPlay={toggle}
+            options={
+              <PanelPopover
+                title={t('common:playbackOptions')}
+                {...pop('options')}
+                trigger={<BandOptions open={popped === 'options'} />}
+                align="start"
+                className="w-80"
+              >
+                <div className="flex flex-col gap-6">
+                  <PlaybackBody hand={hand} />
+                  <AudioBody hand={hand} style={style} />
                 </div>
-                <SortableContext items={sectionIds} strategy={verticalListSortingStrategy}>
-                  {shown.sections.map((section, index) => (
-                    <SheetSection
-                      key={sectionIds[index]}
-                      section={section}
-                      index={index}
-                      musicKey={shown.key}
-                      meter={meter}
-                      names={prefs.names}
-                      lit={lit?.section === index ? lit.index : null}
-                      beat={lit?.section === index ? beat : null}
-                      tag={prefs.follow ? marksLine(section.marks, t) : null}
-                      onTag={setTagged}
-                      // While a chord sounds, its ring is the only one.
-                      selected={!lit && picked?.section === index ? picked.index : null}
-                      variations={variations.length}
-                      acts={acts}
-                      onOpen={setOpened}
-                      onChange={changeSection}
-                      onDelete={deleteSection}
+              </PanelPopover>
+            }
+            metronome={metronome}
+            metronomeLabel={t(`chordPlayer.metronome.${metronome ? 'on' : 'off'}`)}
+            onMetronome={toggleMetronome}
+            loop={band.looped !== null}
+            loopLabel={loopLabel}
+            onLoop={toggleLoop}
+          >
+            <PanelPopover
+              title={t('chordPlayer.playback.key')}
+              {...pop('key')}
+              trigger={
+                <BandPill
+                  label={t('chordPlayer.playback.key')}
+                  value={keyName(shown.key)}
+                  aria-label={`${keyName(shown.key)}, ${t('chordPlayer.playback.key')}`}
+                  aria-expanded={popped === 'key'}
+                />
+              }
+              align="start"
+              className="w-80"
+            >
+              <KeyBody hand={hand} />
+            </PanelPopover>
+            <PanelPopover
+              title={t('chordPlayer.tempo')}
+              {...pop('tempo')}
+              trigger={
+                <BandPill
+                  label={t('chordPlayer.tempo')}
+                  value={t('chordPlayer.bpm', { count: entry.tempo })}
+                  aria-label={`${t('chordPlayer.bpm', { count: entry.tempo })}, ${t('chordPlayer.tempo')}`}
+                  aria-expanded={popped === 'tempo'}
+                />
+              }
+              align="start"
+              className="w-80"
+            >
+              <TempoBody hand={hand} />
+            </PanelPopover>
+            <PanelPopover
+              title={t('chordPlayer.style')}
+              {...pop('style')}
+              trigger={
+                <BandPill
+                  label={t('chordPlayer.style')}
+                  value={styleName}
+                  aria-label={`${styleName}, ${t('chordPlayer.style')}`}
+                  aria-expanded={popped === 'style'}
+                />
+              }
+              align="start"
+              className="w-80"
+            >
+              <StyleRows
+                book={book}
+                value={style.id}
+                onChoose={(chosen) => {
+                  setPopped(null)
+                  chooseStyle(chosen)
+                }}
+              />
+            </PanelPopover>
+            <PanelPopover
+              title={t('chordPlayer.settings.midi')}
+              {...pop('midi')}
+              trigger={
+                <BandButton
+                  label={t('common:midi.label')}
+                  open={popped === 'midi'}
+                  aria-haspopup="dialog"
+                >
+                  <Cable aria-hidden className="size-5" strokeWidth={2} />
+                </BandButton>
+              }
+              align="start"
+              className="w-90"
+            >
+              <MidiBody surface="band" />
+            </PanelPopover>
+          </BandTransport>
+          <span className="flex-1" />
+          <BandButton label={t('chordPlayer.undo')} disabled={!hand.canUndo} onClick={hand.undo}>
+            <Undo2 aria-hidden className="size-5" strokeWidth={2} />
+          </BandButton>
+          <BandButton
+            label={keysLabel}
+            open={keysShown}
+            aria-pressed={keysShown}
+            onClick={() => onKeys(!keysShown)}
+          >
+            <KeysIcon aria-hidden className="size-5" />
+          </BandButton>
+        </Band>
+      ) : (
+        <PhoneBand label={t('pages.chordPlayer')}>
+          <PhoneTransport
+            playing={playing}
+            playLabel={playLabel}
+            canPlay={hasChords}
+            onStart={toStart}
+            onPlay={toggle}
+            loop={band.looped !== null}
+            loopLabel={loopLabel}
+            onLoop={toggleLoop}
+            optionsOpen={page === 'repeats'}
+            onOptions={() => setPage('repeats')}
+          />
+          {genosInHeader ? (
+            <div className="mx-2 min-w-0 flex-1 [&_[role=toolbar]]:h-12 [&_[role=toolbar]]:shadow-none">
+              {genosStrip(phoneGenos, 'header')}
+            </div>
+          ) : null}
+          <PhoneBandButton
+            label={keysLabel}
+            on={keysShown}
+            className="min-[440px]:ml-auto"
+            aria-pressed={keysShown}
+            onClick={() => onKeys(!keysShown)}
+          >
+            <KeysIcon aria-hidden className="size-6" />
+          </PhoneBandButton>
+          <PhoneMenu
+            page={page}
+            onPage={setPage}
+            name={name}
+            rows={{
+              styleName,
+              keyName: keyName(shown.key),
+              tempo: t('chordPlayer.bpm', { count: entry.tempo }),
+              chart:
+                show === 'sheet'
+                  ? t('chordPlayer.settings.shows.sheet')
+                  : t(`chordPlayer.settings.names.${prefs.names}`),
+            }}
+            fileActs={fileActs.filter((act) => !act.hidden)}
+            bodies={{
+              style: (
+                <StyleRows
+                  book={book}
+                  value={style.id}
+                  onChoose={(chosen) => {
+                    setPage(null)
+                    chooseStyle(chosen)
+                  }}
+                />
+              ),
+              key: <KeyBody hand={hand} />,
+              tempo: <TempoBody hand={hand} />,
+              repeats: (
+                <div className="flex flex-col gap-6">
+                  <PlaybackBody hand={hand} metronome />
+                  <AudioBody hand={hand} style={style} />
+                </div>
+              ),
+              chart: <ChartBody hand={hand} show={show} onShow={onShow} />,
+              midi: <MidiBody follow />,
+              export: (
+                <GroupRows surface="sheet" label={t('chordPlayer.exportMenu.label')}>
+                  {(
+                    [
+                      ['midi', exportMidi],
+                      ['chart', exportChart],
+                      ['audio', () => void exportAudio()],
+                    ] as const
+                  ).map(([key, run]) => (
+                    <GroupAction
+                      key={key}
+                      tone="ink"
+                      label={t(`chordPlayer.exportMenu.${key}`)}
+                      onClick={() => {
+                        setPage(null)
+                        run()
+                      }}
                     />
                   ))}
-                </SortableContext>
-                {/* Add section alone in its card, the kit's ADDCARD: a 56 row, a 36 sand circle with
-                    its +, the words in the link colour. */}
-                {shown.sections.length < MOST_SECTIONS ? (
-                  <div className="card overflow-hidden">
-                    <button
-                      type="button"
-                      onClick={() => hand.edit((sheet) => addSection(sheet))}
-                      className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-base font-semibold text-link transition-colors duration-150 ease-out hover:bg-muted/60 focus-visible:-outline-offset-3"
-                    >
-                      <span
-                        aria-hidden
-                        className="grid size-9 shrink-0 place-items-center rounded-pill bg-muted"
-                      >
-                        <Plus className="size-5" strokeWidth={2.2} />
-                      </span>
-                      {t('chordPlayer.addSection')}
-                    </button>
-                  </div>
-                ) : null}
-              </div>
-            </div>
-            {side('left')}
-            {side('right')}
-          </div>
-          <DragOverlay dropAnimation={reduced ? null : DROP_ANIMATION}>
-            {heldKey ? (
-              <ChordFace chord={heldKey} musicKey={shown.key} names={prefs.names} />
-            ) : heldChord ? (
-              <ChordFace chord={heldChord.chord} musicKey={shown.key} names={prefs.names} />
-            ) : heldSection ? (
-              <div className="flex min-h-14 items-center gap-3 card px-4 elevation-3">
-                <span className="font-semibold">
-                  {t(`chordPlayer.sections.${heldSection.kind}`)}
-                </span>
-                <span className="text-sm text-muted-foreground tabular-nums">
-                  {t('chordPlayer.bars', { count: sectionBars(heldSection, meter).length })}
-                </span>
-              </div>
-            ) : null}
-          </DragOverlay>
-        </DndContext>
-
-        {keysOn && !keysTop ? keys(false) : null}
-
-        {/* What floats over the chart's column just above the keys: the Genos floating, the
-            Controls, the Genos at the foot (canvas R76), on a phone and a laptop alike. */}
-        {over ? (
-          <div
-            ref={setFloating}
-            className="pointer-events-none fixed z-30 flex flex-col items-center gap-2"
-            style={{
-              left: over.left,
-              width: over.width,
-              bottom: 'calc(var(--nav-bar) + var(--docked, 0px) + 12px)',
+                </GroupRows>
+              ),
             }}
-          >
-            {genosOn && genosPlace === 'float' ? (
-              <div
-                className={cn(
-                  'pointer-events-auto w-full max-w-[47.5rem]',
-                  genosSize === 'minimized' && 'flex',
-                )}
-              >
-                {genosPanel('over')}
-              </div>
-            ) : null}
-            {dockOn && !dockTop ? (
-              <div className="pointer-events-auto flex w-full flex-col">{controls(false)}</div>
-            ) : null}
-            {genosOn && genosPlace === 'bottom' ? (
-              <div
-                className={cn(
-                  'pointer-events-auto w-full max-w-[47.5rem]',
-                  genosSize === 'minimized' && 'flex',
-                )}
-              >
-                {genosPanel('over')}
-              </div>
-            ) : null}
-          </div>
-        ) : null}
-        <LayoutZones />
-        <Sheet
-          at={{ side: 'top', width: 'w-80' }}
-          open={dock !== null}
-          onOpenChange={(open) => (open ? null : setDock(null))}
-        >
-          {dock === 'key' ? (
-            <SheetContent title={t('chordPlayer.dock.key')}>
-              <div className="flex flex-col items-center gap-3 py-2">
-                <Stepper
-                  label={t('chordPlayer.settings.transpose')}
-                  value={transpose}
-                  min={TRANSPOSE_RANGE.min}
-                  max={TRANSPOSE_RANGE.max}
-                  format={(count) => (count > 0 ? `+${count}` : count < 0 ? `−${-count}` : '0')}
-                  decrease={t('chordPlayer.settings.down')}
-                  increase={t('chordPlayer.settings.up')}
-                  onChange={(next) => hand.setSettings({ transpose: next })}
-                />
-                <p className="text-muted-foreground" aria-live="polite">
-                  {t('chordPlayer.settings.transposeTo', {
-                    from: keyName(hand.sheet.key),
-                    to: keyName(shown.key),
-                  })}
-                </p>
-              </div>
-            </SheetContent>
-          ) : dock === 'tempo' ? (
-            <SheetContent title={t('chordPlayer.tempo')}>
-              <div className="flex justify-center py-2 [&_input]:w-20 [&_input]:text-center">
-                <Stepper
-                  label={t('chordPlayer.tempo')}
-                  value={entry.tempo}
-                  min={SHEET_TEMPO.min}
-                  max={SHEET_TEMPO.max}
-                  typed
-                  format={(count) => t('chordPlayer.bpm', { count })}
-                  decrease={t('chordPlayer.slower')}
-                  increase={t('chordPlayer.faster')}
-                  onChange={(tempo) => hand.setEntry({ tempo })}
-                />
-              </div>
-            </SheetContent>
-          ) : dock === 'plays' ? (
-            <SheetContent title={t('chordPlayer.dock.plays')}>
-              <div className="flex justify-center py-2">
-                <Stepper
-                  label={t('chordPlayer.dock.plays')}
-                  value={plays}
-                  min={0}
-                  max={SHEET_PLAYS}
-                  format={(count) =>
-                    count === 0
-                      ? t('chordPlayer.dock.untilStop')
-                      : t('chordPlayer.times', { count })
-                  }
-                  decrease={t('chordPlayer.fewer')}
-                  increase={t('chordPlayer.moreTimes')}
-                  onChange={(next) => hand.setSettings({ plays: next })}
-                />
-              </div>
-            </SheetContent>
-          ) : null}
-        </Sheet>
-
-        {dialog && dialogChord ? (
-          <ChordDialog
-            open
-            onOpenChange={(open) => (open ? null : setDialog(null))}
-            chord={dialogChord.chord}
-            beats={dialogChord.beats}
-            musicKey={shown.key}
-            typed={dialog.typed}
-            onChord={(chord) =>
-              inSection(dialog.place.section, (each) => setChord(each, dialog.place.index, chord))
-            }
-            onBeats={(beats) => acts.resize(dialog.place, beats)}
-            onPlayFrom={() => {
-              setDialog(null)
-              // A connected arranger keeps the time: the chord is only picked; elsewhere the band plays from it.
-              if (led) setPicked(dialog.place)
-              else transport.play(transport.looped, dialog.place)
-            }}
-            onDuplicate={() => {
-              inSection(dialog.place.section, (each) => duplicateChord(each, dialog.place.index))
-              setDialog(null)
-            }}
-            onRemove={() => acts.remove(dialog.place)}
           />
-        ) : null}
-        {opened !== null && openedSection ? (
-          <SectionSheet
-            open
-            onOpenChange={(open) => (open ? null : setOpened(null))}
-            section={openedSection}
-            variations={variations}
-            canDuplicate={shown.sections.length < MOST_SECTIONS}
-            onChange={(change) => inSection(opened, (each) => ({ ...each, ...change }))}
-            onDuplicate={() => {
-              hand.edit((sheet) => duplicateSection(sheet, opened))
-              setOpened(null)
-            }}
-            onDelete={() => deleteSection(opened)}
-            looped={transport.looped === opened}
-            onLoop={(on) => transport.setLoop(on ? opened : null)}
-          />
-        ) : null}
-        {tagged !== null && shown.sections[tagged] ? (
-          <ArrangerSheet
-            open
-            onOpenChange={(open) => (open ? null : setTagged(null))}
-            name={t(`chordPlayer.sections.${shown.sections[tagged]?.kind ?? 'verse'}`)}
-            marks={shown.sections[tagged]?.marks ?? NO_MARKS}
-            repeats={shown.sections[tagged]?.repeats ?? 1}
-            first={tagged === 0}
-            last={tagged === shown.sections.length - 1}
-            onChange={(marks) => inSection(tagged, (each) => ({ ...each, marks }))}
-          />
-        ) : null}
-        <LibrarySheet
-          open={library}
-          onOpenChange={setLibrary}
-          current={sheetId}
-          minor={shown.key.minor}
-          onOpenSaved={(sheet) => {
-            setLibrary(false)
-            routes.openSheet(sheet.id)
+        </PhoneBand>
+      )}
+      {chart}
+      {printed ? (
+        <SongPrint
+          view="grid"
+          title={name}
+          performance={printed}
+          tempo={entry.tempo}
+          {...(printedName ? { chartName: printedName } : {})}
+          headings={sectionHeadings}
+          onDone={() => setPrinting(false)}
+        />
+      ) : null}
+
+      {dialog && dialogChord ? (
+        <ChordDialog
+          open
+          {...(standsOnKeys ? { floor: KEYS_PX[side ? 'side' : 'phone'] } : {})}
+          onOpenChange={(open) => (open ? null : setDialog(null))}
+          aside={dialog.aside}
+          chord={dialogChord.chord}
+          beats={dialogChord.beats}
+          wrong={dialogBar}
+          musicKey={shown.key}
+          typed={dialog.typed}
+          onChord={(chord) => {
+            inSection(dialog.place.section, (each) => setChord(each, dialog.place.index, chord))
+            hear(chord)
           }}
-          onOpenSong={(song) => {
-            setLibrary(false)
-            routes.openSong(song)
+          onBeats={(beats) => acts.resize(dialog.place, beats)}
+          onPlayFrom={() => {
+            setDialog(null)
+            band.playFrom(dialog.place)
           }}
-          onOpenProgression={(progression) => {
-            setLibrary(false)
-            const minor = progressionMode(progression, shown.key.minor)
-            routes.openLine(
-              parseNumerals(libraryParam(progression, minor)) ?? [],
-              minor,
-              localText(progression.name, locale),
-            )
+          onDuplicate={() => {
+            inSection(dialog.place.section, (each) => duplicateChord(each, dialog.place.index))
+            setDialog(null)
+          }}
+          onRemove={() => acts.remove(dialog.place)}
+        />
+      ) : null}
+      {opened !== null && openedSection ? (
+        <SectionSheet
+          open
+          onOpenChange={(open) => (open ? null : setOpened(null))}
+          section={openedSection}
+          canDuplicate={shown.sections.length < MOST_SECTIONS}
+          onChange={(change) => inSection(opened, (each) => ({ ...each, ...change }))}
+          onDuplicate={() => {
+            hand.edit((sheet) => duplicateSection(sheet, opened))
+            setOpened(null)
+            say(t('chordPlayer.sectionDuplicated'))
           }}
         />
-        <StyleSheet
-          open={styles}
-          onOpenChange={setStyles}
-          book={book}
-          value={style.id}
-          onChoose={(chosen) => {
-            setStyles(false)
-            chooseStyle(chosen)
-          }}
+      ) : null}
+      {tagged !== null && shown.sections[tagged] ? (
+        <ArrangerSheet
+          open
+          onOpenChange={(open) => (open ? null : setTagged(null))}
+          name={t(`chordPlayer.sections.${shown.sections[tagged]?.kind ?? 'verse'}`)}
+          marks={shown.sections[tagged]?.marks ?? NO_MARKS}
+          repeats={shown.sections[tagged]?.repeats ?? 1}
+          first={tagged === 0}
+          last={tagged === shown.sections.length - 1}
+          onChange={(marks) => inSection(tagged, (each) => ({ ...each, marks }))}
         />
-      </div>
-    </LayoutEditContext>
+      ) : null}
+      <LibrarySheet
+        laptop={laptop}
+        open={library}
+        onOpenChange={setLibrary}
+        current={sheetId}
+        minor={shown.key.minor}
+        onOpenSaved={(sheet) => {
+          setLibrary(false)
+          routes.openSheet(sheet.id)
+        }}
+        onSaveAs={() => {
+          setLibrary(false)
+          onSaveAs()
+        }}
+        onOpenSong={(song) => {
+          setLibrary(false)
+          routes.openSong(song)
+        }}
+        onOpenProgression={(progression) => {
+          setLibrary(false)
+          const minor = progressionMode(progression, shown.key.minor)
+          routes.openLine(
+            parseNumerals(libraryParam(progression, minor)) ?? [],
+            minor,
+            localText(progression.name, locale),
+          )
+        }}
+      />
+      <CountInBeat count={band.counting} />
+    </div>
+  )
+}
+
+function NameRun({ name, chevron }: { name: string; chevron: string }) {
+  const cut = name.lastIndexOf(' ') + 1
+  return (
+    <>
+      {name.slice(0, cut)}
+      <span className="whitespace-nowrap">
+        {name.slice(cut)}
+        <ChevronGlyph className={cn('inline-block', chevron)} />
+      </span>
+    </>
+  )
+}
+
+function ChevronGlyph({ className }: { className?: string }) {
+  return (
+    <svg
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth={2}
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      aria-hidden
+      className={cn('size-4 shrink-0 text-muted-foreground', className)}
+    >
+      <path d="m6 9 6 6 6-6" />
+    </svg>
   )
 }

@@ -2,10 +2,6 @@ import { Check, Star } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
-/**
- * A run's verdict at the head of its results (`PracticeResult`): a star in the yellow paint for a
- * perfect run, a check in the grass otherwise, the run's name under it and one line of how it went.
- */
 export function RunHero({
   perfect,
   title,
@@ -13,7 +9,6 @@ export function RunHero({
 }: {
   perfect: boolean
   title: string
-  /** The line under the name: what was right, or nothing. */
   children?: ReactNode
 }) {
   const Verdict = perfect ? Star : Check

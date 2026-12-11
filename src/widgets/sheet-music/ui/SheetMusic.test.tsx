@@ -51,7 +51,7 @@ describe('SheetMusic', () => {
     renderSheet({
       current: 5,
       shown: {
-        layout: 'vertical',
+        layout: 'lines',
         chordNames: false,
         lyrics: true,
         hidden: ['bass'],
@@ -64,13 +64,12 @@ describe('SheetMusic', () => {
     expect(screen.queryByText('G', { selector: 'span' })).not.toBeInTheDocument()
   })
 
-  it.each(['panorama', 'vertical', 'page'] as const)(
+  it.each(['panorama', 'lines', 'page'] as const)(
     'names no staff of a piano alone, one instrument, %s (ADR 0114, R34)',
     async (layout) => {
       renderSheet({
         shown: { layout, chordNames: true, lyrics: true, hidden: [] },
       })
-      // Engraved first, then read: no name at its head.
       await waitFor(() => expect(document.querySelector('[data-slot="score"] svg')).not.toBeNull())
       await waitFor(() =>
         expect(
@@ -88,7 +87,7 @@ describe('SheetMusic', () => {
         .map((label) => label.textContent?.trim())
         .sort()
     const shown = (hidden: StaffId[]) =>
-      ({ layout: 'vertical', chordNames: true, lyrics: true, hidden }) as const
+      ({ layout: 'lines', chordNames: true, lyrics: true, hidden }) as const
     const { unmount } = renderSheet({
       performance: TWO_BARS_UNDER_A_STAFF,
       staffNames: ['Voice'],
@@ -101,7 +100,6 @@ describe('SheetMusic', () => {
       staffNames: ['Voice'],
       shown: shown(['staff0']),
     })
-    // The piano left alone is one instrument: named no more.
     await waitFor(() => expect(labels()).toEqual([]))
   })
 
@@ -121,7 +119,6 @@ describe('SheetMusic', () => {
     expect(onJump).toHaveBeenLastCalledWith(4)
     vi.spyOn(second, 'offsetWidth', 'get').mockReturnValue(400)
     stubBox(second, { left: 0, width: 400, height: 200 })
-    // Far over the staff, past every head: nothing is chosen, the loop stays.
     fireEvent.click(second, { detail: 1, clientX: 399, clientY: 1 })
     expect(onJump).toHaveBeenCalledTimes(1)
     expect(onLoopChange).not.toHaveBeenCalled()
@@ -145,7 +142,6 @@ describe('SheetMusic', () => {
       chords: [{ ...parseChordSymbol(symbol), beats: 4 }],
       beats: 4,
     })
-    // C on the first line, G and F on the second.
     const twoLines = arrange(
       {
         key: { tonic: note('C'), minor: false },
@@ -164,7 +160,7 @@ describe('SheetMusic', () => {
     renderSheet({
       performance: twoLines,
       loop: { first: 1, last: 2 },
-      shown: { layout: 'vertical', chordNames: true, lyrics: true, hidden: [] },
+      shown: { layout: 'lines', chordNames: true, lyrics: true, hidden: [] },
     })
     const start = await screen.findByRole('slider', { name: 'Loop start' })
     expect(start).toHaveAttribute('aria-valuetext', 'Bar 2')
@@ -191,7 +187,6 @@ describe('SheetMusic', () => {
       const touch = { pointerId: 1, pointerType: 'touch', clientX: 10, clientY: 10 }
       fireEvent.pointerDown(first, touch)
       act(() => vi.advanceTimersByTime(HOLD_MS))
-      // Held on empty staff: nothing chosen yet; dragged on, the bars from the cursor's.
       expect(onLoopChange).not.toHaveBeenCalled()
       document.elementFromPoint = () => second
       fireEvent.pointerMove(first, { ...touch, clientX: 300 })
@@ -202,7 +197,7 @@ describe('SheetMusic', () => {
     }
   })
 
-  it.each(['panorama', 'vertical', 'page'] as const)(
+  it.each(['panorama', 'lines', 'page'] as const)(
     'draws the playhead as one line over every staff, the notes at it not chosen, %s (ADR 0096)',
     async (layout) => {
       const shown = { layout, chordNames: true, lyrics: true }
@@ -217,14 +212,13 @@ describe('SheetMusic', () => {
         unmount()
         return height
       }
-      // From the treble's top line to the bass's foot: over both staves, more than twice one's.
       const one = await tall(['bass'])
       expect(await tall([])).toBeGreaterThan(2 * one)
     },
   )
 
-  it.each(['panorama', 'vertical', 'page'] as const)(
-    'draws the loop as one band over every staff, its notes coloured as the editor’s chosen, %s (ADR 0096)',
+  it.each(['panorama', 'lines', 'page'] as const)(
+    'draws the loop as one band over every staff, past the playhead’s lines, its notes coloured as the editor’s chosen, %s (ADR 0096)',
     async (layout) => {
       renderSheet({
         current: 5,
@@ -235,12 +229,13 @@ describe('SheetMusic', () => {
       const bands = document.querySelectorAll<HTMLElement>('[data-mark="loop"]')
       expect(bands).toHaveLength(1)
       expect(bands[0]).toHaveAttribute('data-slot', 'loop')
-      // As tall as the playhead is over the same staves: every staff, never a box round notes.
       const playhead = document.querySelector<HTMLElement>('[data-slot="playhead"]')
-      expect(Number.parseFloat(bands[0]?.style.height ?? '')).toBe(
-        Number.parseFloat(playhead?.style.height ?? ''),
-      )
-      // Its grips at its ends, down its edges.
+      const span = (mark: HTMLElement | null | undefined) => {
+        const top = Number.parseFloat(mark?.style.top ?? '')
+        return { top, bottom: top + Number.parseFloat(mark?.style.height ?? '') }
+      }
+      expect(span(bands[0]).top).toBeLessThan(span(playhead).top)
+      expect(span(bands[0]).bottom).toBeGreaterThan(span(playhead).bottom)
       expect(screen.getByRole('slider', { name: 'Loop start' })).toHaveStyle({
         top: bands[0]?.style.top,
       })
@@ -248,7 +243,7 @@ describe('SheetMusic', () => {
     },
   )
 
-  it('keeps the playhead out of sight while the loop stands chosen and nothing moves, then where it is stepped to (ADR 0096)', async () => {
+  it('shows no playhead at rest at the song’s start, a loop chosen or not, then where it is stepped to (ADR 0096)', async () => {
     const sheet = (current: number) => (
       <SheetMusic
         title="Amazing Grace"
@@ -264,7 +259,7 @@ describe('SheetMusic', () => {
         onLoopChange={vi.fn()}
       />
     )
-    const { rerender } = render(sheet(4))
+    const { rerender } = render(sheet(0))
     await screen.findByRole('button', { name: 'Bar 2: G' })
     expect(document.querySelectorAll('[data-mark="loop"]')).toHaveLength(1)
     expect(document.querySelector('[data-slot="playhead"]')).toHaveClass('invisible')

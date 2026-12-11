@@ -1,7 +1,6 @@
 import { type SongsHome } from '../model/explore-view'
 import { useExploreBrowse } from '../model/use-explore-browse'
 
-/** What Explore shows for its URL: the feed read, and the entries left once one person's are chosen. */
 export function useExploreFeed(home: SongsHome) {
   const people = home.kind === 'people'
   const { browse, retry } = useExploreBrowse(

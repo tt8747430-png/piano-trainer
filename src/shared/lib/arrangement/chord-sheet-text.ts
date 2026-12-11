@@ -16,13 +16,6 @@ import {
   type SheetSection,
 } from './chord-sheet'
 
-/**
- * A chord sheet as one line of text (R29 CP5), what a Share link carries and a saved sheet keeps:
- * `Am 3/4; intro v4: Am; verse x2: Am:2 G/B:1 | C`. The key and the time, then each section: its
- * kind, `xN` its repeats and `vN` its variation where not 1, its arranger marks where set (`i1` its
- * Intro, `mAB` its Main each time through, `-` for one unset, `fill` or `break` into the next, `e2` its
- * Ending), and its bars between `|`, `:N` a chord's beats where it does not last a bar.
- */
 export function sheetToText(sheet: ChordSheet): string {
   const bar = beatsPerBar(sheet.meter)
   const sections = sheet.sections.map((section) => {
@@ -42,14 +35,8 @@ export function sheetToText(sheet: ChordSheet): string {
   return [`${keySymbol(sheet.key)} ${sheet.meter}`, ...sections].join('; ')
 }
 
-/** Bars on a line of a written chart, as a lead sheet sets them. */
 const CHART_BARS = 4
 
-/**
- * A chord sheet as a chart a musician reads and prints: its title, key, time and tempo, then each
- * section under its name (`Verse ×2`), its bars four to a line between bar lines, a chord's beats
- * after it where it does not last the bar (`| Bb:2 C:2 |`).
- */
 export function sheetChart(
   sheet: ChordSheet,
   heading: { readonly title: string; readonly tempo: number },
@@ -73,29 +60,19 @@ export function sheetChart(
   return [heading.title, head, ...sections].join('\n\n') + '\n'
 }
 
-/** A chart's line of key, time and tempo: `F · 4/4 · 130 BPM`, the tempo optional. */
 const CHART_HEAD = /^(\S+)\s*·\s*(\d+\/\d+)(?:\s*·\s*(\d+)\s*BPM)?$/i
-/** A section's times through after its name: `×2` or `x2`. */
 const CHART_TIMES = /\s*[×x]\s*(\d+)$/i
 
-/** A chart read: its sheet, and the title and tempo it gives where it gives them. */
 export interface ReadChart {
   readonly sheet: ChordSheet
   readonly title: string | null
   readonly tempo: number | null
 }
 
-/**
- * A chart as text read back (`sheetChart`'s, or the one line `sheetToText` writes): its title, the key,
- * time and tempo, each section under its name (`sectionKind` reads the names in the learner's language;
- * the kinds' own names read too, an unknown name is a Verse), its bars between bar lines. Null where no
- * chord reads.
- */
 export function readChart(
   text: string,
   sectionKind: (name: string) => SectionKind | null,
 ): ReadChart | null {
-  // A chart prints ♭ and ♯; a sheet keeps b and #, as typed.
   const plain = text.replaceAll('♭', 'b').replaceAll('♯', '#')
   const line = plain.trim()
   if (!line.includes('\n') && line.includes(';')) {
@@ -147,7 +124,6 @@ export function readChart(
   return sheet ? { sheet, title, tempo: head?.tempo ?? null } : null
 }
 
-/** A section's arranger marks as head words: none for what is unset. */
 function marksText(marks: SheetSection['marks']): string[] {
   const mains = marks.mains.map((main) => main ?? '-').join('')
   return [
@@ -158,7 +134,6 @@ function marksText(marks: SheetSection['marks']): string[] {
   ]
 }
 
-/** A section's arranger marks read from its head words, what does not read left unset. */
 function readMarks(head: readonly string[]): SheetSection['marks'] {
   const numbered = (letter: string) => {
     const value = Number(
@@ -186,7 +161,6 @@ const bounded = (text: string | undefined, min: number, max: number, otherwise: 
   return Number.isInteger(value) ? Math.min(max, Math.max(min, value)) : otherwise
 }
 
-/** Chords laid end to end into bars of `perBar` beats, a new bar once one is full. */
 function layIntoBars(chords: readonly SheetChord[], perBar: number): { chords: SheetChord[] }[] {
   const bars: { chords: SheetChord[] }[] = []
   let filled = perBar
@@ -201,7 +175,6 @@ function layIntoBars(chords: readonly SheetChord[], perBar: number): { chords: S
   return bars
 }
 
-/** A section's text read: its head's words in any case and order, its chords that read. */
 function readSection(text: string, bar: number): SheetSection | null {
   const colon = text.indexOf(':')
   const head = (colon < 0 ? text : text.slice(0, colon)).trim().split(/\s+/)
@@ -225,8 +198,6 @@ function readSection(text: string, bar: number): SheetSection | null {
         }),
     }))
     .filter((each) => each.chords.length > 0)
-  // A sheet saved before bars were written (no `|`): its chords laid into bars of the meter, as they
-  // played; a chord that crossed a bar line stays whole in the bar it starts in, which is then marked.
   const laid =
     !text.includes('|') && bars.length === 1 ? layIntoBars(bars[0]?.chords ?? [], bar) : bars
   const v = Number(variation)
@@ -239,11 +210,6 @@ function readSection(text: string, bar: number): SheetSection | null {
   }
 }
 
-/**
- * A sheet's text read back, as leniently as it can be (Postel's law): a section or a chord that
- * does not read is left out, numbers kept in their range, a time no sheet has read as 4/4. Null
- * without a key or a section.
- */
 export function textToSheet(text: string): ChordSheet | null {
   const [first = '', ...rest] = text.split(';')
   const [keyText = '', meterText = ''] = first.trim().split(/\s+/)

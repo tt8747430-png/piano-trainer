@@ -8,7 +8,6 @@ import {
   type FigureEvent,
 } from '@/shared/lib/arrangement'
 
-/** Groups use the glossary's words; their displayed names keep the source's wording. */
 export const PATTERN_GROUPS = [
   'five-ways',
   'techniques',
@@ -100,7 +99,6 @@ export const LEFT_FIGURE_IDS = [
 ] as const
 export type LeftFigureId = (typeof LEFT_FIGURE_IDS)[number]
 
-/** In catalog order, group by group. */
 export const PATTERN_IDS = [
   'M1',
   'M2',
@@ -153,7 +151,6 @@ export const PATTERN_IDS = [
 ] as const
 export type PatternId = (typeof PATTERN_IDS)[number]
 
-/** The playing techniques a chart may name after a chord (`C:t1`), from the source book. */
 export const METHOD_CODES = [
   '1',
   '2',
@@ -184,18 +181,14 @@ export interface FigureEntry<F extends Figure> {
 }
 
 export interface PatternGroupEntry {
-  /** Its own name, without its book's: a list that mixes the books says the book first. */
   readonly name: LocalText
-  /** The method book that teaches it; the rhythm styles are no book's. */
   readonly book: MethodBookId | null
 }
 
 export interface PatternEntry {
   readonly group: PatternGroup
   readonly name: LocalText
-  /** What it sounds like and what each hand does, in one line: the picker's line under its name. */
   readonly idea: LocalText
-  /** The source's fuller explanation, where it gives one: the pattern's page. */
   readonly description?: LocalText
   readonly rh: RightFigureId
   readonly lh: LeftFigureId
@@ -211,13 +204,6 @@ export const isRightFigureId = isOneOf(RIGHT_FIGURE_IDS)
 export const isLeftFigureId = isOneOf(LEFT_FIGURE_IDS)
 export const isMethodCode = isOneOf(METHOD_CODES)
 
-/**
- * A hand's figure in the figure notation: `events` for a 4/4 bar, `inThree` for 3/4, `onMajor` for
- * major chords, all in 16ths (in triplet 8ths with `triplets`, a shuffle); `inCompound` for a 12/8 bar
- * (a 6/8 bar plays its first half), `inCompoundOnMajor` for major chords there and `inSix` for a 6/8
- * bar alone (a figure of four beats in its two-beat form), in 16ths of the compound beat, six to a
- * dotted quarter.
- */
 export function eventFigure(
   events: string,
   options: {

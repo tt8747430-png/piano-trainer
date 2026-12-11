@@ -2,13 +2,11 @@ import { describe, expect, it } from 'vitest'
 import type { StaffId } from '@/shared/lib/notation'
 import { layerInSight, rowsInSight } from './rows-in-sight'
 
-/** A score's staves: its single staves (by how many) and the piano, hidden (a lead sheet) or not. */
 const score = (staves: number, leadSheet = false) => ({
   staves: Array.from({ length: staves }, () => ({})),
   leadSheet,
 })
 
-/** The View: every staff and the chord symbols, unless said. */
 const view = (shown: { chordNames?: boolean; hidden?: StaffId[] } = {}) => ({
   chordNames: true,
   hidden: [],

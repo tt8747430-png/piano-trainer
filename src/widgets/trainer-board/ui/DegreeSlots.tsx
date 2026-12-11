@@ -3,10 +3,6 @@ import type { Question } from '@/features/trainer'
 import { pitchClass, ROMAN_NUMERALS, type Midi, printedNote } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
 
-/**
- * The degrees of a key as seven slots, I to VII, each filled with its note as it is played: the
- * wrong one marked; once answered, every degree named.
- */
 export function DegreeSlots({
   question,
   played,

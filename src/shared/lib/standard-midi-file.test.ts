@@ -8,7 +8,6 @@ import {
 
 const text = (bytes: Uint8Array) => String.fromCharCode(...bytes)
 
-/** The bytes of a file's one track, after its header and the track's own. */
 const trackOf = (events: TimedMidiEvent[], end = 0) => [
   ...standardMidiFile([{ events, end }]).slice(22),
 ]
@@ -24,7 +23,6 @@ describe('standardMidiFile', () => {
     expect(new DataView(file.buffer).getUint32(18)).toBe(file.length - 22)
     expect([...file.slice(22)]).toEqual([
       ...[0x00, 0x90, 60, 90],
-      // 480 as a variable-length number: 0x83 0x60.
       ...[0x83, 0x60, 0xff, 0x2f, 0x00],
     ])
   })
@@ -72,11 +70,8 @@ describe('standardMidiFile', () => {
     ]
     expect(trackOf(events)).toEqual([
       ...[0x00, 0xff, 0x03, 1, 0x41],
-      // 6/8, a click a dotted quarter: 36 of the MIDI clock's 24 a quarter.
       ...[0x00, 0xff, 0x58, 0x04, 6, 3, 36, 8],
-      // 500,000 µs a quarter.
       ...[0x00, 0xff, 0x51, 0x03, 0x07, 0xa1, 0x20],
-      // A key let go before a pedal is let up, then pressed, then a key struck.
       ...[0x00, 0x80, 60, 64],
       ...[0x00, 0xb0, 64, 0],
       ...[0x00, 0xb0, 64, 127],

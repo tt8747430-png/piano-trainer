@@ -7,16 +7,10 @@ import { InfoTip } from '@/shared/ui'
 import { continueStep } from '../model/continue-step'
 import { CourseCard } from './CourseCard'
 
-/** An About's view, its own chunk: most visits to the Courses have none to draw. */
 const AboutView = lazy(() =>
   import('@/widgets/lesson-view').then((module) => ({ default: module.AboutView })),
 )
 
-/**
- * A shelf (the canvas's COURSEROWS): its name 14 semibold in soft ink on the rows' 16 inset, 8 over
- * one card of its courses' rows; on a laptop the name on the page's edge, 12 over a grid of three
- * cards 16 apart, so every row shares its tops and bottoms.
- */
 function ShelfSection({ shelf, current }: { shelf: Shelf; current: string | undefined }) {
   const { t } = useTranslation('learn')
   const id = useId()
@@ -40,12 +34,6 @@ function ShelfSection({ shelf, current }: { shelf: Shelf; current: string | unde
   )
 }
 
-/**
- * The Courses (ADR 0053), as the courses-app shelves them: the beginner's, the intermediate's, the
- * technique courses, chords and improvising, then the method books, on the Courses' page (canvas
- * 163). The course Continue is in ringed. The Courses' About is in the page's ⓘ (`CoursesAbout`).
- * On a laptop the shelves stand one under another, full width, 40 apart.
- */
 export function CourseShelves() {
   const learned = useProgress(selectLearned)
   const next = continueStep(learned)
@@ -59,11 +47,6 @@ export function CourseShelves() {
   )
 }
 
-/**
- * The Courses' About (R29 B9, canvas 167), in the ⓘ beside the Courses' title, never a box over the
- * shelves: the editor's document on what the courses are (else one line on what a course is), then the shelves themselves with how many
- * courses each holds, the facts rather than more prose.
- */
 export function CoursesAbout() {
   const { t } = useTranslation('learn')
   const about = coursesAbout()

@@ -1,9 +1,5 @@
 import type { VerdictMark } from '@/shared/ui'
 
-/**
- * Each judged note's engraved heads with its verdict: the take's verdicts by where each note plays
- * (`notePlace`), read through the engraving's ids of those places (`noteIds`).
- */
 export function verdictHeads(
   ids: ReadonlyMap<string, readonly string[]>,
   verdicts: ReadonlyMap<string, VerdictMark>,

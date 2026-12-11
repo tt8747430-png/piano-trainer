@@ -9,7 +9,6 @@ import { foldRepeats } from './repeated-lines'
 
 const B = TICKS_PER_BEAT
 
-/** A song of 4/4 bars in C, its sections' lines, a staff over the piano, and its verses. */
 function song(
   sections: readonly (readonly string[])[],
   { notes, lyrics }: { notes?: string; lyrics?: readonly string[] } = {},
@@ -29,7 +28,6 @@ function song(
   return arrangePiece(piece, ownChoice(piece), BUILT_IN_PATTERNS, { unfold: true })
 }
 
-/** Each line shown as its chords, its bars and how many times it is played. */
 const folded = (performance: Performance) =>
   foldRepeats(performance, lyricLines(performance)).map(({ segments, bars, times }) => ({
     chords: segments.map(({ chord }) =>

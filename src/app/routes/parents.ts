@@ -4,31 +4,21 @@ import { isRecord, type Up } from '@/shared/lib'
 import type { RouterContext } from '../router'
 import { readChordsSearch, readProgressionsSearch, readScalesSearch } from './explorer-search'
 
-// Back means up (rule 26, ADR 0052): each route names its parent here, and Back goes there (`useUp`).
-// A place has none. The table is keyed by every route the router has, so a new route can't be added
-// without its parent (`parents.test.ts` walks the router to prove it).
-
-/** What a route's parent is worked out from: the route's own params and search, and the learner's. */
 export interface UpFrom {
   readonly params: Readonly<Record<string, string>>
   readonly search: Readonly<Record<string, unknown>>
   readonly context: RouterContext
-  /** Signed in: the account pages lead up to the account's Settings, else to the Profile. */
   readonly signedIn: boolean
-  /** A laptop, where Settings sits at the sidebar's foot and is a place of its own. */
   readonly wide: boolean
 }
 
-/** A route's parent: where Back goes from it, or null for a place. */
 type Parent = (from: UpFrom) => Up | null | Promise<Up | null>
 
-/** The routes Back can be on: every route but the root and the two layouts. */
 type ScreenRouteId = Exclude<
   RouteIds<RegisteredRouter['routeTree']>,
   '__root__' | '/shell' | '/full-screen'
 >
 
-/** One parent, its params and search checked against the router as a link's are. */
 function up<TOptions>(options: ValidateNavigateOptions<RegisteredRouter, TOptions>): Up
 function up(options: ValidateNavigateOptions): Up {
   return options
@@ -39,7 +29,6 @@ const place: Parent = () => null
 const param = (from: UpFrom, name: string) => from.params[name] ?? ''
 const text = (value: unknown) => (typeof value === 'string' ? value : undefined)
 
-/** A song's page, or a study's on Practice: where a piece's Player, editor or Settings go up to. */
 async function pieceHome(from: UpFrom): Promise<Up> {
   const pieceId = param(from, 'pieceId')
   const { entryIn } = await songs()
@@ -48,15 +37,12 @@ async function pieceHome(from: UpFrom): Promise<Up> {
     : up({ to: '/songs/$pieceId', params: { pieceId } })
 }
 
-/** The account pages: up to the account's Settings when signed in, else to the Profile. */
 const accountUp: Parent = ({ signedIn }) =>
   signedIn ? up({ to: '/settings/account' }) : up({ to: '/profile' })
 
 const toPractice: Parent = () => up({ to: '/practice' })
 const toSettings: Parent = () => up({ to: '/settings' })
-/** A page of Settings: up to its list on a phone; on a laptop its sidebar stands beside it (R32). */
 const settingsPage: Parent = ({ wide }) => (wide ? null : up({ to: '/settings' }))
-/** A legal page: up to About, where Settings opens it (R32). */
 const toAbout: Parent = () => up({ to: '/settings/about' })
 const toSongs: Parent = () => up({ to: '/songs' })
 const toLearn: Parent = () => up({ to: '/' })
@@ -75,7 +61,6 @@ const toPattern: Parent = (from) =>
     params: { patternRef: param(from, 'patternRef') },
   })
 const toAccompaniment: Parent = () => up({ to: '/practice/accompaniment' })
-/** A pattern up to the place of Accompaniment's library that lists it. */
 const toPatternPlace: Parent = async (from) => {
   const { patternPlace } = await import('./accompaniment-screens')
   const place = patternPlace(from.context.patterns.getState(), param(from, 'patternRef'))
@@ -88,8 +73,6 @@ const toStudy: Parent = (from) =>
   })
 
 export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
-  // The places: Learn, Songs, Practice, the Profile; on a laptop Settings and Search at the
-  // sidebar's foot too (Search is the palette now: its link opens it over Learn).
   '/shell/': place,
   '/shell/songs': place,
   '/shell/practice': place,
@@ -97,7 +80,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/search': place,
   '/shell/settings': ({ wide }) => (wide ? null : up({ to: '/profile' })),
 
-  // The Profile's and Settings' pages.
   '/shell/profile/streak': () => up({ to: '/profile' }),
   '/shell/profile/badges': () => up({ to: '/profile' }),
   '/shell/profile/badges/$badgeId': () => up({ to: '/profile/badges' }),
@@ -111,7 +93,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/settings/account/email': () => up({ to: '/settings/account' }),
   '/shell/settings/privacy': () => up({ to: '/settings/account' }),
   '/shell/settings/general': settingsPage,
-  '/shell/settings/general/layouts': () => up({ to: '/settings/general' }),
   '/shell/settings/appearance': settingsPage,
   '/shell/settings/select-toolbar': settingsPage,
   '/shell/settings/swipe-actions': settingsPage,
@@ -121,8 +102,7 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/settings/how-to-use': settingsPage,
   '/shell/settings/about': settingsPage,
   '/shell/settings/connect-piano': settingsPage,
-  '/shell/settings/connect-piano/log': () => up({ to: '/settings/connect-piano' }),
-  '/shell/settings/connect-piano/timing': () => up({ to: '/settings/connect-piano' }),
+  '/shell/settings/connect-piano/bluetooth': () => up({ to: '/settings/connect-piano' }),
   '/shell/admin': toSettings,
   '/shell/admin/$section': ({ wide }) => (wide ? null : up({ to: '/admin' })),
   '/shell/admin/groups/$group': () => up({ to: '/admin/$section', params: { section: 'groups' } }),
@@ -134,7 +114,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/account/new-password': accountUp,
   '/shell/auth/callback': accountUp,
 
-  // Songs: a song up to the folder the library keeps it in, its pages up to it.
   '/shell/songs/$pieceId': async (from) => {
     const { folderOf } = await songs()
     const { pieces, library } = from.context
@@ -143,7 +122,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
       ? up({ to: '/songs/folders/$folderId', params: { folderId } })
       : up({ to: '/songs' })
   },
-  // Groups (R30 S6): from Songs; a group and an invite link up to Groups; a shared folder up to its group.
   '/shell/songs/groups': toSongs,
   '/shell/songs/groups/join': () => up({ to: '/songs/groups' }),
   '/shell/songs/groups/$groupId': () => up({ to: '/songs/groups' }),
@@ -166,8 +144,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/songs/shared': toSongs,
   '/shell/songs/public/$itemId': () => up({ to: '/songs', search: { view: 'explore' } }),
 
-  // The Player and the score editor: up to the piece's page; the editor's Settings and a take up
-  // to the editor.
   '/full-screen/play/$pieceId': pieceHome,
   '/full-screen/edit/$pieceId': pieceHome,
   '/shell/edit/$pieceId/takes/$takeId': (from) =>
@@ -182,7 +158,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
       search: readScalesSearch({ root: search.root, kind: search.kind, show: 'chords' }),
     }),
   '/shell/play/chromatic': toPractice,
-  // The Player of a progression: up to its page, the library's where the line is the library's.
   '/shell/play/progression': async ({ search }) => {
     const line = readProgressionsSearch({ p: search.p, key: search.key })
     const { libraryLineId } = await import('./progression-place')
@@ -200,7 +175,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
       to: '/practice/exercises/$exerciseId',
       params: { exerciseId: param(from, 'exerciseId') },
     }),
-  // The Check: up to the explorer its step is done on, the step's panel open, where it was asked.
   '/shell/check': (from) => {
     const { search } = from
     const of = text(search.of) ?? ''
@@ -216,10 +190,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
     return toLearn(from)
   },
 
-  // Learn (canvas 163): a level's page and the Courses up to Learn; a lesson up to its level, a
-  // course's lesson up to the course, the course up to the Courses; Settings and Edit up to what
-  // they set or edit. A lesson read in a course of the learner's goes up to that course; the
-  // learner's own lessons and courses up to their page (canvas 165), and it up to Learn.
   '/shell/levels/$levelId': toLearn,
   '/shell/courses': toLearn,
   '/shell/your-lessons': toLearn,
@@ -251,8 +221,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/courses/$courseId/$lessonId': toCourse,
   '/shell/courses/$courseId/$lessonId/edit': toCourseLesson,
 
-  // Practice: each page and a trainer up to Practice; a pattern up to Accompaniment,
-  // its Edit and Publish up to it; a study and its sections the same.
   '/shell/practice/chords': toPractice,
   '/shell/practice/scales': toPractice,
   '/shell/practice/intervals': toPractice,
@@ -263,7 +231,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
     const place = progressionPlace(param(from, 'progressionId'))
     return up({ to: '/practice/progressions', search: { place } })
   },
-  // An editor's editor: up to the progression's page where the library has it, else the library.
   '/shell/practice/progressions/$progressionId/edit': async (from) => {
     const { progressionPlace } = await import('./progression-place')
     const progressionId = param(from, 'progressionId')
@@ -275,10 +242,9 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/practice/metronome': toPractice,
   '/shell/practice/circle-of-fifths': toPractice,
   '/shell/practice/tuner': toPractice,
-  '/shell/practice/chord-player': toPractice,
+  '/full-screen/practice/chord-player': toPractice,
   '/shell/practice/trainer/$trainerId': toPractice,
   '/shell/practice/exercises': toPractice,
-  // An exercise's page: up to its shelf, where it has one; a scale's or a chord's to Practice.
   '/shell/practice/exercises/$exerciseId': (from) => {
     const id = param(from, 'exerciseId')
     const shelf = isExerciseId(id) ? shelfOf(exerciseOf(id).group) : undefined
@@ -288,7 +254,6 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/practice/accompaniment/patterns/new': toAccompaniment,
   '/shell/practice/accompaniment/patterns/$patternRef': toPatternPlace,
   '/shell/practice/accompaniment/patterns/$patternRef/edit': toPattern,
-  // A study is its method book's course's (R32: Accompaniment lists patterns only).
   '/shell/practice/accompaniment/studies/$pieceId': async (from) => {
     const { studyPlace } = await import('./accompaniment-screens')
     const book = studyPlace(param(from, 'pieceId'))
@@ -299,20 +264,14 @@ export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/practice/accompaniment/studies/$pieceId/sections/$section': toStudy,
 }
 
-/** The route Back is on and what it was opened with. */
 interface UpMatch {
   readonly routeId: string
   readonly params: Readonly<Record<string, string>>
-  /** The route's search as its validator read it. */
   readonly search: object
 }
 
 const isScreen = (id: string): id is ScreenRouteId => id in PARENTS
 
-/**
- * Where Back goes from `match`: its route's parent, or null on a place. A route the table does not
- * know (none: the table names every route) goes up to Learn.
- */
 export function parentOf(
   match: UpMatch,
   learner: Omit<UpFrom, 'params' | 'search'>,

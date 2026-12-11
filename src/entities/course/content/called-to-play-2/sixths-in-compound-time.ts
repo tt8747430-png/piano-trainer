@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play, level 2, lesson 7, «Сексты (6th)»: sixths in 6/8 and in 12/8. */
 const sixthsInCompoundTime: Lesson = {
   id: 'sixths-in-compound-time',
   title: { en: 'Sixths in 6/8 and 12/8', ru: 'Сексты в 6/8 и 12/8' },

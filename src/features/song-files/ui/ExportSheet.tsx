@@ -7,11 +7,6 @@ import { RowButton, Sheet, SheetContent, type Paint } from '@/shared/ui'
 import { useSongExport } from './use-song-export'
 import type { ScoreFormat } from '../model/export-music-xml'
 
-/**
- * The ways out of a piece of music: its score as MusicXML or MuseScore's file (a piece's alone), its music as played as
- * MIDI, timed to its recording where one plays along. Its link is the screen's own Share link, never
- * a row here (R31-S): one way to each action.
- */
 export type ExportFiles = {
   readonly score?: ((format?: ScoreFormat) => void) | undefined
   readonly midi: () => void
@@ -26,11 +21,6 @@ type Row = {
   onSelect: () => void
 }
 
-/**
- * The rows of Export… (ADR 0107), each named for its file: a row chosen does its work, then `onDone`.
- * In a sheet as every screen opens it (a song's page, its library row, the Player's and the editor's
- * More; Noji's Export deck, MuseScore's Export), or as a page inside a song's Settings' window.
- */
 export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () => void }) {
   const { t } = useTranslation('songs')
   const rows: Row[] = [
@@ -97,9 +87,6 @@ export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () =
   )
 }
 
-/**
- * Export… as a sheet, the music's ways out under `subject`, its name, null while it is shut.
- */
 export function ExportSheet({
   subject,
   files,
@@ -121,15 +108,10 @@ export function ExportSheet({
   )
 }
 
-/** Export…'s rows for a song of the library, as a page inside its Settings' window. */
 export function SongExportRows({ piece, onDone }: { piece: Piece; onDone: () => void }) {
   return <ExportRows files={useSongExport(piece)} onDone={onDone} />
 }
 
-/**
- * Export… for a song of the library: its own files, under its title (`piece` null: shut). The last
- * song stays behind the sheet while it closes, so it slides away as it came.
- */
 export function SongExportSheet({
   piece,
   onOpenChange,

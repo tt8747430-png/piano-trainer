@@ -8,7 +8,6 @@ import {
   type OwnLessonsStore,
 } from '@/entities/own-lessons'
 
-/** New course (R30-5): an empty course of this name, last in Your courses; null where none is made. */
 export function createOwnCourse(store: OwnLessonsStore, name: string): OwnCourseId | null {
   const kept = ownName(name)
   const { courses, nextCourse } = store.getState()

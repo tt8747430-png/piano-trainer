@@ -1,7 +1,5 @@
-/** Starts a clock that calls `onTick` every so often; returns what stops it. */
 export type Ticker = (onTick: () => void) => () => void
 
-/** The page's own timer, every `ms`: a hidden tab may slow it to once a second. */
 export const pageTicker =
   (ms: number): Ticker =>
   (onTick) => {
@@ -9,7 +7,6 @@ export const pageTicker =
     return () => clearInterval(timer)
   }
 
-/** A timer in a Worker, every `ms`: a hidden tab slows a page's timers, never a worker's. */
 export const workerTicker =
   (ms: number): Ticker =>
   (onTick) => {
@@ -24,9 +21,5 @@ export const workerTicker =
     }
   }
 
-/**
- * The clock music is scheduled by, every `ms`: a worker's, so a transport keeps time in a hidden tab;
- * the page's where there are no workers (a test's document).
- */
 export const steadyTicker = (ms: number): Ticker =>
   typeof Worker === 'function' ? workerTicker(ms) : pageTicker(ms)

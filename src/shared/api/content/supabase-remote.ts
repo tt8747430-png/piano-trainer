@@ -4,11 +4,9 @@ import type { ContentItem } from './cache'
 import { isContentKind } from './port'
 import type { ContentRemote } from './updates'
 
-/** A row's content kind, or none: the database holds kinds this app does not read yet. */
 const ofKnownKind = <R extends { kind: string }>(row: R): row is R & Pick<ContentItem, 'kind'> =>
   isContentKind(row.kind)
 
-/** What the project publishes to this learner (ADR 0116): row-level security picks the rows. */
 export function createSupabaseContentRemote(
   backend: Backend,
   { online }: NetOptions = {},

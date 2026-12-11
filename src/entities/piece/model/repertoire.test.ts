@@ -58,7 +58,6 @@ describe('repertoire', () => {
     expect(version).not.toHaveProperty('titleEn')
     expect(entryTitles(version, 'en')).toEqual({ primary: 'Thanks' })
     expect(entryTitles(version, 'ru')).toEqual({ primary: 'Thanks' })
-    // Its music alone changed, the catalog's titles stay.
     expect(repertoire({ versions: { bz1: VERSION }, songs: [] }).piece('bz1')).toMatchObject({
       title: 'Боже, спасибо',
       titleEn: 'Thank you, God',

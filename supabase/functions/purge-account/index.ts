@@ -1,7 +1,6 @@
 import { createClient, type SupabaseClient } from 'jsr:@supabase/supabase-js@2'
 import { secretKey, sentSecretKey } from '../_shared/secret-keys.ts'
 
-// Every table that holds a learner's documents (supabase/migrations), and every bucket keyed by them.
 const MIRROR_TABLES = [
   'profiles',
   'settings',

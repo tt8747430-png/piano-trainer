@@ -9,15 +9,11 @@ import {
 } from '@/shared/lib/music'
 import type { ChordItem } from '../draw'
 
-// The chords ladder (The Ultimate Piano's): sixteen levels from C's three main chords
-// to diminished and augmented on every root.
-
 const C = note('C')
 const G = note('G')
 const F = note('F')
 const A = note('A')
 
-/** A key's chords on these degrees, as its scale stacks them (3 notes a triad, 4 a 7th). */
 const ofKey = (
   root: SpelledNote,
   kind: ScaleKind,
@@ -28,14 +24,12 @@ const ofKey = (
 const ALL = [0, 1, 2, 3, 4, 5, 6] as const
 const MAIN = [0, 3, 4] as const
 
-/** Chords in each of these inversions (null: any voicing). */
 const inInversions = (
   chords: readonly Omit<ChordItem, 'inversion'>[],
   inversions: readonly (number | null)[],
 ): ChordItem[] =>
   chords.flatMap((chord) => inversions.map((inversion) => ({ ...chord, inversion })))
 
-/** These qualities on all twelve roots, each spelled as its chord spells it. */
 const onEveryRoot = (qualities: readonly ChordQuality[]): Omit<ChordItem, 'inversion'>[] =>
   qualities.flatMap((quality) =>
     PITCH_CLASSES.map((pc) => ({ root: qualityRootSpelling(pc, quality), quality })),
@@ -64,7 +58,6 @@ export const CHORD_LEVELS = [
 ] as const
 type ChordLevel = (typeof CHORD_LEVELS)[number]
 
-/** Each level's chords. */
 export function chordLevel(level: ChordLevel): ChordItem[] {
   switch (level) {
     case 'c-main':
@@ -80,7 +73,6 @@ export function chordLevel(level: ChordLevel): ChordItem[] {
     case 'c-sevenths':
       return inInversions(ofKey(C, 'major', ALL, 4), ANY)
     case 'a-minor-main':
-      // i, iv and the dominant 7th from harmonic minor.
       return inInversions([...ofKey(A, 'natural', [0, 3], 3), ...ofKey(A, 'harmonic', [4], 4)], ANY)
     case 'a-minor-all':
       return inInversions(ofKey(A, 'harmonic', ALL, 3), ANY)

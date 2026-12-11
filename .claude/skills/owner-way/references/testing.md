@@ -5,17 +5,10 @@ learner sees. Passing tests say nothing about a clipped title.
 
 ## The ladder
 
-| When                              | Run                                                                          |
-| --------------------------------- | ---------------------------------------------------------------------------- |
-| Each code change                  | a failing test first; then `npm run typecheck && npm run lint`               |
-| Each task                         | `npm run test:related -- <files>`, or `npm run test:changed`                 |
-| Each screen changed               | Pass 1 and Pass 2 below                                                      |
-| Startup, routing, PWA, config     | `npm run build`, then `npm run preview`                                      |
-| Before pushing to `main`          | the full `npm run test` once, then `npm run build`; `npm run e2e` for a flow |
-
-**In a loop, or when the owner says so** (`SKILL.md`, Loops and refactors): the first two rows and the last are not
-run; the screen passes run in full; the build runs once at the end of a big feature, fixing only what breaks it; `main`
-only when the owner asks.
+`CLAUDE.md`'s "Verify before claiming done" sets the steps and what a loop leaves out (SKILL.md, Loops and refactors).
+Beside them: a failing test before each code change; `npm run build` then `npm run preview` after touching startup,
+routing, the PWA or config; `npm run e2e` before `main` for a changed flow; Pass 1 and Pass 2 below for every screen,
+in a loop too.
 
 A command over 10 seconds runs in the background. Never run two suites at once. Never `pgrep -f` or `pkill -f` a pattern your own command holds. Give a long command a limit
 of about twice what it needs. A test that fails only under load is made robust, and you say so.
@@ -55,25 +48,35 @@ VITE_SUPABASE_URL=http://localhost:54321 VITE_SUPABASE_PUBLISHABLE_KEY=local-che
 node .claude/skills/owner-way/scripts/shots.mjs http://localhost:5191 <scratchpad>/shots /practice/metronome /songs
 ```
 
-It shoots each step at all six sizes, both themes and in English (12 shots a step) as a returning learner. The phones run
+It shoots each step at all eight sizes, both themes and in English (16 shots a step) as a returning learner, four
+browser contexts at once (`JOBS`, capped at the machine's cores), and writes `report.json` beside the shots (each
+problem, a count by kind, the seconds it took). The phones run
 as the installed app: the status bar and the home indicator are emulated as safe-area insets (59 and 34 on a 393×852), and
 `navigator.standalone` is true. It waits for a score to be engraved before shooting. A step can act first:
-`"/play/hot-cross-buns >> click=Version >> scroll"` taps by accessible name and then shoots the top, the middle and the end; `type=<text>` types into the field focused (a New sheet's name); `click=<en>|<ru>` names the control in each language; `slide=<0 to 1>` drags the first slider from its middle to that part of its width (the Piano sheet's Range strip).
+`"/play/hot-cross-buns >> click=Version >> scroll"` taps by accessible name (a button, link, tab, radio, menu item, option, switch or checkbox), waits for the screen to settle, and then shoots the top, the middle and the end; `hover=<name>` points at it instead (a tooltip, a row's hover acts); `press=<key>` presses a key (`press=Escape`, `press=Shift+?`); `type=<text>` types into the field focused (a New sheet's name); `click=<en>|<ru>` names the control in each language; `slide=<0 to 1>` drags the first slider from its middle to that part of its width (the Piano sheet's Range strip); `wait=<ms>` waits. Running it with no arguments prints them all.
 `inspect.js` checks every shot and prints a `PROBLEM` line for:
 - text cut with no ellipsis (`CUT`);
 - two controls or texts drawn over each other (`OVERLAP`);
 - a fixed or sticky layer over text that isn't its own (`COVERED`), never a popover, menu or tooltip a step opened;
-- a band of the page left bare beside an open dialog (`UNCOVERED`), never beside a popover, which keeps no backdrop;
+- a band of the page left bare beside an open dialog (`UNCOVERED`), never beside a popover or a toast (a non-modal
+  dialog), which keep no backdrop; a toast, passing, is not `COVERED`'s layer either;
 - a target under 44px on a touch screen (`SMALL`), measured to its reach (an ⓘ drawn 20px reaches 44px by its `::before`);
+- a layer a step opened (a menu, the + dial, a sheet) is the step's own, never `COVERED`'s: every floating layer on the
+  screen before the first act is marked with its size and parts, and only those still unchanged are checked (the +
+  dial opens inside the tab bar's fixed layer, which keeps its size but gains the menu);
 - a page wider than its screen, or a page error.
 
 **A page is shot only once fully loaded** (the owner's rule): every capture, the app's and a reference site's, waits on
-`scripts/settle.mjs` (load, network quiet, fonts, images, no busy region or spinner, a still layout) and reports a
+`.claude/skills/owner-way/scripts/settle.mjs` (load, network quiet, fonts, images, no busy region or spinner, a still layout) and reports a
 part that never settles instead of shooting past it. **Nothing that only greets or interrupts is shot** (the owner's
 rule): `clearOnboarding` dismisses a sign-in or sign-up prompt, product tours and cookie or newsletter
 banners by their gentlest way out as each page loads, before any act (so a sheet a step opens is kept), and reports what it dismissed. It presses Escape only for a layer left open with no way out: on a bare screen Escape is the screen's own key, and the Player closes on it. `ONBOARDING=1` keeps them, only when
 the check is of them or the owner asks. The harness also seeds a returning learner from the served app's own settings
 version, so run it from the checkout that serves the app.
+
+`SIZES` takes names, the short names `lines.mjs` uses (`phone`, `mac`) or groups (`phones`, `tablets`, `laptops`,
+`quick` for the phone and the Mac); `REDUCED=1` shoots under reduced motion. The sizes, the launch and the seeded
+learner live once in `scripts/browser.mjs`, which every script here and `lines.mjs` share.
 
 `SEED=<file.json>` starts the learner with saved stores (`{ "pt-own-lessons": "…" }`, made once through the app's own screens and read from its storage), for a screen that lists what the learner made. `SIZES`, `THEMES` and `LANGUAGES` narrow it while iterating; a pass is the whole matrix. The Claude-in-Chrome tab is no substitute: it reports as hidden,
 so lazy staves stay blank and sheets never finish opening.
@@ -109,7 +112,9 @@ last pass found nothing. A quick request, a late hour or a green suite changes n
 
 ## The shots a pass must include
 
-The owner's phone found what a shot of a page at its top never shows (`.scratch/r30/plan/owner-shots-compared.md`):
+The owner's twelve phone shots (2026-11-05) found what a pass had missed: a sticky preview covering what scrolled
+under it, a backdrop stopping short of a sheet, pills over a score that had not yet drawn, Done over the save mark,
+keys left lit after a pedalled score. So a pass includes:
 
 - **Scrolled.** Every screen with more than one screenful, part way and at the end: sticky previews and bars cover what
   scrolls under them.
@@ -144,5 +149,5 @@ Use Playwright's `page` (real Chrome) for what a still image hides:
 ## Reporting a pass
 
 State it as evidence: "Pass 2: 24 shots each of `/songs` and `/practice/metronome`, 0 problems; tap-through after the key
-picker works; suite 6,249 passed; build clean." Say which part was not run, and why. When the work ends (on "stop"), list what is running and stop what
-is yours by PID; in a loop the report is one line and the next item follows in the same turn.
+picker works; suite 6,249 passed; build clean." Say which part was not run, and why; in a loop it is one line and the
+next item follows (SKILL.md, Reporting).

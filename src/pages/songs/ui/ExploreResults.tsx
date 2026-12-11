@@ -12,11 +12,6 @@ import { useExploreFeed } from './use-explore-feed'
 
 type ExploreFeed = ReturnType<typeof useExploreFeed>
 
-/**
- * The count and the order of Explore's songs (the board's EXSORTB): "8 songs", then New ⇅ in the link
- * colour opening New, Most saved and Top rated; on the chips' row's right on a laptop, under them on
- * a phone, never pushed off to the window's far edge.
- */
 export function ExploreSort({
   home,
   feed,
@@ -26,7 +21,6 @@ export function ExploreSort({
   home: SongsHome
   feed: ExploreFeed
   onSort: (sort: PublicSort) => void
-  /** The count beside it: a laptop's is in the place's bar. */
   counted?: boolean
 }) {
   const { t } = useTranslation('songs')
@@ -55,12 +49,6 @@ export function ExploreSort({
   )
 }
 
-/**
- * Explore's feed (the Explore board): a picture card per item, two across on a phone and as many as
- * fit from 16rem on a laptop; one person's alone where People opened them (`by`). People lists who
- * publishes. While asked, its grey rows in the loaded shape; a search with no match says so, with Clear; nothing
- * published, how to publish.
- */
 export function ExploreResults({
   home,
   feed,
@@ -75,7 +63,6 @@ export function ExploreResults({
   const { browse, retry, entries } = feed
   const patterns = home.kind !== 'people' && home.cat === 'patterns'
   const query = home.q.trim()
-  // The table's head, the same over the rows and over their grey shapes while Explore is asked.
   const head = (
     <div role="row" className={`${EXPLORE_COLUMNS} h-10 border-b border-border`}>
       {(['title', 'composer', 'type', 'sharedBy', 'saves'] as const).map((column) => (
@@ -108,7 +95,6 @@ export function ExploreResults({
       ) : entries.length === 0 ? (
         <ExploreEmpty />
       ) : laptop ? (
-        // All songs' table (2026-11-17: "the pages change to much from the all songs to explore").
         <div
           role="table"
           aria-label={t('explore.views.explore')}
@@ -120,7 +106,6 @@ export function ExploreResults({
           ))}
         </div>
       ) : (
-        // One card holding the rows, the hairline from the title's edge (84: 12, the 56 tile, 16).
         <ul
           aria-label={t('explore.views.explore')}
           className="card flex flex-col overflow-hidden [&>li+li]:relative [&>li+li]:before:absolute [&>li+li]:before:top-0 [&>li+li]:before:right-0 [&>li+li]:before:left-21 [&>li+li]:before:h-px [&>li+li]:before:bg-border [&>li+li]:before:content-['']"

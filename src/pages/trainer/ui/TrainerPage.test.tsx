@@ -3,14 +3,12 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 
-/** The keys of a main chord of C, as the board names them. */
 const MAIN_CHORDS: Readonly<Record<string, readonly string[]>> = {
   C: ['C4', 'E4', 'G4'],
   F: ['F4', 'A4', 'C5'],
   G: ['G4', 'B4', 'D5'],
 }
 
-/** The keys of a degrees round's key, from its tonic up. */
 const DEGREES: Readonly<Record<string, readonly string[]>> = {
   'C major': ['C4', 'D4', 'E4', 'F4', 'G4', 'A4', 'B4'],
   'G major': ['G4', 'A4', 'B4', 'C5', 'D5', 'E5', 'F sharp 5'],
@@ -19,7 +17,6 @@ const DEGREES: Readonly<Record<string, readonly string[]>> = {
 
 const keyboard = () => screen.getByRole('group', { name: 'Keyboard' })
 
-/** Opens a trainer at its setup and starts a run. */
 async function start(path: string) {
   const app = await renderApp(path)
   await userEvent.setup().click(await screen.findByRole('button', { name: 'Start' }))
@@ -37,7 +34,6 @@ describe('A trainer', () => {
     )
     expect(screen.getByRole('radio', { name: '10' })).toBeChecked()
     expect(screen.getByRole('combobox', { name: /^Time limit/ })).toHaveTextContent('Off')
-    // How the drill asks is in the bar's ⓘ, never a line on the setup.
     expect(screen.queryByRole('complementary')).not.toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'About Chords' }))
     expect(await screen.findByRole('dialog', { name: 'Chords' })).toHaveTextContent(
@@ -179,7 +175,6 @@ describe('A trainer', () => {
         name: /^In [A-G].* minor: which cadence do you hear\?$/,
       }),
     ).toBeInTheDocument()
-    // The tonic, then the cadence's two chords: four voices each.
     expect(audio.played[0]?.sounds).toHaveLength(12)
     const answers = screen.getByRole('group', { name: 'Answers' })
     expect(within(answers).getAllByRole('button').length).toBe(4)
@@ -211,7 +206,6 @@ describe('A trainer', () => {
     expect(router.state.location.search).toMatchObject({ limit: 10 })
     await user.click(screen.getByRole('button', { name: 'Start' }))
     expect(screen.getByText(/^Round: 1 · 0 right/)).toBeInTheDocument()
-    // The time left, ringed beside the tally.
     expect(screen.getByText('Time left')).toBeInTheDocument()
   })
 
@@ -240,7 +234,6 @@ describe('A trainer', () => {
     const chords = await screen.findByRole('button', { name: /^Chord qualities/ })
     expect(chords).toHaveTextContent('2 of 46')
     await user.click(chords)
-    // What is included, and why: the recommended set, until the learner changes it (R32).
     const qualities = await screen.findByRole('dialog', { name: 'Chord qualities' })
     expect(within(qualities).getByText(/^2 of 46 included · Recommended set$/)).toBeInTheDocument()
     expect(within(qualities).getByRole('checkbox', { name: 'Minor triad' })).toHaveTextContent('Cm')
@@ -294,7 +287,6 @@ describe('A trainer', () => {
     await screen.findByRole('heading', { level: 1, name: 'Chords' })
     expect(first.router.state.location.search).toEqual({})
     first.unmount()
-    // Reading notes has no Custom: it leaves the URL, the rounds kept.
     const notes = await renderApp('/practice/trainer/key-signatures?level=custom&rounds=20')
     await screen.findByRole('heading', { level: 1, name: 'Key signatures' })
     expect(notes.router.state.location.search).toEqual({ rounds: 20 })

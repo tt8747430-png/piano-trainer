@@ -10,15 +10,8 @@ import { GroupLink, GroupRows } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { useEntryFace } from '@/widgets/piece-list'
 
-/** The songs shown until the learner asks for all, as Search shows a group's. */
 const FIRST_ROWS = 8
 
-/**
- * The songs a line of numerals (as a URL holds it) is heard in (ADR 0112, Chordify's "songs using
- * it"), each in its own key, wherever it is written in a key of `minor`'s mode, the learner's own
- * songs after the catalog's: the board's SONGS62, a 14px heading over one card of rows, each the
- * song's name and the bars it is heard in; none for a line of one chord, or one no song uses.
- */
 export function ProgressionSongs({
   line,
   minor,
@@ -26,7 +19,6 @@ export function ProgressionSongs({
 }: {
   line: string
   minor: boolean
-  /** Read in a mode: heard only where it comes back round (`heardLine`). */
   modal: boolean
 }) {
   const { t } = useTranslation('practice')
@@ -62,7 +54,6 @@ export function ProgressionSongs({
   )
 }
 
-/** A song's row: its name and the bars it is first heard in; it opens the Player there, looped. */
 function SongRow({ piece, place }: { piece: Piece; place: SongPlace }) {
   const { t } = useTranslation('piece')
   const { face } = useEntryFace(piece)

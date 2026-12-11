@@ -5,11 +5,6 @@ import { useGroups } from '@/shared/lib/groups'
 import { MakeSheet, NameField, Problem } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/**
- * New group (R30 S6, the canvas's NEWNAME): its name, Cancel in its header, one Create at the foot; a
- * centred dialog on a laptop (`MakeSheet`). Made on the server (a group is shared), so it waits for
- * the answer and says what went wrong. Each opening starts empty.
- */
 export function NewGroupSheet({
   open,
   onOpenChange,

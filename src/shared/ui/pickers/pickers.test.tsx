@@ -58,7 +58,6 @@ describe('NotePicker', () => {
     render(<NotePicker label="Root" value={note('D')} onChange={onChange} />)
     await user.click(screen.getByRole('button', { name: 'Root: D' }))
     const octave = await screen.findByRole('radiogroup', { name: 'Root' })
-    // Seventeen spellings, none an impossible one: no E♯, F♭, B♯ or C♭.
     expect(names(octave)).toEqual([
       'C',
       'C♯',
@@ -102,7 +101,6 @@ describe('KeyPicker', () => {
     const grid = await screen.findByRole('group', { name: 'Key' })
     const cells = within(grid).getAllByRole('button')
     expect(cells).toHaveLength(15)
-    // C/Am first in the reading order, then the sharps, then the flats; one name per key.
     expect(cells[0]).toHaveAccessibleName('C major / A minor')
     expect(cells[0]).toHaveAttribute('aria-pressed', 'true')
     expect(cells[0]).toHaveTextContent('C / Am')
@@ -177,7 +175,6 @@ describe('MenuPicker', () => {
       'aria-selected',
       'true',
     )
-    // What cannot be chosen here is not offered.
     expect(within(list).queryByRole('option', { name: 'Power' })).not.toBeInTheDocument()
     await user.keyboard('{ArrowDown}{Enter}')
     expect(onChange).toHaveBeenLastCalledWith('min')

@@ -2,7 +2,6 @@ import type { LocaleResources } from '../../types'
 
 export const songs: LocaleResources['songs'] = {
   title: 'Песни',
-  // Songs' bar: its ··· (the Songs board's MOREMENU), the strip of ways to make a song, what the search found.
   more: 'Ещё: песни',
   menu: {
     archive_one: 'Архив · {{count}}',
@@ -250,8 +249,6 @@ export const songs: LocaleResources['songs'] = {
     more: 'Ещё',
     start: 'Выбрать',
     done: 'Готово',
-    all: 'Выбрать все',
-    none: 'Снять выбор',
     count: 'Выбрано: {{count}}',
     cancel: 'Отмена',
     toggle: 'Выбрать: {{name}}',
@@ -305,7 +302,6 @@ export const songs: LocaleResources['songs'] = {
     archived: 'В архиве',
     deleted: 'Удалено',
   },
-  // Архив и корзина в режиме выбора: действие над выбранным или над всем.
   shelf: {
     selectTitle: 'Выберите песни',
     itemCount_one: '{{count}} элемент',
@@ -333,7 +329,6 @@ export const songs: LocaleResources['songs'] = {
         'Песни и плейлисты, отправленные в архив, ждут здесь: их можно восстановить в любой момент.',
     },
   },
-  // Корзина (R34): удалённые песни ученика, исчезают насовсем, когда корзину очищают.
   trash: {
     title: 'Корзина',
     search: 'Поиск в корзине',
@@ -360,11 +355,9 @@ export const songs: LocaleResources['songs'] = {
         'Удалённые песни ждут здесь, пока вы не очистите корзину. Восстановите песню, чтобы вернуть её на место.',
     },
   },
-  // Откуда в панели «Песен» открываются архив и корзина.
   new: 'Создать',
   newSong: 'Новая песня',
   recordSong: 'Записать',
-  // Запись (R72): песня создаётся сразу, и в неё записывают.
   recording: {
     title: 'Запись',
     name: 'Запись',
@@ -395,9 +388,6 @@ export const songs: LocaleResources['songs'] = {
   },
   setup: {
     piano: 'Фортепиано',
-    fewer: 'На один меньше: {{staff}}',
-    more: 'Ещё один: {{staff}}',
-    count: '{{staff}}: {{count}}',
   },
   public: {
     reportSong: 'Пожаловаться на песню',
@@ -451,7 +441,6 @@ export const songs: LocaleResources['songs'] = {
     reported: 'Спасибо: жалоба отправлена.',
     signInToReport: 'Войдите, чтобы пожаловаться на песню.',
     signIn: 'Войти',
-    // Публикация (R72, форма Flat «как вас найдут»).
     yours: 'Ваша песня',
     findable: 'Насколько легко её найти',
     findableCount: '{{filled}} из {{of}}',
@@ -501,7 +490,6 @@ export const songs: LocaleResources['songs'] = {
     publishLimit: 'За этот час вы опубликовали много. Попробуйте позже.',
     publishFailed: 'Не получилось. Попробуйте чуть позже.',
   },
-  // Обзор (B3, D1): что опубликовали ученики, второй вид «Песен».
   explore: {
     views: { label: 'Мои песни или обзор', mine: 'Мои песни', explore: 'Обзор' },
     search: 'Искать песни и людей',
@@ -589,6 +577,10 @@ export const songs: LocaleResources['songs'] = {
     mscz: 'MuseScore (.mscz)',
     midi: 'MIDI',
     midiAligned: 'MIDI по записи',
+    saidMusicXml: 'Сохранено в MusicXML',
+    saidMxl: 'Сохранено в сжатый MusicXML',
+    saidMscz: 'Сохранено в MuseScore',
+    saidMidi: 'Сохранено в MIDI',
   },
   import: {
     action: 'Импорт',

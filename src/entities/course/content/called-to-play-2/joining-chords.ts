@@ -3,7 +3,6 @@ import type { Lesson } from '@/entities/lesson'
 
 const C_MINOR = { tonic: note('C'), minor: true }
 
-/** Called to Play, level 2, lesson 8, «Соединение аккордов»: I, IV and V joined by their nearest notes, from three positions. */
 const joiningChords: Lesson = {
   id: 'joining-chords',
   title: { en: 'Joining chords', ru: 'Соединение аккордов' },

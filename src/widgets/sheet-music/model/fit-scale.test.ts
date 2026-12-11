@@ -25,9 +25,7 @@ describe('fitScale', () => {
 
 describe('fitScale, with the music’s own bars', () => {
   it('grows on a narrow tall screen as far as two of its bars still show', () => {
-    // A phone upright: two bars of 100px fit 390px at 1.95, past the bound.
     expect(fitScale({ width: 390, height: 600 }, 210, 100)).toBe(SHEET_SCALE.max)
-    // Bars of 150px: two fit at 1.3.
     expect(fitScale({ width: 390, height: 600 }, 210, 150)).toBe(1.3)
   })
 
@@ -39,7 +37,6 @@ describe('fitScale, with the music’s own bars', () => {
 
 describe('systemFit', () => {
   it('draws a line down a short sheet small enough to show its system whole, its labels over it', () => {
-    // A phone on its side: 178px of sheet, the chord row 44px, a grand staff 202 at its own size.
     const fit = systemFit({ room: 178, natural: 202, labels: 44 })
     expect(fit).toBeLessThan(1)
     expect(44 + 202 * fit).toBeCloseTo(178)
@@ -57,12 +54,9 @@ describe('systemFit', () => {
 })
 
 describe('fitScale on a phone on its side (the Player’s line across over its keys)', () => {
-  // The labels' row drawn with the staff, as `labelRow` draws it: 44px at full size, never under 31.
   const row = (scale: number) => Math.round(44 * Math.max(0.7, Math.min(1, scale)))
 
   it('draws the whole system of a busy line in the room over the keys, its labels over it', () => {
-    // 852 by 393: 154px under the title; a grand staff whose notes go two ledger lines under the
-    // bass, 265px at its own size.
     const scale = fitScale({ width: 804, height: 154 }, 265, 300, row)
     expect(scale).toBeLessThan(0.5)
     expect(row(scale) + 265 * scale).toBeLessThanOrEqual(154)
@@ -88,9 +82,7 @@ describe('engravedHeight', () => {
   })
 
   it('leaves out a staff under the ones read, keeping the room the engraving has under its lowest', () => {
-    // The right hand practised alone: the bass staff, 50px under the treble's foot, may leave the room.
     expect(engravedHeight(engraving, ['treble', 'bass'], ['treble'], 0.5)).toBe(200)
-    // A staff over the ones read is kept: the one read is under it.
     expect(engravedHeight(engraving, ['treble', 'bass'], ['bass'], 0.5)).toBe(300)
   })
 

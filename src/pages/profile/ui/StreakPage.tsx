@@ -15,12 +15,6 @@ import { cn } from '@/shared/lib'
 import { BackButton, GroupRow, GroupRows, InfoTip, ScreenHeader } from '@/shared/ui'
 import { PracticeCalendar, useToday } from '@/widgets/practice-days'
 
-/**
- * Streak (B1, memory-palaces'; its board P9_STREAK): the flame in its round wash beside the day
- * streak and what keeps it, the month's calendar (‹ › to the months before; practised days filled,
- * today ringed, a day rested ringed in the day's paint), then the longest streak, the days practised
- * this month and the rest days kept, each earned by seven days in a row (two at most), as value rows.
- */
 export function StreakPage() {
   const { t } = useTranslation('account')
   const days = useProgress(selectDays)
@@ -30,7 +24,6 @@ export function StreakPage() {
   const record = useMemo(() => practiceRecord(progress), [progress])
   const thisMonth = days.filter((day) => day.slice(0, 7) === today.slice(0, 7)).length
   const figures = useProfileFigures()
-  // The streak badge's next tier, the true next step today's practice leads to.
   const badge = badgesOf(figures).find((each) => each.id === 'streak')
   const toward = badge?.next ? Math.max(1, badge.next - run) : null
   const line =

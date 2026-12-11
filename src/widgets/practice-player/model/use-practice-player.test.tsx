@@ -47,7 +47,6 @@ describe('usePracticePlayer', () => {
     act(() => saved.result.current.setClick(true))
     expect(saved.settingsStore.getState().practice.metronome).toBe(true)
     expect(saved.setView).not.toHaveBeenCalled()
-    // A change in time opens with the click on for its visit (ADR 0111): the saved one untouched.
     const visit = renderPlayer({ click: true })
     expect(visit.result.current.click).toBe(true)
     act(() => visit.result.current.setClick(false))

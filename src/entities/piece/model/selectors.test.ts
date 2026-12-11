@@ -94,7 +94,6 @@ describe('piecesPlaying', () => {
     const ids = (pattern: Parameters<typeof piecesPlaying>[0]) =>
       piecesPlaying(pattern).map((piece) => piece.id)
     expect(ids('pop8')).toContain('romashki')
-    // Called to Play's songs play M1 and name the others by method code: `2` is M2.
     expect(ids('M2')).toContain('hgta')
     expect(PIECES.find((piece) => piece.id === 'hgta')?.pattern).toBe('M1')
     expect(piecesPlaying('pop8')).toBe(piecesPlaying('pop8'))

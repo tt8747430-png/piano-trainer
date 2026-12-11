@@ -1,14 +1,9 @@
-// A small XML reader and writer: what a MusicXML file needs, with no DOM, so it reads the same in
-// a test as in the browser.
-
-/** An element: its name, its attributes and what it holds, elements and text in order. */
 export interface XmlElement {
   readonly name: string
   readonly attrs: Readonly<Record<string, string>>
   readonly children: readonly (XmlElement | string)[]
 }
 
-/** Text that is no XML: the file broken, or another kind of file. */
 export class XmlError extends Error {
   override readonly name = 'XmlError'
 }
@@ -21,7 +16,6 @@ const NAMED: Readonly<Record<string, string>> = {
   apos: "'",
 }
 
-/** Text with its entities read: `&amp;` as &, `&#233;` as é. */
 function unescape(text: string): string {
   return text.replace(/&(#x[0-9a-f]+|#\d+|[a-z]+);/gi, (whole, name: string) => {
     if (name.startsWith('#x') || name.startsWith('#X'))
@@ -35,10 +29,6 @@ const NAME = /[A-Za-z_:][-\w.:]*/y
 const SPACE = /\s*/y
 const ATTR = /([A-Za-z_:][-\w.:]*)\s*=\s*("([^"]*)"|'([^']*)')/y
 
-/**
- * An XML document's root element. Comments, processing instructions and the doctype are passed over;
- * CDATA is text. Throws an XmlError where the text is not well formed.
- */
 export function parseXml(text: string): XmlElement {
   let at = 0
   const fail = (what: string): never => {
@@ -49,7 +39,6 @@ export function parseXml(text: string): XmlElement {
     if (end < 0) fail(`Unclosed ${open}`)
     at = end + close.length
   }
-  /** Passes over a doctype, its internal subset in brackets included. */
   const skipDoctype = () => {
     let depth = 0
     for (; at < text.length; at += 1) {
@@ -63,7 +52,6 @@ export function parseXml(text: string): XmlElement {
     }
     fail('Unclosed doctype')
   }
-  /** Passes over what may stand between elements: comments, instructions, the doctype. */
   const skipMisc = (): boolean => {
     if (text.startsWith('<!--', at)) skip('<!--', '-->')
     else if (text.startsWith('<?', at)) skip('<?', '?>')
@@ -84,7 +72,7 @@ export function parseXml(text: string): XmlElement {
     at = SPACE.lastIndex
   }
   const element = (): XmlElement => {
-    at += 1 // <
+    at += 1
     const tag = name()
     const attrs: Record<string, string> = {}
     for (;;) {
@@ -132,7 +120,6 @@ export function parseXml(text: string): XmlElement {
       }
     }
   }
-  // A byte-order mark, then what may come before the root.
   if (text.charCodeAt(0) === 0xfeff) at = 1
   for (;;) {
     space()
@@ -142,24 +129,20 @@ export function parseXml(text: string): XmlElement {
   return element()
 }
 
-/** An element's children of a name, in order. */
 export const childrenOf = (element: XmlElement, name: string): XmlElement[] =>
   element.children.filter(
     (child): child is XmlElement => typeof child !== 'string' && child.name === name,
   )
 
-/** An element's first child of a name. */
 export const childOf = (element: XmlElement, name: string): XmlElement | undefined =>
   childrenOf(element, name)[0]
 
-/** Every element a path of names reaches: `childAt(score, 'work', 'work-title')`. */
 export function childAt(element: XmlElement, ...path: string[]): XmlElement | undefined {
   let at: XmlElement | undefined = element
   for (const name of path) at = at && childOf(at, name)
   return at
 }
 
-/** An element's text, its own and its children's, trimmed. */
 export const textOf = (element: XmlElement | undefined): string =>
   element === undefined
     ? ''
@@ -168,13 +151,11 @@ export const textOf = (element: XmlElement | undefined): string =>
         .join('')
         .trim()
 
-/** The text a path of names reaches, or none. */
 export const textAt = (element: XmlElement, ...path: string[]): string | undefined => {
   const found = childAt(element, ...path)
   return found ? textOf(found) : undefined
 }
 
-/** A number a path of names holds, or none. */
 export const numberAt = (element: XmlElement, ...path: string[]): number | undefined => {
   const text = textAt(element, ...path)
   if (text === undefined || text === '') return undefined
@@ -182,7 +163,6 @@ export const numberAt = (element: XmlElement, ...path: string[]): number | undef
   return Number.isFinite(value) ? value : undefined
 }
 
-/** Text as XML writes it, inside an element or an attribute. */
 const escapeXml = (text: string): string =>
   text
     .replace(/&/g, '&amp;')
@@ -191,7 +171,6 @@ const escapeXml = (text: string): string =>
     .replace(/"/g, '&quot;')
     .replace(/'/g, '&apos;')
 
-/** One element as XML: `tag('step', {}, 'C')`, its attributes in order, empty as `<tag/>`. */
 export function tag(
   name: string,
   attrs: Readonly<Record<string, string | number | undefined>> = {},
@@ -205,6 +184,5 @@ export function tag(
   return inside === '' ? `<${name}${written}/>` : `<${name}${written}>${inside}</${name}>`
 }
 
-/** An element holding text alone: `text('step', 'C')`. */
 export const text = (name: string, value: string | number): string =>
   `<${name}>${escapeXml(String(value))}</${name}>`

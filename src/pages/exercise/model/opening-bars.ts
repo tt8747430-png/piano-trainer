@@ -1,11 +1,6 @@
 import type { Performance } from '@/shared/lib/arrangement'
 import type { TimedMusic } from '@/shared/lib/notation'
 
-/**
- * A Performance's bars from `from` up to `to` as music a staff writes, its time starting at the
- * first of them: their bars, notes, chords and pedal, the rest left out. A drill's line, as the board's
- * Exercise prints it: no chord symbol, no staff name and no time signature (A41).
- */
 function barsBetween(performance: Performance, from: number, to: number): TimedMusic {
   const start = performance.bars[from]?.startTick ?? 0
   const end = performance.bars[to]?.startTick ?? performance.totalTicks
@@ -29,16 +24,11 @@ function barsBetween(performance: Performance, from: number, to: number): TimedM
   }
 }
 
-/** One system of an exercise's opening: its music and the number of its first bar. */
 interface OpeningSystem {
   readonly music: TimedMusic
   readonly from: number
 }
 
-/**
- * A Performance's first bars laid in systems (canvas v552, an exercise's page): `count` bars at
- * most, `perSystem` to a system, so the score leads the page at reading size.
- */
 export function openingSystems(
   performance: Performance,
   count: number,

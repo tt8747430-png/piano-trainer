@@ -16,7 +16,6 @@ import {
 
 const names = (tonics: readonly SpelledNote[]) => tonics.map(noteName).join(' ')
 
-/** Every text a lesson shows, in both languages. */
 const textsOf = (lesson: Lesson): string[] =>
   [
     lesson.title,
@@ -83,7 +82,6 @@ describe('the scale fingerings', () => {
     }
     expect(rh(note('F'))).toBe('1-2-3-4-1-2-3-4')
     expect(lh(note('F'))).toBe('5-4-3-2-1-3-2-1')
-    // The kernel's one-octave start: published books often start B♭ on 4 and A♭ on 3 4.
     expect(rh(note('B', -1))).toBe('4-1-2-3-1-2-3-4')
     expect(rh(note('A', -1))).toBe('3-4-1-2-3-1-2-3')
   })
@@ -170,7 +168,6 @@ describe('the arpeggio lessons', () => {
     expect(fingers(note('A', -1), false, 'rh')).toBe('4-1-2-4-1-2-4')
     expect(fingers(note('A', -1), false, 'lh')).toBe('2-1-4-2-1-4-2')
     expect(fingers(note('F', 1), true, 'rh')).toBe('4-1-2-4-1-2-4')
-    // Before the first thumb, each note takes the finger its tone takes an octave up.
     expect(fingers(note('B', -1), true, 'rh')).toBe('2-3-1-2-3-1-2')
   })
 

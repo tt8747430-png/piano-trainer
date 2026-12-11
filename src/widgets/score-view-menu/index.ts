@@ -1,4 +1,5 @@
 export { SheetLayoutTools } from './ui/SheetLayoutTools'
 export { SheetViewFields } from './ui/SheetViewFields'
-export { ViewSection } from './ui/ViewSection'
+export { ViewPanel, ViewSection } from './ui/ViewSection'
 export { PRINTED_PARTS } from './model/score-parts'
+export { OwnLayoutContext, type OwnLayout } from './model/layout-context'

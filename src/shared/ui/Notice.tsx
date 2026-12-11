@@ -2,11 +2,6 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/primitives/button'
 
-/**
- * A notice floating over the screen, as the app says a save went wrong (an alert), as the AppLayers
- * board's Storage full: a crimson wash, its line in 16 bold, a detail in 14 under it where it needs
- * one, then Close and the actions it offers at its foot, in its deep ink.
- */
 export function Notice({
   line,
   detail,
@@ -16,7 +11,6 @@ export function Notice({
   line: string
   detail?: string
   onClose: () => void
-  /** What it offers after Close: a way to put it right. */
   children?: ReactNode
 }) {
   const { t } = useTranslation('common')

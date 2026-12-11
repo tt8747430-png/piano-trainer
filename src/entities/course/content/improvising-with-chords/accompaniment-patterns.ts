@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Improvising with Chords, lesson 1: four ways to play the same chords under a tune. */
 const accompanimentPatterns: Lesson = {
   id: 'accompaniment-patterns',
   title: { en: 'Accompaniment patterns', ru: 'Фактуры аккомпанемента' },

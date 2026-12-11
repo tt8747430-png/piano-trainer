@@ -17,13 +17,6 @@ import { SwingField, type PlayerControl, type ScoreTrack } from '@/widgets/pract
 import { defaultPattern, trackOf } from '@/features/practice'
 import { PlayCards, type ArrangementChoice } from './PlayCards'
 
-/**
- * A piece's own pages of the Player's Settings (A35, R31-P): Staves, each track played, shown and how
- * loud; then, for a chord chart alone, Accompaniment: its chord size (a song's written in degrees,
- * greyed while Simplify plays every chord as its triad, its ⓘ saying so), the pattern and its two
- * hands, and Swing. A score plays its staves as written: nothing of a pattern's is offered it
- * (`controls`), its Swing is on Playback. Its key is the foot's Transpose (ADR 0105).
- */
 export function PieceSetup({
   piece,
   controls,
@@ -40,23 +33,17 @@ export function PieceSetup({
   arrangement,
 }: {
   piece: Piece
-  /** What this kind of music is offered (`controlsFor`). */
   controls: ReadonlySet<PlayerControl>
   choice: PracticeChoice
-  /** What the piece, as it is played, has for its patterns. */
   fit: PatternFit
-  /** Null where the meter cannot swing. */
   swing: SwingFeel | null
-  /** Whether Simplify plays the piece's chords as triads. */
   simple: boolean
   tracks: readonly ScoreTrack[]
   staves: PlayerStaves
   onChange: (change: SetupChange) => void
   onStaves: (id: TrackId, change: Partial<TrackChoice>) => void
-  /** The recording's Sync, where the piece has one. */
   sync?: RecordingSync | undefined
   onSwing: (feel: SwingFeel) => void
-  /** The Arrangement card's choice, where the music has versions. */
   arrangement: ArrangementChoice | null
 }) {
   const { t } = useTranslation(['player', 'music'])
@@ -81,7 +68,6 @@ export function PieceSetup({
       id: 'accompaniment',
       label: t('settingsPage.accompaniment'),
       icon: Music2,
-      // Opened by the Accompaniment card's Pattern, not a row of its own.
       listed: false,
       content: (
         <Accompaniment
@@ -107,7 +93,6 @@ export function PieceSetup({
   )
 }
 
-/** A chord chart's Accompaniment page: its chord size, the pattern and its hands, its Swing. */
 function Accompaniment({
   chordSize,
   choice,

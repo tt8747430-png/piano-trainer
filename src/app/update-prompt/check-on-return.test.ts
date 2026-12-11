@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from 'vitest'
 import { checkOnReturn } from './check-on-return'
 
-/** A page that can be shown or hidden, as the browser shows and hides the app. */
 class Page extends EventTarget {
   visibilityState: DocumentVisibilityState = 'visible'
 
@@ -27,7 +26,6 @@ describe('checkOnReturn', () => {
   it('waits for the next return when the look fails offline', async () => {
     const app = new Page()
     let looks = 0
-    // Not a spy: a spy handles the promise it returns, and the test must see the rejection unhandled.
     const registration = {
       update: () => {
         looks++

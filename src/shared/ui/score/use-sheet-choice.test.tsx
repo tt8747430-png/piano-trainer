@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { stubBox } from '@/shared/test/layout'
 import { HOLD_MS, useSheetChoice, type SheetChoice } from './use-sheet-choice'
 
-/** Three bars side by side, each 100 px wide from x 50, over a line 20 px under its labels. */
 function Bars(choice: SheetChoice) {
   const props = useSheetChoice(choice)
   return (
@@ -33,7 +32,6 @@ const bars = () => {
   return { at, reach, first, second, third }
 }
 
-// jsdom lays nothing out: a test stands in for the point a finger is over, and puts the document back.
 const elementFromPoint = Object.getOwnPropertyDescriptor(document, 'elementFromPoint')
 afterEach(() => {
   vi.useRealTimers()

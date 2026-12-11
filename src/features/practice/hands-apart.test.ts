@@ -5,7 +5,6 @@ import type { Performance } from '@/shared/lib/arrangement'
 import { noteName, PITCH_CLASSES, tonicSpelling } from '@/shared/lib/music'
 import { arrangePiece, ownChoice } from './arrange-piece'
 
-/** Each left-hand note that sounds above a right-hand note sounding with it. */
 function crossings(performance: Performance): string[] {
   const right = performance.notes.filter((n) => n.hand === 'rh')
   return performance.notes
@@ -43,7 +42,6 @@ describe('the hands', () => {
       }
       expect(crossed).toEqual([])
     },
-    // A long piece is hundreds of arrangements: seconds, many more under coverage's instrumenting.
     60_000,
   )
 })

@@ -15,7 +15,6 @@ import {
 
 const B = TICKS_PER_BEAT
 
-/** A tune of four quarters in bar 1, bar 2 silent; the piano written and silent. */
 const sungMusic = {
   key: 'C' as const,
   sections: [{ kind: 'verse' as const, lines: ['C G'] }],
@@ -34,7 +33,6 @@ describe('the words in the editor (ADR 0097)', () => {
     expect(lyricsLayer(piano)).toBe('rh')
     expect(singsHere(piano, 'rh')).toBe(true)
     expect(singsHere(piano, 'lh')).toBe(false)
-    // On the second staff where they are written there; never on a hand hidden.
     const second = draftOf({
       ...sungMusic,
       staves: [...sungMusic.staves, { notes: 'G3/2 G3/2 | r/4' }],
@@ -65,7 +63,6 @@ describe('the words in the editor (ADR 0097)', () => {
 
   it('find where the Lyrics field opens: the tune’s note at a tick, else the next, else the last before (ADR 0096)', () => {
     expect(sungFrom(sung, B)).toBe(B)
-    // From bar 2's rest, with no note after it: the last before.
     expect(sungFrom(sung, 4 * B)).toBe(3 * B)
     const late = draftOf({ ...sungMusic, staves: [{ notes: 'r/4 | C4/4' }] })
     expect(sungFrom(late, 0)).toBe(4 * B)
@@ -99,7 +96,6 @@ describe('the words in the editor (ADR 0097)', () => {
     const held = setSyllable(sung, 0, 0, 'Si__')
     expect(verses(held)).toEqual(['Si__ night,'])
     expect(verses(setSyllable(held, B, 0, 'x'))).toEqual(['Si x ~ night,'])
-    // The last word taken off: the verse ends where its words do.
     expect(verses(setSyllable(sung, 3 * B, 0, ''))).toEqual(['Si-_ lent'])
     expect(verses(setSyllable(sung, 3 * B, 0, '~'))).toEqual(['Si-_ lent'])
     expect(setSyllable(sung, 4 * B, 0, 'x')).toBe(sung)
@@ -109,7 +105,6 @@ describe('the words in the editor (ADR 0097)', () => {
     const second = setSyllable(sung, 2 * B, 1, 'Nacht')
     expect(verseCount(second)).toBe(2)
     expect(writeDraft(second).lyrics).toEqual(['Si-_ lent night,', '~ ~ Nacht'])
-    // Taken back, the verse goes.
     expect(writeDraft(setSyllable(second, 2 * B, 1, '')).lyrics).toEqual(['Si-_ lent night,'])
   })
 

@@ -31,22 +31,14 @@ const listed = (id: string): LibraryProgression => {
   return progression
 }
 
-/** A progression's chords in a key at a chord size, as the Progressions page shows them. */
 const chordsOf = (id: string, key: Key, size: ChordSize): string[] =>
   (parseNumerals(libraryParam(listed(id), key.minor)) ?? []).map((numeral) =>
     chordSymbol(numeralChord(numeral, key, size)),
   )
 
-/** The modes a progression has a line in. */
 const modesOf = (progression: LibraryProgression): boolean[] =>
   [false, true].filter((minor) => progressionMode(progression, minor) === minor)
 
-/**
- * A line's chords as a loop: a chord held once, across the loop's end too, from the rotation that
- * reads first. A major line is played in C and a minor one in A minor, so a loop heard from the
- * relative minor is the same loop; in 7th chords, so a dominant is not its key's major chord (Fly Me
- * to the Moon's C7 after CMaj7).
- */
 function loopOf(progression: LibraryProgression, minor: boolean): string {
   const chords = chordsOf(progression.id, minor ? A_MINOR : C_MAJOR, 'sevenths').filter(
     (chord, at, all) => chord !== all[at - 1],

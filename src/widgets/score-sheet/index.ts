@@ -1,6 +1,7 @@
 export { ScoreSheet } from './ui/ScoreSheet'
 export { useHeadings } from './ui/use-headings'
 export type { SheetField } from './model/field-place'
+export type { SheetMarks } from './ui/MarkTargets'
 export type { EditPrinted, Printed, PrintedSign } from './model/printed'
 export { useLayerName } from './model/use-layer-name'
 export { wholeScore } from './model/whole-score'

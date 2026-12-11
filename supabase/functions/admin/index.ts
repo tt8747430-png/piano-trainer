@@ -1,10 +1,6 @@
 import { createClient } from 'jsr:@supabase/supabase-js@2'
 import { secretKey } from '../_shared/secret-keys.ts'
 
-// The admin's account tools (ADR 0116, round 5): what needs the service role, behind a check of the caller's
-// own role. Every change is written to admin_log. Groups, switches and reports are tables the admin writes
-// directly under row-level security.
-
 const ROLES = ['admin', 'editor', 'learner'] as const
 type Role = (typeof ROLES)[number]
 const PAGE = 50
@@ -83,7 +79,6 @@ Deno.serve(async (request: Request) => {
       return json({ error: 'An admin cannot take away their own role' }, 400)
     const { data: found, error: findError } = await admin.auth.admin.getUserById(userId)
     if (findError || !found.user) return json({ error: 'not_found' }, 404)
-    // The server merges app_metadata key by key: a learner's role is set to null, never left out.
     const { error } = await admin.auth.admin.updateUserById(userId, {
       app_metadata: { ...found.user.app_metadata, role: role === 'learner' ? null : role },
     })

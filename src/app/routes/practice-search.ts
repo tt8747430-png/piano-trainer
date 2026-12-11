@@ -27,7 +27,6 @@ import { noteParam, parseNoteInOctave, PIANO } from '@/shared/lib/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { isHands, routeSearch, type Input, type Raw } from './read-search'
 
-// The Check: the step it checks; none is not found, so nothing is left out of the URL.
 interface CheckSearch {
   readonly of?: StepId
 }
@@ -36,16 +35,13 @@ export function validateCheckSearch(input: Input<CheckSearch>): CheckSearch {
   return { of: isStepId(raw.of) ? raw.of : undefined }
 }
 
-// A trainer: its level, drill and rounds, its time limit, then Custom's choices, each absent for its own.
 const TRAINER_DEFAULTS: TrainerView = { rounds: 10 }
 const list = (raw: unknown) =>
   typeof raw === 'string' && /^[a-zA-Z0-9]+(\.[a-zA-Z0-9]+)*$/.test(raw) ? raw : undefined
-/** Notes as the URL writes them, ASCII `#` and `b` (`C.F#.Bb`). */
 const notes = (raw: unknown) =>
   typeof raw === 'string' && /^[A-G](#|b)?(\.[A-G](#|b)?)*$/.test(raw) ? raw : undefined
 const on = (raw: unknown) => (raw === true ? true : undefined)
 const either = <T>(is: (value: unknown) => value is T, raw: unknown) => (is(raw) ? raw : undefined)
-/** A note with its octave on the piano's keys; one off them is dropped. */
 const noteInOctave = (raw: unknown) => {
   if (typeof raw !== 'string') return undefined
   const key = parseNoteInOctave(raw)?.midi
@@ -74,8 +70,6 @@ export function readTrainerSearch(raw: Raw): TrainerView {
 }
 export const trainerSearch = routeSearch(readTrainerSearch, TRAINER_DEFAULTS)
 
-// An exercise's page (A41): the key, hands, octaves and tempo it is set to start at, each absent for
-// the exercise's own.
 const EXERCISE_PAGE_DEFAULTS: ExercisePageSearch = {}
 function readExercisePageSearch(raw: Raw): ExercisePageSearch {
   const root = readNote(raw.root)
@@ -93,9 +87,6 @@ function readExercisePageSearch(raw: Raw): ExercisePageSearch {
 }
 export const exercisePageSearch = routeSearch(readExercisePageSearch, EXERCISE_PAGE_DEFAULTS)
 
-// A library of Practice's (R30-4: Exercises, Accompaniment, Progressions), as Songs' holds its
-// filters: what is searched, the sort, the place open in its tree, the one level and the one key shown. A place is a
-// word the page reads against its own books; one it does not have shows All.
 const PRACTICE_LIBRARY_DEFAULTS: PracticeLibraryView = {
   q: '',
   sort: 'group',
@@ -124,7 +115,6 @@ export function readPracticeLibrarySearch(raw: Raw): PracticeLibraryView {
     mode: isKeyMode(raw.mode) ? raw.mode : PRACTICE_LIBRARY_DEFAULTS.mode,
   }
 }
-/** What a library remembers between visits: its place and its sort; the search and level are one visit's. */
 export const PRACTICE_LIBRARY_KEPT = [
   'place',
   'sort',
@@ -134,7 +124,6 @@ export const practiceLibrarySearch = routeSearch(
   PRACTICE_LIBRARY_DEFAULTS,
 )
 
-/** The Exercises route: a library's view and the shelf it shows (`book`) (Finger technique by default). */
 interface ExercisesSearch extends PracticeLibraryView {
   readonly book: ExerciseShelf
 }

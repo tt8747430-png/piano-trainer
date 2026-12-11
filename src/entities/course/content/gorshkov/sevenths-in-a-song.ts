@@ -3,7 +3,6 @@ import type { Lesson } from '@/entities/lesson'
 
 const C_MINOR = { tonic: note('C'), minor: true }
 
-/** Gorshkov's lesson 1, its practice sheet «Септаккорды»: 7th chords on «Ромашковые поля», and Exercise 1. */
 const seventhsInASong: Lesson = {
   id: 'sevenths-in-a-song',
   title: { en: 'Seventh chords in a song', ru: 'Септаккорды в песне' },

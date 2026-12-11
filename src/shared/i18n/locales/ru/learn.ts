@@ -20,13 +20,6 @@ export const learn: LocaleResources['learn'] = {
     chords: 'Аккорды и импровизация',
     'method-books': 'Методики',
   },
-  shelfShort: {
-    beginner: 'Для начинающих',
-    intermediate: 'Средний уровень',
-    technique: 'Техника и упражнения',
-    chords: 'Аккорды и импровизация',
-    'method-books': 'Методики',
-  },
   progress: 'Изучено {{learned}} из {{total}}',
   after: 'После {{lessons}}',
   read: 'прочитано {{percent}}%',
@@ -48,8 +41,6 @@ export const learn: LocaleResources['learn'] = {
   knownOne: 'Знаю',
   notKnownYet: 'Пока не знаю',
   days: {
-    keep: 'Позанимайтесь сегодня, чтобы не прервать серию.',
-    done: 'Сегодня вы уже занимались.',
     practised: '{{day}}: занимались',
     missed: '{{day}}: не занимались',
     rested: '{{day}}: день отдыха',
@@ -63,7 +54,6 @@ export const learn: LocaleResources['learn'] = {
     study: 'Этюд',
     song: 'Песня',
   },
-  // Документ над полками курсов (R29 B9), от редактора.
   coursesAbout: 'О курсах',
   coursesLine:
     'Курс за несколько недель учит одному навыку, а в конце — песни для чтения с листа. Уровни идут своим чередом рядом.',
@@ -182,7 +172,6 @@ export const learn: LocaleResources['learn'] = {
     songCount_many: '{{count}} песен',
     songCount_other: '{{count}} песни',
     done: 'Курс пройден',
-    // Документ курса под его шапкой (R29 B9), от редактора.
     about: 'Описание',
     facts: 'О курсе',
   },
@@ -199,14 +188,12 @@ export const learn: LocaleResources['learn'] = {
   done: 'Готово',
   fingers: 'Аппликатура в гаммах',
   example: {
-    // A note's label over its words, as the boards' aside.
     note: 'Заметка',
     over: 'На аккордах «{{piece}}»',
     openInPlayer: 'Открыть в плеере',
     inProgressions: 'Открыть в последовательностях',
   },
   track: {
-    previous: 'Предыдущий урок',
     next: 'Следующий урок',
     toCourseLessons: 'Курс',
     toJourney: 'Вернуться к уровню',
@@ -226,7 +213,6 @@ export const learn: LocaleResources['learn'] = {
     shown: 'Ответ на клавишах',
     again: 'Снова',
   },
-  // A lesson's or a course's two modes, an editor's (round 25).
   settings: {
     title: 'Настройки',
     open: 'Настройки',

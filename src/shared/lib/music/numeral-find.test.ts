@@ -10,7 +10,6 @@ const key = (text: string): Key => {
   return read
 }
 const chords = (line: string) => line.split(' ').map(parseChordSymbol)
-/** Where a line of numerals is found in a line of chords, as chord indexes `first-last`. */
 const found = (line: string, inKey: string, wanted: string) =>
   findNumerals(numeralReadings(chords(line), key(inKey)), parseNumerals(wanted) ?? []).map(
     ({ first, last }) => `${first}-${last}`,

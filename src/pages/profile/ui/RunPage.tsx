@@ -17,10 +17,6 @@ import { useToday } from '@/widgets/practice-days'
 import { RunHero, RunResults, StatTile } from '@/widgets/run-results'
 import { useHistoryDay } from '../model/runs'
 
-/**
- * Retry: the trainer again at the run's own level and drill; docked at the foot on a phone, under
- * the figures on a wider screen (canvas 160).
- */
 function Retry({ run }: { run: QuizRun }) {
   const { t } = useTranslation('account')
   const wide = useMediaQuery('(min-width: 40rem)')
@@ -47,11 +43,6 @@ function Retry({ run }: { run: QuizRun }) {
   return wide ? retry : <Docked className="pt-3">{retry}</Docked>
 }
 
-/**
- * A practice run's results, opened from Practice history (canvas 160, PracticeResult): a run played
- * as its run ends in it (`RunResults`), a trainer's quiz as its own; the bar names it by when it was
- * played ("Today, 14:20"), never an empty bar.
- */
 export function RunPage() {
   const locale = useLocale()
   const { runId } = useParams({ from: '/shell/profile/history/$runId' })
@@ -73,7 +64,6 @@ export function RunPage() {
   return <QuizResult run={run} header={header} />
 }
 
-/** A run played, from Profile: its attempt among its key's runs, its best, and the run to play again. */
 function PlayedResult({ run }: { run: PlayedRun }) {
   const navigate = useNavigate()
   const record = useProgress(selectTrainerRecord(run.key))
@@ -92,7 +82,6 @@ function PlayedResult({ run }: { run: PlayedRun }) {
   )
 }
 
-/** A trainer's quiz run: its mark, its name, how many were right; Accuracy, In a row, Per answer; Retry. */
 function QuizResult({
   run,
   header,

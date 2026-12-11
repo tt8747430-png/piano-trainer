@@ -25,15 +25,6 @@ import {
 
 const DROP_ANIMATION = { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
 
-/**
- * The library's one drag while Select is on (Mindscape's `LibrarySelectList`), over every list in it:
- * a row's handle sorts it among its own list (`SortableRows`, the Manual order), and a row's body
- * carries it, with every row chosen where it is chosen (`carried`), into a folder (the folder lit as
- * the drop's target) or onto a place on the bar (Archive, Move out); the drop goes to `onCarry`.
- * A mouse lifts a row once it has gone 8px, a finger once it has held it a quarter of a second, so a
- * tap still chooses and a swipe still scrolls; the keyboard sorts by the handles, and Move to… moves.
- * A target `accepts` refuses (the permission table, R29 B4) is never offered: the row snaps back.
- */
 export function LibraryDnd({
   carried,
   nameOf,
@@ -43,16 +34,11 @@ export function LibraryDnd({
   accepts = () => true,
   children,
 }: {
-  /** The rows' keys a row's body carries: every row chosen where it is chosen, else itself. */
   carried: (key: string) => readonly string[]
-  /** A row's name by its key, as a screen reader hears what is carried. */
   nameOf: (key: string) => string
-  /** A drop's target by name: a folder's, or a place's. */
   targetName: (target: CarryTarget) => string
-  /** The rows carried, as the hand holds them. */
   inHand: (keys: readonly string[]) => ReactNode
   onCarry: (keys: readonly string[], target: CarryTarget) => void
-  /** Whether a target takes these rows; one it refuses is not offered. */
   accepts?: (keys: readonly string[], target: CarryTarget) => boolean
   children: ReactNode
 }) {
@@ -61,9 +47,7 @@ export function LibraryDnd({
   const reduced = useMediaQuery(REDUCED_MOTION)
   const lists = useRef(new Map<string, () => SortedList>())
   const [carrying, setCarrying] = useState<readonly string[] | null>(null)
-  // The row a handle lifted, as the hand holds it.
   const [sorted, setSorted] = useState<ReactNode>(null)
-  // A row carried into a folder or onto a place has gone from where it was: it settles at once.
   const [lastCarried, setLastCarried] = useState(false)
 
   const join = useCallback((key: string, list: () => SortedList) => {
@@ -80,7 +64,6 @@ export function LibraryDnd({
     return null
   }
 
-  // A carried row finds the folder or place under the pointer; a sorted one its own list's rows.
   const collision: CollisionDetection = (args) => {
     const active = String(args.active.id)
     if (active.startsWith(CARRY)) {

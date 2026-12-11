@@ -15,13 +15,6 @@ import { Button } from '@/shared/ui/primitives/button'
 import { PatternRoll } from '@/widgets/pattern-music'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
-/**
- * A pattern of the learner's own made or changed, as its board (`r54_practice_more.py`'s PATED): its
- * name, how it plays as a piano roll, and a figure for each hand chosen from the catalog's chips, by
- * family. Save keeps it and opens its page in the editor's place; Cancel leaves it unsaved. On a
- * laptop the name and the roll are a band across the top, Cancel and Save under the name, the two
- * hands side by side under it.
- */
 export function PatternEditor({
   title,
   start,
@@ -29,13 +22,11 @@ export function PatternEditor({
 }: {
   title: string
   start: OwnPatternDraft
-  /** The pattern changed; none for a new one. */
   id?: OwnPatternId
 }) {
   const { t } = useTranslation(['practice', 'player'])
   const locale = useLocale()
   const { draft, change, sample, save, cancel, savable } = usePatternEditor(start, id)
-  // The laptop board's roll is taller for its width, under its caption (PATED_L).
   const wide = useMediaQuery(LAPTOP)
   const rhName = localText(RIGHT_FIGURES[draft.rh].name, locale)
   const lhName = localText(LEFT_FIGURES[draft.lh].name, locale)
@@ -122,7 +113,6 @@ export function PatternEditor({
   )
 }
 
-/** A family of a hand's figures: its name small over its chips, the chosen one in ink. */
 function FigureGroup<V extends string>({
   label,
   value,

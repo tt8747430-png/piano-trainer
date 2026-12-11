@@ -43,18 +43,10 @@ import { ScaleExercises } from './ScaleExercises'
 import { ScaleLayout } from './ScaleLayout'
 import { ScaleSheet } from './ScaleSheet'
 
-/** The tempo the Tempo sheet steps through, in BPM, as a practised scale is taken. */
 const TEMPO_STEPS = { min: 40, max: 240 } as const
 
-/** The most notes a run offers to start on: a diminished scale's eight. */
 const MOST_STARTS = 8
 
-/**
- * Scale view (canvas 174): the run from its start note on the keys at the top, engraved with its
- * fingers over the notes and each hand's fingers in a line under it; its choices; its exercises in the
- * Player; and the floating bar of the Chords page: Tempo, Play scale with how it plays (Up, Up and
- * down, Down; its octaves), the hands.
- */
 export function RunView({
   scale,
   onChange,
@@ -62,7 +54,6 @@ export function RunView({
 }: {
   scale: ScaleView
   onChange: (change: Partial<ScaleView>) => void
-  /** Which scale: the explorer's own fields, before this view's. */
   choice: ReactNode
 }) {
   const { t } = useTranslation(['practice', 'common', 'music'])
@@ -74,13 +65,10 @@ export function RunView({
   )
   const tonic = noteFromParam(root)
   const shown = runShown(run, hands)
-  // The boards' keys round the run's first key: a fifth under it to a twelfth over it on a phone,
-  // an octave under it to three over it on a laptop.
   const least = keysAround(Math.min(...shown.keys), [5, 19], [12, 36])
   const tones = spellScale(tonic, kind)
   const layers = useSettings(selectScaleStaff)
   const musicKey = keyOfScale(root, kind)
-  // Each degree's triad, a minor key's as the books write it (its harmonic V and vii° over v and VII).
   const chords = useMemo(
     () =>
       kind === 'natural'
@@ -90,18 +78,14 @@ export function RunView({
           : [],
     [tonic, kind, tones.length],
   )
-  // The staff engraves the scale up one octave from its start, as its board draws it (GRANDSTAFF):
-  // the run's octaves and direction are how it plays, not what is printed.
   const engraved = useMemo(
     () => scaleRunOf({ root, kind, start, octaves: 1, fingering, rhythm, hands, direction: 'up' }),
     [root, kind, start, fingering, rhythm, hands],
   )
-  // The theory written on the playing hand's staff (A43), the right hand's when both play.
   const { music, placed } = engraved
   const written = useMemo(() => {
     const at = characteristicDegree(kind)
     const own = spellScale(noteFromParam(root), kind)
-    // The compared scale's notes where they differ, over this scale's notes on those degrees.
     const compared = new Map(
       compare
         ? scaleDifferences(noteFromParam(root), kind, compare).flatMap(({ at: place, note }) => {
@@ -144,7 +128,6 @@ export function RunView({
       music={
         <section className="card flex flex-col gap-3 overflow-hidden px-3 py-4">
           <ScaleSheet music={written} hands={hands} fingers />
-          {/* The fingers stand on the staves; only a scale with none says so (the board's FING60). */}
           {standard ? null : (
             <p className="text-center text-subhead text-muted-foreground">
               {t('practice:scales.noFingering')}
@@ -165,7 +148,6 @@ export function RunView({
               onChange={(value) => onChange({ fingering: value === run.own ? undefined : value })}
             />
           ) : null}
-          {/* The chromatic scale from another note is the chromatic scale on that root. */}
           {tones.length <= MOST_STARTS ? (
             <MenuPicker
               label={t('practice:scales.startOn')}
@@ -175,7 +157,6 @@ export function RunView({
               trigger={<GroupLink label={t('practice:scales.startOn')} value={startName} />}
             />
           ) : null}
-          {/* Compare with the major or minor on the same tonic (A43): its other notes over the run. */}
           {tones.length === 7 ? (
             <MenuPicker
               label={t('practice:scales.compare.label')}
@@ -215,8 +196,6 @@ export function RunView({
       }
       bar={
         <FloatingActions>
-          {/* The canvas's three pieces of glass, as the Chords page's: the tempo, Play with how it
-              plays, the hands. */}
           <FloatingPieces label={t('practice:transport')}>
             <FloatingPiece
               label={`${t('practice:scales.tempo')}: ${t('music:bpm', { tempo: scale.tempo })}`}

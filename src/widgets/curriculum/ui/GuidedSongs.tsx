@@ -6,10 +6,6 @@ import { RowLink } from '@/shared/ui'
 import { PieceMark } from '@/widgets/piece-cover'
 import { useEntryFace } from '@/widgets/piece-list'
 
-/**
- * A guided song's row (the canvas's SONGROWS): its first notes as its cover, 40 on a phone and 44 on
- * a laptop, its title over its composer and key, 76 tall with 8 above and below.
- */
 function GuidedSong({ entry }: { entry: Entry }) {
   const { face } = useEntryFace(entry)
   return (
@@ -19,11 +15,6 @@ function GuidedSong({ entry }: { entry: Entry }) {
   )
 }
 
-/**
- * A course's guided songs, as the courses-app ends a course, each to play in the Player: one card of
- * rows on a phone; on a laptop they stand bare on the lessons' four columns, 24 apart, as the lessons
- * do (one kind of list, one shape), each row the link with no chevron.
- */
 export function GuidedSongs({ course }: { course: Course }) {
   const { t } = useTranslation('learn')
   const id = useId()

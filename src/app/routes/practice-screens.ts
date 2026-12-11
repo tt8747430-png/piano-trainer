@@ -9,5 +9,4 @@ export { ExercisesPage } from '@/pages/exercises'
 export { PracticePage } from '@/pages/practice'
 export { TrainerPage } from '@/pages/trainer'
 
-/** Whether a Check has questions: a journey's chapter's chord family or scale. */
 export const checkIn = (of: StepId) => checkPlan(of) !== null

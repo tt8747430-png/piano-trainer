@@ -40,7 +40,6 @@ import {
 import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/widgets/practice-pages'
 import { typedSearch } from '@/widgets/progression-explorer'
 
-/** The kinds of thing the index holds, in the order Search lists them. */
 export const INDEX_KINDS = [
   'pages',
   'songs',
@@ -55,87 +54,62 @@ export const INDEX_KINDS = [
 ] as const
 export type IndexKind = (typeof INDEX_KINDS)[number]
 
-/** What an entry opens, by what it names; Search's row makes it a link. */
 export type IndexTarget =
   | { readonly opens: 'page'; readonly page: PracticePageId }
-  /** A song, and whether the learner archived it: its row says so (ADR 0106). */
   | { readonly opens: 'piece'; readonly entry: Entry; readonly archived: boolean }
   | { readonly opens: 'folder'; readonly folder: FolderId }
   | { readonly opens: 'lesson'; readonly lesson: string }
   | { readonly opens: 'course'; readonly course: string }
   | { readonly opens: 'course-lesson'; readonly course: string; readonly lesson: string }
   | { readonly opens: 'chord'; readonly root: SpelledNote; readonly quality: ChordKind }
-  /** A scale kind's page, on a tonic where one was typed ("D minor"). */
   | { readonly opens: 'scale'; readonly scale: ScaleKind; readonly root?: SpelledNote }
-  /** A progression of the library or the learner's own, on its page (R30-4). */
   | { readonly opens: 'progression'; readonly id: string }
   | { readonly opens: 'pattern'; readonly ref: PatternRef }
   | { readonly opens: 'exercise'; readonly exercise: ExerciseId }
-  /** A line of chords typed, on Progressions: its numerals in the key it is read in (ADR 0052). */
   | { readonly opens: 'typed-line'; readonly key: KeyParam; readonly p: string }
 
-/** One named thing of the app: what it is called, a line on it, and what it opens. */
 export interface IndexEntry {
   readonly id: string
   readonly kind: IndexKind
-  /** Its name in the learner's language. */
   readonly title: string
   readonly detail?: string
-  /** The detail only illustrates it (a scale's notes on C): shown, never searched. */
   readonly detailShownOnly?: true
-  /** Every other name it answers to: its title in the other language, a symbol's other spellings. */
   readonly words: readonly string[]
   readonly target: IndexTarget
 }
 
-/** The names the interface gives what content does not name itself. */
 export interface IndexNames {
   readonly page: (page: PracticePageId) => { readonly title: string; readonly about: string }
-  /** A page's title in every language the app speaks: typed in either, it is found. */
   readonly pageNames: (page: PracticePageId) => readonly string[]
   readonly quality: (quality: ChordQuality) => string
   readonly scale: (kind: ScaleKind) => string
   readonly key: (key: Key) => string
-  /** How many songs a folder holds: "Songs: 3". */
   readonly songCount: (count: number) => string
 }
 
-/** What the index is projected from, besides the content every learner has. */
 export interface IndexSources {
   readonly locale: Locale
   readonly names: IndexNames
-  /** Every song, study and listing, as the learner has it, and their own songs. */
   readonly pieces: readonly Entry[]
-  /** The library's folders (ADR 0106), each with how many songs it holds. */
   readonly folders: readonly {
     readonly id: FolderId
     readonly name: string
     readonly count: number
   }[]
-  /** The songs the learner archived. */
   readonly archived: ReadonlySet<PieceId>
-  /** Every pattern of the book, the learner's own too. */
   readonly patterns: readonly BookPattern[]
-  /** The progressions the learner keeps, Mine (R30-4). */
   readonly progressions: readonly OwnProgression[]
-  /** The lessons and courses the learner made (R30-5). */
   readonly ownLessons: readonly OwnLesson[]
   readonly ownCourses: readonly OwnCourse[]
 }
 
-/** The root a chord quality and a scale kind are shown on. */
 const C = note('C')
 
-/** A text in the learner's language, answering to the other one too. */
 const named = (text: LocalText, locale: Locale) => ({
   title: localText(text, locale),
   words: [text.en, text.ru],
 })
 
-/**
- * The index: every named thing the app has, each once (ADR 0052). A projection of the registries the
- * pages themselves read, so a thing added to one is found here with no second list to keep.
- */
 export function indexEntries({
   locale,
   names,
@@ -161,7 +135,6 @@ export function indexEntries({
     }),
     ...pieces.map((entry): IndexEntry => {
       const { primary, secondary } = entryTitles(entry, locale)
-      // Under its title, as the library's row: its printed title, else its composer (the board's PAL).
       const detail = secondary ?? entryAuthor(entry)
       return {
         id: `songs:${entry.id}`,
@@ -193,7 +166,6 @@ export function indexEntries({
         target: { opens: 'lesson', lesson: lesson.id },
       }
     }),
-    // The learner's own, each written once and read alike in both languages (R30-5).
     ...ownLessons.map((lesson): IndexEntry => ({
       id: `lessons:${lesson.id}`,
       kind: 'lessons',
@@ -242,7 +214,6 @@ export function indexEntries({
       id: `scales:${scale}`,
       kind: 'scales',
       title: names.scale(scale),
-      // Its notes on C, as a chord's entry shows its symbol on C.
       detail: scaleIntervals(scale)
         .map((interval) => printedNote(spellAbove(C, interval)))
         .join(' '),
@@ -256,7 +227,6 @@ export function indexEntries({
         id: `progressions:${progression.id}`,
         kind: 'progressions',
         ...named(progression.name, locale),
-        // Its line in the mode it has: its major line where it has one.
         detail: libraryLine(progression, progressionMode(progression, false)),
         target: { opens: 'progression', id: progression.id },
       })),
@@ -285,11 +255,6 @@ export function indexEntries({
   ]
 }
 
-/**
- * What a typed query names besides the index's own entries: a chord symbol (`F#m7b5`), as an entry
- * that opens it, none for a chord on C, which the index already shows; or a line of chords (`Dm7 Gm9
- * Asus4`), on Progressions in the key it is read in (ADR 0052); none for anything else.
- */
 export function typedEntry(query: string, names: IndexNames): IndexEntry | undefined {
   const typed = rootsInCapitals(query)
   const chord = readChordSymbol(typed)
@@ -300,7 +265,6 @@ export function typedEntry(query: string, names: IndexNames): IndexEntry | undef
       id: 'chords:typed',
       kind: 'chords',
       title: chordSymbol({ root, quality }),
-      // A chord the table names by its name, any other by its notes.
       detail: isTableQuality(quality)
         ? names.quality(quality)
         : spellChord(root, quality)
@@ -325,7 +289,6 @@ export function typedEntry(query: string, names: IndexNames): IndexEntry | undef
   }
 }
 
-/** The solfège syllables a Russian musician names a tonic by, and their letters. */
 const SOLFEGE: Readonly<Record<string, string>> = {
   до: 'C',
   ре: 'D',
@@ -336,7 +299,6 @@ const SOLFEGE: Readonly<Record<string, string>> = {
   си: 'B',
 }
 
-/** A tonic typed as a letter ("F#", "Bb") or as a Russian musician says it ("фа-диез", "си бемоль"). */
 function typedTonic(query: string): { readonly tonic: string; readonly said: string } | undefined {
   const lettered = /^([a-g])([#♯b♭]{0,2})\s+(.+)$/iu.exec(query)
   if (lettered) {
@@ -351,10 +313,6 @@ function typedTonic(query: string): { readonly tonic: string; readonly said: str
   return { tonic: letter + sign, said }
 }
 
-/**
- * A scale typed with its tonic, as a musician says it ("D minor", "F# dorian", "Bb harmonic minor",
- * "ре минор", "фа-диез мажор"): its page on that tonic. "minor" alone is the natural minor.
- */
 function typedScale(query: string, names: IndexNames): IndexEntry | undefined {
   const typed = typedTonic(query.trim())
   if (!typed) return undefined
@@ -377,21 +335,14 @@ function typedScale(query: string, names: IndexNames): IndexEntry | undefined {
   }
 }
 
-/** A kind's entries that a query found. */
 export interface IndexGroup {
   readonly kind: IndexKind
   readonly entries: readonly IndexEntry[]
 }
 
-/** An entry's names besides its title that a query is matched against. */
 const searchedNames = (entry: IndexEntry): readonly string[] =>
   entry.detailShownOnly ? entry.words : [entry.detail ?? '', ...entry.words]
 
-/**
- * How near an entry answers a folded query, lowest nearest: its title or another of its names itself
- * (a chord's symbol), a title starting with it, a word of its title, a word of another of its names,
- * a part of any.
- */
 function nearness(entry: IndexEntry, wanted: string): number {
   const title = foldText(entry.title)
   const others = searchedNames(entry)
@@ -406,13 +357,6 @@ function nearness(entry: IndexEntry, wanted: string): number {
   return 4
 }
 
-/**
- * The entries a query finds, by kind, the kinds with nothing left out: an entry's title, line and
- * other names hold every word of the query, in either case and without accents. Each kind's nearest
- * first, and the kind with the nearest entry first (the kinds' own order between equals); what was
- * typed (a chord or a song's chords) leads, first of its kind and its kind first of all. No query
- * lists the whole index in its order.
- */
 export function searchIndex(
   entries: readonly IndexEntry[],
   query: string,

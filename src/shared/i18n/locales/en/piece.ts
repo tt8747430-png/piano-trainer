@@ -1,24 +1,13 @@
 export const piece = {
-  // An editor's: the built-in song's original, edited for every learner (ADR 0116).
-  // A chord chart's section says its bars.
   barOne: 'bar {{n}}',
   barsFromTo: 'bars {{first}}–{{last}}',
-  // The song's page, Learn the song (ADR 0111): its sections each with its lessons done. What names
-  // the piece is a song's or a study's, by its kind: Russian names it.
   learnSong: {
-    progress: '{{done}} of {{total}}',
     sections: 'Sections',
-    lessons_one: '{{count}} lesson',
-    lessons_other: '{{count}} lessons',
-    lessonsDone: '{{lessons}} · {{done}} done',
   },
-  // A section's page: its chords in order, its changes, its pattern; each lesson looped in the Player.
   learnSection: {
     title: 'Learn the {{section}}',
     rounds: '{{n}}×',
     noChords: 'No chord symbols',
-    // Each group of lessons named by what it does, a word or two; how it does it behind its ⓘ
-    // (ADR 0111).
     chords: 'Chords',
     chordsInfo_one: 'Hold each chord on the keys to learn it.',
     chordsInfo_other:
@@ -32,7 +21,6 @@ export const piece = {
     oneChangeInfo:
       'The Player waits on each of the two chords until you play it, at your own pace.',
     change: '{{from}} → {{to}}',
-    // Each pattern the section is played with, by its name, on the chord it is looped on.
     pattern_one: 'Pattern',
     pattern_other: 'Patterns',
     patternInfo:
@@ -42,7 +30,6 @@ export const piece = {
   },
   tempo: 'Tempo',
   time: 'Time',
-  // The recording's tuning (ADR 0107), on the song's page where it is not A 440.
   tuning: {
     label: 'Tuning',
     value: 'A {{hz}} Hz',
@@ -50,14 +37,12 @@ export const piece = {
       'The recording is tuned to A {{hz}} Hz, not the standard 440 Hz. Tune an instrument to it to play along in tune.',
   },
   progression: 'Progression',
-  // The library's progressions a song uses, under its chords (ADR 0112).
   progressions: 'Progressions',
   more: 'More',
   practise: 'Practise',
   editScore: 'Edit score',
   editCredits: 'Edit title and credits',
   writeChart: 'Write the chart',
-  // A songbook entry whose chords are not written yet.
   noChart: {
     title: 'Chart not available',
     description:
@@ -73,14 +58,11 @@ export const piece = {
     cancel: 'Cancel',
   },
   delete: 'Delete',
-  // An own song sent on as a link: its chart, staves and written hands inside it.
   share: 'Share',
-  shareCopied: 'Link copied. Anyone who opens it can add the song to their own.',
-  shareLinked: 'Link copied. Anyone who opens it sees the chords as you play them.',
+  shareCopied: 'Link copied',
   shareFailed: 'The link could not be made here.',
   shareTooLong: 'This song is too long to fit in a link.',
   scaleOf: 'Scale: {{scale}}',
-  // What is said of a song or study, behind its ⓘ.
   aboutMore: 'More',
   about: { song: 'About the song', study: 'About the study' },
   meter: 'Time signature',
@@ -106,6 +88,7 @@ export const piece = {
     verseNumbered: 'Verse {{n}}',
     chorus: 'Chorus',
     bridge: 'Bridge',
+    interlude: 'Interlude',
     lastChorus: 'Last chorus',
     ending: 'Ending',
     lastEnding: 'Last ending',
@@ -114,9 +97,6 @@ export const piece = {
     part: 'Part',
     partLabelled: 'Part {{label}}',
   },
-  // A song's Settings page (round 26, Noji's deck settings): one list, a row a setting or a way on.
-  // A song's page in Edit (round 28): what it says of the song, written in place.
-  // A song's page (R30 S4, S5): its cover, its details (never printed), the learner's practice of it.
   song: 'The song',
   removeCover: 'Remove cover',
   changeCover: 'Change cover',
@@ -163,7 +143,6 @@ export const piece = {
       other: 'Another language',
     },
   },
-  // A song's place, as the Player left it (canvas 125): where to go on from, and the bars played.
   place: {
     continue: 'Continue from bar {{bar}}',
     start: 'From the start',
@@ -181,11 +160,11 @@ export const piece = {
     last: 'Played last',
     wait: 'Wait mode',
     waitBest: 'Best {{percent}} · {{hands}}',
-    takes: 'Takes',
+    takes: 'Recordings',
     takeCount_one: '{{count}} recording',
     takeCount_other: '{{count}} recordings',
-    lastTake: 'Last take',
-    bestTake: 'Best take',
+    lastTake: 'Last recording',
+    bestTake: 'Best recording',
     share: '{{percent}} right',
     bars: 'Bar by bar',
     barSaid: 'Bar {{bar}}: {{percent}} right',

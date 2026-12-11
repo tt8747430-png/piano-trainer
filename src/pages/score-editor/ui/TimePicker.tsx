@@ -3,7 +3,6 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { barsOf, meterBar, sectionMeter } from '@/features/score-editor'
 import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@/shared/lib/music'
-import { usePickerLayout } from '@/shared/ui/pickers/picker-layout'
 import {
   TimeSignatureTiles,
   TimeSignatureWheels,
@@ -14,16 +13,13 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useSignatureFrom } from '../model/use-signature-from'
 import { PickerActions, SignPicker } from './SignPicker'
 
-/** A beat of a meter's written unit, in ticks: a quarter in 3/4, an eighth in 6/8. */
 const unitTicks = (meter: Meter): Tick => barTicks(meter) / meterParts(meter).count
 
-/** A first bar of `ticks` as a pickup of whole beats of the written unit: none for a whole bar. */
 function pickupBeats(ticks: Tick, meter: Meter): number {
   if (ticks >= barTicks(meter)) return 0
   return Math.max(0, Math.round(ticks / unitTicks(meter)))
 }
 
-/** A time signature being customized, before ✓ writes it: its value and, at the song's head, its pickup. */
 interface Chosen {
   readonly value: TimeSignatureValue
   readonly pickup: number
@@ -32,11 +28,6 @@ interface Chosen {
 const sameChosen = (a: Chosen, b: Chosen) =>
   a.value.meter === b.value.meter && a.value.symbol === b.value.symbol && a.pickup === b.pickup
 
-/**
- * The time signature where the palette writes it (ADR 0114, R32-C): from the first bar chosen's
- * section on (a time signature tapped on the score chooses its bar), the whole song's in its first
- * section, with its pickup there; what is written, and a meter the song cannot take there.
- */
 function useTimeAt() {
   const { actions } = useScoreEditorContext()
   const { from, section, song } = useSignatureFrom()
@@ -49,7 +40,6 @@ function useTimeAt() {
   }
   const barred = (each: Meter) => each !== meter && meterBar(draft, section, each) !== null
   const write = ({ value, pickup: asked }: Chosen) => {
-    // Never a whole bar's beats: a pickup is a beat short of its bar at most.
     const pickup = Math.min(asked, meterParts(value.meter).count - 1)
     actions.dispatch({
       type: 'time',
@@ -66,30 +56,14 @@ function useTimeAt() {
   return { song, written, barred, write }
 }
 
-/**
- * Flat's Customize (R32-C; help.flat.io: "slide the Pickup numbers … and tap ✓"): the meter as it
- * prints, its figures wheels, and at the song's head the pickup; ✓ writes it as one step Undo takes
- * back, ✗ leaves the score as it was. A sheet on a phone, a popover by its key on a laptop.
- */
 function Customize() {
   const { t } = useTranslation('music')
   const { song, written, barred, write } = useTimeAt()
   const [staged, setStaged] = useState<Chosen | null>(null)
-  const row = usePickerLayout() === 'row'
   const chosen = staged ?? written
   const blocked = barred(chosen.value.meter)
   const label = t('timeField.customize')
-  const trigger = row ? (
-    <Button
-      variant="ghost"
-      size="icon"
-      aria-label={label}
-      title={label}
-      className="h-10 min-w-11 shrink-0 rounded-control text-foreground/75"
-    >
-      <Pencil aria-hidden />
-    </Button>
-  ) : (
+  const trigger = (
     <Button variant="outline" className="h-12 justify-start gap-2.5 rounded-control px-4">
       <Pencil data-icon="inline-start" aria-hidden />
       {label}
@@ -135,12 +109,6 @@ function Customize() {
   )
 }
 
-/**
- * The palette's Time signature (R32-C, Flat's): the tiles 2/4, 3/4, 4/4, C, ¢ and 6/8, a tap writing
- * it at once as one Undo step, then Customize for any other meter and the pickup. It changes from the
- * first bar chosen's section on, the whole song's in its first; a meter the song cannot take there
- * has no tile.
- */
 export function TimePicker() {
   const { written, barred, write } = useTimeAt()
   return (

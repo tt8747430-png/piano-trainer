@@ -1,17 +1,11 @@
 import { VERDICT_INK, VERDICT_SHAPE, type VerdictMark } from '@/shared/ui'
 import type { ScoreLayout } from '@/shared/ui/score'
 
-/**
- * Each judged head's verdict as a shape beside it (DESIGN.md, Second Cue Rule; R34): ● right,
- * ◂ early, ▸ late, ○ missed, × wrong, in the verdict's ink, so the colour is never the only cue.
- * Placed by the engraving's layout; the take's summary says the same in words.
- */
 export function VerdictShapes({
   layout,
   heads,
 }: {
   layout: Pick<ScoreLayout, 'heads'>
-  /** Each judged head's verdict, by its engraved id. */
   heads: ReadonlyMap<string, VerdictMark>
 }) {
   if (heads.size === 0) return null

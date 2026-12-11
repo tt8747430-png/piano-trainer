@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createFakeGroups } from './fake'
 
-/** Two learners on one server: `as` changes who is signed in. */
 function server() {
   let me: string | null = 'ana'
   const port = createFakeGroups({ who: () => me })

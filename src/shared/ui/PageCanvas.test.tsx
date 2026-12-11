@@ -2,13 +2,14 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useEffect, useRef } from 'react'
 import { describe, expect, it, vi } from 'vitest'
+import { ShortcutsProvider } from '@/shared/lib/shortcuts'
 import { stubBox } from '@/shared/test/layout'
 import { stubResizeObserver } from '@/shared/test/resize'
 import { useCanvasReveal } from './canvas-reveal'
+import { CanvasZoomHost, type CanvasZoom } from './canvas-zoom'
 import { PageCanvas } from './PageCanvas'
 import { SheetToolsContext } from './sheet-tools'
 
-/** The pages' place on the canvas as its transform says: moved by x and y, drawn at zoom. */
 function placed(region: HTMLElement) {
   const pages = region.firstElementChild as HTMLElement
   const [, x = '0', y = '0', zoom = '1'] =
@@ -16,7 +17,6 @@ function placed(region: HTMLElement) {
   return { x: Number(x), y: Number(y), zoom: Number(zoom) }
 }
 
-/** A line of the pages that brings itself into sight once, as it comes, as the caret's line does. */
 function RevealedLine() {
   const reveal = useCanvasReveal()
   const line = useRef<HTMLDivElement>(null)
@@ -40,13 +40,29 @@ const canvas = (onClick = vi.fn()) => {
   return screen.getByRole('region', { name: /^Pages/ })
 }
 
+const zoomed = () => {
+  const host = vi.fn<(zoom: CanvasZoom | null) => void>()
+  render(
+    <ShortcutsProvider mac={false}>
+      <CanvasZoomHost value={host}>
+        <PageCanvas column={794}>
+          <span />
+        </PageCanvas>
+      </CanvasZoomHost>
+    </ShortcutsProvider>,
+  )
+  return {
+    region: screen.getByRole('region', { name: /^Pages/ }),
+    percent: () => host.mock.lastCall?.[0]?.percent,
+  }
+}
+
 describe('PageCanvas', () => {
-  it('keeps its zoom’s buttons in sight, in the sheet’s one pill, never put under a tap (R34, ADR 0115)', () => {
+  it('draws no zoom of its own over the pages, and never puts a tap under a drag (R74, ADR 0115)', () => {
     const onClick = vi.fn()
-    const region = canvas(onClick)
-    const pill = region.querySelector('[data-slot="sheet-pill"]')
-    expect(pill).toContainElement(screen.getByRole('button', { name: 'Zoom in' }))
-    // A touch's tap on the music reaches it.
+    canvas(onClick)
+    expect(screen.queryByRole('button', { name: 'Zoom in' })).not.toBeInTheDocument()
+    expect(document.querySelector('[data-slot="sheet-pill"]')).not.toBeInTheDocument()
     const bar = screen.getByRole('button', { name: 'Bar 1' })
     fireEvent.pointerDown(bar, { button: 0, pointerId: 1, clientX: 10, clientY: 10 })
     fireEvent.pointerUp(bar, { pointerId: 1, clientX: 10, clientY: 10 })
@@ -54,7 +70,7 @@ describe('PageCanvas', () => {
     expect(onClick).toHaveBeenCalledOnce()
   })
 
-  it('puts the sheet’s own tools before its zoom in the one pill', () => {
+  it('holds the sheet’s own tools in the one pill, and its zoom nowhere in it', () => {
     render(
       <SheetToolsContext value={<button type="button">Layout</button>}>
         <PageCanvas column={794}>
@@ -65,14 +81,16 @@ describe('PageCanvas', () => {
     const pill = document.querySelector('[data-slot="sheet-pill"]')
     expect(
       [...(pill?.querySelectorAll('button') ?? [])].map((b) => b.ariaLabel ?? b.textContent),
-    ).toEqual(['Layout', 'Zoom out', 'Zoom in', 'Fit the page to the width'])
+    ).toEqual(['Layout'])
   })
 
-  it('stands its zoom’s buttons at the foot’s right, clear of what floats over the canvas (R31-E)', () => {
+  it('stands the sheet’s pill at the foot’s right, clear of what floats over the canvas (R31-E)', () => {
     render(
-      <PageCanvas column={794} covered={{ right: 320, bottom: 140 }}>
-        <span />
-      </PageCanvas>,
+      <SheetToolsContext value={<button type="button">Layout</button>}>
+        <PageCanvas column={794} covered={{ right: 320, bottom: 140 }}>
+          <span />
+        </PageCanvas>
+      </SheetToolsContext>,
     )
     const controls = screen
       .getByRole('region', { name: /^Pages/ })
@@ -82,34 +100,36 @@ describe('PageCanvas', () => {
     expect(controls?.style.top).toBe('')
   })
 
-  it('zooms in and out by its buttons, saying how far', async () => {
+  it('zooms in and out by its keys through the board’s stops, telling the toolbar how far', async () => {
+    stubResizeObserver({ width: 804, height: 305 })
     const user = userEvent.setup()
-    canvas()
-    expect(screen.getByText('100 %')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Zoom in' }))
-    expect(screen.getByText('125 %')).toBeInTheDocument()
-    await user.click(screen.getByRole('button', { name: 'Zoom out' }))
-    expect(screen.getByText('100 %')).toBeInTheDocument()
+    const { percent } = zoomed()
+    await act(async () => {})
+    expect(percent()).toBe(100)
+    await user.keyboard('{Control>}[Equal]{/Control}')
+    expect(percent()).toBe(125)
+    await user.keyboard('{Control>}[Minus]{/Control}')
+    expect(percent()).toBe(100)
+    await user.keyboard('{Control>}[Equal]{/Control}{Control>}[Digit0]{/Control}')
+    expect(percent()).toBe(100)
   })
 
   it('zooms with Ctrl and the wheel, and moves with the wheel alone', () => {
-    const region = canvas()
+    const { region, percent } = zoomed()
     fireEvent.wheel(region, { deltaY: -600, ctrlKey: true })
-    expect(screen.getByText('200 %')).toBeInTheDocument()
+    expect(percent()).toBe(200)
     fireEvent.wheel(region, { deltaY: 100 })
-    expect(screen.getByText('200 %')).toBeInTheDocument()
+    expect(percent()).toBe(200)
   })
 
   it('moves when dragged by a touch, though the touch is captured by what it lands on', () => {
     const region = canvas()
     const bar = screen.getByRole('button', { name: 'Bar 1' })
-    // A touch holds the pointer for the element under it, as iOS and Chrome do.
     bar.hasPointerCapture = () => true
     region.setPointerCapture = vi.fn()
     const pages = region.firstElementChild as HTMLElement
     fireEvent.pointerDown(bar, { pointerId: 1, clientX: 100, clientY: 100, button: 0 })
     fireEvent.pointerMove(bar, { pointerId: 1, clientX: 140, clientY: 160 })
-    // jsdom lays nothing out, so the move is held to the canvas's edge: but it moved.
     expect(pages.style.transform).toMatch(/^translate\(/)
   })
 
@@ -128,7 +148,6 @@ describe('PageCanvas', () => {
   })
 
   it('fits the pages in the room what floats over its right edge leaves (a palette beside them)', async () => {
-    // A phone on its side: 804 by 305, a palette 320 wide at the right.
     stubResizeObserver({ width: 804, height: 305 })
     render(
       <PageCanvas column={794} covered={{ right: 320 }}>
@@ -141,7 +160,6 @@ describe('PageCanvas', () => {
   })
 
   it('fits the pages no larger than shows a whole line in the screen’s height', async () => {
-    // A phone on its side, the keys out: 179 high; each line 200 high at full size.
     stubResizeObserver({ width: 804, height: 179 })
     vi.spyOn(HTMLElement.prototype, 'offsetHeight', 'get').mockReturnValue(200)
     render(
@@ -162,16 +180,13 @@ describe('PageCanvas', () => {
       </PageCanvas>,
     )
     const region = screen.getByRole('region', { name: /^Pages/ })
-    // The line far down the first page, brought into sight before the canvas knew its size.
     stubBox(screen.getByTestId('line'), { top: 700, width: 700, height: 200 })
     stubBox(region.firstElementChild as HTMLElement, { top: 0, width: 842, height: 1200 })
     await act(async () => {})
-    // Fitted, the pages' top would be in sight; the line is instead.
     expect(placed(region).y).toBeLessThan(0)
   })
 
   it('fits the pages with their first line in sight where none was brought there (a short screen)', async () => {
-    // A phone on its side: the page's margin and title fill the canvas, its first line under them.
     stubResizeObserver({ width: 804, height: 179 })
     render(
       <PageCanvas column={794}>

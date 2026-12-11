@@ -1,8 +1,3 @@
-"""The choir's template scores, `template/Choir SATB.mscz` and `template/Choir TTBB.mscz`: empty scores made the way
-every song's score is made (compose.py), for writing a new song in MuseScore Studio by hand: the two staves of a
-choir's sheet (Soprano and Alto, Tenor and Bass; Tenor 1 and Tenor 2, Baritone and Bass), the upper voice of each
-pair as voice 1 and the lower as voice 2, a part per voice tied to its voice, piano as the sound, the house style.
-"""
 
 import os
 import tempfile
@@ -17,14 +12,12 @@ BARS = 16
 
 
 def parts_xml(kind, bars=BARS, fifths=0, beats=4, beat_type=4):
-    """A part per voice in MusicXML, each a whole bar's rest in every bar."""
     out = ET.Element('score-partwise', version='4.0')
     ET.SubElement(ET.SubElement(out, 'work'), 'work-title').text = 'Title'
     ident = ET.SubElement(out, 'identification')
     ET.SubElement(ident, 'creator', type='composer').text = 'Composer'
     ET.SubElement(ident, 'creator', type='lyricist').text = 'Lyricist'
     plist = ET.SubElement(out, 'part-list')
-    # The staves bracketed, each with its own barlines, as the choir's sheets draw them.
     group = ET.SubElement(plist, 'part-group', type='start', number='1')
     ET.SubElement(group, 'group-symbol').text = 'bracket'
     ET.SubElement(group, 'group-barline').text = 'no'
@@ -44,7 +37,6 @@ def parts_xml(kind, bars=BARS, fifths=0, beats=4, beat_type=4):
         part = ET.SubElement(out, 'part', id=f'P{i + 1}')
         first = min(bar for block in spec['notes'] for bar, _ in note_tokens(block['verses'].get(1, [])))
         for b in range(min(first, 1), bars + 1):
-            # bar 0: a pickup the sheet leaves unnumbered
             m = ET.SubElement(part, 'measure', number=str(b), **({'implicit': 'yes'} if b == 0 else {}))
             if b == min(first, 1):
                 at = ET.SubElement(m, 'attributes')
@@ -66,9 +58,6 @@ def parts_xml(kind, bars=BARS, fifths=0, beats=4, beat_type=4):
 
 
 def skeleton(kind, spec):
-    """The choir's two staves, empty, for a song written in from its sheet alone: its key and time, as many bars as
-    its notes fill, the upper pair of voices on the first staff and the lower on the second, each staff in its lower
-    voice's clef."""
     bars = max(bar for block in spec['notes'] for bar, _ in note_tokens(block['verses'].get(1, [])))
     beats, beat_type, symbol = spec.get('time', (4, 4, None))
     out = ET.Element('score-partwise', version='4.0')
@@ -91,7 +80,6 @@ def skeleton(kind, spec):
         part = ET.SubElement(out, 'part', id=f'P{i + 1}')
         first = min(bar for block in spec['notes'] for bar, _ in note_tokens(block['verses'].get(1, [])))
         for b in range(min(first, 1), bars + 1):
-            # bar 0: a pickup the sheet leaves unnumbered
             m = ET.SubElement(part, 'measure', number=str(b), **({'implicit': 'yes'} if b == 0 else {}))
             if b == min(first, 1):
                 at = ET.SubElement(m, 'attributes')
@@ -106,18 +94,15 @@ def skeleton(kind, spec):
                 if clef[2]:
                     ET.SubElement(c, 'clef-octave-change').text = str(clef[2])
         for bar, fifths in spec.get('key_changes', []):
-            # a new key signature from that bar, as printed
             at = ET.Element('attributes')
             ET.SubElement(ET.SubElement(at, 'key'), 'fifths').text = str(fifths)
             part.findall("measure")[bar - min(first, 1)].insert(0, at)
         for bar, (b, bt, sym) in spec.get('time_changes', []):
-            # a new time signature from that bar, as printed
             at = ET.Element('attributes')
             tm = ET.SubElement(at, 'time', **({'symbol': sym} if sym else {}))
             ET.SubElement(tm, 'beats').text = str(b)
             ET.SubElement(tm, 'beat-type').text = str(bt)
             part.findall("measure")[bar - min(first, 1)].insert(0, at)
-        # The final barline (a repeat in match.txt may add its own).
         bl = ET.SubElement(part.findall('measure')[-1], 'barline', location='right')
         ET.SubElement(bl, 'bar-style').text = 'light-heavy'
     return out
@@ -137,8 +122,6 @@ def write():
             write_xml(compose.single_part(out, i), x)
             s['parts'].append((x, x[:-9] + '.mscz'))
             jobs.append(s['parts'][-1])
-        # The main score: two staves, each pair's lower voice left empty for the notes to be written in (its rests
-        # would only stand beside the upper voice's).
         main = compose.closed(out, kind)
         for part in main.findall('part'):
             for m in part.findall('measure'):

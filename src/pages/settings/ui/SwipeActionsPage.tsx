@@ -15,27 +15,22 @@ import { GroupLink, GroupRows, MenuPicker, PAINT, Segmented, SettingsGroup } fro
 import { BAR_ICONS, BAR_PAINTS } from '@/widgets/bar-editor'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
-/** The rows a swipe acts on, each with its two sides. */
 const KINDS = {
   songs: { right: 'swipe.songs.leading', left: 'swipe.songs.trailing' },
   folders: { right: 'swipe.folders.leading', left: 'swipe.folders.trailing' },
 } as const satisfies Record<string, { right: BarSurface; left: BarSurface }>
 type Kind = keyof typeof KINDS
 
-/** A slot's value: an act, or none. */
 type Slot = BarAct | 'none'
 
-/** Each slot value's glyph: an act's the toolbar's, No action the ban sign (the board's ACTIC_ALL). */
 const SLOT_ICONS: Readonly<Record<Slot, LucideIcon>> = { ...BAR_ICONS, none: Ban }
 
-/** A side's acts with one slot changed: a slot left empty lets the one after it move up. */
 const withSlot = (bar: readonly BarAct[], index: 0 | 1, next: Slot): BarAct[] => {
   const slots: (BarAct | undefined)[] = [bar[0], bar[1]]
   slots[index] = next === 'none' ? undefined : next
   return slots.filter((act): act is BarAct => act !== undefined)
 }
 
-/** One side of a swipe: its First and Second, each a picker of the side's acts or none. */
 function Side({ surface, title, info }: { surface: BarSurface; title: string; info?: string }) {
   const { t } = useTranslation('settings')
   const settings = useSettingsStoreApi()
@@ -80,10 +75,6 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
   )
 }
 
-/**
- * The row as a leading swipe opens it (the board's SWPREVIEW): the first act's tray in its paint at
- * the start, the row slid past it; a song's, or a folder's.
- */
 function SwipePreview({ kind }: { kind: Kind }) {
   const { t } = useTranslation('settings')
   const first = useSettings((state) => barOf(state.bars, KINDS[kind].right))[0]
@@ -128,12 +119,6 @@ function SwipePreview({ kind }: { kind: Kind }) {
   )
 }
 
-/**
- * Settings › Library › Swipe actions (the board's P_SWIPE; iOS Mail's Swipe Options): Songs or
- * Folders, the row as its leading swipe opens it, then each side's First and Second, each picked
- * from the side's acts, each with its glyph, or No action (the ban sign). Archive and Delete happen
- * at once with Undo, as the trailing side's ⓘ says.
- */
 export function SwipeActionsPage() {
   const { t } = useTranslation('settings')
   const [kind, setKind] = useState<Kind>('songs')

@@ -4,27 +4,14 @@ import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
-/** One card of `RadioCards`: its name, its picture, and the rows it holds while chosen. */
 export interface RadioCard<V extends string> {
   readonly value: V
   readonly label: string
-  /** What the choice looks like, drawn in a 64 by 48 tile: a picture of a 3D piano, the 2D keys. */
   readonly picture?: ReactNode
-  /** Its own settings, shown under it while it is chosen (the 3D piano's Angle). */
   readonly children?: ReactNode
-  /** Its settings shown chosen or not (the Arrangement's Level, the Accompaniment's Pattern). */
   readonly open?: boolean
 }
 
-/**
- * Two or three exclusive choices as cards, the boards' CARDV and the Practice sheet's mode tiles
- * value for value: 8 apart, the chosen in a honey wash ringed 2px in the deep honey with a honey dot
- * and its tick, the others white with a hairline and a ringed dot. Cards holding rows of their own
- * (the 3D piano's Angle) stack, their picture in a 64 by 48 tile; cards holding none stand
- * side by side, both in the card corner, their picture in a 44 by 40 tile. A radio group: the arrows move to a
- * card and choose it. Its rows (the card's `children`) are parted by a hairline, the card's own, under its
- * head: a caller draws no line.
- */
 export function RadioCards<V extends string>({
   label,
   value,
@@ -35,11 +22,9 @@ export function RadioCards<V extends string>({
   label: string
   value: V
   cards: readonly RadioCard<V>[]
-  /** Waiting on another choice (the piano hidden): dimmed, not chosen from. */
   disabled?: boolean
   onChange: (value: V) => void
 }) {
-  // Cards with nothing of their own under them stand two across, as the Practice sheet's Wait · Play.
   const across = cards.every((card) => card.children === undefined)
   return (
     <RadioGroup
@@ -63,7 +48,6 @@ export function RadioCards<V extends string>({
             className={cn(
               'overflow-hidden',
               'rounded-card',
-              // The chosen card's rows are parted by its own hairline, the honey ring at 30%.
               chosen
                 ? 'bg-chosen-honey ring-2 ring-honey-ring [--color-hairline:color-mix(in_oklab,var(--color-honey-ring)_30%,transparent)]'
                 : 'bg-card ring-1 ring-hairline',

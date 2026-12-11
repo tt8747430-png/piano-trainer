@@ -7,13 +7,12 @@ import { createFakeAudio } from '@/shared/api/audio'
 import { createFakeMidi, createFakeArranger } from '@/shared/api/midi'
 import { createMemoryStorage } from '@/shared/lib'
 import { midi } from '@/shared/lib/music'
-import { touchVelocity } from '@/shared/lib/schedule'
 import { ServicesProvider } from '@/shared/lib/services'
 import { useMidiSync } from './use-midi-sync'
 
 function setUp() {
   const audio = createFakeAudio()
-  const keyboard = createFakeMidi(undefined, { output: true })
+  const keyboard = createFakeMidi()
   const settingsStore = createSettingsStore({
     storage: createMemoryStorage(),
     languages: ['en'],
@@ -33,15 +32,11 @@ function setUp() {
 const C = midi(60)
 
 describe('useMidiSync', () => {
-  it('tells the port which keyboard to hear, shifted and with its pedal’s way', () => {
+  it('tells the port which keyboard to hear', () => {
     const { keyboard, settingsStore } = setUp()
-    expect(keyboard.choices.at(-1)).toEqual({ device: null, octaveShift: 0, reversedPedal: false })
-    act(() => setMidi(settingsStore, { device: 'Piano', octaveShift: -1, pedal: 'reversed' }))
-    expect(keyboard.choices.at(-1)).toEqual({
-      device: 'Piano',
-      octaveShift: -1,
-      reversedPedal: true,
-    })
+    expect(keyboard.choices.at(-1)).toEqual({ device: null })
+    act(() => setMidi(settingsStore, { device: 'Piano' }))
+    expect(keyboard.choices.at(-1)).toEqual({ device: 'Piano' })
   })
 
   it('sounds no MIDI key until Sound the MIDI keyboard is on', () => {
@@ -49,11 +44,11 @@ describe('useMidiSync', () => {
     keyboard.press(C, { velocity: 80 })
     keyboard.release(C)
     expect(audio.voice).toEqual([])
-    act(() => setMidi(settingsStore, { sound: true, touch: 'light' }))
+    act(() => setMidi(settingsStore, { sound: true }))
     keyboard.press(C, { velocity: 80 })
     keyboard.release(C)
     expect(audio.voice).toEqual([
-      { kind: 'press', midi: C, velocity: touchVelocity(80, 'light') },
+      { kind: 'press', midi: C, velocity: 80 },
       { kind: 'release', midi: C },
     ])
   })
@@ -83,19 +78,6 @@ describe('useMidiSync', () => {
     keyboard.press(C)
     unmount()
     expect([...audio.live()]).toEqual([])
-  })
-
-  it('sends the app’s music to the piano with Play through the piano on, and back when it goes', async () => {
-    const { audio, keyboard, settingsStore } = setUp()
-    await act(() => keyboard.connect())
-    expect(audio.notesOut).toBeNull()
-    act(() => setMidi(settingsStore, { throughPiano: true }))
-    expect(audio.notesOut).not.toBeNull()
-    act(() => keyboard.setStatus({ state: 'no-device' }))
-    expect(audio.notesOut).toBeNull()
-    act(() => keyboard.setStatus({ state: 'connected', devices: ['Keyboard'] }))
-    act(() => setMidi(settingsStore, { throughPiano: false }))
-    expect(audio.notesOut).toBeNull()
   })
 
   it('hands every pedal to the voice, the switch off too', () => {

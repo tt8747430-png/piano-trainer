@@ -9,11 +9,6 @@ import {
   type OwnLessonsStore,
 } from '@/entities/own-lessons'
 
-/**
- * New lesson (R30-5): a blank lesson of this name, last in Your lessons, under the next number.
- * Hands back its id; null, and nothing made, for a name empty once trimmed or too long, or past the
- * most kept.
- */
 export function createOwnLesson(store: OwnLessonsStore, name: string): OwnLessonId | null {
   const kept = ownName(name)
   const { lessons, nextLesson } = store.getState()

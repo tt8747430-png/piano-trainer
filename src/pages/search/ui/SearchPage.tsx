@@ -3,10 +3,6 @@ import { useEffect } from 'react'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { useSearchPalette } from '@/widgets/search-palette'
 
-/**
- * Search's link (rule 27): `/search?q=` is no page of its own. It opens the Search palette on what it
- * names, over Learn, in its own place in the history.
- */
 export function SearchPage() {
   const { q } = useSearch({ from: '/shell/search' })
   const palette = useSearchPalette()

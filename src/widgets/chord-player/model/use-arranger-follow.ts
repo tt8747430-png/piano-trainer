@@ -1,177 +1,175 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { ArrangerStatus } from '@/shared/api/midi'
 import {
   arrangerCues,
-  clockTempo,
-  followedPlace,
+  CLOCKS_PER_BEAT,
   isIntro,
   mainOf,
-  playOrder,
-  RHYTHM_START,
-  RHYTHM_STOP,
   sectionControl,
   type ChordSheet,
 } from '@/shared/lib/arrangement'
+import { PLAY_DELAY } from '@/shared/api/audio'
 import { useServices } from '@/shared/lib/services'
-import type { BoxPlace } from './engine'
 
-/** The Chord player following a MIDI arranger: where its clock has the sheet, and its panel's sections. */
-export interface ArrangerFollow {
+const MIDI_START = [0xfa] as const
+const MIDI_STOP = [0xfc] as const
+const MIDI_CLOCK = [0xf8] as const
+const CLOCK_AHEAD_MS = 120
+const CLOCK_EVERY_MS = 25
+const ENDING_BARS = 8
+
+export interface ArrangerLink {
   readonly status: ArrangerStatus | null
-  /** Its style playing, from its Start to its Stop. */
-  readonly running: boolean
-  /** Its Intro playing: the sheet waits for its first Main. */
-  readonly waiting: boolean
-  readonly lit: BoxPlace | null
-  readonly beat: number | null
-  /** Its tempo from its clock, while it plays. */
-  readonly tempo: number | null
-  /** The section its panel last took (Section Control's number), sent or heard. */
   readonly section: number | null
-  /** Its Start/Stop button. */
-  toggle(): void
-  /** A section's button on its panel (Section Control). */
+  readonly waiting: boolean
+  start(at: number, tempo: number, pressed: readonly number[], main: (at: number) => void): void
+  soon(): number
+  bar(bar: number, at: number): void
+  stop(ending?: boolean): void
   press(section: number): void
+  reconnect(): void
 }
 
-interface Live {
-  running: boolean
-  waiting: boolean
-  clocks: number
-  at: number | null
-  beat: number | null
-  heardSections: boolean
-  lastClock: number | null
-  gap: number | null
-  section: number | null
+interface Clock {
+  next: number
+  gap: number
+  timer: ReturnType<typeof setInterval> | null
+  until: number | null
 }
-const IDLE: Live = {
-  running: false,
-  waiting: false,
-  clocks: 0,
-  at: null,
-  beat: null,
-  heardSections: false,
-  lastClock: null,
-  gap: null,
-  section: null,
-}
-/** How much each clock gap moves the smoothed one: the tempo reads steady, and follows a change in a beat or two. */
-const SMOOTHING = 0.1
 
-/**
- * Follows the arranger while `on` (the Chord player brief's Follow a MIDI arranger): its Start plays the sheet from
- * its first bar in silence, its clock moves the lit bar and beat, its Stop stops; Continue goes on.
- * The sheet's marks go out as Section Control: its first Main and Intro while it waits for Start, the
- * rest as each bar begins. With an Intro set and an arranger that reports its sections, the sheet
- * waits for the first Main to start counting; one that reports none starts with its Start.
- */
-export function useArrangerFollow(sheet: ChordSheet, on: boolean): ArrangerFollow {
-  const { arranger } = useServices()
-  const order = useMemo(() => playOrder(sheet), [sheet])
+export function useArrangerFollow(sheet: ChordSheet, on: boolean, tempo: number): ArrangerLink {
+  const { arranger, audio } = useServices()
   const cues = useMemo(() => arrangerCues(sheet), [sheet])
   const [status, setStatus] = useState<ArrangerStatus | null>(null)
-  const [shown, setShown] = useState<Live>(IDLE)
-  const live = useRef<Live>({ ...IDLE })
-  const plan = useRef({ order, cues })
+  const [section, setSection] = useState<number | null>(null)
+  const [waiting, setWaiting] = useState(false)
+  const plan = useRef(cues)
   useEffect(() => {
-    plan.current = { order, cues }
-  }, [order, cues])
+    plan.current = cues
+  }, [cues])
+  const clock = useRef<Clock>({ next: 0, gap: 0, timer: null, until: null })
+  const reports = useRef(false)
+  const onMain = useRef<((at: number) => void) | null>(null)
+  const connect = useRef<() => void>(() => undefined)
+
+  const send = useCallback(
+    (sections: readonly number[], at?: number) =>
+      sections.forEach((ss) => {
+        arranger.send(sectionControl(ss), at)
+        setSection(ss)
+      }),
+    [arranger],
+  )
+  const halt = useCallback(() => {
+    const each = clock.current
+    if (each.timer) clearInterval(each.timer)
+    clock.current = { ...each, timer: null, until: null }
+    onMain.current = null
+    setWaiting(false)
+  }, [])
 
   useEffect(() => {
     if (!on) return
-    // What the sheet sends is what the panel then holds: its lamps follow.
-    const send = (sections: readonly number[]) =>
-      sections.forEach((ss) => {
-        arranger.send(sectionControl(ss))
-        live.current = { ...live.current, section: ss }
-      })
-    const show = () => setShown({ ...live.current })
     const offStatus = arranger.onStatus(setStatus)
     const offTransport = arranger.onTransport((event) => {
-      const now = live.current
-      const { order: bars, cues: sent } = plan.current
-      if (event.kind === 'start' || event.kind === 'continue') {
-        const fresh = event.kind === 'start'
-        const intro = sent.start.some(isIntro)
-        live.current = {
-          ...now,
-          running: true,
-          waiting: fresh && intro && now.heardSections,
-          clocks: fresh ? 0 : now.clocks,
-          lastClock: null,
-          at: fresh ? null : now.at,
+      if (event.kind === 'section') {
+        reports.current = true
+        setSection(event.section)
+        const main = onMain.current
+        if (main && mainOf(event.section) !== null && !isIntro(event.section)) {
+          onMain.current = null
+          setWaiting(false)
+          main(audio.audioTimeAt(event.time))
         }
-      } else if (event.kind === 'stop') {
-        live.current = { ...now, running: false, waiting: false, at: null, beat: null, gap: null }
-        send(sent.start)
-      } else if (event.kind === 'section') {
-        const startsMain = now.waiting && mainOf(event.section) !== null && !isIntro(event.section)
-        live.current = {
-          ...now,
-          heardSections: true,
-          section: event.section,
-          waiting: startsMain ? false : now.waiting,
-          clocks: startsMain ? 0 : now.clocks,
-        }
-      } else if (now.running && !now.waiting) {
-        const place = followedPlace(bars, now.clocks)
-        const gap = now.lastClock === null ? null : event.time - now.lastClock
-        const smoothed =
-          gap === null ? now.gap : now.gap === null ? gap : now.gap + (gap - now.gap) * SMOOTHING
-        live.current = {
-          ...now,
-          clocks: now.clocks + 1,
-          lastClock: event.time,
-          gap: smoothed,
-          at: place?.at ?? null,
-          beat: place?.beat ?? null,
-        }
-        if (place && place.at !== now.at) send(sent.bars[place.at] ?? [])
-        if (place?.at === now.at && place.beat === now.beat) return
-      } else return
-      show()
+      } else if (event.kind === 'stop' && clock.current.until !== null) halt()
     })
-    void arranger.connect().then((status) => {
-      if (status.state === 'connected') send(plan.current.cues.start)
-    })
+    connect.current = () =>
+      void arranger.connect().then((linked) => {
+        if (linked.state === 'connected') send(plan.current.start)
+      })
+    connect.current()
     return () => {
+      if (clock.current.timer) arranger.send(MIDI_STOP)
+      halt()
       offStatus()
       offTransport()
       arranger.disconnect()
-      live.current = { ...IDLE }
-      setShown(IDLE)
+      setSection(null)
     }
-  }, [on, arranger])
+  }, [on, arranger, audio, send, halt])
 
-  // A change to the sheet's opening sets the arranger's panel again while it waits for Start.
   const opening = cues.start.join(',')
   useEffect(() => {
-    if (on && status?.state === 'connected' && !live.current.running)
+    if (on && status?.state === 'connected' && !clock.current.timer)
       opening
         .split(',')
         .filter(Boolean)
         .forEach((ss) => arranger.send(sectionControl(Number(ss))))
   }, [on, status, opening, arranger])
 
-  const bar = shown.at === null ? undefined : order[shown.at]
-  const piece =
-    bar && shown.beat !== null
-      ? (bar.chords.findLast((chord) => chord.from <= (shown.beat ?? 0)) ?? bar.chords[0])
-      : undefined
-  return {
-    status,
-    running: shown.running,
-    waiting: shown.waiting,
-    lit: bar && piece ? { section: bar.section, index: piece.index } : null,
-    beat: bar ? shown.beat : null,
-    tempo: shown.running && shown.gap ? clockTempo(shown.gap) : null,
-    section: shown.section,
-    toggle: () => arranger.send(live.current.running ? RHYTHM_STOP : RHYTHM_START),
-    press: (section) => {
-      arranger.send(sectionControl(section))
-      live.current = { ...live.current, section }
-      setShown({ ...live.current })
-    },
-  }
+  useEffect(() => {
+    clock.current.gap = 60_000 / (tempo * CLOCKS_PER_BEAT)
+  }, [tempo])
+
+  const acts = useMemo(() => {
+    const toPage = (at: number) => {
+      const now = performance.now()
+      return now + (at - audio.audioTimeAt(now)) * 1000
+    }
+    return {
+      start(begin: number, pace: number, pressed: readonly number[], main: (at: number) => void) {
+        halt()
+        const at = toPage(begin)
+        const opening = [...plan.current.start, ...pressed]
+        send(opening)
+        if (opening.some(isIntro) && reports.current) {
+          onMain.current = main
+          setWaiting(true)
+        }
+        arranger.send(MIDI_START, at)
+        const each: Clock = {
+          next: at,
+          gap: 60_000 / (pace * CLOCKS_PER_BEAT),
+          timer: null,
+          until: null,
+        }
+        const pump = () => {
+          const horizon = performance.now() + CLOCK_AHEAD_MS
+          while (each.next <= horizon) {
+            if (each.until !== null && each.next >= each.until) {
+              halt()
+              arranger.send(MIDI_STOP)
+              return
+            }
+            arranger.send(MIDI_CLOCK, each.next)
+            each.next += each.gap
+          }
+        }
+        clock.current = each
+        pump()
+        each.timer = setInterval(pump, CLOCK_EVERY_MS)
+      },
+      soon: () => audio.now() + PLAY_DELAY,
+      bar(bar: number, at: number) {
+        if (clock.current.timer) send(plan.current.bars[bar] ?? [], toPage(at))
+      },
+      stop(ending = false) {
+        if (!clock.current.timer) return
+        if (ending) {
+          clock.current.until =
+            performance.now() + clock.current.gap * CLOCKS_PER_BEAT * 4 * ENDING_BARS
+          return
+        }
+        halt()
+        arranger.send(MIDI_STOP)
+        send(plan.current.start)
+      },
+      press(ss: number) {
+        send([ss])
+      },
+      reconnect: () => connect.current(),
+    }
+  }, [arranger, audio, send, halt])
+
+  return { status, section, waiting, ...acts }
 }

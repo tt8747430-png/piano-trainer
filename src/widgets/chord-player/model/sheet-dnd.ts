@@ -1,15 +1,8 @@
 import type { ChordPlace } from '@/shared/lib/arrangement'
 
-/**
- * The Chord player's drag ids (R32): one drag context for the whole sheet, as memory-palaces keeps
- * one per surface, so a section and a chord never answer the same pointer. A section is `section-2`,
- * a chord `chord-2-5` (its section, its place there), a section's end (its + after the last bar)
- * `end-2`, one of the key's chords beside the sheet on a laptop `key-3` (its place in the row).
- */
 type SheetDragId =
   `section-${number}` | `chord-${number}-${number}` | `end-${number}` | `key-${number}`
 
-/** What a drag id names: a section, a chord in its section, or the end of a section. */
 export type SheetDragged =
   | { readonly kind: 'section'; readonly section: number }
   | { readonly kind: 'chord'; readonly section: number; readonly index: number }
@@ -22,7 +15,6 @@ export const chordDragId = (section: number, index: number): SheetDragId =>
 export const endDragId = (section: number): SheetDragId => `end-${section}`
 export const keyDragId = (index: number): SheetDragId => `key-${index}`
 
-/** Reads a drag id back; null for one that is not the sheet's. */
 export function readDragId(id: unknown): SheetDragged | null {
   if (typeof id !== 'string') return null
   const section = /^section-(\d+)$/.exec(id)
@@ -36,11 +28,6 @@ export function readDragId(id: unknown): SheetDragged | null {
   return null
 }
 
-/**
- * Where a dragged thing may land: a section among the sections; a chord before any chord of any
- * section, or at a section's end, an empty section's too (owner, 2026-11-13: "dragggin into other
- * sections should be possible").
- */
 export function landsOn(active: SheetDragged, over: SheetDragged): boolean {
   if (active.kind === 'section') return over.kind === 'section'
   return (
@@ -49,10 +36,8 @@ export function landsOn(active: SheetDragged, over: SheetDragged): boolean {
   )
 }
 
-/** Past the last chord: the drop lands at the section's end. */
 const END = Number.MAX_SAFE_INTEGER
 
-/** The move a drop asks for, or null where it moves nothing or may not land. */
 export function dropMove(
   activeId: unknown,
   overId: unknown,

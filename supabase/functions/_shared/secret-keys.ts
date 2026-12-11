@@ -1,4 +1,3 @@
-
 export function secretKeys(): Record<string, string> {
   const raw = Deno.env.get('SUPABASE_SECRET_KEYS')
   if (!raw) {

@@ -32,7 +32,7 @@ describe('chordPositions', () => {
   it('follows Nearest from the first chord’s inversion', () => {
     const performance = arrange(CHART, { tonic: C, pattern: BLOCK, inversion: 0, nearest: true })
     expect(chordPositions(performance)[0]).toEqual({ inversion: 0 })
-    expect(chordPositions(performance)[1]).toEqual({ inversion: 2 }) // C F A over F
+    expect(chordPositions(performance)[1]).toEqual({ inversion: 2 })
   })
 
   it('names nothing where the right hand plays no voiced chord', () => {

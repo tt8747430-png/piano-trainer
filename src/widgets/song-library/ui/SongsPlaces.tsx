@@ -11,18 +11,15 @@ import { useSongsPlace, type SongsPlace } from './use-songs-place'
 
 const isFolderPaint = isOneOf(FOLDER_PAINTS)
 
-/** A sub-item (the board's SONGS_SUB `item`): 40 tall, its words on the Songs label's edge (44). */
 const ITEM =
   'choice flex h-10 items-center pointer-coarse:h-11 gap-2 rounded-thumb pr-3 text-subhead font-medium text-nav-foreground aria-[current=page]:font-semibold aria-[current=page]:text-nav-current-foreground focus-visible:-outline-offset-3'
 
-/** What a sub-item's link carries: its shape (a playlist's further in, for its paint) and its mark. */
 const item = (current: boolean, swatch = false) => ({
   className: cn(ITEM, swatch ? 'pl-18' : 'pl-11'),
   'aria-current': current ? ('page' as const) : undefined,
   activeOptions: { exact: true, includeSearch: true },
 })
 
-/** A sub-item's face: a playlist's paint, its name, how many it holds. */
 function Face({ label, count, swatch }: { label: string; count?: number; swatch?: string }) {
   return (
     <>
@@ -42,14 +39,6 @@ function Face({ label, count, swatch }: { label: string; count?: number; swatch?
   )
 }
 
-/**
- * Songs' places, sub-items of Songs in a laptop's sidebar while Songs is current (owner, 2026-11-17:
- * "what about subdivisions in the sidebar"; Apple Music's sidebar, HIG Sidebars; the board's
- * SONGS_SUB): All songs with its count, Explore, the Playlists under their heading with + (Favourites,
- * the learner's own, those shared with them, each its paint), then Archive and Trash with their
- * counts apart under a hairline. The place shown wears the current wash; Songs itself is then only
- * bold (`useSongsPlaceShown`). New playlist opens its sheet here and goes to the playlist made.
- */
 export function SongsPlaces() {
   const { t } = useTranslation('songs')
   const here = useSongsPlace()

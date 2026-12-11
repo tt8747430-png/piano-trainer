@@ -5,30 +5,18 @@ import type { Hands } from '@/shared/lib/schedule'
 import { useElementSize } from '@/shared/lib'
 import { TappableStaff } from '@/features/play-example'
 
-/** A note or bar tapped on the run sounds at this tempo. */
 const NOTE_TEMPO = 96
 
-/**
- * The board's staff spans its card (GRANDSTAFF, a 360-unit view at 7 units a space): a space is
- * 7/360 of the width, and scale 1 draws 10, so the scale is the width over this.
- */
 const UNITS_A_SCALE = 3600 / 7
-/** The widest the run is drawn, centred in the card, as the laptop board's 640. */
 const MOST_WIDTH = 640
-/** The board's view is 360 units wide and 168 tall: the room its two staves and fingers take. */
 const HEIGHT_A_WIDTH = 168 / 360
 
-/** The staff of the hand not playing, soft as in the Player. */
 const MUTED: Readonly<Record<Hands, StaffId | undefined>> = {
   both: undefined,
   rh: 'bass',
   lh: 'treble',
 }
 
-/**
- * The run on a grand staff as it plays, in its scale's key, with finger numbers while a hand's are
- * shown, justified to its card at the board's size; a note or a bar tapped plays.
- */
 export function ScaleSheet({
   music,
   hands,

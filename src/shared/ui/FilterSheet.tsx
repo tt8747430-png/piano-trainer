@@ -8,21 +8,13 @@ import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { Toggle } from './primitives/toggle'
 import { Sheet, SheetContent } from './Sheet'
 
-/**
- * A library's Filter button and its filters (ADR 0106, the owner's example): the button, its count on
- * it while filters are on; its sheet (a popover by it on a laptop) of the `children`, the filters'
- * folding groups, each change taken at once; at its foot `foot`, given how to close it (Clear filters
- * and Show).
- */
 export function FilterSheet({
   count,
   sorted = false,
   foot,
   children,
 }: {
-  /** How many filters are on. */
   count: number
-  /** Its first group is the sort: named Sort and filter (canvas 133). */
   sorted?: boolean
   foot: (close: () => void) => ReactNode
   children: ReactNode
@@ -84,14 +76,12 @@ export function FilterSheet({
   )
 }
 
-/** A group of the filters, folding under its name (the owner's example), open as the sheet opens. */
 export function FilterGroup({
   title,
   list = true,
   children,
 }: {
   title: string
-  /** Its choices as chips that wrap (`FilterChoice`s); else one row of its own. */
   list?: boolean
   children: ReactNode
 }) {
@@ -103,10 +93,6 @@ export function FilterGroup({
   )
 }
 
-/**
- * One choice of a filter's group: a chip pressed while it is the one chosen, with how many it keeps
- * after its name where the group counts them (the boards' Major key 18).
- */
 export function FilterChoice({
   pressed,
   onPress,
@@ -136,14 +122,12 @@ export function FilterChoice({
   )
 }
 
-/** The filters' foot: Clear filters, and Show, saying how many the filters keep (`show`), which closes them. */
 export function FilterFoot({
   on,
   onClear,
   show,
   onShow,
 }: {
-  /** Whether any filter is on, for Clear filters. */
   on: boolean
   onClear: () => void
   show: string

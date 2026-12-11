@@ -11,23 +11,18 @@ import { keyParam, midi, note } from '@/shared/lib/music'
 const keyboard = () => screen.getByRole('group', { name: 'Keyboard' })
 const key = (name: string) => within(keyboard()).getByRole('button', { name })
 const name = () => screen.getAllByRole('heading', { level: 2 })[0]
-/** What the chord is, in words, under its name. */
 const about = () => name()?.nextElementSibling?.textContent
-/** The chords played before the one on the page, each by its symbol; none while there are none. */
 const playedNames = () => {
   const played = screen.queryByRole('region', { name: 'Played' })
   return played ? [...played.querySelectorAll('[aria-label]')].map((chip) => chip.textContent) : []
 }
-/** A key let go stays down for the shortest press: past it, the chord is the one played last. */
 const pastShortestPress = () =>
   act(() => new Promise((done) => setTimeout(done, SHORTEST_PRESS_MS + 50)))
-/** Opens the Chord finder's settings off its gear. */
 async function openSettings(user: ReturnType<typeof userEvent.setup>) {
   await user.click(screen.getByRole('button', { name: 'Chord finder settings' }))
   return screen.findByRole('dialog', { name: 'Chord finder settings' })
 }
 
-/** A device whose Chord finder remembers the chords played, as its Settings page saves it (A24). */
 function remembering() {
   const storage = createMemoryStorage()
   storage.setItem(
@@ -60,7 +55,6 @@ describe('Practice → Chord finder', () => {
     await waitFor(() => expect(router.state.location.search).toMatchObject({ keys: '57-60-64-67' }))
     expect(screen.getByRole('heading', { level: 2, name: 'Am7' })).toBeInTheDocument()
     expect(about()).toBe('A minor 7th')
-    // Each key says its part of the chord and its note; each note a tile with its part.
     expect(['A3', 'C4', 'E4', 'G4'].map((each) => key(each).textContent)).toEqual([
       'Root, A',
       '3rd, C',
@@ -75,7 +69,6 @@ describe('Practice → Chord finder', () => {
     const readings = screen.getByRole('region', { name: 'Also read as' })
     await user.click(within(readings).getByRole('button', { name: 'Read as C6/A' }))
     expect(screen.getByRole('heading', { level: 2, name: 'C6/A' })).toBeInTheDocument()
-    // The reading shown leaves the others; the first is offered back.
     expect(within(readings).queryByRole('button', { name: 'Read as C6/A' })).toBeNull()
     expect(within(readings).getByRole('button', { name: 'Read as Am7' })).toBeInTheDocument()
   })
@@ -91,7 +84,6 @@ describe('Practice → Chord finder', () => {
       for (const each of [48, 52, 55]) piano.release(midi(each))
     })
     await waitFor(() => expect(name()).toHaveTextContent(/^C$/))
-    // Nothing is remembered unless asked.
     expect(playedNames()).toEqual([])
   })
 
@@ -108,7 +100,6 @@ describe('Practice → Chord finder', () => {
       })
       await pastShortestPress()
     }
-    // The newest is the chord on the page; Played is what came before it.
     await waitFor(() => expect(name()).toHaveTextContent(/^F$/))
     await waitFor(() => expect(playedNames()).toEqual(['C']))
     first.unmount()
@@ -268,7 +259,6 @@ describe('Practice → Chord finder', () => {
     expect(screen.getByRole('button', { name: /in: C♯ minor$/ })).toHaveTextContent('C♯')
     await user.click(screen.getByRole('button', { name: 'Read as E6/C♯' }))
     expect(screen.getByRole('heading', { level: 2, name: 'E6/C♯' })).toBeInTheDocument()
-    // What the URL holds keeps its ASCII.
     expect(router.state.location.search).toMatchObject({ keys: '61-64-68-71', key: 'C#m' })
     const key = keyParam({ tonic: note('C', 1), minor: true })
     const tap = (keys: string) =>
@@ -300,7 +290,6 @@ describe('Practice → Chord finder', () => {
     expect(screen.getByRole('button', { name: 'Play' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Clear the keys' }))
     await waitFor(() => expect(router.state.location.search).not.toHaveProperty('keys'))
-    // The floating bar's pieces leave as they go.
     await waitFor(() =>
       expect(screen.queryByRole('button', { name: 'Clear the keys' })).not.toBeInTheDocument(),
     )
@@ -369,7 +358,6 @@ describe('Practice → Chord finder', () => {
   it('opens from Practice', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/practice')
-    // The phone's list and the laptop's cards both stand in jsdom: the first is the list's.
     const [row] = await screen.findAllByRole('link', { name: /^Chord finder/ })
     await user.click(row ?? document.body)
     await waitFor(() => expect(router.state.location.pathname).toBe('/practice/chord-finder'))

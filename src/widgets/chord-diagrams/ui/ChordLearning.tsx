@@ -8,28 +8,14 @@ import { InfoTip } from '@/shared/ui'
 import { holdsChord } from '../model/holds-chord'
 import { useHandKeys } from '../model/use-hand-keys'
 
-/**
- * Where a chord's sheet learns it (ADR 0111): how many times it was held so far, how many
- * learn it, and what a hold counted does.
- */
 export interface ChordLearn {
-  /** The holds counted so far: `needed` once it is learned. */
   readonly held: number
   readonly needed: number
-  /** A hold counted: its keys held together, every key let go since the last. */
   readonly onHeld: () => void
 }
 
-/** A hold heard: the click on a bar's first beat, short and plain over the chord the hand holds. */
 const HELD_SOUND = [{ kind: 'click', at: 0, accent: true }] as const
 
-/**
- * A chord learned by holding it `needed` times (ADR 0111, Chordify's three): a line asking for it,
- * its ⓘ saying how, over the holds counted (a dot each, filled as it is counted, and "1 of 3"), then
- * the keys to play it on, the diagram's own, F3 to B4 (ADR 0108). Its keys held together, on a MIDI
- * keyboard or these keys with several fingers, count a hold, heard and seen; the next counts once
- * every key is let go and the chord held again, never by holding it longer.
- */
 export function ChordLearning({
   chord,
   held,
@@ -40,8 +26,6 @@ export function ChordLearning({
   const { audio } = useServices()
   const keys = useHandKeys()
   const holding = holdsChord(keys, chord)
-  // A hold counts as the chord is reached with the hand let go since the last; this visit's count
-  // tells the effect a new one came.
   const [ready, setReady] = useState(true)
   const [counted, setCounted] = useState(0)
   if (holding && ready) {
@@ -76,9 +60,8 @@ export function ChordLearning({
                 key={i}
                 className="grid size-3 place-items-center rounded-pill ring-2 ring-learned ring-inset"
               >
-                {/* Filled as it is counted, growing in. */}
                 {i < shown ? (
-                  <span className="size-3 rounded-pill bg-learned animate-in duration-300 ease-out zoom-in-0 motion-reduce:animate-none" />
+                  <span className="size-3 rounded-pill bg-learned animate-in duration-300 ease-out zoom-in-95 motion-reduce:animate-none" />
                 ) : null}
               </span>
             ))}
@@ -86,7 +69,6 @@ export function ChordLearning({
           <span className="tabular-nums">{t('chordSheet.held', { held: shown, needed })}</span>
         </p>
       </div>
-      {/* The keys keep a finger's drag: the sheet does not swipe away under them. */}
       <div data-base-ui-swipe-ignore="" className="w-full">
         <LiveKeyboard range={DIAGRAM_KEYS} />
       </div>

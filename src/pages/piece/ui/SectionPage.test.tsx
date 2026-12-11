@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
+import { openBandPage } from '@/app/testing/player-band'
 import { renderApp } from '@/app/testing/render-app'
 import { untranslated } from '@/app/testing/untranslated'
 import { PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
@@ -10,10 +11,8 @@ import { midi } from '@/shared/lib/music'
 
 const DAY = '2026-10-25T10:00:00.000Z'
 
-/** How a sequence in time opens the Player: Listen, the click on for the visit (ADR 0111). */
 const IN_TIME = 'click=true'
 
-/** A chord's keys held on the MIDI keyboard, then let go once each has been down its shortest. */
 async function holdAndLetGo(keyboard: FakeMidi, ...keys: number[]) {
   act(() => {
     for (const key of keys) keyboard.press(midi(key))
@@ -25,18 +24,15 @@ async function holdAndLetGo(keyboard: FakeMidi, ...keys: number[]) {
   await act(() => new Promise((done) => setTimeout(done, 0)))
 }
 
-/** The section's page once drawn: every group open (canvas 133). */
 async function opened() {
   await screen.findByRole('heading', { level: 1 })
 }
 
-/** A group of lesson rows by its heading: each row's words and where it leads. */
 const rowsOf = (group: string) =>
   within(screen.getByRole('region', { name: group }))
     .getAllByRole('link')
     .map((row) => [row.textContent.trim(), row.getAttribute('href')])
 
-/** An own song saved as the editor would keep it. */
 function savedSong(song: object) {
   const storage = createMemoryStorage()
   storage.setItem(
@@ -81,10 +77,8 @@ describe('a section’s page (ADR 0111)', () => {
     expect(
       await screen.findByRole('heading', { level: 1, name: 'Learn the Chorus' }),
     ).toBeInTheDocument()
-    // Its name on the paper: the section and its bars over its chords as they first sound.
     expect(screen.getByText('Chorus · bars 9–18')).toBeInTheDocument()
     expect(screen.getByText('Em · D/F♯ · G · Am · C · Dsus4 · D7 · D')).toBeInTheDocument()
-    // Each chord to hold three times, how far it has come at its row's end.
     expect(
       within(screen.getByRole('region', { name: 'Chords' }))
         .getAllByRole('button', { name: /^Learn/ })
@@ -99,19 +93,16 @@ describe('a section’s page (ADR 0111)', () => {
       'Learn D7 0 of 3',
       'Learn D 0 of 3',
     ])
-    // In time: Listen with the click on for the visit (ADR 0111).
     expect(rowsOf('In time')).toEqual([
       ['Em · D/F♯ · G · Am · Em · C · Dsus4 · D7', `/play/bz5?loop=9-12&${IN_TIME}`],
       ['Em · D/F♯ · G · Am · Em · C · D', `/play/bz5?loop=13-16&${IN_TIME}`],
       ['Em · C · D', `/play/bz5?loop=17-18&${IN_TIME}`],
     ])
-    // One change: Wait mode on its two chords.
     expect(rowsOf('One change at a time').slice(0, 3)).toEqual([
       ['Em → D/F♯', '/play/bz5?loop=9-9&mode=wait'],
       ['D/F♯ → G', '/play/bz5?loop=9-10&mode=wait'],
       ['G → Am', '/play/bz5?loop=10-11&mode=wait'],
     ])
-    // A pattern: a bar of it on the section's first chord alone (bar 9 has two), the keys out.
     expect(rowsOf('Pattern')).toEqual([
       ['4 · Harmonic figuration · On Em', '/play/bz5?loop=17-17&keys=true'],
     ])
@@ -120,8 +111,6 @@ describe('a section’s page (ADR 0111)', () => {
   it('says how many times a section of one run goes round, and loops one round', async () => {
     await renderApp('/songs/bz5/sections/1')
     await opened()
-    // The run as it goes round, its C held back to (as its whole-section row has it): not the
-    // chords it has, each once.
     expect(await screen.findByText('2×')).toBeInTheDocument()
     expect(screen.getAllByText('G · C · Em · G/B · C · C/E · Dsus4 · D/F♯').length).toBeGreaterThan(
       0,
@@ -154,20 +143,15 @@ describe('a section’s page (ADR 0111)', () => {
   it('opens a change in time in Listen with the click on for the visit, one change in Wait mode (ADR 0111)', async () => {
     const user = userEvent.setup()
     const { router, settingsStore, viewsStore } = await renderApp('/songs/bz5/sections/2')
-    // The Player last left in Wait mode.
     act(() => viewsStore.setState({ views: { '/play/bz5': { mode: 'wait' } } }))
     await opened()
     await user.click(await screen.findByRole('link', { name: 'Em · C · D' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/play/bz5'))
     expect(router.state.location.search).toEqual({ loop: '17-18', click: true })
-    // The click on for the visit: Practice's Metronome reads On.
-    await user.click(await screen.findByRole('button', { name: /^Practice/ }))
-    const practice = await screen.findByRole('dialog', { name: 'Practice' })
-    const metronome = within(practice).getByRole('radiogroup', { name: 'Metronome' })
-    expect(within(metronome).getByRole('radio', { name: 'On' })).toBeChecked()
+    const options = await openBandPage(user, 'Playback options')
+    expect(within(options).getByRole('button', { name: /^Metronome/ })).toHaveTextContent(/On$/)
     await user.keyboard('{Escape}')
     expect(settingsStore.getState().practice.metronome).toBe(false)
-    // Never remembered: the Player opened plainly again goes as the learner left it.
     expect(viewsStore.getState().views['/play/bz5']).toEqual({})
     act(() => router.history.back())
     await waitFor(() => expect(router.state.location.pathname).toBe('/songs/bz5/sections/2'))
@@ -182,12 +166,10 @@ describe('a section’s page (ADR 0111)', () => {
     const { midi: keyboard, progressStore } = await renderApp('/songs/bz5/sections/2')
     await opened()
     const row = await screen.findByRole('button', { name: 'Learn Em 0 of 3' })
-    // It opens a sheet of its own: its chevron at its end, as a link row's.
     expect(row.querySelector('[data-slot="row-chevron"]')).toBeInTheDocument()
     await user.click(row)
     const sheet = await screen.findByRole('dialog', { name: 'Em chord' })
     expect(within(sheet).getByText('Hold it on the keys')).toBeInTheDocument()
-    // E minor's notes held together, in any octave, and let go: once, then twice more.
     await holdAndLetGo(keyboard, 52, 67, 71)
     expect(await within(sheet).findByText('1 of 3')).toBeInTheDocument()
     expect(row).toHaveTextContent('1 of 3')
@@ -199,7 +181,6 @@ describe('a section’s page (ADR 0111)', () => {
     await user.keyboard('{Escape}')
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
     expect(row).toHaveAccessibleName('Learn Em Done')
-    // Learned once, its sheet says so from the start.
     await user.click(row)
     expect(
       await within(await screen.findByRole('dialog', { name: 'Em chord' })).findByText('Learned'),
@@ -216,7 +197,6 @@ describe('a section’s page (ADR 0111)', () => {
     expect(rowsOf('Pattern')[0]?.[0]).toMatch(/On C♯m$/)
     await user.click(screen.getByRole('button', { name: /^Learn F♯m\/D♯/ }))
     const sheet = await screen.findByRole('dialog', { name: 'F♯m/D♯ chord' })
-    // D♯ under F♯ minor's notes, held together.
     await holdAndLetGo(keyboard, 51, 54, 57, 61)
     expect(await within(sheet).findByText('1 of 3')).toBeInTheDocument()
     expect(progressStore.getState().holds).toEqual({ 'bz2:chord:F#m/D#': 1 })
@@ -235,10 +215,8 @@ describe('a section’s page (ADR 0111)', () => {
     '/songs/bz5/sections/0',
     '/songs/bz5/sections/verse',
     '/songs/nowhere/sections/1',
-    // A study is on its shelf, and a song on its own.
     '/songs/ex3/sections/1',
     '/practice/accompaniment/studies/bz5/sections/1',
-    // A listing has no chart to learn.
     '/songs/bz4/sections/1',
   ])('is not found at %s', async (path) => {
     await renderApp(path)
@@ -265,7 +243,6 @@ describe('a section’s page (ADR 0111)', () => {
   })
 
   it('loops a section with its repeats as the Player plays it, every pass (ADR 0097)', async () => {
-    // The verse's first two bars repeated, then the chorus: played Em D Em D C, then G D.
     const storage = savedSong({
       pattern: 'r2',
       sections: [

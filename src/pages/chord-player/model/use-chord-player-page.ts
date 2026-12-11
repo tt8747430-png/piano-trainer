@@ -1,5 +1,6 @@
+import { localText, useLocale } from '@/shared/i18n'
 import { useNavigate, useSearch } from '@tanstack/react-router'
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useEffectEvent, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   selectSaved,
@@ -22,24 +23,25 @@ import {
   type Numeral,
 } from '@/shared/lib/music'
 import { useSetSearch } from '@/shared/lib'
-import { confirm, say, sayUndo } from '@/shared/ui'
-import { useChordSheet, type ChordPlayerRoutes, type ChordPlayerView } from '@/widgets/chord-player'
+import { say, sayUndo } from '@/shared/ui'
+import {
+  useChordSheet,
+  type ChordPanel,
+  type ChordShow,
+  type ChordPlayerRoutes,
+  type ChordPlayerView,
+} from '@/widgets/chord-player'
 
-/**
- * The Chord player page's acts (R29 CP4, CP5): the sheet open (one of My chord sheets, or the sheet in
- * hand), a progression put in hand on arrival with Undo, a shared sheet's link opened among My chord
- * sheets (R39-10), New, Save as my chord sheet, Share, and the links that open another sheet.
- */
 export function useChordPlayerPage() {
   const { t } = useTranslation('practice')
-  const view = useSearch({ from: '/shell/practice/chord-player' })
+  const locale = useLocale()
+  const view = useSearch({ from: '/full-screen/practice/chord-player' })
   const navigate = useNavigate()
   const setSearch = useSetSearch<ChordPlayerView>()
   const store = useChordSheetsStoreApi()
   const hand = useChordSheet(view.sheet)
   const saved = useChordSheets(selectSaved(view.sheet))
   const [saving, setSaving] = useState<string | null>(null)
-  /** Share open: on a saved sheet; for the sheet in hand, once Save as my chord sheet has named it. */
   const [sharing, setSharing] = useState(false)
   const [shareAfterSave, setShareAfterSave] = useState(false)
   const chordShare = useChordShare()
@@ -53,16 +55,14 @@ export function useChordPlayerPage() {
       replace: true,
     })
 
-  /** A sheet put in hand under its name, the one it replaced back with Undo. */
   const hold = (entry: ChordSheetEntry, named: string) => {
     const before = holdSheet(store, { entry, name: named })
     openSheet(undefined)
     sayUndo(t('chordPlayer.opened', { name: named }), () => void holdSheet(store, before))
   }
 
-  // A progression in the URL is put in hand once; a shared sheet's link opens it among My chord sheets.
   const arrived = useRef(false)
-  useEffect(() => {
+  const arrive = useEffectEvent(() => {
     if (arrived.current || (view.p === undefined && view.link === undefined)) return
     arrived.current = true
     const current = store.getState().scratch
@@ -84,21 +84,19 @@ export function useChordPlayerPage() {
       '4/4',
     )
     hold({ ...current, text: sheetToText(sheet) }, numeralsLine(numerals))
-    // Once, on arrival: the page's own acts change the sheet from here.
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.p, view.link])
+  })
+  useEffect(() => arrive(), [view.p, view.link])
 
-  // The sheet open goes first among the recent sheets, the bar's menu (R76).
   const found = hand !== null
   useEffect(() => {
     if (found) markOpened(store, view.sheet)
   }, [store, view.sheet, found])
 
-  // An id that names none of My chord sheets (deleted, or another device's) opens the sheet in hand.
+  const lost = view.sheet !== undefined && !found
+  const reopen = useEffectEvent(() => openSheet(undefined))
   useEffect(() => {
-    if (view.sheet !== undefined && !hand) openSheet(undefined)
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [view.sheet, hand === null])
+    if (lost) reopen()
+  }, [lost])
 
   const routes: ChordPlayerRoutes = {
     openSheet,
@@ -129,37 +127,36 @@ export function useChordPlayerPage() {
     },
     openSong(song) {
       if (!hand) return
-      hold({ ...hand.entry, text: song.text, draft: null, tempo: song.tempo }, song.name)
+      hold(
+        { ...hand.entry, text: song.text, draft: null, tempo: song.tempo },
+        song.version ? `${song.name} · ${localText(song.version, locale)}` : song.name,
+      )
     },
   }
 
-  const hasChords = hand?.sheet.sections.some((section) => section.bars.length > 0) ?? false
   return {
     hand,
     name,
     sheetId: view.sheet,
     routes,
-    /** Edit layout, its URL's `layout=edit`, the entry replaced. */
-    editing: view.layout === 'edit',
-    setEditing: (on: boolean) => setSearch({ layout: on ? 'edit' : undefined }),
+    panel: view.panel ?? ('chords' as const),
+    setPanel: (panel: ChordPanel) => setSearch({ panel: panel === 'chords' ? undefined : panel }),
+    keysShown: view.keys !== 'off',
+    setKeysShown: (shown: boolean) => setSearch({ keys: shown ? undefined : 'off' }),
+    show: view.show ?? ('chords' as const),
+    setShow: (show: ChordShow) => setSearch({ show: show === 'chords' ? undefined : show }),
     saving,
     setSaving,
-    /** Save as my chord sheet, its name the sheet in hand's where it came named. */
-    startSaving: () => setSaving(scratchName ?? ''),
-    async startNew() {
-      // A saved sheet keeps its edits; the sheet in hand's are lost, asked first.
-      const yes =
-        saved !== undefined ||
-        !hasChords ||
-        (await confirm({
-          title: t('chordPlayer.newAsk.title'),
-          body: t('chordPlayer.newAsk.body'),
-          action: t('chordPlayer.newAsk.action'),
-          destructive: true,
-        }))
-      if (!yes) return
+    startSaving: () => setSaving(name),
+    startNew() {
+      const { scratch, scratchName } = store.getState()
+      const was = view.sheet
       startNew(store)
       openSheet(undefined)
+      sayUndo(t('chordPlayer.started'), () => {
+        holdSheet(store, { entry: scratch, name: scratchName })
+        openSheet(was)
+      })
     },
     saveAs(named: string) {
       if (!hand) return
@@ -173,13 +170,13 @@ export function useChordPlayerPage() {
         setSharing(true)
       }
     },
-    /** Share: a saved sheet's sheet at once; the sheet in hand is named first (it is shared as one of mine). */
     share() {
       if (saved) return setSharing(true)
       setShareAfterSave(true)
-      setSaving(scratchName ?? '')
+      setSaving(name)
     },
     saved,
+    shareAfterSave,
     sharing,
     setSharing,
     closeSaving() {

@@ -10,19 +10,11 @@ import { Button } from '@/shared/ui/primitives/button'
 import { Switch } from '@/shared/ui/primitives/switch'
 import type { ScoreTrack } from '@/widgets/practice-player'
 
-/** A recording's Sync (R34): how far it is moved against the music, in milliseconds, later where positive. */
 export interface RecordingSync {
   readonly ms: number
   readonly onChange: (ms: number) => void
 }
 
-/**
- * The Setup's first section (A35, Flat's Audio playback): the music's tracks top down, each staff by
- * its name and its clef, a song's recording by a microphone; each with Play and Show (the recording
- * Play alone), both on until switched off, and how loud it plays while it does (R31-P: the volumes
- * here, one page for a track). The last staff in sight keeps Show. Only the chords turns a recording
- * right down.
- */
 export function StavesSection({
   tracks,
   staves,
@@ -31,7 +23,6 @@ export function StavesSection({
 }: {
   tracks: readonly ScoreTrack[]
   staves: PlayerStaves
-  /** The recording's Sync, under its volume while it plays. */
   sync?: RecordingSync | undefined
   onChange: (id: TrackId, change: Partial<TrackChoice>) => void
 }) {

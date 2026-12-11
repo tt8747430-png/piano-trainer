@@ -5,13 +5,6 @@ import { OpensMark } from './NavMarks'
 import { RowFace, type RowFaceProps } from './RowFace'
 import { ROW_CLASS } from './row-class'
 
-/**
- * A list row that acts in place, over its page (a chord's sheet, a lesson played in the Player):
- * a `RowLink`'s face without its chevron, which says a row leads to a page; a button, not a
- * link. Greyed (`disabled`), it says why (`reason`): the browser's tooltip, and to a screen reader.
- * The one of its list where the screen is now (`current`: the Player's section) wears the muted fill.
- * One that destroys (`destructive`: Delete account…) is set in the destructive ink, its tile too.
- */
 export function RowButton({
   onClick,
   disabled = false,
@@ -28,9 +21,7 @@ export function RowButton({
   reason?: string | undefined
   current?: boolean
   destructive?: boolean
-  /** It opens a sheet or popover of its own choices (Count-in › 1 bar): a chevron at its end, as a link row's. */
   opens?: boolean
-  /** The props a picker gives its trigger (a popover on a laptop, a sheet on a phone), so it opens by the row. */
   trigger?: ComponentProps<'button'>
   ref?: Ref<HTMLButtonElement>
 }) {

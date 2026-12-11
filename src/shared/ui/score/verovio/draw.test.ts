@@ -4,7 +4,6 @@ import { midi, note } from '@/shared/lib/music'
 import { notate, type TimedNote } from '@/shared/lib/notation'
 import { drawScore, type DrawOptions } from './draw'
 
-/** Two bars of eighths in both hands under the staves' names: a line of some width. */
 const eighths = (hand: TimedNote['hand'], keys: readonly number[]): TimedNote[] =>
   Array.from({ length: 16 }, (_, index) => ({
     midi: midi(keys[index % keys.length] ?? 60),

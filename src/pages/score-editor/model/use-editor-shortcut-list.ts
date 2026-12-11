@@ -2,11 +2,6 @@ import { useTranslation } from 'react-i18next'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { toolCaps, type Tool } from './shortcuts'
 
-/**
- * The score editor's keys, listed in the shortcuts' sheet: `shortcutOf` reads them, layer by layer,
- * so here they are only named, with the caps this keyboard prints; the tools' from the table their
- * tooltips print too (`TOOL_SHORTCUTS`).
- */
 export function useEditorShortcutList(): void {
   const { t } = useTranslation('editor')
   const caps = modifierCaps(useShortcutsPlatform())
@@ -14,7 +9,6 @@ export function useEditorShortcutList(): void {
   const keys = (...tools: Tool[]) =>
     tools.flatMap((tool, i) => {
       const each = toolCaps(tool, caps)
-      // The modifiers once, before the first: ⇧ < >.
       return i === 0 ? each : each.slice(-1)
     })
   useShortcuts(t('shortcuts.group'), [
@@ -28,6 +22,7 @@ export function useEditorShortcutList(): void {
     { label: t('shortcuts.acciaccatura'), shown: keys('acciaccatura') },
     { label: t('shortcuts.accidentals'), shown: keys('natural', 'sharp', 'flat') },
     { label: t('shortcuts.respell'), shown: keys('respell') },
+    { label: t('shortcuts.courtesy'), shown: keys('courtesy') },
     { label: t('shortcuts.tie'), shown: keys('tie') },
     { label: t('shortcuts.tuplet'), shown: [shift, '2', '–', '8'] },
     { label: t('shortcuts.annotation'), shown: keys('annotation') },
@@ -54,8 +49,11 @@ export function useEditorShortcutList(): void {
     { label: t('shortcuts.extendBar'), shown: [shift, mod, '←', '→'] },
     { label: t('shortcuts.extendEnds'), shown: [shift, 'Home', 'End'] },
     { label: t('shortcuts.selectAll'), shown: [mod, 'A'] },
+    { label: t('shortcuts.selectMore'), shown: [mod, shift, 'A'] },
     { label: t('shortcuts.deselect'), shown: ['Esc'] },
-    { label: t('shortcuts.staff'), shown: [alt, '↑', '↓'] },
+    { label: t('shortcuts.chordNote'), shown: [alt, '↑', '↓'] },
+    { label: t('shortcuts.staff'), shown: [mod, alt, '↑', '↓'] },
+    { label: t('shortcuts.voiceStep'), shown: [alt, shift, '↑', '↓'] },
     { label: t('shortcuts.keyStep'), shown: ['↑', '↓'] },
     { label: t('shortcuts.semitone'), shown: [shift, '↑', '↓'] },
     { label: t('shortcuts.octave'), shown: [mod, '↑', '↓'] },
@@ -63,6 +61,12 @@ export function useEditorShortcutList(): void {
     { label: t('crossDown'), shown: [mod, shift, '↓'] },
     { label: t('shortcuts.intervalUp'), shown: [alt, '2–8'] },
     { label: t('shortcuts.intervalDown'), shown: [shift, alt, '2–8'] },
+    { label: t('shortcuts.length'), shown: [alt, shift, '←', '→'] },
+    { label: t('shortcuts.markStep'), shown: [alt, '←', '→'] },
+    { label: t('shortcuts.swap'), shown: [mod, alt, '←', '→'] },
+    { label: t('shortcuts.flip'), shown: keys('flip') },
+    { label: t('shortcuts.copyTo'), shown: [alt, t('shortcuts.click')] },
+    { label: t('shortcuts.addMark'), shown: [mod, t('shortcuts.click')] },
     { label: t('shortcuts.delete'), shown: ['Backspace'] },
     { label: t('shortcuts.chord'), shown: keys('chord') },
     { label: t('shortcuts.lyrics'), shown: keys('lyrics') },

@@ -46,26 +46,19 @@ import { voicedShown } from '../model/marks'
 import { fitStyle } from './fit-style'
 import { TappableStaff } from './TappableStaff'
 
-/** How fast a row walks, a chord each two beats. */
 const ROW_TEMPO = 84
-/** Where each chord of a row starts as the row walks, in seconds. */
 const rowOnsets = (count: number): number[] =>
   Array.from({ length: count }, (_, place) => (place * 2 * 60) / ROW_TEMPO)
 
-/** What a row's parts share: its chords as voiced, whether it plays, and how. */
 interface RowPlayback {
   readonly chords: readonly RowChord[]
-  /** Each chord's keys as the row voices them, the bass first. */
   readonly voiced: readonly (readonly Midi[])[]
   readonly onShow: (shown: ShownKeys) => void
   readonly playing: 'row' | number | null
-  /** The chord sounding, by its place: the row's as it walks, or one played alone. */
   readonly sounding: number | null
-  /** The row plays round again as it ends, until stopped. */
   readonly looping: boolean
   toggleLoop(): void
   playRow(): void
-  /** One chord alone, as the row voices it, shown on the keys by its degrees. */
   playChord(place: number): void
 }
 
@@ -77,11 +70,6 @@ function useRow(): RowPlayback {
   return row
 }
 
-/**
- * A row of chords voiced smoothly (a progression, a way between two chords), from a `position` where
- * one is chosen: its parts, `RowStaff` and `RowPlay`, write it on the grand staff, each bar playing
- * its chord as the row voices it, play the whole row, and show it on the page's keys.
- */
 export function ChordRow({
   chords,
   position,
@@ -92,15 +80,9 @@ export function ChordRow({
   chords: readonly RowChord[]
   position?: RowPosition | undefined
   onShow: (shown: ShownKeys) => void
-  /**
-   * A page's own row (a progression's, canvas 198): one chord is chosen, the first until another is
-   * tapped, its tile ringed while nothing sounds; the page shows its keys (`firstChordShown` at
-   * first) and remounts the row when the row changes, so the first is chosen again.
-   */
   chooses?: boolean
   children: ReactNode
 }) {
-  // A chord alone by its place; a move by the place it leads to, as a negative number.
   const playback = usePlayback<'row' | number>()
   const inversion = position?.inversion
   const nearest = position?.nearest
@@ -116,7 +98,6 @@ export function ChordRow({
   const walking = usePlayhead(playback.playing === 'row' ? playback.handle : null, onsets)
   const [looping, setLooping] = useState(false)
   const [chosen, setChosen] = useState(0)
-  // Looped, the row starts again as it ends by itself; never after Stop or a chord tapped alone.
   const ended = useRef({ row: false, stopped: false })
   const rowSounds = () => walkSounds(voiced, { arpeggio: false, tempo: ROW_TEMPO })
   const { playing, start } = playback
@@ -158,28 +139,13 @@ export function ChordRow({
   )
 }
 
-/** A chord tapped on the row's staff sounds for its bar at this tempo. */
 const STAFF_TEMPO = 120
 
-/** Bars on a line of the row's staff. */
 const BARS_A_LINE = 4
 
-/**
- * A progression's staff spans the column at its board's size (STAFF62, a 246-unit view at 7 units a
- * space): a space is 7/246 of the width, and scale 1 draws 10, so the scale is the width over this.
- */
 const SPAN_UNITS_A_SCALE = 2460 / 7
-/** The widest a progression's staff is drawn, centred, as its board's 560. */
 const SPAN_MOST_WIDTH = 560
 
-/**
- * The row on the grand staff as its keys play it, four bars a line: the bass on the bass staff, the
- * hand on the treble, each bar playing its chord as the row voices it. Every line is drawn at the
- * same size. In a lesson each chord's symbol and numeral stand over its bar, every line shrunk as
- * the first, full line must be to fit; with `spans` (a progression's page, whose tiles name the
- * chords) the bars are bare and each line spans the column at its board's size, a short last line
- * the part of it its bars take.
- */
 export function RowStaff({ spans = false }: { spans?: boolean }) {
   const { t } = useTranslation('music')
   const { chords, voiced, onShow } = useRow()
@@ -261,12 +227,6 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
   )
 }
 
-/**
- * Why the row works, drawn on its chords (A23, layout B): each chord a chip, its numeral (or symbol)
- * over its role in its key and the colour it brings, an arrow between each two with how the bass
- * moves; under it one line saying what the words and arrows mean. A tap on a chip plays its chord, on an arrow the two chords it joins; the chip sounding
- * follows the row as it plays. Only a progression's row, its chords read in a key, has it.
- */
 export function RowRoles() {
   const { t } = useTranslation('music')
   const { chords, sounding, playChord } = useRow()
@@ -305,16 +265,6 @@ export function RowRoles() {
   )
 }
 
-/**
- * Play for the whole row, turning into Stop: where it is the screen's one action (a progression's
- * page, canvas 177), the page's floating pieces, Loop (ink while it loops), Play with its menu (what
- * it plays), the honey one Enter plays too, and the way into the Player (`practise`); soft beside other
- * examples, named as it is used there (Play the chain).
- */
-/**
- * The row as one of a card's play rows (a progression's Passing chords, the board's BETWEEN62): Play's
- * circle at its start, what it plays over one line of why; a tap plays the row here.
- */
 export function RowPlayLine({ title, detail }: { title: string; detail: string }) {
   const { playing, playRow } = useRow()
   return (
@@ -336,9 +286,7 @@ export function RowPlay({
 }: {
   variant: 'pieces' | 'soft'
   label?: string
-  /** The Player with this row, the piece after Play (a progression's Practise). */
   practise?: { label: string; caption: string; render: ReactElement } | undefined
-  /** Play's chevron's name and its menu, on the floating pieces. */
   menuLabel?: string
   menu?: (trigger: ReactElement) => ReactNode
 }) {
@@ -375,7 +323,6 @@ export function RowPlay({
               <KeysIcon aria-hidden />
             </FloatingPieceLink>
           ) : (
-            // With no Practise its place stays empty (the board's BAR62).
             <span aria-hidden />
           )}
         </FloatingPieces>

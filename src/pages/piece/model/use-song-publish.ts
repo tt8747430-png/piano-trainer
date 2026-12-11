@@ -5,7 +5,6 @@ import { usePublish, type PublishItem } from '@/features/publish'
 import { useLocale } from '@/shared/i18n'
 import { useSongDetails } from './use-song-details'
 
-/** A genre as Publish's tag for it, the word Explore's chips find it by (R72). */
 const GENRE_TAG = {
   hymn: 'Hymn',
   worship: 'Worship',
@@ -18,12 +17,6 @@ const GENRE_TAG = {
   study: 'Study',
 } as const satisfies Record<SongGenre, string>
 
-/**
- * A song's place in the Public library (ADR 0116): an own song written as a chart may be published,
- * held as a save holds an own song, its title beside its music (read back by `readSharedSong`);
- * `item` is null for any other. A first publish starts with the song's genre and tags as the library
- * files them.
- */
 export function useSongPublish(piece: Piece) {
   const locale = useLocale()
   const title = entryTitles(piece, locale).primary

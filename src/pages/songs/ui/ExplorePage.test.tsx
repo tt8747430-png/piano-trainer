@@ -19,7 +19,6 @@ interface Item {
   readonly stars?: readonly number[]
 }
 
-/** Explore with what others published, each item its tags and ratings. */
 const explore = (...items: readonly (string | Item)[]) =>
   createFakePublicLibrary({
     author: () => ({ id: 'bo', name: 'Bo' }),
@@ -36,7 +35,6 @@ const explore = (...items: readonly (string | Item)[]) =>
     }),
   })
 
-/** Explore's list on a phone: one card of rows, each a link with its opening chord and its title. */
 const listed = () => screen.findByRole('list', { name: 'Explore' })
 
 const titlesIn = (list: HTMLElement) =>
@@ -58,11 +56,9 @@ describe('Explore', () => {
     const list = await listed()
     expect(titlesIn(list)).toEqual(['Four', 'Three', 'Two', 'One'])
     expect(document.body).toHaveTextContent('4 songs')
-    // Who shared it, named as their profile is public, and its saves said in words.
     const one = within(list).getByRole('link', { name: /One/ })
     expect(one).toHaveTextContent('Bo')
     expect(one).toHaveTextContent('1 save')
-    // The order, one menu: Newest, Most saved, Top rated (three ratings or more ahead).
     await user.click(screen.getByRole('button', { name: 'Sort: Newest' }))
     await user.click(await screen.findByRole('menuitemradio', { name: 'Most saved' }))
     await waitFor(() => expect(router.state.location.search).toMatchObject({ shelf: 'saved' }))

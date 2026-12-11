@@ -51,13 +51,10 @@ describe('the song’s meter', () => {
     const waltz = setMeter(draft, '3/4')
     const eighths = setMeter(waltz, '3/8')
     expect(eighths.meter).toBe('3/8')
-    // A bar of 3/4 (72 ticks) is 48 in 3/8's ticks, then cut to 3/8's 24, as a shorter meter cuts.
     expect(eighths.sections[0]?.lines[0]?.map((bar) => bar.ticks)).toEqual([B, B])
     expect(shape(staffNotes(eighths))).toEqual(['E4@0/1', 'D4@1/1'])
     expect(eighths.tempo).toBe(waltz.tempo * (2 / 3))
-    // Its mark as printed: the quarter it counted, ♩ = 90 still.
     expect(eighths.tempoUnit).toBe('4')
-    // And back: the bar 3/4's again, the notes as long as they were.
     const back = setMeter(setMeter(draft, '12/8'), '4/4')
     expect(shape(staffNotes(back))).toEqual(shape(staffNotes(draft)))
   })
@@ -106,7 +103,6 @@ describe('the song’s meter', () => {
     expect(two.meter).toBe('2/4')
     expect(two.sections.map((section) => section.heading.meter)).toEqual([undefined, undefined])
     expect(lengths(two)).toEqual([2, 2, 2, 2])
-    // In its own meter already, the song gives up the bridge's alone.
     const whole = setMeter(changing, '4/4')
     expect(whole.sections.map((section) => section.heading.meter)).toEqual([undefined, undefined])
     expect(lengths(whole)).toEqual([4, 4, 4, 4])
@@ -129,7 +125,6 @@ describe('a change of time at a section (ADR 0097)', () => {
     const changed = setSectionMeter(song, 1, '2/4')
     expect(meters(changed)).toEqual([undefined, '2/4', '3/4', undefined])
     expect(lengths(changed)).toEqual([4, 4, 2, 2, 3, 3, 4, 4])
-    // The chorus's notes past its bars' new end taken, as a bar made shorter takes them.
     expect(shape(staffNotes(changed)).slice(0, 4)).toEqual([
       'B4@0/4',
       'C5@4/4',

@@ -21,7 +21,6 @@ async function signedIn() {
   return auth
 }
 
-/** Explore with one song Bo published, rated by two learners, its author's words with it. */
 const withSong = () =>
   createFakePublicLibrary({
     author: () => ({ id: 'ana', name: 'Ana' }),
@@ -64,7 +63,6 @@ describe('an item of Explore', () => {
     )
     expect(screen.getByText('Key').nextElementSibling).toHaveTextContent('G')
     expect(screen.getByText('Time').nextElementSibling).toHaveTextContent('3/4')
-    // Signed out, no stars to give: the way to sign in.
     expect(screen.queryByRole('radiogroup', { name: 'Your rating' })).toBeNull()
     expect(screen.getByRole('link', { name: 'Sign in to rate' })).toHaveAttribute(
       'href',
@@ -96,7 +94,6 @@ describe('an item of Explore', () => {
     await renderApp('/songs/public/public-1', { publicLibrary, auth: await signedIn() })
     const stars = await screen.findByRole('radiogroup', { name: 'Your rating' })
     await user.click(within(stars).getByRole('radio', { name: '5 stars' }))
-    // Three ratings: the average shows.
     expect(await screen.findByText('3 ratings')).toBeVisible()
     expect(screen.getByText('4.7')).toBeVisible()
     await user.click(within(stars).getByRole('radio', { name: '3 stars' }))

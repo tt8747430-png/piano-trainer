@@ -5,11 +5,6 @@ import type { ShownKeys } from '@/shared/ui'
 import { changesOf } from '../model/between'
 import { SuggestionCard } from './SuggestionCard'
 
-/**
- * Passing chords, a section of a progression's page (the board's BETWEEN62): the ways that lead from
- * the row's first change of chord into the next, one card of play rows in their category's order,
- * each played voice-led on the keys at the top.
- */
 export function ProgressionBetween({
   chords,
   musicKey,

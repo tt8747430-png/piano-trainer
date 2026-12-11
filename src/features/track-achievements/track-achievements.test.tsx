@@ -16,7 +16,6 @@ describe('keeping achievements', () => {
     expect(notificationsStore.getState().notices.map((notice) => notice.id)).toEqual([
       'tier:repertoire:1',
     ])
-    // The same figures again: nothing new.
     act(() => progressStore.setState({ tempos: { scale: 90 } }))
     expect(notificationsStore.getState().notices).toHaveLength(1)
   })

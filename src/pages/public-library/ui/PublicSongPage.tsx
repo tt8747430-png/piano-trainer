@@ -37,7 +37,6 @@ type Reading =
   | { readonly kind: 'song'; readonly entry: PublicEntry; readonly song: SharedSong }
   | { readonly kind: 'pattern'; readonly entry: PublicEntry; readonly pattern: SharedPattern }
 
-/** An item, read: as a song or a pattern, else gone or why it could not be read. */
 function useItem(itemId: string) {
   const library = usePublicLibrary()
   const [reading, setReading] = useState<Reading>({ kind: 'reading' })
@@ -66,7 +65,6 @@ function useItem(itemId: string) {
       current = false
     }
   }, [library, itemId])
-  /** Its rating as a learner's stars left it. */
   const rated = (rating: PublicRating) =>
     setReading((now) =>
       now.kind === 'song' || now.kind === 'pattern'
@@ -76,14 +74,6 @@ function useItem(itemId: string) {
   return { reading, rated }
 }
 
-/**
- * An item of Explore as Flat's public score page, with one focus (owner, 2026-11-17, lines drawn
- * over it; `edge-lines`): its title in the bar; on a laptop its facts a plain column at the left
- * (who shared it, whether it is in the library, its stars, what its author wrote, its facts and
- * tags, Report), no card, its top on the music's; on a phone the music after who shared it, then
- * the rest. Add to my library is the page's one floating action (copied in, counted once where
- * they are signed in), then Open in my library; Play heads the music it plays.
- */
 export function PublicSongPage() {
   const { t } = useTranslation('songs')
   const { itemId } = useParams({ from: '/shell/songs/public/$itemId' })
@@ -103,7 +93,6 @@ export function PublicSongPage() {
   const author = useAuthorName(
     reading.kind === 'song' || reading.kind === 'pattern' ? reading.entry : { authorName: '' },
   )
-  // In the learner's library already: a song added from this item, a pattern of the same figures.
   const ownSong = usePieces((state) => state.songs.find((song) => song.publicId === itemId)?.id)
   const ownPattern = usePatterns((state) =>
     reading.kind === 'pattern'
@@ -251,7 +240,6 @@ export function PublicSongPage() {
     <div className="flex flex-col gap-5 pb-24">
       <ScreenHeader title={title} back={<BackButton />} />
       {laptop ? (
-        // Flat's public score: the facts a plain column at the left, the music beside it.
         <div className="grid grid-cols-[18.75rem_minmax(0,1fr)] items-start gap-12">
           <aside className="flex flex-col gap-5">
             {head}

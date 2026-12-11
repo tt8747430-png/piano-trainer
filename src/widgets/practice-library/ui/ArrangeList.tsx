@@ -1,7 +1,3 @@
-import { LibraryRow } from './LibraryRow'
-import { FoldHeadRow, ItemRow, TableFrame, type TableColumns } from './LibraryTable'
-import { spanOf } from './span-of'
-import { LibraryTile } from './LibraryTile'
 import {
   closestCenter,
   DndContext,
@@ -9,25 +5,18 @@ import {
   pointerWithin,
   type CollisionDetection,
 } from '@dnd-kit/core'
-import { SortableContext, useSortable, verticalListSortingStrategy } from '@dnd-kit/sortable'
-import { CSS } from '@dnd-kit/utilities'
-import { Ellipsis, Eye, EyeOff, PencilLine, Trash2 } from 'lucide-react'
-import { createContext, useContext, useState, type ReactNode } from 'react'
-import { useFold } from '@/features/fold-section'
+import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  deleteFolder,
-  isLibraryFolderId,
   orderItems,
   orderPlaces,
-  setPlaceHidden,
   usePracticeLibraryStoreApi,
   type ArrangedPlace,
 } from '@/entities/practice-library'
 import { arrangeLibrary } from '@/features/manage-practice-library'
-import { cn, REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
-import { ActionMenu, confirm, DragHandle, FoldSection, GROUPED_LIST } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
+import { GROUPED_LIST } from '@/shared/ui'
 import {
   arrangeDrop,
   arrangeLandsOn,
@@ -38,13 +27,15 @@ import {
 import type { LibraryItem } from '../model/library-view'
 import { libraryFoldId, type LibraryKind } from '../model/library-words'
 import type { ArrangeSheet } from '../model/use-arranged-library'
-
-/** On a laptop Edit arranges the table itself (the board's): its columns, read by each place and row. */
-const TableOf = createContext<{ levels: boolean; columns: TableColumns } | null>(null)
+import { TableOf } from './arrange-table'
+import { LibraryTile } from './LibraryTile'
+import { TableFrame, type TableColumns } from './LibraryTable'
+import { PlaceMenu } from './PlaceMenu'
+import { SortablePlace, SortableRow } from './SortableParts'
+import { spanOf } from './span-of'
 
 const DROP_ANIMATION = { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
 
-/** Only what the thing in hand may land among, the one under the pointer first (memory-palaces'). */
 const scoped: CollisionDetection = (args) => {
   const active = readArrangeId(args.active.id)
   const within = {
@@ -58,171 +49,6 @@ const scoped: CollisionDetection = (args) => {
   return under.length > 0 ? under : closestCenter(within)
 }
 
-/**
- * A place in Edit, as it reads (the board's): its fold head with its count, its More and its
- * handle at the head's end, its rows in their card under it; its box moves aside while another is
- * dragged, and in hand its slot stays empty.
- */
-function SortablePlace({
-  id,
-  label,
-  name,
-  count,
-  mark,
-  menu,
-  foldId,
-  children,
-}: {
-  id: string
-  /** Its fold's place in Settings, shared with the library as it reads. */
-  foldId: string
-  label: string
-  name: string
-  count: number
-  /** After its count: Hidden, for a place hidden from the library. */
-  mark: string | undefined
-  menu: ReactNode
-  children: ReactNode
-}) {
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id })
-  const fold = useFold(foldId)
-  const shut = !fold.open
-  const table = useContext(TableOf)
-  const style = {
-    transform: CSS.Translate.toString(transform),
-    transition: transition,
-  }
-  if (table)
-    return (
-      <tbody ref={setNodeRef} style={style} className={cn(isDragging && 'opacity-0')}>
-        <FoldHeadRow
-          span={spanOf(table.levels, table.columns)}
-          name={name}
-          count={count}
-          mark={mark}
-          shut={shut}
-          onToggle={fold.toggle}
-          action={
-            <>
-              {menu}
-              <DragHandle label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
-              {/* over the rows' handles, the More's room kept */}
-              <span aria-hidden className="w-12" />
-            </>
-          }
-        />
-        {shut ? null : children}
-      </tbody>
-    )
-  return (
-    <li
-      ref={setNodeRef}
-      style={{
-        transform: CSS.Translate.toString(transform),
-        transition: transition,
-      }}
-      className={cn('min-w-0', isDragging && 'opacity-0')}
-    >
-      <FoldSection
-        title={name}
-        count={count}
-        mark={mark}
-        fold={fold}
-        className="gap-3 pt-1.5"
-        action={
-          <span className="-my-2.5 me-1 flex items-center">
-            {menu}
-            <DragHandle label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
-          </span>
-        }
-      >
-        {children}
-      </FoldSection>
-    </li>
-  )
-}
-
-/** A row in Edit: its face as it reads, its handle where its heart stood, so nothing moves. */
-function SortableRow({ id, item }: { id: string; item: LibraryItem }) {
-  const { t } = useTranslation('practice')
-  const {
-    attributes,
-    listeners,
-    setNodeRef,
-    setActivatorNodeRef,
-    transform,
-    transition,
-    isDragging,
-  } = useSortable({ id })
-  const table = useContext(TableOf)
-  const handle = (
-    <DragHandle
-      label={t('library.edit.moveRow', { name: item.name })}
-      ref={setActivatorNodeRef}
-      {...attributes}
-      {...listeners}
-    />
-  )
-  if (table)
-    return (
-      <ItemRow
-        item={item}
-        levels={table.levels}
-        columns={table.columns}
-        arrange={{
-          node: setNodeRef,
-          style: {
-            transform: CSS.Translate.toString(transform),
-            transition: transition,
-          },
-          lifted: isDragging,
-        }}
-        // where the heart stood, the More's room kept
-        trailing={
-          <>
-            {handle}
-            <span aria-hidden className="w-11" />
-          </>
-        }
-      />
-    )
-  return (
-    <LibraryRow
-      item={item}
-      arrange={{
-        node: setNodeRef,
-        style: {
-          transform: CSS.Translate.toString(transform),
-          transition: transition,
-        },
-        lifted: isDragging,
-        handle: (
-          <DragHandle
-            label={t('library.edit.moveRow', { name: item.name })}
-            ref={setActivatorNodeRef}
-            {...attributes}
-            {...listeners}
-          />
-        ),
-      }}
-    />
-  )
-}
-
-/**
- * A library in Edit (R32, Songs' Select and Apple's lists): each place (a book, a style, the
- * learner's folder, a hidden one marked) with its handle and its More (Rename…, Hide or Show, and for
- * a folder of the learner's Delete folder…, asking first), its rows under it each with its handle;
- * New folder at the foot. One drag context: a place lands among places, a row within its place.
- */
 export function ArrangeList({
   kind,
   places,
@@ -234,7 +60,6 @@ export function ArrangeList({
   places: readonly ArrangedPlace[]
   items: readonly LibraryItem[]
   onSheet: (sheet: ArrangeSheet) => void
-  /** On a laptop: the table's columns, so Edit arranges the table as it reads. */
   table?: { levels: boolean; columns: TableColumns } | undefined
 }) {
   const { t } = useTranslation('practice')
@@ -245,17 +70,6 @@ export function ArrangeList({
   const rowsOf = (place: string) =>
     items.filter((item) => item.group === place).map((item) => item.id)
   const change = (apply: Parameters<typeof arrangeLibrary>[2]) => arrangeLibrary(store, kind, apply)
-  const askDelete = async (place: ArrangedPlace) => {
-    if (!isLibraryFolderId(place.id)) return
-    const id = place.id
-    const yes = await confirm({
-      title: t('library.edit.deleteFolder.title', { name: place.name }),
-      body: t('library.edit.deleteFolder.body'),
-      action: t('library.edit.deleteFolder.action'),
-      destructive: true,
-    })
-    if (yes) change((each) => deleteFolder(each, id))
-  }
   const held = readArrangeId(inHand)
   const heldPlace = held?.kind === 'place' ? places.find((place) => place.id === held.place) : null
   const heldRow = held?.kind === 'row' ? items.find((item) => item.id === held.id) : null
@@ -270,53 +84,7 @@ export function ArrangeList({
         name={place.name}
         mark={place.hidden ? t('library.edit.hiddenPlace') : undefined}
         count={rows.length}
-        menu={
-          <ActionMenu
-            label={t('library.edit.placeMenu', { name: place.name })}
-            align="end"
-            trigger={<Ellipsis aria-hidden />}
-            render={
-              <Button
-                variant="ghost"
-                size="icon"
-                aria-label={t('library.edit.placeMenu', { name: place.name })}
-                title={t('library.edit.placeMenu', { name: place.name })}
-              />
-            }
-            actions={[
-              {
-                key: 'rename',
-                label: t('library.edit.rename'),
-                icon: PencilLine,
-                onSelect: () => onSheet({ kind: 'renamePlace', id: place.id, name: place.name }),
-              },
-              place.hidden
-                ? {
-                    key: 'show',
-                    label: t('library.edit.show'),
-                    icon: Eye,
-                    onSelect: () => change((each) => setPlaceHidden(each, place.id, false)),
-                  }
-                : {
-                    key: 'hide',
-                    label: t('library.edit.hide'),
-                    icon: EyeOff,
-                    onSelect: () => change((each) => setPlaceHidden(each, place.id, true)),
-                  },
-              ...(place.builtIn
-                ? []
-                : [
-                    {
-                      key: 'delete',
-                      label: t('library.edit.deleteFolder.action'),
-                      icon: Trash2,
-                      destructive: true,
-                      onSelect: () => void askDelete(place),
-                    },
-                  ]),
-            ]}
-          />
-        }
+        menu={<PlaceMenu place={place} change={change} onSheet={onSheet} />}
       >
         {rows.length > 0 ? (
           <SortableContext
@@ -401,7 +169,6 @@ export function ArrangeList({
   )
 }
 
-/** A row in hand, drawn as itself, lifted. */
 function EditRowFace({ item }: { item: LibraryItem }) {
   const { picture } = item
   return (

@@ -3,7 +3,6 @@ import { centsOff, detectPitch, nearestNote } from './pitch-detect'
 
 const RATE = 44_100
 
-/** A tone at `frequency` with two quieter overtones, as a string sounds. */
 function tone(frequency: number, size = 4096): Float32Array {
   const samples = new Float32Array(size)
   for (let i = 0; i < size; i++) {

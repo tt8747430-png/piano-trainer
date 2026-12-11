@@ -4,14 +4,6 @@ import { Button } from './primitives/button'
 import { Tooltip, TooltipContent, TooltipTrigger } from './primitives/tooltip'
 import { KeysWait } from './keys-wait'
 
-/**
- * A palette's key: a big square of its glyph or icon, named by `label` for a screen reader and in a
- * tooltip under a pointer; with `pressed` a toggle, filled while on. A key that cannot act here
- * stays in its place, greyed (loop round 31, Flat's rule): `aria-disabled`, so it keeps its focus
- * and its tooltip, which says why ("Tie: No note of the same pitch follows."); a press does nothing. What a term on its
- * face means (`description`: dolce, sweetly) is its tooltip and a screen reader's description, never
- * a line on it (ADR 0096). Pressed, it gives a little under the finger (ADR 0114).
- */
 export function ToolKey({
   label,
   tip = label,
@@ -26,14 +18,10 @@ export function ToolKey({
   ...props
 }: {
   label: string
-  /** Its tooltip, where it says more than its name: the group it is in (the palette's row). */
   tip?: string
-  /** What the key's face means, where it prints a term. */
   description?: string | undefined
   pressed?: boolean
-  /** Where its tooltip opens: over it, or under it where it stands at the screen's top. */
   tipSide?: 'top' | 'bottom'
-  /** Why it cannot act now, said after its name in its tooltip while `disabled`. */
   reason?: string | undefined
 } & Omit<
   ComponentProps<typeof Button>,

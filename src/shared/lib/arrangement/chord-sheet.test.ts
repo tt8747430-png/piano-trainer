@@ -24,7 +24,6 @@ const section = (line: string, more: Partial<SheetSection> = {}): SheetSection =
   repeats: 1,
   marks: NO_MARKS,
   variation: 1,
-  // "C:2 G:2 | Am" is two bars; a line with no bar lines is a bar per chord.
   bars: (line.includes('|') ? line.split(' | ') : line.split(' ')).map((bar) => ({
     chords: bar.split(' ').map((word) => {
       const [symbol = '', beats = '4'] = word.split(':')

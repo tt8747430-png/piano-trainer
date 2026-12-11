@@ -1,23 +1,38 @@
-import { savedLayout, songTitle, withHeaderLine } from '@/entities/piece'
-import { addNoteKey } from './add-note'
-import { markBars } from './bar-marks'
-import { setClefIn } from './clefs'
+import { HEADER_FIELDS, savedLayout, songTitle, withHeaderLine } from '@/entities/piece'
+import { markBars, stretchedEnding } from './bar-marks'
+import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
-import { clipEdited, repeated } from './clip-edits'
+import { clipEdited, copiedTo, repeated } from './clip-edits'
 import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
-import { chordNoteStep } from './chord-note'
-import { deleteChord } from './chords'
-import { midi, PIANO, type Midi } from '@/shared/lib/music'
-import { isHandLayer, type Draft, type Layer } from './draft'
-import { barsCounted, barsEdited, chordSet, chosenBars } from './form-edits'
+import { chordNoteStep, staffStep, voiceStep } from './chord-note'
+import { deleteChord, movedChord } from './chords'
+import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
+import { isHandLayer, lyricsLayer, type Draft, type Layer, type NoteLayer } from './draft'
+import { barsCounted, barsEdited, chordRespelt, chordSet, chosenBars } from './form-edits'
 import { commit, undone } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice } from './voices'
-import { lineOver, lineSpan } from './lines'
-import { setSyllable, singsHere } from './lyrics'
+import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
+import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import { markNotes, setTempoChange, setText, toggleNumeral } from './marks'
+import {
+  copyMark,
+  flipArticulations,
+  flipSlur,
+  flipTie,
+  lineEndOf,
+  markAnchor,
+  marksLike,
+  markStep,
+  moveMark,
+  onsetNear,
+  sameMark,
+  stretchMark,
+  unmark,
+  type MarkRef,
+} from './mark-edits'
 import {
   backFrom,
   deleteNotes,
@@ -28,6 +43,7 @@ import {
   makeRoom,
   notesAt,
   respellNotes,
+  courtesyNotes,
   crossNotes,
   setDuration,
   setFingers,
@@ -41,7 +57,7 @@ import {
   writeRest,
 } from './notes'
 import { setTime } from './meters'
-import { joinSection, setSectionKey, setSectionKind } from './sections'
+import { joinSection, moveSection, setSectionKey, setSectionKind } from './sections'
 import {
   addStaff,
   moveStaff,
@@ -53,16 +69,14 @@ import {
   setStaffInstrument,
 } from './staves'
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
+import { accompany } from './accompany'
 import { nextMode, type EditorAction, type EditorState } from './state'
+import { flipStems } from './stems'
+import { swapped } from './swap'
 import { writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
-import { toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
+import { NOTE_VALUES, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
 
-/**
- * Where the caret goes once the single staff at `place` is taken away (ADR 0097): from it, to the
- * staff that was under it (the piano's upper staff under the last), else the one over it; from a
- * staff under it, up with that staff; elsewhere, where it was.
- */
 function rowAfterRemoving(next: Draft, layer: Layer, place: number): Layer {
   if (layer === 'chords' || isHandLayer(layer)) return layer
   const at = staffPlace(layer)
@@ -72,28 +86,23 @@ function rowAfterRemoving(next: Draft, layer: Layer, place: number): Layer {
   return staves[place] ?? staves.at(-1) ?? staffLeftFor(next)
 }
 
-/** The chord's one note chosen, moved by `move` (null where it went past the piano's ends). */
 function movedNote(state: EditorState, move: (key: Midi) => Midi | null): Partial<EditorState> {
   if (state.chordNote === null) return {}
   return { chordNote: move(state.chordNote) }
 }
 
-/**
- * A value chosen in the palette: the notes chosen made that long, else the next
- * note's; either way the value the next note is written as.
- */
-function valueChosen(state: EditorState, value: ChosenValue): EditorState {
+function valueChosen(state: EditorState, value: ChosenValue, joins = false): EditorState {
   if (state.layer === 'chords' || chosenNotes(state).length === 0)
     return { ...state, value, struck: null }
   const ticks = ticksOf(value, state.draft.meter)
-  return commit(state, setDuration(state.draft, state.layer, chosenSpan(state), ticks), {
-    value,
-    struck: null,
-    selection: state.selection,
-  })
+  return commit(
+    state,
+    setDuration(state.draft, state.layer, chosenSpan(state), ticks),
+    { value, struck: null, selection: state.selection },
+    joins,
+  )
 }
 
-/** The chord's one note chosen, where a sign moved it: the note of its letter at the caret in `next`. */
 function accidentalMoved(state: EditorState, next: Draft): Partial<EditorState> {
   if (state.chordNote === null || state.layer === 'chords') return {}
   const chosen = notesAt(state.draft, state.layer, state.caret).find(
@@ -105,7 +114,6 @@ function accidentalMoved(state: EditorState, next: Draft): Partial<EditorState> 
   return moved ? { chordNote: moved.midi } : {}
 }
 
-/** The actions that edit the grace notes chosen in place of their notes (`grace`). */
 const ON_GRACE: ReadonlySet<EditorAction['type']> = new Set([
   'step',
   'shift',
@@ -116,10 +124,6 @@ const ON_GRACE: ReadonlySet<EditorAction['type']> = new Set([
   'grace',
 ])
 
-/**
- * A pitch edit on the grace notes chosen (`grace`), as it would be on their notes; null for an
- * action that is no grace note's.
- */
 function graceEdited(state: EditorState, action: EditorAction): EditorState | null {
   const { draft, layer } = state
   if (layer === 'chords') return null
@@ -148,23 +152,188 @@ function graceEdited(state: EditorState, action: EditorAction): EditorState | nu
   }
 }
 
-/**
- * The editor's state after an action. While the grace notes are chosen (`grace`), the pitch edits
- * act on them; Escape, or any other action, goes back to their notes.
- */
+const ENDS_GROWING: ReadonlySet<EditorAction['type']> = new Set([
+  'rest',
+  'deselect',
+  'place',
+  'layer',
+  'voice',
+  'undo',
+  'redo',
+  'delete',
+])
+
+function grown(before: EditorState, after: EditorState): EditorState {
+  const { growing } = before
+  const at = after.struck?.at
+  if (!growing || growing.layer !== after.layer || after.draft === before.draft || at === undefined)
+    return after
+  if (at <= growing.from) return after
+  const drawn = lineOver(
+    after.draft,
+    growing.layer,
+    { from: growing.from, to: at + 1 },
+    growing.line,
+    true,
+  )
+  return commit(after, drawn, {}, true)
+}
+
 export function reduce(state: EditorState, action: EditorAction): EditorState {
+  const next = reduceChosen(state, action)
+  return next.growing && ENDS_GROWING.has(action.type) ? { ...next, growing: null } : next
+}
+
+function reduceChosen(state: EditorState, action: EditorAction): EditorState {
+  if (action.type === 'chooseMark') {
+    if (action.more && state.mark) return withMore(state, action.mark)
+    const placed = noted(
+      { ...state, mark: null },
+      {
+        type: 'place',
+        tick: markAnchor(state.draft, action.mark),
+        layer: action.mark.layer,
+      },
+    )
+    return { ...placed, mark: action.mark, moreMarks: [] }
+  }
+  const mark = state.mark
+  if (
+    mark &&
+    state.moreMarks.length > 0 &&
+    action.type !== 'delete' &&
+    action.type !== 'selectMore'
+  )
+    return reduceChosen({ ...state, moreMarks: [] }, action)
+  if (!mark)
+    return action.type === 'moveMark' || action.type === 'stretchMark' || action.type === 'markStep'
+      ? state
+      : noted(state, action)
+  switch (action.type) {
+    case 'delete':
+      return commit(state, [mark, ...state.moreMarks].reduce(unmark, state.draft), {
+        mark: null,
+        moreMarks: [],
+        struck: null,
+      })
+    case 'selectMore':
+      return {
+        ...state,
+        moreMarks: marksLike(state.draft, mark).filter((each) => !sameMark(each, mark)),
+      }
+    case 'moveMark': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+      const layers = action.layers ?? { from: mark.layer, to: mark.layer }
+      const moved = moveMark(
+        before,
+        { ...mark, layer: layers.from, tick: action.from },
+        action.to,
+        layers.to,
+      )
+      if (moved === before && !joins) return state
+      const [at, layer] = moved === before ? [action.from, layers.from] : [action.to, layers.to]
+      const { curve: _side, ...plain } = mark
+      const now = layer === mark.layer ? { ...mark, tick: at } : { ...plain, tick: at, layer }
+      return commit(state, moved, { mark: now, caret: at, layer, struck: null }, joins)
+    }
+    case 'stretchMark': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
+      const stretched = stretchMark(before, { ...mark, tick: action.from }, action.end, action.to)
+      if (stretched.draft === before && !joins) return state
+      return commit(
+        state,
+        stretched.draft,
+        {
+          mark: { ...mark, tick: stretched.tick },
+          caret: action.to,
+          layer: mark.layer,
+          struck: null,
+        },
+        joins,
+      )
+    }
+    case 'flip': {
+      const side = mark.curve === 'above' ? 'below' : 'above'
+      const flipped =
+        mark.kind === 'slur'
+          ? flipSlur(state.draft, mark, side)
+          : mark.kind.startsWith('tie')
+            ? flipTie(state.draft, mark, side)
+            : flipArticulations(state.draft, mark, side)
+      return flipped === state.draft
+        ? state
+        : commit(state, flipped, { mark: { ...mark, curve: side }, struck: null })
+    }
+    case 'repeat': {
+      const to = markStep(state.draft, mark, 1)
+      return to === null ? state : markCopied(state, mark, to)
+    }
+    case 'copyTo': {
+      if (mark.kind === 'pedal' && action.layer !== mark.layer)
+        return noted({ ...state, mark: null }, action)
+      const to = onsetNear(state.draft, action.layer, action.tick)
+      return to === null ? state : markCopied(state, mark, to, action.layer)
+    }
+    case 'markStep': {
+      const to = markStep(state.draft, mark, action.direction)
+      return to === null ? state : reduce(state, { type: 'moveMark', from: mark.tick, to })
+    }
+    case 'lengthen': {
+      const last = lineEndOf(state.draft, mark)
+      if (last === null || action.joins) return noted({ ...state, mark: null }, action)
+      const to = markStep(state.draft, { ...mark, tick: last }, action.steps > 0 ? 1 : -1)
+      return to === null
+        ? state
+        : reduce(state, { type: 'stretchMark', from: mark.tick, end: 'end', to })
+    }
+    case 'chordNote':
+      return chordNoteStep(state, action.direction)
+    case 'deselect':
+      return { ...state, mark: null }
+    default:
+      return noted({ ...state, mark: null }, action)
+  }
+}
+
+function withMore(state: EditorState, added: MarkRef): EditorState {
+  const chosen = [...(state.mark ? [state.mark] : []), ...state.moreMarks]
+  const kept = chosen.filter((each) => !sameMark(each, added))
+  const all = kept.length < chosen.length ? kept : [...chosen, added]
+  const [first, ...rest] = all
+  return { ...state, mark: first ?? null, moreMarks: rest }
+}
+
+function markCopied(
+  state: EditorState,
+  mark: MarkRef,
+  to: Tick,
+  layer: NoteLayer = mark.layer,
+): EditorState {
+  const copied = copyMark(state.draft, mark, to, layer)
+  const { curve: _side, ...copy } = mark
+  return copied === state.draft
+    ? state
+    : commit(state, copied, {
+        mark: layer === mark.layer ? { ...mark, tick: to } : { ...copy, tick: to, layer },
+        caret: to,
+        layer,
+        struck: null,
+      })
+}
+
+function noted(state: EditorState, action: EditorAction): EditorState {
   if (!state.grace) return voiced(state, action)
   if (action.type === 'deselect') return { ...state, grace: false }
   const onGrace = graceEdited(state, action)
   if (onGrace) return onGrace
   const next = voiced(state, action)
-  // Undo and redo bring back whether the grace notes were chosen with their step.
   if (action.type === 'undo' || action.type === 'redo') return next
   const kept = ON_GRACE.has(action.type) || (action.type === 'place' && action.grace === true)
   return next.grace && !kept ? { ...next, grace: false } : next
 }
 
-/** An action made in the voice chosen, on a piano staff (ADR 0114). */
 const voiced = (state: EditorState, action: EditorAction): EditorState =>
   editedInVoice(state, action, reduced)
 
@@ -185,6 +354,14 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         state,
         withValue(shownValue(state) ?? state.value, action.value, draft.meter),
       )
+    case 'lengthen': {
+      const shown = shownValue(state) ?? state.value
+      const at = NOTE_VALUES.indexOf(shown.value)
+      const next = NOTE_VALUES[Math.min(Math.max(at - action.steps, 0), NOTE_VALUES.length - 1)]
+      return next === undefined || next === shown.value
+        ? state
+        : valueChosen(state, withValue(shown, next, draft.meter), action.joins ?? false)
+    }
     case 'dot':
     case 'tuplet': {
       const shown = shownValue(state) ?? state.value
@@ -210,7 +387,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         action.extend ?? false,
         action.key,
       )
-      // A grace note's head tapped: its notes' grace notes chosen, where they have some.
       const graced =
         action.grace === true &&
         placed.layer !== 'chords' &&
@@ -219,8 +395,21 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         )
       return graced ? { ...placed, grace: true } : placed
     }
+    case 'selectMore': {
+      if (state.chordNote !== null) return { ...state, chordNote: null }
+      const span = state.selection ? selectionSpan(state.selection) : { from: caret, to: caret + 1 }
+      const first = barAt(draft, span.from)
+      const last = barAt(draft, Math.max(span.from, span.to - 1))
+      const bars = { from: first.start, to: last.start + last.bar.ticks }
+      if (bars.from === span.from && bars.to === span.to) return state
+      return {
+        ...state,
+        selection: { anchor: bars, head: bars },
+        caret: bars.from,
+        chordNote: null,
+      }
+    }
     case 'selectAll': {
-      // The whole staff, as Flat's and Dorico's ⌘A; the caret at its start.
       const whole = { from: 0, to: totalTicks(draft) }
       return whole.to === 0
         ? state
@@ -232,20 +421,14 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         : { ...state, selection: null, chordNote: null }
     case 'chordNote':
       return chordNoteStep(state, action.direction)
+    case 'staff':
+      return staffStep(state, action.direction)
+    case 'voiceStep':
+      return voiceStep(state, action.direction)
     case 'key':
-      return keyPlayed(state, action.key, action.time)
-    case 'addNote':
-      // Never struck with a key played a moment before: a note of its own.
-      return layer === 'chords'
-        ? state
-        : keyPlayed(
-            { ...state, struck: null },
-            addNoteKey(draft, layer, state.caret),
-            Number.NEGATIVE_INFINITY,
-          )
+      return grown(state, keyPlayed(state, action.key, action.time))
     case 'rest': {
       if (layer === 'chords') return state
-      // The notes chosen made rests, still chosen.
       if (state.selection) {
         const span = selectionSpan(state.selection)
         return commit(state, deleteNotes(draft, layer, span), {
@@ -254,16 +437,12 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           struck: null,
         })
       }
-      // In Insert mode a rest, like a note, is written in room made for it, the later notes pushed
-      // right (ADR 0114); with none to push, as Replace writes it, stopping at the song's end.
       const room = state.mode === 'insert' ? makeRoom(draft, layer, caret, stepOf(state)) : draft
       const result = writeRest(room, layer, caret, stepOf(state))
       return commit(state, result.draft, { caret: result.end, struck: null })
     }
     case 'delete': {
       if (layer !== 'chords') {
-        // The notes chosen in this row taken, the caret at their start; a chord's one note chosen,
-        // that note alone (ADR 0096).
         const span = chosenSpan(state)
         if (typeof span !== 'number' && 'from' in span)
           return commit(state, takenAway(state, layer, span), {
@@ -271,7 +450,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             selection: null,
             struck: null,
           })
-        // The chord stays, so there is no gap to close.
         if (typeof span !== 'number')
           return commit(state, deleteNotes(draft, layer, span), {
             chordNote: null,
@@ -312,7 +490,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         ...(action.name === undefined ? {} : { name: action.name }),
         ...(action.clef === undefined ? {} : { clef: action.clef }),
       })
-      // The caret on the staff added, where it was in time.
       const added = singleStaff(Math.max(0, Math.min(action.place, draft.staves.length)))
       return commit(state, next, {
         layer: added,
@@ -337,7 +514,6 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'moveStaff': {
       const next = moveStaff(draft, action.from, action.to)
       if (next === draft) return state
-      // The caret stays on the staff it was on, wherever that staff now stands.
       const kept =
         layer === 'chords' || isHandLayer(layer)
           ? layer
@@ -362,11 +538,9 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         }),
       )
     case 'piano': {
-      // Never every staff out of sight: a lead sheet keeps its single staves (ADR 0114).
       if (draft.leadSheet === action.hidden || (action.hidden && draft.staves.length === 0))
         return state
       const next = { ...draft, leadSheet: action.hidden }
-      // The caret leaves a hand put out of sight for the top staff's.
       const leaves = action.hidden && isHandLayer(layer)
       return commit(state, next, leaves ? { layer: staffLeftFor(next), struck: null } : {})
     }
@@ -401,8 +575,22 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     }
     case 'respell':
       return layer === 'chords'
-        ? state
+        ? chordRespelt(state)
         : commit(state, respellNotes(draft, layer, spellSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'courtesy':
+      return layer === 'chords'
+        ? state
+        : commit(state, courtesyNotes(draft, layer, spellSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'flip':
+      return layer === 'chords'
+        ? state
+        : commit(state, flipStems(draft, layer, spellSpan(state)), {
             struck: null,
             selection: state.selection,
           })
@@ -439,12 +627,19 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             : setText(draft, layer, span, action.text)
       return commit(state, next, { struck: null, selection: state.selection })
     }
-    case 'line':
+    case 'line': {
       if (layer === 'chords') return state
+      const { growing } = state
+      if (growing && growing.layer === layer && growing.line === action.line)
+        return { ...state, growing: null, struck: null }
+      const from = GROWING_LINES.includes(action.line) ? growFrom(state) : null
+      if (from !== null)
+        return { ...state, growing: { layer, from, line: action.line }, struck: null }
       return commit(state, lineOver(draft, layer, lineSpan(state), action.line), {
         struck: null,
         selection: state.selection,
       })
+    }
     case 'interval':
       return layer === 'chords'
         ? state
@@ -458,20 +653,54 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         return commit(state, tieNotes(draft, layer, selectionSpan(state.selection)), {
           struck: null,
         })
-      // A note after the caret's of the same key: joined, as before. Else, in note input, the note
-      // just written held on at the value chosen, the caret after it (research F5).
       const joined = tieNotes(draft, layer, caret)
       if (joined !== draft) return commit(state, joined, { struck: null })
       const held = tieOn(draft, layer, caret, stepOf(state))
       return commit(state, held.draft, { caret: held.end, struck: null })
     }
-    // The words go under the staff they are written on alone (ADR 0097).
     case 'syllable':
       return singsHere(draft, layer)
         ? commit(state, setSyllable(draft, caret, action.verse, action.text), { struck: null })
         : state
     case 'chord':
       return chordSet(state, action.chord)
+    case 'stretchEnding': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const stretched = stretchedEnding(before, action.bar, action.to)
+      if (!stretched && !joins) return state
+      return commit(state, stretched ?? before, { struck: null }, joins)
+    }
+    case 'moveClef': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = movedClef(before, action.hand, action.from, action.to)
+      if (!moved && !joins) return state
+      return commit(state, moved ?? before, { struck: null }, joins)
+    }
+    case 'moveSyllable': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = movedSyllable(before, action.verse, action.from, action.to)
+      const at = moved ? action.to : action.from
+      if (!moved && !joins) return state
+      return commit(
+        state,
+        moved ?? before,
+        { caret: at, layer: lyricsLayer(draft), struck: null },
+        joins,
+      )
+    }
+    case 'moveChord': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = movedChord(before, action.from, action.to)
+      if (!moved)
+        return joins
+          ? commit(state, before, { caret: action.from, layer: 'chords', struck: null }, true)
+          : state
+      return commit(state, moved.draft, { caret: moved.at, layer: 'chords', struck: null }, joins)
+    }
     case 'take':
       return commit(state, writeTake(draft, barAt(draft, caret).start, action.parts), {
         struck: null,
@@ -484,6 +713,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return clipEdited(state, action.edit)
     case 'repeat':
       return repeated(state)
+    case 'swap': {
+      if (layer === 'chords') return state
+      const swap = swapped(draft, layer, caret, action.direction)
+      return swap ? commit(state, swap.draft, { caret: swap.tick, selection: null }) : state
+    }
+    case 'copyTo':
+      return copiedTo(state, action.tick, action.layer)
     case 'barMarks':
       return commit(state, markBars(draft, chosenBars(state), action.choice))
     case 'clef':
@@ -497,6 +733,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return commit(state, setSectionKind(draft, action.section, action.kind))
     case 'joinSection':
       return commit(state, joinSection(draft, action.section))
+    case 'moveSection': {
+      const joins = action.joins ?? false
+      const before = joins ? (state.past.at(-1)?.draft ?? draft) : draft
+      const moved = moveSection(before, action.section, action.to)
+      if (moved === before && !joins) return state
+      return commit(state, moved, { struck: null }, joins)
+    }
     case 'sectionKey': {
       const section = barsOf(draft)[action.bar]?.section ?? 0
       return commit(state, setSectionKey(draft, section, action.key))
@@ -515,25 +758,36 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return commit(state, setTempoMark(draft, action.mark, action.unit, action.text))
     case 'transpose':
       return commit(state, transpose(draft, action.semitones, action.applies))
-    case 'title': {
-      const title = songTitle(action.title)
-      return title === null || title === draft.title ? state : commit(state, { ...draft, title })
-    }
-    case 'header': {
-      const header = withHeaderLine(draft.header ?? {}, action.field, action.text)
-      if (header[action.field] === draft.header?.[action.field]) return state
+    case 'accompany':
+      return commit(state, accompany(draft, action.from, action.to, action.choice, action.book))
+    case 'credits': {
+      const title = songTitle(action.title) ?? draft.title
+      let header = draft.header ?? {}
+      for (const field of HEADER_FIELDS) {
+        const text = action.header[field]
+        if (text !== undefined) header = withHeaderLine(header, field, text)
+      }
+      const same =
+        title === draft.title &&
+        HEADER_FIELDS.every((field) => header[field] === draft.header?.[field])
+      if (same) return state
       const { header: _was, ...rest } = draft
-      return commit(state, Object.keys(header).length > 0 ? { ...rest, header } : rest)
+      const named = title === undefined ? rest : { ...rest, title }
+      return commit(state, Object.keys(header).length > 0 ? { ...named, header } : named)
     }
     case 'layout': {
-      // Kept as the score keeps it: each field read, the standard ones left out (A40).
       const layout = savedLayout(action.layout)
       if (JSON.stringify(layout ?? {}) === JSON.stringify(draft.layout ?? {})) return state
       const { layout: _was, ...rest } = draft
-      return commit(state, layout ? { ...rest, layout } : rest)
+      return commit(state, layout ? { ...rest, layout } : rest, {}, action.joins ?? false)
     }
     case 'undo':
     case 'redo':
       return undone(state, action.type)
+    case 'chooseMark':
+    case 'moveMark':
+    case 'markStep':
+    case 'stretchMark':
+      return state
   }
 }

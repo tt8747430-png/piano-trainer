@@ -9,10 +9,6 @@ import { useLoaded } from '@/shared/lib'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
 
-/**
- * The editor a draft opens in: a song's original, a lesson's (a course's under its course), a
- * course's, a level's, the courses' order, a progression's.
- */
 function editorOf(
   { kind, id }: Pick<DraftListing, 'kind' | 'id'>,
   row: { className: string; children: ReactNode },
@@ -23,7 +19,6 @@ function editorOf(
     case 'course':
       return <Link {...row} to="/courses/$courseId/edit" params={{ courseId: id }} />
     case 'journey':
-      // A level and the shelves are edited in place, on their pages (R29 B4).
       return (
         <Link {...row} to="/levels/$levelId" params={{ levelId: id }} search={{ edit: true }} />
       )
@@ -48,11 +43,6 @@ function editorOf(
   }
 }
 
-/**
- * The drafts editors left (content as data, ADR 0116), the newest first, one card as the Admin
- * board's: each its kind as a chip, its name, the day it was edited and, never published, Not yet
- * published in rust; each opens its editor.
- */
 export function DraftsTab() {
   const { t } = useTranslation('admin')
   const locale = useLocale()
@@ -95,7 +85,7 @@ export function DraftsTab() {
                           {draft.published ? null : (
                             <>
                               {' · '}
-                              <span className="text-eyebrow">{t('drafts.unpublished')}</span>
+                              {t('drafts.unpublished')}
                             </>
                           )}
                         </span>

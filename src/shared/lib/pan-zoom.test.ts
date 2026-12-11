@@ -8,7 +8,6 @@ describe('the page canvas', () => {
   it('zooms about a point, the content under it held still', () => {
     const view = zoomAt({ x: 0, y: 0, zoom: 1 }, 2, { x: 100, y: 50 })
     expect(view).toEqual({ x: -100, y: -50, zoom: 2 })
-    // The content point under (100, 50) was (100, 50) and still is: (100 - -100) / 2.
     expect((100 - view.x) / view.zoom).toBe(100)
   })
 
@@ -17,23 +16,21 @@ describe('the page canvas', () => {
     expect(clampZoom(40)).toBe(ZOOM.most)
   })
 
-  it('fits a page’s width to the screen, centred, its top in sight, never past full size', () => {
+  it('fits a page’s width to the screen, centred, its top in sight, never past the board’s 1.5', () => {
     const fitted = fitWidth(content, 794, viewport)
     expect(fitted.zoom).toBeCloseTo(368 / 794)
     expect(fitted.x).toBeCloseTo(16)
     expect(fitted.y).toBe(16)
-    expect(fitWidth(content, 794, { width: 2000, height: 1000 }).zoom).toBe(1)
+    expect(fitWidth(content, 794, { width: 2000, height: 1000 }).zoom).toBe(1.5)
   })
 
   it('fits a page in the room what floats beside it leaves (a palette at its right), centred there', () => {
-    // A phone on its side: 804 wide, a palette 320 wide over its right edge.
     const fitted = fitWidth(content, 794, { width: 804, height: 305 }, { right: 320 })
     expect(fitted.zoom).toBeCloseTo((484 - 32) / 794)
     expect(fitted.x + content.width * fitted.zoom + fitted.x).toBeCloseTo(484)
   })
 
   it('fits a page no larger than shows a whole line of it in the screen’s height', () => {
-    // A phone on its side, the keys out: 179 high; a line of the page 200 high at full size.
     const fitted = fitWidth(content, 794, { width: 804, height: 179 }, { line: 200 })
     expect(fitted.zoom).toBeCloseTo((179 - 32) / 200)
     expect(fitWidth(content, 794, { width: 804, height: 900 }, { line: 200 }).zoom).toBeCloseTo(

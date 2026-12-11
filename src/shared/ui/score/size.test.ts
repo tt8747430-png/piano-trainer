@@ -16,7 +16,6 @@ const n = (key: number, hand: TimedNote['hand'], startTick: number, verses = 0):
   ...(verses > 0 ? { lyrics: Array.from({ length: verses }, (_, i) => sung(`v${i + 1}`)) } : {}),
 })
 
-/** A note of the single staff over the piano (ADR 0097). */
 const over = (key: number, startTick: number, verses = 0): TimedNote => ({
   ...n(key, 'staff', startTick, verses),
   staff: 0,

@@ -11,19 +11,16 @@ import { PAINT } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { NewCourseSheet, DraftGate, RowGroups, type RowOrder } from '@/widgets/content-editor'
 
-/** The About's document, the editor's own chunk: Learn opens without it. */
 const AboutDocument = lazy(() =>
   import('@/widgets/lesson-document').then((module) => ({ default: module.AboutDocument })),
 )
 
-/** The order with each shelf's courses as dragged, the shelves' places among the whole kept. */
 function withShelves(order: CourseOrder, shelves: RowOrder): CourseOrder {
   const dragged = shelves.flatMap((shelf) => shelf.rows)
   const known = new Set(dragged)
   return { ...order, courses: [...dragged, ...order.courses.filter((id) => !known.has(id))] }
 }
 
-/** The shelves as Courses shows them, each its courses in the order's sequence. */
 function shelvesOf(order: CourseOrder) {
   return SHELVES.map((shelf) => ({
     shelf,
@@ -47,7 +44,6 @@ function ShelvesDocument({
 }) {
   const { t } = useTranslation('learn')
   const [order, setOrder] = useState(initial)
-  // The order as last written: the About's document writes over it, whenever it was opened.
   const latest = useRef(initial)
   const change = (next: CourseOrder) => {
     latest.current = next
@@ -56,7 +52,6 @@ function ShelvesDocument({
   }
   return (
     <>
-      {/* The Courses' About (R29 B9): the lesson's document over the shelves, written in place. */}
       <section aria-labelledby="courses-about" className="flex flex-col gap-2">
         <h2 id="courses-about" className="px-3 font-sans text-xl font-bold">
           {t('coursesAbout')}
@@ -67,7 +62,6 @@ function ShelvesDocument({
             locale={locale}
             label={t('coursesAbout')}
             onChange={(about) => {
-              // An About with nothing in it is none; the document's own first steps save nothing.
               const { about: was, ...rest } = latest.current
               const next = hasAbout(about) ? about : undefined
               if (JSON.stringify(next) === JSON.stringify(was)) return
@@ -95,7 +89,6 @@ function ShelvesDocument({
               link: <Link to="/courses/$courseId/edit" params={{ courseId: course.id }} />,
             }
           }),
-          // A new course on this shelf: the New sheet, its shelf chosen.
           foot: (
             <Button
               variant="ghost"
@@ -113,18 +106,11 @@ function ShelvesDocument({
   )
 }
 
-/**
- * The Courses' shelves in Edit mode (R29 B4, content as data ADR 0116 r25), in place on Learn: each
- * shelf's courses rows dragged into order (a course changes shelf by its own Shelf, in its editor),
- * New course at a shelf's end; the order a draft of `catalog` `courses`, published as one. Its bar
- * (`bar`) carries Publish before the page's Done, as the board's EDITR.
- */
 export function ShelfEditor({ bar }: { bar: (actions: ReactNode) => ReactNode }) {
   const { t } = useTranslation(['learn', 'editor'])
   const locale = useLocale()
   const draft = useCourseOrderDraft()
   const [making, setMaking] = useState<Shelf | null>(null)
-  // The last change, where the document opens again: kept as it was written.
   const [written, setWritten] = useState<{ opened: number; order: CourseOrder } | null>(null)
   const { load } = draft
   const save = (next: CourseOrder) => {

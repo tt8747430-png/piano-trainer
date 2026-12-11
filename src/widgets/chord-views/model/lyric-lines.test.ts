@@ -4,18 +4,10 @@ import { BUILT_IN_PATTERNS } from '@/entities/pattern'
 import type { ChartPiece } from '@/entities/piece'
 import { arrangePiece, ownChoice } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
-import {
-  gridWords,
-  lineWords,
-  lyricLines,
-  shownLines,
-  soundingChip,
-  type LyricLine,
-} from './lyric-lines'
+import { lineWords, lyricLines, shownLines, soundingChip, type LyricLine } from './lyric-lines'
 
 const B = TICKS_PER_BEAT
 
-/** A song of 4/4 bars in C, its sections' lines, a staff over the piano, and its verses. */
 function song(
   lines: readonly (readonly string[])[],
   { notes, lyrics }: { notes?: string; lyrics?: readonly string[] } = {},
@@ -35,7 +27,6 @@ function song(
   return arrangePiece(piece, ownChoice(piece), BUILT_IN_PATTERNS, { unfold: true })
 }
 
-/** Each line as its chips over their words, verse by verse: `[symbol, verse 1, verse 2…]`. */
 const shown = (performance: Performance, lines: readonly LyricLine[]) =>
   lines.map(({ segments }) =>
     segments.map(({ chord, verses }) => [
@@ -61,7 +52,6 @@ describe('lyricLines', () => {
   })
 
   it('starts a chord between syllables at its place there, a word it splits going on', () => {
-    // F comes on beat 3 while "Ah" holds; G under a rest, before "men".
     const performance = song([['C@2-F@2 G']], {
       notes: 'E4/3 r/1 | F4/4',
       lyrics: ['Ah- men'],
@@ -128,7 +118,6 @@ describe('lyricLines', () => {
   })
 
   it('writes each bar once, as first played, where the repeats are played', () => {
-    // C F repeated, then G: played C F C F G.
     const performance = song([['|: C F :|', 'G']])
     const lines = lyricLines(performance)
     expect(shown(performance, lines)).toEqual([[['C'], ['F']], [['G']]])
@@ -141,7 +130,6 @@ describe('lyricLines', () => {
 
 describe('shownLines', () => {
   it('leaves out a line of neither words nor chords, a section starting at its first line shown', () => {
-    // A verse whose first line is bars of no chord and nothing sung, then a chorus.
     const performance = song([['_ _', 'C G'], ['F']])
     expect(
       shownLines(lyricLines(performance)).map(({ index, starts }) => ({ index, starts })),
@@ -176,7 +164,6 @@ describe('lineWords', () => {
       { text: 'night,', at: 2 * B },
       { text: 'holy', at: 4 * B },
     ])
-    // "Hal-le-lu" over two lines: its first line ends on a hyphen.
     const [ends, goesOn] = lyricLines(
       song([['C', 'F']], { notes: 'E4/2 F4/2 | G4/4', lyrics: ['Hal- le- lu'] }),
     )
@@ -206,51 +193,5 @@ describe('soundingChip', () => {
   it('is none in a bar of no chord', () => {
     const empty = song([['C _']])
     expect(soundingChip(lyricLines(empty), { from: 4 * B, to: 5 * B })).toBeNull()
-  })
-})
-
-describe('gridWords', () => {
-  it('puts each verse’s words under the beat they are sung on, a word going on hyphened', () => {
-    const performance = song([['C G']], {
-      notes: 'E4/1 F4/1 G4/2 | A4/0.5 B4/0.5 C5/1 r/2',
-      lyrics: ['Si- lent night, ho- ly one'],
-    })
-    const words = gridWords(performance)
-    expect(words.get(0)).toEqual([
-      [
-        { beat: 0, text: 'Si-' },
-        { beat: 1, text: 'lent' },
-        { beat: 2, text: 'night,' },
-      ],
-    ])
-    expect(words.get(1)).toEqual([
-      [
-        { beat: 0, text: 'holy' },
-        { beat: 1, text: 'one' },
-      ],
-    ])
-  })
-
-  it('stacks every verse, a verse sung nowhere in a bar empty there', () => {
-    const performance = song([['C G']], {
-      notes: 'E4/2 F4/2 | G4/4',
-      lyrics: ['Now the day', 'And the'],
-    })
-    const words = gridWords(performance)
-    expect(words.get(0)).toEqual([
-      [
-        { beat: 0, text: 'Now' },
-        { beat: 2, text: 'the' },
-      ],
-      [
-        { beat: 0, text: 'And' },
-        { beat: 2, text: 'the' },
-      ],
-    ])
-    expect(words.get(1)).toEqual([[{ beat: 0, text: 'day' }], []])
-  })
-
-  it('is empty for music of no words', () => {
-    expect(gridWords(song([['C G']])).size).toBe(0)
   })
 })

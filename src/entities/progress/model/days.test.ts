@@ -68,7 +68,6 @@ describe('dateOfDay', () => {
 describe('monthOf', () => {
   it('lays out today’s month in weeks from Monday, the days practised marked', () => {
     const weeks = monthOf(['2026-10-01', '2026-10-28', '2026-09-30'], '2026-10-29')
-    // October 2026 starts on a Thursday: three blanks, then the 1st.
     expect(weeks[0]?.map((cell) => cell?.day ?? null)).toEqual([
       null,
       null,

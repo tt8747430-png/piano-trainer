@@ -5,14 +5,6 @@ import { cn } from '@/shared/lib'
 import { ProgressBar } from '@/shared/ui'
 import type { Progress } from '../model/progress'
 
-/**
- * A course's head, the canvas's CBODY value for value: its cover (132 tall, 8 more under it), its name
- * as the page's serif heading (30 on a phone, 36 on a laptop), what it teaches, its facts as one soft
- * line ("Beginner · 3 songs · 4 weeks": facts, not chips, which are values changed in place), then how
- * much is learned over the 6 meter and its one way in, the honey 50. On a laptop the cover takes the
- * head's height in a 360 column, the words beside it in a line of reading, both on one top. No card:
- * the page is its ground.
- */
 export function CourseOverview({
   cover,
   title,
@@ -23,12 +15,10 @@ export function CourseOverview({
   className,
 }: {
   cover: ReactNode
-  /** The course's name: the page's heading. */
   title: ReactNode
   summary?: string | undefined
   facts: readonly string[]
   progress: Progress
-  /** Its one way in: Start, Continue or Review and the lesson it opens. */
   action?: ReactNode
   className?: string
 }) {

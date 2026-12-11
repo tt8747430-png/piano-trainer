@@ -8,18 +8,9 @@ import { RowLink, SettingsGroup } from '@/shared/ui'
 import { ADMIN_ENTRY, SETTINGS_GROUPS, type SettingsPageEntry } from '../model/sections'
 import { AccountCard } from './AccountCard'
 
-/** Settings' rows stand 52 with 8 over and under, as the board's `SROW` (a list row elsewhere is 48). */
 export const SETTINGS_ROWS =
   '[&_[data-slot=settings-card]>*]:min-h-13 [&_[data-slot=settings-card]>*]:py-2'
 
-/**
- * Settings' list on a phone (the Settings board, iOS's Settings): the account card first, then App,
- * Piano, Library and Support, each row its icon in a solid square and, where it has one, its value in
- * grey before the chevron (Appearance's theme, MIDI devices' connection, and beside General only an
- * update waiting); for an administrator, Administration last. Each row pushes its page; a laptop
- * shows the same places in its Settings dialog's nav. Only what concerns the whole app: a screen's
- * own settings are behind its gear (R29).
- */
 export function SettingsList() {
   const { t } = useTranslation(['settings', 'admin'])
   const { account } = useAccount()

@@ -6,19 +6,13 @@ import { PAGE_TILES, type Tile } from '@/shared/ui'
 import { PRACTICE_PAGES } from '@/widgets/practice-pages'
 import type { IndexTarget } from './index-entries'
 
-/** One link's options, checked against the router as a `<Link>`'s are. */
 function opens<TOptions>(options: ValidateNavigateOptions<RegisteredRouter, TOptions>): Up
 function opens(options: ValidateNavigateOptions): Up {
   return options
 }
 
-/** A song's tile: no page of Practice wears it. */
 const SONG_TILE: Tile = { icon: Music, paint: 'lilac' }
 
-/**
- * Where a result opens (each on what it names, as the pages' own rows open them), and the tile it
- * wears. A page of Practice, a trainer and an exercise, named alone, open as they were left.
- */
 export function targetLink(target: IndexTarget): { readonly link: Up; readonly tile: Tile } {
   switch (target.opens) {
     case 'page': {
@@ -103,7 +97,6 @@ export function targetLink(target: IndexTarget): { readonly link: Up; readonly t
       }
     case 'exercise':
       return {
-        // Its page first (A41): what it trains and what to start it at.
         link: opens({
           to: '/practice/exercises/$exerciseId',
           params: { exerciseId: target.exercise },

@@ -17,12 +17,6 @@ import { MenuPicker, NotePicker } from '@/shared/ui'
 import { takesTwoHands, type ChordView } from '../model/chord-view'
 import { useChordTypes } from './use-chord-types'
 
-/**
- * The chord's name made of its three pickers (R42, the canvas's NAME_A): its root, its type and the
- * note in its bass, centred over the staff, each opening its list. The type lists every chord the app
- * names, in the canvas's groups, each by its symbol on this root and then its full name; a major
- * triad's part says "major", quiet. The bass offers the inversions where the voicing takes one.
- */
 export function ChordName({
   chord,
   tones,
@@ -31,7 +25,6 @@ export function ChordName({
 }: {
   chord: ChordView
   tones: readonly Tone[]
-  /** The table's quality the chord is, where it is one. */
   quality: ChordQuality | undefined
   onChange: (change: Partial<ChordView>) => void
 }) {

@@ -4,7 +4,6 @@ import type { ErrorReporter } from './types'
 
 const cut = (text: string, most: number) => text.slice(0, most)
 
-/** Reports into the project's `error_reports` (ADR 0116): its fields cut to what the table takes. */
 export function createSupabaseErrorReporter(backend: Backend): ErrorReporter {
   return {
     report: ({ message, stack, path }) => {

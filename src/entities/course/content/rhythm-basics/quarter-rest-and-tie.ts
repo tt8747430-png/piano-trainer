@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Counted silence, the quarter rest, and the tie that holds a note across a barline. */
 const quarterRestAndTie: Lesson = {
   id: 'quarter-rest-and-tie',
   title: { en: 'Quarter rest and tie', ru: 'Четвертная пауза и лига' },

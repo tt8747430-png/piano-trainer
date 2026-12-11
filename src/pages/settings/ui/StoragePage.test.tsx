@@ -15,7 +15,6 @@ const MANIFEST = {
   ],
 }
 
-/** The browser's caches, holding `kept` of the grand's files, and a network that answers. */
 function stubBrowser(kept: string[]) {
   const entries = new Set(kept)
   const cache = {

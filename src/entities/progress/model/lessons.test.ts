@@ -57,7 +57,6 @@ describe('withLesson', () => {
     const next = withLesson({ ...EMPTY_PROGRESS, lessons: many }, 'bz5:chord:C', FRIDAY)
     expect(Object.keys(next.lessons)).toHaveLength(LESSONS_KEPT)
     expect(next.lessons['bz5:chord:C']).toBe(FRIDAY)
-    // The oldest gives way.
     expect(next.lessons['bz5:bars:1-1']).toBeUndefined()
     expect(next.lessons['bz5:bars:2-2']).toBeDefined()
   })

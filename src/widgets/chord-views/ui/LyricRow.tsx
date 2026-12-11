@@ -8,14 +8,6 @@ import type { ShownLine } from '../model/repeated-lines'
 import { ChordChip } from './ChordChip'
 import { LineSegments } from './LineSegments'
 
-/**
- * A line of Chords over lyrics (ADR 0108): its segments (`LineSegments`), each its chord as a
- * chip over the words sung up to the next, at its view's text size. The line playing reads bold, the
- * others in ink at 400, as the Lyrics board. A chip takes the cursor to its chord, the line anywhere else to its
- * first beat (a pointer's way only: the transport is the keys'). On the loop's band where the loop
- * holds it. A line of chords alone played again straight after itself is shown once, `×N` at its end
- * (`times`).
- */
 export function LyricRow({
   line,
   index,
@@ -27,16 +19,12 @@ export function LyricRow({
   onGo,
 }: {
   line: ShownLine
-  /** Its place among the lines, which the view finds it by. */
   index: number
   performance: Performance
   playing: boolean
-  /** Its segment whose chord sounds. */
   sounding: number | null
   looped: boolean
-  /** A chord's diagram as its piece draws it: what a pointer resting on its chip shows. */
   diagramOf: (chord: number) => DiagramChord | null
-  /** A tap on it: the tick it takes the cursor to, its first beat's or a chip's chord's. */
   onGo: (at: Tick) => void
 }) {
   const { t } = useTranslation('player')

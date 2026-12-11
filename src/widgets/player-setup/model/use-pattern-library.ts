@@ -16,23 +16,13 @@ import {
   type PracticeLibraryView,
 } from '@/widgets/practice-library'
 
-/** The Accompaniment library as the Pattern sheet reads it. */
 interface PatternLibrary {
-  /** The library's books, styles and the learner's folders, as arranged. */
   readonly groups: readonly LibraryGroup[]
-  /** What `view` shows. */
   readonly shown: LibraryShown
-  /** Each row's pattern by its id. */
   readonly patterns: ReadonlyMap<string, BookPattern>
-  /** The runs' names: Recently used, Favourites, Mine, Hidden. */
   readonly names: Readonly<Record<string, string>>
 }
 
-/**
- * The Accompaniment library for the Player's Pattern sheet (R30-4, the board's `patItems`): the same
- * rows, arranged as the learner arranged them, searched, placed, levelled and sorted by `view`. A
- * hidden pattern is left out but for the one playing, which stays in its own place.
- */
 export function usePatternLibrary(
   view: PracticeLibraryView,
   chosen: PatternChoice,

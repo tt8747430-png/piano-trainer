@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** The staff as a picture of pitch: lines and spaces, steps, skips and repeats. */
 const theStaff: Lesson = {
   id: 'the-staff',
   title: { en: 'The staff', ru: 'Нотный стан' },

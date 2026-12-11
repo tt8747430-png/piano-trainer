@@ -1,7 +1,6 @@
 import { useEffect } from 'react'
 import { useReportError } from '@/shared/lib/error-reports'
 
-/** Reports what is thrown and never caught, and promises rejected unheard, from anywhere in the app. */
 export function ErrorListener() {
   const report = useReportError()
   useEffect(() => {

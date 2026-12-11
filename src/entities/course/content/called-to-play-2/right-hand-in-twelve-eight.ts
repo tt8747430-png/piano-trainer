@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play, level 2, lesson 6, «Виды игры для правой руки (12/8)»: ways 7 to 10, 5.1 to 5.3 and 3 chords. */
 const rightHandInTwelveEight: Lesson = {
   id: 'right-hand-in-twelve-eight',
   title: { en: 'Right-hand ways in 12/8', ru: 'Виды игры правой рукой в 12/8' },

@@ -4,11 +4,6 @@ import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
 import { ActionMenu, RoundButton } from '@/shared/ui'
 
-/**
- * A song's More (the board's SONG_MORE at the bar's end): Edit score and Settings, the window over
- * the page. Duplicate, Archive, Share link and Export live in the song's Settings alone, one way to
- * each act.
- */
 export function SongMore({ piece, onSettings }: { piece: Piece; onSettings: () => void }) {
   const { t } = useTranslation('piece')
   const navigate = useNavigate()

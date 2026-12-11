@@ -6,7 +6,6 @@ import type { Take } from './types'
 
 const B = TICKS_PER_BEAT
 
-/** A written note of the right hand at a beat. */
 const written = (key: number, beat: number): PerformanceNote => ({
   midi: midi(key),
   spelled: spelled('C'),
@@ -16,7 +15,6 @@ const written = (key: number, beat: number): PerformanceNote => ({
   velocity: 80,
 })
 
-/** One bar of 4/4: C D E F, a quarter each; at 60 a minute each beat is a second. */
 const MUSIC: Pick<Performance, 'notes' | 'bars'> = {
   notes: [written(60, 0), written(62, 1), written(64, 2), written(65, 3)],
   bars: [{ startTick: 0, beats: 4, section: 0, line: 0, chords: [] }],
@@ -45,7 +43,6 @@ describe('feedbackOf', () => {
     )
     expect(feedback.notes.map((each) => each.verdict)).toEqual(['right', 'wrong', 'early', 'late'])
     expect(feedback.counts).toEqual({ right: 1, wrong: 1, missed: 0, early: 1, late: 1 })
-    // Right whole, wrong nothing, early and late within a quarter beat each a third off.
     expect(feedback.percent).toBe(59)
   })
 

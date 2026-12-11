@@ -10,10 +10,8 @@ import { NextMark } from './NextMark'
 import { continueStep } from '../model/continue-step'
 import { courseProgress } from '../model/progress'
 
-/** How many covers Learn shows before See all. */
 const SHOWN = 5
 
-/** The cover's eyebrow: what the learner hunts for, the course's progress ("3 of 8 lessons", "8 lessons", "Done"). */
 function useCoverState() {
   const { t } = useTranslation('learn')
   return (course: Course, learned: Parameters<typeof courseProgress>[1]) => {
@@ -24,11 +22,6 @@ function useCoverState() {
   }
 }
 
-/**
- * A course as a cover (the canvas's COURSECARD): its shelf's paint, 128 tall and 14 round, the Next
- * ring (honey ink on a honey ring, never filled: Continue's is the screen's one filled honey) and its
- * progress in sentence case over its name in the serif; what it teaches under it, two lines at most.
- */
 function CourseCover({
   course,
   current,
@@ -68,11 +61,6 @@ function CourseCover({
   )
 }
 
-/**
- * Learn's Courses (the canvas's COURSESTRIP and COURSEGRID): under the heading and its See all, the
- * first courses of the shelves as covers, the one Continue is in first; a row that scrolls on a phone,
- * as many across as fit at 176 each on a laptop. See all opens the Courses' page.
- */
 export function CourseCovers() {
   const { t } = useTranslation('learn')
   const fold = useFold('learn.courses')

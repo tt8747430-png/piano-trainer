@@ -1,7 +1,6 @@
 import { note } from '@/shared/lib/music'
 import type { Lesson } from '@/entities/lesson'
 
-/** Intermediate Piano Playing, lesson 7: six eighths felt as two beats of three. */
 const sixEight: Lesson = {
   id: 'six-eight',
   title: { en: '6/8 time', ru: 'Размер 6/8' },

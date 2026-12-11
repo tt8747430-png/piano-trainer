@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play, level 2, lesson 1, «Септаккорд (7 chord)»: maj7 or 7 as the key’s notes decide, the 7th taken under the chord. */
 const seventhByTheKey: Lesson = {
   id: 'seventh-by-the-key',
   title: { en: 'The 7th chord in a key', ru: 'Септаккорд по тональности' },

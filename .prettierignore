@@ -3,10 +3,6 @@ dev-dist
 coverage
 package-lock.json
 .superpowers
-.agents
 .claude
-.codex
 .impeccable
-skills-lock.json
-docs/superpowers
 public

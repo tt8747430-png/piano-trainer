@@ -1,7 +1,6 @@
 import { note } from '@/shared/lib/music'
 import type { Lesson } from '@/entities/lesson'
 
-/** Sixteen-Week Practice Plan: fingering triads, their inversions and 7th chords in both hands. */
 const chordFingering: Lesson = {
   id: 'chord-fingering',
   title: { en: 'Fingering chords', ru: 'Аппликатура аккордов' },

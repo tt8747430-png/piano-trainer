@@ -19,7 +19,6 @@ import {
 } from '@/shared/lib/music'
 import { BAR_BEATS } from './time'
 
-/** A note of an exercise's line, in one hand. */
 export interface LineNote {
   readonly midi: Midi
   readonly spelled: SpelledNote
@@ -27,11 +26,9 @@ export interface LineNote {
   readonly startTick: Tick
   readonly durationTicks: Tick
   readonly finger?: Finger
-  /** What is written on it: an articulation, a dynamic, a hairpin. */
   readonly marks?: NoteMarks
 }
 
-/** The chord a passage of an exercise is over, from its first tick until the next chord or the end. */
 export interface Harmony {
   readonly chord: Chord
   readonly startTick: Tick
@@ -39,7 +36,6 @@ export interface Harmony {
 const BARS_A_LINE = 4
 const VELOCITY: Readonly<Record<Hand, number>> = { rh: 0.15, lh: 0.17 }
 
-/** The index of the last start at or before `tick`. */
 function sounding(starts: readonly Tick[], tick: Tick): number {
   let found = 0
   starts.forEach((start, i) => {
@@ -48,16 +44,10 @@ function sounding(starts: readonly Tick[], tick: Tick): number {
   return found
 }
 
-/**
- * An exercise's notes and harmony as the Player plays and writes them: bars of 4/4 (of `beats`
- * quarters where it says, Hanon's 2/4) to the end of the last note, four bars a line, a chord at each passage's start (heard, and shown by the chord views,
- * but printed on none of its score), the notes that start together grouped.
- */
 export function exercisePerformance(music: {
   readonly key: Key
   readonly notes: readonly LineNote[]
   readonly harmony: readonly Harmony[]
-  /** The quarters in its bar, where not four. */
   readonly beats?: number
 }): Performance {
   const beats = music.beats ?? BAR_BEATS
@@ -99,7 +89,6 @@ export function exercisePerformance(music: {
   return {
     key: music.key,
     meter: `${beats}/4`,
-    // A drill, not a song: its score prints no chord symbol and no staff name (A41).
     plain: true,
     totalTicks: barCount * barTicks,
     bars,

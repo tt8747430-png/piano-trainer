@@ -9,13 +9,6 @@ import { lessonShare } from '../model/progress'
 import { afterWorthSaying } from '../model/after'
 import { LessonLine, LessonRow, LessonStop } from './LessonRow'
 
-/**
- * A course's lessons (the canvas's LROWS), numbered as taught, on the level's one timeline: each its
- * 44 tile on the column's edge (a soft dot until learned, the book ringed in honey where Continue
- * leads, grass with a check once learned), its title and the lessons to read before it; under the
- * Lessons heading, 12 nearer it than to what stands above. On a laptop four across in reading order,
- * each ending where its words end. Every lesson opens; the order only suggests.
- */
 export function CourseLessons({ course, next }: { course: Course; next: StepId | undefined }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()

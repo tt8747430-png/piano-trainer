@@ -3,7 +3,6 @@ import { createEditorStore, readDraft, type EditorAction } from '@/features/scor
 import { midi } from '@/shared/lib/music'
 import { heardEdit } from './heard-edit'
 
-/** A song of one staff, G4 then A4, its caret on the staff at its start. */
 function editor() {
   const store = createEditorStore(
     readDraft({
@@ -18,7 +17,6 @@ function editor() {
     () => {},
   )
   store.dispatch({ type: 'place', tick: 0, layer: 'staff0' })
-  /** The keys an action sounds, the store moved on by it. */
   return (action: EditorAction) => {
     const before = store.getState()
     store.dispatch(action)

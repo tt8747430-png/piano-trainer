@@ -13,7 +13,6 @@ import { versesInOrder } from './sections'
 import { barsOf, sectionMeter } from './timeline'
 import { slotsOf, spliceAll, withSlots, type Slot } from './structure'
 
-/** Bars chosen together, by their indexes, both ends kept. */
 export interface BarRange {
   readonly from: number
   readonly to: number
@@ -21,17 +20,11 @@ export interface BarRange {
 
 const plain = (bar: DraftBar): Slot => ({ bar, newLine: false, newSection: null })
 
-/** Where bar `index` ends on the timeline. */
 const endOf = (draft: Draft, index: number): Tick => {
   const placed = barsOf(draft)[index]
   return placed ? placed.start + placed.bar.ticks : 0
 }
 
-/**
- * Slots with new bars put in after `after`, and the notes from there moved on. Each bar goes in as a
- * bar of its own: an edit finds its bar by identity, so a pasted bar shared with the one it was copied
- * from would take every edit of either.
- */
 function insertSlots(draft: Draft, after: number, bars: readonly DraftBar[]): Draft {
   const slots = slotsOf(draft)
   const ticks = bars.reduce((sum, bar) => sum + bar.ticks, 0)
@@ -48,26 +41,17 @@ function insertSlots(draft: Draft, after: number, bars: readonly DraftBar[]): Dr
   )
 }
 
-/**
- * A new bar in a section, as notation software adds one: its meter's length (ADR 0097), no chord
- * (ADR 0114).
- */
 const newBar = (draft: Draft, section: number): DraftBar => ({
   ticks: beatsPerBar(sectionMeter(draft, section)) * TICKS_PER_BEAT,
   chords: [],
 })
 
-/** A new bar added after `after`, in its section, both hands silent, the notes after it moved on. */
 export function insertBar(draft: Draft, after: number): Draft {
   const placed = barsOf(draft)[after]
   if (!placed) return draft
   return insertSlots(draft, after, [newBar(draft, placed.section)])
 }
 
-/**
- * A new bar added before bar `index`, in its place: starting its line or section where it did, the
- * notes from there moved on.
- */
 export function insertBarBefore(draft: Draft, index: number): Draft {
   const placed = barsOf(draft)[index]
   const slots = slotsOf(draft)
@@ -87,10 +71,6 @@ export function insertBarBefore(draft: Draft, index: number): Draft {
   )
 }
 
-/**
- * Bars taken with their notes, a note held into them cut, the rest moved back; a line or section left
- * empty goes, and what followed takes its start. The piece keeps one bar.
- */
 export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   const slots = slotsOf(draft)
   if (from < 0 || to >= slots.length || from > to || to - from + 1 >= slots.length) return draft
@@ -111,7 +91,6 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   )
 }
 
-/** Bars and the notes starting in them, each note kept inside them. */
 export function copyBars(draft: Draft, { from, to }: BarRange): BarsClip {
   const bars = barsOf(draft).slice(from, to + 1)
   const start = bars[0]?.start ?? 0
@@ -132,10 +111,6 @@ export function copyBars(draft: Draft, { from, to }: BarRange): BarsClip {
   }
 }
 
-/**
- * Copied bars put in after `after` with their notes, each single staff's on the staff at its place
- * (ADR 0097), where the score still has one.
- */
 export function pasteBars(draft: Draft, after: number, clip: BarsClip): Draft {
   if (clip.bars.length === 0) return draft
   const at = endOf(draft, after)
@@ -148,24 +123,16 @@ export function pasteBars(draft: Draft, after: number, clip: BarsClip): Draft {
   )
 }
 
-/** A bar of the first section's meter, its own or the song's (ADR 0097): what a pickup is short of. */
 const firstBar = (draft: Draft): Tick => beatsPerBar(sectionMeter(draft, 0)) * TICKS_PER_BEAT
 
-/** Whether bar `index` is a pickup: the first bar, shorter than its meter's. */
 const isPickup = (draft: Draft, index: number, ticks: Tick): boolean =>
   index === 0 && ticks < firstBar(draft)
 
-/** Whether the draft opens on a pickup: its bars numbered from the first full one (`barNumber`). */
 export const draftPickup = (draft: Draft): boolean => {
   const first = draft.sections[0]?.lines[0]?.[0]
   return first !== undefined && isPickup(draft, 0, first.ticks)
 }
 
-/**
- * A pickup made `ticks` long from its start, as it leads into the downbeat: shorter, its first beats
- * and the notes in them taken, the chord sounding where it now starts kept; longer, room before it,
- * its first chord held back to the start. Its chords keep their places from its end.
- */
 export function setPickupTicks(draft: Draft, ticks: Tick): Draft {
   const placed = barsOf(draft)[0]
   if (!placed) return draft
@@ -189,20 +156,12 @@ export function setPickupTicks(draft: Draft, ticks: Tick): Draft {
     : spliceAll(resized, placed.start, 0, shift)
 }
 
-/**
- * The first bar made a pickup `ticks` long, or a whole bar again at its meter's length (ADR 0114),
- * always from its start, as the beats lead into the downbeat (`setPickupTicks`).
- */
 export function setPickup(draft: Draft, ticks: Tick): Draft {
   const placed = barsOf(draft)[0]
   if (!placed || ticks <= 0 || ticks > firstBar(draft) || ticks === placed.bar.ticks) return draft
   return setPickupTicks(draft, ticks)
 }
 
-/**
- * A bar made `ticks` long: shorter, its chords and notes past the new end taken; longer, its last chord
- * held on; the notes after it moved. A pickup changes at its start instead (`setPickupTicks`).
- */
 export function setBarTicks(draft: Draft, index: number, ticks: Tick): Draft {
   const placed = barsOf(draft)[index]
   if (!placed || ticks <= 0 || ticks === placed.bar.ticks) return draft
@@ -224,7 +183,6 @@ export function setBarTicks(draft: Draft, index: number, ticks: Tick): Draft {
     : spliceAll(resized, placed.start + old, 0, ticks - old)
 }
 
-/** A new line from bar `index`; a bar that starts one already changes nothing. */
 export function newLine(draft: Draft, index: number): Draft {
   const slots = slotsOf(draft)
   const slot = slots[index]
@@ -235,15 +193,10 @@ export function newLine(draft: Draft, index: number): Draft {
   )
 }
 
-/** Whether bar `index` starts a line of its own after another: a system break stands before it. */
 export function startsLine(draft: Draft, index: number): boolean {
   return index > 0 && slotsOf(draft)[index]?.newLine === true
 }
 
-/**
- * A system break at bar `index`, as Flat's: a new line from it, or, where one starts there already,
- * its line joined to the one before. A section's first bar keeps its line.
- */
 export function toggleLine(draft: Draft, index: number): Draft {
   const slots = slotsOf(draft)
   const slot = slots[index]

@@ -17,13 +17,8 @@ import {
 } from '../model/doc-blocks'
 import { blockNode, DOC, type DocNode } from '../model/lesson-doc'
 
-/**
- * What the Insert menu and the slash menu put in: a lesson's block, or a pattern heard over a piece
- * that plays it. A section's heading and its In short are made from words, by Turn into.
- */
 export type Insertable = InsertableBlock | 'pattern'
 
-/** The Insert menu's kinds in the board's order (`r47_edit.py`'s INSERT): words, music, then ask and link. */
 export const INSERTABLES: readonly Insertable[] = [
   'text',
   'steps',
@@ -43,12 +38,10 @@ export const INSERTABLES: readonly Insertable[] = [
   'image',
 ]
 
-/** What a page's About offers (R29 B9): the lesson's kinds but a question, which needs the lesson's keys. */
 export const ABOUT_INSERTABLES: readonly Insertable[] = INSERTABLES.filter(
   (kind) => kind !== 'question',
 )
 
-/** A first pattern to write over: the first built-in one some piece plays, over that piece. */
 export function firstPattern(): LessonBlock | null {
   for (const pattern of PATTERN_IDS) {
     const piece = piecesPlaying(pattern)[0]
@@ -62,10 +55,6 @@ const nodeOf = (kind: Insertable, locale: Locale): DocNode | null => {
   return block ? blockNode(block, locale) : null
 }
 
-/**
- * Puts a new block after the one the caret is in (in place of an empty line of its own), the caret
- * in its first words, or the example selected.
- */
 export function insertBlock(editor: Editor, kind: Insertable, locale: Locale): void {
   const made = nodeOf(kind, locale)
   if (!made) return
@@ -90,7 +79,6 @@ export function insertBlock(editor: Editor, kind: Insertable, locale: Locale): v
   editor.view.focus()
 }
 
-/** Block `index` of words turned into `into` (its menu's Turn into), the caret in it. */
 export function turnInto(editor: Editor, index: number, into: TurnInto): void {
   const tr = turnBlockInto(editor.state, index, into)
   if (!tr) return
@@ -98,10 +86,8 @@ export function turnInto(editor: Editor, index: number, into: TurnInto): void {
   editor.view.focus()
 }
 
-/** What the block menu does to block `index`. */
 type BlockAct = 'up' | 'down' | 'duplicate' | 'remove'
 
-/** Moves, copies or takes out block `index`; false where it cannot. */
 export function actOnBlock(editor: Editor, index: number, act: BlockAct): boolean {
   const { state } = editor
   const tr =
@@ -111,7 +97,6 @@ export function actOnBlock(editor: Editor, index: number, act: BlockAct): boolea
         ? duplicateBlock(state, index)
         : removeBlock(state, index)
   if (!tr) return false
-  // Each its own step to undo: Undo after a delete puts back the block, and only it.
   editor.view.dispatch(closeHistory(tr))
   return true
 }

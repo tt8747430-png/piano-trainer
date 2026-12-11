@@ -91,7 +91,6 @@ describe('the pattern catalog', () => {
     expect(METHODS['5.2'].pattern).toBe('p52')
     expect(METHODS['6d'].pattern).toBe('s6d')
     expect(METHODS['1'].pattern).toBe('M1')
-    // A way's number says it is one, so it never reads as the bar's number over it.
     expect(METHODS['1'].label).toEqual({ en: 'Way 1', ru: 'Способ 1' })
     expect(METHODS['5.1'].label).toEqual({ en: '5.1', ru: '5.1' })
     expect(METHOD_PATTERNS.get('t1')).toBe(BUILT_IN_PATTERNS.require('t1').pattern)
@@ -172,9 +171,9 @@ describe('the left hand’s own figures', () => {
       .toSorted((a, b) => a - b)
 
   it('strides: the bass, then the chord an octave and more above it', () => {
-    expect(lhAt('str', 0)).toEqual([36]) // C2
-    expect(lhAt('str', B)).toEqual([52, 55, 60]) // E3 G3 C4
-    expect(lhAt('str', 2 * B)).toEqual([43]) // G2
+    expect(lhAt('str', 0)).toEqual([36])
+    expect(lhAt('str', B)).toEqual([52, 55, 60])
+    expect(lhAt('str', 2 * B)).toEqual([43])
   })
 
   it('opens a 5th and a 10th over the bass', () => {

@@ -10,11 +10,6 @@ const isPlace = (value: unknown): value is LivePlace =>
   typeof value.section === 'number' &&
   typeof value.index === 'number'
 
-/**
- * Shared chord sheets on Supabase (R39-10): `shared_chord_sheets` under the owner's policy,
- * `read_shared_chord_sheet` and `write_shared_chord_sheet` for the link, and the sheet's Realtime
- * topic `chord-sheet:<id>`: the server's `changed` pings and the copies' own `playing`.
- */
 export function createSupabaseChordShare(
   backend: Backend,
   { online }: NetOptions = {},

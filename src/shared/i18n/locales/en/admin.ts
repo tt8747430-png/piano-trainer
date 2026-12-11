@@ -1,7 +1,5 @@
-/** Administration (ADR 0116, R32): accounts, groups, feature flags, reports, feedback, the logs. */
 export const admin = {
   title: 'Administration',
-  // Its sections (R32), each a Settings page.
   sections: {
     overview: 'Overview',
     accounts: 'Accounts',

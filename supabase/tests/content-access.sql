@@ -1,6 +1,3 @@
--- The content rules, checked on the project (ADR 0116, round 4), in a transaction that is undone, reporting
--- through its closing error. Expected: anon_pub=1 anon_signed=0 anon_draft=0 learner_signed=1 learner_draft=0
--- learner_wrote=0 editor_wrote=1 editor_draft=1 versions=2.
 do $$
 declare a uuid := '00000000-0000-0000-0000-0000000000a1';
         anon_pub int; anon_signed int; anon_draft int; learner_signed int; learner_draft int;

@@ -21,21 +21,13 @@ import {
 } from '@/widgets/progression-explorer'
 import { ProgressionSettings } from './ProgressionSettings'
 
-/** What a progression's page shows: the library's, the learner's own, or a line typed. */
 type ShownProgression =
   | { readonly kind: 'library'; readonly progression: LibraryProgression }
   | { readonly kind: 'own'; readonly progression: OwnProgression }
   | { readonly kind: 'line'; readonly title: string; readonly named?: LibraryProgression }
 
-/** What is open over the page: nothing, or the Keep or Edit sheet. */
 type Open = 'none' | 'keep'
 
-/**
- * A progression's own page (canvas 177): Back · Progression · the keys' tools and the gear to
- * Progressions' Settings, as Scales and Intervals; the learner's own with Edit (its name and line) and
- * More (Delete, at once with Undo); a line typed with Keep in Mine; an editor's pencil to the library's
- * editor. Under the bar the progression itself, its name with its ♡ (a library's or the learner's own).
- */
 export function ProgressionScreen({
   shown,
   view,
@@ -50,9 +42,7 @@ export function ProgressionScreen({
   const { account } = useAccount()
   const navigate = useNavigate()
   const forget = useForgetScreens()
-  // Gone at once, with Undo in its toast (R38): the Undo puts it back whole, so nothing is asked.
   const remove = (progression: OwnProgression) => {
-    // Leave the page first: it has nothing to show once the progression is gone.
     forget(`/practice/progressions/${progression.id}`)
     void navigate({
       to: '/practice/progressions',

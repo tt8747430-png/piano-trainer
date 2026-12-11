@@ -7,12 +7,9 @@ import type { Sound } from '@/shared/lib/schedule'
 import { loadScoreView } from '@/shared/ui'
 import { pickKey } from '@/shared/test/pickers'
 
-/** The floating bar's Play. */
 const playButton = () =>
   within(screen.getByRole('toolbar', { name: 'Transport' })).getByRole('button', { name: 'Play' })
-/** The progression's chords as tiles, each its numeral over its chord. */
 const tiles = () => screen.getByRole('list', { name: 'What each chord does' })
-/** Each chord and its numeral, as its tile shows them. */
 const row = () =>
   within(tiles())
     .getAllByRole('button')
@@ -23,19 +20,15 @@ const row = () =>
       return `${chord ?? ''}${numeral ?? ''}`
     })
 const rowIs = (chords: readonly string[]) => waitFor(() => expect(row()).toEqual(chords))
-/** Chooses what the row plays from Play's menu: a chord size, or approach chords. */
 async function plays(user: ReturnType<typeof userEvent.setup>, choice: string) {
   await user.click(screen.getByRole('button', { name: 'What it plays' }))
   await user.click(await screen.findByRole('menuitemcheckbox', { name: choice }))
 }
-/** A section of the page, by its heading. */
 const section = (name: string) =>
   screen.getByRole('heading', { level: 3, name }).closest('section') ?? document.body
 const onsets = (sounds: readonly Sound[] = []) =>
   new Set(sounds.flatMap((sound) => (sound.kind === 'note' ? [sound.at] : []))).size
 
-// The first renderApp of a worker imports this page and the score's engraver; under a full suite's
-// load that alone took most of a test's 15 s, so it happens once here, with time of its own.
 beforeAll(() => Promise.all([loadScoreView(), import('@/pages/progression')]), 30_000)
 
 describe('Practice → Progressions', () => {
@@ -94,7 +87,6 @@ describe('Practice → Progressions', () => {
     expect(screen.getByRole('link', { name: /^In whole steps, rising/ })).toHaveTextContent(
       /E B C♯m A · F♯ C♯ D♯m B …/,
     )
-    // From the row's first change, E into B: B's own dominant, F♯7, leads into it.
     expect(
       within(section('Passing chords')).getByRole('button', { name: /^F♯7 into B/ }),
     ).toHaveTextContent('F♯7 is the V7 of B')
@@ -149,7 +141,6 @@ describe('Practice → Progressions', () => {
       'vi, Tonic, sad',
       'IV, Predominant',
     ])
-    // The first at rest, its keys shown; each root's move after its chord.
     expect(chords[0]).toHaveAttribute('aria-pressed', 'true')
     expect(
       within(roles)
@@ -275,7 +266,6 @@ describe('Practice → Progressions', () => {
     const [alone, ...walks] = within(section('Practise in the Player')).getAllByRole('link')
     expect(alone).toHaveTextContent('In C major')
     expect(alone?.getAttribute('href')).not.toMatch(/walk=/)
-    // Each row is its walk's name, then the chords it plays first.
     expect(walks.map((link) => link.textContent)).toEqual(
       [
         'Chromatically, rising',
@@ -320,7 +310,6 @@ describe('Practice → Progressions', () => {
     const user = userEvent.setup()
     const { audio } = await renderApp('/practice/progressions/line?p=I-IV-V&key=G')
     await screen.findByRole('heading', { level: 3, name: 'Passing chords' })
-    // G into C: C's own dominant, G7, leads into it.
     const dominant = within(section('Passing chords')).getByRole('button', { name: /^G7 into C/ })
     expect(dominant).toHaveTextContent('G7 is the V7 of C')
     await user.click(dominant)
@@ -331,7 +320,6 @@ describe('Practice → Progressions', () => {
   it('opens a progression from the library, and Back goes up to its style', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/practice')
-    // The phone's list and the laptop's cards both stand in jsdom: the first is the list's.
     const [progressions] = await screen.findAllByRole('link', { name: /^Progressions/ })
     await user.click(progressions ?? document.body)
     const blues = await screen.findByRole('region', { name: /^Blues\d+$/ })
@@ -373,7 +361,6 @@ describe('Practice → Progressions', () => {
       const sounds = audio.played.at(-1)?.sounds ?? []
       const starts = [...new Set(sounds.flatMap((s) => (s.kind === 'note' ? [s.at] : [])))]
       await user.click(screen.getByRole('button', { name: 'Stop' }))
-      // Each chord's keys, the bass first: the hand's lowest is the second.
       return starts.map((at) => {
         const keys = sounds
           .flatMap((s) => (s.kind === 'note' && s.at === at ? [s.midi] : []))
@@ -381,9 +368,9 @@ describe('Practice → Progressions', () => {
         return (keys[1] ?? 0) % 12
       })
     }
-    expect((await lowestHands())[0]).toBe(7) // G: C from its 5th
+    expect((await lowestHands())[0]).toBe(7)
     act(() => setProgressions(settingsStore, { voicing: 'block' }))
-    expect(await lowestHands()).toEqual([0, 5, 7, 0]) // every chord from its root
+    expect(await lowestHands()).toEqual([0, 5, 7, 0])
     expect(router.state.location.search).toEqual({ p: 'I-IV-V-I' })
   })
 
@@ -399,7 +386,6 @@ describe('Practice → Progressions', () => {
     expect(router.state.location.search).toMatchObject({ inversion: 0, nearest: true })
   })
 
-  /** The songs a progression is heard in, every one of them shown. */
   const everySong = async () => {
     const songs = await screen.findByRole('region', { name: 'Songs with this progression' })
     const all = within(songs).queryByRole('button', { name: /^Show all/ })
@@ -413,7 +399,6 @@ describe('Practice → Progressions', () => {
     expect(amazing).toHaveTextContent('bars 1–4')
     const href = new URL(amazing.getAttribute('href') ?? '', 'http://x')
     expect(href.pathname).toBe('/play/amazing')
-    // Its pickup is the score's first measure: printed bar 1 is the Player's measure 2.
     expect(Object.fromEntries(href.searchParams)).toEqual({ bar: '2', loop: '2-5' })
   })
 
@@ -424,7 +409,6 @@ describe('Practice → Progressions', () => {
   })
 
   it('hears a line read in a mode only where a song comes back round to its first chord', async () => {
-    // Aura Lee's I–II7–V7–I passes through II on its way to V.
     await renderApp('/practice/progressions/line?key=C&p=I-II')
     expect(within(await everySong()).getByRole('link', { name: /Aura Lee/ })).toBeInTheDocument()
     cleanup()

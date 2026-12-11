@@ -6,19 +6,12 @@ import { transposedKey, transposition, type SpelledNote } from '@/shared/lib/mus
 import { Button } from '@/shared/ui/primitives/button'
 import { PreviewLine, TransposeFields } from '@/widgets/transpose'
 
-/** The change Transpose writes to the URL: semitones from the written key, and its two switches. */
 interface TransposeChange {
   transpose?: number
   tkey?: false | undefined
   tchords?: false | undefined
 }
 
-/**
- * The Player's Transpose, a page of its Settings (its canvas's Song settings › Transpose): the one
- * Transpose control. Opened, it starts from the key the song is played in; − and +, Reset and the
- * two switches change only what it shows: the key it lands in and the first line in that key, its
- * Preview. Transpose plays it so, kept in the URL as an offset from the key the song is written in.
- */
 export function TransposePage({
   piece,
   tonic,
@@ -27,9 +20,7 @@ export function TransposePage({
   onChange,
 }: {
   piece: Piece
-  /** The tonic it is played in. */
   tonic: SpelledNote
-  /** Whether the key signature and the chord symbols move with the notes (R29 T). */
   signature: boolean
   chordSymbols: boolean
   onChange: (change: TransposeChange) => void
@@ -37,7 +28,6 @@ export function TransposePage({
   const { t } = useTranslation(['player', 'editor'])
   const own = pieceKey(piece)
   const played = transposition(own.tonic, tonic)
-  // What the page shows until Transpose: from where it was opened.
   const [by, setBy] = useState(played)
   const [applies, setApplies] = useState({ key: signature, chords: chordSymbols })
   const written = useMemo(
@@ -47,7 +37,6 @@ export function TransposePage({
   const preview = useMemo(() => firstLine(transpose(written, by, applies)), [written, by, applies])
   const changed = by !== played || applies.key !== signature || applies.chords !== chordSymbols
   const apply = () => {
-    // A switch on is the default, left out of the URL; off, written there.
     onChange({
       transpose: by,
       tkey: applies.key ? undefined : false,

@@ -6,12 +6,6 @@ import { InfoTip, Sheet, SheetContent, SheetTrigger } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 
-/** Where a sign's picker stands by what was tapped: a laptop's popover, else a sheet from the foot. */
-
-/**
- * A picker's title row, the sheet's in a popover: its name, what it changes under it, its ⓘ where it
- * has one, and its Close.
- */
 function PickerHead({
   title,
   description,
@@ -49,26 +43,19 @@ function PickerHead({
   )
 }
 
-/**
- * What a sign opens, the score editor's pickers' one frame (ADR 0114, after notation apps'
- * sheets): on a laptop a popover by what was tapped (its button on the sheet, or its key in the
- * palette, the trigger), elsewhere a sheet from the foot of the screen, each titled by what it changes
- * with its Close, and what it changes from under the title (`description`). Its picker is given
- * `close` where it has its own Cancel and Apply. Escape closes it.
- */
 export function SignPicker({
   title,
   description,
   info,
   wide = false,
+  opens = 'click',
   trigger,
   children,
 }: {
+  opens?: 'click' | 'double'
   title: string
   description?: string | undefined
-  /** What its tools do, where their names alone do not say: the ⓘ beside its title (ADR 0096). */
   info?: ReactNode
-  /** As wide as seven signs in a row, where the screen has room. */
   wide?: boolean
   trigger: ReactElement
   children: ReactNode | ((close: () => void) => ReactNode)
@@ -76,10 +63,14 @@ export function SignPicker({
   const laptop = useMediaQuery(LAPTOP)
   const [open, setOpen] = useState(false)
   const close = () => setOpen(false)
+  const change = (next: boolean, event: Event) => {
+    if (next && opens === 'double' && event instanceof MouseEvent && event.detail < 2) return
+    setOpen(next)
+  }
   const body = typeof children === 'function' ? children(close) : children
   if (laptop)
     return (
-      <Popover open={open} onOpenChange={setOpen}>
+      <Popover open={open} onOpenChange={(next, details) => change(next, details.event)}>
         <PopoverTrigger render={trigger} />
         <PopoverContent
           aria-label={title}
@@ -95,7 +86,7 @@ export function SignPicker({
       </Popover>
     )
   return (
-    <Sheet open={open} onOpenChange={setOpen}>
+    <Sheet open={open} onOpenChange={change}>
       <SheetTrigger render={trigger} />
       <SheetContent title={title} {...(description ? { description } : {})} info={info}>
         <div className="flex flex-col gap-4">{body}</div>
@@ -104,11 +95,6 @@ export function SignPicker({
   )
 }
 
-/**
- * A picker's Cancel and Apply (ADR 0114, as notation apps' sheets end): ✗ in the warning colour and ✓
- * in the accent at the foot's right, each named by its tooltip and to a screen reader; Apply greyed
- * until something changes.
- */
 export function PickerActions({
   onCancel,
   onApply,

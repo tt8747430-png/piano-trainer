@@ -12,10 +12,6 @@ import { say } from '@/shared/ui'
 
 const STARS = [1, 2, 3, 4, 5] as const
 
-/**
- * An item's rating (B3): its average and how many rated it; signed in, the learner's own five stars
- * to rate it with, once (a new choice replaces theirs); signed out, Sign in to rate.
- */
 export function RateStars({
   itemId,
   rating,

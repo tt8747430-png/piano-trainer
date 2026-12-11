@@ -13,11 +13,6 @@ import { PlayingSection } from '@/widgets/practice-player'
 import type { ChromaticChange } from '../model/chromatic-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
 
-/**
- * The chromatic walk's Setup, over the run as it opens (the run boards' `PVSET`): its chord types
- * (each by its suffix, printed as the sheets print a chord), its root and its direction, sections 24
- * apart, each heading 8 over its control.
- */
 export function ChromaticSetup({
   choice,
   onChange,
@@ -42,7 +37,6 @@ export function ChromaticSetup({
             })),
           }))}
           onChange={([checked, ...others]) => {
-            // Unchecking the last one leaves it checked: the walk always has a chord.
             if (checked) onChange({ chords: [checked, ...others] })
           }}
         />
@@ -69,7 +63,6 @@ export function ChromaticSetup({
   )
 }
 
-/** The chromatic walk's gear: its pattern and figures, and how it plays. */
 export function ChromaticSettings({
   choice,
   swing,

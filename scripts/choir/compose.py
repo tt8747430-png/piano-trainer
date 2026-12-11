@@ -1,5 +1,3 @@
-"""The made score's file: the main score MuseScore saved, corrected (octaves and clefs, piano, the sheet's words,
-layout, marks and slurs, the house style), and a part per voice tied to its voice of the score."""
 
 import copy
 import os
@@ -15,7 +13,6 @@ from common import (ORDER, SHORT, find_voice, main_name, read_mscz, set_text, vo
 
 
 def single_part(out, i):
-    """The split score with only its i-th part: what MuseScore saves as that voice's part."""
     one = copy.deepcopy(out)
     plist = one.find('part-list')
     keep = f'P{i + 1}'
@@ -29,9 +26,6 @@ def single_part(out, i):
 
 
 def closed(out, kind, both_stems=()):
-    """Two staves from the four parts, as a choir's score is printed: the upper voice of each pair on voice 1, the
-    lower on voice 2, the words under the upper, each staff in its lower voice's clef (the men of a mixed choir in the
-    bass clef, the tenors of a men's choir in the tenor clef)."""
     sc = copy.deepcopy(out)
     plist = sc.find('part-list')
     ps = sc.findall('part')
@@ -70,11 +64,8 @@ def closed(out, kind, both_stems=()):
 
 
 def hide_unisons(part, both_stems=()):
-    """Where a staff's two voices sing one note together (the same pitch, start and length), the lower is hidden:
-    the sheet prints one notehead (song 44's unisons, `u:` where a voice is written in); its part keeps the note."""
     for m in part.findall('measure'):
         if m.get('number') in both_stems:
-            # `both-stems:` the sheet prints the shared head with both voices' stems in this bar (song 28, bar 8)
             continue
         t, at = 0, {}
         for el in m:
@@ -99,7 +90,6 @@ def hide_unisons(part, both_stems=()):
 
 
 def closed_info(info):
-    """Where each part's voice sits in the put-together score: two staves, upper voice 1, lower voice 2."""
     out = []
     for i, p in enumerate(info):
         q = dict(p)
@@ -109,7 +99,6 @@ def closed_info(info):
 
 
 def staff_index(score_xml, part, staff):
-    """A MusicXML (part, staff) as MuseScore's staff number, counting from 0 through the parts in order."""
     n = 0
     for pi, p in enumerate(score_xml.findall('part')):
         count = max([int(s.text) for s in p.iter('staves')] or [1])
@@ -125,7 +114,6 @@ HARMONY = re.compile(rb'\s*<Harmony\b.*?</Harmony>', re.S)
 
 
 def compose(s, dst, imported):
-    """The song's file: its main score corrected, and a part per voice tied to its voice of the score."""
     slurs.ENDS_FIRST = bool(s['spec'].get('slurs_as_musescore'))
     files = {n: v for n, v in read_mscz(s['main']).items() if not n.startswith('Excerpts/')}
     mname = main_name(files)
@@ -143,13 +131,9 @@ def compose(s, dst, imported):
         p['mstaff'] = staff_index(sx, p['part'], p['staff']) if sx is not None else p['part']
         by_staff.setdefault(p['mstaff'], []).append(p)
 
-    # Octaves, staff by staff; a plain treble staff moved down for men's voices takes the tenor clef, so the notes
-    # stay where the page has them.
     for k, ps in by_staff.items():
         shift = ps[0]['shift']
         if not shift or s['spec'].get('file_octaves'):
-            # `file-octaves`: the file's octaves and clef as the sheet prints them (song 85's bass clef with the 8
-            # above, the men written an octave up under it)
             continue
         for note in staffs[k].iter('Note'):
             note.find('pitch').text = str(int(note.findtext('pitch')) + 12 * shift)
@@ -158,14 +142,12 @@ def compose(s, dst, imported):
                 el = c.find(tag)
                 if el is not None:
                     el.text = moved_clef(el.text, shift)
-        # The staff's own clef, set on its definition (or by its instrument) where the bars carry none.
         sdef, ins_clef = staff_def(score, k)
         cur = sdef.findtext('defaultClef') or ins_clef
         new = moved_clef(cur, shift)
         if new != cur:
             set_text(sdef, 'defaultClef', new)
 
-    # Each staff's instrument named for the voices it holds; every instrument played by piano.
     k = 0
     for mp in score.findall('Part'):
         n_staves = len(mp.findall('Staff'))
@@ -181,8 +163,6 @@ def compose(s, dst, imported):
             set_text(ins, 'instrumentId', 'keyboard.piano')
             for pr in ins.iter('program'):
                 pr.set('value', '0')
-    # A text the file kept as markup written out (a repeat marker's "<b><font size="8"/>Refren</b>", read back from
-    # MusicXML as a staff text: song 98) prints as its words alone, bold where the markup was.
     for st in score.iter('StaffText'):
         tx = st.find('text')
         if tx is not None and tx.text and re.search(r'<[/a-z][^>]*>', tx.text) and len(tx) == 0:
@@ -193,7 +173,6 @@ def compose(s, dst, imported):
                 ET.SubElement(tx, 'b').text = words
             else:
                 tx.text = words
-    # The file's words in the house's look: its own font (song 56's Franklin Gothic, song 48's Arial Black) goes.
     for ly in score.iter('Lyrics'):
         for el in ly.findall('family') + ly.findall('size'):
             ly.remove(el)
@@ -201,7 +180,6 @@ def compose(s, dst, imported):
             for f in [el for el in tx.iter() if el.tag == 'font']:
                 parent = next(p for p in tx.iter() if f in list(p))
                 at = list(parent).index(f)
-                # the marker's tail (the syllable after it) stays where it stood
                 if f.tail:
                     if at:
                         prev = parent[at - 1]
@@ -209,8 +187,6 @@ def compose(s, dst, imported):
                     else:
                         parent.text = (parent.text or '') + f.tail
                 parent.remove(f)
-            # a dynamic glyph before a verse's number (men's 36: "p1.La", "f2.Azi") at the size the file gives it,
-            # the syllable after it at the words' size
             holder = tx.find('b') if tx.find('b') is not None else tx
             glyphs = re.match('[\U0001D18C-\U0001D193]+', holder.text or '')
             if glyphs and not len(holder):
@@ -218,8 +194,6 @@ def compose(s, dst, imported):
                 holder.text = None
                 ET.SubElement(holder, 'font', size='15').tail = glyphs.group()
                 ET.SubElement(holder, 'font', size=house.values(s['spec'])['lyricsOddFontSize']).tail = rest
-    # A staff's verses on consecutive lines: a file that skips a verse's number (song 58 numbers its three 1, 3, 4)
-    # would leave that line empty.
     for st in staffs:
         used = sorted({int(ly.findtext('no') or 0) for ly in st.iter('Lyrics')})
         to = {n: k for k, n in enumerate(used)}
@@ -234,17 +208,12 @@ def compose(s, dst, imported):
                     no.text = str(k)
                 elif no is not None:
                     ly.remove(no)
-    # The house template's title, names and tempo on every score; the sheet's corrections where it is matched.
     spec = s['spec']
     if spec['matched']:
         engrave.mark_split(score, spec)
         nums = engrave.bar_numbers(staffs[0].findall('Measure'), spec.get('count_pickup'))
-        # the file's ties the sheet has not, gone before the words are placed: an untied note takes its syllable
-        # (song 39, bars 6, 10 and 11: the men's triplets)
         engrave.untie_mscx(score, spec, info, nums)
         if spec.get('below'):
-            # the file's words set above their staff where the sheet prints them under it (song 56, bars 24-27); a
-            # men's echo printed between the staves keeps its place (song 54)
             for st in staffs:
                 for m, n in zip(st.findall('Measure'), nums):
                     if n in spec['below']:
@@ -268,11 +237,9 @@ def compose(s, dst, imported):
             for v in score.iter('voice'):
                 for d in v.findall('Dynamic'):
                     v.remove(d)
-                # and its hairpins, where `marks:` sets the sheet's in their place (men's 36: above both staves)
                 for h in v.findall("Spanner[@type='HairPin']"):
                     v.remove(h)
         if spec.get('unlined'):
-            # the file's hold lines the sheet leaves out (men's 36, bar 10: "morți" over a tie)
             for st in staffs:
                 for m, n in zip(st.findall('Measure'), nums):
                     if n in spec['unlined']:
@@ -280,8 +247,6 @@ def compose(s, dst, imported):
                             for t in ly.findall('ticks') + ly.findall('ticks_f'):
                                 ly.remove(t)
         if spec.get('lined'):
-            # a hold line the sheet draws where the file's syllable has none (song 56, bar 43: "pe" over a slurred
-            # pair): from the syllable to the last note it holds before the voice's next syllable
             from slurs import staff_events
             for st in staffs:
                 for v in range(4):
@@ -301,12 +266,7 @@ def compose(s, dst, imported):
         engrave.hide_staff(score, spec, info, nums)
         if spec.get('stems_up'):
             engrave.stems_up(score, spec, info, nums)
-        # Slurs where a syllable spans several notes: each staff's voices sing its words, a voice with words of
-        # its own in a bar sings those.
         top = slurs.onsets_of(staffs[0], 0)
-        # A song that sings the file's own words throughout (none written in match.txt) keeps the file's slurs over
-        # its held syllables (song 56), a `slur:` line adding what the file lacks; elsewhere they are drawn from the
-        # words written in.
         own_words = not spec['blocks']
         for k, ps in by_staff.items():
             if own_words:
@@ -324,7 +284,6 @@ def compose(s, dst, imported):
     if imported:
         files[mname] = drop_repeated_marks(files[mname])
 
-    # A part per voice, tied to its staff and voice of the main score.
     extra = []
     for i, (p, (x, part_mscz)) in enumerate(zip(info, s['parts'])):
         pf = read_mscz(part_mscz)
@@ -341,37 +300,30 @@ def compose(s, dst, imported):
         files[f'Excerpts/{base}/{base}.mss'] = house.apply(pf['score_style.mss'], spec)
         extra += [f'Excerpts/{base}/{base}.mss', f'Excerpts/{base}/{base}.mscx']
 
-    # Each part's words from the main score, bar by bar from the voice it moves with.
     parts.apply(files, spec)
     if spec.get('solo'):
         files[mname] = solo_on_top(files[mname], spec)
     if spec.get('split_staff') or spec.get('split_lower'):
         files[mname] = split_staff(files[mname], spec)
 
-    # `slurs-as-musescore`: slurs across barlines in MuseScore's own measures and fraction, in the score and every part.
     for n in [n for n in files if n.endswith('.mscx') and spec.get('slurs_as_musescore')]:
         sroot = ET.fromstring(files[n])
         for st in sroot.find('Score').findall('Staff'):
             slurs.measured_slurs(st)
         files[n] = xml_bytes(sroot)
 
-    # `hide-chords`: the file's chord symbols left off every part as well as the score (song 24's Alto part printed
-    # them).
     if spec.get('hide_chords'):
         for n in [n for n in files if n.endswith('.mscx')]:
             files[n] = HARMONY.sub(b'', files[n])
 
-    # `black`: the file's colours dropped, as the sheet prints every voice black (song 24).
     if spec.get('black'):
         for n in [n for n in files if n.endswith('.mscx')]:
             files[n] = COLOUR.sub(b'', files[n])
 
-    # `cedillas`: ş and ţ as the sheet prints them, in the score and every part (song 24's file has ș and ț).
     if spec.get('cedillas'):
         for n in [n for n in files if n.endswith('.mscx')]:
             files[n] = files[n].decode('utf-8').translate(CEDILLAS).encode('utf-8')
 
-    # `footer-first`: the footer's words held as the copyright, which the footer's `$C` prints on the first page only
     if spec.get('footer_first') and spec.get('footer'):
         words = spec['footer'].replace(' // ', '\n').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
         for n in [n for n in files if n.endswith('.mscx')]:
@@ -379,7 +331,6 @@ def compose(s, dst, imported):
                               lambda m: f'<metaTag name="copyright">{words}</metaTag>',
                               files[n].decode('utf-8')).encode('utf-8')
 
-    # `framed: REFREN`: a text printed in a box with round corners, bold and larger, as the sheet prints it (song 85)
     if spec.get('framed'):
         def framed(m):
             st = m.group(0)
@@ -395,8 +346,6 @@ def compose(s, dst, imported):
             files[n] = re.sub(r'<StaffText>.*?</StaffText>', framed, files[n].decode('utf-8'),
                               flags=re.S).encode('utf-8')
 
-    # `verse-line: 17-19 2`: a verse's words in those bars set on another verse's line, as the sheet sets its refrain
-    # between the verses' lines (song 85)
     if spec.get('verse_line'):
         def on_line(m):
             count = iter(range(1, 10 ** 6))
@@ -414,8 +363,6 @@ def compose(s, dst, imported):
         for n in [n for n in files if n.endswith('.mscx')]:
             files[n] = re.sub(r'<Staff id="\d+">.*?</Staff>', on_line, files[n].decode('utf-8'), flags=re.S).encode('utf-8')
 
-    # `respell:` a file's syllable spelt as the sheet prints it, whole syllables only, in the score and every part
-    # (song 56: "e-un" printed "e'un"; "ori-" a word's first syllable, "ori - ce")
     if spec.get('respell'):
         tr = CEDILLAS if spec.get('cedillas') else {}
         swaps = {}
@@ -448,7 +395,6 @@ def compose(s, dst, imported):
         for n in [n for n in files if n.endswith('.mscx')]:
             files[n] = re.sub(r'<Staff id="\d+">.*?</Staff>', staff, files[n].decode('utf-8'), flags=re.S).encode('utf-8')
 
-    # The container lists the main score, then each part.
     out_name = os.path.basename(dst)[:-5] + '.mscx'
     files[out_name] = files.pop(mname)
     order = ['score_style.mss', out_name] + extra + [n for n in files if n.startswith('Thumbnails/')] + \
@@ -460,8 +406,6 @@ def compose(s, dst, imported):
 
 
 def solo_on_top(data, spec):
-    """The solo voices' staff moved above the choir, as printed (song 43's duet), and hidden in the lines where it
-    only rests. Done last, when every part is tied to its staff by the staff's own id, not its place."""
     root = ET.fromstring(data)
     score = root.find('Score')
     mparts = score.findall('Part')
@@ -486,9 +430,8 @@ def solo_on_top(data, spec):
     hide = sdef.find('hideWhenEmpty')
     if hide is None:
         hide = ET.SubElement(sdef, 'hideWhenEmpty')
-    hide.text = '1'  # always, where the staff is empty
+    hide.text = '1'
     if not spec.get('hide_empty'):
-        # the choir's staves stay in every line, their rests printed, unless the sheet leaves them out (song 82)
         for p in score.findall('Part'):
             if p is solo:
                 continue
@@ -501,12 +444,6 @@ def solo_on_top(data, spec):
 
 
 def split_staff(data, spec):
-    """`split-staff` and `split-lower`: a staff printed as two in some bars. Done on the main score alone, after the
-    parts are made from it, so each part keeps its voice whole. The lower staff first (song 19, bars 18-26: the
-    basses on a staff of their own under the tenors), then the upper (song 17, bars 64-79, and song 19, bars 27-34:
-    a soprano soloist's staff above the altos). The added staff takes the voice that leaves in those bars (its words
-    under it), elsewhere a blank bar, and is hidden in the lines where it is blank; the voice that stays is alone on
-    its staff there, its stems turned as printed."""
     root = ET.fromstring(data)
     if spec.get('split_lower'):
         split_one(root, spec, 1, *spec['split_lower'], set(), set())
@@ -526,9 +463,6 @@ def split_staff(data, spec):
 
 
 def split_one(root, spec, si, first, last, up, up_all):
-    """Staff `si` (0 the women's, 1 the men's) split in bars first-last: from the upper staff its upper voice goes to
-    a staff added above, from the lower its lower voice to a staff added below. `up`: bars where the voice left on
-    the upper staff turns its halves and longer up (song 17); `up_all`: every stem (song 19)."""
     score = root.find('Score')
     parts = [p for p in score.findall('Part') if p.find('Staff') is not None and
              p.find('Staff').get('split-added') is None]
@@ -550,7 +484,6 @@ def split_one(root, spec, si, first, last, up, up_all):
     top_def = score.find('Part').find('Staff')
     br = top_def.find('bracket')
     if br is not None:
-        # the bracket starts at the top staff and spans one staff more
         if above:
             top_def.remove(br)
             sdef.insert(0, br)
@@ -560,7 +493,6 @@ def split_one(root, spec, si, first, last, up, up_all):
             h = d.find('hideWhenEmpty')
             if h is None:
                 h = ET.SubElement(d, 'hideWhenEmpty')
-            # the added staff hides where it is blank; the choir's staves stay in every line
             h.text = '1' if d is sdef or d.get('split-added') else '2'
     new = ET.Element('Staff')
     new.set('split-added', '1')
@@ -592,7 +524,7 @@ def split_one(root, spec, si, first, last, up, up_all):
             for h in heads:
                 v.append(h)
             r = ET.SubElement(v, 'Rest')
-            ET.SubElement(r, 'visible').text = '0'  # blank, as printed (song 17's bar 80)
+            ET.SubElement(r, 'visible').text = '0'
             ET.SubElement(r, 'durationType').text = 'measure'
             ET.SubElement(r, 'duration').text = m.get('len') or sig
             continue
@@ -602,7 +534,7 @@ def split_one(root, spec, si, first, last, up, up_all):
             nm.append(moved)
             for ly in moved.iter('Lyrics'):
                 for pl in ly.findall('placement'):
-                    ly.remove(pl)  # the upper voice's words under its own staff, as printed
+                    ly.remove(pl)
             if len(voices) > 1:
                 stays = voices[1]
             else:
@@ -612,8 +544,6 @@ def split_one(root, spec, si, first, last, up, up_all):
                 ET.SubElement(r, 'durationType').text = 'measure'
                 ET.SubElement(r, 'duration').text = m.get('len') or sig
                 m.insert(list(m).index(m.find('voice')) if m.find('voice') is not None else len(m), stays)
-            # the staff's key, time and clef, and the texts that stay over it, go to the voice that stays, now its
-            # first; the added staff takes copies of the signs
             stay = [el for el in moved if el.tag in ('KeySig', 'TimeSig', 'Clef') or el.get('split-keep')]
             for k, el in enumerate(stay):
                 moved.remove(el)
@@ -637,7 +567,6 @@ def split_one(root, spec, si, first, last, up, up_all):
                 ET.SubElement(r, 'durationType').text = 'measure'
                 ET.SubElement(r, 'duration').text = m.get('len') or sig
             nm.append(moved)
-            # the texts set over the lower voice (`text: … bottom`) go with it; the added staff takes the signs
             go = [el for el in stays if el.get('split-move')]
             for k, el in enumerate(go):
                 stays.remove(el)
@@ -646,7 +575,7 @@ def split_one(root, spec, si, first, last, up, up_all):
                 moved.insert(k, h)
             for ch in stays.findall('Chord'):
                 sd = ET.Element('StemDirection')
-                sd.text = 'up'  # the tenors alone on their staff keep their stems up, as printed
+                sd.text = 'up'
                 dt = ch.find('durationType')
                 ch.insert(list(ch).index(dt) + 1, sd)
     for el in old.iter():
@@ -657,10 +586,6 @@ def split_one(root, spec, si, first, last, up, up_all):
 
 
 def system_marks_to(old_top, new_top):
-    """The marks MuseScore keeps on the top staff for the whole system (endings, tempo) moved to the staff now on
-    top, so they stand above it as printed (song 82's solo staff); only those at a bar's start, as the builder
-    makes them. The frames (the title's) and the line and page breaks, which MuseScore reads only from the first
-    staff, go with them (songs 43, 44 and 46 had lost their titles)."""
     k = 0
     for el in list(old_top):
         if el.tag == 'Measure':
@@ -690,12 +615,10 @@ def system_marks_to(old_top, new_top):
 
 
 def moved_clef(clef, shift):
-    """The clef that keeps a staff's notes where the page has them once its voices move an octave down."""
     return {('G', -1): 'G8vb', ('F8va', -1): 'F', ('G8va', -1): 'G', ('F15ma', -1): 'F8va'}.get((clef, shift), clef)
 
 
 def staff_def(score, k):
-    """The k-th staff's definition in its instrument's Part, and the clef its instrument gives it."""
     n = 0
     for mp in score.findall('Part'):
         defs = mp.findall('Staff')
@@ -713,8 +636,6 @@ def staff_def(score, k):
 
 
 def drop_repeated_marks(data):
-    """The tempo and other marks above the top staff only (MuseScore repeats them over a staff of its choosing when it
-    reads MusicXML)."""
     text = data.decode('utf-8')
     text = re.sub(r'\s*<SystemObjects>.*?</SystemObjects>', '', text, flags=re.S)
     text = re.sub(r'\s*<(Tempo|SystemText|RehearsalMark|Jump|Marker)>(?:(?!</\1>).)*?<linkedTo>.*?</\1>', '', text,
@@ -723,8 +644,6 @@ def drop_repeated_marks(data):
 
 
 def assemble(infos, kind):
-    """A full score from one-voice files ((path, MusicXML root, voice count) each): each voice's file gives the
-    staff holding its notes."""
     by_voice = {}
     for f, root, lines in infos:
         vs = [v for v in voices_of(os.path.basename(f)) if v != 'All voices']

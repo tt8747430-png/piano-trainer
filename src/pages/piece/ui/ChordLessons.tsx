@@ -12,10 +12,6 @@ import { ChordSheet } from '@/widgets/chord-diagrams'
 import type { ChordLesson } from '../model/section-lessons'
 import { LessonStatus } from './LessonStatus'
 
-/**
- * A chord to learn as a row, as the Section board draws it: "Learn C♯m⁷", then its holds so far at its
- * end ("1 of 3"), Done in the learned green once learned; it opens the chord's sheet.
- */
 function ChordLessonRow({ lesson, onOpen }: { lesson: ChordLesson; onOpen: () => void }) {
   const { t } = useTranslation('piece')
   const held = useProgress(selectHolds(lesson.key))
@@ -42,24 +38,17 @@ function ChordLessonRow({ lesson, onOpen }: { lesson: ChordLesson; onOpen: () =>
   )
 }
 
-/**
- * A section's chords to learn (ADR 0111), each a row opening the chord's sheet, drawn in the
- * inversion chosen for it in the piece (ADR 0108), where its keys held together (on a MIDI keyboard
- * or the sheet's own) three times, let go between, learn it.
- */
 export function ChordLessons({
   pieceId,
   performance,
   chords,
 }: {
   pieceId: PieceId
-  /** The piece as the Player plays it: what the sheet draws each chord from. */
   performance: Performance
   chords: readonly ChordLesson[]
 }) {
   const { t } = useTranslation('piece')
   const store = useProgressStoreApi()
-  // The chord last opened stays in its sheet as the sheet closes.
   const [shown, setShown] = useState<{ lesson: ChordLesson; open: boolean } | null>(null)
   const held = useProgress(selectHolds(shown?.lesson.key ?? `${pieceId}:chord:`))
   const chosen = usePieceInversions()?.chosen

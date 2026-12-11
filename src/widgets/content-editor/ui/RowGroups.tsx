@@ -18,32 +18,23 @@ import { ActionMenu, DragHandle, sayUndo } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { rowPlace, withGroupAt, withRowAt, withRowRemoved, type RowOrder } from '../model/row-order'
 
-/** A row of a document's list: its name, a line under it, and where it opens. */
 export interface DocRow {
   readonly key: string
   readonly title: string
   readonly detail?: string | undefined
-  /** A router `Link` to the item's editor; a row without one is named alone. */
   readonly link?: ReactElement | undefined
-  /** Its tile's paint (`PAINT[…]`'s fill and ink), as the learner's row has it; muted without one. */
   readonly paint?: string | undefined
-  /** A row that is not a lesson (a chapter's Check): its tile's picture in place of its number. */
   readonly icon?: LucideIcon | undefined
 }
 
-/** A group of rows: a course's lessons, a chapter's steps; what stands over it and under it. */
 export interface RowGroup {
   readonly key: string
-  /** The list's name, for a screen reader. */
   readonly label: string
   readonly rows: readonly DocRow[]
   readonly head?: ReactNode
   readonly foot?: ReactNode
-  /** Said where the group has no rows. */
   readonly empty?: string
-  /** A group that is a part of the page (a chapter): its region's name. */
   readonly region?: string
-  /** What else its heading's menu holds after Remove (a chapter's). */
   readonly onRemove?: () => void
 }
 
@@ -64,7 +55,6 @@ function RowName({ title, detail, link }: Pick<DocRow, 'title' | 'detail' | 'lin
   })
 }
 
-/** A row's drag handle and a group's: held and moved (a mouse, a finger held, or Space and the arrows). */
 function Handle({
   label,
   handle,
@@ -76,7 +66,6 @@ function Handle({
   return <DragHandle label={label} ref={setActivatorNodeRef} {...attributes} {...listeners} />
 }
 
-/** A row's menu, named for the row: what is not done by dragging it (Remove). */
 function RowMenu({ title, onRemove }: { title: string; onRemove: () => void }) {
   const { t } = useTranslation('learn')
   const label = t('edit.doc.rowMenu', { title })
@@ -108,7 +97,6 @@ function SortableRow({
 }: {
   row: DocRow
   number: number
-  /** Its menu's Remove; none where the rows are only put in order. */
   onRemove: (() => void) | undefined
 }) {
   const { t } = useTranslation('learn')
@@ -123,7 +111,6 @@ function SortableRow({
       className="group/row relative flex min-h-16 items-center gap-2 bg-card py-1 pr-1 first:rounded-t-card last:rounded-b-card data-dragging:z-10 data-dragging:rounded-control data-dragging:shadow-lg"
     >
       <Handle label={t('edit.doc.drag', { title: row.title })} handle={sortable} />
-      {/* Its tile, as the learner's row: the lesson's number in its level's paint, a Check's picture. */}
       <span
         aria-hidden
         className={cn(
@@ -140,7 +127,6 @@ function SortableRow({
   )
 }
 
-/** A group's list: where a row is dropped, its rows sortable, an empty group a place to drop too. */
 function GroupList({
   group,
   rows,
@@ -165,7 +151,6 @@ function GroupList({
   )
 }
 
-/** A group's own place among the groups, dragged by the handle beside its heading (a chapter). */
 function SortableGroup({
   group,
   sortable: sorts,
@@ -199,28 +184,17 @@ function SortableGroup({
   )
 }
 
-/** A group's id among the draggables, apart from its rows' and its list's own. */
 const groupId = (key: string) => `group:${key}`
 const groupKeyOf = (id: UniqueIdentifier) =>
   String(id).startsWith('group:') ? String(id).slice('group:'.length) : null
 
-/**
- * Rows of a document an editor puts in order (a course's lessons, a level's chapters' steps), each
- * dragged by its handle (a mouse, a finger held, or Space and the arrows) within its group or onto
- * another; where there are several groups (chapters), each group dragged by the handle beside its
- * heading. A row's menu removes it (said, with Undo). Nothing is moved by a menu: dragging is the
- * one way.
- */
 export function RowGroups({
   groups,
   onChange,
   fixed = false,
 }: {
   groups: readonly RowGroup[]
-  /** The groups and their rows' keys in their new order. */
   onChange: (order: RowOrder) => void
-  /** The groups are given (a course's shelf): they stay where they are, each row in its own, and
-   * the rows are only put in order (no Remove). */
   fixed?: boolean
 }) {
   const { t } = useTranslation('learn')
@@ -229,7 +203,6 @@ export function RowGroups({
     key: group.key,
     rows: group.rows.map((row) => row.key),
   }))
-  // While something is in the hand, where it would land: a row across groups as it is dragged over them.
   const [dragged, setDragged] = useState<RowOrder | null>(null)
   const order = dragged ?? given
   const sortsGroups = groups.length > 1 && !fixed
@@ -272,7 +245,6 @@ export function RowGroups({
     onChange(withRowRemoved(given, row.key))
     sayUndo(t('edit.order.removed', { title: row.title }), () => onChange(given))
   }
-  // Rows numbered through the document, group after group.
   const firsts = order.map((_, g) =>
     order.slice(0, g).reduce((sum, each) => sum + each.rows.length, 0),
   )
@@ -280,7 +252,6 @@ export function RowGroups({
     <DndContext
       sensors={sensors}
       collisionDetection={closestCorners}
-      // A row or a group moves up and down its list only: it never slides out past its card's sides.
       modifiers={[restrictToVerticalAxis]}
       onDragStart={() => setDragged(given)}
       onDragOver={over}

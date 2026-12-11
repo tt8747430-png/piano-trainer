@@ -1,7 +1,6 @@
 import type { Lesson } from '@/entities/lesson'
 import { note } from '@/shared/lib/music'
 
-/** Sharps, flats and naturals: a half step either way, lasting to the barline, two names for a key. */
 const accidentals: Lesson = {
   id: 'accidentals',
   title: { en: 'Accidentals', ru: 'Знаки альтерации' },

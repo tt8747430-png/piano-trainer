@@ -17,7 +17,6 @@ const SONG = {
   pattern: 'r1',
   sections: [{ kind: 'verse', lines: ['G G G G'] }],
 }
-/** At 120 in 4/4: four bars of 2000 ms, a key struck in each. */
 const TAKE = {
   id: 'take-1',
   pieceId: 'my-1',
@@ -53,7 +52,7 @@ function withTake(take: object = TAKE) {
 const keysOf = (sounds: readonly { kind: string; midi?: number }[] = []) =>
   sounds.flatMap((sound) => (sound.kind === 'note' ? [sound.midi] : []))
 
-describe('A take’s page', () => {
+describe('A recording’s page', () => {
   it.each(['/edit/my-1/takes/take-9', '/edit/bz1/takes/take-1', '/edit/my-1/takes/one'])(
     'is not found at %s',
     async (path) => {
@@ -62,24 +61,24 @@ describe('A take’s page', () => {
     },
   )
 
-  it('holds its name in its Name field, and says its song and day under Play', async () => {
+  it('is titled with its name, holds it in its Name field, and says its song and day under Play', async () => {
     await renderApp('/edit/my-1/takes/take-1', { storage: withTake() })
-    expect(await screen.findByRole('heading', { level: 1, name: 'Take' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'First go' })).toBeInTheDocument()
     expect(screen.getByRole('textbox', { name: 'Name' })).toHaveValue('First go')
     expect(screen.getByText(/^Morning · recorded /)).toBeInTheDocument()
   })
 
-  it('plays the take, or from a bar tapped on its roll', async () => {
+  it('plays the recording, or from a bar tapped on its roll', async () => {
     const user = userEvent.setup()
     const { audio } = await renderApp('/edit/my-1/takes/take-1', { storage: withTake() })
-    expect(await screen.findByRole('heading', { level: 1, name: 'Take' })).toBeInTheDocument()
+    expect(await screen.findByRole('heading', { level: 1, name: 'First go' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Play' }))
     expect(keysOf(audio.played.at(-1)?.sounds)).toEqual([55, 59, 62, 67])
     await user.click(screen.getByRole('button', { name: 'Play from bar 3' }))
     expect(keysOf(audio.played.at(-1)?.sounds)).toEqual([62, 67])
   })
 
-  it('names the take as it leaves the field, and the list shows the name', async () => {
+  it('names the recording as it leaves the field, and the list shows the name', async () => {
     const user = userEvent.setup()
     const { takesStore } = await renderApp('/edit/my-1/takes/take-1', { storage: withTake() })
     const name = await screen.findByRole('textbox', { name: 'Name' })
@@ -88,7 +87,7 @@ describe('A take’s page', () => {
     await user.tab()
     expect(takesStore.getState().takes[0]?.name).toBe('Verse, slower')
     await user.click(screen.getByRole('button', { name: 'Back' }))
-    const sheet = await screen.findByRole('region', { name: 'Takes' })
+    const sheet = await screen.findByRole('region', { name: 'Recordings' })
     expect(within(sheet).getByRole('link', { name: 'Verse, slower' })).toBeInTheDocument()
   })
 
@@ -100,7 +99,6 @@ describe('A take’s page', () => {
     await user.click(screen.getByRole('button', { name: 'First bar +' }))
     while (!screen.queryByRole('button', { name: 'Keep bars 2–3' }))
       await user.click(screen.getByRole('button', { name: 'Last bar −' }))
-    // The bars kept marked on the roll, the rest not.
     expect(screen.getByRole('button', { name: 'Play from bar 1' })).not.toHaveAttribute('data-kept')
     expect(screen.getByRole('button', { name: 'Play from bar 2' })).toHaveAttribute('data-kept')
     await user.click(screen.getByRole('button', { name: 'Keep bars 2–3' }))
@@ -114,12 +112,12 @@ describe('A take’s page', () => {
     expect(screen.queryByRole('button', { name: 'Play from bar 1' })).not.toBeInTheDocument()
   })
 
-  it('downloads the take from its bar, and deletes it at once, back to the takes, Undo in its toast', async () => {
+  it('downloads the recording from its bar, and deletes it at once, back to the recordings, Undo in its toast', async () => {
     const user = userEvent.setup()
     const { router, takesStore } = await renderApp('/edit/my-1/takes/take-1', {
       storage: withTake(),
     })
-    await screen.findByRole('heading', { level: 1, name: 'Take' })
+    await screen.findByRole('heading', { level: 1, name: 'First go' })
     vi.stubGlobal(
       'URL',
       class extends URL {
@@ -140,13 +138,13 @@ describe('A take’s page', () => {
     await waitFor(() => expect(router.state.location.pathname).toBe('/edit/my-1'))
     expect(router.state.location.search).toEqual({ takes: true })
     await waitFor(() => expect(takesStore.getState().takes).toEqual([]))
-    expect(await screen.findByText('Take deleted')).toBeInTheDocument()
+    expect(await screen.findByText('Recording deleted')).toBeInTheDocument()
   })
 
-  it('opens from its row in the takes', async () => {
+  it('opens from its row in the recordings', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/edit/my-1?takes=true', { storage: withTake() })
-    const sheet = await screen.findByRole('region', { name: 'Takes' })
+    const sheet = await screen.findByRole('region', { name: 'Recordings' })
     await user.click(within(sheet).getByRole('link', { name: 'First go' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/edit/my-1/takes/take-1'))
   })

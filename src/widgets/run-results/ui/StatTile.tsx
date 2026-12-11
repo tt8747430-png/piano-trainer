@@ -1,7 +1,3 @@
-/**
- * A stat tile (`RS_TILE`), the same three rows in every tile: the figure (its unit quieter), one line
- * of context, the label; 16 inset, rows closer than the inset.
- */
 export function StatTile({
   figure,
   unit,
@@ -10,7 +6,6 @@ export function StatTile({
 }: {
   figure: string
   unit?: string
-  /** One line of context; a run's figures each carry one, a quiz's none. */
   sub?: string
   label: string
 }) {

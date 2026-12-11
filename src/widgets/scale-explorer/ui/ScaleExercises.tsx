@@ -13,7 +13,6 @@ import { PractiseRow, PractiseRows } from '@/shared/ui'
 
 const SCALE_EXERCISES = exercisesIn('scales')
 
-/** A drill's opening, as the music it plays (the canvas's PRACTISE line): its first notes, then "…". */
 function opening(id: Exercise['id'], names: readonly string[]): string {
   const at = (step: number) => names[((step % names.length) + names.length) % names.length] ?? ''
   const steps = (count: number, each: (step: number) => string) =>
@@ -32,11 +31,6 @@ function opening(id: Exercise['id'], names: readonly string[]): string {
   }
 }
 
-/**
- * A scale's exercises in the Player (canvas v174's PRACT60, the Chords page's `PractiseRows`), each
- * opening on this scale and showing the music it starts with: the scale itself, in 3rds, in 6ths, in
- * groups, in contrary motion, and the daily routine (a major or minor scale's only).
- */
 export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleKind }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()

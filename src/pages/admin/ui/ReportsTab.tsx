@@ -10,15 +10,9 @@ import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
 import { cn } from '@/shared/lib'
 
-/** The reasons a report gives, as the Public library's Report sheet offers them. */
 const REASONS = ['not-theirs', 'offensive', 'spam', 'broken'] as const
 const isReason = isOneOf<(typeof REASONS)[number]>(REASONS)
 
-/**
- * Administration › Content reports (the Admin board): one card of the Public library's reports, the
- * newest first: the song (Hidden once hidden), its author and the reporter's words; Hide (or Restore),
- * Dismiss, and Suspend publishing in crimson, asked first. None open is a tick and its line.
- */
 export function ReportsTab() {
   const { t } = useTranslation(['admin', 'songs'])
   const admin = useAdmin()
@@ -97,7 +91,6 @@ export function ReportsTab() {
   )
 }
 
-/** A report's act, as the board's: its word in the link colour (crimson for the loss), 44 tall. */
 function Act({
   destructive = false,
   onClick,

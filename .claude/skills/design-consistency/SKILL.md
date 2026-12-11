@@ -1,38 +1,19 @@
 ---
 name: design-consistency
-description: Use in piano-trainer to find where a canvas board or an app screen breaks its own system (colours, type, spacing, radii, shadows, hand-copied kit parts), with the value measured and the value expected for each finding; before a port, or when the owner says parts of a screen do not match.
+description: Use in piano-trainer before a port, when the owner says parts of a screen do not match, when spacing looks uneven or the owner mentions weird paddings, or a board or screen may break its own system.
 ---
+
+**In a loop** (`owner-way`, Loops and refactors): what this skill calls a report is one line inside the turn, and the next item starts with the next tool call; it never ends the turn and never becomes a closing report.
 
 # Design consistency
 
+Spacing is measured and snapped by [the spacing audit](references/spacing-audit.md): the 4/8 scale, every off-grid
+value with its nearest step, fixed in the same turn.
+
 ## On our canvas
 
-This skill was written for Figma. In Piano Trainer it runs on the owner's Design canvas (Claude Design), inside the
-loop `redesigning-a-screen` sets out; `owner-way` and `CLAUDE.md` still bind every change.
-
-| Written for Figma        | Here                                                                                      |
-| ------------------------ | ----------------------------------------------------------------------------------------- |
-| the file                 | the area's published canvas (its link is the first line of the area's spec)               |
-| a frame                  | a board: `<Name>` for the phone, 402 wide; `<Name>Laptop` for the laptop, 1710 wide       |
-| the selection            | the board the owner names or has open; with none, the area being worked on                |
-| layers and auto layout   | the board's markup, written by its generator in `.scratch/<round>/canvas/` (flex, inline  |
-|                          | styles)                                                                                   |
-| components and instances | the kit's helpers (`GROUP`, `BSHEET`, `POPOVER`, `SEGC`, `TOGGLE`); in the app, the kit   |
-|                          | in `shared/ui`                                                                            |
-| variables and styles     | the kit's constants (`INK`, `SOFT`, `LINE`, `FILL`, `PAGE`, `SHEET`, `ACCENT`, `SHADOW`); |
-|                          | in the app, `DESIGN.md` and the theme                                                     |
-| inspecting a node        | run the board in the real runtime and measure it: `.scratch/r39/canvas/checks/`           |
-| editing the file         | change the generator, rebuild, run the layout check, look at whole-screen screenshots at  |
-|                          | both sizes, publish to the same canvas                                                    |
-
-- **Read the rulings first** (the area's spec, "The rulings as they stand"). Nothing a ruling removed comes back.
-- **What is found is fixed, the same turn** (`owner-way`: fix what you notice), as one turn of the loop: canvas,
-  checks, publish, the ruling in the spec, the feedback log, the drawing, commit and push. Only when the owner asked
-  for a review alone (a pasted skill with no words, `redesigning-a-screen`) does it change nothing.
-- **A change to the kit or a generator is ours** (`owner-way`, Whose decision): make it, then say in the report which
-  boards it changes.
-- **Measure, then say.** Every finding cites a number from the runtime or a line of the generator.
-- **The words are the owner's:** musician's terms, `avoid-words.test.ts`, every string in `en` and `ru` when ported.
+This skill was written for Figma. How it maps to the owner's Design canvas, and the rules every design skill
+keeps there, are in [on-our-canvas](../redesigning-a-screen/references/on-our-canvas.md): read it first.
 
 - **Expected values that are settled here:** cards 14 round, as `DESIGN.md`; spacing on 4/8 steps with 2 inside segmented rows; one
   type scale per page; ink-tinted shadows; weights 400 to 700.
@@ -116,7 +97,7 @@ Check:
 - Vertical rhythm
 - Horizontal rhythm
 
-Compare observed values against the existing spacing scale.
+Compare observed values against the existing spacing scale, as [the spacing audit](references/spacing-audit.md) does.
 
 Flag:
 
@@ -203,25 +184,25 @@ Flag:
 
 ## Analysis process
 
-### Step 1 — Understand the system
+### Step 1: Understand the system
 
 There are two, and the report says which one each finding is against:
 
-- **The canvas's own:** the kit's constants and helpers (`calm_kit.py`, `r41_kit.py`), and what the area's boards
+- **The canvas's own:** the kit's constants and helpers (`calm_kit.py`, `kit.py`), and what the area's boards
   do consistently.
 - **The app's:** `DESIGN.md`, the theme, the kit in `shared/ui`.
 
 A canvas may leave the app's system on purpose (the owner asked for the ideal design). Then canvas against app is
 "cannot verify" until the port maps each value to a token; never a violation.
 
-### Step 2 — Inspect the target
+### Step 2: Inspect the target
 
-Run `.scratch/r39/canvas/checks/system_measure.js` on the board at rest and with each sheet open. It returns the
+Run `design/canvas/checks/system_measure.js` on the board at rest and with each sheet open. It returns the
 distinct text colours, backgrounds, radii (each with the height of the element that carries it), shadows and
-weights, with counts. Add `spacing_measure.js` for spacing and `review_measure.js` for font sizes. Read the
+weights, with counts. Add the spacing audit's `spacing_measure.js` for spacing and `review_measure.js` for font sizes. Read the
 generator only to find where a measured value comes from.
 
-### Step 3 — Compare against the system
+### Step 3: Compare against the system
 
 For every relevant property, classify it as:
 
@@ -230,7 +211,7 @@ For every relevant property, classify it as:
 - Major violation
 - Unknown / cannot verify
 
-### Step 4 — Collect evidence
+### Step 4: Collect evidence
 
 Every important finding should include:
 
@@ -244,26 +225,26 @@ Every important finding should include:
 
 Never invent expected values.
 
-### Step 5 — Prioritize violations
+### Step 5: Prioritize violations
 
 Use:
 
-**P0 — Critical**
+**P0, Critical**
 - Product-wide system violation
 - Major accessibility or brand issue
 - Incorrect component behavior affecting important flows
 
-**P1 — High**
+**P1, High**
 - Frequently repeated inconsistency
 - Incorrect component or token usage
 - Significant visual-system deviation
 
-**P2 — Medium**
+**P2, Medium**
 - Local inconsistency
 - One-off hardcoded value
 - Moderate visual mismatch
 
-**P3 — Low**
+**P3, Low**
 - Minor polish issue
 - Small naming or visual deviation
 - Low-impact cleanup
@@ -299,7 +280,7 @@ Use actual findings instead of example numbers.
 For each violation:
 
 ```text
-### P1 — Wrong button color
+### P1: Wrong button color
 
 Element:
 Primary CTA / Checkout
@@ -333,7 +314,7 @@ Provide a summary table:
 | Drifted copies | 8 | 1 | P1 | Review |
 | Hardcoded values | 42 | 6 | P2 | Review |
 | Radius | 12 | 1 | P3 | Minor |
-| Shadows | 9 | 0 | — | Consistent |
+| Shadows | 9 | 0 | none | Consistent |
 
 ## Design-system health score
 

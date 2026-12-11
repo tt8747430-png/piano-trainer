@@ -1,11 +1,9 @@
 import { describe, expect, it, vi } from 'vitest'
 import { createSampleLoader, decodedBytes, type FetchBytes } from './sample-loader'
 
-/** A decoded buffer of `seconds` of mono at 44.1 kHz: 176 400 bytes a second. */
 const bufferOf = (seconds: number) =>
   ({ length: seconds * 44_100, numberOfChannels: 1, duration: seconds }) as AudioBuffer
 
-/** Files by URL, each its seconds; a context that decodes them. */
 function setUp(files: Record<string, number>, budget = 80_000_000) {
   const fetched: string[] = []
   const fetchBytes: FetchBytes = vi.fn(async (url: string) => {
@@ -48,11 +46,9 @@ describe('createSampleLoader', () => {
   })
 
   it('frees the least recently struck buffers once the decoded audio passes its budget', async () => {
-    // Room for two seconds' buffers, not three.
     const { loader } = setUp({ '/a': 1, '/b': 1, '/c': 1 }, 2.5 * 176_400)
     await loader.load('/a')
     await loader.load('/b')
-    // Striking `a` again makes `b` the least recent.
     loader.buffer('/a')
     await loader.load('/c')
     expect(loader.buffer('/a')).not.toBeNull()

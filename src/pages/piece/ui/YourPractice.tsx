@@ -13,23 +13,14 @@ import { barNumber, opensOnPickup } from '@/shared/lib/music'
 import { ButtonLink, ProgressBar, SettingsGroup } from '@/shared/ui'
 import { monthDaySaid } from '@/shared/lib'
 
-/** A row of the card: its name, then what it says. */
 const ROW = 'flex min-h-12 items-center justify-between gap-3 py-1.5 ps-4 pe-3'
 
-/**
- * What the app has kept of the learner's practice of a song (R30 S4, R34): the day it was played
- * last, its best Wait-mode pass (with both hands where played so) and the takes recorded; once a take is in, its share right, the best take's, the last take bar
- * by bar (Piano Forte's meter, in ink: a meter is never a verdict's colour), and the one next step
- * (Piano Forte's pace): the weakest bars looped slower, else the tempo climbed. Play stays the page's
- * one honey control, so the step is a quiet button. Nothing before the first time it is played.
- */
 export function YourPractice({ piece, performance }: { piece: Piece; performance: Performance }) {
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const { t } = useTranslation('piece')
   const locale = useLocale()
   const { t: common } = useTranslation('common')
   const at = useProgress((state) => selectPractised(state)[piece.id])
-  // Wait mode's best pass (research item 11): with both hands where played so, else one hand's.
   const best = useProgress((state) => state.songs[piece.id]?.best)
   const waitHands = HANDS.find((hands) => best?.[hands] !== undefined)
   const waitBest = waitHands ? best?.[waitHands] : undefined
@@ -112,7 +103,6 @@ export function YourPractice({ piece, performance }: { piece: Piece; performance
   )
 }
 
-/** A take's share right: its name, a meter in ink, the percent. */
 function ShareRow({
   label,
   value,
@@ -143,7 +133,6 @@ function ShareRow({
   )
 }
 
-/** The next step as a quiet link into the Player: the loop and the tempo set. */
 function StepLink({ piece, step, pickup }: { piece: Piece; step: NextStep; pickup: boolean }) {
   const { t } = useTranslation('piece')
   const locale = useLocale()

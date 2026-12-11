@@ -51,10 +51,8 @@ import { PROGRESSION } from '@/features/practice'
 import { ProgressionPractice } from '@/widgets/progression-explorer'
 import { PatternPublishWindow } from './PatternPublishWindow'
 
-/** How many songs and lessons Used in shows before Show all. */
 const FOLDED = 5
 
-/** The ♡ beside the name: a favourite comes first in the Player's list. */
 function FavouriteButton({ pattern }: { pattern: BookPattern }) {
   const { t } = useTranslation('practice')
   const store = usePatternsStoreApi()
@@ -68,12 +66,6 @@ function FavouriteButton({ pattern }: { pattern: BookPattern }) {
   )
 }
 
-/**
- * A pattern's actions for its bar's More: for a built-in one, a pattern of the learner's own from it
- * and hiding it from the Player; for the learner's own, Edit, Publish in library (a window over the
- * page, `onPublish`) and Delete, last, done at once with Undo in its toast. What was done (a line) comes
- * with them.
- */
 function usePatternActions(pattern: BookPattern, name: string, onPublish: () => void) {
   const { t } = useTranslation(['practice', 'songs', 'editor'])
   const store = usePatternsStoreApi()
@@ -82,9 +74,7 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
   const own = isOwnPatternId(pattern.ref) ? pattern.ref : null
   const builtIn = isPatternId(pattern.ref) ? pattern.ref : null
   const hidden = usePatterns((state) => builtIn !== null && selectIsHidden(builtIn)(state))
-  // Gone at once, with Undo in its toast (R38): nothing to ask, since the Undo puts it back whole.
   const remove = (id: OwnPatternId) => {
-    // Leave the page first: it has nothing to show once the pattern is gone, nor Back its screens.
     forget(`/practice/accompaniment/patterns/${id}`)
     void navigate({
       to: '/practice/accompaniment',
@@ -127,8 +117,6 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
               void navigate({
                 to: '/practice/accompaniment/patterns/$patternRef/edit',
                 params: { patternRef: own },
-                // Edit is a mode of the pattern's page, not a page over it: Save and Cancel put the
-                // page back in its place.
                 replace: true,
               }),
           },
@@ -154,13 +142,6 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
   return { actions, said }
 }
 
-/**
- * A pattern's page, as its board (`r63_pattern.py`): Back · Pattern · the keys' tools · More; the keys
- * at the top lighting what it plays; its name in the serif with its ♡, its book and whether it is
- * built in; its bar on the grand staff with what it is; Practise in the Player, round and round in C
- * and through the keys (a tune's pattern, in its song); Used in; one floating bar Loop · Play ⌄ (Play
- * over a bar of C major or a song it is used in). On a laptop, one centred column 880 wide.
- */
 function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBook }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
@@ -168,7 +149,6 @@ function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBoo
   const partName = usePartName()
   const pieces = isPatternId(pattern.ref) ? piecesPlaying(pattern.ref) : []
   const tune = pattern.pattern.rh.kind === 'tune'
-  // What it is played over: a bar of C (none chosen), or a song it is used in.
   const [overId, setOverId] = useState<string | null>(tune ? (pieces[0]?.id ?? null) : null)
   const over = pieces.find((piece) => piece.id === overId)
   const sample = usePatternSample(pattern, book, over)
@@ -212,8 +192,6 @@ function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBoo
             </p>
           </div>
           {more.said}
-          {/* Its bar on the grand staff at reading size, on the paper with its line under it as
-              a caption, no card (canvas, "A pattern's grand staff at reading size"). */}
           <section className="flex flex-col gap-3">
             <PatternStaff sample={sample} />
             <p className="mx-1 max-w-[65ch] text-subhead leading-[1.4] text-pretty text-muted-foreground">
@@ -287,7 +265,6 @@ function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBoo
   )
 }
 
-/** A pattern's page: the route's pattern, built-in or the learner's own (gone once deleted in another tab). */
 export function PatternPage() {
   const { t } = useTranslation('common')
   const { patternRef } = useParams({ from: '/shell/practice/accompaniment/patterns/$patternRef' })
@@ -304,5 +281,4 @@ export function PatternPage() {
   )
 }
 
-/** The board's keys under both hands: C2 to A4 on a phone, F1 to C6 on a laptop. */
 const PATTERN_KEYS = keysAround(48, [12, 21], [19, 36])

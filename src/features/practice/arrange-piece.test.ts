@@ -11,7 +11,6 @@ const piece = (id: string) => {
 }
 const bz5 = piece('bz5')
 
-/** The right hand's keys under a pattern with every chord in an inversion. */
 const rightHandIn = (
   played: ReturnType<typeof piece>,
   pattern: ReturnType<typeof ownChoice>['pattern'],
@@ -37,6 +36,7 @@ describe('ownChoice', () => {
       chordSize: null,
       tune: false,
       version: 'original',
+      harmony: null,
       signature: true,
       chordSymbols: true,
       clef: null,
@@ -138,7 +138,6 @@ describe('Simplify (ADR 0105)', () => {
   ]
 
   it('plays every chord of a piece as its plain triad, in the key chosen', () => {
-    // As written: G C Em G/B C/E Dsus4 D/F♯ D Am D7.
     expect(
       symbols(arrangePiece(bz5, { ...ownChoice(bz5), version: 'simple' }, BUILT_IN_PATTERNS)),
     ).toEqual(['G', 'C', 'Em', 'D', 'Am'])
@@ -149,7 +148,6 @@ describe('Simplify (ADR 0105)', () => {
   it('plays the Easy version: the tune over each chord’s root (R29 B8)', () => {
     const easy = arrangePiece(bz5, { ...ownChoice(bz5), version: 'easy' }, BUILT_IN_PATTERNS)
     const left = easy.notes.filter((n) => n.hand === 'lh')
-    // One root a chord, its pitch class the chord's root's.
     expect(left.length).toBe(easy.chords.length)
     expect(symbols(easy)).toEqual(['G', 'C', 'Em', 'D', 'Am'])
   })
@@ -162,7 +160,6 @@ describe('Simplify (ADR 0105)', () => {
       pattern: 'block' as const,
       sections: [{ kind: 'verse' as const, lines: ['Cmaj7 G7/B'] }],
     }
-    /** Each chord's pitch classes, and its lowest key's. */
     const sounds = (simple: boolean) => {
       const played = arrangePiece(
         song,
@@ -174,7 +171,6 @@ describe('Simplify (ADR 0105)', () => {
         return { tones: new Set(keys.map((key) => key % 12)), bass: Math.min(...keys) % 12 }
       })
     }
-    // As written: Cmaj7's B, and G7/B's F over its B.
     expect(sounds(false)).toEqual([
       { tones: new Set([0, 4, 7, 11]), bass: 0 },
       { tones: new Set([7, 11, 2, 5]), bass: 11 },
@@ -193,7 +189,6 @@ describe('Simplify (ADR 0105)', () => {
     expect(simplifies(slash, null)).toBe(true)
     const triads = { ...rest, sections: [{ kind: 'verse' as const, lines: ['G _ Em C D'] }] }
     expect(simplifies(triads, null)).toBe(false)
-    // A song written in degrees, at the size chosen: its sus4 chords are fixed (`V:=sus4`).
     expect(simplifies(piece('romashki'), 'triads')).toBe(true)
   })
 
@@ -221,9 +216,7 @@ describe('the words a piece sings (ADR 0097)', () => {
     const sung = heard.notes.filter((n) => n.lyrics !== undefined)
     expect(new Set(sungBy(sung))).toEqual(new Set(['staff']))
     expect(sung[0]?.lyrics?.[0]).toEqual({ text: 'Si', hyphen: true, held: 1 })
-    // The five notes a syllable is held over sing nothing: 46 notes of the tune, 41 with a verse.
     expect(sung).toHaveLength(41)
-    // The tune's staff sings though it is not heard; a hand playing it sings with it.
     const unheard = arrangePiece(silent, ownChoice(silent), BUILT_IN_PATTERNS).notes
     expect(unheard.filter((n) => n.lyrics !== undefined).every((n) => n.silent)).toBe(true)
     expect(new Set(sungBy(unheard))).toEqual(new Set(['staff']))

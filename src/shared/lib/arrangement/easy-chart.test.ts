@@ -32,7 +32,6 @@ describe('easyChart', () => {
         chords: [chord('Cmaj7', 2), chord('G7/B', 2)],
         beats: 4,
         hands: {
-          // A tune over a chord in the right hand: its top line is kept.
           rh: [hand(76, 'E', 0, 2), hand(60, 'C', 0, 2), hand(74, 'D', 2, 2)],
           lh: [hand(36, 'C', 0, 4)],
         },
@@ -42,13 +41,11 @@ describe('easyChart', () => {
     const easy = easyChart(written)
     const first = barOf(easy, 0)
     expect(first?.hands?.rh?.map((each) => each.midi)).toEqual([76, 74])
-    // Each chord's root under it, as long as the chord, its plain triad named.
     expect(first?.hands?.lh).toEqual([
       { midi: 48, spelled: note('C'), startTick: 0, durationTicks: beatsToTicks(2) },
       { midi: 55, spelled: note('G'), startTick: beatsToTicks(2), durationTicks: beatsToTicks(2) },
     ])
     expect(first?.chords.map((each) => each.quality)).toEqual(['maj', 'maj'])
-    // A bar with no tune written: the right hand rests, the single staves carry the tune.
     const second = barOf(easy, 1)
     expect(second?.hands?.rh).toEqual([])
     expect(second?.hands?.lh?.map((each) => each.midi)).toEqual([57])

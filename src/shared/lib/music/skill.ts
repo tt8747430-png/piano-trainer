@@ -1,7 +1,6 @@
 import { CHORD_QUALITIES, type ChordQuality } from './chord-quality'
 import { SCALE_KINDS, type ScaleKind } from './scale'
 
-/** Something the quiz rates: one chord quality or one scale kind. */
 export type SkillId = `chord:${ChordQuality}` | `scale:${ScaleKind}`
 type Skill =
   | { readonly kind: 'chord'; readonly quality: ChordQuality }
@@ -15,7 +14,6 @@ const SKILL_BY_ID = new Map<string, Skill>([
   ...SCALE_KINDS.map((scale) => [scaleSkill(scale), { kind: 'scale', scale }] as const),
 ])
 
-/** All 54: the 41 chord qualities, then the 13 scale kinds. */
 export const SKILLS: readonly SkillId[] = [
   ...CHORD_QUALITIES.map(chordSkill),
   ...SCALE_KINDS.map(scaleSkill),

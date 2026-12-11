@@ -2,11 +2,6 @@ import { PieceLink, type Entry } from '@/entities/piece'
 import { RowLink } from '@/shared/ui'
 import { useEntryFace } from './use-entry-face'
 
-/**
- * A piece or listing in a list, linking to its page on its shelf: its face (`useEntryFace`), its
- * number in its book on its tile, else its kind's icon; no `tile` where every row of its list would
- * wear the same one. A `status` (Archived, in Search) leads its detail line.
- */
 export function EntryRow({
   entry,
   tile = true,

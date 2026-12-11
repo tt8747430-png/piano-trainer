@@ -1,27 +1,19 @@
 import type { UpdateFound } from '@/shared/lib/app-update'
 
-/** How long the browser may take to fetch the service worker's script before a look fails. */
 const LOOK_WAIT = 15_000
 
-/** A worker as a look watches it: its state and when it changes. */
 interface Watched {
   readonly state: ServiceWorkerState
   addEventListener(type: 'statechange', listener: () => void): void
   removeEventListener(type: 'statechange', listener: () => void): void
 }
 
-/** The parts of a service worker's registration a look reads. */
 export interface Registration {
   readonly waiting: Watched | null
   readonly installing: Watched | null
   update(): Promise<unknown>
 }
 
-/**
- * Asks the browser for a new version and answers as soon as it knows: one waits, one is still
- * downloading (its end said by `onInstalled` or `onLost`, never waited for: a phone on a slow line
- * would hang the look), or none. A browser that never answers fails the look after `wait`.
- */
 export async function lookFor(
   registration: Registration,
   { onInstalled, onLost }: { onInstalled: () => void; onLost: () => void },

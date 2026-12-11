@@ -17,21 +17,15 @@ interface Row {
   readonly deleted: boolean
 }
 
-/** A row as the device's document: the device's clock is kept in the data, where the server reads it. */
 function documentOf({ id, data, deleted }: Row): SyncDocument {
   const fields = typeof data === 'object' && data !== null && !Array.isArray(data) ? data : {}
   const { updatedAt, ...rest } = fields
   return { id, data: rest, updatedAt: typeof updatedAt === 'string' ? updatedAt : '', deleted }
 }
 
-/**
- * Data as `jsonb` holds it: no NUL character, which it refuses (and with it the whole push). A NUL comes
- * in with a file, a MIDI track name padded with them; it is never something the learner typed.
- */
 const storable = (data: unknown): Json =>
   toJson(data, (_, value) => (typeof value === 'string' ? value.replaceAll('\u0000', '') : value))
 
-/** Whether a value the server answered with is a document's row. */
 const isRow = (value: unknown): value is Row =>
   isRecord(value) &&
   typeof value.id === 'string' &&
@@ -44,7 +38,6 @@ const rowOf = (document: SyncDocument) => ({
   deleted: document.deleted,
 })
 
-/** The cloud on Supabase (ADR 0116): a select the learner's row-level security narrows, and `push_documents`. */
 export function createSupabaseCloud(backend: Backend, { online }: NetOptions = {}): CloudSync {
   const ask = <T>(run: (client: PianoClient) => Promise<T>) =>
     netResult(async () => run(await backend()), online ? { online } : {})

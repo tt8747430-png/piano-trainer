@@ -16,56 +16,42 @@ import type { IntervalWay } from '@/shared/lib/schedule'
 import type { Cadence, CadenceVoicing } from './ladders/cadences'
 import type { CardSide } from './trainer-view'
 
-/** A chord to build or name: its symbol (over its bass in an inversion) and its tones from the root. */
 export interface ChordQuestion {
-  /** The skill an answer is evidence on: its quality's, whether a level or a skill asks the chord. */
   readonly skill?: SkillId
   readonly root: SpelledNote
   readonly quality: ChordQuality
   readonly symbol: string
   readonly tones: readonly Tone[]
-  /** The tone that must be lowest (its inversion), or null: any voicing will do. */
   readonly inversion: number | null
 }
 
-/** A cadence in a key, voiced: what a cadence round shows and sounds. */
 interface CadenceQuestion {
   readonly cadence: Cadence
   readonly key: Key
   readonly voicing: CadenceVoicing
 }
 
-/** A chord played for a cadence: which of the cadence's two chords it is. */
 interface CadenceChord extends CadenceQuestion {
   readonly at: 0 | 1
 }
 
-/** An interval up from a root: its keys and its notes as written. */
 export interface IntervalQuestion {
   readonly interval: ReferenceInterval
   readonly low: Midi
   readonly high: Midi
   readonly lowNote: SpelledNote
   readonly highNote: SpelledNote
-  /** How it sounds: up, down or together. */
   readonly way: IntervalWay
 }
 
-/**
- * One round of a trainer. A chord or interval is asked four ways (a drill): a card turned over, a
- * choice read or heard, or played on the keys. Building a chord or scale, reading a note and a key's
- * degrees are answered on the keys; the rest by choosing one of their `options`.
- */
 export type Question =
   | ({
       readonly mode: 'build-chord'
-      /** The cadence it is played for: the prompt names the cadence, not the chord. */
       readonly cadence?: CadenceChord
     } & ChordQuestion)
   | ({
       readonly mode: 'name-chord'
       readonly options: readonly string[]
-      /** Heard, not seen: the keys and staff wait for the answer. */
       readonly heard: boolean
       readonly arpeggio: boolean
     } & ChordQuestion)
@@ -82,7 +68,6 @@ export type Question =
       readonly options: readonly ReferenceInterval[]
       readonly heard: boolean
     } & IntervalQuestion)
-  /** The lower note given, its upper note pressed. */
   | ({ readonly mode: 'build-interval' } & IntervalQuestion)
   | ({ readonly mode: 'interval-card'; readonly show: CardSide } & IntervalQuestion)
   | {
@@ -101,7 +86,6 @@ export type Question =
   | {
       readonly mode: 'key-signature'
       readonly key: Key
-      /** How many sharps or flats a named key has, or which key a signature on the staff is. */
       readonly ask: 'count' | 'name'
       readonly options: readonly string[]
       readonly answer: string
@@ -109,20 +93,16 @@ export type Question =
   | {
       readonly mode: 'key-degrees'
       readonly key: Key
-      /** The key's degrees, I to VII. */
       readonly notes: readonly Tone[]
     }
   | {
       readonly mode: 'name-progression'
       readonly key: Key
-      /** The progression's numerals, as the options write them (`I V vi IV`). */
       readonly line: string
-      /** The tonic's keys, then each chord's: what is heard. */
       readonly tonicKeys: readonly Midi[]
       readonly chordKeys: readonly (readonly Midi[])[]
       readonly options: readonly string[]
     }
-  /** A cadence named from its staff, or heard after its key's tonic. */
   | ({
       readonly mode: 'name-cadence'
       readonly heard: boolean
@@ -132,9 +112,7 @@ export type Question =
   | {
       readonly mode: 'chord-role'
       readonly key: Key
-      /** The chord's numeral in the key, as the options write it. */
       readonly numeral: string
-      /** The tonic's keys, then the chord's: what is heard. */
       readonly tonicKeys: readonly Midi[]
       readonly chordKeys: readonly Midi[]
       readonly options: readonly string[]
@@ -142,13 +120,11 @@ export type Question =
 
 export type ChoiceQuestion = Extract<Question, { readonly options: readonly unknown[] }>
 
-/** Build chord and Build scale: keys are chosen, then checked. */
 export const choosesKeys = (
   question: Question,
 ): question is Extract<Question, { mode: 'build-chord' | 'build-scale' }> =>
   question.mode === 'build-chord' || question.mode === 'build-scale'
 
-/** Reading notes, an interval's upper note and a key's degrees: each key pressed is answered at once. */
 export const pressesKeys = (
   question: Question,
 ): question is Extract<Question, { mode: 'read-note' | 'key-degrees' | 'build-interval' }> =>
@@ -156,7 +132,6 @@ export const pressesKeys = (
   question.mode === 'key-degrees' ||
   question.mode === 'build-interval'
 
-/** A flashcard: turned over, never right or wrong. */
 export const isCard = (
   question: Question,
 ): question is Extract<Question, { mode: 'chord-card' | 'interval-card' | 'cadence-card' }> =>
@@ -166,7 +141,6 @@ export const isCard = (
 
 export const isChoice = (question: Question): question is ChoiceQuestion => 'options' in question
 
-/** The option a choice round is answered by. */
 export function choiceAnswer(question: ChoiceQuestion): string {
   switch (question.mode) {
     case 'name-chord':
@@ -192,22 +166,17 @@ type RoundResult =
       readonly correct: boolean
       readonly missing: readonly SpelledNote[]
       readonly extra: readonly PitchClass[]
-      /** The lowest key chosen is not the tone the inversion puts there. */
       readonly wrongBass: boolean
     }
   | { readonly kind: 'choice'; readonly correct: boolean; readonly chosen: string }
   | { readonly kind: 'note'; readonly correct: boolean; readonly played: Midi }
   | { readonly kind: 'degrees'; readonly correct: boolean; readonly played: readonly Midi[] }
-  /** A card turned over. */
   | { readonly kind: 'revealed'; readonly correct: true }
-  /** The answer shown unanswered: its time ran out, or the learner asked for it. */
   | { readonly kind: 'shown'; readonly correct: false }
 
 export interface RoundState {
   readonly question: Question
-  /** The keys chosen or pressed so far. */
   readonly selected: readonly Midi[]
-  /** The answer, once given. */
   readonly result: RoundResult | null
 }
 
@@ -218,17 +187,14 @@ export type RoundEvent =
   | { readonly type: 'clear' }
   | { readonly type: 'check' }
   | { readonly type: 'choose'; readonly option: string }
-  /** Turn a card over; on any other round, show the answer, unanswered. */
   | { readonly type: 'reveal' }
 
-/** A round asked, nothing answered yet. */
 export const startRound = (question: Question): RoundState => ({
   question,
   selected: [],
   result: null,
 })
 
-/** What a built chord or scale must hold: its notes, any octave. */
 const tonesOf = (question: Extract<Question, { mode: 'build-chord' | 'build-scale' }>) =>
   question.mode === 'build-scale' ? question.notes : question.tones
 
@@ -256,7 +222,6 @@ function checkKeys(
   }
 }
 
-/** The next key of a key's degrees: right while each press is the next degree, done at the seventh. */
 function pressDegree(state: RoundState, notes: readonly Tone[], key: Midi): RoundState {
   const played = [...state.selected, key]
   const expected = notes[state.selected.length]
@@ -266,7 +231,6 @@ function pressDegree(state: RoundState, notes: readonly Tone[], key: Midi): Roun
   return { ...state, selected: played, result: { kind: 'degrees', correct: true, played } }
 }
 
-/** One round: once answered, input waits for the next. */
 export function roundReducer(state: RoundState, event: RoundEvent): RoundState {
   if (event.type === 'ask') return startRound(event.question)
   const { question } = state
@@ -320,7 +284,6 @@ export function roundReducer(state: RoundState, event: RoundEvent): RoundState {
   }
 }
 
-/** The answer to record as evidence, once given on a round that rates a skill. */
 export function answerOf(state: RoundState): QuizAnswer | null {
   const { question, result } = state
   const skill = 'skill' in question ? question.skill : undefined

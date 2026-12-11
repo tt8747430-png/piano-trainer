@@ -19,7 +19,6 @@ import type { Draft, DraftNote, NoteLayer } from './draft'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import { chordAt, keyAt } from './timeline'
 
-/** A mark the palette puts on notes (ADR 0097). */
 export type MarkChoice =
   | { readonly kind: 'articulation'; readonly articulation: Articulation }
   | { readonly kind: 'ornament'; readonly ornament: Ornament }
@@ -36,7 +35,6 @@ export type MarkChoice =
 
 type Writable = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
 
-/** Whether marks hold the mark chosen. */
 export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean {
   switch (mark.kind) {
     case 'articulation':
@@ -52,7 +50,6 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
     case 'expression':
       return marks?.expression === mark.expression
     case 'pedal':
-      // The pedal is the piece's own line (ADR 0097), not a note's mark: `hasPedal`.
       return false
     case 'swing':
       return marks?.swing === mark.swing
@@ -65,7 +62,6 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
   }
 }
 
-/** Marks with the mark put on (one of a kind in place of another) or taken off; none left, undefined. */
 export function withMark(
   marks: NoteMarks | undefined,
   mark: MarkChoice,
@@ -77,7 +73,10 @@ export function withMark(
       const kept = (marks?.articulations ?? []).filter((a) => a !== mark.articulation)
       const articulations = on ? [...kept, mark.articulation] : kept
       if (articulations.length > 0) next.articulations = articulations
-      else delete next.articulations
+      else {
+        delete next.articulations
+        delete next.articSide
+      }
       break
     }
     case 'ornament':
@@ -127,10 +126,6 @@ const marked = (n: DraftNote, mark: MarkChoice, on: boolean): DraftNote => {
   return marks ? { ...note, marks } : note
 }
 
-/**
- * What a mark over a span of notes ends with: a slur its `)`, a hairpin its end, the pedal its
- * release; none for the rest.
- */
 function endOf(mark: MarkChoice): MarkChoice | null {
   if (mark.kind === 'slurStart' || mark.kind === 'slurEnd') return { kind: 'slurEnd' }
   if (mark.kind === 'hairpin' && mark.hairpin !== 'end') return { kind: 'hairpin', hairpin: 'end' }
@@ -138,12 +133,6 @@ function endOf(mark: MarkChoice): MarkChoice | null {
   return null
 }
 
-/**
- * A mark toggled on the notes `span` takes: at the caret (or a chord's one note) each marked as
- * itself; over a span of notes chosen, a slur or a hairpin or the pedal from the first onset to the
- * last, a dynamic or an expression on the first, any other mark on them all. On where any lacks it,
- * else off.
- */
 export function markNotes(draft: Draft, layer: NoteLayer, span: Where, mark: MarkChoice): Draft {
   const notes = notesOf(draft, layer)
   const inSpan = notes.filter(isAt(span))
@@ -151,7 +140,6 @@ export function markNotes(draft: Draft, layer: NoteLayer, span: Where, mark: Mar
   if (mark.kind === 'pedal') return pedalOn(draft, inSpan, span, mark.pedal)
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const last = Math.max(...inSpan.map((n) => n.startTick))
-  // A span of notes: a note or a chord at the caret is marked as itself.
   const spans = typeof span !== 'number' && 'from' in span
   const end = spans ? endOf(mark) : null
   const start: MarkChoice = end && mark.kind === 'slurEnd' ? { kind: 'slurStart' } : mark
@@ -172,7 +160,6 @@ export function markNotes(draft: Draft, layer: NoteLayer, span: Where, mark: Mar
   )
 }
 
-/** Whether the pedal's line has an event of this kind where the notes start (ADR 0097). */
 export function hasPedal(
   draft: Pick<Draft, 'pedal'>,
   notes: readonly Pick<DraftNote, 'startTick'>[],
@@ -183,11 +170,6 @@ export function hasPedal(
   return draft.pedal.some(({ tick, kind }) => tick === first && kind === pedal)
 }
 
-/**
- * The pedal placed on the piece's line (ADR 0097): over a span of notes chosen, pressed at its first
- * onset and let up where its last note ends; at the caret, its kind where the notes there start; each
- * in place of an event already there, or taken off where it is there already.
- */
 function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal: Pedal): Draft {
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const spans = typeof span !== 'number' && 'from' in span
@@ -204,11 +186,9 @@ function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal:
   return { ...draft, pedal: pedalLine(there ? kept : [...kept, ...placed]) }
 }
 
-/** What words a note's first onset in a span carries: a tempo mark, a Roman numeral, free text (ADR 0097). */
 type Words = Pick<NoteMarks, 'tempo' | 'numeral' | 'text'>
 const WORD_FIELDS = ['tempo', 'numeral', 'text'] as const satisfies readonly (keyof Words)[]
 
-/** The notes of a span's first onset with their words changed, every note there alike. */
 function wordsOnFirst(
   draft: Draft,
   layer: NoteLayer,
@@ -240,21 +220,12 @@ function wordsOnFirst(
   )
 }
 
-/**
- * A tempo mark at the span's first onset (ADR 0097): the song's beats a minute from there on; null
- * takes it off.
- */
 export const setTempoChange = (draft: Draft, layer: NoteLayer, span: Where, tempo: number | null) =>
   wordsOnFirst(draft, layer, span, () => ({ tempo: tempo ?? undefined }))
 
-/** Free text over the span's first onset, as typed; empty takes it off. */
 export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
   wordsOnFirst(draft, layer, span, () => ({ text: text.trim() === '' ? undefined : text.trim() }))
 
-/**
- * The Roman numeral of the chord sounding at the span's first onset, in the key there, put under it
- * (from the numerals kernel, ADR 0097), or taken off where it is there; none in a bar of no chord.
- */
 export const toggleNumeral = (draft: Draft, layer: NoteLayer, span: Where) =>
   wordsOnFirst(draft, layer, span, (now, tick) => {
     if (now?.numeral) return { numeral: undefined }

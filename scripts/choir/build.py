@@ -1,18 +1,3 @@
-"""Builds each choir song's made score: `<song folder name> (SATB).mscz` in a mixed choir song's folder, `(TTBB)` in
-a men's choir song's.
-
-The song's fullest MuseScore file is read through MuseScore as MusicXML, corrected (the notes, repeats, tempo and
-words its match.txt writes in from the printed sheet), split into a part per voice (voices.py), saved by MuseScore,
-and composed into one file (compose.py): the main score, each staff named for its voices and played by piano, each
-voice in the octave it sings, the house style (template/house.mss), and a part for every voice tied to its voice of
-the score. A song with no full score but a one-voice file for every voice gets a two-staff score put together from
-those files.
-
-Once a song matches its printed sheet its old MuseScore files are removed: its made score is then final, and a build
-makes it again from those files as git keeps them (the commit before their removal), so a rule fixed in the builder
-reaches every finished song. A song with no MuseScore file at all, whose match.txt writes in every
-voice (with its `key:` and `time:`), is built from the house template's two empty staves. Songs that cannot be made are listed with the reason.
-"""
 
 import copy
 import os
@@ -41,15 +26,11 @@ def build(wanted=()):
         files = [f for f in song_files(song_dir) if f != final]
         spec = specs.read(song_dir)
         if {b['voice'] for b in spec['notes']} == set(ORDER[kind]) and whole(spec['notes']):
-            # Every voice written in from the sheet: the song starts from the house template (its files, if any,
-            # were only read to write it).
             todo.append(dict(d=d, sub=sub, kind=kind, tag=tag, dir=song_dir, xmls=[], why=None, spec=spec,
                              from_template=True))
             continue
         root = song_dir
         if not files and os.path.exists(final):
-            # Final: its old files were cleared once it matched its sheet. It is made again from them, as git
-            # keeps them, so every rule of the builder reaches the finished songs too.
             root = os.path.join(work, f'history-{len(todo):03d}')
             files = history_sources(song_dir, root)
             if not files:
@@ -96,14 +77,10 @@ def build(wanted=()):
 
 PERC_CLEF = re.compile(rb'<Clef>\s*<concertClefType>PERC</concertClefType>\s*(<transposingClefType>PERC'
                        rb'</transposingClefType>\s*)?</Clef>\s*')
-# a time signature's glyphs typed into a syllable as spacing (men's 20's "4. Nu,"), printed as crosses
 SPACER_SYMS = re.compile(rb'<sym>timeSigComb\w*</sym>')
 
 
 def cleaned(path, folder):
-    """The file, or a copy without what a choir's score never holds and MuseScore misreads: a percussion clef left in
-    a voice's bar (song 67, bar 4: its MusicXML drops every accidental after it), a time signature's glyphs typed into
-    a syllable as spacing (men's 20, bar 22)."""
     if not path.endswith('.mscz'):
         return path
     files = read_mscz(path)
@@ -118,7 +95,6 @@ def cleaned(path, folder):
 
 
 def whole(blocks):
-    """Every voice written in for every bar from the first (not a few bars corrected in each, song 40)."""
     bars = {}
     for b in blocks:
         bars.setdefault(b['voice'], set()).update(bar for bar, _ in sheet.note_tokens(b['verses'].get(1, [])))
@@ -127,7 +103,6 @@ def whole(blocks):
 
 
 def choir_only(score, spec):
-    """The score without its solo staff, for splitting the choir's voices."""
     if not spec.get('solo'):
         return score
     view = copy.deepcopy(score)
@@ -140,8 +115,6 @@ def choir_only(score, spec):
 
 
 def one_staff(root):
-    """A one-voice file kept as a piano part of two staves, one of them empty (song 99): the empty staff goes, with
-    the backups that led to it, so the part is one staff holding the voice."""
     for part in root.findall('part'):
         staves = max([int(x.text) for x in part.iter('staves')] or [1])
         if staves < 2:
@@ -177,7 +150,6 @@ def one_staff(root):
 
 
 def split(s, done, work, n, second):
-    """A song's score corrected and split into its voices; queues the main score and each part for MuseScore."""
     infos = []
     for f, x in s['xmls']:
         if x in done:
@@ -185,22 +157,15 @@ def split(s, done, work, n, second):
             infos.append((f, root, len(voices.lines_of(root)), any(l.findtext('text') for l in root.iter('lyric'))))
     spec = s['spec']
     entering = bool(spec['notes'])
-    # The full score: the fullest file that names no single voice (a song whose voices are written in from the
-    # sheet starts from its fullest file, however few voices it has).
     full = [t for t in infos if t[2] >= 3]
     named = {v for f, root, lines, lyr in infos for v in voices_of(os.path.basename(f))}
     if entering and not full and not set(ORDER[s['kind']]) <= named:
-        # a voice or two in a file, the rest written in from the sheet; a one-voice file for every voice is
-        # assembled instead (song 28: four, one voice's bars corrected)
         full = [t for t in infos if t[2] >= 1]
     full.sort(key=lambda t: (bool([v for v in voices_of(os.path.basename(t[0])) if v != 'All voices']),
                              -t[2], t[0].count(os.sep), len(t[0])))
     if spec.get('file'):
-        # the file the sheet is printed from, where the folder holds another full score (song 67's "Audio", its
-        # repeat written out)
         full.sort(key=lambda t: unicodedata.normalize('NFC', os.path.basename(t[0])) != unicodedata.normalize('NFC', spec['file']))
     if spec.get('assemble'):
-        # the full file is not the choir's (song 99's piano score): the one-voice files are assembled instead
         full = []
         infos = [(f, one_staff(root), lines, lyr) for f, root, lines, lyr in infos
                  if [v for v in voices_of(os.path.basename(f)) if v != 'All voices']]
@@ -214,15 +179,12 @@ def split(s, done, work, n, second):
         score, s['from'] = compose.assemble([(f, root, lines) for f, root, lines, lyr in infos], s['kind'])
     corrected = False
     if spec.get('pickup'):
-        # the file numbers its pickup as bar 1; the sheet leaves it unnumbered (song 43)
         for part in score.findall('part'):
             for k, m in enumerate(part.findall('measure')):
-                # renumbered from 0: a jump from 0 to 2 is read by MuseScore as a bar number offset
                 m.set('number', str(k))
             part.find('measure').set('implicit', 'yes')
         corrected = True
     for k in sorted(spec.get('drop_parts', []), reverse=True):
-        # a part of the file the sheet does not print (song 43's accompaniment)
         gone = score.findall('part')[k - 1]
         score.remove(gone)
         for sp in [x for x in score.iter('score-part') if x.get('id') == gone.get('id')]:
@@ -233,8 +195,6 @@ def split(s, done, work, n, second):
         corrected = True
     solo_info = []
     if spec.get('solo'):
-        # the solo voices' staff, after the choir's, written in from the sheet (moved above the choir when the score
-        # is made, compose.solo_on_top)
         idx = len(score.findall('part'))
         score.append(sheet.blank_part(score.findall('part')[0], 'PSOLO', spec.get('solo_clefs')))
         sp = ET.SubElement(next(score.iter('part-list')), 'score-part', id='PSOLO')
@@ -246,13 +206,11 @@ def split(s, done, work, n, second):
                                   clef=('G', 0)))
         corrected = True
     if any(spec.get(k) for k in ('repeat', 'endings', 'doubles', 'bar_lengths', 'tempo', 'tempo_changes', 'time_changes', 'split_key_changes', 'splits')):
-        # Repeats and tempo as printed, after any notes are entered (a repeat may split a bar).
         sheet.structure_xml(score, spec)
         corrected = True
     out, info = voices.build(choir_only(score, spec), s['kind'], lyric_srcs)
     info += solo_info
     if spec['matched']:
-        # The words as printed go under their voices before the split, so every part carries them.
         done_voices = set()
         for block in spec['blocks']:
             p = next(x for x in info if x['name'] == block['voice'])
@@ -271,12 +229,9 @@ def split(s, done, work, n, second):
         s['parts'].append((x, x[:-9] + '.mscz'))
         second.append(s['parts'][-1])
     if full and not corrected:
-        # The main score is the choir's own file, saved again by MuseScore.
         s['main_src'] = os.path.abspath(s['clean'].get(full[0][0], full[0][0]))
         s['score_xml'] = score
     elif full:
-        # Corrected: the main score is the corrected full score, read back by MuseScore, each staff's barlines its
-        # own, as the choir's sheets draw them.
         x = os.path.join(work, f'{n:03d}-corrected.musicxml')
         for g in score.iter('part-group'):
             for gb in g.findall('group-barline'):
@@ -293,7 +248,6 @@ def split(s, done, work, n, second):
         choir = [p for p in info if p not in solo_info]
         s['info'] = compose.closed_info(choir)
         if solo_info:
-            # the solo staff after the choir's two (moved above them when the score is made)
             solo = copy.deepcopy(score.findall('part')[solo_info[0]['part']])
             solo.set('id', 'PSOLO')
             closed.append(solo)
@@ -307,14 +261,9 @@ def split(s, done, work, n, second):
 
 
 def enter_notes(score, kind, spec, lyric_srcs):
-    """The notes match.txt enters from the sheet, each voice in its place: on the choir's two staves where the file
-    has too few voices to split, else where the split finds the voice (a voice that shared its staff's line takes
-    the staff's next voice)."""
     shifts = {}
     if len(voices.lines_of(score)) < 4:
         places = {b['voice']: sheet.default_place(score, kind, b['voice']) for b in spec['notes']}
-        # a tenor entered on a file's plain treble staff is moved down an octave with the staff's own voices: written
-        # where that move brings it to the pitch it sounds (men's 17's second tenors, beside the file's first)
         clefs = voices.clef_of(score)
         for b in spec['notes']:
             part, staff, _ = places[b['voice']]
@@ -332,8 +281,6 @@ def enter_notes(score, kind, spec, lyric_srcs):
                    for x in info):
                 voice = str(int(voice) + 1)
             places[block['voice']] = (p['part'], p['staff'], voice)
-            # the octave the split will move the file's voice by (one written an octave up): the entered notes,
-            # at the pitch they sound, are written where the move brings them back (song 28's basses)
             shifts[block['voice']] = p['shift']
     tokens = {}
     for block in spec['notes']:
@@ -347,7 +294,6 @@ def enter_notes(score, kind, spec, lyric_srcs):
 
 
 def history_sources(song_dir, root):
-    """A final song's MuseScore files as they were before they were removed, written under root."""
     git = lambda *args: subprocess.run(['git', *args], capture_output=True, check=True).stdout
     commit = git('log', '-1', '--diff-filter=D', '--format=%H', '--', song_dir).decode().strip()
     if not commit:
@@ -366,7 +312,6 @@ def history_sources(song_dir, root):
 
 
 def restyle(mscz, spec):
-    """A final score's style and its parts' made the house's, and its parts' words taken again from its score."""
     files = read_mscz(mscz)
     for n in files:
         if n.endswith('.mss'):

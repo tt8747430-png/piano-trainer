@@ -3,11 +3,6 @@ import type { LucideIcon } from 'lucide-react'
 import { cn } from '@/shared/lib'
 import { ZONE } from '../model/library-dnd'
 
-/**
- * A place on Select's bar that takes what a row's face carries (Archive, Move out), standing where
- * the bar's actions stood while the rows are carried: its icon over its name, lit while what is
- * carried is over it.
- */
 export function DropZone({
   zone,
   label,

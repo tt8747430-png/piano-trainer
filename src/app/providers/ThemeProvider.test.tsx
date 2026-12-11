@@ -20,7 +20,6 @@ function renderWith(theme: Theme, { osDark = false } = {}) {
 
 const painted = () => document.documentElement.dataset.theme
 
-/** The per-scheme toolbar colours the build puts in index.html's head. */
 function addToolbarColors() {
   const metas = (['light', 'dark'] as const).map((scheme) => {
     const meta = document.createElement('meta')

@@ -3,7 +3,6 @@ import { DEFAULT_BARS } from './bars'
 import {
   selectChordFinder,
   selectKeyboard,
-  selectKeysWindow,
   selectOtherHand,
   selectMetronome,
   selectMidi,
@@ -25,7 +24,6 @@ import {
   DEFAULT_OTHER_HAND,
   DEFAULT_PLAYBACK,
   DEFAULT_SOUND,
-  DEFAULT_EDITING,
   DEFAULT_TRAINER,
   DEFAULT_PROGRESSIONS,
   DEFAULT_INTERVALS,
@@ -44,9 +42,7 @@ describe('settings selectors', () => {
       sound: DEFAULT_SOUND,
       trainer: DEFAULT_TRAINER,
       keyboard: defaultKeyboard(false),
-      keysWindow: { phone: null, side: null, wide: null },
       recorder: DEFAULT_RECORDER,
-      editing: DEFAULT_EDITING,
       foldedSections: ['chords.tensions'],
       practiceRecent: [],
       paletteRecent: [],
@@ -74,7 +70,6 @@ describe('settings selectors', () => {
     expect(selectOtherHand(state)).toBe(DEFAULT_OTHER_HAND)
     expect(selectTrainer(state)).toBe(DEFAULT_TRAINER)
     expect(selectKeyboard(state)).toBe(state.keyboard)
-    expect(selectKeysWindow(state)).toBe(state.keysWindow)
     expect(selectRecorder(state)).toBe(DEFAULT_RECORDER)
     expect(selectSidebar(state)).toBe('collapsed')
     expect(selectMidi(state)).toBe(DEFAULT_MIDI)

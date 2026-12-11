@@ -6,7 +6,6 @@ const at = (midi: number, startTick: number) => ({ midi, startTick })
 describe('inferMinor (R29 A28): a key read with no mode', () => {
   it('reads four sharps as C♯ minor when the bass starts and ends on C♯ and B♯ appears', () => {
     const notes = [at(49, 0), at(68, 0), at(72, 10), at(61, 400), at(49, 900)]
-    // B♯ is midi 72 (C5 written B♯4): the raised 7th of C♯ minor.
     expect(inferMinor(4, notes, { firstBarEnd: 100, lastBarStart: 800 })).toBe(true)
   })
 

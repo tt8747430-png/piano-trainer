@@ -2,7 +2,6 @@
 import { describe, expect, it } from 'vitest'
 import { watchTrees } from './trees'
 
-/** A small page: a section holding a paragraph with a bold word in it. */
 function page() {
   const section = document.createElement('section')
   section.innerHTML = '<p>A <b>bold</b> word</p>'

@@ -22,17 +22,10 @@ import {
 import { localText, useLocale } from '@/shared/i18n'
 import { ChoiceChips, NewSheet, SheetPart } from '@/shared/ui'
 
-/** What the learner makes: a lesson or a course of their own. */
 export type OwnKind = 'lesson' | 'course'
 const NO_COURSE = 'none'
 const EMPTY = 'empty'
 
-/**
- * New lesson or New course (canvas 167), as Flat's New score: its name, then the one thing it needs,
- * the course a lesson goes in or a course's cover; a course can start from one the app hands over
- * (Start from), its lessons copied into Your lessons. Create opens what was made in its editor. Open
- * while `kind` is set.
- */
 export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: () => void }) {
   const { t } = useTranslation('learn')
   const navigate = useNavigate()

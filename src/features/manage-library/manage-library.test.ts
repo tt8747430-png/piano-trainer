@@ -45,7 +45,6 @@ const LOOK = { picture: 'star', paint: 'sky' } as const
 
 const fresh = () => createLibraryStore(saving())
 const layout = (store: LibraryStore, catalog = CATALOG) => arrangeLibrary(store.getState(), catalog)
-/** Each folder by its id with its songs, and Home's: the library at a glance. */
 const shelves = (store: LibraryStore, catalog = CATALOG): Record<string, readonly string[]> => {
   const { folders, home } = layout(store, catalog)
   return { ...Object.fromEntries(folders.map((folder) => [folder.id, folder.songs])), home }
@@ -58,7 +57,6 @@ const archived = (store: LibraryStore, catalog = CATALOG) =>
           .map((folder) => `${folder.id}[${folder.songs.join(' ')}]`)
           .join(' > '),
   )
-/** Each folder by its id, where it stands, from Home down in each place's order: the tree at a glance. */
 const tree = (store: LibraryStore, catalog = CATALOG) => {
   const { folders } = layout(store, catalog)
   const walk = (parent: FolderId | null): string[] =>
@@ -258,7 +256,6 @@ describe('deleting', () => {
     ])
     expect(archived(library, after)).toEqual(['h2', 'a1'])
     expect(shelves(library, after).home).toEqual([kept])
-    // Restored, each goes to its collection's folder, last.
     restoreSongs(library, after, ['h2', 'a1'])
     expect(shelves(library, after)).toEqual({
       'learning-songs': ['a2', 'a3', 'a1'],
@@ -325,7 +322,6 @@ describe('deleting', () => {
 })
 
 describe('folders in folders', () => {
-  /** Sunday, at Home, holds Advent, which holds Hymns (moved in), and Advent holds a2. */
   const nested = () => {
     const store = fresh()
     const sunday = makeFolder(store, CATALOG, { name: 'Sunday', ...LOOK }) ?? 'folder-0'
@@ -351,7 +347,6 @@ describe('folders in folders', () => {
     const { store, sunday, advent } = nested()
     expect(moveTo(store, CATALOG, { songs: [], folders: [sunday] }, advent).folders).toEqual([])
     const moves = moveTo(store, CATALOG, { songs: ['a1'], folders: [advent, 'hymns'] }, null)
-    // Hymns moves with Advent, under it.
     expect(moves.folders).toEqual([{ id: advent, parent: sunday, index: 0 }])
     expect(tree(store)).toEqual([
       'home/learning-songs',
@@ -381,12 +376,10 @@ describe('folders in folders', () => {
       'folder-1/folder-2',
       'folder-2/hymns',
     ])
-    // Its folder archived after it: Restore brings it to Home.
     archiveFolder(store, CATALOG, advent)
     archiveFolder(store, CATALOG, sunday)
     restoreFolder(store, CATALOG, advent)
     expect(tree(store)).toEqual(['home/learning-songs', 'home/folder-2', 'folder-2/hymns'])
-    // A song archived with it comes out of it alone.
     archiveFolder(store, CATALOG, advent)
     restoreSongs(store, CATALOG, ['h1'])
     expect(shelves(store).home).toEqual(['my-1', 'my-2', 'h1'])
@@ -409,7 +402,6 @@ describe('folders in folders', () => {
     const { store, sunday } = nested()
     deleteFolder(store, CATALOG, sunday)
     expect(tree(store)).toEqual(['home/learning-songs'])
-    // Advent's app song to the archive on its own, Hymns whole.
     expect(archived(store)).toEqual(['a2', 'hymns[h1 h2]'])
     restoreFolder(store, CATALOG, 'hymns')
     expect(tree(store)).toEqual(['home/learning-songs', 'home/hymns'])

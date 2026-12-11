@@ -11,19 +11,16 @@ import {
   type Key,
 } from '@/shared/lib/music'
 
-/** Each ring's band in a 400-unit box, as the canvas's `CIRCLE` draws it: majors outside, minors inside. */
 const BAND: Readonly<Record<CircleRing, readonly [number, number]>> = {
   major: [120, 196],
   minor: [74, 120],
 }
-/** How far each ring's name sits from the centre. */
 const LABEL: Readonly<Record<CircleRing, number>> = { major: 160, minor: 97 }
 const RINGS: readonly CircleRing[] = ['major', 'minor']
 
 const point = (radius: number, angle: number) =>
   `${(200 + radius * Math.sin(angle)).toFixed(1)} ${(200 - radius * Math.cos(angle)).toFixed(1)}`
 
-/** A place's wedge of a ring: thirty degrees of its band, C at the top and each fifth clockwise. */
 function wedgePath(place: number, ring: CircleRing): string {
   const [inner, outer] = BAND[ring]
   const from = ((place - 0.5) * Math.PI) / 6
@@ -31,18 +28,11 @@ function wedgePath(place: number, ring: CircleRing): string {
   return `M${point(outer, from)}A${outer} ${outer} 0 0 1 ${point(outer, to)}L${point(inner, to)}A${inner} ${inner} 0 0 0 ${point(inner, from)}Z`
 }
 
-/** The place a key stands on, by its pitch on its ring (G♭ major stands on F♯'s). */
 const placeOf = (key: Key) =>
   CIRCLE_OF_FIFTHS.findIndex(
     (at) => pitchClassOf(at[key.minor ? 'minor' : 'major'].tonic) === pitchClassOf(key.tonic),
   )
 
-/**
- * The wheel of the Circle of fifths, as the canvas's `CIRCLE` draws it (canvas 182): majors outside
- * and their relative minors inside, each wedge its key's name alone, one spelling a place. The key
- * chosen is honey, its relative beside it a lighter wash, and the places either side of it a wash
- * again; a tap on a wedge chooses its key.
- */
 export function KeyWheel({
   label,
   value,
@@ -52,7 +42,6 @@ export function KeyWheel({
   label: string
   value: Key
   onChoose: (key: Key) => void
-  /** Set in the wheel's centre. */
   children?: ReactNode
 }) {
   const name = useKeyName()
@@ -110,7 +99,6 @@ export function KeyWheel({
           className="fill-background stroke-border"
         />
       </svg>
-      {/* The names as text over the wheel, sized to it: majors bold in ink, minors in Soft Ink. */}
       {RINGS.flatMap((at) =>
         CIRCLE_OF_FIFTHS.map((place, index) => {
           const angle = (index * Math.PI) / 6
@@ -135,7 +123,6 @@ export function KeyWheel({
           )
         }),
       )}
-      {/* What stands in the wheel's empty centre: the key's name and its signature. */}
       {children ? (
         <div className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-0.5 text-center">
           {children}

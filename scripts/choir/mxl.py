@@ -1,12 +1,3 @@
-"""A song's MusicXML 4.0 file (`<song> (SATB).mxl`): the open score, a part per voice, for Dorico, MuseScore and any
-application that reads MusicXML.
-
-Each voice is its own part (Soprano, Alto, Tenor, Bass; Tenor 1, Tenor 2, Baritone, Bass), declared as that voice,
-with its notes, words and marks as the made score's part has them, under the made score's title, credits and page.
-Dorico imports a player per voice, each with its own part, and condenses them to the closed score as printed (Soprano
-and Alto on one staff, Tenor and Bass on the other) with condensing on in the full score's layout; MuseScore and
-others show the four staves. The made `.mscz` stays the closed score as printed.
-"""
 
 import os
 import tempfile
@@ -19,15 +10,12 @@ MEDIA = 'application/vnd.recordare.musicxml+xml'
 
 
 def held_lines(root):
-    """Each held syllable's line ends on the last note it holds (MusicXML 4.0's extend start and stop), not at the
-    next syllable: the notes tied on from its note, or under the slur that starts on it."""
     for part in root.findall('part'):
         by_voice = {}
         for m in part.findall('measure'):
             for n in m.findall('note'):
                 if n.find('chord') is None and n.find('grace') is None:
                     by_voice.setdefault(n.findtext('voice') or '1', []).append(n)
-        # a lyric with no syllable only marks a held note: cleared, the line's end written anew below
         for notes in by_voice.values():
             for n in notes:
                 for ly in n.findall('lyric'):
@@ -66,7 +54,6 @@ def held_lines(root):
 
 
 def house_page(root):
-    """The house's words in its fonts (Arial, the words 11 pt), as the made score prints them."""
     d = root.find('defaults')
     if d is None:
         return
@@ -82,8 +69,6 @@ SOUNDS = {'Soprano': 'voice.soprano', 'Alto': 'voice.alto', 'Tenor': 'voice.teno
 
 
 def open_score(closed, voices, parts):
-    """The open score: a part per voice (its staff, notes, words and marks as the made score's part), bracketed, each
-    staff with its own barlines, under the made score's title, credits and page."""
     out = ET.Element('score-partwise', version='4.0')
     for tag in ('work', 'movement-number', 'movement-title', 'identification', 'defaults', 'credit'):
         for el in closed.findall(tag):
@@ -112,7 +97,6 @@ def open_score(closed, voices, parts):
 
 
 def as_score(files, excerpt):
-    """A made file's part as a MuseScore file of its own, for MuseScore to export."""
     mscx = files[excerpt]
     mss = files[excerpt[:-5] + '.mss']
     root = ET.fromstring(mscx)

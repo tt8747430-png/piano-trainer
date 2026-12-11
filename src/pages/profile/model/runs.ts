@@ -4,7 +4,6 @@ import { useRunName } from '@/features/trainer'
 import { useLocale } from '@/shared/i18n'
 import { clockSaid, weekdaySaid } from '@/shared/lib'
 
-/** A run as Practice history shows it: its name, its time and count, its accuracy. */
 export interface RunLine {
   readonly id: string
   readonly name: string
@@ -12,7 +11,6 @@ export interface RunLine {
   readonly accuracy: string
 }
 
-/** Each run as its row reads (canvas 160): a run played by its tempo; a quiz of a trainer the app no longer has left out. */
 export function useRunLines(): (runs: readonly PracticeRun[]) => readonly RunLine[] {
   const { t } = useTranslation(['account', 'music'])
   const locale = useLocale()
@@ -21,7 +19,6 @@ export function useRunLines(): (runs: readonly PracticeRun[]) => readonly RunLin
     runs.flatMap((run) => {
       const time = clockSaid(run.at, locale)
       const accuracy = t('profile.history.accuracy', { percent: run.accuracy })
-      // A run played reads its tempo ("72 BPM · 14:20"), a quiz how many it answered.
       if (run.kind === 'played')
         return [
           {
@@ -44,7 +41,6 @@ export function useRunLines(): (runs: readonly PracticeRun[]) => readonly RunLin
     })
 }
 
-/** A day's name in the history: Today, Yesterday, then its weekday and date ("Monday, 9 November"). */
 export function useHistoryDay(today: string): (day: string) => string {
   const { t } = useTranslation('account')
   const locale = useLocale()
@@ -57,7 +53,6 @@ export function useHistoryDay(today: string): (day: string) => string {
         : weekdaySaid(dateOfDay(day), locale)
 }
 
-/** The runs by the day each was played on, newest first. */
 export function byDay(
   runs: readonly PracticeRun[],
 ): readonly { readonly day: string; readonly runs: readonly PracticeRun[] }[] {

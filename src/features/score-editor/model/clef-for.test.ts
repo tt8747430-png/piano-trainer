@@ -7,7 +7,6 @@ const at = (midi: number) => ({ midi })
 
 describe('clefFor (A34)', () => {
   it('keeps treble for the upper staff unless at least 70% of its notes are below G3', () => {
-    // A pattern's right hand sitting low, but mostly at G3 and over: treble still.
     expect(clefFor([at(55), at(57), at(52), at(60)], 'upper')).toBe('treble')
     expect(clefFor([at(50), at(48), at(60), at(62)], 'upper')).toBe('treble')
     expect(clefFor([at(50), at(48), at(52), at(45), at(60)], 'upper')).toBe('bass')

@@ -53,7 +53,6 @@ describe('the app update', () => {
     update.connect(worker('downloading'))
     await update.check()
     expect(update.status()).toBe('downloading')
-    // A second look while it downloads asks nothing more of the worker.
     await update.check()
     update.found()
     expect(update.status()).toBe('ready')

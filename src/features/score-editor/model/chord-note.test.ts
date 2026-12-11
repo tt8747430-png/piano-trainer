@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { draftOf } from '../testing/test-draft'
-import { chordNoteStep, staffNear } from './chord-note'
+import { chordNoteStep, staffNear, staffStep } from './chord-note'
 import { reduce } from './editor'
 import { initialEditor, type EditorAction, type EditorState } from './state'
 
@@ -33,14 +33,16 @@ describe('Alt ↑ ↓ through a chord (ADR 0096)', () => {
     expect(chordNoteStep(chord, -1).chordNote).toBe(60)
   })
 
-  it('goes past the chord’s top or foot to the staff over or under, the whole chord there', () => {
+  it('stops at the chord’s top and foot, ⌘⌥ ↑ ↓ going to the staff over or under, the whole chord there', () => {
     const foot = chordNoteStep(chord, -1)
-    const under = chordNoteStep(foot, -1)
+    expect(chordNoteStep(foot, -1)).toBe(foot)
+    const top = chordNoteStep(chord, 1)
+    expect(chordNoteStep(top, 1)).toBe(top)
+    const under = staffStep(foot, -1)
     expect(under.layer).toBe('lh')
     expect(under.chordNote).toBeNull()
-    // A single note: straight on to the next staff, the chords' row over the piano.
-    expect(chordNoteStep(under, 1).layer).toBe('rh')
-    expect(chordNoteStep(chordNoteStep(chord, 1), 1).layer).toBe('chords')
+    expect(staffStep(under, 1).layer).toBe('rh')
+    expect(staffStep(top, 1).layer).toBe('chords')
   })
 
   it('stays at the top staff and the foot, letting go of the chord’s note', () => {

@@ -11,11 +11,6 @@ import {
 import type { PieceId } from '@/entities/piece'
 import * as edit from './model/layout-edits'
 
-/**
- * A folder of the learner's own, in a folder or at Home (`parent`), last there, under its name and
- * look, holding these songs (moved from wherever they stood): its id, or null where its name does not
- * read or the library is full.
- */
 export function makeFolder(
   store: LibraryStore,
   catalog: LibraryCatalog,

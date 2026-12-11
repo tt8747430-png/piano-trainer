@@ -9,7 +9,6 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 
-/** A group of chord types: its family's name, and each type by its symbol on the root and its full name. */
 interface ChordTypeGroup {
   readonly label: string
   readonly options: readonly {
@@ -19,11 +18,6 @@ interface ChordTypeGroup {
   }[]
 }
 
-/**
- * Every chord the app names, on a root, in the canvas's groups, each by its symbol first and then its
- * full name, as every chord list reads (canvas 148): the Chord picker's list and the Next chord
- * sheet's All chords.
- */
 export function useChordTypes(root: SpelledNote): ChordTypeGroup[] {
   const { t } = useTranslation('music')
   return CHORD_FAMILIES.map((family) => ({

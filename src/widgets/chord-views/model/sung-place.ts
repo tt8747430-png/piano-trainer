@@ -2,18 +2,10 @@ import { firstPlayedBar, loopTicks, writtenBarOf, type BarRange } from '@/featur
 import type { Performance } from '@/shared/lib/arrangement'
 import type { LyricLine, Span } from './lyric-lines'
 
-/** Where the words are as the bars are played: the Diagrams view's words (ADR 0108). */
 export type SungPlace =
-  /** In a line that sings: it, and the next line sung. */
   | { readonly kind: 'line'; readonly line: LyricLine; readonly coming: LyricLine | undefined }
-  /** Between lines that sing: how far through the wait for the next line's first word, 0 to 1. */
   | { readonly kind: 'wait'; readonly coming: LyricLine; readonly progress: number }
 
-/**
- * The next line sung after a bar played, and the bar played it is reached at, in the order the
- * Player plays the bars: a repeat's lines again, and where the loop goes round, the line it goes
- * round to. A line starts again where the bars played jump or move on to another line.
- */
 function comingAfter(
   performance: Performance,
   lineOf: ReadonlyMap<number, LyricLine>,
@@ -23,7 +15,6 @@ function comingAfter(
   const after = (bar: number) => (loop && bar === loop.last ? loop.first : bar + 1)
   const count = performance.bars.length
   let before = writtenBarOf(performance, played)
-  // Each bar looked at once: a loop that sings nothing goes round no more.
   for (let bar = after(played), steps = 0; bar < count && steps < count; steps++) {
     const written = writtenBarOf(performance, bar)
     const line = lineOf.get(written)
@@ -34,12 +25,6 @@ function comingAfter(
   return undefined
 }
 
-/**
- * Where the words are at a beat played (`at`: its bar and its ticks as played): in the line that
- * sings there, the next line sung after it; between lines that sing, the wait for the next line's
- * first word, from the first bar after the words stopped (or the music's or the loop's start), its
- * beats counted to the end of the one sounding. None where no line sings there or after it.
- */
 export function sungPlace(
   performance: Performance,
   lines: readonly LyricLine[],
@@ -56,8 +41,6 @@ export function sungPlace(
   let start = at.bar
   while (start > (loop?.first ?? 0) && !lineAt(start - 1)?.sung) start--
   const from = performance.bars[start]?.startTick ?? 0
-  // The first word as played, where the bars played reach its line; past the loop's end where the
-  // loop goes round to it.
   const reached = performance.bars[next.bar]?.startTick ?? 0
   const written = firstPlayedBar(performance, writtenBarOf(performance, next.bar)) ?? next.bar
   const word = next.line.words[0]?.[0]?.at ?? next.line.from

@@ -15,17 +15,14 @@ import { useKeyName, useLocale } from '@/shared/i18n'
 import { printedSymbol } from '@/shared/lib/music'
 import { LearnedBadge, type Paint } from '@/shared/ui'
 
-/** Between a row's chords: an en space, half the type's size, so each chord stands apart. */
 const CHORD_SPACE = ' '
 
-/** A kind of entry's tile where the book gives it no number: a song yellow, a study grass. */
 const KIND_TILE: Readonly<Record<Entry['kind'], { icon: LucideIcon; paint: Paint }>> = {
   song: { icon: Music, paint: 'yellow' },
   listing: { icon: FilePenLine, paint: 'sand' },
   study: { icon: GraduationCap, paint: 'grass' },
 }
 
-/** What a song's row shows, wherever it is listed: its `RowFace`'s, and its kind's tile. */
 interface EntryFace {
   readonly face: {
     readonly title: string
@@ -34,19 +31,11 @@ interface EntryFace {
     readonly trailing: ReactNode
     readonly children: ReactNode
   }
-  /** Its kind's tile: its icon, and the paint its number in a book wears. */
   readonly kind: { readonly icon: LucideIcon; readonly paint: Paint }
 }
 
-/**
- * A piece's or listing's row's face, wherever it is listed (the library, Search, the archive; canvas
- * 133): its title over its second title or its composer and its key ("Beethoven · A minor"; a
- * listing: "no chart yet"), its first chords under them where its place shows them (Chordify's song
- * cards), and once learned, the learned badge at its end.
- */
 export function useEntryFace(
   entry: Entry,
-  /** What it shows, as its place's Card style says (R29 B9): its key, its chords, its progress. */
   show: { readonly key: boolean; readonly chords: boolean; readonly progress: boolean } = {
     key: true,
     chords: false,
@@ -61,7 +50,6 @@ export function useEntryFace(
   const chords = pieceChords(entry)
   const credit = useCreditNames()
   const written = entryAuthor(entry)
-  // A folk tune's word said in the learner's language; every name as printed.
   const author = written === undefined ? undefined : credit(written)
   const said =
     entry.kind === 'listing'
@@ -76,8 +64,6 @@ export function useEntryFace(
       trailing: show.progress && learned ? <LearnedBadge label={t('common:learned.done')} /> : null,
       children:
         show.chords && chords.length > 0 ? (
-          // A screen reader passes them by: the row names the song, its page lists its chords, and
-          // a symbol read aloud (`C♯m`) says little.
           <span
             data-slot="row-chords"
             aria-hidden

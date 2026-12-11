@@ -2,6 +2,7 @@ export { ThingHead } from './ThingHead'
 export { Avatar } from './Avatar'
 export { BUILT_IN_AVATARS, isBuiltInAvatar } from './avatars'
 export { BackButton } from './BackButton'
+export { CountInBeat } from './CountInBeat'
 export { OpensMark } from './NavMarks'
 export { ButtonLink } from './ButtonLink'
 export { ChordButton } from './ChordButton'
@@ -26,7 +27,7 @@ export { RouteState } from './RouteState'
 export { RouteShellContext } from './route-shell'
 export { Notice } from './Notice'
 export { SwipeRow, type SwipeAction } from './SwipeRow'
-export { say, sayUndo } from './say'
+export { say, sayUndo, sayWhile } from './say'
 export { confirm, confirmQueue, type Asking } from './confirm'
 export { Confirmer } from './Confirmer'
 export { Toaster } from './Toaster'
@@ -41,9 +42,11 @@ export { LearnedBadge } from './LearnedBadge'
 export { PAGE_TILES, type Tile } from './page-tiles'
 export { ScaleIcon } from './icons/ScaleIcon'
 export { KeysIcon } from './icons/KeysIcon'
+export { SoloIcon } from './icons/SoloIcon'
 export { FilterIcon } from './icons/FilterIcon'
 export { LessonIcon } from './icons/LessonIcon'
 export { SelectionBarIcon } from './icons/SelectionBarIcon'
+export { ViewIcon } from './icons/ViewIcon'
 export { PAGE_PICTURES } from './page-pictures'
 export type { PagePicture } from './PagePictures'
 export {
@@ -54,7 +57,7 @@ export {
   SpeedDial,
   SpeedDialAction,
 } from './FloatingActions'
-export { ActionMenu, type MenuAction } from './ActionMenu'
+export { ActionMenu, type MenuAction, type MenuItem, type MenuSubmenu } from './ActionMenu'
 export { NewDial, NewMenu } from './NewActions'
 export { ActionRow } from './ActionRow'
 export { DangerGroup, DangerRow } from './DangerGroup'
@@ -89,6 +92,7 @@ export {
   GroupRows,
   GroupSegmented,
   GroupSwitch,
+  useRowSurface,
 } from './GroupRows'
 export { HandsPicture, HandsSegmented } from './HandsSegmented'
 export { KeyPicker } from './pickers/KeyPicker'
@@ -146,13 +150,16 @@ export { usePageHeading } from './use-page-heading'
 export { Segmented } from './Segmented'
 export { ChordText } from './ChordText'
 export { RaisedSymbol } from './RaisedSymbol'
-export { LeadSymbol } from './LeadSymbol'
+export { LeadSymbol, symbolLetters } from './LeadSymbol'
 export { SheetLayoutPicker } from './SheetLayoutPicker'
 export { SheetPill } from './SheetPill'
 export { SheetToolsContext } from './sheet-tools'
+export { CanvasZoomHost, type CanvasZoom } from './canvas-zoom'
 export { PictureTiles } from './PictureTiles'
-export { Sheet, SheetContent, SheetTrigger } from './Sheet'
+export { Sheet, SheetContent, SheetTrigger, standAt } from './Sheet'
+export { useClearsToast } from './use-clears-toast'
 export { SettingsWindow } from './SettingsWindow'
+export { PanelFold, PanelField } from './PanelFold'
 export { PanelPopover } from './PanelPopover'
 export { MakeSheet } from './MakeSheet'
 export { SettingField } from './SettingField'
@@ -168,10 +175,11 @@ export { KeysWait } from './keys-wait'
 export { TypedField } from './TypedField'
 export { PageCanvas } from './PageCanvas'
 export { SheetPage } from './SheetPage'
+export { PHONE_PAGE_INSET, PHONE_PAGE_MOST, PhoneScorePage } from './PhoneScorePage'
 export { LINES_HEAD, SheetTitle, type TitlePlace } from './SheetTitle'
-export { SheetCredits } from './SheetCredits'
+export { PageCredits, SheetCredits } from './SheetCredits'
 export { useCreditLine } from './use-credit-line'
-export { creditsRoom, hasCredits, type SheetCreditLines } from './sheet-credits'
+export { hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
 export { useCanvasReveal } from './canvas-reveal'
 export { useSameWhileEqual } from './use-same-while-equal'
 export { FilterChips, type FilterChipOn } from './FilterChips'
@@ -196,3 +204,26 @@ export { Piano2DPicture, Piano3DPicture } from './PianoPictures'
 export { PageName } from './PageName'
 export { SelectAct, SelectDock } from './SelectDock'
 export { Toolbar } from './Toolbar'
+export {
+  Band,
+  BandButton,
+  BandClose,
+  BandHistory,
+  BandModes,
+  BandOptions,
+  BandPill,
+  BandTransport,
+  GoToStartGlyph,
+  PlayGlyph,
+  type TransportKeys,
+} from './Band'
+export { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './PhoneBand'
+export { PageSection, PhonePage } from './PhonePage'
+export { FormDialog } from './FormDialog'
+export { CheckedRows } from './CheckedRows'
+export { PHONE_MENU_RULE, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'
+export { DialogField } from './DialogField'
+export { ActSearch, type SearchedAct } from './ActSearch'
+export { Rail, RailButton, RailPanel, RailPanelWidth } from './Rail'
+export { MetronomeIcon } from './icons/MetronomeIcon'
+export { ResizeGrip } from './ResizeGrip'

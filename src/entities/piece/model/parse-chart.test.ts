@@ -5,7 +5,6 @@ import { parseChart } from './parse-chart'
 import { writeBar } from './write-chart'
 import { testSong } from '../testing/test-pieces'
 
-/** Each bar as its chords' symbols with their beats: 'G 2'. */
 const read = (lines: readonly string[], meter: '4/4' | '3/4' = '4/4') =>
   parseChart(testSong(lines, { meter })).sections.flatMap((section) =>
     section.lines.flatMap((line) =>
@@ -50,7 +49,6 @@ describe('parseChart', () => {
       { kind: 'ending' as const, meter: '4/4' as const, lines: ['C'] },
     ]
     const chart = parseChart(testSong([], { sections }))
-    // A section in the piece's own meter carries none, as a section in its key carries no key.
     expect(chart.sections.map((section) => section.meter)).toEqual([undefined, '3/4', undefined])
     const beats = (section: number) =>
       chart.sections[section]?.lines

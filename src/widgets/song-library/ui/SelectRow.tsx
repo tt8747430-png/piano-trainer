@@ -15,14 +15,6 @@ import {
   ROW_LIBRARY_FACE,
 } from '@/shared/ui'
 
-/**
- * A row while Select is on (R72's SONGROW in Select, Flat's): the same card, a tap choosing it or
- * letting it go, its check before its picture; where the order is the learner's (`sortable`, the
- * folders), its handle at its end moves it by a finger, a mouse or the keyboard. In the hand, its place is an empty slot, where it would land. Its face carries it
- * (`carry`, its key: held a moment by a finger, or dragged by a mouse), with every row chosen where
- * it is chosen, into a folder or onto the bar's places; a folder's row (`into`, its id) takes what is
- * carried, lit while it is over it, and greys while it is carried itself.
- */
 export function SelectRow({
   id,
   name,
@@ -36,20 +28,14 @@ export function SelectRow({
   children,
 }: {
   id: string
-  /** What the row is, for its check's and its handle's names. */
   name: string
   checked: boolean
   onToggle: () => void
   sortable: boolean
-  /** Its key, as its face carries it. */
   carry: string
-  /** A folder's id: what is carried drops into it. */
   into?: string | undefined
-  /** How its face is laid out, as the row's when read (`SONG_FACE`). */
   face?: string
-  /** A song's card, 88 tall as when read. */
   tall?: boolean
-  /** Its face. */
   children: ReactNode
 }) {
   const { t } = useTranslation('songs')
@@ -99,8 +85,6 @@ export function SelectRow({
         >
           <CheckMark checked={checked} />
         </button>
-        {/* The row's face chooses it too, as the check does: one stop for a keyboard, the check's.
-            Held or dragged, it carries the row. */}
         <div
           ref={setCarrierRef}
           aria-hidden
@@ -123,11 +107,6 @@ export function SelectRow({
   )
 }
 
-/**
- * The row in the hand, over the list (the drag's overlay): the row it came from, lifted a shade;
- * carrying more than one (`count`), how many on a badge at its corner, as iOS Files' stack says;
- * carried by its face (`carried`), the face alone.
- */
 export function RowInHand({
   checked,
   count = 1,
@@ -136,7 +115,6 @@ export function RowInHand({
 }: {
   checked: boolean
   count?: number
-  /** Carried by its face: the face alone, as wide as the face it was lifted from. */
   carried?: boolean
   children: ReactNode
 }) {

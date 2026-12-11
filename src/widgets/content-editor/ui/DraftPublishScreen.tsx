@@ -12,13 +12,6 @@ import { Button } from '@/shared/ui/primitives/button'
 import { useStanding } from '../model/use-standing'
 import { DraftGate, NotOpen } from './DraftScreen'
 
-/**
- * One Publish page for the app's items (R29 B6, ADR 0116's amendment), an editor's: Back, Publish
- * and ⓘ in the bar; where the item stands (not published, published, changed since); what changed;
- * the item as learners will see it; the rights, ticked each time, then Publish (or Publish new
- * version), live once ticked; once published its link with Copy, View, Versions › (a version restored
- * once asked), and Unpublish last and alone in red, asked first, for an item made in the app.
- */
 export function DraftPublishScreen<T>({
   kind,
   id,
@@ -33,17 +26,11 @@ export function DraftPublishScreen<T>({
   kind: ContentKind
   id: string
   draft: ContentDraft<T>
-  /** The item's name, in its dialogs. */
   title: string
-  /** Its page's path, its link. */
   path: string
-  /** A router `Link` to the item as learners see it. */
   view: ReactElement
-  /** The item's row or card as learners will see it. */
   preview: ReactNode
-  /** What is said where Publish is refused for a draft that does not read. */
   unreadable: string
-  /** Made in the app, not shipped with it: it may be unpublished. */
   removable?: boolean
 }) {
   const { t } = useTranslation('editor')
@@ -91,7 +78,6 @@ export function DraftPublishScreen<T>({
         <NotOpen kind="opening" line={t('original.opening')} />
       ) : (
         <>
-          {/* Where it stands, and why it is published (inside the window, whose bar is its own). */}
           <div className="flex items-center justify-between gap-2">
             <StandingLine standing={standing} />
             <InfoTip name={t('publishPage.title')}>{t('publishPage.whyBody')}</InfoTip>

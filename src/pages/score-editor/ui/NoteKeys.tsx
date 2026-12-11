@@ -5,6 +5,7 @@ import { useShallow } from 'zustand/react/shallow'
 import {
   canTie,
   carriesAccidental,
+  chordToRespell,
   chosenNotes,
   spellNotes,
   EDIT_MODES,
@@ -14,6 +15,7 @@ import {
   shownValue,
   takesDot,
   takesTuplet,
+  TUPLET_WORDS,
   type ChosenValue,
   type EditMode,
   type GraceKind,
@@ -22,23 +24,18 @@ import { isCompound, type Accidental } from '@/shared/lib/music'
 import { TUPLET_COUNTS, type TupletCount } from '@/shared/lib/notation'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { TUPLET_WORDS, VALUE_GLYPHS, VALUE_WORDS } from '../model/value-words'
+import { VALUE_GLYPHS, VALUE_WORDS } from '../model/value-words'
 import type { Tool } from '../model/shortcuts'
-import { PaletteFormContext, RecentTools, usePaletteForm } from './palette-form'
-import { GroupName, KeyGrid, PaletteKey } from './palette-keys'
+import { PaletteFormContext, ToolbarHere } from './palette-form'
+import { KeyGrid, PaletteKey } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import { PaletteGlyph, TupletGlyph } from './palette-glyph'
 import type { SmuflName } from '@/shared/ui/smufl'
 
-/** A key drawn as notation: a glyph of the music font, at a note value's size. */
 const GLYPH = 'font-sans text-3xl leading-none'
-/** A quarter rest, as the staff draws it. */
 const REST = '𝄽'
-/** Repeat: the one-bar repeat sign, the music written again. */
 const REPEAT = '𝄎'
 
-/** What the palette shows as chosen: the chosen note's value, else the next note's. */
-/** The value shown, kept while it reads the same: its tuplet is a fresh object each time it is read. */
 function useShown(): ChosenValue | null {
   const value = useEditorState((state) => shownValue(state)?.value)
   const dots = useEditorState((state) => shownValue(state)?.dots ?? 0)
@@ -51,7 +48,6 @@ function useShown(): ChosenValue | null {
   }, [value, dots, num, numbase])
 }
 
-/** Each value's key, Flat's 1 to 7. */
 const VALUE_TOOLS: Readonly<Partial<Record<number, Tool>>> = {
   1: 'whole',
   2: 'half',
@@ -62,17 +58,19 @@ const VALUE_TOOLS: Readonly<Partial<Record<number, Tool>>> = {
   64: 'sixtyFourth',
 }
 
-/**
- * The values whole to 64th (ADR 0114): with a note chosen it is made that value; else the next note
- * is written so. The chosen note's own value stands pressed.
- */
-function ValueKeys() {
+const PAST_TOOLBAR = [32, 64] as const
+
+export function ValueKeys({
+  values = NOTE_VALUES,
+}: {
+  values?: readonly (typeof NOTE_VALUES)[number][]
+}) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const shown = useShown()
   return (
     <div role="group" aria-label={t('values.label')} className="contents">
-      {NOTE_VALUES.map((option) => (
+      {values.map((option) => (
         <PaletteKey
           key={option}
           label={t(`values.${VALUE_WORDS[option]}`)}
@@ -89,14 +87,6 @@ function ValueKeys() {
   )
 }
 
-/** A hairline between the toolbar's groups; nothing in a grid, a list or Recent's mixed row. */
-function Divider() {
-  const recent = use(RecentTools) !== null
-  if (usePaletteForm() !== 'bar' || recent) return null
-  return <span aria-hidden className="mx-1 h-6 w-px shrink-0 self-center bg-hairline" />
-}
-
-/** A natural, drawn as the staff draws it. */
 function Natural() {
   return (
     <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -107,37 +97,38 @@ function Natural() {
   )
 }
 
-/** The accidentals' keys, ♮ ♯ ♭, in Flat's order. */
-const ACCIDENTAL_KEYS = [0, 1, -1] as const satisfies readonly Accidental[]
+const WRITTEN_ACCIDENTALS = [0, 1, -1] as const satisfies readonly Accidental[]
+const DOUBLE_ACCIDENTALS = [-2, 2] as const satisfies readonly Accidental[]
 
-/**
- * The accidentals, Flat's (ADR 0114): each a toggle on the notes chosen, pressed while every one
- * carries its sign, a tap writing the sign or taking it off (the note back as the key spells it);
- * greyed in place with no note chosen (Flat's).
- */
-function AccidentalKeys() {
+export function AccidentalKeys({
+  accidentals = WRITTEN_ACCIDENTALS,
+}: {
+  accidentals?: readonly Accidental[]
+}) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  // What they act on: the notes chosen, else the note or chord just written (research F6).
   const spelt = useEditorState((state) => spellNotes(state).length > 0)
   const carried = useEditorState(
     useShallow((state) => {
       const notes = spellNotes(state)
-      return ACCIDENTAL_KEYS.map((accidental) => carriesAccidental(notes, accidental))
+      return accidentals.map((accidental) => carriesAccidental(notes, accidental))
     }),
   )
   const keys = {
+    2: { label: t('accidentals.doubleSharp'), picture: <DoubleSharp />, tool: undefined },
     1: { label: t('accidentals.sharp'), picture: <Sharp />, tool: 'sharp' },
-    [-1]: { label: t('accidentals.flat'), picture: <Flat />, tool: 'flat' },
     0: { label: t('accidentals.natural'), picture: <Natural />, tool: 'natural' },
+    [-1]: { label: t('accidentals.flat'), picture: <Flat />, tool: 'flat' },
+    [-2]: { label: t('accidentals.doubleFlat'), picture: <DoubleFlat />, tool: undefined },
   } as const
-  return ACCIDENTAL_KEYS.map((accidental, i) => {
+  return accidentals.map((accidental, i) => {
     const { label, picture, tool } = keys[accidental]
     return (
       <PaletteKey
         key={label}
         label={label}
         tool={tool}
+        id={`accidental${accidental}`}
         pressed={carried[i] ?? false}
         disabled={!spelt}
         reason={t('reason.chooseNote')}
@@ -149,7 +140,6 @@ function AccidentalKeys() {
   })
 }
 
-/** A notehead, as the mode pictures draw it. */
 const Head = ({ cx, cy, soft = false }: { cx: number; cy: number; soft?: boolean }) => (
   <ellipse
     cx={cx}
@@ -161,10 +151,6 @@ const Head = ({ cx, cy, soft = false }: { cx: number; cy: number; soft?: boolean
   />
 )
 
-/**
- * A mode's picture (ADR 0114): Replace, the caret before a note it writes over; Insert, a note with
- * the arrow the later notes move by; Chord, noteheads stacked on one stem.
- */
 function ModeIcon({ mode }: { mode: EditMode }) {
   if (mode === 'chord') return <StackedNotes />
   return (
@@ -193,17 +179,12 @@ function ModeIcon({ mode }: { mode: EditMode }) {
   )
 }
 
-/**
- * The input modes (ADR 0114, R31-E, Flat's Melody · Insert · Chord): a cell each, the one the editor
- * writes in pressed; what a key played does in each is the ⓘ beside the section's title (ADR 0096);
- * I cycles them.
- */
 function ModeKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const mode = useEditorState((state) => state.mode)
   return (
-    <KeyGrid label={t('mode.label')}>
+    <>
       {EDIT_MODES.map((each) => (
         <PaletteKey
           key={each}
@@ -217,14 +198,10 @@ function ModeKeys() {
         </PaletteKey>
       ))}
       <VoiceTwoKey />
-    </KeyGrid>
+    </>
   )
 }
 
-/**
- * Voice 2 (ADR 0114, Flat's and Dorico's ⇧V): on, the notes are written under the first voice's,
- * stems down, and a key played or Delete reaches that voice alone. On the piano's staves only.
- */
 function VoiceTwoKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -248,83 +225,21 @@ function VoiceTwoKey() {
   )
 }
 
-/** What a key played does in each input mode (ADR 0114), where their names alone do not say. */
-function ModesAbout() {
-  const { t } = useTranslation('editor')
-  return (
-    <dl className="flex flex-col gap-2">
-      {EDIT_MODES.map((mode) => (
-        <div key={mode}>
-          <dt className="font-semibold">{t(`mode.${mode}`)}</dt>
-          <dd className="text-muted-foreground">{t(`mode.${mode}Detail`)}</dd>
-        </div>
-      ))}
-    </dl>
-  )
-}
-
-/** Add note's picture (Flat's): a quarter note with a plus. */
-function AddNoteIcon() {
-  return (
-    <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
-      <ellipse cx="13" cy="17.5" rx="4.2" ry="3" transform="rotate(-20 13 17.5)" />
-      <rect x="16.1" y="3" width="1.6" height="14.5" />
-      <path d="M3 7.25h6v1.5H3zM5.25 5h1.5v6h-1.5z" />
-    </svg>
-  )
-}
-
-/**
- * The everyday tools, Flat's Notation in its order (R31-E): Add note, the values whole to 64th,
- * Dotted and Double dotted (out of reach where the meter takes none), Tie, Tuplets (the meter's
- * first, a triplet or a duplet in compound time, its ⌄ opening the others), Rest, Repeat, then the
- * accidentals ♮ ♯ ♭ and Respell. The note-entry toolbar over the sheet on a laptop, the phone's
- * folded row, and the Notes' grid.
- */
 function NoteBar() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const dispatch = actions.dispatch
   const shown = useShown()
-  const dottable = useEditorState((state) =>
-    takesDot((shownValue(state) ?? state.value).value, state.draft.meter),
-  )
   const doubleDottable = useEditorState((state) =>
     takesDot((shownValue(state) ?? state.value).value, state.draft.meter, 2),
   )
   const onStaff = useEditorState((state) => state.layer !== 'chords')
   const spelt = useEditorState((state) => spellNotes(state).length > 0)
-  // A tie acts only where a note there has the same key's note after it; else it greys (Flat's).
-  const tieable = useEditorState(
-    (state) =>
-      state.layer !== 'chords' &&
-      canTie(
-        state.draft,
-        state.layer,
-        state.selection ? selectionSpan(state.selection) : state.caret,
-      ),
-  )
+  const toolbar = use(ToolbarHere)
   return (
     <>
-      {onStaff ? (
-        <PaletteKey label={t('addNote')} onClick={() => dispatch({ type: 'addNote' })}>
-          <AddNoteIcon />
-        </PaletteKey>
-      ) : null}
-      <ValueKeys />
-      <Divider />
-      <PaletteKey
-        label={t('dot')}
-        tool="dot"
-        pressed={shown?.dots === 1}
-        disabled={!dottable}
-        reason={t('reason.noDot')}
-        onClick={() => dispatch({ type: 'dot' })}
-      >
-        <span aria-hidden className={GLYPH}>
-          {VALUE_GLYPHS[4]}.
-        </span>
-      </PaletteKey>
+      <ValueKeys values={toolbar ? PAST_TOOLBAR : NOTE_VALUES} />
+      {toolbar ? null : <DotKey />}
       <PaletteKey
         label={t('doubleDot')}
         tool="doubleDot"
@@ -337,33 +252,10 @@ function NoteBar() {
           {VALUE_GLYPHS[4]}..
         </span>
       </PaletteKey>
-      {onStaff ? (
-        <PaletteKey
-          label={t('marks.tie')}
-          tool="tie"
-          disabled={!tieable}
-          reason={t('reason.noTie')}
-          onClick={() => dispatch({ type: 'tie' })}
-        >
-          <svg
-            aria-hidden
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            className="size-6"
-          >
-            <path d="M3 10 C8 16 16 16 21 10" />
-          </svg>
-        </PaletteKey>
-      ) : null}
+      {onStaff && !toolbar ? <TieKey /> : null}
       <TupletsKey />
-      <PaletteKey label={t('rest')} tool="rest" onClick={() => dispatch({ type: 'rest' })}>
-        <span aria-hidden className={GLYPH}>
-          {REST}
-        </span>
-      </PaletteKey>
+      {onStaff ? <GraceKeys /> : null}
+      {toolbar ? null : <RestKey />}
       {onStaff ? (
         <PaletteKey
           label={t('repeat')}
@@ -377,47 +269,140 @@ function NoteBar() {
           </span>
         </PaletteKey>
       ) : null}
-      <Divider />
-      <AccidentalKeys />
-      {onStaff ? (
-        <PaletteKey
-          label={t('respell')}
-          tool="respell"
-          disabled={!spelt}
-          reason={t('reason.chooseNote')}
-          onClick={() => dispatch({ type: 'respell' })}
-        >
-          <span aria-hidden className="flex items-center [&_svg]:size-4.5">
-            <Flat />
-            <ArrowLeftRight className="size-3.5!" strokeWidth={2.5} />
-            <Sharp />
-          </span>
-        </PaletteKey>
-      ) : null}
+      {toolbar ? null : <AccidentalKeys />}
     </>
   )
 }
 
-/**
- * The Notes category (R31-E): the input modes, then Notation's tools. In the row the modes are left
- * out: they are a choice made once, not a tool used at every note.
- */
-export function NoteKeys() {
+function RespellKey() {
   const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const spelt = useEditorState(
+    (state) => spellNotes(state).length > 0 || chordToRespell(state) !== undefined,
+  )
   return (
-    <>
-      <GroupName name={t('mode.label')} info={<ModesAbout />} />
-      <ModeKeys />
-      <GroupName name={t('palette.groups.notation')} />
-      <KeyGrid label={t('palette.groups.notation')}>
-        <NoteBar />
-      </KeyGrid>
-    </>
+    <PaletteKey
+      label={t('respell')}
+      tool="respell"
+      disabled={!spelt}
+      reason={t('reason.chooseNote')}
+      onClick={() => actions.dispatch({ type: 'respell' })}
+    >
+      <span aria-hidden className="flex items-center [&_svg]:size-3.5">
+        <Flat />
+        <ArrowLeftRight className="size-3!" strokeWidth={2.5} />
+        <Sharp />
+      </span>
+    </PaletteKey>
   )
 }
 
-/** One tuplet's key: on the value chosen, the same again off; greyed where the meter or value takes none. */
-function TupletKey({ num }: { num: TupletCount }) {
+function CourtesyKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const bracketed = useEditorState((state) => {
+    const notes = spellNotes(state)
+    return notes.length === 0 ? null : notes.every((n) => n.courtesy)
+  })
+  return (
+    <PaletteKey
+      label={t('courtesy')}
+      tool="courtesy"
+      pressed={bracketed === true}
+      disabled={bracketed === null}
+      reason={t('reason.chooseNote')}
+      onClick={() => actions.dispatch({ type: 'courtesy' })}
+    >
+      <span
+        aria-hidden
+        className="flex items-center font-serif text-lg leading-none [&_svg]:size-4"
+      >
+        (<Sharp />)
+      </span>
+    </PaletteKey>
+  )
+}
+
+export function DotKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const shown = useShown()
+  const dottable = useEditorState((state) =>
+    takesDot((shownValue(state) ?? state.value).value, state.draft.meter),
+  )
+  return (
+    <PaletteKey
+      label={t('dot')}
+      tool="dot"
+      pressed={shown?.dots === 1}
+      disabled={!dottable}
+      reason={t('reason.noDot')}
+      onClick={() => actions.dispatch({ type: 'dot' })}
+    >
+      <span aria-hidden className={GLYPH}>
+        {VALUE_GLYPHS[4]}.
+      </span>
+    </PaletteKey>
+  )
+}
+
+export function TieKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const tieable = useEditorState(
+    (state) =>
+      state.layer !== 'chords' &&
+      canTie(
+        state.draft,
+        state.layer,
+        state.selection ? selectionSpan(state.selection) : state.caret,
+      ),
+  )
+  return (
+    <PaletteKey
+      label={t('marks.tie')}
+      tool="tie"
+      disabled={!tieable}
+      reason={t('reason.noTie')}
+      onClick={() => actions.dispatch({ type: 'tie' })}
+    >
+      <svg
+        aria-hidden
+        viewBox="0 0 24 24"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="2"
+        strokeLinecap="round"
+        className="size-6"
+      >
+        <path d="M3 10 C8 16 16 16 21 10" />
+      </svg>
+    </PaletteKey>
+  )
+}
+
+export function RestKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  return (
+    <PaletteKey label={t('rest')} tool="rest" onClick={() => actions.dispatch({ type: 'rest' })}>
+      <span aria-hidden className={GLYPH}>
+        {REST}
+      </span>
+    </PaletteKey>
+  )
+}
+
+export function NoteKeys() {
+  return (
+    <KeyGrid>
+      <ModeKeys />
+      <NoteBar />
+    </KeyGrid>
+  )
+}
+
+export function TupletKey({ num }: { num: TupletCount }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const shown = useShown()
@@ -438,12 +423,6 @@ function TupletKey({ num }: { num: TupletCount }) {
   )
 }
 
-/**
- * Tuplets (R31-E, Flat's 3 ⌄): the meter's first on its face, a triplet or a duplet in compound
- * time, opening the tuplets two to nine (ADR 0097, Flat's ⇧2–⇧8, nine by its key alone), each on the
- * value chosen; greyed where the meter writes such notes plainly or the value is too short for it.
- * The one on the value chosen is pressed.
- */
 function TupletsKey() {
   const { t } = useTranslation('editor')
   const compound = useEditorState((state) => isCompound(state.draft.meter))
@@ -463,7 +442,7 @@ function TupletsKey() {
       />
       <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
         <PaletteFormContext value="grid">
-          <KeyGrid label={label}>
+          <KeyGrid label={label} fit>
             {TUPLET_COUNTS.map((num) => (
               <TupletKey key={num} num={num} />
             ))}
@@ -474,7 +453,6 @@ function TupletsKey() {
   )
 }
 
-/** Chord's picture: noteheads stacked on one stem, as the next notes stack onto the one at the caret. */
 function StackedNotes() {
   return (
     <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -486,7 +464,6 @@ function StackedNotes() {
   )
 }
 
-/** A sharp, drawn as the staff draws it. */
 function Sharp() {
   return (
     <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -497,7 +474,25 @@ function Sharp() {
   )
 }
 
-/** A flat, drawn as the staff draws it. */
+function DoubleSharp() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
+      <path d="M6 6h3.6l2.4 2.4L14.4 6H18v3.6L15.6 12l2.4 2.4V18h-3.6L12 15.6 9.6 18H6v-3.6L8.4 12 6 9.6z" />
+    </svg>
+  )
+}
+
+function DoubleFlat() {
+  return (
+    <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
+      <rect x="3" y="2" width="1.5" height="20" />
+      <path d="M4.5 21.5c3.6-2.6 7.2-5.4 6.6-8.6-.5-2.4-3.2-2.5-6.6.6v1.9c2.4-2.2 4.2-2.4 4.5-.9.3 1.8-1.8 4-4.5 6z" />
+      <rect x="12" y="2" width="1.5" height="20" />
+      <path d="M13.5 21.5c3.6-2.6 7.2-5.4 6.6-8.6-.5-2.4-3.2-2.5-6.6.6v1.9c2.4-2.2 4.2-2.4 4.5-.9.3 1.8-1.8 4-4.5 6z" />
+    </svg>
+  )
+}
+
 function Flat() {
   return (
     <svg viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -507,7 +502,6 @@ function Flat() {
   )
 }
 
-/** A move in pitch, drawn: its arrow beside a sharp or a flat, two notes a step apart, or 8va. */
 function Move({ up, by }: { up: boolean; by: 'half' | 'step' | 'octave' }) {
   const Arrow = up ? ArrowUp : ArrowDown
   return (
@@ -543,22 +537,16 @@ function Move({ up, by }: { up: boolean; by: 'half' | 'step' | 'octave' }) {
   )
 }
 
-/** A grace note's key as the score prints it: Bravura's small note, the acciaccatura's stem slashed. */
 const GRACE_GLYPHS = {
   appoggiatura: 'graceNoteAppoggiaturaStemUp',
   acciaccatura: 'graceNoteAcciaccaturaStemUp',
 } as const satisfies Readonly<Record<GraceKind, SmuflName>>
 
-/** Flat's two grace-note keys, with their shortcuts: the appoggiatura (9), the acciaccatura (⇧9). */
 const GRACE_KEYS = [
   { kind: 'appoggiatura', label: 'grace', tool: 'grace' },
   { kind: 'acciaccatura', label: 'acciaccatura', tool: 'acciaccatura' },
 ] as const satisfies readonly { kind: GraceKind; label: string; tool: Tool }[]
 
-/**
- * The grace-note keys (Flat's): one puts a grace note of its kind before the notes chosen and chooses
- * it, so ↑ ↓, the accidentals, a key played and Delete edit it; pressed where they carry its kind.
- */
 function GraceKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -593,10 +581,6 @@ function GraceKeys() {
   ))
 }
 
-/**
- * Cross to upper or lower staff (ADR 0114, Dorico's ⌘⇧↑ ⌘⇧↓): the notes chosen drawn on the
- * piano's other staff, still their hand's. On the piano's staves only.
- */
 function CrossKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -613,7 +597,6 @@ function CrossKeys() {
   ))
 }
 
-/** A note crossing to the staff a line marks, above or below it, with its arrow. */
 function CrossIcon({ up }: { up: boolean }) {
   return (
     <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
@@ -632,24 +615,21 @@ function CrossIcon({ up }: { up: boolean }) {
   )
 }
 
-/**
- * The Pitch section (Flat's Pitch and representation): each pair up then down, a step of the key, a
- * half step (sharps up, flats down), an octave; then the grace note (Flat's 9) and the octave lines.
- * Each key its picture alone, named in its tooltip.
- */
 export function PitchKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const shift = (semitones: number) => actions.dispatch({ type: 'shift', semitones })
   const step = (steps: number) => actions.dispatch({ type: 'step', steps })
   const pairs = [
-    // In the keys' order: ↑ ↓ a step in the key, with Shift a semitone, with Cmd an octave.
     { by: 'step', up: t('stepUp'), down: t('stepDown'), move: step, size: 1 },
     { by: 'half', up: t('up'), down: t('down'), move: shift, size: 1 },
     { by: 'octave', up: t('octaveUp'), down: t('octaveDown'), move: shift, size: 12 },
   ] as const
   return (
     <KeyGrid>
+      <AccidentalKeys accidentals={DOUBLE_ACCIDENTALS} />
+      <RespellKey />
+      <CourtesyKey />
       {pairs.flatMap(({ by, up, down, move, size }) => [
         <PaletteKey key={up} label={up} onClick={() => move(size)}>
           <Move up by={by} />
@@ -659,7 +639,6 @@ export function PitchKeys() {
         </PaletteKey>,
       ])}
       <CrossKeys />
-      <GraceKeys />
       <LineKeys lines={['8va', '8vb', '15ma', '15mb']} />
     </KeyGrid>
   )

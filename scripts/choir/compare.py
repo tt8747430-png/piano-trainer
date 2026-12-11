@@ -1,5 +1,3 @@
-"""The check of a made score against its printed sheet: each system of the sheet above the same system of ours, one
-image per system, for reading voice by voice (MATCHING.md, the order). Needs pdftoppm and Pillow."""
 
 import glob
 import os
@@ -15,7 +13,6 @@ from common import made_name, songs
 
 
 def song(name):
-    """A song's folder and its made score's path, from its folder name or its number (`2`, `men 1`)."""
     men = name.startswith('men ')
     key = name[4:] if men else name
     for sub, kind, tag, d, path in songs():
@@ -27,29 +24,22 @@ def song(name):
 
 
 def is_pdf(path):
-    """A real PDF, not another file under a PDF's name (song 91's MuseScore score)."""
     with open(path, 'rb') as f:
         return f.read(5) == b'%PDF-'
 
 
 def sheet_pdf(song_dir):
-    """The song's printed sheet: the PDF its match.txt names first (song 48 has two printings), else the one named for
-    its folder, else its only one."""
     m = os.path.join(song_dir, 'match.txt')
     if os.path.exists(m):
         first = unicodedata.normalize('NFC', open(m, encoding='utf-8').readline())
-        # names compared as composed letters: a file name may spell ș as s and a combining comma (song 91)
         named = [f for f in glob.glob(os.path.join(song_dir, '**', '*.pdf'), recursive=True)
                  if unicodedata.normalize('NFC', os.path.basename(f)) in first and is_pdf(f)]
         if named:
-            # the one named first; of names inside one another, the longer (song 11 names its scan before a later
-            # MuseScore export on the same line)
             at = lambda f: first.index(unicodedata.normalize('NFC', os.path.basename(f)))
             return min(named, key=lambda f: (at(f), -len(os.path.basename(f))))
     own = os.path.join(song_dir, os.path.basename(song_dir) + '.pdf')
     if os.path.exists(own):
         return own
-    # a sheet kept in a subfolder (song 79)
     pdfs = [f for f in sorted(glob.glob(os.path.join(song_dir, '*.pdf'))) if is_pdf(f)] or \
         [f for f in sorted(glob.glob(os.path.join(song_dir, '**', '*.pdf'), recursive=True)) if is_pdf(f)]
     if not pdfs:
@@ -58,7 +48,6 @@ def sheet_pdf(song_dir):
 
 
 def straighten(im):
-    """A scan's tilt undone: the angle whose rows are sharpest (the staff lines then run level)."""
     small = im.resize((im.size[0] // 3, im.size[1] // 3)).point(lambda v: 255 if v < 160 else 0)
 
     def score(a):
@@ -72,7 +61,6 @@ def straighten(im):
 
 
 def pages(pdf, dpi=170, only=None):
-    """The PDF's pages as straightened greyscale images (only: one page, by its number, the others left out)."""
     d = tempfile.mkdtemp()
     span = ['-f', str(only), '-l', str(only)] if only else []
     subprocess.run(['pdftoppm', '-r', str(dpi), '-gray', '-png', *span, pdf, d + '/p'], check=True)
@@ -80,7 +68,6 @@ def pages(pdf, dpi=170, only=None):
 
 
 def staff_lines(im):
-    """Each staff of a page as (top line, bottom line) in pixels."""
     w, h = im.size
     px = im.load()
     dark = [sum(1 for x in range(0, w, 3) if px[x, y] < 190) for y in range(h)]
@@ -104,13 +91,11 @@ def staff_lines(im):
 
 
 def joined(im, upper, lower):
-    """Whether two staves are one system: the bracket or the system's barline joins them at the left."""
     w, h = im.size
     px = im.load()
     y0, y1 = int(upper[1]) + 2, int(lower[0]) - 2
     if y1 <= y0:
         return True
-    # the staves' left end: the first column dark across the upper staff's lines
     left = next((x for x in range(w // 2) if sum(px[x, int(upper[0]) + k] < 160 for k in range(0, int(upper[1] - upper[0]), 2)) >= 3), 0)
     for x in range(max(left - 40, 0), min(left + 6, w)):
         if sum(px[x, y] < 160 for y in range(y0, y1)) >= 0.9 * (y1 - y0):
@@ -119,8 +104,6 @@ def joined(im, upper, lower):
 
 
 def systems(im, n):
-    """A page's n systems as images: staves joined at the left by a bracket or barline are one system; where that
-    finds other than n, the staves are split at the n-1 widest gaps."""
     st = staff_lines(im)
     groups = []
     for a in st:

@@ -7,7 +7,6 @@ import { createFakeAuth, type AccountRole } from '@/shared/api/auth'
 import { createFakeContentEditing } from '@/shared/api/content-editing'
 import { notesBlocks } from '../model/example-music'
 
-/** A lesson with an example of notes, its line alone (a single staff). */
 const LESSON = LESSONS.find((lesson) => notesBlocks(lesson).some((each) => !each.bass))!
 const AT = notesBlocks(LESSON).findIndex((each) => !each.bass)
 const OWNER = { id: 'ed', email: 'ed@example.com', password: 'secret-pass', name: 'Ed' }
@@ -29,7 +28,6 @@ describe('a lesson’s example of notes on its own score (round 27)', () => {
       contentEditing: content,
     })
     await screen.findByRole('region', { name: 'Score' }, { timeout: 10_000 })
-    // A rest written at the caret: the example's first note becomes a rest.
     await user.keyboard('8')
     await user.click(screen.getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(`/lessons/${LESSON.id}/edit`))

@@ -4,17 +4,6 @@ import type { LocalText } from '@/shared/i18n'
 import { note } from '@/shared/lib/music'
 import type { OwnCourseTemplate } from '../model/template'
 
-/*
- * Two weeks: F major and accompaniment. A fourteen-day course for an intermediate player who knows the
- * 7th chords in root position, some 2-5-1s, the octave bass and chord pulse. Built from the owner's
- * sources: Bobrova's seven kinds of accompaniment, Gorshkov's course (lessons 1 to 5), Called to Play,
- * Amanda Tero's left-hand patterns, Jazz Piano School's podcast (diatonic harmony, rootless voicings,
- * walking bass, bossa nova, harmonising a melody), Piano Lesson with Warren's gospel walking bass, and
- * the songs in the app: I Will Sing of Your Goodness (F), What a Friend (F), Daisy fields (Dm),
- * Snow-white robes (F), A blizzard again. Each section shows its example and says little, as every
- * lesson the app ships (`app/content/worksheets.test.ts`).
- */
-
 const F = { tonic: note('F'), minor: false }
 const B_FLAT = { tonic: note('B', -1), minor: false }
 
@@ -68,9 +57,7 @@ const BLIZZARD: LessonBlock = {
   target: { opens: 'piece', piece: 'metel' },
 }
 
-/** The first line of “Goodness”, as its chart has it. */
 const GOODNESS_VERSE = chords('Fadd9', 'C/E', 'Dm7', 'Bbmaj7', 'C7sus4')
-/** “What a Friend”’s first line. */
 const FRIEND_LINE = chords('F', 'Bb', 'F', 'C', 'F')
 
 const day = (
@@ -797,7 +784,6 @@ const day14 = day(
   ],
 )
 
-/** The two weeks as a course to start from: the plan, then a lesson a day. */
 export const TWO_WEEKS: OwnCourseTemplate = {
   id: 'two-weeks-f-major',
   title: t('Two weeks: F major and accompaniment', 'Две недели: фа мажор и аккомпанемент'),

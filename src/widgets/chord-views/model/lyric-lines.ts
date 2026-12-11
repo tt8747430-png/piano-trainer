@@ -1,65 +1,38 @@
 import { beatCells, type CellBar } from '@/features/practice'
-import type { BarWords, BeatWords } from '@/widgets/chord-chart'
 import type { Performance, PerformanceNote } from '@/shared/lib/arrangement'
 import { beatsToTicks, type Syllable, type Tick } from '@/shared/lib/music'
 
-// Chords over lyrics (ADR 0108), as ChordPro's renderers lay a song out: each line of the chart a
-// row of segments, a segment a chord over the words sung up to the next, so no two chords ever
-// overlap. Every tick here is a bar's first pass: each bar is written once, as the chart writes it.
-
-/** Ticks from one to another, the second left out. */
 export interface Span {
   readonly from: Tick
   readonly to: Tick
 }
 
-/** A verse's words in a segment: its syllables, a word's joined. */
 export interface SungWords {
   readonly text: string
-  /** It ends in a word the next segment carries on: a hyphen draws it on. */
   readonly goesOn: boolean
 }
 
-/** A chord over the words sung up to the next. */
 interface LyricSegment extends Span {
-  /**
-   * The chord shown, an index into the performance's chords: where it starts, and the same chord
-   * held on over bar lines, from its start to its last bar's end. None for the words before a
-   * line's first chord.
-   */
   readonly chord: number | null
-  /** Each verse's words here, verse 1 first; empty where a verse sings nothing here. */
   readonly verses: readonly SungWords[]
 }
 
-/** A word of a line as sung: its syllables joined, from the tick its first is sung at. */
 interface SungWord {
-  /** A word the next line goes on with ends in a hyphen. */
   readonly text: string
   readonly at: Tick
 }
 
-/** A line of the chart as Chords over lyrics shows it. */
 export interface LyricLine extends Span {
   readonly section: number
-  /** Its bars as written. */
   readonly bars: readonly number[]
   readonly segments: readonly LyricSegment[]
-  /** Each verse's words in time, verse 1 first: what the Diagrams view lights as they are sung. */
   readonly words: readonly (readonly SungWord[])[]
-  /** A verse sings in it: else it is its chords alone, a chip for each. */
   readonly sung: boolean
 }
 
-/** The staff a note is written on, top down as the sheet prints them: single staves, then the piano's. */
 const staffRank = (note: PerformanceNote): number =>
   note.hand === 'staff' ? (note.staff ?? 0) : note.hand === 'rh' ? 1000 : 1001
 
-/**
- * The notes the words are sung on, one an onset, in time: those of the staff they are written under,
- * the top one where two carry them (a tune the right hand doubles), as the sheet prints them (ADR
- * 0097).
- */
 function sungNotes(performance: Performance): PerformanceNote[] {
   const singing = performance.notes.filter((note) => note.lyrics)
   if (singing.length === 0) return []
@@ -71,13 +44,11 @@ function sungNotes(performance: Performance): PerformanceNote[] {
   return [...onsets.values()].sort((a, b) => a.startTick - b.startTick)
 }
 
-/** A segment being built: its chord and each verse's syllables. */
 interface Building extends Span {
   readonly chord: number | null
   readonly sung: Syllable[][]
 }
 
-/** A verse's syllables as words: a word's syllables joined, words parted by a space. */
 function wordsOf(syllables: readonly Syllable[]): SungWords {
   const text = syllables
     .map((syllable, i) =>
@@ -87,13 +58,11 @@ function wordsOf(syllables: readonly Syllable[]): SungWords {
   return { text, goesOn: syllables.at(-1)?.hyphen ?? false }
 }
 
-/** A syllable sung, at its note's tick. */
 interface TimedSyllable {
   readonly syllable: Syllable
   readonly at: Tick
 }
 
-/** A verse's syllables in a line as its words in time: each from its first syllable's tick. */
 function timedWords(syllables: readonly TimedSyllable[]): SungWord[] {
   const words: { text: string; at: Tick }[] = []
   syllables.forEach(({ syllable, at }, i) => {
@@ -106,7 +75,6 @@ function timedWords(syllables: readonly TimedSyllable[]): SungWord[] {
   return words
 }
 
-/** A line's bars, in time, their chords run together where one is held over a bar line. */
 function lineOf(
   performance: Performance,
   bars: readonly CellBar[],
@@ -116,9 +84,7 @@ function lineOf(
   const segments: Building[] = []
   const open = (chord: number | null, span: Span) =>
     segments.push({ chord, ...span, sung: Array.from({ length: verses }, () => []) })
-  // Each verse's syllables in the line, in time.
   const timed: TimedSyllable[][] = Array.from({ length: verses }, () => [])
-  // The chord last shown, while it is held on: a bar of no chord lets it go.
   let held: string | null = null
   const starts = bars.map((each) => performance.bars[each.played]?.startTick ?? 0)
   bars.forEach((each, index) => {
@@ -134,7 +100,6 @@ function lineOf(
     const notes = sung.filter((note) => note.startTick >= start && note.startTick < end)
     let next = 0
     for (const note of notes) {
-      // The chords starting before the note, or with it, come first.
       while (next < chords.length && (chords[next]?.startTick ?? Infinity) <= note.startTick) {
         showChord(chords[next++])
       }
@@ -182,12 +147,6 @@ function lineOf(
   }
 }
 
-/**
- * The chart's lines as Chords over lyrics shows them (ADR 0108): each a row of segments, a chord
- * over the words sung from where it starts up to the next chord, verse by verse; a chord held over
- * bar lines once. Words are the verses on the notes of the staff they are written under; a line with
- * none is its chords alone. Each bar once, as it is first played.
- */
 export function lyricLines(performance: Performance): LyricLine[] {
   const sung = sungNotes(performance)
   const verses = Math.max(0, ...sung.map((note) => note.lyrics?.length ?? 0))
@@ -202,11 +161,6 @@ export function lyricLines(performance: Performance): LyricLine[] {
   return lines.map((bars) => lineOf(performance, bars, sung, verses))
 }
 
-/**
- * The lines Chords over lyrics shows, on the screen and in print, each with its place among them
- * all: a line of neither words nor chords (an own song's bars of no chord symbol and nothing sung)
- * shows nothing, so it is left out, and its section's name heads its first line shown (`starts`).
- */
 export function shownLines<Line extends LyricLine>(
   lines: readonly Line[],
 ): { readonly line: Line; readonly index: number; readonly starts: boolean }[] {
@@ -219,7 +173,6 @@ export function shownLines<Line extends LyricLine>(
   }))
 }
 
-/** A line's words in a verse (verse 1 by default), as one line of text: the Diagrams view's. */
 export function lineWords(line: LyricLine, verse = 0): string {
   return line.segments
     .map(({ verses }) => {
@@ -230,11 +183,6 @@ export function lineWords(line: LyricLine, verse = 0): string {
     .trim()
 }
 
-/**
- * Where the chord sounding in a beat is shown (as written, its first pass): its line and segment,
- * the later where two sound in it; none where no chord does (a bar of none). A line shown once for
- * the copies written after it (ADR 0108) marks theirs too, each `copies` on from its own start.
- */
 export function soundingChip(
   lines: readonly (LyricLine & { readonly copies?: readonly Tick[] })[],
   beat: Span,
@@ -247,42 +195,4 @@ export function soundingChip(
     }),
   )
   return found
-}
-
-/**
- * The Grid's words (ADR 0108): each bar's, as written (its first pass), verse by verse, each verse
- * the words sung in each beat, a word the next beat goes on with hyphened. Only the bars with words;
- * none for music of none.
- */
-export function gridWords(performance: Performance): ReadonlyMap<number, BarWords> {
-  const sung = sungNotes(performance)
-  const verses = Math.max(0, ...sung.map((note) => note.lyrics?.length ?? 0))
-  const words = new Map<number, BarWords>()
-  if (verses === 0) return words
-  for (const bar of beatCells(performance)) {
-    const start = performance.bars[bar.played]?.startTick ?? 0
-    const end = start + (bar.cells.at(-1)?.to ?? 0)
-    // Each verse's syllables by beat, in time.
-    const beats = Array.from({ length: verses }, () => new Map<number, Syllable[]>())
-    for (const note of sung) {
-      if (note.startTick < start || note.startTick >= end) continue
-      const beat = Math.max(
-        0,
-        bar.cells.findLastIndex(({ from }) => from <= note.startTick - start),
-      )
-      note.lyrics?.forEach((syllable, verse) => {
-        if (!syllable) return
-        const sungThere = beats[verse]?.get(beat) ?? []
-        beats[verse]?.set(beat, [...sungThere, syllable])
-      })
-    }
-    const shown = beats.map((byBeat) =>
-      [...byBeat].map(([beat, syllables]): BeatWords => {
-        const { text, goesOn } = wordsOf(syllables)
-        return { beat, text: goesOn ? `${text}-` : text }
-      }),
-    )
-    if (shown.some((verse) => verse.length > 0)) words.set(bar.written, shown)
-  }
-  return words
 }

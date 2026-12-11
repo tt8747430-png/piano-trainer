@@ -8,7 +8,6 @@ import {
   type PracticeLibraryView,
 } from '@/widgets/practice-library'
 
-/** What the Pattern sheet opens on: every pattern, in its books' order, nothing searched. */
 export const PATTERN_VIEW: PracticeLibraryView = {
   q: '',
   sort: 'group',
@@ -17,16 +16,13 @@ export const PATTERN_VIEW: PracticeLibraryView = {
   mode: 'any',
 }
 
-/** A fold's picture: Recently used's clock, Favourites' heart, a book's, or a plain list. */
 export type FoldIcon = 'recent' | 'favourites' | 'book' | 'list'
 
-/** A run of rows under a sub-heading inside a fold (a method book's group); untitled, the fold's own. */
 interface FoldPart {
   readonly title: string | null
   readonly rows: readonly LibraryItem[]
 }
 
-/** A fold of the Pattern sheet: its heading's picture, name and count, and its rows in their parts. */
 export interface PatternFold {
   readonly id: string
   readonly title: string
@@ -35,7 +31,6 @@ export interface PatternFold {
   readonly parts: readonly FoldPart[]
 }
 
-/** The rows in their runs, by the run each names (a method book's group); in the order first met. */
 const partsBy = (
   rows: readonly LibraryItem[],
   partOf: (item: LibraryItem) => string | null,
@@ -48,12 +43,6 @@ const partsBy = (
   return [...parts].map(([title, each]) => ({ title, rows: each }))
 }
 
-/**
- * The Pattern sheet's folds (the PlayerApp board's `patItems`): by book, the library's own runs
- * (Recently used and Favourites first while nothing narrows, then each book, Mine last), a method
- * book's rows under its groups' names (`partOf`); by name, one run A–Z; by level, a run each level,
- * the ungraded last. None empty.
- */
 export function patternFolds(
   shown: LibraryShown,
   sort: PracticeLibraryView['sort'],
@@ -61,9 +50,7 @@ export function patternFolds(
     names,
     partOf,
   }: {
-    /** A–Z, Not graded and each level's names. */
     names: { readonly az: string; readonly ungraded: string; stage(stage: Stage): string }
-    /** A row's sub-heading in its book's fold, or none. */
     partOf: (item: LibraryItem) => string | null
   },
 ): PatternFold[] {
@@ -100,9 +87,5 @@ export function patternFolds(
   )
 }
 
-/**
- * Whether a fold opens of itself: while anything narrows or sorts the list, every one; else
- * Recently used and Favourites, the books closed.
- */
 export const foldsOpen = (narrowed: boolean, id: string): boolean =>
   narrowed || id === RECENT || id === FAVOURITES

@@ -6,47 +6,30 @@ import { localText, useLocale } from '@/shared/i18n'
 import { OpensMark, RadioCards, Segmented } from '@/shared/ui'
 import { InversionField, useSetup } from '@/widgets/player-setup'
 
-/** The levels easiest first, as the board's Level reads (Beginner · Intermediate · Advanced). */
 const LEVELS: readonly SongVersion[] = ['easy', 'simple', 'original']
 
-/** A group of the song's music: whose it is, and with or without the song's voice. */
 type VersionGroup = 'own' | 'solo' | 'voice'
 
-/** What the Arrangement card chooses at once: a group's music at a level. */
 export interface VersionChoice {
   readonly group: VersionGroup
   readonly version: SongVersion
 }
 
-/** The Arrangement card's facts: what it is set to, and what the song offers. */
 export interface ArrangementChoice {
   readonly chosen: VersionChoice
-  /** Whether the learner has their own version of this song. */
   readonly own: boolean
-  /** Whether the song has a tune's staff, sung over the piano. */
   readonly voice: boolean
-  /** Whether Simplified changes any chord of the music. */
   readonly simplifies: boolean
   readonly onChoose: (choice: VersionChoice) => void
 }
 
-/**
- * What you play, the head of the Player's Settings (owner, 2026-11-07: the Song gear; the PlayerApp
- * board): two radio cards, each holding its own choice. Arrangement, the song as it is arranged (its
- * own pattern), with its Level, easiest first, and, where the song has more than one, its Scoring (your
- * own version, the piano alone, the piano with the voice); Accompaniment, the song played from its
- * chords by a pattern you choose, its Pattern › opening the page of patterns and their hands. Choosing
- * Arrangement brings the song's own pattern back; choosing Accompaniment opens its page to pick one.
- */
 export function PlayCards({
   arrangement,
   own,
   page,
 }: {
   arrangement: ArrangementChoice | null
-  /** The song's own pattern, as its Arrangement plays it. */
   own: PatternChoice
-  /** The id of the Accompaniment page its Pattern opens; null where the music takes no pattern. */
   page: string | null
 }) {
   const { t } = useTranslation('player')
@@ -76,7 +59,6 @@ export function PlayCards({
                 value: 'arrangement' as const,
                 label: t('version.arrangement'),
                 open: true,
-                // A level chosen is the Arrangement's, as the board picks it.
                 children: (
                   <ArrangementRows
                     {...arrangement}
@@ -95,7 +77,6 @@ export function PlayCards({
                 value: 'accompaniment' as const,
                 label: t('settingsPage.accompaniment'),
                 open: true,
-                // Pattern, then where the chord stands, as the PlayerApp board's card holds them.
                 children: (
                   <>
                     <button
@@ -121,7 +102,6 @@ export function PlayCards({
   )
 }
 
-/** The Arrangement's rows: its Scoring where the song has more than one, then its Level. */
 function ArrangementRows({ chosen, own, voice, simplifies, onChoose }: ArrangementChoice) {
   const { t } = useTranslation('player')
   const groups: readonly VersionGroup[] = [
@@ -157,7 +137,6 @@ function ArrangementRows({ chosen, own, voice, simplifies, onChoose }: Arrangeme
   )
 }
 
-/** A row of a card, as the board's: its name at the start, its choice taking the rest, 48 tall. */
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div className="flex min-h-12 items-center gap-3 py-1.5 ps-4 pe-3 max-sm:flex-wrap">

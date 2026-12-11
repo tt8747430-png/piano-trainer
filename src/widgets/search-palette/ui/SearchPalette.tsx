@@ -19,7 +19,16 @@ import { stepLink } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn, LAPTOP, useMediaQuery, type Up } from '@/shared/lib'
 import { printedSymbol } from '@/shared/lib/music'
-import { LessonIcon, OpensMark, PAGE_TILES, Said, Sheet, SheetContent, TileMark } from '@/shared/ui'
+import {
+  LessonIcon,
+  OpensMark,
+  PAGE_TILES,
+  Said,
+  Sheet,
+  SheetContent,
+  TileMark,
+  useClearsToast,
+} from '@/shared/ui'
 import { Kbd } from '@/shared/ui/primitives/kbd'
 import {
   Dialog,
@@ -35,14 +44,12 @@ import { continuePlace, continueStep, useStepTitle } from '@/widgets/curriculum'
 import { PieceMark } from '@/widgets/piece-cover'
 import { PRACTICE_GROUPS, PRACTICE_PAGES, type PracticePageId } from '@/widgets/practice-pages'
 
-/** One row of the palette: a result, a suggested place, or Continue; each a link. */
 interface Option {
   readonly id: string
   readonly title: string
   readonly detail?: string | undefined
   readonly archived?: boolean
   readonly link: Up
-  /** What it is, at the row's head (the board's SROW9 and SUG): its page's tile, a song's mark. */
   readonly picture: ReactNode
 }
 
@@ -51,10 +58,8 @@ interface Section {
   readonly options: readonly Option[]
 }
 
-/** What the palette suggests before anything is typed (canvas, AppLayers): Continue, then these. */
 const SUGGESTED_PAGES = ['chords', 'metronome'] as const
 
-/** A lesson's tile, as Learn's rows wear one until it is learned: a white circle, its book in ink. */
 const LESSON_TILE = (
   <span
     aria-hidden
@@ -66,7 +71,6 @@ const LESSON_TILE = (
 
 const pageTile = (page: PracticePageId) => <TileMark large {...PRACTICE_PAGES[page].tile} />
 
-/** The picture at a result's head: a song's mark, a lesson's circle, else the tile of the page it opens on. */
 function pictureOf(target: IndexTarget): ReactNode {
   switch (target.opens) {
     case 'piece':
@@ -103,20 +107,13 @@ const result = (entry: IndexEntry): Option => ({
   picture: pictureOf(entry.target),
 })
 
-/**
- * The Search palette (rule 27, canvas AppLayers): on a phone the app's bottom sheet, on a laptop a
- * panel over the screen. A field, and under it, until something is typed, the recent searches as
- * chips and three suggestions (Continue, Chords, Metronome); then what it finds, grouped Practice ·
- * Songs · Folders · Lessons, each group a card of rows. Nothing found says so and clears. The arrow
- * keys move through the rows, Enter opens one (one entry pushed from the screen underneath, so Back
- * returns there), Escape closes it with nothing written to the history; a laptop says so at its foot.
- */
 export function SearchPalette({ initial, onClose }: { initial: string; onClose: () => void }) {
   const { t } = useTranslation(['search', 'learn', 'practice'])
   const locale = useLocale()
   const router = useRouter()
   const { views } = router.options.context
   const wide = useMediaQuery(LAPTOP)
+  useClearsToast(true)
   const recent = useStore(views, selectRecentSearches)
   const learned = useProgress(selectLearned)
   const stepTitle = useStepTitle()
@@ -141,7 +138,6 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
               {
                 id: 'continue',
                 title: stepTitle(next.step).primary,
-                // Where it stands, as Learn's Continue says it: Continue · Lesson 1 of 11.
                 detail: `${t('learn:continue')} · ${
                   'n' in place
                     ? t('learn:lessonOf', { n: place.n, count: place.count })
@@ -153,7 +149,6 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
               },
             ]
           : []
-      // A place says where it lives in the app: Practice · Theory.
       const pages = SUGGESTED_PAGES.flatMap((page) =>
         index.filter((entry) => entry.target.opens === 'page' && entry.target.page === page),
       ).map((entry) => {
@@ -319,7 +314,6 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
     <Dialog open onOpenChange={(open) => (open ? undefined : onClose())}>
       <DialogContent
         showCloseButton={false}
-        // The field has the focus as it opens: the palette is typed into.
         initialFocus={fieldRef}
         className="top-24 flex h-[min(30.5rem,calc(100dvh-8rem))] -translate-y-0 flex-col overflow-hidden rounded-sheet bg-background p-4 shadow-[0_0_0_1px_var(--color-border),var(--elevation-2)] ring-0 sm:max-w-160"
       >
@@ -331,7 +325,6 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
   )
 }
 
-/** A group's name over its card, in small capitals as every group's in the app. */
 function Caps({ id, children }: { id?: string; children: ReactNode }) {
   return (
     <p id={id} className="px-4 caps">
@@ -340,7 +333,6 @@ function Caps({ id, children }: { id?: string; children: ReactNode }) {
   )
 }
 
-/** A recent search, or Clear search: a pill that acts at once. */
 function Chip({ onClick, children }: { onClick: () => void; children: ReactNode }) {
   return (
     <button
@@ -373,7 +365,6 @@ function PaletteSection({
       <Caps id={headingId}>{section.heading}</Caps>
       <div className="overflow-hidden card">
         {section.options.map((option) => (
-          // The field keeps the focus: a row is chosen by the arrows and Enter, or by a tap.
           <div
             key={option.id}
             id={optionId(option)}
@@ -381,7 +372,6 @@ function PaletteSection({
             aria-selected={option === active}
             onMouseMove={() => onHover(option)}
             onClick={() => onChoose(option)}
-            // The board's SROW9 and SUG: 60 tall, its picture, 12 apart, its chevron at 12 from the edge.
             className={cn(
               'flex min-h-15 cursor-pointer items-center gap-3 px-3 py-2 shadow-[inset_0_-1px_0_var(--color-hairline)] last:shadow-none',
               option === active && 'bg-muted',

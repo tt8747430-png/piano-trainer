@@ -7,7 +7,6 @@ import { cn } from '@/shared/lib'
 import { keyScale, noteParam } from '@/shared/lib/music'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** Who wrote a song or listing and where it is in its book: under its facts, as a songbook prints it. */
 export function PieceCredits({ entry }: { entry: Entry }) {
   if (!entry.credits && !entry.source) return null
   return (
@@ -18,10 +17,6 @@ export function PieceCredits({ entry }: { entry: Entry }) {
   )
 }
 
-/**
- * What is said of a song or study (A28): its paragraph under the facts, two lines and a More that
- * opens it in place (ADR 0111, amended: a paragraph is allowed). Nothing where there is none.
- */
 export function PieceAbout({ entry }: { entry: Entry }) {
   const { t } = useTranslation('piece')
   const locale = useLocale()
@@ -44,7 +39,6 @@ export function PieceAbout({ entry }: { entry: Entry }) {
   )
 }
 
-/** The key's link to its scale on Scales and keys (A28): the key chip on the song's page, a listing's key. */
 export function ScaleLink({ entry, children }: { entry: Entry; children: ReactNode }) {
   const { t } = useTranslation('piece')
   const scaleName = useScaleName()
@@ -54,7 +48,6 @@ export function ScaleLink({ entry, children }: { entry: Entry; children: ReactNo
       aria-label={t('scaleOf', { scale: scaleName(key.tonic, keyScale(key)) })}
       to="/practice/scales"
       search={{ root: noteParam(key.tonic), kind: keyScale(key) }}
-      // Its chip is 32px; the reach is 44px on touch.
       className="before:absolute before:inset-x-0 before:inset-y-0 before:rounded-pill focus-visible:outline-none pointer-coarse:before:-inset-y-1.5"
     >
       {children}

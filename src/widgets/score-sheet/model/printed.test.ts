@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { ScoreLayout } from '@/shared/ui/score'
 import { headTargets, signTargets, TOUCH_TARGET } from './printed'
 
-/** A line of two measures over a single staff and the grand staff, its head's signs drawn. */
 const layout: ScoreLayout = {
   width: 400,
   height: 300,
@@ -51,14 +50,12 @@ describe('signTargets (ADR 0114)', () => {
     expect(key.box).toMatchObject({ left: 44, right: 64 })
     expect(time.box.left).toBe(64)
     expect(time.box.right).toBeLessThan(100)
-    // Over its staff's lines at least, a clef as tall as it is drawn.
     expect(key.box.top).toBeLessThan(130)
     expect(key.box.bottom).toBeGreaterThan(170)
     expect(clef.box).toMatchObject({ top: 115, bottom: 190 })
   })
 
   it('takes the place of a key printing no sharps or flats, after a line’s head clefs, for its key', () => {
-    // C major: the head's clefs and time signatures alone printed.
     const keyless: ScoreLayout = {
       ...layout,
       signs: (layout.signs ?? []).filter((sign) => sign.kind !== 'key'),
@@ -73,12 +70,10 @@ describe('signTargets (ADR 0114)', () => {
       { kind: 'time', bar: 0 },
       { kind: 'clef', bar: 1, staff: 'bass' },
     ])
-    // Between the treble clef and the time signature: the room no signature takes.
     const [, , , clef, key, time] = targets
     expect(key?.box.left).toBe(clef?.box.right)
     expect(key?.box.right).toBe(time?.box.left)
     expect(key?.box.right).toBeGreaterThan(key?.box.left ?? Infinity)
-    // A key with its signature takes no place besides it.
     expect(signTargets(layout, [0, 1], true)).toEqual(signTargets(layout, [0, 1]))
   })
 })
@@ -107,7 +102,6 @@ describe('headTargets (R34, D1)', () => {
           { kind: 'time', bar: 8 },
         ],
       },
-      // A clef past the head stands alone.
       { kind: 'clef', bar: 9, staff: 'bass' },
     ])
     const [first] = targets

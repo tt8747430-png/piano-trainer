@@ -5,13 +5,8 @@ import type { Hand } from '@/shared/lib/music'
 import type { Hands } from '@/shared/lib/schedule'
 import { Segmented } from './Segmented'
 
-/** The hands left to right, as they sit at the keys. */
 const ORDER: readonly Hands[] = ['lh', 'both', 'rh']
 
-/**
- * A hand's colour as the keys wear it (DESIGN.md, the Player's hands; R35): the right hand a brick
- * dot, the left a lilac one outlined, so they differ by fill as well as hue.
- */
 function HandSwatch({ hand, className }: { hand: Hand; className?: string }) {
   return (
     <span
@@ -25,10 +20,6 @@ function HandSwatch({ hand, className }: { hand: Hand; className?: string }) {
   )
 }
 
-/**
- * Hands as a picture, as the canvas draws them: a hand (the left one mirrored), or both side by side,
- * smaller, a hand's own picture wherever hands are chosen (Chords' Hands, the Player's foot).
- */
 export function HandsPicture({ hands }: { hands: Hands }) {
   if (hands === 'both')
     return (
@@ -40,11 +31,6 @@ export function HandsPicture({ hands }: { hands: Hands }) {
   return <HandIcon aria-hidden className={cn('size-5.5', hands === 'lh' && '-scale-x-100')} />
 }
 
-/**
- * The one choice of hands (R35, after Ivory's parts): Left · Both · Right in the keys' order, each
- * with its swatch where the keys are painted by hand (the Player, an exercise), none in the
- * explorers, whose keys wear a chord's tones.
- */
 export function HandsSegmented({
   label,
   value,
@@ -55,9 +41,7 @@ export function HandsSegmented({
   label: string
   value: Hands
   onChange: (hands: Hands) => void
-  /** The hands offered, put in the keys' order: every one by default. */
   hands?: readonly Hands[]
-  /** Each hand's swatch beside its name, where the keys wear the hands' colours. */
   painted?: boolean
 }) {
   const { t } = useTranslation('common')

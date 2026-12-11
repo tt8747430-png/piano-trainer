@@ -1,4 +1,22 @@
-import { Download, Eye, Printer, SlidersHorizontal } from 'lucide-react'
+import {
+  ArrowUpDown,
+  Download,
+  Highlighter,
+  History,
+  Mic,
+  Eye,
+  Hand,
+  Hourglass,
+  Keyboard,
+  Layers,
+  Play,
+  Printer,
+  Repeat,
+  Search,
+  SlidersHorizontal,
+  Volume2,
+  type LucideIcon,
+} from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStaffNames, type PieceLayout, type ScoreHeader, type StaffName } from '@/entities/piece'
@@ -6,31 +24,38 @@ import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/se
 import { setScoreView } from '@/features/set-preference'
 import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useToday } from '@/widgets/practice-days'
-import {
-  isMidiConnected,
-  MidiButton,
-  useHeldKeys,
-  useMidiConnection,
-} from '@/features/connect-midi'
-import { KeysPlace, LiveKeyboard } from '@/features/live-keyboard'
-import { cn } from '@/shared/lib'
+import { useHeldKeys } from '@/features/connect-midi'
+import { LiveKeyboard } from '@/features/live-keyboard'
+import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
-import { barNumber, opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
-import type { Recording } from '@/shared/lib/schedule'
-import type { MenuAction } from '@/shared/ui'
+import { opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
+import {
+  ActSearch,
+  CountInBeat,
+  Rail,
+  RailButton,
+  RailPanel,
+  type MenuAction,
+  type MenuItem,
+  ViewIcon,
+} from '@/shared/ui'
+import { useOpenShortcuts } from '@/features/shortcuts-help'
+import {
+  PhoneScoreBand,
+  ScoreBand,
+  type BandChoice,
+  type BandPlayback,
+  type BandRecord,
+  type BandTranspose,
+  type PhonePlace,
+  type Popped,
+} from '@/widgets/score-band'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
 import {
-  HandsButton,
-  TransportPiano,
-  CountInBeat,
-  HandsSheet,
-  LoopButton,
-  PracticeSheet,
   PlayerArea,
   PlayerScreen,
-  PlayerClose,
-  PlayerDock,
-  ScoreBar,
+  PLAYER_KEYS,
   usePlayerShortcuts,
   WaitLine,
   PlayedThrough,
@@ -38,51 +63,42 @@ import {
   type PracticePlayer,
   type PracticeView,
 } from '@/widgets/practice-player'
-import { SheetMusic } from '@/widgets/sheet-music'
-import { ModeSwitch } from '@/widgets/mode-switch'
+import { HistoryPill, SheetMusic, type SongHistory } from '@/widgets/sheet-music'
 import { SongPrint } from '@/widgets/song-print'
 import { PianoHands } from '@/widgets/piano-hands'
 import { PlayerPlayback } from '@/widgets/player-settings'
-import { ViewSection } from '@/widgets/score-view-menu'
+import { ViewPanel, ViewSection } from '@/widgets/score-view-menu'
 import {
   SettingsExtrasContext,
+  SettingsPanelContext,
   type SettingsExtras,
   type SettingsPageRow,
 } from '@/widgets/player-setup'
 import { useChordKeys } from '../model/use-chord-keys'
-import { PlayerExport } from './PlayerExport'
-import type { ScoreFormat } from '@/features/song-files'
-import { PickView, ViewMenu } from './PickView'
+import { PlayerExport, usePlayerFiles } from './PlayerExport'
+import { useExportItems, type ScoreFormat } from '@/features/song-files'
+import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
 import type { ScoreAnnotation } from '@/shared/lib/notation'
 
-/** A walk or a progression: one section, named nowhere. */
 const NO_HEADINGS: readonly string[] = []
-/** A walk or a progression: the piano's staves alone. */
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []
-/** A walk or a progression: no acts of its own. */
-const NO_ACTS: readonly MenuAction[] = []
-/** A walk or a progression: no tools of its own. */
 const NO_ACTS_MORE: readonly MenuAction[] = []
-/** A walk or a progression: no pages of its own in the Settings. */
 const NO_PAGES: readonly SettingsPageRow[] = []
 
-/** Where the keys' window stands until moved: over the transport at the screen's foot. */
-const PLAYER_FOOT = 'calc(env(safe-area-inset-bottom) + 5.5rem + var(--status-room, 0px))'
+const RAIL: readonly { readonly panel: Exclude<PlayerPanel, 'none'>; readonly icon: LucideIcon }[] =
+  [
+    { panel: 'versions', icon: Layers },
+    { panel: 'view', icon: ViewIcon },
+    { panel: 'audio', icon: Volume2 },
+  ]
 
-/**
- * The Player's screen over any Performance (Flowkey's shape, ADR 0061): its bar (`ScoreBar`, ADR
- * 0115, R29: Close, the title and Edit; Piano keys, MIDI and the one gear, the Player's Settings with the
- * music's acts, Flat's one menu; its tools, ADR 0108: the View,
- * named by the view shown, then the music's own tools, a piece's Transpose and Simplify, ADR 0105);
- * the music under its title (ADR 0114) as the View
- * shows it (ADR 0108: the sheet music, Chords over lyrics, Diagrams or the Grid), Wait mode's line,
- * the transport under it (the loop, Restart, ‹ ▶ ›, Pace and the metronome, R36), the
- * count-in's beat large over it all while Listen counts in (ADR 0105), and the keys a window over the
- * music's foot, moved and sized by the learner (loop round 24); the computer's keys
- * drive it (`usePlayerShortcuts`). Settings' Print puts the music as the View shows it in print
- * (`SongPrint`, ADR 0107).
- */
+const KEYS_PX: Readonly<Record<'phone' | 'side' | 'laptop', number>> = {
+  phone: 164,
+  side: 96,
+  laptop: 217,
+}
+
 export function PlayerLayout({
   title,
   about,
@@ -94,73 +110,61 @@ export function PlayerLayout({
   performance,
   headings = NO_HEADINGS,
   setup,
+  versions,
   pages: musicPages = NO_PAGES,
   onEdit,
   piano = true,
   staves = NO_STAVES,
-  recording,
-  more = NO_ACTS,
+  recordings,
+  record,
   score,
   share,
-  status,
   display,
+  parts,
   playback,
+  audio,
   moreActs = NO_ACTS_MORE,
   annotations,
   annotating,
   bestBefore = null,
+  version,
+  transpose,
+  history,
+  panel,
+  onPanel,
 }: {
-  /** A song's best Wait pass before the one just finished, said beside its score; none elsewhere. */
+  panel: PlayerPanel
+  onPanel(panel: PlayerPanel): void
+  version?: string | undefined
+  transpose?: BandTranspose | undefined
+  history?: SongHistory | null
   bestBefore?: number | null
-  /** The learner's typed marks, written on the score (R29 B8); none for a walk. */
   annotations?: readonly ScoreAnnotation[] | undefined
-  /** The Annotate bar over the score while it is on (R29 B8). */
   annotating?: ReactNode
-  /** The music's own acts in the foot's More (R31-P): a piece's Annotate. */
   moreActs?: readonly MenuAction[]
-  /** The music's own on the Settings' Playback page (R31-P): a score's Swing. */
   playback?: ReactNode
-  /**
-   * Whether the sheet writes the piano's staves: not for a song that hides them, a lead sheet (ADR
-   * 0114). The keys and what plays are the same.
-   */
+  audio?: ReactNode
   piano?: boolean
-  /** The piece's single staves, top down, each printed and switched in the View by its name (ADR 0097). */
   staves?: readonly { readonly name?: StaffName }[]
-  /**
-   * The piece's recording: the Sound offers its volume (ADR 0105), Export… its MIDI time aligned to it
-   * (ADR 0107).
-   */
-  recording?: Recording | undefined
+  recordings?: { readonly count: number; readonly onSelect: () => void } | undefined
+  record: BandRecord
   title: string
-  /** What the Settings' head says of the music before its tempo: its key and its time ("G major", "3/4"). */
   about?: readonly string[] | undefined
-  /** Printed under the title on the sheet (ADR 0114): a piece's subtitle, composer, lyricist, arranger. */
   credits?: ScoreHeader | undefined
-  /** The score's staff size and the most bars a line holds (ADR 0114): a piece's. */
   layout?: PieceLayout | undefined
   onClose: () => void
   view: PracticeView
   player: PracticePlayer
   performance: Performance
-  /** Each section's name, by section: shown at its first bar; none for music with one section. */
   headings?: readonly string[]
-  /** The Settings: its gear, in the bar, and the sheet it opens (`SettingsSheet`). */
   setup: ReactNode
-  /** The music's own pages of the Settings: a piece's Transpose and Version; none for a walk. */
+  versions?: ReactNode
   pages?: readonly SettingsPageRow[]
-  /** The bar's Play · Edit (loop round 61): a piece's own, none for a walk. */
   onEdit?: (() => void) | undefined
-  /** The music's own acts in Settings, before Print: a piece's Song information and Sections (ADR 0107). */
-  more?: readonly MenuAction[] | undefined
-  /** Export…'s MusicXML: a piece's music as written (ADR 0107). */
   score?: ((format?: ScoreFormat) => void) | undefined
-  /** Share link: a piece's, as its page shares it; its own act, never Export's row (R31-S). */
   share?: { readonly onSelect: () => void } | undefined
-  /** What the screen says beside Wait mode's line, only while it says something: what a piece's Share said. */
-  status?: ReactNode
-  /** Display's own choices after the View's: a single-staff song's Clef (R29 B7). */
   display?: ReactNode
+  parts?: ReactNode
 }) {
   const { t } = useTranslation(['player', 'songs', 'settings', 'music', 'common'])
   const { practice } = player
@@ -169,25 +173,19 @@ export function PlayerLayout({
   const { hidden } = player
   const sheetView = useMemo(() => ({ ...scoreView, hidden }), [scoreView, hidden])
   const names = useStaffNames(staves)
-  // The view saved, where the music can show it, else the one it falls back to (ADR 0108).
   const needs = useMemo(() => viewNeeds(performance), [performance])
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const shown = shownView(scoreView.music, needs)
-  // The hands button where the music has both hands: none for a one-hand line (R29).
   const twoHands = useMemo(() => {
     const hands = new Set(performance.notes.map((note) => note.hand))
     return hands.has('rh') && hands.has('lh')
   }, [performance])
-  // With no hands button, a hand chosen before (a song edited down to one) is forgotten: both play.
   const { hands: chosenHands } = view
   const { setHands } = player
   useEffect(() => {
     if (!twoHands && chosenHands !== 'both') setHands('both')
   }, [twoHands, chosenHands, setHands])
   usePlayerShortcuts(player, view, onClose)
-  // The Hands sheet (R36), from the foot bar's Hands.
-  const [handsOpen, setHandsOpen] = useState(false)
-  // Played through (the board's PlayerDone): opened as a Wait pass reaches the song's end.
   const finished = player.feedback?.kind === 'finished' ? player.feedback : null
   const isFinished = finished !== null
   const [doneOpen, setDoneOpen] = useState(false)
@@ -199,19 +197,15 @@ export function PlayerLayout({
   const days = useProgress(selectDays)
   const today = useToday()
   const daysInARow = useMemo(() => streak(days, today), [days, today])
-  const { connection } = useMidiConnection()
-  // The keys play at a tap; the hands at the keys are watched (R36).
-  const playable = isMidiConnected(connection) || (player.keys && !scoreView.hands)
-  // Print (ADR 0107): the music printed as the View shows it, while its render stands.
   const [printing, setPrinting] = useState(false)
   const [exporting, setExporting] = useState(false)
   const settingsStore = useSettingsStoreApi()
   const playing = practice.state.playing
-  // The Settings' head's ··· (its canvas): the music's acts only, in parts: the song's, practice's,
-  // the tools, sharing. Every setting is the gear's; Share link is the head's own button.
+  const laptop = useMediaQuery(LAPTOP)
+  const side = useMediaQuery(LANDSCAPE_PHONE)
+  const keysPx = KEYS_PX[laptop ? 'laptop' : side ? 'side' : 'phone']
   const moreMenu: MenuAction[] = (
     [
-      ...more.map((act) => ({ ...act, group: 'song' })),
       ...moreActs.map((act) => ({ ...act, group: 'practice' })),
       {
         key: 'print',
@@ -229,8 +223,45 @@ export function PlayerLayout({
       },
     ] satisfies MenuAction[]
   ).map((act): MenuAction => ({ ...act, unnamed: true }))
-  // The Player's one Settings (R29, Flat's one menu): how the Player works, then the acts on this
-  // music: its own (a piece's Sections and Song information), Export… and Print.
+  const files = usePlayerFiles({
+    music: { performance, title, tempo: player.tempo },
+    staves: names,
+    score,
+  })
+  const exportItems = useExportItems()(files)
+  const bandActs: MenuItem[] = (
+    [
+      ...(recordings
+        ? [
+            {
+              key: 'recordings',
+              group: 'song',
+              label: t('band.recordings'),
+              value: String(recordings.count),
+              onSelect: recordings.onSelect,
+            },
+          ]
+        : []),
+      ...(share
+        ? [
+            {
+              key: 'share',
+              group: 'file',
+              label: t('songs:library.shareLink'),
+              onSelect: share.onSelect,
+            },
+          ]
+        : []),
+      {
+        key: 'export',
+        group: 'file',
+        label: t('songs:export.title'),
+        items: exportItems,
+      },
+      { key: 'print', group: 'file', label: t('print'), onSelect: () => setPrinting(true) },
+      ...moreActs.map(({ key, label, onSelect }) => ({ key, label, onSelect, group: 'practice' })),
+    ] satisfies MenuItem[]
+  ).map((act): MenuItem => ({ ...act, unnamed: true }))
   const extras: SettingsExtras = {
     head: (
       <SongHead
@@ -261,281 +292,397 @@ export function PlayerLayout({
         ),
       },
     ],
-    // Its acts are More's (R31-P): the sheet holds how the Player works, never what it does.
     acts: [],
   }
-  // A chord view's keys in Listen: the chord sounding as its diagram draws it (ADR 0108); a pattern
-  // lesson's, each note as it sounds, whatever the view (ADR 0111).
   const chordKeys = useChordKeys(
     performance,
     practice.state,
     shown !== 'sheet' && view.keys !== true,
   )
-  // Where the music stands: the notes awaited, or where Listen stopped.
   const cursorTick = performance.beatGroups[practice.state.beatGroup]?.tick ?? 0
-  // Hidden from the Piano sheet, nothing stands where the keys stood, as on every page.
-  const keys = !player.keys ? null : scoreView.hands ? (
-    // The hands at the keys in the keys' place (R36, flowkey's), edge to edge: watched, never tapped.
-    <PlayerArea area="keys" className="-mx-gutter">
-      <KeysPlace foot={PLAYER_FOOT}>
-        {(height) => (
-          <PianoHands
-            height={height}
-            notes={performance.notes}
-            perSecond={(player.shownTempo * TICKS_PER_BEAT) / 60}
-            now={() => practice.clock?.() ?? cursorTick}
-            playing={practice.clock !== null}
-            held={held}
-            marks={player.marks}
-            wrong={player.wrong}
-            faded={player.practised === 'both' ? null : player.practised === 'rh' ? 'lh' : 'rh'}
-            range={{ low: player.range.from, high: player.range.to }}
-            angle={scoreView.angle}
-            handsShown={scoreView.handsOnKeys}
-            onShowKeys={() => setScoreView(settingsStore, { hands: false })}
-          />
-        )}
-      </KeysPlace>
-    </PlayerArea>
-  ) : (
-    // Edge to edge (R34, Songscription's): the keys reach both sides of the screen.
-    <PlayerArea area="keys" className="-mx-gutter">
-      <LiveKeyboard
-        range={player.range}
-        inView={chordKeys ? chordKeys.inView : player.inView}
-        // Wait mode's chord across both hands is all in sight, the keys narrowing to hold it.
-        fitInView
-        marks={chordKeys?.marks ?? player.marks}
-        wrong={player.wrong}
-        // Keys the pedal alone holds, ringed apart from a hand's (A27): the score's pedal and the keys
-        // it holds while the music sounds; stopped, nothing hangs (R31-P).
-        outlined={chordKeys || !playing ? undefined : player.pedalKeys}
-        onKeyPress={player.tapKey}
-        // Space is Play here: the pedal is the bar's Sustain, or a MIDI keyboard's.
-        spacePedal={false}
-        floating={PLAYER_FOOT}
-      />
+  const keys = !player.keys ? null : (
+    <PlayerArea area="keys" className="-mx-gutter shadow-[0_-1px_0_var(--color-border)]">
+      {scoreView.hands ? (
+        <PianoHands
+          height={keysPx}
+          notes={performance.notes}
+          perSecond={(player.shownTempo * TICKS_PER_BEAT) / 60}
+          now={() => practice.clock?.() ?? cursorTick}
+          playing={practice.clock !== null}
+          held={held}
+          marks={player.marks}
+          wrong={player.wrong}
+          faded={player.practised === 'both' ? null : player.practised === 'rh' ? 'lh' : 'rh'}
+          range={{ low: player.range.from, high: player.range.to }}
+          angle={scoreView.angle}
+          handsShown={scoreView.handsOnKeys}
+          onShowKeys={() => setScoreView(settingsStore, { hands: false })}
+        />
+      ) : (
+        <LiveKeyboard
+          height={keysPx}
+          range={player.range}
+          inView={chordKeys ? chordKeys.inView : player.inView}
+          fitInView
+          marks={chordKeys?.marks ?? player.marks}
+          wrong={player.wrong}
+          outlined={chordKeys || !playing ? undefined : player.pedalKeys}
+          onKeyPress={player.tapKey}
+          spacePedal={false}
+        />
+      )}
     </PlayerArea>
   )
-  return (
-    // While Diagrams plays, the bar and the tools row step aside (ADR 0108).
-    <PlayerScreen aside={shown === 'diagrams' && practice.state.playing} docked>
-      {/* The score's bar, the editor's (ADR 0115, loop round 61): Close; Play · Edit where the
-          editor's stands; the views and Settings at the end, one glass group on a phone, the views'
-          pill beside Settings on a laptop. The title is the score's. The loop is the transport's (ADR
-          0108). */}
-      <ScoreBar
-        lead={<PlayerClose onClose={onClose} />}
-        middle={onEdit ? <ModeSwitch mode="play" onSwitch={onEdit} /> : undefined}
-        actions={
-          <>
-            <div className="max-sm:hidden">
-              <PickView shown={shown} needs={needs} />
-            </div>
-            <div className="flex items-center rounded-pill glass">
-              <div className="sm:hidden">
-                <ViewMenu shown={shown} needs={needs} />
-              </div>
-              {/* MIDI only while a keyboard is connected or connecting (R31-P, R32); it is
-                  connected from Settings › Connect a piano. */}
-              {isMidiConnected(connection) || connection.kind === 'connecting' ? (
-                <MidiButton variant="tool" />
-              ) : null}
-              <SettingsExtrasContext value={extras}>{setup}</SettingsExtrasContext>
-            </div>
-          </>
-        }
-      />
-      <PlayerArea area="sheet" className="relative">
-        {annotating}
-        {shown === 'sheet' ? (
-          <SheetMusic
-            view={sheetView}
-            piano={piano}
-            staffNames={names}
-            title={title}
-            credits={credits}
-            layout={layout}
-            // The pedal as it plays (A27): its Ped. marks the ones heard, lit as they pass.
-            performance={player.performance}
-            headings={headings}
-            current={practice.state.beatGroup}
-            loop={player.loop}
-            fingers={player.fingers}
-            names={player.names}
-            positions={player.positions}
-            muted={player.muted}
-            onJump={practice.jumpToBeatGroup}
-            playing={practice.state.playing}
-            onLoopChange={player.setLoop}
-            annotations={annotations}
+  const openShortcuts = useOpenShortcuts()
+  const [searching, setSearching] = useState(false)
+  const [popped, setPopped] = useState<Popped | null>(null)
+  useShortcuts(t('shortcuts.panels'), [
+    { label: t('rail.search'), combo: { code: 'KeyK', mod: true }, run: () => setSearching(true) },
+  ])
+  const acts = [
+    {
+      id: 'play',
+      label: t('shortcuts.playStop'),
+      icon: Play,
+      keys: 'Space',
+      run: playing ? practice.stop : practice.play,
+    },
+    { id: 'loop', label: t('shortcuts.loop'), icon: Repeat, keys: 'R', run: player.toggleLoop },
+    ...(transpose
+      ? [
+          {
+            id: 'transpose',
+            label: t('band.transpose'),
+            icon: ArrowUpDown,
+            run: () => setPopped('transpose'),
+          },
+        ]
+      : []),
+    { id: 'mode', label: t('band.mode'), icon: Hourglass, run: () => setPopped('options') },
+    ...(twoHands
+      ? [{ id: 'hands', label: t('hands'), icon: Hand, run: () => setPopped('options') }]
+      : []),
+  ]
+  const rail = (
+    <Rail
+      label={t('common:panels')}
+      foot={
+        <>
+          <RailButton
+            label={t('rail.search')}
+            icon={Search}
+            tab={false}
+            tip={`${t('rail.search')} · ⌘K`}
+            onClick={() => setSearching(true)}
           />
-        ) : (
-          <ChordView
-            view={shown}
-            title={title}
-            credits={credits}
-            performance={performance}
-            headings={headings}
-            practice={practice}
-            loop={player.loop}
-            onLoopChange={player.setLoop}
-            words={scoreView.lyrics}
-            mode={scoreView.diagrams}
-            pinned={scoreView.pinned}
-            textSize={scoreView.textSize}
+          <RailButton
+            label={t('rail.shortcuts')}
+            icon={Keyboard}
+            tab={false}
+            tip={`${t('rail.shortcuts')} · ?`}
+            onClick={openShortcuts}
           />
+        </>
+      }
+    >
+      {RAIL.map((each) => (
+        <RailButton
+          key={each.panel}
+          label={t(`rail.${each.panel}`)}
+          icon={each.icon}
+          selected={panel === each.panel}
+          onClick={() => onPanel(panel === each.panel ? 'none' : each.panel)}
+        />
+      ))}
+    </Rail>
+  )
+  const phoneMore: PhonePlace[] = [
+    ...(recordings
+      ? [
+          {
+            key: 'recordings',
+            icon: Mic,
+            label: t('band.recordings'),
+            value: String(recordings.count),
+            onSelect: recordings.onSelect,
+            opens: true,
+          },
+        ]
+      : []),
+    ...(history
+      ? [
+          {
+            key: 'history',
+            icon: History,
+            label: t('history.title'),
+            value: history.when,
+            page: undefined,
+            onSelect: history.open,
+          },
+        ]
+      : []),
+    ...moreActs.map((act) => ({
+      key: act.key,
+      icon: act.icon ?? Highlighter,
+      label: act.label,
+      onSelect: act.onSelect,
+    })),
+  ]
+  const viewBody = (
+    <>
+      <ViewPanel
+        view={shown}
+        words={needs.lyrics !== 'words'}
+        reasons={Object.fromEntries(
+          Object.entries(needs).map(([view, need]) => [view, t(`needs.${need}`)]),
         )}
-      </PlayerArea>
-      {/* Wait mode's line and what the screen says: room only while there is something to say,
-          so nothing reserves a band between the music and the keys (R32). Before Play, Wait mode's
-          line is kept for a screen reader, taking no room until it speaks. */}
-      {view.mode !== 'listen' || status ? (
-        <PlayerArea
-          area="status"
-          className={cn(
-            'text-center landscape-phone:max-w-[45vw] landscape-phone:self-center',
-            (player.feedback !== null || Boolean(status)) && 'py-1 landscape-phone:py-0',
-          )}
-        >
-          {view.mode !== 'listen' ? <WaitLine feedback={player.feedback} /> : null}
-          {status}
-        </PlayerArea>
-      ) : null}
-      {keys}
-      {/* The transport floats over the music's foot as the board's (loop 25, PlayerApp): three
-          glass groups, no band or hairline under them, the music scrolling on beneath; on a laptop
-          30 above the window’s foot, as PlayerDesk; on a phone its groups 10 above the home indicator. */}
-      <PlayerArea
-        area="dock"
-        className="mb-[calc(env(safe-area-inset-bottom)+0.25rem)]! w-full narrow-phone:px-1 landscape-phone:mb-1! lg:mb-6!"
-      >
-        <div className="mx-auto w-full max-w-xl lg:w-fit">
-          <PlayerDock
-            practice={practice}
-            loop={
-              <LoopButton
-                bars={
-                  player.loop
-                    ? {
-                        first: barNumber(player.loop.first, pickup),
-                        last: barNumber(player.loop.last, pickup),
-                      }
-                    : null
-                }
-                onToggle={player.toggleLoop}
-              />
-            }
-            pace={
-              <PracticeSheet
-                performance={performance}
-                practice={practice}
-                mode={view.mode}
-                tempo={player.tempo}
-                ownTempo={player.ownTempo}
-                piano={playable}
-                handsAtKeys={player.keys && scoreView.hands}
-                click={player.click}
-                onWait={() => player.setMode('wait')}
-                onPlay={player.listenAt}
-                onTempo={player.setTempo}
-                onClick={player.setClick}
-                loop={
-                  player.loop
-                    ? {
-                        bars: {
-                          first: barNumber(player.loop.first, pickup),
-                          last: barNumber(player.loop.last, pickup),
-                        },
-                        repeats: player.repeats,
-                        between: player.between,
-                        speedUp: player.speedTraining,
-                        onRepeats: player.setRepeats,
-                        onBetween: player.setBetween,
-                        onSpeedUp: player.setSpeedTraining,
-                      }
-                    : null
-                }
-              />
-            }
-            hands={
-              twoHands ? <HandsButton hands={view.hands} onOpen={() => setHandsOpen(true)} /> : null
-            }
-            keyboard={
-              <TransportPiano
-                keys={player.keys}
-                hands={scoreView.hands}
-                onKeys={player.setKeys}
-                onHands={(hands: boolean) => setScoreView(settingsStore, { hands })}
-                stage={{
-                  angle: scoreView.angle,
-                  onAngle: (angle) => setScoreView(settingsStore, { angle }),
-                  handsOnKeys: scoreView.handsOnKeys,
-                  onHandsOnKeys: (handsOnKeys) => setScoreView(settingsStore, { handsOnKeys }),
-                }}
-                range={{
-                  value: scoreView.range,
-                  keys: player.range,
-                  onChange: (range) => setScoreView(settingsStore, { range }),
-                }}
-              />
-            }
+        onPick={(music) => setScoreView(settingsStore, { music })}
+      />
+      {display}
+      {parts}
+    </>
+  )
+  const fold = () => onPanel('none')
+  const panelBody =
+    panel === 'versions' && versions ? (
+      <RailPanel title={t('rail.versions')} onFold={fold}>
+        {versions}
+      </RailPanel>
+    ) : panel === 'versions' ? (
+      <SettingsPanelContext value={{ title: t('rail.versions'), onFold: fold }}>
+        <SettingsExtrasContext value={extras}>{setup}</SettingsExtrasContext>
+      </SettingsPanelContext>
+    ) : panel === 'view' ? (
+      <RailPanel title={t('rail.view')} onFold={fold}>
+        {viewBody}
+      </RailPanel>
+    ) : panel === 'audio' ? (
+      <RailPanel title={t('rail.audio')} onFold={fold}>
+        {audio ?? <PlayerPlayback>{playback}</PlayerPlayback>}
+      </RailPanel>
+    ) : null
+  const bandPlayback: BandPlayback = {
+    playing,
+    onStart: () => practice.jumpToBeatGroup(0),
+    onPlay: playing ? practice.stop : practice.play,
+    speed: player.tempo / player.ownTempo,
+    onSpeed: (speed) => player.setTempo(speedTempo(player.ownTempo, speed)),
+    click: player.click,
+    onClick: player.setClick,
+    loop: player.loop !== null,
+    loopLabel: t(player.loop ? 'band.stopLoop' : 'band.loop'),
+    onLoop: player.toggleLoop,
+    keys: { start: PLAYER_KEYS.start, play: PLAYER_KEYS.play, loop: PLAYER_KEYS.loop },
+  }
+  const paceChoices: readonly BandChoice[] = [
+    {
+      key: 'mode',
+      icon: Hourglass,
+      label: t('band.mode'),
+      options: [
+        {
+          value: 'listen',
+          label: t('band.listen'),
+          chosen: view.mode === 'listen',
+          pick: () => player.listenAt(player.tempo),
+        },
+        {
+          value: 'wait',
+          label: t('band.wait'),
+          chosen: view.mode !== 'listen',
+          pick: () => player.setMode('wait'),
+        },
+      ],
+    },
+    ...(twoHands
+      ? [
+          {
+            key: 'hands',
+            icon: Hand,
+            label: t('hands'),
+            options: (['both', 'rh', 'lh'] as const).map((hands) => ({
+              value: hands,
+              label: t(`common:hands.${hands}`),
+              chosen: view.hands === hands,
+              pick: () => player.setHands(hands),
+            })),
+          },
+        ]
+      : []),
+  ]
+  const keysShown = player.keys ? (scoreView.hands ? 'hands' : 'keys') : 'off'
+  const onKeysShown = (next: 'hands' | 'keys' | 'off') => {
+    player.setKeys(next !== 'off')
+    if (next !== 'off') setScoreView(settingsStore, { hands: next === 'hands' })
+  }
+  return (
+    <div data-player-screen="" className="flex min-h-0 flex-1 flex-col">
+      {laptop ? (
+        <div className="z-20">
+          <ScoreBand
+            title={title}
+            version={version}
+            acts={bandActs}
+            playback={bandPlayback}
+            practice={paceChoices}
+            transpose={transpose}
+            mode="practice"
+            onPractice={() => undefined}
+            onEdit={onEdit}
+            keysShown={keysShown}
+            onKeysShown={onKeysShown}
+            end={history ? <HistoryPill history={history} /> : null}
+            popped={popped}
+            onPopped={setPopped}
+            record={record}
           />
         </div>
-      </PlayerArea>
-      {finished ? (
-        <PlayedThrough
-          open={doneOpen}
-          onOpenChange={setDoneOpen}
-          pass={finished}
-          pickup={pickup}
-          hands={t(`common:hands.${view.hands}`)}
-          bestBefore={bestBefore}
-          tempo={player.tempo}
-          ownTempo={player.ownTempo}
-          streak={daysInARow}
-          onPractise={(bars) => {
-            // The weakest bars looped at 70 % of the score's tempo, as the song page's next step.
-            player.setLoop(bars)
-            player.setTempo(speedTempo(player.ownTempo, 0.7))
-          }}
-          onLoopBars={player.setLoop}
-          onAgain={practice.play}
-          onTryPlay={() => player.listenAt(player.tempo)}
-        />
-      ) : null}
-      <HandsSheet
-        open={handsOpen}
-        onOpenChange={setHandsOpen}
-        hands={view.hands}
-        onHands={player.setHands}
-      />
-      <CountInBeat count={practice.counting} />
-      <PlayerExport
-        open={exporting}
-        onOpenChange={setExporting}
-        music={{ performance, title, tempo: player.tempo }}
-        recording={recording}
-        staves={names}
-        score={score}
-      />
-      {printing ? (
-        <SongPrint
-          view={shown}
+      ) : (
+        <PhoneScoreBand
           title={title}
-          performance={performance}
-          headings={headings}
-          sheet={{
-            view: sheetView,
-            piano,
-            staffNames: names,
-            fingers: player.fingers,
-            names: player.names,
-            positions: player.positions,
-          }}
-          onDone={() => setPrinting(false)}
+          playback={bandPlayback}
+          practice={paceChoices}
+          audio={audio ?? <PlayerPlayback>{playback}</PlayerPlayback>}
+          transpose={transpose}
+          mode="practice"
+          onPractice={() => undefined}
+          onEdit={onEdit}
+          keysShown={keysShown}
+          onKeysShown={onKeysShown}
+          view={viewBody}
+          places={[
+            {
+              key: 'versions',
+              icon: Layers,
+              label: t('rail.versions'),
+              value: version,
+              page: versions ?? (
+                <SettingsPanelContext value={{ title: t('rail.versions') }}>
+                  <SettingsExtrasContext value={extras}>{setup}</SettingsExtrasContext>
+                </SettingsPanelContext>
+              ),
+            },
+          ]}
+          moreRows={phoneMore}
+          fileActs={bandActs.filter((act) => act.group === 'file')}
+          record={record}
         />
-      ) : null}
-    </PlayerScreen>
+      )}
+      {laptop ? null : history?.layer}
+      <div className="flex min-h-0 flex-1">
+        {laptop ? (
+          <>
+            {rail}
+            {panelBody}
+            <ActSearch open={searching} onOpenChange={setSearching} acts={acts} />
+          </>
+        ) : null}
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:px-6">
+          <PlayerScreen aside={shown === 'diagrams' && practice.state.playing} docked>
+            <PlayerArea area="sheet" className={cn('relative', laptop && '[--float-room:1rem]')}>
+              {annotating}
+              {shown === 'sheet' ? (
+                <SheetMusic
+                  view={sheetView}
+                  piano={piano}
+                  staffNames={names}
+                  title={title}
+                  credits={credits}
+                  layout={layout}
+                  performance={player.performance}
+                  headings={headings}
+                  current={practice.state.beatGroup}
+                  loop={player.loop}
+                  fingers={player.fingers}
+                  names={player.names}
+                  positions={player.positions}
+                  muted={player.muted}
+                  onJump={practice.jumpToBeatGroup}
+                  playing={practice.state.playing}
+                  onLoopChange={player.setLoop}
+                  annotations={scoreView.annotations ? annotations : undefined}
+                />
+              ) : (
+                <ChordView
+                  view={shown}
+                  title={title}
+                  credits={credits}
+                  performance={performance}
+                  headings={headings}
+                  beatGroup={practice.state.beatGroup}
+                  clock={practice.clock}
+                  playing={practice.state.playing}
+                  onJump={practice.jumpToBeatGroup}
+                  loop={player.loop}
+                  onLoopChange={player.setLoop}
+                  words={scoreView.lyrics}
+                  diagramsStrip={scoreView.diagramsStrip}
+                  lyricsStrip={scoreView.lyricsStrip}
+                  pinned={scoreView.pinned}
+                  textSize={scoreView.textSize}
+                />
+              )}
+            </PlayerArea>
+            {view.mode !== 'listen' ? (
+              <PlayerArea
+                area="status"
+                className={cn(
+                  'text-center landscape-phone:max-w-[45vw] landscape-phone:self-center',
+                  player.feedback !== null && 'py-1 landscape-phone:py-0',
+                )}
+              >
+                <WaitLine feedback={player.feedback} />
+              </PlayerArea>
+            ) : null}
+            {keys}
+            {finished ? (
+              <PlayedThrough
+                open={doneOpen}
+                onOpenChange={setDoneOpen}
+                pass={finished}
+                pickup={pickup}
+                hands={t(`common:hands.${view.hands}`)}
+                bestBefore={bestBefore}
+                tempo={player.tempo}
+                ownTempo={player.ownTempo}
+                streak={daysInARow}
+                onPractise={(bars) => {
+                  player.setLoop(bars)
+                  player.setTempo(speedTempo(player.ownTempo, 0.7))
+                }}
+                onLoopBars={player.setLoop}
+                onAgain={practice.play}
+                onTryPlay={() => player.listenAt(player.tempo)}
+              />
+            ) : null}
+            <CountInBeat count={practice.counting} />
+            <PlayerExport
+              open={exporting}
+              onOpenChange={setExporting}
+              files={files}
+              title={title}
+            />
+            {printing ? (
+              <SongPrint
+                view={shown}
+                title={title}
+                performance={performance}
+                headings={headings}
+                tempo={player.tempo}
+                sheet={{
+                  view: sheetView,
+                  piano,
+                  staffNames: names,
+                  fingers: player.fingers,
+                  names: player.names,
+                  positions: player.positions,
+                }}
+                onDone={() => setPrinting(false)}
+              />
+            ) : null}
+          </PlayerScreen>
+        </div>
+      </div>
+    </div>
   )
 }

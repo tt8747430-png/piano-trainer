@@ -1,7 +1,6 @@
 import { Bookmark } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-/** How often an item is saved: a bookmark and its number, said in words. */
 export function SavesCount({ count }: { count: number }) {
   const { t } = useTranslation('songs')
   return (

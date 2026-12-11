@@ -12,21 +12,16 @@ import {
   type TrainerView,
 } from '@/features/trainer'
 
-/** A trainer's screen: the trainer, its level and drill, what a run asks, and its record there. */
 interface TrainerScreen {
   readonly trainer: Trainer
   readonly level: string
-  /** How a drill asks; none for a trainer of one way. */
   readonly drill: Drill | undefined
-  /** What a run asks. */
   readonly asks: Asks
   readonly runKey: ReturnType<typeof runKeyOf>
-  /** Changes whenever what the run asks does: a run starts again under a new one. */
   readonly runId: string
   readonly record: TrainerRecord | undefined
 }
 
-/** A trainer as its URL asks it. */
 export function useTrainerScreen(id: TrainerId, view: TrainerView): TrainerScreen {
   const trainer = trainerOf(id)
   const level = levelOf(trainer, view)
@@ -56,7 +51,6 @@ export function useTrainerScreen(id: TrainerId, view: TrainerView): TrainerScree
     to,
     accidentals,
   ])
-  // A new run under each new ask, or a new number of rounds.
   const runId = [
     level,
     rounds,

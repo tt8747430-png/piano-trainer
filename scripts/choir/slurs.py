@@ -1,5 +1,3 @@
-"""Slurs in the made score: a voice's held syllables slurred from its words, the sheet's own slurs for a voice
-without words of its own (`slur:` in match.txt), and each part's slurs made its voice's in the score."""
 
 import xml.etree.ElementTree as ET
 from bisect import bisect_right
@@ -8,13 +6,10 @@ from fractions import Fraction
 from common import find_voice, staves, voice_of
 from engrave import chord_lengths
 
-# Set per song from its match.txt (`slurs-as-musescore`): a rule one song needed stays that song's alone.
 ENDS_FIRST = False
 
 
 def add_slur(first, last, length, dashed=False):
-    """A slur from one chord to another `length` (whole notes) later: MuseScore writes its start in the first and
-    its end in the last; `dashed` draws it broken, dashed or as the line type it names ('1' dotted, men's 24)."""
     for c, kind, frac in ((first, 'next', length), (last, 'prev', -length)):
         sp = ET.Element('Spanner', type='Slur')
         if kind == 'next':
@@ -23,8 +18,6 @@ def add_slur(first, last, length, dashed=False):
                 ET.SubElement(slur, 'lineType').text = dashed if isinstance(dashed, str) else '2'
         loc = ET.SubElement(ET.SubElement(sp, kind), 'location')
         ET.SubElement(loc, 'fractions').text = f'{frac.numerator}/{frac.denominator}'
-        # with `slurs-as-musescore`, a chord that ends one slur and starts another holds the end first: written
-        # after the start, MuseScore tied the start to the earlier slur's end (men's "Îngeri mii", bar 12)
         if not ENDS_FIRST:
             c.insert(0, sp)
             continue
@@ -33,7 +26,6 @@ def add_slur(first, last, length, dashed=False):
 
 
 def bar_lengths(staff):
-    """Each measure's length in whole notes: its own (`len`, a pickup or split bar) or its time signature's."""
     out, sig = [], Fraction(1)
     for m in staff.findall('Measure'):
         ts = m.find('.//TimeSig')
@@ -44,9 +36,6 @@ def bar_lengths(staff):
 
 
 def plain_slurs(staff):
-    """Every slur's ends as a length from its start alone: MuseScore writes a slur across a barline as measures and a
-    fraction (`1` and `-7/8`), which every reader here takes as a plain length (songs 58, 75, 90 got reversed slurs
-    in their parts)."""
     lengths = bar_lengths(staff)
     starts = [sum(lengths[:k], Fraction(0)) for k in range(len(lengths) + 1)]
     for voice in range(4):
@@ -64,9 +53,6 @@ def plain_slurs(staff):
 
 
 def measured_slurs(staff):
-    """Every slur that crosses a barline written as MuseScore writes it, measures and a fraction (the inverse of
-    `plain_slurs`): read as a plain length longer than a bar, MuseScore paired a voice's slurs of equal length by the
-    wrong ends (men's "Îngeri mii": bar 9's start with bar 18's end, bar 15's with bar 12's)."""
     lengths = bar_lengths(staff)
     starts = [sum(lengths[:k], Fraction(0)) for k in range(len(lengths))]
     for voice in range(4):
@@ -89,8 +75,6 @@ def measured_slurs(staff):
 
 
 def staff_events(staff, voice):
-    """A voice's chords and rests through the staff, each with its start (whole notes from the beginning) and its
-    bar's index."""
     out, t = [], Fraction(0)
     for k, (m, bar) in enumerate(zip(staff.findall('Measure'), bar_lengths(staff))):
         tv = t
@@ -108,20 +92,12 @@ def tied_on(chord):
 
 
 def onsets_of(staff, voice):
-    """The moments a voice of a staff starts a syllable, and the bars it has words in."""
     ev = staff_events(staff, voice)
     return ({t for el, t, k in ev if el.tag == 'Chord' and el.find('Lyrics') is not None},
             {k for el, t, k in ev if el.tag == 'Chord' and el.find('Lyrics') is not None})
 
 
 def melisma_slurs(staff, voices, held, fallback=None, through=False):
-    """Slurs where a syllable is sung across several notes, as vocal music is engraved: a note that starts no
-    syllable and is not tied on is slurred, with the notes before it, to the note that began its syllable.
-
-    Each voice, bar by bar, sings the words under it: its own where it has them, else its staff's first voice's,
-    else (fallback: the top staff's onsets and worded bars) those printed above, but only where it moves with them
-    (every syllable there falls on one of its notes or in one of its rests). In a bar with none of these the file's
-    own slurs stay; elsewhere they give way."""
     events = {v: staff_events(staff, v) for v in voices}
     onsets = {v: onsets_of(staff, v)[0] for v in voices}
     worded = {v: onsets_of(staff, v)[1] for v in voices}
@@ -174,8 +150,6 @@ def melisma_slurs(staff, voices, held, fallback=None, through=False):
             if tied_on(el):
                 continue
             if through and run and id(el) in held and el.find('Lyrics') is None:
-                # `melisma-through`: a syllable held on through bars that strike none (men's "Îngeri mii": "Glo"
-                # over bars 9-12)
                 run.append((el, t))
                 continue
             got = source(v, k)
@@ -185,12 +159,9 @@ def melisma_slurs(staff, voices, held, fallback=None, through=False):
                 continue
             src, how = got
             if how != 'own':
-                # A voice singing words printed under another: its slurs are copied from the sheet (slur:), as an
-                # engraver places them by ear; none are guessed.
                 close()
                 run = []
                 continue
-            # Under its own words a note joins a melisma only where the words hold a syllable onto it.
             starts = el.find('Lyrics') is not None
             if starts:
                 close()
@@ -204,7 +175,6 @@ def melisma_slurs(staff, voices, held, fallback=None, through=False):
 
 
 def drop_slurs(staffs, bars):
-    """No slur starting in these measures (by index), in any voice: the sheet draws none there."""
     for st in staffs:
         for v in range(4):
             for el, t, k in staff_events(st, v):
@@ -222,8 +192,6 @@ def drop_slurs(staffs, bars):
 
 
 def slur_pairs(staff, voice, dashed=False):
-    """A voice's slurs as (start, end) moments; with `dashed`, (start, end, its broken line's type or None): dotted
-    as well as dashed (men's 24, bar 14), a slur that holds in some verses only."""
     out = []
     for el, t, k in staff_events(staff, voice):
         for sp in el.findall("Spanner[@type='Slur']"):
@@ -236,7 +204,6 @@ def slur_pairs(staff, voice, dashed=False):
 
 
 def copy_slurs(part_staff, pairs):
-    """A part's slurs made the main score's for its voice: (start, end, dashed) moments."""
     ev = staff_events(part_staff, 0)
     for el, t, k in ev:
         for sp in el.findall("Spanner[@type='Slur']"):
@@ -248,8 +215,6 @@ def copy_slurs(part_staff, pairs):
 
 
 def one_slur_each(staff, voices=(0,)):
-    """A slur drawn twice over the same notes (the sheet's and a held syllable's, or a part's own and the same one
-    from the voice it sings in unison with: songs 56, 67, 90) kept once."""
     for voice in voices:
         one_voice_slurs(staff, voice)
 
@@ -268,7 +233,6 @@ def one_voice_slurs(staff, voice):
                 continue
             if to in seen:
                 el.remove(sp)
-                # its end: the first chord after, ending a slur at the same distance back
                 back = tuple((tag, text[1:] if text.startswith('-') else text if text == '0' else f'-{text}')
                              for tag, text in to)
                 for stop in events[i + 1:]:
@@ -280,7 +244,6 @@ def one_voice_slurs(staff, voice):
 
 
 def slurs_mscx(score, spec, info, nums):
-    """The sheet's slurs for voices without words of their own."""
     staffs = staves(score)
     starts, t = {}, Fraction(0)
     for bar, n in zip(bar_lengths(staffs[0]), nums):
@@ -296,8 +259,6 @@ def slurs_mscx(score, spec, info, nums):
             raise SystemExit(f'slur {name} {b1}+{a1}: no note there')
         own = next((sp for sp in at[t0].findall("Spanner[@type='Slur']") if sp.find('next') is not None), None)
         if own is not None:
-            # the file's own slur starts there (a song that keeps the file's slurs: 48, 50): the same one stays, a
-            # shorter or longer one gives way to the sheet's (song 59, the basses' bar 14)
             if Fraction(own.findtext('next/location/fractions') or '0') == t1 - t0:
                 continue
             end = t0 + Fraction(own.findtext('next/location/fractions') or '0')

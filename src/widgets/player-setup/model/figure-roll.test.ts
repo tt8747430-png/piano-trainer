@@ -19,7 +19,6 @@ describe('figureRoll (ADR 0115)', () => {
       new Set(figureRoll(hand, figure).map((note) => note.start))
     const ids = Object.keys(RIGHT_FIGURES) as (keyof typeof RIGHT_FIGURES)[]
     const counts = ids.map((id) => starts('rh', RIGHT_FIGURES[id].figure).size)
-    // The figures differ in their rhythm: not all of them start their notes alike.
     expect(new Set(counts).size).toBeGreaterThan(1)
   })
 })

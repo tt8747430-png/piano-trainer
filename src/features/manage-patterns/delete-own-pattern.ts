@@ -1,16 +1,11 @@
 import type { OwnPattern, OwnPatternId, PatternsStore } from '@/entities/pattern'
 
-/** What a delete took, to put back as it was: the pattern, its place among the learner's, its star. */
 export interface DeletedPattern {
   readonly pattern: OwnPattern
   readonly at: number
   readonly favourite: boolean
 }
 
-/**
- * Deletes the learner's pattern and its star, and returns what it took for its Undo (R38); its
- * number is never given again.
- */
 export function deleteOwnPattern(store: PatternsStore, id: OwnPatternId): DeletedPattern | null {
   const { own, favourites } = store.getState()
   const at = own.findIndex((pattern) => pattern.id === id)
@@ -23,7 +18,6 @@ export function deleteOwnPattern(store: PatternsStore, id: OwnPatternId): Delete
   return { pattern, at, favourite: favourites.includes(id) }
 }
 
-/** Puts a deleted pattern back in its place, with its star: the delete's Undo. */
 export function restoreOwnPattern(store: PatternsStore, deleted: DeletedPattern): void {
   const { pattern, at, favourite } = deleted
   store.setState((state) =>

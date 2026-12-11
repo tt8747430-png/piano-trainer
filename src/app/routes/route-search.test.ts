@@ -12,7 +12,6 @@ import { CHROMATIC_DEFAULTS, EDIT_DEFAULTS, PLAYER_DEFAULTS, WALK_DEFAULTS } fro
 import { CHORD_FINDER_DEFAULTS } from './tool-search'
 import { FOLDER_DEFAULTS, SONGS_HOME_DEFAULTS } from './songs-search'
 
-/** What a route reads from a URL, however it was typed, kept or edited. */
 async function searchAt(url: string) {
   const router = testRouter(url)
   await router.load()
@@ -85,14 +84,11 @@ describe('search params', () => {
       hands: 'both',
       step: 'chords:sev',
     })
-    // A voicing the chord cannot take is read as close: a triad has no drop 2.
     expect(await searchAt('/practice/chords?size=5&voicing=drop2')).toMatchObject({
       voicing: 'close',
     })
-    // From five notes a chord is in root position or has its right hand from the 7th (ADR 0046).
     expect(await searchAt('/practice/chords?size=9&inversion=3')).toMatchObject({ inversion: 3 })
     expect(await searchAt('/practice/chords?size=9&inversion=2')).toMatchObject({ inversion: 0 })
-    // The chord's colour notes round-trip as a symbol writes them (A33).
     expect(await searchAt('/practice/chords?size=13&seventh=minor&colour=b9,%2311')).toMatchObject({
       size: 13,
       colour: 'b9,#11',
@@ -101,7 +97,6 @@ describe('search params', () => {
       triad: 'min',
       colour: '9',
     })
-    // A key, from Harmony's or Progressions' chords: the colour notes follow the chord's degree.
     expect(await searchAt('/practice/chords?root=D&triad=min&size=7&key=C')).toMatchObject({
       root: 'D',
       key: 'C',
@@ -236,7 +231,6 @@ describe('search params', () => {
   it('keep a root and a key as written, a key no signature writes respelled', async () => {
     expect(await searchAt('/practice/chords?root=A%23')).toMatchObject({ root: 'A#' })
     expect(await searchAt('/practice/chords?root=Db&triad=min')).toMatchObject({ root: 'Db' })
-    // The Player keeps how far it moves a song, and the two Transpose switches when off (R29 T).
     expect(await searchAt('/play/bz5?transpose=-1&tkey=false&tchords=false')).toMatchObject({
       transpose: -1,
       tkey: false,

@@ -4,10 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import type { GuidePart } from '../model/guide'
 
-/**
- * A part of the User guide (the board's GUIDEB): a card whose head, its title in 17 semibold with the
- * chevron at the far edge, opens or closes it; open, its steps as plain paragraphs.
- */
 export function GuideSection({
   part,
   open,

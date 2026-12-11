@@ -19,7 +19,6 @@ import { AddRow, DocText, DraftGate, RowGroups, type RowOrder } from '@/widgets/
 import { rowKey, withOrder } from '../model/journey-order'
 import { useStepTitle } from '../model/use-step-title'
 
-/** A chapter's heading, renamed in place, and its menu: Remove chapter, at once with Undo. Dragged by its handle. */
 function ChapterHead({
   chapter,
   at,
@@ -78,12 +77,6 @@ function ChapterHead({
   )
 }
 
-/**
- * The level as one document in one language (round 21), in place on the Lessons: its title and
- * goal written where they show; each chapter's heading renamed in place, its ⋯ Remove chapter
- * (with Undo); its steps rows dragged into order within the chapter or onto another, each row's
- * menu Remove (with Undo); Add lesson at a chapter's end, Add chapter at the level's.
- */
 function LevelDocument({
   initial,
   locale,
@@ -93,7 +86,6 @@ function LevelDocument({
   initial: Journey
   locale: Locale
   onChange: (journey: Journey) => void
-  /** Makes a lesson of this name in the chapter; resolves once it is opened, false where it was not made. */
   onAddLesson: (journey: Journey, chapterId: string, name: string) => Promise<boolean>
 }) {
   const { t } = useTranslation('learn')
@@ -101,7 +93,6 @@ function LevelDocument({
   const stepTitle = useStepTitle()
   const words = i18n.getFixedT(locale, 'learn')
   const [journey, setJourney] = useState(initial)
-  // The level as last changed: what an Undo puts a chapter back into, whatever came after it.
   const latest = useRef(initial)
   const change = (next: Journey) => {
     latest.current = next
@@ -130,7 +121,6 @@ function LevelDocument({
       link: <Link to="/lessons/$lessonId/edit" params={{ lessonId: step.lessonId }} />,
     }
   }
-  // Its lessons leave the level, the lessons kept: a loss Undo takes back, so it asks nothing.
   const removeChapter = (chapter: Chapter, name: string) => {
     const at = journey.chapters.indexOf(chapter)
     chapters(journey.chapters.filter((each) => each !== chapter))
@@ -215,19 +205,11 @@ function LevelDocument({
   )
 }
 
-/**
- * A level in Edit mode (R29 B4, content as data ADR 0116), in place on its page: the
- * level's draft as one document, in the app's language; a new lesson
- * made on the server unpublished and opened in the lesson editor. Its bar (`bar`) carries, as the
- * board's EDITR: Publish (one tap, a word that reads Published until the next change) before the
- * page's Done; until the draft opens, why not.
- */
 export function LevelEditor({
   journey,
   bar,
 }: {
   journey: Journey
-  /** The page's bar, given the draft's status and actions for its end. */
   bar: (actions: ReactNode) => ReactNode
 }) {
   const { t } = useTranslation(['learn', 'editor', 'common'])
@@ -235,7 +217,6 @@ export function LevelEditor({
   const draft = useJourneyDraft(journey)
   const addLesson = useAddLesson()
   const navigate = useNavigate()
-  // The last change, where the document opens again: kept as it was written.
   const [written, setWritten] = useState<{ opened: number; journey: Journey } | null>(null)
   const { load } = draft
   const save = (next: Journey) => {

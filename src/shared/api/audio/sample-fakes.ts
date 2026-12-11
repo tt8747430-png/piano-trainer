@@ -1,11 +1,6 @@
 import { createSampleLoader, type SampleLoader } from './sample-loader'
 import type { SampleManifest } from './sample-manifest'
 
-/**
- * Test doubles for the recorded instruments: an audio context with just enough to see what a sampler
- * builds, and a loader whose every file decodes to a buffer named by its URL.
- */
-/** A decoded second of silence that knows the URL it was decoded from. */
 class NamedBuffer implements AudioBuffer {
   readonly length = 44_100
   readonly numberOfChannels = 1
@@ -23,7 +18,6 @@ class NamedBuffer implements AudioBuffer {
   copyToChannel(): void {}
 }
 
-/** A buffer source as the fake context records it. */
 interface FakeSource {
   buffer: AudioBuffer | null
   playbackRate: { value: number }
@@ -32,7 +26,6 @@ interface FakeSource {
   onended: (() => void) | null
 }
 
-/** A gain as the fake context records it: its level and each target set on it. */
 interface FakeGain {
   value: number
   targets: { value: number; at: number; constant: number }[]
@@ -92,13 +85,11 @@ export class SamplerContext {
   }
 }
 
-/** The URL a fake buffer was decoded from. */
 export const sampleNameOf = (buffer: AudioBuffer | null | undefined) =>
   buffer instanceof NamedBuffer ? buffer.name : undefined
 
 const ROOTS = Array.from({ length: 30 }, (_, index) => 21 + index * 3)
 
-/** A pitched set of 30 roots every minor third from A0, in `layers` (bounded as the grand's). */
 export function pitchedSet(instrument: string, layers: readonly string[]): SampleManifest {
   return {
     instrument,
@@ -114,7 +105,6 @@ export function pitchedSet(instrument: string, layers: readonly string[]): Sampl
   }
 }
 
-/** A kit with every piece named, in a normal and an accented layer. */
 export function kitSet(pieces: readonly string[]): SampleManifest {
   return {
     instrument: 'drums',
@@ -136,7 +126,6 @@ export function kitSet(pieces: readonly string[]): SampleManifest {
   }
 }
 
-/** A loader over `manifests` by folder; every file it lists decodes, any other cannot be had. */
 export function loaderOver(
   context: SamplerContext,
   manifests: Readonly<Record<string, SampleManifest>>,

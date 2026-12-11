@@ -2,20 +2,13 @@ import { useTranslation } from 'react-i18next'
 import { barNumber, printedSymbol } from '@/shared/lib/music'
 import type { SectionLessons } from '../model/section-lessons'
 
-/**
- * A section's head, as the Section board draws it, on the paper (never the page's own subject in a
- * card): how many times its chords go round, large (`2×`), beside the section's name and bars over its chords (one round's where it is a run played round;
- * else its chords in the order they first sound).
- */
 export function SectionCard({
   heading,
   lessons: { bars, chords, rounds, sequences },
   pickup,
 }: {
-  /** The section's name, as the song heads it. */
   heading: string
   lessons: SectionLessons
-  /** Whether the song opens on a pickup: its bars numbered from the first full one. */
   pickup: boolean
 }) {
   const { t } = useTranslation('piece')

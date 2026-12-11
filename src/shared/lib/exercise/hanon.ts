@@ -12,16 +12,11 @@ import {
 } from './line'
 import { exercisePerformance } from './performance'
 
-/** Part I of The Virtuoso Pianist: Nos. 1 to 20. */
 export const HANON_NUMBERS = [
   1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20,
 ] as const
 export type HanonNumber = (typeof HANON_NUMBERS)[number]
 
-/**
- * The rhythms Hanon's figures are practised in: even 16ths as printed, dotted (long-short) and
- * reverse dotted (short-long), each pair still filling an 8th so a figure keeps its bar. In 8ths.
- */
 export const HANON_RHYTHMS = ['even', 'dotted', 'reverse'] as const
 export type HanonRhythm = (typeof HANON_RHYTHMS)[number]
 const RHYTHM_LENGTHS: Readonly<Record<HanonRhythm, readonly number[]>> = {
@@ -30,15 +25,9 @@ const RHYTHM_LENGTHS: Readonly<Record<HanonRhythm, readonly number[]>> = {
   reverse: [0.25, 0.75],
 }
 
-/** The book's bar: 2/4, a figure of eight 16ths. */
 const HANON_BEATS = 2
 const HANON_BAR = HANON_BEATS * TICKS_PER_BEAT
 
-/**
- * A run of one figure, carried a degree at a time: its first note's degree above the tonic, how many
- * times it is played (counting down where it is negative), its notes by degree above its first, and
- * each hand's fingers (a digit a note).
- */
 interface Run {
   readonly from: number
   readonly times: number
@@ -55,31 +44,21 @@ const run = (from: number, times: number, steps: readonly number[], rh: string, 
   lh,
 })
 
-/** The notes a hand holds at the end, by degree, and its fingers on them. */
 interface Held {
   readonly degrees: readonly number[]
   readonly fingers: string
 }
 
-/** An exercise: its runs in order, then the last notes each hand holds. */
 interface Hanon {
   readonly runs: readonly Run[]
   readonly end?: Readonly<Record<'rh' | 'lh', Held>>
 }
 
-/** The tonic held at the end, the right hand's thumb and the left's little finger on it. */
 const HOME: Readonly<Record<'rh' | 'lh', Held>> = {
   rh: { degrees: [0], fingers: '1' },
   lh: { degrees: [0], fingers: '5' },
 }
 
-/**
- * Nos. 1 to 20 as G. Schirmer's 1900 edition prints them (public domain): each figure up a degree at a
- * time from C, then its mirror (or its own figure for the way down) a degree at a time from the top,
- * home on C; where the book bends a figure's last notes to turn round or to land, that figure stands
- * by itself. The fingers are the book's, its unprinted ones the hand's position carried on. The left
- * hand plays the right's notes, with its own fingers.
- */
 const HANON: Readonly<Record<HanonNumber, Hanon>> = {
   1: {
     runs: [
@@ -212,7 +191,6 @@ const HANON: Readonly<Record<HanonNumber, Hanon>> = {
       run(23, -14, [0, -2, -5, -7, -5, -6, -5, -7], '54213231', '12453435'),
       run(9, 1, [0, -2, -5, -7, -5, -6, -5, -6], '54213232', '12453434'),
     ],
-    // It ends on a chord: the right hand's 3rd and tonic, the left hand's octave.
     end: { rh: { degrees: [2, 7], fingers: '15' }, lh: { degrees: [0, 7], fingers: '51' } },
   },
 }
@@ -224,11 +202,9 @@ const toFingers = (digits: string): Finger[] =>
     throw new RangeError(`${digit} is not a finger`)
   })
 
-/** Each figure's first degree, in the order played. */
 const figureStarts = ({ from, times }: Run): number[] =>
   Array.from({ length: Math.abs(times) }, (_, i) => from + i * Math.sign(times))
 
-/** The octaves an exercise's right hand spans from its tonic, rounded up. */
 function spanOctaves(hanon: Hanon): number {
   const top = Math.max(
     ...hanon.runs.flatMap((each) =>
@@ -238,19 +214,12 @@ function spanOctaves(hanon: Hanon): number {
   return Math.ceil((top + 1) / 7)
 }
 
-/** An exercise's figures' notes by degree in the order played, before the last notes. */
 export function hanonDegrees(number: HanonNumber): number[] {
   return HANON[number].runs.flatMap((each) =>
     figureStarts(each).flatMap((start) => each.steps.map((step) => start + step)),
   )
 }
 
-/**
- * Hanon's Nos. 1 to 20 (The Virtuoso Pianist, Part I) in any major key, as the book prints them in
- * C: in 2/4, in 16ths (or dotted, either way round), a figure a bar, both hands on the same notes with their own fingers, the left two
- * octaves below the right so each reads on its own staff; home on the tonic held for a bar (No. 20
- * on a chord).
- */
 export function hanon(choice: {
   readonly root: SpelledNote
   readonly number: HanonNumber

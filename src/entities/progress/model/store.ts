@@ -60,7 +60,6 @@ const isDate = (value: unknown): value is string =>
 const isAnswer = (value: unknown): value is Answer =>
   isRecord(value) && typeof value.correct === 'boolean' && isDate(value.at)
 
-/** The entries of a saved record whose key passes and whose value can be read, as a new record. */
 function kept<K extends string, V>(
   saved: unknown,
   isKey: (key: string) => key is K,
@@ -78,11 +77,9 @@ function kept<K extends string, V>(
 
 const isPieceKey = (key: string): key is string => key !== ''
 
-/** A lesson's step, a journey's or a course's: what a lesson's sections read are kept under. */
 const isLessonStep = (key: string): key is StepId =>
   isStepId(key) && (key.startsWith('lesson:') || key.startsWith('course:'))
 
-/** The sections read, each a place once, in order; nothing where none can be read. */
 function sectionsRead(value: unknown): readonly number[] | undefined {
   if (!Array.isArray(value)) return undefined
   const places = [...new Set(value.filter(isCount))].sort((a, b) => a - b)
@@ -96,13 +93,8 @@ function evidenceOrNothing(value: unknown): readonly Answer[] | undefined {
   return answers.length > 0 ? latestEvidence(answers) : undefined
 }
 
-/** A trainer and its level, and its drill where it has them: `build-scale:major`, `chords:quiz:c-main`. */
 const isRunKey = (key: string): key is RunKey => /^[a-z][a-z0-9-]*(:[a-z0-9-]+){1,2}$/.test(key)
 
-/**
- * What an exercise's tempo is kept under: its id, a number where it has several, and its key
- * (`hanon:5:G`, `five-finger:Ebm`; A41).
- */
 const isTempoKey = (key: string): key is string =>
   /^[a-z][a-z0-9-]*(:[0-9]+)?:[A-G](#|b)?m?$/.test(key)
 
@@ -113,29 +105,20 @@ const isPercent = (value: unknown): value is number => isCount(value) && value <
 
 const isDayKey = (key: string): key is string => /^\d{4}-\d{2}-\d{2}$/.test(key)
 
-/** A day's seconds: a whole number, at most a day's. */
 const isDaySeconds = (value: unknown): value is number => isCount(value) && value <= 86_400
 
-/** A key as the URL writes it (`G`, `Ebm`, `F#m`). */
-/** An exercise's id, as the catalog writes them (`scale-routine`). */
 const isExerciseKey = (key: string): key is string => /^[a-z0-9]+(-[a-z0-9]+)*$/.test(key)
 const isKeyName = (key: string): key is string => /^[A-G](#|b)?m?$/.test(key)
 
-/** What an earned day is kept under: a badge's tier (`streak:2`) or a milestone's id. */
 const isEarnedKey = (key: string): key is string => /^[a-z][a-z-]*(:[1-4])?$/.test(key)
 
 const isFirst = isOneOf<FirstId>(FIRSTS)
 
-/** Of the days kept with a value, the latest `DAYS_KEPT`. */
 function latestDays<V>(record: Partial<Record<string, V>>): Partial<Record<string, V>> {
   const days = Object.keys(record).sort().slice(-DAYS_KEPT)
   return Object.fromEntries(days.map((day) => [day, record[day]]))
 }
 
-/**
- * A record that cannot be read is dropped; one whose numbers contradict each other is raised, never
- * lost: the best to the last.
- */
 function trainerRecord(value: unknown): TrainerRecord | undefined {
   const { runs, last, best, bestStreak } = savedObject<TrainerRecord>(value)
   if (!isCount(runs) || runs < 1 || !isPercent(last) || !isPercent(best) || !isCount(bestStreak))
@@ -143,8 +126,6 @@ function trainerRecord(value: unknown): TrainerRecord | undefined {
   return { runs, last, best: Math.max(best, last), bestStreak }
 }
 
-/**
- * Stored JSON is untrusted: keep what is still valid, drop the rest, never throw. */
 function sanitize(persisted: unknown): ProgressState {
   const saved = savedObject<ProgressState>(persisted)
   const lessons = keptLessons(kept<LessonKey, string>(saved.lessons, isLessonKey, dateOrNothing))
@@ -155,7 +136,6 @@ function sanitize(persisted: unknown): ProgressState {
     trainers: kept(saved.trainers, isRunKey, trainerRecord),
     days: Array.isArray(saved.days) ? keptDays(saved.days) : [],
     lessons,
-    // A chord held short of learning it: never one its lessons have learned.
     read: kept<StepId, readonly number[]>(saved.read, isLessonStep, sectionsRead),
     tempos: kept(saved.tempos, isTempoKey, (value) => (isTempo(value) ? value : undefined)),
     holds: keptHolds(
@@ -197,7 +177,6 @@ function sanitize(persisted: unknown): ProgressState {
   }
 }
 
-/** A run the history can show: a quiz's or a played one, its place, its numbers in range and a real time; else none. */
 function practiceRun(value: unknown): PracticeRun | undefined {
   const saved = savedObject<PracticeRun>(value)
   const { key, accuracy, at } = saved

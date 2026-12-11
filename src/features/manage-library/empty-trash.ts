@@ -4,17 +4,12 @@ import type { TakesStore } from '@/entities/take'
 import { deleteSong } from '@/features/edit-piece'
 import * as edit from './model/layout-edits'
 
-/** The stores a deletion for good reaches: the library, and the learner's songs with their takes. */
 export interface DeletingStores {
   readonly library: LibraryStore
   readonly pieces: PiecesStore
   readonly takes: TakesStore
 }
 
-/**
- * Songs in the Trash deleted for good, asked first (R34): these, or the whole Trash emptied; each with
- * its takes, out of every list and the favourites.
- */
 export function emptyTrash(
   { library, pieces, takes }: DeletingStores,
   catalog: LibraryCatalog,

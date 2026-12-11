@@ -6,7 +6,6 @@ const html = readFileSync('index.html', 'utf8')
 const boot = html.match(/<script id="standalone-boot">([\s\S]*?)<\/script>/)?.[1]
 const viewport = html.match(/<meta\s+name="viewport"\s+content="([^"]*)"/)?.[1]
 
-/** Runs index.html's standalone script as the browser would, as an installed app or in a tab. */
 function runBoot(display: 'standalone' | 'fullscreen' | 'browser') {
   if (!boot || viewport === undefined) throw new Error('index.html has no standalone boot')
   vi.stubGlobal('matchMedia', (query: string) => ({
@@ -48,7 +47,6 @@ describe('the #standalone-boot script in index.html', () => {
   })
 
   it('keeps the keyboard over the page, in a tab and installed alike (Mindscape’s ADR 0002)', () => {
-    // Under resizes-content the layout would shrink with the keyboard and the app lift with it.
     expect(viewport).toContain('interactive-widget=resizes-visual')
     expect(runBoot('standalone')).toContain('interactive-widget=resizes-visual')
   })

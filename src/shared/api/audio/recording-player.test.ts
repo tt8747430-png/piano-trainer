@@ -4,7 +4,6 @@ import { createRecordingPlayer, type RecordingVoice } from './recording-player'
 
 type Change = Parameters<RecordingVoice['play']>[0]
 
-/** A voice the test reads: every play, pause and volume it was told. */
 function fakeVoice() {
   const plays: Change[] = []
   const pauses: number[] = []
@@ -29,7 +28,6 @@ describe('createRecordingPlayer', () => {
   })
   afterEach(() => vi.useRealTimers())
 
-  /** A player over `voices`, its clock moved by `advance`. */
   const player = (voices: Record<string, RecordingVoice | null>) => {
     const voiceFor = vi.fn(async (src: string) => voices[src] ?? null)
     const made = createRecordingPlayer({ now: () => clock, voiceFor })

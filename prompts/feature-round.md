@@ -2,14 +2,14 @@
 
 ## Goal
 
-Turn the owner's feedback (text and screenshots) into finished, merged work that matches the reference apps they point at, for the least usage that gets it right (the owner-way skill's maximum principle).
+Turn the owner's feedback (text and screenshots) into finished, merged work that matches the reference apps they point at, for the least usage that gets it right (the owner-way skill, How work runs: inline by default).
 
 ## Context
 
 - Load the `owner-way` skill and read `CLAUDE.md`.
 - Before touching an area, read its section in the skill's `references/feedback-log.md`, so you don't bring back something the owner already rejected.
 - Read the skill's `references/practices.md` once: test first, root cause before a fix, evidence before claims, impeccable for UI.
-- **Screenshots:** look at each one yourself. Only if an agent will build from them, copy them to `scratchpad/<round>/owner/` with descriptive names and describe each in its brief.
+- **Screenshots:** look at each one yourself. Only if an agent will build from them, copy them to `design/owner/<area>/` with descriptive names and describe each in its brief.
 
 ## Task
 

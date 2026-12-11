@@ -1,10 +1,5 @@
 import { PAGE_TILES, type Tile } from '@/shared/ui'
 
-/**
- * Practice's pages (ADR 0052), each where it is and the tile it wears: the things a page shows on the
- * keys, each holding the tools that work on it (ADR 0052); the Chord finder, any chord played named
- * (ADR 0052); and the training, the Metronome with it (ADR 0052).
- */
 export const PRACTICE_PAGES = {
   chords: { to: '/practice/chords', tile: PAGE_TILES.chords },
   scales: { to: '/practice/scales', tile: PAGE_TILES.scales },
@@ -20,31 +15,19 @@ export const PRACTICE_PAGES = {
 } as const satisfies Readonly<Record<string, { to: string; tile: Tile }>>
 export type PracticePageId = keyof typeof PRACTICE_PAGES
 
-/**
- * Practice's groups, each under its heading (canvas 160): Theory, the pages that explain a thing and
- * practise it where it is explained; Exercises, named for what they train; Tools, the instruments a
- * musician reaches for while doing something else (also in the header's Tools menu), the Chord player
- * first.
- */
 export const PRACTICE_GROUPS = [
   { id: 'theory', pages: ['chords', 'scales', 'intervals', 'progressions', 'accompaniment'] },
   { id: 'exercises', pages: ['exercises'] },
   { id: 'tools', pages: ['chordPlayer', 'metronome', 'tuner', 'chordFinder', 'circleOfFifths'] },
 ] as const satisfies readonly { id: string; pages: readonly PracticePageId[] }[]
 
-/** Every page of Practice, in the order it lists them. */
 export const PRACTICE_PAGE_IDS: readonly PracticePageId[] = PRACTICE_GROUPS.flatMap(
   (group) => group.pages,
 )
 
-/** Whether a word is one of Practice's pages (a page id saved, read back). */
 export const isPracticePageId = (value: unknown): value is PracticePageId =>
   PRACTICE_PAGE_IDS.some((page) => page === value)
 
-/**
- * The Practice page a path is on (R32): its own path or any path under it (a progression's page is
- * Progressions', a drill the Quiz's); null off Practice's pages.
- */
 export function practicePageAt(pathname: string): PracticePageId | null {
   const found = PRACTICE_PAGE_IDS.find((page) => {
     const { to } = PRACTICE_PAGES[page]

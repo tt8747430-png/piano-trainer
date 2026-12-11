@@ -19,7 +19,6 @@ const BEATS: EventPattern = {
   lh: { kind: 'events', events: parseFigure('0/16 L1+L8') },
 }
 
-/** A bar of `beats` beats holding its chords end to end, each `[symbol, beats]`. */
 const bar = (beats: number, ...chords: [string, number][]): ChartBar => ({
   chords: chords.map(([symbol, length]) => ({ ...parseChordSymbol(symbol), beats: length })),
   beats,
@@ -38,11 +37,6 @@ const tuneNote = (
   ...(marks ? { marks } : {}),
 })
 
-/**
- * A beat's pickup, two bars of 4/4, then a section of 3/4 (ticks 216 and 288), under a tune not
- * heard (its notes written silent) that marks a rit. at bar 4; the pedal down at bar 2, changed at
- * bar 3, up at bar 4; a tempo at bar 5.
- */
 const PICKUP_AND_THREE: Performance = arrange(
   {
     key: { tonic: note('C'), minor: false },
@@ -75,7 +69,6 @@ const PICKUP_AND_THREE: Performance = arrange(
   },
 )
 
-/** A 6/8 bar of two chords, a dotted quarter's beat each. */
 const SIX_EIGHT: Performance = arrange(
   {
     key: { tonic: note('C'), minor: false },
@@ -85,7 +78,6 @@ const SIX_EIGHT: Performance = arrange(
   { tonic: note('C'), pattern: BEATS },
 )
 
-/** Two bars of C and G in 4/4, both hands. */
 const TWO: Performance = arrange(
   {
     key: { tonic: note('C'), minor: false },
@@ -97,13 +89,11 @@ const TWO: Performance = arrange(
 
 interface ReadEvent {
   readonly tick: number
-  /** A meta event's type, or a channel event's status. */
   readonly meta?: number
   readonly status?: number
   readonly data: readonly number[]
 }
 
-/** A Standard MIDI File read back: its format, division and each track's events in its ticks. */
 function readMidi(file: Uint8Array) {
   const view = new DataView(file.buffer, file.byteOffset, file.byteLength)
   const text = (from: number, to: number) => String.fromCharCode(...file.slice(from, to))
@@ -143,26 +133,22 @@ function readMidi(file: Uint8Array) {
 
 const nameOf = (track: readonly ReadEvent[]) =>
   new TextDecoder().decode(Uint8Array.from(track.find((e) => e.meta === 0x03)?.data ?? []))
-/** Each time signature: where, its count and unit, and its click in MIDI clocks. */
 const signaturesOf = (track: readonly ReadEvent[]) =>
   track.flatMap((e) =>
     e.meta === 0x58 ? [[e.tick, e.data[0], 2 ** (e.data[1] ?? 0), e.data[2]]] : [],
   )
-/** Each tempo: where, and its microseconds a quarter. */
 const temposOf = (track: readonly ReadEvent[]) =>
   track.flatMap((e) =>
     e.meta === 0x51
       ? [[e.tick, ((e.data[0] ?? 0) << 16) | ((e.data[1] ?? 0) << 8) | (e.data[2] ?? 0)]]
       : [],
   )
-/** Each controller set: where, its channel, the controller and its value. */
 const controlsOf = (track: readonly ReadEvent[]) =>
   track.flatMap((e) =>
     e.status !== undefined && e.status >> 4 === 0xb
       ? [[e.tick, e.status & 0x0f, e.data[0], e.data[1]]]
       : [],
   )
-/** Each key struck and let go, by its channel. */
 function notesOf(track: readonly ReadEvent[]) {
   const held = new Map<number, { on: number; velocity: number }>()
   const notes: { channel: number; key: number; on: number; off: number; velocity: number }[] = []
@@ -179,10 +165,8 @@ function notesOf(track: readonly ReadEvent[]) {
   return notes.sort((a, b) => a.on - b.on || a.key - b.key)
 }
 
-/** A performance's tick as the file's, 480 a quarter. */
 const inFile = (tick: number) => Math.round((tick * 480) / TICKS_PER_BEAT)
 
-/** A part's notes as the file should write them. */
 const expected = (performance: Performance, part: (n: Performance['notes'][number]) => boolean) =>
   performance.notes
     .filter(part)
@@ -194,7 +178,6 @@ const expected = (performance: Performance, part: (n: Performance['notes'][numbe
     }))
     .sort((a, b) => a.on - b.on || a.key - b.key)
 
-/** Each part named as an English screen names it: a staff by its own name, else its place's. */
 const NAMES: PartNames = {
   staff: (place) => (place === 0 ? 'Voice' : `Staff ${place + 1}`),
   rh: 'Right hand',
@@ -223,11 +206,9 @@ describe('performanceMidi', () => {
 
   it('writes the tempo, slowing at the rit. as the Player does and back at a tempo', () => {
     const tempos = temposOf(conductor)
-    // 90 a minute: 666,667 µs a quarter.
     expect(tempos[0]).toEqual([0, 666_667])
     const slowing = tempos.filter(([tick = 0]) => tick >= 216 * 20 && tick < 264 * 20)
     expect(slowing).toHaveLength(16)
-    // Three quarters of 90 two beats on, until a tempo.
     expect(tempos.slice(-2)).toEqual([
       [264 * 20, 888_889],
       [288 * 20, 666_667],
@@ -271,9 +252,7 @@ describe('performanceMidi', () => {
       performanceMidi(SIX_EIGHT, { tempo: 60, title: '6/8', names: NAMES }),
     ).tracks
     expect(signaturesOf(music)).toEqual([[0, 6, 8, 36]])
-    // A dotted quarter a second: a quarter in 666,667 µs.
     expect(temposOf(music)).toEqual([[0, 666_667]])
-    // The second chord a dotted quarter in: 720 of the file's ticks.
     expect(new Set(notesOf(right).map((n) => n.on))).toEqual(new Set([0, 720]))
   })
 
@@ -348,13 +327,11 @@ describe('performanceMidi', () => {
   })
 
   it('starts the music where the recording’s bar 1 is, time aligned to it, every part with it', () => {
-    // Two seconds at 90 a minute: three quarters, 1,440 of the file's ticks.
     const lead = 1440
     const aligned = readMidi(
       performanceMidi(PICKUP_AND_THREE, { tempo: 90, title: 'Ромашки', names: NAMES, lead: 2 }),
     )
     const [music = [], , right = []] = aligned.tracks
-    // What sounds before bar 1 is counted from the file's start: its tempo and first signature.
     expect(signaturesOf(music)).toEqual([
       [0, 1, 4, 24],
       [24 * 20 + lead, 4, 4, 24],

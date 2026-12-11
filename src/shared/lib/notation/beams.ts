@@ -1,30 +1,24 @@
 import {
+  beatsPerBar,
   groupTicks,
   isCompound,
   meterBeats,
   meterOf,
   TICKS_PER_BEAT,
+  timeSignature,
   type Meter,
+  type StemSide,
   type Tick,
   type TimeSignature,
 } from '@/shared/lib/music'
 import type { ScoreEvent } from './types'
 import { ticksOf } from './values'
 
-/** Which of a voice's events (by index) are beamed together, and which make a tuplet. */
 interface BeamPlan {
-  /** Each beam's events, two or more, in order. */
   readonly beams: readonly (readonly number[])[]
-  /** Each tuplet's events, in order. */
   readonly tuplets: readonly (readonly number[])[]
 }
 
-/**
- * The groups a beam of eighths may run over, in ticks from the bar's first beat, in turn (LilyPond's
- * `default-time-signature-settings` and `beatStructure`, ADR 0087, 0114): the half bar in 4/4, the
- * whole bar in 3/4, a half in x/2, 5/4's 3+2 and 6/4's 3+3 quarters, 7/8's 2+2+3 eighths, a dotted
- * quarter in 6/8, 9/8 and 12/8, else the beat.
- */
 function eighthsGroups(time: TimeSignature, meter: Meter): Tick[] {
   const own = meterOf(time.count, time.unit)
   if (!own || isCompound(meter) !== isCompound(own)) return [TICKS_PER_BEAT]
@@ -34,7 +28,6 @@ function eighthsGroups(time: TimeSignature, meter: Meter): Tick[] {
   return time.unit === 4 ? groupTicks(own) : meterBeats(own)
 }
 
-/** Which group a tick from the bar's first beat falls in: the groups in turn, the last repeated. */
 function groupAt(groups: readonly Tick[], tick: Tick): number {
   let start = 0
   let at = 0
@@ -46,7 +39,6 @@ function groupAt(groups: readonly Tick[], tick: Tick): number {
   }
 }
 
-/** Consecutive indices whose `key` agrees, as runs. */
 function runsBy(indices: readonly number[], key: (index: number) => number): number[][] {
   const runs: number[][] = []
   let run: number[] = []
@@ -64,13 +56,6 @@ function runsBy(indices: readonly number[], key: (index: number) => number): num
   return runs
 }
 
-/**
- * A voice's beams and tuplets in a bar, as LilyPond's auto-beaming writes them (ADR 0087): eighths
- * beamed over the meter's groups (`eighthsGroups`), a beam with anything shorter cut at each beat; a
- * rest or a longer note ends a beam; each tuplet one bracket (ADR 0097), its eighths and shorter
- * beamed. `barStart`
- * is where the bar's first beat falls (before a pickup's music).
- */
 export function beamPlan(
   events: readonly ScoreEvent[],
   meter: Meter,
@@ -108,7 +93,27 @@ export function beamPlan(
   }
 }
 
-/** Where a measure's first beat falls: a pickup's before its music, so its notes keep their beats. */
+export const beamGroupAt = (meter: Meter, tick: Tick): number =>
+  groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter), meter), tick)
+
+export function beamedStems(
+  events: readonly ScoreEvent[],
+  beams: readonly (readonly number[])[],
+): readonly ScoreEvent[] {
+  const sides = new Map<number, StemSide>()
+  for (const beam of beams) {
+    const first = beam
+      .map((index) => events[index])
+      .find((event) => event?.kind === 'notes' && event.marks?.stem)
+    const side = first?.kind === 'notes' ? first.marks?.stem : undefined
+    if (side) for (const index of beam) sides.set(index, side)
+  }
+  return events.map((event, index) => {
+    const stem = sides.get(index)
+    return stem && event.kind === 'notes' ? { ...event, marks: { ...event.marks, stem } } : event
+  })
+}
+
 export const barStartOf = (
   measure: { readonly startTick: Tick; readonly ticks: Tick; readonly time: TimeSignature },
   meter: Meter,

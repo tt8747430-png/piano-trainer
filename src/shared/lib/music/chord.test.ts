@@ -56,7 +56,6 @@ describe('the chord types a chord finder lists', () => {
   it('spells the major 11th, the minor 13th and the major 13th', () => {
     expect(names(note('C'), 'maj11')).toEqual(['C', 'E', 'G', 'B', 'D', 'F'])
     expect(names(note('C'), 'm13')).toEqual(['C', 'E♭', 'G', 'B♭', 'D', 'F', 'A'])
-    // Over a major 3rd the 13th leaves its 11th out, as the dominant 13th does.
     expect(names(note('C'), 'maj13')).toEqual(['C', 'E', 'G', 'B', 'D', 'A'])
     expect(names(note('E', -1), 'maj13')).toEqual(['E♭', 'G', 'B♭', 'D', 'F', 'C'])
   })

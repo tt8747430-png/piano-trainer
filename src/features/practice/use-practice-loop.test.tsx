@@ -15,7 +15,6 @@ const CHART: Chart = {
   meter: '4/4',
   sections: [{ lines: [[bar('C'), bar('G')]] }],
 }
-/** A whole-note chord a bar: each bar one beat group. */
 const pattern = (lh: string) =>
   ({
     id: 'whole',
@@ -25,7 +24,6 @@ const pattern = (lh: string) =>
 const perform = (lh: string): Performance =>
   arrange(CHART, { tonic: note('C'), pattern: pattern(lh) })
 
-/** Wait mode round a loop of the first bar alone. */
 const SETUP: PracticeSetup = {
   mode: 'wait',
   hands: 'rh',
@@ -69,7 +67,6 @@ describe('Wait mode round a loop of one beat group', () => {
       .filter((key) => key !== undefined)
     act(() => keys.forEach((key) => result.current.press(key)))
     expect(audio.played).toHaveLength(1)
-    // Played again before it moved on: they answer the same beat group the second time round.
     act(() => keys.forEach((key) => result.current.press(key)))
     act(() => void vi.advanceTimersByTime(200))
     expect(audio.played).toHaveLength(2)
@@ -80,7 +77,6 @@ describe('Wait mode round a loop of one beat group', () => {
   it('plays the other hand round it, bar after bar, where the practised hand rests', () => {
     const { result } = practise(perform(''), { ...SETUP, hands: 'lh' })
     act(() => result.current.play())
-    // Each time round is a whole note, four seconds at 60: three in twelve seconds.
     for (let step = 0; step < 24; step++) {
       act(() => {
         audio.setNow(step * 0.5)

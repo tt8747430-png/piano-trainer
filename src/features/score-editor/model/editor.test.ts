@@ -33,7 +33,6 @@ describe('the editor', () => {
     const twice = run(once, { type: 'delete', back: true })
     expect(shape(staffNotes(twice.draft))).toEqual(['C4@0/1', 'D4@1/1'])
     expect(twice.caret).toBe(2 * B)
-    // On a note, it takes that one and stays.
     const chosen = run(
       written,
       { type: 'place', tick: B, layer: 'staff0' },
@@ -59,7 +58,6 @@ describe('the editor', () => {
         staves: [{ notes: 'r/1' }],
       }),
     )
-    // From the bar given, the chorus's first, wherever the caret is (a key signature on the sheet).
     const chorus = run(
       twoParts,
       { type: 'layer', layer: 'staff0' },
@@ -67,12 +65,10 @@ describe('the editor', () => {
       { type: 'place', tick: 8 * B, layer: 'staff0' },
     )
     expect(chorus.draft.sections.map((section) => section.heading.key)).toEqual([undefined, 'F'])
-    // A B♭ in F, not the A♯ G major would write; a step up from A in F is B♭ too.
     const written = run(chorus, key(70, 0), { type: 'place', tick: 8 * B, layer: 'staff0' })
     expect(shape(staffNotes(written.draft))).toEqual(['B♭4@8/1'])
     const a = run(chorus, key(69, 0), { type: 'place', tick: 8 * B, layer: 'staff0' })
     expect(shape(staffNotes(run(a, { type: 'step', steps: 1 }).draft))).toEqual(['B♭4@8/1'])
-    // Undone, the chorus is in the song's key again.
     expect(run(chorus, { type: 'undo' }).draft.sections[1]?.heading.key).toBeUndefined()
   })
 
@@ -86,14 +82,12 @@ describe('the editor', () => {
         staves: [{ notes: 'r/1' }],
       }),
     )
-    // From the bar given, the chorus's first, wherever the caret is (a time signature on the sheet).
     const chorus = run(twoParts, { type: 'time', bar: 2, time: { meter: '3/4' } })
     expect(chorus.draft.sections.map((section) => section.heading.meter)).toEqual([
       undefined,
       '3/4',
     ])
     expect(lengths(chorus.draft)).toEqual([4, 4, 3, 3])
-    // A bar added in the chorus is a bar of its 3/4; one in the verse, of the song's 4/4.
     const added = run(
       chorus,
       { type: 'place', tick: 8 * B, layer: 'chords' },
@@ -102,7 +96,6 @@ describe('the editor', () => {
       { type: 'bars', edit: 'insert' },
     )
     expect(lengths(added.draft)).toEqual([4, 4, 4, 3, 3, 3])
-    // Undone, the chorus is counted in the song's meter again.
     expect(run(chorus, { type: 'undo' }).draft).toEqual(twoParts.draft)
   })
 
@@ -126,7 +119,6 @@ describe('the editor', () => {
     const under = run(one, { type: 'addStaff', place: 1 })
     expect(under.draft.staves.map((staff) => staff.notes.length)).toEqual([2, 0])
     expect(under.layer).toBe('staff1')
-    // From the staff over it, the caret goes up with the staves under the one taken away.
     const three = run(under, { type: 'addStaff', place: 2 })
     expect(run(three, { type: 'removeStaff', place: 1 }).layer).toBe('staff1')
     expect(run({ ...three, layer: 'staff1' }, { type: 'removeStaff', place: 1 }).layer).toBe(
@@ -279,7 +271,6 @@ describe('the editor', () => {
     ])
     expect(inserted.caret).toBe(2 * B)
     expect(lengths(inserted.draft)).toEqual([4, 4])
-    // Another staff's notes stay where they are.
     const both = run(
       run(start('rh'), key(72, 0)),
       { type: 'layer', layer: 'lh' },
@@ -287,7 +278,6 @@ describe('the editor', () => {
       key(48, 500),
     )
     expect(shape(both.draft.hands.rh)).toEqual(['C5@0/1'])
-    // Pushed past the last bar, the notes get a bar of their own: nothing is lost.
     const full = run(start(), ...[60, 62, 64, 65, 67, 69, 71, 72].map((n, i) => key(n, i * 500)))
     expect(full.caret).toBe(8 * B)
     const grown = run(
@@ -299,7 +289,6 @@ describe('the editor', () => {
     expect(lengths(grown.draft)).toEqual([4, 4, 4])
     expect(shape(staffNotes(grown.draft)).at(-1)).toBe('C5@8/1')
     expect(staffNotes(grown.draft)).toHaveLength(9)
-    // Undone as one step, the bar added goes too.
     expect(lengths(run(grown, { type: 'undo' }).draft)).toEqual([4, 4])
   })
 
@@ -313,7 +302,6 @@ describe('the editor', () => {
     )
     expect(shape(staffNotes(rested.draft))).toEqual(['C4@0/1', 'D4@2/1', 'E4@3/1', 'F4@4/1'])
     expect(rested.caret).toBe(2 * B)
-    // At a barline inside a tied note, the rest cuts the tie there, as a note written there does.
     const tied = run(
       initialEditor(draftOf({ staves: [{ notes: 'r/3 C5/2 | D5/1 r/2' }] })),
       { type: 'move', by: 'bar', direction: 1 },
@@ -336,7 +324,6 @@ describe('the editor', () => {
     const pulled = run(insert, { type: 'delete' })
     expect(shape(staffNotes(pulled.draft))).toEqual(['C4@0/1', 'E4@1/1', 'F4@2/1'])
     expect(pulled.caret).toBe(B)
-    // Backspace with nothing at the caret takes the note before and closes its gap.
     const back = run(
       insert,
       { type: 'place', tick: 4 * B, layer: 'staff0' },
@@ -344,14 +331,12 @@ describe('the editor', () => {
     )
     expect(shape(staffNotes(back.draft))).toEqual(['C4@0/1', 'D4@1/1', 'E4@2/1'])
     expect(back.caret).toBe(3 * B)
-    // A range chosen closes as one gap.
     const range = run(
       insert,
       { type: 'move', by: 'step', direction: 1, extend: true },
       { type: 'delete' },
     )
     expect(shape(staffNotes(range.draft))).toEqual(['C4@0/1', 'F4@1/1'])
-    // One note of a chord taken leaves the chord, so no gap closes.
     const chord = run(start('rh'), key(60, 0), key(64, 30), key(67, 60), key(62, 500))
     const one = run(
       chord,
@@ -481,11 +466,9 @@ describe('the editor', () => {
       )
     const written = run(start(), key(60, 0), key(64, 500))
     const back = run(written, { type: 'place', tick: 0, layer: 'staff0' })
-    // C4's step above in C major is D4: an appoggiatura, chosen to be edited.
     const graced = run(back, { type: 'grace', kind: 'appoggiatura' })
     expect(graces(graced)).toEqual([['62'], undefined])
     expect(graced.grace).toBe(true)
-    // The other kind changes its kind, its pitch kept; the same kind again takes it off.
     const slashed = run(graced, { type: 'grace', kind: 'acciaccatura' })
     expect(graces(slashed)).toEqual([['62/'], undefined])
     const off = run(slashed, { type: 'grace', kind: 'acciaccatura' })
@@ -501,7 +484,6 @@ describe('the editor', () => {
     const back = run(start(), key(60, 0), { type: 'place', tick: 0, layer: 'staff0' })
     const chosen = run(back, { type: 'grace', kind: 'appoggiatura' })
     expect(grace(chosen)).toBe('D0:62')
-    // Its note stays as it was while the grace note moves.
     const stepped = run(chosen, { type: 'step', steps: 1 })
     expect(grace(stepped)).toBe('E0:64')
     expect(staffNotes(stepped.draft)[0]?.midi).toBe(60)
@@ -511,7 +493,6 @@ describe('the editor', () => {
       'E-1:63',
     )
     expect(grace(run(chosen, key(67, 600)))).toBe('G0:67')
-    // A key played writes the grace note's pitch, never a note after it.
     expect(staffNotes(run(chosen, key(67, 600)).draft)).toHaveLength(
       staffNotes(chosen.draft).length,
     )
@@ -519,7 +500,6 @@ describe('the editor', () => {
     expect(grace(deleted)).toBeNull()
     expect(staffNotes(deleted.draft)[0]?.midi).toBe(60)
     expect(deleted.grace).toBe(false)
-    // Escape goes back to its note; a move of the caret too.
     expect(run(chosen, { type: 'deselect' }).grace).toBe(false)
     const note = run(chosen, { type: 'deselect' }, { type: 'step', steps: 1 })
     expect(staffNotes(note.draft)[0]?.midi).toBe(62)
@@ -536,7 +516,6 @@ describe('the editor', () => {
     const stepped = run(chosen, { type: 'step', steps: 1 })
     const undone = run(stepped, { type: 'undo' })
     expect(undone.selection).toEqual(chosen.selection)
-    // The next step moves both again.
     expect(shape(staffNotes(run(undone, { type: 'step', steps: 2 }).draft))).toEqual([
       'E4@0/1',
       'F#4@1/1',
@@ -567,14 +546,12 @@ describe('the editor', () => {
     const undone = run(stepped, { type: 'undo' })
     expect(staffNotes(undone.draft)[0]?.marks?.grace?.[0]?.midi).toBe(62)
     expect(undone.grace).toBe(true)
-    // The next step moves the grace note again, never its note.
     const again = run(undone, { type: 'step', steps: -1 })
     expect(staffNotes(again.draft)[0]?.marks?.grace?.[0]?.midi).toBe(60)
     expect(staffNotes(again.draft)[0]?.midi).toBe(60)
     const redone = run(undone, { type: 'redo' })
     expect(staffNotes(redone.draft)[0]?.marks?.grace?.[0]?.midi).toBe(64)
     expect(redone.grace).toBe(true)
-    // Undoing the grace note itself goes back to its note.
     expect(run(chosen, { type: 'undo' }).grace).toBe(false)
   })
 
@@ -593,7 +570,6 @@ describe('the editor', () => {
     expect(tapped.grace).toBe(true)
     const stepped = run(tapped, { type: 'step', steps: 1 })
     expect(staffNotes(stepped.draft)[0]?.marks?.grace?.[0]?.midi).toBe(64)
-    // A tap on a note with none chooses the note.
     const plain = run(start(), key(60, 0), { type: 'place', tick: 0, layer: 'staff0', grace: true })
     expect(plain.grace).toBe(false)
   })
@@ -611,7 +587,6 @@ describe('the editor', () => {
       { type: 'place', tick: 0, layer: 'rh' },
       { type: 'grace', kind: 'appoggiatura' },
     )
-    // E4's step above in the draft's G major is F♯4.
     expect(upper.draft.hands.rh[0]?.marks?.grace?.map((g) => g.midi)).toEqual([66])
   })
 
@@ -624,14 +599,12 @@ describe('the editor', () => {
     )
     const fingered = run(chord, { type: 'fingers', fingers: [1, 3, 5] })
     expect(fingers(fingered)).toEqual([1, 3, 5, undefined])
-    // Fewer fingers than notes: those over them take none.
     expect(fingers(run(fingered, { type: 'fingers', fingers: [2] }))).toEqual([
       2,
       undefined,
       undefined,
       undefined,
     ])
-    // The chord's one note chosen (Alt ↑, its top): that note alone.
     const top = run(fingered, { type: 'chordNote', direction: 1 })
     expect(fingers(run(top, { type: 'fingers', fingers: [4] }))).toEqual([1, 3, 4, undefined])
     expect(fingers(run(fingered, { type: 'fingers', fingers: [] }))).toEqual([
@@ -640,7 +613,6 @@ describe('the editor', () => {
       undefined,
       undefined,
     ])
-    // The same fingers again are no change; the tune takes none.
     expect(run(fingered, { type: 'fingers', fingers: [1, 3, 5] }).past).toBe(fingered.past)
     const tune = run(initialEditor(draftOf({ staves: [{ notes: 'B4/1' }] })), {
       type: 'layer',
@@ -664,7 +636,6 @@ describe('the editor', () => {
     const deleted = run(onLast, { type: 'delete' })
     expect(form(deleted.draft)).toEqual([[['G@0', '']]])
     expect(deleted.caret).toBe(4 * B)
-    // Its places in the chord row: its start alone, where the next chord goes.
     const moved = run(deleted, { type: 'move', by: 'step', direction: 1 })
     expect(moved.caret).toBe(4 * B)
     const typed = run(moved, { type: 'chord', chord: am })
@@ -695,7 +666,6 @@ describe('the editor', () => {
     expect(musicToSave(run(lead, { type: 'piano', hidden: false }).draft)).not.toHaveProperty(
       'leadSheet',
     )
-    // Never every staff: not the piano where the score has no single staff, nor a lead sheet's last.
     const piano = initialEditor(draftOf())
     expect(run(piano, { type: 'piano', hidden: true })).toBe(piano)
     expect(run(lead, { type: 'removeStaff', place: 0 })).toBe(lead)
@@ -710,10 +680,8 @@ describe('the editor', () => {
     const saved = musicToSave(tuned.draft)
     expect(saved).toMatchObject({ staves: [{ notes: 'r/4' }], lyrics: ['A- men'], lyricsOn: 'rh' })
     expect(readDraft(saved!).lyricsOn).toBe('rh')
-    // A song with no lyrics yet takes them on the staff added, the top single staff.
     const silent = run(initialEditor(draftOf()), { type: 'addStaff', place: 0 })
     expect(silent.draft.lyricsOn).toBe(0)
-    // The staff taken away, its notes and their lyrics with it, the upper staff is the one left.
     expect(run(silent, { type: 'removeStaff', place: 0 }).draft.lyricsOn).toBe('rh')
   })
 
@@ -751,7 +719,6 @@ describe('the editor', () => {
       { type: 'move', by: 'end', direction: -1 },
     )
     const bar = { type: 'move', by: 'bar', direction: 1, extend: true } as const
-    // To bar 1's end, then bar 2's: four notes, from the first's start to the fourth's end.
     const chosen = run(written, bar, bar)
     expect(chosen.selection).toEqual({
       anchor: { from: 0, to: 2 * B },
@@ -765,7 +732,6 @@ describe('the editor', () => {
       'G4@8/2',
       'A4@10/2',
     ])
-    // The notes stay chosen, so the next edit takes them too.
     expect(
       tune(run(chosen, { type: 'shift', semitones: 1 }, { type: 'respell' })).slice(0, 2),
     ).toEqual(['D♭4@0/2', 'E♭4@2/2'])
@@ -773,7 +739,6 @@ describe('the editor', () => {
     expect(tune(deleted)).toEqual(['G4@8/2', 'A4@10/2'])
     expect(deleted.selection).toBeNull()
     expect(deleted.caret).toBe(0)
-    // Escape lets them go, as a notation app's.
     expect(run(chosen, { type: 'deselect' }).selection).toBeNull()
   })
 
@@ -794,27 +759,20 @@ describe('the editor', () => {
       }
     const move = (by: 'step' | 'bar' | 'end', direction: -1 | 1) =>
       ({ type: 'move', by, direction, extend: true }) as const
-    // Shift and the right arrow from the first half note: it and the next, both whole.
     expect(span(run(tune, move('step', 1)))).toEqual({ from: 0, to: 4 * B })
     expect(span(run(tune, move('step', 1), move('step', 1)))).toEqual({ from: 0, to: 8 * B })
-    // And back again: the first alone.
     expect(span(run(tune, move('step', 1), move('step', -1)))).toEqual({ from: 0, to: 2 * B })
-    // Back from bar 2's note: the note before it too.
     const atTwo = run(tune, { type: 'place', tick: 4 * B, layer: 'staff0' })
     expect(span(run(atTwo, move('step', -1)))).toEqual({ from: 2 * B, to: 8 * B })
-    // A bar on: to the bar's last note, then the next bar's; a bar back: to its first, then before.
     expect(span(run(tune, move('bar', 1)))).toEqual({ from: 0, to: 4 * B })
     expect(span(run(tune, move('bar', 1), move('bar', 1)))).toEqual({ from: 0, to: 8 * B })
     expect(span(run(atTwo, move('bar', -1)))).toEqual({ from: 0, to: 8 * B })
-    // To the ends: the last note, the first.
     expect(span(run(atTwo, move('end', 1)))).toEqual({ from: 4 * B, to: 12 * B })
     expect(span(run(atTwo, move('end', -1)))).toEqual({ from: 0, to: 8 * B })
-    // A note clicked with Shift is the range's end: from the caret's note to it, no bar more.
     expect(span(run(tune, { type: 'place', tick: 4 * B, layer: 'staff0', extend: true }))).toEqual({
       from: 0,
       to: 8 * B,
     })
-    // A move without Shift lets the range go.
     expect(
       run(tune, move('step', 1), { type: 'move', by: 'step', direction: 1 }).selection,
     ).toBeNull()
@@ -826,11 +784,9 @@ describe('the editor', () => {
       layer: 'rh',
     })
     const rh = (state: EditorState) => shape(state.draft.hands.rh)
-    // Its head clicked: E alone.
     const e = run(chord, { type: 'place', tick: 0, layer: 'rh', key: midi(64) })
     expect(e.chordNote).toBe(64)
     expect(rh(run(e, { type: 'shift', semitones: 1 }))).toEqual(['C4@0/4', 'F4@0/4', 'G4@0/4'])
-    // It stays chosen as it moves, so the next move moves it on.
     expect(run(e, { type: 'shift', semitones: 1 }).chordNote).toBe(65)
     expect(rh(run(e, { type: 'step', steps: 1 }))).toEqual(['C4@0/4', 'F#4@0/4', 'G4@0/4'])
     expect(run(e, { type: 'step', steps: 1 }).chordNote).toBe(66)
@@ -847,10 +803,8 @@ describe('the editor', () => {
       ['staccato'],
       [],
     ])
-    // The chord's free room, or a click with no key: the whole chord.
     expect(run(e, { type: 'place', tick: 0, layer: 'rh' }).chordNote).toBeNull()
     expect(run(e, { type: 'deselect' }).chordNote).toBeNull()
-    // A single note has no note of a chord to choose.
     const single = run(initialEditor(draftOf({ hands: { rh: 'C4/4 | r/4' } })), {
       type: 'layer',
       layer: 'rh',
@@ -892,7 +846,6 @@ describe('the editor', () => {
       ticks: 2 * B,
       notes: [expect.objectContaining({ startTick: 0 }), expect.objectContaining({ startTick: B })],
     })
-    // Copying changes nothing, and what was chosen stays chosen.
     expect(chosen.draft).toBe(four.draft)
     expect(chosen.selection).not.toBeNull()
     const pasted = run(
@@ -907,13 +860,11 @@ describe('the editor', () => {
       'D4@3/1',
       'E4@4/1',
     ])
-    // The caret after what was pasted, the pasted notes chosen.
     expect(pasted.caret).toBe(5 * B)
     expect(pasted.selection).toEqual({
       anchor: { from: 3 * B, to: 5 * B },
       head: { from: 3 * B, to: 5 * B },
     })
-    // Pasted at the song's end, the notes get the bars they need.
     const grown = run(
       chosen,
       { type: 'place', tick: 7 * B, layer: 'staff0' },
@@ -921,14 +872,12 @@ describe('the editor', () => {
     )
     expect(lengths(grown.draft)).toEqual([4, 4, 4])
     expect(shape(staffNotes(grown.draft)).slice(-2)).toEqual(['D4@7/1', 'E4@8/1'])
-    // Pasted into a hand, the notes go on that staff.
     const toHand = run(
       chosen,
       { type: 'place', tick: 0, layer: 'lh' },
       { type: 'clip', edit: 'paste' },
     )
     expect(shape(toHand.draft.hands.lh)).toEqual(['D4@0/1', 'E4@1/1'])
-    // In Insert mode the paste pushes the later notes right.
     const inserted = run(
       chosen,
       { type: 'place', tick: B, layer: 'staff0' },
@@ -960,7 +909,6 @@ describe('the editor', () => {
       { type: 'clip', edit: 'copy' },
     )
     expect(one.clip?.kind === 'notes' && shape(one.clip.notes)).toEqual(['E4@0/1'])
-    // An empty place copies nothing: the clip stays as it was.
     const empty = run(
       one,
       { type: 'place', tick: 2 * B, layer: 'rh' },
@@ -970,7 +918,6 @@ describe('the editor', () => {
   })
 
   it('copies and cuts the chord at the caret alone, as Delete takes it, never a note starting under it', () => {
-    // The upper staff in two voices: a half note, and a note from beat 2 held on past it.
     const voices = run(
       initialEditor(draftOf({ hands: { rh: 'C5/2 E4/3@2 | r/4', lh: 'r/4 | r/4' } })),
       { type: 'place', tick: 0, layer: 'rh' },
@@ -1070,22 +1017,6 @@ describe('the editor', () => {
     expect(run(state, { type: 'bars', edit: 'newSection' }).draft.sections).toHaveLength(2)
   })
 
-  it('adds a note at the caret as Flat’s Add note: the staff’s middle line, then the last pitch (R31-E)', () => {
-    const start = run(initialEditor(oneStaff()), { type: 'layer', layer: 'staff0' })
-    const first = run(start, { type: 'addNote' })
-    expect(shape(staffNotes(first.draft))[0]).toBe('B4@0/1')
-    const moved = run(
-      first,
-      { type: 'move', by: 'step', direction: -1 },
-      { type: 'step', steps: 1 },
-    )
-    const second = run(moved, { type: 'move', by: 'step', direction: 1 }, { type: 'addNote' })
-    expect(shape(staffNotes(second.draft)).slice(0, 2)).toEqual(['C5@0/1', 'C5@1/1'])
-    // Nothing in the chord row.
-    const chords = run(initialEditor(draftOf()), { type: 'layer', layer: 'chords' })
-    expect(run(chords, { type: 'addNote' })).toBe(chords)
-  })
-
   it('changes the song’s settings', () => {
     const state = run(initialEditor(draftOf()), { type: 'settings', tempo: 120 })
     expect(state.draft).toMatchObject({ tempo: 120 })
@@ -1104,37 +1035,39 @@ describe('the editor', () => {
   })
 
   it('gives the song a title of the learner’s own, saved with its music, an empty one changing nothing (ADR 0114)', () => {
-    const named = run(initialEditor(draftOf()), { type: 'title', title: '  Evening  ' })
+    const titled = (title: string): EditorAction => ({ type: 'credits', title, header: {} })
+    const named = run(initialEditor(draftOf()), titled('  Evening  '))
     expect(named.draft.title).toBe('Evening')
     const saved = musicToSave(named.draft)
     if (!saved) throw new Error('music that reads')
     expect(saved.title).toBe('Evening')
     expect(readDraft(saved).title).toBe('Evening')
-    expect(run(named, { type: 'title', title: '   ' })).toBe(named)
-    expect(run(named, { type: 'title', title: 'x'.repeat(81) })).toBe(named)
-    expect(run(named, { type: 'title', title: 'Evening' })).toBe(named)
-    // Undone, the title it had: none of its own, the catalog's.
+    expect(run(named, titled('   '))).toBe(named)
+    expect(run(named, titled('x'.repeat(81)))).toBe(named)
+    expect(run(named, titled('Evening'))).toBe(named)
     expect(run(named, { type: 'undo' }).draft.title).toBeUndefined()
     expect(musicToSave(draftOf())).not.toHaveProperty('title')
   })
 
-  it('writes the lines under the title, saved with the music, an empty one taking its line away (ADR 0114)', () => {
-    const credited = run(
-      initialEditor(draftOf()),
-      { type: 'header', field: 'composer', text: '  J. S. Bach ' },
-      { type: 'header', field: 'subtitle', text: 'BWV 846' },
-    )
+  it('saves the lines under the title in one step, an empty one taking its line away (ADR 0114)', () => {
+    const credited = run(initialEditor(draftOf()), {
+      type: 'credits',
+      title: '',
+      header: { composer: '  J. S. Bach ', subtitle: 'BWV 846' },
+    })
     expect(credited.draft.header).toEqual({ composer: 'J. S. Bach', subtitle: 'BWV 846' })
     const saved = musicToSave(credited.draft)
     expect(saved?.header).toEqual({ composer: 'J. S. Bach', subtitle: 'BWV 846' })
-    expect(run(credited, { type: 'header', field: 'composer', text: 'J. S. Bach' })).toBe(credited)
-    const cleared = run(
+    expect(run(credited, { type: 'credits', title: '', header: { composer: 'J. S. Bach' } })).toBe(
       credited,
-      { type: 'header', field: 'composer', text: ' ' },
-      { type: 'header', field: 'subtitle', text: '' },
     )
+    const cleared = run(credited, {
+      type: 'credits',
+      title: '',
+      header: { composer: ' ', subtitle: '' },
+    })
     expect(cleared.draft).not.toHaveProperty('header')
-    expect(run(cleared, { type: 'undo' }).draft.header).toEqual({ subtitle: 'BWV 846' })
+    expect(run(cleared, { type: 'undo' }).draft.header).toEqual(credited.draft.header)
   })
 
   it('makes the song so many bars long at its end, one bar at the least (round 28)', () => {
@@ -1228,11 +1161,9 @@ describe('the palette on what is chosen', () => {
   it('writes the note chosen sharp, flat or natural, and the same sign again takes it off (Flat’s)', () => {
     const natural = run(at(tune(), 3 * B), { type: 'accidental', accidental: 0 })
     expect(shape(staffNotes(natural.draft)).at(-1)).toBe('F4@3/1')
-    // ♮ again: back to the key's F♯.
     expect(
       shape(staffNotes(run(natural, { type: 'accidental', accidental: 0 }).draft)).at(-1),
     ).toBe('F#4@3/1')
-    // The chord's one note chosen follows its sign on and off.
     const chord = run(
       initialEditor(draftOf({ hands: { rh: 'C4+E4/4 | r/4' } })),
       { type: 'layer', layer: 'rh' },
@@ -1250,10 +1181,8 @@ describe('the palette on what is chosen', () => {
     const before = run(initialEditor(draftOf()), { type: 'bars', edit: 'insertBefore' })
     expect(form(before.draft)).toEqual([[['', 'G@0', 'C@0']]])
     expect(before.caret).toBe(0)
-    // From the bar given, wherever the caret is (a clef on the sheet, ADR 0114).
     const clef = run(initialEditor(draftOf()), { type: 'clef', staff: 'rh', clef: 'bass', bar: 1 })
     expect(clef.draft.sections[0]?.lines[0]?.[1]?.clefs).toEqual({ rh: 'bass' })
-    // A single staff's clef is its whole staff's (ADR 0097).
     const sung = initialEditor(draftOf({ staves: [{ notes: 'B4/4' }] }))
     const low = run(sung, { type: 'clef', staff: 'staff0', clef: 'bass', bar: 1 })
     expect(low.draft.staves[0]?.clef).toBe('bass')
@@ -1279,7 +1208,6 @@ describe('createEditorStore', () => {
       { type: 'delete' },
       { type: 'settings', tempo: 90, key: store.getState().draft.key },
       { type: 'layer', layer: 'rh' },
-      // A beat no chord starts on.
       { type: 'place', tick: B, layer: 'chords' },
       { type: 'delete' },
       { type: 'place', tick: 0, layer: 'chords' },
@@ -1305,7 +1233,6 @@ describe('createEditorStore', () => {
       { type: 'place', tick: 3 * B, layer: 'staff0' },
       { type: 'value', value: 2 },
     )
-    // Nothing after the caret to push: the rest stops at the song's end, as Replace writes it.
     const pushed = run(insert, { type: 'rest' })
     expect(pushed.draft).toBe(onEmpty.draft)
     expect(pushed.caret).toBe(4 * B)
@@ -1339,20 +1266,17 @@ describe('the words (ADR 0097)', () => {
     const second = run(on, { type: 'syllable', verse: 0, text: 'lent' })
     expect(verses(second)).toEqual(['Si-_ lent'])
     expect(verses(run(second, { type: 'undo' }))).toEqual(['Si-_'])
-    // The upper staff is not the tune where the score has the tune's own staff.
     const elsewhere = run(
       sung(),
       { type: 'layer', layer: 'rh' },
       { type: 'syllable', verse: 0, text: 'x' },
     )
     expect(verses(elsewhere)).toBeUndefined()
-    // A note deleted takes its syllable with it.
     const gone = run(first, { type: 'delete' })
     expect(verses(gone)).toBeUndefined()
   })
 
   it('keeps a chord’s syllable where the note singing it is taken alone: a chord is one note of the tune', () => {
-    // No tune's staff: the upper staff sings, each chord on its highest note.
     const hymn = initialEditor(
       draftOf({
         key: 'C',

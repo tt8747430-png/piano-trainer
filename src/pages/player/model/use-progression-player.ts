@@ -12,7 +12,6 @@ import {
 import type { PatternFit } from '@/entities/pattern'
 import type { PlayerOf } from './player-of'
 
-/** A progression as the Player plays it: the URL's numerals arranged in its key, practised from the widget's hook. */
 export function useProgressionPlayer(
   search: ProgressionSearch,
   setSearch: (patch: Partial<ProgressionSearch>) => void,

@@ -12,9 +12,7 @@ describe('where a click lands', () => {
   })
 
   it('on a note’s start, or the place after a bar’s last note where it ends early, never an empty step', () => {
-    // Bar 1: three quarters, then room for one: the place after them.
     expect(tapPlaces(tune, 'staff0').filter((tick) => tick < 4 * B)).toEqual([0, B, 2 * B, 3 * B])
-    // Bar 2: two halves, nothing between.
     expect(tapPlaces(tune, 'staff0').filter((tick) => tick >= 4 * B && tick < 8 * B)).toEqual([
       4 * B,
       6 * B,

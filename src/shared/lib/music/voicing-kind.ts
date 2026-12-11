@@ -2,11 +2,6 @@ import type { FoundChord } from './chord-finder'
 import { noteName } from './note'
 import { pitchClass, type Midi } from './pitch'
 
-/**
- * How a chord's keys are laid out, as jazz pianists name it (ADR 0052): close within an octave, open
- * past it, drop 2 and drop 3 (a close voicing's second or third voice from the top an octave down),
- * a shell (root, 3rd and 7th alone), a stack of 4ths, or the So What voicing (three 4ths, a 3rd on top).
- */
 export const VOICING_KINDS = [
   'quartal',
   'soWhat',
@@ -22,14 +17,12 @@ const OCTAVE = 12
 const FOURTH = 5
 const MAJOR_THIRD = 4
 
-/** Keys once each, lowest first. */
 export const lowestFirst = (keys: Iterable<Midi>): Midi[] =>
   [...new Set(keys)].sort((a, b) => a - b)
 const steps = (sorted: readonly number[]): number[] =>
   sorted.slice(1).map((key, i) => key - (sorted[i] ?? key))
 const within = (sorted: readonly number[]) => (sorted.at(-1) ?? 0) - (sorted[0] ?? 0) < OCTAVE
 
-/** A close voicing an octave apart at `at` from the top: the dropped voice, raised back, lands there. */
 function dropped(sorted: readonly number[], fromTop: 2 | 3): boolean {
   const [lowest, ...rest] = sorted
   if (lowest === undefined || sorted.length !== 4) return false
@@ -37,10 +30,6 @@ function dropped(sorted: readonly number[], fromTop: 2 | 3): boolean {
   return within(raised) && raised.indexOf(lowest + OCTAVE) === raised.length - fromTop
 }
 
-/**
- * The layout of three keys or more, each pitch once; `found`, the chord they are read as, is needed
- * only for a shell. Undefined below three keys or where a key doubles another's pitch class.
- */
 export function voicingKind(keys: readonly Midi[], found?: FoundChord): VoicingKind | undefined {
   const sorted = lowestFirst(keys)
   if (sorted.length < 3) return undefined
@@ -59,7 +48,6 @@ export function voicingKind(keys: readonly Midi[], found?: FoundChord): VoicingK
   return within(sorted) ? 'close' : 'open'
 }
 
-/** Root, 3rd and 7th alone, the root lowest. */
 function isShell(sorted: readonly number[], found: FoundChord): boolean {
   if (sorted.length !== 3 || found.bass) return false
   const roles = sorted.map(
@@ -68,10 +56,6 @@ function isShell(sorted: readonly number[], found: FoundChord): boolean {
   return roles[0] === 'root' && roles.includes('3rd') && roles.includes('7th')
 }
 
-/**
- * A dominant 7th with two altered tensions or more (♭5 or #5, ♭9, #9, #11, ♭13) and no natural 9th or
- * 13th, as a jazz chart writes it: `C7alt`. Undefined for any other chord.
- */
 export function alteredSymbol(found: FoundChord): string | undefined {
   const { parts, chord } = found
   if (parts.size !== 7 || parts.seventh !== 'minor') return undefined

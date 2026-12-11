@@ -10,29 +10,18 @@ import {
 } from '@/shared/lib/schedule'
 import type { PlayHandle } from './types'
 
-/** Which keys the audio output is sounding, and which plays still sound: until they end or are stopped. */
 interface SoundingKeys {
-  /** Notes the output was asked to play from `at` on the clock; returns their play. */
   add(sounds: readonly Sound[], at: number): PlayHandle
-  /** Nothing sounds any more: every play stops playing. */
   clear(): void
-  /** The keys sounding at the last look: the same set until they change. */
   current(): ReadonlySet<Midi>
-  /** The keys sounding at the last look that were struck last: the same set until they change. */
   struck(): ReadonlySet<Midi>
-  /** Whether a play has a note sounding or still to come. */
   isPlaying(play: PlayHandle): boolean
-  /** Calls `onChange` whenever the keys or the plays change, or on clear; returns what stops it. */
   subscribe(onChange: () => void): () => void
-  /** Looks at the clock again. */
   update(): void
-  /** The live voice now: the listeners are told when its keys or the pedals change. */
   setLive(live: Pick<Damper, 'sounding' | 'pedals'>): void
-  /** The live voice's keys sounding at its last change: the same set until they change. */
   live(): ReadonlySet<Midi>
 }
 
-/** The play of sounds with no notes, or of sounds nothing could play: it never plays. */
 export const NOTHING_PLAYED: PlayHandle = { from: 0, until: 0 }
 
 const NONE: ReadonlySet<Midi> = new Set()
@@ -40,10 +29,6 @@ const NONE: ReadonlySet<Midi> = new Set()
 const sameKeys = (a: ReadonlySet<Midi>, b: ReadonlySet<Midi>) =>
   a.size === b.size && [...a].every((key) => b.has(key))
 
-/**
- * The log both audio adapters keep. With `frame` (the browser's animation frames) it looks at the
- * clock every frame while a note sounds and someone listens; without it, it looks when told.
- */
 export function createSoundingKeys({
   now,
   frame,
@@ -60,7 +45,6 @@ export function createSoundingKeys({
   let looking = false
   const listeners = new Set<() => void>()
 
-  /** Looks at the clock; tells the listeners when anything they read changed, or when `stopped`. */
   const look = (stopped: boolean) => {
     const time = now()
     windows = windows.filter((window) => window.to > time)

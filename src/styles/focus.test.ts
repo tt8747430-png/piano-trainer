@@ -12,11 +12,6 @@ function filesUnder(dir: string): string[] {
   })
 }
 
-/**
- * A focus drawn another way than the one ring (A36, DESIGN.md Buttons): a box-shadow ring, a line,
- * an underline, a thinner outline, a fill. A field written in place (a song's words) shows its
- * focus by its fill, as a document's line does.
- */
 const OTHER_FOCUS =
   /focus-visible:(?:ring-(?!0\b)\S+|border-ring|underline|outline-[12](?![\d])|outline-hidden|bg-\S+)/g
 const IN_PLACE = ['pages/piece/ui/SongDetails.tsx']

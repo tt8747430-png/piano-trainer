@@ -56,10 +56,6 @@ import {
   type Raw,
 } from './read-search'
 
-// Practice's explorers (ADR 0052), each a page that shows a thing on the keys: a chord, a scale and its
-// key, the intervals over a root, a progression.
-
-// Chords
 type ChordsStepId = `chords:${ChordFamily}`
 type ChordsSearch = ChordView & { readonly step?: ChordsStepId }
 export const CHORDS_DEFAULTS: ChordsSearch = {
@@ -79,7 +75,6 @@ const isChordHands = isOneOf<ChordView['hands']>(['rh', 'lh', 'both'])
 const isVoicing = isOneOf(VOICINGS)
 const isChordsStep = (value: unknown): value is ChordsStepId =>
   isStepId(value) && value.startsWith('chords:')
-/** One chord as a link writes it: its root, its type's parts and its inversion, each read leniently. */
 function readChordStep(raw: Raw): ChordStep {
   const size = valueOr(isBuiltSize, raw.size, CHORDS_DEFAULTS.size)
   const parts = fitParts({
@@ -98,7 +93,6 @@ function readChordStep(raw: Raw): ChordStep {
   }
 }
 
-/** The chords on the staff, where a link holds two or more: each read as a chord is, up to the most. */
 function readChordSteps(value: unknown): ChordStep[] | undefined {
   if (!Array.isArray(value) || value.length < 2) return undefined
   return value
@@ -123,10 +117,8 @@ export function readChordsSearch(raw: Raw): ChordsSearch {
   }
 }
 export const chordsSearch = routeSearch(readChordsSearch, CHORDS_DEFAULTS)
-/** A link names a chord; the hands it is shown in are the learner's. */
 export const CHORDS_KEPT: readonly (keyof ChordsSearch & string)[] = ['hands']
 
-// Scales
 type ScaleStepId = `scale:${ScaleKind}`
 type ScalesSearch = ScaleView & { readonly step?: ScaleStepId }
 export const SCALES_DEFAULTS: ScalesSearch = {
@@ -144,7 +136,6 @@ const isScaleStep = (value: unknown): value is ScaleStepId =>
 const isFingering = isOneOf(FINGERINGS)
 const isRhythm = isOneOf(PRACTICE_RHYTHM_IDS)
 
-/** A fingering the run may take and does not take by itself; else none, so the URL leaves it out. */
 function chosenFingering(kind: ScaleKind, start: number, raw: unknown): Fingering | undefined {
   return isFingering(raw) &&
     raw !== ownFingering(kind, start) &&
@@ -175,10 +166,8 @@ export function readScalesSearch(raw: Raw): ScalesSearch {
   }
 }
 export const scalesSearch = routeSearch(readScalesSearch, SCALES_DEFAULTS)
-/** A link names a scale; its rhythm, tempo and hands are the learner's. */
 export const SCALES_KEPT: readonly (keyof ScalesSearch & string)[] = ['rhythm', 'tempo', 'hands']
 
-// Intervals: the root as the learner wrote it, and how a row plays (both notes at once unless asked).
 export const INTERVALS_DEFAULTS: IntervalView = {
   root: noteParam(note('C')),
   way: 'up',
@@ -195,14 +184,11 @@ export function readIntervalsSearch(raw: Raw): IntervalView {
 }
 export const intervalsSearch = routeSearch(readIntervalsSearch, INTERVALS_DEFAULTS)
 
-// A line typed (R30-4, `/practice/progressions/line`): numerals in a key at a chord size, and what
-// leads into each chord, where something does; an unread line is the Player's own.
 export const PROGRESSIONS_DEFAULTS: ProgressionsView = {
   key: C_MAJOR_PARAM,
   p: PROGRESSION.numerals,
   size: 'triads',
 }
-/** The line a key opens on with none of its own: the default progression's line in its mode. */
 const openingLine = (key: KeyParam): string =>
   keyFromParam(key).minor ? PROGRESSION.minorNumerals : PROGRESSION.numerals
 export function readProgressionsSearch(raw: Raw): ProgressionsView {
@@ -217,7 +203,6 @@ export function readProgressionsSearch(raw: Raw): ProgressionsView {
   }
 }
 const isChurchMode = isOneOf(CHURCH_MODES)
-/** Progressions' line left out of the URL only where its key opens on it. */
 const stripOpeningLine: SearchMiddleware<ProgressionsView> = (context) => {
   const search = context.next(context.search)
   const opening = openingLine(readProgressionsSearch({ key: search.key }).key)
@@ -234,8 +219,6 @@ export const progressionsSearch = {
   },
 }
 
-// A library's or the learner's own progression's page (R30-4): the key it is shown in, its chord size
-// (its own where left out) and what leads into each chord.
 const PROGRESSION_DEFAULTS: ProgressionSearch = { key: C_MAJOR_PARAM }
 function readProgressionSearch(raw: Raw): ProgressionSearch {
   const line = readProgressionsSearch(raw)

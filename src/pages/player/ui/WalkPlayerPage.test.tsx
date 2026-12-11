@@ -14,7 +14,6 @@ describe('Walk the chords, a run of its own (the run boards)', () => {
     ).toBeInTheDocument()
     expect(screen.queryByRole('dialog', { name: 'Setup' })).not.toBeInTheDocument()
     expect(audio.played).toHaveLength(1)
-    // Up the scale's seven chords to the tonic's octave and back.
     expect(screen.getByRole('meter', { name: 'Chord 1 of 15' })).toBeInTheDocument()
   })
 

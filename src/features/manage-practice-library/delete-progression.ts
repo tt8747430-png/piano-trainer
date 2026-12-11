@@ -4,17 +4,12 @@ import type {
   PracticeLibraryStore,
 } from '@/entities/practice-library'
 
-/** What a delete took, to put back as it was: the progression, its place in Mine, its favourite. */
 export interface DeletedProgression {
   readonly progression: OwnProgression
   readonly at: number
   readonly favourite: boolean
 }
 
-/**
- * Deletes the learner's progression and its favourite, and returns what it took for its Undo
- * (R38); its number is never given again.
- */
 export function deleteProgression(
   store: PracticeLibraryStore,
   id: OwnProgressionId,
@@ -33,7 +28,6 @@ export function deleteProgression(
   return { progression, at, favourite: favourites.progressions.includes(id) }
 }
 
-/** Puts a deleted progression back in its place in Mine, with its favourite: the delete's Undo. */
 export function restoreProgression(store: PracticeLibraryStore, deleted: DeletedProgression): void {
   const { progression, at, favourite } = deleted
   store.setState((state) =>

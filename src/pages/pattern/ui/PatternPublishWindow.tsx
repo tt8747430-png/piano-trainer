@@ -6,11 +6,6 @@ import type { SettingsWindowOpen } from '@/shared/lib'
 import { SettingsWindow } from '@/shared/ui'
 import { usePatternPublish } from '../model/use-pattern-publish'
 
-/**
- * Publish in library for a pattern of the learner's own (its ··· › Publish…): a window over the
- * pattern, never a page with an address (the Pattern boards' THINGWIN), as a song's and a
- * progression's Publish. The window says so in the history entry's state.
- */
 export function PatternPublishWindow({
   pattern,
   open,

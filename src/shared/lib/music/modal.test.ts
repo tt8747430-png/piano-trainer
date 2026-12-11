@@ -10,7 +10,6 @@ const key = (text: string): Key => {
   return read
 }
 const line = (text: string) => parseNumerals(text) ?? []
-/** A line re-read in a mode, as its numerals and its chords at a size. */
 const inMode = (
   text: string,
   tonic: string,
@@ -35,7 +34,6 @@ describe('a progression in a mode', () => {
   })
 
   it('reads each degree as the mode’s own chord, written against its major or minor key', () => {
-    // The same degrees, I IV V, in each mode: its own chord on each.
     expect(inMode('I IV V', 'C', 'mixolydian')).toEqual({ numerals: 'I IV v', chords: 'C F Gm' })
     expect(inMode('I IV V', 'D', 'dorian')).toEqual({ numerals: 'i IV v', chords: 'Dm G Am' })
     expect(inMode('I II VII', 'F', 'lydian')).toEqual({ numerals: 'I II vii', chords: 'F G Em' })
@@ -43,7 +41,7 @@ describe('a progression in a mode', () => {
     expect(inMode('I VII', 'C', 'mixolydian')).toEqual({ numerals: 'I ♭VII', chords: 'C B♭' })
     expect(inMode('VI', 'A', 'dorian')).toEqual({ numerals: 'vi°', chords: 'F#°' })
     expect(inMode('I II V', 'B', 'locrian')).toEqual({ numerals: 'i° ♭II ♭V', chords: 'B° C F' })
-    expect(inMode('IV', 'F', 'lydian')).toEqual({ numerals: '#iv°', chords: 'B°' })
+    expect(inMode('IV', 'F', 'lydian')).toEqual({ numerals: '♯iv°', chords: 'B°' })
   })
 
   it('grows each chord as the mode does: Mixolydian’s I a dominant 7th, its ♭VII a major 7th', () => {

@@ -1,9 +1,26 @@
-import { useRef, type MouseEvent, type PointerEvent, type Ref, type RefObject } from 'react'
+import {
+  Fragment,
+  useRef,
+  type MouseEvent,
+  type PointerEvent,
+  type Ref,
+  type RefObject,
+} from 'react'
 import { useTranslation } from 'react-i18next'
-import { staffLayer, type Layer } from '@/features/score-editor'
+import { STAFF_SPACE } from '@/entities/piece'
+import { staffLayer, TUPLET_WORDS, type Layer, type NoteLayer } from '@/features/score-editor'
+import { hasFinePointer } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
-import { keySignature, printedBar, printedChord, type Midi, type Tick } from '@/shared/lib/music'
-import { staffClefAt, type BeatMark, type TimedMusic } from '@/shared/lib/notation'
+import {
+  barNumber,
+  keySignature,
+  printedBar,
+  printedChord,
+  type Barline,
+  type Midi,
+  type Tick,
+} from '@/shared/lib/music'
+import { staffClefAt, type BeatMark, type StaffId, type TimedMusic } from '@/shared/lib/notation'
 import {
   MARK,
   pickAt,
@@ -22,7 +39,7 @@ import {
   chordFieldBox,
   chordRowTick,
   fingeringFieldBox,
-  lyricAt,
+  syllableBox,
   lyricsFieldBox,
   type FieldBox,
   type SheetField,
@@ -31,30 +48,28 @@ import { nearestPlace, roomAt } from '../model/nearest'
 import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
+import { AlongTargets } from './AlongTargets'
 import { LineLabels } from './LineLabels'
+import { MarkTargets, type SheetMarks } from './MarkTargets'
 import { PrintedSigns } from './PrintedSigns'
 import { StaffNames } from './StaffNames'
+import { useDragAlong } from './use-drag-along'
 
-/** How far round the caret's onset a press takes hold of its notes to drag them. */
 const GRIP = { before: 14, after: 22, over: 16 } as const
-/**
- * How much larger the sheet is drawn than laid out: a page canvas's zoom (ADR 0096), 1 elsewhere. A
- * point's place on the screen, divided by it, is its place on the line's layout.
- */
+const LENGTH_STEP = 3
+const GAP_GRIP = 12
+const SHADOW_REACH = 6
+const BAR_MARK_REACH = 6
+const BARLINE_REACH = 10
+const ENDING_GRIP = 20
+
+type PrintedBarline = 'repeatStart' | 'repeatEnd' | Exclude<Barline, 'repeat'>
+const SHADOW_WIDTH = 1.3
 function zoomOf(element: HTMLElement, box: DOMRect): number {
   const laid = element.offsetWidth
   return laid > 0 && box.width > 0 ? box.width / laid : 1
 }
 
-/**
- * Over a line's staff: its labels, the bars chosen, the caret, the playhead while Play plays here (ADR
- * 0096), and each bar as a button that puts the caret where it is clicked; a double click there
- * writes the note on the line or space clicked (ADR 0096). The notes at the caret are a grip: dragged up or down, they move by notes of the key. The
- * tempo mark, a section's name (ADR 0097), each clef, key and time signature and the staves' names are
- * buttons too, each opening what changes it there (`edit`, ADR 0114). A tap on the chord row opens the
- * chord-symbol field at the beat or the symbol tapped, one on a syllable the Lyrics field there
- * (`onField`); the field open on this line has its place drawn (`fieldAnchor`, ADR 0096).
- */
 export function LineOverlay({
   layout,
   music,
@@ -78,62 +93,59 @@ export function LineOverlay({
   edit,
   onWrite,
   onDrag,
+  onLengthen,
+  onSpace,
+  onChordMove,
+  onSyllableMove,
+  onClefMove,
+  onEndingStretch,
+  onSectionMove,
+  onCopyTo,
+  gap,
   field = null,
   fieldAnchor,
   onField,
+  marks,
 }: {
-  /** The field open at the caret on this line, its place drawn for it to stand at (ADR 0096). */
+  marks?: SheetMarks | undefined
   field?: SheetField | null | undefined
-  /** The element marking the open field's place, as it comes and goes. */
   fieldAnchor?: Ref<HTMLDivElement> | undefined
-  /** A tap on what a field types where it is printed: its tick on the piece, and its row. */
   onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
-  /** The labels' row over the staff, in CSS px. */
   row: number
-  /** The labels' size. */
   labels: number
-  /** Each section's name, by section: printed at its first bar (ADR 0097). */
   headings: readonly string[]
-  /** A note written where a staff was double-clicked: its tick, row and key. */
   onWrite?: ((tick: Tick, layer: Layer, key: Midi) => void) | undefined
-  /** The notes at the caret dragged by steps of the key, the first step of a drag not `joins`. */
   onDrag?: ((steps: number, joins: boolean) => void) | undefined
+  onLengthen?: ((steps: number, joins: boolean) => void) | undefined
+  onSpace?: ((spaces: number, joins: boolean) => void) | undefined
+  onChordMove?: ((from: Tick, to: Tick, joins: boolean) => boolean) | undefined
+  onSyllableMove?: ((verse: number, from: Tick, to: Tick, joins: boolean) => boolean) | undefined
+  onClefMove?: ((staff: StaffId, from: number, to: number, joins: boolean) => boolean) | undefined
+  onEndingStretch?: ((bar: number, to: number, joins: boolean) => boolean) | undefined
+  onSectionMove?: ((section: number, to: number, joins: boolean) => boolean) | undefined
+  onCopyTo?: ((tick: Tick, layer: NoteLayer) => void) | undefined
+  gap: number
   layout: ScoreLayout
   music: TimedMusic
   line: SheetLineBars
   layer: Layer
-  /** From the line's start, when the caret is on this line. */
   caret: Tick | null
-  /** One note of the chord at the caret chosen alone (ADR 0096): the fingering field stands over it. */
   chordNote?: Midi | null
-  /** Where Play is, on the piece's ticks, while it plays on this line (ADR 0096). */
   playhead: { readonly tick: Tick; readonly clock: () => Tick | null } | null
-  /** The line's own sideways scroller (a line across), which keeps the playhead in sight. */
   scroller?: RefObject<HTMLElement | null> | undefined
-  /** The notes chosen, from the piece's start: their span. */
   selection: { readonly from: Tick; readonly to: Tick } | null
-  /** A click on the sheet: the caret to a note (one of a chord's, `key`) or an empty place, Shift extending. */
   onPlace: (tick: Tick, layer: Layer, extend: boolean, key?: Midi, grace?: boolean) => void
-  /** A held finger dragged onto the bar starting at `tick`: what is chosen reaches it. */
   onReach: (tick: Tick) => void
-  /** A click on empty staff: what is chosen let go (ADR 0096). */
   onDeselect: () => void
-  /** Where a note may be written in a layer: a double click writes at the nearest. */
   placesOf: (layer: Layer) => readonly Tick[]
-  /** Where a click lands in a layer, on a note or a bar's start, never an empty step (ADR 0096). */
   tapsOf: (layer: Layer) => readonly Tick[]
   chordNames: boolean
-  /** The line's beats from its start (`beatGrid`): what a band snaps to (R29-P16). */
   beats: readonly BeatMark[]
-  /** What edits a thing printed, opened from its button (ADR 0114). */
   edit: EditPrinted
 }) {
   const { t } = useTranslation('editor')
   const barName = useBarName()
-  // The chord symbols printed over the line, where a tap on one opens its field (ADR 0096).
   const printed = chordNames ? rowChords(layout, music.chords, labels) : []
-  // The caret's staff: its notes a grip; the open field's place at the caret, over the chord row at
-  // its beat, under its note in a verse, over its note (or the chord's one note chosen) for fingers.
   const caretStaff = staffOfLayer(layout.staves, layer)
   const placeOf = (open: SheetField, at: Tick): FieldBox | null => {
     if (open.kind === 'chord')
@@ -144,19 +156,48 @@ export function LineOverlay({
       : fingeringFieldBox(layout, caretStaff.staff, at, chordNote ?? undefined)
   }
   const fieldBox = field && caret !== null ? placeOf(field, caret) : null
-  // The notes chosen on this line as the one selection's band over the staff of the row they are
-  // chosen in (the chord row, choosing chords), ADR 0096: the notes themselves coloured.
+  const end = line.start + line.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
+  const inLine = (tick: Tick) => tick >= line.start && tick < end
+  const xOfTick = (tick: Tick) => xAtTick(layout, tick - line.start)
+  const barAtTick = (tick: Tick) => {
+    const placed = line.bars.find(
+      (each) => tick >= each.start && tick < each.start + each.bar.ticks,
+    )
+    return barNumber(placed?.index ?? line.bars[0]?.index ?? 0, line.pickup)
+  }
+  const chordItems = printed.map((chord) => ({
+    key: String(chord.startTick),
+    from: line.start + chord.startTick,
+    x: chord.x,
+    box: { left: chord.x, top: -row, width: chord.width, height: row },
+    name: t('printed.markAt', { mark: chord.symbol, bar: barAtTick(line.start + chord.startTick) }),
+  }))
+  const syllables = layout.syllables ?? []
+  const syllableItems = syllables.map((syllable) => ({
+    key: `${syllable.verse} ${syllable.tick}`,
+    from: line.start + syllable.tick,
+    x: xAtTick(layout, syllable.tick),
+    box: syllableBox(layout, syllable),
+    name: t('printed.markAt', {
+      mark: t('printed.mark.syllable'),
+      bar: barAtTick(line.start + syllable.tick),
+    }),
+    verse: syllable.verse,
+    staff: syllable.staff,
+  }))
+  const sungStaff = syllables[0]?.staff
+  const sungPlaces = (layout.columns ?? [])
+    .filter((column) => column.staff === sungStaff)
+    .map((column) => line.start + column.tick)
   const chosen = chosenBand(layout, line.start, selection, {
     row,
     staff: staffOfLayer(layout.staves, layer),
     beats,
   })
-  // Whether a note written in the caret's row starts at the caret: its notes are a grip.
   const caretOnNote =
     caret !== null &&
     layer !== 'chords' &&
     music.notes.some((n) => layerOfNote(n) === layer && n.startTick === caret)
-  /** A point on a bar's button in the line's layout px: a page canvas's zoom taken out. */
   const pointOf = (event: MouseEvent<HTMLButtonElement>, index: number): SheetPoint => {
     const measure = layout.measures[index]
     const box = event.currentTarget.getBoundingClientRect()
@@ -166,7 +207,6 @@ export function LineOverlay({
       y: (event.clientY - box.top) / zoom - row,
     }
   }
-  /** Where a point on bar `index` writes: its row, the nearest place a note may be written, its height. */
   const writeAt = (index: number, { x, y }: SheetPoint) => {
     const placed = line.bars[index]
     if (!placed) return null
@@ -176,26 +216,12 @@ export function LineOverlay({
     const tick = nearestPlace(places, x, (at) => xAtTick(layout, at - line.start))
     return { target, tick: tick ?? placed.start, y }
   }
-  /**
-   * What a click (or a held finger) at a point of bar `index` chooses (ADR 0096), as the Player's
-   * does: the head under it (one note of a chord), the chord whose stem or column it is on, or the
-   * empty place it is in (a rest, the room after the last note, as a line); on empty staff between
-   * notes, nothing, what is chosen let go. A chord in the chord row, where a tap opens the
-   * chord-symbol field at the symbol printed there or the beat it is nearest; a tap on a syllable
-   * printed opens the Lyrics field there (ADR 0096).
-   */
   const chooseAt = (index: number, point: SheetPoint | null, extend: boolean, held: boolean) => {
     const placed = line.bars[index]
     const measure = layout.measures[index]
     if (!placed || !measure) return
     if (!point) {
       onPlace(placed.start, layer, extend)
-      return
-    }
-    // A tap on a syllable printed: the Lyrics field there, on its verse.
-    const sung = onField && !extend && !held ? lyricAt(layout, point) : null
-    if (sung && onField) {
-      onField({ kind: 'lyrics', verse: sung.verse }, line.start + sung.tick, staffLayer(sung.staff))
       return
     }
     const target = layerAt(point.y, layout, chordNames)
@@ -218,7 +244,6 @@ export function LineOverlay({
     const picked = pickAt(layout, point.x, point.y)
     if (picked) {
       const key = picked.index === undefined ? undefined : picked.midi
-      // A grace note's head: it chosen, before its note (ADR 0114).
       if (picked.grace)
         onPlace(line.start + picked.tick, staffLayer(picked.staff), extend, undefined, true)
       else onPlace(line.start + picked.tick, staffLayer(picked.staff), extend, key)
@@ -236,6 +261,52 @@ export function LineOverlay({
     if (room !== undefined) onPlace(room, target, extend)
     else if (!extend) onDeselect()
   }
+  const pulled = useRef<{
+    lines: { readonly top: number; readonly bottom: number }
+    applied: number
+    lengthened: number
+  } | null>(null)
+  const grab = (point: SheetPoint) => {
+    pulled.current = null
+    if (!onDrag) return false
+    const picked = pickAt(layout, point.x, point.y)
+    if (!picked || picked.grace) return false
+    const target = staffLayer(picked.staff)
+    const lines = staffOfLayer(layout.staves, target)
+    if (!lines) return false
+    const at = line.start + picked.tick
+    const inChoice =
+      selection !== null && target === layer && at >= selection.from && at < selection.to
+    if (!inChoice) onPlace(at, target, false, picked.index === undefined ? undefined : picked.midi)
+    pulled.current = { lines, applied: 0, lengthened: 0 }
+    return true
+  }
+  const stretch = (dx: number) => {
+    const held = pulled.current
+    if (!held || !onLengthen) return
+    const steps = Math.trunc(dx / (LENGTH_STEP * spaceOf(layout)))
+    if (steps === held.lengthened) return
+    onLengthen(steps - held.lengthened, held.lengthened !== 0)
+    pulled.current = { ...held, lengthened: steps }
+  }
+  const pull = (dy: number) => {
+    const held = pulled.current
+    if (!held || !onDrag) return
+    const steps = stepsDragged(dy, held.lines)
+    if (steps === held.applied) return
+    onDrag(steps - held.applied, held.applied !== 0)
+    pulled.current = { ...held, applied: steps }
+  }
+  const barEnds = line.bars.map((placed) => placed.index)
+  const barEndX = (bar: number) => {
+    const measure = layout.measures[barEnds.indexOf(bar)]
+    return measure ? measure.x + measure.width : 0
+  }
+  const stretchEnding = useDragAlong<{ from: number; x: number }>({
+    places: barEnds,
+    xOf: barEndX,
+    onMove: (item, to, joins) => onEndingStretch?.(item.from, to, joins) ?? false,
+  })
   const choice = useSheetChoice({
     at: (start, point, extend, held) =>
       chooseAt(
@@ -245,18 +316,64 @@ export function LineOverlay({
         held,
       ),
     reach: onReach,
+    copy: (start, point) => {
+      if (!onCopyTo) return false
+      const written = writeAt(
+        line.bars.findIndex((placed) => placed.start === start),
+        point,
+      )
+      if (!written || written.target === 'chords') return false
+      onCopyTo(written.tick, written.target)
+      return true
+    },
+    grab: (_start, point) => grab(point),
+    pull,
+    stretch: onLengthen ? stretch : undefined,
   })
   const write = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
-    const point = writeAt(index, pointOf(event, index))
+    const at = pointOf(event, index)
+    const head = pickAt(layout, at.x, at.y)
+    if (head && head.index !== undefined && !head.grace) {
+      onPlace(line.start + head.tick, staffLayer(head.staff), false)
+      return
+    }
+    const point = writeAt(index, at)
     if (!point || !onWrite || point.target === 'chords') return
     const lines = staffOfLayer(layout.staves, point.target)
     if (!lines) return
     const clef = staffClefAt(music, index, lines.staff)
-    // The bar's own key, where its section changes key (ADR 0114): its signature's sharps and flats.
     const { midi } = noteAtStaffY(clef, point.y, lines, music.bars[index]?.key ?? music.key)
     onWrite(point.tick, point.target, midi)
   }
-  // The caret's notes as a grip: a drag up or down moves them a step of the key at a time.
+  const shadow = useRef<HTMLSpanElement>(null)
+  const hide = () => {
+    if (shadow.current) shadow.current.style.display = 'none'
+  }
+  const hover = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
+    const ghost = shadow.current
+    if (!ghost || !onWrite || event.buttons !== 0 || !hasFinePointer()) return
+    const point = writeAt(index, pointOf(event, index))
+    const lines =
+      point && point.target !== 'chords' ? staffOfLayer(layout.staves, point.target) : null
+    if (!point || !lines) {
+      hide()
+      return
+    }
+    const step = (lines.bottom - lines.top) / 8
+    const steps = Math.round((point.y - lines.top) / step)
+    if (steps < -SHADOW_REACH || steps > 8 + SHADOW_REACH) {
+      hide()
+      return
+    }
+    const space = 2 * step
+    Object.assign(ghost.style, {
+      display: 'block',
+      left: `${xAtTick(layout, point.tick - line.start)}px`,
+      top: `${lines.top + steps * step - space / 2}px`,
+      width: `${space * SHADOW_WIDTH}px`,
+      height: `${space}px`,
+    })
+  }
   const drag = useRef<{ y: number; applied: number } | null>(null)
   const grip = {
     onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
@@ -279,19 +396,59 @@ export function LineOverlay({
       drag.current = null
     },
   }
+  const stacked = Object.values(layout.staves)
+    .flatMap((lines) => (lines ? [lines] : []))
+    .sort((a, b) => a.top - b.top)
+  const gaps = stacked.slice(1).map((lower, index) => {
+    const above = stacked[index]?.bottom ?? lower.top
+    const words = (layout.syllables ?? [])
+      .filter((syllable) => syllable.top >= above && syllable.bottom <= lower.top)
+      .reduce((lowest, syllable) => Math.max(lowest, syllable.bottom), above)
+    return (words + lower.top - GAP_GRIP) / 2
+  })
+  const spaced = useRef<{
+    y: number
+    start: number
+    shown: number
+    moved: boolean
+  } | null>(null)
+  const gapGrip = {
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === 'touch') return
+      event.currentTarget.setPointerCapture(event.pointerId)
+      spaced.current = { y: event.clientY, start: gap, shown: gap, moved: false }
+    },
+    onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
+      const held = spaced.current
+      if (!held || !onSpace) return
+      const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
+      const moved = (event.clientY - held.y) / zoom / spaceOf(layout)
+      const stepped = held.start + Math.round(moved / STAFF_SPACE.step) * STAFF_SPACE.step
+      const spaces = Math.min(STAFF_SPACE.max, Math.max(STAFF_SPACE.min, stepped))
+      if (spaces === held.shown) return
+      onSpace(spaces, held.moved)
+      spaced.current = { ...held, shown: spaces, moved: true }
+    },
+    onPointerUp: () => {
+      spaced.current = null
+    },
+    onPointerCancel: () => {
+      spaced.current = null
+    },
+  }
   return (
     <>
-      {chosen ? (
-        // The notes chosen as the one selection's band on this line (ADR 0096).
-        <ScoreMark slot="notes-chosen" kind="band" box={chosen} />
-      ) : null}
-      {/* The caret first, so the labels and the notes stand over it; none while notes are chosen,
-          the range their mark (ADR 0096). */}
+      {chosen ? <ScoreMark slot="notes-chosen" kind="band" box={chosen} /> : null}
+      <span
+        ref={shadow}
+        aria-hidden
+        data-slot="shadow-note"
+        className="pointer-events-none absolute z-10 hidden -rotate-20 rounded-pill bg-foreground/30"
+      />
       {caret === null || selection ? null : (
         <EditorCaret layout={layout} layer={layer} tick={caret} chords={chordRow(layout, row)} />
       )}
       {playhead ? (
-        // On the line's own ticks, from its start.
         <Playhead
           layout={layout}
           tick={playhead.tick - line.start}
@@ -306,6 +463,8 @@ export function LineOverlay({
         layout={layout}
         music={music}
         labels={line.labels}
+        bars={line.bars.map((placed) => placed.index)}
+        onSectionMove={onSectionMove}
         headings={headings}
         chordNames={chordNames}
         row={row}
@@ -313,7 +472,6 @@ export function LineOverlay({
         edit={edit}
       />
       {fieldBox ? (
-        // Where the open field stands (ADR 0096): its page's popover is anchored to it.
         <div
           ref={fieldAnchor}
           aria-hidden
@@ -322,8 +480,6 @@ export function LineOverlay({
           style={{ ...fieldBox }}
         />
       ) : null}
-      {/* The caret's notes' grip, under what is printed before them (a time signature, a clef):
-          a tap on a sign opens it, however close the notes stand on a page zoomed out. */}
       {caret !== null && caretStaff && onDrag && caretOnNote ? (
         <div
           aria-hidden
@@ -340,18 +496,175 @@ export function LineOverlay({
           {...grip}
         />
       ) : null}
+      {onSpace
+        ? gaps.map((top) => (
+            <div
+              key={top}
+              aria-hidden
+              data-slot="staff-gap"
+              data-grip
+              title={t('sheet.staffGap')}
+              className="absolute z-30 cursor-row-resize"
+              style={{ left: 0, width: layout.width, top, height: GAP_GRIP }}
+              {...gapGrip}
+            />
+          ))
+        : null}
       <PrintedSigns
         layout={layout}
         bars={line.bars.map((placed) => placed.index)}
         pickup={line.pickup}
         keyless={keySignature(music.bars[0]?.key ?? music.key) === 0}
         edit={edit}
+        onClefMove={onClefMove}
       />
       <StaffNames layout={layout} edit={edit} />
+      {(layout.barMarks ?? []).map((sign) => {
+        const bar = line.bars[sign.measure]?.index ?? 0
+        const name = t('printed.markAt', {
+          mark: t(`printed.barMark.${sign.kind}`),
+          bar: barNumber(bar, line.pickup),
+        })
+        return (
+          <Fragment key={`${sign.measure} ${sign.kind}`}>
+            {edit(
+              { kind: 'repeats', bar },
+              <button
+                type="button"
+                tabIndex={-1}
+                aria-label={name}
+                title={name}
+                data-slot="bar-mark-target"
+                className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
+                style={{
+                  left: sign.left - BAR_MARK_REACH,
+                  top: sign.top - BAR_MARK_REACH,
+                  width: sign.right - sign.left + 2 * BAR_MARK_REACH,
+                  height: sign.bottom - sign.top + 2 * BAR_MARK_REACH,
+                }}
+              />,
+            )}
+            {sign.kind === 'ending' && onEndingStretch ? (
+              <span
+                role="presentation"
+                title={t('printed.endingEnd')}
+                aria-label={t('printed.endingEnd')}
+                data-slot="ending-end"
+                onPointerDown={stretchEnding({ from: bar, x: sign.right })}
+                onClick={(event) => event.stopPropagation()}
+                className="absolute z-40 cursor-ew-resize touch-none"
+                style={{
+                  left: sign.right - ENDING_GRIP / 2,
+                  top: sign.top - BAR_MARK_REACH,
+                  width: ENDING_GRIP,
+                  height: sign.bottom - sign.top + 2 * BAR_MARK_REACH,
+                }}
+              />
+            ) : null}
+          </Fragment>
+        )
+      })}
+      {line.bars.flatMap((placed, index) => {
+        const measure = layout.measures[index]
+        if (!measure) return []
+        const right = placed.bar.barline
+        const ends: { readonly kind: PrintedBarline; readonly x: number }[] = [
+          ...(placed.bar.repeatStart ? [{ kind: 'repeatStart' as const, x: measure.x }] : []),
+          ...(right
+            ? [
+                {
+                  kind: right === 'repeat' ? ('repeatEnd' as const) : right,
+                  x: measure.x + measure.width,
+                },
+              ]
+            : []),
+        ]
+        return ends.map((end) => {
+          const name = t('printed.markAt', {
+            mark: t(`barline.${end.kind}`),
+            bar: barNumber(placed.index, line.pickup),
+          })
+          return (
+            <Fragment key={`${placed.index} ${end.kind}`}>
+              {edit(
+                { kind: 'repeats', bar: placed.index },
+                <button
+                  type="button"
+                  tabIndex={-1}
+                  aria-label={name}
+                  title={name}
+                  data-slot="barline-target"
+                  className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
+                  style={{
+                    left: end.x - BARLINE_REACH,
+                    top: layout.staffTop,
+                    width: 2 * BARLINE_REACH,
+                    height: layout.staffBottom - layout.staffTop,
+                  }}
+                />,
+              )}
+            </Fragment>
+          )
+        })
+      })}
+      {(layout.tuplets ?? []).map((group) => {
+        const name = t('printed.markAt', {
+          mark: t(`tuplets.${TUPLET_WORDS[group.num]}`),
+          bar: barAtTick(line.start + group.from),
+        })
+        const layer = staffLayer(group.staff)
+        return (
+          <button
+            key={`${group.staff} ${group.from}`}
+            type="button"
+            tabIndex={-1}
+            aria-label={name}
+            title={name}
+            data-slot="tuplet-target"
+            onPointerDown={(event) => event.stopPropagation()}
+            onClick={(event) => {
+              event.stopPropagation()
+              onPlace(line.start + group.from, layer, false)
+              onPlace(line.start + group.last, layer, true)
+            }}
+            className="absolute z-30 cursor-pointer rounded-control transition-colors duration-200 ease-out hover:bg-foreground/5"
+            style={{
+              left: group.left - BAR_MARK_REACH,
+              top: group.top - BAR_MARK_REACH,
+              width: group.right - group.left + 2 * BAR_MARK_REACH,
+              height: group.bottom - group.top + 2 * BAR_MARK_REACH,
+            }}
+          />
+        )
+      })}
+      {onChordMove && chordNames ? (
+        <AlongTargets
+          slot="chord-target"
+          items={chordItems}
+          places={placesOf('chords').filter(inLine)}
+          xOf={xOfTick}
+          onMove={(item, to, joins) => onChordMove(item.from, to, joins)}
+          onTap={(item) => onField?.({ kind: 'chord' }, item.from, 'chords')}
+        />
+      ) : null}
+      {onField ? (
+        <AlongTargets
+          slot="syllable-target"
+          items={syllableItems}
+          places={sungPlaces}
+          xOf={xOfTick}
+          onMove={(item, to, joins) => onSyllableMove?.(item.verse, item.from, to, joins) ?? false}
+          onTap={(item) =>
+            onField({ kind: 'lyrics', verse: item.verse }, item.from, staffLayer(item.staff))
+          }
+        />
+      ) : null}
+      {marks ? (
+        <MarkTargets layout={layout} line={line} marks={marks} edit={edit} onField={onField} />
+      ) : null}
       {layout.measures.map((measure, index) => {
         const placed = line.bars[index]
         const chosenBy = placed ? choice(placed.start, { x: measure.x, y: -row }) : {}
-        // Named by its chords as the labels' row prints them (`C♯m7`).
         const chords = (placed?.bar.chords ?? []).map((chord) => printedChord(chord.chord))
         return (
           <button
@@ -360,9 +673,9 @@ export function LineOverlay({
             tabIndex={-1}
             aria-label={barName(printedBar(placed?.index ?? 0, line.pickup), chords.join(' '))}
             onDoubleClick={write(index)}
+            onMouseMove={hover(index)}
+            onMouseLeave={hide}
             {...chosenBy}
-            // A pointer's target only (the arrows move the caret): no focus ring and no hover wash
-            // round the bar, which a touch screen leaves standing over empty staff (ADR 0096).
             className="absolute bottom-0 z-20 cursor-text outline-none"
             style={{ left: measure.x, width: measure.width, top: -row }}
           />

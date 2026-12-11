@@ -3,7 +3,6 @@ import type { Lesson } from '@/entities/lesson'
 
 const LOOP = 'I vi IV V'
 
-/** Improvising with Chords, lesson 4: a melody made up over I–vi–IV–V. */
 const practisingImprovisation: Lesson = {
   id: 'practising-improvisation',
   title: { en: 'Practising improvisation', ru: 'Учимся импровизировать' },

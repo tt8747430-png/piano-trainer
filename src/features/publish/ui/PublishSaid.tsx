@@ -10,10 +10,6 @@ const WORDS = {
   failed: 'public.publishFailed',
 } as const
 
-/**
- * What publishing said, in a quiet line that a screen reader hears (a polite live line: the page's
- * one status line is Share's).
- */
 export function PublishSaid({ said }: { said: Said }) {
   const { t } = useTranslation('songs')
   return (

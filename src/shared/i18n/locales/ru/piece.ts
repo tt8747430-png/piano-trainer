@@ -4,13 +4,7 @@ export const piece: LocaleResources['piece'] = {
   barOne: 'такт {{n}}',
   barsFromTo: 'такты {{first}}–{{last}}',
   learnSong: {
-    progress: '{{done}} из {{total}}',
     sections: 'Разделы',
-    lessons_one: '{{count}} урок',
-    lessons_few: '{{count}} урока',
-    lessons_many: '{{count}} уроков',
-    lessons_other: '{{count}} урока',
-    lessonsDone: '{{lessons}} · пройдено: {{done}}',
   },
   learnSection: {
     title: 'Учим раздел «{{section}}»',
@@ -50,7 +44,6 @@ export const piece: LocaleResources['piece'] = {
       'Запись настроена на ля {{hz}} Гц, а не на стандартные 440 Гц. Настройте инструмент так же, чтобы играть с ней в лад.',
   },
   progression: 'Последовательность',
-  // Последовательности из библиотеки, которые использует песня, под её аккордами (ADR 0112).
   progressions: 'Последовательности',
   more: 'Ещё',
   practise: 'Играть',
@@ -72,8 +65,7 @@ export const piece: LocaleResources['piece'] = {
     cancel: 'Отмена',
   },
   share: 'Поделиться',
-  shareCopied: 'Ссылка скопирована. Открыв её, любой сможет добавить песню к своим.',
-  shareLinked: 'Ссылка скопирована. Открыв её, любой увидит аккорды так, как играете вы.',
+  shareCopied: 'Ссылка скопирована',
   shareFailed: 'Здесь ссылку сделать не удалось.',
   shareTooLong: 'Песня слишком длинная, чтобы поместиться в ссылку.',
   delete: 'Удалить',
@@ -103,6 +95,7 @@ export const piece: LocaleResources['piece'] = {
     verseNumbered: '{{n}}-й куплет',
     chorus: 'Припев',
     bridge: 'Бридж',
+    interlude: 'Проигрыш',
     lastChorus: 'Последний припев',
     ending: 'Окончание',
     lastEnding: 'Последнее окончание',
@@ -111,7 +104,6 @@ export const piece: LocaleResources['piece'] = {
     part: 'Часть',
     partLabelled: 'Часть {{label}}',
   },
-  // A song's page in Edit (round 28): what it says of the song, written in place.
   song: 'Песня',
   removeCover: 'Удалить обложку',
   changeCover: 'Изменить обложку',

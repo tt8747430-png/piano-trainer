@@ -21,18 +21,14 @@ import {
   type ChordView,
 } from './chord-view'
 
-/** How the next chord is offered: the key's own chords, or the chosen one's type moved by a step. */
 export type NextWay = 'diatonic' | 'chromatic'
 
-/** A chord offered next: the step it adds, and what it is to the chord before (a numeral, a move). */
 export interface NextChord {
   readonly step: ChordStep
-  /** A numeral in the key ("ii7"), or the move from the chosen chord, by its semitones (−3 to 3). */
   readonly numeral?: string
   readonly move?: Move
 }
 
-/** The key's chords, degree by degree, as the canvas's tables (KQ): triads, then sevenths. */
 const QUALITIES: Readonly<Record<'major' | 'minor', Record<'triad' | 'seventh', ChordQuality[]>>> =
   {
     major: {
@@ -54,7 +50,6 @@ const NUMERALS: Readonly<Record<'major' | 'minor', Record<'triad' | 'seventh', s
     seventh: ['i7', 'iiø7', 'IIImaj7', 'iv7', 'V7', 'VImaj7', 'VII7'],
   },
 }
-/** The degrees likeliest after each degree, as the canvas's NEXT (the common progressions). */
 const LIKELY: Readonly<Record<'major' | 'minor', readonly (readonly number[])[]>> = {
   major: [[3, 4, 5, 1], [4, 6], [5, 3], [4, 0, 1], [0, 5], [3, 1, 4], [0]],
   minor: [
@@ -67,28 +62,20 @@ const LIKELY: Readonly<Record<'major' | 'minor', readonly (readonly number[])[]>
     [2, 0],
   ],
 }
-/** The chromatic moves offered, in semitones: a half step, a whole step, a minor 3rd, up then down. */
 const MOVES = [1, -1, 2, -2, 3, -3] as const
 type Move = (typeof MOVES)[number]
-/** How many chords are offered. */
 const OFFERED = 6
 
-/** The key the staff's chords are in: the first chord's root, minor where that chord is. */
 export function staffKey(view: ChordView): Key {
   const [first = stepOf(view)] = chordSteps(view)
   return { tonic: noteFromParam(first.root), minor: first.triad === 'min' || first.triad === 'dim' }
 }
 
-/** A chord's root and quality as one, to leave out what the staff already holds. */
 const sameChord = (step: ChordStep): string => {
   const { root, quality } = buildChord(noteFromParam(step.root), partsFromParams(step))
   return `${pitchClassOf(root)}:${quality ?? ''}`
 }
 
-/**
- * A step in the inversion whose keys move least from the last chord on the staff, as a pianist voices
- * a progression (the canvas's `nearest`): each key's distance to the nearest key before, summed.
- */
 function nearest(view: ChordView, step: ChordStep): ChordStep {
   const steps = chordSteps(view)
   const last = steps[steps.length - 1] ?? stepOf(view)
@@ -109,12 +96,6 @@ const stepFor = (root: Parameters<typeof noteParam>[0], quality: ChordQuality): 
   inversion: 0,
 })
 
-/**
- * The chords offered after the chosen one, those on the staff left out. Diatonic: six of the key's
- * chords, the likeliest after the chosen one first (its degree's common moves, then the rest), shown
- * by degree; sevenths when the chosen chord has a 7th. Chromatic: the chosen chord's type a half
- * step, a whole step and a minor 3rd up and down. Each in the inversion that moves least.
- */
 export function nextChords(view: ChordView, way: NextWay): NextChord[] {
   const used = new Set(chordSteps(view).map(sameChord))
   const fresh = ({ step }: NextChord) => !used.has(sameChord(step))

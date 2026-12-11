@@ -11,14 +11,8 @@ import {
   AlertDialogTitle,
 } from './primitives/alert-dialog'
 import { Input } from './primitives/input'
+import { useClearsToast } from './use-clears-toast'
 
-/**
- * The one dialog that asks before an act that loses or hides work (R17): its title the specific
- * question ("Archive 3 songs?"), one line of what happens and whether it can be undone, Cancel the
- * default (Esc closes it), and the act's own name on its button, red where it destroys. Where the
- * act cannot be taken back at all (deleting the account, published content) the learner types
- * `typed` before the button wakes.
- */
 export function ConfirmDialog({
   open,
   onOpenChange,
@@ -34,19 +28,17 @@ export function ConfirmDialog({
   onOpenChange: (open: boolean) => void
   title: string
   body: ReactNode
-  /** The act, named: Archive, Delete, Sign out; never OK or Yes. */
   action: string
   onConfirm: () => void
   destructive?: boolean
-  /** Cancel's own words where the act's page has them ("Keep it"). */
   cancel?: string
-  /** What must be typed first: the account's email, the song's title. */
   typed?: string
 }) {
   const { t } = useTranslation('common')
   const [written, setWritten] = useState('')
   const field = useId()
   const ready = typed === undefined || written.trim() === typed
+  useClearsToast(open)
   return (
     <AlertDialog
       open={open}

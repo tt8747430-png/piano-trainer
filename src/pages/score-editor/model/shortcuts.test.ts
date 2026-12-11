@@ -26,7 +26,6 @@ describe('shortcutOf', () => {
       type: 'grace',
       kind: 'acciaccatura',
     })
-    // Shift with a digit is a tuplet's, not a value's.
     expect(shortcutOf(press('Digit3', '#', { shiftKey: true }), 'rh')).toEqual({
       type: 'tuplet',
       num: 3,
@@ -48,7 +47,6 @@ describe('shortcutOf', () => {
     expect(shortcutOf(press('Minus', '-'), 'rh')).toEqual({ type: 'accidental', accidental: -1 })
     expect(shortcutOf(press('Comma', ','), 'staff0')).toEqual({ type: 'tie' })
     expect(shortcutOf(press('KeyJ', 'J', { shiftKey: true }), 'rh')).toEqual({ type: 'respell' })
-    // J alone is the piano's.
     expect(shortcutOf(press('KeyJ', 'j'), 'rh')).toBeNull()
   })
 
@@ -123,7 +121,6 @@ describe('shortcutOf', () => {
       direction: 1,
       extend: true,
     })
-    // Shift chooses bars in any row: a range of notes as of chords.
     expect(shortcutOf(press('ArrowRight', 'ArrowRight', { shiftKey: true }), 'rh')).toMatchObject({
       type: 'move',
       extend: true,
@@ -153,7 +150,6 @@ describe('shortcutOf', () => {
       type: 'shift',
       semitones: -12,
     })
-    // Alt keeps going through a chord's notes (ADR 0096).
     expect(shortcutOf(press('ArrowUp', 'ArrowUp', { altKey: true }), 'rh')).toEqual({
       type: 'chordNote',
       direction: 1,
@@ -262,7 +258,6 @@ describe('shortcutOf', () => {
         field: 'lyrics',
       })
     }
-    // K and L alone are the piano's.
     expect(shortcutOf(press('KeyK', 'k'), 'staff0')).toBeNull()
     expect(shortcutOf(press('KeyL', 'l'), 'staff0')).toBeNull()
   })

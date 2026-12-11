@@ -3,10 +3,6 @@ import type { Lesson } from '../model/types'
 
 const B_FLAT = { tonic: note('B', -1), minor: false }
 
-/**
- * Rootless voicings: the left hand's four-note grips, Type A from the 3rd and Type B from the 7th,
- * through the ii–V–I, the 7th falling to the 3rd at each change so the hand stays put.
- */
 const rootlessVoicings: Lesson = {
   id: 'rootless-voicings',
   after: ['jazz-voicings', 'guide-tones'],

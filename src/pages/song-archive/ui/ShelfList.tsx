@@ -21,27 +21,22 @@ import { PieceMark } from '@/widgets/piece-cover'
 import { useEntryFace } from '@/widgets/piece-list'
 import { PLACE_COLUMN, PlaceBar } from '@/widgets/song-library'
 
-/** One row of the Archive or the Trash: what it is, when it went there, and its ··· acts. */
 export interface ShelfItem {
   readonly key: string
   readonly entry: ShelvedEntry
-  /** When it was archived or deleted (ms); 0 when that is not known. */
   readonly at: number
   readonly actions: readonly MenuAction[]
 }
 
-/** The laptop table's columns (the ArchiveLaptop board): Title, Composer and key, when, ···. */
 const COLUMNS =
   'grid grid-cols-[minmax(0,2.2fr)_minmax(0,1.6fr)_7.5rem_2.75rem] items-center gap-4 pr-2 pl-3'
 
-/** What a row shows: its mark, its title and its line. */
 interface Face {
   readonly mark: ReactNode
   readonly title: string
   readonly line: string
 }
 
-/** A song's face: its first notes, its title over its composer and key. */
 function SongShelfRow({ song, ...row }: RowProps & { song: Entry }) {
   const { face } = useEntryFace(song, { key: true, chords: false, progress: false })
   return (
@@ -53,7 +48,6 @@ function SongShelfRow({ song, ...row }: RowProps & { song: Entry }) {
   )
 }
 
-/** A playlist's face: its tile, its name over what it held. */
 function FolderShelfRow({
   folder,
   ...row
@@ -78,12 +72,10 @@ function FolderShelfRow({
 interface RowProps {
   readonly item: ShelfItem
   readonly laptop: boolean
-  /** Select on: whether it is chosen. */
   readonly chosen: boolean | null
   readonly onToggle: () => void
 }
 
-/** A row as the item's kind draws it; a song the repertoire no longer knows, none. */
 function ShelfItemRow(props: RowProps) {
   const repertoire = useRepertoire()
   const { entry } = props.item
@@ -92,7 +84,6 @@ function ShelfItemRow(props: RowProps) {
   return song ? <SongShelfRow {...props} song={song} /> : null
 }
 
-/** The day it went there: "12 November". */
 function useDay(at: number): string {
   const locale = useLocale()
   const now = useNow()
@@ -122,13 +113,10 @@ function ShelfRow({
   )
   const lead = cn(
     'flex min-w-0 flex-1 items-center rounded-control text-left text-foreground',
-    // The boards' ATABLE on a laptop (a 40 cover 16 from its title) and ARCHROW on a phone (a 44 cover
-    // with 8 corners, 12 from its title over its line, each at its normal height).
     laptop
       ? 'gap-4 [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb'
       : 'min-h-12 gap-3 py-2 [&_[data-slot=row-tile]]:size-11 [&_[data-slot=row-tile]]:rounded-control **:data-[slot=row-detail]:leading-[normal] **:data-[slot=row-title]:leading-[normal]',
   )
-  // In Select a tap chooses the row, its check leading it; else a song opens, a playlist is a face.
   const body =
     chosen !== null ? (
       <button
@@ -178,30 +166,18 @@ function ShelfRow({
   )
 }
 
-/** Select's two acts: on what is picked, or on all while nothing is (Apple Photos' Recently Deleted). */
 interface ShelfActs {
   readonly restore: (keys: readonly string[]) => void
-  /** The second act, its loss in crimson: Move to Trash, or Delete; none where nothing can be lost. */
   readonly loss?: {
     readonly label: string
     readonly allLabel: string
     readonly icon: LucideIcon
-    /** Whether it can act on these keys (a built-in song never goes to the Trash). */
     readonly can: (keys: readonly string[]) => boolean
     readonly run: (keys: readonly string[]) => void
   }
   readonly restoreIcon: LucideIcon
 }
 
-/**
- * The Archive or the Trash (the Archive and Trash boards; owner, 2026-11-17: "why dont we have a
- * select mode in such pages as trash and archive"): a place of its own, Select in its bar (Cancel
- * while on, the title "n selected" or "Select songs"), every row a song or a playlist with its ···
- * (a menu at its button); in Select a check leads each row and the selection bar floats at the foot,
- * Restore and the place's loss on what is picked, or on all while nothing is. No Restore on each
- * row, nothing more in the bar. On a laptop the place bar and the library's table (Title, Composer
- * and key, when it went), its search at the bar's trailing edge.
- */
 export function ShelfList({
   title,
   when,
@@ -212,15 +188,11 @@ export function ShelfList({
   empty,
   back,
 }: {
-  /** Back on a phone, named for where it goes. */
   back?: ReactNode
   title: string
-  /** The table's third column: Archived, Deleted. */
   when: string
-  /** What its search says: "Search the Archive". */
   search: string
   items: readonly ShelfItem[]
-  /** How many it holds, beside its name on a laptop: "3 items", "2 songs". */
   count: string
   acts: ShelfActs
   empty: ReactNode
@@ -286,7 +258,6 @@ export function ShelfList({
         <ScreenHeader title={heading} back={back ?? <BackButton />} tools={selectButton} />
       )}
       {items.length === 0 ? (
-        // 8 under the bar on a phone, as the boards' NARROW column
         <div className={cn(!laptop && '-mt-2')}>{empty}</div>
       ) : laptop ? (
         <div role="table" aria-label={title}>
@@ -308,7 +279,6 @@ export function ShelfList({
           {rows}
         </div>
       ) : (
-        // One card holding the rows, the hairline from the title's edge, moving right with it in Select.
         <ul
           aria-label={title}
           className={cn(

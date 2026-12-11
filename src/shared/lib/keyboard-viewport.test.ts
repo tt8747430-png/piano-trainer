@@ -18,7 +18,6 @@ interface Viewport {
   scale?: number
 }
 
-/** A phone's two viewports (Mindscape's test): the layout one's room, and the visual one inside it. */
 function stubViewport({ height, offsetTop, scale = 1 }: Viewport, layoutHeight: number) {
   const listeners = new Set<() => void>()
   const visual = {
@@ -57,7 +56,6 @@ const inset = () => root.style.getPropertyValue('--kb-inset')
 const room = () => root.style.getPropertyValue('--app-height')
 const keyboardOpen = () => root.hasAttribute('data-keyboard')
 const range = () => root.style.getPropertyValue('--kb-range')
-/** The keyboard's height a launch remembers, as the store saves it. */
 const remembered = (height: number) =>
   localStorage.setItem(KEYBOARD_STORAGE_KEY, JSON.stringify({ state: { height }, version: 1 }))
 const rememberedHeight = (): unknown =>
@@ -76,7 +74,6 @@ describe('the keyboard’s viewport', () => {
   it('starts afresh, whatever was said of a field before it started', () => {
     stubViewport({ height: 800, offsetTop: 0 }, 800)
     remembered(300)
-    // A field took the focus while nothing measured the keyboard: said, and left so.
     expectKeyboard(true)
     stop = startKeyboardViewport()
     expect(keyboardOpen()).toBe(false)
@@ -95,7 +92,6 @@ describe('the keyboard’s viewport', () => {
   it('measures the keyboard less the pan iOS made to show the field', () => {
     stubViewport({ height: 412, offsetTop: 113 }, 802)
     stop = startKeyboardViewport()
-    // A keyboard of 390, the view panned by 113: 277 of the layout's room covered.
     expect(inset()).toBe('277px')
     expect(keyboardOpen()).toBe(true)
   })
@@ -105,7 +101,6 @@ describe('the keyboard’s viewport', () => {
     stop = startKeyboardViewport()
     let heard = 0
     const quiet = subscribeKeyboardTop(() => heard++)
-    // The visual viewport's foot, in the layout viewport's coordinates: 113 + 412.
     expect(keyboardTop()).toBe(525)
     await viewport.move({ height: 412, offsetTop: 300 })
     expect(keyboardTop()).toBe(712)
@@ -145,7 +140,6 @@ describe('the keyboard’s viewport', () => {
   it('keeps the room it anchored while a keyboard shrinks the layout, and anchors anew on a turn', async () => {
     const viewport = stubViewport({ height: 844, offsetTop: 0 }, 844)
     stop = startKeyboardViewport()
-    // A browser that resizes the layout with the keyboard: the room stays the one anchored.
     await viewport.move({ height: 500, offsetTop: 0, layoutHeight: 500 })
     expect(room()).toBe('844px')
     expect(inset()).toBe('344px')
@@ -192,14 +186,11 @@ describe('the keyboard’s viewport', () => {
     stop = startKeyboardViewport()
     expect(keyboardOpen()).toBe(false)
     expectKeyboard(true)
-    // Nothing moves when it comes: the field was lifted, and the foot stepped aside, already.
     expect(keyboardOpen()).toBe(true)
     expect(inset()).toBe('340px')
     expect(range()).toBe('364px')
-    // The keyboard reports itself: its own measure from then on.
     await viewport.move({ height: 520, offsetTop: 0 })
     expect(inset()).toBe('324px')
-    // Dismissed under a field that keeps the focus: the room comes back.
     await viewport.move({ height: 844, offsetTop: 0 })
     expect(keyboardOpen()).toBe(false)
     expect(inset()).toBe('0px')

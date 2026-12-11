@@ -4,11 +4,6 @@ import { OctaveGrid } from './OctaveGrid'
 import { usualName } from './usual-name'
 import { PickerShell } from './PickerShell'
 
-/**
- * A pitch, whatever its spelling (Intervals' root, the melody note, the Chord finder's bass): its usual
- * name with ⌃⌄, opening an octave of twelve cells drawn as the piano's keys, each named as the major
- * keys name it (C, D♭, D, E♭, E, F, F♯, G, A♭, A, B♭, B). A tap chooses and closes.
- */
 export function PitchPicker({
   label,
   value,
@@ -21,7 +16,6 @@ export function PitchPicker({
   value: PitchClass
   onChange: (pc: PitchClass) => void
   bare?: boolean
-  /** A trigger with its own face: the floating bar's From (Intervals, canvas 176). */
   trigger?: ReactElement
   className?: string
 }) {

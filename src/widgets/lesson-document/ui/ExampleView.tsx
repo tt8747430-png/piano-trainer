@@ -51,7 +51,6 @@ import { blockActions } from './menus'
 import { OpenScore } from './open-score'
 import { StyleBlock } from './style-block'
 
-/** An example drawn as the lesson shows it; where it cannot be drawn, nothing (its fields say why). */
 class Drawn extends Component<{ children: ReactNode; fallback: ReactNode }, { failed: boolean }> {
   override state = { failed: false }
   static getDerivedStateFromError() {
@@ -62,11 +61,6 @@ class Drawn extends Component<{ children: ReactNode; fallback: ReactNode }, { fa
   }
 }
 
-/**
- * An example written as a line of text in the block itself (a row of chords, a line of notes,
- * numerals, a question's answer): its name over a field, its format behind an ⓘ, and where it does
- * not read, the word at fault under it.
- */
 function ExampleLine({
   block,
   example,
@@ -75,13 +69,11 @@ function ExampleLine({
 }: {
   block: LessonBlock
   example: LessonExample
-  /** Its name shown over it: where the block has more than one line (notes and the left hand). */
   named: boolean
   onChange: (block: LessonBlock) => void
 }) {
   const { t } = useTranslation('learn')
   const id = useId()
-  // What is typed, spaces and all: a row of chords keeps a symbol a word.
   const [typed, setTyped] = useState(example.text)
   const problem = blockExampleProblem(block, example)
   const label = t(`edit.example.${example.kind}`)
@@ -108,7 +100,6 @@ function ExampleLine({
             onChange(withBlockExample(block, example, event.target.value))
           }}
         />
-        {/* How it is written, behind its ⓘ at the field's end. */}
         <InfoTip name={label}>{t(`edit.example.${example.kind}Info`)}</InfoTip>
       </div>
       {problem === null ? null : (
@@ -120,7 +111,6 @@ function ExampleLine({
   )
 }
 
-/** An example's words in the document's language (a question's, a link's), written in place. */
 function WordsLine({
   label,
   value,
@@ -135,7 +125,6 @@ function WordsLine({
   className?: string
 }) {
   const locale = use(DocLocale)
-  // As long as its words, wrapped as they print (round 26): one line grows, never cut off.
   return (
     <Textarea
       aria-label={label}
@@ -145,7 +134,6 @@ function WordsLine({
       placeholder={placeholder}
       aria-invalid={value[locale].trim() === '' || undefined}
       className={cn('min-h-10 resize-none', className)}
-      // Its words are one line: Enter ends them rather than breaking it.
       onKeyDown={(event) => {
         if (event.key === 'Enter') event.preventDefault()
       }}
@@ -157,11 +145,6 @@ function WordsLine({
 const isVariantExample = (block: LessonBlock): block is VariantExample =>
   block.kind === 'chords' || block.kind === 'progression' || block.kind === 'voicings'
 
-/**
- * An example in versions (the board's Versions: chips and Add): each version a group under its
- * number, its name (the chip's word) and caption, then its own example's fields, as that kind's block
- * has them; Add a version copies the last, and a version is removed by its ✕ while two stay.
- */
 function VersionsFields({
   block,
   onChange,
@@ -255,7 +238,6 @@ function VersionsFields({
   )
 }
 
-/** The fields an example's kind has beyond its line of text: its key, clef, chord, scale or interval. */
 function KindFields({
   block,
   onChange,
@@ -347,7 +329,6 @@ function KindFields({
   }
 }
 
-/** A picture's fields: its https address, and its words for who cannot see it, in the document's language. */
 function ImageFields({
   block,
   onChange,
@@ -411,7 +392,6 @@ const HAS_FIELDS = new Set<LessonBlock['kind']>([
   'image',
 ])
 
-/** How many examples of notes stand before `pos` in the document: an example's place among them. */
 function notesBefore(doc: ReactNodeViewProps['editor']['state']['doc'], pos: number | undefined) {
   let count = 0
   doc.descendants((each, at) => {
@@ -422,11 +402,9 @@ function notesBefore(doc: ReactNodeViewProps['editor']['state']['doc'], pos: num
   return count
 }
 
-/** What it holds on a card of its style, where it has one. */
 const InStyle = ({ style, children }: { style: BlockStyle | null; children: ReactNode }) =>
   style ? <StyledBlock style={style}>{children}</StyledBlock> : children
 
-/** One of an example's tools: a 44px button on a phone, its name its tooltip. */
 function Tool({
   label,
   onClick,
@@ -455,13 +433,6 @@ function Tool({
   )
 }
 
-/**
- * An example of the lesson in the document (round 21, round 28 as Notion's and Craft's atoms): drawn
- * as the lesson shows it, its question's or link's words typed where they print. Chosen, it is
- * outlined with its small toolbar floating over its top edge: Edit (its fields in a panel opened in
- * place under it, the same on a phone and a laptop: the page never covered), Edit music for notes,
- * Duplicate, Delete. Its kind is not written over it: the example says what it is.
- */
 export function ExampleView({
   node,
   updateAttributes,
@@ -473,16 +444,13 @@ export function ExampleView({
   const locale = use(DocLocale)
   const openScore = use(OpenScore)
   const styleBlock = use(StyleBlock)
-  // As it reads until it is worked on (round 25): chosen, or a field of it focused.
   const [focused, setFocused] = useState(false)
   const block = carriedBlockOf(node.attrs['block'])
-  // Its fields open: at once for one that does not read yet (one just put in).
   const [opened, setOpened] = useState(
     () => block !== null && (!blockReads(block) || (block.kind === 'image' && block.src === '')),
   )
   const panelId = useId()
   const working = selected || focused
-  // Its fields close once it is let go: chosen again, it reads until its Edit.
   const was = useRef(working)
   useEffect(() => {
     if (was.current && !working) setOpened(false)
@@ -492,7 +460,6 @@ export function ExampleView({
   const open = opened && working
   const words = i18n.getFixedT(locale, 'learn')
   const change = (next: LessonBlock) => updateAttributes({ block: next })
-  // Drawn in the style its node carries (its ⋯ › Style), over the one its block was written with.
   const style = carriedStyleOf(node.attrs['style'])
   const shown = inStyle(block, style)
   const name = t(`edit.blocks.${blockName(block)}`)
@@ -505,7 +472,6 @@ export function ExampleView({
     <NodeViewWrapper
       data-example={block.kind}
       data-working={working ? '' : undefined}
-      // A tap takes it, as a block of the document: its toolbar shows.
       tabIndex={-1}
       onFocus={() => setFocused(true)}
       onBlur={(event: FocusEvent<HTMLElement>) => {
@@ -534,8 +500,6 @@ export function ExampleView({
             </Button>
           ) : null}
           {block.kind === 'notes' && openScore ? (
-            // Its music on its own score, the score editor's (round 27): its place among the
-            // lesson's examples of notes names it there.
             <Tool
               label={t('edit.doc.editMusic')}
               onClick={() => openScore(notesBefore(editor.state.doc, getPos()))}
@@ -565,7 +529,6 @@ export function ExampleView({
       {block.kind === 'question' || block.kind === 'link' ? (
         <InStyle style={style}>
           {block.kind === 'question' ? (
-            // The question as the lesson shows it, on the paper, its words typed where they print.
             <div className="flex flex-col gap-2 text-base">
               <WordsLine
                 label={t('edit.doc.ask')}
@@ -583,8 +546,6 @@ export function ExampleView({
               </span>
             </div>
           ) : block.kind === 'link' ? (
-            // The link's row on its card as the lesson shows it (round 26), its title typed where it
-            // prints: one card, never a field over a copy of it.
             <div className="card px-2">
               <div className="flex min-h-16 items-center gap-3 py-2 pr-2 pl-1">
                 <TileMark {...linkTile(block.target)} />
@@ -620,8 +581,6 @@ export function ExampleView({
         </p>
       )}
       {open ? (
-        // Its fields in place under it, as Obsidian's embeds open their source: nothing covers the
-        // page, the example drawn anew over them as they change.
         <div
           id={panelId}
           role="group"

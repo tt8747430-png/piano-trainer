@@ -11,20 +11,12 @@ import {
   SettingsGroup,
 } from '@/shared/ui'
 
-/** What the rows say of the item: a lesson's words or a course's. */
 export interface OwnItemWords {
-  /** Its group's name: The lesson, The course. */
   readonly group: string
-  /** Rename's sheet: Rename lesson. */
   readonly rename: string
-  /** Delete's row: Delete lesson. */
   readonly delete: string
 }
 
-/**
- * A lesson's or a course's of the learner's own (R30-5), on its Settings: its group, Rename (in the
- * New sheet's shape, its name filled in) and Duplicate.
- */
 export function OwnItemRows({
   title,
   words,
@@ -32,13 +24,10 @@ export function OwnItemRows({
   onDuplicate,
   children,
 }: {
-  /** The item's name now. */
   title: string
   words: Pick<OwnItemWords, 'group' | 'rename'>
-  /** Renames it; false where the name is not kept. */
   onRename: (name: string) => boolean
   onDuplicate: () => void
-  /** Its other rows, between Rename and Duplicate (a lesson's In courses). */
   children?: ReactNode
 }) {
   const { t } = useTranslation('learn')
@@ -75,10 +64,6 @@ export function OwnItemRows({
   )
 }
 
-/**
- * Its Delete, the Settings page's last group alone (R25), what goes with it named under it; it is
- * deleted at once, the page's toast offering Undo (R38).
- */
 export function OwnDeleteGroup({
   words,
   onDelete,

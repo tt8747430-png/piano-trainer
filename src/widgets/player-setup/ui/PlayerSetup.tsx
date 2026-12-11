@@ -20,24 +20,11 @@ import { SettingsSheet } from './SettingsSheet'
 import { SetupContext, type SetupPage } from './setup-context'
 import type { SettingsRow } from './setup-extras'
 
-/**
- * A page of the music's own choices (R31-P: a song's Staves, its Accompaniment): a row on the first
- * page, ranked among the Player's own (R32), with what it controls and what it is set to.
- */
 export interface MusicPage extends SettingsRow {
   readonly content: ReactNode
-  /** False where a card on the first page opens it (the Accompaniment card's Pattern), not a row. */
   readonly listed?: boolean
 }
 
-/**
- * The Player's Settings with an accompaniment (`SettingsSheet`): its first page is the music's own
- * pages (`pages`, R31-P), each a row opening it with Back, then `children`, composed by the page: the
- * music's own choices, `PatternCard`, how it plays. The pattern and figure lists open as the sheet's
- * pages, so a sheet never opens over a sheet, and close back to the page they were opened from; each
- * closes a pattern or figure the music cannot play (`fit`). The patterns' Sort and filter is a page
- * of its own after theirs, back to them, what they show kept between the two.
- */
 export function PlayerSetup({
   figures,
   fit,
@@ -54,13 +41,11 @@ export function PlayerSetup({
   const { t } = useTranslation(['player', 'common'])
   const [page, setPage] = useState<string>('main')
   const main = useRef<HTMLDivElement>(null)
-  /** The list page last open: back on the first page, its row takes the focus again. */
   const [opened, setOpened] = useState<SetupPage | null>(null)
   useEffect(() => {
     if (page !== 'main' || opened === null) return
     main.current?.querySelector<HTMLElement>(`[data-setup-page="${opened}"]`)?.focus()
   }, [page, opened])
-  // The page a pattern or figure list was opened from, where it closes back to.
   const [from, setFrom] = useState('main')
   const openPage = (next: SetupPage) => {
     setOpened(next)
@@ -72,7 +57,6 @@ export function PlayerSetup({
     setPage(from)
   }
   const toMain = () => setPage(from)
-  // What the Pattern sheet shows, kept across its Sort and filter page and while the sheet is open.
   const [patternView, setPatternView] = useState<PracticeLibraryView>(PATTERN_VIEW)
   const onPatternView = (change: Partial<PracticeLibraryView>) =>
     setPatternView((now) => ({ ...now, ...change }))

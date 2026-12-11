@@ -32,7 +32,6 @@ const BEATS = {
   rh: { kind: 'events', events: parseFigure('0/4 C,4/4 C,8/4 C,12/4 C') },
   lh: { kind: 'events', events: parseFigure('0/16 L1') },
 } as const
-/** A staff over the piano of a C5 held `ticks`. */
 const tuneOf = (ticks: number) => [
   {
     clef: 'treble' as const,
@@ -194,7 +193,6 @@ describe('schedule', () => {
       { kind: 'pedal', at: 4, down: true },
       { kind: 'pedal', at: 8, down: false },
     ])
-    // From the middle of a span: pressed where the pass starts.
     const later = schedule(pedalled, { tempo: 60, hands: ALL, fromTick: 6 * B }).sounds
     expect(later.filter((sound) => sound.kind === 'pedal')).toEqual([
       { kind: 'pedal', at: 0, down: true },
@@ -211,7 +209,6 @@ describe('schedule', () => {
       expect(sound.duration).toBeCloseTo(4)
       expect(sound.held).toBeCloseTo(3.8)
     }
-    // Struck the last time, it rings under the pedal to the end.
     const last = sounds.filter((s) => s.at === 4)
     for (const sound of last) expect(sound.duration).toBeCloseTo(3.8)
     expect(notes(schedule(perform('C'), { tempo: 60, hands: ALL }).sounds)[0]).not.toHaveProperty(
@@ -267,7 +264,6 @@ describe('schedule', () => {
   })
 
   it('counts in on the beats of the bar it starts in, so the music comes in on its beat', () => {
-    // From beat 3: "3 4 | 1 2", then the music on beat 3, the accent on the bar's first beat.
     const { sounds, musicStart } = schedule(perform('C', 'F'), {
       tempo: 60,
       hands: ALL,
@@ -499,7 +495,6 @@ describe('schedule: a passage and swing', () => {
     })
     expect(cues.map((cue) => cue.beatGroup)).toEqual([1, 2])
     expect(end).toBe(2)
-    // The bass struck on beat 1 is still held: it sounds from the pass's start to its end.
     const bass = notes(sounds).find((sound) => sound.midi < 48)
     expect(bass?.at).toBe(0)
     expect(bass?.duration).toBeCloseTo(2 * 0.95)
@@ -541,7 +536,6 @@ describe('schedule: a passage and swing', () => {
         lh: { kind: 'events', events: parseFigure('0/16 L1') },
       },
     })
-    // The same bar after an 8th's pickup: every note 12 ticks on, its beats on 12, 36, …
     const [bar] = eighths.bars
     if (!bar) throw new Error('no bar')
     const afterPickup: Performance = {
@@ -560,7 +554,6 @@ describe('schedule: a passage and swing', () => {
         ).map((s) => Number(s.at.toFixed(4))),
       ),
     ]
-    // The pickup is the "and" of 4, swung late itself: the downbeat comes a third of a beat after it.
     expect(rh).toEqual([0.3333, 1, 1.3333, 2])
   })
 
@@ -580,7 +573,6 @@ describe('the click in the Metronome’s voice (A35, A39)', () => {
   }
   const played = arrange(jig, { tonic: note('C'), pattern: BLOCK })
 
-  // A compound meter counts its dotted beats: a bar of 6/8 is two, each a second at 60.
   it('clicks the dotted beats of 6/8, two a bar, the first the downbeat, in the Metronome’s drums', () => {
     const { sounds } = schedule(played, {
       tempo: 60,

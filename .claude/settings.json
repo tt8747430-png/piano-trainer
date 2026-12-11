@@ -42,7 +42,6 @@
     ]
   },
   "enabledPlugins": {
-    "understand-anything@understand-anything": false,
     "superpowers@anthropic-plugin-directory": false
   }
 }

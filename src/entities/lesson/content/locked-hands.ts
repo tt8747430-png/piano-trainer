@@ -1,10 +1,5 @@
 import type { Lesson } from '../model/types'
 
-/**
- * Locked hands, the block-chord style: the right hand's close four-note chord under each melody note,
- * the left hand doubling the melody an octave down, both moving as one; passing notes harmonised by an
- * approach chord, the key's own or a diminished 7th a half step above.
- */
 const lockedHands: Lesson = {
   id: 'locked-hands',
   after: ['rootless-voicings'],

@@ -19,10 +19,8 @@ const press = (...keys: number[]): PracticeEvent[] =>
 const waiting = (hands: 'rh' | 'lh' | 'both') =>
   run(initialPractice(ONE_BAR, 'wait', hands), { type: 'play' })
 
-/** › pressed. */
 const NEXT: PracticeEvent = { type: 'next' }
 
-/** Each beat group's keys played and moved on from, `count` times: a pass played in Wait mode. */
 function playOn(state: PracticeState, count: number): PracticeState {
   let at = state
   for (let i = 0; i < count; i++) {
@@ -229,13 +227,10 @@ describe('the practice machine', () => {
     })
 
     it('counts no pass moved on by hand, nor one begun ahead of the start', () => {
-      // › past a beat group, then the rest played.
       const skippedOne = playOn(run(waiting('rh'), NEXT), 3)
       expect(skippedOne).toMatchObject({ outcome: 'finished', passes: 0 })
-      // A place ahead tapped, the rest played.
       const tappedAhead = playOn(run(waiting('rh'), { type: 'jumpToBeatGroup', beatGroup: 2 }), 2)
       expect(tappedAhead).toMatchObject({ outcome: 'finished', passes: 0 })
-      // Back a beat and on again: every beat group still played.
       const backAgain = playOn(run(playOn(waiting('rh'), 2), { type: 'prev' }), 3)
       expect(backAgain).toMatchObject({ outcome: 'finished', passes: 1 })
     })
@@ -294,7 +289,6 @@ describe('the practice machine', () => {
     })
 
     it('keeps its moment in the music when a new arrangement cuts the bars differently', () => {
-      // Bar 2, beat 2 in beats: in halves, bar 2's first half holds it.
       const state = run(initialPractice(TWO_BARS, 'listen', 'both'), {
         type: 'jumpToBeatGroup',
         beatGroup: 5,

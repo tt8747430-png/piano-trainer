@@ -9,7 +9,6 @@ import { BadgeMark } from './marks'
 import { ProfileList } from './ProfileList'
 import { ProfileSection } from './ProfileSection'
 
-/** The badge as a row: its picture, its name, where the learner stands; a link to its page. */
 export function BadgeRow({ badge }: { badge: Badge }) {
   const { t } = useTranslation('account')
   const standing = useBadgeStanding()
@@ -20,7 +19,6 @@ export function BadgeRow({ badge }: { badge: Badge }) {
       detail={standing(badge)}
       render={<Link to="/profile/badges/$badgeId" params={{ badgeId: badge.id }} />}
     >
-      {/* How near the next tier is as a picture; the line above says it in words. */}
       {badge.next !== null ? (
         <span className="mt-1 flex">
           <ProgressBar done={badge.have} total={badge.next} />
@@ -30,7 +28,6 @@ export function BadgeRow({ badge }: { badge: Badge }) {
   )
 }
 
-/** The Profile's badges: the first three, furthest along first, then See all. */
 export function BadgesPreview() {
   const { t } = useTranslation('account')
   const figures = useProfileFigures()

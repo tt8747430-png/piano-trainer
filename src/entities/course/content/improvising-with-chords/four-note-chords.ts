@@ -1,7 +1,6 @@
 import { C_MAJOR } from '@/shared/lib/music'
 import type { Lesson } from '@/entities/lesson'
 
-/** Improvising with Chords, lesson 2: three 7th chords as three colours in a song. */
 const fourNoteChords: Lesson = {
   id: 'four-note-chords',
   title: { en: 'Four-note chords', ru: 'Четырёхзвучные аккорды' },

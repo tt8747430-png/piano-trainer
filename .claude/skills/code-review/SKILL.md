@@ -1,7 +1,9 @@
 ---
 name: code-review
-description: "Review the changes since a fixed point (commit, branch, tag, or merge-base) along two axes: Standards (does the code follow this repo's documented coding standards?) and Spec (does the code match what the originating issue/spec asked for?). Runs both reviews in parallel sub-agents and reports them side by side. Use when the user wants to review a branch, a PR, work-in-progress changes, or asks to \"review since X\"."
+description: "Use when the user wants to review a branch, a PR, work-in-progress changes, or the changes since a fixed point (commit, branch, tag, or merge-base; \"review since X\"), against this repo's coding standards and the spec; or when a completed task, a major feature or work about to be merged to main needs a fresh reviewer to verify it meets its plan or requirements."
 ---
+
+**In a loop** (`owner-way`, Loops and refactors): what this skill calls a report is one line inside the turn, and the next item starts with the next tool call; it never ends the turn and never becomes a closing report.
 
 Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
@@ -10,13 +12,15 @@ Two-axis review of the diff between `HEAD` and a fixed point the user supplies:
 
 Both axes run as **parallel sub-agents** so they don't pollute each other's context, then this skill aggregates their findings. Start every sub-agent with a fresh context window.
 
-This repo has no issue tracker: the spec is the owner's request and the area's spec in `.scratch/<round>/plan/`.
+This repo has no issue tracker: the spec is the owner's request and the area's spec in `design/specs/`.
 
 ## Process
 
 ### 1. Pin the fixed point
 
 Whatever the user said is the fixed point (a commit SHA, branch name, tag, `main`, `HEAD~5`, etc.). If they didn't specify one, ask for it.
+
+> **Repo rule:** in autonomous mode or a loop nothing is asked (`owner-way/references/practices.md`, Outside skills): take `origin/main` as the fixed point and say so.
 
 Capture the diff command once: `git diff <fixed-point>...HEAD` (three-dot, so the comparison is against the merge-base). Also note the list of commits via `git log <fixed-point>..HEAD --oneline`.
 
@@ -30,6 +34,8 @@ Look for the originating spec, in this order:
 2. A path the user passed as an argument.
 3. A spec file under `docs/`, `specs/`, or `.scratch/` matching the branch name or feature.
 4. If nothing is found, ask the user where the spec is. If they say there isn't one, the **Spec** sub-agent will skip and report "no spec available".
+
+> **Repo rule:** there are no issues to fetch (step 1) and nothing is asked in a loop (step 4); the spec is the owner's request and `design/specs/`, and with neither the Spec sub-agent skips.
 
 ### 3. Identify the standards sources
 
@@ -78,6 +84,10 @@ If the spec is missing, skip the Spec sub-agent and note this in the final repor
 Present the two reports under `## Standards` and `## Spec` headings, verbatim or lightly cleaned. Do **not** merge or rerank findings, because the two axes are deliberately separate (see _Why two axes_).
 
 End with a one-line summary: total findings per axis, and the worst issue _within each axis_ (if any). Don't pick a single winner across axes: that's the reranking the separation exists to prevent.
+
+## One reviewer for a finished task
+
+When a completed task or feature needs one fresh reviewer against its plan before the work goes on (rather than the two-axis review of a branch), follow [references/requesting-code-review.md](references/requesting-code-review.md): get the base and head SHAs, dispatch one reviewer with the prompt template in [references/code-reviewer.md](references/code-reviewer.md), then act on its Critical, Important and Minor findings. Its notes say where this repo's rules win: a fresh reviewer only for a large or risky change, and every finding fixed. Each finding is checked against the code before it is acted on, and pushed back on with the reason when it is wrong (`owner-way`, practices: Reviews).
 
 ## Why two axes
 

@@ -19,7 +19,6 @@ const B = TICKS_PER_BEAT
 
 const CHART_PIECES = PIECES.filter((piece): piece is ChartPiece => !isDegreePiece(piece))
 
-/** The music's chart as it sounds without its hands, and its staves: what a round trip keeps as written. */
 function chartAndStaves(music: PieceMusic) {
   const { chart, staves } = readMusic(music)
   const sections = chart.sections.map((section) => ({
@@ -29,7 +28,6 @@ function chartAndStaves(music: PieceMusic) {
   return { chart: { ...chart, sections }, staves }
 }
 
-/** Each hand's notes as they sound: key, onset, length and finger, struck together in any order. */
 const played = (draft: Draft) =>
   HAND_IDS.map((hand) =>
     [...draft.hands[hand]]
@@ -82,7 +80,6 @@ describe('the draft', () => {
     const draft = readDraft(WRITTEN)
     const piece: ChartPiece = { id: 'written', kind: 'song', title: '', ...WRITTEN }
     const { notes } = arrangePiece(piece, ownChoice(piece), BUILT_IN_PATTERNS)
-    // The last bar, both hands the pattern's: the pattern's notes with their fingers, cut at its end.
     const [from, to] = [9 * B, 13 * B]
     const inLast = (hand: 'rh' | 'lh') =>
       notes
@@ -96,7 +93,6 @@ describe('the draft', () => {
           .map((n) => [n.midi, n.startTick, n.durationTicks, n.finger]),
       ).toEqual(inLast(hand))
     }
-    // Written back, every bar of both hands is written: no bar is left to the pattern.
     const written = writeDraft(draft)
     expect(written.hands).toEqual({ rh: expect.any(String), lh: expect.any(String) })
     expect(written.hands?.lh?.split('|')).toHaveLength(4)
@@ -179,7 +175,6 @@ describe('the draft', () => {
   it('saves only music that reads back', () => {
     const draft = readDraft(WRITTEN)
     expect(musicToSave(draft)).toEqual(writeDraft(draft))
-    // A note of twenty-five beats, past six bars tied, is longer than the music writes a note.
     const five = readDraft({
       key: 'G',
       meter: '4/4',
@@ -217,7 +212,6 @@ describe('the draft', () => {
     expect(shape(staffNotes(draft, 1))).toEqual(['G2@1/4', 'C3@5/4'])
     expect(staffNotes(draft, 2)).toEqual([])
     expect(draft.leadSheet).toBe(true)
-    // An empty staff is written as a rest, so it stays (ADR 0114).
     const [voice, cello] = music.staves ?? []
     expect(writeDraft(draft).staves).toEqual([voice, cello, { notes: 'r/1' }])
   })
@@ -235,7 +229,6 @@ describe('the draft', () => {
       startTick: B,
       durationTicks: 2 * B,
     })
-    // The left hand's bars 2 and 3, as written.
     expect(
       draft.hands.lh
         .filter((n) => n.startTick >= B && n.startTick < 9 * B)

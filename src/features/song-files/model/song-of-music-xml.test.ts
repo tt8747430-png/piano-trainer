@@ -5,7 +5,6 @@ import { songOfMusicXml, SongFileError, titleOf } from './song-of-music-xml'
 const note = (step: string, octave: number, duration: number, extra = '') =>
   `<note><pitch><step>${step}</step><octave>${octave}</octave></pitch><duration>${duration}</duration>${extra}</note>`
 
-/** A song for voice and piano as another app writes it: two quarters a division. */
 const VOICE_AND_PIANO = `<score-partwise version="3.1">
   <movement-title>Morning song</movement-title>
   <part-list>
@@ -60,7 +59,6 @@ describe('songOfMusicXml', () => {
       lyrics: ['Sing loud'],
       hands: { rh: 'G4/3 | A4/3', lh: 'G2/3 | F2/3' },
     })
-    // A single staff is one line: its second voice is left out.
     expect(leftOut).toEqual({ voices: 1 })
   })
 

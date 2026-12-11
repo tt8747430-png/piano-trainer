@@ -14,23 +14,9 @@ import {
 } from '@/shared/ui/primitives/dropdown-menu'
 import { Tipped } from './Tipped'
 
-/**
- * A row of the account menu (lapwin.py's _MI): 40 tall, 12 in, the board's 15px ink, led by its
- * Lucide picture (16, ink) 12 before its word, as Claude's account menu.
- */
 const ITEM = 'min-h-10 pointer-coarse:min-h-11 gap-3 rounded-tile px-3 text-subhead'
 const ICON = 'size-4 text-foreground'
 
-/**
- * The sidebar's foot as Claude's (canvas v392; owner: "the side bar is not done like the for example
- * claude sidebar"): one row, the learner's picture, name and ⌃⌄, current (its wash and
- * `aria-current`) on the Profile and every page its menu opens: Settings, the account pages,
- * Administration and Legal (lapwin.py; HIG Sidebars). It opens the kit's one menu above itself: who is
- * signed in, Profile, Settings, Language with the one in use, then Sign out under a line, asking first
- * as Settings' does. Signed out it says so truly: a person's outline and Sign in on the row, and its
- * menu Not signed in, Settings, Language, then Sign in apart. Help is not here: the User guide's home
- * is Settings › Support. Collapsed, the row is the picture alone; the menu keeps its width.
- */
 export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { t, i18n } = useTranslation(['common', 'settings'])
   const { account, auth } = useAccount()

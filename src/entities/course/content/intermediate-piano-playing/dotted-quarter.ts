@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Intermediate Piano Playing, lesson 4: the dotted quarter and its eighth, long then short. */
 const dottedQuarter: Lesson = {
   id: 'dotted-quarter',
   title: { en: 'The dotted quarter note', ru: 'Четверть с точкой' },

@@ -2,27 +2,17 @@ import { isCount, isRecord } from '@/shared/lib'
 import type { PieceId } from '@/entities/piece'
 import { HANDS, type Hands } from '@/shared/lib/schedule'
 
-/**
- * A song as the learner has played it in the Player (canvas 125): the bars played through, by their
- * place as written (from 0); the bar it stopped at, where Continue opens; the times it was started;
- * and the seconds it ran.
- */
 export interface SongPlay {
   readonly played: readonly number[]
   readonly at: number
   readonly times: number
   readonly seconds: number
-  /** How many bars the song has as written, when it was last played. */
   readonly bars: number
-  /** Whether it opens on a pickup: its bars numbered from the first full one (`barNumber`). */
   readonly pickup: boolean
-  /** When it was last played, ISO: what Continue orders by (the research's Songs item 2). */
   readonly last: string
-  /** The best Wait-mode pass, per cent, by the hands it was played with (research item 4). */
   readonly best: Readonly<Partial<Record<Hands, number>>>
 }
 
-/** How many songs keep their place: the latest played. */
 export const SONGS_KEPT = 100
 
 const isScore = (value: unknown): value is number => isCount(value) && value <= 100
@@ -38,7 +28,6 @@ function bestOf(value: unknown): SongPlay['best'] {
   )
 }
 
-/** A saved song's play as it can be read; nothing where it cannot. */
 export function songPlay(value: unknown): SongPlay | undefined {
   if (!isRecord(value)) return undefined
   const { played, at, times, seconds, bars, pickup, last, best } = value
@@ -50,27 +39,16 @@ export function songPlay(value: unknown): SongPlay | undefined {
   return { played: sorted, at, times, seconds, bars, pickup, last, best: bestOf(best) }
 }
 
-/** What a stretch in the Player adds to a song's play. */
 export interface SongStretch {
-  /** The bars it played through, as written. */
   readonly played: readonly number[]
-  /** The bar it stopped at, as written. */
   readonly at: number
-  /** It was a start (Play pressed), counted once. */
   readonly started: boolean
   readonly seconds: number
-  /** How many bars the song has as written. */
   readonly bars: number
-  /** Whether it opens on a pickup. */
   readonly pickup: boolean
-  /** When it stopped, ISO. */
   readonly ended: string
 }
 
-/**
- * `songs` with `stretch` added to `pieceId`'s play, that song last; the oldest dropped past
- * SONGS_KEPT. The same object where the stretch adds nothing.
- */
 export function withSongStretch(
   songs: Readonly<Partial<Record<PieceId, SongPlay>>>,
   pieceId: PieceId,
@@ -92,7 +70,6 @@ export function withSongStretch(
   return withSong(songs, pieceId, next)
 }
 
-/** `songs` with `pieceId`'s play replaced, that song last; the oldest dropped past SONGS_KEPT. */
 function withSong(
   songs: Readonly<Partial<Record<PieceId, SongPlay>>>,
   pieceId: PieceId,
@@ -104,10 +81,6 @@ function withSong(
   return { ...Object.fromEntries(kept), [pieceId]: next }
 }
 
-/**
- * `songs` with a Wait pass's `score` kept as `pieceId`'s best with `hands` where it beats it. The same
- * object where it does not.
- */
 export function withWaitScore(
   songs: Readonly<Partial<Record<PieceId, SongPlay>>>,
   pieceId: PieceId,

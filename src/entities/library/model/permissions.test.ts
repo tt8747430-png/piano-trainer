@@ -10,7 +10,6 @@ import {
 const BUILT_IN = { builtIn: true }
 const OWN = { builtIn: false }
 
-/** D8's table: in a built-in folder, what each role may do. */
 const ALLOWED: Readonly<Record<LibraryRole, readonly LibraryAct[]>> = {
   learner: ['open', 'sort', 'favourite', 'editScore', 'archiveSong'],
   editor: [

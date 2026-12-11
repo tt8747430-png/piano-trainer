@@ -4,7 +4,6 @@ import { note, noteName, TICKS_PER_BEAT } from '@/shared/lib/music'
 import { HANON_NUMBERS, hanon, hanonDegrees } from './hanon'
 
 const C = note('C')
-/** The book's bar: 2/4, a figure of eight 16ths. */
 const BAR = 2 * TICKS_PER_BEAT
 const notesOf = (performance: Performance, side: 'rh' | 'lh') =>
   performance.notes.filter((n) => n.hand === side)
@@ -119,7 +118,6 @@ describe('hanon', () => {
       const exercise = hanon({ root: C, number })
       for (const side of ['rh', 'lh'] as const) {
         const line = notesOf(exercise, side)
-        // Between figures the hand may hop (No. 15's left thumb, F to G, as it turns round).
         const clashes = line.filter(
           (n, i) => i % 8 > 0 && line[i - 1]?.finger === n.finger && line[i - 1]?.midi !== n.midi,
         )

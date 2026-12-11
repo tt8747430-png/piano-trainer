@@ -31,7 +31,7 @@ describe('parseNumerals', () => {
       'V7',
       'Imaj7',
       '♭VII',
-      '#iv°',
+      '♯iv°',
       'viiø7',
     ])
     expect(parseNumerals('I Q V')).toBeNull()
@@ -309,7 +309,7 @@ describe('numeralOf', () => {
       'vi°',
       'viø7',
     ])
-    expect(written(['G', 'F', 'G#'])).toEqual(['VII', 'VI', '#VII'])
+    expect(written(['G', 'F', 'G#'])).toEqual(['VII', 'VI', '♯VII'])
     expect(chords('vii° vi° viø7', A_MINOR, 'triads')).toEqual(['G#°', 'F#°', 'F#m7♭5'])
     expect(chords('vii° vi°', A_MINOR, 'sevenths')).toEqual(['G#°7', 'F#m7♭5'])
   })

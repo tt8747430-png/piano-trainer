@@ -2,13 +2,6 @@ import type { LucideIcon } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
-/**
- * A state with nothing to list, the kit's one empty state (the canvas's EMPTY, r53): a 72 honey tile
- * of 18 corners with its icon in ink, what is empty in 18 bold, a 15 line where it teaches what to
- * try, 8 apart, 56 above and below, and no box round it. At most one way on: a link, a quiet 48 pill, or,
- * back from a failure (Try again), the screen's one honey pill. The same on a first-run library, an emptied
- * folder, Archive, Trash, Notifications and a search with no result.
- */
 export function Said({
   icon: Icon,
   title,
@@ -22,11 +15,8 @@ export function Said({
   title: string
   description?: string
   action?: ReactNode
-  /** Its way on is the screen's one action (Try again after a failure): a honey pill, not a link. */
   primary?: boolean
-  /** …or a quiet sand pill, the board's quiet BTN at 48 (Clear search, Join with a link). */
   quiet?: boolean
-  /** …or two buttons that carry their own looks, the quiet one then the honey one (Join with a link · New group). */
   pair?: boolean
 }) {
   return (
@@ -34,7 +24,6 @@ export function Said({
       <span className="flex size-18 items-center justify-center rounded-card bg-paint-yellow text-foreground">
         <Icon aria-hidden className="size-6.5" />
       </span>
-      {/* A long query breaks rather than run off the screen. */}
       <p role="status" className="text-[1.125rem]/[normal] font-bold text-balance wrap-break-word">
         {title}
       </p>

@@ -11,13 +11,11 @@ const songsIn = (table: HTMLElement) =>
     .map((row) => within(row).getAllByRole('cell')[0]?.textContent ?? '')
 
 describe('Songs on a laptop: the table (R72, the AllSongsLaptop and FolderLaptop boards)', () => {
-  // Every media query matches: the laptop's width among them.
   beforeEach(() => void stubMatchMedia({ dark: true }))
 
   it('lists every song in one table, the folders’ too', async () => {
     await renderApp('/songs/all')
     const table = await screen.findByRole('table', { name: 'Songs' })
-    // Amazing Grace is a hymn.
     expect(within(table).getByRole('link', { name: 'Amazing Grace' })).toBeInTheDocument()
     expect(
       within(table)

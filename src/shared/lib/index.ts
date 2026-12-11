@@ -45,7 +45,6 @@ export {
   type SongRange,
   type Swipe,
 } from './keyboard-choices'
-export { OCTAVE_SHIFTS, PEDAL_WAYS, type OctaveShift, type PedalWay } from './midi-choices'
 export {
   BLACK_HEIGHT,
   keyAt,
@@ -55,15 +54,6 @@ export {
   type KeyGeometry,
   type KeySpan,
 } from './keyboard-layout'
-export {
-  calibratedLatency,
-  CALIBRATION_BPM,
-  CALIBRATION_CLICKS,
-  CALIBRATION_COUNT_IN,
-  CALIBRATION_FEWEST,
-  isLatency,
-  LATENCY_MAX_MS,
-} from './latency'
 export {
   keepCentre,
   onWhiteEdge,
@@ -111,6 +101,7 @@ export { READ_DISTANCE, useHiddenWhileReading } from './use-hidden-while-reading
 export { hasFinePointer } from './fine-pointer'
 export {
   LANDSCAPE_PHONE,
+  PHONE_UPRIGHT,
   LAPTOP,
   motionReduced,
   REDUCED_MOTION,
@@ -133,6 +124,7 @@ export { useNow } from './use-now'
 export { useRootSize, type RootSizeNames } from './use-root-size'
 export { useRovingFocus } from './use-roving-focus'
 export { SHORTEST_PRESS_MS, usePresses } from './use-presses'
+export { followPointer } from './follow-pointer'
 export { useLatestCallback } from './use-latest-callback'
 export { useSetSearch } from './use-set-search'
 export { useShownLocation } from './use-shown-location'
@@ -149,6 +141,7 @@ export {
   paginate,
   PRINT_SCALE,
   SHEET_VIEWS,
+  type SheetLayout,
   type SheetView,
 } from './sheet-views'
 export {
@@ -158,7 +151,8 @@ export {
   reveal,
   zoomAt,
   ZOOM,
-  ZOOM_STEP,
+  zoomEnds,
+  zoomStop,
   type CanvasView,
   type Size,
 } from './pan-zoom'

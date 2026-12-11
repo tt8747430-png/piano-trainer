@@ -4,10 +4,6 @@ import { SWING_FEELS, type SwingFeel } from '@/shared/lib/schedule'
 import { Labelled, MenuSection, PictureTiles } from '@/shared/ui'
 import { SwingPicture } from './SwingPicture'
 
-/**
- * Swing (ADR 0115): how late the second of each pair of 8ths comes, one of four tiles each drawing its
- * beat, what it does its ⓘ.
- */
 export function SwingField({
   swing,
   onSwing,
@@ -33,12 +29,6 @@ export function SwingField({
   )
 }
 
-/**
- * How the Player plays, a walk's, progression's or exercise's Setup's last section (ADR 0115): Swing
- * (null where the meter cannot swing), then the music's own (`children`). Nothing where it has
- * neither. The count-in and the click are the transport's Sound's (ADR 0105), what the sheet shows
- * the View menu's.
- */
 export function PlayingSection({
   swing,
   onSwing,

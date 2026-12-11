@@ -10,7 +10,6 @@ const item = (id: string, version: string): ContentItem => ({
   body: { id, version },
 })
 
-/** A database publishing `items`, counting the bodies it was asked for. */
 function remoteOf(items: readonly ContentItem[], online = true) {
   const asked: string[] = []
   const offline: NetResult<never> = { ok: false, reason: 'offline' }

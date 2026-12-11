@@ -3,11 +3,13 @@ export {
   type Extent,
   type Head,
   type Lyric,
+  type Marked,
   type Rest,
   type ScoreLayout,
   type Sign,
   type SignKind,
   type StaffLabel,
+  type Tupleted,
 } from './layout'
 export { leftAt, xAtTick } from './layout'
 export { barLabels, type BarLabel, type LabelledBar } from './bar-labels'
@@ -18,7 +20,7 @@ export { Playhead } from './Playhead'
 export { ScoreView } from './ScoreView'
 export { ScorePage } from './ScorePage'
 export type { PageSetup } from './verovio/toolkit'
-export { scoreHeight, staffHeight, VERSE, versesOf } from './size'
+export { GAP_SPACES, scoreHeight, staffHeight, VERSE, versesOf } from './size'
 export {
   barsBand,
   beatsBand,

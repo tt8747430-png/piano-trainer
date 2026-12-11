@@ -8,10 +8,6 @@ import { BackButton } from '@/shared/ui'
 import { LessonLayout, PlaceLink } from './LessonLayout'
 import { CourseLessonSettingsWindow } from './LessonSettingsWindow'
 
-/**
- * A course's lesson (ADR 0053): its course over it and its number there; the lesson before it, and on
- * to the course's next lesson, or after its last to its guided songs on the course's page.
- */
 export function CourseLessonPage() {
   const navigate = useNavigate()
   const { t } = useTranslation('learn')
@@ -19,7 +15,6 @@ export function CourseLessonPage() {
   const { account } = useAccount()
   const { courseId, lessonId } = useParams({ from: '/shell/courses/$courseId/$lessonId' })
   const place = courseLesson(courseId, lessonId)
-  // The route finds no lesson its course does not have.
   if (!place) return null
   const course = { to: '/courses/$courseId', params: { courseId } } as const
   const next = nextCourseLesson(place)
@@ -27,8 +22,6 @@ export function CourseLessonPage() {
   const lessonLink = (id: string) => (
     <Link to="/courses/$courseId/$lessonId" params={{ courseId, lessonId: id }} />
   )
-  // Keyed by its lesson: the next one is a new screen, its heading taking the focus from the way on,
-  // so Enter again does not go on (and learn) past a lesson unread.
   return (
     <LessonLayout
       key={lessonId}

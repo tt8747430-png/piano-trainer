@@ -9,5 +9,4 @@ const subscribe = (listener: () => void) => {
   }
 }
 
-/** Whether the device has a connection, followed as it comes and goes: a form that needs the server waits on it. */
 export const useOnline = (): boolean => useSyncExternalStore(subscribe, () => navigator.onLine)

@@ -8,7 +8,6 @@ import { passwordProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 
-/** New password (ADR 0116): opened by a reset link, signed in by it; the new password saved. */
 export function NewPasswordPage() {
   const { t } = useTranslation('account')
   const { auth } = useAccount()

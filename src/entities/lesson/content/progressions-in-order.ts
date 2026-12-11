@@ -3,10 +3,6 @@ import type { Lesson } from '../model/types'
 
 const G_MAJOR = { tonic: note('G'), minor: false }
 
-/**
- * piano.org's chord progression learning order: ten steps, each building on the last, every one heard
- * in C and practised through the keys; three or four keys for the first five, all twelve from step 6.
- */
 const progressionsInOrder: Lesson = {
   id: 'progressions-in-order',
   title: {

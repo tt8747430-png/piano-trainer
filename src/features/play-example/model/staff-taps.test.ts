@@ -28,13 +28,11 @@ describe('the staff’s taps', () => {
       { tick: 0, left: 20, width: 50 },
       { tick: 2 * B, left: 70, width: 50 },
     ])
-    // Two close onsets: each column a finger wide (44px), centred on its note.
     const [close] = noteColumns([
       { tick: 0, x: 40 },
       { tick: B, x: 46 },
     ])
     expect(close).toEqual({ tick: 0, left: 18, width: 44 })
-    // Two half notes on a card's small staff (43px apart): each column grown to a finger's width.
     expect(
       noteColumns([
         { tick: 0, x: 30 },
@@ -57,7 +55,6 @@ describe('the staff’s taps', () => {
   })
 
   it('lists where the notes start, each once, in seconds at a tempo', () => {
-    // 24 ticks a beat at 60 beats a minute: two seconds from the first onset to the next.
     expect(onsetsOf(music, 60)).toEqual({ ticks: [0, 2 * B], seconds: [0, 2] })
   })
 

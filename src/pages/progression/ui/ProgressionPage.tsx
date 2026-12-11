@@ -18,11 +18,6 @@ import {
 } from '@/widgets/progression-explorer'
 import { ProgressionScreen } from './ProgressionScreen'
 
-/**
- * A library progression's or the learner's own's page (`/practice/progressions/$progressionId`,
- * R30-4): its line the progression's own, the key, the chord size and the rest the URL's. The
- * learner's own line changed on its page is kept in Mine.
- */
 export function ProgressionPage() {
   const { progressionId } = useParams({ from: '/shell/practice/progressions/$progressionId' })
   const own = usePracticeLibrary((state) =>
@@ -33,7 +28,6 @@ export function ProgressionPage() {
   return <Shown own={own} library={library} id={progressionId} />
 }
 
-/** The progression found: marked as used, then its own page or the library's. */
 function Shown({
   own,
   library,

@@ -26,33 +26,21 @@ import {
 
 const ARPEGGIO = exerciseOf('arpeggio')
 const INVERSIONS = exerciseOf('inversions')
-/** The chord walked through every key: Chromatically, then round the Circle of fifths (canvas 160). */
 const WALKS = ['up', 'fifths'] as const
-/** Over the root: the left hand's root a whole note, the right hand's chord a whole note. */
 const OVER_THE_ROOT = { lh: 'r', rh: 'x1' } as const
 
-/** A drill the Player plays as a progression, by its numerals in a key. */
 const progression = (drill: ChordDrill, extra: object = {}) => (
   <Link to="/play/progression" search={{ p: drill.numerals, key: drill.key, ...extra }} />
 )
 
-/**
- * The chosen chord's or the staff's chords' ways into the Player, as the canvas's PRACTISE lists them,
- * each row showing the music it plays. One chord: Inversions, Arpeggio, Over the root, Chromatically,
- * Circle of fifths, Diatonically (in the key it belongs to). Several: Chord changes, Inversions,
- * Arpeggio, Over the root, Chromatically, Circle of fifths, Shuffle.
- */
 export function ChordPractice({
   chord,
   inversion,
   chords,
   staffKey,
 }: {
-  /** The chord chosen on the staff. */
   chord: Chord
-  /** The inversion shown, where the Player's right hand plays it the same: a chord of up to four notes. */
   inversion: number
-  /** Every chord on the staff, in order, and the key they are written in. */
   chords: readonly Chord[]
   staffKey: Key
 }) {

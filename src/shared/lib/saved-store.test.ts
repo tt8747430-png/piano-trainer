@@ -12,7 +12,6 @@ const KEY = 'pt-count'
 const read = (saved: unknown, current: Count): Count =>
   isRecord(saved) && typeof saved.count === 'number' ? { count: saved.count } : current
 
-/** Puts a save in storage, as an earlier session or another tab would have; returns its JSON. */
 function save(storage: Storage, state: unknown, version: number) {
   const json = JSON.stringify({ state, version })
   storage.setItem(KEY, json)
@@ -25,7 +24,6 @@ function counter(storage = createMemoryStorage(), signal?: AbortSignal) {
     { key: KEY, version: 2, initial: { count: 0 }, read },
     { storage, otherTabs, signal },
   )
-  /** Another tab saves `state` in `version`, and this tab hears of it. */
   const savedElsewhere = (state: unknown, version: number) =>
     otherTabs.dispatchEvent(
       new StorageEvent('storage', { key: KEY, newValue: save(storage, state, version) }),
@@ -61,6 +59,29 @@ describe('createSavedStore', () => {
     const storage = createMemoryStorage()
     save(storage, { count: 4, more: true }, 2)
     expect(counter(storage).store.getState()).toEqual({ count: 4 })
+  })
+
+  it.each([1, 3])('keeps a version-%i save aside under its own key, never losing it', (version) => {
+    const storage = createMemoryStorage()
+    const json = save(storage, { count: 4 }, version)
+    counter(storage)
+    expect(storage.getItem(`${KEY}.v${version}`)).toBe(json)
+  })
+
+  it('keeps the first save of a version aside, not a later one over it', () => {
+    const storage = createMemoryStorage()
+    const first = save(storage, { count: 4 }, 1)
+    counter(storage)
+    save(storage, { count: 9 }, 1)
+    counter(storage)
+    expect(storage.getItem(`${KEY}.v1`)).toBe(first)
+  })
+
+  it('keeps nothing aside for a save of its own version', () => {
+    const storage = createMemoryStorage()
+    save(storage, { count: 4 }, 2)
+    counter(storage)
+    expect(storage.getItem(`${KEY}.v2`)).toBeNull()
   })
 
   it.each([1, 3])(

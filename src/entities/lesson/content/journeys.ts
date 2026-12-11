@@ -7,11 +7,6 @@ const chords = (family: ChordFamily): JourneyStep => ({ kind: 'chords', family }
 const scales = (...kinds: ScaleKind[]): JourneyStep[] =>
   kinds.map((scale) => ({ kind: 'scale', scale }))
 
-/**
- * The Lessons (ADR 0053): four journeys, beginner to professional, each in chapters. A chapter lists
- * its lessons in the order they are read, then the chord family or the scales its Check asks. Every
- * lesson is in exactly one chapter.
- */
 export const JOURNEYS: readonly Journey[] = [
   {
     id: 'foundations',

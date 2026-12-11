@@ -1,6 +1,7 @@
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { openBandPage, openMenu } from '@/app/testing/player-band'
 import { renderApp } from '@/app/testing/render-app'
 import { untranslated } from '@/app/testing/untranslated'
 import { PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
@@ -9,13 +10,9 @@ import { setPlayback, setScoreView } from '@/features/set-preference'
 import { createMemoryStorage } from '@/shared/lib'
 import { stubBox } from '@/shared/test/layout'
 
-/**
- * A piece in the Player in one of its views of the music, chosen once it is open, over the 2D keys
- * (its Piano's The piano as), each key named; no count-in, so the music starts as Play is pressed.
- */
 async function inView(music: MusicView, path: string, options?: Parameters<typeof renderApp>[1]) {
   const opened = await renderApp(path, options)
-  await screen.findByRole('heading', { level: 1 })
+  await screen.findAllByRole('heading', { level: 1 })
   act(() => {
     setScoreView(opened.settingsStore, { music, hands: false })
     setPlayback(opened.settingsStore, { countdown: 'none' })
@@ -23,7 +20,6 @@ async function inView(music: MusicView, path: string, options?: Parameters<typeo
   return opened
 }
 
-/** The device's storage holding one own song, `my-1`, in G, 4/4 at 90, as the Player reads it. */
 function withSong(song: object): Storage {
   const storage = createMemoryStorage()
   const saved = {
@@ -45,11 +41,9 @@ function withSong(song: object): Storage {
   return storage
 }
 
-/** The beat strip's beat sounding, counted along it from 0. */
 const stripBeat = () =>
   document.querySelector('[data-slot="beat-strip"] [data-sounding]')?.getAttribute('data-cell')
 
-/** A beat of the strip, counted along it from 0. */
 function stripCell(cell: number): HTMLElement {
   const found = document.querySelector<HTMLElement>(
     `[data-slot="beat-strip"] [data-cell="${cell}"]`,
@@ -58,30 +52,25 @@ function stripCell(cell: number): HTMLElement {
   return found
 }
 
-/** What each beat of the strip names, in order: its chords, a rest, or nothing. */
 const stripNamed = () =>
   [...document.querySelectorAll('[data-slot="beat-strip"] [data-cell]')].map(
     (cell) => cell.textContent ?? '',
   )
 
-/** The keys marked on the screen's keyboard, lowest first, by name. */
 const markedKeys = () =>
   within(screen.getByRole('group', { name: 'Keyboard' }))
     .getAllByRole('button')
     .filter((key) => /\bbg-hand-/.test(key.className))
     .map((key) => key.getAttribute('aria-label') ?? '')
 
-/** The Diagrams view's row: each change of chord by its name, the one sounding marked `*`. */
 const rowSlots = () =>
   within(screen.getByRole('group', { name: 'Chords, one at a time' }))
     .getAllByRole('button')
     .map((slot) => `${slot.textContent}${slot.hasAttribute('aria-current') ? '*' : ''}`)
 
-/** The Diagrams view's line being sung, and the next one under it. */
 const sungLine = (view: HTMLElement) => view.querySelector('[data-slot="sung-line"]')
 const comingLine = (view: HTMLElement) => view.querySelector('[data-slot="coming-line"]')
 
-/** A screen of a size, as `matchMedia` answers it: the one query given matches. */
 const sizedAs = (query: string) =>
   vi.stubGlobal('matchMedia', (media: string) => ({
     media,
@@ -94,7 +83,6 @@ const sizedAs = (query: string) =>
     dispatchEvent: () => false,
   }))
 
-/** The keys going down on the screen's keyboard, by name. */
 function keysDown(audio: { played: readonly { at: number }[]; setNow: (now: number) => void }) {
   act(() => audio.setNow((audio.played.at(-1)?.at ?? 0) + 0.05))
   return within(screen.getByRole('group', { name: 'Keyboard' }))
@@ -104,23 +92,27 @@ function keysDown(audio: { played: readonly { at: number }[]; setNow: (now: numb
 }
 
 describe('the View’s views of the music (ADR 0108)', () => {
-  it('chooses a view in the bar’s views, saved for every piece', async () => {
+  it('chooses a view in the View’s cards, saved for every piece', async () => {
     const user = userEvent.setup()
     const { settingsStore } = await renderApp('/play/silent')
     await screen.findByRole('heading', { level: 1 })
-    const views = within(screen.getByRole('banner')).getByRole('radiogroup', {
-      name: 'Show the music as',
-    })
-    await user.click(within(views).getByRole('radio', { name: 'Diagrams' }))
-    expect(settingsStore.getState().scoreView.music).toBe('diagrams')
-    expect(within(views).getByRole('radio', { name: 'Diagrams' })).toBeChecked()
+    const pick = async (view: string) => {
+      const page = await openBandPage(user, 'View')
+      const views = within(page).getByRole('radiogroup', { name: 'Show the music as' })
+      await user.click(within(views).getByRole('radio', { name: view }))
+      expect(within(views).getByRole('radio', { name: view })).toBeChecked()
+      await user.keyboard('{Escape}')
+      await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
+    }
     const music = document.querySelector<HTMLElement>('[data-area="sheet"]')
     if (!music) throw new Error('the music’s area')
+    await pick('Diagrams')
+    expect(settingsStore.getState().scoreView.music).toBe('diagrams')
     expect(within(music).getByRole('region', { name: 'Diagrams' })).toBeInTheDocument()
     expect(within(music).queryByRole('region', { name: 'Sheet music' })).not.toBeInTheDocument()
-    await user.click(within(views).getByRole('radio', { name: 'Lyrics' }))
+    await pick('Lyrics')
     expect(within(music).getByRole('region', { name: 'Chords over lyrics' })).toBeInTheDocument()
-    await user.click(within(views).getByRole('radio', { name: 'Sheet' }))
+    await pick('Sheet')
     expect(settingsStore.getState().scoreView.music).toBe('sheet')
     expect(await within(music).findByRole('region', { name: 'Sheet music' })).toBeInTheDocument()
   })
@@ -169,7 +161,6 @@ describe('the Grid (ADR 0108)', () => {
     const { audio } = await inView('grid', '/play/bz5')
     await user.click(screen.getByRole('button', { name: 'Play' }))
     const start = audio.played[0]?.at ?? 0
-    // A beat of 4/4 at 72 BPM lasts 60 / 72 seconds: the second bar's second beat.
     act(() => audio.setNow(start + (5 * 60) / 72 + 0.1))
     const second = screen.getByRole('button', { name: 'Bar 2: C' })
     await waitFor(() =>
@@ -177,7 +168,7 @@ describe('the Grid (ADR 0108)', () => {
     )
     expect(second).toHaveAttribute('aria-current', 'step')
     expect(screen.getByRole('button', { name: 'Bar 1: G' })).not.toHaveAttribute('aria-current')
-    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
   })
 
   it('goes to a beat tapped, kept in sight: it sounds where it lands, on the keys, and Edit opens there', async () => {
@@ -192,13 +183,11 @@ describe('the Grid (ADR 0108)', () => {
     expect(bar).toHaveAttribute('aria-current', 'step')
     expect(bar.querySelector('[data-sounding]')).toHaveAttribute('data-beat', '2')
     expect(scrolled.mock.contexts).toEqual([bar])
-    // Nothing plays: the move sounds where it lands, G/B's keys going down.
     expect(audio.played).toHaveLength(1)
     const down = keysDown(audio)
     expect(down.length).toBeGreaterThan(0)
     expect(down.every((name) => /^[GBD]\d$/.test(name))).toBe(true)
-    // Edit opens at the bar gone to (ADR 0115).
-    await user.click(screen.getByRole('radio', { name: 'Edit' }))
+    await user.click(within(await openMenu(user)).getByRole('tab', { name: 'Edit' }))
     await waitFor(() => expect(screen.getByRole('status')).toHaveTextContent(/Bar 3, beat 1/))
   })
 
@@ -245,7 +234,6 @@ describe('the Grid (ADR 0108)', () => {
     await screen.findByRole('region', { name: 'Grid' })
     expect(scrolled).not.toHaveBeenCalled()
     opened.unmount()
-    // Laid out, the loop's first bar stands below the room the Grid shows.
     vi.spyOn(Element.prototype, 'getBoundingClientRect').mockImplementation(function (
       this: Element,
     ) {
@@ -259,7 +247,6 @@ describe('the Grid (ADR 0108)', () => {
 })
 
 describe('Chords over lyrics (ADR 0108)', () => {
-  /** A line of the words by the bars it holds: its button, and what it shows. */
   const line = (name: string) => {
     const button = screen.getByRole('button', { name })
     return { button, shown: button.parentElement as HTMLElement }
@@ -293,7 +280,6 @@ describe('Chords over lyrics (ADR 0108)', () => {
     const first = line('Bars 1–4')
     expect(first.button).toHaveAttribute('aria-current', 'step')
     expect(within(first.shown).getByRole('button', { name: 'C' })).toHaveAttribute('data-sounding')
-    // A line tapped takes the cursor to its first beat.
     const second = line('Bars 5–8')
     await user.click(second.button)
     expect(second.button).toHaveAttribute('aria-current', 'step')
@@ -301,7 +287,6 @@ describe('Chords over lyrics (ADR 0108)', () => {
     expect(within(second.shown).getByRole('button', { name: 'G7' })).toHaveAttribute(
       'data-sounding',
     )
-    // Four bars of 3/4 in: the strip's thirteenth beat.
     expect(stripBeat()).toBe('12')
   })
 
@@ -327,7 +312,6 @@ describe('Chords over lyrics (ADR 0108)', () => {
         rh: 'B4/4 | B4/4 | A4/4 | G4/4 | E4/4 | D4/4',
         lh: 'r/4 | r/4 | r/4 | r/4 | r/4 | r/4',
       },
-      // Words in the chorus alone: music of none shows Diagrams (ADR 0108).
       staves: [{ notes: 'r/4 | r/4 | r/4 | r/4 | E4/4 | D4/4' }],
       lyrics: ['Sing on'],
     })
@@ -391,10 +375,9 @@ describe('Chords over lyrics (ADR 0108)', () => {
     expect(stripBeat()).toBe('4')
     await user.click(screen.getByRole('button', { name: 'Play' }))
     const start = audio.played.at(-1)?.at ?? 0
-    // From bar 2's second beat of 3/4, two beats on at 84 BPM.
     act(() => audio.setNow(start + (2 * 60) / 84 + 0.1))
     await waitFor(() => expect(stripBeat()).toBe('6'))
-    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
   })
 
   it('keeps the line playing in the top third under its strip as the music reaches it', async () => {
@@ -408,7 +391,6 @@ describe('Chords over lyrics (ADR 0108)', () => {
     const scrolled = vi.mocked(Element.prototype.scrollTo)
     await user.click(later.button)
     const call = scrolled.mock.contexts.lastIndexOf(view)
-    // A quarter of the way down the 600 pixels under the strip (none tall where nothing is laid out).
     expect(scrolled.mock.calls[call]).toEqual([{ top: 900 - 150, behavior: 'smooth' }])
   })
 })
@@ -421,14 +403,13 @@ describe('Diagrams (ADR 0108)', () => {
     expect(rowSlots().slice(0, 3)).toEqual(['G*', 'C', 'Em'])
     await user.click(screen.getByRole('button', { name: 'Play' }))
     const start = audio.played[0]?.at ?? 0
-    // Bar 2 of 4/4 at 72 BPM: C, then Em.
     act(() => audio.setNow(start + (4 * 60) / 72 + 0.1))
     await waitFor(() => expect(rowSlots().slice(0, 3)).toEqual(['G', 'C*', 'Em']))
     expect(view.querySelector('[data-slot="beat-strip"] [data-sounding]')).toHaveAttribute(
       'data-cell',
       '4',
     )
-    await user.click(screen.getByRole('button', { name: 'Stop' }))
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
   })
 
   it('shows the chord sounding as its keys beside the next, and the line sung under the strip', async () => {
@@ -440,12 +421,10 @@ describe('Diagrams (ADR 0108)', () => {
     expect(comingLine(view)).toHaveTextContent('All is calm, all is bright')
     act(() => setScoreView(settingsStore, { lyrics: false }))
     expect(sungLine(view)).toBeNull()
-    // The chord sounding is named by its notes as they fold, G3 C4 E4.
     const row = within(view).getByRole('group', { name: 'Chords, one at a time' })
     expect(within(row).getAllByRole('button', { name: 'C: G C E' })[0]).toHaveAttribute(
       'aria-current',
     )
-    // A diagram takes the cursor to its chord (ADR 0108): the next sounds now, opening no sheet.
     const [next] = within(row).getAllByRole('button', { name: /^G7: / })
     if (!next) throw new Error('G7 on the row')
     await user.click(next)
@@ -471,7 +450,6 @@ describe('Diagrams (ADR 0108)', () => {
 
   it('names a chord on the strip once over the bars that go on with it (ADR 0108, R29)', async () => {
     await inView('diagrams', '/play/silent')
-    // Bars of 3/4: C C C C, then G7 G7 C C.
     const blank = (beats: number) => Array<string>(beats).fill('')
     expect(stripNamed().slice(0, 24)).toEqual([
       'C',
@@ -505,7 +483,6 @@ describe('Diagrams (ADR 0108)', () => {
         word.textContent?.trim(),
       )
     expect(lit()).toEqual(['Silent'])
-    // The second bar's first beat: "night," is sung.
     await user.click(stripCell(3))
     expect(lit()).toEqual(['Silent', 'night,'])
     expect(sungLine(view)).toHaveTextContent('Silent night, holy night,')
@@ -522,7 +499,6 @@ describe('Diagrams (ADR 0108)', () => {
     await inView('diagrams', '/play/my-1', { storage })
     const view = screen.getByRole('region', { name: 'Diagrams' })
     expect(sungLine(view)).toHaveTextContent('Good day,')
-    // The third bar's, on the next line: a line of no words.
     const row = within(view).getByRole('group', { name: 'Chords, one at a time' })
     const [third] = within(row).getAllByRole('button', { name: /^C: / })
     if (!third) throw new Error('C on the row')
@@ -535,15 +511,12 @@ describe('Diagrams (ADR 0108)', () => {
   it('marks the chord sounding on the keys as its diagram draws it in Listen (ADR 0108)', async () => {
     const user = userEvent.setup()
     const { audio, settingsStore } = await inView('diagrams', '/play/bz5')
-    // G, folded: G3 B3 D4.
     expect(markedKeys()).toEqual(['G3', 'B3', 'D4'])
     await user.click(screen.getByRole('button', { name: 'Play' }))
     const start = audio.played[0]?.at ?? 0
-    // Bar 2 of 4/4 at 72 BPM: C, folded G3 C4 E4.
     act(() => audio.setNow(start + (4 * 60) / 72 + 0.1))
     await waitFor(() => expect(markedKeys()).toEqual(['G3', 'C4', 'E4']))
-    await user.click(screen.getByRole('button', { name: 'Stop' }))
-    // The sheet music marks the notes heard, as it did.
+    await user.click(screen.getByRole('button', { name: 'Pause' }))
     act(() => setScoreView(settingsStore, { music: 'sheet' }))
     expect(markedKeys()).not.toEqual(['G3', 'C4', 'E4'])
   })
@@ -551,7 +524,6 @@ describe('Diagrams (ADR 0108)', () => {
   it('shows a pattern lesson’s keys, its notes as they sound, whatever the view (ADR 0111)', async () => {
     const { settingsStore } = await inView('diagrams', '/play/bz5?loop=1-1&keys=true')
     act(() => setScoreView(settingsStore, { keys: false }))
-    // The notes the pattern plays first, not G as its diagram draws it.
     const notes = markedKeys()
     expect(notes).not.toEqual(['G3', 'B3', 'D4'])
     act(() => setScoreView(settingsStore, { music: 'sheet' }))
@@ -569,7 +541,6 @@ describe('Diagrams (ADR 0108)', () => {
   it('draws a chord in the inversion chosen on its sheet, on every screen of the song (ADR 0108)', async () => {
     const user = userEvent.setup()
     const { router, diagramInversionsStore, settingsStore } = await renderApp('/songs/bz5')
-    // Its sheet from the song page's chords.
     const chords = await screen.findByRole('region', { name: 'Chords' })
     await user.click(within(chords).getByRole('button', { name: 'G: G B D' }))
     const sheet = await screen.findByRole('dialog', { name: 'G chord' })
@@ -595,27 +566,5 @@ describe('Diagrams (ADR 0108)', () => {
     })
     await inView('diagrams', '/play/my-1', { storage })
     expect(rowSlots()).toEqual(['N.C.*', 'G', 'D'])
-  })
-
-  it('shows the song’s chords at once in its summary, as Display’s Mode says (ADR 0108)', async () => {
-    const user = userEvent.setup()
-    await inView('diagrams', '/play/silent')
-    await user.click(await screen.findByRole('button', { name: 'Player settings' }))
-    await user.click(await screen.findByRole('button', { name: /^Score view/ }))
-    const menu = await screen.findByRole('dialog', { name: 'Score view' })
-    const mode = within(within(menu).getByRole('region', { name: 'Diagrams' })).getByRole(
-      'radiogroup',
-      { name: 'Mode' },
-    )
-    await user.click(within(mode).getByRole('radio', { name: 'Summary' }))
-    await user.keyboard('{Escape}')
-    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument())
-    const view = screen.getByRole('region', { name: 'Diagrams' })
-    const cards = within(within(view).getByRole('list', { name: 'In this song' })).getAllByRole(
-      'button',
-    )
-    expect(cards.map((card) => card.getAttribute('aria-label'))).toEqual(['C', 'G7', 'F'])
-    expect(cards[0]).toHaveAttribute('aria-current', 'true')
-    expect(within(view).queryByRole('button', { name: 'Next: G7' })).not.toBeInTheDocument()
   })
 })

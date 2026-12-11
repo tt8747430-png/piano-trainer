@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import type { SharedSong } from '@/entities/piece'
 import { readSongLink, songLinkData } from './song-link'
 
-/** A song's link text, which a song this short always has. */
 async function linkOf(song: Parameters<typeof songLinkData>[0]): Promise<string> {
   const data = await songLinkData(song)
   if (data === null) throw new Error('no link')
@@ -69,7 +68,6 @@ describe('a song’s link', () => {
   })
 
   it('makes no link of a song too long for one', async () => {
-    // Chords drawn at random, so the song deflates to more than a link holds.
     const CHORDS = ['C', 'Dm', 'Em', 'F', 'G', 'Am', 'Bdim', 'C7', 'D7', 'E7', 'A7', 'B7']
     let seed = 1
     const next = () => (seed = (seed * 48271) % 2147483647)

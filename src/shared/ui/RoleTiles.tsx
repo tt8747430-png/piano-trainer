@@ -4,10 +4,6 @@ import { cn } from '@/shared/lib'
 import { printedSymbol, type RoleOf } from '@/shared/lib/music'
 import { PAINT, ROLE_PAINT } from './paint'
 
-/**
- * A progression with why it works drawn on its chords (canvas 177): each chord a tile in its role's
- * paint, four to a row like bars, and under each how its root moves on to the next.
- */
 export function RoleTiles({ label, children }: { label: string; children: ReactNode }) {
   return (
     <ol aria-label={label} className="grid grid-cols-4 gap-x-2 gap-y-3">
@@ -16,10 +12,6 @@ export function RoleTiles({ label, children }: { label: string; children: ReactN
   )
 }
 
-/**
- * One chord of the row: a tile 96 tall (120 on a laptop) in its role's paint, its numeral in the
- * serif over its chord, ringed in ink while it sounds; under it, how the root moves on. A tap plays it.
- */
 export function RoleTile({
   numeral,
   chord,
@@ -29,15 +21,11 @@ export function RoleTile({
   move,
   onClick,
 }: {
-  /** The numeral or Nashville number, where the row names its chords so. */
   numeral?: string | undefined
-  /** The chord's symbol. */
   chord: string
   role: RoleOf
   sounding: boolean
-  /** What a screen reader says: the chord and what it does. */
   label: string
-  /** How its root moves to the next chord, in words. */
   move: string
   onClick: () => void
 }) {
@@ -69,10 +57,6 @@ export function RoleTile({
   )
 }
 
-/**
- * What the tiles' paints mean, in one line under them (Tonic, Predominant, Dominant), the terms
- * theory books use, with no ⓘ, as the Progression board draws it.
- */
 export function RoleLegend() {
   const { t } = useTranslation('music')
   return (

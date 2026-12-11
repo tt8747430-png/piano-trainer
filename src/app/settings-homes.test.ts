@@ -6,20 +6,17 @@ import { SETTING_HOMES, type SettingsPageId } from '@/entities/settings'
 
 const SRC = resolve(import.meta.dirname, '..')
 
-/** Where each page's controls are drawn: its page and the parts it is made of. */
 const PAGE_PATHS: Readonly<Record<SettingsPageId, readonly string[]>> = {
   general: [
     'pages/settings/ui/GeneralPage.tsx',
-    // The theme, General's, on its own Appearance page as Apple's Display & Brightness.
     'pages/settings/ui/AppearancePage.tsx',
     'features/live-keyboard/ui/TypingSwitch.tsx',
   ],
   'piano-sheet': ['features/live-keyboard/ui/PianoSheet.tsx'],
   'connect-piano': ['pages/midi-settings/', 'features/connect-midi/', 'features/live-keyboard/'],
   'score-editor': [
-    'pages/score-editor/ui/ScoreSettingsPages.tsx',
+    'pages/score-editor/ui/EditorPalette.tsx',
     'features/record-take/ui/',
-    // The recorder's click and count-in, set as a take is set up in Songs' Record sheet.
     'pages/songs/ui/RecordSheet.tsx',
   ],
   player: [
@@ -28,7 +25,9 @@ const PAGE_PATHS: Readonly<Record<SettingsPageId, readonly string[]>> = {
     'widgets/practice-player/',
     'widgets/score-view-menu/',
     'widgets/player-setup/',
-    // The hands at the keys, one choice wherever the keys are: the Chords stage's too.
+    'widgets/score-band/',
+    'pages/score-editor/ui/EditorBand.tsx',
+    'pages/score-editor/ui/EditorRail.tsx',
     'pages/chords/ui/ChordsPage.tsx',
     'widgets/chord-explorer/ui/ChordStage.tsx',
   ],
@@ -37,7 +36,7 @@ const PAGE_PATHS: Readonly<Record<SettingsPageId, readonly string[]>> = {
   scales: ['widgets/scale-explorer/ui/ScaleLayout.tsx'],
   progressions: ['pages/progression/ui/ProgressionSettings.tsx'],
   intervals: ['pages/intervals/ui/IntervalSettings.tsx'],
-  'chord-player': ['pages/chord-player/ui/ChordPlayerSettings.tsx'],
+  'chord-player': ['widgets/chord-player/ui/ChordPlayerPanels.tsx'],
   chords: ['features/live-keyboard/ui/PianoSheet.tsx'],
   lessons: ['pages/lesson/ui/LessonSettingsPage.tsx'],
   'chord-finder': ['pages/chord-finder/ui/ChordFinderSettings.tsx'],
@@ -46,7 +45,6 @@ const PAGE_PATHS: Readonly<Record<SettingsPageId, readonly string[]>> = {
   'swipe-actions': ['pages/settings/ui/SwipeActionsPage.tsx'],
 }
 
-/** Each preference command and the settings it writes (`features/set-preference`). */
 const COMMANDS: Readonly<Record<string, readonly (keyof typeof SETTING_HOMES)[]>> = {
   setTheme: ['theme'],
   setLocale: ['locale'],
@@ -61,7 +59,6 @@ const COMMANDS: Readonly<Record<string, readonly (keyof typeof SETTING_HOMES)[]>
   setRecorderClick: ['recorder.click'],
   setRecorderTune: ['recorder.tune'],
   setRecorderCountIn: ['recorder.countIn'],
-  setEditing: ['editing.hearNotes'],
   setMidi: ['midi.input'],
   setChordFinder: ['chordFinder.remember'],
   setProgressions: ['progressions.names'],
@@ -71,10 +68,6 @@ const COMMANDS: Readonly<Record<string, readonly (keyof typeof SETTING_HOMES)[]>
   setBar: ['bars.select.songs', 'bars.swipe.songs.leading'],
 }
 
-/**
- * Writers outside their setting's home, each with why: the round that moves it, or a command called
- * for a field that is no preference. A new entry for a preference is a second home, which R18 refuses.
- */
 const NOT_YET_HOME: Readonly<Record<string, string>> = {
   'setSound features/metronome/use-metronome.ts':
     "round 2 (A39): the click's volume moves to the Metronome's one set",
@@ -97,7 +90,6 @@ describe('each preference has one home (R18, A10)', () => {
       (path) => !path.startsWith('features/set-preference/') && !path.startsWith('app/testing/'),
     )
     .map((path) => ({ path, text: readFileSync(join(SRC, path), 'utf8') }))
-    // A writer imports its command; a component's own state setter of the same name is not one.
     .filter(({ text }) => text.includes("from '@/features/set-preference'"))
 
   it.each(Object.entries(COMMANDS))('writes %s only from its home', (command, keys) => {

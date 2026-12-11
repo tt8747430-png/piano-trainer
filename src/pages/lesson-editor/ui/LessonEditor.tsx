@@ -11,29 +11,17 @@ import type { EditAction } from '@/shared/ui'
 import { DraftScreen, LocalScreen } from '@/widgets/content-editor'
 import { inBothLanguages, LessonDocument, OpenScore } from '@/widgets/lesson-document'
 
-/**
- * Where the lesson editor writes: an editor's draft of one of the app's lessons, the database's by
- * `id` (a course's as `<course>/<lesson>`, ADR 0116), or the learner's own lesson on their device
- * (R30-5).
- */
 type LessonSource =
   | { readonly kind: 'draft'; readonly id: string; readonly course?: string }
   | { readonly kind: 'own'; readonly lesson: OwnLesson }
 
 interface EditorProps {
   lesson: Lesson
-  /** The screen's Back (`BackButton`). */
   back: ReactNode
-  /** A router `Link` to the lesson's own page. */
   toLesson: ReactElement
-  /** Its Edit, in Edit: Done at the bar's end. */
   edit?: EditAction | undefined
 }
 
-/**
- * The lesson editor (round 21): the lesson as one document, written where it reads. The same editor
- * for an editor's draft of the app's lesson (`source` `draft`) and for the learner's own (`own`).
- */
 export function LessonEditor({ source, ...props }: EditorProps & { source: LessonSource }) {
   return source.kind === 'own' ? (
     <OwnLessonEditor {...props} lesson={source.lesson} />
@@ -42,12 +30,6 @@ export function LessonEditor({ source, ...props }: EditorProps & { source: Lesso
   )
 }
 
-/**
- * The learner's own lesson (R30-5): the same document, written in the learner's language and read the
- * same in the other; each change kept on the device once the editor rests, Done keeping what waits
- * and reading it. No draft and no Publish: it is theirs. An example of notes is written as text in
- * place (the score editor's Edit music is the app's lessons').
- */
 function OwnLessonEditor({
   lesson,
   back,
@@ -55,7 +37,6 @@ function OwnLessonEditor({
 }: Omit<EditorProps, 'lesson'> & { lesson: OwnLesson }) {
   const locale = useLocale()
   const store = useOwnLessonsStoreApi()
-  // The lesson as it opened: the document is written from it once, then holds what is written.
   const [initial] = useState(lesson)
   const saving = useRestingSave((next: Lesson) =>
     saveOwnLesson(store, { ...inBothLanguages(next, locale), id: lesson.id }),
@@ -75,11 +56,6 @@ function OwnLessonEditor({
   )
 }
 
-/**
- * An editor's lesson editor (ADR 0116, round 21): the lesson's draft opened (else the lesson as
- * published) as one document, written where it reads, in the app's language; each change saved to
- * the draft once the editor rests; Publish, one tap, and Done in the bar.
- */
 function DraftLessonEditor({
   lesson,
   id,
@@ -88,18 +64,13 @@ function DraftLessonEditor({
   edit,
   course,
 }: EditorProps & {
-  /** The lesson's id in the database (a course's as `<course>/<lesson>`). */
   id: string
-  /** The course whose lesson it is, where it is a course's: an example's score opens under it. */
   course: string | undefined
 }) {
   const { t } = useTranslation('learn')
-  // Written in the app's language (Settings › Language, its one home).
   const locale = useLocale()
   const draft = useLessonDraft(lesson, id)
   const navigate = useNavigate()
-  // An example of notes opened on its own score (round 27): the draft saved first, so the score
-  // opens on what was just written.
   const openScore = (n: number) =>
     void draft.flush().then(() =>
       navigate({
@@ -108,19 +79,16 @@ function DraftLessonEditor({
         search: { n, ...(course ? { course } : {}) },
       }),
     )
-  // The lesson as last written, for the document to open on again.
   const written = useRef<{ opened: number; lesson: Lesson } | null>(null)
   const save = (next: Lesson) => {
     written.current = { opened: draft.opened, lesson: next }
     draft.save(next)
   }
-  // A new lesson's name is its draft's: the device has none of it.
   const opened = draft.load.state === 'ready' ? draft.load.value : lesson
   const title = localText(opened.title, locale)
   return (
     <DraftScreen
       draft={draft}
-      // The lesson's own title over it, as it reads: the page in Edit, not another page.
       heading={title}
       edit={edit}
       title={title}
@@ -134,13 +102,7 @@ function DraftLessonEditor({
         const last = written.current?.opened === draft.opened ? written.current.lesson : initial
         return (
           <OpenScore value={openScore}>
-            <LessonDocument
-              key={locale}
-              locale={locale}
-              initial={last}
-              // The lessons to read first are the lesson's Settings': kept as they opened.
-              onChange={save}
-            />
+            <LessonDocument key={locale} locale={locale} initial={last} onChange={save} />
           </OpenScore>
         )
       }}

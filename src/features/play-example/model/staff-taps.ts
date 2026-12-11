@@ -1,24 +1,15 @@
 import { noteName, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
 import type { StaffId, TimedMusic } from '@/shared/lib/notation'
 
-/** A written onset's column on the staff: where a tap on it plays the notes struck there. */
 interface NoteColumn {
   readonly tick: Tick
-  /** From the half-way point to the onset before to the half-way point to the next (CSS pixels). */
   readonly left: number
   readonly width: number
 }
 
-/** Room a column takes past the first or last onset. */
 const EDGE = 20
-/** The least a column is wide: a finger (44px, CODE_STYLE §5), centred on its note. */
 const LEAST = 44
 
-/**
- * Each onset's column across the staff, split half-way between its neighbours, so every note has a
- * place to tap that touches the next one's; a column narrower than a finger is grown to one, so two
- * notes close together (a card's two half notes) each still take a tap.
- */
 export function noteColumns(
   onsets: readonly { readonly tick: Tick; readonly x: number }[],
 ): NoteColumn[] {
@@ -32,7 +23,6 @@ export function noteColumns(
   })
 }
 
-/** The notes struck from `from` up to `to`, as music of their own starting at its first tick. */
 export function passage(music: TimedMusic, from: Tick, to: Tick): TimedMusic {
   return {
     ...music,
@@ -44,7 +34,6 @@ export function passage(music: TimedMusic, from: Tick, to: Tick): TimedMusic {
   }
 }
 
-/** The notes struck at a tick, named as written, lowest first: what a tap on its column says. */
 export const namesAt = (music: TimedMusic, tick: Tick): string =>
   music.notes
     .filter((n) => n.startTick === tick)
@@ -52,7 +41,6 @@ export const namesAt = (music: TimedMusic, tick: Tick): string =>
     .map((n) => noteName(n.spelled))
     .join(' ')
 
-/** Where music's notes start, each once, earliest first: by tick, and in seconds at `tempo`. */
 export function onsetsOf(
   music: TimedMusic,
   tempo: number,
@@ -62,6 +50,5 @@ export function onsetsOf(
   return { ticks, seconds: ticks.map((tick) => tick * perTick) }
 }
 
-/** The staff a note struck at `tick` is marked on: the right hand's treble where it plays then. */
 export const staffAt = (music: TimedMusic, tick: Tick): StaffId =>
   music.notes.some((n) => n.startTick === tick && n.hand === 'rh') ? 'treble' : 'bass'

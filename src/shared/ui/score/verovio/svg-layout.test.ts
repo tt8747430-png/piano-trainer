@@ -69,10 +69,8 @@ describe('a line’s grace notes, read back', () => {
     const [head] = (layout.heads ?? []).filter((each) => each.staff === 'treble')
     if (!grace || !head) throw new Error('a grace note and its note')
     expect(grace).toMatchObject({ id: 'g-treble-0-0', staff: 'treble', tick: 0, index: 0 })
-    // A grace note's head is drawn smaller, before its note's.
     expect(grace.bottom - grace.top).toBeLessThan(head.bottom - head.top)
     expect(grace.right).toBeLessThanOrEqual(head.left + 1)
-    // Its note's heads are its own: the grace note is none of them.
     expect((layout.heads ?? []).map((each) => each.id)).not.toContain('g-treble-0-0')
   }, 20_000)
 })
@@ -159,7 +157,6 @@ describe('each notehead read back (ADR 0096)', () => {
     expect(chord.map((head) => head.index)).toEqual([0, 1, 2])
     expect(chord.map((head) => head.id)).toEqual(['n-treble-0-0', 'n-treble-0-1', 'n-treble-0-2'])
     for (const head of chord) expect(head.bottom - head.top).toBeCloseTo(10, 0)
-    // Up the staff as the chord goes up.
     const [c, e, g] = chord
     expect(g?.top).toBeLessThan(e?.top ?? 0)
     expect(e?.top).toBeLessThan(c?.top ?? 0)
@@ -174,16 +171,12 @@ describe('each notehead read back (ADR 0096)', () => {
     const sharp = heads.find((head) => head.tick === 3 * B)
     const plain = heads.find((head) => head.staff === 'bass')
     if (!dotted || !sharp || !plain) throw new Error('the heads')
-    // A whole note alone: its head, 1.69 spaces wide.
     expect(plain.right - plain.left).toBeCloseTo(16.9, 0)
-    // The dot after the dotted chord's heads: wider than a black head (11.8 px) alone.
     expect(dotted.right - dotted.left).toBeGreaterThan(15)
-    // The sharp before C♯'s head, and taller than the head.
     expect(sharp.bottom - sharp.top).toBeGreaterThan(20)
     expect(sharp.right - sharp.left).toBeGreaterThan(20)
     const column = (layout.columns ?? []).find((each) => each.tick === 0 && each.staff === 'treble')
     if (!column) throw new Error('the chord’s column')
-    // The stem reaches past the heads.
     expect(column.bottom - column.top).toBeGreaterThan(40)
   }, 20_000)
 
@@ -229,7 +222,6 @@ describe('a line with words (ADR 0097)', () => {
     return { element, layout: layoutOf(element, score.measures, score.staves) }
   }
 
-  /** Each syllable's baseline in Verovio's units, verse by verse at the first note. */
   const baselines = (element: SVGSVGElement) =>
     [...element.querySelectorAll('.verse text')].map((text) => Number(text.getAttribute('y')))
 
@@ -241,7 +233,6 @@ describe('a line with words (ADR 0097)', () => {
     expect((layout.heads ?? []).filter((head) => head.staff === 'treble')).toHaveLength(2)
     const { treble, bass } = layout.staves
     if (!treble || !bass) throw new Error('the grand staff')
-    // Verovio's units are 18 to our 1 at this scale: the staff lines stand at 1260 and 2340.
     const [first = 0, second = 0] = baselines(element)
     expect(first / 18).toBeGreaterThan(treble.bottom)
     expect(second).toBeGreaterThan(first)
@@ -261,11 +252,9 @@ describe('a line with words (ADR 0097)', () => {
     const [si, stil, lent] = syllables
     const head = (layout.heads ?? []).find((each) => each.tick === 2 * B && each.staff === 'treble')
     if (!treble || !bass || !si || !stil || !lent || !head) throw new Error('the words')
-    // Under the upper staff, the second verse under the first, over the lower staff.
     expect(si.top).toBeGreaterThan(treble.bottom)
     expect(stil.top).toBeGreaterThanOrEqual(si.bottom - 1)
     expect(stil.bottom).toBeLessThan(bass.top)
-    // Under its note, as wide as its letters.
     expect(lent.left).toBeLessThan(head.right)
     expect(lent.right).toBeGreaterThan(head.left)
     expect(lent.right - lent.left).toBeGreaterThan(si.right - si.left)
@@ -349,7 +338,6 @@ describe('the staves’ names at a first line’s head (ADR 0114, 0097)', () => 
       expect(label.left).toBeGreaterThanOrEqual(0)
       expect(label.right - label.left).toBeGreaterThan(30)
     }
-    // Beside its staff; the piano's between its two.
     expect(voice.bottom).toBeGreaterThan(staff0.top)
     expect(voice.top).toBeLessThan(staff0.bottom)
     expect(second.bottom).toBeGreaterThan(staff1.top)
@@ -365,7 +353,6 @@ describe('the signs printed on a line (ADR 0114)', () => {
     meter: '4/4',
     bars: [
       { startTick: 0, beats: 4 },
-      // A key change, then the left hand's staff in the treble clef.
       { startTick: 4 * B, beats: 4, key: { tonic: note('E', -1), minor: false } },
       {
         startTick: 8 * B,
@@ -384,7 +371,6 @@ describe('the signs printed on a line (ADR 0114)', () => {
   })
 
   async function read() {
-    // What the next line starts in, printed as a courtesy at this one's end: not one of its signs.
     const next = { key: { tonic: note('G'), minor: false }, time: { count: 4, unit: 4 } } as const
     const [svg = ''] = await engraveMei(scoreToMei(signed, { next }), { width: 800, scale: 1 })
     const host = document.createElement('div')
@@ -427,15 +413,12 @@ describe('the signs printed on a line (ADR 0114)', () => {
     const clef = at('clef', 'treble', 0)
     const key = at('key', 'treble', 0)
     const time = at('time', 'treble', 0)
-    // Side by side, in the order printed, before the first note.
     expect(clef.right).toBeLessThanOrEqual(key.left + 1)
     expect(key.right).toBeLessThanOrEqual(time.left + 1)
     expect(time.right).toBeLessThan(first.notes)
-    // A treble clef reaches over and under its staff; two sharps are two accidentals wide.
     expect(clef.top).toBeLessThan(treble.top)
     expect(clef.bottom).toBeGreaterThan(treble.bottom)
     expect(key.right - key.left).toBeGreaterThan(15)
-    // The key change in the second measure, before its notes.
     const change = at('key', 'treble', 1)
     expect(change.left).toBeGreaterThanOrEqual(second.x)
     expect(change.right).toBeLessThan(second.notes)

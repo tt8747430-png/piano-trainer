@@ -10,12 +10,6 @@ import { setProgressions } from '@/features/set-preference'
 import { INVERSIONS } from '@/shared/lib/music'
 import { GroupField, GroupRows, GroupSegmented, InversionChoice } from '@/shared/ui'
 
-/**
- * Progression settings, as ProgressionLaptop draws them (`PR_SET62`): how every progression is
- * written (Roman numerals, Nashville numbers or chord symbols) and voiced (led to the nearest notes,
- * or root-position blocks), and the first chord's inversion a voice-led row starts from, shown only
- * where the row is voice-led.
- */
 export function ProgressionSettings() {
   const { t } = useTranslation('practice')
   const store = useSettingsStoreApi()

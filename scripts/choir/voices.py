@@ -1,12 +1,3 @@
-"""Splits a choir song's full score into a part per voice.
-
-The input is the song's full score as MuseScore exports it to MusicXML (any layout: two voices on a staff, one voice
-per staff, or two voices written as one chord). Each voice becomes its own part (Soprano, Alto, Tenor, Bass; for the
-men's choir Tenor 1, Tenor 2, Baritone, Bass), on its own staff with the usual clef, playing piano. A bar where a staff
-holds one line (the voices in unison) gives that line to both its voices. Each part keeps its own words; other scores
-of the song (often a voice's practice file with the words) fill a part whose notes they match. The words a part sings
-from another voice are given once the score is made (parts.py).
-"""
 
 import copy
 import sys
@@ -16,23 +7,19 @@ from functools import cmp_to_key
 
 from common import VOICES, midi
 
-# Each voice: name, abbreviation, its part's clef sign, line and octave change.
 NAMES = {kind: [(name, abbr, clef[0], clef[1], clef[2]) for name, abbr, clef, _ in vs] for kind, vs in VOICES.items()}
 MIDDLE = {kind: [v[3] for v in vs] for kind, vs in VOICES.items()}
-# Headings MuseScore puts in a new score that the choir's files left unfilled.
 PLACEHOLDERS = {'untertitel', 'subtitle', 'komponist', 'composer', 'texter', 'lyricist', 'titel', 'title', 'subtitlu',
                 'compozitor', 'textier'}
 
 
 class Event:
-    """A chord or rest of one voice: when it starts, how long, its notes (top first)."""
 
     def __init__(self, start, dur, notes, rest):
         self.start, self.dur, self.notes, self.rest = start, dur, notes, rest
 
 
 def read_voices(part):
-    """Per measure: its attributes and marks, each with the moment it stands at, and its events by (staff, voice)."""
     measures = []
     div = 1
     for m in part.findall('measure'):
@@ -70,9 +57,6 @@ def read_voices(part):
 
 
 def lines_of(score):
-    """The voices of the score, top to bottom: a list of (part index, staff, voice, which note of a chord). A staff
-    that writes its two voices as voices keeps each whole, its chords a voice divided (which note: None, all of
-    them); a staff that writes them as one voice's chords gives each chord note a line of its own."""
     found = []
     for pi, part in enumerate(score.findall('part')):
         measures = read_voices(part)
@@ -95,7 +79,6 @@ def lines_of(score):
 
 
 def pitches(score, line):
-    """A line's sung pitches by (bar, start)."""
     pi, staff, voice, k = line
     out = {}
     for b, (m, head, events, div) in enumerate(read_voices(score.findall('part')[pi])):
@@ -106,10 +89,6 @@ def pitches(score, line):
 
 
 def pitch_order(score, lines):
-    """A staff's lines top to bottom, by their mean pitch, unless where they sing together one is never above the
-    other and is below it at least once: a voice silent through verses the other sings alone in unison is still the
-    lower (men's 10's Tenor 2). Voices that cross keep the mean's order (Sprijin's melody in the lower voice), as do
-    the notes of one voice's chords (song 90)."""
     ps = {ln: pitches(score, ln) for ln in lines}
     mean = {ln: sum(p.values()) / len(p) if p else 0 for ln, p in ps.items()}
 
@@ -124,7 +103,6 @@ def pitch_order(score, lines):
 
 
 def clef_of(score):
-    """Each staff's first clef: (sign, octave change), by (part index, staff)."""
     out = {}
     for pi, part in enumerate(score.findall('part')):
         for c in part.iter('clef'):
@@ -135,7 +113,6 @@ def clef_of(score):
 
 
 def empty_staves(score):
-    """Staves of the score holding no note at all (a file left unfinished), by their part's name."""
     out = []
     names = {sp.get('id'): (sp.findtext('part-name') or '').strip() for sp in score.iter('score-part')}
     for part in score.findall('part'):
@@ -149,7 +126,6 @@ def empty_staves(score):
 
 
 def staff_lines(score):
-    """Group the score into its staves, each with the (voice, chord note) lines it carries, top staff first."""
     staves = {}
     for line in lines_of(score):
         staves.setdefault((line[0], line[1]), []).append(line)
@@ -159,8 +135,6 @@ def staff_lines(score):
 
 
 def plan(score):
-    """Which source line each of the four parts reads, staff by staff: [(staff key, [line, ...])]. Four lines on any
-    number of staves give one each; on two staves, a staff with one line gives it to both its voices (unison)."""
     staves = staff_lines(score)
     empty = empty_staves(score)
     if empty:
@@ -173,16 +147,9 @@ def plan(score):
 
 
 def voice_events(events, line, fallback, upper=True):
-    """One part's events in a measure, each with the chord note it sings: the line's own, and where it has none (a bar
-    or the part of a bar its staff writes as one line) its staff's other voice. A voice kept whole sings all of a chord
-    (a voice divided) only where the staff's other voice sings too; where that voice is silent the chord is the two
-    voices written as one (Sprijin mi-e Hristos: the women's chords in voice 1, voice 2 used for a few bars only), and
-    the upper part takes its top note, the lower its bottom."""
     pi, staff, voice, k = line
 
     def sung(st, vo):
-        # a rest not printed is the other voice's note sung in unison, unless the rest is kept (a rest the sheet
-        # leaves out)
         return [e for e in events.get((st, vo), [])
                 if not (e.rest and e.notes[0].get('print-object') == 'no' and e.notes[0].get('rest-kept') != 'yes')]
 
@@ -258,16 +225,12 @@ def build(score, kind, sources):
                    if not e.rest]
         return sum(ps) / len(ps) if ps else None
 
-    # Two voices of a staff that come out upside down (the lower above the upper) change places.
     for j in range(0, 4, 1):
         if j + 1 < 4 and targets[j][0] == targets[j + 1][0]:
             hi, lo = mean_of(targets[j][1], targets[j][2], True), mean_of(targets[j + 1][1], targets[j + 1][2], False)
             if hi is not None and lo is not None and lo > hi + 1:
                 targets[j], targets[j + 1] = targets[j + 1], targets[j]
 
-    # The octave each voice sounds in. A choir reads a voice of men on a plain treble staff an octave lower, and a
-    # clef marked an octave up (as a piano would play it) likewise; then a staff whose voices still average an octave
-    # away from where those voices sing is moved there, its voices together.
     staff_clefs = clef_of(score)
     shifts = []
     for i, (skey, line, other) in enumerate(targets):
@@ -312,7 +275,6 @@ def build(score, kind, sources):
                 if el.tag == 'attributes':
                     for c in el.findall('staves'):
                         el.remove(c)
-                    # A key or time is written where it changes, not again in every bar as some files have it.
                     for tag in ('key', 'time'):
                         for c in el.findall(tag):
                             sig = ET.tostring(c)
@@ -334,7 +296,6 @@ def build(score, kind, sources):
             t = Fraction(0)
 
             def advance(to, now):
-                # Marks stand where the source has them: each is written once the part reaches its moment.
                 while marks and marks[0][1] <= to:
                     el, at = marks.pop(0)
                     if at > now:
@@ -349,9 +310,6 @@ def build(score, kind, sources):
 
             sung_here = voice_events(events, line, other, is_upper(i))
             own_ids = {id(e) for e in events.get((line[1], line[2]), [])}
-            # A bar that mixes the voice's own notes with the staff's other voice's (a unison, `u:`) takes its beams
-            # from that voice where both strike the same length at the same moment, so the part's beams run across
-            # both as the score's do (men's 35, bar 22: the second tenors' A after the shared C and B).
             mixed = other is not None and len({id(e) in own_ids for e, _ in sung_here if not e.rest}) == 2
             twin = {(e.start, e.dur): e for e in events.get((other[1], other[2]), [])} if mixed else {}
             for ev, k in sung_here:
@@ -359,7 +317,6 @@ def build(score, kind, sources):
                     continue
                 t = advance(ev.start, t)
                 t = ev.start + ev.dur
-                # a voice kept whole (k None) sings every note of its chord: divided, both in its part
                 srcs = ev.notes if k is None and not ev.rest else [ev.notes[min(k or 0, len(ev.notes) - 1)]]
                 for ci, src_note in enumerate(srcs):
                     n = copy.deepcopy(src_note)
@@ -370,8 +327,6 @@ def build(score, kind, sources):
                         n.attrib.pop(tag, None)
                     for nh in n.findall('notehead'):
                         if nh.text == 'none':
-                            # a head the file leaves out where the staff's other voice prints it (men's 19's basses
-                            # in unison): the part prints its own note
                             n.remove(nh)
                     if ci:
                         n.insert(0, ET.Element('chord'))
@@ -395,8 +350,6 @@ def build(score, kind, sources):
             if marks:
                 advance(marks[-1][1], t)
         fill_words_from(part, sources, i)
-    # Which source staff and voice each part reads, and the octaves it was moved: the main score is corrected and its
-    # parts are tied to its tracks from these.
     info = [dict(name=names[i][0], part=t[1][0], staff=t[1][1], voice=t[1][2], upper=(j == 0), shift=shifts[i],
                  clef=staff_clefs.get((t[1][0], t[1][1]), ('G', 0)))
             for i, t in enumerate(targets) for j in [[x for x in targets if x[0] == t[0]].index(t)]]
@@ -416,7 +369,6 @@ def note_seq(part_el):
 
 
 def fill_words_from(part, sources, i):
-    """Words for a part with none, from another score of the song holding the same notes with words."""
     mine = note_seq(part)
     if not mine or any(words(n) for n in mine):
         return

@@ -7,13 +7,8 @@ import { cn, matchesQuery } from '@/shared/lib'
 import { DOC } from '../model/lesson-doc'
 import { insertActions } from './menus'
 
-/** A key the document hands the slash menu first: true where the menu took it. */
 export type SlashKeys = (event: KeyboardEvent) => boolean
 
-/**
- * What is typed after a `/` in a line of text, at its start or after a space, the caret at the end
- * of it (Notion's and Obsidian's); null otherwise. `from` is where the `/` is.
- */
 function slashQuery(editor: Editor): { query: string; from: number } | null {
   const { selection } = editor.state
   const { $from, empty } = selection
@@ -25,7 +20,6 @@ function slashQuery(editor: Editor): { query: string; from: number } | null {
   return { query, from: $from.start() + $from.parentOffset - query.length - 1 }
 }
 
-/** Where the caret is on screen; none where the page is not laid out. */
 function caretBox(editor: Editor, at: number): { bottom: number; left: number } | null {
   try {
     return editor.view.coordsAtPos(at)
@@ -34,11 +28,6 @@ function caretBox(editor: Editor, at: number): { bottom: number; left: number } 
   }
 }
 
-/**
- * The `/` menu (round 21): a `/` at a line's start or after a space opens every block kind the Insert
- * menu has, filtered by what is typed after it; ↑ ↓ choose, Enter puts it after the line (in place of
- * a line left empty), the `/` and its letters gone; Escape closes.
- */
 export function SlashMenu({
   editor,
   locale,
@@ -48,13 +37,11 @@ export function SlashMenu({
   editor: Editor
   locale: Locale
   frame: RefObject<HTMLDivElement | null>
-  /** Where the document finds the menu's handling of its keys. */
   keysRef: RefObject<SlashKeys | null>
 }) {
   const { t } = useTranslation('learn')
   const id = useId()
   const open = useEditorState({ editor, selector: ({ editor: each }) => slashQuery(each) })
-  // The row chosen, for what is typed now: a new letter chooses the first again.
   const [active, setActive] = useState({ query: '', at: 0 })
   const [closedAt, setClosedAt] = useState<number | null>(null)
   const query = open?.query.toLowerCase() ?? ''
@@ -62,7 +49,6 @@ export function SlashMenu({
   const clear = () => {
     const at = slashQuery(editor)
     if (!at) return
-    // The space before the `/` goes with it: the words before it end where they ended.
     const { state } = editor
     const space =
       at.from > state.selection.$from.start() && state.doc.textBetween(at.from - 1, at.from) === ' '

@@ -13,7 +13,6 @@ const MANIFEST = {
   ],
 }
 
-/** A CacheStorage of one cache, by URL path. */
 function fakeCaches(kept: string[] = []) {
   const entries = new Set(kept)
   const cache = {

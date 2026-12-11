@@ -2,14 +2,8 @@ import { C_MAJOR, parseChordSymbol, parseNoteName, parseNumerals } from '@/share
 import { noteLine } from '@/shared/lib/schedule'
 import type { Lesson, LessonBlock } from './types'
 
-/**
- * What an example's line of text writes: a row of chord symbols, a line of notes (the left hand's,
- * `bass`), numerals, or what a question asks to be played: a chord (`answer`) or notes in order
- * (`answerNotes`).
- */
 export type ExampleKind = 'chords' | 'notes' | 'bass' | 'numerals' | 'answer' | 'answerNotes'
 
-/** One example of a lesson an editor writes as a line of text: where it is (`key`), what it is, in which section. */
 export interface LessonExample {
   readonly key: string
   readonly kind: ExampleKind
@@ -19,7 +13,6 @@ export interface LessonExample {
 
 type Path = readonly (string | number)[]
 
-/** A block's examples written as text, with where each is within it; the other examples have none here. */
 function blockExamples(block: LessonBlock): (readonly [ExampleKind, string, string])[] {
   switch (block.kind) {
     case 'chords':
@@ -40,11 +33,6 @@ function blockExamples(block: LessonBlock): (readonly [ExampleKind, string, stri
   }
 }
 
-/**
- * A lesson's examples written as a line of text, in its order (ADR 0116, round 11): a row of chords,
- * a line of notes and its left hand's, a progression's numerals, the chord or the notes a question asks for. The
- * rest stay as authored.
- */
 export function lessonExamples(lesson: Lesson): LessonExample[] {
   return lesson.sections.flatMap((section, s) =>
     section.blocks.flatMap((block, b) =>
@@ -61,7 +49,6 @@ export function lessonExamples(lesson: Lesson): LessonExample[] {
 const pathOf = (key: string): Path =>
   key.split('.').map((step) => (/^\d+$/.test(step) ? Number(step) : step))
 
-/** The block an example's key is in, and the field it writes. */
 function blockAt(lesson: Lesson, key: string): { block: LessonBlock; field: string } | undefined {
   const [, s, , b, field] = pathOf(key)
   const block =
@@ -69,7 +56,6 @@ function blockAt(lesson: Lesson, key: string): { block: LessonBlock; field: stri
   return block && typeof field === 'string' ? { block, field } : undefined
 }
 
-/** The lesson with `text` written in the example at `key`; the lesson as it was where it has none there. */
 export function withExample(lesson: Lesson, key: string, text: string): Lesson {
   const example = lessonExamples(lesson).find((each) => each.key === key)
   const at = blockAt(lesson, key)
@@ -80,8 +66,7 @@ export function withExample(lesson: Lesson, key: string, text: string): Lesson {
       : example.kind === 'answer'
         ? { chord: text.trim() }
         : example.kind === 'answerNotes' && at.block.kind === 'question'
-          ? // The notes rewritten, still rising or falling as they were.
-            { ...at.block.answer, notes: text.split(/\s+/).filter(Boolean) }
+          ? { ...at.block.answer, notes: text.split(/\s+/).filter(Boolean) }
           : text
   const [, s, , b] = pathOf(key)
   return {
@@ -99,15 +84,10 @@ export function withExample(lesson: Lesson, key: string, text: string): Lesson {
   }
 }
 
-/** The first word of `text` a reader refuses, or the whole of it where none is to blame. */
 function firstUnread(words: readonly string[], reads: (word: string) => boolean): string | null {
   return words.find((word) => !reads(word)) ?? null
 }
 
-/**
- * What in an example does not read as the lesson would play it: the chord symbol, the note or the
- * numerals at fault (an empty example, ''); null where it all reads.
- */
 export function exampleProblem(lesson: Lesson, example: LessonExample): string | null {
   const at = blockAt(lesson, example.key)
   const now = lessonExamples(lesson).find((each) => each.key === example.key)
@@ -165,6 +145,5 @@ export function exampleProblem(lesson: Lesson, example: LessonExample): string |
   }
 }
 
-/** Whether every example of the lesson written as text reads. */
 export const examplesRead = (lesson: Lesson): boolean =>
   lessonExamples(lesson).every((example) => exampleProblem(lesson, example) === null)

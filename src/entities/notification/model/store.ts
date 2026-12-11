@@ -6,13 +6,11 @@ export const NOTIFICATIONS_STORAGE_KEY = 'pt-notifications'
 export const NOTIFICATIONS_VERSION = 1
 
 export interface NotificationsState {
-  /** Newest first, at most `NOTICES_KEPT`. */
   readonly notices: readonly Notice[]
 }
 
 export type NotificationsStore = StoreApi<NotificationsState>
 
-/** The learner's notifications (B1), saved under `pt-notifications` and synced. */
 export const createNotificationsStore = (saving: SavingOptions = {}): NotificationsStore =>
   createSavedStore(
     {
@@ -34,7 +32,6 @@ function noticeOf(value: unknown): Notice | null {
   return { id: `${kind}:${ref}`, kind, ref, at, read: read === true }
 }
 
-/** Stored JSON is untrusted: the notices that read, each once, newest first, at most `NOTICES_KEPT`. */
 function sanitize(persisted: unknown): NotificationsState {
   const { notices } = savedObject<NotificationsState>(persisted)
   const read = (Array.isArray(notices) ? notices : []).flatMap((each) => {

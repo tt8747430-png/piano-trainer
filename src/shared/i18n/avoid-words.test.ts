@@ -4,22 +4,21 @@ import { describe, expect, it } from 'vitest'
 
 const LOCALES = resolve(import.meta.dirname, 'locales')
 
-/** Plain phrases the owner rejected (A6), each a whole string; the musician's term goes in their place. */
 const AVOIDED = [
-  'Between two chords', // passing chords
-  'Между двумя аккордами', // проходящие аккорды
-  'Move smoothly', // voice leading
-  'Плавный переход', // голосоведение
-  'Starting position', // inversion
-  'Начальное положение', // обращение
-  'Lead into each chord', // approach chords
-  'Подвести к каждому аккорду', // подводящие аккорды
-  'Function', // harmonic function
-  'Pulsing chords', // repeated chords
-  'Who wrote it', // credits, composer, lyricist
-  'Arrows: how the bass moves', // root movement: the arrows follow the root, not the bass
-  'Стрелки: как идёт бас', // движение основных тонов
-  'Вторичные доминанты', // побочные доминанты
+  'Between two chords',
+  'Между двумя аккордами',
+  'Move smoothly',
+  'Плавный переход',
+  'Starting position',
+  'Начальное положение',
+  'Lead into each chord',
+  'Подвести к каждому аккорду',
+  'Function',
+  'Pulsing chords',
+  'Who wrote it',
+  'Arrows: how the bass moves',
+  'Стрелки: как идёт бас',
+  'Вторичные доминанты',
 ]
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')

@@ -5,11 +5,6 @@ import { SONG_SECTION_KINDS } from '@/entities/piece'
 import { ActionMenu } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-/**
- * A section's menu, opened from its name printed at its first bar (ADR 0097): name it as a song's
- * part (Intro to Ending), or join it to the section before. The song's form, nothing else (ADR 0114);
- * the palette's Bar starts a new section.
- */
 export function SectionMenu({
   section,
   trigger,
@@ -27,7 +22,6 @@ export function SectionMenu({
       render={trigger}
       trigger={null}
       actions={[
-        // The song's parts, the one it is ticked, as every choice menu ticks its own.
         ...SONG_SECTION_KINDS.map((each) => ({
           key: each,
           label: t(`piece:section.${each}`),

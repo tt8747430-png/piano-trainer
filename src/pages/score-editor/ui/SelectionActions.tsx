@@ -1,4 +1,4 @@
-import { ClipboardPaste, Copy, Scissors } from 'lucide-react'
+import { Clipboard, Copy, Scissors } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
@@ -8,10 +8,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/primitives/
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { Toolbar } from '@/shared/ui'
 
-/**
- * One of the row's commands: its icon, named for a screen reader and in a tooltip, which adds `hint`,
- * what the command will act on. `blocked`, it does nothing and is greyed, its tooltip saying why.
- */
 function EditButton({
   label,
   hint,
@@ -50,7 +46,6 @@ function EditButton({
   )
 }
 
-/** What Copy and Cut would take, in a line for their tooltips (ADR 0114). */
 function useCopySaid(): string {
   const { t } = useTranslation('editor')
   const target = useEditorState(useShallow(copyTarget))
@@ -62,7 +57,6 @@ function useCopySaid(): string {
     : t('clip.bars', { from: target.from, to: target.to })
 }
 
-/** What Paste holds, in a line; or, greyed, why it cannot paste here. */
 function usePasteSaid(): { readonly hint?: string; readonly blocked?: string } {
   const { t } = useTranslation('editor')
   const why = useEditorState(whyNoPaste)
@@ -74,19 +68,10 @@ function usePasteSaid(): { readonly hint?: string; readonly blocked?: string } {
   return { hint: t(kind === 'bars' ? 'clip.holdsBars' : 'clip.holdsNotes', { n: holds }) }
 }
 
-/**
- * What is done to what is chosen (Flat's second toolbar), never a mark put on it: Copy, Cut and Paste of what is chosen
- * (the bars in the chord row, the notes on a staff; Paste greyed with its reason where the clip cannot
- * go, ADR 0114). A capsule floating over the music above the transport, as iOS's edit menu stands by
- * a selection: there while notes are chosen (in the chord row, the caret's bar
- * at least) or the clip holds some, gone otherwise. Undo and Redo are
- * the bar's. While a take records, it is gone.
- */
 export function SelectionActions() {
   const { t } = useTranslation('editor')
   const { actions, takes } = useScoreEditorContext()
   const dispatch = actions.dispatch
-  // Something to act on: notes chosen, the chord row's bars (the caret's at least), or the clip.
   const shown = useEditorState(
     (state) => state.selection !== null || state.layer === 'chords' || state.clip !== null,
   )
@@ -106,7 +91,7 @@ export function SelectionActions() {
         <Scissors aria-hidden />
       </EditButton>
       <EditButton label={t('paste')} {...paste} onClick={clip('paste')}>
-        <ClipboardPaste aria-hidden />
+        <Clipboard aria-hidden />
       </EditButton>
     </Toolbar>
   )

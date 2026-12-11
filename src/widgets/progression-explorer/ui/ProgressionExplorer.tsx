@@ -37,17 +37,6 @@ import { ProgressionPractice } from './ProgressionPractice'
 import { ProgressionReading } from './ProgressionReading'
 import { ProgressionSongs } from './ProgressionSongs'
 
-/**
- * A progression's page in the Chords page's shape (canvas 177): the keys at the top; its name in the
- * serif with its ♡ (`favourite`), how it sounds and its style (`about`), and Key; for a line typed or
- * kept (`typed`), its numerals and the mode they are read in; its chords as tiles by role with each
- * root's move, then the chords on the staff on the paper; practising it
- * through the keys in the Player, Passing chords, and the songs it is heard in with Open in the Chord
- * player. One floating bar: Loop and Play with what it plays (Chords, Approach chords); it is practised by
- * its Practise rows alone. On a
- * laptop the keys run across the top over the progression and, beside it, the rest. How it is written
- * and voiced is Progressions' Settings, read here.
- */
 export function ProgressionExplorer({
   view,
   onChange,
@@ -58,12 +47,9 @@ export function ProgressionExplorer({
 }: {
   view: ProgressionsView
   onChange: (view: ProgressionsView) => void
-  /** A line the learner typed or keeps: its numerals and their mode are its choices. */
   typed: boolean
   name: string
-  /** Its ♡, beside its name. */
   favourite?: ReactNode
-  /** How it sounds and its style, under its name. */
   about?: string | undefined
 }) {
   const { t } = useTranslation(['music', 'practice'])
@@ -73,7 +59,6 @@ export function ProgressionExplorer({
   const played = playedNumerals(view)
   const change = (next: Partial<ProgressionsView>) => onChange(changedView(view, next))
   const row = progressionRow(played, key, view.size, { mode: view.mode, names: settings.names })
-  // The row's first chord is chosen at rest, its keys shown (canvas 198); a new row starts again there.
   const context = `${view.key} ${view.p} ${view.mode} ${view.size} ${settings.voicing} ${settings.inversion} ${view.lead}`
   const [shown, setShown] = useShownKeys(context, firstChordShown(row, rowPosition(settings)))
   const lead = view.lead ?? 'none'
@@ -124,9 +109,6 @@ export function ProgressionExplorer({
             chooses
           >
             <RowRoles />
-            {/* The chords on the staff at reading size, on the paper with no card round them
-                (canvas, "A progression's chords on the staff at reading size"), the column's gap
-                under the legend, as the board's (16, 20 on a laptop). */}
             <figure className="mt-1 flex flex-col items-center lg:mt-2">
               <RowStaff spans />
             </figure>
@@ -140,7 +122,6 @@ export function ProgressionExplorer({
                   render={trigger}
                   trigger={null}
                   actions={[
-                    // A chord size changes only a line with a chord that grows.
                     ...(played.some(numeralGrows)
                       ? CHORD_SIZES.map((size) => ({
                           key: size,
@@ -171,8 +152,6 @@ export function ProgressionExplorer({
             onShow={setShown}
           />
           <ProgressionSongs line={view.p} minor={key.minor} modal={view.mode !== undefined} />
-          {/* The Chord player is not a song: its own card under the songs, with the way to a line of
-              the learner's own from this one (the board's SONGS62). */}
           <GroupRows surface="sheet">
             <GroupLink
               label={t('practice:progressions.inChordPlayer')}
@@ -193,5 +172,4 @@ export function ProgressionExplorer({
   )
 }
 
-/** The board's keys under the chords: C3 to C5 on a phone, C2 to C6 on a laptop. */
 const PROGRESSION_KEYS = keysAround(48, [0, 24], [12, 36])

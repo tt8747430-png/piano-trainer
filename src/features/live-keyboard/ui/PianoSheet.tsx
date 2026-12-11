@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useState, type ReactElement } from 'react'
+import { useState, type ComponentProps, type ReactElement } from 'react'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setKeyboard } from '@/features/set-preference'
 import {
@@ -7,6 +7,7 @@ import {
   CHORD_LABELS,
   type CameraAngle,
   type ChordLabels,
+  NAMED_KEYS,
   LAPTOP,
   useMediaQuery,
   useOnline,
@@ -15,7 +16,10 @@ import { printedKeyName, type Midi } from '@/shared/lib/music'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
 import {
+  CheckedRows,
+  Dropdown,
   GroupRow,
+  GroupRows,
   Piano2DPicture,
   Piano3DPicture,
   RadioCards,
@@ -26,24 +30,14 @@ import {
   SheetContent,
   SheetTrigger,
   SwitchRow,
+  PageSection,
   PanelPopover,
 } from '@/shared/ui'
 
-/** The canvas's BLOCK: a card, 12 round, 12 16 16 inside, its name over its choice, 8 apart. */
 const BLOCK = 'flex flex-col gap-2 rounded-control bg-card px-4 pt-3 pb-4 ring-1 ring-hairline'
 
-/** What stands in the keys' place, shown: the hands at the keys (3D) or the keys (2D). */
 export type PianoShown = 'hands' | 'keys'
 
-/**
- * The canvas's Piano sheet, one for every screen with keys (the Player's transport, Chords' bar),
- * opened by the screen's own button (`trigger`): Show the piano, then the 3D piano (the hands at the
- * keys) or the 2D keys as two cards, choosing one shows it; then Labels (a chord's own where the
- * screen offers them, else Note names | None, every on-screen piano's); then the Sound and the MIDI
- * keyboard, each a row to its home with its value now. On a laptop it is the boards' card: over its
- * button where that is the transport's (`anchored`, PlayerDesk's, 380 wide), else hung at the bar's
- * right (Chords' and the Practice pages').
- */
 export function PianoSheet<R extends string>({
   keys,
   hands,
@@ -58,37 +52,25 @@ export function PianoSheet<R extends string>({
 }: {
   keys: boolean
   onKeys: (shown: boolean) => void
-  /**
-   * The hands at the keys (3D) or the keys (2D), as two cards, where the screen offers the hands (the
-   * Player, Chords); without it the sheet shows the keys alone (the Chord finder's, played on).
-   */
   hands?: boolean
   onHands?: (shown: boolean) => void
-  /** The screen's button that opens it (and, over a laptop's transport, closes it). */
   trigger: ReactElement
-  /** Opened from the transport: on a laptop a popover over its button, as PlayerDesk's Piano. */
   anchored?: boolean
-  /** What the keys carry, where the screen offers a choice (Chords): the canvas's Labels. */
   labels?: { readonly value: ChordLabels; readonly onChange: (labels: ChordLabels) => void }
-  /** How many keys it shows and which, where the screen offers a choice (Chords): the canvas's Range. */
   range?: {
     readonly value: R
-    /** Its choices, each named (Chords' Fit the chord · 2 octaves · 4 octaves; the Player's keys). */
     readonly options: readonly { readonly value: R; readonly label: string }[]
     readonly low: Midi
     readonly high: Midi
     readonly onChange: (range: R) => void
-    /** Where the strip is a slider (Chords'): the white keys it moves, and where it was dragged to. */
     readonly move?: { readonly whites: number; readonly onMove: (from: Midi) => void }
   }
-  /** The 3D piano's own rows, under its card while it is chosen (Chords): Angle, Hands on the keys. */
   stage?: {
     readonly angle: CameraAngle
     readonly onAngle: (angle: CameraAngle) => void
     readonly handsOnKeys: boolean
     readonly onHandsOnKeys: (shown: boolean) => void
   }
-  /** The MIDI keyboard heard, in a word or its name (`useMidiSummary`). */
   midi: string
 }) {
   const { t } = useTranslation(['player', 'common'])
@@ -231,5 +213,91 @@ export function PianoSheet<R extends string>({
       <SheetTrigger render={trigger} />
       <SheetContent title={t('pianoSheet.title')}>{body}</SheetContent>
     </Sheet>
+  )
+}
+
+export type PianoKeysShown = PianoShown | 'off'
+
+export function PianoKeysPopover({
+  shown,
+  onShown,
+  ...popover
+}: {
+  shown: PianoKeysShown
+  onShown: (shown: PianoKeysShown) => void
+} & Omit<ComponentProps<typeof PanelPopover>, 'title' | 'className' | 'children'>) {
+  const { t } = useTranslation(['player', 'common'])
+  const store = useSettingsStoreApi()
+  const { namedKeys } = useSettings(selectKeyboard)
+  const title = t('common:pianoKeys')
+  return (
+    <PanelPopover title={title} className="w-80" {...popover}>
+      <GroupRows surface="band" label={title}>
+        <GroupRow label={t('pianoSheet.piano')}>
+          <Dropdown<PianoKeysShown>
+            quiet
+            align="end"
+            label={t('pianoSheet.piano')}
+            value={shown}
+            options={(['hands', 'keys', 'off'] as const).map((each) => ({
+              value: each,
+              label: t(`common:keyboardTools.short.${each}`),
+            }))}
+            onChange={onShown}
+          />
+        </GroupRow>
+        <GroupRow label={t('pianoSheet.labels')} setting="keyboard.namedKeys">
+          <Dropdown
+            quiet
+            align="end"
+            label={t('pianoSheet.labels')}
+            value={namedKeys}
+            options={NAMED_KEYS.map((each) => ({
+              value: each,
+              label: t(`pianoSheet.named.${each}`),
+            }))}
+            onChange={(each) => setKeyboard(store, { namedKeys: each })}
+          />
+        </GroupRow>
+      </GroupRows>
+    </PanelPopover>
+  )
+}
+
+export function PianoKeysChoices({
+  shown,
+  onShown,
+}: {
+  shown: PianoKeysShown
+  onShown: (shown: PianoKeysShown) => void
+}) {
+  const { t } = useTranslation(['player', 'common'])
+  const store = useSettingsStoreApi()
+  const { namedKeys } = useSettings(selectKeyboard)
+  return (
+    <div className="flex flex-col gap-6">
+      <PageSection title={t('pianoSheet.piano')}>
+        <CheckedRows<PianoKeysShown>
+          label={t('pianoSheet.piano')}
+          value={shown}
+          options={(['hands', 'keys', 'off'] as const).map((each) => ({
+            value: each,
+            label: t(`common:keyboardTools.short.${each}`),
+          }))}
+          onChange={onShown}
+        />
+      </PageSection>
+      <PageSection title={t('pianoSheet.labels')} setting="keyboard.namedKeys">
+        <CheckedRows
+          label={t('pianoSheet.labels')}
+          value={namedKeys}
+          options={NAMED_KEYS.map((each) => ({
+            value: each,
+            label: t(`pianoSheet.named.${each}`),
+          }))}
+          onChange={(each) => setKeyboard(store, { namedKeys: each })}
+        />
+      </PageSection>
+    </div>
   )
 }

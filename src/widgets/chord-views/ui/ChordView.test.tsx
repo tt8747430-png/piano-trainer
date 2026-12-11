@@ -5,7 +5,8 @@ import { TICKS_PER_BEAT } from '@/shared/lib/music'
 import { renderWithSettings } from '@/app/testing/render-with-settings'
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
 import type { ChartPiece } from '@/entities/piece'
-import { arrangePiece, initialPractice, ownChoice } from '@/features/practice'
+import type { TextSize } from '@/entities/settings'
+import { arrangePiece, ownChoice } from '@/features/practice'
 import { createFakeAudio } from '@/shared/api/audio'
 import { createFakeMidi, createFakeArranger } from '@/shared/api/midi'
 import type { Performance } from '@/shared/lib/arrangement'
@@ -15,7 +16,6 @@ import { ChordView } from './ChordView'
 
 const B = TICKS_PER_BEAT
 
-/** C, C, G and Am, a bar each of 4/4, as the Player plays them. */
 const piece: ChartPiece = {
   id: 'my-1',
   kind: 'song',
@@ -30,88 +30,9 @@ const performance: Performance = arrangePiece(piece, ownChoice(piece), BUILT_IN_
   unfold: true,
 })
 
-/** The beat group starting a bar, as the cursor stands on it. */
 const barGroup = (bar: number) =>
   performance.beatGroups.findIndex((group) => group.bar === bar && group.tick === bar * 4 * B)
 
-/** Diagrams in its summary mode, the cursor at a bar's first beat. */
-function renderSummary(bar: number) {
-  const practice = {
-    state: { ...initialPractice(performance, 'listen', 'both'), beatGroup: barGroup(bar) },
-    clock: null,
-    jumpToBeatGroup: vi.fn(),
-    restart: vi.fn(),
-  }
-  const rendered = renderWithSettings(
-    <ServicesProvider
-      services={{
-        audio: createFakeAudio(),
-        arranger: createFakeArranger(),
-        midi: createFakeMidi(),
-      }}
-    >
-      <ChordView
-        title="Amazing Grace"
-        view="diagrams"
-        mode="summary"
-        performance={performance}
-        headings={[]}
-        practice={practice}
-        loop={null}
-        onLoopChange={vi.fn()}
-        words={false}
-        pinned={false}
-        textSize={100}
-      />
-    </ServicesProvider>,
-  )
-  return { ...rendered, practice }
-}
-
-/** The summary's cards, by their chord's symbol, the one sounding marked `*`. */
-const cards = (list = 'In this song') =>
-  within(screen.getByRole('list', { name: list }))
-    .getAllByRole('button')
-    .map(
-      (card) =>
-        `${card.getAttribute('aria-label') ?? card.textContent}${card.getAttribute('aria-current') ? '*' : ''}`,
-    )
-
-describe('Diagrams, its summary (ADR 0108)', () => {
-  it('shows the strip, then the song’s chords at once as cards, the one sounding marked', () => {
-    renderSummary(0)
-    const view = screen.getByRole('region', { name: 'Diagrams' })
-    expect(view.querySelector('[data-slot="beat-strip"]')).toBeInTheDocument()
-    expect(cards()).toEqual(['C*', 'G', 'Am'])
-  })
-
-  it('marks the chord sounding as the music moves on', () => {
-    renderSummary(2)
-    expect(cards()).toEqual(['C', 'G*', 'Am'])
-  })
-
-  it('plays a chord tapped In this song without moving the cursor, its places each a jump (R29 A37)', async () => {
-    const user = userEvent.setup()
-    const { practice } = renderSummary(0)
-    await user.click(screen.getByRole('button', { name: 'Am' }))
-    expect(practice.jumpToBeatGroup).not.toHaveBeenCalled()
-    const places = screen.getByRole('list', { name: 'Where Am is' })
-    await user.click(within(places).getByRole('button', { name: 'Bar 4' }))
-    expect(practice.jumpToBeatGroup).toHaveBeenCalledWith(barGroup(3))
-    expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
-  })
-
-  it('lists In order a card a change, and a card tapped takes the cursor there (R29 A37)', async () => {
-    const user = userEvent.setup()
-    const { practice } = renderSummary(0)
-    await user.click(screen.getByRole('radio', { name: 'In order' }))
-    expect(cards('In order')[0]).toMatch(/^C, Bar 1\*$/)
-    await user.click(screen.getByRole('button', { name: 'Am, Bar 4' }))
-    expect(practice.jumpToBeatGroup).toHaveBeenCalledWith(barGroup(3))
-  })
-})
-
-/** Diagrams' row, the cursor at a bar's first beat, under reduced motion so it moves at once. */
 function renderRow(bar: number) {
   vi.stubGlobal('matchMedia', (media: string) => ({
     matches: media.includes('prefers-reduced-motion'),
@@ -123,12 +44,7 @@ function renderRow(bar: number) {
     onchange: null,
     dispatchEvent: () => false,
   }))
-  const practice = {
-    state: { ...initialPractice(performance, 'listen', 'both'), beatGroup: barGroup(bar) },
-    clock: null,
-    jumpToBeatGroup: vi.fn(),
-    restart: vi.fn(),
-  }
+  const practice = { state: { beatGroup: barGroup(bar) }, jumpToBeatGroup: vi.fn() }
   const { unmount } = renderWithSettings(
     <ServicesProvider
       services={{
@@ -140,20 +56,23 @@ function renderRow(bar: number) {
       <ChordView
         title="Amazing Grace"
         view="diagrams"
-        mode="animated"
+        diagramsStrip
+        lyricsStrip
         performance={performance}
         headings={[]}
-        practice={practice}
+        beatGroup={practice.state.beatGroup}
+        clock={null}
+        playing={false}
+        onJump={practice.jumpToBeatGroup}
         loop={null}
         onLoopChange={vi.fn()}
         words={false}
         pinned={false}
-        textSize={100}
+        textSize="medium"
       />
     </ServicesProvider>,
   )
   const row = screen.getByRole('group', { name: 'Chords, one at a time' })
-  /** The row's slots, the one sounding marked `*`. */
   const slots = () =>
     within(row)
       .getAllByRole('button')
@@ -163,7 +82,6 @@ function renderRow(bar: number) {
 
 describe('Diagrams, its row of chords (ADR 0108, the Diagrams board)', () => {
   it('holds every change of chord in played order, the one sounding marked', () => {
-    // C held over two bars is one change.
     expect(renderRow(0).slots()).toEqual(['C*', 'G', 'Am'])
   })
 
@@ -183,7 +101,6 @@ describe('Diagrams, its row of chords (ADR 0108, the Diagrams board)', () => {
     onTestFinished(() => void vi.useRealTimers())
     vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(150)
     const { practice, row } = renderRow(0)
-    // The row laid out (its size measured) and done sliding to the chord sounding, as a hand finds it.
     await act(async () => {
       await vi.advanceTimersByTimeAsync(700)
     })
@@ -194,9 +111,50 @@ describe('Diagrams, its row of chords (ADR 0108, the Diagrams board)', () => {
     vi.advanceTimersByTime(140)
     expect(practice.jumpToBeatGroup).toHaveBeenCalledExactlyOnceWith(barGroup(3))
   })
+
+  it('keeps a hand’s swipe when the row is measured again under the hand', async () => {
+    vi.useFakeTimers()
+    onTestFinished(() => void vi.useRealTimers())
+    const measured: Array<() => void> = []
+    class LateObserver implements ResizeObserver {
+      constructor(private readonly callback: ResizeObserverCallback) {}
+      observe(target: Element) {
+        const report = (width: number) => {
+          const size = [{ blockSize: 120, inlineSize: width }]
+          this.callback(
+            [
+              {
+                target,
+                borderBoxSize: size,
+                contentBoxSize: size,
+                devicePixelContentBoxSize: size,
+                contentRect: target.getBoundingClientRect(),
+              },
+            ],
+            this,
+          )
+        }
+        queueMicrotask(() => report(300))
+        measured.push(() => report(320))
+      }
+      unobserve() {}
+      disconnect() {}
+    }
+    vi.stubGlobal('ResizeObserver', LateObserver)
+    vi.spyOn(HTMLElement.prototype, 'offsetWidth', 'get').mockReturnValue(150)
+    const { practice, row } = renderRow(0)
+    await act(async () => {
+      await vi.advanceTimersByTimeAsync(700)
+    })
+    fireEvent.pointerDown(row)
+    act(() => measured.forEach((report) => report()))
+    row.scrollLeft = 300
+    fireEvent.scroll(row)
+    act(() => vi.advanceTimersByTime(140))
+    expect(practice.jumpToBeatGroup).toHaveBeenCalledExactlyOnceWith(barGroup(3))
+  })
 })
 
-/** A sung line of C and G, then the same two bars twice with no words, then F. */
 const sung: ChartPiece = {
   ...piece,
   sections: [{ kind: 'verse', lines: ['C G', 'C G', 'C G', 'F'] }],
@@ -205,25 +163,20 @@ const sung: ChartPiece = {
 }
 const sungPerformance = arrangePiece(sung, ownChoice(sung), BUILT_IN_PATTERNS, { unfold: true })
 
-/** Chords over lyrics or the Grid of the sung song, the cursor at a bar's first beat. */
 function renderView(
   view: 'lyrics' | 'grid',
   {
     bar = 0,
     pinned = true,
-    textSize = 100,
+    textSize = 'medium',
     words = true,
-  }: { bar?: number; pinned?: boolean; textSize?: 80 | 100 | 130; words?: boolean } = {},
+    strip = true,
+  }: { bar?: number; pinned?: boolean; textSize?: TextSize; words?: boolean; strip?: boolean } = {},
 ) {
   const group = sungPerformance.beatGroups.findIndex(
     (each) => each.bar === bar && each.tick === bar * 4 * B,
   )
-  const practice = {
-    state: { ...initialPractice(sungPerformance, 'listen', 'both'), beatGroup: group },
-    clock: null,
-    jumpToBeatGroup: vi.fn(),
-    restart: vi.fn(),
-  }
+  const practice = { state: { beatGroup: group }, jumpToBeatGroup: vi.fn() }
   return renderWithSettings(
     <ServicesProvider
       services={{
@@ -235,10 +188,14 @@ function renderView(
       <ChordView
         title="Amazing Grace"
         view={view}
-        mode="animated"
+        diagramsStrip
+        lyricsStrip={strip}
         performance={sungPerformance}
         headings={[]}
-        practice={practice}
+        beatGroup={practice.state.beatGroup}
+        clock={null}
+        playing={false}
+        onJump={practice.jumpToBeatGroup}
         loop={null}
         onLoopChange={vi.fn()}
         words={words}
@@ -266,9 +223,14 @@ describe('Chords over lyrics (ADR 0108)', () => {
   })
 
   it('sizes the words and their chords together by the text size', () => {
-    renderView('lyrics', { textSize: 130 })
+    renderView('lyrics', { textSize: 'large' })
     const song = document.querySelector('[data-line="0"]')?.parentElement
-    expect(song).toHaveStyle({ fontSize: '130%' })
+    expect(song).toHaveStyle({ fontSize: '125%' })
+  })
+
+  it('shows no beat strip with its switch off', () => {
+    renderView('lyrics', { strip: false })
+    expect(document.querySelector('[data-slot="beat-strip"]')).toBeNull()
   })
 
   it('shows a line of chords alone played again straight after itself once, ×2', () => {
@@ -316,20 +278,6 @@ describe('Chords over lyrics (ADR 0108)', () => {
   })
 })
 
-describe('the Grid’s words (ADR 0108)', () => {
-  it('writes the words under the beats they are sung on with the View’s Lyrics', () => {
-    renderView('grid')
-    expect(screen.getByRole('button', { name: 'Bar 1: C · Good' })).toBeInTheDocument()
-    expect(document.querySelectorAll('[data-verse]')).toHaveLength(2)
-  })
-
-  it('writes none with the Lyrics off', () => {
-    renderView('grid', { words: false })
-    expect(screen.getByRole('button', { name: 'Bar 1: C' })).toBeInTheDocument()
-    expect(document.querySelector('[data-verse]')).toBeNull()
-  })
-})
-
 describe('the loop’s grips (R37)', () => {
   function renderLooped(view: 'grid' | 'diagrams') {
     const onLoopChange = vi.fn()
@@ -344,19 +292,19 @@ describe('the loop’s grips (R37)', () => {
         <ChordView
           title="Amazing Grace"
           view={view}
-          mode="animated"
+          diagramsStrip
+          lyricsStrip
           performance={performance}
           headings={[]}
-          practice={{
-            state: { ...initialPractice(performance, 'listen', 'both'), beatGroup: barGroup(1) },
-            clock: null,
-            jumpToBeatGroup: vi.fn(),
-          }}
+          beatGroup={barGroup(1)}
+          clock={null}
+          playing={false}
+          onJump={vi.fn()}
           loop={{ first: 1, last: 2 }}
           onLoopChange={onLoopChange}
           words={false}
           pinned={false}
-          textSize={100}
+          textSize="medium"
         />
       </ServicesProvider>,
     )

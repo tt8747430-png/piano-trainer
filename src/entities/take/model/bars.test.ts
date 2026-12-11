@@ -3,7 +3,6 @@ import { midi } from '@/shared/lib/music'
 import { barMs, keepBars, takeBarCount, takeBarStart } from './bars'
 import type { Take } from './types'
 
-/** At 120 in 4/4 a bar is 2000 ms: four bars. */
 const TAKE: Take = {
   id: 'take-1',
   pieceId: 'bz1',

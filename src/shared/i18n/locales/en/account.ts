@@ -1,4 +1,3 @@
-/** The account pages: signing in, creating an account, a forgotten password. */
 export const account = {
   email: 'Email',
   password: 'Password',
@@ -7,9 +6,7 @@ export const account = {
   google: 'Continue with Google',
   why: 'Keep your songs and progress on all your devices.',
   offline: 'You’re offline. Your account needs a connection.',
-  // The Profile: who is signed in, and what they have done.
   profile: {
-    // The badges (B1): six, each in four tiers, and the nearest one still to earn.
     badges: {
       title: 'Badges',
       names: {
@@ -23,7 +20,6 @@ export const account = {
       tiers: { bronze: 'Bronze', silver: 'Silver', gold: 'Gold', platinum: 'Platinum' },
       tier: '{{tier}} · {{next}}',
       all: '{{tier}} · every tier earned',
-      // How near the next tier is, in the badge's own unit (the board's line under each badge).
       toNext: {
         streak_one: '{{count}} more day to {{tier}}',
         streak_other: '{{count}} more days to {{tier}}',
@@ -71,7 +67,6 @@ export const account = {
         library_other: 'Make {{count}} songs or playlists',
       },
     },
-    // One-time achievements and personal records (B1).
     achievements: {
       title: 'Achievements',
       seeAll: 'See all',
@@ -90,7 +85,7 @@ export const account = {
       },
       ways: {
         'first-lesson': 'Finish any lesson in Learn.',
-        'first-recording': 'Record a take in the score editor.',
+        'first-recording': 'Make a recording in the score editor.',
         'first-published': 'Publish a song of your own to Explore.',
         'first-midi': 'Play a MIDI keyboard for a minute.',
         'perfect-take': 'Play a song in Wait mode, or a practice run, with no wrong notes.',
@@ -103,7 +98,6 @@ export const account = {
       days_one: '{{count}} day',
       days_other: '{{count}} days',
     },
-    // Practice history (canvas 160): every practice run, newest first; each opens its results.
     history: {
       title: 'Practice history',
       none: 'No practice yet. Every run in Practice is kept here.',
@@ -162,12 +156,10 @@ export const account = {
     loading: 'Loading your profile…',
     tiles: { streak: 'Day streak', songs: 'Songs learned', time: 'Practice time' },
     time: { h: '{{h}} h', hm: '{{h}} h {{m}} min', m: '{{m}} min' },
-    // Streak (B1): the flame, the month's calendar.
     streakPage: {
       title: 'Streak',
       keep: 'Keep the flame alive: practise today to extend your streak.',
       counted: 'Today counts. Practise tomorrow to keep it going.',
-      // Today counted, its reward named: the days to the streak badge's next tier (One outcome per screen).
       toward_one: 'Today counts. {{count}} more day to the {{tier}} badge.',
       toward_other: 'Today counts. {{count}} more days to the {{tier}} badge.',
       start: 'Practise today to start a streak.',
@@ -179,10 +171,8 @@ export const account = {
       restsOf: '{{count}} of {{max}}',
       restsInfo:
         'Each seven days in a row earn a rest day, two at most. A day you miss uses one, and the streak holds.',
-      // Over the calendar, whichever month it shows: the month names itself.
       calendar: 'Days practised',
     },
-    // The last seven days as a picture (canvas 128), today last: one bar a day, an empty day a flat line.
     week: {
       title: 'Last 7 days',
       summary: '{{time}} · {{days}} of 7 days',
@@ -190,7 +180,6 @@ export const account = {
       most: '{{time}} at most',
       empty: 'Play anything today and it shows here.',
     },
-    // Notifications (B1): what was reached, in the order it came.
     notifications: {
       title: 'Notifications',
       open: 'Notifications',
@@ -217,7 +206,6 @@ export const account = {
       accuracy: 'Best accuracy: {{percent}} %',
     },
   },
-  // Edit profile (B1): the learner's public face, Change password, Privacy.
   editProfile: {
     avatars: {
       note: 'Note',
@@ -287,7 +275,6 @@ export const account = {
     passwordInfo: 'At least 8 characters. A longer phrase is stronger than a short, clever one.',
     haveAccount: 'Already have an account?',
     signIn: 'Sign in',
-    // Under Create account: what creating one agrees to, its two links.
     agree: 'Creating an account, you agree to the',
     terms: 'Terms',
     and: 'and the',

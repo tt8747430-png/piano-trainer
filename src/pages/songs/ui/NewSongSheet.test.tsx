@@ -19,7 +19,6 @@ describe('New song (R72’s one sheet)', () => {
       expect(within(sheet).getByRole('radiogroup', { name })).toBeInTheDocument()
     for (const name of ['Tempo', 'Bars'])
       expect(within(sheet).getByRole('group', { name })).toBeInTheDocument()
-    // The piano, C major and 4/4 to start, as Flat’s new score.
     expect(within(sheet).getByRole('radio', { name: /^Piano/ })).toBeChecked()
     expect(within(sheet).getByRole('radio', { name: '4/4' })).toBeChecked()
     expect(within(sheet).getByText('C major · no sharps or flats')).toBeInTheDocument()

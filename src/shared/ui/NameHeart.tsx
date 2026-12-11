@@ -1,17 +1,11 @@
 import { Heart } from 'lucide-react'
 
-/**
- * The ♡ beside a page's name (the boards' Favourite on a progression, a pattern, an exercise): bare, a 44
- * target, its 22 heart in soft ink, filled crimson once a favourite; no glass, which is the bar's. Named by
- * what a tap does.
- */
 export function NameHeart({
   pressed,
   label,
   onToggle,
 }: {
   pressed: boolean
-  /** What a tap does: Favourite, or Remove from Favourites. */
   label: string
   onToggle: () => void
 }) {

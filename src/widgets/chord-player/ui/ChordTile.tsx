@@ -3,27 +3,81 @@ import { CSS } from '@dnd-kit/utilities'
 import { memo, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
-import { cn, motionReduced } from '@/shared/lib'
+import { cn, LAPTOP, motionReduced } from '@/shared/lib'
 import { CHORD_BEATS } from '@/shared/lib/arrangement'
 import { chordSymbol, printedSymbol, type Chord, type Key } from '@/shared/lib/music'
-import { LeadSymbol } from '@/shared/ui'
+import { LeadSymbol, symbolLetters } from '@/shared/ui'
 import { boxName } from '../model/box-name'
 import type { BoxPlace } from '../model/engine'
 
-/** What a chord's tile asks of the sheet. */
+const SHEET_ROOM = 448
+
+export function revealChord(tile: HTMLElement) {
+  if (matchMedia(LAPTOP).matches) {
+    if (innerHeight - tile.getBoundingClientRect().bottom < SHEET_ROOM)
+      tile.scrollIntoView({ block: 'start', behavior: 'instant' })
+    return
+  }
+  const chart = tile.closest<HTMLElement>('[data-chart]')
+  const behavior = motionReduced() ? 'instant' : 'smooth'
+  const bring = (tries: number) => {
+    const sheet = document.querySelector<HTMLElement>('[role=dialog][data-swipe-direction=down]')
+    if (!sheet || !chart) {
+      if (tries > 0) requestAnimationFrame(() => bring(tries - 1))
+      else tile.scrollIntoView({ block: 'nearest', behavior })
+      return
+    }
+    const sheetTop = innerHeight - parseFloat(getComputedStyle(sheet).bottom) - sheet.offsetHeight
+    const at = tile.getBoundingClientRect()
+    const under = at.bottom - (sheetTop - 16)
+    const above = at.top - (chart.getBoundingClientRect().top + 16)
+    const by = under > 0 ? Math.min(under, above) : Math.min(0, above)
+    if (by !== 0) chart.scrollBy({ top: by, behavior })
+  }
+  requestAnimationFrame(() => bring(10))
+}
+
+function gridCells(chart: ParentNode) {
+  return [...chart.querySelectorAll<HTMLElement>('ol [aria-roledescription], ol [data-add]')]
+}
+
+export const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
+
+export function tileToward(from: HTMLElement, key: string): HTMLElement | null {
+  const tiles = gridCells(from.closest('[data-chart]') ?? document)
+  const at = tiles.indexOf(from)
+  if (key === 'ArrowLeft') return tiles[at - 1] ?? null
+  if (key === 'ArrowRight') return tiles[at + 1] ?? null
+  const here = from.getBoundingClientRect()
+  const down = key === 'ArrowDown'
+  const rows = tiles
+    .map((tile) => ({ tile, box: tile.getBoundingClientRect() }))
+    .filter(({ box }) => (down ? box.top > here.bottom - 1 : box.bottom < here.top + 1))
+  if (rows.length === 0) return null
+  const row = down
+    ? Math.min(...rows.map(({ box }) => box.top))
+    : Math.max(...rows.map(({ box }) => box.top))
+  const middle = here.left + here.width / 2
+  return (
+    rows
+      .filter(({ box }) => box.top === row)
+      .sort(
+        (a, b) =>
+          Math.abs(a.box.left + a.box.width / 2 - middle) -
+          Math.abs(b.box.left + b.box.width / 2 - middle),
+      )[0]?.tile ?? null
+  )
+}
+
 export interface TileActs {
-  /** Its chord sheet opened; with a letter typed on the tile, the symbol starts with it. */
   open(place: BoxPlace, typed?: string): void
-  /** It selected: Play starts from it. */
   select(place: BoxPlace): void
   remove(place: BoxPlace): void
   resize(place: BoxPlace, beats: number): void
+  play(place: BoxPlace): void
+  move(place: BoxPlace, step: -1 | 1): void
 }
 
-/**
- * A chord as its box shows it (canvas 173), drawn lifted on a shadow while it is in hand
- * (memory-palaces': the overlay is the thing itself).
- */
 export function ChordFace({
   chord,
   musicKey,
@@ -40,17 +94,6 @@ export function ChordFace({
   )
 }
 
-/**
- * A chord as Musicca's box (canvas 173): as many of its row's beat columns wide as its beats, its name
- * large at its top left with its extension raised, a tick for each beat along its foot (the beat
- * sounding taller, in ink). A tap selects it (Play then starts there), a tap on it chosen opens its sheet.
- * Selected or sounding it wears the honey ring, sounding on the honey wash too. Selected, its right
- * edge carries Musicca's handle: dragged, it sets its length in whole beats, nothing else retimed.
- * Held a quarter of a second by a finger, or dragged by a mouse, it lifts and lands before any chord
- * of any section, or at a section's end; from the keys, Space picks it up and the arrows move it,
- * Enter opens it, a letter starts a new symbol in its sheet, Backspace deletes it, Shift and the
- * arrows change its length. The last chord of a bar whose beats are not the meter's carries the !.
- */
 export const ChordTile = memo(function ChordTile({
   id,
   chord,
@@ -63,6 +106,8 @@ export const ChordTile = memo(function ChordTile({
   selected,
   wrong,
   wrongAt,
+  joinStart,
+  joinEnd,
   section,
   index,
   acts,
@@ -70,22 +115,18 @@ export const ChordTile = memo(function ChordTile({
   id: string
   chord: Chord
   beats: number
-  /** Its row's beat columns: a longer chord takes the whole row. */
   columns: number
   musicKey: Key
   names: ProgressionNames
   lit: boolean
-  /** The beat of it sounding now, from 0, while it sounds. */
   litBeat: number | null
   selected: boolean
-  /** Its bar's !: what it says; null where the bar adds up. */
   wrong: string | null
-  /** The chord of its section the ! opens: its bar's first. */
   wrongAt: number
-  /** Its section, and its index there. */
+  joinStart: boolean
+  joinEnd: boolean
   section: number
   index: number
-  /** Held for good by the sheet: a tile renders again only for what it shows. */
   acts: TileActs
 }) {
   const place: BoxPlace = { section, index }
@@ -94,8 +135,7 @@ export const ChordTile = memo(function ChordTile({
     id,
   })
   const symbol = printedSymbol(chordSymbol(chord))
-  // Auto-scroll: the chord sounding is kept in sight as the sheet plays, clear of the bar above and
-  // of the keys and what floats over them below; instant under reduced motion.
+  const name = boxName(chord, musicKey, names)
   const box = useRef<HTMLDivElement>(null)
   useEffect(() => {
     if (!lit) return
@@ -104,29 +144,54 @@ export const ChordTile = memo(function ChordTile({
       behavior: motionReduced() ? 'instant' : 'smooth',
     })
   }, [lit])
-  /** Its length while its handle is dragged: shown at once, saved on letting go. */
   const [stretch, setStretch] = useState<number | null>(null)
   const shown = stretch ?? beats
+  const reveal = () => {
+    if (box.current) revealChord(box.current)
+  }
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
+    if (event.key === ' ') {
+      event.preventDefault()
+      if (!event.repeat) acts.play(place)
+      return
+    }
+    if (event.altKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
+      event.preventDefault()
+      acts.move(place, event.key === 'ArrowLeft' ? -1 : 1)
+      return
+    }
     listeners?.onKeyDown?.(event)
     if (event.defaultPrevented) return
     if (/^[a-g]$/i.test(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey) {
       event.preventDefault()
+      reveal()
       acts.open(place, event.key.toUpperCase())
     } else if (event.key === 'Enter') {
       event.preventDefault()
+      reveal()
       acts.open(place)
     } else if (event.key === 'Backspace' || event.key === 'Delete') {
       event.preventDefault()
+      const chart = event.currentTarget.closest('[data-chart]')
+      const at = chart ? gridCells(chart).indexOf(event.currentTarget) : -1
       acts.remove(place)
+      if (chart && at >= 0) requestAnimationFrame(() => gridCells(chart)[at]?.focus())
     } else if (event.shiftKey && (event.key === 'ArrowLeft' || event.key === 'ArrowRight')) {
       event.preventDefault()
       acts.resize(place, beats + (event.key === 'ArrowRight' ? 1 : -1))
+    } else if (ARROWS.has(event.key) && !event.metaKey && !event.ctrlKey && !event.altKey) {
+      const next = tileToward(event.currentTarget, event.key)
+      if (next) {
+        event.preventDefault()
+        next.focus()
+      }
     }
   }
-  // A tap selects it, a tap on it chosen opens its sheet, at any pace (Numbers' and Keynote's).
-  const onTap = () => (selected ? acts.open(place) : acts.select(place))
-  /** Musicca's handle: the pointer's travel in beat widths, from the box's own width. */
+  const onTap = () => {
+    if (!selected) return acts.select(place)
+    reveal()
+    acts.open(place)
+  }
   const onStretch = (event: PointerEvent<HTMLSpanElement>) => {
     event.stopPropagation()
     event.preventDefault()
@@ -155,12 +220,15 @@ export const ChordTile = memo(function ChordTile({
     handle.addEventListener('pointerup', up)
     handle.addEventListener('pointercancel', up)
   }
+  const letters = symbolLetters(name)
   return (
     <li
       ref={setNodeRef}
       className={cn('relative flex min-w-0', isDragging && 'opacity-30')}
       style={{
         gridColumn: `span ${Math.min(shown, columns)}`,
+        marginInlineStart: joinStart ? -2 : undefined,
+        marginInlineEnd: joinEnd ? -2 : undefined,
         transform: CSS.Translate.toString(transform),
         transition,
       }}
@@ -171,23 +239,30 @@ export const ChordTile = memo(function ChordTile({
         {...listeners}
         role="button"
         tabIndex={0}
+        data-place={`${section}-${index}`}
         aria-roledescription={t('chordPlayer.tile')}
-        aria-label={t('chordPlayer.box', { chord: symbol, count: shown })}
+        aria-label={t('chordPlayer.box', {
+          chord: name === symbol ? symbol : `${name}, ${symbol}`,
+          count: shown,
+        })}
         aria-current={lit ? 'true' : undefined}
         aria-pressed={selected}
         title={t('chordPlayer.boxHint')}
         onClick={onTap}
         onKeyDown={onKeyDown}
+        style={{ '--line': letters.line, '--raised': letters.raised }}
         className={cn(
-          'relative flex h-[60px] min-w-0 flex-1 scroll-mt-[calc(env(safe-area-inset-top)+5rem)] scroll-mb-[calc(var(--nav-bar)+var(--docked,0px)+var(--over-foot,0px)+1.5rem)] cursor-grab touch-manipulation items-start overflow-hidden rounded-tile px-2 pt-1 select-none focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring active:cursor-grabbing lg:h-[76px]',
+          '@container relative flex h-[60px] min-w-0 flex-1 scroll-mt-4 scroll-mb-[min(152px,25dvh)] cursor-grab touch-manipulation items-start overflow-hidden rounded-tile pt-1 select-none active:cursor-grabbing lg:h-[76px] lg:scroll-mb-[min(184px,25dvh)]',
+          shown === 1 ? 'px-1' : 'px-2',
           lit ? 'bg-primary/35' : 'bg-card',
+          'hover:brightness-95',
           lit || selected
             ? 'shadow-[0_0_0_2px_var(--color-honey-ring)]'
             : 'shadow-[0_0_0_1px_var(--color-border)]',
         )}
       >
-        <span className="max-w-full truncate text-[21px] leading-tight font-medium text-foreground lg:text-3xl">
-          <LeadSymbol text={boxName(chord, musicKey, names)} />
+        <span className="max-w-full chord-fit truncate pt-[max(0px,calc(12px-0.6em))] leading-tight font-medium text-foreground">
+          <LeadSymbol text={name} />
         </span>
         <span aria-hidden className="absolute inset-x-0 bottom-0 flex h-2.5">
           {Array.from({ length: shown }, (_, tick) => (
@@ -211,7 +286,10 @@ export const ChordTile = memo(function ChordTile({
           onPointerDown={onStretch}
           onMouseDown={(event) => event.stopPropagation()}
           onTouchStart={(event) => event.stopPropagation()}
-          className="absolute inset-y-0 -right-2.5 z-10 flex w-6 cursor-ew-resize touch-none items-center justify-center"
+          className={cn(
+            'absolute inset-y-0 z-10 flex w-6 cursor-ew-resize touch-none items-center justify-end',
+            joinEnd ? '-right-0.5 pr-0.5' : '-right-1 pr-1',
+          )}
         >
           <span className="h-[55%] w-1 rounded-pill bg-foreground" />
         </span>

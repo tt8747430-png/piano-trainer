@@ -5,11 +5,6 @@ import { ProfileContextOf, type ProfileContext, type ProfileState } from './prof
 import { useOnline } from '../use-online'
 import { useAccountContext } from './context'
 
-/**
- * The learner's profile (B1), offline first: read once signed in and again when the device comes
- * back online; the last read kept in memory, so a screen opened again shows it at once and offline
- * still shows it. Signed out, none.
- */
 export function ProfileProvider({ port, children }: { port: ProfilePort; children: ReactNode }) {
   const { account } = useAccountContext()
   const online = useOnline()

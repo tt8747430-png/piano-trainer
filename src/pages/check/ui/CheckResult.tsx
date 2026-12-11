@@ -9,11 +9,6 @@ import { qualityParams } from '@/shared/lib'
 import { GroupLink, SettingsGroup } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/**
- * The Check's results (`r54_practice_more.py`'s `CKRES`): Results over the score, a card saying where the step
- * stands (marked learned, or what to practise first), the skills still to practise each a way to its explorer,
- * then Again beside the honey Done.
- */
 export function CheckResult({
   plan,
   correct,
@@ -33,7 +28,6 @@ export function CheckResult({
   const answers = useProgress(selectAllAnswers)
   const learned = useProgress(selectIsLearned(plan.of))
   const score = useRef<HTMLParagraphElement>(null)
-  // The score replaces the question whose Next ended the check: it takes the focus, and is read.
   useEffect(() => score.current?.focus(), [])
   const gaps = plan.skills.filter((skillId) => ratingOf(answers, skillId) !== 'known')
   const scales = gaps.some((skillId) => skillOf(skillId).kind === 'scale')
@@ -68,7 +62,6 @@ export function CheckResult({
           <SettingsGroup title={t('skills')} flush>
             {gaps.map((skillId) => {
               const skill = skillOf(skillId)
-              // A chord opens in Chords, a scale in Scales.
               return skill.kind === 'chord' ? (
                 <GroupLink
                   key={skillId}

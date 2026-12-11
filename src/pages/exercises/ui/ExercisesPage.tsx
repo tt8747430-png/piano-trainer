@@ -4,14 +4,6 @@ import { BackButton } from '@/shared/ui'
 import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/practice-library'
 import { useExerciseLibrary } from '../model/use-exercise-library'
 
-/**
- * A shelf of exercises (the canvas's FingerTechnique, JazzVocabulary): the drills that belong to no
- * other page as a library, the Songs library's shape, titled by its shelf, its sources folded (The
- * Virtuoso Pianist, Five-finger position; Barry Harris, Piano With Jonny), each row opening its page. A
- * scale's exercises open from Scales and a chord's arpeggio from Chords, on the scale or chord shown
- * there. The pencil in its bar arranges it (R32): its books and the learner's folders, its rows; New
- * makes a folder (canvas 169).
- */
 export function ExercisesPage() {
   const { t } = useTranslation('practice')
   const { book: shelf, ...view } = useSearch({ from: '/shell/practice/exercises' })

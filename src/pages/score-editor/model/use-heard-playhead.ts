@@ -1,19 +1,16 @@
-import { useCallback, useMemo } from 'react'
+import { useCallback, useMemo, useState } from 'react'
 import type { Tick } from '@/shared/lib/music'
 import { passTickAt } from '@/shared/lib/schedule'
 import { usePlayhead, useServices } from '@/shared/lib/services'
 import type { Heard } from './editor-context'
 
-/** The playhead as the sheet draws it: where it stands, and the clock it follows while it plays. */
 interface SheetPlayhead {
   readonly tick: Tick
   readonly clock: () => Tick | null
 }
 
-/**
- * Where Play is while it plays (ADR 0096): the onset it reached (looked at again as each sounds) and
- * the clock the playhead follows between them, on the piece's ticks; none while it does not play.
- */
+const still = (): null => null
+
 export function useHeardPlayhead(heard: Heard | null): SheetPlayhead | null {
   const { audio } = useServices()
   const seconds = useMemo(() => heard?.pass.cues.map((cue) => cue.at) ?? [], [heard])
@@ -23,5 +20,12 @@ export function useHeardPlayhead(heard: Heard | null): SheetPlayhead | null {
     [audio, heard],
   )
   const tick = heard ? (heard.pass.cues[reached ?? 0]?.tick ?? heard.pass.fromTick) : null
-  return useMemo(() => (tick === null ? null : { tick, clock }), [tick, clock])
+  const [left, setLeft] = useState<{ readonly heard: Heard; readonly tick: Tick } | null>(null)
+  if (heard && tick !== null && (left?.heard !== heard || left.tick !== tick))
+    setLeft({ heard, tick })
+  const ended = left !== null && left.tick >= (left.heard.pass.cues.at(-1)?.tick ?? 0)
+  return useMemo(() => {
+    if (tick !== null) return { tick, clock }
+    return left && !ended ? { tick: left.tick, clock: still } : null
+  }, [tick, clock, left, ended])
 }

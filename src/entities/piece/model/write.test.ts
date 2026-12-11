@@ -221,22 +221,18 @@ describe('the music of a piece', () => {
     expect(sameMusic(music, { ...music, sections: [{ lines: ['C G'], kind: 'verse' }] })).toBe(true)
     expect(sameMusic(music, { ...music, tempo: 80 })).toBe(false)
     expect(sameMusic(music, { ...music, hands: { lh: '- | r/4' } })).toBe(false)
-    // A version's own title is its music's (ADR 0114).
     expect(sameMusic(music, { ...music, title: 'Mine' })).toBe(false)
     expect(sameMusic(music, { ...music, leadSheet: true })).toBe(false)
-    // A section counted in a meter of its own (ADR 0097).
     const changed = {
       ...music,
       sections: [{ kind: 'verse' as const, meter: '3/4' as const, lines: ['C G'] }],
     }
     expect(sameMusic(music, changed)).toBe(false)
     expect(musicOf({ ...song, leadSheet: true })).toEqual({ ...music, leadSheet: true })
-    // The lyrics' staff, written where it is not the top single staff (ADR 0097).
     const upper = { ...song, lyrics: ['one'], lyricsOn: 'rh' as const }
     expect(musicOf(upper)).toEqual({ ...music, lyrics: ['one'], lyricsOn: 'rh' })
     expect(musicOf({ ...upper, lyricsOn: 0 })).toEqual({ ...music, lyrics: ['one'] })
     expect(sameMusic(musicOf(upper), { ...musicOf(upper), lyricsOn: undefined })).toBe(false)
-    // Its pedal line (ADR 0097), where it has one.
     const pedalled = musicOf({ ...song, pedal: 'down@0 up@4' })
     expect(pedalled).toEqual({ ...music, pedal: 'down@0 up@4' })
     expect(musicOf({ ...song, pedal: '' })).toEqual(music)

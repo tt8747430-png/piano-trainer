@@ -1,10 +1,8 @@
 export const learn = {
   title: 'Learn',
-  // Learn's overview (canvas 163): its Levels, its Courses' covers with See all, the learner's own.
   levels: 'Levels',
   courses: 'Courses',
   seeAll: 'See all',
-  // The Lessons: four journeys, beginner to professional, each in chapters.
   journey: {
     chapter: 'Chapter {{n}}: {{title}}',
     count: '{{learned}}/{{total}}',
@@ -13,16 +11,7 @@ export const learn = {
     continue: 'Continue: {{title}}',
     review: 'Review: {{title}}',
   },
-  // The Courses, shelf by shelf.
   shelves: {
-    beginner: 'Beginner',
-    intermediate: 'Intermediate',
-    technique: 'Technique and exercises',
-    chords: 'Chords and improvisation',
-    'method-books': 'Method books',
-  },
-  /** A shelf's name on a course's cover, the shelf said once: Beginner, not Beginner courses. */
-  shelfShort: {
     beginner: 'Beginner',
     intermediate: 'Intermediate',
     technique: 'Technique and exercises',
@@ -33,29 +22,21 @@ export const learn = {
   lessonOf: 'Lesson {{n}} of {{count}}',
   continueProgress: 'Progress',
   lessonNumber: 'Lesson {{n}}',
-  // A lesson's prerequisites in its contents, by number; how much of it is read, for a screen reader.
   after: 'After {{lessons}}',
   read: '{{percent}}% read',
-  // Said after a learned lesson's or check's name, whose check mark is for the eye.
   learned: 'learned',
   current: 'You are here',
-  // Where Continue leads, on its row in the Lessons.
   upNext: 'Next',
   coverDone: 'Done',
   coverLessonsOf_one: '{{done}} of {{count}} lesson',
   coverLessonsOf_other: '{{done}} of {{count}} lessons',
-  // Continue: the next lesson of the journey or the course in progress, in one tap.
   continue: 'Continue',
   startTrack: 'Start',
   reviewTrack: 'Review',
   known: '{{known}} of {{total}} known',
-  // One skill (a scale) is known or not yet; a family of chord qualities counts them.
   knownOne: 'Known',
   notKnownYet: 'Not known yet',
-  // The days practised: opening a piece in the Player, or answering a quiz round.
   days: {
-    keep: 'Practise today to keep it going.',
-    done: 'Practised today.',
     practised: '{{day}}: practised',
     missed: '{{day}}: not practised',
     rested: '{{day}}: rest day',
@@ -69,16 +50,12 @@ export const learn = {
     study: 'Study',
     song: 'Song',
   },
-  // A course's page: its facts, its one way in, its lessons and its guided songs.
-  // The Courses' own document over their shelves (R29 B9), an editor's.
   coursesAbout: 'About the courses',
   coursesLine:
     'A course teaches one skill in a few weeks, with songs to read at its end. The levels keep going beside it.',
   shelvesLabel: 'The shelves',
   courseCount_one: '{{count}} course',
   courseCount_other: '{{count}} courses',
-  // The learner's own lessons and courses (R30-5): Learn's Your lessons and Your courses, their
-  // Settings, and the course editor's on an own course.
   own: {
     title: 'Made by you',
     course: 'Course',
@@ -110,7 +87,6 @@ export const learn = {
     deleteCourse: 'Delete course',
     deleted: '“{{title}}” deleted',
     toOwn: 'Back',
-    // Canvas 165: their own page, one New for both, a lesson's courses.
     newOwn: 'New',
     new: 'New',
     newLesson: 'New lesson',
@@ -134,7 +110,6 @@ export const learn = {
     delete: 'Delete',
     more: 'More for {{title}}',
     showLessons: 'Show its lessons',
-    // Made by you as its board draws it (LearnYours): Select, the table's columns, the empty states.
     select: 'Select',
     selectedCount_one: '{{count}} selected',
     selectedCount_other: '{{count}} selected',
@@ -173,50 +148,37 @@ export const learn = {
     songCount_one: '{{count}} song',
     songCount_other: '{{count}} songs',
     done: 'Course complete',
-    // What Continue leads to, beside how much is learned.
     facts: 'About this course',
-    // The course's own document under its head (R29 B9), an editor's.
     about: 'About',
   },
-  // Where a lesson is: a journey's chapter, or a course.
   place: 'Lesson\u00a0{{n}}\u00a0of\u00a0{{total}}',
   placeLabel: 'Where this lesson is',
-  // The lessons to read before this one, each a link.
   afterLinks: 'After:',
   contents: 'In this lesson',
   lessonLearned: '“{{title}}” learned',
   sectionOf: 'Section {{at}} of {{of}}',
   contentsAt: 'In this lesson: section {{at}} of {{of}}',
-  // A lesson's floating actions: its sections one by one, and its options.
   lessonBar: 'Lesson',
-  // A lesson's example in versions, the chips that choose one; a section's sentence at its end.
   variants: 'Versions',
   takeaway: 'In short',
-  // A lesson read a page at a time on a phone: on to its next page, and on past its last.
   done: 'Done',
   fingers: 'Fingers on the scales',
-  // A lesson's example: the piece a pattern plays over, where it opens, and how to hear it.
   example: {
-    // A note's label over its words, as the boards' aside.
     note: 'Note',
     over: 'Played over “{{piece}}”',
     openInPlayer: 'Open in the Player',
     inProgressions: 'Open in Progressions',
   },
-  // The way on, at a lesson's end: the next lesson, or back to the journey or the course.
   track: {
-    previous: 'Previous lesson',
     next: 'Next lesson',
     toCourseLessons: 'The course',
     toJourney: 'Back to the level',
     toCourse: 'On to the guided songs',
     courseDone: 'Back to the course',
   },
-  // A lesson's question, answered on its keys.
   question: {
     answer: 'Answer',
     onKeys: 'Choose on the keys',
-    // Counted by the answer's notes: 0 of 1 note, 2 of 3 notes.
     chosen_one: '{{chosen}} of {{total}} note',
     chosen_other: '{{chosen}} of {{total}} notes',
     right: 'Correct',
@@ -225,11 +187,6 @@ export const learn = {
     shown: 'The answer is on the keys',
     again: 'Again',
   },
-  // An editor's lesson editor (ADR 0116): every text the lesson shows, English and Russian side by side.
-  // A lesson's or a course's two modes, an editor's (round 25).
-  // How a lesson reads (round 26): the lesson's ⋯, and Settings' Lessons.
-  // A lesson's and a course's Settings page (round 28, as a song's): one list, a row a setting or a
-  // way on.
   settings: {
     title: 'Settings',
     open: 'Settings',
@@ -373,7 +330,6 @@ export const learn = {
       link: 'Link',
       image: 'Picture',
     },
-    // The editor's bar: what is edited; the document under it names which.
     back: 'Back to the lesson',
     editorsOnly: 'Only an editor edits a lesson',
     unreadable:

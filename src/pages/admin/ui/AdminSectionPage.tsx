@@ -36,7 +36,6 @@ const SECTIONS: Readonly<Record<AdminSection, () => JSX.Element>> = {
   components: ComponentsTab,
 }
 
-/** Hands the Settings dialog's nav what waits in the sections, as the AdminLaptop board's nav counts. */
 function NavCounts() {
   const { loaded } = useOverview()
   const counts = useMemo(() => (loaded.kind === 'ready' ? waitingIn(loaded.value) : null), [loaded])
@@ -46,15 +45,9 @@ function NavCounts() {
 
 const OWN_SCREEN: ReadonlySet<AdminSection> = new Set(['groups', 'flags'])
 
-/**
- * One section of Administration (R32): a Settings page under its name, the sidebar beside it on a
- * laptop, Back to Administration's list on a phone. An administrator's alone. The route turns away
- * a section it does not know, so the first stands in only while its name is read.
- */
 export function AdminSectionPage() {
   const { t } = useTranslation('admin')
   const { account } = useAccount()
-  // Its address, or the dialog's on a laptop, where the page behind holds the route.
   const [name = '', item] = useSettingsPath()
     .replace(/^\/admin\//, '')
     .split('/')
@@ -69,7 +62,6 @@ export function AdminSectionPage() {
       </>
     )
   const Section = SECTIONS[section]
-  // Groups and Feature flags hold their New in the pane's title row, so each draws its own screen.
   if (OWN_SCREEN.has(section) && account?.role === 'admin')
     return (
       <>

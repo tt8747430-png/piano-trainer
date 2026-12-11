@@ -15,18 +15,12 @@ import { nameOf } from '../model/name-of'
 
 const ROLES = ['learner', 'editor', 'admin'] as const satisfies readonly AccountRole[]
 
-/**
- * Administration › Accounts (the Admin board): found by name or email, one card of accounts, each its
- * face, name, email, when it joined and last signed in, and its role chosen in place among three
- * chips; a change that takes away an administrator's access asks first (R32).
- */
 export function AccountsTab() {
   const { t } = useTranslation('admin')
   const locale = useLocale()
   const now = useNow()
   const admin = useAdmin()
   const [query, setQuery] = useState('')
-  // Asked once typing rests: the accounts come from a function, one call a word, not a letter.
   const [asked, setAsked] = useState('')
   useEffect(() => {
     const timer = setTimeout(() => setAsked(query), 300)

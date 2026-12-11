@@ -10,7 +10,6 @@ import type { Practice } from './use-practice'
 
 const B = TICKS_PER_BEAT
 
-/** The cursor on a beat group of the two bars, C and G, a beat group to each beat. */
 const standingOn = (beatGroup: number) => ({
   ...initialPractice(TWO_BARS, 'listen', 'both'),
   beatGroup,
@@ -20,7 +19,7 @@ afterEach(() => vi.useRealTimers())
 
 describe('useBeat', () => {
   it('is the beat the cursor stands on while nothing plays', () => {
-    const { result } = renderHook(() => useBeat(TWO_BARS, { state: standingOn(5), clock: null }))
+    const { result } = renderHook(() => useBeat(TWO_BARS, standingOn(5).beatGroup, null))
     expect(result.current).toEqual({ bar: 1, beat: 1, startTick: 5 * B })
   })
 
@@ -32,7 +31,7 @@ describe('useBeat', () => {
     const clock = () => heard
     const { result } = renderHook(() => {
       renders++
-      return useBeat(TWO_BARS, { state, clock })
+      return useBeat(TWO_BARS, state.beatGroup, clock)
     })
     expect(result.current).toEqual({ bar: 0, beat: 0, startTick: 0 })
     const rendered = renders
@@ -52,7 +51,7 @@ describe('useBeat', () => {
     vi.useFakeTimers()
     const state = standingOn(2)
     const { result, rerender } = renderHook<PlayedBeat, { clock: Practice['clock'] }>(
-      ({ clock }) => useBeat(TWO_BARS, { state, clock }),
+      ({ clock }) => useBeat(TWO_BARS, state.beatGroup, clock),
       { initialProps: { clock: () => null } },
     )
     act(() => vi.advanceTimersToNextFrame())

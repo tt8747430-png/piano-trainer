@@ -12,11 +12,6 @@ interface Item {
 
 const versionOf = (body: unknown) => contentHash(JSON.stringify(body))
 
-/**
- * Editing the content in memory for tests, as the server does: `items` the database's to start with,
- * `editor` whether whoever is signed in edits content, `online` the device's connection. `body`
- * reads an item as published now.
- */
 export function createFakeContentEditing({
   items = [],
   editor = () => true,
@@ -29,7 +24,6 @@ export function createFakeContentEditing({
   const name = (kind: ContentKind, id: string) => `${kind} ${id}`
   const published = new Map(items.map((item) => [name(item.kind, item.id), item]))
   const drafts = new Map<string, ContentDraft>()
-  // Created and never published: there for drafts, read by no one.
   const unpublished = new Set<string>()
   const kept = new Map<string, (KeptVersion & Item)[]>()
   let clock = 0
@@ -43,7 +37,6 @@ export function createFakeContentEditing({
     published.set(name(item.kind, item.id), item)
   }
   for (const item of items) keep(item)
-  // Row-level security: anyone else reads no drafts or versions, and writes nothing.
   const read = <T>(run: () => Promise<T>, none: T) =>
     netResult(async () => (editor() ? run() : none), { online })
   const ask = <T>(run: () => Promise<T>) =>
@@ -92,7 +85,6 @@ export function createFakeContentEditing({
     draft: (kind, id) => read(async () => drafts.get(name(kind, id)) ?? null, null),
     saveDraft: (kind, id, { body, meta }) =>
       ask(async () => {
-        // An item the database has not got yet (a built-in one never seeded) is made, unpublished.
         if (!published.has(name(kind, id))) unpublished.add(name(kind, id))
         drafts.set(name(kind, id), { body, meta, updatedAt: now() })
       }),

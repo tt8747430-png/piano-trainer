@@ -24,7 +24,6 @@ describe('takeParts', () => {
 })
 
 describe('writeTake', () => {
-  // G major in 4/4: two bars of 96 ticks.
   it('writes each hand from the bar it starts, spelled in the key', () => {
     const parts: TakePart[] = [
       { layer: 'rh', notes: [note(66, 0, B), note(71, B, 3 * B)] },

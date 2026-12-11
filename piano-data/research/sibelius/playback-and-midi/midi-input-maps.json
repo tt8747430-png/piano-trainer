@@ -1,0 +1,851 @@
+{
+ "source": "Sibelius 26.8.0.12116, Components/Input Maps/*.xml + InputMap.dtd (version 10001); parsed with a Node script",
+ "syntax": {
+  "Input": "MIDI:<CC|NOTE|...>:<channel|*>:<number>",
+  "Output": "META:<COMMAND>[:<target index|C=current>][:V2]",
+  "Type": "Value (continuous) or Switch (button)"
+ },
+ "maps": [
+  {
+   "file": "Axiom 25.xml",
+   "FileVersion": "10001",
+   "Name": "Axiom 25",
+   "Description": "Basic mapping for Axiom 25 using its default Program",
+   "AutoMatchRegExp": "Axiom 25",
+   "DefaultControllerSet": "StaveSettings",
+   "controllerSets": [
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_STAVE_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_VOL:7:V2"],
+      ["Switch", "MIDI:CC:*:21", "META:TRANSPORT_REW"],
+      ["Switch", "MIDI:CC:*:22", "META:TRANSPORT_FWD"],
+      ["Switch", "MIDI:CC:*:23", "META:TRANSPORT_STOP"],
+      ["Switch", "MIDI:CC:*:24", "META:TRANSPORT_START"],
+      ["Switch", "MIDI:CC:*:25", "META:TRANSPORT_RECORD"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "Axiom 49+61.xml",
+   "FileVersion": "10001",
+   "Name": "Axiom 49+61",
+   "Description": "Basic (non-HyperControl) mapping for Axiom 49 or 61 using its default Program",
+   "AutoMatchRegExp": "Axiom (49|61)",
+   "DefaultControllerSet": "StaveSettings",
+   "controllerSets": [
+    {
+     "name": "Global",
+     "controllers": [
+      ["Switch", "MIDI:CC:*:21", "META:TRANSPORT_REW"],
+      ["Switch", "MIDI:CC:*:22", "META:TRANSPORT_FWD"],
+      ["Switch", "MIDI:CC:*:23", "META:TRANSPORT_STOP"],
+      ["Switch", "MIDI:CC:*:24", "META:TRANSPORT_START"],
+      ["Switch", "MIDI:CC:*:25", "META:TRANSPORT_RECORD"],
+      ["Switch", "MIDI:PC:*:1", "META:CONTROLLER_SET_SWITCH:StaveSettings"],
+      ["Switch", "MIDI:PC:*:2", "META:CONTROLLER_SET_SWITCH:VSTInstSettings"]
+     ]
+    },
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_STAVE_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_STAVE_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:7:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"],
+      ["Value", "MIDI:PC:*:0", "META:MIXER_STAVE_SOLO:0:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_STAVE_SOLO:1:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_STAVE_SOLO:2:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_STAVE_SOLO:3:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_STAVE_SOLO:4:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_STAVE_SOLO:5:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_STAVE_SOLO:6:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_STAVE_SOLO:7:V2"],
+      ["Value", "MIDI:CC:*:75", "META:MIXER_STAVE_PAN:0:V2"],
+      ["Value", "MIDI:CC:*:76", "META:MIXER_STAVE_PAN:1:V2"],
+      ["Value", "MIDI:CC:*:92", "META:MIXER_STAVE_PAN:2:V2"],
+      ["Value", "MIDI:CC:*:95", "META:MIXER_STAVE_PAN:3:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_PAN:4:V2"],
+      ["Value", "MIDI:CC:*:2", "META:MIXER_STAVE_PAN:5:V2"],
+      ["Value", "MIDI:CC:*:12", "META:MIXER_STAVE_PAN:6:V2"],
+      ["Value", "MIDI:CC:*:13", "META:MIXER_STAVE_PAN:7:V2"]
+     ]
+    },
+    {
+     "name": "VSTInstSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_VI_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_VI_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_VI_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_VI_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_VI_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:72", "META:v:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_VI_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_VI_VOL:7:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"],
+      ["Value", "MIDI:PC:*:0", "META:MIXER_VI_SOLO:0:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_VI_SOLO:1:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_VI_SOLO:2:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_VI_SOLO:3:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_VI_SOLO:4:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_VI_SOLO:5:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_VI_SOLO:6:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_VI_SOLO:7:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "Axiom Pro 25 HyperControl.xml",
+   "FileVersion": "10001",
+   "Name": "Axiom Pro 25 HyperControl",
+   "Description": "Basic mapping for M-Audio HyperControl devices",
+   "AutoMatchRegExp": "Axiom.*25.*(HyperControl|Port 2)",
+   "ControllerProtocol": "HyperControl.25",
+   "OutputDeviceRegExp": "Axiom.*25.*(HyperControl.*Out|Port 2)",
+   "DefaultControllerSet": "Global",
+   "controllerSets": [
+    {
+     "name": "Global",
+     "controllers": [
+      ["Switch", "MIDI:NOTE:*:93", "META:TRANSPORT_STOP"],
+      ["Switch", "MIDI:NOTE:*:94", "META:TRANSPORT_START"],
+      ["Switch", "MIDI:NOTE:*:91", "META:TRANSPORT_REW"],
+      ["Switch", "MIDI:NOTE:*:92", "META:TRANSPORT_FWD"],
+      ["Switch", "MIDI:NOTE:*:95", "META:TRANSPORT_RECORD"],
+      ["Switch", "MIDI:CC:*:60", "META:JOG"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "Axiom Pro 49+61 HyperControl.xml",
+   "FileVersion": "10001",
+   "Name": "Axiom Pro 49+61 HyperControl",
+   "Description": "Basic mapping for M-Audio HyperControl devices",
+   "AutoMatchRegExp": "Axiom.*(49|61).*(HyperControl|Port 2)",
+   "ControllerProtocol": "HyperControl.4961",
+   "OutputDeviceRegExp": "Axiom.*(49|61).*(HyperControl.*Out|Port 2)",
+   "controllerSets": []
+  },
+  {
+   "file": "Axiom Pro 49+61.xml",
+   "FileVersion": "10001",
+   "Name": "Axiom Pro 49+61",
+   "Description": "Basic mapping for Axiom Pro 49 + 61 using Program 1: GMPatch",
+   "AutoMatchRegExp": "Axiom Pro (49|61).*(USB|Port 1)",
+   "DefaultControllerSet": "StaveSettings1_8",
+   "controllerSets": [
+    {
+     "name": "Global",
+     "controllers": [
+      ["Switch", "MIDI:CC:*:114", "META:TRANSPORT_REW"],
+      ["Switch", "MIDI:CC:*:115", "META:TRANSPORT_FWD"],
+      ["Switch", "MIDI:CC:*:116:127", "META:TRANSPORT_STOP"],
+      ["Switch", "MIDI:CC:*:117:127", "META:TRANSPORT_START"],
+      ["Switch", "MIDI:CC:*:113:127", "META:TRANSPORT_RECORD"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"],
+      ["Switch", "MIDI:CC:*:85", "META:CONTROLLER_SET_SWITCH:StaveSettings1_8"],
+      ["Switch", "MIDI:CC:*:86", "META:CONTROLLER_SET_SWITCH:StaveSettings9_16"],
+      ["Switch", "MIDI:CC:*:87", "META:CONTROLLER_SET_SWITCH:InstSettings1_8"],
+      ["Switch", "MIDI:CC:*:88", "META:CONTROLLER_SET_SWITCH:InstSettings9_16"]
+     ]
+    },
+    {
+     "name": "StaveSettings1_8",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_STAVE_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_STAVE_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:7:V2"],
+      ["Value", "MIDI:CC:*:75", "META:MIXER_STAVE_PAN:0:V2"],
+      ["Value", "MIDI:CC:*:76", "META:MIXER_STAVE_PAN:1:V2"],
+      ["Value", "MIDI:CC:*:92", "META:MIXER_STAVE_PAN:2:V2"],
+      ["Value", "MIDI:CC:*:95", "META:MIXER_STAVE_PAN:3:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_PAN:4:V2"],
+      ["Value", "MIDI:CC:*:77", "META:MIXER_STAVE_PAN:5:V2"],
+      ["Value", "MIDI:CC:*:78", "META:MIXER_STAVE_PAN:6:V2"],
+      ["Value", "MIDI:CC:*:79", "META:MIXER_STAVE_PAN:7:V2"]
+     ]
+    },
+    {
+     "name": "StaveSettings9_16",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:8:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:9:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:10:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:11:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_STAVE_VOL:12:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_STAVE_VOL:13:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:14:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:15:V2"],
+      ["Value", "MIDI:CC:*:75", "META:MIXER_STAVE_PAN:8:V2"],
+      ["Value", "MIDI:CC:*:76", "META:MIXER_STAVE_PAN:9:V2"],
+      ["Value", "MIDI:CC:*:92", "META:MIXER_STAVE_PAN:10:V2"],
+      ["Value", "MIDI:CC:*:95", "META:MIXER_STAVE_PAN:11:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_PAN:12:V2"],
+      ["Value", "MIDI:CC:*:77", "META:MIXER_STAVE_PAN:13:V2"],
+      ["Value", "MIDI:CC:*:78", "META:MIXER_STAVE_PAN:14:V2"],
+      ["Value", "MIDI:CC:*:79", "META:MIXER_STAVE_PAN:15:V2"]
+     ]
+    },
+    {
+     "name": "InstSettings1_8",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_VI_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_VI_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_VI_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_VI_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_VI_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_VI_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_VI_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_VI_VOL:7:V2"]
+     ]
+    },
+    {
+     "name": "InstSettings9_16",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_VI_VOL:8:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_VI_VOL:9:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_VI_VOL:10:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_VI_VOL:11:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_VI_VOL:12:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_VI_VOL:13:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_VI_VOL:14:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_VI_VOL:15:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "Frontier Tranzport Native.xml",
+   "FileVersion": "10001",
+   "Name": "Frontier Tranzport Native",
+   "Description": "Basic mapping for Frontier Tranzport in Native mode",
+   "AutoMatchRegExp": "TranzPort",
+   "OutputDeviceRegExp": "TranzPort",
+   "ControllerProtocol": "Tranzport",
+   "controllerSets": []
+  },
+  {
+   "file": "KeyStudio 49i.xml",
+   "FileVersion": "10001",
+   "Name": "KeyStudio 49i",
+   "Description": "Basic mapping for KeyStudio 49i",
+   "AutoMatchRegExp": "KeyStudio 49",
+   "DefaultControllerSet": "Default",
+   "controllerSets": [
+    {
+     "name": "Default",
+     "controllers": [
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "Keystation Pro 88.xml",
+   "FileVersion": "10001",
+   "Name": "Keystation Pro 88",
+   "Description": "Basic mapping for Keystation Pro 88 - use preset 7",
+   "AutoMatchRegExp": "Keystation Pro",
+   "DefaultControllerSet": "StaveSettings",
+   "controllerSets": [
+    {
+     "name": "Global",
+     "controllers": [
+      ["Switch", "MIDI:CC:*:14", "META:TRANSPORT_STOP"],
+      ["Switch", "MIDI:CC:*:15", "META:TRANSPORT_START"],
+      ["Switch", "MIDI:CC:*:16", "META:TRANSPORT_REW"],
+      ["Switch", "MIDI:CC:*:17", "META:TRANSPORT_FWD"],
+      ["Switch", "MIDI:CC:*:18", "META:TRANSPORT_RECORD"],
+      ["Switch", "MIDI:PC:*:1", "META:CONTROLLER_SET_SWITCH:StaveSettings"],
+      ["Switch", "MIDI:PC:*:2", "META:CONTROLLER_SET_SWITCH:VSTInstSettings"],
+      ["Switch", "MIDI:CC:0:27", "META:MIXER_SHOW"]
+     ]
+    },
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:7", "META:MIXER_STAVE_VOL:C:V2"],
+      ["Value", "MIDI:CC:0:28", "META:MIXER_MASTER_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_PAN:C:V2"],
+      ["Value", "MIDI:CC:0:12", "META:MIXER_STAVE_VOL:8:V2"],
+      ["Value", "MIDI:CC:1:12", "META:MIXER_STAVE_VOL:9:V2"],
+      ["Value", "MIDI:CC:2:12", "META:MIXER_STAVE_VOL:10:V2"],
+      ["Value", "MIDI:CC:3:12", "META:MIXER_STAVE_VOL:11:V2"],
+      ["Value", "MIDI:CC:4:12", "META:MIXER_STAVE_VOL:12:V2"],
+      ["Value", "MIDI:CC:5:12", "META:MIXER_STAVE_VOL:13:V2"],
+      ["Value", "MIDI:CC:6:12", "META:MIXER_STAVE_VOL:14:V2"],
+      ["Value", "MIDI:CC:7:12", "META:MIXER_STAVE_VOL:15:V2"],
+      ["Value", "MIDI:CC:0:13", "META:MIXER_STAVE_PAN:8:V2"],
+      ["Value", "MIDI:CC:1:13", "META:MIXER_STAVE_PAN:9:V2"],
+      ["Value", "MIDI:CC:2:13", "META:MIXER_STAVE_PAN:10:V2"],
+      ["Value", "MIDI:CC:3:13", "META:MIXER_STAVE_PAN:11:V2"],
+      ["Value", "MIDI:CC:4:13", "META:MIXER_STAVE_PAN:12:V2"],
+      ["Value", "MIDI:CC:5:13", "META:MIXER_STAVE_PAN:13:V2"],
+      ["Value", "MIDI:CC:6:13", "META:MIXER_STAVE_PAN:14:V2"],
+      ["Value", "MIDI:CC:7:13", "META:MIXER_STAVE_PAN:15:V2"],
+      ["Value", "MIDI:CC:0:19", "META:MIXER_STAVE_SOLO:0:V2"],
+      ["Value", "MIDI:CC:0:20", "META:MIXER_STAVE_SOLO:1:V2"],
+      ["Value", "MIDI:CC:0:21", "META:MIXER_STAVE_SOLO:2:V2"],
+      ["Value", "MIDI:CC:0:22", "META:MIXER_STAVE_SOLO:3:V2"],
+      ["Value", "MIDI:CC:0:23", "META:MIXER_STAVE_SOLO:4:V2"],
+      ["Value", "MIDI:CC:0:24", "META:MIXER_STAVE_SOLO:5:V2"],
+      ["Value", "MIDI:CC:0:25", "META:MIXER_STAVE_SOLO:6:V2"],
+      ["Value", "MIDI:CC:0:26", "META:MIXER_STAVE_SOLO:7:V2"]
+     ]
+    },
+    {
+     "name": "VSTInstSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:7", "META:MIXER_VI_VOL:C:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_VI_FX:0:C:V2"],
+      ["Value", "MIDI:CC:*:12", "META:MIXER_VI_FX:1:C:V2"],
+      ["Value", "MIDI:CC:0:19", "META:MIXER_VI_SOLO:0:V2"],
+      ["Value", "MIDI:CC:0:20", "META:MIXER_VI_SOLO:1:V2"],
+      ["Value", "MIDI:CC:0:21", "META:MIXER_VI_SOLO:2:V2"],
+      ["Value", "MIDI:CC:0:22", "META:MIXER_VI_SOLO:3:V2"],
+      ["Value", "MIDI:CC:0:23", "META:MIXER_VI_SOLO:4:V2"],
+      ["Value", "MIDI:CC:0:24", "META:MIXER_VI_SOLO:5:V2"],
+      ["Value", "MIDI:CC:0:25", "META:MIXER_VI_SOLO:6:V2"],
+      ["Value", "MIDI:CC:0:26", "META:MIXER_VI_SOLO:7:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "MIDI Keyboard.xml",
+   "FileVersion": "10001",
+   "Name": "MIDI Keyboard",
+   "Description": "Basic mapping for a MIDI Keyboard",
+   "DefaultControllerSet": "Default",
+   "controllerSets": [
+    {
+     "name": "Default",
+     "controllers": [
+      ["Value", "MIDI:CC:*:7", "META:MIXER_STAVE_VOL:C:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_PAN:C:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "MK-425.xml",
+   "FileVersion": "10001",
+   "Name": "MK-425",
+   "Description": "Basic mapping for MK-425 using its default Program",
+   "DefaultControllerSet": "StaveSettings",
+   "controllerSets": [
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:73", "META:MIXER_STAVE_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_STAVE_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:7:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_STAVE_SOLO:0:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_STAVE_SOLO:1:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_STAVE_SOLO:2:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_STAVE_SOLO:3:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_STAVE_SOLO:4:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_STAVE_SOLO:5:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_STAVE_SOLO:6:V2"],
+      ["Value", "MIDI:PC:*:8", "META:MIXER_STAVE_SOLO:7:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "MK-449 + 461.xml",
+   "FileVersion": "10001",
+   "Name": "MK-449 + 461",
+   "Description": "Basic mapping for MK-449 and MK-461 using its default Program",
+   "DefaultControllerSet": "StaveSettings",
+   "controllerSets": [
+    {
+     "name": "Global",
+     "controllers": [
+      ["Switch", "MIDI:PC:*:10", "META:CONTROLLER_SET_SWITCH:StaveSettings"],
+      ["Switch", "MIDI:PC:*:11", "META:CONTROLLER_SET_SWITCH:VSTInstSettings"]
+     ]
+    },
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:73", "META:MIXER_STAVE_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_STAVE_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:7:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_PAN:0:V2"],
+      ["Value", "MIDI:CC:*:2", "META:MIXER_STAVE_PAN:1:V2"],
+      ["Value", "MIDI:CC:*:12", "META:MIXER_STAVE_PAN:2:V2"],
+      ["Value", "MIDI:CC:*:13", "META:MIXER_STAVE_PAN:3:V2"],
+      ["Value", "MIDI:CC:*:75", "META:MIXER_STAVE_PAN:4:V2"],
+      ["Value", "MIDI:CC:*:76", "META:MIXER_STAVE_PAN:5:V2"],
+      ["Value", "MIDI:CC:*:92", "META:MIXER_STAVE_PAN:6:V2"],
+      ["Value", "MIDI:CC:*:95", "META:MIXER_STAVE_PAN:7:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_STAVE_SOLO:0:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_STAVE_SOLO:1:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_STAVE_SOLO:2:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_STAVE_SOLO:3:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_STAVE_SOLO:4:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_STAVE_SOLO:5:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_STAVE_SOLO:6:V2"],
+      ["Value", "MIDI:PC:*:8", "META:MIXER_STAVE_SOLO:7:V2"]
+     ]
+    },
+    {
+     "name": "VSTInstSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:73", "META:MIXER_VI_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_VI_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_VI_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_VI_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:74", "META:MIXER_VI_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_VI_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_VI_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_VI_VOL:7:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_VI_SOLO:0:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_VI_SOLO:1:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_VI_SOLO:2:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_VI_SOLO:3:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_VI_SOLO:4:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_VI_SOLO:5:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_VI_SOLO:6:V2"],
+      ["Value", "MIDI:PC:*:8", "META:MIXER_VI_SOLO:7:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "O2.xml",
+   "FileVersion": "10001",
+   "Name": "O2",
+   "Description": "Basic mapping for O2 using its default Program",
+   "DefaultControllerSet": "StaveSettings",
+   "controllerSets": [
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:73", "META:MIXER_STAVE_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_STAVE_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_VOL:7:V2"],
+      ["Value", "MIDI:PC:*:0", "META:MIXER_STAVE_SOLO:0:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_STAVE_SOLO:1:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_STAVE_SOLO:2:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_STAVE_SOLO:3:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_STAVE_SOLO:4:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_STAVE_SOLO:5:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_STAVE_SOLO:6:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_STAVE_SOLO:7:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "Oxygen 25 3G.xml",
+   "FileVersion": "10001",
+   "Name": "Oxygen 25 3G",
+   "Description": "Basic mapping for Oxygen 25 using its default Program",
+   "DefaultControllerSet": "StaveSettings",
+   "AutoMatchRegExp": "Oxygen 25",
+   "controllerSets": [
+    {
+     "name": "Global",
+     "controllers": [
+      ["Switch", "MIDI:CC:*:114", "META:TRANSPORT_REW"],
+      ["Switch", "MIDI:CC:*:115", "META:TRANSPORT_FWD"],
+      ["Switch", "MIDI:CC:*:116:127", "META:TRANSPORT_STOP"],
+      ["Switch", "MIDI:CC:*:117:127", "META:TRANSPORT_START"],
+      ["Switch", "MIDI:CC:*:118:127", "META:TRANSPORT_RECORD"],
+      ["Switch", "MIDI:PC:*:1", "META:CONTROLLER_SET_SWITCH:StaveSettings"],
+      ["Switch", "MIDI:PC:*:2", "META:CONTROLLER_SET_SWITCH:VSTInstSettings"]
+     ]
+    },
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_STAVE_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_STAVE_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:7:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"]
+     ]
+    },
+    {
+     "name": "VSTInstSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_VI_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_VI_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_VI_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_VI_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_VI_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:72", "META:v:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_VI_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_VI_VOL:7:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "Oxygen 49+61 MkII.xml",
+   "FileVersion": "10001",
+   "Name": "Oxygen 49+61 mkII",
+   "Description": "Basic mapping for Oxygen 49 or 61 using its default Program",
+   "DefaultControllerSet": "StaveSettings",
+   "controllerSets": [
+    {
+     "name": "Global",
+     "controllers": [
+      ["Switch", "MIDI:CC:*:21", "META:TRANSPORT_REW"],
+      ["Switch", "MIDI:CC:*:22", "META:TRANSPORT_FWD"],
+      ["Switch", "MIDI:CC:*:23", "META:TRANSPORT_STOP"],
+      ["Switch", "MIDI:CC:*:24", "META:TRANSPORT_START"],
+      ["Switch", "MIDI:CC:*:25", "META:TRANSPORT_RECORD"],
+      ["Switch", "MIDI:PC:*:1", "META:CONTROLLER_SET_SWITCH:StaveSettings"],
+      ["Switch", "MIDI:PC:*:2", "META:CONTROLLER_SET_SWITCH:VSTInstSettings"],
+      ["Switch", "MIDI:CC:*:110", "META:CONTROLLER_SET_SWITCH:StaveSettings"],
+      ["Switch", "MIDI:CC:*:111", "META:CONTROLLER_SET_SWITCH:StaveSettings2"]
+     ]
+    },
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_STAVE_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_STAVE_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:7:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:16", "META:MIXER_STAVE_PAN:0:V2"],
+      ["Value", "MIDI:CC:*:17", "META:MIXER_STAVE_PAN:1:V2"],
+      ["Value", "MIDI:CC:*:18", "META:MIXER_STAVE_PAN:2:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_PAN:3:V2"],
+      ["Value", "MIDI:CC:*:19", "META:MIXER_STAVE_PAN:4:V2"],
+      ["Value", "MIDI:CC:*:80", "META:MIXER_STAVE_PAN:5:V2"],
+      ["Value", "MIDI:CC:*:81", "META:MIXER_STAVE_PAN:6:V2"],
+      ["Value", "MIDI:CC:*:20", "META:MIXER_STAVE_PAN:7:V2"],
+      ["Value", "MIDI:PC:*:0", "META:MIXER_STAVE_SOLO:0:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_STAVE_SOLO:1:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_STAVE_SOLO:2:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_STAVE_SOLO:3:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_STAVE_SOLO:4:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_STAVE_SOLO:5:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_STAVE_SOLO:6:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_STAVE_SOLO:7:V2"]
+     ]
+    },
+    {
+     "name": "StaveSettings2",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:8:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:9:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:10:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:11:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_STAVE_VOL:12:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_STAVE_VOL:13:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:14:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:15:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:16", "META:MIXER_STAVE_PAN:8:V2"],
+      ["Value", "MIDI:CC:*:17", "META:MIXER_STAVE_PAN:9:V2"],
+      ["Value", "MIDI:CC:*:18", "META:MIXER_STAVE_PAN:10:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_PAN:11:V2"],
+      ["Value", "MIDI:CC:*:19", "META:MIXER_STAVE_PAN:12:V2"],
+      ["Value", "MIDI:CC:*:80", "META:MIXER_STAVE_PAN:13:V2"],
+      ["Value", "MIDI:CC:*:81", "META:MIXER_STAVE_PAN:14:V2"],
+      ["Value", "MIDI:CC:*:20", "META:MIXER_STAVE_PAN:15:V2"],
+      ["Value", "MIDI:PC:*:0", "META:MIXER_STAVE_SOLO:8:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_STAVE_SOLO:9:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_STAVE_SOLO:10:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_STAVE_SOLO:11:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_STAVE_SOLO:12:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_STAVE_SOLO:13:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_STAVE_SOLO:14:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_STAVE_SOLO:15:V2"]
+     ]
+    },
+    {
+     "name": "VSTInstSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_VI_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_VI_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_VI_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_VI_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_VI_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:72", "META:v:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_VI_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_VI_VOL:7:V2"],
+      ["Value", "MIDI:PC:*:0", "META:MIXER_VI_SOLO:0:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_VI_SOLO:1:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_VI_SOLO:2:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_VI_SOLO:3:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_VI_SOLO:4:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_VI_SOLO:5:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_VI_SOLO:6:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_VI_SOLO:7:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "Oxygen 49+61.xml",
+   "FileVersion": "10001",
+   "Name": "Oxygen 49+61",
+   "Description": "Basic mapping for Oxygen 49 or 61 using its default Program",
+   "DefaultControllerSet": "StaveSettings",
+   "controllerSets": [
+    {
+     "name": "Global",
+     "controllers": [
+      ["Switch", "MIDI:CC:*:21", "META:TRANSPORT_REW"],
+      ["Switch", "MIDI:CC:*:22", "META:TRANSPORT_FWD"],
+      ["Switch", "MIDI:CC:*:23", "META:TRANSPORT_STOP"],
+      ["Switch", "MIDI:CC:*:24", "META:TRANSPORT_START"],
+      ["Switch", "MIDI:CC:*:25", "META:TRANSPORT_RECORD"],
+      ["Switch", "MIDI:PC:*:1", "META:CONTROLLER_SET_SWITCH:StaveSettings"],
+      ["Switch", "MIDI:PC:*:2", "META:CONTROLLER_SET_SWITCH:VSTInstSettings"]
+     ]
+    },
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_STAVE_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:72", "META:MIXER_STAVE_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:7:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:75", "META:MIXER_STAVE_PAN:0:V2"],
+      ["Value", "MIDI:CC:*:76", "META:MIXER_STAVE_PAN:1:V2"],
+      ["Value", "MIDI:CC:*:92", "META:MIXER_STAVE_PAN:2:V2"],
+      ["Value", "MIDI:CC:*:95", "META:MIXER_STAVE_PAN:3:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_PAN:4:V2"],
+      ["Value", "MIDI:CC:*:2", "META:MIXER_STAVE_PAN:5:V2"],
+      ["Value", "MIDI:CC:*:12", "META:MIXER_STAVE_PAN:6:V2"],
+      ["Value", "MIDI:CC:*:13", "META:MIXER_STAVE_PAN:7:V2"],
+      ["Value", "MIDI:PC:*:0", "META:MIXER_STAVE_SOLO:0:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_STAVE_SOLO:1:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_STAVE_SOLO:2:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_STAVE_SOLO:3:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_STAVE_SOLO:4:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_STAVE_SOLO:5:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_STAVE_SOLO:6:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_STAVE_SOLO:7:V2"]
+     ]
+    },
+    {
+     "name": "VSTInstSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:74", "META:MIXER_VI_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:71", "META:MIXER_VI_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_VI_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_VI_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:73", "META:MIXER_VI_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:72", "META:v:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_VI_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_VI_VOL:7:V2"],
+      ["Value", "MIDI:PC:*:0", "META:MIXER_VI_SOLO:0:V2"],
+      ["Value", "MIDI:PC:*:1", "META:MIXER_VI_SOLO:1:V2"],
+      ["Value", "MIDI:PC:*:2", "META:MIXER_VI_SOLO:2:V2"],
+      ["Value", "MIDI:PC:*:3", "META:MIXER_VI_SOLO:3:V2"],
+      ["Value", "MIDI:PC:*:4", "META:MIXER_VI_SOLO:4:V2"],
+      ["Value", "MIDI:PC:*:5", "META:MIXER_VI_SOLO:5:V2"],
+      ["Value", "MIDI:PC:*:6", "META:MIXER_VI_SOLO:6:V2"],
+      ["Value", "MIDI:PC:*:7", "META:MIXER_VI_SOLO:7:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_MASTER_VOL:0:V2"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "Oxygen 8.xml",
+   "FileVersion": "10001",
+   "Name": "Oxygen 8",
+   "Description": "Basic mapping for Oxygen 8 using its default Program",
+   "DefaultControllerSet": "StaveSettings",
+   "AutoMatchRegExp": "Oxygen 8",
+   "controllerSets": [
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:71", "META:MIXER_STAVE_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:74", "META:MIXER_STAVE_VOL:1:V2"],
+      ["Value", "MIDI:CC:*:84", "META:MIXER_STAVE_VOL:2:V2"],
+      ["Value", "MIDI:CC:*:7", "META:MIXER_STAVE_VOL:3:V2"],
+      ["Value", "MIDI:CC:*:91", "META:MIXER_STAVE_VOL:4:V2"],
+      ["Value", "MIDI:CC:*:93", "META:MIXER_STAVE_VOL:5:V2"],
+      ["Value", "MIDI:CC:*:5", "META:MIXER_STAVE_VOL:6:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_VOL:7:V2"],
+      ["Switch", "MIDI:CC:*:21", "META:TRANSPORT_REW"],
+      ["Switch", "MIDI:CC:*:22", "META:TRANSPORT_FWD"],
+      ["Switch", "MIDI:CC:*:23", "META:TRANSPORT_STOP"],
+      ["Switch", "MIDI:CC:*:24", "META:TRANSPORT_START"],
+      ["Switch", "MIDI:CC:*:25", "META:TRANSPORT_RECORD"]
+     ]
+    }
+   ]
+  },
+  {
+   "file": "UC33.xml",
+   "FileVersion": "10001",
+   "Name": "UC33",
+   "Description": "Basic mapping for UC33 and UC33e",
+   "AutoMatchRegExp": "UC33",
+   "DefaultControllerSet": "StaveSettings",
+   "controllerSets": [
+    {
+     "name": "Global",
+     "controllers": [
+      ["Switch", "MIDI:CC:*:14", "META:TRANSPORT_STOP"],
+      ["Switch", "MIDI:CC:*:15", "META:TRANSPORT_START"],
+      ["Switch", "MIDI:CC:*:16", "META:TRANSPORT_REW"],
+      ["Switch", "MIDI:CC:*:17", "META:TRANSPORT_FWD"],
+      ["Switch", "MIDI:CC:*:18", "META:TRANSPORT_RECORD"],
+      ["Switch", "MIDI:PC:*:1", "META:CONTROLLER_SET_SWITCH:StaveSettings"],
+      ["Switch", "MIDI:PC:*:2", "META:CONTROLLER_SET_SWITCH:VSTInstSettings"],
+      ["Switch", "MIDI:PC:*:3", "META:CONTROLLER_SET_SWITCH:NumericKeypad"]
+     ]
+    },
+    {
+     "name": "StaveSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:7", "META:MIXER_STAVE_VOL:C:V2"],
+      ["Switch", "MIDI:CC:0:27", "META:MIXER_SHOW"],
+      ["Value", "MIDI:CC:0:28", "META:MIXER_MASTER_VOL:0:V2"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_STAVE_PAN:C:V2"],
+      ["Value", "MIDI:CC:0:12", "META:MIXER_STAVE_VOL:8:V2"],
+      ["Value", "MIDI:CC:1:12", "META:MIXER_STAVE_VOL:9:V2"],
+      ["Value", "MIDI:CC:2:12", "META:MIXER_STAVE_VOL:10:V2"],
+      ["Value", "MIDI:CC:3:12", "META:MIXER_STAVE_VOL:11:V2"],
+      ["Value", "MIDI:CC:4:12", "META:MIXER_STAVE_VOL:12:V2"],
+      ["Value", "MIDI:CC:5:12", "META:MIXER_STAVE_VOL:13:V2"],
+      ["Value", "MIDI:CC:6:12", "META:MIXER_STAVE_VOL:14:V2"],
+      ["Value", "MIDI:CC:7:12", "META:MIXER_STAVE_VOL:15:V2"],
+      ["Value", "MIDI:CC:0:13", "META:MIXER_STAVE_PAN:8:V2"],
+      ["Value", "MIDI:CC:1:13", "META:MIXER_STAVE_PAN:9:V2"],
+      ["Value", "MIDI:CC:2:13", "META:MIXER_STAVE_PAN:10:V2"],
+      ["Value", "MIDI:CC:3:13", "META:MIXER_STAVE_PAN:11:V2"],
+      ["Value", "MIDI:CC:4:13", "META:MIXER_STAVE_PAN:12:V2"],
+      ["Value", "MIDI:CC:5:13", "META:MIXER_STAVE_PAN:13:V2"],
+      ["Value", "MIDI:CC:6:13", "META:MIXER_STAVE_PAN:14:V2"],
+      ["Value", "MIDI:CC:7:13", "META:MIXER_STAVE_PAN:15:V2"],
+      ["Value", "MIDI:CC:0:19", "META:MIXER_STAVE_SOLO:0:V2"],
+      ["Value", "MIDI:CC:0:20", "META:MIXER_STAVE_SOLO:1:V2"],
+      ["Value", "MIDI:CC:0:21", "META:MIXER_STAVE_SOLO:2:V2"],
+      ["Value", "MIDI:CC:0:22", "META:MIXER_STAVE_SOLO:3:V2"],
+      ["Value", "MIDI:CC:0:23", "META:MIXER_STAVE_SOLO:4:V2"],
+      ["Value", "MIDI:CC:0:24", "META:MIXER_STAVE_SOLO:5:V2"],
+      ["Value", "MIDI:CC:0:25", "META:MIXER_STAVE_SOLO:6:V2"],
+      ["Value", "MIDI:CC:0:26", "META:MIXER_STAVE_SOLO:7:V2"]
+     ]
+    },
+    {
+     "name": "VSTInstSettings",
+     "controllers": [
+      ["Value", "MIDI:CC:*:7", "META:MIXER_VI_VOL:C:V2"],
+      ["Switch", "MIDI:CC:0:27", "META:MIXER_SHOW"],
+      ["Value", "MIDI:CC:*:10", "META:MIXER_VI_FX:0:C:V2"],
+      ["Value", "MIDI:CC:*:12", "META:MIXER_VI_FX:1:C:V2"],
+      ["Value", "MIDI:CC:0:19", "META:MIXER_VI_SOLO:0:V2"],
+      ["Value", "MIDI:CC:0:20", "META:MIXER_VI_SOLO:1:V2"],
+      ["Value", "MIDI:CC:0:21", "META:MIXER_VI_SOLO:2:V2"],
+      ["Value", "MIDI:CC:0:22", "META:MIXER_VI_SOLO:3:V2"],
+      ["Value", "MIDI:CC:0:23", "META:MIXER_VI_SOLO:4:V2"],
+      ["Value", "MIDI:CC:0:24", "META:MIXER_VI_SOLO:5:V2"],
+      ["Value", "MIDI:CC:0:25", "META:MIXER_VI_SOLO:6:V2"],
+      ["Value", "MIDI:CC:0:26", "META:MIXER_VI_SOLO:7:V2"]
+     ]
+    },
+    {
+     "name": "NumericKeypad",
+     "controllers": [
+      ["Value", "MIDI:CC:0:19", "META:COMM_KP_7:0:0"],
+      ["Value", "MIDI:CC:0:20", "META:COMM_KP_8:0:0"],
+      ["Value", "MIDI:CC:0:21", "META:COMM_KP_9:0:0"],
+      ["Value", "MIDI:CC:0:22", "META:COMM_KP_4:0:0"],
+      ["Value", "MIDI:CC:0:23", "META:COMM_KP_5:0:0"],
+      ["Value", "MIDI:CC:0:24", "META:COMM_KP_6:0:0"],
+      ["Value", "MIDI:CC:0:25", "META:COMM_KP_1:0:0"],
+      ["Value", "MIDI:CC:0:26", "META:COMM_KP_2:0:0"],
+      ["Value", "MIDI:CC:0:27", "META:COMM_KP_3:0:0"],
+      ["Value", "MIDI:CC:0:18", "META:COMM_KP_0:0:0"]
+     ]
+    }
+   ]
+  }
+ ],
+ "outputCommands": {
+  "COMM_KP_0": 1,
+  "COMM_KP_1": 1,
+  "COMM_KP_2": 1,
+  "COMM_KP_3": 1,
+  "COMM_KP_4": 1,
+  "COMM_KP_5": 1,
+  "COMM_KP_6": 1,
+  "COMM_KP_7": 1,
+  "COMM_KP_8": 1,
+  "COMM_KP_9": 1,
+  "CONTROLLER_SET_SWITCH": 21,
+  "JOG": 1,
+  "MIXER_MASTER_VOL": 15,
+  "MIXER_SHOW": 3,
+  "MIXER_STAVE_PAN": 75,
+  "MIXER_STAVE_SOLO": 72,
+  "MIXER_STAVE_VOL": 115,
+  "MIXER_VI_FX": 4,
+  "MIXER_VI_SOLO": 48,
+  "MIXER_VI_VOL": 54,
+  "TRANSPORT_FWD": 10,
+  "TRANSPORT_RECORD": 10,
+  "TRANSPORT_REW": 10,
+  "TRANSPORT_START": 10,
+  "TRANSPORT_STOP": 10,
+  "v": 4
+ }
+}

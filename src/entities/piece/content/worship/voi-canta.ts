@@ -1,40 +1,5 @@
 import { definePiece } from '../../model/types'
 
-// The chords and the bars as Revive's recording plays them (Chordify's time-aligned chords, measured at 90 BPM), the
-// colours of the chords and the tune from a Songscription transcription of the same recording laid on those bars by its
-// chord changes, the form as melodia.ro lists it. The transcription misreads the tempo of the first ten bars: there the
-// first lines take the second verse's rhythm, an octave up as the first verse is sung, and the third line its own notes
-// set to that rhythm. The words are Revive's: the score carries none, and a learner adds them in the score editor.
-// The piano part is our own arrangement, built from soft to full and checked note by note. The tune is on top of the
-// right hand: verse 1 and chorus 1 as written, verse 2 an octave up so it sings clear of the left hand, an octave up
-// from chorus 2, in octaves with the chord inside in chorus 3 and the last choruses. Under it the right hand puts the
-// chord's 3rd (else its 7th, else a 3rd or 6th below) on each strong note, two notes where the chord changes or the
-// note is held (Piano Fluency's order: bass and tune, then 3rd and 7th, then colour), and no more than one under a
-// fast note; in the last choruses a weak note of the chord's own gets one too. The left hand grows section by section,
-// each verse and each chorus fuller than the one before (Gorshkov, lesson 4; Amanda Tero's left-hand patterns; Called
-// to Play):
-// - verse 1: 1-5-10;
-// - chorus 1: 1-5-8-5, then 1-5-8-9 rising to the 10th;
-// - verse 2: 1-5-10 and 1-5-9-5 in eighths;
-// - chorus 2: the bass with rootless voicings, then Noah Kellman's 1-7 shells, the right hand bringing the 3rd;
-// - chorus 3: rolling 1-5-8-10 eighths, then a stride;
-// - the bridge: rootless pads and the hands answering each other (Heart and Harmony), then a 3-3-2 push;
-// - the last choruses, the fullest: octaves in Tero's dotted push, then the rolling 1-5-8-10 over a bass in octaves.
-// From verse 2 the bass steps into each new bar from a half step away, from above in the late choruses (Piano With
-// Jonny); the tune slips from the 2nd into a major 3rd (Jonathan Hudson). Where the voice holds or rests, the right
-// hand answers (Gorshkov, lesson 5; Open Studio; Tero; Called to Play):
-// - in the verses: an inner voice stepping down and back, scales, thirds;
-// - in the choruses: sixths, the added-2nd run, the chord broken in 16ths, a blues lick with the b3 crushed into the
-//   3rd, pentatonic runs;
-// - in the bridge and the last choruses: chords struck again on the "and"s (Gorshkov's bossa nova), and a run across
-//   both hands into the climax.
-// The intro sets F and G minor triads over a held F (Open Studio's Sunday triads); the ending runs F G A C up two
-// octaves into the last chord with the root on top (Called to Play). The cadences take a 2-5-1's colours where a note
-// is held (Gorshkov's Kak olen): C13, A7b9, Gm11. Every chord was chosen for the tune. No piano note sits a semitone
-// from the sung note or from the other hand, no hand spans more than an octave, and the hands never cross. Every
-// fingering is within the hand's reach (Parncutt's model, as Suggest fingering has it); the piece writes only the
-// fingers an edition prints, where a run starts and where the thumb passes under or a finger crosses over, and the
-// app finds the rest the same way.
 export default definePiece({
   id: 'voi-canta',
   kind: 'song',

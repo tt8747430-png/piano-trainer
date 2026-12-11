@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play's lesson 5: the right hand's first two techniques, on its study and its song. */
 const rightHandTechniques: Lesson = {
   id: 'right-hand-techniques',
   title: { en: 'Right-hand techniques: ♪♩ and ♪♪♪♪', ru: 'Техники правой руки: ♪♩ и ♪♪♪♪' },

@@ -5,11 +5,9 @@ import { carriedBlockOf } from '../model/carried'
 import { DOC } from '../model/lesson-doc'
 import type { Insertable } from './commands'
 
-/** What a block is called in the editor: a note with a name is a rule. */
 export const blockName = (block: LessonBlock) =>
   block.kind === 'note' && block.rule ? ('rule' as const) : block.kind
 
-/** What a block of the document is called: an example by its kind, the rest by what it is. */
 export function nodeName(node: Node, t: TFunction<'learn'>): string {
   const block = carriedBlockOf(node.attrs['block'])
   if (node.type.name === DOC.example && block) return t(`edit.blocks.${blockName(block)}`)
@@ -28,6 +26,5 @@ export function nodeName(node: Node, t: TFunction<'learn'>): string {
   }
 }
 
-/** What the Insert and slash menus call a kind: the block's own name. */
 export const insertableName = (kind: Insertable, t: TFunction<'learn'>): string =>
   t(`edit.blocks.${kind}`)

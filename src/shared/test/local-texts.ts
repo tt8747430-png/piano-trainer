@@ -1,6 +1,5 @@
 import { isLocalText, type LocalText } from '@/shared/i18n'
 
-/** Every LocalText inside a content value, with the path that reaches it, for the content tests. */
 export function collectLocalTexts(value: unknown, path = ''): { path: string; text: LocalText }[] {
   if (isLocalText(value)) return [{ path, text: value }]
   if (typeof value !== 'object' || value === null) return []

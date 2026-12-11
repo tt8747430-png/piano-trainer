@@ -1,6 +1,5 @@
 import type { ErrorReport, ErrorReporter } from './types'
 
-/** Reports kept in memory for tests, in the order sent. */
 export function createFakeErrorReporter(): ErrorReporter & {
   readonly sent: readonly ErrorReport[]
 } {

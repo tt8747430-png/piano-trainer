@@ -1,10 +1,6 @@
 import { C_MAJOR } from '@/shared/lib/music'
 import type { Lesson, LessonBlock } from './types'
 
-/**
- * The blocks an editor inserts in a lesson, by what the editor calls them (a rule is a note with a
- * name): its words, then its examples that play.
- */
 export const INSERTABLE_BLOCKS = [
   'text',
   'steps',
@@ -26,7 +22,6 @@ export type InsertableBlock = (typeof INSERTABLE_BLOCKS)[number]
 
 const blank = { en: '', ru: '' }
 
-/** A new block of a kind: its words to write, its music a first example to write over. */
 export function blankBlock(kind: InsertableBlock): LessonBlock {
   switch (kind) {
     case 'text':
@@ -52,7 +47,6 @@ export function blankBlock(kind: InsertableBlock): LessonBlock {
     case 'voicings':
       return { kind: 'voicings', voicings: [{ symbol: 'C', hands: 'C3 G3 | E4 G4' }] }
     case 'variants':
-      // Two versions of one row of chords, each named on its chip; the editor writes them over.
       return {
         kind: 'variants',
         variants: [
@@ -77,7 +71,6 @@ export function blankBlock(kind: InsertableBlock): LessonBlock {
   }
 }
 
-/** The lesson with these lessons to read first; none, the field left out. */
 export function withAfter(lesson: Lesson, after: readonly string[]): Lesson {
   const { after: _after, ...rest } = lesson
   return after.length > 0 ? { ...rest, after } : rest

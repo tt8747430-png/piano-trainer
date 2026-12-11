@@ -1,11 +1,6 @@
 import type { LucideIcon } from 'lucide-react'
 import { Toggle } from './primitives/toggle'
 
-/**
- * One of a staff's own options, inline on its card: a small round toggle drawn as what it shows (a
- * hand for the fingers, `C E` for the notes' names, `C7` for the chords'), named by its tooltip and
- * for a screen reader; pressed, it sits on sand in ink.
- */
 export function SheetOption({
   label,
   pressed,

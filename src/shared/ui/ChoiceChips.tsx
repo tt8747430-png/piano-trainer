@@ -3,12 +3,6 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { cn } from '@/shared/lib'
 import { optionName, type Option, type OptionValue } from './option'
 
-/**
- * How the chips look: `ink`, 36 drawn in a 44 reach and 8 apart, the chosen filled in ink with the
- * page's colour on it (canvas 153);
- * `honey`, on a sheet of choices that each show what they are (the Player's Pattern sheet), each a
- * card's pill in a hairline, the chosen washed in honey in the honey ring, 36 drawn in a 44 reach.
- */
 const TONES = {
   ink: {
     group: '-my-1 gap-x-2 gap-y-0',
@@ -20,11 +14,6 @@ const TONES = {
   },
 } as const
 
-/**
- * One choice of a few whose names are too long for a segmented control's track: a row of chips that
- * wraps, every one in sight, in its `tone`. A radio group: the arrows move to a chip and choose it.
- * A chip's `count` follows its name, soft; one that keeps none dims.
- */
 export function ChoiceChips<V extends OptionValue>({
   label,
   value,
@@ -35,14 +24,11 @@ export function ChoiceChips<V extends OptionValue>({
   className,
 }: {
   label: string
-  /** The chosen one; none where the choice is another group's (a hand's figures by family). */
   value: V | null
   options: readonly Option<V>[]
   onChange: (value: V) => void
-  /** One row that scrolls sideways past the screen's edges, never wrapping (the four levels). */
   scroll?: boolean
   tone?: keyof typeof TONES
-  /** The room between its rows, where its place sets it (the filters' groups). */
   className?: string
 }) {
   return (

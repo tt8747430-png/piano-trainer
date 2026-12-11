@@ -22,16 +22,8 @@ import {
 import { BarTrainerField } from './BarTrainerField'
 import { SpeedTrainerField } from './SpeedTrainerField'
 
-/** The choice a row opens, in its sheet. */
 type Opened = 'subdivision' | 'sound' | 'speed' | 'trainer'
 
-/**
- * The Metronome's settings in place (canvas v407's `ME_ROWS`): one group of rows, by how often they
- * are wanted: the time signature stepped in place, Subdivision, Sound, Volume stepped by ten, Flash on
- * the beat, Speed trainer and Silent bars, a link row's value and chevron opening its sheet. The
- * Player's count-in and click sound as these say: one engine, one set; the Metronome page is every
- * setting's one home, with no gear.
- */
 export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
   const { t } = useTranslation('practice')
   const [opened, setOpened] = useState<Opened | null>(null)

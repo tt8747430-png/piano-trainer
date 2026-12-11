@@ -1,11 +1,10 @@
 # UI and mockups
 
-How a screen gets built, and how a question gets drawn. The look is in `DESIGN.md`, code rules in `docs/CODE_STYLE.md`.
+How a screen gets built, and how a question gets drawn. The look is in `DESIGN.md`.
 
 ## Building a screen
 
-1. **Read:** the area's section of `feedback-log.md`, its ADR (a refactor skips the ADR: `SKILL.md`, Loops and
-   refactors), and the reference app's screens in `piano-data/reference-apps`.
+1. **Read:** the area's section of `feedback-log.md`, its spec's rulings, and the reference app's screens in `piano-data/reference-apps`.
    **Look at the examples before refactoring any control, component or page** (owner, 2026-11-16: "when you need to
    refactor a control and component a page … look at the piano-data examples and search by file name … and also
    search for example images in internet"): find the thing by its file name in `piano-data/reference-apps`
@@ -14,22 +13,16 @@ How a screen gets built, and how a question gets drawn. The look is in `DESIGN.m
    in the spec. **Mobbin** (the connector, `search_screens` and `search_flows`, iOS and web; owner, 2026-11-26) is
    the screenshot library for shipped apps: search the screen by its kind and the app's kind ("music learning app
    sign in screen"), look at the images, and cite each by its `mobbin_url`.
+   **The research folder** (`piano-data/research/`, SKILL.md's reading table) holds what was read out of the apps
+   themselves, each claim marked exact or inferred; a control, flow, timing or default is taken from there first.
    Dorico and Flat (`dorico/`, `flat-score-editor/`) come first and are looked at most;
    `piano-chords-and-scales-app/` is a welcome source for any screen. `music-theory-book-app/` is for its learning
    content only, never as a UI example. The app's own old screens are never an example.
 2. **Look at it today:** shoot the current screen before changing it, so you know what it does.
-   **Question every part of it** (owner, 2026-11-16: "you shouldnt just take the current app design as so it should
-   be … you should question every decision and every component that is on the page or in app so that we dont have
-   unneded components unneded pages, duplicate content … are the tabs correct? do we need them. should we migrate
-   them, should we somehow merge them. what content can be shown easier or what is already know by the user"): what
-   is drawn today is a draft, never the spec. Before any polish, list each page, section, tab, control and line of
-   text, and for each ask: is it needed; does it say again what another part (or another page) already says; would
-   it merge with a neighbour or move to where it is used; could a picture or the music show it more simply; does the
-   learner already know it. Remove, merge or move what fails, in the same turn, and say in the spec what went and
-   why. Polish only what survives.
-   **Between pages and across the app too** (owner, 2026-11-16: "you should also check between the pages for these
-   thigns and across the app"): the same questions are asked of the page against its neighbours and the whole app:
-   two pages that show the same thing (a key's facts on Scales and on the Circle of fifths, a chord's tiles on Chords
+   **Question every part of it** (SKILL.md, Question everything): what is drawn today is a draft, never the spec.
+   List each page, section, tab, control and line of text, ask the five questions of each, remove, merge or move
+   what fails in the same turn, say in the spec what went and why, and polish only what survives. Across the app,
+   look for two pages that show the same thing (a key's facts on Scales and on the Circle of fifths, a chord's tiles on Chords
    and on Scales), a page that only repeats a section of another, a tab or a page that could be a section of its
    parent, the same content explained in two places, the same act reachable two ways. One home is kept for each
    thing; the others link to it or go.
@@ -41,11 +34,9 @@ How a screen gets built, and how a question gets drawn. The look is in `DESIGN.m
    3. **Mockup:** the look on that structure: `DESIGN.md`'s tokens, real songs and labels, both themes; the lines and `seven-questions` run on it.
    4. **Prototype:** every tap works on the canvas (sheets, menus, states, Undo), then the two passes; only then is it ported.
    Each phase is held to the five E's (effective, efficient, engaging, error tolerant, easy to learn) and the laws in `edge-lines/references/laws.md`, its spacing ratios and its 15 information-architecture checks (the sketch: rules 1–3 and 7–15; the mockup: 4–6) among them. A change to an existing board starts at the phase the change touches: a moved section is a wireframe change, a colour a mockup change.
-5. **Build what the board's code draws** (`SKILL.md`, Port from the board's code): read the board's generator and
-   its kit helpers first, then `shared/ui/index.ts`. Where a kit part or token differs from the board, the kit part
-   or token changes to the board's values, everywhere it is used; a part the board draws that the kit lacks is
-   built. Never keep an app part because it exists.
-6. **Write the test first,** then the screen; in a loop or a refactor, no tests (`SKILL.md`, Loops and refactors).
+5. **Build what the board's code draws** (SKILL.md, Port from the board's code), reading the board's generator and
+   its kit helpers, then `shared/ui/index.ts`.
+6. **Write the test first,** then the screen; in a loop or a refactor, no tests (SKILL.md, Loops and refactors).
 7. **Every state:** loading, empty, error, offline; every control's hover, focus, disabled.
 8. **Both languages,** in the musician's terms, the Russian written rather than translated word for word.
 9. **Two passes** ([testing](testing.md)), each with an `impeccable` check of this page (`critique` or `audit`, then
@@ -95,8 +86,7 @@ How a screen gets built, and how a question gets drawn. The look is in `DESIGN.m
   what is picked, or on all when nothing is (Apple Photos' Recently Deleted: Recover All, Delete All). A bulk act
   (Restore all, Empty Trash) is Select's, never a button of its own in the bar, and a row carries no act button beside
   its ··· (no Restore pill on every row): one act per row, the rest in its menu.
-- Undo instead of asking: a loss that can be undone happens at once with Undo in its toast; only what can't be undone, or
-  reaches other people, asks first. A loss is named as one, truly.
+- Undo instead of asking (`CLAUDE.md`; [craft-details](craft-details.md), Loss and Framing).
 - One icon, one meaning, app-wide: the same thing wears the same icon and word on every screen; check what it wears
   elsewhere before choosing ([ux-principles](ux-principles.md)). Two acts kept together get two distinct icons.
 - Close is related: a control sits beside what it changes; groups are closer inside than apart.
@@ -107,7 +97,7 @@ How a screen gets built, and how a question gets drawn. The look is in `DESIGN.m
 **Layout**
 
 - Every bar and floating button is glass; a bar has no background band or line (`DESIGN.md`, Placement; Apple's
-  grouping rules in `.scratch/r39/plan/bars.md`). Glass never goes on content.
+  grouping rules in `design/specs/bars.md`). Glass never goes on content.
 - Phone and desktop have the same features, text and layout logic.
 - Nothing hangs under a bar: a status or language goes in the bar or its menu.
 - Floating things float, reserve no space, and auto-hide reliably. **The scroll's end clears them:** at the last scroll
@@ -166,18 +156,18 @@ question about a screen is always a drawing of that screen.
 
 ### What a mockup is
 
-One canvas holds every place (v15): The ideal Piano Trainer, built by `.scratch/r39/canvas/index.py` from the r39 kit
-(`r41_kit.py`, `calm_kit.py`). Each area is a page of it, every page and option of that area drawn on it; a place
+One canvas holds every place (v15): The ideal Piano Trainer, built by `design/canvas/index.py` from the r39 kit
+(`kit.py`, `calm_kit.py`). Each area is a page of it, every page and option of that area drawn on it; a place
 drawn elsewhere is merged in, never left in a canvas of its own. On each area's page, four rows (canvas 100–101): the
 flow's phone boards in order, their Night boards, the laptop boards, their Night boards.
 
 - **The whole screen, never the control alone:** bar, toolbar, content, floating actions, tab bar.
 - **Phone and laptop** for every option: the phone is the owner's iPhone 17 Pro, 402×874, the board's screen at 24,23
-  in its 450×920 frame (`.scratch/r30/mockups/iphone-17-pro.png`); the laptop the owner's MacBook Air, the 1710-wide
+  in its 450×920 frame (`design/devices/iphone-17-pro.png`); the laptop the owner's MacBook Air, the 1710-wide
   page (`macbook-air.png`, `safari-light.png`, `safari-dark.png`). The smaller 393×852 phone is a check, not a
   board (`testing.md`); the iPhone 17 Pro in Safari (`iphone-safari.png`, its floating bottom bar over the page) is
   drawn where a question depends on the browser's bars.
-- **Real parts:** `DESIGN.md`'s tokens copied in as CSS variables, Literata and Onest, the app's real 44px sizes, corners,
+- **Real parts:** `DESIGN.md`'s tokens copied in as CSS variables, Iowan Old Style and Instrument Sans, the app's real 44px sizes, corners,
   icons and honey. It must read as our app.
 - **Real content:** a real song, real chords, the exact English label each control will carry; checked in English
   only (owner, 2026-11-16). No lorem ipsum, no "Hymn 1", no internal names.

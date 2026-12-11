@@ -11,13 +11,11 @@ import { PARENTS, parentOf, type UpFrom } from './parents'
 const LAYOUTS = new Set(['__root__', '/shell', '/full-screen'])
 const PLACES = ['/shell/', '/shell/songs', '/shell/practice', '/shell/profile', '/shell/search']
 
-/** The router's every screen: each route but the root and the layouts. */
 const screensOf = (router: ReturnType<typeof testRouter>) =>
   Object.values(router.routesById as Record<string, AnyRoute>).filter(
     (route) => !LAYOUTS.has(route.id),
   )
 
-/** A route's params, each named after itself: enough to build a link to it. */
 const paramsOf = (route: AnyRoute): Record<string, string> =>
   Object.fromEntries(
     [...String(route.fullPath).matchAll(/\$(\w+)/g)].map(([, name]) => [name, `x-${name}`]),
@@ -26,7 +24,6 @@ const paramsOf = (route: AnyRoute): Record<string, string> =>
 type Learner = Omit<UpFrom, 'params' | 'search'>
 let learners: Learner[] = []
 beforeEach(() => {
-  // The stores read the pointer as they are made: jsdom has no matchMedia of its own.
   stubMatchMedia({ dark: false })
   learners = [true, false].flatMap((signedIn) =>
     [true, false].map((wide) => ({ context: testContext(), signedIn, wide })),
@@ -112,7 +109,6 @@ describe('parents', () => {
       to: '/songs/folders/$folderId',
       params: { folderId },
     })
-    // A built-in song stands in its collection's folder until the learner moves it.
     expect(await song('/shell/songs/$pieceId', 'lightly-row')).toMatchObject({
       to: '/songs/folders/$folderId',
     })

@@ -4,15 +4,12 @@ import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 import { menuOptions, pickMenu, pickerValue } from '@/shared/test/pickers'
 
-/** The run's Setup, open over it as it opens. */
 const setupSheet = () => screen.findByRole('dialog', { name: 'Setup' })
 
-/** Start in the Setup: the run plays, the Setup closed. */
 async function start(user: UserEvent) {
   await user.click(within(await setupSheet()).getByRole('button', { name: 'Start' }))
 }
 
-/** The run's floating Setup · Play · Tempo. */
 const transport = () => screen.getByRole('toolbar', { name: 'Setup, play and tempo' })
 
 describe('An exercise, a run of its own (the run boards)', () => {
@@ -25,7 +22,6 @@ describe('An exercise, a run of its own (the run boards)', () => {
     ).toBeInTheDocument()
     const sheet = screen.getByRole('region', { name: 'Sheet music' })
     expect(within(sheet).getByRole('button', { name: 'Bar 1: Dm' })).toBeInTheDocument()
-    // Its key's place in the round Next key walks from C, by fifths: C G D.
     expect(screen.getByRole('meter', { name: 'Key 3 of 12' })).toBeInTheDocument()
   })
 
@@ -68,7 +64,6 @@ describe('An exercise, a run of its own (the run boards)', () => {
       await screen.findByRole('heading', { level: 1, name: 'Five-finger position: G major' }),
     ).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Next key' })).not.toBeInTheDocument()
-    // No tempo carried over: the new key opens at the tempo it reached (its own in `tempos`).
     expect(router.state.location.search).not.toHaveProperty('tempo')
   })
 
@@ -116,7 +111,6 @@ describe('An exercise, a run of its own (the run boards)', () => {
     const { router } = await renderApp('/play/exercise/scale')
     const setup = await setupSheet()
     expect(pickerValue('Right hand starts on')).toBe('C4')
-    // Two octaves from C7 run past the top C: not offered.
     expect(await menuOptions(user, 'Right hand starts on')).not.toContain('C7')
     await pickMenu(user, 'Right hand starts on', 'C5')
     await waitFor(() => expect(router.state.location.search).toMatchObject({ rhOctave: 5 }))

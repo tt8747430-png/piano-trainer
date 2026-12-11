@@ -15,17 +15,11 @@ import type { ContentDraft, Unreadable } from '../model/use-content-draft'
 import type { DraftAsk } from '../model/use-draft-ask'
 import { VersionsDialog } from './VersionsDialog'
 
-/** The draft's acts a screen offers: what they act on, and what it says where they fail. */
 export type DraftActing = Pick<
   ContentDraft,
   'drafted' | 'saved' | 'publish' | 'discard' | 'versions' | 'restore'
 >
 
-/**
- * The dialogs a draft's acts open (ADR 0116, round 21), one implementation for the bar's menu and the
- * score editor's gear: Publish and Discard asked first, Versions to restore one; each says how it
- * went and, after discarding or restoring, the editor opens again on the item (`onReset`).
- */
 export function DraftDialogs({
   ask,
   draft,
@@ -41,7 +35,6 @@ export function DraftDialogs({
 }) {
   const { t } = useTranslation('editor')
   const { asked, setAsked, busy, setBusy } = ask
-  /** Runs what was asked, says how it went, and closes the dialog. */
   const run = async (
     act: () => Promise<NetResult<unknown> | Unreadable>,
     done: string,

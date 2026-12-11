@@ -31,27 +31,17 @@ import { SongSettingsWindow } from './SongSettingsWindow'
 import { SongPlace } from './SongPlace'
 import { YourPractice } from './YourPractice'
 
-/**
- * A song's page (R32-C; Apple Music's album page, MuseScore's score page): its bar (Back, the title
- * with ✎, which opens the score editor, ♡, Learned, More); the song (its cover, a tap changing it; who wrote it; one line of facts; what is said of it); its music (its sections, the
- * learner's practice, its chords and progressions); and its Details, every property a row edited
- * where it stands (Notion's). From a laptop's width the song is the left column and its music, then
- * its practice and Details, the right; a phone reads them in the same order. Play floats, the Player as it was
- * left, until the song has been played: then Continue from bar n and From the start stand under its facts.
- */
 export function PieceView({ piece }: { piece: Piece }) {
   const { t } = useTranslation(['piece', 'songs'])
   const { performance, headings, sections } = useSongLessons(piece)
   const { account } = useAccount()
   const locale = useLocale()
   const step = pieceStepId(piece.id)
-  // What the song says of itself is the learner's on an own song, an editor's on the app's original.
   const chart = isDegreePiece(piece) ? null : piece
   const own = chart && isOwnSongId(piece.id) ? { piece: chart, id: piece.id } : null
   const original =
     chart && !own && editsContent(account) && hasEditableOriginal(piece.id) ? chart : null
   const details = <SongDetails piece={piece} own={own} original={original} />
-  // The bars as written: the Player keeps its place by them.
   const writtenBars = performance.bars.reduce(
     (most, bar, i) => Math.max(most, (bar.written ?? i) + 1),
     0,
@@ -59,8 +49,6 @@ export function PieceView({ piece }: { piece: Piece }) {
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const settings = useSettingsWindow()
   return (
-    // One centred 880 column on a laptop, the bar on its edges (the SongLaptop board): the cover beside
-    // the song's name, facts and plays, then its chords, sections and details across the column.
     <div className="flex flex-col gap-1 pb-24 lg:mx-auto lg:w-full lg:max-w-[55rem] lg:**:data-[slot=screen-bar]:mx-0 lg:**:data-[slot=screen-bar]:px-0 lg:**:data-[slot=screen-bar]:pt-0">
       <PieceHeader
         entry={piece}
@@ -81,7 +69,6 @@ export function PieceView({ piece }: { piece: Piece }) {
           <PieceFirstPage piece={piece} />
           <div className="flex min-w-0 flex-col gap-4">
             <div className="flex flex-col gap-1">
-              {/* The title with Edit 8 after its words, a 44 glass circle with the icon in ink (the Song board's EDITB). */}
               <div className="flex items-center gap-2">
                 <p
                   aria-hidden
@@ -93,8 +80,6 @@ export function PieceView({ piece }: { piece: Piece }) {
                   variant="ghost"
                   size="icon"
                   className="shrink-0 glass text-foreground hover:bg-glass"
-                  // Title and credits, as the Song board's pencil: the editor opened on that page of
-                  // its gear, the one place they are typed; the score itself is the ···'s Edit score.
                   aria-label={t('piece:editCredits')}
                   title={t('piece:editCredits')}
                   render={
@@ -110,7 +95,6 @@ export function PieceView({ piece }: { piece: Piece }) {
               </div>
               <PieceByline piece={piece} />
             </div>
-            {/* Key · Time · Tempo, one row; the level, genre and language are its Details'. */}
             <PieceFactLine
               piece={piece}
               keyLink={(key) => <ScaleLink entry={piece}>{key}</ScaleLink>}
@@ -122,12 +106,9 @@ export function PieceView({ piece }: { piece: Piece }) {
         <PieceChords performance={performance}>
           <PieceProgressions piece={piece} />
         </PieceChords>
-        {/* Its sections under its chords, as the Song board's (a song of one section too: its page is the way in). */}
         {sections.length > 0 ? (
           <SectionRows piece={piece} headings={headings} sections={sections} pickup={pickup} />
         ) : null}
-        {/* Your practice and Details side by side on a wide screen (canvas, row 2); Details alone,
-              before any practice, takes the whole width. */}
         <div className="grid gap-6 xl:items-start xl:has-[>:nth-child(2)]:grid-cols-2">
           <YourPractice piece={piece} performance={performance} />
           {details}

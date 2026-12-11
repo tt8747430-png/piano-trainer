@@ -1,8 +1,3 @@
-// The drum kit (R29 SND): Virtuosity Drums (Versilian Studios and Karoryfer Samples, a jazz kit played
-// with sticks, CC0 1.0). Each piece's stroke is its microphones mixed to mono as the set's own kits
-// mix them (kick mic, snare mic, overheads, room), in two layers: `accent` its loudest velocity layer,
-// `normal` the one at 55 % of its layers. The kit has two toms: the mid tom is the high tom tuned three
-// semitones down. Run: node scripts/samples/drums.mjs <Virtuosity Drums folder>
 import { existsSync, readdirSync } from 'node:fs'
 import { join } from 'node:path'
 import { makeSet, sourceArgument } from './lib.mjs'
@@ -10,7 +5,6 @@ import { makeSet, sourceArgument } from './lib.mjs'
 const source = sourceArgument('node scripts/samples/drums.mjs <Virtuosity Drums folder>')
 const SAMPLES = join(source, 'Samples')
 
-/** Each microphone and how much of it the stroke has. */
 const MICS = [
   { mic: 'kickmic', weight: 1 },
   { mic: 'snaremic', weight: 0.8 },
@@ -18,7 +12,6 @@ const MICS = [
   { mic: 'room', weight: 0.5 },
 ]
 
-/** Each piece of the kit (`KitPiece`): its folder, its articulation, its length, its tuning. */
 const PIECES = {
   kick: { folder: 'kick', articulation: 'kick_snoff', seconds: 1.2 },
   snare: { folder: 'snare', articulation: 'snare_center', seconds: 1.2 },
@@ -34,7 +27,6 @@ const PIECES = {
   tomFloor: { folder: 'ltom', articulation: 'ltom_center', seconds: 1.5 },
 }
 
-/** The velocity layers an articulation has, from its overhead files' names. */
 function layersOf({ folder, articulation }) {
   const pattern = new RegExp(`^oh_${articulation}_vl(\\d+)(_rr1)?\\.flac$`)
   const layers = readdirSync(join(SAMPLES, 'oh', folder))
@@ -45,7 +37,6 @@ function layersOf({ folder, articulation }) {
   return Math.max(...layers)
 }
 
-/** A stroke's file on one microphone: the first round robin where it has them. */
 function fileOf(mic, { folder, articulation }, layer) {
   const robin = join(SAMPLES, mic, folder, `${mic}_${articulation}_vl${layer}_rr1.flac`)
   return existsSync(robin)

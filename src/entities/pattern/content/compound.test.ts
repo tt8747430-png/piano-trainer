@@ -6,14 +6,11 @@ import { patternNeed } from '../model/fit'
 import { METHOD_CODES, type PatternId } from '../model/types'
 import { METHODS } from './methods'
 
-// Called to Play's level 2 plays level 1's methods in 6/8 and 12/8: each figure
-// below is the book's, counted in 24ths of the dotted-quarter beat: an 8th 8, a 16th 4.
 const IN_24THS = TICKS_PER_BEAT / 24
 
 const NAMES = ['C', 'C#', 'D', 'Eb', 'E', 'F', 'F#', 'G', 'Ab', 'A', 'Bb', 'B']
 const keyName = (midi: number) => `${NAMES[midi % 12]}${Math.floor(midi / 12) - 1}`
 
-/** One bar of a minor chord, or a major one, in a compound meter. */
 const bar = (root: SpelledNote, meter: Meter, quality: 'min' | 'maj' = 'min'): Chart => {
   const beats = meter === '12/8' ? 4 : 2
   return {
@@ -27,7 +24,6 @@ const play = (pattern: PatternId, chart: Chart): Performance =>
     tonic: chart.key.tonic,
     pattern: BUILT_IN_PATTERNS.require(pattern).pattern,
   })
-/** A hand's notes as the book writes them: each onset, its keys lowest first, its length. */
 const hand = (performance: Performance, which: 'rh' | 'lh') => {
   const notes = performance.notes.filter((n) => n.hand === which)
   return [...new Set(notes.map((n) => n.startTick))]

@@ -6,7 +6,6 @@ import { syncLine } from '@/shared/lib/sync'
 import { GroupRow, SettingsGroup } from '@/shared/ui'
 import { SyncNowRow } from './SyncNowRow'
 
-/** The state's dot, as Software update's: grass when current, ochre at work, crimson when it failed. */
 const DOT = {
   idle: 'bg-learned',
   syncing: 'bg-paint-tile-yellow',
@@ -14,11 +13,6 @@ const DOT = {
   offline: 'bg-muted-foreground',
 } as const
 
-/**
- * The Account's Sync (ADR 0116, A15), its one home, a plain group of 48 rows as the board's (owner,
- * 2026-11-18, "refactor all the settings"): where it stands beside its dot with when it last got
- * through at the row's end, Changes pending, Sync now; what syncs behind the heading's ⓘ.
- */
 export function SyncGroup() {
   const { t } = useTranslation('settings')
   const locale = useLocale()
@@ -26,7 +20,6 @@ export function SyncGroup() {
   const now = useNow()
   const { status } = useSync()
   const state = online ? status.state : 'offline'
-  // When it last synced, as the account card says it: "2 min ago", then hours, then days.
   const last = syncLine({ ...status, state: 'idle', waiting: 0 }, now)
   const when =
     last.kind === 'synced'

@@ -16,12 +16,6 @@ import { FRESH } from './songs-fresh'
 const ROW =
   'card flex min-h-14 min-w-0 items-center gap-3 py-2 pr-3 pl-4 text-foreground transition-colors duration-200 ease-out hover:bg-muted'
 
-/**
- * What Songs' search found, on Songs itself (the Songs board's RESULTS; Apple Music's Library, Files:
- * the field filters where you stand, it opens no page): the songs as the library's cards, the folders
- * whose name holds the words, then "Search Explore for …", the same words in Explore. Nothing found
- * says so, with Clear search, and Explore still offered.
- */
 export function SongsFound({
   page,
   query,

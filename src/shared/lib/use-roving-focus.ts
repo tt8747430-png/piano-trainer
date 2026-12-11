@@ -1,13 +1,8 @@
 import { useEffect, useRef, type FocusEvent, type KeyboardEvent, type RefObject } from 'react'
 
-/**
- * What keeps its own arrows inside a row: a radio group (a segmented choice), a field, a slider. Its
- * buttons are one stop of their own, and the arrows pressed in it are its.
- */
 const OWN_ARROWS =
   '[role=radiogroup], input, textarea, select, [role=slider], [contenteditable=true]'
 
-/** The keys of a row the focus moves along: its buttons that can be pressed, outside an inner group. */
 const keysOf = (row: HTMLElement): HTMLElement[] =>
   [...row.querySelectorAll<HTMLElement>('button')].filter((key) => {
     const own = key.closest(OWN_ARROWS)
@@ -18,7 +13,6 @@ const keysOf = (row: HTMLElement): HTMLElement[] =>
     )
   })
 
-/** The key a row's one stop starts at: the one last focused, else one pressed or current, else the first. */
 function stopOf(row: HTMLElement, last: HTMLElement | null): HTMLElement | undefined {
   const keys = keysOf(row)
   if (last && keys.includes(last)) return last
@@ -30,13 +24,6 @@ function stopOf(row: HTMLElement, last: HTMLElement | null): HTMLElement | undef
   )
 }
 
-/**
- * A row of keys as one stop of the Tab key (ADR 0114, WAI-ARIA's toolbar): the key last focused takes
- * the stop (else the one pressed, else the first), ← → move along the keys, past a greyed one, Home and
- * End to its ends (↑ ↓ too, a row standing upright: `vertical`). Its handlers go on the row; keys
- * coming and going, greyed or not, keep one stop. A radio group or a field inside it keeps its own
- * stop and its own arrows.
- */
 export function useRovingFocus(row: RefObject<HTMLElement | null>, vertical = false) {
   const last = useRef<HTMLElement | null>(null)
   useEffect(() => {
@@ -84,7 +71,6 @@ export function useRovingFocus(row: RefObject<HTMLElement | null>, vertical = fa
       End: keys.length - 1,
     }[event.key]
     if (to === undefined) return
-    // The editor's caret keys wait: the arrows are the row's while it has the focus.
     event.preventDefault()
     keys[to]?.focus()
   }

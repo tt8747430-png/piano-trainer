@@ -5,7 +5,6 @@ import { ROUTINE_PARTS, scaleRoutine } from './routine'
 
 describe('scaleRoutine', () => {
   const routine = scaleRoutine({ root: note('G'), kind: 'major' })
-  // Two octaves up and back are 29 8ths: four bars a part.
   const starts = [0, 4, 8, 12, 16].map((bar) => bar * BAR)
   const partOf = (tick: number) => starts.filter((start) => start <= tick).length - 1
   const inPart = (part: number) => routine.notes.filter((n) => partOf(n.startTick) === part)

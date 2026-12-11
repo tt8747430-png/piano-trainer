@@ -1,10 +1,6 @@
 import type { LocalText } from '@/shared/i18n'
 import type { HanonNumber } from '@/shared/lib/exercise'
 
-/**
- * What each of Hanon's Nos. 1 to 20 works, as the book says it (The Virtuoso Pianist, 1873): the
- * stretch or the fingers it singles out.
- */
 export const HANON_TRAINS: Readonly<Record<HanonNumber, LocalText>> = {
   1: {
     en: 'The stretch from 5 to 4: the left hand going up, the right coming down',

@@ -12,10 +12,6 @@ import { fingeringsOf, isInversion, spellChord } from '@/shared/lib/music'
 import { Dropdown, InversionChoice, Labelled, Segmented } from '@/shared/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
-/**
- * How an exercise's line goes, where its rule takes it: Hanon's number (each with what it works), the
- * fingering, an inversion, octaves, a sequence's figure, close or drop 2, the chord tone it starts on.
- */
 export function ExerciseWayFields({
   exercise: { fields },
   choice,
@@ -70,7 +66,6 @@ export function ExerciseWayFields({
       ) : null}
       {fields.inversion ? (
         <InversionChoice
-          // The chord's notes where it is chosen; else as many as the inversions the rule allows.
           notes={
             fields.quality
               ? spellChord(choice.root, choice.quality).length
@@ -83,7 +78,6 @@ export function ExerciseWayFields({
         />
       ) : null}
       {fields.octaves && fields.octaves.length > 1 ? (
-        // Bare numbers: the name on screen says what they count.
         <Labelled label={t('exercise.octaves')}>
           <Segmented
             label={t('exercise.octaves')}

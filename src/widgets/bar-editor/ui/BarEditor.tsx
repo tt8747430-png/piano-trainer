@@ -15,7 +15,6 @@ import { cn, useSortableList } from '@/shared/lib'
 import { BAR_ICONS } from '../model/bar-icons'
 import { ActionRow, DragHandle, SettingsGroup } from '@/shared/ui'
 
-/** The round mark at a row's start: a red − takes the act off, a green + puts it on (iOS's edit list). */
 function EditMark({
   kind,
   label,
@@ -52,12 +51,6 @@ function EditMark({
   )
 }
 
-/**
- * An act's face, the row's middle (owner, 2026-11-17: "make the toolbar icons not just text"; the
- * board's TBROW): the glyph it wears in the toolbar on a 36 sand tile, then its name, so the list
- * reads as the bar above it. An act that cannot be added while every slot is used dims its tile and
- * quiets its name, which stays readable.
- */
 function ActFace({ act, label, muted = false }: { act: BarAct; label: string; muted?: boolean }) {
   const Icon = BAR_ICONS[act]
   return (
@@ -78,7 +71,6 @@ function ActFace({ act, label, muted = false }: { act: BarAct; label: string; mu
   )
 }
 
-/** An act on the bar: its − at the start, its name, its handle at the end to drag it in order. */
 function OnRow({
   act,
   label,
@@ -116,12 +108,6 @@ function OnRow({
   )
 }
 
-/**
- * The bar editor (R29 B10; the canvas's Selection toolbar, iOS's edit list): the acts on the bar as
- * rows, each its red − at the start (the last kept where the bar needs one) and its handle at the
- * end, dragged to reorder; under them Available, every act not on the bar with its green +, or
- * saying the bar is full; Restore defaults on its own. Every mark is its own 44px target.
- */
 export function BarEditor({
   surface,
   bar,
@@ -130,9 +116,7 @@ export function BarEditor({
 }: {
   surface: BarSurface
   bar: readonly BarAct[]
-  /** The bar's name: what a screen reader calls the rows. */
   label: string
-  /** A new arrangement; null for the defaults. */
   onChange: (acts: readonly BarAct[] | null) => void
 }) {
   const { t } = useTranslation('settings')
@@ -144,7 +128,6 @@ export function BarEditor({
     <div data-setting={`bars.${surface}`} className="flex flex-col gap-4">
       <DndContext {...sortable.dnd} modifiers={[restrictToVerticalAxis]}>
         <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
-          {/* A card of rows; in the laptop's Settings dialog, rows on the pane. */}
           <ul aria-label={label} data-slot="settings-card" className="card overflow-hidden">
             {sortable.items.map((act) => (
               <OnRow
@@ -200,14 +183,8 @@ export function BarEditor({
   )
 }
 
-/** The acts that lose something, drawn in crimson on a selection's bar, glyph and word alike. */
 const LOSSES: ReadonlySet<BarAct> = new Set(['archive', 'delete'])
 
-/**
- * The toolbar as a selection shows it (the board's TBPREVIEW): a pill across the column, as the bar
- * spans the screen, with the count and the bar's acts in their order, each its glyph over its 12
- * word (the board's SELACT), the losses in crimson.
- */
 export function BarPreview({ bar }: { bar: readonly BarAct[] }) {
   const { t } = useTranslation('settings')
   return (

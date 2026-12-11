@@ -11,10 +11,6 @@ import {
   type OwnLessonsStore,
 } from '@/entities/own-lessons'
 
-/**
- * Duplicate: the lesson whole under a new id and the name given, just after it. Hands back the copy's
- * id; null where the lesson is gone, the name is not kept or the most are kept.
- */
 export function duplicateOwnLesson(
   store: OwnLessonsStore,
   id: OwnLessonId,
@@ -33,7 +29,6 @@ export function duplicateOwnLesson(
   return copy.id
 }
 
-/** Duplicate: the course whole (its lessons by the same reference) under the name given, after it. */
 export function duplicateOwnCourse(
   store: OwnLessonsStore,
   id: OwnCourseId,

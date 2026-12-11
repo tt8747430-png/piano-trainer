@@ -6,10 +6,6 @@ import { Button } from '@/shared/ui/primitives/button'
 import { ProgressBar } from '@/shared/ui'
 import { RunResults, TimeLeft, TrainerBoard } from '@/widgets/trainer-board'
 
-/**
- * A run of a trainer: its tally (Round 3 of 10 · 2 right · 1 wrong · Run 2, the time left ringed
- * beside it), how far the run has come, the board, and the results once it is over.
- */
 export function TrainerRunView({
   asks,
   rounds,
@@ -19,7 +15,6 @@ export function TrainerRunView({
 }: {
   asks: Asks
   rounds: number
-  /** Each round's time limit in seconds; none, no limit. */
   limit?: number | undefined
   runKey: RunKey
   onDone: () => void
@@ -39,7 +34,6 @@ export function TrainerRunView({
   }
   const { answered } = trainer.run
   const right = answered.filter((round) => round.correct).length
-  // A run of cards is turned over, never right or wrong: its tally is its round alone.
   const scored = answered.length === 0 || !answered.every((round) => isCard(round.question))
   const tally = [
     rounds > 0
@@ -68,7 +62,6 @@ export function TrainerRunView({
           </Button>
         ) : null}
       </div>
-      {/* How far the run is: the rounds answered of its rounds; a run until stopped has no end to show. */}
       {rounds > 0 ? (
         <ProgressBar
           done={trainer.run.answered.length}

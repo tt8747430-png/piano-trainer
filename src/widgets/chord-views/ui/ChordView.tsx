@@ -1,13 +1,7 @@
 import type { ScoreHeader } from '@/entities/piece'
 import { useMemo } from 'react'
-import type { DiagramsMode, MusicView, TextSize } from '@/entities/settings'
-import {
-  beatGroupFrom,
-  playedBeatCells,
-  useBeat,
-  type BarRange,
-  type Practice,
-} from '@/features/practice'
+import type { MusicView, TextSize } from '@/entities/settings'
+import { beatGroupFrom, playedBeatCells, useBeat, type BarRange } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import { beatSpan } from '../model/beat-span'
@@ -16,57 +10,48 @@ import { ChordDiagrams } from './ChordDiagrams'
 import { ChordsOverLyrics } from './ChordsOverLyrics'
 import { GridView } from './GridView'
 
-/**
- * The Player's music as one of its chord views (ADR 0108), shown only for music with chord symbols
- * (ADR 0108): Chords over lyrics, Diagrams (in its mode, ADR 0108) or the Grid, each following the
- * cursor a beat at a time (`useBeat`: Listen's clock while it plays, else the beat the cursor stands
- * on) and taking it to the beat tapped, the beat group there or the next (`jumpToBeatGroup`, which
- * sounds it while nothing plays). A chord tapped anywhere, a chip, a diagram, a card, a beat, takes
- * it there too (ADR 0108), each view sliding or scrolling to it; a chord's sheet is the song page's
- * and Song information's, its diagram a laptop's on a chip hovered.
- */
 export function ChordView({
   view,
   title,
   credits,
   performance,
   headings,
-  practice,
+  beatGroup,
+  clock,
+  playing,
+  onJump,
   loop,
   onLoopChange,
   words,
-  mode,
+  diagramsStrip,
+  lyricsStrip,
   pinned,
   textSize,
 }: {
   view: Exclude<MusicView, 'sheet'>
   title: string
-  /** Printed under the title, as the sheet prints it (ADR 0114). */
   credits?: ScoreHeader | undefined
   performance: Performance
-  /** Each section's name, by section; none for music of one section. */
   headings: readonly string[]
-  practice: Pick<Practice, 'state' | 'clock' | 'jumpToBeatGroup'>
+  beatGroup: number
+  clock: (() => Tick | null) | null
+  playing: boolean
+  onJump: (beatGroup: number) => void
   loop: BarRange | null
-  /** The loop dragged by a grip to other bars. */
   onLoopChange: (loop: BarRange) => void
-  /** The View's Lyrics: the Diagrams view's line sung, the Grid's words under its beats. */
   words: boolean
-  /** How Diagrams shows the chords: the one sounding and the next, or the song's all at once. */
-  mode: DiagramsMode
-  /** Chords over lyrics' chord diagrams pinned under its strip (ADR 0108). */
+  diagramsStrip: boolean
+  lyricsStrip: boolean
   pinned: boolean
-  /** Chords over lyrics' words and chords, as a percent of their own size. */
   textSize: TextSize
 }) {
-  const beat = useBeat(performance, practice)
+  const beat = useBeat(performance, beatGroup, clock)
   const bars = useMemo(() => playedBeatCells(performance), [performance])
   const span = beatSpan(performance, bars, beat)
   const go = (at: Tick) => {
     const group = beatGroupFrom(performance, at)
-    if (group !== null) practice.jumpToBeatGroup(group)
+    if (group !== null) onJump(group)
   }
-  // A chord by its symbol: where it next starts from the beat sounding, else where it first does.
   const goToChord = (symbol: string) => {
     const chord = chordNear(performance, symbol, span.played.from)
     const at = chord === null ? undefined : performance.chords[chord]?.startTick
@@ -80,8 +65,7 @@ export function ChordView({
       headings={headings}
       beat={beat}
       loop={loop}
-      words={words}
-      playing={practice.state.playing}
+      playing={playing}
       onBeat={go}
       onLoop={onLoopChange}
     />
@@ -95,9 +79,10 @@ export function ChordView({
       beat={beat}
       written={span.written}
       loop={loop}
+      strip={lyricsStrip}
       pinned={pinned}
       textSize={textSize}
-      playing={practice.state.playing}
+      playing={playing}
       onGo={go}
       onLoop={onLoopChange}
       onSymbol={goToChord}
@@ -112,7 +97,7 @@ export function ChordView({
       span={span}
       loop={loop}
       words={words}
-      mode={mode}
+      strip={diagramsStrip}
       onGo={go}
       onLoop={onLoopChange}
     />

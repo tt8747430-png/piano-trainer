@@ -36,12 +36,10 @@ function renderActions(path = '/') {
 
 const host = () => document.querySelector('[data-slot=floating-host]')
 
-/** A finger's tap, which folds the actions where a mouse's click does not. */
 const tap = (target: Element) =>
   fireEvent(target, new PointerEvent('click', { bubbles: true, pointerType: 'touch' }))
 
 describe('FloatingHost', () => {
-  // The actions laid out 56px tall and 124px wide; the page keeps a gap of 12px clear of them.
   beforeEach(() => stubResizeObserver({ height: 56, width: 124 }))
 
   it('tells the page the room its actions take, a gap included, at the foot or at the side', async () => {
@@ -144,7 +142,6 @@ describe('SpeedDial', () => {
     expect(more).toHaveClass('size-12', 'bg-raised', 'elevation-float')
     await user.click(more)
     expect(more).toHaveAttribute('aria-expanded', 'true')
-    // Names are chips in sight even where the floating buttons say no names.
     expect(screen.getByRole('button', { name: 'Print' })).toHaveTextContent('Print')
     expect(screen.getByText('Share')).not.toHaveClass('sr-only')
   })

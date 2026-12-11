@@ -1,4 +1,3 @@
-import { Maximize2, ZoomIn, ZoomOut } from 'lucide-react'
 import {
   use,
   useCallback,
@@ -15,23 +14,22 @@ import {
   panBy,
   reveal,
   useElementSize,
+  useLatestCallback,
   zoomAt,
-  ZOOM_STEP,
+  zoomEnds,
+  zoomStop,
   type CanvasView,
 } from '@/shared/lib'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { RevealContext, type Revealed } from './canvas-reveal'
-import { Button } from './primitives/button'
 import { SheetPill } from './SheetPill'
+import { CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
 
-/** How far a press moves before it is a drag of the canvas, not a click on what it holds. */
 const DRAG_START = 6
-/** How much a wheel's pixel of travel with Ctrl zooms: a notch of 100 a sixth of an octave, as MuseScore's. */
 const WHEEL_ZOOM = Math.log(2) / 6 / 100
-/** How long after the last move the pages are drawn again sharp at their zoom. */
 const SETTLE_MS = 160
 
-/** The tallest line on the pages (`data-slot="sheet-line"`), at their size: a fit keeps one whole in sight. */
 function tallestLine(pages: HTMLElement | null): number | undefined {
   let tallest = 0
   for (const line of pages?.querySelectorAll<HTMLElement>('[data-slot="sheet-line"]') ?? [])
@@ -39,28 +37,12 @@ function tallestLine(pages: HTMLElement | null): number | undefined {
   return tallest > 0 ? tallest : undefined
 }
 
-/**
- * Pages floating on a canvas (ADR 0096), as a notation app's page view: drawn at their print size,
- * moved by a drag (a click or a double click on them still reaches them), zoomed by a pinch, by Ctrl
- * or ⌘ with the wheel, or by its buttons; opened with a page's width fitted to the screen, in the room
- * what floats over its right edge leaves (`covered`: the editor's palette beside the pages), and no
- * larger than shows a whole line in the screen's height (a phone on its side). What is brought into
- * sight (the caret's line, the playhead's) comes clear of what floats over it, and stays in sight as
- * the pages are fitted again. A grip (`data-grip`: a note's, the loop's) drags itself, not the canvas.
- * The zoom's buttons stand in the sheet's one pill (`SheetPill`, R34, Songscription's) after the
- * sheet's own tools (`SheetToolsContext`: the layout), always in sight at the canvas's foot, at its
- * right, clear of what floats over it (R31-E): never appearing under a finger (ADR 0115).
- */
 export function PageCanvas({
   column,
   covered,
   children,
 }: {
   column: number
-  /**
-   * What floats over the canvas without moving with it (ADR 0115): over its right edge (the editor's
-   * palette beside the pages) and its foot (the dock), in CSS px.
-   */
   covered?: { readonly right?: number; readonly bottom?: number } | undefined
   children: ReactNode
 }) {
@@ -73,12 +55,11 @@ export function PageCanvas({
   const bottom = covered?.bottom ?? 0
   const view = useRef<CanvasView>({ x: 0, y: 0, zoom: 1 })
   const [zoom, setZoom] = useState(1)
-  // Fitted until the learner moves or zooms it; fitted again when the screen or the pages change.
+  const [fitted, setFitted] = useState(1)
   const moved = useRef(false)
   const tools = use(SheetToolsContext)
+  const host = use(CanvasZoomHost)
 
-  // While the canvas moves, its pages are one layer the browser only slides and stretches; once it
-  // settles they are drawn again at the zoom, so the music is sharp however close it is read.
   const settle = useRef(0)
   useEffect(() => () => window.clearTimeout(settle.current), [])
   const show = useCallback((next: CanvasView) => {
@@ -95,7 +76,6 @@ export function PageCanvas({
     setZoom(next.zoom)
   }, [])
 
-  /** Moves the least that brings what is shown into sight, clear of what floats over the canvas. */
   const bring = useCallback(
     (target: Revealed) => {
       const pages = content.current
@@ -118,7 +98,6 @@ export function PageCanvas({
     },
     [show, screen.width, screen.height, right, bottom],
   )
-  // The line last brought into sight: it stays in sight as the pages are fitted again.
   const revealed = useRef<Element | null>(null)
   const revealElement = useCallback(
     (target: Revealed) => {
@@ -130,10 +109,9 @@ export function PageCanvas({
 
   const fit = useCallback(() => {
     if (screen.width <= 0 || sheet.width <= 0) return
-    show(fitWidth(sheet, column, screen, { right, line: tallestLine(content.current) }))
-    // Fitted again (the screen turned, the pages engraved), the caret's line or the playhead's stays
-    // in sight; before one is, the first line is: the music, not a page's margin and title, on a short
-    // screen.
+    const whole = fitWidth(sheet, column, screen, { right, line: tallestLine(content.current) })
+    setFitted(whole.zoom)
+    show(whole)
     const line = revealed.current?.isConnected
       ? revealed.current
       : content.current?.querySelector('[data-slot="sheet-line"]')
@@ -154,8 +132,45 @@ export function PageCanvas({
     )
   }
 
-  // The wheel moves the canvas, and with Ctrl or ⌘ (a trackpad's pinch says Ctrl) zooms it at the
-  // pointer: a listener of its own, so it can keep the page from scrolling.
+  const ratio = zoom / fitted
+  const { least, most } = zoomEnds(ratio)
+  const zoomStep = useLatestCallback((direction: 1 | -1) =>
+    zoomBy((zoomStop(view.current.zoom / fitted, direction) * fitted) / view.current.zoom),
+  )
+  const toActual = useLatestCallback(() => {
+    moved.current = false
+    fit()
+  })
+  useShortcuts(
+    t('sheet.canvas.keys'),
+    [
+      {
+        label: t('sheet.canvas.zoomIn'),
+        combo: { code: 'Equal', mod: true },
+        repeat: true,
+        run: () => (most ? undefined : zoomStep(1)),
+      },
+      {
+        label: t('sheet.canvas.zoomOut'),
+        combo: { code: 'Minus', mod: true },
+        repeat: true,
+        run: () => (least ? undefined : zoomStep(-1)),
+      },
+      { label: t('sheet.canvas.actual'), combo: { code: 'Digit0', mod: true }, run: toActual },
+    ],
+    { scope: 'view' },
+  )
+  useEffect(() => {
+    host?.({
+      percent: Math.round(ratio * 100),
+      least,
+      most,
+      zoomIn: () => zoomStep(1),
+      zoomOut: () => zoomStep(-1),
+      actual: toActual,
+    })
+  }, [host, ratio, least, most, zoomStep, toActual])
+  useEffect(() => (host ? () => host(null) : undefined), [host])
   useEffect(() => {
     const element = viewport.current
     if (!element) return
@@ -179,27 +194,22 @@ export function PageCanvas({
     return () => element.removeEventListener('wheel', onWheel)
   }, [show])
 
-  // The pointers down on the canvas, where each was last; a drag once one has moved far enough.
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const dragging = useRef(false)
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
-    // A grip (a note's, the loop's) drags itself. Not its pointer capture: a touch is captured by
-    // whatever it lands on, so every touch would be a grip's.
     const target = event.target
     if (!(target instanceof Element)) return
-    // The pill's buttons are their own: a press on them never drags the pages.
     if (target.closest('[data-slot="sheet-pill"]')) return
     if (event.button !== 0 || target.closest('[data-grip]')) return
+    if (event.pointerType === 'mouse' && target.closest('[data-choose-at]')) return
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
     const last = pointers.current.get(event.pointerId)
-    // A move what it is over claimed (bars chosen by a held finger) does not pan.
     if (!last || event.defaultPrevented) return
     const now = { x: event.clientX, y: event.clientY }
     const [first, second] = [...pointers.current.entries()]
     if (first && second) {
-      // Two fingers: the canvas zoomed by how far apart they go, about the point between them.
       const [[a, at], [, bt]] = [first, second]
       const other = event.pointerId === a ? bt : at
       const before = Math.hypot(last.x - other.x, last.y - other.y)
@@ -222,7 +232,6 @@ export function PageCanvas({
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
     pointers.current.delete(event.pointerId)
     if (pointers.current.size > 0 || !dragging.current) return
-    // The click a drag ends with is the drag's, not a click on what it was over.
     const swallow = (click: MouseEvent) => {
       click.stopPropagation()
       click.preventDefault()
@@ -247,42 +256,7 @@ export function PageCanvas({
       <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
         <RevealContext value={revealElement}>{children}</RevealContext>
       </div>
-      <SheetPill covered={covered}>
-        {tools}
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t('sheet.canvas.zoomOut')}
-          title={t('sheet.canvas.zoomOut')}
-          onClick={() => zoomBy(1 / ZOOM_STEP)}
-        >
-          <ZoomOut aria-hidden />
-        </Button>
-        <span className="min-w-12 text-center text-sm tabular-nums" aria-live="polite">
-          {t('sheet.canvas.zoom', { percent: Math.round(zoom * 100) })}
-        </span>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t('sheet.canvas.zoomIn')}
-          title={t('sheet.canvas.zoomIn')}
-          onClick={() => zoomBy(ZOOM_STEP)}
-        >
-          <ZoomIn aria-hidden />
-        </Button>
-        <Button
-          variant="ghost"
-          size="icon"
-          aria-label={t('sheet.canvas.fit')}
-          title={t('sheet.canvas.fit')}
-          onClick={() => {
-            moved.current = false
-            fit()
-          }}
-        >
-          <Maximize2 aria-hidden />
-        </Button>
-      </SheetPill>
+      {tools ? <SheetPill covered={covered}>{tools}</SheetPill> : null}
     </div>
   )
 }

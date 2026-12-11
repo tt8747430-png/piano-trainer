@@ -1,30 +1,25 @@
-// A page is shot only once it has fully loaded (the owner, 2026-11-05: "don't make screenshots before the page
-// is fully load anymore"). Every capture script, the app's and a reference site's, waits on this before a
-// screenshot: the load event, the network quiet, the fonts ready, every image decoded, no busy region or
-// spinner left, and the layout still for two frames running. A part that never settles is reported, never
-// shot past in silence.
-
-/** What still shows a page at work: a busy region, a spinner, a skeleton or a loading line. */
 const BUSY =
-  '[aria-busy="true"], [role="progressbar"]:not([aria-valuenow]), [data-slot="score-skeleton"], [class*="skeleton" i], [class*="spinner" i], [class*="loading" i]:not(html):not(body)'
+  '[aria-busy="true"], [role="progressbar"]:not([aria-valuenow]), [data-slot="score-skeleton"], [class*="skeleton" i], [class*="animate-pulse"], [class*="animate-spin"], [class*="spinner" i], [class*="loading" i]:not(html):not(body)'
 
-/**
- * Waits until the page has fully loaded. Returns the parts that did not settle within `timeout` (empty when
- * all did), so the caller can report them instead of shooting a half-drawn page.
- */
 export async function settle(page, { timeout = 30000 } = {}) {
   const late = []
   const step = (name, wait) => wait.catch(() => late.push(name))
   await step('load', page.waitForLoadState('load', { timeout }))
-  await step('network', page.waitForLoadState('networkidle', { timeout }))
-  await step('fonts', page.evaluate(() => document.fonts.ready.then(() => true)))
-  await step(
-    'images',
-    page.waitForFunction(
-      () => [...document.images].every((image) => image.complete && (image.naturalWidth > 0 || !image.src)),
-      null,
-      { timeout },
+  await Promise.all([
+    step('network', page.waitForLoadState('networkidle', { timeout })),
+    step('fonts', page.evaluate(() => document.fonts.ready.then(() => true))),
+    step(
+      'images',
+      page.waitForFunction(
+        () => [...document.images].every((image) => image.complete && (image.naturalWidth > 0 || !image.src)),
+        null,
+        { timeout },
+      ),
     ),
+  ])
+  await step(
+    'content',
+    page.waitForFunction(() => document.body && document.body.innerText.trim().length > 0, null, { timeout }),
   )
   await step(
     'busy',
@@ -32,9 +27,6 @@ export async function settle(page, { timeout = 30000 } = {}) {
       (selector) =>
         [...document.querySelectorAll(selector)].every((element) => {
           const box = element.getBoundingClientRect()
-          // Out of sight is not at work: a score's lazy pages stay skeletons until scrolled to (A34),
-          // and a scrolled shot settles again when it brings them in.
-          // Out of sight: past the window or scrolled away inside its nearest scroller (a lazy page waits there).
           let clip = { top: 0, bottom: innerHeight, left: 0, right: innerWidth }
           for (let up = element.parentElement; up; up = up.parentElement) {
             const style = getComputedStyle(up)
@@ -44,22 +36,25 @@ export async function settle(page, { timeout = 30000 } = {}) {
             }
           }
           const away = box.bottom <= clip.top || box.top >= clip.bottom || box.right <= clip.left || box.left >= clip.right
-          return away || box.width === 0 || box.height === 0 || getComputedStyle(element).visibility === 'hidden'
+          if (away || box.width === 0 || box.height === 0 || getComputedStyle(element).visibility === 'hidden') return true
+          const x = (Math.max(box.left, clip.left) + Math.min(box.right, clip.right)) / 2
+          const y = (Math.max(box.top, clip.top) + Math.min(box.bottom, clip.bottom)) / 2
+          const top = document.elementFromPoint(x, y)
+          return top !== null && !element.contains(top) && !top.contains(element)
         }),
       BUSY,
       { timeout },
     ),
   )
-  // The layout still: the document's size and the first screenful unchanged across two frames.
   await step(
     'layout',
     page.waitForFunction(
-      () =>
-        new Promise((resolve) => {
-          const size = () => `${document.documentElement.scrollWidth}x${document.documentElement.scrollHeight}`
-          const before = size()
-          requestAnimationFrame(() => requestAnimationFrame(() => resolve(size() === before)))
-        }),
+      () => {
+        const now = `${document.documentElement.scrollWidth}x${document.documentElement.scrollHeight}x${document.getElementsByTagName('*').length}`
+        const still = window.__settleLast === now
+        window.__settleLast = now
+        return still
+      },
       null,
       { timeout, polling: 250 },
     ),
@@ -67,12 +62,6 @@ export async function settle(page, { timeout = 30000 } = {}) {
   return late
 }
 
-/**
- * What only greets or interrupts, never what a shot is of (the owner, 2026-11-05: "never make unintended images of
- * such things as this sign in popups or tours, only when you explicitly need this"): the app's welcome, a sign-in or
- * sign-up prompt, a product tour, a cookie or newsletter banner. Each is dismissed by its own way out, the gentlest
- * first (skip, not now, close), never by signing in or agreeing to more than the essentials.
- */
 const WAYS_OUT = [
   /^skip( the)? tour$/i,
   /^skip$/i,
@@ -90,15 +79,9 @@ const WAYS_OUT = [
   /^закрыть$/i,
   /^dismiss$/i,
 ]
-/** Where such things sit: a dialog, a banner, a tour's popover, a fixed layer over the page. */
 const INTERRUPTIONS =
   '[role="dialog"], [role="alertdialog"], [aria-modal="true"], [class*="tour" i], [class*="cookie" i], [class*="consent" i], [class*="banner" i], [class*="onboard" i], [id*="cookie" i], [id*="consent" i]'
 
-/**
- * Clears every greeting and interruption on the page, unless `ONBOARDING=1` asks to keep them (a check of the
- * welcome or a tour itself). Returns what it dismissed, so the caller can say so; a layer it could not dismiss is
- * left for the caller to report.
- */
 export async function clearOnboarding(page, { rounds = 6 } = {}) {
   if (process.env.ONBOARDING === '1') return []
   const dismissed = []
@@ -110,7 +93,9 @@ export async function clearOnboarding(page, { rounds = 6 } = {}) {
           const box = element.getBoundingClientRect()
           return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden'
         }
-        const layers = [...document.querySelectorAll(selector)].filter(visible)
+        const own = (element) =>
+          /^(settings|настройки)$/i.test((element.getAttribute('aria-label') || element.querySelector('h1, h2')?.textContent || '').trim())
+        const layers = [...document.querySelectorAll(selector)].filter((layer) => visible(layer) && !own(layer))
         for (const regex of regexes)
           for (const layer of layers)
             for (const control of layer.querySelectorAll('button, [role="button"], a')) {
@@ -130,11 +115,10 @@ export async function clearOnboarding(page, { rounds = 6 } = {}) {
     await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
     dismissed.push(way)
   }
-  // Escape only for a layer still open that offered no way out: with nothing over the screen, Escape is the
-  // screen's own key, and the Player closes on it.
   const open = await page.evaluate(
     (selector) =>
       [...document.querySelectorAll(selector)].some((element) => {
+        if (/^(settings|настройки)$/i.test((element.getAttribute('aria-label') || element.querySelector('h1, h2')?.textContent || '').trim())) return false
         const box = element.getBoundingClientRect()
         return box.width > 0 && box.height > 0 && getComputedStyle(element).visibility !== 'hidden'
       }),

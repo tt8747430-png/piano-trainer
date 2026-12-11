@@ -3,8 +3,6 @@ import { execFileSync } from 'node:child_process'
 import { readFileSync } from 'node:fs'
 import { config, NOT_DEPLOYED } from './vercel'
 
-// Vercel's build reads the `config` export (`default`, else `config`). Our sources use only
-// path-to-regexp's regular-expression groups, so they read the same as a RegExp over the path.
 const matches = (source: string, path: string) => new RegExp(`^${source}$`).test(path)
 
 const servesTheApp = (path: string) =>
@@ -64,7 +62,6 @@ describe('the Vercel config', () => {
       .split('\n')
       .map((line) => line.trim())
       .filter((line) => line !== '' && !line.startsWith('#'))
-      // Each anchored to the repo root, so a folder of the same name inside src stays.
       .map((line) => line.replace(/^\//, ''))
     expect(ignored.toSorted()).toEqual([...NOT_DEPLOYED].toSorted())
   })
@@ -73,7 +70,6 @@ describe('the Vercel config', () => {
     const command = config.ignoreCommand ?? ''
     expect(command).toContain('VERCEL_GIT_PREVIOUS_SHA')
     for (const path of NOT_DEPLOYED) expect(command).toContain(`':(exclude)${path}'`)
-    // The command as Vercel's shell runs it, between two trees: exit 0 skips the build.
     const runs = (changed: string) =>
       (() => {
         try {
@@ -81,7 +77,7 @@ describe('the Vercel config', () => {
             '-c',
             `set -e
             dir=$(mktemp -d) && cd "$dir" && git init -q && git config user.email t@t && git config user.name t
-            mkdir -p piano-data .scratch docs src && for f in piano-data/a .scratch/a docs/a CLAUDE.md src/a; do echo a > $f; done && git add . && git commit -qm one
+            mkdir -p piano-data design src && for f in piano-data/a design/a CLAUDE.md src/a; do echo a > $f; done && git add . && git commit -qm one
             echo b > ${changed} && git add . && git commit -qm two
             export VERCEL_GIT_PREVIOUS_SHA=$(git rev-parse HEAD^)
             ${command}`,
@@ -91,7 +87,7 @@ describe('the Vercel config', () => {
           return 'built'
         }
       })()
-    for (const path of ['piano-data/a', '.scratch/a', 'docs/a', 'CLAUDE.md'])
+    for (const path of ['piano-data/a', 'design/a', 'CLAUDE.md'])
       expect(runs(path), path).toBe('skipped')
     expect(runs('src/a')).toBe('built')
   })

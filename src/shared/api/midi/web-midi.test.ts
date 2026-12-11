@@ -1,5 +1,4 @@
 import { describe, expect, it, vi } from 'vitest'
-import { midi as midiKey } from '@/shared/lib/music'
 import type { MidiStatus, NoteEvent, PedalEvent } from './types'
 import { createWebMidi, hasWebMidi } from './web-midi'
 
@@ -11,13 +10,11 @@ class FakeInput {
     readonly id: string,
     readonly name: string | null,
   ) {}
-  /** A message as the browser hands it on: its bytes, and when it came on the page's clock. */
   send(data: number[], timeStamp = 0) {
     this.onmidimessage?.({ data: Uint8Array.from(data), timeStamp })
   }
 }
 
-/** A keyboard's speaker: what it is sent, with when. */
 class FakeOutput {
   manufacturer: string | null = null
   state: 'connected' | 'disconnected' = 'connected'
@@ -49,7 +46,6 @@ class FakeAccess {
     this.inputs.delete(input.id)
     this.onstatechange?.()
   }
-  /** Unplugged, as Chrome may report it: still in the map, its state disconnected. */
   disconnect(input: FakeInput) {
     input.state = 'disconnected'
     this.onstatechange?.()
@@ -82,25 +78,6 @@ describe('createWebMidi', () => {
     ])
   })
 
-  it('logs what every keyboard sends, the ones not heard too, and clears its log', async () => {
-    const piano = new FakeInput('a', 'Piano')
-    const pads = new FakeInput('b', 'Pads')
-    const midi = withAccess(new FakeAccess(piano, pads))
-    await midi.connect()
-    midi.configure({ device: 'Piano', octaveShift: 0, reversedPedal: false })
-    const heard = vi.fn()
-    midi.onLog(heard)
-    piano.send([0x90, 60, 100], 5)
-    pads.send([0xf8], 6)
-    expect(midi.log()).toEqual([
-      { id: 1, device: 'Piano', data: [0x90, 60, 100], time: 5 },
-      { id: 2, device: 'Pads', data: [0xf8], time: 6 },
-    ])
-    expect(heard).toHaveBeenCalledTimes(2)
-    midi.clearLog()
-    expect(midi.log()).toEqual([])
-  })
-
   it('stops listening when MIDI input is turned off, letting go of what was held', async () => {
     const piano = new FakeInput('a', 'Piano')
     const midi = withAccess(new FakeAccess(piano))
@@ -113,7 +90,6 @@ describe('createWebMidi', () => {
     expect(notes.at(-1)).toMatchObject({ midi: 60, on: false })
     piano.send([0x90, 62, 100], 2)
     expect(notes).toHaveLength(2)
-    expect(midi.log()).toHaveLength(1)
     expect(await midi.connect()).toEqual({ state: 'connected', devices: ['Piano'] })
     piano.send([0x90, 62, 100], 3)
     expect(notes).toHaveLength(3)
@@ -288,7 +264,6 @@ describe('createWebMidi', () => {
   })
 
   it('asks for access once, so a retry never hears a key twice', async () => {
-    // Each access the browser grants has its own port objects for the same keyboard.
     const ports: FakeInput[] = []
     const midi = createWebMidi(async () => {
       const port = new FakeInput('a', 'Piano')
@@ -330,7 +305,7 @@ describe('hasWebMidi', () => {
 })
 
 describe('the keyboard heard', () => {
-  const ANY = { device: null, octaveShift: 0, reversedPedal: false }
+  const ANY = { device: null }
 
   async function twoKeyboards() {
     const piano = new FakeInput('a', 'Piano')
@@ -374,7 +349,7 @@ describe('the keyboard heard', () => {
     const { piano, midi, heard, pedal } = await twoKeyboards()
     piano.send([0x90, 60, 90], 5)
     piano.send([0xb0, 64, 127], 6)
-    midi.configure({ ...ANY, octaveShift: 1 })
+    midi.configure({ device: 'Pads' })
     expect(heard.at(-1)).toMatchObject({ midi: 60, on: false })
     expect(pedal.at(-1)).toMatchObject({ pedal: 'sustain', down: false })
   })
@@ -384,25 +359,6 @@ describe('the keyboard heard', () => {
     piano.send([0x90, 60, 90])
     midi.configure(ANY)
     expect(heard).toHaveLength(1)
-  })
-
-  it('moves each key by the octaves chosen, and leaves out a key moved off the piano', async () => {
-    const { piano, midi, heard } = await twoKeyboards()
-    midi.configure({ ...ANY, octaveShift: 1 })
-    piano.send([0x90, 60, 90])
-    piano.send([0x80, 60, 0])
-    piano.send([0x90, 100, 90])
-    expect(heard.map(({ midi: key, on }) => [key, on])).toEqual([
-      [72, true],
-      [72, false],
-    ])
-  })
-
-  it('reads a reversed pedal the right way round', async () => {
-    const { piano, midi, pedal } = await twoKeyboards()
-    midi.configure({ ...ANY, reversedPedal: true })
-    piano.send([0xb0, 64, 0])
-    expect(pedal.at(-1)).toMatchObject({ pedal: 'sustain', down: true })
   })
 
   it('lets go of every key a keyboard holds on its All Notes Off or All Sound Off, and only its own', async () => {
@@ -421,59 +377,6 @@ describe('the keyboard heard', () => {
     expect(heard.slice(2)).toEqual([{ midi: 67, on: false, velocity: 0, time: 30 }])
   })
 
-  it('lets go of no key a keyboard never put down', async () => {
-    const { piano, heard } = await twoKeyboards()
-    piano.send([0x80, 60, 0])
-    expect(heard).toEqual([])
-  })
-})
-
-const midi60 = midiKey(60)
-
-describe('the keyboards’ speakers', () => {
-  const ANY = { device: null, octaveShift: 0, reversedPedal: false }
-
-  it('lists the keyboards that can sound notes', async () => {
-    const midi = withAccess(
-      new FakeAccess(new FakeOutput('o1', 'Piano'), new FakeOutput('o2', 'Pads')),
-    )
-    expect(midi.outputs()).toEqual([])
-    await midi.connect()
-    expect(midi.outputs()).toEqual(['Piano', 'Pads'])
-  })
-
-  it('sounds notes on the keyboard chosen, timed, or the first under Any keyboard', async () => {
-    const piano = new FakeOutput('o1', 'Piano')
-    const pads = new FakeOutput('o2', 'Pads')
-    const midi = withAccess(new FakeAccess(pads, piano))
-    await midi.connect()
-    midi.noteOutput()?.noteOn(midi60, 90, 1500)
-    expect(pads.sent).toEqual([{ data: [0x90, 60, 90], at: 1500 }])
-    midi.configure({ ...ANY, device: 'Piano' })
-    midi.noteOutput()?.noteOff(midi60, 2000)
-    expect(piano.sent).toEqual([{ data: [0x80, 60, 64], at: 2000 }])
-  })
-
-  it('takes the one speaker there is for a keyboard chosen whose speaker goes by another name', async () => {
-    const speaker = new FakeOutput('o1', 'MIDIOUT2 (Piano)')
-    const midi = withAccess(new FakeAccess(new FakeInput('a', 'Piano'), speaker))
-    await midi.connect()
-    midi.configure({ ...ANY, device: 'Piano' })
-    midi.noteOutput()?.noteOn(midi60, 90, 10)
-    expect(speaker.sent).toHaveLength(1)
-  })
-
-  it('sends nothing to another keyboard’s speaker while the keyboard chosen is away', async () => {
-    const piano = new FakeInput('a', 'Piano')
-    const pads = new FakeOutput('o1', 'Pads')
-    const access = new FakeAccess(piano, pads)
-    const midi = withAccess(access)
-    await midi.connect()
-    midi.configure({ ...ANY, device: 'Piano' })
-    access.unplug(piano)
-    expect(midi.noteOutput()).toBeNull()
-  })
-
   it('names two keyboards of one name once', async () => {
     const midi = withAccess(
       new FakeAccess(new FakeInput('a', 'Piano'), new FakeInput('b', 'Piano')),
@@ -481,11 +384,9 @@ describe('the keyboards’ speakers', () => {
     expect(await midi.connect()).toEqual({ state: 'connected', devices: ['Piano'] })
   })
 
-  it('has no speaker where no keyboard has one', async () => {
-    const midi = withAccess(new FakeAccess(new FakeInput('a', 'Piano')))
-    await midi.connect()
-    expect(midi.noteOutput()).toBeNull()
-    midi.configure({ ...ANY, device: 'Pads' })
-    expect(midi.noteOutput()).toBeNull()
+  it('lets go of no key a keyboard never put down', async () => {
+    const { piano, heard } = await twoKeyboards()
+    piano.send([0x80, 60, 0])
+    expect(heard).toEqual([])
   })
 })

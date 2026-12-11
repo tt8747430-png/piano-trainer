@@ -24,7 +24,6 @@ import { IntervalHero } from './IntervalHero'
 import { IntervalTiles } from './IntervalTiles'
 import { useIntervalName } from './use-interval-name'
 
-/** The intervals in a new order each time, for Play all shuffled (Interval settings). */
 function shuffled(names: readonly RowInterval[]): RowInterval[] {
   const order = [...names]
   for (let at = order.length - 1; at > 0; at -= 1) {
@@ -38,14 +37,6 @@ function shuffled(names: readonly RowInterval[]): RowInterval[] {
   return order
 }
 
-/**
- * Intervals in the Chords page's shape (canvas 176): the keys at the top lighting the interval's two
- * notes; its name with its facts behind the ⓘ; its notes on the staff with the song it sounds like and
- * Hear it; every interval in one grid of tiles, the simple then the compound. One floating bar as
- * Scales': From (the root), Play with how it plays (Ascending, Descending, Harmonic), and Play all.
- * On a laptop the keys run across the top and the rest reads down one centred column, as Scales'.
- * The interval, the root and the way are the URL's.
- */
 export function IntervalExplorer({
   view,
   onChange,
@@ -58,11 +49,8 @@ export function IntervalExplorer({
   const { order, speed } = useSettings(selectIntervals)
   const playback = usePlayback<RowInterval | 'all'>()
   const root = noteFromParam(view.root)
-  // An interval no letter writes over this root (past a double sharp or flat) falls back to the 5th.
   const chosen: RowInterval = writesInterval(root, view.iv) ? view.iv : 'P5'
   const example = useMemo(() => intervalExample(root, chosen), [root, chosen])
-  // The boards' keys round the lower note: a fifth under it to an eleventh over it on a phone (a
-  // compound one a tone under it to two octaves and a tone over), an octave under to three over on a laptop.
   const low = Math.min(...example.shown.keys)
   const compound = Math.max(...example.shown.keys) - low > 12
   const least = keysAround(low, compound ? [2, 26] : [7, 17], [12, 36])
@@ -84,8 +72,6 @@ export function IntervalExplorer({
     )
   const fromName = printedNote(usualName(pitchClassOf(root)))
   return (
-    // The board's one column (`r61_intervals.py`): the keys edge to edge, 28 over a centred column
-    // 880 wide at most, its name, its music and every interval in one grid, 24 apart on a laptop.
     <div className="flex flex-col gap-4 lg:gap-7">
       <PinnedKeyboard shown={example.shown} place="top" least={least} fitInView />
       <div className="flex min-w-0 flex-col gap-4 lg:mx-auto lg:w-full lg:max-w-220 lg:gap-6">
@@ -105,7 +91,6 @@ export function IntervalExplorer({
         />
       </div>
       <FloatingActions>
-        {/* Scales' three pieces of glass: where the interval is played from, Play with how, all. */}
         <FloatingPieces label={t('transport')}>
           <PitchPicker
             label={t('intervals.from')}

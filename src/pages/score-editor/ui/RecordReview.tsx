@@ -16,21 +16,11 @@ import { useStaffHeads } from '../model/use-staff-heads'
 import { useTakePlay } from '../model/use-take-play'
 import { TakeName } from './TakeName'
 
-/** The engraved result's size: a little under the sheet's. */
 const SCALE = 0.7
-/** An eighth: what a take is snapped to until the learner says. */
 const EIGHTH = '8'
 
-/** A grid's name as Flat writes it: 1/8, 1/4t, 1/4. dotted. */
 const gridName = (key: string) => `1/${key}`
 
-/**
- * Review your recording (A40, Flat's): the take as it would be written, engraved, over its piano roll
- * (the notes as played faint, as snapped in the accent, Hide raw notes leaving the snapped alone);
- * Quantize, the shortest note it is snapped to; the split point, dragged on the roll, where the hands
- * part on the piano's staves; Into, for a score of other staves; Discard (at once, Undo in its
- * toast) and Save to score, writing it from the caret's bar.
- */
 export function RecordReview({ take }: { take: Take }) {
   const { t } = useTranslation('editor')
   const { takes } = useScoreEditorContext()
@@ -59,29 +49,17 @@ export function RecordReview({ take }: { take: Take }) {
     [notes, key, take.meter, split],
   )
   const piano = into === 'both'
-  const intoGroups = [
+  const intoOptions = [
     ...(leadSheet
       ? []
-      : [
-          {
-            label: t('recorder.into.piano'),
-            options: (['both', 'rh', 'lh'] as const).map((value) => ({
-              value,
-              label: t(`recorder.into.${value}`),
-            })),
-          },
-        ]),
-    ...(staves.length > 0
-      ? [
-          {
-            label: t('recorder.into.staves'),
-            options: staves.map((_, place) => ({
-              value: singleStaff(place),
-              label: layerName(singleStaff(place)),
-            })),
-          },
-        ]
-      : []),
+      : (['both', 'rh', 'lh'] as const).map((value) => ({
+          value,
+          label: t(`recorder.into.${value}`),
+        }))),
+    ...staves.map((_, place) => ({
+      value: singleStaff(place),
+      label: layerName(singleStaff(place)),
+    })),
   ]
   return (
     <div className="flex flex-col gap-4 pt-2">
@@ -117,21 +95,20 @@ export function RecordReview({ take }: { take: Take }) {
           onChange={setChosen}
         />
       </Labelled>
-      {/* Hide raw notes and Into in one group, as the board's GROUP: Into a row, its value at its end. */}
       <SettingsGroup flush>
         <SwitchRow
           label={t('review.hideRaw')}
           checked={!raw}
           onCheckedChange={(on) => setRaw(!on)}
         />
-        {intoGroups.reduce((count, group) => count + group.options.length, 0) > 1 ? (
+        {intoOptions.length > 1 ? (
           <div className="flex min-h-14 items-center gap-3 py-1.5 ps-4 pe-2">
             <span className="flex-1">{t('recorder.into.label')}</span>
             <Dropdown
               bare
               label={t('recorder.into.label')}
               value={into}
-              groups={intoGroups}
+              options={intoOptions}
               onChange={setInto}
             />
           </div>

@@ -3,7 +3,6 @@ import { act, fireEvent, render, screen } from '@testing-library/react'
 import { Archive, Heart } from 'lucide-react'
 import { SwipeRow } from './SwipeRow'
 
-// Under reduced motion a row settles at once, so a test reads where it came to rest.
 beforeEach(() => {
   vi.stubGlobal('matchMedia', (media: string) => ({
     matches: media.includes('prefers-reduced-motion'),
@@ -108,8 +107,6 @@ describe('SwipeRow — a shut rail must not stand in the open one’s way', () =
     await painted()
     expect(displacement('a')).toContain('translateX(60px)')
 
-    // The trailing tray is full-width and later in the DOM: left hit-testable it swallows
-    // every press meant for the leading buttons it covers.
     expect(trayOf('Archive').style.pointerEvents).toBe('none')
     expect(trayOf('Favourite').style.pointerEvents).toBe('auto')
 

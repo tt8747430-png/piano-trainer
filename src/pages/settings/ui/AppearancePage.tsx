@@ -5,12 +5,6 @@ import { GroupRow, SettingsGroup } from '@/shared/ui'
 import { SettingsScreen, useSettingsDialog } from '@/widgets/settings-screen'
 import { AppearanceChoice } from './GeneralChoices'
 
-/**
- * Settings › Appearance, its own place as Apple's Display & Brightness (owner, 2026-11-17: "look
- * where the apple puts its settings"): the theme alone. On a phone its three small screens across
- * the column under the bar, no heading saying it again (the board's THEMES); in the laptop's
- * dialog one Theme row with the screens at its end (the board's LTHEME, claude.ai's Appearance).
- */
 export function AppearancePage() {
   const { t } = useTranslation('settings')
   const settings = useSettingsStoreApi()

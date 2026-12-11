@@ -15,7 +15,6 @@ describe('the palette’s glyphs (A34)', () => {
     const drawn = CLEFS.map((clef) => glyphs(render(<ClefSign clef={clef} />).container))
     expect(drawn.every((cell) => cell.length === 1)).toBe(true)
     expect(new Set(drawn.map((cell) => cell[0]?.scale)).size).toBe(1)
-    // An octave clef's figure is the font's own glyph, never composed.
     const names = drawn.map((cell) => cell[0]?.name)
     expect(names).toContain('gClef8vb')
     expect(names).toContain('fClef15ma')

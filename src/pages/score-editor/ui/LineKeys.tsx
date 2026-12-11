@@ -5,11 +5,6 @@ import { isTool } from '../model/shortcuts'
 import { PaletteKey } from './palette-keys'
 import { LineIcon } from './palette-icons'
 
-/**
- * A line's key (ADR 0114): drawn in one go over the notes chosen, else from the note at the caret to
- * its bar's end; pressed where it is drawn there already (tapped again, taken away); greyed in place
- * where no note starts (Flat's). Each line's shortcut is Flat's (`TOOL_SHORTCUTS`), named in its tooltip.
- */
 function LineKey({ line }: { line: Line }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -30,7 +25,6 @@ function LineKey({ line }: { line: Line }) {
   )
 }
 
-/** The lines' keys, in the order given: the slur, the octave lines, or the hairpins. */
 export function LineKeys({ lines }: { lines: readonly Line[] }) {
   return lines.map((line) => <LineKey key={line} line={line} />)
 }

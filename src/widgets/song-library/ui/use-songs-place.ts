@@ -1,11 +1,9 @@
 import { useShownLocation } from '@/shared/lib'
 
-/** Which of Songs' places is shown (the board's `_SUBCUR`), read from the address. */
 export type SongsPlace =
   | { readonly kind: 'all' | 'explore' | 'favourites' | 'archive' | 'trash' | 'none' }
   | { readonly kind: 'folder' | 'shared'; readonly id: string }
 
-/** Which of Songs' places the address shows. */
 export function useSongsPlace(): SongsPlace {
   const { pathname, search } = useShownLocation()
   const view = 'view' in search ? search.view : undefined
@@ -21,7 +19,6 @@ export function useSongsPlace(): SongsPlace {
   return { kind: 'none' }
 }
 
-/** Whether one of Songs' places is shown, so Songs in the sidebar is only bold (the board's `here`). */
 export function useSongsPlaceShown(): boolean {
   return useSongsPlace().kind !== 'none'
 }

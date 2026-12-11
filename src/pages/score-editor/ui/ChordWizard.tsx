@@ -14,7 +14,6 @@ import {
 } from '@/shared/lib/music'
 import { bassesOf, WIZARD_ACCIDENTALS, wizardChord, type WizardChoice } from '../model/chord-wizard'
 
-/** A wizard's chip: a 40px toggle, the one chosen on the sky wash, a tap leaving the field's cursor. */
 function Chip({
   pressed,
   label,
@@ -32,7 +31,6 @@ function Chip({
       aria-pressed={pressed}
       aria-label={label}
       title={label}
-      // A tap leaves the cursor in the field: a phone's own keyboard stays up.
       onPointerDown={(event) => event.preventDefault()}
       onClick={onChoose}
       className="h-10 min-w-10 shrink-0 rounded-control border border-hairline bg-card px-2 font-display text-base font-semibold whitespace-nowrap text-card-foreground choice focus-visible:-outline-offset-3"
@@ -42,7 +40,6 @@ function Chip({
   )
 }
 
-/** One of the wizard's rows: its name for a screen reader, its chips scrolling sideways. */
 function Row({ label, children }: { label: string; children: ReactNode }) {
   return (
     <div
@@ -55,15 +52,8 @@ function Row({ label, children }: { label: string; children: ReactNode }) {
   )
 }
 
-/** The accidentals' signs as the root prints them. */
 const SIGNS = { [-1]: '♭', 0: '♮', 1: '♯' } as const
 
-/**
- * The chord wizard (Flat's), under the chord-symbol field: the root's letter and accidental, the kind
- * of chord and the chord itself (each printed as it will be, Dm7), then the bass (the root, or a chord
- * tone: an inversion). Each tap builds the symbol into the field (`onChord`), where Enter or Add writes
- * it; what is typed starts it (`from`).
- */
 export function ChordWizard({
   from,
   onChord,
@@ -77,7 +67,6 @@ export function ChordWizard({
   const [family, setFamily] = useState<ChordFamily>(() => chordFamily(from.quality))
   const choose = (next: Partial<WizardChoice>) => {
     const choice = { ...from, ...next }
-    // A new root or chord keeps an inversion only where it has that many chord tones over its root.
     const inversion = Math.min(choice.inversion, bassesOf(choice).length)
     onChord(wizardChord({ ...choice, inversion }))
   }

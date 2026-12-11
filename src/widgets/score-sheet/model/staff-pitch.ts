@@ -11,11 +11,6 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 
-/**
- * The note on a staff's line or space nearest a point `y`, given where the staff's lines are drawn,
- * as the key writes it (its signature's sharps and flats) and as it sounds in the clef (an octave
- * clef's an octave from where it is written, ADR 0114): where a tap on the staff puts a note.
- */
 export function noteAtStaffY(
   clef: Clef,
   y: number,
@@ -32,7 +27,6 @@ export function noteAtStaffY(
   return { midi: midiOf(spelled, Math.floor(index / 7)), spelled }
 }
 
-/** How many steps of a staff (a line to the next space) a drag of `dy` pixels covers, up positive. */
 export const stepsDragged = (
   dy: number,
   lines: { readonly top: number; readonly bottom: number },

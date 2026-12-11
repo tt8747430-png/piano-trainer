@@ -6,11 +6,6 @@ import { songKey, type LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { songActions } from './row-actions'
 
-/**
- * A Songs place on a laptop (the AllSongsLaptop and FolderLaptop boards' LTABLE): its playlists, where
- * it holds some, then every song as the library's one table, the sort heading its fourth column; in
- * Select each row chosen by a tap, its check leading it (the selection bar floats over the foot).
- */
 export function LibraryTable({
   page,
   noFolders,

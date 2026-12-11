@@ -23,7 +23,6 @@ const ACTIONS = [
 type Action = (typeof ACTIONS)[number]
 const isAction = isOneOf<Action>(ACTIONS)
 
-/** When an act was done, as the Admin board says it: "Today 09:14", "Yesterday", "7 Nov". */
 function when(at: string, locale: string, now: number) {
   const day = daySaid(at, locale, now)
   return new Date(at).toDateString() === new Date(now).toDateString()
@@ -31,10 +30,6 @@ function when(at: string, locale: string, now: number) {
     : day
 }
 
-/**
- * What the admins did, the latest first, one card as the Admin board's: each act, who did it and to
- * what, and when at its end.
- */
 export function ActivityTab() {
   const { t } = useTranslation('admin')
   const locale = useLocale()
@@ -43,7 +38,6 @@ export function ActivityTab() {
   const load = useCallback(async () => {
     const [entries, accounts] = await Promise.all([admin.activity(), admin.accounts('')])
     if (!entries.ok) return entries
-    // Who did each is said by name where their account is still found; else the act stands alone.
     const names = new Map(accounts.ok ? accounts.value.map((each) => [each.id, nameOf(each)]) : [])
     return {
       ok: true as const,

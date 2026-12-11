@@ -5,14 +5,6 @@ import { setScaleStaff } from '@/features/set-preference'
 import { BackButton, GroupLink, GroupRows, GroupSwitch, Sheet, SheetContent } from '@/shared/ui'
 import { useScaleSettingsSheet } from '../model/settings-sheet'
 
-/**
- * A scale's page, as the Scales board reads (`r60_scales.py`): the keys at the top, edge to edge; then
- * its name, its music and its sections, one column. On a laptop the column is centred, 880 wide at most,
- * the music 640 inside it, the keys 28 above it. The view's
- * choices are Scale settings, the gear's sheet (canvas 196), over On the staff, a page inside the
- * card (its Back to Scale settings) where the staff's writing is switched: the tonic, the
- * tetrachords. The view's floating bar is its own.
- */
 export function ScaleLayout({
   keyboard,
   heading,
@@ -23,11 +15,8 @@ export function ScaleLayout({
 }: {
   keyboard: ReactNode
   heading: ReactNode
-  /** The view's music, the score first (R34). */
   music?: ReactNode
-  /** The view's choices, in Scale settings. */
   fields?: ReactNode
-  /** The view's floating bar. */
   bar?: ReactNode
   children: ReactNode
 }) {
@@ -35,7 +24,6 @@ export function ScaleLayout({
   const sheet = useScaleSettingsSheet()
   const store = useSettingsStoreApi()
   const staff = useSettings(selectScaleStaff)
-  // Scale settings' first page, or On the staff inside it; the card opens on its first page.
   const [onStaff, setOnStaff] = useState(false)
   const written = (['tonic', 'tetrachords'] as const).filter((layer) => staff[layer])
   return (

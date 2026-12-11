@@ -6,12 +6,6 @@ import { FormField, GroupRow, say, SettingsGroup } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
-/**
- * Settings › Account › Email, its one home under Sign-in and security (owner, 2026-11-18, "refactor
- * all the settings"; Apple's Sign-In & Security › Email; the board's P_EMAIL): the current address as
- * a value row, New email, Send confirmation link; once sent, the line saying the new address takes
- * effect when confirmed. Offline, it waits.
- */
 export function EmailPage() {
   const { t } = useTranslation(['settings', 'account'])
   const { account, auth } = useAccount()

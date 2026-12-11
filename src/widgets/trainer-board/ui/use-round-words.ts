@@ -19,9 +19,7 @@ import {
 } from '@/shared/lib/music'
 import { INVERSION_NAMES } from '@/shared/ui'
 
-/** The steps of a scale the reasons name: a half step, a whole, a step and a half, two. */
 const STEPS = ['1', '2', '3', '4'] as const
-/** Where a note stands on the staff, as the reasons name it. */
 const PLACES = [
   'line',
   'space',
@@ -36,20 +34,13 @@ const CLEFS = ['treble', 'bass'] as const
 const SIGNS = ['sharps', 'flats'] as const
 const REFERENCE_INTERVALS = [...INTERVAL_GROUPS.simple, ...INTERVAL_GROUPS.compound]
 
-/** An id the reasons give, read as one of its list's; `none` where it is none of them. */
 const idOf = <T extends string>(values: readonly T[], raw: string, none: T): T =>
   values.find((value) => value === raw) ?? none
 
-/** A key signature's count as the options write it (`3♯`, `2♭`, `0`), read back. */
 const COUNT = /^(\d)(♯|♭)$/
 
-/** A progression's numerals as a line to read: `I–V–vi–IV`. */
 const progressionLine = (line: string) => line.split(' ').join('–')
 
-/**
- * A round's words: what it asks, how each option reads, and what its answer is called; a chord's
- * symbol printed as the sheets print it (`C♯m7`), its option's value kept as it is compared.
- */
 export function useRoundWords() {
   const { t } = useTranslation(['quiz', 'music'])
   const scaleName = useScaleName()
@@ -129,7 +120,6 @@ export function useRoundWords() {
     }
   }
 
-  /** A choice round's options, each with the words it reads as. */
   const options = (question: ChoiceQuestion): { value: string; label: string }[] => {
     switch (question.mode) {
       case 'name-interval':
@@ -155,7 +145,6 @@ export function useRoundWords() {
     }
   }
 
-  /** What the round's answer is called: `C♯m7 · Minor 7th`, `Perfect fifth`, `E4`. */
   function answer(question: Question): string {
     switch (question.mode) {
       case 'name-cadence':
@@ -192,16 +181,11 @@ export function useRoundWords() {
     }
   }
 
-  /** A build's answer as its notes, as the Check board says it ("The answer: G B D"); else its name. */
   function notes(question: Question): string {
     const said = whyAnswer(question).values.notes
     return typeof said === 'string' && said !== '' ? said : answer(question)
   }
 
-  /**
-   * Why the round's answer is its answer, in words (A41): the kernel's reasons, each id it gives
-   * named in the learner's language.
-   */
   function why(question: Question): string {
     const { key: kind, values } = whyAnswer(question)
     const text = (name: string) => String(values[name] ?? '')

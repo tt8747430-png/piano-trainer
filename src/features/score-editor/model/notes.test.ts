@@ -140,7 +140,6 @@ describe('the notes at the caret', () => {
     expect(shape(fingeredNotes(draft, 'rh', 0))).toEqual(['C4@0/2', 'E4@0/2'])
     const both = setFingers(draft, 'rh', 0, [1, 3])
     expect(fingers(both)).toEqual([1, 3])
-    // Fewer fingers than notes: those over them take none; none takes them all off.
     expect(fingers(setFingers(both, 'rh', 0, [2]))).toEqual([2, undefined])
     expect(fingers(setFingers(both, 'rh', 0, []))).toEqual([undefined, undefined])
     expect(fingers(setFingers(both, 'rh', { at: 0, key: midi(64) }, [4]))).toEqual([1, 4])
@@ -183,7 +182,6 @@ describe('closeGap (Insert mode’s Delete, ADR 0114)', () => {
   })
 
   it('cuts a single staff’s note held into the gap, so the notes pulled left never sound under it', () => {
-    // A half note tied over the barline, a quarter after it: the tie's second half taken.
     const draft = draftOf({
       staves: [{ notes: 'r/3 C5/2 | D5/1 r/2' }],
       sections: [{ kind: 'verse', lines: ['G C'] }],
@@ -191,7 +189,6 @@ describe('closeGap (Insert mode’s Delete, ADR 0114)', () => {
     const closed = closeGap(draft, 'staff0', { from: 4 * B, to: 5 * B })
     expect(shape(staffNotes(closed))).toEqual(['C5@3/1', 'D5@4/1'])
     expect(musicToSave(closed)).not.toBeNull()
-    // A hand's held note keeps sounding under what is pulled over it, as writing leaves it.
     const hand = draftOf({ hands: { rh: 'C4/4 | r/1 E4/1 r/2' } })
     expect(shape(closeGap(hand, 'rh', { from: 4 * B, to: 5 * B }).hands.rh)).toEqual([
       'C4@0/4',
@@ -281,7 +278,6 @@ describe('setDuration', () => {
 })
 
 describe('toggleAccidental', () => {
-  // E and F♯ in G major.
   const draft = writeNotes(draftOf(), 'rh', 0, keys(64, 66), B).draft
 
   it('writes the note’s letter sharp, flat or natural, its key following', () => {
@@ -301,16 +297,13 @@ describe('toggleAccidental', () => {
       'E4@0/1',
       'F#4@0/1',
     ])
-    // ♮ on the key's F♯ writes F; ♮ again returns it to the key: F♯, as the key spells F.
     const natural = toggleAccidental(draft, 'rh', { at: 0, key: midi(66) }, 0)
     expect(shape(natural.hands.rh)).toEqual(['E4@0/1', 'F4@0/1'])
     expect(shape(toggleAccidental(natural, 'rh', { at: 0, key: midi(65) }, 0).hands.rh)).toEqual([
       'E4@0/1',
       'F#4@0/1',
     ])
-    // A sharp the key writes already stays where ♯ is tapped on it.
     expect(toggleAccidental(draft, 'rh', { at: 0, key: midi(66) }, 1)).toBe(draft)
-    // A chord of which only one note carries the sign takes it on every note.
     expect(shape(toggleAccidental(draft, 'rh', 0, 1).hands.rh)).toEqual(['E#4@0/1', 'F#4@0/1'])
   })
 

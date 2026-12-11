@@ -9,7 +9,6 @@ import { createMemoryStorage } from '@/shared/lib'
 const saved = (storage: Storage) =>
   JSON.parse(storage.getItem('pt-settings') ?? 'null')?.state.metronome
 
-/** Each beat played: its time and its sounds' voices, `!` where accented. */
 const beatsPlayed = (played: readonly { sounds: readonly unknown[]; at: number }[]) =>
   played.map(({ at, sounds }) => ({
     at: Number(at.toFixed(3)),
@@ -28,7 +27,6 @@ async function open(storage = createMemoryStorage()) {
   return { ...app, storage }
 }
 
-/** Settings saved before the app opens: the Metronome's parts given, the rest its defaults. */
 function savedMetronome(metronome: object): Storage {
   const storage = createMemoryStorage()
   storage.setItem(
@@ -58,7 +56,6 @@ describe('Practice → Metronome', () => {
     await user.click(screen.getByRole('button', { name: 'Faster by 10' }))
     await user.click(screen.getByRole('button', { name: 'Slower by 1' }))
     expect(tempo()).toBe('Tempo: 129 BPM')
-    // Named by its tempo word over its number.
     expect(screen.getByText('Allegro · BPM')).toBeInTheDocument()
     expect(saved(storage)).toMatchObject({ bpm: 129, meter: '4/4', sound: 'click' })
   })
@@ -67,7 +64,6 @@ describe('Practice → Metronome', () => {
     const user = userEvent.setup()
     const { audio } = await open()
     await user.click(screen.getByRole('button', { name: 'Start' }))
-    // At 120 a beat is half a second: the beats within a second and a half are queued at once.
     await waitFor(() =>
       expect(beatsPlayed(audio.played)).toEqual([
         { at: 0.1, voices: ['click!'] },
@@ -98,9 +94,7 @@ describe('Practice → Metronome', () => {
     await waitFor(() => expect(audio.played).toHaveLength(3))
     act(() => audio.setNow(0.65))
     await user.click(screen.getByRole('button', { name: 'Slower by 10' }))
-    // What was queued goes; at 110 the third beat comes 60/110 s after the second.
     expect(audio.stops).toBe(1)
-    // A slow machine's top-ups may have queued beats at 120 before the change; the stop took them back.
     const onOldGrid = (at: number) => Number.isInteger(Number(((at - 0.1) / 0.5).toFixed(6)))
     const after = beatsPlayed(audio.played.slice(3)).filter(({ at }) => !onOldGrid(at))
     expect(after[0]).toEqual({ at: 1.145, voices: ['click'] })
@@ -136,7 +130,6 @@ describe('Practice → Metronome', () => {
       speed: { on: true },
       trainer: { on: true },
     })
-    // While the speed trainer is on, the tempo shown is its start, and the steps set it.
     const start = saved(storage).speed.from
     await user.click(screen.getByRole('button', { name: 'Faster by 10' }))
     expect(saved(storage).speed.from).toBe(start + 10)
@@ -155,9 +148,7 @@ describe('Practice → Metronome', () => {
     )
     await user.click(screen.getByRole('button', { name: 'Start' }))
     await waitFor(() =>
-      // A waltz: the kick on 1, the snare on 2 and 3, the hat on every 8th (A39).
       expect(beatsPlayed(audio.played).map(({ voices }) => voices)).toEqual([
-        // On the recorded kit (R29 SND).
         ['kick!', 'hatClosed', 'hatClosed'],
         ['snare', 'hatClosed', 'hatClosed'],
         ['snare', 'hatClosed', 'hatClosed'],
@@ -171,7 +162,6 @@ describe('Practice → Metronome', () => {
       savedMetronome({ meter: '2/4', trainer: { on: true, play: 1, mute: 1 } }),
     )
     await user.click(screen.getByRole('button', { name: 'Start' }))
-    // At 120 in 2/4: the first bar sounds (0.1, 0.6), the second is silent (1.1, 1.6).
     await waitFor(() => expect(audio.played.length).toBeGreaterThan(0))
     act(() => audio.setNow(1.5))
     await waitFor(() =>
@@ -204,7 +194,6 @@ describe('Practice → Metronome', () => {
     await open()
     const tap = screen.getByRole('button', { name: 'Tap tempo' })
     const now = vi.spyOn(performance, 'now')
-    // A quarter of a second apart: 240 a minute.
     for (const time of [1000, 1250, 1500]) {
       now.mockReturnValue(time)
       await user.click(tap)
@@ -224,7 +213,6 @@ describe('Practice → Metronome', () => {
     await open(storage)
     expect(tempo()).toBe('Tempo: 66 BPM')
     expect(screen.getByRole('group', { name: 'Time signature' })).toHaveTextContent('6/8')
-    // 6/8 is counted in two dotted beats, as players count it (A39).
     expect(within(screen.getByRole('list', { name: 'Beats' })).getAllByRole('button')).toHaveLength(
       2,
     )

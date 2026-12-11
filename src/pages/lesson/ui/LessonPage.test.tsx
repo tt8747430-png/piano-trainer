@@ -54,7 +54,6 @@ describe('A lesson', () => {
     const user = userEvent.setup()
     await renderApp('/lessons/inversions')
     await screen.findByRole('heading', { level: 1 })
-    // The row C, F/C, G/B, C: C before and after its inversions, played as a progression.
     const bar = await screen.findByRole(
       'button',
       { name: /^Play bar \d+, G\/B$/ },
@@ -74,7 +73,6 @@ describe('A lesson', () => {
   it('plays a note tapped on a line’s staff, and a bar tapped over it', async () => {
     const user = userEvent.setup()
     const { audio } = await renderApp('/lessons/whole-and-half-steps')
-    // The notes are buttons once the staff is engraved, which takes a while under a full run.
     const note = await screen.findAllByRole('button', { name: /^Play [A-G]/ }, { timeout: 5000 })
     const [first] = note
     if (!first) throw new Error('a line of notes')
@@ -122,7 +120,6 @@ describe('A lesson', () => {
     )
     const contents = await screen.findByRole('navigation', { name: 'In this lesson' })
     const links = within(contents).getAllByRole('link')
-    // Each link says its number, then its heading.
     expect(links.map((link) => link.textContent?.replace(/^\d+/, ''))).toEqual([
       'A 7th chord and one more 3rd',
       'Two triads stacked',
@@ -186,7 +183,6 @@ describe('A lesson', () => {
   })
 
   it('answers a question from a MIDI keyboard, in the section being read', async () => {
-    // The page scrolled to its last section, Try it, where the question is.
     stubIntersectionObserver({ visible: true, where: (element) => element.id === 'section-6' })
     const { midi: midiKeyboard } = await renderApp('/lessons/triads')
     const question = await screen.findByRole('group', { name: 'Play E major.' })

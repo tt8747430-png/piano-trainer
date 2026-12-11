@@ -9,8 +9,6 @@
     <link rel="icon" href="/favicon.ico" sizes="48x48" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="apple-touch-icon" href="/apple-touch-icon-180x180.png" />
-    <!-- The installed app's launch image on an iPhone, its size and theme (npm run icons): iOS shows a white
-       screen where none matches. Never precached: each phone fetches its own once. -->
     <link
       rel="apple-touch-startup-image"
       media="screen and (device-width: 440px) and (device-height: 956px) and (-webkit-device-pixel-ratio: 3) and (orientation: portrait)"
@@ -272,8 +270,6 @@
       href="/apple-splash-landscape-dark-1136x640.png"
     />
     <meta name="description" content="Learn songs, chords and scales at the piano." />
-    <!-- The installed app, to Android and to iOS (which still reads only its own spelling), under a
-       black status bar: the web view starts below it, so no inset is needed at the top. -->
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
@@ -281,14 +277,10 @@
     <title>Piano Trainer</title>
     <script id="theme-boot">
       ;(function () {
-        // Paint the saved theme before first paint, so a dark-mode learner never sees a white
-        // flash. Mirrors resolveTheme (src/entities/settings/model/resolve-theme.ts) and reads what
-        // createSettingsStore saves under 'pt-settings', at SETTINGS_VERSION: a save of another
-        // version the store discards, so this does too. src/app/theme-boot.test.ts holds them.
         var theme = 'system'
         try {
           var saved = JSON.parse(localStorage.getItem('pt-settings') || 'null')
-          var chosen = saved && saved.version === 58 && saved.state && saved.state.theme
+          var chosen = saved && saved.version === 64 && saved.state && saved.state.theme
           if (chosen === 'light' || chosen === 'dark') theme = chosen
         } catch (_) {}
         if (theme === 'system') {
@@ -299,8 +291,6 @@
           }
         }
         document.documentElement.dataset.theme = theme
-        // The browser toolbar takes the same theme's colour: the build writes one theme-color per
-        // OS scheme ahead of this script, and ThemeProvider keeps them once the app runs.
         var metas = document.querySelectorAll('meta[name="theme-color"]')
         var painted = document.querySelector(
           'meta[name="theme-color"][media="(prefers-color-scheme: ' + theme + ')"]',
@@ -310,8 +300,6 @@
     </script>
     <script id="standalone-boot">
       ;(function () {
-        // The installed app is an app: no pinch or double-tap zoom, which fights the keys and the
-        // swipes. A browser tab keeps its zoom. src/app/standalone-boot.test.ts holds this.
         try {
           var installed =
             window.matchMedia('(display-mode: standalone)').matches ||
@@ -320,7 +308,6 @@
           var viewport = document.querySelector('meta[name="viewport"]')
           if (installed && viewport)
             viewport.content = viewport.content + ', maximum-scale=1, user-scalable=no'
-          // Nor a long press's menu, a selection's loupe or Safari's own pinch: only fields keep theirs.
           if (installed) {
             var field = function (target) {
               return (

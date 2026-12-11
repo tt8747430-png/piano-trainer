@@ -1,8 +1,3 @@
-"""Measures a printed sheet's noteheads, for writing a voice in from the sheet (`[Voice notes]` in match.txt): the
-staff's lines are found on the straightened page and each head's pitch is named from where it sits between them.
-`ruler` saves each staff with an x ruler, to find a note's x; `scan` walks a staff and prints each column of heads
-with the barlines (stems and flags add noise: read it beside the sheet); given x values, it names the heads there.
-The key's flats and sharps and the lengths are read from the sheet."""
 
 import os
 
@@ -19,8 +14,6 @@ class Staff:
         self.top, self.bot = staff_lines(im)[k - 1]
         self.sp = (self.bot - self.top) / 4
         self.lines = [self.top + i * self.sp for i in range(5)]
-        # the choir's sheets: treble staves odd, bass staves even; (letter, octave) of the bottom line. A sheet with
-        # another staff (an instrument's, song 46) names each staff's clef in HEADS_CLEFS, top to bottom (`ttb…`)
         clefs = os.environ.get('HEADS_CLEFS')
         treble = clefs[k - 1] == 't' if clefs else k % 2 == 1
         self.bottom = (2, 4) if treble else (4, 2)
@@ -33,7 +26,6 @@ class Staff:
             dark = [y for y in range(int(top - 6 * sp), int(bot + 6 * sp))
                     if sum(px[a, y] < 140 for a in range(xx - 4, xx + 5)) >= 8
                     and all(abs(y - l) > 1.2 for l in self.lines)]
-            # a head on a line is cut by it: pieces closer than a line's width are one
             runs = []
             for y in dark:
                 if runs and y - runs[-1][-1] <= 5:

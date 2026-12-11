@@ -3,11 +3,6 @@ import type { PublishStanding } from '@/features/publish'
 import type { ContentKind } from '@/shared/api/content'
 import { useContentEditing } from '@/shared/lib/content-editing'
 
-/**
- * Where an item stands for its Publish page and its Settings' Publish… row (R29 B6): whether learners
- * have it (asked of the server; null until it answers), and with the draft, not published,
- * published, or changed since.
- */
 export function useStanding(
   kind: ContentKind,
   id: string,

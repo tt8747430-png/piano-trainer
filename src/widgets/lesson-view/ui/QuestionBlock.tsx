@@ -16,15 +16,6 @@ import {
   type QuestionAnswer,
 } from '../model/lesson-question'
 
-/**
- * A question on its own keys (the Lesson boards' question), open as it stands, on the paper as every
- * example: its ask 17 bold on a 44 row, "Choose on the keys" under it, the keys, then where it
- * stands ("3 of 7 notes", Correct) with Again and Show the answer. The keys tapped are judged as
- * soon as they are as many notes as the answer's; the answer heard once it is right. The section
- * being read takes the MIDI keyboard's keys (`listening`). Its verdict's region stays in the page,
- * so its words are heard when they come. Show the answer goes once pressed, the focus passing to
- * Again beside it, so a keyboard is never left on nothing.
- */
 export function QuestionBlock({
   ask,
   said,
@@ -32,9 +23,7 @@ export function QuestionBlock({
   listening,
 }: {
   ask: LocalText
-  /** The answer as the lesson says it. */
   said: LessonAnswer
-  /** The answer on the keys. */
   answer: QuestionAnswer
   listening: boolean
 }) {

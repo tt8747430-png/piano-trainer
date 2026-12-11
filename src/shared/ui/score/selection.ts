@@ -2,32 +2,19 @@ import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import { leftAt, xAtTick, type Extent, type ScoreLayout } from './layout'
 
-/**
- * The one selection's measures, in staff spaces (ADR 0096), the score editor's and the Player's
- * alike in every layout: how far past its staves' outer lines a mark reaches, how far clear of the
- * notes a band stands, how far before its notes a line (the caret, the playhead) stands, and how far
- * in from their barlines the bars chosen stand.
- */
 export const MARK = { reach: 0.5, pad: 0.3, lead: 0.5, inset: 0.4 } as const
 
-/** How far round a head a click still lands on it, in staff spaces (ADR 0096). */
 const GRAB = 0.35
 
-/**
- * The marks' look (ADR 0096): what is chosen is coloured (the notes themselves, ScoreView's
- * `selected`); a range is a light band of the selection colour; the caret and the playhead a thin
- * line of it, its ends rounded.
- */
 export const MARK_CLASS = {
   band: 'rounded-control bg-ring/15',
   line: 'w-0.5 rounded-pill bg-ring',
-  // The loop is the practice's, not a selection: honey, as the Player's boards (a 12% wash).
-  loop: 'bg-honey-ring/12',
+  playhead: 'w-0.5 rounded-pill bg-key-down',
+  loop: 'rounded-mark bg-primary/38',
 } as const
 
 export type MarkKind = keyof typeof MARK_CLASS
 
-/** A mark's place over the engraving, in its layout's px: a line's width is its look's. */
 export interface MarkBox {
   readonly left: number
   readonly width?: number
@@ -35,36 +22,30 @@ export interface MarkBox {
   readonly height: number
 }
 
-/** A band's box: as wide as what it is over. */
 export interface BandBox extends MarkBox {
   readonly width: number
 }
 
-/** A staff's (or a row's) top and foot. */
 export interface Span {
   readonly top: number
   readonly bottom: number
 }
 
-/** The staves a mark is over as one span, from the highest's top to the lowest's foot. */
 export const spanOf = (staves: readonly Span[]): Span => ({
   top: Math.min(...staves.map((staff) => staff.top)),
   bottom: Math.max(...staves.map((staff) => staff.bottom)),
 })
 
-/** A staff space on this engraving, in its px: a quarter of a staff's height (10 at full size). */
 export function spaceOf(layout: Pick<ScoreLayout, 'staves'>): number {
   const [staff] = Object.values(layout.staves)
   return staff ? (staff.bottom - staff.top) / 4 : 10
 }
 
-/** A mark's height over its staves: their top line to their foot, a little past them. */
 const over = ({ top, bottom }: Span, space: number) => ({
   top: top - MARK.reach * space,
   height: bottom - top + 2 * MARK.reach * space,
 })
 
-/** What a mark is over (ADR 0096): the notes starting in [from, to) on these staves (every staff without), one key alone where `midi` says. */
 export interface Chosen {
   readonly staves?: readonly StaffId[] | undefined
   readonly from: Tick
@@ -74,14 +55,6 @@ export interface Chosen {
 
 type Laid = Pick<ScoreLayout, 'measures' | 'onsets' | 'staves' | 'heads' | 'rests' | 'signs'>
 
-/**
- * A range of whole beats chosen (R29-P16, Decided 21): one band over the staves `span` takes, from
- * its first beat to the end of its last, read off the layout's timeline (`from`, `to` its ticks, the
- * caller having snapped them to the bar's beats, `snapRange`): a bar's first beat from its barline
- * (on a line's first bar, after its clef, key and time), a beat inside a bar from just before its
- * notes; to the next bar's barline, in from it, or just before the next beat's notes. None where the
- * line holds none of it.
- */
 export function beatsBand(layout: Laid, from: Tick, to: Tick, span: Span): BandBox | null {
   const space = spaceOf(layout)
   const first = layout.measures[0]
@@ -104,12 +77,6 @@ export function beatsBand(layout: Laid, from: Tick, to: Tick, span: Span): BandB
   return { left, width: Math.max(MARK.pad * space, right - left), ...over(span, space) }
 }
 
-/**
- * Where bars `first` to `last` of a layout start and end, as the loop's grips stand on them (ADR
- * 0096): on the first's barline, clear of what follows it (an accidental), or at a line's start
- * between its clef, key and time and its first notes (just before those where the line's head is
- * not read); on the last's closing barline.
- */
 export function loopEnds(
   layout: Laid,
   first: number,
@@ -131,11 +98,6 @@ export function loopEnds(
   }
 }
 
-/**
- * Bars chosen (ADR 0096), the Player's loop: one band over the staves `span` takes, measures
- * `first` to `last` of its layout, from where they start (`loopEnds`: a line's clef and key left
- * out) to the last's barline, in from its barlines so the bars beside it stay clear.
- */
 export function barsBand(layout: Laid, first: number, last: number, span: Span): BandBox {
   const space = spaceOf(layout)
   if (!layout.measures[first] || !layout.measures[last])
@@ -145,10 +107,6 @@ export function barsBand(layout: Laid, first: number, last: number, span: Span):
   return { left, width: end - MARK.inset * space - left, ...over(span, space) }
 }
 
-/**
- * The caret (ADR 0096): a thin line on its staff (`staves`, over `span`) just before the notes it
- * stands on and their accidentals, or where the next note goes on an empty place.
- */
 export function caretLine(
   layout: Laid,
   tick: Tick,
@@ -159,14 +117,11 @@ export function caretLine(
   return { left: leftAt(layout, tick, staves) - MARK.lead * space, ...over(span, space) }
 }
 
-/** What a point on the engraving lands on (ADR 0096): one head (`index`, `midi`), or a chord's column whole. */
 export interface Picked {
   readonly staff: StaffId
   readonly tick: Tick
-  /** One note of its chord, its head clicked; none, the chord whole (its stem, its free room). */
   readonly index?: number
   readonly midi?: Midi
-  /** A grace note before its note at `tick`, its head clicked (ADR 0114). */
   readonly grace?: true
 }
 
@@ -176,11 +131,6 @@ const holds = (box: Extent, x: number, y: number, room: number) =>
 const centre = (box: Extent, x: number, y: number) =>
   Math.hypot((box.left + box.right) / 2 - x, (box.top + box.bottom) / 2 - y)
 
-/**
- * What a click at (x, y) on the engraving chooses (ADR 0096), the editor's and the Player's alike:
- * the head under it (the nearest, where a chord's heads touch); else the chord whose column (its
- * heads and stem) it is on; else nothing: empty staff is never chosen.
- */
 export function pickAt(
   layout: Pick<ScoreLayout, 'heads' | 'graces' | 'columns' | 'staves'>,
   x: number,
@@ -188,7 +138,6 @@ export function pickAt(
 ): Picked | null {
   const grab = GRAB * spaceOf(layout)
   const heads = layout.heads ?? []
-  // A grace note's head, small and close before its note's: nearer to it than its note's is.
   const near = <T extends Extent>(each: readonly T[]) =>
     each
       .filter((head) => holds(head, x, y, grab))

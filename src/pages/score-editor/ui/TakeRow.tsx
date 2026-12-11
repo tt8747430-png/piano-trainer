@@ -10,12 +10,6 @@ import { useScoreEditorContext } from '../model/editor-context'
 import { useTakeTitle } from '../model/use-take-title'
 import { TakeName } from './TakeName'
 
-/**
- * One take as a row, as the Takes board's TKROW: 64 tall, Play at its start in its sand circle (the
- * list's: one plays at a time), its name (a link to its page) over when it was made, its length and
- * tempo, and its other actions in a menu at its end: Review, Download, and Delete, at once with Undo.
- * While Select is on (`chosen`), the whole row chooses it, its check in Play's place, no menu.
- */
 export function TakeRow({
   take,
   playing,
@@ -28,12 +22,9 @@ export function TakeRow({
   take: Take
   playing: boolean
   onPlay: () => void
-  /** Whether it is chosen while Select is on; undefined while it is off. */
   chosen?: boolean
   onChoose: () => void
-  /** On a laptop the take reviewed under the cards (the TakesLaptop board's filled card). */
   current?: boolean
-  /** On a laptop its name picks the take to review, in place of opening its page. */
   onPick?: () => void
 }) {
   const { t } = useTranslation('editor')
@@ -118,12 +109,16 @@ export function TakeRow({
         }
         trigger={<Ellipsis aria-hidden />}
         actions={[
-          {
-            key: 'write',
-            label: t('review.open'),
-            icon: NotebookPen,
-            onSelect: () => takes.show({ kind: 'write', id: take.id }),
-          },
+          ...(onPick
+            ? []
+            : [
+                {
+                  key: 'write',
+                  label: t('review.open'),
+                  icon: NotebookPen,
+                  onSelect: () => takes.show({ kind: 'write', id: take.id }),
+                },
+              ]),
           {
             key: 'download',
             label: t('recorder.download'),

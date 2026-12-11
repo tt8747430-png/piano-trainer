@@ -49,7 +49,6 @@ import {
   type TrainerView,
 } from './trainer-view'
 
-/** Custom's choices a trainer has: each a row of its setup. */
 type CustomField =
   | 'chords'
   | 'roots'
@@ -62,29 +61,19 @@ type CustomField =
   | 'range'
   | 'accidentals'
 
-/**
- * A trainer: its ladder, Custom's choices (none: no Custom), the drills it asks in (none: one way
- * only), what its cards can show, and what a run at a level asks.
- */
 export interface Trainer {
   readonly id: TrainerId
   readonly levels: readonly string[]
   readonly custom: readonly CustomField[]
   readonly drills: readonly Drill[]
-  /** What a card can show on its face, where it asks in cards: a cadence has no one set of keys. */
   readonly sides: readonly CardSide[]
   asks(level: string, view: TrainerView): Asks
 }
 
-/**
- * The roots a drill may ask from, as the URL writes them: the tonics of the 15 major keys (A5's Keys
- * sheet), none, then one to seven sharps, then one to seven flats.
- */
 const KEY_ROOTS: readonly NoteParam[] = [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7].map(
   (count) => noteParam(signatureKey(count, false).tonic),
 )
 
-/** What each of Custom's lists chooses from. */
 export const CUSTOM_CHOICES = {
   chords: CHORD_QUALITIES,
   roots: KEY_ROOTS,
@@ -94,7 +83,6 @@ export const CUSTOM_CHOICES = {
   kinds: EAR_SCALES,
 } as const
 
-/** Custom's own choices: what a trainer's Custom asks before the learner changes it. */
 export const CUSTOM_OWN = {
   chords: ['maj', 'min'],
   roots: LETTERS.map((letter) => noteParam(note(letter))),
@@ -106,19 +94,15 @@ export const CUSTOM_OWN = {
   readonly [List in keyof typeof CUSTOM_CHOICES]: readonly (typeof CUSTOM_CHOICES)[List][number][]
 }
 
-/** A list Custom reads from the URL; none read is Custom's own. */
 export const orOwn = <T>(read: readonly T[], own: readonly T[]): readonly T[] =>
   read.length > 0 ? read : own
 
-/** A level of this ladder: the one named, else its first, as `levelOf` reads it. */
 const levelIn = <L extends string>(levels: readonly [L, ...L[]], level: string): L =>
   levels.find((each) => each === level) ?? levels[0]
 
-/** Custom's roots, as notes. */
 const customRoots = (view: TrainerView) =>
   orOwn(readList(view.roots, CUSTOM_CHOICES.roots), CUSTOM_OWN.roots).map(noteFromParam)
 
-/** Custom's chords: each quality on each root, in each of its inversions where they are asked. */
 function customChords(view: TrainerView): ChordItem[] {
   const qualities = orOwn(readList(view.chords, CUSTOM_CHOICES.chords), CUSTOM_OWN.chords)
   return qualities.flatMap((quality) =>
@@ -131,21 +115,17 @@ function customChords(view: TrainerView): ChordItem[] {
   )
 }
 
-/** The drill a URL names of these, the first where none. */
 const drillIn = (drills: readonly Drill[], view: TrainerView): Drill =>
   view.drill !== undefined && drills.includes(view.drill) ? view.drill : (drills[0] ?? 'quiz')
 
-/** The drill a trainer's URL names, its first where none; a trainer of one way, none. */
 export const drillOf = (trainer: Trainer, view: TrainerView): Drill | undefined =>
   trainer.drills.length > 0 ? drillIn(trainer.drills, view) : undefined
 
-/** An end of Reading notes' range on the piano's keys, read from the URL; one off them is none. */
 const pianoKey = (text: string | undefined) => {
   const key = parseNoteInOctave(text ?? '')?.midi
   return key !== undefined && key >= PIANO.from && key <= PIANO.to ? key : undefined
 }
 
-/** Reading notes' Custom range, read from the URL; one that runs backwards is turned round. */
 function customNotes(view: TrainerView) {
   const from = pianoKey(view.from) ?? NOTE_RANGE.from
   const to = pianoKey(view.to) ?? NOTE_RANGE.to
@@ -157,7 +137,6 @@ function customNotes(view: TrainerView) {
   return notes.length > 0 ? notes : rangeNotes(NOTE_RANGE.from, NOTE_RANGE.to, false)
 }
 
-/** A cadence card shows its name or its staff: its two chords on one keyboard would read as one. */
 const CADENCE_SIDES = ['name', 'staff'] as const satisfies readonly CardSide[]
 
 const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
@@ -270,7 +249,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
     sides: [],
     asks: (level) => ({ kind: 'roles', ...ROLE_LEVEL[levelIn(ROLE_LEVELS, level)] }),
   },
-  // A progression is no skill: its answers rate nothing.
   'progressions-by-ear': {
     id: 'progressions-by-ear',
     levels: PROGRESSION_LEVELS,
@@ -282,7 +260,6 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
       ...PROGRESSION_LEVEL[levelIn(PROGRESSION_LEVELS, level)],
     }),
   },
-  // A cadence is no skill either: two chords in a key, heard or read.
   cadences: {
     id: 'cadences',
     levels: CADENCE_LEVELS,
@@ -300,31 +277,21 @@ const TRAINERS: Readonly<Record<TrainerId, Trainer>> = {
 
 export const trainerOf = (id: TrainerId): Trainer => TRAINERS[id]
 
-/** The level a trainer's URL names: one of its ladder, or Custom where it has one; else its first. */
 export function levelOf(trainer: Trainer, view: TrainerView): string {
   const { level } = view
   if (level === CUSTOM && trainer.custom.length > 0) return CUSTOM
   return level !== undefined && trainer.levels.includes(level) ? level : (trainer.levels[0] ?? '')
 }
 
-/**
- * A trainer's URL as it should be: a level of its own, none for its first (absent is its first) or for
- * one it does not have. The same view when it already is.
- */
 export function ownTrainerView(trainer: Trainer, view: TrainerView): TrainerView {
   const level = levelOf(trainer, view)
   const own = level === (trainer.levels[0] ?? '') ? undefined : level
   return own === view.level ? view : { ...view, level: own }
 }
 
-/**
- * Where a trainer keeps a level's record: `build-scale:major`; a drill's under its way too,
- * `chords:quiz:c-main`.
- */
 export const runKeyOf = (trainer: Trainer, level: string, drill?: Drill) =>
   `${trainer.id}:${drill && trainer.drills.length > 0 ? `${drill}:` : ''}${level || 'all'}` as const
 
-/** Each trainer's ladder by the name its levels are kept under. */
 export const LADDERS = {
   chords: CHORD_LEVELS,
   scales: SCALE_LEVELS,
@@ -352,5 +319,4 @@ const LADDER_OF: Readonly<Record<TrainerId, Ladder>> = {
   cadences: 'cadences',
 }
 
-/** The ladder a trainer climbs. */
 export const ladderOf = (id: TrainerId): Ladder => LADDER_OF[id]

@@ -3,15 +3,12 @@ import { plainSpelling, rootSpelling, type SpelledNote } from './note'
 import type { PitchClass } from './pitch'
 import { toneAbove } from './tone'
 
-/** Triads; 6th & add; 7ths; 9ths & more; altered 7ths. */
 export const CHORD_FAMILIES = ['tri', 'six', 'sev', 'nin', 'alt'] as const
 export type ChordFamily = (typeof CHORD_FAMILIES)[number]
 
 interface QualityEntry {
   readonly family: ChordFamily
-  /** Written after the root in a chord symbol: `m7♭5`, `°7`, '' for major. */
   readonly suffix: string
-  /** Other ways the suffix is written, all read by the chord-symbol parser. */
   readonly aliases: readonly string[]
   readonly intervals: readonly IntervalName[]
 }
@@ -247,7 +244,6 @@ const QUALITIES = {
 
 export type ChordQuality = keyof typeof QUALITIES
 
-/** All 46, in table order: family by family. */
 export const CHORD_QUALITIES: readonly ChordQuality[] = Object.keys(QUALITIES).filter(
   (key): key is ChordQuality => key in QUALITIES,
 )
@@ -256,10 +252,8 @@ const entry = (quality: ChordQuality): QualityEntry => QUALITIES[quality]
 
 export const chordFamily = (quality: ChordQuality): ChordFamily => entry(quality).family
 
-/** The table's suffix for a quality: `m7♭5`, `°7`, '' for major. */
 export const tableSuffix = (quality: ChordQuality): string => entry(quality).suffix
 
-/** Every way the quality is written: the suffix first, then the aliases. */
 export const qualitySpellings = (quality: ChordQuality): readonly string[] => [
   entry(quality).suffix,
   ...entry(quality).aliases,
@@ -268,11 +262,9 @@ export const qualitySpellings = (quality: ChordQuality): readonly string[] => [
 export const qualitiesIn = (family: ChordFamily): readonly ChordQuality[] =>
   CHORD_QUALITIES.filter((quality) => chordFamily(quality) === family)
 
-/** The table's intervals for a quality, from the root up. */
 export const tableIntervals = (quality: ChordQuality): readonly LabelledInterval[] =>
   entry(quality).intervals.map((name) => INTERVALS[name])
 
-/** The table's quality whose intervals are exactly these, from the root up, if one is. */
 export const qualityWithIntervals = (
   intervals: readonly { readonly semitones: number }[],
 ): ChordQuality | undefined =>
@@ -284,13 +276,6 @@ export const qualityWithIntervals = (
     )
   })
 
-/**
- * The root a chord on this pitch class is named from when no key decides: of its sharp and flat
- * names, the one that spells the chord with no double accidental and the fewest accidentals (D♯°,
- * not E♭° with its B𝄫; G♭+, not F♯+ with its C𝄪). Where both spell it as plainly, C♯ and G♯ over D♭
- * and A♭ when the chord has a minor 3rd or a minor 9th, which read better from a sharp root (C♯m,
- * not D♭m with its F♭), and E♭, F♯ and B♭ over their others.
- */
 export function chordRootSpelling(
   pc: PitchClass,
   intervals: readonly LabelledInterval[],
@@ -303,7 +288,6 @@ export function chordRootSpelling(
   return plainness(other, intervals) < plainness(leaning, intervals) ? other : leaning
 }
 
-/** How plainly a root spells a chord: its accidentals counted, a double one counting past any count. */
 function plainness(root: SpelledNote, intervals: readonly LabelledInterval[]): number {
   const accidentals = intervals.map((interval) =>
     Math.abs(toneAbove(root, interval).note.accidental),

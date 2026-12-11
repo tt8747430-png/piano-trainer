@@ -22,15 +22,9 @@ import {
 import { DraftPublishScreen, NotOpen, PublishRow } from '@/widgets/content-editor'
 import { LibraryTile } from '@/widgets/practice-library'
 
-/** Where a progression is shown: its own page (R30-4). */
 const progressionPath = (progression: LibraryProgression): string =>
   `/practice/progressions/${progression.id}`
 
-/**
- * A progression's Settings, an editor's, a window over its editor (the ProgressionEdit boards): Publish…
- * with where it stands, a page inside the window with Back to them; Share link; and Delete last for
- * one made in the app.
- */
 export function ProgressionSettingsWindow({
   progression,
   draft,
@@ -40,7 +34,6 @@ export function ProgressionSettingsWindow({
   onPage,
 }: {
   progression: LibraryProgression
-  /** The editor's own draft: the window reads it as it stands, never afresh. */
   draft: ContentDraft<LibraryProgression>
 } & SettingsWindowState) {
   const { t } = useTranslation(['common', 'editor'])
@@ -88,7 +81,6 @@ function ProgressionSettings({
   return (
     <div className="flex flex-col gap-6">
       <ThingHead
-        // Its list picture, the library row's chord columns, at the head's 64 as a song's tile.
         mark={
           <span className="block shrink-0 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-thumb">
             <LibraryTile
@@ -130,7 +122,6 @@ function ProgressionSettings({
   )
 }
 
-/** A progression's Publish, a page in its Settings' window, the window's bar its bar. */
 function ProgressionPublish({
   progression,
   draft,

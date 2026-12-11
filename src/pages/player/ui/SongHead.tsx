@@ -2,17 +2,8 @@ import { Ellipsis, Link2, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu, RoundButton, TileMark, type MenuAction } from '@/shared/ui'
 
-/**
- * Share link and ··· as the PlayerApp board draws them: white circles on the sheet's paper, a 6% ring
- * and a 1px shade (by Night, the hairline alone).
- */
 const RAISED = 'bg-card elevation-thumb hover:bg-card dark:shadow-[0_0_0_1px_var(--color-border)]'
 
-/**
- * The head of the Player's Settings (its canvas's Song settings): the song, its name over what it
- * is, Share link and ··· (Print, Export, the music's own acts) beside it. Acts sit in the head, never
- * among the settings; the editor is the bar's Edit (loop round 61), the one way in.
- */
 export function SongHead({
   title,
   detail,

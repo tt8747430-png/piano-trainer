@@ -1,12 +1,3 @@
-"""Transcribe YouTube videos listed in a manifest into Markdown files.
-
-piano-data/transcriptions/youtube/manifest.json: [{"playlist": "<folder>", "videos": [{"id", "title", "channel", "duration"}]}]
-
-Pass 1 (--mode captions): YouTube's own captions (manual first, else the original-language auto track).
-Pass 2 (--mode whisper): the videos pass 1 found without captions, transcribed locally with whisper.cpp.
-Re-running skips every video already written; failures go to state/failed.txt.
-"""
-
 import argparse
 import glob
 import html
@@ -53,7 +44,6 @@ def vtt_seconds(t):
 
 
 def parse_vtt(path):
-    """Cues as (start, text), with the rolling repeats of auto captions removed."""
     cues, start, lines = [], None, []
     seen_last = ""
     for raw in open(path, encoding="utf-8"):
@@ -78,7 +68,6 @@ def parse_vtt(path):
     for text in lines:
         if text and text != seen_last:
             cues.append((start, text))
-    # Auto captions repeat the previous line as the first line of the next cue.
     out = []
     for s, text in cues:
         if out and (text == out[-1][1] or out[-1][1].endswith(text)):
@@ -285,7 +274,7 @@ def work(args):
                 write_md(cached, info, video, source, lang, paras)
                 shutil.copyfile(cached, path)
                 print(f"ok {group['playlist']}/{name}", flush=True)
-            except Exception as e:  # one bad video never stops the run
+            except Exception as e:
                 failed.write(f"{args.mode}\t{vid}\t{group['playlist']}\t{e}\n")
                 failed.flush()
                 print(f"fail {vid}: {e}", flush=True)

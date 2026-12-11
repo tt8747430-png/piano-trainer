@@ -8,17 +8,12 @@ import { useGroups } from '@/shared/lib/groups'
 import { BackButton, ButtonLink, Said, ScreenHeader } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/** An invite link's state: being read, read (its group), off or wrong, or unread. */
 type Read =
   | { readonly kind: 'loading' }
   | { readonly kind: 'ready'; readonly invite: GroupInvite }
   | { readonly kind: 'gone' }
   | { readonly kind: 'failed'; readonly offline: boolean }
 
-/**
- * An invite link opened (R30 S6, `/songs/groups/join?code=…`): the group's name and how many it has,
- * and Join. Signed out, Sign in first; a link that is off or wrong says so.
- */
 export function JoinGroupPage() {
   const { t } = useTranslation('songs')
   const { code } = useSearch({ from: '/shell/songs/groups/join' })

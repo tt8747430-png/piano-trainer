@@ -55,7 +55,6 @@ describe('TimeSignatureField (R31-E, the owner’s ruling)', () => {
     expect(onChange).toHaveBeenLastCalledWith({ meter: '7/16', symbol: false })
     await user.keyboard('{Home}')
     expect(onChange).toHaveBeenLastCalledWith({ meter: '7/1', symbol: false })
-    // A drag down brings the faded figure above into place: the one before.
     fireEvent.pointerDown(beats, { clientY: 100, pointerId: 1 })
     fireEvent.pointerMove(beats, { clientY: 130, pointerId: 1 })
     expect(onChange).toHaveBeenLastCalledWith({ meter: '6/8', symbol: false })
@@ -130,7 +129,6 @@ describe('TimeSignatureTiles (R32-C, Flat’s palette)', () => {
     await user.click(screen.getByRole('button', { name: 'Cut time, ¢' }))
     expect(onChange).toHaveBeenLastCalledWith({ meter: '2/2', symbol: true })
     expect(screen.getByRole('button', { name: 'Customize' })).toBeInTheDocument()
-    // No wheels and no switch inline: they are Customize's.
     expect(screen.queryByRole('spinbutton')).not.toBeInTheDocument()
     expect(screen.queryByRole('switch')).not.toBeInTheDocument()
   })

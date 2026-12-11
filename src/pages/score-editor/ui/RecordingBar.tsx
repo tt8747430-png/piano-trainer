@@ -8,7 +8,6 @@ import { Button } from '@/shared/ui/primitives/button'
 import { clockTime } from '../model/clock-time'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-/** The keyboard a take is heard from: the one chosen, else the first connected; none, Any. */
 function useDeviceName(): string {
   const { t } = useTranslation('editor')
   const chosen = useSettings((state) => selectMidi(state).device)
@@ -17,7 +16,6 @@ function useDeviceName(): string {
   return name ? t('recordingBar.device', { name }) : t('recordingBar.anyDevice')
 }
 
-/** Where the take is: what to do to start it, its count-in's beat, or its bar and its time. */
 function Status() {
   const { t } = useTranslation('editor')
   const { takes } = useScoreEditorContext()
@@ -35,13 +33,6 @@ function Status() {
   )
 }
 
-/**
- * The recording bar under the score (A40, Flat's): the Metronome with the song's tempo, Start
- * countdown (Off, 1 bar, 2 bars), the MIDI keyboard heard, where the take is (Play to start
- * recording, the count-in, the bar and the time), and Stop. The countdown is changed while the take
- * waits for its first note (a countdown chosen then counts in at once); the Metronome may be turned
- * on or off while it records.
- */
 export function RecordingBar() {
   const { t } = useTranslation('editor')
   const { takes } = useScoreEditorContext()
@@ -54,10 +45,7 @@ export function RecordingBar() {
       className="flex w-full max-w-3xl flex-col gap-2 card px-4 py-3"
     >
       <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
-        <RecordingChoices
-          tempo={t('recordingBar.tempo', { bpm: Math.round(tempo) })}
-          countdown={!going}
-        />
+        <RecordingChoices tempo={t('tempo.mark', { bpm: Math.round(tempo) })} countdown={!going} />
         <span className="min-w-0 truncate text-sm text-muted-foreground">{device}</span>
       </div>
       <div className="flex items-center gap-3">

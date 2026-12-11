@@ -21,16 +21,13 @@ const editing = () =>
     items: [{ kind: 'course', id: COURSE.id, body: courseRecord(COURSE), meta: {} }],
   })
 
-/** A text of the course's document, written in place. */
 const field = (name: 'Title' | 'Summary') => screen.findByRole('textbox', { name })
 
-/** A lesson row's menu, opened, and one of its actions chosen. */
 async function rowAction(user: ReturnType<typeof userEvent.setup>, title: string, action: string) {
   await user.click(screen.getByRole('button', { name: `More: ${title}` }))
   await user.click(await screen.findByRole('menuitem', { name: action }))
 }
 
-/** Publish, the one way: the bar's Publish, one tap, once there are changes. */
 const publish = publishInOneTap
 
 describe('the course editor (ADR 0116, round 12)', () => {
@@ -106,7 +103,6 @@ describe('the course editor (ADR 0116, round 12)', () => {
     if (!first || !second || !third) throw new Error('a course of three lessons at least')
     const lessons = await screen.findByRole('list', { name: 'Lessons' })
     expect(within(lessons).getAllByRole('listitem')).toHaveLength(COURSE.lessons.length)
-    // Each row is dragged by its handle; its menu does what dragging does not.
     for (const lesson of COURSE.lessons)
       expect(screen.getByRole('button', { name: `Move: ${lesson.title.en}` })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: `More: ${third.title.en}` }))
@@ -131,7 +127,6 @@ describe('the course editor (ADR 0116, round 12)', () => {
     await rowAction(user, first.title.en, 'Remove')
     expect(within(lessons).getAllByRole('link')[0]).toHaveTextContent(second.title.en)
     expect(await screen.findByText(`Removed: ${first.title.en}`)).toBeVisible()
-    // The notice's Undo: the About's formatting toolbar has its own, for its words.
     const undo = screen
       .getAllByRole('button', { name: 'Undo' })
       .find((button) => !button.closest('[role="toolbar"]'))
@@ -182,7 +177,6 @@ describe('the course editor (ADR 0116, round 12)', () => {
     const course = await content.draft('course', COURSE.id)
     const record = course.ok ? (course.value?.body as { lessons: string[] }) : undefined
     expect(record?.lessons.at(-1)).toBe('blues-in-c')
-    // The lesson editor, on the new lesson's document.
     await waitFor(() =>
       expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Blues in C'),
     )
@@ -229,7 +223,6 @@ describe('the course editor (ADR 0116, round 12)', () => {
   it('offers no new course to a learner', async () => {
     await renderApp('/courses?edit=1', { auth: await signedInAs('learner') })
     await screen.findByRole('region', { name: 'Beginner' })
-    // The shelves read as ever: no Edit mode, so no shelf's New course.
     expect(screen.queryByRole('button', { name: 'New course' })).not.toBeInTheDocument()
   })
 

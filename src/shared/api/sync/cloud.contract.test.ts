@@ -9,8 +9,6 @@ const doc = (data: Record<string, unknown>, updatedAt: string, deleted = false):
   deleted,
 })
 
-// What the server does with a push (supabase/migrations/…_push_documents.sql), held by the fake; the
-// project itself passes supabase/tests/access.sql, which checks the same rule.
 describe('the cloud', () => {
   it('holds nothing for a learner who never synced', async () => {
     expect(await createFakeCloud().fetch('settings')).toEqual({ ok: true, value: null })

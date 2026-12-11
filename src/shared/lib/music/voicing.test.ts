@@ -7,7 +7,6 @@ import { VOICINGS, voiceChord, voicingBar, type Voicing } from './voicing'
 
 const at = (key: PlacedTone) => `${noteName(key.tone.note)}${Math.floor(key.midi / 12) - 1}`
 
-/** A voicing's keys, the left hand's then the right's: `G3 | C4 E4 B4`. */
 const voiced = (
   quality: ChordQuality,
   voicing: Voicing,
@@ -39,7 +38,6 @@ describe('voiceChord', () => {
   it('spells the rootless voicings as the books do, type A and type B (ii–V–I in C)', () => {
     expect(voiced('m7', 'rootlessA', 0, note('D'))).toBe('F3 A3 C4 E4 |')
     expect(voiced('m7', 'rootlessB', 0, note('D'))).toBe('C4 E4 F4 A4 |')
-    // A dominant takes its 13th for its 5th, and starts from its 7th in type A.
     expect(voiced('d7', 'rootlessA', 0, note('G'))).toBe('F3 A3 B3 E4 |')
     expect(voiced('n13', 'rootlessB', 0, note('G'))).toBe('B3 E4 F4 A4 |')
     expect(voiced('maj7', 'rootlessA')).toBe('E3 G3 B3 D4 |')
@@ -47,7 +45,6 @@ describe('voiceChord', () => {
   })
 
   it('keeps an altered dominant’s altered tones in its rootless voicing', () => {
-    // E7♭9: 7 ♭9 3 5; G7alt: 7 ♭9 3 #5.
     expect(voiced('b9', 'rootlessA', 0, note('E'))).toBe('D3 F3 G#3 B3 |')
     expect(voiced('b9', 'rootlessB', 0, note('E'))).toBe('G#3 B3 D4 F4 |')
     expect(voiced('alt', 'rootlessA', 0, note('G'))).toBe('F3 A♭3 B3 D#4 |')

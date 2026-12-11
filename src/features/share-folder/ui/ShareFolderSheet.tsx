@@ -9,14 +9,8 @@ import { Button } from '@/shared/ui/primitives/button'
 import { Checkbox } from '@/shared/ui/primitives/checkbox'
 import { useGroupsData } from '../model/use-groups-data'
 
-/** A group's place in the sheet: shared or not, and whether it may edit. */
 type Choice = Readonly<Record<string, 'view' | 'edit' | null>>
 
-/**
- * Share with a group (R30 S6, the folder's Settings): the learner's groups, each ticked to share the
- * folder with it and set Can view or Can edit; Done writes what changed. Signed out, it says groups
- * need an account.
- */
 export function ShareFolderSheet({
   open,
   onOpenChange,

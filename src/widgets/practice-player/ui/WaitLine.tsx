@@ -20,11 +20,6 @@ function lineOf(feedback: WaitFeedback, t: TFunction<'player'>): string {
   }
 }
 
-/**
- * Wait mode's one line: what to play, a wrong key, Right, or the pass's score once played through
- * (its acts are Played through's sheet, `PlayedThrough`). With nothing to say (stopped) it takes no
- * room, its live region kept for what it says next (R32).
- */
 export function WaitLine({ feedback }: { feedback: WaitFeedback | null }) {
   const { t } = useTranslation('player')
   return (

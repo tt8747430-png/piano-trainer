@@ -10,12 +10,6 @@ interface Where {
   onImport: () => void
 }
 
-/**
- * What New adds, the same rows on every Songs page (the Songs board's one New, canvas v390): New song,
- * Record, Import (a MusicXML or MIDI file, ADR 0107) and New playlist, each made where the learner is (in
- * the playlist open, `folder`, or at Home) and each only where it may be done here: a built-in
- * playlist takes no new one. It adds, and only adds: Explore is a place, and a group is made on Groups.
- */
 function useNewActions({ page, folder, onImport }: Where): readonly MenuAction[] {
   const { t } = useTranslation('songs')
   return [
@@ -51,7 +45,6 @@ function useNewActions({ page, folder, onImport }: Where): readonly MenuAction[]
   ]
 }
 
-/** New on a phone: the kit's dial at the bottom right, its card of rows above it. With nothing to add here, no +. */
 export function NewActions(where: Where) {
   const { t } = useTranslation('songs')
   const actions = useNewActions(where)
@@ -59,7 +52,6 @@ export function NewActions(where: Where) {
   return <NewDial label={t('new')} actions={actions} />
 }
 
-/** New on a laptop: the kit's New ▾ at the bar's end. */
 export function NewMenu(where: Where) {
   const { t } = useTranslation('songs')
   const actions = useNewActions(where)

@@ -2,6 +2,7 @@ export { arrange, transposeChord, transposeNotes, type ArrangeOptions } from './
 export { parseFigure, playsKeyTriads, splitsTheBeat } from './figure'
 export { isSimpleChart, simplifyChart } from './simplify'
 export { easyChart } from './easy-chart'
+export { reharmonize } from './reharmonize'
 export {
   addSection,
   barCount,
@@ -33,6 +34,8 @@ export {
   setChord,
   SHEET_METERS,
   sheetToChart,
+  writtenOrder,
+  chartToSheet,
   transposeSheet,
   VARIATIONS,
   ARRANGER_NUMBERS,
@@ -70,6 +73,7 @@ export {
   DRUM_VOICES,
   drumSteps,
   type Band,
+  type BandBar,
   type BassLine,
   type BassNote,
   type BassStep,
@@ -102,14 +106,16 @@ export {
 export {
   arrangerCues,
   CLOCKS_PER_BEAT,
-  clockTempo,
-  followedPlace,
+  imitatedOrder,
+  imitatedPlay,
+  INTRO_BARS,
   isIntro,
   mainOf,
-  RHYTHM_START,
-  RHYTHM_STOP,
   SECTION,
   sectionControl,
   type ArrangerCues,
-  type FollowedPlace,
+  type ArrangerPress,
+  type ImitatedBar,
+  type ImitatedOrder,
+  type ImitatedPlay,
 } from './arranger'

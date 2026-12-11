@@ -72,7 +72,6 @@ describe('ScoreView', () => {
     await waitFor(() => expect(document.querySelector('g.note.note-chosen')).toBeInTheDocument())
     const engraved = document.querySelector('[data-slot="score"] svg')
     expect(document.querySelector('g.note.note-chosen')?.id).toMatch(/^n-treble-0-/)
-    // Middle C's ledger line under the staff with it, in the selection colour (ADR 0096).
     expect(document.querySelector('g.ledgerLines > path.note-chosen')).toBeInTheDocument()
     rerender(
       <ScoreView
@@ -82,13 +81,11 @@ describe('ScoreView', () => {
         selected={{ staff: 'bass', from: 0, to: 1 }}
       />,
     )
-    // The bass at that tick: its rest, the treble's note no longer.
     await waitFor(() =>
       expect(document.querySelector('g.note.note-chosen')).not.toBeInTheDocument(),
     )
     expect(document.querySelector('g.rest.note-chosen')?.id).toMatch(/^r-bass-0/)
     expect(document.querySelector('[data-slot="score"] svg')).toBe(engraved)
-    // A range: every note starting in it.
     rerender(
       <ScoreView
         score={score}
@@ -127,7 +124,6 @@ describe('ScoreView', () => {
     )
     expect(await screen.findByText('Bars: 2')).toBeInTheDocument()
     const drawn = document.querySelector('[data-slot="score"] svg')!
-    // The line's own signature and the courtesy after its last barline, on each staff.
     expect(drawn.querySelectorAll('g.meterSig')).toHaveLength(4)
     expect(drawn.querySelector('#m-next')).toBeNull()
     expect(drawn.querySelectorAll('g.system')).toHaveLength(1)

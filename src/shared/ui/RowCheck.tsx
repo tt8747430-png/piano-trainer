@@ -3,10 +3,6 @@ import { CheckMark } from './CheckMark'
 import { RowFace, type RowFaceProps } from './RowFace'
 import { ROW_CLASS } from './row-class'
 
-/**
- * A list row that is on or off (a song ticked to move into a folder, Apple Music's Add Music): a `RowLink`'s face,
- * and at its end, in its `trailing` place, the kit's `CheckMark`; a tap turns it.
- */
 export function RowCheck({
   checked,
   onCheckedChange,

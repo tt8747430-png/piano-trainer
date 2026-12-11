@@ -1,4 +1,5 @@
-import { ArrowUpDown, Trash2 } from 'lucide-react'
+import { Trash2 } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStaffNames, useStaffTitle } from '@/entities/piece'
 import { VOICE_IDS, VOICES } from '@/features/edit-piece'
@@ -8,7 +9,6 @@ import {
   movedStaves,
   orderedStaves,
   trackOf,
-  withAllPlaying,
   withShown,
   withSolo,
   withTrack,
@@ -16,28 +16,27 @@ import {
 } from '@/features/practice'
 import { localText, useLocale } from '@/shared/i18n'
 import { singleStaff } from '@/shared/lib/notation'
-import { ActionMenu, sayUndo, type MenuAction } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import {
+  BackButton,
+  GroupAction,
+  GroupRows,
+  PhonePage,
+  RailPanel,
+  sayUndo,
+  type MenuAction,
+} from '@/shared/ui'
 import { StaffList, type StaffRow } from '@/widgets/instrument-list'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { instrumentCount, NEW_INSTRUMENTS, scoreOrder, voiceOf } from '../model/instruments'
+import { instrumentCount, NEW_INSTRUMENTS, voiceOf } from '../model/instruments'
 import { useEditorStaves } from '../model/use-editor-staves'
 import { useStaffHeads } from '../model/use-staff-heads'
 
-/** The piano's two staves, heard and shown together as one instrument. */
 const PIANO: readonly TrackId[] = ['treble', 'bass']
 
-/** What Delete asks about: the staff at a place, or the piano. */
 type Deleting = { readonly place: number; readonly name: string } | { readonly piano: string }
 
-/**
- * The editor's Instruments (A40, Flat's): the score's staves heard (All, S) and in sight (the eye),
- * the Player's `staves` in the URL (A35); each single staff dragged into its place, renamed, changed
- * to another instrument or deleted (asked first); New instrument adds one; Sort › Score order stacks
- * the voices as a choir is.
- */
-export function InstrumentsPanel() {
-  const { t } = useTranslation(['editor', 'songs'])
+export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined }) {
+  const { t } = useTranslation(['editor', 'songs', 'player'])
   const locale = useLocale()
   const { actions, store } = useScoreEditorContext()
   const heads = useStaffHeads()
@@ -45,6 +44,7 @@ export function InstrumentsPanel() {
   const names = useStaffNames(heads)
   const titleOf = useStaffTitle()
   const [staves, setStaves] = useEditorStaves()
+  const [picking, setPicking] = useState(false)
   const tracks: TrackId[] = [
     ...heads.map((_, place) => singleStaff(place)),
     ...(leadSheet ? [] : PIANO),
@@ -88,6 +88,7 @@ export function InstrumentsPanel() {
     }))
     return {
       ...rowOf(singleStaff(place), name, [singleStaff(place)]),
+      glyph: kind === 'staff' ? ('staff' as const) : ('voice' as const),
       movable: true,
       onRename: (text: string) => actions.dispatch({ type: 'renameStaff', place, name: text }),
       actions: [
@@ -108,6 +109,7 @@ export function InstrumentsPanel() {
     : [
         {
           ...rowOf('piano', t('songs:setup.piano'), PIANO),
+          glyph: 'piano' as const,
           movable: false,
           actions: [
             {
@@ -127,22 +129,10 @@ export function InstrumentsPanel() {
     setStaves(orderedStaves(staves, order))
   }
   const draft = store.getState().draft
-  const offered: MenuAction[] = NEW_INSTRUMENTS.flatMap((instrument) => {
+  const offered = NEW_INSTRUMENTS.flatMap((instrument) => {
     const more = instrumentCount(draft, instrument).more
-    if (instrument === 'piano' && !more) return []
-    return [
-      {
-        key: instrument,
-        label: instrumentName(instrument),
-        hidden: !more,
-        onSelect: () => {
-          if (more) actions.dispatch(more)
-        },
-      },
-    ]
+    return more ? [{ key: instrument, label: instrumentName(instrument), more }] : []
   })
-  // A delete the editor's Undo can take back happens at once, with Undo in its toast (R38): the
-  // score steps back and the staves' view returns as it was.
   const remove = (target: Deleting) => {
     const before = staves
     if ('piano' in target) {
@@ -162,37 +152,49 @@ export function InstrumentsPanel() {
       },
     )
   }
+  const pick = (
+    <GroupRows surface="sheet" label={t('instruments.new')}>
+      {offered.map((each) => (
+        <GroupAction
+          key={each.key}
+          tone="ink"
+          label={each.label}
+          onClick={() => {
+            actions.dispatch(each.more)
+            setPicking(false)
+          }}
+        />
+      ))}
+    </GroupRows>
+  )
+  const list = (
+    <StaffList
+      label={t('scoreSettings.instruments')}
+      rows={[...single, ...piano]}
+      onMove={(order) => reorder(order.map((key) => Number(key.slice('staff'.length))))}
+      onNew={offered.length > 0 ? () => setPicking(true) : undefined}
+    />
+  )
+  if (onFold)
+    return picking ? (
+      <RailPanel
+        title={t('instruments.new')}
+        back={<BackButton label={t('instruments.backTo')} onClick={() => setPicking(false)} />}
+        onFold={onFold}
+      >
+        {pick}
+      </RailPanel>
+    ) : (
+      <RailPanel title={t('player:rail.instruments')} onFold={onFold}>
+        {list}
+      </RailPanel>
+    )
   return (
     <>
-      <StaffList
-        label={t('scoreSettings.instruments')}
-        rows={[...single, ...piano]}
-        all={playingAll}
-        onAll={(on) => setStaves(withAllPlaying(staves, tracks, on))}
-        onMove={(order) => reorder(order.map((key) => Number(key.slice('staff'.length))))}
-        onNew={offered}
-        sort={
-          <ActionMenu
-            label={t('instruments.sort')}
-            align="end"
-            render={<Button variant="ghost" />}
-            trigger={
-              <>
-                <ArrowUpDown aria-hidden />
-                {t('instruments.sort')}
-              </>
-            }
-            actions={[
-              {
-                key: 'score',
-                label: t('instruments.scoreOrder'),
-                hidden: heads.length < 2,
-                onSelect: () => reorder(scoreOrder(heads)),
-              },
-            ]}
-          />
-        }
-      />
+      {list}
+      <PhonePage open={picking} title={t('instruments.new')} onBack={() => setPicking(false)}>
+        {pick}
+      </PhonePage>
     </>
   )
 }

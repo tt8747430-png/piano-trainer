@@ -1,5 +1,3 @@
-"""Writes INDEX.md beside the songs: every choir song, its files and the state of its made score (needs pdftotext
-for the mixed choir's contents list)."""
 
 import collections
 import os
@@ -20,7 +18,7 @@ def inspect(path):
     main = r.find('Score')
     if main is None: return None
     st = [s for s in main.findall('Staff') if s.find('Measure') is not None]
-    def voices(m): return m.findall('voice') or [m]  # MuseScore 2 keeps a bar's notes in the bar itself
+    def voices(m): return m.findall('voice') or [m]
     def nv(m): return sum(1 for v in voices(m) if v.find('Chord') is not None)
     vmax = [max([nv(m) for m in s.findall('Measure')] or [0]) for s in st]
     lines = sum(len({i for m in s.findall('Measure') for i, v in enumerate(voices(m)) if v.find('Chord') is not None}) for s in st)
@@ -35,8 +33,6 @@ def inspect(path):
     progs = {pp.get('value') for pp in main.iter('program')}
     return dict(ver=r.get('version'), staves=len(st), vmax=vmax, bars=bars, chords=chords, lyr=lyr, ex=sorted(ex), lines=lines, path=path, piano=progs <= {'0'})
 def made_words(path):
-    """Whether the corrected score has words (in its main score or its parts), and how much of each voice's part
-    has notes: a voice the choir's file left out shows as a part with few."""
     with zipfile.ZipFile(path) as z:
         names = z.namelist()
         cover = []

@@ -1,7 +1,6 @@
 import type { Lesson } from '@/entities/lesson'
 import { note } from '@/shared/lib/music'
 
-/** Reading drill: fingers 4 and 5 on F and G complete the right hand's C position. */
 const rhFG: Lesson = {
   id: 'rh-f-g',
   title: { en: 'F and G in the right hand', ru: 'Фа и соль в правой руке' },

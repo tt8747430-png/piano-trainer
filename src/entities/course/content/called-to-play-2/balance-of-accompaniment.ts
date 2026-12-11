@@ -1,6 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
 
-/** Called to Play, level 2, lesson 10, «Искусство аккомпанемента»: the balance of bass, melody and what lies between. */
 const balanceOfAccompaniment: Lesson = {
   id: 'balance-of-accompaniment',
   title: { en: 'The balance of accompaniment', ru: 'Баланс аккомпанемента' },

@@ -54,7 +54,6 @@ describe('keysStruckAt', () => {
     expect([...keysStruckAt(rolled, -0.1)]).toEqual([])
     expect([...keysStruckAt(rolled, 0.3)]).toEqual([64])
     expect([...keysStruckAt(rolled, 0.5)]).toEqual([67])
-    // C has ended, E and G ring: G was struck last.
     expect([...keysStruckAt(rolled, 1.5)]).toEqual([67])
     expect([...keysStruckAt(rolled, 3)]).toEqual([])
   })

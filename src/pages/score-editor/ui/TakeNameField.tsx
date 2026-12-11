@@ -5,7 +5,6 @@ import { renameTake } from '@/features/manage-takes'
 import { NameField } from '@/shared/ui'
 import { useTakeMade } from '../model/use-take-title'
 
-/** A take's name, saved as it leaves the field or on Enter; empty, it is when the take was made. */
 export function TakeNameField({ take }: { take: Take }) {
   const { t } = useTranslation('editor')
   const store = useTakesStoreApi()

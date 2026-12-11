@@ -75,7 +75,6 @@ describe('plainSpelling', () => {
 })
 
 describe('rootSpelling', () => {
-  // Only C♯/D♭ and G♯/A♭ follow the preference; E♭, F♯ and B♭ are fixed.
   const ROOTS = [
     ['C', 'C'],
     ['C#', 'D♭'],

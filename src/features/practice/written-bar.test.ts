@@ -10,7 +10,6 @@ const BEATS = {
   lh: { kind: 'events', events: parseFigure('0/16 L1+L8') },
 } as const
 
-/** C F G, the first two repeated: played C F C F G. */
 const REPEATED: Chart = {
   key: { tonic: note('C'), minor: false },
   meter: '4/4',
@@ -32,7 +31,6 @@ describe('the bar as written, between the Player and the editor', () => {
   it('reads the bar a beat group is in, as written', () => {
     expect(writtenBarAt(TWO_BARS, 0)).toBe(0)
     expect(writtenBarAt(TWO_BARS, 5)).toBe(1)
-    // The repeat taken: the third bar played is the first as written.
     expect(writtenBarAt(PLAYED, 8)).toBe(0)
     expect(writtenBarAt(PLAYED, 16)).toBe(2)
   })

@@ -1,36 +1,54 @@
 import { i18n } from '@/shared/i18n'
 import { toast } from './primitives/toast'
 
-/** How long a toast stays: long enough to reach its Undo, short enough to be gone by the next act. */
 export const TOAST_MS = 6000
 
-/**
- * Says what was just done in a toast (Mindscape's, ADR 0106: "Moved to Hymns"), with what undoes it
- * where something does: announced politely, gone after a few seconds, at once by its Close or a
- * swipe. One at a time: a new one takes the place of the one before (whose Undo would act on
- * something since changed), and its action, once taken, closes it.
- */
 export function say(line: string, action?: { label: string; onClick: () => void }): void {
-  toast.close()
+  const after = waiting
+  waiting = undefined
+  said += 1
+  if (!after) toast.close()
   const id = toast.add({
+    ...(after ? { id: after } : {}),
     title: line,
     timeout: TOAST_MS,
     priority: 'low',
-    ...(action
+    actionProps: action
       ? {
-          actionProps: {
-            children: action.label,
-            onClick: () => {
-              toast.close(id)
-              action.onClick()
-            },
+          children: action.label,
+          onClick: () => {
+            const before = said
+            acting = id
+            action.onClick()
+            acting = undefined
+            if (said === before) toast.close(id)
           },
         }
-      : {}),
+      : undefined,
   })
 }
 
-/** Says what was just done, with Undo, the one word every such toast carries, taking it back. */
+export function sayWhile(line: string): void {
+  const from = acting
+  said += 1
+  if (!from) toast.close()
+  const id = toast.add({
+    ...(from ? { id: from } : {}),
+    title: line,
+    timeout: 0,
+    priority: 'low',
+    actionProps: undefined,
+    onClose: () => {
+      if (waiting === id) waiting = undefined
+    },
+  })
+  waiting = id
+}
+
+let waiting: string | undefined
+let acting: string | undefined
+let said = 0
+
 export function sayUndo(line: string, undo: () => void): void {
   say(line, { label: i18n.t('common:undo'), onClick: undo })
 }

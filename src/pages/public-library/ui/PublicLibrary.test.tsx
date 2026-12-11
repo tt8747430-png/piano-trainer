@@ -39,7 +39,6 @@ const ownSong = () => {
 
 afterEach(() => vi.restoreAllMocks())
 
-/** The song's Settings window, from its page's More. */
 async function openSettings(user: ReturnType<typeof userEvent.setup>) {
   await user.click(await screen.findByRole('button', { name: 'More' }))
   await user.click(await screen.findByRole('menuitem', { name: 'Settings' }))
@@ -60,7 +59,6 @@ describe('publishing an own song', () => {
     await user.click(row)
     expect(await screen.findByRole('heading', { name: 'Publish' })).toBeInTheDocument()
     expect(document.body).toHaveTextContent('The Terms of Use apply.')
-    // Its row as others will see it: its title, by whom, its key and time.
     expect(screen.getByRole('region', { name: 'As others will see it' })).toHaveTextContent(
       /Morning.*Ana/,
     )
@@ -71,7 +69,6 @@ describe('publishing an own song', () => {
     expect(document.body).toHaveTextContent('9 more characters to go')
     expect(publish).toBeDisabled()
     await user.type(description, ' for the morning')
-    // The rights are confirmed each time (D3): Publish waits for the tick.
     expect(publish).toBeDisabled()
     await user.click(
       screen.getByRole('checkbox', { name: /I confirm that the title and composer/ }),
@@ -84,14 +81,11 @@ describe('publishing an own song', () => {
       ok: true,
       value: [{ title: 'Morning', meta: { description: 'A slow song for the morning' } }],
     })
-    // The page says where it stands (Noji's): in the library with its saves, Copy link, View in
-    // library; a new version only once something changed; Unpublish apart.
     expect(await screen.findByText('In the Public library')).toBeVisible()
     expect(document.body).toHaveTextContent('Not saved yet')
     expect(screen.getByRole('button', { name: 'Copy link' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'View in library' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Publish new version' })).toBeNull()
-    // Unpublish asks first.
     await user.click(screen.getByRole('button', { name: 'Unpublish' }))
     const asked = await screen.findByRole('alertdialog', { name: 'Unpublish it?' })
     await user.click(within(asked).getByRole('button', { name: 'Unpublish' }))

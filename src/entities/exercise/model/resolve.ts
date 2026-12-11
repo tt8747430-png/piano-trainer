@@ -15,12 +15,10 @@ import {
 import type { ExerciseChoice } from './choice'
 import type { Exercise } from './types'
 
-/** An exercise's params as its URL holds them, each read and checked by the router; absent is its own. */
 export type ExerciseParams = {
   readonly root?: NoteParam
 } & Partial<Omit<ExerciseChoice, 'root'>>
 
-/** What every exercise plays when neither it nor its URL names a choice. */
 const BASE: ExerciseChoice = {
   root: note('C'),
   kind: 'major',
@@ -37,11 +35,9 @@ const BASE: ExerciseChoice = {
   rhythm: 'even',
 }
 
-/** A value the exercise allows, or its own. */
 const allowed = <T>(value: T | undefined, allows: readonly T[] | true | undefined, own: T): T =>
   value !== undefined && (allows === true || allows?.includes(value)) ? value : own
 
-/** A root spelled by the exercise's rule: as its scale, its chord or its key. */
 function exerciseRootSpelling(
   exercise: Exercise,
   pc: PitchClass,
@@ -57,10 +53,6 @@ function exerciseRootSpelling(
   }
 }
 
-/**
- * An exercise's choice from its URL: each param it takes and allows, else its own, else the base; a
- * Start on past its scale's notes is the tonic, and a fingering the run cannot take its own.
- */
 export function exerciseChoice(exercise: Exercise, params: ExerciseParams): ExerciseChoice {
   const { fields } = exercise
   const own = { ...BASE, ...exercise.own }
@@ -85,7 +77,6 @@ export function exerciseChoice(exercise: Exercise, params: ExerciseParams): Exer
     tonality: allowed(params.tonality, fields.tonality, own.tonality),
     hanon: allowed(params.hanon, fields.hanon, own.hanon),
     rhythm: allowed(params.rhythm, fields.rhythm, own.rhythm),
-    // A hand's octave where the exercise takes one; the run keeps its own where it would not fit.
     ...(fields.handOctaves && params.rhOctave !== undefined ? { rhOctave: params.rhOctave } : {}),
     ...(fields.handOctaves && params.lhOctave !== undefined ? { lhOctave: params.lhOctave } : {}),
   }

@@ -6,7 +6,6 @@ import { BackButton, ScreenHeader } from '@/shared/ui'
 import { useSettingsDialog } from '../model/dialog-context'
 import { settingsParentOf } from '../model/sections'
 
-/** The name a sub-page's Back says in the dialog ("Back to Account"). */
 const PARENT_TITLE = {
   '/settings/account': 'accountPage.title',
   '/settings/connect-piano': 'pages.connectPiano',
@@ -14,14 +13,6 @@ const PARENT_TITLE = {
   '/admin/groups': 'pages.adminGroups',
 } as const
 
-/**
- * A page of Settings (iOS's Settings; on a laptop claude.ai's). On a phone, one column under the
- * page's bar with Back (to Settings, or to the page it is under). Inside the laptop's Settings
- * dialog, the place's pane (the board's): its title, 20 semibold, Back to its parent beside it on a
- * page under a page, its own acts at the row's end; then its sections 32 apart, each a sentence-case
- * heading over rows on the pane (`settings-pane`). A page Settings does not list (a Practice page's
- * Settings, opened from its gear) stands alone in one column with its Back on every screen.
- */
 export function SettingsScreen({
   title,
   actions,
@@ -29,12 +20,7 @@ export function SettingsScreen({
   children,
 }: {
   title: string
-  /**
-   * What stands over the page's own title (Legal's Privacy Policy · Terms of Service): on a phone the
-   * title then leaves the bar for the page, 30 bold under it, as the Legal board draws it.
-   */
   lead?: ReactNode
-  /** The bar's own actions (a page's ⓘ). */
   actions?: ReactNode
   children: ReactNode
 }) {

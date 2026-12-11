@@ -21,13 +21,10 @@ describe('a course’s Settings (round 28)', () => {
     const bar = document.querySelector<HTMLElement>('[data-slot="screen-bar"]')!
     await user.click(within(bar).getByRole('button', { name: 'Settings' }))
     const window = await screen.findByRole('dialog', { name: 'Settings' })
-    // A window over the course, never a page of its own.
     expect(router.state.location.pathname).toBe(`/courses/${COURSE.id}`)
     expect(within(window).getByText(`Course · ${COURSE.lessons.length} lessons`)).toBeVisible()
     expect(within(window).getByRole('button', { name: 'Share link' })).toBeInTheDocument()
-    // An editor's Shelf is an editor's alone.
     expect(within(window).queryByRole('link', { name: /^Shelf/ })).not.toBeInTheDocument()
-    // Reset progress loses no music: its own group, never a red row, at once with Undo (R31-S, R38).
     const progress = within(window).getByRole('region', { name: 'Your progress' })
     await user.click(within(progress).getByRole('button', { name: /^Reset progress/ }))
     expect(progressStore.getState().learned).toEqual({})

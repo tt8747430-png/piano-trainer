@@ -20,7 +20,6 @@ const revised: ContentItem = {
   body: { ...original, title: 'Revised' },
 }
 
-/** A database that publishes the app's own content, but bz5 revised. */
 function remote(): ContentRemote & { asked: string[] } {
   const asked: string[] = []
   return {

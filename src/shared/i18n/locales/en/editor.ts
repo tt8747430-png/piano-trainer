@@ -1,45 +1,42 @@
 export const editor = {
+  credits: { title: 'Credits', licence: 'Licence text', save: 'Save' },
+  resize: { panel: 'Panel width', keys: 'Keyboard height' },
+  accompany: {
+    title: 'Accompaniment',
+    where: 'Where it is written',
+    bar: 'Bar {{n}}',
+    phrase: 'Phrase {{n}}',
+    song: 'Whole song',
+    written: '{{pattern}} written in {{where}}',
+    wholeSong: 'the whole song',
+  },
   play: 'Play',
+  playFromHere: 'Play from here',
   stop: 'Stop',
+  editActs: 'Edit',
   undo: 'Undo',
   redo: 'Redo',
-  // A change the song's music cannot be written with: nothing saved over what was.
   unsaved: 'This change couldn’t be saved. The score has been restored to its last saved version.',
-  // Under the menu's title (the boards' ED_SAVED): where the learner's own song or version is kept.
   savedHere: 'Saved on this device',
   savedAccount: 'Saved to your account',
-  // The menu's MIDI keyboard row with none connected, and what Export writes (the boards' values).
-  noMidi: 'None',
-  exportFormats: 'MusicXML, MuseScore, MIDI',
-  // ⌘G's card over the sheet's head (research F11, Flat's and Dorico's): a bar's number, out of how many.
   goToBar: { title: 'Go to bar', bar: 'Bar', of: 'of {{count}}' },
-  // The dock over the sheet's foot (ADR 0114): the tempo, ‹ Play ›, and Record.
   dock: 'Playback and recording',
-  // The tools row (ADR 0115), the Player's in its place: the View, Transpose, then the edit row.
   tools: 'Score tools',
-  // The floating capsule of what is done to the notes chosen: Delete, Copy, Cut, Paste.
   selection: 'Selection',
-  // The editor's Transpose (ADR 0115): its sheet writes the song in another key.
   transpose: {
     preview: 'Preview',
     apply: 'Transpose',
     inPlayer: 'In the Player: {{by}} ({{key}})',
     useThis: 'Use this',
   },
-  // The one palette (ADR 0114, Flat's): on a laptop a panel docked at the sheet's left, its sections
-  // folding; on a phone a sheet docked at its foot, compact (the quick row and the categories) or
-  // expanded (every section, as keys or a list of names). The note-entry toolbar over the sheet.
   palette: {
-    toolbar: 'Note input',
-    open: 'Expand palette',
-    close: 'Collapse palette',
+    open: 'Open the palette',
+    close: 'Fold the palette',
     categories: 'Palette categories',
-    keys: 'Keys',
-    // A category's sections, each a titled grid (R31-E, Flat's).
+    recentlyUsed: 'Recently used',
     groups: {
       notation: 'Notation',
       tuplets: 'Tuplets',
-      bars: 'Bars',
     },
     category: {
       recent: 'Recent',
@@ -56,33 +53,33 @@ export const editor = {
       text: 'Text',
     },
   },
-  // Why a category's tools are greyed: each greyed key's tooltip, and its section's ⓘ (ADR 0096).
   reason: {
     chooseNote: 'Select one or more notes first.',
+    nothingToUndo: 'nothing to undo',
+    nothingToRedo: 'nothing to redo',
+    whileRecording: 'not while recording',
+    nothingToPaste: 'nothing copied yet',
+    leastZoom: 'at the smallest size',
+    mostZoom: 'at the largest size',
     noDot: 'This value can’t take a dot here.',
     noTie: 'No note of the same pitch follows.',
     noTuplet: 'This value is too short for this tuplet.',
     noLine: 'Select the notes to draw it over.',
+    noFlip: 'Choose a note, slur, tie or articulation.',
     staff: 'Available on a staff only. Select a note on a staff.',
     hand: 'Available on the piano staves only. Select a note on the upper or lower staff.',
-    // The chord-symbol and Lyrics fields write what the View may hide (ADR 0096).
     chordsHidden: 'Chord symbols are hidden. Show them in View.',
     lyricsHidden: 'Lyrics are hidden. Show them in View.',
     fingersHidden: 'Fingerings are hidden. Show them in View.',
-    // The Lyrics field opens under a note of the staff the words are on.
     noNotes: 'Enter notes on this staff before adding lyrics.',
-    // Where the lyrics go (where they are, or will be in a song with none yet), said where the caret
-    // is on another staff (ADR 0097): a single staff by its name (ADR 0097), or the upper staff.
     lyricsOn: {
       staff: 'Lyrics are attached to {{staff}}. Select a note on that staff.',
       rh: 'Lyrics are attached to the upper staff. Select a note on that staff.',
     },
   },
-  // The edit row under the bar: what is done to what is chosen.
   copy: 'Copy',
   cut: 'Cut',
   paste: 'Paste',
-  // What Copy and Cut take, and what Paste holds, or why it is greyed (ADR 0114).
   clip: {
     bar: 'Bar {{n}}',
     bars: 'Bars {{from}}–{{to}}',
@@ -95,7 +92,6 @@ export const editor = {
     toStaff: 'Copied notes can only be pasted onto a staff',
     toChords: 'Copied bars can only be pasted into the chord symbols',
   },
-  // The palette's Barlines & repeats (ADR 0097).
   barline: {
     repeatStart: 'Start repeat',
     repeatEnd: 'End repeat',
@@ -122,9 +118,6 @@ export const editor = {
     'ds-fine': 'D.S. al Fine',
     'ds-coda': 'D.S. al Coda',
   },
-  barlines: 'Barlines and endings',
-  jumps: 'Signs and jumps',
-  // A jump's key prints its words; what they ask is its tooltip (ADR 0096).
   jumpMeaning: {
     toCoda: 'Jump to the coda',
     fine: 'End of the piece',
@@ -135,7 +128,6 @@ export const editor = {
     'ds-fine': 'Return to the segno and play to Fine',
     'ds-coda': 'Return to the segno, then jump to the coda',
   },
-  // The palette's Clef: the caret's staff changes clef from the bar chosen on (ADR 0097).
   clef: {
     family: {
       G: 'G clefs',
@@ -160,26 +152,15 @@ export const editor = {
     'baritone-f': 'Baritone clef (F)',
     subbass: 'Sub-bass clef',
   },
-  // The palette's Key and Time and their popovers: a section's key or meter, or the whole song's,
-  // changed there (ADR 0114, 0097).
   signature: {
-    // The key signature picker's tiles (ADR 0114).
     none: 'No key signature',
-    // A palette key that opens the picker, named by what is in force.
     change: '{{sign}}: {{now}}',
   },
-  // Every picker's Cancel and Apply (ADR 0114).
   picker: {
     cancel: 'Cancel',
     apply: 'Apply',
   },
-  // The tempo mark's picker (ADR 0114).
-  // The editor's panel (A40, Flat's): its three tabs.
   instruments: {
-    all: 'All',
-    playAll: 'Play all',
-    sort: 'Sort',
-    scoreOrder: 'Score order',
     solo: 'Solo {{staff}}',
     show: 'Show {{staff}}',
     hide: 'Hide {{staff}}',
@@ -189,6 +170,7 @@ export const editor = {
     rename: 'Rename',
     change: 'Change instrument',
     delete: 'Delete',
+    backTo: 'Back to Instruments',
     new: 'New instrument',
     deleted: 'Deleted {{staff}}',
     pianoHidden: 'Piano staves hidden',
@@ -240,6 +222,7 @@ export const editor = {
     save: 'Save',
     delete: 'Delete',
     change: 'Tempo change',
+    mark: '♩ = {{bpm}}',
     units: {
       '2': 'Half note',
       '2.': 'Dotted half note',
@@ -250,7 +233,6 @@ export const editor = {
       '16': 'Sixteenth note',
     },
   },
-  // The lines drawn over notes, each a key.
   lines: {
     slur: 'Slur',
     cresc: 'Crescendo',
@@ -261,7 +243,6 @@ export const editor = {
     '15mb': 'Quindicesima bassa (15mb)',
     gliss: 'Glissando',
   },
-  // The words a note carries (ADR 0097): free text, a tempo mark, swing, a Roman numeral.
   words: {
     swing: 'Swing',
     text: 'Text',
@@ -270,11 +251,6 @@ export const editor = {
     straight: 'Straight eighths',
     numeral: 'Roman numeral',
   },
-  // The expression text's groups in the palette's Text.
-  expressions: { character: 'Character', tempo: 'Tempo changes', technique: 'Technique' },
-  pedal: 'Pedal',
-  // Text & pedal's keys for what is typed where it prints (ADR 0096).
-  // The words under the tune (ADR 0097), one syllable at a time in the Lyrics field under its note.
   lyrics: {
     label: 'Lyrics',
     field: 'Syllable',
@@ -282,7 +258,6 @@ export const editor = {
     nextVerse: 'Next verse',
     previousVerse: 'Previous verse',
   },
-  // An expression's key shows the word as printed; what it asks is its tooltip (ADR 0096).
   meaning: {
     dolce: 'Sweetly',
     cantabile: 'In a singing style',
@@ -314,44 +289,32 @@ export const editor = {
     md: 'With the right hand',
     ms: 'With the left hand',
   },
-  accidentals: { sharp: 'Sharp', flat: 'Flat', natural: 'Natural' },
-  // Where the caret writes, named as a score names its staves (ADR 0114, 0097): the chord symbols'
-  // row, the piano's two staves (a single staff by its own name). Never a hand: the hands are the
-  // Player's.
+  accidentals: {
+    sharp: 'Sharp',
+    flat: 'Flat',
+    natural: 'Natural',
+    doubleSharp: 'Double sharp',
+    doubleFlat: 'Double flat',
+  },
   layers: {
     chords: 'Chord symbols',
-    rh: 'Upper staff',
-    lh: 'Lower staff',
+    rh: 'Right hand',
+    lh: 'Left hand',
   },
   sheet: {
     label: 'Score',
-    page: 'Page {{n}} of {{of}}',
     drag: 'Drag vertically to change the pitch',
+    staffGap: 'Drag to change the space between staves',
   },
-  strip: {
-    label: 'What the caret is on',
-    notes: '{{what}} · {{value}} note',
-    at: '{{what}}',
-    held: '{{what}} held',
-    grace: 'Grace note {{what}}',
-    rest: 'Rest',
-    noChord: 'No chord',
-    end: 'End of score',
-    where: 'Bar {{bar}} · beat {{beat}} · {{part}}',
-    playFrom: 'Play from here',
-    keys: 'Piano keys',
-  },
+
   caret: {
     at: 'Bar {{bar}}, beat {{beat}} · {{what}}',
     notes: 'Bar {{bar}}, beat {{beat}} · {{what}} {{value}}',
     held: 'Bar {{bar}}, beat {{beat}} · {{what}} held',
     rest: 'Bar {{bar}}, beat {{beat}} · rest',
-    // The grace notes chosen, edited in their notes' place (Flat's).
     grace: 'Bar {{bar}}, beat {{beat}} · grace note {{what}}',
-    // The chord row of a bar with no chord symbol (ADR 0114).
     noChord: 'Bar {{bar}}, beat {{beat}} · no chord',
     end: 'End of score',
-    // The editing mode, where it is not Replace (ADR 0114).
     mode: '{{mode}} mode',
     values: {
       whole: 'whole',
@@ -377,6 +340,7 @@ export const editor = {
     },
   },
   values: {
+    input: 'Note input',
     label: 'Note value',
     whole: 'Whole note',
     half: 'Half note',
@@ -391,7 +355,6 @@ export const editor = {
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',
-  // A note's marks (ADR 0097), each a key that puts it on the notes at the caret or takes it off.
   marks: {
     staccato: 'Staccato',
     staccatissimo: 'Staccatissimo',
@@ -410,9 +373,6 @@ export const editor = {
     tremolo1: 'Tremolo, one stroke (8ths)',
     tremolo2: 'Tremolo, two strokes (16ths)',
     tremolo3: 'Tremolo, three strokes (32nds)',
-    twoNoteTremolo: 'Two-note tremolo',
-    twoNoteTremoloInfo:
-      'Apply to the first of two notes of equal duration (quarter or half notes). The notes alternate for their combined duration, and each is notated at the full length of the pair.',
     twoNoteTremolo1: 'Two-note tremolo, one stroke (8ths)',
     twoNoteTremolo2: 'Two-note tremolo, two strokes (16ths)',
     twoNoteTremolo3: 'Two-note tremolo, three strokes (32nds)',
@@ -471,7 +431,6 @@ export const editor = {
     pedalChange: 'Pedal change',
     pedalUp: 'Pedal up',
   },
-  // The tuplets' keys (ADR 0097): two to nine notes in the time of others.
   tuplets: {
     duplet: 'Duplet',
     triplet: 'Triplet',
@@ -483,43 +442,33 @@ export const editor = {
     nonuplet: 'Nonuplet',
   },
   rest: 'Rest',
-  addNote: 'Add note',
   voice: { two: 'Voice 2', second: 'voice 2' },
-  // The editing modes (ADR 0114, Flat's Melody · Insert · Chord), one chosen in the Notes section,
-  // the ⓘ beside its name saying what a key played does in each (ADR 0096).
   mode: {
-    label: 'Input mode',
     replace: 'Replace',
     insert: 'Insert',
     chord: 'Chord',
-    replaceDetail: 'Each new note overwrites the music at the caret.',
-    insertDetail:
-      'Each new note is inserted at the caret, shifting the following music to the right. Delete closes the gap.',
-    chordDetail: 'Each new note is added to the chord at the caret; the caret does not advance.',
   },
   deleteNotes: 'Delete',
   respell: 'Enharmonic spelling',
+  courtesy: 'Courtesy accidental',
   up: 'Semitone up',
   down: 'Semitone down',
   octaveUp: 'Octave up',
   octaveDown: 'Octave down',
   crossUp: 'Cross to upper staff',
+  flip: 'Flip',
   crossDown: 'Cross to lower staff',
   stepUp: 'Diatonic step up',
   stepDown: 'Diatonic step down',
   back: 'Previous note',
   on: 'Next note',
-  // The fingering field over the note and its palette key (ADR 0096): a chord's fingers bottom up.
   fingering: 'Fingering',
   tooManyFingers: 'More fingerings than notes at this position.',
-  // The chord-symbol field over the staff and its palette key (ADR 0096): the chords it suggests,
-  // and its mark where what is typed cannot be read.
   chord: {
     symbol: 'Chord symbol',
     suggested: 'Suggested chords',
     invalid: 'Chord not recognised',
     delete: 'Delete chord',
-    // The chord wizard beside the field (Flat's): a root, a quality, a bass, built into the symbol.
     wizard: 'Chord wizard',
     root: 'Root',
     accidental: 'Root accidental',
@@ -531,24 +480,19 @@ export const editor = {
   },
   bars: {
     insert: 'Add bar after',
+    insertSign: '+ Bar',
     insertBefore: 'Add bar before',
     delete: 'Delete bars',
     newLine: 'System break',
     newSection: 'New section',
-    repeats: 'Rests and repeats',
-    repeatsInfo:
-      'A bar repeat copies the preceding bar (or two bars) into the selection and notates it with a repeat sign while the music remains unchanged. A multi-bar rest clears the selected bars and notates them as a single rest with a bar count.',
   },
   section: {
     kind: 'Section',
     join: 'Merge with previous section',
   },
-  // The song as a whole (ADR 0114: edited where it is printed and in the palette): its title, its
-  // tempo with the tempo words, its time signature.
   song: {
     tempo: 'Tempo',
   },
-  // Record in the dock, the recording strip, and the takes' own sheet (ADR 0028, 0096).
   review: {
     title: 'Review your recording',
     open: 'Review',
@@ -562,46 +506,38 @@ export const editor = {
   },
   recordingBar: {
     label: 'Recording',
-    tempo: '♩ = {{bpm}}',
     device: 'MIDI keyboard: {{name}}',
     anyDevice: 'Any MIDI keyboard',
-    playToStart: 'Start playing to begin recording. The take begins with your first note.',
+    playToStart: 'Start playing to begin recording. The recording begins with your first note.',
   },
   recorder: {
-    more: 'Take actions',
-    title: 'Takes',
+    more: 'Recording actions',
+    title: 'Recordings',
     record: 'Record',
-    // Record's popover, where no MIDI keyboard is connected.
     needsMidi: 'Recording requires a MIDI keyboard.',
-    // The takes' button beside Record, with how many there are.
-    takes: 'Takes: {{count}}',
-    // The takes' button while the song has none: greyed, its tooltip saying why.
-    full: 'Take storage is full. Delete a take to record another.',
+    full: 'Recording storage is full. Delete a recording to record another.',
     nothing: 'No notes were played.',
-    none: 'No takes yet',
-    noneLine: 'Press Record beside Play in the editor, play, then Stop: each take is kept here.',
-    // Select over the takes (the Takes board): the header's word, the title while on, the bar's acts.
+    none: 'No recordings yet',
+    noneLine:
+      'In the editor, press Record in MIDI keyboard, play, then Stop: each recording is kept here.',
     select: 'Select',
     cancel: 'Cancel',
-    selectTitle: 'Select takes',
+    selectTitle: 'Select recordings',
     selected: '{{count}} selected',
     downloadAll: 'Download all',
     deleteAll: 'Delete all',
-    deletedMany_one: 'Take deleted',
-    deletedMany_other: '{{count}} takes deleted',
+    deletedMany_one: 'Recording deleted',
+    deletedMany_other: '{{count}} recordings deleted',
     detail: '{{length}} · {{bpm}}',
     play: 'Play',
     download: 'Download',
     delete: 'Delete',
-    deleted: 'Take deleted',
-    // Where a take is written: the piano's staves, or a single staff by its name (ADR 0097).
+    deleted: 'Recording deleted',
     into: {
       label: 'Into',
-      piano: 'Piano',
-      staves: 'Staves',
       both: 'Both staves',
-      rh: 'Upper staff',
-      lh: 'Lower staff',
+      rh: 'Right hand',
+      lh: 'Left hand',
     },
     writeFrom: 'Write from bar {{n}}',
     counting: 'Count-in',
@@ -609,10 +545,7 @@ export const editor = {
     bar: 'Bar {{n}}',
     stop: 'Stop',
   },
-  // A take drawn as a piano roll, on its page.
-  // A take's own page.
   take: {
-    title: 'Take',
     recorded: '{{song}} · recorded {{day}}',
     name: 'Name',
     play: 'Play',
@@ -627,9 +560,9 @@ export const editor = {
       cancel: 'Cancel',
     },
   },
-  // The editor's keys, as the shortcuts' sheet lists them.
   shortcuts: {
     group: 'Score editor',
+    view: 'View',
     space: 'Space',
     play: 'Play from here, or stop',
     value: 'Note value (whole to 64th)',
@@ -644,8 +577,9 @@ export const editor = {
     acciaccatura: 'Acciaccatura',
     accidentals: 'Natural, sharp, flat',
     respell: 'Enharmonic spelling',
+    courtesy: 'Courtesy accidental, in brackets',
     tie: 'Tie',
-    slur: 'Slur',
+    slur: 'Slur, or start and stop one as you write',
     hairpins: 'Crescendo, diminuendo',
     octaveLines: '8va, 8vb',
     trill: 'Trill',
@@ -660,7 +594,9 @@ export const editor = {
     bar: 'Previous or next bar',
     line: 'Next system',
     lineBack: 'Start of the system, previous system',
-    staff: 'Chord note above or below, then the staff above or below',
+    chordNote: 'Chord note above or below, then its marks',
+    staff: 'Staff above or below',
+    voiceStep: 'The other voice on the staff, its top or bottom note',
     ends: 'Start or end of the score',
     extend: 'Extend or reduce the selection by one note',
     extendBar: 'Extend the selection to the end or start of the bar',
@@ -672,6 +608,15 @@ export const editor = {
     octave: 'Octave up or down',
     intervalUp: 'Add a note a 2nd to an octave above',
     intervalDown: 'Add a note a 2nd to an octave below',
+    length: 'Shorten or lengthen the note, or the chosen slur, hairpin or octave line',
+    markStep: 'Move the chosen mark to the previous or next note',
+    swap: 'Swap the note or chord with the previous or next one',
+    copyTo: 'Copy the chosen notes or mark to where you click',
+    flip: 'Flip the chosen slur, tie, articulation or stem to the other side',
+    selectMore:
+      'Choose more: the whole chord, then the whole bar, or every mark like the chosen one',
+    addMark: 'Add a mark to the chosen ones, or take it out',
+    click: 'Click',
     delete: 'Delete',
     chord: 'Enter a chord symbol',
     lyrics: 'Enter lyrics',
@@ -683,29 +628,17 @@ export const editor = {
   roll: {
     label: 'Notes: {{notes}} · bars: {{bars}}',
     playFrom: 'Play from bar {{n}}',
-    // Under a take's roll on its page: how many notes it holds, or where it plays from.
     notes_one: '{{count}} note',
     notes_other: '{{count}} notes',
     playingFrom: 'Playing from bar {{n}}',
   },
-  // What is printed on the score, edited where it is (ADR 0114): the title, a click turning it into a
-  // field in its place.
   printed: {
-    // The tempo mark (its popover), a key or time signature, a clef (the palette there): buttons on the score.
     tempoMark: 'Tempo: {{bpm}}',
     keyAt: 'Key signature, bar {{bar}}',
     timeAt: 'Time signature, bar {{bar}}',
     clefAt: 'Clef, {{staff}}, bar {{bar}}',
-    // A line's head on a touch screen, its signs too narrow to tap apart: one target, a menu of the three.
     signsAt: 'Clef, key and time, {{staff}}, bar {{bar}}',
     signs: { clef: 'Clef', key: 'Key signature', time: 'Time signature' },
-    // The tempo's popover: the beats a minute, a beat less or more (the song's tempo words its own).
-    bpm: 'Beats per minute',
-    slower: 'Decrease tempo',
-    faster: 'Increase tempo',
-    // A staff's name at the first line's head, opening its menu (ADR 0097): a single staff renamed
-    // in place, another added over or under it, or it removed; the piano's, a staff added over it,
-    // the piano hidden or shown.
     pianoStaves: 'Piano staves',
     renameStaff: 'Rename',
     staffName: 'Staff name',
@@ -715,10 +648,40 @@ export const editor = {
     addStaffOverPiano: 'Add staff above the piano',
     hidePiano: 'Hide piano',
     showPiano: 'Show piano',
+    barMark: {
+      segno: 'Segno',
+      coda: 'Coda',
+      times: 'Repeat count',
+      fine: 'Fine',
+      toCoda: 'To Coda',
+      jump: 'Jump',
+      ending: 'Ending',
+      barRepeat: 'Bar repeat',
+      multiRest: 'Multi-bar rest',
+    },
+    markAt: '{{mark}}, bar {{bar}}',
+    markStart: '{{mark}} start',
+    markEnd: '{{mark}} end',
+    endingEnd: 'Drag to lengthen or shorten the ending',
+    mark: {
+      syllable: 'Syllable',
+      dynamic: 'Dynamic',
+      expression: 'Expression',
+      swing: 'Swing',
+      tempo: 'Tempo',
+      numeral: 'Roman numeral',
+      text: 'Text',
+      ornament: 'Ornament',
+      arpeggio: 'Arpeggio',
+      glissando: 'Glissando',
+      octave: 'Octave line',
+      slur: 'Slur',
+      hairpin: 'Hairpin',
+      pedal: 'Pedal',
+      fingering: 'Fingering',
+      tie: 'Tie',
+    },
   },
-  // An editor's draft of a built-in song's original (ADR 0116): what its strip says, Publish, the
-  // draft's menu (Versions, Discard), and the dialogs they open.
-  // A lesson's example of notes on its own score (round 27).
   example: {
     missing: 'This example is no longer in the lesson.',
     refused: {
@@ -730,7 +693,6 @@ export const editor = {
         'An example is in 2/4, 3/4, 4/4, 6/8 or 12/8, one time and key: this change is not kept.',
     },
   },
-  // An item made in the app, given up on its Settings page (round 28).
   remove: {
     delete: 'Delete',
     deleteTitle: 'Delete {{title}}?',
@@ -739,8 +701,6 @@ export const editor = {
     deleted: 'Deleted',
     footnote: 'This action can’t be undone.',
   },
-  // One Publish page for every item (R29 B6): where it stands, what changed, the rights, Publish;
-  // once published its link, View, Versions and Unpublish last.
   publishPage: {
     title: 'Publish',
     open: 'Publish…',
@@ -793,6 +753,7 @@ export const editor = {
     notSaved: 'Not saved. It will retry with your next change.',
     publish: 'Publish',
     publishMore: 'Publish…',
+    publishingHistory: 'Publishing history',
     publishedWord: 'Published',
     publishChanges: 'Publish changes',
     unpublishedChange: 'The earlier version is published again. Your changes are kept in Versions.',
@@ -821,27 +782,8 @@ export const editor = {
     actionOffline: 'You’re offline. Try again when you reconnect.',
     actionFailed: 'It didn’t go through. Try again.',
   },
-  // The score's Settings (round 28, Flat's score settings): its credits, instruments, music, layout
-  // and how the editor writes.
   scoreSettings: {
-    credits: 'Title and credits',
-    // The gear's pages (R32-B, Flat's document menu): what the score does not print.
-    pages: {
-      credits: 'Title and credits',
-      instruments: 'Instruments',
-      layout: 'Layout',
-      input: 'Note input',
-      recording: 'Recording',
-      midi: 'MIDI keyboard',
-    },
-    title: 'Score settings',
-    // The gear's first page (R31-E, Flat's one menu): the score's acts, then its settings, untitled.
-    acts: {
-      view: 'Score view',
-      transpose: 'Transpose',
-      record: 'Record a take',
-      takes: 'Takes',
-    },
+    credits: 'Credits',
     names: {
       title: 'Title',
       subtitle: 'Subtitle',
@@ -854,18 +796,7 @@ export const editor = {
       year: 'Year',
       copyright: 'Copyright',
     },
-    addCredit: 'Add credit',
-    add: 'Add',
-    namesInfo:
-      'Credits are printed beneath the title as in an engraved score: the subtitle centred, with the hymn tune name below it; the lyricist and translator at the left; the composer and arranger at the right. Source, year and copyright are stored with the score and included on export.',
     instruments: 'Instruments',
-    instrumentsInfo:
-      'Each instrument has its own staff. Removing an instrument deletes its notes; use Undo to restore them. To rename a staff, tap its name in the score.',
     staff: 'Staff',
-    paletteSide: 'Palette position',
-    paletteSides: { left: 'Left', right: 'Right' },
-    hearNotes: 'Play notes while editing',
-    hearNotesInfo:
-      'Notes sound when you select them in the score or change their pitch. Notes played on a keyboard always sound.',
   },
 } as const

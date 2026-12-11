@@ -4,7 +4,6 @@ import type { Lesson } from '@/entities/lesson'
 const G_MAJOR = { tonic: note('G'), minor: false }
 const D_MAJOR = { tonic: note('D'), minor: false }
 
-/** Intermediate Piano Playing, lesson 2: the sharp, G major's F♯ and its signature. */
 const sharps: Lesson = {
   id: 'sharps',
   title: { en: 'Sharps', ru: 'Диезы' },

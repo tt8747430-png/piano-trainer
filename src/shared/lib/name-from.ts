@@ -1,8 +1,3 @@
-/**
- * A name made from another's within `max` characters, `wrap` putting it in ("Waltz (mine)",
- * "Sunday (copy)"): where the whole would be too long, the other's name shortened at a word, with an
- * ellipsis.
- */
 export function nameFrom(name: string, wrap: (name: string) => string, max: number): string {
   const whole = wrap(name)
   if (whole.length <= max) return whole

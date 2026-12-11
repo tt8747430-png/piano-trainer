@@ -24,7 +24,6 @@ import { FailureLine, LoadedState } from './LoadedState'
 const STATES = ['everyone', 'nobody', 'groups'] as const satisfies readonly SwitchState[]
 const KEY = /^[a-z][a-z0-9-]{1,40}$/
 
-/** A flag's key from what it turns on: "Hands at the keys, 3D" is `hands-at-the-keys-3d`. */
 const slug = (words: string) =>
   words
     .toLowerCase()
@@ -32,12 +31,6 @@ const slug = (words: string) =>
     .replace(/^-+|-+$/g, '')
     .slice(0, 41)
 
-/**
- * Administration › Feature flags (the Admin board): one card of flags, each what it turns on and its
- * key, Enabled for Everyone · No one · Groups, and with Groups the groups as chips that toggle; New
- * flag floats at the foot on a phone and stands in the pane's row on a laptop, opening a New sheet:
- * what it turns on, and its key, made from those words until it is typed.
- */
 export function SwitchesTab() {
   const { t } = useTranslation('admin')
   const admin = useAdmin()
@@ -144,7 +137,6 @@ export function SwitchesTab() {
   )
 }
 
-/** The groups a flag is on for, as the kit's toggle chips, a tap toggling each. */
 function GroupChips({
   feature,
   groups,

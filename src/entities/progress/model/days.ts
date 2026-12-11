@@ -1,40 +1,31 @@
 import type { ProgressState } from './types'
 
-/** How many practised days are kept: a year's, with room for a leap day. */
 export const DAYS_KEPT = 366
 
 const twoDigits = (n: number) => String(n).padStart(2, '0')
 
-/** A day on the learner's own calendar, as the days are kept: `2026-10-11`. */
 export const localDay = (date: Date): string =>
   `${date.getFullYear()}-${twoDigits(date.getMonth() + 1)}-${twoDigits(date.getDate())}`
 
-/** A kept day as a date at noon on the learner's calendar, `count` days after it: clear of any clock change. */
 export function dateOfDay(day: string, count = 0): Date {
   const [year = 0, month = 1, date = 1] = day.split('-').map(Number)
   return new Date(year, month - 1, date + count, 12)
 }
 
-/** The day `count` days after `day` (before, if negative), by the calendar, whatever the clocks do. */
 const dayAfter = (day: string, count: number): string => localDay(dateOfDay(day, count))
 
 const isDay = (value: unknown): value is string =>
   typeof value === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(value)
 
-/** The days as they are kept: those that read as days, each once, oldest first, the latest DAYS_KEPT. */
 export const keptDays = (days: readonly unknown[]): readonly string[] =>
   [...new Set(days.filter(isDay))].sort().slice(-DAYS_KEPT)
 
-/** The progress with `day` practised. */
 export const withDay = (state: ProgressState, day: string): ProgressState =>
   state.days.includes(day) ? state : { ...state, days: keptDays([...state.days, day]) }
 
-/** Every so many days practised in a row earn a rest day (ruled 2026-11-07; Scale Runner's weekly freeze). */
 const REST_EVERY = 7
-/** How many rest days are kept for later at most. */
 export const RESTS_KEPT = 2
 
-/** The streak up to today: its days practised, the longest ever, the rest days kept for later, the days rested in it. */
 export interface Streak {
   readonly count: number
   readonly best: number
@@ -42,11 +33,6 @@ export interface Streak {
   readonly rested: readonly string[]
 }
 
-/**
- * The streak up to `today`: the days practised in a row, where a missed day is bridged by a rest
- * day earned by every REST_EVERY days practised (RESTS_KEPT at most), and today, not yet practised,
- * still keeps it for today to extend.
- */
 export function streakOf(days: readonly string[], today: string): Streak {
   const practised = new Set(days)
   const first = keptDays(days)[0]
@@ -75,11 +61,9 @@ export function streakOf(days: readonly string[], today: string): Streak {
   return { count, best, rests, rested }
 }
 
-/** The days practised in a row up to `today`, missed days bridged by rest days (`streakOf`). */
 export const streak = (days: readonly string[], today: string): number =>
   streakOf(days, today).count
 
-/** The seven days up to `today`, oldest first, each practised or not. */
 export function lastWeek(
   days: readonly string[],
   today: string,
@@ -91,7 +75,6 @@ export function lastWeek(
   })
 }
 
-/** A day of a month's calendar: its date, whether it was practised or rested in the streak, whether it is today. */
 export interface CalendarDay {
   readonly day: string
   readonly practised: boolean
@@ -99,14 +82,9 @@ export interface CalendarDay {
   readonly today: boolean
 }
 
-/**
- * Today's month as a calendar, a week a row from Monday, each day practised or not; the places before
- * its 1st and after its last day empty (null).
- */
 export function monthOf(
   days: readonly string[],
   today: string,
-  /** How many months before today's (negative) or after; today's own by default. */
   shift = 0,
 ): readonly (readonly (CalendarDay | null)[])[] {
   const practised = new Set(days)

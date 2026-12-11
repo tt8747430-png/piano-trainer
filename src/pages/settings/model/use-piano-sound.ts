@@ -1,24 +1,17 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createPianoDownload, type PianoDownload } from '@/shared/api/audio'
 
-/** The grand piano's files on this device, as On-screen piano's Sound shows them (A27). */
 type PianoSound =
   | { readonly state: 'reading' }
-  /** The browser keeps no caches, or the manifest cannot be had: nothing to show. */
   | { readonly state: 'none' }
   | {
       readonly state: 'known'
       readonly kept: number
       readonly total: number
-      /** The share kept while a download runs (0 to 1); null when none runs. */
       readonly downloading: number | null
       readonly failed: boolean
     }
 
-/**
- * How much of the grand this device keeps, `download` to fetch the rest for offline, with its
- * progress, and `remove` to free its space.
- */
 export function usePianoSound(files?: PianoDownload) {
   const [download] = useState(() => files ?? createPianoDownload())
   const [sound, setSound] = useState<PianoSound>({ state: 'reading' })
@@ -61,5 +54,4 @@ export function usePianoSound(files?: PianoDownload) {
   return { sound, download: start, remove }
 }
 
-/** The grand on this device and its acts: one per page, so every part of it reads the same. */
 export type PianoSoundControl = ReturnType<typeof usePianoSound>

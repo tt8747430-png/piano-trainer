@@ -1,6 +1,5 @@
 import { onTestFinished, vi } from 'vitest'
 
-/** jsdom lays nothing out: gives an element the box a pointer's position is read against. */
 export function stubBox(
   element: Element,
   {
@@ -24,11 +23,6 @@ export function stubBox(
   vi.spyOn(element, 'getBoundingClientRect').mockReturnValue(box)
 }
 
-/**
- * jsdom lays nothing out: for this test every element is `clientWidth` wide and holds
- * `scrollWidth`, keeps the scroll position it is given, and scrolls with a `scrollTo` that fires
- * `scroll`. Returns each position scrolled to.
- */
 export function stubScrolling({
   clientWidth,
   scrollWidth,
@@ -40,16 +34,19 @@ export function stubScrolling({
   const scrolls: number[] = []
   vi.spyOn(Element.prototype, 'clientWidth', 'get').mockReturnValue(clientWidth)
   vi.spyOn(Element.prototype, 'scrollWidth', 'get').mockReturnValue(scrollWidth)
-  vi.spyOn(Element.prototype, 'scrollLeft', 'get').mockImplementation(function (this: Element) {
-    return positions.get(this) ?? 0
+  const scrollLeft = Object.getOwnPropertyDescriptor(Element.prototype, 'scrollLeft')
+  Object.defineProperty(Element.prototype, 'scrollLeft', {
+    configurable: true,
+    get(this: Element) {
+      return positions.get(this) ?? 0
+    },
+    set(this: Element, left: number) {
+      positions.set(this, left)
+      this.dispatchEvent(new Event('scroll'))
+    },
   })
-  vi.spyOn(Element.prototype, 'scrollLeft', 'set').mockImplementation(function (
-    this: Element,
-    left: number,
-  ) {
-    positions.set(this, left)
-    // As a browser does, scrolled by a script or a finger.
-    this.dispatchEvent(new Event('scroll'))
+  onTestFinished(() => {
+    if (scrollLeft) Object.defineProperty(Element.prototype, 'scrollLeft', scrollLeft)
   })
   Object.defineProperty(Element.prototype, 'scrollTo', {
     configurable: true,
@@ -64,10 +61,6 @@ export function stubScrolling({
   return { scrolls }
 }
 
-/**
- * jsdom lays out no text: for this test a range has no boxes, so an editor's caret (ProseMirror's
- * `coordsAtPos`, its scrolling to the selection) reads as at the page's corner.
- */
 export function stubTextLayout() {
   const proto = Range.prototype
   const own = {

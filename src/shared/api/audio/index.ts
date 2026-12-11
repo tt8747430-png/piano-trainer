@@ -1,8 +1,9 @@
 export {
   PLAY_DELAY,
+  ROOMS,
+  type Room,
   type AudioOutput,
   type LiveEvent,
-  type NoteOutput,
   type PlayHandle,
   type SoundGain,
 } from './types'

@@ -1,7 +1,6 @@
 import type { Lesson } from '@/entities/lesson'
 import { note } from '@/shared/lib/music'
 
-/** Reading drill: the right hand's thumb on middle C, fingers 2 and 3 on D and E. */
 const rhCDE: Lesson = {
   id: 'rh-c-d-e',
   title: { en: 'C, D and E in the right hand', ru: 'До, ре и ми в правой руке' },

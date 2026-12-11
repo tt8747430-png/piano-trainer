@@ -16,13 +16,6 @@ import {
 import { FINGERS, type Angles, type FingerName, type Side } from '../../model/fingers'
 import { PLAY_Z } from '../../model/keys'
 
-/**
- * The hands' rig (R36): the WebXR generic hand (MIT, © 2019 Amazon.com) posed on real-size keys. The
- * model's joints are siblings under its armature, not a chain, so every joint's place is worked out
- * here, finger by finger, from three angles each (`Angles`).
- */
-
-/** A finger's joints from the palm out; the thumb has no middle phalanx. */
 const chainOf = (finger: FingerName): readonly string[] =>
   finger === 'thumb'
     ? ['thumb-metacarpal', 'thumb-phalanx-proximal', 'thumb-phalanx-distal', 'thumb-tip']
@@ -33,54 +26,37 @@ const chainOf = (finger: FingerName): readonly string[] =>
 const basis = (x: Vector3, y: Vector3, z: Vector3) =>
   new Quaternion().setFromRotationMatrix(new Matrix4().makeBasis(x, y, z))
 
-/**
- * The models point their fingers down −y, the right palm toward −x, the left (its mirror) toward +x.
- * Each is turned palm down with its fingers into the keys.
- */
 const MOUNT: Readonly<Record<Side, Quaternion>> = {
   rh: basis(new Vector3(0, 1, 0), new Vector3(0, 0, 1), new Vector3(1, 0, 0)),
   lh: basis(new Vector3(0, -1, 0), new Vector3(0, 0, 1), new Vector3(-1, 0, 0)),
 }
 
-/** The last joints bend with the ones before them, as a finger's do. */
 const DIP_OF_PIP = 0.62
 const IP_OF_MCP = 0.7
 
-/**
- * The hand at the keys: its knuckles 68 mm over the keys and 42 mm in front of where the middle
- * finger plays, the wrist a little lower, turned in toward the body.
- */
 export const PLACE = { height: 0.068, back: 0.042, yaw: 0.1, pitch: 0.18, roll: -0.05 } as const
 
-/** A joint as the model rests: where it is and how it is turned, in the model's frame. */
 export interface Rest {
   readonly p: Vector3
   readonly q: Quaternion
 }
 
-/** A finger's joints and the axes it turns about, in the model's frame. */
 interface FingerRig {
   readonly chain: readonly string[]
-  /** The bend; the spread across the hand; the thumb's swing out from the palm. */
   readonly axes: { readonly flex: Vector3; readonly spread: Vector3; readonly abduct: Vector3 }
-  /** Its last phalanx's joint, in `chain`: the nail's and the pad's. */
   readonly distal: number
-  /** Where each joint is now, and how it is turned: written by `poseFinger`. */
   readonly at: readonly Vector3[]
   readonly turned: readonly Quaternion[]
 }
 
 export interface HandRig {
   readonly side: Side
-  /** What the scene moves: the hand's place at the keys. */
   readonly root: Group
   readonly model: Object3D
   readonly mesh: SkinnedMesh
   readonly bones: ReadonlyMap<string, Bone>
   readonly rest: ReadonlyMap<string, Rest>
-  /** Toward the palm, in the model's frame. */
   readonly palm: Vector3
-  /** Each vertex's heaviest joint. */
   readonly main: readonly string[]
   readonly fingers: Readonly<Record<FingerName, FingerRig>>
 }
@@ -94,7 +70,6 @@ const component = (attribute: BufferAttribute, i: number, c: number) =>
         ? attribute.getZ(i)
         : attribute.getW(i)
 
-/** `a` with its part along unit `d` taken away, made unit. */
 const across = (a: Vector3, d: Vector3) => a.clone().addScaledVector(d, -a.dot(d)).normalize()
 
 function attribute(geometry: BufferGeometry, name: string): BufferAttribute {
@@ -109,7 +84,6 @@ function restOf(rest: ReadonlyMap<string, Rest>, joint: string): Rest {
   return found
 }
 
-/** The hand's joints, its skin's main joints and each finger's axes, turned palm down. */
 export function setUpHand(side: Side, model: Object3D): HandRig {
   const root = new Group()
   root.add(model)
@@ -206,7 +180,6 @@ export function setUpHand(side: Side, model: Object3D): HandRig {
 const turn = new Quaternion()
 const centre = new Vector3()
 
-/** Turns the joints from `from` on about joint `about`, by `angle` about `axis`. */
 function rotate(
   at: readonly Vector3[],
   turned: readonly Quaternion[],
@@ -226,11 +199,6 @@ function rotate(
   }
 }
 
-/**
- * A finger's joints for its angles, into its `at` and `turned`: the tip-most joints turned first, so
- * each turns about its own hinge. The thumb's angles are its spread, its swing from the palm and its
- * bend; another finger's its knuckle's bend, its middle joint's bend and its spread.
- */
 export function chainPose(hand: HandRig, finger: FingerName, angles: Angles): FingerRig {
   const rig = hand.fingers[finger]
   rig.chain.forEach((joint, j) => {
@@ -255,7 +223,6 @@ export function chainPose(hand: HandRig, finger: FingerName, angles: Angles): Fi
   return rig
 }
 
-/** Sets a finger's joints to its angles. */
 export function poseFinger(hand: HandRig, finger: FingerName, angles: Angles) {
   const rig = chainPose(hand, finger, angles)
   for (let j = finger === 'thumb' ? 0 : 1; j < rig.chain.length; j += 1) {
@@ -269,13 +236,8 @@ export function poseFinger(hand: HandRig, finger: FingerName, angles: Angles) {
   }
 }
 
-/** Where the middle finger plays a white key: the hand's place is measured from it. */
 const PLACE_Z = PLAY_Z.white.middle
 
-/**
- * Where the hand sits with its middle finger over x = 0 (a five-finger position on the keys from
- * there), turned and raised as at the keys: the hand at any x is this moved along x.
- */
 export function placeHand(hand: HandRig): { readonly p: Vector3; readonly q: Quaternion } {
   const sign = hand.side === 'rh' ? 1 : -1
   const q = new Quaternion().setFromEuler(
@@ -289,13 +251,11 @@ export function placeHand(hand: HandRig): { readonly p: Vector3; readonly q: Qua
   return { q, p: at.sub(knuckle) }
 }
 
-/** The model's frame in the world, for the hand placed at `place`. */
 export const worldMatrix = (hand: HandRig, place: { p: Vector3; q: Quaternion }) =>
   new Matrix4()
     .compose(place.p, place.q, new Vector3(1, 1, 1))
     .multiply(new Matrix4().makeRotationFromQuaternion(MOUNT[hand.side]))
 
-/** A finger's pad: the vertices its last phalanx and its tip carry most, in the model's frame. */
 function padOf(hand: HandRig, finger: FingerName): Vector3[] {
   const rig = hand.fingers[finger]
   const ends = [rig.chain[rig.distal], rig.chain[rig.distal + 1]]
@@ -306,10 +266,6 @@ function padOf(hand: HandRig, finger: FingerName): Vector3[] {
   return pad
 }
 
-/**
- * Skin that is not flat (R36): rosier fingertips and knuckles, as a multiplier on the chosen tone,
- * written as the skin's vertex colours.
- */
 export function tint(hand: HandRig) {
   const geometry = hand.mesh.geometry
   const position = attribute(hand.mesh.geometry, 'position')
@@ -358,7 +314,6 @@ export function tint(hand: HandRig) {
   geometry.setAttribute('color', new BufferAttribute(colours, 3))
 }
 
-/** A nail on each fingertip, carried by its last joint: curved to the finger, its free edge paler. */
 export function addNails(hand: HandRig, material: Material) {
   for (const finger of FINGERS) {
     const rig = hand.fingers[finger]

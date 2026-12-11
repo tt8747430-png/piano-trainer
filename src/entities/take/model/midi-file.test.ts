@@ -3,7 +3,6 @@ import { midi } from '@/shared/lib/music'
 import { midiFile, takeFileName } from './midi-file'
 import type { Take } from './types'
 
-/** At 120 a quarter is half a second: 480 ticks. */
 const TAKE: Take = {
   id: 'take-1',
   pieceId: 'bz1',
@@ -22,7 +21,6 @@ const TAKE: Take = {
 
 const text = (bytes: Uint8Array) => String.fromCharCode(...bytes)
 
-/** Each time signature's count and unit (as a power of two) in a file. */
 function signaturesOf(file: Uint8Array): number[][] {
   const bytes = [...file]
   const signatures: number[][] = []
@@ -40,7 +38,6 @@ describe('midiFile', () => {
     const length = new DataView(file.buffer).getUint32(18)
     expect(file.length).toBe(22 + length)
     expect([...file.slice(22)]).toEqual([
-      // 3/4, a click a quarter; 500,000 µs a quarter (120 a minute).
       ...[0x00, 0xff, 0x58, 0x04, 3, 2, 24, 8],
       ...[0x00, 0xff, 0x51, 0x03, 0x07, 0xa1, 0x20],
       ...[0x00, 0x90, 60, 90],
@@ -103,13 +100,11 @@ describe('midiFile', () => {
     const file = midiFile({ ...TAKE, meter: '6/8', tempo: 60, notes: [], pedals: [], bars: [0] })
     expect([...file.slice(22, 37)]).toEqual([
       ...[0x00, 0xff, 0x58, 0x04, 6, 3, 36, 8],
-      // A dotted quarter a second: a quarter in 666,667 µs.
       ...[0x00, 0xff, 0x51, 0x03, 0x0a, 0x2c, 0x2b],
     ])
   })
 
   it('writes the time signature again where a bar’s length changes: a one-beat pickup, then 3/4', () => {
-    // 3/4 at 120: a beat is 500 ms; a pickup of one beat, then two whole bars.
     const file = midiFile({
       ...TAKE,
       notes: [],
@@ -124,7 +119,6 @@ describe('midiFile', () => {
   })
 
   it('writes a compound meter’s short bar in eighths: a pickup of one, a bar of five', () => {
-    // 6/8 at 60: a beat (a dotted quarter) is a second, an eighth a third of it.
     const signatures = (bars: number[]) =>
       signaturesOf(
         midiFile({ ...TAKE, meter: '6/8', tempo: 60, notes: [], pedals: [], length: 3333, bars }),

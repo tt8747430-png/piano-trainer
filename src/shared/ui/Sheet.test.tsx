@@ -13,7 +13,6 @@ describe('Sheet', () => {
     )
     await screen.findByText('MusicXML')
     const backdrop = document.querySelector<HTMLElement>('[data-slot="drawer-overlay"]')
-    // Safari's own variant once placed it `absolute`, at the page's top: scrolled, a band was left bare.
     expect(backdrop?.className.split(/\s+/)).toContain('fixed')
     expect(backdrop?.className).not.toMatch(/(^|\s|:)absolute(\s|$)/)
   })

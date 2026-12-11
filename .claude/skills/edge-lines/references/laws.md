@@ -48,7 +48,7 @@ much spacing? … take more specific and precise instructions". The sources, wit
   are ever closer than about 25%" (their example scale 4, 8, 12, 16, 24, 32, 48, 64, 96, 128). On grouping: "Avoid
   ambiguous spacing… if the margin below a form label is the same as the margin below its input, the form group won't
   feel obviously connected… always ensure there's more space around the group than within it." And: "Start with too
-  much white space, then remove it until you're happy" — the end point is the least space that still groups.
+  much white space, then remove it until you're happy": the end point is the least space that still groups.
 - **Atlassian Design System, spacing tokens:** 2, 4, 6, 8, 12, 16, 20, 24, 32, 40, 48, 64, 80. Small (0–8) "for small
   and compact pieces of UI"; medium (12–24) "for larger and less dense pieces"; large (32–80) "for the largest pieces of
   UI and for layout elements". "Group similar items together using similar spacing."
@@ -238,7 +238,7 @@ landing page is: the welcome, an empty library, a song's page, a lesson's end, E
   "Become a UX Designer in 6 months" (right).
   5. A screen's title or headline is one idea in at most about 6 words and two lines; a promise is concrete (a number,
      a time, a thing) never a setup sentence.
-- Value proposition: "What is the product? How does it benefit users? How does it work?" — "a header, description, and
+- Value proposition: "What is the product? How does it benefit users? How does it work?", answered by "a header, description, and
   image/video". The screenshot: "We're managing your finances, while you have time enjoying your life moments" (wrong)
   against "We manage your finances, you savor life's moments" (right): active, present, shorter.
   6. A welcome or empty state answers the three questions in a header (what), a line (the benefit) and a picture (how
@@ -297,7 +297,7 @@ another component's job is a finding.
 - **Checkbox.** "Multiple options to be selected … simultaneously"; "a checkmark inside" when on, "empty" when off;
   "a label beside them … alone … or stacked."
   3. Several independent picks from one list (Select mode's rows, a filter's options) are checkboxes, the label on
-     the right of the box, the whole row tapping it. Off is an empty ring, on is filled with a check (scan-first 5).
+     the right of the box, the whole row tapping it. Off is an empty ring, on is filled with a check (`seven-questions`, Scan first 5).
 - **Radio button.** "Only allow one"; "filled with a dot" when chosen; "once an option is selected, it cannot be
   returned to that state … If the deselected state is important, you'll need to give users an alternative."
   4. One choice of several that are all shown and exclusive is a radio group (or a segmented control when there are
@@ -352,8 +352,9 @@ another component's job is a finding.
   15. The places' bar (phone tab bar, laptop sidebar) is identical on every board that shows it: same items, order,
       icons, words and current mark.
 - **Hamburger menu.** "A compact way to hide navigation links … particularly useful for mobile."
-  16. No ☰ in this app: the four places are always shown in the tab bar, and a laptop's sidebar folds with its own
-      button (the sidebar glyph), never behind a hamburger.
+  16. No ☰ for navigation: the four places are always shown in the tab bar, and a laptop's sidebar folds with its own
+      button (the sidebar glyph), never behind a hamburger. The one ☰ is the Player's and the editor's on a phone: the
+      song's own menu (its versions, credits, files), as Flat's phone editor (owner, 2026-11-26), never a place.
 - **Breadcrumbs.** "Display users' current location"; "the last item … should stand out … It should not be a link."
   17. Where a trail is shown (a lesson's "Foundations · Chapter 3 · Lesson 7", Settings' Place row), every step before
       the last opens its page and the last one, the page itself, is plain ink and not a link.
@@ -375,7 +376,7 @@ another component's job is a finding.
 - **Labels.** "A static piece of text that people can read and copy but not edit … help people understand the current
   context and what they can do next."
   22. A label is never tappable unless it is styled as a link or sits in a row that opens; static text and controls are
-      told apart by look (scan-first 4).
+      told apart by look (`seven-questions`, Scan first 4).
 - **Radio buttons.** "Once selected, an option can't be unselected … include a 'None of the above' or similar option."
   23. As rule 4: Off or None is its own radio when not choosing is a real choice.
 - **Hyperlinks.** "Usually immediately recognizable by its bright color and/or underline."
@@ -432,7 +433,7 @@ lesson, Continue, a level placement, a practice pace. The source's words, then t
   3. The first screens a new learner meets (welcome, Learn's first run, the first song played, Search) are checked
      first in every round, at every width; Search answers the first letter with results or help, never a blank.
   4. Nothing asks for an account before the first song plays; signing in is offered after a thing worth saving
-     exists (accounts optional, ADR 0116).
+     exists (accounts optional).
 - **Confirmation bias.** "Favor information that confirms their existing beliefs"; "have someone not involved in the
   project review."
   5. A fix is checked by a measure that could prove it wrong (the lines tool, a shot after the change, a fresh look at a
@@ -445,25 +446,25 @@ lesson, Continue, a level placement, a practice pace. The source's words, then t
 - **Anchoring.** "Rely heavily on the first piece of information they see"; "well-chosen numerical default values …
   set expectations"; "providing an upfront time estimate."
   8. Every number control starts on the usual value (tempo at the piece's marked tempo, Wait mode's pace at 100%, a
-     metronome at 4/4 and 80), and the default is shown as the default (grey, scan-first 5).
+     metronome at 4/4 and 80), and the default is shown as the default (grey, `seven-questions`, Scan first 5).
   9. A wait over about 2 seconds (an import, an export, a recording's analysis) says how long it will take or how far
      it has got, before it starts.
 - **Framing.** "Different presentations of the same information lead to different conclusions"; "use neutral language
   … rather than asking users if they 'love' a new feature, ask how they 'feel'."
   10. Progress is framed as what was done and what is next ("6 of 13 lessons", "2 more days to Gold"), never as a
       failure count; a result after practice names the bars to work on as the next step, not as a score lost.
-  11. A loss is framed truly as a loss (R38), never softened into a gain; feedback prompts ask in neutral words.
+  11. A loss is framed truly as a loss (`CLAUDE.md`), never softened into a gain; feedback prompts ask in neutral words.
 
 ## Type anatomy (Uxcel, "Characters in Typography", sent 2026-11-18)
 
-The source's terms, then what each asks of our two faces (Literata for what is named, Onest for what is read and
+The source's terms, then what each asks of our two faces (Iowan Old Style for what is named, Instrument Sans for what is read and
 pressed; `DESIGN.md`, Typography). Each rule is a yes-or-no check on a board's shot.
 
 - **X-height:** "the larger the x-height … the more legible the typeface is, even at small font sizes."
-  1. Nothing on a screen is under 12px. 12px is only the Label and Key label, in Onest, never Literata, and never
+  1. Nothing on a screen is under 12px. 12px is only the Label and Key label, in Instrument Sans, never Iowan Old Style, and never
      a sentence: a 12px line is at most a few words (a bar number, a degree, "6 of 13").
-  2. Literata sets nothing under 16px (the Lines of a progression, a chord in a row) and nothing that is read as a
-     sentence; a sentence is Onest Body.
+  2. Iowan Old Style sets nothing under 16px (the Lines of a progression, a chord in a row) and nothing that is read as a
+     sentence; a sentence is Instrument Sans Body.
 - **Cap height and the baseline:** "the invisible horizontal line that all letters sit on … plays an important role
   in measuring the vertical distance between text and an element."
   3. Gaps around text are judged from the ink, not the line box: a heading's space above and below is measured from
@@ -596,7 +597,7 @@ Our layers, and where each lives:
 | Foundations | `DESIGN.md` (look, type, the named rules) | the same `DESIGN.md` |
 | Tokens | `calm_kit.py`'s constants (`INK`, `SOFT`, `LINE`, `FILL`, `PAGE`, `SHEET`, `LINK`, `ACCENT`) | `DESIGN.md`'s frontmatter, `src/styles/tokens.css` |
 | Core systems | the 4/8 spacing scale, the type scale, the four radii, elevation (glass on what floats) | the same, in `theme.css` |
-| Components | `r41_kit.py`'s helpers (`GROUP`, `BSHEET`, `ROWMENU`, `SEGC`, `BTN`, `DOCK`) | `src/shared/ui` |
+| Components | `kit.py`'s helpers (`GROUP`, `BSHEET`, `ROWMENU`, `SEGC`, `BTN`, `DOCK`) | `src/shared/ui` |
 
 1. **A value comes from the layer below, never typed in:** a colour on a board is a kit constant; a gap is on the
    scale; a radius is one of the four; a size is a type-scale step. A literal hex, a gap of 10 or a radius of 15 in a
@@ -607,8 +608,9 @@ Our layers, and where each lives:
 3. **One name on both sides:** a kit helper and its app component carry the same name or a name the port table maps
    (the area's spec); a state key on a board names the same state the app's store holds. Words in code follow
    `CLAUDE.md`'s "Words in code".
-4. **Each part carries its documentation:** a kit helper has a one-line docstring saying what it is for and when not
-   to use it; a token in `DESIGN.md` says its role (`craft-details`, owner's articles 7).
+4. **Each part is documented in its home:** a kit helper's name says what it is (the generators carry no comments),
+   and its use and when not to use it are in `DESIGN.md`'s Components entry; a token in `DESIGN.md` says its role
+   (`craft-details`, owner's articles 7).
 5. **Governance is the loop:** every change to a token or a helper is a feedback-log bullet naming what changed, why,
    and the boards it touched, and a commit of its own; nothing in the system changes without that line.
 6. **A change at the core is checked at the edge:** after a token or a core-system change, `checks/regress.py` and a
@@ -653,7 +655,7 @@ conceptual unit." Four properties: it **groups** several kinds of information ab
 a link** to the details (tap anywhere opens them); it **looks like a card** (border, a fill unlike the canvas, often a
 slight shadow as a sign it can be pressed); cards allow **flexible layouts** of mixed content. When useful: for
 **browsing**, not searching; for **heterogeneous** collections (dashboards, feeds of different kinds). Not useful:
-for homogeneous items (a list of similar songs) — "consider using a standard vertical list"; when people compare or
+for homogeneous items (a list of similar songs), "consider using a standard vertical list"; when people compare or
 scan for one item (lists are more scannable, ranked and compact); a photo gallery needs no card around each photo.
 "Cards work especially well … rather than when simply used as a modern-looking replacement for a list of content."
 
@@ -723,7 +725,7 @@ own FAB." It stays in place on scroll.
   changes type, an icon or a line.
 - **Type:** at most two families (one for headings, one for text); fixed sizes for each level, headings about twice
   the text; weight and italic used on purpose; left-aligned ragged text, never justified; about 50–70 characters a line.
-  (The course prefers a sans for screens; `DESIGN.md`'s Literata for names and Onest for text stands: two families.)
+  (The course prefers a sans for screens; `DESIGN.md`'s Iowan Old Style for names and Instrument Sans for text stands: two families.)
 - **Accessibility (WCAG):** perceivable, operable, understandable, robust; large enough targets; clear structure, the
   same labels for the same things, predictable links, plain language; text that scales.
 - **Dark patterns:** "you expect something to happen from experience, and something quite different happens":

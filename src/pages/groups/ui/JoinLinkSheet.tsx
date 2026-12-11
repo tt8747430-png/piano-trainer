@@ -5,11 +5,6 @@ import { inviteCodeOf } from '@/features/share-folder'
 import { MakeSheet, NameField, Problem } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-/**
- * Join with a link (R32-C): the invite link someone sent, pasted whole or as its code, and Open,
- * which opens the invite's page (its group, Join). A text that is no invite link says so. A form
- * of one field, as New group: a sheet on a phone, centred on a laptop (`MakeSheet`).
- */
 export function JoinLinkSheet({
   open,
   onOpenChange,

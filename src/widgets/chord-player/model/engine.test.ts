@@ -4,7 +4,7 @@ import { BUILT_IN_STYLES, type Style } from '@/entities/pattern'
 import { createFakeAudio } from '@/shared/api/audio'
 import { textToSheet, type ChordSheet } from '@/shared/lib/arrangement'
 import type { NoteSound, Sound } from '@/shared/lib/schedule'
-import { createChordEngine, type PlayPlan } from './engine'
+import { createChordEngine, writtenPiano, type PlayPlan } from './engine'
 
 const POP_1 = BUILT_IN_STYLES[0] as Style
 const sheetOf = (text: string): ChordSheet => {
@@ -13,7 +13,6 @@ const sheetOf = (text: string): ChordSheet => {
   return sheet
 }
 
-/** An engine over the fake audio, its clock moved by the test and its ticker ticked by hand. */
 function setUp(text: string, settings: Partial<ChordSheetSettings> = {}, tempo = 120) {
   const audio = createFakeAudio()
   let tick = () => {}
@@ -21,7 +20,7 @@ function setUp(text: string, settings: Partial<ChordSheetSettings> = {}, tempo =
     sheet: sheetOf(text),
     style: POP_1,
     tempo,
-    settings: { ...DEFAULT_SHEET_SETTINGS, ...settings },
+    settings: { ...DEFAULT_SHEET_SETTINGS, countIn: 0, ...settings },
   }
   const engine = createChordEngine({
     audio,
@@ -62,7 +61,6 @@ describe('the chord player’s transport', () => {
     const { audio, engine, at } = setUp('C 4/4; verse: C G')
     engine.play()
     expect(engine.state().playing).toBe(true)
-    // At 120 a bar is 2 s: the first chord is queued at once, the second only near its time.
     expect(audio.played).toHaveLength(1)
     const start = audio.played[0]?.at ?? 0
     expect(engine.state().lit).toEqual({ section: 0, index: 0 })
@@ -114,7 +112,6 @@ describe('the chord player’s transport', () => {
   it('Stop fades the sound out over 2 beats, then silences it', () => {
     const { audio, engine, at } = setUp('C 4/4; verse: C G Am F')
     engine.play()
-    // Play cut off what sounded before it.
     const stops = audio.stops
     const start = audio.played[0]?.at ?? 0
     at(start + 0.5)
@@ -129,7 +126,6 @@ describe('the chord player’s transport', () => {
       velocity: 1,
       instrument: 'piano',
     })
-    // Asked at 0.5 s into a 1 s fade, a sound is half as loud as it was.
     audio.setNow(start + 1)
     const half = gain?.(note(0)) ?? 0
     audio.setNow(start + 0.5)
@@ -173,5 +169,28 @@ describe('the chord player’s transport', () => {
     at(start + 1.95)
     const second = bassAt(heard(audio), start + 2)
     expect(second?.midi && second.midi % 12).toBe(5)
+  })
+})
+
+describe('the sheet as written, for its sheet music', () => {
+  it('arranges each section once, its chords over the piano part the style plays', () => {
+    const piano = writtenPiano(sheetOf('C 4/4; verse x2: C | G; chorus: F'), POP_1, false)
+    expect(piano?.bars).toHaveLength(3)
+    expect(piano?.chords.map((chord) => chord.symbol)).toEqual(['C', 'G', 'F'])
+    expect(piano?.notes.filter((note) => note.hand === 'rh' && note.startTick === 0).length).toBe(3)
+  })
+
+  it('voices the chords in root position when the voicing is Block', () => {
+    const piano = writtenPiano(sheetOf('C 4/4; verse: F'), POP_1, true)
+    const struck = (piano?.notes ?? [])
+      .filter((note) => note.hand === 'rh' && note.startTick === 0)
+      .map((note) => note.midi % 12)
+      .sort((a, b) => a - b)
+    expect(struck).toEqual([0, 5, 9])
+    expect(
+      (piano?.notes ?? [])
+        .filter((note) => note.hand === 'rh' && note.startTick === 0)
+        .reduce((low, note) => Math.min(low, note.midi), 127) % 12,
+    ).toBe(5)
   })
 })

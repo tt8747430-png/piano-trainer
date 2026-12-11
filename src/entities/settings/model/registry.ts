@@ -1,10 +1,5 @@
 import type { SettingsState } from './types'
 
-/**
- * The pages a preference can live on (R18): the app's own Settings pages, and each kind's page
- * (every item of a kind reads and plays the way its page says). An item's own facts (a song's name,
- * a lesson's chapter) are not preferences: they stay on the item's Settings page.
- */
 export const SETTINGS_PAGES = [
   'general',
   'piano-sheet',
@@ -26,7 +21,6 @@ export const SETTINGS_PAGES = [
 ] as const
 export type SettingsPageId = (typeof SETTINGS_PAGES)[number]
 
-/** What the saved settings keep that is not a preference: the screen as the learner left it. */
 export const NOT_PREFERENCES = [
   'sidebar',
   'paletteFolded',
@@ -37,7 +31,6 @@ export const NOT_PREFERENCES = [
   'paletteRecent',
   'chordFinder.chords',
   'keyboard.folded',
-  'keysWindow',
   'keyboard.foldedLandscape',
 ] as const
 
@@ -49,19 +42,12 @@ type Leaf<T> = {
       : K
 }[keyof T & string]
 
-/** Every field of the saved settings, a group's fields one by one (`keyboard.keySize`). */
 export type SettingsField = Leaf<SettingsState>
 
 type NotPreference = (typeof NOT_PREFERENCES)[number]
 
-/** A preference: a field the learner sets on one page. */
 export type SettingKey = Exclude<SettingsField, NotPreference | `${NotPreference}.${string}`>
 
-/**
- * The one page each preference is set on (A10). Anywhere else the app may show its value or link to
- * that page, never a second control: `settings-homes.test.tsx` renders the pages and fails a key
- * drawn on any page but its home.
- */
 export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   theme: 'general',
   locale: 'general',
@@ -69,7 +55,9 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'practice.namedNotes': 'player',
   'practice.positions': 'player',
   'practice.metronome': 'player',
+  'sound.master': 'player',
   'sound.staves': 'player',
+  'sound.room': 'player',
   'sound.recording': 'player',
   'sound.click': 'player',
   'trainer.autoNext': 'trainers',
@@ -78,16 +66,9 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'recorder.click': 'score-editor',
   'recorder.tune': 'score-editor',
   'recorder.countIn': 'score-editor',
-  'editing.hearNotes': 'score-editor',
-  'editing.paletteSide': 'score-editor',
   'midi.input': 'connect-piano',
   'midi.device': 'connect-piano',
   'midi.sound': 'connect-piano',
-  'midi.throughPiano': 'connect-piano',
-  'midi.octaveShift': 'connect-piano',
-  'midi.touch': 'connect-piano',
-  'midi.pedal': 'connect-piano',
-  'midi.latency': 'connect-piano',
   'chordFinder.remember': 'chord-finder',
   'chordFinder.inKeys': 'chord-finder',
   'chordFinder.slash': 'chord-finder',
@@ -107,7 +88,9 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'chords.handsOnKeys': 'chords',
   'scoreView.layout': 'player',
   'scoreView.music': 'player',
-  'scoreView.diagrams': 'player',
+  'scoreView.diagramsStrip': 'player',
+  'scoreView.lyricsStrip': 'player',
+  'scoreView.annotations': 'player',
   'scoreView.gridBars': 'player',
   'scoreView.chordNames': 'player',
   'scoreView.lyrics': 'player',

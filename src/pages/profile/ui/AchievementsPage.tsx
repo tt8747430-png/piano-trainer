@@ -10,10 +10,6 @@ import { useMilestones } from '../model/use-milestones'
 import { MilestoneRow } from './AchievementsPreview'
 import { MilestoneMark } from './marks'
 
-/**
- * Achievements (B1): Personal records (Level, Longest streak, Practice time, Best accuracy, Songs
- * learned, Days practised), then the Milestones, earned once each.
- */
 export function AchievementsPage() {
   const { t } = useTranslation('account')
   const recordsId = useId()
@@ -75,7 +71,6 @@ export function AchievementsPage() {
   )
 }
 
-/** One milestone (B1): its picture, its name, the day it was earned or not yet, How to earn it. */
 export function AchievementPage() {
   const { t } = useTranslation('account')
   const { achievementId } = useParams({ from: '/shell/profile/achievements/$achievementId' })

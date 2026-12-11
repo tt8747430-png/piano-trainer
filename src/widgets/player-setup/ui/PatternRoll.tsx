@@ -2,24 +2,15 @@ import { useMemo } from 'react'
 import { LEFT_FIGURES, RIGHT_FIGURES, type BookPattern } from '@/entities/pattern'
 import { figureRoll } from '../model/figure-roll'
 
-/** The picture's own units (the board's viewBox): a bar across, both hands' reach up. */
 const WIDTH = 100
 const HEIGHT = 44
-/** Where the bar's notes start and how far they run, between its edges. */
 const EDGE = 2
 const SPAN = 96
-/** The room between one note and the next struck after it, and a note's height. */
 const GAP = 4
 const NOTE = 3
-/** Each hand's band: the right hand's over the line, the left's under it, its top and its depth. */
 const BANDS = { rh: { top: 6, depth: 10 }, lh: { top: 29, depth: 10 } } as const
 const MIDDLE = 24.5
 
-/**
- * What a pattern's two hands play together (the PlayerApp board's row picture): its bar over C on a
- * card's tile, the right hand over the middle line in its brick, the left under it in its lilac, each
- * note a bar as long as it is held, as high as it sounds.
- */
 export function PatternRoll({ pattern }: { pattern: BookPattern }) {
   const hands = useMemo(
     () => ({

@@ -28,10 +28,6 @@ const contentOf = (sheet: SavedChordSheet, text: string) => ({
   tempo: sheet.tempo,
 })
 
-/**
- * Share (R39-10): one of My chord sheets made an online sheet, or its access changed: its saved chords
- * (never the draft) written online, View only or Can edit; the link's id.
- */
 export async function shareSheet(
   port: ChordSharePort,
   store: ChordSheetsStore,
@@ -40,7 +36,6 @@ export async function shareSheet(
 ): Promise<NetResult<string>> {
   const sheet = sheetOf(store, id)
   if (!sheet) return { ok: false, reason: 'refused' }
-  // A sheet opened from someone's link is theirs: its access is not this copy's to set.
   if (sheet.online && !sheet.online.mine) return { ok: true, value: sheet.online.id }
   const shared = await port.share(id, sheet.name, contentOf(sheet, sheet.text), canEdit)
   if (!shared.ok) return shared
@@ -52,7 +47,6 @@ export async function shareSheet(
   return shared
 }
 
-/** View only or Can edit, on a sheet the learner shared already: the link's id. */
 export async function setSheetAccess(
   port: ChordSharePort,
   store: ChordSheetsStore,
@@ -67,7 +61,6 @@ export async function setSheetAccess(
   return { ok: true, value: link.id }
 }
 
-/** The sheet as the link has it now taken in: its chords, and a draft rebased on them bar by bar. */
 export function takeOnline(store: ChordSheetsStore, id: string, online: OnlineSheet): void {
   withSheet(store, id, (sheet) => {
     const link: OnlineLink = {
@@ -81,7 +74,6 @@ export function takeOnline(store: ChordSheetsStore, id: string, online: OnlineSh
     if (!body) return { online: link }
     const text = sheetToText(body)
     return {
-      // The owner keeps their own name; a link's copy shows the owner's.
       name: online.mine ? sheet.name : (sheetName(online.name) ?? sheet.name),
       text,
       draft: sheet.draft === null ? null : mergeSheetTexts(sheet.text, sheet.draft, text),
@@ -92,11 +84,6 @@ export function takeOnline(store: ChordSheetsStore, id: string, online: OnlineSh
   })
 }
 
-/**
- * Save on a shared sheet (R39-10): the draft becomes its chords, merged bar by bar with what others
- * saved since, and written online; offline, it is saved here and marked unsent, written when the
- * connection is back (`sendUnsent`).
- */
 export async function saveOnline(
   port: ChordSharePort,
   store: ChordSheetsStore,
@@ -111,7 +98,6 @@ export async function saveOnline(
   return send(port, store, id, base, mine)
 }
 
-/** A save made offline written once the connection is back. */
 export async function sendUnsent(
   port: ChordSharePort,
   store: ChordSheetsStore,
@@ -147,10 +133,6 @@ async function send(
   return written
 }
 
-/**
- * A link opened (R39-10): the sheet it names kept among My chord sheets (the one kept before, where it
- * was opened already), its id; none for a link that names no sheet or a full list.
- */
 export async function openLink(
   port: ChordSharePort,
   store: ChordSheetsStore,

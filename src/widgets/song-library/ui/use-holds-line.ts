@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { FolderHolds } from './FolderFace'
 
-/** What a folder holds, in a line: "23 songs · 4 learned", "Empty" while it holds nothing. */
 export function useHoldsLine(holds: FolderHolds): string {
   const { t } = useTranslation('songs')
   const counted = [

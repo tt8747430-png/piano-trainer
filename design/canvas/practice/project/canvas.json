@@ -1,0 +1,1514 @@
+{
+  "v": 3,
+  "attachments": {},
+  "boards": {
+    "Songs.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "My songs, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "AllSongs.dc.html": {
+      "x": 530,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "All songs, Select, Sort, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "Explore.dc.html": {
+      "x": 1060,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Explore, a public song, a shared link, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "Folder.dc.html": {
+      "x": 1590,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A playlist, its settings, Card style, Archived, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "SharedFolder.dc.html": {
+      "x": 2120,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A playlist shared with you, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "Archive.dc.html": {
+      "x": 2650,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Archive: Select, Restore, Move to Trash, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "Trash.dc.html": {
+      "x": 3180,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Trash: Select, Restore, Delete permanently, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "Groups.dc.html": {
+      "x": 3710,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Groups, a group, a shared folder, Join, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "SongSettings.dc.html": {
+      "x": 4240,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A song’s Settings and Publish, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "Editor.dc.html": {
+      "x": 4770,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Score editor, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "EditorDraft.dc.html": {
+      "x": 5300,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A built-in song’s draft (editors), phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "Recordings.dc.html": {
+      "x": 5830,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Recordings, Review your recording, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "Recording.dc.html": {
+      "x": 6360,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A recording, phone",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "SongsLaptop.dc.html": {
+      "x": 0,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "My songs, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "AllSongsLaptop.dc.html": {
+      "x": 2223,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "All songs, Select, Sort, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "ExploreLaptop.dc.html": {
+      "x": 4446,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Explore, a public song, a shared link, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "FolderLaptop.dc.html": {
+      "x": 6669,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A playlist, its settings, Card style, Archived, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "SharedFolderLaptop.dc.html": {
+      "x": 8892,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A playlist shared with you, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "ArchiveLaptop.dc.html": {
+      "x": 11115,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Archive: Select, Restore, Move to Trash, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "TrashLaptop.dc.html": {
+      "x": 13338,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Trash: Select, Restore, Delete permanently, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "GroupsLaptop.dc.html": {
+      "x": 15561,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Groups, a group, a shared folder, Join, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "SongSettingsLaptop.dc.html": {
+      "x": 17784,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A song’s Settings and Publish, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "EditorLaptop.dc.html": {
+      "x": 20007,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Score editor, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "EditorDraftLaptop.dc.html": {
+      "x": 22230,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A built-in song’s draft (editors), laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "RecordingsLaptop.dc.html": {
+      "x": 24453,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Recordings, Review your recording, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "RecordingLaptop.dc.html": {
+      "x": 26676,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A recording, laptop",
+      "is_interactive": true,
+      "page": "songs"
+    },
+    "Player.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerLoop.dc.html": {
+      "x": 530,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, practising with a loop, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerKeyboard.dc.html": {
+      "x": 1060,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, Keyboard, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerDone.dc.html": {
+      "x": 1590,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, Played through, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerHands.dc.html": {
+      "x": 2120,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player: View and Parts; Audio, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerViewSheet.dc.html": {
+      "x": 2650,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, Sheet settings, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayWalk.dc.html": {
+      "x": 3180,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player: walk the chords, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayChromatic.dc.html": {
+      "x": 3710,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player: a chromatic walk, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayProgression.dc.html": {
+      "x": 4240,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player: a progression in 12 keys, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayExercise.dc.html": {
+      "x": 4770,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player: an exercise, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerDiagrams.dc.html": {
+      "x": 5300,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, Diagrams, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerViewGrid.dc.html": {
+      "x": 5830,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, Grid, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerViewLyrics.dc.html": {
+      "x": 6360,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, Lyrics, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorDiagrams.dc.html": {
+      "x": 6890,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The editor in Edit, Diagrams, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorGrid.dc.html": {
+      "x": 7420,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The editor in Edit, Grid, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorLyrics.dc.html": {
+      "x": 7950,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The editor in Edit, Lyrics, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorDraftDiagrams.dc.html": {
+      "x": 8480,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A draft in Edit, Diagrams, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorDraftGrid.dc.html": {
+      "x": 9010,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A draft in Edit, Grid, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorDraftLyrics.dc.html": {
+      "x": 9540,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A draft in Edit, Lyrics, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerPractice.dc.html": {
+      "x": 10070,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, Playback options, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerViewDiagrams.dc.html": {
+      "x": 10600,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, View, Diagrams, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerSettings.dc.html": {
+      "x": 11130,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, Menu, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerKey.dc.html": {
+      "x": 11660,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "The Player, Transpose, phone",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerLaptop.dc.html": {
+      "x": 0,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerLaptopLoop.dc.html": {
+      "x": 2223,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player, practising with a loop, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerLaptopKeyboard.dc.html": {
+      "x": 4446,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player, Keyboard, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerDoneLaptop.dc.html": {
+      "x": 6669,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player, Played through, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerLaptopParts.dc.html": {
+      "x": 8892,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player: View and Parts; Audio, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerLaptopSheet.dc.html": {
+      "x": 11115,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player, Sheet settings, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayWalkLaptop.dc.html": {
+      "x": 13338,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player: walk the chords, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayChromaticLaptop.dc.html": {
+      "x": 15561,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player: a chromatic walk, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayProgressionLaptop.dc.html": {
+      "x": 17784,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player: a progression in 12 keys, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayExerciseLaptop.dc.html": {
+      "x": 20007,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player: an exercise, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerLaptopDiagrams.dc.html": {
+      "x": 22230,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player, Diagrams, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerLaptopGrid.dc.html": {
+      "x": 24453,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player, Grid, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "PlayerLaptopLyrics.dc.html": {
+      "x": 26676,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The Player, Lyrics, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorLaptopDiagrams.dc.html": {
+      "x": 28899,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The editor in Edit, Diagrams, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorLaptopGrid.dc.html": {
+      "x": 31122,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The editor in Edit, Grid, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorLaptopLyrics.dc.html": {
+      "x": 33345,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "The editor in Edit, Lyrics, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorDraftLaptopDiagrams.dc.html": {
+      "x": 35568,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A draft in Edit, Diagrams, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorDraftLaptopGrid.dc.html": {
+      "x": 37791,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A draft in Edit, Grid, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "EditorDraftLaptopLyrics.dc.html": {
+      "x": 40014,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A draft in Edit, Lyrics, laptop",
+      "is_interactive": true,
+      "page": "player"
+    },
+    "Main.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Practice, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Chords.dc.html": {
+      "x": 530,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Chords, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "PlayChord.dc.html": {
+      "x": 1060,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A chord practice run and its results, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Scales.dc.html": {
+      "x": 1590,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Scales and keys, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Intervals.dc.html": {
+      "x": 2120,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Intervals, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Progressions.dc.html": {
+      "x": 2650,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Progressions, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Progression.dc.html": {
+      "x": 3180,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A progression, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ProgressionEdit.dc.html": {
+      "x": 3710,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A progression, edited by an editor, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Accompaniment.dc.html": {
+      "x": 4240,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Accompaniment, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Pattern.dc.html": {
+      "x": 4770,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A pattern, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "PatternNew.dc.html": {
+      "x": 5300,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A new pattern, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ChordPlayer.dc.html": {
+      "x": 5830,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Chord player, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "FingerTechnique.dc.html": {
+      "x": 6360,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Finger technique, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "JazzVocabulary.dc.html": {
+      "x": 6890,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Jazz vocabulary, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Exercise.dc.html": {
+      "x": 7420,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "An exercise, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Check.dc.html": {
+      "x": 7950,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Check a song, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Metronome.dc.html": {
+      "x": 8480,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Metronome, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Tuner.dc.html": {
+      "x": 9010,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Tuner, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ChordFinder.dc.html": {
+      "x": 9540,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Chord finder, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "CircleOfFifths.dc.html": {
+      "x": 10070,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Circle of fifths, phone",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Laptop.dc.html": {
+      "x": 0,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Practice, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ChordsLaptop.dc.html": {
+      "x": 2223,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Chords, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "PlayChordLaptop.dc.html": {
+      "x": 4446,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A chord practice run and its results, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ScalesLaptop.dc.html": {
+      "x": 6669,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Scales and keys, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "IntervalsLaptop.dc.html": {
+      "x": 8892,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Intervals, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ProgressionsLaptop.dc.html": {
+      "x": 11115,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Progressions, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ProgressionLaptop.dc.html": {
+      "x": 13338,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A progression, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ProgressionEditLaptop.dc.html": {
+      "x": 15561,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A progression, edited by an editor, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "AccompanimentLaptop.dc.html": {
+      "x": 17784,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Accompaniment, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "PatternLaptop.dc.html": {
+      "x": 20007,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A pattern, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "PatternNewLaptop.dc.html": {
+      "x": 22230,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A new pattern, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ChordPlayerLaptop.dc.html": {
+      "x": 24453,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Chord player, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "FingerTechniqueLaptop.dc.html": {
+      "x": 26676,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Finger technique, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "JazzVocabularyLaptop.dc.html": {
+      "x": 28899,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Jazz vocabulary, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ExerciseLaptop.dc.html": {
+      "x": 31122,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "An exercise, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "CheckLaptop.dc.html": {
+      "x": 33345,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Check a song, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "MetronomeLaptop.dc.html": {
+      "x": 35568,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Metronome, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "TunerLaptop.dc.html": {
+      "x": 37791,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Tuner, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "ChordFinderLaptop.dc.html": {
+      "x": 40014,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Chord finder, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "CircleOfFifthsLaptop.dc.html": {
+      "x": 42237,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Circle of fifths, laptop",
+      "is_interactive": true,
+      "page": "practice"
+    },
+    "Learn.dc.html": {
+      "x": 0,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Learn, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "LearnLevel.dc.html": {
+      "x": 530,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A level, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "LearnCourses.dc.html": {
+      "x": 1060,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Courses, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "LearnYours.dc.html": {
+      "x": 1590,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Made by you, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "Profile.dc.html": {
+      "x": 2120,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Profile, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "PracticeResult.dc.html": {
+      "x": 2650,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A practice run’s results, from Profile, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "Settings.dc.html": {
+      "x": 3180,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Settings, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "Admin.dc.html": {
+      "x": 3710,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Administration, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "Lesson.dc.html": {
+      "x": 4240,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A lesson, read and edited, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "Course.dc.html": {
+      "x": 4770,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "A course, read and edited, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "YourLessonSettings.dc.html": {
+      "x": 5300,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Your own lesson’s Settings, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "YourCourseSettings.dc.html": {
+      "x": 5830,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Your own course’s Settings, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "SignIn.dc.html": {
+      "x": 6360,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Sign in and the account pages, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "Legal.dc.html": {
+      "x": 6890,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Privacy Policy and Terms, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "AppLayers.dc.html": {
+      "x": 7420,
+      "y": 300,
+      "w": 450,
+      "h": 920,
+      "title": "Across the app: search, MIDI, shortcuts, notices, route states, phone",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "LearnLaptop.dc.html": {
+      "x": 0,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Learn, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "LearnLevelLaptop.dc.html": {
+      "x": 2223,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A level, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "LearnCoursesLaptop.dc.html": {
+      "x": 4446,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Courses, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "LearnYoursLaptop.dc.html": {
+      "x": 6669,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Made by you, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "ProfileLaptop.dc.html": {
+      "x": 8892,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Profile, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "PracticeResultLaptop.dc.html": {
+      "x": 11115,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A practice run’s results, from Profile, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "SettingsLaptop.dc.html": {
+      "x": 13338,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Settings, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "AdminLaptop.dc.html": {
+      "x": 15561,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Administration, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "LessonLaptop.dc.html": {
+      "x": 17784,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A lesson, read and edited, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "CourseLaptop.dc.html": {
+      "x": 20007,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "A course, read and edited, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "YourLessonSettingsLaptop.dc.html": {
+      "x": 22230,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Your own lesson’s Settings, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "YourCourseSettingsLaptop.dc.html": {
+      "x": 24453,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Your own course’s Settings, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "SignInLaptop.dc.html": {
+      "x": 26676,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Sign in and the account pages, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "LegalLaptop.dc.html": {
+      "x": 28899,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Privacy Policy and Terms, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "AppLayersLaptop.dc.html": {
+      "x": 31122,
+      "y": 1720,
+      "w": 2143,
+      "h": 1299,
+      "title": "Across the app: search, MIDI, shortcuts, notices, route states, laptop",
+      "is_interactive": true,
+      "page": "places"
+    },
+    "PlayerApp.dc.html": {
+      "h": 920,
+      "w": 450,
+      "x": 44460,
+      "y": 300
+    },
+    "PlayerDesk.dc.html": {
+      "h": 1299,
+      "w": 2143,
+      "x": 44990,
+      "y": 300
+    }
+  },
+  "createdOnFiles": {
+    "at": "2026-11-08T12:00:00Z",
+    "v": 1
+  },
+  "designSystems": [],
+  "launch": {
+    "view": "canvas",
+    "page": "practice"
+  },
+  "noteOrder": [
+    "songs-phone",
+    "songs-laptop",
+    "player-phone",
+    "player-laptop",
+    "practice-phone",
+    "practice-laptop",
+    "places-phone",
+    "places-laptop"
+  ],
+  "notes": {
+    "songs-phone": {
+      "x": 0,
+      "y": 0,
+      "text": "Phone",
+      "kind": "title1",
+      "maxW": 7340,
+      "page": "songs",
+      "w": 240
+    },
+    "songs-laptop": {
+      "x": 0,
+      "y": 1420,
+      "text": "Laptop",
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "songs",
+      "w": 240
+    },
+    "player-phone": {
+      "x": 0,
+      "y": 0,
+      "text": "Phone",
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "player",
+      "w": 240
+    },
+    "player-laptop": {
+      "x": 0,
+      "y": 1420,
+      "text": "Laptop",
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "player",
+      "w": 240
+    },
+    "practice-phone": {
+      "x": 0,
+      "y": 0,
+      "text": "Phone",
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "practice",
+      "w": 240
+    },
+    "practice-laptop": {
+      "x": 0,
+      "y": 1420,
+      "text": "Laptop",
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "practice",
+      "w": 240
+    },
+    "places-phone": {
+      "x": 0,
+      "y": 0,
+      "text": "Phone",
+      "kind": "title1",
+      "maxW": 7870,
+      "page": "places",
+      "w": 240
+    },
+    "places-laptop": {
+      "x": 0,
+      "y": 1420,
+      "text": "Laptop",
+      "kind": "title1",
+      "maxW": 8000,
+      "page": "places",
+      "w": 240
+    }
+  },
+  "order": [
+    "Songs.dc.html",
+    "AllSongs.dc.html",
+    "Explore.dc.html",
+    "Folder.dc.html",
+    "SharedFolder.dc.html",
+    "Archive.dc.html",
+    "Trash.dc.html",
+    "Groups.dc.html",
+    "SongSettings.dc.html",
+    "Editor.dc.html",
+    "EditorDraft.dc.html",
+    "Recordings.dc.html",
+    "Recording.dc.html",
+    "SongsLaptop.dc.html",
+    "AllSongsLaptop.dc.html",
+    "ExploreLaptop.dc.html",
+    "FolderLaptop.dc.html",
+    "SharedFolderLaptop.dc.html",
+    "ArchiveLaptop.dc.html",
+    "TrashLaptop.dc.html",
+    "GroupsLaptop.dc.html",
+    "SongSettingsLaptop.dc.html",
+    "EditorLaptop.dc.html",
+    "EditorDraftLaptop.dc.html",
+    "RecordingsLaptop.dc.html",
+    "RecordingLaptop.dc.html",
+    "Player.dc.html",
+    "PlayerLoop.dc.html",
+    "PlayerKeyboard.dc.html",
+    "PlayerDone.dc.html",
+    "PlayerHands.dc.html",
+    "PlayerViewSheet.dc.html",
+    "PlayWalk.dc.html",
+    "PlayChromatic.dc.html",
+    "PlayProgression.dc.html",
+    "PlayExercise.dc.html",
+    "PlayerDiagrams.dc.html",
+    "PlayerViewGrid.dc.html",
+    "PlayerViewLyrics.dc.html",
+    "EditorDiagrams.dc.html",
+    "EditorGrid.dc.html",
+    "EditorLyrics.dc.html",
+    "EditorDraftDiagrams.dc.html",
+    "EditorDraftGrid.dc.html",
+    "EditorDraftLyrics.dc.html",
+    "PlayerPractice.dc.html",
+    "PlayerViewDiagrams.dc.html",
+    "PlayerSettings.dc.html",
+    "PlayerKey.dc.html",
+    "PlayerLaptop.dc.html",
+    "PlayerLaptopLoop.dc.html",
+    "PlayerLaptopKeyboard.dc.html",
+    "PlayerDoneLaptop.dc.html",
+    "PlayerLaptopParts.dc.html",
+    "PlayerLaptopSheet.dc.html",
+    "PlayWalkLaptop.dc.html",
+    "PlayChromaticLaptop.dc.html",
+    "PlayProgressionLaptop.dc.html",
+    "PlayExerciseLaptop.dc.html",
+    "PlayerLaptopDiagrams.dc.html",
+    "PlayerLaptopGrid.dc.html",
+    "PlayerLaptopLyrics.dc.html",
+    "EditorLaptopDiagrams.dc.html",
+    "EditorLaptopGrid.dc.html",
+    "EditorLaptopLyrics.dc.html",
+    "EditorDraftLaptopDiagrams.dc.html",
+    "EditorDraftLaptopGrid.dc.html",
+    "EditorDraftLaptopLyrics.dc.html",
+    "Main.dc.html",
+    "Chords.dc.html",
+    "PlayChord.dc.html",
+    "Scales.dc.html",
+    "Intervals.dc.html",
+    "Progressions.dc.html",
+    "Progression.dc.html",
+    "ProgressionEdit.dc.html",
+    "Accompaniment.dc.html",
+    "Pattern.dc.html",
+    "PatternNew.dc.html",
+    "ChordPlayer.dc.html",
+    "FingerTechnique.dc.html",
+    "JazzVocabulary.dc.html",
+    "Exercise.dc.html",
+    "Check.dc.html",
+    "Metronome.dc.html",
+    "Tuner.dc.html",
+    "ChordFinder.dc.html",
+    "CircleOfFifths.dc.html",
+    "Laptop.dc.html",
+    "ChordsLaptop.dc.html",
+    "PlayChordLaptop.dc.html",
+    "ScalesLaptop.dc.html",
+    "IntervalsLaptop.dc.html",
+    "ProgressionsLaptop.dc.html",
+    "ProgressionLaptop.dc.html",
+    "ProgressionEditLaptop.dc.html",
+    "AccompanimentLaptop.dc.html",
+    "PatternLaptop.dc.html",
+    "PatternNewLaptop.dc.html",
+    "ChordPlayerLaptop.dc.html",
+    "FingerTechniqueLaptop.dc.html",
+    "JazzVocabularyLaptop.dc.html",
+    "ExerciseLaptop.dc.html",
+    "CheckLaptop.dc.html",
+    "MetronomeLaptop.dc.html",
+    "TunerLaptop.dc.html",
+    "ChordFinderLaptop.dc.html",
+    "CircleOfFifthsLaptop.dc.html",
+    "Learn.dc.html",
+    "LearnLevel.dc.html",
+    "LearnCourses.dc.html",
+    "LearnYours.dc.html",
+    "Profile.dc.html",
+    "PracticeResult.dc.html",
+    "Settings.dc.html",
+    "Admin.dc.html",
+    "Lesson.dc.html",
+    "Course.dc.html",
+    "YourLessonSettings.dc.html",
+    "YourCourseSettings.dc.html",
+    "SignIn.dc.html",
+    "Legal.dc.html",
+    "AppLayers.dc.html",
+    "LearnLaptop.dc.html",
+    "LearnLevelLaptop.dc.html",
+    "LearnCoursesLaptop.dc.html",
+    "LearnYoursLaptop.dc.html",
+    "ProfileLaptop.dc.html",
+    "PracticeResultLaptop.dc.html",
+    "SettingsLaptop.dc.html",
+    "AdminLaptop.dc.html",
+    "LessonLaptop.dc.html",
+    "CourseLaptop.dc.html",
+    "YourLessonSettingsLaptop.dc.html",
+    "YourCourseSettingsLaptop.dc.html",
+    "SignInLaptop.dc.html",
+    "LegalLaptop.dc.html",
+    "AppLayersLaptop.dc.html",
+    "PlayerApp.dc.html",
+    "PlayerDesk.dc.html"
+  ],
+  "pages": [
+    {
+      "id": "songs",
+      "name": "Songs"
+    },
+    {
+      "id": "player",
+      "name": "The Player"
+    },
+    {
+      "id": "practice",
+      "name": "Practice"
+    },
+    {
+      "id": "places",
+      "name": "Learn, Profile and Settings"
+    }
+  ],
+  "title": "The ideal Piano Trainer"
+}

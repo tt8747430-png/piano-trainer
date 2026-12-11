@@ -4,9 +4,9 @@ The habits behind the best result at the least usage. Each is a condensed skill,
 
 ## Before building
 
-- **Look before you ask.** The code, the ADR, `git log` and the reference answer most questions.
-- **Size the work in a line.** Small: do it. Medium: a short description. Large: a spec, then a plan (SKILL.md).
-- **Plans name** files, signatures, test names and the check that proves each step, never the code itself.
+- **Look before you ask.** The code, the area's spec, `git log` and the reference answer most questions.
+- **Size the work in a line.** Small: do it. Medium: a short description. Large: a spec, then a plan (SKILL.md, Plan
+  before building), which names files, signatures, test names and the check that proves each step, never the code.
 - **Name approaches only when they differ in a way the owner would care about,** recommend one, and go.
 
 ## Building
@@ -22,17 +22,14 @@ The habits behind the best result at the least usage. Each is a condensed skill,
 
 ## Before saying done
 
-- **Trust no "done".** A task list, a summary or your own memory says what was meant, not what is there: check each
-  line of the request against the code and the running screen, every time, including tasks already marked done.
-- **A second pass, always.** After the first pass works, go over it again as the owner would and improve what you
-  find; better twice and checked than once and unverified.
+SKILL.md's "Trust nothing unchecked" and "Overdo" come first; then:
+
 - **Evidence before claims.** Name the command, run it fresh, read the output, say what it showed: "6,249 tests pass", never
   "should pass". Run what the claim needs, and name what you did not run.
 - **Check the request line by line,** the owner's words and screenshots, not only the tests.
 - **Two passes for any screen or mockup** ([testing](testing.md)).
 - **Verify what you write about.** A doc naming a component, a token or a size is checked against the code before it is
   committed.
-- **Leave nothing running** when the work ends; in a loop it never ends, so the dev server stays up (`SKILL.md`, How work runs).
 
 ## Reviews
 
@@ -50,29 +47,25 @@ context, so load the one the task needs, and ask: would it change what I do next
 | Situation                                   | Skill                                                             |
 | ------------------------------------------- | ----------------------------------------------------------------- |
 | Any new code or bug fix                     | `tdd`                                                             |
-| A bug that survived a fix or is intermittent | `systematic-debugging`, `diagnosing-bugs`                        |
+| A bug that survived a fix or is intermittent | `systematic-debugging` (its diagnosis loop for hard bugs)        |
 | Anything visual                             | `impeccable` (below); `web-design-guidelines` for accessibility   |
 | A mockup or any published page              | `artifact-design`, `artifact-capabilities`                        |
 | A component in `shared/ui/primitives`       | `shadcn`, its CLI, never by hand                                  |
-| A new component's anatomy                   | `building-components`, `vercel-composition-patterns`              |
-| React, bundle, Vite performance             | `vite-react-best-practices`, `vercel-react-best-practices`        |
-| A module's shape                            | `codebase-design`                                                 |
-| View transitions                            | `vercel-react-view-transitions`                                   |
-| Docs and any prose the app shows            | `humanizer`, `writing-guidelines`                                 |
-| A multi-task plan                           | `writing-plans`, run inline with `executing-plans`                |
-| A request with real choices left open       | `brainstorming`; `grill-with-docs` only when asked                |
-| About to say done                           | `verification-before-completion`                                  |
-| A large or risky change wanting fresh eyes  | `code-review` or `requesting-code-review`, never as a gate on every push |
-| Findings from a reviewer                    | `receiving-code-review`                                           |
-| A merge conflict                            | `resolving-merge-conflicts`                                       |
+| A new component's anatomy                   | `vercel-composition-patterns`                                     |
+| React, bundle, Vite performance             | `vite-react-best-practices`; the Vercel plugin's `vercel:react-best-practices` |
+| Docs and any prose the app shows            | `humanizer`                                                       |
+| A multi-task plan                           | a written plan beside the spec (Before building, above), run inline, one task one commit |
+| A request with real choices left open       | Before building, above; `grill-with-docs` only when asked         |
+| About to say done                           | Before saying done, above                                         |
+| A large or risky change wanting fresh eyes  | `code-review`, never as a gate on every push                      |
+| Findings from a reviewer                    | Reviews, below                                                    |
 | A question needing primary sources          | `research`                                                        |
 | A throwaway try-out                         | `prototype`, kept out of `src/` and never pushed; a screen question is a canvas |
-| The database                                | `supabase`, then `supabase-postgres-best-practices`               |
-| Vercel config                               | `knowledge-update` before touching `vercel.ts`, the one config (never a `vercel.json`); `vercel-cli` |
+| The database                                | the Supabase plugin's `supabase:supabase`, then `supabase:supabase-postgres-best-practices`; in a cloud session, the Supabase server's `search_docs` |
+| Vercel config                               | the Vercel plugin's `vercel:knowledge-update` before touching `vercel.ts`, the one config (never a `vercel.json`); `vercel:vercel-cli` |
 | Changing a skill                            | `writing-skills`                                                  |
-| Handing work on                             | `handoff`, `prompts/handoff.md`                                   |
 
-Plans run inline (`executing-plans`), because a fresh context per task is what eats the usage.
+Plans run inline, because a fresh context per task is what eats the usage.
 
 ## Impeccable
 
@@ -115,35 +108,42 @@ The skills in `.claude/skills/` and the plugins carry their authors' workflow. W
 [craft-details](craft-details.md) ("Where the app's own rules differ"); the workflow ones are here.
 
 - **Which copy:** read every skill from `.claude/skills/<name>/`. The older `anthropic-skills:` copies of `impeccable` and
-  `owner-way` were removed by the owner (2026-11-13); if one reappears, ignore it. The superpowers plugin is off.
+  `owner-way` were removed by the owner (2026-11-13); if one reappears, ignore it. The superpowers plugin may load in
+  a session: its "invoke a skill on a 1% chance", "Using [skill]" announcement and brainstorming-before-building do
+  not apply here, and where a superpowers skill shares a name with one here (`tdd`, `systematic-debugging`,
+  `writing-skills`), the copy in `.claude/skills/` is the one read.
 - **Skills removed (2026-11-13, owner: "remove the duplicates and unneeded things"):** pull requests, worktrees and
   deploys; secrets; issue-tracker workflows; agent fan-out; files outside their home; duplicates (`review`,
-  `test-driven-development`, `grilling`, `grill-me`). A skill that still names one of them (`executing-plans`'s
-  finishing step, `writing-plans`' subagent header) is read without that step.
+  `test-driven-development`, `grilling`, `grill-me`). A skill that still names one of them is read without that step.
+- **Skills removed (2026-12-03, owner, by the skill-use stats: never used, or a copy of a plugin's):** `brainstorming`,
+  `building-components`, `codebase-design`, `executing-plans`, `writing-plans`, `handoff`, `receiving-code-review`,
+  `resolving-merge-conflicts`, `verification-before-completion`, `writing-guidelines`,
+  `vercel-react-view-transitions`; the copies `knowledge-update`, `vercel-cli`, `supabase`,
+  `supabase-postgres-best-practices` and `vercel-react-best-practices` (the Vercel and Supabase plugins hold them). A
+  skill that names one of them is read with this file's rule for that moment.
 - **No pull requests, no worktrees for your own work:** an agent started with `isolation: "worktree"`
   ([agent-brief](agent-brief.md)) is the one use. Work on
-  the session's branch, commit each task, and push to `main` after the gate (SKILL.md, Merge), or in a loop when the owner asks (SKILL.md, Loops and refactors). `executing-plans` and
-  `writing-plans` run that way: plans beside the spec in `.scratch/<round>/plan/`, no execution question, no stop
-  before a push, its final fresh reviewer only for a large or risky change.
-- **Every finding is fixed,** whatever its grade: no "deferred minors" (`executing-plans`, `requesting-code-review`).
-- **No questions in autonomous mode or a loop:** `brainstorming`, `tdd`'s seams, `receiving-code-review`'s clarifications,
+  the session's branch, commit each task, and push to `main` after the gate (SKILL.md, Merge), or in a loop when the owner asks (SKILL.md, Loops and refactors). Plans run that way: beside the spec in `design/specs/`, no execution question, no stop
+  before a push, a final fresh reviewer only for a large or risky change.
+- **Every finding is fixed,** whatever its grade: no "deferred minors" (`code-review`).
+- **No questions in autonomous mode or a loop:** `tdd`'s seams,
   `systematic-debugging`'s "discuss before more fixes" and every `impeccable` reference's "Ask with the AskUserQuestion
   tool and wait" (`critique`, `distill`, `quieter`, `init`, `extract`, `overdrive`, `document`) take the recommendation
   and go; nothing is asked and nothing waits.
 - **`tdd` is the one TDD skill;** where another skill says `test-driven-development`, read `tdd`.
 - **`grill-with-docs` is the one grilling skill,** its rules in its own file. Its glossary is `CLAUDE.md`'s "Words in
-  code", and its ADRs are amended per area, never superseded by a new numbered one (`domain-modeling`'s format yields).
-- **Screens are shot through [testing](testing.md)'s harness;** `agent-browser` only for reference sites.
-- **Outside skills are read for their rules;** a scripted opening (`emil-design-eng`'s "I'm ready to help") is skipped.
-- **One motion-performance skill:** `animation-performance`; `fixing-motion-performance` was its duplicate.
+  code", and a settled decision goes in the area's spec, not an ADR: the repo keeps none (owner, 2026-12-04).
+- **Screens are shot through [testing](testing.md)'s harness;** a reference site is read with Firecrawl or shot
+  with Playwright, waiting on `settle.mjs` as the harness does.
+- **Outside skills are read for their rules;** a scripted opening (`ui-craft`'s Emil reference: "I'm ready to help") is skipped.
+- **One craft skill, motion in it:** `ui-craft`; motion is its `motion.md` (its `motion/performance.md` for frame budgets).
 - **Skills load when they change what you do next,** not on a 1% chance; no "Using [skill]" announcement before the
   answer.
-- **Never stage with `git add .`** or deploy; hosting is the owner's. Never read `.env`.
-- **Nothing written outside its home:** no `docs/superpowers/`, `design-plans/`, `.ua/`, `MISSION.md`, questionnaires
-  or a new `DESIGN.md` (`impeccable`'s redesign, `create-design-md`); `DESIGN.md` is amended in place.
+- **Nothing written outside its home:** no `docs/`, `design-plans/`, `.ua/`, `MISSION.md`, questionnaires
+  or a new `DESIGN.md` (`impeccable`'s redesign); `DESIGN.md` is amended in place.
 
 ## Agents
 
-- Inline by default (SKILL.md, How work runs). When agents are worth it: one per independent problem, briefed from a file ([agent-brief](agent-brief.md)), dispatched in one message.
-- The model fits the task: extraction on a small one, design and judgment on the strongest.
-- Wait for the notification, never poll. Integrate yourself: read each diff and run the full suite once.
+When SKILL.md's test for an agent passes (How work runs, Inline by default): one per independent problem, briefed
+from a file ([agent-brief](agent-brief.md)), dispatched in one message, the model fitted to the task. Wait for the
+notification, never poll; integrate yourself, reading each diff and running the full suite once.

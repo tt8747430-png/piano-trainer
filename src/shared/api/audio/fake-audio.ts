@@ -1,35 +1,20 @@
 import type { RecordingPlay, Sound } from '@/shared/lib/schedule'
 import { createLiveVoice } from './live-voice'
 import { createSoundingKeys } from './sounding'
-import {
-  PLAY_DELAY,
-  type AudioOutput,
-  type LiveEvent,
-  type NoteOutput,
-  type SoundGain,
-} from './types'
+import { PLAY_DELAY, type AudioOutput, type LiveEvent, type Room, type SoundGain } from './types'
 
-/**
- * An AudioOutput for tests: records what it is asked, and keeps a clock the test moves. The keys
- * sounding follow that clock: a test sees them change when it moves it. The page's now is heard as its
- * clock's now, with nothing lagging: a MIDI key struck after `setNow(2.5)` falls at 2.5 s.
- */
 export interface FakeAudio extends AudioOutput {
   readonly unlocks: number
-  /** Each gesture that readied audio that has never run (`prime`). */
   readonly primes: number
-  /** Each play: its sounds, when, and how loud each, where it was told (ADR 0105). */
   readonly played: readonly {
     readonly sounds: readonly Sound[]
     readonly at: number
     readonly gain?: SoundGain
   }[]
   readonly stops: number
-  /** What the hands did to the live voice, in order. */
   readonly voice: readonly LiveEvent[]
-  /** The keyboard's speaker the notes are sent to; null: the browser. */
-  readonly notesOut: NoteOutput | null
   readonly loadedRecordings: readonly string[]
+  readonly heardIn: Room
   readonly recordings: readonly {
     readonly src: string
     readonly play: RecordingPlay
@@ -47,7 +32,7 @@ export function createFakeAudio(): FakeAudio {
   const loadedRecordings: string[] = []
   const recordings: { src: string; play: RecordingPlay; volume?: () => number }[] = []
   const voice: LiveEvent[] = []
-  let notesOut: NoteOutput | null = null
+  let room: Room = 'off'
   const keys = createSoundingKeys({ now: () => clock })
   const live = createLiveVoice({ strike() {}, silence() {}, changed: keys.setLive })
   return {
@@ -79,8 +64,9 @@ export function createFakeAudio(): FakeAudio {
       live.pedal(pedal, down)
     },
     pedals: live.pedals,
-    notesTo(output) {
-      notesOut = output
+    bounce: () => Promise.resolve(null),
+    room(next) {
+      room = next
     },
     loadRecording(src) {
       loadedRecordings.push(src)
@@ -114,8 +100,8 @@ export function createFakeAudio(): FakeAudio {
     get voice() {
       return voice
     },
-    get notesOut() {
-      return notesOut
+    get heardIn() {
+      return room
     },
     get loadedRecordings() {
       return loadedRecordings

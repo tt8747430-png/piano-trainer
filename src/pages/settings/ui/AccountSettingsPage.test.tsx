@@ -21,7 +21,6 @@ describe('Settings, signed in', () => {
     const learner = () => within(card).getByRole('link')
     await waitFor(() => expect(learner()).toHaveTextContent(/Ana\s*ana@example.com\s*Synced/))
     expect(learner()).toHaveAttribute('href', '/settings/account')
-    // Sync now has one home, the Account (A15).
     expect(screen.queryByRole('button', { name: 'Sync now' })).toBeNull()
   })
 

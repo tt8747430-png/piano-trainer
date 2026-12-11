@@ -4,11 +4,6 @@ import { useContentDraft, type DraftSpec } from './use-content-draft'
 
 const written = ({ en, ru }: { en: string; ru: string }) => en.trim() !== '' && ru.trim() !== ''
 
-/**
- * An editor's draft of a journey (content as data, ADR 0116), kept whole: its title and goal, its
- * chapters in order with their steps. Published once the title, the goal and every chapter's name
- * have words in both languages.
- */
 export function useJourneyDraft(journey: Journey) {
   const spec = useMemo<DraftSpec<Journey>>(
     () => ({

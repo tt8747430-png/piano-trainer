@@ -15,10 +15,6 @@ import sixteenWeeks from './sixteen-weeks'
 import thePlan from './the-plan'
 import voicings from './voicings'
 
-/**
- * A practice plan (the owner's): the advice their saved piano videos repeat most, as fifteen lessons in the
- * order a church and gospel player needs them.
- */
 const course: Course = {
   id: 'my-practice-plan',
   shelf: 'chords',

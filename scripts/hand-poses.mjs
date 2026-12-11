@@ -1,7 +1,3 @@
-// The hands' pose table (R36, ADR 0124): each finger's three angles hovering over a key and pressing it,
-// white or black, at each distance across the keys from where it rests, for both hands. Solved here
-// once, so the app only looks the angles up: `src/widgets/piano-hands/model/hand-poses.json`.
-// Run: node scripts/hand-poses.mjs (about ten seconds). It prints how near each pose comes to its key.
 import { readFileSync, writeFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { Matrix4 } from 'three'
@@ -36,15 +32,12 @@ const parse = (file) =>
     )
   })
 
-/** A resting finger touches its key without sinking into it. */
 const GAP = 0.0005
-/** Half the gap between two white keys. */
 const SLIT = 0.00045
 
 const component = (a, i, c) =>
   c === 0 ? a.getX(i) : c === 1 ? a.getY(i) : c === 2 ? a.getZ(i) : a.getW(i)
 
-/** Every vertex a finger's moving joints carry, with each joint's weight (−1: a joint at rest). */
 function fingerSkin(hand, finger) {
   const { chain, distal } = hand.fingers[finger]
   const geometry = hand.mesh.geometry
@@ -78,7 +71,6 @@ function fingerSkin(hand, finger) {
   return skin
 }
 
-/** A finger's skin in the world, posed as the renderer skins it. */
 function skinFinger(hand, finger, skin, angles, world) {
   const posed = rig.chainPose(hand, finger, angles)
   const e = world.elements
@@ -119,11 +111,6 @@ function skinFinger(hand, finger, skin, angles, world) {
   return out
 }
 
-/**
- * The keys about the one played, at `x0`: white keys everywhere, and for a black key played, that key
- * standing on them. How deep a point is in them, with the key played `press` of the way down; under a
- * key counts as in it, since a finger could only get there through it.
- */
 function keysAround(x0, black) {
   const over = (x) => {
     if (black) return false
@@ -153,10 +140,6 @@ function keysAround(x0, black) {
   return { inside, top, onKey }
 }
 
-/**
- * Where a fingertip meets the key: how far its lowest pad skin is over the key's top and where that
- * skin is. `onKey` false: its lowest pad skin anywhere, over the key's top as if it reached that far.
- */
 function padContact(points, skin, keys, press, onKey) {
   const near = []
   let clear = Infinity
@@ -197,7 +180,6 @@ function solve3(A, b) {
   return [m[0][3] / m[0][0], m[1][3] / m[1][1], m[2][3] / m[2][2]]
 }
 
-/** Levenberg–Marquardt on a finger's three angles: the residuals `resid` gives, and a pull to `prior`. */
 function fit(start, resid, prior, stiff) {
   const sq = Math.sqrt(stiff)
   const R = (t) => {
@@ -246,13 +228,11 @@ function fit(start, resid, prior, stiff) {
   return { th, cost: c0 }
 }
 
-/** The best of `fit` from each start. */
 const best = (starts, resid, prior, stiff) =>
   starts
     .map((start) => fit(start, resid, prior, stiff))
     .reduce((chosen, found) => (found.cost < chosen.cost ? found : chosen)).th
 
-/** A finger inside a key matters more than a millimetre off its spot. */
 const DEPTH = 4
 const depths = (r, points, keys, press) => {
   for (let i = 0; i < points.length; i += 3)
@@ -266,7 +246,6 @@ const deepest = (points, keys, press) => {
   return d
 }
 
-/** A finger at ease, the left hand's spread mirrored. */
 const NATURAL = {
   thumb: [0.35, 0.5, 0.35],
   index: [0.5, 0.85, 0],
@@ -297,13 +276,11 @@ for (const side of ['rh', 'lh']) {
     const angles = { white: { up: [], down: [] }, black: { up: [], down: [] } }
     for (const colour of ['white', 'black']) {
       const black = colour === 'black'
-      // The hand moves into the keys for a short finger to play a black key (`handIn`).
       const depth = black ? handIn(finger) : 0
       const place = rig.placeHand(hand)
       place.p.z += depth
       const world = rig.worldMatrix(hand, place)
       const z0 = PLAY_Z[colour][finger] + depth
-      // Out from where the finger rests, each pose drawn toward its neighbour's, so the table is smooth.
       const order = [
         middle,
         ...offsets.map((_, k) => middle + k + 1).filter((k) => k < offsets.length),

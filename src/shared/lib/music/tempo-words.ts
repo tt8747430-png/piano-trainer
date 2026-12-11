@@ -1,4 +1,3 @@
-/** The Italian words a tempo is named by, slowest first. */
 export const TEMPO_WORDS = [
   'larghissimo',
   'grave',
@@ -18,12 +17,6 @@ export const TEMPO_WORDS = [
 ] as const
 export type TempoWord = (typeof TEMPO_WORDS)[number]
 
-/**
- * A tempo word's beats a minute as a metronome marks them: from `from` to `to` (none above the
- * fastest), the ranges overlapping as the words do. `ladder` where it names a tempo on its own, a
- * step of the ladder a tempo dial reads from (ADR 0114); the words between are shades of their
- * neighbours (lento of largo, andantino of andante) and name no tempo by themselves.
- */
 export interface TempoTerm {
   readonly word: TempoWord
   readonly from: number
@@ -31,10 +24,8 @@ export interface TempoTerm {
   readonly ladder?: true
 }
 
-/** Grave, the slowest word on the ladder: the range a tempo below all others is named by. */
 const GRAVE: TempoTerm = { word: 'grave', from: 25, to: 45, ladder: true }
 
-/** Each tempo word's range, as the common metronome markings give them. */
 export const TEMPO_TERMS: readonly TempoTerm[] = [
   { word: 'larghissimo', from: 20, to: 24 },
   GRAVE,
@@ -53,13 +44,10 @@ export const TEMPO_TERMS: readonly TempoTerm[] = [
   { word: 'prestissimo', from: 200, ladder: true },
 ]
 
-/** The words that name a tempo on their own, slowest first: a tempo dial's ruler. */
 export const TEMPO_LADDER: readonly TempoTerm[] = TEMPO_TERMS.filter((term) => term.ladder)
 
-/** A tempo word's range. */
 export const tempoTerm = (word: TempoWord): TempoTerm =>
   TEMPO_TERMS.find((term) => term.word === word) ?? GRAVE
 
-/** The word a tempo is named by: the last on the ladder it has reached, Grave below all. */
 export const tempoWord = (bpm: number): TempoWord =>
   (TEMPO_LADDER.findLast((term) => term.from <= bpm) ?? GRAVE).word

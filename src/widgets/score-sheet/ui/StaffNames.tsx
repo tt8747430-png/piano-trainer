@@ -5,15 +5,8 @@ import type { ScoreLayout } from '@/shared/ui/score'
 import { TOUCH_TARGET, type EditPrinted } from '../model/printed'
 import { useSheetLayerName } from '../model/use-layer-name'
 
-/** How far a name's target reaches past its letters, in CSS px. */
 const REACH = 6
 
-/**
- * A button over each staff's name printed at the first line's head (ADR 0114, 0097): each single
- * staff's (its own name, or the editor's placeholder for a staff with none) and the piano's, each
- * opening what edits that staff (`edit`), as tall as the staves it names and never less than a touch
- * target, grown about its middle.
- */
 export function StaffNames({ layout, edit }: { layout: ScoreLayout; edit: EditPrinted }) {
   const { t } = useTranslation('editor')
   const layerName = useSheetLayerName()

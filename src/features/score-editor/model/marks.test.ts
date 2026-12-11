@@ -92,11 +92,9 @@ describe('markNotes', () => {
       { tick: 0, kind: 'down' },
       { tick: 8 * B, kind: 'up' },
     ])
-    // No note wears it.
     expect(held.hands.rh).toEqual(draft.hands.rh)
     expect(musicToSave(held)?.pedal).toBe('down@0 up@8')
     expect(hasPedal(held, held.hands.rh, 'down')).toBe(true)
-    // Again over the same span: taken off.
     expect(markNotes(held, 'rh', { from: 0, to: 8 * B }, down).pedal).toEqual([])
   })
 

@@ -8,7 +8,6 @@ const BUNDLED_BY_ID: ReadonlyMap<string, Lesson> = new Map(
   LESSONS.map((lesson) => [lesson.id, lesson]),
 )
 
-/** Where a lesson is read: its journey and chapter, and its number in the journey from 1. */
 export interface LessonPlace {
   readonly journey: Journey
   readonly chapter: Chapter
@@ -56,13 +55,6 @@ let built: Catalog = {
   places: placesOf(JOURNEYS),
 }
 
-/**
- * The Lessons over the kept content (ADR 0116): each journey the database's where its copy reads as
- * the journey (its chapters and their steps in order), else the app's own; each lesson the
- * database's newer copy where it reads as the lesson, else the app's own. A lesson a journey lists
- * with no body on the device (not yet published) is passed over. Built again when the kept content
- * changes.
- */
 function catalog(): Catalog {
   const kept = keptContent()
   if (kept.revision === built.revision) return built
@@ -101,25 +93,20 @@ function catalog(): Catalog {
 
 export const lessonById = (id: string): Lesson | undefined => catalog().lessons.get(id)
 
-/** The four journeys as the learner has them, the database's copies in place. */
 export const allJourneys = (): readonly Journey[] => catalog().journeys
 
 export const journeyById = (id: string): Journey | undefined => catalog().journeyIndex.get(id)
 
-/** Every journey lesson's id: what a new lesson's id must not be. */
 export const lessonIds = (): readonly string[] => [...catalog().lessons.keys()]
 
-/** A lesson's journey, chapter and number; undefined for a lesson no journey has. */
 export const lessonPlace = (lessonId: string): LessonPlace | undefined =>
   catalog().places.get(lessonId)
 
-/** The lesson after this one in its journey, into its next chapter; none after the journey's last. */
 export function nextLessonId(lessonId: string): string | undefined {
   const place = lessonPlace(lessonId)
   return place ? lessonIdsOf(place.journey)[place.n] : undefined
 }
 
-/** The lesson before this one in its journey, back into its chapter before; none before its first. */
 export function previousLessonId(lessonId: string): string | undefined {
   const place = lessonPlace(lessonId)
   return place && place.n > 1 ? lessonIdsOf(place.journey)[place.n - 2] : undefined

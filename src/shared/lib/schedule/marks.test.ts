@@ -21,7 +21,6 @@ const played = (m: number, startTick: number, marks?: NoteMarks): PerformanceNot
   ...(marks ? { marks } : {}),
 })
 const sound = { kind: 'note' as const, midi: midi(72), at: 1, duration: 0.5, velocity: 0.1 }
-/** At 60 bpm a 32nd lasts an eighth of a second. */
 const at60 = { key: C_MAJOR, thirtySecond: 0.125, full: 0.5 }
 
 describe('stressOf', () => {
@@ -122,7 +121,6 @@ describe('markedSounds', () => {
     expect(strokes.map((s) => s.at)).toEqual([1, 1.25, 1.5, 1.75])
     expect(strokes.every((s) => s.duration === 0.25)).toBe(true)
     expect(markedSounds(sound, { twoNoteTremolo: 3 }, with2)).toHaveLength(8)
-    // With no partner it is played as written.
     expect(markedSounds(sound, { twoNoteTremolo: 2 }, at60)).toEqual([sound])
   })
 })

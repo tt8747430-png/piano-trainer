@@ -7,7 +7,6 @@ import { randomProgression } from './progression-random'
 import { keyTones } from './scale'
 import { pitchClassOf } from './note'
 
-/** A seeded random: the same numbers in the same order, every run. */
 function seeded(seed: number): () => number {
   let state = seed
   return () => {
@@ -16,7 +15,6 @@ function seeded(seed: number): () => number {
   }
 }
 
-/** A line said as the books write it, a space between its chords. */
 const said = (line: Parameters<typeof numeralsLine>[0]) => numeralsLine(line).replaceAll(' – ', ' ')
 
 const keyOf = (name: string): Key => {
@@ -40,7 +38,6 @@ describe('randomProgression', () => {
     for (const name of ['C', 'Eb', 'F#m', 'Dm']) {
       const key = keyOf(name)
       const own = new Set(keyTones(key).map((tone) => tone.pitchClass))
-      // Harmonic minor's leading tone, a semitone under the tonic.
       if (key.minor) own.add(pitchClass(pitchClassOf(key.tonic) - 1))
       for (let seed = 1; seed < 40; seed++)
         for (const numeral of randomProgression(key, 6, seeded(seed))) {

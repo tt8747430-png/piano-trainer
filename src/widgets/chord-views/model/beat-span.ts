@@ -8,13 +8,8 @@ import {
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Span } from './lyric-lines'
 
-/** No bar in the loop. */
 const NONE: ReadonlySet<number> = new Set()
 
-/**
- * The bars as written a loop goes round (its bars are the bars played, ADR 0115): where the views
- * that write each bar once mark it, a repeat's bar once.
- */
 export function loopedBars(performance: Performance, loop: BarRange | null): ReadonlySet<number> {
   if (!loop) return NONE
   const bars = new Set<number>()
@@ -23,10 +18,6 @@ export function loopedBars(performance: Performance, loop: BarRange | null): Rea
   return bars
 }
 
-/**
- * The bar played a loop's end goes to when it is dragged to a bar as written (ADR 0115): of that
- * bar's passes between `min` and `max`, the one nearest `near`, the end's bar before; none outside.
- */
 export function playedOf(
   performance: Performance,
   written: number,
@@ -42,11 +33,6 @@ export function playedOf(
   return best
 }
 
-/**
- * The beat sounding as ticks (ADR 0108): where it is played, and where the chord views write it, its
- * bar's first pass (a repeat's second time is written once). `played` is every bar as played, in
- * beats (`playedBeatCells`).
- */
 export function beatSpan(
   performance: Performance,
   played: readonly CellBar[],

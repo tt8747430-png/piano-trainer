@@ -48,7 +48,6 @@ describe('barSounds', () => {
       barSounds(slowed, 1, { tempo: 60, hands: audibleHands('both') }).map((s) => s.at.toFixed(2)),
     )
     expect(onsets.size).toBe(4)
-    // Its last beat, three beats in at three quarters of the tempo.
     expect(Math.max(...[...onsets].map(Number))).toBeCloseTo(4)
   })
 
@@ -97,7 +96,6 @@ describe('walkSounds', () => {
     const thirteenth = [[60, 64, 67, 71, 74, 77, 81].map(midi), triads[1] ?? []]
     const sounds = walkSounds(thirteenth, { arpeggio: true, tempo: 60 })
     expect(sounds.slice(0, 3).map((s) => s.at)).toEqual([0, 0.5, 1])
-    // Seven notes an 8th apart take four beats before the next chord.
     expect(sounds[7]?.at).toBe(4)
   })
 })

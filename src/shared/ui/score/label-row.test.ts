@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest'
+import { PRINT_SCALE } from '@/shared/lib'
 import { labelRow, labelScale } from './label-row'
 
 describe('the labels’ row over a line', () => {
@@ -16,6 +17,6 @@ describe('the labels’ row over a line', () => {
   })
 
   it('draws a page’s chord symbols 2.6 staff spaces tall, as they print', () => {
-    expect(labelScale(0.6, true) * 18).toBeCloseTo(2.6 * 10 * 0.6)
+    expect(labelScale(PRINT_SCALE, true) * 18).toBeCloseTo(2.6 * 10 * PRINT_SCALE)
   })
 })

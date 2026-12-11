@@ -16,7 +16,6 @@ export const music: LocaleResources['music'] = {
     second: '2-е обращение',
     third: '3-е обращение',
   },
-  // Where a row's hand stands: the first chord's inversion, then each nearest the last or all in it.
   position: {
     from: {
       '3rd': 'От терции',
@@ -35,7 +34,6 @@ export const music: LocaleResources['music'] = {
       info: 'Плавное — каждый следующий аккорд берётся в обращении, ближайшем к предыдущему, и голоса движутся меньше всего. Блоками — все аккорды остаются в обращении первого.',
     },
   },
-  // How big a chord is: its stack of notes, triads to 13ths.
   chordSize: {
     label: 'Состав аккорда',
     triads: 'Трезвучия',
@@ -153,8 +151,6 @@ export const music: LocaleResources['music'] = {
     bebopMajor: 'мажорная бибоп-гамма',
     bebopDominant: 'доминантовая бибоп-гамма',
   },
-  // Тон и полутон: Т и П.
-  // Карточки справочника интервалов: название интервала и его краткое обозначение.
   tempoField: {
     beat: 'Доля',
     bpm: 'Уд./мин',
@@ -225,20 +221,18 @@ export const music: LocaleResources['music'] = {
     imperfect: 'Несовершенный консонанс',
     dissonance: 'Диссонанс',
   },
-  // Ноты: нотный стан плеера.
   sheet: {
     label: 'Ноты',
     firstPage: 'Первая страница',
+    page: 'Страница {{n}} из {{of}}',
     play: 'Сыграть {{chord}}',
     pick: 'Показать и сыграть {{chord}}',
     layout: {
       label: 'Расположение',
       page: 'Страницы',
-      vertical: 'Прокрутка вниз',
       panorama: 'Панорама',
       describe: {
         page: 'Страницы A4 — так, как ноты будут напечатаны.',
-        vertical: 'Системы одна под другой во всю ширину экрана.',
         panorama: 'Одна непрерывная система с прокруткой вбок.',
       },
     },
@@ -261,8 +255,9 @@ export const music: LocaleResources['music'] = {
       label: 'Страницы: перетащите, чтобы сдвинуть; сведите пальцы или Ctrl с колёсиком — масштаб',
       zoomIn: 'Крупнее',
       zoomOut: 'Мельче',
-      fit: 'Страница по ширине',
+      actual: 'Реальный размер',
       zoom: '{{percent}} %',
+      keys: 'Масштаб',
     },
   },
   view: {
@@ -278,13 +273,7 @@ export const music: LocaleResources['music'] = {
       lyrics: 'Текст',
       fingers: 'Аппликатура',
       noteNames: 'Названия нот',
-    },
-    partsAbout: {
-      chordNames: 'название каждого аккорда над нотоносцем, как в лид-шите',
-      positions: 'рядом с названием аккорда — в каком обращении его берёт правая рука',
-      lyrics: 'слова под нотами, на которые они поются',
-      fingers: 'номера пальцев над нотами',
-      noteNames: 'буква каждой ноты в её головке',
+      annotations: 'Ваши пометки',
     },
     lastStaff: 'Последний видимый нотоносец остаётся',
   },

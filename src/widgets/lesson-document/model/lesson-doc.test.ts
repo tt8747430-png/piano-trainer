@@ -28,7 +28,6 @@ const lesson = (blocks: LessonBlock[], takeaway = true): Lesson => ({
   ],
 })
 
-/** The document with each node's words in it changed by `change`. */
 function rewrite(node: DocNode, change: (text: string) => string): DocNode {
   return {
     ...node,

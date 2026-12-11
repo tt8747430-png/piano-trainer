@@ -8,12 +8,8 @@ import {
 } from '@/shared/lib/music'
 import type { Draft, DraftChord } from './draft'
 import { withBar } from './notes'
-import { barsOf, keyAt } from './timeline'
+import { barAt, barsOf, keyAt } from './timeline'
 
-/**
- * A chord set where it starts in a bar: the one there replaced (its method kept), or the bar split; in
- * a bar of no chord, at its start, where a bar's chords begin (ADR 0114).
- */
 export const setChord = (draft: Draft, index: number, from: Tick, chord: Chord): Draft =>
   withBar(draft, index, (bar) => {
     if (from < 0 || from >= bar.ticks) return bar
@@ -30,10 +26,6 @@ export const setChord = (draft: Draft, index: number, from: Tick, chord: Chord):
     }
   })
 
-/**
- * A chord taken from its bar: its beats go to the chord before it; a bar's first chord's to the one
- * after, which then starts the bar; a bar's only chord leaves a bar of no chord (ADR 0114).
- */
 export function deleteChord(draft: Draft, index: number, at: Tick): Draft {
   let changed = false
   const next = withBar(draft, index, (bar) => {
@@ -45,12 +37,23 @@ export function deleteChord(draft: Draft, index: number, at: Tick): Draft {
   return changed ? next : draft
 }
 
+export function movedChord(
+  draft: Draft,
+  from: Tick,
+  to: Tick,
+): { readonly draft: Draft; readonly at: Tick } | null {
+  const source = barAt(draft, from)
+  const moving = source.bar.chords.find((placed) => placed.at === from - source.start)
+  if (!moving || from === to) return null
+  const lifted = deleteChord(draft, source.index, moving.at)
+  const target = barAt(lifted, to)
+  const at = target.bar.chords.length === 0 ? target.start : to
+  if (at === from) return null
+  return { draft: setChord(lifted, target.index, at - target.start, moving.chord), at }
+}
+
 const DEGREES = [0, 1, 2, 3, 4, 5, 6] as const
 
-/**
- * The key's chords, as a chord symbol is chosen from them: its triads I to vii, then its sevenths
- * (a minor key's V7 from its harmonic minor).
- */
 export function keyChords(key: Key): Chord[] {
   const triads = DEGREES.map((degree) => scaleChordAt(key.tonic, keyScale(key), degree, 3))
   const sevenths = DEGREES.map((degree) =>
@@ -59,14 +62,9 @@ export function keyChords(key: Key): Chord[] {
   return [...triads, ...sevenths]
 }
 
-/** A symbol as typed or written, compared: its case and its ♯ ♭ left out of it. */
 const comparable = (symbol: string) =>
   symbol.trim().replaceAll('♯', '#').replaceAll('♭', 'b').toLowerCase()
 
-/**
- * The chords the chord-symbol field offers at a place as one types (ADR 0096): the key's there (its
- * section's, ADR 0114), then the song's own it lacks, each once, those whose symbol starts as typed.
- */
 export function chordSuggestions(draft: Draft, tick: Tick, typed: string): Chord[] {
   const song = barsOf(draft).flatMap(({ bar }) => bar.chords.map((placed) => placed.chord))
   const offered = new Map<string, Chord>()

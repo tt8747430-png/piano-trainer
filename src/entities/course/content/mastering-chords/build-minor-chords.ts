@@ -1,7 +1,6 @@
 import { note } from '@/shared/lib/music'
 import type { Lesson } from '@/entities/lesson'
 
-/** Mastering Chords, lesson 2: a minor chord on any root, three semitones then four. */
 const buildMinorChords: Lesson = {
   id: 'build-minor-chords',
   title: { en: 'Build any minor chord', ru: 'Минорное трезвучие от любой ноты' },

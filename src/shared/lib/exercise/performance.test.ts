@@ -29,7 +29,6 @@ describe('exercisePerformance', () => {
       [1, 4],
     ])
     expect(performance.totalTicks).toBe(5 * 4 * TICKS_PER_BEAT)
-    // A chord lasts until the next, the last to the end.
     expect(performance.chords[0]?.durationTicks).toBe(performance.totalTicks)
   })
 
@@ -74,7 +73,6 @@ describe('exercisePerformance', () => {
       notes: [at(0, 60)],
       harmony: [{ chord: { root: note('C'), quality: 'maj' }, startTick: 0 }],
     })
-    // Its harmony is kept for the chord views; its score is marked plain, printing neither.
     expect(performance.chords).toHaveLength(1)
     expect(performance.plain).toBe(true)
   })

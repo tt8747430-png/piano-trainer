@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/choose-diagram-inversion'
 import { DIAGRAM_KEYS, diagramChord } from '@/features/practice'
@@ -9,26 +9,15 @@ import { KeyDiagram, LeadSymbol } from '@/shared/ui'
 import { ChordDiagram } from '@/widgets/chord-diagrams'
 import { chordEvents, eventAt } from '../model/chord-events'
 
-/** How long a hand's scroll rests before the row takes the chord it stopped on. */
 const SETTLE = 140
-/** How long the row's own scroll to the chord sounding lasts, its scroll events not the hand's. */
 const FOLLOW = 700
 
-/**
- * The Diagrams view's row (loop round 61, the Player's Diagrams board): every change of chord in
- * played order (`chordEvents`), each a slot half the room wide, its diagram over its name; the one
- * sounding at the row's start, the rest at 38%, so the next shows beside it. The row follows the
- * music, sliding to each change; swiped, it snaps a chord at a time and the music goes to the chord
- * it rests on; a chord tapped takes the music there (`onGo`). Under reduced motion it moves without
- * sliding. Where the music has no chord, an empty diagram named N.C.
- */
 export function ChordRow({
   performance,
   at,
   onGo,
 }: {
   performance: Performance
-  /** The tick sounding, as played. */
   at: Tick
   onGo: (at: Tick) => void
 }) {
@@ -47,9 +36,9 @@ export function ChordRow({
   const row = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(row)
   const following = useRef(false)
+  const [held, setHeld] = useState(false)
   const placed = useRef(false)
   const settle = useRef(0)
-  // The chord sounding, for a scroll that settles after the render that moved it.
   const sounding = useRef(current)
   useEffect(() => {
     sounding.current = current
@@ -58,7 +47,7 @@ export function ChordRow({
   useEffect(() => {
     const el = row.current
     const slot = el?.querySelector<HTMLElement>('[data-slot="chord-slot"]')?.offsetWidth ?? 0
-    if (!el || slot === 0) return
+    if (!el || slot === 0 || held) return
     following.current = true
     el.scrollTo({ left: current * slot, behavior: still || !placed.current ? 'auto' : 'smooth' })
     placed.current = true
@@ -66,14 +55,14 @@ export function ChordRow({
       following.current = false
     }, FOLLOW)
     return () => window.clearTimeout(done)
-  }, [current, still, width])
+  }, [current, still, width, held])
 
   useEffect(() => () => window.clearTimeout(settle.current), [])
 
-  const onScroll = () => {
-    if (following.current) return
+  const settleIn = () => {
     window.clearTimeout(settle.current)
     settle.current = window.setTimeout(() => {
+      setHeld(false)
       const el = row.current
       const slot = el?.querySelector<HTMLElement>('[data-slot="chord-slot"]')?.offsetWidth ?? 0
       if (!el || slot === 0) return
@@ -82,9 +71,13 @@ export function ChordRow({
       if (event && index !== sounding.current) onGo(event.at)
     }, SETTLE)
   }
-  // A hand on the row takes it from the music's slide.
+  const onScroll = () => {
+    if (!following.current) settleIn()
+  }
   const takeOver = () => {
     following.current = false
+    setHeld(true)
+    settleIn()
   }
 
   return (

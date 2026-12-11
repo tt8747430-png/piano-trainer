@@ -17,11 +17,9 @@ import {
 export const OWN_LESSONS_STORAGE_KEY = 'pt-own-lessons'
 export const OWN_LESSONS_VERSION = 1
 
-/** The lessons and courses the learner made (R30-5), each in the order made. */
 export interface OwnLessonsState {
   readonly lessons: readonly OwnLesson[]
   readonly courses: readonly OwnCourse[]
-  /** The next own lesson's and course's numbers: a deleted id is never given again. */
   readonly nextLesson: number
   readonly nextCourse: number
 }
@@ -46,17 +44,14 @@ export const createOwnLessonsStore = (saving: SavingOptions = {}): OwnLessonsSto
     saving,
   )
 
-/** An id a course may list: an own lesson's, or an app lesson's (a word of letters, digits, dashes). */
 const isLessonRef = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(value)
 
-/** A saved own lesson that reads as a lesson under its own id. */
 const ownLesson = (saved: unknown): OwnLesson | null =>
   isRecord(saved) && isOwnLessonId(saved['id']) && updatesLesson(saved['id'], saved)
     ? { ...saved, id: saved['id'] }
     : null
 
-/** A saved own course: its id, a name, a line, a cover, and lessons that are there, each once. */
 function ownCourse(saved: unknown, own: ReadonlySet<OwnLessonId>): OwnCourse | null {
   if (!isRecord(saved)) return null
   const { id, title, line, look, lessons } = saved
@@ -74,7 +69,6 @@ function ownCourse(saved: unknown, own: ReadonlySet<OwnLessonId>): OwnCourse | n
   }
 }
 
-/** Each item once, by id, up to the most kept. */
 function once<T extends { readonly id: string }>(items: readonly (T | null)[]): T[] {
   const seen = new Set<string>()
   return items.flatMap((item) => {
@@ -87,7 +81,6 @@ function once<T extends { readonly id: string }>(items: readonly (T | null)[]): 
 const counter = (value: unknown, past: number) =>
   Math.max(typeof value === 'number' && Number.isSafeInteger(value) ? value : 1, past, 1)
 
-/** Stored JSON is untrusted: what reads is kept, a course listing only own lessons still there. */
 function sanitize(persisted: unknown): OwnLessonsState {
   const saved = savedObject<OwnLessonsState>(persisted)
   const lessons = once((Array.isArray(saved.lessons) ? saved.lessons : []).map(ownLesson))

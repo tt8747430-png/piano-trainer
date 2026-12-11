@@ -18,12 +18,10 @@ describe('satbShown', () => {
   })
 
   it('leaves a faint letter on each key a voice moved from', () => {
-    // C to G: the bass falls a 4th, the tenor holds G, the alto steps down to D, the soprano to B.
     const shown = satbShown(parseChordSymbol('G'), keys(43, 55, 62, 71), keys(48, 55, 64, 72))
     expect(shown.marks.get(midi(48))).toEqual({ tone: 'root', label: 'B', ghost: true })
     expect(shown.marks.get(midi(64))).toEqual({ tone: '5th', label: 'A', ghost: true })
     expect(shown.marks.get(midi(72))).toEqual({ tone: '3rd', label: 'S', ghost: true })
-    // A voice that held its key leaves nothing behind.
     expect(shown.marks.get(midi(55))).toEqual({ tone: 'root', label: 'T', note: 'G' })
   })
 

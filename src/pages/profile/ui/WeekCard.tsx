@@ -9,16 +9,8 @@ import { useToday } from '@/widgets/practice-days'
 import { usePracticeTime } from '../model/format'
 import { ProfileSection } from './ProfileSection'
 
-/** The steps the chart's two lines stand at, in minutes: the least whose second holds the week's most. */
 const STEPS = [5, 10, 15, 20, 30, 45, 60, 90, 120, 180, 240] as const
 
-/**
- * The last seven days as a picture under its own heading (WEEKL, WEEKLAP): "Last 7 days" with the time
- * practised and the days of seven at the right; in its card the minutes' scale at the left (0 and two
- * lines), one bar a day on it, today in copper and the days before in ember, a day not played a flat
- * stub, each day's letter under it. The plot is 72 tall on a phone and 150 on a laptop, where the
- * card stands as tall as the badges beside it and the chart fills it. The card opens Streak.
- */
 export function WeekCard() {
   const { t } = useTranslation('account')
   const locale = useLocale()
@@ -66,10 +58,8 @@ export function WeekCard() {
             <span className="absolute right-0 -bottom-1.5">0</span>
           </div>
           <div className="relative flex min-w-0 flex-1 flex-col gap-2">
-            {/* A week with no day practised says what fills it, centred on the flat days' plot. */}
             {played === 0 ? (
               <p className="absolute inset-x-0 top-0 z-1 grid h-(--chart-h) place-items-center text-center text-sm text-pretty text-muted-foreground">
-                {/* On the card's paper, so no grid line runs through its words. */}
                 <span className="bg-card px-2">{t('profile.week.empty')}</span>
               </p>
             ) : null}

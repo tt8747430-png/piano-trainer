@@ -2,10 +2,6 @@ import { OctaveLineGlyph } from './palette-glyph'
 import type { ReactNode } from 'react'
 import type { BarEdit } from '@/features/score-editor'
 
-/**
- * The palette's pictures, drawn as a score draws them: each on one 24-unit square, in one stroke's
- * weight, so every bar key's picture sits level in the same box.
- */
 function Icon({ children, viewBox = '0 0 24 24' }: { children: ReactNode; viewBox?: string }) {
   return (
     <svg
@@ -23,108 +19,13 @@ function Icon({ children, viewBox = '0 0 24 24' }: { children: ReactNode; viewBo
   )
 }
 
-/** A staff's five lines, faint, under what a picture draws on them. */
 const STAFF = (
   <path d="M2 6 H22 M2 9 H22 M2 12 H22 M2 15 H22 M2 18 H22" strokeWidth="0.9" opacity="0.45" />
 )
 
-/** A word or numeral drawn in the box: a dynamic, a chord, a time signature's figures. */
-function Word({
-  text,
-  y = 16,
-  size = 11,
-  italic = false,
-}: {
-  text: string
-  y?: number
-  size?: number
-  italic?: boolean
-}) {
-  return (
-    <text
-      x="12"
-      y={y}
-      textAnchor="middle"
-      fontFamily="Georgia, serif"
-      fontStyle={italic ? 'italic' : 'normal'}
-      fontWeight="700"
-      fontSize={size}
-      fill="currentColor"
-      stroke="none"
-    >
-      {text}
-    </text>
-  )
-}
-
-/** The pictures of the keys that open a field (ADR 0096), drawn as what they write prints. */
-const FIELD_ICONS = {
-  // A chord symbol in a box, Flat's chord key.
-  chord: (
-    <Icon>
-      <rect x="2.5" y="4" width="19" height="16" rx="2.5" strokeWidth="1.5" />
-      <Word text="C7" y={16} size={10} />
-    </Icon>
-  ),
-  // A note with its finger's number over it.
-  fingering: (
-    <Icon>
-      <Word text="3" y={9.5} size={9.5} />
-      <ellipse
-        cx="12"
-        cy="17"
-        rx="4.2"
-        ry="3"
-        transform="rotate(-20 12 17)"
-        fill="currentColor"
-        stroke="none"
-      />
-    </Icon>
-  ),
-  // Flat's annotation: words in italics over a line of text.
-  text: (
-    <Icon>
-      <Word text="Aa" y={13} size={11} italic />
-      <path d="M4 19 H20" strokeWidth="1.5" />
-    </Icon>
-  ),
-  // Flat's tempo key: a quarter note = its beats.
-  tempo: (
-    <Icon>
-      <ellipse
-        cx="6"
-        cy="17"
-        rx="3"
-        ry="2.2"
-        transform="rotate(-20 6 17)"
-        fill="currentColor"
-        stroke="none"
-      />
-      <path d="M8.7 16.2 V5" strokeWidth="1.4" />
-      <path d="M12 10.5 H20 M12 14 H20" strokeWidth="1.4" />
-    </Icon>
-  ),
-} as const
-
-/** The picture of a field's key: a chord symbol's, a finger's. */
-export function FieldIcon({ field }: { field: keyof typeof FIELD_ICONS }) {
-  return FIELD_ICONS[field]
-}
-
-/** The bar edits the palette's Bar holds, each with a picture. */
 export type BarKeyEdit = Exclude<BarEdit, 'insertEnd'>
 
-/** Each bar edit's picture, drawn on a staff as the edit changes it. */
-const BAR_ICONS: Readonly<Record<BarKeyEdit, ReactNode>> = {
-  // A new bar after a barline, its +.
-  insert: (
-    <Icon>
-      {STAFF}
-      <path d="M3 6 V18 M11 6 V18" strokeWidth="1.5" />
-      <path d="M17 8 V16 M13 12 H21" strokeWidth="2.25" />
-    </Icon>
-  ),
-  // A new bar before a barline, its +.
+const BAR_ICONS: Readonly<Record<Exclude<BarKeyEdit, 'insert' | 'newLine'>, ReactNode>> = {
   insertBefore: (
     <Icon>
       {STAFF}
@@ -132,7 +33,6 @@ const BAR_ICONS: Readonly<Record<BarKeyEdit, ReactNode>> = {
       <path d="M7 8 V16 M3 12 H11" strokeWidth="2.25" />
     </Icon>
   ),
-  // A bar crossed out.
   delete: (
     <Icon>
       {STAFF}
@@ -140,15 +40,6 @@ const BAR_ICONS: Readonly<Record<BarKeyEdit, ReactNode>> = {
       <path d="M8 8 L16 16 M16 8 L8 16" strokeWidth="2.25" />
     </Icon>
   ),
-  // A system break: the line goes on below (pressed again, the lines join).
-  newLine: (
-    <Icon>
-      <path d="M3 6 H20 V12 H5" />
-      <path d="M8.5 8.5 L5 12 L8.5 15.5" />
-      <path d="M5 18 H14" opacity="0.45" />
-    </Icon>
-  ),
-  // A rehearsal mark's boxed letter after a double barline: a new section.
   newSection: (
     <Icon>
       <path d="M3 6 V18" strokeWidth="1.25" />
@@ -170,12 +61,10 @@ const BAR_ICONS: Readonly<Record<BarKeyEdit, ReactNode>> = {
   ),
 }
 
-/** A bar edit's picture. */
-export function BarIcon({ edit }: { edit: BarKeyEdit }) {
+export function BarIcon({ edit }: { edit: Exclude<BarKeyEdit, 'insert' | 'newLine'> }) {
   return BAR_ICONS[edit]
 }
 
-/** The coda's sign, a circle crossed, drawn rather than set: the music font's is too small to read. */
 export function CodaSign() {
   return (
     <Icon>
@@ -185,9 +74,7 @@ export function CodaSign() {
   )
 }
 
-/** A slur or an octave line's picture: a slur's arc, a hairpin, 8va over its dashed line. */
 const LINE_ICONS = {
-  // A slur over two notes.
   slur: (
     <Icon>
       <path d="M4 12 C8 4 16 4 20 12" />
@@ -225,7 +112,6 @@ const LINE_ICONS = {
   '8vb': <OctaveLineGlyph line="8vb" />,
   '15ma': <OctaveLineGlyph line="15ma" />,
   '15mb': <OctaveLineGlyph line="15mb" />,
-  // A glissando: a wavy line rising from one notehead to another.
   gliss: (
     <Icon>
       <ellipse cx="4.5" cy="18" rx="2.2" ry="1.6" fill="currentColor" stroke="none" />
@@ -235,7 +121,6 @@ const LINE_ICONS = {
   ),
 } as const
 
-/** A line key's picture. */
 export function LineIcon({ line }: { line: keyof typeof LINE_ICONS }) {
   return LINE_ICONS[line]
 }

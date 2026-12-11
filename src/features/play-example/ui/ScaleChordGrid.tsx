@@ -4,16 +4,9 @@ import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import { LeadSymbol, MiniKeys } from '@/shared/ui'
 
-/** A chord's play is its own: after the scale changes, no chord of the new ones is pressed. */
 const idOf = (placed: PlacedScaleChord) =>
   `${placed.chord.degree} ${placed.symbol} ${placed.tones.map((tone) => tone.midi).join('-')}`
 
-/**
- * A scale's chords as cards (the Scales board's SCCARDS, the songs' CHORDS_ROW): each its keys over its
- * symbol and its numeral, all on one stretch of keys; a tap plays it, ringed in honey while it sounds.
- * One column a degree (a minor key's V stacks over its v); on a phone a strip that scrolls sideways, from
- * 40rem the seven in a row.
- */
 export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[] }) {
   const playback = usePlayback<string>()
   const columns = chords.reduce<PlacedScaleChord[][]>((all, placed) => {

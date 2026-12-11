@@ -4,7 +4,6 @@ import { LAPTOP, UpProvider, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { parentOf } from '../routes/parents'
 
-/** Back as up (rule 26): every screen's Back finds its parent in the parents table. */
 export function Parents({ children }: { children: ReactNode }) {
   const router = useRouter()
   const signedIn = useAccount().account !== null

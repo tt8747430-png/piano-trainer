@@ -19,15 +19,12 @@ import { scaleRun, type Hands } from '@/shared/lib/schedule'
 import type { ShownKeys } from '@/shared/ui'
 import type { ScaleView } from './scale-view'
 
-/** Scale view's run: its keys from the start note, how it is fingered, and the run as it plays and is written. */
 interface ScaleRun {
   readonly placed: readonly PlacedTone[]
-  /** The fingering it takes, its start's own, and the ones it may take. */
   readonly fingering: Fingering
   readonly own: Fingering
   readonly fingerings: readonly Fingering[]
   readonly fingers: Readonly<Record<Hand, readonly Finger[]>>
-  /** The run coming down, where its kind comes down otherwise (melodic minor's natural 6th and 7th). */
   readonly down: {
     readonly placed: readonly PlacedTone[]
     readonly fingers: Readonly<Record<Hand, readonly Finger[]>>
@@ -35,7 +32,6 @@ interface ScaleRun {
   readonly music: TimedMusic
 }
 
-/** The run a Scale view shows: from its start note over its octaves, fingered as chosen or as its start is. */
 export function scaleRunOf(
   view: Pick<
     ScaleView,
@@ -47,7 +43,6 @@ export function scaleRunOf(
   const placed = placeScale(root, view.kind, start, view.octaves)
   const own = ownFingering(view.kind, start)
   const fingering = view.fingering ?? own
-  /** A way of the run as it is fingered: each hand's finger on each of its keys. */
   const fingered = (kind: ScaleKind, notes: readonly PlacedTone[]) => {
     const keys = notes.map((key) => key.midi)
     return {
@@ -79,11 +74,6 @@ export function scaleRunOf(
   }
 }
 
-/**
- * The keys a run shows: every key it plays, marked by degree, where the playing hand plays them (the
- * left alone an octave down); no finger numbers on the keys (R34): the staff prints them. The keys
- * coming down are marked too: melodic minor's natural 6th and 7th are no blank keys.
- */
 export function runShown(run: ScaleRun, hands: Hands): ShownKeys {
   const octave = hands === 'lh' ? -12 : 0
   const played = (notes: readonly PlacedTone[]) =>
@@ -92,6 +82,5 @@ export function runShown(run: ScaleRun, hands: Hands): ShownKeys {
     ...scaleShown(played(run.down.placed)).marks,
     ...scaleShown(played(run.placed)).marks,
   ])
-  // The keys it lights, one octave of the run, so the keyboard stands round them as its boards draw it.
   return { keys: [...marks.keys()], marks }
 }

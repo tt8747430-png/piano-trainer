@@ -3,7 +3,6 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 
-/** A side's First and Second as their rows say them: "First Favourite", "Second No action". */
 const side = (name: string) =>
   within(screen.getByRole('group', { name }))
     .getAllByRole('button')

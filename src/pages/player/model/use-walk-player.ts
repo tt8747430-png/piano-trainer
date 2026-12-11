@@ -8,7 +8,6 @@ import { usePracticePlayer } from '@/widgets/practice-player'
 import { walkChoice, walkPatch, type WalkChange, type WalkSearch } from './walk-search'
 import type { PlayerOf } from './player-of'
 
-/** Walk the chords as the Player plays it: the URL's scale and choices arranged, practised from the widget's hook. */
 export function useWalkPlayer(
   search: WalkSearch,
   setSearch: (patch: Partial<WalkSearch>) => void,
@@ -21,7 +20,6 @@ export function useWalkPlayer(
   )
   const performance = useMemo(() => arrangeWalk(choice, book), [choice, book])
   const player = usePracticePlayer(performance, search, setSearch, WALK.tempo)
-  // Its key practised once its chords are played (Scale Master, B1), and the time it is played.
   const progress = useProgressStoreApi()
   const { playing } = player.practice.state
   usePracticeClock(playing)

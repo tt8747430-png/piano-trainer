@@ -1,0 +1,97 @@
+import { Clipboard, Copy, Delete, Redo2, Scissors, Undo2 } from 'lucide-react'
+import { Fragment, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib'
+import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { ToolKey } from '@/shared/ui'
+import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+
+export const ACT =
+  'size-11 shrink-0 rounded-control border-0 bg-transparent p-0 shadow-none hover:bg-muted active:scale-100 aria-pressed:text-primary-deep [&_svg]:size-5.5'
+
+export function Sep() {
+  return <span aria-hidden className="mx-1 h-6 w-px shrink-0 bg-border" />
+}
+
+export function EditActs({ phone = false }: { phone?: boolean }) {
+  const { t } = useTranslation('editor')
+  const { actions, takes } = useScoreEditorContext()
+  const recording = takes.stage !== 'idle'
+  const canUndo = useEditorState((state) => state.past.length > 0)
+  const canRedo = useEditorState((state) => state.future.length > 0)
+  const copied = useEditorState((state) => state.clip !== null)
+  const mac = useShortcutsPlatform()
+  const { mod, shift } = modifierCaps(mac)
+  const clip = (edit: 'copy' | 'cut' | 'paste') => actions.dispatch({ type: 'clip', edit })
+  const act = (
+    label: string,
+    icon: ReactNode,
+    onClick: () => void,
+    key: readonly string[],
+    disabled?: { when: boolean; reason: string },
+  ) => (
+    <ToolKey
+      key={label}
+      label={label}
+      tip={phone ? label : tipWithKeys(label, key, mac)}
+      tipSide="bottom"
+      disabled={disabled?.when}
+      reason={disabled?.reason}
+      onClick={onClick}
+      className={cn(ACT, phone ? 'text-muted-foreground' : 'text-foreground')}
+    >
+      {icon}
+    </ToolKey>
+  )
+  const groups = [
+    [
+      act(t('deleteNotes'), <Delete aria-hidden />, () => actions.dispatch({ type: 'delete' }), [
+        '⌫',
+      ]),
+    ],
+    [
+      act(t('undo'), <Undo2 aria-hidden />, () => actions.dispatch({ type: 'undo' }), [mod, 'Z'], {
+        when: !canUndo || recording,
+        reason: t(recording ? 'reason.whileRecording' : 'reason.nothingToUndo'),
+      }),
+      act(
+        t('redo'),
+        <Redo2 aria-hidden />,
+        () => actions.dispatch({ type: 'redo' }),
+        [shift, mod, 'Z'],
+        {
+          when: !canRedo || recording,
+          reason: t(recording ? 'reason.whileRecording' : 'reason.nothingToRedo'),
+        },
+      ),
+    ],
+    [
+      act(t('copy'), <Copy aria-hidden />, () => clip('copy'), [mod, 'C']),
+      act(t('cut'), <Scissors aria-hidden />, () => clip('cut'), [mod, 'X']),
+      act(t('paste'), <Clipboard aria-hidden />, () => clip('paste'), [mod, 'V'], {
+        when: !copied,
+        reason: t('reason.nothingToPaste'),
+      }),
+    ],
+  ]
+  if (phone)
+    return (
+      <div
+        role="toolbar"
+        aria-label={t('editActs')}
+        className="relative z-[19] flex h-14 shrink-0 items-center justify-between bg-card px-3 shadow-[0_2px_6px_rgba(51,41,33,.08)]"
+      >
+        {groups.flat()}
+      </div>
+    )
+  return (
+    <>
+      {groups.map((group, index) => (
+        <Fragment key={index}>
+          {index > 0 ? <Sep /> : null}
+          {group}
+        </Fragment>
+      ))}
+    </>
+  )
+}

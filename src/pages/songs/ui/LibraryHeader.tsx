@@ -10,13 +10,6 @@ import { PlaceBar } from '@/widgets/song-library'
 import type { LibraryPage } from '../model/use-library-page'
 import { useLeaveFolder } from '../model/use-leave-folder'
 
-/**
- * A list's bar (R72's LISTPAGE): Back, which goes up a level, named so; its title, All songs,
- * Favourites or the folder's name; Select, a word; in a folder the board's ··· (Rename, Colour, Share,
- * Archive folder, then its Settings). While Select is on, the count chosen is its title and Cancel
- * ends it. On a laptop it is the place's bar (`PlaceBar`): no Back, the sidebar holding the places,
- * the count beside the name and the search at its trailing edge.
- */
 export function LibraryHeader({
   page,
   folder,
@@ -27,13 +20,9 @@ export function LibraryHeader({
 }: {
   page: LibraryPage
   folder: ShelvedFolder | null
-  /** All songs (R72): Back to Songs, its title (Favourites from My songs' card), Select in the bar. */
   all?: 'all' | 'favourites' | false
-  /** The folder's Edit, where it may be renamed. */
   edit?: EditAction
-  /** A laptop's search, at its bar's trailing edge (LPLACEBAR). */
   search?: ReactNode
-  /** How many it lists, beside its name on a laptop. */
   count?: string | undefined
 }) {
   const laptop = useMediaQuery(LAPTOP)
@@ -45,9 +34,7 @@ export function LibraryHeader({
   const leaveFolder = useLeaveFolder()
   const shareOf = useFolderShare()
   const [sharing, setSharing] = useState(false)
-  // Select only where there is something to choose.
   const chooses = page.view.shown > 0 || page.view.folders.length > 0
-  // Select, a word as the boards' TB; Cancel while it is on, the count chosen then the title.
   const selectButton = select.on ? (
     <Button variant="bar" onClick={select.exit}>
       {t('select.cancel')}
@@ -81,7 +68,6 @@ export function LibraryHeader({
   const above = folder.parent ? folders.find((each) => each.id === folder.parent) : undefined
   const leave = () => leaveFolder(folder.id, above)
   const actions: (MenuAction | false)[] = [
-    // Its name and its colour, both edited in place under the bar (`FolderEditPanel`).
     edit !== undefined && {
       key: 'rename',
       label: t('folder.rename'),
@@ -141,9 +127,6 @@ export function LibraryHeader({
               onClick={up}
             />
           }
-          // The board's ··· (Rename, Colour, Share, Archive folder, then its Settings), then Select,
-          // which keeps the trailing place on every list; while its name and colour are edited only Done
-          // stands beside its name.
           tools={
             edit?.editing ? null : (
               <>

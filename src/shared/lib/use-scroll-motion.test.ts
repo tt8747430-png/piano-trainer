@@ -4,7 +4,6 @@ import { describe, expect, it } from 'vitest'
 import { stubMatchMedia } from '@/shared/test/match-media'
 import { useScrollMotion } from './use-scroll-motion'
 
-// The stub answers every query alike: here, whether the learner asks for reduced motion.
 describe('useScrollMotion', () => {
   it('scrolls smoothly', () => {
     stubMatchMedia({ dark: false })

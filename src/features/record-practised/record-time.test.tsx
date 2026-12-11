@@ -37,7 +37,6 @@ describe('usePracticeClock', () => {
     act(() => hook.result.current.touch())
     act(() => vi.advanceTimersByTime(10_000))
     act(() => hook.result.current.touch())
-    // A long pause: only 30 seconds of it count.
     act(() => vi.advanceTimersByTime(120_000))
     act(() => hook.result.current.touch())
     act(() => vi.advanceTimersByTime(5_000))

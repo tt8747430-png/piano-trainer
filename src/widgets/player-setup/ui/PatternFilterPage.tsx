@@ -6,20 +6,12 @@ import { Button } from '@/shared/ui/primitives/button'
 import { PRACTICE_SORTS, type PracticeLibraryView } from '@/widgets/practice-library'
 import { usePatternLibrary } from '../model/use-pattern-library'
 
-/** A group's heading: small capitals in soft ink, its chips under it. */
 function GroupTitle({ children }: { children: string }) {
   return <h3 className="mx-1 mt-2 -mb-1 caps">{children}</h3>
 }
 
-/** A group's chips: the sheet's honey chips, a row's room between their rows. */
 const GROUP_CHIPS = 'my-0 gap-y-2 px-0.5'
 
-/**
- * The Pattern sheet's Sort and filter, a page of the sheet (the PlayerApp board's): Sort by (Book,
- * Name, Level), then Level, each with how many it keeps of what the search and place hold, one that
- * keeps none dimmed; at its foot Reset and Show, saying how many it shows, which goes back to the
- * patterns. Each change is taken at once.
- */
 export function PatternFilterPage({
   view,
   chosen,
@@ -32,7 +24,6 @@ export function PatternFilterPage({
   onDone: () => void
 }) {
   const { t } = useTranslation(['player', 'practice', 'common'])
-  // What the search and place hold at every level: each level's chip counts its own.
   const { shown } = usePatternLibrary({ ...view, stage: 'any' }, chosen)
   const countOf = (stage: Stage | 'any') =>
     stage === 'any' ? shown.items.length : shown.items.filter((item) => item.stage === stage).length

@@ -49,7 +49,6 @@ describe('a Practice library arranged by the learner (R32)', () => {
       ['Piano With Jonny', false, true],
       ['Warm-ups', true, false],
     ])
-    // A hidden book's items are hidden with it.
     expect(
       arrangedItems(ITEMS, places, arrangement).find((item) => item.id === 'modes')?.hidden,
     ).toBe(true)
@@ -71,7 +70,6 @@ describe('a Practice library arranged by the learner (R32)', () => {
     const gone = deleteFolder(arrangement, morning)
     const back = arrangedItems(ITEMS, arrangedPlaces(BOOKS, gone), gone)
     expect(back.find((item) => item.id === 'modes')?.group).toBe('jonny')
-    // Moved to its own place, an item simply goes home.
     expect(moveItem(arrangement, 'modes', 'jonny', 'jonny').placed).toEqual({})
   })
 

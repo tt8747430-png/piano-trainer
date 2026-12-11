@@ -323,7 +323,6 @@ describe('alteredFromMajor (R29-P10)', () => {
   })
 
   it('marks the blues scale’s ♭3, ♭5 and ♭7', () => {
-    // 1 ♭3 4 ♭5 5 ♭7: the 2nd, 4th and 6th of its six notes.
     expect(alteredFromMajor('blues')).toEqual([1, 3, 5])
   })
 })

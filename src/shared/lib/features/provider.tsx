@@ -3,10 +3,6 @@ import type { FeaturesPort } from '@/shared/api/admin'
 import { useAccount } from '../account'
 import { Context } from './context'
 
-/**
- * The feature switches on for this learner (ADR 0116), asked at start and at each sign-in or sign-out;
- * offline, or until answered, every switched feature stays off.
- */
 export function FeaturesProvider({
   features,
   children,

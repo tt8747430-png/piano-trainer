@@ -4,13 +4,6 @@ import { InfoTip } from './InfoTip'
 import { lastWord } from './last-word'
 import { Switch } from './primitives/switch'
 
-/**
- * On or off in its row of a list: its picture where it has one, the label, what it does in an
- * `InfoTip` after the label's last word where it says more than its name (ADR 0096, never a line
- * under it), and the switch, named by the label alone. A tap anywhere on the row turns it, but on
- * the ⓘ. Greyed (`disabled`), it says why in its tooltip and to a screen reader (`reason`), never
- * in a line under it. It draws no line of its own: the list it stands in parts its rows (`rows-hairline`).
- */
 export function SwitchRow({
   icon,
   label,
@@ -23,20 +16,15 @@ export function SwitchRow({
   className,
   setting,
 }: {
-  /** What it turns on, drawn: an icon or a glyph on a muted square, or a row's tile (`TileMark`) as it is. */
   icon?: ReactNode
   label: string
-  /** What it does in plain words: its ⓘ where `info` is not given, and the switch's description. */
   description?: string | undefined
-  /** What it does, opened from the ⓘ after the label. */
   info?: ReactNode
   checked: boolean
   disabled?: boolean
-  /** Why it is greyed: its tooltip while it is, and its description (Needs MIDI input). */
   reason?: string | undefined
   onCheckedChange: (on: boolean) => void
   className?: string
-  /** The preference it sets (`data-setting`): the one page drawing it is its home (R18). */
   setting?: string
 }) {
   const id = useId()
@@ -44,7 +32,6 @@ export function SwitchRow({
   const headId = `${id}-head`
   const lastId = `${id}-last`
   const why = disabled ? reason : undefined
-  // Both given: the plain words, then the longer help, in the one ⓘ.
   const tip =
     info && description ? (
       <>
@@ -77,8 +64,6 @@ export function SwitchRow({
           {icon}
         </span>
       ) : null}
-      {/* The label stretches over the row, so a tap anywhere on it turns the switch; the ⓘ, over it,
-          goes with the label's last word, never alone at a line's start. */}
       <label
         htmlFor={id}
         className={cn(

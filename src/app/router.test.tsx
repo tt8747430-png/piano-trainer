@@ -10,11 +10,8 @@ import { testContext, testRouter } from '@/app/testing/test-context'
 import { heardUntil, untilTestEnds } from '@/shared/test/listeners'
 import { renderApp } from './testing/render-app'
 
-// The storage is chosen once a page, and a file before this one in its worker may have chosen it:
-// this file loads the app's modules afresh, as a page would.
 vi.hoisted(() => vi.resetModules())
 
-// Fresh modules give this file its own service-worker stub, which the setup's reset never reaches.
 beforeEach(() => void stubServiceWorker({ waiting: false }))
 
 const ROUTES = [
@@ -88,8 +85,6 @@ describe('routes', () => {
     '/practice/quiz/nothing',
     '/practice/progressions/flow',
     '/practice/tensions',
-    // Where a page or a tool's page was before ADR 0052: no redirect, the address
-    // is not there.
     '/practice/free-play',
     '/practice/passing-chords',
     '/practice/reharmonise',
@@ -97,7 +92,6 @@ describe('routes', () => {
     '/practice/chords/find',
     '/practice/progressions/passing',
     '/learn/fundamentals',
-    // Where a course and a lesson were before ADR 0053.
     '/learn/gorshkov',
     '/learn/lessons/triads',
     '/practice/trainers/build-chord',
@@ -109,8 +103,6 @@ describe('routes', () => {
   })
 
   it('keeps every screen a lazy route component, so it loads on demand', async () => {
-    // The route tree is module state and a loaded lazy component drops `preload`: only a fresh
-    // module shows screens nothing has loaded yet.
     vi.resetModules()
     const fresh = await import('./router')
     const router = heardUntil(untilTestEnds(), () =>
@@ -176,13 +168,11 @@ describe('the app shell', () => {
     await renderApp('/songs')
     const nav = await screen.findByRole('navigation', { name: 'Main navigation' })
     const links = within(nav).getAllByRole('link')
-    // A phone's bar: the four places; Search and Settings are the sidebar's, on a laptop.
     expect(links.map((link) => link.textContent)).toEqual(['Learn', 'Songs', 'Practice', 'Profile'])
     expect(within(nav).getByRole('link', { name: 'Songs' })).toHaveAttribute('aria-current', 'page')
   })
 
   it.each([
-    // Learn's own tabs live in its search: switching them keeps Learn current (A7).
     ['/?view=courses', 'Learn'],
     ['/?view=lessons', 'Learn'],
     ['/practice/scales', 'Practice'],
@@ -235,7 +225,7 @@ describe('the app shell', () => {
     ['/play/exercise/nothing', 'Go to Exercises', '/practice/exercises'],
     ['/play/walk?kind=blues', 'Go to Scales and keys', '/practice/scales'],
     ['/check?of=nothing', 'Go to Learn', '/'],
-    ['/edit/bz1/takes/nothing', 'Go to the takes', '/edit/bz1?takes=true'],
+    ['/edit/bz1/takes/nothing', 'Go to the recordings', '/edit/bz1?takes=true'],
     ['/edit/nothing/takes/nothing', 'Go to Learn', '/'],
   ])('shows not found at %s with the way back to its place', async (path, way, href) => {
     await renderApp(path)
@@ -293,21 +283,21 @@ describe('the Player', () => {
     const { router } = await renderApp('/')
     await screen.findByRole('heading', { level: 1, name: 'Learn' })
     await act(() => router.navigate({ to: '/play/$pieceId', params: { pieceId: 'bz5' } }))
-    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/'))
   })
 
   it('goes back to its song when it was opened directly', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/play/bz5')
-    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/songs/bz5'))
   })
 
   it('opened directly, closes to its song, whose Back goes up to its folder', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/play/bz5')
-    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
     await user.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() => expect(router.state.location.pathname).toMatch(/^\/songs\/folders\//))
   })
@@ -403,7 +393,7 @@ describe('shelves', () => {
   it('closes the Player of a song written in degrees, opened directly, to its page on Songs', async () => {
     const user = userEvent.setup()
     const { router } = await renderApp('/play/romashki')
-    await user.click(await screen.findByRole('button', { name: 'Close' }))
+    await user.click(await screen.findByRole('button', { name: 'Back' }))
     await waitFor(() => expect(router.state.location.pathname).toBe('/songs/romashki'))
   })
 })
@@ -422,7 +412,6 @@ describe('the learner’s pieces', () => {
     tempo: 90,
     pattern: 'r1',
     sections: [{ kind: 'verse', lines: ['G C D G'] }],
-    // When it came into the library: an own song is kept only with it.
     added: '2026-11-01T10:00:00Z',
   }
 

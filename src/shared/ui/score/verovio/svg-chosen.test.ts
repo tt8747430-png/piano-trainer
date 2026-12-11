@@ -16,10 +16,6 @@ const n = (
   spelled: SpelledNote,
 ): TimedNote => ({ midi: midi(key), spelled, hand, startTick, durationTicks })
 
-/**
- * Bar 1: a dotted chord of C5 and E5, a C♯6 16th and a D6 32nd (each on ledger lines, flagged),
- * then rests; an A3 under them. Bar 2: a C6 half note, an E2 quarter on a ledger line under the bass.
- */
 const score = notate({
   key: { tonic: note('C'), minor: false },
   meter: '4/4',
@@ -51,7 +47,6 @@ beforeAll(async () => {
 }, 20_000)
 
 const ids = (parts: readonly Element[]) => parts.map((part) => part.id).filter(Boolean)
-/** The ledger lines among the parts, by their height on the page. */
 const ledgers = (parts: readonly Element[]) =>
   parts
     .filter((part) => part.parentElement?.classList.contains('ledgerLines'))
@@ -65,7 +60,6 @@ describe('the parts of an engraving that draw what is chosen (ADR 0096)', () => 
     const note = svg.querySelector('#n-treble-7560-0')
     expect(note?.querySelector('g.stem g.flag')).not.toBeNull()
     expect(note?.querySelector('g.accid')).not.toBeNull()
-    // C♯6: the A5 and C6 lines over the staff, not the D6's beside them.
     expect(ledgers(parts)).toHaveLength(2)
   })
 
@@ -79,7 +73,6 @@ describe('the parts of an engraving that draw what is chosen (ADR 0096)', () => 
     expect(ids(one)).toEqual(['n-treble-0-1'])
     const dots = one.filter((part) => part.tagName === 'ellipse')
     expect(dots).toHaveLength(1)
-    // E5's dot, the higher of the two: nearer the top of the page.
     const [high, low] = [...(svg.querySelectorAll('#c-treble-0 > g.dots ellipse') ?? [])]
       .map((dot) => Number(dot.getAttribute('cy')))
       .sort((a, b) => a - b)
@@ -100,7 +93,6 @@ describe('the parts of an engraving that draw what is chosen (ADR 0096)', () => 
   it('colours every staff’s notes where no staff is said, a ledger line under the bass too', () => {
     const parts = chosenParts(svg, { from: 4 * B, to: 4 * B + 1 }, null)
     expect(ids(parts)).toEqual(['n-treble-20160-0', 'n-bass-20160-0'])
-    // C6's two over the treble, E2's one under the bass.
     expect(ledgers(parts)).toHaveLength(3)
   })
 })

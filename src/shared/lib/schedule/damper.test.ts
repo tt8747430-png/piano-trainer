@@ -14,7 +14,6 @@ const pedal = (kind: 'sustain' | 'soft' | 'sostenuto', down: boolean): DamperEve
   down,
 })
 
-/** The damper after each event in turn, and the keys stopped by the last. */
 function after(...events: DamperEvent[]): { damper: Damper; stopped: readonly number[] } {
   let damper = QUIET_DAMPER
   let stopped: readonly number[] = []

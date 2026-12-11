@@ -1,5 +1,3 @@
-"""Write README.md for the YouTube transcriptions: every piano playlist, each video, its transcript and source."""
-
 import json
 import os
 import re

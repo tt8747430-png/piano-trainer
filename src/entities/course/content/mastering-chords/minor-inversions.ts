@@ -3,7 +3,6 @@ import type { Lesson } from '@/entities/lesson'
 
 const A_MINOR = { tonic: note('A'), minor: true }
 
-/** Mastering Chords, lesson 4: a minor chord's three positions, told apart and joined smoothly. */
 const minorInversions: Lesson = {
   id: 'minor-inversions',
   title: { en: 'Minor chord inversions', ru: 'Обращения минорного аккорда' },

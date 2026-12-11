@@ -20,7 +20,6 @@ import { ServicesProvider } from '@/shared/lib/services'
 import { FloatingHost } from '@/shared/ui'
 import { LessonView, type Onward, type UpLink } from './LessonView'
 
-/** What the lesson must show, else the test fails here rather than searching the whole page. */
 function found<T>(value: T | null | undefined, what: string): T {
   if (value == null) throw new Error(`the lesson shows ${what}`)
   return value
@@ -32,7 +31,6 @@ function firstLesson(): Lesson {
   return lesson
 }
 
-/** The keys under an example (the Lesson boards' PKEYS): the first keys after it on the page. */
 function keysUnder(element: HTMLElement): HTMLElement {
   return found(
     screen
@@ -45,7 +43,6 @@ function keysUnder(element: HTMLElement): HTMLElement {
 const UP: UpLink = { link: <Link to="/" />, label: 'Back to the journey', title: 'Foundations' }
 const ONWARD: Onward = { link: <Link to="/" />, label: 'Next lesson', onGo: () => {} }
 
-/** A lesson as the one route of a memory router, so its links build their addresses. */
 async function renderLesson(lesson: Lesson = firstLesson()) {
   const audio = createFakeAudio()
   const store = createSettingsStore({
@@ -97,7 +94,6 @@ describe('LessonView', () => {
   it('marks the section being read in its contents', async () => {
     const user = userEvent.setup()
     await renderLesson()
-    // The bar floats on a phone and over the keys on a laptop: the first is the phone's.
     await user.click(
       screen.getAllByRole('button', { name: /^In this lesson: section \d+ of 10$/ })[0]!,
     )
@@ -105,14 +101,12 @@ describe('LessonView', () => {
     const [first, second] = within(contents).getAllByRole('link')
     await waitFor(() => expect(first).toHaveAttribute('data-reading'))
     expect(second).not.toHaveAttribute('data-reading')
-    // None is where the page is until its hash names one.
     expect(first).not.toHaveAttribute('aria-current')
   })
 
   it('opens its contents in a sheet off its bar, with what it is part of, which a link followed closes', async () => {
     const user = userEvent.setup()
     await renderLesson()
-    // The bar floats on a phone and over the keys on a laptop: the first is the phone's.
     await user.click(
       screen.getAllByRole('button', { name: /^In this lesson: section \d+ of 10$/ })[0]!,
     )
@@ -168,7 +162,6 @@ describe('LessonView', () => {
     expect(within(keyboard).getByRole('button', { name: 'C5' })).toHaveTextContent('S')
     expect(within(keyboard).getByRole('button', { name: 'C3' })).toHaveTextContent('B')
     await user.click(screen.getByRole('button', { name: 'Play' }))
-    // Into the second chord: its voices named, the keys they left faint.
     act(() => audio.setNow((audio.played.at(-1)?.at ?? 0) + 1.5))
     await waitFor(() =>
       expect(within(keyboard).getByRole('button', { name: 'B4' })).toHaveTextContent('S'),
@@ -401,7 +394,6 @@ describe('LessonView’s worksheet', () => {
   })
 })
 
-/** A lesson with a pattern over its piece, a progression, and links into the tools and the Player. */
 const ACCOMPANIMENT: Lesson = {
   id: 'accompaniment',
   title: { en: 'Accompaniment', ru: 'Аккомпанемент' },
@@ -438,7 +430,6 @@ describe('LessonView’s accompaniment', () => {
         },
       ],
     })
-    // Numbered on from line to line, each bar's button once; the engraver's first staves take a while.
     const bars = await screen.findAllByRole('button', { name: /^Play bar \d+/ }, { timeout: 5000 })
     expect(bars.map((bar) => bar.ariaLabel?.match(/^Play bar (\d+)/)?.[1])).toEqual([
       '1',
@@ -501,10 +492,8 @@ describe('LessonView’s accompaniment', () => {
       'V, Dominant',
       'I, Tonic',
     ])
-    // Each tile its numeral over its chord.
     expect(chords().map((chip) => shownText(chip))).toEqual(['iiDm7', 'VG7', 'ICmaj7'])
     await user.click(within(chips).getByRole('button', { name: 'V, Dominant' }))
-    // G7 alone, as the row voices it: its bass under the hand.
     expect(new Set(notes(audio.played.at(-1)?.sounds ?? []).map((key) => key % 12))).toEqual(
       new Set([7, 11, 2, 5]),
     )
@@ -600,7 +589,6 @@ describe('LessonView’s accompaniment', () => {
 
   it('links into the tools and the Player on what it names', async () => {
     await renderLesson(ACCOMPANIMENT)
-    // Passing chords, on Progressions: the pair as a line in its key.
     expect(screen.getByRole('link', { name: 'C to F, between' })).toHaveAttribute(
       'href',
       '/practice/progressions/line?key=C&p=I-IV',

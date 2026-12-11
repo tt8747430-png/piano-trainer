@@ -1,13 +1,15 @@
 export { shownRows } from './model/rows'
-export { clefAt } from './model/clefs'
+export { clefAt, movedClef } from './model/clefs'
+export { moveSection } from './model/sections'
 export {
   BARLINE_CHOICES,
+  stretchedEnding,
   JUMP_CHOICES,
   REPEAT_BAR_CHOICES,
   type BarMarkChoice,
 } from './model/bar-marks'
 export { copyTarget, whyNoPaste } from './model/clip-edits'
-export { chordSuggestions } from './model/chords'
+export { chordSuggestions, movedChord } from './model/chords'
 export {
   isHandLayer,
   layerStaff,
@@ -55,10 +57,38 @@ export {
   totalTicks,
   type PlacedBar,
 } from './model/timeline'
-export { NOTE_VALUES, takesDot, takesTuplet, valueOf, type ChosenValue } from './model/values'
+export {
+  NOTE_VALUES,
+  takesDot,
+  takesTuplet,
+  TUPLET_WORDS,
+  valueOf,
+  type ChosenValue,
+} from './model/values'
 export { chosenNotes, fingeredAt, shownValue, spellNotes } from './model/chosen'
+export { chordToRespell } from './model/form-edits'
 export { hasMark, hasPedal, type MarkChoice } from './model/marks'
-export { singsHere, sungAt, sungFrom, sungNear, syllableAt, verseCount } from './model/lyrics'
+export {
+  moveMark,
+  movesAlong,
+  sameMark,
+  stretches,
+  stretchMark,
+  type MarkEnd,
+  type MarkRef,
+} from './model/mark-edits'
+export {
+  movedSyllable,
+  singsHere,
+  sungAt,
+  sungFrom,
+  sungNear,
+  syllableAt,
+  verseCount,
+} from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
+export { flippable } from './model/stems'
 export { transpose, type TransposeApplies } from './model/settings'
 export { firstLine } from './model/first-line'
+export { draftChanges, recordMoment, type DraftChanges } from './model/moments'
+export { ACCOMPANY_SCOPES, scopeSpan, type AccompanyScope } from './model/accompany'

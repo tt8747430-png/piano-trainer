@@ -8,10 +8,6 @@ const finger = (n: number): Finger => {
   throw new RangeError(`${n} is not a finger`)
 }
 
-/**
- * The five-finger position on a major or minor tonic: 1-2-3-4-5-4-3-2 twice and home, a finger a
- * key, the left hand an octave below with its fingers mirrored.
- */
 export function fiveFinger(choice: {
   readonly root: SpelledNote
   readonly minor: boolean

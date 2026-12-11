@@ -13,15 +13,10 @@ import { isLeftFigureId, isPatternId, isRightFigureId, type PatternId } from './
 export const PATTERNS_STORAGE_KEY = 'pt-patterns'
 export const PATTERNS_VERSION = 1
 
-/** The learner's way with patterns. */
 export interface PatternsState {
-  /** In the order starred. */
   readonly favourites: readonly PatternRef[]
-  /** Built-in only: an own pattern is deleted, not hidden. */
   readonly hidden: readonly PatternId[]
-  /** In the order made. */
   readonly own: readonly OwnPattern[]
-  /** The next own id's number: a deleted id is never reused. */
   readonly nextOwn: number
 }
 
@@ -35,7 +30,6 @@ export const createPatternsStore = (saving: SavingOptions = {}): PatternsStore =
     saving,
   )
 
-/** A saved own pattern that reads: its id, a name of 1 to 40 characters, known figures. */
 function ownPattern(saved: unknown): OwnPattern | null {
   if (!isRecord(saved)) return null
   const { id, name, rh, lh } = saved
@@ -45,11 +39,9 @@ function ownPattern(saved: unknown): OwnPattern | null {
     : null
 }
 
-/** The values of a saved list that pass, each once, in order. */
 const listOf = <T>(saved: unknown, keeps: (value: unknown) => value is T): T[] =>
   Array.isArray(saved) ? [...new Set(saved.filter(keeps))] : []
 
-/** Stored JSON is untrusted: what reads is kept, a ref only while it names a pattern there. */
 function sanitize(persisted: unknown): PatternsState {
   const saved = savedObject<PatternsState>(persisted)
   const seen = new Set<OwnPatternId>()

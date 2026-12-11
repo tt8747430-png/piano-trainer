@@ -1,0 +1,553 @@
+{
+ "textures": {
+  "_source": "Components/Textures/*.bmp + Localisation_en.txt (exact names)",
+  "count": 66,
+  "names": [
+   "Granite, blue",
+   "Granite, brown",
+   "Leather, black",
+   "Leather, blue",
+   "Leather, green",
+   "Leather, purple",
+   "Leather, red",
+   "Leaves",
+   "Marble, Bordeaux",
+   "Marble, black Empire",
+   "Marble, blue Empire",
+   "Marble, light blue",
+   "Marble, rosy",
+   "Paper, blue fine laid",
+   "Paper, blue linen",
+   "Paper, brown",
+   "Paper, coffee-stained",
+   "Paper, cream filter",
+   "Paper, cream fine laid",
+   "Paper, graph",
+   "Paper, green filter",
+   "Paper, green fine laid",
+   "Paper, green linen",
+   "Paper, green recycled",
+   "Paper, lilac crumpled",
+   "Paper, lilac linen",
+   "Paper, papyrus",
+   "Paper, parchment",
+   "Paper, white Japanese",
+   "Paper, white bricks",
+   "Paper, white coarse laid",
+   "Paper, white contour",
+   "Paper, white cotton",
+   "Paper, white crumpled",
+   "Paper, white filter",
+   "Paper, white fine laid",
+   "Paper, white recycled",
+   "Paper, white silk",
+   "Pebbles",
+   "Purple gradient",
+   "Sibelius First waves",
+   "Sibelius blue waves",
+   "Sibelius blue",
+   "Sibelius stripe",
+   "Slate, blue",
+   "Slate, red",
+   "Stone, Amarillo Eco",
+   "Stone, Crema Aurora",
+   "Tiger skin",
+   "Washi, green",
+   "Washi, orange",
+   "Washi, pink",
+   "Washi, purple",
+   "Washi, red",
+   "Wood, Afromosia",
+   "Wood, Etimoe",
+   "Wood, Louro Preto",
+   "Wood, Tamo ash",
+   "Wood, bark",
+   "Wood, beech",
+   "Wood, blue-stained oak",
+   "Wood, figured Anigre",
+   "Wood, lacewood",
+   "Wood, myrtle burl",
+   "Wood, redwood burl",
+   "Wood, white oak"
+  ],
+  "localisedListCount": 67
+ },
+ "syllabification": {
+  "_source": "Components/Syllabification Dictionaries/*.ssd (plain-text rule files; header fields exact)",
+  "dictionaries": [
+   {
+    "file": "Common.ssd",
+    "language": "Common",
+    "languageId": "COM",
+    "version": null,
+    "encoding": "UTF-16LE",
+    "commonWords": [],
+    "ruleSections": [
+     "AlwaysEvaluate",
+     "ConsonantVowelPairs",
+     "VowelPairs",
+     "SuffixVowelPairs",
+     "OtherSuffixes",
+     "Exceptions",
+     "StartingGroups",
+     "StartingGroupShifts",
+     "Prefixes",
+     "Suffixes"
+    ],
+    "headerFlags": {},
+    "ruleLines": 26
+   },
+   {
+    "file": "English.ssd",
+    "language": "English",
+    "languageId": "ENG",
+    "version": "0.3",
+    "encoding": "UTF-8",
+    "commonWords": [
+     "the",
+     "of",
+     "to",
+     "and",
+     "an",
+     "is",
+     "it",
+     "you",
+     "that",
+     "for",
+     "on",
+     "with",
+     "as",
+     "be",
+     "at",
+     "but",
+     "by",
+     "then",
+     "will",
+     "have"
+    ],
+    "ruleSections": [
+     "AlwaysEvaluate",
+     "ConsonantVowelPairs",
+     "VowelPairs",
+     "SuffixVowelPairs",
+     "OtherSuffixes",
+     "Exceptions",
+     "StartingGroups",
+     "StartingGroupShifts",
+     "Prefixes",
+     "Suffixes"
+    ],
+    "headerFlags": {
+     "Default": "true"
+    },
+    "ruleLines": 200
+   },
+   {
+    "file": "French.ssd",
+    "language": "French",
+    "languageId": "FRE",
+    "version": "0.11",
+    "encoding": "UTF-16LE",
+    "commonWords": [
+     "vous",
+     "avez",
+     "elle",
+     "je",
+     "nous",
+     "avons",
+     "avez",
+     "mon",
+     "amour",
+     "puis",
+     "quand",
+     "\\â",
+     "\\ê",
+     "\\î",
+     "\\ô",
+     "\\û",
+     "\\ï"
+    ],
+    "ruleSections": [
+     "AlwaysEvaluate",
+     "ConsonantVowelPairs",
+     "VowelPairs",
+     "SuffixVowelPairs",
+     "OtherSuffixes",
+     "Exceptions",
+     "StartingGroups",
+     "StartingGroupShifts",
+     "Prefixes",
+     "Suffixes"
+    ],
+    "headerFlags": {
+     "UseSyllabicSlurs": "True",
+     "UseEMuetRule": "True"
+    },
+    "ruleLines": 14
+   },
+   {
+    "file": "German.ssd",
+    "language": "German",
+    "languageId": "GER",
+    "version": "0.18",
+    "encoding": "UTF-16LE",
+    "commonWords": [
+     "der",
+     "das",
+     "und",
+     "ins",
+     "im",
+     "ist",
+     "sind",
+     "sein",
+     "von",
+     "vom",
+     "den",
+     "dem",
+     "des",
+     "ein",
+     "eine",
+     "einer",
+     "mit",
+     "zu",
+     "zur",
+     "zum",
+     "für",
+     "auf",
+     "als",
+     "auch",
+     "aber",
+     "ich",
+     "mich",
+     "dich",
+     "sich"
+    ],
+    "ruleSections": [
+     "AlwaysEvaluate",
+     "ConsonantVowelPairs",
+     "VowelPairs",
+     "SuffixVowelPairs",
+     "OtherSuffixes",
+     "Exceptions",
+     "StartingGroups",
+     "StartingGroupShifts",
+     "Prefixes",
+     "Suffixes"
+    ],
+    "headerFlags": {},
+    "ruleLines": 58
+   },
+   {
+    "file": "Italian.ssd",
+    "language": "Italian",
+    "languageId": "ITA",
+    "version": "0.11",
+    "encoding": "UTF-16LE",
+    "commonWords": [
+     "voi",
+     "noi",
+     "questo",
+     "amore",
+     "allora",
+     "ed",
+     "esso",
+     "ma",
+     "quando",
+     "se",
+     "loro",
+     "lei",
+     "che",
+     "ciò"
+    ],
+    "ruleSections": [
+     "AlwaysEvaluate",
+     "ConsonantVowelPairs",
+     "VowelPairs",
+     "SuffixVowelPairs",
+     "OtherSuffixes",
+     "Exceptions",
+     "StartingGroups",
+     "StartingGroupShifts",
+     "Prefixes",
+     "Suffixes"
+    ],
+    "headerFlags": {
+     "UseSyllabicSlurs": "True"
+    },
+    "ruleLines": 11
+   },
+   {
+    "file": "Latin.ssd",
+    "language": "Latin",
+    "languageId": "LAT",
+    "version": "0.12",
+    "encoding": "UTF-16LE",
+    "commonWords": [
+     "kyrie",
+     "requiem",
+     "deus",
+     "domine",
+     "domini",
+     "cum",
+     "quo",
+     "rex",
+     "illa",
+     "ex",
+     "amen",
+     "gloria",
+     "nomine",
+     "agnus"
+    ],
+    "ruleSections": [
+     "AlwaysEvaluate",
+     "ConsonantVowelPairs",
+     "VowelPairs",
+     "SuffixVowelPairs",
+     "OtherSuffixes",
+     "Exceptions",
+     "StartingGroups",
+     "StartingGroupShifts",
+     "Prefixes",
+     "Suffixes"
+    ],
+    "headerFlags": {},
+    "ruleLines": 52
+   },
+   {
+    "file": "Portuguese.ssd",
+    "language": "Portuguese",
+    "languageId": "BPT",
+    "version": "0.11",
+    "encoding": "UTF-16LE",
+    "commonWords": [
+     "para",
+     "ele",
+     "onde",
+     "você",
+     "quando",
+     "então",
+     "se",
+     "você",
+     "feito",
+     "seu",
+     "\\¡",
+     "\\¿",
+     "\\á",
+     "\\â",
+     "\\ã",
+     "\\à",
+     "\\ç",
+     "\\é",
+     "\\ê",
+     "\\í",
+     "\\ó",
+     "\\ô",
+     "\\õ",
+     "\\ú"
+    ],
+    "ruleSections": [
+     "AlwaysEvaluate",
+     "ConsonantVowelPairs",
+     "VowelPairs",
+     "SuffixVowelPairs",
+     "OtherSuffixes",
+     "Exceptions",
+     "StartingGroups",
+     "StartingGroupShifts",
+     "Prefixes",
+     "Suffixes"
+    ],
+    "headerFlags": {
+     "UseSyllabicSlurs": "True"
+    },
+    "ruleLines": 12
+   },
+   {
+    "file": "Spanish.ssd",
+    "language": "Spanish",
+    "languageId": "SPA",
+    "version": "0.11",
+    "encoding": "UTF-16LE",
+    "commonWords": [
+     "él",
+     "los",
+     "dónde",
+     "ella",
+     "usted",
+     "cuando",
+     "entonces",
+     "tiene",
+     "usted",
+     "hace",
+     "el",
+     "suyo",
+     "\\¡",
+     "\\¿"
+    ],
+    "ruleSections": [
+     "AlwaysEvaluate",
+     "ConsonantVowelPairs",
+     "VowelPairs",
+     "SuffixVowelPairs",
+     "OtherSuffixes",
+     "Exceptions",
+     "StartingGroups",
+     "StartingGroupShifts",
+     "Prefixes",
+     "Suffixes"
+    ],
+    "headerFlags": {
+     "UseSyllabicSlurs": "True"
+    },
+    "ruleLines": 10
+   }
+  ]
+ },
+ "ideas": {
+  "_source": "Resources/en.lproj/Ideas/db*.ideas; files start with magic 0x0F \"SIBELIUS\" and are encrypted/compressed (entropy 7.96 bits/byte) — idea names not recoverable statically",
+  "files": 226,
+  "genreTagsFromManual": [
+   {
+    "genre": "African",
+    "colour": "peach",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Chill Out",
+    "colour": "pastel green",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Classical",
+    "colour": "lime green",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Concert Band",
+    "colour": "bright green",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Country",
+    "colour": "yellow",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Dance",
+    "colour": "gray",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Film",
+    "colour": "light blue",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Folk",
+    "colour": "olive",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Funk",
+    "colour": "gray-pink",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Garage",
+    "colour": "misty blue",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Groovy",
+    "colour": "pastel pink",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Hip-hop",
+    "colour": "pastel blue",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Jazz",
+    "colour": "mid-pink",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Latin",
+    "colour": "orange",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Marching Band",
+    "colour": "turquoise",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Modern Classical",
+    "colour": "dull green",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Motown",
+    "colour": "beige",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Pop",
+    "colour": "bright blue",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Reggae",
+    "colour": "violet",
+    "source": "Reference p.219"
+   },
+   {
+    "genre": "Rock",
+    "colour": "bright pink",
+    "source": "Reference p.219"
+   }
+  ],
+  "otherTagCategories": {
+   "Instrument": [
+    "guitar",
+    "drum",
+    "piano"
+   ],
+   "Tempo": [
+    "fast",
+    "slow",
+    "moderato"
+   ],
+   "Idea type": [
+    "melody",
+    "accompaniment",
+    "rhythm"
+   ],
+   "Complexity": [
+    "basic",
+    "moderate",
+    "complex"
+   ],
+   "Mood": [
+    "happy",
+    "sad",
+    "reflective"
+   ],
+   "Characteristics": [
+    "exciting",
+    "lively",
+    "relaxed",
+    "majestic",
+    "major",
+    "minor",
+    "swing",
+    "dramatic",
+    "humorous"
+   ],
+   "source": "Reference p.220 (examples given by the manual, not a closed list)"
+  },
+  "namingRule": "genre + instrument(s) + number; higher number = more complex; same number across instruments of a genre fit together (Reference p.219-220)",
+  "manualCount": "more than 2000 ideas (Reference p.219)"
+ }
+}

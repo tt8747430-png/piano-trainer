@@ -15,13 +15,11 @@ import { songOfMusicXml } from './song-of-music-xml'
 
 const NAMES: SongFileNames = { title: 'Song', headings: [], staffNames: [], piano: 'Piano' }
 
-/** Music as the editor writes it and a save reads it. */
 const written = (music: PieceMusic) =>
   readSharedSong({ ...writeDraft(readDraft(music)), title: 'Song' })?.music
 
 const chartOf = (id: string) => versionableEntry(id) as ChartPiece
 
-/** The names a song's file is given, as the export gives them: the score's own credits. */
 const namesOf = ({ header }: PieceMusic): SongFileNames => ({
   ...NAMES,
   ...(header?.composer ? { composer: header.composer } : {}),
@@ -32,7 +30,6 @@ const namesOf = ({ header }: PieceMusic): SongFileNames => ({
   ...(header?.source ? { source: header.source } : {}),
 })
 
-/** A song with every mark, barline, change and staff a song's music holds. */
 const RICH: PieceMusic = {
   key: 'F',
   meter: '4/4',
@@ -56,7 +53,6 @@ const RICH: PieceMusic = {
     { name: 'Cello', clef: 'bass', notes: 'F2/4 C3/4' },
   ],
   lyrics: ['Hal- le- lu-_ jah', 'Sing ~ out'],
-  // Between notes, at a bar's head, over a change of time and after the last note (ADR 0097).
   pedal: 'down@0 up@3.5 down@4 change@6 change@14.5 up@20 down@23 up@32',
   hands: {
     rh: [
@@ -87,7 +83,6 @@ const RICH: PieceMusic = {
 describe('a song’s MusicXML, exported then imported', () => {
   it('keeps every mark, barline, change, staff and word a song holds', () => {
     const xml = musicXmlOf(RICH, { ...NAMES, staffNames: ['Flute', 'Cello'] })
-    // The pedal as directions on the lowest staff, by an offset where it is between notes.
     expect(xml).toContain('<pedal type="change" line="yes"/>')
     expect(xml).toMatch(
       /<pedal type="stop" line="yes"\/><\/direction-type><offset>\d+<\/offset><staff>2<\/staff>/,
@@ -114,7 +109,6 @@ describe('a song’s MusicXML, exported then imported', () => {
     expect(xml).toContain('<print new-page="yes"/>')
     expect(xml).toContain('<measure-repeat type="start">2</measure-repeat>')
     expect(xml).toContain('<multiple-rest>2</multiple-rest>')
-    // A bar of no chord (ADR 0114) says so: N.C., MusicXML's harmony of no kind.
     expect(xml).toContain('<kind text="N.C.">none</kind>')
     const back = songOfMusicXml(xml, 'x.musicxml')
     expect(back.leftOut).toEqual({})
@@ -205,12 +199,10 @@ describe('a song’s MusicXML, exported then imported', () => {
       }
     }
     expect(differ).toEqual([])
-    // Every piece read, written, exported and read back: long on a busy machine.
   }, 120_000)
 })
 
 describe('a song’s MuseScore file, exported then imported', () => {
-  /** A song through MuseScore's score (.mscx): its MusicXML written as one and read back. */
   const throughMuseScore = (music: PieceMusic, names = namesOf(music)) =>
     songOfMusicXml(mscxToMusicXml(musicXmlToMscx(musicXmlOf(music, names))), 'x.mscz')
 
@@ -236,7 +228,7 @@ describe('a song’s MuseScore file, exported then imported', () => {
     const differ: string[] = []
     for (const piece of PIECES) {
       const music = musicOf(isDegreePiece(piece) ? chartOf(piece.id) : piece)
-      // A pedal pressed again while it is down has no mark of its own in MuseScore: it is a change.
+
       const { pedal: _back, ...back } = throughMuseScore(music).song.music
       const { pedal: _written, ...expected } = written(music) ?? music
       try {

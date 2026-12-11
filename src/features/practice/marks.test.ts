@@ -77,7 +77,6 @@ describe('practiceMarks', () => {
 })
 
 describe('diagramMarks', () => {
-  /** bz5's chord of this symbol as its diagram draws it. */
   const drawn = (symbol: string) => {
     const chord = diagramChord(
       performance,
@@ -88,7 +87,6 @@ describe('diagramMarks', () => {
   }
 
   it('marks a chord’s keys as its diagram draws them, each named as the chord spells it', () => {
-    // G/B: B3 D4 G4, its bass one of its tones.
     expect([...diagramMarks(drawn('G/B'))]).toEqual([
       [59, { tone: 'rh', label: 'B' }],
       [62, { tone: 'rh', label: 'D' }],
@@ -97,7 +95,6 @@ describe('diagramMarks', () => {
   })
 
   it('marks the bass it rings as the left hand’s', () => {
-    // C/E folds G3 C4 E4, its bass E4 ringed.
     expect([...diagramMarks(drawn('C/E'))]).toEqual([
       [55, { tone: 'rh', label: 'G' }],
       [60, { tone: 'rh', label: 'C' }],

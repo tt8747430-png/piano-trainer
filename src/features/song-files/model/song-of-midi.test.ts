@@ -27,7 +27,6 @@ const conductor: MidiTrack = {
 
 describe('songOfMidi', () => {
   it('reads the hands’ tracks and a voice’s, snapped to the meter, in the key their notes are in', () => {
-    // Played a little off the beat, as a performance is.
     const bytes = standardMidiFile([
       conductor,
       track('Voice', [

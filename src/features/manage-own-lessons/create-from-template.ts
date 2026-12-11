@@ -11,12 +11,6 @@ import {
 } from '@/entities/own-lessons'
 import { localText, type Locale } from '@/shared/i18n'
 
-/**
- * New course from a template (New course › Start from): every lesson of the template copied whole into
- * Your lessons under the next numbers, then the course under the name given, its line in the learner's
- * language and the template's cover, holding those copies in order. All of it or nothing: null, and
- * nothing made, for a name not kept or where the copies would pass the most kept.
- */
 export function createOwnCourseFrom(
   store: OwnLessonsStore,
   template: OwnCourseTemplate,

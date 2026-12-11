@@ -10,7 +10,6 @@ import {
 
 export type Heading = DraftHeading
 
-/** A bar in the piece's order, saying whether it starts a line or a section (the first bar starts one). */
 export interface Slot {
   readonly bar: DraftBar
   readonly newLine: boolean
@@ -29,7 +28,6 @@ export function slotsOf(draft: Draft): Slot[] {
   )
 }
 
-/** The sections the slots make: a heading starts a section, a line start a line. */
 function sectionsOf(slots: readonly Slot[]): DraftSection[] {
   const sections: { heading: Heading; lines: DraftBar[][] }[] = []
   for (const slot of slots) {
@@ -50,10 +48,6 @@ export const withSlots = (draft: Draft, slots: readonly Slot[]): Draft => ({
   sections: sectionsOf(slots),
 })
 
-/**
- * Notes after the timeline is cut at `at`: [at, at + removed) taken out and `inserted` ticks put in.
- * A note starting in what is taken goes; one held into `at` stops there; later ones move.
- */
 function spliceNotes(
   notes: readonly DraftNote[],
   at: Tick,
@@ -67,7 +61,6 @@ function spliceNotes(
   })
 }
 
-/** Each single staff's and each hand's notes spliced alike, and the pedal's line with them (ADR 0097). */
 export const spliceAll = (draft: Draft, at: Tick, removed: Tick, inserted: Tick): Draft => ({
   ...withEveryStaff(draft, (notes) => spliceNotes(notes, at, removed, inserted)),
   pedal: draft.pedal.flatMap((event) =>

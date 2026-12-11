@@ -1,30 +1,21 @@
 import type { AdminAccount, ErrorEntry } from '@/shared/api/admin'
 import { groupErrors } from './group-errors'
 
-/**
- * The Admin area's first page (the Admin board's Overview): the week's three figures, each with its
- * comparison, then what needs attention: the open reports, the week's errors, the unpublished drafts.
- */
 export interface Overview {
-  /** How many accounts, "50+" where the first page is full. */
   readonly accounts: string
   readonly newThisWeek: number
   readonly newLastWeek: number
   readonly activeThisWeek: number
-  /** The week's active accounts as a share of all, none where the first page is full. */
   readonly activeShare: number | null
   readonly reports: number
-  /** When the oldest open report was made, none with no report open. */
   readonly oldestReportAt: string | null
   readonly errorsThisWeek: number
-  /** How many different errors the week's were. */
   readonly errorKinds: number
   readonly unpublished: number
 }
 
 const WEEK = 7 * 24 * 60 * 60 * 1000
 
-/** The overview of what the Admin area's calls answered, the week counted back from `now`. */
 export function overviewOf(
   {
     accounts,

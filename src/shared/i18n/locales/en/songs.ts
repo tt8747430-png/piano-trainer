@@ -1,6 +1,5 @@
 export const songs = {
   title: 'Songs',
-  // Songs' bar: its ··· (the Songs board's MOREMENU), the strip of ways to make a song, what the search found.
   more: 'More for Songs',
   menu: {
     archive_one: 'Archive · {{count}}',
@@ -17,7 +16,6 @@ export const songs = {
     clear: 'Clear search',
   },
   noChart: 'Chart not available',
-  // Nothing to list for a search: it names what was searched.
   emptyQuery: 'No songs match “{{query}}”.',
   emptyQueryLine: 'Check the spelling, or try a song’s title or its composer.',
   places: {
@@ -34,23 +32,19 @@ export const songs = {
     ascending: 'Ascending',
     descending: 'Descending',
   },
-  // Songs' Continue (R30 S3): the last songs played.
   continue: {
     title: 'Recently played',
     bar: 'Bar {{bar}} of {{total}}',
     seeAll_one: 'Your {{count}} song',
     seeAll_other: 'All {{count}} songs',
   },
-  // A song's row (R72): where it stands, when nothing has been played.
   row: {
     notStarted: 'Not started',
     learning: 'Learning',
     added: 'Added {{when}}',
     notPlayed: 'Not played yet',
   },
-  // All songs (R72, Flat's library): every song in one list.
   all: { title: 'All songs', search: 'Search your songs', seeAll: 'See all', learned: 'Learned' },
-  // Groups and the folders shared with them (R30 S6).
   groups: {
     title: 'Groups',
     new: 'New group',
@@ -166,21 +160,17 @@ export const songs = {
     favourited: 'Added to Favourites: {{count}}',
     unfavourited: 'Removed from Favourites: {{count}}',
   },
-  // Move to… (Mindscape's DestinationSheet).
   move: {
     title: 'Move to',
     toCount: 'Move here: {{count}}',
     newFolder: 'New playlist',
-    // The place what moves stands in now.
     here: 'Here',
     intoItself: 'A playlist can’t be moved into itself or a playlist inside it',
     appsFolder: 'Only editors can add songs to built-in playlists',
     expand: 'Show the playlists in {{name}}',
     collapse: 'Hide the playlists in {{name}}',
   },
-  // A folder of the library: the app's collections and the learner's own.
   folder: {
-    // A folder's Archived (D10): the songs hidden from it, to bring back.
     archived: 'Archived',
     archivedCount: 'Archived ({{count}})',
     list: 'Playlists',
@@ -218,7 +208,6 @@ export const songs = {
     learnedCount: '{{count}} learned',
     folderCount_one: '{{count}} playlist',
     folderCount_other: '{{count}} playlists',
-    // Back up a level, to the folder this one stands in, or Home.
     up: 'Back to {{name}}',
     empty: 'Empty',
     more: 'More for {{name}}',
@@ -239,13 +228,10 @@ export const songs = {
       cancel: 'Cancel',
     },
   },
-  // Select (Mindscape's): rows chosen for one action.
   select: {
     more: 'More',
     start: 'Select',
     done: 'Done',
-    all: 'Select all',
-    none: 'Deselect all',
     count: '{{count}} selected',
     cancel: 'Cancel',
     toggle: 'Select {{name}}',
@@ -257,7 +243,6 @@ export const songs = {
     archive: 'Archive',
     delete: 'Delete',
   },
-  // Delete, asked first: the learner's own songs, and what Select chose.
   deleting: {
     one: 'Delete “{{title}}”?',
     many: 'Delete {{count}} selected items?',
@@ -267,9 +252,7 @@ export const songs = {
     confirm: 'Delete',
     cancel: 'Cancel',
   },
-  // A row moved by its handle, as a screen reader hears it.
   drag: {
-    // What a handle is, said after its name (dnd-kit's roledescription).
     role: 'sortable',
     move: 'Move {{name}}',
     instructions:
@@ -278,17 +261,15 @@ export const songs = {
     over: '{{name}} is at place {{place}} of {{count}}.',
     dropped: '{{name}} put down at place {{place}} of {{count}}.',
     cancelled: '{{name}} put back.',
-    // A row carried by its face into a folder or onto a place on the bar.
     overTarget: 'Over {{target}}.',
     droppedOn: '{{name}} dropped on {{target}}.',
     archive: 'Archive',
     moveOut: 'Move to {{place}}',
     zones: 'Drop here',
   },
-  // A library with nothing in it (R72's BAREP).
   homeEmpty: {
     title: 'Your songs live here',
-    description: 'Write one with +, import MusicXML, MuseScore or MIDI, or find one in Explore.',
+    description: 'Write one with +, import MusicXML or MIDI, or find one in Explore.',
     explore: 'Find a song in Explore',
   },
   table: {
@@ -304,7 +285,6 @@ export const songs = {
     archived: 'Archived',
     deleted: 'Deleted',
   },
-  // Archive and Trash in Select (Apple Photos' Recently Deleted): on what is picked, or on all.
   shelf: {
     selectTitle: 'Select songs',
     itemCount_one: '{{count}} item',
@@ -327,7 +307,6 @@ export const songs = {
       description: 'Songs and playlists you archive wait here, to be restored whenever you like.',
     },
   },
-  // The Trash (R34, StemDeck's): the learner's own songs deleted, gone for good once it is emptied.
   trash: {
     title: 'Trash',
     search: 'Search the Trash',
@@ -354,11 +333,9 @@ export const songs = {
         'Songs you delete wait here until you empty the Trash. Restore one to put it back where it was.',
     },
   },
-  // Where the archive and the Trash are reached from Songs' bar.
   new: 'New',
   newSong: 'New song',
   recordSong: 'Record',
-  // Record (R72's RECFORM): a song made at once and recorded into.
   recording: {
     title: 'Record',
     name: 'Recording',
@@ -367,7 +344,6 @@ export const songs = {
     countIn: 'Count-in',
     start: 'Start recording',
   },
-  // The New dial's lines, what each way of adding does.
   making: {
     title: 'New song',
     name: 'Name',
@@ -388,15 +364,9 @@ export const songs = {
     making: 'Making…',
     failed: 'The song could not be made. Try again once you’re online.',
   },
-  // New song's staves, listed as Flat's instruments, and its Fine-tune step (round 27).
   setup: {
     piano: 'Piano',
-    fewer: 'One {{staff}} fewer',
-    more: 'One more {{staff}}',
-    count: '{{staff}}: {{count}}',
   },
-  // A song someone shared as a link.
-  // The Public library (ADR 0116): learners' songs published for anyone to play and save a copy of.
   public: {
     reportSong: 'Report this song',
     reportPattern: 'Report this pattern',
@@ -443,7 +413,6 @@ export const songs = {
     reported: 'Thanks: the song is reported.',
     signInToReport: 'Sign in to report a song.',
     signIn: 'Sign in',
-    // Publish (R72, Flat's discoverability form).
     yours: 'Your song',
     findable: 'How easily it is found',
     findableCount: '{{filled}} of {{of}}',
@@ -464,7 +433,6 @@ export const songs = {
     },
     inLibrary: 'In the Public library',
     publishConfirm: 'Publish',
-    // Publish's own sheet (Noji's Publish in library).
     description: 'Description',
     aboutSong: 'What the song is, its style, and who it suits',
     aboutPattern: 'What the pattern is, its style, and what it suits',
@@ -478,7 +446,6 @@ export const songs = {
     unpublishTitle: 'Unpublish it?',
     unpublishBody:
       'It leaves the Public library at once. Learners who saved a copy keep theirs. You can publish it again later.',
-    // A published song's or pattern's Publish page (Noji's).
     copyLink: 'Copy link',
     linkCopied: 'Link copied.',
     linkNotCopied: 'The link couldn’t be copied.',
@@ -493,7 +460,6 @@ export const songs = {
     publishLimit: 'You’ve published a lot this hour. Try again later.',
     publishFailed: 'That didn’t go through. Try again in a moment.',
   },
-  // Explore (B3, D1): what learners published, Songs' second view.
   explore: {
     views: { label: 'My songs or Explore', mine: 'My songs', explore: 'Explore' },
     search: 'Search songs and people',
@@ -563,7 +529,6 @@ export const songs = {
     noneLine: 'It may have been cut short when it was copied.',
     toSongs: 'To Songs',
   },
-  // Export… (ADR 0107): a song's ways out, each with what it is for.
   export: {
     action: 'Export…',
     title: 'Export',
@@ -572,13 +537,15 @@ export const songs = {
     mscz: 'MuseScore (.mscz)',
     midi: 'MIDI',
     midiAligned: 'MIDI, time aligned',
+    saidMusicXml: 'Exported as MusicXML',
+    saidMxl: 'Exported as compressed MusicXML',
+    saidMscz: 'Exported as MuseScore',
+    saidMidi: 'Exported as MIDI',
   },
-  // A song read from a MusicXML, MuseScore or MIDI file (ADR 0107): New's Import, or a file dropped on the
-  // library; what the file holds that a song can't, listed after.
   import: {
     action: 'Import',
     choose: 'Choose a file',
-    kinds: 'MusicXML (.musicxml, .mxl), MuseScore (.mscz) or MIDI (.mid)',
+    kinds: 'MusicXML (.musicxml, .mxl) or MIDI (.mid)',
     whole: 'Everything in the file came in.',
     reading: 'Reading {{name}}…',
     leftOut: 'Left out',
@@ -586,12 +553,12 @@ export const songs = {
     failed: 'Can’t import {{name}}',
     problem: {
       'not-a-score':
-        'It isn’t a score. Import opens MusicXML (.musicxml, .mxl, .xml), MuseScore (.mscz, .mscx) and MIDI (.mid) files.',
+        'It isn’t a score. Import opens MusicXML (.musicxml, .mxl, .xml) and MIDI (.mid) files.',
       'too-large': 'It’s too large to open as a song.',
       broken: 'The file is damaged and can’t be read.',
     },
     again: 'Choose another file',
-    drop: 'Drop a MusicXML, MuseScore or MIDI file to import it',
+    drop: 'Drop a MusicXML or MIDI file to import it',
     left: {
       rhythms: 'Rhythms rounded to the nearest the app writes',
       notes: 'Notes off the piano, drums and unpitched notes',

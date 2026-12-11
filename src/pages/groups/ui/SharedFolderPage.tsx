@@ -32,12 +32,6 @@ import { GroupsState } from './GroupsState'
 
 const isFolderPaint = isOneOf(FOLDER_PAINTS)
 
-/**
- * A folder shared with one of the learner's groups (R30 S6, R32-C): its picture on its paint, who
- * shared it and with which group, whether the learner may edit it; its songs, one of the app's opening
- * its own page, a learner's own opening as a shared song does (Save to my songs). The learner's own
- * share ends with Stop sharing, asked first. While it is read, failed, offline or gone, it says so.
- */
 export function SharedFolderPage() {
   const { t } = useTranslation('songs')
   const locale = useLocale()
@@ -60,7 +54,6 @@ export function SharedFolderPage() {
     return (
       <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6 [&>*:not([data-slot=screen-bar])]:max-w-220">
         <ScreenHeader title={t('groups.sharedWithMe')} back={<BackButton />} />
-        {/* The SharedFolder board's states: the kit's one empty state, worded for a playlist. */}
         {data.kind === 'loading' ? (
           <RowsLoading label={t('groups.loading')} />
         ) : data.kind === 'ready' ? (
@@ -92,8 +85,6 @@ export function SharedFolderPage() {
       replace: true,
     })
   }
-  // The songs of the app it holds, as All songs' table on a laptop; their menu a viewer's (canvas
-  // 2026-11-18, VIEWITEMS): Practise, Add to a playlist, Favourite, never the sharer's own acts.
   const pieces = entries.flatMap((entry) => {
     const found = entry.kind === 'built-in' ? repertoire.entry(entry.id) : undefined
     return found && found.kind !== 'listing' ? [found] : []

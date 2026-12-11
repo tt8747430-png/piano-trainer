@@ -9,15 +9,8 @@ import { DeleteSongAsk } from './DeleteSongAsk'
 import { ShelfList, type ShelfItem } from './ShelfList'
 import { TrashEmpty } from './TrashEmpty'
 
-/** A song's key in the Trash. */
 const keyOf = (id: PieceId) => `song:${id}`
 
-/**
- * The Trash (R34, StemDeck's; the Trash boards, canvas v408), its own place: the learner's own songs
- * deleted, the newest first, each with its ··· (Restore, back where it stood; Delete permanently,
- * asked first); Select restores or deletes what is picked, or all of it, deleting asked first as it
- * cannot be undone. Empty, it says what it is for.
- */
 export function TrashPage() {
   const { t } = useTranslation('songs')
   const { trash } = useLibraryLayout()

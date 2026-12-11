@@ -29,15 +29,6 @@ import { FilterButton } from './FilterButton'
 import { PatternFoldCard } from './PatternFoldCard'
 import { PatternRow } from './PatternRow'
 
-/**
- * The sheet's page of patterns (the PlayerApp board's, the Accompaniment library's shape): the search
- * with Sort and filter beside it, its count on it; the places as chips that wrap (All, Favourites,
- * Recently used, each book, Mine); Close all or Open all; then the folds, Recently used and
- * Favourites open, each book closed while nothing narrows, and From the chart first where the chart
- * names its methods. A pattern the music cannot play is closed with what it needs. Choosing one plays
- * it at once and puts it first in Recently used, shared with Accompaniment. At its foot, making your
- * own pattern, and Accompaniment, where each is explained and the list is kept.
- */
 export function PatternPage({
   value,
   fit,
@@ -48,11 +39,9 @@ export function PatternPage({
 }: {
   value: PatternChoice
   fit: PatternFit
-  /** What the sheet shows: its search, place, level and sort, kept while its filters' page is open. */
   view: PracticeLibraryView
   onView: (change: Partial<PracticeLibraryView>) => void
   onChoose: (pattern: PatternChoice) => void
-  /** Opens Sort and filter, a page of the sheet. */
   onFilter: () => void
 }) {
   const { t } = useTranslation(['player', 'practice', 'common'])
@@ -75,19 +64,16 @@ export function PatternPage({
         : null
     },
   })
-  // What the learner opened or closed, apart while the list is narrowed, as the board keeps it.
   const [opened, setOpened] = useState<Readonly<Record<string, boolean>>>({})
   const key = (id: string) => `${narrowed ? 'narrowed' : 'whole'}:${id}`
   const isChosen = (item: { id: string }) => patterns.get(item.id)?.ref === value
   const holdsChosen = (id: string) =>
     folds.some((fold) => fold.id === id && fold.parts.some((part) => part.rows.some(isChosen)))
-  // Where no fold open of itself holds the pattern playing, its book opens too, so it is in sight.
   const chosenInSight = folds.some((fold) => foldsOpen(narrowed, fold.id) && holdsChosen(fold.id))
   const isOpen = (id: string) =>
     opened[key(id)] ?? (foldsOpen(narrowed, id) || (!chosenInSight && holdsChosen(id)))
   const anyOpen = folds.some((fold) => isOpen(fold.id))
   const page = useRef<HTMLDivElement>(null)
-  // It opens on the pattern playing, so a keyboard user starts where they are.
   useEffect(() => {
     const chosen = page.current?.querySelector<HTMLElement>('[data-chosen]')
     chosen?.focus({ preventScroll: true })
@@ -160,7 +146,7 @@ export function PatternPage({
                 ...Object.fromEntries(folds.map((fold) => [key(fold.id), !anyOpen])),
               })
             }
-            className="min-h-11 rounded-control text-footnote font-semibold text-eyebrow transition-colors duration-200 ease-out hover:text-foreground"
+            className="min-h-11 rounded-control text-footnote font-semibold text-muted-foreground transition-colors duration-200 ease-out hover:text-foreground"
           >
             {t(anyOpen ? 'player:patternSheet.closeAll' : 'player:patternSheet.openAll')}
           </button>

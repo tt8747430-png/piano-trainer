@@ -1,10 +1,6 @@
 import { C_MAJOR } from '@/shared/lib/music'
 import type { Lesson } from '@/entities/lesson'
 
-/**
- * Gorshkov's lesson 4, «Аранжировка аккомпанемента: аккордовая пульсация»: harmony turned into
- * texture, from less to more.
- */
 const chordPulse: Lesson = {
   id: 'chord-pulse',
   title: { en: 'Chord pulse', ru: 'Аккордовая пульсация' },

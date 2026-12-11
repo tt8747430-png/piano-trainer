@@ -17,12 +17,10 @@ const twofive = piece('romashki')
 
 describe('resolveChoice', () => {
   it('plays the piece as written when the URL chooses nothing', () => {
-    // Its staves always sound as written: their Play is the Staves' (A35).
     expect(resolveChoice(bz5, {}, BUILT_IN_PATTERNS)).toEqual({ ...ownChoice(bz5), tune: true })
   })
 
   it('takes how far the learner moved it, figures and tune (R29 T: an offset from its key)', () => {
-    // bz5 is written in G: up a tone is A.
     expect(
       resolveChoice(bz5, { transpose: 2, rh: 't1', lh: 'o' }, BUILT_IN_PATTERNS),
     ).toMatchObject({
@@ -40,12 +38,10 @@ describe('resolveChoice', () => {
   it('spells the key it moves to by its simplest signature, its own as it is written (ADR 0105)', () => {
     const tonic = (piece: Piece, transpose: number) =>
       resolveChoice(piece, { transpose }, BUILT_IN_PATTERNS).tonic
-    // G up a tritone: C♯ major writes seven sharps, D♭ five flats.
     expect(tonic(bz5, 6)).toEqual(note('D', -1))
     expect(tonic(bz5, -1)).toEqual(note('F', 1))
     const inGFlat: Piece = { ...bz5, key: 'Gb' }
     expect(tonic(inGFlat, 0)).toEqual(note('G', -1))
-    // D minor down a semitone: C♯ minor, never D♭ minor.
     expect(tonic(twofive, -1)).toEqual(note('C', 1))
   })
 

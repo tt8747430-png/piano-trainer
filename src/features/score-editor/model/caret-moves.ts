@@ -6,48 +6,33 @@ import { notesAt } from './notes'
 import type { CaretMove, EditorState, Selection, TickSpan } from './state'
 import { barAt, barsOf, totalTicks } from './timeline'
 
-/** The caret kept on the piece, and on the chords' places there. */
 export function placed(draft: Draft, layer: Layer, caret: Tick): Tick {
   const kept = Math.max(0, Math.min(caret, totalTicks(draft)))
   return layer === 'chords' ? snapToChord(draft, kept) : kept
 }
 
-/** Where bar `index` starts; the last bar's start past the end. */
 export const startOf = (draft: Draft, index: number): Tick => {
   const bars = barsOf(draft)
   return (bars[Math.min(index, bars.length - 1)] ?? bars[0])?.start ?? 0
 }
 
-/** The length of the next note: the value chosen in the meter. */
 export const stepOf = ({ value, draft }: EditorState): Tick => ticksOf(value, draft.meter)
 
-/** Every place the caret may stand in a layer: where a double click on the sheet writes a note. */
 export const placesIn = (state: EditorState, layer: Layer): Tick[] =>
   caretPlaces(state.draft, layer, stepOf(state))
 
-/** Where a click on the sheet lands in a layer: a note, or a bar's start (ADR 0096). */
 export const tapsIn = (state: EditorState, layer: Layer): Tick[] => tapPlaces(state.draft, layer)
 
-/** The span the notes chosen take, from the earlier's start to the later's end. */
 export const selectionSpan = ({ anchor, head }: Selection): TickSpan => ({
   from: Math.min(anchor.from, head.from),
   to: Math.max(anchor.to, head.to),
 })
 
-/**
- * The notes chosen once the caret goes to `next` in `layer` with Shift (ADR 0096), as a notation app
- * extends a range: from what the choice began on (the caret's note, chord or empty place) to what it
- * reaches, both inside.
- */
 const extendedTo = (state: EditorState, next: Tick, layer: Layer): Selection => ({
   anchor: state.selection?.anchor ?? itemAt(state.draft, state.layer, state.caret),
   head: itemAt(state.draft, layer, next),
 })
 
-/**
- * The caret put at a tick in a layer (a click on the sheet, else a move), Shift choosing notes; a key
- * names one note of the chord there, chosen alone (ADR 0096).
- */
 export function placeCaret(
   state: EditorState,
   tick: Tick,
@@ -63,7 +48,6 @@ export function placeCaret(
   return { ...state, layer, caret: next, selection, chordNote, struck: null }
 }
 
-/** The places a click lands on in bar `index` of a layer: its notes', or its start. */
 function placesOfBar(draft: Draft, layer: Layer, index: number): Tick[] {
   const bar = barsOf(draft)[index]
   if (!bar) return []
@@ -71,10 +55,6 @@ function placesOfBar(draft: Draft, layer: Layer, index: number): Tick[] {
   return tapPlaces(draft, layer).filter((tick) => tick >= bar.start && tick < end)
 }
 
-/**
- * Where Shift with a bar's move takes what is chosen (ADR 0096): on to its bar's last note, else the
- * next bar's; back to its bar's first, else the bar before's.
- */
 function barReach(state: EditorState, direction: -1 | 1): Tick {
   const { draft, layer } = state
   const head = state.selection?.head ?? itemAt(draft, layer, state.caret)
@@ -88,10 +68,6 @@ function barReach(state: EditorState, direction: -1 | 1): Tick {
   return placesOfBar(draft, layer, bar.index - 1)[0] ?? head.from
 }
 
-/**
- * The start of the next chart line (none past the last: the caret stays), or back: the start
- * of the caret's line, else of the line before.
- */
 function lineStart(bars: ReturnType<typeof barsOf>, caret: Tick, direction: -1 | 1): Tick {
   const starts = bars
     .filter((bar, i) => {
@@ -103,10 +79,6 @@ function lineStart(bars: ReturnType<typeof barsOf>, caret: Tick, direction: -1 |
   return starts.findLast((start) => start < caret) ?? 0
 }
 
-/**
- * The caret moved a step, a bar, a line or to an end; with Shift, what is chosen reaches on by a
- * note, to a bar's end or start, or to an end of the piece (ADR 0096).
- */
 export function moveCaret(
   state: EditorState,
   by: CaretMove,

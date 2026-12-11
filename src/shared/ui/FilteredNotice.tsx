@@ -2,11 +2,6 @@ import { ListFilter } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { Button } from './primitives/button'
 
-/**
- * What the filters are doing to the list (Mindscape's `FilteredNotice`): how many rows they keep of
- * how many, and Clear filters, which shows them all again. Nothing while they hide none, or
- * hide all: the empty state then says so and carries the one Clear.
- */
 export function FilteredNotice({
   shown,
   hidden,

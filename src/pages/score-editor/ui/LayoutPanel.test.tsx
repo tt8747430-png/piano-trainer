@@ -1,7 +1,7 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { openGear } from '@/app/testing/editor-gear'
+import { openMenu } from '@/app/testing/editor-gear'
 import { renderApp } from '@/app/testing/render-app'
 import { PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
 import { createMemoryStorage } from '@/shared/lib'
@@ -33,14 +33,12 @@ const withSong = () => {
   return storage
 }
 
-/** The treble clef as the first page draws it: its glyph's outline, the music font's own. */
 const clefOutline = () =>
   screen
     .getByRole('figure', { name: 'The first page' })
     .querySelector('defs [id^="E050"] path')
     ?.getAttribute('d')
 
-/** The first page's drawing, once drawn: its width over its height. */
 async function pageShape(): Promise<number> {
   const page = await screen.findByRole('figure', { name: 'The first page' })
   await waitFor(() => expect(page).toHaveAttribute('data-state', 'ready'), { timeout: 20_000 })
@@ -54,8 +52,7 @@ describe('the editor’s Layout (A40)', () => {
   it('each group changes the preview and saves with the score', async () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
-    await openGear(user, /^Layout/)
-    // Pages: an upright A4, turned on its side.
+    await openMenu(user, /^Layout/)
     expect(await pageShape()).toBeLessThan(1)
     await user.click(screen.getByRole('radio', { name: 'Landscape' }))
     await waitFor(async () => expect(await pageShape()).toBeGreaterThan(1), { timeout: 20_000 })
@@ -65,7 +62,6 @@ describe('the editor’s Layout (A40)', () => {
     await user.type(top, '2{Enter}')
     const bravura = clefOutline()
     expect(bravura).toBeTruthy()
-    // Bars: two a system; Bar numbers: every bar; Music font: Leland.
     await user.click(screen.getByRole('button', { name: 'Bars' }))
     await user.click(screen.getByRole('button', { name: 'More bars per system' }))
     await user.click(screen.getByRole('button', { name: 'More bars per system' }))
@@ -86,14 +82,13 @@ describe('the editor’s Layout (A40)', () => {
         hideEmpty: 'always',
       }),
     )
-    // The preview is drawn in the font chosen.
     await waitFor(() => expect(clefOutline()).not.toBe(bravura), { timeout: 20_000 })
   }, 90_000)
 
   it('Reset, asked first, puts every setting back', async () => {
     const user = userEvent.setup()
     const { piecesStore } = await renderApp('/edit/my-1', { storage: withSong() })
-    await openGear(user, /^Layout/)
+    await openMenu(user, /^Layout/)
     const reset = await screen.findByRole('button', { name: 'Reset' })
     expect(reset).toBeDisabled()
     await user.click(screen.getByRole('radio', { name: 'A3' }))

@@ -42,42 +42,33 @@ import { EAR_SCALES } from './ladders/ear'
 import type { ChordQuestion, IntervalQuestion, Question } from './round-machine'
 import type { CardSide, Drill } from './trainer-view'
 
-/** A chord a level asks: a root and quality, and the inversion it must be built in, if any. */
 export interface ChordItem {
   readonly root: SpelledNote
   readonly quality: ChordQuality
   readonly inversion: number | null
 }
 
-/** A note a reading level asks, on the staff it is read on. */
 export interface ReadNote {
   readonly key: Midi
   readonly spelled: SpelledNote
   readonly clef: StaffId
 }
 
-/** What a run asks, worked out from its trainer and level: each round is drawn from it. */
 export type Asks =
-  /** Skills on any root, each built on the keys (the Check, Scale building), in order or drawn. */
   | {
       readonly kind: 'skills'
       readonly skills: readonly SkillId[]
       readonly roots?: readonly PitchClass[]
       readonly ordered?: boolean
     }
-  /** Chords, asked as a drill asks them: turned over, chosen by sight, played, or chosen by ear. */
   | {
       readonly kind: 'chords'
       readonly drill: Drill
       readonly chords: readonly ChordItem[]
-      /** In turn, round and round (a piece's Check), rather than drawn. */
       readonly ordered?: boolean
-      /** What a flashcard shows; its name where none is said. */
       readonly show?: CardSide
-      /** By ear, the chord's notes one at a time. */
       readonly arpeggio?: boolean
     }
-  /** Intervals, asked as a drill asks them, up from these roots (any where none is said). */
   | {
       readonly kind: 'intervals'
       readonly drill: Drill
@@ -96,17 +87,14 @@ export type Asks =
       readonly keys: readonly Key[]
       readonly lines: readonly string[]
     }
-  /** Cadences in these keys, asked as a drill asks them; a key asks only the cadences it has. */
   | {
       readonly kind: 'cadences'
       readonly drill: Drill
       readonly keys: readonly Key[]
       readonly cadences: readonly Cadence[]
-      /** What a card shows: the cadence's name or its staff. */
       readonly show?: 'name' | 'staff'
     }
 
-/** A numeral's triad in a key, in root position from the tonic's octave: every chord sounds as the key's. */
 function numeralKeys(text: string, key: Key): Midi[] {
   const [read] = parseNumerals(text) ?? []
   if (!read) throw new RangeError(`${text} is not a numeral`)
@@ -119,10 +107,8 @@ function numeralKeys(text: string, key: Key): Midi[] {
   return placed.map((tone) => midi(tone.midi - 12 + shift))
 }
 
-/** A question equal to the last one is drawn again at most this many times. */
 const DRAWS = 8
 const OPTIONS = 4
-/** Where an interval heard starts: a root from G3 to F♯4, so every interval sounds clearly. */
 const EAR_LOW = midi(55)
 
 function itemAt<T>(items: readonly T[], index: number): T {
@@ -134,24 +120,18 @@ function itemAt<T>(items: readonly T[], index: number): T {
 const pick = <T>(items: readonly T[], random: () => number): T =>
   itemAt(items, Math.min(items.length - 1, Math.floor(random() * items.length)))
 
-/** In an order drawn from `random`. */
 const shuffled = <T>(items: readonly T[], random: () => number): T[] =>
   items
     .map((item) => ({ item, key: random() }))
     .sort((a, b) => a.key - b.key)
     .map(({ item }) => item)
 
-/** The answer and up to three others, the nearest first, in an order drawn from `random`. */
 const withOthers = <T>(answer: T, others: readonly T[], random: () => number): T[] =>
   shuffled(
     [answer, ...[...new Set(others)].filter((other) => other !== answer).slice(0, OPTIONS - 1)],
     random,
   )
 
-/**
- * An ear round's options: the level's own; a Custom of one alone is filled from any other its trainer
- * could ask, so a round is never answered by its one button.
- */
 const earOptions = <T>(answer: T, own: readonly T[], all: readonly T[], random: () => number) =>
   withOthers(
     answer,
@@ -159,13 +139,11 @@ const earOptions = <T>(answer: T, own: readonly T[], all: readonly T[], random: 
     random,
   )
 
-/** Every interval an ear round can ask: a level of one or two is filled from these. */
 const EAR_INTERVALS: readonly ReferenceInterval[] = [
   ...INTERVAL_GROUPS.simple.slice(1),
   ...INTERVAL_GROUPS.compound,
 ]
 
-/** A chord on its root's key: its symbol over its bass in an inversion. */
 function chordQuestion(item: ChordItem, skill: SkillId | undefined): ChordQuestion {
   const tones = spellChord(item.root, item.quality)
   const bass = item.inversion ? tones[item.inversion]?.note : undefined
@@ -179,12 +157,6 @@ function chordQuestion(item: ChordItem, skill: SkillId | undefined): ChordQuesti
   }
 }
 
-/**
- * A chord quiz's options: the answer and three other chords on the same root in the same inversion,
- * differing only in quality, so the quality is what is read or heard: the qualities the drill asks
- * first, then the answer's family, then any other. Every option is spelled on the answer's root,
- * so no spelling gives the answer away.
- */
 function nameOptions(
   question: ChordQuestion,
   asked: readonly ChordQuality[],
@@ -219,7 +191,6 @@ function nameOptions(
   )
 }
 
-/** A chord asked as the drill asks it; only a chord read or played is evidence on its quality. */
 function chordRound(
   asks: Extract<Asks, { kind: 'chords' }>,
   item: ChordItem,
@@ -251,11 +222,9 @@ function chordRound(
   }
 }
 
-/** A root's key from `from` up, within the octave. */
 const keyFrom = (from: Midi, root: SpelledNote): Midi =>
   midi(from + pitchClass(pitchClassOf(root) - from))
 
-/** An interval asked as the drill asks it: up from a root of the drill's, heard from G3, else seen from middle C. */
 function intervalRound(asks: Extract<Asks, { kind: 'intervals' }>, random: () => number): Question {
   const interval = pick(asks.intervals, random)
   const lowNote = asks.roots?.length
@@ -286,7 +255,6 @@ function intervalRound(asks: Extract<Asks, { kind: 'intervals' }>, random: () =>
   }
 }
 
-/** A round from a skill on a root, built on the keys (the Check, Scale building). */
 function skillRound(asks: Extract<Asks, { kind: 'skills' }>, index: number, random: () => number) {
   const skill = asks.ordered
     ? itemAt(asks.skills, index % asks.skills.length)
@@ -311,10 +279,6 @@ function skillRound(asks: Extract<Asks, { kind: 'skills' }>, index: number, rand
   return { mode: 'build-chord', ...chordQuestion(item, skill) } as const
 }
 
-/**
- * A cadence asked as the drill asks it: a card, its staff read, the chord that tells it played, or
- * heard after its key's tonic. A key draws only the cadences it has, and the options are those too.
- */
 function cadenceRound(asks: Extract<Asks, { kind: 'cadences' }>, random: () => number): Question {
   const key = pick(asks.keys, random)
   const own = asks.cadences.filter((cadence) => cadenceIn(cadence, key))
@@ -350,11 +314,9 @@ function cadenceRound(asks: Extract<Asks, { kind: 'cadences' }>, random: () => n
   }
 }
 
-/** A count of sharps (positive) or flats (negative), as an option: `3♯`, `2♭`, `0`. */
 const countOption = (count: number): string =>
   count > 0 ? `${count}♯` : count < 0 ? `${-count}♭` : '0'
 
-/** A key's signature as Key signatures' count options write it. */
 export const signatureOption = (key: Key): string => countOption(keySignature(key))
 
 function draw(asks: Asks, index: number, random: () => number): Question {
@@ -440,7 +402,6 @@ function draw(asks: Asks, index: number, random: () => number): Question {
   }
 }
 
-/** Whether two rounds ask the same thing: drawn again rather than asked twice in a row. */
 function sameQuestion(a: Question, b: Question | null | undefined): boolean {
   if (!b) return false
   const sameKey = (x: Key, y: Key) => sameNote(x.tonic, y.tonic) && x.minor === y.minor
@@ -471,7 +432,6 @@ function sameQuestion(a: Question, b: Question | null | undefined): boolean {
   }
 }
 
-/** The next round of a run; a repeat of the last one is drawn again, up to 8 times. */
 export function drawRound(
   asks: Asks,
   context: { index: number; random: () => number; previous?: Question | null },

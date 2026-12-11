@@ -51,7 +51,6 @@ describe('insertBar', () => {
       ],
     }
     expect(insertBar(pedalled, 0).pedal.map(({ tick }) => tick / B)).toEqual([0, 8, 20])
-    // Bars taken take their events; those after move back.
     expect(deleteBars(pedalled, { from: 1, to: 1 }).pedal.map(({ tick }) => tick / B)).toEqual([
       0, 12,
     ])
@@ -147,7 +146,6 @@ describe('setBarTicks, a pickup', () => {
       sections: [{ kind: 'verse', meter: '3/4', lines: ['G C'] }],
       staves: [{ notes: 'C4/1 D4/1 E4/1 | F4/3' }],
     })
-    // A whole 3/4 bar made shorter is cut at its end, as any bar is: its first beats stay.
     expect(shape(staffNotes(setBarTicks(waltz, 0, 2 * B))).slice(0, 2)).toEqual([
       'C4@0/1',
       'D4@1/1',

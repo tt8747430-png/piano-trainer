@@ -10,11 +10,6 @@ import {
 import { PAGE_TILES, RowLink } from '@/shared/ui'
 import { useKeysHolding } from './use-keys-holding'
 
-/**
- * The keys that hold the chord found, as piano.org's key finder lists them, in the sheet In these keys
- * opens (canvas 181): each key with the chord's numeral there (printed as the chord's symbol is),
- * opening the key's view of Scales.
- */
 export function ChordKeys({ found }: { found: FoundChord }) {
   const keyName = useKeyName()
   const keys = useKeysHolding(found)

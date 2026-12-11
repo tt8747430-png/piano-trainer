@@ -2,7 +2,6 @@ import AxeBuilder from '@axe-core/playwright'
 import { test as base, expect, type Page } from '@playwright/test'
 import { SETTINGS_VERSION } from '../src/entities/settings/model/store'
 
-/** The app as a returning learner opens it: the welcome already seen. */
 export const test = base.extend({
   page: async ({ page }, provide) => {
     await page.addInitScript((version) => {
@@ -13,7 +12,6 @@ export const test = base.extend({
   },
 })
 
-/** The page's serious and critical accessibility violations, by rule and where. */
 export async function violations(page: Page) {
   const { violations: found } = await new AxeBuilder({ page }).analyze()
   return found

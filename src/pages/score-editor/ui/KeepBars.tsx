@@ -16,11 +16,6 @@ import {
 } from '@/shared/ui/primitives/alert-dialog'
 import { wholeTake, type KeptBars } from '../model/kept-bars'
 
-/**
- * Keep bars, a titled card as its board draws it: the first and last bar to keep, each a stepper,
- * numbered as the piece numbers them, and Keep, which asks first: the other bars are deleted for
- * good. Keep waits for a choice that cuts something.
- */
 export function KeepBars({
   take,
   kept,
@@ -29,7 +24,6 @@ export function KeepBars({
 }: {
   take: Take
   kept: KeptBars
-  /** Whether the song opens on a pickup: its bars numbered from the first full one. */
   pickup: boolean
   onChange: (kept: KeptBars) => void
 }) {
@@ -37,7 +31,6 @@ export function KeepBars({
   const store = useTakesStoreApi()
   const [asking, setAsking] = useState(false)
   const whole = wholeTake(take)
-  // The take's bar `k` as the score numbers it: `fromBar` counts the written bars from 1.
   const said = (k: number) => barNumber(take.fromBar - 1 + k, pickup)
   const numbered = { first: said(kept.first), last: said(kept.last) }
   const keep = () => {

@@ -3,7 +3,6 @@ import type { Head, ScoreLayout } from './layout'
 import { followScroll, playheadSpan, playheadX } from './playhead-place'
 import { MARK } from './selection'
 
-/** A head 12 px wide and 10 high. */
 const head = (staff: Head['staff'], tick: number, left: number, top: number): Head => ({
   id: `n-${staff}-${tick}-0`,
   staff,
@@ -22,7 +21,6 @@ const layout: ScoreLayout = {
   staffBottom: 160,
   staves: { treble: { top: 40, bottom: 80 }, bass: { top: 120, bottom: 160 } },
   measures: [
-    // The line's first bar: its clef and key before its notes.
     { startTick: 0, ticks: 96, x: 0, width: 200, notes: 70 },
     { startTick: 96, ticks: 96, x: 200, width: 150, notes: 215 },
   ],
@@ -32,7 +30,6 @@ const layout: ScoreLayout = {
     { tick: 96, x: 215 },
   ],
   heads: [
-    // A sharp before the treble's head at the bar's start: its box reaches left to 60.
     { ...head('treble', 0, 70, 50), left: 60 },
     head('bass', 0, 70, 130),
     head('treble', 48, 130, 55),
@@ -40,7 +37,6 @@ const layout: ScoreLayout = {
   ],
   rests: [],
 }
-/** A staff space here: a quarter of a staff's height. */
 const space = 10
 const lead = MARK.lead * space
 
@@ -59,9 +55,8 @@ describe('the playhead (ADR 0096)', () => {
     expect(playheadX(layout, 72)).toBe((130 - lead + 200) / 2)
   })
 
-  it('spans the system, its highest staff’s top line to its lowest’s foot, wherever it stands', () => {
-    const reach = MARK.reach * space
-    expect(playheadSpan(layout)).toEqual({ top: 40 - reach, height: 120 + 2 * reach })
+  it('spans the system, its highest staff’s top line to its lowest’s bottom one, wherever it stands', () => {
+    expect(playheadSpan(layout)).toEqual({ top: 40, height: 120 })
   })
 })
 

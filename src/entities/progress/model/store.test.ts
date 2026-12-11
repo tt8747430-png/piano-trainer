@@ -5,7 +5,6 @@ import { LESSONS_KEPT } from './lessons'
 import { createProgressStore, PROGRESS_STORAGE_KEY, PROGRESS_VERSION } from './store'
 import { EMPTY_PROGRESS } from './types'
 
-/** Puts progress in storage as an earlier session would have saved it. */
 const writeSaved = (storage: Storage, state: unknown, version = PROGRESS_VERSION) =>
   storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify({ state, version }))
 
@@ -141,12 +140,9 @@ describe('createProgressStore', () => {
       trainers: { 'name-chord:3': { runs: 2, last: 80, best: 80, bestStreak: 5 } },
       days: ['2026-10-09', '2026-10-11'],
       lessons: { 'bz5:chord:D/F♯': DAY, 'bz5:bars:9-18': DAY },
-      // A chord's holds short of three, never one already learned.
       holds: { 'bz5:chord:Am': 1 },
-      // A lesson's sections read, each once and in order; never a piece's.
       read: { 'lesson:triads': [0, 2] },
       tempos: {},
-      // A day's seconds, a whole day's at most; keys as written; tiers 1 to 4 and milestones.
       seconds: { '2026-10-11': 120 },
       keys: { G: '2026-10-11' },
       earned: { 'streak:2': '2026-10-11' },

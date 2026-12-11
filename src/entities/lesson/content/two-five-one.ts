@@ -4,13 +4,10 @@ import type { Lesson } from '../model/types'
 const C_MINOR = { tonic: note('C'), minor: true }
 const D_MAJOR = { tonic: note('D'), minor: false }
 
-/** A line of C major's chords, each led into by its own ii–V, as the Progressions page leads it. */
 const ledByTwoFive = (line: string): string =>
   numeralsParam(withLeadIns(parseNumerals(line) ?? [], 'ii-v', C_MAJOR))
 
-/** A ii–V–I to each chord of the key, up its scale. */
 const TO_EVERY_CHORD = ledByTwoFive('I ii iii IV V vi vii°')
-/** The same, the key's chords a 5th apart. */
 const ROUND_THE_KEY = ledByTwoFive('I IV vii° iii vi ii V')
 
 const twoFiveOne: Lesson = {

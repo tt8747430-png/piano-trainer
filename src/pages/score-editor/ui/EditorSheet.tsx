@@ -1,51 +1,53 @@
 import { useCallback, useMemo } from 'react'
 import {
   barAt,
+  isHandLayer,
+  movedChord,
+  movedClef,
+  movedSyllable,
+  moveMark,
+  moveSection,
+  staffLayer,
+  stretchMark,
+  stretchedEnding,
   notesAt,
   placesIn,
   selectionSpan,
   tapsIn,
   type Layer,
+  type MarkEnd,
+  type MarkRef,
+  type NoteLayer,
 } from '@/features/score-editor'
 import type { Midi, Tick } from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
 import { usePlay } from '@/shared/lib/services'
-import { ScoreSheet, type EditPrinted, type SheetField } from '@/widgets/score-sheet'
+import {
+  ScoreSheet,
+  type EditPrinted,
+  type SheetField,
+  type SheetMarks,
+} from '@/widgets/score-sheet'
 import type { TitlePlace } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 import { PrintedEdit } from './PrintedEdit'
 import { TitleField } from './TitleField'
 
-/** The title printed where the sheet prints it, edited there (ADR 0114). */
 const titleAt = (place: TitlePlace) => <TitleField place={place} />
-/**
- * The tempo mark, a section's name, a key or time signature, a clef, a staff's name: each opening
- * its popover or menu where it is printed.
- */
 const editPrinted: EditPrinted = (printed, trigger) => (
   <PrintedEdit printed={printed} trigger={trigger} />
 )
 
-/** How a note moved on its staff is heard: short and soft, as a notation app sounds it. */
 const HEARD = { duration: 0.35, velocity: 0.15 } as const
 
-/**
- * The sheet the editor writes on, as the View shows the score (ADR 0114, 0097: its staves, its
- * chord symbols): the caret where the next note or chord goes; a double click on a staff writes the note
- * there, and a note dragged up or down moves by the key's notes, heard as it goes. While Play plays,
- * the playhead follows the music apart from the caret (ADR 0096). A tap on what a field types where
- * it is printed (the chord row) opens the field there, at the place the sheet draws for it
- * (`onAnchor`).
- */
 export function EditorSheet({
   room,
   onAnchor,
   covered,
 }: {
-  /** What floats over the pages' right edge and foot (the palette beside them, the dock). */
   covered?: { readonly right?: number; readonly bottom?: number } | undefined
   room?: number | undefined
-  /** The place of the field open at the caret, on its line, as it comes and goes (ADR 0096). */
   onAnchor: (anchor: HTMLDivElement | null) => void
 }) {
   const {
@@ -61,6 +63,8 @@ export function EditorSheet({
   const selection = useEditorState((state) => state.selection)
   const chordNote = useEditorState((state) => state.chordNote)
   const grace = useEditorState((state) => state.grace)
+  const mark = useEditorState((state) => state.mark)
+  const moreMarks = useEditorState((state) => state.moreMarks)
   const chosen = useMemo(() => (selection ? selectionSpan(selection) : null), [selection])
   const onPlace = useCallback(
     (tick: Tick, to: Layer, extend: boolean, key?: Midi, onGrace?: boolean) =>
@@ -74,7 +78,6 @@ export function EditorSheet({
       }),
     [dispatch],
   )
-  // A held finger dragged onto a bar: what is chosen reaches its last note on, its first back.
   const onReach = useCallback(
     (start: Tick) => {
       const state = store.getState()
@@ -96,7 +99,6 @@ export function EditorSheet({
     },
     [dispatch, openField],
   )
-  // Read when a bar is clicked, so a line's row does not change with every note written elsewhere.
   const placesOf = useCallback((to: Layer) => placesIn(store.getState(), to), [store])
   const tapsOf = useCallback((to: Layer) => tapsIn(store.getState(), to), [store])
   const play = usePlay()
@@ -113,7 +115,6 @@ export function EditorSheet({
       const state = store.getState()
       if (state.layer === 'chords') return
       const here = notesAt(state.draft, state.layer, state.caret)
-      // The grace notes chosen are what the drag moves: theirs heard.
       const moved = state.grace ? here.flatMap((n) => n.marks?.grace ?? []) : here
       play(
         moved.map((n) => ({
@@ -125,6 +126,88 @@ export function EditorSheet({
       )
     },
     [dispatch, store, play],
+  )
+  const onLengthen = useCallback(
+    (steps: number, joins: boolean) => dispatch({ type: 'lengthen', steps, joins }),
+    [dispatch],
+  )
+  const onSpace = useCallback(
+    (staffSpace: number, joins: boolean) =>
+      dispatch({ type: 'layout', layout: { ...draft.layout, staffSpace }, joins }),
+    [dispatch, draft.layout],
+  )
+  const onChordMove = useCallback(
+    (from: Tick, to: Tick, joins: boolean) => {
+      if (!joins && !movedChord(draft, from, to)) return false
+      dispatch({ type: 'moveChord', from, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
+  const onSyllableMove = useCallback(
+    (verse: number, from: Tick, to: Tick, joins: boolean) => {
+      if (!joins && !movedSyllable(draft, verse, from, to)) return false
+      dispatch({ type: 'moveSyllable', verse, from, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
+  const onSectionMove = useCallback(
+    (section: number, to: number, joins: boolean) => {
+      if (!joins && moveSection(draft, section, to) === draft) return false
+      dispatch({ type: 'moveSection', section, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
+  const onClefMove = useCallback(
+    (staff: StaffId, from: number, to: number, joins: boolean) => {
+      const hand = staffLayer(staff)
+      if (!isHandLayer(hand)) return false
+      if (!joins && !movedClef(draft, hand, from, to)) return false
+      dispatch({ type: 'moveClef', hand, from, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
+  const onEndingStretch = useCallback(
+    (bar: number, to: number, joins: boolean) => {
+      if (!joins && !stretchedEnding(draft, bar, to)) return false
+      dispatch({ type: 'stretchEnding', bar, to, joins })
+      return true
+    },
+    [dispatch, draft],
+  )
+  const onCopyTo = useCallback(
+    (tick: Tick, to: NoteLayer) => dispatch({ type: 'copyTo', tick, layer: to }),
+    [dispatch],
+  )
+  const marks = useMemo<SheetMarks>(
+    () => ({
+      chosen: mark ? [mark, ...moreMarks] : [],
+      onChoose: (chosen: MarkRef, more: boolean) =>
+        dispatch({ type: 'chooseMark', mark: chosen, more }),
+      onMove: (from: MarkRef, to: Tick, layer: NoteLayer, joins: boolean) => {
+        if (!mark) return false
+        if (!joins && moveMark(draft, from, to, layer) === draft) return false
+        dispatch({
+          type: 'moveMark',
+          from: from.tick,
+          to,
+          layers: { from: from.layer, to: layer },
+          joins,
+        })
+        return true
+      },
+      onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => {
+        if (!mark) return false
+        if (!joins && stretchMark(draft, { ...mark, tick: from }, end, to).draft === draft)
+          return false
+        dispatch({ type: 'stretchMark', from, end, to, joins })
+        return true
+      },
+    }),
+    [mark, moreMarks, dispatch, draft],
   )
   return (
     <ScoreSheet
@@ -151,9 +234,18 @@ export function EditorSheet({
       covered={covered}
       onWrite={onWrite}
       onDrag={onDrag}
+      onLengthen={onLengthen}
+      onSpace={onSpace}
+      onChordMove={onChordMove}
+      onSyllableMove={onSyllableMove}
+      onClefMove={onClefMove}
+      onEndingStretch={onEndingStretch}
+      onSectionMove={onSectionMove}
+      onCopyTo={onCopyTo}
       field={view.field}
       fieldAnchor={onAnchor}
       onField={onField}
+      marks={marks}
     />
   )
 }

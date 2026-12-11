@@ -6,7 +6,6 @@ import { Spinner } from '@/shared/ui/primitives/spinner'
 import { isMidiConnected, type MidiConnection } from '../use-midi-connection'
 import { useMidiInput } from '../use-midi-input'
 
-/** The connection in a line: the keyboard chosen by its name (connected, or not), else every one connected. */
 function statusLine(
   connection: MidiConnection,
   chosen: string | null,
@@ -29,7 +28,6 @@ function statusLine(
   }
 }
 
-/** The keyboard's status in one line, and the one action it needs: connecting turns MIDI input on. */
 export function MidiControl() {
   const { t } = useTranslation('common')
   const { connection, turn } = useMidiInput()

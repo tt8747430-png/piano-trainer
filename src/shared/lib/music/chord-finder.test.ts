@@ -76,7 +76,6 @@ describe('nameChords', () => {
   })
 
   it('names a stacked chord before the 7th chord that adds its top tone', () => {
-    // C7(add13) leaves its 5th out too: no reading worth showing after C13.
     expect(named(48, 64, 70, 81)).toEqual(['C13'])
     expect(named(48, 63, 67, 70, 77).slice(0, 2)).toEqual(['Cm11', 'Cm7(add11)'])
     expect(named(60, 62, 64, 65, 67)[0]).toBe('C(add2,add4)')
@@ -133,7 +132,6 @@ describe('nameChords', () => {
 
   it('leaves the 5th out of a suspended chord only as a 7sus4', () => {
     expect(named(48, 53, 58)[0]).toBe('C7sus4')
-    // With its 5th left out, a 9sus4 is the B♭ triad over C, as a lead sheet writes it.
     expect(named(48, 53, 58, 62)).toEqual(['B♭/C'])
     expect(named(48, 50, 58)).toEqual([])
     expect(named(48, 50, 59)).toEqual([])
@@ -184,18 +182,12 @@ describe('nameChords', () => {
   })
 })
 
-/** The best reading of the keys as it is printed, or null where they name no chord. */
 const first = (keys: readonly number[]) => {
   const [best] = nameChords(keys.map((key) => midi(key)))
   return best ? printedSymbol(best.symbol) : null
 }
 const printed = (...keys: number[]) => named(...keys).map(printedSymbol)
 
-/**
- * The research's cases (r61 research-theory 1.4: ChordLab's, GarageBand's, Piano Companion's and
- * Chordio's verdicts, the ChordLab packs' voicings), each with the name it is read by first: two keys
- * (D1-D3, O3) are the Chord finder's interval, never a chord.
- */
 const CASES: readonly (readonly [string, string, readonly number[], string | null])[] = [
   ['A1', 'C E G', [60, 64, 67], 'C'],
   ['A2', 'C E♭ G', [60, 63, 67], 'Cm'],

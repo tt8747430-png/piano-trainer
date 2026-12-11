@@ -3,7 +3,6 @@ import userEvent, { type UserEvent } from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderApp } from '@/app/testing/render-app'
 
-/** A song's Settings, opened from its More: a window over its page, the address the song's. */
 async function openSettings(user: UserEvent): Promise<HTMLElement> {
   await user.click(await screen.findByRole('button', { name: 'More' }))
   await user.click(await screen.findByRole('menuitem', { name: 'Settings' }))

@@ -9,11 +9,6 @@ import {
 import { setInCourse } from '@/features/manage-own-lessons'
 import { RowButton, RowCheck, Sheet, SheetContent } from '@/shared/ui'
 
-/**
- * In courses (canvas 165), a lesson of the learner's Settings row: the courses it is in, named; a tap
- * opens them all, each ticked to put the lesson in or take it out at once. Hidden while the learner
- * has no course.
- */
 export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
   const { t } = useTranslation('learn')
   const store = useOwnLessonsStoreApi()

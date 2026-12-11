@@ -9,26 +9,14 @@ import { useAuthorName } from '../model/use-author-name'
 import { PublicCover } from './PublicCover'
 import { ReportDialog } from './ReportDialog'
 
-/** Original and Arrangement each wear their paint as a badge (flat.io's lists). */
 const TYPE_BADGE = {
   original: 'bg-paint-sky text-on-paint-sky',
   arrangement: 'bg-paint-lilac text-on-paint-lilac',
 } as const
 
-/**
- * The laptop table's columns (the ExploreLaptop board, All songs' grid): Title, Composer, Type,
- * Shared by, Saves, ···.
- */
 export const EXPLORE_COLUMNS =
   'grid grid-cols-[minmax(12.5rem,2.2fr)_minmax(0,1.4fr)_8rem_minmax(0,1.2fr)_4.5rem_2.75rem] items-center gap-4 pr-2 pl-3'
 
-/**
- * A published song or pattern in Explore, as a row (the Explore boards' FEEDROW; 2026-11-17 and
- * 2026-11-18: "a list, not a card each"): its opening chord on its paint, its title. On a phone a row
- * of one card, composer · type and who shared it with its saves under the title; on a laptop a row of
- * All songs' table (`table`), 60 tall on a hairline, the tile 40: Composer, Original or Arrangement
- * as a badge, who shared it with their face, its saves. ··· reports it.
- */
 export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; table?: boolean }) {
   const { t } = useTranslation('songs')
   const author = useAuthorName(entry)

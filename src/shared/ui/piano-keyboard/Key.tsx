@@ -7,12 +7,9 @@ import { sameLook, type KeyFill, type KeyLook } from './key-look'
 
 const LABEL_INK = 'text-on-role'
 
-/** A key at rest: plain, or a mark in its full paint (the board's keys, canvas 197); the hands keep their wash. */
 const REST: Readonly<Record<KeyFill, string>> = {
   white: 'bg-key-white text-on-key-white',
   black: 'bg-key-black text-on-key-black',
-  // A key down and the chosen note's keys in the boards' key-down sky (piano_sheet's --key-down), the
-  // score's selection colour: never the honey of the one action.
   lit: cn('bg-(--key-down)', LABEL_INK),
   selected: cn('bg-(--key-down)', LABEL_INK),
   wrong: 'bg-destructive text-destructive-foreground',
@@ -24,14 +21,12 @@ const REST: Readonly<Record<KeyFill, string>> = {
   '11th': cn(ROLE_BG['11th'], LABEL_INK),
   '13th': cn(ROLE_BG['13th'], LABEL_INK),
   rh: cn('bg-hand-rh-wash', LABEL_INK),
-  // The left hand is outlined, the right filled (DESIGN.md, Palette Law; R34): they part by shape too.
   lh: cn('bg-hand-lh-wash outline-1 -outline-offset-1 outline-hand-lh', LABEL_INK),
   staff: cn('bg-hand-staff-wash', LABEL_INK),
   tonic: 'bg-key-tonic text-on-key-tonic',
   scale: 'bg-key-scale text-on-key-scale',
 }
 
-/** A key that sounds or is held: a plain key turns Key Down, a hand's mark its full paint; a mark keeps its paint and sinks. */
 const DOWN: Readonly<Record<KeyFill, string>> = {
   ...REST,
   white: 'bg-key-down text-on-key-down',
@@ -41,10 +36,6 @@ const DOWN: Readonly<Record<KeyFill, string>> = {
   staff: cn('bg-hand-staff', LABEL_INK),
 }
 
-/**
- * A key's face as a real piano's (R33): light and shade over its fill, so every mark keeps its colour;
- * a key down sinks, darker under the felt, its shadow gone.
- */
 const FACE = {
   white: { rest: 'key-face-white', down: 'key-face-white-down' },
   black: { rest: 'key-face-black', down: 'key-face-black-down' },
@@ -53,28 +44,17 @@ const FACE = {
 interface KeyProps {
   readonly geometry: KeyGeometry
   readonly name: string
-  /** What it says after its note: what its mark prints, and whether it is wrong, missing or played. */
   readonly description: string
   readonly look: KeyLook
-  /** aria-pressed where the keys are toggles. */
   readonly chosen: boolean | undefined
-  /** The keyboard's one key in the tab order. */
   readonly tabStop: boolean
-  /** A pointer went down on the key: it plays at once. */
   readonly onPointerPress: (key: Midi, event: PointerEvent<HTMLElement>) => void
-  /** A click, with its click count (0 for a click no pointer made): it plays unless a pointer's press already did. */
   readonly onClickPress: (key: Midi, clickCount: number) => void
   readonly onFocusKey: (key: Midi) => void
-  /**
-   * All keys across the screen (R34): on a phone's narrow keys only middle C keeps its name, small
-   * and on one line over its neighbours (Songscription's), and a mark's note name goes.
-   */
   readonly slim: boolean
 }
 
-/** Middle C: the one key named on a phone's narrow keys. */
 const MIDDLE_C = 60
-/** A phone's narrow keys (a white key under 12px): the keys' container is under 39rem. */
 const SLIM = {
   key: '@max-[39rem]:overflow-visible',
   label: 'z-1 @max-[39rem]:px-0 @max-[39rem]:whitespace-nowrap @max-[39rem]:wrap-normal',
@@ -106,8 +86,6 @@ function KeyButton({
       aria-pressed={chosen}
       tabIndex={tabStop ? 0 : -1}
       onPointerDown={(event) => onPointerPress(geometry.midi, event)}
-      // A key clicked takes no focus, so Space after it is the sustain pedal's, not a press of the
-      // key; a key reached by Tab is pressed by Space and Enter as any button.
       onMouseDown={(event) => event.preventDefault()}
       onClick={(event) => onClickPress(geometry.midi, event.detail)}
       onFocus={() => onFocusKey(geometry.midi)}
@@ -126,7 +104,6 @@ function KeyButton({
         height: `${geometry.height}%`,
       }}
     >
-      {/* The key's front: a white key's lip, a black key's slope, shortened while the key is down. */}
       <span
         aria-hidden
         className={cn(
@@ -135,10 +112,6 @@ function KeyButton({
           look.down ? 'scale-y-33' : null,
         )}
       />
-      {/*
-        The focus ring, on the face a finger touches (a black key whole, a white key below the black
-        keys), so the key keeps its place under its neighbours.
-      */}
       <span
         aria-hidden
         className={cn(
@@ -160,7 +133,6 @@ function KeyButton({
           aria-hidden
           className={cn(
             'relative flex w-full flex-col items-center text-center leading-tight transition-opacity duration-200 ease-out',
-            // A note's name never breaks ("C2" or "G♯" over two lines on narrow keys); a mark's word may.
             look.label.kind === 'name' || look.label.text.length <= 3
               ? 'px-0 whitespace-nowrap'
               : 'px-0.5 wrap-anywhere',
@@ -176,8 +148,6 @@ function KeyButton({
             text={look.label.text}
             className={cn(
               'tabular-nums',
-              // A plain key's name is quiet (the boards' keys: 12, medium, the key's ink at 60%, legible by Night); a lit or marked
-              // key's label is bold in its own ink.
               look.label.kind === 'name' && !look.down && look.fill === 'white'
                 ? 'font-medium opacity-60'
                 : 'font-bold',
@@ -197,7 +167,6 @@ function KeyButton({
   )
 }
 
-/** One key of the keyboard: re-renders only when its own look, name or place in the tab order change. */
 export const Key = memo(
   KeyButton,
   (a, b) =>

@@ -6,7 +6,6 @@ import { beforeEach, describe, expect, it } from 'vitest'
 import { renderApp } from './testing/render-app'
 
 describe('the shell’s shortcuts', () => {
-  // A computer: the letters can play (a phone's case is the keyboard's own test).
   beforeEach(() => void stubMatchMedia({ dark: false, pointer: 'fine' }))
   it('goes to a place on Alt and its number', async () => {
     const user = userEvent.setup()
@@ -26,7 +25,7 @@ describe('the shell’s shortcuts', () => {
     const bar = await screen.findByRole('navigation', { name: 'Main navigation' })
     expect(within(bar).getByRole('button', { name: 'Collapse the sidebar' })).toHaveAttribute(
       'title',
-      'Collapse the sidebar (Ctrl B)',
+      'Collapse the sidebar · Ctrl+B',
     )
     await user.keyboard('{Control>}b{/Control}')
     expect(settingsStore.getState().sidebar).toBe('collapsed')
@@ -49,7 +48,6 @@ describe('the shell’s shortcuts', () => {
     await screen.findByRole('heading', { level: 1, name: 'Songs' })
     await user.keyboard('?')
     const sheet = await screen.findByRole('dialog', { name: 'Shortcuts' })
-    // The screen's own first, its search's key, then the places anywhere.
     expect(within(sheet).getByRole('heading', { level: 3, name: 'Songs' })).toBeInTheDocument()
     expect(within(sheet).getByText('Search your songs')).toBeInTheDocument()
     expect(within(sheet).getByRole('heading', { level: 3, name: 'Anywhere' })).toBeInTheDocument()
@@ -63,9 +61,8 @@ describe('the shell’s shortcuts', () => {
     await user.keyboard('?')
     const sheet = await screen.findByRole('dialog', { name: 'Shortcuts' })
     const groups = within(sheet).getAllByRole('heading', { level: 3 })
-    expect(groups[0]).toHaveTextContent('Player')
+    expect(groups[0]).toHaveTextContent('Playback')
     expect(groups.at(-1)).toHaveTextContent('Anywhere')
-    // The shell's places are not the Player's: it has no navigation.
     expect(within(sheet).queryByText('Songs')).not.toBeInTheDocument()
   })
 
@@ -95,7 +92,6 @@ describe('the shell’s shortcuts', () => {
   it('lists the piano’s typing keys once the computer keyboard plays them', async () => {
     const user = userEvent.setup()
     const { settingsStore } = await renderApp('/practice/chords')
-    // The keys shown in place of the hands, which the computer's letters play.
     await user.click(await screen.findByRole('button', { name: 'Show the keys' }))
     await screen.findByRole('group', { name: 'Keyboard' })
     act(() => setKeyboard(settingsStore, { typing: true }))

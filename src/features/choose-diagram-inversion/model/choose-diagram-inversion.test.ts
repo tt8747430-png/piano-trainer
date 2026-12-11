@@ -10,7 +10,6 @@ const store = () =>
 describe('chooseDiagramInversion', () => {
   it('keeps the inversion chosen for a chord of a piece', () => {
     const inversions = store()
-    // D minor folds F3 A3 D4, its 1st inversion; set to A–D–F, its 2nd.
     chooseDiagramInversion(inversions, 'bz5', 'Dm', { chosen: 2, folded: 1 })
     expect(inversions.getState().pieces).toEqual({ bz5: { Dm: 2 } })
   })

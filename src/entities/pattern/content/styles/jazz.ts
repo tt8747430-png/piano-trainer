@@ -1,11 +1,6 @@
-/**
- * Jazz, blues and classical styles (R29 CP3), written by us for this app. Swung styles play their
- * 16ths on triplets; a waltz is written in 3/4, twelve steps a bar.
- */
 import type { WrittenStyle } from '../../model/style-types'
 import { JAZZ_FILL, SOFT_FILL, WALTZ_FILL } from './fills'
 
-/** The ride's "ding, ding-a ding" and the hi-hat's foot on 2 and 4. */
 const RIDE = 'x...x.x.x...x.x.'
 const FOOT = '....x.......x...'
 
@@ -18,7 +13,6 @@ export const JAZZ_STYLES: readonly WrittenStyle[] = [
     swing: true,
     bass: 'bassUpright',
     variations: [
-      // A walking bass, shells in the left hand, the Charleston on top.
       {
         rh: 'jaz',
         lh: 'shell',
@@ -26,7 +20,6 @@ export const JAZZ_STYLES: readonly WrittenStyle[] = [
         drums: { ride: RIDE, hatPedal: FOOT },
         fill: { drums: JAZZ_FILL },
       },
-      // Two-beat feel: the bass on 1 and 3, for a head's first chorus.
       {
         rh: 'r1',
         lh: 'shell',
@@ -34,7 +27,6 @@ export const JAZZ_STYLES: readonly WrittenStyle[] = [
         drums: { ride: RIDE, hatPedal: FOOT },
         fill: { drums: JAZZ_FILL },
       },
-      // Comping on every beat, the snare dropping bombs.
       {
         rh: 'b1',
         lh: 'shell',
@@ -77,7 +69,6 @@ export const JAZZ_STYLES: readonly WrittenStyle[] = [
     swing: true,
     bass: 'bassUpright',
     variations: [
-      // Brushes' time on the ride, held chords, the bass in half notes.
       {
         rh: 'r1',
         lh: 'shell',
@@ -103,7 +94,6 @@ export const JAZZ_STYLES: readonly WrittenStyle[] = [
     swing: true,
     bass: 'bassUpright',
     variations: [
-      // The bass on 1, the chord on 2 and 3; the ride's waltz.
       {
         rh: 'b1',
         lh: 'shell',
@@ -127,7 +117,6 @@ export const JAZZ_STYLES: readonly WrittenStyle[] = [
     tempo: 112,
     swing: true,
     variations: [
-      // A shuffle: the bass's 1–3–5–6 line, the ride in 8ths, the snare on 2 and 4.
       {
         rh: 'blu',
         lh: 'o',
@@ -158,7 +147,6 @@ export const JAZZ_STYLES: readonly WrittenStyle[] = [
     tempo: 66,
     swing: true,
     variations: [
-      // A slow 12/8 feel in four: every triplet on the hi-hat.
       {
         rh: 'r3',
         lh: 'o',
@@ -190,10 +178,7 @@ export const JAZZ_STYLES: readonly WrittenStyle[] = [
     family: 'classical',
     name: { en: 'Alberti', ru: 'Альбертиевы басы' },
     tempo: 96,
-    variations: [
-      // The broken chord low, high, middle, high in the right hand, the root held under it.
-      { rh: 'r4b', lh: 'r' },
-    ],
+    variations: [{ rh: 'r4b', lh: 'r' }],
   },
   {
     id: 'arpeggio',
@@ -212,7 +197,6 @@ export const JAZZ_STYLES: readonly WrittenStyle[] = [
     tempo: 132,
     meter: '3/4',
     variations: [
-      // The bass on 1, the chord on 2 and 3.
       { rh: 'r1', lh: 'str' },
       { rh: 'b1', lh: 'alt' },
     ],

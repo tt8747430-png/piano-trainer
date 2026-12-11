@@ -6,7 +6,6 @@ import { describe, expect, it } from 'vitest'
 
 const tailwind = path.dirname(createRequire(import.meta.url).resolve('tailwindcss/package.json'))
 
-/** The CSS the app's theme makes of some classes, compiled as the build compiles it. */
 async function compiled(classes: string[]): Promise<string> {
   const compiler = await compile(`@import 'tailwindcss'; @import './theme.css';`, {
     base: 'src/styles',
@@ -18,7 +17,6 @@ async function compiled(classes: string[]): Promise<string> {
   return compiler.build(classes)
 }
 
-/** Each style rule's selector, with the at-rules it stands in, outermost first. */
 function rulesOf(css: string): { selector: string; within: string[] }[] {
   const rules: { selector: string; within: string[] }[] = []
   const open: string[] = []
@@ -40,7 +38,6 @@ function rulesOf(css: string): { selector: string; within: string[] }[] {
 
 describe('the theme', () => {
   it('washes what a pointer rests on only where a fine pointer hovers: a tap leaves nothing behind', async () => {
-    // A phone that says it hovers keeps a tapped element hovered; its wash would stay (the title's).
     const hovered = rulesOf(
       await compiled([
         'hover:bg-foreground/5',

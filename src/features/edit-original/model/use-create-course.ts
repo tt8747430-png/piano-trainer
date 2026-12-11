@@ -5,7 +5,6 @@ import type { NetResult } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { slug } from '@/shared/lib'
 
-/** What an editor says of a new course: its name in English, its shelf, its level and its length. */
 export interface NewCourse {
   readonly name: string
   readonly shelf: Shelf
@@ -13,10 +12,6 @@ export interface NewCourse {
   readonly weeks: number
 }
 
-/**
- * An editor's new course (ADR 0116): its id the name's slug (numbered past the ids `taken`), created
- * on the server unpublished with no lessons, its record the first draft. Resolves to the new id.
- */
 export function useCreateCourse() {
   const editing = useContentEditing()
   return useCallback(

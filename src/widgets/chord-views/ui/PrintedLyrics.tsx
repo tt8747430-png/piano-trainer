@@ -4,17 +4,11 @@ import { printedSymbol } from '@/shared/lib/music'
 import { lyricLines, shownLines } from '../model/lyric-lines'
 import { LineSegments } from './LineSegments'
 
-/**
- * Chords over lyrics as it prints (ADR 0107): the song by section, each under its name in spaced
- * capitals, each line its chords printed over its words, every verse; in ink, with nothing a screen
- * adds (the strip, the line playing, chips to tap). A line is never split over two pages.
- */
 export function PrintedLyrics({
   performance,
   headings,
 }: {
   performance: Performance
-  /** Each section's name, by section; none for music of one section. */
   headings: readonly string[]
 }) {
   const shown = useMemo(() => shownLines(lyricLines(performance)), [performance])

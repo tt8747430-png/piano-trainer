@@ -10,7 +10,6 @@ const user = {
   app_metadata: {},
 } as unknown as User
 
-/** A client whose auth answers as the server would, the rest never reached. */
 const OPTIONS = { callback: 'https://app/auth/callback', online: () => true }
 
 const clientWith = (auth: Record<string, unknown>) => backendOf({ auth } as unknown as PianoClient)

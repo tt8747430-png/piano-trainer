@@ -13,11 +13,6 @@ import { scaleRun } from '@/shared/lib/schedule'
 import { scaleShown } from './marks'
 import type { ShownKeys } from '@/shared/ui'
 
-/**
- * A scale as a lesson shows it: its keys up an octave from the root, each with its degree and the
- * right hand's finger, the tonic in its own colour; and its run up and back in even 8ths, one hand,
- * fingered as taught, in the key it is written in.
- */
 export function scaleExample(
   root: SpelledNote,
   kind: ScaleKind,

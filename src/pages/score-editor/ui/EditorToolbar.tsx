@@ -1,0 +1,115 @@
+import { Download, Minus, Plus, Printer } from 'lucide-react'
+import type { ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useFoldKeys } from '@/features/live-keyboard'
+import { cn } from '@/shared/lib'
+import {
+  modifierCaps,
+  tipWithKeys,
+  useShortcuts,
+  useShortcutsPlatform,
+} from '@/shared/lib/shortcuts'
+import { KeysIcon, ToolKey, type CanvasZoom } from '@/shared/ui'
+import { AccidentalKeys, DotKey, RestKey, TieKey, TupletKey, ValueKeys } from './NoteKeys'
+import { PaletteFormContext, PaletteTipSide } from './palette-form'
+import { ACT, EditActs, Sep } from './EditActs'
+
+export function EditorToolbar({
+  zoom,
+  onExport,
+  onPrint,
+}: {
+  zoom: CanvasZoom | null
+  onExport?: (() => void) | undefined
+  onPrint: () => void
+}) {
+  const { t } = useTranslation(['editor', 'music', 'common', 'songs', 'player'])
+  const { folded, fold } = useFoldKeys()
+  const mac = useShortcutsPlatform()
+  const { mod } = modifierCaps(mac)
+  useShortcuts(t('shortcuts.view'), [
+    { label: t('player:print'), combo: { code: 'KeyP', mod: true }, run: onPrint },
+  ])
+  const act = (
+    label: string,
+    icon: ReactNode,
+    onClick: () => void,
+    key?: readonly string[],
+    disabled?: { when: boolean; reason: string },
+  ) => (
+    <ToolKey
+      label={label}
+      tip={key ? tipWithKeys(label, key, mac) : label}
+      tipSide="bottom"
+      disabled={disabled?.when}
+      reason={disabled?.reason}
+      onClick={onClick}
+      className={cn(ACT, 'text-foreground')}
+    >
+      {icon}
+    </ToolKey>
+  )
+  return (
+    <div
+      role="toolbar"
+      aria-label={t('palette.groups.notation')}
+      className="flex h-14 shrink-0 items-center gap-2 px-6 shadow-[inset_0_-1px_0_var(--color-border)]"
+    >
+      <PaletteFormContext value="toolbar">
+        <PaletteTipSide value="bottom">
+          <div
+            role="group"
+            aria-label={t('values.input')}
+            className="flex shrink-0 items-center rounded-card bg-muted p-0.5"
+          >
+            <RestKey />
+            <ValueKeys values={[1, 2, 4, 8, 16]} />
+            <DotKey />
+            <TieKey />
+            <TupletKey num={3} />
+            <Sep />
+            <AccidentalKeys />
+          </div>
+        </PaletteTipSide>
+      </PaletteFormContext>
+      <span className="flex-1" />
+      <EditActs />
+      {zoom ? (
+        <>
+          <Sep />
+          {act(t('music:sheet.canvas.zoomOut'), <Minus aria-hidden />, zoom.zoomOut, [mod, '−'], {
+            when: zoom.least,
+            reason: t('reason.leastZoom'),
+          })}
+          <button
+            type="button"
+            aria-label={t('music:sheet.canvas.actual')}
+            title={tipWithKeys(t('music:sheet.canvas.actual'), [mod, '0'], mac)}
+            onClick={zoom.actual}
+            className="h-11 min-w-14 shrink-0 cursor-pointer rounded-control px-1 text-sm font-semibold tabular-nums hover:bg-muted"
+          >
+            {t('music:sheet.canvas.zoom', { percent: zoom.percent })}
+          </button>
+          {act(t('music:sheet.canvas.zoomIn'), <Plus aria-hidden />, zoom.zoomIn, [mod, '+'], {
+            when: zoom.most,
+            reason: t('reason.mostZoom'),
+          })}
+        </>
+      ) : null}
+      <Sep />
+      <ToolKey
+        label={t('common:pianoKeys')}
+        tip={t('common:pianoKeys')}
+        tipSide="bottom"
+        pressed={!folded}
+        onClick={() => fold(!folded)}
+        className={cn(ACT, 'text-foreground')}
+      >
+        <KeysIcon aria-hidden />
+      </ToolKey>
+      <Sep />
+      {onExport ? act(t('songs:export.title'), <Download aria-hidden />, onExport) : null}
+      {act(t('player:print'), <Printer aria-hidden />, onPrint, [mod, 'P'])}
+    </div>
+  )
+}

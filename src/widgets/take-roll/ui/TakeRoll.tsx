@@ -14,28 +14,17 @@ import {
 import { barIndexAt, rollOf } from '../model/roll'
 import { RollPlayhead } from './RollPlayhead'
 
-/** A bar's width and a key's lane, in the roll's own units (it is drawn to its width). */
 const BAR = 100
 const LANE = 8
-/**
- * The least a bar is drawn on screen, in px: a long take scrolls sideways rather than squeeze; where
- * its number is a button under it, a finger's 44.
- */
 const LEAST_BAR_PX = { roll: 24, numbered: 44 } as const
 
-/**
- * The split point (A40, Flat's staff divider): a line across the roll under the key the upper staff
- * starts at, dragged up or down (a finger or a mouse), or moved by the arrow keys; named by its key.
- */
 function SplitHandle({
   split,
   top,
   keyAt,
 }: {
   split: { readonly key: Midi; readonly onChange: (key: Midi) => void }
-  /** Where its line stands, as a share of the roll's height. */
   top: number
-  /** The key whose lane's bottom is nearest a share of the roll's height. */
   keyAt: (share: number) => Midi
 }) {
   const { t } = useTranslation('editor')
@@ -66,7 +55,6 @@ function SplitHandle({
       }}
       onPointerUp={() => (dragging.current = false)}
       onPointerCancel={() => (dragging.current = false)}
-      // The slider's keys: a key up or down, an octave with Shift or Page Up and Down, the ends.
       onKeyDown={(event) => {
         const octave = event.shiftKey ? 12 : 1
         const to: Partial<Record<string, number>> = {
@@ -93,15 +81,6 @@ function SplitHandle({
   )
 }
 
-/**
- * A take drawn as a piano roll, as the Take and Takes boards' PROLL: on a card, each key's note a bar
- * on its lane from its onset for as long as it sounds, the notes from the split up in amber and those
- * under it in blue (the two staves it is written into), the bars parted by hairlines, the whole take
- * across the card's width (a long take scrolls sideways). On a take's page (`bars`), its bars' numbers
- * under it, each playing from its bar, the bars Keep bars keeps on the yellow wash, and under them how
- * many notes it holds or where it plays from; in Review your recording a tap on the roll plays from
- * the bar tapped.
- */
 export function TakeRoll({
   take,
   pickup,
@@ -115,29 +94,20 @@ export function TakeRoll({
   className,
 }: {
   take: Take
-  /** Whether its song opens on a pickup: its bars numbered as the score numbers them (`barNumber`). */
   pickup: boolean
-  /** The bars kept (Keep bars' choice), from 0: on the yellow wash. */
   kept?: { readonly first: number; readonly last: number } | undefined
-  /** While it plays: when on the audio clock it started, and from where in the take (ms). */
   playing: { readonly at: number; readonly fromMs: number } | null
   onPlayFrom: (bar: number) => void
-  /** The take snapped (A40, Review your recording): drawn over the notes played, which fade. */
   quantised?: readonly QuantisedNote[] | undefined
-  /** The notes as played drawn: false hides them (Hide raw notes). */
   raw?: boolean
-  /** The key the hands split at (it and up the upper staff), dragged up or down by its handle. */
   split?: { readonly key: Midi; readonly onChange: (key: Midi) => void } | undefined
-  /** Its bars' numbers under it, and its count or where it plays from: a take's page. */
   bars?: boolean
-  /** The roll's height. */
   className?: string
 }) {
   const { t } = useTranslation('editor')
   const roll = useMemo(() => rollOf(take), [take])
   const count = roll.bars.length
   const width = count * BAR
-  // The lanes, the split's two keys among them.
   const lanes = useMemo(() => {
     if (!split) return roll.lanes
     const top = Math.max(roll.lanes[0] ?? split.key, split.key)
@@ -153,7 +123,6 @@ export function TakeRoll({
   const hand = (key: number) => (key >= splitKey ? 'fill-roll-upper' : 'fill-roll-lower')
   const isKept = (bar: number) => !kept || (bar >= kept.first && bar <= kept.last)
   const playingAt = playing ? roll.bars[barIndexAt(roll, playing.fromMs)]?.number : undefined
-  // `number` counts the written bars from 1; said as the score numbers them.
   const said = (number: number) => barNumber(number - 1, pickup)
   const playingBar = playingAt === undefined ? null : said(playingAt)
   return (

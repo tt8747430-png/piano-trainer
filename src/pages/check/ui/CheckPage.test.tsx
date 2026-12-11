@@ -42,10 +42,8 @@ describe('Check', () => {
       await user.click(screen.getByRole('button', { name: i < 3 ? 'Next' : 'Results' }))
     }
     expect(await screen.findByText('0 of 4')).toBeInTheDocument()
-    // The score takes the focus from the Results that ended the check, so a screen reader reads it.
     expect(screen.getByText('0 of 4')).toHaveFocus()
     expect(screen.getAllByRole('button', { name: 'Done' })).toHaveLength(1)
-    // Each skill a row, opening where it is practised.
     expect(
       within(screen.getByRole('region', { name: 'Skills' })).getByRole('link', {
         name: 'Minor bluesOpen in Scales',
@@ -61,7 +59,6 @@ describe('Check', () => {
       for (let i = 0; i < 4; i++)
         recordAnswer(progressStore, { skill: scaleSkill('blues'), correct: true }, new Date())
     })
-    // Finish the check (answers wrong or right do not matter for the line: the step is now learned).
     while (!screen.queryByText(/is now marked learned/)) {
       const keyboard = await screen.findByRole('group', { name: 'Keyboard' })
       await user.click(within(keyboard).getByRole('button', { name: 'C4' }))

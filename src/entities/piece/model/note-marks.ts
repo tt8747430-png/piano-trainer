@@ -17,7 +17,6 @@ import {
 import { pitchText } from './music'
 import { readPitch } from './note-text'
 
-/** Each mark's word in a song's text (docs/CONTENT.md, ADR 0097). */
 const ARTICULATION_WORDS: Readonly<Record<Articulation, string>> = {
   accent: 'acc',
   staccato: 'stacc',
@@ -93,7 +92,6 @@ const EXPRESSION_BY_WORD = lookup(EXPRESSION_WORDS)
 
 const GRACE = 'gr:'
 const GLISS = 'gliss'
-/** `ftrem2`: a two-note tremolo of its strokes. */
 const TWO_NOTE_TREMOLO = /^ftrem([1-3])$/
 const TEMPO = 'tempo:'
 const NUMERAL = 'rn:'
@@ -105,22 +103,18 @@ const SWING_WORDS: Readonly<Record<SwingMark, string>> = {
 }
 const SWING_BY_WORD = lookup(SWING_WORDS)
 
-/** What a tempo mark may say: 20 to 400 beats a minute. */
 const TEMPO_RANGE = { from: 20, to: 400 } as const
 
-/** `96`: a tempo mark's beats a minute, whole, or null. */
 function readTempo(text: string): number | null {
   const tempo = Number(text)
   return /^\d+$/.test(text) && tempo >= TEMPO_RANGE.from && tempo <= TEMPO_RANGE.to ? tempo : null
 }
 
-/** `V7/ii`: a Roman numeral as the numerals kernel writes it, or null. */
 function readNumeral(text: string): string | null {
   const numeral = parseNumeral(text)
   return numeral ? numeralText(numeral) : null
 }
 
-/** Free text as a token holds it: its spaces, commas and brackets escaped. */
 const readText = (text: string): string | null => {
   try {
     const read = decodeURIComponent(text)
@@ -129,20 +123,14 @@ const readText = (text: string): string | null => {
     return null
   }
 }
-/** An appoggiatura's: its grace notes unslashed. */
 const APPOGGIATURA = 'app:'
 
-/** `D5+E5`: grace notes' pitches as written, or null. */
 function readGrace(text: string): GraceNote[] | null {
   if (text === '') return null
   const notes = text.split('+').map(readPitch)
   return notes.every((n) => n !== null) ? notes : null
 }
 
-/**
- * A token's marks, `acc,stacc,tr,(,8va,p,cresc,gr:D5`, or null where one is unknown, empty, or a kind
- * that holds one comes twice (two ornaments, two dynamics).
- */
 export function readMarks(text: string): NoteMarks | null {
   const words = text.split(',').map((word) => word.trim())
   if (words.some((word) => word === '')) return null
@@ -191,7 +179,15 @@ export function readMarks(text: string): NoteMarks | null {
       const text = readText(word.slice(TEXT.length))
       read = text !== null && once('text', text)
     } else if (word === '(') read = once('slurStart', true)
+    else if (word === '(^') read = once('slurStart', 'above')
+    else if (word === '(v') read = once('slurStart', 'below')
     else if (word === ')') read = once('slurEnd', true)
+    else if (word === 'stem^') read = once('stem', 'up')
+    else if (word === 'art^') read = once('articSide', 'above')
+    else if (word === 'tie^') read = once('tieSide', 'above')
+    else if (word === 'tiev') read = once('tieSide', 'below')
+    else if (word === 'artv') read = once('articSide', 'below')
+    else if (word === 'stemv') read = once('stem', 'down')
     else if (word.startsWith(GRACE)) {
       const grace = readGrace(word.slice(GRACE.length))
       read = grace !== null && once('grace', grace)
@@ -209,10 +205,6 @@ export function readMarks(text: string): NoteMarks | null {
   return articulations.length > 0 ? { articulations, ...marks } : marks
 }
 
-/**
- * Marks as a token writes them, in one order: articulations, ornament, roll, slurs, octave,
- * glissando, two-note tremolo, dynamic, hairpin, expression, grace, tempo, swing, numeral, text.
- */
 export function writeMarks(marks: NoteMarks): string {
   const graceText = (grace: readonly GraceNote[]) =>
     (grace[0]?.appoggiatura ? APPOGGIATURA : GRACE) + grace.map(pitchText).join('+')
@@ -221,8 +213,12 @@ export function writeMarks(marks: NoteMarks): string {
     marks.ornament && ORNAMENT_WORDS[marks.ornament],
     marks.arpeggio &&
       (marks.arpeggio === 'up' ? 'arp^' : marks.arpeggio === 'down' ? 'arpv' : 'arp'),
-    marks.slurStart && '(',
+    marks.slurStart &&
+      (marks.slurStart === 'above' ? '(^' : marks.slurStart === 'below' ? '(v' : '('),
     marks.slurEnd && ')',
+    marks.stem && (marks.stem === 'up' ? 'stem^' : 'stemv'),
+    marks.articSide && (marks.articSide === 'above' ? 'art^' : 'artv'),
+    marks.tieSide && (marks.tieSide === 'above' ? 'tie^' : 'tiev'),
     marks.octave,
     marks.glissando && GLISS,
     marks.twoNoteTremolo && `ftrem${marks.twoNoteTremolo}`,

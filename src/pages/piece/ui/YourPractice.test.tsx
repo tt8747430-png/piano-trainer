@@ -4,13 +4,11 @@ import { renderApp } from '@/app/testing/render-app'
 import { TAKES_STORAGE_KEY, TAKES_VERSION } from '@/entities/take'
 import { createMemoryStorage } from '@/shared/lib'
 
-/** A take of bz5's first bar at its tempo: one key struck at its downbeat, nothing after. */
 function withTake(): Storage {
   const storage = createMemoryStorage()
   storage.setItem(
     TAKES_STORAGE_KEY,
     JSON.stringify({
-      // A take's notes are saved as [key, at, held, velocity].
       state: {
         takes: [
           {
@@ -35,13 +33,13 @@ function withTake(): Storage {
 }
 
 describe('Your practice (R34)', () => {
-  it('says the last and best take, the bars one by one, and the one next step', async () => {
+  it('says the last and best recording, the bars one by one, and the one next step', async () => {
     await renderApp('/songs/bz5', { storage: withTake() })
     const card = await screen.findByRole('region', { name: 'Your practice' })
     const meters = within(card).getAllByRole('meter')
     expect(meters.map((meter) => meter.getAttribute('aria-label'))).toEqual([
-      'Last take',
-      'Best take',
+      'Last recording',
+      'Best recording',
     ])
     expect(within(card).getByText('Bar 1: 0% right')).toBeInTheDocument()
     expect(within(card).getByText('Bar 2: not played')).toBeInTheDocument()

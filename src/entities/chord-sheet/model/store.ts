@@ -22,34 +22,21 @@ export const CHORD_SHEETS_STORAGE_KEY = 'pt-chord-sheets'
 export const CHORD_SHEETS_VERSION = 3
 export { DEFAULT_SHEET_SETTINGS }
 
-/** The style a sheet plays in when none it names is known: the Chord player's first, Pop 1. */
 const DEFAULT_STYLE = 'pop-1'
 
-/** The learner's chord sheets (R29 CP5): the one in hand, kept between visits, and My chord sheets. */
 export interface ChordSheetsState {
-  /** The sheet in hand when none of My chord sheets is open. */
   readonly scratch: ChordSheetEntry
-  /** The sheet in hand's name where it came named: the song or the progression it was opened from. */
   readonly scratchName: string | null
-  /** Newest first. */
   readonly mine: readonly SavedChordSheet[]
-  /** The next sheet's number: a deleted id is never reused. */
   readonly nextId: number
-  /**
-   * The sheets opened last, the latest first (R76): My chord sheets by id, the sheet in hand as
-   * `IN_HAND`. The sheet's name in the Chord player's bar opens them.
-   */
   readonly recent: readonly RecentSheet[]
 }
 
-/** The sheet in hand among the recent sheets. */
 export const IN_HAND = 'in-hand'
 export type RecentSheet = string
-/** The recent sheets the bar's menu lists. */
 export const MOST_RECENT_SHEETS = 5
 export type ChordSheetsStore = StoreApi<ChordSheetsState>
 
-/** A new sheet: one empty Verse in C major, 4/4, in Pop 1 at 100. */
 export const NEW_ENTRY: ChordSheetEntry = {
   text: sheetToText(emptySheet()),
   draft: null,
@@ -89,11 +76,9 @@ function partLevel(saved: unknown, otherwise: PartLevel): PartLevel {
   return { on: flag(part.on, otherwise.on), level: between(part.level, 0, 100, otherwise.level) }
 }
 
-/** A count-in in bars; a sheet saved when it was on or off counts one bar or none. */
 const countIn = (saved: unknown): CountIn =>
   saved === true ? 1 : (COUNT_INS.find((bars) => bars === saved) ?? DEFAULT_SHEET_SETTINGS.countIn)
 
-/** Saved settings read field by field; at least one instrument stays on (the piano where none is). */
 export function readSettings(saved: unknown): ChordSheetSettings {
   const settings = isRecord(saved) ? saved : {}
   const read: ChordSheetSettings = {
@@ -101,6 +86,7 @@ export function readSettings(saved: unknown): ChordSheetSettings {
     bass: partLevel(settings.bass, DEFAULT_SHEET_SETTINGS.bass),
     drums: partLevel(settings.drums, DEFAULT_SHEET_SETTINGS.drums),
     countIn: countIn(settings.countIn),
+    click: settings.click === true,
     plays: between(settings.plays, 0, SHEET_PLAYS, DEFAULT_SHEET_SETTINGS.plays),
     volume: between(settings.volume, 0, 100, DEFAULT_SHEET_SETTINGS.volume),
     transpose: between(settings.transpose, TRANSPOSE_RANGE.min, TRANSPOSE_RANGE.max, 0),
@@ -110,7 +96,6 @@ export function readSettings(saved: unknown): ChordSheetSettings {
     : { ...read, piano: { ...read.piano, on: true } }
 }
 
-/** An entry that reads: its text a sheet; its style, tempo and settings read or their defaults. */
 function readEntry(saved: unknown): ChordSheetEntry | null {
   if (!isRecord(saved) || typeof saved.text !== 'string') return null
   const sheet = textToSheet(saved.text)
@@ -128,7 +113,6 @@ function readEntry(saved: unknown): ChordSheetEntry | null {
 const SHEET_ID = /^sheet-(\d+)$/
 const LINK_ID = /^[0-9a-f-]{36}$/
 
-/** A shared sheet's link as kept; none where it does not read. */
 function readOnline(saved: unknown): OnlineLink | null {
   if (!isRecord(saved) || typeof saved.id !== 'string' || !LINK_ID.test(saved.id)) return null
   return {
@@ -140,7 +124,6 @@ function readOnline(saved: unknown): OnlineLink | null {
   }
 }
 
-/** Stored JSON is untrusted: what reads is kept, field by field. */
 function sanitize(persisted: unknown): ChordSheetsState {
   const saved = savedObject<ChordSheetsState>(persisted)
   const seen = new Set<string>()

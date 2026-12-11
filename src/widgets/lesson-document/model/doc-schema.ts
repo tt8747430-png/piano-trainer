@@ -5,26 +5,21 @@ import { carriedBlockOf } from './carried'
 import { moveBlock } from './doc-blocks'
 import { DOC } from './lesson-doc'
 
-/** An attribute a node carries of the lesson and never prints, nor copies onto a line split from it. */
 const carried = { default: null, keepOnSplit: false, rendered: false }
 
-/** The document: the lesson's title, its summary, then its sections' headings and blocks. */
 const LessonDoc = Node.create({
   name: 'doc',
   topNode: true,
   content: `${DOC.title} ${DOC.summary} block*`,
 })
 
-/** A page's About (R29 B9): the lesson's document with no title or summary, its blocks alone. */
 const AboutDoc = LessonDoc.extend({ content: 'block*' })
 
-/** The custom properties a style sets, as an element's `style` (only `--block-*`, from a short list). */
 const styleCss = (style: unknown): string =>
   Object.entries(styleVars(sanitiseStyle(style)))
     .map(([name, value]) => `${name}: ${value}`)
     .join('; ')
 
-/** A block's own look (R29 B9): drawn as the page draws it, its node carrying it; never split onto a new line. */
 const blockStyle = {
   default: null,
   keepOnSplit: false,
@@ -33,7 +28,6 @@ const blockStyle = {
     attributes['style'] ? { 'data-block-style': '', style: styleCss(attributes['style']) } : {},
 }
 
-/** A line of words alone, no bold (a title, a summary, a takeaway, a note's parts). */
 const plainLine = (name: string, tag: string, data: string, group?: string) =>
   Node.create({
     name,
@@ -50,12 +44,10 @@ const LessonSummary = plainLine(DOC.summary, 'p', 'lesson-summary')
 const NoteRule = plainLine(DOC.noteRule, 'p', 'note-rule')
 const NoteText = plainLine(DOC.noteText, 'p', 'note-text')
 
-/** A section's takeaway: its one sentence on a card at its end. */
 const Takeaway = plainLine(DOC.takeaway, 'aside', 'takeaway', 'block').extend({
   addAttributes: () => ({ text: carried }),
 })
 
-/** A note on sand, or (with its rule's name first) a rule's card. */
 const Note = Node.create({
   name: DOC.note,
   group: 'block',
@@ -66,7 +58,6 @@ const Note = Node.create({
   renderHTML: () => ['div', { 'data-note': '' }, 0],
 })
 
-/** An example the lesson plays, a question or a link: one atom carrying its fields, shown as it reads. */
 const LessonExample = Node.create<{ view: NodeViewRenderer | null }>({
   name: DOC.example,
   group: 'block',
@@ -77,7 +68,6 @@ const LessonExample = Node.create<{ view: NodeViewRenderer | null }>({
   addAttributes: () => ({
     block: {
       default: null,
-      // Copied and pasted, it keeps its fields.
       parseHTML: (element: HTMLElement) => {
         try {
           return carriedBlockOf(JSON.parse(element.getAttribute('data-lesson-example') ?? ''))
@@ -97,7 +87,6 @@ const LessonExample = Node.create<{ view: NodeViewRenderer | null }>({
   },
 })
 
-/** What a text, a heading or a step carries of the lesson: its whole block, its words in both languages. */
 const Carried = Extension.create({
   name: 'carried',
   addGlobalAttributes: () => [
@@ -110,7 +99,6 @@ const Carried = Extension.create({
   ],
 })
 
-/** Alt+↑ and Alt+↓ move the block the caret is in past its neighbour. */
 const MoveBlocks = Extension.create({
   name: 'moveBlocks',
   addKeyboardShortcuts() {
@@ -123,11 +111,6 @@ const MoveBlocks = Extension.create({
   },
 })
 
-/**
- * The lesson document's schema (round 21): its title and summary, sections' headings (h2 only),
- * paragraphs with a bold lead, numbered steps, notes, takeaways and examples as atoms (drawn by
- * `exampleView` where given); Alt+↑/↓ moving blocks; TipTap's own undo, drop cursor and trailing line.
- */
 export function docExtensions({
   exampleView = null,
   more = [],
@@ -135,7 +118,6 @@ export function docExtensions({
 }: {
   exampleView?: NodeViewRenderer | null
   more?: readonly AnyExtension[]
-  /** A page's About: no title or summary. */
   about?: boolean
 } = {}): AnyExtension[] {
   return [

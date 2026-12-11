@@ -16,17 +16,11 @@ const sameHeading = (a: Heading, b: Heading): boolean =>
   a.key === b.key &&
   a.meter === b.meter
 
-/** What a section's heading keeps through a new name or a split: its key and its meter. */
 const keptOf = ({ key, meter }: Heading): Pick<Heading, 'key' | 'meter'> => ({
   ...(key === undefined ? {} : { key }),
   ...(meter === undefined ? {} : { meter }),
 })
 
-/**
- * A new section's heading as its kind and place name it: a verse the number after the verses before
- * it, a part the first letter no part of the piece has yet (a part's letter names its music, so A A B A
- * is a form, and no part is ever lettered again).
- */
 function named(
   kind: SectionKind,
   before: readonly DraftSection[],
@@ -41,10 +35,6 @@ function named(
   return { kind }
 }
 
-/**
- * The numbered verses from section `from` on moved by `by` where their number is `atLeast` or more:
- * a verse put in before them counts them on, one taken out counts them back, so no two verses are 2.
- */
 function countVerses(draft: Draft, from: number, atLeast: number, by: 1 | -1): Draft {
   let changed = false
   const sections = draft.sections.map((section, i) => {
@@ -57,10 +47,6 @@ function countVerses(draft: Draft, from: number, atLeast: number, by: 1 | -1): D
   return changed ? { ...draft, sections } : draft
 }
 
-/**
- * The numbered verses counted 1, 2, 3… in order: after bars are taken, a verse that went (or one whose
- * heading gave way to the section after it) leaves no gap, nor a piece that starts at Verse 2.
- */
 export function versesInOrder(draft: Draft): Draft {
   let count = 0
   let changed = false
@@ -75,24 +61,20 @@ export function versesInOrder(draft: Draft): Draft {
   return changed ? { ...draft, sections } : draft
 }
 
-/** The verses after section `index` counted back where it was a numbered verse that goes. */
 const withoutVerse = (draft: Draft, index: number, heading: Heading | undefined): Draft =>
   heading?.kind === 'verse' && heading.n !== undefined
     ? countVerses(draft, index + 1, heading.n + 1, -1)
     : draft
 
-/** The verses after section `index` counted on where it became a numbered verse. */
 const withVerse = (draft: Draft, index: number, heading: Heading): Draft =>
   heading.kind === 'verse' && heading.n !== undefined
     ? countVerses(draft, index + 1, heading.n, 1)
     : draft
 
-/** Section `index` made a section of another kind, named afresh. */
 export function setSectionKind(draft: Draft, index: number, kind: SectionKind): Draft {
   const section = draft.sections[index]
   if (!section) return draft
   const others = draft.sections.filter((other) => other !== section)
-  // Named afresh, it keeps its key and its meter.
   const heading: Heading = {
     ...named(kind, draft.sections.slice(0, index), others),
     ...keptOf(section.heading),
@@ -105,12 +87,6 @@ export function setSectionKind(draft: Draft, index: number, kind: SectionKind): 
   return withVerse(withoutVerse(renamed, index, section.heading), index, heading)
 }
 
-/**
- * A key change at section `index` (ADR 0114), as Flat changes key from a bar: that section and those
- * after it in the same key, up to the next change of key, written in `key`; a section in the song's
- * key writes none. The notes stay as they are, spelling and all: only their signature changes, and
- * a note written or stepped there after is spelled in the new key (`keyAt`).
- */
 export function setSectionKey(draft: Draft, index: number, key: Key): Draft {
   if (!draft.sections[index]) return draft
   const was = keyText(sectionKey(draft, index))
@@ -130,10 +106,6 @@ export function setSectionKey(draft: Draft, index: number, key: Key): Draft {
   return { ...draft, sections }
 }
 
-/**
- * A new section from bar `index`, of the kind it was in, named next, in the key and the meter it was
- * in (a change of key or time goes on past it); a bar starting one changes nothing.
- */
 export function newSection(draft: Draft, index: number): Draft {
   const slots = slotsOf(draft)
   const slot = slots[index]
@@ -153,7 +125,25 @@ export function newSection(draft: Draft, index: number): Draft {
   return withVerse(split, containing + 1, heading)
 }
 
-/** Section `index` joined to the one before it, its lines after that one's. */
+export function moveSection(draft: Draft, index: number, to: number): Draft {
+  if (index < 1) return draft
+  const slots = slotsOf(draft)
+  const starts = slots.flatMap((slot, i) => (slot.newSection ? [i] : []))
+  const from = starts[index]
+  const before = starts[index - 1]
+  if (from === undefined || before === undefined || to === from) return draft
+  if (to <= before || to >= (starts[index + 1] ?? slots.length)) return draft
+  const heading = slots[from]?.newSection ?? null
+  return withSlots(
+    draft,
+    slots.map((slot, i) => {
+      if (i === from) return { ...slot, newSection: null, newLine: true }
+      if (i === to) return { ...slot, newSection: heading, newLine: true }
+      return slot
+    }),
+  )
+}
+
 export function joinSection(draft: Draft, index: number): Draft {
   const joined = draft.sections[index]
   if (index < 1 || !joined) return draft

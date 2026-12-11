@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest'
 import { isMscx, musicXmlToMscx, mscxToMusicXml } from './mscx'
 import { readMusicXml } from './read'
 
-/** A MuseScore 3 score as MuseScore writes one: two staves of a piano, its frame, its marks. */
 const MUSESCORE_3 = `<?xml version="1.0" encoding="UTF-8"?>
 <museScore version="3.02">
   <Score>
@@ -110,7 +109,7 @@ describe('mscxToMusicXml', () => {
 
   it('reads each staff’s notes: ties, a triplet, a grace note, chords and a second voice', () => {
     const top = score.notes.filter((note) => note.staff === 0).map((note) => note.midi)
-    // The tied B sounds once, for a half and a triplet eighth.
+
     expect(top).toEqual([67, 71, 72, 74, 79])
     const tied = score.notes.find((note) => note.staff === 0 && note.midi === 71)
     expect(tied && tied.durationTicks > (score.notes[0]?.durationTicks ?? 0)).toBe(true)

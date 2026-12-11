@@ -5,7 +5,6 @@ import { dropTwoSevenths, sixthDiminishedChords } from './barry-harris'
 import { modes } from './jonny'
 import { HANON_NUMBERS, hanon } from './hanon'
 
-/** The highest a left hand's note goes: A♯4, so it reads on the bass staff. */
 const LEFT_TOP = 70
 const highestLeft = (performance: Performance) =>
   Math.max(...performance.notes.filter((n) => n.hand === 'lh').map((n) => n.midi))

@@ -4,7 +4,6 @@ import { useLibraryLayout } from '@/entities/library'
 import { ButtonLink, NotFound } from '@/shared/ui'
 import { LibraryScreen } from './LibraryScreen'
 
-/** A folder of the library (ADR 0106): its songs; gone (archived or deleted in another tab), not found. */
 export function FolderPage() {
   const { t } = useTranslation('common')
   const { folderId } = useParams({ from: '/shell/songs/folders/$folderId' })

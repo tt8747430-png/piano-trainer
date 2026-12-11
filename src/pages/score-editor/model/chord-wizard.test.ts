@@ -7,7 +7,6 @@ describe('the chord wizard', () => {
     const minor7 = { letter: 'D', accidental: 0, quality: 'm7', inversion: 0 } as const
     expect(chordSymbol(wizardChord(minor7))).toBe('Dm7')
     expect(chordSymbol(wizardChord({ ...minor7, accidental: 1 }))).toBe('D#m7')
-    // An inversion puts a chord tone in the bass, spelled as the chord spells it.
     expect(chordSymbol(wizardChord({ ...minor7, letter: 'A', inversion: 1 }))).toBe('Am7/C')
     expect(
       chordSymbol(

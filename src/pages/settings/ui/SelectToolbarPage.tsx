@@ -5,11 +5,6 @@ import { SettingsGroup } from '@/shared/ui'
 import { BarEditor, BarPreview } from '@/widgets/bar-editor'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
-/**
- * Settings › Library › Selection toolbar (R29 B10, R32; memory-palaces'): the bar a selection of
- * songs and folders shows, one to four actions. A page of Settings' own, so the list marks it and its
- * Back works. Lessons, courses and takes get theirs with a Select mode of their own.
- */
 export function SelectToolbarPage() {
   const { t } = useTranslation('settings')
   const settings = useSettingsStoreApi()

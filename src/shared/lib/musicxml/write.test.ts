@@ -4,7 +4,6 @@ import { notate, type TimedMusic } from '@/shared/lib/notation'
 import { readMusicXml } from './read'
 import { scoreToMusicXml } from './write'
 
-/** Two bars of a meter, empty, as the score editor writes a new song's. */
 const twoBars = (meter: Meter, timeSymbol = false): TimedMusic => {
   const beats = beatsPerBar(meter)
   return {

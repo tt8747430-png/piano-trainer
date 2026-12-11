@@ -1,16 +1,8 @@
-/* `dark:` follows the app's theme attribute, not the OS, so shadcn primitives obey the setting. */
 @custom-variant dark (&:where([data-theme=dark], [data-theme=dark] *));
-/* A phone on its side on the music stand: short and wide (the Player's two-column layout). */
 @custom-variant landscape-phone (@media (orientation: landscape) and (max-height: 520px) and (max-width: 1023px));
-/* A phone held upright narrower than 390px: the transport's seven controls a size down. */
 @custom-variant small-phone (@media (max-width: 389.98px));
-/* The narrowest phones held upright (under 360px): a bar of round buttons gives up what it can spare. */
 @custom-variant narrow-phone (@media (max-width: 359.98px));
-/* Inside a screen while Focus hides the sidebar and the side panels (`use-focus-mode.ts`). */
 @custom-variant focus-mode (&:is([data-sidebar=focus] *));
-/* A wash under the pointer only where a mouse or a trackpad hovers, at every size: a phone keeps a
-   tapped element hovered, and some say they hover, so a tap would leave its wash behind (the
-   printed title's, a palette key's). */
 @custom-variant hover {
   @media (hover: hover) and (pointer: fine) {
     &:hover {
@@ -18,8 +10,6 @@
     }
   }
 }
-/* Keys docked at the foot of a screen wide for its height (a phone on its side, a laptop): the
-   screen's floating actions stand at its side, over the keys, not over the little height left. */
 @custom-variant aside {
   @media (orientation: landscape) and (max-height: 520px), (width >= 64rem) {
     :root:has([data-slot='docked']) & {
@@ -32,6 +22,12 @@
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);
+  --color-band: var(--band);
+  --color-on-band: var(--on-band);
+  --color-on-band-soft: var(--on-band-soft);
+  --color-on-band-ring: var(--on-band-ring);
+  --color-bar-on: var(--bar-on);
+  --color-rail-chosen: var(--rail-chosen);
   --color-card-foreground: var(--card-foreground);
   --color-chosen: var(--chosen);
   --color-chosen-honey: var(--chosen-honey);
@@ -55,6 +51,7 @@
   --color-destructive: var(--destructive);
   --color-heart: var(--heart);
   --color-heart-rest: var(--heart-rest);
+  --color-recording: var(--recording);
   --color-destructive-foreground: var(--destructive-foreground);
   --color-alert: var(--alert);
   --color-alert-foreground: var(--alert-foreground);
@@ -103,8 +100,6 @@
   --color-key-black: var(--key-black);
   --color-honey-ring: var(--honey-ring);
   --color-honey-wash: var(--honey-wash);
-  --color-layout-edge: var(--layout-edge);
-  --color-layout-zone: var(--layout-zone);
   --color-slip-0: var(--slip-0);
   --color-slip-1: var(--slip-1);
   --color-slip-2: var(--slip-2);
@@ -114,7 +109,6 @@
   --color-wheel-near-inner: var(--wheel-near-inner);
   --color-honey-ink: var(--honey-ink);
   --color-toast-action: var(--toast-action);
-  --color-eyebrow: var(--eyebrow);
   --color-played: var(--played);
   --color-practised-day: var(--practised-day);
   --color-medal-bronze: var(--medal-bronze);
@@ -135,20 +129,11 @@
   --color-on-key-scale: var(--on-key-scale);
   --color-key-focus: var(--key-focus);
   --color-key-focus-halo: var(--key-focus-halo);
-
-  /*
-   * The canvas's two faces (r41_kit FONT and SERIF): Instrument Sans for reading and acting, Iowan
-   * Old Style, the book serif Apple ships, for titles and chord symbols. Instrument Sans has no
-   * Cyrillic, so Russian reads in the system's sans after it, as the boards set it. Neither face
-   * has ♭ ♮ ♯: both take them from Text Accidentals, set for text (fonts/), not a staff, and the
-   * other music signs from Text Music Signs, Noto Music limited to them.
-   */
   --font-sans:
     'Instrument Sans Variable', 'Text Accidentals', 'Text Music Signs', -apple-system,
     'Helvetica Neue', system-ui, sans-serif;
   --font-display:
     'Iowan Old Style', 'Text Accidentals', 'Text Music Signs', 'Palatino', Georgia, serif;
-  /* A music sign that stands alone: set by the music font's own metrics. */
   --font-music: 'Noto Music', serif;
 
   --color-role-root: var(--role-root);
@@ -160,21 +145,7 @@
   --color-role-13th: var(--role-13th);
   --color-on-role: var(--on-role);
 }
-
-/*
- * The type scale, one size per text style (headline 17, title 3 20, title 2 22, title 1 28, large
- * title 34, display 44), in rem so it follows the reader's own text size; and the one easing. On
- * Tailwind's own names so cn() keeps sorting them.
- */
 @theme {
-  /*
-   * One shape scale (R14, DESIGN.md Shapes): a control 12 · a card 14 · a menu or popover 16, its
-   * items 10 (concentric in its 6 inset) · a sheet and a centred dialog 22 · a pill round.
-   * The keys are drawings, not controls: a black key's foot 6, a white key's 9; a row's 30px tile,
-   * a mark, 8 (canvas 128). Everything else takes `rounded-control`, `-card`, `-sheet` or `-pill`; Tailwind's own sizes, which the shadcn
-   * primitives keep in their classes, resolve to the same scale (`src/styles/shapes.test.ts`). In
-   * `@theme` proper, not inline, so plain CSS reads them too (`var(--radius-card)`).
-   */
   --radius-control: var(--radius);
   --radius-card: calc(var(--radius) + 2px);
   --radius-sheet: calc(var(--radius) + 10px);
@@ -183,11 +154,8 @@
   --radius-key-black: calc(var(--radius) - 6px);
   --radius-key-white: calc(var(--radius) - 3px);
   --radius-tile: calc(var(--radius) - 4px);
-  /* A small picture, a cover, a sidebar's row: 10, a step in from the control's 12. */
   --radius-thumb: calc(var(--radius) - 2px);
-  /* The keys' frame, the canvas's FRAME (r47_blocks): a keyboard on its own, fixed or in a lesson: 20. */
   --radius-keys: calc(var(--radius) + 8px);
-  /* The smallest marks: a checkbox, a bar in a strip, a cover's staff card: 4. */
   --radius-mark: calc(var(--radius) - 8px);
   --radius-xs: var(--radius-control);
   --radius-sm: var(--radius-control);
@@ -197,16 +165,9 @@
   --radius-2xl: var(--radius-control);
   --radius-3xl: var(--radius-card);
   --radius-4xl: var(--radius-sheet);
-
-  /*
-   * Three letter-spacings only (edge-lines laws, Type anatomy 10): a title of 34px and above, a chord's
-   * or a figure's large digits, and small capitals. Everything else 0.
-   */
   --tracking-title: -0.01em;
   --tracking-figures: -0.03em;
   --tracking-caps: 0.04em;
-
-  /* Apple's Subheadline and Footnote: a row's detail and second line (15), a caption under it (13). */
   --text-footnote: 0.8125rem;
   --text-subhead: 0.9375rem;
   --text-lg: 1.0625rem;
@@ -221,11 +182,9 @@
   --text-4xl--line-height: 1.15;
   --text-5xl: 2.75rem;
   --text-5xl--line-height: 1.1;
-  /* By role, as the boards set them: a place's title on a laptop (Songs, Settings, a bar's title from
-     lg), and a thing's name heading its own page (a badge, an achievement, a run's result). Each line's
-     height is the caller's. */
   --text-place: 1.875rem;
   --text-name: 1.625rem;
+  --text-long-title: 1.5rem;
   --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
 }
 
@@ -233,17 +192,14 @@
   * {
     border-color: var(--color-border);
   }
-  /* A field a sheet scrolls into sight above the phone's keyboard brings its label with it. */
   [data-slot='drawer-content'] :is(input, textarea) {
     scroll-margin-block: 2.5rem 1rem;
   }
   html {
     color-scheme: light;
-    /* Both faces carry every weight they are asked for: never a smeared fake bold. */
     font-synthesis-weight: none;
     -webkit-text-size-adjust: 100%;
     text-size-adjust: 100%;
-    /* No rubber band or pull-to-refresh: the app's pages end where they end. */
     overscroll-behavior: none;
   }
   @media screen {
@@ -251,17 +207,12 @@
       color-scheme: dark;
     }
   }
-  /* The keys' greatest height, a share of the screen's: a phone on its side keeps room for the music,
-     its keys and their divider together under half its height. */
   :root {
     --keys-most: 32dvh;
     @variant landscape-phone {
       --keys-most: 22dvh;
     }
   }
-  /* The phone's tab bar, a glass capsule 64 high floating over the home indicator (the canvas's
-     TABBAR): what sits at the screen's foot stays above it. On a phone on its side it is the compact
-     capsule (52 high, 24 over the foot, as iOS's in compact height); beside a sidebar, nothing. */
   :root {
     --tab-bar-foot: max(--spacing(3), calc(env(safe-area-inset-bottom) - --spacing(1)));
     --nav-bar: calc(--spacing(16) + var(--tab-bar-foot));
@@ -273,8 +224,6 @@
       --nav-bar: 0px;
     }
   }
-  /* The room the screen's floating actions take (`FloatingHost` measures them, a gap included): at the
-     foot, their height; standing `aside`, their width, at the side they stand. The page pads by it. */
   :root {
     --floating-gap: --spacing(3);
     --floating-foot: var(--floating-block, 0px);
@@ -291,7 +240,6 @@
       --floating-right: 0px;
     }
   }
-  /* A screen's side gutter: 16px on a phone, 24px from 640px, 56px beside a sidebar (every laptop board's column). */
   :root {
     --gutter: --spacing(4);
     @variant sm {
@@ -304,8 +252,6 @@
   body {
     @apply bg-background font-sans text-foreground antialiased;
   }
-  /* Under reduced motion every transition and animation is instant (craft-details, Motion): a layer
-     still opens and closes, at once; 0.01ms, not 0, so Base UI's end events still fire. */
   @media (prefers-reduced-motion: reduce) {
     *,
     ::before,
@@ -316,7 +262,6 @@
       scroll-behavior: auto !important;
     }
   }
-  /* Titles are typeset in the book's serif, semibold; reading text and controls stay in the sans. */
   h1,
   h2,
   h3 {
@@ -326,8 +271,6 @@
   body {
     -webkit-tap-highlight-color: transparent;
   }
-  /* An app, not a document: a long press selects nothing and opens no callout or loupe… On every
-     element, not the body alone: WebKit does not carry it down to an SVG's text or a button's. */
   *,
   *::before,
   *::after {
@@ -335,7 +278,6 @@
     user-select: none;
     -webkit-touch-callout: none;
   }
-  /* …except where the learner types. */
   input,
   textarea,
   [contenteditable] {
@@ -348,7 +290,6 @@
   svg {
     -webkit-user-drag: none;
   }
-  /* A control answers the first tap: no double-tap zoom waiting behind it. */
   button,
   a,
   label,
@@ -371,9 +312,6 @@
     outline: 3px solid var(--color-ring);
     outline-offset: 2px;
   }
-  /* A focused control scrolls clear of what stays over the page (WCAG 2.4.11): the pinned keyboard at
-     its tallest (the notch, its divider, keys at --keys-most), and at the foot the
-     phone's tab bar and the keys docked over it. */
   html:has([data-slot='pinned']) {
     scroll-padding-top: calc(
       var(--keys-most) + --spacing(6) + max(--spacing(4), env(safe-area-inset-top))
@@ -382,19 +320,13 @@
   html:has([data-slot='app-nav']) {
     scroll-padding-bottom: calc(var(--nav-bar) + var(--docked, 0px) + var(--floating-foot));
   }
-  /* While the phone's keyboard is up, a field focused scrolls clear of it instead (what floats at
-     the foot has stepped aside): the room it covers, `keyboard-viewport`'s `--kb-inset`. */
   html[data-keyboard] {
     scroll-padding-bottom: calc(var(--kb-inset) + --spacing(6));
   }
-  /* Keys docked at the foot leave the top to the screen's bar alone. */
   html:has([data-slot='docked']) {
     scroll-padding-top: calc(--spacing(20) + max(--spacing(4), env(safe-area-inset-top)));
   }
 }
-
-/* A bar's title on a phone: it fades and lifts away over the page's first 40px of scroll while the bar
-   stays (the canvas's data-bar-title); a laptop's bar keeps it. */
 @utility bar-title {
   animation: bar-title linear both;
   animation-timeline: scroll(root);
@@ -412,8 +344,6 @@
     translate: 0 -6px;
   }
 }
-
-/* The soft caps every field and group is captioned in (the kit's CAPS): 13 semibold, tracked 0.04em, soft ink. */
 @utility caps {
   font-family: var(--font-sans);
   font-size: 0.8125rem;
@@ -423,8 +353,6 @@
   text-transform: uppercase;
   color: var(--color-muted-foreground);
 }
-
-/* A Practice page's subject (the interval, the progression, the pattern, the exercise): 36 in the display face, bold, 1.1, tightened 1%. */
 @utility subject-title {
   font-family: var(--font-display);
   font-size: 2.25rem;
@@ -433,8 +361,6 @@
   letter-spacing: var(--tracking-title);
   text-wrap: balance;
 }
-
-/* The head over a card of rows on a page (Practise, Options, How to play): 14 semibold in ink. */
 @utility section-head {
   font-family: var(--font-sans);
   font-size: 0.875rem;
@@ -442,13 +368,6 @@
   font-weight: 600;
   color: var(--color-foreground);
 }
-
-/* DESIGN's card: lighter paper than the page, a soft 1px line round it, 14px corners. */
-/*
- * The laptop Settings dialog's pane (the board's SETCSS): every group a sentence-case heading, 16
- * semibold in ink, 4 over its rows; the rows lie on the pane, no card, 56 tall, parted by hairlines,
- * their words on the pane's edge; a footer on that edge too.
- */
 @utility settings-pane {
   & [data-slot='settings-group'] {
     gap: --spacing(1);
@@ -469,7 +388,6 @@
   & [data-slot='settings-card'] {
     border: 0;
     border-radius: 0;
-    /* The card's ring is a shadow: none on the pane. */
     box-shadow: none;
     background: transparent;
     overflow: visible;
@@ -490,10 +408,6 @@
     padding-inline: 0;
   }
 }
-/*
- * A picture's edge (craft-details, Images): a cover, a paint tile, a course's banner. 1px inside it at
- * 10% of the ink, black by day and white by night, so a light picture keeps its edge on the paper.
- */
 @utility picture-edge {
   @apply ring-1 ring-foreground/10 ring-inset;
 }
@@ -501,12 +415,6 @@
 @utility card {
   @apply rounded-card bg-card ring-1 ring-border;
 }
-
-/*
- * Rows parted by a line that takes no room, as the boards' GROUP draws them (an inset line under each
- * row but the last, not a border): a list of 52 or 80 rows stands 52 or 80 a row. `rows-line` in the
- * line's ink, `rows-hairline` in the softer hairline. Zero specificity, so a row's own position wins.
- */
 @utility rows-line {
   :where(& > :not(:last-child)) {
     position: relative;
@@ -537,11 +445,6 @@
     pointer-events: none;
   }
 }
-
-/*
- * A block's or a place's look (R29 B9, `shared/lib/style`): the steps `styleVars` names, and a styled
- * place's cards reading them. A place without a look of its own sets none of this and keeps DESIGN's card.
- */
 :root {
   --block-radius-0: 0px;
   --block-radius-1: calc(var(--radius) - 6px);
@@ -562,7 +465,6 @@
   background-color: var(--block-surface);
   color: var(--block-text);
 }
-/* A block in a style of its own (a lesson's, an About's): its card drawn in that style. */
 [data-block-style] {
   border-radius: var(--block-radius);
   border: var(--block-border) solid var(--border);
@@ -571,7 +473,6 @@
   color: var(--block-text);
   padding: var(--block-padding);
 }
-/* Spacing is the rows' height too (R32-C): a table's rows on a laptop, a card's on a phone. */
 [data-card-look][data-spacing='compact'] {
   --row-min: --spacing(12);
 }
@@ -587,14 +488,6 @@
 [data-card-look][data-layout='grid'] {
   grid-template-columns: repeat(auto-fill, minmax(min(11rem, 100%), 1fr));
 }
-
-/*
- * One selected style (R15, DESIGN.md Choices): every chosen thing (a segment, a chip, a toggle, a
- * tab, a place, a toolbar's tool, a picker's cell) wears the one chosen fill to its own edges, in
- * ink, its line and weight unchanged, its muted words in ink too; hover is the lighter muted fill. One
- * highlight, never two.
- * `chosen:` styles the state where a control needs more (an icon's fill).
- */
 @custom-variant chosen (&:is([aria-pressed='true'], [aria-checked='true'], [data-checked], [aria-current='page'], [aria-selected='true'], [data-status='active'], [data-active]));
 @utility choice {
   transition-property: color, background-color, border-color;
@@ -625,7 +518,6 @@
     background-color: var(--color-chosen);
     color: var(--color-foreground);
   }
-  /* On the chosen fill a muted line (a count, a subtitle) loses its contrast: it reads in ink there. */
   &:is(
       [aria-pressed='true'],
       [aria-checked='true'],
@@ -639,80 +531,63 @@
     color: var(--color-foreground);
   }
 }
-
-/* A screen's gutter, and what bleeds across it to the screen's edges (a bar, a row that scrolls sideways). */
 @utility px-gutter {
   padding-inline: var(--gutter);
 }
 @utility -mx-gutter {
   margin-inline: calc(-1 * var(--gutter));
 }
-/* A row that scrolls sideways snaps its first item to the gutter, not to the screen's edge. */
 @utility scroll-px-gutter {
   scroll-padding-inline: var(--gutter);
 }
-/* The same gutter clear of a notch at the side, on a phone on its side: the screen's own edges. */
 @utility px-gutter-safe {
   padding-left: max(var(--gutter), env(safe-area-inset-left));
   padding-right: max(var(--gutter), env(safe-area-inset-right));
 }
-/* The right edge alone, where the left is a rail's or a sidebar's, which clear the notch themselves. */
 @utility pr-gutter-safe {
   padding-right: max(var(--gutter), env(safe-area-inset-right));
 }
-/* The screen's right edge, clear of the floating actions where they stand at its right. */
 @utility pr-floating {
   padding-right: calc(max(var(--gutter), env(safe-area-inset-right)) + var(--floating-right));
 }
-/* The page's reading column, 672 wide and centred (DESIGN.md, Placement): a page's content, its bar's row
-   (`ScreenHeader column`) and a phone's sheet stand on it, so their edges meet at every width. */
 @utility page-column {
   margin-inline: auto;
   width: 100%;
   max-width: var(--container-2xl);
 }
-/* A grid of cards that takes the width it is given: as many columns of at least 18rem as fit. */
 @utility grid-cards {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(18rem, 100%), 1fr));
 }
-/* A page's choices, each a labelled field: as many columns of at least 20rem as fit, each as wide as
-   its share, so one field on a phone and two or three beside a sidebar. */
 @utility grid-fields {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(20rem, 100%), 1fr));
 }
-
-/* Clear the notch and the home indicator: named utilities, not arbitrary values in markup. */
 @utility pt-safe {
   padding-top: max(--spacing(4), env(safe-area-inset-top));
 }
-/* The screen's bar takes the place of its page's top padding: it pads itself clear of the notch. */
 @utility -mt-safe {
   margin-top: calc(-1 * max(--spacing(4), env(safe-area-inset-top)));
 }
-/* What stays at the top sits under the screen's bar while it shows (`ScreenBarProvider`). */
 @utility top-screen-bar {
   top: var(--screen-bar, 0px);
 }
-/* What is pinned under the bar keeps the notch's room only while the bar is away (\`Pinned\`). */
 @utility pt-pinned {
   padding-top: calc(env(safe-area-inset-top) * var(--screen-bar-away, 0));
 }
 @utility pb-safe {
   padding-bottom: env(safe-area-inset-bottom);
 }
-/* The same with a floor: a sheet's footer keeps its inset where there is no home indicator. */
+@utility keys-foot {
+  --keys-under: env(safe-area-inset-bottom);
+  padding-bottom: max(0px, calc(env(safe-area-inset-bottom) - --spacing(2)));
+  &:has(> figure) {
+    padding-bottom: 0;
+  }
+}
 @utility pb-safe-4 {
   padding-bottom: max(--spacing(4), env(safe-area-inset-bottom));
 }
-/* While the phone's keyboard is up (`keyboard-viewport`'s `data-keyboard`), what floats at the
-   screen's foot steps aside rather than ride on the keyboard: the floating actions, the toasts, and
-   the phone's tab bar (Mindscape's, its ADR 0002). The tab bar is the places' own too: on what a place
-   opens (`data-away`) it steps away and the screen has the whole height; a bar that takes its place
-   (Select's, `data-takes-tab-bar`) stands there alone. The page pads for them no more: its foot pads by
-   the keyboard's range instead (`pb-foot-*`). Upright and on its side alike: a phone on its side
-   has no sidebar either, and its 393 of height is the last to spare for a bar over what a place opened. */
 :root[data-keyboard] {
   --floating-foot: 0px;
 }
@@ -722,20 +597,17 @@
 }
 @media (max-width: 63.99rem) {
   :root:has([data-slot='app-nav'][data-away]),
-  :root:has([data-takes-tab-bar]) {
-    /* The foot is the home indicator's then: what floats stands on it, as the canvas's dock does (34
-       over a 34 indicator), or 12 from the screen's edge where there is none. */
+  :root:has([data-takes-tab-bar]),
+  :root:has([data-full-screen]) {
     --nav-bar: env(safe-area-inset-bottom);
     --floating-gap: max(0px, calc(--spacing(3) - env(safe-area-inset-bottom)));
   }
-  /* The keyboard covers the foot: nothing to keep a gap above (it wins over the rule above). */
   :root[data-keyboard],
   :root[data-keyboard]:has([data-slot='app-nav'][data-away]),
-  :root[data-keyboard]:has([data-takes-tab-bar]) {
+  :root[data-keyboard]:has([data-takes-tab-bar]),
+  :root[data-keyboard]:has([data-full-screen]) {
     --nav-bar: 0px;
   }
-  /* The tab bar comes and goes as memory-palaces' does: it fades and slides from the foot, never
-     cut in or out (a display swap that waits for the fade, and a start style for its return). */
   [data-slot='app-nav'] {
     transition:
       opacity 180ms ease-out,
@@ -759,9 +631,6 @@
     }
   }
 }
-/* A sheet over the phone's keyboard stands on it: Base UI's VirtualKeyboardProvider measures the room
-   the keyboard covers (`--drawer-keyboard-inset`, Mindscape's sheets), and its footer gives back the
-   home indicator's inset the keyboard covers too. */
 @utility pb-sheet-keyboard {
   padding-bottom: var(--drawer-keyboard-inset, 0px);
 }
@@ -774,34 +643,21 @@
 @utility pb-safe-2 {
   padding-bottom: max(--spacing(2), env(safe-area-inset-bottom));
 }
-/* A screen beside the laptop's sidebar: clear of it, open (15.5rem, the boards' 248) or collapsed (4.5rem), by a gutter. */
 @utility pl-sidebar {
   padding-left: calc(--spacing(62) + var(--gutter) + var(--floating-left));
 }
 @utility pl-sidebar-collapsed {
   padding-left: calc(--spacing(18) + var(--gutter) + var(--floating-left));
 }
-/* A screen in Focus: no sidebar, clear of the window's edge by a gutter alone. */
 @utility pl-focus {
   padding-left: calc(var(--gutter) + var(--floating-left));
 }
-/* A phone on its side: the screen clear of a notch at its left by a gutter, and of the floating
-   actions where they stand at its left. */
 @utility pl-safe-left {
   padding-left: calc(env(safe-area-inset-left) + var(--gutter) + var(--floating-left));
 }
-/* Drawn only in sight (R32): a long score's lines out of view cost no style, layout, paint or hit
-   test. Its height while skipped is the screen's to give (`contain-intrinsic-size` in `style`). */
 @utility drawn-in-sight {
   content-visibility: auto;
 }
-/* What floats over the page casts a soft shade (`tokens.css`' `--elevation-*`): resting second
-   actions, the main action and the transport, a pointer over either. */
-/*
- * A key's face as a real piano's (R33), drawn as light and shade over whatever fill the key has, so a
- * mark keeps its colour: an ivory key lit from the player's side, deeper under the felt, its edges
- * catching the light and the shade, casting a little shadow; sunk, the far end goes darker.
- */
 @utility key-face-white {
   background-image: linear-gradient(
     to bottom,
@@ -821,7 +677,6 @@
     inset 1px 0 0 var(--key-edge-light),
     inset -1px 0 0 var(--key-edge-shade);
 }
-/* An ebony key: bevelled sides, a sheen along its top towards the player, its shadow on the ivory. */
 @utility key-face-black {
   background-image: linear-gradient(
     to bottom,
@@ -847,14 +702,12 @@
     inset -2px 0 0 var(--key-cast),
     0 1px 2px var(--key-cast);
 }
-/* A white key's front lip catching the light; a black key's sloped front. */
 @utility key-lip-white {
   background-image: linear-gradient(to bottom, var(--key-edge-light), var(--key-far));
 }
 @utility key-front-black {
   background-image: linear-gradient(to bottom, var(--key-sheen), var(--key-cast));
 }
-/* A computer key's cap printed on a key: the letter that plays it. */
 @utility key-cap {
   display: grid;
   place-items: center;
@@ -867,7 +720,6 @@
   background-color: color-mix(in oklab, currentColor 12%, transparent);
   box-shadow: inset 0 -1px 0 color-mix(in oklab, currentColor 22%, transparent);
 }
-/* The key slip's felt along the keys' far end, its shadow on them. */
 @utility key-felt {
   height: 0.25rem;
   background-image: linear-gradient(
@@ -884,10 +736,12 @@
 @utility elevation-thumb {
   box-shadow: var(--elevation-thumb);
 }
+@utility elevation-menu {
+  box-shadow: var(--elevation-menu);
+}
 @utility elevation-1 {
   box-shadow: var(--elevation-1);
 }
-/* What floats over the page (the canvas's docks): the glass, its line ring and the float's tight lift. */
 @utility glass {
   background-color: var(--glass);
   backdrop-filter: blur(24px) saturate(1.8);
@@ -903,13 +757,11 @@
     0 0 0 1px rgb(176 122 42 / 0.28),
     var(--elevation-float);
 }
-/* A layer over the page that is not glass (a dialog, a popover): the line ring and the float's shade. */
 @utility layer-shadow {
   box-shadow:
     0 0 0 1px var(--border),
     var(--elevation-2);
 }
-/* A window over the page (the app Settings, a thing's Settings): the line ring and its deep shade. */
 @utility window-shadow {
   box-shadow:
     0 0 0 1px var(--border),
@@ -921,8 +773,6 @@
 @utility elevation-3 {
   box-shadow: var(--elevation-3);
 }
-/* A dial's card grows from its button and its rows come up one after another, the nearest the
-   button first; they leave together. */
 @utility dial-card {
   animation: dial-card-in 200ms var(--ease-out) both;
   & > li {
@@ -965,10 +815,6 @@
     translate: 0 6px;
   }
 }
-/*
- * The Metronome's Flash on the beat: the screen washed in honey as each beat sounds, fading at once;
- * opacity alone moves. Under reduced motion it does not flash: the beats' squares still show the beat.
- */
 .beat-flash {
   animation: beat-flash 320ms var(--ease-out) forwards;
 }
@@ -985,33 +831,24 @@
     display: none;
   }
 }
-/* Docked over the tab bar, and what floats over the keys docked there (`--docked`, `Docked`). */
 @utility bottom-nav-bar {
   bottom: var(--nav-bar);
 }
-/* Keys docked at the foot rest on the screen's floating bar (the design's stack): over it, never under. */
 @utility bottom-over-floating {
   bottom: calc(var(--nav-bar) + var(--floating-foot));
 }
 @utility bottom-docked {
   bottom: calc(var(--nav-bar) + var(--docked, 0px));
 }
-/* A page's foot padding, and the keys docked at its foot clear of it: `pb-docked-28`. */
 @utility pb-docked-* {
   padding-bottom: calc(--spacing(--value(integer)) + var(--docked, 0px));
 }
-/* A screen's foot padding, clear of all that stands at its foot: the phone's tab bar, the keys docked
-   over it and the floating actions over them, and while typing the range the phone's keyboard asks
-   (`--kb-range`): `pb-foot-6`. */
 @utility pb-foot-* {
   padding-bottom: calc(
     --spacing(--value(integer)) + var(--nav-bar) + var(--docked, 0px) + var(--floating-foot) +
       var(--kb-range, 0px)
   );
 }
-/* A screen that fills the room `AppShell`'s main leaves it, no more, so what it centres stands in the
-   middle of what is seen (the Metronome): the viewport less main's top and foot padding, as it pads
-   at each size (`pb-foot-6`, on a phone on its side `pb-foot-4`, on a laptop `pb-foot-12`). */
 @utility min-h-screen-free {
   --foot-pad: --spacing(6);
   min-height: calc(
@@ -1025,24 +862,55 @@
     --foot-pad: --spacing(12);
   }
 }
-/* Where a toast stands (the canvas's one toast): on a phone over all that stands at the screen's foot;
-   on a laptop 28 up, the floating actions at the pane's corner beside it, or 116 up over a floating
-   bar that spans the foot (a lesson's), clear of it. */
 @utility toast-foot {
-  bottom: calc(--spacing(3) + var(--nav-bar) + var(--docked, 0px) + var(--floating-foot));
+  bottom: calc(
+    --spacing(3) + var(--nav-bar) + var(--docked, 0px) + var(--over-docked, 0px) +
+      var(--floating-foot)
+  );
   @variant lg {
     bottom: calc(--spacing(7) + var(--docked, 0px));
   }
 }
+@utility chord-fit {
+  --fit: min(
+    calc(100cqi / ((var(--line, 2) + var(--raised, 0) * 0.6) * 0.9)),
+    calc((100cqi - var(--raised, 0) * 10.8px) / (var(--line, 2) * 0.9))
+  );
+  font-size: min(21px, max(12px, var(--fit)));
+  @variant lg {
+    font-size: min(30px, max(12px, var(--fit)));
+  }
+}
+@utility toast-column {
+  position: fixed;
+  inset-inline: 0;
+  margin-inline: auto;
+  width: min(26rem, calc(100vw - 2 * var(--gutter)));
+  @variant lg {
+    left: --spacing(62);
+    width: --spacing(115);
+  }
+}
+[data-slot='toast-viewport'] {
+  translate: 0 calc(-1 * var(--notices, 0px));
+  transition: translate 300ms var(--ease-out);
+}
 @media (width >= 64rem) {
-  :root:has([data-slot='floating-actions'] [role='toolbar']) [data-slot='toast-viewport'] {
+  :root:has([data-slot='floating-actions'] [role='toolbar'])
+    :is([data-slot='toast-viewport'], [data-slot='notices']) {
     bottom: calc(--spacing(29) + var(--docked, 0px));
   }
 }
-/* The keys shown or hidden from the bar's Keyboard (R34) leave and come as one, fading, while the
-   page under them takes or gives their room at once; the screen's floating actions ride with them.
-   Named only while the change runs (`morph`): a named element is a backdrop root, and the glass over
-   or inside it would blur nothing, the tiles under a floating bar showing through its honey. */
+@media (width >= 64rem) {
+  :root:has([data-toast-over='rail'])
+    :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
+    left: --spacing(19);
+  }
+  :root:has([data-toast-over='panel'])
+    :is([data-slot='toast-viewport'], [data-slot='notices'], [data-slot='count-in']) {
+    left: --spacing(107);
+  }
+}
 @utility vt-keys {
   :root[data-morphing] & {
     view-transition-name: keys;
@@ -1052,7 +920,6 @@
 ::view-transition-new(root) {
   animation: none;
 }
-/* The screen's floating actions ride up and down with the keys under them, never jumping. */
 @utility vt-floating {
   :root[data-morphing] & {
     view-transition-name: floating-actions;
@@ -1074,8 +941,6 @@
   object-position: right bottom;
   mix-blend-mode: normal;
 }
-/* The actions keep their size, held from the column's top, so the button nearest the keys is the only
-   one to come or go. */
 ::view-transition-old(floating-actions),
 ::view-transition-new(floating-actions) {
   width: 100%;
@@ -1109,21 +974,12 @@
     opacity: 0;
   }
 }
-
-/* What is docked beside the sidebar starts where the screen does: at its 248 (15.5rem), as `pl-sidebar`. */
 @utility left-sidebar {
   left: --spacing(62);
 }
 @utility left-sidebar-collapsed {
   left: --spacing(18);
 }
-
-/* The Player's screen, and the score editor's (widgets/practice-player, ADR 0061, 0115):
-   its parts placed by `data-area`.
-   At every size a column: the bar (its lead and actions in columns of their own, so neither squeezes
-   the other), the sheet taking what is left, Wait mode's line and the keys at the foot. On a phone on
-   its side Wait mode's line joins the bar's row, between its lead and its actions, so the sheet keeps
-   the height its row would take.*/
 @utility player-screen {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
@@ -1133,8 +989,6 @@
     'sheet'
     'status'
     'keys';
-  /* The music's scroll room under the transport floating over its foot: room to scroll into, never a
-     row kept empty. */
   --float-room: 5.5rem;
   & > [data-area='bar'] {
     grid-area: bar;
@@ -1148,13 +1002,10 @@
   & > [data-area='status'] {
     grid-area: status;
   }
-  /* The score editor's work (ADR 0114): in the sheet's area, its palette docked beside or under the
-     music it lays out itself. */
   & > [data-area='work'] {
     grid-area: sheet;
     min-height: 0;
   }
-  /* The transport floats over the sheet's foot (ADR 0061, 0115), taking no room of its own. */
   & > [data-area='dock'] {
     grid-area: sheet;
     align-self: end;
@@ -1162,7 +1013,6 @@
     z-index: 30;
     margin-bottom: 0.5rem;
   }
-  /* The Player's transport in its own row at the foot (R31-P): nothing floats over the music. */
   & > [data-area='transport'] {
     grid-area: transport;
   }
@@ -1175,9 +1025,6 @@
       'keys'
       'transport';
   }
-  /* On a phone on its side the bar is one row, Wait mode's line in it beside its end group, keeping
-     its words (ADR 0108, 0105, 0115). The bar's columns are the screen's, so the line stands in its
-     own. */
   @variant landscape-phone {
     grid-template-columns: auto minmax(0, 1fr) minmax(0, max-content) auto;
     grid-template-rows: auto minmax(0, 1fr) auto;
@@ -1185,8 +1032,6 @@
       'bar bar bar bar'
       'sheet sheet sheet sheet'
       'keys keys keys keys';
-    /* Along the sheet's foot, as upright and as the editor's dock (ADR 0115): the sheet between the
-       bar and the keys is shorter than an upright transport, which covered the bar and the keys. */
     --float-room: 4rem;
     & > [data-area='status'] {
       grid-area: 1 / 3;
@@ -1205,14 +1050,8 @@
     }
   }
 }
-
-/* The score's bar, the Player's and the editor's one surface (ADR 0115; their boards, loop round 61):
-   Close at its start, Play · Edit in its middle, the screen's own glass group at its end; glass
-   buttons over the music, no band and no hairline. The end's column holds at least the editor's three
-   buttons, so the switch stands in the same place in both bars and nothing moves between them. */
 @utility score-bar {
   position: relative;
-  /* Over the music, whose area is positioned for what floats on it. */
   z-index: 25;
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
@@ -1229,7 +1068,6 @@
   &:has(> [data-area='middle']) {
     grid-template-columns: minmax(0, 1fr) auto minmax(max-content, 1fr);
     grid-template-areas: 'lead middle actions';
-    /* Three 44px buttons: the editor's Undo, Redo and More. */
     & > [data-area='actions'] {
       min-width: --spacing(33);
     }
@@ -1238,9 +1076,6 @@
     grid-area: middle;
     justify-self: center;
   }
-  /* A 320px phone, or one with Display Zoom (round 28, R31-E): Close, Done and the end's buttons keep
-     one row with their gaps closed, each icon button 40px wide (still 44px tall) and Done's padding
-     tighter, so none covers another. Above it the columns stand 8 apart, as the Editor board's. */
   @media (width < 360px) {
     column-gap: --spacing(1);
     & > [data-area='actions'] {
@@ -1273,19 +1108,7 @@
     }
   }
 }
-
-/* The Player's Diagrams view (widgets/chord-views, ADR 0108): its parts placed by `data-area` in the
-   room above the transport floating over its foot (the view's padding is `--float-room`), never under
-   it. Down the screen the title at the head, then the chords, the beat strip and the words sung, in
-   the middle of the room under the title (the rows either side share what is left); on a phone on
-   its side, where the bar and the keys leave a short room, the chords down its whole height, and
-   beside them the title, the strip and the words, in the middle of it. A short room keeps the line
-   sung and leaves out the next before the chords give anything up; then the chords take what the
-   rest leaves them, never more than they are drawn at: their diagrams shrink to it (`max-h-full`). */
 @utility diagrams-view {
-  /* The Player's Diagrams board (loop round 61): the title at the head; the chords' row, the beat
-     strip and the line sung standing together in the middle of the room under it, 16 apart (20 on
-     a laptop). */
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   grid-template-rows: auto minmax(0, 1fr) auto auto auto minmax(0, 1fr);
@@ -1326,25 +1149,17 @@
     }
   }
 }
-
-/* Paper: the page's own margins, as a printed chart has. */
 @page {
   margin: 16mm;
 }
-
-/* A score's A4 pages print as drawn, their margins their own (ADR 0096, 0107). */
 @page score {
   size: A4;
   margin: 0;
 }
-
-/* The Player's print (ADR 0107): while its render stands, it alone is printed, the app left out; a
-   score's pages one to a sheet of paper, as wide and tall as it, with no shadow. */
 @media print {
   body:has(> [data-slot='song-print']) > :not([data-slot='song-print']) {
     display: none !important;
   }
-  /* On white paper, where the browser prints backgrounds. */
   html:has(> body > [data-slot='song-print']),
   body:has(> [data-slot='song-print']) {
     background: none;
@@ -1372,8 +1187,6 @@
     scroll-behavior: auto !important;
   }
 }
-
-/* A row that scrolls sideways under the finger with no bar drawn: shelves, chips, the chords' row. */
 @utility scrollbar-none {
   scrollbar-width: none;
   &::-webkit-scrollbar {

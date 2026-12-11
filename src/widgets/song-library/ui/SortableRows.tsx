@@ -5,12 +5,6 @@ import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
 import { useSortableList } from '@/shared/lib'
 import { useLibraryDnd, type SortedList } from '../model/library-dnd'
 
-/**
- * One list of Select's rows sorted by their handles (Mindscape's engine, `useSortableList`), in the
- * library's one drag (`LibraryDnd`): dragged by a finger or a mouse, or picked up by Space or Enter
- * and moved by the arrows; the order dropped goes to `onMove`. A screen reader hears where the row
- * is, by its name and its place.
- */
 export function SortableRows<Id extends string>({
   label,
   ids,
@@ -19,7 +13,6 @@ export function SortableRows<Id extends string>({
   row,
   inHand,
 }: {
-  /** The list's name. */
   label: string
   ids: readonly Id[]
   nameOf: (id: Id) => string
@@ -30,7 +23,6 @@ export function SortableRows<Id extends string>({
   const list = useSortableList({ ids, onDrop: onMove })
   const { join } = useLibraryDnd()
   const own = (id: string) => list.items.find((item) => item === id)
-  // The list as it stands now, read by the drag at each of its moments.
   const latest = useRef<SortedList | null>(null)
   useLayoutEffect(() => {
     latest.current = {
@@ -60,7 +52,6 @@ export function SortableRows<Id extends string>({
       }),
     [join, label],
   )
-  // In Select as out of it (`LibraryRows`): the rows in one card (canvas 133).
   return (
     <SortableContext items={[...list.items]} strategy={rectSortingStrategy}>
       <ul aria-label={label} className={GROUPED_LIST}>

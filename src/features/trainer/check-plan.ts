@@ -6,17 +6,12 @@ import type { Asks } from './draw'
 export interface CheckPlan {
   readonly of: StepId
   readonly skills: readonly SkillId[]
-  /** Its rounds, asked in order. */
   readonly asks: Asks
   readonly length: number
 }
 
 const NO_EVIDENCE = (): readonly Answer[] => []
 
-/**
- * The skills in turn, each as often as its evidence still lacks to be Known (at least once): a
- * learner who answers every question right ends the check with every skill Known.
- */
 function untilKnown(
   skills: readonly SkillId[],
   answersOf: (skill: SkillId) => readonly Answer[],
@@ -28,10 +23,6 @@ function untilKnown(
   ).flat()
 }
 
-/**
- * A Check's questions: a journey's chapter's chord family or scale until each is Known, which marks
- * the step learned (ADR 0025). A lesson is read and a song played, never checked.
- */
 export function checkPlan(
   of: StepId,
   answersOf: (skill: SkillId) => readonly Answer[] = NO_EVIDENCE,

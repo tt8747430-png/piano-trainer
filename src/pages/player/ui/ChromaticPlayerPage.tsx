@@ -7,10 +7,6 @@ import { useChromaticPlayer } from '../model/use-chromatic-player'
 import { ChromaticSettings, ChromaticSetup } from './ChromaticSetup'
 import { RunLayout } from './RunLayout'
 
-/**
- * The chromatic walk in the run view: the chosen chord qualities root by root, a semitone at a time,
- * with a song's patterns; titled by its chords on its root, printed as the sheets print them.
- */
 export function ChromaticPlayerPage() {
   const { t } = useTranslation('player')
   const search = useSearch({ from: '/shell/play/chromatic' })

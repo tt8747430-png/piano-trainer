@@ -14,7 +14,6 @@ describe('what a field over the sheet holds (ADR 0096)', () => {
     expect(result.current.text).toBe('am')
     rerender({ shown: 'C', at: '96' })
     expect(result.current.text).toBe('C')
-    // Back where it was, what is written there now, never what was typed.
     rerender({ shown: 'Am', at: '0' })
     expect(result.current.text).toBe('Am')
   })

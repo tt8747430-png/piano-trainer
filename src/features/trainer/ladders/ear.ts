@@ -1,12 +1,9 @@
 import type { ReferenceInterval, ScaleKind } from '@/shared/lib/music'
 import type { IntervalWay } from '@/shared/lib/schedule'
 
-// The ear trainers' ladders (The Ultimate Piano's ear training).
-
 const STEPS: readonly ReferenceInterval[] = ['m2', 'M2', 'm3', 'M3']
 const FOURTHS: readonly ReferenceInterval[] = [...STEPS, 'P4', 'P5']
 const SIXTHS: readonly ReferenceInterval[] = [...FOURTHS, 'A4', 'm6', 'M6']
-/** The twelve within the octave. */
 export const SIMPLE_INTERVALS: readonly ReferenceInterval[] = [...SIXTHS, 'm7', 'M7', 'P8']
 const COMPOUND_INTERVALS: readonly ReferenceInterval[] = [
   'm9',
@@ -44,7 +41,6 @@ export const INTERVAL_LEVEL: Readonly<
   compound: { intervals: COMPOUND_INTERVALS, ways: ['up', 'down', 'together'] },
 }
 
-/** The scales by ear: major, natural and harmonic minor, and the modes. */
 export const EAR_SCALES: readonly ScaleKind[] = [
   'major',
   'natural',

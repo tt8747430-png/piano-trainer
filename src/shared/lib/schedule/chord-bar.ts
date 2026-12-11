@@ -26,18 +26,11 @@ const held =
     }
   }
 
-/** A chord as the explorers place it, with each hand's fingers where they are given. */
 export interface BarChord {
   readonly placed: PlacedChord
   readonly fingers?: ChordFingers
 }
 
-/**
- * Chords as the explorers place them, each held for a bar, with no key signature and no time
- * signature (every accidental on its note), as the canvas's Chords staff writes them: one treble
- * staff where no left hand plays, the grand staff where one does; each note's finger where they are
- * given, and its tone in the chord, which paints its head.
- */
 export function chordBars(chords: readonly BarChord[]): TimedMusic {
   const alone = chords.every(({ placed }) => placed.lh.length === 0)
   return {

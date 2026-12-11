@@ -1,11 +1,6 @@
 import { Check } from 'lucide-react'
 import { cn } from '@/shared/lib'
 
-/**
- * The one check a chosen thing wears (the boards' CHECKBOX, 24 round, a 2 ring): filled in ink while
- * chosen, a ring while not, fading in as Select starts. Drawn only; the row around it is the
- * checkbox, so it is hidden from a screen reader.
- */
 export function CheckMark({ checked, className }: { checked: boolean; className?: string }) {
   return (
     <span

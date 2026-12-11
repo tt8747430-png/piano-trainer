@@ -1,6 +1,3 @@
-/* The lesson's document (round 21): each block looks as the lesson shows it (LessonView), so it is
-   written where it reads. The tokens are theme.css's, mapped to utilities inline: the variables
-   themselves are the tokens'. */
 .lesson-doc {
   display: flex;
   flex-direction: column;
@@ -44,7 +41,6 @@
   background: var(--muted);
   padding: 1rem;
 }
-/* A note with a rule's name is a rule's card. */
 .lesson-doc div[data-note]:has(> p[data-note-rule]) {
   background: var(--card);
   border: 1px solid var(--border);
@@ -73,8 +69,6 @@
   font-size: 0.875rem;
   color: var(--on-paint-lilac);
 }
-/* Words missing, in the language written: the line's placeholder, in its own place (a takeaway's
-   after its label, which its ::before is). */
 .lesson-doc [data-placeholder].is-empty:not(aside)::before,
 .lesson-doc aside[data-placeholder].is-empty::after {
   content: attr(data-placeholder);

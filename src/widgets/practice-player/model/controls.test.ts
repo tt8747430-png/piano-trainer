@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { PLAYER_CONTROLS, PLAYER_KINDS, controlsFor, type PlayerControl } from './controls'
 
-/** The audit's table (`.scratch/r29/audit.md`, A35): each control the Player offers each kind. */
 const TABLE: Readonly<Record<PlayerControl, string>> = {
-  //                  score chart example progression exercise
   staves: '           yes   yes   yes     no          no',
   accompaniment: '    no    yes   yes     yes         no',
   swing: '            yes   yes   yes     yes         yes',

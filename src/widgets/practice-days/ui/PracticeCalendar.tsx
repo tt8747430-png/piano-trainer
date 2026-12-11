@@ -6,22 +6,15 @@ import { useLocale } from '@/shared/i18n'
 import { cn, formatLocale } from '@/shared/lib'
 import { useToday } from '../model/use-today'
 
-/** The month's arrows, the board's CAL: bare 44 circles at the card's sides. */
 const ARROW =
   'grid size-11 place-items-center rounded-pill text-foreground transition-colors duration-150 ease-out hover:bg-muted disabled:text-muted-foreground/50 disabled:hover:bg-transparent'
 
-/**
- * The Streak page's month (the board's CAL): ‹ the month › in one row, then a week a row from
- * Monday; a day practised filled in its paint, a day rested in the streak ringed in it, today ringed
- * in copper, the days still to come quiet. ‹ › go to the months before, never past today's.
- */
 export function PracticeCalendar({ title }: { title: string }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const headingId = useId()
   const days = useProgress(selectDays)
   const today = useToday()
-  // Months back from today's: 0 is this month; never one after it.
   const [shift, setShift] = useState(0)
   const weeks = monthOf(days, today, shift)
   const shown = dateOfDay(today)
@@ -37,7 +30,6 @@ export function PracticeCalendar({ title }: { title: string }) {
     month: 'long',
   })
   const narrow = new Intl.DateTimeFormat(formatLocale(locale), { weekday: 'narrow' })
-  // A Monday to Sunday week for the column names: 5–11 January 2026.
   const weekdays = Array.from({ length: 7 }, (_, i) => narrow.format(new Date(2026, 0, 5 + i, 12)))
   return (
     <section aria-labelledby={headingId} className="card px-3 pt-2 pb-1">

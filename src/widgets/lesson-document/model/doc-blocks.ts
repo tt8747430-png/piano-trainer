@@ -4,33 +4,22 @@ import { NodeSelection, TextSelection, type EditorState, type Transaction } from
 import { isRecord } from '@/shared/lib'
 import { DOC } from './lesson-doc'
 
-/**
- * How many of the document's first nodes are its own, the lesson's title and summary: never moved,
- * copied or taken out. An About (R29 B9) has none.
- */
 export const fixedBlocks = (doc: Node): number => (doc.firstChild?.type.name === DOC.title ? 2 : 0)
 
-/** Where the document's block `index` starts. */
 export function blockStart(doc: Node, index: number): number {
   let pos = 0
   for (let i = 0; i < index && i < doc.childCount; i++) pos += doc.child(i).nodeSize
   return pos
 }
 
-/** The block the selection is in (its index among the document's own nodes). */
 export const selectedBlock = (state: EditorState): number => state.selection.$from.index(0)
 
-/** Whether block `index` may move by `by`: a block of the lesson's, onto another of them. */
 function canMoveBlock(doc: Node, index: number, by: -1 | 1): boolean {
   const to = index + by
   const fixed = fixedBlocks(doc)
   return index >= fixed && to >= fixed && to < doc.childCount
 }
 
-/**
- * The transaction moving block `index` up or down by one, past its neighbour, the selection inside
- * it kept where it was in it; null where it cannot move.
- */
 export function moveBlock(
   state: EditorState,
   by: -1 | 1,
@@ -55,10 +44,6 @@ export function moveBlock(
   return tr.scrollIntoView()
 }
 
-/**
- * The transaction moving block `from` to stand at index `to` (a block dragged and dropped), selected
- * there whole; never above the title and summary, null where it would not move.
- */
 export function moveBlockTo(state: EditorState, from: number, to: number): Transaction | null {
   const { doc } = state
   const last = doc.childCount - 1
@@ -74,21 +59,18 @@ export function moveBlockTo(state: EditorState, from: number, to: number): Trans
   return tr.scrollIntoView()
 }
 
-/** The transaction putting a copy of block `index` after it; null for the title and summary. */
 export function duplicateBlock(state: EditorState, index: number): Transaction | null {
   if (index < fixedBlocks(state.doc) || index >= state.doc.childCount) return null
   const node = state.doc.child(index)
   return state.tr.insert(blockStart(state.doc, index) + node.nodeSize, node)
 }
 
-/** The transaction taking block `index` out; null for the title and summary. */
 export function removeBlock(state: EditorState, index: number): Transaction | null {
   if (index < fixedBlocks(state.doc) || index >= state.doc.childCount) return null
   const start = blockStart(state.doc, index)
   return state.tr.delete(start, start + state.doc.child(index).nodeSize)
 }
 
-/** What a block of words can be turned into (its menu's Turn into, round 28). */
 export const TURN_INTO = ['text', 'section', 'steps', 'note', 'takeaway'] as const
 export type TurnInto = (typeof TURN_INTO)[number]
 
@@ -100,16 +82,13 @@ const TURN_OF: Record<string, TurnInto> = {
   takeaway: 'takeaway',
 }
 
-/** What a block of words is, among what it can be turned into; null for an example, title or summary. */
 export const blockTurn = (node: Node): TurnInto | null => TURN_OF[node.type.name] ?? null
 
-/** A line of a block's words, with both languages where the block carried them. */
 interface Line {
   readonly text: string
   readonly both: LocalText | null
 }
 
-/** The lines a block of words holds: a step each, a rule and its note, else its words. */
 function linesOf(node: Node): Line[] {
   const carried: unknown = node.attrs['block']
   const block = isRecord(carried) ? carried : undefined
@@ -129,7 +108,6 @@ function linesOf(node: Node): Line[] {
       })
       return lines
     case 'paragraph': {
-      // A lead in bold reads into the words after it: carried whole only where it has none.
       const both = block?.['kind'] === 'text' && !block['lead'] ? block['text'] : null
       return [{ text: node.textContent, both: isLocalText(both) ? both : null }]
     }
@@ -142,7 +120,6 @@ function linesOf(node: Node): Line[] {
 
 const words = (text: string) => (text === '' ? [] : [{ type: 'text', text }])
 
-/** The nodes `lines` make as `into`: a line each as text or steps, joined as one otherwise. */
 function turned(lines: readonly Line[], into: TurnInto): Record<string, unknown>[] {
   const one: Line =
     lines.length === 1 ? lines[0]! : { text: lines.map((each) => each.text).join(' '), both: null }
@@ -179,12 +156,6 @@ function turned(lines: readonly Line[], into: TurnInto): Record<string, unknown>
   }
 }
 
-/**
- * The transaction turning block `index` of words into `into` (Notion's Turn into): its lines kept, a
- * step each into steps, a line each into text, joined into one for a heading, a note or a takeaway;
- * a line's other language kept where it stays one line. The caret at the end of its words. Null for
- * an example, the title or summary, or a block already that.
- */
 export function turnBlockInto(
   state: EditorState,
   index: number,
