@@ -954,6 +954,7 @@ export const editor = {
   fillSlashes: 'Fill with slashes',
   realizeChords: 'Realize chord symbols',
   nameChords: 'Chord symbols from the notes',
+  nameChordsEveryBar: 'Chord symbols from the notes, every bar',
   rhythmSlashes: 'Rhythmic slashes',
   implode: 'Implode',
   double: 'Double durations',

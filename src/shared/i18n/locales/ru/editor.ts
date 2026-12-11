@@ -964,6 +964,7 @@ export const editor: LocaleResources['editor'] = {
   fillSlashes: 'Заполнить косыми чертами',
   realizeChords: 'Записать аккорды нотами',
   nameChords: 'Аккорды по нотам',
+  nameChordsEveryBar: 'Аккорды по нотам, в каждом такте',
   rhythmSlashes: 'Ритмические косые черты',
   implode: 'Объединить',
   double: 'Увеличить длительности вдвое',

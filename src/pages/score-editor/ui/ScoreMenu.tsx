@@ -292,6 +292,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('words.nashville'), act({ type: 'nashville' })),
                   item(t('realizeChords'), act({ type: 'realize' })),
                   item(t('nameChords'), act({ type: 'nameChords' })),
+                  item(t('nameChordsEveryBar'), act({ type: 'nameChords', everyBar: true })),
                 ])}
                 {sub(t('scoreMenu.text'), [
                   item(t('words.text'), field('text'), toolKeys('annotation')),

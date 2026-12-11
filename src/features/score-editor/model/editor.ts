@@ -1072,7 +1072,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           })
         : state
     case 'nameChords':
-      return commit(state, nameChords(draft, chosenBars(state)), {
+      return commit(state, nameChords(draft, chosenBars(state), action.everyBar), {
         struck: null,
         selection: state.selection,
       })

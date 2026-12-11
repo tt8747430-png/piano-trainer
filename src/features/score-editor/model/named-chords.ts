@@ -20,12 +20,13 @@ const everyNote = (draft: Draft): DraftNote[] => [
   ...draft.hands.lh,
 ]
 
-function namedIn(draft: Draft, { from, to }: BarRange): Named[] {
+function namedIn(draft: Draft, { from, to }: BarRange, everyBar = false): Named[] {
   const notes = everyNote(draft)
   const named: Named[] = []
   let last: string | null = null
   for (const { index, start, bar } of barsOf(draft)) {
     if (index < from || index > to) continue
+    if (everyBar) last = null
     for (let at = 0; at < bar.ticks; at += TICKS_PER_BEAT) {
       const tick = start + at
       const keys: Midi[] = notes
@@ -45,8 +46,8 @@ function namedIn(draft: Draft, { from, to }: BarRange): Named[] {
 export const canNameChords = (state: EditorState): boolean =>
   namedIn(state.draft, chosenBars(state)).length > 0
 
-export function nameChords(draft: Draft, range: BarRange): Draft {
-  const named = namedIn(draft, range)
+export function nameChords(draft: Draft, range: BarRange, everyBar = false): Draft {
+  const named = namedIn(draft, range, everyBar)
   if (named.length === 0) return draft
   const cleared = new Set(named.map(({ index }) => index))
   const emptied = [...cleared].reduce(

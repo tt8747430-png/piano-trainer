@@ -1511,3 +1511,9 @@ The song's opening tempo is the line label's, not a mark, so it takes the two lo
 "♩ = 123", "c. ♩ = 123" or the tempo text alone ("Allegro", offered only when the song has tempo text). Saved as
 the layout's `tempoLook` (`mark` by default), shown through `TempoLookShown` on the editor, the Player and print;
 the Performance now carries `tempoText` for the Player's labels.
+
+### Chord symbols from the notes, every bar (built 2026-12-11)
+
+`TEXT_AND_CHORD_SYMBOLS.md` §B1.8: Dorico generates a symbol where the chord changes, or at least once in every
+bar. Chord symbols › "Chord symbols from the notes, every bar" names the held chord again at each bar's first
+named beat (`nameChords(draft, range, everyBar)`); the plain item names it only where it changes.

@@ -337,7 +337,7 @@ export type EditorAction =
   | { readonly type: 'explode' }
   | { readonly type: 'slashes' }
   | { readonly type: 'realize' }
-  | { readonly type: 'nameChords' }
+  | { readonly type: 'nameChords'; readonly everyBar?: true }
   | { readonly type: 'exchangeVoices' }
   | { readonly type: 'swapHands' }
   | { readonly type: 'ossia'; readonly edit: OssiaEdit }
