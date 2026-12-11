@@ -298,7 +298,7 @@ export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
           onClick={() => transpose.onBy(0)}
           className={cn(
             'w-full cursor-pointer text-left text-link',
-            phone ? 'min-h-12 px-4 text-base' : 'min-h-11 px-3 text-[0.9375rem]',
+            phone ? 'min-h-12 px-4 text-base' : 'min-h-11 px-3 text-subhead',
           )}
         >
           {t('band.backTo', { key: transpose.home })}
@@ -374,7 +374,7 @@ export function ScoreBand({
             <span className="flex min-w-0 flex-col">
               <h1 className="line-clamp-2 font-sans text-[1.0625rem]/5 font-semibold">{title}</h1>
               {version ? (
-                <span className="text-[0.8125rem]/4 whitespace-nowrap text-on-band-soft">
+                <span className="text-footnote/4 whitespace-nowrap text-on-band-soft">
                   {version}
                 </span>
               ) : null}

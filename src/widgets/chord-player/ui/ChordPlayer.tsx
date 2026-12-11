@@ -1056,7 +1056,7 @@ export function ChordPlayer({
                   <h1 className="line-clamp-2 font-sans text-[1.0625rem]/5 font-semibold">
                     <NameRun name={name} chevron="ml-1 align-[-2px] text-on-band-soft" />
                   </h1>{' '}
-                  <span className="text-[0.8125rem]/4 whitespace-nowrap text-on-band-soft">
+                  <span className="text-footnote/4 whitespace-nowrap text-on-band-soft">
                     {state}
                   </span>
                 </span>

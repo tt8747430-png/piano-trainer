@@ -118,7 +118,7 @@ export function AudioPanel({
   const soloed = (id: TrackId) => tracks.length > 1 && isSolo(staves, [id], ids)
   const solo = (id: TrackId) => onStaves(withSolo(staves, [id], ids))
   const head = cn('flex items-center', laptop ? 'min-h-11' : 'min-h-12')
-  const name = cn('font-semibold', laptop ? 'text-[0.9375rem]' : 'text-base leading-5')
+  const name = cn('font-semibold', laptop ? 'text-subhead' : 'text-base leading-5')
   return (
     <div className={laptop ? 'flex flex-col' : 'flex flex-col gap-6 pt-1'}>
       <AudioSection laptop={laptop} icon={AudioWaveform} title={t('audio.room')} fold={room}>
@@ -153,7 +153,7 @@ export function AudioPanel({
               checked={live.on}
               disabled={!live.kept}
               onCheckedChange={live.switchOn}
-              className="min-h-11 w-full px-3 text-[0.9375rem]"
+              className="min-h-11 w-full px-3 text-subhead"
             />
             {live.graph && <LiveTempoGraph graph={live.graph} />}
           </div>
@@ -162,10 +162,10 @@ export function AudioPanel({
               label={t('audio.live.countIn')}
               checked={live.options.countIn}
               onCheckedChange={(countIn) => live.setOptions({ ...live.options, countIn })}
-              className="min-h-11 w-full px-3 text-[0.9375rem]"
+              className="min-h-11 w-full px-3 text-subhead"
             />
             <div className="flex flex-col gap-2 border-t border-border px-3 pt-2 pb-3">
-              <div aria-hidden className="text-[0.9375rem]">
+              <div aria-hidden className="text-subhead">
                 {t('audio.live.points')}
               </div>
               <Segmented
@@ -182,10 +182,10 @@ export function AudioPanel({
               label={t('audio.live.multiples')}
               checked={live.options.multiples}
               onCheckedChange={(multiples) => live.setOptions({ ...live.options, multiples })}
-              className="min-h-11 w-full border-t border-border px-3 text-[0.9375rem]"
+              className="min-h-11 w-full border-t border-border px-3 text-subhead"
             />
             <div className="border-t border-border px-3 pt-2 pb-1">
-              <div aria-hidden className="text-[0.9375rem]">
+              <div aria-hidden className="text-subhead">
                 {t('audio.live.sensitivity')}
               </div>
               <Slider
@@ -197,10 +197,10 @@ export function AudioPanel({
                 className="flex min-h-10 items-center gap-3"
               >
                 <SliderLabel className="sr-only">{t('audio.live.sensitivity')}</SliderLabel>
-                <span aria-hidden className="order-first text-[0.8125rem] text-muted-foreground">
+                <span aria-hidden className="order-first text-footnote text-muted-foreground">
                   {t('audio.live.smooth')}
                 </span>
-                <span aria-hidden className="order-1 text-[0.8125rem] text-muted-foreground">
+                <span aria-hidden className="order-1 text-footnote text-muted-foreground">
                   {t('audio.live.follow')}
                 </span>
               </Slider>

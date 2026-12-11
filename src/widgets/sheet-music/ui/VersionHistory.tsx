@@ -50,7 +50,7 @@ export function VersionHistory({
     <button
       type="button"
       onClick={() => onRestore(chosen)}
-      className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary px-4 text-[0.9375rem] font-semibold text-primary-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-primary/90"
+      className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary px-4 text-subhead font-semibold text-primary-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-primary/90"
     >
       {t('history.restore')}
     </button>
@@ -73,7 +73,7 @@ export function VersionHistory({
             type="button"
             onClick={() => onOpenChange(false)}
             title={`${t('history.close')} · Esc`}
-            className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-on-band pr-4 pl-3 text-[0.9375rem] font-semibold text-band"
+            className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-on-band pr-4 pl-3 text-subhead font-semibold text-band"
           >
             <X aria-hidden className="size-4.5" strokeWidth={2} />
             {laptop ? t('history.close') : t('history.title')}
@@ -120,11 +120,9 @@ export function VersionHistory({
                     )}
                   >
                     <span className="flex items-baseline gap-2">
-                      <span className="flex-1 text-[0.9375rem] font-semibold">
-                        {said(moment.at)}
-                      </span>
+                      <span className="flex-1 text-subhead font-semibold">{said(moment.at)}</span>
                       {place === 0 ? (
-                        <span className="text-[0.8125rem] text-muted-foreground">
+                        <span className="text-footnote text-muted-foreground">
                           {t('history.current')}
                         </span>
                       ) : null}
@@ -133,7 +131,7 @@ export function VersionHistory({
                       {changes(moment).map((change) => (
                         <span
                           key={change}
-                          className="flex h-6 items-center rounded-pill bg-muted px-2 text-[0.8125rem] tabular-nums"
+                          className="flex h-6 items-center rounded-pill bg-muted px-2 text-footnote tabular-nums"
                         >
                           {change}
                         </span>

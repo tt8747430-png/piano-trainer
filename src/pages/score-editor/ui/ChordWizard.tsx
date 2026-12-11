@@ -34,7 +34,7 @@ function Cell({
       title={label}
       onPointerDown={(event) => event.preventDefault()}
       onClick={onChoose}
-      className="h-10 min-w-10 rounded-control px-1.5 font-display text-[0.9375rem] leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+      className="h-10 min-w-10 rounded-control px-1.5 font-display text-subhead leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
     >
       {children}
     </button>

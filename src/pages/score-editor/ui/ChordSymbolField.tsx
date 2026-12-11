@@ -134,7 +134,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
                 onClick={() => choose(chord)}
                 className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-2.5 text-left transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 aria-selected:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
               >
-                <span className="font-display text-[0.9375rem] leading-none font-bold whitespace-nowrap text-foreground">
+                <span className="font-display text-subhead leading-none font-bold whitespace-nowrap text-foreground">
                   {printedSymbol(symbol)}
                 </span>
                 <span className="truncate text-xs text-muted-foreground">

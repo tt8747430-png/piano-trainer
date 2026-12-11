@@ -11,7 +11,7 @@ export interface BandRecord {
 }
 
 const ROW =
-  'flex min-h-11 w-full items-center text-left text-[0.9375rem] transition-colors hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
+  'flex min-h-11 w-full items-center text-left text-subhead transition-colors hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
 
 export function RecordRow({ record }: { record: BandRecord }) {
   const { t } = useTranslation('player')
@@ -41,7 +41,7 @@ export function RecordRow({ record }: { record: BandRecord }) {
       >
         <History aria-hidden className="size-4 shrink-0" />
         <span className="flex-1">{t('band.recall')}</span>
-        <span className="hidden text-[0.8125rem] text-muted-foreground pointer-fine:inline">
+        <span className="hidden text-footnote text-muted-foreground pointer-fine:inline">
           {comboKeys(RECALL_COMBO, mac).join(mac ? '' : ' ')}
         </span>
       </button>

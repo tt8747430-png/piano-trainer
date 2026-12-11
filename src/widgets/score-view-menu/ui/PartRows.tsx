@@ -25,7 +25,7 @@ export function PartRow({
       reason={reason}
       onCheckedChange={onChange}
       className={
-        laptop ? 'min-h-11 border-b-0 px-3 text-[0.9375rem]' : 'min-h-12 border-b-0 px-4 text-base'
+        laptop ? 'min-h-11 border-b-0 px-3 text-subhead' : 'min-h-12 border-b-0 px-4 text-base'
       }
     />
   )

@@ -39,7 +39,7 @@ export function PhoneMenuRow({
         <span
           className={cn(
             'shrink-0 text-muted-foreground tabular-nums',
-            inCard ? 'text-base' : 'text-[0.9375rem]',
+            inCard ? 'text-base' : 'text-subhead',
           )}
         >
           {value}

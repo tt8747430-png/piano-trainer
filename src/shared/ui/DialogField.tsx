@@ -23,7 +23,7 @@ export function DialogField({
   const id = useId()
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="mx-1 text-[13px] font-semibold text-muted-foreground">
+      <label htmlFor={id} className="mx-1 text-footnote font-semibold text-muted-foreground">
         {label}
       </label>
       {rows ? (

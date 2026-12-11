@@ -82,7 +82,7 @@ function ShareForm({ sheet, onDone }: { sheet: SavedChordSheet; onDone: () => vo
         <div className="flex flex-col gap-6">
           {theirs ? null : (
             <section aria-label={t('chordPlayer.online.people')} className="flex flex-col gap-2">
-              <h3 className="font-sans text-[0.9375rem]/[normal] font-semibold">
+              <h3 className="font-sans text-subhead/[normal] font-semibold">
                 {t('chordPlayer.online.people')}
               </h3>
               <Segmented<Access>

@@ -14,7 +14,7 @@ export function BluetoothSteps() {
           >
             {index + 1}
           </span>
-          <span className="min-w-0 flex-1 pt-0.75 text-[0.9375rem]/[1.45] text-pretty">
+          <span className="min-w-0 flex-1 pt-0.75 text-subhead/[1.45] text-pretty">
             <b>{t(`midiSettings.bluetooth.${step}.head`)}</b>{' '}
             {t(`midiSettings.bluetooth.${step}.text`)}
           </span>

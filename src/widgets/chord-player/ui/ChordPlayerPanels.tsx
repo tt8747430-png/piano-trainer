@@ -53,7 +53,7 @@ function PanelSection({
 }) {
   return (
     <section aria-label={title} data-setting={setting} className="flex flex-col gap-2">
-      <h3 className="font-sans text-base/[normal] font-semibold lg:text-[0.9375rem]/[normal]">
+      <h3 className="font-sans text-base/[normal] font-semibold lg:text-subhead/[normal]">
         {title}
       </h3>
       {children}
@@ -82,7 +82,7 @@ function Level({
       locale={locale}
       className="flex flex-col gap-2"
     >
-      <div className="flex justify-between gap-3 text-base/[normal] lg:text-[0.9375rem]/[normal]">
+      <div className="flex justify-between gap-3 text-base/[normal] lg:text-subhead/[normal]">
         <SliderLabel>{label}</SliderLabel>
         <span className="text-muted-foreground tabular-nums">{formatPercent(locale, value)}</span>
       </div>
@@ -296,7 +296,7 @@ export function StyleRows({
                         aria-checked={chosen}
                         onClick={() => onChoose(style)}
                         className={cn(
-                          'flex min-h-12 cursor-pointer items-center gap-3 px-4 text-left text-base hover:bg-muted/60 focus-visible:-outline-offset-3 lg:px-3 lg:text-[0.9375rem]',
+                          'flex min-h-12 cursor-pointer items-center gap-3 px-4 text-left text-base hover:bg-muted/60 focus-visible:-outline-offset-3 lg:px-3 lg:text-subhead',
                           at > 0 && 'border-t border-border',
                         )}
                       >

@@ -28,7 +28,7 @@ export function PanSlider({
         onValueChange={onChange}
         className="flex min-h-10 items-center gap-3 pe-2"
       >
-        <SliderLabel className="order-first w-7 shrink-0 text-[0.8125rem] text-muted-foreground">
+        <SliderLabel className="order-first w-7 shrink-0 text-footnote text-muted-foreground">
           <span aria-hidden>{t('pan.label')}</span>
           <span className="sr-only">{label}</span>
         </SliderLabel>

@@ -85,7 +85,7 @@ function RowCard({
       <div
         className={cn(
           'flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control bg-muted',
-          laptop ? 'ps-3 pe-1 text-[0.9375rem]' : 'ps-4 pe-1.5 text-base',
+          laptop ? 'ps-3 pe-1 text-subhead' : 'ps-4 pe-1.5 text-base',
         )}
       >
         <Glyph aria-hidden className="size-5.5 shrink-0 text-foreground" />
@@ -241,7 +241,7 @@ export function StaffList({
           onClick={onNew}
           className={cn(
             'ms-6 flex h-11 cursor-pointer items-center gap-2 self-start rounded-pill px-3.5 font-semibold text-foreground transition-colors hover:bg-muted',
-            laptop ? 'text-[0.9375rem]' : 'text-base',
+            laptop ? 'text-subhead' : 'text-base',
           )}
         >
           <Plus aria-hidden className="size-5" strokeWidth={2} />

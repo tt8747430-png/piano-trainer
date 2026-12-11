@@ -47,13 +47,13 @@ export function FormDialog({
               render={
                 <Button
                   variant="ghost"
-                  className="h-11 rounded-pill px-4.5 text-[15px] font-semibold"
+                  className="h-11 rounded-pill px-4.5 text-subhead font-semibold"
                 />
               }
             >
               {t('confirm.cancel')}
             </DialogClose>
-            <Button type="submit" className="h-11 rounded-pill px-4.5 text-[15px] font-semibold">
+            <Button type="submit" className="h-11 rounded-pill px-4.5 text-subhead font-semibold">
               {saveLabel}
             </Button>
           </div>

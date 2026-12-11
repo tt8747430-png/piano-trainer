@@ -13,7 +13,7 @@ import { Surface, type RowSurface } from './row-surface'
 
 const ROW = `${ROW_ROOM} w-full text-base`
 
-const BAND_ROW = 'flex min-h-11 w-full items-center gap-3 ps-3 pe-2 text-[0.9375rem]'
+const BAND_ROW = 'flex min-h-11 w-full items-center gap-3 ps-3 pe-2 text-subhead'
 
 const COMPACT: readonly RowSurface[] = ['panel', 'band']
 
@@ -228,7 +228,7 @@ export function GroupAction({
       {keys ? (
         <>
           <span className="min-w-0 flex-1 text-start">{label}</span>
-          <kbd className="font-sans text-[0.8125rem] text-muted-foreground">{keys}</kbd>
+          <kbd className="font-sans text-footnote text-muted-foreground">{keys}</kbd>
         </>
       ) : (
         label

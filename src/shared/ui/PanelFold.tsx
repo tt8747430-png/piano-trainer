@@ -58,7 +58,7 @@ export function PanelField({ label, children }: { label: string; children: React
   const id = useId()
   return (
     <div role="group" aria-labelledby={id} className="flex flex-col gap-2">
-      <h4 id={id} className="text-[0.8125rem]/4 font-semibold text-muted-foreground">
+      <h4 id={id} className="text-footnote/4 font-semibold text-muted-foreground">
         {label}
       </h4>
       {children}

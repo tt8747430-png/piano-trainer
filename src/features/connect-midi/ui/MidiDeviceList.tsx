@@ -36,7 +36,7 @@ function Quiet({ name, state }: { name: string; state?: string }) {
   return (
     <li className="flex min-h-13 items-center gap-3 px-4 py-1.5 text-muted-foreground">
       <span className="min-w-0 flex-1 truncate text-pretty">{name}</span>
-      {state ? <span className="shrink-0 text-[0.9375rem]">{state}</span> : null}
+      {state ? <span className="shrink-0 text-subhead">{state}</span> : null}
     </li>
   )
 }
