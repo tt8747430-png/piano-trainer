@@ -1,4 +1,4 @@
-import { ChevronDown, History, Repeat, X } from 'lucide-react'
+import { ChevronDown, Repeat, X } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@/shared/lib'
@@ -251,35 +251,5 @@ export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
         </button>
       ))}
     </div>
-  )
-}
-
-export function BandHistory({
-  saved,
-  open,
-  onClick,
-}: {
-  saved: string
-  open?: boolean
-  onClick(): void
-}) {
-  const { t } = useTranslation('common')
-  const label = t('versionHistory.saved', { when: saved })
-  return (
-    <button
-      type="button"
-      aria-label={t('versionHistory.label', { when: saved })}
-      title={t('versionHistory.title')}
-      aria-pressed={open}
-      onClick={onClick}
-      className={cn(
-        'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill pr-4 pl-3 text-sm font-medium whitespace-nowrap text-on-band ring-[1.5px] ring-on-band/55 ring-inset transition-colors duration-150 hover:duration-0 ease-out @max-[1279px]/band:w-10 @max-[1279px]/band:justify-center @max-[1279px]/band:p-0',
-        open ? 'bg-on-band/14' : 'hover:bg-on-band/10',
-        REACH,
-      )}
-    >
-      <History aria-hidden className="size-4.5" strokeWidth={2} />
-      <span className="@max-[1279px]/band:hidden">{label}</span>
-    </button>
   )
 }

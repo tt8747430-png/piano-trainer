@@ -63,7 +63,7 @@ export { NewDial, NewMenu } from './NewActions'
 export { ActionRow } from './ActionRow'
 export { DangerGroup, DangerRow } from './DangerGroup'
 export { MoreMenu } from './MoreMenu'
-export { FloatingBar, FloatingBarButton, FloatingBarPlay, FloatingBarValue } from './FloatingBar'
+export { FloatingBar, FloatingBarButton, FloatingBarPlay } from './FloatingBar'
 export {
   FloatingPiece,
   FloatingPieceLink,
@@ -187,12 +187,7 @@ export { PageCredits, SheetCredits, type CreditEdit } from './SheetCredits'
 export { PageTextStyle, usePageText, useTextScale } from './page-text'
 export { OctaveShift, useOctaveShift } from './octave-shift'
 export { NoteSpelling, useNoteSpelling } from './note-spelling'
-export {
-  useCreditLine,
-  useCreditSidesOf,
-  type CreditField,
-  type CreditSides,
-} from './use-credit-line'
+export { useCreditSidesOf, type CreditField, type CreditSides } from './use-credit-line'
 export { InlineText } from './InlineText'
 export { endTextHeight, hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
 export { SheetEndText } from './SheetEndText'
@@ -224,7 +219,6 @@ export {
   Band,
   BandButton,
   BandClose,
-  BandHistory,
   BandModes,
   BandOptions,
   BandPill,

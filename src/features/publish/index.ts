@@ -6,7 +6,6 @@ export {
   type PublishFace,
   usePublish,
   type PublishItem,
-  type PublishSaid as PublishSaidKind,
   type PublishState,
 } from './model/use-publish'
 export { PublishSaid } from './ui/PublishSaid'

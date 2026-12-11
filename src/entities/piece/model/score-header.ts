@@ -13,13 +13,6 @@ export const HEADER_FIELDS = [
 ] as const
 export type HeaderField = (typeof HEADER_FIELDS)[number]
 
-export const USUAL_HEADER_FIELDS: readonly HeaderField[] = [
-  'subtitle',
-  'composer',
-  'lyricist',
-  'arranger',
-]
-
 export type ScoreHeader = Readonly<Partial<Record<HeaderField, string>>> & {
   readonly endText?: string
 }

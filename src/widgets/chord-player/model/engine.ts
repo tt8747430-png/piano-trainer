@@ -1,4 +1,4 @@
-import { DEFAULT_SHEET_SETTINGS, type ChordSheetSettings } from '@/entities/chord-sheet'
+import type { ChordSheetSettings } from '@/entities/chord-sheet'
 import { variationParts, type Style } from '@/entities/pattern'
 import { PLAY_DELAY, type AudioOutput, type PlayHandle } from '@/shared/api/audio'
 import {
@@ -14,7 +14,6 @@ import {
   imitatedOrder,
   imitatedPlay,
   MAINS,
-  NO_MARKS,
   playOrder,
   type ArrangerPress,
   type Band,
@@ -31,7 +30,6 @@ import {
   barTicks,
   beatsPerBar,
   beatsToTicks,
-  C_MAJOR,
   isCompound,
   meterParts,
   TICKS_PER_BEAT,
@@ -614,36 +612,3 @@ export function createChordEngine({
 
 const sameBox = (a: BoxPlace | null, b: BoxPlace | null) =>
   a === b || (a !== null && b !== null && a.section === b.section && a.index === b.index)
-
-export function styleBar(style: Style): Sound[] {
-  const sheet: ChordSheet = {
-    key: C_MAJOR,
-    meter: style.meter,
-    sections: [
-      {
-        kind: 'verse',
-        repeats: 1,
-        variation: 1,
-        marks: NO_MARKS,
-        bars: [
-          {
-            chords: [
-              { chord: { root: C_MAJOR.tonic, quality: 'maj' }, beats: beatsPerBar(style.meter) },
-            ],
-          },
-        ],
-      },
-    ],
-  }
-  const { band, windows } = arranged(
-    { sheet, style, tempo: style.tempo, settings: DEFAULT_SHEET_SETTINGS },
-    null,
-  )
-  const seconds = (ticks: Tick) => (ticks * 60) / (style.tempo * TICKS_PER_BEAT)
-  return windows.flatMap((window) =>
-    windowSounds(band, window, seconds, style.swing, 0).map((sound) => ({
-      ...sound,
-      at: sound.at + seconds(window.from),
-    })),
-  )
-}

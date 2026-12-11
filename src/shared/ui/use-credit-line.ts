@@ -67,9 +67,6 @@ export function useCreditSidesOf(): (credits: SheetCreditLines | undefined) => C
   }
 }
 
-export const useCreditSides = (credits: SheetCreditLines | undefined): CreditSides =>
-  useCreditSidesOf()(credits)
-
 const LINE_ORDER: readonly CreditField[] = [
   'both',
   'lyricist',
@@ -90,6 +87,3 @@ export function useCreditLinePartsOf(): (
     )
   }
 }
-
-export const useCreditLine = (credits: SheetCreditLines | undefined): string =>
-  useCreditLinePartsOf()(credits).map(printedPart).join(' · ')

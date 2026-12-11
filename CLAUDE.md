@@ -139,7 +139,7 @@ changes to the board, never the board to the kit.
   place. `pages/player`; `widgets/practice-player`, `piano-hands`, `chord-views`, `sheet-music`, `player-setup`;
   `features/practice`.
 - **The score editor** (`/edit/$pieceId`): the Player's score in Edit mode, sharing its bar. A docked panel from 48rem,
-  a bottom sheet on a phone. `pages/score-editor`; `widgets/score-sheet`, `mode-switch`; `features/score-editor`,
+  a bottom sheet on a phone. `pages/score-editor`; `widgets/score-sheet`; `features/score-editor`,
   `edit-piece`, `record-take`.
 - **The Profile** (`/profile`): the learner, badges, achievements, streak, notifications, practice history (a run's
   results, `widgets/run-results`, as a run ends in them).
