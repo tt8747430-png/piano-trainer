@@ -9,6 +9,7 @@ import {
   splitBar,
   toggleLine,
   removeLines,
+  intoOneLine,
   type BarRange,
 } from './bars'
 import { snapToChord } from './caret'
@@ -116,6 +117,8 @@ export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
     }
     case 'newLine':
       return commit(state, toggleLine(draft, range.from), { selection: null })
+    case 'oneLine':
+      return commit(state, intoOneLine(draft, range), { selection: null })
     case 'removeLines':
       return commit(state, removeLines(draft, linesScope(state)), { selection: null })
     case 'newSection':

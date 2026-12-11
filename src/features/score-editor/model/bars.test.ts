@@ -11,6 +11,7 @@ import {
   setBarTicks,
   setPickup,
   toggleLine,
+  intoOneLine,
 } from './bars'
 import { deleteChord } from './chords'
 
@@ -233,5 +234,12 @@ describe('lines', () => {
       ],
     ])
     expect(newLine(sung, 0)).toBe(sung)
+  })
+
+  it('makes the chosen bars one line, as Dorico’s Make Into System', () => {
+    expect(form(intoOneLine(sung, { from: 1, to: 2 }))).toEqual([
+      [['G@0'], ['C@0', 'D@0'], ['G@0']],
+    ])
+    expect(form(intoOneLine(sung, { from: 0, to: 3 }))).toEqual([[['G@0', 'C@0', 'D@0', 'G@0']]])
   })
 })

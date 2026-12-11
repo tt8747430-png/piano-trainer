@@ -994,6 +994,7 @@ export const editor = {
     number: 'Bar number',
     newLine: 'System break',
     removeLines: 'Remove system breaks',
+    oneLine: 'Make into one system',
     resetPositions: 'Reset positions',
     ossia: 'Ossia',
     ossiaSwap: 'Swap with ossia',

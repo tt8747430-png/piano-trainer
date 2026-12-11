@@ -341,3 +341,10 @@ the same bar shares the gap; dragging the chord row still shifts them all.
 or Above the staff, for every verse of the song. Saved as the layout's `lyricsPlace`, carried in `NotationStyle`
 to MEI (`place="above"` on each verse; Verovio stacks them between the chord symbols and the staff) and MusicXML
 (`placement="above"`). Dorico sets it per line; one setting for the song keeps the style a plain value.
+
+### Make into one system (built 2026-12-11)
+
+`LAYOUT_ON_SCORE.md` L3.5: Dorico's Make Into System. "Make into one system" (the empty spot's menu with the bar
+items, and Position › on a chosen range) puts a system break before the chosen bars and after them and takes out
+the breaks between (`intoOneLine`); section starts stay. Move bars to the next or previous system is the line-end
+drag already built.

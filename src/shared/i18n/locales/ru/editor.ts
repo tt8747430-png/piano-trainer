@@ -1004,6 +1004,7 @@ export const editor: LocaleResources['editor'] = {
     number: 'Номер такта',
     newLine: 'Разрыв системы',
     removeLines: 'Убрать разрывы систем',
+    oneLine: 'Сделать одной системой',
     resetPositions: 'Сбросить положения',
     ossia: 'Оссия',
     ossiaSwap: 'Поменять с оссией',

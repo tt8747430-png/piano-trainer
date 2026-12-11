@@ -242,6 +242,20 @@ export function toggleLine(draft: Draft, index: number): Draft {
   )
 }
 
+export function intoOneLine(draft: Draft, { from, to }: BarRange): Draft {
+  const slots = slotsOf(draft)
+  const starts = (i: number) => i > 0 && (i === from || i === to + 1)
+  return withSlots(
+    draft,
+    slots.map((slot, i) => {
+      if (slot.newSection) return slot
+      if (starts(i)) return slot.newLine ? slot : { ...slot, newLine: true }
+      if (i > from && i <= to && slot.newLine) return { ...slot, newLine: false }
+      return slot
+    }),
+  )
+}
+
 function withoutEnd(bar: DraftBar): DraftBar {
   const {
     barline: _barline,

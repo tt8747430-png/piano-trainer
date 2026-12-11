@@ -131,6 +131,7 @@ export type BarEdit =
   | 'unroll'
   | 'trimEnd'
   | 'newLine'
+  | 'oneLine'
   | 'removeLines'
   | 'newSection'
 
