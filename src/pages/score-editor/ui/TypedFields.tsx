@@ -417,6 +417,8 @@ const TYPED_TECHNIQUES: Readonly<Record<string, EditorAction>> = {
       ]
     }),
   ),
+  tempoi: { type: 'mark', mark: { kind: 'expression', expression: 'tempo-primo' } },
+  tempo1: { type: 'mark', mark: { kind: 'expression', expression: 'tempo-primo' } },
   ped: { type: 'mark', mark: { kind: 'pedal', pedal: 'down' } },
   pedal: { type: 'mark', mark: { kind: 'pedal', pedal: 'down' } },
   '*': { type: 'mark', mark: { kind: 'pedal', pedal: 'up' } },
