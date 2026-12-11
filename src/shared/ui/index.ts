@@ -189,7 +189,7 @@ export { useCreditSidesOf, type CreditField, type CreditSides } from './use-cred
 export { InlineText } from './InlineText'
 export { endTextHeight, hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
 export { SheetEndText } from './SheetEndText'
-export { useCanvasReveal } from './canvas-reveal'
+export { FollowPlayheadContext, useCanvasReveal } from './canvas-reveal'
 export { useSameWhileEqual } from './use-same-while-equal'
 export { FilterChips, type FilterChipOn } from './FilterChips'
 export { FilteredNotice } from './FilteredNotice'

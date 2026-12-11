@@ -107,6 +107,7 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'scoreView.hearNotes': 'score-editor',
   'scoreView.hearChord': 'score-editor',
   'scoreView.hearFixed': 'score-editor',
+  'scoreView.followPlayhead': 'score-editor',
   'scoreView.noteColours': 'player',
   'scoreView.shapeNotes': 'player',
   'scoreView.voiceColours': 'player',

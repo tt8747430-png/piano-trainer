@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
 import { cn, useScrollMotion } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
-import { useCanvasReveal } from '../canvas-reveal'
+import { useCanvasReveal, useFollowPlayhead } from '../canvas-reveal'
 import type { ScoreLayout } from './layout'
 import { followScroll, playheadSpan, playheadX } from './playhead-place'
 import { MARK_CLASS } from './selection'
@@ -79,8 +79,10 @@ export function Playhead({
   }, [])
 
   const reveal = useCanvasReveal()
+  const follow = useFollowPlayhead()
   const motion = useScrollMotion()
   const bring = useEffectEvent(() => {
+    if (!follow) return
     const shown = line.current?.closest('[data-slot="sheet-line"]')
     if (!shown) return
     if (reveal) reveal(shown)
@@ -92,18 +94,18 @@ export function Playhead({
   useEffect(() => {
     const view = scroller?.current
     const box = line.current?.parentElement
-    if (!view || !box || view.scrollWidth <= view.clientWidth) return
+    if (!follow || !view || !box || view.scrollWidth <= view.clientWidth) return
     const left = followScroll(box.offsetLeft + x, {
       left: view.scrollLeft,
       width: view.clientWidth,
     })
     if (left !== null) view.scrollTo({ left, behavior: motion })
-  }, [scroller, x, motion])
+  }, [follow, scroller, x, motion])
   useEffect(() => {
     const element = line.current
     const canvas = element?.closest('[data-slot="page-canvas"]')
     const shown = element?.closest('[data-slot="sheet-line"]')
-    if (!reveal || !element || !canvas || !shown) return
+    if (!follow || !reveal || !element || !canvas || !shown) return
     const view = canvas.getBoundingClientRect()
     const box = element.getBoundingClientRect()
     const after = shown.getBoundingClientRect().right
@@ -116,7 +118,7 @@ export function Playhead({
         bottom: box.bottom,
       })
     else if (box.right < view.left) reveal(element)
-  }, [reveal, x])
+  }, [follow, reveal, x])
 
   return (
     <div

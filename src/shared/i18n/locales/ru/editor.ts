@@ -46,6 +46,7 @@ export const editor: LocaleResources['editor'] = {
     apply: 'Транспонировать',
   },
   status: {
+    followPlayhead: 'Следовать за курсором',
     time: 'Время у курсора, {{time}}',
   },
   properties: {

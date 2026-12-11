@@ -391,6 +391,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
       | 'hearNotes'
       | 'hearChord'
       | 'hearFixed'
+      | 'followPlayhead'
       | 'noteColours'
       | 'shapeNotes'
       | 'voiceColours',
@@ -411,6 +412,7 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     hearNotes: switched('hearNotes'),
     hearChord: switched('hearChord'),
     hearFixed: switched('hearFixed'),
+    followPlayhead: switched('followPlayhead'),
     noteColours: switched('noteColours'),
     shapeNotes: switched('shapeNotes'),
     voiceColours: switched('voiceColours'),

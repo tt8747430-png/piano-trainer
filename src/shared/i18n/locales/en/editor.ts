@@ -44,6 +44,7 @@ export const editor = {
     apply: 'Transpose',
   },
   status: {
+    followPlayhead: 'Follow playhead',
     time: 'Time at the caret, {{time}}',
   },
   properties: {

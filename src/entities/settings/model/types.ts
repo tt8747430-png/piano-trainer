@@ -194,6 +194,7 @@ export interface ScoreViewSettings {
   readonly hearNotes: boolean
   readonly hearChord: boolean
   readonly hearFixed: boolean
+  readonly followPlayhead: boolean
   readonly noteColours: boolean
   readonly shapeNotes: boolean
   readonly voiceColours: boolean
@@ -220,6 +221,7 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   hearNotes: true,
   hearChord: false,
   hearFixed: false,
+  followPlayhead: true,
   noteColours: false,
   shapeNotes: false,
   voiceColours: false,

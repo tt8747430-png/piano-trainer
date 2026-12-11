@@ -1,7 +1,12 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectPaletteFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import {
+  selectPaletteFolded,
+  selectScoreView,
+  useSettings,
+  useSettingsStoreApi,
+} from '@/entities/settings'
 import { useRepertoire, type Piece } from '@/entities/piece'
 import { setPaletteFolded } from '@/features/preferences'
 import {
@@ -22,6 +27,7 @@ import {
   SheetContent,
   SheetPill,
   SheetToolsContext,
+  FollowPlayheadContext,
   type CanvasZoom,
 } from '@/shared/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
@@ -38,6 +44,7 @@ import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/files'
 import { CaretLine } from './CaretLine'
 import { CaretClock } from './CaretClock'
+import { FollowPlayheadSwitch } from './FollowPlayheadSwitch'
 import { CommentDialog } from './CommentKeys'
 import { useCommentShortcuts } from '../model/use-comments'
 import { CreditsForm } from './CreditsForm'
@@ -172,6 +179,7 @@ function EditorScreen({
     if (mark.bottom > foot) box.scrollTop += Math.min(mark.bottom - foot + GAP, mark.top - view.top)
   }, [below])
   const viewed = useEditorMusicView()
+  const following = useSettings((state) => selectScoreView(state).followPlayhead)
   const chords = viewed.shown !== 'sheet'
   const music =
     viewed.shown !== 'sheet' ? (
@@ -257,6 +265,7 @@ function EditorScreen({
                 {idle ? (
                   <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
                 ) : null}
+                <FollowPlayheadSwitch />
                 <GridMenu />
                 <SheetLayoutTools />
                 {zoom ? <ZoomKeys zoom={zoom} /> : null}
@@ -298,7 +307,9 @@ function EditorScreen({
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
               <div className="relative flex min-h-0 flex-1 flex-col">
                 <SheetToolsContext value={panel && !rail ? <SheetLayoutTools /> : null}>
-                  <div className="min-h-0 flex-1">{music}</div>
+                  <div className="min-h-0 flex-1">
+                    <FollowPlayheadContext value={following}>{music}</FollowPlayheadContext>
+                  </div>
                 </SheetToolsContext>
                 {editor.view.layout === 'page' || !panel || rail ? null : (
                   <SheetPill covered={{ bottom: below + GAP }}>
