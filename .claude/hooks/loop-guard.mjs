@@ -17,6 +17,8 @@ console.log(
       `Write no closing report: one line on what is done, then the next tool call. ` +
       `Now: ${field('Item') || 'none'} (reached: ${field('Reached')}). ` +
       `If that item is done, start the queue's first open item: ${next.slice(0, 160)}. ` +
+      `Before building a feature, look at its reference app's example images: ls piano-data/reference-apps/<app>/ | grep -i <word>, each opened. ` +
+      `Nothing about how a feature behaves waits for the owner: build it as the reference app does. ` +
       `A running agent is no reason to stop: work on something else until it reports. ` +
       `On "stop": node scripts/now.mjs --loop stopped --reached "…".`,
   }),

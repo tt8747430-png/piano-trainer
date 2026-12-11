@@ -23,6 +23,11 @@ pointer after it is the full text, read when the item in hand needs it. A rule l
   feature nobody asked for (YAGNI). → owner-way, practices
 - Fix what you notice the same turn; only the owner's decisions are reported instead. → owner-way
 - No feature another editor has is excused ("not needed", "already covered"): it is built. → owner-way
+- Nothing about how a feature behaves waits for the owner's word: it is built as the reference app does it (Dorico
+  for the score editor), values and defaults included; a saved shape change carries saves forward by the store's step.
+  → owner-way, Whose decision
+- Before a feature is built, its reference app's example images are looked at: `ls piano-data/reference-apps/<app>/ |
+grep -i <word>`, each match opened; then it is built in the loop as they show. → owner-way, Plan before building
 
 ## Design first, then the port
 

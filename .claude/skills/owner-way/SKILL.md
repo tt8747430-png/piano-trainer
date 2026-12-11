@@ -166,6 +166,7 @@ none is a reason to end a turn:
 | How the code is built, internal names, distinctions inside the model | you | decide, say nothing |
 | Texts, packages, samples | you | research the references, decide, log the ruling |
 | Any Supabase database action | you | do it directly, with best practice; no need to ask |
+| How a feature behaves, its values, defaults and saved shape | you | build it as the reference app does (Dorico for the score editor); never parked for the owner's word (owner, 2026-12-11) |
 | What a screen looks like, where the owner is unsure or two ways are both fair | the owner | build your recommendation, then draw both and ask |
 | Security, secrets, keys, accounts, roles, hosting, what the repo exposes | the owner | never decided for them, even in a loop |
 | Installing a skill or plugin from outside the repo | the owner | say what it is, its licence and source |
@@ -179,6 +180,9 @@ research and decide.
 Every item is built from a written description, in its area's spec (`design/specs/<area>.md`):
 
 1. **Source:** the brief's lines and later corrections, re-read from the owner's words, never from memory.
+1. **The reference app's images:** `ls piano-data/reference-apps/<app>/ | grep -i <word>` for the feature (Dorico,
+   Flat, Sibelius for the score editor), each match opened and looked at before anything is drawn or built (owner,
+   2026-12-11: "loop the example images from the referenced apps").
 2. **Today:** what the app does now, with the files.
 3. **Will build:** the route, how it is reached, each control in order with its kind, exact English label, values and
    default; what moves; what goes.
