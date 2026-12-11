@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: editor both-size walk and code cleanup (queue waits on the owner)
-- Reached: lint at 0 warnings (was 25); full test and build running
+- Reached: full test (load timeouts pass alone) and build pass; lint 0; courtesy accid MEI fixed
 
 ## The owner's asks, verbatim (open)
 
@@ -73,6 +73,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
       character styles in one text, half-pedal changes (a pedal level on the event), a tempo range (♩ = 120–132, a
       field on the opening tempo), tuplet ratios like 5:4 and voices 3–4. Not drawable in Verovio 6.4: fanned beams,
       the slashed turn, Haydn's ornament.
+- [ ] [tooling] A cold `tsc --noEmit` peaks near 2.3 GB (5.7 M instantiations, 5,693 files), at Node's default
+      heap here: a run without the incremental cache, or two at once, can die out of memory. Measured 2026-12-11, the
+      same at 503a93338, so older than this round. Likely the typed i18n keys (`t()` over ~1,300 editor keys).
+      Next: find the heaviest instantiations (`--generateTrace`) and narrow them, rather than raise the heap.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
