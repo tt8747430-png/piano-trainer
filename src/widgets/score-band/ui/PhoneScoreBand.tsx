@@ -35,9 +35,9 @@ import {
   ViewIcon,
   useModeTabs,
 } from '@/shared/ui'
+import { chosenOf, pickOf, type BandChoice, type BandPlayback, type Metronome } from '../model/band'
+import { useMetronome } from '../model/use-metronome'
 import {
-  chosenOf,
-  pickOf,
   FeelRows,
   BalanceRow,
   RepeatsAfterJumpRow,
@@ -47,11 +47,7 @@ import {
   RepeatsRow,
   SpeedRow,
   TransposeRows,
-  useMetronome,
-  type BandChoice,
-  type BandPlayback,
   type BandTranspose,
-  type Metronome,
 } from './ScoreBand'
 import { RecordRow, type BandRecord } from './RecordRow'
 

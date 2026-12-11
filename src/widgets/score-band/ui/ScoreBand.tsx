@@ -1,4 +1,4 @@
-import { Cable, ChevronDown, Minus, Plus, type LucideIcon } from 'lucide-react'
+import { Cable, ChevronDown, Minus, Plus } from 'lucide-react'
 import { type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FINAL_GAP, selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
@@ -27,54 +27,19 @@ import {
   PanelPopover,
   Stepper,
   type MenuItem,
-  type TransportKeys,
   useRowSurface,
 } from '@/shared/ui'
 import { RecordRow, type BandRecord } from './RecordRow'
+import { chosenOf, pickOf, type BandChoice, type BandPlayback } from '../model/band'
+import { useMetronome } from '../model/use-metronome'
 
 const UNDER_THE_BAND: ComponentProps<typeof PanelPopover>['collisionAvoidance'] = { side: 'none' }
 
 const SPEED = { min: 0.2, max: 2, step: 0.1 } as const
 
-export type Metronome = 'countIn' | 'on' | 'off'
-const NEXT: Readonly<Record<Metronome, Metronome>> = { countIn: 'on', on: 'off', off: 'countIn' }
-
 export type Popped = 'options' | 'transpose' | 'midi' | 'keys'
 
 const HUNG: Readonly<Record<Popped, number>> = { options: -38, transpose: 10, midi: 8, keys: 8 }
-
-export interface BandPlayback {
-  readonly playing: boolean
-  onStart(): void
-  onPlay(): void
-  readonly speed: number
-  onSpeed(speed: number): void
-  readonly click: boolean
-  onClick(on: boolean): void
-  readonly loop: boolean
-  readonly loopLabel: string
-  onLoop(): void
-  readonly keys?: TransportKeys
-}
-
-export interface BandOption {
-  readonly value: string
-  readonly label: string
-  readonly chosen: boolean
-  pick(): void
-}
-
-export interface BandChoice {
-  readonly key: string
-  readonly icon: LucideIcon
-  readonly label: string
-  readonly options: readonly BandOption[]
-}
-
-export const chosenOf = (choice: BandChoice) => choice.options.find((option) => option.chosen)
-
-export const pickOf = (choice: BandChoice) => (value: string) =>
-  choice.options.find((option) => option.value === value)?.pick()
 
 function ChoiceRow({ choice }: { choice: BandChoice }) {
   return (
@@ -161,21 +126,6 @@ function SteppedRow({
       </span>
     </GroupRow>
   )
-}
-
-export function useMetronome(playback: BandPlayback) {
-  const settings = useSettingsStoreApi()
-  const { countdown } = useSettings(selectPlayback)
-  const metronome: Metronome = playback.click ? 'on' : countdown === 'none' ? 'off' : 'countIn'
-  const chooseMetronome = (next: Metronome) => {
-    setPlayback(settings, { countdown: next === 'off' ? 'none' : 'audible' })
-    playback.onClick(next === 'on')
-  }
-  return {
-    metronome,
-    setMetronome: chooseMetronome,
-    cycleMetronome: () => chooseMetronome(NEXT[metronome]),
-  }
 }
 
 export function SpeedRow({ playback, label }: { playback: BandPlayback; label?: string }) {
