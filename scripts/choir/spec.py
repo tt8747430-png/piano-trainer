@@ -35,6 +35,9 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
     lyrics-size: 10                    the words' size in points, where the sheet's differ or its lines need it
     line-hyphens                       a hyphen before a word's syllable that starts a line, where the sheet prints
                                        one (a MuseScore 4.5 print: men's 36)
+    respell: e-un=e'un, ori-=ori--     a file's syllable as the sheet spells it, whole syllables only (song 56's
+                                       elisions printed with an apostrophe); `--` after it starts a word, its
+                                       hyphen drawn to the next syllable; `@13 în=În` in that bar alone
     cedillas                           ş and ţ with a cedilla in every word, the title and the credits, where the
                                        sheet prints them so and the file has ș and ț (song 24)
     black                              every note, stem and mark in black, where the file colours them and the
@@ -71,6 +74,7 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        sing on in some verse, holds only the verses that hold: the part takes the
                                        mate's words there (song 1, bar 79: the basses' "ne-în", verse 2 "ne___")
     flagged: 1-9, 35-36                bars sung without words (a choir humming), flagged as the sung bars are
+    footer-first                       the `footer:` on the first page alone, as the sheet prints it (song 56)
     triplet-brackets                   a bracket over every triplet, beamed ones too, as the sheet prints them (song
                                        39); MuseScore draws one only over flagged notes
     flagged-triplets: 33 37            bars whose triplets the sheet flags note by note under their bracket (song 10),
@@ -78,12 +82,16 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
     wordless: Tenor Bass 49-64         bars where those voices' parts take no words, the sheet printing none for
                                        them (Sprijin mi-e Hristos: the men under the women's verse 3, a line of
                                        their own that no other voice's syllables fit)
+    beamed-sixteenths                  a beat holding a sixteenth keeps its beam, every other eighth flagged, as the
+                                       sheet beams a dotted eighth and its sixteenth (song 56)
     beamed: 4, 8                       sung bars whose eighths the sheet beams (a melisma), beamed as MuseScore groups them
                                        (`23 upper`: on the upper staff only, `lower` the lower; `7+3/4 lower`:
                                        from that point of the bar on, the bar's earlier eighths flagged, men's 6)
     unslurred: 1-21                    bars where the sheet draws no slur over a held syllable (its beams show it): none
                                        is made there, in the score or a part (a `slur:` line still draws one); a
                                        syllable held inside a word draws its line there, unless it ends in `|`
+    lined: 43                          bars where the sheet draws a hold line after a syllable the file holds without
+                                       one (song 56's "pe__" over a slurred pair)
     unlined: 10                        bars where the file's words hold a syllable and the sheet draws no line after it
                                        (an older MuseScore left a short one out: men's 36, bar 10)
     below: 24-27                       bars where the file sets its words above their staff and the sheet prints
@@ -95,6 +103,17 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        prints them (the house's are its file's own; Casatorie's MuseScore 2 prints)
     numbers-font: Arial                the bar numbers' and the footer's font, where the sheet's differs from the
                                        house's serif (song 16, exported from MuseScore)
+    header-font: Times New Roman       the title in the sheet's face (song 56)
+    title-size: 28                     the title's size in points, where the sheet's is not the house's 20 (song 56)
+    title-height: 11                   the title frame's height in spaces: the credits as close under the title as
+                                       printed (song 56)
+    title-name-bold                    the title's number upright and its name bold, as the sheet prints it (song 56)
+    credits-size: 8                    the composer's and the words' author's size in points (song 56)
+    credits-font: Arial bold           the composer and the words' author in the sheet's face (` bold`: bold) (song 56)
+    footer-font: Times New Roman       the footer in the sheet's face; its words may carry <b> and <i>, as printed
+    footer-left                        the footer at the page's left, as the sheet prints it (song 56)
+    lyrics-font: Times New Roman bold  the words in the sheet's face (` bold`: bold), where it is not the house's Arial
+                                       (song 56)
     texts-font: Arial                  the texts over and under the staves in the sheet's font, where it is not the
                                        house's serif (song 19)
     texts-size: 12                     the texts over the staves in the sheet's size in points (song 27's "Moderato
@@ -340,6 +359,18 @@ def read(song_dir):
         elif key == 'bar-number-style':
             size, slant = value.split()
             spec['bar_number_style'] = (size, {'upright': '0', 'italic': '2'}[slant])
+        elif key == 'header-font':
+            spec['header_font'] = value.strip()
+        elif key in ('title-size', 'title-height', 'credits-size'):
+            spec[key.replace('-', '_')] = value.strip()
+        elif key == 'credits-font':
+            face = value.strip()
+            spec['credits_font'] = (face.removesuffix(' bold'), face.endswith(' bold'))
+        elif key == 'footer-font':
+            spec['footer_font'] = value.strip()
+        elif key == 'lyrics-font':
+            face = value.strip()
+            spec['lyrics_font'] = (face.removesuffix(' bold'), face.endswith(' bold'))
         elif key == 'texts-font':
             spec['texts_font'] = value.strip()
         elif key == 'part-words':
@@ -417,7 +448,8 @@ def read(song_dir):
         elif key == 'beat-beams':
             spec['beat_beams'] = True
         elif key in ('slurs-as-musescore', 'melisma-through', 'words-by-time', 'verse-slurs', 'unison-stems',
-                     'triplet-brackets'):
+                     'triplet-brackets', 'footer-first', 'beamed-sixteenths',
+                     'title-name-bold', 'footer-left'):
             spec[key.replace('-', '_')] = True
         elif key == 'wordless':
             names = [w for w in value.replace(',', ' ').split() if not w[0].isdigit()]
@@ -432,7 +464,7 @@ def read(song_dir):
             for item in value.replace(',', ' ').split():
                 a, _, b = item.partition('-')
                 spec.setdefault('flagged_triplets', set()).update(range(int(a), int(b or a) + 1))
-        elif key in ('flagged', 'beamed', 'unslurred', 'below', 'unlined'):
+        elif key in ('flagged', 'beamed', 'unslurred', 'below', 'unlined', 'lined'):
             # bars by commas; only `beamed` names a staff after a space, the others take spaces as commas too
             # (`unslurred: 3 5 11` once left bars 5 and 11 slurred, men's 25)
             for item in (value.split(',') if key == 'beamed' else value.replace(',', ' ').split()):
@@ -497,6 +529,10 @@ def read(song_dir):
             spec['count_pickup'] = True
         elif key == 'line-hyphens':
             spec['line_hyphens'] = True
+        elif key == 'respell':
+            # `@13 în=În`: in that bar alone (the sheet's capital where a line starts a sentence)
+            spec['respell'] = [(int(pair.split()[0][1:]) if pair.strip().startswith('@') else None,
+                                *pair.strip().split()[-1].split('=', 1)) for pair in value.split(',')]
         elif key == 'cedillas':
             spec['cedillas'] = True
         elif key == 'black':

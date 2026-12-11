@@ -1,19 +1,41 @@
 # From 056. Dor de cer.pdf (2 pages). The choir's file holds the four voices and the three verses. The sheet breaks
 # bars 9 and 26 at a line's end and numbers each second half as a bar of its own; a staff with nothing to sing in a
-# line is left out, the first line too. The pencilled S+A, T+B and TUTTI are not printed.
+# line is left out, the first line too. The pencilled S+A, T+B and TUTTI are printed where the sheet has them.
 title: 56 Dor de cer...
 lyricist: Chris Rice / Adapt: Dorin Giurgiu
 composer: Chris Rice / trad: Lorelai
-footer: Variantă: strofa 1 - S.A., strofa 2 - T.B., strofa 3 - unison
+footer: <i><b>Variantă:</b> strofa 1 - S.A., strofa 2 - T.B., strofa 3 - unison</i>
+footer-font: Times New Roman
+footer-left
+footer-first
+no-page-numbers
+cedillas
+lyrics-font: Times New Roman bold
+header-font: Times New Roman
+title-name-bold
+title-size: 28
+title-height: 11
+credits-font: Arial bold
+credits-size: 8
+beamed-sixteenths
+lined: 43
+respell: ori-=ori--, e-un=e'un, tă-ţi=tă'ţi, să-ţi=să'ţi, să-n=să'n, flă-a=flă'a, se-n=se'n, nă-a=nă'a, ce-au=ce'au, drum.=drum;, @12 în=În, @38 în=În, @23 şi=Şi, ”UN=<i>"UN</i>, DOR=<i>DOR</i>, DE=<i>DE</i>, CER!”=<i>CER!"</i>
 split: 9+1/2 counted, 26+1/2 counted
 hide-empty-staves: all
 below: 19-27
 slur: Tenor 23 +1/4
 systems: 1 5 10 14 19 23 28 | 33 37 41 45
-marks: 1 mp, 36+1/2 f, 48 text:più f
+marks: 1 mp, 36+1/2 f, 36+1/2 f lower, 48 text:più f
 text: 6+1/2 above italic cresc.
 text: 17+5/8 above bold italic unison
 text: 19 lower bold italic Solo.
 text: 19+1/2 lower italic express.
 text: 24+1/2 lower italic cresc.
 text: 33 above italic cresc.
+text: 33 lower italic cresc.
+text: 48 lower bold italic più f
+text: 1+1/2 above S+A
+text: 10 above TUTTI
+text: 19 lower T+B
+text: 28+1/8 above S+A
+text: 32+1/2 above TUTTI

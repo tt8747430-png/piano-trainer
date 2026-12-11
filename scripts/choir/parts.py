@@ -629,7 +629,7 @@ def apply(files, spec):
         articulations(main, part, track)
         if not spec.get('beams'):
             unbeam([part], sung_bars(main, spec, track // 4), beamed_from(main, spec, track // 4),
-                   triplets_flagged(main, spec))
+                   triplets_flagged(main, spec), spec.get('beamed_sixteenths', False))
         if spec['hide_tempo']:
             for tempo in score.iter('Tempo'):
                 hide(tempo)

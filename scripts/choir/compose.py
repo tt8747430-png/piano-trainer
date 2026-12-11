@@ -277,6 +277,24 @@ def compose(s, dst, imported):
                         for ly in m.iter('Lyrics'):
                             for t in ly.findall('ticks') + ly.findall('ticks_f'):
                                 ly.remove(t)
+        if spec.get('lined'):
+            # a hold line the sheet draws where the file's syllable has none (song 56, bar 43: "pe" over a slurred
+            # pair): from the syllable to the last note it holds before the voice's next syllable
+            from slurs import staff_events
+            for st in staffs:
+                for v in range(4):
+                    ev = [(el, at, k) for el, at, k in staff_events(st, v)]
+                    for i, (el, at, k) in enumerate(ev):
+                        if el.tag != 'Chord' or k >= len(nums) or nums[k] not in spec['lined']:
+                            continue
+                        held = []
+                        for e, u, _ in ev[i + 1:]:
+                            if e.tag != 'Chord' or e.find('Lyrics') is not None:
+                                break
+                            held.append(u)
+                        for ly in el.findall('Lyrics'):
+                            if held and ly.find('ticks_f') is None:
+                                ET.SubElement(ly, 'ticks_f').text = str(held[-1] - at)
         engrave.marks_mscx(score, spec, nums)
         engrave.hide_staff(score, spec, info, nums)
         if spec.get('stems_up'):
@@ -350,6 +368,48 @@ def compose(s, dst, imported):
     if spec.get('cedillas'):
         for n in [n for n in files if n.endswith('.mscx')]:
             files[n] = files[n].decode('utf-8').translate(CEDILLAS).encode('utf-8')
+
+    # `footer-first`: the footer's words held as the copyright, which the footer's `$C` prints on the first page only
+    if spec.get('footer_first') and spec.get('footer'):
+        words = spec['footer'].replace(' // ', '\n').replace('&', '&amp;').replace('<', '&lt;').replace('>', '&gt;')
+        for n in [n for n in files if n.endswith('.mscx')]:
+            files[n] = re.sub(r'<metaTag name="copyright"\s*/>|<metaTag name="copyright">[^<]*</metaTag>',
+                              lambda m: f'<metaTag name="copyright">{words}</metaTag>',
+                              files[n].decode('utf-8')).encode('utf-8')
+
+    # `respell:` a file's syllable spelt as the sheet prints it, whole syllables only, in the score and every part
+    # (song 56: "e-un" printed "e'un"; "ori-" a word's first syllable, "ori - ce")
+    if spec.get('respell'):
+        tr = CEDILLAS if spec.get('cedillas') else {}
+        swaps = {}
+        for bar, a, b in spec['respell']:
+            swaps.setdefault(bar, {})[a.translate(tr)] = b.translate(tr)
+
+        def respelt(m, swap):
+            ly = m.group(0)
+            old = re.search(r'<text>(.*?)</text>', ly, re.S)
+            if old is None or old.group(1) not in swap:
+                return ly
+            new = swap[old.group(1)]
+            begins = new.endswith('--')
+            ly = ly.replace(old.group(0), f'<text>{new.removesuffix("--")}</text>')
+            if begins:
+                kind = re.search(r'<syllabic>(\w+)</syllabic>', ly)
+                if kind is None:
+                    ly = ly.replace('<Lyrics>', '<Lyrics>\n<syllabic>begin</syllabic>', 1)
+                elif kind.group(1) == 'end':
+                    ly = ly.replace(kind.group(0), '<syllabic>middle</syllabic>')
+            return ly
+
+        def staff(m):
+            count = iter(range(1, 10 ** 6))
+
+            def measure(mm):
+                swap = {**swaps.get(None, {}), **swaps.get(next(count), {})}
+                return re.sub(r'<Lyrics>.*?</Lyrics>', lambda ly: respelt(ly, swap), mm.group(0), flags=re.S)
+            return re.sub(r'<Measure[ >].*?</Measure>', measure, m.group(0), flags=re.S)
+        for n in [n for n in files if n.endswith('.mscx')]:
+            files[n] = re.sub(r'<Staff id="\d+">.*?</Staff>', staff, files[n].decode('utf-8'), flags=re.S).encode('utf-8')
 
     # The container lists the main score, then each part.
     out_name = os.path.basename(dst)[:-5] + '.mscx'

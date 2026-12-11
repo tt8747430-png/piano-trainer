@@ -3,6 +3,7 @@ asks of it in match.txt."""
 
 import os
 import re
+from xml.sax.saxutils import escape
 import xml.etree.ElementTree as ET
 
 from common import TEMPLATE
@@ -23,6 +24,27 @@ def values(spec=None):
         return v
     if spec.get('spatium'):
         v['spatium'] = spec['spatium']
+    if spec.get('lyrics_font'):
+        # the words in the sheet's face, bold where it prints them bold (song 56)
+        face, bold = spec['lyrics_font']
+        for side in ('Odd', 'Even'):
+            v[f'lyrics{side}FontFace'] = face
+            v[f'lyrics{side}FontStyle'] = '1' if bold else '0'
+    if spec.get('title_size'):
+        # the title at the sheet's size in points (song 56)
+        v['titleFontSize'] = spec['title_size']
+    if spec.get('header_font'):
+        # the title in the sheet's face (song 56)
+        v['titleFontFace'] = spec['header_font']
+    if spec.get('credits_size'):
+        # the composer and the words' author at the sheet's size in points (song 56)
+        v['composerFontSize'] = v['lyricistFontSize'] = spec['credits_size']
+    if spec.get('credits_font'):
+        # the composer and the words' author in the sheet's face, bold where it prints them bold (song 56)
+        face, bold = spec['credits_font']
+        for what in ('composer', 'lyricist'):
+            v[f'{what}FontFace'] = face
+            v[f'{what}FontStyle'] = '1' if bold else '0'
     if spec.get('lyrics_size'):
         v['lyricsOddFontSize'] = v['lyricsEvenFontSize'] = spec['lyrics_size']
     if spec.get('line_hyphens'):
@@ -54,14 +76,23 @@ def values(spec=None):
     if spec.get('triplet_brackets'):
         # a bracket over every triplet, beamed ones too, as the sheet prints them (song 39)
         v['tupletBracketType'] = '1'
+    if spec.get('footer_font'):
+        # the footer in the sheet's face (song 56)
+        v['footerFontFace'] = spec['footer_font']
     if spec.get('no_page_numbers'):
         # a sheet that numbers no page (song 18)
         v['showHeader'] = '0'
     if spec.get('footer'):
         v['showFooter'] = '1'
         for side in ('odd', 'even'):
-            v[f'{side}FooterC'] = spec['footer'].replace(' // ', '\n')  # ` // `: a new line (song 100)
-            v[f'{side}FooterL'] = ''
+            # `footer-first`: on the first page alone, as the copyright line MuseScore prints there (`$C`, song 56)
+            text = spec['footer'].replace(' // ', '\n')
+            if spec.get('footer_first'):
+                # a footer in <b> and <i> prints its markup through `$C`, so it is the odd pages' alone, the first
+                # page of a song of two (song 56)
+                text = ('' if side == 'even' else text) if '<' in text else '$C'
+            # `footer-left`: at the page's left, as the sheet prints it (song 56)
+            v[f'{side}FooterC'], v[f'{side}FooterL'] = ('', text) if spec.get('footer_left') else (text, '')
             v[f'{side}FooterR'] = ''
     if spec.get('multirests'):
         v['createMultiMeasureRests'] = '1'
@@ -79,7 +110,9 @@ def apply(data, spec=None):
     """A style file (.mss) made the house's."""
     text = data.decode('utf-8')
     for k, v in values(spec).items():
-        text, n = re.subn(rf'<{k}>[^<]*</{k}>', f'<{k}>{v}</{k}>', text)
+        # escaped, as MuseScore saves a footer's <b> and <i> (song 56)
+        v = escape(str(v))
+        text, n = re.subn(rf'<{k}>[^<]*</{k}>', lambda m: f'<{k}>{v}</{k}>', text)
         if not n:
             text = text.replace('</Style>', f'  <{k}>{v}</{k}>\n    </Style>')
     return text.encode('utf-8')

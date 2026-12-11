@@ -1153,3 +1153,19 @@ by hand.
   key, MuseScore's "always a bracket"). In bars 4-5 the sheet sets the men's "cân-ta-voi Lui," / "o voi cân-ta," above
   the bass staff, beside the women's verses, and their other words under it: those bars are a `[Tenor above italic]`
   block. No page number (`no-page-numbers`).
+- **Song 56's second pass: the pencilled marks, the beams, the sheet's fonts and spellings.** Each a key of its own:
+  - the pencilled "S+A", "TUTTI", "T+B" are printed where they stand (owner, 2026-12-11: "also the things written by
+    hand"), as `text:` lines; a handwritten mark on a sheet is part of it, never left out;
+  - the sheet beams a dotted eighth and its sixteenth, the sixteenths, and an eighth after them (bars 7, 13, 17, 34,
+    39, 43), an eighth before them keeping its flag: `beamed-sixteenths`; the file's own `BeamMode no` on those notes
+    goes too, or MuseScore still flags them;
+  - elisions printed with an apostrophe ("e'un", "tă'ţi"), "drum;", a capital where a sentence starts mid-line
+    ("În" in bars 12 and 38, "Şi" in bar 23) and the bold italic "UN DOR DE CER!": `respell:`, `@12 în=În` for one
+    bar alone, `<i>` for the italics;
+  - "pe__" in bar 43 has a line the file lacks: `lined: 43`;
+  - the title "56" upright and "Dor de cer..." bold, larger (`title-name-bold`, `title-size: 28`), the credits small
+    bold sans close under it (`credits-font: Arial bold`, `credits-size: 8`, `title-height: 11`), the words bold
+    serif (`lyrics-font`), the footer bold italic at the left of the first page (`footer-first`, `footer-left`,
+    `footer-font`, its `<b>` and `<i>` written into the style escaped, as MuseScore saves them: raw tags printed the
+    markup);
+  - "cresc.", f and "più f" printed on the lower staff too (bars 33, 36, 48).

@@ -197,6 +197,10 @@ def layout_mscx(score, spec):
                         b = ET.SubElement(tx, 'b')
                         b.text = num
                         b.tail = ' ' + name
+                        if spec.get('title_name_bold'):
+                            # the number upright, the name bold, as the sheet prints it (song 56)
+                            tx.text = num + ' '
+                            b.text, b.tail = name, None
                     else:
                         tx.text = spec['title']
             # a text holding only the song's number (song 32's file printed it apart, in a credit's place) goes: the
@@ -251,6 +255,13 @@ def layout_mscx(score, spec):
             if h is None:
                 h = ET.SubElement(vb, 'height')
             h.text = str(10 + 5 * spec[role].count('\n'))
+    if spec.get('title_height'):
+        # the title frame's height in spaces, the credits as close under the title as the sheet prints them (song 56)
+        vb = next(score.iter('VBox'))
+        h = vb.find('height')
+        if h is None:
+            h = ET.SubElement(vb, 'height')
+        h.text = str(spec['title_height'])
     staffs = staves(score)
     for ly in score.iter('Lyrics'):
         # The house places the words: a file's hand-moved syllable (song 32's verse numbers, dragged under the
@@ -377,7 +388,8 @@ def layout_mscx(score, spec):
     marker_signs(staffs)
     if not spec.get('beams'):
         for i, st in enumerate(staffs):
-            unbeam([st], sung_bars(staffs, spec, i), beamed_from(staffs, spec, i), triplets_flagged(staffs, spec))
+            unbeam([st], sung_bars(staffs, spec, i), beamed_from(staffs, spec, i), triplets_flagged(staffs, spec),
+                   spec.get('beamed_sixteenths', False))
     if spec.get('brace') or spec.get('bracket'):
         # one brace (`brace`) or one bracket (`bracket`: where the file's own brace is not printed) over the staves
         defs = [st for part in score.findall('Part') for st in part.findall('Staff')]
@@ -668,7 +680,7 @@ def beamed_from(staffs, spec, staff):
     return {k: at[n] for k, n in enumerate(nums) if n in at}
 
 
-def unbeam(staffs, sung=None, keep_from=None, flag_triplets=()):
+def unbeam(staffs, sung=None, keep_from=None, flag_triplets=(), sixteenths=False):
     """Each eighth and sixteenth on its own flag, as the choir's sheets print a sung line (a triplet keeps its beam,
     but in the bars `flag_triplets` names, by measure index): in every sung bar (only a bar no one sings in, an
     instrumental one, keeps its beams), before the point a bar is beamed from (`keep_from`, by measure index)."""
@@ -679,6 +691,17 @@ def unbeam(staffs, sung=None, keep_from=None, flag_triplets=()):
         for k, v in ((k, v) for k, m in worded for v in m.findall('voice')):
             in_tuplet = False
             at = Fraction(0)
+            # `beamed-sixteenths`: a beat holding a sixteenth keeps its beam, as the sheet beams it (song 56)
+            beats = {}
+            if sixteenths:
+                pos = Fraction(0)
+                for el in v:
+                    if el.tag == 'location':
+                        pos += Fraction(el.findtext('fractions') or '0')
+                    elif el.tag in ('Chord', 'Rest') and el.findtext('durationType') in DURATIONS:
+                        if el.tag == 'Chord' and el.findtext('durationType') == '16th':
+                            beats.setdefault(int(pos * 4), pos)
+                        pos += DURATIONS[el.findtext('durationType')] * (2 - Fraction(1, 2 ** int(el.findtext('dots') or 0)))
             for el in v:
                 if el.tag == 'location':
                     at += Fraction(el.findtext('fractions') or '0')
@@ -686,6 +709,15 @@ def unbeam(staffs, sung=None, keep_from=None, flag_triplets=()):
                     start = at
                     at += DURATIONS[el.findtext('durationType')] * (2 - Fraction(1, 2 ** int(el.findtext('dots') or 0)))
                     if k in keep_from and start >= keep_from[k]:
+                        continue
+                    # a dotted eighth and its sixteenth, the sixteenths, and an eighth after them beamed; an eighth
+                    # before them keeps its flag, as the sheet prints bars 13 and 17 (song 56)
+                    if int(start * 4) in beats and (el.findtext('durationType') == '16th' or el.findtext('dots')
+                                                    or start > beats[int(start * 4)]):
+                        # the file's own flag on it goes too: MuseScore beams the beat
+                        bm = el.find('BeamMode')
+                        if bm is not None and bm.text == 'no':
+                            el.remove(bm)
                         continue
                 if el.tag == 'Tuplet':
                     in_tuplet = True
