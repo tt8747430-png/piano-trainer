@@ -25,7 +25,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: d0e5975d-a26f-45df-a379-04abf078aef7
 - Area: `score-editor`
-- Item: score editor review loop, pass 2 from the beginning
+- Item: score editor review loop, pass 2: 5 reviewers running
 - Reached: pass 1, Dorico keys, Dorico's Notes toolbox committed
 
 ## The owner's asks, verbatim (open)
@@ -36,7 +36,8 @@ after every compaction, so the plan is read from the file, never from a summary.
   - The review loop: score editor only (`features/score-editor`, `pages/score-editor`, `widgets/score-sheet`, the
     kernel it uses). A pass = review as it stands (parallel reviewers by part + the spec) → verify each finding →
     fix all → build → browser walk on both sizes → commit. When a pass ends, the next starts from the beginning.
-    Passes: 1 done (1031ace54); Dorico keys and the letters switch built; pass 2 next, after Dorico's toolbox.
+    Passes: 1 done (1031ace54); Dorico keys (5abcde9fa) and Dorico's Notes toolbox (0f2fae2b9) built; pass 2 running
+    (5 reviewers).
     For pass 2 to check: changing a dotted note's value keeps the dot (a dotted half pressed to quarter becomes a
     dotted quarter) — Dorico's rule from `NOTE_INPUT.md`; keys not built yet: O force duration, K pitch before
     duration, `,` rest mode, stress/unstress, ⇧⌥←→ by the grid, Return/⇧N start input, Z/X zoom, H hand tool.
