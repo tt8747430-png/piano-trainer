@@ -79,9 +79,10 @@ import {
 import { HistoryPill, SheetMusic, type SongHistory } from '@/widgets/sheet-music'
 import { SongPrint } from '@/widgets/song-print'
 import { PianoHands } from '@/widgets/piano-hands'
-import { PlayerPlayback } from '@/widgets/player-settings'
-import { ViewPanel, ViewSection } from '@/widgets/score-view-menu'
 import {
+  PlayerPlayback,
+  ViewPanel,
+  ViewSection,
   SettingsExtrasContext,
   SettingsPanelContext,
   type SettingsExtras,

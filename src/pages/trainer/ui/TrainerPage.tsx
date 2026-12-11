@@ -12,7 +12,7 @@ import {
 } from '@/features/trainer'
 import { useSetSearch } from '@/shared/lib'
 import { BackButton, InfoTip, RoundButton, ScreenHeader } from '@/shared/ui'
-import { TrainerSetup, useTrainerHow } from '@/widgets/trainer-setup'
+import { TrainerSetup, useTrainerHow } from '@/widgets/player-setup'
 import { useTrainerScreen } from '../model/use-trainer-screen'
 import { TrainerRecordLine } from './TrainerRecordLine'
 import { TrainerRunView } from './TrainerRunView'

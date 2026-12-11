@@ -34,8 +34,7 @@ import {
   type PracticePlayer,
   type PracticeView,
 } from '@/widgets/practice-player'
-import { PlayerPlayback } from '@/widgets/player-settings'
-import { SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
+import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
 import { AllPractice, RunResults, RunStaff } from '@/widgets/run-results'
 import {
   playedKey,

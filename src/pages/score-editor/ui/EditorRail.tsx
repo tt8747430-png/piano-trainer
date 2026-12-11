@@ -33,9 +33,14 @@ import {
   type SearchedAct,
   ViewIcon,
 } from '@/shared/ui'
-import { AudioPanel, SongVersions } from '@/widgets/player-setup'
+import {
+  AudioPanel,
+  SongVersions,
+  EditingViewContext,
+  OwnLayoutContext,
+  ViewPanel,
+} from '@/widgets/player-setup'
 import { controlsFor, useScoreTracks } from '@/widgets/practice-player'
-import { EditingViewContext, OwnLayoutContext, ViewPanel } from '@/widgets/score-view-menu'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorMusicView } from '../model/use-editor-music-view'
