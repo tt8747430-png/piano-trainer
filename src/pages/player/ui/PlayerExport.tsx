@@ -5,7 +5,7 @@ import {
   ExportSheet,
   exportMidi,
   type ExportFiles,
-  type MusicXmlFormat,
+  type ScoreFormat,
   type PlayedMusic,
 } from '@/features/song-files'
 
@@ -21,7 +21,7 @@ export function PlayerExport({
   music,
   recording,
   staves,
-  musicXml,
+  score,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -30,8 +30,8 @@ export function PlayerExport({
   recording?: Recording | undefined
   /** Each single staff's own name, top down; none where a staff has none. */
   staves: readonly (string | undefined)[]
-  /** Export to MusicXML: a piece's music as written; none for a walk or an exercise. */
-  musicXml?: ((format?: MusicXmlFormat) => void) | undefined
+  /** Export the score (MusicXML, MuseScore): a piece's music as written; none for a walk or an exercise. */
+  score?: ((format?: ScoreFormat) => void) | undefined
 }) {
   const { t } = useTranslation('common')
   const staffTitle = useStaffTitle()
@@ -41,7 +41,7 @@ export function PlayerExport({
     lh: t('hands.lh'),
   }
   const files: ExportFiles = {
-    musicXml,
+    score,
     midi: () => exportMidi({ ...music, names }),
     // The notes at the recording's own tempo, from where its bar 1 begins.
     midiAligned: recording

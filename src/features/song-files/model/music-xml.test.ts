@@ -9,6 +9,7 @@ import {
   type PieceMusic,
 } from '@/entities/piece'
 import { readDraft, writeDraft } from '@/features/score-editor'
+import { mscxToMusicXml, musicXmlToMscx } from '@/shared/lib/musicxml'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
 import { songOfMusicXml } from './song-of-music-xml'
 
@@ -205,5 +206,45 @@ describe('a song’s MusicXML, exported then imported', () => {
     }
     expect(differ).toEqual([])
     // Every piece read, written, exported and read back: long on a busy machine.
+  }, 120_000)
+})
+
+describe('a song’s MuseScore file, exported then imported', () => {
+  /** A song through MuseScore's score (.mscx): its MusicXML written as one and read back. */
+  const throughMuseScore = (music: PieceMusic, names = namesOf(music)) =>
+    songOfMusicXml(mscxToMusicXml(musicXmlToMscx(musicXmlOf(music, names))), 'x.mscz')
+
+  it('keeps every mark, barline, change, staff and word a song holds', () => {
+    const back = throughMuseScore(RICH, { ...namesOf(RICH), staffNames: ['Flute', 'Cello'] })
+    expect(back.leftOut).toEqual({})
+    expect(back.song.music).toEqual(written(RICH))
+  })
+
+  it('keeps a pickup', () => {
+    const pickup: PieceMusic = {
+      key: 'G',
+      meter: '3/4',
+      tempo: 90,
+      pattern: 'r1',
+      sections: [{ kind: 'verse', lines: ['D@1 G D'] }],
+      hands: { rh: 'D4/1 | G4/3 | F#4/2 A4/1', lh: 'r/1 | G2/3 | D3/3' },
+    }
+    expect(throughMuseScore(pickup).song.music).toEqual(written(pickup))
+  })
+
+  it('gives the same notes, words and marks for every piece in the catalog', () => {
+    const differ: string[] = []
+    for (const piece of PIECES) {
+      const music = musicOf(isDegreePiece(piece) ? chartOf(piece.id) : piece)
+      // A pedal pressed again while it is down has no mark of its own in MuseScore: it is a change.
+      const { pedal: _back, ...back } = throughMuseScore(music).song.music
+      const { pedal: _written, ...expected } = written(music) ?? music
+      try {
+        expect(back).toEqual(expected)
+      } catch {
+        differ.push(piece.id)
+      }
+    }
+    expect(differ).toEqual([])
   }, 120_000)
 })

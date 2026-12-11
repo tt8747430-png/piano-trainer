@@ -155,7 +155,7 @@ describe('Piece', () => {
     expect(screen.getByRole('link', { name: 'Practise' })).toHaveAttribute('href', '/play/ex3')
   })
 
-  it('exports from one sheet: MusicXML for notation apps and MIDI, each named for its file', async () => {
+  it('exports from one sheet: MusicXML and MuseScore for notation apps and MIDI, each named for its file', async () => {
     const user = userEvent.setup()
     await renderApp('/songs/bz5')
     await user.click(within(await openSettings(user)).getByRole('button', { name: /^Export…/ }))
@@ -166,7 +166,7 @@ describe('Piece', () => {
       within(within(sheet).getByRole('list', { name: 'Export' }))
         .getAllByRole('button')
         .map((row) => row.textContent),
-    ).toEqual(['MusicXML', 'Compressed MusicXML (.mxl)', 'MIDI'])
+    ).toEqual(['MusicXML', 'Compressed MusicXML (.mxl)', 'MuseScore (.mscz)', 'MIDI'])
   })
 
   it('keeps everything else in its Settings window, grouped: its place, its ways out (round 26)', async () => {

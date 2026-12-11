@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { isZip, MxlError, unzipMusicXml, writeMxl } from './mxl'
+import { isZip, MxlError, unzipScore, writeMxl } from './mxl'
 
 /** A ZIP archive of files, each deflated or stored (no CRC: the reader does not check one). */
 async function zip(
@@ -37,7 +37,7 @@ async function zip(
 
 const CONTAINER = `<?xml version="1.0"?><container><rootfiles><rootfile full-path="score/song.musicxml"/></rootfiles></container>`
 
-describe('unzipMusicXml', () => {
+describe('unzipScore', () => {
   it('reads the score the container names, deflated', async () => {
     const bytes = await zip([
       { name: 'META-INF/container.xml', text: CONTAINER, deflate: true },
@@ -45,30 +45,30 @@ describe('unzipMusicXml', () => {
       { name: 'score/song.musicxml', text: '<score-partwise/>', deflate: true },
     ])
     expect(isZip(bytes)).toBe(true)
-    await expect(unzipMusicXml(bytes)).resolves.toBe('<score-partwise/>')
+    await expect(unzipScore(bytes)).resolves.toBe('<score-partwise/>')
   })
 
   it('reads the one score in an archive with no container', async () => {
     const bytes = await zip([{ name: 'song.xml', text: '<score-timewise/>' }])
-    await expect(unzipMusicXml(bytes)).resolves.toBe('<score-timewise/>')
+    await expect(unzipScore(bytes)).resolves.toBe('<score-timewise/>')
   })
 
   it('refuses an archive whose score is cut short or garbled, as a broken one', async () => {
     const bytes = await zip([{ name: 'song.xml', text: '<score-partwise/>', deflate: true }])
     // The deflated data's first byte, after the 30-byte local header and the name: a block of no type.
     bytes[30 + 'song.xml'.length] = 0xff
-    await expect(unzipMusicXml(bytes)).rejects.toThrow(MxlError)
+    await expect(unzipScore(bytes)).rejects.toThrow(MxlError)
     const cut = await zip([{ name: 'song.xml', text: '<score-partwise/>' }])
     // The directory points its file past the archive's end.
     const directory = cut.length - 22 - 46 - 'song.xml'.length
     cut[directory + 42] = 0xf0
-    await expect(unzipMusicXml(cut)).rejects.toThrow(MxlError)
+    await expect(unzipScore(cut)).rejects.toThrow(MxlError)
   })
 
   it('refuses an archive with no score, and bytes that are no archive', async () => {
-    await expect(unzipMusicXml(await zip([{ name: 'a.txt', text: 'x' }]))).rejects.toThrow(MxlError)
+    await expect(unzipScore(await zip([{ name: 'a.txt', text: 'x' }]))).rejects.toThrow(MxlError)
     expect(isZip(new TextEncoder().encode('<xml/>'))).toBe(false)
-    await expect(unzipMusicXml(new Uint8Array([1, 2, 3]))).rejects.toThrow(MxlError)
+    await expect(unzipScore(new Uint8Array([1, 2, 3]))).rejects.toThrow(MxlError)
   })
 })
 
@@ -78,6 +78,6 @@ describe('writeMxl (R29 A29)', () => {
       '<?xml version="1.0"?><score-partwise version="4.0"><work><work-title>Été</work-title></work></score-partwise>'
     const bytes = writeMxl(xml)
     expect(isZip(bytes)).toBe(true)
-    expect(await unzipMusicXml(bytes)).toBe(xml)
+    expect(await unzipScore(bytes)).toBe(xml)
   })
 })

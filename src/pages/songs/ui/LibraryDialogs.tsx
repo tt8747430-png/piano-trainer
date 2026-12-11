@@ -30,7 +30,7 @@ export function LibraryDialogs({
         })
       : []
   const chosenFiles: ExportFiles = {
-    musicXml: (format) => chosen.forEach((files) => files.musicXml(format)),
+    score: (format) => chosen.forEach((files) => files.score(format)),
     midi: () => chosen.forEach((files) => files.midi()),
   }
   // One New song (round 26): in a collection's folder, an editor's is the collection's, for everyone

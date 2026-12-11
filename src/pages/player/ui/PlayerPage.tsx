@@ -236,7 +236,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           },
         ]}
         more={more}
-        musicXml={files.musicXml}
+        score={files.score}
         share={share}
         status={shared.said ? <ShareSaid said={shared.said} /> : null}
         display={

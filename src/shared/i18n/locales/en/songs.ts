@@ -288,7 +288,7 @@ export const songs = {
   // A library with nothing in it (R72's BAREP).
   homeEmpty: {
     title: 'Your songs live here',
-    description: 'Write one with +, import MusicXML or MIDI, or find one in Explore.',
+    description: 'Write one with +, import MusicXML, MuseScore or MIDI, or find one in Explore.',
     explore: 'Find a song in Explore',
   },
   table: {
@@ -569,15 +569,16 @@ export const songs = {
     title: 'Export',
     musicXml: 'MusicXML',
     mxl: 'Compressed MusicXML (.mxl)',
+    mscz: 'MuseScore (.mscz)',
     midi: 'MIDI',
     midiAligned: 'MIDI, time aligned',
   },
-  // A song read from a MusicXML or MIDI file (ADR 0107): New's Import, or a file dropped on the
+  // A song read from a MusicXML, MuseScore or MIDI file (ADR 0107): New's Import, or a file dropped on the
   // library; what the file holds that a song can't, listed after.
   import: {
     action: 'Import',
     choose: 'Choose a file',
-    kinds: 'MusicXML (.musicxml, .mxl) or MIDI (.mid)',
+    kinds: 'MusicXML (.musicxml, .mxl), MuseScore (.mscz) or MIDI (.mid)',
     whole: 'Everything in the file came in.',
     reading: 'Reading {{name}}…',
     leftOut: 'Left out',
@@ -585,12 +586,12 @@ export const songs = {
     failed: 'Can’t import {{name}}',
     problem: {
       'not-a-score':
-        'It isn’t a score. Import opens MusicXML (.musicxml, .mxl, .xml) and MIDI (.mid) files.',
+        'It isn’t a score. Import opens MusicXML (.musicxml, .mxl, .xml), MuseScore (.mscz, .mscx) and MIDI (.mid) files.',
       'too-large': 'It’s too large to open as a song.',
       broken: 'The file is damaged and can’t be read.',
     },
     again: 'Choose another file',
-    drop: 'Drop a MusicXML or MIDI file to import it',
+    drop: 'Drop a MusicXML, MuseScore or MIDI file to import it',
     left: {
       rhythms: 'Rhythms rounded to the nearest the app writes',
       notes: 'Notes off the piano, drums and unpitched notes',

@@ -288,7 +288,8 @@ export const songs: LocaleResources['songs'] = {
   },
   homeEmpty: {
     title: 'Здесь живут ваши песни',
-    description: 'Напишите песню через +, импортируйте MusicXML или MIDI или найдите её в Обзоре.',
+    description:
+      'Напишите песню через +, импортируйте MusicXML, MuseScore или MIDI или найдите её в Обзоре.',
     explore: 'Найти песню в Обзоре',
   },
   table: {
@@ -585,13 +586,14 @@ export const songs: LocaleResources['songs'] = {
     title: 'Экспорт',
     musicXml: 'MusicXML',
     mxl: 'Сжатый MusicXML (.mxl)',
+    mscz: 'MuseScore (.mscz)',
     midi: 'MIDI',
     midiAligned: 'MIDI по записи',
   },
   import: {
     action: 'Импорт',
     choose: 'Выбрать файл',
-    kinds: 'MusicXML (.musicxml, .mxl) или MIDI (.mid)',
+    kinds: 'MusicXML (.musicxml, .mxl), MuseScore (.mscz) или MIDI (.mid)',
     whole: 'Всё из файла перенесено.',
     reading: 'Читаем {{name}}…',
     leftOut: 'Не вошло в песню',
@@ -599,12 +601,12 @@ export const songs: LocaleResources['songs'] = {
     failed: 'Не удалось импортировать {{name}}',
     problem: {
       'not-a-score':
-        'Это не партитура. Импорт открывает файлы MusicXML (.musicxml, .mxl, .xml) и MIDI (.mid).',
+        'Это не партитура. Импорт открывает файлы MusicXML (.musicxml, .mxl, .xml), MuseScore (.mscz, .mscx) и MIDI (.mid).',
       'too-large': 'Файл слишком велик для песни.',
       broken: 'Файл повреждён, прочитать его не удалось.',
     },
     again: 'Выбрать другой файл',
-    drop: 'Перетащите файл MusicXML или MIDI, чтобы импортировать его',
+    drop: 'Перетащите файл MusicXML, MuseScore или MIDI, чтобы импортировать его',
     left: {
       rhythms: 'Ритмы, округлённые до ближайших, какие есть в приложении',
       notes: 'Ноты вне клавиатуры, ударные и ноты без высоты',

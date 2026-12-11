@@ -1,9 +1,10 @@
-// A compressed MusicXML file (.mxl): a ZIP archive whose META-INF/container.xml names the score in
-// it. Read with the platform's own inflater (DecompressionStream), no package.
+// A score in a ZIP archive whose META-INF/container.xml names it: a compressed MusicXML file (.mxl)
+// or a MuseScore file (.mscz). Read with the platform's own inflater (DecompressionStream), no
+// package.
 
 import { childAt, childrenOf, parseXml, XmlError } from './xml'
 
-/** A ZIP archive that is no compressed MusicXML, or is broken. */
+/** A ZIP archive that holds no score, or is broken. */
 export class MxlError extends Error {
   override readonly name = 'MxlError'
 }
@@ -84,11 +85,15 @@ async function inflatedOf(bytes: Uint8Array, entry: Entry): Promise<Uint8Array> 
   return new Uint8Array(await new Response(stream).arrayBuffer())
 }
 
+/** A score's file in an archive: MusicXML's, or MuseScore's own. */
+const SCORE_FILE = /\.(musicxml|xml|mscx)$/i
+
 /**
- * The MusicXML a compressed file holds: the score its container names (its first rootfile), else the
- * one .musicxml or .xml file outside META-INF.
+ * The score a ZIP archive holds, as text: the first score its container names, else the one
+ * .musicxml, .xml or .mscx file outside META-INF. A compressed MusicXML file's is MusicXML, a
+ * MuseScore file's its own score (.mscx).
  */
-export async function unzipMusicXml(bytes: Uint8Array): Promise<string> {
+export async function unzipScore(bytes: Uint8Array): Promise<string> {
   const entries = entriesOf(bytes)
   const decoder = new TextDecoder()
   const byName = new Map(entries.map((entry) => [entry.name, entry]))
@@ -98,16 +103,17 @@ export async function unzipMusicXml(bytes: Uint8Array): Promise<string> {
     try {
       const root = parseXml(decoder.decode(await contentOf(bytes, container)))
       const rootfiles = childAt(root, 'rootfiles')
-      path = (rootfiles ? childrenOf(rootfiles, 'rootfile') : [])[0]?.attrs['full-path']
+      // The first that is a score: MuseScore 4 lists its style and settings beside its score.
+      path = (rootfiles ? childrenOf(rootfiles, 'rootfile') : [])
+        .map((rootfile) => rootfile.attrs['full-path'])
+        .find((name) => name !== undefined && SCORE_FILE.test(name))
     } catch (error) {
       if (!(error instanceof XmlError)) throw error
     }
   }
   const score =
     (path === undefined ? undefined : byName.get(path)) ??
-    entries.find(
-      (entry) => !entry.name.startsWith('META-INF/') && /\.(musicxml|xml)$/i.test(entry.name),
-    )
+    entries.find((entry) => !entry.name.startsWith('META-INF/') && SCORE_FILE.test(entry.name))
   if (!score) throw new MxlError('No score in the archive')
   return decoder.decode(await contentOf(bytes, score))
 }
@@ -124,23 +130,20 @@ function crc32(bytes: Uint8Array): number {
   return (crc ^ 0xffffffff) >>> 0
 }
 
-const SCORE_PATH = 'score.musicxml'
-const CONTAINER = `<?xml version="1.0" encoding="UTF-8"?>
-<container><rootfiles><rootfile full-path="${SCORE_PATH}" media-type="application/vnd.recordare.musicxml+xml"/></rootfiles></container>
-`
+/** A file of an archive: its path and its bytes. */
+interface ZipFile {
+  readonly name: string
+  readonly data: Uint8Array
+}
 
-/**
- * A compressed MusicXML file (.mxl) of a score's text (R29 A29): a ZIP of `mimetype`,
- * `META-INF/container.xml` naming the score, and the score, each stored as it is (a song's text is
- * small; every reader takes stored entries).
- */
-export function writeMxl(xml: string): Uint8Array<ArrayBuffer> {
+/** A ZIP archive of files, each stored as it is (a song's text is small; every reader takes them). */
+function writeZip(entries: readonly ZipFile[]): Uint8Array<ArrayBuffer> {
   const encoder = new TextEncoder()
-  const files = [
-    { name: 'mimetype', data: encoder.encode('application/vnd.recordare.musicxml') },
-    { name: 'META-INF/container.xml', data: encoder.encode(CONTAINER) },
-    { name: SCORE_PATH, data: encoder.encode(xml) },
-  ].map((file) => ({ ...file, path: encoder.encode(file.name), crc: crc32(file.data) }))
+  const files = entries.map((file) => ({
+    ...file,
+    path: encoder.encode(file.name),
+    crc: crc32(file.data),
+  }))
   const local = files.reduce((sum, file) => sum + 30 + file.path.length + file.data.length, 0)
   const central = files.reduce((sum, file) => sum + 46 + file.path.length, 0)
   const out = new Uint8Array(local + central + 22)
@@ -180,4 +183,40 @@ export function writeMxl(xml: string): Uint8Array<ArrayBuffer> {
   view.setUint32(at + 12, at - directory, true)
   view.setUint32(at + 16, directory, true)
   return out
+}
+
+/** A container naming the archive's score, as both formats write it. */
+const container = (path: string, type: string) => `<?xml version="1.0" encoding="UTF-8"?>
+<container><rootfiles><rootfile full-path="${path}" media-type="${type}"/></rootfiles></container>
+`
+
+/**
+ * A compressed MusicXML file (.mxl) of a score's text (R29 A29): `mimetype`,
+ * `META-INF/container.xml` naming the score, and the score.
+ */
+export function writeMxl(xml: string): Uint8Array<ArrayBuffer> {
+  const encoder = new TextEncoder()
+  return writeZip([
+    { name: 'mimetype', data: encoder.encode('application/vnd.recordare.musicxml') },
+    {
+      name: 'META-INF/container.xml',
+      data: encoder.encode(container('score.musicxml', 'application/vnd.recordare.musicxml+xml')),
+    },
+    { name: 'score.musicxml', data: encoder.encode(xml) },
+  ])
+}
+
+/**
+ * A MuseScore file (.mscz) of its score's text (.mscx), as MuseScore 4 saves one: the container
+ * naming the score, and the score.
+ */
+export function writeMscz(mscx: string, name = 'score'): Uint8Array<ArrayBuffer> {
+  const encoder = new TextEncoder()
+  return writeZip([
+    {
+      name: 'META-INF/container.xml',
+      data: encoder.encode(container(`${name}.mscx`, 'application/x-musescore+xml')),
+    },
+    { name: `${name}.mscx`, data: encoder.encode(mscx) },
+  ])
 }

@@ -5,15 +5,15 @@ import { entryTitles, type Piece } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { RowButton, Sheet, SheetContent, type Paint } from '@/shared/ui'
 import { useSongExport } from './use-song-export'
-import type { MusicXmlFormat } from '../model/export-music-xml'
+import type { ScoreFormat } from '../model/export-music-xml'
 
 /**
- * The ways out of a piece of music: its score as MusicXML (a piece's alone), its music as played as
+ * The ways out of a piece of music: its score as MusicXML or MuseScore's file (a piece's alone), its music as played as
  * MIDI, timed to its recording where one plays along. Its link is the screen's own Share link, never
  * a row here (R31-S): one way to each action.
  */
 export type ExportFiles = {
-  readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
+  readonly score?: ((format?: ScoreFormat) => void) | undefined
   readonly midi: () => void
   readonly midiAligned?: (() => void) | undefined
 }
@@ -34,21 +34,28 @@ type Row = {
 export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () => void }) {
   const { t } = useTranslation('songs')
   const rows: Row[] = [
-    ...(files.musicXml
+    ...(files.score
       ? [
           {
             key: 'musicXml',
             title: t('export.musicXml'),
             icon: FileCode,
             paint: 'sky' as const,
-            onSelect: () => files.musicXml?.('musicxml'),
+            onSelect: () => files.score?.('musicxml'),
           },
           {
             key: 'mxl',
             title: t('export.mxl'),
             icon: FileArchive,
             paint: 'sky' as const,
-            onSelect: () => files.musicXml?.('mxl'),
+            onSelect: () => files.score?.('mxl'),
+          },
+          {
+            key: 'mscz',
+            title: t('export.mscz'),
+            icon: FileArchive,
+            paint: 'sky' as const,
+            onSelect: () => files.score?.('mscz'),
           },
         ]
       : []),

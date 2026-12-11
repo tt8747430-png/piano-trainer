@@ -51,7 +51,7 @@ import {
 } from '@/widgets/player-setup'
 import { useChordKeys } from '../model/use-chord-keys'
 import { PlayerExport } from './PlayerExport'
-import type { MusicXmlFormat } from '@/features/song-files'
+import type { ScoreFormat } from '@/features/song-files'
 import { PickView, ViewMenu } from './PickView'
 import { SongHead } from './SongHead'
 import type { ScoreAnnotation } from '@/shared/lib/notation'
@@ -100,7 +100,7 @@ export function PlayerLayout({
   staves = NO_STAVES,
   recording,
   more = NO_ACTS,
-  musicXml,
+  score,
   share,
   status,
   display,
@@ -154,7 +154,7 @@ export function PlayerLayout({
   /** The music's own acts in Settings, before Print: a piece's Song information and Sections (ADR 0107). */
   more?: readonly MenuAction[] | undefined
   /** Export…'s MusicXML: a piece's music as written (ADR 0107). */
-  musicXml?: ((format?: MusicXmlFormat) => void) | undefined
+  score?: ((format?: ScoreFormat) => void) | undefined
   /** Share link: a piece's, as its page shares it; its own act, never Export's row (R31-S). */
   share?: { readonly onSelect: () => void } | undefined
   /** What the screen says beside Wait mode's line, only while it says something: what a piece's Share said. */
@@ -517,7 +517,7 @@ export function PlayerLayout({
         music={{ performance, title, tempo: player.tempo }}
         recording={recording}
         staves={names}
-        musicXml={musicXml}
+        score={score}
       />
       {printing ? (
         <SongPrint

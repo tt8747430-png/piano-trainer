@@ -195,12 +195,16 @@ describe('the acts on the music in the gear’s More (R31-P)', () => {
 
   it.each([
     // Its files alone: its link is Share link, an act of its own (R31-S).
-    ['a song', '/play/bz5', ['MusicXML', 'Compressed MusicXML (.mxl)', 'MIDI']],
+    [
+      'a song',
+      '/play/bz5',
+      ['MusicXML', 'Compressed MusicXML (.mxl)', 'MuseScore (.mscz)', 'MIDI'],
+    ],
     // With a recording, its MIDI fixed tempo or time aligned to the recording (ADR 0107).
     [
       'a song with a recording',
       '/play/romashki',
-      ['MusicXML', 'Compressed MusicXML (.mxl)', 'MIDI', 'MIDI, time aligned'],
+      ['MusicXML', 'Compressed MusicXML (.mxl)', 'MuseScore (.mscz)', 'MIDI', 'MIDI, time aligned'],
     ],
   ])('exports %s the ways the Export sheet lists', async (_music, path, rows) => {
     const user = userEvent.setup()
@@ -299,6 +303,21 @@ describe('the acts on the music in the gear’s More (R31-P)', () => {
     expect(text).toContain('<work-title>Still, my soul, be still</work-title>')
     // In its own key, G, whatever key it is played in.
     expect(text).toContain('<fifths>1</fifths>')
+  })
+
+  it('exports the music as written to a MuseScore file named for it (ADR 0107)', async () => {
+    const user = userEvent.setup()
+    await renderApp('/play/bz5')
+    const saved = catchDownloads()
+    await exportAs(user, 'MuseScore (.mscz)')
+    expect(saved.names).toEqual(['Still, my soul, be still.mscz'])
+    const [file] = saved.files
+    if (!file) throw new Error('a file is saved')
+    expect(file.type).toBe('application/x-musescore')
+    const bytes = new Uint8Array(await file.arrayBuffer())
+    // A ZIP archive holding MuseScore's own score.
+    expect(String.fromCharCode(...bytes.slice(0, 2))).toBe('PK')
+    expect(new TextDecoder().decode(bytes)).toContain('<museScore version="4.20">')
   })
 
   it('exports a song with a recording at the tempo chosen, or time aligned to the recording', async () => {

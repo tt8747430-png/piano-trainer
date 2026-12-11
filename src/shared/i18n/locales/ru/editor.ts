@@ -9,7 +9,7 @@ export const editor: LocaleResources['editor'] = {
   savedHere: 'Сохранено на этом устройстве',
   savedAccount: 'Сохранено в вашем аккаунте',
   noMidi: 'Нет',
-  exportFormats: 'MusicXML, MIDI',
+  exportFormats: 'MusicXML, MuseScore, MIDI',
   goToBar: { title: 'Перейти к такту', bar: 'Такт', of: 'из {{count}}' },
   dock: 'Воспроизведение и запись',
   tools: 'Инструменты нот',

@@ -1,6 +1,6 @@
 export { importSong } from './import-song'
 export { exportMidi, type PlayedMusic } from './model/export-midi'
-export type { MusicXmlFormat } from './model/export-music-xml'
+export type { ScoreFormat } from './model/export-music-xml'
 export {
   ExportRows,
   ExportSheet,

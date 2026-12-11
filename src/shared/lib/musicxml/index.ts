@@ -1,5 +1,6 @@
 export { harmonyXml, readHarmony } from './harmony'
-export { isZip, MxlError, unzipMusicXml, writeMxl } from './mxl'
+export { isMscx, musicXmlToMscx, mscxToMusicXml } from './mscx'
+export { isZip, MxlError, unzipScore, writeMscz, writeMxl } from './mxl'
 export {
   LEFT_OUT,
   NotAScoreError,

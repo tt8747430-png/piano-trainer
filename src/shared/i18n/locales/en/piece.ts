@@ -198,7 +198,7 @@ export const piece = {
   },
   settings: {
     yourSong: 'Your song',
-    exportLine: 'MusicXML, MIDI',
+    exportLine: 'MusicXML, MuseScore, MIDI',
     deleteSong: 'Delete song',
     duplicate: 'Duplicate',
     duplicated: '{{title}} added to your songs',
