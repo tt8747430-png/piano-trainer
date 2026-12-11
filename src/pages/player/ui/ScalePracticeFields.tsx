@@ -5,7 +5,7 @@ import { handOctaves, ownHandOctaves } from '@/shared/lib/exercise'
 import { TEMPO_RANGE, type Hands } from '@/shared/lib/schedule'
 import { HandsSegmented, Labelled, MenuPicker, Segmented, SwitchRow } from '@/shared/ui'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
-import type { PracticePlayer } from '@/widgets/practice-player'
+import type { PracticePlayer } from '@/widgets/player'
 import type { ExerciseChange } from '../model/exercise-search'
 
 const RESTS = [0, 1, 2, 3, 4] as const

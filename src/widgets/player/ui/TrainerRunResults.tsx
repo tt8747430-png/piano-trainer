@@ -9,7 +9,7 @@ import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
 import { useRoundWords } from './use-round-words'
 
-export function RunResults({
+export function TrainerRunResults({
   summary,
   onAgain,
   onReview,

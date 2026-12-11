@@ -4,7 +4,7 @@ import { useProgressStoreApi } from '@/entities/progress'
 import { arrangeWalk, WALK, type WalkChoice } from '@/features/playback'
 import { recordKeyPractised, usePracticeClock } from '@/features/progress'
 import { keyParam, noteFromParam, scaleKey } from '@/shared/lib/music'
-import { usePracticePlayer } from '@/widgets/practice-player'
+import { usePracticePlayer } from '@/widgets/player'
 import { walkChoice, walkPatch, type WalkChange, type WalkSearch } from './walk-search'
 import type { PlayerOf } from './player-of'
 

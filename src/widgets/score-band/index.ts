@@ -1,5 +1,0 @@
-export { ScoreBand, type BandTranspose, type Popped } from './ui/ScoreBand'
-export type { BandChoice, BandPlayback } from './model/band'
-export { PhoneScoreBand, type PhonePlace } from './ui/PhoneScoreBand'
-export type { BandRecord } from './ui/RecordRow'
-export { RECALL_COMBO } from './ui/recall-combo'

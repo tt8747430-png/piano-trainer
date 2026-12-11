@@ -40,7 +40,7 @@ import {
   OwnLayoutContext,
   ViewPanel,
 } from '@/widgets/player-setup'
-import { controlsFor, useScoreTracks } from '@/widgets/practice-player'
+import { controlsFor, useScoreTracks } from '@/widgets/player'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorMusicView } from '../model/use-editor-music-view'

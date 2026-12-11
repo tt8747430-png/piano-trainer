@@ -24,7 +24,7 @@ import {
   SheetToolsContext,
   type CanvasZoom,
 } from '@/shared/ui'
-import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
+import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutTools } from '@/widgets/player-setup'
 import { ScoreEditorContext, useScoreEditorContext } from '../model/editor-context'
 import { useStavesFollowDraft } from '../model/use-editor-staves'

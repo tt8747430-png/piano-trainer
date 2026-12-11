@@ -44,7 +44,7 @@ import { isOneOf, readNote, valueOr, wholeIn } from '@/shared/lib'
 import { isInversion, keyParam, note, noteParam, TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { SWING_FEELS, TEMPO_RANGE, type SwingFeel } from '@/shared/lib/schedule'
 import type { SetupParams } from '@/widgets/player-setup'
-import type { PracticeView } from '@/widgets/practice-player'
+import type { PracticeView } from '@/widgets/player'
 import {
   C_MAJOR_PARAM,
   isChordSize,

@@ -8,7 +8,7 @@ import {
 import { WALK, type WalkChoice } from '@/features/playback'
 import { noteFromParam, type NoteParam, type ScaleKind } from '@/shared/lib/music'
 import type { FigureChange, SetupChange, SetupParams } from '@/widgets/player-setup'
-import type { PracticeView } from '@/widgets/practice-player'
+import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
 
 export type WalkSearch = PracticeView & {

@@ -31,7 +31,7 @@ import { Button } from '@/shared/ui/primitives/button'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
 import { LiveTempoGraph } from './LiveTempoGraph'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
-import type { ScoreTrack } from '@/widgets/practice-player'
+import type { ScoreTrack } from '@/widgets/player'
 import { PartGlyph, PartTest, PartToggle } from './PartControls'
 
 const CARD = 'flex flex-col card py-1 ps-4 pe-2'

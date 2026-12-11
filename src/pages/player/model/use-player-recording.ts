@@ -17,7 +17,7 @@ import { tuneFrom, useRecorder } from '@/features/edit-score'
 import type { Performance } from '@/shared/lib/arrangement'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { say } from '@/shared/ui'
-import { RECALL_COMBO, type BandRecord } from '@/widgets/score-band'
+import { RECALL_COMBO, type BandRecord } from '@/widgets/player'
 
 export function usePlayerRecording(
   pieceId: PieceId,

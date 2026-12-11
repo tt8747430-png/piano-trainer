@@ -30,7 +30,7 @@ import {
   type ChordShow,
   type ChordPlayerRoutes,
   type ChordPlayerView,
-} from '@/widgets/chord-player'
+} from '@/widgets/player'
 
 export function useChordPlayerPage() {
   const { t } = useTranslation('practice')

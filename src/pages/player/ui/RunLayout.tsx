@@ -33,9 +33,11 @@ import {
   WaitLine,
   type PracticePlayer,
   type PracticeView,
-} from '@/widgets/practice-player'
+  AllPractice,
+  RunResults,
+  RunStaff,
+} from '@/widgets/player'
 import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
-import { AllPractice, RunResults, RunStaff } from '@/widgets/run-results'
 import {
   playedKey,
   playedSteps,

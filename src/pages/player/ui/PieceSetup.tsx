@@ -20,7 +20,7 @@ import {
   type MusicPage,
   type SetupChange,
 } from '@/widgets/player-setup'
-import { SwingField, type PlayerControl, type ScoreTrack } from '@/widgets/practice-player'
+import { SwingField, type PlayerControl, type ScoreTrack } from '@/widgets/player'
 import { PlayCards, type ArrangementChoice } from './PlayCards'
 
 export function PieceSetup({

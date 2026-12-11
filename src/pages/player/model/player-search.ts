@@ -16,7 +16,7 @@ import {
 import { ownChoice, type PracticeChoice, type SongVersion } from '@/features/playback'
 import { transposedKey } from '@/shared/lib/music'
 import type { SetupChange, SetupParams } from '@/widgets/player-setup'
-import type { PracticeView } from '@/widgets/practice-player'
+import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
 
 export const PLAYER_PANELS = ['versions', 'view', 'audio', 'none'] as const

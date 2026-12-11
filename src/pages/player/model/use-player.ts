@@ -42,12 +42,7 @@ import {
 import { useShallowStable } from '@/shared/lib'
 import { opensOnPickup } from '@/shared/lib/music'
 import type { SetupChange } from '@/widgets/player-setup'
-import {
-  controlsFor,
-  passReport,
-  usePracticePlayer,
-  type PlayerControl,
-} from '@/widgets/practice-player'
+import { controlsFor, passReport, usePracticePlayer, type PlayerControl } from '@/widgets/player'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
 import type { WalkingPlayerOf } from './player-of'
 

@@ -32,7 +32,7 @@ import {
   ScoreBand,
   type PhonePlace,
   type Popped,
-} from '@/widgets/score-band'
+} from '@/widgets/player'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { useBuiltInName } from '@/widgets/player-setup'
 import { HistoryPill, useSongHistory } from '@/widgets/sheet-music'

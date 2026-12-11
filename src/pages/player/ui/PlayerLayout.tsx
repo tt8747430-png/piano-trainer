@@ -63,9 +63,6 @@ import {
   type BandTranspose,
   type PhonePlace,
   type Popped,
-} from '@/widgets/score-band'
-import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
-import {
   PlayerArea,
   PlayerScreen,
   PLAYER_KEYS,
@@ -75,7 +72,8 @@ import {
   speedTempo,
   type PracticePlayer,
   type PracticeView,
-} from '@/widgets/practice-player'
+} from '@/widgets/player'
+import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
 import { HistoryPill, SheetMusic, type SongHistory } from '@/widgets/sheet-music'
 import { SongPrint } from '@/widgets/song-print'
 import { PianoHands } from '@/widgets/piano-hands'

@@ -140,7 +140,7 @@ The board is the source, value for value (`chordplayer.py`: `BAND77`, `RAIL77`, 
   only while Can edit), each write a new revision pinging the public Realtime topic `chord-sheet:<id>`, which carries
   only the revision so a forged ping only makes a copy read again. The app: `shared/api/chord-share` (port, Supabase,
   fake), `features/share` (Share sheet as CP_SHARE draws it, share, open a link, save online merged bar by
-  bar with `mergeSheets`, a save made offline sent when back), `widgets/chord-player/model/use-online-sheet.ts` (the
+  bar with `mergeSheets`, a save made offline sent when back), `widgets/player/model/use-online-sheet.ts` (the
   line: changes taken in, the draft rebased on them; the chord playing sent and shown). The sheet in hand is named
   (Save as my chord sheet) before it is shared; a view-only link keeps its draft on the device (Save hidden; Save as
   my chord sheet keeps it). The old Share link that carried the sheet's text in the URL (`?share=`) is gone; a link

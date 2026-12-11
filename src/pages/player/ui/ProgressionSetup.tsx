@@ -4,7 +4,7 @@ import type { ProgressionChoice } from '@/features/playback'
 import { KEY_WALKS, type KeyWalk } from '@/shared/lib/music'
 import { ChoiceChips, ChordSizeField, Labelled } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
-import { PlayingSection } from '@/widgets/practice-player'
+import { PlayingSection } from '@/widgets/player'
 import type { ProgressionChange } from '../model/progression-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
 

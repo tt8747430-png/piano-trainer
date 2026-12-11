@@ -1,7 +1,7 @@
-import { usePatternBook } from '@/entities/pattern'
+import { usePatternBook, type PatternFit } from '@/entities/pattern'
 import { useMemo } from 'react'
 import { arrangeProgression, PROGRESSION, type ProgressionChoice } from '@/features/playback'
-import { usePracticePlayer } from '@/widgets/practice-player'
+import { usePracticePlayer } from '@/widgets/player'
 import {
   progressionChoice,
   progressionFit,
@@ -9,7 +9,6 @@ import {
   type ProgressionChange,
   type ProgressionSearch,
 } from './progression-search'
-import type { PatternFit } from '@/entities/pattern'
 import type { PlayerOf } from './player-of'
 
 export function useProgressionPlayer(

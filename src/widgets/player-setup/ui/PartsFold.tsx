@@ -11,7 +11,7 @@ import {
 } from '@/features/playback'
 import { cn } from '@/shared/lib'
 import { PanelFold, SoloIcon, SwitchRow } from '@/shared/ui'
-import type { ScoreTrack } from '@/widgets/practice-player'
+import type { ScoreTrack } from '@/widgets/player'
 import { PartGlyph, PartToggle } from './PartControls'
 
 export function PartsFold({

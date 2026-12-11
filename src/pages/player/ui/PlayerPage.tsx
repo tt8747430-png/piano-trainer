@@ -42,7 +42,7 @@ import { useLocale, useKeyName } from '@/shared/i18n'
 import { useUp, useSetSearch } from '@/shared/lib'
 import { isCompound, transposition } from '@/shared/lib/music'
 import { ButtonLink, NotFound } from '@/shared/ui'
-import { SwingField, useScoreTracks } from '@/widgets/practice-player'
+import { SwingField, useScoreTracks } from '@/widgets/player'
 import {
   AudioPanel,
   PartsFold,

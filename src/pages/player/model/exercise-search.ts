@@ -6,7 +6,7 @@ import {
 } from '@/entities/exercise'
 import { noteParam, pitchClassOf } from '@/shared/lib/music'
 import type { SwingFeel } from '@/shared/lib/schedule'
-import type { PracticeView } from '@/widgets/practice-player'
+import type { PracticeView } from '@/widgets/player'
 
 export type ExerciseSearch = Omit<PracticeView, 'swing'> & {
   readonly swing?: SwingFeel

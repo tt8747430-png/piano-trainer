@@ -11,7 +11,7 @@ import {
 import { selectTempo, useProgress, useProgressStoreApi } from '@/entities/progress'
 import { keepTempo, arrangeExercise } from '@/features/playback'
 import { useShallowStable } from '@/shared/lib'
-import { usePracticePlayer, type PracticeView } from '@/widgets/practice-player'
+import { usePracticePlayer, type PracticeView } from '@/widgets/player'
 import {
   exercisePatch,
   exerciseView,

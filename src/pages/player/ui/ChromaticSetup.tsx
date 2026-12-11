@@ -9,7 +9,7 @@ import {
 } from '@/shared/lib/music'
 import { Labelled, MultiDropdown, RootGrid, Segmented } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
-import { PlayingSection } from '@/widgets/practice-player'
+import { PlayingSection } from '@/widgets/player'
 import type { ChromaticChange } from '../model/chromatic-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
 

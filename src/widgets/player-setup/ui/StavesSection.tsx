@@ -8,7 +8,7 @@ import { RECORDING_SYNC } from '@/entities/piece'
 import { MenuSection, Stepper, VolumeSlider } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Switch } from '@/shared/ui/primitives/switch'
-import type { ScoreTrack } from '@/widgets/practice-player'
+import type { ScoreTrack } from '@/widgets/player'
 
 export interface RecordingSync {
   readonly ms: number

@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useUp } from '@/shared/lib'
-import { SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
+import { SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { CloseKey } from './EditorHeader'
 
 export function EditorGate({ children }: { children: ReactNode }) {
