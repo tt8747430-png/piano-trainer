@@ -216,7 +216,7 @@ export const editor: LocaleResources['editor'] = {
     tuplet: '3, 5:3, 7:6',
     tempo: 'q=120, rit., a tempo, q=q.',
     key: 'Eb, f#, 2#, 3b',
-    time: '3/4, 2+3/8, [1]+4/4',
+    time: '3/4, 2+3/8, 4/4,1',
   },
   typed: {
     moveBy: 'Сдвинуть на доли',

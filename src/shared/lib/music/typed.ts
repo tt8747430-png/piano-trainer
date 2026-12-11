@@ -175,8 +175,8 @@ export interface TypedTime {
   readonly pickup: number
 }
 
-const PICKUP = /^\[(\d{1,2})\]\+?(.+)$/
-const ADDITIVE = /^(\d{1,2}(?:\+\d{1,2})+)\/(\d{1,2})$/
+const PICKUP = /^(.+),(\d{1,2})$/
+const ADDITIVE = /^\[?(\d{1,2}(?:\+\d{1,2})+)\]?\/(\d{1,2})$/
 
 function typedMeter(text: string): Omit<TypedTime, 'pickup'> | null {
   if (/^(c|𝄴)$/i.test(text)) return { meter: '4/4', symbol: true }
@@ -192,17 +192,17 @@ function typedMeter(text: string): Omit<TypedTime, 'pickup'> | null {
 export function parseTypedTime(typed: string): TypedTime | null {
   const text = typed.trim().replace(/\s+/g, '')
   const pickedUp = PICKUP.exec(text)
-  const typedPickup = pickedUp ? Number(pickedUp[1]) : 0
-  const time = typedMeter(pickedUp ? (pickedUp[2] ?? '') : text)
+  const typedPickup = pickedUp ? Number(pickedUp[2]) : 0
+  const time = typedMeter(pickedUp ? (pickedUp[1] ?? '') : text)
   if (!time) return null
   if (pickedUp && (typedPickup < 1 || typedPickup >= meterParts(time.meter).count)) return null
   return { ...time, pickup: typedPickup }
 }
 
 export const typedTimeSaid = (meter: Meter, pickup: number): string =>
-  pickup > 0 ? `[${pickup}]+${meter}` : meter
+  pickup > 0 ? `${meter},${pickup}` : meter
 
-const COUNTED_KEY = /^([0-7])\s*(#|♯|b|♭)\s*(m|min|minor)?$/i
+const COUNTED_KEY = /^([0-7])\s*(#|♯|b|♭)\s*(m|[Mm]in|[Mm]inor|M|[Mm]aj|[Mm]ajor)?$/
 
 export function parseTypedKey(typed: string): Key | null {
   const text = typed.trim().replace(/\s+/g, ' ')
@@ -210,7 +210,7 @@ export function parseTypedKey(typed: string): Key | null {
   if (counted) {
     const count = Number(counted[1])
     const sharps = counted[2] === '#' || counted[2] === '♯'
-    return signatureKey(sharps ? count : -count, counted[3] !== undefined)
+    return signatureKey(sharps ? count : -count, /^(m|[Mm]in)/.test(counted[3] ?? ''))
   }
   const minorWord = /\s*(m|[Mm]in|[Mm]inor)$/.exec(text)
   const majorWord = minorWord ? null : /\s*(M|[Mm]aj|[Mm]ajor)$/.exec(text)
