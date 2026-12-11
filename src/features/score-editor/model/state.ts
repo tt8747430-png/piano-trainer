@@ -20,7 +20,7 @@ import type { CrossTo, NaturalSign, NextNoteFit } from './notes'
 import type { DurationScale } from './scale'
 import type { OssiaEdit } from './ossia'
 import type { NoteFlag } from './stems'
-import type { HeaderField, PieceLayout, SectionKind, StaffName } from '@/entities/piece'
+import type { HeaderField, PieceLayout, SectionKind, StaffName, TempoLook } from '@/entities/piece'
 import type {
   Accidental,
   BeamMark,
@@ -405,6 +405,7 @@ export type EditorAction =
       readonly mark: number
       readonly unit: TempoUnit
       readonly text?: string | null
+      readonly look?: TempoLook
     }
   | {
       readonly type: 'accompany'

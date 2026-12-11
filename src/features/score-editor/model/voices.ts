@@ -24,6 +24,7 @@ const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'mark',
   'line',
   'syllable',
+  'verseText',
   'tie',
   'interval',
 ])

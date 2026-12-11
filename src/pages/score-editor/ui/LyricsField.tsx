@@ -135,14 +135,15 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
           </>
         }
       />
-      <VerseDialog
-        verse={verse}
-        open={whole}
-        onOpenChange={(open) => {
-          setWhole(open)
-          if (!open) view.openField(null)
-        }}
-      />
+      {whole ? (
+        <VerseDialog
+          verse={verse}
+          onClose={() => {
+            setWhole(false)
+            view.openField(null)
+          }}
+        />
+      ) : null}
     </>
   )
 }

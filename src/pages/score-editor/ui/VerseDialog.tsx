@@ -14,25 +14,16 @@ import { Button } from '@/shared/ui/primitives/button'
 import { Textarea } from '@/shared/ui/primitives/textarea'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-export function VerseDialog({
-  verse,
-  open,
-  onOpenChange,
-}: {
-  verse: number
-  open: boolean
-  onOpenChange: (open: boolean) => void
-}) {
+export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => void }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const written = useEditorState((state) => verseText(state.draft, verse))
   const [text, setText] = useState(written)
   return (
     <AlertDialog
-      open={open}
+      open
       onOpenChange={(next) => {
-        if (next) setText(written)
-        onOpenChange(next)
+        if (!next) onClose()
       }}
     >
       <AlertDialogContent>
@@ -53,7 +44,7 @@ export function VerseDialog({
             disabled={text.trim() === written}
             onClick={() => {
               actions.dispatch({ type: 'verseText', verse, text })
-              onOpenChange(false)
+              onClose()
             }}
           >
             {t('lyrics.save')}

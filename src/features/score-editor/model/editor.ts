@@ -1340,8 +1340,14 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       if (action.tempo !== undefined) next = setTempo(next, action.tempo)
       return commit(state, next)
     }
-    case 'tempo':
-      return commit(state, setTempoMark(draft, action.mark, action.unit, action.text))
+    case 'tempo': {
+      const marked = setTempoMark(draft, action.mark, action.unit, action.text)
+      const looked =
+        action.look === undefined || action.look === (draft.layout?.tempoLook ?? 'mark')
+          ? marked
+          : { ...marked, layout: { ...marked.layout, tempoLook: action.look } }
+      return looked === draft ? state : commit(state, looked)
+    }
     case 'transpose':
       return commit(state, transpose(draft, action.semitones, action.applies))
     case 'accompany':

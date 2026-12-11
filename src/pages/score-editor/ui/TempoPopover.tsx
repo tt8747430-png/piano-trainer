@@ -57,8 +57,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
     tempoMark(state.draft.tempo, wasUnit, state.draft.meter),
   )
   const wasText = useEditorState((state) => state.draft.tempoText ?? null)
-  const layout = useEditorState((state) => state.draft.layout)
-  const wasLook = fullLayout(layout).tempoLook
+  const wasLook = useEditorState((state) => fullLayout(state.draft.layout).tempoLook)
   const was: TempoValue = { unit: wasUnit, mark: wasMark, text: wasText }
   const [value, setValue] = useState<TempoValue>(was)
   const [look, setLook] = useState<TempoLook>(wasLook)
@@ -109,9 +108,8 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
             mark: value.mark,
             unit: value.unit,
             text: words || null,
+            look,
           })
-          if (look !== wasLook)
-            actions.dispatch({ type: 'layout', layout: { ...layout, tempoLook: look } })
           onDone()
         }}
       />
