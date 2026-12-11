@@ -201,6 +201,7 @@ printed time and key signatures open their categories); the gear holds only what
 - Today
 - Will build (drawn, canvas [The ideal Songs](https://claude.ai/artifact/Ana84hFnmzQCBFuvNZRmXB), row 3)
 - Transform scale (built 2026-12-11)
+- Map pitches (built 2026-12-11)
 - Canvas 123 (2026-11-11): the editor is the Player in Edit
 - References (2026-11-08)
 - 2. Data to import — Open from research

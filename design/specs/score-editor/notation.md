@@ -1634,3 +1634,10 @@ transformations (the shuffle key) and the score menu's Transformations. It opens
 scale, To the other mode. Each chosen note on a degree of From goes to the same degree of To, spelled as To spells
 it, its octave kept; a note outside From moves with the root. It acts on every staff of a selection over several
 staves, as one undo step (`mapScaleNotes`, `notes.ts`). Reduce was found built as Implode.
+
+### Map pitches (built 2026-12-11)
+
+Dorico's Write › Transformations › Map Pitches (`MusicalManipulation.MapPitches`). A dialog of rows, each a pitch and
+the pitch it becomes (F♯ → F), up to twelve, with Add a pitch and a row's remove; it starts on the first chosen note.
+Each chosen note of a From pitch, in any octave, moves to the nearest To, spelled as chosen (`mapPitchNotes`,
+`notes.ts`). From the Pitch palette's transformations and the score menu, over every staff of a selection.

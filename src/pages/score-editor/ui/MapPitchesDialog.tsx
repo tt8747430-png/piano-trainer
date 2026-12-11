@@ -1,0 +1,93 @@
+import { ArrowRight, Plus, X } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { spellNotes, type PitchMap } from '@/features/edit-score'
+import { note, printedNote } from '@/shared/lib/music'
+import { NotePicker, RoundButton } from '@/shared/ui'
+import {
+  AlertDialog,
+  AlertDialogCancel,
+  AlertDialogContent,
+  AlertDialogFooter,
+  AlertDialogHeader,
+  AlertDialogTitle,
+} from '@/shared/ui/primitives/alert-dialog'
+import { Button } from '@/shared/ui/primitives/button'
+import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+
+const MOST = 12
+
+const changes = ({ from, to }: PitchMap) =>
+  from.letter !== to.letter || from.accidental !== to.accidental
+
+export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const first = useEditorState((state) => spellNotes(state)[0]?.spelled ?? note('C'))
+  const [maps, setMaps] = useState<readonly PitchMap[]>(() => [{ from: first, to: first }])
+  const set = (at: number, map: PitchMap) =>
+    setMaps((all) => all.map((each, i) => (i === at ? map : each)))
+  return (
+    <AlertDialog
+      open
+      onOpenChange={(next) => {
+        if (!next) onClose()
+      }}
+    >
+      <AlertDialogContent>
+        <AlertDialogHeader>
+          <AlertDialogTitle>{t('mapPitches.title')}</AlertDialogTitle>
+        </AlertDialogHeader>
+        <ul className="flex flex-col gap-2">
+          {maps.map((map, at) => (
+            <li key={at} className="flex items-center gap-2">
+              <NotePicker
+                bare
+                label={t('mapPitches.from', { n: at + 1 })}
+                value={map.from}
+                onChange={(from) => set(at, { ...map, from })}
+              />
+              <ArrowRight aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+              <NotePicker
+                bare
+                label={t('mapPitches.to', { n: at + 1, from: printedNote(map.from) })}
+                value={map.to}
+                onChange={(to) => set(at, { ...map, to })}
+              />
+              {maps.length > 1 ? (
+                <RoundButton
+                  label={t('mapPitches.remove', { from: printedNote(map.from) })}
+                  icon={X}
+                  className="ml-auto"
+                  onClick={() => setMaps((all) => all.filter((_, i) => i !== at))}
+                />
+              ) : null}
+            </li>
+          ))}
+        </ul>
+        {maps.length < MOST ? (
+          <Button
+            variant="ghost"
+            className="self-start"
+            onClick={() => setMaps((all) => [...all, { from: note('C'), to: note('C') }])}
+          >
+            <Plus aria-hidden />
+            {t('mapPitches.add')}
+          </Button>
+        ) : null}
+        <AlertDialogFooter>
+          <AlertDialogCancel>{t('mapPitches.cancel')}</AlertDialogCancel>
+          <Button
+            disabled={!maps.some(changes)}
+            onClick={() => {
+              actions.dispatch({ type: 'mapPitches', maps: maps.filter(changes) })
+              onClose()
+            }}
+          >
+            {t('mapPitches.apply')}
+          </Button>
+        </AlertDialogFooter>
+      </AlertDialogContent>
+    </AlertDialog>
+  )
+}

@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   RotateCw,
+  Replace,
   Shuffle,
   ChevronDown,
   Lock,
@@ -83,6 +84,7 @@ import { KeyGrid, PaletteKey } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import { PaletteGlyph, TupletGlyph } from './palette-glyph'
 import type { SmuflName } from '@/shared/ui/smufl'
+import { MapPitchesDialog } from './MapPitchesDialog'
 import { TransformScaleDialog } from './TransformScaleDialog'
 
 const GLYPH = 'font-sans text-3xl leading-none'
@@ -1701,6 +1703,7 @@ function TransformKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const [scaling, setScaling] = useState(false)
+  const [mapping, setMapping] = useState(false)
   const count = useEditorState((state) => spellNotes(state).length)
   const turnable = useEditorState((state) => rotatable(spellNotes(state)))
   const halvable = useEditorState((state) => canScale(state, 0.5))
@@ -1742,6 +1745,15 @@ function TransformKeys() {
         <Shuffle aria-hidden className="size-6" />
       </PaletteKey>
       {scaling ? <TransformScaleDialog onClose={() => setScaling(false)} /> : null}
+      <PaletteKey
+        label={t('mapPitches.open')}
+        disabled={count === 0}
+        reason={t('reason.chooseNote')}
+        onClick={() => setMapping(true)}
+      >
+        <Replace aria-hidden className="size-6" />
+      </PaletteKey>
+      {mapping ? <MapPitchesDialog onClose={() => setMapping(false)} /> : null}
       <PaletteKey
         label={t('halve')}
         disabled={!halvable}

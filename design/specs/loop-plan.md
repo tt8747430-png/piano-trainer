@@ -84,7 +84,7 @@ after every compaction, so the plan is read from the file, never from a summary.
           rest height (drawn by us).
     - [ ] Selection: Tab through the items at one position (Dorico's ⌥Tab is there; plain Tab stays focus), show all
           handles.
-    - [ ] Write mode transformations: Transform scale built; Reduce found built (Implode); Map Pitches left.
+    - [x] Write mode transformations: Transform scale and Map pitches built; Reduce found built (Implode).
     - [ ] Layout: staff and note spacing dragged per line; frames, page templates, graphic slices.
     - [ ] Audio (Sibelius): Calibrate, Tap Points, the Display graph.
 

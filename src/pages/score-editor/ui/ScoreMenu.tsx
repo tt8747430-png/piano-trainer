@@ -37,6 +37,7 @@ import { fieldOf } from '../model/fields'
 import { toolCaps, type Tool } from '../model/shortcuts'
 import { useEditorKeys } from '../model/use-editor-keys'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { MapPitchesDialog } from './MapPitchesDialog'
 import { TransformScaleDialog } from './TransformScaleDialog'
 
 type Point = { readonly x: number; readonly y: number }
@@ -82,6 +83,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const [at, setAt] = useState<Point>({ x: 0, y: 0 })
   const [thing, setThing] = useState(false)
   const [scaling, setScaling] = useState(false)
+  const [mapping, setMapping] = useState(false)
   const pointer = useRef('mouse')
   const copies = useEditorState(useShallow(copyTarget)) !== null
   const noPaste = useEditorState(whyNoPaste)
@@ -344,6 +346,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('rotateLeft'), act({ type: 'rotate', by: 1 })),
                   item(t('rotateRight'), act({ type: 'rotate', by: -1 })),
                   item(t('transformScale.open'), () => setScaling(true)),
+                  item(t('mapPitches.open'), () => setMapping(true)),
                   item(t('explode'), act({ type: 'explode' })),
                   item(t('implode'), act({ type: 'implode' })),
                 ])}
@@ -522,6 +525,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
         </DropdownMenuContent>
       </DropdownMenu>
       {scaling ? <TransformScaleDialog onClose={() => setScaling(false)} /> : null}
+      {mapping ? <MapPitchesDialog onClose={() => setMapping(false)} /> : null}
     </div>
   )
 }

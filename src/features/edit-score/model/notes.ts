@@ -656,6 +656,28 @@ export function mapScaleNotes(
   })
 }
 
+export interface PitchMap {
+  readonly from: SpelledNote
+  readonly to: SpelledNote
+}
+
+export function mapPitchNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  maps: readonly PitchMap[],
+): Draft {
+  return changeAt(draft, layer, where, (n) => {
+    const map = maps.find((each) => pitchClassOf(each.from) === pitchClass(n.midi))
+    if (!map) return n
+    const lift = ((pitchClassOf(map.to) - pitchClass(n.midi) + 18) % 12) - 6
+    const moved = midi(n.midi + lift)
+    return moved === n.midi && sameSpelling(n.spelled, map.to)
+      ? n
+      : { ...n, midi: moved, spelled: map.to }
+  })
+}
+
 const sameSpelling = (a: SpelledNote, b: SpelledNote) =>
   a.letter === b.letter && a.accidental === b.accidental
 

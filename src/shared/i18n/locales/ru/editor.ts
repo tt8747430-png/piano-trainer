@@ -1115,6 +1115,16 @@ export const editor: LocaleResources['editor'] = {
     bracketed: 'В скобках',
   },
   retrograde: 'Ракоход',
+  mapPitches: {
+    title: 'Заменить высоты',
+    open: 'Заменить высоты…',
+    from: 'Высота {{n}}',
+    to: 'Высота {{n}}: {{from}} становится',
+    remove: 'Убрать {{from}}',
+    add: 'Добавить высоту',
+    cancel: 'Отмена',
+    apply: 'Заменить',
+  },
   transformScale: {
     title: 'Перевести в другой лад',
     open: 'Перевести в другой лад…',

@@ -1102,6 +1102,16 @@ export const editor = {
     bracketed: 'Bracketed',
   },
   retrograde: 'Retrograde',
+  mapPitches: {
+    title: 'Map pitches',
+    open: 'Map pitches…',
+    from: 'Pitch {{n}}',
+    to: 'Pitch {{n}}: {{from}} becomes',
+    remove: 'Remove {{from}}',
+    add: 'Add a pitch',
+    cancel: 'Cancel',
+    apply: 'Map',
+  },
   transformScale: {
     title: 'Transform scale',
     open: 'Transform scale…',
