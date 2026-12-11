@@ -115,9 +115,7 @@ describe('A lesson', () => {
   it('lists its sections in its contents, each a link to its heading', async () => {
     const user = userEvent.setup()
     await renderApp('/lessons/ninth-chords')
-    await user.click(
-      (await screen.findAllByRole('button', { name: /^In this lesson: section/ }))[0]!,
-    )
+    await user.click((await screen.findAllByRole('button', { name: /^Section \d+ of \d+/ }))[0]!)
     const contents = await screen.findByRole('navigation', { name: 'In this lesson' })
     const links = within(contents).getAllByRole('link')
     expect(links.map((link) => link.textContent?.replace(/^\d+/, ''))).toEqual([

@@ -117,7 +117,6 @@ function LessonBar({
           render={
             <Button
               variant="ghost"
-              aria-label={t('contentsAt', { at: at + 1, of })}
               title={t('contents')}
               className="h-12.5 min-w-0 flex-1 flex-col items-start gap-0 px-3 leading-tight"
             />

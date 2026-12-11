@@ -157,7 +157,6 @@ export const learn = {
   contents: 'In this lesson',
   lessonLearned: '“{{title}}” learned',
   sectionOf: 'Section {{at}} of {{of}}',
-  contentsAt: 'In this lesson: section {{at}} of {{of}}',
   lessonBar: 'Lesson',
   variants: 'Versions',
   takeaway: 'In short',

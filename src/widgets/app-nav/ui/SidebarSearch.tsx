@@ -15,7 +15,7 @@ export function SidebarSearch({ collapsed, combo }: { collapsed: boolean; combo:
   const button = (
     <button
       type="button"
-      aria-label={label}
+      aria-label={collapsed ? label : undefined}
       title={keyHint(label, combo, mac)}
       onClick={() => palette.open()}
       className={cn(
@@ -27,7 +27,7 @@ export function SidebarSearch({ collapsed, combo }: { collapsed: boolean; combo:
       {collapsed ? null : (
         <>
           <span className="flex-1 text-left text-subhead">{label}</span>
-          <Kbd>{hint}</Kbd>
+          <Kbd aria-hidden>{hint}</Kbd>
         </>
       )}
     </button>

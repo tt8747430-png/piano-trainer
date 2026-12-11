@@ -94,9 +94,7 @@ describe('LessonView', () => {
   it('marks the section being read in its contents', async () => {
     const user = userEvent.setup()
     await renderLesson()
-    await user.click(
-      screen.getAllByRole('button', { name: /^In this lesson: section \d+ of 10$/ })[0]!,
-    )
+    await user.click(screen.getAllByRole('button', { name: /^Section \d+ of 10/ })[0]!)
     const contents = await screen.findByRole('navigation', { name: 'In this lesson' })
     const [first, second] = within(contents).getAllByRole('link')
     await waitFor(() => expect(first).toHaveAttribute('data-reading'))
@@ -107,9 +105,7 @@ describe('LessonView', () => {
   it('opens its contents in a sheet off its bar, with what it is part of, which a link followed closes', async () => {
     const user = userEvent.setup()
     await renderLesson()
-    await user.click(
-      screen.getAllByRole('button', { name: /^In this lesson: section \d+ of 10$/ })[0]!,
-    )
+    await user.click(screen.getAllByRole('button', { name: /^Section \d+ of 10/ })[0]!)
     const sheet = await screen.findByRole('dialog', { name: 'In this lesson' })
     expect(within(sheet).getByRole('link', { name: /^Back to the journey/ })).toBeInTheDocument()
     await user.click(within(sheet).getByRole('link', { name: 'Numbers and 7ths' }))
@@ -121,7 +117,7 @@ describe('LessonView', () => {
   it('says on its floating bar the section being read, and goes on to the next lesson', async () => {
     await renderLesson()
     const bar = screen.getAllByRole('toolbar', { name: 'Lesson' })[0]!
-    expect(within(bar).getByRole('button', { name: /^In this lesson/ })).toHaveTextContent(
+    expect(within(bar).getByRole('button', { name: /^Section 1 of 10/ })).toHaveTextContent(
       'Section 1 of 10Reading chord symbols',
     )
     expect(within(bar).getByRole('link', { name: 'Next lesson' })).toBeInTheDocument()

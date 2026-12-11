@@ -181,7 +181,6 @@ export const learn: LocaleResources['learn'] = {
   contents: 'В этом уроке',
   lessonLearned: 'Урок «{{title}}» изучен',
   sectionOf: 'Раздел {{at}} из {{of}}',
-  contentsAt: 'В этом уроке: раздел {{at}} из {{of}}',
   lessonBar: 'Урок',
   variants: 'Варианты',
   takeaway: 'Коротко',
