@@ -80,6 +80,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
       i18next's union of every key. i18next's documented fix is the selector API, `enableSelector: "optimize"` with
       `t($ => $.sheet.pickup)`, which resolves keys lazily (i18next.com › TypeScript › Typechecking got slow). Waits
       for the owner's word: it rewrites every `t()` call in the app, a project-wide convention.
+- [ ] [tooling] `pickers.test.tsx` › MenuPicker "shows its value with its name…" fails when the whole file runs
+      (ArrowDown+Enter never reaches the list, `onChange` uncalled) and passes alone or after any one describe; HEAD
+      flips between both (2026-12-11). Suspect module state across tests within 1 s (`shared/ui/pressed-anchor.ts`
+      `justPressed`) or the popover's `initialFocus`. Next: log the focused element after open in the full file.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
