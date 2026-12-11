@@ -24,7 +24,7 @@ export function useOpenField(store: EditorStore, shown: FieldsShown) {
       } else if (next.kind === 'lyrics') {
         const sung = sungFrom(draft, caret) ?? caret
         if (sung !== caret || selection) store.dispatch({ type: 'place', tick: sung, layer })
-      } else if (selection) store.dispatch({ type: 'deselect' })
+      } else if (selection && next.kind !== 'dynamic') store.dispatch({ type: 'deselect' })
       setField(next)
     },
     [store, shown],

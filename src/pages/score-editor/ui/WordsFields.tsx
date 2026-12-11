@@ -5,6 +5,7 @@ import {
   lineEnds,
   markPlaced,
   marksForField,
+  selectionSpan,
 } from '@/features/edit-score'
 import {
   DYNAMICS,
@@ -129,14 +130,29 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
   const qualifier = useEditorState((state) => marksForField(state)?.dynamicQualifier)
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
-  const writeLine = (line: TypedDynamicLine) => {
+  const fromSelection = () => {
+    const state = store.getState()
+    if (!state.selection || state.layer === 'chords') return false
+    dispatch({ type: 'place', tick: selectionSpan(state.selection).from, layer: state.layer })
     const placed = markPlaced(store.getState())
     if (placed) dispatch(placed)
+    return true
+  }
+  const writeLine = (line: TypedDynamicLine) => {
+    const chosen = store.getState().selection !== null
+    const spanned = chosen ? lineEnds(store.getState()) : null
+    if (chosen) dispatch({ type: 'line', line: LINE_OF[line.hairpin] })
+    const layer = store.getState().layer
+    if (spanned && layer !== 'chords') dispatch({ type: 'place', tick: spanned.first, layer })
+    else {
+      const placed = markPlaced(store.getState())
+      if (placed) dispatch(placed)
+    }
     if (line.from && !hasDynamic(store.getState(), line.from))
       dispatch({ type: 'mark', mark: { kind: 'dynamic', dynamic: line.from } })
-    if (marksForField(store.getState())?.hairpin !== HAIRPIN_AT[line.hairpin])
+    if (!chosen && marksForField(store.getState())?.hairpin !== HAIRPIN_AT[line.hairpin])
       dispatch({ type: 'line', line: LINE_OF[line.hairpin] })
-    const ends = lineEnds(store.getState())
+    const ends = spanned ?? lineEnds(store.getState())
     const state = store.getState()
     if (!line.to || !ends || ends.last === ends.first || state.layer === 'chords') return
     dispatch({ type: 'place', tick: ends.last, layer: state.layer })
@@ -156,6 +172,7 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
     }
     const single = dynamicOf(typed)
     if (single) {
+      fromSelection()
       if (single.dynamic !== current || single.qualifier !== qualifier)
         markDispatch({ type: 'mark', mark: { kind: 'dynamic', ...single } })
       return
