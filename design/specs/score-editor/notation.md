@@ -1543,7 +1543,7 @@ appassionato, misterioso (character), and allargando, calando, morendo, smorzand
 allargando to 0.8, the others as rit.). Saved as their own words; an older save reads them as before.
 
 Tempo primo joins the tempo words: it returns playback to the song's opening tempo, past any tempo mark since (a
-tempo returns only to the last mark). Saved `tprimo`.
+tempo returns only to the last mark). Saved `tprimo`. Typed as `tempoprimo`, `Tempo I` or `Tempo 1`.
 
 ### Long mordent (built 2026-12-11)
 
@@ -1561,3 +1561,6 @@ quadruplet" (the whole's tuplets were tried before the half's dot). Found on the
 The board's Arpeggiation row (Dorico's Upwards, Downwards, Curved, Non arpeggio): the Non arpeggio bracket says a
 chord is struck together. After Arpeggio down in the Ornaments palette; MEI `arpeg order="nonarp"` (Verovio draws
 the bracket), MusicXML `<non-arpeggiate>` both ways, saved `nonarp`; it plays unrolled.
+
+A courtesy accidental writes its sounding accidental on the bracketed `<accid>` (`accid.ges` beside `enclose`),
+never also on the note: Verovio warned "Having both @accid or @accid.ges and <accid> child" 102 times a test run.

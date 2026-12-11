@@ -876,6 +876,7 @@ class Writer {
         controls.push(
           `<fing xml:id="${markId(staff, event.tick, `finger${i}`)}" startid="#${noteId}" place="${below ? 'below' : 'above'}">${fingered(written.finger, written.fingerTo, marks?.fingerCautionary)}</fing>`,
         )
+      const bracketedAccid = written.courtesy && written.accidental !== null && !marks?.noAccid
       const attrs = [
         `xml:id="${noteId}"`,
         `pname="${written.spelled.letter.toLowerCase()}"`,
@@ -888,7 +889,7 @@ class Writer {
               ? `accid="${QUARTER_ACCID[this.options.style?.quarterTones ?? 'stein'][written.spelled.accidental][marks.quarter]}"`
               : written.accidental !== null && !written.courtesy && !marks?.noAccid
                 ? `accid="${ACCID[written.accidental]}"`
-                : written.spelled.accidental !== 0
+                : written.spelled.accidental !== 0 && !bracketedAccid
                   ? `accid.ges="${ACCID[written.spelled.accidental]}"`
                   : '',
         single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
@@ -904,8 +905,8 @@ class Writer {
           : '',
       ].filter(Boolean)
       const bracketed =
-        written.courtesy && written.accidental !== null && !marks?.noAccid
-          ? `<accid accid="${ACCID[written.accidental]}" enclose="paren"/>`
+        bracketedAccid && written.accidental !== null
+          ? `<accid accid="${ACCID[written.accidental]}"${written.spelled.accidental !== 0 ? ` accid.ges="${ACCID[written.spelled.accidental]}"` : ''} enclose="paren"/>`
           : ''
       const within = bracketed + (single ? inside : '')
       return `<note ${attrs.join(' ')}${within ? `>${within}</note>` : '/>'}`

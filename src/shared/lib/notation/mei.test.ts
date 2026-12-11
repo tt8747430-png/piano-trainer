@@ -57,6 +57,14 @@ const mei = scoreToMei(
 )
 
 describe('scoreToMei', () => {
+  it('writes a courtesy accidental once, on its bracketed accid, never also on the note', () => {
+    const flat = { ...n(61, note('D', -1), 'rh', 0, 4 * B), courtesy: true as const }
+    const written = scoreToMei(notate(music([flat])))
+    const tag = /<note [^>]*pname="d"[^>]*>(?:(?!<\/note>)[\s\S])*<\/note>/.exec(written)?.[0] ?? ''
+    expect(tag).toContain('<accid accid="f" accid.ges="f" enclose="paren"/>')
+    expect(tag.slice(0, tag.indexOf('>'))).not.toMatch(/accid/)
+  })
+
   describe('bar repeats and multi-bar rests (Flat’s)', () => {
     const whole = (key: number, letter: Parameters<typeof note>[0], bar: number) =>
       n(key, note(letter), 'rh', bar * 4 * B, 4 * B)
