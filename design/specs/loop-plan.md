@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: editor both-size walk and code cleanup (queue waits on the owner)
-- Reached: dead code, exports and 151 unused strings out; 130 more pending the full test run
+- Reached: editor palette walked on both sizes; dead code, unexported names, 157 unused strings out; full test (load-only failures) and e2e 34/34 pass
 
 ## The owner's asks, verbatim (open)
 
