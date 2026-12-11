@@ -86,6 +86,7 @@ const read = (state: EditorState) => {
     slurDashed: flaggedAs('slurDashed')(state),
     tieDashed: flaggedAs('tieDashed')(state),
     niente: flaggedAs('niente')(state),
+    fingerCautionary: flaggedAs('fingerCautionary')(state),
     uncautioned: flaggedAs('uncautioned')(state),
     laissezVibrer: flaggedAs('laissezVibrer')(state),
     beamSet: beamMarked(state),
@@ -113,7 +114,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
       | 'laissezVibrer'
       | 'slurDashed'
       | 'tieDashed'
-      | 'niente',
+      | 'niente'
+      | 'fingerCautionary',
     group: Group,
     label: string,
   ): Row => ({
@@ -220,6 +222,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         flag('slurDashed', 'ties', t('dashedSlur')),
         flag('tieDashed', 'ties', t('dashedTie')),
         flag('niente', 'common', t('niente')),
+        flag('fingerCautionary', 'notes', t('cautionaryFingering')),
         {
           id: 'beam',
           group: 'beams',

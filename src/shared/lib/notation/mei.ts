@@ -410,6 +410,11 @@ function courtesy(score: Score, last: Measure, next: NextLine, staves: readonly 
 
 const octaveOf = (midi: number, accidental: Accidental) => Math.floor((midi - accidental) / 12) - 1
 
+const fingered = (finger: number, to?: number, cautionary?: true): string => {
+  const said = `${finger}${to ? `–${to}` : ''}`
+  return cautionary ? `(${said})` : said
+}
+
 interface Open {
   slur?: {
     readonly id: string
@@ -844,7 +849,7 @@ class Writer {
       }
       if (this.options.fingers && written.finger !== undefined)
         controls.push(
-          `<fing xml:id="${markId(staff, event.tick, `finger${i}`)}" startid="#${noteId}" place="${below ? 'below' : 'above'}">${written.finger}${written.fingerTo ? `–${written.fingerTo}` : ''}</fing>`,
+          `<fing xml:id="${markId(staff, event.tick, `finger${i}`)}" startid="#${noteId}" place="${below ? 'below' : 'above'}">${fingered(written.finger, written.fingerTo, marks?.fingerCautionary)}</fing>`,
         )
       const attrs = [
         `xml:id="${noteId}"`,

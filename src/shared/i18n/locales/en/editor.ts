@@ -684,6 +684,7 @@ export const editor = {
   dashedSlur: 'Dashed slur',
   dashedTie: 'Dashed tie',
   niente: 'Niente circle',
+  cautionaryFingering: 'Cautionary fingering',
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',

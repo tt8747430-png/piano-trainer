@@ -1430,3 +1430,9 @@ reads `sub p` (or `sub.`, `subito`), `poco f`, `più f` (or `piu`), `meno p`, pr
 `dorico/score-editing/EDITING_BY_OBJECT.md` §2 Hairpin, Niente: a small circle at the quiet end of a hairpin. A note
 flag on the hairpin's first note, Niente circle (Notes toolbox, Properties › Common); saved word `niente`; MEI
 `niente="true"`, which Verovio draws at the tip; MusicXML `<wedge niente="yes">`, read back.
+
+### Cautionary fingering, Dorico's (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §2 Fingering, Cautionary: a reminder fingering printed in brackets. A
+note flag, Cautionary fingering (Notes toolbox, Properties › Notes), prints the chord's fingers as "(1)", "(2)",
+"(1–2)"; saved word `fcaut`. MusicXML's `<fingering>` has no bracket, so an export prints the plain finger.

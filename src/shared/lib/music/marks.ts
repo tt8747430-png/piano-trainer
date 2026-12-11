@@ -477,6 +477,7 @@ export interface NoteMarks {
   readonly slurDashed?: true
   readonly tieDashed?: true
   readonly niente?: true
+  readonly fingerCautionary?: true
   readonly noAccid?: true
   readonly fingerTo?: Finger
   readonly uncautioned?: true
