@@ -955,9 +955,23 @@ class PartWriter {
     }
     if (marks.dynamic)
       out.push(
-        direction(
-          below,
-          tag('dynamics', shown('dynamic'), dynamicsOf(marks.dynamic, marks.dynamicQualifier)),
+        tag(
+          'direction',
+          { placement: below },
+          tag(
+            'direction-type',
+            {},
+            tag('dynamics', shown('dynamic'), dynamicsOf(marks.dynamic, marks.dynamicQualifier)),
+          ),
+          ...(marks.dynamicWords
+            ? [
+                tag(
+                  'direction-type',
+                  {},
+                  text('words', marks.dynamicWords, { 'font-style': 'italic' }),
+                ),
+              ]
+            : []),
           this.placeOf(open),
         ),
       )

@@ -78,7 +78,7 @@ after every compaction, so the plan is read from the file, never from a summary.
     - [ ] Chord symbols: erase (a white box behind) and alignment per chord; polychords and modal chord symbols.
     - [ ] Text: paragraph styles stored as Dorico's, character styles inside one text.
     - [ ] The 128th note (the tick grid doubled, saves carried forward).
-    - [ ] Dynamics: a dynamic's own free words; group dynamics (linked, as Dorico's groups).
+    - [ ] Dynamics: a dynamic's own free words (built); group dynamics (linked, as Dorico's groups).
     - [ ] Beams: centred beam, partial beam direction, fanned beams (drawn by us where Verovio cannot).
     - [ ] Ornaments and marks Verovio cannot draw: the slashed turn, Haydn's ornament, stress/unstress, split pedal,
           rest height (drawn by us).

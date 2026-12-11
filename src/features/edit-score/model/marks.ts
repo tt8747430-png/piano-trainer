@@ -41,6 +41,7 @@ export type MarkChoice =
       readonly kind: 'dynamic'
       readonly dynamic: Dynamic
       readonly qualifier?: DynamicQualifier
+      readonly words?: string
     }
   | { readonly kind: 'hairpin'; readonly hairpin: Hairpin }
   | { readonly kind: 'expression'; readonly expression: Expression }
@@ -59,7 +60,11 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
     case 'octave':
       return marks?.octave === mark.octave
     case 'dynamic':
-      return marks?.dynamic === mark.dynamic && marks.dynamicQualifier === mark.qualifier
+      return (
+        marks?.dynamic === mark.dynamic &&
+        marks.dynamicQualifier === mark.qualifier &&
+        marks.dynamicWords === mark.words
+      )
     case 'hairpin':
       return marks?.hairpin === mark.hairpin
     case 'expression':
@@ -115,9 +120,12 @@ export function withMark(
         next.dynamic = mark.dynamic
         if (mark.qualifier) next.dynamicQualifier = mark.qualifier
         else delete next.dynamicQualifier
+        if (mark.words) next.dynamicWords = mark.words
+        else delete next.dynamicWords
       } else if (next.dynamic === mark.dynamic) {
         delete next.dynamic
         delete next.dynamicQualifier
+        delete next.dynamicWords
       }
       break
     case 'hairpin':

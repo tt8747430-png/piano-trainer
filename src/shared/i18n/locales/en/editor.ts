@@ -206,7 +206,7 @@ export const editor = {
   },
   typedHint: {
     text: 'Shift+Return for a new line',
-    dynamic: 'mf, p<f, <, >',
+    dynamic: 'mf, p dolce, p<f, <, >',
     moveBy: '+2, -1/2, 1.5',
     interval: '3, -6, t2',
     bars: '+4, -2, ||',

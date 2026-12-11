@@ -65,7 +65,11 @@ const hairpinSign = (hairpin: string | undefined) =>
 
 export function dynamicCode(state: EditorState): string {
   const marks = marksForField(state)
-  const start = marks?.dynamic ? qualifiedDynamic(marks.dynamic, marks.dynamicQualifier) : ''
+  const start = marks?.dynamic
+    ? [qualifiedDynamic(marks.dynamic, marks.dynamicQualifier), marks.dynamicWords]
+        .filter(Boolean)
+        .join(' ')
+    : ''
   const sign = hairpinSign(marks?.hairpin)
   const at = markTick(state)
   if (sign === '' || at === null || state.layer === 'chords') return start

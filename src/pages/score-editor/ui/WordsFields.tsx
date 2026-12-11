@@ -96,17 +96,25 @@ const TYPED_QUALIFIERS: Readonly<Record<string, DynamicQualifier>> = {
 interface TypedDynamic {
   readonly dynamic: Dynamic
   readonly qualifier?: DynamicQualifier
+  readonly words?: string
 }
 
 const dynamicOf = (text: string): TypedDynamic | undefined => {
-  const words = text.trim().toLowerCase().split(/\s+/)
-  if (words.length > 2) return undefined
+  const typed = text.trim().split(/\s+/)
+  const words = typed.map((word) => word.toLowerCase())
   const at = words.findIndex((word) => DYNAMICS.some((each) => each === word))
   const dynamic = DYNAMICS.find((each) => each === words[at])
-  if (!dynamic) return undefined
-  if (words.length === 1) return { dynamic }
-  const qualifier = TYPED_QUALIFIERS[words[1 - at] ?? '']
-  return qualifier && qualifiesAfter(qualifier) === (at === 0) ? { dynamic, qualifier } : undefined
+  if (!dynamic || at > 1) return undefined
+  const before = at === 1 ? TYPED_QUALIFIERS[words[0] ?? ''] : undefined
+  if (at === 1 && (!before || qualifiesAfter(before))) return undefined
+  const after = before ? undefined : TYPED_QUALIFIERS[words[at + 1] ?? '']
+  const qualifier = before ?? (after && qualifiesAfter(after) ? after : undefined)
+  const rest = typed.slice(at + 1 + (qualifier && !before ? 1 : 0)).join(' ')
+  return {
+    dynamic,
+    ...(qualifier ? { qualifier } : {}),
+    ...(rest ? { words: rest } : {}),
+  }
 }
 
 const LINE_OF = { cresc: 'cresc', dim: 'dim', messa: 'messa', messaDown: 'messaDown' } as const
@@ -170,15 +178,22 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
         })
       return
     }
+    const line = parseTypedDynamicLine(typed)
+    if (line) {
+      writeLine(line)
+      return
+    }
     const single = dynamicOf(typed)
     if (single) {
       fromSelection()
-      if (single.dynamic !== current || single.qualifier !== qualifier)
+      if (
+        single.dynamic !== current ||
+        single.qualifier !== qualifier ||
+        single.words !== marksForField(store.getState())?.dynamicWords
+      )
         markDispatch({ type: 'mark', mark: { kind: 'dynamic', ...single } })
       return
     }
-    const line = parseTypedDynamicLine(typed)
-    if (line) writeLine(line)
   }
   return (
     <SheetField
@@ -189,7 +204,7 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
       text={text}
       onText={setText}
       at={at}
-      maxLength={16}
+      maxLength={40}
       onGo={() => {
         write()
         view.openField(null)

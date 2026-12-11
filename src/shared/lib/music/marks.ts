@@ -638,6 +638,7 @@ export interface NoteMarks {
   readonly twoNoteTremolo?: TremoloStrokes
   readonly dynamic?: Dynamic
   readonly dynamicQualifier?: DynamicQualifier
+  readonly dynamicWords?: string
   readonly hairpin?: Hairpin
   readonly expression?: Expression
   readonly tempoQualifier?: TempoQualifier

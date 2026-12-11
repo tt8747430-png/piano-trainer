@@ -199,6 +199,7 @@ const FIGURES = 'fb:'
 const HEAD = 'head:'
 const INK = 'ink:'
 const QUALIFIER = 'dq:'
+const DYNAMIC_WORDS = 'dw:'
 const TEMPO_QUALIFIER = 'tq:'
 const TEMPO_EQUATION = 'te:'
 const HOLD = 'fhold:'
@@ -387,6 +388,12 @@ const MARK_ROWS: readonly MarkRow[] = [
   prefixed('head', HEAD, among(NOTEHEADS)),
   prefixed('ink', INK, among(INKS)),
   prefixed('dynamicQualifier', QUALIFIER, among(DYNAMIC_QUALIFIERS)),
+  prefixed(
+    'dynamicWords',
+    DYNAMIC_WORDS,
+    readText,
+    (words) => `${DYNAMIC_WORDS}${encodeURIComponent(words)}`,
+  ),
   prefixed('tempoQualifier', TEMPO_QUALIFIER, among(TEMPO_QUALIFIERS)),
   prefixed(
     'tempoEquation',

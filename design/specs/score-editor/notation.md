@@ -1641,3 +1641,10 @@ Dorico's Write › Transformations › Map Pitches (`MusicalManipulation.MapPitc
 the pitch it becomes (F♯ → F), up to twelve, with Add a pitch and a row's remove; it starts on the first chosen note.
 Each chosen note of a From pitch, in any octave, moves to the nearest To, spelled as chosen (`mapPitchNotes`,
 `notes.ts`). From the Pitch palette's transformations and the score menu, over every staff of a selection.
+
+### A dynamic's own words (built 2026-12-11)
+
+Dorico's dynamics carry free words after them ("p dolce cantando", its tutorial picture `142-panel-dynamics-…`).
+Typed in the dynamic field after the dynamic (and after a qualifier: "sub. p dolce"), up to 40 letters; a hairpin
+typed after it ("p cresc", "p<f") stays a hairpin. Drawn in italic after the dynamic, saved with it (`dw:`), shown
+in the field when it opens again, and written to MusicXML as words in the dynamic's direction.
