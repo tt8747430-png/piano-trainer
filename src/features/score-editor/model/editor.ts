@@ -62,6 +62,7 @@ import {
   markAnchor,
   marksLike,
   marksAt,
+  marksIn,
   intensityStepped,
   markStep,
   moveMark,
@@ -272,6 +273,14 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
 }
 
 function reduceChosen(state: EditorState, action: EditorAction): EditorState {
+  if (action.type === 'marksOnly') {
+    if (state.layer === 'chords') return state
+    const span = state.selection ? selectionSpan(state.selection) : { from: 0, to: Infinity }
+    const [first, ...rest] = marksIn(state.draft, state.layer, span, action.kind)
+    if (!first) return state
+    const chosen = reduceChosen(state, { type: 'chooseMark', mark: first })
+    return { ...chosen, moreMarks: rest }
+  }
   if (action.type === 'markHere') {
     if (state.layer === 'chords') return state
     const chosen = state.mark
@@ -1313,6 +1322,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return undone(state, action.type)
     case 'chooseMark':
     case 'markHere':
+    case 'marksOnly':
     case 'moveMark':
     case 'stretchMark':
     case 'intensity':

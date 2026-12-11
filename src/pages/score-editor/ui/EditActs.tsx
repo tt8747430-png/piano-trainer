@@ -11,7 +11,7 @@ import {
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { copyTarget, SELECT_FILTERS, whyNoPaste } from '@/features/score-editor'
+import { copyTarget, MARK_FILTERS, SELECT_FILTERS, whyNoPaste } from '@/features/score-editor'
 import { cn } from '@/shared/lib'
 import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { ActionMenu, ToolKey } from '@/shared/ui'
@@ -133,6 +133,13 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
             group: keep.startsWith('voice') ? 'voice' : 'edge',
             unnamed: true,
             onSelect: () => actions.dispatch({ type: 'filter', keep }),
+          })),
+          ...MARK_FILTERS.map((kind) => ({
+            key: kind,
+            label: t(`select.${kind}`),
+            group: 'marks',
+            unnamed: true,
+            onSelect: () => actions.dispatch({ type: 'marksOnly', kind }),
           })),
         ]}
       />,

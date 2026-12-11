@@ -50,6 +50,7 @@ export {
 } from './model/bars'
 export {
   SELECT_FILTERS,
+  MARK_FILTERS,
   EDIT_MODES,
   type BarEdit,
   type CaretMove,

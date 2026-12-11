@@ -1389,3 +1389,10 @@ switch like Shape notes (`scoreView.voiceColours`, read with its default when mi
 (⇧⌥Tab back; Tab itself keeps moving the keyboard's focus) chooses each mark on the caret's note in turn
 (articulations, ornaments, slur, hairpin, dynamic, text, pedal), and past the last returns to the note. Its words:
 "Next item at this place", "Previous item at this place".
+
+### Select only a kind of mark, Dorico's filters (built 2026-12-11)
+
+`dorico/score-editing/SELECTION.md` S4.1–S4.2: Dorico's Edit › Filter keeps one kind of item. Here the Select menu
+adds Dynamics only (with hairpins), Slurs only, Articulations only, Text only (text, expressions, tempo) and Pedal
+only: each chooses every such mark on the staff within the selection (the whole staff with none), ready to delete,
+move or flip together. Deselect-only is the same choice made again with ⇧ on a mark.

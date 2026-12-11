@@ -59,6 +59,9 @@ export interface TickSpan {
 export const SELECT_FILTERS = ['top', 'bottom', 'voice1', 'voice2'] as const
 export type SelectFilter = (typeof SELECT_FILTERS)[number]
 
+export const MARK_FILTERS = ['dynamics', 'slurs', 'articulations', 'words', 'pedal'] as const
+export type MarkFilter = (typeof MARK_FILTERS)[number]
+
 export interface Selection {
   readonly anchor: TickSpan
   readonly head: TickSpan
@@ -160,6 +163,7 @@ export type EditorAction =
   | { readonly type: 'lockCaret' }
   | { readonly type: 'bothStaves' }
   | { readonly type: 'markHere'; readonly direction: -1 | 1 }
+  | { readonly type: 'marksOnly'; readonly kind: MarkFilter }
   | { readonly type: 'mergePedals' }
   | { readonly type: 'requantize' }
   | { readonly type: 'intoKey' }

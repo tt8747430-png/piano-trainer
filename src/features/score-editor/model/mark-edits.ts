@@ -9,6 +9,7 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
+import type { MarkFilter, TickSpan } from './state'
 import { notesOf, withNotes } from './notes'
 
 export interface MarkRef {
@@ -650,4 +651,30 @@ export function placedMark(draft: Draft, ref: MarkRef, along: number, by: number
   return x === markShiftOf(draft, ref) && y === offsetOf(draft, ref)
     ? draft
     : withPlace(draft, ref, x, y)
+}
+
+const FILTERED: Readonly<Record<MarkFilter, (kind: string) => boolean>> = {
+  dynamics: (kind) => kind === 'dynamic' || kind === 'hairpin',
+  slurs: (kind) => kind === 'slur',
+  articulations: (kind) => articulationOf(kind) !== undefined,
+  words: (kind) => kind === 'text' || kind === 'expression' || kind === 'tempo',
+  pedal: (kind) => kind === 'pedal',
+}
+
+export function marksIn(
+  draft: Draft,
+  layer: NoteLayer,
+  span: TickSpan,
+  only: MarkFilter,
+): MarkRef[] {
+  const onsets = [
+    ...new Set(
+      notesOf(draft, layer)
+        .map((n) => n.startTick)
+        .filter((tick) => tick >= span.from && tick < span.to),
+    ),
+  ].sort((a, b) => a - b)
+  return onsets.flatMap((tick) =>
+    marksAt(draft, layer, tick).filter((ref) => FILTERED[only](ref.kind)),
+  )
 }
