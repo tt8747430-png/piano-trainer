@@ -70,20 +70,16 @@ what the owner sees, then housekeeping, then what waits on the owner.
 
 **Ruled (owner, 2026-12-11):** saved data — "Carry forward (Recommended)": each store gets one pure step per version
 with a test, the old save still kept under `<key>.v<old>`; built (`createSavedStore`'s `steps`). Other waits — "t()
-selector rewrite" goes ahead; the Dorico key preset stays parked. Order now: Dorico's chord and pedal fields, text
+selector rewrite" measured and skipped (see [tooling]); the Dorico key preset stays parked. Order now: Dorico's chord and pedal fields, text
 styles, the 128th note, then the `t()` rewrite.
 
 - [ ] [dorico-waits] What the Dorico audit left for the owner's word on saved data (owner, 2026-12-10, from
       [dorico]): per-chord hide and bracketed chord symbols (built 2026-12-11, `notation.md` › A chord symbol in brackets or hidden; erase and alignment left),
       character styles in one text, half-pedal changes (built 2026-12-11, `notation.md` › Pedal level), a tempo range (built 2026-12-11, `notation.md` › Tempo range), tuplet ratios like 5:3 (built 2026-12-11, `notation.md` › A tuplet's own ratio) and voices 3–4. Not drawable in Verovio 6.4: fanned beams,
       the slashed turn, Haydn's ornament.
-- [ ] [tooling] A cold `tsc --noEmit` peaks near 2.3 GB (5.7 M instantiations, 5,693 files), at Node's default
-      heap here: a run without the incremental cache, or two at once, can die out of memory. Measured 2026-12-11, the
-      same at 503a93338, so older than this round. Likely the typed i18n keys (`t()` over ~1,300 editor keys).
-      Traced: the first `t()` calls of each namespace (e.g. `shared/i18n/use-bar-name.ts`, ~660 ms a span) build
-      i18next's union of every key. i18next's documented fix is the selector API, `enableSelector: "optimize"` with
-      `t($ => $.sheet.pickup)`, which resolves keys lazily (i18next.com › TypeScript › Typechecking got slow). Waits
-      for the owner's word: it rewrites every `t()` call in the app, a project-wide convention.
+- [x] [tooling] The typecheck's memory (owner, 2026-12-11: "what is the best option"): measured, `enableSelector:
+  "optimize"` halves instantiations (5.7 M → 2.7 M) but peak memory only drops 2.13 → 2.06 GB, so the `t()`
+      rewrite is skipped; `typecheck` and `build` run `tsc` with a 4 GB heap instead.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
