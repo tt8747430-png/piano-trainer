@@ -21,7 +21,7 @@ import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
 import { KeysWait } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldReason } from '../model/use-field-reason'
-import { FIELD_KEYS } from './FieldKey'
+import { FIELD_KEYS } from './field-keys'
 import { gripRelease } from '../model/grip'
 import {
   isPaletteCategory,
