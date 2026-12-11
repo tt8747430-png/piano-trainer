@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: review fixed; MusicXML round-trips tempo words, tuplet looks, hairpin words
+- Reached: all score-editing docs audited; Make into one system built; full test rerun of 10 load-failed files pending; board rebuild pending
 
 ## The owner's asks, verbatim (open)
 
