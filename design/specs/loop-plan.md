@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: editor both-size walk and code cleanup (queue waits on the owner)
-- Reached: walker clean on Practice, Songs, Profile, editor (en/ru); e2e 34/34; Stepper, Scales width fixed
+- Reached: walker clean app-wide en/ru incl. Settings window; walker false positives fixed (fixed windows, scrims, SVG shapes, stretched links)
 
 ## The owner's asks, verbatim (open)
 
