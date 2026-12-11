@@ -38,7 +38,20 @@ after every compaction, so the plan is read from the file, never from a summary.
   - [ ] /code-review of the editor; fix every bug; refactor with no legacy, shims or workarounds.
   - [x] Rule: in a loop nothing "waits for the owner's word" on how a feature behaves; it is built as Dorico does it.
   - [x] Hook and rules: before a feature is implemented, look at the referenced apps' example images, then build it.
-  - [ ] Answer: which Dorico features are not yet built, then build them all, as Dorico does.
+  - [ ] Answer: which Dorico features are not yet built, then build them all, as Dorico does. The audits'
+        excused and waiting lines (`loop-done.md` › [dorico]), each now built, its reference images looked at first:
+    - [ ] Chord symbols: erase (a white box behind) and alignment per chord; polychords and modal chord symbols.
+    - [ ] Text: paragraph styles stored as Dorico's, character styles inside one text.
+    - [ ] The 128th note (the tick grid doubled, saves carried forward).
+    - [ ] Dynamics: a dynamic's own free words; group dynamics (linked, as Dorico's groups).
+    - [ ] Beams: centred beam, partial beam direction, fanned beams (drawn by us where Verovio cannot).
+    - [ ] Ornaments and marks Verovio cannot draw: the slashed turn, Haydn's ornament, stress/unstress, split pedal,
+          rest height (drawn by us).
+    - [ ] Selection: Tab through the items at one position (Dorico's ⌥Tab is there; plain Tab stays focus), show all
+          handles.
+    - [ ] Write mode transformations: Reduce, Map scale.
+    - [ ] Layout: staff and note spacing dragged per line; frames, page templates, graphic slices.
+    - [ ] Audio (Sibelius): Calibrate, Tap Points, the Display graph.
 
 - 2026-12-10: "i want everything to be rewritten to our app" (every Dorico feature, mode and the engraver rebuilt as our own code, clean-room, one per item)
 
