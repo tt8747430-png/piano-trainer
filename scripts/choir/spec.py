@@ -71,6 +71,8 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        sing on in some verse, holds only the verses that hold: the part takes the
                                        mate's words there (song 1, bar 79: the basses' "ne-în", verse 2 "ne___")
     flagged: 1-9, 35-36                bars sung without words (a choir humming), flagged as the sung bars are
+    triplet-brackets                   a bracket over every triplet, beamed ones too, as the sheet prints them (song
+                                       39); MuseScore draws one only over flagged notes
     flagged-triplets: 33 37            bars whose triplets the sheet flags note by note under their bracket (song 10),
                                        where a triplet otherwise keeps its beam
     wordless: Tenor Bass 49-64         bars where those voices' parts take no words, the sheet printing none for
@@ -414,7 +416,8 @@ def read(song_dir):
             spec['beams'] = True
         elif key == 'beat-beams':
             spec['beat_beams'] = True
-        elif key in ('slurs-as-musescore', 'melisma-through', 'words-by-time', 'verse-slurs', 'unison-stems'):
+        elif key in ('slurs-as-musescore', 'melisma-through', 'words-by-time', 'verse-slurs', 'unison-stems',
+                     'triplet-brackets'):
             spec[key.replace('-', '_')] = True
         elif key == 'wordless':
             names = [w for w in value.replace(',', ' ').split() if not w[0].isdigit()]

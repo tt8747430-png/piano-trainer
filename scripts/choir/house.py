@@ -51,6 +51,9 @@ def values(spec=None):
     if spec.get('texts_size'):
         # the sheet's texts at its size (song 27)
         v['staffTextFontSize'] = spec['texts_size']
+    if spec.get('triplet_brackets'):
+        # a bracket over every triplet, beamed ones too, as the sheet prints them (song 39)
+        v['tupletBracketType'] = '1'
     if spec.get('no_page_numbers'):
         # a sheet that numbers no page (song 18)
         v['showHeader'] = '0'

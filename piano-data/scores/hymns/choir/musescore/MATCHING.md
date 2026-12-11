@@ -1148,3 +1148,8 @@ by hand.
   against the sheet's system width; the tempo words alone run a little larger on the sheet). The men's "sla-vă şi
   splen-dori." (bar 72) draws no line over the eighths after it: `dori.| _ _ _`. Their "de" in bar 80 is one note,
   which MuseScore draws no line after (song 7, bar 123).
+- **Song 39's second pass: a bracket on every triplet, the men's words between the staves in bars 4-5.** The sheet
+  brackets its triplets beamed or not; MuseScore draws a bracket only over flagged notes: `triplet-brackets` (a new
+  key, MuseScore's "always a bracket"). In bars 4-5 the sheet sets the men's "cân-ta-voi Lui," / "o voi cân-ta," above
+  the bass staff, beside the women's verses, and their other words under it: those bars are a `[Tenor above italic]`
+  block. No page number (`no-page-numbers`).
