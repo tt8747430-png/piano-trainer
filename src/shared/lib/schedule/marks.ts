@@ -225,7 +225,7 @@ function ornamented(main: NoteSound, marks: NoteMarks, timing: MarkTiming): Note
             ? [main.midi, above, main.midi, above, main.midi]
             : ornament === 'lower-mordent'
               ? [main.midi, below, main.midi]
-              : ornament === 'inverted-turn'
+              : ornament === 'inverted-turn' || ornament === 'slashed-turn'
                 ? [below, main.midi, above, main.midi]
                 : [above, main.midi, below, main.midi]
   const fits = keys.slice(0, strokes)

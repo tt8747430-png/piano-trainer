@@ -888,6 +888,8 @@ export const editor: LocaleResources['editor'] = {
     longMordent: 'Длинный мордент',
     turn: 'Группетто',
     invertedTurn: 'Обращённое группетто',
+    slashedTurn: 'Группетто с чертой',
+    haydn: 'Мелизм Гайдна',
     tremolo1: 'Тремоло, одна черта (восьмые)',
     tremolo2: 'Тремоло, две черты (шестнадцатые)',
     tremolo3: 'Тремоло, три черты (тридцать вторые)',

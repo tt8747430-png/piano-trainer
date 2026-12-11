@@ -1689,3 +1689,11 @@ Verovio places `artic="stress"` and `"unstress"` but draws nothing. They are wri
 (`k-…-stress`, `k-…-unstress`), so Verovio gives them an accent's place, then the accent's glyph is swapped for
 Bravura's (SIL OFL) `articStressAbove`/`Below` or `articUnstressAbove`/`Below`, centred on the accent's width
 (`drawStresses`, `svg-stresses.ts`). MusicXML still writes `stress` and `unstress`.
+
+### The turn with slash and Haydn's ornament (built 2026-12-11)
+
+Dorico's Ornaments panel has both; Verovio draws neither. Written as SMuFL directions above the note
+(`smufl-ornamentTurnSlash`, `smufl-ornamentHaydn`) and drawn with Bravura's outlines (SIL OFL) by `drawSmuflDirs`.
+The turn with slash plays as an inverted turn (Hummel's reading); Haydn's ornament plays as a turn. Saved `sturn`
+and `haydn`; typed `slashturn` and `haydn`; MusicXML writes `<haydn>`, and the slashed turn has no MusicXML element of
+its own, so it is not exported.

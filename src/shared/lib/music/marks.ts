@@ -102,6 +102,8 @@ export const ORNAMENTS = [
   'lower-mordent',
   'turn',
   'inverted-turn',
+  'slashed-turn',
+  'haydn',
   'tremolo-1',
   'tremolo-2',
   'tremolo-3',

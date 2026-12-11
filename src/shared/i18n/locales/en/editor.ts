@@ -878,6 +878,8 @@ export const editor = {
     longMordent: 'Long mordent',
     turn: 'Turn',
     invertedTurn: 'Inverted turn',
+    slashedTurn: 'Turn with slash',
+    haydn: 'Haydn ornament',
     tremolo1: 'Tremolo, one stroke (8ths)',
     tremolo2: 'Tremolo, two strokes (16ths)',
     tremolo3: 'Tremolo, three strokes (32nds)',

@@ -459,6 +459,12 @@ export function OrnamentKeys() {
           <span className="absolute inset-y-1 left-1/2 w-px -translate-x-1/2 bg-current" />
         </span>
       </MarkKey>
+      <MarkKey mark={{ kind: 'ornament', ornament: 'slashed-turn' }} label={t('marks.slashedTurn')}>
+        <PaletteGlyph smufl="ornamentTurnSlash" em={40} />
+      </MarkKey>
+      <MarkKey mark={{ kind: 'ornament', ornament: 'haydn' }} label={t('marks.haydn')}>
+        <PaletteGlyph smufl="ornamentHaydn" em={40} />
+      </MarkKey>
     </>
   )
 }

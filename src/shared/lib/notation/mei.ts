@@ -1238,6 +1238,10 @@ function ornamentOf(ornament: Ornament | undefined, staff: number, ref: string):
       return `<turn staff="${staff}" ${ref}/>`
     case 'inverted-turn':
       return `<turn staff="${staff}" ${ref} form="lower"/>`
+    case 'slashed-turn':
+      return `<dir type="smufl-ornamentTurnSlash" staff="${staff}" ${ref} place="above"><rend>\u00a0</rend></dir>`
+    case 'haydn':
+      return `<dir type="smufl-ornamentHaydn" staff="${staff}" ${ref} place="above"><rend>\u00a0</rend></dir>`
     default:
       return null
   }

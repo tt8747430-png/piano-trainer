@@ -476,6 +476,8 @@ const TYPED_ORNAMENTS: Readonly<Record<string, readonly EditorAction[]>> = {
   trillline: [{ type: 'line', line: 'trill-line' }],
   invmordent: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'lower-mordent' } }],
   invturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'inverted-turn' } }],
+  slashturn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'slashed-turn' } }],
+  haydn: [{ type: 'mark', mark: { kind: 'ornament', ornament: 'haydn' } }],
   arp: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: true } }],
   arpup: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'up' } }],
   arpdown: [{ type: 'mark', mark: { kind: 'arpeggio', arpeggio: 'down' } }],
