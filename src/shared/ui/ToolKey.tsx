@@ -38,7 +38,6 @@ export function ToolKey({
         render={
           <Button
             variant="outline"
-            aria-label={label}
             aria-pressed={pressed}
             aria-describedby={about}
             aria-disabled={off || undefined}
@@ -51,7 +50,10 @@ export function ToolKey({
           />
         }
       >
-        {children}
+        <span aria-hidden className="contents">
+          {children}
+        </span>
+        <span className="sr-only">{label}</span>
         {description ? (
           <span id={about} hidden>
             {description}
