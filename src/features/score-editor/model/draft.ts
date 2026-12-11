@@ -111,6 +111,7 @@ export interface Draft {
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
   readonly tempo: number
+  readonly tempoTo?: number
   readonly pattern: PatternId
   readonly sections: readonly DraftSection[]
   readonly staves: readonly DraftStaff[]
@@ -215,6 +216,7 @@ export function readDraft(music: PieceMusic): Draft {
     ...(music.tempoUnit ? { tempoUnit: music.tempoUnit } : {}),
     ...(music.tempoText ? { tempoText: music.tempoText } : {}),
     tempo: music.tempo,
+    ...(music.tempoTo ? { tempoTo: music.tempoTo } : {}),
     pattern: music.pattern,
     sections,
     staves: (music.staves ?? []).map(({ name, transposition }, place) => ({
@@ -291,6 +293,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
     ...(draft.tempoText ? { tempoText: draft.tempoText } : {}),
     tempo: draft.tempo,
+    ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
     pattern: draft.pattern,
     sections: draft.sections.map((section, s) => ({
       ...section.heading,

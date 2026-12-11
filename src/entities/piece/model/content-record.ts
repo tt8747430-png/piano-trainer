@@ -69,6 +69,7 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
     tempoUnit: _tempoUnit,
     tempoText: _tempoText,
     tempo: _tempo,
+    tempoTo: _tempoTo,
     pattern: _pattern,
     sections: _sections,
     staves: _staves,

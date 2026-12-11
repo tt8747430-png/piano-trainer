@@ -138,6 +138,7 @@ export interface ReadScore {
   readonly meter: Meter
   readonly timeSymbol?: true
   readonly tempo?: number
+  readonly tempoTo?: number
   readonly tempoUnit?: TempoUnit
   readonly parts: readonly ReadPart[]
   readonly staves: readonly ReadStaff[]
@@ -325,6 +326,21 @@ function tempoUnitOf(metronome: XmlElement): TempoUnit | undefined {
   return isTempoUnit(unit) ? unit : undefined
 }
 
+const PER_MINUTE_RANGE = /^\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*$/
+
+function perMinuteOf(metronome: XmlElement): { tempo: number; to?: number } | undefined {
+  const text = textAt(metronome, 'per-minute')?.trim() ?? ''
+  const range = PER_MINUTE_RANGE.exec(text)
+  if (range) {
+    const tempo = Number(range[1])
+    const to = Number(range[2])
+    if (tempo === 0) return undefined
+    return to > tempo ? { tempo, to } : { tempo }
+  }
+  const tempo = numberAt(metronome, 'per-minute')
+  return tempo && tempo > 0 ? { tempo } : undefined
+}
+
 const unitQuarters = (unit: TempoUnit) =>
   (4 / Number.parseInt(unit, 10)) * (unit.endsWith('.') ? 1.5 : 1)
 
@@ -398,8 +414,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const bars: { -readonly [K in keyof ReadBar]?: ReadBar[K] }[] = []
   let key: Key | undefined
   let modeless: number | undefined
-  let tempo: { tempo: number; unit?: TempoUnit } | undefined
-  let current: { tempo: number; unit?: TempoUnit } | undefined
+  let tempo: { tempo: number; to?: number; unit?: TempoUnit } | undefined
+  let current: { tempo: number; to?: number; unit?: TempoUnit } | undefined
   const firstKeyed = { done: false }
   const barAt = (index: number) => (bars[index] ??= {})
   let rounded = 0
@@ -807,15 +823,17 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
 }
 
 function tempoOf(
-  tempo: { tempo: number; unit?: TempoUnit } | undefined,
+  tempo: { tempo: number; to?: number; unit?: TempoUnit } | undefined,
   meter: Meter,
-): { tempo?: number; tempoUnit?: TempoUnit } {
+): { tempo?: number; tempoTo?: number; tempoUnit?: TempoUnit } {
   if (!tempo) return {}
   const beat: TempoUnit = isCompound(meter) ? '4.' : '4'
   const unit = tempo.unit ?? '4'
-  const beats = (tempo.tempo * unitQuarters(unit)) / unitQuarters(beat)
+  const inBeats = (mark: number) =>
+    Math.round(((mark * unitQuarters(unit)) / unitQuarters(beat)) * 100) / 100
   return {
-    tempo: Math.round(beats * 100) / 100,
+    tempo: inBeats(tempo.tempo),
+    ...(tempo.to === undefined ? {} : { tempoTo: inBeats(tempo.to) }),
     ...(tempo.unit && tempo.unit !== beat ? { tempoUnit: tempo.unit } : {}),
   }
 }
@@ -884,6 +902,7 @@ interface DirectionReader {
   readonly rehearsal: (text: string) => void
   readonly tempo: (tempo: {
     tempo: number
+    to?: number
     unit?: TempoUnit
     word?: TempoWord
     textOnly?: true
@@ -897,7 +916,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   const sound = childOf(direction, 'sound')
   let tempoRead = false
   let said: TempoWord | undefined
-  let pendingMetronome: { tempo: number; unit: TempoUnit } | undefined
+  let pendingMetronome: { tempo: number; to?: number; unit: TempoUnit } | undefined
   const namesTempo =
     sound?.attrs.tempo !== undefined ||
     childrenOf(direction, 'direction-type').some((type) => childOf(type, 'metronome'))
@@ -1025,10 +1044,10 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           break
         case 'metronome': {
           const unit = tempoUnitOf(child)
-          const perMinute = numberAt(child, 'per-minute')
+          const perMinute = perMinuteOf(child)
           if (unit && perMinute) {
             tempoRead = true
-            pendingMetronome = { tempo: perMinute, unit }
+            pendingMetronome = { ...perMinute, unit }
           }
           break
         }

@@ -12,6 +12,7 @@ import {
   TEMPO_UNITS,
   tempoMark,
   tempoOfMark,
+  tempoRange,
   tempoUnitsFor,
   unitNote,
   unitTicks,
@@ -212,6 +213,8 @@ describe('a tempo mark’s unit (ADR 0114)', () => {
     expect(tempoOfMark(93, '8', '4/4')).toBe(46.5)
     expect(tempoOfMark(60, '2', '2/2')).toBe(120)
     expect(tempoMark(tempoOfMark(93, '8', '4/4'), '8', '4/4')).toBe(93)
+    expect(tempoRange(46.5, 49.5, '8', '4/4')).toBe('93–99')
+    expect(tempoRange(120, undefined, '4', '4/4')).toBe('120')
   })
 
   it('prints a unit as its note, dotted where it is', () => {

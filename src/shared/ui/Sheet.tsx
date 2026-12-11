@@ -337,7 +337,7 @@ export function SheetContent({
       </DrawerHeader>
       <div
         className={cn(
-          'flex min-h-0 flex-1 flex-col gap-4 scroll-pt-9 group-data-[swipe-axis=x]/drawer-popup:gap-3 overflow-y-auto px-4 pt-1 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-10 *:shrink-0',
+          'flex min-h-0 flex-1 flex-col gap-4 scroll-pt-9 group-data-[swipe-axis=x]/drawer-popup:gap-3 -mt-0.5 overflow-y-auto px-4 pt-1.5 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-10 *:shrink-0',
           foot !== undefined && 'group-data-[swipe-axis=y]/drawer-popup:pb-4',
         )}
       >

@@ -64,6 +64,7 @@ export const SheetLabels = memo(function SheetLabels({
       meter={performance.meter}
       tempoUnit={performance.tempoUnit}
       tempoText={performance.tempoText}
+      tempoTo={performance.tempoTo}
       row={labelRow(chordNames, size)}
       size={labelScale(size)}
     />

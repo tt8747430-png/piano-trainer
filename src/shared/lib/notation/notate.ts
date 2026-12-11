@@ -426,6 +426,7 @@ export function notate(music: TimedMusic): Score {
     ...(music.plain ? { plain: true } : {}),
     ...(music.tempoUnit ? { tempoUnit: music.tempoUnit } : {}),
     ...(music.tempoText ? { tempoText: music.tempoText } : {}),
+    ...(music.tempoTo ? { tempoTo: music.tempoTo } : {}),
     staves: written,
     ...(shifts.some((shift) => shift !== 0)
       ? {

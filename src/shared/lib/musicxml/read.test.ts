@@ -167,6 +167,23 @@ describe('readMusicXml', () => {
     )
   })
 
+  it('reads another app’s tempo range, in its own note, as the song’s beats a minute', () => {
+    const opening = (perMinute: string) =>
+      readMusicXml(`<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time></attributes>
+    <direction placement="above"><direction-type><metronome><beat-unit>eighth</beat-unit><per-minute>${perMinute}</per-minute></metronome></direction-type></direction>
+    <note>${pitch('C', 5)}<duration>4</duration><voice>1</voice><type>whole</type><staff>1</staff></note>
+  </measure></part>
+</score-partwise>`)
+    expect(opening('160 – 176')).toMatchObject({ tempo: 80, tempoTo: 88, tempoUnit: '8' })
+    expect(opening('160-176')).toMatchObject({ tempo: 80, tempoTo: 88 })
+    expect(opening('176-160')).not.toHaveProperty('tempoTo')
+    expect(opening('160')).not.toHaveProperty('tempoTo')
+  })
+
   it('reads a tempo change, a swing mark, a Roman numeral and free text onto their notes', () => {
     const words = (text: string, placement = 'above') =>
       `<direction placement="${placement}"><direction-type><words>${text}</words></direction-type><staff>1</staff></direction>`

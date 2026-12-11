@@ -1341,7 +1341,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return commit(state, next)
     }
     case 'tempo': {
-      const marked = setTempoMark(draft, action.mark, action.unit, action.text)
+      const marked = setTempoMark(draft, action.mark, action.unit, action.text, action.to)
       const looked =
         action.look === undefined || action.look === (draft.layout?.tempoLook ?? 'mark')
           ? marked

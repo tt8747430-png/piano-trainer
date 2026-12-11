@@ -218,6 +218,7 @@ export function parseChart(piece: ChartPiece): Chart {
     ...(piece.timeSymbol ? { timeSymbol: true } : {}),
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),
+    ...(piece.tempoTo ? { tempoTo: piece.tempoTo } : {}),
     sections: sections.map((section) => ({
       ...(section.key ? { key: section.key } : {}),
       ...(section.meter ? { meter: section.meter } : {}),

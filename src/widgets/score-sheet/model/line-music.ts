@@ -274,6 +274,7 @@ export function lineMusic(
     meter: draft.meter,
     ...(draft.timeSymbol ? { timeSymbol: true } : {}),
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
+    ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
     bars,
     notes,
     ...(ossia.length > 0 ? { ossia } : {}),

@@ -565,11 +565,14 @@ class PartWriter {
     if (measure.tempo !== undefined) {
       const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
       const mark = tempoMark(measure.tempo, unit, this.score.meter)
+      const upTo = this.score.tempoTo
+      const perMinute =
+        upTo === undefined ? `${mark}` : `${mark}-${tempoMark(upTo, unit, this.score.meter)}`
       const quarters = (measure.tempo * TICKS_PER_BEAT) / this.divisions
       out.push(
         direction(
           'above',
-          tag('metronome', {}, beatUnitXml(unit), text('per-minute', mark)),
+          tag('metronome', {}, beatUnitXml(unit), text('per-minute', perMinute)),
           tag('sound', { tempo: round(quarters) }),
         ),
       )

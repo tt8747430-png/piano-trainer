@@ -162,6 +162,11 @@ describe('scoreToMei', () => {
     expect(said).toMatch(/<tempo [^>]*><rend fontweight="bold">Allegro<\/rend> \S+ = 84<\/tempo>/u)
   })
 
+  it('prints a tempo range with an en dash, its metronome the lower value', () => {
+    const range = scoreToMei(notate(music([n(61, note('D', -1), 'rh', 0, B)], { tempoTo: 92 })))
+    expect(range).toMatch(/<tempo [^>]*mm="84" mm\.unit="4" place="above">\S+ = 84–92<\/tempo>/u)
+  })
+
   it('breaks a page’s systems every so many bars (A40, Measures per system)', () => {
     const four = notate(
       music([n(61, note('D', -1), 'rh', 0, B)], {

@@ -95,6 +95,7 @@ interface PieceCommon extends EntryCommon {
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
   readonly tempo: number
+  readonly tempoTo?: number
   readonly pattern: PatternId
   readonly recording?: Recording
 }

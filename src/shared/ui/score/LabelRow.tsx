@@ -3,7 +3,7 @@ import { PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
 import {
   beatUnit,
   printedParts,
-  tempoMark,
+  tempoRange,
   unitNote,
   type Meter,
   type TempoUnit,
@@ -49,6 +49,7 @@ function partsOf(
     meter,
     tempoUnit,
     tempoText,
+    tempoTo,
     look,
     print,
   }: {
@@ -56,12 +57,14 @@ function partsOf(
     meter: Meter
     tempoUnit: TempoUnit | undefined
     tempoText: string | undefined
+    tempoTo: number | undefined
     look: 'mark' | 'approx' | 'words'
     print: PrintLabel
   },
 ): { readonly key: string; readonly node: ReactNode }[] {
   const { number, section, tempo } = label
   const name = section === undefined ? '' : (headings[section] ?? '')
+  const unit = tempoUnit ?? beatUnit(meter)
   return [
     ...(number === undefined ? [] : [{ key: 'number', node: <span aria-hidden>{number}</span> }]),
     ...(section === undefined
@@ -85,9 +88,8 @@ function partsOf(
                 ) : (
                   <>
                     {look === 'approx' ? 'c. ' : ''}
-                    <span className="font-music">
-                      {unitNote(tempoUnit ?? beatUnit(meter))}
-                    </span> = {tempoMark(tempo, tempoUnit ?? beatUnit(meter), meter)}
+                    <span className="font-music">{unitNote(unit)}</span> ={' '}
+                    {tempoRange(tempo, tempoTo, unit, meter)}
                   </>
                 )}
               </span>,
@@ -110,6 +112,7 @@ export function LabelRow({
   meter,
   tempoUnit,
   tempoText,
+  tempoTo,
   row,
   size = 1,
   printed = plain,
@@ -124,6 +127,7 @@ export function LabelRow({
   meter: Meter
   tempoUnit?: TempoUnit | undefined
   tempoText?: string | undefined
+  tempoTo?: number | undefined
   row: number
   size?: number
   printed?: PrintLabel
@@ -148,7 +152,7 @@ export function LabelRow({
   const said = layout.measures.map((measure, index) => {
     const label = labels[index]
     const parts = label
-      ? partsOf(label, { headings, meter, tempoUnit, tempoText, look, print: printed })
+      ? partsOf(label, { headings, meter, tempoUnit, tempoText, tempoTo, look, print: printed })
       : []
     return { measure, parts }
   })

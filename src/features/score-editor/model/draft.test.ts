@@ -148,6 +148,13 @@ describe('the draft', () => {
     expect(writeDraft(cut)).toMatchObject({ meter: '2/2', timeSymbol: true })
   })
 
+  it('reads and saves the opening tempo’s range', () => {
+    const range = readDraft({ ...WRITTEN, tempoTo: 132 })
+    expect(range).toMatchObject({ tempo: 90, tempoTo: 132 })
+    expect(musicToSave(range)).toMatchObject({ tempo: 90, tempoTo: 132 })
+    expect(musicToSave(readDraft(WRITTEN))).not.toHaveProperty('tempoTo')
+  })
+
   it('carries no section’s own pattern: the song’s form alone (ADR 0114)', () => {
     const { hands: _hands, staves: _staves, ...plain } = WRITTEN
     const patterned: PieceMusic = {

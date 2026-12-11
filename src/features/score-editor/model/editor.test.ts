@@ -1071,6 +1071,16 @@ describe('the editor', () => {
     expect(state.draft).toMatchObject({ tempo: 120 })
   })
 
+  it('sets the opening tempo as a range, Undo taking it back', () => {
+    const start = initialEditor(draftOf())
+    const range = run(start, { type: 'tempo', mark: 120, unit: '4', to: 132 })
+    expect(range.draft).toMatchObject({ tempo: 120, tempoTo: 132 })
+    expect(run(range, { type: 'tempo', mark: 120, unit: '4', to: null }).draft).not.toHaveProperty(
+      'tempoTo',
+    )
+    expect(run(range, { type: 'undo' }).draft).toEqual(start.draft)
+  })
+
   it('transposes the music, Undo taking it back (ADR 0115)', () => {
     const start = initialEditor(draftOf())
     const moved = run(start, {

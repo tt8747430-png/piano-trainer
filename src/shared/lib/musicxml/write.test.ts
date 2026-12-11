@@ -52,3 +52,22 @@ describe('scoreToMusicXml’s time signatures (R31-E)', () => {
     }
   })
 })
+
+describe('scoreToMusicXml’s opening tempo', () => {
+  const opening = (music: TimedMusic): TimedMusic => ({
+    ...music,
+    bars: music.bars.map((bar, index) => (index === 0 ? { ...bar, tempo: 120 } : bar)),
+  })
+
+  it('writes a tempo range as its per-minute text, read back as the same range', () => {
+    const xml = scoreToMusicXml(notate({ ...opening(twoBars('4/4')), tempoTo: 132 }))
+    expect(xml).toContain('<per-minute>120-132</per-minute>')
+    expect(readMusicXml(xml)).toMatchObject({ tempo: 120, tempoTo: 132 })
+  })
+
+  it('writes a single tempo as one number, read back with no range', () => {
+    const xml = scoreToMusicXml(notate(opening(twoBars('4/4'))))
+    expect(xml).toContain('<per-minute>120</per-minute>')
+    expect(readMusicXml(xml)).not.toHaveProperty('tempoTo')
+  })
+})

@@ -28,6 +28,7 @@ export {
   isTempoUnit,
   TEMPO_UNITS,
   tempoMark,
+  tempoRange,
   tempoNote,
   tempoOfMark,
   tempoUnitsFor,

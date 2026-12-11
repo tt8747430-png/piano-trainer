@@ -406,6 +406,7 @@ export type EditorAction =
       readonly mark: number
       readonly unit: TempoUnit
       readonly text?: string | null
+      readonly to?: number | null
       readonly look?: TempoLook
     }
   | {

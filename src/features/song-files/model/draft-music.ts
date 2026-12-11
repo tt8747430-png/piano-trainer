@@ -66,6 +66,7 @@ export function draftMusic(draft: Draft): TimedMusic {
     meter: draft.meter,
     ...(draft.timeSymbol ? { timeSymbol: true } : {}),
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
+    ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
     bars,
     notes,
     ...ossiaOf(draft),

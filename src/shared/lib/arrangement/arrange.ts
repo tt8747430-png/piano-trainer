@@ -716,6 +716,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     ...(chart.timeSymbol ? { timeSymbol: true } : {}),
     ...(chart.tempoUnit ? { tempoUnit: chart.tempoUnit } : {}),
     ...(chart.tempoText ? { tempoText: chart.tempoText } : {}),
+    ...(chart.tempoTo ? { tempoTo: chart.tempoTo } : {}),
     totalTicks: layout.totalTicks,
     ...(staves.length > 0 ? { staves: (options.staves ?? []).map(({ clef }) => ({ clef })) } : {}),
     ...(timing.length > 0 ? { timing } : {}),

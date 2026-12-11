@@ -27,6 +27,7 @@ import {
   beatUnit,
   CLEF_FORMS,
   tempoMark,
+  tempoRange,
   SWING_TEXT,
   printedParts,
   rehearsalLetters,
@@ -665,10 +666,11 @@ class Writer {
     if (measure.tempo !== undefined) {
       const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
       const mark = tempoMark(measure.tempo, unit, this.score.meter)
+      const said = tempoRange(measure.tempo, this.score.tempoTo, unit, this.score.meter)
       const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
       const value = unit.replace('.', '')
       controls.push(
-        `<tempo staff="${top}" tstamp="1" mm="${mark}" mm.unit="${value}"${dots} place="above">${words(this.score.tempoText)}${unitNote(unit)} = ${mark}</tempo>`,
+        `<tempo staff="${top}" tstamp="1" mm="${mark}" mm.unit="${value}"${dots} place="above">${words(this.score.tempoText)}${unitNote(unit)} = ${said}</tempo>`,
       )
     }
     const letter = this.rehearsals.get(index)

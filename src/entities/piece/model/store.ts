@@ -51,7 +51,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 17
+export const PIECES_VERSION = 18
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -78,6 +78,7 @@ const INITIAL: PiecesState = {
 
 export const PIECES_STEPS = {
   16: (saved: unknown) => saved,
+  17: (saved: unknown) => saved,
 } as const
 
 export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
@@ -223,6 +224,7 @@ export function musicOfSaved(saved: unknown): PieceMusic | null {
       ? { tempoText: saved.tempoText.trim().slice(0, 40) }
       : {}),
     tempo,
+    ...(isTempo(saved.tempoTo) && saved.tempoTo > tempo ? { tempoTo: saved.tempoTo } : {}),
     pattern,
     sections: read,
     ...(single.length > 0 ? { staves: single } : {}),

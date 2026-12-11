@@ -1,4 +1,4 @@
-import { keyText, PIECE_TEMPO, type KeyText } from '@/entities/piece'
+import { keyText, PIECE_TEMPO, tempoUpTo, type KeyText } from '@/entities/piece'
 import { transposeChord, transposeNotes } from '@/shared/lib/arrangement'
 import {
   beatUnit,
@@ -90,9 +90,14 @@ export function transpose(draft: Draft, semitones: number, applies: TransposeApp
   }
 }
 
+function withTempo(draft: Draft, tempo: number, tempoTo: number | undefined): Draft {
+  const { tempoTo: _was, ...rest } = draft
+  return { ...rest, tempo, ...(tempoTo === undefined ? {} : { tempoTo }) }
+}
+
 export function setTempo(draft: Draft, tempo: number): Draft {
   const kept = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, Math.round(tempo)))
-  return kept === draft.tempo ? draft : { ...draft, tempo: kept }
+  return kept === draft.tempo ? draft : withTempo(draft, kept, tempoUpTo(kept, draft.tempoTo))
 }
 
 export function setTempoMark(
@@ -100,18 +105,27 @@ export function setTempoMark(
   mark: number,
   unit: TempoUnit,
   text?: string | null,
+  to?: number | null,
 ): Draft {
   const beats = Math.round(tempoOfMark(mark, unit, draft.meter) * TICKS_PER_BEAT) / TICKS_PER_BEAT
   const tempo = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, beats))
   const { tempoUnit: _was, tempoText: _said, ...rest } = draft
   const words = text === undefined ? draft.tempoText : (text?.trim().slice(0, 40) ?? '')
-  const next: Draft = {
-    ...rest,
+  const upTo = tempoUpTo(
     tempo,
-    ...(unit === beatUnit(draft.meter) ? {} : { tempoUnit: unit }),
-    ...(words ? { tempoText: words } : {}),
-  }
+    to === undefined ? draft.tempoTo : to === null ? null : tempoOfMark(to, unit, draft.meter),
+  )
+  const next: Draft = withTempo(
+    {
+      ...rest,
+      ...(unit === beatUnit(draft.meter) ? {} : { tempoUnit: unit }),
+      ...(words ? { tempoText: words } : {}),
+    },
+    tempo,
+    upTo,
+  )
   return next.tempo === draft.tempo &&
+    next.tempoTo === draft.tempoTo &&
     next.tempoUnit === draft.tempoUnit &&
     next.tempoText === draft.tempoText
     ? draft

@@ -1366,6 +1366,16 @@ carries version 16 forward unchanged. It is drawn as its fraction just before th
 "½ Ped." (a `<dir>` offset `ho="-4" vo="-4"`, since Verovio 6.4 draws no level on `<pedal>` and ignores `vgrp` there).
 It does not change playback, which holds or lifts the pedal: the engine has no partial damping.
 
+### Tempo range, Dorico's "♩ = 120–132" (built 2026-12-11)
+
+Dorico's metronome mark may be a range. The song's opening tempo takes an optional upper value, `tempoTo`, in the
+song's beats a minute beside `tempo`; the store reads it only on a whole tick's part of a beat, above `tempo` and within
+`PIECE_TEMPO` (`tempoUpTo`), so the songs store went to version 18 with a step that carries version 17 forward
+unchanged. The song's tempo popover has Up to under BPM: Add a range sets it twelve above, a stepper (`MarkStepper`, the
+BPM row's own) moves it, × takes it off; it stays at least one above BPM. A tempo set elsewhere at or above it takes it off. It is drawn `♩ = 120–132`
+with an en dash (`tempoRange`), in the MEI `<tempo>` (its `mm` the lower value), the line labels and the song's facts.
+MusicXML writes `<per-minute>120-132</per-minute>` and reads a hyphen or en dash range back. Playback stays at `tempo`.
+
 ### Snap to the grid, Dorico's Requantize (built 2026-12-11)
 
 `dorico/score-editing/NOTE_INPUT.md` §7, Requantize: the menu's Rhythm › Snap to the grid moves the chosen notes'

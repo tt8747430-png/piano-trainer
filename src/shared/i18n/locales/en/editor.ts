@@ -464,6 +464,9 @@ export const editor = {
     delete: 'Delete',
     change: 'Tempo change',
     shown: 'Shown as',
+    upTo: 'Up to',
+    addRange: 'Add a range',
+    clearRange: 'Remove the range',
     mark: '♩ = {{bpm}}',
     units: {
       '2': 'Half note',

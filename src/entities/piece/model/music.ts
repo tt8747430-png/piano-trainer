@@ -27,6 +27,7 @@ export type PieceMusic = Pick<
   | 'tempoUnit'
   | 'tempoText'
   | 'tempo'
+  | 'tempoTo'
   | 'pattern'
   | 'sections'
   | 'staves'
@@ -54,6 +55,7 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),
     tempo: piece.tempo,
+    ...(piece.tempoTo ? { tempoTo: piece.tempoTo } : {}),
     pattern: piece.pattern,
     sections: piece.sections,
     ...staves,
@@ -128,6 +130,7 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.tempoUnit === b.tempoUnit &&
   a.tempoText === b.tempoText &&
   a.tempo === b.tempo &&
+  a.tempoTo === b.tempoTo &&
   a.pattern === b.pattern &&
   (a.staves?.length ?? 0) === (b.staves?.length ?? 0) &&
   (a.staves ?? []).every((staff, i) => {

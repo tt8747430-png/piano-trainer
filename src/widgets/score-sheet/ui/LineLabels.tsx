@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { PointerEvent } from 'react'
-import { beatUnit, tempoMark, unitNote } from '@/shared/lib/music'
+import { beatUnit, tempoRange, unitNote } from '@/shared/lib/music'
 import type { TimedMusic } from '@/shared/lib/notation'
 import { LabelRow, type BarLabel, type PrintLabel, type ScoreLayout } from '@/shared/ui/score'
 import type { EditPrinted } from '../model/printed'
@@ -73,7 +73,7 @@ export function LineLabels({
       )
     }
     const unit = music.tempoUnit ?? beatUnit(music.meter)
-    const mark = tempoMark(part.tempo, unit, music.meter)
+    const mark = tempoRange(part.tempo, music.tempoTo, unit, music.meter)
     const said =
       unit === beatUnit(music.meter)
         ? t('music:bpm', { tempo: mark })
@@ -103,6 +103,7 @@ export function LineLabels({
       meter={music.meter}
       tempoUnit={music.tempoUnit}
       tempoText={music.tempoText}
+      tempoTo={music.tempoTo}
       row={row}
       size={size}
       printed={printed}

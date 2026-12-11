@@ -98,6 +98,7 @@ export {
   isOwnSongId,
   ownSongId,
   PIECE_TEMPO,
+  tempoUpTo,
   songTitle,
   TITLE_MAX,
   type OwnSong,

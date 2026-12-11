@@ -56,6 +56,7 @@ export interface TimedMusic {
   readonly plain?: true
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
+  readonly tempoTo?: number
   readonly bars: readonly (BarMarks & {
     readonly tempo?: number
     readonly startTick: Tick
@@ -166,6 +167,7 @@ export interface Score {
   readonly plain?: true
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
+  readonly tempoTo?: number
   readonly staves: readonly StaffId[]
   readonly transposed?: Readonly<Partial<Record<SingleStaff, number>>>
   readonly measures: readonly Measure[]

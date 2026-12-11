@@ -59,6 +59,19 @@ describe('the song’s settings', () => {
     expect(setTempoMark(allegro, 120, '4').tempoText).toBe('Allegro')
     expect(setTempoMark(allegro, 120, '4', null)).not.toHaveProperty('tempoText')
   })
+
+  it('sets a tempo range’s upper value in the mark’s note, kept above the tempo until cleared', () => {
+    const range = setTempoMark(draft, 120, '4', null, 132)
+    expect(range).toMatchObject({ tempo: 120, tempoTo: 132 })
+    expect(setTempoMark(range, 120, '4')).toBe(range)
+    expect(setTempoMark(range, 112, '4').tempoTo).toBe(132)
+    expect(setTempoMark(range, 140, '4')).not.toHaveProperty('tempoTo')
+    expect(setTempoMark(range, 120, '4', null, null)).not.toHaveProperty('tempoTo')
+    expect(setTempoMark(draft, 120, '4', null, 120)).not.toHaveProperty('tempoTo')
+    expect(setTempoMark(draft, 93, '8', null, 99)).toMatchObject({ tempo: 46.5, tempoTo: 49.5 })
+    expect(setTempo(range, 140)).not.toHaveProperty('tempoTo')
+    expect(setTempo(range, 100).tempoTo).toBe(132)
+  })
 })
 
 describe('transpose (ADR 0115)', () => {

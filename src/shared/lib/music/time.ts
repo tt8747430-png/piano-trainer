@@ -201,6 +201,16 @@ export function unitTicks(unit: TempoUnit, meter: Meter): Tick {
 export const tempoMark = (tempo: number, unit: TempoUnit, meter: Meter): number =>
   Math.round((tempo * TICKS_PER_BEAT) / unitTicks(unit, meter))
 
+export const tempoRange = (
+  tempo: number,
+  to: number | undefined,
+  unit: TempoUnit,
+  meter: Meter,
+): string =>
+  to === undefined
+    ? `${tempoMark(tempo, unit, meter)}`
+    : `${tempoMark(tempo, unit, meter)}–${tempoMark(to, unit, meter)}`
+
 export const tempoOfMark = (mark: number, unit: TempoUnit, meter: Meter): number =>
   (mark * unitTicks(unit, meter)) / TICKS_PER_BEAT
 

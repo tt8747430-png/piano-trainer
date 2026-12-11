@@ -474,6 +474,9 @@ export const editor: LocaleResources['editor'] = {
     delete: 'Удалить',
     shown: 'Показывать',
     change: 'Смена темпа',
+    upTo: 'До',
+    addRange: 'Добавить диапазон',
+    clearRange: 'Убрать диапазон',
     mark: '♩ = {{bpm}}',
     units: {
       '2': 'Половинная',

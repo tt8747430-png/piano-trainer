@@ -1,5 +1,5 @@
 import type { PatternId } from '@/entities/pattern'
-import { keyText, PIECE_TEMPO, type LyricsStaff } from '@/entities/piece'
+import { keyText, PIECE_TEMPO, tempoUpTo, type LyricsStaff } from '@/entities/piece'
 import type {
   Draft,
   DraftBar,
@@ -270,12 +270,15 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const tempo = score.tempo ?? NEW_SONG_TEMPO
   const kept = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, tempo))
   if (kept !== tempo) leave('tempo')
+  const opening = Math.round(kept * TICKS_PER_BEAT) / TICKS_PER_BEAT
+  const tempoTo = tempoUpTo(opening, score.tempoTo)
   const draft: Draft = {
     key: score.key,
     meter: score.meter,
     ...(score.timeSymbol ? { timeSymbol: true } : {}),
     ...(score.tempoUnit ? { tempoUnit: score.tempoUnit } : {}),
-    tempo: Math.round(kept * TICKS_PER_BEAT) / TICKS_PER_BEAT,
+    tempo: opening,
+    ...(tempoTo === undefined ? {} : { tempoTo }),
     pattern,
     sections,
     staves,

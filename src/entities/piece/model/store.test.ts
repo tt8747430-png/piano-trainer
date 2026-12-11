@@ -123,6 +123,13 @@ describe('createPiecesStore', () => {
     expect(restored({ versions: { bz1: { ...MUSIC, tempo: 46.51 } } }).versions).toEqual({})
   })
 
+  it('keeps a tempo range’s upper value only above the tempo and within the tempo’s limits', () => {
+    const read = (tempoTo: unknown) => restored({ versions: { bz1: { ...MUSIC, tempoTo } } })
+    expect(read(64).versions.bz1).toMatchObject({ tempo: 56, tempoTo: 64 })
+    for (const wrong of [56, 40, 301, Number.NaN, '64', 64.01])
+      expect(read(wrong).versions.bz1).not.toHaveProperty('tempoTo')
+  })
+
   it('keeps a section’s own key, and drops one no signature writes', () => {
     const changing = {
       ...MUSIC,
