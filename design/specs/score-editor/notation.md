@@ -1552,3 +1552,6 @@ in the Ornaments palette; typed `longmordent`. MEI `mordent form="upper" long="t
 MusicXML `<inverted-mordent long="yes"/>` both ways, saved `longmord`; it plays main, upper, main, upper, main in
 32nds. The slashed turn, Haydn's ornament and the slide wait: Verovio 6.4 ignores `turn@slash`, and an
 `<ornam><symbol glyph.name>` comes out as a Leipzig text glyph, not a drawn path (checked from node).
+
+A note's length is named by a plain or dotted value before any tuplet: a dotted half in 12/8 read as "whole
+quadruplet" (the whole's tuplets were tried before the half's dot). Found on the laptop walk, 2026-12-11.

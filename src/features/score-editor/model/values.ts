@@ -57,6 +57,8 @@ export function valueOf(ticks: number, meter: Meter): ChosenValue | null {
       const chosen = { value, dots }
       if (ticksOf(chosen, meter) === ticks) return chosen
     }
+  }
+  for (const value of NOTE_VALUES) {
     for (const tuplet of tuplets) {
       const chosen = { value, dots: 0 as const, tuplet }
       if (ticksOf(chosen, meter) === ticks) return chosen
