@@ -39,7 +39,14 @@ export {
 } from './model/draft'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
 export { GRID_STEPS, GRID_VALUES } from './model/grid'
-export { chosenBars, linesScope, MOST_BARS } from './model/form-edits'
+export {
+  chosenBars,
+  linesScope,
+  MOST_BARS,
+  chordToLook,
+  chordToRename,
+  chordToRespell,
+} from './model/form-edits'
 export {
   barLength,
   draftPickup,
@@ -103,7 +110,6 @@ export {
   type Dots,
 } from './model/values'
 export { chosenNotes, fingeredAt, shownValue, spellNotes } from './model/chosen'
-export { chordToLook, chordToRename, chordToRespell } from './model/form-edits'
 export {
   canMergePedalLines,
   hasMark,

@@ -1,6 +1,5 @@
 export { PrintedScore } from './ui/PrintedScore'
-export { SheetMusic } from './ui/SheetMusic'
-export type { SheetViewChoice } from './ui/SheetMusic'
+export { SheetMusic, type SheetViewChoice } from './ui/SheetMusic'
 export { HistoryPill } from './ui/SongHistory'
 export { useSongHistory, type SongHistory } from './ui/use-song-history'
 export { ScoreSheet } from './ui/ScoreSheet'

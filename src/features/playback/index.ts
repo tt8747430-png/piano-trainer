@@ -5,7 +5,7 @@ export {
   type PracticeEvent,
   type PracticeState,
 } from './practice-machine'
-export { SONG_VERSIONS, type SongVersion } from './choice'
+export { SONG_VERSIONS, type SongVersion, type PracticeChoice } from './choice'
 export { PRACTICE_MODES, waitsForNotes, type PracticeMode } from './practice-mode'
 export { usePractice, type Practice } from './use-practice'
 export { FULL_MIX, partGain, type Mix, type MixPart } from './mix'
@@ -59,7 +59,6 @@ export {
 export { useBeat } from './use-beat'
 
 export { arrangePiece, defaultPattern, isSingleStaff, ownChoice, simplifies } from './arrange-piece'
-export type { PracticeChoice } from './choice'
 export { diagramMarks, keysRange, pedalKeys, playerRange, practiceMarks, songRange } from './marks'
 export { spellPitchClass } from './note-names'
 export { arrangeWalk, WALK, type WalkChoice } from './walk'
