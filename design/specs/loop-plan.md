@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: [dorico-waits] waits on the owner; editor both-size polish
-- Reached: [dorico] done and moved; waits split out
+- Item: editor both-size walk and code cleanup (queue waits on the owner)
+- Reached: lint at 0 warnings (was 25); full test and build running
 
 ## The owner's asks, verbatim (open)
 
