@@ -18,7 +18,7 @@ import { useTranslation } from 'react-i18next'
 import { useMidiSummary } from '@/features/connect-midi'
 import {
   BackButton,
-  PHONE_MENU_RULE,
+  PhoneMenuRule,
   PhoneMenuButton,
   PhoneMenuRow,
   Sheet,
@@ -126,7 +126,7 @@ export function PhoneMenu({
               ].map((group, at) =>
                 group.length === 0 ? null : (
                   <div key={at} className="contents">
-                    {PHONE_MENU_RULE}
+                    <PhoneMenuRule />
                     <div className="flex flex-col">
                       {group.map((act) => (
                         <PhoneMenuRow

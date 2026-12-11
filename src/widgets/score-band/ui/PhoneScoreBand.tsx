@@ -20,7 +20,7 @@ import {
   GroupRows,
   GroupSegmented,
   KeysIcon,
-  PHONE_MENU_RULE,
+  PhoneMenuRule,
   PhoneBand,
   PhoneBandButton,
   PhoneMenuButton,
@@ -348,7 +348,7 @@ export function PhoneScoreBand({
             {songRows.map(row)}
             {moreRows.map(row)}
           </div>
-          {PHONE_MENU_RULE}
+          <PhoneMenuRule />
           <div className="flex flex-col">
             {fileActs.map((act) => (
               <PhoneMenuRow
@@ -368,7 +368,7 @@ export function PhoneScoreBand({
             .filter((group) => group.length > 0)
             .map((group) => (
               <Fragment key={group[0]?.key}>
-                {PHONE_MENU_RULE}
+                <PhoneMenuRule />
                 <div className="flex flex-col">{group.map(row)}</div>
               </Fragment>
             ))}

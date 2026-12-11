@@ -93,8 +93,8 @@ export {
   GroupRows,
   GroupSegmented,
   GroupSwitch,
-  useRowSurface,
 } from './GroupRows'
+export { useRowSurface } from './row-surface'
 export { HandsPicture, HandsSegmented } from './HandsSegmented'
 export { KeyPicker } from './pickers/KeyPicker'
 export { KeysChecklist } from './pickers/KeysChecklist'
@@ -237,7 +237,7 @@ export { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './P
 export { PageSection, PhonePage } from './PhonePage'
 export { FormDialog } from './FormDialog'
 export { CheckedRows } from './CheckedRows'
-export { PHONE_MENU_RULE, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'
+export { PhoneMenuRule, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'
 export { DialogField } from './DialogField'
 export { ActSearch, type SearchedAct } from './ActSearch'
 export { Rail, RailButton, RailPanel } from './Rail'

@@ -58,9 +58,9 @@ export function PhonePageLinks({ label, children }: { label: string; children: R
   )
 }
 
-export const PHONE_MENU_RULE = (
-  <div role="separator" className="mx-3 my-1 h-px shrink-0 bg-border" />
-)
+export function PhoneMenuRule() {
+  return <div role="separator" className="mx-3 my-1 h-px shrink-0 bg-border" />
+}
 
 export function PhoneMenuPanel({
   open,

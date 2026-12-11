@@ -1,6 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { createContext, use, type ComponentProps, type ReactNode } from 'react'
+import { use, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { InfoTip } from './InfoTip'
 import { Listbox } from './Listbox'
@@ -9,20 +9,13 @@ import { ROW_ROOM } from './row-class'
 import type { OptionValue } from './option'
 import { Segmented } from './Segmented'
 import { SwitchRow } from './SwitchRow'
+import { Surface, type RowSurface } from './row-surface'
 
 const ROW = `${ROW_ROOM} w-full text-base`
 
 const BAND_ROW = 'flex min-h-11 w-full items-center gap-3 ps-3 pe-2 text-[0.9375rem]'
 
-type RowSurface = 'fill' | 'sheet' | 'panel' | 'band'
-
-const Surface = createContext<RowSurface>('fill')
-
 const COMPACT: readonly RowSurface[] = ['panel', 'band']
-
-export function useRowSurface(): RowSurface {
-  return use(Surface)
-}
 
 function useRow() {
   return COMPACT.includes(use(Surface)) ? BAND_ROW : ROW
