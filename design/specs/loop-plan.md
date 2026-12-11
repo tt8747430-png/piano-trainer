@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: editor both-size walk and code cleanup (queue waits on the owner)
-- Reached: axe sweep clean on 15 places, both sizes; transport click-through and phone overflow fixed; Scales rings; e2e 24/24
+- Reached: e2e 30/30 (Chords, Scales, Streak added); kit floating pieces speak names as text; full test, lint, build running
 
 ## The owner's asks, verbatim (open)
 
