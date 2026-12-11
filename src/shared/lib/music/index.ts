@@ -323,6 +323,7 @@ export { availableTensions, TENSION_CHORDS, withColour, type TensionChord } from
 export { chordSkill, isSkillId, scaleSkill, skillOf, type SkillId } from './skill'
 export { CIRCLE_OF_FIFTHS, circleKey, sameKey, type CircleRing } from './circle'
 export { keysHolding, type KeyHolding } from './keys-holding'
+export { scalesHolding, type ScaleHolding } from './scales-holding'
 export { keysOfChords, readInKey, type ChordReading, type KeyReading } from './key-of-chords'
 export { keyOfNotes } from './key-of-notes'
 export { findNumerals, numeralReadings, standsFor, type FoundSpan } from './numeral-find'

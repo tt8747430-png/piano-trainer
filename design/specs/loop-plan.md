@@ -126,9 +126,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Queue (open)
 
 - [ ] Research folder, what is still unbuilt (swept 2026-12-11 against `src/`; Search already runs every shortcut).
-      Small first: (a) stuck-note protection, notes held past a limit let go with a banner (`tiny-instrument` :26);
-      (b) a take's wrong notes filtered by least velocity and length (`sibelius` comparison :12); (c) a scale finder
-      beside the Chord finder (`suggester-2` :26); (d) quiz distractors, same root other quality, then same quality
+      Done: (a) stuck notes let go after a minute (cace9e464); (b) and (g) were found built (`quantise`'s least
+      length and velocity, `quantisePedal`); (c) the scale finder. Next: (d) quiz distractors, same root other quality, then same quality
       near root, never two with the same notes (`piano-companion` :64); (e) timing Easy · Normal · Strict, windows in
       ms (`scale-runner` :30); (f) a daily goal in minutes the streak counts (`tiny-instrument` :10); (g) a take's
       pedal to pedal marks on save (`sibelius` :13). Then: latency calibration by taps (`scale-runner` :36), weakness

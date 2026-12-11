@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { PinnedKeyboard, useFoldKeys } from '@/features/playback'
 import { useKeyName } from '@/shared/i18n'
 import { partsParams, useSetSearch } from '@/shared/lib'
-import { keyFromParam, keyParam, keysAround, noteParam } from '@/shared/lib/music'
+import { keyFromParam, keyParam, keysAround, noteParam, scalesHolding } from '@/shared/lib/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
 import {
@@ -35,6 +35,7 @@ import {
 import type { ChordFinderView } from '../model/chord-finder-view'
 import { useChordFinder } from '../model/use-chord-finder'
 import { ChordFinderSettings } from './ChordFinderSettings'
+import { FinderScales } from './FinderScales'
 
 const FINDER_KEYS = keysAround(60, [12, 12], [24, 24])
 
@@ -52,9 +53,11 @@ export function ChordFinderPage() {
   const playback = usePlayback<'chord'>()
   const keyName = useKeyName()
   const [keysOpen, setKeysOpen] = useState(false)
+  const [scalesOpen, setScalesOpen] = useState(false)
   const { keys, finding } = finder
   const reading = finding.kind === 'chord' ? readingAt(finding.readings, finder.reading) : undefined
   const holding = useKeysHolding(finder.inKeys ? reading : undefined)
+  const scales = finder.inKeys ? scalesHolding(keys) : []
   const numeral = useChordNumeral(reading, finder.musicKey)
   const opensInChords = reading !== undefined && (!reading.bass || reading.inversion !== undefined)
   const play = () => playback.toggle('chord', () => chordSounds(keys, { arpeggio: false }))
@@ -68,7 +71,10 @@ export function ChordFinderPage() {
       chosen={{ keys, at: finder.reading }}
     />
   ) : null
-  const rows = (finding.kind === 'chord' && finding.readings.length > 1) || holding.length > 0
+  const rows =
+    (finding.kind === 'chord' && finding.readings.length > 1) ||
+    holding.length > 0 ||
+    scales.length > 0
   return (
     <ToolPage
       title={t('practice:pages.chordFinder')}
@@ -152,6 +158,13 @@ export function ChordFinderPage() {
                 onClick={() => setKeysOpen(true)}
               />
             ) : null}
+            {scales.length > 0 ? (
+              <GroupLink
+                label={t('practice:chordFinder.inScales')}
+                value={t('practice:chordFinder.scaleCount', { count: scales.length })}
+                onClick={() => setScalesOpen(true)}
+              />
+            ) : null}
           </GroupRows>
         ) : null
       }
@@ -198,6 +211,11 @@ export function ChordFinderPage() {
           </SheetContent>
         </Sheet>
       ) : null}
+      <Sheet at={{}} open={scalesOpen} onOpenChange={setScalesOpen}>
+        <SheetContent title={t('practice:chordFinder.inScales')}>
+          <FinderScales scales={scales} />
+        </SheetContent>
+      </Sheet>
     </ToolPage>
   )
 }

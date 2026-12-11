@@ -366,6 +366,9 @@ export const practice = {
     no11th: 'No 11th',
     open: 'Open in Chords',
     inKeys: 'In these keys',
+    inScales: 'In these scales',
+    scaleCount_one: '{{count}} scale',
+    scaleCount_other: '{{count}} scales',
     clear: 'Clear the keys',
     clearShort: 'Clear',
     openShort: 'Chords',
@@ -389,7 +392,7 @@ export const practice = {
     remember: 'Remember the chords played',
     rememberDetail:
       'The staff keeps the last {{count}} chords you played, on this device, until you clear them.',
-    inKeysShown: 'Keys that contain the chord',
+    inKeysShown: 'Keys and scales that contain the notes',
     scaleShown: 'Key’s scale on the keyboard',
     scaleShownDetail:
       'Marks the key’s scale on every octave of the keyboard, each key with its note.',
