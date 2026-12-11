@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: colour override built; next: Link elements (§3) or Dorico Engrave-mode items
+- Reached: both-staves input built; gap list left: group dynamics, voices 3-4 (data), voice colours (setting)
 
 ## The owner's asks, verbatim (open)
 
