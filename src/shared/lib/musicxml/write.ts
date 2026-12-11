@@ -768,7 +768,9 @@ class PartWriter {
           : '',
         marks?.laissezVibrer && !written.tie ? tag('tied', { type: 'let-ring' }) : '',
         first ? this.slurs(marks, staff, number) : '',
-        first && tuplet ? tag('tuplet', { type: tuplet, ...tupletShown(this.options.style) }) : '',
+        first && tuplet
+          ? tag('tuplet', { type: tuplet, ...tupletShown(this.options.style, marks) })
+          : '',
         first ? this.glissando(marks, staff, number) : '',
         first ? this.ornaments(marks, staff) : '',
         technicalXml(written.finger, first ? marks : undefined),
@@ -1114,9 +1116,9 @@ const round = (value: number) => Math.round(value * 100) / 100
 
 const staffXml = (number: number | undefined) => (number === undefined ? '' : text('staff', number))
 
-function tupletShown(style: NotationStyle | undefined): Record<string, string> {
-  const number = style?.tupletNumber ?? 'number'
-  const bracket = style?.tupletBracket ?? 'auto'
+function tupletShown(style: NotationStyle | undefined, own?: NoteMarks): Record<string, string> {
+  const number = own?.tupletNoNumber ? 'none' : (style?.tupletNumber ?? 'number')
+  const bracket = own?.tupletNoBracket ? 'never' : (style?.tupletBracket ?? 'auto')
   return {
     ...(bracket === 'auto' ? {} : { bracket: bracket === 'always' ? 'yes' : 'no' }),
     'show-number': number === 'ratio' ? 'both' : number === 'none' ? 'none' : 'actual',

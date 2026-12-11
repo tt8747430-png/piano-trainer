@@ -1526,3 +1526,6 @@ its start". Checked 2026-12-11: it draws both halves across a line break either 
 
 MusicXML reads a tempo change's word back: words beside a metronome give `tempoWord`; words with only a `<sound
 tempo>` give the word as text only (`tempoTextOnly`), as the writer writes them.
+
+MusicXML writes one tuplet's hidden number or bracket on its `<tuplet>` (`show-number="none"`, `bracket="no"`). An
+editorial dynamic's brackets have no MusicXML enclosure, so it is written as the plain dynamic.
