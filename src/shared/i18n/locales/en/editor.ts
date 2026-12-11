@@ -526,6 +526,11 @@ export const editor = {
     verse: 'Verse {{n}}',
     nextVerse: 'Next verse',
     translation: 'Translation',
+    wholeVerse: 'Verse {{n}}, whole',
+    wholeVerseHint:
+      'One word or syllable to a note: a hyphen joins syllables (Pă- ri- te), an underscore holds one over the next note (te_), a tilde skips a note (~).',
+    cancel: 'Cancel',
+    save: 'Save',
     previousVerse: 'Previous verse',
   },
   meaning: {

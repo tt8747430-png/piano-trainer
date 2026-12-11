@@ -128,8 +128,10 @@ export {
   sungAt,
   sungFrom,
   sungNear,
+  setVerseText,
   syllableAt,
   verseCount,
+  verseText,
 } from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
 export {

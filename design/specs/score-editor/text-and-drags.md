@@ -488,3 +488,10 @@ each verse's first syllable (MEI `<label>` in the `<verse>`); a song with one ve
 The lyrics field's Translation button (beside the verse steps, pressed while the verse is one) adds the verse to the
 layout's `translations` (verse numbers 1–6). MEI types each verse `verse-N`; the score's host carries
 `data-translated`, and `score.css` sets those verses italic, on the editor, the Player and print.
+
+### A whole verse typed or pasted at once (built 2026-12-11)
+
+`CONTEXT_MENUS_AND_INSPECTOR.md` §1.1, Edit line of lyrics: the lyrics field's "Verse n, whole" button opens a
+dialog with the verse as text, in the lyrics' own tokens (a hyphen joins syllables, an underscore holds one over the
+next note, a tilde skips a note), from the verse's first sung note. Save lays it on the tune's notes from there
+(`setVerseText`), one undo step; the textarea keeps to 40% of the window so the dialog's buttons stay on screen.

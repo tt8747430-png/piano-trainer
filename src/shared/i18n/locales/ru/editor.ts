@@ -536,6 +536,11 @@ export const editor: LocaleResources['editor'] = {
     verse: 'Куплет {{n}}',
     nextVerse: 'Следующий куплет',
     translation: 'Перевод',
+    wholeVerse: 'Куплет {{n}} целиком',
+    wholeVerseHint:
+      'Одно слово или слог на ноту: дефис соединяет слоги (Pă- ri- te), подчёркивание тянет слог на следующую ноту (te_), тильда пропускает ноту (~).',
+    cancel: 'Отмена',
+    save: 'Сохранить',
     previousVerse: 'Предыдущий куплет',
   },
   meaning: {

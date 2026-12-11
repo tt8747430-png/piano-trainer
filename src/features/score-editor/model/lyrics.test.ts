@@ -5,12 +5,14 @@ import { draftOf } from '../testing/test-draft'
 import { lyricsLayer, readDraft, tuneNotes, writeDraft } from './draft'
 import {
   setSyllable,
+  setVerseText,
   singsHere,
   sungAt,
   sungFrom,
   sungNear,
   syllableAt,
   verseCount,
+  verseText,
 } from './lyrics'
 
 const B = TICKS_PER_BEAT
@@ -99,6 +101,14 @@ describe('the words in the editor (ADR 0097)', () => {
     expect(verses(setSyllable(sung, 3 * B, 0, ''))).toEqual(['Si-_ lent'])
     expect(verses(setSyllable(sung, 3 * B, 0, '~'))).toEqual(['Si-_ lent'])
     expect(setSyllable(sung, 4 * B, 0, 'x')).toBe(sung)
+  })
+
+  it('write a whole verse as text from its first sung note, and read it back the same', () => {
+    expect(verseText(sung, 0)).toBe('Si-_ lent night,')
+    expect(verses(setVerseText(sung, 0, 'Ho- ly night'))).toEqual(['Ho- ly night'])
+    const later = setSyllable(setSyllable(sung, 2 * B, 1, 'Nacht'), 3 * B, 1, 'still')
+    expect(verseText(later, 1)).toBe('Nacht still')
+    expect(verses(setVerseText(later, 1, 'stil- le'))).toEqual(['Si-_ lent night,', '~ ~ stil- le'])
   })
 
   it('start a verse where none was, written with the music', () => {

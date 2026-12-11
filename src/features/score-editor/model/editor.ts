@@ -40,7 +40,7 @@ import { editedInVoice, exchangeVoices, swapHands } from './voices'
 import { positionsReset } from './reset-positions'
 import { editOssia } from './ossia'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
-import { movedSyllable, setSyllable, singsHere } from './lyrics'
+import { movedSyllable, setSyllable, setVerseText, singsHere } from './lyrics'
 import {
   clearArticulations,
   markNotes,
@@ -1200,6 +1200,10 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       if (joined !== draft) return commit(state, joined, { struck: null })
       const held = tieOn(draft, layer, caret, stepOf(state))
       return commit(state, held.draft, { caret: held.end, struck: null })
+    }
+    case 'verseText': {
+      const written = setVerseText(draft, action.verse, action.text)
+      return written === draft ? state : commit(state, written, { struck: null })
     }
     case 'syllable':
       return singsHere(draft, layer)

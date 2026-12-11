@@ -1,12 +1,13 @@
-import { ChevronDown, ChevronUp, Languages } from 'lucide-react'
+import { ChevronDown, ChevronUp, Languages, TextQuote } from 'lucide-react'
 import { fullLayout } from '@/entities/piece'
-import type { KeyboardEvent, ReactNode } from 'react'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { sungAt, sungNear, syllableAt, verseCount } from '@/features/score-editor'
 import { Button } from '@/shared/ui/primitives/button'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldText } from '../model/use-field-text'
 import { SheetField } from './SheetField'
+import { VerseDialog } from './VerseDialog'
 
 const MARKS = new Set(['-', '_'])
 
@@ -62,6 +63,7 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
     const next = sungNear(draft, caret, direction)
     if (next !== null) dispatch({ type: 'place', tick: next, layer })
   }
+  const [whole, setWhole] = useState(false)
   const translations = fullLayout(draft.layout).translations
   const translated = translations.includes(verse + 1)
   const translate = () =>
@@ -88,40 +90,59 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
     return true
   }
   return (
-    <SheetField
-      kind="lyrics"
-      anchor={anchor}
-      label={t('lyrics.field')}
-      text={text}
-      onText={setText}
-      at={at}
-      onGo={go}
-      onKey={onKey}
-      onClose={() => {
-        save()
-        view.openField(null)
-      }}
-      beside={
-        <>
-          <VerseStep
-            label={t('lyrics.previousVerse')}
-            disabled={verse === 0}
-            onClick={() => toVerse(verse - 1)}
-          >
-            <ChevronUp aria-hidden />
-          </VerseStep>
-          <VerseStep
-            label={t('lyrics.nextVerse')}
-            disabled={verse >= count}
-            onClick={() => toVerse(verse + 1)}
-          >
-            <ChevronDown aria-hidden />
-          </VerseStep>
-          <VerseStep label={t('lyrics.translation')} pressed={translated} onClick={translate}>
-            <Languages aria-hidden />
-          </VerseStep>
-        </>
-      }
-    />
+    <>
+      <SheetField
+        kind="lyrics"
+        anchor={anchor}
+        label={t('lyrics.field')}
+        text={text}
+        onText={setText}
+        at={at}
+        onGo={go}
+        onKey={onKey}
+        onClose={() => {
+          save()
+          view.openField(null)
+        }}
+        beside={
+          <>
+            <VerseStep
+              label={t('lyrics.previousVerse')}
+              disabled={verse === 0}
+              onClick={() => toVerse(verse - 1)}
+            >
+              <ChevronUp aria-hidden />
+            </VerseStep>
+            <VerseStep
+              label={t('lyrics.nextVerse')}
+              disabled={verse >= count}
+              onClick={() => toVerse(verse + 1)}
+            >
+              <ChevronDown aria-hidden />
+            </VerseStep>
+            <VerseStep label={t('lyrics.translation')} pressed={translated} onClick={translate}>
+              <Languages aria-hidden />
+            </VerseStep>
+            <VerseStep
+              label={t('lyrics.wholeVerse', { n: verse + 1 })}
+              onClick={() => {
+                save()
+                setWhole(true)
+              }}
+            >
+              <TextQuote aria-hidden />
+            </VerseStep>
+          </>
+        }
+      />
+      <VerseDialog
+        verse={verse}
+        open={whole}
+        onOpenChange={(open) => {
+          setWhole(open)
+          if (!open) view.openField(null)
+        }}
+      />
+    </>
   )
 }

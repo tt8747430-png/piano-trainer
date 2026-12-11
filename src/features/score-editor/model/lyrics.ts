@@ -1,4 +1,4 @@
-import { gatherLyrics, readLyrics } from '@/entities/piece'
+import { gatherLyrics, readLyrics, writeLyrics } from '@/entities/piece'
 import type { NoteLyrics, Tick } from '@/shared/lib/music'
 import {
   isHandLayer,
@@ -95,6 +95,40 @@ export function movedSyllable(draft: Draft, verse: number, from: Tick, to: Tick)
     [target, singing(target, withVerse(target.lyrics, verse, sung))],
   ])
   const layer = lyricsLayer(draft)
+  return withNotes(
+    draft,
+    layer,
+    notesOf(draft, layer).map((n) => changed.get(n) ?? n),
+  )
+}
+
+export const verseStart = (draft: Draft, verse: number): number =>
+  Math.max(
+    0,
+    tuneNotes(draft).findIndex((n) => (n.lyrics?.[verse] ?? null) !== null),
+  )
+
+export const verseText = (draft: Draft, verse: number): string =>
+  writeLyrics(
+    tuneNotes(draft)
+      .slice(verseStart(draft, verse))
+      .map((n) => n.lyrics?.[verse] ?? null),
+  )
+
+export function setVerseText(draft: Draft, verse: number, text: string): Draft {
+  const layer = lyricsLayer(draft)
+  const tune = tuneNotes(draft)
+  const from = verseStart(draft, verse)
+  const sung = readLyrics(text)
+  const changed = new Map(
+    tune.map(
+      (n, i) =>
+        [
+          n,
+          singing(n, withVerse(n.lyrics, verse, i < from ? null : (sung[i - from] ?? null))),
+        ] as const,
+    ),
+  )
   return withNotes(
     draft,
     layer,
