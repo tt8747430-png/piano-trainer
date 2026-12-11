@@ -479,12 +479,10 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
                     key={row.id}
                     className="flex min-h-11 flex-wrap items-center gap-x-3 gap-y-1 py-1"
                   >
-                    <Switch
-                      aria-label={row.label}
-                      checked={row.active}
-                      onCheckedChange={(on) => turn(row, on)}
-                    />
-                    <span className="min-w-24 flex-1 text-sm text-foreground">{row.label}</span>
+                    <label className="flex min-h-11 min-w-24 flex-1 cursor-pointer items-center gap-x-3">
+                      <Switch checked={row.active} onCheckedChange={(on) => turn(row, on)} />
+                      <span className="text-sm text-foreground">{row.label}</span>
+                    </label>
                     {row.note && row.active ? (
                       <span className="text-sm text-muted-foreground tabular-nums">{row.note}</span>
                     ) : null}

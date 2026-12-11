@@ -90,8 +90,7 @@ after every compaction, so the plan is read from the file, never from a summary.
     - [ ] Text: paragraph styles stored as Dorico's, character styles inside one text.
     - [x] The 128th note (the tick grid doubled; songs save beats, so no save step).
     - [x] Dynamics: a dynamic's own free words; linked dynamics (Link, as Dorico's).
-    - [ ] Properties panel: a switch row's words do not turn the switch (seen in the link walk); the row reached by its
-          label, as the other switch rows.
+    - [x] Properties panel: a switch row's words turn its switch (a label over the switch and its words).
     - [ ] Beams: centred beam, partial beam direction, fanned beams (drawn by us where Verovio cannot).
     - [ ] Ornaments and marks Verovio cannot draw: the slashed turn, Haydn's ornament, stress/unstress, split pedal,
           rest height (drawn by us).
