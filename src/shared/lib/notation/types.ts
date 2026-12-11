@@ -30,7 +30,7 @@ export interface Tuplet {
 
 export interface Duration {
   readonly value: NoteValue
-  readonly dots: 0 | 1 | 2 | 3
+  readonly dots: 0 | 1 | 2 | 3 | 4
   readonly tuplet?: Tuplet
 }
 

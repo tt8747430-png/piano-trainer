@@ -727,6 +727,7 @@ export const editor = {
     dotted: 'dotted {{value}}',
     doubleDotted: 'double-dotted {{value}}',
     tripleDotted: 'triple-dotted {{value}}',
+    quadrupleDotted: 'quadruple-dotted {{value}}',
     tuplet: '{{value}} {{tuplet}}',
     ratioTuplet: '{{value}} {{tuplet}} {{num}}:{{numbase}}',
     tuplets: {

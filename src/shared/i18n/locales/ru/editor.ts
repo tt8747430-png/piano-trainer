@@ -738,6 +738,7 @@ export const editor: LocaleResources['editor'] = {
     dotted: '{{value}} с точкой',
     doubleDotted: '{{value}} с двумя точками',
     tripleDotted: '{{value}} с тремя точками',
+    quadrupleDotted: '{{value}} с четырьмя точками',
     tuplet: '{{value}} в {{tuplet}}',
     ratioTuplet: '{{value}} в {{tuplet}} {{num}}:{{numbase}}',
     tuplets: {

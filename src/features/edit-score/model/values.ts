@@ -10,7 +10,7 @@ import {
 
 export const NOTE_VALUES = [0.5, 1, 2, 4, 8, 16, 32, 64] as const
 
-export type Dots = 1 | 2 | 3
+export type Dots = 1 | 2 | 3 | 4
 
 export interface ChosenValue extends Duration {
   readonly value: (typeof NOTE_VALUES)[number]
@@ -60,7 +60,7 @@ export function toggledDot(chosen: ChosenValue, meter: Meter, dots: Dots = 1): C
   return takesDot(chosen.value, meter, dots) ? { value: chosen.value, dots } : chosen
 }
 
-export const DOT_COUNTS = [1, 2, 3] as const satisfies readonly Dots[]
+export const DOT_COUNTS = [1, 2, 3, 4] as const satisfies readonly Dots[]
 
 export function cycledDots(chosen: ChosenValue, meter: Meter): ChosenValue {
   const next = DOT_COUNTS.find((dots) => dots > chosen.dots && takesDot(chosen.value, meter, dots))
@@ -106,7 +106,7 @@ export function valueOf(
     if (inside !== undefined) return { value: inside, dots: 0, tuplet: ratio }
   }
   for (const value of NOTE_VALUES) {
-    for (const dots of [0, 1, 2, 3] as const) {
+    for (const dots of [0, 1, 2, 3, 4] as const) {
       const chosen = { value, dots }
       if (ticksOf(chosen, meter) === ticks) return chosen
     }

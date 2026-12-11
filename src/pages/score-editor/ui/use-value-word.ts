@@ -24,7 +24,9 @@ export function useValueWord(): (duration: Duration) => string {
           ? t('caret.doubleDotted', { value: word })
           : dots === 3
             ? t('caret.tripleDotted', { value: word })
-            : word
+            : dots === 4
+              ? t('caret.quadrupleDotted', { value: word })
+              : word
     if (!tuplet || !isTupletCount(tuplet.num)) return dotted
     const named = { value: dotted, tuplet: t(`caret.tuplets.${TUPLET_WORDS[tuplet.num]}`) }
     return isUsualTuplet(tuplet, meter)
