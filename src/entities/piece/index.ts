@@ -65,6 +65,8 @@ export {
   LAST_LINES,
   PAGE_NUMBERS,
   CHORD_PLACES,
+  TEMPO_LOOKS,
+  type TempoLook,
   chordsBetween,
   staffGapOf,
   type ChordPlace,

@@ -102,6 +102,7 @@ export function LineLabels({
       chords={chordNames ? music.chords : []}
       meter={music.meter}
       tempoUnit={music.tempoUnit}
+      tempoText={music.tempoText}
       row={row}
       size={size}
       printed={printed}

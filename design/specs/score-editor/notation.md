@@ -1504,3 +1504,10 @@ Player and the MIDI export both hear it. Relative, not Dorico's 0–127, so a la
 `ENGINE_FROM_BINARY.md` §4–5, `kEventScale`: one item drawn bigger or smaller. Properties › Common › Size, 75, 125,
 150 or 200 %, on a note's dynamic and text (saved `size:`). Verovio ignores a font size on a dynamic's glyph, so MEI
 gives the mark a `size-N` type and `score.css` scales the group about its own box.
+
+### The opening tempo shown as approximate or as words (built 2026-12-11)
+
+The song's opening tempo is the line label's, not a mark, so it takes the two looks from the tempo popover: Shown as
+"♩ = 123", "c. ♩ = 123" or the tempo text alone ("Allegro", offered only when the song has tempo text). Saved as
+the layout's `tempoLook` (`mark` by default), shown through `TempoLookShown` on the editor, the Player and print;
+the Performance now carries `tempoText` for the Player's labels.

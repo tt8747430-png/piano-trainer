@@ -472,6 +472,7 @@ export const editor: LocaleResources['editor'] = {
   tempo: {
     save: 'Сохранить',
     delete: 'Удалить',
+    shown: 'Показывать',
     change: 'Смена темпа',
     mark: '♩ = {{bpm}}',
     units: {

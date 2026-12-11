@@ -10,7 +10,7 @@ import {
 } from '@/shared/lib/music'
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
-import { ChordsBetween, LabelShiftsShown } from './label-shifts'
+import { ChordsBetween, LabelShiftsShown, TempoLookShown } from './label-shifts'
 import { staffGapMiddle } from './layout'
 import { spaceOf } from './selection'
 import { CHORD_ROW, chordKey, labelKey } from '@/shared/lib/notation'
@@ -48,11 +48,15 @@ function partsOf(
     headings,
     meter,
     tempoUnit,
+    tempoText,
+    look,
     print,
   }: {
     headings: readonly string[]
     meter: Meter
     tempoUnit: TempoUnit | undefined
+    tempoText: string | undefined
+    look: 'mark' | 'approx' | 'words'
     print: PrintLabel
   },
 ): { readonly key: string; readonly node: ReactNode }[] {
@@ -76,8 +80,16 @@ function partsOf(
             node: print(
               { kind: 'tempo', tempo },
               <span className="font-(family-name:--tempo-font) text-[calc(1em*var(--tempo-scale,1))]">
-                <span className="font-music">{unitNote(tempoUnit ?? beatUnit(meter))}</span> ={' '}
-                {tempoMark(tempo, tempoUnit ?? beatUnit(meter), meter)}
+                {look === 'words' && tempoText ? (
+                  <b>{tempoText}</b>
+                ) : (
+                  <>
+                    {look === 'approx' ? 'c. ' : ''}
+                    <span className="font-music">
+                      {unitNote(tempoUnit ?? beatUnit(meter))}
+                    </span> = {tempoMark(tempo, tempoUnit ?? beatUnit(meter), meter)}
+                  </>
+                )}
               </span>,
             ),
           },
@@ -97,6 +109,7 @@ export function LabelRow({
   chords,
   meter,
   tempoUnit,
+  tempoText,
   row,
   size = 1,
   printed = plain,
@@ -110,6 +123,7 @@ export function LabelRow({
   chords: readonly RowChord[]
   meter: Meter
   tempoUnit?: TempoUnit | undefined
+  tempoText?: string | undefined
   row: number
   size?: number
   printed?: PrintLabel
@@ -124,6 +138,7 @@ export function LabelRow({
   const text = usePageText()
   const shown = rowChords(layout, chords, size * useTextScale('chords'))
   const shifts = use(LabelShiftsShown)
+  const look = use(TempoLookShown)
   const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
   const half = spaceOf(layout) / 2
   const labelPx =
@@ -132,7 +147,9 @@ export function LabelRow({
       : 0
   const said = layout.measures.map((measure, index) => {
     const label = labels[index]
-    const parts = label ? partsOf(label, { headings, meter, tempoUnit, print: printed }) : []
+    const parts = label
+      ? partsOf(label, { headings, meter, tempoUnit, tempoText, look, print: printed })
+      : []
     return { measure, parts }
   })
   return (

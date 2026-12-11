@@ -1,8 +1,9 @@
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PIECE_TEMPO } from '@/entities/piece'
+import { fullLayout, PIECE_TEMPO, TEMPO_LOOKS, type TempoLook } from '@/entities/piece'
 import { notesOf, type EditorState } from '@/features/score-editor'
 import { beatUnit, tempoMark, tempoUnitsFor, type Meter, type TempoUnit } from '@/shared/lib/music'
+import { Segmented } from '@/shared/ui/Segmented'
 import { Button } from '@/shared/ui/primitives/button'
 import { TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -49,10 +50,19 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
     tempoMark(state.draft.tempo, wasUnit, state.draft.meter),
   )
   const wasText = useEditorState((state) => state.draft.tempoText ?? null)
+  const layout = useEditorState((state) => state.draft.layout)
+  const wasLook = fullLayout(layout).tempoLook
   const was: TempoValue = { unit: wasUnit, mark: wasMark, text: wasText }
   const [value, setValue] = useState<TempoValue>(was)
+  const [look, setLook] = useState<TempoLook>(wasLook)
   const { low, high } = markRange(value.unit, meter)
-  const changed = value.mark !== was.mark || value.unit !== was.unit || value.text !== was.text
+  const { t } = useTranslation('editor')
+  const words = value.text?.trim() ?? ''
+  const changed =
+    value.mark !== was.mark ||
+    value.unit !== was.unit ||
+    value.text !== was.text ||
+    look !== wasLook
   return (
     <div className="flex flex-col gap-3">
       <TempoField
@@ -65,6 +75,25 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
           setValue({ ...next, mark: Math.min(range.high, Math.max(range.low, next.mark)) })
         }}
       />
+      <div className="flex min-h-11 items-center gap-3">
+        <span aria-hidden className="w-24 shrink-0 text-sm">
+          {t('tempo.shown')}
+        </span>
+        <div className="min-w-0 flex-1">
+          <Segmented
+            label={t('tempo.shown')}
+            value={look === 'words' && !words ? 'mark' : look}
+            options={TEMPO_LOOKS.filter((each) => each !== 'words' || words).map((each) => ({
+              value: each,
+              label:
+                each === 'words'
+                  ? words
+                  : `${each === 'approx' ? 'c. ' : ''}${t('tempo.mark', { bpm: value.mark })}`,
+            }))}
+            onChange={setLook}
+          />
+        </div>
+      </div>
       <Actions
         changed={changed}
         onSave={() => {
@@ -72,8 +101,10 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
             type: 'tempo',
             mark: value.mark,
             unit: value.unit,
-            text: value.text?.trim() || null,
+            text: words || null,
           })
+          if (look !== wasLook)
+            actions.dispatch({ type: 'layout', layout: { ...layout, tempoLook: look } })
           onDone()
         }}
       />

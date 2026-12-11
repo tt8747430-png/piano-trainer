@@ -54,6 +54,7 @@ export interface Chart {
   readonly meter: Meter
   readonly timeSymbol?: true
   readonly tempoUnit?: TempoUnit
+  readonly tempoText?: string
   readonly sections: readonly ChartSection[]
   readonly pedal?: readonly PedalEvent[]
 }
@@ -185,6 +186,7 @@ export interface Performance {
   readonly timeSymbol?: true
   readonly plain?: true
   readonly tempoUnit?: TempoUnit
+  readonly tempoText?: string
   readonly totalTicks: Tick
   readonly staves?: readonly { readonly clef: Clef }[]
   readonly bars: readonly PerformanceBar[]

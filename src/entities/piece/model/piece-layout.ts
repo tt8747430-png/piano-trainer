@@ -90,6 +90,8 @@ export const MEASURE_NUMBERS = ['every', 'five', 'ten', 'system', 'none'] as con
 export type MeasureNumbers = (typeof MEASURE_NUMBERS)[number]
 export const PAGE_NUMBERS = ['fromSecond', 'none'] as const
 export const CHORD_PLACES = ['above', 'between'] as const
+export const TEMPO_LOOKS = ['mark', 'approx', 'words'] as const
+export type TempoLook = (typeof TEMPO_LOOKS)[number]
 export type ChordPlace = (typeof CHORD_PLACES)[number]
 const CHORDS_BETWEEN_ROOM = 4
 export type PageNumbers = (typeof PAGE_NUMBERS)[number]
@@ -126,6 +128,7 @@ export interface PieceLayout {
   readonly pageNumbers?: PageNumbers
   readonly chordPrint?: ChordPrint
   readonly chordPlace?: ChordPlace
+  readonly tempoLook?: TempoLook
   readonly hideEmpty?: HideEmpty
   readonly font?: MusicFont
   readonly text?: TextStyle
@@ -160,6 +163,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   pageNumbers: 'fromSecond',
   chordPrint: CHORD_PRINT,
   chordPlace: 'above',
+  tempoLook: 'mark',
   hideEmpty: 'never',
   font: 'Bravura',
   text: TEXT_STYLE,
@@ -233,6 +237,7 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
   keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
   keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
+  keep('tempoLook', oneOf(TEMPO_LOOKS, saved.tempoLook))
   if (isRecord(saved.chordPrint)) {
     const print = saved.chordPrint
     keep('chordPrint', {

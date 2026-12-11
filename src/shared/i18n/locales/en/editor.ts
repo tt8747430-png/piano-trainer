@@ -463,6 +463,7 @@ export const editor = {
     save: 'Save',
     delete: 'Delete',
     change: 'Tempo change',
+    shown: 'Shown as',
     mark: '♩ = {{bpm}}',
     units: {
       '2': 'Half note',

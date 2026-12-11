@@ -21,6 +21,7 @@ export {
   HEAD_STEP,
   LabelShiftsShown,
   ChordsBetween,
+  TempoLookShown,
   NO_LABEL_SHIFTS,
   TITLE_SHIFT,
 } from './label-shifts'
