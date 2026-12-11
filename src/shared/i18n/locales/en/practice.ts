@@ -98,13 +98,13 @@ export const practice = {
         soWhat: 'So What',
       },
       captions: {
-        close: 'Close position',
+        close: 'Close',
         drop2: 'Drop 2',
         drop3: 'Drop 3',
         shell: 'Shell',
         rootlessA: 'Rootless A',
         rootlessB: 'Rootless B',
-        locked: 'Locked hands',
+        locked: 'Locked',
         soWhat: 'So What',
       },
       about: {

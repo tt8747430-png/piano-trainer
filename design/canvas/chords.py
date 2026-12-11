@@ -582,7 +582,7 @@ return {
     const L = vn.filter((x) => x.hand === 'L').map(degOf).join(' '), R = vn.filter((x) => x.hand === 'R').map(degOf).join(' ');
     g.items.push({ l: v.l, f: L && R ? L + '  |  ' + R : (L || R), on, mark: on ? '✓' : '', fw: on ? 700 : 600, bg: on ? '#DAD1C8' : 'transparent', aria: v.l + ', ' + (L && R ? 'left hand ' + L + ', right hand ' + R : (L || R)),
       pick: () => change(Object.assign({ voicing: v.v, inv: 0, sheet: sh === 'voicing' ? 'chord' : (sh === 'vMenu' ? null : sh) }, TWO[v.v] ? { hand: 'Both' } : {})) }); }); return gs; })(),
-  voicingName: VNAME[voicing],
+  voicingName: VNAME[voicing], voicingCap: voicing,
   // the Voicing button's picture: the chord's notes as dots, each at its line or space, so a gap shows where it opens
   vDots: (() => { const dn = (x) => (Math.floor((x.m - x.d) / 12) - 1) * 7 + LET.indexOf(x.L); const a = ns.slice().sort((x, y) => x.m - y.m), lo = dn(a[0]), hi = dn(a[a.length - 1]), k = Math.min(2, 16 / Math.max(1, hi - lo));
     let px = null; return a.map((x) => { const d = dn(x), side = px !== null && d - px.d === 1 && !px.s; const o = { cx: side ? 15 : 10, cy: (19.5 - (d - lo) * k).toFixed(1), s: side, d }; px = o; return o; }); })(),
@@ -865,13 +865,13 @@ def SWROW(html, on, act):
 B_PIANO = PS.PIANO_SHEET(True, 3, 5)
 PIANOBTN = lambda: GLASSBTN('Piano', KEYSI, 'openKeys')
 VDOTSI = '<svg viewBox="0 0 24 22" width="24" height="22" aria-hidden="true"><path d="M2 3.5H22M2 7.5H22M2 11.5H22M2 15.5H22M2 19.5H22" stroke="currentColor" stroke-opacity=".28" stroke-width="1"></path><sc-for list="{{vDots}}" as="d" hint-placeholder-count="4"><ellipse cx="{{d.cx}}" cy="{{d.cy}}" rx="2.9" ry="2.05" transform="rotate(-18 {{d.cx}} {{d.cy}})" fill="currentColor"></ellipse></sc-for></svg>'
-VOICEP = PIECE('Voicing: {{voicingName}}', '{{voicingName}}', VDOTSI, 'aria-haspopup="dialog" onClick="{{openVMenu}}"')
+VOICEP = PIECE('Voicing: {{voicingName}}', '{{voicingCap}}', VDOTSI, 'aria-haspopup="dialog" onClick="{{openVMenu}}"')
 HANDSP = PIECE('Hands: {{handsLabel}}', 'Hands', HANDSI, 'aria-haspopup="menu" onClick="{{openHandsMenu}}"')
 PLAYCH = (f'<div role="group" aria-label="Play" style="pointer-events: auto; flex: none; min-width: 176px; {TINTGRP}; display: flex; align-items: center">'
           f'<button type="button" aria-pressed="{{{{playing}}}}" onClick="{{{{playMain}}}}" style="flex: 1; min-width: 0; height: 100%; padding: 0 0 0 16px; border: 0; background: transparent; color: #332921; font: inherit; font-size: 17px; font-weight: 700; display: flex; align-items: center; gap: 8px; white-space: nowrap">'
           f'<sc-if value="{{{{notPlaying}}}}" hint-placeholder-val="{{{{true}}}}">{PLAYI}<span>{{{{playWord}}}}</span></sc-if><sc-if value="{{{{playing}}}}" hint-placeholder-val="{{{{false}}}}">{STOPI}<span>Stop</span></sc-if></button>'
           f'<span aria-hidden="true" style="width: 1px; height: 28px; background: rgba(51,41,33,.22)"></span><button type="button" aria-label="Play as" aria-haspopup="menu" onClick="{{{{openPlayAs}}}}" style="flex: none; width: 48px; height: 100%; border: 0; background: transparent; color: #332921; display: flex; align-items: center; justify-content: center">{CHEV_D}</button></div>')
-BARCH = lambda pos: (f'<div role="toolbar" aria-label="Voicing, play and hands" style="position: absolute; {pos}; z-index: 40; display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; gap: 8px; pointer-events: none">'
+BARCH = lambda pos: (f'<div role="toolbar" aria-label="Voicing, play and hands" style="position: absolute; {pos}; z-index: 40; display: grid; grid-template-columns: minmax(max-content, 1fr) auto minmax(max-content, 1fr); align-items: center; gap: 8px; pointer-events: none">'
                      f'<span style="display: flex; justify-content: flex-end">{VOICEP}</span>{PLAYCH}<span style="display: flex; justify-content: flex-start">{HANDSP}</span></div>')
 DOCK_A_PHONE = BARCH('left: 12px; right: 12px; bottom: 34px')
 DOCK_A_LAPTOP = BARCH('left: 50%; translate: -50% 0; bottom: 24px; width: 560px')

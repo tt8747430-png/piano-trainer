@@ -21,7 +21,7 @@ export function FloatingPieces({
       className={
         tool
           ? 'mx-auto flex items-center justify-center gap-3 lg:-mb-2'
-          : 'grid w-full lg:-mb-2 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 *:first:justify-self-end *:last:justify-self-start'
+          : 'pointer-events-none! grid w-full lg:-mb-2 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-2 *:pointer-events-auto *:first:justify-self-end *:last:justify-self-start'
       }
     >
       {children}

@@ -50,6 +50,12 @@
   }
   const hidden = (el) => el.closest('[aria-hidden="true"], [inert], .sr-only')
   const isKey = (el) => el.hasAttribute('data-midi') || /^[A-G]( sharp| flat)?\s?-?\d$|^Bar \d+|^Такт \d+/.test(el.getAttribute('aria-label') ?? '')
+  const stretched = (el) => {
+    if (el.textContent?.trim() || styleOf(el).position !== 'absolute' || !el.parentElement) return false
+    const r = rectOf(el)
+    const p = rectOf(el.parentElement)
+    return Math.abs(r.left - p.left) < 1 && Math.abs(r.top - p.top) < 1 && Math.abs(r.right - p.right) < 1 && Math.abs(r.bottom - p.bottom) < 1
+  }
   const inScore = (el) => el.closest('[data-slot="score"], [data-slot="sheet-line"] [data-slot$="-target"]:not([data-slot="chord-target"])') !== null
   const all = [...document.querySelectorAll('body *')]
   const texts = all.filter(
@@ -63,7 +69,7 @@
   const leaves = [
     ...texts,
     ...document.querySelectorAll('button, a, [role="button"], input, svg:not(svg svg)'),
-  ].filter((el) => visible(el) && !hidden(el) && !inScore(el) && !isKey(el))
+  ].filter((el) => visible(el) && !hidden(el) && !inScore(el) && !isKey(el) && !stretched(el))
   const boxes = leaves.map((el) => [el, shown(el), layered(el)])
   const cross = (a, b, m = 2) =>
     a.left + m < b.right && b.left + m < a.right && a.top + m < b.bottom && b.top + m < a.bottom

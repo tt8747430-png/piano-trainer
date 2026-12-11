@@ -935,3 +935,4 @@ the next publish sends every pending board and the lines get the new version.
 - Editor Bars keys: Make into one system after Remove system breaks; Chord symbols from the notes, every bar, as built, 2026-12-11.
 - Editor Ornaments keys: Long mordent after the short trill, as built, 2026-12-11.
 - Editor: Non arpeggio ported to the app from the board's Arpeggiation row, 2026-12-11.
+- Chords: the Voicing piece's caption is the short name (Close), the bar's side columns at least their content, so a phone's bar never spills past the screen's edge, 2026-12-11.
