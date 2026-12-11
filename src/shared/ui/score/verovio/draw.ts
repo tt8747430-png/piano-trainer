@@ -21,6 +21,7 @@ import { drawSmuflDirs } from './svg-smufl-dirs'
 import { drawJazzMarks } from './svg-jazz'
 import { restyleLines } from './svg-lines'
 import { turnBeamlets } from './svg-beamlets'
+import { drawStresses } from './svg-stresses'
 import { shapeHeads } from './svg-shapes'
 import { centreFourBarRepeats } from './svg-bar-repeats'
 import { markHidden } from '../hidden-marks'
@@ -122,6 +123,7 @@ export async function drawScore(
   markPitchClasses(element, score)
   shapeHeads(element, score)
   turnBeamlets(element, score)
+  drawStresses(element)
   if (options.names) nameHeads(element, score, options.spell)
   host.replaceChildren(...sheet.childNodes)
   return withKeys(layout, score)
@@ -193,6 +195,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) 
   markPitchClasses(element, score)
   shapeHeads(element, score)
   turnBeamlets(element, score)
+  drawStresses(element)
   if (page.measureNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
 }

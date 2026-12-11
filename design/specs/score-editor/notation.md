@@ -1682,3 +1682,10 @@ eighths) points the way chosen. Saved on the note (`bll`, `blr`, one excluding t
 direction, so we draw it: after Verovio, the beamlet that ends at the note's stem and at no other stem is mirrored to
 the stem's other side along the beam's slope (`turnBeamlets`, `svg-beamlets.ts`). From the beams palette and the score
 menu's Stems and beams.
+
+### Stress and unstress drawn (built 2026-12-11)
+
+Verovio places `artic="stress"` and `"unstress"` but draws nothing. They are written as accents with their own ids
+(`k-…-stress`, `k-…-unstress`), so Verovio gives them an accent's place, then the accent's glyph is swapped for
+Bravura's (SIL OFL) `articStressAbove`/`Below` or `articUnstressAbove`/`Below`, centred on the accent's width
+(`drawStresses`, `svg-stresses.ts`). MusicXML still writes `stress` and `unstress`.

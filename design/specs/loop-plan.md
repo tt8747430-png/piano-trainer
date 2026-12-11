@@ -26,8 +26,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
 - Item: the Dorico list, ornaments and marks Verovio cannot draw (step 4 of the 2026-12-11 order)
-- Reached: partial beam direction committed; the slashed turn, Haydn's ornament, stress and unstress, split pedal and
-  rest height next, each after its reference images
+- Reached: stress and unstress drawn and committed; the slashed turn and Haydn's ornament next
 
 ## The owner's asks, verbatim (open)
 
@@ -93,8 +92,8 @@ after every compaction, so the plan is read from the file, never from a summary.
     - [x] Dynamics: a dynamic's own free words; linked dynamics (Link, as Dorico's).
     - [x] Properties panel: a switch row's words turn its switch (a label over the switch and its words).
     - [x] Beams: the centred beam, fanned beams, partial beam direction (drawn by us).
-    - [ ] Ornaments and marks Verovio cannot draw: the slashed turn, Haydn's ornament, stress/unstress, split pedal,
-          rest height (drawn by us).
+    - [ ] Ornaments and marks Verovio cannot draw (drawn by us): stress and unstress done; the slashed turn, Haydn's
+          ornament, split pedal, rest height next.
     - [ ] Selection: Tab through the items at one position (Dorico's ⌥Tab is there; plain Tab stays focus), show all
           handles.
     - [x] Write mode transformations: Transform scale and Map pitches built; Reduce found built (Implode).

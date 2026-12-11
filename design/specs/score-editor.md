@@ -207,6 +207,7 @@ printed time and key signatures open their categories); the gear holds only what
 - The 128th note (built 2026-12-11)
 - The centred beam (built 2026-12-11)
 - Partial beam direction (built 2026-12-11)
+- Stress and unstress drawn (built 2026-12-11)
 - Canvas 123 (2026-11-11): the editor is the Player in Edit
 - References (2026-11-08)
 - 2. Data to import — Open from research
