@@ -183,6 +183,7 @@ export const music = {
     sharps: 'Sharps',
     flats: 'Flats',
     noSignature: 'No key signature',
+    open: 'Atonal (open key)',
   },
   interval: {
     r: { name: 'Unison', short: 'P1' },

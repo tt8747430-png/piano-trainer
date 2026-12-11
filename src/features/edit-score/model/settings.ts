@@ -25,6 +25,7 @@ function moved(notes: readonly DraftNote[], from: Key, to: Key): DraftNote[] {
 export function setKey(draft: Draft, key: Key): Draft {
   const from = draft.key
   if (keyText(from) === keyText(key)) return draft
+  if (key.open || from.open) return { ...draft, key }
   const sectionKey = (written: KeyText): KeyText => {
     const own = parseKey(written)
     return own

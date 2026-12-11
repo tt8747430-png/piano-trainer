@@ -472,12 +472,13 @@ class PartWriter {
     const keyXml =
       !before ||
       keySignature(keyOf(before)) !== keySignature(key) ||
-      keyOf(before).minor !== key.minor
+      keyOf(before).minor !== key.minor ||
+      keyOf(before).open !== key.open
         ? tag(
             'key',
             {},
             text('fifths', keySignature(key)),
-            text('mode', key.minor ? 'minor' : 'major'),
+            text('mode', key.open ? 'none' : key.minor ? 'minor' : 'major'),
           )
         : ''
     const time = measure.time

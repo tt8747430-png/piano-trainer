@@ -102,6 +102,8 @@ export {
 } from './interval-facts'
 export {
   C_MAJOR,
+  OPEN_KEY,
+  OPEN_KEY_TEXT,
   keyFromParam,
   keySymbol,
   keyParam,

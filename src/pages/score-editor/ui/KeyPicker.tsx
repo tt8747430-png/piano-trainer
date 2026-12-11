@@ -14,5 +14,5 @@ export function KeyPicker({ after }: { after?: ReactNode }) {
     actions.dispatch(
       song ? { type: 'settings', key: next } : { type: 'sectionKey', bar: from, key: next },
     )
-  return <KeySignaturePicker value={key} onChange={choose} after={after} />
+  return <KeySignaturePicker value={key} onChange={choose} after={after} atonal />
 }

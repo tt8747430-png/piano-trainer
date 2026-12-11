@@ -65,6 +65,7 @@ import {
   MICROTONE_SMUFL,
   DYNAMIC_QUALIFIERS,
   additiveMeter,
+  OPEN_KEY,
   meterParts,
   TEMPO_QUALIFIERS,
   TEMPO_QUALIFIER_TEXT,
@@ -924,7 +925,9 @@ function meterOfTime(time: XmlElement): Meter | undefined {
 function keyOf(element: XmlElement): Key | undefined {
   const fifths = numberAt(element, 'fifths')
   if (fifths === undefined || Math.abs(fifths) > 7) return undefined
-  return signatureKey(fifths, textAt(element, 'mode') === 'minor')
+  const mode = textAt(element, 'mode')
+  if (mode === 'none' && fifths === 0) return OPEN_KEY
+  return signatureKey(fifths, mode === 'minor')
 }
 
 function readBarline(

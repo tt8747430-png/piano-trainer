@@ -1,4 +1,4 @@
-import { parseKey, signatureKey, type Key } from './key'
+import { OPEN_KEY, parseKey, signatureKey, type Key } from './key'
 import {
   DYNAMICS,
   EXPRESSION_GROUPS,
@@ -206,6 +206,7 @@ const countedMinor = (mode: string) => mode === 'm' || /^min(or)?$/i.test(mode)
 
 export function parseTypedKey(typed: string): Key | null {
   const text = typed.trim().replace(/\s+/g, ' ')
+  if (/^(open|atonal)$/i.test(text)) return OPEN_KEY
   const counted = COUNTED_KEY.exec(text)
   if (counted) {
     const count = Number(counted[1])

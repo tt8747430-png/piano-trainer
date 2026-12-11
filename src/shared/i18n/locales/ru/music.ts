@@ -185,6 +185,7 @@ export const music: LocaleResources['music'] = {
     sharps: 'Диезы',
     flats: 'Бемоли',
     noSignature: 'Без ключевых знаков',
+    open: 'Атональная (без тональности)',
   },
   interval: {
     r: { name: 'Прима', short: 'ч1' },

@@ -4,6 +4,7 @@ import {
   type Key,
   type Midi,
   type SpelledNote,
+  OPEN_KEY_TEXT,
 } from '@/shared/lib/music'
 import type { Chart, StaffMusic } from '@/shared/lib/arrangement'
 import { chartOf, stavesOf } from './chart'
@@ -158,6 +159,7 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
 const KEY_ACCIDENTALS = { [-1]: 'b', 0: '', 1: '#' } as const
 
 export function keyText(key: Key): KeyText {
+  if (key.open) return OPEN_KEY_TEXT
   const { letter, accidental } = key.tonic
   if (accidental !== -1 && accidental !== 0 && accidental !== 1) {
     throw new RangeError(`No key is written on ${letter} with ${accidental} accidentals`)

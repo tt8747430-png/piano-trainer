@@ -18,7 +18,7 @@ import type { ScoreHeader } from './score-header'
 
 export type PieceId = string
 
-export type KeyText = `${Letter}${'' | '#' | 'b'}${'' | 'm'}`
+export type KeyText = `${Letter}${'' | '#' | 'b'}${'' | 'm'}` | 'open'
 
 export interface Section {
   readonly kind: SectionKind

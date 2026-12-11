@@ -21,6 +21,7 @@ import {
   parseKey,
   TICKS_PER_BEAT,
   type Tick,
+  OPEN_KEY_TEXT,
 } from '@/shared/lib/music'
 import { barTicksOf, chartOf, stavesOf } from './chart'
 import { ContentError } from './content-error'
@@ -53,7 +54,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 25
+export const PIECES_VERSION = 26
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -89,6 +90,7 @@ export const PIECES_STEPS = {
   22: (saved: unknown) => saved,
   23: (saved: unknown) => saved,
   24: (saved: unknown) => saved,
+  25: (saved: unknown) => saved,
 } as const
 
 export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
@@ -115,6 +117,7 @@ export const syncOf = (ms: number): number =>
 
 const KEY_TEXT = /^[A-G][#b]?m?$/
 export const isKeyText = (value: unknown): value is KeyText => {
+  if (value === OPEN_KEY_TEXT) return true
   if (typeof value !== 'string' || !KEY_TEXT.test(value)) return false
   const key = parseKey(value)
   return key !== null && isWrittenKey(key)

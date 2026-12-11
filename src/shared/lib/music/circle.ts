@@ -22,4 +22,4 @@ export function circleKey(pc: PitchClass, minor: boolean): Key {
 }
 
 export const sameKey = (a: Key, b: Key): boolean =>
-  a.minor === b.minor && sameNote(a.tonic, b.tonic)
+  a.minor === b.minor && a.open === b.open && sameNote(a.tonic, b.tonic)
