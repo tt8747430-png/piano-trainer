@@ -25,11 +25,19 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: d0e5975d-a26f-45df-a379-04abf078aef7
 - Area: `score-editor`
-- Item: score editor review loop, pass 3: 5 reviewers running
-- Reached: pass 2 fixed and committed (f3dda8251)
+- Item: score editor review loop, pass 3 (in the cloud): 5 reviewers running
+- Reached: pass 2 fixed and committed (f3dda8251); pass 3 restarted in the cloud after the local session's limit
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-11, first) "continue in loop and dont stop and then continue with the consolidation plan in loop
+      and after that launch code review in at least two rounds and then continue with the implemntation of the features
+      left and research then also the research folder"
+  - Order: (1) the score editor review loop's pass 3 to its commit; (2) the consolidation plan, item by item, in loop;
+    (3) /code-review, at least two rounds, each fixed; (4) the Dorico features left (the list below), each after its
+    reference images; (5) research, and the research folder (`piano-data/research`) read for what is still unbuilt.
+- [ ] (owner, 2026-12-11, first) "continue now in the cloud" (the local session hit its 5-hour limit with pass 3's
+      five reviewers running; pass 3 restarts here from the beginning)
 - [ ] (owner, 2026-12-11, first) "review in loop the same way as implementation until i say stop. even if you
       thinkg you finihsed this area, you need to start from beginning and focus only on area i said: in this case the
       music editor."
