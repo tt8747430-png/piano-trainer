@@ -17,7 +17,7 @@ import {
   usePiecesStoreApi,
   type SharedSong,
 } from '@/entities/piece'
-import { addSong } from '@/features/edit-piece'
+import { addSong } from '@/features/edit-score'
 import { saveOwnPattern } from '@/features/manage-items'
 import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicRating } from '@/shared/api/public-library'

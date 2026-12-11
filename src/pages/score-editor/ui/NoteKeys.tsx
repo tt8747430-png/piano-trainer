@@ -52,7 +52,7 @@ import {
   TUPLET_WORDS,
   type ChosenValue,
   type GraceKind,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import {
   BEAM_MARKS,
   isCompound,

@@ -6,7 +6,7 @@ import {
   type TupletCount,
 } from '@/shared/lib/notation'
 import { isOneOf } from '@/shared/lib'
-import { TUPLET_WORDS } from '@/features/score-editor'
+import { TUPLET_WORDS } from '@/features/edit-score'
 import { useEditorState } from '../model/editor-context'
 import { VALUE_WORDS } from '../model/value-words'
 

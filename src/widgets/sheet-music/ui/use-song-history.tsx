@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectMoments, useHistory, useHistoryStoreApi, usePiecesStoreApi } from '@/entities/piece'
-import { restoreMoment } from '@/features/edit-piece'
+import { restoreMoment } from '@/features/edit-score'
 import { say } from '@/shared/ui'
 import { useMomentSaid } from '../model/use-moment-said'
 import { VersionHistory } from './VersionHistory'

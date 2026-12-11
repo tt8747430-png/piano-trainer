@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import type { BarMarkChoice } from '@/features/score-editor'
+import type { BarMarkChoice } from '@/features/edit-score'
 
 const SPACE = 6
 const TOP = 8

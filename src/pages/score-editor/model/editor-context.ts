@@ -1,6 +1,6 @@
 import { createContext, use } from 'react'
 import { useStore } from 'zustand'
-import type { EditorAction, EditorState, EditorStore } from '@/features/score-editor'
+import type { EditorAction, EditorState, EditorStore } from '@/features/edit-score'
 import type { PlayHandle } from '@/shared/api/audio'
 import type { SheetView } from '@/shared/lib'
 import type { OwnLayout } from '@/widgets/score-view-menu'

@@ -6,7 +6,7 @@ import {
   singsHere,
   sungFrom,
   type EditorState,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import type { SheetField } from '@/widgets/score-sheet'
 import { markTick } from './mark-place'
 

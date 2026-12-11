@@ -13,11 +13,10 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useDuplicateSong } from '@/features/edit-piece'
+import { useDuplicateSong, barAt, type Draft, type DraftAct } from '@/features/edit-score'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoldKeys } from '@/features/playback'
-import { barAt, type Draft } from '@/features/score-editor'
 import { setScoreView } from '@/features/preferences'
 import { songToShare, useShareSong } from '@/features/share'
 import { useExportItems, useSongFiles } from '@/features/files'
@@ -27,7 +26,6 @@ import { useAccount } from '@/shared/lib/account'
 import { transposedKey } from '@/shared/lib/music'
 import type { MenuItem } from '@/shared/ui'
 import { fullLayout, type Piece } from '@/entities/piece'
-import type { DraftAct } from '@/features/edit-original'
 import {
   PhoneScoreBand,
   RECALL_COMBO,

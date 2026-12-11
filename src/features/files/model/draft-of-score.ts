@@ -7,7 +7,7 @@ import type {
   DraftNote,
   DraftSection,
   DraftStaff,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import { LEFT_OUT, type ReadBar, type ReadNote, type ReadScore } from '@/shared/lib/musicxml'
 import {
   barMarksOf,

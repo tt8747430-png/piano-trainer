@@ -26,15 +26,13 @@ import {
   type Along,
   type RecorderProgressSource,
   type RecorderStage,
-} from '@/features/record-take'
-import {
   barAt,
   barsOf,
   takeParts,
   type Draft,
   type EditorStore,
   type TakeInto,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import { useSetSearch } from '@/shared/lib'
 import { TICKS_PER_BEAT } from '@/shared/lib/music'
 import type { Duration } from '@/shared/lib/notation'

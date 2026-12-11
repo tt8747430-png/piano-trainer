@@ -1,6 +1,6 @@
 import { useSettingsStoreApi } from '@/entities/settings'
 import { useFoldKeys } from '@/features/playback'
-import { barsOf, staffLayer } from '@/features/score-editor'
+import { barsOf, staffLayer } from '@/features/edit-score'
 import { setPaletteCategory, setPaletteFolded } from '@/features/preferences'
 import type { PrintedSign } from '@/widgets/score-sheet'
 import { useScoreEditorContext } from './editor-context'

@@ -10,7 +10,7 @@ import {
   hasPedalLevel,
   selectionSpan,
   type MarkChoice,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import {
   COMBINED,
   FORCES,

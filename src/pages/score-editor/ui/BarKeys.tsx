@@ -21,7 +21,7 @@ import {
   REPEAT_BAR_CHOICES,
   startsLine,
   type BarMarkChoice,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
 import type { Tool } from '../model/shortcuts'

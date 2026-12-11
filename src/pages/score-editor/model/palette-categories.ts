@@ -1,6 +1,5 @@
-import type { Layer } from '@/features/score-editor'
+import { type Layer, type BarMarkChoice } from '@/features/edit-score'
 import { isOneOf } from '@/shared/lib'
-import type { BarMarkChoice } from '@/features/score-editor'
 
 export const PALETTE_CATEGORIES = [
   'recent',

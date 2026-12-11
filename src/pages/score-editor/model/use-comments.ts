@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { layerStaff } from '@/features/score-editor'
+import { layerStaff } from '@/features/edit-score'
 import { usePieces, type ScoreComment } from '@/entities/piece'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { useCommentForm } from './comment-form'

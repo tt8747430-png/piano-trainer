@@ -4,7 +4,7 @@ import { Fragment, lazy, Suspense, useRef, useState, type ReactNode } from 'reac
 import { useTranslation } from 'react-i18next'
 import { courseById, SHELVES, type CourseOrder, type Shelf, SHELF_PAINT } from '@/entities/course'
 import { hasAbout } from '@/entities/lesson'
-import { PublishWord, useCourseOrderDraft } from '@/features/edit-original'
+import { PublishWord, useCourseOrderDraft } from '@/features/edit-score'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { PAINT } from '@/shared/ui'

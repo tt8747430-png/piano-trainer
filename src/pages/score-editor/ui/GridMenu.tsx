@@ -1,6 +1,6 @@
 import { use } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GRID_STEPS, GRID_VALUES } from '@/features/score-editor'
+import { GRID_STEPS, GRID_VALUES } from '@/features/edit-score'
 import { cn } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'

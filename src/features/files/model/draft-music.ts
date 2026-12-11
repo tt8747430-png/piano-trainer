@@ -7,7 +7,7 @@ import {
   type Draft,
   type DraftNote,
   type NoteLayer,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import { barMarksOf, chordSymbol, keySignature, TICKS_PER_BEAT } from '@/shared/lib/music'
 import { singleStaff, staffPlace, type TimedMusic, type TimedNote } from '@/shared/lib/notation'
 

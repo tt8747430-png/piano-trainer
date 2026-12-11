@@ -8,7 +8,7 @@ import {
   useStaffNames,
   staffGapOf,
 } from '@/entities/piece'
-import { barAt, barsOf, type Draft, type Layer } from '@/features/score-editor'
+import { barAt, barsOf, type Draft, type Layer } from '@/features/edit-score'
 import {
   PAGE,
   paginate,

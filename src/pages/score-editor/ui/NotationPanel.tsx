@@ -8,7 +8,7 @@ import {
   barsOf,
   scopeSpan,
   type AccompanyScope,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import { localText, useLocale } from '@/shared/i18n'
 import { isCompound } from '@/shared/lib/music'
 import { Segmented, sayUndo } from '@/shared/ui'

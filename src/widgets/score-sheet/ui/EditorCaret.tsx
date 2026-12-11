@@ -1,5 +1,5 @@
 import { use, useEffect, useRef } from 'react'
-import type { Layer } from '@/features/score-editor'
+import type { Layer } from '@/features/edit-score'
 import type { Tick } from '@/shared/lib/music'
 import { caretLine, ScoreMark, type ScoreLayout, type Span } from '@/shared/ui/score'
 import { CaretShown } from '../model/caret-shown'

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { isHandLayer, verseCount } from '@/features/score-editor'
+import { isHandLayer, verseCount } from '@/features/edit-score'
 import { pitchClass, plainSpelling, writtenName } from '@/shared/lib/music'
 import { useOctaveShift } from '@/shared/ui'
 import { useLayerName } from '@/widgets/score-sheet'

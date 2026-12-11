@@ -7,7 +7,7 @@ import {
   replyToComment,
   restoreComments,
 } from '@/features/manage-items'
-import { layerStaff, staffLayer, topStaff, type EditorState } from '@/features/score-editor'
+import { layerStaff, staffLayer, topStaff, type EditorState } from '@/features/edit-score'
 import {
   COMMENT_TEXT_MAX,
   commentsInOrder,

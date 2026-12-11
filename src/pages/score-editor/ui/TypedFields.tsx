@@ -36,7 +36,7 @@ import {
   type BarMarkChoice,
   type EditorAction,
   type EditorState,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import { TUPLET_COUNTS } from '@/shared/lib/notation'
 import { localText, useLocale } from '@/shared/i18n'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'

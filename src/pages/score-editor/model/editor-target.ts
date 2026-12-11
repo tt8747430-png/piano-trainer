@@ -12,8 +12,7 @@ import {
   type PieceMusic,
   type PiecesState,
 } from '@/entities/piece'
-import { chartStart, type MusicTarget } from '@/features/edit-piece'
-import { readDraft, writeDraft } from '@/features/score-editor'
+import { chartStart, type MusicTarget, readDraft, writeDraft } from '@/features/edit-score'
 
 const asWritten = (music: PieceMusic): PieceMusic => writeDraft(readDraft(music))
 

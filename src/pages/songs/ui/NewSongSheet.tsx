@@ -10,7 +10,7 @@ import {
   START_TEMPO,
   useCreateBuiltInSong,
   type ScoreStaves,
-} from '@/features/edit-piece'
+} from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
 import { useKeyName } from '@/shared/i18n'
 import {

@@ -1,5 +1,5 @@
 import { useCallback, useRef, useState } from 'react'
-import { sungFrom, type EditorStore, type Layer } from '@/features/score-editor'
+import { sungFrom, type EditorStore, type Layer } from '@/features/edit-score'
 import type { SheetField } from '@/widgets/score-sheet'
 import { fieldClosedBy, type FieldsShown } from './fields'
 

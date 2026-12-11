@@ -1,5 +1,5 @@
 import { fullLayout, notationStyleOf, pageMm, type PieceMusic } from '@/entities/piece'
-import { barsOf, readDraft } from '@/features/score-editor'
+import { barsOf, readDraft } from '@/features/edit-score'
 import { scoreToMusicXml } from '@/shared/lib/musicxml'
 import { notate } from '@/shared/lib/notation'
 import { songFileData, writeSongFileData } from './app-data'

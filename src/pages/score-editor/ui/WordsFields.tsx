@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { EditorState } from '@/features/score-editor'
+import type { EditorState } from '@/features/edit-score'
 import {
   DYNAMICS,
   parseTypedDynamicLine,

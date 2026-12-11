@@ -15,7 +15,7 @@ import {
   spellNotes,
   type EditorAction,
   type EditorState,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import { cn } from '@/shared/lib'
 import {
   EXPRESSION_GROUPS,

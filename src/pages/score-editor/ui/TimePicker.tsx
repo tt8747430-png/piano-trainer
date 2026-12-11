@@ -1,7 +1,7 @@
 import { Pencil } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { barsOf, meterBar, sectionMeter } from '@/features/score-editor'
+import { barsOf, meterBar, sectionMeter } from '@/features/edit-score'
 import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@/shared/lib/music'
 import {
   TimeSignatureTiles,

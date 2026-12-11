@@ -11,7 +11,7 @@ import {
 import { Fragment, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { copyTarget, MARK_FILTERS, SELECT_FILTERS, whyNoPaste } from '@/features/score-editor'
+import { copyTarget, MARK_FILTERS, SELECT_FILTERS, whyNoPaste } from '@/features/edit-score'
 import { cn } from '@/shared/lib'
 import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { ActionMenu, ToolKey } from '@/shared/ui'

@@ -10,7 +10,7 @@ import {
   type JourneyStep,
 } from '@/entities/lesson'
 import { STAGE_PAINT } from '@/entities/step'
-import { PublishWord, useAddLesson, useJourneyDraft } from '@/features/edit-original'
+import { PublishWord, useAddLesson, useJourneyDraft } from '@/features/edit-score'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { cn, slug } from '@/shared/lib'
 import { ActionMenu, PAINT, say, sayUndo, ScaleIcon } from '@/shared/ui'

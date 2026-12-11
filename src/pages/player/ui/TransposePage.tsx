@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { asChartPiece, isDegreePiece, pieceKey, type Piece } from '@/entities/piece'
-import { firstLine, readDraft, transpose } from '@/features/score-editor'
+import { firstLine, readDraft, transpose } from '@/features/edit-score'
 import { transposedKey, transposition, type SpelledNote } from '@/shared/lib/music'
 import { Button } from '@/shared/ui/primitives/button'
 import { PreviewLine, TransposeFields } from '@/widgets/transpose'

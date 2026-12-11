@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { keysRange, LiveKeyboard, useFoldKeys } from '@/features/playback'
-import { notesAt, type EditorState } from '@/features/score-editor'
+import { notesAt, type EditorState } from '@/features/edit-score'
 import { selectKeyboard, useSettings } from '@/entities/settings'
 import { cn, hasFinePointer } from '@/shared/lib'
 import { midi, rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'

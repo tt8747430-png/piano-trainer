@@ -13,8 +13,7 @@ import {
   type PieceId,
 } from '@/entities/piece'
 import { selectView } from '@/entities/views'
-import { useOriginalDraft } from '@/features/edit-original'
-import { useDuplicateSong } from '@/features/edit-piece'
+import { useOriginalDraft, useDuplicateSong } from '@/features/edit-score'
 import { MovePlaces, NewFolderPage, useLibraryActs, useSongActions } from '@/features/manage-items'
 import { songToShare, useShareSong } from '@/features/share'
 import { SongExportRows } from '@/features/files'

@@ -35,7 +35,7 @@ import {
 import { PieceInversions } from '@/features/preferences'
 import { singleStaff } from '@/shared/lib/notation'
 import { useShareSong, type SongToShare } from '@/features/share'
-import { useDuplicateSong } from '@/features/edit-piece'
+import { useDuplicateSong } from '@/features/edit-score'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'

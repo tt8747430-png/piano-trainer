@@ -5,7 +5,7 @@ import {
   TITLE_MAX,
   type SharedSong,
 } from '@/entities/piece'
-import { writeDraft } from '@/features/score-editor'
+import { writeDraft } from '@/features/edit-score'
 import { readMusicXml, type NamedPart } from '@/shared/lib/musicxml'
 import { draftOfScore, type LeftCounts } from './draft-of-score'
 

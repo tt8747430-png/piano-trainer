@@ -11,7 +11,7 @@ import {
   type DraftNote,
   type EditMode,
   type EditorState,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import {
   barTicks,
   printedBarNumber,

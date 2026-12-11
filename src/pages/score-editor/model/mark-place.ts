@@ -5,7 +5,7 @@ import {
   selectionSpan,
   type EditorAction,
   type EditorState,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import type { NoteMarks, Tick } from '@/shared/lib/music'
 
 export function markTick(state: EditorState): Tick | null {

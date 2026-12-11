@@ -1,7 +1,7 @@
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
 import type { ChartPiece } from '@/entities/piece'
 import { arrangePiece, ownChoice } from '@/features/playback'
-import { writeDraft, type Draft } from '@/features/score-editor'
+import { writeDraft, type Draft } from '@/features/edit-score'
 import type { Performance } from '@/shared/lib/arrangement'
 
 export function arrangeDraft(

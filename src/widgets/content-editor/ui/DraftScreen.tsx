@@ -8,7 +8,7 @@ import {
   PublishWord,
   type ContentDraft,
   type DraftLoad,
-} from '@/features/edit-original'
+} from '@/features/edit-score'
 import type { Locale } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { ButtonLink, Said, ScreenHeader, type EditAction } from '@/shared/ui'

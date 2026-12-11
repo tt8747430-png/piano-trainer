@@ -1,6 +1,6 @@
 import { FlipHorizontal2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { flippable } from '@/features/score-editor'
+import { flippable } from '@/features/edit-score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { PaletteKey } from './palette-keys'
 

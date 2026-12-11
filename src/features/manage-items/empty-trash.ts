@@ -1,7 +1,7 @@
 import type { LibraryCatalog, LibraryStore } from '@/entities/library'
 import { isOwnSongId, type OwnSongId, type PieceId, type PiecesStore } from '@/entities/piece'
 import type { TakesStore } from '@/entities/take'
-import { deleteSong } from '@/features/edit-piece'
+import { deleteSong } from '@/features/edit-score'
 import * as edit from './model/layout-edits'
 
 export interface DeletingStores {

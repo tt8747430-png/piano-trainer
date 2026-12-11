@@ -1,7 +1,7 @@
 import { WandSparkles } from 'lucide-react'
 import { useId, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordAt, chordSuggestions, chordWrittenAt } from '@/features/score-editor'
+import { chordAt, chordSuggestions, chordWrittenAt } from '@/features/edit-score'
 import {
   chordSymbol,
   NO_CHORD_ENTRY,

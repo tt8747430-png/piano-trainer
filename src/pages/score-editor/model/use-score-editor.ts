@@ -13,9 +13,8 @@ import {
   selectMidi,
 } from '@/entities/settings'
 import { useMidiCommands, useMidiKeyDown, hiddenStaves } from '@/features/playback'
-import { saveMusic } from '@/features/edit-piece'
-import { setEditorMode } from '@/features/preferences'
 import {
+  saveMusic,
   barAt,
   barsOf,
   createEditorStore,
@@ -24,7 +23,8 @@ import {
   shownRows,
   type EditorAction,
   recordMoment,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
+import { setEditorMode } from '@/features/preferences'
 import { useLocale } from '@/shared/i18n'
 import {
   PHONE_UPRIGHT,

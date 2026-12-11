@@ -31,7 +31,7 @@ import {
   useLiveTempo,
   type LiveTempoControls,
 } from '@/features/playback'
-import { syncRecording } from '@/features/edit-piece'
+import { syncRecording } from '@/features/edit-score'
 import {
   recordPass,
   recordPractised,

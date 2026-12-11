@@ -5,8 +5,9 @@ import {
   VOICE_IDS,
   VOICES,
   type VoiceId,
-} from '@/features/edit-piece'
-import type { Draft, EditorAction } from '@/features/score-editor'
+  type Draft,
+  type EditorAction,
+} from '@/features/edit-score'
 import {
   PIANO_RANGE,
   singleStaff,

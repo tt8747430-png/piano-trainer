@@ -28,7 +28,7 @@ import {
   type MarkRef,
   type NoteLayer,
   notesOf,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import { midi, type CurveSide, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
 import {
   chordKey,

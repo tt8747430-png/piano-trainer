@@ -9,7 +9,7 @@ import {
   type MarkEnd,
   type MarkRef,
   type NoteLayer,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import { cn, followDrag, hasFinePointer, isOneOf, useLatestCallback, zoomOf } from '@/shared/lib'
 import { ARTICULATIONS, printedBarNumber, type Tick } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'

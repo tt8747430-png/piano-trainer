@@ -321,7 +321,7 @@ lowest note as root, then lists slash chords; "This chord could not be identifie
 
 `src/shared/lib/music/chord-finder.ts` (`nameChords`, re-exported at `index.ts:165`). Callers:
 `widgets/chord-finder/model/finding.ts:64` (the Chord finder, all readings shown as chips, `ChordName.tsx:145-168`),
-`features/playback/ui/HeldChord.tsx:20` (first reading only), `features/score-editor/model/keys-played.ts:14`
+`features/playback/ui/HeldChord.tsx:20` (first reading only), `features/edit-score/model/keys-played.ts:14`
 (first reading the parser can read back).
 
 | Step          | Ours (file:line)                                                                                                                                                                                                                                                                                                                                                             |

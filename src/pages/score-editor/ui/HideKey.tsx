@@ -1,6 +1,6 @@
 import { EyeOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { hideable, isHidden } from '@/features/score-editor'
+import { hideable, isHidden } from '@/features/edit-score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { PaletteKey } from './palette-keys'
 

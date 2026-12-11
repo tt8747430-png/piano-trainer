@@ -14,7 +14,7 @@ import { SheetCommentsShown } from '../model/sheet-comments'
 import { AddOnDragShown } from '../model/add-on-drag'
 import { TouchLoupe, type LoupeAt } from './TouchLoupe'
 import { STAFF_SPACE } from '@/entities/piece'
-import { isHandLayer, staffLayer, TUPLET_WORDS, type Layer } from '@/features/score-editor'
+import { isHandLayer, staffLayer, TUPLET_WORDS, type Layer } from '@/features/edit-score'
 import { doneTick, followDrag, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {

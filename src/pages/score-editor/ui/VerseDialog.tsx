@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { verseText } from '@/features/score-editor'
+import { verseText } from '@/features/edit-score'
 import {
   AlertDialog,
   AlertDialogCancel,

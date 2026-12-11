@@ -1,5 +1,5 @@
 import type { Ref } from 'react'
-import type { Layer, NoteLayer } from '@/features/score-editor'
+import type { Layer, NoteLayer } from '@/features/edit-score'
 import type { Midi, CurveSide, StemSide, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 import type { SheetField } from './field-place'

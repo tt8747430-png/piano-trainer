@@ -1,6 +1,6 @@
 import { ChevronDown, Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { passesLimited, playedOnPass, spellNotes } from '@/features/score-editor'
+import { passesLimited, playedOnPass, spellNotes } from '@/features/edit-score'
 import { PLAY_PASSES, type PlayPass } from '@/shared/lib/music'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'

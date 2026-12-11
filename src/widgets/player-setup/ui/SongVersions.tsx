@@ -13,7 +13,7 @@ import {
   deleteSongVersion,
   renameSongVersion,
   setDefaultSongVersion,
-} from '@/features/song-versions'
+} from '@/features/edit-score'
 import { say, sayUndo } from '@/shared/ui'
 import { VersionsPanel } from './VersionsPanel'
 import { useSongVersions, type OpenedVersion } from './use-song-versions'

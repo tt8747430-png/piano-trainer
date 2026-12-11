@@ -1,4 +1,4 @@
-import type { Layer } from '@/features/score-editor'
+import type { Layer } from '@/features/edit-score'
 import type { Tick } from '@/shared/lib/music'
 import { isStaffId } from '@/shared/lib/notation'
 import { spaceOf, type Picked, type ScoreLayout } from '@/shared/ui/score'

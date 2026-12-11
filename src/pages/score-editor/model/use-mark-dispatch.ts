@@ -1,4 +1,4 @@
-import type { EditorAction } from '@/features/score-editor'
+import type { EditorAction } from '@/features/edit-score'
 import { useScoreEditorContext } from './editor-context'
 import { markPlaced } from './mark-place'
 

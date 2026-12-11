@@ -1,4 +1,4 @@
-import { notesOf, type EditorState } from '@/features/score-editor'
+import { notesOf, type EditorState } from '@/features/edit-score'
 import type { NoteMarks } from '@/shared/lib/music'
 
 export const caretMarks = (state: EditorState): NoteMarks | undefined =>

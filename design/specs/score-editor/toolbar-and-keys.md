@@ -67,8 +67,8 @@ others are the log's "Loop round 61" rulings (Score editor).
 
 **Source.** `piano-data/research/flat/*.md` (Flat 26.11.0, read from its bundle), `piano-data/research/dorico/**`
 (Dorico 6.2.31), `piano-data/research/_shared/app-ready-data/`. Held against the editor as built
-(`src/pages/score-editor`, `src/widgets/score-sheet`, `src/features/score-editor`,
-`src/features/edit-piece`, labels from `src/shared/i18n/locales/en/editor.ts`) and the standing rulings
+(`src/pages/score-editor`, `src/widgets/score-sheet`, `src/features/edit-score`,
+`src/features/edit-score`, labels from `src/shared/i18n/locales/en/editor.ts`) and the standing rulings
 (`.claude/skills/owner-way/references/feedback-log.md`: Score editor, Pickers and tempo, Player and editor together,
 Sheet, selection and playhead).
 

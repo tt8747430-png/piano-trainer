@@ -1,6 +1,6 @@
 import type { SheetGestures } from '../model/gestures'
 import { memo, useEffect, useRef } from 'react'
-import { layerStaff, type Layer } from '@/features/score-editor'
+import { layerStaff, type Layer } from '@/features/edit-score'
 import { markIdsAt, pedalId } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
 import { beatGrid, type StaffId, type StaffLabels } from '@/shared/lib/notation'

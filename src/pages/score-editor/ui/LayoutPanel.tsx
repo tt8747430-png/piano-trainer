@@ -27,7 +27,7 @@ import {
   usePiecesStoreApi,
   type PieceLayout,
 } from '@/entities/piece'
-import { setNewLayout } from '@/features/edit-piece'
+import { setNewLayout } from '@/features/edit-score'
 import { useLocale } from '@/shared/i18n'
 import {
   flipped,

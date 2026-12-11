@@ -9,7 +9,7 @@ import {
   JUMP_CHOICES,
   type BarMarkChoice,
   type TextStyle,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import {
   EXPRESSION_GROUP_IDS,
   EXPRESSION_GROUPS,

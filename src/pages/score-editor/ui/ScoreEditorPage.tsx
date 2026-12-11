@@ -19,7 +19,7 @@ import {
   useDraftActs,
   useMadeSong,
   useOriginalDraft,
-} from '@/features/edit-original'
+} from '@/features/edit-score'
 import { useLocale } from '@/shared/i18n'
 import { OPEN_PUBLISH } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'

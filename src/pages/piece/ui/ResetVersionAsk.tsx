@@ -1,7 +1,7 @@
 import type { RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePiecesStoreApi, type PieceId } from '@/entities/piece'
-import { resetVersion } from '@/features/edit-piece'
+import { resetVersion } from '@/features/edit-score'
 import { ConfirmDialog } from '@/shared/ui'
 
 export function ResetVersionAsk({

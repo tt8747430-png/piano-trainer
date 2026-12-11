@@ -41,7 +41,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - [ ] (owner, 2026-12-11, first) "review in loop the same way as implementation until i say stop. even if you
       thinkg you finihsed this area, you need to start from beginning and focus only on area i said: in this case the
       music editor."
-  - The review loop: score editor only (`features/score-editor`, `pages/score-editor`, `widgets/score-sheet`, the
+  - The review loop: score editor only (`features/edit-score`, `pages/score-editor`, `widgets/score-sheet`, the
     kernel it uses). A pass = review as it stands (parallel reviewers by part + the spec) → verify each finding →
     fix all → build → browser walk on both sizes → commit. When a pass ends, the next starts from the beginning.
     Passes: 1 done (1031ace54); Dorico keys (5abcde9fa) and Dorico's Notes toolbox (0f2fae2b9) built; pass 2 done

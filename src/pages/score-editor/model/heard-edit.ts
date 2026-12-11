@@ -1,4 +1,4 @@
-import { notesAt, notesOf, type EditorAction, type EditorState } from '@/features/score-editor'
+import { notesAt, notesOf, type EditorAction, type EditorState } from '@/features/edit-score'
 import type { Midi } from '@/shared/lib/music'
 import { dynamicLevel } from '@/shared/lib/schedule'
 

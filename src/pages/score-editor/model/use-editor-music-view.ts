@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { selectScoreView, useSettings, type MusicView } from '@/entities/settings'
-import { musicToSave } from '@/features/score-editor'
+import { musicToSave } from '@/features/edit-score'
 import type { Performance } from '@/shared/lib/arrangement'
 import { shownView, viewNeeds, type ViewNeeds } from '@/widgets/chord-views'
 import { arrangeDraft } from './arrange-draft'

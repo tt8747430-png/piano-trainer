@@ -1,6 +1,6 @@
 import { PIECE_TEMPO, readSharedSong, type SharedSong } from '@/entities/piece'
 import { quantise, takeGrids, type QuantisedNote, type Take } from '@/entities/take'
-import { writeDraft, type Draft, type DraftNote } from '@/features/score-editor'
+import { writeDraft, type Draft, type DraftNote } from '@/features/edit-score'
 import { readMidiFile, type MidiPart } from '@/shared/lib/read-midi-file'
 import {
   barTicks,

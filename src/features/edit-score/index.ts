@@ -156,3 +156,61 @@ export { canNameChords } from './model/named-chords'
 export { canResetPositions } from './model/reset-positions'
 export { canEditOssia, type OssiaEdit } from './model/ossia'
 export { undoSteps, type UndoStep } from './model/history'
+export { duplicateSong } from './duplicate-song'
+export { useDuplicateSong } from './use-duplicate-song'
+export { deleteSong } from './delete-song'
+export {
+  addSong,
+  chartStart,
+  isScoreStaves,
+  makeSong,
+  PIANO_ONLY,
+  SINGLE_STAVES_MAX,
+  START_BARS,
+  START_TEMPO,
+  transpositionOf,
+  VOICE_IDS,
+  lowerClefOf,
+  VOICES,
+  type ScoreStaves,
+  type VoiceId,
+  type SongStart,
+} from './make-song'
+export { resetVersion } from './reset-version'
+export { saveMusic, type MusicTarget } from './save-music'
+export { setSongCredit, setSongFacts } from './set-song-facts'
+export { syncRecording } from './sync-recording'
+export { useCreateBuiltInSong, type BuiltInSongDraft } from './create-built-in-song'
+export { restoreMoment } from './restore-moment'
+export { setNewLayout } from './set-new-layout'
+export {
+  useContentDraft,
+  type ContentDraft,
+  type DraftLoad,
+  type DraftSpec,
+  type Unreadable,
+} from './model/use-content-draft'
+export { useAddLesson } from './model/use-add-lesson'
+export { useCourseDraft } from './model/use-course-draft'
+export { useCourseOrderDraft } from './model/use-course-order-draft'
+export { useCreateProgression } from './model/use-create-progression'
+export { useCreateCourse, type NewCourse } from './model/use-create-course'
+export { useJourneyDraft } from './model/use-journey-draft'
+export { useLessonDraft } from './model/use-lesson-draft'
+export { useMadeSong, type MadeSongLoad } from './model/use-made-song'
+export { draftWithMusic, useOriginalDraft } from './model/use-original-draft'
+export { useProgressionDraft } from './model/use-progression-draft'
+export { DraftActions, DraftPublishing, DraftSaid, DraftStatus, PublishWord } from './ui/DraftBar'
+export { useDraftActs, type DraftAct } from './ui/use-draft-acts'
+export { RemoveGroup } from './ui/RemoveGroup'
+export { VersionsDialog } from './ui/VersionsDialog'
+export {
+  addSongVersion,
+  deleteSongVersion,
+  renameSongVersion,
+  setDefaultSongVersion,
+} from './song-versions'
+export type { Along } from './model/recorder'
+export { useRecorder, type RecorderProgressSource, type RecorderStage } from './use-recorder'
+export { RecordingChoices } from './ui/RecordingChoices'
+export { tuneFrom } from './model/tune'

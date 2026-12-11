@@ -1,6 +1,6 @@
 import { OctaveLineGlyph } from './palette-glyph'
 import type { ReactNode } from 'react'
-import type { BarEdit } from '@/features/score-editor'
+import type { BarEdit } from '@/features/edit-score'
 
 function Icon({ children, viewBox = '0 0 24 24' }: { children: ReactNode; viewBox?: string }) {
   return (

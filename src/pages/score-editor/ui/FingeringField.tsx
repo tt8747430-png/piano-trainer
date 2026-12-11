@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { fingeredAt, isHandLayer, notesOf, startNear } from '@/features/score-editor'
+import { fingeredAt, isHandLayer, notesOf, startNear } from '@/features/edit-score'
 import { FINGERS, type Finger } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldText } from '../model/use-field-text'

@@ -1,5 +1,5 @@
 import { fullLayout, type PieceMusic } from '@/entities/piece'
-import { readDraft } from '@/features/score-editor'
+import { readDraft } from '@/features/edit-score'
 import { downloadFile, fileTitle } from '@/shared/lib'
 import {
   isSingleStaff,

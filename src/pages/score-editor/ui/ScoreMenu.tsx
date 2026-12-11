@@ -16,7 +16,7 @@ import {
   type EditorAction,
   type MarkRef,
   type EditorState,
-} from '@/features/score-editor'
+} from '@/features/edit-score'
 import { useLongPress, useSetSearch } from '@/shared/lib'
 import { markIdsAt } from '@/shared/lib/notation'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { notesOf } from '@/features/score-editor'
+import { notesOf } from '@/features/edit-score'
 import { TICKS_PER_BEAT } from '@/shared/lib/music'
 import { clockTime } from '../model/clock-time'
 import { useEditorState } from '../model/editor-context'

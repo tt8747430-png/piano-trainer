@@ -1,6 +1,6 @@
 import { isPatternId, type PatternId } from '@/entities/pattern'
 import { HAND_IDS, isKeyText, SECTION_KINDS, type HandId } from '@/entities/piece'
-import { barsOf, type Draft, type DraftHeading } from '@/features/score-editor'
+import { barsOf, type Draft, type DraftHeading } from '@/features/edit-score'
 import { isOneOf, isRecord } from '@/shared/lib'
 import { isMeter } from '@/shared/lib/music'
 

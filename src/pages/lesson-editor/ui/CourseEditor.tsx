@@ -6,7 +6,7 @@ import { COURSE_WEEKS, SHELVES, type Course, type CourseRecord } from '@/entitie
 import type { OwnCourse } from '@/entities/own-lessons'
 import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
-import { useAddLesson, useCourseDraft } from '@/features/edit-original'
+import { useAddLesson, useCourseDraft } from '@/features/edit-score'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { Dropdown, type EditAction } from '@/shared/ui'
 import { AboutDocument } from '@/widgets/lesson-document'

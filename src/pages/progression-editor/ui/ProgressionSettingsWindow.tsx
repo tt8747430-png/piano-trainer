@@ -7,7 +7,7 @@ import {
   shipsWithApp,
   type LibraryProgression,
 } from '@/entities/progression-library'
-import { RemoveGroup, type ContentDraft } from '@/features/edit-original'
+import { RemoveGroup, type ContentDraft } from '@/features/edit-score'
 import { localText, useLocale } from '@/shared/i18n'
 import { shareLink, useForgetScreens, type SettingsWindowState } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'

@@ -1,4 +1,4 @@
-import { staffLayer } from '@/features/score-editor'
+import { staffLayer } from '@/features/edit-score'
 import { ArrowDownToLine, ArrowUpToLine, EyeOff, PenLine, Plus, Trash2 } from 'lucide-react'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'

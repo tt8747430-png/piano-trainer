@@ -1,7 +1,7 @@
 import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { staffLayer, type NoteLayer } from '@/features/score-editor'
+import { staffLayer, type NoteLayer } from '@/features/edit-score'
 import { followDrag, useLatestCallback, zoomOf } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'

@@ -1,6 +1,6 @@
 import { ArrowDown, ArrowUp, LocateFixed } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { nudgeable, offsetOf } from '@/features/score-editor'
+import { nudgeable, offsetOf } from '@/features/edit-score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { PaletteKey } from './palette-keys'
 

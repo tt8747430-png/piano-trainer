@@ -1,6 +1,6 @@
 import { useRef, useState, type FormEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { barAt, barNumber, barsOf } from '@/features/score-editor'
+import { barAt, barNumber, barsOf } from '@/features/edit-score'
 import { PanelPopover } from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
