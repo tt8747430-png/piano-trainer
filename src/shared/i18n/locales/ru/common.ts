@@ -8,12 +8,9 @@ export const common: LocaleResources['common'] = {
   undo: 'Отменить',
   versionHistory: {
     title: 'История версий',
-    saved: 'Сохранено {{when}}',
-    label: 'История версий: сохранено {{when}}',
   },
   editMode: {
     label: 'Режим',
-    play: 'Играть',
     practice: 'Практика',
     editing: 'Правка',
     edit: 'Изменить',
@@ -150,12 +147,6 @@ export const common: LocaleResources['common'] = {
   more: 'Ещё',
   moreActions: 'Ещё действия',
   stop: 'Стоп',
-  pedals: {
-    sustain: {
-      name: 'Правая',
-      label: 'Правая педаль — удерживайте или коснитесь, чтобы зафиксировать',
-    },
-  },
   keyboardTools: {
     short: { keys: '2D', hands: '3D', off: 'Выкл.' },
   },
@@ -205,11 +196,9 @@ export const common: LocaleResources['common'] = {
     soundFromApp: 'Звук из приложения',
   },
   recorderSettings: {
-    click: 'Метроном при записи',
     metronome: 'Метроном',
     countIn: 'Отсчёт перед записью',
     countIns: { '0': 'Нет', '1': '1 такт', '2': '2 такта' },
-    tune: 'Слышать другие нотоносцы',
   },
   midiSettings: {
     input: {

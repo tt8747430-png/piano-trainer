@@ -1,12 +1,6 @@
 export const songs = {
   title: 'Songs',
   more: 'More for Songs',
-  menu: {
-    archive_one: 'Archive · {{count}}',
-    archive_other: 'Archive · {{count}}',
-    trash_one: 'Trash · {{count}}',
-    trash_other: 'Trash · {{count}}',
-  },
   found: {
     songs: 'Songs',
     inExplore: 'In Explore',
@@ -35,8 +29,6 @@ export const songs = {
   continue: {
     title: 'Recently played',
     bar: 'Bar {{bar}} of {{total}}',
-    seeAll_one: 'Your {{count}} song',
-    seeAll_other: 'All {{count}} songs',
   },
   row: {
     notStarted: 'Not started',
@@ -160,7 +152,6 @@ export const songs = {
   },
   move: {
     title: 'Move to',
-    toCount: 'Move here: {{count}}',
     newFolder: 'New playlist',
     here: 'Here',
     intoItself: 'A playlist can’t be moved into itself or a playlist inside it',
@@ -296,8 +287,6 @@ export const songs = {
     toTrashAll: 'Move all to Trash',
     delete: 'Delete',
     deleteAll: 'Delete all',
-    restored_one: 'Restored to the library: {{count}}',
-    restored_other: 'Restored to the library: {{count}}',
   },
   archive: {
     title: 'Archive',
@@ -374,19 +363,12 @@ export const songs = {
     play: 'Play',
     stop: 'Stop',
     title: 'Public library',
-    kinds: { label: 'Songs or patterns', song: 'Songs', pattern: 'Patterns' },
-    seeAll: 'See all',
-    sort: { label: 'Sort', new: 'Newest', saved: 'Most saved' },
-    search: 'Search the Public library',
-    songCount_one: '{{count}} song',
-    songCount_other: '{{count}} songs',
     saves_one: '{{count}} save',
     saves_other: '{{count}} saves',
     savesNone: 'Not saved yet',
     offline: 'You’re offline. The Public library needs a connection.',
     failed: 'The Public library didn’t load. Try again in a moment.',
     gone: 'This song is no longer in the Public library.',
-    save: 'Save to my songs',
     rightHand: 'Right hand',
     leftHand: 'Left hand',
     report: 'Report',
@@ -453,7 +435,7 @@ export const songs = {
     publishFailed: 'That didn’t go through. Try again in a moment.',
   },
   explore: {
-    views: { label: 'My songs or Explore', mine: 'My songs', explore: 'Explore' },
+    views: { mine: 'My songs', explore: 'Explore' },
     search: 'Search songs and people',
     kinds: { label: 'Songs or people', songs: 'Songs', people: 'People' },
     categories: {
@@ -493,7 +475,6 @@ export const songs = {
     empty: 'Nothing published yet.',
     emptyHint: 'Publish one of your songs from its Settings: Publish in library.',
     learner: 'Piano Trainer learner',
-    rating: 'Rated {{average}} out of 5',
     saves_one: '{{count}} save',
     saves_other: '{{count}} saves',
     sharedBy: 'Shared by',

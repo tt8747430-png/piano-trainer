@@ -44,8 +44,6 @@ export const editor: LocaleResources['editor'] = {
   transpose: {
     preview: 'Предпросмотр',
     apply: 'Транспонировать',
-    inPlayer: 'В плеере: {{by}} ({{key}})',
-    useThis: 'Взять это',
   },
   properties: {
     label: 'Свойства',
@@ -326,7 +324,6 @@ export const editor: LocaleResources['editor'] = {
   },
   signature: {
     none: 'Без ключевых знаков',
-    change: '{{sign}}: {{now}}',
   },
   picker: {
     cancel: 'Отмена',
@@ -468,7 +465,6 @@ export const editor: LocaleResources['editor'] = {
     resetBody: 'Вёрстка вернётся к той, что получают новые песни. Это действие можно отменить.',
     useForNew: 'Для новых песен',
     usedForNew: 'Новые песни получат эту вёрстку',
-    summary: '{{page}} · {{size}}',
   },
   panel: {
     label: 'Панель редактора',
@@ -513,7 +509,6 @@ export const editor: LocaleResources['editor'] = {
   },
   words: {
     dynamic: 'Ввести динамику',
-    swing: 'Свинг',
     text: 'Текст',
     figures: 'Цифрованный бас',
     boxed: 'Текст в рамке',
@@ -881,7 +876,6 @@ export const editor: LocaleResources['editor'] = {
   rest: 'Пауза',
   voice: {
     two: 'Голос 2',
-    second: 'голос 2',
     exchange: 'Поменять голоса местами',
     swapStaves: 'Поменять нотоносцы местами',
   },
@@ -997,7 +991,6 @@ export const editor: LocaleResources['editor'] = {
     symbol: 'Аккордовый символ',
     suggested: 'Предложенные аккорды',
     invalid: 'Аккорд не распознан',
-    delete: 'Удалить аккорд',
     build: 'Собрать аккорд…',
     suggestedBack: 'Предложенные аккорды',
     wizard: 'Конструктор аккорда',
@@ -1233,7 +1226,6 @@ export const editor: LocaleResources['editor'] = {
     chord: 'Ввести обозначение аккорда',
     lyrics: 'Ввести текст',
     fingering: 'Ввести аппликатуру',
-    dynamic: 'Ввести динамику',
     undo: 'Отменить',
     redo: 'Повторить',
     clip: 'Копировать, вырезать или вставить выделение',
@@ -1329,7 +1321,6 @@ export const editor: LocaleResources['editor'] = {
     title: 'Опубликовать',
     open: 'Опубликовать…',
     status: 'Состояние',
-    why: 'Зачем публиковать?',
     whyBody:
       'После публикации все ученики получат эту версию при следующем запуске приложения. Каждая опубликованная версия сохраняется, и прежнюю можно восстановить.',
     standing: {
@@ -1397,7 +1388,6 @@ export const editor: LocaleResources['editor'] = {
     restore: 'Вернуть',
     restored: 'Восстановлено. Ученики получат версию при следующем запуске приложения.',
     discard: 'Отменить изменения',
-    nothingToDiscard: 'С момента последней публикации изменений нет.',
     discardTitle: 'Отменить изменения?',
     discardBody: 'Партитура вернётся к опубликованной версии, ваши изменения будут потеряны.',
     discarded: 'Изменения отменены',
@@ -1406,7 +1396,6 @@ export const editor: LocaleResources['editor'] = {
     actionFailed: 'Не получилось. Попробуйте ещё раз.',
   },
   scoreSettings: {
-    credits: 'Авторы',
     names: {
       title: 'Название',
       subtitle: 'Подзаголовок',

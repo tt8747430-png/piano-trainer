@@ -234,7 +234,6 @@ export const music: LocaleResources['music'] = {
         panorama: 'Одна непрерывная система с прокруткой вбок.',
       },
     },
-    fingers: 'Аппликатура',
     noteNames: 'Названия нот',
     chordNames: 'Аккордовые символы',
     loading: 'Загрузка нот',
@@ -261,12 +260,8 @@ export const music: LocaleResources['music'] = {
     },
   },
   view: {
-    label: 'Вид',
-    staves: 'Нотоносцы',
     upper: 'Верхний нотоносец',
     lower: 'Нижний нотоносец',
-    show: 'Показывать',
-    keys: 'Клавиши',
     parts: {
       chordNames: 'Аккорды',
       positions: 'Обращения',
@@ -357,11 +352,5 @@ export const music: LocaleResources['music'] = {
     vivace: { name: 'Виваче', meaning: 'Живо и быстро' },
     presto: { name: 'Престо', meaning: 'Очень быстро' },
     prestissimo: { name: 'Престиссимо', meaning: 'Как можно быстрее' },
-  },
-  degree: {
-    supertonic: 'Верхний вводный тон',
-    subdominant: 'Субдоминанта',
-    submediant: 'Субмедианта',
-    subtonic: 'Субтоника',
   },
 }

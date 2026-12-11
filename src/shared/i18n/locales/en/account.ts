@@ -69,7 +69,6 @@ export const account = {
     },
     achievements: {
       title: 'Achievements',
-      seeAll: 'See all',
       records: 'Personal records',
       milestones: 'Milestones',
       milestonesSay: 'Earn these once.',
@@ -177,7 +176,6 @@ export const account = {
       title: 'Last 7 days',
       summary: '{{time}} · {{days}} of 7 days',
       day: '{{day}}: {{time}}',
-      most: '{{time}} at most',
       empty: 'Play anything today and it shows here.',
     },
     notifications: {

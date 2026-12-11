@@ -155,8 +155,6 @@ export const settings = {
       offline: 'Offline: changes will sync when you reconnect',
       failed: 'The last sync did not complete',
     },
-    waiting_one: '{{count}} change pending',
-    waiting_other: '{{count}} changes pending',
     last: 'Last synced {{when}}',
     what: 'Your songs, playlists, recordings, progress and settings sync while you are signed in.',
     line: {

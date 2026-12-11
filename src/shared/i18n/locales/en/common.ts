@@ -6,12 +6,9 @@ export const common = {
   undo: 'Undo',
   versionHistory: {
     title: 'Version history',
-    saved: 'Saved {{when}}',
-    label: 'Version history: saved {{when}}',
   },
   editMode: {
     label: 'Mode',
-    play: 'Play',
     practice: 'Practice',
     editing: 'Edit',
     edit: 'Edit',
@@ -148,9 +145,6 @@ export const common = {
   more: 'More',
   moreActions: 'More actions',
   stop: 'Stop',
-  pedals: {
-    sustain: { name: 'Sustain', label: 'Sustain pedal — hold, or tap to latch' },
-  },
   keyboardTools: {
     short: { keys: '2D', hands: '3D', off: 'Off' },
   },
@@ -200,11 +194,9 @@ export const common = {
     soundFromApp: 'Sound from the app',
   },
   recorderSettings: {
-    click: 'Click while recording',
     metronome: 'Metronome',
     countIn: 'Start countdown',
     countIns: { '0': 'Off', '1': '1 bar', '2': '2 bars' },
-    tune: 'Hear the other staves',
   },
   midiSettings: {
     input: {

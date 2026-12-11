@@ -42,8 +42,6 @@ export const editor = {
   transpose: {
     preview: 'Preview',
     apply: 'Transpose',
-    inPlayer: 'In the Player: {{by}} ({{key}})',
-    useThis: 'Use this',
   },
   properties: {
     label: 'Properties',
@@ -320,7 +318,6 @@ export const editor = {
   },
   signature: {
     none: 'No key signature',
-    change: '{{sign}}: {{now}}',
   },
   picker: {
     cancel: 'Cancel',
@@ -458,7 +455,6 @@ export const editor = {
     resetBody: 'The layout will return to the one new songs use. You can undo this.',
     useForNew: 'Use for new songs',
     usedForNew: 'New songs will use this layout',
-    summary: '{{page}} · {{size}}',
   },
   panel: {
     label: 'Editor panel',
@@ -503,7 +499,6 @@ export const editor = {
   },
   words: {
     dynamic: 'Type a dynamic',
-    swing: 'Swing',
     text: 'Text',
     figures: 'Figured bass',
     boxed: 'Boxed text',
@@ -871,7 +866,6 @@ export const editor = {
   rest: 'Rest',
   voice: {
     two: 'Voice 2',
-    second: 'voice 2',
     exchange: 'Exchange voices',
     swapStaves: 'Swap staves',
   },
@@ -987,7 +981,6 @@ export const editor = {
     symbol: 'Chord symbol',
     suggested: 'Suggested chords',
     invalid: 'Chord not recognised',
-    delete: 'Delete chord',
     build: 'Build a chord…',
     suggestedBack: 'Suggested chords',
     wizard: 'Chord wizard',
@@ -1218,7 +1211,6 @@ export const editor = {
     chord: 'Enter a chord symbol',
     lyrics: 'Enter lyrics',
     fingering: 'Enter fingering',
-    dynamic: 'Enter a dynamic',
     undo: 'Undo',
     redo: 'Redo',
     clip: 'Copy, cut or paste the selection',
@@ -1311,7 +1303,6 @@ export const editor = {
     title: 'Publish',
     open: 'Publish…',
     status: 'Status',
-    why: 'Why publish here?',
     whyBody:
       'Publishing gives every learner this version the next time the app starts. Each version published is kept, so you can restore an earlier one.',
     standing: {
@@ -1380,7 +1371,6 @@ export const editor = {
     restore: 'Restore',
     restored: 'Restored. Learners will receive it the next time they open the app.',
     discard: 'Discard changes',
-    nothingToDiscard: 'No changes since the last publication.',
     discardTitle: 'Discard changes?',
     discardBody: 'The score will revert to its published version, and your changes will be lost.',
     discarded: 'Changes discarded',
@@ -1389,7 +1379,6 @@ export const editor = {
     actionFailed: 'It didn’t go through. Try again.',
   },
   scoreSettings: {
-    credits: 'Credits',
     names: {
       title: 'Title',
       subtitle: 'Subtitle',

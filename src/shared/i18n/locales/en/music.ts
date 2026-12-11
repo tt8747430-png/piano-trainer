@@ -232,7 +232,6 @@ export const music = {
         panorama: 'One continuous system that scrolls sideways.',
       },
     },
-    fingers: 'Fingers',
     noteNames: 'Note names',
     chordNames: 'Chord symbols',
     loading: 'Loading the music',
@@ -259,12 +258,8 @@ export const music = {
     },
   },
   view: {
-    label: 'View',
-    staves: 'Staves',
     upper: 'Upper staff',
     lower: 'Lower staff',
-    show: 'Show',
-    keys: 'Keys',
     parts: {
       chordNames: 'Chord symbols',
       positions: 'Chord positions',
@@ -348,11 +343,5 @@ export const music = {
     vivace: { name: 'Vivace', meaning: 'Lively and fast' },
     presto: { name: 'Presto', meaning: 'Very fast' },
     prestissimo: { name: 'Prestissimo', meaning: 'As fast as possible' },
-  },
-  degree: {
-    supertonic: 'Supertonic',
-    subdominant: 'Subdominant',
-    submediant: 'Submediant',
-    subtonic: 'Subtonic',
   },
 } as const

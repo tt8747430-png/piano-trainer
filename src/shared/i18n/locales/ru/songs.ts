@@ -3,16 +3,6 @@ import type { LocaleResources } from '../../types'
 export const songs: LocaleResources['songs'] = {
   title: 'Песни',
   more: 'Ещё: песни',
-  menu: {
-    archive_one: 'Архив · {{count}}',
-    archive_few: 'Архив · {{count}}',
-    archive_many: 'Архив · {{count}}',
-    archive_other: 'Архив · {{count}}',
-    trash_one: 'Корзина · {{count}}',
-    trash_few: 'Корзина · {{count}}',
-    trash_many: 'Корзина · {{count}}',
-    trash_other: 'Корзина · {{count}}',
-  },
   found: {
     songs: 'Песни',
     inExplore: 'В Обзоре',
@@ -41,10 +31,6 @@ export const songs: LocaleResources['songs'] = {
   continue: {
     title: 'Недавние',
     bar: 'Такт {{bar}} из {{total}}',
-    seeAll_one: 'Все песни: {{count}}',
-    seeAll_few: 'Все песни: {{count}}',
-    seeAll_many: 'Все песни: {{count}}',
-    seeAll_other: 'Все песни: {{count}}',
   },
   row: {
     notStarted: 'Не начата',
@@ -173,7 +159,6 @@ export const songs: LocaleResources['songs'] = {
   },
   move: {
     title: 'Переместить',
-    toCount: 'Переместить сюда: {{count}}',
     newFolder: 'Новый плейлист',
     here: 'Здесь',
     intoItself: 'Плейлист нельзя переместить в него самого или в плейлист внутри него',
@@ -314,10 +299,6 @@ export const songs: LocaleResources['songs'] = {
     toTrashAll: 'Всё в корзину',
     delete: 'Удалить',
     deleteAll: 'Удалить всё',
-    restored_one: 'Восстановлено в библиотеке: {{count}}',
-    restored_few: 'Восстановлено в библиотеке: {{count}}',
-    restored_many: 'Восстановлено в библиотеке: {{count}}',
-    restored_other: 'Восстановлено в библиотеке: {{count}}',
   },
   archive: {
     title: 'Архив',
@@ -395,14 +376,6 @@ export const songs: LocaleResources['songs'] = {
     play: 'Играть',
     stop: 'Стоп',
     title: 'Общая библиотека',
-    kinds: { label: 'Песни или рисунки', song: 'Песни', pattern: 'Рисунки' },
-    seeAll: 'Все',
-    sort: { label: 'Сортировка', new: 'Новые', saved: 'Популярные' },
-    search: 'Поиск в общей библиотеке',
-    songCount_one: '{{count}} песня',
-    songCount_few: '{{count}} песни',
-    songCount_many: '{{count}} песен',
-    songCount_other: '{{count}} песни',
     saves_one: '{{count}} сохранение',
     saves_few: '{{count}} сохранения',
     saves_many: '{{count}} сохранений',
@@ -411,7 +384,6 @@ export const songs: LocaleResources['songs'] = {
     offline: 'Нет подключения к интернету. Для общей библиотеки нужна сеть.',
     failed: 'Общая библиотека не загрузилась. Попробуйте чуть позже.',
     gone: 'Этой песни больше нет в общей библиотеке.',
-    save: 'Сохранить в мои песни',
     rightHand: 'Правая рука',
     leftHand: 'Левая рука',
     report: 'Пожаловаться',
@@ -480,7 +452,7 @@ export const songs: LocaleResources['songs'] = {
     publishFailed: 'Не получилось. Попробуйте чуть позже.',
   },
   explore: {
-    views: { label: 'Мои песни или обзор', mine: 'Мои песни', explore: 'Обзор' },
+    views: { mine: 'Мои песни', explore: 'Обзор' },
     search: 'Искать песни и людей',
     kinds: { label: 'Песни или люди', songs: 'Песни', people: 'Люди' },
     categories: {
@@ -524,7 +496,6 @@ export const songs: LocaleResources['songs'] = {
     empty: 'Пока ничего не опубликовано.',
     emptyHint: 'Опубликуйте свою песню из её настроек: «Опубликовать в библиотеке».',
     learner: 'Ученик Piano Trainer',
-    rating: 'Оценка {{average}} из 5',
     saves_one: '{{count}} сохранение',
     saves_few: '{{count}} сохранения',
     saves_many: '{{count}} сохранений',

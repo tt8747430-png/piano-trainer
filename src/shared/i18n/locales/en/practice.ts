@@ -107,38 +107,6 @@ export const practice = {
         locked: 'Locked',
         soWhat: 'So What',
       },
-      about: {
-        close:
-          'Every note of the chord packed as close together as it goes, from the lowest note of the inversion chosen. Cmaj7: C E G B.',
-        drop2:
-          'A close chord of four notes with its second note from the top moved down an octave, into the left hand. The chord opens out and keeps every note. Cmaj7: G | C E B.',
-        drop3:
-          'As drop 2, but the third note from the top goes down the octave, so the chord spreads wider. Cmaj7: E | C G B.',
-        shell:
-          'Only the root, 3rd and 7th, in the left hand: the three notes that say what the chord is, leaving the right hand free for the melody. C7: C E B♭.',
-        rootlessA:
-          'The left hand leaves the root to the bass and plays the 3rd, 5th, 7th and 9th; a dominant plays its 7th, 9th, 3rd and 13th. Through a ii–V–I in C the hand hardly moves: Dm7 F A C E, G7 F A B E, Cmaj7 E G B D.',
-        rootlessB:
-          'The same four notes as type A, starting from the other end: the 7th, 9th, 3rd and 5th; a dominant plays its 3rd, 13th, 7th and 9th. In C: Dm7 C E F A, G7 B E F A, Cmaj7 B D E G.',
-        locked:
-          'George Shearing’s locked hands: a close chord of four notes in the right hand with the melody on top, and the left hand doubling the melody an octave lower. Cmaj7 with E on top: E | G B C E.',
-        soWhat:
-          'Three 4ths with a major 3rd on top, built up from the chord’s 9th, as the piano plays it in Miles Davis’s “So What”. It has no 3rd, so it suits a minor or suspended chord. Dm7: E A | D G B.',
-      },
-      here: 'On this chord: {{notes}}',
-      bar: {
-        fourNotes:
-          'Made from a close chord of four notes, such as a 7th or 6th chord. This one has {{count}}.',
-        noThird: 'Needs the chord’s 3rd, and this chord has none.',
-        noSeventh: 'Needs a 7th, and this chord has none.',
-        notDorian:
-          'Suits only a minor or suspended chord with a perfect 5th and no major 3rd, major 7th or altered note.',
-      },
-    },
-    fingering: {
-      title: 'Fingering',
-      voiced: 'As voiced',
-      drawn: '{{hand}} over the keys: {{notes}}',
     },
     practiseIn: 'Practise {{chord}} in the Player',
     practiseThese: 'Practise these chords in the Player',
@@ -178,8 +146,6 @@ export const practice = {
     playScale: 'Play scale',
     playHow: 'How it plays',
     noFingering: 'No standard fingering for this scale',
-    walk: { title: 'Walk the chords', played: 'Played as', block: 'Block' },
-    keyProgressions: 'Progressions in this key',
   },
   intervals: {
     settings: 'Interval settings',
@@ -271,7 +237,6 @@ export const practice = {
     inKeyRow: 'In {{key}}',
     roundAndRound: '{{chords}}, round and round',
     inChordPlayer: 'Open in the Chord player',
-    inChordPlayerLine: 'With a band, in any style',
     mine: {
       new: 'New progression',
       keep: 'Keep in Mine',
@@ -304,7 +269,6 @@ export const practice = {
     },
     inversion: {
       label: 'First chord’s inversion',
-      info: 'The position a voice-led row starts in; each chord after it moves to the nearest one. A triad has no 3rd inversion, so it starts from its 2nd.',
     },
     lead: {
       label: 'Approach chords',
@@ -444,79 +408,53 @@ export const practice = {
   },
   passingChords: {
     into: '{{chords}} into {{to}}',
-    inKey: 'In the key',
-    chromatic: 'Chromatic',
-    category: {
-      dominant: 'Dominant',
-      functional: 'Functional',
-      chromatic: 'Chromatic',
-      diminished: 'Diminished',
-      diatonic: 'Diatonic',
-      cadence: 'Cadences',
-    },
     kind: {
       secondaryDominant: {
-        name: 'Secondary dominant',
         why: '{{chord}} is the V7 of {{to}}, the dominant 7th that pulls into it.',
       },
       tritoneSub: {
-        name: 'Tritone substitution',
         why: '{{chord}} stands in for the V7 of {{to}} and falls a semitone into it.',
       },
       secondaryTwoFive: {
-        name: 'Secondary ii–V',
         why: '{{chord}} and {{next}} are the ii and V of {{to}}.',
       },
       approachBelow: {
-        name: 'Chromatic approach from below',
         why: '{{chord}} rises a semitone into {{to}}.',
       },
       walkUp: {
-        name: 'Bass walking up',
         why: 'The bass climbs a semitone at a time into {{to}}.',
       },
       walkDown: {
-        name: 'Bass walking down',
         why: 'The bass falls a semitone at a time into {{to}}.',
       },
       doubleApproach: {
-        name: 'Double chromatic approach',
         why: '{{chord}} and {{next}} close in on {{to}} from a semitone below and above.',
       },
       diminishedApproach: {
-        name: 'Diminished approach',
         why: '{{chord}} leads up a semitone into {{to}}.',
       },
       diminishedAbove: {
-        name: 'Diminished approach from above',
         why: '{{chord}} slides down a semitone into {{to}}.',
       },
       commonToneDiminished: {
-        name: 'Common-tone diminished',
         why: '{{chord}} is built on the root of {{to}} and opens out into it.',
       },
       diatonicWalk: {
-        name: 'Walking through the key',
         why: 'The bass steps through the key’s own chords into {{to}}.',
       },
       backdoor: {
-        name: 'Backdoor cadence',
         why: '{{chord}} is the ♭VII7 of {{to}}. It comes in by the back door: from a whole tone below, not from the V.',
       },
       backdoorTwoFive: {
-        name: 'Backdoor ii–V',
         why: '{{chord}} and {{next}} are the iv and ♭VII7 of {{to}}, borrowed from its minor.',
       },
       plagal: {
-        name: 'Plagal cadence',
         why: '{{chord}} is the subdominant (IV) of {{to}}: the “Amen” cadence.',
       },
       minorPlagal: {
-        name: 'Minor plagal cadence',
         why: '{{chord}} is the iv of {{to}}, borrowed from its minor.',
       },
       gospelWalkUp: {
-        name: 'Gospel walk-up',
         why: '{{chord}} and {{next}} climb by whole tones into {{to}}, borrowed from its minor.',
       },
     },
@@ -595,7 +533,6 @@ export const practice = {
     placesLabel: 'Show',
     rows: 'The library',
     all: 'All',
-    styles: 'Styles',
     mine: 'Mine',
     recent: 'Recently used',
     noRecent: 'Nothing opened yet',
@@ -673,7 +610,6 @@ export const practice = {
     },
   },
   metronome: {
-    info: 'Set the tempo with − and +, the slider, or Tap tempo: tap it in time and the Metronome takes the tempo of your last taps. The squares are the bar’s beats: tap one to make it an accent, a plain beat or silent. Space starts and stops it; ↑ and ↓ change the tempo by 1, with Shift by 10.',
     bpm: 'BPM',
     slider: 'Tempo',
     tempo: 'Tempo: {{bpm}} BPM',
@@ -706,7 +642,6 @@ export const practice = {
       '16ths': 'Sixteenth notes',
       swing: 'Swung eighths',
     },
-    trainers: 'Practice aids',
     speed: {
       label: 'Speed trainer',
       info: 'Builds tempo gradually: the Metronome starts at the start tempo, rises by the increment every few bars and holds the target tempo once it is reached.',

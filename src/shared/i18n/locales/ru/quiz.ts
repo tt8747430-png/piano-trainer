@@ -152,7 +152,6 @@ export const quiz: LocaleResources['quiz'] = {
     averageTime: 'Среднее время',
     seconds: '{{seconds}} с',
     bestStreak: 'Лучшая серия',
-    missed: 'Ошибки',
     noneMissed: 'Без ошибок',
     again: 'Ещё раз',
     cards: 'Карточек',
