@@ -1354,3 +1354,10 @@ pedal keys) joins pedal lines that meet in the chosen span, or the whole song wi
 followed by a press becomes one change (retake). Split has no form here: the pedal line already reads a release
 and a press at one place as a change (`pedalLine`). Dorico's Remove rests has nothing to act on, since rests are
 the gaps between notes, not stored items.
+
+### Snap to the grid, Dorico's Requantize (built 2026-12-11)
+
+`dorico/score-editing/NOTE_INPUT.md` §7, Requantize: the menu's Rhythm › Snap to the grid moves the chosen notes'
+starts and ends (the whole staff with nothing chosen) to the nearest step of the status bar's rhythmic grid, at
+least one step long; two notes of one pitch landing on one place become one. One Undo. Its words: "Snap to the
+grid". Dorico's dialog of options is the take review's quantise, which stays there.

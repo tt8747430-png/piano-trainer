@@ -246,6 +246,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('halve'), act({ type: 'scale', by: 0.5 })),
                   item(t('double'), act({ type: 'scale', by: 2 })),
                   item(t('regroup'), act({ type: 'regroup' })),
+                  item(t('requantize'), act({ type: 'requantize' })),
                   item(t('forceDuration'), act({ type: 'flag', flag: 'forced' })),
                   item(t('extendToNext'), act({ type: 'meetNext', fit: 'extend' })),
                   item(t('shortenToNext'), act({ type: 'meetNext', fit: 'shorten' })),

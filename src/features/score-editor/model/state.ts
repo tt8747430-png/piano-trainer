@@ -158,6 +158,7 @@ export type EditorAction =
   | { readonly type: 'addOnDrag' }
   | { readonly type: 'lockCaret' }
   | { readonly type: 'mergePedals' }
+  | { readonly type: 'requantize' }
   | { readonly type: 'lyricVerse'; readonly by: -1 | 1 }
   | { readonly type: 'voice' }
   | { readonly type: 'cross'; readonly to: CrossTo; readonly joins?: boolean }

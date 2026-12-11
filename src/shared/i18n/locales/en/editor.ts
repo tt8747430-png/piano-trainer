@@ -839,6 +839,7 @@ export const editor = {
     featherRit: 'Feathered beam, rit.',
   },
   regroup: 'Regroup rhythms',
+  requantize: 'Snap to the grid',
   swing: {
     light: 'Light swing',
     medium: 'Medium swing',

@@ -845,6 +845,7 @@ export const editor: LocaleResources['editor'] = {
     featherRit: 'Веерная вязка, rit.',
   },
   regroup: 'Перегруппировать ритм',
+  requantize: 'Выровнять по сетке',
   swing: {
     light: 'Лёгкий свинг',
     medium: 'Средний свинг',

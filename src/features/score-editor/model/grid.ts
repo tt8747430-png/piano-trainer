@@ -41,3 +41,25 @@ export function movedByGrid(
   )
   return pasteNotes(withNotes(draft, layer, kept), layer, to, clip, false).draft
 }
+
+export function requantized(draft: Draft, layer: NoteLayer, span: TickSpan, step: Tick): Draft {
+  const snap = (tick: Tick) => Math.round(tick / step) * step
+  const notes = notesOf(draft, layer)
+  const seen = new Set<string>()
+  let changed = false
+  const next = notes.flatMap((n) => {
+    if (n.startTick < span.from || n.startTick >= span.to) return [n]
+    const startTick = snap(n.startTick)
+    const end = Math.max(snap(n.startTick + n.durationTicks), startTick + step)
+    const key = `${n.midi} ${startTick} ${n.voice ?? 1}`
+    if (seen.has(key)) {
+      changed = true
+      return []
+    }
+    seen.add(key)
+    if (startTick === n.startTick && end - startTick === n.durationTicks) return [n]
+    changed = true
+    return [{ ...n, startTick, durationTicks: end - startTick }]
+  })
+  return changed ? withNotes(draft, layer, next) : draft
+}

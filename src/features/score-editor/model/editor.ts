@@ -11,7 +11,7 @@ import { movedClef, setClefIn } from './clefs'
 import { shownRows, staffLeftFor } from './rows'
 import { scaleNotes } from './scale'
 import { chordSpan, explodeNotes, implodeNotes } from './explode'
-import { isGridStep, movedByGrid, nextGrid } from './grid'
+import { isGridStep, movedByGrid, nextGrid, requantized } from './grid'
 import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
 import { versesMoved } from './lyric-verses'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
@@ -931,6 +931,14 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             struck: null,
             selection: state.selection,
           })
+    case 'requantize': {
+      if (layer === 'chords') return state
+      const span = state.selection ? selectionSpan(state.selection) : { from: 0, to: Infinity }
+      const snapped = requantized(draft, layer, span, state.grid)
+      return snapped === draft
+        ? state
+        : commit(state, snapped, { struck: null, selection: state.selection })
+    }
     case 'regroup':
       return layer === 'chords'
         ? state
