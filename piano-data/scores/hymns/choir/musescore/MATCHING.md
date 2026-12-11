@@ -1143,3 +1143,8 @@ by hand.
   release downloads are refused in a session scoped to the project), run headless as `mscore`: `xvfb-run -a
   dbus-run-session -- flatpak run --filesystem=host --filesystem=/tmp --command=mscore org.musescore.MuseScore`, with
   the system bus started first (`mkdir -p /run/dbus && dbus-daemon --system --fork`).
+- **Song 19's third pass: the texts' size, a line after the men's "dori."** The sheet sets "Andante Allegretto Vioi",
+  "Cor mut cu A", "Bas", "Trio: …", "Tutti" and "Vioi" larger than the house's texts: `texts-size: 13` (measured
+  against the sheet's system width; the tempo words alone run a little larger on the sheet). The men's "sla-vă şi
+  splen-dori." (bar 72) draws no line over the eighths after it: `dori.| _ _ _`. Their "de" in bar 80 is one note,
+  which MuseScore draws no line after (song 7, bar 123).

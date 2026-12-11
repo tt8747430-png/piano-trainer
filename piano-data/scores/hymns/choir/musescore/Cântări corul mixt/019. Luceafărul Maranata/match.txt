@@ -9,6 +9,7 @@ time: 4/4
 count-pickup
 no-page-numbers
 texts-font: Arial
+texts-size: 13
 split-lower: 18-26
 split-staff: 27-34 up-all 31-34
 flagged: 1-8, 35-36
@@ -217,6 +218,6 @@ slur: Soprano 120+1/2 +1/8, Soprano 120+3/4 +1/8, Alto 120+1/2 +1/8, Alto 120+3/
 
 [Bass italic]
 1: @18 A -- le -- lu -- ia! Lu -- cea -- fă -- rul I -- sus ne lu -- mi -- nea -- ză dru -- mul că -- tre cer, Ne în -- tă -- reş -- te să a -- jun -- gem sus pâ -- nă vom fi în cer cu sfân -- tul Miel.
-1: @65 Sus ne es -- te ţa -- ra, sus ne es -- te ţa -- ra Noi spre ea vom mer -- ge, spre ea vom mer -- ge, Pa -- ra -- di -- sul veş -- nic, Pa -- ra -- di -- sul veş -- nic Sla -- vă şi splen -- dori, da, sla -- vă şi splen -- dori. _ _ _
+1: @65 Sus ne es -- te ţa -- ra, sus ne es -- te ţa -- ra Noi spre ea vom mer -- ge, spre ea vom mer -- ge, Pa -- ra -- di -- sul veş -- nic, Pa -- ra -- di -- sul veş -- nic Sla -- vă şi splen -- dori, da, sla -- vă şi splen -- dori.| _ _ _
 1: @73 Stră -- zi -- le de a -- ur stră -- zi -- le de a -- ur, sti -- cla stră -- ve -- zi -- e Glo -- ri -- e'l fi -- e! Fi me -- reu cu I -- sus, fi me -- reu cu I -- sus dân -- du'l sla -- vă'n veci de veci.
 1: @90 Ma -- ra -- na -- ta, ma -- ra -- na -- ta! @94 Ma -- ra -- na -- ta, ma -- ra -- na -- ta! @97 * (în veci) _
