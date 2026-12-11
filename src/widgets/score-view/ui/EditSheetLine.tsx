@@ -55,7 +55,7 @@ export const EditSheetLine = memo(function EditSheetLine({
   playhead: { readonly tick: Tick; readonly clock: () => Tick | null } | null
   chordNote: Midi | null
   grace: boolean
-  selection: { readonly from: Tick; readonly to: Tick } | null
+  selection: { readonly from: Tick; readonly to: Tick; readonly staves?: readonly Layer[] } | null
   chordNames: boolean
   fingers: boolean
   names: boolean
@@ -86,6 +86,9 @@ export const EditSheetLine = memo(function EditSheetLine({
       : selection
         ? {
             staff,
+            more: (selection.staves ?? []).flatMap((each) =>
+              each === 'chords' || each === layer ? [] : [layerStaff(each)],
+            ),
             from: selection.from - sheet.line.start,
             to: selection.to - sheet.line.start,
           }

@@ -58,6 +58,7 @@ export function ScoreView({
   selected?:
     | {
         readonly staff?: StaffId
+        readonly more?: readonly StaffId[]
         readonly from: Tick
         readonly to: Tick
         readonly midi?: Midi | undefined
@@ -178,6 +179,7 @@ export function ScoreView({
   }, [engraving, score, hiddenShown])
 
   const selectedStaff = selected?.staff
+  const selectedMore = useSameWhileEqual(selected?.more)
   const selectedFrom = selected?.from
   const selectedTo = selected?.to
   const selectedKey = selected?.midi
@@ -215,7 +217,7 @@ export function ScoreView({
     const marked = chosenParts(
       element,
       {
-        staves: selectedStaff === undefined ? undefined : [selectedStaff],
+        staves: selectedStaff === undefined ? undefined : [selectedStaff, ...(selectedMore ?? [])],
         from: selectedFrom,
         to: selectedTo,
       },
@@ -226,7 +228,16 @@ export function ScoreView({
     return () => {
       for (const each of marked) each.classList.remove('note-chosen')
     }
-  }, [engraving, selectedStaff, selectedFrom, selectedTo, selectedKey, selectedGrace, selectedMark])
+  }, [
+    engraving,
+    selectedStaff,
+    selectedMore,
+    selectedFrom,
+    selectedTo,
+    selectedKey,
+    selectedGrace,
+    selectedMark,
+  ])
 
   const size =
     engraving.status === 'ready'

@@ -17,7 +17,7 @@ import { versesMoved } from './lyric-verses'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
 import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
-import { chordNoteStep, staffStep, voiceStep } from './chord-note'
+import { chordNoteStep, reachStaff, selectedStaves, staffStep, voiceStep } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
 import { isHandLayer, lyricsLayer, type Draft, type Layer, type NoteLayer } from './draft'
@@ -35,7 +35,7 @@ import { lineEndMoved, setBarLengths } from './bars'
 import { fillSlashes } from './slashes'
 import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
-import { commit, dragBase, undone, undoneTo } from './history'
+import { asOneStep, commit, dragBase, undone, undoneTo } from './history'
 import { keyPlayed, keyWaiting } from './keys-played'
 import {
   createdVoice,
@@ -347,11 +347,46 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
       ? state
       : reduce(state, { type: 'key', key, time: 0, together: Number.NEGATIVE_INFINITY })
   }
-  const next = reduceChosen(state, action)
+  const next =
+    state.selection?.staffHead !== undefined && ACROSS_STAVES.has(action.type)
+      ? acrossStaves(state, action)
+      : reduceChosen(state, action)
   const grew = next.growing && ENDS_GROWING.has(action.type) ? { ...next, growing: null } : next
   return grew.waiting.length > 0 && (grew.layer !== state.layer || ENDS_WAITING.has(action.type))
     ? { ...grew, waiting: [] }
     : grew
+}
+
+const ACROSS_STAVES: ReadonlySet<EditorAction['type']> = new Set([
+  'delete',
+  'rest',
+  'step',
+  'shift',
+  'accidental',
+  'respell',
+  'removeAccidentals',
+  'courtesy',
+  'mark',
+  'clearArticulations',
+  'notehead',
+  'stem',
+  'hide',
+  'tie',
+  'fingers',
+])
+
+function acrossStaves(state: EditorState, action: Keyed): EditorState {
+  const { selection } = state
+  const done = selectedStaves(state.draft, state.layer, selection).reduce(
+    (now, layer) => reduceChosen({ ...now, layer, selection, mark: null, moreMarks: [] }, action),
+    state,
+  )
+  return asOneStep(state, {
+    ...done,
+    layer: state.layer,
+    selection,
+    caret: placed(done.draft, state.layer, state.caret),
+  })
 }
 
 function reduceChosen(state: EditorState, action: Keyed): EditorState {
@@ -789,6 +824,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     }
     case 'staff':
       return staffStep(state, action.direction)
+    case 'reachStaff':
+      return reachStaff(state, action.direction, action.far)
     case 'voiceStep':
       return voiceStep(state, action.direction)
     case 'key':

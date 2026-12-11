@@ -1357,6 +1357,8 @@ export const editor = {
     extend: 'Extend or reduce the selection by one note',
     extendBar: 'Extend the selection to the end or start of the bar',
     extendEnds: 'Extend the selection to the start or end of the score',
+    extendStaff: 'Extend the selection to the staff above or below',
+    extendStaves: 'Extend the selection to the top or bottom staff',
     selectAll: 'Select the whole staff',
     deselect: 'Clear the selection',
     escape: 'Stop note input; press again to clear the selection',

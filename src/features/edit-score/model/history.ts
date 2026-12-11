@@ -37,6 +37,11 @@ export function commit(
   }
 }
 
+export function asOneStep(before: EditorState, after: EditorState): EditorState {
+  if (after.draft === before.draft) return after
+  return { ...after, past: [...before.past, snapshotOf(before)].slice(-HISTORY), future: [] }
+}
+
 export const dragBase = (state: EditorState, joins: boolean): Draft =>
   joins ? (state.past.at(-1)?.draft ?? state.draft) : state.draft
 

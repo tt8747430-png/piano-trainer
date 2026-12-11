@@ -53,7 +53,13 @@ import {
   type SheetPoint,
 } from '@/shared/ui/score'
 import { useTextScale } from '@/shared/ui'
-import { layerAt, layerOfNote, staffOfLayer, type SheetLineBars } from '../model/line-music'
+import {
+  layerAt,
+  layerOfNote,
+  staffOfLayer,
+  stavesSpan,
+  type SheetLineBars,
+} from '../model/line-music'
 import { chordRow, chosenBand } from '../model/chosen-band'
 import {
   chordFieldBox,
@@ -172,7 +178,7 @@ export function LineOverlay({
   chordNote?: Midi | null
   playhead: { readonly tick: Tick; readonly clock: () => Tick | null } | null
   scroller?: RefObject<HTMLElement | null> | undefined
-  selection: { readonly from: Tick; readonly to: Tick } | null
+  selection: { readonly from: Tick; readonly to: Tick; readonly staves?: readonly Layer[] } | null
   chordNames: boolean
   beats: readonly BeatMark[]
   edit: EditPrinted
@@ -309,7 +315,9 @@ export function LineOverlay({
     .map((column) => line.start + column.tick)
   const chosen = chosenBand(layout, line.start, selection, {
     row,
-    staff: staffOfLayer(layout.staves, layer),
+    staff: stavesSpan(
+      (selection?.staves ?? [layer]).flatMap((each) => staffOfLayer(layout.staves, each) ?? []),
+    ),
     beats,
   })
   const caretOnNote =
@@ -394,7 +402,10 @@ export function LineOverlay({
     if (!lines) return false
     const at = line.start + picked.tick
     const inChoice =
-      selection !== null && target === layer && at >= selection.from && at < selection.to
+      selection !== null &&
+      (selection.staves ?? [layer]).includes(target) &&
+      at >= selection.from &&
+      at < selection.to
     if (!inChoice) onPlace(at, target, false, picked.index === undefined ? undefined : picked.midi)
     pulled.current = { lines, applied: 0, lengthened: 0 }
     return true

@@ -455,6 +455,7 @@ const KEYPAD_WITH_ALT: Readonly<Record<string, EditorShortcut>> = {
 export interface EditorAt {
   readonly layer: Layer
   readonly caretShown: boolean
+  readonly selecting?: boolean
 }
 
 function letterPitch(
@@ -502,6 +503,9 @@ export function shortcutOf(press: KeyPress, at: EditorAt, keys: EditorKeys): Edi
     const keypad = (press.altKey ? KEYPAD_WITH_ALT : KEYPAD)[press.code]
     if (keypad) return isInputMode(keypad) && layer === 'chords' ? null : keypad
   }
+  const vertical = press.key === 'ArrowUp' ? 1 : press.key === 'ArrowDown' ? -1 : 0
+  if (vertical !== 0 && press.shiftKey && !press.altKey && (at.selecting || !at.caretShown))
+    return { type: 'reachStaff', direction: vertical, far: mod }
   const tool = toolOf(press, keys)
   if (tool) return isInputMode(tool.does) && layer === 'chords' ? null : tool.does
   const interval = /^Digit([2-8])$/.exec(press.code)?.[1]

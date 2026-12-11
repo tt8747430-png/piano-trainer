@@ -75,6 +75,7 @@ export interface Selection {
   readonly anchor: TickSpan
   readonly head: TickSpan
   readonly keep?: SelectFilter
+  readonly staffHead?: NoteLayer
 }
 
 export interface Struck {
@@ -216,6 +217,7 @@ export type EditorAction =
   | { readonly type: 'copyTo'; readonly tick: Tick; readonly layer: NoteLayer }
   | { readonly type: 'chordNote'; readonly direction: -1 | 1; readonly onward?: true }
   | { readonly type: 'staff'; readonly direction: -1 | 1 }
+  | { readonly type: 'reachStaff'; readonly direction: -1 | 1; readonly far: boolean }
   | { readonly type: 'voiceStep'; readonly direction: -1 | 1 }
   | {
       readonly type: 'key'

@@ -38,6 +38,7 @@ export {
   type NoteLayer,
 } from './model/draft'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
+export { selectedStaves } from './model/chord-note'
 export { GRID_STEPS, GRID_VALUES } from './model/grid'
 export {
   chosenBars,

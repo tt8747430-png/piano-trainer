@@ -400,14 +400,14 @@ export function useScoreEditor(
     if (ARROWS.has(event.key) && event.target.closest(OWN_ARROWS)) return
     if (PRESSES.has(event.key) && takesKey(event.target)) return
     if (letters.typed(event)) return
-    const { layer, caretShown } = store.getState()
+    const { layer, caretShown, selection } = store.getState()
     const plain = !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey
     const shortcut: EditorShortcut | null =
       event.key === ' ' && plain
         ? editorKeys.letters === 'dorico' && caretShown && layer !== 'chords'
           ? { type: 'advance' }
           : { type: 'play' }
-        : shortcutOf(event, { layer, caretShown }, editorKeys)
+        : shortcutOf(event, { layer, caretShown, selecting: selection !== null }, editorKeys)
     if (!shortcut) return
     if (event.repeat && !REPEATS.has(shortcut.type)) {
       event.preventDefault()

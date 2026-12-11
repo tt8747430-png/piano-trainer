@@ -21,6 +21,7 @@ import {
   stretchedEnding,
   notesAt,
   placesIn,
+  selectedStaves,
   selectionSpan,
   tapsIn,
   type Layer,
@@ -119,7 +120,13 @@ export function EditorSheet({
   const grace = useEditorState((state) => state.grace)
   const mark = useEditorState((state) => state.mark)
   const moreMarks = useEditorState((state) => state.moreMarks)
-  const chosen = useMemo(() => (selection ? selectionSpan(selection) : null), [selection])
+  const chosen = useMemo(
+    () =>
+      selection
+        ? { ...selectionSpan(selection), staves: selectedStaves(draft, layer, selection) }
+        : null,
+    [selection, draft, layer],
+  )
   const rangesShown = useSettings((state) => selectScoreView(state).outOfRange)
   const transposing = useSettings((state) => selectScoreView(state).transposing)
   const named = useSettings((state) => selectPractice(state).namedNotes)

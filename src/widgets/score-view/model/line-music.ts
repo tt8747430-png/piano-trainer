@@ -173,14 +173,26 @@ export function layerAt(y: number, layout: ScoreLayout, chordNames: boolean): La
   return staffLayer(at?.staff ?? 'treble')
 }
 
-export function staffOfLayer(
-  staves: ScoreLayout['staves'],
-  layer: Layer,
-): { readonly staff: StaffId; readonly top: number; readonly bottom: number } | undefined {
+export function staffOfLayer(staves: ScoreLayout['staves'], layer: Layer): StaffBox | undefined {
   if (layer === 'chords') return undefined
   const staff = layerStaff(layer)
   const box = staves[staff]
   return box ? { staff, ...box } : undefined
+}
+
+type StaffBox = { readonly staff: StaffId; readonly top: number; readonly bottom: number }
+
+export function stavesSpan(boxes: readonly StaffBox[]): StaffBox | undefined {
+  const [first, ...rest] = boxes
+  return rest.reduce<StaffBox | undefined>(
+    (all, box) =>
+      all && {
+        staff: all.staff,
+        top: Math.min(all.top, box.top),
+        bottom: Math.max(all.bottom, box.bottom),
+      },
+    first,
+  )
 }
 
 function linePedal(draft: Draft, from: Tick, to: Tick): { pedal?: PedalEvent[] } {

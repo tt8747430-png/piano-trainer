@@ -56,8 +56,8 @@ after every compaction, so the plan is read from the file, never from a summary.
     from pass 3 (tempo qualifiers 7b87adc74, Tempo equation b263c475f, the fp builder 994548236, Whole page cb1b1a37f, Follow playhead 870878e90, the status bar page 24afec94c, a typed hairpin over a selection 87c1c42dd, additive meters b2e43a40e, atonal key done): the status bar's page
     number, Follow playhead and zoom's Whole page; a popover hairpin over a selection (opening a field clears it); atonal and open
     keys; additive meters kept as 2+3. Pass 4 after the consolidation plan. Left from pass 2 (H hand tool cb6601aec, the fourth dot 5382cfe84, the inverse swell 72c0429f9 done; ⌥N/⌥M,
-    ⇧⌥←→, O, K, comma, ⇧N and the dot kept on a new value found built): a selection over several staves (Dorico's ⇧↑↓
-    and ⌘⇧↑↓ outside note input), Insert's Player and Global-bar scopes, KeepBars and AllSongsShelf printed bar numbers.
+    ⇧⌥←→, O, K, comma, ⇧N and the dot kept on a new value found built; Insert's Player scope and the selection over
+    several staves, ⇧↑↓ and ⌘⇧↑↓, done): KeepBars and AllSongsShelf printed bar numbers.
     For pass 2 to check: changing a dotted note's value keeps the dot (a dotted half pressed to quarter becomes a
     dotted quarter) — Dorico's rule from `NOTE_INPUT.md`; keys not built yet: O force duration, K pitch before
     duration, `,` rest mode, stress/unstress, ⇧⌥←→ by the grid, Return/⇧N start input, Z/X zoom, H hand tool.

@@ -1,10 +1,10 @@
 import { NOTE_VOICES, voiceOf, type NoteVoice } from '@/shared/lib/music'
 import { placed } from './caret-moves'
-import { isHandLayer, type Layer } from './draft'
+import { isHandLayer, type Layer, type NoteLayer, type Draft } from './draft'
 import { marksAt, sameMark } from './mark-edits'
 import { notesAt } from './notes'
 import { shownRows } from './rows'
-import type { EditorState } from './state'
+import type { EditorState, Selection } from './state'
 
 export function staffNear(layer: Layer, direction: -1 | 1, rows: readonly Layer[]): Layer {
   const at = rows.indexOf(layer)
@@ -57,6 +57,37 @@ export function staffStep(state: EditorState, direction: -1 | 1): EditorState {
     selection: null,
     struck: null,
   }
+}
+
+const noteRows = (draft: Draft): NoteLayer[] =>
+  shownRows(draft).filter((row): row is NoteLayer => row !== 'chords')
+
+export function selectedStaves(
+  draft: Draft,
+  layer: Layer,
+  selection: Selection | null,
+): readonly NoteLayer[] {
+  if (layer === 'chords') return []
+  const rows = noteRows(draft)
+  const from = rows.indexOf(layer)
+  const to = selection?.staffHead === undefined ? from : rows.indexOf(selection.staffHead)
+  if (from < 0 || to < 0) return [layer]
+  return rows.slice(Math.min(from, to), Math.max(from, to) + 1)
+}
+
+export function reachStaff(state: EditorState, direction: -1 | 1, far: boolean): EditorState {
+  const { draft, layer, selection } = state
+  if (!selection || layer === 'chords') return state
+  const rows = noteRows(draft)
+  const at = rows.indexOf(selection.staffHead ?? layer)
+  const next = far
+    ? direction > 0
+      ? rows[0]
+      : rows.at(-1)
+    : rows[Math.max(0, Math.min(rows.length - 1, at - direction))]
+  if (next === undefined) return state
+  const { staffHead: _was, ...rest } = selection
+  return { ...state, selection: next === layer ? rest : { ...rest, staffHead: next } }
 }
 
 function voiceAt(state: EditorState, to: NoteVoice, direction: -1 | 1): EditorState | null {
