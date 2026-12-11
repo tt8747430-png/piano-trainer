@@ -504,6 +504,8 @@ export interface NoteMarks {
   readonly niente?: true
   readonly fingerCautionary?: true
   readonly tempoApprox?: true
+  readonly hairpinWords?: true
+  readonly pocoAPoco?: true
   readonly tempoTextOnly?: true
   readonly noAccid?: true
   readonly fingerTo?: Finger

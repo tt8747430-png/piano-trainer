@@ -128,6 +128,11 @@ const figuresOf = (text: string): string[] =>
     .filter(Boolean)
     .map((figure) => figure.replace(/[#bn]/g, (sign) => FIGURE_SIGNS[sign] ?? sign))
 
+const HAIRPIN_WORDS = {
+  plain: { cres: 'cresc.', dim: 'dim.' },
+  poco: { cres: 'poco a poco cresc.', dim: 'poco a poco dim.' },
+} as const
+
 export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement'>
 
 function tupletLook(style: NotationStyle | undefined): string {
@@ -440,6 +445,7 @@ interface Open {
     readonly id: string
     readonly form: 'cres' | 'dim'
     readonly niente?: true
+    readonly words?: 'plain' | 'poco'
     readonly vo?: number
     readonly ho?: number
   }
@@ -1011,9 +1017,13 @@ class Writer {
         ...(marks.slurDashed ? { dashed: true as const } : {}),
       }
     if (marks.hairpin) {
-      if (open.hairpin)
+      if (open.hairpin?.words)
         controls.push(
-          `<hairpin xml:id="${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" staff="${n}" form="${open.hairpin.form}"${open.hairpin.niente ? ' niente="true"' : ''} startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}${open.hairpin.ho ? ` ho="${open.hairpin.ho}"` : ''}/>`,
+          `<dir xml:id="${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" type="hairpin-words" staff="${n}" place="below" startid="#${open.hairpin.id}" endid="#${id}" extender="true" lform="dashed"><rend fontstyle="italic">${HAIRPIN_WORDS[open.hairpin.words][open.hairpin.form]}</rend></dir>`,
+        )
+      else if (open.hairpin)
+        controls.push(
+          `<hairpin xml:id=""${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" staff="${n}" form="${open.hairpin.form}"${open.hairpin.niente ? ' niente="true"' : ''} startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}${open.hairpin.ho ? ` ho="${open.hairpin.ho}"` : ''}/>`,
         )
       open.hairpin =
         marks.hairpin === 'end'
@@ -1022,6 +1032,7 @@ class Writer {
               id,
               form: marks.hairpin === 'cresc' ? 'cres' : 'dim',
               ...(marks.niente ? { niente: true as const } : {}),
+              ...(marks.hairpinWords ? { words: marks.pocoAPoco ? 'poco' : 'plain' } : {}),
               ...(marks.offsets?.hairpin ? { vo: marks.offsets.hairpin } : {}),
               ...(marks.shifts?.hairpin ? { ho: marks.shifts.hairpin } : {}),
             }

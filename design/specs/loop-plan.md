@@ -84,7 +84,7 @@ what the owner sees, then housekeeping, then what waits on the owner.
       fingering, fermata length. Not buildable: rest height (rests are gaps, not stored), split pedal (no form),
       partial beam direction and stress/unstress (MEI has neither). Chord symbols between the staves built 2026-12-11 (Layout › Chord symbols › Place). Molto and possibile built. From the
       `ENGINE_FROM_BINARY.md` audit, tempo changes approximate/text only built; next in order: the opening tempo's heading takes both, tempo range, note velocity (text below
-      the staff, verse numbers built), translation lyrics, gradual dynamics as words, per-tuplet number and
+      the staff, verse numbers built), gradual dynamics as words (built), translation lyrics, per-tuplet number and
       bracket, parenthesised chord symbols, a dynamic's free prefix/suffix, centred beam, one mark's size. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);

@@ -1226,12 +1226,27 @@ const FLAG_LABEL = {
   fingerCautionary: 'cautionaryFingering',
   trillUpper: 'trillUpper',
   tempoApprox: 'tempoApprox',
+  hairpinWords: 'hairpinWords',
+  pocoAPoco: 'pocoAPoco',
   tempoTextOnly: 'tempoTextOnly',
   featherAccel: 'beams.featherAccel',
   featherRit: 'beams.featherRit',
 } as const
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  hairpinWords: (
+    <>
+      <text x="7" y="13" textAnchor="middle" fontSize="8" fontStyle="italic" fill="currentColor">
+        cr.
+      </text>
+      <path d="M13 11h2M17 11h2M21 11h1" stroke="currentColor" strokeWidth="1.5" />
+    </>
+  ),
+  pocoAPoco: (
+    <text x="12" y="15" textAnchor="middle" fontSize="7" fontStyle="italic" fill="currentColor">
+      poco a p.
+    </text>
+  ),
   tempoApprox: (
     <text
       x="12"

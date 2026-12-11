@@ -1472,3 +1472,10 @@ change in the music: Approximate tempo prints "c. ♩ = 100" (saved `tapprox`); 
 alone, "Allegro", while playback keeps the speed (saved `tword`; without a word the mark still prints). MusicXML
 leaves the metronome out for text only; "c." has no MusicXML form and is not written. The song's opening tempo is
 the heading's, not a mark, and does not take them yet.
+
+### Gradual dynamics as words (built 2026-12-11)
+
+`ENGINE_FROM_BINARY.md` §5 Dynamics: a hairpin can be written as words with a dashed continuation. Properties ›
+Common › Gradual dynamic as words prints "cresc." or "dim." with dashes to the hairpin's end (MEI `dir` with
+`extender` and `lform="dashed"`, keeping the hairpin's id so it is still chosen and dragged as one); Poco a poco
+writes "poco a poco cresc.". Saved `hpwords`, `hppoco`. MusicXML still writes the wedge.

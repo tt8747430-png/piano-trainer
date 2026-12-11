@@ -701,6 +701,8 @@ export const editor: LocaleResources['editor'] = {
   dashedSlur: 'Пунктирная лига',
   dashedTie: 'Пунктирная связующая лига',
   niente: 'Кружок niente',
+  hairpinWords: 'Постепенная динамика словами',
+  pocoAPoco: 'Poco a poco',
   tempoApprox: 'Темп приблизительно',
   tempoTextOnly: 'Темп только словом',
   cautionaryFingering: 'Аппликатура в скобках',

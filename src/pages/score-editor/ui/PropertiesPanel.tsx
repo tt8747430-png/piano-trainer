@@ -85,6 +85,8 @@ const read = (state: EditorState) => {
     trill: trills.size === 1 ? ([...trills][0] ?? null) : null,
     trillUpper: flaggedAs('trillUpper')(state),
     tempoApprox: flaggedAs('tempoApprox')(state),
+    hairpinWords: flaggedAs('hairpinWords')(state),
+    pocoAPoco: flaggedAs('pocoAPoco')(state),
     tempoTextOnly: flaggedAs('tempoTextOnly')(state),
     speedSet: notes.some((n) => n.marks?.finalSpeed !== undefined),
     speed: speeds.size === 1 ? ([...speeds][0] ?? null) : null,
@@ -130,6 +132,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
       | 'fingerCautionary'
       | 'trillUpper'
       | 'tempoApprox'
+      | 'hairpinWords'
+      | 'pocoAPoco'
       | 'tempoTextOnly',
     group: Group,
     label: string,
@@ -279,6 +283,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         flag('slurDashed', 'ties', t('dashedSlur')),
         flag('tieDashed', 'ties', t('dashedTie')),
         flag('niente', 'common', t('niente')),
+        flag('hairpinWords', 'common', t('hairpinWords')),
+        flag('pocoAPoco', 'common', t('pocoAPoco')),
         flag('fingerCautionary', 'notes', t('cautionaryFingering')),
         {
           id: 'beam',
