@@ -28,7 +28,8 @@ import { useNotesChosen } from '../model/use-notes-chosen'
 import { FieldKey } from './FieldKey'
 import { CodaSign } from './palette-icons'
 import { PassKeys } from './PassKeys'
-import { TempoChangePopover, tempoAtCaret } from './TempoPopover'
+import { TempoChangePopover } from './TempoPopover'
+import { tempoAtCaret } from '../model/caret-marks'
 import {
   KeyGrid,
   PaletteKey,
@@ -41,7 +42,7 @@ import {
 import { useClefAt } from '../model/use-clef-at'
 import { ClefPicker } from './ClefPicker'
 import { BarlinePicture } from './sign-pictures'
-import { marksAt } from './WordsFields'
+import { caretMarks } from '../model/caret-marks'
 
 const TEXT_GROUPS = EXPRESSION_GROUP_IDS.filter(
   (group) => group !== 'tempo' && group !== 'function' && group !== 'conductor',
@@ -319,8 +320,8 @@ const TEXT_STYLE_KEYS = {
 function TextStyleKey({ style }: { style: TextStyle }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const written = useEditorState((state) => marksAt(state)?.text !== undefined)
-  const on = useEditorState((state) => marksAt(state)?.[style] === true)
+  const written = useEditorState((state) => caretMarks(state)?.text !== undefined)
+  const on = useEditorState((state) => caretMarks(state)?.[style] === true)
   const key = TEXT_STYLE_KEYS[style]
   return (
     <PaletteKey
@@ -340,8 +341,8 @@ function TextStyleKey({ style }: { style: TextStyle }) {
 function TextBoxKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const written = useEditorState((state) => marksAt(state)?.text !== undefined)
-  const boxed = useEditorState((state) => marksAt(state)?.textBox === true)
+  const written = useEditorState((state) => caretMarks(state)?.text !== undefined)
+  const boxed = useEditorState((state) => caretMarks(state)?.textBox === true)
   return (
     <PaletteKey
       label={t('words.boxed')}
@@ -395,8 +396,8 @@ export function TextKeys() {
 function SystemTextKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const written = useEditorState((state) => marksAt(state)?.text !== undefined)
-  const system = useEditorState((state) => marksAt(state)?.textSystem === true)
+  const written = useEditorState((state) => caretMarks(state)?.text !== undefined)
+  const system = useEditorState((state) => caretMarks(state)?.textSystem === true)
   return (
     <PaletteKey
       label={t('words.system')}

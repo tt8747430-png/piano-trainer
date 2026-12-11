@@ -1,7 +1,6 @@
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { fullLayout, PIECE_TEMPO, TEMPO_LOOKS, type TempoLook } from '@/entities/piece'
-import { notesOf, type EditorState } from '@/features/score-editor'
 import {
   beatUnit,
   tempoMark,
@@ -13,6 +12,7 @@ import {
 import { Segmented } from '@/shared/ui/Segmented'
 import { Button } from '@/shared/ui/primitives/button'
 import { TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
+import { tempoMarkedAtCaret } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { SignPicker } from './SignPicker'
 
@@ -116,14 +116,6 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
     </div>
   )
 }
-
-function tempoMarkedAtCaret(state: EditorState) {
-  return state.layer === 'chords'
-    ? undefined
-    : notesOf(state.draft, state.layer).find((n) => n.startTick === state.caret)?.marks?.tempo
-}
-
-export const tempoAtCaret = (state: EditorState) => tempoMarkedAtCaret(state) ?? state.draft.tempo
 
 function TempoChangePicker({ onDone }: { onDone: () => void }) {
   const { actions } = useScoreEditorContext()

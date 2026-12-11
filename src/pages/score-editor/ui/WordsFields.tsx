@@ -1,21 +1,16 @@
 import { useTranslation } from 'react-i18next'
-import { notesOf, type EditorState } from '@/features/score-editor'
+import type { EditorState } from '@/features/score-editor'
 import {
   DYNAMICS,
   qualifiedDynamic,
   qualifiesAfter,
   type Dynamic,
   type DynamicQualifier,
-  type NoteMarks,
 } from '@/shared/lib/music'
+import { caretMarks } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldText } from '../model/use-field-text'
 import { SheetField } from './SheetField'
-
-export const marksAt = (state: EditorState): NoteMarks | undefined =>
-  state.layer === 'chords'
-    ? undefined
-    : notesOf(state.draft, state.layer).find((n) => n.startTick === state.caret)?.marks
 
 const placeOf = (state: EditorState) => `${state.layer} ${state.caret}`
 
@@ -25,7 +20,7 @@ export function TextField({ anchor }: { anchor: HTMLElement | null }) {
     actions: { dispatch },
     view,
   } = useScoreEditorContext()
-  const shown = useEditorState((state) => marksAt(state)?.text ?? '')
+  const shown = useEditorState((state) => caretMarks(state)?.text ?? '')
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
   const write = () => {
@@ -56,7 +51,7 @@ export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
     actions: { dispatch },
     view,
   } = useScoreEditorContext()
-  const shown = useEditorState((state) => marksAt(state)?.figures ?? '')
+  const shown = useEditorState((state) => caretMarks(state)?.figures ?? '')
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
   const write = () => {
@@ -117,11 +112,11 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
     view,
   } = useScoreEditorContext()
   const shown = useEditorState((state) => {
-    const marks = marksAt(state)
+    const marks = caretMarks(state)
     return marks?.dynamic ? qualifiedDynamic(marks.dynamic, marks.dynamicQualifier) : ''
   })
-  const current = useEditorState((state) => marksAt(state)?.dynamic)
-  const qualifier = useEditorState((state) => marksAt(state)?.dynamicQualifier)
+  const current = useEditorState((state) => caretMarks(state)?.dynamic)
+  const qualifier = useEditorState((state) => caretMarks(state)?.dynamicQualifier)
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
   const write = () => {

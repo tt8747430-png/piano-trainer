@@ -32,7 +32,7 @@ import { useClefAt } from '../model/use-clef-at'
 import { useKeyAt } from '../model/use-key-at'
 import { useSignatureFrom } from '../model/use-signature-from'
 import { SheetField } from './SheetField'
-import { tempoAtCaret } from './TempoPopover'
+import { tempoAtCaret } from '../model/caret-marks'
 
 type Typed = {
   readonly kind:
