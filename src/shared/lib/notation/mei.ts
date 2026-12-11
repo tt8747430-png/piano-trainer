@@ -626,6 +626,8 @@ class Writer {
   private readonly words = new Map<number, boolean>()
   private readonly numbered = new Set<number>()
   private readonly spans = new Map<number, string[]>()
+  private readonly tieStarts = new Map<string, number>()
+  private ossiaOnly = false
   private readonly rehearsals: ReadonlyMap<number, string>
   private index = 0
   private stamp: (tick: number) => number = () => 1
@@ -749,6 +751,7 @@ class Writer {
   }
 
   ossiaStaves(measure: Measure, index: number, controls: string[]): Map<StaffId, string> {
+    this.ossiaOnly = true
     this.index = index
     const unitTicks = ticksOf({ value: measure.time.unit, dots: 0 }, this.score.meter)
     this.stamp = (tick: number) => 1 + (tick - measure.startTick) / unitTicks
@@ -844,6 +847,14 @@ class Writer {
       .join('')
   }
 
+  private startMeasureOf(start: string, controls: string[]): string[] {
+    const at = this.tieStarts.get(start)
+    if (this.ossiaOnly || at === undefined || at === this.index) return controls
+    const spans = this.spans.get(at) ?? []
+    this.spans.set(at, spans)
+    return spans
+  }
+
   private carryTies() {
     for (const staff of this.staves) {
       const open = new Map<number, string>()
@@ -896,7 +907,7 @@ class Writer {
       const tail = marks?.offsets?.[`${lift}-t`] ?? 0
       const raised = head || tail ? ` type="lift-${head}_${tail}"` : ''
       if (from)
-        controls.push(
+        this.startMeasureOf(from, controls).push(
           `<tie xml:id="${markId(staff, event.tick, inLayer, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${headId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}${raised}/>`,
         )
       else if (marks?.tieIn)
@@ -905,6 +916,7 @@ class Writer {
         )
       if (written.tie) {
         tied.set(written.midi, headId)
+        this.tieStarts.set(headId, this.index)
         if (side) this.tieSides.set(headId, side)
         if (marks?.tieDashed) this.tieDashes.add(headId)
       }
