@@ -186,6 +186,23 @@ describe('a song’s MusicXML, exported then imported', () => {
     expect(songOfMusicXml(xml, 'x').song.music).toEqual(written(pickup))
   })
 
+  it('keeps voices 2, 3 and 4 where the song writes them, and a bar of held notes in one voice', () => {
+    const voiced: PieceMusic = {
+      key: 'C',
+      meter: '4/4',
+      tempo: 90,
+      pattern: 'r1',
+      sections: [{ kind: 'verse', lines: ['C F'] }],
+      hands: {
+        rh: 'C5/4 v2:A4/4@1 v3:F4/4@1 v4:D4/2@3 | F4/4 A4+C5/1@2 A4+C5/1 A4+C5/1',
+        lh: 'C3/4 | F2/4',
+      },
+    }
+    const xml = musicXmlOf(voiced, NAMES)
+    expect(xml).toContain('<voice>4</voice>')
+    expect(songOfMusicXml(xml, 'x').song.music).toEqual(written(voiced))
+  })
+
   it('gives the same song for every piece in the catalog', () => {
     const differ: string[] = []
     for (const piece of PIECES) {

@@ -23,10 +23,21 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: voices 3-4 (agent), last of Dorico's saved fields; t() rewrite skipped, heap raised
-- Reached: pedal level, tempo range, chord brackets/hide, tuplet ratios built; typecheck heap 4 GB
+- Item: owner's ask: /code-review of the editor, fix all, refactor; then the rules and the Dorico list
+- Reached: voices 3-4 verifying
 
 ## The owner's asks, verbatim (open)
+
+- [ ] (owner, 2026-12-11, first) "what other features do you have from the dorico: everything must be the same and
+      also: Waits for the owner's word. such things in this context of the loop are not correct, you shoulu do it like
+      the dorico does. and add to the hook or other parts that when you want to implement a features or something to
+      loop the example images from the referenced apps examples and continue and implement in loop. but for now make a
+      /code-review of the implementation of the editor. fix all the bugs and refactor the code properly without
+      backwards compatibility or legacy leftovers or workarounds and fix all"
+  - [ ] /code-review of the editor; fix every bug; refactor with no legacy, shims or workarounds.
+  - [ ] Rule: in a loop nothing "waits for the owner's word" on how a feature behaves; it is built as Dorico does it.
+  - [ ] Hook and rules: before a feature is implemented, look at the referenced apps' example images, then build it.
+  - [ ] Answer: which Dorico features are not yet built, then build them all, as Dorico does.
 
 - 2026-12-10: "i want everything to be rewritten to our app" (every Dorico feature, mode and the engraver rebuilt as our own code, clean-room, one per item)
 

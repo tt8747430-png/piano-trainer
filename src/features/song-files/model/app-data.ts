@@ -1,6 +1,6 @@
 import { isPatternId, type PatternId } from '@/entities/pattern'
-import { isKeyText, SECTION_KINDS } from '@/entities/piece'
-import type { Draft, DraftHeading } from '@/features/score-editor'
+import { HAND_IDS, isKeyText, SECTION_KINDS, type HandId } from '@/entities/piece'
+import { barsOf, type Draft, type DraftHeading } from '@/features/score-editor'
 import { isOneOf, isRecord } from '@/shared/lib'
 import { isMeter } from '@/shared/lib/music'
 
@@ -13,6 +13,7 @@ interface SongFileData {
     readonly lines: readonly number[]
   }[]
   readonly methods: readonly (readonly [number, number, string])[]
+  readonly voiced?: Readonly<Record<HandId, readonly number[]>>
 }
 
 export function songFileData(draft: Draft): SongFileData {
@@ -30,7 +31,21 @@ export function songFileData(draft: Draft): SongFileData {
       return line.length
     }),
   }))
-  return { pattern: draft.pattern, sections, methods }
+  const bars = barsOf(draft)
+  const voicedBars = (hand: HandId) =>
+    bars.flatMap(({ start, bar }, at) =>
+      draft.hands[hand].some(
+        (n) => n.voice !== undefined && n.startTick >= start && n.startTick < start + bar.ticks,
+      )
+        ? [at]
+        : [],
+    )
+  return {
+    pattern: draft.pattern,
+    sections,
+    methods,
+    voiced: { rh: voicedBars('rh'), lh: voicedBars('lh') },
+  }
 }
 
 export const writeSongFileData = (data: SongFileData): string =>
@@ -39,6 +54,18 @@ export const writeSongFileData = (data: SongFileData): string =>
 const isSectionKind = isOneOf(SECTION_KINDS)
 const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value > 0
+const isIndex = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0
+
+function voicedOf(saved: unknown): Record<HandId, number[]> | null {
+  if (!isRecord(saved)) return null
+  const hands = HAND_IDS.map((hand) => {
+    const bars = saved[hand]
+    return Array.isArray(bars) && bars.every(isIndex) ? bars.filter(isIndex) : null
+  })
+  const [rh, lh] = hands
+  return rh && lh ? { rh, lh } : null
+}
 
 function headingOf(saved: unknown): DraftHeading | null {
   if (!isRecord(saved) || !isSectionKind(saved.kind)) return null
@@ -80,5 +107,6 @@ export function readSongFileData(text: string | undefined): SongFileData | undef
       Number.isInteger(method[1]) &&
       typeof method[2] === 'string',
   )
-  return { pattern: saved.pattern, sections, methods }
+  const voiced = voicedOf(saved.voiced)
+  return { pattern: saved.pattern, sections, methods, ...(voiced ? { voiced } : {}) }
 }

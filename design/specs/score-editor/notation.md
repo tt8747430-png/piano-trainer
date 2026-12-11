@@ -1621,3 +1621,32 @@ from lengths; the MEI `<tuplet num="5" numbase="3" num.format="ratio">` prints 5
 number. MusicXML writes `<normal-type>` with the ratio and `show-number="both"`, and reads a tuplet start whose ratio
 is not the meter's usual back to the mark. The caret line says "eighth quintuplet 5:3". Not marked, so read from
 lengths as before: a tuplet that starts with a rest, and notes added in Chord mode or on both staves at once.
+
+### Voices 3 and 4, Dorico's (built 2026-12-11)
+
+`dorico/score-editing/NOTE_INPUT.md` §N4.3 and `NOTE_ANATOMY_EDITING.md` (Voices): Dorico's V goes to the next voice,
+⇧V starts a new one, up-stem then down-stem (Up-stem Voice 1, Down-stem Voice 1, Up-stem Voice 2, …), and the caret
+shows the voice's number; `SELECTION.md` §S4.2 filters by each voice. A piano staff takes four voices: the kernel's
+`NoteVoice` (`shared/lib/music/voice.ts`), a note's `voice?: 2 | 3 | 4`, absent for voice 1, on every note type from
+the draft to the Performance. Voices 1 and 3 stem up, 2 and 4 down, Dorico's order; each is its own MEI
+`<layer n="1…4">` (`type="voice-3"`), so Verovio sets a colliding voice 3 or 4 aside and places its rests, which
+stay hidden as voice 2's do. All voices sound together.
+
+The key keeps its place and shape (⇧V, the two-heads picture) and is named "Next voice" ("Следующий голос"): it
+folds Dorico's V and ⇧V into one, going to the next voice up to one past the last voice written on the staff, then
+back to voice 1. A learner who never fills voice 2 still has the old toggle, 1 to 2 and back; voices 3 and 4 open
+only once the voice before them holds notes. Chosen over a 1–4 popover because the key stays one press, as it was,
+and needs no new surface. Pressed while in voice 2, 3 or 4; the caret line names it ("Upper staff · Voice 3",
+"Голос 3"). ⌥⇧↑ ⌥⇧↓ step to the nearest voice above or below that has notes ("The voice above or below on the
+staff"). Exchange voices swaps 1 with 2 and 3 with 4 in the chosen bars (Dorico's Swap Voice Contents on each up and
+down pair), offered where a voice other than 1 is written ("Choose bars with a voice 2, 3 or 4 on a piano staff.").
+Select's filter and Paste special reach Voice 3 and Voice 4.
+
+Saved as the voice-2 token was, `v3:` and `v4:` before a placed chord in the hands (`C5/4 v2:A4/4@1 v3:F4/4@1`),
+voices written in order after voice 1; the songs store went to version 21 with a step that carries version 20
+forward unchanged, and `v1:` or `v5:` is unreadable. MusicXML writes `<voice>` as the staff's base plus the voice's
+number (1–4 on the upper staff, 5–8 on the lower, MuseScore's and Dorico's numbering) and reads each four back as
+voices 1 to 4 of its staff. Notes the engraving parts by itself (a held bass under moving chords) are written as a
+second MusicXML voice too, so the song's own file names the bars of each hand that hold a written voice (its app
+data, `voiced`); read back, the other bars' voices fold into voice 1 and the song returns as it was saved. Any other
+file's voices are kept.

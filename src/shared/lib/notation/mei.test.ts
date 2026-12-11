@@ -65,6 +65,50 @@ describe('scoreToMei', () => {
     expect(tag.slice(0, tag.indexOf('>'))).not.toMatch(/accid/)
   })
 
+  it('writes each of four voices on a staff in its own layer, voices 1 and 3 stems up, 2 and 4 down, as Dorico', () => {
+    const voiced = (
+      key: number,
+      letter: Parameters<typeof note>[0],
+      at: number,
+      voice?: 2 | 3 | 4,
+    ) => ({
+      ...n(key, note(letter), 'rh', at, 2 * B),
+      ...(voice ? { voice } : {}),
+    })
+    const written = scoreToMei(
+      notate(
+        music([
+          voiced(72, 'C', 0),
+          voiced(69, 'A', 0, 2),
+          voiced(65, 'F', 0, 3),
+          voiced(62, 'D', 2 * B, 4),
+        ]),
+      ),
+    )
+    const staff = /<staff n="1">.*?<\/staff>/.exec(written)?.[0] ?? ''
+    const layers = staff.match(/<layer [^>]*>.*?<\/layer>/g) ?? []
+    expect(layers.map((layer) => /<layer [^>]*>/.exec(layer)?.[0])).toEqual([
+      '<layer n="1">',
+      '<layer n="2" type="voice-2">',
+      '<layer n="3" type="voice-3">',
+      '<layer n="4" type="voice-4">',
+    ])
+    expect(layers.map((layer) => [...new Set(layer.match(/stem\.dir="\w+"/g))])).toEqual([
+      ['stem.dir="up"'],
+      ['stem.dir="down"'],
+      ['stem.dir="up"'],
+      ['stem.dir="down"'],
+    ])
+    expect(layers[3]).toMatch(/^<layer n="4" type="voice-4"><rest [^>]*type="hidden"\/><note /)
+  })
+
+  it('keeps a lone voice 3 in layer 3, its stems up, with no voice 2 written', () => {
+    const lone = { ...n(65, note('F'), 'rh', 0, 4 * B), voice: 3 as const }
+    const written = scoreToMei(notate(music([n(72, note('C'), 'rh', 0, 4 * B), lone])))
+    const staff = /<staff n="1">.*?<\/staff>/.exec(written)?.[0] ?? ''
+    expect(staff.match(/<layer [^>]*>/g)).toEqual(['<layer n="1">', '<layer n="3" type="voice-3">'])
+  })
+
   describe('bar repeats and multi-bar rests (Flat’s)', () => {
     const whole = (key: number, letter: Parameters<typeof note>[0], bar: number) =>
       n(key, note(letter), 'rh', bar * 4 * B, 4 * B)

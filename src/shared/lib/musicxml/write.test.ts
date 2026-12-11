@@ -141,3 +141,38 @@ describe('scoreToMusicXml’s tuplet ratios', () => {
     expect(readMusicXml(xml).notes.some((n) => n.marks?.ratio)).toBe(false)
   })
 })
+
+describe('scoreToMusicXml’s voices', () => {
+  it('writes voices 3 and 4 of a piano staff as MusicXML voices 3 and 4, read back on their staff', () => {
+    const base = twoBars('4/4')
+    const voiced = (key: number, letter: 'C' | 'E' | 'G', voice?: 2 | 3 | 4) => ({
+      midi: midi(key),
+      spelled: note(letter),
+      hand: 'rh' as const,
+      startTick: 0,
+      durationTicks: beatsToTicks(4),
+      ...(voice ? { voice } : {}),
+    })
+    const xml = scoreToMusicXml(
+      notate({
+        ...base,
+        notes: [voiced(72, 'C'), voiced(67, 'G', 2), voiced(64, 'E', 3), voiced(60, 'C', 4)],
+      }),
+    )
+    const first = xml.slice(0, xml.indexOf('</measure>'))
+    expect(first.match(/<voice>\d<\/voice>/g)).toEqual([
+      '<voice>1</voice>',
+      '<voice>2</voice>',
+      '<voice>3</voice>',
+      '<voice>4</voice>',
+      '<voice>5</voice>',
+    ])
+    const read = readMusicXml(xml).notes.filter((n) => n.startTick === 0)
+    expect(read.map((n) => [n.midi, n.voice.split(':').at(-1)])).toEqual([
+      [60, '4'],
+      [64, '3'],
+      [67, '2'],
+      [72, '1'],
+    ])
+  })
+})

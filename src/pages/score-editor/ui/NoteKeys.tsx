@@ -364,7 +364,7 @@ function ModeKeys() {
           <ModeIcon mode={each} />
         </PaletteKey>
       ))}
-      {use(ToolbarHere) ? null : <VoiceTwoKey />}
+      {use(ToolbarHere) ? null : <VoiceKey />}
       <ExchangeVoicesKey />
       <SwapStavesKey />
       <LockCaretKey />
@@ -447,16 +447,16 @@ export function ToolboxKeys() {
   )
 }
 
-export function VoiceTwoKey() {
+export function VoiceKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => state.voice === 2)
+  const later = useEditorState((state) => state.voice > 1)
   const piano = useEditorState((state) => isHandLayer(state.layer))
   return (
     <PaletteKey
-      label={t('voice.two')}
-      tool="voiceTwo"
-      pressed={on && piano}
+      label={t('voice.next')}
+      tool="nextVoice"
+      pressed={later && piano}
       disabled={!piano}
       onClick={() => actions.dispatch({ type: 'voice' })}
     >

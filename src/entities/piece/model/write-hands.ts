@@ -1,9 +1,17 @@
 import type { HandNote } from '@/shared/lib/arrangement'
-import { TICKS_PER_BEAT, type Clef, type Tick } from '@/shared/lib/music'
-import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, VOICE_TWO } from './parse-hands'
+import {
+  NOTE_VOICES,
+  TICKS_PER_BEAT,
+  type Clef,
+  type OtherVoice,
+  type Tick,
+} from '@/shared/lib/music'
+import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, voiceToken } from './parse-hands'
 import { pitchText } from './music'
 import { writeMarks } from './note-marks'
 import { beatsText } from './write-chart'
+
+const OTHER_VOICES = NOTE_VOICES.filter((voice): voice is OtherVoice => voice !== 1)
 
 const noteText = (n: HandNote) =>
   `${pitchText(n)}${n.courtesy ? COURTESY_MARK : ''}${n.cross ? CROSS_MARK : ''}${n.finger === undefined ? '' : `^${n.finger}`}`
@@ -34,12 +42,14 @@ const chordText = (chord: readonly HandNote[], first: HandNote, at: boolean): st
   marksText(first)
 
 function barText(notes: readonly HandNote[], barTicks: Tick): string {
-  const second = chordsOf(notes.filter((n) => n.voice === 2)).flatMap((chord) => {
-    const [first] = chord
-    return first ? [`${VOICE_TWO}${chordText(chord, first, true)}`] : []
-  })
-  const first = notes.filter((n) => n.voice !== 2)
-  return [firstVoiceText(first, barTicks), ...second].join(' ')
+  const later = OTHER_VOICES.flatMap((voice) =>
+    chordsOf(notes.filter((n) => n.voice === voice)).flatMap((chord) => {
+      const [first] = chord
+      return first ? [`${voiceToken(voice)}${chordText(chord, first, true)}`] : []
+    }),
+  )
+  const first = notes.filter((n) => n.voice === undefined)
+  return [firstVoiceText(first, barTicks), ...later].join(' ')
 }
 
 function firstVoiceText(notes: readonly HandNote[], barTicks: Tick): string {

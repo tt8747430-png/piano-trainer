@@ -10,6 +10,7 @@ import {
   pitchClassOf,
   spellInKey,
   spellScale,
+  voiceOf,
   type Accidental,
   type Finger,
   type GraceNote,
@@ -17,6 +18,7 @@ import {
   type Letter,
   type Midi,
   type NoteMarks,
+  type NoteVoice,
   type QuarterAccidental,
   type Microtone,
   type QuarterTone,
@@ -274,12 +276,12 @@ export const isAt = (where: Where) => (n: DraftNote) =>
 
 export function filteredNotes(
   notes: readonly DraftNote[],
-  keep: 'top' | 'bottom' | 'voice1' | 'voice2',
+  keep: 'top' | 'bottom' | `voice${NoteVoice}`,
 ): { readonly picked: readonly NotePlace[] } {
-  if (keep === 'voice1' || keep === 'voice2')
+  if (keep !== 'top' && keep !== 'bottom')
     return {
       picked: notes
-        .filter((n) => (n.voice === 2) === (keep === 'voice2'))
+        .filter((n) => `voice${voiceOf(n)}` === keep)
         .map((n) => ({ at: n.startTick, key: n.midi })),
     }
   const edge = keep

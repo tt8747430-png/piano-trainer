@@ -1,5 +1,5 @@
 import type { HandId } from '@/entities/piece'
-import type { Tick } from '@/shared/lib/music'
+import { voiceField, voiceOf, type NoteVoice, type Tick } from '@/shared/lib/music'
 import {
   isHandLayer,
   type DraftBar,
@@ -86,19 +86,19 @@ export function pasteIntoVoice(
   layer: NoteLayer,
   at: Tick,
   clip: NotesClip,
-  voice: 1 | 2,
+  voice: NoteVoice,
 ): { readonly draft: Draft; readonly end: Tick } {
   const end = at + clip.ticks
   const placed = clip.notes.map(({ voice: _voice, ...n }) => ({
     ...n,
     startTick: n.startTick + at,
-    ...(voice === 2 ? { voice: 2 as const } : {}),
+    ...voiceField(voice),
   }))
   const last = Math.max(end, ...placed.map((n) => n.startTick + n.durationTicks))
   const grown = last > totalTicks(draft) ? reaching(draft, last - 1) : draft
   const written = placed.map((n) => ({ ...n, ...spelledIn(grown, n.midi, n.startTick) }))
   const kept = notesOf(grown, layer).filter(
-    (n) => (n.voice ?? 1) !== voice || n.startTick < at || n.startTick >= end,
+    (n) => voiceOf(n) !== voice || n.startTick < at || n.startTick >= end,
   )
   return { draft: withNotes(grown, layer, [...kept, ...written]), end }
 }

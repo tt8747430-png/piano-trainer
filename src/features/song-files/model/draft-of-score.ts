@@ -1,5 +1,5 @@
 import type { PatternId } from '@/entities/pattern'
-import { keyText, PIECE_TEMPO, tempoUpTo, type LyricsStaff } from '@/entities/piece'
+import { keyText, PIECE_TEMPO, tempoUpTo, type HandId, type LyricsStaff } from '@/entities/piece'
 import type {
   Draft,
   DraftBar,
@@ -12,7 +12,9 @@ import { LEFT_OUT, type ReadBar, type ReadNote, type ReadScore } from '@/shared/
 import {
   barMarksOf,
   keySignature,
+  NOTE_VOICES,
   TICKS_PER_BEAT,
+  voiceField,
   type Chord,
   type ChordLook,
   type Clef,
@@ -52,6 +54,7 @@ function formOf(score: ReadScore): {
   pattern: PatternId
   methods: Map<string, string>
   own: boolean
+  voiced?: Readonly<Record<HandId, ReadonlySet<number>>>
 } {
   const data = readSongFileData(score.appData)
   const total = data?.sections.reduce((sum, s) => sum + s.lines.reduce((a, b) => a + b, 0), 0)
@@ -67,6 +70,9 @@ function formOf(score: ReadScore): {
       pattern: data.pattern,
       methods: new Map(data.methods.map(([bar, chord, method]) => [`${bar} ${chord}`, method])),
       own: true,
+      ...(data.voiced
+        ? { voiced: { rh: new Set(data.voiced.rh), lh: new Set(data.voiced.lh) } }
+        : {}),
     }
   }
   return { form: foundForm(score), pattern: NEW_SONG_PATTERN, methods: new Map(), own: false }
@@ -162,17 +168,24 @@ const draftNote = (n: ReadNote, end: Tick, lyrics: boolean): DraftNote => ({
   ...(lyrics && n.lyrics ? { lyrics: n.lyrics } : {}),
 })
 
-function inVoices(notes: readonly DraftNote[], read: readonly ReadNote[]): DraftNote[] {
-  const first = read.map((n) => Number(n.voice)).reduce((a, b) => Math.min(a, b), Infinity)
+const voiceNumber = (n: ReadNote) => Number(n.voice.split(':').at(-1)) || 0
+
+function inVoices(
+  notes: readonly DraftNote[],
+  read: readonly ReadNote[],
+  voicedIn: ((tick: Tick) => boolean) | null,
+): DraftNote[] {
   return notes.map((n, i): DraftNote => {
-    const voice = Number(read[i]?.voice)
-    return Number.isFinite(voice) && voice !== first ? { ...n, voice: 2 } : n
+    const at = read[i]
+    const number = at ? voiceNumber(at) : 0
+    if (number < 1 || (voicedIn && !voicedIn(n.startTick))) return n
+    const voice = NOTE_VOICES[(number - 1) % NOTE_VOICES.length]
+    return voice === undefined ? n : { ...n, ...voiceField(voice) }
   })
 }
 
 function oneLine(notes: readonly ReadNote[]): { line: ReadNote[]; left: number } {
-  const number = (n: ReadNote) => Number(n.voice.split(':').at(-1)) || 0
-  const voice = notes.toSorted((a, b) => number(a) - number(b))[0]?.voice
+  const voice = notes.toSorted((a, b) => voiceNumber(a) - voiceNumber(b))[0]?.voice
   const top = new Map<Tick, ReadNote>()
   for (const n of notes) {
     if (n.voice !== voice) continue
@@ -194,7 +207,13 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const leave = (kind: LeftKind, count = 1) => {
     if (count > 0) leftOut[kind] = (leftOut[kind] ?? 0) + count
   }
-  const { form, pattern, methods, own } = formOf(score)
+  const { form, pattern, methods, own, voiced } = formOf(score)
+  const barAt = (tick: Tick) =>
+    score.bars.findIndex((bar) => tick >= bar.startTick && tick < bar.startTick + bar.ticks)
+  const voicedIn = (hand: HandId) => {
+    const bars = voiced?.[hand]
+    return bars ? (tick: Tick) => bars.has(barAt(tick)) : null
+  }
   const pianoPart = score.parts.findLast((part) => part.staves.length >= 2)
   const [rhStaff, lhStaff, ...more] = pianoPart?.staves ?? []
   for (const extra of more)
@@ -292,10 +311,12 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
       rh: inVoices(
         notesOn(rhStaff).map((n) => draftNote(n, end, keeps(rhStaff ?? -1))),
         notesOn(rhStaff),
+        voicedIn('rh'),
       ),
       lh: inVoices(
         notesOn(lhStaff).map((n) => draftNote(n, end, false)),
         notesOn(lhStaff),
+        voicedIn('lh'),
       ),
     },
     pedal: score.pedal.filter(({ tick }) => tick <= end),

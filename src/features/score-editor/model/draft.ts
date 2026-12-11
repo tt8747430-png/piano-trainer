@@ -48,6 +48,7 @@ import {
   type PedalEvent,
   type SpelledNote,
   type Tick,
+  type OtherVoice,
 } from '@/shared/lib/music'
 import {
   isSingleStaff,
@@ -71,7 +72,7 @@ export interface DraftNote {
   readonly finger?: Finger
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
-  readonly voice?: 2
+  readonly voice?: OtherVoice
   readonly cross?: true
   readonly courtesy?: true
 }

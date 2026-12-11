@@ -37,7 +37,7 @@ import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
 import { commit, undone, undoneTo } from './history'
 import { keyPlayed } from './keys-played'
-import { editedInVoice, exchangeVoices, swapHands } from './voices'
+import { editedInVoice, exchangeVoices, nextVoice, swapHands } from './voices'
 import { positionsReset } from './reset-positions'
 import { editOssia } from './ossia'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
@@ -562,7 +562,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return { ...state, mode: action.mode ?? nextMode(state.mode), struck: null }
     case 'voice':
       return isHandLayer(layer)
-        ? { ...state, voice: state.voice === 2 ? 1 : 2, struck: null }
+        ? { ...state, voice: nextVoice(draft.hands[layer], state.voice), struck: null }
         : state
     case 'move':
       return moveCaret(state, action.by, action.direction, action.extend ?? false)

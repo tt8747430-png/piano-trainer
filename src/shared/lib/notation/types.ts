@@ -18,6 +18,7 @@ import type {
   Tick,
   TimeSignature,
   TempoUnit,
+  OtherVoice,
 } from '@/shared/lib/music'
 
 export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64
@@ -44,7 +45,7 @@ export interface TimedNote {
   readonly role?: ChordRole
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
-  readonly voice?: 2
+  readonly voice?: OtherVoice
   readonly cross?: true
   readonly courtesy?: true
 }
@@ -124,6 +125,7 @@ export type Stem = 'auto' | 'up' | 'down'
 export interface ScoreVoice {
   readonly events: readonly ScoreEvent[]
   readonly stem: Stem
+  readonly voice?: OtherVoice
 }
 
 export type SingleStaff = `staff${number}`

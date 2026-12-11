@@ -156,7 +156,7 @@ export const TOOL_SHORTCUTS = {
   bothStaves: { code: 'KeyB', cap: 'B', alt: true, shift: true, does: { type: 'bothStaves' } },
   lockCaret: { code: 'KeyI', cap: 'I', alt: true, shift: true, does: { type: 'lockCaret' } },
   textSystem: { code: 'KeyX', cap: 'X', shift: true, alt: true, does: { type: 'textSystem' } },
-  voiceTwo: { code: 'KeyV', cap: 'V', shift: true, does: { type: 'voice' } },
+  nextVoice: { code: 'KeyV', cap: 'V', shift: true, does: { type: 'voice' } },
   chord: { code: 'KeyK', cap: 'K', mod: true, does: { type: 'field', field: 'chord' } },
   lyrics: { code: 'KeyL', cap: 'L', mod: true, does: { type: 'field', field: 'lyrics' } },
   fingering: { code: 'KeyF', cap: 'F', shift: true, does: { type: 'field', field: 'fingering' } },

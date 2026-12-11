@@ -1,3 +1,4 @@
+import { NOTE_VOICES, voiceOf, type NoteVoice } from '@/shared/lib/music'
 import { placed } from './caret-moves'
 import { isHandLayer, type Layer } from './draft'
 import { marksAt, sameMark } from './mark-edits'
@@ -57,16 +58,14 @@ export function staffStep(state: EditorState, direction: -1 | 1): EditorState {
   }
 }
 
-export function voiceStep(state: EditorState, direction: -1 | 1): EditorState {
-  const { draft, layer, caret, voice } = state
-  if (!isHandLayer(layer)) return state
-  const to = direction > 0 ? 1 : 2
-  if (to === voice) return state
-  const own = draft.hands[layer].filter((n) => (n.voice ?? 1) === to)
+function voiceAt(state: EditorState, to: NoteVoice, direction: -1 | 1): EditorState | null {
+  const { draft, layer, caret } = state
+  if (!isHandLayer(layer)) return null
+  const own = draft.hands[layer].filter((n) => voiceOf(n) === to)
   const sounding = own.filter((n) => n.startTick <= caret && caret < n.startTick + n.durationTicks)
   const before = own.filter((n) => n.startTick <= caret).map((n) => n.startTick)
   const at = sounding[0]?.startTick ?? (before.length > 0 ? Math.max(...before) : undefined)
-  if (at === undefined) return state
+  if (at === undefined) return null
   const keys = own
     .filter((n) => n.startTick === at)
     .map((n) => n.midi)
@@ -81,4 +80,14 @@ export function voiceStep(state: EditorState, direction: -1 | 1): EditorState {
     selection: null,
     struck: null,
   }
+}
+
+export function voiceStep(state: EditorState, direction: -1 | 1): EditorState {
+  const { voice } = state
+  const toward = NOTE_VOICES.filter((v) => (direction > 0 ? v < voice : v > voice))
+  for (const to of direction > 0 ? toward.toReversed() : toward) {
+    const stepped = voiceAt(state, to, direction)
+    if (stepped) return stepped
+  }
+  return state
 }

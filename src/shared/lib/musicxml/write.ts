@@ -424,11 +424,16 @@ class PartWriter {
     if (this.top) out.push(...this.headDirections(measure, index))
     const staves = this.part.staves
     const voices = staves.flatMap((staff, s) =>
-      (measure.staves[staff] ?? []).map((voice, v) => ({ staff, voice, number: s * 4 + v + 1 })),
+      (measure.staves[staff] ?? []).map((voice, v) => ({
+        staff,
+        voice,
+        number: s * 4 + (voice.voice ?? v + 1),
+        first: v === 0,
+      })),
     )
     const lowest = staves.at(-1)
-    voices.forEach(({ staff, voice, number }, at) => {
-      const pedal = this.bottom && staff === lowest && number % 4 === 1
+    voices.forEach(({ staff, voice, number, first }, at) => {
+      const pedal = this.bottom && staff === lowest && first
       out.push(...this.voice(voice.events, measure, staff, number, at === 0 && this.top, pedal))
       if (at < voices.length - 1) {
         const length = voice.events.reduce(

@@ -64,4 +64,17 @@ describe('separateVoices', () => {
       [64, false],
     ])
   })
+
+  it('keeps the voices a learner wrote, 1 and 3 stems up and 2 and 4 down, skipping an empty one', () => {
+    const voices = separateVoices([
+      chord(0, 48, 72),
+      { ...chord(0, 24, 65), voice: 3 },
+      { ...chord(24, 48, 60), voice: 4 },
+    ])
+    expect(voices.map((v) => [v.voice, v.stem, starts(v)])).toEqual([
+      [undefined, 'up', [[0, 48]]],
+      [3, 'up', [[0, 24]]],
+      [4, 'down', [[24, 48]]],
+    ])
+  })
 })

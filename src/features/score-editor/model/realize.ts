@@ -47,7 +47,7 @@ export function realizeChords(draft: Draft, layer: NoteLayer, range: BarRange): 
   const bars = chordedBars(draft, range)
   if (bars.length === 0) return draft
   const inside = (n: DraftNote) =>
-    n.voice !== 2 &&
+    n.voice === undefined &&
     bars.some(({ start, bar }) => n.startTick >= start && n.startTick < start + bar.ticks)
   const written = bars.flatMap(({ index, start, bar }) => {
     const floor = lowestLine(draft, layer, index) - BELOW_STAFF

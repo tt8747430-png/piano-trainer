@@ -14,9 +14,9 @@ import type {
   Microtone,
   StemSide,
   TempoWord,
+  NoteVoice,
 } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
-import type { Voice } from './voices'
 import type { CrossTo, NaturalSign, NextNoteFit } from './notes'
 import type { DurationScale } from './scale'
 import type { OssiaEdit } from './ossia'
@@ -62,7 +62,7 @@ export interface TickSpan {
   readonly to: Tick
 }
 
-export const SELECT_FILTERS = ['top', 'bottom', 'voice1', 'voice2'] as const
+export const SELECT_FILTERS = ['top', 'bottom', 'voice1', 'voice2', 'voice3', 'voice4'] as const
 type SelectFilter = (typeof SELECT_FILTERS)[number]
 
 export const MARK_FILTERS = ['dynamics', 'slurs', 'articulations', 'words', 'pedal'] as const
@@ -110,7 +110,7 @@ export interface EditorState extends Snapshot {
   readonly addOnDrag: boolean
   readonly caretLocked: boolean
   readonly bothStaves: boolean
-  readonly voice: Voice
+  readonly voice: NoteVoice
   readonly struck: Struck | null
   readonly clip: Clip | null
   readonly mark: MarkRef | null
@@ -144,6 +144,8 @@ export type ClipEdit =
   | 'pasteDouble'
   | 'pasteVoice1'
   | 'pasteVoice2'
+  | 'pasteVoice3'
+  | 'pasteVoice4'
   | 'pasteOssia'
   | 'pasteArticulations'
   | 'swap'

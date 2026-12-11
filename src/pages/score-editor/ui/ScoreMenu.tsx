@@ -180,6 +180,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     item(t('pasteDouble'), act({ type: 'clip', edit: 'pasteDouble' }), undefined, !doubles),
     item(t('pasteVoice1'), act({ type: 'clip', edit: 'pasteVoice1' }), undefined, !voices),
     item(t('pasteVoice2'), act({ type: 'clip', edit: 'pasteVoice2' }), undefined, !voices),
+    item(t('pasteVoice3'), act({ type: 'clip', edit: 'pasteVoice3' }), undefined, !voices),
+    item(t('pasteVoice4'), act({ type: 'clip', edit: 'pasteVoice4' }), undefined, !voices),
     item(t('pasteOssia'), act({ type: 'clip', edit: 'pasteOssia' }), undefined, !voices),
     item(
       t('pasteArticulations'),
@@ -309,7 +311,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('words.figures'), field('figures')),
                 ])}
                 {sub(t('scoreMenu.voices'), [
-                  item(t('voice.two'), act({ type: 'voice' }), toolKeys('voiceTwo')),
+                  item(t('voice.next'), act({ type: 'voice' }), toolKeys('nextVoice')),
                   item(t('voice.exchange'), act({ type: 'exchangeVoices' })),
                   item(t('voice.swapStaves'), act({ type: 'swapHands' })),
                 ])}

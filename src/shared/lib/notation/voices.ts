@@ -1,11 +1,16 @@
-import type {
-  ChordRole,
-  Finger,
-  Midi,
-  NoteLyrics,
-  NoteMarks,
-  SpelledNote,
-  Tick,
+import {
+  NOTE_VOICES,
+  voiceField,
+  voiceOf,
+  voiceStem,
+  type ChordRole,
+  type Finger,
+  type Midi,
+  type NoteLyrics,
+  type NoteMarks,
+  type OtherVoice,
+  type SpelledNote,
+  type Tick,
 } from '@/shared/lib/music'
 import type { Stem } from './types'
 
@@ -27,12 +32,13 @@ export interface BarChord {
   readonly start: Tick
   readonly end: Tick
   readonly notes: readonly BarNote[]
-  readonly voice?: 2
+  readonly voice?: OtherVoice
 }
 
 export interface VoiceChords {
   readonly chords: readonly BarChord[]
   readonly stem: Stem
+  readonly voice?: OtherVoice
 }
 
 const MAX_VOICES = 2
@@ -76,16 +82,11 @@ function oneVoice(chords: readonly BarChord[]): BarChord[] {
 
 export function separateVoices(chords: readonly BarChord[]): VoiceChords[] {
   const ordered = [...chords].sort((a, b) => a.start - b.start || top(b) - top(a))
-  if (ordered.some((chord) => chord.voice === 2)) {
-    const one = oneVoice(ordered.filter((chord) => chord.voice !== 2))
-    const two = oneVoice(ordered.filter((chord) => chord.voice === 2))
-    return one.length === 0
-      ? [{ chords: two, stem: 'down' }]
-      : [
-          { chords: one, stem: 'up' },
-          { chords: two, stem: 'down' },
-        ]
-  }
+  if (ordered.some((chord) => chord.voice !== undefined))
+    return NOTE_VOICES.flatMap((voice) => {
+      const chords = oneVoice(ordered.filter((chord) => voiceOf(chord) === voice))
+      return chords.length === 0 ? [] : [{ chords, stem: voiceStem(voice), ...voiceField(voice) }]
+    })
   const voices: BarChord[][] = []
   for (const chord of ordered) {
     const free = voices.find((voice) => endOf(voice) <= chord.start)

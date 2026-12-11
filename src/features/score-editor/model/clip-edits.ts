@@ -1,4 +1,4 @@
-import { barNumber, type Tick } from '@/shared/lib/music'
+import { barNumber, type NoteVoice, type Tick } from '@/shared/lib/music'
 import { copyBars, deleteBars, draftPickup, pasteBars } from './bars'
 import { selectionSpan, startOf } from './caret-moves'
 import { chosenSpan, spellSpan, takenAway } from './chosen'
@@ -74,6 +74,8 @@ function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
     case 'pasteDouble':
     case 'pasteVoice1':
     case 'pasteVoice2':
+    case 'pasteVoice3':
+    case 'pasteVoice4':
     case 'pasteOssia':
     case 'pasteArticulations':
     case 'swap':
@@ -137,12 +139,20 @@ function emptied(state: EditorState, layer: NoteLayer) {
     : takenAway(state, layer, where)
 }
 
+const PASTE_VOICES: Partial<Readonly<Record<ClipEdit, NoteVoice>>> = {
+  pasteVoice1: 1,
+  pasteVoice2: 2,
+  pasteVoice3: 3,
+  pasteVoice4: 4,
+}
+
 export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   const { draft, layer, caret } = state
   if (layer === 'chords') return barsClipped(state, edit)
-  if (edit === 'pasteVoice1' || edit === 'pasteVoice2') {
+  const voice = PASTE_VOICES[edit]
+  if (voice !== undefined) {
     if (!isHandLayer(layer) || state.clip?.kind !== 'notes') return state
-    const pasted = pasteIntoVoice(draft, layer, caret, state.clip, edit === 'pasteVoice2' ? 2 : 1)
+    const pasted = pasteIntoVoice(draft, layer, caret, state.clip, voice)
     const span = { from: caret, to: pasted.end }
     return commit(state, pasted.draft, {
       caret: pasted.end,

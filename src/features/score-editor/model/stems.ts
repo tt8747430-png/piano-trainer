@@ -4,6 +4,8 @@ import {
   ON_THE_NOTE,
   TICKS_PER_BEAT,
   topLineStep,
+  voiceOf,
+  voiceStem,
   writtenShift,
   type BeamMark,
   type NoteMarks,
@@ -35,20 +37,20 @@ const staffStep = (n: DraftNote): number => {
 function drawnStem(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): StemSide {
   const first = group[0]
   if (!first) return 'up'
-  if (first.voice === 2) return 'down'
+  if (first.voice !== undefined) return voiceStem(first.voice)
   const bar = barAt(draft, first.startTick)
   const end = bar.start + bar.bar.ticks
   if (
     isHandLayer(layer) &&
-    draft.hands[layer].some((n) => n.voice === 2 && n.startTick >= bar.start && n.startTick < end)
+    draft.hands[layer].some(
+      (n) => n.voice !== undefined && n.startTick >= bar.start && n.startTick < end,
+    )
   )
     return 'up'
   const middle = topLineStep(clefAt(draft, bar.index, layer)) - 4
   const steps = group.map(staffStep)
   return Math.max(...steps) - middle >= middle - Math.min(...steps) ? 'down' : 'up'
 }
-
-const voiceOf = (n: DraftNote): number => n.voice ?? 1
 
 function beamOf(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): DraftNote[] {
   const first = group[0]

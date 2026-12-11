@@ -16,6 +16,7 @@ import type {
   Tick,
   Tone,
   TempoUnit,
+  OtherVoice,
 } from '@/shared/lib/music'
 
 export interface ChartChord extends Chord {
@@ -31,7 +32,7 @@ export interface HandNote {
   readonly finger?: Finger
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
-  readonly voice?: 2
+  readonly voice?: OtherVoice
   readonly cross?: true
   readonly courtesy?: true
 }
@@ -169,7 +170,7 @@ export interface PerformanceNote {
   readonly chord?: number
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
-  readonly voice?: 2
+  readonly voice?: OtherVoice
   readonly cross?: true
   readonly courtesy?: true
 }

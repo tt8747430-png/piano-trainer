@@ -42,8 +42,8 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
         ? `${t('lyrics.label')} · ${t('lyrics.verse', { n: Math.min(field.verse, verseCount(draft)) + 1 })}`
         : field?.kind === 'fingering'
           ? `${t('fingering')} · ${layerName(layer)}`
-          : voice === 2 && isHandLayer(layer)
-            ? `${layerName(layer)} · ${t('voice.two')}`
+          : voice > 1 && isHandLayer(layer)
+            ? `${layerName(layer)} · ${t('voice.numbered', { n: voice })}`
             : layerName(layer)
   const placed = said.kind === 'end' ? where : `${part} · ${where}`
   const told = said.mode

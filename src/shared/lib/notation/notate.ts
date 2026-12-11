@@ -52,6 +52,7 @@ type DraftEvent = Omit<NotesEvent, 'notes'> & { readonly notes: readonly Draft[]
 interface DraftVoice {
   readonly events: readonly (DraftEvent | RestEvent)[]
   readonly stem: ScoreVoice['stem']
+  readonly voice?: ScoreVoice['voice']
 }
 
 export const staffOf = ({ hand, staff }: Pick<TimedNote, 'hand' | 'staff'>): StaffId =>
@@ -198,7 +199,7 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
     at = end
   }
   if (at < bar.ticks) events.push(...rests({ start: at, end: bar.ticks }, bar, grid, second))
-  return { events, stem: voice.stem }
+  return { events, stem: voice.stem, ...(voice.voice ? { voice: voice.voice } : {}) }
 }
 
 function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] {
@@ -220,6 +221,7 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
   )
   return voices.map((voice, v) => ({
     stem: voice.stem,
+    ...(voice.voice ? { voice: voice.voice } : {}),
     events: voice.events.map((event, e) =>
       event.kind === 'rest'
         ? event

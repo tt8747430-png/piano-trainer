@@ -133,7 +133,7 @@ export function useEditorShortcutList(run: {
       shown: keys('textSystem'),
       run: () => run.tool('textSystem'),
     },
-    { label: t('voice.two'), shown: keys('voiceTwo'), run: () => run.tool('voiceTwo') },
+    { label: t('voice.next'), shown: keys('nextVoice'), run: () => run.tool('nextVoice') },
     { label: t('shortcuts.slur'), shown: keys('slur'), run: () => run.tool('slur') },
     { label: t('shortcuts.hairpins'), shown: keys('cresc', 'dim') },
     { label: t('shortcuts.octaveLines'), shown: keys('8va', '8vb') },

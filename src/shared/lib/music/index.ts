@@ -122,6 +122,16 @@ export {
 export { CHORD_ROLES, type ChordRole, type Tone } from './tone'
 export { type NoteLyrics, type Syllable } from './lyrics'
 export {
+  exchangedVoice,
+  NOTE_VOICES,
+  voiceField,
+  voiceNumbered,
+  voiceOf,
+  voiceStem,
+  type NoteVoice,
+  type OtherVoice,
+} from './voice'
+export {
   chordBass,
   chordSymbol,
   qualityRootSpelling,

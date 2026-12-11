@@ -27,7 +27,7 @@ import {
   TieKey,
   TupletKey,
   ValueKeys,
-  VoiceTwoKey,
+  VoiceKey,
 } from './NoteKeys'
 import { PaletteFormContext, PaletteTipSide } from './palette-form'
 import { ACT, EditActs, Sep } from './EditActs'
@@ -99,7 +99,7 @@ export function EditorToolbar({
               <TieKey />
               <TupletKey num={3} />
               <Sep />
-              <VoiceTwoKey />
+              <VoiceKey />
               <AccidentalKeys />
               <RespellKey />
             </div>

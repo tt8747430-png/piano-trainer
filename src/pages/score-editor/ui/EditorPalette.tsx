@@ -62,7 +62,7 @@ import {
   TieKey,
   TupletKey,
   ValueKeys,
-  VoiceTwoKey,
+  VoiceKey,
 } from './NoteKeys'
 import {
   FreeTiles,
@@ -459,7 +459,7 @@ function NoteInputRow({
               <TieKey />
               <TupletKey num={3} />
               <Sep />
-              <VoiceTwoKey />
+              <VoiceKey />
               <AccidentalKeys />
               <RespellKey />
             </div>

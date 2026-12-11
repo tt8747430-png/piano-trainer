@@ -34,6 +34,20 @@ describe('a written hand', () => {
     expect(second?.hands?.lh).toBeUndefined()
   })
 
+  it('reads voices 2, 3 and 4 placed in their bar, writes them back, and fails a fifth', () => {
+    const rh = 'C5/4 v2:E4/2@1 v3:G4/4@1 v4:C4/2@3'
+    const [bar] = barsOf(['C'], { rh })
+    expect(bar?.hands?.rh?.map((n) => [n.midi, n.startTick, n.voice])).toEqual([
+      [72, 0, undefined],
+      [64, 0, 2],
+      [67, 0, 3],
+      [60, 2 * B, 4],
+    ])
+    expect(writeHand([bar?.hands?.rh ?? []], [4 * B])).toBe(rh)
+    expect(errorOf(['C'], { rh: 'C5/4 v5:E4/2@1' }).message).toMatch(/cannot read "v5:E4\/2@1"/)
+    expect(errorOf(['C'], { rh: 'C5/4 v1:E4/2@1' }).message).toMatch(/cannot read "v1:E4\/2@1"/)
+  })
+
   it('reads a clef change first in a bar, written or left to the pattern, and writes it back', () => {
     const hands = { lh: 'clef:treble C4/1 E4/1 G4/2 | - | clef:bass -' }
     const bars = barsOf(['C G F'], hands)

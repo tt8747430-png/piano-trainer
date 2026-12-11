@@ -131,6 +131,16 @@ describe('createPiecesStore', () => {
     expect(restored({ versions: { bz1: broken } }).versions).toEqual({})
   })
 
+  it('keeps voices 2, 3 and 4 on a piano staff, reads a save from before them, and drops a fifth', () => {
+    const rh = 'B4/4 v2:F#4/2@1 v3:D4/4@1 v4:B3/1@4 | - | - | -'
+    const music = { ...MUSIC, hands: { rh } }
+    expect(restored({ versions: { bz1: music } }).versions.bz1?.hands?.rh).toBe(rh)
+    const before = { ...MUSIC, hands: { rh: 'B4/4 v2:F#4/2@1 | - | - | -' } }
+    expect(restored({ versions: { bz1: before } }, 20).versions.bz1).toEqual(before)
+    const broken = { ...MUSIC, hands: { rh: 'B4/4 v5:F#4/2@1 | - | - | -' } }
+    expect(restored({ versions: { bz1: broken } }).versions).toEqual({})
+  })
+
   it('keeps a tuplet’s own ratio, five eighths in the time of three, and drops one no tuplet has', () => {
     const notes = 'C5/3:10[ratio:5:3:8] D5/3:10 E5/3:10 F5/3:10 G5/3:10'
     const music = { ...MUSIC, staves: [{ notes }] }

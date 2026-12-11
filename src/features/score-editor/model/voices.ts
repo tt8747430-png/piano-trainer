@@ -1,11 +1,16 @@
 import type { HandId } from '@/entities/piece'
+import {
+  exchangedVoice,
+  NOTE_VOICES,
+  voiceField,
+  voiceOf,
+  type NoteVoice,
+} from '@/shared/lib/music'
 import { isHandLayer, type Draft, type DraftNote } from './draft'
 import type { BarRange } from './bars'
 import { chosenBars } from './form-edits'
 import type { EditorAction, EditorState } from './state'
 import { barsOf } from './timeline'
-
-export type Voice = 1 | 2
 
 const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'key',
@@ -29,13 +34,17 @@ const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'interval',
 ])
 
-const inVoice = (voice: Voice) => (n: DraftNote) => (n.voice ?? 1) === voice
+export function nextVoice(notes: readonly DraftNote[], voice: NoteVoice): NoteVoice {
+  const written = Math.max(...notes.map(voiceOf), 1)
+  return NOTE_VOICES.find((v) => v > voice && v <= written + 1) ?? 1
+}
 
-function writtenIn(n: DraftNote, voice: Voice): DraftNote {
-  if (voice === 2) return n.voice === 2 ? n : { ...n, voice: 2 }
-  if (n.voice === undefined) return n
-  const { voice: _second, ...first } = n
-  return first
+const inVoice = (voice: NoteVoice) => (n: DraftNote) => voiceOf(n) === voice
+
+function writtenIn(n: DraftNote, voice: NoteVoice): DraftNote {
+  if (voiceOf(n) === voice) return n
+  const { voice: _was, ...first } = n
+  return { ...first, ...voiceField(voice) }
 }
 
 const withHand = (draft: Draft, hand: HandId, notes: readonly DraftNote[]): Draft => ({
@@ -79,11 +88,11 @@ const inBars = (draft: Draft, { from, to }: BarRange) => {
 export function exchangeVoices(draft: Draft, hand: HandId, range: BarRange): Draft {
   const inside = inBars(draft, range)
   const notes = draft.hands[hand]
-  if (!notes.some((n) => inside(n) && n.voice === 2)) return draft
+  if (!notes.some((n) => inside(n) && n.voice !== undefined)) return draft
   return withHand(
     draft,
     hand,
-    notes.map((n) => (inside(n) ? writtenIn(n, n.voice === 2 ? 1 : 2) : n)).sort(byTime),
+    notes.map((n) => (inside(n) ? writtenIn(n, exchangedVoice(voiceOf(n))) : n)).sort(byTime),
   )
 }
 
@@ -103,5 +112,5 @@ export const canSwapHands = (state: EditorState): boolean =>
 export const canExchangeVoices = (state: EditorState): boolean =>
   isHandLayer(state.layer) &&
   state.draft.hands[state.layer].some(
-    (n) => n.voice === 2 && inBars(state.draft, chosenBars(state))(n),
+    (n) => n.voice !== undefined && inBars(state.draft, chosenBars(state))(n),
   )
