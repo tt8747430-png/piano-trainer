@@ -19,6 +19,10 @@ const MOVE_TO: Partial<Record<Expression, number>> = {
   accel: 1.33,
   stringendo: 1.33,
   'molto-accel': 1.5,
+  allargando: 0.8,
+  calando: SLOWER,
+  morendo: SLOWER,
+  smorzando: SLOWER,
 }
 const CHANGE_TICKS = 2 * TICKS_PER_BEAT
 const STEP = TICKS_PER_BEAT / 8

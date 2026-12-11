@@ -1535,3 +1535,9 @@ end, and reads back the same; a `<dashes type="stop">` with no such words open i
 
 A chosen note sounds at its own velocity too (`heardLevel` scales the dynamic's level by the note's `level`), as
 Dorico's audition plays what playback will.
+
+### More expression words (built 2026-12-11)
+
+From Dorico's tempo panel (`palettes/PALETTES.md`, 78 words), the ones a learner meets that we lacked: giocoso,
+appassionato, misterioso (character), and allargando, calando, morendo, smorzando (tempo; played slower:
+allargando to 0.8, the others as rit.). Saved as their own words; an older save reads them as before.
