@@ -171,6 +171,7 @@ export const editor = {
     },
   },
   typedHint: {
+    dynamic: 'mf, sub p, più f',
     moveBy: '+2, -1/2, 1.5',
     interval: '3, -6, t2',
     bars: '+4, -2, ||',

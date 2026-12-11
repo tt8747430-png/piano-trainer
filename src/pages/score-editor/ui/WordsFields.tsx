@@ -131,6 +131,7 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
       kind="dynamic"
       anchor={anchor}
       label={t('words.dynamic')}
+      hint={t('typedHint.dynamic')}
       text={text}
       onText={setText}
       at={at}
