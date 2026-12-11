@@ -104,6 +104,8 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
     numbers-font: Arial                the bar numbers' and the footer's font, where the sheet's differs from the
                                        house's serif (song 16, exported from MuseScore)
     header-font: Times New Roman       the title in the sheet's face (song 56)
+    lyrics-gap: 0.5                    the least room between two syllables in spaces (the house's 1), where the sheet
+                                       sets its words closer and fits more bars to a line (song 75)
     title-size: 28                     the title's size in points, where the sheet's is not the house's 20 (song 56)
     title-height: 11                   the title frame's height in spaces: the credits as close under the title as
                                        printed (song 56)
@@ -112,6 +114,8 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
     credits-font: Arial bold           the composer and the words' author in the sheet's face (` bold`: bold) (song 56)
     footer-font: Times New Roman       the footer in the sheet's face; its words may carry <b> and <i>, as printed
     footer-left                        the footer at the page's left, as the sheet prints it (song 56)
+    footer-even                        the footer on the even pages alone, as the sheet prints it on its second (song 75)
+    page-of-pages                      "1 / 2" at the foot's outer corner of every page, as a MuseScore print (song 75)
     lyrics-font: Times New Roman bold  the words in the sheet's face (` bold`: bold), where it is not the house's Arial
                                        (song 56)
     texts-font: Arial                  the texts over and under the staves in the sheet's font, where it is not the
@@ -179,7 +183,7 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        voice at that point (fermata/Bass: over that voice alone), a tenuto on every
                                        voice's note there (tenuto/Bass: that voice's; accent the same), a bold italic text, a
                                        breath mark (the sheet's comma) after the note before that point (5+3/4 breath;
-                                       `breath upper` over the top staff alone);
+                                       `breath upper` over the top staff alone, `breath lower` the second);
                                        ` lower` after a dynamic or hairpin sets it on the second staff, beside the top's
                                        where the sheet prints it on both (`1 f, 1 f lower`: men's 35); ` lower-below`
                                        under the second staff (men's "Sus pe boltă"); ` bottom` over the lower staff's
@@ -361,7 +365,7 @@ def read(song_dir):
             spec['bar_number_style'] = (size, {'upright': '0', 'italic': '2'}[slant])
         elif key == 'header-font':
             spec['header_font'] = value.strip()
-        elif key in ('title-size', 'title-height', 'credits-size'):
+        elif key in ('title-size', 'title-height', 'credits-size', 'lyrics-gap'):
             spec[key.replace('-', '_')] = value.strip()
         elif key == 'credits-font':
             face = value.strip()
@@ -449,7 +453,7 @@ def read(song_dir):
             spec['beat_beams'] = True
         elif key in ('slurs-as-musescore', 'melisma-through', 'words-by-time', 'verse-slurs', 'unison-stems',
                      'triplet-brackets', 'footer-first', 'beamed-sixteenths',
-                     'title-name-bold', 'footer-left'):
+                     'title-name-bold', 'footer-left', 'footer-even', 'page-of-pages'):
             spec[key.replace('-', '_')] = True
         elif key == 'wordless':
             names = [w for w in value.replace(',', ' ').split() if not w[0].isdigit()]

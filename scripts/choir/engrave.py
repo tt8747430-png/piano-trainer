@@ -899,9 +899,9 @@ def marks_mscx(score, spec, nums):
                         v2.insert(idx, f)
                     break
         elif what in ('breath', 'breath upper'):
-            # A breath mark (the sheet's comma) after the note before that point, over every staff (men's 4), or over
-            # the top staff alone (`breath upper`, song 19)
-            for st_ in staffs[:1] if what.endswith('upper') else staffs:
+            # A breath mark (the sheet's comma) after the note before that point, over every staff (men's 4), over
+            # the top staff alone (`breath upper`, song 19) or the second alone (`breath lower`, song 75's tenors)
+            for st_ in staffs[1:2] if lower else staffs[:1] if what.endswith('upper') else staffs:
                 for m2, n2 in zip(st_.findall('Measure'), nums):
                     if n2 != mk['bar']:
                         continue

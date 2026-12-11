@@ -30,6 +30,10 @@ def values(spec=None):
         for side in ('Odd', 'Even'):
             v[f'lyrics{side}FontFace'] = face
             v[f'lyrics{side}FontStyle'] = '1' if bold else '0'
+    if spec.get('lyrics_gap'):
+        # the least room between two syllables in spaces (the house's 1), where the sheet sets its words closer and
+        # fits more bars to a line (song 75's bar 31)
+        v['lyricsMinDistance'] = spec['lyrics_gap']
     if spec.get('title_size'):
         # the title at the sheet's size in points (song 56)
         v['titleFontSize'] = spec['title_size']
@@ -91,9 +95,23 @@ def values(spec=None):
                 # a footer in <b> and <i> prints its markup through `$C`, so it is the odd pages' alone, the first
                 # page of a song of two (song 56)
                 text = ('' if side == 'even' else text) if '<' in text else '$C'
+            if spec.get('footer_even') and side == 'odd':
+                # `footer-even`: on the even pages alone, the second page of a song of two (song 75)
+                text = ''
             # `footer-left`: at the page's left, as the sheet prints it (song 56)
             v[f'{side}FooterC'], v[f'{side}FooterL'] = ('', text) if spec.get('footer_left') else (text, '')
             v[f'{side}FooterR'] = ''
+    if spec.get('page_of_pages'):
+        # "1 / 2" at the foot's outer corner of every page, as a MuseScore print numbers them (song 75)
+        v['showHeader'] = '0'
+        v['showFooter'] = '1'
+        v['footerFirstPage'] = '1'
+        v['footerOddEven'] = '1'
+        v['oddFooterR'] = v['evenFooterL'] = '$P / $n'
+        # MuseScore sets the numbers in its page number style, bold serif: the sheet's are the footer's plain face
+        v['footerFontStyle'] = v['pageNumberFontStyle'] = '0'
+        v['pageNumberFontFace'] = spec.get('footer_font') or 'Arial'
+        v['pageNumberFontSize'] = '10'
     if spec.get('multirests'):
         v['createMultiMeasureRests'] = '1'
         v['minEmptyMeasures'] = str(spec['multirests'])

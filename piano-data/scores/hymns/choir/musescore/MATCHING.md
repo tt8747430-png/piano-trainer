@@ -1169,3 +1169,15 @@ by hand.
     `footer-font`, its `<b>` and `<i>` written into the style escaped, as MuseScore saves them: raw tags printed the
     markup);
   - "cresc.", f and "più f" printed on the lower staff too (bars 33, 36, 48).
+- **Song 75's second pass: the pencilled corrections, the foot of the page, the breaths.** Each a key of its own:
+  - the sheet's pencil crosses out the tenors' last quarter in bars 9 and 18 and writes the held note, tied: a
+    pencilled correction is the sheet, entered as a `[Tenor notes]` block for those bars, the printed slur kept;
+  - the sheet is a MuseScore print: "1 / 2" at the foot's outer corner of each page in the footer's plain face
+    (`page-of-pages`; MuseScore sets `$P` in its bold serif page number style otherwise) and the choir's line on the
+    second page alone (`footer-even`);
+  - the tenors' breath commas in bars 13 and 30 stand on the lower staff alone (`breath lower`: a ` lower` after
+    `breath` was read as the second staff's flag and drew the comma on both);
+  - the title and credits in Times (`header-font`, `credits-font`), the bar numbers small upright Times, bar 1
+    unnumbered;
+  - the breath at bar 30 pushed bar 31 to a line of its own: the sheet sets its syllables closer (`lyrics-gap:
+    0.75`, MuseScore's least room between syllables); `measureSpacing` under 1 broke every line instead.
