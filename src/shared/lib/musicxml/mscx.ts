@@ -368,6 +368,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
   })
 
   const ottavas = staves.map((staff) => ottavasOf(staff))
+  const holds = new Map<number, Hold[]>()
 
   for (let bar = 0; bar < bars; bar += 1) {
     const attributes: string[] = []
@@ -460,6 +461,7 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
           bar,
           clefs,
           ottavas: ottavas[staffIndex] ?? [],
+          holds,
         })
         if (events.length === 0) return
         if (music.some((xml) => xml.startsWith('<note')))
@@ -640,9 +642,30 @@ function voiceEvents(
     readonly bar: number
     readonly clefs: string[]
     readonly ottavas: readonly { from: Moment; to: Moment; shift: number }[]
+    readonly holds: Map<number, Hold[]>
   },
 ): VoiceEvent[] {
-  const { staff, number, bar, clefs, ottavas } = where
+  const { staff, number, bar, clefs, ottavas, holds } = where
+  const held = () => holds.get(number) ?? []
+  const stopsHere = (sung: boolean) => {
+    const ending = held().filter((hold) => same(hold.left, ZERO))
+    holds.set(
+      number,
+      held().filter((hold) => !ending.includes(hold)),
+    )
+    return sung
+      ? ending
+          .map((hold) => tag('lyric', { number: hold.verse }, tag('extend', { type: 'stop' })))
+          .join('')
+      : ''
+  }
+  const pass = (length: Frac) =>
+    holds.set(
+      number,
+      held()
+        .map((hold) => ({ ...hold, left: sub(hold.left, length) }))
+        .filter((hold) => !less(hold.left, ZERO)),
+    )
   const opening = bar === 0
 
   const shiftAt = (moment: Frac) =>
@@ -832,6 +855,7 @@ function voiceEvents(
           text('staff', staff),
         ].join('')
         if (element.name === 'Rest') {
+          stopsHere(false)
           events.push({
             at,
             length,
@@ -846,6 +870,15 @@ function voiceEvents(
         } else {
           const notes = childrenOf(element, 'Note')
           const lyrics = childrenOf(element, 'Lyrics')
+          const stops = stopsHere(lyrics.length === 0)
+          for (const lyric of lyrics) {
+            const length = heldOf(lyric)
+            if (length)
+              holds.set(number, [
+                ...held(),
+                { verse: (numberAt(lyric, 'no') ?? 0) + 1, left: length },
+              ])
+          }
           const slurs = childrenOf(element, 'Spanner').filter(
             (spanner) => spanner.attrs.type === 'Slur',
           )
@@ -924,12 +957,13 @@ function voiceEvents(
                 ties.start ? tag('tie', { type: 'start' }) : '',
                 tail,
                 notations ? tag('notations', {}, notations) : '',
-                index === 0 ? lyrics.map(lyricXml).join('') : '',
+                index === 0 ? lyrics.map(lyricXml).join('') + stops : '',
               )
             })
             .join('')
           events.push({ at, length, xml })
         }
+        pass(length)
         at = add(at, length)
         break
       }
@@ -952,16 +986,28 @@ function tiesOf(note: XmlElement): { start: boolean; stop: boolean } {
   }
 }
 
+interface Hold {
+  readonly verse: number
+  readonly left: Frac
+}
+
+function heldOf(lyric: XmlElement): Frac | undefined {
+  const fraction = readFrac(textAt(lyric, 'ticks_f'))
+  if (fraction) return less(ZERO, fraction) ? fraction : undefined
+  const ticks = numberAt(lyric, 'ticks')
+  return ticks ? frac(ticks, 1920) : undefined
+}
+
 function lyricXml(lyric: XmlElement): string {
   const verse = (numberAt(lyric, 'no') ?? 0) + 1
   const syllabic = textAt(lyric, 'syllabic') ?? 'single'
-  const held = textAt(lyric, 'ticks_f') ?? textAt(lyric, 'ticks')
+  const held = heldOf(lyric)
   return tag(
     'lyric',
     { number: verse },
     text('syllabic', SYLLABIC.has(syllabic) ? syllabic : 'single'),
     text('text', markText(childOf(lyric, 'text'))),
-    held && held !== '0' && held !== '0/1' ? tag('extend', { type: 'start' }) : '',
+    held ? tag('extend', { type: 'start' }) : '',
   )
 }
 
@@ -1004,6 +1050,7 @@ interface MscxEvent {
   slurTo: { bar: number; at: Frac }[]
   slurFrom: { bar: number; at: Frac }[]
   lyrics: { verse: number; syllabic: string; text: string; extend: boolean }[]
+  extendStops: number[]
 
   marks: string[]
 
@@ -1011,8 +1058,8 @@ interface MscxEvent {
 
   held: Map<number, Frac>
 
-  tieTo: Map<number, { bar: number; at: Frac }>
-  tieFrom: Map<number, { bar: number; at: Frac }>
+  tieTo: Map<number, Place>
+  tieFrom: Map<number, Place>
   bar: number
 }
 
@@ -1528,6 +1575,11 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
                 },
               ]
             }),
+            extendStops: childrenOf(element, 'lyric')
+              .filter((lyric) =>
+                childrenOf(lyric, 'extend').some((extend) => extend.attrs.type === 'stop'),
+              )
+              .map((lyric) => Number(lyric.attrs.number ?? '1') - 1),
             marks: pending.get(staff) ?? [],
             graces: pendingGraces.get(key) ?? [],
             held: new Map(),
@@ -1601,29 +1653,59 @@ function readPart(part: XmlElement): { staves: number; openingClefs: string[]; b
   }
 }
 
-function linkTies(bars: readonly MscxBar[]) {
-  const keys = new Set(bars.flatMap((bar) => [...bar.voices.keys()]))
-  for (const key of keys) {
-    const events = bars.flatMap((bar) => bar.voices.get(key) ?? [])
-    events.forEach((event, index) => {
-      event.notes.forEach((note, noteIndex) => {
-        if (!note.tieStart) return
-        const next = events.slice(index + 1).find((later) => !later.rest)
-        const target =
-          next?.notes.findIndex((other) => other.pitch === note.pitch && other.tieStop) ?? -1
-        if (!next || target < 0) {
-          note.tieStart = false
-          return
-        }
-        event.tieTo.set(noteIndex, { bar: next.bar, at: next.at })
-        next.tieFrom.set(target, { bar: event.bar, at: event.at })
-      })
-    })
+const isAfter = (later: MscxEvent, event: MscxEvent) =>
+  later.bar > event.bar || (later.bar === event.bar && less(event.at, later.at))
 
-    for (const event of events)
-      event.notes.forEach((note, noteIndex) => {
-        if (note.tieStop && !event.tieFrom.has(noteIndex)) note.tieStop = false
+function linkTies(bars: readonly MscxBar[]) {
+  const keys = [...new Set(bars.flatMap((bar) => [...bar.voices.keys()]))]
+  const voiceOf = (key: string) => Number(key.split(':')[1])
+  const staves = new Set(keys.map((key) => key.split(':')[0]))
+  for (const staff of staves) {
+    const voices = keys
+      .filter((key) => key.split(':')[0] === staff)
+      .map((key) => ({
+        voice: voiceOf(key),
+        events: bars.flatMap((bar) => bar.voices.get(key) ?? []),
+      }))
+    const stopAt = (later: MscxEvent, pitch: number) =>
+      later.notes.findIndex(
+        (other, index) => other.pitch === pitch && other.tieStop && !later.tieFrom.has(index),
+      )
+    for (const { voice, events } of voices)
+      events.forEach((event, index) => {
+        event.notes.forEach((note, noteIndex) => {
+          if (!note.tieStart) return
+          const own = events.slice(index + 1).find((later) => !later.rest)
+          const across = voices
+            .filter((other) => other.voice !== voice)
+            .flatMap((other) =>
+              other.events
+                .filter((later) => !later.rest && isAfter(later, event))
+                .slice(0, 1)
+                .map((later) => ({ voice: other.voice, later })),
+            )
+          const found = [...(own ? [{ voice, later: own }] : []), ...across].find(
+            ({ later }) => stopAt(later, note.pitch) >= 0,
+          )
+          if (!found) {
+            note.tieStart = false
+            return
+          }
+          const target = stopAt(found.later, note.pitch)
+          event.tieTo.set(noteIndex, {
+            bar: found.later.bar,
+            at: found.later.at,
+            voice: found.voice,
+          })
+          found.later.tieFrom.set(target, { bar: event.bar, at: event.at, voice })
+        })
       })
+
+    for (const { events } of voices)
+      for (const event of events)
+        event.notes.forEach((note, noteIndex) => {
+          if (note.tieStop && !event.tieFrom.has(noteIndex)) note.tieStop = false
+        })
   }
 }
 
@@ -1667,6 +1749,7 @@ function holdLines(bars: readonly MscxBar[]) {
         for (const later of events.slice(index + 1)) {
           if (later.rest || later.lyrics.some((other) => other.verse === lyric.verse)) break
           lastHeld = later
+          if (later.extendStops.includes(lyric.verse)) break
         }
         if (lastHeld) event.held.set(lyric.verse, sub(when(lastHeld), when(event)))
       }
@@ -1674,10 +1757,19 @@ function holdLines(bars: readonly MscxBar[]) {
   }
 }
 
-const location = (from: { bar: number; at: Frac }, to: { bar: number; at: Frac }) =>
+interface Place {
+  bar: number
+  at: Frac
+  voice?: number
+}
+
+const location = (from: Place, to: Place) =>
   tag(
     'location',
     {},
+    (to.voice ?? 0) === (from.voice ?? 0)
+      ? ''
+      : text('voices', (to.voice ?? 0) - (from.voice ?? 0)),
     to.bar === from.bar ? '' : text('measures', to.bar - from.bar),
     text('fractions', fracText(sub(to.at, from.at))),
   )
@@ -1797,7 +1889,7 @@ function barMscx(
             ),
           ),
         ),
-        eventMscx(event),
+        eventMscx(event, voice),
       )
       at = add(at, event.length)
       if (open) {
@@ -1864,14 +1956,14 @@ function timeAt(bars: readonly MscxBar[], index: number): [number, number] {
   return [4, 4]
 }
 
-function eventMscx(event: MscxEvent): string {
+function eventMscx(event: MscxEvent, voice: number): string {
   const values = [
     event.dots > 0 ? text('dots', event.dots) : '',
     text('durationType', event.type),
     event.measureRest ? text('duration', fracText(event.length)) : '',
   ]
   if (event.rest) return tag('Rest', {}, ...values)
-  const here = { bar: event.bar, at: event.at }
+  const here = { bar: event.bar, at: event.at, voice }
   return tag(
     'Chord',
     {},

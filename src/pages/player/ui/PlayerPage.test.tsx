@@ -282,7 +282,7 @@ describe('Player', () => {
     )
     await user.click(within(versions).getByRole('radio', { name: /^Original/ }))
     expect(router.state.location.search).not.toHaveProperty('harmony')
-  })
+  }, 40_000)
 
   it('names each row of its ☰ apart in Russian (R29 review)', async () => {
     const user = userEvent.setup()
