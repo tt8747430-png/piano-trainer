@@ -1,6 +1,6 @@
 import { useRender } from '@base-ui/react/use-render'
 import { ChevronDown } from 'lucide-react'
-import { useFold } from '@/features/fold-section'
+import { useFold } from '@/features/preferences'
 import { useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useElementSize } from '@/shared/lib'

@@ -8,7 +8,7 @@ import {
 } from '@/entities/settings'
 import { useMidiSummary } from '@/features/connect-midi'
 import { PianoSheet, useFoldKeys } from '@/features/live-keyboard'
-import { setChords, setScoreView } from '@/features/set-preference'
+import { setChords, setScoreView } from '@/features/preferences'
 import { CHORD_RANGES, useSetSearch } from '@/shared/lib'
 import { BackButton, RoundButton, ScreenHeader, KeysIcon } from '@/shared/ui'
 import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/chord-explorer'

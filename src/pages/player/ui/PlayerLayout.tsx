@@ -36,7 +36,7 @@ import {
   NO_LABEL_SHIFTS,
 } from '@/shared/ui/score'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setScoreView } from '@/features/set-preference'
+import { setScoreView } from '@/features/preferences'
 import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useToday } from '@/widgets/practice-days'
 import { useHeldKeys } from '@/features/connect-midi'

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { selectKeyboard, selectLocale, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { TypingSwitch } from '@/features/live-keyboard'
-import { setKeyboard, setLocale } from '@/features/set-preference'
+import { setKeyboard, setLocale } from '@/features/preferences'
 import { ShortcutsButton } from '@/features/shortcuts-help'
 import { LOCALES } from '@/shared/i18n'
 import { hasFinePointer } from '@/shared/lib'

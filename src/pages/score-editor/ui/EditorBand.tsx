@@ -18,7 +18,7 @@ import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/se
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoldKeys } from '@/features/live-keyboard'
 import { barAt, type Draft } from '@/features/score-editor'
-import { setScoreView } from '@/features/set-preference'
+import { setScoreView } from '@/features/preferences'
 import { songToShare, useShareSong } from '@/features/share-song'
 import { useExportItems, useSongFiles } from '@/features/song-files'
 import { useKeyName } from '@/shared/i18n'

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setScoreView } from '@/features/set-preference'
+import { setScoreView } from '@/features/preferences'
 import { PartRow, PartRows } from './PartRows'
 import { ViewPart } from './ViewPart'
 

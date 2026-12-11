@@ -1,5 +1,5 @@
 import { selectSectionFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setSectionFolded } from '@/features/set-preference'
+import { setSectionFolded } from './set-section-folded'
 import type { Fold } from '@/shared/ui'
 
 export function useFold(id: string): Fold {

@@ -2,7 +2,7 @@ import type { ScoreHeader } from '@/entities/piece'
 import { Fragment, useEffect, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { TEXT_PERCENT, type TextSize } from '@/entities/settings'
-import { usePieceInversions } from '@/features/choose-diagram-inversion'
+import { usePieceInversions } from '@/features/preferences'
 import {
   chordSummary,
   diagramChord,

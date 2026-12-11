@@ -1,6 +1,6 @@
 import { useId, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePieceInversions } from '@/features/choose-diagram-inversion'
+import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
 import { HEADED_SECTION, SectionHead } from '@/shared/ui'

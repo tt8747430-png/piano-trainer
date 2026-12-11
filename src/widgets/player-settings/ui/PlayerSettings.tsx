@@ -9,7 +9,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { setPlayback, setSound } from '@/features/set-preference'
+import { setPlayback, setSound } from '@/features/preferences'
 import { formatPercent, useLocale } from '@/shared/i18n'
 import { RowLink, ChoiceCard, SettingsGroup, VolumeSlider } from '@/shared/ui'
 

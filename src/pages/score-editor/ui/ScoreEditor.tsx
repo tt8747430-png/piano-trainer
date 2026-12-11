@@ -3,7 +3,7 @@ import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref 
 import { useTranslation } from 'react-i18next'
 import { selectPaletteFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useRepertoire, type Piece } from '@/entities/piece'
-import { setPaletteFolded } from '@/features/set-preference'
+import { setPaletteFolded } from '@/features/preferences'
 import {
   cn,
   LAPTOP,

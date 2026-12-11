@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useSettingsStoreApi } from '@/entities/settings'
-import { setPaletteCategory, setSectionFolded } from '@/features/set-preference'
+import { setPaletteCategory, setSectionFolded } from '@/features/preferences'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import type { PaletteCategory } from '../model/palette-categories'
 

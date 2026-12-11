@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react'
 import { selectMetronome, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import type { MetronomeSettings } from '@/entities/settings'
-import { setMetronome } from '@/features/set-preference'
+import { setMetronome } from '@/features/preferences'
 import { PLAY_DELAY } from '@/shared/api/audio'
 import { useWakeLock } from '@/shared/lib'
 import {

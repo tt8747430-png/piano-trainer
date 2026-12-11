@@ -10,7 +10,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { MidiAccessNotice, MidiDeviceList, useMidiLearn } from '@/features/connect-midi'
-import { setMidi } from '@/features/set-preference'
+import { setMidi } from '@/features/preferences'
 import {
   GroupRow,
   GroupSegmented,

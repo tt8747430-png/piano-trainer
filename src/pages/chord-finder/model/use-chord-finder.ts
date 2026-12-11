@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { selectChordFinder, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useKeysDown } from '@/features/connect-midi'
-import { rememberChords } from '@/features/set-preference'
+import { rememberChords } from '@/features/preferences'
 import { keyListParam, readKeyList, toggled, useSetSearch, useWakeLock } from '@/shared/lib'
 import {
   keyFromParam,

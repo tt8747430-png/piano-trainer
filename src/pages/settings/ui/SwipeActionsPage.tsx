@@ -9,7 +9,7 @@ import {
   type BarAct,
   type BarSurface,
 } from '@/entities/settings'
-import { setBar } from '@/features/set-preference'
+import { setBar } from '@/features/preferences'
 import { cn } from '@/shared/lib'
 import { GroupLink, GroupRows, MenuPicker, PAINT, Segmented, SettingsGroup } from '@/shared/ui'
 import { BAR_ICONS, BAR_PAINTS } from '@/widgets/bar-editor'

@@ -5,7 +5,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { setPracticeToggle, setScoreView } from '@/features/set-preference'
+import { setPracticeToggle, setScoreView } from '@/features/preferences'
 import type { SheetPart } from '../model/score-parts'
 import { PartRow } from './PartRows'
 

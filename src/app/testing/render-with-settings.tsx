@@ -1,7 +1,7 @@
 import { render } from '@testing-library/react'
 import type { ReactElement } from 'react'
 import { createSettingsStore, SettingsStoreProvider, type Theme } from '@/entities/settings'
-import { setTheme } from '@/features/set-preference'
+import { setTheme } from '@/features/preferences'
 import type { Locale } from '@/shared/i18n'
 import { createMemoryStorage } from '@/shared/lib'
 import { untilTestEnds } from '@/shared/test/listeners'

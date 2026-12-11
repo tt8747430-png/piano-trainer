@@ -1,5 +1,5 @@
 import { selectRecent, usePracticeLibrary } from '@/entities/practice-library'
-import { useFold } from '@/features/fold-section'
+import { useFold } from '@/features/preferences'
 import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'

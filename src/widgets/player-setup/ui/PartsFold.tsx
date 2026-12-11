@@ -1,6 +1,6 @@
 import { Eye, EyeOff, Piano } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useFold } from '@/features/fold-section'
+import { useFold } from '@/features/preferences'
 import {
   isSolo,
   trackOf,

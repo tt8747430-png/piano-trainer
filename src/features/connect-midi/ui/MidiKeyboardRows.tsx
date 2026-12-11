@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectMidi, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setMidi } from '@/features/set-preference'
+import { setMidi } from '@/features/preferences'
 import { cn } from '@/shared/lib'
 import { Dropdown, GroupRow, GroupRows, GroupSwitch } from '@/shared/ui'
 import { useMidiDevices } from '../use-midi-devices'

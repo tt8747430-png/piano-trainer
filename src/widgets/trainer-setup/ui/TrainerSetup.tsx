@@ -46,7 +46,7 @@ import {
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { selectTrainer, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setAutoNext } from '@/features/set-preference'
+import { setAutoNext } from '@/features/preferences'
 import { ListSheetRow } from './ListSheetRow'
 
 type ListField = keyof typeof CUSTOM_CHOICES

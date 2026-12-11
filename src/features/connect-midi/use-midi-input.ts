@@ -1,6 +1,6 @@
 import { useCallback } from 'react'
 import { useSettingsStoreApi } from '@/entities/settings'
-import { setMidi } from '@/features/set-preference'
+import { setMidi } from '@/features/preferences'
 import { useServices } from '@/shared/lib/services'
 import { useMidiConnection, type MidiConnection } from './use-midi-connection'
 

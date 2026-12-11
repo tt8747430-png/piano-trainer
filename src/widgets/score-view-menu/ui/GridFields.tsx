@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useGridBars, useSettingsStoreApi } from '@/entities/settings'
-import { setScoreView } from '@/features/set-preference'
+import { setScoreView } from '@/features/preferences'
 import { PanelField, Segmented } from '@/shared/ui'
 
 export function GridFields() {

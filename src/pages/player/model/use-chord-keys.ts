@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { usePieceInversions } from '@/features/choose-diagram-inversion'
+import { usePieceInversions } from '@/features/preferences'
 import { diagramChord, diagramMarks, type PracticeState } from '@/features/practice'
 import type { Performance } from '@/shared/lib/arrangement'
 import { rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'

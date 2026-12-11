@@ -24,7 +24,7 @@ import {
 } from '@/entities/piece'
 import { clearAnnotations, setAnnotation } from '@/features/annotate'
 import { useMidiCommands } from '@/features/connect-midi'
-import { PieceInversions } from '@/features/choose-diagram-inversion'
+import { PieceInversions } from '@/features/preferences'
 import {
   beatGroupInBar,
   isSingleStaff,

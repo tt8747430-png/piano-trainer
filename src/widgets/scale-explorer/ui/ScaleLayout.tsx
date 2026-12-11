@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectScaleStaff, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setScaleStaff } from '@/features/set-preference'
+import { setScaleStaff } from '@/features/preferences'
 import { BackButton, GroupLink, GroupRows, GroupSwitch, Sheet, SheetContent } from '@/shared/ui'
 import { useScaleSettingsSheet } from '../model/settings-sheet'
 

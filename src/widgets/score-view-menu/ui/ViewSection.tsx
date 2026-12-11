@@ -6,8 +6,7 @@ import {
   useSettingsStoreApi,
   type MusicView,
 } from '@/entities/settings'
-import { useFold } from '@/features/fold-section'
-import { setScoreView } from '@/features/set-preference'
+import { useFold, setScoreView } from '@/features/preferences'
 import { SHEET_VIEWS } from '@/shared/lib'
 import { MenuSection, PanelField, PanelFold, Segmented } from '@/shared/ui'
 import { useOwnLayout } from '../model/layout-context'

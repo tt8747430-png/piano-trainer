@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setKeyboard } from '@/features/set-preference'
+import { setKeyboard } from '@/features/preferences'
 import {
   CAMERA_ANGLES,
   CHORD_LABELS,

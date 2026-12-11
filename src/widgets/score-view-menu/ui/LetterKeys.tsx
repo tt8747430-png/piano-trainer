@@ -5,7 +5,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { setEditorLetters } from '@/features/set-preference'
+import { setEditorLetters } from '@/features/preferences'
 import { GroupSegmented } from '@/shared/ui'
 
 export function LetterKeys() {

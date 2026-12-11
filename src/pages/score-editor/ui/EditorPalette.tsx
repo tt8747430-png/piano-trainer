@@ -15,7 +15,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { chosenNotes } from '@/features/score-editor'
-import { setPaletteCategory } from '@/features/set-preference'
+import { setPaletteCategory } from '@/features/preferences'
 import { cn, useRovingFocus, useScrollMotion } from '@/shared/lib'
 import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
 import { KeysWait } from '@/shared/ui'

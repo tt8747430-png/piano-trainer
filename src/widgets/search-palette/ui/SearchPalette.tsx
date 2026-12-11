@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { selectRecentSearches } from '@/entities/views'
-import { forgetSearches, rememberSearch } from '@/features/remember-view'
+import { forgetSearches, rememberSearch } from '@/features/preferences'
 import { pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { stepLink } from '@/entities/step'

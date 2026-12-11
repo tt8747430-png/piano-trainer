@@ -1,6 +1,6 @@
 import { useContext, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFold } from '@/features/fold-section'
+import { useFold } from '@/features/preferences'
 import { cn, useSortableItem } from '@/shared/lib'
 import { DragHandle, FoldSection } from '@/shared/ui'
 import type { LibraryItem } from '../model/library-view'

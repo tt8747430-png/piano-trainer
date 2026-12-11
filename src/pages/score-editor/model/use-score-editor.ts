@@ -14,7 +14,7 @@ import {
 } from '@/entities/settings'
 import { useMidiCommands, useMidiKeyDown } from '@/features/connect-midi'
 import { saveMusic } from '@/features/edit-piece'
-import { setEditorMode } from '@/features/set-preference'
+import { setEditorMode } from '@/features/preferences'
 import { hiddenStaves } from '@/features/practice'
 import {
   barAt,

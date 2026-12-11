@@ -1,5 +1,5 @@
 import { selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setPlayback } from '@/features/set-preference'
+import { setPlayback } from '@/features/preferences'
 import { NEXT_METRONOME, type BandPlayback, type Metronome } from './band'
 
 export function useMetronome(playback: BandPlayback) {

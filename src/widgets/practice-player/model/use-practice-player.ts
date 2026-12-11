@@ -27,7 +27,7 @@ import {
   type Practice,
   type PracticeMode,
 } from '@/features/practice'
-import { setPracticeToggle, setScoreView } from '@/features/set-preference'
+import { setPracticeToggle, setScoreView } from '@/features/preferences'
 import { clickVoice } from '@/features/metronome'
 import type { Performance } from '@/shared/lib/arrangement'
 import { beatsPerBar, rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'

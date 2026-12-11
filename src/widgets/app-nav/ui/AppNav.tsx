@@ -11,7 +11,7 @@ import {
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectSidebar, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setSidebar } from '@/features/set-preference'
+import { setSidebar } from '@/features/preferences'
 import {
   cn,
   OPEN_PLAINLY,

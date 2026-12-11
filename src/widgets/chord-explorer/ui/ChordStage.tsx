@@ -5,7 +5,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { setScoreView } from '@/features/set-preference'
+import { setScoreView } from '@/features/preferences'
 import { PinnedKeyboard, useFoldKeys } from '@/features/live-keyboard'
 import { useMediaQuery } from '@/shared/lib'
 import { isBlackKey, type Midi } from '@/shared/lib/music'

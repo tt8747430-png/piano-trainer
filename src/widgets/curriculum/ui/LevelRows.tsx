@@ -4,7 +4,7 @@ import { allJourneys, type Journey } from '@/entities/lesson'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import { useFold } from '@/features/fold-section'
+import { useFold } from '@/features/preferences'
 import { FoldSection, OpensMark } from '@/shared/ui'
 import { journeyProgress } from '../model/progress'
 

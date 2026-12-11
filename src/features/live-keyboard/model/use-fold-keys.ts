@@ -1,5 +1,5 @@
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setKeyboard } from '@/features/set-preference'
+import { setKeyboard } from '@/features/preferences'
 import { LANDSCAPE_PHONE, morph, useMediaQuery } from '@/shared/lib'
 
 export type KeysScreen = 'reading' | 'playing'

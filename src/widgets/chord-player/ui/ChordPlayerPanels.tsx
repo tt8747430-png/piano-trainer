@@ -17,7 +17,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { MidiKeyboardRows } from '@/features/connect-midi'
-import { setChordPlayer } from '@/features/set-preference'
+import { setChordPlayer } from '@/features/preferences'
 import { formatPercent, localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@/shared/lib/arrangement'

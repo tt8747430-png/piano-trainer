@@ -13,7 +13,7 @@ import { selectLearned, useProgress, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import { useFold } from '@/features/fold-section'
+import { useFold } from '@/features/preferences'
 import { FoldSection, LessonIcon, OpensMark, PAINT, SeeAll } from '@/shared/ui'
 
 const SHOWN = 3

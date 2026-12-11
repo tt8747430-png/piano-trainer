@@ -5,7 +5,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { notePaletteToolUsed, setSectionFolded } from '@/features/set-preference'
+import { notePaletteToolUsed, setSectionFolded } from '@/features/preferences'
 import { cn } from '@/shared/lib'
 import { ToolKey } from '@/shared/ui'
 import type { PaletteCategory } from '../model/palette-categories'

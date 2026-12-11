@@ -5,7 +5,7 @@ import { FINAL_GAP, selectPlayback, useSettings, useSettingsStoreApi } from '@/e
 import { ALL_NOTES_OFF_KEYS, useAllNotesOff } from '@/features/all-notes-off'
 import { MidiKeyboardRows } from '@/features/connect-midi'
 import { PianoKeysPopover, type PianoKeysShown } from '@/features/live-keyboard'
-import { setPlayback } from '@/features/set-preference'
+import { setPlayback } from '@/features/preferences'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
