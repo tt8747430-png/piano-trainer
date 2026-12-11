@@ -146,6 +146,7 @@ export default defineConfig({
   test: {
     globals: false,
     isolate: false,
+    maxWorkers: '50%',
     setupFiles: ['./src/shared/test/setup.ts'],
     testTimeout: 15_000,
     css: false,
