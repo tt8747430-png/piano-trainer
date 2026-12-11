@@ -205,6 +205,11 @@ pages. Target: about 25 kit components, 15 widgets, 12 features, 15 pages.
 | `preferences`                                                                                        | `set-preference`, `remember-view`, `fold-section`, `choose-diagram-inversion`                                                                             |
 | kept                                                                                                 | `trainer` (its question machine), `shortcuts-help`                                                                                                        |
 
+Done 2026-12-11: `progress`, `preferences`, `files`, `share`, `playback`, `manage-items` and `edit-score`, each a
+folder of the use cases it took in, one `index.ts`; with `trainer` and `shortcuts-help`, nine features (was 42).
+Left: the commands inside them that do one job twice (three favourites, the removes with Undo) become one each as A2,
+A3 and A5 give them one model to act on.
+
 The three sharing backends (public library, shared chord sheets, groups) become one `shares` table keyed by
 `ItemRef` once A2 and A5 land.
 
@@ -329,7 +334,7 @@ the hairline and layout utilities, then the canvas reading the token file. A lin
    `thumb`, `mark`, `tile`, `menu` onto the four radii; three elevation levels; the off-scale sizes (18, 19, 36, 40, 56) and a size set alone; breakpoints and icon sizes; local z values (`z-[19]` in `EditActs`); the lint rule.
 1. **The kit (Part C)**, family by family: `Row` and `Group`, then `Choice` and `Picker`, then `Sheet` and `Menu`,
    then `Button` and `Field`, then the rest. Each family is one change through the canvas.
-2. **Scores (A1):** one `SECTION_KINDS`; progressions and chord sheets into `PieceMusic`; the compact notation only for
+2. **Scores (A1):** one `SECTION_KINDS` (done 2026-12-11, in `shared/lib/arrangement`); progressions and chord sheets into `PieceMusic`; the compact notation only for
    input. Then `score-view`, `player`, `edit-score` and `playback` (B2, B3).
 3. **Content to the database (A6, A8):** every `content/` folder emptied; the `scores` and `lessons` tables with `schema_version`, the Markdown grammar and
    parser, the 54 lessons converted (each must give back the same blocks), the build-time snapshot, `document` (B2).
