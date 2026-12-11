@@ -399,6 +399,9 @@ export type SlashKind = (typeof SLASH_KINDS)[number]
 
 export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'bracketed'] as const
 export type Notehead = (typeof NOTEHEADS)[number]
+export const FERMATA_HOLDS = [1.25, 1.5, 2, 3] as const
+export type FermataHold = (typeof FERMATA_HOLDS)[number]
+
 export const INKS = ['red', 'blue', 'green', 'orange'] as const
 export type Ink = (typeof INKS)[number]
 export const INK_HEX: Readonly<Record<Ink, string>> = {
@@ -467,6 +470,7 @@ export interface NoteMarks {
   readonly beam?: BeamMark
   readonly head?: Notehead
   readonly ink?: Ink
+  readonly fermataHold?: FermataHold
   readonly quarter?: QuarterTone
   readonly microtone?: Microtone
   readonly natural?: true

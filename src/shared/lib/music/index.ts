@@ -415,6 +415,8 @@ export {
   QUALIFIER_TEXT,
   qualifiedDynamic,
   type DynamicQualifier,
+  FERMATA_HOLDS,
+  type FermataHold,
 } from './marks'
 export { pedalLine, type PedalEvent } from './pedal'
 export {

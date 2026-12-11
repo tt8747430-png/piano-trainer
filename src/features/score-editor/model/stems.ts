@@ -11,6 +11,8 @@ import {
   type Ink,
   type StemSide,
   type Tick,
+  fermataOf,
+  type FermataHold,
 } from '@/shared/lib/music'
 import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes } from './chosen'
@@ -289,6 +291,28 @@ export const flaggedAs =
     const notes = spellNotes(state)
     return notes.length > 0 && notes.every((n) => n.marks?.[flag])
   }
+
+export function holdFermatas(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  hold: FermataHold | null,
+): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = new Set(notes.filter(isAt(where)).filter((n) => fermataOf(n.marks?.articulations)))
+  if (taken.size === 0) return draft
+  const held = (n: DraftNote): DraftNote => {
+    const { fermataHold: _was, ...rest } = n.marks ?? {}
+    const marks = hold ? { ...rest, fermataHold: hold } : rest
+    const { marks: _old, ...plain } = n
+    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+  }
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (taken.has(n) ? held(n) : n)),
+  )
+}
 
 export function inkNotes(draft: Draft, layer: NoteLayer, where: Where, ink: Ink | null): Draft {
   const notes = notesOf(draft, layer)

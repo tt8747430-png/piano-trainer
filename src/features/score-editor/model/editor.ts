@@ -145,6 +145,7 @@ import {
   flipStems,
   headNotes,
   inkNotes,
+  holdFermatas,
   regroupNotes,
   slashNotes,
   stemsTo,
@@ -947,6 +948,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, headNotes(draft, layer, spellSpan(state), action.head), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'fermataHold':
+      return layer === 'chords'
+        ? state
+        : commit(state, holdFermatas(draft, layer, spellSpan(state), action.hold), {
             struck: null,
             selection: state.selection,
           })

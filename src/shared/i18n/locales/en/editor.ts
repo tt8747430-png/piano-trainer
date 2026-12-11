@@ -883,6 +883,10 @@ export const editor = {
     },
   },
   playOnPass: { label: 'Play on pass', pass: 'Pass {{pass}}' },
+  fermataHold: {
+    label: 'Fermata length',
+    times: '× {{times}}',
+  },
   ink: {
     label: 'Colour',
     red: 'Red',

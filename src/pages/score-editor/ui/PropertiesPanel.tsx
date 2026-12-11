@@ -16,7 +16,7 @@ import {
   type EditorState,
 } from '@/features/score-editor'
 import { cn } from '@/shared/lib'
-import { INKS } from '@/shared/lib/music'
+import { FERMATA_HOLDS, INKS } from '@/shared/lib/music'
 import { Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -58,6 +58,7 @@ const read = (state: EditorState) => {
   const notes = spellNotes(state)
   const stems = new Set(notes.map((n) => n.marks?.stem ?? null))
   const inks = new Set(notes.map((n) => n.marks?.ink ?? null))
+  const holds = new Set(notes.map((n) => n.marks?.fermataHold ?? null))
   const head = headOf(state)
   const mark = state.mark
   const placed = mark !== null && (mark.curve !== undefined || mark.kind === 'slur')
@@ -76,6 +77,8 @@ const read = (state: EditorState) => {
     headSet: notes.some((n) => n.marks?.head !== undefined),
     inkSet: notes.some((n) => n.marks?.ink !== undefined),
     ink: inks.size === 1 ? ([...inks][0] ?? null) : null,
+    holdSet: notes.some((n) => n.marks?.fermataHold !== undefined),
+    hold: holds.size === 1 ? ([...holds][0] ?? null) : null,
     head: head === undefined ? null : head,
     cue: flaggedAs('cue')(state),
     forced: flaggedAs('forced')(state),
@@ -97,7 +100,7 @@ const read = (state: EditorState) => {
 }
 
 export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
-  const { t } = useTranslation('editor')
+  const { t, i18n } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const now = useEditorState(useShallow(read))
   const [query, setQuery] = useState('')
@@ -210,6 +213,19 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
             value: ink,
             label: t(`ink.${ink}`),
             act: { type: 'ink', ink },
+          })),
+        },
+        {
+          id: 'fermataHold',
+          group: 'notes',
+          label: t('fermataHold.label'),
+          active: now.holdSet,
+          clear: { type: 'fermataHold', hold: null },
+          value: now.hold === null ? null : String(now.hold),
+          choices: FERMATA_HOLDS.map((hold) => ({
+            value: String(hold),
+            label: t('fermataHold.times', { times: hold.toLocaleString(i18n.language) }),
+            act: { type: 'fermataHold', hold },
           })),
         },
         flag('cue', 'notes', t('cueSize')),

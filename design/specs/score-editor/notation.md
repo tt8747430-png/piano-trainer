@@ -1436,3 +1436,10 @@ flag on the hairpin's first note, Niente circle (Notes toolbox, Properties › C
 `dorico/score-editing/EDITING_BY_OBJECT.md` §2 Fingering, Cautionary: a reminder fingering printed in brackets. A
 note flag, Cautionary fingering (Notes toolbox, Properties › Notes), prints the chord's fingers as "(1)", "(2)",
 "(1–2)"; saved word `fcaut`. MusicXML's `<fingering>` has no bracket, so an export prints the plain finger.
+
+### A fermata's own length, Dorico's Fermata duration (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §2 Fermata, duration: Dorico sets how long each fermata holds. Here
+Properties › Notes › Fermata length offers × 1.25, × 1.5, × 2 and × 3 for the chosen notes that carry a fermata,
+overriding the kind's own hold in playback (short 1.25, normal 1.5, long 2; `schedule/tempo-marks.ts`); Clear
+returns to the kind's. Saved word `fhold:<n>`. Nothing printed changes.

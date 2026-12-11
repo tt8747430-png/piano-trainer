@@ -17,6 +17,7 @@ import {
   NOTEHEADS,
   INKS,
   DYNAMIC_QUALIFIERS,
+  FERMATA_HOLDS,
   FINGERS,
   type SwingMark,
   TREMOLO_STROKES,
@@ -171,6 +172,7 @@ const FIGURES = 'fb:'
 const HEAD = 'head:'
 const INK = 'ink:'
 const QUALIFIER = 'dq:'
+const HOLD = 'fhold:'
 const FINGER_TO = 'fto:'
 const MICROTONE = 'mt:'
 const HIDE = 'hide:'
@@ -368,6 +370,9 @@ export function readMarks(text: string): NoteMarks | null {
     } else if (word.startsWith(FINGER_TO)) {
       const finger = FINGERS.find((each) => String(each) === word.slice(FINGER_TO.length))
       read = finger !== undefined && once('fingerTo', finger)
+    } else if (word.startsWith(HOLD)) {
+      const hold = FERMATA_HOLDS.find((each) => String(each) === word.slice(HOLD.length))
+      read = hold !== undefined && once('fermataHold', hold)
     } else if (word.startsWith(QUALIFIER)) {
       const qualifier = DYNAMIC_QUALIFIERS.find((each) => each === word.slice(QUALIFIER.length))
       read = qualifier !== undefined && once('dynamicQualifier', qualifier)
@@ -410,6 +415,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.head && `${HEAD}${marks.head}`,
     marks.ink && `${INK}${marks.ink}`,
     marks.dynamicQualifier && `${QUALIFIER}${marks.dynamicQualifier}`,
+    marks.fermataHold && `${HOLD}${marks.fermataHold}`,
     marks.fingerTo && `${FINGER_TO}${marks.fingerTo}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
     marks.microtone && `${MICROTONE}${marks.microtone}`,

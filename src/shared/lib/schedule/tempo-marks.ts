@@ -78,7 +78,7 @@ function tempoChanges(
         changes.push({
           tick: n.startTick,
           kind: 'pause',
-          target: 1 / FERMATA[fermata],
+          target: 1 / (n.marks?.fermataHold ?? FERMATA[fermata]),
           until: n.startTick + n.durationTicks,
         })
       return changes

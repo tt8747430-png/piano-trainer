@@ -893,6 +893,10 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   playOnPass: { label: 'Играть на проходе', pass: 'Проход {{pass}}' },
+  fermataHold: {
+    label: 'Длина ферматы',
+    times: '× {{times}}',
+  },
   ink: {
     label: 'Цвет',
     red: 'Красный',
