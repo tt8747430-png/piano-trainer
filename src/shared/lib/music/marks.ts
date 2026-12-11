@@ -96,18 +96,26 @@ export const ACCENTS = ['sf', 'sfz', 'sffz', 'fz', 'rf', 'rfz', 'fp', 'sfp', 'sf
 export const DYNAMICS = [...LEVELS, ...ACCENTS] as const
 export type Dynamic = (typeof DYNAMICS)[number]
 
-export const DYNAMIC_QUALIFIERS = ['subito', 'poco', 'piu', 'meno'] as const
+export const DYNAMIC_QUALIFIERS = ['subito', 'poco', 'molto', 'piu', 'meno', 'possibile'] as const
 export type DynamicQualifier = (typeof DYNAMIC_QUALIFIERS)[number]
 
 export const QUALIFIER_TEXT: Readonly<Record<DynamicQualifier, string>> = {
   subito: 'sub.',
   poco: 'poco',
+  molto: 'molto',
   piu: 'più',
   meno: 'meno',
+  possibile: 'possibile',
 }
 
+export const qualifiesAfter = (qualifier: DynamicQualifier): boolean => qualifier === 'possibile'
+
 export const qualifiedDynamic = (dynamic: Dynamic, qualifier?: DynamicQualifier): string =>
-  qualifier ? `${QUALIFIER_TEXT[qualifier]} ${dynamic}` : dynamic
+  !qualifier
+    ? dynamic
+    : qualifiesAfter(qualifier)
+      ? `${dynamic} ${QUALIFIER_TEXT[qualifier]}`
+      : `${QUALIFIER_TEXT[qualifier]} ${dynamic}`
 
 export const OCTAVE_LINES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 export type OctaveLine = (typeof OCTAVE_LINES)[number]

@@ -414,6 +414,7 @@ export {
   DYNAMIC_QUALIFIERS,
   QUALIFIER_TEXT,
   qualifiedDynamic,
+  qualifiesAfter,
   type DynamicQualifier,
   FERMATA_HOLDS,
   type FermataHold,

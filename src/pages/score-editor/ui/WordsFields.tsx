@@ -3,6 +3,7 @@ import { notesOf, type EditorState } from '@/features/score-editor'
 import {
   DYNAMICS,
   qualifiedDynamic,
+  qualifiesAfter,
   type Dynamic,
   type DynamicQualifier,
   type NoteMarks,
@@ -83,9 +84,13 @@ const TYPED_QUALIFIERS: Readonly<Record<string, DynamicQualifier>> = {
   'sub.': 'subito',
   subito: 'subito',
   poco: 'poco',
+  molto: 'molto',
   più: 'piu',
   piu: 'piu',
   meno: 'meno',
+  poss: 'possibile',
+  'poss.': 'possibile',
+  possibile: 'possibile',
 }
 
 interface TypedDynamic {
@@ -95,11 +100,13 @@ interface TypedDynamic {
 
 const dynamicOf = (text: string): TypedDynamic | undefined => {
   const words = text.trim().toLowerCase().split(/\s+/)
-  const dynamic = DYNAMICS.find((each) => each === words.at(-1))
+  if (words.length > 2) return undefined
+  const at = words.findIndex((word) => DYNAMICS.some((each) => each === word))
+  const dynamic = DYNAMICS.find((each) => each === words[at])
   if (!dynamic) return undefined
   if (words.length === 1) return { dynamic }
-  const qualifier = words.length === 2 ? TYPED_QUALIFIERS[words[0] ?? ''] : undefined
-  return qualifier ? { dynamic, qualifier } : undefined
+  const qualifier = TYPED_QUALIFIERS[words[1 - at] ?? '']
+  return qualifier && qualifiesAfter(qualifier) === (at === 0) ? { dynamic, qualifier } : undefined
 }
 
 export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {

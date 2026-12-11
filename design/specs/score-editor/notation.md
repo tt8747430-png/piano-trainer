@@ -1458,3 +1458,9 @@ MusicXML `<accidental-mark placement="above">` and `<trill-mark start-note="uppe
 › Notes › Final speed (50, 60, 75, 90, 110, 125, 150 %) on a note carrying a rit., rall., molto rit., poco rit.,
 accel., poco accel., molto accel. or stringendo replaces that word's own factor in playback
 (`schedule/tempo-marks.ts`); Clear returns to it. Saved word `speed:<percent>`. Nothing printed changes.
+
+### Molto and possibile (built 2026-12-11)
+
+Dorico's dynamic modifiers also hold molto and possibile (the board's Dynamics chips). Molto goes before like the
+others ("molto p"); possibile goes after ("pp possibile", `qualifiesAfter`), typed `pp poss`, `pp possibile`. MusicXML
+writes its `<other-dynamics>` after the dynamic.

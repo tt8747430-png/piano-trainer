@@ -38,6 +38,9 @@ import {
   type Fermata,
   BAR_REPEATS,
   QUALIFIER_TEXT,
+  qualifiesAfter,
+  type Dynamic,
+  type DynamicQualifier,
 } from '@/shared/lib/music'
 import {
   barStartOf,
@@ -897,11 +900,7 @@ class PartWriter {
       out.push(
         direction(
           below,
-          tag(
-            'dynamics',
-            shown('dynamic'),
-            `${marks.dynamicQualifier ? `<other-dynamics>${QUALIFIER_TEXT[marks.dynamicQualifier]}</other-dynamics>` : ''}<${marks.dynamic}/>`,
-          ),
+          tag('dynamics', shown('dynamic'), dynamicsOf(marks.dynamic, marks.dynamicQualifier)),
           staffXml(number),
         ),
       )
@@ -1219,4 +1218,10 @@ function articulationsXml(marks: NoteMarks | undefined): string {
       : []
   })
   return written.length > 0 ? tag('articulations', {}, ...written) : ''
+}
+
+function dynamicsOf(dynamic: Dynamic, qualifier: DynamicQualifier | undefined): string {
+  if (!qualifier) return `<${dynamic}/>`
+  const other = `<other-dynamics>${QUALIFIER_TEXT[qualifier]}</other-dynamics>`
+  return qualifiesAfter(qualifier) ? `<${dynamic}/>${other}` : `${other}<${dynamic}/>`
 }
