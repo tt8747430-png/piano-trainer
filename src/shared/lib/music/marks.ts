@@ -121,10 +121,42 @@ export const rollStrokes = (ornament: Ornament | undefined): TremoloStrokes | nu
 
 export const LEVELS = ['pppp', 'ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'ffff'] as const
 export const FORCES = ['fz', 'ffz', 'rfz', 'rffz', 'sfz', 'sffz', 'mfz', 'sf', 'rf'] as const
-export const COMBINED = ['fp', 'sfp', 'sfpp', 'pf'] as const
-export const ACCENTS = [...FORCES, ...COMBINED] as const
-export const DYNAMICS = [...LEVELS, ...ACCENTS] as const
-export type Dynamic = (typeof DYNAMICS)[number]
+export type Level = (typeof LEVELS)[number]
+export const FORTE_SIDE = ['mf', 'f', 'ff', 'fff', 'ffff'] as const satisfies readonly Level[]
+export const PIANO_SIDE = ['mp', 'p', 'pp', 'ppp', 'pppp'] as const satisfies readonly Level[]
+type ForteSide = (typeof FORTE_SIDE)[number]
+type PianoSide = (typeof PIANO_SIDE)[number]
+export type Paired = `${ForteSide}${PianoSide}` | `${PianoSide}${ForteSide}`
+const paired = <A extends Level, B extends Level>(first: A, second: B): `${A}${B}` =>
+  `${first}${second}`
+export const PAIRED: readonly Paired[] = [
+  ...FORTE_SIDE.flatMap((first) => PIANO_SIDE.map((second) => paired(first, second))),
+  ...PIANO_SIDE.flatMap((first) => FORTE_SIDE.map((second) => paired(first, second))),
+]
+export const COMBINED = ['sfp', 'sfpp'] as const
+type Combined = (typeof COMBINED)[number]
+export const ACCENTS: readonly (Force | Combined)[] = [...FORCES, ...COMBINED]
+type Force = (typeof FORCES)[number]
+export type Dynamic = Level | Force | Combined | Paired
+export const DYNAMICS: readonly Dynamic[] = [...LEVELS, ...FORCES, ...COMBINED, ...PAIRED]
+
+const isLevel = (text: string): text is Level => LEVELS.some((level) => level === text)
+
+export function pairedLevels(dynamic: Dynamic): readonly [Level, Level] | null {
+  for (let at = 1; at < dynamic.length; at += 1) {
+    const first = dynamic.slice(0, at)
+    const second = dynamic.slice(at)
+    if (isLevel(first) && isLevel(second) && first.endsWith('f') !== second.endsWith('f'))
+      return [first, second]
+  }
+  return null
+}
+
+export const isPaired = (dynamic: Dynamic): dynamic is Paired =>
+  PAIRED.some((each) => each === dynamic)
+
+export const pairOf = (first: Level, second: Level): Dynamic | null =>
+  PAIRED.find((each) => each === `${first}${second}`) ?? null
 
 export const DYNAMIC_QUALIFIERS = ['subito', 'poco', 'molto', 'piu', 'meno', 'possibile'] as const
 export type DynamicQualifier = (typeof DYNAMIC_QUALIFIERS)[number]

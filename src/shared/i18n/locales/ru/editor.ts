@@ -806,6 +806,15 @@ export const editor: LocaleResources['editor'] = {
     'non-troppo': 'Non troppo, не слишком',
     'non-tanto': 'Non tanto, не столь',
   },
+  pair: {
+    firstLouder: 'Первый громче, чем {{level}}',
+    firstSofter: 'Первый тише, чем {{level}}',
+    secondLouder: 'Второй громче, чем {{level}}',
+    secondSofter: 'Второй тише, чем {{level}}',
+    swap: 'Поменять уровни местами',
+    loudest: 'Громче на этой стороне некуда.',
+    softest: 'Тише на этой стороне некуда.',
+  },
   dynamicQualifier: {
     subito: 'Subito, внезапно',
     possibile: 'Possibile, насколько возможно',
@@ -904,6 +913,7 @@ export const editor: LocaleResources['editor'] = {
     sfp: 'Сфорцандо-пиано',
     sfpp: 'Сфорцандо-пианиссимо',
     pf: 'Пиано-форте',
+    paired: '{{first}}, затем {{second}}',
     dolce: 'Dolce',
     cantabile: 'Cantabile',
     espressivo: 'Espressivo',

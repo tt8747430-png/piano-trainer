@@ -1,3 +1,4 @@
+import { ArrowLeftRight, Minus, Plus } from 'lucide-react'
 import { FieldKey } from './FieldKey'
 import { PaletteGlyph } from './palette-glyph'
 import { useState, type ReactNode } from 'react'
@@ -14,7 +15,13 @@ import {
 import {
   COMBINED,
   FORCES,
+  FORTE_SIDE,
   LEVELS,
+  PIANO_SIDE,
+  isPaired,
+  pairedLevels,
+  pairOf,
+  type Level,
   QUALIFIER_TEXT,
   TREMOLO_STROKES,
   SWING_STRENGTHS,
@@ -628,6 +635,17 @@ function QualifierKeys({
   ))
 }
 
+function useDynamicName() {
+  const { t } = useTranslation('editor')
+  return (dynamic: Dynamic): string => {
+    if (dynamic === 'fp' || dynamic === 'pf' || !isPaired(dynamic)) return t(`marks.${dynamic}`)
+    const parts = pairedLevels(dynamic)
+    return parts
+      ? t('marks.paired', { first: t(`marks.${parts[0]}`), second: t(`marks.${parts[1]}`) })
+      : dynamic
+  }
+}
+
 function DynamicSignKeys({
   dynamics,
   qualifier,
@@ -635,14 +653,90 @@ function DynamicSignKeys({
   dynamics: readonly Dynamic[]
   qualifier: DynamicQualifier | null
 }) {
-  const { t } = useTranslation('editor')
+  const name = useDynamicName()
   return dynamics.map((dynamic) => (
-    <MarkKey key={dynamic} mark={dynamicMark(dynamic, qualifier)} label={t(`marks.${dynamic}`)}>
+    <MarkKey key={dynamic} mark={dynamicMark(dynamic, qualifier)} label={name(dynamic)}>
       <span aria-hidden className={PRINTED}>
         {dynamic}
       </span>
     </MarkKey>
   ))
+}
+
+const sideOf = (level: Level): readonly Level[] =>
+  FORTE_SIDE.some((each) => each === level) ? FORTE_SIDE : PIANO_SIDE
+
+function stepped(level: Level, louder: boolean): Level {
+  const side = sideOf(level)
+  const at = side.indexOf(level)
+  const forte = side === FORTE_SIDE
+  const next = side[at + (louder === forte ? 1 : -1)]
+  return next ?? level
+}
+
+function LevelStepper({
+  level,
+  onChange,
+  place,
+}: {
+  level: Level
+  onChange: (level: Level) => void
+  place: 'first' | 'second'
+}) {
+  const { t } = useTranslation('editor')
+  const name = t(`marks.${level}`)
+  return (
+    <div className="flex flex-col gap-1">
+      <PaletteKey
+        label={t(`pair.${place}Louder`, { level: name })}
+        disabled={stepped(level, true) === level}
+        reason={t('pair.loudest')}
+        onClick={() => onChange(stepped(level, true))}
+      >
+        <Plus aria-hidden className="size-4" />
+      </PaletteKey>
+      <PaletteKey
+        label={t(`pair.${place}Softer`, { level: name })}
+        disabled={stepped(level, false) === level}
+        reason={t('pair.softest')}
+        onClick={() => onChange(stepped(level, false))}
+      >
+        <Minus aria-hidden className="size-4" />
+      </PaletteKey>
+    </div>
+  )
+}
+
+function PairBuilder({ qualifier }: { qualifier: DynamicQualifier | null }) {
+  const { t } = useTranslation('editor')
+  const [first, setFirst] = useState<Level>('f')
+  const [second, setSecond] = useState<Level>('p')
+  const name = useDynamicName()
+  const pair = pairOf(first, second)
+  return (
+    <div className="flex items-center justify-center gap-2">
+      <LevelStepper level={first} onChange={setFirst} place="first" />
+      <div className="flex flex-col items-center gap-1">
+        {pair ? (
+          <MarkKey mark={dynamicMark(pair, qualifier)} label={name(pair)}>
+            <span aria-hidden className={PRINTED}>
+              {pair}
+            </span>
+          </MarkKey>
+        ) : null}
+        <PaletteKey
+          label={t('pair.swap')}
+          onClick={() => {
+            setFirst(second)
+            setSecond(first)
+          }}
+        >
+          <ArrowLeftRight aria-hidden className="size-4" />
+        </PaletteKey>
+      </div>
+      <LevelStepper level={second} onChange={setSecond} place="second" />
+    </div>
+  )
 }
 
 export function DynamicKeys() {
@@ -686,6 +780,7 @@ export function DynamicKeys() {
         </KeyGrid>
       </PanelGroup>
       <PanelGroup fold="dynamics/combined" title={combined}>
+        <PairBuilder qualifier={qualifier} />
         <KeyGrid label={combined}>
           <DynamicSignKeys dynamics={COMBINED} qualifier={qualifier} />
         </KeyGrid>

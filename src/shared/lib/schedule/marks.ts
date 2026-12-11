@@ -18,6 +18,9 @@ import {
   note,
   type SpelledNote,
   type TrillAccidental,
+  isPaired,
+  pairedLevels,
+  type Paired,
 } from '@/shared/lib/music'
 import type { NoteSound } from './schedule'
 
@@ -35,7 +38,10 @@ const LEVEL = {
 } as const
 
 const DYNAMIC_PLAY: Readonly<
-  Record<Dynamic, { readonly level?: number; readonly stress?: number; readonly strike?: number }>
+  Record<
+    Exclude<Dynamic, Paired>,
+    { readonly level?: number; readonly stress?: number; readonly strike?: number }
+  >
 > = {
   pppp: { level: LEVEL.pppp },
   ppp: { level: LEVEL.ppp },
@@ -56,13 +62,16 @@ const DYNAMIC_PLAY: Readonly<
   rf: { stress: 1.35 },
   rfz: { stress: 1.35 },
   rffz: { stress: 1.6 },
-  fp: { strike: LEVEL.f, level: LEVEL.p },
   sfp: { strike: LEVEL.ff, level: LEVEL.p },
   sfpp: { strike: LEVEL.ff, level: LEVEL.pp },
-  pf: { strike: LEVEL.p, level: LEVEL.f },
+}
+const playOf = (dynamic: Dynamic) => {
+  if (!isPaired(dynamic)) return DYNAMIC_PLAY[dynamic]
+  const parts = pairedLevels(dynamic)
+  return parts ? { strike: LEVEL[parts[0]], level: LEVEL[parts[1]] } : {}
 }
 export const dynamicLevel = (dynamic: Dynamic): number => {
-  const play = DYNAMIC_PLAY[dynamic]
+  const play = playOf(dynamic)
   return play.level ?? play.strike ?? 1
 }
 
@@ -248,7 +257,7 @@ export function loudness(notes: readonly PerformanceNote[]): number[] {
             ((ramp.to - ramp.from) * (n.startTick - ramp.start)) / (ramp.end - ramp.start)
         if (done) ramp = null
       }
-      const play = marks?.dynamic ? DYNAMIC_PLAY[marks.dynamic] : {}
+      const play = marks?.dynamic ? playOf(marks.dynamic) : {}
       const struck = play.strike ?? level * (play.stress ?? 1)
       if (play.level !== undefined) level = play.level
       if (marks?.hairpin === 'cresc' || marks?.hairpin === 'dim') {
@@ -257,7 +266,7 @@ export function loudness(notes: readonly PerformanceNote[]): number[] {
         const end = stop?.n.startTick ?? later.at(-1)?.n.startTick
         const dynamic = stop?.n.marks?.dynamic
         const to =
-          (dynamic && (DYNAMIC_PLAY[dynamic].strike ?? DYNAMIC_PLAY[dynamic].level)) ||
+          (dynamic && (playOf(dynamic).strike ?? playOf(dynamic).level)) ||
           level * (1 + (OPEN_HAIRPIN[marks.hairpin] - 1) * hairpinSpread(marks))
         ramp = end === undefined ? null : { from: level, to, start: n.startTick, end }
       }

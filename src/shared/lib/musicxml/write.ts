@@ -1,4 +1,5 @@
 import {
+  LEVELS,
   CLEF_FORMS,
   INK_HEX,
   isUprightExpression,
@@ -1289,12 +1290,24 @@ function articulationsXml(marks: NoteMarks | undefined): string {
   return written.length > 0 ? tag('articulations', {}, ...written) : ''
 }
 
-const OTHER_DYNAMICS: ReadonlySet<Dynamic> = new Set(['ffz', 'rffz', 'mfz'])
+const ELEMENT_DYNAMICS: ReadonlySet<Dynamic> = new Set<Dynamic>([
+  ...LEVELS,
+  'sf',
+  'sfz',
+  'sffz',
+  'fz',
+  'rf',
+  'rfz',
+  'sfp',
+  'sfpp',
+  'fp',
+  'pf',
+])
 
 function dynamicsOf(dynamic: Dynamic, qualifier: DynamicQualifier | undefined): string {
-  const sign = OTHER_DYNAMICS.has(dynamic)
-    ? `<other-dynamics>${dynamic}</other-dynamics>`
-    : `<${dynamic}/>`
+  const sign = ELEMENT_DYNAMICS.has(dynamic)
+    ? `<${dynamic}/>`
+    : `<other-dynamics>${dynamic}</other-dynamics>`
   if (!qualifier) return sign
   const other = `<other-dynamics>${QUALIFIER_TEXT[qualifier]}</other-dynamics>`
   return qualifiesAfter(qualifier) ? `${sign}${other}` : `${other}${sign}`

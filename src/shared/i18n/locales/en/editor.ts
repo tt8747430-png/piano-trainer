@@ -795,6 +795,15 @@ export const editor = {
     'non-troppo': 'Non troppo, not too much',
     'non-tanto': 'Non tanto, not so much',
   },
+  pair: {
+    firstLouder: 'First louder than {{level}}',
+    firstSofter: 'First softer than {{level}}',
+    secondLouder: 'Second louder than {{level}}',
+    secondSofter: 'Second softer than {{level}}',
+    swap: 'Swap the two levels',
+    loudest: 'This side goes no louder.',
+    softest: 'This side goes no softer.',
+  },
   dynamicQualifier: {
     subito: 'Subito, suddenly',
     possibile: 'Possibile, as much as possible',
@@ -893,6 +902,7 @@ export const editor = {
     sfp: 'Sforzando-piano',
     sfpp: 'Sforzando-pianissimo',
     pf: 'Pianoforte',
+    paired: '{{first}}, then {{second}}',
     dolce: 'Dolce',
     cantabile: 'Cantabile',
     espressivo: 'Espressivo',
