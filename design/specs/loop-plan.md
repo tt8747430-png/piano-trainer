@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: Dorico's saved fields: pedal level, tempo range, chord brackets/hide, tuplet ratios (done); voices 3-4 (agent); then the t() rewrite
-- Reached: tuplet ratios built, tried in the editor, committed; voices 3-4 with an agent
+- Item: voices 3-4 (agent), last of Dorico's saved fields; t() rewrite skipped, heap raised
+- Reached: pedal level, tempo range, chord brackets/hide, tuplet ratios built; typecheck heap 4 GB
 
 ## The owner's asks, verbatim (open)
 
@@ -78,7 +78,7 @@ styles, the 128th note, then the `t()` rewrite.
       character styles in one text, half-pedal changes (built 2026-12-11, `notation.md` › Pedal level), a tempo range (built 2026-12-11, `notation.md` › Tempo range), tuplet ratios like 5:3 (built 2026-12-11, `notation.md` › A tuplet's own ratio) and voices 3–4. Not drawable in Verovio 6.4: fanned beams,
       the slashed turn, Haydn's ornament.
 - [x] [tooling] The typecheck's memory (owner, 2026-12-11: "what is the best option"): measured, `enableSelector:
-  "optimize"` halves instantiations (5.7 M → 2.7 M) but peak memory only drops 2.13 → 2.06 GB, so the `t()`
+"optimize"` halves instantiations (5.7 M → 2.7 M) but peak memory only drops 2.13 → 2.06 GB, so the `t()`
       rewrite is skipped; `typecheck` and `build` run `tsc` with a 4 GB heap instead.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
