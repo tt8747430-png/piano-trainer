@@ -81,6 +81,7 @@ function without(marks: Writable, kind: string) {
     delete marks.textBold
     delete marks.textItalic
     delete marks.textErase
+    delete marks.textBelow
     delete marks.textSystem
   }
 }
@@ -202,6 +203,7 @@ function markOf(notes: readonly DraftNote[], tick: Tick, kind: string): Partial<
       ...(marks.textBold ? { textBold: true } : {}),
       ...(marks.textItalic ? { textItalic: true } : {}),
       ...(marks.textErase ? { textErase: true } : {}),
+      ...(marks.textBelow ? { textBelow: true } : {}),
       ...(marks.textSystem ? { textSystem: true } : {}),
     }
   return field && marks?.[field] !== undefined ? { [field]: marks[field] } : {}

@@ -961,7 +961,7 @@ class PartWriter {
     if (marks.text)
       out.push(
         direction(
-          'above',
+          marks.textBelow ? 'below' : 'above',
           tag(
             'words',
             {

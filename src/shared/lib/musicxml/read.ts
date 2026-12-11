@@ -955,6 +955,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
               ...(child.attrs.enclosure === 'rectangle' ? { textBox: true } : {}),
               ...(child.attrs['font-weight'] === 'bold' ? { textBold: true } : {}),
               ...(child.attrs['font-style'] === 'italic' ? { textItalic: true } : {}),
+              ...(direction.attrs.placement === 'below' ? { textBelow: true } : {}),
               ...unseen('text'),
             })
           break

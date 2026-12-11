@@ -1088,7 +1088,7 @@ class Writer {
       )
     if (marks.text)
       controls.push(
-        `<dir ${own('text')}${marks.textErase ? ' type="erase"' : ''} staff="${marks.textSystem ? 1 : n}" ${ref} place="above">${boxed(styled(escape(marks.text), marks), marks.textBox)}</dir>`,
+        `<dir ${own('text')}${marks.textErase ? ' type="erase"' : ''} staff="${marks.textSystem ? 1 : n}" ${ref} place="${marks.textBelow ? 'below' : 'above'}">${boxed(styled(escape(marks.text), marks), marks.textBox)}</dir>`,
       )
     const upper = marks.trillAccidental ? ` accidupper="${TRILL_ACCID[marks.trillAccidental]}"` : ''
     const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}${upper}`)

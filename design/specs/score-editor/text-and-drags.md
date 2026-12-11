@@ -470,3 +470,9 @@ box; MusicXML `font-weight`, `font-style` on `<words>`, read back. Size stays th
 background, a toggle beside Bold and Italic (and in the score menu's Text), gives a staff text a 60-unit halo in
 the page's own colour (`--card`) behind its letters, so it reads over lines and stems; MEI `<dir type="erase">`,
 drawn by `score.css`; saved word `terase`. MusicXML has no erasure, so an export prints the text plain.
+
+### Text below the staff (built 2026-12-11)
+
+`ENGINE_FROM_BINARY.md` §5 Text, `kTextEventAboveOrBelow`: a text item can sit under its staff. Text › Below the
+staff, a style toggle beside Bold, Italic and Erase background (menu and the Text keys), saved `tbelow`; MEI
+`place="below"`, MusicXML `placement="below"` both ways.
