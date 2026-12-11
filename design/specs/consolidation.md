@@ -193,6 +193,12 @@ pages. Target: about 25 kit components, 15 widgets, 12 features, 15 pages.
 | `item-head`: the head of any item                                                            | `piece-cover`, `continue-action`                                                                                                                        |
 | kept                                                                                         | `app-nav`, `search-palette`, `settings-screen` (with `bar-editor` folded in), `practice-days`, `tool-page`                                              |
 
+Gathered 2026-12-11, each a folder of the widgets it took in with one `index.ts`: `score-view`, `player`,
+`player-setup`, `explorer`, `collection`, `document`, `item-head`, and `bar-editor` into `settings-screen`; twelve
+widgets (was 45). Left: making each one implementation, as the table says (one renderer with modes; one transport; one
+explorer shell). The pairs found doing one job twice are named apart until then: `SheetLine` (the Player's) and
+`EditSheetLine` (the editor's); `RunResults` and `TrainerRunResults`; `ChordName` and `FoundChordName`.
+
 ### B3. Features (42 → about 12)
 
 | Feature                                                                                              | Replaces                                                                                                                                                  |

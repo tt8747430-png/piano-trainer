@@ -122,27 +122,27 @@ changes to the board, never the board to the kit.
 - **Learn** (`/`): an overview (Continue, Levels, Courses, the learner's own); a level's page (`/levels/$levelId`)
   and the Courses' (`/courses`); a lesson is one page of sections. Your lessons and Your courses are the learner's own,
   in the same editors on the device, with a page of their own (`/your-lessons`). `pages/learn`, `course`, `lesson`,
-  `lesson-editor`; `widgets/curriculum`, `lesson-view`; `features/manage-items`; `entities/own-lessons`.
+  `lesson-editor`; `widgets/collection`, `document`; `features/manage-items`; `entities/own-lessons`.
 - **Songs** (`/songs`): My songs · Explore. One library of folders, favourites, an archive and Trash; a song's page,
-  Settings and Publish; MusicXML and MIDI in and out. `pages/songs`, `piece`, `public-library`; `widgets/song-library`,
-  `piece-cover`; `features/manage-items`, `files`, `share`; `entities/library`, `piece`.
+  Settings and Publish; MusicXML and MIDI in and out. `pages/songs`, `piece`, `public-library`; `widgets/collection`,
+  `item-head`; `features/manage-items`, `files`, `share`; `entities/library`, `piece`.
   Groups and folders shared with the learner (`/songs/groups`, `/songs/shared`): `pages/groups`, `shared/api/groups`.
 - **Practice** (`/practice`): Theory (Chords, Scales and keys, Intervals, Progressions, Accompaniment), Exercises on
   two shelves (Finger technique, Jazz vocabulary), the Tools last (the Chord player, Metronome, Tuner, Chord finder,
   Circle of fifths), each tool's settings in place, a sheet from the page's gear (`SettingsGear`); the Tools have no
   menu in any bar. Exercises, Accompaniment (patterns only) and Progressions are one library,
-  `widgets/practice-library`, arranged by the learner; its favourites, arrangements and the learner's progressions are
+  `widgets/collection`, arranged by the learner; its favourites, arrangements and the learner's progressions are
   `entities/practice-library`; a progression's page is `pages/progression`. The Chord player
-  (`/practice/chord-player`): `pages/chord-player`, `widgets/chord-player`, `features/manage-items`,
+  (`/practice/chord-player`): `pages/chord-player`, `widgets/player`, `features/manage-items`,
   `share`, `entities/chord-sheet`.
 - **The Player** (`/play/$pieceId`): one screen over any Performance. The transport's Pace: Listen at a speed, Wait
   mode; the foot's Hands, in every mode; versions Original · Simplified · Easy; the hands at the keys, 3D, in the keys'
-  place. `pages/player`; `widgets/practice-player`, `piano-hands`, `chord-views`, `sheet-music`, `player-setup`;
+  place. `pages/player`; `widgets/player`, `score-view`, `player-setup`;
   `features/playback`.
 - **The score editor** (`/edit/$pieceId`): the Player's score in Edit mode, sharing its bar. A docked panel from 48rem,
-  a bottom sheet on a phone. `pages/score-editor`; `widgets/score-sheet`; `features/edit-score`.
+  a bottom sheet on a phone. `pages/score-editor`; `widgets/score-view`; `features/edit-score`.
 - **The Profile** (`/profile`): the learner, badges, achievements, streak, notifications, practice history (a run's
-  results, `widgets/run-results`, as a run ends in them).
+  results, `widgets/player`, as a run ends in them).
 - **Elsewhere:** Search is a palette (`widgets/search-palette`); Settings (`widgets/settings-screen`) holds only what is
   app-wide; each screen's own settings are its gear's; the account pages, Legal, the Admin area (`/admin`).
 
