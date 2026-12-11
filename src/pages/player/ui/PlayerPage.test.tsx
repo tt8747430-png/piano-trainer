@@ -745,6 +745,7 @@ describe('Player', () => {
       'Note names',
       'Note colours',
       'Shape notes',
+      'Voice colours',
       'Your annotations',
     ]
     const all = within(shows).getAllByRole('switch')

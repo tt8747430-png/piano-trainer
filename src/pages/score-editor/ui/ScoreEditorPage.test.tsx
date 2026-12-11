@@ -303,8 +303,8 @@ describe('the score editor', () => {
     const { piecesStore, settingsStore } = await renderApp('/edit/my-1', { storage: withSong() })
     act(() => setScoreView(settingsStore, { layout: 'panorama' }))
     const bar = await screen.findByRole('button', { name: /^Bar 1:/ }, { timeout: 4000 })
-    fireEvent.click(bar, { clientY: 69, detail: 1 })
-    fireEvent.doubleClick(bar, { clientY: 69, detail: 2 })
+    fireEvent.click(bar, { clientY: 73, detail: 1 })
+    fireEvent.doubleClick(bar, { clientY: 73, detail: 2 })
     await waitFor(() =>
       expect(songOf(piecesStore.getState())).toMatchObject({
         hands: { rh: expect.stringMatching(/^F#5\/1/) },
@@ -1791,6 +1791,7 @@ describe('the score editor', () => {
       'Note names',
       'Note colours',
       'Shape notes',
+      'Voice colours',
       'Your annotations',
       'Notes out of range',
       'Transposing score',

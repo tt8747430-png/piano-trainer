@@ -250,10 +250,10 @@ describe('ScoreSheet', () => {
       />,
     )
     const chorus = await screen.findByRole('button', { name: 'Bar 2: E' })
-    fireEvent.doubleClick(chorus, { clientY: 69, detail: 2 })
+    fireEvent.doubleClick(chorus, { clientY: 73, detail: 2 })
     expect(onWrite).toHaveBeenCalledWith(4 * B, 'rh', 78)
     fireEvent.doubleClick(screen.getByRole('button', { name: 'Bar 1: C' }), {
-      clientY: 69,
+      clientY: 73,
       detail: 2,
     })
     expect(onWrite).toHaveBeenLastCalledWith(0, 'rh', 77)
