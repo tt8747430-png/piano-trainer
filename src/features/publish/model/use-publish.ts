@@ -12,7 +12,7 @@ import {
 } from '@/shared/api/public-library'
 import { contentHash, useOnline } from '@/shared/lib'
 import { useProgressStoreApi } from '@/entities/progress'
-import { recordFirst } from '@/features/record-practised'
+import { recordFirst } from '@/features/progress'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 

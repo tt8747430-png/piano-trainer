@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
-import { recordKeyPractised } from '@/features/record-practised'
+import { recordKeyPractised } from '@/features/progress'
 import { chordShown, useShownKeys } from '@/features/play-example'
 import { printedSymbol, writtenSymbol, VOICINGS, voicingBar } from '@/shared/lib/music'
 import { HANDS, chordSounds, chordsInTurn, turnStarts } from '@/shared/lib/schedule'

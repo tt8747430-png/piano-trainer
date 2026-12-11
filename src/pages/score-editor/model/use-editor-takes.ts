@@ -20,7 +20,7 @@ import {
   type QuantiseChoice,
 } from '@/entities/take'
 import { deleteTake, saveTake } from '@/features/manage-takes'
-import { recordTakeAccuracy } from '@/features/record-practised'
+import { recordTakeAccuracy } from '@/features/progress'
 import {
   useRecorder,
   type Along,

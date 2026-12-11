@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { stepOf, type StepId } from '@/entities/step'
-import { LearnedButton } from '@/features/mark-learned'
+import { LearnedButton } from '@/features/progress'
 import { ButtonLink } from '@/shared/ui'
 import { useStepTitle } from '@/widgets/curriculum'
 

@@ -11,7 +11,7 @@ import {
 } from '@/entities/piece'
 import { pieceStepId } from '@/entities/step'
 import { FavouriteButton } from '@/features/manage-library'
-import { LearnedButton } from '@/features/mark-learned'
+import { LearnedButton } from '@/features/progress'
 import { writtenBarMarks } from '@/features/practice'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { useSettingsWindow } from '@/shared/lib'

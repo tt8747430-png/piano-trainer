@@ -9,7 +9,7 @@ import {
   type DeletedCourse,
   type DeletedLesson,
 } from '@/features/manage-own-lessons'
-import { resetSteps, restoreSteps } from '@/features/reset-progress'
+import { resetSteps, restoreSteps } from '@/features/progress'
 
 export interface DeletedOwn {
   readonly lessons: readonly DeletedLesson[]

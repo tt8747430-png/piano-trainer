@@ -31,13 +31,13 @@ import {
 } from '@/features/practice'
 import { syncRecording } from '@/features/edit-piece'
 import { useLiveTempo, type LiveTempoControls } from '@/features/live-tempo'
-import { recordPass } from '@/features/record-lesson'
 import {
+  recordPass,
   recordPractised,
   useAtTheKeys,
   usePracticeClock,
   useSongPlayRecord,
-} from '@/features/record-practised'
+} from '@/features/progress'
 import { useShallowStable } from '@/shared/lib'
 import { opensOnPickup } from '@/shared/lib/music'
 import type { SetupChange } from '@/widgets/player-setup'

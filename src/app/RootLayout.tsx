@@ -1,9 +1,8 @@
 import { Outlet, useRouterState } from '@tanstack/react-router'
 import { type ReactNode, useLayoutEffect, useState } from 'react'
 import { ReloadOnRestore } from '@/features/backup-data'
-import { useFirstMidiSession } from '@/features/record-practised'
+import { useFirstMidiSession, useTrackAchievements } from '@/features/progress'
 import { ShortcutsHelp } from '@/features/shortcuts-help'
-import { useTrackAchievements } from '@/features/track-achievements'
 import {
   startFocusReveal,
   startKeyboardReveal,

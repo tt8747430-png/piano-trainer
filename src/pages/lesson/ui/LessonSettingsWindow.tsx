@@ -6,7 +6,7 @@ import { LESSONS, lessonById, lessonPlace, type Lesson } from '@/entities/lesson
 import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
 import { selectOwnLesson, useOwnLessons } from '@/entities/own-lessons'
 import { DraftPublishing, RemoveGroup, useLessonDraft } from '@/features/edit-original'
-import { ResetStepsRow } from '@/features/reset-progress'
+import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { shareLink, type SettingsWindowOpen } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'

@@ -12,7 +12,7 @@ import {
 import { feedbackOf, selectRoomLeft, useTakesStoreApi } from '@/entities/take'
 import { isMidiConnected, useMidiConnection } from '@/features/connect-midi'
 import { saveTake } from '@/features/manage-takes'
-import { recordTakeAccuracy } from '@/features/record-practised'
+import { recordTakeAccuracy } from '@/features/progress'
 import { tuneFrom, useRecorder } from '@/features/record-take'
 import type { Performance } from '@/shared/lib/arrangement'
 import { useShortcuts } from '@/shared/lib/shortcuts'

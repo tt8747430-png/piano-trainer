@@ -15,7 +15,7 @@ import {
   setOwnCourseLook,
 } from '@/features/manage-own-lessons'
 import { LookFields } from '@/features/manage-library'
-import { ResetStepsRow } from '@/features/reset-progress'
+import { ResetStepsRow } from '@/features/progress'
 import { type SettingsWindowOpen } from '@/shared/lib'
 import { say, sayUndo, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
 import { deleteOwn, OwnDeleteGroup, OwnItemRows } from '@/widgets/curriculum'
