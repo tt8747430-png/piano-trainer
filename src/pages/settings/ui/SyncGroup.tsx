@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
-import { cn, formatLocale, useNow, useOnline } from '@/shared/lib'
+import { formatLocale, useNow, useOnline } from '@/shared/lib'
 import { useSync } from '@/shared/lib/account'
 import { syncLine } from '@/shared/lib/sync'
-import { GroupRow, SettingsGroup } from '@/shared/ui'
+import { GroupRow, SettingsGroup, StatusMark } from '@/shared/ui'
 import { SyncNowRow } from './SyncNowRow'
 
 const DOT = {
@@ -32,8 +32,8 @@ export function SyncGroup() {
       : null
   return (
     <SettingsGroup flush title={t('sync.label')} info={t('sync.what')}>
-      <p role="status" className="flex min-h-12 items-center gap-3 px-4 py-1.5">
-        <span aria-hidden className={cn('size-2 shrink-0 rounded-pill', DOT[state])} />
+      <p role="status" className="flex min-h-12 items-center gap-2 px-4 py-1.5">
+        <StatusMark busy={state === 'syncing'} tone={DOT[state]} />
         <span className="min-w-0 flex-1">{t(`sync.state.${state}`)}</span>
         {when && state === 'idle' ? (
           <span className="shrink-0 text-muted-foreground tabular-nums">{when}</span>

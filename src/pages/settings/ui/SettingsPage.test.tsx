@@ -195,6 +195,19 @@ describe('Settings', () => {
     expect(within(update).getByRole('status')).toHaveTextContent('Unavailable offline')
   })
 
+  it('spins while it checks, the button saying Checking…, then says what it found', async () => {
+    const user = userEvent.setup()
+    await renderApp('/settings/general')
+    const update = await screen.findByRole('region', { name: 'Software update' })
+    expect(update.querySelector('[data-slot="spinner"]')).toBeNull()
+    await user.click(within(update).getByRole('button', { name: 'Check for updates' }))
+    expect(within(update).getByRole('status')).toHaveTextContent('Checking…')
+    expect(within(update).getByRole('button', { name: 'Checking…' })).toBeDisabled()
+    expect(update.querySelector('[data-slot="spinner"]')).not.toBeNull()
+    await waitFor(() => expect(within(update).getByRole('status')).toHaveTextContent('Up to date'))
+    expect(update.querySelector('[data-slot="spinner"]')).toBeNull()
+  })
+
   it('installs a waiting version from Settings, and marks the Profile’s way there', async () => {
     const { skipWaiting } = stubServiceWorker({ waiting: true })
     const user = userEvent.setup()

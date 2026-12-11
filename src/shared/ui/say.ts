@@ -35,6 +35,7 @@ export function sayWhile(line: string): void {
   const id = toast.add({
     ...(from ? { id: from } : {}),
     title: line,
+    type: 'loading',
     timeout: 0,
     priority: 'low',
     actionProps: undefined,
@@ -43,6 +44,11 @@ export function sayWhile(line: string): void {
     },
   })
   waiting = id
+}
+
+export function sayDone(): void {
+  if (waiting) toast.close(waiting)
+  waiting = undefined
 }
 
 let waiting: string | undefined

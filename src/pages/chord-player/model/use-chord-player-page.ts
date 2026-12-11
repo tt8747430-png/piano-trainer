@@ -23,7 +23,7 @@ import {
   type Numeral,
 } from '@/shared/lib/music'
 import { useSetSearch } from '@/shared/lib'
-import { say, sayUndo } from '@/shared/ui'
+import { say, sayDone, sayUndo, sayWhile } from '@/shared/ui'
 import {
   useChordSheet,
   type ChordPanel,
@@ -68,9 +68,12 @@ export function useChordPlayerPage() {
     const current = store.getState().scratch
     if (view.link !== undefined) {
       const linkId = view.link
-      say(t('chordPlayer.online.opening'))
+      sayWhile(t('chordPlayer.online.opening'))
       void openLink(chordShare, store, linkId).then((opened) => {
-        if (opened.ok && opened.value) return openSheet(opened.value)
+        if (opened.ok && opened.value) {
+          sayDone()
+          return openSheet(opened.value)
+        }
         openSheet(undefined)
         say(t(opened.ok ? 'chordPlayer.online.notFound' : 'chordPlayer.online.openFailed'))
       })

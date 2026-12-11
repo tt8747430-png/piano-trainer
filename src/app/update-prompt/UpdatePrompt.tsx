@@ -49,8 +49,8 @@ export function UpdatePrompt({
   }, [later])
 
   useEffect(() => {
-    if (reloadDue && offer) reload()
-  }, [reloadDue, offer, reload])
+    if (reloadDue && (offer || status === 'installing')) reload()
+  }, [reloadDue, offer, status, reload])
 
   return (status === 'ready' || status === 'installing') && offer && !later ? (
     <UpdateBanner

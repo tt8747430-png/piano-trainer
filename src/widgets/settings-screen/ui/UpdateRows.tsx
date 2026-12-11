@@ -1,7 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
 import { useAppUpdate } from '@/shared/lib/app-update'
-import { ActionRow } from '@/shared/ui'
+import { ActionRow, StatusMark } from '@/shared/ui'
 
 export function UpdateRows() {
   const { t } = useTranslation('settings')
@@ -10,24 +9,27 @@ export function UpdateRows() {
   const waiting = status === 'ready' || status === 'installing'
   return (
     <>
-      <p role="status" className="flex min-h-13 items-center gap-2.5 px-4 py-2">
-        <span
-          aria-hidden
-          className={cn(
-            'size-2 shrink-0 rounded-pill',
+      <p role="status" className="flex min-h-13 items-center gap-2 px-4 py-2">
+        <StatusMark
+          busy={busy}
+          tone={
             status === 'ready'
               ? 'bg-primary'
-              : busy
-                ? 'bg-paint-tile-yellow'
-                : status === 'current'
-                  ? 'bg-learned'
-                  : 'bg-muted-foreground',
-          )}
+              : status === 'current'
+                ? 'bg-learned'
+                : 'bg-muted-foreground'
+          }
         />
         {t(`about.update.${status}`)}
       </p>
       <ActionRow
-        title={t(waiting ? 'about.update.install' : 'about.update.check')}
+        title={t(
+          waiting
+            ? 'about.update.install'
+            : status === 'checking'
+              ? 'about.update.checking'
+              : 'about.update.check',
+        )}
         disabled={busy}
         onClick={waiting ? install : check}
       />

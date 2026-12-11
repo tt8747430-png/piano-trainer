@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import type { GroupInvite } from '@/shared/api/groups'
 import { useAccount } from '@/shared/lib/account'
 import { useGroups } from '@/shared/lib/groups'
-import { BackButton, ButtonLink, Said, ScreenHeader } from '@/shared/ui'
+import { BackButton, ButtonLink, Said, ScreenHeader, Spinner } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 type Read =
@@ -65,7 +65,11 @@ export function JoinGroupPage() {
           }
         />
       ) : shown.kind === 'loading' ? (
-        <p role="status" className="px-5 py-14 text-center text-muted-foreground">
+        <p
+          role="status"
+          className="flex items-center justify-center gap-2 px-5 py-14 text-muted-foreground"
+        >
+          <Spinner />
           {t('groups.loading')}
         </p>
       ) : shown.kind === 'gone' ? (

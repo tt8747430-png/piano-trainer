@@ -1,3 +1,4 @@
+import { Spinner } from '@/shared/ui'
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -35,7 +36,8 @@ export function AuthCallbackPage() {
           </Link>
         </>
       ) : (
-        <p role="status" className="text-muted-foreground">
+        <p role="status" className="flex items-center gap-2 text-muted-foreground">
+          <Spinner />
           {t('callback.working')}
         </p>
       )}

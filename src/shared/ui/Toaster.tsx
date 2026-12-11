@@ -1,6 +1,7 @@
 import { Toast as BaseToast } from '@base-ui/react/toast'
 import { useTranslation } from 'react-i18next'
 import { Button } from './primitives/button'
+import { Spinner } from './primitives/spinner'
 import {
   Toast,
   ToastAction,
@@ -21,6 +22,7 @@ function Toasts() {
       className="min-h-13 rounded-card border-0 bg-foreground text-background shadow-none data-starting-style:[transform:translateY(1rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-200 [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(0.5rem)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
     >
       <ToastContent className="gap-2 py-1 pr-1 pl-4">
+        {each.type === 'loading' ? <Spinner className="size-5 shrink-0" /> : null}
         <ToastTitle className="line-clamp-2 min-w-0 flex-1 font-sans text-subhead/5 font-normal" />
         {each.actionProps ? (
           <ToastAction

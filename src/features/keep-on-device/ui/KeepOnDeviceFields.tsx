@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { DeviceStorage } from '@/shared/api/device-storage'
 import { useLocale } from '@/shared/i18n'
-import { SettingsGroup, SwitchRow } from '@/shared/ui'
+import { SettingsGroup, Spinner, SwitchRow } from '@/shared/ui'
 import { useDeviceStorage } from '../model/use-device-storage'
 
 const megabytes = (bytes: number, locale: string) =>
@@ -25,7 +25,10 @@ export function KeepOnDeviceFields({
     return (
       <SettingsGroup flush title={t('storage.label')} info={t('storage.info')}>
         <div aria-busy className="flex flex-col gap-2 p-4">
-          <p className="font-semibold text-muted-foreground">{t('storage.reading')}</p>
+          <p className="flex items-center gap-2 font-semibold text-muted-foreground">
+            <Spinner />
+            {t('storage.reading')}
+          </p>
           <span aria-hidden className="h-1.5 rounded-pill bg-muted" />
           <p aria-hidden className="text-footnote">
             &nbsp;

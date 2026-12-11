@@ -771,6 +771,13 @@ zoom (− n % + Fit). Always in sight, so it never appears under a finger; the l
   it fades in (220ms) and stays six seconds, paused under the pointer; it never crosses the keys or the tab bar.
 - **Only `transform` and `opacity` move.** Buttons and chips animate colour alone, and pressing one never moves it; the
   floating actions keep their press.
+- **A wait spins** (owner, 2026-12-11: "static Checking... feels like its hanging and this is overall across the
+  app"): wherever the app works and the learner waits (Checking…, Restarting…, Syncing…, Saving…, Reading a file,
+  Opening, Signing you in, Calculating storage, a toast that waits), the kit's one `Spinner` (Lucide's circle, turning)
+  stands before its words: in a button in place of its icon, the label kept; in a status line in place of its dot
+  (`StatusMark`); in a waiting toast before its line (`sayWhile`, ended by the next `say` or by `sayDone`). A list
+  that loads shows its skeleton rows instead. A check holds Checking… for 900ms however fast it answers, so the tap is
+  seen to work. Under reduced motion the spinner stands still and its words say the wait.
 - **Strips and diagrams move on their own;** the page does not. Under reduced motion every transition and animation is
   instant, app-wide (`theme.css`).
 

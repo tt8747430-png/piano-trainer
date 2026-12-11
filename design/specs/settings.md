@@ -12,6 +12,11 @@ home: `settings-index.md`.
 - **The account first:** the initial, the name, the email and "Synced 2 min ago" with a green dot.
 - **Pictures for visual choices** ("these are very heavy to read"): General's Appearance is three small screens
   (Match system split light and dark, Light, Dark), the chosen one ringed in ink; Language is English | Русский.
+- **Software update** (General): the status line (its dot: grass up to date, honey a version waiting; the spinner
+  while it checks, downloads or restarts) and one act under it. Check for updates reads Checking… and spins for at
+  least 900ms, then says Up to date, Update available, Unavailable offline or Check failed. Try again; a version
+  waiting makes the act Install and restart, which restarts onto it wherever the learner is. The ink band at the
+  foot offers the same version (Later, Update) and spins while it restarts.
 - **Destructive last, alone, red:** Reset progress at the foot of Storage and backup.
 - **Laptop:** the group list in a 372 pane with the account above it, the chosen page beside it in a 704 column.
 - **The sidebar's foot is one account row, as Claude's** (owner, 2026-11-05 and 2026-11-17: "the side bar is not done

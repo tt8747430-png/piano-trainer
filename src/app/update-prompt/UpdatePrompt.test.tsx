@@ -1,6 +1,7 @@
 import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
+import { AppUpdateProvider, createAppUpdate } from '@/shared/lib/app-update'
 import { stubServiceWorker } from '@/shared/test/pwa-register'
 import { UpdatePrompt } from './UpdatePrompt'
 
@@ -32,6 +33,21 @@ describe('UpdatePrompt', () => {
     act(() => registeredWith().onNeedReload?.())
     expect(reload).not.toHaveBeenCalled()
     rerender(<UpdatePrompt offer reload={reload} />)
+    expect(reload).toHaveBeenCalledOnce()
+  })
+
+  it('restarts once asked to install, even where it may not offer a version', () => {
+    const { registeredWith } = stubServiceWorker({ waiting: true })
+    const update = createAppUpdate({ online: () => true })
+    const reload = vi.fn()
+    render(
+      <AppUpdateProvider update={update}>
+        <UpdatePrompt offer={false} reload={reload} />
+      </AppUpdateProvider>,
+    )
+    act(() => update.install())
+    expect(update.status()).toBe('installing')
+    act(() => registeredWith().onNeedReload?.())
     expect(reload).toHaveBeenCalledOnce()
   })
 

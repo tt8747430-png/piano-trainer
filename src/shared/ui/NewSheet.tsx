@@ -1,3 +1,4 @@
+import { Spinner } from './primitives/spinner'
 import { useId, type ReactNode } from 'react'
 import { NameField } from './NameField'
 import { Button } from './primitives/button'
@@ -96,7 +97,7 @@ export function NewSheet({
             disabled={!named || creating}
             className="rounded-pill font-bold shadow-[0_0_0_6px_var(--color-background)]"
           >
-            {createIcon}
+            {creating ? <Spinner data-icon="inline-start" /> : createIcon}
             {creating && creatingLabel ? creatingLabel : createLabel}
           </Button>
           {failed ? <Problem>{failed}</Problem> : null}

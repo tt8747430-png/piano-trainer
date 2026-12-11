@@ -24,6 +24,7 @@ export const SONG_FILE_TYPES = [
   'application/vnd.recordare.musicxml+xml',
   'application/vnd.recordare.musicxml',
   'application/x-musescore',
+  'application/octet-stream',
   'audio/midi',
   'audio/x-midi',
 ].join(',')

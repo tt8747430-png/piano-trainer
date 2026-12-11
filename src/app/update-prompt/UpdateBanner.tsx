@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/primitives/button'
+import { Spinner } from '@/shared/ui/primitives/spinner'
 
 export function UpdateBanner({
   installing,
@@ -16,7 +17,8 @@ export function UpdateBanner({
       role="status"
       className="pointer-events-auto flex min-h-13 items-center gap-2 rounded-card bg-foreground py-1.5 ps-4 pe-1.5 text-subhead text-background shadow-(--elevation-3)"
     >
-      <p className="flex-1 font-semibold">
+      <p className="flex flex-1 items-center gap-2 font-semibold">
+        {installing ? <Spinner className="size-5" /> : null}
         {t(installing ? 'update.restarting' : 'update.available')}
       </p>
       {installing ? null : (

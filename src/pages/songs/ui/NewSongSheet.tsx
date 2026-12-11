@@ -22,7 +22,7 @@ import {
   type Key,
   type Meter,
 } from '@/shared/lib/music'
-import { ChoiceTiles, GroupRow, GroupRows, MakeSheet, Problem, Stepper } from '@/shared/ui'
+import { ChoiceTiles, GroupRow, GroupRows, MakeSheet, Problem, Spinner, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 const STAVES = [
@@ -126,6 +126,7 @@ export function NewSongSheet({
             className="w-full"
             disabled={!named || making}
           >
+            {making ? <Spinner data-icon="inline-start" /> : null}
             {making ? t('making.making') : t('making.create')}
           </Button>
           {failed ? <Problem>{t('making.failed')}</Problem> : null}

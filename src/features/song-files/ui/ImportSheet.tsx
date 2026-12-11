@@ -1,6 +1,6 @@
 import { FileUp, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { MakeSheet } from '@/shared/ui'
+import { MakeSheet, Spinner } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { SongFileProblem } from '../model/read-song-file'
@@ -57,14 +57,14 @@ export function ImportSheet({
           <span className="text-sm text-muted-foreground">{t('import.kinds')}</span>
         </button>
       ) : state.kind === 'reading' ? (
-        <div className="flex flex-col gap-3 py-2">
-          <p className="text-pretty text-muted-foreground">
-            {t('import.reading', { name: state.name })}
-          </p>
-          <div role="status" aria-busy className="h-1 overflow-hidden rounded-pill bg-muted">
-            <div className="h-full w-1/3 rounded-pill bg-primary motion-safe:animate-pulse" />
-          </div>
-        </div>
+        <p
+          role="status"
+          aria-busy
+          className="flex items-center gap-2 py-2 text-pretty text-muted-foreground"
+        >
+          <Spinner className="shrink-0" />
+          {t('import.reading', { name: state.name })}
+        </p>
       ) : state.kind === 'done' ? (
         <div className="flex flex-col gap-4">
           <div className="flex items-center gap-4">

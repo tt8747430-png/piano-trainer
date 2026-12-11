@@ -1,7 +1,7 @@
 import { act, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
-import { say, TOAST_MS } from './say'
+import { say, sayDone, sayWhile, TOAST_MS } from './say'
 import { Toaster } from './Toaster'
 
 describe('Toaster', () => {
@@ -17,6 +17,23 @@ describe('Toaster', () => {
     expect(await screen.findByText('“Silent Night” archived')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Undo' }))
     expect(undo).toHaveBeenCalledOnce()
+  })
+
+  it('spins while it waits, and ends the wait quietly when there is nothing to say', async () => {
+    render(<Toaster />)
+    act(() => sayWhile('Opening the shared sheet…'))
+    const waiting = await screen.findByText('Opening the shared sheet…')
+    const toast = waiting.closest('[data-slot="toast"]')
+    expect(toast?.querySelector('[data-slot="spinner"]')).not.toBeNull()
+    act(() => sayDone())
+    await vi.waitFor(() => expect(screen.queryByText('Opening the shared sheet…')).toBeNull())
+  })
+
+  it('does not spin over what was done', async () => {
+    render(<Toaster />)
+    act(() => say('Moved to Hymns'))
+    const done = await screen.findByText('Moved to Hymns')
+    expect(done.closest('[data-slot="toast"]')?.querySelector('[data-slot="spinner"]')).toBeNull()
   })
 
   it('has no Close: it goes by itself or by a swipe', async () => {

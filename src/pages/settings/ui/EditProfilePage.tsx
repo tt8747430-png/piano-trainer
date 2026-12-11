@@ -8,12 +8,13 @@ import {
   Avatar,
   BUILT_IN_AVATARS,
   FormField,
+  isBuiltInAvatar,
   RowButton,
   say,
   SettingsGroup as Group,
   Sheet,
   SheetContent,
-  isBuiltInAvatar,
+  Spinner,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
@@ -79,6 +80,7 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
       title={t('editProfile.title')}
       actions={
         <Button type="submit" form={FORM} variant="soft" disabled={!ready}>
+          {saving ? <Spinner data-icon="inline-start" /> : null}
           {saving ? t('editProfile.saving') : t('editProfile.save')}
         </Button>
       }
@@ -131,10 +133,11 @@ function ProfileForm({ profile }: { profile: LearnerProfile }) {
               <p
                 role="status"
                 className={cn(
-                  'text-sm',
+                  'flex items-center gap-1.5 text-sm',
                   check === 'available' ? 'text-link' : 'text-muted-foreground',
                 )}
               >
+                {check === 'checking' ? <Spinner className="size-3.5" /> : null}
                 {t(`editProfile.${check}`)}
               </p>
             ) : null}

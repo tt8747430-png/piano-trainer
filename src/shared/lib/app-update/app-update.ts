@@ -20,9 +20,14 @@ export interface AppUpdate {
 
 const BUSY: ReadonlySet<UpdateStatus> = new Set(['checking', 'downloading', 'ready', 'installing'])
 
+const CHECK_SHOWN = 900
+
+const pause = (ms: number) => new Promise<void>((done) => setTimeout(done, ms))
+
 export function createAppUpdate({
   online = () => navigator.onLine,
-}: { online?: () => boolean } = {}): AppUpdate {
+  least = CHECK_SHOWN,
+}: { online?: () => boolean; least?: number } = {}): AppUpdate {
   let status: UpdateStatus = 'current'
   let worker: UpdateWorker | null = null
   const listeners = new Set<() => void>()
@@ -49,14 +54,14 @@ export function createAppUpdate({
     async check() {
       if (BUSY.has(status)) return
       if (!online()) return set('offline')
-      if (!worker) return set('current')
       set('checking')
-      try {
-        const found = await worker.look()
-        if (status === 'checking') set(found === 'none' ? 'current' : found)
-      } catch {
-        set(online() ? 'failed' : 'offline')
-      }
+      const shown = pause(least)
+      const looking = worker?.look() ?? Promise.resolve<UpdateFound>('none')
+      const found = await looking.catch(() => null)
+      await shown
+      if (status !== 'checking') return
+      if (found === null) set(online() ? 'failed' : 'offline')
+      else set(found === 'none' ? 'current' : found)
     },
     install() {
       if (status !== 'ready' || !worker) return

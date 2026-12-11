@@ -51,6 +51,7 @@ export function NotOpen({
       action={children}
       primary={!quiet}
       quiet={quiet}
+      busy={kind === 'opening'}
     />
   )
 }
