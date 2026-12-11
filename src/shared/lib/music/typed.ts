@@ -21,7 +21,7 @@ export interface TypedTempo {
 }
 
 const TEMPO =
-  /^(?<words>[^\d=]*?)\s*(?:(?<unit>[hqes𝅗𝅥♩♪𝅘𝅥𝅯])(?<dot>\.)?\s*=\s*)?(?<mark>\d{1,3})?$/iu
+  /^(?<words>[^\d=]*?)\s*(?:(?<unit>𝅗𝅥|𝅘𝅥𝅯|[hqes♩♪])(?<dot>\.)?\s*=\s*)?(?<mark>\d{1,3})?$/iu
 
 export function parseTypedTempo(typed: string): TypedTempo | null {
   const found = TEMPO.exec(typed.trim())
