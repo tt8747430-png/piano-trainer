@@ -245,6 +245,7 @@ export const NOTE_FLAGS = [
   'mute',
   'noStem',
   'noHead',
+  'noAccid',
   'featherAccel',
   'featherRit',
 ] as const

@@ -327,6 +327,7 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'forced') read = once('forced', true)
     else if (word === 'nostem') read = once('noStem', true)
     else if (word === 'nohead') read = once('noHead', true)
+    else if (word === 'noaccid') read = once('noAccid', true)
     else if (word === 'unc') read = once('uncautioned', true)
     else if (word === 'facc') read = once('featherAccel', true)
     else if (word === 'frit') read = once('featherRit', true)
@@ -401,6 +402,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.forced && 'forced',
     marks.noStem && 'nostem',
     marks.noHead && 'nohead',
+    marks.noAccid && 'noaccid',
     marks.uncautioned && 'unc',
     marks.featherAccel && 'facc',
     marks.featherRit && 'frit',

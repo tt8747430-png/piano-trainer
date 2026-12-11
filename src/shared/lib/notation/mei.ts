@@ -851,7 +851,7 @@ class Writer {
             ? `accid="${MICROTONE_ACCID[marks.microtone]}"`
             : marks?.quarter
               ? `accid="${QUARTER_ACCID[this.options.style?.quarterTones ?? 'stein'][written.spelled.accidental][marks.quarter]}"`
-              : written.accidental !== null && !written.courtesy
+              : written.accidental !== null && !written.courtesy && !marks?.noAccid
                 ? `accid="${ACCID[written.accidental]}"`
                 : written.spelled.accidental !== 0
                   ? `accid.ges="${ACCID[written.spelled.accidental]}"`
@@ -869,7 +869,7 @@ class Writer {
           : '',
       ].filter(Boolean)
       const bracketed =
-        written.courtesy && written.accidental !== null
+        written.courtesy && written.accidental !== null && !marks?.noAccid
           ? `<accid accid="${ACCID[written.accidental]}" enclose="paren"/>`
           : ''
       const within = bracketed + (single ? inside : '')

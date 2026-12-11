@@ -1329,3 +1329,7 @@ chosen notes' stem or head off the page; the note still sounds and keeps its rhy
 `noHead` (saved words `nostem`, `nohead`, optional), written as MEI `stem.visible`/`head.visible="false"` and
 MusicXML `<stem>none</stem>`/`<notehead>none</notehead>`, read back the same. A free-ratio tuplet (`5:4`, `11:8`)
 waits with the 128th note: its ticks fall off the grid.
+
+Hide accidental (Properties › Accidentals, `NOTE_ANATOMY_EDITING.md` §5) takes the chosen notes' printed or
+bracketed accidental off the page; the pitch is kept and sounds (MEI `accid.ges`). Saved word `noaccid`. MusicXML
+has no way to hide one automatic accidental, so an exported file prints it (2026-12-11).

@@ -1178,6 +1178,7 @@ const FLAG_LABEL = {
   mute: 'suppressPlayback',
   noStem: 'hideStem',
   noHead: 'hideNotehead',
+  noAccid: 'hideAccidental',
   featherAccel: 'beams.featherAccel',
   featherRit: 'beams.featherRit',
 } as const
@@ -1222,6 +1223,15 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
         strokeLinecap="round"
       />
     </>
+  ),
+  noAccid: (
+    <path
+      d="M9.5 4v16M14.5 3.5v16M6.5 10l11-2.5M6.5 15l11-2.5M4 20L20 4"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.5"
+      strokeLinecap="round"
+    />
   ),
   noHead: (
     <>

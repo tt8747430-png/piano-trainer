@@ -459,6 +459,7 @@ export interface NoteMarks {
   readonly forced?: true
   readonly noStem?: true
   readonly noHead?: true
+  readonly noAccid?: true
   readonly uncautioned?: true
   readonly featherAccel?: true
   readonly featherRit?: true

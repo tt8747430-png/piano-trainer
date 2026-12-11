@@ -662,6 +662,7 @@ export const editor: LocaleResources['editor'] = {
   suppressPlayback: 'Не воспроизводить',
   hideStem: 'Скрыть штиль',
   hideNotehead: 'Скрыть головку',
+  hideAccidental: 'Скрыть знак альтерации',
   repeat: 'Повторить',
   grace: 'Форшлаг',
   acciaccatura: 'Короткий форшлаг',

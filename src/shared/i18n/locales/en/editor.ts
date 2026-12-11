@@ -656,6 +656,7 @@ export const editor = {
   suppressPlayback: 'Suppress playback',
   hideStem: 'Hide stem',
   hideNotehead: 'Hide notehead',
+  hideAccidental: 'Hide accidental',
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',
