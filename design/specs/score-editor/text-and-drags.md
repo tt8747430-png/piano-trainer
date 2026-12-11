@@ -476,3 +476,8 @@ drawn by `score.css`; saved word `terase`. MusicXML has no erasure, so an export
 `ENGINE_FROM_BINARY.md` §5 Text, `kTextEventAboveOrBelow`: a text item can sit under its staff. Text › Below the
 staff, a style toggle beside Bold, Italic and Erase background (menu and the Text keys), saved `tbelow`; MEI
 `place="below"`, MusicXML `placement="below"` both ways.
+
+### Verse numbers (built 2026-12-11)
+
+`ENGINE_FROM_BINARY.md` §5 Lyrics, `kLyricShowVerseNumber`: a song with more than one verse prints "1.", "2." before
+each verse's first syllable (MEI `<label>` in the `<verse>`); a song with one verse prints none.

@@ -612,11 +612,21 @@ describe('the words (ADR 0097)', () => {
       [null, sung('zwei')],
     ])
     expect(mei).toContain(
-      '<verse xml:id="v-staff0-0-0" n="1"><syl>one</syl></verse><verse xml:id="v-staff0-0-1" n="2"><syl>&lt;eins&gt;</syl></verse>',
+      '<verse xml:id="v-staff0-0-0" n="1"><label>1.</label><syl>one</syl></verse><verse xml:id="v-staff0-0-1" n="2"><label>2.</label><syl>&lt;eins&gt;</syl></verse>',
     )
     expect(mei).toContain(
       '<note xml:id="n-staff0-5040-0" pname="c" oct="5" dur="4"><verse xml:id="v-staff0-5040-1" n="2"><syl>zwei</syl></verse></note>',
     )
+  })
+
+  it('labels only the first syllable of each verse, and a lone verse not at all', () => {
+    expect(
+      verses([
+        [sung('one'), sung('eins')],
+        [sung('two'), sung('zwei')],
+      ]).match(/<label>/g),
+    ).toHaveLength(2)
+    expect(verses([[sung('one')], [sung('two')]])).not.toContain('<label>')
   })
 
   it('writes a chord’s syllables inside the chord', () => {

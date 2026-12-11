@@ -569,6 +569,7 @@ class Writer {
   private readonly tieDashes = new Set<string>()
   private readonly open = new Map<StaffId, Open>()
   private readonly words = new Map<number, boolean>()
+  private readonly numbered = new Set<number>()
   private readonly spans = new Map<number, string[]>()
   private readonly rehearsals: ReadonlyMap<number, string>
   private index = 0
@@ -928,7 +929,11 @@ class Writer {
         const wordpos = open ? (syllable.hyphen ? 'm' : 't') : syllable.hyphen ? 'i' : null
         const con = syllable.hyphen ? 'd' : syllable.held > 0 ? 'u' : null
         const attrs = [wordpos ? ` wordpos="${wordpos}"` : '', con ? ` con="${con}"` : ''].join('')
-        return `<verse xml:id="v-${at}-${verse}" n="${verse + 1}"><syl${attrs}>${escape(syllable.text)}</syl></verse>`
+        const first = !this.numbered.has(verse)
+        this.numbered.add(verse)
+        const label =
+          first && (verse > 0 || lyrics.length > 1) ? `<label>${verse + 1}.</label>` : ''
+        return `<verse xml:id="v-${at}-${verse}" n="${verse + 1}">${label}<syl${attrs}>${escape(syllable.text)}</syl></verse>`
       })
       .join('')
   }
