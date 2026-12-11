@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: both-staves input built; gap list left: group dynamics, voices 3-4 (data), voice colours (setting)
+- Reached: Write-mode gaps done; next: Engrave mode audit
 
 ## The owner's asks, verbatim (open)
 
@@ -78,9 +78,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
       Checked built (2026-12-10): pedal retake (`change`), lock duration (Re-input pitches), caret across staves
       (⌘⌥↑↓), bar number change, Align dynamics, trill line, Global insert scope. System text ⇧⌥X built
       2026-12-11. Built 2026-12-11 too: typed ⇧I ⇧B ⇧H ⇧C ⇧⌥R ⇧⌥O ⇧⌥P, ⇧A, Paste articulations,
-      Suppress playback, note colour. Next, by a gap audit (2026-12-11): multi-note tremolo, fingering substitution
-      `1-2`, caret over both staves, hide stem/notehead, hide accidental, tuplet ratio field `5:4`, merge/split pedal
-      lines, requantize, map pitches, remove rests, group dynamics, lock caret. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
+      Suppress playback, note colour. From the gap audit, built 2026-12-11: finger substitution, both-staves input, hide
+      stem/notehead/accidental, merge pedal lines, snap to the grid, snap pitches to the key, lock caret, voice
+      colours (multi-note tremolo was there). Left: tuplet ratio `5:4` and voices 3–4 (saved data, owner), group
+      dynamics (Align dynamics covers it). Next: Dorico's Engrave mode, from `dorico/score-editing/`. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
