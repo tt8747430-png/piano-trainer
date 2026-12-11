@@ -19,6 +19,7 @@ import type {
 import type { BarMarkChoice } from './bar-marks'
 import type { CrossTo, NaturalSign, NextNoteFit } from './notes'
 import type { DurationScale } from './scale'
+import type { PitchFrom } from './letter-pitch'
 import type { OssiaEdit } from './ossia'
 import type { NoteFlag } from './stems'
 import type { HeaderField, PieceLayout, SectionKind, StaffName, TempoLook } from '@/entities/piece'
@@ -30,6 +31,7 @@ import type {
   Finger,
   Hand,
   Key,
+  Letter,
   Midi,
   TempoUnit,
   Tick,
@@ -156,6 +158,7 @@ export type EditorAction =
   | { readonly type: 'layer'; readonly layer: Layer }
   | { readonly type: 'value'; readonly value: ChosenValue['value'] }
   | { readonly type: 'dot'; readonly dots?: Dots }
+  | { readonly type: 'cycleDots' }
   | { readonly type: 'tuplet'; readonly num: TupletCount; readonly numbase?: number }
   | { readonly type: 'numeral' }
   | { readonly type: 'nashville' }
@@ -166,7 +169,7 @@ export type EditorAction =
     }
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'figures'; readonly text: string }
-  | { readonly type: 'mode'; readonly mode?: EditMode }
+  | { readonly type: 'mode'; readonly mode?: EditMode; readonly toggles?: true }
   | { readonly type: 'insertScope' }
   | { readonly type: 'addOnDrag' }
   | { readonly type: 'lockCaret' }
@@ -201,7 +204,7 @@ export type EditorAction =
   | { readonly type: 'repeat' }
   | { readonly type: 'swap'; readonly direction: -1 | 1; readonly joins?: boolean }
   | { readonly type: 'copyTo'; readonly tick: Tick; readonly layer: NoteLayer }
-  | { readonly type: 'chordNote'; readonly direction: -1 | 1 }
+  | { readonly type: 'chordNote'; readonly direction: -1 | 1; readonly onward?: true }
   | { readonly type: 'staff'; readonly direction: -1 | 1 }
   | { readonly type: 'voiceStep'; readonly direction: -1 | 1 }
   | {
@@ -210,6 +213,7 @@ export type EditorAction =
       readonly time: number
       readonly together?: number
     }
+  | { readonly type: 'pitch'; readonly letter: Letter; readonly toward: PitchFrom }
   | { readonly type: 'rest' }
   | { readonly type: 'delete'; readonly back?: boolean }
   | { readonly type: 'step'; readonly steps: number; readonly joins?: boolean }

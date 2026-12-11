@@ -116,6 +116,9 @@ export interface RecorderSettings {
 export const EDITOR_START_MODES = ['replace', 'insert'] as const
 export type EditorStartMode = (typeof EDITOR_START_MODES)[number]
 
+export const EDITOR_LETTERS = ['dorico', 'piano'] as const
+export type EditorLetters = (typeof EDITOR_LETTERS)[number]
+
 export const SOFTEST_STEP = 4
 export const SOFTEST_MAX = 64
 
@@ -274,6 +277,7 @@ export interface SettingsState {
   paletteCategory: string | null
   paletteNames: boolean
   editorMode: EditorStartMode
+  editorLetters: EditorLetters
   midi: MidiSettings
   chordFinder: ChordFinderSettings
   scoreView: ScoreViewSettings

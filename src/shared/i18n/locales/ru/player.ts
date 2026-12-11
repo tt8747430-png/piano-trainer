@@ -405,7 +405,6 @@ export const player: LocaleResources['player'] = {
     shorter: 'Короче',
     longer: 'Длиннее',
     notesOff: 'Заглушить все ноты',
-    notesOffKeys: '⇧O',
     mode: 'Режим',
     record: 'Записать',
     stopRecording: 'Остановить запись',

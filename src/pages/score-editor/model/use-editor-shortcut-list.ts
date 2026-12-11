@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { modifierCaps, useShortcuts } from '@/shared/lib/shortcuts'
 import { toolCaps, type Tool } from './shortcuts'
+import { useEditorKeys } from './use-editor-keys'
 
 export function useEditorShortcutList(run: {
   readonly tool: (tool: Tool) => void
@@ -8,13 +9,16 @@ export function useEditorShortcutList(run: {
   readonly replay: () => void
 }): void {
   const { t } = useTranslation('editor')
-  const mac = useShortcutsPlatform()
+  const editorKeys = useEditorKeys()
+  const { mac, letters } = editorKeys
+  const dorico = letters === 'dorico'
   const { mod, alt, shift } = modifierCaps(mac)
   const keys = (...tools: Tool[]) =>
     tools.flatMap((tool, i) => {
-      const each = toolCaps(tool, mac)
+      const each = toolCaps(tool, editorKeys)
       return i === 0 ? each : each.slice(-1)
     })
+  const bound = (tool: Tool) => toolCaps(tool, editorKeys).length > 0
   useShortcuts(t('shortcuts.group'), [
     { label: t('shortcuts.play'), shown: [t('shortcuts.space')], run: run.play },
     {
@@ -24,9 +28,21 @@ export function useEditorShortcutList(run: {
       run: run.replay,
     },
     { label: t('shortcuts.scrub'), shown: keys('scrubBack', 'scrubOn') },
-    { label: t('shortcuts.value'), shown: ['1', '–', '7'] },
+    ...(dorico
+      ? [
+          { label: t('shortcuts.playOther'), shown: keys('play'), run: () => run.tool('play') },
+          { label: t('shortcuts.pitch'), shown: ['A', '–', 'G'] },
+          { label: t('shortcuts.pitchAbove'), shown: [alt, shift, 'A', '–', 'G'] },
+          {
+            label: t('shortcuts.pitchBelow'),
+            shown: [...(mac ? ['⌃'] : [mod, alt]), 'A', '–', 'G'],
+          },
+        ]
+      : []),
+    { label: t('shortcuts.value'), shown: ['2', '–', '9'] },
+    { label: t('shortcuts.note128'), shown: keys('note128'), run: () => run.tool('note128') },
     { label: t('shortcuts.dot'), shown: keys('dot'), run: () => run.tool('dot') },
-    { label: t('shortcuts.doubleDot'), shown: keys('doubleDot'), run: () => run.tool('doubleDot') },
+    { label: t('shortcuts.cycleDots'), shown: keys('cycleDots'), run: () => run.tool('cycleDots') },
     { label: t('shortcuts.rest'), shown: keys('rest'), run: () => run.tool('rest') },
     { label: t('shortcuts.repeat'), shown: keys('repeat'), run: () => run.tool('repeat') },
     { label: t('shortcuts.grace'), shown: keys('grace'), run: () => run.tool('grace') },
@@ -36,7 +52,11 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('acciaccatura'),
     },
     { label: t('shortcuts.accidentals'), shown: keys('natural', 'sharp', 'flat') },
-    { label: t('shortcuts.respell'), shown: keys('respell'), run: () => run.tool('respell') },
+    {
+      label: t('shortcuts.respell'),
+      shown: keys('respell', 'respellBelow'),
+      run: () => run.tool('respell'),
+    },
     { label: t('shortcuts.courtesy'), shown: keys('courtesy'), run: () => run.tool('courtesy') },
     { label: t('shortcuts.tie'), shown: keys('tie'), run: () => run.tool('tie') },
     { label: t('scissors'), shown: keys('scissors'), run: () => run.tool('scissors') },
@@ -46,6 +66,10 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('scissorsEvery'),
     },
     { label: t('shortcuts.tuplet'), shown: [shift, '2', '–', '8'] },
+    {
+      label: t('shortcuts.articulations'),
+      shown: keys('accent', 'staccato', 'marcato', 'staccatissimo', 'tenuto', 'portato'),
+    },
     {
       label: t('shortcuts.annotation'),
       shown: keys('annotation'),
@@ -57,7 +81,17 @@ export function useEditorShortcutList(run: {
       shown: keys('renameChord'),
       run: () => run.tool('renameChord'),
     },
-    { label: t('shortcuts.mode'), shown: keys('mode'), run: () => run.tool('mode') },
+    { label: t('shortcuts.insert'), shown: keys('insert'), run: () => run.tool('insert') },
+    {
+      label: t('shortcuts.chordInput'),
+      shown: keys('chordInput'),
+      run: () => run.tool('chordInput'),
+    },
+    {
+      label: t('shortcuts.lockDuration'),
+      shown: keys('lockDuration'),
+      run: () => run.tool('lockDuration'),
+    },
     {
       label: t('nextHere'),
       shown: keys('nextHere'),
@@ -67,11 +101,6 @@ export function useEditorShortcutList(run: {
       label: t('previousHere'),
       shown: keys('previousHere'),
       run: () => run.tool('previousHere'),
-    },
-    {
-      label: t('bothStaves'),
-      shown: keys('bothStaves'),
-      run: () => run.tool('bothStaves'),
     },
     {
       label: t('lockCaret'),
@@ -137,6 +166,15 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('textSystem'),
     },
     { label: t('voice.next'), shown: keys('nextVoice'), run: () => run.tool('nextVoice') },
+    ...(bound('newVoice')
+      ? [
+          {
+            label: t('shortcuts.newVoice'),
+            shown: keys('newVoice'),
+            run: () => run.tool('newVoice'),
+          },
+        ]
+      : []),
     { label: t('shortcuts.slur'), shown: keys('slur'), run: () => run.tool('slur') },
     { label: t('shortcuts.hairpins'), shown: keys('cresc', 'dim') },
     { label: t('shortcuts.octaveLines'), shown: keys('8va', '8vb') },
@@ -153,7 +191,6 @@ export function useEditorShortcutList(run: {
       shown: keys('rehearsalMark'),
       run: () => run.tool('rehearsalMark'),
     },
-    { label: t('shortcuts.rehearsalOther'), shown: keys('rehearsalLetter') },
     { label: t('shortcuts.grid'), shown: [alt, '[', ']'] },
     { label: t('shortcuts.keypad'), shown: [t('shortcuts.keypadKeys')] },
     { label: t('shortcuts.step'), shown: ['←', '→'] },
@@ -168,14 +205,16 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.selectAll'), shown: [mod, 'A'] },
     { label: t('shortcuts.selectMore'), shown: [mod, shift, 'A'] },
     { label: t('shortcuts.deselect'), shown: ['Esc'] },
-    { label: t('shortcuts.chordNote'), shown: [alt, '↑', '↓'] },
-    { label: t('shortcuts.staff'), shown: [mod, alt, '↑', '↓'] },
-    { label: t('shortcuts.voiceStep'), shown: [alt, shift, '↑', '↓'] },
-    { label: t('shortcuts.keyStep'), shown: ['↑', '↓'] },
-    { label: t('shortcuts.semitone'), shown: [shift, '↑', '↓'] },
-    { label: t('shortcuts.octave'), shown: [mod, '↑', '↓'] },
-    { label: t('crossUp'), shown: [mod, shift, '↑'] },
-    { label: t('crossDown'), shown: [mod, shift, '↓'] },
+    { label: t('shortcuts.deselectOther'), shown: [mod, 'D'] },
+    { label: t('shortcuts.chordNote'), shown: ['↑', '↓'] },
+    { label: t('shortcuts.staff'), shown: [mod, '↑', '↓'] },
+    { label: t('shortcuts.voiceStep'), shown: [mod, alt, shift, '↑', '↓'] },
+    { label: t('shortcuts.keyStep'), shown: [alt, '↑', '↓'] },
+    { label: t('shortcuts.semitone'), shown: [alt, shift, '↑', '↓'] },
+    { label: t('shortcuts.octave'), shown: [mod, alt, '↑', '↓'] },
+    { label: t('bothStaves'), shown: [shift, '↑', '↓'], run: () => run.tool('bothStaves') },
+    { label: t('crossUp'), shown: keys('crossUp'), run: () => run.tool('crossUp') },
+    { label: t('crossDown'), shown: keys('crossDown'), run: () => run.tool('crossDown') },
     { label: t('shortcuts.intervalUp'), shown: [alt, '2–8'] },
     { label: t('shortcuts.intervalDown'), shown: [shift, alt, '2–8'] },
     { label: t('shortcuts.length'), shown: [alt, shift, '←', '→'] },
@@ -183,8 +222,8 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.swap'), shown: [mod, alt, '←', '→'] },
     { label: t('shortcuts.flip'), shown: keys('flip'), run: () => run.tool('flip') },
     { label: t('shortcuts.hide'), shown: keys('hide'), run: () => run.tool('hide') },
-    { label: t('shortcuts.moveMark'), shown: ['↑', '↓'] },
-    { label: t('shortcuts.moveMarkFar'), shown: [mod, '↑', '↓'] },
+    { label: t('shortcuts.moveMark'), shown: [alt, '↑', '↓'] },
+    { label: t('shortcuts.moveMarkFar'), shown: [mod, alt, '↑', '↓'] },
     {
       label: t('shortcuts.resetPosition'),
       shown: keys('resetPosition'),

@@ -66,7 +66,7 @@ a pan is heard at once without playing the song. A recording's card has none: it
 
 Sibelius's Scrub (Play › Transport, `[` and `]`, its step play; `SHORTCUTS.md` 488–489) steps the playback line and
 sounds what is under it. The Player's ← and → already do this, stepping a beat and sounding it. In the editor, where
-the arrows move the caret in silence and `[` `]` write repeat barlines, ⇧] and ⇧[ step the caret to the next or
+the arrows move the caret in silence and `[` `]` are Dorico's accent and staccato, ⌘⌥] and ⌘⌥[ step the caret to the next or
 previous beat of any staff and sound every staff there, as the Player's step does (`beatGroupSounds`); held, they
 repeat. They rest while the song plays. Keyboard shortcuts lists them after Play.
 
@@ -81,11 +81,11 @@ the gap already falls between them. One app-wide preference (`playback.finalGap`
 
 ### All notes off (built 2026-12-10)
 
-Playback options ends in All notes off, with ⇧O beside it on a laptop, as Sibelius's All Notes Off (Play ›
-Transport, ⇧O; `PIANO_TRAINER_VS_SIBELIUS.md` §3: "kills hanging notes"): it stops play, lifts every key still held
+Playback options ends in All notes off, with ⇧⌥O beside it on a laptop, after Sibelius's All Notes Off (Play ›
+Transport, ⇧O, which is Dorico's Ornaments popover in the editor; `PIANO_TRAINER_VS_SIBELIUS.md` §3: "kills hanging notes"): it stops play, lifts every key still held
 (a stuck MIDI note, the typing piano) and every pedal down, and says "All notes off" in a toast. The Player and the
-editor share it through the band (`features/all-notes-off`); ⇧O works anywhere on either screen, the typing piano
-ignoring Shift.
+editor share it through the band (`features/all-notes-off`); ⇧⌥O works anywhere on either screen, the typing piano
+ignoring modified keys.
 
 ### Live tempo's options (built 2026-12-10)
 

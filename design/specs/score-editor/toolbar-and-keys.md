@@ -28,7 +28,7 @@ rest, then voices, ♮ ♯ ♭, quarter tones and switchEnharmonic; its `actions
 copy, cut, paste, the view and export. Ours lacked the voice, the enharmonic switch and the lasso. Quarter tones stay
 in Pitch and representation (Flat's is a dropdown of four, rarely used on a piano); Page · Panorama stays in View
 (the owner's ruling R74); the 32nd, 64th and breve stay in Note, past the toolbar's values, as before.
-**Built.** The input group reads rest, whole to sixteenth, dot, tie, triplet | Next voice, ♮, ♯, ♭, Respell (⇧J); the
+**Built.** The input group reads rest, whole to sixteenth, dot, tie, triplet | Next voice, ♮, ♯, ♭, Respell (⌥=); the
 two leave the palette (one way to each act), on the phone's input row too. The actions gain Lasso (Lucide
 `lasso-select`) before Select, as Flat's lasso before copy: pressed, the score takes a crosshair, a drag draws a dashed
 box in the selection's sky, and on release the notes and rests inside it are selected, from the first to the last on
@@ -43,7 +43,7 @@ Search at the rail's foot types a tool or an act. Checked against ours: the rail
 and the name as the menu were built (The bar, the menus and Credits); version history is the rail's Versions, import is
 Songs' +, help is Keyboard shortcuts. What was missing is built: Duplicate in the name menu before Share link, on the
 Player and the editor, phone and laptop ("… (copy) added to your songs", Undo), one `useDuplicateSong` shared with
-the song's Settings; and / opens Search beside ⌘K. Canvas v1078.
+the song's Settings; and ⌘K opens Search (/ on the Player; in the editor / is Dorico's grace note). Canvas v1078.
 
 ### The score's menu by key (2026-12-09)
 
@@ -88,11 +88,48 @@ today, the change. "Flat" = Flat's desktop editor; "Dorico" = Dorico's Write mod
 
 From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 "Data to import":
 
-### The number pad (low) (built 2026-12-09)
+### The keys are Dorico's (owner, 2026-12-11)
 
-**Research.** Sibelius's keypad (`TAKEAWAYS.md` 14, Reference p.826): 1 32nd … 6 whole, 0 rest, . dot, Enter tie,
-7 8 9 ♮ ♯ ♭, / * − accent, staccato, tenuto. The number pad's keys clash with nothing here.
-**Built.** The number pad does exactly that beside the top row's digits; Shortcuts lists it on one line.
+**Ruling.** The score editor's keys are Dorico's Write mode defaults (`dorico/ui-flow/SHORTCUTS_BY_MODE.md`, Write
+mode and Step input; `COMMANDS.md`; `score-editing/NOTE_INPUT.md` N1–N4, `SELECTION.md` §3 and §5; the tutorials'
+images 002, 006, 009, 015–018). The editor's View panel, While editing, holds Letter keys: Dorico's (the default) or
+The piano (`editorLetters`, one home, `score-editor`). Whatever it says, the non-letter keys are Dorico's; with The
+piano the letters and the piano's typing row (A–' and Z X) play the computer-keyboard piano as on the Player, and
+Dorico's letter commands move to the modified keys below. The Player and practice screens keep the piano.
+
+**Letters, Dorico's.** A–G write the note nearest the last one written (Dorico's `NoteInput.Pitch`), spelt in the key;
+⇧⌥A–G the one above it, ⌃A–G (Ctrl+Alt off a Mac) the one below; on an empty staff the nearest to its middle line.
+T tie, S slur, R repeat, U scissors (⌥U at every grid point), I Insert on or off (Ins too), Q chord input on or off,
+L lock duration (re-input pitches) on or off, V next voice, ⇧V new voice, N and M cross to the staff above or below,
+P play from here or stop. ⇧ with a letter opens Dorico's popovers: ⇧A rehearsal mark, ⇧B bars, ⇧C clef, ⇧D dynamic,
+⇧F fingering, ⇧G figured bass, ⇧H holds, ⇧I intervals, ⇧K key, ⇧L lyrics, ⇧M time, ⇧O ornaments, ⇧P playing
+techniques, ⇧Q chord symbol, ⇧R repeats, ⇧T tempo, ⇧X text; ⇧⌥X system text, ⌥I insert scope, ⇧⌥I lock the caret.
+
+**Letters with The piano.** Tie ⌥T, slur ⇧S, repeat ⇧⌥R, scissors ⇧U, Insert Ins, chord input ⌥Q, lock duration ⌥L,
+next voice ⇧V, cross ⌘⇧↑ ⌘⇧↓, the tuplet popover ⇧;, marcato ⌥'; P has no key (Space plays), the pitch letters
+none (the piano writes).
+
+**The rest, Dorico's in both.** 2 to 9 the 64th to the breve; 1, Dorico's 128th, says "The 128th note can't be
+written yet": the tick grid's 5040 a quarter has no 128th. . dot, ⌥. one, two, three dots then none (the score
+holds three; Dorico's fourth is not here). , rest. ; the tuplet popover, ⇧2–⇧8 a tuplet at once. / grace note, ⌥/
+acciaccatura. 0 = − natural, sharp, flat; ⌥= ⌥− respell; ⇧⌥= courtesy accidental. [ accent, ] staccato, ' marcato,
+} staccatissimo, \ tenuto, | staccato-tenuto. ⇧, ⇧. hairpins, ⇧⌥, messa di voce. ⌥[ ⌥] the rhythmic grid. The number
+pad as the top row (1–9, 0 = −, . and ⌥., / and ⌥/). ⌘D and Esc clear the selection.
+
+**Arrows, Dorico's.** ← → the caret (⇧ extends, ⌘ by a bar); ⌥← ⌥→ move the chosen notes or mark by the grid;
+⇧⌥← ⇧⌥→ shorten or lengthen. ↑ ↓ walk the chord's notes and marks, then the staff above or below; ⌘↑ ⌘↓ the staff
+above or below; ⇧↑ ⇧↓ the caret over both staves (Dorico's extended caret). ⌥↑ ⌥↓ a diatonic step, ⇧⌥↑ ⇧⌥↓ a
+semitone, ⌘⌥↑ ⌘⌥↓ an octave; on a chosen mark ⌥↑ ⌥↓ nudge it half a space, ⌘⌥↑ ⌘⌥↓ two.
+
+**The app's own, on keys Dorico leaves free.** Trill ⇧⌥T, pedal ⇧⌥P, flip ⌥F (Dorico's F is the pitch here, the caret
+always being on), equivalent chord ⇧⌥K, Roman numeral ⌘⇧K, move by ⇧⌥L, start and end repeat ⇧⌥[ ⇧⌥], scrub ⌘⌥[ ⌘⌥],
+the voice above or below ⌘⇧⌥↑ ↓, swap with the next note ⌘⌥← →, add a note a 2nd to an octave above ⌥2–⌥8 (⇧⌥ below),
+octave lines ⌘⇧8 ⌘⇧9, hide ⌘⇧H, reset position ⌘⇧P, the marks at the caret ⌥Tab ⇧⌥Tab (⌘⌥. ⌘⌥, off a Mac), bars
+⌥Enter, ⌘⇧Enter, ⌘⌫, ⌘⌦, ⌘Enter. Search is ⌘K in the editor; / is the grace note.
+
+**Not built.** Dorico's O (force duration), K (pitch before duration), rest mode on , (here , writes one rest at
+the caret), stress { and unstress " (no such articulations), ⇧S stop slur, Return and ⇧N to start note input (the
+caret is always on), J the jump bar (Search is ⌘K), Z X zoom, H the hand tool.
 
 ### Right-click menus (built 2026-12-09)
 
@@ -111,7 +148,7 @@ its hold-to-choose; while recording there is no menu.
 
 ### Search runs every shortcut (built 2026-12-10)
 
-Search at the rail's foot (/, ⌘K) lists, after its Suggested acts, every shortcut the screen holds under Shortcuts
+Search at the rail's foot (⌘K) lists, after its Suggested acts, every shortcut the screen holds under Shortcuts
 (the keyboard glyph, its keys at the end), and Enter or a click runs it, as Dorico's Jump bar (J) runs any command
 by name (`dorico/piano-trainer-comparison`, M6). The rows are the screen's registered shortcuts (`useRunnableShortcuts`,
 the screen, view and app groups, never the piano's letters) and the editor's own key table, each row that is one

@@ -157,7 +157,7 @@ export function EditorRail({
   const sided = mode === 'left' || mode === 'right'
   return (
     <>
-      <Rail label={t('common:panels')} foot={<RailActs acts={acts} quickOnly />}>
+      <Rail label={t('common:panels')} foot={<RailActs acts={acts} slash={false} />}>
         {places.map((place) => (
           <RailButton
             key={place.panel}

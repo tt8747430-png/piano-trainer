@@ -5,10 +5,8 @@ The reasoning and history behind the rulings in [`../score-editor.md`](../score-
 ### The chord popup and the menus over the score (2026-12-10)
 
 The chord field's suggested chords wrap in rows instead of a sideways scroller that hid all but four, at most three
-and a half rows (164) so the half row shows there are more, scrolling down for the rest. ⌘K opens the chord field, as
-Flat's Chord mode (`FLAT_SETTINGS_TOOLS_FLOWS.md`: `toggleChordMode` KeyK+Meta), Sibelius's and MuseScore's; the
-editor's rail Search takes Flat's Quick search key `/` alone, where it had taken ⌘K first and the chord field never
-opened. A menu over the score (Section, the right-click menus, every select) wears `glass-menu`, 94% paper, so the
+and a half rows (164) so the half row shows there are more, scrolling down for the rest. ⇧Q opens the chord field, as
+Dorico's chord symbol popover; the editor's rail Search takes ⌘K. A menu over the score (Section, the right-click menus, every select) wears `glass-menu`, 94% paper, so the
 staff behind no longer smears into a grey cloud (`DESIGN.md`, glass).
 
 ### A lyrics line and the chord names dragged up or down (2026-12-09)
@@ -36,9 +34,9 @@ the field takes what the keys wrote instead of writing its old text over it.
 ### Equivalent chord (low) (built 2026-12-09)
 
 **Research.** Sibelius's Equivalent Chord Text (⌘⇧K, Reference p.543–544; `TAKEAWAYS.md` 12) cycles the chord symbol
-through the other names of the same notes; its Respell Chord Symbol is this editor's Enharmonic spelling (⇧J), which
+through the other names of the same notes; its Respell Chord Symbol is this editor's Enharmonic spelling (⌥=), which
 already reaches a chord symbol. ⌘⇧K is the Roman numeral here.
-**Built.** Text's Equivalent chord (C⁶⇄, ⇧K), after Chord symbol: the chord at the caret takes the next name the chord
+**Built.** Text's Equivalent chord (C⁶⇄, ⇧⌥K), after Chord symbol: the chord at the caret takes the next name the chord
 finder gives its notes over the same bass, every note kept (C6 → Am7/C → C6; Cm7♭5 → E♭m6/C; C°7 → D♯°7/C → F♯°7/C
 → A°7/C). Greyed with "Select a chord symbol whose notes have another name." when there is none. Text now shows on
 the chord-symbol row too, so the chord tools are reachable there by touch; its note marks wait for a note, greyed.

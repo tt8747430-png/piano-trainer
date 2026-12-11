@@ -2,13 +2,14 @@ import { Cable, ChevronDown, Minus, Plus } from 'lucide-react'
 import { type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FINAL_GAP, selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { useAllNotesOff } from '@/features/all-notes-off'
+import { ALL_NOTES_OFF_KEYS, useAllNotesOff } from '@/features/all-notes-off'
 import { MidiKeyboardRows } from '@/features/connect-midi'
 import { PianoKeysPopover, type PianoKeysShown } from '@/features/live-keyboard'
 import { setPlayback } from '@/features/set-preference'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
+import { comboKeys, keysSaid, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
   ActionMenu,
   Band,
@@ -262,11 +263,12 @@ export function LowCpuRow() {
 export function NotesOffRow({ onRun }: { onRun: () => void }) {
   const { t } = useTranslation('player')
   const phone = useRowSurface() === 'sheet'
+  const mac = useShortcutsPlatform()
   return (
     <GroupAction
       label={t('band.notesOff')}
       tone="ink"
-      keys={phone ? undefined : t('band.notesOffKeys')}
+      keys={phone ? undefined : keysSaid(comboKeys(ALL_NOTES_OFF_KEYS, mac), mac)}
       onClick={onRun}
     />
   )

@@ -1,4 +1,5 @@
 import { useStore } from 'zustand'
+import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { entryTitles, sameMusic, useHistoryStoreApi, usePiecesStoreApi } from '@/entities/piece'
 import {
@@ -44,6 +45,7 @@ import {
 } from '@/shared/lib/schedule'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { inPopUp, isTyping } from '@/shared/lib/shortcuts'
+import { say } from '@/shared/ui'
 import { arrangeDraft } from './arrange-draft'
 import { playedFrom, writtenTicks } from './written-ticks'
 import type { ScoreEditorValue } from './editor-context'
@@ -52,6 +54,7 @@ import { savedMusic, savingTo, type EditorTarget } from './editor-target'
 import { layerInSight, rowsInSight } from './rows-in-sight'
 import { shortcutOf, TOOL_SHORTCUTS, type EditorShortcut, type Tool } from './shortcuts'
 import { fieldOf } from './fields'
+import { useEditorKeys } from './use-editor-keys'
 import type { CreditsFrom } from './editor-context'
 import { heardEdit, heardLevel } from './heard-edit'
 import { useEditorTakes } from './use-editor-takes'
@@ -81,6 +84,8 @@ export function useScoreEditor(
   const pieces = usePiecesStoreApi()
   const moments = useHistoryStoreApi()
   const locale = useLocale()
+  const { t } = useTranslation('editor')
+  const editorKeys = useEditorKeys()
   const shown = useSettings(selectScoreView)
   const upright = useMediaQuery(PHONE_UPRIGHT)
   const [phoneLayout, setPhoneLayout] = useState<SheetView>('panorama')
@@ -300,6 +305,14 @@ export function useScoreEditor(
   )
 
   const perform = (shortcut: EditorShortcut): boolean => {
+    if (shortcut.type === 'play') {
+      togglePlay()
+      return true
+    }
+    if (shortcut.type === 'noValue') {
+      say(t('reason.no128th'))
+      return true
+    }
     if (shortcut.type === 'goTo') {
       setGoingTo(true)
       return true
@@ -346,7 +359,7 @@ export function useScoreEditor(
       togglePlay()
       return
     }
-    const shortcut = shortcutOf(event, store.getState().layer)
+    const shortcut = shortcutOf(event, store.getState().layer, editorKeys)
     if (shortcut && perform(shortcut)) event.preventDefault()
   })
   const runTool = (tool: Tool) => {

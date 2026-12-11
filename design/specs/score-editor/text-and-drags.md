@@ -70,7 +70,7 @@ a drop on its own note copies nothing. Keyboard shortcuts › On the score lists
 From the gesture audit (Dorico's cross-staff notes; Sibelius D0.6, a drag that touches another staff re-attaches): the
 chosen note's grip, dragged up or down until the pointer is within a space of the other hand's staff, stops changing the
 pitch (the steps already taken are undone) and shades that staff in the selection's ink; released there, the note
-crosses to it at its own pitch (`cross`, upper or lower, as ⌘⇧↑ ↓), the whole drag one Undo (`cross` now takes
+crosses to it at its own pitch (`cross`, upper or lower, as N and M), the whole drag one Undo (`cross` now takes
 `joins`). Pulled back out of that band, the pitch drag goes on. Keyboard shortcuts › On the score lists Cross a note to
 the other staff · Drag it onto that staff.
 

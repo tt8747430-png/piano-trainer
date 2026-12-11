@@ -96,6 +96,7 @@ function useShown(): ChosenValue | null {
 }
 
 const VALUE_TOOLS: Readonly<Partial<Record<number, Tool>>> = {
+  0.5: 'breve',
   1: 'whole',
   2: 'half',
   4: 'quarter',
@@ -345,6 +346,13 @@ function ModeIcon({ mode }: { mode: EditMode }) {
   )
 }
 
+const MODE_TOOLS: Readonly<Record<EditMode, Tool | undefined>> = {
+  replace: undefined,
+  insert: 'insert',
+  chord: 'chordInput',
+  pitches: 'lockDuration',
+}
+
 function ModeKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -355,7 +363,7 @@ function ModeKeys() {
         <PaletteKey
           key={each}
           label={t(`mode.${each}`)}
-          tool={each === 'chord' ? undefined : 'mode'}
+          tool={MODE_TOOLS[each]}
           recentName={`mode:${each}`}
           pressed={mode === each}
           onClick={() => actions.dispatch({ type: 'mode', mode: each })}
@@ -545,7 +553,6 @@ function NoteBar() {
       {toolbar ? null : <DotKey />}
       <PaletteKey
         label={t('doubleDot')}
-        tool="doubleDot"
         pressed={shown?.dots === 2}
         disabled={!doubleDottable}
         reason={t('reason.noDot')}

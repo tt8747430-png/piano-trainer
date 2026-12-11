@@ -149,25 +149,43 @@ export function ArticulationKeys() {
       <MarkKey
         mark={{ kind: 'articulation', articulation: 'staccato' }}
         label={t('marks.staccato')}
+        tool="staccato"
       >
         <OnHead mark="•" />
       </MarkKey>
       <MarkKey
         mark={{ kind: 'articulation', articulation: 'staccatissimo' }}
         label={t('marks.staccatissimo')}
+        tool="staccatissimo"
       >
         <OnHead mark="▾" />
       </MarkKey>
-      <MarkKey mark={{ kind: 'articulation', articulation: 'accent' }} label={t('marks.accent')}>
+      <MarkKey
+        mark={{ kind: 'articulation', articulation: 'accent' }}
+        label={t('marks.accent')}
+        tool="accent"
+      >
         <OnHead mark=">" />
       </MarkKey>
-      <MarkKey mark={{ kind: 'articulation', articulation: 'tenuto' }} label={t('marks.tenuto')}>
+      <MarkKey
+        mark={{ kind: 'articulation', articulation: 'tenuto' }}
+        label={t('marks.tenuto')}
+        tool="tenuto"
+      >
         <OnHead mark="—" />
       </MarkKey>
-      <MarkKey mark={{ kind: 'articulation', articulation: 'portato' }} label={t('marks.portato')}>
+      <MarkKey
+        mark={{ kind: 'articulation', articulation: 'portato' }}
+        label={t('marks.portato')}
+        tool="portato"
+      >
         <OnHead mark="•̲" />
       </MarkKey>
-      <MarkKey mark={{ kind: 'articulation', articulation: 'marcato' }} label={t('marks.marcato')}>
+      <MarkKey
+        mark={{ kind: 'articulation', articulation: 'marcato' }}
+        label={t('marks.marcato')}
+        tool="marcato"
+      >
         <OnHead mark="^" />
       </MarkKey>
       <RemoveArticulationsKey />

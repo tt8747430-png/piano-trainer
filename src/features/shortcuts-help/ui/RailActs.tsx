@@ -18,10 +18,10 @@ const QUICK_SEARCH: Combo = { code: 'Slash' }
 
 export function RailActs({
   acts,
-  quickOnly = false,
+  slash = true,
 }: {
   acts: readonly SearchedAct[]
-  quickOnly?: boolean
+  slash?: boolean
 }) {
   const { t } = useTranslation('player')
   const openShortcuts = useOpenShortcuts()
@@ -39,23 +39,17 @@ export function RailActs({
       keys: keysSaid(shortcut.keys, mac),
       run: shortcut.run,
     }))
-  const searchKey = quickOnly ? QUICK_SEARCH : SEARCH
-  useShortcuts(
-    t('shortcuts.panels'),
-    quickOnly
-      ? [{ label: t('rail.search'), combo: QUICK_SEARCH, run: search }]
-      : [
-          { label: t('rail.search'), combo: SEARCH, run: search },
-          { label: t('rail.search'), combo: QUICK_SEARCH, run: search },
-        ],
-  )
+  useShortcuts(t('shortcuts.panels'), [
+    { label: t('rail.search'), combo: SEARCH, run: search },
+    ...(slash ? [{ label: t('rail.search'), combo: QUICK_SEARCH, run: search }] : []),
+  ])
   return (
     <>
       <RailButton
         label={t('rail.search')}
         icon={Search}
         tab={false}
-        tip={keyHint(t('rail.search'), searchKey, mac)}
+        tip={keyHint(t('rail.search'), SEARCH, mac)}
         onClick={search}
       />
       <RailButton

@@ -51,6 +51,7 @@ describe('settings selectors', () => {
       paletteCategory: null,
       paletteNames: false,
       editorMode: 'replace',
+      editorLetters: 'dorico',
       midi: DEFAULT_MIDI,
       chordFinder: DEFAULT_CHORD_FINDER,
       scoreView: DEFAULT_SCORE_VIEW,

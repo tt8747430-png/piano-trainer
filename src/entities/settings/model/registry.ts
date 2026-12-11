@@ -68,6 +68,7 @@ export const SETTING_HOMES: Readonly<Record<SettingKey, SettingsPageId>> = {
   'keyboard.typing': 'general',
   'keyboard.middleC': 'general',
   'keyboard.noteNaming': 'general',
+  editorLetters: 'score-editor',
   'recorder.click': 'score-editor',
   'recorder.tune': 'score-editor',
   'recorder.countIn': 'score-editor',

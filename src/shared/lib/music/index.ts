@@ -65,6 +65,7 @@ export {
   isAccidental,
   LETTERS,
   midiOf,
+  naturalPitch,
   note,
   noteFromParam,
   noteName,

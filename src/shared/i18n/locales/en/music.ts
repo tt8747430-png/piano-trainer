@@ -277,6 +277,7 @@ export const music = {
       hearFixed: 'Fixed velocity',
     },
     lastStaff: 'The last staff in sight stays',
+    letters: { label: 'Letter keys', dorico: 'Dorico’s', piano: 'The piano' },
   },
   patternShelf: { favourites: 'Favourites', own: 'Your patterns', hidden: 'Hidden' },
   patternPart: { styles: 'Rhythm styles', yours: 'Mine' },

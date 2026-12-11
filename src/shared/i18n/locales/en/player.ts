@@ -389,7 +389,6 @@ export const player = {
     shorter: 'Shorter',
     longer: 'Longer',
     notesOff: 'All notes off',
-    notesOffKeys: '⇧O',
     mode: 'Mode',
     record: 'Record',
     stopRecording: 'Stop recording',

@@ -155,13 +155,13 @@ swing.
     §4.9): a start repeat, an end repeat, a double or a final barline is a target 20 wide over the system's staves,
     named "Final barline, bar 8", and a click or tap opens Barlines and repeats at that bar, where Single barline puts
     it back, as the bar marks do (item 13).
-22. **A chosen slur flipped with ⇧X** (built; Sibelius's X on a slur, `EDITING_BY_OBJECT.md` §1.9): with a slur chosen
-    on the score, ⇧X (X alone is the piano's) turns it to the other side of the notes, above or below, read from its
+22. **A chosen slur flipped with ⌥F** (built; Sibelius's X on a slur, `EDITING_BY_OBJECT.md` §1.9): with a slur chosen
+    on the score, ⌥F (F alone writes the pitch) turns it to the other side of the notes, above or below, read from its
     drawn arc; the side is kept with the music (MusicXML's `placement`), kept when an end is dragged, and a new slur
     takes Verovio's own side. One Undo step. Listed in Shortcuts.
 23. **A chosen mark copied with R and ⌥-click** (built; Sibelius's Repeat and ⌥-click copy on any object,
     `EDITING_BY_OBJECT.md` §0 U-R and U-COPY): with a dynamic, articulation, ornament, text or other mark of one note
-    chosen, ⇧R copies it to the next note of its staff and ⌥-click to the note nearest the click on that staff; the
+    chosen, R copies it to the next note of its staff and ⌥-click to the note nearest the click on that staff; the
     copy is chosen, so R again carries it on, and the note's own marks are kept. One Undo step each.
 24. **⌘⌥← ⌘⌥→ swap a note or chord with its neighbour** (built; Sibelius's swap with the previous or next note or
     rest, Ref p.833, `DRAG_INTERACTIONS.md` §1): the note or chord at the caret trades places with the one before or
@@ -177,17 +177,17 @@ swing.
     to lengthen or shorten the ending"; dragged past 8, the ending covers the bars up to the barline nearest the
     pointer on its line, never fewer than its first bar and never over a bar that carries another ending. One Undo
     step. A click on the ending still opens Barlines and repeats.
-27. **⇧X flips a note's stem** (Sibelius's X on a note, `DRAG_INTERACTIONS.md` §3 N7: "Use X to flip"): with notes chosen,
-    or the note at the caret, ⇧X turns each chord's stem to the side opposite the one drawn (voice 2 down, voice 1 up
+27. **⌥F flips a note's stem** (Sibelius's X on a note, `DRAG_INTERACTIONS.md` §3 N7: "Use X to flip"): with notes chosen,
+    or the note at the caret, ⌥F turns each chord's stem to the side opposite the one drawn (voice 2 down, voice 1 up
     beside it, else by the clef's middle line); pressed again, the stem goes back to its own side. A note under a beam
     turns the whole beam, judged by all its notes, from any of them (Sibelius: "flip one note … the beam", Ref p.461),
     and the engraving gives a beam the side set on its first note that has one. The side is kept with the music, saved
     and written to MusicXML as `<stem>`; a chosen slur is flipped by the same key (item 22). One Undo step.
-28. **⇧X flips a chosen articulation** (Sibelius's X on articulations, Ref p.479): with a staccato, staccatissimo,
-    accent, tenuto, portato or marcato chosen on the score, ⇧X moves the note's articulations to the other side of the
+28. **⌥F flips a chosen articulation** (Sibelius's X on articulations, Ref p.479): with a staccato, staccatissimo,
+    accent, tenuto, portato or marcato chosen on the score, ⌥F moves the note's articulations to the other side of the
     note, read from where they are drawn; kept with the music (MEI `place`, MusicXML `placement`) and gone with the last
     articulation. One Undo step. Fermata, breath mark and caesura keep their own place.
-29. **⇧X flips a chosen tie** (Sibelius's X on a tie, Ref p.491): with a tie chosen on the score (item 16), ⇧X turns
+29. **⌥F flips a chosen tie** (Sibelius's X on a tie, Ref p.491): with a tie chosen on the score (item 16), ⌥F turns
     its arc to the other side, read from its drawn arc; every tie of that held note follows, and the side is kept with
     the music (MEI `curvedir`, MusicXML `orientation`). One Undo step.
 30. **The chord and lyrics fields walk along with Space** (Sibelius: chord symbols Space to the next beat, Tab to the
@@ -197,7 +197,7 @@ swing.
     goes on.
 31. **Flip in the palette** (Flat keeps flip in its slur and tie tools, `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.4 "flip tie;
     slur placement Auto / Above / Below"): Articulations carries Flip after Slur, the up-and-down glyph, named "Flip"
-    with ⇧X in its tooltip; it does what ⇧X does (items 22 and 27–29), so the phone, with no keyboard, turns a stem,
+    with ⌥F in its tooltip; it does what ⌥F does (items 22 and 27–29), so the phone, with no keyboard, turns a stem,
     slur, tie or articulation too. Greyed, "Choose a note, slur, tie or articulation.", when nothing chosen can flip.
     Drawn on the Editor boards (canvas v987).
 32. **A courtesy accidental** (Flat's ⌥= "toggle courtesy", `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.3–3.4; Sibelius's
@@ -208,14 +208,14 @@ swing.
     music), written to MusicXML as `<accidental parentheses="yes">` and read back from it. One Undo step. Listed in
     Shortcuts.
 33. **The keys reach a note's marks** (Sibelius: ⌥↑ ⌥↓ "next higher or lower note within the chord, then … the
-    nearest articulation"; ⌘⌥↑ ⌘⌥↓ "the staff above or below", `SELECTION.md` §4.1, Ref p.205): ⌥↑ walks the chord at
+    nearest articulation"; Dorico's ↑ ↓ and ⌘↑ ⌘↓, `SELECTION.md` §3): ↑ walks the chord at
     the caret up its notes and, past the top one, on through the marks printed at that note, the articulations first,
     then the ornament, arpeggio, glissando, slur, hairpin, octave line, dynamic, expression, tempo change, swing,
-    Roman numeral, text and pedal; ⌥↓ walks back, the first mark returning to the top note. A mark reached so is chosen
-    as a click chooses it (Delete, ⌥← ⌥→, R). ⌘⌥↑ and ⌘⌥↓ take the caret to the staff above or below, as ⌥ alone did
-    past the chord's end. Listed in Shortcuts as two rows.
+    Roman numeral, text and pedal; ↓ walks back, the first mark returning to the top note. A mark reached so is chosen
+    as a click chooses it (Delete, ⌥← ⌥→, R). Past the chord's end ↑ ↓ go on to the staff above or below; ⌘↑ and
+    ⌘↓ go there at once. Listed in Shortcuts as two rows.
 34. **A chord symbol respelled** (Sibelius's Respell Chord Text, "cycles spellings", `EDITING_BY_OBJECT.md` §4.3):
-    with the caret on a chord symbol, ⇧J or the Enharmonic spelling key in Pitch respells its root as a note's
+    with the caret on a chord symbol, ⌥= or the Enharmonic spelling key in Pitch respells its root as a note's
     spelling is turned (C♯7 to D♭7, C to B♯, back again), an altered bass with it (D♭/A♭ to C♯/G♯); the key is on
     there as with a note chosen. One Undo step.
 35. **The caret's chord named** (Sibelius's status bar, "harmony of the selected notes, shown as a chord symbol",
@@ -240,11 +240,11 @@ swing.
     on each staff (`bm-<bar>-barRepeat-<staff>`, `bm-<bar>-multiRest-<staff>`) and a target over their ink with 6
     around it, named "Bar repeat, bar 18" and "Multi-bar rest, bar 18"; a click or tap takes the caret there and
     opens Bars, where the same key, on, takes it off, as the other bar marks (item 13).
-39. **⌥⇧↑ ⌥⇧↓ step to the other voice** (Sibelius: "Highest or lowest note in the next used voice on the same
-    staff", `SELECTION.md` §4.1, Ref p.205): on a hand's staff that has other voices, ⌥⇧↓ takes the caret into
-    the nearest written voice below (2, 3, 4) and ⌥⇧↑ into the nearest above, at the note sounding at the caret or the nearest before it, choosing the note of
+39. **⌘⇧⌥↑ ⌘⇧⌥↓ step to the other voice** (Sibelius: "Highest or lowest note in the next used voice on the same
+    staff", `SELECTION.md` §4.1, Ref p.205): on a hand's staff that has other voices, ⌘⇧⌥↓ takes the caret into
+    the nearest written voice below (2, 3, 4) and ⌘⇧⌥↑ into the nearest above, at the note sounding at the caret or the nearest before it, choosing the note of
     a chord nearest the other voice (voice 2's top, voice 1's bottom); what is written next goes into that voice, as
-    ⇧V sets it, and the spoken line names it ("Left hand · Voice 2 · Bar 1, beat 1 …"). Listed in Shortcuts.
+    V sets it, and the spoken line names it ("Left hand · Voice 2 · Bar 1, beat 1 …"). Listed in Shortcuts.
 
 ### Source — F8 · Voices on a staff, and F9 · Cross-staff notes
 
@@ -324,8 +324,8 @@ Verovio's tie; no control changes, so the canvas, whose score has no endings, is
 
 Flat's changelog (Nov 23, 2026): Stem up and Stem down buttons in the Pitch and Representation section, K flipping the
 stem. Pitch and representation gains Stem up and Stem down after Cross to lower staff: each sets the chosen notes'
-stems, and their beamed group's, to that side and keeps it (`stemsTo`, `{ type: 'stem', side }`); Flip (⇧X) still
-swaps a stem or returns it to the engraver's choice. No key of their own: ⌥⇧↑ and ⌥⇧↓ step between the voices. Grey with
+stems, and their beamed group's, to that side and keeps it (`stemsTo`, `{ type: 'stem', side }`); Flip (⌥F) still
+swaps a stem or returns it to the engraver's choice. No key of their own: ⌘⇧⌥↑ and ⌘⇧⌥↓ step between the voices. Grey with
 "Choose a note" while no note is chosen. Canvas v1073.
 
 ### F9, Cross-staff
@@ -333,14 +333,14 @@ swaps a stem or returns it to the engraver's choice. No key of their own: ⌥⇧
 1. **Model.** `DraftNote.cross?: true`: drawn on the other piano staff, still its hand's (heard, fingered and
    scored as written). `BarNote.crossing` is the finger crossing (a thumb passing under), not this: a new `cross`
    goes through `HandNote`, `PerformanceNote`, `TimedNote`, `BarNote` and `WrittenNote` to MEI's `@staff`.
-2. **Keys.** ⌘⇧↑ "Cross to upper staff", ⌘⇧↓ "Cross to lower staff" on the notes chosen of the piano's two
-   staves; ⌘⇧ with the arrows no longer repeats the octave move.
+2. **Keys.** Dorico's N "Cross to upper staff" and M "Cross to lower staff" (⌘⇧↑ ⌘⇧↓ when the letters play the
+   piano) on the notes chosen of the piano's two staves.
 3. **Palette.** Two keys in Pitch after the octave pair, greyed off the piano's staves with "Available on the
    piano staves only. Select a note on the upper or lower staff." (the Fingering field's `reason.hand`).
 4. **Canvas first,** as F8: two keys after Pitch's octave lines on the four editor boards and a "Crossed to the
    lower staff" state (canvas v374).
-5. **Built (2026-11-17).** Saved as `C4*`. Checked in the browser: bar 2's left-hand note, ⌘⇧↑, engraved on the
-   upper staff with its stem from the lower; ⌘⇧↓ brings it back.
+5. **Built (2026-11-17).** Saved as `C4*`. Checked in the browser: bar 2's left-hand note, N, engraved on the
+   upper staff with its stem from the lower; M brings it back.
 
 ### F2. One disabled look (high, part of F1) (built, e5587c708)
 
@@ -512,9 +512,9 @@ eighths more than itself. The caret line names them ("G4 breve", "B4 triple-dott
 **Research.** Dorico's popovers (`dorico/ui-flow/APP_FLOW.md`, Write mode: ⇧T tempo, ⇧K key, ⇧M meter; typed codes
 such as `q=96`, `Allegro`, `Eb`, `f#`, `3/4`, `c`); Sibelius's typed tempo text. Owner, 2026-12-09: "did you port
 every features from the other editors … the adding chord popup and other popups". Replaces the Decided-against row
-that kept the popovers out: ⇧ with T and K are the app's trill and Equivalent chord, so the popovers take ⌥⇧.
-**Built.** Bars gains Type a tempo (⌥⇧T) after the tempo marks, Key signature Type a key (⌥⇧K), Time signature Type a
-time signature (⌥⇧M): each opens a field over the caret (`TypedFields.tsx`, the sheet's one field). Tempo reads
+that kept the popovers out. The popovers take Dorico's keys.
+**Built.** Bars gains Type a tempo (⇧T) after the tempo marks, Key signature Type a key (⇧K), Time signature Type a
+time signature (⇧M): each opens a field over the caret (`TypedFields.tsx`, the sheet's one field). Tempo reads
 `q = 96`, `h. = 60`, `♩=80`, `96`, a tempo word alone (its range's middle) or both (`Andante q = 76`); key reads
 `Eb`, `E♭`, `F#m`, `f#` (lower case is minor, as Dorico), `B flat minor`; time reads `3/4`, `C` (common), `C|`
 (cut). Enter writes and closes, a code it cannot read keeps the field open; Esc closes. The parsers are
@@ -1113,7 +1113,7 @@ chosen beat, in the key at that note, so E D C over E reads E F G.
 **Research.** Flat's Text holds Letter rehearsal (`toggleAutoRehearsal`, `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.1 text);
 MuseScore's Text palette and ⌘M, Sibelius's Text › Rehearsal Mark, Dorico's ⇧A: a boxed letter over a bar, lettered
 in order, A to Z, then AA. A section's name is not one: a rehearsal mark names a place to start from, at any bar.
-**Built.** Text holds Rehearsal mark (the boxed A, ⌥M, as ⌘M minimises the window in every Mac browser): it toggles a
+**Built.** Text holds Rehearsal mark (the boxed A, ⇧A, Dorico's): it toggles a
 mark at the caret's bar, printed in bold in a box at the barline over the top staff, its letter from its place among
 the song's marks, so taking one off reletters the rest. A tap on a printed mark opens Text. Saved as `Reh` in the
 chart; MusicXML writes and reads `<rehearsal enclosure="square">`, a mark of one to three capitals being a rehearsal
@@ -1136,8 +1136,6 @@ wavy lines follow them (Lines, below).
 
 | Research item                                                                                                    | Why not                                                 | The ruling                                                                                                                                                          |
 | ---------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A–G type the pitch; ⇧A–G add a chord tone; single-letter commands S, T, P, J, L, Q (Flat §3.2; Dorico P9)        | Letters play the piano                                  | `CLAUDE.md`: "A letter alone is the piano's."                                                                                                                       |
-| Notes A–G only while a note-input caret is on (Dorico's context model, `PIANO_TRAINER_VS_DORICO.md` R2)          | Same                                                    | as above                                                                                                                                                            |
 | Hide every key that cannot act (ADR 0114's R32-B, MuseScore)                                                     | Overruled                                               | Score editor, loop round 31: "the tools stay in place, greyed, as Flat's … replaces R32-B's 'only the tools that act on what is chosen are drawn'"                  |
 | A separate Tempo category between Dynamics and Measure (Flat's current `tempo` preset, §1.4)                     | The owner placed it                                     | Score editor, 2026-11-05: "Time signature as Flat's tiles with Customize; Key signature and Clef bare tables; Tempo in Measure."                                    |
 | Time signature, key or clef also set in the gear or a New-song-style dialog (Flat's Fine-tune, Dorico's dialogs) | One home                                                | Score editor, 2026-11-05: "we can at the same time edit the time signature from the settings and from the palette which is strange … set in the palette's category" |
@@ -1249,24 +1247,21 @@ treble, bass and alto. One Undo each. Its words: "Type a clef".
 
 ### Repeats typed, as Dorico's Repeats popover (built 2026-12-11)
 
-`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Repeats popover (Dorico's ⇧R; here ⇧⌥R, since ⇧R repeats the
-selection), or its key "D.C.…" under the Repeats keys: `1` to `4` an ending, `D.C.`, `D.C. al Fine`, `D.C. al
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Repeats popover (Dorico's ⇧R), or its key "D.C.…" under the Repeats keys: `1` to `4` an ending, `D.C.`, `D.C. al Fine`, `D.C. al
 Coda`, `D.S.` and its two, `segno`, `coda`, `to coda`, `fine`, and `%1`, `%2`, `%4` a bar repeat, each written
 as the Repeats keys write it, one Undo. Dots, spaces and case are ignored. Its words: "Type a repeat, ending or
 jump".
 
 ### Ornaments typed, as Dorico's Ornaments popover (built 2026-12-11)
 
-`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Ornaments popover (Dorico's ⇧O; here ⇧⌥O, since ⇧O is the
-app's All notes off), or its key "tr…" in Ornaments: `tr`, `trill line`, `mordent`, `invmordent`, `turn`,
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Ornaments popover (Dorico's ⇧O), or its key "tr…" in Ornaments: `tr`, `trill line`, `mordent`, `invmordent`, `turn`,
 `invturn`, `arp`, `arpup`, `arpdown`, `gliss`, the jazz `scoop`, `plop`, `doit`, `fall`, `buzz`, and `/` to `/////`
 a tremolo of that many strokes, each written as the Ornaments keys write it, one Undo. Its words: "Type an
 ornament".
 
 ### Playing techniques typed, as Dorico's Playing techniques popover (built 2026-12-11)
 
-`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Playing techniques popover (Dorico's ⇧P; here ⇧⌥P, since ⇧P
-writes a pedal), or its key "ped…" in Techniques: any expression by its printed words or its name (`legato`,
+`dorico/score-editing/EDITING_BY_OBJECT.md` §1, the Playing techniques popover (Dorico's ⇧P; the pedal's own key is ⇧⌥P), or its key "ped…" in Techniques: any expression by its printed words or its name (`legato`,
 `una corda`, `m.d.`, `loco`, `dolce`…), `ped` or `pedal`, `*` the pedal's release, `ped change`, and `upbow`,
 `downbow`, `+` stopped, `o` open; each written as its key writes it, one Undo. Dots, spaces and case are
 ignored. Its words: "Type a technique or pedal".
@@ -1274,7 +1269,7 @@ ignored. Its words: "Type a technique or pedal".
 ### Rehearsal mark on ⇧A, as Dorico's (built 2026-12-11)
 
 `dorico/score-editing/EDITING_BY_OBJECT.md` §1: Dorico adds a rehearsal mark at the caret with ⇧A. Here ⇧A does
-it beside ⌥M, both in the shortcuts list on one row; the letter follows the marks before it.
+it; the letter follows the marks before it.
 
 ### Paste articulations, as Dorico's Paste Special (built 2026-12-11)
 
@@ -1387,7 +1382,7 @@ Its words: "Snap pitches to the key".
 ### Input on both staves, from Dorico's caret over several staves (built 2026-12-11)
 
 `dorico/score-editing/NOTE_INPUT.md` N1.6: Dorico stretches the caret over staves and splits a played chord across
-them. Here Input on both staves (⇧⌥B, or its key in the Notes toolbox; Dorico's ⇧↑↓ move pitch here) sends each
+them. Here Input on both staves (⇧↑ or ⇧↓, Dorico's, or its key in the Notes toolbox) sends each
 played key to the upper staff from middle C up and the lower below it; keys struck together land at one place on
 both staves as one Undo, and the caret moves on once. The caret line adds "Both staves, split at middle C". Editor
 state only, not saved. Voice colours wait: they need a saved View setting.
@@ -1617,7 +1612,7 @@ folds Dorico's V and ⇧V into one, going to the next voice up to one past the l
 back to voice 1. A learner who never fills voice 2 still has the old toggle, 1 to 2 and back; voices 3 and 4 open
 only once the voice before them holds notes. Chosen over a 1–4 popover because the key stays one press, as it was,
 and needs no new surface. Pressed while in voice 2, 3 or 4; the caret line names it ("Upper staff · Voice 3",
-"Голос 3"). ⌥⇧↑ ⌥⇧↓ step to the nearest voice above or below that has notes ("The voice above or below on the
+"Голос 3"). ⌘⇧⌥↑ ⌘⇧⌥↓ step to the nearest voice above or below that has notes ("The voice above or below on the
 staff"). Exchange voices swaps 1 with 2 and 3 with 4 in the chosen bars (Dorico's Swap Voice Contents on each up and
 down pair), offered where a voice other than 1 is written ("Choose bars with a voice 2, 3 or 4 on a piano staff.").
 Select's filter and Paste special reach Voice 3 and Voice 4.

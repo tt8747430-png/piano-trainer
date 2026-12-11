@@ -159,7 +159,17 @@ import { swapped } from './swap'
 import { overdubVoice, writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
 import { withRatio } from './ratios'
-import { NOTE_VALUES, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
+import {
+  cycledDots,
+  NOTE_VALUES,
+  toggledDot,
+  toggledTuplet,
+  withValue,
+  type ChosenValue,
+} from './values'
+import { letterKey } from './letter-pitch'
+
+type Keyed = Exclude<EditorAction, { readonly type: 'pitch' }>
 
 function rowAfterRemoving(next: Draft, layer: Layer, place: number): Layer {
   if (layer === 'chords' || isHandLayer(layer)) return layer
@@ -245,7 +255,7 @@ function accidentalEdit(
 function markNudged(
   state: EditorState,
   mark: MarkRef,
-  action: EditorAction,
+  action: Keyed,
   by: number | null,
 ): EditorState {
   if (!nudgeable(mark)) return noted({ ...state, mark: null }, action)
@@ -263,7 +273,7 @@ const ON_GRACE: ReadonlySet<EditorAction['type']> = new Set([
   'grace',
 ])
 
-function graceEdited(state: EditorState, action: EditorAction): EditorState | null {
+function graceEdited(state: EditorState, action: Keyed): EditorState | null {
   const { draft, layer } = state
   if (layer === 'chords') return null
   const where = chosenSpan(state)
@@ -319,11 +329,17 @@ function grown(before: EditorState, after: EditorState): EditorState {
 }
 
 export function reduce(state: EditorState, action: EditorAction): EditorState {
+  if (action.type === 'pitch') {
+    const key = letterKey(state, action.letter, action.toward)
+    return key === null
+      ? state
+      : reduce(state, { type: 'key', key, time: 0, together: Number.NEGATIVE_INFINITY })
+  }
   const next = reduceChosen(state, action)
   return next.growing && ENDS_GROWING.has(action.type) ? { ...next, growing: null } : next
 }
 
-function reduceChosen(state: EditorState, action: EditorAction): EditorState {
+function reduceChosen(state: EditorState, action: Keyed): EditorState {
   if (action.type === 'marksOnly') {
     if (state.layer === 'chords') return state
     const span = state.selection ? selectionSpan(state.selection) : { from: 0, to: Infinity }
@@ -537,7 +553,7 @@ function markCopied(
       })
 }
 
-function noted(state: EditorState, action: EditorAction): EditorState {
+function noted(state: EditorState, action: Keyed): EditorState {
   if (!state.grace) return voiced(state, action)
   if (action.type === 'deselect') return { ...state, grace: false }
   const onGrace = graceEdited(state, action)
@@ -548,12 +564,12 @@ function noted(state: EditorState, action: EditorAction): EditorState {
   return next.grace && !kept ? { ...next, grace: false } : next
 }
 
-const voiced = (state: EditorState, action: EditorAction): EditorState =>
+const voiced = (state: EditorState, action: Keyed): EditorState =>
   editsAVoice(action)
     ? editedInVoice(state, (alone) => reduced(alone, action))
     : reduced(state, action)
 
-function reduced(state: EditorState, action: EditorAction): EditorState {
+function reduced(state: EditorState, action: Keyed): EditorState {
   const { draft, layer, caret } = state
   switch (action.type) {
     case 'layer':
@@ -578,6 +594,11 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
         ? state
         : valueChosen(state, withValue(shown, next, draft.meter), action.joins ?? false)
     }
+    case 'cycleDots': {
+      const shown = shownValue(state) ?? state.value
+      const value = cycledDots(shown, draft.meter)
+      return value === shown ? state : valueChosen(state, value)
+    }
     case 'dot':
     case 'tuplet': {
       const shown = shownValue(state) ?? state.value
@@ -600,8 +621,15 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return { ...state, bothStaves: !state.bothStaves }
     case 'lockCaret':
       return { ...state, caretLocked: !state.caretLocked }
-    case 'mode':
-      return { ...state, mode: action.mode ?? nextMode(state.mode), struck: null }
+    case 'mode': {
+      const mode =
+        action.mode === undefined
+          ? nextMode(state.mode)
+          : action.toggles && state.mode === action.mode
+            ? 'replace'
+            : action.mode
+      return { ...state, mode, struck: null }
+    }
     case 'voice':
       return isHandLayer(layer)
         ? { ...state, voice: nextVoice(draft.hands[layer], state.voice), struck: null }
@@ -661,8 +689,10 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return state.selection === null && state.chordNote === null
         ? state
         : { ...state, selection: null, chordNote: null }
-    case 'chordNote':
-      return chordNoteStep(state, action.direction)
+    case 'chordNote': {
+      const walked = chordNoteStep(state, action.direction)
+      return action.onward && walked === state ? staffStep(state, action.direction) : walked
+    }
     case 'staff':
       return staffStep(state, action.direction)
     case 'voiceStep':

@@ -33,6 +33,7 @@ import {
 import type { EditSearch } from '../model/edit-search'
 import { fieldOf } from '../model/fields'
 import { toolCaps, type Tool } from '../model/shortcuts'
+import { useEditorKeys } from '../model/use-editor-keys'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
 type Point = { readonly x: number; readonly y: number }
@@ -114,7 +115,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const caps = modifierCaps(mac)
   const recording = takes.stage !== 'idle'
   const keys = (...parts: readonly string[]) => parts.join(mac ? '' : '+')
-  const toolKeys = (tool: Tool) => keys(...toolCaps(tool, mac))
+  const editorKeys = useEditorKeys()
+  const toolKeys = (tool: Tool) => keys(...toolCaps(tool, editorKeys))
   const anchor = {
     getBoundingClientRect: () => DOMRect.fromRect({ x: at.x, y: at.y, width: 0, height: 0 }),
   }
@@ -263,13 +265,25 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 {sub(t('scoreMenu.notes'), [
-                  item(t('up'), act({ type: 'shift', semitones: 1 }), keys(caps.shift, '↑')),
-                  item(t('down'), act({ type: 'shift', semitones: -1 }), keys(caps.shift, '↓')),
-                  item(t('octaveUp'), act({ type: 'shift', semitones: 12 }), keys(caps.mod, '↑')),
+                  item(
+                    t('up'),
+                    act({ type: 'shift', semitones: 1 }),
+                    keys(caps.alt, caps.shift, '↑'),
+                  ),
+                  item(
+                    t('down'),
+                    act({ type: 'shift', semitones: -1 }),
+                    keys(caps.alt, caps.shift, '↓'),
+                  ),
+                  item(
+                    t('octaveUp'),
+                    act({ type: 'shift', semitones: 12 }),
+                    keys(caps.mod, caps.alt, '↑'),
+                  ),
                   item(
                     t('octaveDown'),
                     act({ type: 'shift', semitones: -12 }),
-                    keys(caps.mod, '↓'),
+                    keys(caps.mod, caps.alt, '↓'),
                   ),
                   item(t('shortcuts.tie'), act({ type: 'tie' }), toolKeys('tie')),
                   item(t('suppressPlayback'), act({ type: 'flag', flag: 'mute' })),

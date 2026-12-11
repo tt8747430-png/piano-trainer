@@ -126,7 +126,7 @@ it; the page fits the freed width; the width grip hides; the same button, now Do
 - **Research.** Flat's play tooltip names its keys ("Play or stop ({{playShortcut}})…", `FLAT_PLAYER_AND_PIANO.md`
   §1.1); the owner: "Shortcuts in every tooltip" (Score editor, "Notation we have").
 - **Change.** Through `useKeyTip`: "Undo (⌘Z)", "Redo (⇧⌘Z)", "Delete (⌫)", "Play from here (Space)", "Diatonic step
-  up (↑)", "Semitone up (⇧↑)", "Octave up (⌘↑)" and their downs; Ctrl on Windows and Linux, as `modifierCaps` prints.
+  up (⌥↑)", "Semitone up (⇧⌥↑)", "Octave up (⌘⌥↑)" and their downs; Ctrl on Windows and Linux, as `modifierCaps` prints.
 
 ### One scroller on the Player and the editor (built 2026-12-10)
 

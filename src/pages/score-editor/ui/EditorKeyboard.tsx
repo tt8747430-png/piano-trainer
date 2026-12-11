@@ -6,6 +6,7 @@ import { LiveKeyboard, useFoldKeys } from '@/features/live-keyboard'
 import { cn } from '@/shared/lib'
 import { midi, rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { useEditorKeys } from '../model/use-editor-keys'
 
 const MIDDLE: KeyRange = { from: midi(48), to: midi(72) }
 
@@ -39,6 +40,7 @@ export function EditorKeyboard({
   const inView = useMemo(() => rangeOf([...here, ...hands]) ?? MIDDLE, [here, hands])
   const selected = useMemo(() => new Set(here), [here])
   const { folded } = useFoldKeys()
+  const { letters } = useEditorKeys()
   if (folded || stepAside) return null
   return (
     <div
@@ -61,6 +63,7 @@ export function EditorKeyboard({
         selected={selected}
         onKeyPress={actions.play}
         spacePedal={false}
+        typable={letters === 'piano'}
         height={height}
       />
     </div>

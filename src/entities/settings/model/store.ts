@@ -31,6 +31,7 @@ import {
   DEFAULT_SCORE_VIEW,
   DEFAULT_PRACTICE,
   EDITOR_START_MODES,
+  EDITOR_LETTERS,
   DEFAULT_RECORDER,
   RECORDER_COUNT_INS,
   DEFAULT_SIDEBAR,
@@ -127,6 +128,7 @@ export function createSettingsStore({
         paletteCategory: null,
         paletteNames: false,
         editorMode: 'replace',
+        editorLetters: 'dorico',
         midi: DEFAULT_MIDI,
         chordFinder: DEFAULT_CHORD_FINDER,
         scoreView: DEFAULT_SCORE_VIEW,
@@ -258,6 +260,7 @@ function recorderSettings(value: unknown): RecorderSettings {
 }
 
 const isStartMode = isOneOf(EDITOR_START_MODES)
+const isEditorLetters = isOneOf(EDITOR_LETTERS)
 const isChordWindow = isOneOf(CHORD_WINDOWS)
 const isEspressivo = isOneOf(ESPRESSIVO_LEVELS)
 const isRubato = isOneOf(RUBATO_LEVELS)
@@ -506,6 +509,9 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     paletteNames:
       typeof saved.paletteNames === 'boolean' ? saved.paletteNames : current.paletteNames,
     editorMode: isStartMode(saved.editorMode) ? saved.editorMode : current.editorMode,
+    editorLetters: isEditorLetters(saved.editorLetters)
+      ? saved.editorLetters
+      : current.editorLetters,
     midi: midiSettings(saved.midi),
     chordFinder: chordFinderSettings(saved.chordFinder),
     scoreView: scoreViewSettings(saved.scoreView),

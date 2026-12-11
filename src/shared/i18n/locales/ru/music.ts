@@ -279,6 +279,7 @@ export const music: LocaleResources['music'] = {
       hearFixed: 'Постоянная громкость',
     },
     lastStaff: 'Последний видимый нотоносец остаётся',
+    letters: { label: 'Буквенные клавиши', dorico: 'Как в Dorico', piano: 'Фортепиано' },
   },
   patternShelf: { favourites: 'Избранное', own: 'Ваши фактуры', hidden: 'Скрытые' },
   patternPart: { styles: 'Ритмические стили', yours: 'Мои' },

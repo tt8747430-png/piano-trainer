@@ -1,6 +1,7 @@
 import type { Locale } from '@/shared/i18n/locale'
 import type {
   EditorStartMode,
+  EditorLetters,
   ChordFinderSettings,
   ProgressionsSettings,
   IntervalSettings,
@@ -36,6 +37,7 @@ export const selectPaletteRecent = (state: SettingsState): readonly string[] => 
 export const selectPaletteNames = (state: SettingsState): boolean => state.paletteNames
 export const selectPaletteCategory = (state: SettingsState): string | null => state.paletteCategory
 export const selectEditorMode = (state: SettingsState): EditorStartMode => state.editorMode
+export const selectEditorLetters = (state: SettingsState): EditorLetters => state.editorLetters
 export const selectMidi = (state: SettingsState): MidiSettings => state.midi
 export const selectSectionFolded =
   (id: string) =>

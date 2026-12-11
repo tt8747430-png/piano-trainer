@@ -18,6 +18,7 @@ const PAGE_PATHS: Readonly<Record<SettingsPageId, readonly string[]>> = {
     'pages/score-editor/ui/EditorPalette.tsx',
     'features/record-take/ui/',
     'pages/songs/ui/RecordSheet.tsx',
+    'widgets/score-view-menu/ui/LetterKeys.tsx',
   ],
   player: [
     'pages/player/',
@@ -56,6 +57,7 @@ const COMMANDS: Readonly<Record<string, readonly (keyof typeof SETTING_HOMES)[]>
   setPlayback: ['playback.countdown'],
   setAutoNext: ['trainer.autoNext'],
   setKeyboard: ['keyboard.namedKeys', 'keyboard.typing'],
+  setEditorLetters: ['editorLetters'],
   setRecorderClick: ['recorder.click'],
   setRecorderTune: ['recorder.tune'],
   setRecorderCountIn: ['recorder.countIn'],

@@ -28,7 +28,7 @@ describe('a lesson’s example of notes on its own score (round 27)', () => {
       contentEditing: content,
     })
     await screen.findByRole('region', { name: 'Score' }, { timeout: 10_000 })
-    await user.keyboard('8')
+    await user.keyboard(',')
     await user.click(screen.getByRole('button', { name: 'Done' }))
     await waitFor(() => expect(router.state.location.pathname).toBe(`/lessons/${LESSON.id}/edit`))
     const draft = await content.draft('lesson', LESSON.id)

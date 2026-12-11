@@ -6,7 +6,7 @@ import { say } from '@/shared/ui'
 
 const PEDALS: readonly PedalKind[] = ['sustain', 'soft', 'sostenuto']
 
-export const ALL_NOTES_OFF_KEYS = { code: 'KeyO', shift: true } as const
+export const ALL_NOTES_OFF_KEYS = { code: 'KeyO', shift: true, alt: true } as const
 
 export function useAllNotesOff(stop: () => void): () => void {
   const { t } = useTranslation('player')
