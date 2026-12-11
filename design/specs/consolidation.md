@@ -321,6 +321,12 @@ the hairline and layout utilities, then the canvas reading the token file. A lin
 ## Order
 
 0. **Tokens (Part D)**, before the kit merges, so each merged component is written on the tokens.
+   Done 2026-12-11, each to the same pixels: 13 and 15 as `text-footnote`/`text-subhead`; motion as `duration-0`,
+   `duration-quick` (150) and `duration-move` (250); `rounded-full` and shadcn's radii as `pill`/`control`; the
+   app-wide layers `z-dock`, `z-bar`, `z-layer`, `z-toast`; `leading-natural` (also as `/natural`); the border hairline
+   as `line-t`, `-b`, `-s`, `-e`, `-in`, `-out`; the editor's ink shadows and the loupe on the elevation utilities;
+   named sizes where a line height sits beside them. Left, as they change what is seen and go through the canvas:
+   `thumb`, `mark`, `tile`, `menu` onto the four radii; three elevation levels; the off-scale sizes (18, 19, 36, 40, 56) and a size set alone; breakpoints and icon sizes; local z values (`z-[19]` in `EditActs`); the lint rule.
 1. **The kit (Part C)**, family by family: `Row` and `Group`, then `Choice` and `Picker`, then `Sheet` and `Menu`,
    then `Button` and `Field`, then the rest. Each family is one change through the canvas.
 2. **Scores (A1):** one `SECTION_KINDS`; progressions and chord sheets into `PieceMusic`; the compact notation only for
