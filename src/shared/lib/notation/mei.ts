@@ -1112,7 +1112,12 @@ class Writer {
       )
     if (marks.text)
       controls.push(
-        `<dir ${own('text')}${typed(marks.textErase && 'erase', marks.markSize && `size-${marks.markSize}`)} staff="${marks.textSystem ? 1 : n}" ${ref} place="${marks.textBelow ? 'below' : 'above'}">${boxed(styled(marks.text.split('\n').map(escape).join('<lb/>'), marks), marks.textBox)}</dir>`,
+        `<dir ${own('text')}${typed(
+          marks.textErase && 'erase',
+          marks.textUnderline && 'underline',
+          marks.textStrike && 'strike',
+          marks.markSize && `size-${marks.markSize}`,
+        )} staff="${marks.textSystem ? 1 : n}" ${ref} place="${marks.textBelow ? 'below' : 'above'}">${boxed(styled(marks.text.split('\n').map(escape).join('<lb/>'), marks), marks.textBox)}</dir>`,
       )
     const upper = marks.trillAccidental ? ` accidupper="${TRILL_ACCID[marks.trillAccidental]}"` : ''
     const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}${upper}`)

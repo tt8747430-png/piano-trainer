@@ -969,6 +969,8 @@ class PartWriter {
               ...(marks.textBox ? { enclosure: 'rectangle' } : {}),
               ...(marks.textBold ? { 'font-weight': 'bold' } : {}),
               ...(marks.textItalic ? { 'font-style': 'italic' } : {}),
+              ...(marks.textUnderline ? { underline: 1 } : {}),
+              ...(marks.textStrike ? { 'line-through': 1 } : {}),
             },
             escapeText(marks.text),
           ),

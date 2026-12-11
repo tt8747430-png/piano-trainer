@@ -501,3 +501,11 @@ next note, a tilde skips a note), from the verse's first sung note. Save lays it
 `TEXT_AND_CHORD_SYMBOLS.md` §A2.1: Dorico's Return starts a new line in a text item. Here Shift+Return does, since
 Return writes the text and moves on as every typed field does; the text field is a one-row textarea that grows to
 eight lines. MEI writes each line break as `<lb/>`; the saved word keeps it encoded.
+
+### Underlined and struck-through text (built 2026-12-11)
+
+`TEXT_AND_CHORD_SYMBOLS.md` §A2.2: Underline and Strikethrough join Bold, Italic, Erase background and Below the
+staff as whole-text styles (Text keys and the Text menu; saved `tunder`, `tstrike`; MusicXML `underline` and
+`line-through`, both ways). Verovio drops `rend="underline"`, so MEI gives the dir an `underline`/`strike` type and
+`score.css` draws the lines. Super- and subscript set a run of letters, and wait with character styles. The Below
+the staff key now reads "A↓", leaving the underlined face to Underline.

@@ -311,7 +311,9 @@ const TEXT_STYLE_KEYS = {
   textBold: { label: 'words.bold', sign: 'B', face: 'font-bold' },
   textItalic: { label: 'words.italic', sign: 'I', face: 'italic' },
   textErase: { label: 'words.erase', sign: 'A', face: 'rounded-mark bg-muted px-1 italic' },
-  textBelow: { label: 'words.below', sign: 'A', face: 'underline decoration-2 underline-offset-4' },
+  textUnderline: { label: 'words.underline', sign: 'U', face: 'underline underline-offset-2' },
+  textStrike: { label: 'words.strike', sign: 'S', face: 'line-through' },
+  textBelow: { label: 'words.below', sign: 'A↓', face: '' },
 } as const
 
 function TextStyleKey({ style }: { style: TextStyle }) {
@@ -374,6 +376,8 @@ export function TextKeys() {
       <TextBoxKey />
       <TextStyleKey style="textBold" />
       <TextStyleKey style="textItalic" />
+      <TextStyleKey style="textUnderline" />
+      <TextStyleKey style="textStrike" />
       <TextStyleKey style="textErase" />
       <TextStyleKey style="textBelow" />
       <SystemTextKey />

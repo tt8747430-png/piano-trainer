@@ -339,6 +339,8 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'titalic') read = once('textItalic', true)
     else if (word === 'terase') read = once('textErase', true)
     else if (word === 'tbelow') read = once('textBelow', true)
+    else if (word === 'tunder') read = once('textUnderline', true)
+    else if (word === 'tstrike') read = once('textStrike', true)
     else if (word === 'systext') read = once('textSystem', true)
     else if (word === 'rslash') read = once('slash', 'rhythm')
     else if (word === 'lvtie') read = once('laissezVibrer', true)
@@ -499,6 +501,8 @@ export function writeMarks(marks: NoteMarks): string {
     marks.textItalic && 'titalic',
     marks.textErase && 'terase',
     marks.textBelow && 'tbelow',
+    marks.textUnderline && 'tunder',
+    marks.textStrike && 'tstrike',
     marks.textSystem && 'systext',
     marks.figures && `${FIGURES}${encodeURIComponent(marks.figures)}`,
     marks.hidden && marks.hidden.length > 0 && `${HIDE}${marks.hidden.join('+')}`,

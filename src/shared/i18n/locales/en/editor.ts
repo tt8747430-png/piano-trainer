@@ -510,6 +510,8 @@ export const editor = {
     bold: 'Bold text',
     italic: 'Italic text',
     erase: 'Erase background',
+    underline: 'Underline',
+    strike: 'Strikethrough',
     below: 'Below the staff',
     system: 'System text',
     swingEighths: 'Swing eighths',

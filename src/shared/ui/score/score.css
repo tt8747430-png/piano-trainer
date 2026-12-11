@@ -122,6 +122,15 @@
 [data-translated~='6'] g.verse-6 text {
   font-style: italic;
 }
+[data-slot='score'] g.dir.underline text {
+  text-decoration: underline;
+}
+[data-slot='score'] g.dir.strike text {
+  text-decoration: line-through;
+}
+[data-slot='score'] g.dir.underline.strike text {
+  text-decoration: underline line-through;
+}
 [data-slot='score'] g.dir.erase text {
   paint-order: stroke;
   stroke: var(--card);

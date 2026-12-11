@@ -520,6 +520,8 @@ export const editor: LocaleResources['editor'] = {
     bold: 'Жирный текст',
     italic: 'Курсивный текст',
     erase: 'Стереть фон',
+    underline: 'Подчеркнуть',
+    strike: 'Зачеркнуть',
     below: 'Под нотоносцем',
     system: 'Текст системы',
     swingEighths: 'Свинг восьмыми',

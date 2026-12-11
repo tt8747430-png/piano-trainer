@@ -264,6 +264,8 @@ type Words = Pick<
   | 'textItalic'
   | 'textErase'
   | 'textBelow'
+  | 'textUnderline'
+  | 'textStrike'
   | 'textSystem'
   | 'figures'
 >
@@ -278,6 +280,8 @@ const WORD_FIELDS = [
   'textItalic',
   'textErase',
   'textBelow',
+  'textUnderline',
+  'textStrike',
   'textSystem',
   'figures',
 ] as const satisfies readonly (keyof Words)[]
@@ -335,6 +339,8 @@ export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: strin
           textItalic: undefined,
           textErase: undefined,
           textBelow: undefined,
+          textUnderline: undefined,
+          textStrike: undefined,
           textSystem: undefined,
         }
       : {
@@ -344,6 +350,8 @@ export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: strin
           textItalic: now?.textItalic,
           textErase: now?.textErase,
           textBelow: now?.textBelow,
+          textUnderline: now?.textUnderline,
+          textStrike: now?.textStrike,
           textSystem: now?.textSystem,
         },
   )
@@ -353,7 +361,8 @@ export const toggleTextBox = (draft: Draft, layer: NoteLayer, span: Where) =>
     now?.text ? { textBox: now.textBox ? undefined : true } : {},
   )
 
-export type TextStyle = 'textBold' | 'textItalic' | 'textErase' | 'textBelow'
+export type TextStyle =
+  'textBold' | 'textItalic' | 'textUnderline' | 'textStrike' | 'textErase' | 'textBelow'
 
 export const toggleTextStyle = (draft: Draft, layer: NoteLayer, span: Where, style: TextStyle) =>
   wordsOnFirst(draft, layer, span, (now) =>

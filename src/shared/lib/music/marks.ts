@@ -483,6 +483,8 @@ export interface NoteMarks {
   readonly textItalic?: true
   readonly textErase?: true
   readonly textBelow?: true
+  readonly textUnderline?: true
+  readonly textStrike?: true
   readonly textSystem?: true
   readonly step?: string
   readonly stem?: StemSide
