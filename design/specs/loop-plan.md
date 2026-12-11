@@ -26,7 +26,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
 - Item: score editor review loop, pass 3 (in the cloud): 5 reviewers running
-- Reached: Multi-staff selection done; KeepBars and AllSongsShelf printed bar numbers next
+- Reached: Pass 2 leftovers done; research next (piano-data/research, INDEX.md first)
 
 ## The owner's asks, verbatim (open)
 
@@ -124,6 +124,18 @@ after every compaction, so the plan is read from the file, never from a summary.
   board; first, before the app port)
 
 ## Queue (open)
+
+- [ ] Research folder, what is still unbuilt (swept 2026-12-11 against `src/`; Search already runs every shortcut).
+      Small first: (a) stuck-note protection, notes held past a limit let go with a banner (`tiny-instrument` :26);
+      (b) a take's wrong notes filtered by least velocity and length (`sibelius` comparison :12); (c) a scale finder
+      beside the Chord finder (`suggester-2` :26); (d) quiz distractors, same root other quality, then same quality
+      near root, never two with the same notes (`piano-companion` :64); (e) timing Easy · Normal · Strict, windows in
+      ms (`scale-runner` :30); (f) a daily goal in minutes the streak counts (`tiny-instrument` :10); (g) a take's
+      pedal to pedal marks on save (`sibelius` :13). Then: latency calibration by taps (`scale-runner` :36), weakness
+      across sessions with "Work on" (:46), a voicing library (:63), rhythm by taps (`metronaut` :13), a pasted chord
+      chart imported (`tiny-instrument` :29), app-wide text size and motion (:34), jam mode (`scale-runner` :24),
+      mode guides (:61), microphone input for Wait mode (`metronaut` :24), falling notes (`tiny-instrument` :22);
+      reminders and a chord of the day only against `PRODUCT.md` 6.
 
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.

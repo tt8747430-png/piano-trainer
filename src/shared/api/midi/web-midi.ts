@@ -22,7 +22,10 @@ const midiPermission = async (): Promise<PermissionState> =>
 interface Holding {
   readonly keys: Set<Midi>
   readonly pedals: Set<PedalKind>
+  readonly timers: Map<Midi, ReturnType<typeof setTimeout>>
 }
+
+const STUCK_AFTER_MS = 60_000
 
 const nameOf = (port: MIDIPort) => (port.name || port.id).slice(0, DEVICE_NAME_MAX)
 
@@ -64,7 +67,11 @@ export function createWebMidi(
   const held = new Map<string, Holding>()
 
   const listenTo = (input: MIDIInput) => {
-    const holding = held.get(input.id) ?? { keys: new Set<Midi>(), pedals: new Set<PedalKind>() }
+    const holding = held.get(input.id) ?? {
+      keys: new Set<Midi>(),
+      pedals: new Set<PedalKind>(),
+      timers: new Map<Midi, ReturnType<typeof setTimeout>>(),
+    }
     held.set(input.id, holding)
     input.onmidimessage = (event) => {
       const message = event.data
@@ -98,6 +105,8 @@ export function createWebMidi(
         return
       }
       if (message.kind === 'all-off') {
+        for (const timer of holding.timers.values()) clearTimeout(timer)
+        holding.timers.clear()
         for (const key of holding.keys)
           notes.emit({ midi: key, on: false, velocity: 0, time: message.time })
         holding.keys.clear()
@@ -108,8 +117,19 @@ export function createWebMidi(
       if (note.on && choice.suspend && document.hidden) return
       if (note.on && note.velocity < (choice.softest ?? 0)) return
       const key = note.midi
-      if (note.on) holding.keys.add(key)
-      else if (!holding.keys.delete(key)) return
+      clearTimeout(holding.timers.get(key))
+      holding.timers.delete(key)
+      if (note.on) {
+        holding.keys.add(key)
+        holding.timers.set(
+          key,
+          setTimeout(() => {
+            holding.timers.delete(key)
+            if (holding.keys.delete(key))
+              notes.emit({ midi: key, on: false, velocity: 0, time: performance.now() })
+          }, STUCK_AFTER_MS),
+        )
+      } else if (!holding.keys.delete(key)) return
       notes.emit({ ...note, midi: key })
     }
   }
@@ -118,6 +138,7 @@ export function createWebMidi(
     const holding = held.get(id)
     if (!holding) return
     held.delete(id)
+    for (const timer of holding.timers.values()) clearTimeout(timer)
     const time = performance.now()
     for (const key of holding.keys) notes.emit({ midi: key, on: false, velocity: 0, time })
     for (const pedal of holding.pedals) pedals.emit({ pedal, down: false, time })
