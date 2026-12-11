@@ -8,6 +8,7 @@ import { SHORTEST_PRESS_MS } from '@/shared/lib'
 import { midi } from '@/shared/lib/music'
 import { menuOptions, pickIn, pickerValue } from '@/shared/test/pickers'
 import { stubResizeObserver } from '@/shared/test/resize'
+import { spokenName } from '@/shared/test/spoken-name'
 
 type User = ReturnType<typeof userEvent.setup>
 
@@ -97,9 +98,12 @@ describe('Practice → Chords', () => {
     const user = userEvent.setup()
     await renderApp('/practice/chords')
     await named('Cmaj7')
-    expect(play().map((button) => button.getAttribute('aria-label') ?? button.textContent)).toEqual(
-      ['Voicing: Close position', 'Play chord', 'Play as', 'Hands: Right hand'],
-    )
+    expect(play().map(spokenName)).toEqual([
+      'Voicing: Close position',
+      'Play chord',
+      'Play as',
+      'Hands: Right hand',
+    ])
     await user.click(screen.getByRole('button', { name: 'Play as' }))
     expect(
       (await screen.findAllByRole('menuitemcheckbox')).map((each) => each.textContent),

@@ -51,13 +51,19 @@ export function FloatingPiece({
   return (
     <Button
       variant="ghost"
-      aria-label={label}
       title={label}
       className={cn(PIECE, round && ROUND, className)}
       {...props}
     >
-      <span className="flex h-5.5 items-center">{children}</span>
-      {caption ? <span className={CAPTION}>{caption}</span> : null}
+      <span aria-hidden className="flex h-5.5 items-center">
+        {children}
+      </span>
+      {caption ? (
+        <span aria-hidden className={CAPTION}>
+          {caption}
+        </span>
+      ) : null}
+      <span className="sr-only">{label}</span>
     </Button>
   )
 }
@@ -76,15 +82,14 @@ export function FloatingPieceLink({
   children: ReactNode
 }) {
   return (
-    <ButtonLink
-      variant="ghost"
-      aria-label={label}
-      title={label}
-      className={cn(PIECE, round && ROUND)}
-      render={render}
-    >
-      <span className="flex h-5.5 items-center">{children}</span>
-      <span className={CAPTION}>{caption}</span>
+    <ButtonLink variant="ghost" title={label} className={cn(PIECE, round && ROUND)} render={render}>
+      <span aria-hidden className="flex h-5.5 items-center">
+        {children}
+      </span>
+      <span aria-hidden className={CAPTION}>
+        {caption}
+      </span>
+      <span className="sr-only">{label}</span>
     </ButtonLink>
   )
 }

@@ -24,6 +24,7 @@ import { createMemoryStorage, LANDSCAPE_PHONE } from '@/shared/lib'
 import { midi, note } from '@/shared/lib/music'
 import { notate, scoreToMei } from '@/shared/lib/notation'
 import { arrangeDraft } from '../model/arrange-draft'
+import { spokenName } from '@/shared/test/spoken-name'
 
 const SONG = {
   id: 'my-1',
@@ -118,13 +119,7 @@ const shownText = (control: Element) => {
   return seen.textContent?.trim() ?? ''
 }
 
-const spokenOf = (control: HTMLElement) =>
-  [...control.childNodes]
-    .filter((node) => !(node instanceof Element && node.hasAttribute('aria-hidden')))
-    .map((node) => node.textContent)
-    .join('')
-
-const tabsIn = (strip: HTMLElement) => within(strip).getAllByRole('tab').map(spokenOf)
+const tabsIn = (strip: HTMLElement) => within(strip).getAllByRole('tab').map(spokenName)
 
 const typeInPlace = (field: HTMLElement, text: string) => {
   const typed = field.firstChild
@@ -242,7 +237,7 @@ describe('the score editor', () => {
       'aria-pressed',
       'false',
     )
-    expect(within(kinds).getAllByRole('tab').map(spokenOf)).toEqual([
+    expect(within(kinds).getAllByRole('tab').map(spokenName)).toEqual([
       'Note',
       'Accidentals and pitch',
       'Articulations',

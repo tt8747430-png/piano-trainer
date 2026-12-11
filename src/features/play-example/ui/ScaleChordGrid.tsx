@@ -30,7 +30,6 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
                 key={id}
                 type="button"
                 aria-pressed={playing}
-                aria-label={`${symbol} ${placed.numeral}`}
                 onClick={() => playback.toggle(id, () => chordSounds(keys, { arpeggio: false }))}
                 className={cn(
                   'card flex flex-col items-center gap-2 p-3 transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted/50',
@@ -38,7 +37,7 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
                 )}
               >
                 <MiniKeys keys={keys} sounding={playing} className="sm:w-full" />
-                <span className="flex flex-col items-center">
+                <span aria-hidden className="flex flex-col items-center">
                   <span className="text-base font-bold">
                     <LeadSymbol text={symbol} />
                   </span>
@@ -46,6 +45,7 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
                     {placed.numeral}
                   </span>
                 </span>
+                <span className="sr-only">{`${symbol} ${placed.numeral}`}</span>
               </button>
             )
           })}

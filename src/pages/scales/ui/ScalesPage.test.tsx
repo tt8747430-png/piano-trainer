@@ -6,6 +6,7 @@ import { untranslated } from '@/app/testing/untranslated'
 import type { Sound } from '@/shared/lib/schedule'
 import { menuOptions, pickIn, pickMenu, pickerValue } from '@/shared/test/pickers'
 import { stubResizeObserver } from '@/shared/test/resize'
+import { spokenName } from '@/shared/test/spoken-name'
 
 type User = ReturnType<typeof userEvent.setup>
 
@@ -111,11 +112,12 @@ describe('Practice → Scales and keys', () => {
   it('has one Play, in its floating bar beside the tempo and the hands', async () => {
     await renderApp('/practice/scales')
     const bar = await screen.findByRole('toolbar', { name: 'Transport' })
-    expect(
-      within(bar)
-        .getAllByRole('button')
-        .map((button) => button.getAttribute('aria-label') ?? button.textContent),
-    ).toEqual(['Tempo: 72 BPM', 'Play scale', 'How it plays', 'Hands: Both hands'])
+    expect(within(bar).getAllByRole('button').map(spokenName)).toEqual([
+      'Tempo: 72 BPM',
+      'Play scale',
+      'How it plays',
+      'Hands: Both hands',
+    ])
   })
 
   it('plays up and down, each key going down as it sounds', async () => {
@@ -249,16 +251,10 @@ describe('Practice → Scales and keys', () => {
     const user = userEvent.setup()
     const { audio } = await renderApp('/practice/scales')
     await named('C major')
-    const chords = within(section('Chords in C major')).getAllByRole('button')
-    expect(chords.map((chord) => chord.getAttribute('aria-label'))).toEqual([
-      'C I',
-      'Dm ii',
-      'Em iii',
-      'F IV',
-      'G V',
-      'Am vi',
-      'B° vii°',
-    ])
+    const chords = within(section('Chords in C major'))
+    expect(chords.getAllByRole('button')).toHaveLength(7)
+    for (const name of ['C I', 'Dm ii', 'Em iii', 'F IV', 'G V', 'Am vi', 'B° vii°'])
+      expect(chords.getByRole('button', { name })).toBeInTheDocument()
     const dm = screen.getByRole('button', { name: 'Dm ii' })
     await user.click(dm)
     expect(dm).toHaveAttribute('aria-pressed', 'true')

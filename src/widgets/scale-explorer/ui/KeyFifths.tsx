@@ -38,7 +38,6 @@ export function KeyFifths({ value, kind }: { value: Key; kind: ScaleKind }) {
           kind: key.minor && value.minor ? kind : keyScale(key),
         })}
         {...IN_PLACE}
-        aria-label={keyName(key)}
         aria-current={own ? 'true' : undefined}
         className={cn(
           'relative grid place-items-center font-display text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted/50 focus-visible:-outline-offset-3',
@@ -48,12 +47,16 @@ export function KeyFifths({ value, kind }: { value: Key; kind: ScaleKind }) {
           own && 'bg-primary/35 hover:bg-primary/35',
         )}
       >
-        {printedSymbol(keySymbol(key))}
+        <span aria-hidden>{printedSymbol(keySymbol(key))}</span>
         {size === 'major' && signatureMark(key) ? (
-          <span className="absolute top-1.5 right-2 font-sans text-xs leading-[normal] font-medium text-muted-foreground">
+          <span
+            aria-hidden
+            className="absolute top-1.5 right-2 font-sans text-xs leading-[normal] font-medium text-muted-foreground"
+          >
             {signatureMark(key)}
           </span>
         ) : null}
+        <span className="sr-only">{keyName(key)}</span>
       </Link>
     )
   }
