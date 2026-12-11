@@ -22,6 +22,7 @@ export {
   LabelShiftsShown,
   ChordsBetween,
   TempoLookShown,
+  TranslatedVerses,
   NO_LABEL_SHIFTS,
   TITLE_SHIFT,
 } from './label-shifts'

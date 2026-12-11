@@ -1,4 +1,5 @@
-import { ChevronDown, ChevronUp } from 'lucide-react'
+import { ChevronDown, ChevronUp, Languages } from 'lucide-react'
+import { fullLayout } from '@/entities/piece'
 import type { KeyboardEvent, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { sungAt, sungNear, syllableAt, verseCount } from '@/features/score-editor'
@@ -11,12 +12,14 @@ const MARKS = new Set(['-', '_'])
 
 function VerseStep({
   label,
-  disabled,
+  disabled = false,
+  pressed,
   onClick,
   children,
 }: {
   label: string
-  disabled: boolean
+  disabled?: boolean
+  pressed?: boolean
   onClick: () => void
   children: ReactNode
 }) {
@@ -25,6 +28,7 @@ function VerseStep({
       variant="ghost"
       size="icon"
       aria-label={label}
+      aria-pressed={pressed}
       title={label}
       disabled={disabled}
       onPointerDown={(event) => event.preventDefault()}
@@ -58,6 +62,18 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
     const next = sungNear(draft, caret, direction)
     if (next !== null) dispatch({ type: 'place', tick: next, layer })
   }
+  const translations = fullLayout(draft.layout).translations
+  const translated = translations.includes(verse + 1)
+  const translate = () =>
+    dispatch({
+      type: 'layout',
+      layout: {
+        ...draft.layout,
+        translations: translated
+          ? translations.filter((each) => each !== verse + 1)
+          : [...translations, verse + 1].sort((a, b) => a - b),
+      },
+    })
   const toVerse = (next: number) => {
     save()
     view.openField({ kind: 'lyrics', verse: Math.max(0, Math.min(next, count)) })
@@ -100,6 +116,9 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
             onClick={() => toVerse(verse + 1)}
           >
             <ChevronDown aria-hidden />
+          </VerseStep>
+          <VerseStep label={t('lyrics.translation')} pressed={translated} onClick={translate}>
+            <Languages aria-hidden />
           </VerseStep>
         </>
       }

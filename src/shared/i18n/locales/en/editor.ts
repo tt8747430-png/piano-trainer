@@ -522,6 +522,7 @@ export const editor = {
     field: 'Syllable',
     verse: 'Verse {{n}}',
     nextVerse: 'Next verse',
+    translation: 'Translation',
     previousVerse: 'Previous verse',
   },
   meaning: {

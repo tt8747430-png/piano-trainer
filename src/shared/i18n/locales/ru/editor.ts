@@ -532,6 +532,7 @@ export const editor: LocaleResources['editor'] = {
     field: 'Слог',
     verse: 'Куплет {{n}}',
     nextVerse: 'Следующий куплет',
+    translation: 'Перевод',
     previousVerse: 'Предыдущий куплет',
   },
   meaning: {

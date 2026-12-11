@@ -91,6 +91,7 @@ export type MeasureNumbers = (typeof MEASURE_NUMBERS)[number]
 export const PAGE_NUMBERS = ['fromSecond', 'none'] as const
 export const CHORD_PLACES = ['above', 'between'] as const
 export const TEMPO_LOOKS = ['mark', 'approx', 'words'] as const
+export const TRANSLATED_VERSES = { min: 1, max: 6 } as const
 export type TempoLook = (typeof TEMPO_LOOKS)[number]
 export type ChordPlace = (typeof CHORD_PLACES)[number]
 const CHORDS_BETWEEN_ROOM = 4
@@ -129,6 +130,7 @@ export interface PieceLayout {
   readonly chordPrint?: ChordPrint
   readonly chordPlace?: ChordPlace
   readonly tempoLook?: TempoLook
+  readonly translations?: readonly number[]
   readonly hideEmpty?: HideEmpty
   readonly font?: MusicFont
   readonly text?: TextStyle
@@ -164,6 +166,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   chordPrint: CHORD_PRINT,
   chordPlace: 'above',
   tempoLook: 'mark',
+  translations: [],
   hideEmpty: 'never',
   font: 'Bravura',
   text: TEXT_STYLE,
@@ -238,6 +241,18 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
   keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
   keep('tempoLook', oneOf(TEMPO_LOOKS, saved.tempoLook))
+  if (Array.isArray(saved.translations))
+    keep(
+      'translations',
+      [...new Set(saved.translations)]
+        .filter(
+          (verse): verse is number =>
+            Number.isInteger(verse) &&
+            verse >= TRANSLATED_VERSES.min &&
+            verse <= TRANSLATED_VERSES.max,
+        )
+        .sort((a, b) => a - b),
+    )
   if (isRecord(saved.chordPrint)) {
     const print = saved.chordPrint
     keep('chordPrint', {

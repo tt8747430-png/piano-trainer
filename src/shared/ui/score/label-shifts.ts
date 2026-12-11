@@ -7,6 +7,8 @@ export const LabelShiftsShown = createContext<LabelShifts>(NO_LABEL_SHIFTS)
 
 export const ChordsBetween = createContext(false)
 
+export const TranslatedVerses = createContext<readonly number[]>([])
+
 export const TempoLookShown = createContext<'mark' | 'approx' | 'words'>('mark')
 
 export const TITLE_SHIFT = 'title'

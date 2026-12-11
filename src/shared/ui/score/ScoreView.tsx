@@ -15,6 +15,7 @@ import { NoteRangesShown } from './note-ranges'
 import { HiddenMarksShown, markHidden } from './hidden-marks'
 import { MusicFontShown, NotationStyleShown } from './notation-style'
 import { NoteSpelling } from '../note-spelling'
+import { TranslatedVerses } from './label-shifts'
 import './score.css'
 
 type Engraving =
@@ -84,6 +85,7 @@ export function ScoreView({
   const text = usePageText()
   const spell = useContext(NoteSpelling)
   const font = useContext(MusicFontShown)
+  const translated = useContext(TranslatedVerses)
 
   useEffect(() => {
     const element = host.current
@@ -227,6 +229,7 @@ export function ScoreView({
         data-slot="score"
         data-muted={muted}
         data-numbered={numbered || undefined}
+        data-translated={translated.length > 0 ? translated.join(' ') : undefined}
         aria-hidden
         style={text}
         className="pointer-events-none relative z-10"

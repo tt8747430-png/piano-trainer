@@ -66,6 +66,7 @@ export {
   PAGE_NUMBERS,
   CHORD_PLACES,
   TEMPO_LOOKS,
+  TRANSLATED_VERSES,
   type TempoLook,
   chordsBetween,
   staffGapOf,

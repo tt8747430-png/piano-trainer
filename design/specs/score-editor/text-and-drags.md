@@ -481,3 +481,10 @@ staff, a style toggle beside Bold, Italic and Erase background (menu and the Tex
 
 `ENGINE_FROM_BINARY.md` §5 Lyrics, `kLyricShowVerseNumber`: a song with more than one verse prints "1.", "2." before
 each verse's first syllable (MEI `<label>` in the `<verse>`); a song with one verse prints none.
+
+### A verse marked as a translation (built 2026-12-11)
+
+`ENGINE_FROM_BINARY.md` §5 Lyrics, `kLyricIsTranslation`: a lyric line that translates another prints in italics.
+The lyrics field's Translation button (beside the verse steps, pressed while the verse is one) adds the verse to the
+layout's `translations` (verse numbers 1–6). MEI types each verse `verse-N`; the score's host carries
+`data-translated`, and `score.css` sets those verses italic, on the editor, the Player and print.

@@ -104,6 +104,24 @@
 [data-slot='score'] g.size-200 {
   scale: 2;
 }
+[data-translated~='1'] g.verse-1 text {
+  font-style: italic;
+}
+[data-translated~='2'] g.verse-2 text {
+  font-style: italic;
+}
+[data-translated~='3'] g.verse-3 text {
+  font-style: italic;
+}
+[data-translated~='4'] g.verse-4 text {
+  font-style: italic;
+}
+[data-translated~='5'] g.verse-5 text {
+  font-style: italic;
+}
+[data-translated~='6'] g.verse-6 text {
+  font-style: italic;
+}
 [data-slot='score'] g.dir.erase text {
   paint-order: stroke;
   stroke: var(--card);

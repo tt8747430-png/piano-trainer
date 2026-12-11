@@ -8,6 +8,7 @@ import {
   LabelShiftsShown,
   ChordsBetween,
   TempoLookShown,
+  TranslatedVerses,
   NO_LABEL_SHIFTS,
 } from '@/shared/ui/score'
 import { useHeadings } from '@/widgets/score-sheet'
@@ -30,26 +31,28 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
             <LabelShiftsShown value={draft.layout?.labelShifts ?? NO_LABEL_SHIFTS}>
               <ChordsBetween value={fullLayout(draft.layout).chordPlace === 'between'}>
                 <TempoLookShown value={fullLayout(draft.layout).tempoLook}>
-                  <SongPrint
-                    view="sheet"
-                    title={meta.title}
-                    performance={performance}
-                    headings={headings}
-                    tempo={draft.tempo}
-                    sheet={{
-                      view: {
-                        chordNames: view.chordNames,
-                        lyrics: view.lyrics,
-                        hidden: view.hidden,
-                      },
-                      piano: !draft.leadSheet,
-                      staffNames,
-                      fingers: view.fingers,
-                      names: false,
-                      positions: false,
-                    }}
-                    onDone={onDone}
-                  />
+                  <TranslatedVerses value={fullLayout(draft.layout).translations}>
+                    <SongPrint
+                      view="sheet"
+                      title={meta.title}
+                      performance={performance}
+                      headings={headings}
+                      tempo={draft.tempo}
+                      sheet={{
+                        view: {
+                          chordNames: view.chordNames,
+                          lyrics: view.lyrics,
+                          hidden: view.hidden,
+                        },
+                        piano: !draft.leadSheet,
+                        staffNames,
+                        fingers: view.fingers,
+                        names: false,
+                        positions: false,
+                      }}
+                      onDone={onDone}
+                    />
+                  </TranslatedVerses>
                 </TempoLookShown>
               </ChordsBetween>
             </LabelShiftsShown>

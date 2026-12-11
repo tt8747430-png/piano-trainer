@@ -606,16 +606,20 @@ describe('the words (ADR 0097)', () => {
       [sung('grace', false, 1)],
     ])
     expect(mei).toContain(
-      '<verse xml:id="v-staff0-0-0" n="1"><syl wordpos="i" con="d">A</syl></verse>',
+      '<verse xml:id="v-staff0-0-0" n="1" type="verse-1"><syl wordpos="i" con="d">A</syl></verse>',
     )
     expect(mei).toContain(
-      '<verse xml:id="v-staff0-5040-0" n="1"><syl wordpos="m" con="d">ma</syl></verse>',
+      '<verse xml:id="v-staff0-5040-0" n="1" type="verse-1"><syl wordpos="m" con="d">ma</syl></verse>',
     )
     expect(mei).toContain(
-      '<verse xml:id="v-staff0-10080-0" n="1"><syl wordpos="t">zing</syl></verse>',
+      '<verse xml:id="v-staff0-10080-0" n="1" type="verse-1"><syl wordpos="t">zing</syl></verse>',
     )
-    expect(mei).toContain('<verse xml:id="v-staff0-15120-0" n="1"><syl con="u">grace</syl></verse>')
-    expect(mei).toMatch(/<note xml:id="n-staff0-0-0"[^>]*>\s*<verse xml:id="v-staff0-0-0" n="1">/)
+    expect(mei).toContain(
+      '<verse xml:id="v-staff0-15120-0" n="1" type="verse-1"><syl con="u">grace</syl></verse>',
+    )
+    expect(mei).toMatch(
+      /<note xml:id="n-staff0-0-0"[^>]*>\s*<verse xml:id="v-staff0-0-0" n="1" type="verse-1">/,
+    )
   })
 
   it('numbers the verses, skipping one that sings nothing on the note, and escapes the text', () => {
@@ -624,10 +628,10 @@ describe('the words (ADR 0097)', () => {
       [null, sung('zwei')],
     ])
     expect(mei).toContain(
-      '<verse xml:id="v-staff0-0-0" n="1"><label>1.</label><syl>one</syl></verse><verse xml:id="v-staff0-0-1" n="2"><label>2.</label><syl>&lt;eins&gt;</syl></verse>',
+      '<verse xml:id="v-staff0-0-0" n="1" type="verse-1"><label>1.</label><syl>one</syl></verse><verse xml:id="v-staff0-0-1" n="2" type="verse-2"><label>2.</label><syl>&lt;eins&gt;</syl></verse>',
     )
     expect(mei).toContain(
-      '<note xml:id="n-staff0-5040-0" pname="c" oct="5" dur="4"><verse xml:id="v-staff0-5040-1" n="2"><syl>zwei</syl></verse></note>',
+      '<note xml:id="n-staff0-5040-0" pname="c" oct="5" dur="4"><verse xml:id="v-staff0-5040-1" n="2" type="verse-2"><syl>zwei</syl></verse></note>',
     )
   })
 
@@ -651,7 +655,7 @@ describe('the words (ADR 0097)', () => {
       ),
     )
     expect(mei).toMatch(
-      /<chord xml:id="c-treble-0"[^>]*>(<note [^>]*\/>){2}<verse xml:id="v-treble-0-0" n="1"><syl>one<\/syl><\/verse><\/chord>/,
+      /<chord xml:id="c-treble-0"[^>]*>(<note [^>]*\/>){2}<verse xml:id="v-treble-0-0" n="1" type="verse-1"><syl>one<\/syl><\/verse><\/chord>/,
     )
   })
 })
