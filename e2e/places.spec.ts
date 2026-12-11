@@ -3,10 +3,10 @@ import { expect, test, violations } from './fixtures'
 const PLACES = [
   { path: '/', heading: 'Learn' },
   { path: '/songs', heading: 'Songs' },
-  { path: '/songs?view=explore', heading: 'Songs' },
+  { path: '/songs?view=explore', heading: 'Explore' },
   { path: '/practice', heading: 'Practice' },
   { path: '/search', dialog: 'Search' },
-  { path: '/settings/general', heading: 'General' },
+  { path: '/settings/general', heading: 'General', laptopDialog: 'Settings' },
   { path: '/profile', heading: 'Profile' },
   { path: '/legal/privacy', heading: 'Privacy' },
   { path: '/account/sign-in', heading: 'Sign in' },
@@ -20,10 +20,13 @@ for (const place of PLACES) {
     const errors: string[] = []
     page.on('pageerror', (error) => errors.push(error.message))
     await page.goto(path)
+    const laptop = test.info().project.name === 'laptop'
     await expect(
       'dialog' in place
         ? page.getByRole('dialog', { name: place.dialog })
-        : page.getByRole('heading', { level: 1, name: place.heading }),
+        : 'laptopDialog' in place && laptop
+          ? page.getByRole('dialog', { name: place.laptopDialog })
+          : page.getByRole('heading', { level: 1, name: place.heading }),
     ).toBeVisible()
     expect(await page.evaluate(() => document.documentElement.scrollWidth - innerWidth)).toBe(0)
     expect(await violations(page)).toEqual([])

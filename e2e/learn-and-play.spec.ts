@@ -18,6 +18,6 @@ test('a song opens from Songs and plays in the Player', async ({ page }) => {
   const play = page.getByRole('button', { name: 'Play', exact: true })
   await expect(play).toBeVisible()
   await play.click()
-  await expect(page.getByRole('button', { name: 'Stop', exact: true })).toBeVisible()
+  await expect(page.getByRole('button', { name: 'Pause', exact: true })).toBeVisible()
   expect(await violations(page)).toEqual([])
 })
