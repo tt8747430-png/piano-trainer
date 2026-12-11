@@ -539,7 +539,7 @@ export function LowerZoneTabs({
             role="tab"
             aria-selected={on}
             onClick={() => onProperties(to)}
-            className="h-10 rounded-thumb px-4 text-sm font-semibold text-foreground focus-visible:-outline-offset-3 aria-selected:bg-card aria-selected:shadow-[0_1px_2px_rgba(51,41,33,.18)]"
+            className="h-10 rounded-thumb px-4 text-sm font-semibold text-foreground focus-visible:-outline-offset-3 aria-selected:bg-card aria-selected:elevation-thumb"
           >
             {label}
           </button>

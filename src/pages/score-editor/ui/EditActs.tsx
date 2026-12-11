@@ -183,7 +183,7 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
       <div
         role="toolbar"
         aria-label={t('editActs')}
-        className="relative z-[19] flex h-14 shrink-0 items-center justify-between bg-card px-3 shadow-[0_2px_6px_rgba(51,41,33,.08)]"
+        className="relative z-[19] flex h-14 shrink-0 items-center justify-between bg-card px-3 elevation-float"
       >
         {groups.flat()}
       </div>

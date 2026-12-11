@@ -419,9 +419,7 @@ function PhoneModes(props: Parameters<typeof useModeTabs>[0]) {
             onClick={onClick}
             className={cn(
               'flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-thumb text-subhead text-foreground aria-disabled:cursor-default aria-disabled:opacity-50',
-              chosen
-                ? 'bg-card font-semibold shadow-[0_1px_2px_rgba(51,41,33,.18),0_0_0_0.5px_rgba(51,41,33,.08)]'
-                : 'font-medium',
+              chosen ? 'bg-card font-semibold elevation-thumb' : 'font-medium',
             )}
           >
             <Icon aria-hidden className="size-5" strokeWidth={2} />

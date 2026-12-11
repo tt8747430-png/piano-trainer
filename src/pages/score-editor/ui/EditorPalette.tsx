@@ -325,7 +325,7 @@ const CATEGORY_SIGN: Record<
   text: { sign: 'Aa', face: 'sans' },
 }
 
-const MARK = 'absolute inset-0 rounded-thumb bg-card shadow-[0_1px_2px_rgba(51,41,33,.12)]'
+const MARK = 'absolute inset-0 rounded-thumb bg-card elevation-thumb'
 
 const FACE = {
   music: 'font-music text-[1.375rem]',

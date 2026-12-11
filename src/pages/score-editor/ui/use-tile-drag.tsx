@@ -51,7 +51,7 @@ export function useTileDrag(face: ReactNode) {
       : createPortal(
           <span
             aria-hidden
-            className="pointer-events-none fixed z-50 flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-control bg-card text-2xl leading-none text-foreground shadow-[0_4px_12px_rgba(51,41,33,.18),0_0_0_0.5px_rgba(51,41,33,.12)] [&_svg:not([class*=size-])]:size-5"
+            className="pointer-events-none fixed z-layer flex size-11 -translate-x-1/2 -translate-y-1/2 items-center justify-center rounded-control bg-card text-2xl leading-none text-foreground elevation-1 [&_svg:not([class*=size-])]:size-5"
             style={{ left: ghost.x, top: ghost.y }}
           >
             {face}
