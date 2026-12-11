@@ -449,3 +449,10 @@ barline"), so the learner who tapped its key sees what it takes; the small field
 no placeholder (2026-12-11).
 On a laptop the typed fields show an example of what they take instead ("3, -6, t2", "+4, -2, ||", "fermata, //",
 "treble, bass", "1, D.C., %", "tr, arp, gliss", "ped, *, legato").
+
+### Attachment lines, as Dorico's (built 2026-12-11)
+
+`dorico/score-editing/DRAG_INTERACTIONS.md` D0.6: Dorico draws a dashed line from a chosen or dragged item to the
+note it belongs to. Here a single chosen mark that moves along the music (dynamic, text, expression, tempo,
+ornament, fermata, pedal) shows a 1px dashed line in the focus colour from its near edge to its note's column, and it
+follows the mark as it is dragged. Not a View setting: it shows only while the mark is chosen.

@@ -13,7 +13,7 @@ import {
 import { cn, followPointer, hasFinePointer, useLatestCallback } from '@/shared/lib'
 import { ARTICULATIONS, barNumber, type Tick } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
-import { spaceOf, type Marked, type ScoreLayout } from '@/shared/ui/score'
+import { spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
 import type { EditPrinted } from '../model/printed'
 import type { SheetLineBars } from '../model/line-music'
@@ -83,6 +83,34 @@ function snapTo(edges: readonly number[], lines: readonly number[], within: numb
       if (Math.abs(by) < within && (!best || Math.abs(by) < Math.abs(best.by))) best = { by, at }
     }
   return best
+}
+
+function AttachmentLine({ mark, to }: { mark: Extent; to: Extent }) {
+  const x1 = centre(mark)
+  const x2 = centre(to)
+  const below = mark.top >= to.bottom
+  const y1 = below ? mark.top : mark.bottom
+  const y2 = below ? to.bottom : to.top
+  const left = Math.min(x1, x2) - 1
+  const top = Math.min(y1, y2) - 1
+  return (
+    <svg
+      aria-hidden
+      data-slot="attachment-line"
+      className="pointer-events-none absolute z-20 overflow-visible text-ring"
+      style={{ left, top, width: Math.abs(x2 - x1) + 2, height: Math.abs(y2 - y1) + 2 }}
+    >
+      <line
+        x1={x1 - left}
+        y1={y1 - top}
+        x2={x2 - left}
+        y2={y2 - top}
+        stroke="currentColor"
+        strokeWidth={1}
+        strokeDasharray="3 2"
+      />
+    </svg>
+  )
 }
 
 const curved = (kind: string) => kind.startsWith('tie') || kind === 'slur'
@@ -450,6 +478,12 @@ export function MarkTargets({
           />
         </span>
       ) : null
+    const attached =
+      chosen && marks.chosen.length === 1 && movesAlong(mark.kind)
+        ? (layout.columns ?? []).find(
+            (column) => column.staff === mark.staff && column.tick === mark.tick,
+          )
+        : undefined
     return (
       <Fragment key={mark.id}>
         {mark.kind === 'tempo' ? edit({ kind: 'tempoChange' }, target) : target}
@@ -470,6 +504,7 @@ export function MarkTargets({
         ) : null}
         {arch}
         {grips}
+        {attached ? <AttachmentLine mark={mark} to={attached} /> : null}
         {chosen && marks.chosen.length === 1 && mark.kind === 'dynamic' && onWedge ? (
           <HairpinGrip layout={layout} line={line} dynamic={mark} onWedge={onWedge} />
         ) : null}
