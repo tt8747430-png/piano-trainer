@@ -1346,3 +1346,11 @@ instead of moving it on, to try pitches in one place. ⇧⌥I or the lock key in
 gives a held note a change of finger, printed "1–2"; `1-2 3 5` fingers a chord with the substitution on its lowest
 note. The second finger is the note's mark `fingerTo` (saved `fto:<n>`, optional); the hands at the keys keep the
 first finger. One Undo.
+
+### Merge pedal lines, as Dorico's (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §2 Pedal line: Merge pedal lines (its key in Techniques, beside the
+pedal keys) joins pedal lines that meet in the chosen span, or the whole song with nothing chosen: each release
+followed by a press becomes one change (retake). Split has no form here: the pedal line already reads a release
+and a press at one place as a change (`pedalLine`). Dorico's Remove rests has nothing to act on, since rests are
+the gaps between notes, not stored items.

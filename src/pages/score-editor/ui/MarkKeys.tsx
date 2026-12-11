@@ -2,7 +2,14 @@ import { FieldKey } from './FieldKey'
 import { PaletteGlyph } from './palette-glyph'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chosenNotes, hasMark, hasPedal, type MarkChoice } from '@/features/score-editor'
+import {
+  canMergePedalLines,
+  chosenNotes,
+  hasMark,
+  hasPedal,
+  selectionSpan,
+  type MarkChoice,
+} from '@/features/score-editor'
 import { ChevronDown } from 'lucide-react'
 import {
   DYNAMICS,
@@ -493,6 +500,27 @@ export function PedalKeys() {
       </span>
     </MarkKey>
   ))
+}
+
+export function MergePedalsKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const can = useEditorState((state) => {
+    const span = state.selection ? selectionSpan(state.selection) : { from: 0, to: Infinity }
+    return canMergePedalLines(state.draft, span.from, span.to)
+  })
+  return (
+    <PaletteKey
+      label={t('mergePedals')}
+      disabled={!can}
+      reason={t('reason.noPedalGap')}
+      onClick={() => actions.dispatch({ type: 'mergePedals' })}
+    >
+      <span aria-hidden className={MUSIC}>
+        𝆮⌒𝆮
+      </span>
+    </PaletteKey>
+  )
 }
 
 export function DynamicKeys() {

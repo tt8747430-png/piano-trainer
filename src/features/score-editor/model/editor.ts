@@ -44,6 +44,7 @@ import { movedSyllable, setSyllable, singsHere } from './lyrics'
 import {
   clearArticulations,
   markNotes,
+  mergePedalLines,
   setFigures,
   setTempoChange,
   setText,
@@ -512,6 +513,11 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return { ...state, insertScope: state.insertScope === 'voice' ? 'global' : 'voice' }
     case 'addOnDrag':
       return { ...state, addOnDrag: !state.addOnDrag }
+    case 'mergePedals': {
+      const span = state.selection ? selectionSpan(state.selection) : { from: 0, to: Infinity }
+      const merged = mergePedalLines(draft, span.from, span.to)
+      return merged === draft ? state : commit(state, merged, { selection: state.selection })
+    }
     case 'lockCaret':
       return { ...state, caretLocked: !state.caretLocked }
     case 'mode':

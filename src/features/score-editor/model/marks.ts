@@ -17,6 +17,7 @@ import {
   type TremoloStrokes,
   type Arpeggio,
   type TempoWord,
+  type Tick,
 } from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import { isAt, notesOf, withNotes, type Where } from './notes'
@@ -204,6 +205,41 @@ function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal:
   const kept = draft.pedal.filter(({ tick }) => !ticks.has(tick))
   return { ...draft, pedal: pedalLine(there ? kept : [...kept, ...placed]) }
 }
+
+export function mergePedalLines(draft: Draft, from: Tick, to: Tick): Draft {
+  const events = draft.pedal
+  const merged: PedalEvent[] = []
+  for (const [at, event] of events.entries()) {
+    const next = events[at + 1]
+    const previous = merged.at(-1)
+    if (event.kind === 'up' && next?.kind === 'down' && event.tick >= from && next.tick <= to)
+      continue
+    if (
+      event.kind === 'down' &&
+      previous !== undefined &&
+      previous.kind !== 'up' &&
+      events[at - 1]?.kind === 'up' &&
+      event.tick <= to &&
+      (events[at - 1]?.tick ?? -1) >= from
+    ) {
+      merged.push({ ...event, kind: 'change' })
+      continue
+    }
+    merged.push(event)
+  }
+  return merged.length === events.length && merged.every((event, at) => event === events[at])
+    ? draft
+    : { ...draft, pedal: pedalLine(merged) }
+}
+
+export const canMergePedalLines = (draft: Draft, from: Tick, to: Tick): boolean =>
+  draft.pedal.some(
+    (event, at) =>
+      event.kind === 'up' &&
+      event.tick >= from &&
+      draft.pedal[at + 1]?.kind === 'down' &&
+      (draft.pedal[at + 1]?.tick ?? Infinity) <= to,
+  )
 
 type Words = Pick<
   NoteMarks,

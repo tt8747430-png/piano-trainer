@@ -45,6 +45,7 @@ import {
   JazzKeys,
   OrnamentKeys,
   PedalKeys,
+  MergePedalsKey,
   TechniqueKeys,
   TwoNoteTremoloKeys,
 } from './MarkKeys'
@@ -159,6 +160,7 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <KeyGrid>
           <PedalKeys />
+          <MergePedalsKey />
           <TechniqueKeys />
           <FieldKey field="techniques" />
         </KeyGrid>
