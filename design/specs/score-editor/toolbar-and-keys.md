@@ -100,24 +100,28 @@ Dorico's letter commands move to the modified keys below. The Player and practic
 **Letters, Dorico's.** A–G write the note nearest the last one written (Dorico's `NoteInput.Pitch`), spelt in the key;
 ⇧⌥A–G the one above it, ⌃A–G (Ctrl+Alt off a Mac) the one below; on an empty staff the nearest to its middle line.
 T tie, S slur, R repeat, U scissors (⌥U at every grid point), I Insert on or off (Ins too), Q chord input on or off,
-L lock duration (re-input pitches) on or off, V next voice, ⇧V new voice, N and M cross to the staff above or below,
+L lock note durations on or off, K pitch before duration on or off, O force note durations on or off, ⇧N start note
+input, V next voice, ⇧V new voice, ⇧⌥V new slash voice, N and M cross to the staff above or below,
 P play from here or stop. ⇧ with a letter opens Dorico's popovers: ⇧A rehearsal mark, ⇧B bars, ⇧C clef, ⇧D dynamic,
 ⇧F fingering, ⇧G figured bass, ⇧H holds, ⇧I intervals, ⇧K key, ⇧L lyrics, ⇧M time, ⇧O ornaments, ⇧P playing
 techniques, ⇧Q chord symbol, ⇧R repeats, ⇧T tempo, ⇧X text; ⇧⌥X system text, ⌥I insert scope, ⇧⌥I lock the caret.
 
 **Letters with The piano.** Tie ⌥T, slur ⇧S, repeat ⇧⌥R, scissors ⇧U, Insert Ins, chord input ⌥Q, lock duration ⌥L,
+pitch before duration ⌥K, force durations ⌥O,
 next voice ⇧V, cross ⌘⇧↑ ⌘⇧↓, the tuplet popover ⇧;, marcato ⌥'; P has no key (Space plays), the pitch letters
 none (the piano writes).
 
 **The rest, Dorico's in both.** 2 to 9 the 64th to the breve; 1, Dorico's 128th, says "The 128th note can't be
 written yet": the tick grid's 5040 a quarter has no 128th. . dot, ⌥. one, two, three dots then none (the score
-holds three; Dorico's fourth is not here). , rest. ; the tuplet popover, ⇧2–⇧8 a tuplet at once. / grace note, ⌥/
-acciaccatura. 0 = − natural, sharp, flat; ⌥= ⌥− respell; ⇧⌥= courtesy accidental. [ accent, ] staccato, ' marcato,
-} staccatissimo, \ tenuto, | staccato-tenuto. ⇧, ⇧. hairpins, ⇧⌥, messa di voce. ⌥[ ⌥] the rhythmic grid. The number
+holds three; Dorico's fourth is not here). , Rests on or off. ; the tuplet popover, ⇧2–⇧8 a tuplet at once. / grace
+note, slashed or not as the Grace notes tool is set, ⌥/ slashed. 0 = − natural, sharp, flat; ⌥= ⌥− respell; ⇧⌥=
+courtesy accidental. [ accent, ] staccato, ' marcato, { stressed, } staccatissimo, \ tenuto, | staccato-tenuto,
+" unstressed. Return starts note input when the caret is hidden, else moves to the next line (⇧Return the line
+before). ⇧, ⇧. hairpins, ⇧⌥, messa di voce. ⌥[ ⌥] the rhythmic grid. The number
 pad as the top row (1–9, 0 = −, . and ⌥., / and ⌥/). ⌘D and Esc clear the selection.
 
 **Arrows, Dorico's.** ← → the caret (⇧ extends, ⌘ by a bar); ⌥← ⌥→ move the chosen notes or mark by the grid;
-⇧⌥← ⇧⌥→ shorten or lengthen. ↑ ↓ walk the chord's notes and marks, then the staff above or below; ⌘↑ ⌘↓ the staff
+⇧⌥← ⇧⌥→ shorten or lengthen the chosen notes by the rhythmic grid. ↑ ↓ walk the chord's notes and marks, then the staff above or below; ⌘↑ ⌘↓ the staff
 above or below; ⇧↑ ⇧↓ the caret over both staves (Dorico's extended caret). ⌥↑ ⌥↓ a diatonic step, ⇧⌥↑ ⇧⌥↓ a
 semitone, ⌘⌥↑ ⌘⌥↓ an octave; on a chosen mark ⌥↑ ⌥↓ nudge it half a space, ⌘⌥↑ ⌘⌥↓ two.
 

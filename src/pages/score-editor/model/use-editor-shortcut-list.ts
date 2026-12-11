@@ -43,7 +43,22 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.note128'), shown: keys('note128'), run: () => run.tool('note128') },
     { label: t('shortcuts.dot'), shown: keys('dot'), run: () => run.tool('dot') },
     { label: t('shortcuts.cycleDots'), shown: keys('cycleDots'), run: () => run.tool('cycleDots') },
-    { label: t('shortcuts.rest'), shown: keys('rest'), run: () => run.tool('rest') },
+    { label: t('shortcuts.rest'), shown: keys('restInput'), run: () => run.tool('restInput') },
+    {
+      label: t('shortcuts.startInput'),
+      shown: keys('startInput'),
+      run: () => run.tool('startInput'),
+    },
+    {
+      label: t('shortcuts.pitchFirst'),
+      shown: keys('pitchFirst'),
+      run: () => run.tool('pitchFirst'),
+    },
+    {
+      label: t('shortcuts.forceInput'),
+      shown: keys('forceInput'),
+      run: () => run.tool('forceInput'),
+    },
     { label: t('shortcuts.repeat'), shown: keys('repeat'), run: () => run.tool('repeat') },
     { label: t('shortcuts.grace'), shown: keys('grace'), run: () => run.tool('grace') },
     {
@@ -68,7 +83,16 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.tuplet'), shown: [shift, '2', '–', '8'] },
     {
       label: t('shortcuts.articulations'),
-      shown: keys('accent', 'staccato', 'marcato', 'staccatissimo', 'tenuto', 'portato'),
+      shown: keys(
+        'accent',
+        'staccato',
+        'marcato',
+        'stress',
+        'staccatissimo',
+        'tenuto',
+        'portato',
+        'unstress',
+      ),
     },
     {
       label: t('shortcuts.annotation'),
@@ -172,6 +196,11 @@ export function useEditorShortcutList(run: {
             label: t('shortcuts.newVoice'),
             shown: keys('newVoice'),
             run: () => run.tool('newVoice'),
+          },
+          {
+            label: t('shortcuts.newSlashVoice'),
+            shown: keys('newSlashVoice'),
+            run: () => run.tool('newSlashVoice'),
           },
         ]
       : []),

@@ -275,6 +275,22 @@ export function flagNotes(draft: Draft, layer: NoteLayer, where: Where, flag: No
   )
 }
 
+export function inputMarked(
+  draft: Draft,
+  layer: NoteLayer,
+  at: Tick,
+  { forced, slashed }: { readonly forced: boolean; readonly slashed: boolean },
+): Draft {
+  const written = (marked: Draft) => notesOf(marked, layer).filter(isAt(at))
+  const forcedDraft =
+    forced && !written(draft).every((n) => n.marks?.forced)
+      ? flagNotes(draft, layer, at, 'forced')
+      : draft
+  return slashed && !written(forcedDraft).every((n) => n.marks?.slash === 'rhythm')
+    ? slashNotes(forcedDraft, layer, at)
+    : forcedDraft
+}
+
 export const flaggedAs =
   (flag: NoteFlag) =>
   (state: EditorState): boolean => {

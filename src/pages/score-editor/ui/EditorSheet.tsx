@@ -44,6 +44,7 @@ import {
   type SheetField,
   SheetCommentsShown,
   AddOnDragShown,
+  CaretShown,
   type SheetComments,
   type SheetMarks,
 } from '@/widgets/score-sheet'
@@ -110,6 +111,8 @@ export function EditorSheet({
   const { t } = useTranslation('editor')
   const caret = useEditorState((state) => state.caret)
   const addOnDrag = useEditorState((state) => state.addOnDrag)
+  const caretShown = useEditorState((state) => state.caretShown)
+  const writes = useEditorState((state) => state.caretShown && state.mouseInput)
   const layer = useEditorState((state) => state.layer)
   const selection = useEditorState((state) => state.selection)
   const chordNote = useEditorState((state) => state.chordNote)
@@ -450,64 +453,66 @@ export function EditorSheet({
     <NoteRangesShown value={ranges}>
       <HiddenMarksShown value>
         <ScoreLayoutShown layout={draft.layout}>
-          <AddOnDragShown value={addOnDrag}>
-            <SheetCommentsShown value={sheetComments}>
-              <ScoreMenu>
-                <ScoreSheet
-                  touchRoom={addOnDrag}
-                  draft={draft}
-                  caret={caret}
-                  playhead={playhead}
-                  chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
-                  grace={grace}
-                  layer={layer}
-                  selection={chosen}
-                  onPlace={onPlace}
-                  onReach={onReach}
-                  onDeselect={onDeselect}
-                  placesOf={placesOf}
-                  tapsOf={tapsOf}
-                  chordNames={view.chordNames}
-                  fingers={view.fingers}
-                  names={named}
-                  lyrics={view.lyrics}
-                  transposing={transposing}
-                  edit={editPrinted}
-                  view={view.layout}
-                  hidden={view.hidden}
-                  title={titleAt}
-                  covered={covered}
-                  onWrite={onWrite}
-                  onDrag={onDrag}
-                  onLengthen={onLengthen}
-                  onSpace={onSpace}
-                  onChordMove={onChordMove}
-                  onChordPlace={onChordPlace}
-                  canChordPlace={canChordPlace}
-                  onSyllableMove={onSyllableMove}
-                  onClefMove={onClefMove}
-                  onEndingStretch={onEndingStretch}
-                  onSectionMove={onSectionMove}
-                  onLabelShift={onLabelShift}
-                  onCopyTo={onCopyTo}
-                  onBeam={onBeam}
-                  onArc={onArc}
-                  onAccidOff={onAccidOff}
-                  onSwap={onSwap}
-                  onStem={onStem}
-                  onStemLength={onStemLength}
-                  onBeamEnd={onBeamEnd}
-                  onTupletSide={onTupletSide}
-                  onCross={onCross}
-                  onLineEnd={onLineEnd}
-                  onWedge={onWedge}
-                  field={view.field}
-                  fieldAnchor={onAnchor}
-                  onField={onField}
-                  marks={marks}
-                />
-              </ScoreMenu>
-            </SheetCommentsShown>
+          <AddOnDragShown value={addOnDrag && writes}>
+            <CaretShown value={caretShown}>
+              <SheetCommentsShown value={sheetComments}>
+                <ScoreMenu>
+                  <ScoreSheet
+                    touchRoom={addOnDrag}
+                    draft={draft}
+                    caret={caret}
+                    playhead={playhead}
+                    chordNote={chordNote === null ? null : midi(chordNote + shiftOf(layer))}
+                    grace={grace}
+                    layer={layer}
+                    selection={chosen}
+                    onPlace={onPlace}
+                    onReach={onReach}
+                    onDeselect={onDeselect}
+                    placesOf={placesOf}
+                    tapsOf={tapsOf}
+                    chordNames={view.chordNames}
+                    fingers={view.fingers}
+                    names={named}
+                    lyrics={view.lyrics}
+                    transposing={transposing}
+                    edit={editPrinted}
+                    view={view.layout}
+                    hidden={view.hidden}
+                    title={titleAt}
+                    covered={covered}
+                    onWrite={writes ? onWrite : undefined}
+                    onDrag={onDrag}
+                    onLengthen={onLengthen}
+                    onSpace={onSpace}
+                    onChordMove={onChordMove}
+                    onChordPlace={onChordPlace}
+                    canChordPlace={canChordPlace}
+                    onSyllableMove={onSyllableMove}
+                    onClefMove={onClefMove}
+                    onEndingStretch={onEndingStretch}
+                    onSectionMove={onSectionMove}
+                    onLabelShift={onLabelShift}
+                    onCopyTo={onCopyTo}
+                    onBeam={onBeam}
+                    onArc={onArc}
+                    onAccidOff={onAccidOff}
+                    onSwap={onSwap}
+                    onStem={onStem}
+                    onStemLength={onStemLength}
+                    onBeamEnd={onBeamEnd}
+                    onTupletSide={onTupletSide}
+                    onCross={onCross}
+                    onLineEnd={onLineEnd}
+                    onWedge={onWedge}
+                    field={view.field}
+                    fieldAnchor={onAnchor}
+                    onField={onField}
+                    marks={marks}
+                  />
+                </ScoreMenu>
+              </SheetCommentsShown>
+            </CaretShown>
           </AddOnDragShown>
         </ScoreLayoutShown>
       </HiddenMarksShown>

@@ -250,14 +250,26 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   stem in…), else by SMuFL's description (v1135). Harp Pedals is Dorico's pedal diagram: D C B | E F G A, each pedal a slot
   stepping flat, natural, sharp on a click, then Create. Guitar, Harp Pedals and the two percussion families start
   folded, as the shots first show them; a folded head's chevron points left (‹), as Dorico's, on every panel.
-- **The Notes toolbox and panel in Dorico's words (PALETTES.md):** the toolbox's tools are Dorico's: Select, Start
-  Note Input, Pitch Before Duration, Chords, Insert, Lock Note Durations, Force Note Durations, Create Voice, Dotted
-  Notes, Rests, Tuplets, Create Grace Note, Tie, Scissors. A tool with options carries a corner triangle and opens
-  them on a right-click, the chosen one checked: Insert (Voice, Player, Global, Global Adjustment of Current Bar),
-  Create Voice (Create Voice, Create Slash Voice, Next Voice), Dotted Notes (1 to 4 dots), Create Grace Note
-  (Slashed, Unslashed). The panel's articulations are Dorico's eight, column by column: Accent, Marcato, Stressed,
-  Unstressed; Staccato, Tenuto, Staccatissimo, Staccato Tenuto. Show all notes opens Maxima and Longa above the
-  breve and the 128th to 1024th below the 64th; Hide all notes folds them again.
+- **The Notes toolbox and panel in Dorico's words (PALETTES.md, shots 028, 029, 115 to 127):** the toolbox, top
+  to bottom, is Dorico's (`ToolboxKeys`): Select (mouse input off: a click on the staff chooses, never writes),
+  Start note input (⇧N or Return shows the caret, the key hides it again; hidden, letters, keys and clicks write
+  nothing), Pitch before duration (K: a letter or key waits under the caret, named in the caret line, until a
+  duration writes it), Chords (Q), Insert (I), Lock note durations (L: letters change the pitches only), Force note
+  durations (O: notes written while on carry Force duration, the flag the score menu's Rhythm › sets on chosen notes),
+  Create voice (⇧V), Dotted notes (.), Rests (,: while on, a duration writes a rest of that value), Tuplets (;), Grace
+  notes (/), Tie (T), Scissors (U; ⌥U at every grid point is in the score menu's Rhythm ›). Each is pressed while on.
+  On a touch screen Add note on drag follows Start note input. A tool with options carries Dorico's corner triangle
+  and opens them on a right-click, a long press, or the context-menu key, the chosen one checked: Insert (Voice,
+  Global: the score holds no other players, so Player and Global adjustment of the current bar have nothing to act
+  on), Create voice (Create voice, Create slash voice ⇧⌥V, whose notes are written as rhythm slashes, Next voice V),
+  Dotted notes (1, 2 or 3 dots: the score holds three), Grace notes (Slashed, Unslashed; ⌥/ writes a slashed one).
+  The phone's palette Notes carries the same toolbox, less the dot, rest and tie its bar already holds. The panel
+  (`NotesZone`): the durations breve to 64th in two columns, ♮ ♭ ♯, the slur, then Dorico's eight articulations in
+  its two columns, Accent, Marcato, Stressed, Unstressed beside Staccato, Tenuto, Staccatissimo, Staccato-tenuto,
+  keys [ ' { " and ] \ } | (Stressed and Unstressed saved as `stress` and `unstress`, Verovio's MEI artics,
+  MusicXML's `<stress/>` and `<unstress/>`), Remove articulations last. Fermatas and the breath mark are Holds and
+  pauses. Exchange voices and Swap staves are the score menu's Voices ›; Lock caret and Input on both staves its Note
+  input ›, each ticked while on. ⇧⌥← ⇧⌥→ shorten or lengthen the chosen notes by the rhythmic grid.
 - **The laptop's right strip holds only Dorico's panels (PALETTES.md §A):** Clefs, Key signatures, Time signatures,
   Tempo, Dynamics, Ornaments, Repeat structures, Bars and barlines, Holds and pauses, Playing techniques, Lines,
   Comments, Cues, Video, Proofreading. Note, Accidentals and pitch, Articulations and Text leave it: the durations,
@@ -316,9 +328,9 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
 Owner: "also you didnt finish the doricos palete port right and left arent the same as the dorico does". The app now
 lays the laptop editor as the board and Dorico's Write mode do (`PALETTES.md` §A and §B):
 
-- **Left zone** (`NotesZone`): the Notes toolbox, a 56 column of modes (Replace, Insert, Chord, Re-input pitches),
-  Dot, Rest, Tuplet, the two grace notes, Tie and the two scissors; beside it the Notes panel, 120 wide, two tiles to a
-  row: every duration, the three accidentals, the slur and the articulations. The top toolbar loses its note group on a
+- **Left zone** (`NotesZone`): the Notes toolbox, a 56 column of Dorico's tools (above, in Dorico's words); beside it
+  the Notes panel, 120 wide, two tiles to a row: every duration, the three accidentals, the slur and the
+  articulations. The top toolbar loses its note group on a
   laptop (the board's toolbar holds only edit, view and file acts); the phone keeps it.
 - **Right zone** (`NotationsZone`): the Notations panel, 320 wide, one category at a time, its items free on the panel
   six to a row (`FreeTiles`, no boxed grid); at the window's edge the 56 strip, its Panels · Popovers pair on top, then

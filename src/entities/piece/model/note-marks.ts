@@ -40,6 +40,8 @@ const ARTICULATION_WORDS: Readonly<Record<Articulation, string>> = {
   tenuto: 'ten',
   portato: 'port',
   marcato: 'marc',
+  stress: 'stress',
+  unstress: 'unstress',
   fermata: 'ferm',
   'fermata-short': 'sferm',
   'fermata-long': 'lferm',

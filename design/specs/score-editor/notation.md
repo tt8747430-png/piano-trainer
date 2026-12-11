@@ -1312,7 +1312,7 @@ has no way to hide one automatic accidental, so an exported file prints it (2026
 ### Lock caret, as Dorico's ⇧⌥I (built 2026-12-11)
 
 `dorico/score-editing/NOTE_INPUT.md` N1.9: with the caret locked, a note or rest written stays under the caret
-instead of moving it on, to try pitches in one place. ⇧⌥I or the lock key in the Notes toolbox; the caret line adds
+instead of moving it on, to try pitches in one place. ⇧⌥I or the score menu's Note input › Lock caret; the caret line adds
 "Caret locked". Editor state only, not saved.
 
 ### Finger substitution, as Dorico's `1-2` (built 2026-12-11)
@@ -1382,7 +1382,7 @@ Its words: "Snap pitches to the key".
 ### Input on both staves, from Dorico's caret over several staves (built 2026-12-11)
 
 `dorico/score-editing/NOTE_INPUT.md` N1.6: Dorico stretches the caret over staves and splits a played chord across
-them. Here Input on both staves (⇧↑ or ⇧↓, Dorico's, or its key in the Notes toolbox) sends each
+them. Here Input on both staves (⇧↑ or ⇧↓, Dorico's, or the score menu's Note input ›) sends each
 played key to the upper staff from middle C up and the lower below it; keys struck together land at one place on
 both staves as one Undo, and the caret moves on once. The caret line adds "Both staves, split at middle C". Editor
 state only, not saved. Voice colours wait: they need a saved View setting.

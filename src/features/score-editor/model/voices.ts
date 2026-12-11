@@ -53,6 +53,11 @@ export function nextVoice(notes: readonly DraftNote[], voice: NoteVoice): NoteVo
   return NOTE_VOICES.find((v) => v > voice && v <= written + 1) ?? 1
 }
 
+export function createdVoice(notes: readonly DraftNote[]): NoteVoice | null {
+  const written = Math.max(...notes.map(voiceOf), 1)
+  return NOTE_VOICES.find((v) => v === written + 1) ?? null
+}
+
 const inVoice = (voice: NoteVoice) => (n: DraftNote) => voiceOf(n) === voice
 
 function writtenIn(n: DraftNote, voice: NoteVoice): DraftNote {

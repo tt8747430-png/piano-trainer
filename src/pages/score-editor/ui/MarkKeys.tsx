@@ -19,6 +19,7 @@ import {
   SWING_UNITS,
   swingMark,
   swingOf,
+  type Articulation,
   type Caesura,
   type Pedal,
   type SwingUnit,
@@ -34,7 +35,7 @@ import { Drawn } from './Drawn'
 
 const MUSIC = 'font-music text-3xl leading-none'
 const PRINTED = `${SERIF_SIGN} italic`
-function OnHead({ mark }: { mark: string }) {
+function OnHead({ mark }: { mark: ReactNode }) {
   return (
     <span aria-hidden className="flex flex-col items-center gap-0.5 leading-none">
       <span className="text-sm font-bold">{mark}</span>
@@ -142,52 +143,37 @@ const CAESURA_KEYS: readonly { caesura: Caesura; path: string; filled?: true }[]
   { caesura: 'caesura-stroke', path: 'M9.5 19 L14.5 5' },
 ]
 
+const STRESS = (
+  <svg viewBox="0 0 10 10" className="size-2.5">
+    <path d="M1.5 8.5 7.6 1.2 9 2.4 3 9.2Z" fill="currentColor" />
+  </svg>
+)
+
+const DORICO_ARTICULATIONS = [
+  { articulation: 'accent', tool: 'accent', mark: '>' },
+  { articulation: 'staccato', tool: 'staccato', mark: '•' },
+  { articulation: 'marcato', tool: 'marcato', mark: '^' },
+  { articulation: 'tenuto', tool: 'tenuto', mark: '—' },
+  { articulation: 'stress', tool: 'stress', mark: STRESS },
+  { articulation: 'staccatissimo', tool: 'staccatissimo', mark: '▾' },
+  { articulation: 'unstress', tool: 'unstress', mark: '◡' },
+  { articulation: 'portato', tool: 'portato', mark: '•̲' },
+] as const satisfies readonly { articulation: Articulation; tool: Tool; mark: ReactNode }[]
+
 export function ArticulationKeys() {
   const { t } = useTranslation('editor')
   return (
     <>
-      <MarkKey
-        mark={{ kind: 'articulation', articulation: 'staccato' }}
-        label={t('marks.staccato')}
-        tool="staccato"
-      >
-        <OnHead mark="•" />
-      </MarkKey>
-      <MarkKey
-        mark={{ kind: 'articulation', articulation: 'staccatissimo' }}
-        label={t('marks.staccatissimo')}
-        tool="staccatissimo"
-      >
-        <OnHead mark="▾" />
-      </MarkKey>
-      <MarkKey
-        mark={{ kind: 'articulation', articulation: 'accent' }}
-        label={t('marks.accent')}
-        tool="accent"
-      >
-        <OnHead mark=">" />
-      </MarkKey>
-      <MarkKey
-        mark={{ kind: 'articulation', articulation: 'tenuto' }}
-        label={t('marks.tenuto')}
-        tool="tenuto"
-      >
-        <OnHead mark="—" />
-      </MarkKey>
-      <MarkKey
-        mark={{ kind: 'articulation', articulation: 'portato' }}
-        label={t('marks.portato')}
-        tool="portato"
-      >
-        <OnHead mark="•̲" />
-      </MarkKey>
-      <MarkKey
-        mark={{ kind: 'articulation', articulation: 'marcato' }}
-        label={t('marks.marcato')}
-        tool="marcato"
-      >
-        <OnHead mark="^" />
-      </MarkKey>
+      {DORICO_ARTICULATIONS.map(({ articulation, tool, mark }) => (
+        <MarkKey
+          key={articulation}
+          mark={{ kind: 'articulation', articulation }}
+          label={t(`marks.${articulation}`)}
+          tool={tool}
+        >
+          <OnHead mark={mark} />
+        </MarkKey>
+      ))}
       <RemoveArticulationsKey />
     </>
   )

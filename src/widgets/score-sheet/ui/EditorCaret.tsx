@@ -1,7 +1,8 @@
-import { useEffect, useRef } from 'react'
+import { use, useEffect, useRef } from 'react'
 import type { Layer } from '@/features/score-editor'
 import type { Tick } from '@/shared/lib/music'
 import { caretLine, ScoreMark, type ScoreLayout, type Span } from '@/shared/ui/score'
+import { CaretShown } from '../model/caret-shown'
 import { staffOfLayer } from '../model/line-music'
 
 const CLEAR = 16
@@ -45,6 +46,7 @@ export function EditorCaret({
   const box = caretLine(layout, tick, onStaff ? [staff.staff] : [], onStaff ? staff : chords)
   const { left } = box
   const caret = useRef<HTMLDivElement>(null)
+  const drawn = use(CaretShown)
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const line = caret.current?.closest<HTMLElement>('[data-slot="sheet-line"]')
@@ -66,5 +68,5 @@ export function EditorCaret({
     })
     return () => cancelAnimationFrame(frame)
   }, [box.top, box.height])
-  return <ScoreMark ref={caret} slot="caret" kind="line" box={box} />
+  return drawn ? <ScoreMark ref={caret} slot="caret" kind="line" box={box} /> : null
 }

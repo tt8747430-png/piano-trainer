@@ -36,6 +36,8 @@ export const ARTICULATION_XML: Readonly<Partial<Record<Articulation, string>>> =
   tenuto: 'tenuto',
   marcato: 'strong-accent',
   portato: 'detached-legato',
+  stress: 'stress',
+  unstress: 'unstress',
   breath: 'breath-mark',
   caesura: 'caesura',
   scoop: 'scoop',

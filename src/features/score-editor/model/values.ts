@@ -60,12 +60,12 @@ export function toggledDot(chosen: ChosenValue, meter: Meter, dots: Dots = 1): C
   return takesDot(chosen.value, meter, dots) ? { value: chosen.value, dots } : chosen
 }
 
-const DOTS = [1, 2, 3] as const satisfies readonly Dots[]
+export const DOT_COUNTS = [1, 2, 3] as const satisfies readonly Dots[]
 
 export function cycledDots(chosen: ChosenValue, meter: Meter): ChosenValue {
-  const next = DOTS.find((dots) => dots > chosen.dots && takesDot(chosen.value, meter, dots))
+  const next = DOT_COUNTS.find((dots) => dots > chosen.dots && takesDot(chosen.value, meter, dots))
   if (next !== undefined) return toggledDot(chosen, meter, next)
-  const now = DOTS.find((dots) => dots === chosen.dots)
+  const now = DOT_COUNTS.find((dots) => dots === chosen.dots)
   return now === undefined ? chosen : toggledDot(chosen, meter, now)
 }
 

@@ -21,6 +21,7 @@ import { markIdsAt } from '@/shared/lib/notation'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
   DropdownMenu,
+  DropdownMenuCheckboxItem,
   DropdownMenuContent,
   DropdownMenuGroup,
   DropdownMenuItem,
@@ -111,6 +112,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const voices = useEditorState(canPasteIntoVoice)
   const articulations = useEditorState(canPasteArticulations)
   const removable = useEditorState(canRemoveTime)
+  const caretLocked = useEditorState((state) => state.caretLocked)
+  const bothStaves = useEditorState((state) => state.bothStaves)
   const mac = useShortcutsPlatform()
   const caps = modifierCaps(mac)
   const recording = takes.stage !== 'idle'
@@ -320,6 +323,11 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('forceDuration'), act({ type: 'flag', flag: 'forced' })),
                   item(t('extendToNext'), act({ type: 'meetNext', fit: 'extend' })),
                   item(t('shortenToNext'), act({ type: 'meetNext', fit: 'shorten' })),
+                  item(
+                    t('scissorsEvery'),
+                    act({ type: 'scissors', every: true }),
+                    toolKeys('scissorsEvery'),
+                  ),
                   item(t('rhythmSlashes'), act({ type: 'rhythmSlash' })),
                 ])}
                 {sub(t('scoreMenu.transformations'), [
@@ -465,6 +473,25 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               </DropdownMenuGroup>
             </>
           )}
+          <DropdownMenuSeparator />
+          {sub(t('scoreMenu.noteInput'), [
+            <DropdownMenuCheckboxItem
+              key="lockCaret"
+              checked={caretLocked}
+              onCheckedChange={act({ type: 'lockCaret' })}
+            >
+              {t('lockCaret')}
+              <DropdownMenuShortcut>{toolKeys('lockCaret')}</DropdownMenuShortcut>
+            </DropdownMenuCheckboxItem>,
+            <DropdownMenuCheckboxItem
+              key="bothStaves"
+              checked={bothStaves}
+              onCheckedChange={act({ type: 'bothStaves' })}
+            >
+              {t('bothStaves')}
+              <DropdownMenuShortcut>{keys(caps.shift, '↑', '↓')}</DropdownMenuShortcut>
+            </DropdownMenuCheckboxItem>,
+          ])}
           {history.length > 0 ? (
             <>
               <DropdownMenuSeparator />

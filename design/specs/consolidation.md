@@ -182,6 +182,60 @@ The three sharing backends (public library, shared chord sheets, groups) become 
 | `Grip`: loop, resize, drag                                                                          | `LoopGrip`, `ResizeGrip`, `DragHandle`                                                                                                                                                                                                                                                                     |
 | kept                                                                                                | `Avatar`, `ThingHead` (into `item-head`), `Skeleton`, `LazyScoreView` (into `score-view`), `PageCanvas`, `MagicMargin`, `RouteState`                                                                                                                                                                       |
 
+### C1. `Row` and `Group`, measured (2026-12-11)
+
+Read from the source of the 27 components (the app's kit; no canvas board yet).
+
+Found:
+
+- **A core already exists:** `RowButton`, `RowLink`, `RowCheck` and `ChoiceRow` are `ROW_CLASS` + `RowFace`.
+  `ActionRow` and `SheetRowTrigger` are drifted copies of it.
+- **Five row heights:**
+
+  | Height    | Where                                                 |
+  | --------- | ----------------------------------------------------- |
+  | 48        | `ROW_ROOM`                                            |
+  | 44        | `SheetRowTrigger`, `FoldSection`'s trigger            |
+  | 56        | `PanelFold`                                           |
+  | 64 and 80 | `ROW_BODY`, `PlaceRow`                                |
+  | 64        | `RowsLoading`'s skeleton, which stands in for 48 rows |
+
+- **Four paddings:** `ps-4 pe-3` (`ROW_ROOM`, `GroupField`), `px-2` (`SheetRowTrigger`), `px-4 py-3` (`GroupChips`),
+  `pl-2`/`pl-3` (`ROW_BODY`).
+- **Off the 4/8 scale:** `py-1.5` (`ROW_ROOM`, 6px), `p-1.5` (`RowGroup`), `py-2.5`/`-my-2.5` (`FoldSection`, 10px).
+- **Two radii for the same list:** `rounded-control` (`ChoiceList`) and `rounded-card` (every other list).
+- **Two fades:** 200ms (`ROW_CLASS`) and 150ms with an instant hover (`SheetRowTrigger`).
+- **Seven group heading styles for one job:**
+
+  | Style                                  | Where                                                               |
+  | -------------------------------------- | ------------------------------------------------------------------- |
+  | `caps` (13px)                          | `SettingsGroup`                                                     |
+  | `text-xl font-bold`                    | `SettingsGroup`'s headed form, `SectionHead` (the same thing twice) |
+  | `text-sm font-semibold muted`          | `MenuSection`                                                       |
+  | `section-head` (14px)                  | `PractiseRows`                                                      |
+  | `text-base font-semibold`              | `PanelFold`                                                         |
+  | `text-[0.8125rem] font-semibold muted` | `PanelField`                                                        |
+  | `text-sm muted`                        | `GroupChips`                                                        |
+
+- **Danger written twice:** `RowButton destructive` and `ActionRow danger`.
+- **The library row** restyles `RowFace` from outside with descendant selectors (`ROW_LIBRARY_FACE`) instead of a prop.
+
+Target:
+
+- **`Row`** is one component: `RowFace` plus `as` (`button`, `link`, `check`, `switch`, `select`, `static`), `tone`
+  (`default`, `link`, `danger`), `size` (`row` 48, `place` 64) and swipe actions.
+  - It replaces `ActionRow` (`tone="link"`), `SheetRowTrigger` (`as="select"`), `PlaceRow` (`size="place"`) and the
+    library face (a `size` and a `detail` line, no outside selectors).
+  - One room: 48 high, `ps-4 pe-3`, `py-2` (6px snaps to 8), `gap-3`, `rounded-card`, a 200ms fade.
+  - `SettingField` stays: a label over a control, not a row.
+- **`Group`** is one component: `title`, `info`, `level` (`section` = `text-xl font-bold`, `list` = `caps`), `fold`,
+  `tone="danger"`, `footnote`, `loading` (skeletons at the height of its rows) and `surface` (`card` or `bare`).
+  - It replaces `SettingsGroup`, `SectionHead`, `MenuSection`, `PractiseRows`, `RowGroup`, `SettingRows`,
+    `DangerGroup` and `RowsLoading`.
+  - `FoldSection` and `PanelFold` become `Group fold` (fold trigger 48 high, no negative margins).
+  - `PanelField` and `GroupChips` take the `list` heading; the 13px literal becomes the `caps` utility.
+  - The gap between a heading and its rows is 8; between groups, 24.
+
 Delete: `PianoPictures` (exported, never used), `FloatingBarButton` and `FloatingBarPlay` (used nowhere).
 
 Each merge goes through the canvas first (`design-consistency`, then the board, then the kit; `owner-way`, Port from

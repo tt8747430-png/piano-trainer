@@ -52,6 +52,8 @@ export {
   SELECT_FILTERS,
   MARK_FILTERS,
   EDIT_MODES,
+  INSERT_SCOPES,
+  type InsertScope,
   type BarEdit,
   type CaretMove,
   type ClipEdit,
@@ -97,7 +99,9 @@ export {
   tupletChosen,
   TUPLET_WORDS,
   valueOf,
+  DOT_COUNTS,
   type ChosenValue,
+  type Dots,
 } from './model/values'
 export { chosenNotes, fingeredAt, shownValue, spellNotes } from './model/chosen'
 export { chordToLook, chordToRename, chordToRespell } from './model/form-edits'
@@ -144,7 +148,7 @@ export { canExplode, canImplode } from './model/explode'
 export { canFillSlashes } from './model/slashes'
 export { canRealizeChords } from './model/realize'
 export { canRemoveTime } from './model/remove-time'
-export { canExchangeVoices, canSwapHands } from './model/voices'
+export { canExchangeVoices, canSwapHands, createdVoice } from './model/voices'
 export { transpose, type TransposeApplies } from './model/settings'
 export { firstLine } from './model/first-line'
 export { draftChanges, recordMoment, type DraftChanges } from './model/moments'

@@ -37,7 +37,14 @@ import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
 import { commit, dragBase, undone, undoneTo } from './history'
 import { keyPlayed } from './keys-played'
-import { editedInVoice, editsAVoice, exchangeVoices, nextVoice, swapHands } from './voices'
+import {
+  createdVoice,
+  editedInVoice,
+  editsAVoice,
+  exchangeVoices,
+  nextVoice,
+  swapHands,
+} from './voices'
 import { positionsReset } from './reset-positions'
 import { editOssia } from './ossia'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
@@ -145,6 +152,7 @@ import {
   flipStems,
   headNotes,
   inkNotes,
+  inputMarked,
   holdFermatas,
   trillNotes,
   speedNotes,
@@ -159,14 +167,7 @@ import { swapped } from './swap'
 import { overdubVoice, writeTake } from './take-edits'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
 import { withRatio } from './ratios'
-import {
-  cycledDots,
-  NOTE_VALUES,
-  toggledDot,
-  toggledTuplet,
-  withValue,
-  type ChosenValue,
-} from './values'
+import { cycledDots, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
 import { letterKey } from './letter-pitch'
 
 type Keyed = Exclude<EditorAction, { readonly type: 'pitch' }>
@@ -569,30 +570,63 @@ const voiced = (state: EditorState, action: Keyed): EditorState =>
     ? editedInVoice(state, (alone) => reduced(alone, action))
     : reduced(state, action)
 
+function played(state: EditorState, key: Midi, time: number, together?: number): EditorState {
+  const after = grown(state, keyPlayed(state, key, time, together))
+  const kept =
+    state.caretLocked && after.layer === state.layer ? { ...after, caret: state.caret } : after
+  const written = kept.struck?.written ? kept.struck : null
+  const layer = written?.layer ?? kept.layer
+  if ((!state.forceInput && !state.slashInput) || kept.draft === state.draft || layer === 'chords')
+    return kept
+  const draft = inputMarked(kept.draft, layer, written?.at ?? state.caret, {
+    forced: state.forceInput,
+    slashed: state.slashInput,
+  })
+  return draft === kept.draft ? kept : { ...kept, draft }
+}
+
 function reduced(state: EditorState, action: Keyed): EditorState {
   const { draft, layer, caret } = state
   switch (action.type) {
     case 'layer':
       return {
         ...state,
+        slashInput: false,
         layer: action.layer,
         caret: placed(draft, action.layer, caret),
         selection: null,
         chordNote: null,
         struck: null,
       }
-    case 'value':
+    case 'value': {
+      if (state.caretShown && layer !== 'chords' && state.selection === null) {
+        const value = withValue(state.value, action.value, draft.meter)
+        if (state.waiting !== null)
+          return played(
+            { ...state, value, waiting: null },
+            state.waiting,
+            0,
+            Number.NEGATIVE_INFINITY,
+          )
+        if (state.restInput) return reduced({ ...state, value }, { type: 'rest' })
+      }
       return valueChosen(
         state,
         withValue(shownValue(state) ?? state.value, action.value, draft.meter),
       )
+    }
     case 'lengthen': {
-      const shown = shownValue(state) ?? state.value
-      const at = NOTE_VALUES.indexOf(shown.value)
-      const next = NOTE_VALUES[Math.min(Math.max(at - action.steps, 0), NOTE_VALUES.length - 1)]
-      return next === undefined || next === shown.value
+      const [first] = chosenNotes(state)
+      if (layer === 'chords' || !first) return state
+      const ticks = Math.max(state.grid, first.durationTicks + action.steps * state.grid)
+      return ticks === first.durationTicks
         ? state
-        : valueChosen(state, withValue(shown, next, draft.meter), action.joins ?? false)
+        : commit(
+            state,
+            setDuration(draft, layer, chosenSpan(state), ticks),
+            { struck: null, selection: state.selection },
+            action.joins ?? false,
+          )
     }
     case 'cycleDots': {
       const shown = shownValue(state) ?? state.value
@@ -604,12 +638,33 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const shown = shownValue(state) ?? state.value
       const value =
         action.type === 'dot'
-          ? toggledDot(shown, draft.meter, action.dots)
+          ? toggledDot(shown, draft.meter, action.dots ?? state.dotting)
           : toggledTuplet(shown, action.num, draft.meter, action.numbase)
       return value === shown ? state : valueChosen(state, value)
     }
     case 'insertScope':
-      return { ...state, insertScope: state.insertScope === 'voice' ? 'global' : 'voice' }
+      return {
+        ...state,
+        insertScope: action.scope ?? (state.insertScope === 'voice' ? 'global' : 'voice'),
+      }
+    case 'noteInput':
+      if (!state.caretShown) return action.on === false ? state : { ...state, caretShown: true }
+      if (action.line !== undefined) return moveCaret(state, 'line', action.line, false)
+      return action.on === true
+        ? state
+        : { ...state, caretShown: false, waiting: null, struck: null }
+    case 'mouseInput':
+      return { ...state, mouseInput: !state.mouseInput }
+    case 'pitchFirst':
+      return { ...state, pitchFirst: !state.pitchFirst, waiting: null }
+    case 'restInput':
+      return { ...state, restInput: !state.restInput, waiting: null }
+    case 'forceInput':
+      return { ...state, forceInput: !state.forceInput }
+    case 'dotting':
+      return { ...state, dotting: action.dots }
+    case 'graceKind':
+      return { ...state, graceKind: action.kind }
     case 'addOnDrag':
       return { ...state, addOnDrag: !state.addOnDrag }
     case 'mergePedals': {
@@ -630,10 +685,20 @@ function reduced(state: EditorState, action: Keyed): EditorState {
             : action.mode
       return { ...state, mode, struck: null }
     }
-    case 'voice':
-      return isHandLayer(layer)
-        ? { ...state, voice: nextVoice(draft.hands[layer], state.voice), struck: null }
-        : state
+    case 'voice': {
+      if (!isHandLayer(layer)) return state
+      if (action.create === undefined)
+        return {
+          ...state,
+          voice: nextVoice(draft.hands[layer], state.voice),
+          slashInput: false,
+          struck: null,
+        }
+      const created = createdVoice(draft.hands[layer])
+      return created === null
+        ? state
+        : { ...state, voice: created, slashInput: action.create === 'slash', struck: null }
+    }
     case 'move':
       return moveCaret(state, action.by, action.direction, action.extend ?? false)
     case 'place': {
@@ -697,10 +762,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return staffStep(state, action.direction)
     case 'voiceStep':
       return voiceStep(state, action.direction)
-    case 'key': {
-      const played = grown(state, keyPlayed(state, action.key, action.time, action.together))
-      return state.caretLocked && played.layer === layer ? { ...played, caret } : played
-    }
+    case 'key':
+      if (!state.caretShown) return state
+      return state.pitchFirst && layer !== 'chords'
+        ? { ...state, waiting: action.key, struck: null }
+        : played(state, action.key, action.time, action.together)
     case 'rest': {
       if (layer === 'chords') return state
       if (state.selection) {
@@ -859,7 +925,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return accidentalEdit(state, (d, l, w) => toggleMicrotone(d, l, w, action.accidental))
     case 'grace': {
       if (layer === 'chords') return state
-      const graced = graceNotes(draft, layer, chosenSpan(state), action.kind)
+      const graced = graceNotes(draft, layer, chosenSpan(state), action.kind ?? state.graceKind)
       return commit(state, graced.draft, {
         struck: null,
         selection: state.selection,

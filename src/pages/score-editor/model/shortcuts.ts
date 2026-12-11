@@ -1,7 +1,7 @@
 import type { EditorLetters } from '@/entities/settings'
 import type { CaretMove, ChosenValue, EditorAction, Layer } from '@/features/score-editor'
 import { OCTAVE_DOWN, OCTAVE_UP, TYPING_START, typedKey } from '@/shared/lib'
-import { LETTERS, type Letter } from '@/shared/lib/music'
+import { LETTERS, type Articulation, type Letter } from '@/shared/lib/music'
 import { modifierCaps, type KeyPress } from '@/shared/lib/shortcuts'
 import type { TupletCount } from '@/shared/lib/notation'
 import type { SheetField } from '@/widgets/score-sheet'
@@ -49,7 +49,17 @@ const value = (chosen: ChosenValue['value'], digit: number): ToolShortcut => ({
 const articulation = (
   code: string,
   cap: string,
-  chosen: 'accent' | 'staccato' | 'marcato' | 'staccatissimo' | 'tenuto' | 'portato',
+  chosen: Extract<
+    Articulation,
+    | 'accent'
+    | 'staccato'
+    | 'marcato'
+    | 'stress'
+    | 'staccatissimo'
+    | 'tenuto'
+    | 'portato'
+    | 'unstress'
+  >,
   shift?: true,
 ): ToolShortcut => ({
   code,
@@ -70,7 +80,7 @@ export const TOOL_SHORTCUTS = {
   breve: value(0.5, 9),
   dot: { code: 'Period', cap: '.', does: { type: 'dot' } },
   cycleDots: { code: 'Period', cap: '.', alt: true, does: { type: 'cycleDots' } },
-  rest: { code: 'Comma', cap: ',', does: { type: 'rest' } },
+  restInput: { code: 'Comma', cap: ',', does: { type: 'restInput' } },
   tie: {
     code: 'KeyT',
     cap: 'T',
@@ -90,7 +100,7 @@ export const TOOL_SHORTCUTS = {
     does: { type: 'field', field: 'tuplet' },
     piano: { code: 'Semicolon', cap: ';', shift: true },
   },
-  grace: { code: 'Slash', cap: '/', does: { type: 'grace', kind: 'appoggiatura' } },
+  grace: { code: 'Slash', cap: '/', does: { type: 'grace' } },
   acciaccatura: {
     code: 'Slash',
     cap: '/',
@@ -109,9 +119,11 @@ export const TOOL_SHORTCUTS = {
     ...articulation('Quote', '’', 'marcato'),
     piano: { code: 'Quote', cap: '’', alt: true },
   },
+  stress: articulation('BracketLeft', '{', 'stress', true),
   staccatissimo: articulation('BracketRight', '}', 'staccatissimo', true),
   tenuto: articulation('Backslash', '\\', 'tenuto'),
   portato: articulation('Backslash', '|', 'portato', true),
+  unstress: articulation('Quote', '"', 'unstress', true),
   repeat: {
     code: 'KeyR',
     cap: 'R',
@@ -239,6 +251,19 @@ export const TOOL_SHORTCUTS = {
     does: { type: 'mode', mode: 'pitches', toggles: true },
     piano: { code: 'KeyL', cap: 'L', alt: true },
   },
+  forceInput: {
+    code: 'KeyO',
+    cap: 'O',
+    does: { type: 'forceInput' },
+    piano: { code: 'KeyO', cap: 'O', alt: true },
+  },
+  pitchFirst: {
+    code: 'KeyK',
+    cap: 'K',
+    does: { type: 'pitchFirst' },
+    piano: { code: 'KeyK', cap: 'K', alt: true },
+  },
+  startInput: { code: 'KeyN', cap: 'N', shift: true, does: { type: 'noteInput', on: true } },
   insertScope: { code: 'KeyI', cap: 'I', alt: true, does: { type: 'insertScope' } },
   nextHere: {
     code: 'Tab',
@@ -264,7 +289,21 @@ export const TOOL_SHORTCUTS = {
     does: { type: 'voice' },
     piano: { code: 'KeyV', cap: 'V', shift: true },
   },
-  newVoice: { code: 'KeyV', cap: 'V', shift: true, does: { type: 'voice' }, piano: null },
+  newVoice: {
+    code: 'KeyV',
+    cap: 'V',
+    shift: true,
+    does: { type: 'voice', create: 'voice' },
+    piano: null,
+  },
+  newSlashVoice: {
+    code: 'KeyV',
+    cap: 'V',
+    shift: true,
+    alt: true,
+    does: { type: 'voice', create: 'slash' },
+    piano: null,
+  },
   crossUp: {
     code: 'KeyN',
     cap: 'N',
@@ -376,7 +415,7 @@ const KEYPAD: Readonly<Record<string, EditorShortcut>> = {
   NumpadEqual: { type: 'accidental', accidental: 1 },
   NumpadSubtract: { type: 'accidental', accidental: -1 },
   NumpadDecimal: { type: 'dot' },
-  NumpadDivide: { type: 'grace', kind: 'appoggiatura' },
+  NumpadDivide: { type: 'grace' },
   Insert: { type: 'mode', mode: 'insert', toggles: true },
 }
 
@@ -472,7 +511,7 @@ export function shortcutOf(press: KeyPress, layer: Layer, keys: EditorKeys): Edi
       return mod ? null : { type: 'deselect' }
     case 'Enter':
       if (mod || press.altKey) return null
-      return { type: 'move', by: 'line', direction: press.shiftKey ? -1 : 1, extend: false }
+      return { type: 'noteInput', line: press.shiftKey ? -1 : 1 }
   }
   return null
 }

@@ -321,6 +321,8 @@ const ARTIC: Readonly<Partial<Record<Articulation, string>>> = {
   tenuto: 'ten',
   portato: 'ten-stacc',
   marcato: 'marc',
+  stress: 'stress',
+  unstress: 'unstress',
   upbow: 'upbow',
   downbow: 'dnbow',
   stopped: 'stop',

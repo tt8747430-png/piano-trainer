@@ -457,7 +457,11 @@ export function LineOverlay({
       return
     }
     const point = writeAt(index, at)
-    if (!point || !onWrite || point.target === 'chords') return
+    if (!point || point.target === 'chords') return
+    if (!onWrite) {
+      onPlace(point.tick, point.target, false)
+      return
+    }
     const lines = staffOfLayer(layout.staves, point.target)
     if (!lines) return
     const clef = staffClefAt(music, index, lines.staff)

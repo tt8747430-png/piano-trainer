@@ -86,7 +86,7 @@ export interface Struck {
 
 export type EditMode = 'replace' | 'insert' | 'chord' | 'pitches'
 export const INSERT_SCOPES = ['voice', 'global'] as const
-type InsertScope = (typeof INSERT_SCOPES)[number]
+export type InsertScope = (typeof INSERT_SCOPES)[number]
 
 export const EDIT_MODES = [
   'replace',
@@ -109,6 +109,15 @@ export interface EditorState extends Snapshot {
   readonly grid: Tick
   readonly mode: EditMode
   readonly insertScope: InsertScope
+  readonly caretShown: boolean
+  readonly mouseInput: boolean
+  readonly pitchFirst: boolean
+  readonly waiting: Midi | null
+  readonly restInput: boolean
+  readonly forceInput: boolean
+  readonly slashInput: boolean
+  readonly dotting: Dots
+  readonly graceKind: GraceKind
   readonly addOnDrag: boolean
   readonly caretLocked: boolean
   readonly bothStaves: boolean
@@ -170,7 +179,14 @@ export type EditorAction =
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'figures'; readonly text: string }
   | { readonly type: 'mode'; readonly mode?: EditMode; readonly toggles?: true }
-  | { readonly type: 'insertScope' }
+  | { readonly type: 'insertScope'; readonly scope?: InsertScope }
+  | { readonly type: 'noteInput'; readonly on?: boolean; readonly line?: -1 | 1 }
+  | { readonly type: 'mouseInput' }
+  | { readonly type: 'pitchFirst' }
+  | { readonly type: 'restInput' }
+  | { readonly type: 'forceInput' }
+  | { readonly type: 'dotting'; readonly dots: Dots }
+  | { readonly type: 'graceKind'; readonly kind: GraceKind }
   | { readonly type: 'addOnDrag' }
   | { readonly type: 'lockCaret' }
   | { readonly type: 'bothStaves' }
@@ -181,7 +197,7 @@ export type EditorAction =
   | { readonly type: 'requantize' }
   | { readonly type: 'intoKey' }
   | { readonly type: 'lyricVerse'; readonly by: -1 | 1 }
-  | { readonly type: 'voice' }
+  | { readonly type: 'voice'; readonly create?: 'voice' | 'slash' }
   | { readonly type: 'cross'; readonly to: CrossTo; readonly joins?: boolean }
   | {
       readonly type: 'move'
@@ -241,7 +257,7 @@ export type EditorAction =
   | { readonly type: 'renameChord' }
   | { readonly type: 'chordLook'; readonly look: ChordLook }
   | { readonly type: 'courtesy' }
-  | { readonly type: 'grace'; readonly kind: GraceKind }
+  | { readonly type: 'grace'; readonly kind?: GraceKind }
   | { readonly type: 'accidental'; readonly accidental: Accidental }
   | { readonly type: 'quarterTone'; readonly accidental: QuarterAccidental }
   | { readonly type: 'microtone'; readonly accidental: Microtone }
@@ -449,6 +465,15 @@ export const initialEditor = (draft: Draft, mode: EditMode = 'replace'): EditorS
   grid: DEFAULT_GRID,
   mode,
   insertScope: 'voice',
+  caretShown: true,
+  mouseInput: true,
+  pitchFirst: false,
+  waiting: null,
+  restInput: false,
+  forceInput: false,
+  slashInput: false,
+  dotting: 1,
+  graceKind: 'appoggiatura',
   addOnDrag: false,
   caretLocked: false,
   bothStaves: false,

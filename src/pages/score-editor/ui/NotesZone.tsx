@@ -52,7 +52,10 @@ export function NotesZone() {
             <span aria-hidden className={RULE} />
             <AccidentalKeys />
             <span aria-hidden className={RULE} />
-            <LineKeys lines={['slur']} />
+            <div className="col-span-full flex justify-center">
+              <LineKeys lines={['slur']} />
+            </div>
+            <span aria-hidden className={RULE} />
             <ArticulationKeys />
           </div>
         </fieldset>

@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { isHandLayer, verseCount } from '@/features/score-editor'
+import { pitchClass, plainSpelling, writtenName } from '@/shared/lib/music'
 import { useOctaveShift } from '@/shared/ui'
 import { useLayerName } from '@/widgets/score-sheet'
 import { caretSaid } from '../model/caret-said'
@@ -21,7 +22,9 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const both = useEditorState((state) => state.bothStaves)
   const grace = useEditorState((state) => state.grace)
   const voice = useEditorState((state) => state.voice)
-  const said = caretSaid({ draft, caret, layer, chordNote, mode, grace, shift: useOctaveShift() })
+  const waiting = useEditorState((state) => state.waiting)
+  const shift = useOctaveShift()
+  const said = caretSaid({ draft, caret, layer, chordNote, mode, grace, shift })
   const valueWord = useValueWord()
   const layerName = useLayerName(useStaffHeads())
   const where = (() => {
@@ -51,7 +54,11 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
     : placed
   const split = both ? `${told} · ${t('bothStavesHint')}` : told
   const held = locked ? `${split} · ${t('caretLockedHint')}` : split
-  const text = adding ? `${held} · ${t('addOnDragHint')}` : held
+  const added = adding ? `${held} · ${t('addOnDragHint')}` : held
+  const text =
+    waiting === null
+      ? added
+      : `${added} · ${t('toolbox.waiting', { pitch: writtenName(waiting, plainSpelling(pitchClass(waiting), true), shift) })}`
   return (
     <p
       role="status"
