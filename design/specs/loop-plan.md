@@ -76,7 +76,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
 - [ ] [tooling] A cold `tsc --noEmit` peaks near 2.3 GB (5.7 M instantiations, 5,693 files), at Node's default
       heap here: a run without the incremental cache, or two at once, can die out of memory. Measured 2026-12-11, the
       same at 503a93338, so older than this round. Likely the typed i18n keys (`t()` over ~1,300 editor keys).
-      Next: find the heaviest instantiations (`--generateTrace`) and narrow them, rather than raise the heap.
+      Traced: the first `t()` calls of each namespace (e.g. `shared/i18n/use-bar-name.ts`, ~660 ms a span) build
+      i18next's union of every key. i18next's documented fix is the selector API, `enableSelector: "optimize"` with
+      `t($ => $.sheet.pickup)`, which resolves keys lazily (i18next.com › TypeScript › Typechecking got slow). Waits
+      for the owner's word: it rewrites every `t()` call in the app, a project-wide convention.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
