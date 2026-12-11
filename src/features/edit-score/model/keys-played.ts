@@ -98,7 +98,7 @@ export function keyPlayed(
     })
   }
   const result = state.insert
-    ? insertNotes(draft, layer, caret, [key], ticks, state.insertScope === 'global')
+    ? insertNotes(draft, layer, caret, [key], ticks, state.insertScope)
     : writeNotes(draft, layer, caret, [key], ticks)
   return commit(state, withRatio(result.draft, layer, [caret], state.value), {
     caret: result.end,

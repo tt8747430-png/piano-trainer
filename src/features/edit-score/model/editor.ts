@@ -147,7 +147,13 @@ import {
 } from './staves'
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
-import { type EditorAction, type EditorState, type Selection, type TickSpan } from './state'
+import {
+  INSERT_SCOPES,
+  type EditorAction,
+  type EditorState,
+  type Selection,
+  type TickSpan,
+} from './state'
 import {
   beamNotes,
   flagNotes,
@@ -662,7 +668,10 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'insertScope':
       return {
         ...state,
-        insertScope: action.scope ?? (state.insertScope === 'voice' ? 'global' : 'voice'),
+        insertScope:
+          action.scope ??
+          INSERT_SCOPES[(INSERT_SCOPES.indexOf(state.insertScope) + 1) % INSERT_SCOPES.length] ??
+          'voice',
       }
     case 'noteInput':
       if (!state.caretShown) return action.on === false ? state : { ...state, caretShown: true }
@@ -799,7 +808,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       }
       if (!state.caretShown) return state
       const room = state.insert
-        ? makeRoom(draft, layer, caret, stepOf(state), state.insertScope === 'global')
+        ? makeRoom(draft, layer, caret, stepOf(state), state.insertScope)
         : draft
       const result = writeRest(room, layer, caret, stepOf(state))
       return commit(state, result.draft, {

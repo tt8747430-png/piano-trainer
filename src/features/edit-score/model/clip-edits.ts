@@ -182,14 +182,7 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   if (edit === 'paste' || edit === 'pasteHalf' || edit === 'pasteDouble') {
     const clip = clipFor(state, edit)
     if (!clip) return state
-    const pasted = pasteNotes(
-      draft,
-      layer,
-      caret,
-      clip,
-      state.insert,
-      state.insertScope === 'global',
-    )
+    const pasted = pasteNotes(draft, layer, caret, clip, state.insert, state.insertScope)
     const span = { from: caret, to: pasted.end }
     return commit(state, pasted.draft, {
       caret: pasted.end,
@@ -234,7 +227,7 @@ export function repeated(state: EditorState): EditorState {
     : copied(typeof where === 'number' ? { ...state, caret: tick, chordNote: null } : state, layer)
   if (!clip || clip.notes.length === 0) return state
   const at = span ? span.to : tick + clip.ticks
-  const pasted = pasteNotes(draft, layer, at, clip, state.insert, state.insertScope === 'global')
+  const pasted = pasteNotes(draft, layer, at, clip, state.insert, state.insertScope)
   const copy = { from: at, to: pasted.end }
   return commit(state, pasted.draft, {
     caret: pasted.end,
@@ -249,7 +242,7 @@ export function copiedTo(state: EditorState, at: Tick, layer: NoteLayer): Editor
   if (state.layer === 'chords') return state
   const clip = copied(state, state.layer)
   if (!clip) return state
-  const pasted = pasteNotes(draft, layer, at, clip, state.insert, state.insertScope === 'global')
+  const pasted = pasteNotes(draft, layer, at, clip, state.insert, state.insertScope)
   const copy = { from: at, to: pasted.end }
   return commit(state, pasted.draft, {
     caret: pasted.end,

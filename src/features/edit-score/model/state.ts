@@ -86,7 +86,7 @@ export interface Struck {
 }
 
 export type EditMode = 'replace' | 'chord' | 'pitches'
-export const INSERT_SCOPES = ['voice', 'global'] as const
+export const INSERT_SCOPES = ['voice', 'player', 'global'] as const
 export type InsertScope = (typeof INSERT_SCOPES)[number]
 
 interface GrowingLine {

@@ -18,7 +18,7 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const chordNote = useEditorState((state) => state.chordNote)
   const mode = useEditorState((state) => state.mode)
   const insert = useEditorState((state) => state.insert)
-  const everywhere = useEditorState((state) => state.insertScope === 'global')
+  const scope = useEditorState((state) => state.insertScope)
   const adding = useEditorState((state) => state.addOnDrag)
   const locked = useEditorState((state) => state.caretLocked)
   const both = useEditorState((state) => state.bothStaves)
@@ -56,7 +56,15 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const placed = said.kind === 'end' ? located : `${part} · ${located}`
   const inserting = insert && layer !== 'chords'
   const modes = [
-    ...(inserting ? [everywhere ? t('mode.insertGlobal') : t('mode.insert')] : []),
+    ...(inserting
+      ? [
+          scope === 'global'
+            ? t('mode.insertGlobal')
+            : scope === 'player'
+              ? t('mode.insertPlayer')
+              : t('mode.insert'),
+        ]
+      : []),
     ...(said.mode ? [t(`mode.${said.mode}`)] : []),
   ]
   const told = [placed, ...modes.map((mode) => t('caret.mode', { mode }))].join(' · ')

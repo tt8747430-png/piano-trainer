@@ -26,7 +26,7 @@ import {
   type SpelledNote,
   type Tick,
 } from '@/shared/lib/music'
-import type { HandId } from '@/entities/piece'
+import { HAND_IDS, type HandId } from '@/entities/piece'
 import { staffPlace } from '@/shared/lib/notation'
 import {
   byTime,
@@ -40,7 +40,7 @@ import {
 } from './draft'
 import { insertBar } from './bars'
 import { ratiosCarried, remarked, withNoteMark } from './note-marks'
-import type { GraceKind, TickSpan } from './state'
+import type { GraceKind, InsertScope, TickSpan } from './state'
 import { barAt, barsOf, keyAt, totalTicks } from './timeline'
 
 interface Written {
@@ -118,6 +118,22 @@ function chordsShifted(draft: Draft, at: Tick, ticks: Tick): Draft {
   }
 }
 
+function makeRoomForPlayer(draft: Draft, at: Tick, ticks: Tick): Draft {
+  const pushed = HAND_IDS.flatMap((hand) => draft.hands[hand]).filter((n) => n.startTick >= at)
+  const end = Math.max(0, ...pushed.map((n) => n.startTick + n.durationTicks)) + ticks
+  const grown = pushed.length > 0 && end > totalTicks(draft) ? reaching(draft, end - 1) : draft
+  const hands = HAND_IDS.reduce(
+    (moved, hand) => withNotes(moved, hand, shifted(notesOf(moved, hand), at, ticks)),
+    grown,
+  )
+  return {
+    ...hands,
+    pedal: hands.pedal.map((event) =>
+      event.tick >= at ? { ...event, tick: event.tick + ticks } : event,
+    ),
+  }
+}
+
 function makeRoomEverywhere(draft: Draft, at: Tick, ticks: Tick): Draft {
   const pushed = everyNote(draft).filter((n) => n.startTick >= at)
   const end = Math.max(0, ...pushed.map((n) => n.startTick + n.durationTicks)) + ticks
@@ -135,9 +151,10 @@ export function makeRoom(
   layer: NoteLayer,
   at: Tick,
   ticks: Tick,
-  everywhere = false,
+  scope: InsertScope = 'voice',
 ): Draft {
-  if (everywhere) return makeRoomEverywhere(draft, at, ticks)
+  if (scope === 'global') return makeRoomEverywhere(draft, at, ticks)
+  if (scope === 'player' && isHandLayer(layer)) return makeRoomForPlayer(draft, at, ticks)
   const pushed = notesOf(draft, layer).filter((n) => n.startTick >= at)
   const end = Math.max(0, ...pushed.map((n) => n.startTick + n.durationTicks)) + ticks
   const grown = pushed.length > 0 && end > totalTicks(draft) ? reaching(draft, end - 1) : draft
@@ -208,8 +225,8 @@ export const insertNotes = (
   at: Tick,
   keys: readonly Midi[],
   ticks: Tick,
-  everywhere = false,
-): Written => writeNotes(makeRoom(draft, layer, at, ticks, everywhere), layer, at, keys, ticks)
+  scope: InsertScope = 'voice',
+): Written => writeNotes(makeRoom(draft, layer, at, ticks, scope), layer, at, keys, ticks)
 
 export function writeRest(draft: Draft, layer: NoteLayer, at: Tick, ticks: Tick): Written {
   if (at >= totalTicks(draft)) return { draft, end: at }

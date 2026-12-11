@@ -105,7 +105,7 @@ export function editedInVoice(
   }
   const others = (hand: HandId) => kept[hand]
   if (voice === 1 && HAND_IDS.every((hand) => others(hand).length === 0)) return edit(state)
-  const everywhere = state.insert && state.insertScope === 'global' && INSERTING.has(action.type)
+  const everywhere = state.insert && state.insertScope !== 'voice' && INSERTING.has(action.type)
   const riding: DraftStaff[] = everywhere
     ? HAND_IDS.map((hand) => ({ clef: 'treble', notes: others(hand) }))
     : []
