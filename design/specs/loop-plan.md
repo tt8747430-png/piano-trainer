@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: both audits built, phone pass done; a review of this round's diff running
+- Reached: review fixed; MusicXML round-trips tempo words, tuplet looks, hairpin words
 
 ## The owner's asks, verbatim (open)
 
@@ -92,7 +92,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
       (2026-12-11), built: lyrics above the staff, a whole verse typed at once, text on more than one line,
       underline and strikethrough, chord symbols every bar. Covered already: crosshairs (a dragged mark's dashed
       snap guides). Not built: show all handles (grips show on what is chosen, enough on a learner's score),
-      polychords and modal chord symbols (a jazz arranger's, outside the learner's chord grammar). Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
+      polychords and modal chord symbols (a jazz arranger's, outside the learner's chord grammar). Third audit (2026-12-11), `SELECTION.md` and `NOTE_INPUT.md`: present already (filters, ⇧⌘A, ⌘G,
+      Pitches mode as Lock duration, lock caret, scissors at every grid point, explode, invert/retrograde/rotate,
+      audition). Built: a chosen note sounds at its velocity. Left: Tab through items at a position (Tab moves
+      focus, the app's rule), Reduce and Map scale (an arranger's, not a learner's). Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
