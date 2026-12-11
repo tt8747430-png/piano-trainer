@@ -683,6 +683,7 @@ export const editor = {
   hideAccidental: 'Hide accidental',
   dashedSlur: 'Dashed slur',
   dashedTie: 'Dashed tie',
+  niente: 'Niente circle',
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',

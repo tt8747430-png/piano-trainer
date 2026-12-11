@@ -248,6 +248,7 @@ export const NOTE_FLAGS = [
   'noAccid',
   'slurDashed',
   'tieDashed',
+  'niente',
   'featherAccel',
   'featherRit',
 ] as const

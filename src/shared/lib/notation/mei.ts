@@ -424,6 +424,7 @@ interface Open {
   hairpin?: {
     readonly id: string
     readonly form: 'cres' | 'dim'
+    readonly niente?: true
     readonly vo?: number
     readonly ho?: number
   }
@@ -992,7 +993,7 @@ class Writer {
     if (marks.hairpin) {
       if (open.hairpin)
         controls.push(
-          `<hairpin xml:id="${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" staff="${n}" form="${open.hairpin.form}" startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}${open.hairpin.ho ? ` ho="${open.hairpin.ho}"` : ''}/>`,
+          `<hairpin xml:id="${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" staff="${n}" form="${open.hairpin.form}"${open.hairpin.niente ? ' niente="true"' : ''} startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}${open.hairpin.ho ? ` ho="${open.hairpin.ho}"` : ''}/>`,
         )
       open.hairpin =
         marks.hairpin === 'end'
@@ -1000,6 +1001,7 @@ class Writer {
           : {
               id,
               form: marks.hairpin === 'cresc' ? 'cres' : 'dim',
+              ...(marks.niente ? { niente: true as const } : {}),
               ...(marks.offsets?.hairpin ? { vo: marks.offsets.hairpin } : {}),
               ...(marks.shifts?.hairpin ? { ho: marks.shifts.hairpin } : {}),
             }

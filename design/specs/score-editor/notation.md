@@ -1424,3 +1424,9 @@ note), as keys in the Notes toolbox and rows in Properties › Ties; saved words
 reads `sub p` (or `sub.`, `subito`), `poco f`, `più f` (or `piu`), `meno p`, printed "sub. p", "poco f", "più f",
 "meno p": the word in text type, the level as its dynamic glyph. Saved word `dq:<qualifier>`; MusicXML
 `<other-dynamics>` beside the level in one `<dynamics>`, read back. Retyping the level alone drops the word.
+
+### Niente hairpins, Dorico's (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §2 Hairpin, Niente: a small circle at the quiet end of a hairpin. A note
+flag on the hairpin's first note, Niente circle (Notes toolbox, Properties › Common); saved word `niente`; MEI
+`niente="true"`, which Verovio draws at the tip; MusicXML `<wedge niente="yes">`, read back.

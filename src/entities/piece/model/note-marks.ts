@@ -333,6 +333,7 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'nohead') read = once('noHead', true)
     else if (word === 'slurdash') read = once('slurDashed', true)
     else if (word === 'tiedash') read = once('tieDashed', true)
+    else if (word === 'niente') read = once('niente', true)
     else if (word === 'noaccid') read = once('noAccid', true)
     else if (word === 'unc') read = once('uncautioned', true)
     else if (word === 'facc') read = once('featherAccel', true)
@@ -418,6 +419,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.noHead && 'nohead',
     marks.slurDashed && 'slurdash',
     marks.tieDashed && 'tiedash',
+    marks.niente && 'niente',
     marks.noAccid && 'noaccid',
     marks.uncautioned && 'unc',
     marks.featherAccel && 'facc',

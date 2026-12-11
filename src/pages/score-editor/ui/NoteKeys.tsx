@@ -573,6 +573,7 @@ function NoteBar() {
       {onStaff ? <FlagKey flag="mute" /> : null}
       {onStaff ? <FlagKey flag="slurDashed" /> : null}
       {onStaff ? <FlagKey flag="tieDashed" /> : null}
+      {onStaff ? <FlagKey flag="niente" /> : null}
       {onStaff ? <ScissorsKeys /> : null}
       {onStaff ? <MeetNextKeys /> : null}
       {onStaff && !toolbar ? <TieKey /> : null}
@@ -1219,11 +1220,24 @@ const FLAG_LABEL = {
   noAccid: 'hideAccidental',
   slurDashed: 'dashedSlur',
   tieDashed: 'dashedTie',
+  niente: 'niente',
   featherAccel: 'beams.featherAccel',
   featherRit: 'beams.featherRit',
 } as const
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  niente: (
+    <>
+      <circle cx="5.5" cy="12" r="2.2" fill="none" stroke="currentColor" strokeWidth="1.4" />
+      <path
+        d="M8 12L20 7M8 12L20 17"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeLinecap="round"
+      />
+    </>
+  ),
   slurDashed: (
     <path
       d="M4 15c4-6 12-6 16 0"

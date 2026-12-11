@@ -897,6 +897,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const kind = child.attrs.type
           read.mark({
             hairpin: kind === 'crescendo' ? 'cresc' : kind === 'diminuendo' ? 'dim' : 'end',
+            ...(child.attrs.niente === 'yes' ? { niente: true } : {}),
           })
           break
         }

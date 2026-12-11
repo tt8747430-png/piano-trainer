@@ -693,6 +693,7 @@ export const editor: LocaleResources['editor'] = {
   hideAccidental: 'Скрыть знак альтерации',
   dashedSlur: 'Пунктирная лига',
   dashedTie: 'Пунктирная связующая лига',
+  niente: 'Кружок niente',
   repeat: 'Повторить',
   grace: 'Форшлаг',
   acciaccatura: 'Короткий форшлаг',

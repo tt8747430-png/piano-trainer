@@ -911,7 +911,10 @@ class PartWriter {
         out.push(
           direction(
             below,
-            tag('wedge', { type: marks.hairpin === 'cresc' ? 'crescendo' : 'diminuendo' }),
+            tag('wedge', {
+              type: marks.hairpin === 'cresc' ? 'crescendo' : 'diminuendo',
+              niente: marks.niente && 'yes',
+            }),
             staffXml(number),
           ),
         )
