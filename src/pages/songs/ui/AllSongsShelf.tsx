@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { entryTitles, PieceLink, type Entry } from '@/entities/piece'
+import { entryTitles, factsOf, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { useProgress, isLearned } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { useLocale } from '@/shared/i18n'
@@ -15,7 +15,12 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
   const locale = useLocale()
   const plays = useProgress((state) => state.songs)
   const learned = useProgress((state) => state.learned)
+  const repertoire = useRepertoire()
   if (songs.length === 0) return null
+  const barsOf = (id: string) => {
+    const piece = repertoire.piece(id)
+    return piece ? factsOf(piece).bars : []
+  }
   return (
     <section aria-labelledby="songs-all" className="flex flex-col gap-3">
       <SectionHead id="songs-all" title={t('all.title')}>
@@ -49,7 +54,7 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
                     ? t('all.learned')
                     : partway
                       ? t('continue.bar', {
-                          bar: printedBarNumber([], play.at, play.pickup),
+                          bar: printedBarNumber(barsOf(entry.id), play.at, play.pickup),
                           total: barsCounted(play.bars, play.pickup),
                         })
                       : t('row.notStarted')}

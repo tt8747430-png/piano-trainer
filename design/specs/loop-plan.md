@@ -26,7 +26,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
 - Item: score editor review loop, pass 3 (in the cloud): 5 reviewers running
-- Reached: pass 2 leftovers: hand tool, fourth dot, inverse swell done; multi-staff selection next
+- Reached: Multi-staff selection done; KeepBars and AllSongsShelf printed bar numbers next
 
 ## The owner's asks, verbatim (open)
 
@@ -57,7 +57,7 @@ after every compaction, so the plan is read from the file, never from a summary.
     number, Follow playhead and zoom's Whole page; a popover hairpin over a selection (opening a field clears it); atonal and open
     keys; additive meters kept as 2+3. Pass 4 after the consolidation plan. Left from pass 2 (H hand tool cb6601aec, the fourth dot 5382cfe84, the inverse swell 72c0429f9 done; ⌥N/⌥M,
     ⇧⌥←→, O, K, comma, ⇧N and the dot kept on a new value found built; Insert's Player scope and the selection over
-    several staves, ⇧↑↓ and ⌘⇧↑↓, done): KeepBars and AllSongsShelf printed bar numbers.
+    several staves, ⇧↑↓ and ⌘⇧↑↓, done; KeepBars and AllSongsShelf say printed bar numbers). Pass 2's leftovers all done.
     For pass 2 to check: changing a dotted note's value keeps the dot (a dotted half pressed to quarter becomes a
     dotted quarter) — Dorico's rule from `NOTE_INPUT.md`; keys not built yet: O force duration, K pitch before
     duration, `,` rest mode, stress/unstress, ⇧⌥←→ by the grid, Return/⇧N start input, Z/X zoom, H hand tool.

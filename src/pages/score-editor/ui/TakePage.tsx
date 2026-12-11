@@ -33,7 +33,8 @@ function TakeView({ take }: { take: Take }) {
   const locale = useLocale()
   const song = useSongTitle(take.pieceId)
   const played = useRepertoire().piece(take.pieceId)
-  const pickup = played ? factsOf(played).pickup : false
+  const facts = played ? factsOf(played) : null
+  const pickup = facts?.pickup ?? false
   const play = useTakePlay()
   const title = useTakeTitle(take)
   const download = useTakeDownload(take)
@@ -90,7 +91,13 @@ function TakeView({ take }: { take: Take }) {
           className="h-30 lg:h-55"
         />
         <div className="flex w-full flex-col lg:max-w-140">
-          <KeepBars take={take} kept={kept} pickup={pickup} onChange={setKept} />
+          <KeepBars
+            take={take}
+            kept={kept}
+            pickup={pickup}
+            bars={facts?.bars ?? []}
+            onChange={setKept}
+          />
           <DangerGroup>
             <RowButton tone="danger" title={t('recorder.delete')} onClick={remove} />
           </DangerGroup>
