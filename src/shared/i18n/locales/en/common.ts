@@ -127,7 +127,6 @@ export const common = {
     advanced: 'Advanced',
     professional: 'Professional',
   },
-  rating: { known: 'Known', gap: 'Gap', unknown: 'Not checked yet' },
   hands: { both: 'Both hands', rh: 'Right hand', lh: 'Left hand' },
   handsShort: { both: 'Both', rh: 'Right', lh: 'Left' },
   note: {

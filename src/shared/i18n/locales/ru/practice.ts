@@ -606,7 +606,6 @@ export const practice: LocaleResources['practice'] = {
     placesLabel: 'Показать',
     rows: 'Библиотека',
     all: 'Все',
-    books: 'Книги',
     styles: 'Стили',
     mine: 'Мои',
     recent: 'Недавние',

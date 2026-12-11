@@ -177,7 +177,6 @@ export const music = {
     label: 'Key',
     major: '{{tonic}} major',
     minor: '{{tonic}} minor',
-    in: 'In {{key}}',
     mode: 'Major or minor',
     majorMode: 'Major',
     minorMode: 'Minor',
@@ -351,14 +350,9 @@ export const music = {
     prestissimo: { name: 'Prestissimo', meaning: 'As fast as possible' },
   },
   degree: {
-    label: 'Scale degrees',
-    tonic: 'Tonic',
     supertonic: 'Supertonic',
-    mediant: 'Mediant',
     subdominant: 'Subdominant',
-    dominant: 'Dominant',
     submediant: 'Submediant',
-    leadingTone: 'Leading tone',
     subtonic: 'Subtonic',
   },
 } as const

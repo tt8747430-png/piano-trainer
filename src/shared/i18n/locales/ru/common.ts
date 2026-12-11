@@ -129,7 +129,6 @@ export const common: LocaleResources['common'] = {
     advanced: 'Продвинутый',
     professional: 'Профессиональный',
   },
-  rating: { known: 'Знаю', gap: 'Не усвоено', unknown: 'Ещё не проверено' },
   hands: { both: 'Обе руки', rh: 'Правая рука', lh: 'Левая рука' },
   handsShort: { both: 'Обе', rh: 'Правая', lh: 'Левая' },
   note: {

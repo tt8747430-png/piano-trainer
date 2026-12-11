@@ -179,7 +179,6 @@ export const music: LocaleResources['music'] = {
     label: 'Тональность',
     major: '{{tonic}} мажор',
     minor: '{{tonic}} минор',
-    in: 'В тональности {{key}}',
     mode: 'Мажор или минор',
     majorMode: 'Мажор',
     minorMode: 'Минор',
@@ -360,14 +359,9 @@ export const music: LocaleResources['music'] = {
     prestissimo: { name: 'Престиссимо', meaning: 'Как можно быстрее' },
   },
   degree: {
-    label: 'Ступени',
-    tonic: 'Тоника',
     supertonic: 'Верхний вводный тон',
-    mediant: 'Медианта',
     subdominant: 'Субдоминанта',
-    dominant: 'Доминанта',
     submediant: 'Субмедианта',
-    leadingTone: 'Вводный тон',
     subtonic: 'Субтоника',
   },
 }

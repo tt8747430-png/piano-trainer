@@ -1058,7 +1058,6 @@ export const editor = {
   recorder: {
     more: 'Recording actions',
     title: 'Recordings',
-    record: 'Record',
     needsMidi: 'Recording requires a MIDI keyboard.',
     full: 'Recording storage is full. Delete a recording to record another.',
     nothing: 'No notes were played.',
@@ -1307,7 +1306,6 @@ export const editor = {
     deleteBody:
       'It will be permanently deleted, along with any unpublished changes and all saved versions.',
     deleted: 'Deleted',
-    footnote: 'This action can’t be undone.',
   },
   publishPage: {
     title: 'Publish',

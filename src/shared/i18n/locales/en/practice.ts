@@ -595,7 +595,6 @@ export const practice = {
     placesLabel: 'Show',
     rows: 'The library',
     all: 'All',
-    books: 'Books',
     styles: 'Styles',
     mine: 'Mine',
     recent: 'Recently used',
