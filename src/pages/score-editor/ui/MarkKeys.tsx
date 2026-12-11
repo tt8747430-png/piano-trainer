@@ -1,6 +1,6 @@
 import { FieldKey } from './FieldKey'
 import { PaletteGlyph } from './palette-glyph'
-import type { ReactNode } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   canMergePedalLines,
@@ -12,14 +12,21 @@ import {
   type MarkChoice,
 } from '@/features/score-editor'
 import {
-  DYNAMICS,
+  COMBINED,
+  FORCES,
+  LEVELS,
+  QUALIFIER_TEXT,
   TREMOLO_STROKES,
   SWING_STRENGTHS,
   SWING_UNITS,
   swingMark,
   swingOf,
   type Articulation,
+  type Breath,
   type Caesura,
+  type Dynamic,
+  type DynamicQualifier,
+  type Fermata,
   type Pedal,
   type SwingUnit,
 } from '@/shared/lib/music'
@@ -27,9 +34,11 @@ import { PaletteFormContext } from './palette-form'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useNotesChosen } from '../model/use-notes-chosen'
 import type { Tool } from '../model/shortcuts'
-import { KeyGrid, PaletteKey, PopoverKey, SERIF_SIGN } from './palette-keys'
+import { KeyGrid, PaletteKey, PanelGroup, PopoverKey, SERIF_SIGN } from './palette-keys'
+import { FlagKey } from './NoteKeys'
 import { LineKeys } from './LineKeys'
 import { Drawn } from './Drawn'
+import { BarFermataKey } from './ScoreKeys'
 
 const MUSIC = 'font-music text-3xl leading-none'
 const PRINTED = `${SERIF_SIGN} italic`
@@ -177,49 +186,98 @@ export function ArticulationKeys() {
   )
 }
 
+const DOT = <path d="M11 17.5h2v2h-2z" fill="currentColor" stroke="none" />
+
+const FERMATA_KEYS: readonly { fermata: Fermata; path: string }[] = [
+  { fermata: 'fermata', path: 'M3.5 16a8.5 8.5 0 0 1 17 0' },
+  { fermata: 'fermata-very-short', path: 'M3.5 16L12 5l8.5 11M7.5 16L12 10.2l4.5 5.8' },
+  { fermata: 'fermata-short', path: 'M3.5 16L12 5l8.5 11' },
+  { fermata: 'fermata-long', path: 'M3.5 16V6.5h17V16' },
+  { fermata: 'fermata-very-long', path: 'M3.5 16V5h17v11M7.5 16V9h9v7' },
+  { fermata: 'curlew', path: 'M4 17c0-6.5 3.6-10 8-10s7 3 7 7.5' },
+  { fermata: 'fermata-long-henze', path: 'M3.5 16c2-6.5 15-6.5 17 0M3.5 16v-3M20.5 16v-3' },
+  { fermata: 'fermata-short-henze', path: 'M3.5 15c2.5-4.5 14.5-4.5 17 0' },
+]
+
+const BREATH_KEYS: readonly { breath: Breath; path: string; extra?: ReactNode }[] = [
+  {
+    breath: 'breath',
+    path: 'M14.2 9.4c0 3.3-1.7 5.8-4.2 7.1',
+    extra: <circle cx="12.4" cy="9.4" r="2" fill="currentColor" stroke="none" />,
+  },
+  { breath: 'breath-tick', path: 'M7 12.5l3.2 4L17.5 6' },
+  { breath: 'breath-upbow', path: 'M8 6l4 12 4-12' },
+  { breath: 'breath-salzedo', path: 'M6 15.5a6 6 0 0 1 12 0', extra: DOT },
+]
+
+function FermataKeys() {
+  const { t } = useTranslation('editor')
+  return FERMATA_KEYS.map(({ fermata, path }) => (
+    <MarkKey
+      key={fermata}
+      mark={{ kind: 'articulation', articulation: fermata }}
+      label={t(`marks.${fermata}`)}
+    >
+      <Drawn>
+        {DOT}
+        <path d={path} />
+      </Drawn>
+    </MarkKey>
+  ))
+}
+
+function BreathKeys() {
+  const { t } = useTranslation('editor')
+  return BREATH_KEYS.map(({ breath, path, extra }) => (
+    <MarkKey
+      key={breath}
+      mark={{ kind: 'articulation', articulation: breath }}
+      label={t(`marks.${breath}`)}
+    >
+      <Drawn>
+        {extra}
+        <path d={path} />
+      </Drawn>
+    </MarkKey>
+  ))
+}
+
+function CaesuraKeys() {
+  const { t } = useTranslation('editor')
+  return CAESURA_KEYS.map(({ caesura, path, filled }) => (
+    <MarkKey
+      key={caesura}
+      mark={{ kind: 'articulation', articulation: caesura }}
+      label={t(`marks.${caesura}`)}
+    >
+      <Drawn>
+        <path d={path} {...(filled && { fill: 'currentColor', stroke: 'none' })} />
+      </Drawn>
+    </MarkKey>
+  ))
+}
+
 export function HoldKeys() {
   const { t } = useTranslation('editor')
   return (
     <>
-      <MarkKey mark={{ kind: 'articulation', articulation: 'fermata' }} label={t('marks.fermata')}>
-        <span aria-hidden className={MUSIC}>
-          𝄐
-        </span>
-      </MarkKey>
-      <MarkKey
-        mark={{ kind: 'articulation', articulation: 'fermata-short' }}
-        label={t('marks.fermata-short')}
-      >
-        <Drawn>
-          <path d="M11 17.5h2v2h-2z" fill="currentColor" stroke="none" />
-          <path d="M3.5 16L12 5l8.5 11" />
-        </Drawn>
-      </MarkKey>
-      <MarkKey
-        mark={{ kind: 'articulation', articulation: 'fermata-long' }}
-        label={t('marks.fermata-long')}
-      >
-        <Drawn>
-          <path d="M11 17.5h2v2h-2z" fill="currentColor" stroke="none" />
-          <path d="M3.5 16V6.5h17V16" />
-        </Drawn>
-      </MarkKey>
-      <MarkKey mark={{ kind: 'articulation', articulation: 'breath' }} label={t('marks.breath')}>
-        <span aria-hidden className="font-display text-3xl font-bold leading-none">
-          ’
-        </span>
-      </MarkKey>
-      {CAESURA_KEYS.map(({ caesura, path, filled }) => (
-        <MarkKey
-          key={caesura}
-          mark={{ kind: 'articulation', articulation: caesura }}
-          label={t(`marks.${caesura}`)}
-        >
-          <Drawn>
-            <path d={path} {...(filled && { fill: 'currentColor', stroke: 'none' })} />
-          </Drawn>
-        </MarkKey>
-      ))}
+      <PanelGroup fold="holds/fermatas" title={t('palette.groups.fermatas')}>
+        <KeyGrid label={t('palette.groups.fermatas')}>
+          <FermataKeys />
+          <BarFermataKey />
+        </KeyGrid>
+      </PanelGroup>
+      <PanelGroup fold="holds/breaths" title={t('palette.groups.breathMarks')}>
+        <KeyGrid label={t('palette.groups.breathMarks')}>
+          <BreathKeys />
+        </KeyGrid>
+      </PanelGroup>
+      <PanelGroup fold="holds/caesuras" title={t('palette.groups.caesuras')}>
+        <KeyGrid label={t('palette.groups.caesuras')}>
+          <CaesuraKeys />
+          <FieldKey field="holds" />
+        </KeyGrid>
+      </PanelGroup>
     </>
   )
 }
@@ -523,18 +581,113 @@ export function MergePedalsKey() {
   )
 }
 
+const QUALIFIER_ROWS = [
+  ['subito', 'possibile'],
+  ['poco', 'molto', 'piu', 'meno'],
+] as const satisfies readonly (readonly DynamicQualifier[])[]
+
+function useChosenDynamic(): Dynamic | null {
+  return useEditorState((state) => {
+    const dynamics = new Set(chosenNotes(state).map((n) => n.marks?.dynamic))
+    const [only] = dynamics
+    return dynamics.size === 1 && only !== undefined ? only : null
+  })
+}
+
+const dynamicMark = (dynamic: Dynamic, qualifier: DynamicQualifier | null): MarkChoice =>
+  qualifier ? { kind: 'dynamic', dynamic, qualifier } : { kind: 'dynamic', dynamic }
+
+function QualifierKeys({
+  qualifiers,
+  value,
+  onChange,
+}: {
+  qualifiers: readonly DynamicQualifier[]
+  value: DynamicQualifier | null
+  onChange: (next: DynamicQualifier | null) => void
+}) {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const chosen = useChosenDynamic()
+  return qualifiers.map((qualifier) => (
+    <PaletteKey
+      key={qualifier}
+      label={t(`dynamicQualifier.${qualifier}`)}
+      pressed={value === qualifier}
+      onClick={() => {
+        const next = value === qualifier ? null : qualifier
+        onChange(next)
+        if (chosen) actions.dispatch({ type: 'mark', mark: dynamicMark(chosen, next) })
+      }}
+      className="text-foreground"
+    >
+      <span aria-hidden className={`${SERIF_SIGN} text-sm italic`}>
+        {QUALIFIER_TEXT[qualifier]}
+      </span>
+    </PaletteKey>
+  ))
+}
+
+function DynamicSignKeys({
+  dynamics,
+  qualifier,
+}: {
+  dynamics: readonly Dynamic[]
+  qualifier: DynamicQualifier | null
+}) {
+  const { t } = useTranslation('editor')
+  return dynamics.map((dynamic) => (
+    <MarkKey key={dynamic} mark={dynamicMark(dynamic, qualifier)} label={t(`marks.${dynamic}`)}>
+      <span aria-hidden className={PRINTED}>
+        {dynamic}
+      </span>
+    </MarkKey>
+  ))
+}
+
 export function DynamicKeys() {
   const { t } = useTranslation('editor')
+  const [qualifier, setQualifier] = useState<DynamicQualifier | null>(null)
+  const immediate = t('palette.groups.immediateDynamics')
+  const gradual = t('palette.groups.gradualDynamics')
+  const force = t('palette.groups.forceDynamics')
+  const combined = t('palette.groups.combinedDynamics')
   return (
     <>
-      <FieldKey field="dynamic" />
-      {DYNAMICS.map((dynamic) => (
-        <MarkKey key={dynamic} mark={{ kind: 'dynamic', dynamic }} label={t(`marks.${dynamic}`)}>
-          <span aria-hidden className={PRINTED}>
-            {dynamic}
-          </span>
-        </MarkKey>
-      ))}
+      <PanelGroup fold="dynamics/immediate" title={immediate}>
+        <KeyGrid label={t('palette.groups.qualifiers')} fit>
+          {QUALIFIER_ROWS.map((row) => (
+            <QualifierKeys
+              key={row.join()}
+              qualifiers={row}
+              value={qualifier}
+              onChange={setQualifier}
+            />
+          ))}
+        </KeyGrid>
+        <KeyGrid label={immediate}>
+          <DynamicSignKeys dynamics={LEVELS} qualifier={qualifier} />
+          <FieldKey field="dynamic" />
+        </KeyGrid>
+      </PanelGroup>
+      <PanelGroup fold="dynamics/gradual" title={gradual}>
+        <KeyGrid label={gradual}>
+          <LineKeys lines={['cresc', 'dim', 'messa']} />
+          <FlagKey flag="hairpinWords" />
+          <FlagKey flag="pocoAPoco" />
+          <FlagKey flag="niente" />
+        </KeyGrid>
+      </PanelGroup>
+      <PanelGroup fold="dynamics/force" title={force}>
+        <KeyGrid label={force}>
+          <DynamicSignKeys dynamics={FORCES} qualifier={qualifier} />
+        </KeyGrid>
+      </PanelGroup>
+      <PanelGroup fold="dynamics/combined" title={combined}>
+        <KeyGrid label={combined}>
+          <DynamicSignKeys dynamics={COMBINED} qualifier={qualifier} />
+        </KeyGrid>
+      </PanelGroup>
     </>
   )
 }

@@ -12,6 +12,8 @@ import {
   type Articulation,
   type Fermata,
   type Caesura,
+  type Breath,
+  breathOf,
   caesuraOf,
   fermataOf,
   type Barline,
@@ -335,11 +337,35 @@ const ARTIC: Readonly<Partial<Record<Articulation, string>>> = {
   open: 'open',
 }
 const FERMATA_SHAPE: Readonly<Record<Fermata, string>> = {
-  'fermata-short': ' shape="angular"',
   fermata: '',
+  'fermata-short': ' shape="angular"',
   'fermata-long': ' shape="square"',
+  'fermata-very-short': 'fermataVeryShort',
+  'fermata-very-long': 'fermataVeryLong',
+  'fermata-short-henze': 'fermataShortHenze',
+  'fermata-long-henze': 'fermataLongHenze',
+  curlew: 'curlew',
 }
-const RIGHT: Readonly<Record<Barline, string>> = { double: 'dbl', final: 'end', repeat: 'rptend' }
+const fermataLook = (fermata: Fermata, above: boolean): string => {
+  const shape = FERMATA_SHAPE[fermata]
+  if (shape === '' || shape.startsWith(' ')) return shape
+  const name = fermata === 'curlew' ? shape : `${shape}${above ? 'Above' : 'Below'}`
+  return ` glyph.auth="smufl" glyph.name="${name}"`
+}
+const BREATH_GLYPH: Readonly<Record<Breath, string>> = {
+  breath: '',
+  'breath-tick': ' glyph.auth="smufl" glyph.name="breathMarkTick"',
+  'breath-upbow': ' glyph.auth="smufl" glyph.name="breathMarkUpbow"',
+  'breath-salzedo': ' glyph.auth="smufl" glyph.name="breathMarkSalzedo"',
+}
+const RIGHT: Readonly<Record<Barline, string>> = {
+  double: 'dbl',
+  final: 'end',
+  repeat: 'rptend',
+  dashed: 'dashed',
+  dotted: 'dotted',
+  heavy: 'heavy',
+}
 
 const harmText = (
   { symbol, look }: { readonly symbol: string; readonly look?: ChordLook },
@@ -708,7 +734,7 @@ class Writer {
     if (last.fine) controls.push(ending('fine', 'Fine'))
     if (last.toCoda) controls.push(ending('toCoda', 'To Coda 𝄌'))
     if (last.jump) controls.push(ending('jump', JUMP_TEXT[last.jump]))
-    if (index === this.score.measures.length - 1)
+    if (index + Math.max(resting, 1) - 1 === this.score.measures.length - 1)
       for (const open of this.open.values()) {
         if (open.octave) this.closeOctave(open)
         if (open.bracket) this.closeBracket(open)
@@ -1094,10 +1120,13 @@ class Writer {
     const fermata = fermataOf(marks.articulations)
     if (fermata)
       controls.push(
-        `<fermata ${own(fermata)} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"${FERMATA_SHAPE[fermata]}/>`,
+        `<fermata ${own(fermata)} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"${fermataLook(fermata, above)}/>`,
       )
-    if (marks.articulations?.includes('breath'))
-      controls.push(`<breath ${own('breath')} staff="${n}" tstamp="${after}"/>`)
+    const breath = breathOf(marks.articulations)
+    if (breath)
+      controls.push(
+        `<breath ${own(breath)} staff="${n}" tstamp="${after}"${BREATH_GLYPH[breath]}/>`,
+      )
     const caesura = caesuraOf(marks.articulations)
     if (caesura)
       controls.push(

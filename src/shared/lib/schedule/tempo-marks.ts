@@ -23,6 +23,15 @@ const MOVE_TO: Partial<Record<Expression, number>> = {
   calando: SLOWER,
   morendo: SLOWER,
   smorzando: SLOWER,
+  lentando: SLOWER,
+  precipitando: 1.33,
+}
+const HELD: Partial<Record<Expression, number>> = {
+  riten: SLOWER,
+  lento: 0.85,
+  mosso: 1.15,
+  movimento: 1.15,
+  stretto: 1.2,
 }
 const CHANGE_TICKS = 2 * TICKS_PER_BEAT
 const STEP = TICKS_PER_BEAT / 8
@@ -34,9 +43,14 @@ type Marked = readonly {
 }[]
 
 const FERMATA: Readonly<Record<Fermata, number>> = {
+  'fermata-very-short': 1.125,
   'fermata-short': 1.25,
+  'fermata-short-henze': 1.25,
   fermata: 1.5,
+  curlew: 1.5,
   'fermata-long': 2,
+  'fermata-long-henze': 2,
+  'fermata-very-long': 3,
 }
 
 interface TempoChange {
@@ -74,12 +88,12 @@ function tempoChanges(
       const fixed = expression && MOVE_TO[expression]
       const speed = n.marks?.finalSpeed
       const moving = fixed && (speed ? speed / 100 : fixed)
+      const held = expression && HELD[expression]
       if (moving) changes.push({ tick: n.startTick, kind: 'move', target: moving })
-      else if (expression === 'riten')
-        changes.push({ tick: n.startTick, kind: 'held', target: SLOWER })
+      else if (held) changes.push({ tick: n.startTick, kind: 'held', target: held })
       else if (expression === 'a-tempo')
         changes.push({ tick: n.startTick, kind: 'back', target: 1 })
-      else if (expression === 'tempo-primo')
+      else if (expression === 'tempo-primo' || expression === 'tempo-i')
         changes.push({ tick: n.startTick, kind: 'first', target: 1 })
       const fermata = fermataOf(n.marks?.articulations)
       if (fermata && n.durationTicks)

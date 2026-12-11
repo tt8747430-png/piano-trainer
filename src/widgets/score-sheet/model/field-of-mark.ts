@@ -1,0 +1,34 @@
+import { CAESURAS, FERMATAS, JAZZ_MARKS } from '@/shared/lib/music'
+import type { SheetField } from './field-place'
+
+const HOLDS: readonly string[] = [...FERMATAS, ...CAESURAS]
+const TECHNIQUE_MARKS: readonly string[] = [
+  'upbow',
+  'downbow',
+  'stopped',
+  'open',
+  'expression',
+  'pedal',
+]
+const ORNAMENT_MARKS: readonly string[] = [...JAZZ_MARKS, 'ornament', 'arpeggio', 'glissando']
+
+export function fieldOfMark(mark: { readonly kind: string }): SheetField | null {
+  const { kind } = mark
+  if (kind.startsWith('finger')) return { kind: 'fingering' }
+  if (HOLDS.includes(kind) || kind.startsWith('breath')) return { kind: 'holds' }
+  if (TECHNIQUE_MARKS.includes(kind)) return { kind: 'techniques' }
+  if (ORNAMENT_MARKS.includes(kind)) return { kind: 'ornaments' }
+  switch (kind) {
+    case 'text':
+    case 'figures':
+    case 'dynamic':
+    case 'tempo':
+      return { kind }
+    case 'hairpin':
+      return { kind: 'dynamic' }
+    case 'octave':
+      return { kind: 'clef' }
+    default:
+      return null
+  }
+}

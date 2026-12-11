@@ -4,7 +4,7 @@ The reasoning and history behind the rulings in [`../score-editor.md`](../score-
 
 ### A chord symbol is a 44 target on a phone
 
-- **A chord symbol is a 44 target on a phone** (the loop, 2026-12-09). Why: targets 44px on touch (craft-details, Hit area), measured at 402 in `/edit/cum-va-fi`: a chord's target was its printed symbol, G 8 × 35 on screen, D/F♯ 33 × 35. It reaches 3.5 times the label's size (44 at Panorama's 0.8), never past the next chord, and grows evenly over and under its row; the chord row holds no notes, so it covers nothing. A dynamic (21 × 20) and a tie (32 × 18) keep their reach of 6: they sit at the noteheads they mark, and a larger target would take the taps meant for those notes (no two targets overlap). App.
+- **A chord symbol is a 44 target on a phone** (the loop, 2026-12-09). Why: targets 44px on touch (craft-details, Hit area), measured at 402 in `/edit/cum-va-fi`: a chord's target was its printed symbol, G 8 × 35 on screen, D/F♯ 33 × 35. It reaches 3.5 times the label's size (44 at Panorama's 0.8), never past the next chord, and grows evenly over and under its row; the chord row holds no notes, so it covers nothing. A tie (32 × 18) keeps its reach of 6 and is reached through its note. A dynamic's reach of 6 was replaced on 2026-12-10 by [layout.md](layout.md)'s ruling: on touch every printed mark reaches 44, grown about its centre. App.
 
 ### The phone Player's keys docked at the foot
 

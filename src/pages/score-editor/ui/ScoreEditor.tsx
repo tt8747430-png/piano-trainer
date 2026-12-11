@@ -37,6 +37,7 @@ import { useScoreEditor } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
 import { SongExportSheet } from '@/features/song-files'
 import { CaretLine } from './CaretLine'
+import { CaretClock } from './CaretClock'
 import { CommentDialog } from './CommentKeys'
 import { useCommentShortcuts } from '../model/use-comments'
 import { CreditsForm } from './CreditsForm'
@@ -253,6 +254,7 @@ function EditorScreen({
                 className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 shadow-[inset_0_1px_0_var(--color-border)]"
               >
                 <div className="min-w-0 flex-1">{idle ? <CaretLine shown /> : null}</div>
+                {idle ? <CaretClock /> : null}
                 <GridMenu />
                 <SheetLayoutTools />
                 {zoom ? <ZoomKeys zoom={zoom} /> : null}

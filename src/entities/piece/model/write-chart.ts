@@ -68,4 +68,11 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
   ].join(' ')
 }
 
-const END_TOKEN: Readonly<Record<Barline, string>> = { repeat: ':|', double: '||', final: '|.' }
+const END_TOKEN: Readonly<Record<Barline, string>> = {
+  repeat: ':|',
+  double: '||',
+  final: '|.',
+  dashed: 'Dashed',
+  dotted: 'Dotted',
+  heavy: 'Heavy',
+}

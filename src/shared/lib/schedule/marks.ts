@@ -21,11 +21,23 @@ import {
 } from '@/shared/lib/music'
 import type { NoteSound } from './schedule'
 
-const LEVEL = { ppp: 0.4, pp: 0.5, p: 0.7, mp: 0.85, mf: 1, f: 1.25, ff: 1.5, fff: 1.75 } as const
+const LEVEL = {
+  pppp: 0.3,
+  ppp: 0.4,
+  pp: 0.5,
+  p: 0.7,
+  mp: 0.85,
+  mf: 1,
+  f: 1.25,
+  ff: 1.5,
+  fff: 1.75,
+  ffff: 2,
+} as const
 
 const DYNAMIC_PLAY: Readonly<
   Record<Dynamic, { readonly level?: number; readonly stress?: number; readonly strike?: number }>
 > = {
+  pppp: { level: LEVEL.pppp },
   ppp: { level: LEVEL.ppp },
   pp: { level: LEVEL.pp },
   p: { level: LEVEL.p },
@@ -34,12 +46,16 @@ const DYNAMIC_PLAY: Readonly<
   f: { level: LEVEL.f },
   ff: { level: LEVEL.ff },
   fff: { level: LEVEL.fff },
+  ffff: { level: LEVEL.ffff },
   sf: { stress: 1.5 },
   sfz: { stress: 1.5 },
   fz: { stress: 1.5 },
+  ffz: { stress: 1.8 },
+  mfz: { stress: 1.3 },
   sffz: { stress: 1.8 },
   rf: { stress: 1.35 },
   rfz: { stress: 1.35 },
+  rffz: { stress: 1.6 },
   fp: { strike: LEVEL.f, level: LEVEL.p },
   sfp: { strike: LEVEL.ff, level: LEVEL.p },
   sfpp: { strike: LEVEL.ff, level: LEVEL.pp },

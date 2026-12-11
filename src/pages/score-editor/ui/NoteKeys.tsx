@@ -1591,7 +1591,7 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
   ),
 }
 
-function FlagKey({ flag }: { flag: NoteFlag }) {
+export function FlagKey({ flag }: { flag: NoteFlag }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const chosen = useEditorState((state) => spellNotes(state).length > 0)

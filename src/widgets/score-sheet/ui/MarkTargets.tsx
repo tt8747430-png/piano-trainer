@@ -10,11 +10,12 @@ import {
   type MarkRef,
   type NoteLayer,
 } from '@/features/score-editor'
-import { cn, followDrag, hasFinePointer, useLatestCallback, zoomOf } from '@/shared/lib'
+import { cn, followDrag, hasFinePointer, isOneOf, useLatestCallback, zoomOf } from '@/shared/lib'
 import { ARTICULATIONS, printedBarNumber, type Tick } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
+import { fieldOfMark } from '../model/field-of-mark'
 import type { EditPrinted } from '../model/printed'
 import type { SheetLineBars } from '../model/line-music'
 import { HairpinGrip, type Wedge } from './HairpinGrip'
@@ -121,6 +122,27 @@ const centre = (box: { readonly left: number; readonly right: number }) =>
 
 const articulationOf = (kind: string) => ARTICULATIONS.find((each) => each === kind)
 
+const PRINTED_MARKS = [
+  'dynamic',
+  'expression',
+  'swing',
+  'tempo',
+  'numeral',
+  'nashville',
+  'text',
+  'figures',
+  'ornament',
+  'arpeggio',
+  'glissando',
+  'octave',
+  'bracket',
+  'slur',
+  'hairpin',
+  'pedal',
+  'lv',
+] as const
+const isPrintedMark = isOneOf(PRINTED_MARKS)
+
 const staffOf = (name: string, fallback: StaffId): StaffId => (isStaffId(name) ? name : fallback)
 
 export function MarkTargets({
@@ -149,27 +171,7 @@ export function MarkTargets({
     if (articulation) return t(`marks.${articulation}`)
     if (kind.startsWith('finger')) return t('printed.mark.fingering')
     if (kind.startsWith('tie')) return t('printed.mark.tie')
-    switch (kind) {
-      case 'dynamic':
-      case 'expression':
-      case 'swing':
-      case 'tempo':
-      case 'numeral':
-      case 'nashville':
-      case 'text':
-      case 'figures':
-      case 'ornament':
-      case 'arpeggio':
-      case 'glissando':
-      case 'octave':
-      case 'bracket':
-      case 'slur':
-      case 'hairpin':
-      case 'pedal':
-        return t(`printed.mark.${kind}`)
-      default:
-        return kind
-    }
+    return isPrintedMark(kind) ? t(`printed.mark.${kind}`) : t('printed.mark.other')
   }
   const barOf = (tick: Tick) => {
     const at = line.start + tick
@@ -387,9 +389,9 @@ export function MarkTargets({
       () => undefined,
     )
   }
-  const openText = (mark: Marked) => () => {
-    if (mark.kind === 'text' || mark.kind === 'figures' || mark.kind === 'dynamic')
-      onField?.({ kind: mark.kind }, line.start + mark.tick, staffLayer(mark.staff))
+  const openField = (mark: Marked) => () => {
+    const field = fieldOfMark(mark)
+    if (field) onField?.(field, line.start + mark.tick, staffLayer(mark.staff))
   }
   const shown = (layout.marks ?? []).map((mark) => {
     const ref = refOf(mark, mark.tick)
@@ -408,7 +410,7 @@ export function MarkTargets({
         data-slot="mark-target"
         onPointerDown={down(mark)}
         onClick={(event) => event.stopPropagation()}
-        onDoubleClick={openText(mark)}
+        onDoubleClick={openField(mark)}
       />
     )
     const grips =

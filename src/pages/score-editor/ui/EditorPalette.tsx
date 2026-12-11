@@ -32,7 +32,7 @@ import {
   RECENT_FROM,
   type PaletteCategory,
 } from '../model/palette-categories'
-import { BarKeys } from './BarKeys'
+import { BarSections } from './BarKeys'
 import { FieldKey } from './FieldKey'
 import { FlipKey } from './FlipKey'
 import { HideKey } from './HideKey'
@@ -65,15 +65,7 @@ import {
 import { NamesKey } from './NamesKey'
 import { useSectionKeys } from './use-section-keys'
 import { FoldHead, KeyGrid, PaletteSection, PanelGroup } from './palette-keys'
-import {
-  BarFermataKey,
-  ClefKeys,
-  SymbolKeys,
-  RepeatKeys,
-  TempoKeys,
-  TempoWordKeys,
-  TextKeys,
-} from './ScoreKeys'
+import { ClefKeys, SymbolKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { CommentKeys } from './CommentKeys'
 import { TimePicker } from './TimePicker'
 
@@ -139,13 +131,7 @@ function Tools({ category }: { category: PaletteCategory }) {
         </KeyGrid>
       )
     case 'holds':
-      return (
-        <KeyGrid>
-          <HoldKeys />
-          <BarFermataKey />
-          <FieldKey field="holds" />
-        </KeyGrid>
-      )
+      return <HoldKeys />
     case 'techniques':
       return (
         <KeyGrid>
@@ -183,28 +169,20 @@ function Tools({ category }: { category: PaletteCategory }) {
         </>
       )
     case 'dynamics':
-      return (
-        <KeyGrid>
-          <DynamicKeys />
-          <LineKeys lines={['cresc', 'dim', 'messa']} />
-        </KeyGrid>
-      )
+      return <DynamicKeys />
     case 'measures':
       return (
-        <KeyGrid>
-          <BarKeys />
-          <FieldKey field="bars" />
-          <SwingKeys />
-        </KeyGrid>
+        <BarSections
+          after={
+            <>
+              <FieldKey field="bars" />
+              <SwingKeys />
+            </>
+          }
+        />
       )
     case 'tempo':
-      return (
-        <KeyGrid>
-          <TempoKeys />
-          <FieldKey field="tempo" />
-          <TempoWordKeys />
-        </KeyGrid>
-      )
+      return <TempoKeys />
     case 'clef':
       return (
         <>
@@ -402,7 +380,7 @@ function CategoryStrip({
             title={name}
             aria-selected={chosen}
             onClick={() => onChoose(category)}
-            className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-selected:text-foreground"
+            className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-selected:text-foreground"
           >
             {chosen && glide ? (
               <motion.span
@@ -448,7 +426,7 @@ function NoteInputRow({
         aria-pressed={recent}
         disabled={!used}
         onClick={onRecent}
-        className="grid h-12 w-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-150 hover:duration-0 ease-out focus-visible:-outline-offset-3 disabled:opacity-40 aria-pressed:text-bar-on"
+        className="grid h-12 w-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3 disabled:opacity-40 aria-pressed:text-bar-on"
       >
         <History aria-hidden className="size-5.5" strokeWidth={1.75} />
       </button>
@@ -529,12 +507,12 @@ export function PaletteSheet({
                 title={openLabel}
                 aria-expanded={open}
                 onClick={() => onFold(open)}
-                className="grid size-11 shrink-0 place-items-center rounded-pill bg-muted text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-accent"
+                className="grid size-11 shrink-0 place-items-center rounded-pill bg-muted text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
               >
                 <ChevronUp
                   aria-hidden
                   className={cn(
-                    'size-5 transition-transform duration-200 ease-out motion-reduce:transition-none',
+                    'size-5 transition-transform duration-quick ease-out motion-reduce:transition-none',
                     open && 'rotate-180',
                   )}
                 />
@@ -603,7 +581,7 @@ function PopoverKey({
 }
 
 const ZONE_KEY =
-  'relative grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3'
+  'relative grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3'
 
 const FREE_COLUMNS_OF: Partial<Record<PaletteCategory, FreeColumns>> = {
   dynamics: 3,
@@ -815,7 +793,7 @@ function Grip({
         'before:absolute before:inset-x-0 before:-inset-y-1 before:content-[""]',
       )}
     >
-      <span className="h-1.5 w-9 rounded-pill bg-muted-foreground/30 transition-colors duration-150 hover:duration-0 group-hover:bg-muted-foreground/55 group-data-dragging:bg-muted-foreground/70" />
+      <span className="h-1.5 w-9 rounded-pill bg-muted-foreground/30 transition-colors duration-quick hover:duration-0 group-hover:bg-muted-foreground/55 group-data-dragging:bg-muted-foreground/70" />
     </button>
   )
 }

@@ -18,6 +18,9 @@ import {
 } from '@/features/score-editor'
 import { cn } from '@/shared/lib'
 import {
+  EXPRESSION_GROUPS,
+  fermataOf,
+  type NoteMarks,
   FERMATA_HOLDS,
   FINAL_SPEEDS,
   INKS,
@@ -29,7 +32,19 @@ import { Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
-type Group = 'common' | 'notes' | 'accidentals' | 'beams' | 'ties'
+type Group =
+  | 'common'
+  | 'notes'
+  | 'accidentals'
+  | 'beams'
+  | 'fingering'
+  | 'tuplets'
+  | 'dynamics'
+  | 'slurs'
+  | 'ties'
+  | 'trills'
+  | 'tempo'
+  | 'pause'
 
 interface Choice {
   readonly value: string
@@ -55,8 +70,45 @@ const GROUPS = [
   'notes',
   'accidentals',
   'beams',
+  'fingering',
+  'tuplets',
+  'dynamics',
+  'slurs',
   'ties',
+  'trills',
+  'tempo',
+  'pause',
 ] as const satisfies readonly Group[]
+
+const ON_EVERY_NOTE: ReadonlySet<Group> = new Set([
+  'common',
+  'notes',
+  'accidentals',
+  'beams',
+  'fingering',
+  'tuplets',
+  'ties',
+])
+
+const TEMPO_EXPRESSIONS: ReadonlySet<string> = new Set(EXPRESSION_GROUPS.tempo)
+
+const groupsOf = (marks: NoteMarks | undefined): readonly Group[] => [
+  ...ON_EVERY_NOTE,
+  ...(marks?.dynamic || marks?.hairpin ? (['dynamics'] as const) : []),
+  ...(marks?.slurStart || marks?.slurEnd ? (['slurs'] as const) : []),
+  ...(marks?.ornament === 'trill' ? (['trills'] as const) : []),
+  ...(marks?.tempo !== undefined ||
+  marks?.tempoWord ||
+  (marks?.expression && TEMPO_EXPRESSIONS.has(marks.expression))
+    ? (['tempo'] as const)
+    : []),
+  ...(fermataOf(marks?.articulations) ? (['pause'] as const) : []),
+]
+
+const sharedGroups = (state: EditorState): string =>
+  GROUPS.filter((group) => spellNotes(state).every((n) => groupsOf(n.marks).includes(group))).join(
+    ' ',
+  )
 
 const HEADS = ['cross', 'slash', 'diamond', 'triangle', 'square'] as const
 
@@ -132,6 +184,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
   const { t, i18n } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const now = useEditorState(useShallow(read))
+  const shared = useEditorState(sharedGroups).split(' ')
   const [query, setQuery] = useState('')
   const [activeOnly, setActiveOnly] = useState(false)
   const flag = (
@@ -254,7 +307,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         },
         {
           id: 'fermataHold',
-          group: 'notes',
+          group: 'pause',
           label: t('fermataHold.label'),
           active: now.holdSet,
           clear: { type: 'fermataHold', hold: null },
@@ -267,7 +320,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         },
         {
           id: 'trillAccidental',
-          group: 'notes',
+          group: 'trills',
           label: t('trillAccidental.label'),
           active: now.trillSet,
           clear: { type: 'trillAccidental', accidental: null },
@@ -278,10 +331,10 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
             act: { type: 'trillAccidental', accidental },
           })),
         },
-        flag('trillUpper', 'notes', t('trillUpper')),
+        flag('trillUpper', 'trills', t('trillUpper')),
         {
           id: 'finalSpeed',
-          group: 'notes',
+          group: 'tempo',
           label: t('finalSpeed.label'),
           active: now.speedSet,
           clear: { type: 'finalSpeed', speed: null },
@@ -312,7 +365,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         flag('noHead', 'notes', t('hideNotehead')),
         flag('uncautioned', 'accidentals', t('suppressCourtesy')),
         flag('noAccid', 'accidentals', t('hideAccidental')),
-        flag('slurDashed', 'ties', t('dashedSlur')),
+        flag('slurDashed', 'slurs', t('dashedSlur')),
         flag('tieDashed', 'ties', t('dashedTie')),
         {
           id: 'markSize',
@@ -327,15 +380,15 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
             act: { type: 'markSize', size },
           })),
         },
-        flag('tempoApprox', 'common', t('tempoApprox')),
-        flag('tempoTextOnly', 'common', t('tempoTextOnly')),
-        flag('dynamicEditorial', 'common', t('dynamicEditorial')),
-        flag('niente', 'common', t('niente')),
-        flag('hairpinWords', 'common', t('hairpinWords')),
-        flag('pocoAPoco', 'common', t('pocoAPoco')),
-        flag('fingerCautionary', 'notes', t('cautionaryFingering')),
-        flag('tupletNoNumber', 'beams', t('tupletNoNumber')),
-        flag('tupletNoBracket', 'beams', t('tupletNoBracket')),
+        flag('tempoApprox', 'tempo', t('tempoApprox')),
+        flag('tempoTextOnly', 'tempo', t('tempoTextOnly')),
+        flag('dynamicEditorial', 'dynamics', t('dynamicEditorial')),
+        flag('niente', 'dynamics', t('niente')),
+        flag('hairpinWords', 'dynamics', t('hairpinWords')),
+        flag('pocoAPoco', 'dynamics', t('pocoAPoco')),
+        flag('fingerCautionary', 'fingering', t('cautionaryFingering')),
+        flag('tupletNoNumber', 'tuplets', t('tupletNoNumber')),
+        flag('tupletNoBracket', 'tuplets', t('tupletNoBracket')),
         {
           id: 'beam',
           group: 'beams',
@@ -367,6 +420,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
   const asked = query.trim().toLowerCase()
   const shown = rows.filter(
     (row) =>
+      (now.marked || shared.includes(row.group)) &&
       (!asked ||
         row.label.toLowerCase().includes(asked) ||
         t(`properties.groups.${row.group}`).toLowerCase().includes(asked)) &&
@@ -394,7 +448,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
           placeholder={t('properties.search')}
           value={query}
           onChange={(event) => setQuery(event.target.value)}
-          className="h-10 rounded-control bg-muted px-3 text-base text-foreground placeholder:text-muted-foreground"
+          className="h-11 rounded-control bg-muted px-3 focus-visible:-outline-offset-3 lg:h-10 text-base text-foreground placeholder:text-muted-foreground"
         />
         <Segmented
           compact

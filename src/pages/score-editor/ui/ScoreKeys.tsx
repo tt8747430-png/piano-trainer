@@ -1,4 +1,5 @@
 import { ArrowLeftRight, EyeOff } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   BARLINE_CHOICES,
@@ -15,7 +16,7 @@ import {
   isUprightExpression,
   expressionGlyph,
   EXPRESSION_TEXT,
-  type ExpressionGroup,
+  type Expression,
   TEMPO_TERMS,
   type ChordLook,
   type TempoTerm,
@@ -232,10 +233,10 @@ function RehearsalKey() {
 
 const isSmuflName = (name: string): name is SmuflName => Object.hasOwn(SMUFL, name)
 
-function ExpressionKeys({ group }: { group: ExpressionGroup }) {
+function ExpressionKeys({ expressions }: { expressions: readonly Expression[] }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  return EXPRESSION_GROUPS[group].map((expression) => {
+  return expressions.map((expression) => {
     const glyph = expressionGlyph(expression)
     const add = () => actions.dispatch({ type: 'mark', mark: { kind: 'expression', expression } })
     return glyph && isSmuflName(glyph) ? (
@@ -283,15 +284,98 @@ export function SymbolKeys() {
     <KeysWait value={chosen ? null : t('reason.chooseNote')}>
       <PanelGroup fold="comments/conductor" title={t('palette.groups.conductor')}>
         <KeyGrid>
-          <ExpressionKeys group="conductor" />
+          <ExpressionKeys expressions={EXPRESSION_GROUPS.conductor} />
         </KeyGrid>
       </PanelGroup>
       <PanelGroup fold="comments/function" title={t('palette.groups.function')}>
         <KeyGrid>
-          <ExpressionKeys group="function" />
+          <ExpressionKeys expressions={EXPRESSION_GROUPS.function} />
         </KeyGrid>
       </PanelGroup>
     </KeysWait>
+  )
+}
+
+const GRADUAL_TEMPI = [
+  'accel',
+  'poco-accel',
+  'molto-accel',
+  'allargando',
+  'calando',
+  'lentando',
+  'morendo',
+  'precipitando',
+  'rall',
+  'rit',
+  'poco-rit',
+  'molto-rit',
+  'smorzando',
+  'sostenuto',
+  'stringendo',
+] as const satisfies readonly Expression[]
+const RELATIVE_TEMPI = [
+  'lento',
+  'mosso',
+  'movimento',
+  'riten',
+  'stretto',
+  'rubato',
+] as const satisfies readonly Expression[]
+const RESET_TEMPI = [
+  'listesso',
+  'tempo-i',
+  'tempo-ii',
+  'tempo-primo',
+  'tempo-secondo',
+  'a-tempo',
+] as const satisfies readonly Expression[]
+
+const TAPS_KEPT = 5
+const TAP_GAP = 2000
+const MINUTE = 60000
+
+const tappedTempo = (taps: readonly number[]): number | null => {
+  const first = taps[0]
+  const last = taps.at(-1)
+  if (first === undefined || last === undefined || taps.length < 2) return null
+  return Math.round(MINUTE / ((last - first) / (taps.length - 1)))
+}
+
+function TapTempoKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const chosen = useNotesChosen()
+  const [taps, setTaps] = useState<readonly number[]>([])
+  const tapped = tappedTempo(taps)
+  const tap = () => {
+    const now = performance.now()
+    setTaps((before) => {
+      const last = before.at(-1)
+      const kept = last !== undefined && now - last < TAP_GAP ? before : []
+      return [...kept, now].slice(-TAPS_KEPT)
+    })
+  }
+  return (
+    <>
+      <PaletteKey label={t('tempo.tap')} span="wide" onClick={tap}>
+        <span aria-hidden className="text-sm font-semibold">
+          {t('tempo.tapSign')}
+        </span>
+      </PaletteKey>
+      <PaletteKey
+        label={t('tempo.tapCreate', { bpm: tapped ?? '…' })}
+        span="wide"
+        disabled={tapped === null || !chosen}
+        reason={t(chosen ? 'reason.tapFirst' : 'reason.chooseNote')}
+        onClick={() => {
+          if (tapped !== null) actions.dispatch({ type: 'tempoChange', tempo: tapped })
+        }}
+      >
+        <span aria-hidden className="text-sm font-semibold tabular-nums">
+          {tapped === null ? t('tempo.tapWaiting') : t('tempo.mark', { bpm: tapped })}
+        </span>
+      </PaletteKey>
+    </>
   )
 }
 
@@ -299,26 +383,53 @@ export function TempoKeys() {
   const { t } = useTranslation('editor')
   const chosen = useNotesChosen()
   const tempo = useEditorState((state) => Math.round(tempoAtCaret(state)))
+  const waits = chosen ? null : t('reason.chooseNote')
+  const sections = [
+    ['tempo/gradual', 'gradualTempo', GRADUAL_TEMPI],
+    ['tempo/relative', 'relativeTempo', RELATIVE_TEMPI],
+    ['tempo/reset', 'resetTempo', RESET_TEMPI],
+  ] as const
   return (
-    <KeysWait value={chosen ? null : t('reason.chooseNote')}>
-      <TempoChangePopover
-        trigger={
-          <PaletteKey label={t('tempo.change')} span="wide">
-            <span aria-hidden className="text-sm font-semibold tabular-nums">
-              {t('tempo.mark', { bpm: tempo })}
-            </span>
-          </PaletteKey>
-        }
-      />
-      <ExpressionKeys group="tempo" />
-    </KeysWait>
+    <>
+      <PanelGroup fold="tempo/tap" title={t('palette.groups.tapTempo')}>
+        <KeyGrid label={t('palette.groups.tapTempo')}>
+          <TapTempoKeys />
+        </KeyGrid>
+      </PanelGroup>
+      <PanelGroup fold="tempo/absolute" title={t('palette.groups.absoluteTempo')}>
+        <KeyGrid label={t('palette.groups.absoluteTempo')}>
+          <KeysWait value={waits}>
+            <TempoChangePopover
+              trigger={
+                <PaletteKey label={t('tempo.change')} span="wide">
+                  <span aria-hidden className="text-sm font-semibold tabular-nums">
+                    {t('tempo.mark', { bpm: tempo })}
+                  </span>
+                </PaletteKey>
+              }
+            />
+          </KeysWait>
+          <FieldKey field="tempo" />
+          <TempoWordKeys />
+        </KeyGrid>
+      </PanelGroup>
+      {sections.map(([fold, title, expressions]) => (
+        <PanelGroup key={fold} fold={fold} title={t(`palette.groups.${title}`)}>
+          <KeyGrid label={t(`palette.groups.${title}`)}>
+            <KeysWait value={waits}>
+              <ExpressionKeys expressions={expressions} />
+            </KeysWait>
+          </KeyGrid>
+        </PanelGroup>
+      ))}
+    </>
   )
 }
 
 const wordMark = (term: TempoTerm): number =>
   Math.round(term.to === undefined ? term.from + 8 : (term.from + term.to) / 2)
 
-export function TempoWordKeys() {
+function TempoWordKeys() {
   const { t } = useTranslation(['editor', 'music'])
   const { actions } = useScoreEditorContext()
   const chosen = useNotesChosen()
@@ -422,7 +533,7 @@ export function TextKeys() {
       <RehearsalKey />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
         {TEXT_GROUPS.map((group) => (
-          <ExpressionKeys key={group} group={group} />
+          <ExpressionKeys key={group} expressions={EXPRESSION_GROUPS[group]} />
         ))}
       </KeysWait>
     </KeyGrid>

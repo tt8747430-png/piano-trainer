@@ -1,4 +1,4 @@
-export const BARLINES = ['double', 'final', 'repeat'] as const
+export const BARLINES = ['double', 'final', 'repeat', 'dashed', 'dotted', 'heavy'] as const
 export type Barline = (typeof BARLINES)[number]
 
 export const ENDINGS = [1, 2, 3, 4] as const

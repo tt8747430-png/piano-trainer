@@ -1,3 +1,4 @@
+import { use, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import { LocateFixed } from 'lucide-react'
@@ -11,8 +12,10 @@ import {
   canResetPositions,
   canEditOssia,
   type OssiaEdit,
+  barsOf,
   chosenBars,
   emptyTrailingBars,
+  MOST_BARS,
   linesIn,
   linesScope,
   REPEAT_BAR_CHOICES,
@@ -22,10 +25,12 @@ import {
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
 import type { Tool } from '../model/shortcuts'
-import { PaletteKey, PopoverKey } from './palette-keys'
+import { KeyGrid, PaletteKey, PanelGroup, PopoverKey } from './palette-keys'
+import { RecentTools } from './palette-form'
 import { Drawn } from './Drawn'
 import { BAR_NUMBERS } from '@/shared/lib/music'
-import { Stepper } from '@/shared/ui'
+import { Dropdown, Stepper } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
 
 const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 'split', 'join']
 
@@ -35,7 +40,105 @@ const BAR_TOOLS: Readonly<Partial<Record<BarKeyEdit, Tool>>> = {
   newLine: 'newLine',
 }
 
-export function BarKeys() {
+const INSERT_PLACES = ['end', 'start', 'before', 'after'] as const
+type InsertPlace = (typeof INSERT_PLACES)[number]
+const MOST_INSERTED = 100
+
+function InsertBarsForm() {
+  const { t } = useTranslation('editor')
+  const { actions, store } = useScoreEditorContext()
+  const total = useEditorState((state) => barsOf(state.draft).length)
+  const room = Math.max(1, Math.min(MOST_INSERTED, MOST_BARS - total))
+  const [place, setPlace] = useState<InsertPlace>('end')
+  const [count, setCount] = useState(1)
+  const wanted = Math.min(count, room)
+  if (use(RecentTools) !== null) return null
+  const insertBefore = (atStart: boolean) => {
+    if (atStart) actions.dispatch({ type: 'place', tick: 0, layer: store.getState().layer })
+    actions.dispatch({ type: 'bars', edit: 'insertBefore' })
+    if (wanted > 1) actions.dispatch({ type: 'barsBy', count: wanted - 1 })
+  }
+  const insert = () => {
+    if (place === 'end') actions.dispatch({ type: 'barCount', count: total + wanted })
+    else if (place === 'after') actions.dispatch({ type: 'barsBy', count: wanted })
+    else insertBefore(place === 'start')
+  }
+  return (
+    <div className="flex flex-col gap-2">
+      <Dropdown
+        label={t('bars.insertWhere')}
+        value={place}
+        options={INSERT_PLACES.map((each) => ({ value: each, label: t(`bars.insertAt.${each}`) }))}
+        onChange={setPlace}
+      />
+      <div className="flex min-h-11 items-center justify-between gap-3 lg:min-h-10">
+        <span className="min-w-0">{t('bars.insertCount')}</span>
+        <Stepper
+          label={t('bars.insertCount')}
+          value={wanted}
+          min={1}
+          max={room}
+          onChange={setCount}
+          decrease={t('bars.fewerInserted')}
+          increase={t('bars.moreInserted')}
+        />
+      </div>
+      <Button variant="quiet" className="lg:h-10" disabled={total >= MOST_BARS} onClick={insert}>
+        {t('bars.insertButton')}
+      </Button>
+    </div>
+  )
+}
+
+function BarRestKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const spanned = useEditorState((state) => state.selection !== null)
+  return (
+    <PaletteKey
+      label={t('bars.barRest')}
+      span="wide"
+      disabled={!spanned}
+      reason={t('reason.chooseBars')}
+      onClick={() => actions.dispatch({ type: 'delete' })}
+    >
+      <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">
+        <path
+          d="M2 6h20v.6H2zM2 9h20v.6H2zM2 12h20v.6H2zM2 15h20v.6H2zM2 18h20v.6H2z"
+          opacity=".45"
+        />
+        <rect x="8" y="9" width="8" height="3" />
+      </svg>
+    </PaletteKey>
+  )
+}
+
+export function BarSections({ after }: { after: ReactNode }) {
+  const { t } = useTranslation('editor')
+  const insertBars = t('palette.groups.insertBars')
+  const barRest = t('palette.groups.insertBarRest')
+  const bars = t('palette.groups.barTools')
+  return (
+    <>
+      <PanelGroup fold="measures/insert" title={insertBars}>
+        <InsertBarsForm />
+      </PanelGroup>
+      <PanelGroup fold="measures/rest" title={barRest}>
+        <KeyGrid label={barRest}>
+          <BarRestKey />
+        </KeyGrid>
+      </PanelGroup>
+      <PanelGroup fold="measures/tools" title={bars}>
+        <KeyGrid label={bars}>
+          <BarKeys />
+          {after}
+        </KeyGrid>
+      </PanelGroup>
+    </>
+  )
+}
+
+function BarKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const broken = useEditorState((state) => startsLine(state.draft, chosenBars(state).from))

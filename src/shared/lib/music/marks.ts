@@ -13,8 +13,13 @@ export const ARTICULATIONS = [
   'stress',
   'unstress',
   'fermata',
+  'fermata-very-short',
   'fermata-short',
   'fermata-long',
+  'fermata-very-long',
+  'fermata-short-henze',
+  'fermata-long-henze',
+  'curlew',
   'upbow',
   'downbow',
   'stopped',
@@ -24,6 +29,9 @@ export const ARTICULATIONS = [
   'doit',
   'fall',
   'breath',
+  'breath-tick',
+  'breath-upbow',
+  'breath-salzedo',
   'caesura',
   'caesura-thick',
   'caesura-short',
@@ -47,8 +55,19 @@ export const ON_THE_NOTE: readonly Articulation[] = [
 ]
 export const JAZZ_MARKS = ['scoop', 'plop', 'doit', 'fall'] as const
 export type JazzMark = (typeof JAZZ_MARKS)[number]
-export const FERMATAS = ['fermata-short', 'fermata', 'fermata-long'] as const
+export const FERMATAS = [
+  'fermata',
+  'fermata-very-short',
+  'fermata-short',
+  'fermata-long',
+  'fermata-very-long',
+  'curlew',
+  'fermata-long-henze',
+  'fermata-short-henze',
+] as const
 export type Fermata = (typeof FERMATAS)[number]
+export const BREATHS = ['breath', 'breath-tick', 'breath-upbow', 'breath-salzedo'] as const
+export type Breath = (typeof BREATHS)[number]
 export const CAESURAS = [
   'caesura',
   'caesura-thick',
@@ -59,6 +78,7 @@ export const CAESURAS = [
 export type Caesura = (typeof CAESURAS)[number]
 const RIVALS: readonly (readonly Articulation[])[] = [
   FERMATAS,
+  BREATHS,
   CAESURAS,
   ['upbow', 'downbow'],
   ['stopped', 'open'],
@@ -69,6 +89,8 @@ export const rivalsOf = (articulation: Articulation): readonly Articulation[] =>
   RIVALS.find((group) => group.includes(articulation)) ?? [articulation]
 export const fermataOf = (articulations: readonly Articulation[] | undefined): Fermata | null =>
   FERMATAS.find((each) => articulations?.includes(each)) ?? null
+export const breathOf = (articulations: readonly Articulation[] | undefined): Breath | null =>
+  BREATHS.find((each) => articulations?.includes(each)) ?? null
 export const caesuraOf = (articulations: readonly Articulation[] | undefined): Caesura | null =>
   CAESURAS.find((each) => articulations?.includes(each)) ?? null
 
@@ -96,8 +118,10 @@ export const tremoloStrokes = (ornament: Ornament | undefined): TremoloStrokes |
 export const rollStrokes = (ornament: Ornament | undefined): TremoloStrokes | null =>
   ornament === 'buzz-roll' ? 4 : tremoloStrokes(ornament)
 
-export const LEVELS = ['ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff'] as const
-export const ACCENTS = ['sf', 'sfz', 'sffz', 'fz', 'rf', 'rfz', 'fp', 'sfp', 'sfpp', 'pf'] as const
+export const LEVELS = ['pppp', 'ppp', 'pp', 'p', 'mp', 'mf', 'f', 'ff', 'fff', 'ffff'] as const
+export const FORCES = ['fz', 'ffz', 'rfz', 'rffz', 'sfz', 'sffz', 'mfz', 'sf', 'rf'] as const
+export const COMBINED = ['fp', 'sfp', 'sfpp', 'pf'] as const
+export const ACCENTS = [...FORCES, ...COMBINED] as const
 export const DYNAMICS = [...LEVELS, ...ACCENTS] as const
 export type Dynamic = (typeof DYNAMICS)[number]
 
@@ -181,6 +205,16 @@ export const EXPRESSION_GROUPS = {
     'calando',
     'morendo',
     'smorzando',
+    'lentando',
+    'precipitando',
+    'lento',
+    'mosso',
+    'movimento',
+    'stretto',
+    'listesso',
+    'tempo-i',
+    'tempo-ii',
+    'tempo-secondo',
   ],
   technique: [
     'legato',
@@ -252,6 +286,16 @@ export const EXPRESSION_TEXT: Readonly<Record<Expression, string>> = {
   'tempo-primo': 'Tempo primo',
   riten: 'riten.',
   stringendo: 'string.',
+  lentando: 'lentando',
+  precipitando: 'precipitando',
+  lento: 'Lento',
+  mosso: 'Mosso',
+  movimento: 'Movimento',
+  stretto: 'Stretto',
+  listesso: 'L’istesso tempo',
+  'tempo-i': 'Tempo I',
+  'tempo-ii': 'Tempo II',
+  'tempo-secondo': 'Tempo secondo',
   rubato: 'rubato',
   legato: 'legato',
   simile: 'simile',

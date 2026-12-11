@@ -2,13 +2,16 @@ import { useTranslation } from 'react-i18next'
 import type { EditorState } from '@/features/score-editor'
 import {
   DYNAMICS,
-  qualifiedDynamic,
+  parseTypedDynamicLine,
   qualifiesAfter,
   type Dynamic,
   type DynamicQualifier,
+  type TypedDynamicLine,
 } from '@/shared/lib/music'
-import { caretMarks } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { dynamicCode } from '../model/mark-codes'
+import { lineEnds, markPlaced, marksForField } from '../model/mark-place'
+import { useMarkDispatch } from '../model/use-mark-dispatch'
 import { useFieldText } from '../model/use-field-text'
 import { SheetField } from './SheetField'
 
@@ -16,15 +19,13 @@ const placeOf = (state: EditorState) => `${state.layer} ${state.caret}`
 
 export function TextField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
-  const {
-    actions: { dispatch },
-    view,
-  } = useScoreEditorContext()
-  const shown = useEditorState((state) => caretMarks(state)?.text ?? '')
+  const { view } = useScoreEditorContext()
+  const markDispatch = useMarkDispatch()
+  const shown = useEditorState((state) => marksForField(state)?.text ?? '')
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
   const write = () => {
-    if (text.trim() !== shown) dispatch({ type: 'text', text })
+    if (text.trim() !== shown) markDispatch({ type: 'text', text })
   }
   return (
     <SheetField
@@ -47,15 +48,13 @@ export function TextField({ anchor }: { anchor: HTMLElement | null }) {
 
 export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
-  const {
-    actions: { dispatch },
-    view,
-  } = useScoreEditorContext()
-  const shown = useEditorState((state) => caretMarks(state)?.figures ?? '')
+  const { view } = useScoreEditorContext()
+  const markDispatch = useMarkDispatch()
+  const shown = useEditorState((state) => marksForField(state)?.figures ?? '')
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
   const write = () => {
-    if (text.trim() !== shown) dispatch({ type: 'figures', text })
+    if (text.trim() !== shown) markDispatch({ type: 'figures', text })
   }
   return (
     <SheetField
@@ -105,29 +104,60 @@ const dynamicOf = (text: string): TypedDynamic | undefined => {
   return qualifier && qualifiesAfter(qualifier) === (at === 0) ? { dynamic, qualifier } : undefined
 }
 
+const LINE_OF = { cresc: 'cresc', dim: 'dim', messa: 'messa' } as const
+const HAIRPIN_AT = { cresc: 'cresc', dim: 'dim', messa: 'cresc' } as const
+
+const hasDynamic = (state: EditorState, dynamic: Dynamic) => {
+  const marks = marksForField(state)
+  return marks?.dynamic === dynamic && marks.dynamicQualifier === undefined
+}
+
 export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const {
     actions: { dispatch },
+    store,
     view,
   } = useScoreEditorContext()
-  const shown = useEditorState((state) => {
-    const marks = caretMarks(state)
-    return marks?.dynamic ? qualifiedDynamic(marks.dynamic, marks.dynamicQualifier) : ''
-  })
-  const current = useEditorState((state) => caretMarks(state)?.dynamic)
-  const qualifier = useEditorState((state) => caretMarks(state)?.dynamicQualifier)
+  const markDispatch = useMarkDispatch()
+  const shown = useEditorState(dynamicCode)
+  const current = useEditorState((state) => marksForField(state)?.dynamic)
+  const qualifier = useEditorState((state) => marksForField(state)?.dynamicQualifier)
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
+  const writeLine = (line: TypedDynamicLine) => {
+    const placed = markPlaced(store.getState())
+    if (placed) dispatch(placed)
+    if (line.from && !hasDynamic(store.getState(), line.from))
+      dispatch({ type: 'mark', mark: { kind: 'dynamic', dynamic: line.from } })
+    if (marksForField(store.getState())?.hairpin !== HAIRPIN_AT[line.hairpin])
+      dispatch({ type: 'line', line: LINE_OF[line.hairpin] })
+    const ends = lineEnds(store.getState())
+    const state = store.getState()
+    if (!line.to || !ends || ends.last === ends.first || state.layer === 'chords') return
+    dispatch({ type: 'place', tick: ends.last, layer: state.layer })
+    if (!hasDynamic(store.getState(), line.to))
+      dispatch({ type: 'mark', mark: { kind: 'dynamic', dynamic: line.to } })
+  }
   const write = () => {
-    const typed = dynamicOf(text)
-    if (typed && qualifiedDynamic(typed.dynamic, typed.qualifier) !== shown)
-      dispatch({ type: 'mark', mark: { kind: 'dynamic', ...typed } })
-    else if (text.trim() === '' && current)
-      dispatch({
-        type: 'mark',
-        mark: { kind: 'dynamic', dynamic: current, ...(qualifier ? { qualifier } : {}) },
-      })
+    const typed = text.trim()
+    if (typed === shown) return
+    if (typed === '') {
+      if (current)
+        markDispatch({
+          type: 'mark',
+          mark: { kind: 'dynamic', dynamic: current, ...(qualifier ? { qualifier } : {}) },
+        })
+      return
+    }
+    const single = dynamicOf(typed)
+    if (single) {
+      if (single.dynamic !== current || single.qualifier !== qualifier)
+        markDispatch({ type: 'mark', mark: { kind: 'dynamic', ...single } })
+      return
+    }
+    const line = parseTypedDynamicLine(typed)
+    if (line) writeLine(line)
   }
   return (
     <SheetField

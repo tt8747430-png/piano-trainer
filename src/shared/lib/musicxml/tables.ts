@@ -65,15 +65,24 @@ export const CAESURA_XML: Readonly<Partial<Record<Articulation, string>>> = {
 }
 export const CAESURA_OF = inverse(ARTICULATIONS, CAESURA_XML)
 
-export const FERMATA_XML: Readonly<Record<Fermata, string>> = {
-  'fermata-short': 'angled',
-  fermata: 'normal',
-  'fermata-long': 'square',
+export const BREATH_XML: Readonly<Partial<Record<Articulation, string>>> = {
+  'breath-tick': 'tick',
+  'breath-upbow': 'upbow',
+  'breath-salzedo': 'salzedo',
 }
-export const FERMATA_OF = inverse(FERMATAS, FERMATA_XML, [
-  ['double-angled', 'fermata-short'],
-  ['double-square', 'fermata-long'],
-])
+export const BREATH_OF = inverse(ARTICULATIONS, BREATH_XML, [['comma', 'breath']])
+
+export const FERMATA_XML: Readonly<Record<Fermata, string>> = {
+  fermata: 'normal',
+  'fermata-very-short': 'double-angled',
+  'fermata-short': 'angled',
+  'fermata-long': 'square',
+  'fermata-very-long': 'double-square',
+  'fermata-short-henze': 'half-curve',
+  'fermata-long-henze': 'double-dot',
+  curlew: 'curlew',
+}
+export const FERMATA_OF = inverse(FERMATAS, FERMATA_XML)
 
 export const ORNAMENT_XML: Readonly<Partial<Record<Ornament, string>>> = {
   trill: 'trill-mark',
