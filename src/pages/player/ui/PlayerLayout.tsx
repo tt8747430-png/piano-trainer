@@ -89,7 +89,8 @@ import {
   type SettingsPageRow,
 } from '@/widgets/player-setup'
 import { useChordKeys } from '../model/use-chord-keys'
-import { PlayerExport, usePlayerFiles } from './PlayerExport'
+import { PlayerExport } from './PlayerExport'
+import { usePlayerFiles } from '../model/use-player-files'
 import { useExportItems, type GraphicsFormat, type MusicXmlFormat } from '@/features/song-files'
 import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
