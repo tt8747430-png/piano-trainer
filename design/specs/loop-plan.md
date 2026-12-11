@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: chords between staves checked on both sizes; next: Dorico Play-free leftovers: show all handles, arpeggio handles
+- Reached: round checked: related tests pass alone, lint 0 errors; waiting on the ENGINE_FROM_BINARY audit
 
 ## The owner's asks, verbatim (open)
 
