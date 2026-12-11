@@ -90,6 +90,7 @@ function tempoChanges(
     target,
     until,
   }))
+  const equated = new Set<Tick>()
   return notes
     .flatMap((n): TempoChange[] => {
       const changes: TempoChange[] = []
@@ -97,8 +98,10 @@ function tempoChanges(
       if (tempo !== undefined && written !== undefined && written > 0)
         changes.push({ tick: n.startTick, kind: 'mark', target: tempo / written })
       const equation = n.marks?.tempoEquation
-      if (equation)
+      if (equation && !equated.has(n.startTick)) {
+        equated.add(n.startTick)
         changes.push({ tick: n.startTick, kind: 'equation', target: equationFactor(equation) })
+      }
       const expression = n.marks?.expression
       const fixed = expression && MOVE_TO[expression]
       const speed = n.marks?.finalSpeed

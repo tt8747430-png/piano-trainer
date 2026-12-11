@@ -504,9 +504,15 @@ export function shortcutOf(press: KeyPress, at: EditorAt, keys: EditorKeys): Edi
     if (keypad) return isInputMode(keypad) && layer === 'chords' ? null : keypad
   }
   const vertical = press.key === 'ArrowUp' ? 1 : press.key === 'ArrowDown' ? -1 : 0
-  if (vertical !== 0 && press.shiftKey && !press.altKey && (at.selecting || !at.caretShown))
-    return { type: 'reachStaff', direction: vertical, far: mod }
   const tool = toolOf(press, keys)
+  if (
+    vertical !== 0 &&
+    press.shiftKey &&
+    !press.altKey &&
+    (at.selecting || !at.caretShown) &&
+    !(mod && tool)
+  )
+    return { type: 'reachStaff', direction: vertical, far: mod }
   if (tool) return isInputMode(tool.does) && layer === 'chords' ? null : tool.does
   const interval = /^Digit([2-8])$/.exec(press.code)?.[1]
   if (press.altKey && !mod && interval && layer !== 'chords')

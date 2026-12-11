@@ -49,7 +49,6 @@ export const editor: LocaleResources['editor'] = {
     pointer: 'Указатель',
     select: 'Выделение',
     hand: 'Рука',
-    followPlayhead: 'Следовать за курсором',
     time: 'Время у курсора, {{time}}',
   },
   properties: {
@@ -1317,7 +1316,7 @@ export const editor: LocaleResources['editor'] = {
     tip: 'Лассо: обведите ноты рамкой',
   },
   shortcuts: {
-    insertScope: 'Вставка в голос или во все нотоносцы',
+    insertScope: 'Вставка в голос, в оба нотоносца фортепиано или во все нотоносцы',
     scrub: 'Прослушать шаг назад или вперёд',
     group: 'Редактор нот',
     view: 'Вид',

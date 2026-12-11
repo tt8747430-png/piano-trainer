@@ -47,7 +47,6 @@ export const editor = {
     pointer: 'Pointer',
     select: 'Select',
     hand: 'Hand tool',
-    followPlayhead: 'Follow playhead',
     time: 'Time at the caret, {{time}}',
   },
   properties: {
@@ -1298,7 +1297,7 @@ export const editor = {
     tip: 'Lasso: drag a box over the notes',
   },
   shortcuts: {
-    insertScope: 'Insert into this voice or all staves',
+    insertScope: 'Insert into this voice, both piano staves or all staves',
     scrub: 'Scrub back or on',
     group: 'Score editor',
     view: 'View',

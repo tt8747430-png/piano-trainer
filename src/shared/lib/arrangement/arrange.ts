@@ -703,7 +703,9 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   })
 
   const timing = notes.flatMap(({ startTick, marks }) =>
-    marks?.expression !== undefined ? [{ startTick, marks }] : [],
+    marks?.expression !== undefined || marks?.tempoEquation !== undefined
+      ? [{ startTick, marks }]
+      : [],
   )
   const written = (chart.pedal ?? []).map(({ tick, ...rest }) => ({ startTick: tick, ...rest }))
   const pedal = pedalLine(

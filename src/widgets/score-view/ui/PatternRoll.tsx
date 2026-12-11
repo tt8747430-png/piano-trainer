@@ -1,3 +1,4 @@
+import { meterParts } from '@/shared/lib/music'
 import type { PatternSample } from '../model/pattern-sample'
 
 const WIDTH = 340
@@ -20,7 +21,7 @@ export function PatternRoll({
       : [],
   )
   const end = Math.max(...notes.map((note) => note.at + note.duration), 0)
-  const count = Number.parseInt(sample.music.meter, 10)
+  const { count } = meterParts(sample.music.meter)
   const beats = Math.max(sample.music.bars.length, 1) * count
   const x = (seconds: number) => (end > 0 ? (seconds / end) * units : 0)
   const lane = (part: 'rh' | 'lh') => {

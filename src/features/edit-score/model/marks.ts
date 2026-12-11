@@ -186,7 +186,11 @@ export function markNotes(draft: Draft, layer: NoteLayer, span: Where, mark: Mar
   const start: MarkChoice = end && mark.kind === 'slurEnd' ? { kind: 'slurStart' } : mark
   const startsOnFirst =
     end !== null ||
-    (spans && (mark.kind === 'dynamic' || mark.kind === 'expression' || mark.kind === 'swing'))
+    (spans &&
+      (mark.kind === 'dynamic' ||
+        mark.kind === 'expression' ||
+        mark.kind === 'swing' ||
+        mark.kind === 'tempoEquation'))
   const targets = startsOnFirst ? inSpan.filter((n) => n.startTick === first) : inSpan
   const on = !targets.every((n) => hasMark(n.marks, start))
   return withNotes(

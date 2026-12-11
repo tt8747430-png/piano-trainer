@@ -1,5 +1,6 @@
 import type { AccidentalRule, CourtesyRule, QuarterToneSigns } from './accidentals'
 import {
+  additiveMeter,
   beatsPerBar,
   groupTicks,
   isCompound,
@@ -55,9 +56,10 @@ interface BeamPlan {
 }
 
 function eighthsGroups(time: TimeSignature, meter: Meter, grouping: BeamGrouping): Tick[] {
-  const own = meterOf(time.count, time.unit)
+  const own = (time.parts && additiveMeter(time.parts, time.unit)) ?? meterOf(time.count, time.unit)
   if (!own || isCompound(meter) !== isCompound(own)) return [TICKS_PER_BEAT]
   if (grouping === 'beat') return time.unit === 4 ? [TICKS_PER_BEAT] : meterBeats(own)
+  if (time.parts) return meterBeats(own)
   if (time.unit === 4 && time.count === 4) return [2 * TICKS_PER_BEAT]
   if (time.unit === 4 && time.count === 3) return [3 * TICKS_PER_BEAT]
   if (time.unit === 4 && time.count <= 2) return [TICKS_PER_BEAT]

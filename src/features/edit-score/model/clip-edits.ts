@@ -67,7 +67,7 @@ function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesCli
         target,
         at,
         { ...clip, layer: target, notes },
-        insert,
+        insert && insertScope === 'voice',
         insertScope,
       )
       return { draft: below.draft, end: Math.max(done.end, below.end), lowest: target }
@@ -140,17 +140,16 @@ function barsClipped(state: EditorState, edit: ClipEdit): EditorState {
 const SCALES = { pasteHalf: 0.5, pasteDouble: 2 } as const
 
 function scaled(clip: NotesClip, by: number): NotesClip | null {
-  const ticks = [clip.ticks, ...clip.notes.flatMap((n) => [n.startTick, n.durationTicks])]
+  const staves = [clip.notes, ...(clip.below ?? [])]
+  const ticks = [
+    clip.ticks,
+    ...staves.flatMap((notes) => notes.flatMap((n) => [n.startTick, n.durationTicks])),
+  ]
   if (!ticks.every((tick) => Number.isInteger(tick * by))) return null
-  return {
-    ...clip,
-    ticks: clip.ticks * by,
-    notes: clip.notes.map((n) => ({
-      ...n,
-      startTick: n.startTick * by,
-      durationTicks: n.durationTicks * by,
-    })),
-  }
+  const [notes = [], ...below] = staves.map((each) =>
+    each.map((n) => ({ ...n, startTick: n.startTick * by, durationTicks: n.durationTicks * by })),
+  )
+  return { ...clip, ticks: clip.ticks * by, notes, ...(clip.below ? { below } : {}) }
 }
 
 function clipFor(state: EditorState, edit: 'paste' | keyof typeof SCALES): NotesClip | null {
