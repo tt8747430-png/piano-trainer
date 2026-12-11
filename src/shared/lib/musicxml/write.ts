@@ -482,14 +482,17 @@ class PartWriter {
         : ''
     const time = measure.time
     const timeChanged =
-      !before || before.time.count !== time.count || before.time.unit !== time.unit
+      !before ||
+      before.time.count !== time.count ||
+      before.time.unit !== time.unit ||
+      before.time.parts?.join('+') !== time.parts?.join('+')
     const meter = meterOf(time.count, time.unit)
     const symbol = this.score.timeSymbol && meter ? meterSymbol(meter) : null
     const timeXml = timeChanged
       ? tag(
           'time',
           { symbol: symbol === 'common' ? 'common' : symbol === 'cut' ? 'cut' : undefined },
-          text('beats', time.count),
+          text('beats', time.parts?.join('+') ?? time.count),
           text('beat-type', time.unit),
         )
       : ''

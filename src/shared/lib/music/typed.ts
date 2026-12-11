@@ -8,6 +8,7 @@ import {
 } from './marks'
 import { parseNoteName } from './note'
 import {
+  additiveMeter,
   isTempoUnit,
   meterParts,
   METERS,
@@ -180,10 +181,9 @@ function typedMeter(text: string): Omit<TypedTime, 'pickup'> | null {
   if (/^(c\||¢|𝄵)$/i.test(text)) return { meter: '2/2', symbol: true }
   const additive = ADDITIVE.exec(text)
   const parts = additive?.groups?.bracketed ?? additive?.groups?.plain
-  const written = parts
-    ? `${parts.split('+').reduce((sum, part) => sum + Number(part), 0)}/${additive?.groups?.unit ?? ''}`
-    : text
-  const meter = METERS.find((each) => each === written)
+  const meter = parts
+    ? additiveMeter(parts.split('+').map(Number), Number(additive?.groups?.unit))
+    : METERS.find((each) => each === text)
   return meter ? { meter, symbol: false } : null
 }
 

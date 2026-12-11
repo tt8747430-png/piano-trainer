@@ -64,6 +64,8 @@ import {
   MICROTONES,
   MICROTONE_SMUFL,
   DYNAMIC_QUALIFIERS,
+  additiveMeter,
+  meterParts,
   TEMPO_QUALIFIERS,
   TEMPO_QUALIFIER_TEXT,
   isRelativeTempo,
@@ -902,15 +904,21 @@ function tempoOf(
 }
 
 function barQuarters(meter: Meter): number {
-  const [count = 4, unit = 4] = meter.split('/').map(Number)
+  const { count, unit } = meterParts(meter)
   return (count * 4) / unit
 }
 
 function meterOfTime(time: XmlElement): Meter | undefined {
   if (childOf(time, 'senza-misura')) return undefined
-  const beats = textAt(time, 'beats') ?? ''
-  const count = beats.split('+').reduce((sum, part) => sum + Number(part), 0)
-  return meterOf(count, numberAt(time, 'beat-type') ?? 0)
+  const beats = (textAt(time, 'beats') ?? '').split('+').map(Number)
+  const unit = numberAt(time, 'beat-type') ?? 0
+  return (
+    additiveMeter(beats, unit) ??
+    meterOf(
+      beats.reduce((sum, part) => sum + part, 0),
+      unit,
+    )
+  )
 }
 
 function keyOf(element: XmlElement): Key | undefined {

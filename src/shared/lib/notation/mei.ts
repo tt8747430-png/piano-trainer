@@ -406,7 +406,10 @@ function clefAttrs(clef: Clef, prefix = 'clef.'): string {
 
 const meterAttrs = (time: TimeSignature | null, score: Pick<Score, 'meter' | 'timeSymbol'>) => {
   const [count = '', unit = ''] = score.meter.split('/')
-  const figures = { count: String(time?.count ?? count), unit: String(time?.unit ?? unit) }
+  const figures = {
+    count: time ? (time.parts?.join('+') ?? String(time.count)) : count,
+    unit: String(time?.unit ?? unit),
+  }
   const meter = meterOf(Number(figures.count), Number(figures.unit))
   const symbol = score.timeSymbol && meter ? meterSymbol(meter) : null
   return `meter.count="${figures.count}" meter.unit="${figures.unit}"${symbol ? ` meter.sym="${symbol}"` : ''}`

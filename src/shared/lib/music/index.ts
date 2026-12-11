@@ -18,6 +18,8 @@ export {
   meterGroups,
   meterOf,
   meterParts,
+  additiveMeter,
+  type MeterParts,
   METERS,
   meterSymbol,
   beatUnit,
