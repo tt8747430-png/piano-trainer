@@ -924,3 +924,4 @@ the next publish sends every pending board and the lines get the new version.
 - Touch loupe and Add note on drag drawn on the phone editor board: two states (a note dragged by touch, its loupe; Add note on drag on).
 - Editor View: Voice colours switch after Shape notes (Dorico's voice colours), 2026-12-11.
 - Editor Notes toolbox: Lock caret (⇧⌥I) and Input on both staves (⇧⌥B) after Swap staves, as built, 2026-12-11.
+- Editor Select menu: Dynamics, Slurs, Articulations, Text and Pedal only; Notes toolbox: Move by beats (⇧⌥L), as built, 2026-12-11.
