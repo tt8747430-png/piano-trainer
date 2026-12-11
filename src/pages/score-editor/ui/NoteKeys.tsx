@@ -4,6 +4,7 @@ import {
   ArrowLeftRight,
   ArrowUp,
   ArrowUpDown,
+  Rows2,
   RotateCw,
   ChevronDown,
   Lock,
@@ -367,8 +368,25 @@ function ModeKeys() {
       <ExchangeVoicesKey />
       <SwapStavesKey />
       <LockCaretKey />
+      <BothStavesKey />
       {hasFinePointer() ? null : <AddOnDragKey />}
     </>
+  )
+}
+
+function BothStavesKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const on = useEditorState((state) => state.bothStaves)
+  return (
+    <PaletteKey
+      label={t('bothStaves')}
+      tool="bothStaves"
+      pressed={on}
+      onClick={() => actions.dispatch({ type: 'bothStaves' })}
+    >
+      <Rows2 aria-hidden className="size-6" />
+    </PaletteKey>
   )
 }
 

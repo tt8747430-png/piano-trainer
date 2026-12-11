@@ -1,8 +1,9 @@
-import { nameChords, readChordSymbol, type Chord, type Midi } from '@/shared/lib/music'
+import { MIDDLE_C, nameChords, readChordSymbol, type Chord, type Midi } from '@/shared/lib/music'
 import { stepOf } from './caret-moves'
 import { setChord } from './chords'
 import { commit } from './history'
-import { addToChord, insertNotes, repitchNotes, writeNotes } from './notes'
+import { isHandLayer } from './draft'
+import { addToChord, insertNotes, notesAt, repitchNotes, writeNotes } from './notes'
 import type { EditorState, Struck } from './state'
 import { barAt, totalTicks } from './timeline'
 
@@ -23,6 +24,19 @@ export function keyPlayed(
   together = STRUCK_TOGETHER_MS,
 ): EditorState {
   const { draft, layer, caret, struck } = state
+  if (state.bothStaves && isHandLayer(layer)) {
+    const hand = key >= MIDDLE_C ? 'rh' : 'lh'
+    const ticks = stepOf(state)
+    if (struck !== null && struck.written && time - struck.time <= together) {
+      const there = notesAt(draft, hand, struck.at).length > 0
+      const next = there
+        ? addToChord(draft, hand, struck.at, key, ticks)
+        : writeNotes(draft, hand, struck.at, [key], ticks).draft
+      return commit(state, next, { struck: { ...struck, keys: [...struck.keys, key] } }, true)
+    }
+    const played = keyPlayed({ ...state, layer: hand, bothStaves: false }, key, time, together)
+    return { ...played, layer, bothStaves: true }
+  }
   const joining =
     struck !== null &&
     struck.layer === layer &&

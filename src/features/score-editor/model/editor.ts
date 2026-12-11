@@ -519,6 +519,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       const merged = mergePedalLines(draft, span.from, span.to)
       return merged === draft ? state : commit(state, merged, { selection: state.selection })
     }
+    case 'bothStaves':
+      return { ...state, bothStaves: !state.bothStaves }
     case 'lockCaret':
       return { ...state, caretLocked: !state.caretLocked }
     case 'mode':

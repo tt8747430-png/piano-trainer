@@ -100,6 +100,7 @@ export interface EditorState extends Snapshot {
   readonly insertScope: InsertScope
   readonly addOnDrag: boolean
   readonly caretLocked: boolean
+  readonly bothStaves: boolean
   readonly voice: Voice
   readonly struck: Struck | null
   readonly clip: Clip | null
@@ -157,6 +158,7 @@ export type EditorAction =
   | { readonly type: 'insertScope' }
   | { readonly type: 'addOnDrag' }
   | { readonly type: 'lockCaret' }
+  | { readonly type: 'bothStaves' }
   | { readonly type: 'mergePedals' }
   | { readonly type: 'requantize' }
   | { readonly type: 'intoKey' }
@@ -419,6 +421,7 @@ export const initialEditor = (draft: Draft, mode: EditMode = 'replace'): EditorS
   insertScope: 'voice',
   addOnDrag: false,
   caretLocked: false,
+  bothStaves: false,
   voice: 1,
   selection: null,
   chordNote: null,

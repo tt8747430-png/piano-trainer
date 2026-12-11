@@ -59,6 +59,11 @@ export function useEditorShortcutList(run: {
     },
     { label: t('shortcuts.mode'), shown: keys('mode'), run: () => run.tool('mode') },
     {
+      label: t('bothStaves'),
+      shown: keys('bothStaves'),
+      run: () => run.tool('bothStaves'),
+    },
+    {
       label: t('lockCaret'),
       shown: keys('lockCaret'),
       run: () => run.tool('lockCaret'),

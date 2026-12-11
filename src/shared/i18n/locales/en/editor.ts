@@ -653,6 +653,8 @@ export const editor = {
   lockCaret: 'Lock caret',
   mergePedals: 'Merge pedal lines',
   caretLockedHint: 'Caret locked',
+  bothStaves: 'Input on both staves',
+  bothStavesHint: 'Both staves, split at middle C',
   scissorsEvery: 'Scissors, into the chosen value',
   extendToNext: 'Extend to next note',
   shortenToNext: 'Shorten to next note',

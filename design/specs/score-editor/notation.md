@@ -1368,3 +1368,11 @@ grid". Dorico's dialog of options is the take review's quantise, which stays the
 Notes › Snap pitches to the key moves each chosen note outside the key at its place (major, or natural minor) a
 semitone down to a key note, else up, and respells key notes written otherwise (B♯ in G major becomes C). One Undo.
 Its words: "Snap pitches to the key".
+
+### Input on both staves, from Dorico's caret over several staves (built 2026-12-11)
+
+`dorico/score-editing/NOTE_INPUT.md` N1.6: Dorico stretches the caret over staves and splits a played chord across
+them. Here Input on both staves (⇧⌥B, or its key in the Notes toolbox; Dorico's ⇧↑↓ move pitch here) sends each
+played key to the upper staff from middle C up and the lower below it; keys struck together land at one place on
+both staves as one Undo, and the caret moves on once. The caret line adds "Both staves, split at middle C". Editor
+state only, not saved. Voice colours wait: they need a saved View setting.

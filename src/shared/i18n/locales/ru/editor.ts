@@ -659,6 +659,8 @@ export const editor: LocaleResources['editor'] = {
   lockCaret: 'Закрепить курсор',
   mergePedals: 'Объединить линии педали',
   caretLockedHint: 'Курсор закреплён',
+  bothStaves: 'Ввод на оба нотоносца',
+  bothStavesHint: 'Оба нотоносца, раздел на до первой октавы',
   scissorsEvery: 'Ножницы, на выбранные длительности',
   extendToNext: 'Продлить до следующей ноты',
   shortenToNext: 'Укоротить до следующей ноты',
