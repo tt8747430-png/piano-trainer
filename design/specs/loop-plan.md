@@ -95,7 +95,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
       polychords and modal chord symbols (a jazz arranger's, outside the learner's chord grammar). Third audit (2026-12-11), `SELECTION.md` and `NOTE_INPUT.md`: present already (filters, ⇧⌘A, ⌘G,
       Pitches mode as Lock duration, lock caret, scissors at every grid point, explode, invert/retrograde/rotate,
       audition). Built: a chosen note sounds at its velocity. Left: Tab through items at a position (Tab moves
-      focus, the app's rule), Reduce and Map scale (an arranger's, not a learner's). Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
+      focus, the app's rule), Reduce and Map scale (an arranger's, not a learner's). `LAYOUT_ON_SCORE.md`: built Make into one system; present already (bars per line, system breaks, the line-end
+      drag as Move bars, spacing, hidden empty staves); frames, page templates and graphic slices are an engraver's. `EDITING_BY_OBJECT.md`: present already (paste articulations, tremolo, dynamic intensity and alignment, pedal
+      changes, bar-number changes, every popover's object). Waits: a tempo range (♩ = 120–132), a field on the opening
+      tempo's saved data. Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
