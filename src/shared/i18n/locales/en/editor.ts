@@ -649,6 +649,8 @@ export const editor = {
   scissors: 'Scissors',
   addOnDrag: 'Add note on drag',
   addOnDragHint: 'Touch the caret and drag to place a note',
+  lockCaret: 'Lock caret',
+  caretLockedHint: 'Caret locked',
   scissorsEvery: 'Scissors, into the chosen value',
   extendToNext: 'Extend to next note',
   shortenToNext: 'Shorten to next note',

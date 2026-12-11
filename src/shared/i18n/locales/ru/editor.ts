@@ -655,6 +655,8 @@ export const editor: LocaleResources['editor'] = {
   scissors: 'Ножницы',
   addOnDrag: 'Добавлять ноту перетаскиванием',
   addOnDragHint: 'Коснитесь курсора и тяните, чтобы поставить ноту',
+  lockCaret: 'Закрепить курсор',
+  caretLockedHint: 'Курсор закреплён',
   scissorsEvery: 'Ножницы, на выбранные длительности',
   extendToNext: 'Продлить до следующей ноты',
   shortenToNext: 'Укоротить до следующей ноты',

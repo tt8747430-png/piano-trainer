@@ -512,6 +512,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return { ...state, insertScope: state.insertScope === 'voice' ? 'global' : 'voice' }
     case 'addOnDrag':
       return { ...state, addOnDrag: !state.addOnDrag }
+    case 'lockCaret':
+      return { ...state, caretLocked: !state.caretLocked }
     case 'mode':
       return { ...state, mode: action.mode ?? nextMode(state.mode), struck: null }
     case 'voice':
@@ -579,8 +581,10 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return staffStep(state, action.direction)
     case 'voiceStep':
       return voiceStep(state, action.direction)
-    case 'key':
-      return grown(state, keyPlayed(state, action.key, action.time, action.together))
+    case 'key': {
+      const played = grown(state, keyPlayed(state, action.key, action.time, action.together))
+      return state.caretLocked && played.layer === layer ? { ...played, caret } : played
+    }
     case 'rest': {
       if (layer === 'chords') return state
       if (state.selection) {
@@ -596,7 +600,10 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           ? makeRoom(draft, layer, caret, stepOf(state), state.insertScope === 'global')
           : draft
       const result = writeRest(room, layer, caret, stepOf(state))
-      return commit(state, result.draft, { caret: result.end, struck: null })
+      return commit(state, result.draft, {
+        caret: state.caretLocked ? caret : result.end,
+        struck: null,
+      })
     }
     case 'delete': {
       if (layer !== 'chords') {

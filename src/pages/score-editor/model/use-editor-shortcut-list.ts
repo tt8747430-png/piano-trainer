@@ -59,6 +59,11 @@ export function useEditorShortcutList(run: {
     },
     { label: t('shortcuts.mode'), shown: keys('mode'), run: () => run.tool('mode') },
     {
+      label: t('lockCaret'),
+      shown: keys('lockCaret'),
+      run: () => run.tool('lockCaret'),
+    },
+    {
       label: t('shortcuts.insertScope'),
       shown: keys('insertScope'),
       run: () => run.tool('insertScope'),

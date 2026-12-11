@@ -6,6 +6,7 @@ import {
   ArrowUpDown,
   RotateCw,
   ChevronDown,
+  Lock,
   Merge,
   Pointer,
   Scissors,
@@ -365,8 +366,25 @@ function ModeKeys() {
       {use(ToolbarHere) ? null : <VoiceTwoKey />}
       <ExchangeVoicesKey />
       <SwapStavesKey />
+      <LockCaretKey />
       {hasFinePointer() ? null : <AddOnDragKey />}
     </>
+  )
+}
+
+function LockCaretKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const on = useEditorState((state) => state.caretLocked)
+  return (
+    <PaletteKey
+      label={t('lockCaret')}
+      tool="lockCaret"
+      pressed={on}
+      onClick={() => actions.dispatch({ type: 'lockCaret' })}
+    >
+      <Lock aria-hidden className="size-6" />
+    </PaletteKey>
   )
 }
 

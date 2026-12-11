@@ -1333,3 +1333,9 @@ waits with the 128th note: its ticks fall off the grid.
 Hide accidental (Properties › Accidentals, `NOTE_ANATOMY_EDITING.md` §5) takes the chosen notes' printed or
 bracketed accidental off the page; the pitch is kept and sounds (MEI `accid.ges`). Saved word `noaccid`. MusicXML
 has no way to hide one automatic accidental, so an exported file prints it (2026-12-11).
+
+### Lock caret, as Dorico's ⇧⌥I (built 2026-12-11)
+
+`dorico/score-editing/NOTE_INPUT.md` N1.9: with the caret locked, a note or rest written stays under the caret
+instead of moving it on, to try pitches in one place. ⇧⌥I or the lock key in the Notes toolbox; the caret line adds
+"Caret locked". Editor state only, not saved.
