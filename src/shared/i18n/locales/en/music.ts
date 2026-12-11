@@ -251,6 +251,7 @@ export const music = {
       zoomIn: 'Zoom in',
       zoomOut: 'Zoom out',
       fitWidth: 'Fit width',
+      fitPage: 'Whole page',
       zoomMenu: 'Zoom',
       zoom: '{{percent}}%',
       keys: 'Zoom',

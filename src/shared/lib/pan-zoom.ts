@@ -61,6 +61,30 @@ export function fitWidth(
   return { x: wide > room ? FIT_MARGIN : (room - wide) / 2, y: FIT_MARGIN, zoom }
 }
 
+export function fitPage(
+  page: {
+    readonly left: number
+    readonly top: number
+    readonly width: number
+    readonly height: number
+  },
+  viewport: Size,
+  right = 0,
+): CanvasView {
+  const room = viewport.width - right
+  const zoom = clampZoom(
+    Math.min(
+      (room - 2 * FIT_MARGIN) / page.width,
+      (viewport.height - 2 * FIT_MARGIN) / page.height,
+    ),
+  )
+  return {
+    x: (room - page.width * zoom) / 2 - page.left * zoom,
+    y: FIT_MARGIN - page.top * zoom,
+    zoom,
+  }
+}
+
 export function panBy(
   view: CanvasView,
   dx: number,

@@ -7,6 +7,7 @@ export interface CanvasZoom {
   zoomIn(): void
   zoomOut(): void
   fitWidth(): void
+  fitPage(): void
   to(ratio: number): void
 }
 

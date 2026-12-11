@@ -253,6 +253,7 @@ export const music: LocaleResources['music'] = {
       zoomIn: 'Крупнее',
       zoomOut: 'Мельче',
       fitWidth: 'По ширине',
+      fitPage: 'Страница целиком',
       zoomMenu: 'Масштаб',
       zoom: '{{percent}} %',
       keys: 'Масштаб',

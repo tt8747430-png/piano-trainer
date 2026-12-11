@@ -155,6 +155,7 @@ export {
 export {
   clampZoom,
   fitWidth,
+  fitPage,
   panBy,
   reveal,
   zoomAt,

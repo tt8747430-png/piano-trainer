@@ -12,6 +12,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import {
   fitWidth,
+  fitPage,
   panBy,
   reveal,
   swallowClick,
@@ -151,6 +152,38 @@ export function PageCanvas({
     moved.current = false
     fit()
   })
+  const toFitPage = useLatestCallback(() => {
+    const pages = content.current
+    const box = viewport.current?.getBoundingClientRect()
+    if (!pages || !box) return
+    const middle = box.top + box.height / 2
+    const nearest = [
+      ...pages.querySelectorAll<HTMLElement>('[data-slot="sheet-page"]'),
+    ].reduce<HTMLElement | null>((best, page) => {
+      const distance = (each: HTMLElement) => {
+        const at = each.getBoundingClientRect()
+        return Math.abs(at.top + at.height / 2 - middle)
+      }
+      return best === null || distance(page) < distance(best) ? page : best
+    }, null)
+    if (!nearest) return
+    moved.current = true
+    const origin = pages.getBoundingClientRect()
+    const at = nearest.getBoundingClientRect()
+    const { zoom: scale } = view.current
+    show(
+      fitPage(
+        {
+          left: (at.left - origin.left) / scale,
+          top: (at.top - origin.top) / scale,
+          width: at.width / scale,
+          height: at.height / scale,
+        },
+        screen,
+        right,
+      ),
+    )
+  })
   useShortcuts(
     t('sheet.canvas.keys'),
     [
@@ -178,9 +211,10 @@ export function PageCanvas({
       zoomIn: () => zoomStep(1),
       zoomOut: () => zoomStep(-1),
       fitWidth: toFitWidth,
+      fitPage: toFitPage,
       to: toRatio,
     })
-  }, [host, ratio, least, most, zoomStep, toFitWidth, toRatio])
+  }, [host, ratio, least, most, zoomStep, toFitWidth, toFitPage, toRatio])
   useEffect(() => (host ? () => host(null) : undefined), [host])
   useEffect(() => {
     const element = viewport.current

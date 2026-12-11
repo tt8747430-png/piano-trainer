@@ -168,6 +168,9 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
             {t('music:sheet.canvas.fitWidth')}
             <DropdownMenuShortcut>{keysSaid([mod, '0'], mac)}</DropdownMenuShortcut>
           </DropdownMenuItem>
+          <DropdownMenuItem onClick={zoom.fitPage}>
+            {t('music:sheet.canvas.fitPage')}
+          </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
       {act(t('music:sheet.canvas.zoomIn'), <Plus aria-hidden />, zoom.zoomIn, [mod, '+'], {
