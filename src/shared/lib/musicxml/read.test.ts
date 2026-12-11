@@ -217,6 +217,28 @@ describe('readMusicXml', () => {
     })
   })
 
+  it('reads a tempo change named by its word, with or without its metronome mark', () => {
+    const quarter = `<note>${pitch('C', 5)}<duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>`
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time></attributes>
+    <direction placement="above"><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>100</per-minute></metronome></direction-type><sound tempo="100"/></direction>
+    ${quarter}
+    <direction placement="above"><direction-type><words font-weight="bold">Adagio</words></direction-type><staff>1</staff><sound tempo="60"/></direction>
+    ${quarter}
+    <direction placement="above"><direction-type><words font-weight="bold">Allegro</words></direction-type><direction-type><metronome><beat-unit>quarter</beat-unit><per-minute>132</per-minute></metronome></direction-type><staff>1</staff><sound tempo="132"/></direction>
+    ${quarter}
+  </measure></part>
+</score-partwise>`
+    expect(readMusicXml(xml).notes.map((n) => n.marks)).toEqual([
+      undefined,
+      { tempo: 60, tempoWord: 'adagio', tempoTextOnly: true },
+      { tempo: 132, tempoWord: 'allegro' },
+    ])
+  })
+
   it('refuses what is no score', () => {
     expect(() => readMusicXml('<html><body/></html>')).toThrow(NotAScoreError)
     expect(() => readMusicXml('<score-partwise/>')).toThrow(NotAScoreError)

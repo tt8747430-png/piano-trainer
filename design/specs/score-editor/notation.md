@@ -1523,3 +1523,6 @@ in line with Velocity's four), wherever it is used.
 
 A tie over a barline is written in the bar of its end note, so Verovio logs "tie … is not encoded in the measure of
 its start". Checked 2026-12-11: it draws both halves across a line break either way, so the warning is left.
+
+MusicXML reads a tempo change's word back: words beside a metronome give `tempoWord`; words with only a `<sound
+tempo>` give the word as text only (`tempoTextOnly`), as the writer writes them.

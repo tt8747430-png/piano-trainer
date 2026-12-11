@@ -1,6 +1,8 @@
 import { namedTransposition } from './named-transposition'
 import { inferMinor } from './infer-mode'
 import {
+  TEMPO_WORDS,
+  type TempoWord,
   CLEF_FORMS,
   CLEFS,
   EXPRESSION_TEXT,
@@ -602,7 +604,15 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                   current = read
                   const beats = Math.round(tempoOf(read, meter).tempo ?? 0)
                   if (beats >= TEMPO_CHANGE.from && beats <= TEMPO_CHANGE.to)
-                    pending.push({ staff, tick, marks: { tempo: beats } })
+                    pending.push({
+                      staff,
+                      tick,
+                      marks: {
+                        tempo: beats,
+                        ...(read.word ? { tempoWord: read.word } : {}),
+                        ...(read.word && read.textOnly ? { tempoTextOnly: true } : {}),
+                      },
+                    })
                   else leave('tempos')
                 }
               },
@@ -855,7 +865,12 @@ interface DirectionReader {
   readonly bracket: (line: BracketLine | undefined, arrow: boolean) => void
   readonly bar: (marks: BarMarks) => void
   readonly rehearsal: (text: string) => void
-  readonly tempo: (tempo: { tempo: number; unit?: TempoUnit }) => void
+  readonly tempo: (tempo: {
+    tempo: number
+    unit?: TempoUnit
+    word?: TempoWord
+    textOnly?: true
+  }) => void
   readonly leave: (kind: LeftOut) => void
 }
 
@@ -864,6 +879,8 @@ const TENTHS_PER_HALF_SPACE = 5
 function readDirection(direction: XmlElement, read: DirectionReader) {
   const sound = childOf(direction, 'sound')
   let tempoRead = false
+  let said: TempoWord | undefined
+  let pendingMetronome: { tempo: number; unit: TempoUnit } | undefined
   const namesTempo =
     sound?.attrs.tempo !== undefined ||
     childrenOf(direction, 'direction-type').some((type) => childOf(type, 'metronome'))
@@ -945,8 +962,10 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           else if (jump) read.bar({ jump })
           else if (words === 'fine') read.bar({ fine: true })
           else if (words === 'to coda') read.bar({ toCoda: true })
-          else if (namesTempo) break
-          else if (swing) read.mark({ swing, ...unseen('swing') })
+          else if (namesTempo) {
+            said ??= TEMPO_WORDS.find((each) => each === words)
+            break
+          } else if (swing) read.mark({ swing, ...unseen('swing') })
           else if (numeral) read.mark({ numeral: numeralText(numeral), ...unseen('numeral') })
           else if (nashville) read.mark({ nashville, ...unseen('nashville') })
           else
@@ -975,8 +994,8 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const unit = tempoUnitOf(child)
           const perMinute = numberAt(child, 'per-minute')
           if (unit && perMinute) {
-            read.tempo({ tempo: perMinute, unit })
             tempoRead = true
+            pendingMetronome = { tempo: perMinute, unit }
           }
           break
         }
@@ -985,8 +1004,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
       }
     }
   }
+  const word = said ? { word: said } : {}
+  if (pendingMetronome) read.tempo({ ...pendingMetronome, ...word })
   const quarters = Number(sound?.attrs.tempo)
-  if (!tempoRead && Number.isFinite(quarters) && quarters > 0) read.tempo({ tempo: quarters })
+  if (!tempoRead && Number.isFinite(quarters) && quarters > 0)
+    read.tempo({ tempo: quarters, ...word, ...(said ? { textOnly: true as const } : {}) })
 }
 
 type NoteRead =
