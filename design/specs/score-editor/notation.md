@@ -1541,3 +1541,6 @@ Dorico's audition plays what playback will.
 From Dorico's tempo panel (`palettes/PALETTES.md`, 78 words), the ones a learner meets that we lacked: giocoso,
 appassionato, misterioso (character), and allargando, calando, morendo, smorzando (tempo; played slower:
 allargando to 0.8, the others as rit.). Saved as their own words; an older save reads them as before.
+
+Tempo primo joins the tempo words: it returns playback to the song's opening tempo, past any tempo mark since (a
+tempo returns only to the last mark). Saved `tprimo`.

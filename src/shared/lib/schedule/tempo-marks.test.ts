@@ -35,6 +35,17 @@ describe('tempoWarp', () => {
     expect(tempoWarp(marked)(6 * beat)).toBeGreaterThan(5 * beat)
   })
 
+  it('goes back to the opening tempo at Tempo primo, after a tempo mark and a rit.', () => {
+    const marked = [
+      { startTick: 0 },
+      { startTick: 4 * beat, marks: { tempo: 120 } },
+      { startTick: 8 * beat, marks: { expression: 'rit' as const } },
+      { startTick: 12 * beat, marks: { expression: 'tempo-primo' as const } },
+    ]
+    const warp = tempoWarp(marked, 60)
+    expect(warp(14 * beat) - warp(13 * beat)).toBeCloseTo(beat)
+  })
+
   it('presses on from an accel., each beat shorter', () => {
     const warp = tempoWarp([at(0, 'accel')])
     expect(warp(6 * beat) - warp(4 * beat)).toBeCloseTo((2 * beat) / 1.33)

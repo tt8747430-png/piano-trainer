@@ -110,6 +110,7 @@ const EXPRESSION_WORDS: Readonly<Record<Expression, string>> = {
   'poco-accel': 'pocoaccel',
   'molto-accel': 'moltoaccel',
   'a-tempo': 'atempo',
+  'tempo-primo': 'tprimo',
   riten: 'riten',
   stringendo: 'string',
   rubato: 'rubato',

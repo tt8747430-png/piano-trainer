@@ -41,7 +41,7 @@ const FERMATA: Readonly<Record<Fermata, number>> = {
 
 interface TempoChange {
   readonly tick: Tick
-  readonly kind: 'mark' | 'move' | 'held' | 'back' | 'pause' | 'live'
+  readonly kind: 'mark' | 'move' | 'held' | 'back' | 'first' | 'pause' | 'live'
   readonly target: number
   readonly until?: Tick
 }
@@ -79,6 +79,8 @@ function tempoChanges(
         changes.push({ tick: n.startTick, kind: 'held', target: SLOWER })
       else if (expression === 'a-tempo')
         changes.push({ tick: n.startTick, kind: 'back', target: 1 })
+      else if (expression === 'tempo-primo')
+        changes.push({ tick: n.startTick, kind: 'first', target: 1 })
       const fermata = fermataOf(n.marks?.articulations)
       if (fermata && n.durationTicks)
         changes.push({
@@ -108,7 +110,10 @@ function factorAt(changes: readonly TempoChange[], tick: Tick): number {
       base = change.target
       factor = base
     } else if (change.kind === 'back') factor = base
-    else if (change.kind === 'held') factor = base * change.target
+    else if (change.kind === 'first') {
+      base = change.target
+      factor = base
+    } else if (change.kind === 'held') factor = base * change.target
     else {
       const along = Math.min(1, (tick - change.tick) / CHANGE_TICKS)
       factor = factor + (base * change.target - factor) * along
