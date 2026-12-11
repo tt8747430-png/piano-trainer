@@ -1,15 +1,8 @@
-import { CAESURAS, FERMATAS, JAZZ_MARKS } from '@/shared/lib/music'
+import { CAESURAS, FERMATAS, JAZZ_MARKS, TECHNIQUE_ARTICULATIONS } from '@/shared/lib/music'
 import type { SheetField } from './field-place'
 
 const HOLDS: readonly string[] = [...FERMATAS, ...CAESURAS]
-const TECHNIQUE_MARKS: readonly string[] = [
-  'upbow',
-  'downbow',
-  'stopped',
-  'open',
-  'expression',
-  'pedal',
-]
+const TECHNIQUE_MARKS: readonly string[] = [...TECHNIQUE_ARTICULATIONS, 'expression', 'pedal']
 const ORNAMENT_MARKS: readonly string[] = [...JAZZ_MARKS, 'ornament', 'arpeggio', 'glissando']
 
 export function fieldOfMark(mark: { readonly kind: string }): SheetField | null {

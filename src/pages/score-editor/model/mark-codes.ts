@@ -2,7 +2,10 @@ import { notesOf, type EditorState } from '@/features/edit-score'
 import {
   EXPRESSION_TEXT,
   JAZZ_MARKS,
+  PEDAL_CODES,
   qualifiedDynamic,
+  TECHNIQUE_ARTICULATIONS,
+  TECHNIQUE_CODES,
   type Arpeggio,
   type Articulation,
   type Ornament,
@@ -91,21 +94,14 @@ export function ornamentsCode(state: EditorState): string {
   return JAZZ_MARKS.find((each) => marks.articulations?.includes(each)) ?? ''
 }
 
-const TECHNIQUE_ARTICULATIONS: Readonly<Partial<Record<Articulation, string>>> = {
-  upbow: 'upbow',
-  downbow: 'downbow',
-  stopped: '+',
-  open: 'o',
-}
-
 export function techniquesCode(state: EditorState): string {
   const marks = marksForField(state)
   if (marks?.expression) return EXPRESSION_TEXT[marks.expression]
   const at = markTick(state)
   const pedal = state.draft.pedal.find((event) => event.tick === at)
-  if (pedal) return pedal.kind === 'down' ? 'ped' : pedal.kind === 'up' ? '*' : '^'
-  const articulation = marks?.articulations?.find((each) => TECHNIQUE_ARTICULATIONS[each])
-  return articulation ? (TECHNIQUE_ARTICULATIONS[articulation] ?? '') : ''
+  if (pedal) return PEDAL_CODES[pedal.kind]
+  const articulation = TECHNIQUE_ARTICULATIONS.find((each) => marks?.articulations?.includes(each))
+  return articulation ? TECHNIQUE_CODES[articulation] : ''
 }
 
 export const octaveCode = (state: EditorState): string => marksForField(state)?.octave ?? ''

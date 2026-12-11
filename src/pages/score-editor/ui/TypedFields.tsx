@@ -8,6 +8,10 @@ import {
   CLEFS,
   OCTAVE_LINES,
   ORNAMENTS,
+  PEDALS,
+  PEDAL_CODES,
+  TECHNIQUE_ARTICULATIONS,
+  TECHNIQUE_CODES,
   TRILL_ACCIDENTALS,
   type Clef,
   type Articulation,
@@ -524,17 +528,19 @@ const TYPED_TECHNIQUES: Readonly<Record<string, EditorAction>> = {
       ]
     }),
   ),
+  ...Object.fromEntries(
+    PEDALS.map((pedal) => [PEDAL_CODES[pedal], { type: 'mark', mark: { kind: 'pedal', pedal } }]),
+  ),
+  ...Object.fromEntries(
+    TECHNIQUE_ARTICULATIONS.map((articulation) => [
+      TECHNIQUE_CODES[articulation],
+      { type: 'mark', mark: { kind: 'articulation', articulation } },
+    ]),
+  ),
   tempo1: { type: 'mark', mark: { kind: 'expression', expression: 'tempo-i' } },
-  ped: { type: 'mark', mark: { kind: 'pedal', pedal: 'down' } },
   pedal: { type: 'mark', mark: { kind: 'pedal', pedal: 'down' } },
-  '*': { type: 'mark', mark: { kind: 'pedal', pedal: 'up' } },
-  '^': { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
   retake: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
   pedchange: { type: 'mark', mark: { kind: 'pedal', pedal: 'change' } },
-  upbow: { type: 'mark', mark: { kind: 'articulation', articulation: 'upbow' } },
-  downbow: { type: 'mark', mark: { kind: 'articulation', articulation: 'downbow' } },
-  '+': { type: 'mark', mark: { kind: 'articulation', articulation: 'stopped' } },
-  o: { type: 'mark', mark: { kind: 'articulation', articulation: 'open' } },
 }
 
 export function TechniquesField({ anchor }: { anchor: HTMLElement | null }) {

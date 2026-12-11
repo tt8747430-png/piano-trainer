@@ -501,6 +501,16 @@ export const INK_HEX: Readonly<Record<Ink, string>> = {
 
 export const PEDALS = ['down', 'up', 'change'] as const
 export type Pedal = (typeof PEDALS)[number]
+export const PEDAL_CODES: Readonly<Record<Pedal, string>> = { down: 'ped', up: '*', change: '^' }
+
+export const TECHNIQUE_ARTICULATIONS = ['upbow', 'downbow', 'stopped', 'open'] as const
+export type TechniqueArticulation = (typeof TECHNIQUE_ARTICULATIONS)[number]
+export const TECHNIQUE_CODES: Readonly<Record<TechniqueArticulation, string>> = {
+  upbow: 'upbow',
+  downbow: 'downbow',
+  stopped: '+',
+  open: 'o',
+}
 
 export interface GraceNote {
   readonly midi: Midi
