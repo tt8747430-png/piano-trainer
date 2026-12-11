@@ -17,14 +17,14 @@ import { useDuplicateSong } from '@/features/edit-piece'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useFoldKeys } from '@/features/live-keyboard'
-import { barAt } from '@/features/score-editor'
+import { barAt, type Draft } from '@/features/score-editor'
 import { setScoreView } from '@/features/set-preference'
 import { songToShare, useShareSong } from '@/features/share-song'
 import { useExportItems, useSongFiles } from '@/features/song-files'
 import { useKeyName } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { sameKey, transposedKey, type Key } from '@/shared/lib/music'
+import { transposedKey } from '@/shared/lib/music'
 import type { MenuItem } from '@/shared/ui'
 import { fullLayout, type Piece } from '@/entities/piece'
 import type { DraftAct } from '@/features/edit-original'
@@ -67,7 +67,7 @@ export function EditorBand({
   const { t } = useTranslation(['player', 'songs', 'editor', 'common', 'piece'])
   const laptop = useMediaQuery(LAPTOP)
   const { account } = useAccount()
-  const { actions, meta, takes, transport, view } = useScoreEditorContext()
+  const { actions, meta, store, takes, transport, view } = useScoreEditorContext()
   const history = useSongHistory(meta.id, meta.title)
   const version = useBuiltInName(meta.id, 'original')
   const { record, recall } = useRecordTake()
@@ -94,15 +94,20 @@ export function EditorBand({
   const exportItemsOf = useExportItems()
   const sharing = played ? songToShare(played, meta.title, undefined) : null
   const duplicate = useDuplicateSong(played, meta.title)
-  const [moved, setMoved] = useState<{ by: number; key: Key } | null>(null)
-  const by = moved && sameKey(moved.key, draftKey) ? moved.by : 0
+  const [moves, setMoves] = useState<readonly { by: number; draft: Draft }[]>([])
+  const by = useEditorState((state) => {
+    const kept = new Set([state.draft, ...state.past.map((each) => each.draft)])
+    return moves.findLast((each) => kept.has(each.draft))?.by ?? 0
+  })
   const moveBy = (next: number) => {
+    const before = store.getState().draft
     actions.dispatch({
       type: 'transpose',
       semitones: next - by,
       applies: { key: true, chords: true },
     })
-    setMoved({ by: next, key: transposedKey(draftKey, next - by) })
+    const after = store.getState().draft
+    if (after !== before) setMoves((was) => [...was, { by: next, draft: after }])
   }
   const practice = () =>
     void navigate({

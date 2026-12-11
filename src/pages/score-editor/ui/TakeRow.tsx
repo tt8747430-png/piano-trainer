@@ -78,7 +78,7 @@ export function TakeRow({
                 id={name}
                 aria-current={current}
                 onClick={onPick}
-                className="flex min-h-6 w-full items-center truncate text-left"
+                className="flex min-h-11 w-full items-center truncate text-left lg:min-h-10"
               >
                 {title}
               </button>
@@ -87,7 +87,7 @@ export function TakeRow({
                 id={name}
                 to="/edit/$pieceId/takes/$takeId"
                 params={{ pieceId: take.pieceId, takeId: take.id }}
-                className="flex min-h-6 items-center truncate"
+                className="flex min-h-11 items-center truncate lg:min-h-10"
               >
                 {title}
               </Link>

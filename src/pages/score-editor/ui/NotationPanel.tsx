@@ -4,6 +4,7 @@ import { usePatternBook, type AccompanimentChoice, type PatternFit } from '@/ent
 import {
   ACCOMPANY_SCOPES,
   barAt,
+  barNumber,
   barsOf,
   scopeSpan,
   type AccompanyScope,
@@ -44,7 +45,7 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
   }
   const name = (scoped: AccompanyScope) =>
     scoped === 'bar'
-      ? t('accompany.bar', { n: index + 1 })
+      ? t('accompany.bar', { n: barNumber(draft, index) })
       : scoped === 'phrase'
         ? t('accompany.phrase', { n: section + 1 })
         : t('accompany.song')

@@ -1,6 +1,6 @@
 import type { Layer } from '@/features/score-editor'
 import type { Tick } from '@/shared/lib/music'
-import type { StaffId } from '@/shared/lib/notation'
+import { isStaffId } from '@/shared/lib/notation'
 import { spaceOf, type Picked, type ScoreLayout } from '@/shared/ui/score'
 
 type NoteDrop = (x: number, y: number, element: HTMLElement) => boolean
@@ -67,8 +67,8 @@ export function nearestInBar(
 ): Picked | null {
   const space = spaceOf(layout)
   const staves = Object.entries(layout.staves).flatMap(([staff, band]) =>
-    band && y >= band.top - 3 * space && y <= band.bottom + 3 * space
-      ? [{ staff: staff as StaffId, far: Math.abs((band.top + band.bottom) / 2 - y) }]
+    band && isStaffId(staff) && y >= band.top - 3 * space && y <= band.bottom + 3 * space
+      ? [{ staff, far: Math.abs((band.top + band.bottom) / 2 - y) }]
       : [],
   )
   const staff = staves.toSorted((a, b) => a.far - b.far)[0]?.staff

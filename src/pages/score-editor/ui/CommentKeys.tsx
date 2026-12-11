@@ -7,7 +7,7 @@ import {
   replyToComment,
   restoreComments,
 } from '@/features/score-comments'
-import { layerStaff, topStaff, type EditorState } from '@/features/score-editor'
+import { layerStaff, staffLayer, topStaff, type EditorState } from '@/features/score-editor'
 import {
   COMMENT_TEXT_MAX,
   commentsInOrder,
@@ -39,13 +39,12 @@ function KeyWord({ children }: { children: string }) {
 
 export function CommentKeys() {
   const { t, i18n } = useTranslation('editor')
-  const { meta } = useScoreEditorContext()
+  const { meta, actions } = useScoreEditorContext()
   const store = usePiecesStoreApi()
   const comments = useComments()
   const current = useCurrentComment(comments)
   const open = useCommentForm((state) => state.open)
   const choose = useCommentForm((state) => state.choose)
-  const chosen = useCommentForm((state) => state.chosen)
   const where = useWhere()
   const ordered = commentsInOrder(comments)
   const inRecent = use(RecentTools) !== null
@@ -120,8 +119,15 @@ export function CommentKeys() {
             <li key={comment.id}>
               <button
                 type="button"
-                aria-pressed={comment.id === (chosen ?? current?.id)}
-                onClick={() => choose(comment.id)}
+                aria-pressed={comment.id === current?.id}
+                onClick={() => {
+                  choose(comment.id)
+                  actions.dispatch({
+                    type: 'place',
+                    tick: comment.at,
+                    layer: staffLayer(comment.staff),
+                  })
+                }}
                 className="flex w-full flex-col items-start gap-0.5 rounded-control px-3 py-2 text-left hover:bg-muted aria-pressed:bg-muted"
               >
                 <span className="text-footnote text-muted-foreground">

@@ -92,8 +92,6 @@ const GAP_GRIP = 12
 const SHADOW_REACH = 6
 const BAR_MARK_REACH = 6
 const BARLINE_REACH = 10
-const ENDING_GRIP = 20
-const LINE_END = 16
 
 type PrintedBarline = 'repeatStart' | 'repeatEnd' | Exclude<Barline, 'repeat'>
 const SHADOW_WIDTH = 1.3
@@ -240,6 +238,8 @@ export function LineOverlay({
     const centre = chord.x + chord.width / 2
     const left = Math.max(from, Math.min(chord.x, centre - want / 2, to - want))
     const right = Math.min(to, Math.max(chord.x + chord.width, left + want))
+    const half = spaceOf(layout) / 2
+    const own = lineShifts[chordKey(line.start + chord.startTick)]
     return {
       key: String(chord.startTick),
       from: line.start + chord.startTick,
@@ -247,10 +247,10 @@ export function LineOverlay({
       width: chord.width,
       size: chord.size,
       box: {
-        left,
+        left: left + (own?.x ?? 0) * half,
         top:
           (middle === null ? -row - (height - row) / 2 : middle - height / 2) +
-          (lineShifts[CHORD_ROW]?.y ?? 0) * (spaceOf(layout) / 2),
+          ((lineShifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half,
         width: right - left,
         height,
       },
@@ -784,9 +784,9 @@ export function LineOverlay({
           data-slot="line-end"
           className="group absolute z-30 grid cursor-ew-resize touch-none place-items-center"
           style={{
-            left: layout.width - LINE_END / 2,
+            left: layout.width - least / 2,
             top: (stacked[0]?.top ?? 0) - spaceOf(layout),
-            width: LINE_END,
+            width: least,
             height: (stacked.at(-1)?.bottom ?? 0) - (stacked[0]?.top ?? 0) + 2 * spaceOf(layout),
           }}
           onPointerDown={(event) => {
@@ -798,7 +798,7 @@ export function LineOverlay({
               () => undefined,
               (ended) => {
                 const dx = (ended.clientX - x) / zoom
-                if (dx > LINE_END) {
+                if (dx > least) {
                   onLineEnd('pull', end, end)
                   return
                 }
@@ -878,9 +878,9 @@ export function LineOverlay({
                 onClick={(event) => event.stopPropagation()}
                 className="absolute z-40 cursor-ew-resize touch-none"
                 style={{
-                  left: sign.right - ENDING_GRIP / 2,
+                  left: sign.right - least / 2,
                   top: sign.top - BAR_MARK_REACH,
-                  width: ENDING_GRIP,
+                  width: least,
                   height: sign.bottom - sign.top + 2 * BAR_MARK_REACH,
                 }}
               />

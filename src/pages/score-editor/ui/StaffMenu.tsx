@@ -1,3 +1,4 @@
+import { staffLayer } from '@/features/score-editor'
 import { ArrowDownToLine, ArrowUpToLine, EyeOff, PenLine, Plus, Trash2 } from 'lucide-react'
 import { useState, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -7,6 +8,7 @@ import { useLayerName, type Printed } from '@/widgets/score-sheet'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { EVERY_STAFF, rowsInSight } from '../model/rows-in-sight'
 import { useStaffHeads } from '../model/use-staff-heads'
+import { useRemoveStaff } from '../model/use-remove-staff'
 import { StaffNameField } from './StaffNameField'
 
 export function StaffMenu({
@@ -28,6 +30,7 @@ export function StaffMenu({
   const [anchor, setAnchor] = useState<HTMLButtonElement | null>(null)
   const [renaming, setRenaming] = useState(false)
   const { dispatch } = actions
+  const remove = useRemoveStaff()
   if (staves === 'piano')
     return (
       <ActionMenu
@@ -46,7 +49,7 @@ export function StaffMenu({
             label: t('printed.hidePiano'),
             icon: EyeOff,
             hidden: !inSight.some(isSingleStaff),
-            onSelect: () => dispatch({ type: 'piano', hidden: true }),
+            onSelect: () => remove({ piano: t('printed.pianoStaves') }),
           },
         ]}
       />
@@ -94,7 +97,7 @@ export function StaffMenu({
             icon: Trash2,
             destructive: true,
             hidden: inSight.length === 1 && inSight[0] === staves,
-            onSelect: () => dispatch({ type: 'removeStaff', place }),
+            onSelect: () => remove({ place, name: layerName(staffLayer(staves)) }),
           },
         ]}
       />

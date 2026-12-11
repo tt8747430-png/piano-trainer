@@ -17,10 +17,8 @@ export function useCurrentComment(comments: readonly ScoreComment[]): ScoreComme
   const layer = useEditorState((state) => state.layer)
   const chosen = useCommentForm((state) => state.chosen)
   const staff = layer === 'chords' ? null : layerStaff(layer)
-  return (
-    comments.find((comment) => comment.id === chosen) ??
-    comments.find((comment) => comment.at === caret && comment.staff === staff)
-  )
+  const here = comments.filter((comment) => comment.at === caret && comment.staff === staff)
+  return here.find((comment) => comment.id === chosen) ?? here[0]
 }
 
 export function useCommentShortcuts() {

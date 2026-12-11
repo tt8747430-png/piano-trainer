@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { selectMidi, useSettings } from '@/entities/settings'
 import { useMidiDevices } from '@/features/connect-midi'
 import { RecordingChoices } from '@/features/record-take'
+import { barNumber } from '@/features/score-editor'
 import { Button } from '@/shared/ui/primitives/button'
 import { clockTime } from '../model/clock-time'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -19,6 +20,7 @@ function useDeviceName(): string {
 function Status() {
   const { t } = useTranslation('editor')
   const { takes } = useScoreEditorContext()
+  const draft = useEditorState((state) => state.draft)
   const now = useSyncExternalStore(takes.progress.subscribe, takes.progress.current)
   if (!now || now.stage === 'waiting') return <span>{t('recordingBar.playToStart')}</span>
   return (
@@ -28,7 +30,7 @@ function Status() {
       </span>{' '}
       {now.stage === 'counting'
         ? now.beat
-        : `${t('recorder.bar', { n: takes.fromBar + now.bar })} · ${clockTime(now.seconds * 1000)}`}
+        : `${t('recorder.bar', { n: barNumber(draft, takes.fromBar - 1 + now.bar) })} · ${clockTime(now.seconds * 1000)}`}
     </span>
   )
 }

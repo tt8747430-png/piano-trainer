@@ -71,8 +71,8 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
       error={wrong ? t('tooManyFingers') : undefined}
       onGo={go}
       onClose={() => {
-        write()
-        view.openField(null)
+        if (!write() && !wrong) markWrong()
+        else view.openField(null)
       }}
     />
   )

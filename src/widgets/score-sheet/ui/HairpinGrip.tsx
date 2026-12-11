@@ -1,3 +1,4 @@
+import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/features/score-editor'
@@ -9,7 +10,6 @@ import type { SheetLineBars } from '../model/line-music'
 export type Wedge = 'cresc' | 'dim'
 
 const RING = 4
-const TOUCH = 32
 
 export function HairpinGrip({
   layout,
@@ -22,6 +22,7 @@ export function HairpinGrip({
   dynamic: Marked
   onWedge: (layer: NoteLayer, from: Tick, to: Tick, wedge: Wedge) => void
 }) {
+  const touch = useTouchTarget()
   const { t } = useTranslation('editor')
   const wedgeNow = useLatestCallback(onWedge)
   const [pen, setPen] = useState<{ wedge: Wedge; x: number } | null>(null)
@@ -95,7 +96,7 @@ export function HairpinGrip({
         data-slot="hairpin-grip"
         onPointerDown={grab}
         className="absolute z-40 cursor-crosshair touch-none rounded-pill"
-        style={{ left: start - TOUCH / 2, top: y - TOUCH / 2, width: TOUCH, height: TOUCH }}
+        style={{ left: start - touch / 2, top: y - touch / 2, width: touch, height: touch }}
       />
     </>
   )

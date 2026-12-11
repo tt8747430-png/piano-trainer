@@ -174,9 +174,9 @@ export function EditorSheet({
   const onWrite = useCallback(
     (tick: Tick, to: Layer, key: Midi) => {
       dispatch({ type: 'place', tick, layer: to })
-      dispatch({ type: 'key', key, time: performance.now() })
+      dispatch({ type: 'key', key: midi(key - shiftOf(to)), time: performance.now() })
     },
-    [dispatch],
+    [dispatch, shiftOf],
   )
   const onDrag = useCallback(
     (steps: number, joins: boolean) => {
@@ -286,7 +286,8 @@ export function EditorSheet({
     [dispatch, store, t],
   )
   const onAccidOff = useCallback(
-    (layer: NoteLayer, at: Tick, key: Midi) => {
+    (layer: NoteLayer, at: Tick, shown: Midi) => {
+      const key = midi(shown - shiftOf(layer))
       const held = notesOf(store.getState().draft, layer).find(
         (n) => n.startTick === at && n.midi === key,
       )
@@ -298,7 +299,7 @@ export function EditorSheet({
           : { type: 'accidental', accidental: held.spelled.accidental },
       )
     },
-    [dispatch, store],
+    [dispatch, store, shiftOf],
   )
   const onArc = useCallback(
     (to: NoteLayer, from: Tick, last: Tick, tie: boolean) => {

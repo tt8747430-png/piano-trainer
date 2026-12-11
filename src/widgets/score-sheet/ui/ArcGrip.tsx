@@ -1,3 +1,4 @@
+import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/features/score-editor'
@@ -10,7 +11,6 @@ import type { SheetLineBars } from '../model/line-music'
 const REACH = 10
 const LIFT = 6
 const RING = 4
-const TOUCH = 32
 const CATCH = 14
 
 export function ArcGrip({
@@ -26,6 +26,7 @@ export function ArcGrip({
   staff: StaffId
   onArc: (layer: NoteLayer, from: Tick, to: Tick, tie: boolean) => void
 }) {
+  const touch = useTouchTarget()
   const { t } = useTranslation('editor')
   const arcNow = useLatestCallback(onArc)
   const [pen, setPen] = useState<{ x: number; y: number } | null>(null)
@@ -107,7 +108,7 @@ export function ArcGrip({
         data-slot="arc-grip"
         onPointerDown={grab}
         className="absolute z-40 cursor-crosshair touch-none rounded-pill"
-        style={{ left: end.x - TOUCH / 2, top: end.y - TOUCH / 2, width: TOUCH, height: TOUCH }}
+        style={{ left: end.x - touch / 2, top: end.y - touch / 2, width: touch, height: touch }}
       />
     </>
   )

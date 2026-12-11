@@ -336,8 +336,9 @@ export function LayoutPanel() {
     actions.dispatch({ type: 'layout', layout: next })
   }
   const reset = () => {
+    const was = draft.layout ?? {}
     actions.dispatch({ type: 'layout', layout: newLayout ?? {} })
-    sayUndo(t('layout.resetDone'), () => actions.dispatch({ type: 'undo' }))
+    sayUndo(t('layout.resetDone'), () => actions.dispatch({ type: 'layout', layout: was }))
   }
   const toggle = (group: Group) => setOpen((was) => flipped(was, group))
   const fold = (group: Group, value: string, children: ReactNode) => (

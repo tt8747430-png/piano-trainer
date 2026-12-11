@@ -2,6 +2,7 @@ import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } 
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
+  barNumber,
   copyTarget,
   notesOf,
   whyNoPaste,
@@ -107,6 +108,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   }
   const halves = useEditorState((state) => canPasteScaled(state, 'pasteHalf'))
   const undoable = useEditorState((state) => state.past.length)
+  const draft = useEditorState((state) => state.draft)
   const doubles = useEditorState((state) => canPasteScaled(state, 'pasteDouble'))
   const swaps = useEditorState(canSwapClip)
   const voices = useEditorState(canPasteIntoVoice)
@@ -202,7 +204,9 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     ]
     const said = what.length > 0 ? what.join(', ') : t('undoHistory.changed')
     const bar = bars[0]
-    return bar === undefined ? said : `${said} · ${t('undoHistory.bar', { bar: bar + 1 })}`
+    return bar === undefined
+      ? said
+      : `${said} · ${t('undoHistory.bar', { bar: barNumber(draft, bar) })}`
   }
   const field = (kind: Parameters<typeof fieldOf>[0]) => () => view.openField(fieldOf(kind))
   const sub = (label: string, rows: ReactNode) => (

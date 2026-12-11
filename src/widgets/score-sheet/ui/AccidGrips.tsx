@@ -1,3 +1,4 @@
+import { useTouchTarget } from './use-touch-target'
 import { useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { staffLayer, type NoteLayer } from '@/features/score-editor'
@@ -7,7 +8,6 @@ import type { StaffId } from '@/shared/lib/notation'
 import type { Head, ScoreLayout } from '@/shared/ui/score'
 import type { SheetLineBars } from '../model/line-music'
 
-const TOUCH = 24
 const OFF = 12
 
 type Held = { readonly id: string; readonly dx: number; readonly dy: number }
@@ -27,6 +27,7 @@ export function AccidGrips({
   staff: StaffId
   onAccidOff: (layer: NoteLayer, at: Tick, key: Midi) => void
 }) {
+  const touch = useTouchTarget()
   const { t } = useTranslation('editor')
   const offNow = useLatestCallback(onAccidOff)
   const [held, setHeld] = useState<Held | null>(null)
@@ -92,10 +93,10 @@ export function AccidGrips({
               onPointerDown={grab(head)}
               className="absolute z-40 cursor-grab touch-none rounded-control active:cursor-grabbing"
               style={{
-                left: (accid.left + accid.right) / 2 - Math.max(width, TOUCH) / 2,
-                top: (accid.top + accid.bottom) / 2 - Math.max(height, TOUCH) / 2,
-                width: Math.max(width, TOUCH),
-                height: Math.max(height, TOUCH),
+                left: (accid.left + accid.right) / 2 - Math.max(width, touch) / 2,
+                top: (accid.top + accid.bottom) / 2 - Math.max(height, touch) / 2,
+                width: Math.max(width, touch),
+                height: Math.max(height, touch),
               }}
             />
           </span>

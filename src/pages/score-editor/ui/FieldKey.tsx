@@ -9,7 +9,7 @@ import { PaletteKey, SERIF_SIGN } from './palette-keys'
 
 type Kind = Exclude<SheetField['kind'], 'section'>
 
-const KEYS = {
+export const FIELD_KEYS = {
   lyrics: { label: 'lyrics.label', sign: 'la', face: cn(SERIF_SIGN, 'italic'), tool: 'lyrics' },
   chord: { label: 'chord.symbol', sign: 'C⁷', face: SERIF_SIGN, tool: 'chord' },
   fingering: { label: 'fingering', sign: '1', face: SERIF_SIGN, tool: 'fingering' },
@@ -56,7 +56,7 @@ export function FieldKey({ field }: { field: Kind }) {
   const { t } = useTranslation('editor')
   const { view } = useScoreEditorContext()
   const why = useFieldReason(field)
-  const key = KEYS[field]
+  const key = FIELD_KEYS[field]
   return (
     <PaletteKey
       label={t(key.label)}

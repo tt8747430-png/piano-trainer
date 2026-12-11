@@ -20,6 +20,8 @@ import { cn, useRovingFocus, useScrollMotion } from '@/shared/lib'
 import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
 import { KeysWait } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { useFieldReason } from '../model/use-field-reason'
+import { FIELD_KEYS } from './FieldKey'
 import { gripRelease } from '../model/grip'
 import {
   isPaletteCategory,
@@ -299,9 +301,11 @@ function useSectionInSight(
     spied.current = null
     if (!element || seen) return
     const top = sectionTop(element, category)
-    if (top === null || Math.abs(element.scrollTop - top) < 1) return
+    if (top === null) return
+    const target = Math.min(Math.max(top, 0), element.scrollHeight - element.clientHeight)
+    if (Math.abs(element.scrollTop - target) < 1) return
     jumping.current = true
-    element.scrollTo?.({ top, behavior: motionOf })
+    element.scrollTo?.({ top: target, behavior: motionOf })
   }, [box, category, motionOf, open])
   const onScrollEnd = () => {
     jumping.current = false
@@ -544,10 +548,16 @@ export function PaletteSheet({
 }
 
 const POPOVERS = [
+  { field: 'clef', sign: '𝄞', face: 'music' },
   { field: 'key', sign: '♯♯', face: 'sans' },
   { field: 'time', sign: '4/4', face: 'serif' },
   { field: 'tempo', sign: '♩=', face: 'sans' },
   { field: 'dynamic', sign: 'ppp', face: 'term' },
+  { field: 'ornaments', sign: 'tr', face: 'term' },
+  { field: 'techniques', sign: 'pizz.', face: 'term' },
+  { field: 'holds', sign: '𝄐', face: 'music' },
+  { field: 'bars', sign: '+|', face: 'serif' },
+  { field: 'repeats', sign: 'D.C.', face: 'serif' },
   { field: 'text', sign: 'Aa', face: 'sans' },
   { field: 'lyrics', sign: 'la', face: 'term' },
   { field: 'chord', sign: 'C⁷', face: 'serif' },
@@ -559,17 +569,38 @@ const POPOVERS = [
   face: keyof typeof FACE
 }[]
 
-const POPOVER_NAME = {
-  key: 'palette.category.key',
-  time: 'palette.category.time',
-  tempo: 'palette.category.tempo',
-  dynamic: 'palette.category.dynamics',
-  text: 'words.text',
-  lyrics: 'lyrics.label',
-  chord: 'scoreMenu.chord',
-  fingering: 'fingering',
-  figures: 'words.figures',
-} as const
+function PopoverKey({
+  field,
+  sign,
+  face,
+}: {
+  field: (typeof POPOVERS)[number]['field']
+  sign: string
+  face: keyof typeof FACE
+}) {
+  const { t } = useTranslation('editor')
+  const { view } = useScoreEditorContext()
+  const why = useFieldReason(field)
+  const name = t(FIELD_KEYS[field].label)
+  return (
+    <button
+      type="button"
+      title={why ? `${name} · ${why}` : name}
+      aria-disabled={why === undefined ? undefined : true}
+      onClick={why === undefined ? () => view.openField(fieldOf(field)) : undefined}
+      className={cn(
+        ZONE_KEY,
+        'aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent',
+      )}
+    >
+      <span aria-hidden className={FACE[face]}>
+        {sign}
+      </span>
+      <span className="sr-only">{name}</span>
+      {why ? <span className="sr-only">{why}</span> : null}
+    </button>
+  )
+}
 
 const ZONE_KEY =
   'relative grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3'
@@ -586,7 +617,7 @@ export function NotationsZone({
   onOpen: (open: boolean) => void
 }) {
   const { t } = useTranslation('editor')
-  const { takes, view, actions } = useScoreEditorContext()
+  const { takes, actions } = useScoreEditorContext()
   const [popovers, setPopovers] = useState(false)
   const settings = useSettingsStoreApi()
   const saved = useSettings(selectPaletteCategory)
@@ -676,23 +707,9 @@ export function NotationsZone({
               {...roving}
               className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
             >
-              {POPOVERS.map(({ field, sign, face }) => {
-                const name = t(POPOVER_NAME[field])
-                return (
-                  <button
-                    key={field}
-                    type="button"
-                    title={name}
-                    onClick={() => view.openField(fieldOf(field))}
-                    className={ZONE_KEY}
-                  >
-                    <span aria-hidden className={FACE[face]}>
-                      {sign}
-                    </span>
-                    <span className="sr-only">{name}</span>
-                  </button>
-                )
-              })}
+              {POPOVERS.map(({ field, sign, face }) => (
+                <PopoverKey key={field} field={field} sign={sign} face={face} />
+              ))}
               <button
                 type="button"
                 title={t('barline.rehearsalMark')}

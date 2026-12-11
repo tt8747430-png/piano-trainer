@@ -654,6 +654,7 @@ export function VoiceKey() {
       tool="nextVoice"
       pressed={later && piano}
       disabled={!piano}
+      reason={t('reason.hand')}
       onClick={() => actions.dispatch({ type: 'voice' })}
     >
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">

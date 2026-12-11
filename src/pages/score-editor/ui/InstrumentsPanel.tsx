@@ -12,7 +12,6 @@ import {
   GroupRows,
   PhonePage,
   RailPanel,
-  sayUndo,
   type MenuAction,
 } from '@/shared/ui'
 import { StaffList, type StaffRow } from '@/widgets/instrument-list'
@@ -20,10 +19,9 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { instrumentCount, NEW_INSTRUMENTS, voiceOf } from '../model/instruments'
 import { useEditorStaves } from '../model/use-editor-staves'
 import { useStaffHeads } from '../model/use-staff-heads'
+import { useRemoveStaff } from '../model/use-remove-staff'
 
 const PIANO: readonly TrackId[] = ['treble', 'bass']
-
-type Deleting = { readonly place: number; readonly name: string } | { readonly piano: string }
 
 export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined }) {
   const { t } = useTranslation(['editor', 'songs', 'player'])
@@ -122,19 +120,7 @@ export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined
     const more = instrumentCount(draft, instrument).more
     return more ? [{ key: instrument, label: instrumentName(instrument), more }] : []
   })
-  const remove = (target: Deleting) => {
-    actions.dispatch(
-      'piano' in target
-        ? { type: 'piano', hidden: true }
-        : { type: 'removeStaff', place: target.place },
-    )
-    sayUndo(
-      'piano' in target
-        ? t('instruments.pianoHidden')
-        : t('instruments.deleted', { staff: target.name }),
-      () => actions.dispatch({ type: 'undo' }),
-    )
-  }
+  const remove = useRemoveStaff()
   const pick = (
     <GroupRows surface="sheet" label={t('instruments.new')}>
       {offered.map((each) => (

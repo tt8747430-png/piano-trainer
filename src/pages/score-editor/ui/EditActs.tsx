@@ -96,9 +96,13 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
   )
   const groups = [
     [
-      act(t('deleteNotes'), <Delete aria-hidden />, () => actions.dispatch({ type: 'delete' }), [
-        '⌫',
-      ]),
+      act(
+        t('deleteNotes'),
+        <Delete aria-hidden />,
+        () => actions.dispatch({ type: 'delete' }),
+        ['⌫'],
+        { when: recording, reason: t('reason.whileRecording') },
+      ),
     ],
     [
       <UndoKeys

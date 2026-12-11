@@ -1,5 +1,6 @@
-import { useState, type ReactNode } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useRovingFocus } from '@/shared/lib'
 import {
   CHORD_FAMILIES,
   chordFamily,
@@ -33,7 +34,7 @@ function Cell({
       title={label}
       onPointerDown={(event) => event.preventDefault()}
       onClick={onChoose}
-      className="h-9 min-w-9 rounded-control px-1.5 font-display text-[0.9375rem] leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+      className="h-10 min-w-10 rounded-control px-1.5 font-display text-[0.9375rem] leading-none font-bold whitespace-nowrap text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 aria-pressed:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
     >
       {children}
     </button>
@@ -73,28 +74,43 @@ export function ChordWizard({
   const root = note(from.letter, from.accidental)
   const [tab, setTab] = useState<Tab>('root')
   const tabLabel = { root: t('chord.root'), quality: t('chord.quality'), bass: t('chord.bass') }
+  const tabs = useRef<HTMLDivElement>(null)
+  const roving = useRovingFocus(tabs)
+  const id = useId()
+  const tabId = (each: Tab) => `${id}-${each}`
+  const panelId = `${id}-panel`
   return (
-    <div className="flex w-72 flex-col gap-1">
+    <div className="flex w-76 flex-col gap-1">
       <div
+        ref={tabs}
         role="tablist"
         aria-label={t('chord.wizard')}
+        onFocus={roving.onFocus}
+        onKeyDown={roving.onKeyDown}
         className="flex gap-1 px-1.5 shadow-[inset_0_-1px_0_var(--hairline)]"
       >
         {TABS.map((each) => (
           <button
             key={each}
+            id={tabId(each)}
             type="button"
             role="tab"
             aria-selected={tab === each}
+            aria-controls={tab === each ? panelId : undefined}
             onPointerDown={(event) => event.preventDefault()}
             onClick={() => setTab(each)}
-            className="h-9 px-2.5 text-sm text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:text-foreground aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-[inset_0_-2px_0_var(--foreground)] focus-visible:-outline-offset-3 pointer-coarse:h-11"
+            className="h-10 px-2.5 text-sm text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:text-foreground aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-[inset_0_-2px_0_var(--foreground)] focus-visible:-outline-offset-3 pointer-coarse:h-11"
           >
             {tabLabel[each]}
           </button>
         ))}
       </div>
-      <div role="tabpanel" aria-label={tabLabel[tab]} className="flex flex-col gap-0.5 pt-1">
+      <div
+        id={panelId}
+        role="tabpanel"
+        aria-labelledby={tabId(tab)}
+        className="flex flex-col gap-0.5 pt-1"
+      >
         {tab === 'root' ? (
           <>
             <Grid label={t('chord.root')}>
@@ -140,7 +156,7 @@ export function ChordWizard({
                   aria-pressed={family === each}
                   onPointerDown={(event) => event.preventDefault()}
                   onClick={() => setFamily(each)}
-                  className="h-7 shrink-0 rounded-pill px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:font-medium aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
+                  className="h-10 shrink-0 rounded-pill px-2.5 text-xs whitespace-nowrap text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:text-foreground aria-pressed:bg-foreground/8 aria-pressed:font-medium aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
                 >
                   {t(`music:family.${each}`)}
                 </button>
@@ -192,7 +208,7 @@ export function ChordWizard({
           type="button"
           onPointerDown={(event) => event.preventDefault()}
           onClick={onAdd}
-          className="h-9 rounded-control bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:duration-0 hover:bg-primary/90 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+          className="h-10 rounded-control bg-primary px-3.5 text-sm font-semibold text-primary-foreground transition-colors duration-150 hover:duration-0 hover:bg-primary/90 focus-visible:-outline-offset-3 pointer-coarse:h-11"
         >
           {t('chord.add')}
         </button>
