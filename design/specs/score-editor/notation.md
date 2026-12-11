@@ -1520,3 +1520,6 @@ named beat (`nameChords(draft, range, everyBar)`); the plain item names it only 
 
 The kit's `Segmented` wraps more than five options onto rows of four (Final speed's seven read 4 + 3 on a phone,
 in line with Velocity's four), wherever it is used.
+
+A tie over a barline is written in the bar of its end note, so Verovio logs "tie … is not encoded in the measure of
+its start". Checked 2026-12-11: it draws both halves across a line break either way, so the warning is left.
