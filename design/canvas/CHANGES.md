@@ -926,3 +926,5 @@ the next publish sends every pending board and the lines get the new version.
 - Editor Notes toolbox: Lock caret (⇧⌥I) and Input on both staves (⇧⌥B) after Swap staves, as built, 2026-12-11.
 - Editor Select menu: Dynamics, Slurs, Articulations, Text and Pedal only; Notes toolbox: Move by beats (⇧⌥L), as built, 2026-12-11.
 - Editor Layout › Chord symbols: Place, Above the music or Between the staves (Dorico's B4.3), 2026-12-11.
+- Editor Text toolbox: Bold text, Italic text and Erase background after Boxed text, as built, 2026-12-11.
+- Editor Properties: Common › Niente; Notes › Colour, Trill accidental, Start on the upper note, Final speed, Fermata length, Suppress playback, Hide stem/notehead, Cautionary fingering; Accidentals › Hide accidental; Ties › Dashed slur/tie, as built, 2026-12-11.
