@@ -1517,3 +1517,6 @@ the Performance now carries `tempoText` for the Player's labels.
 `TEXT_AND_CHORD_SYMBOLS.md` §B1.8: Dorico generates a symbol where the chord changes, or at least once in every
 bar. Chord symbols › "Chord symbols from the notes, every bar" names the held chord again at each bar's first
 named beat (`nameChords(draft, range, everyBar)`); the plain item names it only where it changes.
+
+The kit's `Segmented` wraps more than five options onto rows of four (Final speed's seven read 4 + 3 on a phone,
+in line with Velocity's four), wherever it is used.

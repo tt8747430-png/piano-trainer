@@ -33,9 +33,12 @@ export function Segmented<V extends OptionValue>({
       }}
       className={cn(
         'w-full gap-0.5 bg-muted p-0.5',
-        options.length === 5 && options.reduce((sum, option) => sum + option.label.length, 0) > 20
-          ? 'grid grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3'
-          : 'grid auto-cols-[minmax(max-content,1fr)] grid-flow-col',
+        options.length > 5
+          ? 'grid grid-cols-4'
+          : options.length === 5 &&
+              options.reduce((sum, option) => sum + option.label.length, 0) > 20
+            ? 'grid grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3'
+            : 'grid auto-cols-[minmax(max-content,1fr)] grid-flow-col',
         compact ? 'rounded-pill' : 'rounded-control',
       )}
     >
