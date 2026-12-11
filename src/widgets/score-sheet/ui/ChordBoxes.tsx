@@ -2,6 +2,7 @@ import { useState, type PointerEvent } from 'react'
 import { followPointer, useLatestCallback } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { chordKey, LABEL_REACH, type LabelShift } from '@/shared/lib/notation'
+import { chordTop } from '../model/chord-top'
 import { nearestPlace } from '../model/nearest'
 import { ScoreTarget, type TargetBox } from './ScoreTarget'
 
@@ -39,9 +40,6 @@ function swallowClick() {
   window.addEventListener('click', swallow, { capture: true, once: true })
   setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
 }
-
-export const chordTop = (size: number, middle: number | null): number =>
-  middle === null ? -2 - size : middle - size / 2
 
 function frameOf(item: ChordBox, left: number, lift: number, middle: number | null) {
   return {
