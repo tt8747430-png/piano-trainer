@@ -1,6 +1,6 @@
 import { useState, type PointerEvent, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
-import { chooseNoteAt } from '@/widgets/score-sheet'
+import { chooseNoteAt } from '@/widgets/score-view'
 import { followPointer } from '@/shared/lib'
 
 const SLIP = 8

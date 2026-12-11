@@ -14,7 +14,7 @@ import {
 import { cn, useScrollMotion } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
-import { ChordSummary } from '@/widgets/chord-diagrams'
+import { ChordSummary } from './ChordSummary'
 import { loopedBars } from '../model/beat-span'
 import { footRoom, inSight, lineScroll } from '../model/in-sight'
 import { useFollow } from '../model/use-follow'

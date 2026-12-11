@@ -11,7 +11,9 @@ import {
 } from '@/entities/piece'
 import { arrangePiece, ownChoice } from '@/features/playback'
 import { useKeyName } from '@/shared/i18n'
-import { ChordChart, useChartPlayback, WHOLE_SONG } from '@/widgets/chord-chart'
+import { ChordChart } from './ChordChart'
+import { useChartPlayback } from '../model/use-chart-playback'
+import { WHOLE_SONG } from '../model/use-chart-playback'
 
 export function SongPreview({ song }: { song: SharedSong }) {
   const { t } = useTranslation('songs')

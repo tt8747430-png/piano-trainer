@@ -60,7 +60,7 @@ import { ClefChoice } from './ClefChoice'
 import { TransposePage } from './TransposePage'
 import { type VersionChoice } from './PlayCards'
 import { AnnotateBar } from './AnnotateBar'
-import { useSongHistory } from '@/widgets/sheet-music'
+import { useSongHistory } from '@/widgets/score-view'
 
 const NO_MARKS: readonly Annotation[] = []
 

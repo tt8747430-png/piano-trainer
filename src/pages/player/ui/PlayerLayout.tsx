@@ -73,10 +73,16 @@ import {
   type PracticePlayer,
   type PracticeView,
 } from '@/widgets/player'
-import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
-import { HistoryPill, SheetMusic, type SongHistory } from '@/widgets/sheet-music'
-import { SongPrint } from '@/widgets/song-print'
-import { PianoHands } from '@/widgets/piano-hands'
+import {
+  ChordView,
+  shownView,
+  viewNeeds,
+  HistoryPill,
+  SheetMusic,
+  type SongHistory,
+  SongPrint,
+  PianoHands,
+} from '@/widgets/score-view'
 import {
   PlayerPlayback,
   ViewPanel,

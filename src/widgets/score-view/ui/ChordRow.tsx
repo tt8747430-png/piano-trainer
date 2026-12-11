@@ -6,7 +6,7 @@ import { cn, REDUCED_MOTION, useElementSize, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { printedSymbol, type Tick } from '@/shared/lib/music'
 import { KeyDiagram, LeadSymbol } from '@/shared/ui'
-import { ChordDiagram } from '@/widgets/chord-diagrams'
+import { ChordDiagram } from './ChordDiagram'
 import { chordEvents, eventAt } from '../model/chord-events'
 
 const SETTLE = 140

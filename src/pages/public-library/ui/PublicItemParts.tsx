@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { Avatar, Skeleton } from '@/shared/ui'
-import { SavesCount, useAuthorName } from '@/widgets/song-preview'
+import { SavesCount, useAuthorName } from '@/widgets/score-view'
 
 export function Byline({ entry }: { entry: PublicEntry }) {
   const { t } = useTranslation('songs')

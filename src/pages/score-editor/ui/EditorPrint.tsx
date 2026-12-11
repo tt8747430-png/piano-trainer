@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { useStaffNames } from '@/entities/piece'
-import { useHeadings } from '@/widgets/score-sheet'
-import { SongPrint } from '@/widgets/song-print'
+import { useHeadings, SongPrint } from '@/widgets/score-view'
 import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { ScoreLayoutShown } from './ScoreLayoutShown'

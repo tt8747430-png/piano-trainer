@@ -7,10 +7,11 @@ import { chordSummary } from '@/features/playback'
 import { useKeyName } from '@/shared/i18n'
 import type { PerformedChord, Performance } from '@/shared/lib/arrangement'
 import { SheetTitle } from '@/shared/ui'
-import { ChordChart } from '@/widgets/chord-chart'
-import { PrintedDiagrams } from '@/widgets/chord-diagrams'
-import { PrintedLyrics } from '@/widgets/chord-views'
-import { PrintedScore, type SheetViewChoice } from '@/widgets/sheet-music'
+import { ChordChart } from './ChordChart'
+import { PrintedDiagrams } from './PrintedDiagrams'
+import { PrintedLyrics } from './PrintedLyrics'
+import { PrintedScore } from './PrintedScore'
+import type { SheetViewChoice } from './SheetMusic'
 
 const PRINTED_ROW = 16
 

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { SheetField } from '@/widgets/score-sheet'
+import type { SheetField } from '@/widgets/score-view'
 import { useScoreEditorContext } from '../model/editor-context'
 import { fieldOf } from '../model/fields'
 import type { Tool } from '../model/shortcuts'

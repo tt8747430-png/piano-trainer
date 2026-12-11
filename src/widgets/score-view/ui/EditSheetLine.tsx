@@ -20,7 +20,7 @@ function topInSight(element: Element): boolean {
   return top >= 0 && top < window.innerHeight
 }
 
-export const SheetLine = memo(function SheetLine({
+export const EditSheetLine = memo(function EditSheetLine({
   sheet,
   layer,
   caret,

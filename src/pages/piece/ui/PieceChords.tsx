@@ -4,7 +4,7 @@ import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import { HEADED_SECTION, SectionHead } from '@/shared/ui'
-import { ChordSummary } from '@/widgets/chord-diagrams'
+import { ChordSummary } from '@/widgets/score-view'
 
 export function PieceChords({
   performance,

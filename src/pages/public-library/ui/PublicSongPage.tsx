@@ -26,7 +26,7 @@ import { dateSaid, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 import { BackButton, ButtonLink, Fab, FloatingActions, Said, ScreenHeader } from '@/shared/ui'
-import { ReportDialog, SongPreview, useAuthorName } from '@/widgets/song-preview'
+import { ReportDialog, SongPreview, useAuthorName } from '@/widgets/score-view'
 import { About, Byline, Facts, ReadingItem } from './PublicItemParts'
 import { RateStars } from './RateStars'
 

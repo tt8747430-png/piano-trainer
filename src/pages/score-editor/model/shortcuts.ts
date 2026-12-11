@@ -4,7 +4,7 @@ import { OCTAVE_DOWN, OCTAVE_UP, TYPING_START, typedKey } from '@/shared/lib'
 import { LETTERS, type Articulation, type Letter } from '@/shared/lib/music'
 import { matches, modHeld, modifierCaps, type KeyPress } from '@/shared/lib/shortcuts'
 import type { TupletCount } from '@/shared/lib/notation'
-import type { SheetField } from '@/widgets/score-sheet'
+import type { SheetField } from '@/widgets/score-view'
 
 export type EditorShortcut =
   | EditorAction

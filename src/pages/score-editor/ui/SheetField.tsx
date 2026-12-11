@@ -10,7 +10,7 @@ import { cn } from '@/shared/lib'
 import { Input } from '@/shared/ui/primitives/input'
 import { Textarea } from '@/shared/ui/primitives/textarea'
 import { Popover, PopoverContent } from '@/shared/ui/primitives/popover'
-import type { SheetField as Field } from '@/widgets/score-sheet'
+import type { SheetField as Field } from '@/widgets/score-view'
 import { useFieldDocked } from './field-docked'
 
 type Kind = Field['kind'] | 'staffName'

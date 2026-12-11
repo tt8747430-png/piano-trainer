@@ -21,7 +21,7 @@ import {
   SearchField,
   SettingsGroup,
 } from '@/shared/ui'
-import { patternSample } from '@/widgets/pattern-music'
+import { patternSample } from '@/widgets/score-view'
 import { ALL, FAVOURITES, MINE, RECENT, type PracticeLibraryView } from '@/widgets/collection'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'

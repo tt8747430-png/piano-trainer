@@ -12,7 +12,7 @@ import { localText, useLocale } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { BackButton, ChoiceChips, Labelled, NameField, ScreenHeader } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { PatternRoll } from '@/widgets/pattern-music'
+import { PatternRoll } from '@/widgets/score-view'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
 export function PatternEditor({

@@ -1,7 +1,7 @@
 import { ChevronUp, History, Keyboard, Palette } from 'lucide-react'
 import { PickerFree } from '@/shared/ui/pickers/picker-free'
 import { SmuflGlyph } from '@/shared/ui/smufl'
-import type { SheetField } from '@/widgets/score-sheet'
+import type { SheetField } from '@/widgets/score-view'
 import { fieldOf } from '../model/fields'
 import { KeySignGlyph } from './palette-glyph'
 import { MotionConfig, motion } from 'motion/react'

@@ -35,7 +35,7 @@ import {
 } from '@/widgets/player'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { useBuiltInName } from '@/widgets/player-setup'
-import { HistoryPill, useSongHistory } from '@/widgets/sheet-music'
+import { HistoryPill, useSongHistory } from '@/widgets/score-view'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import type { EditorDraft } from '../model/editor-draft'
 import { TAKES_PAGE } from '../model/use-editor-takes'

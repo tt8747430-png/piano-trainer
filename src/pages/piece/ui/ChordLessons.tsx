@@ -8,7 +8,7 @@ import { recordHold } from '@/features/progress'
 import type { Performance } from '@/shared/lib/arrangement'
 import { printedSymbol } from '@/shared/lib/music'
 import { RowButton, SettingsGroup } from '@/shared/ui'
-import { ChordSheet } from '@/widgets/chord-diagrams'
+import { ChordSheet } from '@/widgets/score-view'
 import type { ChordLesson } from '../model/section-lessons'
 import { LessonStatus } from './LessonStatus'
 

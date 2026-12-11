@@ -591,7 +591,7 @@ Moved unchanged from [`../practice-chords.md`](../practice-chords.md), which lis
 - **Canvas Version 88, and the app's hands: a resting finger hangs between its neighbours.** Owner, of F♯maj7 on the
   3D piano: "something is not correct with the third finger in the model look here". The 3rd was right, on C♯; the
   4th, with nothing to play, hovered at its fixed five-finger place, which fell beside C♯, so two fingertips sat on
-  one key. Fixed in the app's model (`src/widgets/piano-hands/model/choreography.ts`, ADR 0117), since the canvas
+  one key. Fixed in the app's model (`src/widgets/score-view/model/choreography.ts`, ADR 0117), since the canvas
   runs it: a finger with nothing to play goes half-way between the fingers either side of it that hold keys. The
   Player gets the same fix.
 
@@ -635,7 +635,7 @@ Moved unchanged from [`../practice-chords.md`](../practice-chords.md), which lis
   v77's drawn hands: "DONT you see how awful this looks, can you make proper implementations like the 3d piano does
   and the left and right hand settings refactored." Replaces every drawn hand (v72–v77) and the hand cards.
   - **The piano at the top is the Player's 3D piano, live:** the app's stage itself (`createStage`,
-    src/widgets/piano-hands: its keyboard, hand models, pose table (made by `scripts/hand-poses.mjs`) and choreography), bundled and run in the board,
+    src/widgets/score-view: its keyboard, hand models, pose table (made by `scripts/hand-poses.mjs`) and choreography), bundled and run in the board,
     so the hands are the real ones, each finger on its key by the chord's fingering; it follows root, chord,
     inversion, voicing and hands. Keys under a hand take that hand's colour (right brick, left lilac), as in the
     Player. One implementation: the app's Chords page mounts `PianoHands` with the chord's fingered notes.

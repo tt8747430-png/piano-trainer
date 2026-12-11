@@ -1,7 +1,7 @@
 import { cloneElement, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu } from '@/shared/ui'
-import type { Printed, PrintedSign } from '@/widgets/score-sheet'
+import type { Printed, PrintedSign } from '@/widgets/score-view'
 import { useOpenCategory } from '../model/use-open-category'
 import { SectionMenu } from './SectionMenu'
 import { StaffMenu } from './StaffMenu'

@@ -7,7 +7,7 @@ import {
   sungFrom,
   type EditorState,
 } from '@/features/edit-score'
-import type { SheetField } from '@/widgets/score-sheet'
+import type { SheetField } from '@/widgets/score-view'
 import { markTick } from './mark-place'
 
 type FieldReason =

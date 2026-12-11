@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
 import { sungFrom, type EditorStore, type Layer } from '@/features/edit-score'
-import type { SheetField } from '@/widgets/score-sheet'
+import type { SheetField } from '@/widgets/score-view'
 import { fieldClosedBy, type FieldsShown } from './fields'
 
 export function useOpenField(store: EditorStore, shown: FieldsShown) {

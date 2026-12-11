@@ -4,7 +4,7 @@ import type { Style } from '@/entities/pattern'
 import { writtenOrder, type ChordSheet } from '@/shared/lib/arrangement'
 import { beatsToTicks, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
 import { Button } from '@/shared/ui/primitives/button'
-import { SheetMusic, type SheetViewChoice } from '@/widgets/sheet-music'
+import { SheetMusic, type SheetViewChoice } from '@/widgets/score-view'
 import { writtenPiano, type BoxPlace } from '../model/engine'
 
 type WrittenBars = ReturnType<typeof writtenOrder>

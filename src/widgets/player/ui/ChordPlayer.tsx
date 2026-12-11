@@ -93,10 +93,10 @@ import {
   type Chord,
   type Numeral,
 } from '@/shared/lib/music'
-import { useLiveVoice } from '@/shared/lib/services'
+import { useLiveVoice, useServices } from '@/shared/lib/services'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { useSearchPalette } from '@/widgets/search-palette'
-import { SongPrint } from '@/widgets/song-print'
+import { SongPrint } from '@/widgets/score-view'
 import {
   ActionMenu,
   Band,
@@ -123,7 +123,6 @@ import {
   type MenuItem,
 } from '@/shared/ui'
 import { boxName } from '../model/box-name'
-import { useServices } from '@/shared/lib/services'
 import { wavFile } from '@/shared/lib/wav'
 import { bandMidi, bandSounds, type BoxPlace } from '../model/engine'
 import { keyChords } from '../model/key-chords'

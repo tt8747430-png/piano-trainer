@@ -1,7 +1,7 @@
 import { useState, type PointerEvent } from 'react'
 import type { Layer } from '@/features/edit-score'
 import { followPointer } from '@/shared/lib'
-import { lassoHits, type LassoBox, type LassoHit } from '@/widgets/score-sheet'
+import { lassoHits, type LassoBox, type LassoHit } from '@/widgets/score-view'
 import { useScoreEditorContext } from '../model/editor-context'
 
 const mostOf = (hits: readonly LassoHit[]): Layer | undefined => {

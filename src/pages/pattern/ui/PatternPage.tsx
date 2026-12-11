@@ -42,7 +42,7 @@ import {
   ScreenHeader,
   type MenuAction,
 } from '@/shared/ui'
-import { PatternPieces, PatternStaff, usePatternSample } from '@/widgets/pattern-music'
+import { PatternPieces, PatternStaff, usePatternSample } from '@/widgets/score-view'
 import { useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@/shared/lib/music'
 import { ProgressionPractice } from '@/widgets/explorer'

@@ -355,7 +355,7 @@ aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent`; no opacity
 
 Phone: ✕ and Done both, then a filled piano circle, a filled honey Play, Undo, Redo and the gear, all in one row with
 two filled circles; the score; a palette with durations over a row of icon-only category tabs; the piano.
-Files: `src/pages/score-editor`, `src/widgets/score-sheet`, `src/features/edit-score`.
+Files: `src/pages/score-editor`, `src/widgets/score-view`, `src/features/edit-score`.
 
 ### Will build (drawn, canvas [The ideal Songs](https://claude.ai/artifact/Ana84hFnmzQCBFuvNZRmXB), row 3)
 

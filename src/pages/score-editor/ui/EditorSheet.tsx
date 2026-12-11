@@ -47,7 +47,7 @@ import {
   CaretShown,
   type SheetComments,
   type SheetMarks,
-} from '@/widgets/score-sheet'
+} from '@/widgets/score-view'
 import { useCommentForm } from '../model/comment-form'
 import { useComments } from '../model/use-comments'
 import { say, type TitlePlace } from '@/shared/ui'

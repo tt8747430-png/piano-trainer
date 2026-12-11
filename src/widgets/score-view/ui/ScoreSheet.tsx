@@ -40,7 +40,7 @@ import { lineMusic, oneLine } from '../model/line-music'
 import type { EditPrinted } from '../model/printed'
 import { LayerNames, useLayerName } from '../model/use-layer-name'
 import type { SheetMarks } from './MarkTargets'
-import { SheetLine } from './SheetLine'
+import { EditSheetLine } from './EditSheetLine'
 import { useHeadings } from './use-headings'
 
 const NO_STAVES: readonly StaffId[] = []
@@ -189,7 +189,7 @@ export function ScoreSheet({
   const line = (sheet: LineSheet, scale?: number, print = false) => {
     const holdsCaret = caret !== null && sheet.line.bars.some((placed) => placed.index === caretBar)
     return (
-      <SheetLine
+      <EditSheetLine
         {...gestures}
         key={`${sheet.line.section} ${sheet.line.line} ${sheet.line.start}`}
         sheet={sheet}

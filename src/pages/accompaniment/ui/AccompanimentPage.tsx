@@ -3,7 +3,7 @@ import { Music4, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { usePatternBook } from '@/entities/pattern'
 import { BackButton, ButtonLink } from '@/shared/ui'
-import { PatternTile } from '@/widgets/pattern-music'
+import { PatternTile } from '@/widgets/score-view'
 import {
   PracticeLibrary,
   useAccompanimentLibrary,
