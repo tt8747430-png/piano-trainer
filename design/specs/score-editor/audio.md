@@ -76,7 +76,7 @@ Playback options gains Gap after final barlines after Repeats after D.C. and D.S
 0.5, 2 s at first), as Sibelius's Performance option (Ref p.644; `PLAYBACK.md` §8): play pauses that long before the
 bar after each final barline that is not the song's last, the playhead waiting with it, and no note is lengthened by
 the pause (a note's end is read before the gap, its start after). Sibelius's "Also play gaps after section ends"
-waits for sections of their own: a song's movements (Dorico's flows, in the plan) each end in a final barline, so
+waits for sections of their own: a song's movements (Dorico's flows, `notation.md` › Movements) each end in a final barline, so
 the gap already falls between them. One app-wide preference (`playback.finalGap`), in the Player and the editor.
 
 ### All notes off (built 2026-12-10)

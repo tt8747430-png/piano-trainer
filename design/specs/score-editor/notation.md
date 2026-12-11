@@ -241,12 +241,12 @@ swing.
     around it, named "Bar repeat, bar 18" and "Multi-bar rest, bar 18"; a click or tap takes the caret there and
     opens Bars, where the same key, on, takes it off, as the other bar marks (item 13).
 39. **⌥⇧↑ ⌥⇧↓ step to the other voice** (Sibelius: "Highest or lowest note in the next used voice on the same
-    staff", `SELECTION.md` §4.1, Ref p.205): on a hand's staff that has a second voice, ⌥⇧↓ takes the caret into
-    voice 2 and ⌥⇧↑ back to voice 1, at the note sounding at the caret or the nearest before it, choosing the note of
+    staff", `SELECTION.md` §4.1, Ref p.205): on a hand's staff that has other voices, ⌥⇧↓ takes the caret into
+    the nearest written voice below (2, 3, 4) and ⌥⇧↑ into the nearest above, at the note sounding at the caret or the nearest before it, choosing the note of
     a chord nearest the other voice (voice 2's top, voice 1's bottom); what is written next goes into that voice, as
     ⇧V sets it, and the spoken line names it ("Left hand · Voice 2 · Bar 1, beat 1 …"). Listed in Shortcuts.
 
-### Source — F8 · Voice 2 on a staff, and F9 · Cross-staff notes
+### Source — F8 · Voices on a staff, and F9 · Cross-staff notes
 
 - Research F8 and F9 (`.claude/skills/owner-way/references/feedback-log.md`, Score editor, loop round 61): Flat's V and ⇧V, Dorico's ⇧V Create Voice; Dorico's cross-staff,
   "piano music needs it constantly" (`PIANO_TRAINER_VS_DORICO.md` §5 M1, M2).
@@ -325,28 +325,8 @@ Verovio's tie; no control changes, so the canvas, whose score has no endings, is
 Flat's changelog (Nov 23, 2026): Stem up and Stem down buttons in the Pitch and Representation section, K flipping the
 stem. Pitch and representation gains Stem up and Stem down after Cross to lower staff: each sets the chosen notes'
 stems, and their beamed group's, to that side and keeps it (`stemsTo`, `{ type: 'stem', side }`); Flip (⇧X) still
-swaps a stem or returns it to the engraver's choice. No key of their own: ⌥⇧↑ and ⌥⇧↓ are the voices'. Grey with
+swaps a stem or returns it to the engraver's choice. No key of their own: ⌥⇧↑ and ⌥⇧↓ step between the voices. Grey with
 "Choose a note" while no note is chosen. Canvas v1073.
-
-### F8, Voice 2
-
-1. **Model.** `DraftNote.voice?: 2` (absent is voice 1). `PerformanceNote.voice?: 2`, carried by `arrangeDraft`.
-   The song's saved music keeps it (bump the store's version, no migration: CLAUDE.md "Saved stores read one
-   version").
-2. **Engraving.** `separateVoices` takes the written voice where a note has one: voice 2's chords go to the
-   second voice, stems down; notes with none are placed as today. A voice-2 gap is the invisible rest the type
-   already has (`types.ts:146`).
-3. **Writing.** Editor state `voice: 1 | 2`. With voice 2 on, a note written at the caret replaces only voice 2's
-   notes it overlaps, never voice 1's. Delete in voice 2 removes voice-2 notes alone.
-4. **Control.** In Note's Input mode group, after Chord: "Voice 2", a toggle key (pressed while on), ⇧V (V alone
-   is the piano's). Its tooltip "Voice 2 · ⇧V". Greyed with "Choose a note on a staff" in the chord row (F1's
-   rule).
-5. **Words.** The strip's line: "Bar 4 · beat 1 · Lower staff · voice 2". en and ru (`голос 2`).
-6. **Canvas first.** The Voice 2 key in the Editor boards' Input mode group, drawn as the app's pictures (Replace,
-   Insert, Chord, Voice 2), and a "Voice 2 on" state whose strip says "· voice 2": canvas v372–v373.
-7. **Built (2026-11-17).** On the piano's two staves only (a single staff is one line, ADR 0097): greyed there.
-   Saved as `v2:` tokens in the hands; MusicXML's other voices read as voice 2. Checked in the browser: a half
-   note written in voice 2 under bar 1's rest and chords, stem down, voice 1 kept.
 
 ### F9, Cross-staff
 
@@ -630,13 +610,13 @@ MuseScore's Add › Ossia, Dorico's Create Ossia Staff Above, Sibelius's Ossia S
 
 Dorico's Extend To Next Event and Shorten To Next Event (`dorico/ui-flow/COMMANDS.md`, `EventEdit.ExtendToNextEvent`, `EventEdit.ShortenToNextEvent`). Notes' keys after the Scissors: Extend to next note lengthens each chosen note to the next note of its own voice, filling the rest between, or to the end of its last bar when nothing follows; Shorten to next note cuts a note held past the next note of its voice back to where that note starts. A tie is one long note here, so an extended note crossing a barline prints tied. Greyed with "Select notes with a gap or another note after them." Undo takes it back. The icons draw a held line meeting a barline, and one pulled back to it. Board: the two tiles after the Scissors.
 
-### Paste into voice 1 and 2 (built 2026-12-10)
+### Paste into a voice (built 2026-12-10)
 
-Dorico's Edit › Paste Into Voice (`Edit.PasteIntoVoice`). Both right-click menus hold Paste into voice 1 and Paste into voice 2 after Paste double duration: the copied notes go into that voice of the piano staff at the caret, only that voice's notes in their span are replaced, and the other voice is left as it was, so a copied tune becomes a held line under another. Greyed off a piano staff or with nothing copied. Board: the two rows after Paste double duration on both menus, the menus' height clamp grown by their 88.
+Dorico's Edit › Paste Into Voice (`Edit.PasteIntoVoice`). Both right-click menus hold Paste into voice 1 to Paste into voice 4 after Paste double duration: the copied notes go into that voice of the piano staff at the caret, only that voice's notes in their span are replaced, and the other voices are left as they were, so a copied tune becomes a held line under another. Greyed off a piano staff or with nothing copied. Board: the two rows after Paste double duration on both menus, the menus' height clamp grown by their 88.
 
 ### Scissors (built 2026-12-10)
 
-Dorico's Scissors (U) and Scissor With Multiple Splits (⌥U), `dorico/ui-flow/COMMANDS.md` `NoteInput.Scissor`. Dorico cuts at its grid caret; the app's caret stops at onsets, so its Scissors cut by the chosen value instead: Scissors (⇧U) cuts each chosen note once after the chosen value, Scissors, into the chosen value (⌥U) cuts it into that value throughout. The pieces are separate notes, sounded again, as Dorico's; the first keeps the note's marks, words and finger, the rest keep only what belongs to the pitch and the head (quarter tones, microtones, the natural signs, notehead, cue size, slashes, stem). Greyed with "Select notes longer than the chosen value." Cut already wears Lucide's scissors, so the keys draw a held line cut once, or into equal parts. Notes after Force duration; listed in Shortcuts. Board: the two tiles after Force duration and a Scissors row in the shortcuts card.
+Dorico's Scissors (U) and Scissor With Multiple Splits (⌥U), `dorico/ui-flow/COMMANDS.md` `NoteInput.Scissor`. Dorico cuts at its grid caret; the app's Scissors cut by the chosen value: Scissors (⇧U) cuts each chosen note once after the chosen value, Scissors, into the chosen value (⌥U) cuts it into that value throughout. The pieces are separate notes, sounded again, as Dorico's; the first keeps the note's marks, words and finger, the rest keep only what belongs to the pitch and the head (quarter tones, microtones, the natural signs, notehead, cue size, slashes, stem). Greyed with "Select notes longer than the chosen value." Cut already wears Lucide's scissors, so the keys draw a held line cut once, or into equal parts. Notes after Force duration; listed in Shortcuts. Board: the two tiles after Force duration and a Scissors row in the shortcuts card.
 
 ### Bar number (built 2026-12-10)
 
@@ -703,10 +683,10 @@ word `forced`; MusicXML and the print follow what is written. `rhythm.ts` (`spel
 
 ### Exchange voices (built 2026-12-10)
 
-MuseScore's Exchange voice 1-2 and Dorico's Swap Voice Contents: Notes' key after Voice 2 turns the chosen bars'
-voice 1 on the piano staff at the caret into voice 2 and voice 2 into voice 1, so the held note under a moving tune
-can lead; stems and rests follow the voices. Greyed, "Choose bars with a voice 2 on a piano staff.", while those bars
-hold no second voice. `voices.ts` (`exchangeVoices`, `canExchangeVoices`), action `exchangeVoices`, `NoteKeys`.
+MuseScore's Exchange voice 1-2 and Dorico's Swap Voice Contents: Notes' key after Next voice turns the chosen bars'
+voice 1 on the piano staff at the caret into voice 2 and back, and voice 3 into voice 4 and back, bar by bar, so the held note under a moving tune
+can lead; stems and rests follow the voices. Greyed, "Choose bars with a voice 2, 3 or 4 on a piano staff.", while those bars
+hold no other voice. `voices.ts` (`exchangeVoices`, `canExchangeVoices`), action `exchangeVoices`, `NoteKeys`.
 
 ### Bar length (built 2026-12-10)
 
@@ -934,9 +914,9 @@ written pitch with its `<transpose>`, as the format expects (Settings 71).
 (`dorico/ui-flow/COMMANDS.md`, Filter: `Filter.NotesInChordsFromBottom`); Sibelius's Select group and its filters.
 
 **Built.** The toolbar and the phone's acts row gain Select after Paste (Lucide's square-dashed pointer), a menu at
-its button: All of the staff, More, a hairline, Top note and Bottom note, a hairline, Voice 1 and Voice 2 (canvas
+its button: All of the staff, More, a hairline, Top note and Bottom note, a hairline, Voice 1 to Voice 4 (canvas
 v1042; Sibelius's Select › Filters). Top and Bottom keep only the highest or lowest note at each onset of the
-selection, Voice 1 and Voice 2 only the notes of that voice, so Delete, the arrows and the palette act on them alone;
+selection, Voice 1 to Voice 4 only the notes of that voice, so Delete, the arrows and the palette act on them alone;
 with no selection Top and Bottom pick the chord's note at the caret, and the voices need a selection. Not offered on
 the chord symbols.
 

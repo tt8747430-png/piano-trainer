@@ -187,14 +187,13 @@ printed time and key signatures open their categories); the gear holds only what
 - Source — Everything printed is edited where it prints (2026-12-04)
 - Today (the audit of 2026-12-04) — Everything printed is edited where it prints (2026-12-04)
 - Will build, one commit each — Everything printed is edited where it prints (2026-12-04)
-- Source — F8 · Voice 2 on a staff, and F9 · Cross-staff notes
+- Source — F8 · Voices on a staff, and F9 · Cross-staff notes
 - Ties and slurs drawn from a ring handle (2026-12-10, redrawn)
 - A tuplet made from a chosen note (2026-12-10)
 - Hairpins from a dynamic's handle (2026-12-10, redrawn)
 - Beams drawn stem to stem (2026-12-10)
 - Ties into each ending (2026-12-09)
 - Stem up and Stem down (2026-12-09)
-- F8, Voice 2
 - F9, Cross-staff
 - F2. One disabled look (high, part of F1) (built, e5587c708)
 - Today
@@ -223,7 +222,7 @@ printed time and key signatures open their categories); the gear holds only what
 - Five-stroke tremolos (built 2026-12-10)
 - Ossia (built 2026-12-10)
 - Extend and Shorten to next note (built 2026-12-10)
-- Paste into voice 1 and 2 (built 2026-12-10)
+- Paste into a voice (built 2026-12-10)
 - Scissors (built 2026-12-10)
 - Bar number (built 2026-12-10)
 - Auto beam (built 2026-12-10)

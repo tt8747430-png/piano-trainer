@@ -28,7 +28,7 @@ rest, then voices, ♮ ♯ ♭, quarter tones and switchEnharmonic; its `actions
 copy, cut, paste, the view and export. Ours lacked the voice, the enharmonic switch and the lasso. Quarter tones stay
 in Pitch and representation (Flat's is a dropdown of four, rarely used on a piano); Page · Panorama stays in View
 (the owner's ruling R74); the 32nd, 64th and breve stay in Note, past the toolbar's values, as before.
-**Built.** The input group reads rest, whole to sixteenth, dot, tie, triplet | Voice 2, ♮, ♯, ♭, Respell (⇧J); the
+**Built.** The input group reads rest, whole to sixteenth, dot, tie, triplet | Next voice, ♮, ♯, ♭, Respell (⇧J); the
 two leave the palette (one way to each act), on the phone's input row too. The actions gain Lasso (Lucide
 `lasso-select`) before Select, as Flat's lasso before copy: pressed, the score takes a crosshair, a drag draws a dashed
 box in the selection's sky, and on release the notes and rests inside it are selected, from the first to the last on
@@ -104,7 +104,7 @@ acts elsewhere: a direct way at the pointer is how every notation app edits, so 
 **Built.** A right-click with the mouse on the score chooses what is under the pointer (unless it is already chosen)
 and opens a menu there, to the right of the pointer, shifted up to fit (`ScoreMenu.tsx`, the kit's dropdown with an
 anchor at the point). On a note or a mark: Cut, Copy, Paste · Semitone up, Semitone down, Octave up, Octave down,
-Enharmonic spelling · Tie, Voice 2, Flip, Hide · Delete, crimson, last. On blank paper: Paste · Chord symbol, Lyrics,
+Enharmonic spelling · Tie, Voices › (Next voice, Exchange voices), Flip, Hide · Delete, crimson, last. On blank paper: Paste · Chord symbol, Lyrics,
 Dynamic, Text, Rehearsal mark · Add bar after, Add bar at end, System break · Start repeat, End repeat. Each row
 carries its keys; a choice that cannot act greys (Copy with nothing at the caret, Paste with its reason). A touch keeps
 its hold-to-choose; while recording there is no menu.
