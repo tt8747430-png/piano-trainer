@@ -90,6 +90,13 @@ export function reachStaff(state: EditorState, direction: -1 | 1, far: boolean):
   return { ...state, selection: next === layer ? rest : { ...rest, staffHead: next } }
 }
 
+export function spanStaves(state: EditorState, to: NoteLayer): EditorState {
+  const { draft, layer, selection } = state
+  if (!selection || layer === 'chords' || !noteRows(draft).includes(to)) return state
+  const { staffHead: _was, ...rest } = selection
+  return { ...state, selection: to === layer ? rest : { ...rest, staffHead: to } }
+}
+
 function voiceAt(state: EditorState, to: NoteVoice, direction: -1 | 1): EditorState | null {
   const { draft, layer, caret } = state
   if (!isHandLayer(layer)) return null

@@ -218,6 +218,7 @@ export type EditorAction =
   | { readonly type: 'chordNote'; readonly direction: -1 | 1; readonly onward?: true }
   | { readonly type: 'staff'; readonly direction: -1 | 1 }
   | { readonly type: 'reachStaff'; readonly direction: -1 | 1; readonly far: boolean }
+  | { readonly type: 'spanStaves'; readonly to: NoteLayer }
   | { readonly type: 'voiceStep'; readonly direction: -1 | 1 }
   | {
       readonly type: 'key'

@@ -270,6 +270,8 @@ export const editor = {
     label: 'Select',
     all: 'All of the staff',
     more: 'More',
+    staffAbove: 'Into the staff above',
+    staffBelow: 'Into the staff below',
     top: 'Top note',
     bottom: 'Bottom note',
     voice1: 'Voice 1',

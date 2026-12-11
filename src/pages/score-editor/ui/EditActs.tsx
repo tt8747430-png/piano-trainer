@@ -160,6 +160,20 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
             label: t('select.more'),
             onSelect: () => actions.dispatch({ type: 'selectMore' }),
           },
+          {
+            key: 'staffAbove',
+            label: t('select.staffAbove'),
+            group: 'staves',
+            unnamed: true,
+            onSelect: () => actions.dispatch({ type: 'reachStaff', direction: 1, far: false }),
+          },
+          {
+            key: 'staffBelow',
+            label: t('select.staffBelow'),
+            group: 'staves',
+            unnamed: true,
+            onSelect: () => actions.dispatch({ type: 'reachStaff', direction: -1, far: false }),
+          },
           ...SELECT_FILTERS.map((keep) => ({
             key: keep,
             label: t(`select.${keep}`),

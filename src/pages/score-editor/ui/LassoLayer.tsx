@@ -1,5 +1,5 @@
 import { useState, type PointerEvent } from 'react'
-import type { Layer } from '@/features/edit-score'
+import { noteRows, type Layer } from '@/features/edit-score'
 import { followPointer } from '@/shared/lib'
 import { lassoHits, type LassoBox, type LassoHit } from '@/widgets/score-view'
 import { useScoreEditorContext } from '../model/editor-context'
@@ -18,7 +18,7 @@ const mostOf = (hits: readonly LassoHit[]): Layer | undefined => {
 }
 
 export function LassoLayer() {
-  const { view, actions } = useScoreEditorContext()
+  const { view, actions, store } = useScoreEditorContext()
   const [box, setBox] = useState<LassoBox | null>(null)
   if (!view.lasso) return null
   const down = (event: PointerEvent<HTMLDivElement>) => {
@@ -42,11 +42,19 @@ export function LassoLayer() {
         setBox(null)
         view.setLasso(false)
         const hits = lassoHits(drawn)
-        const layer = mostOf(hits)
+        const rows = noteRows(store.getState().draft)
+        const staves = rows.filter((row) => hits.some((hit) => hit.layer === row))
+        const [top] = staves
+        const bottom = staves.at(-1)
+        const layer = top ?? mostOf(hits)
         if (layer === undefined) return
-        const ticks = hits.filter((hit) => hit.layer === layer).map((hit) => hit.tick)
+        const ticks = (top === undefined ? hits.filter((hit) => hit.layer === layer) : hits).map(
+          (hit) => hit.tick,
+        )
         actions.dispatch({ type: 'place', tick: Math.min(...ticks), layer, extend: false })
         actions.dispatch({ type: 'place', tick: Math.max(...ticks), layer, extend: true })
+        if (bottom !== undefined && bottom !== layer)
+          actions.dispatch({ type: 'spanStaves', to: bottom })
       },
     )
   }

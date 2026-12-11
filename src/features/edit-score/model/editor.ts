@@ -17,7 +17,14 @@ import { versesMoved } from './lyric-verses'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
 import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
-import { chordNoteStep, reachStaff, selectedStaves, staffStep, voiceStep } from './chord-note'
+import {
+  chordNoteStep,
+  reachStaff,
+  selectedStaves,
+  spanStaves,
+  staffStep,
+  voiceStep,
+} from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
 import { isHandLayer, lyricsLayer, type Draft, type Layer, type NoteLayer } from './draft'
@@ -826,6 +833,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return staffStep(state, action.direction)
     case 'reachStaff':
       return reachStaff(state, action.direction, action.far)
+    case 'spanStaves':
+      return spanStaves(state, action.to)
     case 'voiceStep':
       return voiceStep(state, action.direction)
     case 'key':

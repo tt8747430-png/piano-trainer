@@ -189,7 +189,8 @@ paste in Insert makes room in the same scope (`makeRoom`, `notes.ts`).
 ### A selection over several staves (built 2026-12-11)
 
 Dorico's ⇧↑ and ⇧↓ extend a selection to the staff above or below, ⌘⇧↑ and ⌘⇧↓ to the top or bottom staff; the
-opposite key draws it back. In note input with nothing chosen, ⇧↓ stays the Both staves input. The band and the
+opposite key draws it back. Without keys, the Select menu's Into the staff above and Into the staff below do the same, and
+the lasso takes every staff it crosses, as Dorico's marquee. In note input with nothing chosen, ⇧↓ stays the Both staves input. The band and the
 chosen notes cover every staff in it. Delete, a rest, a pitch step or shift, accidentals and spelling, articulations,
 ties, stems, noteheads, hiding and fingering act on each staff in it, one undo step for all (`acrossStaves`,
 `editor.ts`); Copy and Cut take every staff in it, and a paste fills the caret's staff and the ones below, chosen after as one selection; the selection's other acts keep to the staff it started on.

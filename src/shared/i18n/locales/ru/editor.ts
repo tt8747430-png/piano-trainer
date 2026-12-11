@@ -277,6 +277,8 @@ export const editor: LocaleResources['editor'] = {
     label: 'Выделить',
     all: 'Весь нотоносец',
     more: 'Ещё',
+    staffAbove: 'На нотоносец выше',
+    staffBelow: 'На нотоносец ниже',
     top: 'Верхняя нота',
     bottom: 'Нижняя нота',
     voice1: 'Голос 1',
