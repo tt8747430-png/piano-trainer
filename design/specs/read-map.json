@@ -14,7 +14,7 @@
       "design/specs/score-editor/chords.md",
       "piano-data/research/sibelius/score-editing/TEXT_AND_CHORD_SYMBOLS.md",
       "piano-data/research/sibelius/score-editing/DRAG_INTERACTIONS.md",
-      "src/widgets/score-sheet/ui/ChordBoxes.tsx"
+      "src/widgets/score-view/ui/ChordBoxes.tsx"
     ],
     "palette": [
       "design/specs/score-editor/palette.md",
