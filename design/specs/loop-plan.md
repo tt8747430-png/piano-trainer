@@ -26,7 +26,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
 - Item: score editor review loop, pass 3 (in the cloud): 5 reviewers running
-- Reached: pass 3 committed f1be8844c; consolidation step 0 (tokens) begun: type 13/15, motion, radius names, z names, leading-natural committed; next: hairlines, elevation, icon sizes, focus utilities
+- Reached: consolidation: pixel-identical parts done (tokens, A1 kinds, B3, B2, ActionRow); code review round 1 next over 6cdb563ed..HEAD
 
 ## The owner's asks, verbatim (open)
 
@@ -34,6 +34,12 @@ after every compaction, so the plan is read from the file, never from a summary.
       and after that launch code review in at least two rounds and then continue with the implemntation of the features
       left and research then also the research folder"
   - Order: (1) the score editor review loop's pass 3 to its commit; (2) the consolidation plan, item by item, in loop;
+  - Reached 2026-12-11: (1) done; (2) the parts that keep every pixel done (tokens to the same pixels, A1's section
+    kinds, B3 nine features, B2 twelve widgets, ActionRow into RowButton); left for canvas rounds: the kit (C) and the
+    tokens that change what is seen (D); left as their own projects: A1's progressions and chord sheets into
+    PieceMusic, A3 Collection, A5 ItemRef with A6/A8 content to the database (the /admin editor first), B1 routes.
+    (3) the code review's two rounds run now over everything since 6cdb563ed, as a check on (1) and (2); the
+    consolidation's canvas rounds follow.
     (3) /code-review, at least two rounds, each fixed; (4) the Dorico features left (the list below), each after its
     reference images; (5) research, and the research folder (`piano-data/research`) read for what is still unbuilt.
 - [ ] (owner, 2026-12-11, first) "continue now in the cloud" (the local session hit its 5-hour limit with pass 3's
