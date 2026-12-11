@@ -1,4 +1,4 @@
-import { render, screen, within } from '@testing-library/react'
+import { render, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it, vi } from 'vitest'
 import { note, pitchClass } from '@/shared/lib/music'
@@ -171,11 +171,10 @@ describe('MenuPicker', () => {
     render(<MenuPicker label="Quality" value="maj" options={QUALITIES} onChange={onChange} />)
     await user.click(screen.getByRole('button', { name: 'Quality: Major' }))
     const list = await screen.findByRole('listbox', { name: 'Quality' })
-    expect(within(list).getByRole('option', { name: 'Major' })).toHaveAttribute(
-      'aria-selected',
-      'true',
-    )
+    const chosen = within(list).getByRole('option', { name: 'Major' })
+    expect(chosen).toHaveAttribute('aria-selected', 'true')
     expect(within(list).queryByRole('option', { name: 'Power' })).not.toBeInTheDocument()
+    await waitFor(() => expect(chosen).toHaveFocus())
     await user.keyboard('{ArrowDown}{Enter}')
     expect(onChange).toHaveBeenLastCalledWith('min')
     expect(screen.queryByRole('listbox', { name: 'Quality' })).not.toBeInTheDocument()
