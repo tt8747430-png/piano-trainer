@@ -414,7 +414,11 @@ export function notate(music: TimedMusic): Score {
           (chord) =>
             chord.startTick >= placed.startTick && chord.startTick < placed.startTick + ticks,
         )
-        .map((chord) => ({ tick: chord.startTick, symbol: chord.symbol })),
+        .map(({ startTick, symbol, look }) => ({
+          tick: startTick,
+          symbol,
+          ...(look ? { look } : {}),
+        })),
       ...pedalIn(music.pedal, placed.startTick, ticks, index === music.bars.length - 1),
     }
   })

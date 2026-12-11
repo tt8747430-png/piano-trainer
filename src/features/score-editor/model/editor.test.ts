@@ -679,6 +679,43 @@ describe('the editor', () => {
     expect(run(typed, { type: 'move', by: 'step', direction: 1 }).caret).toBe(3 * B)
   })
 
+  it('puts the chosen chord symbol in brackets or hides it, each a toggle that Undo takes back (Dorico B4.5)', () => {
+    const looks = (state: EditorState) =>
+      state.draft.sections.flatMap((section) =>
+        section.lines.flat().flatMap((bar) => bar.chords.map((chord) => chord.look)),
+      )
+    const onC = run(initialEditor(draftOf()), { type: 'place', tick: 4 * B, layer: 'chords' })
+    const bracketed = run(onC, { type: 'chordLook', look: 'bracketed' })
+    expect(looks(bracketed)).toEqual([undefined, 'bracketed'])
+    expect(bracketed.caret).toBe(4 * B)
+    const between = run(onC, { type: 'move', by: 'step', direction: 1 })
+    expect(run(between, { type: 'chordLook', look: 'bracketed' })).toBe(between)
+    const hidden = run(bracketed, { type: 'chordLook', look: 'hidden' })
+    expect(looks(hidden)).toEqual([undefined, 'hidden'])
+    expect(musicToSave(hidden.draft)?.sections[0]?.lines).toEqual(['G _C'])
+    expect(looks(run(hidden, { type: 'chordLook', look: 'hidden' }))).toEqual([
+      undefined,
+      undefined,
+    ])
+    expect(looks(run(hidden, { type: 'undo' }))).toEqual([undefined, 'bracketed'])
+    expect(looks(run(onC, { type: 'hide' }))).toEqual([undefined, 'hidden'])
+    const renamed = run(bracketed, { type: 'chord', chord: parseChordSymbol('Am') })
+    expect(form(renamed.draft)).toEqual([[['G@0', 'Am@0']]])
+    expect(looks(renamed)).toEqual([undefined, 'bracketed'])
+    const onStaff = start()
+    expect(run(onStaff, { type: 'chordLook', look: 'hidden' })).toBe(onStaff)
+  })
+
+  it('carries a chord symbol’s brackets with it as it moves', () => {
+    const onC = run(initialEditor(draftOf()), { type: 'place', tick: 4 * B, layer: 'chords' })
+    const bracketed = run(onC, { type: 'chordLook', look: 'bracketed' })
+    const moved = run(bracketed, { type: 'moveChord', from: 4 * B, to: 2 * B })
+    expect(form(moved.draft)).toEqual([[['G@0 C@2', '']]])
+    expect(
+      moved.draft.sections[0]?.lines[0]?.map((bar) => bar.chords.map((chord) => chord.look)),
+    ).toEqual([[undefined, 'bracketed'], []])
+  })
+
   it('takes a bar’s only chord with Delete, the bar left to type a chord into (ADR 0114)', () => {
     const am = parseChordSymbol('Am')
     const onLast = run(initialEditor(draftOf()), { type: 'place', tick: 4 * B, layer: 'chords' })

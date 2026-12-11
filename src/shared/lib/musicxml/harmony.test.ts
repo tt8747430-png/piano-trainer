@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { CHORD_QUALITIES, note, parseChordSymbol } from '@/shared/lib/music'
-import { harmonyXml, readHarmony } from './harmony'
+import { harmonyLook, harmonyXml, readHarmony } from './harmony'
 import { parseXml } from './xml'
 
 describe('harmony', () => {
@@ -11,6 +11,20 @@ describe('harmony', () => {
     }
     const slash = parseChordSymbol('D/F#')
     expect(readHarmony(parseXml(harmonyXml(slash)))).toEqual(slash)
+  })
+
+  it('reads an unprinted harmony as hidden, the chord itself as written, and writes brackets as MusicXML has none on a harmony', () => {
+    const g7 = parseChordSymbol('G7')
+    const look = (xml: string) => harmonyLook(parseXml(xml))
+    expect(harmonyXml(g7, 0, 'bracketed')).toBe(harmonyXml(g7))
+    expect(look(harmonyXml(g7, 0, 'hidden'))).toBe('hidden')
+    expect(look(harmonyXml(g7))).toBeUndefined()
+    expect(readHarmony(parseXml(harmonyXml(g7, 0, 'hidden')))).toEqual(g7)
+    expect(
+      look(
+        '<harmony print-object="yes"><root><root-step>G</root-step></root><kind>dominant</kind></harmony>',
+      ),
+    ).toBeUndefined()
   })
 
   it('writes a plain kind where one names the chord', () => {

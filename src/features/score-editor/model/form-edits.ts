@@ -1,4 +1,4 @@
-import { equivalentChord, otherSpelling, type Chord } from '@/shared/lib/music'
+import { equivalentChord, otherSpelling, type Chord, type ChordLook } from '@/shared/lib/music'
 import {
   deleteBars,
   insertBar,
@@ -15,11 +15,11 @@ import {
 import { snapToChord } from './caret'
 import { selectionSpan, startOf } from './caret-moves'
 import type { Draft } from './draft'
-import { setChord } from './chords'
+import { chordLookToggled, setChord } from './chords'
 import { commit } from './history'
 import { newSection } from './sections'
 import type { BarEdit, EditorState, Selection } from './state'
-import { barAt, barsOf, chordWrittenAt } from './timeline'
+import { barAt, barsOf, chordPlacedAt, chordWrittenAt } from './timeline'
 
 function selectedBars(draft: Draft, selection: Selection): BarRange {
   const { from, to } = selectionSpan(selection)
@@ -59,6 +59,18 @@ export const chordToRespell = (state: Pick<EditorState, 'draft' | 'layer' | 'car
 export const chordToRename = (state: Pick<EditorState, 'draft' | 'layer' | 'caret'>) => {
   const chord = chordToRespell(state)
   return chord ? equivalentChord(chord) : undefined
+}
+
+export const chordToLook = (state: Pick<EditorState, 'draft' | 'layer' | 'caret'>) =>
+  state.layer === 'chords'
+    ? chordPlacedAt(state.draft, snapToChord(state.draft, state.caret))
+    : undefined
+
+export function chordLooked(state: EditorState, look: ChordLook): EditorState {
+  const caret = snapToChord(state.draft, state.caret)
+  const bar = barAt(state.draft, caret)
+  const next = chordLookToggled(state.draft, bar.index, caret - bar.start, look)
+  return next === state.draft ? state : commit(state, next, { caret, struck: null })
 }
 
 export function chordRenamed(state: EditorState): EditorState {

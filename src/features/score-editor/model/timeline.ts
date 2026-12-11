@@ -1,5 +1,5 @@
 import { parseKey, type Chord, type Key, type Meter, type Tick } from '@/shared/lib/music'
-import type { Draft, DraftBar } from './draft'
+import type { Draft, DraftBar, DraftChord } from './draft'
 
 export interface PlacedBar {
   readonly index: number
@@ -44,14 +44,15 @@ export function chordAt(draft: Draft, tick: Tick): Chord | undefined {
   return bar.chords.findLast((placed) => placed.at <= tick - start)?.chord
 }
 
-export function chordWrittenAt(draft: Draft, tick: Tick): Chord | undefined {
+export function chordPlacedAt(draft: Draft, tick: Tick): DraftChord | undefined {
   const { start, bar } = barAt(draft, tick)
-  return bar.chords.find((placed) => placed.at === tick - start)?.chord
+  return bar.chords.find((placed) => placed.at === tick - start)
 }
 
-export function chordsAt(
-  bar: DraftBar,
-): { at: Tick; ticks: Tick; chord: Chord; method?: string }[] {
+export const chordWrittenAt = (draft: Draft, tick: Tick): Chord | undefined =>
+  chordPlacedAt(draft, tick)?.chord
+
+export function chordsAt(bar: DraftBar): (DraftChord & { readonly ticks: Tick })[] {
   return bar.chords.map((chord, i) => ({
     ...chord,
     ticks: (bar.chords[i + 1]?.at ?? bar.ticks) - chord.at,

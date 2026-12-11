@@ -34,6 +34,7 @@ import {
   type Articulation,
   type BarMarks,
   type Chord,
+  type ChordLook,
   type Clef,
   type Expression,
   type Finger,
@@ -65,7 +66,7 @@ import {
   QUALIFIER_TEXT,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
-import { readHarmony } from './harmony'
+import { harmonyLook, readHarmony } from './harmony'
 import { APP_FIELD, JUMP_WORDS } from './write'
 import {
   childAt,
@@ -145,7 +146,11 @@ export interface ReadScore {
   readonly bars: readonly ReadBar[]
   readonly notes: readonly ReadNote[]
   readonly pedal: readonly PedalEvent[]
-  readonly chords: readonly { readonly startTick: Tick; readonly chord: Chord | null }[]
+  readonly chords: readonly {
+    readonly startTick: Tick
+    readonly chord: Chord | null
+    readonly look?: ChordLook
+  }[]
   readonly appData?: string
   readonly leftOut: Readonly<Partial<Record<LeftOut, number>>>
   readonly named: readonly NamedPart[]
@@ -410,7 +415,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const notes: Building[] = []
   const pending: Pending[] = []
   const pedal: PedalEvent[] = []
-  const chords = new Map<Tick, Chord | null>()
+  const chords = new Map<Tick, { readonly chord: Chord; readonly look?: ChordLook } | null>()
   const bars: { -readonly [K in keyof ReadBar]?: ReadBar[K] }[] = []
   let key: Key | undefined
   let modeless: number | undefined
@@ -583,7 +588,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (!chord) {
               if (textAt(child, 'kind') !== 'none') leave('chords')
               else if (!chords.has(tick)) chords.set(tick, null)
-            } else if (!chords.has(tick)) chords.set(tick, chord)
+            } else if (!chords.has(tick)) {
+              const look = harmonyLook(child)
+              chords.set(tick, { chord, ...(look ? { look } : {}) })
+            }
             break
           }
           case 'direction': {
@@ -815,7 +823,11 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     pedal: pedalLine(pedal),
     chords: [...chords]
       .sort(([a], [b]) => a - b)
-      .map(([startTick, chord]) => ({ startTick, chord })),
+      .map(([startTick, written]) => ({
+        startTick,
+        chord: written?.chord ?? null,
+        ...(written?.look ? { look: written.look } : {}),
+      })),
     ...(appData ? { appData: textOf(appData) } : {}),
     leftOut,
     named,

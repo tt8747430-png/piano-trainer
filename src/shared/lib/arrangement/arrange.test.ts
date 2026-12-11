@@ -672,6 +672,29 @@ describe('arrange', () => {
     ])
   })
 
+  it('plays a bracketed and a hidden chord symbol as any other, its look kept for the page', () => {
+    const plain = chart([['C', 'F']])
+    const looks = ['bracketed', 'hidden'] as const
+    const looked: Chart = {
+      ...plain,
+      sections: plain.sections.map((section) => ({
+        lines: section.lines.map((line) =>
+          line.map((each, at) => {
+            const look = looks[at]
+            return { ...each, chords: each.chords.map((c) => (look ? { ...c, look } : c)) }
+          }),
+        ),
+      })),
+    }
+    const options = { tonic: note('D'), pattern: BLOCK }
+    const performance = arrange(looked, options)
+    expect(performance.chords.map((chord) => [chord.symbol, chord.look])).toEqual([
+      ['D', 'bracketed'],
+      ['G', 'hidden'],
+    ])
+    expect(performance.notes).toEqual(arrange(plain, options).notes)
+  })
+
   it('plays each section with its own pattern, a chord’s method code before it', () => {
     const twoSections: Chart = {
       ...chart([['C', 'F']]),

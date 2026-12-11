@@ -1,4 +1,5 @@
 import type {
+  ChordLook,
   CurveSide,
   Ink,
   FermataHold,
@@ -232,6 +233,7 @@ export type EditorAction =
   | { readonly type: 'shift'; readonly semitones: number }
   | { readonly type: 'respell' }
   | { readonly type: 'renameChord' }
+  | { readonly type: 'chordLook'; readonly look: ChordLook }
   | { readonly type: 'courtesy' }
   | { readonly type: 'grace'; readonly kind: GraceKind }
   | { readonly type: 'accidental'; readonly accidental: Accidental }

@@ -1,6 +1,7 @@
 import type {
   BarMarks,
   Chord,
+  ChordLook,
   Clef,
   Finger,
   Hand,
@@ -20,6 +21,7 @@ import type {
 export interface ChartChord extends Chord {
   readonly beats: number
   readonly method?: string
+  readonly look?: ChordLook
 }
 export interface HandNote {
   readonly midi: Midi
@@ -138,6 +140,7 @@ export interface PerformedChord extends Chord {
   readonly durationTicks: Tick
   readonly bar: number
   readonly method?: string
+  readonly look?: ChordLook
   readonly pattern?: string
   readonly hand?: readonly Midi[]
 }

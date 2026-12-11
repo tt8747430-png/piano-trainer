@@ -1,7 +1,8 @@
-import { ArrowLeftRight } from 'lucide-react'
+import { ArrowLeftRight, EyeOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   BARLINE_CHOICES,
+  chordToLook,
   chordToRename,
   hasRepeats,
   JUMP_CHOICES,
@@ -16,6 +17,7 @@ import {
   EXPRESSION_TEXT,
   type ExpressionGroup,
   TEMPO_TERMS,
+  type ChordLook,
   type TempoTerm,
 } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
@@ -173,6 +175,38 @@ function RenameChordKey() {
         <span className={SERIF_SIGN}>C⁶</span>
         <ArrowLeftRight className="size-3!" strokeWidth={2.5} />
       </span>
+    </PaletteKey>
+  )
+}
+
+const CHORD_LOOK_KEYS: Readonly<
+  Record<ChordLook, { readonly id: string; readonly label: 'chordBrackets' | 'hide' }>
+> = {
+  bracketed: { id: 'chordBrackets', label: 'chordBrackets' },
+  hidden: { id: 'chordHide', label: 'hide' },
+}
+
+function ChordLookKey({ look }: { look: ChordLook }) {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const chosen = useEditorState((state) => chordToLook(state))
+  const { id, label } = CHORD_LOOK_KEYS[look]
+  return (
+    <PaletteKey
+      id={id}
+      label={t(label)}
+      pressed={chosen?.look === look}
+      disabled={chosen === undefined}
+      reason={t('reason.noChordSymbol')}
+      onClick={() => actions.dispatch({ type: 'chordLook', look })}
+    >
+      {look === 'hidden' ? (
+        <EyeOff aria-hidden className="size-6" />
+      ) : (
+        <span aria-hidden className={SERIF_SIGN}>
+          (C)
+        </span>
+      )}
     </PaletteKey>
   )
 }
@@ -369,6 +403,8 @@ export function TextKeys() {
       <FieldKey field="lyrics" />
       <FieldKey field="chord" />
       <RenameChordKey />
+      <ChordLookKey look="bracketed" />
+      <ChordLookKey look="hidden" />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
         <NumeralKey />
         <NashvilleKey />

@@ -14,6 +14,7 @@ import {
   keySignature,
   TICKS_PER_BEAT,
   type Chord,
+  type ChordLook,
   type Clef,
   type Key,
   type Meter,
@@ -133,8 +134,9 @@ function barChords(
     (chord) => chord.startTick >= bar.startTick && chord.startTick < bar.startTick + bar.ticks,
   )
   if (inBar.some(({ chord }) => chord === null)) sounding.chord = undefined
-  const placed = inBar.flatMap(({ startTick, chord }) =>
-    chord ? [{ at: startTick - bar.startTick, chord }] : [],
+  const placed: { at: Tick; chord: Chord; look?: ChordLook }[] = inBar.flatMap(
+    ({ startTick, chord, look }) =>
+      chord ? [{ at: startTick - bar.startTick, chord, ...(look ? { look } : {}) }] : [],
   )
   const [first] = placed
   if (first && first.at > 0) {
@@ -143,9 +145,9 @@ function barChords(
   }
   if (!first && sounding.chord) placed.push({ at: 0, chord: sounding.chord })
   sounding.chord = placed.at(-1)?.chord ?? sounding.chord
-  return placed.map(({ at, chord }, place) => {
+  return placed.map(({ at, chord, look }, place) => {
     const method = methods.get(`${index} ${place}`)
-    return { at, chord, ...(method ? { method } : {}) }
+    return { at, chord, ...(method ? { method } : {}), ...(look ? { look } : {}) }
   })
 }
 

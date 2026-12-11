@@ -123,6 +123,14 @@ describe('createPiecesStore', () => {
     expect(restored({ versions: { bz1: { ...MUSIC, tempo: 46.51 } } }).versions).toEqual({})
   })
 
+  it('keeps a chord symbol written in brackets and a hidden one', () => {
+    const lines = ['Bm (A) _G-Em (F#7)@3-_Bm@1']
+    const music = { ...MUSIC, sections: [{ kind: 'verse', n: 1, lines }] }
+    expect(restored({ versions: { bz1: music } }).versions.bz1?.sections[0]?.lines).toEqual(lines)
+    const broken = { ...MUSIC, sections: [{ kind: 'verse', n: 1, lines: ['Bm (A'] }] }
+    expect(restored({ versions: { bz1: broken } }).versions).toEqual({})
+  })
+
   it('keeps a tempo range’s upper value only above the tempo and within the tempo’s limits', () => {
     const read = (tempoTo: unknown) => restored({ versions: { bz1: { ...MUSIC, tempoTo } } })
     expect(read(64).versions.bz1).toMatchObject({ tempo: 56, tempoTo: 64 })

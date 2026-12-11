@@ -46,6 +46,7 @@ import {
   LabelShiftsShown,
   spaceOf,
   ChordsBetween,
+  HiddenMarksShown,
   staffGapMiddle,
   useSheetChoice,
   xAtTick,
@@ -198,7 +199,10 @@ export function LineOverlay({
   const comments = use(SheetCommentsShown)
   const chordScale = useTextScale('chords')
   const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
-  const printed = chordNames ? rowChords(layout, music.chords, labels * chordScale) : []
+  const hiddenShown = use(HiddenMarksShown)
+  const printed = chordNames
+    ? rowChords(layout, music.chords, labels * chordScale, hiddenShown)
+    : []
   const caretStaff = staffOfLayer(layout.staves, layer)
   const placeOf = (open: SheetField, at: Tick): FieldBox | null => {
     if (open.kind === 'chord') {

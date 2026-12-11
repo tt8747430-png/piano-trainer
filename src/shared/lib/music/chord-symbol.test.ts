@@ -4,6 +4,7 @@ import { CHORD_QUALITIES, chordRootSpelling, qualitySpellings } from './chord-qu
 import {
   ChordSymbolError,
   chordsOfLine,
+  lookedSymbol,
   parseChordSymbol,
   printedChord,
   printedSymbol,
@@ -133,6 +134,15 @@ describe('readChordLine', () => {
   it('names the words it cannot read, and reads nothing in an empty line', () => {
     expect(readChordLine('C Qx G Dm7/')).toMatchObject({ unread: ['Qx', 'Dm7/'] })
     expect(readChordLine(' | ')).toEqual({ chords: [], unread: [] })
+  })
+})
+
+describe('lookedSymbol', () => {
+  it('rounds a bracketed symbol in parentheses and leaves the others as written', () => {
+    expect(lookedSymbol('G7', 'bracketed')).toBe('(G7)')
+    expect(lookedSymbol('Dm7(♭5)', 'bracketed')).toBe('(Dm7(♭5))')
+    expect(lookedSymbol('G7', 'hidden')).toBe('G7')
+    expect(lookedSymbol('G7', undefined)).toBe('G7')
   })
 })
 

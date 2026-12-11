@@ -30,11 +30,13 @@ import {
   tempoRange,
   SWING_TEXT,
   printedParts,
+  lookedSymbol,
   rehearsalLetters,
   type Notehead,
   type QuarterTone,
   type Microtone,
   type ChordPrint,
+  type ChordLook,
   tremoloStrokes,
   unitNote,
   qualifiedDynamic,
@@ -341,10 +343,13 @@ const JUMP_TEXT: Readonly<Record<Jump, string>> = {
   'ds-coda': 'D.S. al Coda',
 }
 
-const harmText = (symbol: string, print: ChordPrint | undefined): string => {
+const harmText = (
+  { symbol, look }: { readonly symbol: string; readonly look?: ChordLook },
+  print: ChordPrint | undefined,
+): string => {
   const { root, letters, raised, bass } = printedParts(symbol, print)
   const up = raised ? `<rend rend="sup">${escape(raised)}</rend>` : ''
-  return `${escape(root + letters)}${up}${escape(bass)}`
+  return lookedSymbol(`${escape(root + letters)}${up}${escape(bass)}`, look)
 }
 
 const escape = (text: string) =>
@@ -650,9 +655,10 @@ class Writer {
     const end = 1 + measure.ticks / unitTicks
     if (this.options.chordSymbols)
       for (const chord of measure.chords)
-        controls.push(
-          `<harm staff="${top}" tstamp="${at(chord.tick)}">${harmText(chord.symbol, this.options.chordPrint)}</harm>`,
-        )
+        if (chord.look !== 'hidden')
+          controls.push(
+            `<harm staff="${top}" tstamp="${at(chord.tick)}">${harmText(chord, this.options.chordPrint)}</harm>`,
+          )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
     for (const { tick, kind, place, level } of measure.pedal ?? []) {
       controls.push(

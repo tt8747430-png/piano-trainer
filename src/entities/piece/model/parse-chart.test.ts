@@ -171,6 +171,38 @@ describe('parseChart', () => {
     expect(line.map((bar) => writeBar(bar, '4/4')).join(' ')).toBe(text)
   })
 
+  it('reads a chord symbol in round brackets and a hidden one, each with its beats and method', () => {
+    const chart = parseChart(testSong(['(G7)@2:t1-_Cmaj7 _Am7 (Dm7(b5))']))
+    const chords = chart.sections[0]?.lines[0]?.flatMap((bar) => bar.chords)
+    expect(
+      chords?.map((chord) => [chordSymbol(chord), chord.beats, chord.look, chord.method]),
+    ).toEqual([
+      ['G7', 2, 'bracketed', 't1'],
+      ['Cmaj7', 2, 'hidden', 't1'],
+      ['Am7', 4, 'hidden', undefined],
+      ['Dm7♭5', 4, 'bracketed', undefined],
+    ])
+    expect(read(['_ C'])).toEqual([[], ['C 4']])
+  })
+
+  it.each([
+    ['(G7', '"(G7"'],
+    ['G7)', '"G7)"'],
+    ['()', '"()"'],
+    ['__G7', '"__G7"'],
+    ['_(G7)', '"_(G7)"'],
+    ['(_G7)', '"(_G7)"'],
+    ['(_)', '"(_)"'],
+  ])('refuses the malformed chord symbol %s', (text, named) => {
+    expect(errorOf([text]).message).toContain(named)
+  })
+
+  it('writes a bracketed and a hidden chord symbol back as they were written', () => {
+    const text = '(G7)@3:t1-_Cmaj7@1 _Am7 (Dm7♭5) (G7):t1-_C'
+    const [line = []] = parseChart(testSong([text])).sections[0]?.lines ?? []
+    expect(line.map((bar) => writeBar(bar, '4/4')).join(' ')).toBe(text)
+  })
+
   it('reads given beats', () => {
     const chart = parseChart(testSong(['C@1-C/E@1-Dsus4@1-D/F#@1']))
     const bar = chart.sections[0]?.lines[0]?.[0]

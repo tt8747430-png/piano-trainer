@@ -25,6 +25,7 @@ import {
   barsCounted,
   barsBy,
   barsEdited,
+  chordLooked,
   chordRenamed,
   chordRespelt,
   chordSet,
@@ -824,6 +825,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
           })
     case 'renameChord':
       return layer === 'chords' ? chordRenamed(state) : state
+    case 'chordLook':
+      return layer === 'chords' ? chordLooked(state, action.look) : state
     case 'scissors': {
       if (layer === 'chords') return state
       const ticks = ticksOf(state.value, draft.meter)
@@ -852,6 +855,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
             selection: state.selection,
           })
     case 'hide':
+      return layer === 'chords' ? chordLooked(state, 'hidden') : state
     case 'nudge':
     case 'placeMark':
     case 'arch':

@@ -2,6 +2,7 @@ import type { MarkPlaces } from './label-shift'
 import type {
   Accidental,
   BarMarks,
+  ChordLook,
   ChordRole,
   Clef,
   Finger,
@@ -69,7 +70,11 @@ export interface TimedMusic {
   })[]
   readonly notes: readonly TimedNote[]
   readonly ossia?: readonly TimedNote[]
-  readonly chords: readonly { readonly startTick: Tick; readonly symbol: string }[]
+  readonly chords: readonly {
+    readonly startTick: Tick
+    readonly symbol: string
+    readonly look?: ChordLook
+  }[]
   readonly pedal?: readonly PedalEvent[]
   readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
   readonly piano?: boolean
@@ -137,6 +142,7 @@ export const clefIn = (measure: Pick<Measure, 'clefs'>, staff: StaffId): Clef =>
 interface ChordMark {
   readonly tick: Tick
   readonly symbol: string
+  readonly look?: ChordLook
 }
 
 export interface Measure extends BarMarks {

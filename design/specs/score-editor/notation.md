@@ -1376,6 +1376,20 @@ BPM row's own) moves it, × takes it off; it stays at least one above BPM. A tem
 with an en dash (`tempoRange`), in the MEI `<tempo>` (its `mm` the lower value), the line labels and the song's facts.
 MusicXML writes `<per-minute>120-132</per-minute>` and reads a hyphen or en dash range back. Playback stays at `tempo`.
 
+### A chord symbol in brackets or hidden, Dorico's per chord (built 2026-12-11)
+
+`dorico/score-editing/TEXT_AND_CHORD_SYMBOLS.md` §B4.5 (parentheses, hidden, per chord) and §B5.1 (Hide). A chord
+symbol carries an optional look, `bracketed` or `hidden` (`ChordLook`), from the chart through the Performance to the
+score. The chart writes it in place of the symbol: `(G7)` bracketed, `_G7` hidden, beats and method after it as ever
+(`(G7)@2:t1`); `_` alone stays a bar of no chord, and anything else with a bracket or a leading `_` is an unknown chord
+symbol. So the songs store went to version 19 with a step that carries version 18 forward unchanged. With a chord
+symbol chosen (the chords layer, the caret on it), the Text palette has Brackets and Hide beside Equivalent chord, as do
+the menu's Chord symbols; each is a toggle, one Undo, and the Hide key's shortcut hides a chosen chord symbol too.
+Retyping or respelling the symbol keeps its look; moving it carries it. A bracketed symbol prints as `(G7)` in the MEI
+`<harm>` and the line labels; a hidden one prints nowhere, except faint (as hidden marks are) in the editor, where it
+can still be chosen. MusicXML writes a hidden one as `<harmony print-object="no">` and reads it back; MusicXML 4.0
+gives `<harmony>` no brackets, so a bracketed one goes out plain. Both sound as before; chord diagrams and the chord views keep every chord.
+
 ### Snap to the grid, Dorico's Requantize (built 2026-12-11)
 
 `dorico/score-editing/NOTE_INPUT.md` §7, Requantize: the menu's Rhythm › Snap to the grid moves the chosen notes'

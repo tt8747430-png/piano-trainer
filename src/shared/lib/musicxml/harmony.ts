@@ -9,6 +9,7 @@ import {
   type Accidental,
   type Chord,
   type ChordKind,
+  type ChordLook,
   LETTERS,
   type SpelledNote,
   readChordSymbol,
@@ -268,11 +269,11 @@ export const NO_CHORD_XML = tag(
   tag('kind', { text: 'N.C.' }, 'none'),
 )
 
-export function harmonyXml(chord: Chord, offset = 0): string {
+export function harmonyXml(chord: Chord, offset = 0, look?: ChordLook): string {
   const { kind, changes } = kindOf(chord.quality)
   return tag(
     'harmony',
-    {},
+    look === 'hidden' ? { 'print-object': 'no' } : {},
     tag('root', {}, stepAndAlter('root', chord.root)),
     tag('kind', { text: qualitySuffix(chord.quality) }, kind),
     chord.bass ? tag('bass', {}, stepAndAlter('bass', chord.bass)) : '',
@@ -296,6 +297,9 @@ function spelledAt(element: XmlElement, prefix: 'root' | 'bass'): SpelledNote | 
   const accidental = ALTER[Math.round(numberAt(element, `${prefix}-alter`) ?? 0)]
   return accidental === undefined ? undefined : { letter, accidental }
 }
+
+export const harmonyLook = (harmony: XmlElement): ChordLook | undefined =>
+  harmony.attrs['print-object'] === 'no' ? 'hidden' : undefined
 
 export function readHarmony(harmony: XmlElement): Chord | undefined {
   const rootElement = childOf(harmony, 'root')

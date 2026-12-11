@@ -148,6 +148,19 @@ describe('the draft', () => {
     expect(writeDraft(cut)).toMatchObject({ meter: '2/2', timeSymbol: true })
   })
 
+  it('reads and saves a chord symbol in brackets and a hidden one as the chart writes them', () => {
+    const lines = ['(G)@1', 'C:t1-_D (Em7)-_Am _C']
+    const draft = readDraft({ ...WRITTEN, sections: [{ kind: 'verse', n: 1, lines }] })
+    const bars = draft.sections[0]?.lines.flat() ?? []
+    expect(bars.map((bar) => bar.chords.map((chord) => chord.look))).toEqual([
+      ['bracketed'],
+      [undefined, 'hidden'],
+      ['bracketed', 'hidden'],
+      ['hidden'],
+    ])
+    expect(musicToSave(draft)?.sections[0]?.lines).toEqual(lines)
+  })
+
   it('reads and saves the opening tempo’s range', () => {
     const range = readDraft({ ...WRITTEN, tempoTo: 132 })
     expect(range).toMatchObject({ tempo: 90, tempoTo: 132 })

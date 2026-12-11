@@ -37,6 +37,27 @@ describe('the chord symbols the labels’ row prints over a line', () => {
     expect(chord).toMatchObject({ size: 8, width: chordLabelWidth('C root', 8) })
   })
 
+  it('gives a bracketed symbol its brackets’ room, and leaves a hidden one out unless hidden marks show', () => {
+    const chords = [
+      { startTick: 0, symbol: 'G7', look: 'bracketed' as const },
+      { startTick: 96, symbol: 'C', look: 'hidden' as const },
+    ]
+    expect(rowChords(layout, chords, 1)).toEqual([
+      {
+        startTick: 0,
+        symbol: 'G7',
+        look: 'bracketed',
+        x: 40,
+        size: 16,
+        width: chordLabelWidth('(G7)', 16),
+      },
+    ])
+    expect(rowChords(layout, chords, 1, true).map((chord) => chord.look)).toEqual([
+      'bracketed',
+      'hidden',
+    ])
+  })
+
   it('leaves out the chords outside the line’s bars', () => {
     expect(rowChords(layout, [{ startTick: 192, symbol: 'D' }], 1)).toEqual([])
   })

@@ -51,6 +51,7 @@ export const SheetLabels = memo(function SheetLabels({
         return {
           startTick: chord.startTick,
           symbol: chord.symbol,
+          ...(chord.look ? { look: chord.look } : {}),
           ...(position ? { detail: positionName(position) } : {}),
         }
       })

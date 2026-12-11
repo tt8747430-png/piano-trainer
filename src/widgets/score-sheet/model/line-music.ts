@@ -264,9 +264,10 @@ export function lineMusic(
     }
   })
   const chords = line.bars.flatMap(({ start, bar }) =>
-    bar.chords.map((chord) => ({
-      startTick: start - from + chord.at,
-      symbol: chordSymbol(chord.chord),
+    bar.chords.map(({ at, chord, look }) => ({
+      startTick: start - from + at,
+      symbol: chordSymbol(chord),
+      ...(look ? { look } : {}),
     })),
   )
   return {

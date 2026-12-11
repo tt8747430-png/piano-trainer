@@ -155,6 +155,21 @@ describe('scoreToMei', () => {
     expect(mei).toMatch(/<tempo staff="1" tstamp="1" mm="84" mm\.unit="4"/)
   })
 
+  it('prints a bracketed chord symbol in round brackets and leaves a hidden one unprinted (Dorico B5)', () => {
+    const chords = [
+      { startTick: 0, symbol: 'G7', look: 'bracketed' as const },
+      { startTick: 2 * B, symbol: 'Cmaj7', look: 'hidden' as const },
+      { startTick: 4 * B, symbol: 'F#m' },
+    ]
+    const looked = scoreToMei(notate(music([n(61, note('D', -1), 'rh', 0, B)], { chords })), {
+      chordSymbols: true,
+    })
+    expect(looked).toMatch(/<harm staff="1" tstamp="1">\(G<rend rend="sup">7<\/rend>\)<\/harm>/)
+    expect(looked).not.toContain('Cmaj')
+    expect(looked).toMatch(/<harm staff="1" tstamp="1">F♯m<\/harm>/)
+    expect(looked.match(/<harm /g)).toHaveLength(2)
+  })
+
   it('prints a tempo mark’s words before its note and number (A34)', () => {
     const said = scoreToMei(
       notate(music([n(61, note('D', -1), 'rh', 0, B)], { tempoText: 'Allegro' })),

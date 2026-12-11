@@ -99,7 +99,7 @@ export {
   type ChosenValue,
 } from './model/values'
 export { chosenNotes, fingeredAt, shownValue, spellNotes } from './model/chosen'
-export { chordToRename, chordToRespell } from './model/form-edits'
+export { chordToLook, chordToRename, chordToRespell } from './model/form-edits'
 export {
   canMergePedalLines,
   hasMark,

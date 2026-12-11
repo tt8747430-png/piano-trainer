@@ -12,6 +12,7 @@ import {
   TICKS_PER_BEAT,
   type BarMarks,
   type Chord,
+  type ChordLook,
   type Jump,
   type Key,
   type Meter,
@@ -76,11 +77,21 @@ function multiRest(token: string): BarMarks | undefined {
 const BAR_LIMIT = 4
 
 export const NO_CHORD = '_'
+export const HIDDEN_CHORD = '_'
 
 interface WrittenChord {
   readonly chord: Chord | null
   readonly beats: number | null
   readonly method: MethodCode | undefined
+  readonly look?: ChordLook
+}
+
+function lookOf(symbol: string): { readonly name: string; readonly look?: ChordLook } {
+  if (symbol.length > HIDDEN_CHORD.length && symbol.startsWith(HIDDEN_CHORD))
+    return { name: symbol.slice(HIDDEN_CHORD.length), look: 'hidden' }
+  if (symbol.startsWith('(') && symbol.endsWith(')'))
+    return { name: symbol.slice(1, -1), look: 'bracketed' }
+  return { name: symbol }
 }
 
 function readChord(text: string, fail: Fail): WrittenChord {
@@ -95,8 +106,9 @@ function readChord(text: string, fail: Fail): WrittenChord {
   if (read !== null && ticks === null) fail(`"${beatsText}" beats fall between ticks`)
   const beats = ticks === null ? null : ticks / TICKS_PER_BEAT
   if (symbol === NO_CHORD) return { chord: null, beats, method }
+  const { name, look } = lookOf(symbol)
   try {
-    return { chord: parseChordSymbol(symbol), beats, method }
+    return { chord: parseChordSymbol(name), beats, method, ...(look ? { look } : {}) }
   } catch (error) {
     if (error instanceof ChordSymbolError) fail(`unknown chord symbol "${symbol}"`)
     throw error
@@ -120,8 +132,17 @@ function chordBar(written: readonly WrittenChord[], meterBeats: number, fail: Fa
     fail(`${sharing} chords cannot share ${left} beats in whole ticks`)
   }
   const barMethod = written.find((chord) => chord.method)?.method
-  const chords = written.flatMap(({ chord, beats, method = barMethod }): ChartChord[] =>
-    chord ? [{ ...chord, beats: beats ?? share, ...(method ? { method } : {}) }] : [],
+  const chords = written.flatMap(({ chord, beats, method = barMethod, look }): ChartChord[] =>
+    chord
+      ? [
+          {
+            ...chord,
+            beats: beats ?? share,
+            ...(method ? { method } : {}),
+            ...(look ? { look } : {}),
+          },
+        ]
+      : [],
   )
   const ticks = chords.reduce((sum, chord) => sum + beatsToTicks(chord.beats), 0)
   return { chords, beats: ticks / TICKS_PER_BEAT }

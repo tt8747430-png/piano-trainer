@@ -1,15 +1,17 @@
 import { Fragment, use, type PointerEvent, type ReactNode } from 'react'
-import { PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
+import { cn, PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
 import {
   beatUnit,
   printedParts,
   tempoRange,
+  type ChordLook,
   unitNote,
   type Meter,
   type TempoUnit,
 } from '@/shared/lib/music'
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
+import { HiddenMarksShown } from './hidden-marks'
 import { ChordsBetween, LabelShiftsShown, TempoLookShown } from './label-shifts'
 import { staffGapMiddle } from './layout'
 import { spaceOf } from './selection'
@@ -30,14 +32,17 @@ export type PrintLabel = (part: PrintedPart, content: ReactNode) => ReactNode
 
 const plain: PrintLabel = (_part, content) => <span aria-hidden>{content}</span>
 
-function RowSymbol({ symbol }: { symbol: string }) {
+function RowSymbol({ symbol, look }: { symbol: string; look: ChordLook | undefined }) {
   const { root, letters, raised, bass } = printedParts(symbol, use(ChordPrintStyle))
+  const bracketed = look === 'bracketed'
   return (
     <>
+      {bracketed ? '(' : null}
       {root}
       {letters}
       {raised ? <sup className="text-[0.7em]">{raised}</sup> : null}
       {bass}
+      {bracketed ? ')' : null}
     </>
   )
 }
@@ -140,7 +145,7 @@ export function LabelRow({
   const last = layout.measures.at(-1)
   const end = last ? last.x + last.width : layout.width
   const text = usePageText()
-  const shown = rowChords(layout, chords, size * useTextScale('chords'))
+  const shown = rowChords(layout, chords, size * useTextScale('chords'), use(HiddenMarksShown))
   const shifts = use(LabelShiftsShown)
   const look = use(TempoLookShown)
   const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
@@ -195,7 +200,7 @@ export function LabelRow({
           </span>
         )
       })}
-      {shown.map(({ symbol, detail, x, size: px, startTick }, at) => {
+      {shown.map(({ symbol, look, detail, x, size: px, startTick }, at) => {
         const own = shifts[chordKey(from + startTick)]
         const x1 = (own?.x ?? 0) * half
         const y1 = ((shifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half
@@ -204,7 +209,10 @@ export function LabelRow({
             key={at}
             aria-hidden
             data-slot="chord-symbol"
-            className="absolute font-[family-name:var(--chords-font,var(--font-display))] leading-none font-bold whitespace-nowrap"
+            className={cn(
+              'absolute font-[family-name:var(--chords-font,var(--font-display))] leading-none font-bold whitespace-nowrap',
+              look === 'hidden' && 'opacity-35',
+            )}
             style={{
               left: x,
               ...(middle === null
@@ -219,7 +227,7 @@ export function LabelRow({
               ...(x1 !== 0 || y1 !== 0 ? { translate: `${x1}px ${y1}px` } : {}),
             }}
           >
-            <RowSymbol symbol={symbol} />
+            <RowSymbol symbol={symbol} look={look} />
             {detail ? (
               <span className="ml-1 font-sans text-[0.7em] font-normal text-muted-foreground">
                 {detail}

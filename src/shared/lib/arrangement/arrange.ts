@@ -590,7 +590,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
       positionOf(options, index),
     )
     previous = context.voiced
-    const { method } = placed.chord
+    const { method, look } = placed.chord
     const pattern: EventPattern | TunePattern = patternFor(method, section, options, tune !== null)
     const rh = inBar(
       playable(options.rh ?? pattern.rh, tune !== null),
@@ -607,6 +607,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
       durationTicks: placed.durationTicks,
       bar: placed.bar,
       ...(method ? { method } : {}),
+      ...(look ? { look } : {}),
       ...(written?.rh && written.lh ? {} : { pattern: pattern.id }),
       ...(rh.kind === 'events' && !written?.rh && playsVoiced(rh) ? { hand: context.voiced } : {}),
     })

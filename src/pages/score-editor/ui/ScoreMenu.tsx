@@ -288,6 +288,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               <DropdownMenuGroup>
                 {sub(t('scoreMenu.chordSymbols'), [
                   item(t('renameChord'), act({ type: 'renameChord' })),
+                  item(t('chordBrackets'), act({ type: 'chordLook', look: 'bracketed' })),
+                  item(t('hide'), act({ type: 'chordLook', look: 'hidden' })),
                   item(t('words.numeral'), act({ type: 'numeral' })),
                   item(t('words.nashville'), act({ type: 'nashville' })),
                   item(t('realizeChords'), act({ type: 'realize' })),

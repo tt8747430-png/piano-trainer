@@ -1,10 +1,11 @@
-import type { ChartBar } from '@/shared/lib/arrangement'
+import type { ChartBar, ChartChord } from '@/shared/lib/arrangement'
 import { ticksIn } from './beats'
-import { JUMP_TOKENS, NO_CHORD } from './parse-chart'
+import { HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './parse-chart'
 import {
   beatsPerBar,
   beatsToTicks,
   chordSymbol,
+  lookedSymbol,
   TICKS_PER_BEAT,
   type Barline,
   type Meter,
@@ -32,6 +33,11 @@ function chordBeatsText(ticks: Tick): string {
   return String(Number((ticks / TICKS_PER_BEAT).toFixed(CHART_PLACES))).replace(/^0\./, '.')
 }
 
+const symbolText = (chord: ChartChord): string =>
+  chord.look === 'hidden'
+    ? `${HIDDEN_CHORD}${chordSymbol(chord)}`
+    : lookedSymbol(chordSymbol(chord), chord.look)
+
 function chordsText(bar: ChartBar, meter: Meter): string {
   const full = beatsToTicks(bar.beats) === beatsToTicks(beatsPerBar(meter))
   if (bar.chords.length === 0)
@@ -45,7 +51,7 @@ function chordsText(bar: ChartBar, meter: Meter): string {
     .map((chord, i) => {
       const beats = sharing ? '' : `@${chordBeatsText(beatsToTicks(chord.beats))}`
       const method = chord.method && (!oneMethod || i === 0) ? `:${chord.method}` : ''
-      return `${chordSymbol(chord)}${beats}${method}`
+      return `${symbolText(chord)}${beats}${method}`
     })
     .join('-')
 }

@@ -37,6 +37,7 @@ import {
   TICKS_PER_BEAT,
   type BarMarks,
   type Chord,
+  type ChordLook,
   type Finger,
   type Key,
   type Meter,
@@ -79,6 +80,7 @@ export interface DraftChord {
   readonly at: Tick
   readonly chord: Chord
   readonly method?: string
+  readonly look?: ChordLook
 }
 
 export interface DraftBar extends BarMarks {
@@ -160,8 +162,8 @@ export function readDraft(music: PieceMusic): Draft {
           const ticks = beatsToTicks(bar.beats)
           tick += ticks
           let at = 0
-          const chords = bar.chords.map(({ beats, method, ...chord }) => {
-            const placed = { at, chord, ...(method ? { method } : {}) }
+          const chords = bar.chords.map(({ beats, method, look, ...chord }) => {
+            const placed = { at, chord, ...(method ? { method } : {}), ...(look ? { look } : {}) }
             at += beatsToTicks(beats)
             return placed
           })
@@ -245,10 +247,11 @@ const barCount = (sections: readonly { readonly lines: readonly (readonly DraftB
 
 function chartBar(bar: DraftBar) {
   return {
-    chords: chordsAt(bar).map(({ chord, ticks, method }) => ({
+    chords: chordsAt(bar).map(({ chord, ticks, method, look }) => ({
       ...chord,
       beats: ticks / TICKS_PER_BEAT,
       ...(method ? { method } : {}),
+      ...(look ? { look } : {}),
     })),
     beats: bar.ticks / TICKS_PER_BEAT,
     ...barMarksOf(bar),

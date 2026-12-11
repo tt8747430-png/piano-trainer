@@ -1,10 +1,11 @@
 import { chordSymbol, isSimpleChord, simplifyChord } from '@/shared/lib/music'
 import type { Chart, ChartChord } from './types'
 
-const simplified = ({ beats, method, ...chord }: ChartChord): ChartChord => ({
+const simplified = ({ beats, method, look, ...chord }: ChartChord): ChartChord => ({
   ...simplifyChord(chord),
   beats,
   ...(method === undefined ? {} : { method }),
+  ...(look === undefined ? {} : { look }),
 })
 
 function simplifiedBar(chords: readonly ChartChord[]): ChartChord[] {

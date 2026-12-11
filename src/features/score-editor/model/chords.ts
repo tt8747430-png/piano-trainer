@@ -3,6 +3,7 @@ import {
   keyScale,
   scaleChordAt,
   type Chord,
+  type ChordLook,
   type Key,
   type Tick,
 } from '@/shared/lib/music'
@@ -17,7 +18,13 @@ export const setChord = (draft: Draft, index: number, from: Tick, chord: Chord):
     const there = bar.chords.find((placed) => placed.at === at)
     if (there && chordSymbol(there.chord) === chordSymbol(chord)) return bar
     const method = there?.method ?? bar.chords[0]?.method
-    const placed: DraftChord = { at, chord, ...(method ? { method } : {}) }
+    const look = there?.look
+    const placed: DraftChord = {
+      at,
+      chord,
+      ...(method ? { method } : {}),
+      ...(look ? { look } : {}),
+    }
     return {
       ...bar,
       chords: [...bar.chords.filter((other) => other.at !== at), placed].sort(
@@ -49,7 +56,22 @@ export function movedChord(
   const target = barAt(lifted, to)
   const at = target.bar.chords.length === 0 ? target.start : to
   if (at === from) return null
-  return { draft: setChord(lifted, target.index, at - target.start, moving.chord), at }
+  const placed = setChord(lifted, target.index, at - target.start, moving.chord)
+  return { draft: lookedAs(placed, target.index, at - target.start, moving.look), at }
+}
+
+const lookedAs = (draft: Draft, index: number, at: Tick, look: ChordLook | undefined): Draft =>
+  withBar(draft, index, (bar) => {
+    const there = bar.chords.find((placed) => placed.at === at)
+    if (!there || there.look === look) return bar
+    const { look: _was, ...plain } = there
+    const looked: DraftChord = look ? { ...plain, look } : plain
+    return { ...bar, chords: bar.chords.map((placed) => (placed === there ? looked : placed)) }
+  })
+
+export function chordLookToggled(draft: Draft, index: number, at: Tick, look: ChordLook): Draft {
+  const there = barsOf(draft)[index]?.bar.chords.find((placed) => placed.at === at)
+  return there ? lookedAs(draft, index, at, there.look === look ? undefined : look) : draft
 }
 
 const DEGREES = [0, 1, 2, 3, 4, 5, 6] as const

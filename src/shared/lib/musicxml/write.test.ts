@@ -71,3 +71,22 @@ describe('scoreToMusicXml’s opening tempo', () => {
     expect(readMusicXml(xml)).not.toHaveProperty('tempoTo')
   })
 })
+
+describe('scoreToMusicXml’s chord symbols', () => {
+  it('writes a hidden chord symbol unprinted, read back hidden, and a bracketed one plain, as MusicXML has no brackets on a harmony (Dorico B4.5, B5.1)', () => {
+    const chords = [
+      { startTick: 0, symbol: 'G7', look: 'bracketed' as const },
+      { startTick: beatsToTicks(2), symbol: 'C', look: 'hidden' as const },
+      { startTick: beatsToTicks(4), symbol: 'F' },
+    ]
+    const xml = scoreToMusicXml(notate({ ...twoBars('4/4'), chords }))
+    expect(xml).toContain('<harmony><root><root-step>G</root-step>')
+    expect(xml).toContain('<harmony print-object="no"><root><root-step>C</root-step>')
+    expect(xml).toContain('<harmony><root><root-step>F</root-step>')
+    expect(readMusicXml(xml).chords.map(({ startTick, look }) => [startTick, look])).toEqual([
+      [0, undefined],
+      [beatsToTicks(2), 'hidden'],
+      [beatsToTicks(4), undefined],
+    ])
+  })
+})

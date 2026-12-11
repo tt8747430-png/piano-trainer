@@ -1,6 +1,7 @@
 import { render, screen } from '@testing-library/react'
 import { describe, expect, it } from 'vitest'
 import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { HiddenMarksShown } from './hidden-marks'
 import type { ScoreLayout } from './layout'
 import { LabelRow } from './LabelRow'
 
@@ -84,6 +85,32 @@ describe('LabelRow', () => {
     )
     expect(screen.getByText('F♯m/B♭')).toBeInTheDocument()
     expect(screen.getByText('root position')).toHaveClass('text-muted-foreground')
+  })
+
+  it('prints a bracketed chord symbol in round brackets, a hidden one only faint where hidden marks show (Dorico B4.5)', () => {
+    const row = (
+      <LabelRow
+        layout={layout}
+        labels={[{}, {}, {}]}
+        headings={[]}
+        chords={[
+          { startTick: 0, symbol: 'G', look: 'bracketed' },
+          { startTick: 4 * B, symbol: 'Am', look: 'hidden' },
+        ]}
+        meter="4/4"
+        row={44}
+      />
+    )
+    const symbols = (container: HTMLElement) =>
+      [...container.querySelectorAll('[data-slot="chord-symbol"]')].map((each) => each.textContent)
+    const printed = render(row)
+    expect(symbols(printed.container)).toEqual(['(G)'])
+    printed.unmount()
+    const editing = render(<HiddenMarksShown value>{row}</HiddenMarksShown>)
+    expect(symbols(editing.container)).toEqual(['(G)', 'Am'])
+    expect(editing.container.querySelectorAll('[data-slot="chord-symbol"]')[1]).toHaveClass(
+      'opacity-35',
+    )
   })
 
   it('leaves out a chord outside the line, and says a compound meter’s tempo by its dotted quarter', () => {

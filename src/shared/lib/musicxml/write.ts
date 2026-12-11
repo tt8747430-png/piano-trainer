@@ -670,7 +670,13 @@ class PartWriter {
       while (harmonies[0] && harmonies[0].tick < event.tick + length) {
         const chord = harmonies.shift()
         if (!chord) break
-        out.push(harmonyXml(parseChordSymbol(chord.symbol), Math.max(0, chord.tick - event.tick)))
+        out.push(
+          harmonyXml(
+            parseChordSymbol(chord.symbol),
+            Math.max(0, chord.tick - event.tick),
+            chord.look,
+          ),
+        )
       }
       pedalsTo(event.tick + length, event.tick)
       out.push(...this.event(event, staff, voice, length, beamOf(index), tupletOf(index), whole))

@@ -59,7 +59,11 @@ export function draftMusic(draft: Draft): TimedMusic {
     }
   })
   const chords = placed.flatMap(({ start, bar }) =>
-    bar.chords.map((chord) => ({ startTick: start + chord.at, symbol: chordSymbol(chord.chord) })),
+    bar.chords.map(({ at, chord, look }) => ({
+      startTick: start + at,
+      symbol: chordSymbol(chord),
+      ...(look ? { look } : {}),
+    })),
   )
   return {
     key: draft.key,

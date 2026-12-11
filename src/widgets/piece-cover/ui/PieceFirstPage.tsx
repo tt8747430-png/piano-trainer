@@ -62,9 +62,10 @@ export function PieceFirstPage({ piece }: { piece: Piece }) {
                       labels={[]}
                       headings={[]}
                       chords={line.measures.flatMap((measure) =>
-                        measure.chords.map((chord) => ({
-                          startTick: chord.tick,
-                          symbol: chord.symbol,
+                        measure.chords.map(({ tick, symbol, look }) => ({
+                          startTick: tick,
+                          symbol,
+                          ...(look ? { look } : {}),
                         })),
                       )}
                       meter={line.meter}

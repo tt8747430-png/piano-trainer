@@ -64,6 +64,19 @@ describe('simplifyChart', () => {
     expect(symbols(simplifyChart(methods))).toEqual([['A A']])
   })
 
+  it('keeps a chord symbol’s brackets and its hiding on the plain triad', () => {
+    const written = chart(
+      lines([
+        bar({ ...chord('G7', 2), look: 'bracketed' }, { ...chord('Cmaj7', 2), look: 'hidden' }),
+      ]),
+    )
+    const [bars] = simplifyChart(written).sections.flatMap((section) => section.lines)
+    expect(bars?.[0]?.chords.map((c) => [chordSymbol(c), c.look])).toEqual([
+      ['G', 'bracketed'],
+      ['C', 'hidden'],
+    ])
+  })
+
   it('keeps the pedal line as written (ADR 0097)', () => {
     const pedal = [{ tick: 0, kind: 'down' as const }]
     const written = { ...chart(lines([bar(chord('Cmaj7', 4))])), pedal }
