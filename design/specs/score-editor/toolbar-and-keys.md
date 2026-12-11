@@ -177,3 +177,19 @@ tool running that tool (`actions.runTool`, the one `perform` the keys use) and P
 transport. Typing filters both groups; the list scrolls inside the card, the chosen row kept in view. A row a key
 range only names (1–7, ←→) is not listed. On the Player the same Search lists the Player's shortcuts. Board: the
 search card's Shortcuts group.
+
+### Insert's three scopes (built 2026-12-11)
+
+Pass 2 of the editor review, from Dorico's Insert mode (`dorico/ui-flow`, Write: Insert's scopes). ⌥I cycles
+Voice · Player · Global, as Dorico's does; the status line says which ("Insert mode", "Insert, both piano staves mode",
+"Insert, all staves mode"). Voice moves only what follows in the voice written; Player moves both piano staves and the
+pedal and leaves chord symbols and the other instruments where they are; Global moves every staff and the bars. A
+paste in Insert makes room in the same scope (`makeRoom`, `notes.ts`).
+
+### A selection over several staves (built 2026-12-11)
+
+Dorico's ⇧↑ and ⇧↓ extend a selection to the staff above or below, ⌘⇧↑ and ⌘⇧↓ to the top or bottom staff; the
+opposite key draws it back. In note input with nothing chosen, ⇧↓ stays the Both staves input. The band and the
+chosen notes cover every staff in it. Delete, a rest, a pitch step or shift, accidentals and spelling, articulations,
+ties, stems, noteheads, hiding and fingering act on each staff in it, one undo step for all (`acrossStaves`,
+`editor.ts`); the selection's other acts keep to the staff it started on. Copy over several staves is not built.

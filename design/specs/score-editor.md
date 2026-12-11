@@ -167,6 +167,8 @@ printed time and key signatures open their categories); the gear holds only what
 - The number pad (low) (built 2026-12-09)
 - Right-click menus (built 2026-12-09)
 - Search runs every shortcut (built 2026-12-10)
+- Insert's three scopes (built 2026-12-11)
+- A selection over several staves (built 2026-12-11)
 
 ## The palette (`score-editor/palette.md`)
 
