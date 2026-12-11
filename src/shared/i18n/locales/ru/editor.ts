@@ -173,6 +173,7 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   typedHint: {
+    text: 'Shift+Return — новая строка',
     dynamic: 'mf, sub p, più f',
     moveBy: '+2, -1/2, 1.5',
     interval: '3, -6, t2',

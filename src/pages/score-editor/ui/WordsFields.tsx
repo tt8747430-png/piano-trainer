@@ -36,6 +36,7 @@ export function TextField({ anchor }: { anchor: HTMLElement | null }) {
       kind="text"
       anchor={anchor}
       label={t('words.text')}
+      hint={t('typedHint.text')}
       text={text}
       onText={setText}
       at={at}
