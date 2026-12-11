@@ -25,8 +25,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: d0e5975d-a26f-45df-a379-04abf078aef7
 - Area: `score-editor`
-- Item: score editor review loop, pass 3 from the beginning
-- Reached: pass 2 fixed and committed
+- Item: score editor review loop, pass 3: 5 reviewers running
+- Reached: pass 2 fixed and committed (f3dda8251)
 
 ## The owner's asks, verbatim (open)
 
