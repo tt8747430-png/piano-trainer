@@ -19,7 +19,9 @@ import {
   type TempoWord,
   type Tick,
   type DynamicQualifier,
+  type PedalLevel,
 } from '@/shared/lib/music'
+import { pedalSpanAt } from '@/shared/lib/schedule'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import { chordAt, keyAt } from './timeline'
@@ -38,7 +40,7 @@ export type MarkChoice =
     }
   | { readonly kind: 'hairpin'; readonly hairpin: Hairpin }
   | { readonly kind: 'expression'; readonly expression: Expression }
-  | { readonly kind: 'pedal'; readonly pedal: Pedal }
+  | { readonly kind: 'pedal'; readonly pedal: Pedal; readonly level?: PedalLevel | 'full' }
   | { readonly kind: 'swing'; readonly swing: SwingMark }
   | { readonly kind: 'twoNoteTremolo'; readonly strokes: TremoloStrokes }
 
@@ -153,7 +155,10 @@ export function markNotes(draft: Draft, layer: NoteLayer, span: Where, mark: Mar
   const notes = notesOf(draft, layer)
   const inSpan = notes.filter(isAt(span))
   if (inSpan.length === 0) return draft
-  if (mark.kind === 'pedal') return pedalOn(draft, inSpan, span, mark.pedal)
+  if (mark.kind === 'pedal')
+    return mark.level === undefined
+      ? pedalOn(draft, inSpan, span, mark.pedal)
+      : pedalLevelOn(draft, inSpan, span, mark.level)
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const last = Math.max(...inSpan.map((n) => n.startTick))
   const spans = typeof span !== 'number' && 'from' in span
@@ -201,6 +206,21 @@ export function hasPedal(
   return draft.pedal.some(({ tick, kind }) => tick === first && kind === pedal)
 }
 
+export function hasPedalLevel(
+  draft: Pick<Draft, 'pedal'>,
+  notes: readonly Pick<DraftNote, 'startTick'>[],
+  level: PedalLevel | 'full',
+): boolean {
+  if (notes.length === 0) return false
+  const first = Math.min(...notes.map((n) => n.startTick))
+  return draft.pedal.some(
+    (event) =>
+      event.tick === first &&
+      event.kind !== 'up' &&
+      (level === 'full' ? event.level === undefined : event.level === level),
+  )
+}
+
 function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal: Pedal): Draft {
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const spans = typeof span !== 'number' && 'from' in span
@@ -215,6 +235,34 @@ function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal:
   const ticks = new Set(placed.map(({ tick }) => tick))
   const kept = draft.pedal.filter(({ tick }) => !ticks.has(tick))
   return { ...draft, pedal: pedalLine(there ? kept : [...kept, ...placed]) }
+}
+
+function pedalLevelOn(
+  draft: Draft,
+  inSpan: readonly DraftNote[],
+  span: Where,
+  level: PedalLevel | 'full',
+): Draft {
+  const first = Math.min(...inSpan.map((n) => n.startTick))
+  const pressed = (events: readonly PedalEvent[]) =>
+    events.find(({ tick, kind }) => tick === first && kind !== 'up')
+  const held = pedalSpanAt(draft.pedal, first) !== null
+  const base =
+    pressed(draft.pedal) || level === 'full'
+      ? draft
+      : held
+        ? { ...draft, pedal: pedalLine([...draft.pedal, { tick: first, kind: 'change' }]) }
+        : pedalOn(draft, inSpan, span, 'down')
+  const at = pressed(base.pedal)
+  if (!at) return draft
+  const next = level === 'full' || at.level === level ? undefined : level
+  const { level: _old, ...event } = at
+  return {
+    ...base,
+    pedal: pedalLine(
+      base.pedal.map((each) => (each === at ? (next ? { ...event, level: next } : event) : each)),
+    ),
+  }
 }
 
 export function mergePedalLines(draft: Draft, from: Tick, to: Tick): Draft {

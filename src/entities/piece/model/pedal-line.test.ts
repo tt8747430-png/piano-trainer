@@ -32,9 +32,32 @@ describe('readPedalLine', () => {
   })
 
   it('throws a ContentError naming an event it cannot read', () => {
-    for (const text of ['down@', 'lift@4', 'down4', 'down@-1', 'down@.0001', 'down@1:0', 'up@x'])
+    for (const text of [
+      'down@',
+      'lift@4',
+      'down4',
+      'down@-1',
+      'down@.0001',
+      'down@1:0',
+      'up@x',
+      'down~0.3@4',
+      'down~2@4',
+    ])
       expect(() => readPedalLine(`down@0 ${text}`, 'song')).toThrow(ContentError)
     expect(() => readPedalLine('down@0 lift@4', 'song')).toThrow(/song · pedal 2: .*"lift@4"/)
+  })
+})
+
+describe('a pedal’s level', () => {
+  it('reads and writes a half or quarter press, and a full one with no level', () => {
+    const text = 'down~0.5@0 change~0.25@4 change@6 up@8'
+    expect(readPedalLine(text, 'p')).toEqual([
+      { tick: 0, kind: 'down', level: 0.5 },
+      { tick: 4 * B, kind: 'change', level: 0.25 },
+      { tick: 6 * B, kind: 'change' },
+      { tick: 8 * B, kind: 'up' },
+    ])
+    expect(writePedalLine(readPedalLine(text, 'p'))).toBe(text)
   })
 })
 

@@ -63,4 +63,19 @@ describe('pedalLine', () => {
       ]),
     ).toHaveLength(3)
   })
+
+  it('keeps a press’s level, and a retake’s where an up meets a half press', () => {
+    expect(
+      pedalLine([
+        { tick: 0, kind: 'down', level: 0.5 },
+        { tick: 4, kind: 'up' },
+        { tick: 4, kind: 'down', level: 0.25 },
+        { tick: 8, kind: 'up' },
+      ]),
+    ).toEqual([
+      { tick: 0, kind: 'down', level: 0.5 },
+      { tick: 4, kind: 'change', level: 0.25 },
+      { tick: 8, kind: 'up' },
+    ])
+  })
 })

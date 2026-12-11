@@ -87,8 +87,11 @@ describe('createPiecesStore', () => {
       expect(read.annotations).toEqual({ bz1: MARKS })
     })
 
-    it('reads its version only', () => {
-      expect(restored({ annotations: { bz1: MARKS } }, PIECES_VERSION - 1).annotations).toEqual({})
+    it('carries the last version forward, and starts empty over one no step reaches', () => {
+      expect(restored({ annotations: { bz1: MARKS } }, PIECES_VERSION - 1).annotations).toEqual({
+        bz1: MARKS,
+      })
+      expect(restored({ annotations: { bz1: MARKS } }, 1).annotations).toEqual({})
     })
   })
 

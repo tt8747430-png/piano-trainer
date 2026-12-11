@@ -98,6 +98,27 @@ describe('markNotes', () => {
     expect(markNotes(held, 'rh', { from: 0, to: 8 * B }, down).pedal).toEqual([])
   })
 
+  it('sets a pedal level: on a press there, as a retake where the pedal is held, as a press where it is not', () => {
+    const half = { kind: 'pedal', pedal: 'down', level: 0.5 } as const
+    const fresh = markNotes(draft, 'rh', { from: 0, to: 8 * B }, half)
+    expect(fresh.pedal).toEqual([
+      { tick: 0, kind: 'down', level: 0.5 },
+      { tick: 8 * B, kind: 'up' },
+    ])
+    expect(musicToSave(fresh)?.pedal).toBe('down~0.5@0 up@8')
+    const retake = markNotes(fresh, 'rh', 4 * B, { kind: 'pedal', pedal: 'down', level: 0.25 })
+    expect(retake.pedal).toEqual([
+      { tick: 0, kind: 'down', level: 0.5 },
+      { tick: 4 * B, kind: 'change', level: 0.25 },
+      { tick: 8 * B, kind: 'up' },
+    ])
+    expect(markNotes(retake, 'rh', 0, half).pedal[0]).toEqual({ tick: 0, kind: 'down' })
+    expect(
+      markNotes(retake, 'rh', 4 * B, { kind: 'pedal', pedal: 'down', level: 'full' }).pedal[1],
+    ).toEqual({ tick: 4 * B, kind: 'change' })
+    expect(markNotes(draft, 'rh', 0, { kind: 'pedal', pedal: 'down', level: 'full' })).toBe(draft)
+  })
+
   it('changes the pedal at a note, or lets it up there, in place of what stood there', () => {
     const pressed = markNotes(draft, 'rh', 0, { kind: 'pedal', pedal: 'down' })
     expect(pressed.pedal).toEqual([{ tick: 0, kind: 'down' }])

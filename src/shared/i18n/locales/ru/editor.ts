@@ -862,6 +862,7 @@ export const editor: LocaleResources['editor'] = {
     pedalDown: 'Нажать педаль',
     pedalChange: 'Смена педали',
     pedalUp: 'Снять педаль',
+    pedalLevel: 'Глубина педали: {{level}}',
   },
   tuplets: {
     duplet: 'Дуоль',

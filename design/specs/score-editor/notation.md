@@ -1355,6 +1355,17 @@ followed by a press becomes one change (retake). Split has no form here: the ped
 and a press at one place as a change (`pedalLine`). Dorico's Remove rests has nothing to act on, since rests are
 the gaps between notes, not stored items.
 
+### Pedal level, Dorico's half-pedal (built 2026-12-11)
+
+Owner, 2026-12-11, on saved data: "Carry forward (Recommended)". Dorico's Change pedal level (Playing techniques ›
+Keyboard: ¼ ½ ¾ 1, the board's `plq` `plh` `pl3q` `pl1`) is four keys after Pedal up. A level key sets how deep the
+press or retake at the first chosen note goes; where none stands there it adds a retake under a held pedal, else a
+press (with its lift at a span's end); 1 returns it to full, and the same level again takes it off. The level is saved
+on the pedal line's word, `down~0.5@1` (`pedal-line.ts`), so the songs store went to version 17 with a step that
+carries version 16 forward unchanged. It is drawn as its fraction just before the pedal mark on the pedal's line,
+"½ Ped." (a `<dir>` offset `ho="-4" vo="-4"`, since Verovio 6.4 draws no level on `<pedal>` and ignores `vgrp` there).
+It does not change playback, which holds or lifts the pedal: the engine has no partial damping.
+
 ### Snap to the grid, Dorico's Requantize (built 2026-12-11)
 
 `dorico/score-editing/NOTE_INPUT.md` §7, Requantize: the menu's Rhythm › Snap to the grid moves the chosen notes'

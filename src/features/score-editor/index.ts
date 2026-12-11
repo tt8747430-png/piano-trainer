@@ -104,6 +104,7 @@ export {
   canMergePedalLines,
   hasMark,
   hasPedal,
+  hasPedalLevel,
   type MarkChoice,
   type TextStyle,
 } from './model/marks'

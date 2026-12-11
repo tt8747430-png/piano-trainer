@@ -1,12 +1,21 @@
 import { isOneOf } from '@/shared/lib'
-import { PEDALS, pedalLine, TICKS_PER_BEAT, type Pedal, type PedalEvent } from '@/shared/lib/music'
+import {
+  PEDAL_LEVELS,
+  PEDALS,
+  pedalLine,
+  TICKS_PER_BEAT,
+  type Pedal,
+  type PedalEvent,
+  type PedalLevel,
+} from '@/shared/lib/music'
 import { ticksIn } from './beats'
 import { ContentError } from './content-error'
 import type { PieceId } from './types'
 
-const EVENT = /^([a-z]+)@(\d*\.?\d+|\d+:\d+)(?:\/(-?\d+),(-?\d+))?$/
+const EVENT = /^([a-z]+)(?:~(0?\.\d+))?@(\d*\.?\d+|\d+:\d+)(?:\/(-?\d+),(-?\d+))?$/
 
 const isPedal = isOneOf<Pedal>(PEDALS)
+const isLevel = isOneOf<PedalLevel>(PEDAL_LEVELS)
 
 function beatTicks(text: string): number | null {
   const [whole = '', over] = text.split(':')
@@ -18,13 +27,17 @@ export function readPedalLine(text: string | undefined, pieceId: PieceId): Pedal
   const words = (text ?? '').split(/\s+/).filter((word) => word !== '')
   return pedalLine(
     words.map((word, i) => {
-      const [, kind = '', beats = '', x, y] = EVENT.exec(word) ?? []
+      const [, kind = '', depth, beats = '', x, y] = EVENT.exec(word) ?? []
       const tick = beatTicks(beats)
-      if (!isPedal(kind) || tick === null)
+      const level = depth === undefined ? undefined : Number(depth)
+      if (!isPedal(kind) || tick === null || (level !== undefined && !isLevel(level)))
         throw new ContentError(pieceId, { pedal: i + 1 }, `cannot read the pedal "${word}"`)
-      return x === undefined || y === undefined
-        ? { tick, kind }
-        : { tick, kind, place: { x: Number(x), y: Number(y) } }
+      return {
+        tick,
+        kind,
+        ...(level === undefined ? {} : { level }),
+        ...(x === undefined || y === undefined ? {} : { place: { x: Number(x), y: Number(y) } }),
+      }
     }),
   )
 }
@@ -40,7 +53,7 @@ function beatText(tick: number): string {
 export const writePedalLine = (events: readonly PedalEvent[]): string =>
   pedalLine(events)
     .map(
-      ({ kind, tick, place }) =>
-        `${kind}@${beatText(tick)}${place ? `/${place.x},${place.y}` : ''}`,
+      ({ kind, tick, place, level }) =>
+        `${kind}${level === undefined ? '' : `~${level}`}@${beatText(tick)}${place ? `/${place.x},${place.y}` : ''}`,
     )
     .join(' ')

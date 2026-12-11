@@ -852,6 +852,7 @@ export const editor = {
     pedalDown: 'Pedal down',
     pedalChange: 'Pedal change',
     pedalUp: 'Pedal up',
+    pedalLevel: 'Change pedal level: {{level}}',
   },
   tuplets: {
     duplet: 'Duplet',

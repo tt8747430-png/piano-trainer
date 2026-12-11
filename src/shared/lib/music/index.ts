@@ -427,7 +427,7 @@ export {
   type NoteLevel,
   type FinalSpeed,
 } from './marks'
-export { pedalLine, type PedalEvent } from './pedal'
+export { PEDAL_LEVELS, pedalLine, type PedalEvent, type PedalLevel } from './pedal'
 export {
   BAR_REPEATS,
   rehearsalLetter,

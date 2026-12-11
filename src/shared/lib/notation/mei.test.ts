@@ -253,6 +253,28 @@ describe('scoreToMei, a note’s marks and the options', () => {
     expect(lead).toContain('<pedal xml:id="ped-0" staff="1" tstamp="1" dir="down"/>')
   })
 
+  it('writes a half or quarter press’s level under its pedal mark, and none for a full press', () => {
+    const written = scoreToMei(
+      notate(
+        music([n(48, note('C'), 'lh', 0, 4 * B)], {
+          pedal: [
+            { tick: 0, kind: 'down', level: 0.5 },
+            { tick: 2 * B, kind: 'change', level: 0.25 },
+            { tick: 3 * B, kind: 'change' },
+            { tick: 4 * B, kind: 'up' },
+          ],
+        }),
+      ),
+    )
+    expect(written).toContain(
+      '<dir staff="2" tstamp="1" place="below" ho="-4" vo="-4"><rend fontsize="small">½</rend></dir>',
+    )
+    expect(written).toContain(
+      '<dir staff="2" tstamp="3" place="below" ho="-4" vo="-4"><rend fontsize="small">¼</rend></dir>',
+    )
+    expect(written.match(/<rend fontsize="small">[¼½¾]<\/rend>/g)).toHaveLength(2)
+  })
+
   it('writes an articulation on its note, a hairpin to where it ends and an octave line over its notes', () => {
     const written = scoreToMei(
       plain([

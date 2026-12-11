@@ -51,7 +51,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 16
+export const PIECES_VERSION = 17
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -76,9 +76,19 @@ const INITIAL: PiecesState = {
   songVersions: {},
 }
 
+export const PIECES_STEPS = {
+  16: (saved: unknown) => saved,
+} as const
+
 export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
   createSavedStore(
-    { key: PIECES_STORAGE_KEY, version: PIECES_VERSION, initial: INITIAL, read: sanitize },
+    {
+      key: PIECES_STORAGE_KEY,
+      version: PIECES_VERSION,
+      initial: INITIAL,
+      read: sanitize,
+      steps: PIECES_STEPS,
+    },
     saving,
   )
 

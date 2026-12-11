@@ -37,6 +37,7 @@ import {
   tremoloStrokes,
   unitNote,
   qualifiedDynamic,
+  type PedalLevel,
 } from '@/shared/lib/music'
 import {
   clefIn,
@@ -62,6 +63,8 @@ const HEAD_ATTRIBUTE: Readonly<Record<Notehead, string>> = {
 }
 
 const STEM_LENGTH = 7
+
+const PEDAL_LEVEL_SIGNS: Readonly<Record<PedalLevel, string>> = { 0.25: '¼', 0.5: '½', 0.75: '¾' }
 
 export const pedalId = (tick: number): string => `ped-${tick}`
 export const BAR_MARK_KINDS = [
@@ -650,10 +653,15 @@ class Writer {
           `<harm staff="${top}" tstamp="${at(chord.tick)}">${harmText(chord.symbol, this.options.chordPrint)}</harm>`,
         )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
-    for (const { tick, kind, place } of measure.pedal ?? [])
+    for (const { tick, kind, place, level } of measure.pedal ?? []) {
       controls.push(
         `<pedal xml:id="${pedalId(tick)}" staff="${lowest}" tstamp="${at(tick)}" dir="${kind === 'change' ? 'bounce' : kind}"${place?.x ? ` ho="${place.x}"` : ''}${place?.y ? ` vo="${place.y}"` : ''}/>`,
       )
+      if (level !== undefined)
+        controls.push(
+          `<dir staff="${lowest}" tstamp="${at(tick)}" place="below" ho="${(place?.x ?? 0) - 4}" vo="${(place?.y ?? 0) - 4}"><rend fontsize="small">${PEDAL_LEVEL_SIGNS[level]}</rend></dir>`,
+        )
+    }
     if (measure.tempo !== undefined) {
       const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
       const mark = tempoMark(measure.tempo, unit, this.score.meter)

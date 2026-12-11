@@ -7,6 +7,7 @@ import {
   chosenNotes,
   hasMark,
   hasPedal,
+  hasPedalLevel,
   selectionSpan,
   type MarkChoice,
 } from '@/features/score-editor'
@@ -66,7 +67,10 @@ const LONG_MORDENT = 'M1 15 L4 10 L7 14 L10 9 L13 13 L16 8 L19 12 L23 7'
 const useMarkOn = (mark: MarkChoice): boolean =>
   useEditorState((state) => {
     const notes = chosenNotes(state)
-    if (mark.kind === 'pedal') return hasPedal(state.draft, notes, mark.pedal)
+    if (mark.kind === 'pedal')
+      return mark.level === undefined
+        ? hasPedal(state.draft, notes, mark.pedal)
+        : hasPedalLevel(state.draft, notes, mark.level)
     return notes.length > 0 && notes.every((n) => hasMark(n.marks, mark))
   })
 
@@ -508,6 +512,28 @@ export function PedalKeys() {
     >
       <span aria-hidden className={MUSIC}>
         {glyph}
+      </span>
+    </MarkKey>
+  ))
+}
+
+const PEDAL_DEPTHS = [
+  { level: 0.25, sign: '¼' },
+  { level: 0.5, sign: '½' },
+  { level: 0.75, sign: '¾' },
+  { level: 'full', sign: '1' },
+] as const
+
+export function PedalLevelKeys() {
+  const { t } = useTranslation('editor')
+  return PEDAL_DEPTHS.map(({ level, sign }) => (
+    <MarkKey
+      key={level}
+      mark={{ kind: 'pedal', pedal: 'down', level }}
+      label={t('marks.pedalLevel', { level: sign })}
+    >
+      <span aria-hidden className={SERIF_SIGN}>
+        {sign}
       </span>
     </MarkKey>
   ))
