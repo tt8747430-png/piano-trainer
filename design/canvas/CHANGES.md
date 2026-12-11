@@ -925,3 +925,4 @@ the next publish sends every pending board and the lines get the new version.
 - Editor View: Voice colours switch after Shape notes (Dorico's voice colours), 2026-12-11.
 - Editor Notes toolbox: Lock caret (⇧⌥I) and Input on both staves (⇧⌥B) after Swap staves, as built, 2026-12-11.
 - Editor Select menu: Dynamics, Slurs, Articulations, Text and Pedal only; Notes toolbox: Move by beats (⇧⌥L), as built, 2026-12-11.
+- Editor Layout › Chord symbols: Place, Above the music or Between the staves (Dorico's B4.3), 2026-12-11.
