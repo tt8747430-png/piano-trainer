@@ -75,7 +75,8 @@ import {
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { VALUE_GLYPHS, VALUE_WORDS } from '../model/value-words'
-import type { Tool } from '../model/shortcuts'
+import { toolCaps, type Tool } from '../model/shortcuts'
+import { useEditorKeys } from '../model/use-editor-keys'
 import { PaletteFormContext, ToolbarHere } from './palette-form'
 import { KeyGrid, PaletteKey } from './palette-keys'
 import { LineKeys } from './LineKeys'
@@ -148,7 +149,7 @@ function Natural() {
   )
 }
 
-const WRITTEN_ACCIDENTALS = [0, 1, -1] as const satisfies readonly Accidental[]
+const WRITTEN_ACCIDENTALS = [0, -1, 1] as const satisfies readonly Accidental[]
 const DOUBLE_ACCIDENTALS = [-2, 2, -3, 3] as const satisfies readonly Accidental[]
 
 export function AccidentalKeys({
@@ -362,9 +363,15 @@ function CornerKey<K extends string>({
 }) {
   const [open, setOpen] = useState(false)
   const key = useRef<Element | null>(null)
-  const press = useLongPress({ onLongPress: () => setOpen(true), onTap })
+  const press = useLongPress({
+    onLongPress: () => {
+      if (!disabled) setOpen(true)
+    },
+    onTap,
+  })
   const openFrom = (event: { readonly currentTarget: Element; preventDefault: () => void }) => {
     event.preventDefault()
+    if (disabled) return
     key.current = event.currentTarget
     setOpen(true)
   }
@@ -397,7 +404,7 @@ function CornerKey<K extends string>({
           <path d="M6 0V6H0Z" fill="currentColor" />
         </svg>
       </PaletteKey>
-      <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
+      <DropdownMenu open={open && !disabled} onOpenChange={setOpen} modal={false}>
         <DropdownMenuContent anchor={key} side="right" align="start" className="w-auto min-w-48">
           <DropdownMenuRadioGroup
             aria-label={label}
@@ -436,10 +443,13 @@ function StartInputKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const on = useEditorState((state) => state.caretShown)
+  const label = t('toolbox.startInput')
+  const keys = [...toolCaps('startInput', useEditorKeys()), '·', 'Esc']
   return (
     <PaletteKey
-      label={t('toolbox.startInput')}
+      label={label}
       tool="startInput"
+      tip={`${label} (${keys.join(' ')})`}
       pressed={on}
       onClick={() => actions.dispatch({ type: 'noteInput' })}
     >
@@ -481,7 +491,7 @@ function ChordsKey() {
       label={t('mode.chord')}
       tool="chordInput"
       pressed={on}
-      onClick={() => actions.dispatch({ type: 'mode', mode: 'chord', toggles: true })}
+      onClick={() => actions.dispatch({ type: 'mode', mode: 'chord' })}
     >
       <StackedNotes />
     </PaletteKey>
@@ -491,14 +501,14 @@ function ChordsKey() {
 function InsertKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const on = useEditorState((state) => state.mode === 'insert')
+  const on = useEditorState((state) => state.insert)
   const scope = useEditorState((state) => state.insertScope)
   return (
     <CornerKey
       label={`${t('mode.insert')} (${t(`toolbox.insert.${scope}`)})`}
       tool="insert"
       pressed={on}
-      onTap={() => actions.dispatch({ type: 'mode', mode: 'insert', toggles: true })}
+      onTap={() => actions.dispatch({ type: 'insert' })}
       options={INSERT_SCOPES.map((each) => ({ key: each, label: t(`toolbox.insert.${each}`) }))}
       chosen={scope}
       onChoose={(each) => actions.dispatch({ type: 'insertScope', scope: each })}
@@ -521,7 +531,7 @@ function LockDurationKey() {
       label={t('mode.pitches')}
       tool="lockDuration"
       pressed={on}
-      onClick={() => actions.dispatch({ type: 'mode', mode: 'pitches', toggles: true })}
+      onClick={() => actions.dispatch({ type: 'mode', mode: 'pitches' })}
     >
       <Lock aria-hidden className="size-6" />
     </PaletteKey>
@@ -556,15 +566,12 @@ function CreateVoiceKey() {
   const { actions } = useScoreEditorContext()
   const [kind, setKind] = useState<VoiceTool>('voice')
   const piano = useEditorState((state) => isHandLayer(state.layer))
-  const later = useEditorState((state) => state.voice > 1)
-  const slashed = useEditorState((state) => state.slashInput)
   const run = (each: VoiceTool) =>
     actions.dispatch(each === 'next' ? { type: 'voice' } : { type: 'voice', create: each })
   return (
     <CornerKey
       label={t(`toolbox.voice.${kind}`)}
       tool={kind === 'voice' ? 'newVoice' : kind === 'slash' ? 'newSlashVoice' : 'nextVoice'}
-      pressed={piano && (kind === 'slash' ? slashed : later)}
       disabled={!piano}
       reason={t('reason.hand')}
       onTap={() => run(kind)}

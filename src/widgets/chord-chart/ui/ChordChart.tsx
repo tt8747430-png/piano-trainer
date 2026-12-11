@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { METHODS } from '@/entities/pattern'
-import { beatCells } from '@/features/practice'
+import { beatCells, writtenBarMarks } from '@/features/practice'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
@@ -72,6 +72,7 @@ export function ChordChart({
   const locale = useLocale()
   const grid = tap === 'go'
   const pickup = opensOnPickup(performance.bars, performance.meter)
+  const marks = useMemo(() => writtenBarMarks(performance), [performance])
   const screenRoom = useRowRoom()
   const room = rowBeats ?? screenRoom
   const sections = useMemo(() => {
@@ -147,10 +148,10 @@ export function ChordChart({
               {bars ? (
                 <span className="text-sm text-muted-foreground tabular-nums">
                   {bars.first === bars.last
-                    ? t('barOne', { n: printedBarNumber([], bars.first, pickup) })
+                    ? t('barOne', { n: printedBarNumber(marks, bars.first, pickup) })
                     : t('barsFromTo', {
-                        first: printedBarNumber([], bars.first, pickup),
-                        last: printedBarNumber([], bars.last, pickup),
+                        first: printedBarNumber(marks, bars.first, pickup),
+                        last: printedBarNumber(marks, bars.last, pickup),
                       })}
                 </span>
               ) : null}
@@ -187,7 +188,7 @@ export function ChordChart({
                     tap === 'print' ? (
                       <PrintedBar
                         key={written}
-                        number={shownBarNumber([], written, pickup)}
+                        number={shownBarNumber(marks, written, pickup)}
                         symbols={symbols}
                         cells={cells}
                         notes={notes}
@@ -198,7 +199,7 @@ export function ChordChart({
                         key={written}
                         tap={tap}
                         bar={written}
-                        number={shownBarNumber([], written, pickup)}
+                        number={shownBarNumber(marks, written, pickup)}
                         symbols={symbols}
                         cells={cells}
                         notes={notes}
@@ -222,7 +223,7 @@ export function ChordChart({
                   aria-hidden
                   className="w-5 shrink-0 pt-[5px] text-right text-xs text-muted-foreground tabular-nums sm:w-6.5"
                 >
-                  {first ? shownBarNumber([], first.written, pickup) : null}
+                  {first ? shownBarNumber(marks, first.written, pickup) : null}
                 </span>
                 {cellsRow}
               </div>

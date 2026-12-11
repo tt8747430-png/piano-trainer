@@ -5,7 +5,7 @@ import { useStaffNames, useStaffTitle } from '@/entities/piece'
 import { VOICE_IDS, VOICES } from '@/features/edit-piece'
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/practice'
 import { localText, useLocale } from '@/shared/i18n'
-import { singleStaff } from '@/shared/lib/notation'
+import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
 import {
   BackButton,
   GroupAction,
@@ -28,7 +28,7 @@ type Deleting = { readonly place: number; readonly name: string } | { readonly p
 export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined }) {
   const { t } = useTranslation(['editor', 'songs', 'player'])
   const locale = useLocale()
-  const { actions, store } = useScoreEditorContext()
+  const { actions } = useScoreEditorContext()
   const heads = useStaffHeads()
   const leadSheet = useEditorState((state) => state.draft.leadSheet)
   const names = useStaffNames(heads)
@@ -117,7 +117,7 @@ export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined
     if (order.every((at, i) => at === i)) return
     actions.dispatch({ type: 'orderStaves', order })
   }
-  const draft = store.getState().draft
+  const draft = useEditorState((state) => state.draft)
   const offered = NEW_INSTRUMENTS.flatMap((instrument) => {
     const more = instrumentCount(draft, instrument).more
     return more ? [{ key: instrument, label: instrumentName(instrument), more }] : []
@@ -154,7 +154,7 @@ export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined
     <StaffList
       label={t('scoreSettings.instruments')}
       rows={[...single, ...piano]}
-      onMove={(order) => reorder(order.map((key) => Number(key.slice('staff'.length))))}
+      onMove={(order) => reorder(order.filter(isSingleStaff).map(staffPlace))}
       onNew={offered.length > 0 ? () => setPicking(true) : undefined}
     />
   )

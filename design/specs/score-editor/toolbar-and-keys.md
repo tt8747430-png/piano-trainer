@@ -81,8 +81,10 @@ today, the change. "Flat" = Flat's desktop editor; "Dorico" = Dorico's Write mod
   `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.3 `togglePlayStopResume`). Dorico: Space start/stop, P play from selection
   (`SHORTCUTS_BY_MODE.md`, Global).
 - **Change.** In the editor Space = "Play from here" / "Stop" (`togglePlay`), listed in the shortcuts sheet as "Play
-  from here, or stop", shown in the button's tooltip ("Play from here (Space)"). `EditorKeyboard` passes
-  `spacePedal={false}`; while a take records Space still stops it (`STOPS_A_TAKE`, unchanged).
+  from here, or stop", shown in the button's tooltip ("Play from here (Space)"). In note input with Letter keys
+  Dorico's, Space advances the caret by the note value instead (Dorico's `NoteInput.MoveAdvance`, Step input), and
+  P plays; on the chord row and outside note input Space plays. `EditorKeyboard` passes `spacePedal={false}`; while a
+  take records Space still stops it (`STOPS_A_TAKE`).
 
 ### Open from research
 
@@ -101,39 +103,50 @@ Dorico's letter commands move to the modified keys below. The Player and practic
 ⇧⌥A–G the one above it, ⌃A–G (Ctrl+Alt off a Mac) the one below; on an empty staff the nearest to its middle line.
 T tie, S slur, R repeat, U scissors (⌥U at every grid point), I Insert on or off (Ins too), Q chord input on or off,
 L lock note durations on or off, K pitch before duration on or off, O force note durations on or off, ⇧N start note
-input, V next voice, ⇧V new voice, ⇧⌥V new slash voice, N and M cross to the staff above or below,
-P play from here or stop. ⇧ with a letter opens Dorico's popovers: ⇧A rehearsal mark, ⇧B bars, ⇧C clef, ⇧D dynamic,
+input, ⇧S stop the slur, F flip the chosen item while note input is off (Dorico's `Edit.FlipItem`; with the caret
+shown F is the pitch), V next voice, ⇧V new voice, ⇧⌥V new slash voice, N and M cross to the staff above or below,
+P play from here or stop, Z X zoom in and out on the laptop's page. ⇧ with a letter opens Dorico's popovers: ⇧A rehearsal mark, ⇧B bars, ⇧C clef, ⇧D dynamic,
 ⇧F fingering, ⇧G figured bass, ⇧H holds, ⇧I intervals, ⇧K key, ⇧L lyrics, ⇧M time, ⇧O ornaments, ⇧P playing
 techniques, ⇧Q chord symbol, ⇧R repeats, ⇧T tempo, ⇧X text; ⇧⌥X system text, ⌥I insert scope, ⇧⌥I lock the caret.
 
 **Letters with The piano.** Tie ⌥T, slur ⇧S, repeat ⇧⌥R, scissors ⇧U, Insert Ins, chord input ⌥Q, lock duration ⌥L,
 pitch before duration ⌥K, force durations ⌥O,
-next voice ⇧V, cross ⌘⇧↑ ⌘⇧↓, the tuplet popover ⇧;, marcato ⌥'; P has no key (Space plays), the pitch letters
-none (the piano writes).
+next voice ⇧V, cross ⌘⇧↑ ⌘⇧↓, the tuplet popover ⇧;, marcato ⌥'; P, ⇧S stop slur, : end tuplet, F alone to flip
+(⌥F flips) and Z X zoom have no key (Space plays, the piano's letters and Z X are its typing row), the pitch letters
+none (the piano writes). The piano's letters play whenever the editor holds the focus: with the keyboard folded, with Properties in the
+lower zone, and whatever "Computer keyboard plays" says (`use-piano-letters.ts`; the on-screen keyboard's own typing
+takes over while it is shown and typing).
 
 **The rest, Dorico's in both.** 2 to 9 the 64th to the breve; 1, Dorico's 128th, says "The 128th note can't be
 written yet": the tick grid's 5040 a quarter has no 128th. . dot, ⌥. one, two, three dots then none (the score
-holds three; Dorico's fourth is not here). , Rests on or off. ; the tuplet popover, ⇧2–⇧8 a tuplet at once. / grace
-note, slashed or not as the Grace notes tool is set, ⌥/ slashed. 0 = − natural, sharp, flat; ⌥= ⌥− respell; ⇧⌥=
-courtesy accidental. [ accent, ] staccato, ' marcato, { stressed, } staccatissimo, \ tenuto, | staccato-tenuto,
+holds three; Dorico's fourth is not here). , Rests on or off. ; the tuplet popover, ⇧2–⇧8 a tuplet at once, : ends
+it. / grace note, slashed or not as the Grace notes tool is set, ⌥/ slashed. 0 − = natural, flat, sharp, in Dorico's
+order (the Notes panel's keys the same); ⌥= ⌥− respell; ⇧⌥= courtesy accidental. [ accent, ] staccato, ' marcato, { stressed, } staccatissimo, \ tenuto, | staccato-tenuto,
 " unstressed. Return starts note input when the caret is hidden, else moves to the next line (⇧Return the line
-before). ⇧, ⇧. hairpins, ⇧⌥, messa di voce. ⌥[ ⌥] the rhythmic grid. The number
-pad as the top row (1–9, 0 = −, . and ⌥., / and ⌥/). ⌘D and Esc clear the selection.
+before); on a focused button Return and Space press it. ⇧, ⇧. hairpins, ⇧⌥, messa di voce, ? stops the growing
+hairpin. ⌥[ ⌥] the rhythmic grid. The number pad as the top row (1–9, 0 − =, . and ⌥., / and ⌥/). Esc stops note
+input (Dorico's `NoteInput.Exit`, the caret hides); with the caret hidden Esc clears the selection, as Dorico's second
+Esc; ⌘D clears it. A held key repeats only the pitches, the arrows' moves, Delete and Backspace, undo and redo, the
+scrub and Space's advance; a held toggle (I, Q, L, K, O, , , T, ., ⇧↑) acts once.
 
 **Arrows, Dorico's.** ← → the caret (⇧ extends, ⌘ by a bar); ⌥← ⌥→ move the chosen notes or mark by the grid;
-⇧⌥← ⇧⌥→ shorten or lengthen the chosen notes by the rhythmic grid. ↑ ↓ walk the chord's notes and marks, then the staff above or below; ⌘↑ ⌘↓ the staff
+⇧⌥← ⇧⌥→ shorten or lengthen the chosen notes by the rhythmic grid, ⌘⇧⌥← ⌘⇧⌥→ by the chosen note value (Dorico's
+`DurationShorten` / `DurationLengthen`). ↑ ↓ walk the chord's notes and marks, then the staff above or below; ⌘↑ ⌘↓ the staff
 above or below; ⇧↑ ⇧↓ the caret over both staves (Dorico's extended caret). ⌥↑ ⌥↓ a diatonic step, ⇧⌥↑ ⇧⌥↓ a
 semitone, ⌘⌥↑ ⌘⌥↓ an octave; on a chosen mark ⌥↑ ⌥↓ nudge it half a space, ⌘⌥↑ ⌘⌥↓ two.
 
-**The app's own, on keys Dorico leaves free.** Trill ⇧⌥T, pedal ⇧⌥P, flip ⌥F (Dorico's F is the pitch here, the caret
-always being on), equivalent chord ⇧⌥K, Roman numeral ⌘⇧K, move by ⇧⌥L, start and end repeat ⇧⌥[ ⇧⌥], scrub ⌘⌥[ ⌘⌥],
+**The app's own, on keys Dorico leaves free.** Trill ⇧⌥T, pedal ⇧⌥P, flip ⌥F whatever the caret (F alone is the pitch
+while it shows), equivalent chord ⇧⌥K, Roman numeral ⌘⇧K, move by ⇧⌥L, start and end repeat ⇧⌥[ ⇧⌥], scrub ⌘⌥[ ⌘⌥],
 the voice above or below ⌘⇧⌥↑ ↓, swap with the next note ⌘⌥← →, add a note a 2nd to an octave above ⌥2–⌥8 (⇧⌥ below),
 octave lines ⌘⇧8 ⌘⇧9, hide ⌘⇧H, reset position ⌘⇧P, the marks at the caret ⌥Tab ⇧⌥Tab (⌘⌥. ⌘⌥, off a Mac), bars
 ⌥Enter, ⌘⇧Enter, ⌘⌫, ⌘⌦, ⌘Enter. Search is ⌘K in the editor; / is the grace note.
 
-**Not built.** Dorico's O (force duration), K (pitch before duration), rest mode on , (here , writes one rest at
-the caret), stress { and unstress " (no such articulations), ⇧S stop slur, Return and ⇧N to start note input (the
-caret is always on), J the jump bar (Search is ⌘K), Z X zoom, H the hand tool.
+**Not built.** J the jump bar (Search is ⌘K). H the hand tool: the page view already pans by a drag on the paper and
+by the wheel, and a hand mode over the music needs the canvas to take it. ⇧↑ ⇧↓ extending a selection to the staff
+above or below and ⌘⇧↑ ⌘⇧↓ to the top or bottom staff: a selection holds one staff, so ⇧↑ ⇧↓ stay the caret over
+both staves in and out of note input. ⌥N ⌥M move to the staff above or below: no such edit (N and M cross). ⇧⌥. messa
+di voce down: the score has one messa di voce. Tab: it moves the focus, the app's rule; Dorico's Tab (the next item at
+the same position) is ⌥Tab here.
 
 ### Right-click menus (built 2026-12-09)
 

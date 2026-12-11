@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
-import { printedBarNumber } from '@/shared/lib/music'
+import { printedBarNumber, type BarMarks } from '@/shared/lib/music'
 import { GROUPED_LIST, HEADED_SECTION, OpensMark, ROW_CLASS, SectionHead } from '@/shared/ui'
 import type { SectionLessons } from '../model/section-lessons'
 import { SectionLink } from './SectionLink'
@@ -10,11 +10,13 @@ export function SectionRows({
   piece,
   headings,
   sections,
+  marks,
   pickup,
 }: {
   piece: Pick<Piece, 'id' | 'kind'>
   headings: readonly string[]
   sections: readonly (SectionLessons | null)[]
+  marks: readonly BarMarks[]
   pickup: boolean
 }) {
   const { t } = useTranslation('piece')
@@ -29,8 +31,8 @@ export function SectionRows({
             ? [
                 ...(each.rounds > 1 ? [t('learnSection.rounds', { n: each.rounds })] : []),
                 t('barsFromTo', {
-                  first: printedBarNumber([], each.bars.first, pickup),
-                  last: printedBarNumber([], each.bars.last, pickup),
+                  first: printedBarNumber(marks, each.bars.first, pickup),
+                  last: printedBarNumber(marks, each.bars.last, pickup),
                 }),
               ].join(' · ')
             : null

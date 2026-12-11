@@ -115,7 +115,7 @@ export function setMeter(draft: Draft, meter: Meter): Draft {
   )
 }
 
-export function setSectionMeter(draft: Draft, index: number, meter: Meter): Draft {
+function setSectionMeter(draft: Draft, index: number, meter: Meter): Draft {
   if (!draft.sections[index] || !sameKind(meter, draft.meter)) return draft
   const was = sectionMeter(draft, index)
   let running = true

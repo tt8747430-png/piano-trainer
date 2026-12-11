@@ -1,7 +1,7 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
 import type { Draft } from './draft'
 import { reduce } from './editor'
-import { initialEditor, type EditMode, type EditorAction, type EditorState } from './state'
+import { initialEditor, type EditorAction, type EditorState } from './state'
 
 export interface EditorStore extends StoreApi<EditorState> {
   dispatch(action: EditorAction): void
@@ -11,9 +11,9 @@ export interface EditorStore extends StoreApi<EditorState> {
 export function createEditorStore(
   draft: Draft,
   onChange: (draft: Draft) => void,
-  mode?: EditMode,
+  insert?: boolean,
 ): EditorStore {
-  const store = createStore<EditorState>()(() => initialEditor(draft, mode))
+  const store = createStore<EditorState>()(() => initialEditor(draft, insert))
   return {
     ...store,
     dispatch(action) {
@@ -24,7 +24,7 @@ export function createEditorStore(
       if (after.draft !== before.draft) onChange(after.draft)
     },
     replace(next) {
-      store.setState(initialEditor(next, store.getState().mode), true)
+      store.setState(initialEditor(next, store.getState().insert), true)
     },
   }
 }

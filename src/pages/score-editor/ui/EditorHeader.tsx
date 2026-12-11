@@ -5,20 +5,18 @@ import { Button } from '@/shared/ui/primitives/button'
 import { useScoreEditorContext } from '../model/editor-context'
 import { ACT, UndoKeys } from './EditActs'
 
-export function EditorLead() {
+export function CloseKey({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('common')
-  const { actions } = useScoreEditorContext()
   return (
-    <Button
-      variant="bar"
-      size="icon"
-      aria-label={t('close')}
-      title={t('close')}
-      onClick={actions.close}
-    >
+    <Button variant="bar" size="icon" aria-label={t('close')} title={t('close')} onClick={onClose}>
       <X aria-hidden />
     </Button>
   )
+}
+
+export function EditorLead() {
+  const { actions } = useScoreEditorContext()
+  return <CloseKey onClose={actions.close} />
 }
 
 export function EditorActions({ phone = false }: { phone?: boolean }) {

@@ -93,6 +93,7 @@ export function SheetOverlay({
           onChange={onLoopChange}
           firstBar={firstBar}
           lastPieceBar={performance.bars.length - 1}
+          bars={performance.bars}
           pickup={opensOnPickup(performance.bars, performance.meter)}
         />
       ) : null}

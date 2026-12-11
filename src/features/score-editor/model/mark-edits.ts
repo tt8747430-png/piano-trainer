@@ -405,7 +405,7 @@ export function stretchMark(
   }
 }
 
-export function flipTie(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
+function flipTie(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
   const notes = notesOf(draft, ref.layer)
   const held = holding(notes, ref)
   if (!held) return draft
@@ -438,7 +438,7 @@ export function tupletSided(draft: Draft, layer: NoteLayer, tick: Tick, side: Cu
   )
 }
 
-export function flipArticulations(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
+function flipArticulations(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
   if (!ON_THE_NOTE.some((each) => each === ref.kind)) return draft
   return withNotes(
     draft,
@@ -453,7 +453,7 @@ export function flipArticulations(draft: Draft, ref: MarkRef, side: CurveSide): 
   )
 }
 
-export function flipSlur(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
+function flipSlur(draft: Draft, ref: MarkRef, side: CurveSide): Draft {
   if (ref.kind !== 'slur') return draft
   return withNotes(
     draft,

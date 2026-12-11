@@ -12,6 +12,7 @@ import {
 import { pieceStepId } from '@/entities/step'
 import { FavouriteButton } from '@/features/manage-library'
 import { LearnedButton } from '@/features/mark-learned'
+import { writtenBarMarks } from '@/features/practice'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { useSettingsWindow } from '@/shared/lib'
 import { opensOnPickup } from '@/shared/lib/music'
@@ -42,10 +43,7 @@ export function PieceView({ piece }: { piece: Piece }) {
   const original =
     chart && !own && editsContent(account) && hasEditableOriginal(piece.id) ? chart : null
   const details = <SongDetails piece={piece} own={own} original={original} />
-  const writtenBars = performance.bars.reduce(
-    (most, bar, i) => Math.max(most, (bar.written ?? i) + 1),
-    0,
-  )
+  const marks = writtenBarMarks(performance)
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const settings = useSettingsWindow()
   return (
@@ -99,7 +97,7 @@ export function PieceView({ piece }: { piece: Piece }) {
               piece={piece}
               keyLink={(key) => <ScaleLink entry={piece}>{key}</ScaleLink>}
             />
-            <SongPlace piece={piece} bars={writtenBars} pickup={pickup} />
+            <SongPlace piece={piece} marks={marks} pickup={pickup} />
             <PieceAbout entry={piece} />
           </div>
         </section>
@@ -107,7 +105,13 @@ export function PieceView({ piece }: { piece: Piece }) {
           <PieceProgressions piece={piece} />
         </PieceChords>
         {sections.length > 0 ? (
-          <SectionRows piece={piece} headings={headings} sections={sections} pickup={pickup} />
+          <SectionRows
+            piece={piece}
+            headings={headings}
+            sections={sections}
+            marks={performance.bars}
+            pickup={pickup}
+          />
         ) : null}
         <div className="grid gap-6 xl:items-start xl:has-[>:nth-child(2)]:grid-cols-2">
           <YourPractice piece={piece} performance={performance} />

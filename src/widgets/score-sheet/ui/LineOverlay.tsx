@@ -20,7 +20,6 @@ import { useBarName } from '@/shared/i18n'
 import {
   printedBarNumber,
   keySignature,
-  shownBarNumber,
   printedChord,
   TICKS_PER_BEAT,
   type Barline,
@@ -1091,6 +1090,7 @@ export function LineOverlay({
       ) : null}
       {layout.measures.map((measure, index) => {
         const placed = line.bars[index]
+        const written = placed?.index ?? 0
         const chosenBy = placed ? choice(placed.start, { x: measure.x, y: -row }) : {}
         const chords = (placed?.bar.chords ?? []).map((chord) => printedChord(chord.chord))
         return (
@@ -1099,7 +1099,7 @@ export function LineOverlay({
             type="button"
             tabIndex={-1}
             aria-label={barName(
-              shownBarNumber([], placed?.index ?? 0, line.pickup),
+              line.pickup && written === 0 ? null : (line.numbers[written] ?? null),
               chords.join(' '),
             )}
             ref={(element) => {

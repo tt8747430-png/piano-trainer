@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useFoldKeys } from '@/features/live-keyboard'
 import { cn, useFullScreen, ZOOM_STOPS } from '@/shared/lib'
 import {
+  keysSaid,
   modifierCaps,
   tipWithKeys,
   useShortcuts,
@@ -17,19 +18,10 @@ import {
   DropdownMenuRadioGroup,
   DropdownMenuRadioItem,
   DropdownMenuSeparator,
+  DropdownMenuShortcut,
   DropdownMenuTrigger,
 } from '@/shared/ui/primitives/dropdown-menu'
-import {
-  AccidentalKeys,
-  DotKey,
-  RespellKey,
-  RestKey,
-  TieKey,
-  TupletKey,
-  ValueKeys,
-  VoiceKey,
-} from './NoteKeys'
-import { PaletteFormContext, PaletteTipSide } from './palette-form'
+import { NoteInputKeys } from './NoteInputKeys'
 import { ACT, EditActs, Sep } from './EditActs'
 
 export function EditorToolbar({
@@ -85,27 +77,7 @@ export function EditorToolbar({
       aria-label={t('palette.groups.notation')}
       className="flex h-14 min-w-0 shrink-0 items-center gap-2 overflow-x-auto px-6 shadow-[inset_0_-1px_0_var(--color-border)] scrollbar-none"
     >
-      {notes ? (
-        <PaletteFormContext value="toolbar">
-          <PaletteTipSide value="bottom">
-            <div
-              role="group"
-              aria-label={t('values.input')}
-              className="flex shrink-0 items-center rounded-card bg-muted p-0.5"
-            >
-              <RestKey />
-              <ValueKeys values={[1, 2, 4, 8, 16]} />
-              <DotKey />
-              <TieKey />
-              <TupletKey num={3} />
-              <Sep />
-              <VoiceKey />
-              <AccidentalKeys />
-              <RespellKey />
-            </div>
-          </PaletteTipSide>
-        </PaletteFormContext>
-      ) : null}
+      {notes ? <NoteInputKeys form="toolbar" /> : null}
       <span className="flex-1" />
       <EditActs />
       {zoom ? (
@@ -174,7 +146,7 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
       })}
       <DropdownMenu>
         <DropdownMenuTrigger
-          title={tipWithKeys(t('music:sheet.canvas.actual'), [mod, '0'], mac)}
+          title={t('music:sheet.canvas.zoomMenu')}
           className="relative h-11 min-w-14 shrink-0 cursor-pointer rounded-control px-1 text-sm font-semibold tabular-nums hover:bg-muted"
         >
           <span className="sr-only">{t('music:sheet.canvas.zoomMenu')} </span>
@@ -192,8 +164,9 @@ export function ZoomKeys({ zoom }: { zoom: CanvasZoom }) {
             ))}
           </DropdownMenuRadioGroup>
           <DropdownMenuSeparator />
-          <DropdownMenuItem onClick={zoom.actual}>
+          <DropdownMenuItem onClick={zoom.fitWidth}>
             {t('music:sheet.canvas.fitWidth')}
+            <DropdownMenuShortcut>{keysSaid([mod, '0'], mac)}</DropdownMenuShortcut>
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

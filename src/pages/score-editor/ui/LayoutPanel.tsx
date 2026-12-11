@@ -366,12 +366,13 @@ export function LayoutPanel() {
     />
   )
   const mm = (value: number) => t('layout.mm', { value: number(value) })
-  const spacing = (value: number) =>
+  const spacingEnd = (value: number) =>
     value <= NOTE_SPACING.min + 10
       ? t('layout.compact')
       : value >= NOTE_SPACING.max - 10
         ? t('layout.wide')
-        : number(value)
+        : null
+  const spacing = (value: number) => spacingEnd(value) ?? number(value)
   return (
     <div className="flex flex-col gap-3">
       <div className="flex flex-col">
@@ -487,9 +488,7 @@ export function LayoutPanel() {
         )}
         {fold(
           'measures',
-          layout.noteSpacing <= NOTE_SPACING.min + 10 || layout.noteSpacing >= NOTE_SPACING.max - 10
-            ? spacing(layout.noteSpacing)
-            : t('layout.normal'),
+          spacingEnd(layout.noteSpacing) ?? t('layout.normal'),
           <>
             <LayoutSlider
               label={t('layout.noteSpacing')}

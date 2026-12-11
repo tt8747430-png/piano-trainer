@@ -11,7 +11,6 @@ import {
   selectionSpan,
   type MarkChoice,
 } from '@/features/score-editor'
-import { ChevronDown } from 'lucide-react'
 import {
   DYNAMICS,
   TREMOLO_STROKES,
@@ -24,12 +23,11 @@ import {
   type Pedal,
   type SwingUnit,
 } from '@/shared/lib/music'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import { PaletteFormContext } from './palette-form'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useNotesChosen } from '../model/use-notes-chosen'
 import type { Tool } from '../model/shortcuts'
-import { KeyGrid, PaletteKey, SERIF_SIGN } from './palette-keys'
+import { KeyGrid, PaletteKey, PopoverKey, SERIF_SIGN } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import { Drawn } from './Drawn'
 
@@ -424,35 +422,23 @@ function SwingUnitKey({ unit }: { unit: SwingUnit }) {
   })
   const label = t(unit === 'eighths' ? 'words.swingEighths' : 'words.swingSixteenths')
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <PaletteKey label={label} pressed={on} span="wide">
-            <span aria-hidden className="flex items-center gap-0.5">
-              <SwingGlyph unit={unit} />
-              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
-            </span>
-          </PaletteKey>
-        }
-      />
-      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
-        <PaletteFormContext value="grid">
-          <KeyGrid label={label} fit>
-            {SWING_STRENGTHS.map((strength) => (
-              <MarkKey
-                key={strength}
-                mark={{ kind: 'swing', swing: swingMark(unit, strength) }}
-                label={t(`swing.${strength}`)}
-              >
-                <span aria-hidden className="text-xs font-semibold">
-                  {t(`swing.short.${strength}`)}
-                </span>
-              </MarkKey>
-            ))}
-          </KeyGrid>
-        </PaletteFormContext>
-      </PopoverContent>
-    </Popover>
+    <PopoverKey label={label} pressed={on} span="wide" face={<SwingGlyph unit={unit} />}>
+      <PaletteFormContext value="grid">
+        <KeyGrid label={label} fit>
+          {SWING_STRENGTHS.map((strength) => (
+            <MarkKey
+              key={strength}
+              mark={{ kind: 'swing', swing: swingMark(unit, strength) }}
+              label={t(`swing.${strength}`)}
+            >
+              <span aria-hidden className="text-xs font-semibold">
+                {t(`swing.short.${strength}`)}
+              </span>
+            </MarkKey>
+          ))}
+        </KeyGrid>
+      </PaletteFormContext>
+    </PopoverKey>
   )
 }
 

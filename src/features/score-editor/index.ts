@@ -51,7 +51,6 @@ export {
 export {
   SELECT_FILTERS,
   MARK_FILTERS,
-  EDIT_MODES,
   INSERT_SCOPES,
   type InsertScope,
   type BarEdit,

@@ -1,9 +1,10 @@
-import { useMemo } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import { keysRange } from '@/features/practice'
 import { notesAt, type EditorState } from '@/features/score-editor'
 import { LiveKeyboard, useFoldKeys } from '@/features/live-keyboard'
-import { cn } from '@/shared/lib'
+import { selectKeyboard, useSettings } from '@/entities/settings'
+import { cn, hasFinePointer } from '@/shared/lib'
 import { midi, rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useEditorKeys } from '../model/use-editor-keys'
@@ -41,7 +42,13 @@ export function EditorKeyboard({
   const selected = useMemo(() => new Set(here), [here])
   const { folded } = useFoldKeys()
   const { letters } = useEditorKeys()
-  if (folded || stepAside) return null
+  const { typing } = useSettings(selectKeyboard)
+  const shown = !folded && !stepAside
+  const typable = letters === 'piano'
+  const typesHere = shown && typable && typing && hasFinePointer()
+  const { keysType } = actions
+  useEffect(() => (typesHere ? keysType() : undefined), [typesHere, keysType])
+  if (!shown) return null
   return (
     <div
       data-area="keys"
@@ -63,7 +70,7 @@ export function EditorKeyboard({
         selected={selected}
         onKeyPress={actions.play}
         spacePedal={false}
-        typable={letters === 'piano'}
+        typable={typable}
         height={height}
       />
     </div>

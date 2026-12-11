@@ -96,6 +96,8 @@ export function usePlayerRecording(
     if (room === null || on) return
     recorder.recall(planOf(room, 0))
   }
-  useShortcuts('recall', [{ label: t('band.recall'), combo: RECALL_COMBO, run: recall }])
+  useShortcuts(t('shortcuts.recording'), [
+    { label: t('band.recall'), combo: RECALL_COMBO, run: recall },
+  ])
   return { on, onToggle: on ? recorder.stop : record, onRecall: recall }
 }

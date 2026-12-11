@@ -1,7 +1,7 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, swallowClick } from '@/shared/lib'
-import { printedBarNumber } from '@/shared/lib/music'
+import { printedBarNumber, type BarMarks } from '@/shared/lib/music'
 
 const STEPS: Readonly<Record<string, number>> = {
   ArrowLeft: -1,
@@ -13,6 +13,7 @@ const STEPS: Readonly<Record<string, number>> = {
 export function LoopGrip({
   end,
   bar,
+  bars,
   pickup,
   min,
   max,
@@ -24,6 +25,7 @@ export function LoopGrip({
 }: {
   end: 'start' | 'end'
   bar: number
+  bars: readonly BarMarks[]
   pickup: boolean
   min: number
   max: number
@@ -54,7 +56,7 @@ export function LoopGrip({
       aria-valuemax={pointerOnly ? undefined : max + 1}
       aria-valuenow={pointerOnly ? undefined : bar + 1}
       aria-valuetext={
-        pointerOnly ? undefined : t('sheet.bar', { n: printedBarNumber([], bar, pickup) })
+        pointerOnly ? undefined : t('sheet.bar', { n: printedBarNumber(bars, bar, pickup) })
       }
       data-grip={end}
       onKeyDown={(event) => {

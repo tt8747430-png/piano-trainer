@@ -79,6 +79,7 @@ const INITIAL: PiecesState = {
 }
 
 export const PIECES_STEPS = {
+  15: (saved: unknown) => saved,
   16: (saved: unknown) => saved,
   17: (saved: unknown) => saved,
   18: (saved: unknown) => saved,
@@ -329,7 +330,7 @@ function versionOf(id: string, saved: unknown, setAside: SetAside): PieceMusic |
   const music = musicOfSaved(saved)
   if (music) return music
   setAside({ versions: { [id]: saved } })
-  return isRecord(saved) ? musicOfSaved(mended(saved)) : null
+  return isRecord(saved) ? mendedMusic(saved) : null
 }
 
 function songOf(saved: unknown, setAside: SetAside): OwnSong | null {
@@ -362,6 +363,8 @@ function songOf(saved: unknown, setAside: SetAside): OwnSong | null {
   }
 }
 
+const lost = (saved: unknown, kept: number): boolean => !Array.isArray(saved) || saved.length > kept
+
 const same = <T>(read: T, held: T | undefined): T =>
   held !== undefined && JSON.stringify(held) === JSON.stringify(read) ? held : read
 
@@ -370,7 +373,10 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
   const versions: Record<PieceId, PieceMusic> = {}
   if (isRecord(saved.versions)) {
     for (const [id, value] of Object.entries(saved.versions)) {
-      if (isOwnSongId(id)) continue
+      if (isOwnSongId(id)) {
+        setAside({ versions: { [id]: value } })
+        continue
+      }
       const music = versionOf(id, value, setAside)
       if (music) versions[id] = same(music, current.versions[id])
     }
@@ -398,6 +404,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
   if (isRecord(saved.annotations)) {
     for (const [id, marks] of Object.entries(saved.annotations)) {
       const read = (Array.isArray(marks) ? marks : []).flatMap((mark) => annotationOf(mark) ?? [])
+      if (lost(marks, read.length)) setAside({ annotations: { [id]: marks } })
       if (read.length > 0) annotations[id] = read
     }
   }
@@ -405,6 +412,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
   if (isRecord(saved.recordingSync)) {
     for (const [id, ms] of Object.entries(saved.recordingSync)) {
       const kept = typeof ms === 'number' ? syncOf(ms) : 0
+      if (kept !== ms) setAside({ recordingSync: { [id]: ms } })
       if (kept !== 0) recordingSync[id] = kept
     }
   }
@@ -412,6 +420,8 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
   if (isRecord(saved.songVersions)) {
     for (const [id, value] of Object.entries(saved.songVersions)) {
       const read = songVersionsOf(value)
+      if (!read || lost(isRecord(value) ? (value.list ?? []) : [], read.list.length))
+        setAside({ songVersions: { [id]: value } })
       if (read) songVersions[id] = same(read, current.songVersions[id])
     }
   }
@@ -419,6 +429,8 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
   if (isRecord(saved.liveTempo)) {
     for (const [id, value] of Object.entries(saved.liveTempo)) {
       const read = liveTempoOf(value)
+      if (!read || lost(isRecord(value) ? value.beats : [], read.beats.length))
+        setAside({ liveTempo: { [id]: value } })
       if (read) liveTempo[id] = read
     }
   }
@@ -426,6 +438,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
   if (isRecord(saved.comments)) {
     for (const [id, value] of Object.entries(saved.comments)) {
       const read = Array.isArray(value) ? value.flatMap((each) => scoreCommentOf(each) ?? []) : []
+      if (lost(value, read.length)) setAside({ comments: { [id]: value } })
       if (read.length > 0) comments[id] = read
     }
   }

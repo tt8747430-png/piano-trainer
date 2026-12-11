@@ -147,7 +147,7 @@ export function PageCanvas({
     zoomBy((zoomStop(view.current.zoom / fitted, direction) * fitted) / view.current.zoom),
   )
   const toRatio = useLatestCallback((next: number) => zoomBy((next * fitted) / view.current.zoom))
-  const toActual = useLatestCallback(() => {
+  const toFitWidth = useLatestCallback(() => {
     moved.current = false
     fit()
   })
@@ -166,7 +166,7 @@ export function PageCanvas({
         repeat: true,
         run: () => (least ? undefined : zoomStep(-1)),
       },
-      { label: t('sheet.canvas.actual'), combo: { code: 'Digit0', mod: true }, run: toActual },
+      { label: t('sheet.canvas.fitWidth'), combo: { code: 'Digit0', mod: true }, run: toFitWidth },
     ],
     { scope: 'view' },
   )
@@ -177,10 +177,10 @@ export function PageCanvas({
       most,
       zoomIn: () => zoomStep(1),
       zoomOut: () => zoomStep(-1),
-      actual: toActual,
+      fitWidth: toFitWidth,
       to: toRatio,
     })
-  }, [host, ratio, least, most, zoomStep, toActual, toRatio])
+  }, [host, ratio, least, most, zoomStep, toFitWidth, toRatio])
   useEffect(() => (host ? () => host(null) : undefined), [host])
   useEffect(() => {
     const element = viewport.current

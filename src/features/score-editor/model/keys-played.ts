@@ -18,6 +18,19 @@ export function chordOfKeys(keys: readonly Midi[]): Chord | undefined {
   return undefined
 }
 
+export function keyWaiting(
+  state: EditorState,
+  key: Midi,
+  time: number,
+  together = STRUCK_TOGETHER_MS,
+): EditorState {
+  const gathering = state.waiting.length > 0 && time - state.waitingSince <= together
+  if (!gathering) return { ...state, waiting: [key], waitingSince: time, struck: null }
+  return state.waiting.includes(key)
+    ? state
+    : { ...state, waiting: [...state.waiting, key], struck: null }
+}
+
 export function keyPlayed(
   state: EditorState,
   key: Midi,
@@ -84,10 +97,9 @@ export function keyPlayed(
       struck: { at: result.at, time, keys: [key], layer, written: true },
     })
   }
-  const result =
-    state.mode === 'insert'
-      ? insertNotes(draft, layer, caret, [key], ticks, state.insertScope === 'global')
-      : writeNotes(draft, layer, caret, [key], ticks)
+  const result = state.insert
+    ? insertNotes(draft, layer, caret, [key], ticks, state.insertScope === 'global')
+    : writeNotes(draft, layer, caret, [key], ticks)
   return commit(state, withRatio(result.draft, layer, [caret], state.value), {
     caret: result.end,
     struck: { at: caret, time, keys: [key], layer, written: true },

@@ -1,4 +1,5 @@
 import type { BarRange } from '@/features/practice'
+import type { BarMarks } from '@/shared/lib/music'
 import { LoopGrip } from '@/shared/ui'
 import { barsBand, loopEnds, ScoreMark, type ScoreLayout } from '@/shared/ui/score'
 import { barUnderPoint } from '../model/line-under'
@@ -9,6 +10,7 @@ export function LoopBand({
   onChange,
   firstBar = 0,
   lastPieceBar,
+  bars,
   pickup,
 }: {
   layout: ScoreLayout
@@ -16,6 +18,7 @@ export function LoopBand({
   onChange: (loop: BarRange) => void
   firstBar?: number
   lastPieceBar: number
+  bars: readonly BarMarks[]
   pickup: boolean
 }) {
   const lastBar = firstBar + layout.measures.length - 1
@@ -34,6 +37,7 @@ export function LoopBand({
         <LoopGrip
           end="start"
           bar={loop.first}
+          bars={bars}
           pickup={pickup}
           min={0}
           max={loop.last}
@@ -46,6 +50,7 @@ export function LoopBand({
         <LoopGrip
           end="end"
           bar={loop.last}
+          bars={bars}
           pickup={pickup}
           min={loop.first}
           max={lastPieceBar}

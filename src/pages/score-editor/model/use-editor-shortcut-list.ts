@@ -1,5 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { modifierCaps, useShortcuts } from '@/shared/lib/shortcuts'
+import { modifierCaps, useShortcuts, type Shortcut } from '@/shared/lib/shortcuts'
+import type { CanvasZoom } from '@/shared/ui'
 import { toolCaps, type Tool } from './shortcuts'
 import { useEditorKeys } from './use-editor-keys'
 
@@ -7,8 +8,9 @@ export function useEditorShortcutList(run: {
   readonly tool: (tool: Tool) => void
   readonly play: () => void
   readonly replay: () => void
+  readonly zoom: CanvasZoom | null
 }): void {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'music'])
   const editorKeys = useEditorKeys()
   const { mac, letters } = editorKeys
   const dorico = letters === 'dorico'
@@ -16,15 +18,18 @@ export function useEditorShortcutList(run: {
   const keys = (...tools: Tool[]) =>
     tools.flatMap((tool, i) => {
       const each = toolCaps(tool, editorKeys)
-      return i === 0 ? each : each.slice(-1)
+      return i === 0 || each.length === 0 ? each : ['·', ...each]
     })
   const bound = (tool: Tool) => toolCaps(tool, editorKeys).length > 0
+  const row = (label: string, tool: Tool): Shortcut[] =>
+    bound(tool) ? [{ label, shown: keys(tool), run: () => run.tool(tool) }] : []
+  const { zoom } = run
   useShortcuts(t('shortcuts.group'), [
     { label: t('shortcuts.play'), shown: [t('shortcuts.space')], run: run.play },
+    ...(dorico ? [{ label: t('shortcuts.advance'), shown: [t('shortcuts.space')] }] : []),
     {
       label: t('shortcuts.replay'),
-      shown: [alt, t('shortcuts.space')],
-      combo: { key: ' ', alt: true },
+      combo: { code: 'Space', alt: true },
       run: run.replay,
     },
     { label: t('shortcuts.scrub'), shown: keys('scrubBack', 'scrubOn') },
@@ -66,7 +71,7 @@ export function useEditorShortcutList(run: {
       shown: keys('acciaccatura'),
       run: () => run.tool('acciaccatura'),
     },
-    { label: t('shortcuts.accidentals'), shown: keys('natural', 'sharp', 'flat') },
+    { label: t('shortcuts.accidentals'), shown: keys('natural', 'flat', 'sharp') },
     {
       label: t('shortcuts.respell'),
       shown: keys('respell', 'respellBelow'),
@@ -81,6 +86,7 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('scissorsEvery'),
     },
     { label: t('shortcuts.tuplet'), shown: [shift, '2', '–', '8'] },
+    ...row(t('shortcuts.endTuplet'), 'endTuplet'),
     {
       label: t('shortcuts.articulations'),
       shown: keys(
@@ -205,7 +211,10 @@ export function useEditorShortcutList(run: {
         ]
       : []),
     { label: t('shortcuts.slur'), shown: keys('slur'), run: () => run.tool('slur') },
+    ...row(t('shortcuts.stopSlur'), 'stopSlur'),
     { label: t('shortcuts.hairpins'), shown: keys('cresc', 'dim') },
+    { label: t('shortcuts.messa'), shown: keys('messa'), run: () => run.tool('messa') },
+    ...row(t('shortcuts.stopHairpin'), 'stopHairpin'),
     { label: t('shortcuts.octaveLines'), shown: keys('8va', '8vb') },
     { label: t('shortcuts.trill'), shown: keys('trill'), run: () => run.tool('trill') },
     { label: t('shortcuts.pedal'), shown: keys('pedal'), run: () => run.tool('pedal') },
@@ -233,8 +242,8 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.extendEnds'), shown: [shift, 'Home', 'End'] },
     { label: t('shortcuts.selectAll'), shown: [mod, 'A'] },
     { label: t('shortcuts.selectMore'), shown: [mod, shift, 'A'] },
-    { label: t('shortcuts.deselect'), shown: ['Esc'] },
-    { label: t('shortcuts.deselectOther'), shown: [mod, 'D'] },
+    { label: t('shortcuts.escape'), shown: ['Esc'] },
+    { label: t('shortcuts.deselect'), shown: [mod, 'D'] },
     { label: t('shortcuts.chordNote'), shown: ['↑', '↓'] },
     { label: t('shortcuts.staff'), shown: [mod, '↑', '↓'] },
     { label: t('shortcuts.voiceStep'), shown: [mod, alt, shift, '↑', '↓'] },
@@ -247,9 +256,14 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.intervalUp'), shown: [alt, '2–8'] },
     { label: t('shortcuts.intervalDown'), shown: [shift, alt, '2–8'] },
     { label: t('shortcuts.length'), shown: [alt, shift, '←', '→'] },
+    { label: t('shortcuts.lengthByValue'), shown: [mod, alt, shift, '←', '→'] },
     { label: t('shortcuts.markStep'), shown: [alt, '←', '→'] },
     { label: t('shortcuts.swap'), shown: [mod, alt, '←', '→'] },
-    { label: t('shortcuts.flip'), shown: keys('flip'), run: () => run.tool('flip') },
+    {
+      label: t('shortcuts.flip'),
+      shown: dorico ? ['F', '·', ...keys('flip')] : keys('flip'),
+      run: () => run.tool('flip'),
+    },
     { label: t('shortcuts.hide'), shown: keys('hide'), run: () => run.tool('hide') },
     { label: t('shortcuts.moveMark'), shown: [alt, '↑', '↓'] },
     { label: t('shortcuts.moveMarkFar'), shown: [mod, alt, '↑', '↓'] },
@@ -261,6 +275,7 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.copyTo'), shown: [alt, t('shortcuts.click')] },
     { label: t('shortcuts.addMark'), shown: [mod, t('shortcuts.click')] },
     { label: t('shortcuts.delete'), shown: ['Backspace'] },
+    { label: t('shortcuts.deleteForward'), shown: ['Delete'] },
     { label: t('shortcuts.chord'), shown: keys('chord'), run: () => run.tool('chord') },
     { label: t('shortcuts.lyrics'), shown: keys('lyrics'), run: () => run.tool('lyrics') },
     { label: t('shortcuts.fingering'), shown: keys('fingering'), run: () => run.tool('fingering') },
@@ -270,5 +285,21 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.redo'), shown: [shift, mod, 'Z'] },
     { label: t('shortcuts.redoOther'), shown: [mac ? '⌃' : mod, 'Y'] },
     { label: t('shortcuts.clip'), shown: [mod, 'C', 'X', 'V'] },
+    ...(dorico && zoom
+      ? [
+          {
+            label: t('music:sheet.canvas.zoomIn'),
+            combo: { code: 'KeyZ' },
+            repeat: true,
+            run: () => (zoom.most ? undefined : zoom.zoomIn()),
+          },
+          {
+            label: t('music:sheet.canvas.zoomOut'),
+            combo: { code: 'KeyX' },
+            repeat: true,
+            run: () => (zoom.least ? undefined : zoom.zoomOut()),
+          },
+        ]
+      : []),
   ])
 }

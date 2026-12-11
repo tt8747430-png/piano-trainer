@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { use, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   createComment,
@@ -21,7 +21,8 @@ import { barBeatOf } from '../model/caret-said'
 import { useCommentForm } from '../model/comment-form'
 import { useComments, useCurrentComment } from '../model/use-comments'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { PaletteKey } from './palette-keys'
+import { RecentTools } from './palette-form'
+import { KeyGrid, PaletteKey } from './palette-keys'
 
 function useWhere() {
   const { t } = useTranslation('editor')
@@ -47,6 +48,7 @@ export function CommentKeys() {
   const chosen = useCommentForm((state) => state.chosen)
   const where = useWhere()
   const ordered = commentsInOrder(comments)
+  const inRecent = use(RecentTools) !== null
   const remove = () => {
     if (!current) return
     deleteComments(store, meta.id, [current.id])
@@ -75,39 +77,45 @@ export function CommentKeys() {
   }
   return (
     <>
-      <PaletteKey span="wide" label={t('comments.create')} onClick={() => open({ kind: 'create' })}>
-        <KeyWord>{t('comments.create')}</KeyWord>
-      </PaletteKey>
-      {current && (
-        <>
-          <PaletteKey
-            span="wide"
-            label={t('comments.edit')}
-            onClick={() => open({ kind: 'edit', id: current.id })}
-          >
-            <KeyWord>{t('comments.edit')}</KeyWord>
-          </PaletteKey>
-          <PaletteKey
-            span="wide"
-            label={t('comments.reply')}
-            onClick={() => open({ kind: 'reply', id: current.id })}
-          >
-            <KeyWord>{t('comments.reply')}</KeyWord>
-          </PaletteKey>
-        </>
-      )}
-      {ordered.length > 0 && (
-        <PaletteKey span="wide" label={t('comments.export')} onClick={exportAll}>
-          <KeyWord>{t('comments.export')}</KeyWord>
+      <KeyGrid>
+        <PaletteKey
+          span="wide"
+          label={t('comments.create')}
+          onClick={() => open({ kind: 'create' })}
+        >
+          <KeyWord>{t('comments.create')}</KeyWord>
         </PaletteKey>
-      )}
-      {current && (
-        <PaletteKey span="wide" label={t('comments.delete')} onClick={remove}>
-          <KeyWord>{t('comments.delete')}</KeyWord>
-        </PaletteKey>
-      )}
-      {ordered.length > 0 && (
-        <ul aria-label={t('comments.list')} className="col-span-full flex flex-col gap-1">
+        {current && (
+          <>
+            <PaletteKey
+              span="wide"
+              label={t('comments.edit')}
+              onClick={() => open({ kind: 'edit', id: current.id })}
+            >
+              <KeyWord>{t('comments.edit')}</KeyWord>
+            </PaletteKey>
+            <PaletteKey
+              span="wide"
+              label={t('comments.reply')}
+              onClick={() => open({ kind: 'reply', id: current.id })}
+            >
+              <KeyWord>{t('comments.reply')}</KeyWord>
+            </PaletteKey>
+          </>
+        )}
+        {ordered.length > 0 && (
+          <PaletteKey span="wide" label={t('comments.export')} onClick={exportAll}>
+            <KeyWord>{t('comments.export')}</KeyWord>
+          </PaletteKey>
+        )}
+        {current && (
+          <PaletteKey span="wide" label={t('comments.delete')} onClick={remove}>
+            <KeyWord>{t('comments.delete')}</KeyWord>
+          </PaletteKey>
+        )}
+      </KeyGrid>
+      {!inRecent && ordered.length > 0 && (
+        <ul aria-label={t('comments.list')} className="flex flex-col gap-1">
           {ordered.map((comment) => (
             <li key={comment.id}>
               <button
@@ -133,7 +141,9 @@ export function CommentKeys() {
 
 export function CommentDialog() {
   const form = useCommentForm((state) => state.form)
-  return form ? <CommentLayer key={form.kind} /> : null
+  return form ? (
+    <CommentLayer key={form.kind === 'create' ? form.kind : `${form.kind}:${form.id}`} />
+  ) : null
 }
 
 function placeOf(state: Pick<EditorState, 'caret' | 'layer' | 'draft'>) {

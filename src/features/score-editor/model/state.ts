@@ -84,19 +84,9 @@ export interface Struck {
   readonly written: boolean
 }
 
-export type EditMode = 'replace' | 'insert' | 'chord' | 'pitches'
+export type EditMode = 'replace' | 'chord' | 'pitches'
 export const INSERT_SCOPES = ['voice', 'global'] as const
 export type InsertScope = (typeof INSERT_SCOPES)[number]
-
-export const EDIT_MODES = [
-  'replace',
-  'insert',
-  'chord',
-  'pitches',
-] as const satisfies readonly EditMode[]
-
-export const nextMode = (mode: EditMode): EditMode =>
-  EDIT_MODES[(EDIT_MODES.indexOf(mode) + 1) % EDIT_MODES.length] ?? 'replace'
 
 interface GrowingLine {
   readonly layer: NoteLayer
@@ -108,11 +98,13 @@ export interface EditorState extends Snapshot {
   readonly value: ChosenValue
   readonly grid: Tick
   readonly mode: EditMode
+  readonly insert: boolean
   readonly insertScope: InsertScope
   readonly caretShown: boolean
   readonly mouseInput: boolean
   readonly pitchFirst: boolean
-  readonly waiting: Midi | null
+  readonly waiting: readonly Midi[]
+  readonly waitingSince: number
   readonly restInput: boolean
   readonly forceInput: boolean
   readonly slashInput: boolean
@@ -178,7 +170,8 @@ export type EditorAction =
     }
   | { readonly type: 'text'; readonly text: string }
   | { readonly type: 'figures'; readonly text: string }
-  | { readonly type: 'mode'; readonly mode?: EditMode; readonly toggles?: true }
+  | { readonly type: 'mode'; readonly mode: Exclude<EditMode, 'replace'> }
+  | { readonly type: 'insert' }
   | { readonly type: 'insertScope'; readonly scope?: InsertScope }
   | { readonly type: 'noteInput'; readonly on?: boolean; readonly line?: -1 | 1 }
   | { readonly type: 'mouseInput' }
@@ -253,7 +246,7 @@ export type EditorAction =
     }
   | { readonly type: 'piano'; readonly hidden: boolean }
   | { readonly type: 'shift'; readonly semitones: number }
-  | { readonly type: 'respell' }
+  | { readonly type: 'respell'; readonly direction?: -1 | 1 }
   | { readonly type: 'renameChord' }
   | { readonly type: 'chordLook'; readonly look: ChordLook }
   | { readonly type: 'courtesy' }
@@ -453,22 +446,31 @@ export type EditorAction =
       readonly endText?: string
     }
   | { readonly type: 'layout'; readonly layout: PieceLayout; readonly joins?: boolean }
-  | { readonly type: 'lengthen'; readonly steps: number; readonly joins?: boolean }
+  | {
+      readonly type: 'lengthen'
+      readonly steps: number
+      readonly byValue?: true
+      readonly joins?: boolean
+    }
+  | { readonly type: 'advance' }
+  | { readonly type: 'endTuplet' }
   | { readonly type: 'undo' }
   | { readonly type: 'redo' }
 
-export const initialEditor = (draft: Draft, mode: EditMode = 'replace'): EditorState => ({
+export const initialEditor = (draft: Draft, insert = false): EditorState => ({
   draft,
   caret: 0,
   layer: topStaff(draft),
   value: { value: 4, dots: 0 },
   grid: DEFAULT_GRID,
-  mode,
+  mode: 'replace',
+  insert,
   insertScope: 'voice',
   caretShown: true,
   mouseInput: true,
   pitchFirst: false,
-  waiting: null,
+  waiting: [],
+  waitingSince: 0,
   restInput: false,
   forceInput: false,
   slashInput: false,

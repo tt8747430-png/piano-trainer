@@ -71,7 +71,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
             : offered.length - 1
           : (was + step + offered.length) % offered.length,
       )
-    } else if (key === 'Enter' && active !== null && offered[active]) {
+    } else if (!wizard && key === 'Enter' && active !== null && offered[active]) {
       choose(offered[active])
       setActive(null)
     } else if (key === ' ') go(shiftKey ? -1 : 1)
@@ -150,7 +150,10 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
         type="button"
         aria-pressed={wizard}
         onPointerDown={(event) => event.preventDefault()}
-        onClick={() => setWizard(!wizard)}
+        onClick={() => {
+          setActive(null)
+          setWizard(!wizard)
+        }}
         className="flex h-9 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-sm text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 hover:text-foreground aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
       >
         <WandSparkles aria-hidden className="size-4" />

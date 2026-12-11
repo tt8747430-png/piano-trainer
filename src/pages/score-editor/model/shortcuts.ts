@@ -2,7 +2,7 @@ import type { EditorLetters } from '@/entities/settings'
 import type { CaretMove, ChosenValue, EditorAction, Layer } from '@/features/score-editor'
 import { OCTAVE_DOWN, OCTAVE_UP, TYPING_START, typedKey } from '@/shared/lib'
 import { LETTERS, type Articulation, type Letter } from '@/shared/lib/music'
-import { modifierCaps, type KeyPress } from '@/shared/lib/shortcuts'
+import { matches, modHeld, modifierCaps, type KeyPress } from '@/shared/lib/shortcuts'
 import type { TupletCount } from '@/shared/lib/notation'
 import type { SheetField } from '@/widgets/score-sheet'
 
@@ -13,6 +13,8 @@ export type EditorShortcut =
   | { readonly type: 'scrub'; readonly direction: -1 | 1 }
   | { readonly type: 'play' }
   | { readonly type: 'noValue' }
+  | { readonly type: 'escape' }
+  | { readonly type: 'stop'; readonly what: 'slur' | 'hairpin' }
 
 export interface EditorKeys {
   readonly letters: EditorLetters
@@ -100,6 +102,13 @@ export const TOOL_SHORTCUTS = {
     does: { type: 'field', field: 'tuplet' },
     piano: { code: 'Semicolon', cap: ';', shift: true },
   },
+  endTuplet: {
+    code: 'Semicolon',
+    cap: ':',
+    shift: true,
+    does: { type: 'endTuplet' },
+    piano: null,
+  },
   grace: { code: 'Slash', cap: '/', does: { type: 'grace' } },
   acciaccatura: {
     code: 'Slash',
@@ -108,10 +117,10 @@ export const TOOL_SHORTCUTS = {
     does: { type: 'grace', kind: 'acciaccatura' },
   },
   natural: { code: 'Digit0', cap: '0', does: { type: 'accidental', accidental: 0 } },
-  sharp: { code: 'Equal', cap: '=', does: { type: 'accidental', accidental: 1 } },
   flat: { code: 'Minus', cap: '−', does: { type: 'accidental', accidental: -1 } },
+  sharp: { code: 'Equal', cap: '=', does: { type: 'accidental', accidental: 1 } },
   respell: { code: 'Equal', cap: '=', alt: true, does: { type: 'respell' } },
-  respellBelow: { code: 'Minus', cap: '−', alt: true, does: { type: 'respell' } },
+  respellBelow: { code: 'Minus', cap: '−', alt: true, does: { type: 'respell', direction: -1 } },
   courtesy: { code: 'Equal', cap: '=', alt: true, shift: true, does: { type: 'courtesy' } },
   accent: articulation('BracketLeft', '[', 'accent'),
   staccato: articulation('BracketRight', ']', 'staccato'),
@@ -144,6 +153,13 @@ export const TOOL_SHORTCUTS = {
     does: { type: 'line', line: 'slur' },
     piano: { code: 'KeyS', cap: 'S', shift: true },
   },
+  stopSlur: {
+    code: 'KeyS',
+    cap: 'S',
+    shift: true,
+    does: { type: 'stop', what: 'slur' },
+    piano: null,
+  },
   flip: { code: 'KeyF', cap: 'F', alt: true, does: { type: 'flip' } },
   hide: { code: 'KeyH', cap: 'H', shift: true, mod: true, does: { type: 'hide' } },
   resetPosition: {
@@ -162,6 +178,7 @@ export const TOOL_SHORTCUTS = {
     alt: true,
     does: { type: 'line', line: 'messa' },
   },
+  stopHairpin: { code: 'Slash', cap: '?', shift: true, does: { type: 'stop', what: 'hairpin' } },
   '8va': { code: 'Digit8', cap: '8', shift: true, mod: true, does: { type: 'line', line: '8va' } },
   '8vb': { code: 'Digit9', cap: '9', shift: true, mod: true, does: { type: 'line', line: '8vb' } },
   trill: {
@@ -236,19 +253,19 @@ export const TOOL_SHORTCUTS = {
   insert: {
     code: 'KeyI',
     cap: 'I',
-    does: { type: 'mode', mode: 'insert', toggles: true },
+    does: { type: 'insert' },
     piano: { code: 'Insert', cap: 'Insert' },
   },
   chordInput: {
     code: 'KeyQ',
     cap: 'Q',
-    does: { type: 'mode', mode: 'chord', toggles: true },
+    does: { type: 'mode', mode: 'chord' },
     piano: { code: 'KeyQ', cap: 'Q', alt: true },
   },
   lockDuration: {
     code: 'KeyL',
     cap: 'L',
-    does: { type: 'mode', mode: 'pitches', toggles: true },
+    does: { type: 'mode', mode: 'pitches' },
     piano: { code: 'KeyL', cap: 'L', alt: true },
   },
   forceInput: {
@@ -372,27 +389,20 @@ function comboOf(tool: ToolShortcut, letters: EditorLetters): ToolCombo | null {
   return playsThePiano(tool) ? null : tool
 }
 
-const pressed = (press: KeyPress, combo: ToolCombo): boolean =>
-  combo.code === press.code &&
-  (combo.shift === true) === press.shiftKey &&
-  (combo.alt === true) === press.altKey &&
-  (combo.mod === true) === (press.metaKey || press.ctrlKey)
+const platformCombo = (tool: ToolShortcut, { mac, letters }: EditorKeys): ToolCombo | null =>
+  !mac && tool.offMac ? tool.offMac : comboOf(tool, letters)
 
-function toolOf(press: KeyPress, letters: EditorLetters): ToolShortcut | undefined {
+function toolOf(press: KeyPress, keys: EditorKeys): ToolShortcut | undefined {
   return TOOLS.find((tool) => {
-    const combo = comboOf(tool, letters)
-    return (
-      (combo !== null && pressed(press, combo)) ||
-      (tool.offMac !== undefined && pressed(press, tool.offMac))
-    )
+    const combo = platformCombo(tool, keys)
+    return combo !== null && matches(press, combo, keys.mac)
   })
 }
 
-export function toolCaps(tool: Tool, { mac, letters }: EditorKeys): readonly string[] {
-  const shortcut: ToolShortcut = TOOL_SHORTCUTS[tool]
-  const combo = !mac && shortcut.offMac ? shortcut.offMac : comboOf(shortcut, letters)
+export function toolCaps(tool: Tool, keys: EditorKeys): readonly string[] {
+  const combo = platformCombo(TOOL_SHORTCUTS[tool], keys)
   if (combo === null) return []
-  const caps = modifierCaps(mac)
+  const caps = modifierCaps(keys.mac)
   return [
     ...(combo.mod ? [caps.mod] : []),
     ...(combo.alt ? [caps.alt] : []),
@@ -416,37 +426,54 @@ const KEYPAD: Readonly<Record<string, EditorShortcut>> = {
   NumpadSubtract: { type: 'accidental', accidental: -1 },
   NumpadDecimal: { type: 'dot' },
   NumpadDivide: { type: 'grace' },
-  Insert: { type: 'mode', mode: 'insert', toggles: true },
+  Insert: { type: 'insert' },
 }
 
 const KEYPAD_WITH_ALT: Readonly<Record<string, EditorShortcut>> = {
   NumpadDecimal: { type: 'cycleDots' },
   NumpadDivide: { type: 'grace', kind: 'acciaccatura' },
   NumpadEqual: { type: 'respell' },
-  NumpadSubtract: { type: 'respell' },
+  NumpadSubtract: { type: 'respell', direction: -1 },
 }
 
-function letterPitch(press: KeyPress, { letters, mac }: EditorKeys): EditorShortcut | null {
+export interface EditorAt {
+  readonly layer: Layer
+  readonly caretShown: boolean
+}
+
+function letterPitch(
+  press: KeyPress,
+  { caretShown }: EditorAt,
+  { letters, mac }: EditorKeys,
+): EditorShortcut | null {
   if (letters !== 'dorico') return null
   const letter = LETTERS.find((each: Letter) => press.code === `Key${each}`)
   if (letter === undefined) return null
   const { shiftKey: shift, altKey: alt, metaKey: meta, ctrlKey: ctrl } = press
-  if (!shift && !alt && !meta && !ctrl) return { type: 'pitch', letter, toward: 'near' }
+  if (!shift && !alt && !meta && !ctrl)
+    return !caretShown && letter === 'F'
+      ? { type: 'flip' }
+      : { type: 'pitch', letter, toward: 'near' }
   if (shift && alt && !meta && !ctrl) return { type: 'pitch', letter, toward: 'above' }
   const below = mac ? ctrl && !meta && !alt && !shift : ctrl && alt && !meta && !shift
   return below ? { type: 'pitch', letter, toward: 'below' } : null
 }
 
+const isInputMode = (shortcut: EditorShortcut): boolean =>
+  shortcut.type === 'mode' || shortcut.type === 'insert'
+
 const CLIP_EDITS = { KeyC: 'copy', KeyX: 'cut', KeyV: 'paste' } as const
 const isClipKey = (code: string): code is keyof typeof CLIP_EDITS => Object.hasOwn(CLIP_EDITS, code)
 
-export function shortcutOf(press: KeyPress, layer: Layer, keys: EditorKeys): EditorShortcut | null {
-  const pitch = letterPitch(press, keys)
-  if (pitch) return layer === 'chords' ? null : pitch
-  const mod = press.metaKey || press.ctrlKey
+export function shortcutOf(press: KeyPress, at: EditorAt, keys: EditorKeys): EditorShortcut | null {
+  const { layer } = at
+  const pitch = letterPitch(press, at, keys)
+  if (pitch) return layer === 'chords' && pitch.type === 'pitch' ? null : pitch
+  const mod = modHeld(press, keys.mac)
+  if (press.code === 'KeyY' && press.ctrlKey && !press.metaKey && !press.altKey && !press.shiftKey)
+    return { type: 'redo' }
   if (mod && !press.altKey) {
     if (press.code === 'KeyZ') return { type: press.shiftKey ? 'redo' : 'undo' }
-    if (press.code === 'KeyY' && press.ctrlKey) return { type: 'redo' }
     if (isClipKey(press.code)) return { type: 'clip', edit: CLIP_EDITS[press.code] }
     if (press.code === 'KeyA') return { type: press.shiftKey ? 'selectMore' : 'selectAll' }
     if (press.code === 'KeyG' && !press.shiftKey) return { type: 'goTo' }
@@ -458,10 +485,10 @@ export function shortcutOf(press: KeyPress, layer: Layer, keys: EditorKeys): Edi
   }
   if (!mod && !press.shiftKey) {
     const keypad = (press.altKey ? KEYPAD_WITH_ALT : KEYPAD)[press.code]
-    if (keypad) return keypad.type === 'mode' && layer === 'chords' ? null : keypad
+    if (keypad) return isInputMode(keypad) && layer === 'chords' ? null : keypad
   }
-  const tool = toolOf(press, keys.letters)
-  if (tool) return tool.does.type === 'mode' && layer === 'chords' ? null : tool.does
+  const tool = toolOf(press, keys)
+  if (tool) return isInputMode(tool.does) && layer === 'chords' ? null : tool.does
   const interval = /^Digit([2-8])$/.exec(press.code)?.[1]
   if (press.altKey && !mod && interval && layer !== 'chords')
     return { type: 'interval', steps: (Number(interval) - 1) * (press.shiftKey ? -1 : 1) }
@@ -477,7 +504,10 @@ export function shortcutOf(press: KeyPress, layer: Layer, keys: EditorKeys): Edi
       const direction = press.key === 'ArrowLeft' ? -1 : 1
       if (press.altKey) {
         if (layer === 'chords') return null
-        if (mod) return press.shiftKey ? null : { type: 'swap', direction }
+        if (mod)
+          return press.shiftKey
+            ? { type: 'lengthen', steps: direction, byValue: true }
+            : { type: 'swap', direction }
         return press.shiftKey
           ? { type: 'lengthen', steps: direction }
           : { type: 'markStep', direction }
@@ -508,7 +538,7 @@ export function shortcutOf(press: KeyPress, layer: Layer, keys: EditorKeys): Edi
     case 'Delete':
       return mod ? null : { type: 'delete' }
     case 'Escape':
-      return mod ? null : { type: 'deselect' }
+      return mod ? null : { type: 'escape' }
     case 'Enter':
       if (mod || press.altKey) return null
       return { type: 'noteInput', line: press.shiftKey ? -1 : 1 }

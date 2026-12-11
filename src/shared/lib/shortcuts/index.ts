@@ -2,6 +2,8 @@ export {
   comboKeys,
   keyHint,
   keysSaid,
+  matches,
+  modHeld,
   modifierCaps,
   tipWithKeys,
   type Combo,

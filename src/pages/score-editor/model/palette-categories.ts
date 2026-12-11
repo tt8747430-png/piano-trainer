@@ -47,6 +47,7 @@ const ANY_ROW: readonly PaletteCategory[] = [
   'key',
   'time',
   'repeats',
+  'comments',
   'text',
 ]
 
@@ -71,7 +72,6 @@ const ON_NOTES: readonly PaletteCategory[] = [
   'holds',
   'techniques',
   'lines',
-  'comments',
 ]
 
 type CategoryWait = 'onStaff' | 'chooseNote'

@@ -18,6 +18,7 @@ import {
   TICKS_PER_BEAT,
   writtenOctave,
   type BracketLine,
+  type OctaveLine,
   type Clef,
   type Jump,
   JUMP_TEXT,
@@ -51,6 +52,7 @@ import {
   respelledAccidentals,
   isSingleStaff,
   isUsualTuplet,
+  layerNumber,
   NOTE_VALUES,
   ticksOf,
   type Measure,
@@ -296,11 +298,14 @@ const BRACKET_XML: Readonly<
   'trill-line': { type: 'wavy', start: 'none', stop: 'none' },
 }
 
+const octaveSize = (line: OctaveLine): 8 | 15 | 22 =>
+  line.startsWith('22') ? 22 : line.startsWith('15') ? 15 : 8
+
 interface Open {
   readonly staff: StaffId
   slur: boolean
   hairpin: false | 'wedge' | 'dashes'
-  octave: false | 8 | 15 | 22
+  octave?: OctaveLine
   bracket?: BracketLine
   gliss?: boolean
   tremolo?: number
@@ -370,7 +375,7 @@ class PartWriter {
       (measure.staves[staff] ?? []).map((voice, v) => ({
         staff,
         voice,
-        number: s * 4 + (voice.voice ?? v + 1),
+        number: s * 4 + layerNumber(voice, v),
         first: v === 0,
       })),
     )
@@ -577,7 +582,7 @@ class PartWriter {
         out.push(
           direction(
             undefined,
-            tag('octave-shift', { type: 'stop', size: open.octave }),
+            tag('octave-shift', { type: 'stop', size: octaveSize(open.octave) }),
             staffXml(number),
           ),
         )
@@ -590,7 +595,7 @@ class PartWriter {
             staffXml(number),
           ),
         )
-      open.octave = false
+      open.octave = undefined
       open.hairpin = false
       open.bracket = undefined
     }
@@ -857,7 +862,7 @@ class PartWriter {
   }
 
   private openOf(staff: StaffId, voice: number): Open {
-    const open = this.open.get(voice) ?? { staff, slur: false, hairpin: false, octave: false }
+    const open = this.open.get(voice) ?? { staff, slur: false, hairpin: false }
     this.open.set(voice, open)
     return open
   }
@@ -866,16 +871,15 @@ class PartWriter {
     const number = this.staffNumber(open.staff)
     const out: string[] = []
     const below = 'below'
-    const size = marks?.octave?.startsWith('22') ? 22 : marks?.octave?.startsWith('15') ? 15 : 8
-    if (open.octave && (marks?.octave === undefined || size !== open.octave)) {
+    if (open.octave && marks?.octave !== open.octave) {
       out.push(
         direction(
           undefined,
-          tag('octave-shift', { type: 'stop', size: open.octave }),
+          tag('octave-shift', { type: 'stop', size: octaveSize(open.octave) }),
           staffXml(number),
         ),
       )
-      open.octave = false
+      open.octave = undefined
     }
     if (open.bracket && marks?.bracket !== open.bracket) {
       out.push(
@@ -907,11 +911,11 @@ class PartWriter {
       out.push(
         direction(
           up ? 'above' : 'below',
-          tag('octave-shift', { type: up ? 'down' : 'up', size }),
+          tag('octave-shift', { type: up ? 'down' : 'up', size: octaveSize(marks.octave) }),
           staffXml(number),
         ),
       )
-      open.octave = size
+      open.octave = marks.octave
     }
     if (!marks) return out
     const shown = (kind: string) => {

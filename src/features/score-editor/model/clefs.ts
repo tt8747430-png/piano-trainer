@@ -10,7 +10,7 @@ export function clefAt(draft: Draft, index: number, layer: NoteLayer): Clef {
   return (clefsInForce(bars)[index] ?? HOME_CLEF)[layer]
 }
 
-export function setClef(draft: Draft, index: number, hand: Hand, clef: Clef): Draft {
+function setClef(draft: Draft, index: number, hand: Hand, clef: Clef): Draft {
   const bars = barsOf(draft).map(({ bar }) => bar)
   const before = index > 0 ? (clefsInForce(bars)[index - 1] ?? HOME_CLEF) : HOME_CLEF
   return withBar(draft, index, ({ clefs, ...bar }) => {

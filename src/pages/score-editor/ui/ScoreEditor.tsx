@@ -112,11 +112,6 @@ function EditorScreen({
   const { t } = useTranslation(['player', 'editor'])
   const editor = useScoreEditorContext()
   useCommentShortcuts()
-  useEditorShortcutList({
-    tool: editor.actions.runTool,
-    play: editor.actions.togglePlay,
-    replay: editor.actions.replay,
-  })
   useAnswerRecord()
   useStavesFollowDraft()
   const laptop = useMediaQuery(LAPTOP)
@@ -135,6 +130,12 @@ function EditorScreen({
   const [exporting, setExporting] = useState(false)
   const [printing, setPrinting] = useState(false)
   const [zoom, setZoom] = useState<CanvasZoom | null>(null)
+  useEditorShortcutList({
+    tool: editor.actions.runTool,
+    play: editor.actions.togglePlay,
+    replay: editor.actions.replay,
+    zoom,
+  })
   const panel = usePalettePanel()
   const idle = editor.takes.stage === 'idle'
   const settings = useSettingsStoreApi()

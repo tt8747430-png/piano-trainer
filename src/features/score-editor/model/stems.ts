@@ -221,36 +221,34 @@ export function beamedAs(state: EditorState, beam: BeamMark): boolean {
   return notes.length > 0 && notes.every((n) => n.marks?.beam === beam)
 }
 
-export const NOTE_FLAGS = [
-  'cue',
-  'laissezVibrer',
-  'forced',
-  'uncautioned',
-  'mute',
-  'noStem',
-  'noHead',
-  'noAccid',
-  'slurDashed',
-  'tieDashed',
-  'niente',
-  'fingerCautionary',
-  'tempoApprox',
-  'hairpinWords',
-  'tupletNoNumber',
-  'dynamicEditorial',
-  'tupletNoBracket',
-  'pocoAPoco',
-  'tempoTextOnly',
-  'trillUpper',
-  'featherAccel',
-  'featherRit',
-] as const
+export type NoteFlag =
+  | 'cue'
+  | 'laissezVibrer'
+  | 'forced'
+  | 'uncautioned'
+  | 'mute'
+  | 'noStem'
+  | 'noHead'
+  | 'noAccid'
+  | 'slurDashed'
+  | 'tieDashed'
+  | 'niente'
+  | 'fingerCautionary'
+  | 'tempoApprox'
+  | 'hairpinWords'
+  | 'tupletNoNumber'
+  | 'dynamicEditorial'
+  | 'tupletNoBracket'
+  | 'pocoAPoco'
+  | 'tempoTextOnly'
+  | 'trillUpper'
+  | 'featherAccel'
+  | 'featherRit'
 
 const OTHER_FEATHER: Partial<Record<NoteFlag, NoteFlag>> = {
   featherAccel: 'featherRit',
   featherRit: 'featherAccel',
 }
-export type NoteFlag = (typeof NOTE_FLAGS)[number]
 
 export function flagNotes(draft: Draft, layer: NoteLayer, where: Where, flag: NoteFlag): Draft {
   const notes = notesOf(draft, layer)

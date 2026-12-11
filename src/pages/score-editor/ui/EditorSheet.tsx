@@ -202,78 +202,80 @@ export function EditorSheet({
   )
   const onSpace = useCallback(
     (staffSpace: number, joins: boolean) =>
-      dispatch({ type: 'layout', layout: { ...draft.layout, staffSpace }, joins }),
-    [dispatch, draft.layout],
+      dispatch({ type: 'layout', layout: { ...store.getState().draft.layout, staffSpace }, joins }),
+    [dispatch, store],
   )
   const onChordMove = useCallback(
     (from: Tick, to: Tick, joins: boolean) => {
-      if (!joins && !movedChord(draft, from, to)) return false
+      if (!joins && !movedChord(store.getState().draft, from, to)) return false
       dispatch({ type: 'moveChord', from, to, joins })
       return true
     },
-    [dispatch, draft],
+    [dispatch, store],
   )
   const canChordPlace = useCallback(
-    (from: Tick, to: Tick) => movesChordAlone(draft, from, to),
-    [draft],
+    (from: Tick, to: Tick) => movesChordAlone(store.getState().draft, from, to),
+    [store],
   )
   const onChordPlace = useCallback(
     (from: Tick, to: Tick, x: number, y: number, joins: boolean) => {
-      if (to !== from && !movesChordAlone(draft, from, to)) return false
+      const current = store.getState().draft
+      if (to !== from && !movesChordAlone(current, from, to)) return false
       if (to !== from) dispatch({ type: 'moveChord', from, to, joins })
-      const cleared = shiftedLayout(draft.layout ?? {}, chordKey(from), 0, 0)
+      const cleared = shiftedLayout(current.layout ?? {}, chordKey(from), 0, 0)
       dispatch({ type: 'layout', layout: shiftedLayout(cleared, chordKey(to), x, y), joins: true })
       return true
     },
-    [dispatch, draft],
+    [dispatch, store],
   )
   const onSyllableMove = useCallback(
     (verse: number, from: Tick, to: Tick, joins: boolean) => {
-      if (!joins && !movedSyllable(draft, verse, from, to)) return false
+      if (!joins && !movedSyllable(store.getState().draft, verse, from, to)) return false
       dispatch({ type: 'moveSyllable', verse, from, to, joins })
       return true
     },
-    [dispatch, draft],
+    [dispatch, store],
   )
   const onSectionMove = useCallback(
     (section: number, to: number, joins: boolean) => {
-      if (!joins && moveSection(draft, section, to) === draft) return false
+      const current = store.getState().draft
+      if (!joins && moveSection(current, section, to) === current) return false
       dispatch({ type: 'moveSection', section, to, joins })
       return true
     },
-    [dispatch, draft],
+    [dispatch, store],
   )
   const onLabelShift = useCallback(
     (key: string, x: number, y: number, joins: boolean) => {
-      const layout = draft.layout ?? {}
+      const layout = store.getState().draft.layout ?? {}
       const next = shiftedLayout(layout, key, x, y)
       if (!joins && JSON.stringify(next) === JSON.stringify(layout)) return false
       dispatch({ type: 'layout', layout: next, joins })
       return true
     },
-    [dispatch, draft],
+    [dispatch, store],
   )
   const onClefMove = useCallback(
     (staff: StaffId, from: number, to: number, joins: boolean) => {
       const hand = staffLayer(staff)
       if (!isHandLayer(hand)) return false
-      if (!joins && !movedClef(draft, hand, from, to)) return false
+      if (!joins && !movedClef(store.getState().draft, hand, from, to)) return false
       dispatch({ type: 'moveClef', hand, from, to, joins })
       return true
     },
-    [dispatch, draft],
+    [dispatch, store],
   )
   const onEndingStretch = useCallback(
     (bar: number, to: number, joins: boolean) => {
-      if (!joins && !stretchedEnding(draft, bar, to)) return false
+      if (!joins && !stretchedEnding(store.getState().draft, bar, to)) return false
       dispatch({ type: 'stretchEnding', bar, to, joins })
       return true
     },
-    [dispatch, draft],
+    [dispatch, store],
   )
   const onBeam = useCallback(
     (to: NoteLayer, from: Tick, last: Tick | null) => {
-      if (last !== null && !notesOf(draft, to).some((n) => n.startTick === last)) {
+      if (last !== null && !notesOf(store.getState().draft, to).some((n) => n.startTick === last)) {
         say(t('beamTiedHalf'))
         return
       }
@@ -281,11 +283,13 @@ export function EditorSheet({
       if (last !== null) dispatch({ type: 'place', tick: last, layer: to, extend: true })
       dispatch({ type: 'beam', beam: last === null ? 'break' : 'join' })
     },
-    [dispatch, draft, t],
+    [dispatch, store, t],
   )
   const onAccidOff = useCallback(
     (layer: NoteLayer, at: Tick, key: Midi) => {
-      const held = notesOf(draft, layer).find((n) => n.startTick === at && n.midi === key)
+      const held = notesOf(store.getState().draft, layer).find(
+        (n) => n.startTick === at && n.midi === key,
+      )
       if (!held) return
       dispatch({ type: 'place', tick: at, layer, key, extend: false })
       dispatch(
@@ -294,7 +298,7 @@ export function EditorSheet({
           : { type: 'accidental', accidental: held.spelled.accidental },
       )
     },
-    [dispatch, draft],
+    [dispatch, store],
   )
   const onArc = useCallback(
     (to: NoteLayer, from: Tick, last: Tick, tie: boolean) => {
@@ -335,13 +339,13 @@ export function EditorSheet({
         tick: first,
         end,
         by:
-          offsetOf(draft, {
+          offsetOf(store.getState().draft, {
             layer: to,
             tick: first,
             kind: end === 'start' ? 'beamHead' : 'beamTail',
           }) + by,
       }),
-    [dispatch, draft],
+    [dispatch, store],
   )
   const onCross = useCallback(
     (to: 'upper' | 'lower', joins: boolean) => dispatch({ type: 'cross', to, joins }),
@@ -385,7 +389,8 @@ export function EditorSheet({
         dispatch({ type: 'chooseMark', mark: chosen, more }),
       onMove: (from: MarkRef, to: Tick, layer: NoteLayer, joins: boolean) => {
         if (!mark) return false
-        if (!joins && moveMark(draft, from, to, layer) === draft) return false
+        const current = store.getState().draft
+        if (!joins && moveMark(current, from, to, layer) === current) return false
         dispatch({
           type: 'moveMark',
           from: from.tick,
@@ -395,8 +400,12 @@ export function EditorSheet({
         })
         return true
       },
-      placeOf: (ref: MarkRef) =>
-        nudgeable(ref) ? { along: markShiftOf(draft, ref), by: offsetOf(draft, ref) } : null,
+      placeOf: (ref: MarkRef) => {
+        const current = store.getState().draft
+        return nudgeable(ref)
+          ? { along: markShiftOf(current, ref), by: offsetOf(current, ref) }
+          : null
+      },
       onPlace: (along: number, by: number, joins: boolean) => {
         if (!mark) return false
         dispatch({ type: 'placeMark', along, by, joins })
@@ -414,10 +423,11 @@ export function EditorSheet({
       },
       slurEndOf: (end: MarkEnd) => {
         if (!mark) return 0
+        const current = store.getState().draft
         if (!mark.kind.startsWith('tie'))
-          return offsetOf(draft, { ...mark, kind: end === 'start' ? 'slurHead' : 'slurTail' })
-        const key = tieEndKey(draft, mark, end)
-        return key ? offsetOf(draft, key) : 0
+          return offsetOf(current, { ...mark, kind: end === 'start' ? 'slurHead' : 'slurTail' })
+        const key = tieEndKey(current, mark, end)
+        return key ? offsetOf(current, key) : 0
       },
       onSlurEnd: (end: MarkEnd, by: number, joins: boolean) => {
         if (!mark) return false
@@ -426,13 +436,14 @@ export function EditorSheet({
       },
       onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => {
         if (!mark) return false
-        if (!joins && stretchMark(draft, { ...mark, tick: from }, end, to).draft === draft)
+        const current = store.getState().draft
+        if (!joins && stretchMark(current, { ...mark, tick: from }, end, to).draft === current)
           return false
         dispatch({ type: 'stretchMark', from, end, to, joins })
         return true
       },
     }),
-    [mark, moreMarks, dispatch, draft],
+    [mark, moreMarks, dispatch, store],
   )
   const comments = useComments()
   const chosenComment = useCommentForm((state) => state.chosen)

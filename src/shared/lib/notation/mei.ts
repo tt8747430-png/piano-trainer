@@ -41,6 +41,8 @@ import {
   unitNote,
   qualifiedDynamic,
   type PedalLevel,
+  writtenOctave,
+  writtenShift,
 } from '@/shared/lib/music'
 import {
   clefIn,
@@ -49,6 +51,7 @@ import {
   type Measure,
   type Score,
   type ScoreEvent,
+  type ScoreVoice,
   type SingleStaff,
   type StaffId,
 } from './types'
@@ -59,12 +62,15 @@ import { escapeXml } from './escape'
 import {
   barMarkId,
   chordId,
+  featherBeamId,
   graceId,
   layerNumber,
+  liftBeamId,
   markId,
   noteId,
   pedalId,
   restId,
+  tupletId,
   verseId,
   type BarMarkKind,
 } from './ids'
@@ -418,8 +424,6 @@ function courtesy(score: Score, last: Measure, next: NextLine, staves: readonly 
   return `<pb/>${def}<measure xml:id="m-next" n="${score.measures.length + 1}">${empty}</measure>`
 }
 
-const octaveOf = (midi: number, accidental: Accidental) => Math.floor((midi - accidental) / 12) - 1
-
 const styled = (text: string, marks: NoteMarks): string => {
   const weight = marks.textBold ? ' fontweight="bold"' : ''
   const style = marks.textItalic ? ' fontstyle="italic"' : ''
@@ -439,6 +443,11 @@ interface Layer {
   readonly staff: StaffId
   readonly key: string
   readonly n: number
+}
+
+const layerOf = (staff: StaffId, voice: ScoreVoice, index: number): Layer => {
+  const n = layerNumber(voice, index)
+  return { staff, key: `${staff} ${n}`, n }
 }
 
 interface Opened {
@@ -559,7 +568,7 @@ function beamOpen(
   events: readonly ScoreEvent[],
   beams: readonly (readonly number[])[],
   index: number,
-  layer: string,
+  layer: Layer,
 ): string {
   const group = beams.find((each) => each[0] === index) ?? []
   const marked = group
@@ -568,15 +577,16 @@ function beamOpen(
       (event) => event?.kind === 'notes' && (event.marks?.featherAccel || event.marks?.featherRit),
     )
   const first = events[index]
+  const tick = first?.tick ?? 0
   const lift = first?.kind === 'notes' ? first.marks?.offsets : undefined
   const head = lift?.beamHead ?? 0
   const tail = lift?.beamTail ?? 0
   if (marked?.kind !== 'notes')
     return head || tail
-      ? `<beam xml:id="lift-${head}_${tail}-${layer.replace(' ', '-')}-${first?.tick ?? 0}">`
+      ? `<beam xml:id="${liftBeamId(layer.staff, tick, layer.n, head, tail)}">`
       : '<beam>'
   const form = marked.marks?.featherAccel ? 'acc' : 'rit'
-  return `<beam xml:id="feather-${form}-${layer.replace(' ', '-')}-${events[index]?.tick ?? 0}" form="${form}">`
+  return `<beam xml:id="${featherBeamId(layer.staff, tick, layer.n, form)}" form="${form}">`
 }
 
 const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/
@@ -640,7 +650,7 @@ class Writer {
       }
       const layers = (measure.staves[staff] ?? []).map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
-        const layer = { staff, key: `${staff} ${v}`, n: layerNumber(voice, v) }
+        const layer = layerOf(staff, voice, v)
         const events = this.layer(voice.events, measure, layer, stem, controls)
         return `${layerOpen(layer.n)}${v === 0 ? clef : ''}${events}</layer>`
       })
@@ -724,7 +734,7 @@ class Writer {
       if (!voices || voices.length === 0) continue
       const layers = voices.map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
-        const layer = { staff, key: `${staff} ${v}`, n: layerNumber(voice, v) }
+        const layer = layerOf(staff, voice, v)
         return `${layerOpen(layer.n)}${this.layer(voice.events, measure, layer, stem, own)}</layer>`
       })
       written.set(staff, `<oStaff n="${this.number(staff)}">${prefixed(layers.join(''))}</oStaff>`)
@@ -795,9 +805,9 @@ class Writer {
         const placed = side ? ` bracket.place="${side}" num.place="${side}"` : ''
         return [
           opens(tuplets, index) && tuplet
-            ? `<tuplet xml:id="tu-${layer.key.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style, tupletMarks, isUsualTuplet(tuplet, this.score.meter))}${placed}>`
+            ? `<tuplet xml:id="${tupletId(layer.staff, event.tick, layer.n, tuplet.num)}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style, tupletMarks, isUsualTuplet(tuplet, this.score.meter))}${placed}>`
             : '',
-          opens(beams, index) ? beamOpen(events, beams, index, layer.key) : '',
+          opens(beams, index) ? beamOpen(events, beams, index, layer) : '',
           paired.has(index) ? `<fTrem unitdur="${paired.get(index)?.unit}">` : '',
           written,
           paired.has(index - 1) ? '</fTrem>' : '',
@@ -921,10 +931,7 @@ class Writer {
     const graces = (marks?.grace ?? [])
       .map(
         (grace, i) =>
-          `<note xml:id="${graceId(staff, event.tick, inLayer, i)}" grace="${grace.appoggiatura ? 'acc' : 'unacc'}" dur="8"${grace.appoggiatura ? '' : ' stem.mod="1slash"'} pname="${grace.spelled.letter.toLowerCase()}" oct="${octaveOf(
-            grace.midi,
-            grace.spelled.accidental,
-          )}"${grace.spelled.accidental !== 0 ? ` accid="${ACCID[grace.spelled.accidental]}"` : ''}/>`,
+          `<note xml:id="${graceId(staff, event.tick, inLayer, i)}" grace="${grace.appoggiatura ? 'acc' : 'unacc'}" dur="8"${grace.appoggiatura ? '' : ' stem.mod="1slash"'} pname="${grace.spelled.letter.toLowerCase()}" oct="${writtenOctave(grace.midi, grace.spelled) + writtenShift(marks) / 12}"${grace.spelled.accidental !== 0 ? ` accid="${ACCID[grace.spelled.accidental]}"` : ''}/>`,
       )
       .join('')
     return (

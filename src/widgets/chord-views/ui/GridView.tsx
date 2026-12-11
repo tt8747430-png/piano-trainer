@@ -2,7 +2,7 @@ import type { ScoreHeader } from '@/entities/piece'
 import { useGridBars } from '@/entities/settings'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { writtenBarOf, type BarRange, type PlayedBeat } from '@/features/practice'
+import { writtenBarMarks, writtenBarOf, type BarRange, type PlayedBeat } from '@/features/practice'
 import { barUnder, useElementSize, useScrollMotion } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, type Tick } from '@/shared/lib/music'
@@ -107,6 +107,7 @@ function GridLoopGrips({
     setPlaces(gripPlaces(frame.current, first, last))
   }, [first, last, width])
   const bars = performance.bars.length
+  const marks = writtenBarMarks(performance)
   return (
     <div ref={frame} className="pointer-events-none absolute inset-0 *:pointer-events-auto">
       {places ? (
@@ -114,6 +115,7 @@ function GridLoopGrips({
           <LoopGrip
             end="start"
             bar={first}
+            bars={marks}
             pickup={opensOnPickup(performance.bars, performance.meter)}
             min={0}
             max={last}
@@ -127,6 +129,7 @@ function GridLoopGrips({
           <LoopGrip
             end="end"
             bar={last}
+            bars={marks}
             pickup={opensOnPickup(performance.bars, performance.meter)}
             min={first}
             max={lastWritten}

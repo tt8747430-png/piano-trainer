@@ -1,24 +1,19 @@
 import {
-  keyScale,
   LETTERS,
   midi,
   naturalPitch,
   PIANO,
-  spellScale,
   topLineStep,
   type Letter,
   type Midi,
 } from '@/shared/lib/music'
 import { clefAt } from './clefs'
 import type { DraftNote, NoteLayer } from './draft'
-import { notesOf } from './notes'
+import { letterInKey, notesOf, writtenStep } from './notes'
 import type { EditorState } from './state'
 import { barAt, keyAt } from './timeline'
 
 export type PitchFrom = 'near' | 'above' | 'below'
-
-const stepOf = (n: DraftNote): number =>
-  (Math.floor((n.midi - n.spelled.accidental) / 12) - 1) * 7 + LETTERS.indexOf(n.spelled.letter)
 
 function lastWritten(state: EditorState, layer: NoteLayer): DraftNote | undefined {
   const notes = notesOf(state.draft, layer)
@@ -37,7 +32,7 @@ function lastWritten(state: EditorState, layer: NoteLayer): DraftNote | undefine
 
 function referenceStep(state: EditorState, layer: NoteLayer): number {
   const last = lastWritten(state, layer)
-  if (last) return stepOf(last)
+  if (last) return writtenStep(last)
   return topLineStep(clefAt(state.draft, barAt(state.draft, state.caret).index, layer)) - 4
 }
 
@@ -57,10 +52,7 @@ export function letterKey(state: EditorState, letter: Letter, toward: PitchFrom)
   const { layer } = state
   if (layer === 'chords') return null
   const step = chosenStep(referenceStep(state, layer), letter, toward)
-  const key = keyAt(state.draft, state.caret)
-  const accidental =
-    spellScale(key.tonic, keyScale(key)).find((tone) => tone.note.letter === letter)?.note
-      .accidental ?? 0
+  const { accidental } = letterInKey(letter, keyAt(state.draft, state.caret))
   const value = 12 * (Math.floor(step / 7) + 1) + naturalPitch(letter) + accidental
   return value < PIANO.from || value > PIANO.to ? null : midi(value)
 }

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { ChevronDown, LocateFixed } from 'lucide-react'
+import { LocateFixed } from 'lucide-react'
 import {
   barLength,
   barNumber,
@@ -22,11 +22,10 @@ import {
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
 import type { Tool } from '../model/shortcuts'
-import { PaletteKey } from './palette-keys'
+import { PaletteKey, PopoverKey } from './palette-keys'
 import { Drawn } from './Drawn'
 import { BAR_NUMBERS } from '@/shared/lib/music'
 import { Stepper } from '@/shared/ui'
-import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 
 const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 'split', 'join']
 
@@ -265,35 +264,29 @@ function StepperKey({
   onChange: (value: number) => void
 }) {
   return (
-    <Popover>
-      <PopoverTrigger
-        render={
-          <PaletteKey label={label} pressed={pressed}>
-            <span aria-hidden className="flex items-center gap-0.5">
-              <span className="font-display text-[0.9375rem] leading-none font-semibold tabular-nums">
-                {format(value)}
-              </span>
-              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
-            </span>
-          </PaletteKey>
-        }
-      />
-      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
-        <div className="flex min-h-11 items-center justify-between gap-3">
-          <span className="min-w-0">{label}</span>
-          <Stepper
-            label={label}
-            value={value}
-            min={min}
-            max={max}
-            onChange={onChange}
-            format={format}
-            decrease={`${label} −`}
-            increase={`${label} +`}
-          />
-        </div>
-      </PopoverContent>
-    </Popover>
+    <PopoverKey
+      label={label}
+      pressed={pressed}
+      face={
+        <span className="font-display text-[0.9375rem] leading-none font-semibold tabular-nums">
+          {format(value)}
+        </span>
+      }
+    >
+      <div className="flex min-h-11 items-center justify-between gap-3">
+        <span className="min-w-0">{label}</span>
+        <Stepper
+          label={label}
+          value={value}
+          min={min}
+          max={max}
+          onChange={onChange}
+          format={format}
+          decrease={`${label} −`}
+          increase={`${label} +`}
+        />
+      </div>
+    </PopoverKey>
   )
 }
 

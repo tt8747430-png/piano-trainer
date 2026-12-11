@@ -49,6 +49,7 @@ export function staffStep(state: EditorState, direction: -1 | 1): EditorState {
   return {
     ...state,
     layer: row,
+    slashInput: false,
     caret: placed(draft, row, caret),
     chordNote: null,
     mark: null,
@@ -73,6 +74,7 @@ function voiceAt(state: EditorState, to: NoteVoice, direction: -1 | 1): EditorSt
   return {
     ...state,
     voice: to,
+    slashInput: false,
     caret: at,
     chordNote: keys.length > 1 ? ((direction > 0 ? keys[0] : keys.at(-1)) ?? null) : null,
     mark: null,

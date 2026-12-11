@@ -950,7 +950,8 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
         case 'octave-shift': {
           const kind = child.attrs.type
           const size = Number(child.attrs.size ?? 8)
-          if (kind === 'stop' || kind === 'continue') read.octave(undefined)
+          if (kind === 'continue') break
+          if (kind === 'stop') read.octave(undefined)
           else if (size === 22) read.octave(kind === 'down' ? '22ma' : '22mb')
           else if (size === 15) read.octave(kind === 'down' ? '15ma' : '15mb')
           else if (size === 8) read.octave(kind === 'down' ? '8va' : '8vb')

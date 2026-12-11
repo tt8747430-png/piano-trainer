@@ -50,25 +50,12 @@ import {
   TechniqueKeys,
   TwoNoteTremoloKeys,
 } from './MarkKeys'
-import { Sep } from './EditActs'
-import {
-  AccidentalKeys,
-  DotKey,
-  NoteKeys,
-  PitchKeys,
-  RespellKey,
-  KeyAccidentalKeys,
-  RestKey,
-  TieKey,
-  TupletKey,
-  ValueKeys,
-  VoiceKey,
-} from './NoteKeys'
+import { KeyAccidentalKeys, NoteKeys, PitchKeys } from './NoteKeys'
+import { NoteInputKeys } from './NoteInputKeys'
 import {
   FreeTiles,
   type FreeColumns,
   PaletteFormContext,
-  PaletteTipSide,
   RecentTools,
   ToolbarHere,
   InZone,
@@ -188,9 +175,7 @@ function Tools({ category }: { category: PaletteCategory }) {
       return (
         <>
           <PanelGroup fold="comments/comments" title={t('palette.groups.comments')}>
-            <KeyGrid>
-              <CommentKeys />
-            </KeyGrid>
+            <CommentKeys />
           </PanelGroup>
           <SymbolKeys />
         </>
@@ -302,13 +287,14 @@ function useSectionInSight(
   box: RefObject<HTMLElement | null>,
   category: PaletteCategory,
   choose: (category: PaletteCategory) => void,
+  open: boolean,
 ) {
   const motionOf = useScrollMotion()
   const spied = useRef<PaletteCategory | null>(null)
   const jumping = useRef(false)
   const categories = PALETTE_CATEGORIES
   useEffect(() => {
-    const element = box.current
+    const element = open ? box.current : null
     const seen = spied.current === category
     spied.current = null
     if (!element || seen) return
@@ -316,7 +302,7 @@ function useSectionInSight(
     if (top === null || Math.abs(element.scrollTop - top) < 1) return
     jumping.current = true
     element.scrollTo?.({ top, behavior: motionOf })
-  }, [box, category, motionOf])
+  }, [box, category, motionOf, open])
   const onScrollEnd = () => {
     jumping.current = false
   }
@@ -448,25 +434,7 @@ function NoteInputRow({
   return (
     <div className="-me-2 flex shrink-0 items-center py-2">
       <div className="flex min-w-0 flex-1 overflow-x-auto scrollbar-none">
-        <PaletteFormContext value="bar">
-          <PaletteTipSide value="top">
-            <div
-              role="group"
-              aria-label={t('values.input')}
-              className="flex shrink-0 items-center p-0.5"
-            >
-              <RestKey />
-              <ValueKeys values={[1, 2, 4, 8, 16]} />
-              <DotKey />
-              <TieKey />
-              <TupletKey num={3} />
-              <Sep />
-              <VoiceKey />
-              <AccidentalKeys />
-              <RespellKey />
-            </div>
-          </PaletteTipSide>
-        </PaletteFormContext>
+        <NoteInputKeys form="bar" />
       </div>
       <span aria-hidden className="mx-1 h-7 w-px shrink-0 bg-border" />
       <button
@@ -476,7 +444,7 @@ function NoteInputRow({
         aria-pressed={recent}
         disabled={!used}
         onClick={onRecent}
-        className="grid h-12 w-11 shrink-0 place-items-center text-foreground transition-colors duration-150 hover:duration-0 ease-out disabled:opacity-40 aria-pressed:text-bar-on"
+        className="grid h-12 w-11 shrink-0 place-items-center rounded-control text-foreground transition-colors duration-150 hover:duration-0 ease-out focus-visible:-outline-offset-3 disabled:opacity-40 aria-pressed:text-bar-on"
       >
         <History aria-hidden className="size-5.5" strokeWidth={1.75} />
       </button>
@@ -498,8 +466,8 @@ export function PaletteSheet({
   const { takes } = useScoreEditorContext()
   const [category, choose] = useCategory()
   const box = useRef<HTMLDivElement>(null)
-  const { onScroll, onScrollEnd } = useSectionInSight(box, category, choose)
   const open = docked || !folded
+  const { onScroll, onScrollEnd } = useSectionInSight(box, category, choose, open)
   const openLabel = t(open ? 'palette.close' : 'palette.open')
   const recent = open && category === 'recent'
   useSectionKeys(() => onFold(false))

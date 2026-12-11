@@ -10,14 +10,7 @@ import {
   type MarkRef,
   type NoteLayer,
 } from '@/features/score-editor'
-import {
-  cn,
-  followDrag,
-  followPointer,
-  hasFinePointer,
-  useLatestCallback,
-  zoomOf,
-} from '@/shared/lib'
+import { cn, followDrag, hasFinePointer, useLatestCallback, zoomOf } from '@/shared/lib'
 import { ARTICULATIONS, printedBarNumber, type Tick } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
@@ -259,7 +252,7 @@ export function MarkTargets({
       const place = placeName(line.start + mark.tick)
       let held = false
       let joined = false
-      followPointer(
+      followDrag(
         (event) => {
           let dx = (event.clientX - x) / zoom
           let dy = (event.clientY - y) / zoom
@@ -279,6 +272,7 @@ export function MarkTargets({
             place,
           })
         },
+        () => undefined,
         () => setGuides(null),
       )
       return
@@ -287,7 +281,7 @@ export function MarkTargets({
       const half = spaceOf(layout) / 2
       let held = false
       let joined = false
-      followPointer(
+      followDrag(
         (event) => {
           const dx = (event.clientX - x) / zoom
           const dy = (event.clientY - y) / zoom
@@ -316,7 +310,7 @@ export function MarkTargets({
     let staff = mark.staff
     let moved = false
     let joins = false
-    followPointer(
+    followDrag(
       (event) => {
         const dx = (event.clientX - x) / zoom
         const dy = (event.clientY - y) / zoom
@@ -383,7 +377,7 @@ export function MarkTargets({
     const sign = mark.curve === 'below' ? 1 : -1
     let at = Math.round(depth / half)
     let joins = false
-    followPointer(
+    followDrag(
       (event) => {
         const next = Math.round((depth + (sign * (event.clientY - y)) / zoom) / half)
         if (next === at || next < 1) return

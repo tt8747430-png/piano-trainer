@@ -291,14 +291,14 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('shortcuts.tie'), act({ type: 'tie' }), toolKeys('tie')),
                   item(t('suppressPlayback'), act({ type: 'flag', flag: 'mute' })),
                   item(t('intoKey'), act({ type: 'intoKey' })),
-                  item(t('crossUp'), act({ type: 'cross', to: 'upper' })),
-                  item(t('crossDown'), act({ type: 'cross', to: 'lower' })),
+                  item(t('crossUp'), act({ type: 'cross', to: 'upper' }), toolKeys('crossUp')),
+                  item(t('crossDown'), act({ type: 'cross', to: 'lower' }), toolKeys('crossDown')),
                   item(t('cueSize'), act({ type: 'flag', flag: 'cue' })),
                   item(t('laissezVibrer'), act({ type: 'flag', flag: 'laissezVibrer' })),
                 ])}
                 {sub(t('scoreMenu.accidentals'), [
                   item(t('respell'), act({ type: 'respell' }), toolKeys('respell')),
-                  item(t('courtesy'), act({ type: 'courtesy' })),
+                  item(t('courtesy'), act({ type: 'courtesy' }), toolKeys('courtesy')),
                   item(t('suppressCourtesy'), act({ type: 'flag', flag: 'uncautioned' })),
                   item(t('accidentals.doubleSharp'), act({ type: 'accidental', accidental: 2 })),
                   item(t('accidentals.doubleFlat'), act({ type: 'accidental', accidental: -2 })),
@@ -350,10 +350,10 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               <DropdownMenuSeparator />
               <DropdownMenuGroup>
                 {sub(t('scoreMenu.chordSymbols'), [
-                  item(t('renameChord'), act({ type: 'renameChord' })),
+                  item(t('renameChord'), act({ type: 'renameChord' }), toolKeys('renameChord')),
                   item(t('chordBrackets'), act({ type: 'chordLook', look: 'bracketed' })),
                   item(t('hide'), act({ type: 'chordLook', look: 'hidden' })),
-                  item(t('words.numeral'), act({ type: 'numeral' })),
+                  item(t('words.numeral'), act({ type: 'numeral' }), toolKeys('numeral')),
                   item(t('words.nashville'), act({ type: 'nashville' })),
                   item(t('realizeChords'), act({ type: 'realize' })),
                   item(t('nameChords'), act({ type: 'nameChords' })),
@@ -392,7 +392,11 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                 {sub(t('scoreMenu.position'), [
                   item(t('moveMark.up'), act({ type: 'nudge', by: 1 })),
                   item(t('moveMark.down'), act({ type: 'nudge', by: -1 })),
-                  item(t('moveMark.reset'), act({ type: 'resetPosition' })),
+                  item(
+                    t('moveMark.reset'),
+                    act({ type: 'resetPosition' }),
+                    toolKeys('resetPosition'),
+                  ),
                 ])}
                 {sub(t('bars.menu'), [
                   item(

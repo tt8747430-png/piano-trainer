@@ -32,7 +32,13 @@ export {
   type TrackId,
 } from './staves'
 export { isLoopParam, loopParam, loopTicks, readLoop, type BarRange, type LoopParam } from './loop'
-export { beatGroupInBar, firstPlayedBar, writtenBarAt, writtenBarOf } from './written-bar'
+export {
+  beatGroupInBar,
+  firstPlayedBar,
+  writtenBarAt,
+  writtenBarMarks,
+  writtenBarOf,
+} from './written-bar'
 export {
   chordDiagram,
   chordSummary,

@@ -446,6 +446,7 @@ export const player = {
   },
   shortcuts: {
     group: 'Playback',
+    recording: 'Recording',
     playStop: 'Play or stop',
     replay: 'Play again from where you last started',
     halfSpeed: 'Play at half speed',

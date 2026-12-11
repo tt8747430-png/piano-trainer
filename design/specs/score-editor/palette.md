@@ -304,9 +304,13 @@ bravura.py` turns the glyphs into paths in `bravura.json`: the strip's clef, sha
   duration, Chords, Insert; Lock to duration, Force duration; Create a voice, Dotted notes, Rests, Tuplets, Grace
   notes, Tie, Scissors (Dorico's order, each named by its tooltip in the shots; a mode or switch held in the one blue).
   Beside it the Notes panel, two columns: the durations breve to 64th, the natural, flat and sharp, the slur, and
-  Dorico's eight articulations (accent, staccato, marcato, tenuto, staccatissimo wedge and stroke, unstress, portato),
-  every glyph Bravura's. The top bar loses its note row: Dorico's toolbar holds no notes. Dorico's maxima, longa and
-  128th to 1,024th are not drawn: nothing here writes them yet (the 128th waits on the owner's word on saved data).
+  Dorico's eight articulations (accent, staccato, marcato, tenuto, stressed, staccatissimo, unstressed,
+  staccato-tenuto) and Remove articulations, every glyph Bravura's. ↑ ↓ in the panel move by its two columns, to the
+  key above or below; ← → walk the keys in order. A corner key that cannot act (Create a voice off a piano staff)
+  opens no menu by long press, right-click or the Menu key. Create a voice is an act, never shown held; Start note
+  input's tip names both its keys, ⇧N to start and Esc to stop, as its click turns note input on and off. The top
+  bar loses its note row: Dorico's toolbar holds no notes. Dorico's maxima, longa and 128th to 1,024th are not drawn:
+  the tick grid's 5040 a quarter has no 128th, so nothing here can write one.
   The rail's panel starts closed on the laptop and the right zone opens on Clefs, Dorico's first panel, so the page
   keeps its size; our own Note, Pitch and Articulations panels stay in the strip with everything the left zone does
   not hold. The page fits what is left between the zones.

@@ -117,6 +117,7 @@ export function BeatStrip({
                   pointerOnly
                   end="start"
                   bar={loop.first}
+                  bars={performance.bars}
                   pickup={opensOnPickup(performance.bars, performance.meter)}
                   min={0}
                   max={loop.last}
@@ -130,6 +131,7 @@ export function BeatStrip({
                   pointerOnly
                   end="end"
                   bar={loop.last}
+                  bars={performance.bars}
                   pickup={opensOnPickup(performance.bars, performance.meter)}
                   min={loop.first}
                   max={performance.bars.length - 1}

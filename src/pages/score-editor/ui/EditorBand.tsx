@@ -71,7 +71,9 @@ export function EditorBand({
   const history = useSongHistory(meta.id, meta.title)
   const version = useBuiltInName(meta.id, 'original')
   const { record, recall } = useRecordTake()
-  useShortcuts('recall', [{ label: t('player:band.recall'), combo: RECALL_COMBO, run: recall }])
+  useShortcuts(t('player:shortcuts.recording'), [
+    { label: t('player:band.recall'), combo: RECALL_COMBO, run: recall },
+  ])
   const recording = takes.stage !== 'idle'
   const bandRecord = { on: recording, onToggle: recording ? takes.stop : record, onRecall: recall }
   const settings = useSettingsStoreApi()
@@ -249,7 +251,6 @@ export function EditorBand({
       icon: DRAFT_ICONS[act.key],
       label: act.label,
       onSelect: act.onSelect,
-      ...(act.key === 'history' ? { page: undefined } : {}),
       ...(act.destructive ? { destructive: true } : {}),
     }))
     return (

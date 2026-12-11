@@ -11,6 +11,7 @@ import { ToolKey } from '@/shared/ui'
 import type { PaletteCategory } from '../model/palette-categories'
 import type { Tool } from '../model/shortcuts'
 import { ChevronDown } from 'lucide-react'
+import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
 import {
   FreeTiles,
   InZone,
@@ -151,6 +152,38 @@ export function PaletteKey({
       </ToolKey>
       {drag.ghost}
     </>
+  )
+}
+
+export function PopoverKey({
+  label,
+  pressed,
+  span,
+  face,
+  children,
+}: {
+  label: string
+  pressed: boolean
+  span?: 'wide'
+  face: ReactNode
+  children: ReactNode
+}) {
+  return (
+    <Popover>
+      <PopoverTrigger
+        render={
+          <PaletteKey label={label} pressed={pressed} {...(span && { span })}>
+            <span aria-hidden className="flex items-center gap-0.5">
+              {face}
+              <ChevronDown className="size-3.5!" strokeWidth={2.5} />
+            </span>
+          </PaletteKey>
+        }
+      />
+      <PopoverContent aria-label={label} side="top" className="w-72 max-w-[calc(100vw-2rem)] p-3">
+        {children}
+      </PopoverContent>
+    </Popover>
   )
 }
 

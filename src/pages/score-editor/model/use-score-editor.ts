@@ -44,7 +44,7 @@ import {
   type Scheduled,
 } from '@/shared/lib/schedule'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
-import { inPopUp, isTyping } from '@/shared/lib/shortcuts'
+import { inPopUp, isTyping, takesKey } from '@/shared/lib/shortcuts'
 import { say } from '@/shared/ui'
 import { arrangeDraft } from './arrange-draft'
 import { playedFrom, writtenTicks } from './written-ticks'
@@ -61,14 +61,34 @@ import { useEditorTakes } from './use-editor-takes'
 import { useEditorStaves } from './use-editor-staves'
 import { heardSounds } from './heard-staves'
 import { useOpenField } from './use-open-field'
+import { usePianoLetters } from './use-piano-letters'
 import type { PlayHandle } from '@/shared/api/audio'
 
-const OWN_KEYS =
-  'input, textarea, select, [contenteditable]:not([contenteditable="false"]), [role="dialog"], [role="listbox"], [role="menu"]'
 const MODAL_OPEN = '[data-slot="dialog-content"], [data-slot="alert-dialog-content"]'
 const OWN_ARROWS = '[role="radiogroup"], [role="slider"], [data-slot="keys-scroller"]'
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
 const STOPS_A_TAKE = new Set([' ', 'Escape'])
+const PRESSES = new Set([' ', 'Enter'])
+const REPEATS: ReadonlySet<EditorShortcut['type']> = new Set([
+  'pitch',
+  'move',
+  'chordNote',
+  'staff',
+  'voiceStep',
+  'step',
+  'shift',
+  'lengthen',
+  'markStep',
+  'swap',
+  'delete',
+  'scrub',
+  'advance',
+  'undo',
+  'redo',
+])
+
+const ownsKeys = (target: EventTarget | null) => isTyping(target) || inPopUp(target)
+const HAIRPINS = new Set(['cresc', 'dim', 'messa'])
 
 function useCloseTo(target: EditorTarget): () => void {
   const up = useUp()
@@ -113,14 +133,13 @@ export function useScoreEditor(
           recordMoment(moments, target.id, target.music, music, Date.now())
         }
       },
-      startMode,
+      startMode === 'insert',
     ),
   )
   useEffect(
     () =>
-      store.subscribe(({ mode }, was) => {
-        if (mode !== was.mode && (mode === 'replace' || mode === 'insert'))
-          setEditorMode(settings, mode)
+      store.subscribe(({ insert }, was) => {
+        if (insert !== was.insert) setEditorMode(settings, insert ? 'insert' : 'replace')
       }),
     [store, settings],
   )
@@ -197,12 +216,13 @@ export function useScoreEditor(
   const play = useCallback(
     (key: Midi) => {
       const focus = document.activeElement
-      if (away || recording || isTyping(focus) || inPopUp(focus)) return
+      if (away || recording || ownsKeys(focus)) return
       store.dispatch({ type: 'key', key, time: performance.now(), together })
     },
     [store, recording, away, together],
   )
   useMidiKeyDown(play)
+  const letters = usePianoLetters(editorKeys.letters === 'piano', play)
 
   const scrub = (direction: -1 | 1) => {
     const { draft, caret, layer } = store.getState()
@@ -325,6 +345,21 @@ export function useScoreEditor(
       openField(fieldOf(shortcut.field))
       return true
     }
+    if (shortcut.type === 'stop') {
+      const { growing } = store.getState()
+      const stops =
+        growing !== null &&
+        (shortcut.what === 'slur' ? growing.line === 'slur' : HAIRPINS.has(growing.line))
+      if (stops) dispatch({ type: 'line', line: growing.line })
+      return true
+    }
+    if (shortcut.type === 'escape') {
+      if (store.getState().caretShown) {
+        dispatch({ type: 'noteInput', on: false })
+        return true
+      }
+      return perform({ type: 'deselect' })
+    }
     if (shortcut.type === 'deselect') {
       const { selection, chordNote, grace } = store.getState()
       if (selection === null && chordNote === null && !grace) return false
@@ -335,32 +370,32 @@ export function useScoreEditor(
   const onKeyDown = useEffectEvent((event: KeyboardEvent) => {
     if (event.defaultPrevented || event.isComposing || away) return
     if (recording) {
-      if (event.target instanceof Element && event.target.closest(OWN_KEYS)) return
+      if (ownsKeys(event.target)) return
       if (!STOPS_A_TAKE.has(event.key)) return
       event.preventDefault()
       takes.stop()
       return
     }
     if (!(event.target instanceof Element)) return
-    if (event.target.closest(OWN_KEYS)) return
+    if (ownsKeys(event.target)) return
     if (document.querySelector(MODAL_OPEN)) return
     if (ARROWS.has(event.key) && event.target.closest(OWN_ARROWS)) return
-    if (
-      event.key === ' ' &&
-      !event.metaKey &&
-      !event.ctrlKey &&
-      !event.altKey &&
-      !event.shiftKey &&
-      !event.target.closest(
-        'button,input,textarea,select,[role=switch],[role=radio],[contenteditable]',
-      )
-    ) {
+    if (PRESSES.has(event.key) && takesKey(event.target)) return
+    if (letters.typed(event)) return
+    const { layer, caretShown } = store.getState()
+    const plain = !event.metaKey && !event.ctrlKey && !event.altKey && !event.shiftKey
+    const shortcut: EditorShortcut | null =
+      event.key === ' ' && plain
+        ? editorKeys.letters === 'dorico' && caretShown && layer !== 'chords'
+          ? { type: 'advance' }
+          : { type: 'play' }
+        : shortcutOf(event, { layer, caretShown }, editorKeys)
+    if (!shortcut) return
+    if (event.repeat && !REPEATS.has(shortcut.type)) {
       event.preventDefault()
-      togglePlay()
       return
     }
-    const shortcut = shortcutOf(event, store.getState().layer, editorKeys)
-    if (shortcut && perform(shortcut)) event.preventDefault()
+    if (perform(shortcut)) event.preventDefault()
   })
   const runTool = (tool: Tool) => {
     perform(TOOL_SHORTCUTS[tool].does)
@@ -410,6 +445,7 @@ export function useScoreEditor(
       dismissUnsaved: () => setUnsaved(false),
       goToBar,
       runTool,
+      keysType: letters.keysType,
     },
     view: {
       chordNames: shown.chordNames,

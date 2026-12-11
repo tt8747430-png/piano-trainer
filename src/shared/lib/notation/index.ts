@@ -58,6 +58,8 @@ export {
   noteId,
   pedalId,
   restId,
+  TUPLET_PREFIX,
+  tupletOfId,
   verseId,
 } from './ids'
 export { escapeXml } from './escape'

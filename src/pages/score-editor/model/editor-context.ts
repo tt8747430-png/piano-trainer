@@ -42,6 +42,7 @@ export interface ScoreEditorValue {
     readonly dismissUnsaved: () => void
     readonly goToBar: (printed: number) => void
     readonly runTool: (tool: Tool) => void
+    readonly keysType: () => () => void
   }
   readonly view: {
     readonly chordNames: boolean

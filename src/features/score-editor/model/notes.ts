@@ -1,9 +1,10 @@
 import {
+  isAccidental,
   keyScale,
   LETTERS,
   midi,
+  naturalPitch,
   note,
-  otherSpelling,
   PIANO,
   pitchClass,
   QUARTER_SPELLING,
@@ -368,10 +369,47 @@ export function setDuration(draft: Draft, layer: NoteLayer, where: Where, ticks:
   return next
 }
 
+export function lengthenNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  by: number,
+  grid: Tick,
+): Written {
+  const notes = notesOf(draft, layer)
+  const onsets = [...new Set(notes.filter(isAt(where)).map((n) => n.startTick))].sort(
+    (a, b) => a - b,
+  )
+  const end = totalTicks(draft)
+  const spans: TickSpan[] = []
+  const placed: DraftNote[] = []
+  let shift = 0
+  let moved = false
+  for (const at of onsets) {
+    const chord = notes.filter((n) => n.startTick === at)
+    const own = Math.max(...chord.map((n) => n.durationTicks))
+    const from = at + shift
+    if (from >= end) break
+    const to = Math.min(from + (own + by < grid ? own : own + by), end)
+    spans.push({ from, to })
+    placed.push(...chord.map((n) => ({ ...n, startTick: from, durationTicks: to - from })))
+    moved ||= from !== at || chord.some((n) => n.durationTicks !== to - from)
+    shift += to - from - own
+  }
+  const last = spans.at(-1)
+  if (!moved || !last) return { draft, end: last?.to ?? 0 }
+  const kept = notes.filter((n) => !onsets.includes(n.startTick))
+  const cleared = spans.reduce(
+    (next, span) => withNotes(next, layer, clearUnder(next, layer, span.from, span.to)),
+    withNotes(draft, layer, kept),
+  )
+  return { draft: withNotes(cleared, layer, [...notesOf(cleared, layer), ...placed]), end: last.to }
+}
+
 export const carriesAccidental = (notes: readonly DraftNote[], accidental: Accidental): boolean =>
   notes.length > 0 && notes.every((n) => n.spelled.accidental === accidental && !n.marks?.quarter)
 
-const letterInKey = (letter: Letter, key: Key): SpelledNote =>
+export const letterInKey = (letter: Letter, key: Key): SpelledNote =>
   spellScale(key.tonic, keyScale(key)).find((tone) => tone.note.letter === letter)?.note ??
   note(letter)
 
@@ -547,7 +585,7 @@ export const stepNotes = (draft: Draft, layer: NoteLayer, where: Where, steps: n
     return moved === n.midi ? n : { ...n, ...spelledIn(draft, moved, n.startTick) }
   })
 
-const writtenStep = (n: DraftNote): number =>
+export const writtenStep = (n: DraftNote): number =>
   (Math.floor((n.midi - n.spelled.accidental) / 12) - 1) * 7 + LETTERS.indexOf(n.spelled.letter)
 
 export function invertNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
@@ -686,6 +724,13 @@ export const editGraces = (draft: Draft, layer: NoteLayer, where: Where, edit: G
     return withGrace(n, edited)
   })
 
+function respelt(spelled: SpelledNote, direction: -1 | 1): SpelledNote {
+  const letter = LETTERS[(LETTERS.indexOf(spelled.letter) + direction + 7) % 7] ?? spelled.letter
+  const above = pitchClass(pitchClassOf(spelled) - naturalPitch(letter))
+  const accidental = above > 6 ? above - 12 : above
+  return Math.abs(accidental) <= 2 && isAccidental(accidental) ? note(letter, accidental) : spelled
+}
+
 export const GRACE_EDITS = {
   step:
     (draft: Draft, steps: number): GraceEdit =>
@@ -701,7 +746,9 @@ export const GRACE_EDITS = {
     (draft: Draft, key: Midi): GraceEdit =>
     (_g, at) =>
       spelledIn(draft, key, at),
-  respell: (): GraceEdit => (g) => ({ ...g, spelled: otherSpelling(g.spelled) }),
+  respell:
+    (direction: -1 | 1): GraceEdit =>
+    (g) => ({ ...g, spelled: respelt(g.spelled, direction) }),
   accidental:
     (draft: Draft, accidental: Accidental): GraceEdit =>
     (g, at) => {
@@ -715,8 +762,12 @@ export const GRACE_EDITS = {
   delete: (): GraceEdit => () => null,
 }
 
-export const respellNotes = (draft: Draft, layer: NoteLayer, where: Where): Draft =>
-  changeAt(draft, layer, where, (n) => ({ ...n, spelled: otherSpelling(n.spelled) }))
+export const respellNotes = (
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  direction: -1 | 1,
+): Draft => changeAt(draft, layer, where, (n) => ({ ...n, spelled: respelt(n.spelled, direction) }))
 
 export function courtesyNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
   const bracket = !notesOf(draft, layer)

@@ -16,6 +16,7 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
   const layer = useEditorState((state) => state.layer)
   const chordNote = useEditorState((state) => state.chordNote)
   const mode = useEditorState((state) => state.mode)
+  const insert = useEditorState((state) => state.insert)
   const everywhere = useEditorState((state) => state.insertScope === 'global')
   const adding = useEditorState((state) => state.addOnDrag)
   const locked = useEditorState((state) => state.caretLocked)
@@ -49,16 +50,19 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
             ? `${layerName(layer)} · ${t('voice.numbered', { n: voice })}`
             : layerName(layer)
   const placed = said.kind === 'end' ? where : `${part} · ${where}`
-  const told = said.mode
-    ? `${placed} · ${t('caret.mode', { mode: said.mode === 'insert' && everywhere ? t('mode.insertGlobal') : t(`mode.${said.mode}`) })}`
-    : placed
+  const inserting = insert && layer !== 'chords'
+  const modes = [
+    ...(inserting ? [everywhere ? t('mode.insertGlobal') : t('mode.insert')] : []),
+    ...(said.mode ? [t(`mode.${said.mode}`)] : []),
+  ]
+  const told = [placed, ...modes.map((mode) => t('caret.mode', { mode }))].join(' · ')
   const split = both ? `${told} · ${t('bothStavesHint')}` : told
   const held = locked ? `${split} · ${t('caretLockedHint')}` : split
   const added = adding ? `${held} · ${t('addOnDragHint')}` : held
   const text =
-    waiting === null
+    waiting.length === 0
       ? added
-      : `${added} · ${t('toolbox.waiting', { pitch: writtenName(waiting, plainSpelling(pitchClass(waiting), true), shift) })}`
+      : `${added} · ${t('toolbox.waiting', { pitch: waiting.map((key) => writtenName(key, plainSpelling(pitchClass(key), true), shift)).join(' ') })}`
   return (
     <p
       role="status"

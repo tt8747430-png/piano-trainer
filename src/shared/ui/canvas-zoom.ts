@@ -6,7 +6,7 @@ export interface CanvasZoom {
   readonly most: boolean
   zoomIn(): void
   zoomOut(): void
-  actual(): void
+  fitWidth(): void
   to(ratio: number): void
 }
 
