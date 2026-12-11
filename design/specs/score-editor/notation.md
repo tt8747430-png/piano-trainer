@@ -1396,3 +1396,10 @@ switch like Shape notes (`scoreView.voiceColours`, read with its default when mi
 adds Dynamics only (with hairpins), Slurs only, Articulations only, Text only (text, expressions, tempo) and Pedal
 only: each chooses every such mark on the staff within the selection (the whole staff with none), ready to delete,
 move or flip together. Deselect-only is the same choice made again with ⇧ on a mark.
+
+### Move by a typed amount, Dorico's Move Right by… (built 2026-12-11)
+
+`dorico/score-editing/DRAG_INTERACTIONS.md` W2.3: a small value popover moves the chosen notes. Here ⇧⌥L (and a
+key after Interval in the Notes toolbox) opens a typed field, "Move by beats": `+2`, `-1/2`, `1.5` move the chosen
+notes (the caret's with none chosen) that many beats right or left, as ⌥← → do by the grid; a move that cannot be
+made does nothing. One Undo. Dorico's Lengthen by… is the existing Double and Halve.

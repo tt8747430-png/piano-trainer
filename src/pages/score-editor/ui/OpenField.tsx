@@ -10,6 +10,7 @@ import {
   HoldsField,
   OrnamentsField,
   IntervalField,
+  MoveByField,
   KeyField,
   SectionWordsField,
   TempoField,
@@ -53,6 +54,8 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
       return <HoldsField anchor={anchor} />
     case 'bars':
       return <BarsField anchor={anchor} />
+    case 'moveBy':
+      return <MoveByField anchor={anchor} />
     case 'interval':
       return <IntervalField anchor={anchor} />
     case undefined:

@@ -46,6 +46,7 @@ const KEYS = {
   holds: { label: 'typed.holds', sign: '𝄐…', face: SERIF_SIGN, tool: 'typeHolds' },
   bars: { label: 'typed.bars', sign: '+4…', face: SERIF_SIGN, tool: 'typeBars' },
   interval: { label: 'typed.interval', sign: '+3…', face: SERIF_SIGN, tool: 'typeInterval' },
+  moveBy: { label: 'typed.moveBy', sign: '→…', face: SERIF_SIGN, tool: 'typeMoveBy' },
 } as const satisfies Readonly<
   Record<Kind, { label: string; sign: string; face: string; tool: Tool }>
 >

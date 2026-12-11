@@ -119,6 +119,11 @@ export function useEditorShortcutList(run: {
       run: () => run.tool('typeInterval'),
     },
     {
+      label: t('typed.moveBy'),
+      shown: keys('typeMoveBy'),
+      run: () => run.tool('typeMoveBy'),
+    },
+    {
       label: t('words.system'),
       shown: keys('textSystem'),
       run: () => run.tool('textSystem'),

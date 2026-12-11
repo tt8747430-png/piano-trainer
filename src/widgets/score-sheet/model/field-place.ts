@@ -23,6 +23,7 @@ export type SheetField =
   | { readonly kind: 'time' }
   | { readonly kind: 'section' }
   | { readonly kind: 'interval' }
+  | { readonly kind: 'moveBy' }
   | { readonly kind: 'bars' }
   | { readonly kind: 'holds' }
   | { readonly kind: 'clef' }

@@ -55,6 +55,7 @@ export function fieldClosedBy(
     case 'figures':
     case 'dynamic':
     case 'interval':
+    case 'moveBy':
     case 'holds':
     case 'ornaments':
     case 'techniques':

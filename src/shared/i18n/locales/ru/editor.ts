@@ -173,6 +173,7 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   typedHint: {
+    moveBy: '+2, -1/2, 1.5',
     interval: '3, -6, t2',
     bars: '+4, -2, ||',
     holds: 'fermata, //',
@@ -182,6 +183,7 @@ export const editor: LocaleResources['editor'] = {
     techniques: 'ped, *, legato',
   },
   typed: {
+    moveBy: 'Сдвинуть на доли',
     techniques: 'Введите приём или педаль',
     ornaments: 'Введите украшение',
     repeats: 'Введите повтор, вольту или переход',

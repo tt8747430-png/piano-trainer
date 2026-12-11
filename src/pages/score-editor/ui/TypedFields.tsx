@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   beatUnit,
+  TICKS_PER_BEAT,
   EXPRESSIONS,
   EXPRESSION_TEXT,
   TREMOLO_STROKES,
@@ -40,6 +41,7 @@ type Typed = {
     | 'time'
     | 'section'
     | 'interval'
+    | 'moveBy'
     | 'bars'
     | 'holds'
     | 'clef'
@@ -184,6 +186,26 @@ const TYPED_BARLINES: Readonly<Record<string, BarMarkChoice>> = {
   '|:': 'repeatStart',
   ':|': 'repeatEnd',
   end: 'final',
+}
+
+const TYPED_MOVE = /^([+-]?)(\d+(?:\.\d+)?)(?:\/(\d+))?$/
+
+export function MoveByField({ anchor }: { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const write = (text: string) => {
+    const typed = TYPED_MOVE.exec(text.trim().replace(/\s+/g, ''))
+    if (!typed) return false
+    const [, sign, size, over] = typed
+    const beats = Number(size) / (over ? Number(over) : 1)
+    const ticks = Math.round(beats * TICKS_PER_BEAT)
+    if (ticks === 0 || !Number.isFinite(ticks)) return false
+    actions.dispatch({ type: 'markStep', direction: sign === '-' ? -1 : 1, ticks })
+    return true
+  }
+  return (
+    <TypedField anchor={anchor} kind="moveBy" shown="" write={write} hint={t('typedHint.moveBy')} />
+  )
 }
 
 export function BarsField({ anchor }: { anchor: HTMLElement | null }) {

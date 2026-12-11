@@ -1587,6 +1587,7 @@ export function PitchKeys() {
         </PaletteKey>,
       ])}
       <FieldKey field="interval" />
+      <FieldKey field="moveBy" />
       <CrossKeys />
       <StemKeys />
       <LineKeys lines={['8va', '8vb', '15ma', '15mb', '22ma', '22mb']} />

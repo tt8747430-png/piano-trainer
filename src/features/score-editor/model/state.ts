@@ -249,7 +249,7 @@ export type EditorAction =
       readonly layers?: { readonly from: NoteLayer; readonly to: NoteLayer }
       readonly joins?: boolean
     }
-  | { readonly type: 'markStep'; readonly direction: -1 | 1 }
+  | { readonly type: 'markStep'; readonly direction: -1 | 1; readonly ticks?: number }
   | { readonly type: 'grid'; readonly direction: -1 | 1 }
   | { readonly type: 'setGrid'; readonly grid: Tick }
   | { readonly type: 'intensity'; readonly direction: -1 | 1 }

@@ -171,6 +171,7 @@ export const editor = {
     },
   },
   typedHint: {
+    moveBy: '+2, -1/2, 1.5',
     interval: '3, -6, t2',
     bars: '+4, -2, ||',
     holds: 'fermata, //',
@@ -180,6 +181,7 @@ export const editor = {
     techniques: 'ped, *, legato',
   },
   typed: {
+    moveBy: 'Move by beats',
     techniques: 'Type a technique or pedal',
     ornaments: 'Type an ornament',
     repeats: 'Type a repeat, ending or jump',

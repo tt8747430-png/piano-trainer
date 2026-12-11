@@ -1228,7 +1228,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       if (chosen.length === 0) return state
       const from = Math.min(...chosen.map((n) => n.startTick))
       const to = Math.max(...chosen.map((n) => n.startTick + n.durationTicks))
-      const by = state.grid * action.direction
+      const by = (action.ticks ?? state.grid) * action.direction
       const moved = movedByGrid(draft, layer, { from, to }, by)
       if (!moved) return state
       const shift = (span: TickSpan): TickSpan => ({ from: span.from + by, to: span.to + by })
