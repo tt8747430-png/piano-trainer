@@ -2,7 +2,7 @@ import type { CSSProperties } from 'react'
 import { useBarName } from '@/shared/i18n'
 import { BAR, barWords } from '../model/bar-look'
 import { BarCells } from './BarCells'
-import { beatColumns } from './CellChords'
+import { beatColumns } from './beat-columns'
 
 export function PrintedBar({
   number,

@@ -17,7 +17,8 @@ import { beatsPerBar, type Key } from '@/shared/lib/music'
 import { WIDER_THAN_PHONE } from '../model/lit-keys'
 import type { SheetLayout } from '../model/sheet-columns'
 import { chordDragId, endDragId, sectionDragId } from '../model/sheet-dnd'
-import { ARROWS, ChordTile, revealChord, tileToward, type TileActs } from './ChordTile'
+import { ChordTile, type TileActs } from './ChordTile'
+import { ARROWS, revealChord, tileToward } from './tile-focus'
 
 const STILL = () => null
 

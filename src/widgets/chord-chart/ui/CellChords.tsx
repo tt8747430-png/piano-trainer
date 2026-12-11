@@ -1,29 +1,7 @@
-import { chordLabelWidth, cn } from '@/shared/lib'
+import { cn } from '@/shared/lib'
 import { printedSymbol } from '@/shared/lib/music'
 import { RaisedSymbol } from '@/shared/ui'
-
-const LATER = 0.8
-const INSET = 0.25
-const LEAST = 0.75
-
-function namesWidth(printed: readonly string[]): number {
-  return printed.reduce(
-    (sum, symbol, i) => sum + chordLabelWidth(symbol, i === 0 ? 1 : LATER) + (i > 0 ? 0.25 : 0),
-    0,
-  )
-}
-
-const CELL_INSET = 1.125
-
-export function beatColumns(cells: readonly (readonly string[])[]): string {
-  return cells
-    .map((chords) =>
-      chords.length === 0
-        ? 'minmax(0, 1fr)'
-        : `minmax(${(namesWidth(chords.map(printedSymbol)) * LEAST + CELL_INSET).toFixed(3)}rem, 1fr)`,
-    )
-    .join(' ')
-}
+import { INSET, LATER, LEAST, namesWidth } from './beat-columns'
 
 export type ChordFace = 'grid' | 'chart'
 const FACE: Record<ChordFace, { most: string; look: string }> = {
