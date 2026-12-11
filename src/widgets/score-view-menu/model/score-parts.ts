@@ -6,6 +6,7 @@ export const SHEET_PARTS = [
   'noteNames',
   'noteColours',
   'shapeNotes',
+  'voiceColours',
   'annotations',
   'outOfRange',
   'transposing',

@@ -1376,3 +1376,9 @@ them. Here Input on both staves (⇧⌥B, or its key in the Notes toolbox; Doric
 played key to the upper staff from middle C up and the lower below it; keys struck together land at one place on
 both staves as one Undo, and the caret moves on once. The caret line adds "Both staves, split at middle C". Editor
 state only, not saved. Voice colours wait: they need a saved View setting.
+
+### Voice colours, as Dorico's View › Note and Rest Colors (built 2026-12-11)
+
+`dorico/score-editing/NOTE_INPUT.md` N4.4: a View switch, Voice colours, after Shape notes, draws voice 2 in its
+own colour (the MEI layer's type `voice-2`, `score.css`), on the editor's and the Player's score. A saved View
+switch like Shape notes (`scoreView.voiceColours`, read with its default when missing, as Shape notes was added).

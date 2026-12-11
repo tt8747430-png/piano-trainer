@@ -88,6 +88,10 @@
   stroke: currentColor;
   stroke-width: 40px;
 }
+:root[data-voice-colours] [data-slot='score'] g.layer.voice-2 {
+  color: #c0602b;
+  fill: #c0602b;
+}
 [data-slot='score'] g.note.ink-red {
   color: #d92b2b;
   fill: #d92b2b;

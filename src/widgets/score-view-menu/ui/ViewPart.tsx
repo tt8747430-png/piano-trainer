@@ -28,6 +28,8 @@ function usePart(part: SheetPart): readonly [boolean, (on: boolean) => void] {
       return [view.noteColours, (noteColours) => setScoreView(store, { noteColours })]
     case 'shapeNotes':
       return [view.shapeNotes, (shapeNotes) => setScoreView(store, { shapeNotes })]
+    case 'voiceColours':
+      return [view.voiceColours, (voiceColours) => setScoreView(store, { voiceColours })]
     case 'annotations':
       return [view.annotations, (annotations) => setScoreView(store, { annotations })]
     case 'outOfRange':

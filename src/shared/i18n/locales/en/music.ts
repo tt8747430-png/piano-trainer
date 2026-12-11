@@ -274,6 +274,7 @@ export const music = {
       noteNames: 'Note names',
       noteColours: 'Note colours',
       shapeNotes: 'Shape notes',
+      voiceColours: 'Voice colours',
       annotations: 'Your annotations',
       outOfRange: 'Notes out of range',
       transposing: 'Transposing score',

@@ -276,6 +276,7 @@ export const music: LocaleResources['music'] = {
       noteNames: 'Названия нот',
       noteColours: 'Цвета нот',
       shapeNotes: 'Фигурные ноты',
+      voiceColours: 'Цвета голосов',
       annotations: 'Ваши пометки',
       outOfRange: 'Ноты вне диапазона',
       transposing: 'Транспонирующая партитура',

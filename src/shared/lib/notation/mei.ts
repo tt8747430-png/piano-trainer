@@ -602,7 +602,7 @@ class Writer {
       const layers = (measure.staves[staff] ?? []).map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
         const events = this.layer(voice.events, measure, staff, `${staff} ${v}`, stem, controls)
-        return `<layer n="${v + 1}">${v === 0 ? clef : ''}${events}</layer>`
+        return `<layer n="${v + 1}"${v > 0 ? ` type="voice-${v + 1}"` : ''}>${v === 0 ? clef : ''}${events}</layer>`
       })
       const written = `<staff n="${this.number(staff)}">${layers.join('') || '<layer n="1"/>'}</staff>`
       const over = ossia.get(staff)
@@ -680,7 +680,7 @@ class Writer {
       if (!voices || voices.length === 0) continue
       const layers = voices.map((voice, v) => {
         const stem = voice.stem === 'auto' ? '' : ` stem.dir="${voice.stem}"`
-        return `<layer n="${v + 1}">${this.layer(voice.events, measure, staff, `${staff} ${v}`, stem, own)}</layer>`
+        return `<layer n="${v + 1}"${v > 0 ? ` type="voice-${v + 1}"` : ''}>${this.layer(voice.events, measure, staff, `${staff} ${v}`, stem, own)}</layer>`
       })
       written.set(staff, `<oStaff n="${this.number(staff)}">${prefixed(layers.join(''))}</oStaff>`)
     }
