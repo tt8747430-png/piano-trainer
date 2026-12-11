@@ -23,10 +23,10 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Loop: running
-- Session: d0e5975d-a26f-45df-a379-04abf078aef7
+- Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
 - Item: score editor review loop, pass 3 (in the cloud): 5 reviewers running
-- Reached: pass 2 fixed and committed (f3dda8251); pass 3 restarted in the cloud after the local session's limit
+- Reached: pass 3 committed f1be8844c; consolidation step 0 (tokens) begun: type 13/15, motion, radius names, z names, leading-natural committed; next: hairlines, elevation, icon sizes, focus utilities
 
 ## The owner's asks, verbatim (open)
 
@@ -45,7 +45,13 @@ after every compaction, so the plan is read from the file, never from a summary.
     kernel it uses). A pass = review as it stands (parallel reviewers by part + the spec) → verify each finding →
     fix all → build → browser walk on both sizes → commit. When a pass ends, the next starts from the beginning.
     Passes: 1 done (1031ace54); Dorico keys (5abcde9fa) and Dorico's Notes toolbox (0f2fae2b9) built; pass 2 done
-    (5 reviews, ~50 findings fixed); pass 3 next. Left from pass 2: a selection over several staves (Dorico's ⇧↑↓ and
+    (5 reviews, ~50 findings fixed); pass 3 done (3bdf728f5, 873183b3e, f1be8844c; 5 reviews, ~56 findings). Left
+    from pass 3: palette keys for dashed, dotted, thick and `:|:` barlines (features `bar-marks.ts` `BARLINE_CHOICES`);
+    più, meno, appena, doppio, non troppo, non tanto and Tempo Equation keys and meno mosso (a qualifier on tempo
+    marks); poco and molto on hairpins; the fp builder; holds' typed codes in `TypedFields.tsx`; the status bar's page
+    number, Follow playhead and zoom's Whole page; a tie written in its end note's measure (Verovio warns "not encoded
+    in the measure of its start"); a popover hairpin over a selection (opening a field clears it); atonal and open
+    keys; additive meters kept as 2+3. Pass 4 after the consolidation plan. Left from pass 2: a selection over several staves (Dorico's ⇧↑↓ and
     ⌘⇧↑↓ outside note input), ⌥N/⌥M move to a staff, H hand tool, messa di voce down, Insert's Player and Global-bar
     scopes, the fourth dot, KeepBars and AllSongsShelf printed bar numbers, the dot kept on a new value (unverified).
     For pass 2 to check: changing a dotted note's value keeps the dot (a dotted half pressed to quarter becomes a
