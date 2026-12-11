@@ -52,9 +52,10 @@ Found:
 | Song        | free string      | `my-N`         | one model (A1)                                                                                                                             |
 
 Own songs and own patterns both use `my-N` (`entities/piece/model/own.ts:6`, `entities/pattern/model/own.ts:11`).
+Decided 2026-12-11: they stay `my-N`. Every reference goes through `ItemRef { kind, id }` (A5), so the kind tells them
+apart, and renaming would rewrite ids in six saved stores and the cloud for no gain.
 
-Target: one model per thing with `owner` (`built-in` or a learner) and `visibility` (private, group, public). One
-id scheme for learner items, unique across kinds. `own-lessons` folds into `lesson` and `course`.
+Target: one model per thing with `owner` (`built-in` or a learner) and `visibility` (private, group, public). `own-lessons` folds into `lesson` and `course`.
 
 ### A3. Collections
 
@@ -338,7 +339,7 @@ the hairline and layout utilities, then the canvas reading the token file. A lin
    input. Then `score-view`, `player`, `edit-score` and `playback` (B2, B3).
 3. **Content to the database (A6, A8):** every `content/` folder emptied; the `scores` and `lessons` tables with `schema_version`, the Markdown grammar and
    parser, the 54 lessons converted (each must give back the same blocks), the build-time snapshot, `document` (B2).
-4. **Built-in and own (A2):** one model each, one id scheme, `own-lessons` folded in. Then the item and edit routes
+4. **Built-in and own (A2):** one model each, `own-lessons` folded in. Then the item and edit routes
    (B1).
 5. **Collections and references (A3, A5):** `Collection` and `ItemRef`; then `collection`, `manage-items` and `share`.
 6. **Progress (A4):** `progress`, and the derived fields checked.
