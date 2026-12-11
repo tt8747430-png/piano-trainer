@@ -408,6 +408,7 @@ const MARK_ROWS: readonly MarkRow[] = [
   flag('hairpinWords', 'hpwords'),
   flag('tupletNoNumber', 'tupnonum'),
   flag('dynamicEditorial', 'dyned'),
+  flag('dynamicLinked', 'dynlk'),
   flag('tupletNoBracket', 'tupnobr'),
   flag('pocoAPoco', 'hppoco'),
   flag('hairpinPoco', 'hpless'),

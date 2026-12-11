@@ -43,6 +43,7 @@ import { fillSlashes } from './slashes'
 import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
 import { asOneStep, commit, dragBase, undone, undoneTo } from './history'
+import { withLinkedDynamics } from './linked-dynamics'
 import { keyPlayed, keyWaiting } from './keys-played'
 import {
   createdVoice,
@@ -356,15 +357,20 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
       ? state
       : reduce(state, { type: 'key', key, time: 0, together: Number.NEGATIVE_INFINITY })
   }
-  const next =
+  const done =
     state.selection?.staffHead !== undefined && ACROSS_STAVES.has(action.type)
       ? acrossStaves(state, action)
       : reduceChosen(state, action)
+  const next = UNDOING.has(action.type)
+    ? done
+    : { ...done, draft: withLinkedDynamics(state.draft, done.draft) }
   const grew = next.growing && ENDS_GROWING.has(action.type) ? { ...next, growing: null } : next
   return grew.waiting.length > 0 && (grew.layer !== state.layer || ENDS_WAITING.has(action.type))
     ? { ...grew, waiting: [] }
     : grew
 }
+
+const UNDOING: ReadonlySet<EditorAction['type']> = new Set(['undo', 'redo', 'undoTo'])
 
 const ACROSS_STAVES: ReadonlySet<EditorAction['type']> = new Set([
   'delete',
@@ -384,6 +390,7 @@ const ACROSS_STAVES: ReadonlySet<EditorAction['type']> = new Set([
   'fingers',
   'transformScale',
   'mapPitches',
+  'flag',
 ])
 
 function acrossStaves(state: EditorState, action: Keyed): EditorState {

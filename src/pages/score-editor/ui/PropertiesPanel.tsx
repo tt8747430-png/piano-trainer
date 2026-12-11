@@ -151,6 +151,7 @@ const read = (state: EditorState) => {
     hairpinWords: flaggedAs('hairpinWords')(state),
     tupletNoNumber: flaggedAs('tupletNoNumber')(state),
     dynamicEditorial: flaggedAs('dynamicEditorial')(state),
+    dynamicLinked: flaggedAs('dynamicLinked')(state),
     tupletNoBracket: flaggedAs('tupletNoBracket')(state),
     pocoAPoco: flaggedAs('pocoAPoco')(state),
     tempoTextOnly: flaggedAs('tempoTextOnly')(state),
@@ -206,6 +207,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
       | 'hairpinWords'
       | 'tupletNoNumber'
       | 'dynamicEditorial'
+      | 'dynamicLinked'
       | 'tupletNoBracket'
       | 'pocoAPoco'
       | 'tempoTextOnly',
@@ -383,6 +385,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         flag('tempoApprox', 'tempo', t('tempoApprox')),
         flag('tempoTextOnly', 'tempo', t('tempoTextOnly')),
         flag('dynamicEditorial', 'dynamics', t('dynamicEditorial')),
+        flag('dynamicLinked', 'dynamics', t('dynamicLinked')),
         flag('niente', 'dynamics', t('niente')),
         flag('hairpinWords', 'dynamics', t('hairpinWords')),
         flag('pocoAPoco', 'dynamics', t('pocoAPoco')),

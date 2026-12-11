@@ -782,6 +782,7 @@ export const editor = {
   dashedTie: 'Dashed tie',
   niente: 'Niente circle',
   dynamicEditorial: 'Editorial dynamic',
+  dynamicLinked: 'Linked dynamic',
   tupletNoNumber: 'Hide tuplet number',
   tupletNoBracket: 'Hide tuplet bracket',
   hairpinWords: 'Gradual dynamic as words',

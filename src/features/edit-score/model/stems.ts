@@ -238,6 +238,7 @@ export type NoteFlag =
   | 'hairpinWords'
   | 'tupletNoNumber'
   | 'dynamicEditorial'
+  | 'dynamicLinked'
   | 'tupletNoBracket'
   | 'pocoAPoco'
   | 'hairpinPoco'

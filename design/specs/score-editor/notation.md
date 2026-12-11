@@ -1648,3 +1648,20 @@ Dorico's dynamics carry free words after them ("p dolce cantando", its tutorial 
 Typed in the dynamic field after the dynamic (and after a qualifier: "sub. p dolce"), up to 40 letters; a hairpin
 typed after it ("p cresc", "p<f") stays a hairpin. Drawn in italic after the dynamic, saved with it (`dw:`), shown
 in the field when it opens again, and written to MusicXML as words in the dynamic's direction.
+
+### Linked dynamics (built 2026-12-11)
+
+Dorico's Edit › Dynamics › Link: dynamics at one position on several staves become one group, and changing one
+(its dynamic, qualifier, own words or brackets) changes every partner, in one undo step. Turned on and off by the
+Properties panel's Linked dynamic, over a selection across both staves (the Dynamics group shows when every chosen
+note carries one). Saved on each note (`dynlk`); a step after every edit copies a changed linked dynamic to the linked
+notes at the same position (`withLinkedDynamics`, `linked-dynamics.ts`). The Properties panel's flags now act on
+every staff of a selection, as the other edits do.
+
+### The 128th note (built 2026-12-11)
+
+Dorico's 1 key and its Notes toolbox's 1/128. The tick grid doubled to 10 080 a beat so a 128th is whole in simple
+and compound time; songs save beats, never ticks, so no save step. The note values are one list
+(`NOTE_VALUES`, `shared/lib/notation`), the editor's copy folded into it. 1 and the keypad's 1 write it; the toolbar's
+values past the 64th include it; MusicXML writes `128th`. The shortest value an edit snaps to is the 128th
+(`finestValue`).
