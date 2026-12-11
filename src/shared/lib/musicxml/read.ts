@@ -1095,11 +1095,15 @@ function readNote(
       switch (child.name) {
         case 'tied':
           if (child.attrs.type === 'start') tieStart = true
+          if (child.attrs.type === 'start' && child.attrs['line-type'] === 'dashed')
+            marks.tieDashed = true
           if (child.attrs.type === 'stop') tieStop = true
           if (child.attrs.type === 'let-ring') marks.laissezVibrer = true
           break
         case 'slur':
           if (child.attrs.type === 'start') marks.slurStart = slurSide(child.attrs)
+          if (child.attrs.type === 'start' && child.attrs['line-type'] === 'dashed')
+            marks.slurDashed = true
           if (child.attrs.type === 'stop') marks.slurEnd = true
           break
         case 'articulations':

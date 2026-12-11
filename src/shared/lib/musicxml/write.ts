@@ -759,6 +759,7 @@ class PartWriter {
           ? tag('tied', {
               type: 'start',
               orientation: marks?.tieSide && (marks.tieSide === 'above' ? 'over' : 'under'),
+              'line-type': marks?.tieDashed && 'dashed',
             })
           : '',
         marks?.laissezVibrer && !written.tie ? tag('tied', { type: 'let-ring' }) : '',
@@ -1035,7 +1036,8 @@ class PartWriter {
     }
     if (marks.slurStart) {
       const placement = marks.slurStart === true ? {} : { placement: marks.slurStart }
-      out.push(tag('slur', { type: 'start', number: n, ...placement }))
+      const line = marks.slurDashed ? { 'line-type': 'dashed' } : {}
+      out.push(tag('slur', { type: 'start', number: n, ...placement, ...line }))
       open.slur = true
     }
     return out.join('')

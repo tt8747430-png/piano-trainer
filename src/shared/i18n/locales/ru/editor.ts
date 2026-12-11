@@ -691,6 +691,8 @@ export const editor: LocaleResources['editor'] = {
   hideStem: 'Скрыть штиль',
   hideNotehead: 'Скрыть головку',
   hideAccidental: 'Скрыть знак альтерации',
+  dashedSlur: 'Пунктирная лига',
+  dashedTie: 'Пунктирная связующая лига',
   repeat: 'Повторить',
   grace: 'Форшлаг',
   acciaccatura: 'Короткий форшлаг',

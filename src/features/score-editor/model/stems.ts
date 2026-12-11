@@ -246,6 +246,8 @@ export const NOTE_FLAGS = [
   'noStem',
   'noHead',
   'noAccid',
+  'slurDashed',
+  'tieDashed',
   'featherAccel',
   'featherRit',
 ] as const

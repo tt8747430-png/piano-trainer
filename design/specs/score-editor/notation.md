@@ -1410,3 +1410,10 @@ made does nothing. One Undo. Dorico's Lengthen by… is the existing Double and 
 ends in Undo to, the last 12 steps newest first, each named by what it did as the version history names a moment
 ("+3 notes, −3 notes · bar 1"; a change that adds or removes no note reads "A change · bar 1"); choosing one undoes
 back to before it, and Redo walks forward again.
+
+### Dashed slurs and ties, Dorico's line style (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §2 Slur ("Dash/dot") and `NOTE_ANATOMY_EDITING.md` §7: editorial
+slurs and ties drawn dashed. Two note flags, Dashed slur (on the slur's first note) and Dashed tie (on the tied
+note), as keys in the Notes toolbox and rows in Properties › Ties; saved words `slurdash`, `tiedash`; MEI
+`lform="dashed"`; MusicXML `line-type="dashed"`, read back.

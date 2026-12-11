@@ -418,6 +418,7 @@ interface Open {
     readonly arch?: number
     readonly head?: number
     readonly tail?: number
+    readonly dashed?: true
   }
   hairpin?: {
     readonly id: string
@@ -548,6 +549,7 @@ class Writer {
   private readonly tied = new Map<string, Map<number, string>>()
   private readonly carried = new Map<StaffId, Map<number, string>>()
   private readonly tieSides = new Map<string, CurveSide>()
+  private readonly tieDashes = new Set<string>()
   private readonly open = new Map<StaffId, Open>()
   private readonly words = new Map<number, boolean>()
   private readonly spans = new Map<number, string[]>()
@@ -827,7 +829,7 @@ class Writer {
       const raised = head || tail ? ` type="lift-${head}_${tail}"` : ''
       if (from)
         controls.push(
-          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}${raised}/>`,
+          `<tie xml:id="${markId(staff, event.tick, `tie${written.midi}`)}" staff="${this.number(staff)}" startid="#${from}" endid="#${noteId}"${this.tieSides.has(from) ? ` curvedir="${this.tieSides.get(from)}"` : ''}${this.tieDashes.has(from) ? ' lform="dashed"' : ''}${raised}/>`,
         )
       else if (marks?.tieIn)
         controls.push(
@@ -836,6 +838,7 @@ class Writer {
       if (written.tie) {
         tied.set(written.midi, noteId)
         if (side) this.tieSides.set(noteId, side)
+        if (marks?.tieDashed) this.tieDashes.add(noteId)
       }
       if (this.options.fingers && written.finger !== undefined)
         controls.push(
@@ -970,7 +973,7 @@ class Writer {
       const { vo = 0, ho, head = 0, tail = 0 } = open.slur
       const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${ho ? ` startho="${ho}" endho="${ho}"` : ''}${open.slur.arch ? ` bulge="${open.slur.arch} 50"` : ''}`
       controls.push(
-        `<slur xml:id="${markId(staff, tickOfId(open.slur.id), 'slur')}" staff="${n}" startid="#${open.slur.id}" endid="#${id}"${side}${place}/>`,
+        `<slur xml:id="${markId(staff, tickOfId(open.slur.id), 'slur')}" staff="${n}" startid="#${open.slur.id}" endid="#${id}"${side}${place}${open.slur.dashed ? ' lform="dashed"' : ''}/>`,
       )
       open.slur = undefined
     }
@@ -983,6 +986,7 @@ class Writer {
         ...(marks.offsets?.arch ? { arch: marks.offsets.arch } : {}),
         ...(marks.offsets?.slurHead ? { head: marks.offsets.slurHead } : {}),
         ...(marks.offsets?.slurTail ? { tail: marks.offsets.slurTail } : {}),
+        ...(marks.slurDashed ? { dashed: true as const } : {}),
       }
     if (marks.hairpin) {
       if (open.hairpin)

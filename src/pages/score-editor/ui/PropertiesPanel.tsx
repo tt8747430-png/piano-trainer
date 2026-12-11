@@ -83,6 +83,8 @@ const read = (state: EditorState) => {
     noStem: flaggedAs('noStem')(state),
     noHead: flaggedAs('noHead')(state),
     noAccid: flaggedAs('noAccid')(state),
+    slurDashed: flaggedAs('slurDashed')(state),
+    tieDashed: flaggedAs('tieDashed')(state),
     uncautioned: flaggedAs('uncautioned')(state),
     laissezVibrer: flaggedAs('laissezVibrer')(state),
     beamSet: beamMarked(state),
@@ -100,7 +102,16 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
   const [activeOnly, setActiveOnly] = useState(false)
   const flag = (
     id:
-      'cue' | 'forced' | 'mute' | 'noStem' | 'noHead' | 'noAccid' | 'uncautioned' | 'laissezVibrer',
+      | 'cue'
+      | 'forced'
+      | 'mute'
+      | 'noStem'
+      | 'noHead'
+      | 'noAccid'
+      | 'uncautioned'
+      | 'laissezVibrer'
+      | 'slurDashed'
+      | 'tieDashed',
     group: Group,
     label: string,
   ): Row => ({
@@ -204,6 +215,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         flag('noHead', 'notes', t('hideNotehead')),
         flag('uncautioned', 'accidentals', t('suppressCourtesy')),
         flag('noAccid', 'accidentals', t('hideAccidental')),
+        flag('slurDashed', 'ties', t('dashedSlur')),
+        flag('tieDashed', 'ties', t('dashedTie')),
         {
           id: 'beam',
           group: 'beams',

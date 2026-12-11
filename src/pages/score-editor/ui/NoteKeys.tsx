@@ -571,6 +571,8 @@ function NoteBar() {
       {onStaff ? <FlagKey flag="laissezVibrer" /> : null}
       {onStaff ? <FlagKey flag="forced" /> : null}
       {onStaff ? <FlagKey flag="mute" /> : null}
+      {onStaff ? <FlagKey flag="slurDashed" /> : null}
+      {onStaff ? <FlagKey flag="tieDashed" /> : null}
       {onStaff ? <ScissorsKeys /> : null}
       {onStaff ? <MeetNextKeys /> : null}
       {onStaff && !toolbar ? <TieKey /> : null}
@@ -1215,11 +1217,37 @@ const FLAG_LABEL = {
   noStem: 'hideStem',
   noHead: 'hideNotehead',
   noAccid: 'hideAccidental',
+  slurDashed: 'dashedSlur',
+  tieDashed: 'dashedTie',
   featherAccel: 'beams.featherAccel',
   featherRit: 'beams.featherRit',
 } as const
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  slurDashed: (
+    <path
+      d="M4 15c4-6 12-6 16 0"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.8"
+      strokeDasharray="2.6 2"
+      strokeLinecap="round"
+    />
+  ),
+  tieDashed: (
+    <>
+      <ellipse cx="6" cy="16" rx="2.4" ry="1.8" transform="rotate(-20 6 16)" />
+      <ellipse cx="18" cy="16" rx="2.4" ry="1.8" transform="rotate(-20 18 16)" />
+      <path
+        d="M7 12.5c3-2.5 7-2.5 10 0"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.6"
+        strokeDasharray="2.2 1.8"
+        strokeLinecap="round"
+      />
+    </>
+  ),
   featherAccel: (
     <path
       d="M4 18V7M20 18V4M4 7L20 4M4 7.5L20 8M4 8L20 12"
