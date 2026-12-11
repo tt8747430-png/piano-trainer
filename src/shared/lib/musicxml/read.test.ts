@@ -239,6 +239,28 @@ describe('readMusicXml', () => {
     ])
   })
 
+  it('reads cresc. with dashes as a hairpin written as words, and a stray dashes stop as nothing', () => {
+    const quarter = `<note>${pitch('C', 5)}<duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>`
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><time><beats>3</beats><beat-type>4</beat-type></time></attributes>
+    <direction placement="below"><direction-type><words font-style="italic">poco a poco cresc.</words></direction-type><direction-type><dashes type="start"/></direction-type><staff>1</staff></direction>
+    ${quarter}
+    <direction><direction-type><dashes type="stop"/></direction-type><staff>1</staff></direction>
+    ${quarter}
+    <direction><direction-type><dashes type="stop"/></direction-type><staff>1</staff></direction>
+    ${quarter}
+  </measure></part>
+</score-partwise>`
+    expect(readMusicXml(xml).notes.map((n) => n.marks)).toEqual([
+      { hairpin: 'cresc', hairpinWords: true, pocoAPoco: true },
+      { hairpin: 'end' },
+      undefined,
+    ])
+  })
+
   it('refuses what is no score', () => {
     expect(() => readMusicXml('<html><body/></html>')).toThrow(NotAScoreError)
     expect(() => readMusicXml('<score-partwise/>')).toThrow(NotAScoreError)

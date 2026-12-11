@@ -239,6 +239,13 @@ const EXPRESSION_BY_GLYPH = new Map<string, Expression>(
   }),
 )
 
+const HAIRPIN_BY_WORDS = new Map<string, 'cresc' | 'dim'>([
+  ['cresc', 'cresc'],
+  ['dim', 'dim'],
+  ['poco a poco cresc', 'cresc'],
+  ['poco a poco dim', 'dim'],
+])
+
 const EXPRESSION_WORDS = new Map<string, Expression>([
   ...EXPRESSIONS.map(
     (expression) => [normalWords(EXPRESSION_TEXT[expression]), expression] as const,
@@ -470,6 +477,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const octave = new Map<number, OctaveLine>()
     const bracket = new Map<number, BracketLine>()
     const bracketRun = new Map<number, Building[]>()
+    const gradualOpen = new Set<number>()
     const graces = new Map<string, GraceNote[]>()
     const verses = new Map<string, number>()
     const last = new Map<string, Building>()
@@ -567,7 +575,15 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               start + Math.round(at + exact(numberAt(child, 'offset') ?? 0, divisions.value))
             const staff = staffOf(numberAt(child, 'staff') ?? 1)
             readDirection(child, {
-              mark: (marks) => pending.push({ staff, tick, marks }),
+              mark: (marks) => {
+                if (marks.hairpinWords) gradualOpen.add(staff)
+                else if (marks.hairpin) gradualOpen.delete(staff)
+                pending.push({ staff, tick, marks })
+              },
+              gradualEnd: () => {
+                if (!gradualOpen.delete(staff)) return
+                pending.push({ staff, tick, marks: { hairpin: 'end' } })
+              },
               pedal: (kind) => pedal.push({ tick, kind }),
               octave: (line) => (line ? octave.set(staff, line) : octave.delete(staff)),
               bracket: (line, arrow) => {
@@ -860,6 +876,7 @@ function bracketOf(form: string | undefined, end: string | undefined): BracketLi
 
 interface DirectionReader {
   readonly mark: (marks: NoteMarks) => void
+  readonly gradualEnd: () => void
   readonly pedal: (kind: Pedal) => void
   readonly octave: (line: OctaveLine | undefined) => void
   readonly bracket: (line: BracketLine | undefined, arrow: boolean) => void
@@ -884,6 +901,9 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   const namesTempo =
     sound?.attrs.tempo !== undefined ||
     childrenOf(direction, 'direction-type').some((type) => childOf(type, 'metronome'))
+  const dashes = childrenOf(direction, 'direction-type')
+    .map((type) => childOf(type, 'dashes'))
+    .find((each) => each !== undefined)
   for (const type of childrenOf(direction, 'direction-type')) {
     for (const child of type.children) {
       if (typeof child === 'string') continue
@@ -909,6 +929,10 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
             else if (qualifier) read.mark({ dynamicQualifier: qualifier })
             else read.leave('dynamics')
           }
+          break
+        }
+        case 'dashes': {
+          if (child.attrs.type === 'stop') read.gradualEnd()
           break
         }
         case 'wedge': {
@@ -953,6 +977,15 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const written = textOf(child).trim()
           const words = normalWords(written)
           if (words === '') break
+          const gradual = dashes?.attrs.type === 'start' ? HAIRPIN_BY_WORDS.get(words) : undefined
+          if (gradual) {
+            read.mark({
+              hairpin: gradual,
+              hairpinWords: true,
+              ...(words.startsWith('poco a poco') ? { pocoAPoco: true } : {}),
+            })
+            break
+          }
           const expression = EXPRESSION_WORDS.get(words)
           const jump = JUMP_BY_WORDS.get(words)
           const swing = SWING_BY_TEXT.get(written)

@@ -1529,3 +1529,6 @@ tempo>` give the word as text only (`tempoTextOnly`), as the writer writes them.
 
 MusicXML writes one tuplet's hidden number or bracket on its `<tuplet>` (`show-number="none"`, `bracket="no"`). An
 editorial dynamic's brackets have no MusicXML enclosure, so it is written as the plain dynamic.
+
+A hairpin written as words goes to MusicXML as italic "cresc."/"dim." (with "poco a poco") and `<dashes>` to its
+end, and reads back the same; a `<dashes type="stop">` with no such words open is left alone.

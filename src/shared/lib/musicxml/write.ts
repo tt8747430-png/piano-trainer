@@ -344,7 +344,7 @@ const BRACKET_XML: Readonly<
 
 interface Open {
   slur: boolean
-  hairpin: boolean
+  hairpin: false | 'wedge' | 'dashes'
   octave: false | 8 | 15 | 22
   bracket?: BracketLine
   gliss?: boolean
@@ -604,8 +604,7 @@ class PartWriter {
             staffXml(number),
           ),
         )
-      if (open.hairpin)
-        out.push(direction(undefined, tag('wedge', { type: 'stop' }), staffXml(number)))
+      if (open.hairpin) out.push(direction(undefined, hairpinStop(open.hairpin), staffXml(number)))
       if (open.bracket)
         out.push(
           direction(
@@ -907,8 +906,21 @@ class PartWriter {
         ),
       )
     if (marks.hairpin) {
-      if (open.hairpin) out.push(direction(below, tag('wedge', { type: 'stop' }), staffXml(number)))
-      if (marks.hairpin !== 'end')
+      if (open.hairpin) out.push(direction(below, hairpinStop(open.hairpin), staffXml(number)))
+      if (marks.hairpin !== 'end' && marks.hairpinWords)
+        out.push(
+          direction(
+            below,
+            tag(
+              'words',
+              { 'font-style': 'italic' },
+              `${marks.pocoAPoco ? 'poco a poco ' : ''}${marks.hairpin === 'cresc' ? 'cresc.' : 'dim.'}`,
+            ),
+            tag('direction-type', {}, tag('dashes', { type: 'start' })),
+            staffXml(number),
+          ),
+        )
+      else if (marks.hairpin !== 'end')
         out.push(
           direction(
             below,
@@ -919,7 +931,7 @@ class PartWriter {
             staffXml(number),
           ),
         )
-      open.hairpin = marks.hairpin !== 'end'
+      open.hairpin = marks.hairpin === 'end' ? false : marks.hairpinWords ? 'dashes' : 'wedge'
     }
     if (marks.tempo !== undefined) {
       const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
@@ -1126,6 +1138,9 @@ function tupletShown(style: NotationStyle | undefined, own?: NoteMarks): Record<
 }
 
 const TENTHS_PER_HALF_SPACE = 5
+
+const hairpinStop = (open: 'wedge' | 'dashes'): string =>
+  tag(open === 'wedge' ? 'wedge' : 'dashes', { type: 'stop' })
 
 function direction(
   placement: 'above' | 'below' | undefined,
