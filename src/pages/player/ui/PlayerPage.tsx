@@ -36,7 +36,7 @@ import {
 import { singleStaff } from '@/shared/lib/notation'
 import { useShareSong, type SongToShare } from '@/features/share-song'
 import { useDuplicateSong } from '@/features/edit-piece'
-import { useSongExport } from '@/features/song-files'
+import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
 import { useUp, useSetSearch } from '@/shared/lib'

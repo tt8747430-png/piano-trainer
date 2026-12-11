@@ -1,4 +1,4 @@
-import { ExportSheet, type ExportFiles } from '@/features/song-files'
+import { ExportSheet, type ExportFiles } from '@/features/files'
 
 export function PlayerExport({
   open,

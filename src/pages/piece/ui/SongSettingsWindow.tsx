@@ -22,7 +22,7 @@ import {
   useSongActions,
 } from '@/features/manage-library'
 import { songToShare, useShareSong } from '@/features/share-song'
-import { SongExportRows } from '@/features/song-files'
+import { SongExportRows } from '@/features/files'
 import { useForgetScreens, type SettingsWindowPage, type SettingsWindowState } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import {

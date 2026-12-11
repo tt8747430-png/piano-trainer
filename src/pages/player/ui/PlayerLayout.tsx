@@ -91,7 +91,7 @@ import {
 import { useChordKeys } from '../model/use-chord-keys'
 import { PlayerExport } from './PlayerExport'
 import { usePlayerFiles } from '../model/use-player-files'
-import { useExportItems, type GraphicsFormat, type MusicXmlFormat } from '@/features/song-files'
+import { useExportItems, type GraphicsFormat, type MusicXmlFormat } from '@/features/files'
 import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
 import type { ScoreAnnotation } from '@/shared/lib/notation'

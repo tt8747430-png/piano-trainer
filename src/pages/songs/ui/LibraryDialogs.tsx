@@ -1,7 +1,7 @@
 import type { ShelvedFolder } from '@/entities/library'
 import { isSongCollectionId, useRepertoire } from '@/entities/piece'
 import { DeleteFolderAsk, FolderSheet, MoveSheet } from '@/features/manage-library'
-import { ExportSheet, useSongFiles, type ExportFiles } from '@/features/song-files'
+import { ExportSheet, useSongFiles, type ExportFiles } from '@/features/files'
 import type { LibraryPage } from '../model/use-library-page'
 import { DeleteAsk } from './DeleteAsk'
 import { NewSongSheet } from './NewSongSheet'

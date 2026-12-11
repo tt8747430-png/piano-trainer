@@ -1,6 +1,6 @@
 import { Outlet, useRouterState } from '@tanstack/react-router'
 import { type ReactNode, useLayoutEffect, useState } from 'react'
-import { ReloadOnRestore } from '@/features/backup-data'
+import { ReloadOnRestore } from '@/features/files'
 import { useFirstMidiSession, useTrackAchievements } from '@/features/progress'
 import { ShortcutsHelp } from '@/features/shortcuts-help'
 import {

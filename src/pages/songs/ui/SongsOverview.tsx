@@ -1,7 +1,7 @@
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useLibraryLayout } from '@/entities/library'
-import { useSongImport } from '@/features/song-files'
+import { useSongImport } from '@/features/files'
 import { LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
 import { RowLink, ScreenHeader, SearchField, SectionHead } from '@/shared/ui'
 import type { SongsHome } from '../model/explore-view'

@@ -8,7 +8,7 @@ import {
   type GraphicsFormat,
   type MusicXmlFormat,
   type PlayedMusic,
-} from '@/features/song-files'
+} from '@/features/files'
 
 interface PlayerMusic {
   readonly music: Omit<PlayedMusic, 'names' | 'lead'>
