@@ -25,8 +25,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
-- Item: the Dorico list, partial beam direction (step 4 of the 2026-12-11 order)
-- Reached: the centred beam committed; partial beam direction next
+- Item: the Dorico list, ornaments and marks Verovio cannot draw (step 4 of the 2026-12-11 order)
+- Reached: partial beam direction committed; the slashed turn, Haydn's ornament, stress and unstress, split pedal and
+  rest height next, each after its reference images
 
 ## The owner's asks, verbatim (open)
 
@@ -47,7 +48,7 @@ after every compaction, so the plan is read from the file, never from a summary.
     3. [x] /code-review, two rounds, each fixed (00f4be5cf); pass 4's findings fixed (8776a6772).
     4. [ ] The Dorico features left (the list below), each after its reference images. Done: Insert's Player scope,
            the selection over several staves with its clipboard and touch ways in, Transform scale, Map pitches, a
-           dynamic's own words. The 128th note, linked dynamics, the centred beam. Now: partial beam direction. Next: ornaments, selection handles, layout,
+           dynamic's own words. The 128th note, linked dynamics, the centred beam, partial beam direction. Now: ornaments Verovio cannot draw. Next: ornaments, selection handles, layout,
            audio.
     5. [x] Research and the research folder swept (a98f68f7a): the small items built (stuck keys, the scale finder,
            the chord quiz's staff); the rest queued for a canvas round (daily goal, latency calibration, weakness
@@ -91,8 +92,7 @@ after every compaction, so the plan is read from the file, never from a summary.
     - [x] The 128th note (the tick grid doubled; songs save beats, so no save step).
     - [x] Dynamics: a dynamic's own free words; linked dynamics (Link, as Dorico's).
     - [x] Properties panel: a switch row's words turn its switch (a label over the switch and its words).
-    - [ ] Beams: centred beam and fanned beams built; partial beam direction (drawn by us: Verovio has no beamlet
-          direction) next.
+    - [x] Beams: the centred beam, fanned beams, partial beam direction (drawn by us).
     - [ ] Ornaments and marks Verovio cannot draw: the slashed turn, Haydn's ornament, stress/unstress, split pedal,
           rest height (drawn by us).
     - [ ] Selection: Tab through the items at one position (Dorico's ⌥Tab is there; plain Tab stays focus), show all

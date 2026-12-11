@@ -322,6 +322,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('beams.featherAccel'), act({ type: 'flag', flag: 'featherAccel' })),
                   item(t('beams.featherRit'), act({ type: 'flag', flag: 'featherRit' })),
                   item(t('beams.centred'), act({ type: 'flag', flag: 'beamCentred' })),
+                  item(t('beams.beamletLeft'), act({ type: 'flag', flag: 'beamletLeft' })),
+                  item(t('beams.beamletRight'), act({ type: 'flag', flag: 'beamletRight' })),
                   item(t('beams.auto'), act({ type: 'beam', beam: null })),
                 ])}
                 {sub(t('scoreMenu.rhythm'), [

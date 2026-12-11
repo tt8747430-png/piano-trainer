@@ -1256,6 +1256,8 @@ function BeamKeys() {
     <FlagKey key="featherAccel" flag="featherAccel" />,
     <FlagKey key="featherRit" flag="featherRit" />,
     <FlagKey key="beamCentred" flag="beamCentred" />,
+    <FlagKey key="beamletLeft" flag="beamletLeft" />,
+    <FlagKey key="beamletRight" flag="beamletRight" />,
   ]
 }
 
@@ -1346,6 +1348,8 @@ const FLAG_LABEL = {
   tempoTextOnly: 'tempoTextOnly',
   featherAccel: 'beams.featherAccel',
   beamCentred: 'beams.centred',
+  beamletLeft: 'beams.beamletLeft',
+  beamletRight: 'beams.beamletRight',
   featherRit: 'beams.featherRit',
 } as const
 
@@ -1507,6 +1511,24 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
         strokeLinecap="round"
       />
     </>
+  ),
+  beamletLeft: (
+    <path
+      d="M4 8L20 8M6 8V19M18 8V19M11 12L18 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
+  ),
+  beamletRight: (
+    <path
+      d="M4 8L20 8M6 8V19M18 8V19M6 12L13 12"
+      fill="none"
+      stroke="currentColor"
+      strokeWidth="1.6"
+      strokeLinecap="round"
+    />
   ),
   beamCentred: (
     <path

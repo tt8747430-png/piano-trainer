@@ -1674,3 +1674,11 @@ beam is written `place="mixed"`. Where the notes leave no room between them (a f
 above, as there is no centre to hang it from. From the beams palette, the score menu's Stems and beams, over every
 staff of a selection. Fanned beams were already built (Feathered beam, accel. and rit.); Dorico's partial beam
 direction is still to come.
+
+### Partial beam direction (built 2026-12-11)
+
+Dorico's Edit › Beaming › Set Partial Beam Direction › Left or Right: a note's partial beam (a 16th's beamlet beside
+eighths) points the way chosen. Saved on the note (`bll`, `blr`, one excluding the other). Verovio has no beamlet
+direction, so we draw it: after Verovio, the beamlet that ends at the note's stem and at no other stem is mirrored to
+the stem's other side along the beam's slope (`turnBeamlets`, `svg-beamlets.ts`). From the beams palette and the score
+menu's Stems and beams.

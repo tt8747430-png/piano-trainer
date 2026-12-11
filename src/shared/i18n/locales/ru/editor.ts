@@ -1059,6 +1059,8 @@ export const editor: LocaleResources['editor'] = {
     featherAccel: 'Веерная вязка, accel.',
     featherRit: 'Веерная вязка, rit.',
     centred: 'Вязка посередине',
+    beamletLeft: 'Неполная вязка влево',
+    beamletRight: 'Неполная вязка вправо',
   },
   regroup: 'Перегруппировать ритм',
   requantize: 'Выровнять по сетке',

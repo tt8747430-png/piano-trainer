@@ -1,0 +1,75 @@
+import { layerNumber, noteId, type Score } from '@/shared/lib/notation'
+
+const NEAR = 12
+
+type Side = 'left' | 'right'
+
+function turned(score: Score): Map<string, Side> {
+  const found = new Map<string, Side>()
+  for (const measure of score.measures)
+    for (const staff of score.staves)
+      for (const [v, voice] of (measure.staves[staff] ?? []).entries())
+        for (const event of voice.events) {
+          if (event.kind !== 'notes') continue
+          const side = event.marks?.beamletLeft
+            ? 'left'
+            : event.marks?.beamletRight
+              ? 'right'
+              : undefined
+          if (side) found.set(noteId(staff, event.tick, layerNumber(voice, v), 0), side)
+        }
+  return found
+}
+
+const stemX = (note: Element): number | null => {
+  const d = note.querySelector(':scope > g.stem path')?.getAttribute('d')
+  const x = d?.match(/^M\s*(-?\d+(?:\.\d+)?)/)?.[1]
+  return x === undefined ? null : Number(x)
+}
+
+const pointsOf = (polygon: SVGPolygonElement): (readonly [number, number])[] =>
+  (polygon.getAttribute('points') ?? '')
+    .trim()
+    .split(/\s+/)
+    .map((pair) => {
+      const [x = 0, y = 0] = pair.split(',').map(Number)
+      return [x, y] as const
+    })
+
+export function turnBeamlets(svg: SVGSVGElement, score: Score) {
+  const sides = turned(score)
+  if (sides.size === 0) return
+  for (const [id, side] of sides) {
+    const note = svg.querySelector(`g.note[id="${id}"]`)
+    const holder = note?.closest('g.chord') ?? note
+    const beam = holder?.closest('g.beam')
+    const stem = holder ? stemX(holder) : null
+    if (!beam || stem === null) continue
+    const stems = [...beam.querySelectorAll(':scope > g.note, :scope > g.chord')].flatMap(
+      (each) => {
+        const x = stemX(each)
+        return x === null ? [] : [x]
+      },
+    )
+    const isStem = (x: number) => stems.some((s) => Math.abs(s - x) < NEAR)
+    for (const polygon of beam.querySelectorAll<SVGPolygonElement>(':scope > polygon')) {
+      const points = pointsOf(polygon)
+      const xs = points.map(([x]) => x)
+      const from = Math.min(...xs)
+      const to = Math.max(...xs)
+      const atLeft = Math.abs(from - stem) < NEAR
+      const atRight = Math.abs(to - stem) < NEAR
+      const pointsLeft = atRight && !isStem(from)
+      const pointsRight = atLeft && !isStem(to)
+      if (!(side === 'left' ? pointsRight : pointsLeft)) continue
+      const length = to - from
+      const ys = (x: number) => points.filter(([px]) => px === x).map(([, y]) => y)
+      const slope = ((ys(to)[0] ?? 0) - (ys(from)[0] ?? 0)) / (length || 1)
+      const shift = side === 'right' ? length : -length
+      polygon.setAttribute(
+        'points',
+        points.map(([x, y]) => `${x + shift},${y + slope * shift}`).join(' '),
+      )
+    }
+  }
+}

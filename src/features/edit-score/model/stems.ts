@@ -240,6 +240,8 @@ export type NoteFlag =
   | 'dynamicEditorial'
   | 'dynamicLinked'
   | 'beamCentred'
+  | 'beamletLeft'
+  | 'beamletRight'
   | 'tupletNoBracket'
   | 'pocoAPoco'
   | 'hairpinPoco'
@@ -254,6 +256,8 @@ const EXCLUDED: Partial<Record<NoteFlag, NoteFlag>> = {
   featherRit: 'featherAccel',
   hairpinPoco: 'hairpinMolto',
   hairpinMolto: 'hairpinPoco',
+  beamletLeft: 'beamletRight',
+  beamletRight: 'beamletLeft',
 }
 
 export function flagNotes(draft: Draft, layer: NoteLayer, where: Where, flag: NoteFlag): Draft {
