@@ -9,6 +9,7 @@ export function useEditorShortcutList(run: {
   readonly play: () => void
   readonly replay: () => void
   readonly zoom: CanvasZoom | null
+  readonly hand: () => void
 }): void {
   const { t } = useTranslation(['editor', 'music'])
   const editorKeys = useEditorKeys()
@@ -284,6 +285,11 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.clip'), shown: [mod, 'C', 'X', 'V'] },
     ...(dorico && zoom
       ? [
+          {
+            label: t('status.hand'),
+            combo: { code: 'KeyH' },
+            run: run.hand,
+          },
           {
             label: t('music:sheet.canvas.zoomIn'),
             combo: { code: 'KeyZ' },

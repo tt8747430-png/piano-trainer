@@ -28,6 +28,7 @@ import {
   SheetPill,
   SheetToolsContext,
   FollowPlayheadContext,
+  CanvasHand,
   type CanvasZoom,
 } from '@/shared/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
@@ -45,6 +46,7 @@ import { SongExportSheet } from '@/features/files'
 import { CaretLine } from './CaretLine'
 import { CaretClock } from './CaretClock'
 import { FollowPlayheadSwitch } from './FollowPlayheadSwitch'
+import { PointerTools } from './PointerTools'
 import { CommentDialog } from './CommentKeys'
 import { useCommentShortcuts } from '../model/use-comments'
 import { CreditsForm } from './CreditsForm'
@@ -138,11 +140,13 @@ function EditorScreen({
   const [exporting, setExporting] = useState(false)
   const [printing, setPrinting] = useState(false)
   const [zoom, setZoom] = useState<CanvasZoom | null>(null)
+  const [hand, setHand] = useState(false)
   useEditorShortcutList({
     tool: editor.actions.runTool,
     play: editor.actions.togglePlay,
     replay: editor.actions.replay,
     zoom,
+    hand: () => setHand((on) => !on),
   })
   const panel = usePalettePanel()
   const idle = editor.takes.stage === 'idle'
@@ -266,6 +270,7 @@ function EditorScreen({
                   <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
                 ) : null}
                 <FollowPlayheadSwitch />
+                <PointerTools hand={hand} onHand={setHand} />
                 <GridMenu />
                 <SheetLayoutTools />
                 {zoom ? <ZoomKeys zoom={zoom} /> : null}
@@ -308,7 +313,9 @@ function EditorScreen({
               <div className="relative flex min-h-0 flex-1 flex-col">
                 <SheetToolsContext value={panel && !rail ? <SheetLayoutTools /> : null}>
                   <div className="min-h-0 flex-1">
-                    <FollowPlayheadContext value={following}>{music}</FollowPlayheadContext>
+                    <FollowPlayheadContext value={following}>
+                      <CanvasHand value={hand}>{music}</CanvasHand>
+                    </FollowPlayheadContext>
                   </div>
                 </SheetToolsContext>
                 {editor.view.layout === 'page' || !panel || rail ? null : (

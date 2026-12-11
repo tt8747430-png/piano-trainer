@@ -14,3 +14,5 @@ export interface CanvasZoom {
 export const CanvasScale = createContext(1)
 
 export const CanvasZoomHost = createContext<((zoom: CanvasZoom | null) => void) | null>(null)
+
+export const CanvasHand = createContext(false)

@@ -22,12 +22,13 @@ import {
   zoomEnds,
   zoomStop,
   type CanvasView,
+  cn,
+  RING_REACH,
 } from '@/shared/lib'
-import { RING_REACH } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { RevealContext, type Revealed } from './canvas-reveal'
 import { SheetPill } from './SheetPill'
-import { CanvasScale, CanvasZoomHost } from './canvas-zoom'
+import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
 
 const DRAG_START = 6
@@ -241,6 +242,14 @@ export function PageCanvas({
 
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const dragging = useRef(false)
+  const hand = use(CanvasHand)
+  const onHandDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!hand || event.button !== 0) return
+    const target = event.target
+    if (target instanceof Element && target.closest('[data-slot="sheet-pill"]')) return
+    event.stopPropagation()
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+  }
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target
     if (!(target instanceof Element)) return
@@ -286,6 +295,8 @@ export function PageCanvas({
     })
   }
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (hand && pointers.current.has(event.pointerId) && event.type !== 'pointercancel')
+      swallowClick()
     pointers.current.delete(event.pointerId)
     if (pointers.current.size > 0 || !dragging.current) return
     if (event.type !== 'pointercancel') swallowClick()
@@ -298,7 +309,11 @@ export function PageCanvas({
       role="region"
       aria-label={t('sheet.canvas.label')}
       data-slot="page-canvas"
-      className="relative h-full min-h-0 cursor-grab touch-none overflow-clip bg-muted/50 select-none active:cursor-grabbing"
+      className={cn(
+        'relative h-full min-h-0 cursor-grab touch-none overflow-clip bg-muted/50 select-none active:cursor-grabbing',
+        hand && '[&_*]:cursor-grab active:[&_*]:cursor-grabbing',
+      )}
+      onPointerDownCapture={onHandDown}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}

@@ -44,6 +44,9 @@ export const editor = {
     apply: 'Transpose',
   },
   status: {
+    pointer: 'Pointer',
+    select: 'Select',
+    hand: 'Hand tool',
     followPlayhead: 'Follow playhead',
     time: 'Time at the caret, {{time}}',
   },
