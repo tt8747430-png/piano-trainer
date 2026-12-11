@@ -12,7 +12,8 @@ import {
   pasteNotes,
   type NotesClip,
 } from './clip'
-import { isHandLayer, type NoteLayer } from './draft'
+import { noteRows, selectedStaves } from './chord-note'
+import { isHandLayer, type Draft, type NoteLayer } from './draft'
 import { barsChosen, chosenBars } from './form-edits'
 import { commit } from './history'
 import { deleteNotes, notesAt } from './notes'
@@ -36,6 +37,45 @@ function copied(state: EditorState, layer: NoteLayer): NotesClip | null {
   }
 }
 
+function copiedAcross(state: EditorState, layer: NoteLayer): NotesClip | null {
+  const [top, ...rest] = selectedStaves(state.draft, layer, state.selection)
+  if (!state.selection || top === undefined || rest.length === 0) return copied(state, layer)
+  const span = selectionSpan(state.selection)
+  const clips = [top, ...rest].map((each) => copyNotes(state.draft, each, span))
+  if (clips.every((clip) => clip.notes.length === 0)) return null
+  const [first] = clips
+  return first ? { ...first, below: clips.slice(1).map((clip) => clip.notes) } : null
+}
+
+interface Pasted {
+  readonly draft: Draft
+  readonly end: Tick
+  readonly lowest?: NoteLayer
+}
+
+function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesClip): Pasted {
+  const { layer, insert, insertScope } = state
+  if (layer === 'chords') return { draft, end: at }
+  const rows = noteRows(draft)
+  const from = rows.indexOf(layer)
+  return (clip.below ?? []).reduce<Pasted>(
+    (done, notes, i) => {
+      const target = rows[from + i + 1]
+      if (target === undefined) return done
+      const below = pasteNotes(
+        done.draft,
+        target,
+        at,
+        { ...clip, layer: target, notes },
+        insert,
+        insertScope,
+      )
+      return { draft: below.draft, end: Math.max(done.end, below.end), lowest: target }
+    },
+    pasteNotes(draft, layer, at, clip, insert, insertScope),
+  )
+}
+
 export function copyTarget(
   state: EditorState,
 ):
@@ -46,8 +86,13 @@ export function copyTarget(
     const { from, to } = chosenBars(state)
     return { kind: 'bars', from: barNumber(state.draft, from), to: barNumber(state.draft, to) }
   }
-  const taken = copied(state, state.layer)
-  return taken && { kind: 'notes', count: taken.notes.length }
+  const taken = copiedAcross(state, state.layer)
+  return (
+    taken && {
+      kind: 'notes',
+      count: (taken.below ?? []).reduce((sum, notes) => sum + notes.length, taken.notes.length),
+    }
+  )
 }
 
 export function whyNoPaste(state: EditorState): 'empty' | 'toStaff' | 'toChords' | null {
@@ -182,16 +227,20 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   if (edit === 'paste' || edit === 'pasteHalf' || edit === 'pasteDouble') {
     const clip = clipFor(state, edit)
     if (!clip) return state
-    const pasted = pasteNotes(draft, layer, caret, clip, state.insert, state.insertScope)
+    const pasted = pastedAcross(state, draft, caret, clip)
     const span = { from: caret, to: pasted.end }
     return commit(state, pasted.draft, {
       caret: pasted.end,
-      selection: { anchor: span, head: span },
+      selection: {
+        anchor: span,
+        head: span,
+        ...(pasted.lowest === undefined ? {} : { staffHead: pasted.lowest }),
+      },
       chordNote: null,
       struck: null,
     })
   }
-  const clip = copied(state, layer)
+  const clip = copiedAcross(state, layer)
   if (!clip) return state
   if (edit === 'copy') return { ...state, clip }
   const from = state.selection ? selectionSpan(state.selection).from : caret
@@ -207,7 +256,11 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
       struck: null,
     })
   }
-  return commit(state, emptied(state, layer), {
+  const cut = selectedStaves(draft, layer, state.selection).reduce(
+    (now, each) => emptied({ ...state, draft: now, layer: each }, each),
+    draft,
+  )
+  return commit(state, cut, {
     clip,
     caret: from,
     selection: null,

@@ -59,7 +59,7 @@ export function staffStep(state: EditorState, direction: -1 | 1): EditorState {
   }
 }
 
-const noteRows = (draft: Draft): NoteLayer[] =>
+export const noteRows = (draft: Draft): NoteLayer[] =>
   shownRows(draft).filter((row): row is NoteLayer => row !== 'chords')
 
 export function selectedStaves(

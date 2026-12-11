@@ -192,4 +192,4 @@ Dorico's ⇧↑ and ⇧↓ extend a selection to the staff above or below, ⌘�
 opposite key draws it back. In note input with nothing chosen, ⇧↓ stays the Both staves input. The band and the
 chosen notes cover every staff in it. Delete, a rest, a pitch step or shift, accidentals and spelling, articulations,
 ties, stems, noteheads, hiding and fingering act on each staff in it, one undo step for all (`acrossStaves`,
-`editor.ts`); the selection's other acts keep to the staff it started on. Copy over several staves is not built.
+`editor.ts`); Copy and Cut take every staff in it, and a paste fills the caret's staff and the ones below, chosen after as one selection; the selection's other acts keep to the staff it started on.

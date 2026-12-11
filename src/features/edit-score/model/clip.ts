@@ -25,6 +25,7 @@ export interface NotesClip {
   readonly layer: NoteLayer
   readonly notes: readonly DraftNote[]
   readonly ticks: Tick
+  readonly below?: readonly (readonly DraftNote[])[]
 }
 
 export type Clip = BarsClip | NotesClip
