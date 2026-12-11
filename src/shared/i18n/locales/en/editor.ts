@@ -771,6 +771,8 @@ export const editor = {
   tupletNoNumber: 'Hide tuplet number',
   tupletNoBracket: 'Hide tuplet bracket',
   hairpinWords: 'Gradual dynamic as words',
+  hairpinPoco: 'Poco (a smaller change)',
+  hairpinMolto: 'Molto (a larger change)',
   pocoAPoco: 'Poco a poco',
   tempoApprox: 'Approximate tempo',
   tempoTextOnly: 'Tempo as text only',

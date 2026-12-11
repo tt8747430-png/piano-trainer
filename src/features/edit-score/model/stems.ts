@@ -240,14 +240,18 @@ export type NoteFlag =
   | 'dynamicEditorial'
   | 'tupletNoBracket'
   | 'pocoAPoco'
+  | 'hairpinPoco'
+  | 'hairpinMolto'
   | 'tempoTextOnly'
   | 'trillUpper'
   | 'featherAccel'
   | 'featherRit'
 
-const OTHER_FEATHER: Partial<Record<NoteFlag, NoteFlag>> = {
+const EXCLUDED: Partial<Record<NoteFlag, NoteFlag>> = {
   featherAccel: 'featherRit',
   featherRit: 'featherAccel',
+  hairpinPoco: 'hairpinMolto',
+  hairpinMolto: 'hairpinPoco',
 }
 
 export function flagNotes(draft: Draft, layer: NoteLayer, where: Where, flag: NoteFlag): Draft {
@@ -258,7 +262,7 @@ export function flagNotes(draft: Draft, layer: NoteLayer, where: Where, flag: No
   const flagged = (n: DraftNote): DraftNote => {
     const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = { ...n.marks }
     delete marks[flag]
-    const other = OTHER_FEATHER[flag]
+    const other = EXCLUDED[flag]
     if (other && !all) delete marks[other]
     if (!all) marks[flag] = true
     const { marks: _old, ...kept } = n

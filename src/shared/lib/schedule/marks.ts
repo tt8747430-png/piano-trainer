@@ -69,6 +69,8 @@ export const dynamicLevel = (dynamic: Dynamic): number => {
 const ACCENT = 1.3
 const MARCATO = 1.4
 const OPEN_HAIRPIN = { cresc: 1.25, dim: 0.8 } as const
+const hairpinSpread = (marks: NoteMarks): number =>
+  marks.hairpinPoco ? 0.5 : marks.hairpinMolto ? 2 : 1
 const ROLL_STEP = 0.03
 const GRACE = 0.06
 const SHORTEST = 0.06
@@ -256,7 +258,7 @@ export function loudness(notes: readonly PerformanceNote[]): number[] {
         const dynamic = stop?.n.marks?.dynamic
         const to =
           (dynamic && (DYNAMIC_PLAY[dynamic].strike ?? DYNAMIC_PLAY[dynamic].level)) ||
-          level * OPEN_HAIRPIN[marks.hairpin]
+          level * (1 + (OPEN_HAIRPIN[marks.hairpin] - 1) * hairpinSpread(marks))
         ramp = end === undefined ? null : { from: level, to, start: n.startTick, end }
       }
       levels[i] = play.level !== undefined && play.strike === undefined ? level : struck

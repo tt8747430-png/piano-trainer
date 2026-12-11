@@ -782,6 +782,8 @@ export const editor: LocaleResources['editor'] = {
   tupletNoNumber: 'Скрыть цифру триоли',
   tupletNoBracket: 'Скрыть скобку триоли',
   hairpinWords: 'Постепенная динамика словами',
+  hairpinPoco: 'Poco (меньше изменение)',
+  hairpinMolto: 'Molto (больше изменение)',
   pocoAPoco: 'Poco a poco',
   tempoApprox: 'Темп приблизительно',
   tempoTextOnly: 'Темп только словом',

@@ -965,13 +965,21 @@ class PartWriter {
             tag(
               'words',
               { 'font-style': 'italic' },
-              `${marks.pocoAPoco ? 'poco a poco ' : ''}${marks.hairpin === 'cresc' ? 'cresc.' : 'dim.'}`,
+              `${marks.pocoAPoco ? 'poco a poco ' : ''}${qualifierOf(marks)}${marks.hairpin === 'cresc' ? 'cresc.' : 'dim.'}`,
             ),
             tag('direction-type', {}, tag('dashes', { type: 'start' })),
             this.placeOf(open),
           ),
         )
-      else if (marks.hairpin !== 'end')
+      else if (marks.hairpin !== 'end') {
+        if (qualifierOf(marks))
+          out.push(
+            direction(
+              below,
+              tag('words', { 'font-style': 'italic' }, qualifierOf(marks).trim()),
+              this.placeOf(open),
+            ),
+          )
         out.push(
           direction(
             below,
@@ -982,6 +990,7 @@ class PartWriter {
             this.placeOf(open),
           ),
         )
+      }
       open.hairpin = marks.hairpin === 'end' ? false : marks.hairpinWords ? 'dashes' : 'wedge'
     }
     if (marks.tempo !== undefined)
@@ -1156,6 +1165,9 @@ function tupletShown(
 
 const hairpinStop = (open: 'wedge' | 'dashes'): string =>
   tag(open === 'wedge' ? 'wedge' : 'dashes', { type: 'stop' })
+
+const qualifierOf = (marks: NoteMarks): string =>
+  marks.hairpinPoco ? 'poco ' : marks.hairpinMolto ? 'molto ' : ''
 
 function direction(
   placement: 'above' | 'below' | undefined,

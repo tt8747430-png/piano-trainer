@@ -213,12 +213,22 @@ const EXPRESSION_BY_GLYPH = new Map<string, Expression>(
   }),
 )
 
-const HAIRPIN_BY_WORDS = new Map<string, 'cresc' | 'dim'>([
-  ['cresc', 'cresc'],
-  ['dim', 'dim'],
-  ['poco a poco cresc', 'cresc'],
-  ['poco a poco dim', 'dim'],
-])
+const HAIRPIN_WORDS = /^(poco a poco )?(?:(poco|molto) )?(cresc|dim)$/
+
+function hairpinWordsOf(words: string): NoteMarks | null {
+  const read = HAIRPIN_WORDS.exec(words)
+  if (!read) return null
+  return {
+    hairpin: read[3] === 'cresc' ? 'cresc' : 'dim',
+    hairpinWords: true,
+    ...(read[1] ? { pocoAPoco: true } : {}),
+    ...(read[2] === 'poco'
+      ? { hairpinPoco: true }
+      : read[2] === 'molto'
+        ? { hairpinMolto: true }
+        : {}),
+  }
+}
 
 const EXPRESSION_WORDS = new Map<string, Expression>([
   ...EXPRESSIONS.map(
@@ -1030,13 +1040,9 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const written = textOf(child).trim()
           const words = normalWords(written)
           if (words === '') break
-          const gradual = dashes?.attrs.type === 'start' ? HAIRPIN_BY_WORDS.get(words) : undefined
+          const gradual = dashes?.attrs.type === 'start' ? hairpinWordsOf(words) : null
           if (gradual) {
-            read.mark({
-              hairpin: gradual,
-              hairpinWords: true,
-              ...(words.startsWith('poco a poco') ? { pocoAPoco: true } : {}),
-            })
+            read.mark(gradual)
             break
           }
           const expression = EXPRESSION_WORDS.get(words)

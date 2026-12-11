@@ -674,6 +674,8 @@ export function DynamicKeys() {
         <KeyGrid label={gradual}>
           <LineKeys lines={['cresc', 'dim', 'messa']} />
           <FlagKey flag="hairpinWords" />
+          <FlagKey flag="hairpinPoco" />
+          <FlagKey flag="hairpinMolto" />
           <FlagKey flag="pocoAPoco" />
           <FlagKey flag="niente" />
         </KeyGrid>

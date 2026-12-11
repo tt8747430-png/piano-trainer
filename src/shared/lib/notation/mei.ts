@@ -142,10 +142,17 @@ const typed = (...kinds: readonly (string | false | undefined)[]): string => {
   return kept.length > 0 ? ` type="${kept.join(' ')}"` : ''
 }
 
-const HAIRPIN_WORDS = {
-  plain: { cres: 'cresc.', dim: 'dim.' },
-  poco: { cres: 'poco a poco cresc.', dim: 'poco a poco dim.' },
-} as const
+const hairpinQualifier = (marks: NoteMarks): string =>
+  marks.hairpinPoco ? 'poco' : marks.hairpinMolto ? 'molto' : ''
+
+const hairpinWords = (marks: NoteMarks, form: 'cres' | 'dim'): string =>
+  [
+    marks.pocoAPoco ? 'poco a poco' : '',
+    hairpinQualifier(marks),
+    form === 'cres' ? 'cresc.' : 'dim.',
+  ]
+    .filter(Boolean)
+    .join(' ')
 
 export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement'>
 
@@ -495,7 +502,7 @@ interface Open {
   hairpin?: Opened & {
     readonly form: 'cres' | 'dim'
     readonly niente?: true
-    readonly words?: 'plain' | 'poco'
+    readonly words?: string
     readonly vo?: number
     readonly ho?: number
   }
@@ -1096,11 +1103,15 @@ class Writer {
     if (marks.hairpin) {
       if (open.hairpin?.words)
         controls.push(
-          `<dir xml:id="${markOf(open.hairpin, 'hairpin')}" type="hairpin-words" staff="${n}" place="below" startid="#${open.hairpin.id}" endid="#${id}" extender="true" lform="dashed"><rend fontstyle="italic">${HAIRPIN_WORDS[open.hairpin.words][open.hairpin.form]}</rend></dir>`,
+          `<dir xml:id="${markOf(open.hairpin, 'hairpin')}" type="hairpin-words" staff="${n}" place="below" startid="#${open.hairpin.id}" endid="#${id}" extender="true" lform="dashed"><rend fontstyle="italic">${open.hairpin.words}</rend></dir>`,
         )
       else if (open.hairpin)
         controls.push(
           `<hairpin xml:id="${markOf(open.hairpin, 'hairpin')}" staff="${n}" form="${open.hairpin.form}"${open.hairpin.niente ? ' niente="true"' : ''} startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}${open.hairpin.ho ? ` ho="${open.hairpin.ho}"` : ''}/>`,
+        )
+      if (marks.hairpin !== 'end' && !marks.hairpinWords && hairpinQualifier(marks))
+        controls.push(
+          `<dir ${own('hairpinQualifier')} staff="${n}" ${ref} place="below"><rend fontstyle="italic">${hairpinQualifier(marks)}</rend></dir>`,
         )
       open.hairpin =
         marks.hairpin === 'end'
@@ -1109,7 +1120,9 @@ class Writer {
               ...at,
               form: marks.hairpin === 'cresc' ? 'cres' : 'dim',
               ...(marks.niente ? { niente: true as const } : {}),
-              ...(marks.hairpinWords ? { words: marks.pocoAPoco ? 'poco' : 'plain' } : {}),
+              ...(marks.hairpinWords
+                ? { words: hairpinWords(marks, marks.hairpin === 'cresc' ? 'cres' : 'dim') }
+                : {}),
               ...(marks.offsets?.hairpin ? { vo: marks.offsets.hairpin } : {}),
               ...(marks.shifts?.hairpin ? { ho: marks.shifts.hairpin } : {}),
             }

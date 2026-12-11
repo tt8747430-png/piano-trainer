@@ -604,6 +604,8 @@ export interface NoteMarks {
   readonly dynamicEditorial?: true
   readonly tupletNoBracket?: true
   readonly pocoAPoco?: true
+  readonly hairpinPoco?: true
+  readonly hairpinMolto?: true
   readonly tempoTextOnly?: true
   readonly noAccid?: true
   readonly fingerTo?: Finger

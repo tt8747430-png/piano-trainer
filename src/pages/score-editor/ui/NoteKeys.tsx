@@ -1333,6 +1333,8 @@ const FLAG_LABEL = {
   dynamicEditorial: 'dynamicEditorial',
   tupletNoBracket: 'tupletNoBracket',
   pocoAPoco: 'pocoAPoco',
+  hairpinPoco: 'hairpinPoco',
+  hairpinMolto: 'hairpinMolto',
   tempoTextOnly: 'tempoTextOnly',
   featherAccel: 'beams.featherAccel',
   featherRit: 'beams.featherRit',
@@ -1385,6 +1387,16 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
   pocoAPoco: (
     <text x="12" y="15" textAnchor="middle" fontSize="7" fontStyle="italic" fill="currentColor">
       poco a p.
+    </text>
+  ),
+  hairpinPoco: (
+    <text x="12" y="15" textAnchor="middle" fontSize="9" fontStyle="italic" fill="currentColor">
+      poco
+    </text>
+  ),
+  hairpinMolto: (
+    <text x="12" y="15" textAnchor="middle" fontSize="9" fontStyle="italic" fill="currentColor">
+      molto
     </text>
   ),
   tempoApprox: (

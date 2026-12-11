@@ -391,6 +391,8 @@ const MARK_ROWS: readonly MarkRow[] = [
   flag('dynamicEditorial', 'dyned'),
   flag('tupletNoBracket', 'tupnobr'),
   flag('pocoAPoco', 'hppoco'),
+  flag('hairpinPoco', 'hpless'),
+  flag('hairpinMolto', 'hpmore'),
   flag('tempoTextOnly', 'tword'),
   prefixed('finalSpeed', FINAL, among(FINAL_SPEEDS)),
   prefixed('level', LEVEL, among(NOTE_LEVELS)),
