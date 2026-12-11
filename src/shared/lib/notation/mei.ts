@@ -1,8 +1,8 @@
 import {
   printedBarNumber,
-  EXPRESSION_TEXT,
   isUprightExpression,
   expressionGlyph,
+  expressionText,
   keySignature,
   transposedKey,
   type Key,
@@ -1138,9 +1138,7 @@ class Writer {
       )
     else if (marks.expression)
       controls.push(
-        `<dir ${own('expression')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="${isUprightExpression(marks.expression) ? 'normal' : 'italic'}">${escapeXml(
-          EXPRESSION_TEXT[marks.expression],
-        )}</rend></dir>`,
+        `<dir ${own('expression')} staff="${n}" ${ref} place="${above ? 'above' : 'below'}"><rend fontstyle="${isUprightExpression(marks.expression) ? 'normal' : 'italic'}">${escapeXml(expressionText(marks))}</rend></dir>`,
       )
     const fermata = fermataOf(marks.articulations)
     if (fermata)

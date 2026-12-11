@@ -19,6 +19,8 @@ import {
   type TempoWord,
   type Tick,
   type DynamicQualifier,
+  type TempoQualifier,
+  isRelativeTempo,
   type PedalLevel,
 } from '@/shared/lib/music'
 import { pedalSpanAt } from '@/shared/lib/schedule'
@@ -41,6 +43,7 @@ export type MarkChoice =
     }
   | { readonly kind: 'hairpin'; readonly hairpin: Hairpin }
   | { readonly kind: 'expression'; readonly expression: Expression }
+  | { readonly kind: 'tempoQualifier'; readonly qualifier: TempoQualifier }
   | { readonly kind: 'pedal'; readonly pedal: Pedal; readonly level?: PedalLevel | 'full' }
   | { readonly kind: 'swing'; readonly swing: SwingMark }
   | { readonly kind: 'twoNoteTremolo'; readonly strokes: TremoloStrokes }
@@ -59,6 +62,8 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
       return marks?.hairpin === mark.hairpin
     case 'expression':
       return marks?.expression === mark.expression
+    case 'tempoQualifier':
+      return marks?.tempoQualifier === mark.qualifier
     case 'pedal':
       return false
     case 'swing':
@@ -115,6 +120,11 @@ export function withMark(
     case 'expression':
       if (on) next.expression = mark.expression
       else if (next.expression === mark.expression) delete next.expression
+      if (!isRelativeTempo(next.expression)) delete next.tempoQualifier
+      break
+    case 'tempoQualifier':
+      if (on && isRelativeTempo(next.expression)) next.tempoQualifier = mark.qualifier
+      else if (next.tempoQualifier === mark.qualifier) delete next.tempoQualifier
       break
     case 'pedal':
       break

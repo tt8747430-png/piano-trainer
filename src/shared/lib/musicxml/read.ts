@@ -64,6 +64,9 @@ import {
   MICROTONES,
   MICROTONE_SMUFL,
   DYNAMIC_QUALIFIERS,
+  TEMPO_QUALIFIERS,
+  TEMPO_QUALIFIER_TEXT,
+  isRelativeTempo,
   QUALIFIER_TEXT,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
@@ -255,6 +258,20 @@ const EXPRESSION_WORDS = new Map<string, Expression>([
 const SWING_BY_TEXT = new Map(SWING_MARKS.map((swing) => [SWING_TEXT[swing], swing] as const))
 
 const TEMPO_CHANGE = { from: 20, to: 400 } as const
+
+function relativeTempoOf(words: string): Pick<NoteMarks, 'expression' | 'tempoQualifier'> | null {
+  for (const tempoQualifier of TEMPO_QUALIFIERS) {
+    const said = TEMPO_QUALIFIER_TEXT[tempoQualifier]
+    const rest = words.startsWith(`${said} `)
+      ? words.slice(said.length + 1)
+      : words.endsWith(` ${said}`)
+        ? words.slice(0, -said.length - 1)
+        : null
+    const expression = rest === null ? undefined : EXPRESSION_WORDS.get(rest)
+    if (expression && isRelativeTempo(expression)) return { expression, tempoQualifier }
+  }
+  return null
+}
 
 function normalWords(text: string): string {
   return text
@@ -1043,6 +1060,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const gradual = dashes?.attrs.type === 'start' ? hairpinWordsOf(words) : null
           if (gradual) {
             read.mark(gradual)
+            break
+          }
+          const relative = relativeTempoOf(words)
+          if (relative) {
+            read.mark({ ...relative, ...unseen('expression') })
             break
           }
           const expression = EXPRESSION_WORDS.get(words)

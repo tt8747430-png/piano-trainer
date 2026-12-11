@@ -1,7 +1,7 @@
 import { notesOf } from './notes'
 import type { EditorState } from './state'
 import {
-  EXPRESSION_TEXT,
+  expressionText,
   JAZZ_MARKS,
   PEDAL_CODES,
   qualifiedDynamic,
@@ -97,7 +97,7 @@ export function ornamentsCode(state: EditorState): string {
 
 export function techniquesCode(state: EditorState): string {
   const marks = marksForField(state)
-  if (marks?.expression) return EXPRESSION_TEXT[marks.expression]
+  if (marks?.expression) return expressionText(marks)
   const at = markTick(state)
   const pedal = state.draft.pedal.find((event) => event.tick === at)
   if (pedal) return PEDAL_CODES[pedal.kind]

@@ -20,6 +20,10 @@ import {
   TEMPO_TERMS,
   type ChordLook,
   type TempoTerm,
+  TEMPO_QUALIFIERS,
+  TEMPO_QUALIFIER_TEXT,
+  isRelativeTempo,
+  type TempoQualifier,
 } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
 import { KeysWait } from '@/shared/ui'
@@ -417,6 +421,7 @@ export function TempoKeys() {
         <PanelGroup key={fold} fold={fold} title={t(`palette.groups.${title}`)}>
           <KeyGrid label={t(`palette.groups.${title}`)}>
             <KeysWait value={waits}>
+              {fold === 'tempo/relative' ? <TempoQualifierKeys /> : null}
               <ExpressionKeys expressions={expressions} />
             </KeysWait>
           </KeyGrid>
@@ -424,6 +429,32 @@ export function TempoKeys() {
       ))}
     </>
   )
+}
+
+const WIDE: { readonly span: 'wide' } = { span: 'wide' }
+
+function TempoQualifierKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const relative = useEditorState((state) => isRelativeTempo(caretMarks(state)?.expression))
+  const qualifier = useEditorState((state) => caretMarks(state)?.tempoQualifier)
+  return TEMPO_QUALIFIERS.map((each: TempoQualifier) => (
+    <PaletteKey
+      key={each}
+      label={t(`tempoQualifier.${each}`)}
+      {...(each.startsWith('non-') ? WIDE : {})}
+      pressed={qualifier === each}
+      disabled={!relative}
+      reason={t('reason.noRelativeTempo')}
+      onClick={() =>
+        actions.dispatch({ type: 'mark', mark: { kind: 'tempoQualifier', qualifier: each } })
+      }
+    >
+      <span aria-hidden className={`${SERIF_SIGN} text-sm italic`}>
+        {TEMPO_QUALIFIER_TEXT[each]}
+      </span>
+    </PaletteKey>
+  ))
 }
 
 const wordMark = (term: TempoTerm): number =>

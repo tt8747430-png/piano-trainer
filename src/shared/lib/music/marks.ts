@@ -146,6 +146,56 @@ export const qualifiedDynamic = (dynamic: Dynamic, qualifier?: DynamicQualifier)
       ? `${dynamic} ${QUALIFIER_TEXT[qualifier]}`
       : `${QUALIFIER_TEXT[qualifier]} ${dynamic}`
 
+export const TEMPO_QUALIFIERS = [
+  'piu',
+  'molto',
+  'poco',
+  'meno',
+  'appena',
+  'doppio',
+  'non-troppo',
+  'non-tanto',
+] as const
+export type TempoQualifier = (typeof TEMPO_QUALIFIERS)[number]
+
+export const TEMPO_QUALIFIER_TEXT: Readonly<Record<TempoQualifier, string>> = {
+  piu: 'più',
+  molto: 'molto',
+  poco: 'poco',
+  meno: 'meno',
+  appena: 'appena',
+  doppio: 'doppio',
+  'non-troppo': 'non troppo',
+  'non-tanto': 'non tanto',
+}
+
+export const RELATIVE_TEMPI = [
+  'lento',
+  'mosso',
+  'movimento',
+  'riten',
+  'stretto',
+] as const satisfies readonly Expression[]
+
+export const isRelativeTempo = (expression: Expression | undefined): boolean =>
+  RELATIVE_TEMPI.some((each) => each === expression)
+
+const tempoQualifiesAfter = (qualifier: TempoQualifier): boolean => qualifier.startsWith('non-')
+
+export function expressionText(marks: {
+  readonly expression?: Expression
+  readonly tempoQualifier?: TempoQualifier
+}): string {
+  if (!marks.expression) return ''
+  const words = EXPRESSION_TEXT[marks.expression]
+  const qualifier = isRelativeTempo(marks.expression) ? marks.tempoQualifier : undefined
+  if (!qualifier) return words
+  const said = TEMPO_QUALIFIER_TEXT[qualifier]
+  return tempoQualifiesAfter(qualifier)
+    ? `${words} ${said}`
+    : `${said} ${words.charAt(0).toLowerCase()}${words.slice(1)}`
+}
+
 export const OCTAVE_LINES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 export type OctaveLine = (typeof OCTAVE_LINES)[number]
 export const BRACKET_LINES = [
@@ -557,6 +607,7 @@ export interface NoteMarks {
   readonly dynamicQualifier?: DynamicQualifier
   readonly hairpin?: Hairpin
   readonly expression?: Expression
+  readonly tempoQualifier?: TempoQualifier
   readonly grace?: readonly GraceNote[]
   readonly tempo?: number
   readonly tempoWord?: TempoWord

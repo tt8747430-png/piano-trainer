@@ -4,6 +4,7 @@ import {
   type Expression,
   type Fermata,
   type NoteMarks,
+  type TempoQualifier,
   type Tick,
 } from '@/shared/lib/music'
 
@@ -32,6 +33,16 @@ const HELD: Partial<Record<Expression, number>> = {
   mosso: 1.15,
   movimento: 1.15,
   stretto: 1.2,
+}
+const QUALIFIED: Readonly<Record<TempoQualifier, (held: number) => number>> = {
+  piu: (held) => 1 + (held - 1) * 1.5,
+  molto: (held) => 1 + (held - 1) * 1.5,
+  poco: (held) => 1 + (held - 1) * 0.5,
+  appena: (held) => 1 + (held - 1) * 0.5,
+  'non-troppo': (held) => 1 + (held - 1) * 0.75,
+  'non-tanto': (held) => 1 + (held - 1) * 0.75,
+  meno: (held) => 1 / held,
+  doppio: (held) => (held > 1 ? 2 : 0.5),
 }
 const CHANGE_TICKS = 2 * TICKS_PER_BEAT
 const STEP = TICKS_PER_BEAT / 8
@@ -88,7 +99,9 @@ function tempoChanges(
       const fixed = expression && MOVE_TO[expression]
       const speed = n.marks?.finalSpeed
       const moving = fixed && (speed ? speed / 100 : fixed)
-      const held = expression && HELD[expression]
+      const plainHeld = expression && HELD[expression]
+      const qualifier = n.marks?.tempoQualifier
+      const held = plainHeld && qualifier ? QUALIFIED[qualifier](plainHeld) : plainHeld
       if (moving) changes.push({ tick: n.startTick, kind: 'move', target: moving })
       else if (held) changes.push({ tick: n.startTick, kind: 'held', target: held })
       else if (expression === 'a-tempo')

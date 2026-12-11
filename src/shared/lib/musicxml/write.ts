@@ -1,9 +1,9 @@
 import {
   CLEF_FORMS,
-  EXPRESSION_TEXT,
   INK_HEX,
   isUprightExpression,
   expressionGlyph,
+  expressionText,
   keySignature,
   C_MAJOR,
   letterIndex,
@@ -1042,7 +1042,7 @@ class PartWriter {
       out.push(
         direction(
           'above',
-          text('words', EXPRESSION_TEXT[marks.expression], {
+          text('words', expressionText(marks), {
             'font-style': isUprightExpression(marks.expression) ? 'normal' : 'italic',
             ...shown('expression'),
           }),
