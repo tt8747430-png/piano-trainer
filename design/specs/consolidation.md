@@ -333,12 +333,18 @@ the hairline and layout utilities, then the canvas reading the token file. A lin
 ## Order
 
 0. **Tokens (Part D)**, before the kit merges, so each merged component is written on the tokens.
-   Done 2026-12-11, each to the same pixels: 13 and 15 as `text-footnote`/`text-subhead`; motion as `duration-0`,
-   `duration-quick` (150) and `duration-move` (250); `rounded-full` and shadcn's radii as `pill`/`control`; the
-   app-wide layers `z-dock`, `z-bar`, `z-layer`, `z-toast`; `leading-natural` (also as `/natural`); the border hairline
-   as `line-t`, `-b`, `-s`, `-e`, `-in`, `-out`; the editor's ink shadows and the loupe on the elevation utilities;
-   named sizes where a line height sits beside them. Left, as they change what is seen and go through the canvas:
-   `thumb`, `mark`, `tile`, `menu` onto the four radii; three elevation levels; the off-scale sizes (18, 19, 36, 40, 56) and a size set alone; breakpoints and icon sizes; local z values (`z-[19]` in `EditActs`); the lint rule.
+   Done 2026-12-11, to the same pixels: 13 and 15 as `text-footnote`/`text-subhead`; `rounded-full` and shadcn's
+   radii as `pill`/`control`; the app-wide layers `z-dock`, `z-bar`, `z-layer`, `z-toast`; `leading-natural` (also as
+   `/natural`); the border hairline as `line-t`, `-b`, `-s`, `-e`, `-in`, `-out`; named sizes where a line height sits
+   beside them. Done and seen to change, each by a step the plan's targets set: motion onto `duration-quick` (150)
+   and `duration-move` (250), so 200ms fades are 50ms quicker and a toast's 300 is 250; the editor's ink shadows, the
+   dragged tile and the loupe onto `elevation-float`, `elevation-1`, `elevation-thumb` and `layer-shadow`, which also
+   carry them into Night. Left, as they change what is seen and go through the canvas: `thumb`, `mark`, `tile`,
+   `menu` onto the four radii; three elevation levels; the off-scale sizes (18, 19, 36, 40, 56) and a size set alone;
+   about ten `leading-[…]` (`ScreenHeader`, `FoundChordName`); the hairline in `--color-hairline`
+   (`SearchPalette`); breakpoints and icon sizes; local z values (`z-[19]` in `EditActs`); the lint rule. Widgets that
+   import each other since they were gathered (`collection` with `document`, `item-head` and `explorer`) are
+   untangled as each becomes one implementation.
 1. **The kit (Part C)**, family by family: `Row` and `Group`, then `Choice` and `Picker`, then `Sheet` and `Menu`,
    then `Button` and `Field`, then the rest. Each family is one change through the canvas.
 2. **Scores (A1):** one `SECTION_KINDS` (done 2026-12-11, in `shared/lib/arrangement`); progressions and chord sheets into `PieceMusic`; the compact notation only for
