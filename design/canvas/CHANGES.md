@@ -8,6 +8,8 @@ the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
+- 2026-12-11 · WAITSPIN · a wait spins: the kit's one WAIT_SPIN (the app's Lucide circle, turning in 0.8s, still under reduced motion) before Checking… and Restarting… in place of Software update's dot (MARK), before Syncing… in Sync's, in the profile's Save while Saving…, in the update band while Restarting…, as the editor's Opening… picture, and as Sign in's wait (its own ring gone) · Settings, SettingsLaptop, AppLayers, AppLayersLaptop, EditorDraft, EditorDraftLaptop, SignIn, SignInLaptop · **pending**
+
 
 
 

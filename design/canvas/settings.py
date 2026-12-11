@@ -25,7 +25,7 @@ ACC_IN = (THINGHEAD(AVA(64, 28), '{{name}}', 'ana@example.com')
           + SEC(CAPS('Profile'), GROUP(('link', 'Edit profile', '', 'go_Edit_profile'), ('link', 'Privacy', '{{privV}}', 'go_Privacy'), bg=SHEET))
           + SEC(CAPS('Sign-in and security'), GROUP(('link', 'Email', 'ana@example.com', 'go_Email'), ('link', 'Change password', '', 'go_Change_password'), bg=SHEET))
           + SEC(S9CAPS('Sync', 'sync'), TIPCARD('sync', 'Your songs, folders, recordings, progress and settings sync while you are signed in.'),
-                GROUP(('raw', f'<div style="min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 6px 16px">{DOT("{{syncDot}}")}<span style="flex: 1; font-size: 16px">{{{{syncT}}}}</span><span style="font-size: 16px; color: {SOFT}; font-variant-numeric: tabular-nums">Last synced {{{{synced}}}}</span></div>'),
+                GROUP(('raw', f'<div style="min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 6px 16px">{MARK("syncBusy", "syncIdle", "{{syncDot}}")}<span style="flex: 1; font-size: 16px">{{{{syncT}}}}</span><span style="font-size: 16px; color: {SOFT}; font-variant-numeric: tabular-nums">Last synced {{{{synced}}}}</span></div>'),
                       ('val', 'Changes pending', '{{pending}}'), ('action', '{{syncBtn}}', 'syncNow'), bg=SHEET))
           + f'<sc-if value="{{{{editorial}}}}" hint-placeholder-val="{{{{true}}}}">' + SEC(S9CAPS('Editorial access', 'prev'), TIPCARD('prev', 'Hides every editing and administration control for this session. Nothing is changed; the preview ends when you exit it, reload or sign out.'),
                 GROUP(('val', 'Role', 'Administrator'), ('toggle', 'Preview as learner', 'prevOn', 'prevT'), bg=SHEET)) + '</sc-if>'
@@ -48,7 +48,7 @@ PHOTOBODY = (GROUP(('action', 'Upload photo', 'closeSheet'), bg=SHEET) + CAPS('P
 P_EDITPROFILE = (f'<div style="display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 8px 0">{AVA(96, 42)}<button type="button" onClick="{{{{openPhoto}}}}" style="height: 44px; border: 0; background: transparent; color: {LINK}; font: inherit; font-size: 16px; font-weight: 600">Change photo</button></div>'
                  + FIELD('Name', 'Ana Popescu', kb='name') + FIELD('Username', 'ana', kb='username', note='Available', noteC=GREEN)
                  + f'<label style="display: flex; flex-direction: column; gap: 8px"><span style="margin: 0 16px; font-size: 13px; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; color: {SOFT}">Bio</span><textarea aria-label="Bio" rows="3" style="border: 0; border-radius: 12px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; padding: 12px 16px; font: inherit; font-size: 16px; line-height: 1.45; color: {INK}; resize: none; outline: none">Church pianist, learning jazz voicings.</textarea><span style="align-self: flex-end; margin: 0 16px; font-size: 13px; color: {SOFT}; font-variant-numeric: tabular-nums">38 of 160</span></label>'
-                 + f'<div style="display: flex; margin-top: 8px">{BTN("{{saveT}}", "saveProfile", "", "primary", 50)}</div>')
+                 + f'<div style="display: flex; margin-top: 8px">{BTN(f'<sc-if value="{{{{savingNow}}}}" hint-placeholder-val="{{{{false}}}}">{WAIT_SPIN(20)}</sc-if>{{{{saveT}}}}', "saveProfile", "", "primary", 50)}</div>')
 P_EMAIL = (GROUP(('val', 'Current email', 'ana@example.com'), bg=SHEET) + FIELD('New email', '', kb='email')
            + f'<div style="display: flex; margin-top: 8px">{BTN("Send confirmation link", "sendLink", "", "primary", 50)}</div>'
            + f'<sc-if value="{{{{linkSent}}}}" hint-placeholder-val="{{{{false}}}}">{FOOT("Check your inbox: the new address takes effect once you confirm it.")}</sc-if>')
@@ -58,7 +58,7 @@ P_PASSWORD = (FIELD('Current password', 'oldpassword', 'pw1', 'current-password'
 P_PRIVACY = (SEC(S9CAPS('Profile', 'priv'), TIPCARD('priv', 'Your name and picture on songs you publish, and your profile in Explore. Off: published songs show “Piano Trainer learner”.'), GROUP(('toggle', 'Show my profile', 'showOn', 'showT'), bg=SHEET))
              + SEC(CAPS('How your published songs show you'), CARD(f'<div style="display: flex; align-items: center; gap: 12px"><span style="flex: none; width: 52px; height: 52px; border-radius: 10px; background: {SKY}; display: flex; align-items: center; justify-content: center; font-family: {SERIF}; font-size: 22px">𝄞</span><span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 16px; font-weight: 600">Amazing Grace</span><span style="display: flex; align-items: center; gap: 8px; font-size: 14px; color: {SOFT}"><span style="width: 20px; height: 20px; border-radius: 10px; background: #F3D2C8; font-size: 12px; display: flex; align-items: center; justify-content: center; color: {INK}">{{{{byInit}}}}</span>{{{{byName}}}}</span></span></div>')))
 
-UPDSEC = SEC(CAPS('Software update'), GROUP(('raw', f'<div style="min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 12px; padding: 6px 16px">{DOT("{{updDot}}")}<span style="flex: 1; font-size: 16px">{{{{updT}}}}</span></div>'),
+UPDSEC = SEC(CAPS('Software update'), GROUP(('raw', f'<div style="min-height: 48px; box-sizing: border-box; display: flex; align-items: center; gap: 8px; padding: 6px 16px">{MARK("updBusy", "updIdle", "{{updDot}}")}<span style="flex: 1; font-size: 16px">{{{{updT}}}}</span></div>'),
                                             ('action', '{{updBtn}}', 'updGo'), bg=SHEET))
 P_GENERAL = THEMES + SEC(S9CAPS('Computer keyboard', 'ckb'), TIPCARD('ckb', 'The letter keys play the on-screen piano. Z and X shift the octave · Space holds the sustain pedal.'), GROUP(('toggle', 'Play with computer keyboard', 'ckbOn', 'ckbT'), ('link', 'Keyboard shortcuts', '', 'go_Keyboard_shortcuts'), bg=SHEET))
 
@@ -171,11 +171,11 @@ SETTINGS_JS = js('const GROUPS = ' + json.dumps(SETGROUPS, ensure_ascii=False) +
     const pic = st.pic ?? -1;
     Object.assign(v, { signedIn, signedOut: !signedIn, editorial: !prev, admin: signedIn && !prev, name: 'Ana Popescu', avatar: pic >= 0 ? PICS[pic] : 'A', privV: (st.show ?? true) ? 'Profile shown' : 'Profile hidden',
       byName: (st.show ?? true) ? 'Ana Popescu' : 'Piano Trainer learner', byInit: (st.show ?? true) ? 'A' : '·', signInHref: 'SignIn.dc.html', createHref: 'SignIn.dc.html',
-      syncT: st.syncing ? 'Syncing…' : 'Up to date', syncDot: st.syncing ? '#C9A227' : '#44684A', synced: st.synced ?? '2 min ago', pending: st.syncing ? '3' : '0', syncBtn: st.syncing ? 'Syncing…' : 'Sync now',
+      syncT: st.syncing ? 'Syncing…' : 'Up to date', syncBusy: !!st.syncing, syncIdle: !st.syncing, syncDot: st.syncing ? '#C9A227' : '#44684A', synced: st.synced ?? '2 min ago', pending: st.syncing ? '3' : '0', syncBtn: st.syncing ? 'Syncing…' : 'Sync now',
       syncNow: () => { if (st.syncing) return; S({ syncing: true }); setTimeout(() => S({ syncing: false, synced: 'just now' }), 1400); } });
     for (let i = 0; i < PICS.length; i++) { v['pickPic_' + i] = () => S({ pic: i }); v['picRing_' + i] = pic === i ? '0 0 0 2.5px #332921' : '0 0 0 1px #DAD1C8'; }
     Object.assign(v, { openPhoto: () => S({ sheet: 'photo' }), photoOn: st.sheet === 'photo', removePhoto: () => S({ pic: -1, sheet: null }), newEmailOn: !!st.newEmail, toggleNewEmail: () => S({ newEmail: !st.newEmail }), linkSent: !!st.linkSent, sendLink: () => S({ linkSent: true }),
-      saveT: st.saving ? 'Saving…' : 'Save changes', saveProfile: () => { S({ saving: true }); setTimeout(() => S({ saving: false, toast: 'Profile saved' }), 700); },
+      saveT: st.saving ? 'Saving…' : 'Save changes', savingNow: !!st.saving, saveProfile: () => { S({ saving: true }); setTimeout(() => S({ saving: false, toast: 'Profile saved' }), 700); },
       pw3V: st.pwBad ? 'a longer phrse' : 'a longer phrase', pwErr: !!st.pwErr, updatePw: () => st.pwBad ? S({ pwErr: true }) : S({ toast: 'Password updated', page: 'Account' }) });
     ['pw1', 'pw2', 'pw3'].forEach((k) => { v[k + 'Type'] = st[k] ? 'text' : 'password'; v[k + 'EyeL'] = st[k] ? 'Hide password' : 'Show password'; v[k + 'Eye'] = () => S({ [k]: !st[k] }); });
     // dialogs
@@ -211,7 +211,7 @@ SETTINGS_JS = js('const GROUPS = ' + json.dumps(SETGROUPS, ensure_ascii=False) +
     Object.assign(v, { setRep: (e) => S({ rep: e.target.value }), repEmpty: !rep.trim(), repBg: rep.trim() ? '#F2B33D' : '#EEE9E2', repInk: rep.trim() ? '#332921' : '#9A9089', sendRep: () => { if (rep.trim()) S({ rep: '', toast: 'Report sent. Thank you.' }); } });
     // about
     const upd = st.upd ?? 'ok';
-    Object.assign(v, { updT: { ok: 'Up to date', check: 'Checking…', avail: 'Update available: 3.8.1', inst: 'Restarting…' }[upd], updDot: upd === 'avail' ? '#F2B33D' : upd === 'check' || upd === 'inst' ? '#C9A227' : '#44684A',
+    Object.assign(v, { updBusy: upd === 'check' || upd === 'inst', updIdle: upd !== 'check' && upd !== 'inst', updT: { ok: 'Up to date', check: 'Checking…', avail: 'Update available: 3.8.1', inst: 'Restarting…' }[upd], updDot: upd === 'avail' ? '#F2B33D' : upd === 'check' || upd === 'inst' ? '#C9A227' : '#44684A',
       updBtn: upd === 'avail' ? 'Install and restart' : upd === 'check' ? 'Checking…' : 'Check for updates', updGo: () => { if (upd === 'ok') { S({ upd: 'check' }); setTimeout(() => S({ upd: 'avail' }), 900); } else if (upd === 'avail') { S({ upd: 'inst' }); setTimeout(() => S({ upd: 'ok' }), 1200); } },
       privHref: 'Legal.dc.html', termsHref: 'Legal.dc.html' });
     // toast

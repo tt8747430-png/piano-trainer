@@ -402,10 +402,22 @@ EMPTYICON = {
     '⌕': _EI('<circle cx="11" cy="11" r="6.5"/><path d="m20 20-4-4"/>'),
 }
 EMPTY_T = lambda t: t[:-1] if t.endswith('.') and not t.endswith('..') else t
+SPIN_STYLE = '<style>@keyframes pt-spin { to { rotate: 360deg } } @media (prefers-reduced-motion: reduce) { [data-spin] { animation: none !important } }</style>'
+
+def WAIT_SPIN(size=16, color='currentColor'):
+    return (f'{SPIN_STYLE}<svg data-spin aria-hidden="true" width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="{color}" '
+            f'stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none; animation: pt-spin 0.8s linear infinite">'
+            '<path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>')
+
+def MARK(busy, idle, color):
+    return (f'<span aria-hidden="true" style="flex: none; width: 16px; height: 16px; display: flex; align-items: center; justify-content: center">'
+            f'<sc-if value="{{{{{busy}}}}}" hint-placeholder-val="{{{{false}}}}">{WAIT_SPIN(16, SOFT)}</sc-if>'
+            f'<sc-if value="{{{{{idle}}}}}" hint-placeholder-val="{{{{true}}}}"><span style="width: 8px; height: 8px; border-radius: 4px; background: {color}"></span></sc-if></span>')
+
 def EMPTY(cond, icon, t, b, btns=''):
     acts = f'<div style="display: flex; flex-wrap: wrap; justify-content: center; gap: 12px; margin-top: 8px">{btns}</div>' if btns else ''
     return (f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><div style="display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 56px 20px; text-align: center">'
-            f'<span style="width: 72px; height: 72px; border-radius: 18px; background: {HONEY}; color: {INK}; display: flex; align-items: center; justify-content: center">{EMPTYICON.get(icon, icon)}</span>'
+            f'<span style="width: 72px; height: 72px; border-radius: 18px; background: {HONEY}; color: {INK}; display: flex; align-items: center; justify-content: center">{WAIT_SPIN(26) if icon == '…' else EMPTYICON.get(icon, icon)}</span>'
             f'<span style="font-size: 18px; font-weight: 700; text-wrap: balance">{EMPTY_T(t)}</span><span style="font-size: 15px; line-height: 1.45; color: {SOFT}; max-width: 340px; text-wrap: pretty">{b}</span>{acts}</div></sc-if>')
 
 def TOAST(bottom, undo='undo', z=50, laptop=False, always=False, hint='false', on='toastOn', left='50%', retry=None):
