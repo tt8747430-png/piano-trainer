@@ -192,6 +192,7 @@ export function SheetField({
           <Input
             ref={opened}
             aria-label={label}
+            placeholder={docked ? label : undefined}
             aria-invalid={error !== undefined}
             aria-errormessage={error === undefined ? undefined : errorId}
             title={error}

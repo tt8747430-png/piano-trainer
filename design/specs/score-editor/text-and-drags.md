@@ -443,3 +443,7 @@ Here it is the text at the caret made the system's (Dorico's "Change Text to Sys
 System text, or its key beside Boxed text (disabled with no text there). It is drawn above the top staff wherever it
 was written, and saved as the word `systext` on the note's marks (an optional word: no version bump). Its words:
 "System text", "Текст системы".
+
+A field docked at the foot on a phone shows its name as its placeholder ("Type a clef", "Add or remove bars, or a
+barline"), so the learner who tapped its key sees what it takes; the small fields beside the caret on a laptop keep
+no placeholder (2026-12-11).
