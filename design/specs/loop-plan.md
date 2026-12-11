@@ -82,10 +82,13 @@ what the owner sees, then housekeeping, then what waits on the owner.
       From the note and object audit, built 2026-12-11: dashed slurs and ties, sub./poco/più/meno
       dynamics, niente, trill accidental and upper start, final speed, bold/italic/erased text, cautionary
       fingering, fermata length. Not buildable: rest height (rests are gaps, not stored), split pedal (no form),
-      partial beam direction and stress/unstress (MEI has neither). Chord symbols between the staves built 2026-12-11 (Layout › Chord symbols › Place). Molto and possibile built. From the
-      `ENGINE_FROM_BINARY.md` audit, tempo changes approximate/text only built; next in order: the opening tempo's heading takes both (built), tempo range, note velocity built (text below
-      the staff, verse numbers built), gradual dynamics as words (built), translation lyrics (built), per-tuplet number and bracket (built), editorial dynamic (built), parenthesised chord symbols (waits: saved chart), a dynamic's
-      free words (a text mark below covers it), one mark's size (built); centred beam needs nothing (Verovio centres a cross-staff beam itself). Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
+      partial beam direction and stress/unstress (MEI has neither). Chord symbols between the staves, molto and possibile built
+      2026-12-11. From the `ENGINE_FROM_BINARY.md` audit, built 2026-12-11: tempo changes and the opening tempo
+      approximate or as words, note velocity, text below the staff, verse numbers, gradual dynamics as words,
+      translation verses, one tuplet's number or bracket hidden, editorial dynamic, one mark's size. Not built:
+      tempo range (rare for a learner, a second tempo on the mark), centred beam (Verovio centres a cross-staff
+      beam itself), a dynamic's free words (a text mark below covers them). Waits: parenthesised chord symbols
+      (a field on the saved chart). Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
