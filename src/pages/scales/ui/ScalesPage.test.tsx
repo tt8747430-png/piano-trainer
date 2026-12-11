@@ -251,15 +251,15 @@ describe('Practice → Scales and keys', () => {
     await named('C major')
     const chords = within(section('Chords in C major')).getAllByRole('button')
     expect(chords.map((chord) => chord.getAttribute('aria-label'))).toEqual([
-      'C, I',
-      'Dm, ii',
-      'Em, iii',
-      'F, IV',
-      'G, V',
-      'Am, vi',
-      'B°, vii°',
+      'C I',
+      'Dm ii',
+      'Em iii',
+      'F IV',
+      'G V',
+      'Am vi',
+      'B° vii°',
     ])
-    const dm = screen.getByRole('button', { name: 'Dm, ii' })
+    const dm = screen.getByRole('button', { name: 'Dm ii' })
     await user.click(dm)
     expect(dm).toHaveAttribute('aria-pressed', 'true')
     expect(notes(audio.played.at(-1)?.sounds).map((key) => key % 12)).toEqual([2, 5, 9])

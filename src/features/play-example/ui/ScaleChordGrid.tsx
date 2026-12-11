@@ -30,7 +30,7 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
                 key={id}
                 type="button"
                 aria-pressed={playing}
-                aria-label={`${symbol}, ${placed.numeral}`}
+                aria-label={`${symbol} ${placed.numeral}`}
                 onClick={() => playback.toggle(id, () => chordSounds(keys, { arpeggio: false }))}
                 className={cn(
                   'card flex flex-col items-center gap-2 p-3 transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted/50',
