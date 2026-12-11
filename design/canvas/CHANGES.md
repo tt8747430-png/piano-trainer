@@ -923,3 +923,4 @@ the next publish sends every pending board and the lines get the new version.
 - 2026-11-18 · 938fd8b7 · the laptop Profile's rows take their own height, 32 apart · boards in the commit · published by v601
 - Touch loupe and Add note on drag drawn on the phone editor board: two states (a note dragged by touch, its loupe; Add note on drag on).
 - Editor View: Voice colours switch after Shape notes (Dorico's voice colours), 2026-12-11.
+- Editor Notes toolbox: Lock caret (⇧⌥I) and Input on both staves (⇧⌥B) after Swap staves, as built, 2026-12-11.
