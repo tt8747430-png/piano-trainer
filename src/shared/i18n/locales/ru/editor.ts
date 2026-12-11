@@ -1058,6 +1058,7 @@ export const editor: LocaleResources['editor'] = {
     secondary: 'Разорвать второе ребро',
     featherAccel: 'Веерная вязка, accel.',
     featherRit: 'Веерная вязка, rit.',
+    centred: 'Вязка посередине',
   },
   regroup: 'Перегруппировать ритм',
   requantize: 'Выровнять по сетке',

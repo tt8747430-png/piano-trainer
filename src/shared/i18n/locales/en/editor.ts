@@ -1046,6 +1046,7 @@ export const editor = {
     secondary: 'Start secondary beam',
     featherAccel: 'Feathered beam, accel.',
     featherRit: 'Feathered beam, rit.',
+    centred: 'Centred beam',
   },
   regroup: 'Regroup rhythms',
   requantize: 'Snap to the grid',

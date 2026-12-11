@@ -176,6 +176,19 @@ export function beamedStems(
 ): readonly ScoreEvent[] {
   const sides = new Map<number, StemSide>()
   for (const beam of beams) {
+    const notes = beam.flatMap((index) => {
+      const event = events[index]
+      return event?.kind === 'notes' ? [{ index, event }] : []
+    })
+    if (notes.some(({ event }) => event.marks?.beamCentred)) {
+      const pitches = notes.flatMap(({ event }) => event.notes.map((n) => n.midi))
+      const middle = (Math.min(...pitches) + Math.max(...pitches)) / 2
+      for (const { index, event } of notes) {
+        const lowest = Math.min(...event.notes.map((n) => n.midi))
+        sides.set(index, lowest > middle ? 'down' : 'up')
+      }
+      continue
+    }
     const first = beam
       .map((index) => events[index])
       .find((event) => event?.kind === 'notes' && event.marks?.stem)

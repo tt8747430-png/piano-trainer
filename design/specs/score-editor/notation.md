@@ -1665,3 +1665,12 @@ and compound time; songs save beats, never ticks, so no save step. The note valu
 (`NOTE_VALUES`, `shared/lib/notation`), the editor's copy folded into it. 1 and the keypad's 1 write it; the toolbar's
 values past the 64th include it; MusicXML writes `128th`. The shortest value an edit snaps to is the 128th
 (`finestValue`).
+
+### The centred beam (built 2026-12-11)
+
+Dorico's Edit › Stem › Force Centred Beam. A beam with a note marked centred (`bmc`) sits between its notes: each
+note above the group's middle pitch takes its stem down, each below takes it up (`beamedStems`, `beams.ts`), and the
+beam is written `place="mixed"`. Where the notes leave no room between them (a fifth in the bass), Verovio draws it
+above, as there is no centre to hang it from. From the beams palette, the score menu's Stems and beams, over every
+staff of a selection. Fanned beams were already built (Feathered beam, accel. and rit.); Dorico's partial beam
+direction is still to come.

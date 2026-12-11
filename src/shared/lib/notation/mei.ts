@@ -608,6 +608,11 @@ function beamOpen(
   layer: Layer,
 ): string {
   const group = beams.find((each) => each[0] === index) ?? []
+  const centred = group.some((at) => {
+    const event = events[at]
+    return event?.kind === 'notes' && event.marks?.beamCentred
+  })
+  const place = centred ? ' place="mixed"' : ''
   const marked = group
     .map((at) => events[at])
     .find(
@@ -620,10 +625,10 @@ function beamOpen(
   const tail = lift?.beamTail ?? 0
   if (marked?.kind !== 'notes')
     return head || tail
-      ? `<beam xml:id="${liftBeamId(layer.staff, tick, layer.n, head, tail)}">`
-      : '<beam>'
+      ? `<beam xml:id="${liftBeamId(layer.staff, tick, layer.n, head, tail)}"${place}>`
+      : `<beam${place}>`
   const form = marked.marks?.featherAccel ? 'acc' : 'rit'
-  return `<beam xml:id="${featherBeamId(layer.staff, tick, layer.n, form)}" form="${form}">`
+  return `<beam xml:id="${featherBeamId(layer.staff, tick, layer.n, form)}" form="${form}"${place}>`
 }
 
 const OSSIA_CONTROLS = /^<(tie|slur|fing)\s/

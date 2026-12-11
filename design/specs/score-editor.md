@@ -205,6 +205,7 @@ printed time and key signatures open their categories); the gear holds only what
 - A dynamic's own words (built 2026-12-11)
 - Linked dynamics (built 2026-12-11)
 - The 128th note (built 2026-12-11)
+- The centred beam (built 2026-12-11)
 - Canvas 123 (2026-11-11): the editor is the Player in Edit
 - References (2026-11-08)
 - 2. Data to import — Open from research

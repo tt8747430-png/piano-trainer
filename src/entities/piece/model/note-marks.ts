@@ -409,6 +409,7 @@ const MARK_ROWS: readonly MarkRow[] = [
   flag('tupletNoNumber', 'tupnonum'),
   flag('dynamicEditorial', 'dyned'),
   flag('dynamicLinked', 'dynlk'),
+  flag('beamCentred', 'bmc'),
   flag('tupletNoBracket', 'tupnobr'),
   flag('pocoAPoco', 'hppoco'),
   flag('hairpinPoco', 'hpless'),

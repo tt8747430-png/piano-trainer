@@ -239,6 +239,7 @@ export type NoteFlag =
   | 'tupletNoNumber'
   | 'dynamicEditorial'
   | 'dynamicLinked'
+  | 'beamCentred'
   | 'tupletNoBracket'
   | 'pocoAPoco'
   | 'hairpinPoco'
