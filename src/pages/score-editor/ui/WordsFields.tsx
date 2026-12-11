@@ -1,6 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { notesOf, type EditorState } from '@/features/score-editor'
-import { DYNAMICS, type Dynamic, type NoteMarks } from '@/shared/lib/music'
+import {
+  DYNAMICS,
+  qualifiedDynamic,
+  type Dynamic,
+  type DynamicQualifier,
+  type NoteMarks,
+} from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldText } from '../model/use-field-text'
 import { SheetField } from './SheetField'
@@ -72,9 +78,28 @@ export function FiguresField({ anchor }: { anchor: HTMLElement | null }) {
   )
 }
 
-const dynamicOf = (text: string): Dynamic | undefined => {
-  const typed = text.trim().toLowerCase()
-  return DYNAMICS.find((dynamic) => dynamic === typed)
+const TYPED_QUALIFIERS: Readonly<Record<string, DynamicQualifier>> = {
+  sub: 'subito',
+  'sub.': 'subito',
+  subito: 'subito',
+  poco: 'poco',
+  più: 'piu',
+  piu: 'piu',
+  meno: 'meno',
+}
+
+interface TypedDynamic {
+  readonly dynamic: Dynamic
+  readonly qualifier?: DynamicQualifier
+}
+
+const dynamicOf = (text: string): TypedDynamic | undefined => {
+  const words = text.trim().toLowerCase().split(/\s+/)
+  const dynamic = DYNAMICS.find((each) => each === words.at(-1))
+  if (!dynamic) return undefined
+  if (words.length === 1) return { dynamic }
+  const qualifier = words.length === 2 ? TYPED_QUALIFIERS[words[0] ?? ''] : undefined
+  return qualifier ? { dynamic, qualifier } : undefined
 }
 
 export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
@@ -83,15 +108,23 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
     actions: { dispatch },
     view,
   } = useScoreEditorContext()
-  const shown = useEditorState((state) => marksAt(state)?.dynamic ?? '')
+  const shown = useEditorState((state) => {
+    const marks = marksAt(state)
+    return marks?.dynamic ? qualifiedDynamic(marks.dynamic, marks.dynamicQualifier) : ''
+  })
+  const current = useEditorState((state) => marksAt(state)?.dynamic)
+  const qualifier = useEditorState((state) => marksAt(state)?.dynamicQualifier)
   const at = useEditorState(placeOf)
   const { text, setText } = useFieldText(shown, at)
   const write = () => {
     const typed = dynamicOf(text)
-    if (typed && typed !== shown)
-      dispatch({ type: 'mark', mark: { kind: 'dynamic', dynamic: typed } })
-    else if (text.trim() === '' && shown !== '')
-      dispatch({ type: 'mark', mark: { kind: 'dynamic', dynamic: shown } })
+    if (typed && qualifiedDynamic(typed.dynamic, typed.qualifier) !== shown)
+      dispatch({ type: 'mark', mark: { kind: 'dynamic', ...typed } })
+    else if (text.trim() === '' && current)
+      dispatch({
+        type: 'mark',
+        mark: { kind: 'dynamic', dynamic: current, ...(qualifier ? { qualifier } : {}) },
+      })
   }
   return (
     <SheetField
@@ -101,7 +134,7 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
       text={text}
       onText={setText}
       at={at}
-      maxLength={8}
+      maxLength={16}
       onGo={() => {
         write()
         view.openField(null)

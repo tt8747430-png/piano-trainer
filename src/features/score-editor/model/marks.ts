@@ -18,6 +18,7 @@ import {
   type Arpeggio,
   type TempoWord,
   type Tick,
+  type DynamicQualifier,
 } from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import { isAt, notesOf, withNotes, type Where } from './notes'
@@ -30,7 +31,11 @@ export type MarkChoice =
   | { readonly kind: 'slurStart' }
   | { readonly kind: 'slurEnd' }
   | { readonly kind: 'octave'; readonly octave: OctaveLine }
-  | { readonly kind: 'dynamic'; readonly dynamic: Dynamic }
+  | {
+      readonly kind: 'dynamic'
+      readonly dynamic: Dynamic
+      readonly qualifier?: DynamicQualifier
+    }
   | { readonly kind: 'hairpin'; readonly hairpin: Hairpin }
   | { readonly kind: 'expression'; readonly expression: Expression }
   | { readonly kind: 'pedal'; readonly pedal: Pedal }
@@ -48,7 +53,7 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
     case 'octave':
       return marks?.octave === mark.octave
     case 'dynamic':
-      return marks?.dynamic === mark.dynamic
+      return marks?.dynamic === mark.dynamic && marks.dynamicQualifier === mark.qualifier
     case 'hairpin':
       return marks?.hairpin === mark.hairpin
     case 'expression':
@@ -93,8 +98,14 @@ export function withMark(
       else if (next.octave === mark.octave) delete next.octave
       break
     case 'dynamic':
-      if (on) next.dynamic = mark.dynamic
-      else if (next.dynamic === mark.dynamic) delete next.dynamic
+      if (on) {
+        next.dynamic = mark.dynamic
+        if (mark.qualifier) next.dynamicQualifier = mark.qualifier
+        else delete next.dynamicQualifier
+      } else if (next.dynamic === mark.dynamic) {
+        delete next.dynamic
+        delete next.dynamicQualifier
+      }
       break
     case 'hairpin':
       if (on) next.hairpin = mark.hairpin

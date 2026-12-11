@@ -59,6 +59,8 @@ import {
   type Microtone,
   MICROTONES,
   MICROTONE_SMUFL,
+  DYNAMIC_QUALIFIERS,
+  QUALIFIER_TEXT,
 } from '@/shared/lib/music'
 import { readHarmony } from './harmony'
 import { APP_FIELD, JUMP_WORDS } from './write'
@@ -881,7 +883,12 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           for (const each of child.children) {
             if (typeof each === 'string') continue
             const dynamic = DYNAMICS.find((name) => name === each.name)
+            const qualifier =
+              each.name === 'other-dynamics'
+                ? DYNAMIC_QUALIFIERS.find((word) => QUALIFIER_TEXT[word] === textOf(each).trim())
+                : undefined
             if (dynamic) read.mark({ dynamic, ...unseen('dynamic') })
+            else if (qualifier) read.mark({ dynamicQualifier: qualifier })
             else read.leave('dynamics')
           }
           break

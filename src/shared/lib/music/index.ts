@@ -411,6 +411,10 @@ export {
   PLAY_PASSES,
   playsOnPass,
   type PlayPass,
+  DYNAMIC_QUALIFIERS,
+  QUALIFIER_TEXT,
+  qualifiedDynamic,
+  type DynamicQualifier,
 } from './marks'
 export { pedalLine, type PedalEvent } from './pedal'
 export {

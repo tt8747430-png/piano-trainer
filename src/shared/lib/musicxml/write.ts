@@ -37,6 +37,7 @@ import {
   fermataOf,
   type Fermata,
   BAR_REPEATS,
+  QUALIFIER_TEXT,
 } from '@/shared/lib/music'
 import {
   barStartOf,
@@ -896,7 +897,11 @@ class PartWriter {
       out.push(
         direction(
           below,
-          tag('dynamics', shown('dynamic'), `<${marks.dynamic}/>`),
+          tag(
+            'dynamics',
+            shown('dynamic'),
+            `${marks.dynamicQualifier ? `<other-dynamics>${QUALIFIER_TEXT[marks.dynamicQualifier]}</other-dynamics>` : ''}<${marks.dynamic}/>`,
+          ),
           staffXml(number),
         ),
       )

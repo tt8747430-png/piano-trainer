@@ -1417,3 +1417,10 @@ back to before it, and Redo walks forward again.
 slurs and ties drawn dashed. Two note flags, Dashed slur (on the slur's first note) and Dashed tie (on the tied
 note), as keys in the Notes toolbox and rows in Properties › Ties; saved words `slurdash`, `tiedash`; MEI
 `lform="dashed"`; MusicXML `line-type="dashed"`, read back.
+
+### Subito, poco, più and meno dynamics, Dorico's prefixes (built 2026-12-11)
+
+`dorico/score-editing/EDITING_BY_OBJECT.md` §2 Dynamic (immediate), Prefix and Subito: the dynamic field (⇧D)
+reads `sub p` (or `sub.`, `subito`), `poco f`, `più f` (or `piu`), `meno p`, printed "sub. p", "poco f", "più f",
+"meno p": the word in text type, the level as its dynamic glyph. Saved word `dq:<qualifier>`; MusicXML
+`<other-dynamics>` beside the level in one `<dynamics>`, read back. Retyping the level alone drops the word.

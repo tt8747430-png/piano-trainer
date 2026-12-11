@@ -36,6 +36,7 @@ import {
   type ChordPrint,
   tremoloStrokes,
   unitNote,
+  qualifiedDynamic,
 } from '@/shared/lib/music'
 import {
   clefIn,
@@ -1005,7 +1006,7 @@ class Writer {
     }
     if (marks.dynamic)
       controls.push(
-        `<dynam ${own('dynamic')} staff="${n}" ${ref} place="below">${marks.dynamic}</dynam>`,
+        `<dynam ${own('dynamic')} staff="${n}" ${ref} place="below">${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}</dynam>`,
       )
     const glyph = marks.expression && expressionGlyph(marks.expression)
     if (glyph)

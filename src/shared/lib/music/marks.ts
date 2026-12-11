@@ -96,6 +96,19 @@ export const ACCENTS = ['sf', 'sfz', 'sffz', 'fz', 'rf', 'rfz', 'fp', 'sfp', 'sf
 export const DYNAMICS = [...LEVELS, ...ACCENTS] as const
 export type Dynamic = (typeof DYNAMICS)[number]
 
+export const DYNAMIC_QUALIFIERS = ['subito', 'poco', 'piu', 'meno'] as const
+export type DynamicQualifier = (typeof DYNAMIC_QUALIFIERS)[number]
+
+export const QUALIFIER_TEXT: Readonly<Record<DynamicQualifier, string>> = {
+  subito: 'sub.',
+  poco: 'poco',
+  piu: 'più',
+  meno: 'meno',
+}
+
+export const qualifiedDynamic = (dynamic: Dynamic, qualifier?: DynamicQualifier): string =>
+  qualifier ? `${QUALIFIER_TEXT[qualifier]} ${dynamic}` : dynamic
+
 export const OCTAVE_LINES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 export type OctaveLine = (typeof OCTAVE_LINES)[number]
 export const BRACKET_LINES = [
@@ -433,6 +446,7 @@ export interface NoteMarks {
   readonly glissando?: true
   readonly twoNoteTremolo?: TremoloStrokes
   readonly dynamic?: Dynamic
+  readonly dynamicQualifier?: DynamicQualifier
   readonly hairpin?: Hairpin
   readonly expression?: Expression
   readonly grace?: readonly GraceNote[]
