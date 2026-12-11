@@ -11,7 +11,7 @@ import {
   type Meter,
   type TempoUnit,
 } from '@/shared/lib/music'
-import { SECTION_KINDS, type SectionKind } from '@/shared/lib/arrangement'
+import type { SectionKind } from '@/shared/lib/arrangement'
 import type { Recording } from '@/shared/lib/schedule'
 import type { PieceLayout } from './piece-layout'
 import type { ScoreHeader } from './score-header'
@@ -19,16 +19,6 @@ import type { ScoreHeader } from './score-header'
 export type PieceId = string
 
 export type KeyText = `${Letter}${'' | '#' | 'b'}${'' | 'm'}`
-
-export { SECTION_KINDS, type SectionKind }
-export const SONG_SECTION_KINDS = [
-  'intro',
-  'verse',
-  'chorus',
-  'bridge',
-  'interlude',
-  'ending',
-] as const satisfies readonly SectionKind[]
 
 export interface Section {
   readonly kind: SectionKind

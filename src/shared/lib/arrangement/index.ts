@@ -31,6 +31,7 @@ export {
   resizeChord,
   SECTION_KINDS,
   SHEET_SECTION_KINDS,
+  SONG_SECTION_KINDS,
   SECTION_REPEATS,
   sectionBars,
   setChord,

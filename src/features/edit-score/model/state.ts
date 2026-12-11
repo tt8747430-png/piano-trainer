@@ -22,7 +22,8 @@ import type { DurationScale } from './scale'
 import type { PitchFrom } from './letter-pitch'
 import type { OssiaEdit } from './ossia'
 import type { NoteFlag } from './stems'
-import type { HeaderField, PieceLayout, SectionKind, StaffName, TempoLook } from '@/entities/piece'
+import type { HeaderField, PieceLayout, StaffName, TempoLook } from '@/entities/piece'
+import type { SectionKind } from '@/shared/lib/arrangement'
 import type {
   Accidental,
   BeamMark,

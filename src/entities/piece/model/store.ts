@@ -12,6 +12,7 @@ import {
   savedObject,
   type SavingOptions,
 } from '@/shared/lib'
+import { SECTION_KINDS } from '@/shared/lib/arrangement'
 import {
   CLEFS,
   isMeter,
@@ -40,7 +41,6 @@ import {
   type OwnSongId,
 } from './own'
 import {
-  SECTION_KINDS,
   staffName,
   TRANSPOSITION_SPAN,
   type ChartPiece,

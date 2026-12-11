@@ -7,7 +7,6 @@ import {
   isPiece,
   SONG_COLLECTIONS,
   type Piece,
-  type SectionKind as PieceSectionKind,
 } from '@/entities/piece'
 import type { LocalText } from '@/shared/i18n'
 import { chartToSheet, sheetToText, type SectionKind } from '@/shared/lib/arrangement'
@@ -18,14 +17,7 @@ interface SongShelf {
   readonly songs: readonly ChordSheetSong[]
 }
 
-const SHEET_KIND: Partial<Record<PieceSectionKind, SectionKind>> = {
-  intro: 'intro',
-  verse: 'verse',
-  chorus: 'chorus',
-  bridge: 'bridge',
-  interlude: 'solo',
-  ending: 'outro',
-}
+const UNSUNG: readonly SectionKind[] = ['practice', 'hymn', 'part']
 
 function songsOf(piece: Piece): ChordSheetSong[] {
   if (piece.kind !== 'song' || isDegreePiece(piece)) return []
@@ -33,7 +25,9 @@ function songsOf(piece: Piece): ChordSheetSong[] {
   const kinds = piece.sections.map((section) =>
     section.kind === 'part' && section.label === 'B'
       ? 'bridge'
-      : (SHEET_KIND[section.kind] ?? 'verse'),
+      : UNSUNG.includes(section.kind)
+        ? 'verse'
+        : section.kind,
   )
   const by = (piece.credits ?? []).flatMap((credit) => ('names' in credit ? [credit.names] : []))
   const song = { name: piece.title, by: by.join(', '), tempo: piece.tempo }

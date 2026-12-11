@@ -1,4 +1,5 @@
-import { keyText, type SectionKind } from '@/entities/piece'
+import { keyText } from '@/entities/piece'
+import type { SectionKind } from '@/shared/lib/arrangement'
 import type { Key } from '@/shared/lib/music'
 import type { Draft, DraftSection } from './draft'
 import { slotsOf, withSlots, type Heading } from './structure'

@@ -13,14 +13,11 @@ export {
   type Harmony,
   type Section,
   type KeyText,
-  type SectionKind,
 } from './model/types'
 export {
   defaultLyricsStaff,
   isLeadSheet,
   lyricsStaff,
-  SECTION_KINDS,
-  SONG_SECTION_KINDS,
   STAFF_NAME_MAX,
   staffName,
   type LyricsStaff,

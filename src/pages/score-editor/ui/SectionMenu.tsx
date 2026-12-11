@@ -2,7 +2,7 @@ import { Merge } from 'lucide-react'
 import { barsOf } from '@/features/edit-score'
 import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SONG_SECTION_KINDS } from '@/entities/piece'
+import { SONG_SECTION_KINDS } from '@/shared/lib/arrangement'
 import { ActionMenu } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 

@@ -28,6 +28,14 @@ export const SECTION_KINDS = [
   'part',
 ] as const
 export type SectionKind = (typeof SECTION_KINDS)[number]
+export const SONG_SECTION_KINDS = [
+  'intro',
+  'verse',
+  'chorus',
+  'bridge',
+  'interlude',
+  'ending',
+] as const satisfies readonly SectionKind[]
 export const SHEET_SECTION_KINDS = [
   'intro',
   'verse',
