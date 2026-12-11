@@ -1,4 +1,4 @@
-import type { CellBar } from '@/features/practice'
+import type { CellBar } from '@/features/playback'
 
 export function firstBeats(bars: readonly CellBar[]): number[] {
   const firsts: number[] = []

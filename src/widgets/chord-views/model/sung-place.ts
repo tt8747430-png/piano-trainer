@@ -1,4 +1,4 @@
-import { firstPlayedBar, loopTicks, writtenBarOf, type BarRange } from '@/features/practice'
+import { firstPlayedBar, loopTicks, writtenBarOf, type BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { LyricLine, Span } from './lyric-lines'
 

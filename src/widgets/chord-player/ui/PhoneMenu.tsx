@@ -15,7 +15,7 @@ import {
 } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMidiSummary } from '@/features/connect-midi'
+import { useMidiSummary } from '@/features/playback'
 import {
   BackButton,
   PhoneMenuRule,

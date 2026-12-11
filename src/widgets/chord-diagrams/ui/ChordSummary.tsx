@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { DiagramChord } from '@/features/practice'
+import type { DiagramChord } from '@/features/playback'
 import { cn, useScrollMotion } from '@/shared/lib'
 import { noteName, printedSymbol } from '@/shared/lib/music'
 import { LeadSymbol, MiniKeys, RaisedSymbol } from '@/shared/ui'

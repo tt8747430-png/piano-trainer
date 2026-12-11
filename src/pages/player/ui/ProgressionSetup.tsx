@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { PatternFit } from '@/entities/pattern'
-import type { ProgressionChoice } from '@/features/practice'
+import type { ProgressionChoice } from '@/features/playback'
 import { KEY_WALKS, type KeyWalk } from '@/shared/lib/music'
 import { ChoiceChips, ChordSizeField, Labelled } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'

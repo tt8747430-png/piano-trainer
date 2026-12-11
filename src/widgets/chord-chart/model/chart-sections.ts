@@ -1,5 +1,5 @@
 import { isMethodCode, type MethodCode } from '@/entities/pattern'
-import { firstPlayedBar, writtenBarOf } from '@/features/practice'
+import { firstPlayedBar, writtenBarOf } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import { beatsPerBar, beatsToTicks, timeSignature, timeSignatureText } from '@/shared/lib/music'
 

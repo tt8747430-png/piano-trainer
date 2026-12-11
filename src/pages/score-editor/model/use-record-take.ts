@@ -1,7 +1,7 @@
 import { useEffect, useEffectEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectRoomLeft, useTakes } from '@/entities/take'
-import { isMidiConnected, useMidiConnection } from '@/features/connect-midi'
+import { isMidiConnected, useMidiConnection } from '@/features/playback'
 import { say } from '@/shared/ui'
 import { useScoreEditorContext } from './editor-context'
 

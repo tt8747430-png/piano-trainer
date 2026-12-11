@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useHeldKeys } from '@/features/connect-midi'
+import { useHeldKeys } from '@/features/playback'
 import type { Midi } from '@/shared/lib/music'
 import { useSoundingKeys } from '@/shared/lib/services'
 

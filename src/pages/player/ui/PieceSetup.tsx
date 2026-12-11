@@ -2,7 +2,14 @@ import { Music2, Rows3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { choosableChordSize, type Piece } from '@/entities/piece'
 import type { PatternFit } from '@/entities/pattern'
-import type { PlayerStaves, PracticeChoice, TrackChoice, TrackId } from '@/features/practice'
+import {
+  type PlayerStaves,
+  type PracticeChoice,
+  type TrackChoice,
+  type TrackId,
+  defaultPattern,
+  trackOf,
+} from '@/features/playback'
 import type { SwingFeel } from '@/shared/lib/schedule'
 import { ChordSizeField, Labelled } from '@/shared/ui'
 import {
@@ -14,7 +21,6 @@ import {
   type SetupChange,
 } from '@/widgets/player-setup'
 import { SwingField, type PlayerControl, type ScoreTrack } from '@/widgets/practice-player'
-import { defaultPattern, trackOf } from '@/features/practice'
 import { PlayCards, type ArrangementChoice } from './PlayCards'
 
 export function PieceSetup({

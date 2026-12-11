@@ -1,7 +1,7 @@
 import type { ScoreHeader } from '@/entities/piece'
 import { useMemo } from 'react'
 import type { MusicView, TextSize } from '@/entities/settings'
-import { beatGroupFrom, playedBeatCells, useBeat, type BarRange } from '@/features/practice'
+import { beatGroupFrom, playedBeatCells, useBeat, type BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import { beatSpan } from '../model/beat-span'

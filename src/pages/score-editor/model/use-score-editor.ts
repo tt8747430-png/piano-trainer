@@ -12,10 +12,9 @@ import {
   CHORD_WINDOW_MS,
   selectMidi,
 } from '@/entities/settings'
-import { useMidiCommands, useMidiKeyDown } from '@/features/connect-midi'
+import { useMidiCommands, useMidiKeyDown, hiddenStaves } from '@/features/playback'
 import { saveMusic } from '@/features/edit-piece'
 import { setEditorMode } from '@/features/preferences'
-import { hiddenStaves } from '@/features/practice'
 import {
   barAt,
   barsOf,

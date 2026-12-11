@@ -1,6 +1,6 @@
 import { usePatternBook } from '@/entities/pattern'
 import { useMemo } from 'react'
-import { arrangeChromatic, CHROMATIC, type ChromaticChoice } from '@/features/practice'
+import { arrangeChromatic, CHROMATIC, type ChromaticChoice } from '@/features/playback'
 import { usePracticePlayer } from '@/widgets/practice-player'
 import {
   chromaticChoice,

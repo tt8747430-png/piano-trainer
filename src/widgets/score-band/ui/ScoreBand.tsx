@@ -2,9 +2,13 @@ import { Cable, ChevronDown, Minus, Plus } from 'lucide-react'
 import { type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FINAL_GAP, selectPlayback, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { ALL_NOTES_OFF_KEYS, useAllNotesOff } from '@/features/all-notes-off'
-import { MidiKeyboardRows } from '@/features/connect-midi'
-import { PianoKeysPopover, type PianoKeysShown } from '@/features/live-keyboard'
+import {
+  ALL_NOTES_OFF_KEYS,
+  useAllNotesOff,
+  MidiKeyboardRows,
+  PianoKeysPopover,
+  type PianoKeysShown,
+} from '@/features/playback'
 import { setPlayback } from '@/features/preferences'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'

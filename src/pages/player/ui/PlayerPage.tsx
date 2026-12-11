@@ -23,16 +23,16 @@ import {
   pieceKey,
 } from '@/entities/piece'
 import { clearAnnotations, setAnnotation } from '@/features/annotate'
-import { useMidiCommands } from '@/features/connect-midi'
-import { PieceInversions } from '@/features/preferences'
 import {
+  useMidiCommands,
   beatGroupInBar,
   isSingleStaff,
   stavesParam,
   trackOf,
   withTrack,
   writtenBarAt,
-} from '@/features/practice'
+} from '@/features/playback'
+import { PieceInversions } from '@/features/preferences'
 import { singleStaff } from '@/shared/lib/notation'
 import { useShareSong, type SongToShare } from '@/features/share'
 import { useDuplicateSong } from '@/features/edit-piece'

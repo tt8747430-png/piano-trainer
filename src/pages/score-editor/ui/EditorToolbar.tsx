@@ -1,7 +1,7 @@
 import { Download, Maximize, Minimize, Minus, Plus, Printer } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFoldKeys } from '@/features/live-keyboard'
+import { useFoldKeys } from '@/features/playback'
 import { cn, useFullScreen, ZOOM_STOPS } from '@/shared/lib'
 import {
   keysSaid,

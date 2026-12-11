@@ -9,10 +9,14 @@ import {
 } from 'lucide-react'
 import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useAllNotesOff } from '@/features/all-notes-off'
+import {
+  useAllNotesOff,
+  MidiKeyboardRows,
+  useMidiSummary,
+  PianoKeysChoices,
+  type PianoKeysShown,
+} from '@/features/playback'
 import { selectSound, useSettings } from '@/entities/settings'
-import { MidiKeyboardRows, useMidiSummary } from '@/features/connect-midi'
-import { PianoKeysChoices, type PianoKeysShown } from '@/features/live-keyboard'
 import { cn } from '@/shared/lib'
 import {
   BackButton,

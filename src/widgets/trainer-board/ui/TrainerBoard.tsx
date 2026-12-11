@@ -1,8 +1,7 @@
 import { Square, Volume2 } from 'lucide-react'
 import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useMidiKeyDown } from '@/features/connect-midi'
-import { LiveKeyboard } from '@/features/live-keyboard'
+import { useMidiKeyDown, LiveKeyboard } from '@/features/playback'
 import {
   answerKeys,
   answerMarks,

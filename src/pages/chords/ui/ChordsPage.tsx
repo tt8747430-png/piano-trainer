@@ -6,8 +6,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { useMidiSummary } from '@/features/connect-midi'
-import { PianoSheet, useFoldKeys } from '@/features/live-keyboard'
+import { useMidiSummary, PianoSheet, useFoldKeys } from '@/features/playback'
 import { setChords, setScoreView } from '@/features/preferences'
 import { CHORD_RANGES, useSetSearch } from '@/shared/lib'
 import { BackButton, RoundButton, ScreenHeader, KeysIcon } from '@/shared/ui'

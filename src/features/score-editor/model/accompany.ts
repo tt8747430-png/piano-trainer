@@ -1,6 +1,6 @@
 import type { AccompanimentChoice, PatternBook } from '@/entities/pattern'
 import type { ChartPiece } from '@/entities/piece'
-import { arrangePiece, ownChoice } from '@/features/practice'
+import { arrangePiece, ownChoice } from '@/features/playback'
 import type { Tick } from '@/shared/lib/music'
 import { byTime, playedNote, writeDraft, type Draft, type DraftNote } from './draft'
 import { barsOf, barsSpan } from './timeline'

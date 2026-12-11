@@ -26,9 +26,9 @@ import {
   type PlayerStaves,
   type Practice,
   type PracticeMode,
-} from '@/features/practice'
+  clickVoice,
+} from '@/features/playback'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'
-import { clickVoice } from '@/features/metronome'
 import type { Performance } from '@/shared/lib/arrangement'
 import { beatsPerBar, rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'

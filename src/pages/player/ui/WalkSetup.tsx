@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { WALK, type WalkChoice } from '@/features/practice'
+import { WALK, type WalkChoice } from '@/features/playback'
 import { noteParam } from '@/shared/lib/music'
 import { ChordSizeField, Labelled, RootGrid } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'

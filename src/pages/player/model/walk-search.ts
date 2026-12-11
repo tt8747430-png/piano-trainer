@@ -5,7 +5,7 @@ import {
   RIGHT_FIGURES,
   type PatternBook,
 } from '@/entities/pattern'
-import { WALK, type WalkChoice } from '@/features/practice'
+import { WALK, type WalkChoice } from '@/features/playback'
 import { noteFromParam, type NoteParam, type ScaleKind } from '@/shared/lib/music'
 import type { FigureChange, SetupChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/practice-player'

@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 import { TAP_POINTS } from '@/entities/piece'
 import { selectSound, TUNING, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useFold, setSound, setStaffPan, setStaffVolume } from '@/features/preferences'
-import type { LiveTempoControls } from '@/features/live-tempo'
 import {
+  type LiveTempoControls,
   isSolo,
   soundOf,
   withNextSound,
@@ -14,7 +14,7 @@ import {
   type PlayerStaves,
   type TrackId,
   type TrackSound,
-} from '@/features/practice'
+} from '@/features/playback'
 import { ROOMS } from '@/shared/api/audio'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
 import {

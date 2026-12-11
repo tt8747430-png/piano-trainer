@@ -1,6 +1,6 @@
 import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { ExampleKeys } from '@/features/live-keyboard'
+import { ExampleKeys } from './ExampleKeys'
 import { useScaleName } from '@/shared/i18n'
 import { noteFromParam, type NoteParam, type ScaleKind } from '@/shared/lib/music'
 import { runSounds } from '@/shared/lib/schedule'

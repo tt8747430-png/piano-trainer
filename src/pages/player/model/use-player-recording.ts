@@ -10,7 +10,7 @@ import {
   type RecorderCountIn,
 } from '@/entities/settings'
 import { feedbackOf, selectRoomLeft, useTakesStoreApi } from '@/entities/take'
-import { isMidiConnected, useMidiConnection } from '@/features/connect-midi'
+import { isMidiConnected, useMidiConnection } from '@/features/playback'
 import { saveTake } from '@/features/manage-takes'
 import { recordTakeAccuracy } from '@/features/progress'
 import { tuneFrom, useRecorder } from '@/features/record-take'

@@ -1,4 +1,4 @@
-import type { LoopParam, PracticeMode } from '@/features/practice'
+import type { LoopParam, PracticeMode } from '@/features/playback'
 import type { Hands, SwingFeel } from '@/shared/lib/schedule'
 
 export const BETWEENS = ['none', 'countIn', 'rest'] as const

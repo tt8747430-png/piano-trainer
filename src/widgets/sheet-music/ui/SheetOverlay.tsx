@@ -1,5 +1,5 @@
 import type { RefObject } from 'react'
-import type { BarRange } from '@/features/practice'
+import type { BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, type Tick } from '@/shared/lib/music'
 import type { VerdictMark } from '@/shared/ui'

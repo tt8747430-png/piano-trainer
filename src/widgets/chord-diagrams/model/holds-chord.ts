@@ -1,4 +1,4 @@
-import type { DiagramChord } from '@/features/practice'
+import type { DiagramChord } from '@/features/playback'
 import { pitchClass, type Midi } from '@/shared/lib/music'
 
 export function holdsChord(

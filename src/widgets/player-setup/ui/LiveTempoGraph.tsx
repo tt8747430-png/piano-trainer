@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { LiveGraph } from '@/features/live-tempo'
+import type { LiveGraph } from '@/features/playback'
 
 const LEFT = 32
 const RIGHT = 300

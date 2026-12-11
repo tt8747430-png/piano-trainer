@@ -10,8 +10,8 @@ import {
   type LessonVariant,
 } from '@/entities/lesson'
 import { pieceById } from '@/entities/piece'
-import { ExampleKeys } from '@/features/live-keyboard'
 import {
+  ExampleKeys,
   intervalExample,
   IntervalCard,
   NotesExample,
@@ -23,7 +23,7 @@ import {
   RowPlay,
   ScaleExample,
   VoicingsExample,
-} from '@/features/play-example'
+} from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { C_MAJOR, keyParam, noteFromParam, noteParam, numeralsParam } from '@/shared/lib/music'
 import { styleVars, type BlockStyle } from '@/shared/lib/style'

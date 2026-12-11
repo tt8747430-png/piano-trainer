@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { DiagramChord } from '@/features/practice'
+import type { DiagramChord } from '@/features/playback'
 import { cn } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { printedBarNumber, opensOnPickup, printedSymbol, type Tick } from '@/shared/lib/music'

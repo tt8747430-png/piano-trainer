@@ -3,7 +3,7 @@ import { Play } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useRepertoire, type Piece } from '@/entities/piece'
 import { PieceInversions } from '@/features/preferences'
-import { loopParam } from '@/features/practice'
+import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { opensOnPickup } from '@/shared/lib/music'
 import {

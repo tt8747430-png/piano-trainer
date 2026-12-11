@@ -9,8 +9,7 @@ import {
   type Exercise,
 } from '@/entities/exercise'
 import { selectTempo, useProgress, useProgressStoreApi } from '@/entities/progress'
-import { keepTempo } from '@/features/keep-tempo'
-import { arrangeExercise } from '@/features/practice'
+import { keepTempo, arrangeExercise } from '@/features/playback'
 import { useShallowStable } from '@/shared/lib'
 import { usePracticePlayer, type PracticeView } from '@/widgets/practice-player'
 import {

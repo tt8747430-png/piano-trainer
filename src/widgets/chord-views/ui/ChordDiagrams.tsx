@@ -1,7 +1,7 @@
 import type { ScoreHeader } from '@/entities/piece'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BarRange, CellBar, PlayedBeat } from '@/features/practice'
+import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import { lyricLines, type Span } from '../model/lyric-lines'

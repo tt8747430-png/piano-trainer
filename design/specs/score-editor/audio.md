@@ -84,7 +84,7 @@ the gap already falls between them. One app-wide preference (`playback.finalGap`
 Playback options ends in All notes off, with ⇧⌥O beside it on a laptop, after Sibelius's All Notes Off (Play ›
 Transport, ⇧O, which is Dorico's Ornaments popover in the editor; `PIANO_TRAINER_VS_SIBELIUS.md` §3: "kills hanging notes"): it stops play, lifts every key still held
 (a stuck MIDI note, the typing piano) and every pedal down, and says "All notes off" in a toast. The Player and the
-editor share it through the band (`features/all-notes-off`); ⇧⌥O works anywhere on either screen, the typing piano
+editor share it through the band (`features/playback`); ⇧⌥O works anywhere on either screen, the typing piano
 ignoring modified keys.
 
 ### Live tempo's options (built 2026-12-10)

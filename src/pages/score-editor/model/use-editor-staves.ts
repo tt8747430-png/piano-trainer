@@ -1,6 +1,6 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useMemo, useRef } from 'react'
-import { readStaves, stavesParam, trackOf, withTrack, type PlayerStaves } from '@/features/practice'
+import { readStaves, stavesParam, trackOf, withTrack, type PlayerStaves } from '@/features/playback'
 import { useSetSearch } from '@/shared/lib'
 import { isSingleStaff, singleStaff } from '@/shared/lib/notation'
 import { useEditorState } from './editor-context'

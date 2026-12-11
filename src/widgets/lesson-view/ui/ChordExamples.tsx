@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordsMusic, TappableStaff } from '@/features/play-example'
+import { chordsMusic, TappableStaff } from '@/features/playback'
 import { parseChordSymbol, printedSymbol, type SpelledNote } from '@/shared/lib/music'
 import { notate } from '@/shared/lib/notation'
 import { chordSounds } from '@/shared/lib/schedule'

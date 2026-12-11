@@ -1,4 +1,4 @@
-import { scaleShown } from '@/features/play-example'
+import { scaleShown } from '@/features/playback'
 import {
   fingeringsOf,
   midi,

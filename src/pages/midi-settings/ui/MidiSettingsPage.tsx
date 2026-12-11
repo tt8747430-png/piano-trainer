@@ -9,7 +9,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { MidiAccessNotice, MidiDeviceList, useMidiLearn } from '@/features/connect-midi'
+import { MidiAccessNotice, MidiDeviceList, useMidiLearn } from '@/features/playback'
 import { setMidi } from '@/features/preferences'
 import {
   GroupRow,

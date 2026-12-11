@@ -1,5 +1,5 @@
 import { useSettingsStoreApi } from '@/entities/settings'
-import { useFoldKeys } from '@/features/live-keyboard'
+import { useFoldKeys } from '@/features/playback'
 import { barsOf, staffLayer } from '@/features/score-editor'
 import { setPaletteCategory, setPaletteFolded } from '@/features/preferences'
 import type { PrintedSign } from '@/widgets/score-sheet'

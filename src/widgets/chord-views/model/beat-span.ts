@@ -4,7 +4,7 @@ import {
   type BarRange,
   type CellBar,
   type PlayedBeat,
-} from '@/features/practice'
+} from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Span } from './lyric-lines'
 

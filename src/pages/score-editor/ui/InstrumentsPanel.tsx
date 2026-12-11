@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStaffNames, useStaffTitle } from '@/entities/piece'
 import { VOICE_IDS, VOICES } from '@/features/edit-piece'
-import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/practice'
+import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
 import {

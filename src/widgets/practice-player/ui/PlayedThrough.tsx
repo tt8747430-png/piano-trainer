@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { Link } from '@tanstack/react-router'
-import type { BarRange } from '@/features/practice'
+import type { BarRange } from '@/features/playback'
 import { cn } from '@/shared/lib'
 import { printedBarNumber, tempoWord } from '@/shared/lib/music'
 import { Sheet, SheetContent } from '@/shared/ui'

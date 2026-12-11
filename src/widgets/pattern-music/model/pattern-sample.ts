@@ -1,7 +1,6 @@
 import { accompanimentOptions, type BookPattern, type PatternBook } from '@/entities/pattern'
 import { pieceById, wholeBar, type Piece } from '@/entities/piece'
-import { voicedShown } from '@/features/play-example'
-import { arrangePiece, ownChoice } from '@/features/practice'
+import { voicedShown, arrangePiece, ownChoice } from '@/features/playback'
 import { arrange, type Chart, type Performance } from '@/shared/lib/arrangement'
 import { C_MAJOR, note } from '@/shared/lib/music'
 import type { TimedMusic } from '@/shared/lib/notation'

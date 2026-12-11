@@ -1,7 +1,7 @@
 import { MicVocal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { trackOf, type PlayerStaves, type TrackChoice, type TrackId } from '@/features/practice'
+import { trackOf, type PlayerStaves, type TrackChoice, type TrackId } from '@/features/playback'
 import { onlyTheChords, setSound, setStaffVolume } from '@/features/preferences'
 import { clefGlyph } from '@/shared/lib/music'
 import { RECORDING_SYNC } from '@/entities/piece'

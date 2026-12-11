@@ -31,7 +31,7 @@ import { styleBook, styleVariations, usePatternBook, type Style } from '@/entiti
 import { OWN_PROGRESSION_NAME_MAX, usePracticeLibraryStoreApi } from '@/entities/practice-library'
 import { libraryParam, progressionMode } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
-import { LiveKeyboard } from '@/features/live-keyboard'
+import { LiveKeyboard } from '@/features/playback'
 import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-chord-sheets'
 import { saveProgression } from '@/features/manage-practice-library'
 import { saveOnline } from '@/features/share'

@@ -1,6 +1,6 @@
 import { usePatternBook } from '@/entities/pattern'
 import { useMemo } from 'react'
-import { arrangeProgression, PROGRESSION, type ProgressionChoice } from '@/features/practice'
+import { arrangeProgression, PROGRESSION, type ProgressionChoice } from '@/features/playback'
 import { usePracticePlayer } from '@/widgets/practice-player'
 import {
   progressionChoice,

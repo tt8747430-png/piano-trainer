@@ -8,7 +8,7 @@ import {
   withTrack,
   type PlayerStaves,
   type TrackId,
-} from '@/features/practice'
+} from '@/features/playback'
 import { cn } from '@/shared/lib'
 import { PanelFold, SoloIcon, SwitchRow } from '@/shared/ui'
 import type { ScoreTrack } from '@/widgets/practice-player'

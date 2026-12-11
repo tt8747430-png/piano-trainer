@@ -1,4 +1,4 @@
-import type { CellBar } from '@/features/practice'
+import type { CellBar } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 
 interface StripName {

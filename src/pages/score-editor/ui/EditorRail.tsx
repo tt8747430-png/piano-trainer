@@ -15,7 +15,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
-import { useLiveTempo } from '@/features/live-tempo'
+import { useLiveTempo } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
 import { RailActs } from '@/features/shortcuts-help'
 import { useSectionKeys } from './use-section-keys'

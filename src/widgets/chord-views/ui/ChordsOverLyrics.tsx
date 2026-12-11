@@ -10,7 +10,7 @@ import {
   type BarRange,
   type CellBar,
   type PlayedBeat,
-} from '@/features/practice'
+} from '@/features/playback'
 import { cn, useScrollMotion } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'

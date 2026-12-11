@@ -129,7 +129,7 @@ these settings")
 the setting and why they disappear and also make the metronome customizable")
 
 - Today (canvas v113): choosing Wait for me hid the whole Tempo group. The app's Wait mode does pace the other hand,
-  the accompaniment and the rests at `tempo` (`features/practice`), so Speed matters there too.
+  the accompaniment and the rests at `tempo` (`features/playback`), so Speed matters there too.
 - Ruling: a control that cannot act now is shown disabled, not hidden, so the panel keeps its shape between modes and
   the learner sees what another mode offers (Apple HIG: hidden controls make people wonder where they went; disable
   one that is temporarily unavailable).
@@ -286,7 +286,7 @@ still don't like the metronome settings")
 
 - Reference: the owner's own ruling for the Metronome tool (feedback log): a large BPM with steps, Tap tempo, sound,
   beats as squares, and one engine for the tool page, the Player and the quick metronome. The Player shows a compact
-  form of the same controls (`pages/metronome` TempoSteps, `features/metronome` BeatSquares).
+  form of the same controls (`pages/metronome` TempoSteps, `features/playback` BeatSquares).
 - Will build, Pace after the Wait · Play tiles, one group with no header:
   1. **Metronome**, a switch (off; dimmed in Wait).
   2. The tempo: **−** (1 BPM slower), the BPM large with "BPM" under it, **+**, **Tap** (sets the tempo from the
@@ -430,12 +430,12 @@ From r61 `research-player-songs.md` (removed; `git show f7e9ef0b9:.scratch/r61/p
       - Chordio §3: 1 bar at "tempo × speed%", playback starting "on downbeat" [exact].
     - **Today:**
       - `shared/lib/schedule/grid.ts:77-88` counts one bar of the meter before `fromTick`, on the first pass only, at the pass tempo.
-      - Speed training climbs `speedStep` (2/5/10 %, `types.ts:87`) each pass, up to 100 % (`features/practice/speed.ts:77-81`).
+      - Speed training climbs `speedStep` (2/5/10 %, `types.ts:87`) each pass, up to 100 % (`features/playback/speed.ts:77-81`).
     - **Change:** none. Do not add Metronaut's two-bar count-in (Flat uses 2 bars only for Live MIDI takes).
 
 18. **Wait-mode feedback on the score: matched notes inked, the awaited ones marked.** [cosmetic, lowest]
     - **Research:** Chordio §3 step 6: expected notes blue, matched green, wrong flashes red for 0.32 s [exact]. TAKEAWAYS #10: "matched / expected" pill [inferred].
-    - **Today:** the keyboard labels a received key "✓" (`features/practice/marks.ts:36-38`). Whether the score marks received notes was not checked in code. Verify in the browser before changing anything.
+    - **Today:** the keyboard labels a received key "✓" (`features/playback/marks.ts:36-38`). Whether the score marks received notes was not checked in code. Verify in the browser before changing anything.
     - **Checked (loop round 61):** the awaited heads are lit on the score in their hand's colour, since the Player's
       playhead stands at the awaited group in Wait mode and lights its heads (`SheetOverlay.tsx` passes `lights` to
       `Playhead.tsx`, which marks `soundingHeads`); a received key carries its ✓ on the piano (`marks.ts`), where the

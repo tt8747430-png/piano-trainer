@@ -18,7 +18,7 @@ import {
   type PatternBook,
 } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
-import { PinnedKeyboard } from '@/features/live-keyboard'
+import { PinnedKeyboard, useShownKeys, PROGRESSION } from '@/features/playback'
 import { PianoButton } from '@/widgets/practice-pages'
 import {
   deleteOwnPattern,
@@ -27,7 +27,6 @@ import {
   toggleHidden,
 } from '@/features/manage-patterns'
 import { useMarkPracticeUsed } from '@/features/manage-practice-library'
-import { useShownKeys } from '@/features/play-example'
 import { Button } from '@/shared/ui/primitives/button'
 import { localText, useLocale } from '@/shared/i18n'
 import {
@@ -47,7 +46,6 @@ import { PatternPieces, PatternStaff, usePatternSample } from '@/widgets/pattern
 import { EntryRow } from '@/widgets/piece-list'
 import { useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@/shared/lib/music'
-import { PROGRESSION } from '@/features/practice'
 import { ProgressionPractice } from '@/widgets/progression-explorer'
 import { PatternPublishWindow } from './PatternPublishWindow'
 

@@ -2,7 +2,7 @@ import { BUILT_IN_PATTERNS } from '@/entities/pattern'
 import type { PatternId } from '@/entities/pattern'
 import type { Piece } from '@/entities/piece'
 
-import { arrangePiece, ownChoice } from '@/features/practice'
+import { arrangePiece, ownChoice } from '@/features/playback'
 import { audibleHands, isAudible, schedule, type Sound } from '@/shared/lib/schedule'
 import { type ShownKeys, unmarked } from '@/shared/ui'
 

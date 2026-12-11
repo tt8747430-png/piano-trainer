@@ -2,8 +2,8 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectProgressions, useSettings } from '@/entities/settings'
-import { PinnedKeyboard } from '@/features/live-keyboard'
 import {
+  PinnedKeyboard,
   ChordRow,
   progressionRow,
   RowPlay,
@@ -11,7 +11,7 @@ import {
   RowStaff,
   useShownKeys,
   firstChordShown,
-} from '@/features/play-example'
+} from '@/features/playback'
 import { useScaleName } from '@/shared/i18n'
 import {
   keyFromParam,

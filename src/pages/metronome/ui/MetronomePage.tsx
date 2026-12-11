@@ -1,6 +1,6 @@
 import { Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { BeatSquares, useMetronome } from '@/features/metronome'
+import { BeatSquares, useMetronome } from '@/features/playback'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { tempoWord } from '@/shared/lib/music'
 import { BPM_RANGE } from '@/shared/lib/schedule'

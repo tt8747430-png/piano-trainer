@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { ChordRow, RowPlayLine } from '@/features/play-example'
+import { ChordRow, RowPlayLine } from '@/features/playback'
 import { printedChord, type Chord, type PassingChords } from '@/shared/lib/music'
 import type { ShownKeys } from '@/shared/ui'
 

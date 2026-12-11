@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
-import type { DiagramChord } from '@/features/practice'
+import type { DiagramChord } from '@/features/playback'
 import { printedSymbol } from '@/shared/lib/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'

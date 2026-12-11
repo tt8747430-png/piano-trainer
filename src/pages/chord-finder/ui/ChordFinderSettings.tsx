@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectChordFinder, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { useMidiSummary } from '@/features/connect-midi'
+import { useMidiSummary } from '@/features/playback'
 import { setChordFinder } from '@/features/preferences'
 import { GroupAction, GroupLink, GroupRows, GroupSwitch, sayUndo } from '@/shared/ui'
 

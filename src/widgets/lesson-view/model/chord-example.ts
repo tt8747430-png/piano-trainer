@@ -1,4 +1,4 @@
-import { chordShown, voicedUnder } from '@/features/play-example'
+import { chordShown, voicedUnder } from '@/features/playback'
 import {
   midi,
   MIDDLE_C,

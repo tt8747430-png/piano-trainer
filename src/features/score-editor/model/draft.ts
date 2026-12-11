@@ -23,7 +23,7 @@ import {
   type Section,
   type StaffName,
 } from '@/entities/piece'
-import { arrangePiece, ownChoice } from '@/features/practice'
+import { arrangePiece, ownChoice } from '@/features/playback'
 import { isOneOf } from '@/shared/lib'
 import type { HandNote, Performance } from '@/shared/lib/arrangement'
 import {

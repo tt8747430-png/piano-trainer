@@ -55,7 +55,7 @@ credits opens as a dialog.
 
 - **A pickup is numbered bar 1** (fixed 2026-11-20: `barNumber`, the pickup goes with bar 1). Amazing Grace now opens with its pickup (`_@1`), and every printed bar number
   counts it: the Verse row reads "bars 1–17", the song's place "Bar n of 17", the Player's labels and loop
-  params (`features/practice/loop.ts` `loopParam`, `shared/ui/LoopGrip.tsx`, `shared/ui/score/bar-labels.ts`,
+  params (`features/playback/loop.ts` `loopParam`, `shared/ui/LoopGrip.tsx`, `shared/ui/score/bar-labels.ts`,
   `pages/piece/ui/SectionRows.tsx`, `SectionCard.tsx`, `widgets/chord-chart`, `widgets/progression-explorer`).
   A musician numbers the pickup 0 and the first full bar 1: one pure helper from `shared/lib/arrangement`
   (the layout's `pickup` ticks) turns a bar's index into its printed number, used everywhere a number prints,

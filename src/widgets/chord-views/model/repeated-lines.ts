@@ -1,4 +1,4 @@
-import { writtenBarOf } from '@/features/practice'
+import { writtenBarOf } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import type { LyricLine } from './lyric-lines'

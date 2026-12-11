@@ -1,4 +1,4 @@
-import { intervalExample, writesInterval } from '@/features/play-example'
+import { intervalExample, writesInterval } from '@/features/playback'
 import {
   INTERVAL_GROUP_IDS,
   INTERVAL_GROUPS,

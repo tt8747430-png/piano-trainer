@@ -8,7 +8,7 @@ import {
   type LessonKey,
   type ProgressStore,
 } from '@/entities/progress'
-import type { BarRange } from '@/features/practice'
+import type { BarRange } from '@/features/playback'
 
 function recordLesson(store: ProgressStore, key: LessonKey, now: Date): void {
   if (selectLessonDone(key)(store.getState())) return

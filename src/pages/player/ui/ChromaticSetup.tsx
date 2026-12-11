@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/practice'
+import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/playback'
 import {
   CHORD_FAMILIES,
   noteParam,

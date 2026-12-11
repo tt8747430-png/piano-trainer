@@ -1,7 +1,7 @@
 import { usePatternBook } from '@/entities/pattern'
 import { useEffect, useMemo } from 'react'
 import { useProgressStoreApi } from '@/entities/progress'
-import { arrangeWalk, WALK, type WalkChoice } from '@/features/practice'
+import { arrangeWalk, WALK, type WalkChoice } from '@/features/playback'
 import { recordKeyPractised, usePracticeClock } from '@/features/progress'
 import { keyParam, noteFromParam, scaleKey } from '@/shared/lib/music'
 import { usePracticePlayer } from '@/widgets/practice-player'

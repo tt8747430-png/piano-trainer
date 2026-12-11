@@ -1,5 +1,5 @@
 import { memo } from 'react'
-import type { BarRange } from '@/features/practice'
+import type { BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Midi, Tick } from '@/shared/lib/music'
 import type { StaffId, StaffLabels } from '@/shared/lib/notation'

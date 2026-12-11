@@ -28,9 +28,10 @@ import {
   type TrackChoice,
   type TrackId,
   waitsForNotes,
-} from '@/features/practice'
+  useLiveTempo,
+  type LiveTempoControls,
+} from '@/features/playback'
 import { syncRecording } from '@/features/edit-piece'
-import { useLiveTempo, type LiveTempoControls } from '@/features/live-tempo'
 import {
   recordPass,
   recordPractised,

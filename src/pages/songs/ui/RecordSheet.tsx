@@ -9,7 +9,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { useMidiDevices } from '@/features/connect-midi'
+import { useMidiDevices } from '@/features/playback'
 import { makeSong, PIANO_ONLY, START_BARS, START_TEMPO } from '@/features/edit-piece'
 import { moveTo } from '@/features/manage-library'
 import { setRecorderClick, setRecorderCountIn } from '@/features/preferences'

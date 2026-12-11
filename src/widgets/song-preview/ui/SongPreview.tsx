@@ -9,7 +9,7 @@ import {
   type ChartPiece,
   type SharedSong,
 } from '@/entities/piece'
-import { arrangePiece, ownChoice } from '@/features/practice'
+import { arrangePiece, ownChoice } from '@/features/playback'
 import { useKeyName } from '@/shared/i18n'
 import { ChordChart, useChartPlayback, WHOLE_SONG } from '@/widgets/chord-chart'
 

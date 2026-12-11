@@ -14,7 +14,7 @@ import {
   PROGRESSION,
   SONG_VERSIONS,
   readChords,
-} from '@/features/practice'
+} from '@/features/playback'
 import {
   isArpeggioQuality,
   isChordTone,

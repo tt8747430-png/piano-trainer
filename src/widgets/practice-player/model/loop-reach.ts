@@ -1,4 +1,4 @@
-import type { BarRange } from '@/features/practice'
+import type { BarRange } from '@/features/playback'
 
 export type LoopReach = 'bar' | 'end'
 

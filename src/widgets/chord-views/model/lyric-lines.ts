@@ -1,4 +1,4 @@
-import { beatCells, type CellBar } from '@/features/practice'
+import { beatCells, type CellBar } from '@/features/playback'
 import type { Performance, PerformanceNote } from '@/shared/lib/arrangement'
 import { beatsToTicks, type Syllable, type Tick } from '@/shared/lib/music'
 

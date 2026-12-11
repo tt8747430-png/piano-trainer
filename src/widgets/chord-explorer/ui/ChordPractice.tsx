@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { exerciseOf, isArpeggioQuality } from '@/entities/exercise'
-import { chordsParam, walkOpening } from '@/features/practice'
+import { chordsParam, walkOpening } from '@/features/playback'
 import { localText, useKeyName, useLocale } from '@/shared/i18n'
 import {
   isInversion,

@@ -1,7 +1,7 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
-import { DIAGRAM_KEYS, diagramChord } from '@/features/practice'
+import { DIAGRAM_KEYS, diagramChord } from '@/features/playback'
 import { cn, REDUCED_MOTION, useElementSize, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { printedSymbol, type Tick } from '@/shared/lib/music'

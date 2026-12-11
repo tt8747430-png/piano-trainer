@@ -1,6 +1,6 @@
 import { type SearchMiddleware, stripSearchParams } from '@tanstack/react-router'
 import { isStepId } from '@/entities/step'
-import { PROGRESSION } from '@/features/practice'
+import { PROGRESSION } from '@/features/playback'
 import {
   isOneOf,
   isRecord,

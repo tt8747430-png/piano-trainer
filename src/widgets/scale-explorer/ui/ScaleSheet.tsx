@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { notate, type StaffId, type TimedMusic } from '@/shared/lib/notation'
 import type { Hands } from '@/shared/lib/schedule'
 import { useElementSize } from '@/shared/lib'
-import { TappableStaff } from '@/features/play-example'
+import { TappableStaff } from '@/features/playback'
 
 const NOTE_TEMPO = 96
 

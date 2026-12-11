@@ -4,7 +4,7 @@ import {
   spellPitchClass,
   type BarRange,
   type PracticeState,
-} from '@/features/practice'
+} from '@/features/playback'
 import { WEAK, weakestBars } from '@/entities/take'
 import type { Performance } from '@/shared/lib/arrangement'
 import { noteName, pitchClass } from '@/shared/lib/music'

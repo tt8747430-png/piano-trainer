@@ -1,7 +1,7 @@
 import { useMemo, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectKeyboard, useSettings } from '@/entities/settings'
-import { useHeldKeys } from '@/features/connect-midi'
+import { useHeldKeys } from '../use-held-keys'
 import { rangeOf, type Midi } from '@/shared/lib/music'
 import { hasFinePointer } from '@/shared/lib'
 import { useLiveVoice, useSoundingKeys } from '@/shared/lib/services'

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { DIAGRAM_KEYS, type DiagramChord } from '@/features/practice'
+import { DIAGRAM_KEYS, type DiagramChord } from '@/features/playback'
 import { noteName, printedSymbol } from '@/shared/lib/music'
 import { KeyDiagram } from '@/shared/ui'
 

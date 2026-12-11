@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import type { DiagramChord } from '@/features/practice'
+import type { DiagramChord } from '@/features/playback'
 import { printedSymbol } from '@/shared/lib/music'
 import { ChordDiagram } from './ChordDiagram'
 

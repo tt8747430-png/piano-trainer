@@ -1,4 +1,4 @@
-import type { BarRange } from '@/features/practice'
+import type { BarRange } from '@/features/playback'
 import type { BarMarks } from '@/shared/lib/music'
 import { LoopGrip } from '@/shared/ui'
 import { barsBand, loopEnds, ScoreMark, type ScoreLayout } from '@/shared/ui/score'

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { PieceInversionChoice } from '@/features/preferences'
-import type { DiagramChord } from '@/features/practice'
+import type { DiagramChord } from '@/features/playback'
 import { isInversion } from '@/shared/lib/music'
 import { InversionChoice, Labelled } from '@/shared/ui'
 

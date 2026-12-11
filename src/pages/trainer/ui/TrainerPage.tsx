@@ -2,7 +2,7 @@ import { useParams, useSearch } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MidiButton } from '@/features/connect-midi'
+import { MidiButton } from '@/features/playback'
 import {
   CUSTOM,
   isTrainerId,

@@ -2,7 +2,7 @@ import { useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useScaleName } from '@/shared/i18n'
 import { selectScaleStaff, useSettings } from '@/entities/settings'
-import { PinnedKeyboard } from '@/features/live-keyboard'
+import { PinnedKeyboard, ScaleChordGrid } from '@/features/playback'
 import {
   characteristicDegree,
   COMPARED_SCALES,
@@ -33,7 +33,6 @@ import {
   Stepper,
   usePlayKey,
 } from '@/shared/ui'
-import { ScaleChordGrid } from '@/features/play-example'
 import { keyOfScale } from '../model/scale-key'
 import { runStaff } from '../model/run-staff'
 import { runShown, scaleRunOf } from '../model/scale-run'

@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { BarRange } from '@/features/practice'
+import type { BarRange } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import {
   PANORAMA_STAFF_SPACE,

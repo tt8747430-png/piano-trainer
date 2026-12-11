@@ -1,7 +1,7 @@
 import { useId, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
-import { chordSummary } from '@/features/practice'
+import { chordSummary } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import { HEADED_SECTION, SectionHead } from '@/shared/ui'
 import { ChordSummary } from '@/widgets/chord-diagrams'

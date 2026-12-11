@@ -16,7 +16,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { MidiKeyboardRows } from '@/features/connect-midi'
+import { MidiKeyboardRows } from '@/features/playback'
 import { setChordPlayer } from '@/features/preferences'
 import { formatPercent, localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'

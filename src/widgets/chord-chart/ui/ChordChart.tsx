@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { METHODS } from '@/entities/pattern'
-import { beatCells, writtenBarMarks } from '@/features/practice'
+import { beatCells, writtenBarMarks } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'

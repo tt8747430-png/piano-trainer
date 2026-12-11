@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePatternBook, type PatternChoice } from '@/entities/pattern'
-import { type SongVersion } from '@/features/practice'
+import { type SongVersion } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { OpensMark, RadioCards, Segmented } from '@/shared/ui'
 import { InversionField, useSetup } from '@/widgets/player-setup'
