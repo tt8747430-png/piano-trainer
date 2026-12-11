@@ -929,3 +929,4 @@ the next publish sends every pending board and the lines get the new version.
 - Editor Text toolbox: Bold text, Italic text and Erase background after Boxed text, as built, 2026-12-11.
 - Editor Properties: Common › Niente; Notes › Colour, Trill accidental, Start on the upper note, Final speed, Fermata length, Suppress playback, Hide stem/notehead, Cautionary fingering; Accidentals › Hide accidental; Ties › Dashed slur/tie, as built, 2026-12-11.
 - Editor: Text keys gain Below the staff; Properties › Common gains Approximate tempo and Tempo as text only, as built, 2026-12-11.
+- Editor Properties: Editorial dynamic, Size, Gradual dynamic as words, Poco a poco, Velocity, Hide tuplet number/bracket, as built, 2026-12-11.
