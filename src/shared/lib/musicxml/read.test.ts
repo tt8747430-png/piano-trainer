@@ -198,6 +198,25 @@ describe('readMusicXml', () => {
     expect(read.leftOut).toEqual({ dynamics: 1 })
   })
 
+  it('reads free text below the staff, underlined and struck through, as written', () => {
+    const quarter = `<note>${pitch('C', 5)}<duration>1</duration><voice>1</voice><type>quarter</type><staff>1</staff></note>`
+    const xml = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1"><measure number="1">
+    <attributes><divisions>1</divisions><time><beats>1</beats><beat-type>4</beat-type></time></attributes>
+    <direction placement="below"><direction-type><words underline="1" line-through="1">gently now</words></direction-type><staff>1</staff></direction>
+    ${quarter}
+  </measure></part>
+</score-partwise>`
+    expect(readMusicXml(xml).notes[0]?.marks).toEqual({
+      text: 'gently now',
+      textBelow: true,
+      textUnderline: true,
+      textStrike: true,
+    })
+  })
+
   it('refuses what is no score', () => {
     expect(() => readMusicXml('<html><body/></html>')).toThrow(NotAScoreError)
     expect(() => readMusicXml('<score-partwise/>')).toThrow(NotAScoreError)
