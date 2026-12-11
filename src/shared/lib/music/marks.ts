@@ -2,6 +2,7 @@ import type { TempoWord } from './tempo-words'
 import type { SpelledNote } from './note'
 import type { Midi } from './pitch'
 import type { Finger } from './fingering'
+import type { TempoEquation } from './time'
 
 export const ARTICULATIONS = [
   'staccato',
@@ -611,6 +612,7 @@ export interface NoteMarks {
   readonly grace?: readonly GraceNote[]
   readonly tempo?: number
   readonly tempoWord?: TempoWord
+  readonly tempoEquation?: TempoEquation
   readonly swing?: SwingMark
   readonly numeral?: string
   readonly nashville?: string

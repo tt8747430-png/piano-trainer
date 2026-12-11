@@ -135,9 +135,8 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
     }
     const equation = parseTempoEquation(text)
     if (equation) {
-      const state = store.getState()
-      const mark = Math.round(tempoMark(tempoAtCaret(state), equation.from, state.draft.meter))
-      actions.dispatch({ type: 'tempo', mark, unit: equation.to })
+      if (markTick(store.getState()) === null) return false
+      markDispatch({ type: 'mark', mark: { kind: 'tempoEquation', equation } })
       return true
     }
     const typed = parseTypedTempo(text)

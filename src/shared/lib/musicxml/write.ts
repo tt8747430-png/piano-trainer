@@ -993,6 +993,19 @@ class PartWriter {
       }
       open.hairpin = marks.hairpin === 'end' ? false : marks.hairpinWords ? 'dashes' : 'wedge'
     }
+    if (marks.tempoEquation)
+      out.push(
+        direction(
+          'above',
+          tag(
+            'metronome',
+            shown('tempoEquation'),
+            beatUnitXml(marks.tempoEquation.from),
+            beatUnitXml(marks.tempoEquation.to),
+          ),
+          this.placeOf(open),
+        ),
+      )
     if (marks.tempo !== undefined)
       out.push(
         this.tempo(marks.tempo, {

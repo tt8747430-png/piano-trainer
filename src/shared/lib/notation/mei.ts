@@ -3,6 +3,7 @@ import {
   isUprightExpression,
   expressionGlyph,
   expressionText,
+  tempoEquationSaid,
   keySignature,
   transposedKey,
   type Key,
@@ -1162,6 +1163,10 @@ class Writer {
     if (marks.arpeggio)
       controls.push(
         `<arpeg ${own('arpeggio')} staff="${n}" plist="#${id}"${marks.arpeggio === true ? '' : ` order="${marks.arpeggio}"`}/>`,
+      )
+    if (marks.tempoEquation)
+      controls.push(
+        `<tempo ${own('tempoEquation')} staff="${n}" ${ref} place="above">${tempoEquationSaid(marks.tempoEquation)}</tempo>`,
       )
     if (marks.tempo !== undefined)
       controls.push(

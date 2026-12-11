@@ -1,4 +1,5 @@
 import {
+  equationFactor,
   fermataOf,
   TICKS_PER_BEAT,
   type Expression,
@@ -66,7 +67,7 @@ const FERMATA: Readonly<Record<Fermata, number>> = {
 
 interface TempoChange {
   readonly tick: Tick
-  readonly kind: 'mark' | 'move' | 'held' | 'back' | 'first' | 'pause' | 'live'
+  readonly kind: 'mark' | 'equation' | 'move' | 'held' | 'back' | 'first' | 'pause' | 'live'
   readonly target: number
   readonly until?: Tick
 }
@@ -95,6 +96,9 @@ function tempoChanges(
       const tempo = n.marks?.tempo
       if (tempo !== undefined && written !== undefined && written > 0)
         changes.push({ tick: n.startTick, kind: 'mark', target: tempo / written })
+      const equation = n.marks?.tempoEquation
+      if (equation)
+        changes.push({ tick: n.startTick, kind: 'equation', target: equationFactor(equation) })
       const expression = n.marks?.expression
       const fixed = expression && MOVE_TO[expression]
       const speed = n.marks?.finalSpeed
@@ -135,6 +139,9 @@ function factorAt(changes: readonly TempoChange[], tick: Tick): number {
       if (tick < (change.until ?? change.tick)) paused = Math.min(paused, change.target)
     } else if (change.kind === 'mark') {
       base = change.target
+      factor = base
+    } else if (change.kind === 'equation') {
+      base *= change.target
       factor = base
     } else if (change.kind === 'back') factor = base
     else if (change.kind === 'first') {

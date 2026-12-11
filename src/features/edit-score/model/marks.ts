@@ -20,6 +20,7 @@ import {
   type Tick,
   type DynamicQualifier,
   type TempoQualifier,
+  type TempoEquation,
   isRelativeTempo,
   type PedalLevel,
 } from '@/shared/lib/music'
@@ -44,6 +45,7 @@ export type MarkChoice =
   | { readonly kind: 'hairpin'; readonly hairpin: Hairpin }
   | { readonly kind: 'expression'; readonly expression: Expression }
   | { readonly kind: 'tempoQualifier'; readonly qualifier: TempoQualifier }
+  | { readonly kind: 'tempoEquation'; readonly equation: TempoEquation }
   | { readonly kind: 'pedal'; readonly pedal: Pedal; readonly level?: PedalLevel | 'full' }
   | { readonly kind: 'swing'; readonly swing: SwingMark }
   | { readonly kind: 'twoNoteTremolo'; readonly strokes: TremoloStrokes }
@@ -64,6 +66,11 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
       return marks?.expression === mark.expression
     case 'tempoQualifier':
       return marks?.tempoQualifier === mark.qualifier
+    case 'tempoEquation':
+      return (
+        marks?.tempoEquation?.from === mark.equation.from &&
+        marks.tempoEquation.to === mark.equation.to
+      )
     case 'pedal':
       return false
     case 'swing':
@@ -121,6 +128,10 @@ export function withMark(
       if (on) next.expression = mark.expression
       else if (next.expression === mark.expression) delete next.expression
       if (!isRelativeTempo(next.expression)) delete next.tempoQualifier
+      break
+    case 'tempoEquation':
+      if (on) next.tempoEquation = mark.equation
+      else if (hasMark(next, mark)) delete next.tempoEquation
       break
     case 'tempoQualifier':
       if (on && isRelativeTempo(next.expression)) next.tempoQualifier = mark.qualifier

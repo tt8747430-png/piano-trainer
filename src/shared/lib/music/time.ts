@@ -158,6 +158,26 @@ export type TempoUnit = (typeof TEMPO_UNITS)[number]
 export const isTempoUnit = (value: unknown): value is TempoUnit =>
   TEMPO_UNITS.some((unit) => unit === value)
 
+export interface TempoEquation {
+  readonly from: TempoUnit
+  readonly to: TempoUnit
+}
+
+const unitLength = (unit: TempoUnit): number =>
+  (unit.endsWith('.') ? 1.5 : 1) / Number.parseInt(unit, 10)
+
+export const equationFactor = ({ from, to }: TempoEquation): number =>
+  unitLength(to) / unitLength(from)
+
+export function readTempoEquation(text: string): TempoEquation | null {
+  const [from, to, ...rest] = text.split('=')
+  return rest.length === 0 && isTempoUnit(from) && isTempoUnit(to) && from !== to
+    ? { from, to }
+    : null
+}
+
+export const tempoEquationCode = ({ from, to }: TempoEquation): string => `${from}=${to}`
+
 export const beatUnit = (meter: Meter): TempoUnit => (isCompound(meter) ? '4.' : '4')
 
 export const feltBeatUnit = (meter: Meter): TempoUnit =>

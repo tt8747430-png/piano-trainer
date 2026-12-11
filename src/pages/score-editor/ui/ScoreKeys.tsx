@@ -24,6 +24,9 @@ import {
   TEMPO_QUALIFIER_TEXT,
   isRelativeTempo,
   type TempoQualifier,
+  tempoEquationSaid,
+  unitNote,
+  type TempoUnit,
 } from '@/shared/lib/music'
 import { cn } from '@/shared/lib'
 import { KeysWait } from '@/shared/ui'
@@ -427,7 +430,82 @@ export function TempoKeys() {
           </KeyGrid>
         </PanelGroup>
       ))}
+      <PanelGroup fold="tempo/equation" title={t('palette.groups.tempoEquation')}>
+        <KeysWait value={waits}>
+          <TempoEquationKeys />
+        </KeysWait>
+      </PanelGroup>
     </>
+  )
+}
+
+const EQUATION_UNITS = [
+  '16',
+  '8',
+  '8.',
+  '4',
+  '4.',
+  '2',
+  '2.',
+] as const satisfies readonly TempoUnit[]
+
+function TempoUnitKeys({
+  value,
+  onChange,
+  said,
+}: {
+  value: TempoUnit
+  onChange: (unit: TempoUnit) => void
+  said: 'equationFrom' | 'equationTo'
+}) {
+  const { t } = useTranslation('editor')
+  return (
+    <KeyGrid label={t(`tempo.${said}`, { unit: t(`tempo.units.${value}`) })}>
+      {EQUATION_UNITS.map((unit) => (
+        <PaletteKey
+          key={unit}
+          label={t(`tempo.${said}`, { unit: t(`tempo.units.${unit}`) })}
+          pressed={value === unit}
+          onClick={() => onChange(unit)}
+        >
+          <span aria-hidden className="font-music text-2xl leading-none">
+            {unitNote(unit)}
+          </span>
+        </PaletteKey>
+      ))}
+    </KeyGrid>
+  )
+}
+
+function TempoEquationKeys() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const [from, setFrom] = useState<TempoUnit>('4')
+  const [to, setTo] = useState<TempoUnit>('4.')
+  const equation = { from, to }
+  const said = tempoEquationSaid(equation)
+  return (
+    <div className="flex flex-col gap-2">
+      <TempoUnitKeys value={from} onChange={setFrom} said="equationFrom" />
+      <span aria-hidden className="text-center text-muted-foreground">
+        =
+      </span>
+      <TempoUnitKeys value={to} onChange={setTo} said="equationTo" />
+      <KeyGrid>
+        <PaletteKey
+          label={t('tempo.addEquation', { equation: said })}
+          span="wide"
+          disabled={from === to}
+          onClick={() =>
+            actions.dispatch({ type: 'mark', mark: { kind: 'tempoEquation', equation } })
+          }
+        >
+          <span aria-hidden className="font-music text-xl leading-none">
+            {said}
+          </span>
+        </PaletteKey>
+      </KeyGrid>
+    </div>
   )
 }
 

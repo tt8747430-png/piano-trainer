@@ -67,6 +67,8 @@ import {
   TEMPO_QUALIFIERS,
   TEMPO_QUALIFIER_TEXT,
   isRelativeTempo,
+  readTempoEquation,
+  type TempoEquation,
   QUALIFIER_TEXT,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
@@ -316,6 +318,19 @@ function tempoUnitOf(metronome: XmlElement): TempoUnit | undefined {
   if (!value) return undefined
   const unit = `${value}${childOf(metronome, 'beat-unit-dot') ? '.' : ''}`
   return isTempoUnit(unit) ? unit : undefined
+}
+
+function equationOf(metronome: XmlElement): TempoEquation | null {
+  const units: string[] = []
+  for (const child of metronome.children) {
+    if (typeof child === 'string') continue
+    if (child.name === 'beat-unit') units.push(`${TYPE_VALUES[textOf(child).trim()] ?? ''}`)
+    else if (child.name === 'beat-unit-dot' && units.length > 0) units.push(`${units.pop() ?? ''}.`)
+  }
+  const [from, to, ...rest] = units
+  return rest.length === 0 && from !== undefined && to !== undefined
+    ? readTempoEquation(`${from}=${to}`)
+    : null
 }
 
 const PER_MINUTE_RANGE = /^\s*(\d+(?:\.\d+)?)\s*[-–]\s*(\d+(?:\.\d+)?)\s*$/
@@ -1109,6 +1124,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           read.bar({ coda: true })
           break
         case 'metronome': {
+          const tempoEquation = equationOf(child)
+          if (tempoEquation) {
+            read.mark({ tempoEquation })
+            break
+          }
           const unit = tempoUnitOf(child)
           const perMinute = perMinuteOf(child)
           if (unit && perMinute) {

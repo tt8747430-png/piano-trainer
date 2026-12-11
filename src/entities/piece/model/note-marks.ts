@@ -17,6 +17,8 @@ import {
   INKS,
   DYNAMIC_QUALIFIERS,
   TEMPO_QUALIFIERS,
+  readTempoEquation,
+  tempoEquationCode,
   FERMATA_HOLDS,
   TRILL_ACCIDENTALS,
   FINAL_SPEEDS,
@@ -198,6 +200,7 @@ const HEAD = 'head:'
 const INK = 'ink:'
 const QUALIFIER = 'dq:'
 const TEMPO_QUALIFIER = 'tq:'
+const TEMPO_EQUATION = 'te:'
 const HOLD = 'fhold:'
 const TRILL = 'tracc:'
 const FINAL = 'speed:'
@@ -385,6 +388,12 @@ const MARK_ROWS: readonly MarkRow[] = [
   prefixed('ink', INK, among(INKS)),
   prefixed('dynamicQualifier', QUALIFIER, among(DYNAMIC_QUALIFIERS)),
   prefixed('tempoQualifier', TEMPO_QUALIFIER, among(TEMPO_QUALIFIERS)),
+  prefixed(
+    'tempoEquation',
+    TEMPO_EQUATION,
+    readTempoEquation,
+    (equation) => `${TEMPO_EQUATION}${tempoEquationCode(equation)}`,
+  ),
   prefixed('fermataHold', HOLD, among(FERMATA_HOLDS)),
   prefixed('trillAccidental', TRILL, among(TRILL_ACCIDENTALS)),
   flag('trillUpper', 'trupper'),

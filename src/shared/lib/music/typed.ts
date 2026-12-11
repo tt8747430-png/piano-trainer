@@ -14,6 +14,7 @@ import {
   TEMPO_UNITS,
   unitNote,
   type Meter,
+  type TempoEquation,
   type TempoUnit,
 } from './time'
 import { TEMPO_TERMS } from './tempo-words'
@@ -69,11 +70,6 @@ export function parseTypedTempo(typed: string): TypedTempo | null {
 export function typedTempoSaid(mark: number, unit: TempoUnit, text?: string | null): string {
   const words = text?.trim() ? `${text.trim()} ` : ''
   return `${words}${unitNote(unit)} = ${mark}`
-}
-
-export interface TempoEquation {
-  readonly from: TempoUnit
-  readonly to: TempoUnit
 }
 
 const EQUATION =
