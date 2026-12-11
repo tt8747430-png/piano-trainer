@@ -11,7 +11,7 @@ import {
   type ChordSheetEntry,
 } from '@/entities/chord-sheet'
 import { holdSheet, markOpened, saveAsMine, startNew } from '@/features/manage-chord-sheets'
-import { openLink } from '@/features/share-chord-sheet'
+import { openLink } from '@/features/share'
 import { useChordShare } from '@/shared/lib/chord-share'
 import { lineSheet, sheetToText } from '@/shared/lib/arrangement'
 import {

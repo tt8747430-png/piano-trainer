@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import type { PublishStanding } from '@/features/publish'
+import type { PublishStanding } from '@/features/share'
 import type { ContentKind } from '@/shared/api/content'
 import { useContentEditing } from '@/shared/lib/content-editing'
 

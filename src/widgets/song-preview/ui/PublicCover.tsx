@@ -1,5 +1,5 @@
 import { AudioWaveform } from 'lucide-react'
-import { itemPaint } from '@/features/publish'
+import { itemPaint } from '@/features/share'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { cn } from '@/shared/lib'
 import { ChordText, PAINT } from '@/shared/ui'

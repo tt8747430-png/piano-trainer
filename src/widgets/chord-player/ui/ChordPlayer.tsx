@@ -34,7 +34,7 @@ import { selectChordPlayer, useSettings } from '@/entities/settings'
 import { LiveKeyboard } from '@/features/live-keyboard'
 import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-chord-sheets'
 import { saveProgression } from '@/features/manage-practice-library'
-import { saveOnline } from '@/features/share-chord-sheet'
+import { saveOnline } from '@/features/share'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { localText, useKeyName, useLocale } from '@/shared/i18n'
 import {

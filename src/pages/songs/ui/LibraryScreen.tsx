@@ -15,7 +15,7 @@ import {
 } from '@/entities/library'
 import { useRepertoire } from '@/entities/piece'
 import { editFolder, FolderEditPanel, type FolderEdit } from '@/features/manage-library'
-import { useGroupsData, useKeepSharesCurrent } from '@/features/share-folder'
+import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useSongDrop, useSongImport } from '@/features/files'
 import { cn, useMediaQuery, useSetSearch, LAPTOP } from '@/shared/lib'
 import { PLACE_COLUMN } from '@/widgets/song-library'

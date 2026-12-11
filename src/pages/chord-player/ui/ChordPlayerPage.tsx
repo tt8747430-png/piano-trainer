@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { SHEET_NAME_MAX } from '@/entities/chord-sheet'
-import { ShareChordSheet } from '@/features/share-chord-sheet'
+import { ShareChordSheet } from '@/features/share'
 import { NewSheet } from '@/shared/ui'
 import { ChordPlayer } from '@/widgets/chord-player'
 import { useChordPlayerPage } from '../model/use-chord-player-page'

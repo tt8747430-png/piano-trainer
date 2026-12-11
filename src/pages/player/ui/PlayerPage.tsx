@@ -34,7 +34,7 @@ import {
   writtenBarAt,
 } from '@/features/practice'
 import { singleStaff } from '@/shared/lib/notation'
-import { useShareSong, type SongToShare } from '@/features/share-song'
+import { useShareSong, type SongToShare } from '@/features/share'
 import { useDuplicateSong } from '@/features/edit-piece'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'

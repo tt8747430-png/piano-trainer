@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { inviteCodeOf } from '@/features/share-folder'
+import { inviteCodeOf } from '@/features/share'
 import { MakeSheet, NameField, Problem } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 

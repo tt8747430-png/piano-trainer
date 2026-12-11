@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { selectSaved, useChordSheets, useChordSheetsStoreApi } from '@/entities/chord-sheet'
-import { sendUnsent, takeOnline } from '@/features/share-chord-sheet'
+import { sendUnsent, takeOnline } from '@/features/share'
 import type { LivePlace, SheetLine } from '@/shared/api/chord-share'
 import { useChordShare } from '@/shared/lib/chord-share'
 import type { BoxPlace } from './engine'

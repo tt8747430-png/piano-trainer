@@ -21,7 +21,7 @@ import {
   useLibraryActs,
   useSongActions,
 } from '@/features/manage-library'
-import { songToShare, useShareSong } from '@/features/share-song'
+import { songToShare, useShareSong } from '@/features/share'
 import { SongExportRows } from '@/features/files'
 import { useForgetScreens, type SettingsWindowPage, type SettingsWindowState } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'

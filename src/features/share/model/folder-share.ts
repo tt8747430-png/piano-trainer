@@ -3,7 +3,7 @@ import { readSharedSong, type Piece, type PieceId, type SharedSong } from '@/ent
 import type { FolderShare } from '@/shared/api/groups'
 import type { Json } from '@/shared/api/supabase'
 import { isRecord } from '@/shared/lib'
-import { songToShare } from '@/features/share-song'
+import { songToShare } from './played-as'
 
 export type SharedEntry =
   | { readonly kind: 'built-in'; readonly id: PieceId }
