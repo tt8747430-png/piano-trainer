@@ -17,6 +17,7 @@ export {
   beatGroupSounds,
   HANDS,
   schedule,
+  secondsAt,
   TEMPO_RANGE,
   untilNextBeatGroup,
   type Audible,

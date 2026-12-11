@@ -203,6 +203,11 @@ const isDotted = (ticks: Tick): boolean => {
 const keyAt = (performance: Performance, tick: Tick) =>
   performance.bars.findLast((bar) => bar.startTick <= tick)?.key ?? performance.key
 
+export function secondsAt(performance: Performance, tick: Tick, tempo: number): number {
+  const warp = tempoWarp(performance.timing ?? performance.notes, performance.bars[0]?.tempo)
+  return secondsFor(warp(tick), checkedTempo(tempo))
+}
+
 export function schedule(performance: Performance, options: ScheduleOptions): Scheduled {
   const { hands, fromTick = 0, toTick = performance.totalTicks } = options
   const tempo = checkedTempo(options.tempo)

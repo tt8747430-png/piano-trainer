@@ -1,30 +1,18 @@
 import { useTranslation } from 'react-i18next'
-import { notesOf } from '@/features/edit-score'
-import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { useMemo } from 'react'
+import { secondsAt } from '@/shared/lib/schedule'
+import { arrangeDraft } from '../model/arrange-draft'
 import { clockTime } from '../model/clock-time'
 import { useEditorState } from '../model/editor-context'
 
-const MINUTE = 60000
+const SECOND = 1000
 
 export function CaretClock() {
   const { t } = useTranslation('editor')
-  const ms = useEditorState((state) => {
-    const marked =
-      state.layer === 'chords'
-        ? []
-        : notesOf(state.draft, state.layer).filter(
-            (n) => n.marks?.tempo !== undefined && n.startTick < state.caret,
-          )
-    let at = 0
-    let bpm = state.draft.tempo
-    let total = 0
-    for (const n of marked) {
-      total += ((n.startTick - at) / TICKS_PER_BEAT) * (MINUTE / bpm)
-      at = n.startTick
-      bpm = n.marks?.tempo ?? bpm
-    }
-    return Math.round(total + ((state.caret - at) / TICKS_PER_BEAT) * (MINUTE / bpm))
-  })
+  const draft = useEditorState((state) => state.draft)
+  const caret = useEditorState((state) => state.caret)
+  const performance = useMemo(() => arrangeDraft(draft), [draft])
+  const ms = Math.round(secondsAt(performance, caret, draft.tempo) * SECOND)
   const time = clockTime(ms)
   return (
     <span
