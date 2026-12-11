@@ -164,6 +164,7 @@ export type EditorAction =
   | { readonly type: 'bothStaves' }
   | { readonly type: 'markHere'; readonly direction: -1 | 1 }
   | { readonly type: 'marksOnly'; readonly kind: MarkFilter }
+  | { readonly type: 'undoTo'; readonly steps: number }
   | { readonly type: 'mergePedals' }
   | { readonly type: 'requantize' }
   | { readonly type: 'intoKey' }

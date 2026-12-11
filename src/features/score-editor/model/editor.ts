@@ -34,7 +34,7 @@ import { lineEndMoved, setBarLengths } from './bars'
 import { fillSlashes } from './slashes'
 import { realizeChords } from './realize'
 import { timeRemoved } from './remove-time'
-import { commit, undone } from './history'
+import { commit, undone, undoneTo } from './history'
 import { keyPlayed } from './keys-played'
 import { editedInVoice, exchangeVoices, swapHands } from './voices'
 import { positionsReset } from './reset-positions'
@@ -1320,6 +1320,8 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'undo':
     case 'redo':
       return undone(state, action.type)
+    case 'undoTo':
+      return undoneTo(state, action.steps)
     case 'chooseMark':
     case 'markHere':
     case 'marksOnly':

@@ -1403,3 +1403,10 @@ move or flip together. Deselect-only is the same choice made again with ⇧ on a
 key after Interval in the Notes toolbox) opens a typed field, "Move by beats": `+2`, `-1/2`, `1.5` move the chosen
 notes (the caret's with none chosen) that many beats right or left, as ⌥← → do by the grid; a move that cannot be
 made does nothing. One Undo. Dorico's Lengthen by… is the existing Double and Halve.
+
+### Undo to, Dorico's Edit › History (built 2026-12-11)
+
+`dorico/score-editing/DRAG_INTERACTIONS.md` D0.7: Dorico lists the undo steps to jump back to. Here the score menu
+ends in Undo to, the last 12 steps newest first, each named by what it did as the version history names a moment
+("+3 notes, −3 notes · bar 1"; a change that adds or removes no note reads "A change · bar 1"); choosing one undoes
+back to before it, and Redo walks forward again.

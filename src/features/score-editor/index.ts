@@ -149,3 +149,4 @@ export { ACCOMPANY_SCOPES, scopeSpan, type AccompanyScope } from './model/accomp
 export { canNameChords } from './model/named-chords'
 export { canResetPositions } from './model/reset-positions'
 export { canEditOssia, type OssiaEdit } from './model/ossia'
+export { undoSteps, type UndoStep } from './model/history'

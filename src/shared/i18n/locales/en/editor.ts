@@ -213,6 +213,15 @@ export const editor = {
   },
   copy: 'Copy',
   cut: 'Cut',
+  undoHistory: {
+    label: 'Undo to',
+    added_one: '+{{count}} note',
+    added_other: '+{{count}} notes',
+    removed_one: '−{{count}} note',
+    removed_other: '−{{count}} notes',
+    changed: 'A change',
+    bar: 'bar {{bar}}',
+  },
   select: {
     label: 'Select',
     all: 'All of the staff',

@@ -10,6 +10,7 @@ import {
   canPasteScaled,
   canSwapClip,
   canRemoveTime,
+  undoSteps,
   layerStaff,
   type EditorAction,
   type MarkRef,
@@ -66,6 +67,8 @@ function chooseUnder(target: Element, { x, y }: Point) {
   target.dispatchEvent(new MouseEvent('click', { ...at, button: 0, detail: 1 }))
 }
 
+const UNDO_SHOWN = 12
+
 export function ScoreMenu({ children }: { children: ReactNode }) {
   const { t } = useTranslation('editor')
   const { store, actions, view, takes } = useScoreEditorContext()
@@ -96,6 +99,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     if (moves.length > 0) actions.dispatch({ type: 'offsets', moves })
   }
   const halves = useEditorState((state) => canPasteScaled(state, 'pasteHalf'))
+  const undoable = useEditorState((state) => state.past.length)
   const doubles = useEditorState((state) => canPasteScaled(state, 'pasteDouble'))
   const swaps = useEditorState(canSwapClip)
   const voices = useEditorState(canPasteIntoVoice)
@@ -148,6 +152,16 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     </DropdownMenuItem>
   )
   const act = (action: EditorAction) => () => actions.dispatch(action)
+  const history = open && undoable > 0 ? undoSteps(store.getState(), UNDO_SHOWN) : []
+  const stepName = ({ added, removed, bars }: (typeof history)[number]) => {
+    const what = [
+      ...(added > 0 ? [t('undoHistory.added', { count: added })] : []),
+      ...(removed > 0 ? [t('undoHistory.removed', { count: removed })] : []),
+    ]
+    const said = what.length > 0 ? what.join(', ') : t('undoHistory.changed')
+    const bar = bars[0]
+    return bar === undefined ? said : `${said} · ${t('undoHistory.bar', { bar: bar + 1 })}`
+  }
   const field = (kind: Parameters<typeof fieldOf>[0]) => () => view.openField(fieldOf(kind))
   const sub = (label: string, rows: ReactNode) => (
     <DropdownMenuSub key={label}>
@@ -378,6 +392,22 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               </DropdownMenuGroup>
             </>
           )}
+          {history.length > 0 ? (
+            <>
+              <DropdownMenuSeparator />
+              {sub(
+                t('undoHistory.label'),
+                history.map((step) => (
+                  <DropdownMenuItem
+                    key={step.steps}
+                    onClick={act({ type: 'undoTo', steps: step.steps })}
+                  >
+                    {stepName(step)}
+                  </DropdownMenuItem>
+                )),
+              )}
+            </>
+          ) : null}
         </DropdownMenuContent>
       </DropdownMenu>
     </div>
