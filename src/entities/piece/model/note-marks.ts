@@ -20,6 +20,7 @@ import {
   FERMATA_HOLDS,
   TRILL_ACCIDENTALS,
   FINAL_SPEEDS,
+  NOTE_LEVELS,
   FINGERS,
   type SwingMark,
   TREMOLO_STROKES,
@@ -177,6 +178,7 @@ const QUALIFIER = 'dq:'
 const HOLD = 'fhold:'
 const TRILL = 'tracc:'
 const FINAL = 'speed:'
+const LEVEL = 'level:'
 const FINGER_TO = 'fto:'
 const MICROTONE = 'mt:'
 const HIDE = 'hide:'
@@ -386,6 +388,9 @@ export function readMarks(text: string): NoteMarks | null {
     } else if (word.startsWith(FINAL)) {
       const speed = FINAL_SPEEDS.find((each) => String(each) === word.slice(FINAL.length))
       read = speed !== undefined && once('finalSpeed', speed)
+    } else if (word.startsWith(LEVEL)) {
+      const level = NOTE_LEVELS.find((each) => String(each) === word.slice(LEVEL.length))
+      read = level !== undefined && once('level', level)
     } else if (word.startsWith(TRILL)) {
       const accidental = TRILL_ACCIDENTALS.find((each) => each === word.slice(TRILL.length))
       read = accidental !== undefined && once('trillAccidental', accidental)
@@ -445,6 +450,7 @@ export function writeMarks(marks: NoteMarks): string {
     marks.pocoAPoco && 'hppoco',
     marks.tempoTextOnly && 'tword',
     marks.finalSpeed && `${FINAL}${marks.finalSpeed}`,
+    marks.level && `${LEVEL}${marks.level}`,
     marks.fingerTo && `${FINGER_TO}${marks.fingerTo}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
     marks.microtone && `${MICROTONE}${marks.microtone}`,

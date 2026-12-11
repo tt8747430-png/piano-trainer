@@ -16,7 +16,13 @@ import {
   type EditorState,
 } from '@/features/score-editor'
 import { cn } from '@/shared/lib'
-import { FERMATA_HOLDS, FINAL_SPEEDS, INKS, TRILL_ACCIDENTALS } from '@/shared/lib/music'
+import {
+  FERMATA_HOLDS,
+  FINAL_SPEEDS,
+  INKS,
+  NOTE_LEVELS,
+  TRILL_ACCIDENTALS,
+} from '@/shared/lib/music'
 import { Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -61,6 +67,7 @@ const read = (state: EditorState) => {
   const holds = new Set(notes.map((n) => n.marks?.fermataHold ?? null))
   const trills = new Set(notes.map((n) => n.marks?.trillAccidental ?? null))
   const speeds = new Set(notes.map((n) => n.marks?.finalSpeed ?? null))
+  const levels = new Set(notes.map((n) => n.marks?.level ?? null))
   const head = headOf(state)
   const mark = state.mark
   const placed = mark !== null && (mark.curve !== undefined || mark.kind === 'slur')
@@ -92,6 +99,8 @@ const read = (state: EditorState) => {
     pocoAPoco: flaggedAs('pocoAPoco')(state),
     tempoTextOnly: flaggedAs('tempoTextOnly')(state),
     speedSet: notes.some((n) => n.marks?.finalSpeed !== undefined),
+    levelSet: notes.some((n) => n.marks?.level !== undefined),
+    level: levels.size === 1 ? ([...levels][0] ?? null) : null,
     speed: speeds.size === 1 ? ([...speeds][0] ?? null) : null,
     head: head === undefined ? null : head,
     cue: flaggedAs('cue')(state),
@@ -277,6 +286,19 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
             value: String(speed),
             label: t('finalSpeed.percent', { percent: speed }),
             act: { type: 'finalSpeed', speed },
+          })),
+        },
+        {
+          id: 'noteLevel',
+          group: 'notes',
+          label: t('noteLevel.label'),
+          active: now.levelSet,
+          clear: { type: 'noteLevel', level: null },
+          value: now.level === null ? null : String(now.level),
+          choices: NOTE_LEVELS.map((level) => ({
+            value: String(level),
+            label: t('finalSpeed.percent', { percent: level }),
+            act: { type: 'noteLevel', level },
           })),
         },
         flag('cue', 'notes', t('cueSize')),

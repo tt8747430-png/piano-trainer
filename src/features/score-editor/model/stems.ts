@@ -15,6 +15,7 @@ import {
   type FermataHold,
   type TrillAccidental,
   type FinalSpeed,
+  type NoteLevel,
 } from '@/shared/lib/music'
 import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes } from './chosen'
@@ -382,5 +383,27 @@ export function inkNotes(draft: Draft, layer: NoteLayer, where: Where, ink: Ink 
     draft,
     layer,
     notes.map((n) => (taken.has(n) ? inked(n) : n)),
+  )
+}
+
+export function levelNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  level: NoteLevel | null,
+): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = new Set(notes.filter(isAt(where)))
+  if (taken.size === 0) return draft
+  const levelled = (n: DraftNote): DraftNote => {
+    const { level: _was, ...rest } = n.marks ?? {}
+    const marks = level ? { ...rest, level } : rest
+    const { marks: _old, ...plain } = n
+    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+  }
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (taken.has(n) ? levelled(n) : n)),
   )
 }

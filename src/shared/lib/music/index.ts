@@ -421,6 +421,8 @@ export {
   TRILL_ACCIDENTALS,
   type TrillAccidental,
   FINAL_SPEEDS,
+  NOTE_LEVELS,
+  type NoteLevel,
   type FinalSpeed,
 } from './marks'
 export { pedalLine, type PedalEvent } from './pedal'

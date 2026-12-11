@@ -901,6 +901,9 @@ export const editor = {
     natural: 'Natural',
   },
   trillUpper: 'Start on the upper note',
+  noteLevel: {
+    label: 'Velocity',
+  },
   finalSpeed: {
     label: 'Final speed',
     percent: '{{percent}}%',

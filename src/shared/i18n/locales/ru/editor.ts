@@ -911,6 +911,9 @@ export const editor: LocaleResources['editor'] = {
     natural: 'Бекар',
   },
   trillUpper: 'Начинать с верхней ноты',
+  noteLevel: {
+    label: 'Громкость ноты',
+  },
   finalSpeed: {
     label: 'Конечный темп',
     percent: '{{percent}} %',

@@ -411,6 +411,8 @@ export const TRILL_ACCIDENTALS = ['sharp', 'flat', 'natural'] as const
 export type TrillAccidental = (typeof TRILL_ACCIDENTALS)[number]
 
 export const FINAL_SPEEDS = [50, 60, 75, 90, 110, 125, 150] as const
+export const NOTE_LEVELS = [50, 75, 125, 150] as const
+export type NoteLevel = (typeof NOTE_LEVELS)[number]
 export type FinalSpeed = (typeof FINAL_SPEEDS)[number]
 
 export const FERMATA_HOLDS = [1.25, 1.5, 2, 3] as const
@@ -489,6 +491,7 @@ export interface NoteMarks {
   readonly trillAccidental?: TrillAccidental
   readonly trillUpper?: true
   readonly finalSpeed?: FinalSpeed
+  readonly level?: NoteLevel
   readonly quarter?: QuarterTone
   readonly microtone?: Microtone
   readonly natural?: true

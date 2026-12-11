@@ -83,6 +83,7 @@ function neighbour(key: Key, from: Midi, step: 1 | -1): Midi {
 }
 
 export const stressOf = (marks: NoteMarks | undefined): number =>
+  ((marks?.level ?? 100) / 100) *
   (marks?.articulations?.includes('accent') ? ACCENT : 1) *
   (marks?.articulations?.includes('marcato') ? MARCATO : 1)
 

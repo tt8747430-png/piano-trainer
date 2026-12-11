@@ -1492,3 +1492,9 @@ that tuplet alone (MEI `num.visible`, `bracket.visible`).
 round brackets, "(mf)" (saved `dyned`). A dynamic's free prefix or suffix ("mf dolce") is a text mark, now placeable
 below the staff. Parenthesised chord symbols wait: a chord is stored as its symbol, which playback reads, so the
 brackets need a field on the saved chart (the owner's word on saved data).
+
+### A note's velocity (built 2026-12-11)
+
+`ENGINE_FROM_BINARY.md` §5 Notes, `kNoteVelocity`: one note louder or softer, to bring out a melody note. Properties ›
+Notes › Velocity, 50, 75, 125 or 150 % of what the dynamics give (saved `level:`), multiplied in `stressOf`, so the
+Player and the MIDI export both hear it. Relative, not Dorico's 0–127, so a later dynamic still shapes it.

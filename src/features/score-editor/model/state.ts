@@ -4,6 +4,7 @@ import type {
   FermataHold,
   TrillAccidental,
   FinalSpeed,
+  NoteLevel,
   Notehead,
   PedalEvent,
   PlayPass,
@@ -352,6 +353,7 @@ export type EditorAction =
   | { readonly type: 'fermataHold'; readonly hold: FermataHold | null }
   | { readonly type: 'trillAccidental'; readonly accidental: TrillAccidental | null }
   | { readonly type: 'finalSpeed'; readonly speed: FinalSpeed | null }
+  | { readonly type: 'noteLevel'; readonly level: NoteLevel | null }
   | { readonly type: 'pass'; readonly pass: PlayPass }
   | { readonly type: 'flag'; readonly flag: NoteFlag }
   | { readonly type: 'chord'; readonly chord: Chord }
