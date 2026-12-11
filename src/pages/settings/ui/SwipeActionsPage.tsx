@@ -12,8 +12,7 @@ import {
 import { setBar } from '@/features/preferences'
 import { cn } from '@/shared/lib'
 import { GroupLink, GroupRows, MenuPicker, PAINT, Segmented, SettingsGroup } from '@/shared/ui'
-import { BAR_ICONS, BAR_PAINTS } from '@/widgets/bar-editor'
-import { SettingsScreen } from '@/widgets/settings-screen'
+import { BAR_ICONS, BAR_PAINTS, SettingsScreen } from '@/widgets/settings-screen'
 
 const KINDS = {
   songs: { right: 'swipe.songs.leading', left: 'swipe.songs.trailing' },
