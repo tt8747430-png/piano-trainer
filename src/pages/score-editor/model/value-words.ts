@@ -9,6 +9,7 @@ export const VALUE_WORDS = {
   16: 'sixteenth',
   32: 'thirtySecond',
   64: 'sixtyFourth',
+  128: 'hundredTwentyEighth',
 } as const satisfies Readonly<Record<Duration['value'], string>>
 
 export const VALUE_GLYPHS = {
@@ -20,4 +21,5 @@ export const VALUE_GLYPHS = {
   16: '𝅘𝅥𝅯',
   32: '𝅘𝅥𝅰',
   64: '𝅘𝅥𝅱',
+  128: '𝅘𝅥𝅲',
 } as const satisfies Readonly<Record<Duration['value'], string>>

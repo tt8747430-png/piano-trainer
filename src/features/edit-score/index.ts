@@ -102,7 +102,6 @@ export {
   type PlacedBar,
 } from './model/timeline'
 export {
-  NOTE_VALUES,
   takesDot,
   takesTuplet,
   tupletChosen,

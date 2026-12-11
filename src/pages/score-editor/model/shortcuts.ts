@@ -14,7 +14,6 @@ export type EditorShortcut =
   | { readonly type: 'play' }
   | { readonly type: 'replay' }
   | { readonly type: 'playFromStart' }
-  | { readonly type: 'noValue' }
   | { readonly type: 'escape' }
   | { readonly type: 'stop'; readonly what: 'slur' | 'hairpin' }
 
@@ -73,7 +72,7 @@ const articulation = (
 })
 
 export const TOOL_SHORTCUTS = {
-  note128: { code: 'Digit1', cap: '1', does: { type: 'noValue' } },
+  hundredTwentyEighth: value(128, 1),
   sixtyFourth: value(64, 2),
   thirtySecond: value(32, 3),
   sixteenth: value(16, 4),
@@ -428,7 +427,7 @@ export function toolCaps(tool: Tool, keys: EditorKeys): readonly string[] {
 }
 
 const KEYPAD: Readonly<Record<string, EditorShortcut>> = {
-  Numpad1: { type: 'noValue' },
+  Numpad1: { type: 'value', value: 128 },
   Numpad2: { type: 'value', value: 64 },
   Numpad3: { type: 'value', value: 32 },
   Numpad4: { type: 'value', value: 16 },

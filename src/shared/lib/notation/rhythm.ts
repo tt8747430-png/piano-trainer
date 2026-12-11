@@ -6,7 +6,7 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 import type { Duration, Tuplet } from './types'
-import { NOTE_VALUES, ratioWindow, sixtyFourth, ticksOf, tupletOf, valuesOf } from './values'
+import { NOTE_VALUES, ratioWindow, finestValue, ticksOf, tupletOf, valuesOf } from './values'
 
 export interface Span {
   readonly start: Tick
@@ -53,7 +53,7 @@ function fitOf(
     if (!tuplet || !isPlainValue(length / tuplet.numbase, meter)) continue
     const unit = length / num
     for (let grid = unit; grid >= unit / 2 ** 6; grid /= 2) {
-      if (!Number.isInteger(grid) || (grid * num) / tuplet.numbase < sixtyFourth(meter)) break
+      if (!Number.isInteger(grid) || (grid * num) / tuplet.numbase < finestValue(meter)) break
       if (inner.every((at) => (at - window.start) % grid === 0)) {
         fits.push({ tuplet, grid, whole: pieces.every((piece) => piece === unit) })
         break
@@ -119,7 +119,7 @@ function markedWindows(
     const placed = { start: span.start, end: span.start + window.ticks, tuplet: window.tuplet }
     const step = smallestIn(window.tuplet, meter)
     const fits =
-      placed.start % sixtyFourth(meter) === 0 &&
+      placed.start % finestValue(meter) === 0 &&
       placed.end <= barTicks &&
       !overlapping(found, placed) &&
       !spans.some((other) => other.start < placed.end && placed.end < other.end) &&
@@ -132,7 +132,7 @@ function markedWindows(
 }
 
 export function voiceGrid(spans: readonly MarkedSpan[], meter: Meter, barTicks: Tick): VoiceGrid {
-  const grid = sixtyFourth(meter)
+  const grid = finestValue(meter)
   const boundaries = [...new Set(spans.flatMap(({ start, end }) => [start, end]))].sort(
     (a, b) => a - b,
   )

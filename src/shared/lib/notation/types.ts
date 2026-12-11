@@ -21,7 +21,7 @@ import type {
   OtherVoice,
 } from '@/shared/lib/music'
 
-export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64
+export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128
 
 export interface Tuplet {
   readonly num: number

@@ -46,7 +46,6 @@ import {
   DOT_COUNTS,
   INSERT_SCOPES,
   isHandLayer,
-  NOTE_VALUES,
   selectionSpan,
   shownValue,
   takesDot,
@@ -67,7 +66,13 @@ import {
   type QuarterAccidental,
   type Microtone,
 } from '@/shared/lib/music'
-import { ticksOf, TUPLET_COUNTS, type TupletCount } from '@/shared/lib/notation'
+import {
+  NOTE_VALUES,
+  ticksOf,
+  TUPLET_COUNTS,
+  type NoteValue,
+  type TupletCount,
+} from '@/shared/lib/notation'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -112,15 +117,12 @@ const VALUE_TOOLS: Readonly<Partial<Record<number, Tool>>> = {
   16: 'sixteenth',
   32: 'thirtySecond',
   64: 'sixtyFourth',
+  128: 'hundredTwentyEighth',
 }
 
-const PAST_TOOLBAR = [0.5, 32, 64] as const
+const PAST_TOOLBAR = [0.5, 32, 64, 128] as const
 
-export function ValueKeys({
-  values = NOTE_VALUES,
-}: {
-  values?: readonly (typeof NOTE_VALUES)[number][]
-}) {
+export function ValueKeys({ values = NOTE_VALUES }: { values?: readonly NoteValue[] }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const shown = useShown()

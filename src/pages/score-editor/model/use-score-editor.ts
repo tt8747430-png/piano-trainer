@@ -1,5 +1,4 @@
 import { useStore } from 'zustand'
-import { useTranslation } from 'react-i18next'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { entryTitles, sameMusic, useHistoryStoreApi, usePiecesStoreApi } from '@/entities/piece'
 import {
@@ -44,7 +43,6 @@ import {
 } from '@/shared/lib/schedule'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { inPopUp, isTyping, takesKey } from '@/shared/lib/shortcuts'
-import { say } from '@/shared/ui'
 import { arrangeDraft } from './arrange-draft'
 import { printedBarStart } from './caret-said'
 import { playedFrom, writtenTicks } from './written-ticks'
@@ -104,7 +102,6 @@ export function useScoreEditor(
   const pieces = usePiecesStoreApi()
   const moments = useHistoryStoreApi()
   const locale = useLocale()
-  const { t } = useTranslation('editor')
   const editorKeys = useEditorKeys()
   const shown = useSettings(selectScoreView)
   const upright = useMediaQuery(PHONE_UPRIGHT)
@@ -341,10 +338,6 @@ export function useScoreEditor(
     if (shortcut.type === 'playFromStart') {
       if (playback.playing === 'piece') togglePlay()
       else playFromStart()
-      return true
-    }
-    if (shortcut.type === 'noValue') {
-      say(t('reason.no128th'))
       return true
     }
     if (shortcut.type === 'goTo') {

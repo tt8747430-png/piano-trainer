@@ -28,12 +28,12 @@ export function meterBar(
 const kindFactor = (from: Meter, to: Meter): number =>
   sameKind(from, to) ? 1 : isCompound(to) ? 2 / 3 : 3 / 2
 
-const sixtyFourth = (meter: Meter): Tick => TICKS_PER_BEAT / (isCompound(meter) ? 24 : 16)
+const finestValue = (meter: Meter): Tick => TICKS_PER_BEAT / (isCompound(meter) ? 48 : 32)
 
 function rescaled(draft: Draft, meter: Meter): Draft | null {
   const factor = kindFactor(draft.meter, meter)
   if (factor === 1) return draft
-  const grid = sixtyFourth(meter)
+  const grid = finestValue(meter)
   let whole = true
   const scale = (tick: Tick): Tick => {
     const scaled = Math.round(tick * factor)

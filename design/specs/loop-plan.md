@@ -25,16 +25,16 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
-- Item: the Dorico list, the 128th note (step 4 of the 2026-12-11 order)
-- Reached: the tick grid doubled to 10080 a beat (songs save beats, so no save step), 128 added to the kernel's note
-  values (the editor's second copy folded into it), 1 and Numpad1 write it, MusicXML `128th`; typecheck and lint
-  clean; the browser walk at 1710 and 402 next, then the commit
+- Item: the Dorico list, group dynamics (step 4 of the 2026-12-11 order)
+- Reached: the 128th note committed; group dynamics' reference images next
 
 ## The owner's asks, verbatim (open)
 
 - [x] (owner, 2026-12-11, first) "why does it take so long, and how much do you have until you begin with the
       consolidation plan" then "then you should always update the loop plan" (answered: the consolidation plan is
-      done; the order's status below is kept current every step, not only Now)
+      done; the order's status below is kept current every step, not only Now; owner: "but it doesn't mean that every plan
+      change should be committed: this role is only in this session": kept in this session only, never in
+      `RULES.md`, and a plan change rides with the item's commit)
 - [ ] (owner, 2026-12-11, first) "continue in loop and dont stop and then continue with the consolidation plan in loop
       and after that launch code review in at least two rounds and then continue with the implemntation of the features
       left and research then also the research folder"
@@ -47,7 +47,7 @@ after every compaction, so the plan is read from the file, never from a summary.
     3. [x] /code-review, two rounds, each fixed (00f4be5cf); pass 4's findings fixed (8776a6772).
     4. [ ] The Dorico features left (the list below), each after its reference images. Done: Insert's Player scope,
            the selection over several staves with its clipboard and touch ways in, Transform scale, Map pitches, a
-           dynamic's own words. Now: the 128th note. Next: group dynamics, beams, ornaments, selection handles, layout,
+           dynamic's own words. The 128th note. Now: group dynamics, beams, ornaments, selection handles, layout,
            audio.
     5. [x] Research and the research folder swept (a98f68f7a): the small items built (stuck keys, the scale finder,
            the chord quiz's staff); the rest queued for a canvas round (daily goal, latency calibration, weakness
@@ -88,7 +88,7 @@ after every compaction, so the plan is read from the file, never from a summary.
         excused and waiting lines (`loop-done.md` › [dorico]), each now built, its reference images looked at first:
     - [ ] Chord symbols: erase (a white box behind) and alignment per chord; polychords and modal chord symbols.
     - [ ] Text: paragraph styles stored as Dorico's, character styles inside one text.
-    - [ ] The 128th note (the tick grid doubled; songs save beats, so no save step): built, walk and commit next.
+    - [x] The 128th note (the tick grid doubled; songs save beats, so no save step).
     - [ ] Dynamics: a dynamic's own free words (built); group dynamics (linked, as Dorico's groups).
     - [ ] Beams: centred beam, partial beam direction, fanned beams (drawn by us where Verovio cannot).
     - [ ] Ornaments and marks Verovio cannot draw: the slashed turn, Haydn's ornament, stress/unstress, split pedal,

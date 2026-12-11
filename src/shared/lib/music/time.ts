@@ -1,5 +1,5 @@
 export type Tick = number
-export const TICKS_PER_BEAT = 5040
+export const TICKS_PER_BEAT = 10080
 
 export const beatsToTicks = (beats: number): Tick => Math.round(beats * TICKS_PER_BEAT)
 

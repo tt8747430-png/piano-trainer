@@ -142,6 +142,7 @@ const TYPES: Readonly<Record<number, string>> = {
   16: '16th',
   32: '32nd',
   64: '64th',
+  128: '128th',
 }
 
 const jumpSound = (jump: Jump): Record<string, string> =>

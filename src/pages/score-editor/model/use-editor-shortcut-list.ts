@@ -42,8 +42,7 @@ export function useEditorShortcutList(run: {
           },
         ]
       : []),
-    { label: t('shortcuts.value'), shown: ['2', '–', '9'] },
-    { label: t('shortcuts.note128'), shown: keys('note128'), run: () => run.tool('note128') },
+    { label: t('shortcuts.value'), shown: ['1', '–', '9'] },
     { label: t('shortcuts.dot'), shown: keys('dot'), run: () => run.tool('dot') },
     { label: t('shortcuts.cycleDots'), shown: keys('cycleDots'), run: () => run.tool('cycleDots') },
     { label: t('shortcuts.rest'), shown: keys('restInput'), run: () => run.tool('restInput') },

@@ -7,7 +7,7 @@ import {
 } from '@/shared/lib/music'
 import type { Duration, NoteValue, Tuplet } from './types'
 
-export const NOTE_VALUES: readonly NoteValue[] = [0.5, 1, 2, 4, 8, 16, 32, 64]
+export const NOTE_VALUES: readonly NoteValue[] = [0.5, 1, 2, 4, 8, 16, 32, 64, 128]
 
 export const TUPLET_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9] as const
 export type TupletCount = (typeof TUPLET_COUNTS)[number]
@@ -69,4 +69,4 @@ export function valuesOf(meter: Meter, tuplet?: Tuplet): Duration[] {
     .sort((a, b) => ticksOf(b, meter) - ticksOf(a, meter))
 }
 
-export const sixtyFourth = (meter: Meter): Tick => ticksOf({ value: 64, dots: 0 }, meter)
+export const finestValue = (meter: Meter): Tick => ticksOf({ value: 128, dots: 0 }, meter)
