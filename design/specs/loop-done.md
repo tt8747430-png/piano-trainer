@@ -413,3 +413,40 @@ Moved from `loop-plan.md` when ticked; searched, never read whole.
       Verovio's). The 1.6-space floor measured 2026-12-11: cum-va-fi's narrowest column gap is 2.37 spaces, so it never binds (the
       1.05 gaps are seconds within a chord); dynamics: `dynamDist` 3 spaces built 2026-12-11 (bar 5's
       mp 0.25 → 1.90 below its staff, between a piano's staves; where the staves are close it stays as far as room allows).
+- [x] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
+      `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
+      Checked built (2026-12-10): pedal retake (`change`), lock duration (Re-input pitches), caret across staves
+      (⌘⌥↑↓), bar number change, Align dynamics, trill line, Global insert scope. System text ⇧⌥X built
+      2026-12-11. Built 2026-12-11 too: typed ⇧I ⇧B ⇧H ⇧C ⇧⌥R ⇧⌥O ⇧⌥P, ⇧A, Paste articulations,
+      Suppress playback, note colour. From the gap audit, built 2026-12-11: finger substitution, both-staves input, hide
+      stem/notehead/accidental, merge pedal lines, snap to the grid, snap pitches to the key, lock caret, voice
+      colours (multi-note tremolo was there). Left: tuplet ratio `5:4` and voices 3–4 (saved data, owner), group
+      dynamics (Align dynamics covers it). From the layout and selection audit, built 2026-12-11: ⌥Tab through the marks at one
+      place, Select only a kind of mark, Move by beats, Undo to, attachment lines. Waits: staff and note spacing
+      dragged per line (Verovio spaces the whole song; needs our own system layout).
+      From the note and object audit, built 2026-12-11: dashed slurs and ties, sub./poco/più/meno
+      dynamics, niente, trill accidental and upper start, final speed, bold/italic/erased text, cautionary
+      fingering, fermata length. Not buildable: rest height (rests are gaps, not stored), split pedal (no form),
+      partial beam direction and stress/unstress (MEI has neither). Chord symbols between the staves, molto and possibile built
+      2026-12-11. From the `ENGINE_FROM_BINARY.md` audit, built 2026-12-11: tempo changes and the opening tempo
+      approximate or as words, note velocity, text below the staff, verse numbers, gradual dynamics as words,
+      translation verses, one tuplet's number or bracket hidden, editorial dynamic, one mark's size. Not built:
+      tempo range (rare for a learner, a second tempo on the mark), centred beam (Verovio centres a cross-staff
+      beam itself), a dynamic's free words (a text mark below covers them). Waits: parenthesised chord symbols
+      (a field on the saved chart). From the context menu, drag, text and algorithm audit
+      (2026-12-11), built: lyrics above the staff, a whole verse typed at once, text on more than one line,
+      underline and strikethrough, chord symbols every bar. Covered already: crosshairs (a dragged mark's dashed
+      snap guides). Not built: show all handles (grips show on what is chosen, enough on a learner's score),
+      polychords and modal chord symbols (a jazz arranger's, outside the learner's chord grammar). Third audit (2026-12-11), `SELECTION.md` and `NOTE_INPUT.md`: present already (filters, ⇧⌘A, ⌘G,
+      Pitches mode as Lock duration, lock caret, scissors at every grid point, explode, invert/retrograde/rotate,
+      audition). Built: a chosen note sounds at its velocity. Left: Tab through items at a position (Tab moves
+      focus, the app's rule), Reduce and Map scale (an arranger's, not a learner's). `LAYOUT_ON_SCORE.md`: built Make into one system; present already (bars per line, system breaks, the line-end
+      drag as Move bars, spacing, hidden empty staves); frames, page templates and graphic slices are an engraver's. `EDITING_BY_OBJECT.md`: present already (paste articulations, tremolo, dynamic intensity and alignment, pedal
+      changes, bar-number changes, every popover's object). Waits: a tempo range (♩ = 120–132), a field on the opening
+      tempo's saved data. `NOTE_ANATOMY_EDITING.md`: present already (noteheads and brackets, stems forced and hidden, secondary beam
+      breaks, accidental brackets, tie styles, LV, articulation placement). Not drawable: fanned beams (Verovio 6.4
+      ignores `beam@form`, checked from node). `PIANO_TRAINER_VS_DORICO.md` §5 (missing flows M1–M20) checked against the code: each is built now (cross
+      staff, voices, filters, transformations, Go to bar, the rail's Search as the Jump bar, MIDI learn, middle C,
+      page numbers, range warnings, retrospective record). Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data). Last round, 2026-12-11: long mordent, giocoso/appassionato/misterioso,
+      allargando/calando/morendo/smorzando, Tempo primo, MusicXML round-trips of tempo words, tuplet looks and hairpin
+      words, Make into one system, the review's fixes. Done: every file of `dorico/score-editing/` audited.
