@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: editor both-size walk and code cleanup (queue waits on the owner)
-- Reached: editor palette walked on both sizes; dead code, unexported names, 157 unused strings out; full test (load-only failures) and e2e 34/34 pass
+- Reached: editor finished on both sizes; cleanup done; full test 8073/8073 on half the cores, coverage gate met, e2e 34/34; every queue item waits on the owner
 
 ## The owner's asks, verbatim (open)
 
