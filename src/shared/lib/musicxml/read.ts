@@ -73,6 +73,7 @@ import {
   APP_FIELD,
   ARTICULATION_OF,
   CAESURA_OF,
+  BREATH_OF,
   DAMPER_PERCENT,
   FERMATA_OF,
   NOTEHEAD_OF,
@@ -312,6 +313,17 @@ interface Pending {
   readonly staff: number
   readonly tick: Tick
   readonly marks: NoteMarks
+  voice: string | undefined
+}
+
+interface LineSpan {
+  readonly staff: number
+  readonly voice: string | undefined
+  readonly from: Tick
+  readonly octave?: OctaveLine
+  readonly bracket?: BracketLine
+  to: Tick
+  arrow: boolean
 }
 
 interface Lyric {
@@ -373,6 +385,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const named: NamedPart[] = []
   const notes: Building[] = []
   const pending: Pending[] = []
+  const lines: LineSpan[] = []
   const pedal: PedalEvent[] = []
   const chords = new Map<Tick, { readonly chord: Chord; readonly look?: ChordLook } | null>()
   const bars: { -readonly [K in keyof ReadBar]?: ReadBar[K] }[] = []
@@ -455,9 +468,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const byName = shifted ? null : namedTransposition(fullName)
     if (byName) named.push({ part: p, name: fullName, key: byName.key })
     let transpose = byName && !concert.has(p) ? byName.chromatic : 0
-    const octave = new Map<number, OctaveLine>()
-    const bracket = new Map<number, BracketLine>()
-    const bracketRun = new Map<number, Building[]>()
+    const openLines = new Map<string, LineSpan>()
+    const awaiting: Pending[] = []
     const gradualOpen = new Set<number>()
     const graces = new Map<string, GraceNote[]>()
     const verses = new Map<string, number>()
@@ -466,6 +478,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       const start = starts[index] ?? 0
       let at = 0
       const bar = barAt(index)
+      awaiting.length = 0
       for (const child of measure.children) {
         if (typeof child === 'string') continue
         switch (child.name) {
@@ -558,35 +571,66 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             const tick =
               start + Math.round(at + exact(numberAt(child, 'offset') ?? 0, divisions.value))
             const staff = staffOf(numberAt(child, 'staff') ?? 1)
+            const written = textAt(child, 'voice')
+            const voice = written === undefined ? undefined : `${staff}:${written}`
+            const later = (marks: NoteMarks) => {
+              const entry: Pending = { staff, tick, marks, voice }
+              pending.push(entry)
+              if (voice === undefined) awaiting.push(entry)
+            }
+            const openLine = (kind: 'octave' | 'bracket', span: LineSpan) => {
+              closeLine(kind, false)
+              openLines.set(`${kind} ${staff} ${voice ?? ''}`, span)
+              lines.push(span)
+            }
+            const closeLine = (kind: 'octave' | 'bracket', arrow: boolean) => {
+              const id =
+                [`${kind} ${staff} ${voice ?? ''}`, `${kind} ${staff} `].find((each) =>
+                  openLines.has(each),
+                ) ??
+                [...openLines.keys()].find(
+                  (each) => voice === undefined && each.startsWith(`${kind} ${staff} `),
+                )
+              const span = id === undefined ? undefined : openLines.get(id)
+              if (id === undefined || !span) return
+              span.to = tick
+              span.arrow = arrow
+              openLines.delete(id)
+            }
             readDirection(child, {
               mark: (marks) => {
                 if (marks.hairpinWords) gradualOpen.add(staff)
                 else if (marks.hairpin) gradualOpen.delete(staff)
-                pending.push({ staff, tick, marks })
+                later(marks)
               },
               gradualEnd: () => {
                 if (!gradualOpen.delete(staff)) return
-                pending.push({ staff, tick, marks: { hairpin: 'end' } })
+                later({ hairpin: 'end' })
               },
               pedal: (kind, level) =>
                 pedal.push({ tick, kind, ...(level === undefined ? {} : { level }) }),
-              octave: (line) => (line ? octave.set(staff, line) : octave.delete(staff)),
-              bracket: (line, arrow) => {
-                if (line) {
-                  bracket.set(staff, line)
-                  bracketRun.set(staff, [])
-                  return
-                }
-                if (arrow)
-                  for (const held of bracketRun.get(staff) ?? [])
-                    held.marks = {
-                      ...held.marks,
-                      bracket:
-                        held.marks.bracket === 'line-dashed' ? 'line-dashed-arrow' : 'line-arrow',
-                    }
-                bracket.delete(staff)
-                bracketRun.delete(staff)
-              },
+              octave: (line) =>
+                line
+                  ? openLine('octave', {
+                      staff,
+                      voice,
+                      from: tick,
+                      octave: line,
+                      to: Infinity,
+                      arrow: false,
+                    })
+                  : closeLine('octave', false),
+              bracket: (line, arrow) =>
+                line
+                  ? openLine('bracket', {
+                      staff,
+                      voice,
+                      from: tick,
+                      bracket: line,
+                      to: Infinity,
+                      arrow: false,
+                    })
+                  : closeLine('bracket', arrow),
               bar: (marks) => Object.assign(bar, marks),
               rehearsal: (text) => {
                 if (p !== 0) return
@@ -606,15 +650,11 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                   current = read
                   const beats = Math.round(tempoOf(read, meter).tempo ?? 0)
                   if (beats >= TEMPO_CHANGE.from && beats <= TEMPO_CHANGE.to)
-                    pending.push({
-                      staff,
-                      tick,
-                      marks: {
-                        tempo: beats,
-                        ...(read.word ? { tempoWord: read.word } : {}),
-                        ...(read.word && read.textOnly ? { tempoTextOnly: true } : {}),
-                        ...(read.approx ? { tempoApprox: true } : {}),
-                      },
+                    later({
+                      tempo: beats,
+                      ...(read.word ? { tempoWord: read.word } : {}),
+                      ...(read.word && read.textOnly ? { tempoTextOnly: true } : {}),
+                      ...(read.approx ? { tempoApprox: true } : {}),
                     })
                   else leave('tempos')
                 }
@@ -637,6 +677,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             }
             const staff = staffOf(read.staff)
             const voice = `${staff}:${read.voice}`
+            for (const entry of awaiting.filter((each) => each.staff === staff)) {
+              entry.voice = voice
+              awaiting.splice(awaiting.indexOf(entry), 1)
+            }
             if (read.kind === 'rest') {
               at += read.ticks
               break
@@ -667,10 +711,6 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                 : start + Math.round(at + read.ticks)
             if (!read.chord) at += read.ticks
             const marks: Building['marks'] = { ...read.marks }
-            const line = octave.get(staff)
-            if (line) marks.octave = line
-            const bracketed = bracket.get(staff)
-            if (bracketed) marks.bracket = bracketed
             const grace = graces.get(voice)
             if (grace && !read.chord) {
               marks.grace = grace
@@ -699,7 +739,6 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             }
             if (!read.chord) last.set(voice, building)
             notes.push(building)
-            if (building.marks.bracket) bracketRun.get(staff)?.push(building)
             if (read.leftOut) leave('marks', read.leftOut)
             break
           }
@@ -717,6 +756,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   })
   if (rounded > 0) leave('rhythms', rounded)
 
+  applyLines(notes, lines)
   const joined = joinTies(notes)
   applyDirections(joined, pending)
   const read: ReadNote[] = joined.map((n) => {
@@ -851,8 +891,10 @@ function readBarline(
     bar.barline = 'repeat'
     const times = Number(childOf(barline, 'repeat')?.attrs.times)
     if (times >= 3 && times <= 9) bar.times = times
-  } else if (!left && (style === 'light-heavy' || style === 'heavy')) bar.barline ??= 'final'
+  } else if (!left && style === 'light-heavy') bar.barline ??= 'final'
   else if (!left && style === 'light-light') bar.barline ??= 'double'
+  else if (!left && (style === 'heavy' || style === 'dashed' || style === 'dotted'))
+    bar.barline ??= style
   const ending = childOf(barline, 'ending')
   if (ending && ending.attrs.type === 'start') {
     const number = (ending.attrs.number ?? '').trim()
@@ -924,7 +966,11 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
         case 'dynamics': {
           for (const each of child.children) {
             if (typeof each === 'string') continue
-            const dynamic = DYNAMICS.find((name) => name === each.name)
+            const dynamic = DYNAMICS.find(
+              (name) =>
+                name === each.name ||
+                (each.name === 'other-dynamics' && name === textOf(each).trim()),
+            )
             const qualifier =
               each.name === 'other-dynamics'
                 ? DYNAMIC_QUALIFIERS.find((word) => QUALIFIER_TEXT[word] === textOf(each).trim())
@@ -1215,7 +1261,9 @@ function readNote(
             const articulation =
               each.name === 'caesura'
                 ? (CAESURA_OF.get(textOf(each)) ?? 'caesura')
-                : ARTICULATION_OF.get(each.name)
+                : each.name === 'breath-mark'
+                  ? (BREATH_OF.get(textOf(each)) ?? 'breath')
+                  : ARTICULATION_OF.get(each.name)
             if (articulation)
               marks.articulations = [...new Set([...(marks.articulations ?? []), articulation])]
             else leftOut += 1
@@ -1357,12 +1405,29 @@ function joinTies(notes: readonly Building[]): Building[] {
   return kept
 }
 
+function applyLines(notes: readonly Building[], lines: readonly LineSpan[]) {
+  for (const span of lines)
+    for (const n of notes) {
+      if (n.staff !== span.staff || n.startTick < span.from || n.startTick >= span.to) continue
+      if (span.voice !== undefined && n.voice !== span.voice) continue
+      if (span.octave) n.marks.octave = span.octave
+      if (span.bracket)
+        n.marks.bracket = !span.arrow
+          ? span.bracket
+          : span.bracket === 'line-dashed'
+            ? 'line-dashed-arrow'
+            : 'line-arrow'
+    }
+}
+
 function applyDirections(notes: readonly Building[], pending: readonly Pending[]) {
   const byStaff = new Map<number, Building[]>()
   for (const n of notes) byStaff.set(n.staff, [...(byStaff.get(n.staff) ?? []), n])
-  for (const { staff, tick, marks } of pending) {
+  for (const { staff, tick, marks, voice } of pending) {
     const onStaff = byStaff.get(staff) ?? []
-    const first = onStaff.find((n) => n.startTick >= tick)
+    const first =
+      onStaff.find((n) => n.startTick >= tick && n.voice === voice) ??
+      onStaff.find((n) => n.startTick >= tick)
     if (!first) continue
     for (const n of onStaff)
       if (n.startTick === first.startTick && n.voice === first.voice) {

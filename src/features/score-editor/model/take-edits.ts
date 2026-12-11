@@ -10,7 +10,7 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
-import { notesOf, oneLine, reaching, spelledIn, withNotes } from './notes'
+import { clearedIn, notesOf, oneLine, reaching, spelledIn, withNotes } from './notes'
 import type { TickSpan } from './state'
 import { barAt } from './timeline'
 
@@ -36,19 +36,11 @@ export function takeParts(
   ]
 }
 
-const clearedIn = (notes: readonly DraftNote[], { from, to }: TickSpan): DraftNote[] =>
-  notes.flatMap((n) => {
-    if (n.startTick >= from && n.startTick < to) return []
-    return n.startTick < from && n.startTick + n.durationTicks > from
-      ? [{ ...n, durationTicks: from - n.startTick }]
-      : [n]
-  })
-
 export const overdubVoice = (chosen: NoteVoice): OtherVoice => (chosen === 1 ? 2 : chosen)
 
 function keptUnder(notes: readonly DraftNote[], span: TickSpan, voice: NoteVoice): DraftNote[] {
   const under = notes.filter((n) => voiceOf(n) === voice)
-  return [...notes.filter((n) => voiceOf(n) !== voice), ...clearedIn(under, span)]
+  return [...notes.filter((n) => voiceOf(n) !== voice), ...clearedIn(under, span, true)]
 }
 
 function writePart(
@@ -76,7 +68,7 @@ function writePart(
   const before = notesOf(draft, layer)
   const kept =
     overdub === null
-      ? clearedIn(before, span)
+      ? clearedIn(before, span, true)
       : hands
         ? keptUnder(before, span, overdub)
         : [...before]

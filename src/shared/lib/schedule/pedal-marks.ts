@@ -1,21 +1,24 @@
-import type { PedalEvent, Tick } from '@/shared/lib/music'
+import type { PedalEvent, PedalLevel, Tick } from '@/shared/lib/music'
 
 export interface PedalSpan {
   readonly from: Tick
   readonly to: Tick
+  readonly level?: PedalLevel
 }
 
 export function pedalSpans(events: readonly PedalEvent[]): PedalSpan[] {
   const spans: PedalSpan[] = []
-  let down: Tick | null = null
-  for (const { tick, kind } of events.toSorted((a, b) => a.tick - b.tick)) {
-    if (kind === 'down' && down === null) down = tick
-    else if ((kind === 'up' || kind === 'change') && down !== null && tick > down) {
-      spans.push({ from: down, to: tick })
-      down = kind === 'change' ? tick : null
-    } else if (kind === 'change' && down === null) down = tick
+  let down: { tick: Tick; level: PedalLevel | undefined } | null = null
+  const span = (from: NonNullable<typeof down>, to: Tick): PedalSpan =>
+    from.level === undefined ? { from: from.tick, to } : { from: from.tick, to, level: from.level }
+  for (const { tick, kind, level } of events.toSorted((a, b) => a.tick - b.tick)) {
+    if (kind === 'down' && down === null) down = { tick, level }
+    else if ((kind === 'up' || kind === 'change') && down !== null && tick > down.tick) {
+      spans.push(span(down, tick))
+      down = kind === 'change' ? { tick, level } : null
+    } else if (kind === 'change' && down === null) down = { tick, level }
   }
-  if (down !== null) spans.push({ from: down, to: Infinity })
+  if (down !== null) spans.push(span(down, Infinity))
   return spans
 }
 

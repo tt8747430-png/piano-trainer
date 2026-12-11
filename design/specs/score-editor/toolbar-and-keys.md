@@ -127,24 +127,28 @@ before); on a focused button Return and Space press it. ⇧, ⇧. hairpins, ⇧�
 hairpin. ⌥[ ⌥] the rhythmic grid. The number pad as the top row (1–9, 0 − =, . and ⌥., / and ⌥/). Esc stops note
 input (Dorico's `NoteInput.Exit`, the caret hides); with the caret hidden Esc clears the selection, as Dorico's second
 Esc; ⌘D clears it. A held key repeats only the pitches, the arrows' moves, Delete and Backspace, undo and redo, the
-scrub and Space's advance; a held toggle (I, Q, L, K, O, , , T, ., ⇧↑) acts once.
+scrub and Space's advance; a held toggle (I, Q, L, K, O, , , T, ., ⇧↓) acts once. Redo is ⌘⇧Z or ⌘Y (Ctrl+⇧Z or
+Ctrl+Y off a Mac). ⇧Space plays from where the last play started, ⌥⇧Space from the start, each stopping a playing
+score; ⌥⌘S a system break (Dorico's).
 
 **Arrows, Dorico's.** ← → the caret (⇧ extends, ⌘ by a bar); ⌥← ⌥→ move the chosen notes or mark by the grid;
 ⇧⌥← ⇧⌥→ shorten or lengthen the chosen notes by the rhythmic grid, ⌘⇧⌥← ⌘⇧⌥→ by the chosen note value (Dorico's
 `DurationShorten` / `DurationLengthen`). ↑ ↓ walk the chord's notes and marks, then the staff above or below; ⌘↑ ⌘↓ the staff
-above or below; ⇧↑ ⇧↓ the caret over both staves (Dorico's extended caret). ⌥↑ ⌥↓ a diatonic step, ⇧⌥↑ ⇧⌥↓ a
+above or below; ⇧↓ the caret over both staves (Dorico's extended caret); ⇧↑ is kept for extending a selection upward. ⌥↑ ⌥↓ a diatonic step, ⇧⌥↑ ⇧⌥↓ a
 semitone, ⌘⌥↑ ⌘⌥↓ an octave; on a chosen mark ⌥↑ ⌥↓ nudge it half a space, ⌘⌥↑ ⌘⌥↓ two.
 
 **The app's own, on keys Dorico leaves free.** Trill ⇧⌥T, pedal ⇧⌥P, flip ⌥F whatever the caret (F alone is the pitch
 while it shows), equivalent chord ⇧⌥K, Roman numeral ⌘⇧K, move by ⇧⌥L, start and end repeat ⇧⌥[ ⇧⌥], scrub ⌘⌥[ ⌘⌥],
 the voice above or below ⌘⇧⌥↑ ↓, swap with the next note ⌘⌥← →, add a note a 2nd to an octave above ⌥2–⌥8 (⇧⌥ below),
 octave lines ⌘⇧8 ⌘⇧9, hide ⌘⇧H, reset position ⌘⇧P, the marks at the caret ⌥Tab ⇧⌥Tab (⌘⌥. ⌘⌥, off a Mac), bars
-⌥Enter, ⌘⇧Enter, ⌘⌫, ⌘⌦, ⌘Enter. Search is ⌘K in the editor; / is the grace note.
+⌥Enter, ⌘⇧Enter, ⌘⌫, ⌘⌦. Search is ⌘K in the editor; / is the grace note.
 
 **Not built.** J the jump bar (Search is ⌘K). H the hand tool: the page view already pans by a drag on the paper and
 by the wheel, and a hand mode over the music needs the canvas to take it. ⇧↑ ⇧↓ extending a selection to the staff
-above or below and ⌘⇧↑ ⌘⇧↓ to the top or bottom staff: a selection holds one staff, so ⇧↑ ⇧↓ stay the caret over
-both staves in and out of note input. ⌥N ⌥M move to the staff above or below: no such edit (N and M cross). ⇧⌥. messa
+above or below and ⌘⇧↑ ⌘⇧↓ to the top or bottom staff: a selection holds one staff, so ⇧↓ stays the caret over
+both staves in and out of note input and ⇧↑ does nothing yet. Home and End move the caret, not the view: the page
+canvas has no way to scroll by a step yet. ⌥⌘F a frame break: the score has no frames. ⌥. a fourth dot: a duration
+holds three. ⌥N ⌥M move to the staff above or below: no such edit (N and M cross). ⇧⌥. messa
 di voce down: the score has one messa di voce. Tab: it moves the focus, the app's rule; Dorico's Tab (the next item at
 the same position) is ⌥Tab here.
 

@@ -27,11 +27,8 @@ export function useEditorShortcutList(run: {
   useShortcuts(t('shortcuts.group'), [
     { label: t('shortcuts.play'), shown: [t('shortcuts.space')], run: run.play },
     ...(dorico ? [{ label: t('shortcuts.advance'), shown: [t('shortcuts.space')] }] : []),
-    {
-      label: t('shortcuts.replay'),
-      combo: { code: 'Space', alt: true },
-      run: run.replay,
-    },
+    { label: t('shortcuts.replay'), shown: keys('replay'), run: run.replay },
+    ...row(t('shortcuts.playFromStart'), 'playFromStart'),
     { label: t('shortcuts.scrub'), shown: keys('scrubBack', 'scrubOn') },
     ...(dorico
       ? [
@@ -250,7 +247,7 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.keyStep'), shown: [alt, '↑', '↓'] },
     { label: t('shortcuts.semitone'), shown: [alt, shift, '↑', '↓'] },
     { label: t('shortcuts.octave'), shown: [mod, alt, '↑', '↓'] },
-    { label: t('bothStaves'), shown: [shift, '↑', '↓'], run: () => run.tool('bothStaves') },
+    { label: t('bothStaves'), shown: keys('bothStaves'), run: () => run.tool('bothStaves') },
     { label: t('crossUp'), shown: keys('crossUp'), run: () => run.tool('crossUp') },
     { label: t('crossDown'), shown: keys('crossDown'), run: () => run.tool('crossDown') },
     { label: t('shortcuts.intervalUp'), shown: [alt, '2–8'] },

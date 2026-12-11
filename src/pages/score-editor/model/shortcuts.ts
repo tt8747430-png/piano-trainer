@@ -12,6 +12,8 @@ export type EditorShortcut =
   | { readonly type: 'goTo' }
   | { readonly type: 'scrub'; readonly direction: -1 | 1 }
   | { readonly type: 'play' }
+  | { readonly type: 'replay' }
+  | { readonly type: 'playFromStart' }
   | { readonly type: 'noValue' }
   | { readonly type: 'escape' }
   | { readonly type: 'stop'; readonly what: 'slur' | 'hairpin' }
@@ -215,7 +217,13 @@ export const TOOL_SHORTCUTS = {
     mod: true,
     does: { type: 'removeTime' },
   },
-  newLine: { code: 'Enter', cap: 'Enter', mod: true, does: { type: 'bars', edit: 'newLine' } },
+  newLine: {
+    code: 'KeyS',
+    cap: 'S',
+    mod: true,
+    alt: true,
+    does: { type: 'bars', edit: 'newLine' },
+  },
   repeatStart: {
     code: 'BracketLeft',
     cap: '[',
@@ -334,6 +342,14 @@ export const TOOL_SHORTCUTS = {
     piano: { code: 'ArrowDown', cap: '↓', mod: true, shift: true },
   },
   play: { code: 'KeyP', cap: 'P', does: { type: 'play' }, piano: null },
+  replay: { code: 'Space', cap: 'Space', shift: true, does: { type: 'replay' } },
+  playFromStart: {
+    code: 'Space',
+    cap: 'Space',
+    shift: true,
+    alt: true,
+    does: { type: 'playFromStart' },
+  },
   chord: { code: 'KeyQ', cap: 'Q', shift: true, does: { type: 'field', field: 'chord' } },
   lyrics: { code: 'KeyL', cap: 'L', shift: true, does: { type: 'field', field: 'lyrics' } },
   fingering: { code: 'KeyF', cap: 'F', shift: true, does: { type: 'field', field: 'fingering' } },
@@ -470,10 +486,9 @@ export function shortcutOf(press: KeyPress, at: EditorAt, keys: EditorKeys): Edi
   const pitch = letterPitch(press, at, keys)
   if (pitch) return layer === 'chords' && pitch.type === 'pitch' ? null : pitch
   const mod = modHeld(press, keys.mac)
-  if (press.code === 'KeyY' && press.ctrlKey && !press.metaKey && !press.altKey && !press.shiftKey)
-    return { type: 'redo' }
   if (mod && !press.altKey) {
     if (press.code === 'KeyZ') return { type: press.shiftKey ? 'redo' : 'undo' }
+    if (press.code === 'KeyY' && !press.shiftKey) return { type: 'redo' }
     if (isClipKey(press.code)) return { type: 'clip', edit: CLIP_EDITS[press.code] }
     if (press.code === 'KeyA') return { type: press.shiftKey ? 'selectMore' : 'selectAll' }
     if (press.code === 'KeyG' && !press.shiftKey) return { type: 'goTo' }
@@ -530,7 +545,7 @@ export function shortcutOf(press: KeyPress, at: EditorAt, keys: EditorKeys): Edi
           : { type: 'step', steps: direction }
       }
       if (mod) return press.shiftKey ? null : { type: 'staff', direction }
-      if (press.shiftKey) return { type: 'bothStaves' }
+      if (press.shiftKey) return null
       return { type: 'chordNote', direction, onward: true }
     }
     case 'Backspace':

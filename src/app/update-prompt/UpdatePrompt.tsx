@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { useRegisterSW } from 'virtual:pwa-register/react'
+import { onNewerSave } from '@/shared/lib'
 import { useAppUpdate } from '@/shared/lib/app-update'
 import { checkOnReturn } from './check-on-return'
 import { lookFor } from './look-for'
@@ -38,6 +39,8 @@ export function UpdatePrompt({
   useEffect(() => {
     if (needRefresh) update.found()
   }, [needRefresh, update])
+
+  useEffect(() => onNewerSave(() => update.found()), [update])
 
   useEffect(() => {
     if (!later) return

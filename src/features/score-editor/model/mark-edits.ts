@@ -7,6 +7,7 @@ import {
   type CurveSide,
   type NoteMarks,
   type Tick,
+  voiceOf,
 } from '@/shared/lib/music'
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import type { MarkFilter, TickSpan } from './state'
@@ -80,16 +81,44 @@ function without(marks: WritableMarks, kind: string) {
   }
 }
 
-function endAfter(
-  notes: readonly DraftNote[],
-  tick: Tick,
-  ends: (marks: NoteMarks | undefined) => boolean,
-): Tick | null {
-  const later = notes
-    .filter((n) => n.startTick > tick && ends(n.marks))
-    .map((n) => n.startTick)
+interface LineEnds {
+  readonly starts: (marks: NoteMarks | undefined) => boolean
+  readonly ends: (marks: NoteMarks | undefined) => boolean
+}
+
+const SLUR: LineEnds = {
+  starts: (marks) => marks?.slurStart !== undefined,
+  ends: (marks) => marks?.slurEnd === true,
+}
+
+const HAIRPIN: LineEnds = {
+  starts: (marks) => marks?.hairpin !== undefined && marks.hairpin !== 'end',
+  ends: (marks) => marks?.hairpin === 'end',
+}
+
+const lineEndsOf = (kind: string): LineEnds | undefined =>
+  kind === 'slur' ? SLUR : kind === 'hairpin' ? HAIRPIN : undefined
+
+const lineStart = (notes: readonly DraftNote[], tick: Tick, line: LineEnds) =>
+  notes.find((n) => n.startTick === tick && line.starts(n.marks))
+
+function endAfter(notes: readonly DraftNote[], tick: Tick, line: LineEnds): Tick | null {
+  const start = lineStart(notes, tick, line)
+  if (!start) return null
+  const voice = notes.filter((n) => voiceOf(n) === voiceOf(start))
+  const onsets = [...new Set(voice.map((n) => n.startTick))]
+    .filter((at) => at > tick)
     .sort((a, b) => a - b)
-  return later[0] ?? null
+  let depth = 1
+  for (const at of onsets) {
+    const here = voice.filter((n) => n.startTick === at)
+    if (here.some((n) => line.ends(n.marks))) {
+      depth -= 1
+      if (depth === 0) return at
+    }
+    if (here.some((n) => line.starts(n.marks))) depth += 1
+  }
+  return null
 }
 
 type SpanField = 'octave' | 'bracket'
@@ -152,25 +181,28 @@ export function unmark(draft: Draft, { layer, tick, kind }: MarkRef): Draft {
   if (kind === 'pedal') return unpedal(draft, tick)
   if (tiedMidi(kind) !== null) return untie(draft, { layer, tick, kind })
   const notes = notesOf(draft, layer)
-  if (kind === 'slur' || kind === 'hairpin') {
-    const end =
-      kind === 'slur'
-        ? endAfter(notes, tick, (marks) => marks?.slurEnd === true)
-        : endAfter(notes, tick, (marks) => marks?.hairpin === 'end')
+  const line = lineEndsOf(kind)
+  if (line) {
+    const start = lineStart(notes, tick, line)
+    if (!start) return draft
+    const end = endAfter(notes, tick, line)
+    const lifted = (n: DraftNote) =>
+      remarked(n, (marks) => {
+        if (kind === 'slur') delete marks.slurStart
+        else delete marks.hairpin
+      })
+    const ended = (n: DraftNote) =>
+      remarked(n, (marks) => {
+        if (kind === 'slur') delete marks.slurEnd
+        else delete marks.hairpin
+      })
     return withNotes(
       draft,
       layer,
       notes.map((n) => {
-        if (n.startTick === tick)
-          return remarked(n, (marks) => {
-            if (kind === 'slur') delete marks.slurStart
-            else delete marks.hairpin
-          })
-        if (n.startTick === end)
-          return remarked(n, (marks) => {
-            if (kind === 'slur') delete marks.slurEnd
-            else delete marks.hairpin
-          })
+        if (voiceOf(n) !== voiceOf(start)) return n
+        if (n.startTick === tick && line.starts(n.marks)) return lifted(n)
+        if (n.startTick === end && line.ends(n.marks)) return ended(n)
         return n
       }),
     )
@@ -350,8 +382,8 @@ const STRETCHED = new Set<string>(['slur', 'hairpin', 'octave', 'bracket'])
 export const stretches = (kind: string): boolean => STRETCHED.has(kind)
 
 function lineEnd(notes: readonly DraftNote[], { kind, tick }: MarkRef): Tick | null {
-  if (kind === 'slur') return endAfter(notes, tick, (marks) => marks?.slurEnd === true)
-  if (kind === 'hairpin') return endAfter(notes, tick, (marks) => marks?.hairpin === 'end')
+  const line = lineEndsOf(kind)
+  if (line) return endAfter(notes, tick, line)
   const span = spanFieldOf(kind)
   return span ? ([...spanRun(notes, tick, span)].at(-1) ?? null) : null
 }
@@ -389,16 +421,24 @@ export function stretchMark(
   const from = end === 'start' ? to : ref.tick
   const until = end === 'end' ? to : last
   if (from >= until || (from === ref.tick && until === last)) return same
-  const draw = drawn(notes.find((n) => n.startTick === ref.tick)?.marks, ref.kind, from, until)
+  const line = lineEndsOf(ref.kind)
+  const start = line
+    ? lineStart(notes, ref.tick, line)
+    : notes.find((n) => n.startTick === ref.tick)
+  const draw = drawn(start?.marks, ref.kind, from, until)
   const lifted = unmark(draft, ref)
-  const touched = (at: Tick) =>
-    spanFieldOf(ref.kind) ? at >= from && at <= until : at === from || at === until
+  const touched = (n: DraftNote) =>
+    spanFieldOf(ref.kind)
+      ? n.startTick >= from && n.startTick <= until
+      : (n.startTick === from || n.startTick === until) &&
+        start !== undefined &&
+        voiceOf(n) === voiceOf(start)
   return {
     draft: withNotes(
       lifted,
       ref.layer,
       notesOf(lifted, ref.layer).map((n) =>
-        touched(n.startTick) ? remarked(n, (marks) => draw(n.startTick, marks)) : n,
+        touched(n) ? remarked(n, (marks) => draw(n.startTick, marks)) : n,
       ),
     ),
     tick: from,

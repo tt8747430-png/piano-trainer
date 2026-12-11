@@ -65,6 +65,7 @@ import {
   APP_FIELD,
   ARTICULATION_XML,
   CAESURA_XML,
+  BREATH_XML,
   DAMPER_PERCENT,
   FERMATA_XML,
   NOTEHEAD_XML,
@@ -303,6 +304,7 @@ const octaveSize = (line: OctaveLine): 8 | 15 | 22 =>
 
 interface Open {
   readonly staff: StaffId
+  readonly voice: number
   slur: boolean
   hairpin: false | 'wedge' | 'dashes'
   octave?: OctaveLine
@@ -399,7 +401,9 @@ class PartWriter {
         ? tag('bar-style', {}, 'light-heavy')
         : measure.barline === 'double'
           ? tag('bar-style', {}, 'light-light')
-          : '',
+          : measure.barline
+            ? tag('bar-style', {}, measure.barline)
+            : '',
       measure.barFermata ? tag('fermata', { type: 'upright' }, '') : '',
       measure.ending !== undefined && next?.ending !== measure.ending
         ? tag('ending', {
@@ -549,6 +553,7 @@ class PartWriter {
       readonly approx?: true | undefined
       readonly textOnly?: true | undefined
       readonly shown?: Readonly<Record<string, string>>
+      readonly voice?: number | undefined
       readonly staff?: number | undefined
     },
   ): string {
@@ -569,6 +574,7 @@ class PartWriter {
       { placement: 'above' },
       said.words ? type(text('words', said.words, { 'font-weight': 'bold' })) : '',
       metronome,
+      said.voice === undefined ? '' : text('voice', said.voice),
       staffXml(said.staff),
       tag('sound', { tempo: round((tempo * TICKS_PER_BEAT) / this.divisions) }),
     )
@@ -577,29 +583,52 @@ class PartWriter {
   private closeAll(): string[] {
     const out: string[] = []
     for (const open of this.open.values()) {
-      const number = this.staffNumber(open.staff)
-      if (open.octave)
-        out.push(
-          direction(
-            undefined,
-            tag('octave-shift', { type: 'stop', size: octaveSize(open.octave) }),
-            staffXml(number),
-          ),
-        )
-      if (open.hairpin) out.push(direction(undefined, hairpinStop(open.hairpin), staffXml(number)))
-      if (open.bracket)
-        out.push(
-          direction(
-            undefined,
-            tag('bracket', { type: 'stop', number: 1, 'line-end': BRACKET_XML[open.bracket].stop }),
-            staffXml(number),
-          ),
-        )
-      open.octave = undefined
+      out.push(...this.closeLines(open, undefined))
+      if (open.hairpin)
+        out.push(direction(undefined, hairpinStop(open.hairpin), this.placeOf(open)))
       open.hairpin = false
+    }
+    return out
+  }
+
+  private placeOf(open: Open): string {
+    return text('voice', open.voice) + staffXml(this.staffNumber(open.staff))
+  }
+
+  private closeLines(open: Open, next: NoteMarks | undefined): string[] {
+    const out: string[] = []
+    if (open.octave && next?.octave !== open.octave) {
+      out.push(
+        direction(
+          undefined,
+          tag('octave-shift', { type: 'stop', size: octaveSize(open.octave) }),
+          this.placeOf(open),
+        ),
+      )
+      open.octave = undefined
+    }
+    if (open.bracket && next?.bracket !== open.bracket) {
+      out.push(
+        direction(
+          undefined,
+          tag('bracket', { type: 'stop', number: 1, 'line-end': BRACKET_XML[open.bracket].stop }),
+          this.placeOf(open),
+        ),
+      )
       open.bracket = undefined
     }
     return out
+  }
+
+  private nextNoteMarks(from: number, staff: StaffId, voice: number): NoteMarks | undefined {
+    const s = this.part.staves.indexOf(staff)
+    for (const measure of this.score.measures.slice(from + 1)) {
+      const layers = measure.staves[staff] ?? []
+      const layer = layers.find((each, v) => s * 4 + layerNumber(each, v) === voice)
+      const note = layer?.events.find((event) => event.kind === 'notes')
+      if (note?.kind === 'notes') return note.marks
+    }
+    return undefined
   }
 
   private voice(
@@ -678,6 +707,18 @@ class PartWriter {
           whole,
         }),
       )
+      const open = this.open.get(voice)
+      if (event.kind === 'notes' && open && (open.octave || open.bracket)) {
+        const next = events.slice(index + 1).find((each) => each.kind === 'notes')
+        out.push(
+          ...this.closeLines(
+            open,
+            next?.kind === 'notes'
+              ? next.marks
+              : this.nextNoteMarks(this.score.measures.indexOf(measure), staff, voice),
+          ),
+        )
+      }
       at = event.tick + length
     })
     pedalsTo(Infinity, at)
@@ -862,35 +903,15 @@ class PartWriter {
   }
 
   private openOf(staff: StaffId, voice: number): Open {
-    const open = this.open.get(voice) ?? { staff, slur: false, hairpin: false }
+    const open = this.open.get(voice) ?? { staff, voice, slur: false, hairpin: false }
     this.open.set(voice, open)
     return open
   }
 
   private directions(marks: NoteMarks | undefined, open: Open): string[] {
     const number = this.staffNumber(open.staff)
-    const out: string[] = []
+    const out: string[] = [...this.closeLines(open, marks)]
     const below = 'below'
-    if (open.octave && marks?.octave !== open.octave) {
-      out.push(
-        direction(
-          undefined,
-          tag('octave-shift', { type: 'stop', size: octaveSize(open.octave) }),
-          staffXml(number),
-        ),
-      )
-      open.octave = undefined
-    }
-    if (open.bracket && marks?.bracket !== open.bracket) {
-      out.push(
-        direction(
-          undefined,
-          tag('bracket', { type: 'stop', number: 1, 'line-end': BRACKET_XML[open.bracket].stop }),
-          staffXml(number),
-        ),
-      )
-      open.bracket = undefined
-    }
     if (marks?.bracket && !open.bracket) {
       out.push(
         direction(
@@ -901,7 +922,7 @@ class PartWriter {
             'line-end': BRACKET_XML[marks.bracket].start,
             'line-type': BRACKET_XML[marks.bracket].type,
           }),
-          staffXml(number),
+          this.placeOf(open),
         ),
       )
       open.bracket = marks.bracket
@@ -912,7 +933,7 @@ class PartWriter {
         direction(
           up ? 'above' : 'below',
           tag('octave-shift', { type: up ? 'down' : 'up', size: octaveSize(marks.octave) }),
-          staffXml(number),
+          this.placeOf(open),
         ),
       )
       open.octave = marks.octave
@@ -932,11 +953,11 @@ class PartWriter {
         direction(
           below,
           tag('dynamics', shown('dynamic'), dynamicsOf(marks.dynamic, marks.dynamicQualifier)),
-          staffXml(number),
+          this.placeOf(open),
         ),
       )
     if (marks.hairpin) {
-      if (open.hairpin) out.push(direction(below, hairpinStop(open.hairpin), staffXml(number)))
+      if (open.hairpin) out.push(direction(below, hairpinStop(open.hairpin), this.placeOf(open)))
       if (marks.hairpin !== 'end' && marks.hairpinWords)
         out.push(
           direction(
@@ -947,7 +968,7 @@ class PartWriter {
               `${marks.pocoAPoco ? 'poco a poco ' : ''}${marks.hairpin === 'cresc' ? 'cresc.' : 'dim.'}`,
             ),
             tag('direction-type', {}, tag('dashes', { type: 'start' })),
-            staffXml(number),
+            this.placeOf(open),
           ),
         )
       else if (marks.hairpin !== 'end')
@@ -958,7 +979,7 @@ class PartWriter {
               type: marks.hairpin === 'cresc' ? 'crescendo' : 'diminuendo',
               niente: marks.niente && 'yes',
             }),
-            staffXml(number),
+            this.placeOf(open),
           ),
         )
       open.hairpin = marks.hairpin === 'end' ? false : marks.hairpinWords ? 'dashes' : 'wedge'
@@ -970,6 +991,7 @@ class PartWriter {
           approx: marks.tempoApprox,
           textOnly: marks.tempoTextOnly,
           shown: shown('tempo'),
+          voice: open.voice,
           staff: number,
         }),
       )
@@ -978,7 +1000,7 @@ class PartWriter {
         direction(
           'above',
           text('words', SWING_TEXT[marks.swing], shown('swing')),
-          staffXml(number),
+          this.placeOf(open),
         ),
       )
     if (marks.text)
@@ -993,18 +1015,20 @@ class PartWriter {
             ...(marks.textUnderline ? { underline: 1 } : {}),
             ...(marks.textStrike ? { 'line-through': 1 } : {}),
           }),
-          staffXml(number),
+          this.placeOf(open),
         ),
       )
     if (marks.numeral)
-      out.push(direction('below', text('words', marks.numeral, shown('numeral')), staffXml(number)))
+      out.push(
+        direction('below', text('words', marks.numeral, shown('numeral')), this.placeOf(open)),
+      )
     if (marks.nashville)
       out.push(
-        direction('below', text('words', marks.nashville, shown('nashville')), staffXml(number)),
+        direction('below', text('words', marks.nashville, shown('nashville')), this.placeOf(open)),
       )
     const glyph = marks.expression && expressionGlyph(marks.expression)
     if (glyph)
-      out.push(direction('above', text('symbol', glyph, shown('expression')), staffXml(number)))
+      out.push(direction('above', text('symbol', glyph, shown('expression')), this.placeOf(open)))
     else if (marks.expression)
       out.push(
         direction(
@@ -1013,7 +1037,7 @@ class PartWriter {
             'font-style': isUprightExpression(marks.expression) ? 'normal' : 'italic',
             ...shown('expression'),
           }),
-          staffXml(number),
+          this.placeOf(open),
         ),
       )
     return out
@@ -1230,6 +1254,8 @@ function articulationsXml(marks: NoteMarks | undefined): string {
   const written = (marks?.articulations ?? []).flatMap((articulation) => {
     const shape = CAESURA_XML[articulation]
     if (shape) return [text('caesura', shape)]
+    const breath = BREATH_XML[articulation]
+    if (breath) return [text('breath-mark', breath)]
     const name = ARTICULATION_XML[articulation]
     return name
       ? [marks?.articSide ? `<${name} placement="${marks.articSide}"/>` : `<${name}/>`]
@@ -1238,8 +1264,13 @@ function articulationsXml(marks: NoteMarks | undefined): string {
   return written.length > 0 ? tag('articulations', {}, ...written) : ''
 }
 
+const OTHER_DYNAMICS: ReadonlySet<Dynamic> = new Set(['ffz', 'rffz', 'mfz'])
+
 function dynamicsOf(dynamic: Dynamic, qualifier: DynamicQualifier | undefined): string {
-  if (!qualifier) return `<${dynamic}/>`
+  const sign = OTHER_DYNAMICS.has(dynamic)
+    ? `<other-dynamics>${dynamic}</other-dynamics>`
+    : `<${dynamic}/>`
+  if (!qualifier) return sign
   const other = `<other-dynamics>${QUALIFIER_TEXT[qualifier]}</other-dynamics>`
-  return qualifiesAfter(qualifier) ? `<${dynamic}/>${other}` : `${other}<${dynamic}/>`
+  return qualifiesAfter(qualifier) ? `${sign}${other}` : `${other}${sign}`
 }

@@ -21,7 +21,7 @@ export function followOtherTabs(
   )
 }
 
-function versionOf(json: string | null): number | undefined {
+export function versionOf(json: string | null): number | undefined {
   if (json === null) return undefined
   try {
     const saved: unknown = JSON.parse(json)

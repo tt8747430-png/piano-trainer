@@ -91,6 +91,7 @@ import {
 } from './mark-edits'
 import {
   backFrom,
+  onsetBefore,
   deleteNotes,
   editGraces,
   GRACE_EDITS,
@@ -574,7 +575,7 @@ function noted(state: EditorState, action: Keyed): EditorState {
 
 const voiced = (state: EditorState, action: Keyed): EditorState =>
   editsAVoice(action)
-    ? editedInVoice(state, (alone) => reduced(alone, action))
+    ? editedInVoice(state, action, (alone) => reduced(alone, action))
     : reduced(state, action)
 
 function played(state: EditorState, key: Midi, time: number, together?: number): EditorState {
@@ -615,6 +616,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
             played({ ...state, value, waiting: [] }, first, 0, Number.NEGATIVE_INFINITY),
           )
         if (state.restInput) return reduced({ ...state, value }, { type: 'rest' })
+        return { ...state, value, struck: null }
       }
       return valueChosen(
         state,
@@ -819,7 +821,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
             chordNote: null,
             struck: null,
           })
-        const at = action.back ? backFrom(draft, layer, caret) : caret
+        const at = !action.back
+          ? caret
+          : state.caretShown
+            ? onsetBefore(draft, layer, caret)
+            : backFrom(draft, layer, caret)
         if (at === null) return { ...state, struck: null }
         return commit(state, takenAway(state, layer, at), { caret: at, struck: null })
       }

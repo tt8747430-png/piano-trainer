@@ -156,8 +156,14 @@ export function performanceMidi(
     return [...struck.values()]
   }
   const pedal = (channel: number): TimedMidiEvent[] =>
-    pedalSpans(performance.pedal).flatMap(({ from, to }): TimedMidiEvent[] => [
-      { tick: fileTick(from), kind: 'control', channel, controller: SUSTAIN, value: 127 },
+    pedalSpans(performance.pedal).flatMap(({ from, to, level }): TimedMidiEvent[] => [
+      {
+        tick: fileTick(from),
+        kind: 'control',
+        channel,
+        controller: SUSTAIN,
+        value: Math.round(127 * (level ?? 1)),
+      },
       {
         tick: fileTick(Math.min(to, performance.totalTicks)),
         kind: 'control',

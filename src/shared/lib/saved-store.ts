@@ -1,6 +1,6 @@
 import { persist, type PersistStorage } from 'zustand/middleware'
 import { createStore, type StoreApi } from 'zustand/vanilla'
-import { followOtherTabs } from './other-tabs'
+import { followOtherTabs, versionOf } from './other-tabs'
 import { safeLocalStorage } from './safe-storage'
 import { isRecord } from './saved'
 
@@ -37,8 +37,28 @@ let flushQueued = false
 export function saveNow() {
   flushQueued = false
   for (const [storage, names] of waiting)
-    for (const [name, value] of names) storage.setItem(name, JSON.stringify(value))
+    for (const [name, value] of names) saveUnlessNewer(storage, name, value)
   waiting.clear()
+}
+
+const newerSaveSeen = new Set<() => void>()
+
+export function onNewerSave(listener: () => void): () => void {
+  newerSaveSeen.add(listener)
+  return () => newerSaveSeen.delete(listener)
+}
+
+function saveUnlessNewer(storage: Storage, name: string, value: unknown) {
+  const json = storage.getItem(name)
+  const stored = versionOf(json)
+  const own = isRecord(value) && typeof value.version === 'number' ? value.version : undefined
+  if (json !== null && stored !== undefined && own !== undefined && stored > own) {
+    const aside = `${name}.v${stored}`
+    if (storage.getItem(aside) === null) storage.setItem(aside, json)
+    for (const listener of newerSaveSeen) listener()
+    return
+  }
+  storage.setItem(name, JSON.stringify(value))
 }
 
 function queueFlush() {

@@ -3,6 +3,7 @@ import {
   barAt,
   barsOf,
   chordAt,
+  meterAt,
   notesAt,
   notesOf,
   totalTicks,
@@ -12,7 +13,9 @@ import {
   type EditorState,
 } from '@/features/score-editor'
 import {
+  barTicks,
   printedBarNumber,
+  shownBarNumber,
   nameChords,
   printedChord,
   printedSymbol,
@@ -69,16 +72,27 @@ export function caretSaid({
   return { ...place, ...said }
 }
 
-export function barBeatOf(draft: EditorState['draft'], tick: Tick) {
-  const { index, start } = barAt(draft, tick)
+export function barBeatOf(draft: EditorState['draft'], tick: Tick): Place {
+  const { index, start, bar } = barAt(draft, tick)
+  const pickup = draftPickup(draft)
+  const from = pickup && index === 0 ? start + bar.ticks - barTicks(meterAt(draft, tick)) : start
   return {
     bar: printedBarNumber(
       barsOf(draft).map((placed) => placed.bar),
       index,
-      draftPickup(draft),
+      pickup,
     ),
-    beat: beatOf(tick - start),
+    beat: beatOf(tick - from),
   }
+}
+
+export function printedBarStart(draft: EditorState['draft'], printed: number): Tick | null {
+  const bars = barsOf(draft)
+  const marks = bars.map((placed) => placed.bar)
+  const pickup = draftPickup(draft)
+  return (
+    bars.find((_, index) => (shownBarNumber(marks, index, pickup) ?? 0) === printed)?.start ?? null
+  )
 }
 
 function placeSaid(
@@ -89,15 +103,7 @@ function placeSaid(
   shift: number,
 ): CaretPlace {
   if (caret >= totalTicks(draft)) return { kind: 'end' }
-  const { index, start } = barAt(draft, caret)
-  const at = {
-    bar: printedBarNumber(
-      barsOf(draft).map((placed) => placed.bar),
-      index,
-      draftPickup(draft),
-    ),
-    beat: beatOf(caret - start),
-  }
+  const at = barBeatOf(draft, caret)
   if (layer === 'chords') {
     const chord = chordAt(draft, caret)
     return chord ? { kind: 'at', ...at, what: printedChord(chord) } : { kind: 'noChord', ...at }

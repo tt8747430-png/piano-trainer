@@ -154,15 +154,20 @@ export const spelledIn = (draft: Draft, key: Midi, at: Tick) => ({
   spelled: spellInKey(pitchClass(key), keyAt(draft, at)),
 })
 
-export function clearUnder(draft: Draft, layer: NoteLayer, at: Tick, to: Tick): DraftNote[] {
-  return notesOf(draft, layer).flatMap((n) => {
-    if (n.startTick >= at && n.startTick < to) return []
-    if (!isHandLayer(layer) && n.startTick < at && n.startTick + n.durationTicks > at) {
-      return [{ ...n, durationTicks: at - n.startTick }]
-    }
-    return [n]
+export const clearedIn = (
+  notes: readonly DraftNote[],
+  { from, to }: TickSpan,
+  cutsHeld: boolean,
+): DraftNote[] =>
+  notes.flatMap((n) => {
+    if (n.startTick >= from && n.startTick < to) return []
+    return cutsHeld && n.startTick < from && n.startTick + n.durationTicks > from
+      ? [{ ...n, durationTicks: from - n.startTick }]
+      : [n]
   })
-}
+
+export const clearUnder = (draft: Draft, layer: NoteLayer, at: Tick, to: Tick): DraftNote[] =>
+  clearedIn(notesOf(draft, layer), { from: at, to }, !isHandLayer(layer))
 
 export function oneLine<N extends Pick<DraftNote, 'midi' | 'startTick' | 'durationTicks'>>(
   notes: readonly N[],
@@ -186,7 +191,7 @@ export function writeNotes(
   keys: readonly Midi[],
   ticks: Tick,
 ): Written {
-  const grown = reaching(draft, at)
+  const grown = reaching(draft, at + ticks - 1)
   const end = Math.min(at + ticks, totalTicks(grown))
   const played = isHandLayer(layer) ? [...new Set(keys)] : [Math.max(...keys)].map(midi)
   const written: DraftNote[] = played.map((key) => ({
@@ -669,11 +674,13 @@ export function rotateNotes(draft: Draft, layer: NoteLayer, where: Where, by: 1 
   return withNotes(draft, layer, [...notes.filter((n) => !chosen.has(n)), ...rotated])
 }
 
-export function backFrom(draft: Draft, layer: NoteLayer, at: Tick): Tick | null {
-  if (notesAt(draft, layer, at).length > 0) return at
+export function onsetBefore(draft: Draft, layer: NoteLayer, at: Tick): Tick | null {
   const before = notesOf(draft, layer).filter((n) => n.startTick < at)
   return before.length === 0 ? null : Math.max(...before.map((n) => n.startTick))
 }
+
+export const backFrom = (draft: Draft, layer: NoteLayer, at: Tick): Tick | null =>
+  notesAt(draft, layer, at).length > 0 ? at : onsetBefore(draft, layer, at)
 
 const withGrace = (n: DraftNote, grace: readonly GraceNote[]): DraftNote =>
   withNoteMark(n, 'grace', grace.length > 0 ? grace : null)
@@ -853,10 +860,37 @@ export function tieNotes(draft: Draft, layer: NoteLayer, span: Tick | TickSpan):
     )
     if (!next) continue
     changed = true
-    notes[at] = { ...now, durationTicks: now.durationTicks + next.durationTicks }
+    notes[at] = absorbed(now, next)
     notes = notes.filter((m) => m !== next)
   }
   return changed ? withNotes(draft, layer, notes) : draft
+}
+
+function absorbed(first: DraftNote, second: DraftNote): DraftNote {
+  const held = remarked(first, (marks) => {
+    const after = second.marks
+    if (!after) return
+    if (after.slurEnd) {
+      if (marks.slurStart === undefined) marks.slurEnd = true
+      else delete marks.slurStart
+    }
+    if (after.slurStart !== undefined && marks.slurStart === undefined)
+      marks.slurStart = after.slurStart
+    if (after.hairpin === 'end') {
+      if (marks.hairpin === undefined) marks.hairpin = 'end'
+      else if (marks.hairpin !== 'end') delete marks.hairpin
+    } else if (after.hairpin !== undefined && marks.hairpin === undefined)
+      marks.hairpin = after.hairpin
+    if (after.ratio && !marks.ratio) marks.ratio = after.ratio
+  })
+  const lyrics = first.lyrics ?? second.lyrics
+  const finger = first.finger ?? second.finger
+  return {
+    ...held,
+    durationTicks: first.durationTicks + second.durationTicks,
+    ...(lyrics === undefined ? {} : { lyrics }),
+    ...(finger === undefined ? {} : { finger }),
+  }
 }
 
 function laterEndings(draft: Draft, at: Tick): Tick[] {

@@ -47,6 +47,7 @@ import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { inPopUp, isTyping, takesKey } from '@/shared/lib/shortcuts'
 import { say } from '@/shared/ui'
 import { arrangeDraft } from './arrange-draft'
+import { printedBarStart } from './caret-said'
 import { playedFrom, writtenTicks } from './written-ticks'
 import type { ScoreEditorValue } from './editor-context'
 import type { EditSearch } from './edit-search'
@@ -156,9 +157,8 @@ export function useScoreEditor(
   const setSearch = useSetSearch<EditSearch>()
   const goToBar = useCallback(
     (printed: number) => {
-      const placed = barsOf(store.getState().draft)[printed - 1]
-      if (placed)
-        store.dispatch({ type: 'place', tick: placed.start, layer: store.getState().layer })
+      const tick = printedBarStart(store.getState().draft, printed)
+      if (tick !== null) store.dispatch({ type: 'place', tick, layer: store.getState().layer })
     },
     [store],
   )
@@ -300,6 +300,11 @@ export function useScoreEditor(
     wanted.current = true
     playback.start('piece', sounds())
   }
+  const playFromStart = () => {
+    store.dispatch({ type: 'place', tick: 0, layer: store.getState().layer })
+    wanted.current = true
+    playback.start('piece', sounds())
+  }
   useMidiCommands({
     play: togglePlay,
     next: () => dispatch({ type: 'move', by: 'bar', direction: 1, extend: false }),
@@ -329,6 +334,16 @@ export function useScoreEditor(
       togglePlay()
       return true
     }
+    if (shortcut.type === 'replay') {
+      if (playback.playing === 'piece') togglePlay()
+      else replay()
+      return true
+    }
+    if (shortcut.type === 'playFromStart') {
+      if (playback.playing === 'piece') togglePlay()
+      else playFromStart()
+      return true
+    }
     if (shortcut.type === 'noValue') {
       say(t('reason.no128th'))
       return true
@@ -354,6 +369,10 @@ export function useScoreEditor(
       return true
     }
     if (shortcut.type === 'escape') {
+      if (lasso) {
+        setLasso(false)
+        return true
+      }
       if (store.getState().caretShown) {
         dispatch({ type: 'noteInput', on: false })
         return true

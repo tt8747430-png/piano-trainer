@@ -2,6 +2,7 @@ import { BRACKET_LINES, type BracketLine, type NoteMarks, type Tick } from '@/sh
 import type { Draft, DraftNote, NoteLayer } from './draft'
 import { selectionSpan } from './caret-moves'
 import { backFrom, notesOf, withNotes } from './notes'
+import type { WritableMarks } from './note-marks'
 import type { EditorState, TickSpan } from './state'
 import { barAt } from './timeline'
 
@@ -34,8 +35,6 @@ type OctaveLineChoice = (typeof OCTAVES)[number]
 const isOctave = (line: Line): line is OctaveLineChoice => OCTAVES.some((octave) => octave === line)
 const isBracket = (line: Line): line is BracketLine =>
   BRACKET_LINES.some((bracket) => bracket === line)
-
-type Writable = { -readonly [K in keyof NoteMarks]: NoteMarks[K] }
 
 export function lineSpan(state: EditorState): TickSpan {
   if (state.selection) return selectionSpan(state.selection)
@@ -96,7 +95,7 @@ function lineMarks(
   place: 'first' | 'inside' | 'last',
   on: boolean,
 ): NoteMarks | undefined {
-  const next: Writable = { ...marks }
+  const next: WritableMarks = { ...marks }
   if (line === 'slur') {
     if (place !== 'last') delete next.slurStart
     if (place !== 'first') delete next.slurEnd
