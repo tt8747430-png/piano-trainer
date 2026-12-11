@@ -1137,3 +1137,9 @@ by hand.
   - the Alto part sang "Sa-tan cu" with the men and then the sopranos' "va fi le", losing "rând" under a slur: its run
     from bar 15 to the end fits the sopranos' words, so it took them. `part-words: Alto 15 Tenor` gives it the men's
     words in bar 15, where it moves with them.
+- **Song 6's second pass: cedillas.** Note for note, word for word and mark for mark it matched; the sheet prints ţ
+  and ş (ţii, Şi, cu-ră-ţi) where ours had comma letters: `cedillas`.
+- **A new container without MuseScore.** MuseScore Studio 4.7.5 comes from Flathub (`org.musescore.MuseScore`; GitHub
+  release downloads are refused in a session scoped to the project), run headless as `mscore`: `xvfb-run -a
+  dbus-run-session -- flatpak run --filesystem=host --filesystem=/tmp --command=mscore org.musescore.MuseScore`, with
+  the system bus started first (`mkdir -p /run/dbus && dbus-daemon --system --fork`).
