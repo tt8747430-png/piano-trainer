@@ -600,7 +600,7 @@ const POPOVER_NAME = {
 } as const
 
 const ZONE_KEY =
-  'grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3'
+  'relative grid size-11 shrink-0 place-items-center rounded-thumb leading-none whitespace-nowrap text-muted-foreground transition-colors duration-150 ease-out select-none hover:bg-background hover:text-foreground hover:duration-0 focus-visible:-outline-offset-3'
 
 const FREE_COLUMNS_OF: Partial<Record<PaletteCategory, FreeColumns>> = {
   dynamics: 3,
