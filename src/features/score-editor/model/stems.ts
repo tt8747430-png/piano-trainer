@@ -254,6 +254,8 @@ export const NOTE_FLAGS = [
   'tieDashed',
   'niente',
   'fingerCautionary',
+  'tempoApprox',
+  'tempoTextOnly',
   'trillUpper',
   'featherAccel',
   'featherRit',

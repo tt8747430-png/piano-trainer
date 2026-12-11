@@ -938,11 +938,13 @@ class PartWriter {
           'direction',
           { placement: 'above' },
           said,
-          tag(
-            'direction-type',
-            {},
-            tag('metronome', shown('tempo'), beatUnitXml(unit), text('per-minute', mark)),
-          ),
+          marks.tempoWord && marks.tempoTextOnly
+            ? ''
+            : tag(
+                'direction-type',
+                {},
+                tag('metronome', shown('tempo'), beatUnitXml(unit), text('per-minute', mark)),
+              ),
           staffXml(number),
           tag('sound', { tempo: round((marks.tempo * TICKS_PER_BEAT) / this.divisions) }),
         ),

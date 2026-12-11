@@ -502,6 +502,8 @@ export interface NoteMarks {
   readonly tieDashed?: true
   readonly niente?: true
   readonly fingerCautionary?: true
+  readonly tempoApprox?: true
+  readonly tempoTextOnly?: true
   readonly noAccid?: true
   readonly fingerTo?: Finger
   readonly uncautioned?: true

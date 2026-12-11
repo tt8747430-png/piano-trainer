@@ -1060,8 +1060,10 @@ class Writer {
       const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
       const mark = tempoMark(marks.tempo, unit, this.score.meter)
       const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
+      const word = marks.tempoWord && marks.tempoWord[0]?.toUpperCase() + marks.tempoWord.slice(1)
+      const metronome = `${marks.tempoApprox ? 'c. ' : ''}${unitNote(unit)} = ${mark}`
       controls.push(
-        `<tempo ${own('tempo')} staff="${n}" ${ref} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${words(marks.tempoWord && marks.tempoWord[0]?.toUpperCase() + marks.tempoWord.slice(1))}${unitNote(unit)} = ${mark}</tempo>`,
+        `<tempo ${own('tempo')} staff="${n}" ${ref} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${word && marks.tempoTextOnly ? `<rend fontweight="bold">${escape(word)}</rend>` : `${words(word)}${metronome}`}</tempo>`,
       )
     }
     if (marks.swing)

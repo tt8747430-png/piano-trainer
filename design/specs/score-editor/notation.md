@@ -1464,3 +1464,11 @@ accel., poco accel., molto accel. or stringendo replaces that word's own factor 
 Dorico's dynamic modifiers also hold molto and possibile (the board's Dynamics chips). Molto goes before like the
 others ("molto p"); possibile goes after ("pp possibile", `qualifiesAfter`), typed `pp poss`, `pp possibile`. MusicXML
 writes its `<other-dynamics>` after the dynamic.
+
+### Approximate tempo and tempo as text only (built 2026-12-11)
+
+`ENGINE_FROM_BINARY.md` §5 Tempo: Is approximate, Metronome mark shown. Two Properties › Common switches on a tempo
+change in the music: Approximate tempo prints "c. ♩ = 100" (saved `tapprox`); Tempo as text only prints the word
+alone, "Allegro", while playback keeps the speed (saved `tword`; without a word the mark still prints). MusicXML
+leaves the metronome out for text only; "c." has no MusicXML form and is not written. The song's opening tempo is
+the heading's, not a mark, and does not take them yet.

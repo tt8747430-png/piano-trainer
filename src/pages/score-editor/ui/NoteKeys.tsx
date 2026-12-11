@@ -1225,11 +1225,31 @@ const FLAG_LABEL = {
   niente: 'niente',
   fingerCautionary: 'cautionaryFingering',
   trillUpper: 'trillUpper',
+  tempoApprox: 'tempoApprox',
+  tempoTextOnly: 'tempoTextOnly',
   featherAccel: 'beams.featherAccel',
   featherRit: 'beams.featherRit',
 } as const
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  tempoApprox: (
+    <text
+      x="12"
+      y="16"
+      textAnchor="middle"
+      fontSize="11"
+      fontStyle="italic"
+      fontWeight="600"
+      fill="currentColor"
+    >
+      c.♩
+    </text>
+  ),
+  tempoTextOnly: (
+    <text x="12" y="16" textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor">
+      Allo
+    </text>
+  ),
   trillUpper: (
     <>
       <text

@@ -700,6 +700,8 @@ export const editor: LocaleResources['editor'] = {
   dashedSlur: 'Пунктирная лига',
   dashedTie: 'Пунктирная связующая лига',
   niente: 'Кружок niente',
+  tempoApprox: 'Темп приблизительно',
+  tempoTextOnly: 'Темп только словом',
   cautionaryFingering: 'Аппликатура в скобках',
   repeat: 'Повторить',
   grace: 'Форшлаг',

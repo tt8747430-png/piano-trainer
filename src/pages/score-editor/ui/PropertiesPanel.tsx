@@ -84,6 +84,8 @@ const read = (state: EditorState) => {
     trillSet: notes.some((n) => n.marks?.trillAccidental !== undefined),
     trill: trills.size === 1 ? ([...trills][0] ?? null) : null,
     trillUpper: flaggedAs('trillUpper')(state),
+    tempoApprox: flaggedAs('tempoApprox')(state),
+    tempoTextOnly: flaggedAs('tempoTextOnly')(state),
     speedSet: notes.some((n) => n.marks?.finalSpeed !== undefined),
     speed: speeds.size === 1 ? ([...speeds][0] ?? null) : null,
     head: head === undefined ? null : head,
@@ -126,7 +128,9 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
       | 'tieDashed'
       | 'niente'
       | 'fingerCautionary'
-      | 'trillUpper',
+      | 'trillUpper'
+      | 'tempoApprox'
+      | 'tempoTextOnly',
     group: Group,
     label: string,
   ): Row => ({
@@ -250,6 +254,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
           })),
         },
         flag('trillUpper', 'notes', t('trillUpper')),
+        flag('tempoApprox', 'common', t('tempoApprox')),
+        flag('tempoTextOnly', 'common', t('tempoTextOnly')),
         {
           id: 'finalSpeed',
           group: 'notes',

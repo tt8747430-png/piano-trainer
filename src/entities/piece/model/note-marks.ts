@@ -345,6 +345,8 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'niente') read = once('niente', true)
     else if (word === 'fcaut') read = once('fingerCautionary', true)
     else if (word === 'trupper') read = once('trillUpper', true)
+    else if (word === 'tapprox') read = once('tempoApprox', true)
+    else if (word === 'tword') read = once('tempoTextOnly', true)
     else if (word === 'noaccid') read = once('noAccid', true)
     else if (word === 'unc') read = once('uncautioned', true)
     else if (word === 'facc') read = once('featherAccel', true)
@@ -429,6 +431,8 @@ export function writeMarks(marks: NoteMarks): string {
     marks.fermataHold && `${HOLD}${marks.fermataHold}`,
     marks.trillAccidental && `${TRILL}${marks.trillAccidental}`,
     marks.trillUpper && 'trupper',
+    marks.tempoApprox && 'tapprox',
+    marks.tempoTextOnly && 'tword',
     marks.finalSpeed && `${FINAL}${marks.finalSpeed}`,
     marks.fingerTo && `${FINGER_TO}${marks.fingerTo}`,
     marks.quarter && (marks.quarter === 1 ? 'qtr^' : 'qtrv'),
