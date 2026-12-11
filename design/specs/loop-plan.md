@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: second audit built; next: phone pass over this round's controls
+- Reached: both audits built, phone pass done; a review of this round's diff running
 
 ## The owner's asks, verbatim (open)
 
