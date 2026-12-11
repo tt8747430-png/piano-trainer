@@ -135,15 +135,17 @@ const HAIRPIN_WORDS = {
 
 export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement'>
 
-function tupletLook(style: NotationStyle | undefined): string {
-  const number =
-    style?.tupletNumber === 'ratio'
+function tupletLook(style: NotationStyle | undefined, own: NoteMarks | undefined): string {
+  const number = own?.tupletNoNumber
+    ? ' num.visible="false"'
+    : style?.tupletNumber === 'ratio'
       ? ' num.format="ratio"'
       : style?.tupletNumber === 'none'
         ? ' num.visible="false"'
         : ''
-  const bracket =
-    style?.tupletBracket === 'always'
+  const bracket = own?.tupletNoBracket
+    ? ' bracket.visible="false"'
+    : style?.tupletBracket === 'always'
       ? ' bracket.visible="true"'
       : style?.tupletBracket === 'never'
         ? ' bracket.visible="false"'
@@ -778,11 +780,12 @@ class Writer {
           ? own.replace(/<(chord|note)(?![^>]*grace=)\s/, '<$1 breaksec="1" ')
           : own
         const tuplet = event.duration.tuplet
-        const side = event.kind === 'notes' ? event.marks?.tupletSide : undefined
+        const tupletMarks = event.kind === 'notes' ? event.marks : undefined
+        const side = tupletMarks?.tupletSide
         const placed = side ? ` bracket.place="${side}" num.place="${side}"` : ''
         return [
           opens(tuplets, index) && tuplet
-            ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style)}${placed}>`
+            ? `<tuplet xml:id="tu-${layer.replace(' ', '-')}-${event.tick}-${tuplet.num}" num="${tuplet.num}" numbase="${tuplet.numbase}"${tupletLook(this.options.style, tupletMarks)}${placed}>`
             : '',
           opens(beams, index) ? beamOpen(events, beams, index, layer) : '',
           paired.has(index) ? `<fTrem unitdur="${paired.get(index)?.unit}">` : '',
@@ -1023,7 +1026,7 @@ class Writer {
         )
       else if (open.hairpin)
         controls.push(
-          `<hairpin xml:id=""${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" staff="${n}" form="${open.hairpin.form}"${open.hairpin.niente ? ' niente="true"' : ''} startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}${open.hairpin.ho ? ` ho="${open.hairpin.ho}"` : ''}/>`,
+          `<hairpin xml:id="${markId(staff, tickOfId(open.hairpin.id), 'hairpin')}" staff="${n}" form="${open.hairpin.form}"${open.hairpin.niente ? ' niente="true"' : ''} startid="#${open.hairpin.id}" endid="#${id}"${open.hairpin.vo ? ` vo="${open.hairpin.vo}"` : ''}${open.hairpin.ho ? ` ho="${open.hairpin.ho}"` : ''}/>`,
         )
       open.hairpin =
         marks.hairpin === 'end'

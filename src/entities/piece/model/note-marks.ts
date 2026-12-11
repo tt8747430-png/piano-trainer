@@ -348,6 +348,8 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'trupper') read = once('trillUpper', true)
     else if (word === 'tapprox') read = once('tempoApprox', true)
     else if (word === 'hpwords') read = once('hairpinWords', true)
+    else if (word === 'tupnonum') read = once('tupletNoNumber', true)
+    else if (word === 'tupnobr') read = once('tupletNoBracket', true)
     else if (word === 'hppoco') read = once('pocoAPoco', true)
     else if (word === 'tword') read = once('tempoTextOnly', true)
     else if (word === 'noaccid') read = once('noAccid', true)
@@ -436,6 +438,8 @@ export function writeMarks(marks: NoteMarks): string {
     marks.trillUpper && 'trupper',
     marks.tempoApprox && 'tapprox',
     marks.hairpinWords && 'hpwords',
+    marks.tupletNoNumber && 'tupnonum',
+    marks.tupletNoBracket && 'tupnobr',
     marks.pocoAPoco && 'hppoco',
     marks.tempoTextOnly && 'tword',
     marks.finalSpeed && `${FINAL}${marks.finalSpeed}`,

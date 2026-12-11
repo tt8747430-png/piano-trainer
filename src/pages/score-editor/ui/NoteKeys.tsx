@@ -1227,6 +1227,8 @@ const FLAG_LABEL = {
   trillUpper: 'trillUpper',
   tempoApprox: 'tempoApprox',
   hairpinWords: 'hairpinWords',
+  tupletNoNumber: 'tupletNoNumber',
+  tupletNoBracket: 'tupletNoBracket',
   pocoAPoco: 'pocoAPoco',
   tempoTextOnly: 'tempoTextOnly',
   featherAccel: 'beams.featherAccel',
@@ -1234,6 +1236,28 @@ const FLAG_LABEL = {
 } as const
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  tupletNoNumber: (
+    <>
+      <path d="M4 10V7h6M14 7h6v3" fill="none" stroke="currentColor" strokeWidth="1.5" />
+      <path d="M10 4l4 6" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" />
+    </>
+  ),
+  tupletNoBracket: (
+    <>
+      <text
+        x="12"
+        y="12"
+        textAnchor="middle"
+        fontSize="10"
+        fontStyle="italic"
+        fontWeight="700"
+        fill="currentColor"
+      >
+        3
+      </text>
+      <path d="M4 16h16" stroke="currentColor" strokeWidth="1.5" strokeDasharray="2 2" />
+    </>
+  ),
   hairpinWords: (
     <>
       <text x="7" y="13" textAnchor="middle" fontSize="8" fontStyle="italic" fill="currentColor">

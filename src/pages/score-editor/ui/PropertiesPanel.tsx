@@ -86,6 +86,8 @@ const read = (state: EditorState) => {
     trillUpper: flaggedAs('trillUpper')(state),
     tempoApprox: flaggedAs('tempoApprox')(state),
     hairpinWords: flaggedAs('hairpinWords')(state),
+    tupletNoNumber: flaggedAs('tupletNoNumber')(state),
+    tupletNoBracket: flaggedAs('tupletNoBracket')(state),
     pocoAPoco: flaggedAs('pocoAPoco')(state),
     tempoTextOnly: flaggedAs('tempoTextOnly')(state),
     speedSet: notes.some((n) => n.marks?.finalSpeed !== undefined),
@@ -133,6 +135,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
       | 'trillUpper'
       | 'tempoApprox'
       | 'hairpinWords'
+      | 'tupletNoNumber'
+      | 'tupletNoBracket'
       | 'pocoAPoco'
       | 'tempoTextOnly',
     group: Group,
@@ -286,6 +290,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         flag('hairpinWords', 'common', t('hairpinWords')),
         flag('pocoAPoco', 'common', t('pocoAPoco')),
         flag('fingerCautionary', 'notes', t('cautionaryFingering')),
+        flag('tupletNoNumber', 'beams', t('tupletNoNumber')),
+        flag('tupletNoBracket', 'beams', t('tupletNoBracket')),
         {
           id: 'beam',
           group: 'beams',

@@ -1479,3 +1479,9 @@ the heading's, not a mark, and does not take them yet.
 Common › Gradual dynamic as words prints "cresc." or "dim." with dashes to the hairpin's end (MEI `dir` with
 `extender` and `lform="dashed"`, keeping the hairpin's id so it is still chosen and dragged as one); Poco a poco
 writes "poco a poco cresc.". Saved `hpwords`, `hppoco`. MusicXML still writes the wedge.
+
+### One tuplet's number or bracket hidden (built 2026-12-11)
+
+`ENGINE_FROM_BINARY.md` §5 Tuplets: Hide ratio, Hide bracket per tuplet. Properties › Beams › Hide tuplet number and
+Hide tuplet bracket, on the tuplet's first note (saved `tupnonum`, `tupnobr`), override Layout's tuplet settings for
+that tuplet alone (MEI `num.visible`, `bracket.visible`).

@@ -415,6 +415,18 @@ describe('scoreToMei, a note’s marks and the options', () => {
     ).toHaveLength(2)
   })
 
+  it('hides one tuplet’s number or bracket, the next as the layout has it', () => {
+    const triplets = [0, B / 3, (2 * B) / 3, B, (4 * B) / 3, (5 * B) / 3].map((tick) => ({
+      ...c(tick),
+      durationTicks: B / 3,
+      ...(tick === 0
+        ? { marks: { tupletNoNumber: true as const, tupletNoBracket: true as const } }
+        : {}),
+    }))
+    const written = scoreToMei(plain(triplets))
+    expect(written.match(/num\.visible="false" bracket\.visible="false"/g)).toHaveLength(1)
+  })
+
   it('prints no time signature where the music asks, as a question’s staff (A41)', () => {
     const question = notate(music([c(0)], { chords: [], timeHidden: true }))
     expect(question.timeHidden).toBe(true)
