@@ -778,6 +778,7 @@ export const editor: LocaleResources['editor'] = {
     arpeggio: 'Арпеджиато',
     arpeggioUp: 'Арпеджиато вверх',
     arpeggioDown: 'Арпеджиато вниз',
+    nonArpeggio: 'Без арпеджиато',
     tie: 'Связующая лига',
     ppp: 'Пиано-пианиссимо',
     pp: 'Пианиссимо',

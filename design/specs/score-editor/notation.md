@@ -1555,3 +1555,9 @@ MusicXML `<inverted-mordent long="yes"/>` both ways, saved `longmord`; it plays 
 
 A note's length is named by a plain or dotted value before any tuplet: a dotted half in 12/8 read as "whole
 quadruplet" (the whole's tuplets were tried before the half's dot). Found on the laptop walk, 2026-12-11.
+
+### Non arpeggio (built 2026-12-11)
+
+The board's Arpeggiation row (Dorico's Upwards, Downwards, Curved, Non arpeggio): the Non arpeggio bracket says a
+chord is struck together. After Arpeggio down in the Ornaments palette; MEI `arpeg order="nonarp"` (Verovio draws
+the bracket), MusicXML `<non-arpeggiate>` both ways, saved `nonarp`; it plays unrolled.

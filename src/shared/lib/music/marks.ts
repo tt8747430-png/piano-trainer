@@ -455,7 +455,7 @@ export interface GraceNote {
   readonly appoggiatura?: true
 }
 
-export type Arpeggio = true | 'up' | 'down'
+export type Arpeggio = true | 'up' | 'down' | 'nonarp'
 
 export type SlurStart = true | CurveSide
 export type CurveSide = 'above' | 'below'

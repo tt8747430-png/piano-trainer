@@ -1237,6 +1237,9 @@ function readNote(
             else leftOut += 1
           }
           break
+        case 'non-arpeggiate':
+          marks.arpeggio = 'nonarp'
+          break
         case 'arpeggiate': {
           const direction = child.attrs.direction
           marks.arpeggio = direction === 'up' || direction === 'down' ? direction : true

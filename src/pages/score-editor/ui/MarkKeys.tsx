@@ -376,6 +376,11 @@ export function OrnamentKeys() {
       <MarkKey mark={{ kind: 'arpeggio', arpeggio: 'down' }} label={t('marks.arpeggioDown')}>
         <PaletteGlyph smufl="arpeggiatoDown" />
       </MarkKey>
+      <MarkKey mark={{ kind: 'arpeggio', arpeggio: 'nonarp' }} label={t('marks.nonArpeggio')}>
+        <Drawn>
+          <path d="M15 4 L10 4 L10 20 L15 20" />
+        </Drawn>
+      </MarkKey>
       <LineKeys lines={['gliss']} />
       <MarkKey mark={{ kind: 'ornament', ornament: 'mordent' }} label={t('marks.mordent')}>
         <Drawn>

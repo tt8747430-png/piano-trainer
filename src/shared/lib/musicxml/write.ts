@@ -777,9 +777,11 @@ class PartWriter {
         first ? articulationsXml(marks) : '',
         first && fermata ? tag('fermata', { type: 'upright' }, FERMATA_XML[fermata]) : '',
         marks?.arpeggio
-          ? marks.arpeggio === true
-            ? '<arpeggiate/>'
-            : `<arpeggiate direction="${marks.arpeggio}"/>`
+          ? marks.arpeggio === 'nonarp'
+            ? '<non-arpeggiate type="bottom"/>'
+            : marks.arpeggio === true
+              ? '<arpeggiate/>'
+              : `<arpeggiate direction="${marks.arpeggio}"/>`
           : '',
       ].join('')
       out.push(

@@ -934,3 +934,4 @@ the next publish sends every pending board and the lines get the new version.
 - Editor Text keys: Underline and Strikethrough after Italic; Below the staff reads A↓, as built, 2026-12-11.
 - Editor Bars keys: Make into one system after Remove system breaks; Chord symbols from the notes, every bar, as built, 2026-12-11.
 - Editor Ornaments keys: Long mordent after the short trill, as built, 2026-12-11.
+- Editor: Non arpeggio ported to the app from the board's Arpeggiation row, 2026-12-11.

@@ -768,6 +768,7 @@ export const editor = {
     arpeggio: 'Arpeggio',
     arpeggioUp: 'Arpeggio up',
     arpeggioDown: 'Arpeggio down',
+    nonArpeggio: 'Non arpeggio',
     tie: 'Tie',
     ppp: 'Pianississimo',
     pp: 'Pianissimo',

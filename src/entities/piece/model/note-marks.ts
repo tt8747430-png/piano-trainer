@@ -303,6 +303,7 @@ export function readMarks(text: string): NoteMarks | null {
     else if (word === 'arp') read = once('arpeggio', true)
     else if (word === 'arp^') read = once('arpeggio', 'up')
     else if (word === 'arpv') read = once('arpeggio', 'down')
+    else if (word === 'nonarp') read = once('arpeggio', 'nonarp')
     else if (word === GLISS) read = once('glissando', true)
     else if (TWO_NOTE_TREMOLO.test(word))
       read = once(
@@ -446,7 +447,13 @@ export function writeMarks(marks: NoteMarks): string {
     ...(marks.articulations ?? []).map((articulation) => ARTICULATION_WORDS[articulation]),
     marks.ornament && ORNAMENT_WORDS[marks.ornament],
     marks.arpeggio &&
-      (marks.arpeggio === 'up' ? 'arp^' : marks.arpeggio === 'down' ? 'arpv' : 'arp'),
+      (marks.arpeggio === 'up'
+        ? 'arp^'
+        : marks.arpeggio === 'down'
+          ? 'arpv'
+          : marks.arpeggio === 'nonarp'
+            ? 'nonarp'
+            : 'arp'),
     marks.slurStart &&
       (marks.slurStart === 'above' ? '(^' : marks.slurStart === 'below' ? '(v' : '('),
     marks.slurEnd && ')',

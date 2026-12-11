@@ -268,11 +268,12 @@ function softened(notes: readonly PerformanceNote[], levels: number[]): number[]
 
 export function rollOffsets(notes: readonly PerformanceNote[]): number[] {
   return notes.map((n) => {
-    if (!n.marks?.arpeggio) return 0
+    if (!n.marks?.arpeggio || n.marks.arpeggio === 'nonarp') return 0
     const down = n.marks.arpeggio === 'down'
     const before = notes.filter(
       (other) =>
         other.marks?.arpeggio &&
+        other.marks.arpeggio !== 'nonarp' &&
         other.hand === n.hand &&
         other.startTick === n.startTick &&
         (down ? other.midi > n.midi : other.midi < n.midi),
