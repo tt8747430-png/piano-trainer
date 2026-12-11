@@ -299,6 +299,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('words.system'), act({ type: 'textSystem' }), toolKeys('textSystem')),
                   item(t('words.bold'), act({ type: 'textStyle', style: 'textBold' })),
                   item(t('words.italic'), act({ type: 'textStyle', style: 'textItalic' })),
+                  item(t('words.erase'), act({ type: 'textStyle', style: 'textErase' })),
                   item(t('words.figures'), field('figures')),
                 ])}
                 {sub(t('scoreMenu.voices'), [

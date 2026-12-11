@@ -88,6 +88,12 @@
   stroke: currentColor;
   stroke-width: 40px;
 }
+[data-slot='score'] g.dir.erase text {
+  paint-order: stroke;
+  stroke: var(--card);
+  stroke-width: 60px;
+  stroke-linejoin: round;
+}
 :root[data-voice-colours] [data-slot='score'] g.layer.voice-2 {
   color: #c0602b;
   fill: #c0602b;

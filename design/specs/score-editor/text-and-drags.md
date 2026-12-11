@@ -463,3 +463,10 @@ follows the mark as it is dragged. Not a View setting: it shows only while the m
 text takes Bold text and Italic text (keys beside Boxed text, and the score menu's Text), each a toggle kept when the
 words are retyped; saved words `tbold`, `titalic`; MEI `<rend fontweight="bold" fontstyle="italic">` inside the
 box; MusicXML `font-weight`, `font-style` on `<words>`, read back. Size stays the song's text style.
+
+### Erase background behind text, Dorico's (built 2026-12-11)
+
+`dorico/score-editing/TEXT_AND_CHORD_SYMBOLS.md` §A4: Dorico can erase what lies behind a text. Here Erase
+background, a toggle beside Bold and Italic (and in the score menu's Text), gives a staff text a 60-unit halo in
+the page's own colour (`--card`) behind its letters, so it reads over lines and stems; MEI `<dir type="erase">`,
+drawn by `score.css`; saved word `terase`. MusicXML has no erasure, so an export prints the text plain.

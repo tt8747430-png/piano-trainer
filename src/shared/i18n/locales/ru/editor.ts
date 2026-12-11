@@ -511,6 +511,7 @@ export const editor: LocaleResources['editor'] = {
     boxed: 'Текст в рамке',
     bold: 'Жирный текст',
     italic: 'Курсивный текст',
+    erase: 'Стереть фон',
     system: 'Текст системы',
     swingEighths: 'Свинг восьмыми',
     swingSixteenths: 'Свинг шестнадцатыми',

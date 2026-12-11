@@ -501,6 +501,7 @@ export const editor = {
     boxed: 'Boxed text',
     bold: 'Bold text',
     italic: 'Italic text',
+    erase: 'Erase background',
     system: 'System text',
     swingEighths: 'Swing eighths',
     swingSixteenths: 'Swing sixteenths',

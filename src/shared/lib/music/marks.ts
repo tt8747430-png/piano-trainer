@@ -460,6 +460,7 @@ export interface NoteMarks {
   readonly textBox?: true
   readonly textBold?: true
   readonly textItalic?: true
+  readonly textErase?: true
   readonly textSystem?: true
   readonly step?: string
   readonly stem?: StemSide

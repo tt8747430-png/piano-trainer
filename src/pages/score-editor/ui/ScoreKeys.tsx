@@ -6,6 +6,7 @@ import {
   hasRepeats,
   JUMP_CHOICES,
   type BarMarkChoice,
+  type TextStyle,
 } from '@/features/score-editor'
 import {
   EXPRESSION_GROUP_IDS,
@@ -306,24 +307,28 @@ export function TempoWordKeys() {
   )
 }
 
-function TextStyleKey({ style }: { style: 'textBold' | 'textItalic' }) {
+const TEXT_STYLE_KEYS = {
+  textBold: { label: 'words.bold', sign: 'B', face: 'font-bold' },
+  textItalic: { label: 'words.italic', sign: 'I', face: 'italic' },
+  textErase: { label: 'words.erase', sign: 'A', face: 'rounded-mark bg-muted px-1 italic' },
+} as const
+
+function TextStyleKey({ style }: { style: TextStyle }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const written = useEditorState((state) => marksAt(state)?.text !== undefined)
   const on = useEditorState((state) => marksAt(state)?.[style] === true)
+  const key = TEXT_STYLE_KEYS[style]
   return (
     <PaletteKey
-      label={t(style === 'textBold' ? 'words.bold' : 'words.italic')}
+      label={t(key.label)}
       disabled={!written}
       reason={t('reason.noText')}
       pressed={on}
       onClick={() => actions.dispatch({ type: 'textStyle', style })}
     >
-      <span
-        aria-hidden
-        className={cn('font-display text-[17px]', style === 'textBold' ? 'font-bold' : 'italic')}
-      >
-        {style === 'textBold' ? 'B' : 'I'}
+      <span aria-hidden className={cn('font-display text-[17px]', key.face)}>
+        {key.sign}
       </span>
     </PaletteKey>
   )
@@ -368,6 +373,7 @@ export function TextKeys() {
       <TextBoxKey />
       <TextStyleKey style="textBold" />
       <TextStyleKey style="textItalic" />
+      <TextStyleKey style="textErase" />
       <SystemTextKey />
       <FieldKey field="figures" />
       <RehearsalKey />

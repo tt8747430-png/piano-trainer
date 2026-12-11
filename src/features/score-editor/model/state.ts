@@ -34,7 +34,7 @@ import type { Draft, Layer, NoteLayer } from './draft'
 import { topStaff } from './rows'
 import type { TakePart } from './take-edits'
 import type { Line } from './lines'
-import type { MarkChoice } from './marks'
+import type { MarkChoice, TextStyle } from './marks'
 import type { MarkEnd, MarkRef } from './mark-edits'
 import type { TransposeApplies } from './settings'
 import type { TupletCount } from '@/shared/lib/notation'
@@ -340,7 +340,7 @@ export type EditorAction =
   | { readonly type: 'barNumber'; readonly number: number }
   | { readonly type: 'rhythmSlash' }
   | { readonly type: 'textBox' }
-  | { readonly type: 'textStyle'; readonly style: 'textBold' | 'textItalic' }
+  | { readonly type: 'textStyle'; readonly style: TextStyle }
   | { readonly type: 'textSystem' }
   | { readonly type: 'implode' }
   | { readonly type: 'regroup' }
