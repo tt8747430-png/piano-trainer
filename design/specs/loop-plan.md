@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: waiting on the owner: every queue item needs a decision on saved data or conventions
-- Reached: every route walked on both sizes; tests, coverage, e2e, build green; walker fixes committed
+- Item: Dorico's saved fields: pedal level (done), tempo range, parenthesised and hidden chord symbols, tuplet ratios, voices 3-4
+- Reached: carry-forward built; pedal level built and walked; next the tempo range
 
 ## The owner's asks, verbatim (open)
 
