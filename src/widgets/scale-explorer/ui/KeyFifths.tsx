@@ -51,7 +51,7 @@ export function KeyFifths({ value, kind }: { value: Key; kind: ScaleKind }) {
         {size === 'major' && signatureMark(key) ? (
           <span
             aria-hidden
-            className="absolute top-1.5 right-2 font-sans text-xs leading-[normal] font-medium text-muted-foreground"
+            className="absolute top-1.5 right-2 font-sans text-xs leading-natural font-medium text-muted-foreground"
           >
             {signatureMark(key)}
           </span>

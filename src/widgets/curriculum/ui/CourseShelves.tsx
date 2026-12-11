@@ -19,7 +19,7 @@ function ShelfSection({ shelf, current }: { shelf: Shelf; current: string | unde
     <section aria-labelledby={id} className="flex flex-col gap-2 lg:gap-3">
       <h2
         id={id}
-        className="px-4 font-sans text-sm leading-[normal] font-semibold text-muted-foreground lg:px-0"
+        className="px-4 font-sans text-sm leading-natural font-semibold text-muted-foreground lg:px-0"
       >
         {t(`shelves.${shelf}`)}
       </h2>

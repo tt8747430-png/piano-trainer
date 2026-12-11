@@ -134,7 +134,7 @@ export function RunResults({
       </dl>
       {chords.length > 0 ? (
         <section aria-label={t(`${r}.run`)} className="flex flex-col gap-2">
-          <h2 className="font-sans text-sm leading-[normal] font-semibold">{t(`${r}.run`)}</h2>
+          <h2 className="font-sans text-sm leading-natural font-semibold">{t(`${r}.run`)}</h2>
           <div className="flex flex-col gap-1">
             {lines.map((start) => (
               <RunStaff
@@ -150,7 +150,7 @@ export function RunResults({
             ))}
           </div>
           {perfect ? null : (
-            <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-footnote leading-[normal] text-muted-foreground">
+            <p className="flex flex-wrap justify-center gap-x-4 gap-y-1 text-footnote leading-natural text-muted-foreground">
               <span>
                 <b className="text-on-paint-grass">✓</b> {t(`${r}.clean`)}
               </span>

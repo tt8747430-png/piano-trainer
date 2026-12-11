@@ -18,7 +18,7 @@ import { useEntryFace } from '@/widgets/piece-list'
 import { useSongStatus } from './use-song-status'
 
 export const SONG_FACE =
-  'gap-4 py-3 pl-3 [&_[data-slot=row-tile]]:size-14 [&_[data-slot=row-tile]]:rounded-control **:data-[slot=row-title]:leading-5 **:data-[slot=row-detail]:mt-0.5 **:data-[slot=row-detail]:leading-[normal] **:data-[slot=row-status]:mt-0.5 **:data-[slot=row-status]:leading-[normal]'
+  'gap-4 py-3 pl-3 [&_[data-slot=row-tile]]:size-14 [&_[data-slot=row-tile]]:rounded-control **:data-[slot=row-title]:leading-5 **:data-[slot=row-detail]:mt-0.5 **:data-[slot=row-detail]:leading-natural **:data-[slot=row-status]:mt-0.5 **:data-[slot=row-status]:leading-natural'
 
 const SONG_SHOWS = { key: true, chords: false, progress: false } as const
 

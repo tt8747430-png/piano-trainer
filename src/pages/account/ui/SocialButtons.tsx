@@ -58,7 +58,7 @@ export function SocialButtons({
         {t('google')}
       </Button>
       <div
-        className="flex items-center gap-3 text-sm leading-[normal] text-muted-foreground"
+        className="flex items-center gap-3 text-sm leading-natural text-muted-foreground"
         aria-hidden
       >
         <span className="h-px flex-1 bg-border" />

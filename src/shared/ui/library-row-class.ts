@@ -7,7 +7,7 @@ export const ROW_FLAT =
 export const GROUPED_LIST = 'card flex flex-col rows-line overflow-hidden'
 
 export const ROW_LIBRARY_FACE =
-  '**:data-[slot=row-title]:font-semibold **:data-[slot=row-title]:leading-tight **:data-[slot=row-detail]:block **:data-[slot=row-detail]:[-webkit-line-clamp:none] **:data-[slot=row-detail]:text-ellipsis **:data-[slot=row-detail]:whitespace-nowrap **:data-[slot=row-detail]:leading-[normal] **:data-[slot=row-detail]:mt-0.5'
+  '**:data-[slot=row-title]:font-semibold **:data-[slot=row-title]:leading-tight **:data-[slot=row-detail]:block **:data-[slot=row-detail]:[-webkit-line-clamp:none] **:data-[slot=row-detail]:text-ellipsis **:data-[slot=row-detail]:whitespace-nowrap **:data-[slot=row-detail]:leading-natural **:data-[slot=row-detail]:mt-0.5'
 
 export const POINTER_ONLY = 'pointer-coarse:hidden'
 

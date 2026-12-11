@@ -149,7 +149,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                   ))
                 : null}
             </div>
-            <figcaption className="text-footnote leading-[normal] text-muted-foreground tabular-nums">
+            <figcaption className="text-footnote leading-natural text-muted-foreground tabular-nums">
               {t('practice:exercisePage.bars', {
                 last: shownBars,
                 count: performance.bars.length,

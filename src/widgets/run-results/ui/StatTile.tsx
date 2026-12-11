@@ -11,10 +11,10 @@ export function StatTile({
 }) {
   return (
     <div className="flex min-w-0 flex-col gap-0.5 card p-4">
-      <dt className="order-3 pt-1.5 text-footnote leading-[normal] font-semibold text-muted-foreground">
+      <dt className="order-3 pt-1.5 text-footnote leading-natural font-semibold text-muted-foreground">
         {label}
       </dt>
-      <dd className="order-1 text-[1.5rem] leading-[normal] font-bold tracking-title whitespace-nowrap tabular-nums">
+      <dd className="order-1 text-[1.5rem] leading-natural font-bold tracking-title whitespace-nowrap tabular-nums">
         {figure}
         {unit ? (
           <span className="text-subhead font-semibold tracking-normal text-muted-foreground">
@@ -24,7 +24,7 @@ export function StatTile({
         ) : null}
       </dd>
       {sub ? (
-        <dd className="order-2 truncate text-footnote leading-[normal] text-muted-foreground tabular-nums">
+        <dd className="order-2 truncate text-footnote leading-natural text-muted-foreground tabular-nums">
           {sub}
         </dd>
       ) : null}

@@ -18,8 +18,7 @@ import { AccountCard } from './AccountCard'
 const ROW =
   'flex h-10 w-full items-center gap-3 rounded-thumb px-3 text-subhead choice focus-visible:-outline-offset-3 data-active:font-semibold'
 
-const HEAD =
-  'px-3 pb-1 font-sans text-footnote leading-[normal] font-semibold text-muted-foreground'
+const HEAD = 'px-3 pb-1 font-sans text-footnote leading-natural font-semibold text-muted-foreground'
 
 export function SettingsNav({
   place,

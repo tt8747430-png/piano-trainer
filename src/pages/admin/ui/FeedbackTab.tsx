@@ -29,7 +29,7 @@ export function FeedbackTab() {
               {feedback.map((each) => (
                 <div
                   key={`${each.at} ${each.text}`}
-                  className="flex min-w-0 flex-col gap-1 px-4 py-3 leading-[normal]"
+                  className="flex min-w-0 flex-col gap-1 px-4 py-3 leading-natural"
                 >
                   <span className="text-footnote text-muted-foreground">
                     {daySaid(each.at, locale, now)}

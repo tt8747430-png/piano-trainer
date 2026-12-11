@@ -41,7 +41,7 @@ export function IntervalTiles({
                     title={title}
                     onClick={() => onPick(name)}
                     className={cn(
-                      'relative flex h-13 w-full flex-col items-center justify-center gap-px rounded-control bg-card leading-[normal] ring-1 ring-border transition-colors hover:bg-muted',
+                      'relative flex h-13 w-full flex-col items-center justify-center gap-px rounded-control bg-card leading-natural ring-1 ring-border transition-colors hover:bg-muted',
                       on && 'bg-selected text-selected-foreground hover:bg-selected',
                     )}
                   >

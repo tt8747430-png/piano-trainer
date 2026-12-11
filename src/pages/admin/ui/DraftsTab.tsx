@@ -70,7 +70,7 @@ export function DraftsTab() {
               <Fragment key={`${draft.kind} ${draft.id}`}>
                 {editorOf(draft, {
                   className:
-                    'flex min-h-16 items-center gap-3 py-2 ps-4 pe-3 leading-[normal] transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/40 focus-visible:-outline-offset-3',
+                    'flex min-h-16 items-center gap-3 py-2 ps-4 pe-3 leading-natural transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/40 focus-visible:-outline-offset-3',
                   children: (
                     <>
                       <span className="flex h-6.5 min-w-16 shrink-0 items-center justify-center rounded-pill bg-muted px-2 text-xs font-bold">
@@ -78,7 +78,7 @@ export function DraftsTab() {
                       </span>
                       <span className="flex min-w-0 flex-1 flex-col gap-0.5">
                         <span className="truncate font-semibold">{nameOf(draft)}</span>
-                        <span className="truncate text-sm leading-[normal] text-muted-foreground">
+                        <span className="truncate text-sm leading-natural text-muted-foreground">
                           {t('drafts.edited', {
                             date: daySaid(draft.updatedAt, locale, now, false),
                           })}

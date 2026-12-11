@@ -156,9 +156,9 @@ export function AdminGroupPage({ id }: { id: string }) {
                     className="flex min-h-15 items-center gap-4 py-1.5 ps-4 pe-1"
                   >
                     <Face name={nameOf(account)} size="row" />
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-[normal]">
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-natural">
                       <span className="truncate">{nameOf(account)}</span>
-                      <span className="truncate text-sm leading-[normal] text-muted-foreground">
+                      <span className="truncate text-sm leading-natural text-muted-foreground">
                         {account.email}
                       </span>
                     </span>

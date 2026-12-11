@@ -95,7 +95,7 @@ export function GroupField({
     <div data-setting={setting} className={cn('flex flex-col gap-2 py-3 ps-4 pe-3', className)}>
       {label ? (
         <span className="flex min-w-0 items-center gap-1.5">
-          <span aria-hidden className="text-base leading-[normal]">
+          <span aria-hidden className="text-base leading-natural">
             {label}
           </span>
           {label && info ? <InfoTip name={label}>{info}</InfoTip> : null}
