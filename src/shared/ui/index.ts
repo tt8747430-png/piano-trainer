@@ -63,7 +63,7 @@ export { NewDial, NewMenu } from './NewActions'
 export { ActionRow } from './ActionRow'
 export { DangerGroup, DangerRow } from './DangerGroup'
 export { MoreMenu } from './MoreMenu'
-export { FloatingBar, FloatingBarButton, FloatingBarPlay } from './FloatingBar'
+export { FloatingBar } from './FloatingBar'
 export {
   FloatingPiece,
   FloatingPieceLink,
