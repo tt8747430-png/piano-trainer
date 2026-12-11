@@ -147,7 +147,9 @@ def compose(s, dst, imported):
     # stay where the page has them.
     for k, ps in by_staff.items():
         shift = ps[0]['shift']
-        if not shift:
+        if not shift or s['spec'].get('file_octaves'):
+            # `file-octaves`: the file's octaves and clef as the sheet prints them (song 85's bass clef with the 8
+            # above, the men written an octave up under it)
             continue
         for note in staffs[k].iter('Note'):
             note.find('pitch').text = str(int(note.findtext('pitch')) + 12 * shift)
@@ -376,6 +378,41 @@ def compose(s, dst, imported):
             files[n] = re.sub(r'<metaTag name="copyright"\s*/>|<metaTag name="copyright">[^<]*</metaTag>',
                               lambda m: f'<metaTag name="copyright">{words}</metaTag>',
                               files[n].decode('utf-8')).encode('utf-8')
+
+    # `framed: REFREN`: a text printed in a box with round corners, bold and larger, as the sheet prints it (song 85)
+    if spec.get('framed'):
+        def framed(m):
+            st = m.group(0)
+            words = re.sub(r'<[^>]+>', '', re.search(r'<text>(.*?)</text>', st, re.S).group(1)).strip()
+            if words not in spec['framed']:
+                return st
+            st = re.sub(r'<style>instrument_change</style>', '', st)
+            return st.replace('<text>', '<frameType>1</frameType>\n<frameRound>1</frameRound>\n'
+                              '<framePadding>0.6</framePadding>\n'
+                              '<text><font size="17"/><font face="Times New Roman"/><b>', 1).replace(
+                                  '</text>', '</b></text>', 1)
+        for n in [n for n in files if n.endswith('.mscx')]:
+            files[n] = re.sub(r'<StaffText>.*?</StaffText>', framed, files[n].decode('utf-8'),
+                              flags=re.S).encode('utf-8')
+
+    # `verse-line: 17-19 2`: a verse's words in those bars set on another verse's line, as the sheet sets its refrain
+    # between the verses' lines (song 85)
+    if spec.get('verse_line'):
+        def on_line(m):
+            count = iter(range(1, 10 ** 6))
+
+            def measure(mm):
+                line = spec['verse_line'].get(next(count))
+                if line is None:
+                    return mm.group(0)
+
+                def lyric(ly):
+                    body = re.sub(r'\s*<no>\d+</no>', '', ly.group(0))
+                    return body if line == 1 else body.replace('<Lyrics>', f'<Lyrics>\n<no>{line - 1}</no>', 1)
+                return re.sub(r'<Lyrics>.*?</Lyrics>', lyric, mm.group(0), flags=re.S)
+            return re.sub(r'<Measure[ >].*?</Measure>', measure, m.group(0), flags=re.S)
+        for n in [n for n in files if n.endswith('.mscx')]:
+            files[n] = re.sub(r'<Staff id="\d+">.*?</Staff>', on_line, files[n].decode('utf-8'), flags=re.S).encode('utf-8')
 
     # `respell:` a file's syllable spelt as the sheet prints it, whole syllables only, in the score and every part
     # (song 56: "e-un" printed "e'un"; "ori-" a word's first syllable, "ori - ce")

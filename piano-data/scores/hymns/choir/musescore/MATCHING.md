@@ -1181,3 +1181,14 @@ by hand.
     unnumbered;
   - the breath at bar 30 pushed bar 31 to a line of its own: the sheet sets its syllables closer (`lyrics-gap:
     0.75`, MuseScore's least room between syllables); `measureSpacing` under 1 broke every line instead.
+- **Song 85's second pass: the clef with the 8 above, the number apart, the framed REFREN.** Each a key of its own:
+  - the sheet prints the men's bass clef with the 8 above, the file's own clef: the builder's octave move turned it
+    into a plain bass clef; `file-octaves` keeps the file's octaves and clef as printed;
+  - "85" stands apart, bold grey sans, left of the centred serif name (`title-number-apart: -56 Arial 24`,
+    `header-font`), the credits in Times;
+  - "REFREN" in a box with round corners, bold Times (`framed: REFREN`); a text's size is scaled by the staff
+    space, so 17 points print as the sheet's 14, and MuseScore's `frameRound` is in large units (1, not 8);
+  - the refrain's words between the verses' lines, as the sheet sets them: `verse-line: 17-19 2, 22-37 2`;
+  - the words bold (`lyrics-font: Arial bold`); the footer "Doamne, ce furtună !   1 / 2" with `$P / $n` in its line,
+    the page numbers in the footer's plain face (MuseScore's page number style is bold serif) and no number in the
+    header; the systems kept as close as the sheet's (`system-spread: 18`).

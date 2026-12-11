@@ -104,16 +104,22 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
     numbers-font: Arial                the bar numbers' and the footer's font, where the sheet's differs from the
                                        house's serif (song 16, exported from MuseScore)
     header-font: Times New Roman       the title in the sheet's face (song 56)
+    system-spread: 14                  the most room spread between systems in spaces (the house's 24), where the
+                                       sheet keeps them closer and leaves the page's foot empty (song 85)
     lyrics-gap: 0.5                    the least room between two syllables in spaces (the house's 1), where the sheet
                                        sets its words closer and fits more bars to a line (song 75)
     title-size: 28                     the title's size in points, where the sheet's is not the house's 20 (song 56)
     title-height: 11                   the title frame's height in spaces: the credits as close under the title as
                                        printed (song 56)
+    title-number-apart: -38 Arial 24   the song's number printed apart, left of the centred name (spaces from the
+                                       centre), bold in its own face and size (song 85)
     title-name-bold                    the title's number upright and its name bold, as the sheet prints it (song 56)
     credits-size: 8                    the composer's and the words' author's size in points (song 56)
     credits-font: Arial bold           the composer and the words' author in the sheet's face (` bold`: bold) (song 56)
     footer-font: Times New Roman       the footer in the sheet's face; its words may carry <b> and <i>, as printed
     footer-left                        the footer at the page's left, as the sheet prints it (song 56)
+    file-octaves                       the file's octaves and clefs kept, where the sheet prints its clef (song 85's
+                                       bass clef with the 8 above), not moved to the pitch the voices sing
     footer-even                        the footer on the even pages alone, as the sheet prints it on its second (song 75)
     page-of-pages                      "1 / 2" at the foot's outer corner of every page, as a MuseScore print (song 75)
     lyrics-font: Times New Roman bold  the words in the sheet's face (` bold`: bold), where it is not the house's Arial
@@ -201,6 +207,10 @@ makes the song print exactly as its sheet wherever the sheet differs from it.
                                        the others hold)
     text-above: Allegretto             a text of the file's set above the staves, as printed (an Expression text,
                                        which MuseScore 4 sets below; men's 33)
+    verse-line: 17-19 2, 22-37 2       a verse's words in those bars set on another verse's line, as the sheet sets
+                                       its refrain between the verses (song 85)
+    framed: REFREN                     a text of the file's printed in a box with round corners, bold Times, as
+                                       the sheet frames it (song 85)
     drop-text: REFREN                  a text or rehearsal mark of the file's that the sheet does not print (men's 33)
     segno: 54                          the segno stands at this bar
     text: 81 above bold italic D.S.% al Coda   printed text at a bar (`8+3/8`: that far into it), above or below the
@@ -365,8 +375,20 @@ def read(song_dir):
             spec['bar_number_style'] = (size, {'upright': '0', 'italic': '2'}[slant])
         elif key == 'header-font':
             spec['header_font'] = value.strip()
-        elif key in ('title-size', 'title-height', 'credits-size', 'lyrics-gap'):
+        elif key in ('title-size', 'title-height', 'credits-size', 'lyrics-gap', 'system-spread'):
             spec[key.replace('-', '_')] = value.strip()
+        elif key == 'title-number-apart':
+            # `-38 Arial 24`: spaces left of the centre, the face, the size in points
+            x, *face, size = value.split()
+            spec['title_number_apart'] = (x, ' '.join(face), size)
+        elif key == 'verse-line':
+            for item in value.split(','):
+                bars, line = item.split()
+                a, _, b = bars.partition('-')
+                for n in range(int(a), int(b or a) + 1):
+                    spec.setdefault('verse_line', {})[n] = int(line)
+        elif key == 'framed':
+            spec['framed'] = {w.strip() for w in value.split(',')}
         elif key == 'credits-font':
             face = value.strip()
             spec['credits_font'] = (face.removesuffix(' bold'), face.endswith(' bold'))
@@ -453,7 +475,7 @@ def read(song_dir):
             spec['beat_beams'] = True
         elif key in ('slurs-as-musescore', 'melisma-through', 'words-by-time', 'verse-slurs', 'unison-stems',
                      'triplet-brackets', 'footer-first', 'beamed-sixteenths',
-                     'title-name-bold', 'footer-left', 'footer-even', 'page-of-pages'):
+                     'title-name-bold', 'footer-left', 'footer-even', 'page-of-pages', 'file-octaves'):
             spec[key.replace('-', '_')] = True
         elif key == 'wordless':
             names = [w for w in value.replace(',', ' ').split() if not w[0].isdigit()]

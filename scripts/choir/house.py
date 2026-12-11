@@ -30,6 +30,10 @@ def values(spec=None):
         for side in ('Odd', 'Even'):
             v[f'lyrics{side}FontFace'] = face
             v[f'lyrics{side}FontStyle'] = '1' if bold else '0'
+    if spec.get('system_spread'):
+        # the most room the page spreads between systems, in spaces (the house's 24), where the sheet keeps its
+        # systems closer and leaves the foot of the page empty (song 85)
+        v['maxSystemSpread'] = spec['system_spread']
     if spec.get('lyrics_gap'):
         # the least room between two syllables in spaces (the house's 1), where the sheet sets its words closer and
         # fits more bars to a line (song 75's bar 31)
@@ -101,6 +105,12 @@ def values(spec=None):
             # `footer-left`: at the page's left, as the sheet prints it (song 56)
             v[f'{side}FooterC'], v[f'{side}FooterL'] = ('', text) if spec.get('footer_left') else (text, '')
             v[f'{side}FooterR'] = ''
+        if '$P' in spec['footer']:
+            # page numbers in the footer's line, in its plain face, not MuseScore's bold serif page number style
+            # (song 85's "Doamne, ce furtună !   1 / 2")
+            v['pageNumberFontStyle'] = '0'
+            v['pageNumberFontFace'] = v['footerFontFace'] = spec.get('footer_font') or 'Arial'
+            v['pageNumberFontSize'] = '10'
     if spec.get('page_of_pages'):
         # "1 / 2" at the foot's outer corner of every page, as a MuseScore print numbers them (song 75)
         v['showHeader'] = '0'

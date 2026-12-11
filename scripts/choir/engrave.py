@@ -215,6 +215,27 @@ def layout_mscx(score, spec):
                     # carries both; a subtitle naming one voice is a one-voice file's label (song 62's "Sopran")
                     vb.remove(t)
             break
+    if spec.get('title_number_apart') and spec['title'].partition(' ')[0].isdigit():
+        # the number printed apart, left of the centred name in a face of its own (song 85: "85" in bold sans,
+        # the name in serif): the title the name alone, the number a title text moved left
+        num, _, name = spec['title'].partition(' ')
+        vb = next(score.iter('VBox'))
+        title = next(t for t in vb.findall('Text') if t.findtext('style') == 'title')
+        tx = title.find('text')
+        for c in list(tx):
+            tx.remove(c)
+        tx.text = name
+        x, face, size = spec['title_number_apart']
+        nt = ET.Element('Text')
+        ET.SubElement(nt, 'style').text = 'title'
+        ET.SubElement(nt, 'offset', x=str(x), y='0')
+        # grey, as the sheet prints it
+        ET.SubElement(nt, 'color', r='90', g='90', b='90', a='255')
+        ntx = ET.SubElement(nt, 'text')
+        ET.SubElement(ntx, 'font', face=face)
+        ET.SubElement(ntx, 'font', size=size)
+        ET.SubElement(ntx, 'b').text = num
+        vb.insert(list(vb).index(title) + 1, nt)
     for vb in score.iter('VBox'):
         for t in vb.findall('Text'):
             # a credit MuseScore's new-score wizard leaves unfilled (song 74's "Text" and "Muzica"): the sheet

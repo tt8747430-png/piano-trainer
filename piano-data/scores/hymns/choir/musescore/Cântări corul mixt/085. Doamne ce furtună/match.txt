@@ -2,7 +2,16 @@
 title: 85 Doamne, ce furtună !
 lyricist: M. A. Baker / Daniel Stăuceanu
 composer: H. R. Palmer
-footer: Doamne, ce furtună !
+footer: Doamne, ce furtună !     $P / $n
+no-page-numbers
+header-font: Times New Roman
+title-number-apart: -56 Arial 24
+credits-font: Times New Roman
+file-octaves
+framed: REFREN
+system-spread: 18
+verse-line: 17-19 2, 22-37 2
+lyrics-font: Arial bold
 show-names
 bar-numbers: every
 systems: 1 5 9 13 | 17 23 28 33
