@@ -318,3 +318,10 @@ open end stays Verovio's 1.5 spaces, Dorico's `maximumHairpinOpenEndAperture` (2
 Space between systems starts at Dorico's ideal 10 spaces (`ENGINE_ALGORITHMS.md` §3.1, `interSystemGap`), between
 staves at its 6, as before (2026-12-11). A full page is still justified from 60%, so the 10 shows on a part-filled
 last page; a song with its own value keeps it.
+
+### Dynamics 3 spaces below, Dorico's (built 2026-12-11)
+
+`ENGINE_ALGORITHMS.md` §7: Dorico puts dynamics at least 3 spaces below the staff. `toolkit.ts` sets Verovio's
+`dynamDist` to 3 spaces (6 half spaces). Measured on cum-va-fi: bar 5's mp moved from 0.25 to 1.90 spaces below its
+staff, 1.43 clear of the lower staff's notes, between a piano's two staves; where the staves leave less room Verovio
+keeps it as far as it can. The clef→key (1.05) and key→time (1.00) gaps already are Dorico's.

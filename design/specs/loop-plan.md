@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: Write-mode gaps done; next: Engrave mode audit
+- Reached: attachment lines built; next: staff gap dragged per line
 
 ## The owner's asks, verbatim (open)
 
@@ -72,7 +72,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
       done: note spacing, slur and tie thickness, last-system balancing, vertical justification from 60%, dynamics
       aligned (Align dynamics), stems 0.12 and articulations 0.5 (2026-12-11), chord symbols 1.5 above
       (2026-12-11), hairpin pen 1/6 and system gap 10 (2026-12-11); beams measured within Dorico's slant table;
-      stems are Verovio's 3.5 already; staff text 2.5 needs our own placement (Verovio has no option); left: the 1.6-space floor (rare at piano density).
+      stems are Verovio's 3.5 already; staff text 2.5 needs our own placement (Verovio has no option); fixed gaps measured 2026-12-11: clef→key 1.05, key→time 1.00 spaces, Dorico's;
+      time→first note 1.54 holds the note's own leading space, so no margin matches Dorico's ½ cleanly (left as
+      Verovio's). Left: the 1.6-space floor (rare at piano density), dynamics: `dynamDist` 3 spaces built 2026-12-11 (bar 5's
+      mp 0.25 → 1.90 below its staff, between a piano's staves; where the staves are close it stays as far as room allows).
 - [ ] [dorico] Every Dorico mode and feature, ported (owner, 2026-12-10): from `dorico/score-editing/` and
       `ENGINE_FROM_BINARY.md` once the agent reports; one feature per item, board then app.
       Checked built (2026-12-10): pedal retake (`change`), lock duration (Re-input pitches), caret across staves
@@ -81,9 +84,9 @@ what the owner sees, then housekeeping, then what waits on the owner.
       Suppress playback, note colour. From the gap audit, built 2026-12-11: finger substitution, both-staves input, hide
       stem/notehead/accidental, merge pedal lines, snap to the grid, snap pitches to the key, lock caret, voice
       colours (multi-note tremolo was there). Left: tuplet ratio `5:4` and voices 3–4 (saved data, owner), group
-      dynamics (Align dynamics covers it). Next, from the layout and selection audit (2026-12-11): Tab through the items at one
-      place, selection filters by kind (dynamics, slurs, chord symbols, lyrics), move or lengthen by a typed amount,
-      an undo history list, staff and note spacing dragged per line, attachment lines while dragging. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
+      dynamics (Align dynamics covers it). From the layout and selection audit, built 2026-12-11: ⌥Tab through the marks at one
+      place, Select only a kind of mark, Move by beats, Undo to, attachment lines. Waits: staff and note spacing
+      dragged per line (Verovio spaces the whole song; needs our own system layout). Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library

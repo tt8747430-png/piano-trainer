@@ -49,6 +49,7 @@ const ENGRAVING = {
   topMarginArtic: 0.5 * HALF_SPACES,
   bottomMarginArtic: 0.5 * HALF_SPACES,
   hairpinThickness: HALF_SPACES / 6,
+  dynamDist: 3 * HALF_SPACES,
 } as const
 
 function pageOptions(page: PageSetup): Record<string, unknown> {
