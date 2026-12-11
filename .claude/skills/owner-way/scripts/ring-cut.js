@@ -20,8 +20,12 @@
     }
     return sides.filter((side) => by[side] > 0.5).map((side) => `${side} ${Math.round(by[side])}px`)
   }
+  const holdsFixed = (s) => s.transform !== 'none' || s.filter !== 'none' || s.perspective !== 'none' || /paint|layout|strict|content/.test(s.contain)
+  let escaped = getComputedStyle(el).position === 'fixed'
   for (let up = el.parentElement; up && up !== document.documentElement; up = up.parentElement) {
     const s = getComputedStyle(up)
+    if (escaped && !holdsFixed(s)) continue
+    escaped = escaped ? s.position === 'fixed' || !holdsFixed(s) : s.position === 'fixed'
     const clipsX = s.overflowX !== 'visible' || /paint|strict|content/.test(s.contain)
     const clipsY = s.overflowY !== 'visible' || /paint|strict|content/.test(s.contain)
     if (!clipsX && !clipsY) continue

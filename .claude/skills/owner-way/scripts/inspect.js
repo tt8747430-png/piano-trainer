@@ -141,7 +141,7 @@
   if (dialog && visible(dialog) && !beside) {
     for (const y of [2, innerHeight * 0.25, innerHeight * 0.5]) {
       const top = document.elementFromPoint(innerWidth / 2, y)
-      if (top && !dialog.contains(top) && !top.contains(dialog) && !top.closest('[data-backdrop], [class*="backdrop"], [class*="overlay"]')) {
+      if (top && !dialog.contains(top) && !top.contains(dialog) && !top.closest('[data-backdrop], [data-slot$="overlay"], [class*="backdrop"], [class*="overlay"]')) {
         const cs = getComputedStyle(top)
         if (!/blur/.test(cs.backdropFilter ?? '') && !top.closest('header')) found.push(`UNCOVERED page at y=${Math.round(y)} beside an open dialog: ${name(top)}`)
       }
