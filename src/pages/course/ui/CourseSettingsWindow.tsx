@@ -7,7 +7,7 @@ import { ResetStepsRow } from '@/features/reset-progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { shareLink, type SettingsWindowOpen } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ActionRow, RowLink, say, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
+import { RowButton, RowLink, say, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
 import { useStanding } from '@/widgets/content-editor'
 import { CourseMark } from './CourseMark'
 import { OwnCourseSettings } from './OwnCourseSettings'
@@ -50,7 +50,7 @@ export function CourseSettingsWindow({
           </SettingsGroup>
         ) : null}
         <SettingsGroup flush title={t('settings.share')}>
-          <ActionRow title={t('settings.shareLink')} onClick={() => void share()} />
+          <RowButton tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
         </SettingsGroup>
         {editsContent(account) ? <CoursePublishing course={course} title={title} /> : null}
         <ResetStepsRow

@@ -2,7 +2,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { dateSaid, downloadFile, keepsSaves, safeLocalStorage } from '@/shared/lib'
-import { ActionRow, ConfirmDialog, Problem } from '@/shared/ui'
+import { RowButton, ConfirmDialog, Problem } from '@/shared/ui'
 import {
   backupName,
   hasOtherVersions,
@@ -71,8 +71,8 @@ export function BackupFields({
 
   return (
     <>
-      <ActionRow title={t('backup.save')} onClick={save} />
-      <ActionRow title={t('backup.restore')} onClick={() => file.current?.click()} />
+      <RowButton tone="link" title={t('backup.save')} onClick={save} />
+      <RowButton tone="link" title={t('backup.restore')} onClick={() => file.current?.click()} />
       <input
         ref={file}
         type="file"

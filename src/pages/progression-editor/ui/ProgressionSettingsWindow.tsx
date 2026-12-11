@@ -12,7 +12,7 @@ import { localText, useLocale } from '@/shared/i18n'
 import { shareLink, useForgetScreens, type SettingsWindowState } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import {
-  ActionRow,
+  RowButton,
   ProgressionTiles,
   say,
   SettingsGroup,
@@ -98,7 +98,11 @@ function ProgressionSettings({
         <>
           <SettingsGroup flush title={t('learn:settings.share')}>
             <PublishRow kind="progression" id={progression.id} draft={draft} onOpen={onPublish} />
-            <ActionRow title={t('editor:publishPage.shareLink')} onClick={() => void share()} />
+            <RowButton
+              tone="link"
+              title={t('editor:publishPage.shareLink')}
+              onClick={() => void share()}
+            />
           </SettingsGroup>
           {shipsWithApp(progression.id) ? null : (
             <RemoveGroup

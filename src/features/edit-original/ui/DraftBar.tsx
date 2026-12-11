@@ -4,7 +4,6 @@ import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import {
   ActionMenu,
-  ActionRow,
   ButtonLink,
   GroupRow,
   RowButton,
@@ -234,12 +233,17 @@ export function DraftPublishing({
       </SettingsGroup>
       {draft.drafted ? (
         <SettingsGroup flush>
-          <ActionRow
+          <RowButton
+            tone="link"
             title={t('original.publishChanges')}
             disabled={busy}
             onClick={() => void publish()}
           />
-          <ActionRow title={t('original.discard')} danger onClick={() => ask.setAsked('discard')} />
+          <RowButton
+            tone="danger"
+            title={t('original.discard')}
+            onClick={() => ask.setAsked('discard')}
+          />
         </SettingsGroup>
       ) : null}
       <DraftDialogs

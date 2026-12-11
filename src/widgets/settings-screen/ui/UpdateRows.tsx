@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { useAppUpdate } from '@/shared/lib/app-update'
-import { ActionRow } from '@/shared/ui'
+import { RowButton } from '@/shared/ui'
 
 export function UpdateRows() {
   const { t } = useTranslation('settings')
@@ -26,7 +26,8 @@ export function UpdateRows() {
         />
         {t(`about.update.${status}`)}
       </p>
-      <ActionRow
+      <RowButton
+        tone="link"
         title={t(waiting ? 'about.update.install' : 'about.update.check')}
         disabled={busy}
         onClick={waiting ? install : check}

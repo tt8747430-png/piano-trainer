@@ -12,7 +12,7 @@ import {
 } from '@/entities/settings'
 import { cn, useSortableList, useSortableItem } from '@/shared/lib'
 import { BAR_ICONS } from '../model/bar-icons'
-import { ActionRow, DragHandle, SettingsGroup } from '@/shared/ui'
+import { RowButton, DragHandle, SettingsGroup } from '@/shared/ui'
 
 function EditMark({
   kind,
@@ -180,7 +180,7 @@ export function BarEditor({
         </section>
       ) : null}
       <SettingsGroup flush>
-        <ActionRow title={t('bars.reset')} onClick={() => onChange(null)} />
+        <RowButton tone="link" title={t('bars.reset')} onClick={() => onChange(null)} />
       </SettingsGroup>
     </div>
   )

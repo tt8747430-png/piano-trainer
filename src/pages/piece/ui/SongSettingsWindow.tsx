@@ -26,7 +26,6 @@ import { SongExportRows } from '@/features/song-files'
 import { useForgetScreens, type SettingsWindowPage, type SettingsWindowState } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import {
-  ActionRow,
   DangerGroup,
   DangerRow,
   RowButton,
@@ -144,8 +143,11 @@ export function SongSettingsWindow({
                   onClick={() => onPage('folder')}
                 />
               )}
-              {duplicate ? <ActionRow title={t('settings.duplicate')} onClick={duplicate} /> : null}
-              <ActionRow
+              {duplicate ? (
+                <RowButton tone="link" title={t('settings.duplicate')} onClick={duplicate} />
+              ) : null}
+              <RowButton
+                tone="link"
                 title={t(archived ? 'songs:library.restore' : 'songs:library.archive')}
                 onClick={() =>
                   library.actions
@@ -172,7 +174,9 @@ export function SongSettingsWindow({
             ) : original ? (
               <OriginalPublishRow piece={original} onOpen={toPublish} />
             ) : null}
-            {shareable ? <ActionRow title={t('settings.shareLink')} onClick={share} /> : null}
+            {shareable ? (
+              <RowButton tone="link" title={t('settings.shareLink')} onClick={share} />
+            ) : null}
             <RowButton
               title={t('songs:export.action')}
               value={t('settings.exportLine')}

@@ -241,7 +241,7 @@ export function AdminGroupPage({ id }: { id: string }) {
               <SettingsGroup flush>
                 <RowButton
                   title={t('groups.delete')}
-                  destructive
+                  tone="danger"
                   onClick={() => setDeleting(true)}
                 />
               </SettingsGroup>

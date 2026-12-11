@@ -1,15 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OWN_NAME_MAX } from '@/entities/own-lessons'
-import {
-  ActionRow,
-  DangerGroup,
-  DangerRow,
-  NewSheet,
-  RowButton,
-  say,
-  SettingsGroup,
-} from '@/shared/ui'
+import { DangerGroup, DangerRow, NewSheet, RowButton, say, SettingsGroup } from '@/shared/ui'
 
 export interface OwnItemWords {
   readonly group: string
@@ -43,7 +35,7 @@ export function OwnItemRows({
     <SettingsGroup flush title={words.group}>
       <RowButton title={t('edit.order.name')} value={title} opens onClick={() => open(true)} />
       {children}
-      <ActionRow title={t('own.duplicate')} onClick={onDuplicate} />
+      <RowButton tone="link" title={t('own.duplicate')} onClick={onDuplicate} />
       <NewSheet
         open={renaming}
         onOpenChange={open}
