@@ -372,7 +372,7 @@ export function ScoreBand({
         trigger={
           <>
             <span className="flex min-w-0 flex-col">
-              <h1 className="line-clamp-2 font-sans text-[1.0625rem]/5 font-semibold">{title}</h1>
+              <h1 className="line-clamp-2 font-sans text-lg/5 font-semibold">{title}</h1>
               {version ? (
                 <span className="text-footnote/4 whitespace-nowrap text-on-band-soft">
                   {version}

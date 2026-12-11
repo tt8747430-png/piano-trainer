@@ -24,7 +24,7 @@ export function Said({
       <span className="flex size-18 items-center justify-center rounded-card bg-paint-yellow text-foreground">
         <Icon aria-hidden className="size-6.5" />
       </span>
-      <p role="status" className="text-[1.125rem]/[normal] font-bold text-balance wrap-break-word">
+      <p role="status" className="text-[1.125rem]/natural font-bold text-balance wrap-break-word">
         {title}
       </p>
       {description ? (

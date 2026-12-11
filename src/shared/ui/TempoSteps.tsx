@@ -41,8 +41,8 @@ export function TempoSteps({
           className={cn(
             'min-w-[1.75em] shrink-0 text-center font-bold tracking-figures tabular-nums',
             size === 'large'
-              ? 'text-[4.5rem]/[normal] lg:text-[7.5rem]/[normal]'
-              : 'text-[2.5rem]/[normal]',
+              ? 'text-[4.5rem]/natural lg:text-[7.5rem]/natural'
+              : 'text-[2.5rem]/natural',
           )}
         >
           <span className="sr-only">{t('metronome.tempo', { bpm })}</span>

@@ -114,7 +114,7 @@ export function TunerReadout({
         </output>
         <p
           className={cn(
-            'text-[1.125rem]/[normal] font-semibold',
+            'text-[1.125rem]/natural font-semibold',
             pitch === null ? 'text-muted-foreground' : tuned ? 'text-learned' : 'text-attention',
           )}
         >
