@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: editor both-size walk and code cleanup (queue waits on the owner)
-- Reached: walker clean app-wide en/ru incl. Settings window; walker false positives fixed (fixed windows, scrims, SVG shapes, stretched links)
+- Reached: walker clean on ~45 places, en/ru, light/dark, both sizes; Settings pages' rings fixed; e2e 34/34
 
 ## The owner's asks, verbatim (open)
 
