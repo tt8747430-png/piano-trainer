@@ -1532,3 +1532,6 @@ editorial dynamic's brackets have no MusicXML enclosure, so it is written as the
 
 A hairpin written as words goes to MusicXML as italic "cresc."/"dim." (with "poco a poco") and `<dashes>` to its
 end, and reads back the same; a `<dashes type="stop">` with no such words open is left alone.
+
+A chosen note sounds at its own velocity too (`heardLevel` scales the dynamic's level by the note's `level`), as
+Dorico's audition plays what playback will.

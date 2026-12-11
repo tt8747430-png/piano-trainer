@@ -27,5 +27,6 @@ export function heardLevel({ draft, layer, caret }: EditorState): number {
       level = dynamicLevel(n.marks.dynamic)
       at = n.startTick
     }
-  return level
+  const own = notesAt(draft, layer, caret).find((n) => n.marks?.level)?.marks?.level
+  return own ? (level * own) / 100 : level
 }
