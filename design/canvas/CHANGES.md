@@ -931,3 +931,4 @@ the next publish sends every pending board and the lines get the new version.
 - Editor: Text keys gain Below the staff; Properties › Common gains Approximate tempo and Tempo as text only, as built, 2026-12-11.
 - Editor Properties: Editorial dynamic, Size, Gradual dynamic as words, Poco a poco, Velocity, Hide tuplet number/bracket, as built, 2026-12-11.
 - Editor Layout: Lyrics › Place (Below or Above the staff), as built, 2026-12-11.
+- Editor Text keys: Underline and Strikethrough after Italic; Below the staff reads A↓, as built, 2026-12-11.
