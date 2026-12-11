@@ -5,7 +5,7 @@ const AIM = 21
 const LETTER = 0.9
 const GAP = 8
 
-export interface TileRoom {
+interface TileRoom {
   readonly beats: number
   readonly name: string
   readonly inset: number

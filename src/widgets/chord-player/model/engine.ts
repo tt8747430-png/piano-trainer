@@ -289,7 +289,7 @@ const BASS_CHANNEL = 1
 const DRUM_CHANNEL = 9
 const HIT_TICKS = MIDI_DIVISION / 4
 
-export interface BandNames {
+interface BandNames {
   readonly piano: string
   readonly bass: string
   readonly drums: string

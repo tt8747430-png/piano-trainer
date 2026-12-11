@@ -45,8 +45,8 @@ import { NotationPanel } from './NotationPanel'
 import { InstrumentsPanel } from './InstrumentsPanel'
 import { LayoutPanel } from './LayoutPanel'
 
-export const PANEL_LEAST = 280
-export const PANEL_MOST = 520
+const PANEL_LEAST = 280
+const PANEL_MOST = 520
 export const PANEL_WIDTH = 352
 
 const PLACES: readonly {

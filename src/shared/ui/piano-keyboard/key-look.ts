@@ -41,7 +41,7 @@ export interface KeyText {
 
 export type KeyFill = 'white' | 'black' | 'lit' | 'selected' | 'wrong' | KeyTone
 
-export interface KeyLabel {
+interface KeyLabel {
   readonly kind: 'mark' | 'name'
   readonly text: string
   readonly caption?: string

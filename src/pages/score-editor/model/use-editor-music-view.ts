@@ -6,7 +6,7 @@ import { shownView, viewNeeds, type ViewNeeds } from '@/widgets/chord-views'
 import { arrangeDraft } from './arrange-draft'
 import { useEditorState } from './editor-context'
 
-export interface EditorMusicView {
+interface EditorMusicView {
   readonly shown: MusicView
   readonly needs: ViewNeeds
   readonly performance: Performance

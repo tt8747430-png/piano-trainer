@@ -1,4 +1,4 @@
-export interface NamedTransposition {
+interface NamedTransposition {
   readonly chromatic: number
   readonly key: string
 }

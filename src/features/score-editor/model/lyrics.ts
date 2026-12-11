@@ -102,7 +102,7 @@ export function movedSyllable(draft: Draft, verse: number, from: Tick, to: Tick)
   )
 }
 
-export const verseStart = (draft: Draft, verse: number): number =>
+const verseStart = (draft: Draft, verse: number): number =>
   Math.max(
     0,
     tuneNotes(draft).findIndex((n) => (n.lyrics?.[verse] ?? null) !== null),

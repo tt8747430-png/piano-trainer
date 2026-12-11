@@ -1,11 +1,11 @@
 import type { LiveBeat, PerformanceBar } from '@/shared/lib/arrangement'
 
-export interface LiveGraphPoint {
+interface LiveGraphPoint {
   readonly at: number
   readonly bpm: number
 }
 
-export interface LiveGraphBar {
+interface LiveGraphBar {
   readonly at: number
   readonly bar: number
 }

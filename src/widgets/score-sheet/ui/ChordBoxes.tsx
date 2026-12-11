@@ -11,7 +11,7 @@ const SLIP = 4
 const SNAP = 6
 const PAD = 3
 
-export interface ChordBox {
+interface ChordBox {
   readonly key: string
   readonly from: Tick
   readonly x: number

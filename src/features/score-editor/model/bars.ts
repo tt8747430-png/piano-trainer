@@ -475,7 +475,7 @@ export function emptyTrailingBars(draft: Draft): BarRange | null {
 
 const unitTicks = (meter: Meter): Tick => (TICKS_PER_BEAT * 4) / meterParts(meter).unit
 
-export interface BarLength {
+interface BarLength {
   readonly units: number
   readonly unit: number
   readonly written: number

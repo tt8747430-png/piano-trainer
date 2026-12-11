@@ -34,7 +34,7 @@ const MOUNT: Readonly<Record<Side, Quaternion>> = {
 const DIP_OF_PIP = 0.62
 const IP_OF_MCP = 0.7
 
-export const PLACE = { height: 0.068, back: 0.042, yaw: 0.1, pitch: 0.18, roll: -0.05 } as const
+const PLACE = { height: 0.068, back: 0.042, yaw: 0.1, pitch: 0.18, roll: -0.05 } as const
 
 export interface Rest {
   readonly p: Vector3

@@ -4,7 +4,7 @@ import { commit } from './history'
 import { notesAt } from './notes'
 import type { EditorState, TickSpan } from './state'
 
-export function timeSpan(state: EditorState): TickSpan | null {
+function timeSpan(state: EditorState): TickSpan | null {
   if (state.selection) {
     const span = selectionSpan(state.selection)
     return span.to > span.from ? span : null

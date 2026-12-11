@@ -14,14 +14,14 @@ export interface Tapping {
   readonly beat: number
 }
 
-export interface TapGrid {
+interface TapGrid {
   readonly beatTicks: Tick
   readonly countBeats: number
   readonly subdivision: number
   readonly end: Tick
 }
 
-export type TapResult =
+type TapResult =
   | { readonly kind: 'count'; readonly first: boolean }
   | { readonly kind: 'beat'; readonly tick: Tick; readonly until: Tick; readonly beat: number }
   | { readonly kind: 'end' }

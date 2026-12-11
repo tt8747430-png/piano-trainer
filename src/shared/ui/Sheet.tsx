@@ -74,7 +74,7 @@ const RISING_CARD = [
   'data-[swipe-axis=x]:data-[swipe-direction=right]:[--closed-transform:translate3d(0,0.5rem,0)]',
 ].join(' ')
 
-export interface SheetAt {
+interface SheetAt {
   readonly side?: 'top' | 'bottom' | 'left' | 'right'
   readonly align?: 'start' | 'center' | 'end'
   readonly width?: string

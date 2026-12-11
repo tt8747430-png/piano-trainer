@@ -18,7 +18,7 @@ const CLOCK_AHEAD_MS = 120
 const CLOCK_EVERY_MS = 25
 const ENDING_BARS = 8
 
-export interface ArrangerLink {
+interface ArrangerLink {
   readonly status: ArrangerStatus | null
   readonly section: number | null
   readonly waiting: boolean

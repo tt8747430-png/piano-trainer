@@ -38,7 +38,6 @@ export const NOTATION_CATEGORIES = [
   'lines',
   'comments',
 ] as const satisfies readonly PaletteCategory[]
-export type NotationCategory = (typeof NOTATION_CATEGORIES)[number]
 export const isNotationCategory = isOneOf(NOTATION_CATEGORIES)
 
 const ANY_ROW: readonly PaletteCategory[] = [
@@ -75,7 +74,7 @@ const ON_NOTES: readonly PaletteCategory[] = [
   'comments',
 ]
 
-export type CategoryWait = 'onStaff' | 'chooseNote'
+type CategoryWait = 'onStaff' | 'chooseNote'
 
 export function categoryWait(
   category: PaletteCategory,

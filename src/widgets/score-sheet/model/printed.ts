@@ -26,7 +26,7 @@ export type EditPrinted = (
   trigger: ReactElement<ComponentProps<'button'>>,
 ) => ReactNode
 
-export interface PrintedTarget {
+interface PrintedTarget {
   readonly printed: Printed
   readonly staff: StaffId
   readonly box: Extent

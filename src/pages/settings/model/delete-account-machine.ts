@@ -1,6 +1,6 @@
 import type { NetFailure } from '@/shared/api/network'
 
-export type DeleteState =
+type DeleteState =
   | { readonly kind: 'closed' }
   | { readonly kind: 'confirm' }
   | { readonly kind: 'deleting' }

@@ -38,7 +38,7 @@ function LayoutField() {
   )
 }
 
-export function ViewOptions({ view, words }: { view: MusicView; words: boolean }) {
+function ViewOptions({ view, words }: { view: MusicView; words: boolean }) {
   const { t } = useTranslation('player')
   const noWords = words ? undefined : t('views.noWords')
   switch (view) {

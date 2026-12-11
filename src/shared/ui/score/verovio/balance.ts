@@ -1,12 +1,12 @@
 const TARGETS = [0.8, 0.7, 0.6] as const
 const FIRST_TARGET = 0.8
 
-export interface DrawnSystem {
+interface DrawnSystem {
   readonly bars: readonly number[]
   readonly rights: readonly number[]
 }
 
-export function drawnSystems(svgs: readonly string[]): DrawnSystem[] {
+function drawnSystems(svgs: readonly string[]): DrawnSystem[] {
   return svgs.flatMap((svg) =>
     svg
       .split('class="system"')

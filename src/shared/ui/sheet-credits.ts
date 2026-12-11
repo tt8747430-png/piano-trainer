@@ -34,7 +34,7 @@ export function pageHeadRoom(credits: SheetCreditLines | undefined): number {
   return PAGE_TITLE + subtitle + (rows > 0 ? PAGE_HEAD_GAP + PAGE_CREDIT_ROW * rows : 0)
 }
 
-export const END_TEXT_ROW = 22
+const END_TEXT_ROW = 22
 const END_TEXT_CHAR = 8.5
 
 export function endTextHeight(text: string, width: number): number {

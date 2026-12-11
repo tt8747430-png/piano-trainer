@@ -8,7 +8,7 @@ import { cn, LAPTOP, useMediaQuery, useSortableList, useSortableItem } from '@/s
 import { ActionMenu, DragHandle, KeysIcon, SoloIcon, type MenuAction } from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
 
-export type StaffGlyph = 'voice' | 'piano' | 'staff'
+type StaffGlyph = 'voice' | 'piano' | 'staff'
 
 export interface StaffRow {
   readonly key: string

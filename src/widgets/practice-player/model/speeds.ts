@@ -1,6 +1,6 @@
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 
-export const SPEED_RANGE = { min: 50, max: 200, step: 5 } as const
+const SPEED_RANGE = { min: 50, max: 200, step: 5 } as const
 
 export const speedTempo = (ownTempo: number, share: number): number =>
   Math.min(TEMPO_RANGE.max, Math.max(TEMPO_RANGE.min, Math.round(ownTempo * share)))

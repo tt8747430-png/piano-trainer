@@ -113,7 +113,7 @@ export interface VoicedKey {
   readonly note: SpelledNote
 }
 
-export interface VoicedChord {
+interface VoicedChord {
   readonly numeral: string
   readonly root: SpelledNote
   readonly inversion: number

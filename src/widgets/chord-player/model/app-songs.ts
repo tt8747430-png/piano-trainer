@@ -12,7 +12,7 @@ import {
 import type { LocalText } from '@/shared/i18n'
 import { chartToSheet, sheetToText, type SectionKind } from '@/shared/lib/arrangement'
 
-export interface SongShelf {
+interface SongShelf {
   readonly id: string
   readonly name: LocalText
   readonly songs: readonly ChordSheetSong[]

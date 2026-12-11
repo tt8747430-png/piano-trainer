@@ -26,7 +26,7 @@ export function headerLine(text: string): string | undefined {
 
 export const END_TEXT_MAX = 2000
 
-export function endTextOf(text: string): string | undefined {
+function endTextOf(text: string): string | undefined {
   const lines = text
     .replace(/\r\n?/g, '\n')
     .split('\n')

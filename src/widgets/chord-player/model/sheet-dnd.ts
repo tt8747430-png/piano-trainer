@@ -3,7 +3,7 @@ import type { ChordPlace } from '@/shared/lib/arrangement'
 type SheetDragId =
   `section-${number}` | `chord-${number}-${number}` | `end-${number}` | `key-${number}`
 
-export type SheetDragged =
+type SheetDragged =
   | { readonly kind: 'section'; readonly section: number }
   | { readonly kind: 'chord'; readonly section: number; readonly index: number }
   | { readonly kind: 'end'; readonly section: number }

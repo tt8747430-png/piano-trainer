@@ -1,7 +1,7 @@
 import type { Pedal } from './marks'
 import { TICKS_PER_BEAT, type Tick } from './time'
 
-export interface PedalPlace {
+interface PedalPlace {
   readonly x: number
   readonly y: number
 }

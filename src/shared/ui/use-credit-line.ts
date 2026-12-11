@@ -10,7 +10,7 @@ export interface CreditPart {
   readonly after: string
 }
 
-export interface CreditParts {
+interface CreditParts {
   readonly words: readonly CreditPart[]
   readonly music: readonly CreditPart[]
   readonly arranger: CreditPart | null

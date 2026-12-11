@@ -62,7 +62,7 @@ export interface TickSpan {
 }
 
 export const SELECT_FILTERS = ['top', 'bottom', 'voice1', 'voice2'] as const
-export type SelectFilter = (typeof SELECT_FILTERS)[number]
+type SelectFilter = (typeof SELECT_FILTERS)[number]
 
 export const MARK_FILTERS = ['dynamics', 'slurs', 'articulations', 'words', 'pedal'] as const
 export type MarkFilter = (typeof MARK_FILTERS)[number]
@@ -83,7 +83,7 @@ export interface Struck {
 
 export type EditMode = 'replace' | 'insert' | 'chord' | 'pitches'
 export const INSERT_SCOPES = ['voice', 'global'] as const
-export type InsertScope = (typeof INSERT_SCOPES)[number]
+type InsertScope = (typeof INSERT_SCOPES)[number]
 
 export const EDIT_MODES = [
   'replace',
@@ -95,7 +95,7 @@ export const EDIT_MODES = [
 export const nextMode = (mode: EditMode): EditMode =>
   EDIT_MODES[(EDIT_MODES.indexOf(mode) + 1) % EDIT_MODES.length] ?? 'replace'
 
-export interface GrowingLine {
+interface GrowingLine {
   readonly layer: NoteLayer
   readonly from: Tick
   readonly line: Line

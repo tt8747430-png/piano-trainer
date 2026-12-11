@@ -10,7 +10,7 @@ import {
   type PlayedMusic,
 } from '@/features/song-files'
 
-export interface PlayerMusic {
+interface PlayerMusic {
   readonly music: Omit<PlayedMusic, 'names' | 'lead'>
   readonly staves: readonly (string | undefined)[]
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined

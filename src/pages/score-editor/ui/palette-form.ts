@@ -2,7 +2,7 @@ import { createContext, use } from 'react'
 import { modifierCaps, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import { toolCaps, type Tool } from '../model/shortcuts'
 
-export type PaletteForm = 'grid' | 'bar' | 'toolbar'
+type PaletteForm = 'grid' | 'bar' | 'toolbar'
 
 export const PaletteFormContext = createContext<PaletteForm>('grid')
 

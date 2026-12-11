@@ -7,7 +7,7 @@ export const pageTicker =
     return () => clearInterval(timer)
   }
 
-export const workerTicker =
+const workerTicker =
   (ms: number): Ticker =>
   (onTick) => {
     const url = URL.createObjectURL(

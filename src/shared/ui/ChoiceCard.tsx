@@ -4,7 +4,7 @@ import { InfoTip } from './InfoTip'
 import { RadioGroup, RadioGroupItem } from './primitives/radio-group'
 import { settingTip } from './setting-tip'
 
-export interface CardOption<V extends string> {
+interface CardOption<V extends string> {
   readonly value: V
   readonly label: string
   readonly example?: string

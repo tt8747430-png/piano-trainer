@@ -256,7 +256,7 @@ export function addToChord(
   return withNotes(draft, layer, [...notesOf(draft, layer), added])
 }
 
-export interface NotePlace {
+interface NotePlace {
   readonly at: Tick
   readonly key: Midi
 }

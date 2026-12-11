@@ -5,7 +5,7 @@ import { recorderClicks } from '@/shared/lib/schedule'
 import type { RecorderPlan } from './recorder'
 import { takeOf, type Heard } from './take-of'
 
-export const RECALL_PAUSE_S = 6
+const RECALL_PAUSE_S = 6
 
 export interface Recall {
   readonly take: (plan: RecorderPlan) => Played | null
@@ -13,7 +13,7 @@ export interface Recall {
   readonly stop: () => void
 }
 
-export function lastPhrase(heard: readonly Heard[]): Heard[] {
+function lastPhrase(heard: readonly Heard[]): Heard[] {
   const down = new Set<number>()
   let lastUp = -Infinity
   let from = 0

@@ -420,7 +420,7 @@ const animationFrame = (look: () => void) => void requestAnimationFrame(look)
 
 const browserActivated = () => navigator.userActivation?.hasBeenActive ?? true
 
-export interface AudioPage {
+interface AudioPage {
   visible(): boolean
   onShown(shown: () => void): void
   onRerouted(rerouted: () => void): void
@@ -481,10 +481,7 @@ const fetchRecording = (src: string): Promise<ArrayBuffer | null> => {
 
 const onPhone = () => !hasFinePointer()
 
-export async function stretchVoice(
-  context: AudioContext,
-  src: string,
-): Promise<RecordingVoice | null> {
+async function stretchVoice(context: AudioContext, src: string): Promise<RecordingVoice | null> {
   const [{ default: SignalsmithStretch }, bytes] = await Promise.all([
     import('signalsmith-stretch'),
     fetchRecording(src),

@@ -24,7 +24,7 @@ import { MOST_NOTES, SongFileError, titleOf, type ReadSong } from './song-of-mus
 
 const PIANO_NAME = /piano|pno|klav|keyboard|right hand|left hand|фортеп|рояль|пианино|правая|левая/i
 export const MIDI_QUANTIZE = ['auto', '8', '16', '8t'] as const
-export type MidiQuantize = (typeof MIDI_QUANTIZE)[number]
+type MidiQuantize = (typeof MIDI_QUANTIZE)[number]
 
 export interface MidiImportChoice {
   readonly split: Midi

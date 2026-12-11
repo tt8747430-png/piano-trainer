@@ -374,7 +374,7 @@ export const QUARTER_SPELLING: Readonly<
   'three-quarter-flat': { accidental: -1, quarter: -1 },
 }
 
-export const TURKISH_ACCIDENTALS = [
+const TURKISH_ACCIDENTALS = [
   'koma-sharp',
   'bakiye-sharp',
   'kucuk-mucenneb-sharp',
@@ -384,7 +384,7 @@ export const TURKISH_ACCIDENTALS = [
   'kucuk-mucenneb-flat',
   'buyuk-mucenneb-flat',
 ] as const
-export const PERSIAN_ACCIDENTALS = ['sori', 'koron'] as const
+const PERSIAN_ACCIDENTALS = ['sori', 'koron'] as const
 export const MICROTONES = [...TURKISH_ACCIDENTALS, ...PERSIAN_ACCIDENTALS] as const
 export type Microtone = (typeof MICROTONES)[number]
 export const isMicrotone = (value: unknown): value is Microtone =>
@@ -420,7 +420,7 @@ export const MICROTONE_SMUFL: Readonly<Record<Microtone, string>> = {
 }
 
 export const SLASH_KINDS = ['beat', 'rhythm'] as const
-export type SlashKind = (typeof SLASH_KINDS)[number]
+type SlashKind = (typeof SLASH_KINDS)[number]
 
 export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'bracketed'] as const
 export type Notehead = (typeof NOTEHEADS)[number]

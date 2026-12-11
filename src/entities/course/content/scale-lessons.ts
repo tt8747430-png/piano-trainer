@@ -55,9 +55,8 @@ const ID_SIGNS = {
   3: '-triple-sharp',
 }
 
-export const enNote = (spelled: SpelledNote): string =>
-  spelled.letter + EN_SIGNS[spelled.accidental]
-export const ruNote = (spelled: SpelledNote): string =>
+const enNote = (spelled: SpelledNote): string => spelled.letter + EN_SIGNS[spelled.accidental]
+const ruNote = (spelled: SpelledNote): string =>
   RU_LETTERS[spelled.letter] + RU_SIGNS[spelled.accidental]
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
@@ -141,7 +140,7 @@ const notesAt = (
   which: (finger: Finger, i: number) => boolean,
 ): SpelledNote[] => notes.filter((_, i) => which(fingers[i] ?? 1, i))
 
-export function chordsOn(numerals: string, key: Key): string[] {
+function chordsOn(numerals: string, key: Key): string[] {
   return (parseNumerals(numerals) ?? []).map((numeral) =>
     chordSymbol(numeralChord(numeral, key, 'triads')),
   )

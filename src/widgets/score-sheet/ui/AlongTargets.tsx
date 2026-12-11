@@ -3,7 +3,7 @@ import type { FieldBox } from '../model/field-place'
 import { useDragAlong } from './use-drag-along'
 import { ScoreTarget } from './ScoreTarget'
 
-export interface AlongItem {
+interface AlongItem {
   readonly key: string
   readonly from: Tick
   readonly x: number

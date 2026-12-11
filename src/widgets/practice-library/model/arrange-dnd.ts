@@ -1,4 +1,4 @@
-export type ArrangeDragged =
+type ArrangeDragged =
   | { readonly kind: 'place'; readonly place: string }
   | { readonly kind: 'row'; readonly place: string; readonly id: string }
 

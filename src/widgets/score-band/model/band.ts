@@ -22,7 +22,7 @@ export interface BandPlayback {
   readonly keys?: TransportKeys
 }
 
-export interface BandOption {
+interface BandOption {
   readonly value: string
   readonly label: string
   readonly chosen: boolean

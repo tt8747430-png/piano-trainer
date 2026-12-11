@@ -1,6 +1,6 @@
 import { create } from 'zustand'
 
-export type CommentForm =
+type CommentForm =
   | { readonly kind: 'create' }
   | { readonly kind: 'edit'; readonly id: string }
   | { readonly kind: 'reply'; readonly id: string }
