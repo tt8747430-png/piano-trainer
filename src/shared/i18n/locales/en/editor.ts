@@ -654,6 +654,8 @@ export const editor = {
   shortenToNext: 'Shorten to next note',
   suppressCourtesy: 'Suppress courtesy accidental',
   suppressPlayback: 'Suppress playback',
+  hideStem: 'Hide stem',
+  hideNotehead: 'Hide notehead',
   repeat: 'Repeat',
   grace: 'Grace note',
   acciaccatura: 'Acciaccatura',

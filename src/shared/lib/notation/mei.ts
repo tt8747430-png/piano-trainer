@@ -800,7 +800,7 @@ class Writer {
         : `<rest xml:id="r-${staff}-${event.tick}" ${dur}/>`
     }
     const marks = event.marks
-    const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offsets?.stem ? ` stem.len="${STEM_LENGTH + marks.offsets.stem}"` : ''}`
+    const stemmed = `${marks?.stem ? ` stem.dir="${marks.stem}"` : stem}${marks?.offsets?.stem ? ` stem.len="${STEM_LENGTH + marks.offsets.stem}"` : ''}${marks?.noStem && marks.slash !== 'beat' ? ' stem.visible="false"' : ''}`
     const artics = (marks?.articulations ?? [])
       .flatMap((artic) =>
         ARTIC[artic]
@@ -859,6 +859,7 @@ class Writer {
         single ? `${dur}${stemmed}${tremolo(marks?.ornament)}` : '',
         marks?.head ? ` ${HEAD_ATTRIBUTE[marks.head]}` : '',
         marks?.cue ? 'cue="true"' : '',
+        marks?.noHead ? 'head.visible="false"' : '',
         marks?.slash
           ? `head.shape="slash" loc="4"${marks.slash === 'beat' ? ' stem.visible="false"' : ''}`
           : '',

@@ -1176,6 +1176,8 @@ const FLAG_LABEL = {
   forced: 'forceDuration',
   uncautioned: 'suppressCourtesy',
   mute: 'suppressPlayback',
+  noStem: 'hideStem',
+  noHead: 'hideNotehead',
   featherAccel: 'beams.featherAccel',
   featherRit: 'beams.featherRit',
 } as const
@@ -1208,6 +1210,34 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
       strokeLinecap="round"
       strokeLinejoin="round"
     />
+  ),
+  noStem: (
+    <>
+      <ellipse cx="9" cy="17" rx="2.6" ry="1.9" transform="rotate(-20 9 17)" />
+      <path
+        d="M11.4 15V4M7 5l9 9"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.3"
+        strokeLinecap="round"
+      />
+    </>
+  ),
+  noHead: (
+    <>
+      <ellipse
+        cx="9"
+        cy="17"
+        rx="2.6"
+        ry="1.9"
+        transform="rotate(-20 9 17)"
+        fill="none"
+        stroke="currentColor"
+        strokeWidth="1.2"
+        strokeDasharray="1.5 1.5"
+      />
+      <rect x="10.8" y="4" width="1.2" height="12" />
+    </>
   ),
   mute: (
     <>

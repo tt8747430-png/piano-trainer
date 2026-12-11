@@ -804,13 +804,14 @@ class PartWriter {
                   ? ''
                   : accidentalXml(written.accidental, written.courtesy, written.reminder),
           modification,
-          marks?.slash === 'beat'
+          marks?.slash === 'beat' || marks?.noStem
             ? text('stem', 'none')
             : marks?.stem
               ? text('stem', marks.stem)
               : '',
           marks?.slash ? text('notehead', 'slash') : '',
-          marks?.head && !marks.slash
+          marks?.noHead && !marks.slash ? text('notehead', 'none') : '',
+          marks?.head && !marks.slash && !marks.noHead
             ? tag(
                 'notehead',
                 marks.head === 'bracketed' ? { parentheses: 'yes' } : {},

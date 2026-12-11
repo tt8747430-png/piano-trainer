@@ -457,6 +457,8 @@ export interface NoteMarks {
   readonly slash?: SlashKind
   readonly laissezVibrer?: true
   readonly forced?: true
+  readonly noStem?: true
+  readonly noHead?: true
   readonly uncautioned?: true
   readonly featherAccel?: true
   readonly featherRit?: true

@@ -660,6 +660,8 @@ export const editor: LocaleResources['editor'] = {
   shortenToNext: 'Укоротить до следующей ноты',
   suppressCourtesy: 'Без напоминающего знака',
   suppressPlayback: 'Не воспроизводить',
+  hideStem: 'Скрыть штиль',
+  hideNotehead: 'Скрыть головку',
   repeat: 'Повторить',
   grace: 'Форшлаг',
   acciaccatura: 'Короткий форшлаг',

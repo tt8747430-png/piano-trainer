@@ -1321,3 +1321,11 @@ marks (optional word, no version bump), written into the MEI as the note's type 
 
 A note's colour and Suppress playback go through MusicXML: the colour as the note's `color` (`INK_HEX`, read back
 only for these four), a silent note as `dynamics="0"` (2026-12-11).
+
+### Hide stem, Hide notehead, as Dorico's (built 2026-12-11)
+
+`dorico/score-editing/NOTE_ANATOMY_EDITING.md` §1–2: Properties › Notes › Hide stem and Hide notehead take the
+chosen notes' stem or head off the page; the note still sounds and keeps its rhythm. Note flags `noStem`,
+`noHead` (saved words `nostem`, `nohead`, optional), written as MEI `stem.visible`/`head.visible="false"` and
+MusicXML `<stem>none</stem>`/`<notehead>none</notehead>`, read back the same. A free-ratio tuplet (`5:4`, `11:8`)
+waits with the 128th note: its ticks fall off the grid.

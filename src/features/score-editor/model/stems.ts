@@ -243,6 +243,8 @@ export const NOTE_FLAGS = [
   'forced',
   'uncautioned',
   'mute',
+  'noStem',
+  'noHead',
   'featherAccel',
   'featherRit',
 ] as const

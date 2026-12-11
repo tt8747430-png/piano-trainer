@@ -1071,6 +1071,8 @@ function readNote(
       ? 'bracketed'
       : HEAD_OF.get(textAt(note, 'notehead') ?? '')
   if (head === 'slash' && textAt(note, 'stem') === 'none') marks.slash = 'beat'
+  else if (textAt(note, 'stem') === 'none') marks.noStem = true
+  if (textAt(note, 'notehead') === 'none') marks.noHead = true
   if (/^natural-(sharp|flat)$/.test(textAt(note, 'accidental') ?? '')) marks.natural = true
   else if (head) marks.head = head
   if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true

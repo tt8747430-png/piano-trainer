@@ -80,6 +80,8 @@ const read = (state: EditorState) => {
     cue: flaggedAs('cue')(state),
     forced: flaggedAs('forced')(state),
     mute: flaggedAs('mute')(state),
+    noStem: flaggedAs('noStem')(state),
+    noHead: flaggedAs('noHead')(state),
     uncautioned: flaggedAs('uncautioned')(state),
     laissezVibrer: flaggedAs('laissezVibrer')(state),
     beamSet: beamMarked(state),
@@ -96,7 +98,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
   const [query, setQuery] = useState('')
   const [activeOnly, setActiveOnly] = useState(false)
   const flag = (
-    id: 'cue' | 'forced' | 'mute' | 'uncautioned' | 'laissezVibrer',
+    id: 'cue' | 'forced' | 'mute' | 'noStem' | 'noHead' | 'uncautioned' | 'laissezVibrer',
     group: Group,
     label: string,
   ): Row => ({
@@ -196,6 +198,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         flag('cue', 'notes', t('cueSize')),
         flag('forced', 'notes', t('forceDuration')),
         flag('mute', 'notes', t('suppressPlayback')),
+        flag('noStem', 'notes', t('hideStem')),
+        flag('noHead', 'notes', t('hideNotehead')),
         flag('uncautioned', 'accidentals', t('suppressCourtesy')),
         {
           id: 'beam',
