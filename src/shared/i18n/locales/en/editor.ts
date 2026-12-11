@@ -999,6 +999,7 @@ export const editor = {
     add: 'Add',
   },
   bars: {
+    menu: 'Bars',
     insert: 'Add bar after',
     insertSign: '+ Bar',
     insertBefore: 'Add bar before',

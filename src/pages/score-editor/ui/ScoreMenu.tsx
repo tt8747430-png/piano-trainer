@@ -328,6 +328,13 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('moveMark.up'), act({ type: 'nudge', by: 1 })),
                   item(t('moveMark.down'), act({ type: 'nudge', by: -1 })),
                   item(t('moveMark.reset'), act({ type: 'resetPosition' })),
+                ])}
+                {sub(t('bars.menu'), [
+                  item(
+                    t('bars.newLine'),
+                    act({ type: 'bars', edit: 'newLine' }),
+                    toolKeys('newLine'),
+                  ),
                   item(t('bars.oneLine'), act({ type: 'bars', edit: 'oneLine' })),
                 ])}
               </DropdownMenuGroup>

@@ -1009,6 +1009,7 @@ export const editor: LocaleResources['editor'] = {
     add: 'Добавить',
   },
   bars: {
+    menu: 'Такты',
     insert: 'Добавить такт после',
     insertSign: '+ Такт',
     insertBefore: 'Добавить такт перед',

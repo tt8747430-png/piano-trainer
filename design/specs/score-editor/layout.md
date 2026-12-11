@@ -345,6 +345,6 @@ to MEI (`place="above"` on each verse; Verovio stacks them between the chord sym
 ### Make into one system (built 2026-12-11)
 
 `LAYOUT_ON_SCORE.md` L3.5: Dorico's Make Into System. "Make into one system" (the empty spot's menu with the bar
-items, and Position › on a chosen range) puts a system break before the chosen bars and after them and takes out
+items, and Bars › in a chosen range's menu, beside System break) puts a system break before the chosen bars and after them and takes out
 the breaks between (`intoOneLine`); section starts stay. Move bars to the next or previous system is the line-end
 drag already built.
