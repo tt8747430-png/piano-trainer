@@ -62,10 +62,7 @@ export function Rail({
     all[to]?.focus()
   }
   return (
-    <nav
-      aria-label={label}
-      className="flex w-19 shrink-0 flex-col gap-1 py-3 shadow-[inset_-1px_0_0_var(--color-border)]"
-    >
+    <nav aria-label={label} className="flex w-19 shrink-0 flex-col gap-1 py-3 line-e">
       <div
         ref={list}
         role="tablist"
@@ -129,8 +126,8 @@ const MODE_LABEL = {
 } as const
 
 const PANEL_PLACE = {
-  left: 'shadow-[inset_-1px_0_0_var(--color-border)]',
-  right: 'order-3 shadow-[inset_1px_0_0_var(--color-border)]',
+  left: 'line-e',
+  right: 'order-3 line-s',
   bottom:
     'absolute inset-x-0 bottom-0 left-19 z-30 h-90 bg-card shadow-[0_-1px_0_var(--color-border),var(--elevation-float)]',
   max: 'absolute inset-y-0 right-0 left-19 z-30 bg-card',
@@ -262,7 +259,7 @@ export function RailPanel({
       <header
         onPointerDown={drag}
         className={cn(
-          'flex h-16 shrink-0 items-center gap-2 pr-2 shadow-[inset_0_-1px_0_var(--color-border)]',
+          'flex h-16 shrink-0 items-center gap-2 pr-2 line-b',
           back ? 'pl-2' : 'pl-4',
           floating && 'cursor-grab touch-none active:cursor-grabbing',
         )}

@@ -436,12 +436,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
       aria-label={t('properties.label')}
       className={cn('flex h-full min-h-0 bg-card', stacked && 'flex-col')}
     >
-      <div
-        className={cn(
-          'flex shrink-0 flex-col gap-3 px-4 py-3',
-          !stacked && 'w-50 shadow-[inset_-1px_0_0_var(--color-border)]',
-        )}
-      >
+      <div className={cn('flex shrink-0 flex-col gap-3 px-4 py-3', !stacked && 'w-50 line-e')}>
         <input
           type="search"
           aria-label={t('properties.search')}
@@ -471,10 +466,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
               <section
                 key={group}
                 aria-label={title}
-                className={cn(
-                  'shrink-0 px-4 pb-4',
-                  stacked ? 'w-full' : 'w-100 shadow-[inset_-1px_0_0_var(--color-border)]',
-                )}
+                className={cn('shrink-0 px-4 pb-4', stacked ? 'w-full' : 'w-100 line-e')}
               >
                 <h3 className="-mx-4 mb-1 flex h-9 items-center bg-muted px-4 font-sans text-sm font-semibold text-muted-foreground">
                   {title}

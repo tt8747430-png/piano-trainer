@@ -316,7 +316,7 @@ export function FoldHead({
         className={cn(
           'flex min-h-11 w-[calc(100%+--spacing(8))] -mx-4 items-center justify-between px-4 font-sans text-subhead leading-tight font-semibold text-foreground focus-visible:-outline-offset-3',
           !zone && 'sm:-mx-6 sm:w-[calc(100%+--spacing(12))] sm:px-6',
-          shut ? 'shadow-[inset_0_-1px_0_var(--color-border)]' : 'bg-muted',
+          shut ? 'line-b' : 'bg-muted',
         )}
       >
         {title}

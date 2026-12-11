@@ -2,7 +2,7 @@ import { Ellipsis, Link2, Music } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu, RoundButton, TileMark, type MenuAction } from '@/shared/ui'
 
-const RAISED = 'bg-card elevation-thumb hover:bg-card dark:shadow-[0_0_0_1px_var(--color-border)]'
+const RAISED = 'bg-card elevation-thumb hover:bg-card dark:line-out'
 
 export function SongHead({
   title,

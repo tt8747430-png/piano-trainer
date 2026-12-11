@@ -195,9 +195,7 @@ export const ChordTile = memo(function ChordTile({
           shown === 1 ? 'px-1' : 'px-2',
           lit ? 'bg-primary/35' : 'bg-card',
           'hover:brightness-95',
-          lit || selected
-            ? 'shadow-[0_0_0_2px_var(--color-honey-ring)]'
-            : 'shadow-[0_0_0_1px_var(--color-border)]',
+          lit || selected ? 'shadow-[0_0_0_2px_var(--color-honey-ring)]' : 'line-out',
         )}
       >
         <span className="max-w-full chord-fit truncate pt-[max(0px,calc(12px-0.6em))] leading-tight font-medium text-foreground">

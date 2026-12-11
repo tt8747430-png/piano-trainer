@@ -132,7 +132,7 @@ export function ViewCards({
               laptop ? 'text-subhead/5' : 'text-base/5',
               on
                 ? 'font-semibold shadow-[inset_0_0_0_2px_var(--color-foreground)]'
-                : 'font-medium shadow-[inset_0_0_0_1px_var(--color-border)]',
+                : 'font-medium line-in',
               reason !== undefined && 'cursor-not-allowed opacity-50',
             )}
           >

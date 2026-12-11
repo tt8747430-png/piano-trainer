@@ -42,7 +42,7 @@ export function PlayRow({
     props: mergeProps<'a'>(
       {
         className:
-          'flex min-h-19 w-full items-center gap-3 px-4 py-2 text-start text-foreground no-underline shadow-[inset_0_-1px_0_var(--color-border)] hover:bg-muted/50 focus-visible:-outline-offset-3',
+          'flex min-h-19 w-full items-center gap-3 px-4 py-2 text-start text-foreground no-underline line-b hover:bg-muted/50 focus-visible:-outline-offset-3',
       },
       {
         children: (

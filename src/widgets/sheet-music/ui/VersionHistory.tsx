@@ -92,12 +92,9 @@ export function VersionHistory({
           ) : null}
           <aside
             aria-label={t('history.title')}
-            className={cn(
-              'flex flex-col bg-card',
-              laptop ? 'w-88 shrink-0 shadow-[inset_1px_0_0_var(--color-border)]' : 'flex-1',
-            )}
+            className={cn('flex flex-col bg-card', laptop ? 'w-88 shrink-0 line-s' : 'flex-1')}
           >
-            <h2 className="flex h-16 shrink-0 items-center px-4 font-sans text-lg font-semibold shadow-[inset_0_-1px_0_var(--color-border)]">
+            <h2 className="flex h-16 shrink-0 items-center px-4 font-sans text-lg font-semibold line-b">
               {t('history.title')}
             </h2>
             <div

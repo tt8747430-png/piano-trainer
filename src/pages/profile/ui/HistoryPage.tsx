@@ -56,7 +56,7 @@ function MonthChart() {
         </div>
         <ol
           aria-label={t('profile.history.chart')}
-          className="relative flex h-30 min-w-0 flex-1 items-end gap-0.5 shadow-[inset_0_-1px_0_var(--color-border)]"
+          className="relative flex h-30 min-w-0 flex-1 items-end gap-0.5 line-b"
         >
           <span
             aria-hidden

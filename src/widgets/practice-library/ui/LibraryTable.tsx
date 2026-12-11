@@ -25,8 +25,7 @@ function widths(shares: TableColumns['shares'], width: number) {
 }
 
 const CELL = 'px-3 text-start align-middle'
-const HEAD_CELL =
-  'px-3 pt-[1.625rem] pb-2 text-start align-bottom leading-4 font-semibold shadow-[inset_0_-1px_0_var(--color-border)]'
+const HEAD_CELL = 'px-3 pt-[1.625rem] pb-2 text-start align-bottom leading-4 font-semibold line-b'
 
 function NameCell({ item, still }: { item: LibraryItem; still: boolean }) {
   return useRender({

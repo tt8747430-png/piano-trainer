@@ -232,7 +232,7 @@ function EditorScreen({
                 <div
                   role="toolbar"
                   aria-label={t('editor:editActs')}
-                  className="flex h-14 shrink-0 items-center justify-end gap-2 bg-muted px-6 shadow-[inset_0_-1px_0_var(--color-border)]"
+                  className="flex h-14 shrink-0 items-center justify-end gap-2 bg-muted px-6 line-b"
                 >
                   <EditActs />
                 </div>
@@ -251,7 +251,7 @@ function EditorScreen({
               <div
                 role="toolbar"
                 aria-label={t('editor:statusBar')}
-                className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 shadow-[inset_0_1px_0_var(--color-border)]"
+                className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 line-t"
               >
                 <div className="min-w-0 flex-1">{idle ? <CaretLine shown /> : null}</div>
                 {idle ? <CaretClock /> : null}

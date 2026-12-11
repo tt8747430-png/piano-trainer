@@ -57,13 +57,7 @@ export function VersionsPanel({
         {rows.map((row, place) => {
           const on = row.id === current
           return (
-            <div
-              key={row.id}
-              className={cn(
-                'flex items-center',
-                place > 0 && 'shadow-[inset_0_1px_0_var(--color-border)]',
-              )}
-            >
+            <div key={row.id} className={cn('flex items-center', place > 0 && 'line-t')}>
               <button
                 type="button"
                 role="radio"
@@ -120,11 +114,7 @@ export function VersionsPanel({
         <button
           type="button"
           onClick={onNew}
-          className={cn(
-            rowLook,
-            laptop ? 'min-h-11' : 'min-h-12',
-            'shadow-[inset_0_1px_0_var(--color-border)]',
-          )}
+          className={cn(rowLook, laptop ? 'min-h-11' : 'min-h-12', 'line-t')}
         >
           <Slot>
             <Plus className="size-4" />

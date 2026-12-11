@@ -111,7 +111,7 @@ export function PhoneTransport({
     <div
       role="toolbar"
       aria-label={t('transport')}
-      className="flex h-11.5 shrink-0 items-center rounded-pill px-px shadow-[inset_0_0_0_1px_var(--color-border)]"
+      className="flex h-11.5 shrink-0 items-center rounded-pill px-px line-in"
     >
       <PhoneBandButton label={t('goToStart')} disabled={!canPlay} onClick={onStart}>
         <GoToStartGlyph className="size-5.5" />

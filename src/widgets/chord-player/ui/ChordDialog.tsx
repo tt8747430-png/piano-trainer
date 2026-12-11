@@ -223,7 +223,7 @@ export function ChordDialog({
                     <button
                       type="button"
                       onClick={() => take(each)}
-                      className="h-11 min-w-0 flex-1 rounded-control bg-card text-lg font-medium shadow-[0_0_0_1px_var(--color-border)] transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
+                      className="h-11 min-w-0 flex-1 rounded-control bg-card text-lg font-medium line-out transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
                     >
                       <LeadSymbol text={printedChord(each)} />
                     </button>

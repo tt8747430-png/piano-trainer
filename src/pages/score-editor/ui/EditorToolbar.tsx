@@ -75,7 +75,7 @@ export function EditorToolbar({
     <div
       role="toolbar"
       aria-label={t('palette.groups.notation')}
-      className="flex h-14 min-w-0 shrink-0 items-center gap-2 overflow-x-auto px-6 shadow-[inset_0_-1px_0_var(--color-border)] scrollbar-none"
+      className="flex h-14 min-w-0 shrink-0 items-center gap-2 overflow-x-auto px-6 line-b scrollbar-none"
     >
       {notes ? <NoteInputKeys form="toolbar" /> : null}
       <span className="flex-1" />

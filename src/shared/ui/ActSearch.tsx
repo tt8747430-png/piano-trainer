@@ -65,7 +65,7 @@ export function ActSearch({
       >
         <DialogTitle className="sr-only">{t('actSearch.title')}</DialogTitle>
         <DialogDescription className="sr-only">{t('actSearch.title')}</DialogDescription>
-        <label className="flex h-15 shrink-0 items-center gap-3 px-5 shadow-[inset_0_-1px_0_var(--color-border)]">
+        <label className="flex h-15 shrink-0 items-center gap-3 px-5 line-b">
           <Search aria-hidden className="size-5 shrink-0 text-muted-foreground" />
           <input
             type="search"
@@ -147,7 +147,7 @@ export function ActSearch({
             </p>
           ) : null}
         </div>
-        <div className="flex h-11 shrink-0 items-center gap-4 px-5 text-footnote text-muted-foreground shadow-[inset_0_1px_0_var(--color-border)]">
+        <div className="flex h-11 shrink-0 items-center gap-4 px-5 text-footnote text-muted-foreground line-t">
           <span>{t('actSearch.choose')}</span>
           <span>{t('actSearch.do')}</span>
           <span>{t('actSearch.close')}</span>

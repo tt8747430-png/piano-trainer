@@ -59,7 +59,7 @@ export function WeekCard() {
                 <span className="bg-card px-2">{t('profile.week.empty')}</span>
               </p>
             ) : null}
-            <ol className="relative flex h-(--chart-h) items-end gap-2 shadow-[inset_0_-1px_0_var(--color-border)]">
+            <ol className="relative flex h-(--chart-h) items-end gap-2 line-b">
               <span
                 aria-hidden
                 className="absolute inset-x-0 bottom-[calc(var(--chart-top)/2)] h-px bg-muted"

@@ -1,13 +1,11 @@
 import type { ReactNode } from 'react'
 
 export const POP =
-  'h-11 justify-between rounded-control border-0 bg-card px-3 font-normal shadow-[0_0_0_1px_var(--color-border)] [&_span]:font-normal'
+  'h-11 justify-between rounded-control border-0 bg-card px-3 font-normal line-out [&_span]:font-normal'
 
 export function SheetCard({ children }: { children: ReactNode }) {
   return (
-    <div className="flex flex-col overflow-hidden rounded-card bg-card shadow-[0_0_0_1px_var(--color-border)]">
-      {children}
-    </div>
+    <div className="flex flex-col overflow-hidden rounded-card bg-card line-out">{children}</div>
   )
 }
 

@@ -611,9 +611,9 @@ export function NotationsZone({
       {open ? (
         <aside
           aria-label={t('palette.notations')}
-          className="flex min-h-0 w-80 shrink-0 flex-col bg-card shadow-[inset_1px_0_0_var(--color-border)]"
+          className="flex min-h-0 w-80 shrink-0 flex-col bg-card line-s"
         >
-          <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 shadow-[inset_0_-1px_0_var(--color-border)]">
+          <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 line-b">
             <h2 className="min-w-0 flex-1 truncate font-sans text-subhead font-semibold text-foreground">
               {title}
             </h2>
@@ -650,7 +650,7 @@ export function NotationsZone({
           </fieldset>
         </aside>
       ) : null}
-      <div className="flex min-h-0 w-14 shrink-0 flex-col bg-zone shadow-[inset_1px_0_0_var(--color-border)]">
+      <div className="flex min-h-0 w-14 shrink-0 flex-col bg-zone line-s">
         <div
           role="group"
           aria-label={t('palette.panelsOrPopovers')}

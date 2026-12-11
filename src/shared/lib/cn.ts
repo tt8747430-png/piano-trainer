@@ -24,6 +24,7 @@ export const cn = createCn({
       duration: [{ duration: ['quick', 'move'] }],
       z: [{ z: ['dock', 'bar', 'layer', 'toast'] }],
       leading: [{ leading: ['natural'] }],
+      shadow: ['line-t', 'line-b', 'line-s', 'line-e', 'line-in', 'line-out'],
     },
   },
 })

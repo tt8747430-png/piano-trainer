@@ -430,6 +430,24 @@
 @utility card {
   @apply rounded-card bg-card ring-1 ring-border;
 }
+@utility line-t {
+  @apply shadow-[inset_0_1px_0_var(--color-border)];
+}
+@utility line-b {
+  @apply shadow-[inset_0_-1px_0_var(--color-border)];
+}
+@utility line-s {
+  @apply shadow-[inset_1px_0_0_var(--color-border)];
+}
+@utility line-e {
+  @apply shadow-[inset_-1px_0_0_var(--color-border)];
+}
+@utility line-in {
+  @apply shadow-[inset_0_0_0_1px_var(--color-border)];
+}
+@utility line-out {
+  @apply shadow-[0_0_0_1px_var(--color-border)];
+}
 @utility rows-line {
   :where(& > :not(:last-child)) {
     position: relative;

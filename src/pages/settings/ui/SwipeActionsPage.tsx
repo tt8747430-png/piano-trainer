@@ -86,7 +86,7 @@ function SwipePreview({ kind }: { kind: Kind }) {
       role="img"
       aria-label={t('bars.preview')}
       className={cn(
-        'relative h-16 overflow-hidden rounded-control shadow-[0_0_0_1px_var(--color-border)]',
+        'relative h-16 overflow-hidden rounded-control line-out',
         first ? PAINT[BAR_PAINTS[first]].tile : 'bg-muted',
       )}
     >

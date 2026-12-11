@@ -68,7 +68,7 @@ function ShortcutsCard({
           three ? 'sm:max-w-210' : 'sm:max-w-160',
         )}
       >
-        <header className="flex h-16 shrink-0 items-center pr-2 pl-6 shadow-[inset_0_-1px_0_var(--color-border)]">
+        <header className="flex h-16 shrink-0 items-center pr-2 pl-6 line-b">
           <DialogTitle className="flex-1 font-sans text-lg/5 font-semibold">
             {t('shortcuts.title')}
           </DialogTitle>
