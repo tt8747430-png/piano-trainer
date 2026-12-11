@@ -1,11 +1,8 @@
-import {
-  barAt,
-  chosenNotes,
-  notesOf,
-  selectionSpan,
-  type EditorAction,
-  type EditorState,
-} from '@/features/edit-score'
+import { barAt } from './timeline'
+import { chosenNotes } from './chosen'
+import { notesOf } from './notes'
+import { selectionSpan } from './caret-moves'
+import { type EditorAction, type EditorState } from './state'
 import type { NoteMarks, Tick } from '@/shared/lib/music'
 
 export function markTick(state: EditorState): Tick | null {

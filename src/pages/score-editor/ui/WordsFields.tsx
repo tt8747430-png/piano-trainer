@@ -1,5 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import type { EditorState } from '@/features/edit-score'
+import {
+  type EditorState,
+  dynamicCode,
+  lineEnds,
+  markPlaced,
+  marksForField,
+} from '@/features/edit-score'
 import {
   DYNAMICS,
   parseTypedDynamicLine,
@@ -9,8 +15,6 @@ import {
   type TypedDynamicLine,
 } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { dynamicCode } from '../model/mark-codes'
-import { lineEnds, markPlaced, marksForField } from '../model/mark-place'
 import { useMarkDispatch } from '../model/use-mark-dispatch'
 import { useFieldText } from '../model/use-field-text'
 import { SheetField } from './SheetField'

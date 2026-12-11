@@ -1,4 +1,5 @@
-import { notesOf, type EditorState } from '@/features/edit-score'
+import { notesOf } from './notes'
+import type { EditorState } from './state'
 import {
   EXPRESSION_TEXT,
   JAZZ_MARKS,

@@ -40,6 +40,15 @@ import {
   type BarMarkChoice,
   type EditorAction,
   type EditorState,
+  HOLD_CODES,
+  holdsCode,
+  octaveCode,
+  ORNAMENT_CODES,
+  ornamentsCode,
+  techniquesCode,
+  TRILL_CODES,
+  markTick,
+  marksForField,
 } from '@/features/edit-score'
 import { TUPLET_COUNTS } from '@/shared/lib/notation'
 import { localText, useLocale } from '@/shared/i18n'
@@ -50,16 +59,6 @@ import { useKeyAt } from '../model/use-key-at'
 import { useSignatureFrom } from '../model/use-signature-from'
 import { SheetField } from './SheetField'
 import { tempoAtCaret } from '../model/caret-marks'
-import {
-  HOLD_CODES,
-  holdsCode,
-  octaveCode,
-  ORNAMENT_CODES,
-  ornamentsCode,
-  techniquesCode,
-  TRILL_CODES,
-} from '../model/mark-codes'
-import { markTick, marksForField } from '../model/mark-place'
 import { useMarkDispatch } from '../model/use-mark-dispatch'
 
 type Typed = {

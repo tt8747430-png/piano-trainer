@@ -6,9 +6,9 @@ import {
   singsHere,
   sungFrom,
   type EditorState,
+  markTick,
 } from '@/features/edit-score'
 import type { SheetField } from '@/widgets/score-view'
-import { markTick } from './mark-place'
 
 type FieldReason =
   | 'chordsHidden'

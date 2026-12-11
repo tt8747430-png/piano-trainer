@@ -1,6 +1,5 @@
-import type { EditorAction } from '@/features/edit-score'
+import { type EditorAction, markPlaced } from '@/features/edit-score'
 import { useScoreEditorContext } from './editor-context'
-import { markPlaced } from './mark-place'
 
 export function useMarkDispatch() {
   const { actions, store } = useScoreEditorContext()
