@@ -1,5 +1,5 @@
 import { Minus, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { cn } from '@/shared/lib'
 import { Input } from './primitives/input'
 
@@ -31,6 +31,7 @@ export function Stepper({
   increase: string
 }) {
   const [draft, setDraft] = useState<string | null>(null)
+  const said = useId()
   const commit = () => {
     if (draft === null) return
     const read = Number.parseInt(draft, 10)
@@ -62,23 +63,28 @@ export function Stepper({
     >
       {button(-1)}
       {typed ? (
-        <Input
-          inputMode="numeric"
-          enterKeyHint="done"
-          disabled={disabled}
-          aria-label={label}
-          aria-valuetext={format(value)}
-          value={draft ?? String(value)}
-          onChange={(event) => setDraft(event.target.value.replace(/\D/g, '').slice(0, 4))}
-          onBlur={commit}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter') {
-              event.preventDefault()
-              commit()
-            }
-          }}
-          className="h-11 w-16 rounded-none border-0 bg-transparent px-0 text-center text-subhead font-semibold tabular-nums shadow-none"
-        />
+        <>
+          <Input
+            inputMode="numeric"
+            enterKeyHint="done"
+            disabled={disabled}
+            aria-label={label}
+            aria-describedby={said}
+            value={draft ?? String(value)}
+            onChange={(event) => setDraft(event.target.value.replace(/\D/g, '').slice(0, 4))}
+            onBlur={commit}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter') {
+                event.preventDefault()
+                commit()
+              }
+            }}
+            className="h-11 w-16 rounded-none border-0 bg-transparent px-0 text-center text-subhead font-semibold tabular-nums shadow-none"
+          />
+          <span id={said} hidden>
+            {format(value)}
+          </span>
+        </>
       ) : (
         <output
           aria-live="polite"
