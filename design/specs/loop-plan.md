@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: editor both-size walk and code cleanup (queue waits on the owner)
-- Reached: full test (load timeouts pass alone) and build pass; lint 0; courtesy accid MEI fixed
+- Reached: e2e 24/24 (was 16 failing): 4 a11y fixes, tests read today's places; lint 0; full test and build pass
 
 ## The owner's asks, verbatim (open)
 
