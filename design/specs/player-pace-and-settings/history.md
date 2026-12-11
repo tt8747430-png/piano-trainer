@@ -480,3 +480,6 @@ Research items that conflict with a ruling, with the ruling quoted.
 From r63 `research-takeaways.md` (removed; `git show f7e9ef0b9:.scratch/r63/plan/research-takeaways.md`):
 
 - Tiny Instrument 13 (falling notes, strictness): ruled out in r61.
+
+Espressivo, Rubato, Balance and Final gap now restart the playing pass when changed, as Swing and the metronome do
+(they were missing from the transport's effect, so a change waited for the next Play). 2026-12-11.
