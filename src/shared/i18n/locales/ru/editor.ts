@@ -701,6 +701,7 @@ export const editor: LocaleResources['editor'] = {
   dashedSlur: 'Пунктирная лига',
   dashedTie: 'Пунктирная связующая лига',
   niente: 'Кружок niente',
+  dynamicEditorial: 'Редакторская динамика',
   tupletNoNumber: 'Скрыть цифру триоли',
   tupletNoBracket: 'Скрыть скобку триоли',
   hairpinWords: 'Постепенная динамика словами',

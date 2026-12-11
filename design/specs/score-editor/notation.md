@@ -1485,3 +1485,10 @@ writes "poco a poco cresc.". Saved `hpwords`, `hppoco`. MusicXML still writes th
 `ENGINE_FROM_BINARY.md` §5 Tuplets: Hide ratio, Hide bracket per tuplet. Properties › Beams › Hide tuplet number and
 Hide tuplet bracket, on the tuplet's first note (saved `tupnonum`, `tupnobr`), override Layout's tuplet settings for
 that tuplet alone (MEI `num.visible`, `bracket.visible`).
+
+### Editorial dynamic (built 2026-12-11)
+
+`ENGINE_FROM_BINARY.md` §5 Dynamics, the editorial form: Properties › Common › Editorial dynamic prints the dynamic in
+round brackets, "(mf)" (saved `dyned`). A dynamic's free prefix or suffix ("mf dolce") is a text mark, now placeable
+below the staff. Parenthesised chord symbols wait: a chord is stored as its symbol, which playback reads, so the
+brackets need a field on the saved chart (the owner's word on saved data).

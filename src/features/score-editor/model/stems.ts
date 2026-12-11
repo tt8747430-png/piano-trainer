@@ -257,6 +257,7 @@ export const NOTE_FLAGS = [
   'tempoApprox',
   'hairpinWords',
   'tupletNoNumber',
+  'dynamicEditorial',
   'tupletNoBracket',
   'pocoAPoco',
   'tempoTextOnly',

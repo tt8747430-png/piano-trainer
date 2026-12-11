@@ -1042,7 +1042,7 @@ class Writer {
     }
     if (marks.dynamic)
       controls.push(
-        `<dynam ${own('dynamic')} staff="${n}" ${ref} place="below">${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}</dynam>`,
+        `<dynam ${own('dynamic')} staff="${n}" ${ref} place="below">${marks.dynamicEditorial ? '(' : ''}${qualifiedDynamic(marks.dynamic, marks.dynamicQualifier)}${marks.dynamicEditorial ? ')' : ''}</dynam>`,
       )
     const glyph = marks.expression && expressionGlyph(marks.expression)
     if (glyph)

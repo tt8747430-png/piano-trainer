@@ -506,6 +506,7 @@ export interface NoteMarks {
   readonly tempoApprox?: true
   readonly hairpinWords?: true
   readonly tupletNoNumber?: true
+  readonly dynamicEditorial?: true
   readonly tupletNoBracket?: true
   readonly pocoAPoco?: true
   readonly tempoTextOnly?: true

@@ -691,6 +691,7 @@ export const editor = {
   dashedSlur: 'Dashed slur',
   dashedTie: 'Dashed tie',
   niente: 'Niente circle',
+  dynamicEditorial: 'Editorial dynamic',
   tupletNoNumber: 'Hide tuplet number',
   tupletNoBracket: 'Hide tuplet bracket',
   hairpinWords: 'Gradual dynamic as words',

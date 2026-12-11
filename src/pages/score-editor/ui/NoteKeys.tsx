@@ -1228,6 +1228,7 @@ const FLAG_LABEL = {
   tempoApprox: 'tempoApprox',
   hairpinWords: 'hairpinWords',
   tupletNoNumber: 'tupletNoNumber',
+  dynamicEditorial: 'dynamicEditorial',
   tupletNoBracket: 'tupletNoBracket',
   pocoAPoco: 'pocoAPoco',
   tempoTextOnly: 'tempoTextOnly',
@@ -1236,6 +1237,19 @@ const FLAG_LABEL = {
 } as const
 
 const FLAG_ICON: Record<NoteFlag, ReactNode> = {
+  dynamicEditorial: (
+    <text
+      x="12"
+      y="16"
+      textAnchor="middle"
+      fontSize="12"
+      fontStyle="italic"
+      fontWeight="700"
+      fill="currentColor"
+    >
+      (p)
+    </text>
+  ),
   tupletNoNumber: (
     <>
       <path d="M4 10V7h6M14 7h6v3" fill="none" stroke="currentColor" strokeWidth="1.5" />
