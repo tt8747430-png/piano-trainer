@@ -16,6 +16,8 @@ pointer after it is the full text, read when the item in hand needs it. A rule l
 - Every new ask goes verbatim into `design/specs/loop-plan.md` first, queued ahead ("first"); Now kept current; a
   committed item moves to `loop-done.md`. → loop-plan
 - The area the owner last named holds the loop until finished on both sizes. → owner-way, Loops
+- A review loop ("review in loop") works like a build loop and never finishes: review the named area as it stands,
+  verify, fix all, build, walk, commit; then start again from the beginning on the same area, until "stop". → loop-plan
 - The loop plan is the only task list: no separate task tool list beside it. → loop-plan
 - Trust nothing unchecked: a summary, a tick, an agent's report, memory; check code, `git log`, the browser.
   → owner-way, Rules

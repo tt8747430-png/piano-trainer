@@ -23,12 +23,20 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Loop: running
+- Session: d0e5975d-a26f-45df-a379-04abf078aef7
 - Area: `score-editor`
-- Item: owner's ask: /code-review of the editor as it stands (7 reviewers), fix all, refactor; then the rules and the Dorico list
-- Reached: voices 3-4 committed; review running
+- Item: review loop of the score editor, pass 1: fix all findings (6 fixers), then Dorico keys/letters switch, toolbox; then pass 2 from the beginning
+- Reached: pass 1 reviewed; fixers running
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-11, first) "review in loop the same way as implementation until i say stop. even if you
+      thinkg you finihsed this area, you need to start from beginning and focus only on area i said: in this case the
+      music editor."
+  - The review loop: score editor only (`features/score-editor`, `pages/score-editor`, `widgets/score-sheet`, the
+    kernel it uses). A pass = review as it stands (parallel reviewers by part + the spec) → verify each finding →
+    fix all → build → browser walk on both sizes → commit. When a pass ends, the next starts from the beginning.
+    Passes: 1 (running: fixers).
 - [ ] (owner, 2026-12-11, first) "what other features do you have from the dorico: everything must be the same and
       also: Waits for the owner's word. such things in this context of the loop are not correct, you shoulu do it like
       the dorico does. and add to the hook or other parts that when you want to implement a features or something to
@@ -36,6 +44,9 @@ after every compaction, so the plan is read from the file, never from a summary.
       /code-review of the implementation of the editor. fix all the bugs and refactor the code properly without
       backwards compatibility or legacy leftovers or workarounds and fix all"
   - [ ] /code-review of the editor; fix every bug; refactor with no legacy, shims or workarounds.
+    - Owner's answers (2026-12-11): letters in the editor are a switch in its gear, Dorico's letters (A–G, T, S…)
+      by default, the computer-keyboard piano the other choice; arrows, duration digits (1 = 128th … 6 = quarter …
+      9 = breve), `,` rest, `[` `]` accent/staccato become Dorico's. The selection stays sky.
   - [x] Rule: in a loop nothing "waits for the owner's word" on how a feature behaves; it is built as Dorico does it.
   - [x] Hook and rules: before a feature is implemented, look at the referenced apps' example images, then build it.
   - [ ] Answer: which Dorico features are not yet built, then build them all, as Dorico does. The audits'
