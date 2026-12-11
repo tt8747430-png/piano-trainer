@@ -277,8 +277,6 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
           })),
         },
         flag('trillUpper', 'notes', t('trillUpper')),
-        flag('tempoApprox', 'common', t('tempoApprox')),
-        flag('tempoTextOnly', 'common', t('tempoTextOnly')),
         {
           id: 'finalSpeed',
           group: 'notes',
@@ -314,8 +312,6 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         flag('noAccid', 'accidentals', t('hideAccidental')),
         flag('slurDashed', 'ties', t('dashedSlur')),
         flag('tieDashed', 'ties', t('dashedTie')),
-        flag('niente', 'common', t('niente')),
-        flag('dynamicEditorial', 'common', t('dynamicEditorial')),
         {
           id: 'markSize',
           group: 'common',
@@ -329,6 +325,10 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
             act: { type: 'markSize', size },
           })),
         },
+        flag('tempoApprox', 'common', t('tempoApprox')),
+        flag('tempoTextOnly', 'common', t('tempoTextOnly')),
+        flag('dynamicEditorial', 'common', t('dynamicEditorial')),
+        flag('niente', 'common', t('niente')),
         flag('hairpinWords', 'common', t('hairpinWords')),
         flag('pocoAPoco', 'common', t('pocoAPoco')),
         flag('fingerCautionary', 'notes', t('cautionaryFingering')),
