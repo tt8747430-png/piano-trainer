@@ -98,7 +98,11 @@ what the owner sees, then housekeeping, then what waits on the owner.
       focus, the app's rule), Reduce and Map scale (an arranger's, not a learner's). `LAYOUT_ON_SCORE.md`: built Make into one system; present already (bars per line, system breaks, the line-end
       drag as Move bars, spacing, hidden empty staves); frames, page templates and graphic slices are an engraver's. `EDITING_BY_OBJECT.md`: present already (paste articulations, tremolo, dynamic intensity and alignment, pedal
       changes, bar-number changes, every popover's object). Waits: a tempo range (♩ = 120–132), a field on the opening
-      tempo's saved data. Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
+      tempo's saved data. `NOTE_ANATOMY_EDITING.md`: present already (noteheads and brackets, stems forced and hidden, secondary beam
+      breaks, accidental brackets, tie styles, LV, articulation placement). Not drawable: fanned beams (Verovio 6.4
+      ignores `beam@form`, checked from node). `PIANO_TRAINER_VS_DORICO.md` §5 (missing flows M1–M20) checked against the code: each is built now (cross
+      staff, voices, filters, transformations, Go to bar, the rail's Search as the Jump bar, MIDI learn, middle C,
+      page numbers, range warnings, retrospective record). Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
