@@ -18,7 +18,8 @@ import type { SheetField } from '../model/field-place'
 import type { EditPrinted } from '../model/printed'
 import type { SheetLineBars } from '../model/line-music'
 import { HairpinGrip, type Wedge } from './HairpinGrip'
-import { around, reaching, ScoreTarget } from './ScoreTarget'
+import { ScoreTarget } from './ScoreTarget'
+import { around, reaching } from '../model/target-box'
 import { useTouchTarget } from './use-touch-target'
 
 export interface SheetMarks {

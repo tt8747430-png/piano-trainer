@@ -8,7 +8,8 @@ import type { ScoreLayout } from '@/shared/ui/score'
 import { headTargets, signTargets, type EditPrinted, type Printed } from '../model/printed'
 import { useSheetLayerName } from '../model/use-layer-name'
 import { useDragAlong } from './use-drag-along'
-import { around, ScoreTarget } from './ScoreTarget'
+import { ScoreTarget } from './ScoreTarget'
+import { around } from '../model/target-box'
 import { useTouchTarget } from './use-touch-target'
 
 export function PrintedSigns({

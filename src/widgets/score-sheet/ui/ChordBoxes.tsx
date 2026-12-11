@@ -4,7 +4,8 @@ import type { Tick } from '@/shared/lib/music'
 import { chordKey, LABEL_REACH, type LabelShift } from '@/shared/lib/notation'
 import { chordTop } from '../model/chord-top'
 import { nearestPlace } from '../model/nearest'
-import { ScoreTarget, type TargetBox } from './ScoreTarget'
+import { ScoreTarget } from './ScoreTarget'
+import type { TargetBox } from '../model/target-box'
 
 const SLIP = 4
 const SNAP = 6
