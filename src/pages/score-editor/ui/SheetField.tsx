@@ -119,6 +119,7 @@ export function SheetField({
   onKey,
   under = false,
   maxLength,
+  hint,
   beside,
   children,
 }: {
@@ -134,6 +135,7 @@ export function SheetField({
   onKey?: (event: KeyboardEvent<HTMLInputElement>) => boolean
   under?: boolean
   maxLength?: number | undefined
+  hint?: string | undefined
   beside?: ReactNode
   children?: ReactNode
 }) {
@@ -192,7 +194,7 @@ export function SheetField({
           <Input
             ref={opened}
             aria-label={label}
-            placeholder={docked ? label : undefined}
+            placeholder={docked ? label : hint}
             aria-invalid={error !== undefined}
             aria-errormessage={error === undefined ? undefined : errorId}
             title={error}

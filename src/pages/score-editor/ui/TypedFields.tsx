@@ -48,9 +48,10 @@ type Typed = {
     | 'techniques'
   readonly shown: string
   readonly write: (text: string) => boolean
+  readonly hint?: string
 }
 
-function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElement | null }) {
+function TypedField({ anchor, kind, shown, write, hint }: Typed & { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const { view } = useScoreEditorContext()
   const at = useEditorState((state) => `${state.layer} ${state.caret}`)
@@ -65,6 +66,7 @@ function TypedField({ anchor, kind, shown, write }: Typed & { anchor: HTMLElemen
       onText={setText}
       at={at}
       maxLength={40}
+      hint={hint}
       onGo={() => {
         if ((kind !== 'section' && text.trim() === '') || write(text)) close()
       }}
@@ -154,6 +156,7 @@ export function SectionWordsField({ anchor }: { anchor: HTMLElement | null }) {
 const TYPED_INTERVAL = /^(t)?([+-])?([1-9]|1[0-5])$/
 
 export function IntervalField({ anchor }: { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
     const typed = TYPED_INTERVAL.exec(text.trim().toLowerCase().replace(/\s+/g, ''))
@@ -164,7 +167,15 @@ export function IntervalField({ anchor }: { anchor: HTMLElement | null }) {
     actions.dispatch(moved ? { type: 'step', steps } : { type: 'interval', steps })
     return true
   }
-  return <TypedField anchor={anchor} kind="interval" shown="" write={write} />
+  return (
+    <TypedField
+      anchor={anchor}
+      kind="interval"
+      shown=""
+      write={write}
+      hint={t('typedHint.interval')}
+    />
+  )
 }
 
 const TYPED_BARS = /^([+-])(\d{1,3})$/
@@ -176,6 +187,7 @@ const TYPED_BARLINES: Readonly<Record<string, BarMarkChoice>> = {
 }
 
 export function BarsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
     const typed = text.trim().toLowerCase().replace(/\s+/g, '')
@@ -190,7 +202,9 @@ export function BarsField({ anchor }: { anchor: HTMLElement | null }) {
     actions.dispatch({ type: 'barsBy', count: Number(size) * (sign === '-' ? -1 : 1) })
     return true
   }
-  return <TypedField anchor={anchor} kind="bars" shown="" write={write} />
+  return (
+    <TypedField anchor={anchor} kind="bars" shown="" write={write} hint={t('typedHint.bars')} />
+  )
 }
 
 const TYPED_HOLDS: Readonly<Record<string, Articulation>> = {
@@ -206,6 +220,7 @@ const TYPED_HOLDS: Readonly<Record<string, Articulation>> = {
 }
 
 export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
     const articulation =
@@ -219,7 +234,9 @@ export function HoldsField({ anchor }: { anchor: HTMLElement | null }) {
     actions.dispatch({ type: 'mark', mark: { kind: 'articulation', articulation } })
     return true
   }
-  return <TypedField anchor={anchor} kind="holds" shown="" write={write} />
+  return (
+    <TypedField anchor={anchor} kind="holds" shown="" write={write} hint={t('typedHint.holds')} />
+  )
 }
 
 const typedName = (text: string) =>
@@ -240,6 +257,7 @@ const TYPED_CLEFS: Readonly<Record<string, Clef>> = {
 }
 
 export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const { staff, bar, to, current } = useClefAt()
   const write = (text: string) => {
@@ -255,7 +273,9 @@ export function ClefField({ anchor }: { anchor: HTMLElement | null }) {
       })
     return true
   }
-  return <TypedField anchor={anchor} kind="clef" shown="" write={write} />
+  return (
+    <TypedField anchor={anchor} kind="clef" shown="" write={write} hint={t('typedHint.clef')} />
+  )
 }
 
 const TYPED_REPEATS: Readonly<Record<string, BarMarkChoice>> = {
@@ -280,6 +300,7 @@ const TYPED_REPEATS: Readonly<Record<string, BarMarkChoice>> = {
 }
 
 export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
     const choice =
@@ -293,7 +314,15 @@ export function RepeatsField({ anchor }: { anchor: HTMLElement | null }) {
     actions.dispatch({ type: 'barMarks', choice })
     return true
   }
-  return <TypedField anchor={anchor} kind="repeats" shown="" write={write} />
+  return (
+    <TypedField
+      anchor={anchor}
+      kind="repeats"
+      shown=""
+      write={write}
+      hint={t('typedHint.repeats')}
+    />
+  )
 }
 
 const TYPED_ORNAMENTS: Readonly<Record<string, EditorAction>> = {
@@ -324,6 +353,7 @@ const TYPED_ORNAMENTS: Readonly<Record<string, EditorAction>> = {
 }
 
 export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
     const action =
@@ -337,7 +367,15 @@ export function OrnamentsField({ anchor }: { anchor: HTMLElement | null }) {
     actions.dispatch(action)
     return true
   }
-  return <TypedField anchor={anchor} kind="ornaments" shown="" write={write} />
+  return (
+    <TypedField
+      anchor={anchor}
+      kind="ornaments"
+      shown=""
+      write={write}
+      hint={t('typedHint.ornaments')}
+    />
+  )
 }
 
 const techniqueName = (text: string) =>
@@ -367,6 +405,7 @@ const TYPED_TECHNIQUES: Readonly<Record<string, EditorAction>> = {
 }
 
 export function TechniquesField({ anchor }: { anchor: HTMLElement | null }) {
+  const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const write = (text: string) => {
     const action = TYPED_TECHNIQUES[techniqueName(text)]
@@ -374,5 +413,13 @@ export function TechniquesField({ anchor }: { anchor: HTMLElement | null }) {
     actions.dispatch(action)
     return true
   }
-  return <TypedField anchor={anchor} kind="techniques" shown="" write={write} />
+  return (
+    <TypedField
+      anchor={anchor}
+      kind="techniques"
+      shown=""
+      write={write}
+      hint={t('typedHint.techniques')}
+    />
+  )
 }

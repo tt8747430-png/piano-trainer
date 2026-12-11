@@ -169,6 +169,15 @@ export const editor = {
       rh: 'Lyrics are attached to the upper staff. Select a note on that staff.',
     },
   },
+  typedHint: {
+    interval: '3, -6, t2',
+    bars: '+4, -2, ||',
+    holds: 'fermata, //',
+    clef: 'treble, bass',
+    repeats: '1, D.C., %',
+    ornaments: 'tr, arp, gliss',
+    techniques: 'ped, *, legato',
+  },
   typed: {
     techniques: 'Type a technique or pedal',
     ornaments: 'Type an ornament',

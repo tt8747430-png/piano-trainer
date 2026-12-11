@@ -171,6 +171,15 @@ export const editor: LocaleResources['editor'] = {
       rh: 'Текст привязан к верхнему нотоносцу. Выделите ноту на нём.',
     },
   },
+  typedHint: {
+    interval: '3, -6, t2',
+    bars: '+4, -2, ||',
+    holds: 'fermata, //',
+    clef: 'treble, bass',
+    repeats: '1, D.C., %',
+    ornaments: 'tr, arp, gliss',
+    techniques: 'ped, *, legato',
+  },
   typed: {
     techniques: 'Введите приём или педаль',
     ornaments: 'Введите украшение',

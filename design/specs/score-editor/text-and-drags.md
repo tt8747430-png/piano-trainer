@@ -447,3 +447,5 @@ was written, and saved as the word `systext` on the note's marks (an optional wo
 A field docked at the foot on a phone shows its name as its placeholder ("Type a clef", "Add or remove bars, or a
 barline"), so the learner who tapped its key sees what it takes; the small fields beside the caret on a laptop keep
 no placeholder (2026-12-11).
+On a laptop the typed fields show an example of what they take instead ("3, -6, t2", "+4, -2, ||", "fermata, //",
+"treble, bass", "1, D.C., %", "tr, arp, gliss", "ped, *, legato").
