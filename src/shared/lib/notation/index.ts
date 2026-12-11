@@ -55,6 +55,8 @@ export {
   beamGroupAt,
   beamPlan,
   NOTATION_STYLE,
+  LYRICS_PLACES,
+  type LyricsPlace,
   TUPLET_BRACKETS,
   TUPLET_NUMBERS,
   type BeamGrouping,

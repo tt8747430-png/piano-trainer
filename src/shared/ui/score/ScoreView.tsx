@@ -80,8 +80,16 @@ export function ScoreView({
   const textStyle = useContext(PageTextStyle)
   const ranges = useContext(NoteRangesShown)
   const hiddenShown = useContext(HiddenMarksShown)
-  const { beams, beamRests, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones } =
-    useContext(NotationStyleShown)
+  const {
+    beams,
+    beamRests,
+    tupletNumber,
+    tupletBracket,
+    accidentals,
+    courtesy,
+    quarterTones,
+    lyricsPlace,
+  } = useContext(NotationStyleShown)
   const text = usePageText()
   const spell = useContext(NoteSpelling)
   const font = useContext(MusicFontShown)
@@ -119,6 +127,7 @@ export function ScoreView({
           accidentals,
           courtesy,
           quarterTones,
+          lyricsPlace,
         },
       },
       stopped.signal,
@@ -152,6 +161,7 @@ export function ScoreView({
     accidentals,
     courtesy,
     quarterTones,
+    lyricsPlace,
     font,
   ])
 

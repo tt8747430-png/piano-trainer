@@ -26,6 +26,8 @@ import {
   type CourtesyRule,
   type QuarterToneSigns,
   NOTATION_STYLE,
+  LYRICS_PLACES,
+  type LyricsPlace,
   STAFF_NAME_FORMS,
   STAFF_NAMING,
   TUPLET_BRACKETS,
@@ -126,6 +128,7 @@ export interface PieceLayout {
   readonly accidentals?: AccidentalRule
   readonly courtesy?: CourtesyRule
   readonly quarterTones?: QuarterToneSigns
+  readonly lyricsPlace?: LyricsPlace
   readonly pageNumbers?: PageNumbers
   readonly chordPrint?: ChordPrint
   readonly chordPlace?: ChordPlace
@@ -162,6 +165,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   accidentals: NOTATION_STYLE.accidentals,
   courtesy: NOTATION_STYLE.courtesy,
   quarterTones: NOTATION_STYLE.quarterTones,
+  lyricsPlace: NOTATION_STYLE.lyricsPlace,
   pageNumbers: 'fromSecond',
   chordPrint: CHORD_PRINT,
   chordPlace: 'above',
@@ -238,6 +242,7 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   keep('accidentals', oneOf(ACCIDENTAL_RULES, saved.accidentals))
   keep('courtesy', oneOf(COURTESY_RULES, saved.courtesy))
   keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
+  keep('lyricsPlace', oneOf(LYRICS_PLACES, saved.lyricsPlace))
   keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
   keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
   keep('tempoLook', oneOf(TEMPO_LOOKS, saved.tempoLook))
@@ -308,9 +313,26 @@ export const staffScale = (layout: PieceLayout | undefined): number =>
   (layout?.staffSize ?? STAFF_MM.standard) / STAFF_MM.standard
 
 export const notationStyleOf = (layout: PieceLayout | undefined): NotationStyle => {
-  const { beams, beamRests, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones } =
-    fullLayout(layout)
-  return { beams, beamRests, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones }
+  const {
+    beams,
+    beamRests,
+    tupletNumber,
+    tupletBracket,
+    accidentals,
+    courtesy,
+    quarterTones,
+    lyricsPlace,
+  } = fullLayout(layout)
+  return {
+    beams,
+    beamRests,
+    tupletNumber,
+    tupletBracket,
+    accidentals,
+    courtesy,
+    quarterTones,
+    lyricsPlace,
+  }
 }
 
 export const chordsBetween = (layout: PieceLayout | undefined, chordsShown: boolean): boolean =>

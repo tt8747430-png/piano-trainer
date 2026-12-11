@@ -334,3 +334,10 @@ symbol on the middle of the gap (`staffGapMiddle`), widens the gap by 4 spaces w
 (`staffGapOf`), and moves their targets, chosen frame, guides and typed field there too (`ChordsBetween` context,
 on the editor, the Player and print). Saved as `chordPlace`, read with its default when missing. A dynamic in
 the same bar shares the gap; dragging the chord row still shifts them all.
+
+### Lyrics above the staff (built 2026-12-11)
+
+`CONTEXT_MENUS_AND_INSPECTOR.md` §1.1, Lyrics › Placement: Layout › Lyrics › Place, Below the staff (the default)
+or Above the staff, for every verse of the song. Saved as the layout's `lyricsPlace`, carried in `NotationStyle`
+to MEI (`place="above"` on each verse; Verovio stacks them between the chord symbols and the staff) and MusicXML
+(`placement="above"`). Dorico sets it per line; one setting for the song keeps the style a plain value.

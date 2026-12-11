@@ -947,7 +947,7 @@ class Writer {
         this.numbered.add(verse)
         const label =
           first && (verse > 0 || lyrics.length > 1) ? `<label>${verse + 1}.</label>` : ''
-        return `<verse xml:id="v-${at}-${verse}" n="${verse + 1}" type="verse-${verse + 1}">${label}<syl${attrs}>${escape(syllable.text)}</syl></verse>`
+        return `<verse xml:id="v-${at}-${verse}" n="${verse + 1}" type="verse-${verse + 1}"${this.options.style?.lyricsPlace === 'above' ? ' place="above"' : ''}>${label}<syl${attrs}>${escape(syllable.text)}</syl></verse>`
       })
       .join('')
   }

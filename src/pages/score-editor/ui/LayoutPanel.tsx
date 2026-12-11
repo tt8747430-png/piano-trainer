@@ -45,6 +45,7 @@ import {
   STAFF_NAME_FORMS,
   TUPLET_BRACKETS,
   TUPLET_NUMBERS,
+  LYRICS_PLACES,
 } from '@/shared/lib/notation'
 import {
   CheckedRows,
@@ -77,6 +78,7 @@ type Group =
   | 'accidentals'
   | 'measureNumbers'
   | 'chords'
+  | 'lyrics'
   | 'text'
   | 'font'
 
@@ -647,6 +649,24 @@ export function LayoutPanel() {
             {printRow('minor', MINORS, 1)}
             {printRow('diminished', DIMINISHEDS, 2)}
           </>,
+        )}
+        {fold(
+          'lyrics',
+          t(`layout.lyricsPlaceChoices.${layout.lyricsPlace}`),
+          <div className="flex flex-col gap-2">
+            <span aria-hidden className="font-semibold">
+              {t('layout.lyricsPlace')}
+            </span>
+            <Segmented
+              label={t('layout.lyricsPlace')}
+              value={layout.lyricsPlace}
+              options={LYRICS_PLACES.map((each) => ({
+                value: each,
+                label: t(`layout.lyricsPlaceChoices.${each}`),
+              }))}
+              onChange={(lyricsPlace) => set({ lyricsPlace })}
+            />
+          </div>,
         )}
         {fold(
           'text',

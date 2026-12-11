@@ -1081,7 +1081,10 @@ class PartWriter {
           : 'single'
       return tag(
         'lyric',
-        { number: verse + 1 },
+        {
+          number: verse + 1,
+          ...(this.options.style?.lyricsPlace === 'above' ? { placement: 'above' } : {}),
+        },
         text('syllabic', syllabic),
         text('text', syllable.text),
         syllable.held > 0 ? tag('extend', { type: 'start' }) : '',

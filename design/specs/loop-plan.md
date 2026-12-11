@@ -89,7 +89,7 @@ what the owner sees, then housekeeping, then what waits on the owner.
       tempo range (rare for a learner, a second tempo on the mark), centred beam (Verovio centres a cross-staff
       beam itself), a dynamic's free words (a text mark below covers them). Waits: parenthesised chord symbols
       (a field on the saved chart). From the context menu, drag, text and algorithm audit
-      (2026-12-11), next in order: lyrics placed above the staff, a whole verse typed or pasted at once (Edit
+      (2026-12-11), lyrics above the staff built; next in order: a whole verse typed or pasted at once (Edit
       line of lyrics), multi-line text (Return a new line), underline/strikethrough/super/subscript text, chord
       generation every bar, show all handles, crosshairs while dragging, polychords and modal chord symbols.
       Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).

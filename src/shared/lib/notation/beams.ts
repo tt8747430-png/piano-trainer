@@ -24,6 +24,9 @@ export type TupletNumber = (typeof TUPLET_NUMBERS)[number]
 export const TUPLET_BRACKETS = ['auto', 'always', 'never'] as const
 export type TupletBracket = (typeof TUPLET_BRACKETS)[number]
 
+export const LYRICS_PLACES = ['below', 'above'] as const
+export type LyricsPlace = (typeof LYRICS_PLACES)[number]
+
 export interface NotationStyle {
   readonly beams: BeamGrouping
   readonly beamRests: BeamRests
@@ -32,6 +35,7 @@ export interface NotationStyle {
   readonly accidentals: AccidentalRule
   readonly courtesy: CourtesyRule
   readonly quarterTones: QuarterToneSigns
+  readonly lyricsPlace: LyricsPlace
 }
 
 export const NOTATION_STYLE: NotationStyle = {
@@ -42,6 +46,7 @@ export const NOTATION_STYLE: NotationStyle = {
   accidentals: 'common',
   courtesy: 'show',
   quarterTones: 'stein',
+  lyricsPlace: 'below',
 }
 
 interface BeamPlan {
