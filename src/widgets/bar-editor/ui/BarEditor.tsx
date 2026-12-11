@@ -127,7 +127,11 @@ export function BarEditor({
     <div data-setting={`bars.${surface}`} className="flex flex-col gap-4">
       <DndContext {...sortable.dnd} modifiers={[restrictToVerticalAxis]}>
         <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
-          <ul aria-label={label} data-slot="settings-card" className="card overflow-hidden">
+          <ul
+            aria-label={label}
+            data-slot="settings-card"
+            className="card overflow-hidden has-focus-visible:overflow-visible"
+          >
             {sortable.items.map((act) => (
               <OnRow
                 key={act}
@@ -156,7 +160,7 @@ export function BarEditor({
           <ul
             aria-label={t('bars.available')}
             data-slot="settings-card"
-            className="card overflow-hidden"
+            className="card overflow-hidden has-focus-visible:overflow-visible"
           >
             {available.map((act) => (
               <li

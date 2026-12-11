@@ -23,7 +23,7 @@ export function GuideSection({
           aria-expanded={open}
           aria-controls={body}
           onClick={onToggle}
-          className="flex min-h-14 w-full items-center gap-2.5 px-4 py-2 text-start transition-colors hover:bg-foreground/[0.04]"
+          className="flex min-h-14 w-full items-center gap-2.5 px-4 py-2 text-start transition-colors hover:bg-foreground/[0.04] focus-visible:-outline-offset-3"
         >
           <span className="flex-1 text-balance">{t(`howToUse.${part.id}.title`)}</span>
           <ChevronDown
