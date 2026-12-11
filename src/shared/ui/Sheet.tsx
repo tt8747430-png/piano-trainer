@@ -43,7 +43,7 @@ const LAPTOP_CARD = [
   'data-[swipe-axis=x]:data-[swipe-direction=right]:shadow-[0_0_0_1px_var(--color-hairline),var(--elevation-2)]',
   'data-[swipe-axis=x]:data-[swipe-direction=right]:[--bleed:0px]',
   'data-[swipe-axis=x]:data-[swipe-direction=right]:[--closed-transform:translate3d(0,-0.5rem,0)]',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:duration-200',
+  'data-[swipe-axis=x]:data-[swipe-direction=right]:duration-quick',
   'data-[swipe-axis=x]:data-[swipe-direction=right]:data-starting-style:opacity-0',
   'data-[swipe-axis=x]:data-[swipe-direction=right]:data-ending-style:opacity-0',
   'data-[swipe-axis=x]:data-[swipe-direction=right]:[&>[data-slot=drawer-swipe-handle]]:hidden',

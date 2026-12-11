@@ -30,7 +30,7 @@ export function PhonePage({
               aria-label={t('back')}
               title={t('back')}
               onClick={onBack}
-              className="grid size-11 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
+              className="grid size-11 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
             >
               <ChevronLeft aria-hidden className="size-6" strokeWidth={2} />
             </button>

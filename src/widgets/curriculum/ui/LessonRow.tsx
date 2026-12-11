@@ -80,7 +80,7 @@ export function LessonRow({
     props: {
       'aria-current': current ? 'step' : undefined,
       className:
-        'group relative flex min-h-17 items-center gap-4 pr-2 transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3',
+        'group relative flex min-h-17 items-center gap-4 pr-2 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3',
       children: face,
     },
   })

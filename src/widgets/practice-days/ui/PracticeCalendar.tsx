@@ -7,7 +7,7 @@ import { cn, formatLocale } from '@/shared/lib'
 import { useToday } from '../model/use-today'
 
 const ARROW =
-  'grid size-11 place-items-center rounded-pill text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted disabled:text-muted-foreground/50 disabled:hover:bg-transparent'
+  'grid size-11 place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted disabled:text-muted-foreground/50 disabled:hover:bg-transparent'
 
 export function PracticeCalendar({ title }: { title: string }) {
   const { t } = useTranslation('learn')

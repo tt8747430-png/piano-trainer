@@ -3,7 +3,7 @@ import { RadioGroup } from '@base-ui/react/radio-group'
 import { cn } from '@/shared/lib'
 
 const SCREEN_RING =
-  'ring-1 ring-border transition-shadow duration-200 ease-out group-data-checked/screen:ring-[2.5px] group-data-checked/screen:ring-foreground'
+  'ring-1 ring-border transition-shadow duration-quick ease-out group-data-checked/screen:ring-[2.5px] group-data-checked/screen:ring-foreground'
 
 const SCREEN = {
   system: 'bg-linear-135 from-(--p-paper) from-50% to-(--p-dusk-950) to-50%',

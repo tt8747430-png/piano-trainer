@@ -70,7 +70,7 @@ export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale
                             setQuery('')
                             action.onSelect()
                           }}
-                          className="flex min-h-13 w-full items-center gap-3 px-4 py-1 text-left text-base transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
+                          className="flex min-h-13 w-full items-center gap-3 px-4 py-1 text-left text-base transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
                         >
                           {action.icon ? <KindTile icon={action.icon} /> : null}
                           <span className="min-w-0 flex-1">{action.label}</span>

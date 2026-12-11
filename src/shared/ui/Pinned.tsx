@@ -14,7 +14,7 @@ export function Pinned({
     <div
       data-slot="pinned"
       className={cn(
-        'sticky top-screen-bar z-20 -mx-gutter bg-background pt-pinned duration-200 ease-out motion-safe:transition-[top,padding]',
+        'sticky top-screen-bar z-20 -mx-gutter bg-background pt-pinned duration-quick ease-out motion-safe:transition-[top,padding]',
         bleed ? null : 'px-gutter pb-3',
         className,
       )}

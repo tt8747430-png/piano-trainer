@@ -67,7 +67,7 @@ export function ContinueAction() {
       {firstVisit ? (
         <span
           aria-hidden
-          className="flex h-12.5 shrink-0 items-center gap-2 rounded-pill bg-primary pr-5 pl-4 text-base font-bold text-primary-foreground transition-[filter] duration-200 ease-out group-hover:brightness-97 [&_svg]:size-5.5"
+          className="flex h-12.5 shrink-0 items-center gap-2 rounded-pill bg-primary pr-5 pl-4 text-base font-bold text-primary-foreground transition-[filter] duration-quick ease-out group-hover:brightness-97 [&_svg]:size-5.5"
         >
           <Icon className={read ? undefined : 'fill-current'} />
           {t('startTrack')}
@@ -75,7 +75,7 @@ export function ContinueAction() {
       ) : (
         <span
           aria-hidden
-          className="grid size-14 shrink-0 place-items-center rounded-pill bg-foreground text-card transition-[filter] duration-200 ease-out group-hover:brightness-125 [&_svg]:size-5.5"
+          className="grid size-14 shrink-0 place-items-center rounded-pill bg-foreground text-card transition-[filter] duration-quick ease-out group-hover:brightness-125 [&_svg]:size-5.5"
         >
           <Icon className={read ? undefined : 'fill-current'} />
         </span>
@@ -83,7 +83,7 @@ export function ContinueAction() {
     </>
   )
   const className =
-    'group flex items-center gap-4 card p-4 transition-colors duration-150 hover:duration-0 ease-out hover:ring-input'
+    'group flex items-center gap-4 card p-4 transition-colors duration-quick hover:duration-0 ease-out hover:ring-input'
   return (
     <section aria-labelledby={id}>
       {step.kind === 'piece' ? (

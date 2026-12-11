@@ -338,7 +338,7 @@ function Chip({ onClick, children }: { onClick: () => void; children: ReactNode 
     <button
       type="button"
       onClick={onClick}
-      className="h-11 rounded-pill bg-muted px-4 text-subhead transition-colors duration-150 hover:duration-0 ease-out hover:bg-accent"
+      className="h-11 rounded-pill bg-muted px-4 text-subhead transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
     >
       {children}
     </button>

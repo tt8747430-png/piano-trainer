@@ -16,7 +16,7 @@ export function NamesKey({ className }: { className?: string }) {
       aria-pressed={names}
       onClick={() => setPaletteNames(settings, !names)}
       className={cn(
-        'grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3 aria-pressed:bg-chosen aria-pressed:text-bar-on motion-reduce:transition-none',
+        'grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3 aria-pressed:bg-chosen aria-pressed:text-bar-on motion-reduce:transition-none',
         className,
       )}
     >

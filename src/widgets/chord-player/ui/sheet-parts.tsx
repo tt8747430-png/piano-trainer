@@ -42,7 +42,7 @@ export function SheetAct({
     <button
       type="button"
       onClick={onClick}
-      className="flex h-11 min-w-0 flex-auto items-center justify-center gap-2 rounded-control bg-muted px-3 text-subhead font-semibold whitespace-nowrap transition-colors duration-150 hover:duration-0 ease-out hover:brightness-95"
+      className="flex h-11 min-w-0 flex-auto items-center justify-center gap-2 rounded-control bg-muted px-3 text-subhead font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out hover:brightness-95"
     >
       {icon}
       <span className="truncate">{children}</span>

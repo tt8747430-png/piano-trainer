@@ -27,7 +27,7 @@ export function TimeLeft({ seconds, running }: { seconds: number; running: boole
           cx="20"
           cy="20"
           r={RADIUS}
-          className="fill-none stroke-primary transition-[stroke-dashoffset] duration-250 ease-linear"
+          className="fill-none stroke-primary transition-[stroke-dashoffset] duration-move ease-linear"
           strokeWidth="3"
           strokeLinecap="round"
           strokeDasharray={ROUND}

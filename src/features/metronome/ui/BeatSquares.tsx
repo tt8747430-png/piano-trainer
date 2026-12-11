@@ -57,7 +57,7 @@ export function BeatSquares({
                 <span
                   aria-hidden
                   className={cn(
-                    'h-full w-full origin-bottom transition-transform duration-100 ease-out motion-reduce:transition-none',
+                    'h-full w-full origin-bottom transition-transform duration-quick ease-out motion-reduce:transition-none',
                     TALL[level],
                     level === 'normal' ? 'bg-muted-foreground/60' : 'bg-foreground',
                   )}
@@ -80,7 +80,7 @@ export function BeatSquares({
         <p
           aria-hidden={!muted}
           className={cn(
-            'pointer-events-none absolute top-1/2 left-1/2 flex h-9 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-pill bg-card px-3.5 text-sm font-semibold whitespace-nowrap text-foreground shadow-(--elevation-2) transition-opacity duration-150 ease-out',
+            'pointer-events-none absolute top-1/2 left-1/2 flex h-9 -translate-x-1/2 -translate-y-1/2 items-center gap-1.5 rounded-pill bg-card px-3.5 text-sm font-semibold whitespace-nowrap text-foreground shadow-(--elevation-2) transition-opacity duration-quick ease-out',
             !muted && 'opacity-0',
           )}
         >
@@ -94,7 +94,7 @@ export function BeatSquares({
       <p
         aria-hidden={!muted}
         className={cn(
-          'flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-opacity duration-150 ease-out',
+          'flex items-center gap-1.5 text-sm font-medium text-muted-foreground transition-opacity duration-quick ease-out',
           !muted && 'opacity-0',
         )}
       >
@@ -125,7 +125,7 @@ export function BeatSquares({
               title={t('metronome.levels.tap')}
               onClick={() => onTap(beat)}
               className={cn(
-                'relative flex aspect-square w-full items-end overflow-hidden rounded-control border border-input bg-muted transition-colors duration-75 ease-out',
+                'relative flex aspect-square w-full items-end overflow-hidden rounded-control border border-input bg-muted transition-colors duration-quick ease-out',
                 beat === 0 && 'rounded-card',
                 beat === sounding && 'border-2 border-primary',
               )}
@@ -133,7 +133,7 @@ export function BeatSquares({
               <span
                 aria-hidden
                 className={cn(
-                  'h-full w-full origin-bottom transition-transform duration-100 ease-out motion-reduce:transition-none',
+                  'h-full w-full origin-bottom transition-transform duration-quick ease-out motion-reduce:transition-none',
                   FILL[level],
                   beat === sounding && !muted ? 'bg-primary' : 'bg-primary/40',
                 )}

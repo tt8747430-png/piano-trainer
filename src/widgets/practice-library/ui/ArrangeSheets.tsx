@@ -77,7 +77,7 @@ function MoveSheet({
                   onClose()
                   if (place.id !== current) move(sheet, place)
                 }}
-                className="flex min-h-12 w-full items-center gap-3 px-4 text-left transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
+                className="flex min-h-12 w-full items-center gap-3 px-4 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
               >
                 <Folder aria-hidden className="size-5 shrink-0 text-muted-foreground" />
                 <span className="min-w-0 flex-1">{place.name}</span>

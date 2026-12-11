@@ -62,7 +62,7 @@ export function FloatingHost({ screen, children }: { screen: string; children: R
         data-slot="floating-host"
         data-hidden={hidden || undefined}
         className={cn(
-          'pointer-events-none fixed inset-x-0 bottom-nav-bar z-20 mb-(--floating-gap) aside:bottom-docked flex px-gutter transition-[translate,opacity] duration-200 ease-out print:hidden data-hidden:translate-y-4 data-hidden:opacity-0 motion-reduce:transition-none landscape-phone:pr-gutter-safe lg:left-sidebar lg:mb-8 lg:px-4 lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0',
+          'pointer-events-none fixed inset-x-0 bottom-nav-bar z-20 mb-(--floating-gap) aside:bottom-docked flex px-gutter transition-[translate,opacity] duration-quick ease-out print:hidden data-hidden:translate-y-4 data-hidden:opacity-0 motion-reduce:transition-none landscape-phone:pr-gutter-safe lg:left-sidebar lg:mb-8 lg:px-4 lg:group-data-[sidebar=collapsed]/main:left-sidebar-collapsed lg:group-data-[sidebar=focus]/main:left-0',
           'justify-end',
         )}
       >
@@ -108,7 +108,7 @@ export function FloatingActions({
 }
 
 const PRESS =
-  'transition-[scale,box-shadow,background-color,filter] duration-150 ease-out active:scale-96'
+  'transition-[scale,box-shadow,background-color,filter] duration-quick ease-out active:scale-96'
 const FAB = `size-14 rounded-pill elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS}`
 const FAB_EXTENDED = `h-14 gap-2 rounded-pill px-5 pl-4 elevation-float [&_svg:not([class*=size-])]:size-6 ${PRESS}`
 const MINI_FAB = `size-12 rounded-pill border-border bg-raised elevation-float hover:bg-muted [&_svg:not([class*=size-])]:size-5 ${PRESS}`
@@ -200,7 +200,7 @@ export function SpeedDial({
       {open ? (
         <div
           aria-hidden
-          className="fixed inset-0 -z-10 bg-background/55 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-200"
+          className="fixed inset-0 -z-10 bg-background/55 motion-safe:animate-in motion-safe:fade-in motion-safe:duration-quick"
           onClick={close}
         />
       ) : null}
@@ -228,7 +228,7 @@ export function SpeedDial({
         >
           <Icon
             aria-hidden
-            className="transition-[rotate] duration-200 ease-out"
+            className="transition-[rotate] duration-quick ease-out"
             style={open ? { rotate: main ? '45deg' : '90deg' } : undefined}
           />
         </Button>

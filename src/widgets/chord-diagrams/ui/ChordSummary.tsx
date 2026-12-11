@@ -69,7 +69,7 @@ export function ChordSummary({
                   'flex flex-col items-center focus-visible:-outline-offset-3',
                   follows
                     ? 'gap-2 rounded-control'
-                    : 'gap-2 rounded-card bg-card p-3 lg:w-full shadow-[inset_0_0_0_1px_var(--color-border)] transition-[filter] duration-200 ease-out hover:brightness-[0.97]',
+                    : 'gap-2 rounded-card bg-card p-3 lg:w-full shadow-[inset_0_0_0_1px_var(--color-border)] transition-[filter] duration-quick ease-out hover:brightness-[0.97]',
                 )}
               >
                 {follows ? (

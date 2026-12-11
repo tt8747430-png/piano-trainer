@@ -7,11 +7,11 @@ function Wait({ progress }: { progress: number }) {
     <div data-slot="wait" aria-hidden className="flex h-7 items-center justify-center">
       <div className="relative h-1 w-16 rounded-pill bg-muted">
         <div
-          className="absolute inset-0 origin-left rounded-pill bg-foreground transition-transform duration-200 ease-out motion-reduce:transition-none"
+          className="absolute inset-0 origin-left rounded-pill bg-foreground transition-transform duration-quick ease-out motion-reduce:transition-none"
           style={{ transform: `scaleX(${progress})` }}
         />
         <div
-          className="absolute inset-0 transition-transform duration-200 ease-out motion-reduce:transition-none"
+          className="absolute inset-0 transition-transform duration-quick ease-out motion-reduce:transition-none"
           style={{ transform: `translateX(${progress * 100}%)` }}
         >
           <span className="absolute top-1/2 left-0 size-2.5 -translate-x-1/2 -translate-y-1/2 rounded-pill bg-foreground" />
@@ -37,7 +37,7 @@ export function SungLines({ place, written }: { place: SungPlace; written: Span 
                 key={i}
                 data-sung={sung ? '' : undefined}
                 className={cn(
-                  'transition-colors duration-150 hover:duration-0 ease-out',
+                  'transition-colors duration-quick hover:duration-0 ease-out',
                   sung ? 'text-foreground' : 'text-muted-foreground',
                 )}
               >

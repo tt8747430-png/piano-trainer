@@ -939,7 +939,7 @@ export function ChordPlayer({
                 <button
                   type="button"
                   onClick={() => hand.edit((sheet) => addSection(sheet))}
-                  className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-base font-semibold text-link transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted/60 focus-visible:-outline-offset-3"
+                  className="flex min-h-14 w-full items-center gap-3 px-4 text-left text-base font-semibold text-link transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60 focus-visible:-outline-offset-3"
                 >
                   <span
                     aria-hidden

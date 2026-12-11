@@ -329,6 +329,14 @@
     scroll-padding-top: calc(--spacing(20) + max(--spacing(4), env(safe-area-inset-top)));
   }
 }
+@utility duration-quick {
+  --tw-duration: 150ms;
+  transition-duration: 150ms;
+}
+@utility duration-move {
+  --tw-duration: 250ms;
+  transition-duration: 250ms;
+}
 @utility bar-title {
   animation: bar-title linear both;
   animation-timeline: scroll(root);

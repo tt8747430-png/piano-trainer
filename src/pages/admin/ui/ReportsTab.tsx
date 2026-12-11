@@ -105,7 +105,7 @@ function Act({
       type="button"
       onClick={onClick}
       className={cn(
-        'h-11 rounded-control px-2 text-subhead font-semibold transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted/60',
+        'h-11 rounded-control px-2 text-subhead font-semibold transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60',
         destructive ? 'text-destructive' : 'text-link',
       )}
     >

@@ -88,7 +88,7 @@ export function Listbox({
                 choose(option)
               }}
               className={cn(
-                'flex w-full cursor-default items-center gap-3 text-left transition-colors duration-150 hover:duration-0 ease-out select-none hover:bg-muted aria-disabled:opacity-50 aria-disabled:hover:bg-transparent focus-visible:-outline-offset-3',
+                'flex w-full cursor-default items-center gap-3 text-left transition-colors duration-quick hover:duration-0 ease-out select-none hover:bg-muted aria-disabled:opacity-50 aria-disabled:hover:bg-transparent focus-visible:-outline-offset-3',
                 optionClassName,
               )}
             >

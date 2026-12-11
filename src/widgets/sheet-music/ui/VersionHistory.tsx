@@ -50,7 +50,7 @@ export function VersionHistory({
     <button
       type="button"
       onClick={() => onRestore(chosen)}
-      className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary px-4 text-subhead font-semibold text-primary-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-primary/90"
+      className="h-10 shrink-0 cursor-pointer rounded-pill bg-primary px-4 text-subhead font-semibold text-primary-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-primary/90"
     >
       {t('history.restore')}
     </button>
@@ -115,7 +115,7 @@ export function VersionHistory({
                     aria-selected={on}
                     onClick={() => setChosenAt(moment.at)}
                     className={cn(
-                      'flex w-full cursor-pointer flex-col gap-1.5 border-b border-border px-4 py-3 text-left transition-colors duration-150 hover:duration-0 ease-out',
+                      'flex w-full cursor-pointer flex-col gap-1.5 border-b border-border px-4 py-3 text-left transition-colors duration-quick hover:duration-0 ease-out',
                       on ? 'bg-chosen-honey' : 'hover:bg-muted',
                     )}
                   >

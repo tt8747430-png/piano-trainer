@@ -132,7 +132,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
                 aria-selected={index === active}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => choose(chord)}
-                className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-2.5 text-left transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 aria-selected:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
+                className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-2.5 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-selected:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
               >
                 <span className="font-display text-subhead leading-none font-bold whitespace-nowrap text-foreground">
                   {printedSymbol(symbol)}
@@ -154,7 +154,7 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
           setActive(null)
           setWizard(!wizard)
         }}
-        className="flex h-10 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-sm text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/5 hover:text-foreground aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
+        className="flex h-10 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-sm text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 hover:text-foreground aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
       >
         <WandSparkles aria-hidden className="size-4" />
         {wizard ? t('chord.suggestedBack') : t('chord.build')}

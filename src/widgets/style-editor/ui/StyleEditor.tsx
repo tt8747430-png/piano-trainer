@@ -210,7 +210,7 @@ function PresetStrip({
   const tile =
     'flex w-24 shrink-0 snap-start flex-col items-center gap-1.5 rounded-card p-1 text-sm'
   const face =
-    'grid h-18 w-full place-items-center rounded-card bg-muted ring-offset-2 ring-offset-background transition-shadow duration-200'
+    'grid h-18 w-full place-items-center rounded-card bg-muted ring-offset-2 ring-offset-background transition-shadow duration-quick'
   return (
     <StyleChoice title={t('style.presets')}>
       <ChoiceTiles
@@ -272,7 +272,7 @@ function ColourRow({
             title={t(`style.paints.${paint}`)}
             onClick={() => onChange(paint)}
             className={cn(
-              'grid size-11 place-items-center rounded-pill border border-border transition-shadow duration-200 aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background',
+              'grid size-11 place-items-center rounded-pill border border-border transition-shadow duration-quick aria-pressed:ring-2 aria-pressed:ring-foreground aria-pressed:ring-offset-2 aria-pressed:ring-offset-background',
               swatches[paint],
             )}
           >

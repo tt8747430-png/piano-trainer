@@ -9,7 +9,7 @@ import { useShiftGrab, type OnLabelShift } from './use-shift-grab'
 import { useTouchTarget } from './use-touch-target'
 
 const PART =
-  'relative z-30 cursor-pointer rounded-control transition-colors duration-150 hover:duration-0 ease-out before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--reach) before:min-w-(--reach) before:-translate-1/2 before:content-[""] hover:bg-foreground/5 hover:text-foreground focus-visible:rounded-mark focus-visible:outline-offset-2'
+  'relative z-30 cursor-pointer rounded-control transition-colors duration-quick hover:duration-0 ease-out before:absolute before:top-1/2 before:left-1/2 before:size-full before:min-h-(--reach) before:min-w-(--reach) before:-translate-1/2 before:content-[""] hover:bg-foreground/5 hover:text-foreground focus-visible:rounded-mark focus-visible:outline-offset-2'
 
 export function LineLabels({
   layout,

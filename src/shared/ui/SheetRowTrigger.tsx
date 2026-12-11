@@ -7,7 +7,7 @@ export function SheetRowTrigger({ label, value }: { label: string; value: string
       render={
         <button
           type="button"
-          className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-control px-2 text-left transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
+          className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-control px-2 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
         />
       }
     >

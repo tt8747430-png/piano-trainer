@@ -39,7 +39,7 @@ export function SheetLayoutPicker({
             title={`${t(`sheet.layout.${layout}`)}: ${t(`sheet.layout.describe.${layout}`)}`}
             data-layout={layout}
             className={cn(
-              'grid size-11 place-items-center rounded-pill transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted [&_svg]:size-5',
+              'grid size-11 place-items-center rounded-pill transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted [&_svg]:size-5',
               chosen && 'bg-chosen',
             )}
           >

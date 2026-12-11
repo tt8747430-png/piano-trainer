@@ -478,7 +478,7 @@ export function ExampleView({
         if (!event.currentTarget.contains(event.relatedTarget)) setFocused(false)
       }}
       className={cn(
-        'relative my-5 flex cursor-pointer flex-col gap-3 rounded-card outline-offset-6 transition-[outline-color] duration-200 ease-out',
+        'relative my-5 flex cursor-pointer flex-col gap-3 rounded-card outline-offset-6 transition-[outline-color] duration-quick ease-out',
         working ? 'outline-2 outline-ring' : 'outline-2 outline-transparent hover:outline-border',
       )}
     >

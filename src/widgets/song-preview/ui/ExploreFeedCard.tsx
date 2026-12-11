@@ -41,7 +41,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
         aria-label={t('explore.report', { title: entry.title })}
         title={t('public.report')}
         onClick={() => setReporting(true)}
-        className="grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
+        className="grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
       >
         <MoreHorizontal aria-hidden className="size-5" />
       </button>
@@ -105,7 +105,7 @@ export function ExploreFeedCard({ entry, table = false }: { entry: PublicEntry; 
   return (
     <li className="flex min-w-0 items-center gap-1 pr-1">
       {link(
-        'min-h-20 flex-1 gap-4 py-3 pl-3 transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted/60',
+        'min-h-20 flex-1 gap-4 py-3 pl-3 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60',
         <>
           <PublicCover entry={entry} tile className="w-14 shrink-0 rounded-control" />
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">

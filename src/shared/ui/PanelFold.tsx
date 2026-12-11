@@ -39,7 +39,7 @@ export function PanelFold({
           <span aria-hidden className="grid w-8 shrink-0 place-items-center text-muted-foreground">
             <ChevronDown
               className={cn(
-                'size-4 transition-transform duration-200 ease-out',
+                'size-4 transition-transform duration-quick ease-out',
                 fold.open ? '' : '-rotate-90',
               )}
               strokeWidth={2}

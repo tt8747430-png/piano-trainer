@@ -160,7 +160,7 @@ export function TunerReadout({
           <path key={tick} d={tick} className="stroke-muted-foreground" strokeWidth={1.6} />
         ))}
         <g
-          className="transition-transform duration-100"
+          className="transition-transform duration-quick"
           style={{ transform: `rotate(${(cents / 50) * 60}deg)`, transformOrigin: '160px 170px' }}
         >
           <path

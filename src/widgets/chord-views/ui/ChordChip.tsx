@@ -23,7 +23,7 @@ export function ChordChip({
       data-sounding={sounding ? '' : undefined}
       onClick={onGo}
       className={cn(
-        'pointer-events-auto relative h-[1.3125em] rounded-[0.3125em] px-[0.4375em] text-[0.8125em] leading-none font-bold whitespace-nowrap transition-colors duration-150 hover:duration-0 ease-out before:absolute before:-inset-x-1.5 before:-inset-y-[0.25em]',
+        'pointer-events-auto relative h-[1.3125em] rounded-[0.3125em] px-[0.4375em] text-[0.8125em] leading-none font-bold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out before:absolute before:-inset-x-1.5 before:-inset-y-[0.25em]',
         sounding ? 'bg-foreground text-background' : 'bg-muted hover:bg-hairline',
       )}
     >

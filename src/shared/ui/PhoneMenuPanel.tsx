@@ -28,7 +28,7 @@ export function PhoneMenuRow({
       className={cn(
         'flex min-h-12 w-full shrink-0 cursor-pointer items-center gap-4 text-left',
         inCard
-          ? 'px-4 text-base transition-colors duration-150 hover:duration-0 ease-out hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
+          ? 'px-4 text-base transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
           : 'rounded-thumb px-3 text-[1.0625rem] hover:bg-muted/60',
         destructive ? 'text-destructive' : 'text-foreground',
       )}

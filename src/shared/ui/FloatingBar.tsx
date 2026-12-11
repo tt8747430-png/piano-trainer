@@ -50,13 +50,13 @@ export function FloatingBar({
 }
 
 const BAR_BUTTON =
-  'size-12 shrink-0 rounded-pill transition-[scale,background-color] duration-150 ease-out active:scale-96'
+  'size-12 shrink-0 rounded-pill transition-[scale,background-color] duration-quick ease-out active:scale-96'
 const WITH_NAME =
   'h-[3.125rem] w-auto min-w-0 flex-1 gap-2 bg-muted px-5 text-base font-bold whitespace-nowrap hover:brightness-95 [&_svg:not([class*=size-])]:size-[1.125rem]'
 const WITH_CAPTION =
   'w-auto min-w-12 flex-col gap-0.5 px-2 max-sm:px-1 small-phone:min-w-11 text-xs/[normal] font-semibold [&_svg]:size-5'
 const BAR_PLAY =
-  'order-last size-13 shrink-0 rounded-pill hover:brightness-95 [&_svg:not([class*=size-])]:size-5.5 [&_svg]:fill-current transition-[scale,filter] duration-150 ease-out active:scale-96'
+  'order-last size-13 shrink-0 rounded-pill hover:brightness-95 [&_svg:not([class*=size-])]:size-5.5 [&_svg]:fill-current transition-[scale,filter] duration-quick ease-out active:scale-96'
 const PLAY_NAMED =
   'h-[3.125rem] w-auto min-w-0 flex-1 gap-2 px-5 text-base font-bold whitespace-nowrap [&_svg:not([class*=size-])]:size-[1.125rem]'
 

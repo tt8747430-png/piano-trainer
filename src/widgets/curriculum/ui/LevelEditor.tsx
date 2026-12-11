@@ -52,7 +52,7 @@ function ChapterHead({
           locale={locale}
           placeholder={words('edit.doc.chapterName')}
           onChange={onRename}
-          className="rounded-control px-3 text-xl transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted/60 focus:bg-muted/60"
+          className="rounded-control px-3 text-xl transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60 focus:bg-muted/60"
         />
       </div>
       <ActionMenu

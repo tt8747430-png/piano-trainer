@@ -14,7 +14,7 @@ import { SelectionBar } from './SelectionBar'
 import { FRESH } from './songs-fresh'
 
 const ROW =
-  'card flex min-h-14 min-w-0 items-center gap-3 py-2 pr-3 pl-4 text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted'
+  'card flex min-h-14 min-w-0 items-center gap-3 py-2 pr-3 pl-4 text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted'
 
 export function SongsFound({
   page,

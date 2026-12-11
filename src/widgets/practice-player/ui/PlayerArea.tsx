@@ -5,7 +5,7 @@ import { ChromeShownContext } from '../model/chrome-shown'
 type PlayerAreaName = 'keys' | 'sheet' | 'status' | 'dock' | 'transport'
 
 const ASIDE =
-  'transition-[opacity,translate] duration-200 ease-out data-hidden:translate-y-2 data-hidden:opacity-0 motion-reduce:transition-none'
+  'transition-[opacity,translate] duration-quick ease-out data-hidden:translate-y-2 data-hidden:opacity-0 motion-reduce:transition-none'
 
 export function PlayerArea({
   area,

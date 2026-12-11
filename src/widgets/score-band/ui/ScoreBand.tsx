@@ -112,7 +112,7 @@ function SteppedRow({
         title={name}
         disabled={by < 0 ? value <= min : value >= max}
         onClick={() => onChange(value + by * step)}
-        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
+        className="grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted disabled:cursor-default disabled:opacity-50 disabled:hover:bg-transparent"
       >
         <Icon aria-hidden className="size-5" strokeWidth={2} />
       </button>

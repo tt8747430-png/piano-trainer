@@ -32,7 +32,7 @@ export function ScaleChordGrid({ chords }: { chords: readonly PlacedScaleChord[]
                 aria-pressed={playing}
                 onClick={() => playback.toggle(id, () => chordSounds(keys, { arpeggio: false }))}
                 className={cn(
-                  'card relative flex flex-col items-center gap-2 p-3 transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted/50',
+                  'card relative flex flex-col items-center gap-2 p-3 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/50',
                   playing && 'ring-2 ring-primary',
                 )}
               >

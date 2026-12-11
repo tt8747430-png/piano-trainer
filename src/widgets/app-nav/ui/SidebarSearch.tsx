@@ -19,7 +19,7 @@ export function SidebarSearch({ collapsed, combo }: { collapsed: boolean; combo:
       title={keyHint(label, combo, mac)}
       onClick={() => palette.open()}
       className={cn(
-        'flex h-11 items-center gap-2 rounded-control text-muted-foreground transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3',
+        'flex h-11 items-center gap-2 rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3',
         collapsed ? 'w-11 justify-center self-center' : 'w-full border border-input bg-card px-3',
       )}
     >

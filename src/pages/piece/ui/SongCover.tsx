@@ -22,7 +22,7 @@ export function SongCoverPicker({ piece, className }: { piece: Piece; className?
             {...props}
             aria-label={t('changeCover')}
             title={t('changeCover')}
-            className="block rounded-thumb transition-transform duration-200 ease-out active:scale-[0.98] focus-visible:outline-offset-2 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-thumb"
+            className="block rounded-thumb transition-transform duration-quick ease-out active:scale-[0.98] focus-visible:outline-offset-2 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-thumb"
           >
             <PieceMark entry={piece} />
           </button>

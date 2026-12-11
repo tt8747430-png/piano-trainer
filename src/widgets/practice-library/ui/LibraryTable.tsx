@@ -76,7 +76,7 @@ export function FoldHeadRow({
             <ChevronDown
               aria-hidden
               className={cn(
-                'size-4 text-muted-foreground transition-transform duration-200',
+                'size-4 text-muted-foreground transition-transform duration-quick',
                 shut && '-rotate-90',
               )}
             />

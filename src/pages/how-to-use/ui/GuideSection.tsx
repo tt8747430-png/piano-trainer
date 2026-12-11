@@ -29,7 +29,7 @@ export function GuideSection({
           <ChevronDown
             aria-hidden
             className={cn(
-              'size-5 shrink-0 text-muted-foreground transition-transform duration-200 motion-reduce:transition-none',
+              'size-5 shrink-0 text-muted-foreground transition-transform duration-quick motion-reduce:transition-none',
               open && 'rotate-180',
             )}
           />

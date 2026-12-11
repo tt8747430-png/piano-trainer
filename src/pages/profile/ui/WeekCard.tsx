@@ -43,7 +43,7 @@ export function WeekCard() {
         </span>
       }
     >
-      <div className="relative flex flex-col card px-4 pt-3.5 pb-3 transition-colors duration-150 has-[>a:hover]:duration-0 has-[>a:hover]:bg-muted lg:justify-center">
+      <div className="relative flex flex-col card px-4 pt-3.5 pb-3 transition-colors duration-quick has-[>a:hover]:duration-0 has-[>a:hover]:bg-muted lg:justify-center">
         <div className="relative flex gap-2 [--chart-h:4.5rem] [--chart-top:calc(var(--chart-h)-0.5rem)] lg:[--chart-h:9.375rem] lg:[--chart-top:calc(var(--chart-h)-0.375rem)]">
           <div
             aria-hidden

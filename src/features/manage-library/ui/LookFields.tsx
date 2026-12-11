@@ -14,7 +14,7 @@ import { cn } from '@/shared/lib'
 import { PAINT } from '@/shared/ui'
 
 const CHOICE =
-  'grid size-12 cursor-default place-items-center rounded-control border-2 border-transparent transition-[border-color] duration-200 ease-out data-checked:border-foreground [&_svg]:size-5'
+  'grid size-12 cursor-default place-items-center rounded-control border-2 border-transparent transition-[border-color] duration-quick ease-out data-checked:border-foreground [&_svg]:size-5'
 
 export function LookFields({
   look,

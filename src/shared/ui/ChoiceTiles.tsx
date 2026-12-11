@@ -4,7 +4,7 @@ import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
 const TILE =
-  'min-w-0 cursor-default rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-150 hover:duration-0 select-none hover:not-aria-checked:bg-muted aria-checked:bg-foreground aria-checked:text-background data-disabled:opacity-50'
+  'min-w-0 cursor-default rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 select-none hover:not-aria-checked:bg-muted aria-checked:bg-foreground aria-checked:text-background data-disabled:opacity-50'
 
 export function ChoiceTiles<V extends string | number>({
   label,

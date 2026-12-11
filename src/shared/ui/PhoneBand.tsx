@@ -5,7 +5,7 @@ import { cn, useUp } from '@/shared/lib'
 import { GoToStartGlyph, PlayGlyph } from './Band'
 
 const ROUND =
-  'relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-150 hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50 data-on:text-bar-on'
+  'relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50 data-on:text-bar-on'
 
 export function PhoneBand({ label, children }: { label: string; children: ReactNode }) {
   const { t } = useTranslation('common')

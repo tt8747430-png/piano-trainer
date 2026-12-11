@@ -12,7 +12,7 @@ interface PickerPanel {
 }
 
 const PICKER_TRIGGER =
-  'relative inline-flex h-11 min-w-0 max-w-full items-center gap-2 rounded-control border border-border bg-card px-3 text-base whitespace-nowrap transition-colors duration-150 hover:duration-0 ease-out select-none hover:bg-muted data-popup-open:bg-muted'
+  'relative inline-flex h-11 min-w-0 max-w-full items-center gap-2 rounded-control border border-border bg-card px-3 text-base whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out select-none hover:bg-muted data-popup-open:bg-muted'
 
 export function PickerShell({
   label,

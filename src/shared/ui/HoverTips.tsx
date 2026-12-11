@@ -122,7 +122,7 @@ export function HoverTips() {
       className={
         shown.warm
           ? 'pointer-events-none invisible fixed top-0 left-0 z-50 max-w-xs rounded-tile bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible print:hidden'
-          : 'pointer-events-none invisible fixed top-0 left-0 z-50 max-w-xs rounded-tile bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible data-placed:animate-in data-placed:fade-in-0 data-placed:zoom-in-[0.96] data-placed:duration-120 data-placed:ease-(--ease-out) motion-reduce:animate-none print:hidden'
+          : 'pointer-events-none invisible fixed top-0 left-0 z-50 max-w-xs rounded-tile bg-foreground px-2 py-1 font-sans text-xs/4 font-medium text-background data-placed:visible data-placed:animate-in data-placed:fade-in-0 data-placed:zoom-in-[0.96] data-placed:duration-quick data-placed:ease-(--ease-out) motion-reduce:animate-none print:hidden'
       }
     >
       {shown.text}

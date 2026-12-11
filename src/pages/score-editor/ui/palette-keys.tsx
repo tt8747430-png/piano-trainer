@@ -323,7 +323,7 @@ export function FoldHead({
         <ChevronDown
           aria-hidden
           className={cn(
-            'size-5 text-muted-foreground transition-transform duration-150 ease-out motion-reduce:transition-none',
+            'size-5 text-muted-foreground transition-transform duration-quick ease-out motion-reduce:transition-none',
             shut && '-rotate-90',
           )}
         />

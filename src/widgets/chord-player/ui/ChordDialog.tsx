@@ -223,7 +223,7 @@ export function ChordDialog({
                     <button
                       type="button"
                       onClick={() => take(each)}
-                      className="h-11 min-w-0 flex-1 rounded-control bg-card text-lg font-medium shadow-[0_0_0_1px_var(--color-border)] transition-colors duration-150 hover:duration-0 ease-out hover:bg-muted"
+                      className="h-11 min-w-0 flex-1 rounded-control bg-card text-lg font-medium shadow-[0_0_0_1px_var(--color-border)] transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
                     >
                       <LeadSymbol text={printedChord(each)} />
                     </button>
@@ -237,7 +237,7 @@ export function ChordDialog({
                 onClick={onRemove}
                 aria-label={t('chordPlayer.chord.remove')}
                 title={t('chordPlayer.chord.remove')}
-                className="grid size-11 shrink-0 place-items-center rounded-control bg-destructive/12 text-destructive transition-colors duration-150 hover:duration-0 ease-out hover:bg-destructive/20"
+                className="grid size-11 shrink-0 place-items-center rounded-control bg-destructive/12 text-destructive transition-colors duration-quick hover:duration-0 ease-out hover:bg-destructive/20"
               >
                 <Trash2 aria-hidden className="size-5" />
               </button>
