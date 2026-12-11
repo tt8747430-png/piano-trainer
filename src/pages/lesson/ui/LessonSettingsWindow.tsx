@@ -11,7 +11,7 @@ import { localText, useLocale } from '@/shared/i18n'
 import { shareLink, type SettingsWindowOpen } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { RowButton, RowLink, say, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
-import { useStanding } from '@/widgets/content-editor'
+import { useStanding } from '@/widgets/document'
 import { OwnLessonSettings } from './OwnLessonSettings'
 import { LessonMark } from './LessonMark'
 

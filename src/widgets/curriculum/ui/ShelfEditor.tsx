@@ -9,10 +9,10 @@ import { localText, useLocale, type Locale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { PAINT } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { NewCourseSheet, DraftGate, RowGroups, type RowOrder } from '@/widgets/content-editor'
+import { NewCourseSheet, DraftGate, RowGroups, type RowOrder } from '@/widgets/document'
 
 const AboutDocument = lazy(() =>
-  import('@/widgets/lesson-document').then((module) => ({ default: module.AboutDocument })),
+  import('@/widgets/document').then((module) => ({ default: module.AboutDocument })),
 )
 
 function withShelves(order: CourseOrder, shelves: RowOrder): CourseOrder {

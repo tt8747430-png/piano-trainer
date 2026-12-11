@@ -11,7 +11,7 @@ import { setChords, setScoreView } from '@/features/preferences'
 import { CHORD_RANGES, useSetSearch } from '@/shared/lib'
 import { BackButton, RoundButton, ScreenHeader, KeysIcon } from '@/shared/ui'
 import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/chord-explorer'
-import { StepPanel } from '@/widgets/step-panel'
+import { StepPanel } from '@/widgets/document'
 
 export function ChordsPage() {
   const { t } = useTranslation(['practice', 'player'])

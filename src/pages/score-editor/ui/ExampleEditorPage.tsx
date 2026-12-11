@@ -18,7 +18,7 @@ import {
   type ExampleRefusal,
   type NotesBlock,
 } from '../model/example-music'
-import { DraftGate, NotOpen } from '@/widgets/content-editor'
+import { DraftGate, NotOpen } from '@/widgets/document'
 import { ScoreEditor } from './ScoreEditor'
 
 export function ExampleEditorPage() {

@@ -15,7 +15,7 @@ import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { cn, slug } from '@/shared/lib'
 import { ActionMenu, PAINT, say, sayUndo, ScaleIcon } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { AddRow, DocText, DraftGate, RowGroups, type RowOrder } from '@/widgets/content-editor'
+import { AddRow, DocText, DraftGate, RowGroups, type RowOrder } from '@/widgets/document'
 import { rowKey, withOrder } from '../model/journey-order'
 import { useStepTitle } from '../model/use-step-title'
 

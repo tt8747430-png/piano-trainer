@@ -26,7 +26,7 @@ import { editsContent, useAccount } from '@/shared/lib/account'
 import { ButtonLink, NotFound } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { editorTarget, originalTarget } from '../model/editor-target'
-import { NotOpen } from '@/widgets/content-editor'
+import { NotOpen } from '@/widgets/document'
 import { ScoreEditor } from './ScoreEditor'
 import { EditorGate } from './EditorGate'
 

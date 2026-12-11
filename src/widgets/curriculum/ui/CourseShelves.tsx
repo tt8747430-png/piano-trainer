@@ -8,7 +8,7 @@ import { continueStep } from '../model/continue-step'
 import { CourseCard } from './CourseCard'
 
 const AboutView = lazy(() =>
-  import('@/widgets/lesson-view').then((module) => ({ default: module.AboutView })),
+  import('@/widgets/document').then((module) => ({ default: module.AboutView })),
 )
 
 function ShelfSection({ shelf, current }: { shelf: Shelf; current: string | undefined }) {

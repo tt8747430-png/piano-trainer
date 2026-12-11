@@ -9,7 +9,7 @@ import { markLearned, unmarkLearned, recordSectionRead } from '@/features/progre
 import { localText, useLocale } from '@/shared/i18n'
 import { useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
 import { RoundButton, sayUndo, ScreenHeader, type EditAction, PageName } from '@/shared/ui'
-import { LessonView, type UpLink } from '@/widgets/lesson-view'
+import { LessonView, type UpLink } from '@/widgets/document'
 
 interface WayLink {
   readonly link: ReactElement

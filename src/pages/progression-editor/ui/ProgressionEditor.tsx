@@ -15,7 +15,7 @@ import {
   RoundButton,
   SettingsGroup,
 } from '@/shared/ui'
-import { DraftScreen } from '@/widgets/content-editor'
+import { DraftScreen } from '@/widgets/document'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 
 const lineOf = (text: string): string | undefined => (text.trim() === '' ? undefined : text)

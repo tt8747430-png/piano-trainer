@@ -36,7 +36,9 @@ import {
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Textarea } from '@/shared/ui/primitives/textarea'
-import { LessonBlock as Shown, linkTile, StyledBlock } from '@/widgets/lesson-view'
+import { LessonBlock as Shown } from './LessonBlock'
+import { linkTile } from '../model/link-tile'
+import { StyledBlock } from './LessonBlock'
 import {
   blockExampleProblem,
   blockExamples,

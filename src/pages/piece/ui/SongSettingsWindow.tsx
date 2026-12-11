@@ -27,7 +27,7 @@ import {
   SettingsWindow,
   ThingHead,
 } from '@/shared/ui'
-import { PublishRow } from '@/widgets/content-editor'
+import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
 import { useSongPublish } from '../model/use-song-publish'
 import { ResetVersionAsk } from './ResetVersionAsk'

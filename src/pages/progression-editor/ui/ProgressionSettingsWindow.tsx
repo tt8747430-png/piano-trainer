@@ -19,7 +19,7 @@ import {
   SettingsWindow,
   ThingHead,
 } from '@/shared/ui'
-import { DraftPublishScreen, NotOpen, PublishRow } from '@/widgets/content-editor'
+import { DraftPublishScreen, NotOpen, PublishRow } from '@/widgets/document'
 import { LibraryTile } from '@/widgets/practice-library'
 
 const progressionPath = (progression: LibraryProgression): string =>

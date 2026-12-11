@@ -1,6 +1,6 @@
 import type { Chapter, Journey, JourneyStep } from '@/entities/lesson'
 import { stepIdOf } from '@/entities/step'
-import type { RowOrder } from '@/widgets/content-editor'
+import type { RowOrder } from '@/widgets/document'
 
 export const rowKey = (chapter: Chapter, step: JourneyStep) => `${chapter.id}|${stepIdOf(step)}`
 

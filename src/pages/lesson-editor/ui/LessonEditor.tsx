@@ -8,8 +8,13 @@ import { saveOwnLesson } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import type { EditAction } from '@/shared/ui'
-import { DraftScreen, LocalScreen } from '@/widgets/content-editor'
-import { inBothLanguages, LessonDocument, OpenScore } from '@/widgets/lesson-document'
+import {
+  DraftScreen,
+  LocalScreen,
+  inBothLanguages,
+  LessonDocument,
+  OpenScore,
+} from '@/widgets/document'
 
 type LessonSource =
   | { readonly kind: 'draft'; readonly id: string; readonly course?: string }

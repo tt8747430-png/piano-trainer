@@ -23,7 +23,7 @@ import {
   PropertyRow,
   type AddGroup,
   type DocRow,
-} from '@/widgets/content-editor'
+} from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 
 const levelLessons = (locale: Locale) =>
