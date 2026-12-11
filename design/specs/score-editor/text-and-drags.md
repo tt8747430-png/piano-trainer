@@ -495,3 +495,9 @@ layout's `translations` (verse numbers 1–6). MEI types each verse `verse-N`; t
 dialog with the verse as text, in the lyrics' own tokens (a hyphen joins syllables, an underscore holds one over the
 next note, a tilde skips a note), from the verse's first sung note. Save lays it on the tune's notes from there
 (`setVerseText`), one undo step; the textarea keeps to 40% of the window so the dialog's buttons stay on screen.
+
+### Text on more than one line (built 2026-12-11)
+
+`TEXT_AND_CHORD_SYMBOLS.md` §A2.1: Dorico's Return starts a new line in a text item. Here Shift+Return does, since
+Return writes the text and moves on as every typed field does; the text field is a one-row textarea that grows to
+eight lines. MEI writes each line break as `<lb/>`; the saved word keeps it encoded.

@@ -8,6 +8,7 @@ import {
 } from 'react'
 import { cn } from '@/shared/lib'
 import { Input } from '@/shared/ui/primitives/input'
+import { Textarea } from '@/shared/ui/primitives/textarea'
 import { Popover, PopoverContent } from '@/shared/ui/primitives/popover'
 import type { SheetField as Field } from '@/widgets/score-sheet'
 import { useFieldDocked } from './field-docked'
@@ -144,8 +145,8 @@ export function SheetField({
 }) {
   const id = useId()
   const docked = useFieldDocked()
-  const input = useRef<HTMLInputElement | null>(null)
-  const opened = useCallback((element: HTMLInputElement | null) => {
+  const input = useRef<HTMLInputElement | HTMLTextAreaElement | null>(null)
+  const opened = useCallback((element: HTMLInputElement | HTMLTextAreaElement | null) => {
     input.current = element
     element?.focus()
     element?.select()
@@ -164,6 +165,11 @@ export function SheetField({
     else if (event.key === 'ArrowLeft' && atEdge(field, false)) onGo(-1)
     else return
     event.preventDefault()
+  }
+  const onLinesKeyDown = (event: KeyboardEvent<HTMLTextAreaElement>) => {
+    if (event.nativeEvent.isComposing || event.key !== 'Enter' || event.shiftKey) return
+    event.preventDefault()
+    onGo(1)
   }
   const errorId = `${id}-error`
   const inPlace = kind === 'chord' && !docked && anchor !== null
@@ -194,41 +200,62 @@ export function SheetField({
         )}
       >
         <div className={cn('flex items-center gap-1', inPlace && 'contents')}>
-          <Input
-            ref={opened}
-            aria-label={label}
-            placeholder={docked ? label : hint}
-            aria-invalid={error !== undefined}
-            aria-errormessage={error === undefined ? undefined : errorId}
-            title={error}
-            value={text}
-            maxLength={maxLength}
-            inputMode={INPUT_MODES[kind]}
-            enterKeyHint="next"
-            autoCapitalize="off"
-            autoComplete="off"
-            autoCorrect="off"
-            spellCheck={false}
-            onChange={(event) => onText(event.target.value)}
-            onKeyDown={onKeyDown}
-            className={cn(
-              'h-11 min-w-0 flex-1 rounded-control bg-card px-2 text-xl md:text-xl',
-              PLACES[kind] === ON &&
-                !docked &&
-                'rounded-mark border-0 bg-background shadow-none ring-[1.5px] ring-ring outline-none',
-              FACES[kind],
-              inPlace &&
-                'h-auto w-auto flex-none rounded-mark bg-card p-[3px] leading-none font-bold caret-foreground md:text-[length:inherit]',
-            )}
-            style={
-              inPlace
-                ? {
-                    fontSize: font,
-                    width: `max(calc(${Math.max(2, text.length + 1)}ch + 6px), ${least + 6}px)`,
-                  }
-                : undefined
-            }
-          />
+          {kind === 'text' ? (
+            <Textarea
+              ref={opened}
+              aria-label={label}
+              placeholder={docked ? label : hint}
+              value={text}
+              maxLength={maxLength}
+              rows={1}
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              onChange={(event) => onText(event.target.value)}
+              onKeyDown={onLinesKeyDown}
+              className={cn(
+                'max-h-32 min-h-11 min-w-0 flex-1 resize-none rounded-control bg-card px-2 py-1.5 text-xl md:text-xl',
+                FACES[kind],
+              )}
+            />
+          ) : (
+            <Input
+              ref={opened}
+              aria-label={label}
+              placeholder={docked ? label : hint}
+              aria-invalid={error !== undefined}
+              aria-errormessage={error === undefined ? undefined : errorId}
+              title={error}
+              value={text}
+              maxLength={maxLength}
+              inputMode={INPUT_MODES[kind]}
+              enterKeyHint="next"
+              autoCapitalize="off"
+              autoComplete="off"
+              autoCorrect="off"
+              spellCheck={false}
+              onChange={(event) => onText(event.target.value)}
+              onKeyDown={onKeyDown}
+              className={cn(
+                'h-11 min-w-0 flex-1 rounded-control bg-card px-2 text-xl md:text-xl',
+                PLACES[kind] === ON &&
+                  !docked &&
+                  'rounded-mark border-0 bg-background shadow-none ring-[1.5px] ring-ring outline-none',
+                FACES[kind],
+                inPlace &&
+                  'h-auto w-auto flex-none rounded-mark bg-card p-[3px] leading-none font-bold caret-foreground md:text-[length:inherit]',
+              )}
+              style={
+                inPlace
+                  ? {
+                      fontSize: font,
+                      width: `max(calc(${Math.max(2, text.length + 1)}ch + 6px), ${least + 6}px)`,
+                    }
+                  : undefined
+              }
+            />
+          )}
           {inPlace ? null : beside}
         </div>
         {error === undefined ? null : (
