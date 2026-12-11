@@ -79,6 +79,7 @@ export {
   canSplit,
   canMeetNext,
   type NaturalSign,
+  type ScaleOf,
   notesAt,
   rotatable,
   notesOf,

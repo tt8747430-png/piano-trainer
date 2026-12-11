@@ -23,6 +23,7 @@ import {
   type QuarterAccidental,
   type Microtone,
   type QuarterTone,
+  type ScaleKind,
   type SpelledNote,
   type Tick,
 } from '@/shared/lib/music'
@@ -623,6 +624,40 @@ export function invertNotes(draft: Draft, layer: NoteLayer, where: Where): Draft
     return moved === n.midi ? n : { ...n, ...spelledIn(draft, moved, n.startTick) }
   })
 }
+
+export interface ScaleOf {
+  readonly root: SpelledNote
+  readonly kind: ScaleKind
+}
+
+export function mapScaleNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  from: ScaleOf,
+  to: ScaleOf,
+): Draft {
+  const fromTones = spellScale(from.root, from.kind)
+  const toTones = spellScale(to.root, to.kind)
+  const fromRoot = pitchClassOf(from.root)
+  const lift = ((pitchClassOf(to.root) - fromRoot + 18) % 12) - 6
+  return changeAt(draft, layer, where, (n) => {
+    const above = pitchClass(n.midi - fromRoot)
+    const degree = fromTones.findIndex((tone) => tone.semitones % 12 === above)
+    const target = toTones[degree]
+    if (degree < 0 || target === undefined) {
+      const moved = midi(n.midi + lift)
+      return moved === n.midi ? n : { ...n, ...spelledIn(draft, moved, n.startTick) }
+    }
+    const moved = midi(n.midi - above + lift + target.semitones)
+    return moved === n.midi && sameSpelling(n.spelled, target.note)
+      ? n
+      : { ...n, midi: moved, spelled: target.note }
+  })
+}
+
+const sameSpelling = (a: SpelledNote, b: SpelledNote) =>
+  a.letter === b.letter && a.accidental === b.accidental
 
 function keyClasses(key: Key): ReadonlySet<number> {
   return new Set(spellScale(key.tonic, keyScale(key)).map((tone) => tone.pitchClass))

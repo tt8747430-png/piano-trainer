@@ -5,6 +5,7 @@ import {
   ArrowUp,
   ArrowUpDown,
   RotateCw,
+  Shuffle,
   ChevronDown,
   Lock,
   Merge,
@@ -82,6 +83,7 @@ import { KeyGrid, PaletteKey } from './palette-keys'
 import { LineKeys } from './LineKeys'
 import { PaletteGlyph, TupletGlyph } from './palette-glyph'
 import type { SmuflName } from '@/shared/ui/smufl'
+import { TransformScaleDialog } from './TransformScaleDialog'
 
 const GLYPH = 'font-sans text-3xl leading-none'
 const REST = '𝄽'
@@ -1698,6 +1700,7 @@ function NoteheadsKey() {
 function TransformKeys() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
+  const [scaling, setScaling] = useState(false)
   const count = useEditorState((state) => spellNotes(state).length)
   const turnable = useEditorState((state) => rotatable(spellNotes(state)))
   const halvable = useEditorState((state) => canScale(state, 0.5))
@@ -1730,6 +1733,15 @@ function TransformKeys() {
       >
         <RotateCw aria-hidden className="size-6" />
       </PaletteKey>
+      <PaletteKey
+        label={t('transformScale.open')}
+        disabled={count === 0}
+        reason={t('reason.chooseNote')}
+        onClick={() => setScaling(true)}
+      >
+        <Shuffle aria-hidden className="size-6" />
+      </PaletteKey>
+      {scaling ? <TransformScaleDialog onClose={() => setScaling(false)} /> : null}
       <PaletteKey
         label={t('halve')}
         disabled={!halvable}

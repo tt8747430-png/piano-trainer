@@ -1625,3 +1625,12 @@ voices 1 to 4 of its staff. Notes the engraving parts by itself (a held bass und
 second MusicXML voice too, so the song's own file names the bars of each hand that hold a written voice (its app
 data, `voiced`); read back, the other bars' voices fold into voice 1 and the song returns as it was saved. Any other
 file's voices are kept.
+
+### Transform scale (built 2026-12-11)
+
+Dorico's Write › Transformations › Transform Scale (`MusicalManipulation.TransformScale`, `TransformScaleDialog.qml`).
+A dialog of From and To, each a root and a scale (every scale but chromatic), opened from the Pitch palette's
+transformations (the shuffle key) and the score menu's Transformations. It opens on the key at the caret, From its
+scale, To the other mode. Each chosen note on a degree of From goes to the same degree of To, spelled as To spells
+it, its octave kept; a note outside From moves with the root. It acts on every staff of a selection over several
+staves, as one undo step (`mapScaleNotes`, `notes.ts`). Reduce was found built as Implode.

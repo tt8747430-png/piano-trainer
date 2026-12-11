@@ -17,7 +17,7 @@ import type {
   NoteVoice,
 } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
-import type { CrossTo, NaturalSign, NextNoteFit } from './notes'
+import type { CrossTo, NaturalSign, NextNoteFit, ScaleOf } from './notes'
 import type { DurationScale } from './scale'
 import type { PitchFrom } from './letter-pitch'
 import type { OssiaEdit } from './ossia'
@@ -372,6 +372,7 @@ export type EditorAction =
   | { readonly type: 'textStyle'; readonly style: TextStyle }
   | { readonly type: 'textSystem' }
   | { readonly type: 'implode' }
+  | { readonly type: 'transformScale'; readonly from: ScaleOf; readonly to: ScaleOf }
   | { readonly type: 'regroup' }
   | { readonly type: 'notehead'; readonly head: Notehead | null }
   | { readonly type: 'ink'; readonly ink: Ink | null }

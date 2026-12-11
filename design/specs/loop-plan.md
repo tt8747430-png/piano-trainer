@@ -26,7 +26,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
 - Item: score editor review loop, pass 3 (in the cloud): 5 reviewers running
-- Reached: Research quick items done; copy over several staves (score editor) next
+- Reached: Pass 4 round 1 fixed (8776a6772); round 2: phone parity of the editor's laptop-only controls
 
 ## The owner's asks, verbatim (open)
 
@@ -84,7 +84,7 @@ after every compaction, so the plan is read from the file, never from a summary.
           rest height (drawn by us).
     - [ ] Selection: Tab through the items at one position (Dorico's ⌥Tab is there; plain Tab stays focus), show all
           handles.
-    - [ ] Write mode transformations: Reduce, Map scale.
+    - [ ] Write mode transformations: Transform scale built; Reduce found built (Implode); Map Pitches left.
     - [ ] Layout: staff and note spacing dragged per line; frames, page templates, graphic slices.
     - [ ] Audio (Sibelius): Calibrate, Tap Points, the Display graph.
 

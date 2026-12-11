@@ -118,6 +118,7 @@ import {
   shiftNotes,
   stepNotes,
   invertNotes,
+  mapScaleNotes,
   notesIntoKey,
   retrogradeNotes,
   rotateNotes,
@@ -380,6 +381,7 @@ const ACROSS_STAVES: ReadonlySet<EditorAction['type']> = new Set([
   'hide',
   'tie',
   'fingers',
+  'transformScale',
 ])
 
 function acrossStaves(state: EditorState, action: Keyed): EditorState {
@@ -1068,6 +1070,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(state, notesIntoKey)
     case 'invert':
       return noteEdit(state, invertNotes)
+    case 'transformScale':
+      return noteEdit(state, (d, l, w) => mapScaleNotes(d, l, w, action.from, action.to))
     case 'textBox':
       return noteEdit(state, toggleTextBox, chosenSpan)
     case 'textStyle':
