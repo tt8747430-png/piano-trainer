@@ -4,7 +4,7 @@ import type { Piece } from '@/entities/piece'
 import { LookFields, setSongLook } from '@/features/manage-items'
 import { cn } from '@/shared/lib'
 import { Button } from '@/shared/ui/primitives/button'
-import { PieceCover, PieceMark } from '@/widgets/piece-cover'
+import { PieceCover, PieceMark } from '@/widgets/item-head'
 import { Picker } from './PropertyPicker'
 
 export function SongCoverPicker({ piece, className }: { piece: Piece; className?: string }) {

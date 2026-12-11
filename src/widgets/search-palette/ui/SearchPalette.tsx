@@ -41,7 +41,7 @@ import { paletteGroups } from '../model/palette-groups'
 import { targetLink } from '../model/target-link'
 import { useIndex, useIndexNames } from '../model/use-index'
 import { continuePlace, continueStep, useStepTitle } from '@/widgets/curriculum'
-import { PieceMark } from '@/widgets/piece-cover'
+import { PieceMark } from '@/widgets/item-head'
 import { PRACTICE_GROUPS, PRACTICE_PAGES, type PracticePageId } from '@/widgets/practice-pages'
 
 interface Option {

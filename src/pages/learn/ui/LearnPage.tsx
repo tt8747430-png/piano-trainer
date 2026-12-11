@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { NewDial, ScreenHeader } from '@/shared/ui'
 import { PlaceActions } from '@/widgets/app-nav'
-import { ContinueAction } from '@/widgets/continue-action'
+import { ContinueAction } from '@/widgets/item-head'
 import {
   CourseCovers,
   LevelRows,

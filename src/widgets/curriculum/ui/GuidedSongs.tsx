@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { Course } from '@/entities/course'
 import { PieceLink, pieceById, type Entry } from '@/entities/piece'
 import { RowLink } from '@/shared/ui'
-import { PieceMark } from '@/widgets/piece-cover'
+import { PieceMark } from '@/widgets/item-head'
 import { useEntryFace } from '@/widgets/piece-list'
 
 function GuidedSong({ entry }: { entry: Entry }) {

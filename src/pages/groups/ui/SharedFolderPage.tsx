@@ -6,7 +6,7 @@ import { FOLDER_PAINTS, useLibrary, useLibraryStoreApi } from '@/entities/librar
 import { MoveSheet, toggleFavourite } from '@/features/manage-items'
 import { entryTitles, pieceKey, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
 import { readSharedEntries, useGroupsData, songLinkData } from '@/features/share'
-import { PlaylistCover } from '@/widgets/piece-cover'
+import { PlaylistCover } from '@/widgets/item-head'
 import { PLACE_COLUMN, PlaceBar, SongTable } from '@/widgets/song-library'
 import { useLocale } from '@/shared/i18n'
 import { cn, isOneOf, LAPTOP, useMediaQuery } from '@/shared/lib'

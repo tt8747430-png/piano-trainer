@@ -17,7 +17,7 @@ import {
   type MenuAction,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { PieceMark } from '@/widgets/piece-cover'
+import { PieceMark } from '@/widgets/item-head'
 import { useEntryFace } from '@/widgets/piece-list'
 import { PLACE_COLUMN, PlaceBar } from '@/widgets/song-library'
 

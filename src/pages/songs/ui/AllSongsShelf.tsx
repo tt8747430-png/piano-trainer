@@ -6,7 +6,7 @@ import { pieceStepId } from '@/entities/step'
 import { useLocale } from '@/shared/i18n'
 import { printedBarNumber, barsCounted } from '@/shared/lib/music'
 import { SectionHead, SeeAll } from '@/shared/ui'
-import { PieceShelfCover } from '@/widgets/piece-cover'
+import { PieceShelfCover } from '@/widgets/item-head'
 
 const SHOWN = 8
 

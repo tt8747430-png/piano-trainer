@@ -6,7 +6,7 @@ import { useRepertoire, type Entry, type PieceId } from '@/entities/piece'
 import { readSharedEntries, useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { cn, isOneOf } from '@/shared/lib'
 import { OpensMark } from '@/shared/ui'
-import { PlaylistCover } from '@/widgets/piece-cover'
+import { PlaylistCover } from '@/widgets/item-head'
 import { useHoldsLine, type FolderHolds } from '@/widgets/song-library'
 import type { LibraryPage } from '../model/use-library-page'
 
