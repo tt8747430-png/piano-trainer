@@ -1,0 +1,205 @@
+# Consolidation: one model, one implementation of each thing
+
+Owner, 2026-12-11: "what other data models should be consolidate"; "what else should we consolidate"; "research more
+and then write the plan"; content goes to the database as Markdown, "all the scores should have the same format".
+
+Research: `piano-data/research/_shared/content-and-testing-architecture/README.md` (how other apps keep content and
+tests), the Dorico, Flat, Tiny Instrument, Metronaut, Chordio and ChordLab folders, and a read of `src` on 2026-12-11.
+Every fact below was checked in the code; a path is where it was seen. Unchecked claims are marked **unverified**.
+
+## The principle
+
+Computed things are code (the kernel); authored things are content; managed things live in the database. Every
+thing has one model, used by built-in and learner-made items alike, told apart by an `owner` and a `visibility`, never
+by a second type. The database is where content is written; the app reads a published copy on the device (a bundled
+snapshot plus updates), so a first launch works offline. This is what every offline app in the research does.
+
+## Part A. Data models
+
+### A1. Scores: one format, `PieceMusic`
+
+Found:
+
+- The editor saves `PieceMusic` (`entities/piece/model/history.ts:14`, `store.ts:59` `versions: Record<PieceId,
+PieceMusic>`). `OwnSong extends PieceMusic` (`entities/piece/model/own.ts:8`). A built-in `ChartPiece` is what
+  `PieceMusic` picks from, so built-in songs and own songs are already one model. `Score` in `shared/lib/notation` is a
+  render model made by `notate`, never saved.
+- Outside it: chord sheets (`ChordSheetEntry`, `entities/chord-sheet/model/types.ts:40`: text, draft, style, tempo,
+  band settings), library progressions (`LibraryProgression`: major and minor lines, style, character), own
+  progressions (`OwnProgression`: one line, minor, mode). Each reaches a `Performance` through a `Chart` and `arrange`.
+- Two `SECTION_KINDS` lists disagree: the piece's (`entities/piece/model/types.ts:22`) and the chord sheet's
+  (`shared/lib/arrangement/chord-sheet.ts:16`).
+- Patterns are not music: they are `ArrangeOptions.pattern/rh/lh`. They stay a model of their own (A2).
+
+Target: every score is `PieceMusic` with a `kind` (song, study, progression, sheet). One `SECTION_KINDS`. A
+progression becomes a score of chord lines, keeping style, character and its major/minor pair as fields. A chord
+sheet becomes a score plus a `band` field (part levels, count-in, plays, transpose; see C8), with its arranger marks
+and variations added to `Section`. The compact notation (`C4/1 D4/1 |`, `C:1 Dm:2`) stays only as a way of typing
+notes and of importing; it is parsed into `PieceMusic` and never stored. MusicXML and MIDI stay import and export.
+
+Unverified: that chart-text repeats cover the chord sheet's `repeats`.
+
+### A2. Built-in and own: one model each
+
+Found:
+
+| Thing       | Built-in id      | Own id         | Shape                                                                                                                                      |
+| ----------- | ---------------- | -------------- | ------------------------------------------------------------------------------------------------------------------------------------------ |
+| Lesson      | free string      | `own-lesson-N` | `OwnLesson = Lesson & { id }`, the same shape                                                                                              |
+| Course      | free string      | `own-course-N` | different: `OwnCourse` has plain-string title, a `look`, lesson ids; `Course` has local text, shelf, stage, weeks, songs, embedded lessons |
+| Pattern     | `PatternId` enum | `my-N`         | `OwnPattern` lacks `group` and `idea`; `patternBook(own)` already merges them                                                              |
+| Progression | free string      | `mine-N`       | field names differ                                                                                                                         |
+| Song        | free string      | `my-N`         | one model (A1)                                                                                                                             |
+
+Own songs and own patterns both use `my-N` (`entities/piece/model/own.ts:6`, `entities/pattern/model/own.ts:11`).
+
+Target: one model per thing with `owner` (`built-in` or a learner) and `visibility` (private, group, public). One
+id scheme for learner items, unique across kinds. `own-lessons` folds into `lesson` and `course`.
+
+### A3. Collections
+
+Found: the library's `SavedFolder` (`FolderLook`, `parent`, `songs`; `entities/library/model/types.ts:35-45`),
+`OwnCourse` reusing `FolderLook`, the shared folder table (`shared_folders`: name, picture, paint, songs) and
+`FolderShare`, a flat copy of `SavedFolder`. Song collections and books share four literal ids
+(`SongCollectionId`, `BookId`). The practice library's `Arrangement` is different: an overlay that orders, renames and
+hides a catalog, with no list of its own.
+
+Target: one `Collection { id, kind, name, look, parent?, items: ItemRef[], owner, visibility }`. Kinds: folder,
+course, book, set. My songs, own courses, shared folders and books become collections. The practice `Arrangement`
+overlay stays as it is.
+
+### A4. Progress
+
+Found: one `pt-progress` store, written through `with*` reducers by every `record-*` feature. `earned` is rebuilt by
+`withEarned` and kept for its dates; badges, levels and mastery are pure functions. Takes are recordings, not runs.
+
+Target: little to merge. Fold the 1–5-line `record-*` wrappers into one `record-progress` feature. Check whether
+`trainers.best` and `practised` duplicate `history` and `songs` (**unverified**) and derive them if so.
+
+### A5. References
+
+Found: `Step` (`lesson:`, `course:`, `piece:`, `chords:`, `scale:`; `entities/step/model/types.ts`) and `LessonLink`
+(13 targets; `entities/lesson/model/types.ts:32-64`) are two reference types that overlap; `Course.songs: PieceId[]`.
+
+Target: one `ItemRef { kind, id }`, used by lesson links, steps, collections and courses.
+
+### A6. Content in the database, as Markdown
+
+- Lessons: Markdown with directives, one row a lesson a language. The directives map one to one onto `LessonBlock`
+  (`text`, `steps`, `note`, `chords`, `grid`, `scale`, `interval`, `notes`, `voicings`, `pattern`, `progression`,
+  `variants`, `question`, `link`, `image`), plus inline tokens that can be tapped (`:note[C4]`, `:chord[Cmaj7]`), as
+  Tiny Instrument's 45 token types do. A lesson points at a score by id (`::score{id=… bars=1-4}`).
+- Scores: `scores (id, kind, owner, visibility, schema_version, body jsonb)`.
+- Every row has a `schema_version`; the app reads only versions it knows. A parser checks each row when it is
+  published and when it is read; `updatesLesson`'s shallow check goes. Publishing fails when a row does not parse or
+  lacks `en` or `ru`.
+- A snapshot of the published rows is bundled at build time; updates arrive by hash as now (`shared/api/content`).
+- One editor in `/admin`: Markdown with a live preview through `lesson-view`, both languages side by side.
+
+### A7. Saved stores and sync
+
+Thirteen stores (`pt-pieces` v21, `pt-library` v9, `pt-progress` v13, `pt-settings` v77, `pt-chord-sheets` v3,
+`pt-practice-library` v3, `pt-patterns` v1, `pt-own-lessons` v1, `pt-takes` v3, `pt-views` v2,
+`pt-diagram-inversions` v1, `pt-notifications` v1, `pt-history` v1). Sync is already generic: `SYNCED_SAVES`
+(`app/composition-root.ts:133`) mirrors each store as one row in its table. Each merge above is a version bump with a
+`steps` function for every store it touches, so no learner's save is lost; `SYNCED_SAVES` and a migration follow.
+
+## The rule for Parts B and C
+
+A component, widget, feature or page exists once per **job**, not once per place it is used. Two things that differ
+only in look, content or size are one thing with a prop, a slot or an option builder. Presets (`HandsSegmented`,
+`InversionChoice`, `ConfirmDialog`) become plain functions that build props for the one component, not components.
+Measured 2026-12-11: the kit has 141 components, 55 of them used in two files or fewer; 45 widgets; 42 features; 41
+pages. Target: about 25 kit components, 15 widgets, 12 features, 15 pages.
+
+## Part B. Features, widgets and pages
+
+### B1. Pages: one route per job (41 → about 15)
+
+| Route                       | Replaces                                                                                             |
+| --------------------------- | ---------------------------------------------------------------------------------------------------- |
+| `/$kind/$id` (item page)    | `piece`, `pattern`, `progression`, `exercise`, `lesson`, `course`, `shared-song`                     |
+| `/edit/$kind/$id`           | `score-editor`, `lesson-editor`, `pattern-editor`, `progression-editor`                              |
+| `/practice/theory/$subject` | `chords`, `scales`, `intervals`, `progressions`, `accompaniment`, `circle-of-fifths`, `chord-finder` |
+| `/practice/tools/$tool`     | `metronome`, `tuner`, `chord-player`, `midi-settings`                                                |
+| `/practice/$set` (a list)   | `exercises`, `practice`                                                                              |
+| `/songs/$place`             | `songs`, `song-archive`, `public-library`, `groups`                                                  |
+| `/play/$kind/$id`           | `player`, `trainer` (a trainer is the Player over generated music)                                   |
+| `/doc/$page`                | `about`, `legal`, `how-to-use`                                                                       |
+| kept                        | `learn`, `profile`, `account`, `settings`, `admin`, `search`, `check`, `not-found`                   |
+
+### B2. Widgets (45 → about 15)
+
+| Widget                                                                                       | Replaces                                                                                                                                                |
+| -------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `score-view`: one renderer with modes (staff, chart, diagrams, lyrics, roll, print, preview) | `sheet-music`, `score-sheet`, `chord-chart`, `chord-views`, `chord-diagrams`, `pattern-music`, `song-preview`, `song-print`, `take-roll`, `piano-hands` |
+| `player`: one transport, band, pace and hands over any score                                 | `practice-player`, `chord-player`, `trainer-board`, `score-band`, `transpose`, `run-results`                                                            |
+| `player-setup`: one settings model for any score (C8)                                        | `player-setup`, `player-settings`, `trainer-setup`, `score-view-menu`                                                                                   |
+| `explorer`: one shell, the subject plugs in its parts                                        | `chord-explorer`, `scale-explorer`, `interval-explorer`, `progression-explorer`, `chord-finder`, `tuner`                                                |
+| `collection`: one list of items in folders, with arrange, sort, favourite, trash             | `song-library`, `practice-library`, `curriculum`, `piece-list`, `instrument-list`, `practice-pages`                                                     |
+| `document`: one view and one editor for Markdown content                                     | `lesson-view`, `lesson-document`, `content-editor`, `style-editor`, `step-panel`                                                                        |
+| `item-head`: the head of any item                                                            | `piece-cover`, `continue-action`                                                                                                                        |
+| kept                                                                                         | `app-nav`, `search-palette`, `settings-screen` (with `bar-editor` folded in), `practice-days`, `tool-page`                                              |
+
+### B3. Features (42 → about 12)
+
+| Feature                                                                                              | Replaces                                                                                                                                                  |
+| ---------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `progress`: one command, `record(ref, result)`                                                       | `record-answer`, `record-reading`, `record-run`, `record-lesson`, `record-practised`, `mark-learned`, `track-achievements`, `reset-progress`              |
+| `manage-items`: create, rename, move, duplicate, trash with Undo (`removeWithUndo`) on any `ItemRef` | `manage-library`, `manage-practice-library`, `manage-own-lessons`, `manage-patterns`, `manage-chord-sheets`, `manage-takes`, `annotate`, `score-comments` |
+| `share`: a link, a group or public, on any `ItemRef`                                                 | `publish`, `share-song`, `share-folder`, `share-chord-sheet`                                                                                              |
+| `playback`: transport, metronome, live keyboard, MIDI, tempo                                         | `practice`, `metronome`, `play-example`, `live-keyboard`, `live-tempo`, `keep-tempo`, `all-notes-off`, `connect-midi`                                     |
+| `edit-score`: the score editor's machine, used by every score kind                                   | `score-editor`, `edit-piece`, `edit-original`, `song-versions`, `record-take`                                                                             |
+| `files`: import, export, backup, offline copy                                                        | `song-files`, `backup-data`, `keep-on-device`                                                                                                             |
+| `preferences`                                                                                        | `set-preference`, `remember-view`, `fold-section`, `choose-diagram-inversion`                                                                             |
+| kept                                                                                                 | `trainer` (its question machine), `shortcuts-help`                                                                                                        |
+
+The three sharing backends (public library, shared chord sheets, groups) become one `shares` table keyed by
+`ItemRef` once A2 and A5 land.
+
+## Part C. UI kit: about 25 components
+
+| Component                                                                                           | Absorbs                                                                                                                                                                                                                                                                                                    |
+| --------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Row`: lead, title, detail, trail slots; `as` button, link, switch, check, select; swipe actions    | `RowButton`, `RowLink`, `ActionRow`, `RowFace`, `RowCheck`, `SwitchRow`, `PlaceRow`, `ChoiceRow`, `SettingField`, `SheetRowTrigger`, `PractiseRows`, `SwipeRow`, `NavMarks`, and `row-class`, `row-surface`, `library-row-class`, `row-actions`                                                            |
+| `Group`: title, info, `fold`, `tone="danger"`                                                       | `SettingsGroup`, `GroupRows`, `RowGroup`, `SettingRows`, `MenuSection`, `SectionHead`, `FoldSection`, `PanelFold`, `DangerGroup`, `RowsLoading`                                                                                                                                                            |
+| `Choice`: single or multiple; look `segmented`, `chips`, `tiles`, `cards`, `rows`                   | `Segmented`, `ChoiceChips`, `ChoiceTiles`, `ToggleChips`, `RadioCards`, `ChoiceCard`, `CheckedRows`, `PictureTiles`, `RoleTiles`, `ProgressionTiles`, `SheetLayoutPicker`, `SheetOption`, `ChordSizeField`, `CountSort`, `FilterChips`; presets `HandsSegmented`, `InversionChoice` become option builders |
+| `Picker`: a list that is inline, a popover or a sheet by size; single or multiple                   | `Dropdown`, `DropdownTrigger`, `MultiDropdown`, `OptionItems`, `Listbox`, the `pickers` folder's shells                                                                                                                                                                                                    |
+| `Sheet`: a phone sheet, a laptop dialog or a popover (`at`); `Sheet.Head`, `Sheet.Foot`             | `MakeSheet`, `NewSheet`, `FormDialog`, `FilterSheet`, `PanelPopover`, `SettingsWindow`, `SheetPage`, `PhonePage`, `PhoneMenuPanel`, `PhoneScorePage`, `WindowHeader`, `SheetTitle`, `SheetEndText`, `SheetCredits`                                                                                         |
+| `confirm()`: a function over `Sheet`                                                                | `ConfirmDialog`, `Confirmer`, `confirm.ts`                                                                                                                                                                                                                                                                 |
+| `Menu`: trigger `more`, `new`, `fab`, `dial`                                                        | `ActionMenu`, `MoreMenu`, `NewActions`, `FloatingActions` (`Fab`, `SpeedDial`), `ActSearch`                                                                                                                                                                                                                |
+| `Button`: shape `round`, `pill`, `key`, `text`; `render` for a link; icon presets play, heart, back | `RoundButton`, `RoundLink`, `ButtonLink`, `BackButton`, `PlayButton`, `PlayToggle`, `PlayLabel`, `HeartToggle`, `NameHeart`, `ToolKey`, `SheetPill`, `ShowAll`, `ChordButton`                                                                                                                              |
+| `Field`: text, name, search, number, password, email; validate as typed                             | `NameField`, `FormField`, `TypedField`, `DialogField`, `SearchField`, `InlineText`, `PositionField`, `Labelled`, `PageName`                                                                                                                                                                                |
+| `Stepper` and `Slider`                                                                              | `Stepper`, `TempoSteps`, `VolumeSlider`, `PanSlider`                                                                                                                                                                                                                                                       |
+| `Bar`: top (header), bottom (dock), floating (pill)                                                 | `ScreenHeader`, `ScreenBarProvider`, `Toolbar`, `Docked`, `SelectDock`, `FloatingBar`, `FloatingPieces`, `Pinned`, `PhoneBand`, `Band`, `Rail`                                                                                                                                                             |
+| `Notice`: tone info, filtered, error, empty                                                         | `Notice`, `FilteredNotice`, `Problem`, `NotFound`, `Said`                                                                                                                                                                                                                                                  |
+| `Tip`                                                                                               | `InfoTip`, `HoverTips`, `setting-tip`                                                                                                                                                                                                                                                                      |
+| `Toast`                                                                                             | `Toaster`, `say`                                                                                                                                                                                                                                                                                           |
+| `Mark`: check, learned, rank, tile, kind                                                            | `CheckMark`, `LearnedBadge`, `RankMark`, `TileMark`, `KindTile`                                                                                                                                                                                                                                            |
+| `Symbol`: chord text, lead, raised, glyph                                                           | `ChordText`, `LeadSymbol`, `RaisedSymbol`, `Glyph`, `CountInBeat`                                                                                                                                                                                                                                          |
+| `Keys`: a key diagram, full or mini, or an inversion stack                                          | `KeyDiagram`, `MiniKeys`, `InversionGlyph`                                                                                                                                                                                                                                                                 |
+| `Progress`: bar or ring                                                                             | `ProgressMeter`, `ProgressRing`                                                                                                                                                                                                                                                                            |
+| `Grip`: loop, resize, drag                                                                          | `LoopGrip`, `ResizeGrip`, `DragHandle`                                                                                                                                                                                                                                                                     |
+| kept                                                                                                | `Avatar`, `ThingHead` (into `item-head`), `Skeleton`, `LazyScoreView` (into `score-view`), `PageCanvas`, `MagicMargin`, `RouteState`                                                                                                                                                                       |
+
+Delete: `PianoPictures` (exported, never used), `FloatingBarButton` and `FloatingBarPlay` (used nowhere).
+
+Each merge goes through the canvas first (`design-consistency`, then the board, then the kit; `owner-way`, Port from
+the board's code), and keeps every behaviour the merged components had: the list of what each one did is written in
+the merge's commit.
+
+## Order
+
+1. **The kit (Part C)**, family by family: `Row` and `Group`, then `Choice` and `Picker`, then `Sheet` and `Menu`,
+   then `Button` and `Field`, then the rest. Each family is one change through the canvas.
+2. **Scores (A1):** one `SECTION_KINDS`; progressions and chord sheets into `PieceMusic`; the compact notation only for
+   input. Then `score-view`, `player`, `edit-score` and `playback` (B2, B3).
+3. **Content to the database (A6):** the `scores` and `lessons` tables with `schema_version`, the Markdown grammar and
+   parser, the 54 lessons converted (each must give back the same blocks), the build-time snapshot, `document` (B2).
+4. **Built-in and own (A2):** one model each, one id scheme, `own-lessons` folded in. Then the item and edit routes
+   (B1).
+5. **Collections and references (A3, A5):** `Collection` and `ItemRef`; then `collection`, `manage-items` and `share`.
+6. **Progress (A4):** `progress`, and the derived fields checked.
+
+Every step that changes a saved shape bumps its store's version with a `steps` function. The score editor and the
+Player belong to the loop running now; the steps that touch them wait until it ends or are taken up by it.

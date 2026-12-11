@@ -171,4 +171,4 @@ changes to the board, never the board to the kit.
 
 "Piece" in code, "Song" or "Study" in the interface. A "Progression" is the library's, never a piece. A "Skill" is a
 quiz-rated chord quality or scale kind. A level's lessons are a `Journey` in code. The musician's term always wins in
-the interface; `src/shared/i18n/avoid-words.test.ts` fails the phrases the owner rejected.
+the interface; the phrases the owner rejected are listed in `ux-writing` and never used.
