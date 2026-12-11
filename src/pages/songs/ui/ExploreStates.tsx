@@ -5,7 +5,7 @@ import type { SongsHome } from '../model/explore-view'
 import type { NetFailure } from '@/shared/api/network'
 import { useSetSearch } from '@/shared/lib'
 import { Said } from '@/shared/ui'
-import { EXPLORE_COLUMNS } from '@/widgets/score-view'
+import { EXPLORE_COLUMNS } from '@/widgets/collection'
 import { Button } from '@/shared/ui/primitives/button'
 
 export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry: () => void }) {
