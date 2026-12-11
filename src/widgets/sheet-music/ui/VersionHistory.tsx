@@ -4,22 +4,12 @@ import { useTranslation } from 'react-i18next'
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
 import { useSectionHeading, useStaffNames, type ChartPiece, type Moment } from '@/entities/piece'
 import { arrangePiece, ownChoice } from '@/features/practice'
-import { clockSaid, cn, LAPTOP, momentSaid, useMediaQuery } from '@/shared/lib'
+import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { useMomentSaid } from '../model/use-moment-said'
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/primitives/dialog'
 import { SheetMusic } from './SheetMusic'
 
 const PAGE_VIEW = { layout: 'page', chordNames: true, lyrics: true, hidden: [] } as const
-
-export function useMomentSaid(): (at: number, inline?: boolean) => string {
-  const { t, i18n } = useTranslation('player')
-  return (at, inline = false) => {
-    const then = new Date(at)
-    const today = new Date()
-    if (then.toDateString() !== today.toDateString()) return momentSaid(at, i18n.language)
-    const time = clockSaid(at, i18n.language)
-    return t(inline ? 'history.todayInline' : 'history.today', { time })
-  }
-}
 
 function useChanges(): (moment: Moment) => string[] {
   const { t } = useTranslation('player')
