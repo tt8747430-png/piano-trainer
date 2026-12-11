@@ -24,7 +24,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Area: `score-editor`
 - Item: [dorico] Every Dorico mode and feature
-- Reached: engine audit built, build passes; auditing context menus, drags, text, algorithms
+- Reached: second audit built; next: phone pass over this round's controls
 
 ## The owner's asks, verbatim (open)
 
@@ -89,8 +89,10 @@ what the owner sees, then housekeeping, then what waits on the owner.
       tempo range (rare for a learner, a second tempo on the mark), centred beam (Verovio centres a cross-staff
       beam itself), a dynamic's free words (a text mark below covers them). Waits: parenthesised chord symbols
       (a field on the saved chart). From the context menu, drag, text and algorithm audit
-      (2026-12-11), lyrics above the staff built; a whole verse typed at once built; next in order: multi-line text built (Shift+Return), underline and strikethrough built (super/subscript wait with character styles), chord generation every bar built, show all handles, crosshairs while dragging, polychords and modal chord symbols.
-      Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
+      (2026-12-11), built: lyrics above the staff, a whole verse typed at once, text on more than one line,
+      underline and strikethrough, chord symbols every bar. Covered already: crosshairs (a dragged mark's dashed
+      snap guides). Not built: show all handles (grips show on what is chosen, enough on a learner's score),
+      polychords and modal chord symbols (a jazz arranger's, outside the learner's chord grammar). Waits: per-chord hide/erase/alignment (a field on the saved chart), character styles in one text. Waiting on the owner: half-pedal changes (a pedal level on the event: saved data).
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] waits on the owner's word on saved data, as the 128th note does: the model (a song's text-style library
