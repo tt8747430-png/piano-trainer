@@ -1,6 +1,6 @@
 import { Copy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { SECTION_KINDS, type SheetSection as Section } from '@/shared/lib/arrangement'
+import { SHEET_SECTION_KINDS, type SheetSection as Section } from '@/shared/lib/arrangement'
 import { MenuPicker, Sheet, SheetContent } from '@/shared/ui'
 import { POP, SheetAct, SheetCard, SheetRow } from './sheet-parts'
 
@@ -19,8 +19,8 @@ export function SectionSheet({
   onChange(change: Partial<Section>): void
   onDuplicate(): void
 }) {
-  const { t } = useTranslation('practice')
-  const name = t(`chordPlayer.sections.${section.kind}`)
+  const { t } = useTranslation(['practice', 'piece'])
+  const name = t(`piece:section.${section.kind}`)
   return (
     <Sheet at={{ width: 'w-95', tall: 176 }} open={open} onOpenChange={onOpenChange}>
       <SheetContent aside="end" title={name}>
@@ -32,9 +32,9 @@ export function SectionSheet({
                 bare
                 className={`${POP} min-w-34`}
                 value={section.kind}
-                options={SECTION_KINDS.map((kind) => ({
+                options={SHEET_SECTION_KINDS.map((kind) => ({
                   value: kind,
-                  label: t(`chordPlayer.sections.${kind}`),
+                  label: t(`piece:section.${kind}`),
                 }))}
                 onChange={(kind) => onChange({ kind })}
               />

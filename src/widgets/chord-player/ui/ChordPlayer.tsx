@@ -252,7 +252,7 @@ export function ChordPlayer({
   const palette = useSearchPalette()
   const openShortcuts = useOpenShortcuts()
   const sheets = useChordSheetsStoreApi()
-  const { t } = useTranslation(['practice', 'common', 'player'])
+  const { t } = useTranslation(['practice', 'common', 'player', 'piece'])
   const { audio } = useServices()
   const making = useRef(false)
   const locale = useLocale()
@@ -434,8 +434,7 @@ export function ChordPlayer({
   }
   const loopSection = picked?.section ?? lit?.section ?? 0
   const toggleLoop = () => band.setLoop(band.looped === null ? loopSection : null)
-  const loopName = (index: number) =>
-    t(`chordPlayer.sections.${shown.sections[index]?.kind ?? 'verse'}`)
+  const loopName = (index: number) => t(`piece:section.${shown.sections[index]?.kind ?? 'verse'}`)
   const loopLabel =
     band.looped !== null
       ? t('chordPlayer.looping', { name: loopName(band.looped) })
@@ -506,7 +505,7 @@ export function ChordPlayer({
     if (!section) return
     setOpened(null)
     hand.edit((sheet) => removeSection(sheet, index))
-    undoable(t('chordPlayer.sectionDeleted', { name: t(`chordPlayer.sections.${section.kind}`) }))
+    undoable(t('chordPlayer.sectionDeleted', { name: t(`piece:section.${section.kind}`) }))
   })
   const openedSection = opened === null ? undefined : shown.sections[opened]
   const dialogChord = dialog ? chordAt(dialog.place) : undefined
@@ -579,7 +578,7 @@ export function ChordPlayer({
     downloadFile(
       new TextEncoder().encode(
         sheetChart(shown, { title: name, tempo: entry.tempo }, (kind) =>
-          t(`chordPlayer.sections.${kind}`),
+          t(`piece:section.${kind}`),
         ),
       ),
       `${fileTitle(name)}.txt`,
@@ -589,7 +588,7 @@ export function ChordPlayer({
     () =>
       shown.sections.map(
         (section) =>
-          t(`chordPlayer.sections.${section.kind}`) +
+          t(`piece:section.${section.kind}`) +
           (section.repeats === 1 ? '' : ` ×${section.repeats}`),
       ),
     [shown.sections, t],
@@ -761,7 +760,7 @@ export function ChordPlayer({
       await file.text(),
       (named) =>
         SECTION_KINDS.find(
-          (kind) => t(`chordPlayer.sections.${kind}`).toLowerCase() === named.toLowerCase(),
+          (kind) => t(`piece:section.${kind}`).toLowerCase() === named.toLowerCase(),
         ) ?? null,
     )
     if (!chart) return say(t('chordPlayer.import.failed', { name: file.name }))
@@ -1005,7 +1004,7 @@ export function ChordPlayer({
           <ChordFace chord={heldChord.chord} musicKey={shown.key} names={prefs.names} />
         ) : heldSection ? (
           <div className="flex min-h-14 items-center gap-3 card px-4 elevation-3">
-            <span className="font-semibold">{t(`chordPlayer.sections.${heldSection.kind}`)}</span>
+            <span className="font-semibold">{t(`piece:section.${heldSection.kind}`)}</span>
             <span className="text-sm text-muted-foreground tabular-nums">
               {t('chordPlayer.bars', { count: sectionBars(heldSection, meter).length })}
             </span>
@@ -1324,7 +1323,7 @@ export function ChordPlayer({
         <ArrangerSheet
           open
           onOpenChange={(open) => (open ? null : setTagged(null))}
-          name={t(`chordPlayer.sections.${shown.sections[tagged]?.kind ?? 'verse'}`)}
+          name={t(`piece:section.${shown.sections[tagged]?.kind ?? 'verse'}`)}
           marks={shown.sections[tagged]?.marks ?? NO_MARKS}
           repeats={shown.sections[tagged]?.repeats ?? 1}
           first={tagged === 0}

@@ -30,6 +30,7 @@ export {
   removeSection,
   resizeChord,
   SECTION_KINDS,
+  SHEET_SECTION_KINDS,
   SECTION_REPEATS,
   sectionBars,
   setChord,

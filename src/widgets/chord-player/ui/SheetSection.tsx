@@ -62,8 +62,8 @@ export const SheetSection = memo(function SheetSection({
   tag: string | null
   onTag(index: number): void
 }) {
-  const { t } = useTranslation('practice')
-  const name = t(`chordPlayer.sections.${section.kind}`)
+  const { t } = useTranslation(['practice', 'piece'])
+  const name = t(`piece:section.${section.kind}`)
   const bars = useMemo(() => sectionBars(section, meter), [section, meter])
   const perBar = beatsPerBar(meter)
   const wide = useMediaQuery(WIDER_THAN_PHONE)

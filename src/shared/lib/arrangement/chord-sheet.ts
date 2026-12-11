@@ -19,10 +19,24 @@ export const SECTION_KINDS = [
   'preChorus',
   'chorus',
   'bridge',
+  'interlude',
   'solo',
+  'ending',
   'outro',
+  'practice',
+  'hymn',
+  'part',
 ] as const
 export type SectionKind = (typeof SECTION_KINDS)[number]
+export const SHEET_SECTION_KINDS = [
+  'intro',
+  'verse',
+  'preChorus',
+  'chorus',
+  'bridge',
+  'solo',
+  'outro',
+] as const satisfies readonly SectionKind[]
 export const isSectionKind = (value: unknown): value is SectionKind =>
   SECTION_KINDS.some((kind) => kind === value)
 
