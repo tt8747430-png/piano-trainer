@@ -88,7 +88,7 @@ const REPEATS: ReadonlySet<EditorShortcut['type']> = new Set([
 ])
 
 const ownsKeys = (target: EventTarget | null) => isTyping(target) || inPopUp(target)
-const HAIRPINS = new Set(['cresc', 'dim', 'messa'])
+const HAIRPINS = new Set(['cresc', 'dim', 'messa', 'messaDown'])
 
 function useCloseTo(target: EditorTarget): () => void {
   const up = useUp()

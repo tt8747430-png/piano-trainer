@@ -118,7 +118,7 @@ export const parseTempoChange = (typed: string): Expression | null =>
 
 export const tempoChangeSaid = (expression: Expression): string => EXPRESSION_TEXT[expression]
 
-export type TypedHairpin = 'cresc' | 'dim' | 'messa'
+export type TypedHairpin = 'cresc' | 'dim' | 'messa' | 'messaDown'
 
 export interface TypedDynamicLine {
   readonly from: Dynamic | null
@@ -130,6 +130,7 @@ const HAIRPIN_WORDS: Readonly<Record<string, TypedHairpin>> = {
   '<': 'cresc',
   '>': 'dim',
   '<>': 'messa',
+  '><': 'messaDown',
   cresc: 'cresc',
   'cresc.': 'cresc',
   crescendo: 'cresc',
@@ -142,7 +143,7 @@ const HAIRPIN_WORDS: Readonly<Record<string, TypedHairpin>> = {
 }
 
 const DYNAMIC_LINE =
-  /^(?<from>[a-z]*)\s*(?<line><>|<|>|cresc(?:\.|endo)?|dim(?:\.|inuendo)?|decresc(?:\.|endo)?)\s*(?<to>[a-z]*)$/
+  /^(?<from>[a-z]*)\s*(?<line><>|><|<|>|cresc(?:\.|endo)?|dim(?:\.|inuendo)?|decresc(?:\.|endo)?)\s*(?<to>[a-z]*)$/
 
 const typedDynamic = (text: string | undefined): Dynamic | null | undefined =>
   text === undefined || text === '' ? null : DYNAMICS.find((each) => each === text)
@@ -161,6 +162,7 @@ const HAIRPIN_SIGNS: Readonly<Record<TypedHairpin, string>> = {
   cresc: '<',
   dim: '>',
   messa: '<>',
+  messaDown: '><',
 }
 
 export const dynamicLineSaid = (line: TypedDynamicLine): string =>

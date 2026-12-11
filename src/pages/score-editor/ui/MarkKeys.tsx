@@ -766,7 +766,7 @@ export function DynamicKeys() {
       </PanelGroup>
       <PanelGroup fold="dynamics/gradual" title={gradual}>
         <KeyGrid label={gradual}>
-          <LineKeys lines={['cresc', 'dim', 'messa']} />
+          <LineKeys lines={['cresc', 'dim', 'messa', 'messaDown']} />
           <FlagKey flag="hairpinWords" />
           <FlagKey flag="hairpinPoco" />
           <FlagKey flag="hairpinMolto" />

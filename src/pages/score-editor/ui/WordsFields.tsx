@@ -109,8 +109,8 @@ const dynamicOf = (text: string): TypedDynamic | undefined => {
   return qualifier && qualifiesAfter(qualifier) === (at === 0) ? { dynamic, qualifier } : undefined
 }
 
-const LINE_OF = { cresc: 'cresc', dim: 'dim', messa: 'messa' } as const
-const HAIRPIN_AT = { cresc: 'cresc', dim: 'dim', messa: 'cresc' } as const
+const LINE_OF = { cresc: 'cresc', dim: 'dim', messa: 'messa', messaDown: 'messaDown' } as const
+const HAIRPIN_AT = { cresc: 'cresc', dim: 'dim', messa: 'cresc', messaDown: 'dim' } as const
 
 const hasDynamic = (state: EditorState, dynamic: Dynamic) => {
   const marks = marksForField(state)

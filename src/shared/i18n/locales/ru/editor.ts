@@ -551,6 +551,7 @@ export const editor: LocaleResources['editor'] = {
     slur: 'Лига',
     cresc: 'Крещендо',
     messa: 'Messa di voce',
+    messaDown: 'Диминуэндо, затем крещендо',
     dim: 'Диминуэндо',
     '8va': 'Оттава вверх (8va)',
     '8vb': 'Оттава вниз (8vb)',

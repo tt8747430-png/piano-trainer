@@ -11,6 +11,7 @@ export const LINES = [
   'cresc',
   'dim',
   'messa',
+  'messaDown',
   '8va',
   '8vb',
   '15ma',
@@ -64,10 +65,13 @@ function drawn(notes: readonly DraftNote[], first: Tick, last: Tick, line: Line)
         at(last).some((n) => n.marks?.hairpin !== undefined)
       )
     case 'messa':
+    case 'messaDown': {
+      const [opens, turns] = SWELLS[line]
       return (
-        at(first).some((n) => n.marks?.hairpin === 'cresc') &&
-        notes.some((n) => n.startTick > first && n.startTick < last && n.marks?.hairpin === 'dim')
+        at(first).some((n) => n.marks?.hairpin === opens) &&
+        notes.some((n) => n.startTick > first && n.startTick < last && n.marks?.hairpin === turns)
       )
+    }
     case 'gliss':
       return at(first).some((n) => n.marks?.glissando)
     case 'bracket':
@@ -119,7 +123,15 @@ function lineMarks(
   return Object.keys(next).length > 0 ? next : undefined
 }
 
-function messaOver(draft: Draft, layer: NoteLayer, span: TickSpan, set?: boolean): Draft {
+const SWELLS = { messa: ['cresc', 'dim'], messaDown: ['dim', 'cresc'] } as const
+
+function swellOver(
+  draft: Draft,
+  layer: NoteLayer,
+  span: TickSpan,
+  swell: keyof typeof SWELLS,
+  set?: boolean,
+): Draft {
   const onsets = [...new Set(notesOf(draft, layer).map((n) => n.startTick))].filter(
     (at) => at >= span.from && at < span.to,
   )
@@ -128,11 +140,12 @@ function messaOver(draft: Draft, layer: NoteLayer, span: TickSpan, set?: boolean
   const middle = onsets[Math.floor(onsets.length / 2)]
   if (onsets.length < 3 || first === undefined || last === undefined || middle === undefined)
     return draft
-  const already = drawn(notesOf(draft, layer), first, last, 'messa')
+  const [opens, turns] = SWELLS[swell]
+  const already = drawn(notesOf(draft, layer), first, last, swell)
   if (set === already) return draft
-  if (already) return lineOver(draft, layer, { from: first, to: last + 1 }, 'cresc', false)
-  const swelled = lineOver(draft, layer, { from: first, to: middle + 1 }, 'cresc', true)
-  return lineOver(swelled, layer, { from: middle, to: last + 1 }, 'dim', true)
+  if (already) return lineOver(draft, layer, { from: first, to: last + 1 }, opens, false)
+  const swelled = lineOver(draft, layer, { from: first, to: middle + 1 }, opens, true)
+  return lineOver(swelled, layer, { from: middle, to: last + 1 }, turns, true)
 }
 
 export function lineOver(
@@ -142,7 +155,7 @@ export function lineOver(
   line: Line,
   set?: boolean,
 ): Draft {
-  if (line === 'messa') return messaOver(draft, layer, span, set)
+  if (line === 'messa' || line === 'messaDown') return swellOver(draft, layer, span, line, set)
   const notes = notesOf(draft, layer)
   const ends = reach(notes, span)
   if (!ends) return draft

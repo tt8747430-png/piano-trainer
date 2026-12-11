@@ -540,6 +540,7 @@ export const editor = {
     slur: 'Slur',
     cresc: 'Crescendo',
     messa: 'Messa di voce',
+    messaDown: 'Diminuendo, then crescendo',
     dim: 'Diminuendo',
     '8va': 'Ottava alta (8va)',
     '8vb': 'Ottava bassa (8vb)',
