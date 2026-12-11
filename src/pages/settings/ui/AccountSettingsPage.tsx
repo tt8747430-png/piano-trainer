@@ -8,7 +8,7 @@ import {
   Avatar,
   ConfirmDialog,
   DangerGroup,
-  DangerRow,
+  RowButton,
   GroupRow,
   RowLink,
   say,
@@ -134,7 +134,7 @@ function SignOut() {
   const [open, setOpen] = useState(false)
   return (
     <DangerGroup className="mt-0">
-      <DangerRow title={t('accountPage.signOut')} onClick={() => setOpen(true)} />
+      <RowButton tone="danger" title={t('accountPage.signOut')} onClick={() => setOpen(true)} />
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
@@ -166,7 +166,8 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
   }
   return (
     <DangerGroup className="mt-4">
-      <DangerRow
+      <RowButton
+        tone="danger"
         title={t('accountPage.delete.button')}
         disabled={!online || state.kind === 'deleting'}
         reason={t('account:problem.offline')}

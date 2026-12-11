@@ -9,7 +9,7 @@ import {
   BackButton,
   ButtonLink,
   DangerGroup,
-  DangerRow,
+  RowButton,
   NotFound,
   PlayButton,
   RoundButton,
@@ -92,7 +92,7 @@ function TakeView({ take }: { take: Take }) {
         <div className="flex w-full flex-col lg:max-w-140">
           <KeepBars take={take} kept={kept} pickup={pickup} onChange={setKept} />
           <DangerGroup>
-            <DangerRow title={t('recorder.delete')} onClick={remove} />
+            <RowButton tone="danger" title={t('recorder.delete')} onClick={remove} />
           </DangerGroup>
         </div>
       </div>

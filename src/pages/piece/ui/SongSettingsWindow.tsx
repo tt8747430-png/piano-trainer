@@ -19,14 +19,7 @@ import { songToShare, useShareSong } from '@/features/share'
 import { SongExportRows } from '@/features/files'
 import { useForgetScreens, type SettingsWindowPage, type SettingsWindowState } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import {
-  DangerGroup,
-  DangerRow,
-  RowButton,
-  SettingsGroup,
-  SettingsWindow,
-  ThingHead,
-} from '@/shared/ui'
+import { DangerGroup, RowButton, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
 import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
 import { useSongPublish } from '../model/use-song-publish'
@@ -181,7 +174,8 @@ export function SongSettingsWindow({
           {ownMusic ? (
             <div ref={danger} className="-mt-2">
               <DangerGroup>
-                <DangerRow
+                <RowButton
+                  tone="danger"
                   title={t(ownMusic.kind === 'song' ? 'settings.deleteSong' : 'reset')}
                   onClick={() => (ownMusic.kind === 'song' ? trash(ownMusic.id) : setAsking(true))}
                 />

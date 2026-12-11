@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { BackupFields, KeepOnDeviceFields } from '@/features/files'
 import { resetProgress } from '@/features/progress'
-import { ConfirmDialog, DangerGroup, DangerRow, SettingsGroup as Group } from '@/shared/ui'
+import { ConfirmDialog, DangerGroup, RowButton, SettingsGroup as Group } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { usePianoSound } from '../model/use-piano-sound'
 import { PianoSoundGroup, RemovePianoRow } from './PianoSoundGroup'
@@ -22,7 +22,7 @@ export function StoragePage() {
       <PianoSoundGroup piano={piano} />
       <DangerGroup className="mt-4">
         <RemovePianoRow piano={piano} />
-        <DangerRow title={t('progress.reset')} onClick={() => setConfirming(true)} />
+        <RowButton tone="danger" title={t('progress.reset')} onClick={() => setConfirming(true)} />
         <ConfirmDialog
           open={confirming}
           onOpenChange={setConfirming}

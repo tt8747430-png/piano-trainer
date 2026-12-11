@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { useOnline } from '@/shared/lib'
-import { RowButton, ConfirmDialog, DangerRow, SettingsGroup } from '@/shared/ui'
+import { RowButton, ConfirmDialog, SettingsGroup } from '@/shared/ui'
 import type { PianoSoundControl } from '../model/use-piano-sound'
 
 const megabytes = (bytes: number, locale: string) =>
@@ -104,7 +104,7 @@ export function RemovePianoRow({ piano }: { piano: PianoSoundControl }) {
   if (piano.sound.state !== 'known' || piano.sound.kept === 0) return null
   return (
     <>
-      <DangerRow title={t('pianoSound.remove')} onClick={() => setRemoving(true)} />
+      <RowButton tone="danger" title={t('pianoSound.remove')} onClick={() => setRemoving(true)} />
       <ConfirmDialog
         open={removing}
         onOpenChange={setRemoving}

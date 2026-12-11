@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OWN_NAME_MAX } from '@/entities/own-lessons'
-import { DangerGroup, DangerRow, NewSheet, RowButton, say, SettingsGroup } from '@/shared/ui'
+import { DangerGroup, NewSheet, RowButton, say, SettingsGroup } from '@/shared/ui'
 
 export interface OwnItemWords {
   readonly group: string
@@ -65,7 +65,7 @@ export function OwnDeleteGroup({
 }) {
   return (
     <DangerGroup className="mt-4">
-      <DangerRow title={words.delete} onClick={onDelete} />
+      <RowButton tone="danger" title={words.delete} onClick={onDelete} />
     </DangerGroup>
   )
 }

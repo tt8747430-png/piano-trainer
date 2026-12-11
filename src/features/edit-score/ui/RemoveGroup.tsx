@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { ContentKind } from '@/shared/api/content'
 import type { NetResult } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { ConfirmDialog, DangerGroup, DangerRow, say } from '@/shared/ui'
+import { ConfirmDialog, DangerGroup, RowButton, say } from '@/shared/ui'
 
 export function RemoveGroup({
   kind,
@@ -41,7 +41,7 @@ export function RemoveGroup({
   }
   return (
     <DangerGroup className="mt-4">
-      <DangerRow title={t('remove.delete')} onClick={() => setAsked(true)} />
+      <RowButton tone="danger" title={t('remove.delete')} onClick={() => setAsked(true)} />
       <ConfirmDialog
         open={asked}
         onOpenChange={setAsked}

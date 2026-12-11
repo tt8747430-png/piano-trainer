@@ -17,7 +17,6 @@ import {
   ButtonLink,
   ConfirmDialog,
   DangerGroup,
-  DangerRow,
   Problem,
   RowButton,
   RowLink,
@@ -143,7 +142,11 @@ export function SharedFolderPage() {
     <>
       {folder.mine ? (
         <DangerGroup footnote={t('groups.stopBody', { group: groupName })}>
-          <DangerRow title={t('groups.stopSharing')} onClick={() => setAsking(true)} />
+          <RowButton
+            tone="danger"
+            title={t('groups.stopSharing')}
+            onClick={() => setAsking(true)}
+          />
         </DangerGroup>
       ) : null}
       <ConfirmDialog
