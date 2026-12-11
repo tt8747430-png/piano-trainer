@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { PieceLink, type Entry } from '@/entities/piece'
 import { CheckMark, menuOf, MoreMenu, type RowAction } from '@/shared/ui'
 import { PieceMark } from '@/widgets/item-head'
-import { useEntryFace } from '@/widgets/piece-list'
+import { useEntryFace } from './use-entry-face'
 import { useSongStanding } from './use-song-status'
 
 const COLUMNS =

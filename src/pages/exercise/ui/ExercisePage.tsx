@@ -14,7 +14,7 @@ import {
 } from '@/entities/exercise'
 import { selectTempo, useProgress } from '@/entities/progress'
 import { PinnedKeyboard, TappableStaff, arrangeExercise } from '@/features/playback'
-import { PianoButton } from '@/widgets/practice-pages'
+import { PianoButton } from '@/widgets/collection'
 import { localText, useLocale } from '@/shared/i18n'
 import { useElementSize, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'

@@ -9,7 +9,7 @@ import {
   useAccompanimentLibrary,
   useArrangeMode,
   useLibraryNew,
-} from '@/widgets/practice-library'
+} from '@/widgets/collection'
 
 export function AccompanimentPage() {
   const { t } = useTranslation('practice')

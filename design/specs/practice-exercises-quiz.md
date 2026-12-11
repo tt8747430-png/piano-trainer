@@ -33,7 +33,7 @@ From r61 `research-player-songs.md` (removed; `git show f7e9ef0b9:.scratch/r61/p
 
 ## Today
 
-`src/pages/exercises` (the library, `widgets/practice-library`), `src/pages/exercise` (an exercise's page),
+`src/pages/exercises` (the library, `widgets/collection`), `src/pages/exercise` (an exercise's page),
 `src/pages/quiz` (`widgets/trainer-list`), `src/pages/trainer`; strings `practice.ts` `exercisePage`, `quiz.ts`.
 Exercises: rows with a book icon, a long line and ···, a pencil in the bar. Quiz: rows with coloured icons and an
 explanation line, My gaps behind a target icon in the bar.

@@ -8,7 +8,7 @@ import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { type SettingsWindowOpen } from '@/shared/lib'
 import { say, sayUndo, SettingsWindow, ThingHead } from '@/shared/ui'
-import { deleteOwn, InCoursesRow, OwnDeleteGroup, OwnItemRows } from '@/widgets/curriculum'
+import { deleteOwn, InCoursesRow, OwnDeleteGroup, OwnItemRows } from '@/widgets/collection'
 import { LessonMark } from './LessonMark'
 
 export function OwnLessonSettings({

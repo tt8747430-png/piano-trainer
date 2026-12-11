@@ -40,7 +40,7 @@ Roman numerals, from r61 `research-theory.md` (removed; `git show f7e9ef0b9:.scr
 
 ## Today
 
-`src/pages/progressions` → `widgets/practice-library` (tree, rows, search, sort, filter), `pages/progression`
+`src/pages/progressions` → `widgets/collection` (tree, rows, search, sort, filter), `pages/progression`
 (`ProgressionScreen`, `ProgressionLinePage`), content `entities/progression-library/content/library.ts`. Rows are cards
 with ··· and role chips; the page has a pencil in the bar and a gear.
 

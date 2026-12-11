@@ -8,7 +8,7 @@ import { OPEN_PLAINLY } from '@/shared/lib'
 import { printedBarNumber, numeralText, parseNumerals } from '@/shared/lib/music'
 import { GroupLink, GroupRows } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { useEntryFace } from '@/widgets/piece-list'
+import { useEntryFace } from '@/widgets/collection'
 
 const FIRST_ROWS = 8
 

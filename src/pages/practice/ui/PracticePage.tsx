@@ -12,7 +12,7 @@ import {
   PRACTICE_PAGES,
   usePageWords,
   type PracticePageId,
-} from '@/widgets/practice-pages'
+} from '@/widgets/collection'
 import { PageCard } from './PageCard'
 
 interface Place {

@@ -5,7 +5,7 @@ import { useFocusMode, useShownLocation } from '@/shared/lib'
 import { FloatingHost, RouteShellContext, ScreenBarProvider } from '@/shared/ui'
 import { TooltipProvider } from '@/shared/ui/primitives/tooltip'
 import { AppNav, PlaceActions } from '@/widgets/app-nav'
-import { usePracticeVisits } from '@/widgets/practice-pages'
+import { usePracticeVisits } from '@/widgets/collection'
 import { SearchPaletteProvider } from '@/widgets/search-palette'
 
 export function AppShell({ children }: { children: ReactNode }) {

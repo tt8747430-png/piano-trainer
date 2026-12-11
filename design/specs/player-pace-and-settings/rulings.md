@@ -227,7 +227,7 @@ accompaniment", "use professional names", "one cancels another"; v137's switch a
   manuals), Yamaha arranger keyboards' style list (styles under family headings, a Favourites family), Logic Pro's
   Keyboard Session Player (Block, Broken, Arpeggiated styles with presets, user presets saved; support.apple.com).
 - Second pass ("research more and improve this"): the page now takes the shape of the app's own library
-  (`widgets/practice-library`, the Songs library's shape), so the Player and Practice › Accompaniment read alike;
+  (`widgets/collection`, the Songs library's shape), so the Player and Practice › Accompaniment read alike;
   Smart Pianist's pattern list (Block · Arpeggio families, one list) and forScore's searchable lists agree.
 - Third pass ("make more like a library and better filtering and better structure, research properly"):
   Band-in-a-Box's StylePicker filters by genre, feel, time signature and tempo, keeps Favorites and Recently Played,
@@ -235,7 +235,7 @@ accompaniment", "use professional names", "one cancels another"; v137's switch a
   sorts by title, rating, difficulty or key and filters by rules over composer, genre and tag (forscore.co,
   Sorting Scores, menu search and filters); flowkey filters its library by level (Beginner to Pro) and category;
   the app's own library holds Sort (book order, name, level) and a Filter sheet (Level, Book or style) with its
-  count and removable chips (`widgets/practice-library`, `LibrarySearch`).
+  count and removable chips (`widgets/collection`, `LibrarySearch`).
 - Will build: Back · **Pattern**; **Search patterns** (name and both hands' figures) and the **Sort and filter**
   button beside it, with the number of filters on it. Under them a row of chips that scrolls sideways (owner: "i like
   also the chips at the top to filter"), one on at a time: **All · Favourites · Recently used · Called to Play ·

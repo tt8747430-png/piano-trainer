@@ -22,9 +22,10 @@ seen (its roll) and heard (Listen) before it is chosen, as Smart Pianist's style
   a song it is used in) · Practise (the Player). On a laptop the keys run across the top, the pattern on the left,
   its hands and uses on the right. More holds Make your own from it, Hide, Edit, Publish, Delete. Never a star, the
   keys docked at the foot, or Practise in the Player as a bar across the page.
+
 ## Today
 
-`src/pages/accompaniment` → `widgets/practice-library`; content `entities/pattern/content/patterns.ts`. Rows with an
+`src/pages/accompaniment` → `widgets/collection`; content `entities/pattern/content/patterns.ts`. Rows with an
 icon, a long description, a level and ···; "Course in Learn" and "Songs in Songs" chips at the top; Show all 17; a
 pencil in the bar.
 

@@ -14,7 +14,7 @@ import {
   RailPanel,
   type MenuAction,
 } from '@/shared/ui'
-import { StaffList, type StaffRow } from '@/widgets/instrument-list'
+import { StaffList, type StaffRow } from '@/widgets/collection'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { instrumentCount, NEW_INSTRUMENTS, voiceOf } from '../model/instruments'
 import { useEditorStaves } from '../model/use-editor-staves'

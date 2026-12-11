@@ -7,7 +7,7 @@ import { readSharedEntries, useGroupsData, useKeepSharesCurrent } from '@/featur
 import { cn, isOneOf } from '@/shared/lib'
 import { OpensMark } from '@/shared/ui'
 import { PlaylistCover } from '@/widgets/item-head'
-import { useHoldsLine, type FolderHolds } from '@/widgets/song-library'
+import { useHoldsLine, type FolderHolds } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
 
 const isFolderPaint = isOneOf(FOLDER_PAINTS)

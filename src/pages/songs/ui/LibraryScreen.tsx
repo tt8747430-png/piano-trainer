@@ -18,7 +18,7 @@ import { editFolder, FolderEditPanel, type FolderEdit } from '@/features/manage-
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useSongDrop, useSongImport } from '@/features/files'
 import { cn, useMediaQuery, useSetSearch, LAPTOP } from '@/shared/lib'
-import { PLACE_COLUMN } from '@/widgets/song-library'
+import { PLACE_COLUMN } from '@/widgets/collection'
 import type { FolderSearch, SongsFilter } from '../model/songs-filter'
 import { useLibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'

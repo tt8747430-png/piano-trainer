@@ -22,7 +22,7 @@ import {
   SettingsGroup,
 } from '@/shared/ui'
 import { patternSample } from '@/widgets/pattern-music'
-import { ALL, FAVOURITES, MINE, RECENT, type PracticeLibraryView } from '@/widgets/practice-library'
+import { ALL, FAVOURITES, MINE, RECENT, type PracticeLibraryView } from '@/widgets/collection'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'
 import { FilterButton } from './FilterButton'

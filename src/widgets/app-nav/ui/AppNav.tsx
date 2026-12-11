@@ -26,7 +26,7 @@ import { keyHint, useShortcutsPlatform, useShortcuts, type Combo } from '@/share
 import { Avatar } from '@/shared/ui'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/primitives/tooltip'
 import { useSearchPalette } from '@/widgets/search-palette'
-import { SongsPlaces, useSongsPlaceShown } from '@/widgets/song-library'
+import { SongsPlaces, useSongsPlaceShown } from '@/widgets/collection'
 import { SidebarAccount } from './SidebarAccount'
 import { SidebarRecents } from './SidebarRecents'
 import { SidebarSearch } from './SidebarSearch'

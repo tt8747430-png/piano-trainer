@@ -19,7 +19,7 @@ import {
 } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { PinnedKeyboard, useShownKeys, PROGRESSION } from '@/features/playback'
-import { PianoButton } from '@/widgets/practice-pages'
+import { PianoButton, EntryRow } from '@/widgets/collection'
 import {
   deleteOwnPattern,
   restoreOwnPattern,
@@ -43,7 +43,6 @@ import {
   type MenuAction,
 } from '@/shared/ui'
 import { PatternPieces, PatternStaff, usePatternSample } from '@/widgets/pattern-music'
-import { EntryRow } from '@/widgets/piece-list'
 import { useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@/shared/lib/music'
 import { ProgressionPractice } from '@/widgets/explorer'

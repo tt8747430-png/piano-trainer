@@ -8,7 +8,7 @@ import {
   SearchField,
   Segmented,
 } from '@/shared/ui'
-import { PLACE_COLUMN, PlaceBar } from '@/widgets/song-library'
+import { PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 import { EXPLORE_CATEGORIES, EXPLORE_KINDS, type SongsHome } from '../model/explore-view'
 import { ExploreResults, ExploreSort } from './ExploreResults'
 import { useExploreFeed } from './use-explore-feed'

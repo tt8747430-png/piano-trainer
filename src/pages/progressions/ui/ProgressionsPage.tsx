@@ -7,7 +7,7 @@ import { C_MAJOR, keyParam } from '@/shared/lib/music'
 import { BackButton, type MenuAction } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { NewProgressionSheet } from '@/widgets/document'
-import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/practice-library'
+import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
 import { KeepProgressionSheet } from '@/widgets/explorer'
 import { useProgressionLibrary } from '../model/use-progression-library'
 

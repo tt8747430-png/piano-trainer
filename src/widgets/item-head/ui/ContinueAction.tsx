@@ -13,7 +13,7 @@ import {
   journeyProgress,
   reviewStep,
   useStepTitle,
-} from '@/widgets/curriculum'
+} from '@/widgets/collection'
 
 export function ContinueAction() {
   const { t } = useTranslation('learn')

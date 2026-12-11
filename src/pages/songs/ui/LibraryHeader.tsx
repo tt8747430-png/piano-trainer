@@ -6,7 +6,7 @@ import { ShareFolderSheet, useFolderShare } from '@/features/share'
 import { useMediaQuery, useUp, LAPTOP } from '@/shared/lib'
 import { BackButton, MoreMenu, ScreenHeader, type EditAction, type MenuAction } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { PlaceBar } from '@/widgets/song-library'
+import { PlaceBar } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
 import { useLeaveFolder } from '../model/use-leave-folder'
 

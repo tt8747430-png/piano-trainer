@@ -20,7 +20,7 @@ import {
   ThingHead,
 } from '@/shared/ui'
 import { DraftPublishScreen, NotOpen, PublishRow } from '@/widgets/document'
-import { LibraryTile } from '@/widgets/practice-library'
+import { LibraryTile } from '@/widgets/collection'
 
 const progressionPath = (progression: LibraryProgression): string =>
   `/practice/progressions/${progression.id}`

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { BackButton, ScreenHeader } from '@/shared/ui'
 import { ScaleExplorer, type ScaleView } from '@/widgets/explorer'
-import { GearButton, PianoButton } from '@/widgets/practice-pages'
+import { GearButton, PianoButton } from '@/widgets/collection'
 import { StepPanel } from '@/widgets/document'
 
 export function ScalesPage() {

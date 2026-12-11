@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { stepOf, type StepId } from '@/entities/step'
 import { LearnedButton } from '@/features/progress'
 import { ButtonLink } from '@/shared/ui'
-import { useStepTitle } from '@/widgets/curriculum'
+import { useStepTitle } from '@/widgets/collection'
 
 export function StepPanel({ step }: { step: StepId }) {
   const { t } = useTranslation('practice')

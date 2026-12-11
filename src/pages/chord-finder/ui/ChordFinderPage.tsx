@@ -18,7 +18,7 @@ import {
   SheetContent,
   usePlayKey,
 } from '@/shared/ui'
-import { PianoButton, SettingsGear } from '@/widgets/practice-pages'
+import { PianoButton, SettingsGear } from '@/widgets/collection'
 import { ToolPage } from '@/widgets/tool-page'
 import { scaleOverlay } from '../model/scale-overlay'
 import {

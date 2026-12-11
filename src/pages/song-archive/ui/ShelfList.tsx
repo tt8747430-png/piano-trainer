@@ -18,8 +18,7 @@ import {
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { PieceMark } from '@/widgets/item-head'
-import { useEntryFace } from '@/widgets/piece-list'
-import { PLACE_COLUMN, PlaceBar } from '@/widgets/song-library'
+import { useEntryFace, PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 
 export interface ShelfItem {
   readonly key: string

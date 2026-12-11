@@ -14,7 +14,7 @@ import {
   type RowAction,
 } from '@/shared/ui'
 import { PieceMark } from '@/widgets/item-head'
-import { useEntryFace } from '@/widgets/piece-list'
+import { useEntryFace } from './use-entry-face'
 import { useSongStatus } from './use-song-status'
 
 export const SONG_FACE =

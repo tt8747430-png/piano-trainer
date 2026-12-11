@@ -10,7 +10,7 @@ import {
   type AccompanimentChoice,
   type PatternFit,
 } from '@/entities/pattern'
-import type { PracticeLibraryView } from '@/widgets/practice-library'
+import type { PracticeLibraryView } from '@/widgets/collection'
 import { PATTERN_VIEW } from '../model/pattern-folds'
 import type { FigureChange } from '../model/setup-params'
 import { FigurePage } from './FigurePage'

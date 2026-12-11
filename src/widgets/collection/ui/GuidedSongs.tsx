@@ -4,7 +4,7 @@ import type { Course } from '@/entities/course'
 import { PieceLink, pieceById, type Entry } from '@/entities/piece'
 import { RowLink } from '@/shared/ui'
 import { PieceMark } from '@/widgets/item-head'
-import { useEntryFace } from '@/widgets/piece-list'
+import { useEntryFace } from './use-entry-face'
 
 function GuidedSong({ entry }: { entry: Entry }) {
   const { face } = useEntryFace(entry)

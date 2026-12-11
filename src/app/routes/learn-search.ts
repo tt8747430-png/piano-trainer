@@ -1,5 +1,5 @@
 import { readText } from '@/shared/lib'
-import type { LearnEdit, OwnLibraryView } from '@/widgets/curriculum'
+import type { LearnEdit, OwnLibraryView } from '@/widgets/collection'
 import { routeSearch, type Raw } from './read-search'
 
 function readLearnEdit(raw: Raw): LearnEdit {

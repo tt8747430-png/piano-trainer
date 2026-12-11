@@ -11,7 +11,7 @@ import {
   OwnItems,
   useNewOwnActions,
   type OwnKind,
-} from '@/widgets/curriculum'
+} from '@/widgets/collection'
 
 export function LearnPage() {
   const { t } = useTranslation('learn')

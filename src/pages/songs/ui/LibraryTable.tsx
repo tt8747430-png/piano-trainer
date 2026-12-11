@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { LIBRARY_SORTS, SORT_DIRECTIONS } from '@/entities/library'
 import { SortMenu } from '@/shared/ui'
-import { SongTable } from '@/widgets/song-library'
+import { SongTable } from '@/widgets/collection'
 import { songKey, type LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
 import { songActions } from './row-actions'
