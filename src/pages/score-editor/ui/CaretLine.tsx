@@ -51,7 +51,8 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
             ? `${layerName(layer)} · ${t('voice.numbered', { n: voice })}`
             : layerName(layer)
   const page = useCaretPage()
-  const located = page === null ? where : `${t('caret.page', { n: page })} · ${where}`
+  const located =
+    page === null ? where : `${t('caret.page', { n: page.page, of: page.pages })} · ${where}`
   const placed = said.kind === 'end' ? located : `${part} · ${located}`
   const inserting = insert && layer !== 'chords'
   const modes = [
