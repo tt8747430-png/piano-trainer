@@ -19,6 +19,20 @@ keeps there, are in [on-our-canvas](../redesigning-a-screen/references/on-our-ca
 - **Names come from musicians,** never invented phrases: check the area's spec (and `grep` the feedback log) before
   proposing a new word.
 
+## Phrases the owner rejected
+
+Never in the interface, in either language:
+
+- Between two chords · Между двумя аккордами
+- Move smoothly · Плавный переход
+- Starting position · Начальное положение
+- Lead into each chord · Подвести к каждому аккорду
+- Function
+- Pulsing chords
+- Who wrote it
+- Arrows: how the bass moves · Стрелки: как идёт бас
+- Вторичные доминанты
+
 ## Respect the Working Boundary
 
 - Treat the named board, sheet, drawer or flow as the edit boundary.

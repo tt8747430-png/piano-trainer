@@ -352,8 +352,8 @@ How the work is run, not how a screen looks. The repo already carries most of th
   are settled. `grill-with-docs` (v1.3's `grilling`, folded in) asks every open question whose parent is settled in one numbered round.
 - **What cannot be settled by talking gets a prototype:** a few versions that look nothing alike, to click and pick
   from; the canvas is that, but with the variants side by side, not one guess per round.
-- **Keep the glossary:** one line per term and the words to avoid (`CLAUDE.md`'s "Words in code", the avoid-words
-  test). "Wait, what?" means say it again plainly.
+- **Keep the glossary:** one line per term and the words to avoid (`CLAUDE.md`'s "Words in code", the rejected phrases
+  in `ux-writing`). "Wait, what?" means say it again plainly.
 - **Slices, a fresh head each; review at another desk:** a reviewer that never saw the work reads it against the spec
   and against the standards.
 - **Retro before the chat is cleared:** what the agent struggled with becomes a check where a machine can spot it,

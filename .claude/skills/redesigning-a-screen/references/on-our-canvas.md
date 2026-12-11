@@ -25,7 +25,7 @@ loop `redesigning-a-screen` sets out; `owner-way` and `CLAUDE.md` still bind eve
 - **A change to the kit or a generator is ours** (`owner-way`, Whose decision): make it, then say in the report which
   boards it changes.
 - **Measure, then say.** Every finding cites a number from the runtime or a line of the generator.
-- **The words are the owner's:** musician's terms, `avoid-words.test.ts`, every string in `en` and `ru` when ported.
+- **The words are the owner's:** musician's terms, the rejected phrases in `ux-writing`, every string in `en` and `ru` when ported.
 
 Read by `design-consistency` (with its spacing audit), `interface-review`, `ux-writing`, and this skill's
 [screen-design](screen-design.md), [states](states.md), [phone-from-laptop](phone-from-laptop.md) and

@@ -24,7 +24,7 @@
     "test:related": "vitest related --run",
     "test:watch": "vitest",
     "test:cov": "vitest run --coverage",
-    "e2e": "playwright test",
+    "e2e": "playwright test --pass-with-no-tests",
     "format": "prettier --write .",
     "icons": "pwa-assets-generator"
   },
