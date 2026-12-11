@@ -7,9 +7,9 @@ const toggleVariants = cva(
   {
     variants: {
       size: {
-        default: 'h-11 min-w-11 gap-2 rounded-2xl px-4',
-        icon: 'size-11 rounded-full',
-        tile: 'min-h-18 w-full flex-col gap-1.5 rounded-2xl px-2 py-2.5 text-sm leading-tight font-medium whitespace-normal text-muted-foreground aria-pressed:text-foreground',
+        default: 'h-11 min-w-11 gap-2 rounded-control px-4',
+        icon: 'size-11 rounded-pill',
+        tile: 'min-h-18 w-full flex-col gap-1.5 rounded-control px-2 py-2.5 text-sm leading-tight font-medium whitespace-normal text-muted-foreground aria-pressed:text-foreground',
       },
     },
     defaultVariants: { size: 'default' },

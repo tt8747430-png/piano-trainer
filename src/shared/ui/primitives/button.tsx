@@ -19,10 +19,10 @@ const buttonVariants = cva(
         quiet: 'bg-muted text-foreground hover:brightness-97',
         soft: 'border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
         surface:
-          'rounded-full border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
-        bar: 'glass rounded-full border-0 text-subhead font-semibold text-foreground hover:brightness-97 aria-expanded:brightness-97 aria-pressed:bg-chosen [&_svg:not([class*=size-])]:size-5.5',
+          'rounded-pill border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
+        bar: 'glass rounded-pill border-0 text-subhead font-semibold text-foreground hover:brightness-97 aria-expanded:brightness-97 aria-pressed:bg-chosen [&_svg:not([class*=size-])]:size-5.5',
         link: 'rounded-none text-base font-semibold text-link underline-offset-4 hover:underline',
-        tool: 'rounded-full font-semibold text-foreground hover:bg-muted aria-expanded:bg-muted aria-pressed:bg-chosen',
+        tool: 'rounded-pill font-semibold text-foreground hover:bg-muted aria-expanded:bg-muted aria-pressed:bg-chosen',
       },
       size: {
         default:
