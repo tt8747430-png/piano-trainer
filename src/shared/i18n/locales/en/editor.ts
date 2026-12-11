@@ -655,6 +655,8 @@ export const editor = {
   caretLockedHint: 'Caret locked',
   bothStaves: 'Input on both staves',
   bothStavesHint: 'Both staves, split at middle C',
+  nextHere: 'Next item at this place',
+  previousHere: 'Previous item at this place',
   scissorsEvery: 'Scissors, into the chosen value',
   extendToNext: 'Extend to next note',
   shortenToNext: 'Shorten to next note',

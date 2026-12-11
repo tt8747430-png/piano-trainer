@@ -1382,3 +1382,10 @@ state only, not saved. Voice colours wait: they need a saved View setting.
 `dorico/score-editing/NOTE_INPUT.md` N4.4: a View switch, Voice colours, after Shape notes, draws voice 2 in its
 own colour (the MEI layer's type `voice-2`, `score.css`), on the editor's and the Player's score. A saved View
 switch like Shape notes (`scoreView.voiceColours`, read with its default when missing, as Shape notes was added).
+
+### The items at one place, Dorico's Tab (built 2026-12-11)
+
+`dorico/score-editing/SELECTION.md` S3.9: Dorico's Tab steps through the items stacked at one beat. Here ⌥Tab
+(⇧⌥Tab back; Tab itself keeps moving the keyboard's focus) chooses each mark on the caret's note in turn
+(articulations, ornaments, slur, hairpin, dynamic, text, pedal), and past the last returns to the note. Its words:
+"Next item at this place", "Previous item at this place".

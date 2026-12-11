@@ -661,6 +661,8 @@ export const editor: LocaleResources['editor'] = {
   caretLockedHint: 'Курсор закреплён',
   bothStaves: 'Ввод на оба нотоносца',
   bothStavesHint: 'Оба нотоносца, раздел на до первой октавы',
+  nextHere: 'Следующий элемент на этом месте',
+  previousHere: 'Предыдущий элемент на этом месте',
   scissorsEvery: 'Ножницы, на выбранные длительности',
   extendToNext: 'Продлить до следующей ноты',
   shortenToNext: 'Укоротить до следующей ноты',

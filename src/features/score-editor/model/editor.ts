@@ -61,6 +61,7 @@ import {
   lineEndOf,
   markAnchor,
   marksLike,
+  marksAt,
   intensityStepped,
   markStep,
   moveMark,
@@ -271,6 +272,18 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
 }
 
 function reduceChosen(state: EditorState, action: EditorAction): EditorState {
+  if (action.type === 'markHere') {
+    if (state.layer === 'chords') return state
+    const chosen = state.mark
+    const at = chosen ? markAnchor(state.draft, chosen) : state.caret
+    const here = marksAt(state.draft, state.layer, at)
+    const now = chosen ? here.findIndex((each) => sameMark(each, chosen)) : -1
+    const index =
+      now === -1 ? (action.direction === 1 ? 0 : here.length - 1) : now + action.direction
+    const next = here[index]
+    if (!next) return chosen ? { ...state, mark: null, moreMarks: [] } : state
+    return reduceChosen(state, { type: 'chooseMark', mark: next })
+  }
   if (action.type === 'chooseMark') {
     if (action.more && state.mark) return withMore(state, action.mark)
     const placed = noted(
@@ -1299,6 +1312,7 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
     case 'redo':
       return undone(state, action.type)
     case 'chooseMark':
+    case 'markHere':
     case 'moveMark':
     case 'stretchMark':
     case 'intensity':

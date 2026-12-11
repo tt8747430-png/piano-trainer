@@ -59,6 +59,16 @@ export function useEditorShortcutList(run: {
     },
     { label: t('shortcuts.mode'), shown: keys('mode'), run: () => run.tool('mode') },
     {
+      label: t('nextHere'),
+      shown: keys('nextHere'),
+      run: () => run.tool('nextHere'),
+    },
+    {
+      label: t('previousHere'),
+      shown: keys('previousHere'),
+      run: () => run.tool('previousHere'),
+    },
+    {
       label: t('bothStaves'),
       shown: keys('bothStaves'),
       run: () => run.tool('bothStaves'),

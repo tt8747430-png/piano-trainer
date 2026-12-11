@@ -159,6 +159,7 @@ export type EditorAction =
   | { readonly type: 'addOnDrag' }
   | { readonly type: 'lockCaret' }
   | { readonly type: 'bothStaves' }
+  | { readonly type: 'markHere'; readonly direction: -1 | 1 }
   | { readonly type: 'mergePedals' }
   | { readonly type: 'requantize' }
   | { readonly type: 'intoKey' }
