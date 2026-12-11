@@ -10,7 +10,8 @@ import {
 } from '@/shared/lib/music'
 import type { BarLabel } from './bar-labels'
 import { ChordPrintStyle } from './chord-print'
-import { LabelShiftsShown } from './label-shifts'
+import { ChordsBetween, LabelShiftsShown } from './label-shifts'
+import { staffGapMiddle } from './layout'
 import { spaceOf } from './selection'
 import { CHORD_ROW, chordKey, labelKey } from '@/shared/lib/notation'
 import { LABEL_INSET_PX } from './label-row'
@@ -123,6 +124,7 @@ export function LabelRow({
   const text = usePageText()
   const shown = rowChords(layout, chords, size * useTextScale('chords'))
   const shifts = use(LabelShiftsShown)
+  const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
   const half = spaceOf(layout) / 2
   const labelPx =
     labels.some(Boolean) || headings.length > 0
@@ -184,10 +186,14 @@ export function LabelRow({
             className="absolute font-[family-name:var(--chords-font,var(--font-display))] leading-none font-bold whitespace-nowrap"
             style={{
               left: x,
-              bottom: Math.max(
-                LEAST_CHORD_LIFT,
-                Math.min(CHORD_CLEARANCE * 2 * half, row - labelPx - px),
-              ),
+              ...(middle === null
+                ? {
+                    bottom: Math.max(
+                      LEAST_CHORD_LIFT,
+                      Math.min(CHORD_CLEARANCE * 2 * half, row - labelPx - px),
+                    ),
+                  }
+                : { top: row + middle - px / 2 }),
               fontSize: px,
               ...(x1 !== 0 || y1 !== 0 ? { translate: `${x1}px ${y1}px` } : {}),
             }}

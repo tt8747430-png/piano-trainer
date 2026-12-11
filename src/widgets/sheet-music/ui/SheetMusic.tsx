@@ -10,7 +10,7 @@ import {
 } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { noteIds, type ScoreAnnotation, type StaffId } from '@/shared/lib/notation'
-import { fullLayout, staffScale, type PieceLayout, type ScoreHeader } from '@/entities/piece'
+import { staffScale, type PieceLayout, type ScoreHeader, staffGapOf } from '@/entities/piece'
 import { MagicMargin, PageCanvas, SheetPage, type VerdictMark } from '@/shared/ui'
 import { labelRow, ScoreView, type Picked } from '@/shared/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
@@ -96,7 +96,7 @@ export function SheetMusic({
   const line = useRef<HTMLDivElement>(null)
   const rowAt = (size: number) => labelRow(chordNames, size)
   const scale = PRINT_SCALE * staffScale(layout)
-  const gap = fullLayout(layout).staffSpace * PANORAMA_STAFF_SPACE
+  const gap = staffGapOf(layout, chordNames) * PANORAMA_STAFF_SPACE
   const anchor = useRef<number | null>(null)
   const group = performance.beatGroups[current]
   const onChoose = useLatestCallback((at: number, extend: boolean) => {

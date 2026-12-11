@@ -5,6 +5,8 @@ export const NO_LABEL_SHIFTS: LabelShifts = {}
 
 export const LabelShiftsShown = createContext<LabelShifts>(NO_LABEL_SHIFTS)
 
+export const ChordsBetween = createContext(false)
+
 export const TITLE_SHIFT = 'title'
 export const CREDITS_SHIFT = 'credits'
 export const HEAD_STEP = 4

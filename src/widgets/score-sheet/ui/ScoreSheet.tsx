@@ -1,7 +1,13 @@
 import type { SheetGestures } from '../model/gestures'
 import { useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { fullLayout, staffScale, usePrintedNames, useStaffNames } from '@/entities/piece'
+import {
+  fullLayout,
+  staffScale,
+  usePrintedNames,
+  useStaffNames,
+  staffGapOf,
+} from '@/entities/piece'
 import { barAt, barsOf, type Draft, type Layer } from '@/features/score-editor'
 import {
   PAGE,
@@ -144,7 +150,7 @@ export function ScoreSheet({
   const laterLabels = useMemo(() => lineLabels(labels, naming.later), [labels, naming.later])
   const layerName = useLayerName(draft.staves)
   const headings = useHeadings(draft)
-  const gap = fullLayout(draft.layout).staffSpace
+  const gap = staffGapOf(draft.layout, chordNames)
   const paper = deskWidth - PHONE_PAGE_INSET
   const fitted = phonePage
     ? Math.min(1, Math.max(LEAST_SCALE, paper / FULL_WIDTH)) * staffScale(draft.layout)

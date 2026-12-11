@@ -11,7 +11,7 @@ import {
   useElementSize,
   useMediaQuery,
 } from '@/shared/lib'
-import { fullLayout, staffScale, type PieceLayout, type ScoreHeader } from '@/entities/piece'
+import { staffScale, type PieceLayout, type ScoreHeader, staffGapOf } from '@/entities/piece'
 import {
   hasCredits,
   LINES_HEAD,
@@ -110,7 +110,7 @@ export function SheetLines({
   const upright = useMediaQuery(PHONE_UPRIGHT)
   const phonePage = pages && upright
   const labels = labelRow(chordNames)
-  const gap = fullLayout(layout).staffSpace
+  const gap = staffGapOf(layout, chordNames)
   const seen = phonePage ? width - PHONE_PAGE_INSET : width
   const across = Math.min(1, Math.max(LEAST_SCALE, seen / FULL_WIDTH)) * staffScale(layout)
   const scale = phonePage

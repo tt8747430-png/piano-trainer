@@ -10,6 +10,7 @@ export {
   type SignKind,
   type StaffLabel,
   type Tupleted,
+  staffGapMiddle,
 } from './layout'
 export { leftAt, xAtTick } from './layout'
 export { barLabels, type BarLabel, type LabelledBar } from './bar-labels'
@@ -19,6 +20,7 @@ export {
   CREDITS_SHIFT,
   HEAD_STEP,
   LabelShiftsShown,
+  ChordsBetween,
   NO_LABEL_SHIFTS,
   TITLE_SHIFT,
 } from './label-shifts'

@@ -5,6 +5,7 @@ import {
   pageMm,
   type LastLine,
   type PieceLayout,
+  staffGapOf,
 } from '@/entities/piece'
 
 const STRETCH_PAST: Readonly<Record<LastLine, number>> = { never: 1, pastHalf: 0.5, always: 0 }
@@ -25,7 +26,7 @@ export function pageSetup(layout: PieceLayout | undefined): PageSetup {
       right: full.margins.right * MM_PER_CM,
     },
     staffMm: full.staffSize,
-    staffSpace: full.staffSpace,
+    staffSpace: staffGapOf(layout, true),
     systemSpace: full.systemSpace,
     noteSpacing: (full.noteSpacing - NOTE_SPACING.min) / (NOTE_SPACING.max - NOTE_SPACING.min),
     measureNumbers: full.measureNumbers,

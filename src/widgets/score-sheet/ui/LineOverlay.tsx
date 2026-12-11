@@ -45,6 +45,8 @@ import {
   ScoreMark,
   LabelShiftsShown,
   spaceOf,
+  ChordsBetween,
+  staffGapMiddle,
   useSheetChoice,
   xAtTick,
   type ScoreLayout,
@@ -67,7 +69,7 @@ import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
 import type { EditPrinted } from '../model/printed'
 import { EditorCaret } from './EditorCaret'
 import { AlongTargets } from './AlongTargets'
-import { ChordBoxes } from './ChordBoxes'
+import { ChordBoxes, chordTop } from './ChordBoxes'
 import { StemTips } from './StemTips'
 import { AccidGrips } from './AccidGrips'
 import { ArcGrip } from './ArcGrip'
@@ -193,6 +195,7 @@ export function LineOverlay({
   const least = useTouchTarget()
   const comments = use(SheetCommentsShown)
   const chordScale = useTextScale('chords')
+  const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
   const printed = chordNames ? rowChords(layout, music.chords, labels * chordScale) : []
   const caretStaff = staffOfLayer(layout.staves, layer)
   const placeOf = (open: SheetField, at: Tick): FieldBox | null => {
@@ -205,7 +208,7 @@ export function LineOverlay({
       const box = chordFieldBox(layout, printed, at, row)
       return {
         left: box.left + (own?.x ?? 0) * half,
-        top: -2 - size + ((lineShifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half,
+        top: chordTop(size, middle) + ((lineShifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half,
         width: box.width,
         height: size,
       }
@@ -245,7 +248,9 @@ export function LineOverlay({
       size: chord.size,
       box: {
         left,
-        top: -row - (height - row) / 2 + (lineShifts[CHORD_ROW]?.y ?? 0) * (spaceOf(layout) / 2),
+        top:
+          (middle === null ? -row - (height - row) / 2 : middle - height / 2) +
+          (lineShifts[CHORD_ROW]?.y ?? 0) * (spaceOf(layout) / 2),
         width: right - left,
         height,
       },
@@ -972,6 +977,7 @@ export function LineOverlay({
           xOf={xOfTick}
           half={spaceOf(layout) / 2}
           rowLift={(lineShifts[CHORD_ROW]?.y ?? 0) * (spaceOf(layout) / 2)}
+          middle={middle}
           shiftOf={(from) => lineShifts[chordKey(from)]}
           placeName={placeAt}
           takes={(from, to) => canChordPlace?.(from, to) ?? false}

@@ -135,3 +135,11 @@ export function leftAt(
     .map((drawn) => drawn.left)
   return edges.length > 0 ? Math.min(...edges) : xAtTick(layout, tick)
 }
+
+export function staffGapMiddle(layout: Pick<ScoreLayout, 'staves'>): number | null {
+  const bands = Object.values(layout.staves)
+    .flatMap((band) => (band ? [band] : []))
+    .sort((a, b) => a.top - b.top)
+  const [upper, lower] = bands
+  return upper && lower ? (upper.bottom + lower.top) / 2 : null
+}

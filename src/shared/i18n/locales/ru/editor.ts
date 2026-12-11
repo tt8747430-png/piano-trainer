@@ -399,6 +399,8 @@ export const editor: LocaleResources['editor'] = {
     chordPrint: { majorSeventh: 'Большой септаккорд', minor: 'Минор', diminished: 'Уменьшённый' },
     pageNumbers: 'Номера страниц',
     pageNumberChoices: { fromSecond: 'Со второй страницы', none: 'Нет' },
+    chordPlace: 'Место',
+    chordPlaceChoices: { above: 'Над нотами', between: 'Между нотоносцами' },
     margins: 'Поля (см)',
     marginSides: { top: 'Сверху', bottom: 'Снизу', left: 'Слева', right: 'Справа' },
     staffSize: 'Размер нотоносца',

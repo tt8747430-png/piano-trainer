@@ -9,6 +9,7 @@ import {
   LAST_LINES,
   MEASURE_NUMBERS,
   PAGE_NUMBERS,
+  CHORD_PLACES,
   MUSIC_FONTS,
   NOTE_SPACING,
   ORIENTATIONS,
@@ -628,6 +629,20 @@ export function LayoutPanel() {
           'chords',
           printedChords(layout.chordPrint).join(', '),
           <>
+            <div className="flex flex-col gap-2">
+              <span aria-hidden className="font-semibold">
+                {t('layout.chordPlace')}
+              </span>
+              <Segmented
+                label={t('layout.chordPlace')}
+                value={layout.chordPlace}
+                options={CHORD_PLACES.map((each) => ({
+                  value: each,
+                  label: t(`layout.chordPlaceChoices.${each}`),
+                }))}
+                onChange={(chordPlace) => set({ chordPlace })}
+              />
+            </div>
             {printRow('majorSeventh', MAJOR_SEVENTHS, 0)}
             {printRow('minor', MINORS, 1)}
             {printRow('diminished', DIMINISHEDS, 2)}

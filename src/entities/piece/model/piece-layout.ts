@@ -89,6 +89,9 @@ export type HideEmpty = (typeof HIDE_EMPTY)[number]
 export const MEASURE_NUMBERS = ['every', 'five', 'ten', 'system', 'none'] as const
 export type MeasureNumbers = (typeof MEASURE_NUMBERS)[number]
 export const PAGE_NUMBERS = ['fromSecond', 'none'] as const
+export const CHORD_PLACES = ['above', 'between'] as const
+export type ChordPlace = (typeof CHORD_PLACES)[number]
+const CHORDS_BETWEEN_ROOM = 4
 export type PageNumbers = (typeof PAGE_NUMBERS)[number]
 export const LAST_LINES = ['never', 'pastHalf', 'always'] as const
 export type LastLine = (typeof LAST_LINES)[number]
@@ -122,6 +125,7 @@ export interface PieceLayout {
   readonly quarterTones?: QuarterToneSigns
   readonly pageNumbers?: PageNumbers
   readonly chordPrint?: ChordPrint
+  readonly chordPlace?: ChordPlace
   readonly hideEmpty?: HideEmpty
   readonly font?: MusicFont
   readonly text?: TextStyle
@@ -155,6 +159,7 @@ export const STANDARD_LAYOUT: FullLayout = {
   quarterTones: NOTATION_STYLE.quarterTones,
   pageNumbers: 'fromSecond',
   chordPrint: CHORD_PRINT,
+  chordPlace: 'above',
   hideEmpty: 'never',
   font: 'Bravura',
   text: TEXT_STYLE,
@@ -227,6 +232,7 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   keep('courtesy', oneOf(COURTESY_RULES, saved.courtesy))
   keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
   keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
+  keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
   if (isRecord(saved.chordPrint)) {
     const print = saved.chordPrint
     keep('chordPrint', {
@@ -286,3 +292,9 @@ export const notationStyleOf = (layout: PieceLayout | undefined): NotationStyle 
     fullLayout(layout)
   return { beams, beamRests, tupletNumber, tupletBracket, accidentals, courtesy, quarterTones }
 }
+
+export const chordsBetween = (layout: PieceLayout | undefined, chordsShown: boolean): boolean =>
+  chordsShown && fullLayout(layout).chordPlace === 'between'
+
+export const staffGapOf = (layout: PieceLayout | undefined, chordsShown: boolean): number =>
+  fullLayout(layout).staffSpace + (chordsBetween(layout, chordsShown) ? CHORDS_BETWEEN_ROOM : 0)

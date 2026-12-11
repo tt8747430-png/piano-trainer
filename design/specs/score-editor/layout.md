@@ -325,3 +325,12 @@ last page; a song with its own value keeps it.
 `dynamDist` to 3 spaces (6 half spaces). Measured on cum-va-fi: bar 5's mp moved from 0.25 to 1.90 spaces below its
 staff, 1.43 clear of the lower staff's notes, between a piano's two staves; where the staves leave less room Verovio
 keeps it as far as it can. The clef→key (1.05) and key→time (1.00) gaps already are Dorico's.
+
+### Chord symbols between the staves, Dorico's B4.3 (built 2026-12-11)
+
+`dorico/score-editing/TEXT_AND_CHORD_SYMBOLS.md` §B4.3: Dorico can show a grand staff's chord symbols between its
+staves. Layout › Chord symbols › Place: Above the music (the default) or Between the staves. Between centres each
+symbol on the middle of the gap (`staffGapMiddle`), widens the gap by 4 spaces while chord symbols are shown
+(`staffGapOf`), and moves their targets, chosen frame, guides and typed field there too (`ChordsBetween` context,
+on the editor, the Player and print). Saved as `chordPlace`, read with its default when missing. A dynamic in
+the same bar shares the gap; dragging the chord row still shifts them all.

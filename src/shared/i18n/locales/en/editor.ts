@@ -393,6 +393,8 @@ export const editor = {
     chordPrint: { majorSeventh: 'Major seventh', minor: 'Minor', diminished: 'Diminished' },
     pageNumbers: 'Page numbers',
     pageNumberChoices: { fromSecond: 'From page 2', none: 'None' },
+    chordPlace: 'Place',
+    chordPlaceChoices: { above: 'Above the music', between: 'Between the staves' },
     margins: 'Margins (cm)',
     marginSides: { top: 'Top', bottom: 'Bottom', left: 'Left', right: 'Right' },
     staffSize: 'Staff size',
