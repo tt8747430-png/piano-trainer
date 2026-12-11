@@ -23,8 +23,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: running
 - Area: `score-editor`
-- Item: Dorico's saved fields: pedal level, tempo range (done), chord symbols hidden/bracketed (agent), tuplet ratios, voices 3-4; then the t() rewrite
-- Reached: tempo range built, walked on both sizes, committed; chord flags with an agent
+- Item: Dorico's saved fields: pedal level, tempo range, chord brackets/hide (done); tuplet ratios (agent); voices 3-4; then the t() rewrite
+- Reached: chord brackets/hide built, checked on a phone, committed; tuplet ratios with an agent
 
 ## The owner's asks, verbatim (open)
 
