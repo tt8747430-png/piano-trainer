@@ -9,7 +9,7 @@ import {
   type Piece,
 } from '@/entities/piece'
 import type { LocalText } from '@/shared/i18n'
-import { chartToSheet, sheetToText, type SectionKind } from '@/shared/lib/arrangement'
+import { chartToSheet, isSheetSectionKind, sheetToText } from '@/shared/lib/arrangement'
 
 interface SongShelf {
   readonly id: string
@@ -17,17 +17,15 @@ interface SongShelf {
   readonly songs: readonly ChordSheetSong[]
 }
 
-const UNSUNG: readonly SectionKind[] = ['practice', 'hymn', 'part']
-
 function songsOf(piece: Piece): ChordSheetSong[] {
   if (piece.kind !== 'song' || isDegreePiece(piece)) return []
   const written = chartOf(piece)
   const kinds = piece.sections.map((section) =>
     section.kind === 'part' && section.label === 'B'
       ? 'bridge'
-      : UNSUNG.includes(section.kind)
-        ? 'verse'
-        : section.kind,
+      : isSheetSectionKind(section.kind)
+        ? section.kind
+        : 'verse',
   )
   const by = (piece.credits ?? []).flatMap((credit) => ('names' in credit ? [credit.names] : []))
   const song = { name: piece.title, by: by.join(', '), tempo: piece.tempo }

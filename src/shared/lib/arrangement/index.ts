@@ -17,6 +17,7 @@ export {
   emptySheet,
   insertChord,
   isSectionKind,
+  isSheetSectionKind,
   isSheetMeter,
   isVariation,
   lineSheet,

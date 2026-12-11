@@ -254,7 +254,9 @@ function EditorScreen({
                 className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 line-t"
               >
                 <div className="min-w-0 flex-1">{idle ? <CaretLine shown /> : null}</div>
-                {idle ? <CaretClock /> : null}
+                {idle ? (
+                  <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
+                ) : null}
                 <GridMenu />
                 <SheetLayoutTools />
                 {zoom ? <ZoomKeys zoom={zoom} /> : null}

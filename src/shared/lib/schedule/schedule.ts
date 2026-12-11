@@ -203,19 +203,12 @@ const isDotted = (ticks: Tick): boolean => {
 const keyAt = (performance: Performance, tick: Tick) =>
   performance.bars.findLast((bar) => bar.startTick <= tick)?.key ?? performance.key
 
-export function secondsAt(performance: Performance, tick: Tick, tempo: number): number {
-  const warp = tempoWarp(performance.timing ?? performance.notes, performance.bars[0]?.tempo)
-  return secondsFor(warp(tick), checkedTempo(tempo))
-}
+type Placing = Pick<ScheduleOptions, 'tempo' | 'swing' | 'rubato'>
 
-export function schedule(performance: Performance, options: ScheduleOptions): Scheduled {
-  const { hands, fromTick = 0, toTick = performance.totalTicks } = options
-  const tempo = checkedTempo(options.tempo)
-  const swung = placement(performance, options.swing, checkedTempo(options.tempo))
-  const marked = performance.timing ?? performance.notes
-  const { espressivo = 'senza', rubato = 'meccanico' } = options
+function placer(performance: Performance, { tempo, swing, rubato = 'meccanico' }: Placing) {
+  const swung = placement(performance, swing, checkedTempo(tempo))
   const warp = tempoWarp(
-    marked,
+    performance.timing ?? performance.notes,
     performance.bars[0]?.tempo,
     rubatoEasings(performance, rubato),
     (performance.liveTempo ?? []).map(({ tick, until, factor }) => ({
@@ -224,7 +217,17 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       target: factor,
     })),
   )
-  const place = (tick: Tick) => warp(swung(tick))
+  return (tick: Tick) => warp(swung(tick))
+}
+
+export const secondsAt = (performance: Performance, tick: Tick, placing: Placing): number =>
+  secondsFor(placer(performance, placing)(tick), checkedTempo(placing.tempo))
+
+export function schedule(performance: Performance, options: ScheduleOptions): Scheduled {
+  const { hands, fromTick = 0, toTick = performance.totalTicks } = options
+  const tempo = checkedTempo(options.tempo)
+  const { espressivo = 'senza' } = options
+  const place = placer(performance, options)
   const pedal = pedalHeld(performance.pedal)
   const counted = options.countIn ? countInBeats(performance, fromTick) : []
   const musicStart = secondsFor(place(fromTick) - place(counted[0]?.tick ?? fromTick), tempo)

@@ -215,8 +215,8 @@ export const editor: LocaleResources['editor'] = {
     techniques: 'ped, *, ^, legato',
     tuplet: '3, 5:3, 7:6',
     tempo: 'q=120, rit., a tempo, q=q.',
-    key: 'Eb, f#, 2#, 3b',
-    time: '3/4, 2+3/8, 4/4,1',
+    key: 'Eb · f# · 2#M · 3bm',
+    time: '3/4 · 2+3/8 · 4/4,1',
   },
   typed: {
     moveBy: 'Сдвинуть на доли',

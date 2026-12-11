@@ -1,19 +1,27 @@
 import { useTranslation } from 'react-i18next'
-import { useMemo } from 'react'
+import { usePieces } from '@/entities/piece'
+import { selectPlayback, useSettings } from '@/entities/settings'
+import type { Performance } from '@/shared/lib/arrangement'
 import { secondsAt } from '@/shared/lib/schedule'
-import { arrangeDraft } from '../model/arrange-draft'
 import { clockTime } from '../model/clock-time'
 import { useEditorState } from '../model/editor-context'
 
 const SECOND = 1000
 
-export function CaretClock() {
+export function CaretClock({
+  performance,
+  pieceId,
+}: {
+  performance: Performance
+  pieceId: string
+}) {
   const { t } = useTranslation('editor')
-  const draft = useEditorState((state) => state.draft)
+  const tempo = useEditorState((state) => state.draft.tempo)
   const caret = useEditorState((state) => state.caret)
-  const performance = useMemo(() => arrangeDraft(draft), [draft])
-  const ms = Math.round(secondsAt(performance, caret, draft.tempo) * SECOND)
-  const time = clockTime(ms)
+  const rubato = useSettings((state) => selectPlayback(state).rubato)
+  const live = usePieces((state) => state.liveTempo?.[pieceId])
+  const played = live?.on ? { ...performance, liveTempo: live.beats } : performance
+  const time = clockTime(Math.round(secondsAt(played, caret, { tempo, rubato }) * SECOND))
   return (
     <span
       aria-label={t('status.time', { time })}

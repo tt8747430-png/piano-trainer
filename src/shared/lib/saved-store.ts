@@ -53,7 +53,11 @@ function saveUnlessNewer(storage: Storage, name: string, value: unknown) {
   const stored = versionOf(json)
   const own = isRecord(value) && typeof value.version === 'number' ? value.version : undefined
   if (json !== null && stored !== undefined && own !== undefined && stored > own) {
-    storage.setItem(`${name}.v${own}`, JSON.stringify(value))
+    const aside = `${name}.v${own}`
+    storage.setItem(
+      storage.getItem(aside) === null ? aside : `${aside}.newest`,
+      JSON.stringify(value),
+    )
     for (const listener of newerSaveSeen) listener()
     return
   }

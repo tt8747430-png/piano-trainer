@@ -176,14 +176,16 @@ export interface TypedTime {
 }
 
 const PICKUP = /^(.+),(\d{1,2})$/
-const ADDITIVE = /^\[?(\d{1,2}(?:\+\d{1,2})+)\]?\/(\d{1,2})$/
+const ADDITIVE =
+  /^(?:\[(?<bracketed>\d{1,2}(?:\+\d{1,2})+)\]|(?<plain>\d{1,2}(?:\+\d{1,2})+))\/(?<unit>\d{1,2})$/
 
 function typedMeter(text: string): Omit<TypedTime, 'pickup'> | null {
   if (/^(c|𝄴)$/i.test(text)) return { meter: '4/4', symbol: true }
   if (/^(c\||¢|𝄵)$/i.test(text)) return { meter: '2/2', symbol: true }
   const additive = ADDITIVE.exec(text)
-  const written = additive
-    ? `${(additive[1] ?? '').split('+').reduce((sum, part) => sum + Number(part), 0)}/${additive[2] ?? ''}`
+  const parts = additive?.groups?.bracketed ?? additive?.groups?.plain
+  const written = parts
+    ? `${parts.split('+').reduce((sum, part) => sum + Number(part), 0)}/${additive?.groups?.unit ?? ''}`
     : text
   const meter = METERS.find((each) => each === written)
   return meter ? { meter, symbol: false } : null
@@ -202,7 +204,9 @@ export function parseTypedTime(typed: string): TypedTime | null {
 export const typedTimeSaid = (meter: Meter, pickup: number): string =>
   pickup > 0 ? `${meter},${pickup}` : meter
 
-const COUNTED_KEY = /^([0-7])\s*(#|♯|b|♭)\s*(m|[Mm]in|[Mm]inor|M|[Mm]aj|[Mm]ajor)?$/
+const COUNTED_KEY = /^([0-7])\s*(#|♯|b|♭)\s*(m|M|min|minor|maj|major)?$/i
+
+const countedMinor = (mode: string) => mode === 'm' || /^min(or)?$/i.test(mode)
 
 export function parseTypedKey(typed: string): Key | null {
   const text = typed.trim().replace(/\s+/g, ' ')
@@ -210,7 +214,7 @@ export function parseTypedKey(typed: string): Key | null {
   if (counted) {
     const count = Number(counted[1])
     const sharps = counted[2] === '#' || counted[2] === '♯'
-    return signatureKey(sharps ? count : -count, /^(m|[Mm]in)/.test(counted[3] ?? ''))
+    return signatureKey(sharps ? count : -count, countedMinor(counted[3] ?? ''))
   }
   const minorWord = /\s*(m|[Mm]in|[Mm]inor)$/.exec(text)
   const majorWord = minorWord ? null : /\s*(M|[Mm]aj|[Mm]ajor)$/.exec(text)

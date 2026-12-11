@@ -123,7 +123,9 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
   }
   if (choice === 'repeatBoth') {
     const next = barsOf(draft)[to + 1]
-    const on = barsOf(draft)[to]?.bar.barline === 'repeat' && next?.bar.repeatStart === true
+    const on =
+      barsOf(draft)[to]?.bar.barline === 'repeat' &&
+      (next === undefined || next.bar.repeatStart === true)
     const ended = withBar(draft, to, (bar) => withMark(bar, 'barline', on ? undefined : 'repeat'))
     return next
       ? withBar(ended, to + 1, (bar) => withMark(bar, 'repeatStart', on ? undefined : true))
