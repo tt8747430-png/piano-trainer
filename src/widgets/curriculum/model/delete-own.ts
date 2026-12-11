@@ -8,7 +8,7 @@ import {
   restoreOwnLesson,
   type DeletedCourse,
   type DeletedLesson,
-} from '@/features/manage-own-lessons'
+} from '@/features/manage-items'
 import { resetSteps, restoreSteps } from '@/features/progress'
 
 export interface DeletedOwn {

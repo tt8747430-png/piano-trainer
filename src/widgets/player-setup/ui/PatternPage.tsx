@@ -11,7 +11,7 @@ import {
   type PatternFit,
 } from '@/entities/pattern'
 import { usePracticeLibraryStoreApi } from '@/entities/practice-library'
-import { markPracticeUsed } from '@/features/manage-practice-library'
+import { markPracticeUsed } from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
 import {
   ChoiceChips,

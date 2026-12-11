@@ -23,10 +23,10 @@ import { PianoButton } from '@/widgets/practice-pages'
 import {
   deleteOwnPattern,
   restoreOwnPattern,
-  toggleFavourite,
+  togglePatternFavourite,
   toggleHidden,
-} from '@/features/manage-patterns'
-import { useMarkPracticeUsed } from '@/features/manage-practice-library'
+  useMarkPracticeUsed,
+} from '@/features/manage-items'
 import { Button } from '@/shared/ui/primitives/button'
 import { localText, useLocale } from '@/shared/i18n'
 import {
@@ -59,7 +59,7 @@ function FavouriteButton({ pattern }: { pattern: BookPattern }) {
     <NameHeart
       pressed={favourite}
       label={t('patterns.favourite')}
-      onToggle={() => toggleFavourite(store, pattern.ref)}
+      onToggle={() => togglePatternFavourite(store, pattern.ref)}
     />
   )
 }

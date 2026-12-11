@@ -8,7 +8,7 @@ import {
   usePracticeLibraryStoreApi,
   type ArrangedPlace,
 } from '@/entities/practice-library'
-import { arrangeLibrary, makeLibraryFolder } from '@/features/manage-practice-library'
+import { arrangeLibrary, makeLibraryFolder } from '@/features/manage-items'
 import { NewSheet, say, Sheet, SheetContent } from '@/shared/ui'
 import { useMoveItem, type ArrangeSheet } from '../model/use-arranged-library'
 import type { LibraryKind } from '../model/library-words'

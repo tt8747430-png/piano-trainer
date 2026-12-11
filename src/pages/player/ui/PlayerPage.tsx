@@ -22,7 +22,7 @@ import {
   type Piece,
   pieceKey,
 } from '@/entities/piece'
-import { clearAnnotations, setAnnotation } from '@/features/annotate'
+import { clearAnnotations, setAnnotation } from '@/features/manage-items'
 import {
   useMidiCommands,
   beatGroupInBar,

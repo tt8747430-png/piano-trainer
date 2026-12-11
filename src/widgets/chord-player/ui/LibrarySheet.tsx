@@ -16,7 +16,7 @@ import {
   type LibraryProgression,
   type ProgressionStyle,
 } from '@/entities/progression-library'
-import { deleteSheet, duplicateSheet, renameSheet } from '@/features/manage-chord-sheets'
+import { deleteSheet, duplicateSheet, renameSheet } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import {

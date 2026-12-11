@@ -19,7 +19,7 @@ import {
   type HandSplit,
   type QuantiseChoice,
 } from '@/entities/take'
-import { deleteTake, saveTake } from '@/features/manage-takes'
+import { deleteTake, saveTake } from '@/features/manage-items'
 import { recordTakeAccuracy } from '@/features/progress'
 import {
   useRecorder,

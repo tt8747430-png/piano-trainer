@@ -29,7 +29,7 @@ import {
   useLibraryActs,
   type FolderSheetTarget,
   type Moving,
-} from '@/features/manage-library'
+} from '@/features/manage-items'
 import { useLocale } from '@/shared/i18n'
 import type { CarryTarget } from '@/widgets/song-library'
 import { libraryView } from './library-view'

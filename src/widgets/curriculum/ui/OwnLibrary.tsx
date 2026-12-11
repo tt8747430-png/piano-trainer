@@ -13,7 +13,7 @@ import {
 } from '@/entities/own-lessons'
 import { selectLearned, useProgress, useProgressStoreApi, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
-import { duplicateOwnCourse, duplicateOwnLesson } from '@/features/manage-own-lessons'
+import { duplicateOwnCourse, duplicateOwnLesson } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn, flipped, matchesQuery } from '@/shared/lib'
 import {

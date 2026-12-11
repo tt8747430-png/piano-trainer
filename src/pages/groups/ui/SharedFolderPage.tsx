@@ -3,7 +3,7 @@ import { Folder, Heart, HeartOff, Lock, PencilLine, Play, Users } from 'lucide-r
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FOLDER_PAINTS, useLibrary, useLibraryStoreApi } from '@/entities/library'
-import { MoveSheet, toggleFavourite } from '@/features/manage-library'
+import { MoveSheet, toggleFavourite } from '@/features/manage-items'
 import { entryTitles, pieceKey, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
 import { readSharedEntries, useGroupsData, songLinkData } from '@/features/share'
 import { PlaylistCover } from '@/widgets/piece-cover'

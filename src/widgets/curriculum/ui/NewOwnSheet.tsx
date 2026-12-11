@@ -11,14 +11,14 @@ import {
   useOwnLessonsStoreApi,
   type OwnCourseId,
 } from '@/entities/own-lessons'
-import { LookFields } from '@/features/manage-library'
 import {
+  LookFields,
   createOwnCourse,
   createOwnCourseFrom,
   createOwnLesson,
   saveOwnCourse,
   setInCourse,
-} from '@/features/manage-own-lessons'
+} from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { ChoiceChips, NewSheet, SheetPart } from '@/shared/ui'
 

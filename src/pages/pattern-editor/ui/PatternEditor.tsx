@@ -7,7 +7,7 @@ import {
   RIGHT_FIGURES,
   type OwnPatternId,
 } from '@/entities/pattern'
-import type { OwnPatternDraft } from '@/features/manage-patterns'
+import type { OwnPatternDraft } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { BackButton, ChoiceChips, Labelled, NameField, ScreenHeader } from '@/shared/ui'

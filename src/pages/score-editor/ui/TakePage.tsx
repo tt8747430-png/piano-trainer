@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { factsOf, useRepertoire } from '@/entities/piece'
 import { isTakeId, selectTake, useTakes, useTakesStoreApi, type Take } from '@/entities/take'
-import { deleteTake } from '@/features/manage-takes'
+import { deleteTake } from '@/features/manage-items'
 import {
   BackButton,
   ButtonLink,

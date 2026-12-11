@@ -27,7 +27,7 @@ import {
 import { STAGES, StageMark, type Stage } from '@/entities/step'
 import { useOriginalDraft } from '@/features/edit-original'
 import { setSongCredit, setSongFacts } from '@/features/edit-piece'
-import { setSongDetails } from '@/features/manage-library'
+import { setSongDetails } from '@/features/manage-items'
 import { useLocale } from '@/shared/i18n'
 import { InfoTip, RowFace, SettingsGroup } from '@/shared/ui'
 import { useSongDetails } from '../model/use-song-details'

@@ -21,7 +21,7 @@ import {
   type PatternId,
   type PatternRef,
 } from '@/entities/pattern'
-import { toggleFavourite, toggleHidden } from '@/features/manage-patterns'
+import { togglePatternFavourite, toggleHidden } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import type { RowAction } from '@/shared/ui'
 import { MINE, type LibraryGroup, type LibraryItem } from './library-view'
@@ -84,7 +84,7 @@ export function useAccompanimentLibrary(): {
         />
       ),
       favourite,
-      actions: [favouriteAction(favourite, () => toggleFavourite(store, pattern.ref))],
+      actions: [favouriteAction(favourite, () => togglePatternFavourite(store, pattern.ref))],
       ...(builtIn
         ? {
             hide: {

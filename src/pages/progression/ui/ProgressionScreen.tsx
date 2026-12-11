@@ -8,7 +8,7 @@ import {
   deleteProgression,
   PracticeFavouriteButton,
   restoreProgression,
-} from '@/features/manage-practice-library'
+} from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'

@@ -14,7 +14,7 @@ import {
   usePracticeLibraryStoreApi,
   type ArrangedPlace,
 } from '@/entities/practice-library'
-import { arrangeLibrary } from '@/features/manage-practice-library'
+import { arrangeLibrary } from '@/features/manage-items'
 import { REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
 import { GROUPED_LIST } from '@/shared/ui'
 import {

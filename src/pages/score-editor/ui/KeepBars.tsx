@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTakesStoreApi, type Take } from '@/entities/take'
-import { keepTakeBars } from '@/features/manage-takes'
+import { keepTakeBars } from '@/features/manage-items'
 import { printedBarNumber } from '@/shared/lib/music'
 import { RowButton, ConfirmDialog, SettingsGroup, Stepper } from '@/shared/ui'
 import { wholeTake, type KeptBars } from '../model/kept-bars'

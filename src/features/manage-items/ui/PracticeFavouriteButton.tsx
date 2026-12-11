@@ -6,7 +6,7 @@ import {
   type PracticeKind,
 } from '@/entities/practice-library'
 import { NameHeart } from '@/shared/ui'
-import { togglePracticeFavourite } from '../toggle-favourite'
+import { togglePracticeFavourite } from '../toggle-practice-favourite'
 
 export function PracticeFavouriteButton({ kind, id }: { kind: PracticeKind; id: string }) {
   const { t } = useTranslation('common')

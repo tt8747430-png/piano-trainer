@@ -7,7 +7,7 @@ import {
   usePatternsStoreApi,
   type OwnPatternId,
 } from '@/entities/pattern'
-import { saveOwnPattern, type OwnPatternDraft } from '@/features/manage-patterns'
+import { saveOwnPattern, type OwnPatternDraft } from '@/features/manage-items'
 import { useUp } from '@/shared/lib'
 import { usePatternSample } from '@/widgets/pattern-music'
 

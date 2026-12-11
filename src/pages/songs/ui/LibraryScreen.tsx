@@ -14,7 +14,7 @@ import {
   type ShelvedFolder,
 } from '@/entities/library'
 import { useRepertoire } from '@/entities/piece'
-import { editFolder, FolderEditPanel, type FolderEdit } from '@/features/manage-library'
+import { editFolder, FolderEditPanel, type FolderEdit } from '@/features/manage-items'
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useSongDrop, useSongImport } from '@/features/files'
 import { cn, useMediaQuery, useSetSearch, LAPTOP } from '@/shared/lib'

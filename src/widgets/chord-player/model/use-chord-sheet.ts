@@ -7,7 +7,7 @@ import {
   type ChordSheetEntry,
   type ChordSheetSettings,
 } from '@/entities/chord-sheet'
-import { editSheet } from '@/features/manage-chord-sheets'
+import { editSheet } from '@/features/manage-items'
 import {
   eachChord,
   emptySheet,

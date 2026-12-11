@@ -6,7 +6,7 @@ import {
   editComment,
   replyToComment,
   restoreComments,
-} from '@/features/score-comments'
+} from '@/features/manage-items'
 import { layerStaff, staffLayer, topStaff, type EditorState } from '@/features/score-editor'
 import {
   COMMENT_TEXT_MAX,

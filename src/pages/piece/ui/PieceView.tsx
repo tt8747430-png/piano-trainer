@@ -10,7 +10,7 @@ import {
   type Piece,
 } from '@/entities/piece'
 import { pieceStepId } from '@/entities/step'
-import { FavouriteButton } from '@/features/manage-library'
+import { FavouriteButton } from '@/features/manage-items'
 import { LearnedButton } from '@/features/progress'
 import { writtenBarMarks } from '@/features/playback'
 import { editsContent, useAccount } from '@/shared/lib/account'

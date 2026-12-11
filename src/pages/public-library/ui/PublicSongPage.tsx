@@ -18,7 +18,7 @@ import {
   type SharedSong,
 } from '@/entities/piece'
 import { addSong } from '@/features/edit-piece'
-import { saveOwnPattern } from '@/features/manage-patterns'
+import { saveOwnPattern } from '@/features/manage-items'
 import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicRating } from '@/shared/api/public-library'
 import { localText, useKeyName, useLocale } from '@/shared/i18n'

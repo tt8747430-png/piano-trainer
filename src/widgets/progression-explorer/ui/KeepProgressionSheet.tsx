@@ -5,7 +5,7 @@ import {
   usePracticeLibraryStoreApi,
   type OwnProgressionId,
 } from '@/entities/practice-library'
-import { saveProgression } from '@/features/manage-practice-library'
+import { saveProgression } from '@/features/manage-items'
 import { keyFromParam, keyParam, type ChurchMode, type KeyParam } from '@/shared/lib/music'
 import { NewSheet, SheetPart } from '@/shared/ui'
 import { ProgressionField } from './ProgressionField'

@@ -6,7 +6,7 @@ import {
   setPlaceHidden,
   type ArrangedPlace,
 } from '@/entities/practice-library'
-import type { arrangeLibrary } from '@/features/manage-practice-library'
+import type { arrangeLibrary } from '@/features/manage-items'
 import { ActionMenu, confirm } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import type { ArrangeSheet } from '../model/use-arranged-library'

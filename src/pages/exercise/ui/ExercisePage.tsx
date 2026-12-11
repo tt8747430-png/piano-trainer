@@ -1,4 +1,4 @@
-import { PracticeFavouriteButton, useMarkPracticeUsed } from '@/features/manage-practice-library'
+import { PracticeFavouriteButton, useMarkPracticeUsed } from '@/features/manage-items'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { Volume2 } from 'lucide-react'
 import { useMemo, useRef } from 'react'

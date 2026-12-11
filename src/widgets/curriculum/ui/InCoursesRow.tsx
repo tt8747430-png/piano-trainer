@@ -6,7 +6,7 @@ import {
   useOwnLessonsStoreApi,
   type OwnLessonId,
 } from '@/entities/own-lessons'
-import { setInCourse } from '@/features/manage-own-lessons'
+import { setInCourse } from '@/features/manage-items'
 import { RowButton, RowCheck, Sheet, SheetContent } from '@/shared/ui'
 
 export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {

@@ -11,7 +11,7 @@ import {
 } from '@/entities/settings'
 import { feedbackOf, selectRoomLeft, useTakesStoreApi } from '@/entities/take'
 import { isMidiConnected, useMidiConnection } from '@/features/playback'
-import { saveTake } from '@/features/manage-takes'
+import { saveTake } from '@/features/manage-items'
 import { recordTakeAccuracy } from '@/features/progress'
 import { tuneFrom, useRecorder } from '@/features/record-take'
 import type { Performance } from '@/shared/lib/arrangement'

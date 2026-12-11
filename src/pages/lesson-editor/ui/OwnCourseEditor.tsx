@@ -12,8 +12,7 @@ import {
   useOwnLessonsStoreApi,
   type OwnCourse,
 } from '@/entities/own-lessons'
-import { LookFields } from '@/features/manage-library'
-import { createOwnLesson, saveOwnCourse } from '@/features/manage-own-lessons'
+import { LookFields, createOwnLesson, saveOwnCourse } from '@/features/manage-items'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import { LessonIcon, PanelPopover, type EditAction } from '@/shared/ui'

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useLibrary, useLibraryStoreApi } from '@/entities/library'
 import type { Piece } from '@/entities/piece'
-import { LookFields, setSongLook } from '@/features/manage-library'
+import { LookFields, setSongLook } from '@/features/manage-items'
 import { cn } from '@/shared/lib'
 import { Button } from '@/shared/ui/primitives/button'
 import { PieceCover, PieceMark } from '@/widgets/piece-cover'
