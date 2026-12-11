@@ -456,3 +456,10 @@ On a laptop the typed fields show an example of what they take instead ("3, -6, 
 note it belongs to. Here a single chosen mark that moves along the music (dynamic, text, expression, tempo,
 ornament, fermata, pedal) shows a 1px dashed line in the focus colour from its near edge to its note's column, and it
 follows the mark as it is dragged. Not a View setting: it shows only while the mark is chosen.
+
+### Bold and italic text, Dorico's character style (built 2026-12-11)
+
+`dorico/score-editing/TEXT_AND_CHORD_SYMBOLS.md` §A2.2–A2.3: Dorico sets bold and italic per text. Here a staff
+text takes Bold text and Italic text (keys beside Boxed text, and the score menu's Text), each a toggle kept when the
+words are retyped; saved words `tbold`, `titalic`; MEI `<rend fontweight="bold" fontstyle="italic">` inside the
+box; MusicXML `font-weight`, `font-style` on `<words>`, read back. Size stays the song's text style.

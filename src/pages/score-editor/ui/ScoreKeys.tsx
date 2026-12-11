@@ -17,6 +17,7 @@ import {
   TEMPO_TERMS,
   type TempoTerm,
 } from '@/shared/lib/music'
+import { cn } from '@/shared/lib'
 import { KeysWait } from '@/shared/ui'
 import { SMUFL, SmuflGlyph, type SmuflName } from '@/shared/ui/smufl'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -305,6 +306,29 @@ export function TempoWordKeys() {
   )
 }
 
+function TextStyleKey({ style }: { style: 'textBold' | 'textItalic' }) {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const written = useEditorState((state) => marksAt(state)?.text !== undefined)
+  const on = useEditorState((state) => marksAt(state)?.[style] === true)
+  return (
+    <PaletteKey
+      label={t(style === 'textBold' ? 'words.bold' : 'words.italic')}
+      disabled={!written}
+      reason={t('reason.noText')}
+      pressed={on}
+      onClick={() => actions.dispatch({ type: 'textStyle', style })}
+    >
+      <span
+        aria-hidden
+        className={cn('font-display text-[17px]', style === 'textBold' ? 'font-bold' : 'italic')}
+      >
+        {style === 'textBold' ? 'B' : 'I'}
+      </span>
+    </PaletteKey>
+  )
+}
+
 function TextBoxKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
@@ -342,6 +366,8 @@ export function TextKeys() {
       </KeysWait>
       <FieldKey field="text" />
       <TextBoxKey />
+      <TextStyleKey style="textBold" />
+      <TextStyleKey style="textItalic" />
       <SystemTextKey />
       <FieldKey field="figures" />
       <RehearsalKey />

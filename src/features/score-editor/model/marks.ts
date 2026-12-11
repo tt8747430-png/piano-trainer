@@ -254,7 +254,16 @@ export const canMergePedalLines = (draft: Draft, from: Tick, to: Tick): boolean 
 
 type Words = Pick<
   NoteMarks,
-  'tempo' | 'tempoWord' | 'numeral' | 'nashville' | 'text' | 'textBox' | 'textSystem' | 'figures'
+  | 'tempo'
+  | 'tempoWord'
+  | 'numeral'
+  | 'nashville'
+  | 'text'
+  | 'textBox'
+  | 'textBold'
+  | 'textItalic'
+  | 'textSystem'
+  | 'figures'
 >
 const WORD_FIELDS = [
   'tempo',
@@ -263,6 +272,8 @@ const WORD_FIELDS = [
   'nashville',
   'text',
   'textBox',
+  'textBold',
+  'textItalic',
   'textSystem',
   'figures',
 ] as const satisfies readonly (keyof Words)[]
@@ -313,13 +324,32 @@ export const setTempoChange = (
 export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
   wordsOnFirst(draft, layer, span, (now) =>
     text.trim() === ''
-      ? { text: undefined, textBox: undefined, textSystem: undefined }
-      : { text: text.trim(), textBox: now?.textBox, textSystem: now?.textSystem },
+      ? {
+          text: undefined,
+          textBox: undefined,
+          textBold: undefined,
+          textItalic: undefined,
+          textSystem: undefined,
+        }
+      : {
+          text: text.trim(),
+          textBox: now?.textBox,
+          textBold: now?.textBold,
+          textItalic: now?.textItalic,
+          textSystem: now?.textSystem,
+        },
   )
 
 export const toggleTextBox = (draft: Draft, layer: NoteLayer, span: Where) =>
   wordsOnFirst(draft, layer, span, (now) =>
     now?.text ? { textBox: now.textBox ? undefined : true } : {},
+  )
+
+export type TextStyle = 'textBold' | 'textItalic'
+
+export const toggleTextStyle = (draft: Draft, layer: NoteLayer, span: Where, style: TextStyle) =>
+  wordsOnFirst(draft, layer, span, (now) =>
+    now?.text ? { [style]: now[style] ? undefined : true } : {},
   )
 
 export const toggleTextSystem = (draft: Draft, layer: NoteLayer, span: Where) =>

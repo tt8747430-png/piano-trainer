@@ -340,6 +340,7 @@ export type EditorAction =
   | { readonly type: 'barNumber'; readonly number: number }
   | { readonly type: 'rhythmSlash' }
   | { readonly type: 'textBox' }
+  | { readonly type: 'textStyle'; readonly style: 'textBold' | 'textItalic' }
   | { readonly type: 'textSystem' }
   | { readonly type: 'implode' }
   | { readonly type: 'regroup' }

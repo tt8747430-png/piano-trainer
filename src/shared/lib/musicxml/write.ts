@@ -963,7 +963,12 @@ class PartWriter {
           'above',
           tag(
             'words',
-            { ...shown('text'), ...(marks.textBox ? { enclosure: 'rectangle' } : {}) },
+            {
+              ...shown('text'),
+              ...(marks.textBox ? { enclosure: 'rectangle' } : {}),
+              ...(marks.textBold ? { 'font-weight': 'bold' } : {}),
+              ...(marks.textItalic ? { 'font-style': 'italic' } : {}),
+            },
             escapeText(marks.text),
           ),
           staffXml(number),

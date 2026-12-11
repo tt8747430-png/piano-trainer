@@ -499,6 +499,8 @@ export const editor = {
     text: 'Text',
     figures: 'Figured bass',
     boxed: 'Boxed text',
+    bold: 'Bold text',
+    italic: 'Italic text',
     system: 'System text',
     swingEighths: 'Swing eighths',
     swingSixteenths: 'Swing sixteenths',

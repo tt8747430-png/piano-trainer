@@ -50,6 +50,7 @@ import {
   setText,
   toggleTextBox,
   toggleTextSystem,
+  toggleTextStyle,
   toggleNumeral,
   toggleNashville,
 } from './marks'
@@ -918,6 +919,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, toggleTextBox(draft, layer, chosenSpan(state)), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'textStyle':
+      return layer === 'chords'
+        ? state
+        : commit(state, toggleTextStyle(draft, layer, chosenSpan(state), action.style), {
             struck: null,
             selection: state.selection,
           })

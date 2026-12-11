@@ -410,6 +410,14 @@ function courtesy(score: Score, last: Measure, next: NextLine, staves: readonly 
 
 const octaveOf = (midi: number, accidental: Accidental) => Math.floor((midi - accidental) / 12) - 1
 
+const styled = (text: string, marks: NoteMarks): string => {
+  const weight = marks.textBold ? ' fontweight="bold"' : ''
+  const style = marks.textItalic ? ' fontstyle="italic"' : ''
+  return weight || style ? `<rend${weight}${style}>${text}</rend>` : text
+}
+
+const boxed = (text: string, box?: true): string => (box ? `<rend rend="box">${text}</rend>` : text)
+
 const fingered = (finger: number, to?: number, cautionary?: true): string => {
   const said = `${finger}${to ? `–${to}` : ''}`
   return cautionary ? `(${said})` : said
@@ -1076,7 +1084,7 @@ class Writer {
       )
     if (marks.text)
       controls.push(
-        `<dir ${own('text')} staff="${marks.textSystem ? 1 : n}" ${ref} place="above">${marks.textBox ? `<rend rend="box">${escape(marks.text)}</rend>` : escape(marks.text)}</dir>`,
+        `<dir ${own('text')} staff="${marks.textSystem ? 1 : n}" ${ref} place="above">${boxed(styled(escape(marks.text), marks), marks.textBox)}</dir>`,
       )
     const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}`)
     if (ornament) controls.push(ornament)
