@@ -67,7 +67,9 @@ function tempoChanges(
       if (tempo !== undefined && written !== undefined && written > 0)
         changes.push({ tick: n.startTick, kind: 'mark', target: tempo / written })
       const expression = n.marks?.expression
-      const moving = expression && MOVE_TO[expression]
+      const fixed = expression && MOVE_TO[expression]
+      const speed = n.marks?.finalSpeed
+      const moving = fixed && (speed ? speed / 100 : fixed)
       if (moving) changes.push({ tick: n.startTick, kind: 'move', target: moving })
       else if (expression === 'riten')
         changes.push({ tick: n.startTick, kind: 'held', target: SLOWER })

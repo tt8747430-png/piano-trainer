@@ -14,6 +14,7 @@ import {
   fermataOf,
   type FermataHold,
   type TrillAccidental,
+  type FinalSpeed,
 } from '@/shared/lib/music'
 import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes } from './chosen'
@@ -335,6 +336,28 @@ export function trillNotes(
     draft,
     layer,
     notes.map((n) => (taken.has(n) ? trilled(n) : n)),
+  )
+}
+
+export function speedNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  speed: FinalSpeed | null,
+): Draft {
+  const notes = notesOf(draft, layer)
+  const taken = new Set(notes.filter(isAt(where)).filter((n) => n.marks?.expression !== undefined))
+  if (taken.size === 0) return draft
+  const sped = (n: DraftNote): DraftNote => {
+    const { finalSpeed: _was, ...rest } = n.marks ?? {}
+    const marks = speed ? { ...rest, finalSpeed: speed } : rest
+    const { marks: _old, ...plain } = n
+    return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
+  }
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => (taken.has(n) ? sped(n) : n)),
   )
 }
 

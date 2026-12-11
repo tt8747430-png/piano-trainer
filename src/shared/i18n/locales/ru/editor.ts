@@ -900,6 +900,10 @@ export const editor: LocaleResources['editor'] = {
     natural: 'Бекар',
   },
   trillUpper: 'Начинать с верхней ноты',
+  finalSpeed: {
+    label: 'Конечный темп',
+    percent: '{{percent}} %',
+  },
   fermataHold: {
     label: 'Длина ферматы',
     times: '× {{times}}',

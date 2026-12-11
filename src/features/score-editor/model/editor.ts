@@ -147,6 +147,7 @@ import {
   inkNotes,
   holdFermatas,
   trillNotes,
+  speedNotes,
   regroupNotes,
   slashNotes,
   stemsTo,
@@ -949,6 +950,13 @@ function reduced(state: EditorState, action: EditorAction): EditorState {
       return layer === 'chords'
         ? state
         : commit(state, headNotes(draft, layer, spellSpan(state), action.head), {
+            struck: null,
+            selection: state.selection,
+          })
+    case 'finalSpeed':
+      return layer === 'chords'
+        ? state
+        : commit(state, speedNotes(draft, layer, spellSpan(state), action.speed), {
             struck: null,
             selection: state.selection,
           })

@@ -890,6 +890,10 @@ export const editor = {
     natural: 'Natural',
   },
   trillUpper: 'Start on the upper note',
+  finalSpeed: {
+    label: 'Final speed',
+    percent: '{{percent}}%',
+  },
   fermataHold: {
     label: 'Fermata length',
     times: '× {{times}}',

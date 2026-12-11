@@ -16,7 +16,7 @@ import {
   type EditorState,
 } from '@/features/score-editor'
 import { cn } from '@/shared/lib'
-import { FERMATA_HOLDS, INKS, TRILL_ACCIDENTALS } from '@/shared/lib/music'
+import { FERMATA_HOLDS, FINAL_SPEEDS, INKS, TRILL_ACCIDENTALS } from '@/shared/lib/music'
 import { Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -60,6 +60,7 @@ const read = (state: EditorState) => {
   const inks = new Set(notes.map((n) => n.marks?.ink ?? null))
   const holds = new Set(notes.map((n) => n.marks?.fermataHold ?? null))
   const trills = new Set(notes.map((n) => n.marks?.trillAccidental ?? null))
+  const speeds = new Set(notes.map((n) => n.marks?.finalSpeed ?? null))
   const head = headOf(state)
   const mark = state.mark
   const placed = mark !== null && (mark.curve !== undefined || mark.kind === 'slur')
@@ -83,6 +84,8 @@ const read = (state: EditorState) => {
     trillSet: notes.some((n) => n.marks?.trillAccidental !== undefined),
     trill: trills.size === 1 ? ([...trills][0] ?? null) : null,
     trillUpper: flaggedAs('trillUpper')(state),
+    speedSet: notes.some((n) => n.marks?.finalSpeed !== undefined),
+    speed: speeds.size === 1 ? ([...speeds][0] ?? null) : null,
     head: head === undefined ? null : head,
     cue: flaggedAs('cue')(state),
     forced: flaggedAs('forced')(state),
@@ -247,6 +250,19 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
           })),
         },
         flag('trillUpper', 'notes', t('trillUpper')),
+        {
+          id: 'finalSpeed',
+          group: 'notes',
+          label: t('finalSpeed.label'),
+          active: now.speedSet,
+          clear: { type: 'finalSpeed', speed: null },
+          value: now.speed === null ? null : String(now.speed),
+          choices: FINAL_SPEEDS.map((speed) => ({
+            value: String(speed),
+            label: t('finalSpeed.percent', { percent: speed }),
+            act: { type: 'finalSpeed', speed },
+          })),
+        },
         flag('cue', 'notes', t('cueSize')),
         flag('forced', 'notes', t('forceDuration')),
         flag('mute', 'notes', t('suppressPlayback')),
