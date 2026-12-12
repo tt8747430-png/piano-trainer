@@ -102,6 +102,7 @@ export interface DraftStaff {
   readonly clef: Clef
   readonly transposition?: number
   readonly notes: readonly DraftNote[]
+  readonly rides?: true
 }
 
 export interface Draft {

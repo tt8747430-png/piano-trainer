@@ -29,8 +29,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Reached: pass 6 rendering and screen fixes pushed (e6212832a); model fixes made: a rest over a filtered selection,
   paste at the selection's start, swap across staves, delete in Insert closes the gap across its scope, Global insert
   grows bars for pushed chords and pedal, both-staves Insert makes room in the other hand.
-- Pass 6 left: Player-scope Insert with voices 2–4 leaves the other voices behind (`editedInVoice` rides them on extra
-  staves that `makeRoomForPlayer` does not shift): needs the voice split to carry its riders to `makeRoom`.
+- Pass 6 done: Player-scope Insert and Insert delete carry voices 2–4 (riding staves marked `rides`). Next: pass 7.
 
 ## The owner's asks, verbatim (open)
 

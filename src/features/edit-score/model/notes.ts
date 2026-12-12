@@ -140,7 +140,10 @@ const chordTicks = (draft: Draft): Tick[] =>
   barsOf(draft).flatMap(({ start, bar }) => bar.chords.map((placed) => start + placed.at))
 
 function makeRoomForPlayer(draft: Draft, at: Tick, ticks: Tick): Draft {
-  const pushed = HAND_IDS.flatMap((hand) => draft.hands[hand]).filter((n) => n.startTick >= at)
+  const pushed = [
+    ...HAND_IDS.flatMap((hand) => draft.hands[hand]),
+    ...draft.staves.flatMap((staff) => (staff.rides ? staff.notes : [])),
+  ].filter((n) => n.startTick >= at)
   const end = Math.max(0, ...pushed.map((n) => n.startTick + n.durationTicks)) + ticks
   const grown = pushed.length > 0 && end > totalTicks(draft) ? reaching(draft, end - 1) : draft
   const hands = HAND_IDS.reduce(
@@ -149,6 +152,9 @@ function makeRoomForPlayer(draft: Draft, at: Tick, ticks: Tick): Draft {
   )
   return {
     ...hands,
+    staves: hands.staves.map((staff) =>
+      staff.rides ? { ...staff, notes: shifted(staff.notes, at, ticks) } : staff,
+    ),
     pedal: hands.pedal.map((event) =>
       event.tick >= at ? { ...event, tick: event.tick + ticks } : event,
     ),
@@ -210,7 +216,13 @@ export function closeGap(
       hand === layer ? closed : withNotes(closed, hand, notesClosed(notesOf(closed, hand), span)),
     own,
   )
-  return { ...hands, pedal: pedalClosed(hands, span) }
+  return {
+    ...hands,
+    staves: hands.staves.map((staff) =>
+      staff.rides ? { ...staff, notes: notesClosed(staff.notes, span) } : staff,
+    ),
+    pedal: pedalClosed(hands, span),
+  }
 }
 
 export const spelledIn = (draft: Draft, key: Midi, at: Tick) => ({

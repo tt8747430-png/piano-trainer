@@ -53,7 +53,13 @@ const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'stem',
 ])
 
-const INSERTING: ReadonlySet<EditorAction['type']> = new Set(['key', 'rest', 'clip', 'repeat'])
+const INSERTING: ReadonlySet<EditorAction['type']> = new Set([
+  'key',
+  'rest',
+  'clip',
+  'repeat',
+  'delete',
+])
 
 export const editsAVoice = (action: EditorAction): boolean =>
   IN_A_VOICE.has(action.type) &&
@@ -107,7 +113,7 @@ export function editedInVoice(
   if (voice === 1 && HAND_IDS.every((hand) => others(hand).length === 0)) return edit(state)
   const everywhere = state.insert && state.insertScope !== 'voice' && INSERTING.has(action.type)
   const riding: DraftStaff[] = everywhere
-    ? HAND_IDS.map((hand) => ({ clef: 'treble', notes: others(hand) }))
+    ? HAND_IDS.map((hand) => ({ clef: 'treble', notes: others(hand), rides: true }))
     : []
   const alone: Draft = {
     ...draft,
