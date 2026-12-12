@@ -114,6 +114,7 @@ export {
 export { chosenNotes, fingeredAt, shownValue, spellNotes } from './model/chosen'
 export {
   canMergePedalLines,
+  canSplitPedalLines,
   hasMark,
   hasPedal,
   hasPedalLevel,

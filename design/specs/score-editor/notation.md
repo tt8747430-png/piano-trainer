@@ -1697,3 +1697,10 @@ Dorico's Ornaments panel has both; Verovio draws neither. Written as SMuFL direc
 The turn with slash plays as an inverted turn (Hummel's reading); Haydn's ornament plays as a turn. Saved `sturn`
 and `haydn`; typed `slashturn` and `haydn`; MusicXML writes `<haydn>`, and the slashed turn has no MusicXML element of
 its own, so it is not exported.
+
+### Split pedal line (built 2026-12-11)
+
+Dorico's Merge/Split Pedal Lines, the split half. At a retake inside the selection, or at the caret inside a held
+line, the line ends and a new one starts: the pedal lifts a sixteenth before and presses again at the point, so the
+two lines read apart (an up and a down at one moment are a retake, `pedalLine`). Merge pedal lines joins them back.
+From the Playing techniques palette beside Merge (`splitPedalLines`, `marks.ts`); off where no line runs through.

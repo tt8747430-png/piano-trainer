@@ -23,6 +23,7 @@ import {
   type TempoEquation,
   isRelativeTempo,
   type PedalLevel,
+  TICKS_PER_BEAT,
 } from '@/shared/lib/music'
 import { pedalSpanAt } from '@/shared/lib/schedule'
 import type { Draft, DraftNote, NoteLayer } from './draft'
@@ -331,6 +332,35 @@ export const canMergePedalLines = (draft: Draft, from: Tick, to: Tick): boolean 
       draft.pedal[at + 1]?.kind === 'down' &&
       (draft.pedal[at + 1]?.tick ?? Infinity) <= to,
   )
+
+const SPLIT_LIFT = TICKS_PER_BEAT / 4
+
+const splitsAt = (events: readonly PedalEvent[], from: Tick, to: Tick): readonly Tick[] => {
+  const changes = events
+    .filter((event) => event.kind === 'change' && event.tick >= from && event.tick <= to)
+    .map((event) => event.tick)
+  if (changes.length > 0) return changes
+  const before = events.filter((event) => event.tick < from).at(-1)
+  const held = before !== undefined && before.kind !== 'up'
+  const lifted = events.some((event) => event.tick >= from && event.tick <= from + SPLIT_LIFT)
+  return held && !lifted && from - before.tick > SPLIT_LIFT ? [from] : []
+}
+
+export function splitPedalLines(draft: Draft, from: Tick, to: Tick): Draft {
+  const at = splitsAt(draft.pedal, from, to)
+  if (at.length === 0) return draft
+  const kept = draft.pedal.flatMap((event): PedalEvent[] =>
+    event.kind === 'change' && at.includes(event.tick) ? [{ ...event, kind: 'down' }] : [event],
+  )
+  const presses = at.flatMap((tick): PedalEvent[] =>
+    kept.some((event) => event.tick === tick) ? [] : [{ tick, kind: 'down' }],
+  )
+  const lifts = at.map((tick): PedalEvent => ({ tick: tick - SPLIT_LIFT, kind: 'up' }))
+  return { ...draft, pedal: pedalLine([...kept, ...presses, ...lifts]) }
+}
+
+export const canSplitPedalLines = (draft: Draft, from: Tick, to: Tick): boolean =>
+  splitsAt(draft.pedal, from, to).length > 0
 
 type Words = Pick<
   NoteMarks,

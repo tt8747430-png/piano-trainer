@@ -61,6 +61,7 @@ import {
   clearArticulations,
   markNotes,
   mergePedalLines,
+  splitPedalLines,
   setFigures,
   setTempoChange,
   setText,
@@ -748,6 +749,13 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       const span = state.selection ? selectionSpan(state.selection) : { from: 0, to: Infinity }
       const merged = mergePedalLines(draft, span.from, span.to)
       return merged === draft ? state : commit(state, merged, { selection: state.selection })
+    }
+    case 'splitPedals': {
+      const span = state.selection
+        ? selectionSpan(state.selection)
+        : { from: state.caret, to: state.caret }
+      const split = splitPedalLines(draft, span.from, span.to)
+      return split === draft ? state : commit(state, split, { selection: state.selection })
     }
     case 'bothStaves':
       return { ...state, bothStaves: !state.bothStaves }

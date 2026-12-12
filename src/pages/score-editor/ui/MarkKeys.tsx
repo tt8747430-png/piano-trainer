@@ -5,6 +5,7 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   canMergePedalLines,
+  canSplitPedalLines,
   chosenNotes,
   hasMark,
   hasPedal,
@@ -589,6 +590,29 @@ export function MergePedalsKey() {
     >
       <span aria-hidden className={MUSIC}>
         𝆮⌒𝆮
+      </span>
+    </PaletteKey>
+  )
+}
+
+export function SplitPedalsKey() {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const can = useEditorState((state) => {
+    const span = state.selection
+      ? selectionSpan(state.selection)
+      : { from: state.caret, to: state.caret }
+    return canSplitPedalLines(state.draft, span.from, span.to)
+  })
+  return (
+    <PaletteKey
+      label={t('splitPedals')}
+      disabled={!can}
+      reason={t('reason.noPedalHeld')}
+      onClick={() => actions.dispatch({ type: 'splitPedals' })}
+    >
+      <span aria-hidden className={MUSIC}>
+        𝆮 𝆮
       </span>
     </PaletteKey>
   )

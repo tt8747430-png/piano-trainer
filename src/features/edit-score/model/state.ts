@@ -189,6 +189,7 @@ export type EditorAction =
   | { readonly type: 'marksOnly'; readonly kind: MarkFilter }
   | { readonly type: 'undoTo'; readonly steps: number }
   | { readonly type: 'mergePedals' }
+  | { readonly type: 'splitPedals' }
   | { readonly type: 'requantize' }
   | { readonly type: 'intoKey' }
   | { readonly type: 'lyricVerse'; readonly by: -1 | 1 }
