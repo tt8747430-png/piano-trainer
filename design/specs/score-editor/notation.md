@@ -435,8 +435,9 @@ and with "The chosen notes already follow the time signature." when none carries
 ticks of a 256 quarter, writes the sustain pedal it heard as pedal marks, and marks a note released before 35 % of
 its value staccato (tenuto past 110 %). A take kept its pedal presses, but Save to score and MIDI import dropped them,
 and every stray touch became a note.
-**Built.** Save to score (and MIDI import, which quantises the same way) leaves out a note held under 10/256 of a beat
-or struck softer than velocity 8; a note released before 35 % of the time to the next onset, when that is longer than
+**Built.** Save to score leaves out a stray touch of a recording, a note held under 10/256 of a beat or struck softer
+than velocity 8; a MIDI file's import quantises the same way but keeps every note, as written (owner, 2026-12-12:
+an import never leaves music out); a note released before 35 % of the time to the next onset, when that is longer than
 one grid step, is written to the next onset with a staccato; the sustain pedal's presses are written as Ped. and its
 release on the grid, replacing the pedal marks inside the bars written, whenever a piano staff is written. Tenuto is
 not marked: a note is written as long as it is held, so a note held past its value is simply the longer value.

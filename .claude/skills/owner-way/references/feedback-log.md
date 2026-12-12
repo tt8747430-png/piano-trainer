@@ -1430,11 +1430,14 @@ hand (a control's name, a "Never"), never read whole, never added to. Where it a
 - **Record as RECFORM (loop, 2026-11-17):** its own sheet, no name asked: Input (the piano connected, else Not
   connected, never a promise the screen keys record), Tempo, Click, Count-in, and Start recording with its red dot,
   straight into the editor recording "Recording".
-- **Import as IMPFORM, one sheet that reports (loop, 2026-11-17):** New › Import opens the sheet on Choose a file (its
-  kinds under it); every import reports, the song's name and what it left out on a honey note, or that everything
-  came in, then Open song; Close in its header once the song is made.
-- **Imports keep everything:** tuplets, any tempo, tempo and meter changes; what cannot be held is listed, never
-  dropped.
+- **Import as IMPFORM, one sheet (loop, 2026-11-17; the report replaced 2026-12-12):** New › Import opens the sheet on
+  Choose a file (its kinds under it); the song's name and that everything came in, then Open song; Close in its
+  header once the song is made.
+- **Imports keep everything (owner, 2026-12-12: "fix the import so that it doesnt left out any voices or anything …
+  never should happen something like that"):** every note, voice, chord, verse and mark; tuplets, any tempo, tempo
+  and meter changes. A thing the song model cannot hold yet is a gap in the model, closed in the same change; never
+  listed as left out, never dropped. Replaces "what cannot be held is listed, never dropped", which let an import
+  keep a single staff's first voice and one staff's verses.
 - **The library's laptop sheets are the kit's (loop, 2026-11-19):** New song, Import and Record on a laptop are the
   kit's `LAPSHEET` (New song 480 × 746), never a copy with its own width and box model.
 - **Every sheet dims the window alike (loop, 2026-11-19):** a sheet's scrim is 32% on every board, and on a laptop it
@@ -4176,7 +4179,7 @@ are reference only, but progressions are facts.
   C♯) over a row of flats (F to C♭), each tile its key and its count, C major when none is chosen and named beside Key;
   Time as 2/4 3/4 4/4 6/8 3/8 12/8; Create pinned at the foot, honey once named, opening the editor. A dialog of the
   same on a laptop.
-- **Import says what it kept (2026-11-16; "Imports keep everything … what cannot be held is listed, never dropped"):**
+- **Import says what it kept (2026-11-16; "Imports keep everything"; since 2026-12-12 nothing is left out to list):**
   the New dial's Import opens a sheet with one Choose a file (MusicXML or MIDI); after the file, the song's cover and
   facts, what came in (notes, tuplets and ties: All; tempo and metre changes; pedal marks), the marks kept as text named
   in ochre, and Open song. A dialog on a laptop.

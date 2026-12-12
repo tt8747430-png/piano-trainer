@@ -40,8 +40,11 @@ after every compaction, so the plan is read from the file, never from a summary.
       something like that"; then "you didnt understand why we removed the tests, we just trimmed them, now you can add
       new test for features you implement"
   - Status: 1. [x] keen-gates merged in (its `features/files`, trimmed tests; MuseScore in and out, the spinners and
-    the update fixes carried into it). 2. [ ] Import keeps every voice, chord and verse, with tests. 3. [ ] Every
-    instruction that let an import leave music out, rewritten.
+    the update fixes carried into it). 2. [x] Import keeps every voice, chord and verse (4ebabbc39; 308 of the 314
+    choir scores whole, MIDI keeps every note). 3. [x] The instructions rewritten (`RULES.md`, songs-library,
+    feedback log, score-editor notation). 4. [ ] Next: a tick grid per bar, so a song that changes between simple
+    and compound time (choir 001, 007, 083) comes in whole; then the reader's last reports (an unknown dynamic, an
+    octave line other than 8, 15 or 22, a non-consecutive ending list, notes outside the piano, drums).
 
 - [x] (owner, 2026-12-11, first) "why does it take so long, and how much do you have until you begin with the
       consolidation plan" then "then you should always update the loop plan" (answered: the consolidation plan is

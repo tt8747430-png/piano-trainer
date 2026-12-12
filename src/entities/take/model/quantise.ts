@@ -89,11 +89,14 @@ export function quantise(
   take: Take,
   grid: Duration,
   { fillGaps = true, graces = true, staccato = true, tenuto = true }: QuantiseChoice = {},
+  everyNote = false,
 ): QuantisedNote[] {
   const step = ticksOf(grid, take.meter)
   const snap = (ms: number) => Math.round(ticksAt(ms, take.tempo) / step) * step
   const struck = take.notes.filter(
-    (note) => ticksAt(note.held, take.tempo) >= SHORTEST_HELD && note.velocity >= SOFTEST_STRIKE,
+    (note) =>
+      everyNote ||
+      (ticksAt(note.held, take.tempo) >= SHORTEST_HELD && note.velocity >= SOFTEST_STRIKE),
   )
   const { leading, before } = graces ? gracesOf(struck, take.tempo, step) : NO_GRACES
   const played = struck.filter((note) => !leading.has(note))

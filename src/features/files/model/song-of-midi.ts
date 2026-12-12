@@ -72,32 +72,18 @@ function gridError(take: Take, step: Tick): number {
 const ofKey = (key: MidiQuantize) => (grid: Duration) =>
   `${grid.value}${grid.tuplet ? 't' : ''}` === key && grid.dots === 0
 
+const AS_WRITTEN = { fillGaps: false, graces: false } as const
+
 function snapped(take: Take, quantize: MidiQuantize): QuantisedNote[] {
   const grids = takeGrids(take.meter)
   const chosen = quantize === 'auto' ? undefined : grids.find(ofKey(quantize))
-  if (chosen) return quantise(take, chosen, { fillGaps: false, graces: false })
+  if (chosen) return quantise(take, chosen, AS_WRITTEN, true)
   const sixteenth = grids.find((grid) => grid.value === 16 && !grid.tuplet)
   const triplet = grids.find((grid) => grid.tuplet)
   if (!sixteenth) return []
   const plain = gridError(take, ticksOf(sixteenth, take.meter))
   const three = triplet ? gridError(take, ticksOf(triplet, take.meter)) : Infinity
-  return quantise(take, three < plain / 2 ? (triplet ?? sixteenth) : sixteenth, {
-    fillGaps: false,
-    graces: false,
-  })
-}
-
-function oneLine(notes: readonly QuantisedNote[]): QuantisedNote[] {
-  const top = new Map<Tick, QuantisedNote>()
-  for (const n of notes) {
-    const held = top.get(n.startTick)
-    if (!held || n.midi > held.midi) top.set(n.startTick, n)
-  }
-  const line = [...top.values()].sort((a, b) => a.startTick - b.startTick)
-  return line.map((n, i) => {
-    const next = line[i + 1]?.startTick ?? Infinity
-    return n.startTick + n.durationTicks > next ? { ...n, durationTicks: next - n.startTick } : n
-  })
+  return quantise(take, three < plain / 2 ? (triplet ?? sixteenth) : sixteenth, AS_WRITTEN, true)
 }
 
 function placeParts(parts: readonly MidiPart[]): {
@@ -169,12 +155,7 @@ export function songOfMidi(
     rh: [...notesOf(rh), ...both.filter((n) => n.midi >= at)],
     lh: [...notesOf(lh), ...both.filter((n) => n.midi < at)],
   }
-  const single = staves.map((part) => {
-    const all = notesOf([part])
-    const line = oneLine(all)
-    leave('voices', all.length - line.length)
-    return { part, notes: line }
-  })
+  const single = staves.map((part) => ({ part, notes: notesOf([part]) }))
   const spelled = (n: QuantisedNote): DraftNote => ({
     midi: n.midi,
     spelled: spellInKey(pitchClass(n.midi), key),
@@ -255,7 +236,7 @@ export function songOfMidi(
   return { song, leftOut }
 }
 
-const MARK_TEMPO = { min: 20, max: 400 } as const
+const MARK_TEMPO = { min: 5, max: 999 } as const
 
 function meterSections(
   times: readonly { readonly tick: number; readonly count: number; readonly unit: number }[],

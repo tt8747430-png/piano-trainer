@@ -65,6 +65,9 @@ grep -i <word>`, each match opened; then it is built in the loop as they show. �
 - `CLAUDE.md` (always loaded) holds the code rules: Change rules, Verify, Architecture. They are not repeated here.
 - A command over 10 seconds runs in the background; the dev server on 5191 stays up in a loop; stop it on "stop".
   → owner-way
+- An import (MusicXML, MuseScore, MIDI) keeps every note, voice, chord, verse and mark; what the song model cannot
+  hold yet grows the model in the same change, never a "Left out" list (owner, 2026-12-12: "never should happen
+  something like that"). `import-keeps-everything.test.ts` holds it over the choir's 314 scores. → songs-library
 
 ## Every screen
 
