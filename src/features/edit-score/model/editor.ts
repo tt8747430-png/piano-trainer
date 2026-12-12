@@ -932,7 +932,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       if (layer === 'chords') return state
       if (state.selection) {
         const span = selectionSpan(state.selection)
-        return commit(state, deleteNotes(draft, layer, span), {
+        return commit(state, deleteNotes(draft, layer, chosenSpan(state)), {
           caret: span.from,
           selection: state.selection,
           struck: null,

@@ -91,11 +91,11 @@ export function reaching(draft: Draft, at: Tick): Draft {
 const shifted = (notes: readonly DraftNote[], from: Tick, by: Tick): DraftNote[] =>
   notes.map((n) => (n.startTick >= from ? { ...n, startTick: n.startTick + by } : n))
 
-function chordsShifted(draft: Draft, at: Tick, ticks: Tick): Draft {
+function chordsMoved(draft: Draft, move: (tick: Tick) => Tick | null): Draft {
   const moved = barsOf(draft).flatMap(({ start, bar }) =>
-    bar.chords.map((placed) => {
-      const tick = start + placed.at
-      return { placed, tick: tick >= at ? tick + ticks : tick }
+    bar.chords.flatMap((placed) => {
+      const tick = move(start + placed.at)
+      return tick === null ? [] : [{ placed, tick }]
     }),
   )
   let start = 0
@@ -119,6 +119,26 @@ function chordsShifted(draft: Draft, at: Tick, ticks: Tick): Draft {
   }
 }
 
+const chordsShifted = (draft: Draft, at: Tick, ticks: Tick): Draft =>
+  chordsMoved(draft, (tick) => (tick >= at ? tick + ticks : tick))
+
+const closedTick =
+  ({ from, to }: TickSpan) =>
+  (tick: Tick): Tick | null =>
+    tick >= to ? tick - (to - from) : tick >= from ? null : tick
+
+const pedalClosed = (draft: Draft, span: TickSpan): Draft['pedal'] =>
+  draft.pedal.flatMap((event) => {
+    const tick = closedTick(span)(event.tick)
+    return tick === null ? [] : [{ ...event, tick }]
+  })
+
+const notesClosed = (notes: readonly DraftNote[], span: TickSpan): DraftNote[] =>
+  shifted(clearedIn(notes, span, false), span.to, span.from - span.to)
+
+const chordTicks = (draft: Draft): Tick[] =>
+  barsOf(draft).flatMap(({ start, bar }) => bar.chords.map((placed) => start + placed.at))
+
 function makeRoomForPlayer(draft: Draft, at: Tick, ticks: Tick): Draft {
   const pushed = HAND_IDS.flatMap((hand) => draft.hands[hand]).filter((n) => n.startTick >= at)
   const end = Math.max(0, ...pushed.map((n) => n.startTick + n.durationTicks)) + ticks
@@ -136,8 +156,16 @@ function makeRoomForPlayer(draft: Draft, at: Tick, ticks: Tick): Draft {
 }
 
 function makeRoomEverywhere(draft: Draft, at: Tick, ticks: Tick): Draft {
-  const pushed = everyNote(draft).filter((n) => n.startTick >= at)
-  const end = Math.max(0, ...pushed.map((n) => n.startTick + n.durationTicks)) + ticks
+  const pushed = [
+    ...everyNote(draft)
+      .filter((n) => n.startTick >= at)
+      .map((n) => n.startTick + n.durationTicks),
+    ...chordTicks(draft)
+      .filter((tick) => tick >= at)
+      .map((tick) => tick + 1),
+    ...draft.pedal.filter((event) => event.tick >= at).map((event) => event.tick + 1),
+  ]
+  const end = Math.max(0, ...pushed) + ticks
   const grown = pushed.length > 0 && end > totalTicks(draft) ? reaching(draft, end - 1) : draft
   return {
     ...withEveryStaff(chordsShifted(grown, at, ticks), (notes) => shifted(notes, at, ticks)),
@@ -162,9 +190,27 @@ export function makeRoom(
   return withNotes(grown, layer, shifted(notesOf(grown, layer), at, ticks))
 }
 
-export function closeGap(draft: Draft, layer: NoteLayer, { from, to }: TickSpan): Draft {
+export function closeGap(
+  draft: Draft,
+  layer: NoteLayer,
+  span: TickSpan,
+  scope: InsertScope = 'voice',
+): Draft {
+  const { from, to } = span
   if (to <= from) return draft
-  return withNotes(draft, layer, shifted(clearUnder(draft, layer, from, to), to, from - to))
+  const own = withNotes(draft, layer, shifted(clearUnder(draft, layer, from, to), to, from - to))
+  if (scope === 'global')
+    return {
+      ...withEveryStaff(chordsMoved(draft, closedTick(span)), (notes) => notesClosed(notes, span)),
+      pedal: pedalClosed(draft, span),
+    }
+  if (scope !== 'player' || !isHandLayer(layer)) return own
+  const hands = HAND_IDS.reduce(
+    (closed, hand) =>
+      hand === layer ? closed : withNotes(closed, hand, notesClosed(notesOf(closed, hand), span)),
+    own,
+  )
+  return { ...hands, pedal: pedalClosed(hands, span) }
 }
 
 export const spelledIn = (draft: Draft, key: Midi, at: Tick) => ({

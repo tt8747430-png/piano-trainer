@@ -57,7 +57,12 @@ export const fingeredAt = (
 export function takenAway(state: EditorState, layer: NoteLayer, where: Tick | TickSpan): Draft {
   const { draft } = state
   if (!state.insert) return deleteNotes(draft, layer, where)
-  return closeGap(draft, layer, typeof where === 'number' ? itemAt(draft, layer, where) : where)
+  return closeGap(
+    draft,
+    layer,
+    typeof where === 'number' ? itemAt(draft, layer, where) : where,
+    state.insertScope,
+  )
 }
 
 export function shownValue(state: EditorState): ChosenValue | null {

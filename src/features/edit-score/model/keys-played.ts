@@ -3,7 +3,7 @@ import { stepOf } from './caret-moves'
 import { setChord } from './chords'
 import { commit } from './history'
 import { isHandLayer } from './draft'
-import { addToChord, insertNotes, notesAt, repitchNotes, writeNotes } from './notes'
+import { addToChord, insertNotes, makeRoom, notesAt, repitchNotes, writeNotes } from './notes'
 import { withRatio } from './ratios'
 import type { EditorState, Struck } from './state'
 import { barAt, totalTicks } from './timeline'
@@ -42,10 +42,15 @@ export function keyPlayed(
     const hand = key >= MIDDLE_C ? 'rh' : 'lh'
     const ticks = stepOf(state)
     if (struck !== null && struck.written && time - struck.time <= together) {
-      const there = notesAt(draft, hand, struck.at).length > 0
+      const first = !struck.keys.some((each) => (each >= MIDDLE_C ? 'rh' : 'lh') === hand)
+      const room =
+        first && state.insert && state.insertScope === 'voice'
+          ? makeRoom(draft, hand, struck.at, ticks)
+          : draft
+      const there = notesAt(room, hand, struck.at).length > 0
       const next = there
-        ? addToChord(draft, hand, struck.at, key, ticks)
-        : writeNotes(draft, hand, struck.at, [key], ticks).draft
+        ? addToChord(room, hand, struck.at, key, ticks)
+        : writeNotes(room, hand, struck.at, [key], ticks).draft
       return commit(state, next, { struck: { ...struck, keys: [...struck.keys, key] } }, true)
     }
     const played = keyPlayed({ ...state, layer: hand, bothStaves: false }, key, time, together)

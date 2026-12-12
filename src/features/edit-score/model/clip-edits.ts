@@ -201,13 +201,14 @@ const PASTE_VOICES: Partial<Readonly<Record<ClipEdit, NoteVoice>>> = {
 export const pasteVoiceOf = (edit: ClipEdit): NoteVoice | undefined => PASTE_VOICES[edit]
 
 export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
-  const { draft, layer, caret } = state
+  const { draft, layer } = state
   if (layer === 'chords') return barsClipped(state, edit)
+  const at = state.selection ? selectionSpan(state.selection).from : state.caret
   const voice = pasteVoiceOf(edit)
   if (voice !== undefined) {
     if (!isHandLayer(layer) || state.clip?.kind !== 'notes') return state
-    const pasted = pasteIntoVoice(draft, layer, caret, state.clip, voice)
-    const span = { from: caret, to: pasted.end }
+    const pasted = pasteIntoVoice(draft, layer, at, state.clip, voice)
+    const span = { from: at, to: pasted.end }
     return commit(state, pasted.draft, {
       caret: pasted.end,
       selection: { anchor: span, head: span },
@@ -217,9 +218,9 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   }
   if (edit === 'pasteArticulations') {
     if (state.clip?.kind !== 'notes') return state
-    const pasted = pasteArticulations(draft, layer, caret, state.clip)
+    const pasted = pasteArticulations(draft, layer, at, state.clip)
     if (pasted.draft === draft) return state
-    const span = { from: caret, to: pasted.end }
+    const span = { from: at, to: pasted.end }
     return commit(state, pasted.draft, {
       selection: { anchor: span, head: span },
       chordNote: null,
@@ -228,14 +229,14 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   }
   if (edit === 'pasteOssia') {
     if (!isHandLayer(layer) || state.clip?.kind !== 'notes') return state
-    const pasted = pasteAsOssia(draft, layer, caret, state.clip)
+    const pasted = pasteAsOssia(draft, layer, at, state.clip)
     return commit(state, pasted.draft, { chordNote: null, struck: null })
   }
   if (edit === 'paste' || edit === 'pasteHalf' || edit === 'pasteDouble') {
     const clip = clipFor(state, edit)
     if (!clip) return state
-    const pasted = pastedAcross(state, draft, caret, clip)
-    const span = { from: caret, to: pasted.end }
+    const pasted = pastedAcross(state, draft, at, clip)
+    const span = { from: at, to: pasted.end }
     return commit(state, pasted.draft, {
       caret: pasted.end,
       selection: {
@@ -250,26 +251,29 @@ export function clipEdited(state: EditorState, edit: ClipEdit): EditorState {
   const clip = copiedAcross(state, layer)
   if (!clip) return state
   if (edit === 'copy') return { ...state, clip }
-  const from = state.selection ? selectionSpan(state.selection).from : caret
-  if (edit === 'swap') {
-    if (state.clip?.kind !== 'notes') return state
-    const pasted = pasteNotes(emptied(state, layer), layer, from, state.clip, false)
-    const span = { from, to: pasted.end }
-    return commit(state, pasted.draft, {
-      clip,
-      caret: pasted.end,
-      selection: { anchor: span, head: span },
-      chordNote: null,
-      struck: null,
-    })
-  }
   const cut = selectedStaves(draft, layer, state.selection).reduce(
     (now, each) => emptied({ ...state, draft: now, layer: each }, each),
     draft,
   )
+  if (edit === 'swap') {
+    if (state.clip?.kind !== 'notes') return state
+    const pasted = pastedAcross({ ...state, insert: false }, cut, at, state.clip)
+    const span = { from: at, to: pasted.end }
+    return commit(state, pasted.draft, {
+      clip,
+      caret: pasted.end,
+      selection: {
+        anchor: span,
+        head: span,
+        ...(pasted.lowest === undefined ? {} : { staffHead: pasted.lowest }),
+      },
+      chordNote: null,
+      struck: null,
+    })
+  }
   return commit(state, cut, {
     clip,
-    caret: from,
+    caret: at,
     selection: null,
     chordNote: null,
     struck: null,
