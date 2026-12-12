@@ -1,7 +1,5 @@
 import { layerNumber, noteId, type Score } from '@/shared/lib/notation'
 
-const NEAR = 12
-
 type Side = 'left' | 'right'
 
 function turned(score: Score): Map<string, Side> {
@@ -51,19 +49,20 @@ export function turnBeamlets(svg: SVGSVGElement, score: Score) {
         return x === null ? [] : [x]
       },
     )
-    const isStem = (x: number) => stems.some((s) => Math.abs(s - x) < NEAR)
     for (const polygon of beam.querySelectorAll<SVGPolygonElement>(':scope > polygon')) {
       const points = pointsOf(polygon)
       const xs = points.map(([x]) => x)
       const from = Math.min(...xs)
       const to = Math.max(...xs)
-      const atLeft = Math.abs(from - stem) < NEAR
-      const atRight = Math.abs(to - stem) < NEAR
+      const ys = (x: number) => points.filter(([px]) => px === x).map(([, y]) => y)
+      const near = (Math.max(...ys(from)) - Math.min(...ys(from))) / 4
+      const isStem = (x: number) => stems.some((s) => Math.abs(s - x) < near)
+      const atLeft = Math.abs(from - stem) < near
+      const atRight = Math.abs(to - stem) < near
       const pointsLeft = atRight && !isStem(from)
       const pointsRight = atLeft && !isStem(to)
       if (!(side === 'left' ? pointsRight : pointsLeft)) continue
       const length = to - from
-      const ys = (x: number) => points.filter(([px]) => px === x).map(([, y]) => y)
       const slope = ((ys(to)[0] ?? 0) - (ys(from)[0] ?? 0)) / (length || 1)
       const shift = side === 'right' ? length : -length
       polygon.setAttribute(

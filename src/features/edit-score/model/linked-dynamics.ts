@@ -44,16 +44,25 @@ function given(n: DraftNote, parts: DynamicParts): DraftNote {
   return { ...n, marks: { ...rest, ...parts } }
 }
 
+const startsOf = (notes: readonly DraftNote[]): string =>
+  [...new Set(notes.map((n) => n.startTick))].join(' ')
+
 export function withLinkedDynamics(before: Draft, after: Draft): Draft {
   if (before === after) return after
   const rows = noteRows(after)
-  const changes = rows.flatMap((layer) => {
-    const was = linkedDynamics(notesOf(before, layer))
-    return [...linkedDynamics(notesOf(after, layer))].flatMap(([tick, parts]) => {
+  const found = rows.flatMap((layer) => {
+    const then = notesOf(before, layer)
+    const now = notesOf(after, layer)
+    if (startsOf(then) !== startsOf(now)) return []
+    const was = linkedDynamics(then)
+    return [...linkedDynamics(now)].flatMap(([tick, parts]) => {
       const old = was.get(tick)
-      return old && !sameDynamic(old, parts) ? [{ layer, tick, parts }] : []
+      return old && sameDynamic(old, parts) ? [] : [{ layer, tick, parts }]
     })
   })
+  const changes = found.filter(
+    (change, i) => found.findIndex(({ tick }) => tick === change.tick) === i,
+  )
   return changes.reduce(
     (draft, { layer, tick, parts }) =>
       rows

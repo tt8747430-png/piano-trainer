@@ -1288,6 +1288,7 @@ function technicalXml(finger: number | undefined, marks: NoteMarks | undefined):
 
 function ornamentXml(ornament: Ornament): string {
   if (ornament === 'long-mordent') return tag('inverted-mordent', { long: 'yes' })
+  if (ornament === 'slashed-turn') return tag('turn', { slash: 'yes' })
   if (ornament === 'buzz-roll') return text('tremolo', 0, { type: 'unmeasured' })
   const strokes = tremoloStrokes(ornament)
   if (strokes) return text('tremolo', strokes, { type: 'single' })

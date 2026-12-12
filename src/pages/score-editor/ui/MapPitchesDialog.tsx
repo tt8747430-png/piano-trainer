@@ -23,8 +23,11 @@ const changes = ({ from, to }: PitchMap) =>
 export function MapPitchesDialog({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const first = useEditorState((state) => spellNotes(state)[0]?.spelled ?? note('C'))
-  const [maps, setMaps] = useState<readonly PitchMap[]>(() => [{ from: first, to: first }])
+  const chosen = useEditorState((state) => spellNotes(state)[0]?.spelled ?? null)
+  const [maps, setMaps] = useState<readonly PitchMap[]>(() => {
+    const first = chosen ?? note('C')
+    return [{ from: first, to: first }]
+  })
   const set = (at: number, map: PitchMap) =>
     setMaps((all) => all.map((each, i) => (i === at ? map : each)))
   return (

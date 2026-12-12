@@ -59,6 +59,7 @@ printed time and key signatures open their categories); the gear holds only what
 - The score pans to a Tab's focus (built 2026-12-10)
 - Dorico's Properties panel in the lower zone (2026-12-10)
 - Properties for a chosen mark: Dorico's Common group (built 2026-12-10)
+- Follow playhead (built 2026-12-11)
 
 ## Chord symbols (`score-editor/chords.md`)
 
@@ -131,6 +132,8 @@ printed time and key signatures open their categories); the gear holds only what
 - Text after the music (built 2026-12-10)
 - Move up, Move down and Reset position (built 2026-12-09)
 - Type a dynamic, the dynamics popover (small) (built 2026-12-09)
+- Printed bar numbers wherever a bar is named (built 2026-12-11)
+- A dynamic's words inside its mark (built 2026-12-11)
 
 ## Layout and engraving (`score-editor/layout.md`)
 
@@ -293,3 +296,4 @@ printed time and key signatures open their categories); the gear holds only what
 - Rehearsal marks (medium) (built 2026-12-09)
 - Decided against
 - 3. Rejected — Decided against
+- Marks and flags across staves, decided once (built 2026-12-12)

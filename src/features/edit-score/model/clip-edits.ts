@@ -58,21 +58,29 @@ function pastedAcross(state: EditorState, draft: Draft, at: Tick, clip: NotesCli
   if (layer === 'chords') return { draft, end: at }
   const rows = noteRows(draft)
   const from = rows.indexOf(layer)
-  return (clip.below ?? []).reduce<Pasted>(
+  const pianoRoomy = insertScope === 'player' && isHandLayer(layer)
+  return (clip.below ?? []).reduce<Pasted & { readonly handsRoomy: boolean }>(
     (done, notes, i) => {
       const target = rows[from + i + 1]
       if (target === undefined) return done
+      const hand = insertScope === 'player' && isHandLayer(target)
+      const roomy = insertScope === 'global' || (hand && done.handsRoomy)
       const below = pasteNotes(
         done.draft,
         target,
         at,
         { ...clip, layer: target, notes },
-        insert && insertScope === 'voice',
-        insertScope,
+        insert && !roomy,
+        hand ? 'player' : 'voice',
       )
-      return { draft: below.draft, end: Math.max(done.end, below.end), lowest: target }
+      return {
+        draft: below.draft,
+        end: Math.max(done.end, below.end),
+        lowest: target,
+        handsRoomy: done.handsRoomy || hand,
+      }
     },
-    pasteNotes(draft, layer, at, clip, insert, insertScope),
+    { ...pasteNotes(draft, layer, at, clip, insert, insertScope), handsRoomy: pianoRoomy },
   )
 }
 

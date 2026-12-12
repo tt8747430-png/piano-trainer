@@ -1361,7 +1361,9 @@ function readNote(
                   ? tremoloOf(Number(textOf(each) || 3))
                   : each.name === 'inverted-mordent' && each.attrs.long === 'yes'
                     ? 'long-mordent'
-                    : ORNAMENT_OF.get(each.name)
+                    : each.name === 'turn' && each.attrs.slash === 'yes'
+                      ? 'slashed-turn'
+                      : ORNAMENT_OF.get(each.name)
             if (ornament && !marks.ornament) marks.ornament = ornament
             else if (each.name !== 'wavy-line') leftOut += 1
           }

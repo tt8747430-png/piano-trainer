@@ -34,6 +34,7 @@ export {
   type WrittenNote,
 } from './types'
 export {
+  finestValue,
   isTupletRatio,
   isUsualTuplet,
   NOTE_VALUES,
@@ -120,3 +121,4 @@ export {
   type LabelShifts,
   type MarkPlaces,
 } from './label-shift'
+export { spellSpan as spellRhythm, voiceGrid } from './rhythm'

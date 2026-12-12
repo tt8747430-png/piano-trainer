@@ -13,6 +13,7 @@ import {
   canRemoveTime,
   undoSteps,
   layerStaff,
+  spellNotes,
   type EditorAction,
   type MarkRef,
   type EditorState,
@@ -111,6 +112,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     if (moves.length > 0) actions.dispatch({ type: 'offsets', moves })
   }
   const halves = useEditorState((state) => canPasteScaled(state, 'pasteHalf'))
+  const pitched = useEditorState((state) => spellNotes(state).length > 0)
   const undoable = useEditorState((state) => state.past.length)
   const draft = useEditorState((state) => state.draft)
   const doubles = useEditorState((state) => canPasteScaled(state, 'pasteDouble'))
@@ -348,8 +350,8 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('retrograde'), act({ type: 'retrograde' })),
                   item(t('rotateLeft'), act({ type: 'rotate', by: 1 })),
                   item(t('rotateRight'), act({ type: 'rotate', by: -1 })),
-                  item(t('transformScale.open'), () => setScaling(true)),
-                  item(t('mapPitches.open'), () => setMapping(true)),
+                  item(t('transformScale.open'), () => setScaling(true), undefined, !pitched),
+                  item(t('mapPitches.open'), () => setMapping(true), undefined, !pitched),
                   item(t('explode'), act({ type: 'explode' })),
                   item(t('implode'), act({ type: 'implode' })),
                 ])}

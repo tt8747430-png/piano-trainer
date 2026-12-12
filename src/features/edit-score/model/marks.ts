@@ -180,14 +180,8 @@ function endOf(mark: MarkChoice): MarkChoice | null {
   return null
 }
 
-export function markNotes(draft: Draft, layer: NoteLayer, span: Where, mark: MarkChoice): Draft {
-  const notes = notesOf(draft, layer)
+function markTargets(notes: readonly DraftNote[], span: Where, mark: MarkChoice) {
   const inSpan = notes.filter(isAt(span))
-  if (inSpan.length === 0) return draft
-  if (mark.kind === 'pedal')
-    return mark.level === undefined
-      ? pedalOn(draft, inSpan, span, mark.pedal)
-      : pedalLevelOn(draft, inSpan, span, mark.level)
   const first = Math.min(...inSpan.map((n) => n.startTick))
   const last = Math.max(...inSpan.map((n) => n.startTick))
   const spans = typeof span !== 'number' && 'from' in span
@@ -201,7 +195,35 @@ export function markNotes(draft: Draft, layer: NoteLayer, span: Where, mark: Mar
         mark.kind === 'swing' ||
         mark.kind === 'tempoEquation'))
   const targets = startsOnFirst ? inSpan.filter((n) => n.startTick === first) : inSpan
-  const on = !targets.every((n) => hasMark(n.marks, start))
+  return { inSpan, first, last, end, start, targets }
+}
+
+export function markTurnsOn(
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  mark: MarkChoice,
+): boolean | null {
+  if (mark.kind === 'pedal') return null
+  const { inSpan, targets, start } = markTargets(notesOf(draft, layer), span, mark)
+  return inSpan.length === 0 ? null : !targets.every((n) => hasMark(n.marks, start))
+}
+
+export function markNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  mark: MarkChoice,
+  turnsOn?: boolean,
+): Draft {
+  const notes = notesOf(draft, layer)
+  const { inSpan, first, last, end, start, targets } = markTargets(notes, span, mark)
+  if (inSpan.length === 0) return draft
+  if (mark.kind === 'pedal')
+    return mark.level === undefined
+      ? pedalOn(draft, inSpan, span, mark.pedal)
+      : pedalLevelOn(draft, inSpan, span, mark.level)
+  const on = turnsOn ?? !targets.every((n) => hasMark(n.marks, start))
   return withNotes(
     draft,
     layer,
@@ -337,7 +359,14 @@ const SPLIT_LIFT = TICKS_PER_BEAT / 4
 
 const splitsAt = (events: readonly PedalEvent[], from: Tick, to: Tick): readonly Tick[] => {
   const changes = events
-    .filter((event) => event.kind === 'change' && event.tick >= from && event.tick <= to)
+    .filter(
+      (event, at) =>
+        event.kind === 'change' &&
+        event.tick >= from &&
+        event.tick <= to &&
+        event.tick - (events[at - 1]?.tick ?? -Infinity) > SPLIT_LIFT &&
+        event.tick >= SPLIT_LIFT,
+    )
     .map((event) => event.tick)
   if (changes.length > 0) return changes
   const before = events.filter((event) => event.tick < from).at(-1)

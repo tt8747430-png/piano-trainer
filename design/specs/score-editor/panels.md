@@ -232,3 +232,10 @@ With a mark chosen (a dynamic, a slur, an articulation, a text…), the Properti
 Hidden, and Offset (its X and Y in staff spaces while set; switching it off resets the position). Each row is a
 switch and its value, as the note rows: off is the default, nothing stored. Dorico's Locally/Globally scope (P4) waits
 on a song having more than one layout.
+
+### Follow playhead (built 2026-12-11)
+
+Dorico's View › Follow Playback, Flat's "follow the cursor". A switch in the View panel's parts (Follow playhead,
+saved in the score view's settings). On, the score scrolls to keep the playhead in sight while it plays; off, the
+score stays where the learner left it, so they can read or edit elsewhere while it plays
+(`FollowPlayheadContext`, `canvas-reveal.ts`).

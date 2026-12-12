@@ -7,6 +7,7 @@ import {
   type Meter,
   type Tick,
 } from '@/shared/lib/music'
+import { finestValue } from '@/shared/lib/notation'
 import { setBarTicks, setPickup, setPickupTicks } from './bars'
 import { tempoUpTo } from '@/entities/piece'
 import { withEveryStaff, type Draft } from './draft'
@@ -27,8 +28,6 @@ export function meterBar(
 
 const kindFactor = (from: Meter, to: Meter): number =>
   sameKind(from, to) ? 1 : isCompound(to) ? 2 / 3 : 3 / 2
-
-const finestValue = (meter: Meter): Tick => TICKS_PER_BEAT / (isCompound(meter) ? 48 : 32)
 
 function rescaled(draft: Draft, meter: Meter): Draft | null {
   const factor = kindFactor(draft.meter, meter)

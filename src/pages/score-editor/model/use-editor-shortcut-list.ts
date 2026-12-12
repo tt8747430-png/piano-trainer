@@ -238,7 +238,9 @@ export function useEditorShortcutList(run: {
     { label: t('shortcuts.extendBar'), shown: [shift, mod, '←', '→'] },
     { label: t('shortcuts.extendEnds'), shown: [shift, 'Home', 'End'] },
     { label: t('shortcuts.extendStaff'), shown: [shift, '↑', '↓'] },
-    { label: t('shortcuts.extendStaves'), shown: [shift, mod, '↑', '↓'] },
+    ...(toolCaps('crossUp', editorKeys).includes('↑')
+      ? []
+      : [{ label: t('shortcuts.extendStaves'), shown: [shift, mod, '↑', '↓'] }]),
     { label: t('shortcuts.selectAll'), shown: [mod, 'A'] },
     { label: t('shortcuts.selectMore'), shown: [mod, shift, 'A'] },
     { label: t('shortcuts.escape'), shown: ['Esc'] },

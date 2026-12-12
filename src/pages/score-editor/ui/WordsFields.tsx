@@ -171,10 +171,16 @@ export function DynamicField({ anchor }: { anchor: HTMLElement | null }) {
     const typed = text.trim()
     if (typed === shown) return
     if (typed === '') {
+      const words = marksForField(store.getState())?.dynamicWords
       if (current)
         markDispatch({
           type: 'mark',
-          mark: { kind: 'dynamic', dynamic: current, ...(qualifier ? { qualifier } : {}) },
+          mark: {
+            kind: 'dynamic',
+            dynamic: current,
+            ...(qualifier ? { qualifier } : {}),
+            ...(words ? { words } : {}),
+          },
         })
       return
     }

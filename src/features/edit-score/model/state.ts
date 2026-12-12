@@ -265,7 +265,7 @@ export type EditorAction =
       readonly fingers: readonly Finger[]
       readonly swaps?: readonly (Finger | null)[]
     }
-  | { readonly type: 'mark'; readonly mark: MarkChoice }
+  | { readonly type: 'mark'; readonly mark: MarkChoice; readonly turnsOn?: boolean }
   | { readonly type: 'clearArticulations' }
   | { readonly type: 'removeAccidentals' }
   | { readonly type: 'scissors'; readonly every?: true }
@@ -384,7 +384,7 @@ export type EditorAction =
   | { readonly type: 'noteLevel'; readonly level: NoteLevel | null }
   | { readonly type: 'markSize'; readonly size: MarkSize | null }
   | { readonly type: 'pass'; readonly pass: PlayPass }
-  | { readonly type: 'flag'; readonly flag: NoteFlag }
+  | { readonly type: 'flag'; readonly flag: NoteFlag; readonly turnsOn?: boolean }
   | { readonly type: 'chord'; readonly chord: Chord }
   | {
       readonly type: 'take'

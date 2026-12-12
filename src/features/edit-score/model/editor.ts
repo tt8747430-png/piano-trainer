@@ -16,7 +16,14 @@ import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway 
 import { versesMoved } from './lyric-verses'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
-import { restKey, singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
+import {
+  restKey,
+  singleStaff,
+  spellRhythm,
+  staffPlace,
+  ticksOf,
+  voiceGrid,
+} from '@/shared/lib/notation'
 import {
   chordNoteStep,
   reachStaff,
@@ -68,6 +75,7 @@ import { movedSyllable, setSyllable, setVerseText, singsHere } from './lyrics'
 import {
   clearArticulations,
   markNotes,
+  markTurnsOn,
   mergePedalLines,
   splitPedalLines,
   setFigures,
@@ -177,6 +185,7 @@ import {
 import {
   beamNotes,
   flagNotes,
+  flagTurnsOn,
   flipStems,
   headNotes,
   inkNotes,
@@ -193,7 +202,7 @@ import {
 import { passNotes } from './passes'
 import { swapped } from './swap'
 import { overdubVoice, writeTake } from './take-edits'
-import { barAt, barsOf, keyAt, totalTicks } from './timeline'
+import { barAt, barsOf, keyAt, meterAt, totalTicks } from './timeline'
 import { withRatio } from './ratios'
 import { cycledDots, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
 import { letterKey } from './letter-pitch'
@@ -381,10 +390,31 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
 }
 
 const restAt = (draft: Draft, layer: NoteLayer, at: Tick): boolean =>
+  at < totalTicks(draft) &&
   !notesOf(draft, layer).some((n) => n.startTick <= at && at < n.startTick + n.durationTicks)
 
+function printedRestAt(draft: Draft, layer: NoteLayer, at: Tick): Tick {
+  const { start, bar } = barAt(draft, at)
+  const end = start + bar.ticks
+  const spans = notesOf(draft, layer)
+    .filter((n) => n.startTick < end && n.startTick + n.durationTicks > start)
+    .map((n) => ({
+      start: Math.max(n.startTick, start) - start,
+      end: Math.min(n.startTick + n.durationTicks, end) - start,
+    }))
+  const from = Math.max(0, ...spans.filter((s) => s.end <= at - start).map((s) => s.end))
+  const to = Math.min(bar.ticks, ...spans.filter((s) => s.start > at - start).map((s) => s.start))
+  const meter = meterAt(draft, at)
+  const pieces = spellRhythm(
+    { start: from, end: to },
+    { meter, barTicks: bar.ticks, grid: voiceGrid(spans, meter, bar.ticks) },
+  )
+  const piece = pieces.findLast((p) => p.tick <= at - start)
+  return start + (piece?.tick ?? from)
+}
+
 function restLifted(state: EditorState, layer: NoteLayer, steps: number): EditorState {
-  const key = restKey(layerStaff(layer), state.caret)
+  const key = restKey(layerStaff(layer), printedRestAt(state.draft, layer, state.caret))
   const was = state.draft.layout?.labelShifts?.[key]
   const next = shiftedLayout(state.draft.layout, key, was?.x ?? 0, (was?.y ?? 0) - steps)
   const { layout: _was, ...draft } = state.draft
@@ -416,10 +446,25 @@ const ACROSS_STAVES: ReadonlySet<EditorAction['type']> = new Set([
   'flag',
 ])
 
+function decidedOnce(state: EditorState, staves: readonly NoteLayer[], action: Keyed): Keyed {
+  if (action.type !== 'mark' && action.type !== 'flag') return action
+  const turns = staves.map((layer) => {
+    const where =
+      action.type === 'mark' ? chosenSpan({ ...state, layer }) : spellSpan({ ...state, layer })
+    return action.type === 'mark'
+      ? markTurnsOn(state.draft, layer, where, action.mark)
+      : flagTurnsOn(state.draft, layer, where, action.flag)
+  })
+  if (turns.every((turn) => turn === null)) return action
+  return { ...action, turnsOn: turns.some((turn) => turn === true) }
+}
+
 function acrossStaves(state: EditorState, action: Keyed): EditorState {
   const { selection } = state
-  const done = selectedStaves(state.draft, state.layer, selection).reduce(
-    (now, layer) => reduceChosen({ ...now, layer, selection, mark: null, moreMarks: [] }, action),
+  const staves = selectedStaves(state.draft, state.layer, selection)
+  const decided = decidedOnce(state, staves, action)
+  const done = staves.reduce(
+    (now, layer) => reduceChosen({ ...now, layer, selection, mark: null, moreMarks: [] }, decided),
     state,
   )
   return asOneStep(state, {
@@ -1140,7 +1185,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'pass':
       return noteEdit(state, (d, l, w) => passNotes(d, l, w, action.pass))
     case 'flag':
-      return noteEdit(state, (d, l, w) => flagNotes(d, l, w, action.flag))
+      return noteEdit(state, (d, l, w) => flagNotes(d, l, w, action.flag, action.turnsOn))
     case 'requantize': {
       if (layer === 'chords') return state
       const span = state.selection ? selectionSpan(state.selection) : { from: 0, to: Infinity }
@@ -1221,7 +1266,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
           )
         : state
     case 'mark':
-      return noteEdit(state, (d, l, w) => markNotes(d, l, w, action.mark), chosenSpan)
+      return noteEdit(
+        state,
+        (d, l, w) => markNotes(d, l, w, action.mark, action.turnsOn),
+        chosenSpan,
+      )
     case 'clearArticulations':
       return noteEdit(state, clearArticulations, chosenSpan)
     case 'numeral':

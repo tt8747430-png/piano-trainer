@@ -513,3 +513,14 @@ staff as whole-text styles (Text keys and the Text menu; saved `tunder`, `tstrik
 `line-through`, both ways). Verovio drops `rend="underline"`, so MEI gives the dir an `underline`/`strike` type and
 `score.css` draws the lines. Super- and subscript set a run of letters, and wait with character styles. The Below
 the staff key now reads "A↓", leaving the underlined face to Underline.
+
+### Printed bar numbers wherever a bar is named (built 2026-12-11)
+
+A bar is named by the number printed over it (`printedBarNumber`, `shared/lib/music`), counting a pickup as bar 0 and
+following a bar's own numbering: the Keep bars range in a take (`KeepBars.tsx`) and a song's "stopped at bar" line
+on All songs (`AllSongsShelf.tsx`) say what the score shows, never the bar's place in the list.
+
+### A dynamic's words inside its mark (built 2026-12-11)
+
+A dynamic's own words ("p dolce") are written inside the same MEI `<dynam>` as the dynamic, after a space, so
+Verovio sets them on the dynamic's line in its italic, and they move, hide and take a size with it.

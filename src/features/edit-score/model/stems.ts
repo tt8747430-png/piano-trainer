@@ -260,11 +260,27 @@ const EXCLUDED: Partial<Record<NoteFlag, NoteFlag>> = {
   beamletRight: 'beamletLeft',
 }
 
-export function flagNotes(draft: Draft, layer: NoteLayer, where: Where, flag: NoteFlag): Draft {
+export const flagTurnsOn = (
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  flag: NoteFlag,
+): boolean | null => {
+  const taken = notesOf(draft, layer).filter(isAt(where))
+  return taken.length === 0 ? null : !taken.every((n) => n.marks?.[flag])
+}
+
+export function flagNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  flag: NoteFlag,
+  turnsOn?: boolean,
+): Draft {
   const notes = notesOf(draft, layer)
   const taken = new Set(notes.filter(isAt(where)))
   if (taken.size === 0) return draft
-  const all = [...taken].every((n) => n.marks?.[flag])
+  const all = turnsOn === undefined ? [...taken].every((n) => n.marks?.[flag]) : !turnsOn
   const flagged = (n: DraftNote): DraftNote => {
     const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = { ...n.marks }
     delete marks[flag]

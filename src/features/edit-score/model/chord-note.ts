@@ -1,4 +1,5 @@
 import { NOTE_VOICES, voiceOf, type NoteVoice } from '@/shared/lib/music'
+import { itemAt } from './caret'
 import { placed } from './caret-moves'
 import { isHandLayer, type Layer, type NoteLayer, type Draft } from './draft'
 import { marksAt, sameMark } from './mark-edits'
@@ -76,8 +77,10 @@ export function selectedStaves(
 }
 
 export function reachStaff(state: EditorState, direction: -1 | 1, far: boolean): EditorState {
-  const { draft, layer, selection } = state
-  if (!selection || layer === 'chords') return state
+  const { draft, layer } = state
+  if (layer === 'chords') return state
+  const here = itemAt(draft, layer, state.caret)
+  const selection = state.selection ?? { anchor: here, head: here }
   const rows = noteRows(draft)
   const at = rows.indexOf(selection.staffHead ?? layer)
   const next = far

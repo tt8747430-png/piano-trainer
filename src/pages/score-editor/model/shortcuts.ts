@@ -504,13 +504,7 @@ export function shortcutOf(press: KeyPress, at: EditorAt, keys: EditorKeys): Edi
   }
   const vertical = press.key === 'ArrowUp' ? 1 : press.key === 'ArrowDown' ? -1 : 0
   const tool = toolOf(press, keys)
-  if (
-    vertical !== 0 &&
-    press.shiftKey &&
-    !press.altKey &&
-    (at.selecting || !at.caretShown) &&
-    !(mod && tool)
-  )
+  if (vertical !== 0 && press.shiftKey && !press.altKey && at.selecting && !(mod && tool))
     return { type: 'reachStaff', direction: vertical, far: mod }
   if (tool) return isInputMode(tool.does) && layer === 'chords' ? null : tool.does
   const interval = /^Digit([2-8])$/.exec(press.code)?.[1]

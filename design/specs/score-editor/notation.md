@@ -1645,7 +1645,8 @@ Each chosen note of a From pitch, in any octave, moves to the nearest To, spelle
 ### A dynamic's own words (built 2026-12-11)
 
 Dorico's dynamics carry free words after them ("p dolce cantando", its tutorial picture `142-panel-dynamics-…`).
-Typed in the dynamic field after the dynamic (and after a qualifier: "sub. p dolce"), up to 40 letters; a hairpin
+Typed in the dynamic field after the dynamic (and after a qualifier: "sub. p dolce"), the whole field holding up to
+40 letters; a hairpin
 typed after it ("p cresc", "p<f") stays a hairpin. Drawn in italic after the dynamic, saved with it (`dw:`), shown
 in the field when it opens again, and written to MusicXML as words in the dynamic's direction.
 
@@ -1655,8 +1656,11 @@ Dorico's Edit › Dynamics › Link: dynamics at one position on several staves 
 (its dynamic, qualifier, own words or brackets) changes every partner, in one undo step. Turned on and off by the
 Properties panel's Linked dynamic, over a selection across both staves (the Dynamics group shows when every chosen
 note carries one). Saved on each note (`dynlk`); a step after every edit copies a changed linked dynamic to the linked
-notes at the same position (`withLinkedDynamics`, `linked-dynamics.ts`). The Properties panel's flags now act on
-every staff of a selection, as the other edits do.
+notes at the same position (`withLinkedDynamics`, `linked-dynamics.ts`). It copies only from a staff whose notes kept
+their positions (an insert or a deleted gap moves positions, and copies nothing), and decides once per position: the
+first staff that changed is the one copied. A note newly linked takes its dynamic to the partners already linked there.
+The Properties panel's flags now act on every staff of a selection, as the other edits do, and a toggle is decided
+once for the whole selection: on if any staff turns it on, so every staff ends the same.
 
 ### The 128th note (built 2026-12-11)
 
@@ -1707,3 +1711,10 @@ Dorico's Merge/Split Pedal Lines, the split half. At a retake inside the selecti
 line, the line ends and a new one starts: the pedal lifts a sixteenth before and presses again at the point, so the
 two lines read apart (an up and a down at one moment are a retake, `pedalLine`). Merge pedal lines joins them back.
 From the Playing techniques palette beside Merge (`splitPedalLines`, `marks.ts`); off where no line runs through.
+
+### Marks and flags across staves, decided once (built 2026-12-12)
+
+Dorico applies a toggle to the whole selection as one: an articulation, an ornament or a note's flag (a switch in
+the Properties panel, a palette key) over a selection on several staves turns on everywhere if any staff lacks it,
+and off everywhere only when every staff has it. The editor decides once for the selection (`markTurnsOn`,
+`flagTurnsOn`) and gives each staff the same answer, so two staves never end opposite.

@@ -5,6 +5,7 @@ import { notesOf, withNotes } from './notes'
 import type { TickSpan } from './state'
 
 export const GRID_STEPS = [
+  TICKS_PER_BEAT / 32,
   TICKS_PER_BEAT / 16,
   TICKS_PER_BEAT / 8,
   TICKS_PER_BEAT / 4,
@@ -14,7 +15,7 @@ export const GRID_STEPS = [
   TICKS_PER_BEAT * 4,
 ] as const satisfies readonly Tick[]
 
-export const GRID_VALUES = [64, 32, 16, 8, 4, 2, 1] as const
+export const GRID_VALUES = [128, 64, 32, 16, 8, 4, 2, 1] as const
 
 export const isGridStep = (tick: Tick): boolean => GRID_STEPS.some((step) => step === tick)
 
