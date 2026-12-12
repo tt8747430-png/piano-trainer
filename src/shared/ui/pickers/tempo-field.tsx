@@ -69,26 +69,22 @@ function HeldStep({
   )
 }
 
-export function TempoField({
-  value,
-  onChange,
-  units,
+export function MarkStepper({
+  mark,
   low,
   high,
-  words = true,
+  label,
+  onChange,
 }: {
-  value: TempoValue
-  onChange: (value: TempoValue) => void
-  units: readonly TempoUnit[] | null
+  mark: number
   low: number
   high: number
-  words?: boolean
+  label: string
+  onChange: (mark: number) => void
 }) {
-  const { t } = useTranslation(['music', 'editor'])
-  const { audio } = useServices()
+  const { t } = useTranslation('music')
   const [typed, setTyped] = useState<string | null>(null)
-  const kept = (mark: number) => Math.min(high, Math.max(low, Math.round(mark)))
-  const set = (mark: number) => onChange({ ...value, mark: kept(mark) })
+  const set = (next: number) => onChange(Math.min(high, Math.max(low, Math.round(next))))
   const commit = () => {
     if (typed === null) return
     const read = Number.parseInt(typed, 10)
@@ -100,12 +96,53 @@ export function TempoField({
     if (by !== undefined) {
       event.preventDefault()
       setTyped(null)
-      set(value.mark + by * (event.shiftKey ? 10 : 1))
+      set(mark + by * (event.shiftKey ? 10 : 1))
     } else if (event.key === 'Enter') {
       event.preventDefault()
       commit()
     }
   }
+  return (
+    <>
+      <HeldStep label={t('tempoField.slower')} disabled={mark <= low} onStep={() => set(mark - 1)}>
+        <Minus aria-hidden />
+      </HeldStep>
+      <Input
+        inputMode="numeric"
+        enterKeyHint="done"
+        aria-label={label}
+        value={typed ?? String(mark)}
+        onChange={(event) => setTyped(event.target.value.replace(/\D/g, '').slice(0, 3))}
+        onBlur={commit}
+        onKeyDown={onKeyDown}
+        className="h-11 w-20 min-w-0 rounded-control bg-card text-center text-base font-semibold tabular-nums"
+      />
+      <HeldStep label={t('tempoField.faster')} disabled={mark >= high} onStep={() => set(mark + 1)}>
+        <Plus aria-hidden />
+      </HeldStep>
+    </>
+  )
+}
+
+export function TempoField({
+  value,
+  onChange,
+  units,
+  low,
+  high,
+  words = true,
+  children,
+}: {
+  value: TempoValue
+  onChange: (value: TempoValue) => void
+  units: readonly TempoUnit[] | null
+  low: number
+  high: number
+  words?: boolean
+  children?: React.ReactNode
+}) {
+  const { t } = useTranslation(['music', 'editor'])
+  const { audio } = useServices()
   const custom = value.text !== null && !TEMPO_TERMS.some((term) => term === value.text)
   const [ownWords, setOwnWords] = useState(custom)
   const textChoice = value.text === null ? '' : ownWords || custom ? 'own' : value.text
@@ -120,7 +157,7 @@ export function TempoField({
   return (
     <div className="flex flex-col gap-3">
       {units ? (
-        <Row name={t('tempoField.beat')}>
+        <FieldRow name={t('tempoField.beat')}>
           <MenuPicker
             bare
             label={t('tempoField.beat')}
@@ -134,34 +171,17 @@ export function TempoField({
             }))}
             onChange={(unit) => onChange({ ...value, unit })}
           />
-        </Row>
+        </FieldRow>
       ) : null}
-      <Row name={t('tempoField.bpm')}>
+      <FieldRow name={t('tempoField.bpm')}>
         <div className="flex items-center gap-2">
-          <HeldStep
-            label={t('tempoField.slower')}
-            disabled={value.mark <= low}
-            onStep={() => set(value.mark - 1)}
-          >
-            <Minus aria-hidden />
-          </HeldStep>
-          <Input
-            inputMode="numeric"
-            enterKeyHint="done"
-            aria-label={t('tempoField.bpm')}
-            value={typed ?? String(value.mark)}
-            onChange={(event) => setTyped(event.target.value.replace(/\D/g, '').slice(0, 3))}
-            onBlur={commit}
-            onKeyDown={onKeyDown}
-            className="h-11 w-20 min-w-0 rounded-control bg-card text-center text-base font-semibold tabular-nums"
+          <MarkStepper
+            mark={value.mark}
+            low={low}
+            high={high}
+            label={t('tempoField.bpm')}
+            onChange={(mark) => onChange({ ...value, mark })}
           />
-          <HeldStep
-            label={t('tempoField.faster')}
-            disabled={value.mark >= high}
-            onStep={() => set(value.mark + 1)}
-          >
-            <Plus aria-hidden />
-          </HeldStep>
           <Button
             type="button"
             variant="ghost"
@@ -174,10 +194,11 @@ export function TempoField({
             <Play aria-hidden className="fill-current" />
           </Button>
         </div>
-      </Row>
+      </FieldRow>
+      {children}
       {words ? (
         <>
-          <Row name={t('tempoField.text')}>
+          <FieldRow name={t('tempoField.text')}>
             <MenuPicker
               bare
               label={t('tempoField.text')}
@@ -196,7 +217,7 @@ export function TempoField({
                 })
               }}
             />
-          </Row>
+          </FieldRow>
           {textChoice === 'own' ? (
             <Input
               aria-label={t('tempoField.ownText')}
@@ -212,7 +233,7 @@ export function TempoField({
   )
 }
 
-function Row({ name, children }: { name: string; children: React.ReactNode }) {
+export function FieldRow({ name, children }: { name: string; children: React.ReactNode }) {
   return (
     <div className="flex min-h-11 items-center gap-3">
       <span aria-hidden className="w-24 shrink-0 text-sm">

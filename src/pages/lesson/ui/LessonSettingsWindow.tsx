@@ -1,19 +1,19 @@
 import { Link, useNavigate } from '@tanstack/react-router'
-import { Book } from 'lucide-react'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseLesson } from '@/entities/course'
 import { LESSONS, lessonById, lessonPlace, type Lesson } from '@/entities/lesson'
 import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
 import { selectOwnLesson, useOwnLessons } from '@/entities/own-lessons'
-import { DraftPublishing, RemoveGroup, useLessonDraft } from '@/features/edit-original'
-import { ResetStepsRow } from '@/features/reset-progress'
+import { DraftPublishing, RemoveGroup, useLessonDraft } from '@/features/edit-score'
+import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { shareLink, type SettingsWindowOpen } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ActionRow, RowLink, say, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
-import { useStanding } from '@/widgets/content-editor'
+import { RowButton, RowLink, say, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
+import { useStanding } from '@/widgets/document'
 import { OwnLessonSettings } from './OwnLessonSettings'
+import { LessonMark } from './LessonMark'
 
 type Where =
   | {
@@ -115,15 +115,7 @@ function LessonSettings({
   return (
     <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
-        <ThingHead
-          mark={
-            <span className="grid size-16 shrink-0 place-items-center rounded-pill bg-card ring-1 ring-border ring-inset">
-              <Book aria-hidden className="size-6" />
-            </span>
-          }
-          name={title}
-          line={placeLine}
-        />
+        <ThingHead mark={<LessonMark />} name={title} line={placeLine} />
         <SettingsGroup flush title={t('settings.lesson')}>
           {where.kind === 'level' ? (
             <RowLink
@@ -136,7 +128,7 @@ function LessonSettings({
           )}
         </SettingsGroup>
         <SettingsGroup flush title={t('settings.share')}>
-          <ActionRow title={t('settings.shareLink')} onClick={() => void share()} />
+          <RowButton tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
         </SettingsGroup>
         {editsContent(account) && where.kind === 'level' ? (
           <LessonPublishing lesson={lesson} id={id} title={title} />

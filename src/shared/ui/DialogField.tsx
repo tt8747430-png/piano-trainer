@@ -1,7 +1,7 @@
 import { useId } from 'react'
 
 const BOX =
-  'box-border w-full rounded-thumb border-0 bg-card px-3 text-base text-foreground shadow-[0_0_0_1px_var(--color-border)] outline-none placeholder:text-muted-foreground/60'
+  'box-border w-full rounded-thumb border-0 bg-card px-3 text-base text-foreground line-out outline-none placeholder:text-muted-foreground/60'
 
 export function DialogField({
   label,
@@ -10,6 +10,7 @@ export function DialogField({
   placeholder,
   maxLength,
   rows,
+  autoFocus = false,
 }: {
   label: string
   value: string
@@ -17,17 +18,19 @@ export function DialogField({
   placeholder?: string
   maxLength?: number
   rows?: number
+  autoFocus?: boolean
 }) {
   const id = useId()
   return (
     <div className="flex min-w-0 flex-col gap-1.5">
-      <label htmlFor={id} className="mx-1 text-[13px] font-semibold text-muted-foreground">
+      <label htmlFor={id} className="mx-1 text-footnote font-semibold text-muted-foreground">
         {label}
       </label>
       {rows ? (
         <textarea
           id={id}
           rows={rows}
+          autoFocus={autoFocus}
           value={value}
           placeholder={placeholder}
           maxLength={maxLength}
@@ -38,6 +41,7 @@ export function DialogField({
       ) : (
         <input
           id={id}
+          autoFocus={autoFocus}
           value={value}
           placeholder={placeholder}
           maxLength={maxLength}

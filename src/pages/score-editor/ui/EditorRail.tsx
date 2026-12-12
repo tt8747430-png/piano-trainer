@@ -1,54 +1,58 @@
+import { useMemo, useState } from 'react'
 import { useNavigate } from '@tanstack/react-router'
 import {
   Clipboard,
   Copy,
-  Keyboard,
   Layers,
   Music,
   PanelsTopLeft,
   Piano,
   Redo2,
-  Search,
   Undo2,
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
-import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
-import { setScoreView } from '@/features/set-preference'
-import { useOpenShortcuts } from '@/features/shortcuts-help'
+import { useLiveTempo } from '@/features/playback'
+import { setScoreView } from '@/features/preferences'
+import { RailActs } from '@/features/shortcuts-help'
+import { useSectionKeys } from './use-section-keys'
+import { keysSaid, modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { cn } from '@/shared/lib'
 import {
-  keysSaid,
-  modifierCaps,
-  tipWithKeys,
-  useShortcuts,
-  useShortcutsPlatform,
-} from '@/shared/lib/shortcuts'
-import {
-  ActSearch,
   Rail,
   RailButton,
   RailPanel,
+  RailPanelWindow,
+  type PanelMode,
+  type PanelWindow,
   RailPanelWidth,
   ResizeGrip,
   type SearchedAct,
   ViewIcon,
 } from '@/shared/ui'
-import { AudioPanel, SongVersions } from '@/widgets/player-setup'
-import { controlsFor, useScoreTracks } from '@/widgets/practice-player'
-import { OwnLayoutContext, ViewPanel } from '@/widgets/score-view-menu'
+import {
+  AudioPanel,
+  SongVersions,
+  EditingViewContext,
+  OwnLayoutContext,
+  ViewPanel,
+} from '@/widgets/player-setup'
+import { controlsFor, useScoreTracks } from '@/widgets/player'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 import type { EditorPanel } from '../model/edit-search'
 import { useEditorStaves } from '../model/use-editor-staves'
+import { isNotationCategory } from '../model/palette-categories'
 import { NotationPanel } from './NotationPanel'
 import { InstrumentsPanel } from './InstrumentsPanel'
 import { LayoutPanel } from './LayoutPanel'
 
-export const PANEL_LEAST = 280
-export const PANEL_MOST = 520
+const PANEL_LEAST = 280
+const PANEL_MOST = 520
 export const PANEL_WIDTH = 352
 
 const PLACES: readonly {
@@ -63,30 +67,42 @@ const PLACES: readonly {
   { panel: 'audio', icon: Volume2 },
 ]
 
+const FLOAT_AT = { right: 32, top: 152 }
+const FLOAT_HEIGHT = 640
+const FLOAT_LEAST = 240
+
 export function EditorRail({
   piece,
   panel,
   onPanel,
+  onNotations,
   width,
   onWidth,
 }: {
   piece: Piece | undefined
   panel: EditorPanel
   onPanel: (panel: EditorPanel) => void
+  onNotations: () => void
   width: number
   onWidth: (width: number) => void
 }) {
   const { t } = useTranslation(['player', 'editor', 'common'])
-  const { actions } = useScoreEditorContext()
-  const openShortcuts = useOpenShortcuts()
-  const [searching, setSearching] = useState(false)
-  const caps = modifierCaps(useShortcutsPlatform())
+  const { actions, takes } = useScoreEditorContext()
   const mac = useShortcutsPlatform()
+  const caps = modifierCaps(mac)
+  const recording = takes.stage !== 'idle'
   const keys = (...each: string[]) => keysSaid(each, mac)
   const places = PLACES.filter((place) => place.panel !== 'versions' || piece)
   const toggle = (place: Exclude<EditorPanel, 'none'>) => onPanel(panel === place ? 'none' : place)
+  useSectionKeys((category) => {
+    if (isNotationCategory(category)) return onNotations()
+    requestAnimationFrame(() =>
+      document
+        .querySelector<HTMLElement>('[data-slot=notes-zone] button:not(:disabled)')
+        ?.focus({ preventScroll: true }),
+    )
+  })
   useShortcuts(t('shortcuts.panels'), [
-    { label: t('rail.search'), combo: { code: 'KeyK', mod: true }, run: () => setSearching(true) },
     {
       label: t('common:foldPanel'),
       combo: { code: 'Backslash', mod: true },
@@ -94,7 +110,7 @@ export function EditorRail({
     },
   ])
   const clip = (edit: 'copy' | 'paste') => () => actions.dispatch({ type: 'clip', edit })
-  const acts: SearchedAct[] = [
+  const edits: SearchedAct[] = [
     {
       id: 'undo',
       label: t('editor:undo'),
@@ -123,76 +139,79 @@ export function EditorRail({
       keys: keys(caps.mod, 'V'),
       run: clip('paste'),
     },
+  ]
+  const acts: SearchedAct[] = [
+    ...(recording ? [] : edits),
     { id: 'layout', label: t('rail.layout'), icon: PanelsTopLeft, run: () => onPanel('layout') },
   ]
   const fold = () => onPanel('none')
+  const [mode, setMode] = useState<PanelMode>('left')
+  const [at, setAt] = useState(FLOAT_AT)
+  const [height, setHeight] = useState(FLOAT_HEIGHT)
+  const win: PanelWindow = {
+    mode,
+    at,
+    height,
+    onMode: setMode,
+    onMove: setAt,
+    onSize: (size) => {
+      onWidth(Math.round(Math.max(PANEL_LEAST, Math.min(PANEL_MOST, size.width))))
+      setHeight(Math.round(Math.max(FLOAT_LEAST, size.height)))
+    },
+  }
+  const sided = mode === 'left' || mode === 'right'
   return (
     <>
-      <Rail
-        label={t('common:panels')}
-        foot={
-          <>
-            <RailButton
-              label={t('rail.search')}
-              icon={Search}
-              tab={false}
-              tip={tipWithKeys(t('rail.search'), [caps.mod, 'K'], mac)}
-              onClick={() => setSearching(true)}
-            />
-            <RailButton
-              label={t('rail.shortcuts')}
-              icon={Keyboard}
-              tab={false}
-              tip={`${t('rail.shortcuts')} · ?`}
-              onClick={openShortcuts}
-            />
-          </>
-        }
-      >
+      <Rail label={t('common:panels')} foot={<RailActs acts={acts} slash={false} />}>
         {places.map((place) => (
           <RailButton
             key={place.panel}
             label={t(`rail.${place.panel}`)}
+            {...(place.panel === 'notation' ? { tip: t('editor:accompany.title') } : {})}
             icon={place.icon}
             selected={panel === place.panel}
             onClick={() => toggle(place.panel)}
           />
         ))}
       </Rail>
-      <RailPanelWidth value={width}>
-        {panel === 'versions' && piece ? (
-          <RailPanel title={t('rail.versions')} onFold={fold}>
-            <EditorVersions piece={piece} />
-          </RailPanel>
-        ) : panel === 'view' ? (
-          <RailPanel title={t('rail.view')} onFold={fold}>
-            <EditorView />
-          </RailPanel>
-        ) : panel === 'notation' ? (
-          <NotationPanel title={t('rail.notation')} onFold={fold} />
-        ) : panel === 'instruments' ? (
-          <InstrumentsPanel onFold={fold} />
-        ) : panel === 'layout' ? (
-          <RailPanel title={t('rail.layout')} onFold={fold}>
-            <LayoutPanel />
-          </RailPanel>
-        ) : panel === 'audio' ? (
-          <RailPanel title={t('rail.audio')} onFold={fold}>
-            <EditorAudio />
-          </RailPanel>
-        ) : null}
-      </RailPanelWidth>
-      {panel === 'none' || (panel === 'versions' && !piece) ? null : (
-        <ResizeGrip
-          orientation="vertical"
-          label={t('editor:resize.panel')}
-          value={width}
-          min={PANEL_LEAST}
-          max={PANEL_MOST}
-          onChange={onWidth}
-        />
+      <RailPanelWindow value={win}>
+        <RailPanelWidth value={width}>
+          {panel === 'versions' && piece ? (
+            <RailPanel title={t('rail.versions')} onFold={fold}>
+              <EditorVersions piece={piece} />
+            </RailPanel>
+          ) : panel === 'view' ? (
+            <RailPanel title={t('rail.view')} onFold={fold}>
+              <EditorView />
+            </RailPanel>
+          ) : panel === 'notation' ? (
+            <NotationPanel title={t('editor:accompany.title')} onFold={fold} />
+          ) : panel === 'instruments' ? (
+            <InstrumentsPanel onFold={fold} />
+          ) : panel === 'layout' ? (
+            <RailPanel title={t('rail.layout')} onFold={fold}>
+              <LayoutPanel />
+            </RailPanel>
+          ) : panel === 'audio' ? (
+            <RailPanel title={t('rail.audio')} onFold={fold}>
+              <EditorAudio />
+            </RailPanel>
+          ) : null}
+        </RailPanelWidth>
+      </RailPanelWindow>
+      {!sided || panel === 'none' || (panel === 'versions' && !piece) ? null : (
+        <div className={cn('flex', mode === 'right' && 'order-2')}>
+          <ResizeGrip
+            orientation="vertical"
+            label={t('editor:resize.panel')}
+            value={width}
+            min={PANEL_LEAST}
+            max={PANEL_MOST}
+            flip={mode === 'right'}
+            onChange={onWidth}
+          />
+        </div>
       )}
-      <ActSearch open={searching} onOpenChange={setSearching} acts={acts} />
     </>
   )
 }
@@ -229,23 +248,27 @@ export function EditorView() {
   const settings = useSettingsStoreApi()
   const { shown, needs } = useEditorMusicView()
   return (
-    <OwnLayoutContext value={view.own}>
-      <ViewPanel
-        view={shown}
-        words={needs.lyrics !== 'words'}
-        reasons={Object.fromEntries(
-          Object.entries(needs).map(([each, need]) => [each, t(`needs.${need}`)]),
-        )}
-        onPick={(music) => setScoreView(settings, { music })}
-      />
-    </OwnLayoutContext>
+    <EditingViewContext value>
+      <OwnLayoutContext value={view.own}>
+        <ViewPanel
+          view={shown}
+          words={needs.lyrics !== 'words'}
+          reasons={Object.fromEntries(
+            Object.entries(needs).map(([each, need]) => [each, t(`needs.${need}`)]),
+          )}
+          onPick={(music) => setScoreView(settings, { music })}
+        />
+      </OwnLayoutContext>
+    </EditingViewContext>
   )
 }
 
 export function EditorAudio() {
-  const draftStaves = useEditorState((state) => state.draft.staves)
-  const piano = useEditorState((state) => !state.draft.leadSheet)
-  const tracks = useScoreTracks({ staves: draftStaves, piano, recording: false })
+  const { meta } = useScoreEditorContext()
+  const draft = useEditorState((state) => state.draft)
+  const tracks = useScoreTracks({ staves: draft.staves, piano: !draft.leadSheet, recording: false })
   const [staves, setStaves] = useEditorStaves()
-  return <AudioPanel tracks={tracks} staves={staves} onStaves={setStaves} />
+  const performance = useMemo(() => arrangeDraft(draft), [draft])
+  const live = useLiveTempo(meta.id, performance, draft.tempo)
+  return <AudioPanel tracks={tracks} staves={staves} onStaves={setStaves} live={live} />
 }

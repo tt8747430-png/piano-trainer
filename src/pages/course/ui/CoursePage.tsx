@@ -17,7 +17,7 @@ import {
   courseProgress,
   GuidedSongs,
   openCourseStep,
-} from '@/widgets/curriculum'
+} from '@/widgets/collection'
 import { CourseSettingsWindow } from './CourseSettingsWindow'
 import { OwnCoursePage } from './OwnCoursePage'
 

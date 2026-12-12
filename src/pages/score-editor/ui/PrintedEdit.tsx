@@ -1,7 +1,7 @@
 import { cloneElement, type ComponentProps, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ActionMenu } from '@/shared/ui'
-import type { Printed, PrintedSign } from '@/widgets/score-sheet'
+import type { Printed, PrintedSign } from '@/widgets/score-view'
 import { useOpenCategory } from '../model/use-open-category'
 import { SectionMenu } from './SectionMenu'
 import { StaffMenu } from './StaffMenu'
@@ -17,19 +17,20 @@ function SignButton({ sign, trigger }: { sign: PrintedSign; trigger: Trigger }) 
 function SignsMenu({ signs, trigger }: { signs: readonly PrintedSign[]; trigger: Trigger }) {
   const { t } = useTranslation('editor')
   const open = useOpenCategory()
+  const nameOf = (sign: PrintedSign) =>
+    sign.kind === 'clef'
+      ? t('printed.signs.clef')
+      : sign.kind === 'key'
+        ? t('printed.signs.key')
+        : t('printed.signs.time')
   return (
     <ActionMenu
-      label={trigger.props['aria-label'] ?? ''}
+      label={signs.map(nameOf).join(' · ')}
       trigger={null}
       render={trigger}
       actions={signs.map((sign) => ({
         key: sign.kind,
-        label:
-          sign.kind === 'clef'
-            ? t('printed.signs.clef')
-            : sign.kind === 'key'
-              ? t('printed.signs.key')
-              : t('printed.signs.time'),
+        label: nameOf(sign),
         onSelect: () => open(sign),
       }))}
     />
@@ -48,6 +49,7 @@ export function PrintedEdit({ printed, trigger }: { printed: Printed; trigger: T
     case 'time':
     case 'clef':
     case 'repeats':
+    case 'text':
       return <SignButton sign={printed} trigger={trigger} />
     case 'staff':
       return <StaffMenu staves={printed.staves} trigger={trigger} />

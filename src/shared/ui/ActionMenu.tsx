@@ -1,5 +1,12 @@
 import type { LucideIcon } from 'lucide-react'
-import { Fragment, type ReactElement, type ReactNode, type Ref } from 'react'
+import {
+  Fragment,
+  useState,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+  type Ref,
+} from 'react'
 import { cn } from '@/shared/lib'
 import { Button } from './primitives/button'
 import {
@@ -47,6 +54,7 @@ export function ActionMenu({
   align = 'start',
   actions = [],
   wide = false,
+  releases = false,
   ref,
 }: {
   label: string
@@ -55,8 +63,10 @@ export function ActionMenu({
   align?: 'start' | 'end'
   actions?: readonly MenuItem[]
   wide?: boolean
+  releases?: boolean
   ref?: Ref<HTMLButtonElement>
 }) {
+  const [open, setOpen] = useState(false)
   const shown = actions.filter((action) => !action.hidden)
   const kept = shown.filter((action) => !('destructive' in action && action.destructive))
   const destructive = shown.filter((action) => 'destructive' in action && action.destructive)
@@ -109,8 +119,29 @@ export function ActionMenu({
   }
   if (shown.length === 0) return null
   return (
-    <DropdownMenu modal={false}>
-      <DropdownMenuTrigger ref={ref} render={render}>
+    <DropdownMenu
+      modal={false}
+      {...(releases
+        ? {
+            open,
+            onOpenChange: (next: boolean) => {
+              if (!next) setOpen(false)
+            },
+          }
+        : {})}
+    >
+      <DropdownMenuTrigger
+        ref={ref}
+        render={render}
+        {...(releases
+          ? {
+              onClick: () => setOpen(!open),
+              onKeyDown: (event: KeyboardEvent<HTMLElement>) => {
+                if (['Enter', ' ', 'ArrowDown'].includes(event.key)) setOpen(true)
+              },
+            }
+          : {})}
+      >
         {trigger}
       </DropdownMenuTrigger>
       <DropdownMenuContent

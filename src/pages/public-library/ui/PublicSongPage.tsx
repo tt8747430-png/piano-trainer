@@ -17,8 +17,8 @@ import {
   usePiecesStoreApi,
   type SharedSong,
 } from '@/entities/piece'
-import { addSong } from '@/features/edit-piece'
-import { saveOwnPattern } from '@/features/manage-patterns'
+import { addSong } from '@/features/edit-score'
+import { saveOwnPattern } from '@/features/manage-items'
 import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicRating } from '@/shared/api/public-library'
 import { localText, useKeyName, useLocale } from '@/shared/i18n'
@@ -26,7 +26,8 @@ import { dateSaid, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 import { BackButton, ButtonLink, Fab, FloatingActions, Said, ScreenHeader } from '@/shared/ui'
-import { ReportDialog, SongPreview, useAuthorName } from '@/widgets/song-preview'
+import { SongPreview } from '@/widgets/score-view'
+import { ReportDialog, useAuthorName } from '@/widgets/collection'
 import { About, Byline, Facts, ReadingItem } from './PublicItemParts'
 import { RateStars } from './RateStars'
 

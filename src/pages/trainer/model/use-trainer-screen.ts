@@ -11,6 +11,7 @@ import {
   type TrainerId,
   type TrainerView,
 } from '@/features/trainer'
+import { useShallowStable } from '@/shared/lib'
 
 interface TrainerScreen {
   readonly trainer: Trainer
@@ -26,50 +27,26 @@ export function useTrainerScreen(id: TrainerId, view: TrainerView): TrainerScree
   const trainer = trainerOf(id)
   const level = levelOf(trainer, view)
   const drill = drillOf(trainer, view)
-  const { rounds, show, chords, roots, inversions, scales, intervals, ways, arpeggio } = view
-  const { kinds, descending, from, to, accidentals } = view
-  const asks = useMemo(() => {
-    const asked = { rounds, drill, show, chords, roots, inversions, scales, intervals, ways }
-    const more = { arpeggio, kinds, descending, from, to, accidentals }
-    return trainer.asks(level, { ...asked, ...more })
-  }, [
-    trainer,
-    level,
-    rounds,
+  const params = useShallowStable({
+    rounds: view.rounds,
     drill,
-    show,
-    chords,
-    roots,
-    inversions,
-    scales,
-    intervals,
-    ways,
-    arpeggio,
-    kinds,
-    descending,
-    from,
-    to,
-    accidentals,
-  ])
-  const runId = [
-    level,
-    rounds,
-    drill,
-    show,
-    chords,
-    roots,
-    inversions,
-    scales,
-    intervals,
-    ways,
-    arpeggio,
-    kinds,
-    descending,
-    from,
-    to,
-    accidentals,
-  ].join('|')
+    show: view.show,
+    chords: view.chords,
+    roots: view.roots,
+    inversions: view.inversions,
+    scales: view.scales,
+    intervals: view.intervals,
+    ways: view.ways,
+    arpeggio: view.arpeggio,
+    kinds: view.kinds,
+    descending: view.descending,
+    from: view.from,
+    to: view.to,
+    accidentals: view.accidentals,
+  })
+  const runId = [level, ...Object.values(params)].join('|')
   const runKey = runKeyOf(trainer, level, drill)
   const record = useProgress(selectTrainerRecord(runKey))
+  const asks = useMemo(() => trainer.asks(level, params), [trainer, level, params])
   return { trainer, level, drill, asks, runKey, runId, record }
 }

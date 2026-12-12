@@ -19,12 +19,39 @@ export const SECTION_KINDS = [
   'preChorus',
   'chorus',
   'bridge',
+  'interlude',
   'solo',
+  'ending',
   'outro',
+  'practice',
+  'hymn',
+  'part',
 ] as const
 export type SectionKind = (typeof SECTION_KINDS)[number]
+export const SONG_SECTION_KINDS = [
+  'intro',
+  'verse',
+  'chorus',
+  'bridge',
+  'interlude',
+  'ending',
+] as const satisfies readonly SectionKind[]
+export const SHEET_SECTION_KINDS = [
+  'intro',
+  'verse',
+  'preChorus',
+  'chorus',
+  'bridge',
+  'interlude',
+  'solo',
+  'ending',
+  'outro',
+] as const satisfies readonly SectionKind[]
 export const isSectionKind = (value: unknown): value is SectionKind =>
   SECTION_KINDS.some((kind) => kind === value)
+export type SheetSectionKind = (typeof SHEET_SECTION_KINDS)[number]
+export const isSheetSectionKind = (value: unknown): value is SheetSectionKind =>
+  SHEET_SECTION_KINDS.some((kind) => kind === value)
 
 export const VARIATIONS = [1, 2, 3, 4] as const
 export type Variation = (typeof VARIATIONS)[number]

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLibraryLayout, type ShelvedEntry, type ShelvedFolder } from '@/entities/library'
 import { isOwnSongId, type PieceId } from '@/entities/piece'
-import { DeleteFolderAsk, useLibraryActs } from '@/features/manage-library'
+import { DeleteFolderAsk, useLibraryActs } from '@/features/manage-items'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
 

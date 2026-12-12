@@ -12,10 +12,10 @@ import {
   type ChromaticChoice,
   type ChromaticChords,
   type ChromaticDirection,
-} from '@/features/practice'
+} from '@/features/playback'
 import { noteFromParam, type NoteParam } from '@/shared/lib/music'
 import type { FigureChange, SetupParams } from '@/widgets/player-setup'
-import type { PracticeView } from '@/widgets/practice-player'
+import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
 
 export type ChromaticSearch = PracticeView & {

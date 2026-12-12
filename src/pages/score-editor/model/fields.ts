@@ -6,8 +6,9 @@ import {
   singsHere,
   sungFrom,
   type EditorState,
-} from '@/features/score-editor'
-import type { SheetField } from '@/widgets/score-sheet'
+  markTick,
+} from '@/features/edit-score'
+import type { SheetField } from '@/widgets/score-view'
 
 type FieldReason =
   | 'chordsHidden'
@@ -26,7 +27,7 @@ export type FieldsShown = Pick<ScoreViewSettings, 'chordNames' | 'lyrics'> & {
 
 export function fieldClosedBy(
   kind: SheetField['kind'],
-  state: Pick<EditorState, 'draft' | 'layer' | 'caret' | 'chordNote'>,
+  state: EditorState,
   shown: FieldsShown,
 ): FieldReason | null {
   const { draft, layer, caret } = state
@@ -42,7 +43,26 @@ export function fieldClosedBy(
       if (!shown.fingers) return 'fingersHidden'
       if (!isHandLayer(layer)) return 'hand'
       return fingeredAt(state).length > 0 ? null : 'chooseNote'
+    case 'tempo':
+    case 'key':
+    case 'time':
+    case 'section':
+    case 'bars':
+    case 'repeats':
+      return null
+    case 'clef':
+    case 'tuplet':
+      return layer === 'chords' ? 'staff' : null
     case 'text':
+    case 'figures':
+    case 'dynamic':
+    case 'holds':
+    case 'ornaments':
+    case 'techniques':
+      if (layer === 'chords') return 'staff'
+      return markTick(state) === null ? 'chooseNote' : null
+    case 'interval':
+    case 'moveBy':
       if (layer === 'chords') return 'staff'
       return notesOf(draft, layer).some((n) => n.startTick === caret) ? null : 'chooseNote'
   }

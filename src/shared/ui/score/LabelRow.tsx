@@ -1,17 +1,25 @@
-import { Fragment, type ReactNode } from 'react'
-import { PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
+import { Fragment, use, type PointerEvent, type ReactNode } from 'react'
+import { cn, PHONE_UPRIGHT, useMediaQuery } from '@/shared/lib'
 import {
   beatUnit,
-  symbolParts,
-  tempoMark,
+  printedParts,
+  tempoRange,
+  type ChordLook,
   unitNote,
   type Meter,
   type TempoUnit,
 } from '@/shared/lib/music'
 import type { BarLabel } from './bar-labels'
+import { ChordPrintStyle } from './chord-print'
+import { HiddenMarksShown } from './hidden-marks'
+import { ChordsBetween, LabelShiftsShown, TempoLookShown } from './label-shifts'
+import { staffGapMiddle } from './layout'
+import { spaceOf } from './selection'
+import { CHORD_ROW, chordKey, labelKey } from '@/shared/lib/notation'
 import { LABEL_INSET_PX } from './label-row'
 import type { ScoreLayout } from './layout'
 import { rowChords, type RowChord } from './row-chords'
+import { usePageText, useTextScale } from '../page-text'
 
 const PHONE_LABEL_REM = 0.75
 const LABEL_REM = 0.875
@@ -24,14 +32,17 @@ export type PrintLabel = (part: PrintedPart, content: ReactNode) => ReactNode
 
 const plain: PrintLabel = (_part, content) => <span aria-hidden>{content}</span>
 
-function RowSymbol({ symbol }: { symbol: string }) {
-  const { root, letters, raised, bass } = symbolParts(symbol)
+function RowSymbol({ symbol, look }: { symbol: string; look: ChordLook | undefined }) {
+  const { root, letters, raised, bass } = printedParts(symbol, use(ChordPrintStyle))
+  const bracketed = look === 'bracketed'
   return (
     <>
+      {bracketed ? '(' : null}
       {root}
       {letters}
       {raised ? <sup className="text-[0.7em]">{raised}</sup> : null}
       {bass}
+      {bracketed ? ')' : null}
     </>
   )
 }
@@ -42,16 +53,23 @@ function partsOf(
     headings,
     meter,
     tempoUnit,
+    tempoText,
+    tempoTo,
+    look,
     print,
   }: {
     headings: readonly string[]
     meter: Meter
     tempoUnit: TempoUnit | undefined
+    tempoText: string | undefined
+    tempoTo: number | undefined
+    look: 'mark' | 'approx' | 'words'
     print: PrintLabel
   },
 ): { readonly key: string; readonly node: ReactNode }[] {
   const { number, section, tempo } = label
   const name = section === undefined ? '' : (headings[section] ?? '')
+  const unit = tempoUnit ?? beatUnit(meter)
   return [
     ...(number === undefined ? [] : [{ key: 'number', node: <span aria-hidden>{number}</span> }]),
     ...(section === undefined
@@ -69,15 +87,27 @@ function partsOf(
             key: 'tempo',
             node: print(
               { kind: 'tempo', tempo },
-              <>
-                <span className="font-music">{unitNote(tempoUnit ?? beatUnit(meter))}</span> ={' '}
-                {tempoMark(tempo, tempoUnit ?? beatUnit(meter), meter)}
-              </>,
+              <span className="font-(family-name:--tempo-font) text-[calc(1em*var(--tempo-scale,1))]">
+                {look === 'words' && tempoText ? (
+                  <b>{tempoText}</b>
+                ) : (
+                  <>
+                    {look === 'approx' ? 'c. ' : ''}
+                    <span className="font-music">{unitNote(unit)}</span> ={' '}
+                    {tempoRange(tempo, tempoTo, unit, meter)}
+                  </>
+                )}
+              </span>,
             ),
           },
         ]),
   ]
 }
+
+const CHORD_CLEARANCE = 1.5
+const LEAST_CHORD_LIFT = 2
+const REM_PX = 16
+const LABEL_LEADING = 1.5
 
 export function LabelRow({
   layout,
@@ -86,9 +116,14 @@ export function LabelRow({
   chords,
   meter,
   tempoUnit,
+  tempoText,
+  tempoTo,
   row,
   size = 1,
   printed = plain,
+  bars,
+  from = 0,
+  onGrab,
 }: {
   layout: ScoreLayout
   labels: readonly BarLabel[]
@@ -96,30 +131,56 @@ export function LabelRow({
   chords: readonly RowChord[]
   meter: Meter
   tempoUnit?: TempoUnit | undefined
+  tempoText?: string | undefined
+  tempoTo?: number | undefined
   row: number
   size?: number
   printed?: PrintLabel
+  bars?: readonly number[]
+  from?: number
+  onGrab?: ((key: string, event: PointerEvent<HTMLSpanElement>) => void) | undefined
 }) {
+  const barOf = (index: number) => bars?.[index] ?? index
   const labelRem = useMediaQuery(PHONE_UPRIGHT) ? PHONE_LABEL_REM : LABEL_REM
   const last = layout.measures.at(-1)
   const end = last ? last.x + last.width : layout.width
-  const shown = rowChords(layout, chords, size)
+  const text = usePageText()
+  const shown = rowChords(layout, chords, size * useTextScale('chords'), use(HiddenMarksShown))
+  const shifts = use(LabelShiftsShown)
+  const look = use(TempoLookShown)
+  const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
+  const half = spaceOf(layout) / 2
+  const labelPx =
+    labels.some(Boolean) || headings.length > 0
+      ? Math.max(PHONE_LABEL_REM, labelRem * size) * REM_PX * LABEL_LEADING
+      : 0
   const said = layout.measures.map((measure, index) => {
     const label = labels[index]
-    const parts = label ? partsOf(label, { headings, meter, tempoUnit, print: printed }) : []
+    const parts = label
+      ? partsOf(label, { headings, meter, tempoUnit, tempoText, tempoTo, look, print: printed })
+      : []
     return { measure, parts }
   })
   return (
-    <div data-slot="line-labels" className="absolute inset-x-0 bottom-full" style={{ height: row }}>
+    <div
+      data-slot="line-labels"
+      className="absolute inset-x-0 bottom-full"
+      style={{ ...text, height: row }}
+    >
       {said.map(({ measure, parts }, index) => {
         if (parts.length === 0) return null
         const next = said.find((other, at) => at > index && other.parts.length > 0)
         const until = next?.measure.x ?? end
+        const label = labels[index]
+        const shift = label ? shifts[labelKey(label, barOf(index))] : undefined
         return (
           <span
             key={index}
             data-slot="bar-label"
-            className="absolute top-0 truncate font-display text-xs text-foreground"
+            onPointerDown={
+              onGrab && label ? (event) => onGrab(labelKey(label, barOf(index)), event) : undefined
+            }
+            className="absolute top-0 truncate font-display text-xs text-foreground has-focus-visible:overflow-visible"
             style={{
               left: index === 0 ? 'var(--line-edge, 0px)' : measure.x + LABEL_INSET_PX,
               maxWidth:
@@ -127,6 +188,7 @@ export function LabelRow({
                   ? `calc(${until - LABEL_INSET_PX}px - var(--line-edge, 0px))`
                   : Math.max(0, until - measure.x - 2 * LABEL_INSET_PX),
               fontSize: `${Math.max(PHONE_LABEL_REM, labelRem * size)}rem`,
+              ...(shift ? { translate: `${shift.x * half}px ${shift.y * half}px` } : {}),
             }}
           >
             {parts.map(({ key, node }, at) => (
@@ -138,21 +200,42 @@ export function LabelRow({
           </span>
         )
       })}
-      {shown.map(({ symbol, detail, x, size: px }, at) => (
-        <span
-          key={at}
-          aria-hidden
-          className="absolute bottom-0.5 font-display leading-none font-bold whitespace-nowrap"
-          style={{ left: x, fontSize: px }}
-        >
-          <RowSymbol symbol={symbol} />
-          {detail ? (
-            <span className="ml-1 font-sans text-[0.7em] font-normal text-muted-foreground">
-              {detail}
-            </span>
-          ) : null}
-        </span>
-      ))}
+      {shown.map(({ symbol, look, detail, x, size: px, startTick }, at) => {
+        const own = shifts[chordKey(from + startTick)]
+        const x1 = (own?.x ?? 0) * half
+        const y1 = ((shifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half
+        return (
+          <span
+            key={at}
+            aria-hidden
+            data-slot="chord-symbol"
+            className={cn(
+              'absolute font-[family-name:var(--chords-font,var(--font-display))] leading-none font-bold whitespace-nowrap',
+              look === 'hidden' && 'opacity-35',
+            )}
+            style={{
+              left: x,
+              ...(middle === null
+                ? {
+                    bottom: Math.max(
+                      LEAST_CHORD_LIFT,
+                      Math.min(CHORD_CLEARANCE * 2 * half, row - labelPx - px),
+                    ),
+                  }
+                : { top: row + middle - px / 2 }),
+              fontSize: px,
+              ...(x1 !== 0 || y1 !== 0 ? { translate: `${x1}px ${y1}px` } : {}),
+            }}
+          >
+            <RowSymbol symbol={symbol} look={look} />
+            {detail ? (
+              <span className="ml-1 font-sans text-[0.7em] font-normal text-muted-foreground">
+                {detail}
+              </span>
+            ) : null}
+          </span>
+        )
+      })}
     </div>
   )
 }

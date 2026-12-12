@@ -22,7 +22,7 @@ import type { PiecesStore } from '@/entities/piece'
 import type { TakesStore } from '@/entities/take'
 import type { ViewsStore } from '@/entities/views'
 import type { ContentPort } from '@/shared/api/content'
-import { rememberView } from '@/features/remember-view'
+import { rememberView } from '@/features/preferences'
 import { NotFoundPage, TakeNotFound, type NotFoundWay } from '@/pages/not-found'
 import { scaleHasChords } from '@/shared/lib/music'
 import { AppShell } from './AppShell'
@@ -1018,8 +1018,27 @@ export function createAppRouter({
     )
     rememberView(views, toLocation.pathname, Object.fromEntries(own))
   })
+  const warm = router.subscribe('onResolved', () => {
+    warm()
+    setTimeout(() => {
+      for (const path of FIRST_TAPS) {
+        const route = router.routesByPath[path]
+        void router.loadRouteChunk(route)
+      }
+    }, WARM_AFTER_MS)
+  })
   return router
 }
+
+const WARM_AFTER_MS = 1500
+const FIRST_TAPS = [
+  '/',
+  '/songs',
+  '/practice',
+  '/profile',
+  '/play/$pieceId',
+  '/edit/$pieceId',
+] as const
 
 export type AppRouter = ReturnType<typeof createAppRouter>
 

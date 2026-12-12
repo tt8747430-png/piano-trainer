@@ -59,7 +59,7 @@ export function SettingsGroup({
           className={cn(
             'flex flex-col card',
             flush
-              ? 'overflow-hidden rows-hairline [&>[data-slot=switch-row]]:ps-4 [&>[data-slot=switch-row]]:pe-3 [&>*]:rounded-none [&>*:first-child]:rounded-t-card [&>*:last-child]:rounded-b-card'
+              ? 'overflow-hidden has-focus-visible:overflow-visible rows-hairline [&>[data-slot=switch-row]]:ps-4 [&>[data-slot=switch-row]]:pe-3 [&>*]:rounded-none [&>*:first-child]:rounded-t-card [&>*:last-child]:rounded-b-card'
               : 'gap-3 px-5 py-4',
           )}
         >

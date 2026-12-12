@@ -8,36 +8,19 @@ import {
   isOwnSongId,
   selectHasVersion,
   usePieces,
-  usePiecesStoreApi,
   type ChartPiece,
   type Piece,
   type PieceId,
 } from '@/entities/piece'
-import { useTakesStoreApi } from '@/entities/take'
 import { selectView } from '@/entities/views'
-import { useOriginalDraft } from '@/features/edit-original'
-import { deleteSong, duplicateSong } from '@/features/edit-piece'
-import {
-  MovePlaces,
-  NewFolderPage,
-  useLibraryActs,
-  useSongActions,
-} from '@/features/manage-library'
-import { songToShare, useShareSong } from '@/features/share-song'
-import { SongExportRows } from '@/features/song-files'
+import { useOriginalDraft, useDuplicateSong } from '@/features/edit-score'
+import { MovePlaces, NewFolderPage, useLibraryActs, useSongActions } from '@/features/manage-items'
+import { songToShare, useShareSong } from '@/features/share'
+import { SongExportRows } from '@/features/files'
 import { useForgetScreens, type SettingsWindowPage, type SettingsWindowState } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import {
-  ActionRow,
-  DangerGroup,
-  DangerRow,
-  RowButton,
-  sayUndo,
-  SettingsGroup,
-  SettingsWindow,
-  ThingHead,
-} from '@/shared/ui'
-import { PublishRow } from '@/widgets/content-editor'
+import { DangerGroup, RowButton, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
+import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
 import { useSongPublish } from '../model/use-song-publish'
 import { ResetVersionAsk } from './ResetVersionAsk'
@@ -63,18 +46,8 @@ export function SongSettingsWindow({
   const library = useSongActions(piece)
   const [asking, setAsking] = useState(false)
   const toPublish = () => onPage('publish')
-  const piecesStore = usePiecesStoreApi()
   const navigate = useNavigate()
-  const copyable = !isDegreePiece(piece)
-  const takesStore = useTakesStoreApi()
-  const duplicate = () => {
-    if (isDegreePiece(piece)) return
-    const copy = t('settings.copyTitle', { title })
-    const id = duplicateSong(piecesStore, piece, copy)
-    sayUndo(t('settings.duplicated', { title: copy }), () =>
-      deleteSong(piecesStore, takesStore, id),
-    )
-  }
+  const duplicate = useDuplicateSong(piece, title)
   const acts = useLibraryActs()
   const forget = useForgetScreens()
   const trash = (id: PieceId) => {
@@ -157,8 +130,11 @@ export function SongSettingsWindow({
                   onClick={() => onPage('folder')}
                 />
               )}
-              {copyable ? <ActionRow title={t('settings.duplicate')} onClick={duplicate} /> : null}
-              <ActionRow
+              {duplicate ? (
+                <RowButton tone="link" title={t('settings.duplicate')} onClick={duplicate} />
+              ) : null}
+              <RowButton
+                tone="link"
                 title={t(archived ? 'songs:library.restore' : 'songs:library.archive')}
                 onClick={() =>
                   library.actions
@@ -185,7 +161,9 @@ export function SongSettingsWindow({
             ) : original ? (
               <OriginalPublishRow piece={original} onOpen={toPublish} />
             ) : null}
-            {shareable ? <ActionRow title={t('settings.shareLink')} onClick={share} /> : null}
+            {shareable ? (
+              <RowButton tone="link" title={t('settings.shareLink')} onClick={share} />
+            ) : null}
             <RowButton
               title={t('songs:export.action')}
               value={t('settings.exportLine')}
@@ -196,7 +174,8 @@ export function SongSettingsWindow({
           {ownMusic ? (
             <div ref={danger} className="-mt-2">
               <DangerGroup>
-                <DangerRow
+                <RowButton
+                  tone="danger"
                   title={t(ownMusic.kind === 'song' ? 'settings.deleteSong' : 'reset')}
                   onClick={() => (ownMusic.kind === 'song' ? trash(ownMusic.id) : setAsking(true))}
                 />

@@ -16,16 +16,21 @@ import { pitchClass, type PitchClass } from './pitch'
 export interface Key {
   readonly tonic: SpelledNote
   readonly minor: boolean
+  readonly open?: true
 }
 
 export const C_MAJOR: Key = { tonic: note('C'), minor: false }
+export const OPEN_KEY: Key = { tonic: note('C'), minor: false, open: true }
+export const OPEN_KEY_TEXT = 'open'
 export function parseKey(text: string): Key | null {
+  if (text === OPEN_KEY_TEXT) return OPEN_KEY
   const minor = text.endsWith('m')
   const tonic = parseNoteName(minor ? text.slice(0, -1) : text)
   return tonic ? { tonic, minor } : null
 }
 
-export const keySymbol = (key: Key): string => noteName(key.tonic) + (key.minor ? 'm' : '')
+export const keySymbol = (key: Key): string =>
+  key.open ? OPEN_KEY_TEXT : noteName(key.tonic) + (key.minor ? 'm' : '')
 
 const LETTER_FIFTHS: Readonly<Record<Letter, number>> = {
   F: -1,
@@ -49,8 +54,6 @@ export function signatureKey(count: number, minor: boolean): Key {
   throw new RangeError(`No key signature writes ${count}`)
 }
 
-export const SIGNATURE_COUNTS: readonly number[] = Array.from({ length: 15 }, (_, i) => i - 7)
-
 export const keyPrefersSharps = (key: Key): boolean => keySignature(key) > 0
 
 const MOST_IN_SIGNATURE = 7
@@ -62,11 +65,15 @@ export const writtenKey = (key: Key): Key =>
     ? key
     : { tonic: tonicSpelling(pitchClassOf(key.tonic), key.minor), minor: key.minor }
 
-export const tonicSpelling = (pc: PitchClass, minor: boolean): SpelledNote =>
-  rootSpelling(pc, minor)
+export function tonicSpelling(pc: PitchClass, minor: boolean): SpelledNote {
+  const sharp = rootSpelling(pc, true)
+  const flat = rootSpelling(pc, false)
+  const accidentals = (tonic: SpelledNote) => Math.abs(keySignature({ tonic, minor }))
+  return accidentals(sharp) < accidentals(flat) ? sharp : flat
+}
 
 export const transposedKey = (key: Key, semitones: number): Key =>
-  pitchClass(semitones) === 0
+  key.open || pitchClass(semitones) === 0
     ? key
     : {
         tonic: tonicSpelling(pitchClass(pitchClassOf(key.tonic) + semitones), key.minor),

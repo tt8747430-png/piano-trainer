@@ -1,0 +1,557 @@
+import { Fragment, useState, type PointerEvent } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  movesAlong,
+  sameMark,
+  staffLayer,
+  stretches,
+  type Layer,
+  type MarkEnd,
+  type MarkRef,
+  type NoteLayer,
+} from '@/features/edit-score'
+import { cn, followDrag, hasFinePointer, isOneOf, useLatestCallback, zoomOf } from '@/shared/lib'
+import { ARTICULATIONS, printedBarNumber, type Tick } from '@/shared/lib/music'
+import { isStaffId, type StaffId } from '@/shared/lib/notation'
+import { spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
+import type { SheetField } from '../model/field-place'
+import { fieldOfMark } from '../model/field-of-mark'
+import type { EditPrinted } from '../model/printed'
+import type { SheetLineBars } from '../model/line-music'
+import { HairpinGrip, type Wedge } from './HairpinGrip'
+import { ScoreTarget } from './ScoreTarget'
+import { around, reaching } from '../model/target-box'
+import { useTouchTarget } from './use-touch-target'
+
+export interface SheetMarks {
+  readonly chosen: readonly MarkRef[]
+  readonly onChoose: (mark: MarkRef, more: boolean) => void
+  readonly onMove: (from: MarkRef, to: Tick, layer: NoteLayer, joins: boolean) => boolean
+  readonly onStretch: (from: Tick, end: MarkEnd, to: Tick, joins: boolean) => boolean
+  readonly placeOf: (mark: MarkRef) => { readonly along: number; readonly by: number } | null
+  readonly onPlace: (along: number, by: number, joins: boolean) => boolean
+  readonly onFlip: () => void
+  readonly onArch: (depth: number, joins: boolean) => boolean
+  readonly slurEndOf: (end: MarkEnd) => number
+  readonly onSlurEnd: (end: MarkEnd, by: number, joins: boolean) => boolean
+  readonly onCopy: (tick: Tick, layer: NoteLayer) => void
+  readonly onRemove: () => void
+}
+
+const REACH = 6
+const SLIP = 8
+const GRIP = 44
+const KNOB = 8
+
+const SNAP = 6
+const PAD = 3
+
+const TEXT_MARKS: ReadonlySet<string> = new Set([
+  'text',
+  'expression',
+  'tempo',
+  'swing',
+  'figures',
+  'numeral',
+  'nashville',
+])
+
+interface Frame {
+  readonly left: number
+  readonly top: number
+  readonly width: number
+  readonly height: number
+}
+
+interface TextGuides {
+  readonly frame: Frame
+  readonly xs: readonly number[]
+  readonly ys: readonly number[]
+  readonly place: string
+}
+
+const framed = (box: Frame): Frame => ({
+  left: box.left - PAD,
+  top: box.top - PAD,
+  width: box.width + 2 * PAD,
+  height: box.height + 2 * PAD,
+})
+
+function snapTo(edges: readonly number[], lines: readonly number[], within: number) {
+  let best: { by: number; at: number } | null = null
+  for (const edge of edges)
+    for (const at of lines) {
+      const by = at - edge
+      if (Math.abs(by) < within && (!best || Math.abs(by) < Math.abs(best.by))) best = { by, at }
+    }
+  return best
+}
+
+function AttachmentLine({ mark, to }: { mark: Extent; to: Extent }) {
+  const x1 = centre(mark)
+  const x2 = centre(to)
+  const below = mark.top >= to.bottom
+  const y1 = below ? mark.top : mark.bottom
+  const y2 = below ? to.bottom : to.top
+  const left = Math.min(x1, x2) - 1
+  const top = Math.min(y1, y2) - 1
+  return (
+    <svg
+      aria-hidden
+      data-slot="attachment-line"
+      className="pointer-events-none absolute z-20 overflow-visible text-ring"
+      style={{ left, top, width: Math.abs(x2 - x1) + 2, height: Math.abs(y2 - y1) + 2 }}
+    >
+      <line
+        x1={x1 - left}
+        y1={y1 - top}
+        x2={x2 - left}
+        y2={y2 - top}
+        stroke="currentColor"
+        strokeWidth={1}
+        strokeDasharray="3 2"
+      />
+    </svg>
+  )
+}
+
+const curved = (kind: string) => kind.startsWith('tie') || kind === 'slur'
+
+const centre = (box: { readonly left: number; readonly right: number }) =>
+  (box.left + box.right) / 2
+
+const articulationOf = (kind: string) => ARTICULATIONS.find((each) => each === kind)
+
+const PRINTED_MARKS = [
+  'dynamic',
+  'expression',
+  'swing',
+  'tempo',
+  'numeral',
+  'nashville',
+  'text',
+  'figures',
+  'ornament',
+  'arpeggio',
+  'glissando',
+  'octave',
+  'bracket',
+  'slur',
+  'hairpin',
+  'pedal',
+  'lv',
+] as const
+const isPrintedMark = isOneOf(PRINTED_MARKS)
+
+const staffOf = (name: string, fallback: StaffId): StaffId => (isStaffId(name) ? name : fallback)
+
+export function MarkTargets({
+  layout,
+  line,
+  marks,
+  edit,
+  onField,
+  onWedge,
+  placeName,
+}: {
+  edit: EditPrinted
+  layout: ScoreLayout
+  line: SheetLineBars
+  marks: SheetMarks
+  onField?: ((field: SheetField, tick: Tick, layer: Layer) => void) | undefined
+  onWedge?: ((layer: NoteLayer, from: Tick, to: Tick, wedge: Wedge) => void) | undefined
+  placeName: (tick: Tick) => string
+}) {
+  const { t } = useTranslation('editor')
+  const [guides, setGuides] = useState<TextGuides | null>(null)
+  const least = useTouchTarget()
+  const [touch] = useState(() => !hasFinePointer())
+  const nameOf = (kind: string) => {
+    const articulation = articulationOf(kind)
+    if (articulation) return t(`marks.${articulation}`)
+    if (kind.startsWith('finger')) return t('printed.mark.fingering')
+    if (kind.startsWith('tie')) return t('printed.mark.tie')
+    return isPrintedMark(kind) ? t(`printed.mark.${kind}`) : t('printed.mark.other')
+  }
+  const barOf = (tick: Tick) => {
+    const at = line.start + tick
+    const placed = line.bars.find((each) => at >= each.start && at < each.start + each.bar.ticks)
+    const index = placed?.index ?? line.bars[0]?.index ?? 0
+    return line.numbers[index] ?? printedBarNumber([], index, line.pickup)
+  }
+  const refOf = (mark: Marked, tick: Tick): MarkRef => ({
+    layer: staffLayer(mark.staff),
+    tick: line.start + tick,
+    kind: mark.kind,
+    ...(mark.curve ? { curve: mark.curve } : {}),
+  })
+  const nearest = (mark: Marked, x: number, staff: StaffId = mark.staff): Tick | undefined =>
+    (layout.columns ?? [])
+      .filter((column) => column.staff === staff)
+      .sort((a, b) => Math.abs(centre(a) - x) - Math.abs(centre(b) - x))[0]?.tick
+  const staffNear = (mark: Marked, y: number): StaffId => {
+    if (mark.kind === 'pedal') return mark.staff
+    const bands = Object.entries(layout.staves).flatMap(([staff, band]) =>
+      band
+        ? [{ staff, gap: y < band.top ? band.top - y : y > band.bottom ? y - band.bottom : 0 }]
+        : [],
+    )
+    const own = bands.find((band) => band.staff === mark.staff)
+    const best = bands.sort((a, b) => a.gap - b.gap)[0]
+    return best && own && best.gap < own.gap ? staffOf(best.staff, mark.staff) : mark.staff
+  }
+  const staffNearNow = useLatestCallback(staffNear)
+  const nearestNow = useLatestCallback(nearest)
+  const moveNow = useLatestCallback(marks.onMove)
+  const stretchNow = useLatestCallback(marks.onStretch)
+  const placeNow = useLatestCallback(marks.onPlace)
+  const flipNow = useLatestCallback(marks.onFlip)
+  const archNow = useLatestCallback(marks.onArch)
+  const slurEndNow = useLatestCallback(marks.onSlurEnd)
+  const copyNow = useLatestCallback(marks.onCopy)
+  const removeNow = useLatestCallback(marks.onRemove)
+  const down = (mark: Marked) => (event: PointerEvent<HTMLButtonElement>) => {
+    if (event.button !== 0) return
+    event.stopPropagation()
+    if (mark.kind.startsWith('finger')) {
+      onField?.({ kind: 'fingering' }, line.start + mark.tick, staffLayer(mark.staff))
+      return
+    }
+    const more = event.metaKey || event.ctrlKey
+    marks.onChoose(refOf(mark, mark.tick), more)
+    if (more) return
+    const from = refOf(mark, mark.tick)
+    const x = event.clientX
+    const y = event.clientY
+    const zoom = zoomOf(event.currentTarget)
+    if (event.altKey && mark.kind !== 'pedal') {
+      followDrag(
+        () => undefined,
+        (ended) => {
+          const dx = (ended.clientX - x) / zoom
+          const dy = (ended.clientY - y) / zoom
+          if (Math.hypot(dx, dy) < SLIP) return
+          const over = staffNearNow(mark, (mark.top + mark.bottom) / 2 + dy)
+          const tick = nearestNow(mark, centre(mark) + dx, over)
+          if (tick === undefined || (tick === mark.tick && over === mark.staff)) return
+          copyNow(line.start + tick, staffLayer(over))
+        },
+      )
+      return
+    }
+    const start = event.shiftKey ? null : marks.placeOf(from)
+    if (start && TEXT_MARKS.has(mark.kind)) {
+      const half = spaceOf(layout) / 2
+      const snap = SNAP / zoom
+      const width = mark.right - mark.left
+      const height = mark.bottom - mark.top
+      const others = (layout.marks ?? []).filter(
+        (other) => other.id !== mark.id && TEXT_MARKS.has(other.kind),
+      )
+      const home = { left: mark.left - start.along * half, top: mark.top + start.by * half }
+      const xLines = [home.left, ...others.flatMap((o) => [o.left, centre(o), o.right])]
+      const yLines = [home.top, ...others.flatMap((o) => [o.top, (o.top + o.bottom) / 2, o.bottom])]
+      const place = placeName(line.start + mark.tick)
+      let held = false
+      let joined = false
+      followDrag(
+        (event) => {
+          let dx = (event.clientX - x) / zoom
+          let dy = (event.clientY - y) / zoom
+          if (!held && Math.hypot(dx, dy) < SLIP) return
+          held = true
+          const left = mark.left + dx
+          const top = mark.top + dy
+          const alongX = snapTo([left, left + width / 2, left + width], xLines, snap)
+          const alongY = snapTo([top, top + height / 2, top + height], yLines, snap)
+          dx += alongX?.by ?? 0
+          dy += alongY?.by ?? 0
+          joined = placeNow(start.along + dx / half, start.by - dy / half, joined) || joined
+          setGuides({
+            frame: { left: mark.left + dx, top: mark.top + dy, width, height },
+            xs: alongX ? [alongX.at] : [],
+            ys: alongY ? [alongY.at] : [],
+            place,
+          })
+        },
+        () => undefined,
+        () => setGuides(null),
+      )
+      return
+    }
+    if (start) {
+      const half = spaceOf(layout) / 2
+      let held = false
+      let joined = false
+      followDrag(
+        (event) => {
+          const dx = (event.clientX - x) / zoom
+          const dy = (event.clientY - y) / zoom
+          if (!held && Math.hypot(dx, dy) < SLIP) return
+          held = true
+          joined = placeNow(start.along + dx / half, start.by - dy / half, joined) || joined
+        },
+        () => undefined,
+      )
+      return
+    }
+    if (mark.kind.startsWith('tie') && mark.curve) {
+      const across = (3 * spaceOf(layout)) / 2
+      const side = mark.curve
+      followDrag(
+        () => undefined,
+        (ended) => {
+          const dy = (ended.clientY - y) / zoom
+          if (side === 'above' ? dy > across : dy < -across) flipNow()
+        },
+      )
+      return
+    }
+    if (!movesAlong(mark.kind)) return
+    let at: Tick = mark.tick
+    let staff = mark.staff
+    let moved = false
+    let joins = false
+    followDrag(
+      (event) => {
+        const dx = (event.clientX - x) / zoom
+        const dy = (event.clientY - y) / zoom
+        if (!moved && Math.hypot(dx, dy) < SLIP) return
+        moved = true
+        const over = staffNearNow(mark, (mark.top + mark.bottom) / 2 + dy)
+        const tick = nearestNow(mark, centre(mark) + dx, over)
+        if (tick === undefined || (tick === at && over === staff)) return
+        joins = moveNow(from, line.start + tick, staffLayer(over), joins) || joins
+        at = tick
+        staff = over
+      },
+      () => undefined,
+    )
+  }
+  const edgeOf = (mark: Marked, end: MarkEnd) => (end === 'start' ? mark.left : mark.right)
+  const grab = (mark: Marked, end: MarkEnd) => (event: PointerEvent<HTMLSpanElement>) => {
+    if (event.button !== 0) return
+    event.stopPropagation()
+    const from = line.start + mark.tick
+    const x = event.clientX
+    const y = event.clientY
+    const zoom = zoomOf(event.currentTarget)
+    const half = spaceOf(layout) / 2
+    const raised = curved(mark.kind) ? marks.slurEndOf(end) : null
+    let at = nearest(mark, edgeOf(mark, end))
+    let height = raised
+    let joins = false
+    followDrag(
+      (event) => {
+        if (raised !== null) {
+          const next = Math.round(raised - (event.clientY - y) / zoom / half)
+          if (next !== height) {
+            joins = slurEndNow(end, next, joins) || joins
+            height = next
+          }
+        }
+        if (!stretches(mark.kind)) return
+        const tick = nearestNow(mark, edgeOf(mark, end) + (event.clientX - x) / zoom)
+        if (tick === undefined || tick === at) return
+        joins = stretchNow(from, end, line.start + tick, joins) || joins
+        at = tick
+      },
+      (event) => {
+        if (!stretches(mark.kind)) return
+        const other = edgeOf(mark, end === 'start' ? 'end' : 'start')
+        const dropped = edgeOf(mark, end) + (event.clientX - x) / zoom
+        if (
+          end === 'start' ? dropped >= other - spaceOf(layout) : dropped <= other + spaceOf(layout)
+        )
+          removeNow()
+      },
+    )
+  }
+  const apexOf = (mark: Marked) => (mark.curve === 'below' ? mark.bottom : mark.top)
+  const bend = (mark: Marked) => (event: PointerEvent<HTMLSpanElement>) => {
+    if (event.button !== 0) return
+    event.stopPropagation()
+    const y = event.clientY
+    const zoom = zoomOf(event.currentTarget)
+    const half = spaceOf(layout) / 2
+    const chord = mark.ends ? (mark.ends.start + mark.ends.end) / 2 : (mark.top + mark.bottom) / 2
+    const depth = Math.abs(apexOf(mark) - chord)
+    const sign = mark.curve === 'below' ? 1 : -1
+    let at = Math.round(depth / half)
+    let joins = false
+    followDrag(
+      (event) => {
+        const next = Math.round((depth + (sign * (event.clientY - y)) / zoom) / half)
+        if (next === at || next < 1) return
+        joins = archNow(next, joins) || joins
+        at = next
+      },
+      () => undefined,
+    )
+  }
+  const openField = (mark: Marked) => () => {
+    const field = fieldOfMark(mark)
+    if (field) onField?.(field, line.start + mark.tick, staffLayer(mark.staff))
+  }
+  const shown = (layout.marks ?? []).map((mark) => {
+    const ref = refOf(mark, mark.tick)
+    const chosen = marks.chosen.some((each) => sameMark(each, ref))
+    const text = TEXT_MARKS.has(mark.kind)
+    const name = t('printed.markAt', { mark: nameOf(mark.kind), bar: barOf(mark.tick) })
+    const target = (
+      <ScoreTarget
+        name={name}
+        box={
+          touch && !curved(mark.kind) ? reaching(around(mark, REACH), least) : around(mark, REACH)
+        }
+        drags
+        aria-pressed={chosen}
+        className={text ? 'hover:bg-transparent' : undefined}
+        data-slot="mark-target"
+        onPointerDown={down(mark)}
+        onClick={(event) => event.stopPropagation()}
+        onDoubleClick={openField(mark)}
+      />
+    )
+    const grips =
+      chosen && marks.chosen.length === 1 && (stretches(mark.kind) || curved(mark.kind))
+        ? (['start', 'end'] as const).map((end) => {
+            const label = t(end === 'start' ? 'printed.markStart' : 'printed.markEnd', {
+              mark: nameOf(mark.kind),
+            })
+            return (
+              <span
+                key={end}
+                role="presentation"
+                title={label}
+                aria-label={label}
+                data-slot="mark-end"
+                onPointerDown={grab(mark, end)}
+                onClick={(event) => event.stopPropagation()}
+                className={cn(
+                  'group/end absolute z-40 grid touch-none place-items-center',
+                  mark.kind === 'slur'
+                    ? 'cursor-move'
+                    : curved(mark.kind)
+                      ? 'cursor-ns-resize'
+                      : 'cursor-ew-resize',
+                )}
+                style={{
+                  left: edgeOf(mark, end) - GRIP / 2,
+                  top: (mark.ends?.[end] ?? (mark.top + mark.bottom) / 2) - GRIP / 2,
+                  width: GRIP,
+                  height: GRIP,
+                }}
+              >
+                <span
+                  aria-hidden
+                  className="rounded-pill border-[1.5px] border-ring bg-background group-active/end:bg-ring"
+                  style={{ width: KNOB, height: KNOB }}
+                />
+              </span>
+            )
+          })
+        : null
+    const archLabel = t('printed.markArch', { mark: nameOf(mark.kind) })
+    const arch =
+      chosen && marks.chosen.length === 1 && mark.kind === 'slur' ? (
+        <span
+          role="presentation"
+          title={archLabel}
+          aria-label={archLabel}
+          data-slot="mark-arch"
+          onPointerDown={bend(mark)}
+          onClick={(event) => event.stopPropagation()}
+          className="group/end absolute z-40 grid cursor-ns-resize touch-none place-items-center"
+          style={{
+            left: (mark.left + mark.right) / 2 - GRIP / 2,
+            top: apexOf(mark) - GRIP / 2,
+            width: GRIP,
+            height: GRIP,
+          }}
+        >
+          <span
+            aria-hidden
+            className="rounded-pill border-[1.5px] border-ring bg-background group-active/end:bg-ring"
+            style={{ width: KNOB, height: KNOB }}
+          />
+        </span>
+      ) : null
+    const attached =
+      chosen && marks.chosen.length === 1 && movesAlong(mark.kind)
+        ? (layout.columns ?? []).find(
+            (column) => column.staff === mark.staff && column.tick === mark.tick,
+          )
+        : undefined
+    return (
+      <Fragment key={mark.id}>
+        {mark.kind === 'tempo' ? edit({ kind: 'tempoChange' }, target) : target}
+        {text && chosen && !guides ? (
+          <span
+            aria-hidden
+            data-slot="text-chosen"
+            className="pointer-events-none absolute z-20 rounded-mark ring-[1.5px] ring-ring"
+            style={{
+              ...framed({
+                left: mark.left,
+                top: mark.top,
+                width: mark.right - mark.left,
+                height: mark.bottom - mark.top,
+              }),
+            }}
+          />
+        ) : null}
+        {arch}
+        {grips}
+        {attached ? <AttachmentLine mark={mark} to={attached} /> : null}
+        {chosen && marks.chosen.length === 1 && mark.kind === 'dynamic' && onWedge ? (
+          <HairpinGrip layout={layout} line={line} dynamic={mark} onWedge={onWedge} />
+        ) : null}
+      </Fragment>
+    )
+  })
+  return (
+    <>
+      {shown}
+      {guides ? (
+        <>
+          {guides.ys.map((at) => (
+            <span
+              key={`y${at}`}
+              aria-hidden
+              data-slot="text-guide"
+              className="pointer-events-none absolute inset-x-0 z-20 border-t border-dashed border-ring"
+              style={{ top: at }}
+            />
+          ))}
+          {guides.xs.map((at) => (
+            <span
+              key={`x${at}`}
+              aria-hidden
+              data-slot="text-guide"
+              className="pointer-events-none absolute z-20 border-l border-dashed border-ring"
+              style={{
+                left: at,
+                top: guides.frame.top - 4 * SNAP,
+                height: guides.frame.height + 8 * SNAP,
+              }}
+            />
+          ))}
+          <span
+            aria-hidden
+            data-slot="text-chosen"
+            className="pointer-events-none absolute z-20 rounded-mark ring-[1.5px] ring-ring"
+            style={{ ...framed(guides.frame) }}
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute z-40 -translate-y-full rounded-control bg-foreground px-1.5 py-0.5 text-xs font-semibold whitespace-nowrap text-background"
+            style={{ left: guides.frame.left - PAD, top: guides.frame.top - PAD - 6 }}
+          >
+            {guides.place}
+          </span>
+        </>
+      ) : null}
+    </>
+  )
+}

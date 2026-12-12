@@ -1,6 +1,7 @@
 # ADR Format
 
-ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
+In piano-trainer a decision is a ruling in its area's spec (`design/specs/<area>.md`, its reasoning in the topic file);
+there is no `docs/` folder. Elsewhere, ADRs live in `docs/adr/` and use sequential numbering: `0001-slug.md`, `0002-slug.md`, etc.
 
 Create the `docs/adr/` directory lazily: only when the first ADR is needed.
 

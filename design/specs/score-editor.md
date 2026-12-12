@@ -5,574 +5,295 @@
 Beside Flat for iPhone and the web, Dorico for iPad and forScore: the page is the work, one quiet bar, and a palette
 that is a real instrument (Flat's categories and tiles), not two toolbars and a header.
 
-## Rulings (feedback-log "Score editor")
+## How this spec is kept
 
-- **The phone Player's keys docked at the foot** (the loop, 2026-11-27). Why: one keyboard in one place in Practice and Edit on both sizes (owner, 2026-11-26: "the piano should also be the same … in the editor and also in the player: but keep the 3d version"); the phone's 3D keys lay under the page with the floating keyboard's grips over the music. Docked: the whole width, square, a hairline above, the music ending 16 above; the floating frame is gone on both sizes.
-- **Instruments wear the piano** (the loop, 2026-11-27). Why: one icon, one meaning (ux-principles): the keys glyph is the bar's Piano keys toggle; a score's Instruments (rail, ☰, the Player's Parts fold) take Lucide's piano.
-- **The band under 1280** (the loop, every width, 2026-11-27). Why: at 1024 (a small laptop, an iPad on its side) the Player's band overflowed by about 70 and the Chord player's by about 30; every act stays, so what gives way is what can say less: Version history folds to its clock (its time in its tip), the song's or sheet's name shrinks first to 120 and truncates. Under 768 the phone's header takes over. A bar's last control names itself flush with the screen's edge, never centred past it (HIG, help tags). Built as a container query on the band (`BANDNARROW`, `kit.py`; `tips.py`).
-- **No "Song" option; ☰ lists every act; Versions its own row, page and rail entry** (owner, 2026-11-26: "I dont like that teh option is called songs … all these options are now hidden just under this option"). Why: a piece may have no words, so "Song" misnames it, and a menu row that only opens another menu hides the acts a learner looks for; Flat's ☰ (083) lists Credits, Instruments, Version history, Layout, Export and Print each as a row; the versions are named for what they are. Replaces "Song the song's page" below.
-- **Each layer board opens its layer** (the loop, 2026-11-26). Why: a board named for a sheet or panel is drawn to show it (the canvas is read board by board); the Audio panel folds as the Song and View panels do (Flat's panels, one shape); the Layout preview's scale is chosen so the page's margins sit on the 4/8 scale (spacing-audit).
-- **R74, the mode kept across the views** (owner, 2026-11-26: "when i switch back to the sheet view it is still in edit mode and such things"). Why: the mode and the view are two independent choices, as Flat keeps Edit as its view mode changes; one of them changing never resets the other. The views in Edit are the Player's boards with mode="edit", so a view is drawn once (one implementation); the acts on what is chosen are the editor's own row and toolbar group, moved into the kit (ACTS_P, CLIP).
-- **R74, View beside ←, Parts in it, Back pages** (owner, 2026-11-26: "can we merge this parts button beside the back button with the view option … all these options and settings have these drawers with x button and not back button"). Why: Parts is what the page shows, as the views are, so one button and one page hold both (Flat's instruments glyph after ← opens what is on the page); a drill-down of settings is a navigation stack with Back to its parent (Apple HIG, Navigation; Flat's 005 pages), never a modal to dismiss.
-- **R74, Audio in Playback options; Song the song's page; Version history** (owner, 2026-11-26: "i dont like that we have the audio in the menu and not in the playback options, and fix all such issues"; "there are no version history … the song option really has only the versions and no the other things, refactor all"). Why each: Audio is how Play sounds, so it heads Playback options as Flat's Audio playback (005); the song's key, credits, recordings and its sharing, export and print belong to the song, so they are its page's rows under its versions (the laptop's name menu and Song panel together); Version history is Flat's menu row (083), the laptop editor's History in a phone page; ☰ keeps only the places.
-- **Piano keys one page on a phone** (the loop, 2026-11-27): Piano (3D, 2D, Off) and Labels (None, C only, All notes) as two lists on one page, each headed as the Audio page's Room and Volume. Why: Flat has no such page to follow; the laptop's popover shows both lists at once (one model on both sizes), and three choices need no page of their own (Hick). Replaces "Piano keys the same (Piano, Labels)" in the ☰ ruling below; Playback options keeps Flat's row-to-page model (005).
-- **R74, ☰ and the settings pages as Flat's** (owner, 2026-11-26: "and also the settings pages, and also remove the duplicate and archive the song, and also refactor the hands setting and the metronome and other settings"). Why each place: ☰ a panel under its button because Flat's menu drops from ☰ (083), its rows glyph, name and arrow as Flat's; the settings pages with ✕ at the left and the title centred because Flat's Playback options is drawn so (005); Mode, Hands, Metronome and Speed each a page of checked rows because Flat's Playback options rows each open a page and iOS Settings picks a value on its own page; Duplicate and Archive out of the song's menu at the owner's word, the library's row keeping them.
-- **R74, the phone as Flat's phone editor** (owner, 2026-11-26: "refactor the mobile version the same way and to be like the flat editor the same"; "the header and the toolbar doesnt look like flat, and the play edit switch not it the header but in the setting or in the menu"). Why each place: a light header with ←, the transport pill, the keys glyph and ☰ because Flat's mobile header is exactly that (help.flat.io mobile screenshots: paste-mobile-copy, addvoice-mobile-voices); the acts row of bare glyphs under it because Flat's help puts copy, cut and paste "after Undo and Redo" in "the toolbar under the transport"; the pill's fourth glyph the speaker opening Playback options (with Metronome as a row) and bare glyphs that turn honey-deep while their sheet is open because Flat's header is exactly that (flat-score-editor 004, 005, 018, 084: the speaker opens Playback options with Audio playback, Metronome, Playback speed; the open sheet's glyph turns blue); Parts' sheet as Flat's instruments sheet (004, 084: no title, ✕, All with its switch, a filled card per part with its glyph, S and the eye, Edit instruments at the foot's right) because the owner said the sheet did not look like Flat's; Flat's purple flame tile left out because it is Flat Power's paid badge (the same mark on its Playback speed row); Practice | Edit at the top of ☰ because the owner put it in the menu and Flat's menu opens on its editor switch; MIDI as a ☰ row because Flat's menu has MIDI input; the song's name heads ☰ because Flat's header carries no title; the selection strip went because its Play and Record repeated the header and MIDI (one way to each act).
-- **R74, Page · Panorama moves to the View panel as a segmented switch** (owner, 2026-11-26: "move the page panorama switch to the sidebar and remove this combobox swtich from the sidebar"). Why: how the page is laid out is a view setting, so it sits with the views (Flat sets its view mode in the layout panel); two or three short exclusive values are a segmented control (Apple HIG), both in sight, not a pop-up; the toolbar keeps the acts on notes. Bars per row and Text size follow, one shape in the panel.
-- **R74, MIDI complete in its popover; Practice | Edit tabs; the accompaniment in Notation alone; View in the editor** (owner, 2026-11-26: "the midi settings still go to the wrong settings page … i dont like this showing one settings and then things like all settings"; "make the switch … a tab switch not combobox"; "why all the pattern goes to be all pattern page and not opens the all patterns in the sidebar like the player does"; "we have two diffrent contorls to add a accompaniment: they should be the same"; "when switching to the editor the view settings go: they should stay"; "remove the accompaniment settigns from the player and move to only to the notation … like the players ones"). Why each: MIDI as Flat's MIDI Settings popover in its band (`piano-data/research/flat/FLAT_PLAYER_AND_PIANO.md` §2.5: the input device and None, "No MIDI device plugged in"; output, latency and clock are Flat's paid extras a learner does not need) plus tiny-instrument's `muteExternalMIDIAudio` (`tiny-instrument/05_SOUND_MIDI.md`), so the popover holds Keyboard, Sound from the app and Record, and with no keyboard says how to connect one; nothing links away, and Settings › MIDI keyboard holds the same two for the rest of the app (output, octave shift, Touch, Pedal, Calibrate timing, MIDI log deleted). Two exclusive modes are a segmented control (Apple HIG, Segmented controls), both in sight, the current filled. The accompaniment is written in the editor, so its one control is Notation's, in the Player's shape (scope Bar 4 · Phrase 1 · Whole song as Band-in-a-Box's per-range style; Pattern ›, inversion and voicing as pop-ups; the way back to the wider scope), and Pattern › opens the Player's own library page docked in the panel with Back (Flat's panel pages), on the phone in the open palette; the Player (both sizes) keeps none of it. View stays in the editor's rail after Song, the Player's panel, the Sheet chosen and the other views opening in Practice, its Layout the toolbar's Page · Panorama (one state). Boards: PlayerDesk, PlayerApp, EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, Settings, SettingsLaptop and the Practice boards whose link row says MIDI keyboard.
-- **R74, Song and View panels refactored** (owner, 2026-11-26: "can you improve and refactor the song and view tabs completely: use best practices and examples and improve this"). Why: Flat's panels (the owner's 26.11 screenshots) are sections that fold under a glyph, a name and a chevron, so a long panel scans by its heads and the learner hides what they do not use; the views are pictures because the difference between them is visual (Chordify's Pick your view; seven-questions' Scan first 3); the chosen card is ringed, not filled, so Play keeps the one accent (seven-questions 4); a few exclusive values are a pop-up row (Apple HIG, Pop-up buttons; the owner's "no buttons in cards" ruling); Panorama is the editor's word for the same layout.
-- **R74, Transpose in the band, the Section page gone** (owner, 2026-11-26: "add all the thigns that are relevant to the header like the transpose. remove the section page compeltely"; "no leave the accompaniment as it is"). Why: Transpose changes what the whole song sounds and prints in, as Play and the metronome act on the whole song, so it sits in the transport, naming the key; a stepper for semitones (a frequent, precise value, craft-details Inputs), no Apply. The accompaniment stays in the Song panel as it was.
-- **R74, the band as the owner's Flat 26.11 screenshots in the chat** (owner, 2026-11-26: "did you find the new style images for the flat editro header and sidebar: serch them in the chat not in the repo"). Why: the five screenshots show ⏮, ▶ ▾, the metronome and Loop as white-filled circles, then a bare MIDI cable glyph, then the Read-only pill, and no Volume or Record in the band; the Audio panel holds Room, then Volume (Master volume card, then each part with headphones, mute and its level). So the band lost Volume and Record, MIDI became the bare glyph opening its popover (Keyboard, Record, MIDI settings ›), and the Master volume card came back to Audio.
-- **R74, MIDI's popover and the redirections** (owner, 2026-11-26: "it doesnt make sense with these midi button goes to the settings popup: fix all the redirections from the player and editor pages"). Why: a transport button acts or opens its own popover under it (Volume, Playback options), so MIDI opens MIDI keyboard (the Keyboard in use as a row's value, MIDI settings › to the one home of the rest); every link goes where its words say, All patterns to the Accompaniment library (the Player's Manage patterns goes there too) at the board's size.
-- **R74, Volume as Flat's, the laptop keeps its controls, the keys docked** (owner, 2026-11-26). Why: the new Flat band has a Volume button and no mixer, so the header's button is Volume and its popover holds the master, with a row to Audio for the parts (one home each); a laptop has room, and Flat's player keeps its bar while playing; the Player's keys at the editor's place and shape so Practice and Edit move nothing. Replaces "the mixer opens Audio" and the floating keyboard on a laptop.
-- **R74, the page picks, History, the band** (owner, 2026-11-26: "the sheet is interactive … he can change this only to these sections, and make a proper version history also like the flat does"). Why each place: the pick on the page because the music is the object acted on (Flat and Dorico select on the score, then the panel acts); the scope segments at the Accompaniment card's head because they say what the card's rows change (proximity); the honey dot on the chord it concerns; History behind the save state in the band because Flat puts "Last save … ago" there and it opens Document History; Restore in the history band's trailing end as Flat's; Audio a rail panel because Flat's new Audio is a panel and the mixer is its shortcut; the editor's accompaniment read-only with a link because the whole song's accompaniment has one home, Practice (one home per setting). Replaces the Volume popover and the glass bar.
-- **R74, rows in cards** (owner, 2026-11-26: "i dont like these buttons in these cards"). Why: a row's own acts behind its ··· (ui-and-mockups, Actions); a value chosen from a few is a pop-up button showing the value (Apple HIG, Pop-up buttons), so a card reads as one list with one shape of row; S and M per part as a mixer's strip (Flat's Volume settings, a DAW's channel). Replaces the segmented strips in the Accompaniment card and the popovers, and the text buttons under Versions.
-- **R74, Flat's header, refactored** (owner, 2026-11-26; feedback-log "Player and editor together"). Why each place: Flat's new band, its order exactly (title, Go to start, Play ▾, metronome, loop, volume, MIDI, Edit ▾; the owner's Flat 26.11 screenshots, not the old 099 and 143), because the owner asked for Flat's header and the transport acts on the whole song as the title does; Listen · Wait and Hands under Play's ▾ because they say how Play plays (Flat's Audio options under the same ▾); the metronome one button cycling modes (Flat's "Change metronome mode"); Volume a popover of parts (Flat's Volume settings), so the Audio panel keeps only the room (one home); Piano keys at the Player bar's end and Export, Print at the editor toolbar's end, as Flat's keyboard toggle and file acts end its toolbar. Replaces the one glass transport bar (R74 above) and the three floating capsules; laptop only, the phone waits.
-- **R74, two modes, one menu, versions in the sidebar, one transport** (owner, 2026-11-26; feedback-log "Player and editor together"). Why each place: Practice · Edit beside the title because Flat sets its mode in the title's group (the owner's Flat screenshots) and the owner ruled the switch stays in one place; a segmented control for two exclusive modes (Apple HIG, Segmented controls); Practice first because practice is the app's goal. The title's menu holds what acts on the whole song (Google Docs' File menu, Flat's title menu); the versions are content you switch between while working, so they sit in the sidebar's Song panel beside the music (Flat's and Dorico's panels, the owner's words). Record and Play at the editor bar's end, as Flat's top bar carries its playback. The transport one bar because three capsules of different fills read as three focus points (one honey control, DESIGN.md); flowkey's and Chordify's players use one bar. Replaces the version menu beside the name, Edit as its own button, the separate song acts menu and the three floating capsules.
-- **R74, versions and the accompaniment in the editor** (owner, 2026-11-26: "a song can have multiple versions of itself … we should merge the accompaniment paterns in the editor so that the user can add a pattern for this specific measure that he has selected"). Why each place: the version menu stays beside the name (Flat's version list under the title; the owner's earlier ruling "the version beside the name"); its acts after a hairline, the loss last in crimson (ROWMENU's rule); Rename a centred form, the one thing a laptop centres (ui-and-mockups); the patterns at the head of the Notation panel because they act on the selection the strip above names (proximity; Band-in-a-Box's style per bar range, Flat's Insert on a selection), one row each as the Pattern library's rows, 44 high; Edit on every version since any version can now be written. Replaces "versions Accompaniment and Score, Edit only beside Score". Boards: PlayerDesk, PlayerApp, Editor, EditorLaptop, EditorDraft, EditorDraftLaptop.
-- **R74, the editor as Flat's: a toolbar, panes that resize, Page and Panorama only** (owner, 2026-11-26: "reserach
-  the flat editor workflow and its ui … we need real toolbar like on the laptop, real resizable interactions … remove
-  the vertical scroll and leave only the page and panorama view and make proper layout for the sheet. reserach how a
-  professional editor does all the spacing"). Sources: `piano-data/research/flat/FLAT_UI_SHELL_AND_MOTION.md` §1.1–1.4
-  (the 56 toolbar row; `essentials` at its start: durations, dot, tie, tuplets, rest, ♮ ♯ ♭; `actions` at its end:
-  delete, copy, cut, paste, zoom in and out, the display mode; the 352 notation panel at the left that collapses; the
-  fit zoom told of every panel width), `FLAT_SETTINGS_TOOLS_FLOWS.md` (A4, margins 17.2 mm, staff size, measures per
-  system; view modes Page / Horizontal / Vertical), `flat-score-editor` 017, 021, 099, 131, 134; Dorico 045 (a
-  quarter 3½ spaces, the √2 ratio per doubled value, short notes at least 1½ spaces, the last system justified only
-  past 50 % full), Dorico's Page and Galley views; Donemus' rastral table (rastral 3 = 7 mm, single-stave and piano
-  music); Metronaut's SCORE_RENDERING (Page and Continuous, pinch and ⌘± zoom).
-  - **Laptop:** the bar (✕ and the save state · Play | Edit · Undo, Redo, ···), then a 56 toolbar: the Palette switch,
-    the note-input pill (rest, whole to 16th, dot, tie, triplet | ♮ ♯ ♭), and at the end Delete | Copy, Cut, Paste |
-    − 100 % + | Page · Panorama | Piano keys. The palette is a panel at the left, 352 by default, dragged by its edge
-    from 280 to 520 (Arrow keys on its focused grip), hidden by the Palette switch; the keys under the score are
-    dragged by their top edge from 96 to 260. The tools the toolbar holds leave the palette (one way to each act);
-    Delete and the keys' switch leave the selection strip, which keeps the note, Record and Play from here.
-  - **Phone:** the bar, then Flat's second row: the same note-input pill and Delete, Copy, Cut, Paste scroll
-    sideways; Piano keys and the view switch stay at its end. The palette sheet and the keys as before.
-  - **Two views:** Page (the laptop's first) lays the song on A4 on a grey desk: 17.2 mm margins, a 7 mm staff, the
-    title centred, Words at the left margin and Music at the right over the first system, the tempo mark over the
-    first bar, Public domain at the foot, no number on page 1; systems justified to the measure, five bars on the
-    first (the pickup with four), four after. Panorama (the phone's first) runs the song as one system with its
-    natural spacing, scrolled sideways, as Dorico's galley. The continuous vertical view is gone; the menu's
-    "Score view" row went with it (the toolbar holds the view).
-  - **Note spacing everywhere the kit engraves** (`calm_parts.score_grand`): each onset's space is 3½ spaces × √(time
-    to the next onset in quarters), at least 1½ spaces, widened where its syllable needs room; a justified system
-    shares the spare room among the notes' spaces, the bar's lead and tail fixed.
-  - Replaces "Laptop: no sidebar; the palette docked at the right (380)" (canvas 123) and the palette's place at the
-    right in round 34.
-
-- **R74, one song page, the Player; its version and mode in one control** (owner, 2026-11-26: "remove the song overview
-  page"; "we currently have only the accompaniment for almost all the songs … make it more visible to the user that its
-  an accompaniment and not a real score and make easier to switch between the score and the accompaniment something
-  like how the flat editor switches between the readonly and the edit mode … somehow maybe we can merge this two").
-  The Song boards are gone; a song opens in the Player, its Settings a window over it, its Sections on the Section
-  page, Edit the original in the song's menu. The bar's middle is one capsule, "Version and mode": the version's name
-  with a chevron (a menu: Accompaniment, Arrangement "None written for this song yet", Your arrangement, Simplified,
-  Easy) and, at its end, Edit (the pen, and its word on a laptop), which becomes Done in the editor, as Flat's View
-  and Edit share one place. The song opens on the accompaniment; the score prints "Accompaniment from the chords"
-  in italic on its own line under the credits, as an engraver credits an arrangement, the music one line lower.
-
-- **R74, the version and Edit two controls** (owner, 2026-11-26: "i dont like this edit button with this accompaniment
-  … inside this control"): replaces the one "Version and mode" capsule above. The version is a glass menu button
-  beside the name (kit `VERSW`, as wide as "Your arrangement"); Edit a glass button right beside it (kit `EDITB`), as
-  the owner's Flat screenshots put "✎ Edit ▾" in the title's group after the transport; pressed while editing, the
-  same place in Play and Edit on both sizes; no Done.
-
-- **R74, the song's acts in the name's menu** (owner, 2026-11-26: "fix the settings: it doenst make sense with this
-  window popup"): Share link, Export › (formats in a submenu), Print | Duplicate, Archive; a toast answers each,
-  Archive with Undo. No Settings row, no window over the Player.
-
-- **R74, Edit only with the Score; the views in the View panel** (owner, 2026-11-26: "the edit button belongs only to
-  the score view … we dont need this your version"; "the switch between the view sheet or diagramms … in the right
-  … doesnt make so much sense"): versions Accompaniment and Score; Edit beside the version only on Score; Your
-  arrangement and Edit the original gone; the accompaniment's settings and credit only with it. The view switch heads
-  the View panel as cards (chordify 002, "Pick your view"). Replaces "Arrangement … Your arrangement" above.
-
-- **R74, the laptop Player as the editor: rail and panel** (owner, 2026-11-26: "make the player like the editor with
-  its sidebard"; "concentrate on the laptop version"): rail Song (Accompaniment: Pattern, inversion, voicing;
-  Transpose; Sections) and View (the view's settings), 352 panels, Song open at first; no gear; the version only in
-  the bar; the song's acts in "Amazing Grace ▾". Pattern, Transpose, Sort and filter are pages in the panel.
-  The phone is next, after the owner's word on the laptop.
-
-- **R74, the editor's bar as Flat's, Credits a page** (owner, 2026-11-26: "port the flat editor more precisely also on
-  the laptop. like the title in the header and clickin on its edit button with pen icon we go to the credits page";
-  "it should open properly on a proper page this credits like in the flat, and be carefull when you use teh popups").
-  Flat's top bar (`flat-score-editor` 099, 126): the score's name after the way out. On a laptop the bar reads ✕,
-  Amazing Grace, a pen (Credits); the version-and-mode capsule in the middle; "Saved on this device" and ··· at the
-  end. The pen, the printed title and the menu's Title and credits open one Credits page (owner, 2026-11-26: "why the credits are still a popup and not a proper page like i said?"):
-  the whole screen, its own bar (Back, Credits), the fields and Save in one centred 560 column (the kit's THINGPAGE),
-  on a laptop and a phone alike, as Flat's Credits (087). Never a popover, a sheet or a window. The Page view fits the score's width beside the palette and follows its width as it is
-  dragged (Flat's auto-fit zoom); 100 % is that fit.
-- **R74, one engraving for every score** (owner, 2026-11-26: "this accompaniment sheet doesnt look like a
-  professioanal score we talked about"; "on the phone the accompaniment doesnt look like a real sheet score"). The
-  Player prints the editor's page (`A4PAGE`, in the kit): on a laptop the A4 page on its grey desk at 140 %; on a
-  phone a page of the phone's width on the desk, three bars a line, with the credits as the page prints them. The
-  accompaniment is credited under the music's credit, in italic, at the right, as an engraver prints "Arr.".
-
-- **R74, the laptop editor as Flat's new editor: a rail, one panel, the title a menu** (owner, 2026-11-26: "this now are
-  the new settings, the images I sent you earlier were the legacy settings … we dont need legacy settings. refactor to
-  the new settings"; "the header look like this and the title like this with these options"; "I dont like how this
-  arrangement is centered"; "make proper wordings not takes"). Sources: the owner's Flat 26.11 screenshots (measured:
-  rail 64, panel 352, panel head 64, section rows 48 and a hairline, 16 inset, toolbar 56);
-  `FLAT_UI_SHELL_AND_MOTION.md` §1.1–1.2 (the rail's registry: Notation, Instruments, Layout, Audio; Search and
-  Shortcuts at its foot as acts; the active entry again folds the panel; Layout hides the toolbar for its preview);
-  `FLAT_SETTINGS_TOOLS_FLOWS.md` §1.3, §2.3.
-  - **Bar:** ✕, then "Amazing Grace ▾" (the score's menu) and the Version and mode capsule beside it, as Flat's title,
-    transport and Edit sit together; nothing centred, no pen, no ···, no status in the bar.
-  - **The title's menu:** the name and "Saved on this device"; Credits, Transpose, Recordings (Versions on a draft);
-    Export › (Printable PDF, MusicXML .mxl, MusicXML .musicxml, MIDI .mid), Print; Keyboard shortcuts. Credits opens the
-    Credits page (THINGPAGE). Instruments, Layout and the sound are the rail's, so not here.
-  - **Rail (76: its 12 labels need the room Flat's 11 do not):** Notation (the palette), Instruments (Voice, Piano:
-    handle, Solo, Show, ···; New instrument, its list in the panel with Back), Layout (Pages, Staves, Hide empty
-    staves, Measures, Measure numbers, Chord symbols, Text styles, each folding in place; the toolbar and keys give way
-    to "Preview of your score" with zoom), Audio (Room: Off, Studio, Hall, Cathedral; Volume: Master, then each
-    instrument's Solo, Mute and volume); Search (Flat's: a field over the score, Suggested acts) and Shortcuts.
-  - **Gone:** Flat's legacy Document settings page drawn earlier this day (tabs Credits, Instruments, Layout, Takes and
-    a preview), the toolbar's Palette switch (the rail folds the panel), the laptop ···. "Takes" is "Recordings"
-    everywhere (a take, Recording 3; No recordings yet).
-  - **The Player's laptop bar the same:** ✕, the song's name, the capsule beside it, at the editor's places, so Play and
-    Edit move nothing (its song acts stay in its gear, so the name there is a title, not a menu).
-  - **No Done** (owner, 2026-11-26: "what is with this done button. why is it here"): the capsule ends in Edit on
-    both sizes and in both modes, pressed (sand) while editing; a tap goes back to playing. ✕ leaves the song.
-  - **The phone the same model:** its ··· sheet holds the title menu's rows with the rail's places (Instruments,
-    Layout, Audio) between them, each a sheet with the laptop panel's body; Export a sheet of the four files.
-  - Not taken: Templates, Note heads, Music font (no difference a learner hears or needs), Tuning, Low-CPU playback.
-
-- **The editor's ··· is Flat's ≡ menu** (owner, 2026-11-16: "new completely new design"; `flat-score-editor` 083–090):
-  headed by the song's name and its save status; one card of Credits, Instruments, Version history, Layout, Playback
-  sound, MIDI keyboard and Takes, each with its value; one of Export and Print; then Publish in Explore as its own card
-  (one line on what it means, Publish to the song's Publish page). Credits is a form (Title, Subtitle, Words, Music,
-  Arranged by, Copyright) with Save; Instruments lists each instrument with Solo and Show, and Add an instrument. The
-  same menu on the editor and a built-in song's draft. It replaces "Score settings".
+This file is the index: one line per ruling or built feature, grouped by topic, each pointing to its full text in
+`score-editor/<topic>.md`. A finished item adds or rewrites its line here and its section in the topic file; nothing is
+appended at this file's foot.
 
 One home for each thing; only what applies shown, hidden not greyed; the palette and its menus as Flat's, every section
 in one scroll; the piano from the editor's bar on a phone; professional terms; laptop a docked side panel, phone a
-bottom sheet that shrinks the score; everything printed is edited on the score (the title opens Title and credits, the
+bottom sheet that shrinks the score; everything printed is edited on the score (the title and credits are typed where they print, the
 printed time and key signatures open their categories); the gear holds only what the score does not print.
 
-- The editor's draft of a built-in song (canvas 135, ADR 0116, from "no roles, no edit mode for the pages"): an editor opens it from the song's ··· Edit the original. Under the bar, a Publishing pill and the save state (Saved · not published, Saving…, Offline: not saved yet, Not saved). Publishing holds Publish… (asks, as it reaches every learner), Versions (each published one, Restore asks) and Discard changes (asks; cannot be undone). Opening, opening offline, can't open and not an editor are full-screen states.
+## Export and print (`score-editor/export.md`)
 
-## Everything printed is edited where it prints (2026-12-04)
+- R74, View beside ←, Parts in it, Back pages
+- How a transposing part is printed, on import (2026-12-09)
+- Audio export (low) (built 2026-12-09)
+- Parts (built 2026-12-10)
+- Lyrics (.txt) export (built 2026-12-10)
+- 2-up and Booklet (built 2026-12-10)
+- Printable PDF (built 2026-12-10)
+- Image export (.png) (built 2026-12-09)
+- Graphics export (built 2026-12-09)
+- MIDI export as it is played (small) (built 2026-12-09)
 
-### Source
+## Panels, the rail and the screen (`score-editor/panels.md`)
 
-Owner, 2026-12-04: "you should build all the score interactions, dragging all the things possible and all other
-interactions, all things on the score should be possible to edit like the other editors do". The standing rulings:
-"Everything printed is editable where it prints" (ui-and-mockups, The score); "Drag a note up and down" (feedback log,
-Editing on the score). Research: Flat's gestures (`flat/FLAT_SETTINGS_TOOLS_FLOWS.md` §1.2: verticalDragPitch,
-horizontalDragRhythm, doubleTapUndo, tripleTapRedo, partNameDoubleTap), its loop bounds dragged
-(`FLAT_PLAYER_AND_PIANO.md` §1.5, `updateLoopRegionBound`), its tutorial "You can click on all existing elements to edit
-them" (§5.5 C); Dorico's pitch drag, ⌥-arrow moves by the grid and a dragged item moving rhythmically in Write mode,
-graphic offsets only in Engrave (`dorico/ui-flow/APP_FLOW.md` §3.4, §4.1).
+- A chord symbol is a 44 target on a phone
+- The phone Player's keys docked at the foot
+- The band under 1280
+- No "Song" option; ☰ lists every act; Versions its own row, page and rail entry
+- Piano keys one page on a phone
+- R74, the phone as Flat's phone editor
+- R74, Page · Panorama moves to the View panel as a segmented switch
+- Dorico's status bar on the laptop: caret line, Page · Panorama, zoom (built 2026-12-10)
+- One side panel at a time under 1600 (built 2026-12-10)
+- R74, Song and View panels refactored
+- R74, Transpose in the band, the Section page gone
+- R74, the band as the owner's Flat 26.11 screenshots in the chat
+- R74, Volume as Flat's, the laptop keeps its controls, the keys docked
+- R74, the page picks, History, the band
+- R74, Flat's header, refactored
+- R74, Edit only with the Score; the views in the View panel
+- R74, the laptop Player as the editor: rail and panel
+- R74, the laptop editor as Flat's new editor: a rail, one panel, the title a menu
+- Full screen (2026-12-09)
+- The panel popped out (2026-12-09)
+- F4. Shortcuts in every tooltip of the bar and strip (high) (built, be47399cb)
+- One scroller on the Player and the editor (built 2026-12-10)
+- The panel as a window (built 2026-12-10)
+- Tab walks the whole editor (built 2026-12-10)
+- Build a chord as Flat's Chord panel (built 2026-12-10)
+- The score pans to a Tab's focus (built 2026-12-10)
+- Dorico's Properties panel in the lower zone (2026-12-10)
+- Properties for a chosen mark: Dorico's Common group (built 2026-12-10)
+- Follow playhead (built 2026-12-11)
 
-### Today (the audit of 2026-12-04)
+## Chord symbols (`score-editor/chords.md`)
 
-A notehead or grace takes the caret; empty space the nearest room; ⇧-click extends; a held finger drags the chosen bars;
-a double-click writes a note at the pitch; the caret's note drags up and down by its grip; the chord row opens the chord
-field, a syllable the lyrics field; clef, key and time open their palette section; the tempo mark its popover; a
-section's label its menu; a staff's name its menu; the title Credits. Nothing else printed is a target: dynamics,
-articulations, ornaments, slurs, hairpins, the pedal, octave lines, fingering, text, tempo changes, Roman numerals,
-swing.
+- The chord popup and the menus over the score (2026-12-10)
+- A lyrics line and the chord names dragged up or down (2026-12-09)
+- Chord symbols typed as Sibelius reads them (medium) (built 2026-12-09)
+- Equivalent chord (low) (built 2026-12-09)
+- Chord detection (low) (built 2026-12-09)
+- Chords typed in their own box (built 2026-12-10)
+- Chord symbols as text boxes (built 2026-12-10)
+- Chord symbols from the notes (built 2026-12-10)
+- Realize chord symbols (built 2026-12-10)
+- Chord targets grow both ways (built 2026-12-10)
+- Chord symbols by playing move on (built 2026-12-10)
+- Lyrics typed as Flat and Dorico type them (checked 2026-12-10)
 
-### Will build, one commit each
+## Audio and playback (`score-editor/audio.md`)
 
-1. **The mouse drags as the finger does** (built): a note grabbed and dragged up or down moves a diatonic step per half
-   space (Flat's verticalDragPitch, Dorico's pitch drag); a drag begun off a note chooses the bars it crosses. A note
-   inside the selection grabbed drags the whole selection, which stays chosen (Sibelius: "you drag the selection",
-   `DRAG_INTERACTIONS.md` D0.1).
-2. **Every mark a target** (built): each mark the editor writes (dynamic, hairpin, slur, glissando, octave line, expression,
-   articulation, fermata, breath, caesura, arpeggio, ornament, tempo change, swing, Roman numeral, text, pedal,
-   fingering) carries an id in the engraving naming its staff, beat and kind, and a target over its ink. A click or tap
-   chooses it: the mark turns the selection's colour, the caret goes to its note, and the palette shows its key on.
-   Delete or Backspace (the toolbar's Delete too) removes that mark alone, a slur or hairpin with its end, an octave
-   line along its run; Undo brings it back. Esc lets it go. The target is the mark's ink with 6 around it, named
-   "Dynamic, bar 1" in its tooltip (`MarkTargets`, read from the engraving's `k-` and `ped-` ids by `marksOf`).
-3. **A mark dragged along its staff moves to the note under the pointer** (built, the pedal too; past 8 of slip; Dorico's rhythmic drag in Write mode):
-   dynamics, expressions, text, tempo changes, swing, Roman numerals, ornaments and fermatas; one Undo step for the drag.
-   Each step of a drag (a mark's, an end's, a chord's) is laid on the score as it was when the drag began, so what it
-   passes over is kept; the drag follows the pointer even as its target is redrawn.
-4. **The words edited in place** (built): a double-click on text opens the text field at its note, a double-click on a
-   tempo change its Tempo change picker (a single click only chooses it, so it still drags); a tap on fingering opens
-   the fingering field. A Roman numeral is read from the chord under it, so it has no field: it is chosen, moved and
-   deleted as any mark. A chosen mark's words and lines take the selection's colour too.
-5. **A slur's, hairpin's or octave line's ends dragged** to another note of the staff (built; Dorico's slur and hairpin
-   handles in Engrave, done here on the notes): a chosen line wears a ring-coloured knob at each drawn end (read from
-   its ink, so a slur's knob sits on its tip), 44 to touch, named "Slur start" and "Slur end"; dragged, the end goes to
-   the nearest note of its staff, never past the other end; the line redrawn keeps its form (a crescendo stays one, an
-   8va stays 8va); one Undo step for the drag.
-6. **A note dragged sideways changes its length** (built; Flat's horizontalDragRhythm, Dorico's Lengthen and Shorten
-   Duration): a drag that starts more sideways than upright moves the note through whole, half, quarter … 64th, a
-   value every 3 staff spaces, right longer and left shorter, as setting the value with the note chosen; one Undo step
-   for the drag. ⌥⇧→ and ⌥⇧← do the same a value at a time (Flat's and Dorico's keys), listed in Shortcuts. On the
-   laptop's page a mouse drag over the bars is the score's (the note, or the bars it crosses), the desk around them
-   still panning; the finger pans and holds as before.
-7. **Touch** (built): two fingers tapped on the score undo, three redo (Flat's gesture settings doubleTapUndo and
-   tripleTapRedo, `FLAT_SETTINGS_TOOLS_FLOWS.md` §1.2), a tap being every finger lifted within 300 ms and none moved
-   10, so a pinch never undoes; not while a recording runs, as Undo's own rule (`useFingerTaps`). A mark held drags
-   as the mouse does, its target taking no scroll.
-8. **The space between staves dragged** (built; Sibelius's staff drag, "pull the left hand away from the right",
-   `sibelius/score-editing/DRAG_INTERACTIONS.md` §2, S2 and S5): the mouse over the gap between two staves of a line
-   turns to the row cursor, "Drag to change the space between staves"; dragged, every gap of the score follows, half a
-   space at a time from 2 to 16, the same value as Layout's Space between staves, one Undo step for the drag. That
-   space now shapes the score on the page, in Panorama and in the Player, not only the printed page. The grip keeps
-   below the words under a staff. The finger scrolls there as before; Layout's stepper is its way.
-9. **A chord symbol dragged along the line** (built; Sibelius's chord symbols moved on the score,
-   `sibelius/score-editing/DRAG_INTERACTIONS.md` §5 T9; Flat's chords placed on any beat): each printed chord is a target
-   named "G7, bar 2"; a tap or click opens its field as before; dragged past 8, it moves to the beat under the pointer in
-   any bar of the line, passing over other chords without touching them, and replaces only a chord it is dropped on. A
-   bar's first chord always stands on beat 1 (the rule of the chord row), so a chord dropped in an empty bar goes to
-   its start. One Undo step for the drag.
-10. **A sung syllable dragged to another note** (built; Sibelius's lyrics moved along, `DRAG_INTERACTIONS.md` §5 T8):
-    each printed syllable is a target named "Syllable, bar 2"; a tap opens the lyrics field on it as before; dragged past
-    8, it goes to the sung note under the pointer, its verse, hyphen and hold with it, replacing only a syllable it is
-    dropped on. One Undo step. Chords and syllables share one target (`AlongTargets`): tap to open, drag along.
-11. **A shadow note under the mouse** (built; Sibelius's grey shadow note in note input, Dorico's shadow notehead): with
-    a mouse, a soft notehead follows the pointer over a staff, on the place and the staff position a double-click
-    writes, up to six steps past the staff; it goes when the pointer leaves the bars or a button is held. Not on touch.
-12. **A clef change dragged to another bar** (built; Sibelius's clef dragged along the staff, `DRAG_INTERACTIONS.md` §6
-    O1): a clef change on a hand's staff, after the first bar, drags past 8 to the start of the bar under the pointer on
-    its line; the notes keep their pitches and are drawn in the clef now in force; a click still opens the Clef section,
-    and no click follows a drag. One Undo step. Key and time changes belong to their section and are not dragged.
-13. **Bar marks open their section** (built; Flat's "You can click on all existing elements to edit them", §5.5 C;
-    Sibelius's repeat structures chosen on the score, `EDITING_BY_OBJECT.md`): a segno, coda, To Coda, Fine, D.C. and
-    D.S. jumps, a repeat count and a 1st to 4th ending each carry an id in the engraving (`bm-<bar>-<kind>`) and a
-    target over their ink with 6 around it, named "Segno, bar 1"; a click or tap takes the caret to that bar and opens
-    Barlines and repeats there, as a printed clef, key or time opens its own section.
-14. **The keys move a chosen mark** (built; Sibelius gives every drag a key, `DRAG_INTERACTIONS.md` §1 and §8.2;
-    Dorico's ⌥← ⌥→ move the selection and ⌥⇧← ⌥⇧→ lengthen it, `dorico/ui-flow/APP_FLOW.md` §3.4): with a mark chosen
-    on the score, ⌥← and ⌥→ move it to the previous or next note of its staff, as the drag does; ⌥⇧← and ⌥⇧→ draw a
-    chosen slur, hairpin or octave line's end back or on by one note, never past its start. Each press is one Undo
-    step. With no mark chosen ⌥⇧← ⌥⇧→ still shorten and lengthen the note. Listed in Shortcuts.
-15. **A section's start dragged to another bar** (built; Sibelius's rehearsal mark snapped to the barlines,
-    `DRAG_INTERACTIONS.md` §5 T5): a section's printed name ("Verse 2"), after the first, drags past 8 to the bar
-    under the pointer on its line, never onto the section before's start or the next's; the bars it leaves join the
-    section before, and the system break where it stood stays, as Join with the previous section keeps it. A tap
-    still opens the section's menu, and no menu opens after a drag. One Undo step.
-16. **A tie chosen and taken off** (built; Sibelius's tie selected on the score and toggled off, `EDITING_BY_OBJECT.md`
-    §1.8): each printed tie carries an id naming the note it reaches (`k-<staff>-<tick>-tie<midi>`) and a target over
-    its arc named "Tie, bar 2"; a click or tap chooses it, the caret going to the note it holds, and Delete or
-    Backspace unties it: the held note becomes two notes of that pitch, the second without the first's marks, words
-    or finger. One Undo step; the Tie key ties them again.
-17. **A tuplet chosen by its number** (built; Sibelius's tuplet selected by its number or bracket and deleted with its
-    notes, `EDITING_BY_OBJECT.md` §1.5): each printed tuplet carries an id naming its staff, voice, first beat and count
-    (`tu-<staff>-<voice>-<tick>-<num>`), and its number and bracket a target with 6 around them, named "Triplet, bar 1";
-    a click or tap chooses the tuplet's notes from its first to its last, so the palette's keys act on them, Delete
-    clears them to rests, and the Triplet key takes the tuplet off.
-18. **⌥-click copies the chosen notes there** (built; Sibelius's ⌥-click copy, `EDITING_BY_OBJECT.md` §0 U-COPY,
-    Ref p.208): with notes chosen (or the caret's note), a click with ⌥ held on a staff copies them to the place under
-    the pointer, on that staff, as Paste would (Insert mode pushing the music on), without touching what Copy holds;
-    the copy is chosen, so a second ⌥-click copies it on. One Undo step. Listed in Shortcuts ("⌥ Click").
-19. **A double-click on a note chooses its chord** (built; Sibelius: "Double-click a notehead … selects all notes in
-    the chord", `SELECTION.md` §3, Ref p.834): a double-click writes a note only on an empty place of a staff or a rest;
-    on a printed notehead it chooses the whole chord there, never rewriting the note in the value now chosen.
-20. **⌘⇧A chooses more** (built; Sibelius's Select More, `SELECTION.md` §4.2, Ref p.206): one note of a chord chosen
-    widens to the whole chord; a note, a chord or a part of a bar widens to the whole bars it touches, on its staff.
-    Listed in Shortcuts.
-21. **A special barline opens its section** (built; Sibelius's barline chosen on the score, `EDITING_BY_OBJECT.md`
-    §4.9): a start repeat, an end repeat, a double or a final barline is a target 20 wide over the system's staves,
-    named "Final barline, bar 8", and a click or tap opens Barlines and repeats at that bar, where Single barline puts
-    it back, as the bar marks do (item 13).
-22. **A chosen slur flipped with ⇧X** (built; Sibelius's X on a slur, `EDITING_BY_OBJECT.md` §1.9): with a slur chosen
-    on the score, ⇧X (X alone is the piano's) turns it to the other side of the notes, above or below, read from its
-    drawn arc; the side is kept with the music (MusicXML's `placement`), kept when an end is dragged, and a new slur
-    takes Verovio's own side. One Undo step. Listed in Shortcuts.
-23. **A chosen mark copied with R and ⌥-click** (built; Sibelius's Repeat and ⌥-click copy on any object,
-    `EDITING_BY_OBJECT.md` §0 U-R and U-COPY): with a dynamic, articulation, ornament, text or other mark of one note
-    chosen, ⇧R copies it to the next note of its staff and ⌥-click to the note nearest the click on that staff; the
-    copy is chosen, so R again carries it on, and the note's own marks are kept. One Undo step each.
-24. **⌘⌥← ⌘⌥→ swap a note or chord with its neighbour** (built; Sibelius's swap with the previous or next note or
-    rest, Ref p.833, `DRAG_INTERACTIONS.md` §1): the note or chord at the caret trades places with the one before or
-    after it on its staff and voice, a rest counting as one (cut at the barline); each keeps its length, marks and
-    words, the caret going with the chosen one, so pressing on walks it along. One Undo step. Listed in Shortcuts.
-25. **Several marks chosen at once** (built; Sibelius's multiple selection, `SELECTION.md` §1 and §3, and Select More on
-    a text or line, §4.2): ⌘-click (Ctrl on Windows) on a mark adds it to the chosen marks or takes it out, all in the
-    selection's colour; ⌘⇧A with a mark chosen chooses every mark of its kind on its staff (every pedal mark for the
-    pedal); Delete removes them all in one Undo step. Any other act goes back to the one mark first chosen, and the
-    ends' knobs show only while one line is chosen. Listed in Shortcuts.
-26. **A repeat ending's end dragged** (built; Sibelius's 1st- and 2nd-time bars lengthened by dragging the end,
-    `EDITING_BY_OBJECT.md` §2.5): the right end of a printed 1st to 4th ending is a grip 20 wide, the ↔ cursor, "Drag
-    to lengthen or shorten the ending"; dragged past 8, the ending covers the bars up to the barline nearest the
-    pointer on its line, never fewer than its first bar and never over a bar that carries another ending. One Undo
-    step. A click on the ending still opens Barlines and repeats.
-27. **⇧X flips a note's stem** (Sibelius's X on a note, `DRAG_INTERACTIONS.md` §3 N7: "Use X to flip"): with notes chosen,
-    or the note at the caret, ⇧X turns each chord's stem to the side opposite the one drawn (voice 2 down, voice 1 up
-    beside it, else by the clef's middle line); pressed again, the stem goes back to its own side. A note under a beam
-    turns the whole beam, judged by all its notes, from any of them (Sibelius: "flip one note … the beam", Ref p.461),
-    and the engraving gives a beam the side set on its first note that has one. The side is kept with the music, saved
-    and written to MusicXML as `<stem>`; a chosen slur is flipped by the same key (item 22). One Undo step.
-28. **⇧X flips a chosen articulation** (Sibelius's X on articulations, Ref p.479): with a staccato, staccatissimo,
-    accent, tenuto, portato or marcato chosen on the score, ⇧X moves the note's articulations to the other side of the
-    note, read from where they are drawn; kept with the music (MEI `place`, MusicXML `placement`) and gone with the last
-    articulation. One Undo step. Fermata, breath mark and caesura keep their own place.
-29. **⇧X flips a chosen tie** (Sibelius's X on a tie, Ref p.491): with a tie chosen on the score (item 16), ⇧X turns
-    its arc to the other side, read from its drawn arc; every tie of that held note follows, and the side is kept with
-    the music (MEI `curvedir`, MusicXML `orientation`). One Undo step.
-30. **The chord and lyrics fields walk along with Space** (Sibelius: chord symbols Space to the next beat, Tab to the
-    next bar; lyrics Space and ⇧Space to the next and previous note, `DRAG_INTERACTIONS.md` §1 and §5 T8; Dorico's
-    chord popover the same): in the chord field Space writes the chord and goes to the next beat, ⇧Space the beat
-    before, Tab the next bar's first beat, ⇧Tab the bar before; in the lyrics field ⇧Space goes back a note as Space
-    goes on.
-31. **Flip in the palette** (Flat keeps flip in its slur and tie tools, `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.4 "flip tie;
-    slur placement Auto / Above / Below"): Articulations carries Flip after Slur, the up-and-down glyph, named "Flip"
-    with ⇧X in its tooltip; it does what ⇧X does (items 22 and 27–29), so the phone, with no keyboard, turns a stem,
-    slur, tie or articulation too. Greyed, "Choose a note, slur, tie or articulation.", when nothing chosen can flip.
-    Drawn on the Editor boards (canvas v987).
-32. **A courtesy accidental** (Flat's ⌥= "toggle courtesy", `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.3–3.4; Sibelius's
-    parentheses on one accidental, `NOTE_ANATOMY_EDITING.md` §7): with notes chosen, or the note just written, ⌥= or
-    the Courtesy accidental key in Pitch (after Enharmonic spelling, which moves there beside the double sharp and flat,
-    as the board draws them) prints each note's accidental in brackets even where the key or the bar already gives it,
-    (♮) on a B in G major; pressed again, the brackets go. Kept with the note (`?` after its pitch in the saved
-    music), written to MusicXML as `<accidental parentheses="yes">` and read back from it. One Undo step. Listed in
-    Shortcuts.
-33. **The keys reach a note's marks** (Sibelius: ⌥↑ ⌥↓ "next higher or lower note within the chord, then … the
-    nearest articulation"; ⌘⌥↑ ⌘⌥↓ "the staff above or below", `SELECTION.md` §4.1, Ref p.205): ⌥↑ walks the chord at
-    the caret up its notes and, past the top one, on through the marks printed at that note, the articulations first,
-    then the ornament, arpeggio, glissando, slur, hairpin, octave line, dynamic, expression, tempo change, swing,
-    Roman numeral, text and pedal; ⌥↓ walks back, the first mark returning to the top note. A mark reached so is chosen
-    as a click chooses it (Delete, ⌥← ⌥→, R). ⌘⌥↑ and ⌘⌥↓ take the caret to the staff above or below, as ⌥ alone did
-    past the chord's end. Listed in Shortcuts as two rows.
-34. **A chord symbol respelled** (Sibelius's Respell Chord Text, "cycles spellings", `EDITING_BY_OBJECT.md` §4.3):
-    with the caret on a chord symbol, ⇧J or the Enharmonic spelling key in Pitch respells its root as a note's
-    spelling is turned (C♯7 to D♭7, C to B♯, back again), an altered bass with it (D♭/A♭ to C♯/G♯); the key is on
-    there as with a note chosen. One Undo step.
-35. **The caret's chord named** (Sibelius's status bar, "harmony of the selected notes, shown as a chord symbol",
-    `SELECTION.md` §9): the caret's spoken line ends with the chord its notes make, read by the Chord finder's naming,
-    "Right hand · Bar 2, beat 2 · G3 B3 D4 F4 quarter · G7"; one note of the chord chosen, or fewer than three tones,
-    names none.
-36. **A slur, hairpin or octave line grows as notes are written** (Sibelius: "S starts a slur. It auto-extends with
-    each new note until you enter a rest or press ⇧S", `NOTE_INPUT.md` §16, Ref p.304; H and L the same; Dorico's
-    Start Slur and Stop Slur, `SHORTCUTS_BY_MODE.md`): with the caret after the note just written and nothing after it
-    in its bar, ⇧S (or the crescendo, diminuendo or octave line's key) starts the line on that note and its key stays
-    on; each note written after it on that staff carries the line on to it, in the note's own Undo step; the same key
-    again, a rest, Esc, a click elsewhere or another staff ends it. Where notes follow the caret the key draws the line
-    over them as before.
-37. **A mark dragged onto another staff moves there** (Sibelius: "Dragging it far enough to touch another staff
-    re-attaches it", `DRAG_INTERACTIONS.md` D0.6; ⌥-click copy across staves, `EDITING_BY_OBJECT.md` §0 U-COPY): a
-    mark that moves along its staff (item 3) dragged up or down until it is nearer another staff of its line than its
-    own goes to that staff's note nearest the pointer, a melody's dynamic onto the right hand, say; the caret and the
-    chosen mark go with it. ⌥-click with a mark chosen copies it to the clicked staff's nearest note the same way. The
-    pedal keeps to the piano. One Undo step for the drag.
-38. **A bar repeat or multi-bar rest opens its section** (Sibelius's repeat bar and multirest chosen on the score,
-    `EDITING_BY_OBJECT.md` §1.19 and §4.14): a printed one- or two-bar repeat sign and a multi-bar rest carry an id
-    on each staff (`bm-<bar>-barRepeat-<staff>`, `bm-<bar>-multiRest-<staff>`) and a target over their ink with 6
-    around it, named "Bar repeat, bar 18" and "Multi-bar rest, bar 18"; a click or tap takes the caret there and
-    opens Bars, where the same key, on, takes it off, as the other bar marks (item 13).
-39. **⌥⇧↑ ⌥⇧↓ step to the other voice** (Sibelius: "Highest or lowest note in the next used voice on the same
-    staff", `SELECTION.md` §4.1, Ref p.205): on a hand's staff that has a second voice, ⌥⇧↓ takes the caret into
-    voice 2 and ⌥⇧↑ back to voice 1, at the note sounding at the caret or the nearest before it, choosing the note of
-    a chord nearest the other voice (voice 2's top, voice 1's bottom); what is written next goes into that voice, as
-    ⇧V sets it, and the spoken line names it ("Left hand · Voice 2 · Bar 1, beat 1 …"). Listed in Shortcuts.
+- R74, Audio in Playback options; Song the song's page; Version history
+- Audio with click (2026-12-09)
+- Repeats after D.C. and D.S. (2026-12-09)
+- Replay and half speed in the Player (low) (built 2026-12-09)
+- Half mute (low) (built 2026-12-09)
+- Low-CPU playback (built 2026-12-10)
+- Replay in the editor (built 2026-12-10)
+- Test sound (built 2026-12-10)
+- Scrub (built 2026-12-10)
+- Gap after final barlines (built 2026-12-10)
+- All notes off (built 2026-12-10)
+- Live tempo's options (built 2026-12-10)
+- Live tempo's graph (built 2026-12-10)
+- Live tempo (built 2026-12-10)
+- Pan per part (built 2026-12-10)
+- Play on pass (built 2026-12-09)
+- Playback as Sibelius plays it (medium) (built 2026-12-09)
 
-## F8 · Voice 2 on a staff, and F9 · Cross-staff notes
+## Text, marks and drags on the score (`score-editor/text-and-drags.md`)
 
-### Source
+- R74, MIDI complete in its popover; Practice | Edit tabs; the accompaniment in Notation alone; View in the editor
+- R74, MIDI's popover and the redirections
+- R74, the editor's bar as Flat's, Credits a page
+- A note dragged sideways moves in time (2026-12-10)
+- The score scrolls at its edge while dragging (built 2026-12-10)
+- Haptic ticks on touch, as Flat's (built 2026-12-10)
+- Increase and Decrease dynamic intensity, as Dorico's (built 2026-12-10)
+- A line's end dragged (2026-12-10)
+- A mark ⌥-dragged is copied (2026-12-10)
+- A note dragged onto the other hand's staff (2026-12-10)
+- A tuplet's number dragged across its notes (2026-12-10)
+- A slur's arch dragged (2026-12-10)
+- A tie dragged across its notes (2026-12-10)
+- A beam dragged across its notes (2026-12-10)
+- A stem's length dragged (2026-12-10)
+- A rest dragged up or down (2026-12-10)
+- A palette tile dragged onto a note (2026-12-10)
+- A section's words, and its menu on release (2026-12-10)
+- Typed popovers open on the value (2026-12-09)
+- Articulations dragged freely (2026-12-09)
+- The title and the credits dragged up or down (2026-12-10)
+- A slur and a pedal mark dragged freely (2026-12-09)
+- The palette's Tempo section and tempo words (2026-12-09)
+- Bar marks dragged freely (2026-12-09)
+- F15. One word for a bar (medium, labels) (built, e5587c708)
+- F17. Dynamics named as the musician names them (low-medium, labels) (built, e5587c708)
+- The section and tempo label dragged freely (built 2026-12-09)
+- Marks dragged freely (built 2026-12-09)
+- The title and credits typed in place (built 2026-12-09)
+- Reset positions (built 2026-12-10)
+- Boxed text (built 2026-12-10)
+- Text after the music (built 2026-12-10)
+- Move up, Move down and Reset position (built 2026-12-09)
+- Type a dynamic, the dynamics popover (small) (built 2026-12-09)
+- Printed bar numbers wherever a bar is named (built 2026-12-11)
+- A dynamic's words inside its mark (built 2026-12-11)
 
-- Research F8 and F9 (`.claude/skills/owner-way/references/feedback-log.md`, Score editor, loop round 61): Flat's V and ⇧V, Dorico's ⇧V Create Voice; Dorico's cross-staff,
-  "piano music needs it constantly" (`PIANO_TRAINER_VS_DORICO.md` §5 M1, M2).
-- Loop round 61 (2026-11-17): the research's last two editor items.
+## Layout and engraving (`score-editor/layout.md`)
 
-### Will build
+- R74, ☰ and the settings pages as Flat's
+- R74, the editor as Flat's: a toolbar, panes that resize, Page and Panorama only
+- R74, one song page, the Player; its version and mode in one control
+- R74, one engraving for every score
+- F1. One hide-vs-disable rule for every key (high) (built, e5587c708)
+- Layout live (built 2026-12-10)
+- Dorico's note spacing, slurs and ties (built 2026-12-10)
+- Layout's values as real fields (2026-12-10)
+- Swap staves (built 2026-12-10)
+- Remove system breaks (built 2026-12-10)
+- Shape notes (built 2026-12-10)
+- Note names: C D E · Do Re Mi · C D H (built 2026-12-09)
+- Note colours (built 2026-12-09)
+- Accidentals in Layout (built 2026-12-09)
+- Tuplets in Layout (built 2026-12-09)
+- Hide (built 2026-12-09)
+- Page sizes (medium) (built 2026-12-09)
 
-#### F8, Voice 2
+## The toolbar, keys and menus (`score-editor/toolbar-and-keys.md`)
 
-1. **Model.** `DraftNote.voice?: 2` (absent is voice 1). `PerformanceNote.voice?: 2`, carried by `arrangeDraft`.
-   The song's saved music keeps it (bump the store's version, no migration: CLAUDE.md "Saved stores read one
-   version").
-2. **Engraving.** `separateVoices` takes the written voice where a note has one: voice 2's chords go to the
-   second voice, stems down; notes with none are placed as today. A voice-2 gap is the invisible rest the type
-   already has (`types.ts:146`).
-3. **Writing.** Editor state `voice: 1 | 2`. With voice 2 on, a note written at the caret replaces only voice 2's
-   notes it overlaps, never voice 1's. Delete in voice 2 removes voice-2 notes alone.
-4. **Control.** In Note's Input mode group, after Chord: "Voice 2", a toggle key (pressed while on), ⇧V (V alone
-   is the piano's). Its tooltip "Voice 2 · ⇧V". Greyed with "Choose a note on a staff" in the chord row (F1's
-   rule).
-5. **Words.** The strip's line: "Bar 4 · beat 1 · Lower staff · voice 2". en and ru (`голос 2`).
-6. **Canvas first.** The Voice 2 key in the Editor boards' Input mode group, drawn as the app's pictures (Replace,
-   Insert, Chord, Voice 2), and a "Voice 2 on" state whose strip says "· voice 2": canvas v372–v373.
-7. **Built (2026-11-17).** On the piano's two staves only (a single staff is one line, ADR 0097): greyed there.
-   Saved as `v2:` tokens in the hands; MusicXML's other voices read as voice 2. Checked in the browser: a half
-   note written in voice 2 under bar 1's rest and chords, stem down, voice 1 kept.
+- R74, two modes, one menu, versions in the sidebar, one transport
+- R74, the song's acts in the name's menu
+- The editor's ··· is Flat's ≡ menu
+- The toolbar as Flat's essentials and actions, with a Lasso (2026-12-10)
+- Duplicate in the song's menu, / for Search (2026-12-09)
+- The score's menu by key (2026-12-09)
+- The palette's sections by key (2026-12-09)
+- Score editor: what the Flat and Dorico research asks of it
+- F3. Space plays from the caret, as in the Player (high) (built, be47399cb)
+- Open from research
+- The number pad (low) (built 2026-12-09)
+- Right-click menus (built 2026-12-09)
+- Search runs every shortcut (built 2026-12-10)
+- Insert's three scopes (built 2026-12-11)
+- A selection over several staves (built 2026-12-11)
 
-#### F9, Cross-staff
+## The palette (`score-editor/palette.md`)
 
-1. **Model.** `DraftNote.cross?: true`: drawn on the other piano staff, still its hand's (heard, fingered and
-   scored as written). `BarNote.crossing` is the finger crossing (a thumb passing under), not this: a new `cross`
-   goes through `HandNote`, `PerformanceNote`, `TimedNote`, `BarNote` and `WrittenNote` to MEI's `@staff`.
-2. **Keys.** ⌘⇧↑ "Cross to upper staff", ⌘⇧↓ "Cross to lower staff" on the notes chosen of the piano's two
-   staves; ⌘⇧ with the arrows no longer repeats the octave move.
-3. **Palette.** Two keys in Pitch after the octave pair, greyed off the piano's staves with "Available on the
-   piano staves only. Select a note on the upper or lower staff." (the Fingering field's `reason.hand`).
-4. **Canvas first,** as F8: two keys after Pitch's octave lines on the four editor boards and a "Crossed to the
-   lower staff" state (canvas v374).
-5. **Built (2026-11-17).** Saved as `C4*`. Checked in the browser: bar 2's left-hand note, ⌘⇧↑, engraved on the
-   upper staff with its stem from the lower; ⌘⇧↓ brings it back.
+- The palette's names on or off (2026-12-09)
+- The board's palette level with the app (2026-12-10)
+- Dorico's two zones in the app, on a laptop (2026-12-10)
+- Comments: Dorico's comments, conductor and function symbols (built 2026-12-10)
 
-## Score editor: what the Flat and Dorico research asks of it
+## Notation (`score-editor/notation.md`)
 
-The findings built with no ruling in the feedback log, from r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`); the
-others are the log's "Loop round 61" rulings (Score editor).
-
-**Source.** `piano-data/research/flat/*.md` (Flat 26.11.0, read from its bundle), `piano-data/research/dorico/**`
-(Dorico 6.2.31), `piano-data/research/_shared/app-ready-data/`. Held against the editor as built
-(`src/pages/score-editor`, `src/widgets/score-sheet`, `src/widgets/mode-switch`, `src/features/score-editor`,
-`src/features/edit-piece`, labels from `src/shared/i18n/locales/en/editor.ts`) and the standing rulings
-(`.claude/skills/owner-way/references/feedback-log.md`: Score editor, Pickers and tempo, Player and editor together,
-Sheet, selection and playhead).
-
-**Scope.** Only what a piano learner's notation editor needs. Ranked by impact. Each item: the research, the editor
-today, the change. "Flat" = Flat's desktop editor; "Dorico" = Dorico's Write mode.
-
-### 1. Findings that apply
-
-#### F1. One hide-vs-disable rule for every key (high) (built, e5587c708)
-
-- **Research.** Flat hides a tool only when it can never apply in this context (rights, instrument type, toolset) and
-  _disables_ one that could apply but not at this cursor, with `aria-disabled` so it stays focusable and its tooltip
-  reads "`<Title>: <reason>`" (`flat/FLAT_UI_SHELL_AND_MOTION.md` §2, §2.2; Takeaway 4). Dorico's panels keep every
-  item in place and disable what cannot run (`dorico/ui-flow/UX_PATTERNS.md` P15, P22). The owner ruled the same
-  (feedback log, Score editor, loop round 31: "the tools stay in place, greyed, as Flat's … 'Choose a note' their
-  tooltip").
-- **Change.**
-  - Hide only what can never act in this place: the chord row's categories (`categoryOpen`, already so), Add note in
-    the chord row, a tuplet the meter writes plainly (e.g. a duplet in 2/4). Everything else stays in its cell.
-  - Disable the rest with `aria-disabled="true"` on `ToolKey`, never the native `disabled`, so the tooltip still opens
-    and the key stays in the roving focus; a click does nothing.
-  - Tooltip: "`<name>: <reason>`", e.g. "Tie: No note of the same pitch follows.", "Dotted: This value can't be
-    dotted in 3/8.", "Staccato: Select one or more notes first.". The reasons live in `editor.reason.*`; delete the
-    duplicate `palette.chooseNote` ("Select a note to use these tools.") and use `reason.chooseNote` ("Select one or
-    more notes first.", the fields' already, `fields.ts:60`) everywhere. New `reason` keys: `noTie` "No note of the same pitch follows.", `noDot` "This
-    value can't take a dot here.", `noTuplet` "This value is too short for this tuplet.", `noLine` "Select the notes
-    to draw it over.", in `en` and `ru`.
-  - The category-level `fieldset disabled` goes; each key carries its own reason.
-
-#### F2. One disabled look (high, part of F1) (built, e5587c708)
-
-- **Research.** Flat's editor tools grey by colour token, not opacity: icon `--icon-general-secondary-disabled`,
-  `cursor: not-allowed`, hover suppressed; opacity (.4/.5) only on cards and sliders
-  (`FLAT_UI_SHELL_AND_MOTION.md` §2.3).
-- **Change.** One rule in `ToolKey` and `SignTile`: `aria-disabled:text-muted-foreground/40
-aria-disabled:cursor-not-allowed aria-disabled:hover:bg-transparent`; no opacity on the cell, so the ruled table's
-  hairlines stay full strength.
-
-#### F3. Space plays from the caret, as in the Player (high) (built, be47399cb)
-
-- **Research.** Flat: Space play/stop, Shift+Space resume where stopped (`FLAT_PLAYER_AND_PIANO.md` §1.1;
-  `FLAT_SETTINGS_TOOLS_FLOWS.md` §3.3 `togglePlayStopResume`). Dorico: Space start/stop, P play from selection
-  (`SHORTCUTS_BY_MODE.md`, Global).
-- **Change.** In the editor Space = "Play from here" / "Stop" (`togglePlay`), listed in the shortcuts sheet as "Play
-  from here, or stop", shown in the button's tooltip ("Play from here (Space)"). `EditorKeyboard` passes
-  `spacePedal={false}`; while a take records Space still stops it (`STOPS_A_TAKE`, unchanged).
-
-#### F4. Shortcuts in every tooltip of the bar and strip (high) (built, be47399cb)
-
-- **Research.** Flat's play tooltip names its keys ("Play or stop ({{playShortcut}})…", `FLAT_PLAYER_AND_PIANO.md`
-  §1.1); the owner: "Shortcuts in every tooltip" (Score editor, "Notation we have").
-- **Change.** Through `useKeyTip`: "Undo (⌘Z)", "Redo (⇧⌘Z)", "Delete (⌫)", "Play from here (Space)", "Diatonic step
-  up (↑)", "Semitone up (⇧↑)", "Octave up (⌘↑)" and their downs; Ctrl on Windows and Linux, as `modifierCaps` prints.
-
-#### F15. One word for a bar (medium, labels) (built, e5587c708)
-
-- **Research.** Dorico writes "bar" throughout (Insert Bars, bar numbers, "Move Caret Left by Bar",
-  `SHORTCUTS_BY_MODE.md`; `PALETTES.md` barsbarlinespanel). The app already says "bar" everywhere the learner reads a
-  place ("Bar 4 · beat 1", "Add bar after", "Delete bars", "Write from bar 3").
-- **Change.** `palette.category.measures` "Bars"; `layout.groups.measures` "Bars"; "Bar numbers"; "Bars per system";
-  "Fewer bars per system" / "More bars per system"; "Every bar". `ru` already says такт.
-
-#### F17. Dynamics named as the musician names them (low-medium, labels) (built, e5587c708)
-
-- **Research.** Flat: sfz "Sforzando", sf "Sforzando (sf)", sffz "Sforzando-fortissimo", rfz "Rinforzando", rf
-  "Rinforzando (rf)", fp "Fortepiano", pf "Pianoforte" (`FLAT_SETTINGS_TOOLS_FLOWS.md` §3.1 dynamics).
-- **Change.** As Flat, the commoner terms: sfz "Sforzando", sf "Sforzando (sf)", sffz "Sforzando-fortissimo", rfz
-  "Rinforzando", rf "Rinforzando (rf)", fp "Fortepiano", pf "Pianoforte".
-
-## Today
-
-Phone: ✕ and Done both, then a filled piano circle, a filled honey Play, Undo, Redo and the gear, all in one row with
-two filled circles; the score; a palette with durations over a row of icon-only category tabs; the piano.
-Files: `src/pages/score-editor`, `src/widgets/score-sheet`, `src/features/score-editor`.
-
-## Will build (drawn, canvas [The ideal Songs](https://claude.ai/artifact/Ana84hFnmzQCBFuvNZRmXB), row 3)
-
-1. **Bar**: Done (the one way out), then at the right Undo, Redo, a hairline, **Piano keys** (a toggle that fills),
-   **Play** (the only coloured button; becomes Stop), **···** = Score settings: Instruments and staves, Page layout,
-   Playback sound, MIDI keyboard. No ✕.
-2. **The score**: the title and credits as printed (tap = Title and credits), "Verse · ♩ = 80", the systems with chord
-   symbols and bar numbers; the selected note boxed in blue.
-3. **Palette, phone**: a white sheet with a grip. Folded: one scrollable row of the current category's tools over a
-   segmented row of **named** categories: Notes · Accidentals · Articulation · Dynamics · Bar · Text. The grip opens
-   every section in one scroll (Flat's way), the score shrinking above it.
-   - Notes: rest, whole to 32nd, dot, tie, triplet. Accidentals: double flat to double sharp. Articulation: staccato,
-     accent, tenuto, marcato, fermata, slur, arpeggio. Dynamics: ppp to fff, crescendo, diminuendo. Bar: time
-     signature tile (3/4), key signature, clef, start and end repeat, double barline, add a bar, tempo. Text: chord
-     symbol, lyrics, text, Roman numeral, rehearsal mark.
-4. **Piano** under the palette when on, C4 marked, the entered note's key lit.
-5. **Laptop**: the page in the middle on white; the palette docked at the right, every section in one scroll; the piano
-   from the bar under both.
-
-## Canvas 123 (2026-11-11): the editor is the Player in Edit
-
-Owner: "all pages except the chord finder and song player should be refactored … the must time you need to spend on
-the editor and songs and practice pages"; CLAUDE.md: "the Player's score in Edit mode, sharing its bar and transport".
-
-- **Bar:** the Player's glass bar: ✕, a **Play · Edit** switch in the middle, Undo, Redo and ··· (Score settings) at the
-  right. Done goes: the switch to Play is the way back to listening, ✕ the way out. This replaces R39-3's "Done, no ✕".
-- **Selection strip** heads the palette: "C5 · half note" over "Bar 4 · beat 1 · “sweet”", then Delete, Piano keys and
-  the one honey button, Play from here.
-- **Palette:** seven named categories (Notes, Accidentals, Articulations, Dynamics, Lines, Bar, Text); notes, rests, tie,
-  slur and grace drawn as engraved icons, not font glyphs; 48 tiles, each with its name and shortcut as a tip. Folded on
-  a phone to one row under the categories; the grabber (44 high) opens every section in one scroll.
-- **Keys** under the palette on a phone (112 high), under the score on a laptop, the selected note lit.
-- **Laptop:** no sidebar; the page in the middle, the palette docked at the right (380), every section in one scroll.
-- **··· Score settings:** Instruments and staves, Page layout, Playback sound, MIDI keyboard; Export, Print. Title, key,
-  time and tempo are edited on the score.
-
-## References (2026-11-08)
-
-The reference apps each page was refactored to, in the calm language (owner: "refactor them properly and look at
-the example apps and websites"):
-
-- Score editor: Flat (named category tabs over their tools), Sibelius for iPhone (Back, Play, Undo in one bar).
-- The palette's look, Flat's value for value: `palette-flat-look.md`.
-
-## Open from research
-
-From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 "Data to import":
-
-### 2. Data to import
-
-| File (`piano-data/research/_shared/app-ready-data/`) | Use                                                                                                                             | Target in our code                                                                                                                                                                       |
-| ---------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| `engraving-defaults-verovio.json`                    | Dorico 6's 21 line thicknesses in staff spaces, as Verovio's `engravingDefaults`; spacing `spacingStaff 12`, `spacingSystem 20` | `src/shared/ui/score/verovio/toolkit.ts` (the screen options at l.105-121 set `spacingSystem: 4`, Dorico's 10 spaces is 20); check every field against the installed Verovio types first |
-| `tempo-words.json`                                   | Each word's own BPM (Adagio 66, Andante 80, Moderato 108, Allegro 140, Presto 172…) where a word is chosen on the dial          | `src/shared/lib/music/tempo-words.ts`: a `bpm` per `TempoTerm`, used when the tempo ruler lands on a word (today the range's `from`)                                                     |
-| `clefs.json`, `octave-lines.json`                    | Names and octave transpositions to check ours (17 clefs, 4 octave lines)                                                        | `editor.clef.*`, `lines.*`; nothing to add for a pianist (22ma/22mb, Loco left out)                                                                                                      |
-| `ornaments.json`                                     | `realisation` steps (Mordent `0,1`, Turn `1,0,-1`, Inverted turn `-1,0,1`)                                                      | a check of `src/shared/lib/schedule/marks.ts`'s ornament playback                                                                                                                        |
-
-## Decided against
-
-From r61 `research-editor.md` (removed; `git show f7e9ef0b9:.scratch/r61/plan/research-editor.md`), §2 and §3:
-
-Not for the editor now: `instruments-en-ru.json` (the editor adds only the piano and voices), `swing-feels.json`
-(ours: Swing eighths, Swing sixteenths, Straight), `page-sizes.json` (Layout has A4 · A3 · Letter; more sizes are
-a printing feature), `accidentals.json`, `notehead-sets.json`, `line-styles.json`, `playing-techniques.json`.
-
-### 3. Rejected
-
-| Research item                                                                                                    | Why not                                                                | The ruling                                                                                                                                                          |
-| ---------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| A–G type the pitch; ⇧A–G add a chord tone; single-letter commands S, T, P, J, L, Q (Flat §3.2; Dorico P9)        | Letters play the piano                                                 | `CLAUDE.md`: "A letter alone is the piano's."                                                                                                                       |
-| Notes A–G only while a note-input caret is on (Dorico's context model, `PIANO_TRAINER_VS_DORICO.md` R2)          | Same                                                                   | as above                                                                                                                                                            |
-| Hide every key that cannot act (ADR 0114's R32-B, MuseScore)                                                     | Overruled                                                              | Score editor, loop round 31: "the tools stay in place, greyed, as Flat's … replaces R32-B's 'only the tools that act on what is chosen are drawn'"                  |
-| A separate Tempo category between Dynamics and Measure (Flat's current `tempo` preset, §1.4)                     | The owner placed it                                                    | Score editor, 2026-11-05: "Time signature as Flat's tiles with Customize; Key signature and Clef bare tables; Tempo in Measure."                                    |
-| Time signature, key or clef also set in the gear or a New-song-style dialog (Flat's Fine-tune, Dorico's dialogs) | One home                                                               | Score editor, 2026-11-05: "we can at the same time edit the time signature from the settings and from the palette which is strange … set in the palette's category" |
-| Workflow modes: ⌘1–7 switch the category, digits 1–9 become its tools (Flat §3.2)                                | Digits are the note values; ⌘1–9 are the browser's tabs                | owner: "Tools that only repeat a tap on the sheet go" (Score editor, Palette)                                                                                       |
-| Hand separation, a part per hand, Dorico's players and layouts (M9)                                              | Not in the editor                                                      | Score editor: "No hand separation, pattern adding or verse adding inside it."                                                                                       |
-| A staff selector or Dorico's Setup mode                                                                          | Not in the editor                                                      | Score editor: "No staff selector."                                                                                                                                  |
-| A folded toolbar at the laptop's foot, Dorico's lower zone                                                       | Owner refused                                                          | Score editor: "a docked side panel and a note-entry toolbar, never a folded bar at the foot ('annoying and not movable')"                                           |
-| A fog or fade at the end of the category strip                                                                   | Owner refused                                                          | Score editor: "No fog at a strip's end."                                                                                                                            |
-| A right-click menu on the score (Sibelius's Item and Create menus, `CONTEXT_MENUS_AND_INSPECTOR.md` §1–2)        | Its acts are the toolbar's and the keys'                               | ui-and-mockups: "One way to each action. Adding a direct way removes the old one."                                                                                  |
-| Dorico's popovers (⇧C, ⇧K, ⇧T… type a code)                                                                      | Shift+letters are taken (F, J, P, S, T); the palette is the one way in | "Palette: … Tools that only repeat a tap on the sheet go"; "One control each" (Pickers and tempo)                                                                   |
-| Circle of fifths as the key picker, or in Transpose                                                              | Owner refused                                                          | Pickers and tempo: "No circle of fifths as a picker."; Player and editor together: "No circle of fifths."                                                           |
-| A second chosen-note colour (Dorico's orange `#ff8000`)                                                          | Sky is the selection                                                   | Player and editor together, loop round 32: the key down and chosen keys `#85B8DC`, "the score's selection colour"                                                   |
-| Selection as a column over the staff                                                                             | Owner refused                                                          | Sheet, selection and playhead, loop round 58: "wraps the note's head and stem alone"                                                                                |
-| Flat's Live MIDI Arm panel and Place-your-recording step as separate screens                                     | The takes flow is drawn and ruled                                      | Score editor: "Review your recording ported to its board"; "The takes are drawn (canvas 194)"                                                                       |
-| Quantize subdivisions in two rows (3 + 2)                                                                        | Owner ruled one row                                                    | Score editor: "Quantize as one row of five (1/4 1/8 1/16 1/4t 1/8t, never 3 + 2)"                                                                                   |
+- Instruments wear the piano
+- Each layer board opens its layer
+- R74, the mode kept across the views
+- R74, rows in cards
+- R74, versions and the accompaniment in the editor
+- R74, the version and Edit two controls
+- The editor's draft of a built-in song (canvas 135, ADR 0116, from "n
+- Source — Everything printed is edited where it prints (2026-12-04)
+- Today (the audit of 2026-12-04) — Everything printed is edited where it prints (2026-12-04)
+- Will build, one commit each — Everything printed is edited where it prints (2026-12-04)
+- Source — F8 · Voices on a staff, and F9 · Cross-staff notes
+- Ties and slurs drawn from a ring handle (2026-12-10, redrawn)
+- A tuplet made from a chosen note (2026-12-10)
+- Hairpins from a dynamic's handle (2026-12-10, redrawn)
+- Beams drawn stem to stem (2026-12-10)
+- Ties into each ending (2026-12-09)
+- Stem up and Stem down (2026-12-09)
+- F9, Cross-staff
+- F2. One disabled look (high, part of F1) (built, e5587c708)
+- Today
+- Will build (drawn, canvas [The ideal Songs](https://claude.ai/artifact/Ana84hFnmzQCBFuvNZRmXB), row 3)
+- Transform scale (built 2026-12-11)
+- Map pitches (built 2026-12-11)
+- A dynamic's own words (built 2026-12-11)
+- Linked dynamics (built 2026-12-11)
+- The 128th note (built 2026-12-11)
+- The centred beam (built 2026-12-11)
+- Partial beam direction (built 2026-12-11)
+- Stress and unstress drawn (built 2026-12-11)
+- The turn with slash and Haydn's ornament (built 2026-12-11)
+- Split pedal line (built 2026-12-11)
+- Canvas 123 (2026-11-11): the editor is the Player in Edit
+- References (2026-11-08)
+- 2. Data to import — Open from research
+- Join beams and No beam (medium) (built 2026-12-09)
+- Regroup rhythms (medium) (built 2026-12-09)
+- A recording written as Sibelius's Flexi-time writes it (medium) (built 2026-12-09)
+- Halve and Double durations (low) (built 2026-12-09)
+- Notes out of range (medium) (built 2026-12-09)
+- Articulations from Sibelius's keypad (medium) (built 2026-12-09)
+- Four-stroke tremolos and Remove articulations (small) (built 2026-12-09)
+- Four-bar repeat (medium) (built 2026-12-09)
+- Breve and triple dot (small) (built 2026-12-09)
+- Type a tempo, a key, a time signature (built 2026-12-09)
+- Organ (built 2026-12-10)
+- Lines (built 2026-12-10)
+- Brackets (built 2026-12-10)
+- Triple flat and Triple sharp (built 2026-12-10)
+- 22ma, 22mb and Loco (built 2026-12-10)
+- Turkish and Persian accidentals (built 2026-12-10)
+- Quarter tones: Stein-Zimmermann or Arrows (built 2026-12-10)
+- Feathered beams (built 2026-12-10)
+- Five-stroke tremolos (built 2026-12-10)
+- Ossia (built 2026-12-10)
+- Extend and Shorten to next note (built 2026-12-10)
+- Paste into a voice (built 2026-12-10)
+- Scissors (built 2026-12-10)
+- Bar number (built 2026-12-10)
+- Auto beam (built 2026-12-10)
+- Nashville number (built 2026-12-10)
+- Suppress courtesy accidental (built 2026-12-10)
+- Remove accidentals (built 2026-12-10)
+- Remove selected range (built 2026-12-10)
+- Five caesuras (built 2026-12-10)
+- Paste half duration, Paste double duration, Swap with clipboard (built 2026-12-10)
+- Natural sharp and Natural flat (built 2026-12-10)
+- Force duration (built 2026-12-10)
+- Exchange voices (built 2026-12-10)
+- Bar length (built 2026-12-10)
+- Delete empty bars at end (built 2026-12-10)
+- Rhythmic slashes (built 2026-12-10)
+- Fill with slashes (built 2026-12-10)
+- Unroll repeats (built 2026-12-10)
+- Figured bass (built 2026-12-10)
+- Not counted (built 2026-12-10)
+- Split bar and Join bars (built 2026-12-10)
+- Movements (built 2026-12-10)
+- Beam groups (small) (built 2026-12-09)
+- Balance voices (small) (built 2026-12-09)
+- Espressivo and Rubato (built 2026-12-09)
+- Play repeats (small) (built 2026-12-09)
+- Ignore notes softer than (small) (built 2026-12-09)
+- Overdub, and the written toast (small) (built 2026-12-09)
+- Split hands automatically (small) (built 2026-12-09)
+- Detect staccato and Detect tenuto (small) (built 2026-12-09)
+- Start beam and Start secondary beam (small) (built 2026-12-09)
+- Fixed velocity while editing (small) (built 2026-12-09)
+- MIDI input: Suspend in the background, Filter out controllers (small) (built 2026-12-09)
+- Transposing score (medium) (built 2026-12-09)
+- Select filters: Top note and Bottom note (small) (built 2026-12-09)
+- MIDI import options (medium) (built 2026-12-09)
+- Laissez vibrer tie (small) (built 2026-12-09)
+- Detect grace notes (small) (built 2026-12-09)
+- MIDI Learn (medium) (built 2026-12-09)
+- Rotate (small) (built 2026-12-09), left and right (built 2026-12-10)
+- The rhythmic grid, as Dorico's (built 2026-12-10)
+- Trill line, as Dorico's (built 2026-12-10)
+- Bar numbers every 5 and 10 bars (small) (built 2026-12-09)
+- Fill gaps (small) (built 2026-12-09)
+- Buzz roll (small) (built 2026-12-09)
+- Cue size (small) (built 2026-12-09)
+- Quarter tones (medium) (built 2026-12-09)
+- Bracketed notehead (small) (built 2026-12-09)
+- Explode and Implode (medium) (built 2026-12-09)
+- Auditioning while editing (small) (built 2026-12-09)
+- Retrospective record (medium) (built 2026-12-09)
+- Short staff names after the first system (small) (built 2026-12-09)
+- Piano techniques (medium) (built 2026-12-09)
+- Noteheads (medium) (built 2026-12-09)
+- Swing feels (medium) (built 2026-12-09)
+- Retrograde and Invert (medium) (built 2026-12-09)
+- Rehearsal marks (medium) (built 2026-12-09)
+- Decided against
+- 3. Rejected — Decided against
+- Marks and flags across staves, decided once (built 2026-12-12)

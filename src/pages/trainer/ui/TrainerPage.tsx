@@ -2,7 +2,7 @@ import { useParams, useSearch } from '@tanstack/react-router'
 import { X } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { MidiButton } from '@/features/connect-midi'
+import { MidiButton } from '@/features/playback'
 import {
   CUSTOM,
   isTrainerId,
@@ -12,7 +12,7 @@ import {
 } from '@/features/trainer'
 import { useSetSearch } from '@/shared/lib'
 import { BackButton, InfoTip, RoundButton, ScreenHeader } from '@/shared/ui'
-import { TrainerSetup, useTrainerHow } from '@/widgets/trainer-setup'
+import { TrainerSetup, useTrainerHow } from '@/widgets/player-setup'
 import { useTrainerScreen } from '../model/use-trainer-screen'
 import { TrainerRecordLine } from './TrainerRecordLine'
 import { TrainerRunView } from './TrainerRunView'

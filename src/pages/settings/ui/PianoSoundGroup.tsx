@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { useOnline } from '@/shared/lib'
-import { ActionRow, ConfirmDialog, DangerRow, SettingsGroup } from '@/shared/ui'
+import { RowButton, ConfirmDialog, SettingsGroup } from '@/shared/ui'
 import type { PianoSoundControl } from '../model/use-piano-sound'
 
 const megabytes = (bytes: number, locale: string) =>
@@ -31,7 +31,12 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
         </div>
       ) : null}
       {sound.state === 'reading' ? (
-        <ActionRow title={t('pianoSound.download')} disabled onClick={() => undefined} />
+        <RowButton
+          tone="link"
+          title={t('pianoSound.download')}
+          disabled
+          onClick={() => undefined}
+        />
       ) : sound.state === 'known' ? (
         <>
           <div className="flex flex-col gap-2 p-4">
@@ -65,9 +70,10 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
           </div>
           {sound.kept >= sound.total ? null : (
             <>
-              <ActionRow
+              <RowButton
+                tone="link"
                 title={t('pianoSound.download')}
-                status={
+                value={
                   sound.downloading !== null
                     ? t('pianoSound.downloading', {
                         percent: Math.floor(sound.downloading * 100),
@@ -98,7 +104,7 @@ export function RemovePianoRow({ piano }: { piano: PianoSoundControl }) {
   if (piano.sound.state !== 'known' || piano.sound.kept === 0) return null
   return (
     <>
-      <DangerRow title={t('pianoSound.remove')} onClick={() => setRemoving(true)} />
+      <RowButton tone="danger" title={t('pianoSound.remove')} onClick={() => setRemoving(true)} />
       <ConfirmDialog
         open={removing}
         onOpenChange={setRemoving}

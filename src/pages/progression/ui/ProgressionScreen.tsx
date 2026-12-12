@@ -8,17 +8,17 @@ import {
   deleteProgression,
   PracticeFavouriteButton,
   restoreProgression,
-} from '@/features/manage-practice-library'
+} from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { BackButton, MoreMenu, RoundButton, RoundLink, sayUndo, ScreenHeader } from '@/shared/ui'
-import { PianoButton, SettingsGear } from '@/widgets/practice-pages'
+import { PianoButton, SettingsGear } from '@/widgets/collection'
 import {
   KeepProgressionSheet,
   ProgressionExplorer,
   type ProgressionsView,
-} from '@/widgets/progression-explorer'
+} from '@/widgets/explorer'
 import { ProgressionSettings } from './ProgressionSettings'
 
 type ShownProgression =

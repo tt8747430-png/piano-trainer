@@ -1,4 +1,4 @@
-import { chosenNotes } from '@/features/score-editor'
+import { chosenNotes } from '@/features/edit-score'
 import { useEditorState } from './editor-context'
 
 export const useNotesChosen = (): boolean =>

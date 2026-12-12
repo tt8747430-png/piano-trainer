@@ -6,13 +6,12 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { useMidiSummary } from '@/features/connect-midi'
-import { PianoSheet, useFoldKeys } from '@/features/live-keyboard'
-import { setChords, setScoreView } from '@/features/set-preference'
+import { useMidiSummary, PianoSheet, useFoldKeys } from '@/features/playback'
+import { setChords, setScoreView } from '@/features/preferences'
 import { CHORD_RANGES, useSetSearch } from '@/shared/lib'
 import { BackButton, RoundButton, ScreenHeader, KeysIcon } from '@/shared/ui'
-import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/chord-explorer'
-import { StepPanel } from '@/widgets/step-panel'
+import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/explorer'
+import { StepPanel } from '@/widgets/document'
 
 export function ChordsPage() {
   const { t } = useTranslation(['practice', 'player'])

@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { METRONOME_VOLUMES } from '@/entities/settings'
-import type { Metronome } from '@/features/metronome'
+import type { Metronome } from '@/features/playback'
 import {
   METRONOME_METERS,
   METRONOME_SOUNDS,

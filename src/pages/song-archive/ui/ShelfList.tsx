@@ -17,9 +17,8 @@ import {
   type MenuAction,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { PieceMark } from '@/widgets/piece-cover'
-import { useEntryFace } from '@/widgets/piece-list'
-import { PLACE_COLUMN, PlaceBar } from '@/widgets/song-library'
+import { PieceMark } from '@/widgets/item-head'
+import { useEntryFace, PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 
 export interface ShelfItem {
   readonly key: string
@@ -115,7 +114,7 @@ function ShelfRow({
     'flex min-w-0 flex-1 items-center rounded-control text-left text-foreground',
     laptop
       ? 'gap-4 [&_[data-slot=row-tile]]:size-10 [&_[data-slot=row-tile]]:rounded-thumb'
-      : 'min-h-12 gap-3 py-2 [&_[data-slot=row-tile]]:size-11 [&_[data-slot=row-tile]]:rounded-control **:data-[slot=row-detail]:leading-[normal] **:data-[slot=row-title]:leading-[normal]',
+      : 'min-h-12 gap-3 py-2 [&_[data-slot=row-tile]]:size-11 [&_[data-slot=row-tile]]:rounded-control **:data-[slot=row-detail]:leading-natural **:data-[slot=row-title]:leading-natural',
   )
   const body =
     chosen !== null ? (

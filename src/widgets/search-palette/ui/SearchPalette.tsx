@@ -12,7 +12,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { selectRecentSearches } from '@/entities/views'
-import { forgetSearches, rememberSearch } from '@/features/remember-view'
+import { forgetSearches, rememberSearch } from '@/features/preferences'
 import { pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { stepLink } from '@/entities/step'
@@ -40,9 +40,15 @@ import { searchIndex, typedEntry, type IndexEntry, type IndexTarget } from '../m
 import { paletteGroups } from '../model/palette-groups'
 import { targetLink } from '../model/target-link'
 import { useIndex, useIndexNames } from '../model/use-index'
-import { continuePlace, continueStep, useStepTitle } from '@/widgets/curriculum'
-import { PieceMark } from '@/widgets/piece-cover'
-import { PRACTICE_GROUPS, PRACTICE_PAGES, type PracticePageId } from '@/widgets/practice-pages'
+import {
+  continuePlace,
+  continueStep,
+  useStepTitle,
+  PRACTICE_GROUPS,
+  PRACTICE_PAGES,
+  type PracticePageId,
+} from '@/widgets/collection'
+import { PieceMark } from '@/widgets/item-head'
 
 interface Option {
   readonly id: string
@@ -338,7 +344,7 @@ function Chip({ onClick, children }: { onClick: () => void; children: ReactNode 
     <button
       type="button"
       onClick={onClick}
-      className="h-11 rounded-pill bg-muted px-4 text-subhead transition-colors duration-200 ease-out hover:bg-accent"
+      className="h-11 rounded-pill bg-muted px-4 text-subhead transition-colors duration-quick hover:duration-0 ease-out hover:bg-accent"
     >
       {children}
     </button>

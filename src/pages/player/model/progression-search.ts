@@ -6,10 +6,10 @@ import {
   type PatternBook,
   type PatternFit,
 } from '@/entities/pattern'
-import { PROGRESSION, walkingFit, type ProgressionChoice } from '@/features/practice'
+import { PROGRESSION, walkingFit, type ProgressionChoice } from '@/features/playback'
 import { keyFromParam, parseNumerals, type KeyParam, type KeyWalk } from '@/shared/lib/music'
 import type { FigureChange, SetupChange, SetupParams } from '@/widgets/player-setup'
-import type { PracticeView } from '@/widgets/practice-player'
+import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
 
 export type ProgressionSearch = PracticeView & {

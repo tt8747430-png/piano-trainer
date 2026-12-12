@@ -15,7 +15,8 @@ import {
   type TimedMidiEvent,
 } from '@/shared/lib/standard-midi-file'
 import { checkedTempo } from './grid'
-import { loudness, stressOf } from './marks'
+import { heldShare, loudness, stressOf } from './marks'
+import { placement } from './schedule'
 import { pedalSpans } from './pedal-marks'
 import { tempoSteps } from './tempo-marks'
 import { gainVelocity } from './velocity'
@@ -120,15 +121,23 @@ export function performanceMidi(
   ]
 
   const levels = loudness(performance.notes)
+  const placed = placement(performance, undefined, tempo)
+  const heldOff = (n: PerformanceNote) => {
+    const on = fileTick(placed(n.startTick))
+    const written = fileTick(
+      placed(Math.min(n.startTick + n.durationTicks, performance.totalTicks)),
+    )
+    return on + Math.max(1, Math.round((written - on) * heldShare(n.marks)))
+  }
   const notesOf = (part: Part): MidiNote[] => {
     const struck = new Map<string, MidiNote>()
     for (const i of part.notes) {
       const n = performance.notes[i]
-      if (!n) continue
+      if (!n || n.marks?.slash) continue
       const note: MidiNote = {
         key: n.midi,
-        on: fileTick(n.startTick),
-        off: fileTick(Math.min(n.startTick + n.durationTicks, performance.totalTicks)),
+        on: fileTick(placed(n.startTick)),
+        off: heldOff(n),
         velocity: gainVelocity(n.velocity * (levels[i] ?? 1) * stressOf(n.marks)),
       }
       const place = `${note.key} ${note.on}`
@@ -147,8 +156,14 @@ export function performanceMidi(
     return [...struck.values()]
   }
   const pedal = (channel: number): TimedMidiEvent[] =>
-    pedalSpans(performance.pedal).flatMap(({ from, to }): TimedMidiEvent[] => [
-      { tick: fileTick(from), kind: 'control', channel, controller: SUSTAIN, value: 127 },
+    pedalSpans(performance.pedal).flatMap(({ from, to, level }): TimedMidiEvent[] => [
+      {
+        tick: fileTick(from),
+        kind: 'control',
+        channel,
+        controller: SUSTAIN,
+        value: Math.round(127 * (level ?? 1)),
+      },
       {
         tick: fileTick(Math.min(to, performance.totalTicks)),
         kind: 'control',

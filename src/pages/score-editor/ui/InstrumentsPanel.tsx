@@ -2,43 +2,31 @@ import { Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStaffNames, useStaffTitle } from '@/entities/piece'
-import { VOICE_IDS, VOICES } from '@/features/edit-piece'
-import {
-  allPlay,
-  isSolo,
-  movedStaves,
-  orderedStaves,
-  trackOf,
-  withShown,
-  withSolo,
-  withTrack,
-  type TrackId,
-} from '@/features/practice'
+import { VOICE_IDS, VOICES } from '@/features/edit-score'
+import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
-import { singleStaff } from '@/shared/lib/notation'
+import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
 import {
   BackButton,
   GroupAction,
   GroupRows,
   PhonePage,
   RailPanel,
-  sayUndo,
   type MenuAction,
 } from '@/shared/ui'
-import { StaffList, type StaffRow } from '@/widgets/instrument-list'
+import { StaffList, type StaffRow } from '@/widgets/collection'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { instrumentCount, NEW_INSTRUMENTS, voiceOf } from '../model/instruments'
 import { useEditorStaves } from '../model/use-editor-staves'
 import { useStaffHeads } from '../model/use-staff-heads'
+import { useRemoveStaff } from '../model/use-remove-staff'
 
 const PIANO: readonly TrackId[] = ['treble', 'bass']
-
-type Deleting = { readonly place: number; readonly name: string } | { readonly piano: string }
 
 export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined }) {
   const { t } = useTranslation(['editor', 'songs', 'player'])
   const locale = useLocale()
-  const { actions, store } = useScoreEditorContext()
+  const { actions } = useScoreEditorContext()
   const heads = useStaffHeads()
   const leadSheet = useEditorState((state) => state.draft.leadSheet)
   const names = useStaffNames(heads)
@@ -88,7 +76,7 @@ export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined
     }))
     return {
       ...rowOf(singleStaff(place), name, [singleStaff(place)]),
-      glyph: kind === 'staff' ? ('staff' as const) : ('voice' as const),
+      glyph: kind !== 'staff' && VOICES[kind].sung ? ('voice' as const) : ('staff' as const),
       movable: true,
       onRename: (text: string) => actions.dispatch({ type: 'renameStaff', place, name: text }),
       actions: [
@@ -126,32 +114,13 @@ export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined
   const reorder = (order: readonly number[]) => {
     if (order.every((at, i) => at === i)) return
     actions.dispatch({ type: 'orderStaves', order })
-    setStaves(orderedStaves(staves, order))
   }
-  const draft = store.getState().draft
+  const draft = useEditorState((state) => state.draft)
   const offered = NEW_INSTRUMENTS.flatMap((instrument) => {
     const more = instrumentCount(draft, instrument).more
     return more ? [{ key: instrument, label: instrumentName(instrument), more }] : []
   })
-  const remove = (target: Deleting) => {
-    const before = staves
-    if ('piano' in target) {
-      actions.dispatch({ type: 'piano', hidden: true })
-      setStaves(PIANO.reduce((kept, id) => withTrack(kept, id, { play: true, show: true }), staves))
-    } else {
-      actions.dispatch({ type: 'removeStaff', place: target.place })
-      setStaves(movedStaves(staves, target.place, null))
-    }
-    sayUndo(
-      'piano' in target
-        ? t('instruments.pianoHidden')
-        : t('instruments.deleted', { staff: target.name }),
-      () => {
-        actions.dispatch({ type: 'undo' })
-        setStaves(before)
-      },
-    )
-  }
+  const remove = useRemoveStaff()
   const pick = (
     <GroupRows surface="sheet" label={t('instruments.new')}>
       {offered.map((each) => (
@@ -171,7 +140,7 @@ export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined
     <StaffList
       label={t('scoreSettings.instruments')}
       rows={[...single, ...piano]}
-      onMove={(order) => reorder(order.map((key) => Number(key.slice('staff'.length))))}
+      onMove={(order) => reorder(order.filter(isSingleStaff).map(staffPlace))}
       onNew={offered.length > 0 ? () => setPicking(true) : undefined}
     />
   )

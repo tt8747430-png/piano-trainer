@@ -4,7 +4,7 @@ import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
-export interface RadioCard<V extends string> {
+interface RadioCard<V extends string> {
   readonly value: V
   readonly label: string
   readonly picture?: ReactNode

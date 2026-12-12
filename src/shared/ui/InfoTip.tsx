@@ -8,7 +8,7 @@ const BAR_TRIGGER =
   'glass inline-grid size-11 shrink-0 place-items-center rounded-pill text-foreground select-none hover:brightness-97 data-popup-open:brightness-97 [&_svg]:size-5.5'
 
 const TRIGGER =
-  'relative inline-grid size-5 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-200 ease-out select-none before:absolute before:-inset-3 before:content-[""] hover:text-foreground data-popup-open:text-foreground [&_svg]:size-4'
+  'relative inline-grid size-5 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none before:absolute before:-inset-3 before:content-[""] hover:text-foreground data-popup-open:text-foreground [&_svg]:size-4'
 
 export function InfoTip({
   name,

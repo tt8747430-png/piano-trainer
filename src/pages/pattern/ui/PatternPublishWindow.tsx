@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import type { BookPattern } from '@/entities/pattern'
-import { PublishScreen } from '@/features/publish'
+import { PublishScreen } from '@/features/share'
 import { localText, useLocale } from '@/shared/i18n'
 import type { SettingsWindowOpen } from '@/shared/lib'
 import { SettingsWindow } from '@/shared/ui'

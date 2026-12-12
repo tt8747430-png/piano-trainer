@@ -1,6 +1,6 @@
 import { useSearch } from '@tanstack/react-router'
 import { useSetSearch } from '@/shared/lib'
-import { OwnLibrary, type OwnLibraryView } from '@/widgets/curriculum'
+import { OwnLibrary, type OwnLibraryView } from '@/widgets/collection'
 
 export function YoursPage() {
   const view = useSearch({ from: '/shell/your-lessons' })

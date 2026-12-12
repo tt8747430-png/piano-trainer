@@ -1,7 +1,7 @@
 import type { ShelvedFolder } from '@/entities/library'
 import { isSongCollectionId, useRepertoire } from '@/entities/piece'
-import { DeleteFolderAsk, FolderSheet, MoveSheet } from '@/features/manage-library'
-import { ExportSheet, useSongFiles, type ExportFiles } from '@/features/song-files'
+import { DeleteFolderAsk, FolderSheet, MoveSheet } from '@/features/manage-items'
+import { ExportSheet, useSongFiles, type ExportFiles } from '@/features/files'
 import type { LibraryPage } from '../model/use-library-page'
 import { DeleteAsk } from './DeleteAsk'
 import { NewSongSheet } from './NewSongSheet'
@@ -27,6 +27,8 @@ export function LibraryDialogs({
   const chosenFiles: ExportFiles = {
     musicXml: (format) => chosen.forEach((files) => files.musicXml(format)),
     midi: () => chosen.forEach((files) => files.midi()),
+    graphics: (format) => chosen.forEach((files) => files.graphics(format)),
+    parts: chosen.some((files) => files.parts),
   }
   const collection =
     folder && isSongCollectionId(folder.id) && page.may('addSong') ? folder.id : undefined

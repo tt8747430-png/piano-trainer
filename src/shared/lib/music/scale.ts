@@ -1,6 +1,5 @@
 import { INTERVALS, type IntervalName, type Interval } from './interval'
 import { keyPrefersSharps, keySignature, type Key } from './key'
-import { degreeNames, type DegreeName } from './key-relations'
 import { note, plainSpelling, rootSpelling, sameNote, type SpelledNote } from './note'
 import type { PitchClass } from './pitch'
 import { toneAbove, type Tone } from './tone'
@@ -253,19 +252,6 @@ export function scaleRootSpelling(pc: PitchClass, kind: ScaleKind): SpelledNote 
   return difference < 0 ? sharp : flat
 }
 
-const NAMED_DEGREES: ReadonlySet<ScaleKind> = new Set(['major', 'natural', 'harmonic', 'melodic'])
-
-export function scaleDegreeNames(kind: ScaleKind): readonly DegreeName[] | null {
-  if (!NAMED_DEGREES.has(kind)) return null
-  return degreeNames(scaleIntervals(kind)[6]?.semitones !== 11)
-}
-
-export function alteredFromMajor(kind: ScaleKind): number[] {
-  return spellScale(note('C'), kind).flatMap((tone, at) =>
-    /[♭♯#𝄫𝄪]/u.test(tone.degree) ? [at] : [],
-  )
-}
-
 const CHARACTERISTIC: Partial<Record<ScaleKind, number>> = {
   dorian: 5,
   phrygian: 1,
@@ -311,27 +297,6 @@ export function spellInKey(pc: PitchClass, key: Key): SpelledNote {
     keyTones(key).find((tone) => tone.pitchClass === pc)?.note ??
     plainSpelling(pc, keyPrefersSharps(key))
   )
-}
-
-const MODES_OF_MAJOR: readonly ScaleKind[] = [
-  'major',
-  'dorian',
-  'phrygian',
-  'lydian',
-  'mixolydian',
-  'natural',
-  'locrian',
-]
-
-export function modesOfKey(key: Key): { readonly root: SpelledNote; readonly kind: ScaleKind }[] {
-  const own = keyScale(key)
-  const major = key.minor ? relatedScale(key.tonic, 'natural')?.root : key.tonic
-  if (!major) return []
-  const notes = spellScale(major, 'major')
-  return MODES_OF_MAJOR.flatMap((kind, degree) => {
-    const root = notes[degree]?.note
-    return root && kind !== own ? [{ root, kind }] : []
-  })
 }
 
 export function relativeKey(key: Key): Key {

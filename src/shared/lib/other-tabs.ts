@@ -6,7 +6,7 @@ interface Rehydrates {
 
 export function followOtherTabs(
   store: Rehydrates,
-  { key, version }: { key: string; version: number },
+  { key, reads }: { key: string; reads: (version: number) => boolean },
   tabs: EventTarget,
   signal?: AbortSignal,
 ): void {
@@ -14,13 +14,14 @@ export function followOtherTabs(
     'storage',
     (event) => {
       if (!(event instanceof StorageEvent) || event.key !== key) return
-      if (versionOf(event.newValue) === version) void store.rehydrate()
+      const version = versionOf(event.newValue)
+      if (version !== undefined && reads(version)) void store.rehydrate()
     },
     { signal },
   )
 }
 
-function versionOf(json: string | null): number | undefined {
+export function versionOf(json: string | null): number | undefined {
   if (json === null) return undefined
   try {
     const saved: unknown = JSON.parse(json)

@@ -1,3373 +1,3633 @@
 {
- "boards": {
-  "Accompaniment": [
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "menu",
-    "label": "{{secT}}"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   },
-   {
-    "role": "dialog",
-    "label": "Sort and filter"
-   },
-   {
-    "role": "dialog",
-    "label": "New folder"
-   }
-  ],
-  "AccompanimentLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "{{moveT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   },
-   {
-    "role": "dialog",
-    "label": "Sort and filter"
-   },
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "New folder"
-   }
-  ],
-  "Admin": [
-   {
-    "role": "alertdialog",
-    "label": "{{dlg.t}}"
-   },
-   {
-    "role": "dialog",
-    "label": "New group"
-   },
-   {
-    "role": "dialog",
-    "label": "Add member"
-   },
-   {
-    "role": "dialog",
-    "label": "{{mMenuT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "New flag"
-   }
-  ],
-  "AdminLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "alertdialog",
-    "label": "{{dlg.t}}"
-   },
-   {
-    "role": "dialog",
-    "label": "New group"
-   },
-   {
-    "role": "dialog",
-    "label": "Add member"
-   },
-   {
-    "role": "dialog",
-    "label": "{{mMenuT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "New flag"
-   }
-  ],
-  "AllSongs": [
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "menu",
-    "label": "Sort"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "New playlist"
-   },
-   {
-    "role": "dialog",
-    "label": "New song"
-   },
-   {
-    "role": "dialog",
-    "label": "Import"
-   },
-   {
-    "role": "dialog",
-    "label": "Record"
-   }
-  ],
-  "AllSongsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "Sort"
-   },
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "New playlist"
-   },
-   {
-    "role": "dialog",
-    "label": "New song"
-   },
-   {
-    "role": "dialog",
-    "label": "Import"
-   },
-   {
-    "role": "dialog",
-    "label": "Record"
-   }
-  ],
-  "AppLayers": [
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "Search"
-   }
-  ],
-  "AppLayersLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Search"
-   }
-  ],
-  "Archive": [
-   {
-    "role": "dialog",
-    "label": "Apply style to"
-   },
-   {
-    "role": "alertdialog",
-    "label": "{{permT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Apply to all folders?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete \u201cHymns\u201d?"
-   },
-   {
-    "role": "menu",
-    "label": "{{whoT}}"
-   }
-  ],
-  "ArchiveLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Apply style to"
-   },
-   {
-    "role": "alertdialog",
-    "label": "{{permT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Apply to all folders?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete \u201cHymns\u201d?"
-   },
-   {
-    "role": "menu",
-    "label": "{{whoT}}"
-   }
-  ],
-  "Check": [
-   {
-    "role": "dialog",
-    "label": "Level"
-   },
-   {
-    "role": "dialog",
-    "label": "Chord qualities"
-   }
-  ],
-  "CheckLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Level"
-   },
-   {
-    "role": "dialog",
-    "label": "Chord qualities"
-   }
-  ],
-  "ChordFinder": [
-   {
-    "role": "dialog",
-    "label": "Chord finder settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "ChordFinderLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Chord finder settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "ChordPlayer": [
-   {
-    "role": "dialog",
-    "label": "{{selSym}}"
-   },
-   {
-    "role": "dialog",
-    "label": "{{tagTitle}}"
-   },
-   {
-    "role": "dialog",
-    "label": "{{secTitle}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Share"
-   },
-   {
-    "role": "dialog",
-    "label": "Style"
-   },
-   {
-    "role": "dialog",
-    "label": "Key"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo"
-   },
-   {
-    "role": "dialog",
-    "label": "Root"
-   },
-   {
-    "role": "dialog",
-    "label": "Quality"
-   },
-   {
-    "role": "dialog",
-    "label": "Bass note"
-   },
-   {
-    "role": "dialog",
-    "label": "Section"
-   },
-   {
-    "role": "dialog",
-    "label": "{{sheetsL}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Export"
-   },
-   {
-    "role": "dialog",
-    "label": "Chart"
-   },
-   {
-    "role": "dialog",
-    "label": "MIDI"
-   },
-   {
-    "role": "menu",
-    "label": "Chord sheets"
-   },
-   {
-    "role": "dialog",
-    "label": "Chord sheets"
-   },
-   {
-    "role": "menu",
-    "label": "{{libRowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename chord sheet"
-   },
-   {
-    "role": "dialog",
-    "label": "Save as my chord sheet"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback options"
-   }
-  ],
-  "ChordPlayerLaptop": [
-   {
-    "role": "dialog",
-    "label": "{{selSym}}"
-   },
-   {
-    "role": "dialog",
-    "label": "{{tagTitle}}"
-   },
-   {
-    "role": "dialog",
-    "label": "{{secTitle}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Share"
-   },
-   {
-    "role": "dialog",
-    "label": "Style"
-   },
-   {
-    "role": "dialog",
-    "label": "Key"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo"
-   },
-   {
-    "role": "dialog",
-    "label": "Root"
-   },
-   {
-    "role": "dialog",
-    "label": "Quality"
-   },
-   {
-    "role": "dialog",
-    "label": "Bass note"
-   },
-   {
-    "role": "dialog",
-    "label": "Section"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback options"
-   },
-   {
-    "role": "dialog",
-    "label": "MIDI"
-   },
-   {
-    "role": "menu",
-    "label": "Chord sheets"
-   },
-   {
-    "role": "menu",
-    "label": "Export"
-   },
-   {
-    "role": "dialog",
-    "label": "Chord sheets"
-   },
-   {
-    "role": "menu",
-    "label": "{{libRowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename chord sheet"
-   },
-   {
-    "role": "dialog",
-    "label": "Save as my chord sheet"
-   },
-   {
-    "role": "dialog",
-    "label": "Shortcuts"
-   },
-   {
-    "role": "dialog",
-    "label": "Search"
-   }
-  ],
-  "Chords": [
-   {
-    "role": "menu",
-    "label": "Play as"
-   },
-   {
-    "role": "menu",
-    "label": "Hands"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   },
-   {
-    "role": "dialog",
-    "label": "{{nextTitle}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Key"
-   },
-   {
-    "role": "dialog",
-    "label": "Voicing"
-   },
-   {
-    "role": "dialog",
-    "label": "Root"
-   },
-   {
-    "role": "dialog",
-    "label": "Chord type"
-   },
-   {
-    "role": "dialog",
-    "label": "In the bass"
-   }
-  ],
-  "ChordsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "Play as"
-   },
-   {
-    "role": "menu",
-    "label": "Hands"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   },
-   {
-    "role": "dialog",
-    "label": "{{nextTitle}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Key"
-   },
-   {
-    "role": "dialog",
-    "label": "Voicing"
-   },
-   {
-    "role": "dialog",
-    "label": "Root"
-   },
-   {
-    "role": "dialog",
-    "label": "In the bass"
-   },
-   {
-    "role": "dialog",
-    "label": "Chord type"
-   }
-  ],
-  "CircleOfFifths": [],
-  "CircleOfFifthsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   }
-  ],
-  "Course": [
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete Intro to Music Reading?"
-   },
-   {
-    "role": "dialog",
-    "label": "New lesson"
-   },
-   {
-    "role": "dialog",
-    "label": "Versions of Intro to Music Reading"
-   }
-  ],
-  "CourseLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete Intro to Music Reading?"
-   },
-   {
-    "role": "dialog",
-    "label": "New lesson"
-   },
-   {
-    "role": "dialog",
-    "label": "Versions of Intro to Music Reading"
-   }
-  ],
-  "Editor": [
-   {
-    "role": "dialog",
-    "label": "Versions"
-   },
-   {
-    "role": "menu",
-    "label": "{{v.name}}"
-   },
-   {
-    "role": "dialog",
-    "label": "View"
-   },
-   {
-    "role": "dialog",
-    "label": "Export"
-   },
-   {
-    "role": "dialog",
-    "label": "Version history"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback options"
-   },
-   {
-    "role": "dialog",
-    "label": "Audio"
-   },
-   {
-    "role": "dialog",
-    "label": "Metronome"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback speed"
-   },
-   {
-    "role": "dialog",
-    "label": "Transpose"
-   },
-   {
-    "role": "dialog",
-    "label": "MIDI keyboard"
-   },
-   {
-    "role": "dialog",
-    "label": "Credits"
-   },
-   {
-    "role": "dialog",
-    "label": "Instruments"
-   },
-   {
-    "role": "dialog",
-    "label": "New instrument"
-   },
-   {
-    "role": "dialog",
-    "label": "Layout"
-   }
-  ],
-  "EditorDiagrams": [],
-  "EditorDraft": [
-   {
-    "role": "dialog",
-    "label": "Versions"
-   },
-   {
-    "role": "menu",
-    "label": "{{v.name}}"
-   },
-   {
-    "role": "dialog",
-    "label": "View"
-   },
-   {
-    "role": "dialog",
-    "label": "Export"
-   },
-   {
-    "role": "dialog",
-    "label": "Version history"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback options"
-   },
-   {
-    "role": "dialog",
-    "label": "Audio"
-   },
-   {
-    "role": "dialog",
-    "label": "Metronome"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback speed"
-   },
-   {
-    "role": "dialog",
-    "label": "Transpose"
-   },
-   {
-    "role": "dialog",
-    "label": "MIDI keyboard"
-   },
-   {
-    "role": "dialog",
-    "label": "Credits"
-   },
-   {
-    "role": "dialog",
-    "label": "Instruments"
-   },
-   {
-    "role": "dialog",
-    "label": "New instrument"
-   },
-   {
-    "role": "dialog",
-    "label": "Layout"
-   },
-   {
-    "role": "dialog",
-    "label": "Publishing history"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Publish Amazing Grace?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Restore this version?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Discard changes?"
-   }
-  ],
-  "EditorDraftDiagrams": [],
-  "EditorDraftGrid": [],
-  "EditorDraftLaptop": [
-   {
-    "role": "menu",
-    "label": "Amazing Grace"
-   },
-   {
-    "role": "menu",
-    "label": "Export"
-   },
-   {
-    "role": "menu",
-    "label": "{{v.name}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename version"
-   },
-   {
-    "role": "dialog",
-    "label": "Version history"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback options"
-   },
-   {
-    "role": "dialog",
-    "label": "Transpose"
-   },
-   {
-    "role": "dialog",
-    "label": "MIDI keyboard"
-   },
-   {
-    "role": "dialog",
-    "label": "Export"
-   },
-   {
-    "role": "dialog",
-    "label": "Search for an act"
-   },
-   {
-    "role": "dialog",
-    "label": "Shortcuts"
-   },
-   {
-    "role": "dialog",
-    "label": "Credits"
-   },
-   {
-    "role": "dialog",
-    "label": "Publishing history"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Publish Amazing Grace?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Restore this version?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Discard changes?"
-   }
-  ],
-  "EditorDraftLaptopDiagrams": [],
-  "EditorDraftLaptopGrid": [],
-  "EditorDraftLaptopLyrics": [],
-  "EditorDraftLyrics": [],
-  "EditorGrid": [],
-  "EditorLaptop": [
-   {
-    "role": "menu",
-    "label": "Amazing Grace"
-   },
-   {
-    "role": "menu",
-    "label": "Export"
-   },
-   {
-    "role": "menu",
-    "label": "{{v.name}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename version"
-   },
-   {
-    "role": "dialog",
-    "label": "Version history"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback options"
-   },
-   {
-    "role": "dialog",
-    "label": "Transpose"
-   },
-   {
-    "role": "dialog",
-    "label": "MIDI keyboard"
-   },
-   {
-    "role": "dialog",
-    "label": "Export"
-   },
-   {
-    "role": "dialog",
-    "label": "Search for an act"
-   },
-   {
-    "role": "dialog",
-    "label": "Shortcuts"
-   },
-   {
-    "role": "dialog",
-    "label": "Credits"
-   },
-   {
-    "role": "dialog",
-    "label": "Go to bar"
-   }
-  ],
-  "EditorLaptopDiagrams": [],
-  "EditorLaptopGrid": [],
-  "EditorLaptopLyrics": [],
-  "EditorLyrics": [],
-  "Exercise": [
-   {
-    "role": "dialog",
-    "label": "Key"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "ExerciseLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Key"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "Explore": [
-   {
-    "role": "menu",
-    "label": "Order"
-   },
-   {
-    "role": "dialog",
-    "label": "Report this song?"
-   }
-  ],
-  "ExploreLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "Order"
-   },
-   {
-    "role": "dialog",
-    "label": "Report this song?"
-   }
-  ],
-  "FingerTechnique": [
-   {
-    "role": "menu",
-    "label": "{{secT}}"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   },
-   {
-    "role": "dialog",
-    "label": "Sort and filter"
-   },
-   {
-    "role": "dialog",
-    "label": "New folder"
-   }
-  ],
-  "FingerTechniqueLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "{{moveT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   },
-   {
-    "role": "dialog",
-    "label": "Sort and filter"
-   },
-   {
-    "role": "dialog",
-    "label": "New folder"
-   }
-  ],
-  "Folder": [
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "menu",
-    "label": "Sort"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "New playlist"
-   },
-   {
-    "role": "dialog",
-    "label": "New song"
-   },
-   {
-    "role": "dialog",
-    "label": "Import"
-   },
-   {
-    "role": "dialog",
-    "label": "Record"
-   },
-   {
-    "role": "menu",
-    "label": "Hymns"
-   }
-  ],
-  "FolderLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "Sort"
-   },
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "menu",
-    "label": "Hymns"
-   },
-   {
-    "role": "dialog",
-    "label": "New playlist"
-   },
-   {
-    "role": "dialog",
-    "label": "New song"
-   },
-   {
-    "role": "dialog",
-    "label": "Import"
-   },
-   {
-    "role": "dialog",
-    "label": "Record"
-   }
-  ],
-  "Groups": [
-   {
-    "role": "dialog",
-    "label": "New group"
-   },
-   {
-    "role": "dialog",
-    "label": "Join with a link"
-   },
-   {
-    "role": "dialog",
-    "label": "Choose a folder"
-   },
-   {
-    "role": "dialog",
-    "label": "Share with a group"
-   },
-   {
-    "role": "alertdialog",
-    "label": "{{rmT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete Choir accompanists?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Stop sharing Choir hymns?"
-   }
-  ],
-  "GroupsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "New group"
-   },
-   {
-    "role": "dialog",
-    "label": "Join with a link"
-   },
-   {
-    "role": "dialog",
-    "label": "Choose a folder"
-   },
-   {
-    "role": "dialog",
-    "label": "Share with a group"
-   },
-   {
-    "role": "alertdialog",
-    "label": "{{rmT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete Choir accompanists?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Stop sharing Choir hymns?"
-   }
-  ],
-  "Intervals": [
-   {
-    "role": "dialog",
-    "label": "{{name}}"
-   },
-   {
-    "role": "menu",
-    "label": "Play as"
-   },
-   {
-    "role": "dialog",
-    "label": "From"
-   },
-   {
-    "role": "dialog",
-    "label": "Interval settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "IntervalsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "{{name}}"
-   },
-   {
-    "role": "menu",
-    "label": "Play as"
-   },
-   {
-    "role": "dialog",
-    "label": "From"
-   },
-   {
-    "role": "dialog",
-    "label": "Interval settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "JazzVocabulary": [
-   {
-    "role": "menu",
-    "label": "{{secT}}"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   },
-   {
-    "role": "dialog",
-    "label": "Sort and filter"
-   },
-   {
-    "role": "dialog",
-    "label": "New folder"
-   }
-  ],
-  "JazzVocabularyLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "{{moveT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   },
-   {
-    "role": "dialog",
-    "label": "Sort and filter"
-   },
-   {
-    "role": "dialog",
-    "label": "New folder"
-   }
-  ],
-  "Laptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   }
-  ],
-  "Learn": [
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "{{newT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "New course"
-   }
-  ],
-  "LearnCourses": [
-   {
-    "role": "dialog",
-    "label": "Courses"
-   },
-   {
-    "role": "dialog",
-    "label": "About the courses"
-   },
-   {
-    "role": "dialog",
-    "label": "New course"
-   }
-  ],
-  "LearnCoursesLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Courses"
-   },
-   {
-    "role": "dialog",
-    "label": "About the courses"
-   },
-   {
-    "role": "dialog",
-    "label": "New course"
-   }
-  ],
-  "LearnLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "{{newT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "New course"
-   }
-  ],
-  "LearnLevel": [
-   {
-    "role": "dialog",
-    "label": "Chapter"
-   }
-  ],
-  "LearnLevelLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Chapter"
-   }
-  ],
-  "LearnYours": [
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "{{newT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Sort"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   }
-  ],
-  "LearnYoursLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "{{newT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Sort"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   }
-  ],
-  "Legal": [],
-  "LegalLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   }
-  ],
-  "Lesson": [
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete How major scales work?"
-   },
-   {
-    "role": "dialog",
-    "label": "Insert"
-   },
-   {
-    "role": "dialog",
-    "label": "Scale"
-   },
-   {
-    "role": "dialog",
-    "label": "About Notes"
-   },
-   {
-    "role": "dialog",
-    "label": "{{blkT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "In this lesson"
-   },
-   {
-    "role": "dialog",
-    "label": "Versions of How major scales work"
-   },
-   {
-    "role": "dialog",
-    "label": "Style: Scale"
-   }
-  ],
-  "LessonLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete How major scales work?"
-   },
-   {
-    "role": "dialog",
-    "label": "Insert"
-   },
-   {
-    "role": "dialog",
-    "label": "Scale"
-   },
-   {
-    "role": "dialog",
-    "label": "About Notes"
-   },
-   {
-    "role": "dialog",
-    "label": "{{blkT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "In this lesson"
-   },
-   {
-    "role": "dialog",
-    "label": "Versions of How major scales work"
-   },
-   {
-    "role": "dialog",
-    "label": "Style: Scale"
-   }
-  ],
-  "Main": [
-   {
-    "role": "menu",
-    "label": "New"
-   }
-  ],
-  "Metronome": [
-   {
-    "role": "dialog",
-    "label": "Subdivision"
-   }
-  ],
-  "MetronomeLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Subdivision"
-   }
-  ],
-  "Pattern": [
-   {
-    "role": "menu",
-    "label": "Play over"
-   },
-   {
-    "role": "dialog",
-    "label": "Publish"
-   },
-   {
-    "role": "dialog",
-    "label": "{{name}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "PatternLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "Play over"
-   },
-   {
-    "role": "dialog",
-    "label": "Publish"
-   },
-   {
-    "role": "dialog",
-    "label": "{{name}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "PatternNew": [
-   {
-    "role": "dialog",
-    "label": "{{name}}"
-   }
-  ],
-  "PatternNewLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "{{name}}"
-   }
-  ],
-  "PlayChord": [],
-  "PlayChordLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   }
-  ],
-  "PlayChromatic": [
-   {
-    "role": "dialog",
-    "label": "Setup"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo ladder"
-   }
-  ],
-  "PlayChromaticLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Setup"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo ladder"
-   }
-  ],
-  "PlayExercise": [
-   {
-    "role": "dialog",
-    "label": "Setup"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo ladder"
-   }
-  ],
-  "PlayExerciseLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Setup"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo ladder"
-   }
-  ],
-  "PlayProgression": [
-   {
-    "role": "dialog",
-    "label": "Setup"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo ladder"
-   }
-  ],
-  "PlayProgressionLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Setup"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo ladder"
-   }
-  ],
-  "PlayWalk": [
-   {
-    "role": "dialog",
-    "label": "Setup"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo ladder"
-   }
-  ],
-  "PlayWalkLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Setup"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo ladder"
-   }
-  ],
-  "Player": [],
-  "PlayerApp": [
-   {
-    "role": "dialog",
-    "label": "Playback options"
-   },
-   {
-    "role": "dialog",
-    "label": "Mode"
-   },
-   {
-    "role": "dialog",
-    "label": "Hands"
-   },
-   {
-    "role": "dialog",
-    "label": "Audio"
-   },
-   {
-    "role": "dialog",
-    "label": "Metronome"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback speed"
-   },
-   {
-    "role": "dialog",
-    "label": "Transpose"
-   },
-   {
-    "role": "dialog",
-    "label": "MIDI keyboard"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano keys"
-   },
-   {
-    "role": "dialog",
-    "label": "Versions"
-   },
-   {
-    "role": "menu",
-    "label": "{{v.name}}"
-   },
-   {
-    "role": "dialog",
-    "label": "View"
-   },
-   {
-    "role": "dialog",
-    "label": "Export"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename version"
-   },
-   {
-    "role": "dialog",
-    "label": "Played through"
-   },
-   {
-    "role": "dialog",
-    "label": "{{sheet.name}} chord"
-   }
-  ],
-  "PlayerDesk": [
-   {
-    "role": "dialog",
-    "label": "Playback options"
-   },
-   {
-    "role": "dialog",
-    "label": "Transpose"
-   },
-   {
-    "role": "dialog",
-    "label": "MIDI keyboard"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano keys"
-   },
-   {
-    "role": "dialog",
-    "label": "Version history"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename version"
-   },
-   {
-    "role": "menu",
-    "label": "Amazing Grace"
-   },
-   {
-    "role": "menu",
-    "label": "Export"
-   },
-   {
-    "role": "dialog",
-    "label": "Search for an act"
-   },
-   {
-    "role": "dialog",
-    "label": "Shortcuts"
-   },
-   {
-    "role": "dialog",
-    "label": "Played through"
-   },
-   {
-    "role": "menu",
-    "label": "{{v.name}}"
-   },
-   {
-    "role": "dialog",
-    "label": "{{sheet.name}} chord"
-   }
-  ],
-  "PlayerDiagrams": [],
-  "PlayerDone": [],
-  "PlayerDoneLaptop": [],
-  "PlayerHands": [],
-  "PlayerKey": [],
-  "PlayerKeyboard": [],
-  "PlayerLaptop": [],
-  "PlayerLaptopDiagrams": [],
-  "PlayerLaptopGrid": [],
-  "PlayerLaptopKeyboard": [],
-  "PlayerLaptopLoop": [],
-  "PlayerLaptopLyrics": [],
-  "PlayerLaptopParts": [],
-  "PlayerLaptopSheet": [],
-  "PlayerLoop": [],
-  "PlayerPractice": [],
-  "PlayerSettings": [],
-  "PlayerViewDiagrams": [],
-  "PlayerViewGrid": [],
-  "PlayerViewLyrics": [],
-  "PlayerViewSheet": [],
-  "PracticeResult": [],
-  "PracticeResultLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   }
-  ],
-  "Profile": [
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Clear all notifications?"
-   },
-   {
-    "role": "dialog",
-    "label": "Notifications"
-   }
-  ],
-  "ProfileLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Clear all notifications?"
-   },
-   {
-    "role": "dialog",
-    "label": "Notifications"
-   }
-  ],
-  "Progression": [
-   {
-    "role": "menu",
-    "label": "What it plays"
-   },
-   {
-    "role": "dialog",
-    "label": "Key"
-   },
-   {
-    "role": "dialog",
-    "label": "Progression settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "ProgressionEdit": [
-   {
-    "role": "dialog",
-    "label": "About this"
-   },
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "menu",
-    "label": "Publishing"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Discard your changes?"
-   }
-  ],
-  "ProgressionEditLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "About this"
-   },
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "menu",
-    "label": "Publishing"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Discard your changes?"
-   }
-  ],
-  "ProgressionLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "What it plays"
-   },
-   {
-    "role": "dialog",
-    "label": "Key"
-   },
-   {
-    "role": "dialog",
-    "label": "Progression settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "Progressions": [
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "menu",
-    "label": "{{secT}}"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   },
-   {
-    "role": "dialog",
-    "label": "Sort and filter"
-   },
-   {
-    "role": "dialog",
-    "label": "New folder"
-   }
-  ],
-  "ProgressionsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "{{moveT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   },
-   {
-    "role": "dialog",
-    "label": "Sort and filter"
-   },
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "New folder"
-   }
-  ],
-  "Scales": [
-   {
-    "role": "menu",
-    "label": "Play"
-   },
-   {
-    "role": "menu",
-    "label": "Hands"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo"
-   },
-   {
-    "role": "dialog",
-    "label": "Tonic"
-   },
-   {
-    "role": "dialog",
-    "label": "Scale"
-   },
-   {
-    "role": "dialog",
-    "label": "Scale settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "ScalesLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "Play"
-   },
-   {
-    "role": "menu",
-    "label": "Hands"
-   },
-   {
-    "role": "dialog",
-    "label": "Tempo"
-   },
-   {
-    "role": "dialog",
-    "label": "Tonic"
-   },
-   {
-    "role": "dialog",
-    "label": "Scale"
-   },
-   {
-    "role": "dialog",
-    "label": "Scale settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Piano"
-   }
-  ],
-  "Settings": [
-   {
-    "role": "dialog",
-    "label": "About this"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Sign out?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Reset progress?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Remove downloaded piano samples?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Restore this backup?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete your account?"
-   },
-   {
-    "role": "dialog",
-    "label": "Change photo"
-   },
-   {
-    "role": "dialog",
-    "label": "Connect a Bluetooth MIDI keyboard"
-   },
-   {
-    "role": "dialog",
-    "label": "{{swTitle}}"
-   }
-  ],
-  "SettingsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "About this"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Sign out?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Reset progress?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Remove downloaded piano samples?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Restore this backup?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete your account?"
-   },
-   {
-    "role": "dialog",
-    "label": "Change photo"
-   },
-   {
-    "role": "dialog",
-    "label": "Connect a Bluetooth MIDI keyboard"
-   },
-   {
-    "role": "dialog",
-    "label": "{{swTitle}}"
-   }
-  ],
-  "SharedFolder": [
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   }
-  ],
-  "SharedFolderLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   }
-  ],
-  "SignIn": [],
-  "SignInLaptop": [
-   {
-    "role": "menu",
-    "label": "Account"
-   }
-  ],
-  "SongSettings": [
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Unpublish it?"
-   },
-   {
-    "role": "dialog",
-    "label": "Licence"
-   },
-   {
-    "role": "dialog",
-    "label": "Export"
-   }
-  ],
-  "SongSettingsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Unpublish it?"
-   },
-   {
-    "role": "dialog",
-    "label": "Licence"
-   },
-   {
-    "role": "dialog",
-    "label": "Export"
-   }
-  ],
-  "Songs": [
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "dialog",
-    "label": "New playlist"
-   },
-   {
-    "role": "dialog",
-    "label": "New song"
-   },
-   {
-    "role": "dialog",
-    "label": "Import"
-   },
-   {
-    "role": "dialog",
-    "label": "Record"
-   }
-  ],
-  "SongsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "menu",
-    "label": "Sort"
-   },
-   {
-    "role": "menu",
-    "label": "New"
-   },
-   {
-    "role": "menu",
-    "label": "{{rowT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "New playlist"
-   },
-   {
-    "role": "dialog",
-    "label": "New song"
-   },
-   {
-    "role": "dialog",
-    "label": "Import"
-   },
-   {
-    "role": "dialog",
-    "label": "Record"
-   }
-  ],
-  "Recording": [
-   {
-    "role": "alertdialog",
-    "label": "{{keepT}}"
-   }
-  ],
-  "RecordingLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "alertdialog",
-    "label": "{{keepT}}"
-   }
-  ],
-  "Recordings": [
-   {
-    "role": "menu",
-    "label": "{{moreT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Into"
-   }
-  ],
-  "RecordingsLaptop": [
-   {
-    "role": "menu",
-    "label": "{{moreT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Into"
-   }
-  ],
-  "Trash": [
-   {
-    "role": "dialog",
-    "label": "Apply style to"
-   },
-   {
-    "role": "alertdialog",
-    "label": "{{permT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Apply to all folders?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete \u201cHymns\u201d?"
-   },
-   {
-    "role": "menu",
-    "label": "{{whoT}}"
-   }
-  ],
-  "TrashLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "Apply style to"
-   },
-   {
-    "role": "alertdialog",
-    "label": "{{permT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Apply to all folders?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete \u201cHymns\u201d?"
-   },
-   {
-    "role": "menu",
-    "label": "{{whoT}}"
-   }
-  ],
-  "Tuner": [],
-  "TunerLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   }
-  ],
-  "YourCourseSettings": [
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete Intro to Music Reading?"
-   },
-   {
-    "role": "dialog",
-    "label": "Settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   }
-  ],
-  "YourCourseSettingsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete Intro to Music Reading?"
-   },
-   {
-    "role": "dialog",
-    "label": "Settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   }
-  ],
-  "YourLessonSettings": [
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete How major scales work?"
-   },
-   {
-    "role": "dialog",
-    "label": "Settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   },
-   {
-    "role": "dialog",
-    "label": "In courses"
-   }
-  ],
-  "YourLessonSettingsLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "dialog",
-    "label": "{{pageT}}"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Delete How major scales work?"
-   },
-   {
-    "role": "dialog",
-    "label": "Settings"
-   },
-   {
-    "role": "dialog",
-    "label": "Rename"
-   },
-   {
-    "role": "dialog",
-    "label": "In courses"
-   }
-  ]
- },
- "components": {
-  "ICON": {
-   "kit": "calm_kit.py",
-   "users": [
-    "account.py",
-    "blocks.py",
-    "chordplayer.py",
-    "chords.py",
-    "course.py",
-    "edit.py",
-    "exercise.py",
-    "flat_songs.py",
-    "global_parts.py",
-    "places.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "profile.py",
-    "scales.py",
-    "settings.py",
-    "songs.py",
-    "songs_more.py",
-    "takes.py",
-    "yours.py"
-   ]
-  },
-  "BAR": {
-   "kit": "calm_kit.py",
-   "users": [
-    "settings.py"
-   ]
-  },
-  "KEYS": {
-   "kit": "calm_kit.py",
-   "users": [
-    "editor.py",
-    "practice_pages.py",
-    "results.py",
-    "scales.py"
-   ]
-  },
-  "ROWS": {
-   "kit": "calm_kit.py",
-   "users": [
-    "admin.py"
-   ]
-  },
-  "PILL": {
-   "kit": "calm_kit.py",
-   "users": []
-  },
-  "WHEEL": {
-   "kit": "calm_kit.py",
-   "users": []
-  },
-  "SIDEBAR": {
-   "kit": "calm_kit.py",
-   "users": [
-    "chords.py"
-   ]
-  },
-  "SONGS_SUB": {
-   "kit": "calm_kit.py",
-   "users": []
-  },
-  "VERSW": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "EDITB": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "TOP": {
-   "kit": "kit.py",
-   "users": [
-    "account.py",
-    "admin.py",
-    "chords.py",
-    "course.py",
-    "edit.py",
-    "flat_songs.py",
-    "global_parts.py",
-    "pattern.py",
-    "places.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "profile.py",
-    "progression.py",
-    "results.py",
-    "scales.py",
-    "settings.py",
-    "songs_more.py",
-    "takes.py",
-    "yours.py"
-   ]
-  },
-  "LPAD": {
-   "kit": "kit.py",
-   "users": [
-    "account.py",
-    "chord_finder.py",
-    "chords.py",
-    "circle.py",
-    "exercise.py",
-    "intervals.py",
-    "metronome.py",
-    "pattern.py",
-    "practice_more.py",
-    "progression.py",
-    "results.py",
-    "scales.py",
-    "songs_more.py",
-    "tuner.py"
-   ]
-  },
-  "IB": {
-   "kit": "kit.py",
-   "users": [
-    "admin.py",
-    "course.py",
-    "edit.py",
-    "flat_songs.py",
-    "global_parts.py",
-    "pattern.py",
-    "places.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "profile.py",
-    "results.py",
-    "scales.py",
-    "settings.py",
-    "songs.py",
-    "songs_more.py"
-   ]
-  },
-  "TB": {
-   "kit": "kit.py",
-   "users": [
-    "course.py",
-    "edit.py",
-    "flat_songs.py",
-    "places.py",
-    "songs_more.py",
-    "takes.py",
-    "yours.py"
-   ]
-  },
-  "CLOSEB": {
-   "kit": "kit.py",
-   "users": [
-    "account.py",
-    "practice_more.py",
-    "results.py"
-   ]
-  },
-  "GEAR": {
-   "kit": "kit.py",
-   "users": [
-    "practice_pages.py"
-   ]
-  },
-  "DOTS": {
-   "kit": "kit.py",
-   "users": [
-    "practice_pages.py"
-   ]
-  },
-  "TITLEBAR": {
-   "kit": "kit.py",
-   "users": [
-    "flat_songs.py",
-    "global_parts.py",
-    "places.py",
-    "practice_pages.py",
-    "profile.py",
-    "yours.py"
-   ]
-  },
-  "LTITLEBAR": {
-   "kit": "kit.py",
-   "users": [
-    "account.py",
-    "admin.py",
-    "flat_songs.py",
-    "pattern.py",
-    "places.py",
-    "practice_more.py",
-    "profile.py",
-    "songs_more.py",
-    "takes.py",
-    "yours.py"
-   ]
-  },
-  "LPLACEBAR": {
-   "kit": "kit.py",
-   "users": [
-    "flat_songs.py",
-    "global_parts.py",
-    "places.py",
-    "songs_more.py"
-   ]
-  },
-  "PSEARCH": {
-   "kit": "kit.py",
-   "users": [
-    "flat_songs.py",
-    "songs_more.py"
-   ]
-  },
-  "LCOL": {
-   "kit": "kit.py",
-   "users": [
-    "flat_songs.py",
-    "pattern.py",
-    "practice_more.py",
-    "profile.py",
-    "songs_more.py",
-    "yours.py"
-   ]
-  },
-  "INFOB": {
-   "kit": "kit.py",
-   "users": [
-    "edit.py",
-    "intervals.py",
-    "pattern.py",
-    "practice_more.py",
-    "settings.py"
-   ]
-  },
-  "INFOTIP": {
-   "kit": "kit.py",
-   "users": [
-    "edit.py",
-    "intervals.py",
-    "pattern.py",
-    "practice_more.py",
-    "settings.py"
-   ]
-  },
-  "SUBJECT": {
-   "kit": "kit.py",
-   "users": [
-    "practice_pages.py"
-   ]
-  },
-  "H2": {
-   "kit": "kit.py",
-   "users": [
-    "course.py",
-    "global_parts.py",
-    "places.py",
-    "practice_pages.py",
-    "profile.py",
-    "songs.py",
-    "songs_more.py"
-   ]
-  },
-  "SEARCHBOX": {
-   "kit": "kit.py",
-   "users": [
-    "admin.py",
-    "flat_songs.py",
-    "settings.py",
-    "songs_more.py"
-   ]
-  },
-  "CAPS": {
-   "kit": "kit.py",
-   "users": [
-    "admin.py",
-    "chordplayer.py",
-    "course.py",
-    "edit.py",
-    "global_parts.py",
-    "intervals.py",
-    "places.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "profile.py",
-    "settings.py",
-    "songs_more.py",
-    "yours.py"
-   ]
-  },
-  "SEGC": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "settings.py",
-    "songs_more.py",
-    "takes.py",
-    "yours.py"
-   ]
-  },
-  "CHIPS": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py",
-    "edit.py",
-    "songs_more.py",
-    "yours.py"
-   ]
-  },
-  "LABELLED": {
-   "kit": "kit.py",
-   "users": [
-    "places.py",
-    "songs_more.py"
-   ]
-  },
-  "WCHIPS": {
-   "kit": "kit.py",
-   "users": [
-    "places.py",
-    "practice_more.py",
-    "songs_more.py"
-   ]
-  },
-  "STEPPER": {
-   "kit": "kit.py",
-   "users": [
-    "practice_more.py"
-   ]
-  },
-  "TOGGLE": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "GROUP": {
-   "kit": "kit.py",
-   "users": [
-    "account.py",
-    "admin.py",
-    "chord_finder.py",
-    "chordplayer.py",
-    "chords.py",
-    "course.py",
-    "edit.py",
-    "editor.py",
-    "exercise.py",
-    "flat_songs.py",
-    "metronome.py",
-    "pattern.py",
-    "places.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "profile.py",
-    "progression.py",
-    "settings.py",
-    "songs_more.py",
-    "takes.py",
-    "tuner.py",
-    "yours.py"
-   ]
-  },
-  "BTN": {
-   "kit": "kit.py",
-   "users": [
-    "account.py",
-    "admin.py",
-    "chordplayer.py",
-    "course.py",
-    "edit.py",
-    "editor.py",
-    "editor_draft.py",
-    "flat_songs.py",
-    "global_parts.py",
-    "places.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "profile.py",
-    "results.py",
-    "settings.py",
-    "songs.py",
-    "songs_more.py",
-    "takes.py",
-    "tuner.py",
-    "yours.py"
-   ]
-  },
-  "PLAYBTN": {
-   "kit": "kit.py",
-   "users": [
-    "practice_more.py",
-    "practice_pages.py"
-   ]
-  },
-  "DOCK": {
-   "kit": "kit.py",
-   "users": [
-    "edit.py",
-    "flat_songs.py",
-    "practice_pages.py",
-    "songs_more.py",
-    "takes.py",
-    "yours.py"
-   ]
-  },
-  "DOCK_L": {
-   "kit": "kit.py",
-   "users": [
-    "practice_pages.py"
-   ]
-  },
-  "CARD": {
-   "kit": "kit.py",
-   "users": [
-    "exercise.py",
-    "global_parts.py",
-    "pattern.py",
-    "places.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "profile.py",
-    "scales.py",
-    "settings.py",
-    "songs_more.py",
-    "takes.py"
-   ]
-  },
-  "OCTGRID": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py"
-   ]
-  },
-  "LISTPICK": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py"
-   ]
-  },
-  "ROOTGRID": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py",
-    "edit.py",
-    "exercise.py",
-    "intervals.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "progression.py"
-   ]
-  },
-  "BSHEET": {
-   "kit": "kit.py",
-   "users": [
-    "admin.py",
-    "chord_finder.py",
-    "chordplayer.py",
-    "chords.py",
-    "course.py",
-    "edit.py",
-    "editor_draft.py",
-    "exercise.py",
-    "flat_songs.py",
-    "global_parts.py",
-    "intervals.py",
-    "metronome.py",
-    "pattern.py",
-    "places.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "profile.py",
-    "progression.py",
-    "results.py",
-    "scales.py",
-    "settings.py",
-    "songs_more.py",
-    "takes.py",
-    "yours.py"
-   ]
-  },
-  "THINGWIN": {
-   "kit": "kit.py",
-   "users": [
-    "course.py",
-    "edit.py",
-    "pattern.py",
-    "practice_more.py",
-    "songs_more.py",
-    "yours.py"
-   ]
-  },
-  "ROWMENU": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py",
-    "flat_songs.py",
-    "practice_more.py",
-    "songs_more.py",
-    "takes.py",
-    "yours.py"
-   ]
-  },
-  "MENUSHELL": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "POPOVER": {
-   "kit": "kit.py",
-   "users": [
-    "chord_finder.py",
-    "chordplayer.py",
-    "chords.py",
-    "course.py",
-    "edit.py",
-    "editor.py",
-    "exercise.py",
-    "intervals.py",
-    "metronome.py",
-    "pattern.py",
-    "places.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "profile.py",
-    "progression.py",
-    "results.py",
-    "scales.py",
-    "settings.py",
-    "takes.py",
-    "yours.py"
-   ]
-  },
-  "EDITR": {
-   "kit": "kit.py",
-   "users": [
-    "course.py",
-    "edit.py",
-    "places.py"
-   ]
-  },
-  "LTOP": {
-   "kit": "kit.py",
-   "users": [
-    "course.py",
-    "edit.py",
-    "global_parts.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "results.py",
-    "songs_more.py",
-    "yours.py"
-   ]
-  },
-  "TABBAR": {
-   "kit": "kit.py",
-   "users": [
-    "flat_songs.py",
-    "global_parts.py",
-    "places.py",
-    "practice_pages.py",
-    "profile.py"
-   ]
-  },
-  "NEWDIAL": {
-   "kit": "kit.py",
-   "users": [
-    "flat_songs.py",
-    "places.py",
-    "yours.py"
-   ]
-  },
-  "NEWFAB": {
-   "kit": "kit.py",
-   "users": [
-    "admin.py",
-    "songs_more.py"
-   ]
-  },
-  "NEWMENU": {
-   "kit": "kit.py",
-   "users": [
-    "places.py",
-    "yours.py"
-   ]
-  },
-  "SHOWSTATES": {
-   "kit": "kit.py",
-   "users": [
-    "account.py",
-    "admin.py",
-    "chord_finder.py",
-    "chordplayer.py",
-    "course.py",
-    "edit.py",
-    "editor.py",
-    "flat_songs.py",
-    "intervals.py",
-    "metronome.py",
-    "pattern.py",
-    "places.py",
-    "practice_more.py",
-    "practice_pages.py",
-    "scales.py",
-    "settings.py",
-    "songs_more.py",
-    "takes.py",
-    "tuner.py",
-    "yours.py"
-   ]
-  },
-  "EMPTY_T": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "EMPTY": {
-   "kit": "kit.py",
-   "users": [
-    "admin.py",
-    "chordplayer.py",
-    "editor_draft.py",
-    "flat_songs.py",
-    "global_parts.py",
-    "pattern.py",
-    "practice_more.py",
-    "songs_more.py",
-    "takes.py",
-    "yours.py"
-   ]
-  },
-  "TOAST": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py",
-    "chords.py",
-    "course.py",
-    "edit.py",
-    "places.py",
-    "settings.py",
-    "songs_more.py",
-    "yours.py"
-   ]
-  },
-  "DIALOGBOX": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py",
-    "global_parts.py",
-    "songs_more.py"
-   ]
-  },
-  "ASK": {
-   "kit": "kit.py",
-   "users": [
-    "admin.py",
-    "course.py",
-    "edit.py",
-    "editor_draft.py",
-    "practice_more.py",
-    "profile.py",
-    "settings.py",
-    "songs_more.py"
-   ]
-  },
-  "PREVPILL": {
-   "kit": "kit.py",
-   "users": [
-    "edit.py",
-    "settings.py"
-   ]
-  },
-  "A4PAGE": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "PHRASE": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "PLAYHEAD": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "SZ": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "PICKLAYER": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "PICKJS": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "PICKKEYS": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "HISTVIEW": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "HISTKEYS": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "THINGPAGE": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "SONGMENU": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "SONGMENU_KEYS": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "PHTRANSPORT": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py"
-   ]
-  },
-  "PARTSECTION": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "PARTKEYS": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "PHBAND": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "PHMODE": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "FROW": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py"
-   ]
-  },
-  "FROWS": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py"
-   ]
-  },
-  "PHROWS": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py"
-   ]
-  },
-  "FSHEET": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py",
-    "editor.py",
-    "editor_draft.py"
-   ]
-  },
-  "FRADIO": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "EXPROWS": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "PHMENU": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "PHHIST": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "PHACTS": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "PHKEYS": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "DLGFOOT": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "RENAMEDLG": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "MODESW": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "HDRTRANSPORT": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py"
-   ]
-  },
-  "BANDHDR": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "TRROWS": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "HDRPOPS": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "AUDPANEL": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "HDRKEYS": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "VERPANEL": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "FOLD": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "FOLDKEYS": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "SWITCHROW": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "VIEWPANEL": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "SELFROM": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "SELROW": {
-   "kit": "kit.py",
-   "users": []
-  },
-  "SELKEYS": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "ACCPANEL": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "TBTN": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "SEARCHCARD_F": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
-  "KEYSCARD_F": {
-   "kit": "kit.py",
-   "users": [
-    "chordplayer.py",
-    "editor.py"
-   ]
-  },
-  "LGRIP": {
-   "kit": "lib.py",
-   "users": []
-  },
-  "LIB_ROW": {
-   "kit": "lib.py",
-   "users": []
-  },
-  "SEARCHROW": {
-   "kit": "lib.py",
-   "users": []
-  },
-  "SKELROW": {
-   "kit": "lib.py",
-   "users": []
-  },
-  "NONE": {
-   "kit": "lib.py",
-   "users": []
-  },
-  "BARE": {
-   "kit": "lib.py",
-   "users": []
-  },
-  "SECTIONS": {
-   "kit": "lib.py",
-   "users": []
-  },
-  "NAMEFIELD": {
-   "kit": "lib.py",
-   "users": [
-    "course.py",
-    "places.py",
-    "songs_more.py"
-   ]
-  },
-  "NEWNAME": {
-   "kit": "lib.py",
-   "users": [
-    "admin.py",
-    "chordplayer.py",
-    "songs_more.py"
-   ]
-  },
-  "ADDROW": {
-   "kit": "lib.py",
-   "users": [
-    "admin.py",
-    "course.py",
-    "places.py",
-    "songs_more.py"
-   ]
-  },
-  "ADDCARD": {
-   "kit": "lib.py",
-   "users": [
-    "chordplayer.py",
-    "places.py"
-   ]
-  },
-  "FACES": {
-   "kit": "lib.py",
-   "users": [
-    "songs_more.py"
-   ]
-  },
-  "LAPSHEET": {
-   "kit": "lib.py",
-   "users": [
-    "chordplayer.py",
-    "course.py",
-    "editor_draft.py",
-    "flat_songs.py",
-    "places.py",
-    "practice_more.py",
-    "songs_more.py",
-    "yours.py"
-   ]
-  },
-  "NEWNAME_L": {
-   "kit": "lib.py",
-   "users": [
-    "admin.py"
-   ]
-  },
-  "HEADG": {
-   "kit": "calm_parts.py",
-   "users": [
-    "blocks.py",
-    "edit.py",
-    "practice_pages.py",
-    "takes.py"
-   ]
+  "boards": {
+    "Accompaniment": [
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "menu",
+        "label": "{{secT}}"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      },
+      {
+        "role": "dialog",
+        "label": "Sort and filter"
+      },
+      {
+        "role": "dialog",
+        "label": "New folder"
+      }
+    ],
+    "AccompanimentLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "{{moveT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      },
+      {
+        "role": "dialog",
+        "label": "Sort and filter"
+      },
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "New folder"
+      }
+    ],
+    "Admin": [
+      {
+        "role": "alertdialog",
+        "label": "{{dlg.t}}"
+      },
+      {
+        "role": "dialog",
+        "label": "New group"
+      },
+      {
+        "role": "dialog",
+        "label": "Add member"
+      },
+      {
+        "role": "dialog",
+        "label": "{{mMenuT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "New flag"
+      }
+    ],
+    "AdminLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "alertdialog",
+        "label": "{{dlg.t}}"
+      },
+      {
+        "role": "dialog",
+        "label": "New group"
+      },
+      {
+        "role": "dialog",
+        "label": "Add member"
+      },
+      {
+        "role": "dialog",
+        "label": "{{mMenuT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "New flag"
+      }
+    ],
+    "AllSongs": [
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "menu",
+        "label": "Sort"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "New playlist"
+      },
+      {
+        "role": "dialog",
+        "label": "New song"
+      },
+      {
+        "role": "dialog",
+        "label": "Import"
+      },
+      {
+        "role": "dialog",
+        "label": "Record"
+      }
+    ],
+    "AllSongsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "Sort"
+      },
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "New playlist"
+      },
+      {
+        "role": "dialog",
+        "label": "New song"
+      },
+      {
+        "role": "dialog",
+        "label": "Import"
+      },
+      {
+        "role": "dialog",
+        "label": "Record"
+      }
+    ],
+    "AppLayers": [
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "Search"
+      }
+    ],
+    "AppLayersLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Search"
+      }
+    ],
+    "Archive": [
+      {
+        "role": "dialog",
+        "label": "Apply style to"
+      },
+      {
+        "role": "alertdialog",
+        "label": "{{permT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Apply to all folders?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete \u201cHymns\u201d?"
+      },
+      {
+        "role": "menu",
+        "label": "{{whoT}}"
+      }
+    ],
+    "ArchiveLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Apply style to"
+      },
+      {
+        "role": "alertdialog",
+        "label": "{{permT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Apply to all folders?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete \u201cHymns\u201d?"
+      },
+      {
+        "role": "menu",
+        "label": "{{whoT}}"
+      }
+    ],
+    "Check": [
+      {
+        "role": "dialog",
+        "label": "Level"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord qualities"
+      }
+    ],
+    "CheckLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Level"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord qualities"
+      }
+    ],
+    "ChordFinder": [
+      {
+        "role": "dialog",
+        "label": "Chord finder settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "ChordFinderLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord finder settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "ChordPlayer": [
+      {
+        "role": "dialog",
+        "label": "{{selSym}}"
+      },
+      {
+        "role": "dialog",
+        "label": "{{tagTitle}}"
+      },
+      {
+        "role": "dialog",
+        "label": "{{secTitle}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Share"
+      },
+      {
+        "role": "dialog",
+        "label": "Style"
+      },
+      {
+        "role": "dialog",
+        "label": "Key"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Root"
+      },
+      {
+        "role": "dialog",
+        "label": "Quality"
+      },
+      {
+        "role": "dialog",
+        "label": "Bass note"
+      },
+      {
+        "role": "dialog",
+        "label": "Section"
+      },
+      {
+        "role": "dialog",
+        "label": "{{sheetsL}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Export"
+      },
+      {
+        "role": "dialog",
+        "label": "Chart"
+      },
+      {
+        "role": "dialog",
+        "label": "MIDI"
+      },
+      {
+        "role": "menu",
+        "label": "Chord sheets"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord sheets"
+      },
+      {
+        "role": "menu",
+        "label": "{{libRowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename chord sheet"
+      },
+      {
+        "role": "dialog",
+        "label": "Save as my chord sheet"
+      },
+      {
+        "role": "dialog",
+        "label": "Playback options"
+      }
+    ],
+    "ChordPlayerLaptop": [
+      {
+        "role": "dialog",
+        "label": "{{selSym}}"
+      },
+      {
+        "role": "dialog",
+        "label": "{{tagTitle}}"
+      },
+      {
+        "role": "dialog",
+        "label": "{{secTitle}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Share"
+      },
+      {
+        "role": "dialog",
+        "label": "Style"
+      },
+      {
+        "role": "dialog",
+        "label": "Key"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Root"
+      },
+      {
+        "role": "dialog",
+        "label": "Quality"
+      },
+      {
+        "role": "dialog",
+        "label": "Bass note"
+      },
+      {
+        "role": "dialog",
+        "label": "Section"
+      },
+      {
+        "role": "dialog",
+        "label": "Playback options"
+      },
+      {
+        "role": "dialog",
+        "label": "MIDI"
+      },
+      {
+        "role": "menu",
+        "label": "Chord sheets"
+      },
+      {
+        "role": "menu",
+        "label": "Export"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord sheets"
+      },
+      {
+        "role": "menu",
+        "label": "{{libRowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename chord sheet"
+      },
+      {
+        "role": "dialog",
+        "label": "Save as my chord sheet"
+      },
+      {
+        "role": "dialog",
+        "label": "Shortcuts"
+      },
+      {
+        "role": "dialog",
+        "label": "Search"
+      }
+    ],
+    "Chords": [
+      {
+        "role": "menu",
+        "label": "Play as"
+      },
+      {
+        "role": "menu",
+        "label": "Hands"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      },
+      {
+        "role": "dialog",
+        "label": "{{nextTitle}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Key"
+      },
+      {
+        "role": "dialog",
+        "label": "Voicing"
+      },
+      {
+        "role": "dialog",
+        "label": "Root"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord type"
+      },
+      {
+        "role": "dialog",
+        "label": "In the bass"
+      }
+    ],
+    "ChordsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "Play as"
+      },
+      {
+        "role": "menu",
+        "label": "Hands"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      },
+      {
+        "role": "dialog",
+        "label": "{{nextTitle}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Key"
+      },
+      {
+        "role": "dialog",
+        "label": "Voicing"
+      },
+      {
+        "role": "dialog",
+        "label": "Root"
+      },
+      {
+        "role": "dialog",
+        "label": "In the bass"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord type"
+      }
+    ],
+    "CircleOfFifths": [],
+    "CircleOfFifthsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      }
+    ],
+    "Course": [
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete Intro to Music Reading?"
+      },
+      {
+        "role": "dialog",
+        "label": "New lesson"
+      },
+      {
+        "role": "dialog",
+        "label": "Versions of Intro to Music Reading"
+      }
+    ],
+    "CourseLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete Intro to Music Reading?"
+      },
+      {
+        "role": "dialog",
+        "label": "New lesson"
+      },
+      {
+        "role": "dialog",
+        "label": "Versions of Intro to Music Reading"
+      }
+    ],
+    "Editor": [
+      {
+        "role": "dialog",
+        "label": "Versions"
+      },
+      {
+        "role": "menu",
+        "label": "{{v.name}}"
+      },
+      {
+        "role": "dialog",
+        "label": "View"
+      },
+      {
+        "role": "dialog",
+        "label": "Accompaniment"
+      },
+      {
+        "role": "dialog",
+        "label": "Export"
+      },
+      {
+        "role": "dialog",
+        "label": "Version history"
+      },
+      {
+        "role": "dialog",
+        "label": "Playback options"
+      },
+      {
+        "role": "dialog",
+        "label": "Audio"
+      },
+      {
+        "role": "dialog",
+        "label": "Transpose"
+      },
+      {
+        "role": "dialog",
+        "label": "MIDI keyboard"
+      },
+      {
+        "role": "dialog",
+        "label": "Credits"
+      },
+      {
+        "role": "dialog",
+        "label": "Instruments"
+      },
+      {
+        "role": "dialog",
+        "label": "New instrument"
+      },
+      {
+        "role": "dialog",
+        "label": "Layout"
+      },
+      {
+        "role": "menu",
+        "label": "Select"
+      },
+      {
+        "role": "menu",
+        "label": "Selection"
+      },
+      {
+        "role": "menu",
+        "label": "Add to the score"
+      },
+      {
+        "role": "menu",
+        "label": "{{ctxSubL}}"
+      },
+      {
+        "role": "menu",
+        "label": "Section"
+      },
+      {
+        "role": "dialog",
+        "label": "Properties"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a key"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a time signature"
+      },
+      {
+        "role": "dialog",
+        "label": "Section words"
+      },
+      {
+        "role": "dialog",
+        "label": "Clefs"
+      },
+      {
+        "role": "dialog",
+        "label": "Key signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Time signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Dynamics"
+      },
+      {
+        "role": "dialog",
+        "label": "Ornaments"
+      },
+      {
+        "role": "dialog",
+        "label": "Repeat structures"
+      },
+      {
+        "role": "dialog",
+        "label": "Bars and barlines"
+      },
+      {
+        "role": "dialog",
+        "label": "Holds and pauses"
+      },
+      {
+        "role": "dialog",
+        "label": "Playing techniques"
+      },
+      {
+        "role": "dialog",
+        "label": "Rehearsal mark"
+      },
+      {
+        "role": "dialog",
+        "label": "Text"
+      },
+      {
+        "role": "dialog",
+        "label": "Lyrics"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord symbols"
+      },
+      {
+        "role": "dialog",
+        "label": "Fingering"
+      }
+    ],
+    "EditorDiagrams": [],
+    "EditorDraft": [
+      {
+        "role": "menu",
+        "label": "Select"
+      },
+      {
+        "role": "menu",
+        "label": "Selection"
+      },
+      {
+        "role": "menu",
+        "label": "Add to the score"
+      },
+      {
+        "role": "menu",
+        "label": "{{ctxSubL}}"
+      },
+      {
+        "role": "menu",
+        "label": "Section"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a key"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a time signature"
+      },
+      {
+        "role": "dialog",
+        "label": "Section words"
+      },
+      {
+        "role": "dialog",
+        "label": "Clefs"
+      },
+      {
+        "role": "dialog",
+        "label": "Key signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Time signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Dynamics"
+      },
+      {
+        "role": "dialog",
+        "label": "Ornaments"
+      },
+      {
+        "role": "dialog",
+        "label": "Repeat structures"
+      },
+      {
+        "role": "dialog",
+        "label": "Bars and barlines"
+      },
+      {
+        "role": "dialog",
+        "label": "Holds and pauses"
+      },
+      {
+        "role": "dialog",
+        "label": "Playing techniques"
+      },
+      {
+        "role": "dialog",
+        "label": "Rehearsal mark"
+      },
+      {
+        "role": "dialog",
+        "label": "Text"
+      },
+      {
+        "role": "dialog",
+        "label": "Lyrics"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord symbols"
+      },
+      {
+        "role": "dialog",
+        "label": "Fingering"
+      },
+      {
+        "role": "dialog",
+        "label": "Versions"
+      },
+      {
+        "role": "menu",
+        "label": "{{v.name}}"
+      },
+      {
+        "role": "dialog",
+        "label": "View"
+      },
+      {
+        "role": "dialog",
+        "label": "Accompaniment"
+      },
+      {
+        "role": "dialog",
+        "label": "Export"
+      },
+      {
+        "role": "dialog",
+        "label": "Version history"
+      },
+      {
+        "role": "dialog",
+        "label": "Playback options"
+      },
+      {
+        "role": "dialog",
+        "label": "Audio"
+      },
+      {
+        "role": "dialog",
+        "label": "Transpose"
+      },
+      {
+        "role": "dialog",
+        "label": "MIDI keyboard"
+      },
+      {
+        "role": "dialog",
+        "label": "Credits"
+      },
+      {
+        "role": "dialog",
+        "label": "Instruments"
+      },
+      {
+        "role": "dialog",
+        "label": "New instrument"
+      },
+      {
+        "role": "dialog",
+        "label": "Layout"
+      },
+      {
+        "role": "dialog",
+        "label": "Publishing history"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Publish Amazing Grace?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Restore this version?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Discard changes?"
+      }
+    ],
+    "EditorDraftDiagrams": [],
+    "EditorDraftGrid": [],
+    "EditorDraftLaptop": [
+      {
+        "role": "menu",
+        "label": "Amazing Grace"
+      },
+      {
+        "role": "menu",
+        "label": "Export"
+      },
+      {
+        "role": "menu",
+        "label": "{{v.name}}"
+      },
+      {
+        "role": "menu",
+        "label": "{{ntOptL}}"
+      },
+      {
+        "role": "menu",
+        "label": "View mode"
+      },
+      {
+        "role": "menu",
+        "label": "Zoom"
+      },
+      {
+        "role": "menu",
+        "label": "Select"
+      },
+      {
+        "role": "menu",
+        "label": "Selection"
+      },
+      {
+        "role": "menu",
+        "label": "Add to the score"
+      },
+      {
+        "role": "menu",
+        "label": "{{ctxSubL}}"
+      },
+      {
+        "role": "menu",
+        "label": "Section"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename version"
+      },
+      {
+        "role": "dialog",
+        "label": "Version history"
+      },
+      {
+        "role": "dialog",
+        "label": "Playback options"
+      },
+      {
+        "role": "dialog",
+        "label": "Transpose"
+      },
+      {
+        "role": "dialog",
+        "label": "MIDI keyboard"
+      },
+      {
+        "role": "dialog",
+        "label": "Export"
+      },
+      {
+        "role": "dialog",
+        "label": "Search for an act"
+      },
+      {
+        "role": "dialog",
+        "label": "Shortcuts"
+      },
+      {
+        "role": "dialog",
+        "label": "Credits"
+      },
+      {
+        "role": "dialog",
+        "label": "Go to bar"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a key"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a time signature"
+      },
+      {
+        "role": "dialog",
+        "label": "Section words"
+      },
+      {
+        "role": "dialog",
+        "label": "Clefs"
+      },
+      {
+        "role": "dialog",
+        "label": "Key signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Time signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Dynamics"
+      },
+      {
+        "role": "dialog",
+        "label": "Ornaments"
+      },
+      {
+        "role": "dialog",
+        "label": "Repeat structures"
+      },
+      {
+        "role": "dialog",
+        "label": "Bars and barlines"
+      },
+      {
+        "role": "dialog",
+        "label": "Holds and pauses"
+      },
+      {
+        "role": "dialog",
+        "label": "Playing techniques"
+      },
+      {
+        "role": "dialog",
+        "label": "Rehearsal mark"
+      },
+      {
+        "role": "dialog",
+        "label": "Text"
+      },
+      {
+        "role": "dialog",
+        "label": "Lyrics"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord symbols"
+      },
+      {
+        "role": "dialog",
+        "label": "Fingering"
+      },
+      {
+        "role": "dialog",
+        "label": "Publishing history"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Publish Amazing Grace?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Restore this version?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Discard changes?"
+      }
+    ],
+    "EditorDraftLaptopDiagrams": [],
+    "EditorDraftLaptopGrid": [],
+    "EditorDraftLaptopLyrics": [],
+    "EditorDraftLyrics": [],
+    "EditorGrid": [],
+    "EditorLaptop": [
+      {
+        "role": "menu",
+        "label": "Amazing Grace"
+      },
+      {
+        "role": "menu",
+        "label": "Export"
+      },
+      {
+        "role": "menu",
+        "label": "{{v.name}}"
+      },
+      {
+        "role": "menu",
+        "label": "{{ntOptL}}"
+      },
+      {
+        "role": "menu",
+        "label": "View mode"
+      },
+      {
+        "role": "menu",
+        "label": "Zoom"
+      },
+      {
+        "role": "menu",
+        "label": "Select"
+      },
+      {
+        "role": "menu",
+        "label": "Selection"
+      },
+      {
+        "role": "menu",
+        "label": "Add to the score"
+      },
+      {
+        "role": "menu",
+        "label": "{{ctxSubL}}"
+      },
+      {
+        "role": "menu",
+        "label": "Section"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename version"
+      },
+      {
+        "role": "dialog",
+        "label": "Version history"
+      },
+      {
+        "role": "dialog",
+        "label": "Playback options"
+      },
+      {
+        "role": "dialog",
+        "label": "Transpose"
+      },
+      {
+        "role": "dialog",
+        "label": "MIDI keyboard"
+      },
+      {
+        "role": "dialog",
+        "label": "Export"
+      },
+      {
+        "role": "dialog",
+        "label": "Search for an act"
+      },
+      {
+        "role": "dialog",
+        "label": "Shortcuts"
+      },
+      {
+        "role": "dialog",
+        "label": "Credits"
+      },
+      {
+        "role": "dialog",
+        "label": "Go to bar"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a key"
+      },
+      {
+        "role": "dialog",
+        "label": "Type a time signature"
+      },
+      {
+        "role": "dialog",
+        "label": "Section words"
+      },
+      {
+        "role": "dialog",
+        "label": "Clefs"
+      },
+      {
+        "role": "dialog",
+        "label": "Key signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Time signatures"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Dynamics"
+      },
+      {
+        "role": "dialog",
+        "label": "Ornaments"
+      },
+      {
+        "role": "dialog",
+        "label": "Repeat structures"
+      },
+      {
+        "role": "dialog",
+        "label": "Bars and barlines"
+      },
+      {
+        "role": "dialog",
+        "label": "Holds and pauses"
+      },
+      {
+        "role": "dialog",
+        "label": "Playing techniques"
+      },
+      {
+        "role": "dialog",
+        "label": "Rehearsal mark"
+      },
+      {
+        "role": "dialog",
+        "label": "Text"
+      },
+      {
+        "role": "dialog",
+        "label": "Lyrics"
+      },
+      {
+        "role": "dialog",
+        "label": "Chord symbols"
+      },
+      {
+        "role": "dialog",
+        "label": "Fingering"
+      }
+    ],
+    "EditorLaptopDiagrams": [],
+    "EditorLaptopGrid": [],
+    "EditorLaptopLyrics": [],
+    "EditorLyrics": [],
+    "Exercise": [
+      {
+        "role": "dialog",
+        "label": "Key"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "ExerciseLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Key"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "Explore": [
+      {
+        "role": "menu",
+        "label": "Order"
+      },
+      {
+        "role": "dialog",
+        "label": "Report this song?"
+      }
+    ],
+    "ExploreLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "Order"
+      },
+      {
+        "role": "dialog",
+        "label": "Report this song?"
+      }
+    ],
+    "FingerTechnique": [
+      {
+        "role": "menu",
+        "label": "{{secT}}"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      },
+      {
+        "role": "dialog",
+        "label": "Sort and filter"
+      },
+      {
+        "role": "dialog",
+        "label": "New folder"
+      }
+    ],
+    "FingerTechniqueLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "{{moveT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      },
+      {
+        "role": "dialog",
+        "label": "Sort and filter"
+      },
+      {
+        "role": "dialog",
+        "label": "New folder"
+      }
+    ],
+    "Folder": [
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "menu",
+        "label": "Sort"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "New playlist"
+      },
+      {
+        "role": "dialog",
+        "label": "New song"
+      },
+      {
+        "role": "dialog",
+        "label": "Import"
+      },
+      {
+        "role": "dialog",
+        "label": "Record"
+      },
+      {
+        "role": "menu",
+        "label": "Hymns"
+      }
+    ],
+    "FolderLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "Sort"
+      },
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "menu",
+        "label": "Hymns"
+      },
+      {
+        "role": "dialog",
+        "label": "New playlist"
+      },
+      {
+        "role": "dialog",
+        "label": "New song"
+      },
+      {
+        "role": "dialog",
+        "label": "Import"
+      },
+      {
+        "role": "dialog",
+        "label": "Record"
+      }
+    ],
+    "Groups": [
+      {
+        "role": "dialog",
+        "label": "New group"
+      },
+      {
+        "role": "dialog",
+        "label": "Join with a link"
+      },
+      {
+        "role": "dialog",
+        "label": "Choose a folder"
+      },
+      {
+        "role": "dialog",
+        "label": "Share with a group"
+      },
+      {
+        "role": "alertdialog",
+        "label": "{{rmT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete Choir accompanists?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Stop sharing Choir hymns?"
+      }
+    ],
+    "GroupsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "New group"
+      },
+      {
+        "role": "dialog",
+        "label": "Join with a link"
+      },
+      {
+        "role": "dialog",
+        "label": "Choose a folder"
+      },
+      {
+        "role": "dialog",
+        "label": "Share with a group"
+      },
+      {
+        "role": "alertdialog",
+        "label": "{{rmT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete Choir accompanists?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Stop sharing Choir hymns?"
+      }
+    ],
+    "Intervals": [
+      {
+        "role": "dialog",
+        "label": "{{name}}"
+      },
+      {
+        "role": "menu",
+        "label": "Play as"
+      },
+      {
+        "role": "dialog",
+        "label": "From"
+      },
+      {
+        "role": "dialog",
+        "label": "Interval settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "IntervalsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "{{name}}"
+      },
+      {
+        "role": "menu",
+        "label": "Play as"
+      },
+      {
+        "role": "dialog",
+        "label": "From"
+      },
+      {
+        "role": "dialog",
+        "label": "Interval settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "JazzVocabulary": [
+      {
+        "role": "menu",
+        "label": "{{secT}}"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      },
+      {
+        "role": "dialog",
+        "label": "Sort and filter"
+      },
+      {
+        "role": "dialog",
+        "label": "New folder"
+      }
+    ],
+    "JazzVocabularyLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "{{moveT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      },
+      {
+        "role": "dialog",
+        "label": "Sort and filter"
+      },
+      {
+        "role": "dialog",
+        "label": "New folder"
+      }
+    ],
+    "Laptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      }
+    ],
+    "Learn": [
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "{{newT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "New course"
+      }
+    ],
+    "LearnCourses": [
+      {
+        "role": "dialog",
+        "label": "Courses"
+      },
+      {
+        "role": "dialog",
+        "label": "About the courses"
+      },
+      {
+        "role": "dialog",
+        "label": "New course"
+      }
+    ],
+    "LearnCoursesLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Courses"
+      },
+      {
+        "role": "dialog",
+        "label": "About the courses"
+      },
+      {
+        "role": "dialog",
+        "label": "New course"
+      }
+    ],
+    "LearnLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "{{newT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "New course"
+      }
+    ],
+    "LearnLevel": [
+      {
+        "role": "dialog",
+        "label": "Chapter"
+      }
+    ],
+    "LearnLevelLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Chapter"
+      }
+    ],
+    "LearnYours": [
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "{{newT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Sort"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      }
+    ],
+    "LearnYoursLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "{{newT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Sort"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      }
+    ],
+    "Legal": [],
+    "LegalLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      }
+    ],
+    "Lesson": [
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete How major scales work?"
+      },
+      {
+        "role": "dialog",
+        "label": "Insert"
+      },
+      {
+        "role": "dialog",
+        "label": "Scale"
+      },
+      {
+        "role": "dialog",
+        "label": "About Notes"
+      },
+      {
+        "role": "dialog",
+        "label": "{{blkT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "In this lesson"
+      },
+      {
+        "role": "dialog",
+        "label": "Versions of How major scales work"
+      },
+      {
+        "role": "dialog",
+        "label": "Style: Scale"
+      }
+    ],
+    "LessonLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete How major scales work?"
+      },
+      {
+        "role": "dialog",
+        "label": "Insert"
+      },
+      {
+        "role": "dialog",
+        "label": "Scale"
+      },
+      {
+        "role": "dialog",
+        "label": "About Notes"
+      },
+      {
+        "role": "dialog",
+        "label": "{{blkT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "In this lesson"
+      },
+      {
+        "role": "dialog",
+        "label": "Versions of How major scales work"
+      },
+      {
+        "role": "dialog",
+        "label": "Style: Scale"
+      }
+    ],
+    "Main": [
+      {
+        "role": "menu",
+        "label": "New"
+      }
+    ],
+    "Metronome": [
+      {
+        "role": "dialog",
+        "label": "Subdivision"
+      }
+    ],
+    "MetronomeLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Subdivision"
+      }
+    ],
+    "Pattern": [
+      {
+        "role": "menu",
+        "label": "Play over"
+      },
+      {
+        "role": "dialog",
+        "label": "Publish"
+      },
+      {
+        "role": "dialog",
+        "label": "{{name}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "PatternLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "Play over"
+      },
+      {
+        "role": "dialog",
+        "label": "Publish"
+      },
+      {
+        "role": "dialog",
+        "label": "{{name}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "PatternNew": [
+      {
+        "role": "dialog",
+        "label": "{{name}}"
+      }
+    ],
+    "PatternNewLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "{{name}}"
+      }
+    ],
+    "PlayChord": [],
+    "PlayChordLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      }
+    ],
+    "PlayChromatic": [
+      {
+        "role": "dialog",
+        "label": "Setup"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo ladder"
+      }
+    ],
+    "PlayChromaticLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Setup"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo ladder"
+      }
+    ],
+    "PlayExercise": [
+      {
+        "role": "dialog",
+        "label": "Setup"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo ladder"
+      }
+    ],
+    "PlayExerciseLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Setup"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo ladder"
+      }
+    ],
+    "PlayProgression": [
+      {
+        "role": "dialog",
+        "label": "Setup"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo ladder"
+      }
+    ],
+    "PlayProgressionLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Setup"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo ladder"
+      }
+    ],
+    "PlayWalk": [
+      {
+        "role": "dialog",
+        "label": "Setup"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo ladder"
+      }
+    ],
+    "PlayWalkLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Setup"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo ladder"
+      }
+    ],
+    "Player": [],
+    "PlayerApp": [
+      {
+        "role": "dialog",
+        "label": "Playback options"
+      },
+      {
+        "role": "dialog",
+        "label": "Audio"
+      },
+      {
+        "role": "dialog",
+        "label": "Transpose"
+      },
+      {
+        "role": "dialog",
+        "label": "MIDI keyboard"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano keys"
+      },
+      {
+        "role": "dialog",
+        "label": "Versions"
+      },
+      {
+        "role": "menu",
+        "label": "{{v.name}}"
+      },
+      {
+        "role": "dialog",
+        "label": "View"
+      },
+      {
+        "role": "dialog",
+        "label": "Export"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename version"
+      },
+      {
+        "role": "dialog",
+        "label": "Text"
+      },
+      {
+        "role": "dialog",
+        "label": "Fingering"
+      },
+      {
+        "role": "dialog",
+        "label": "Dynamic"
+      },
+      {
+        "role": "dialog",
+        "label": "Played through"
+      },
+      {
+        "role": "dialog",
+        "label": "{{sheet.name}} chord"
+      }
+    ],
+    "PlayerDesk": [
+      {
+        "role": "dialog",
+        "label": "Playback options"
+      },
+      {
+        "role": "dialog",
+        "label": "Transpose"
+      },
+      {
+        "role": "dialog",
+        "label": "MIDI keyboard"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano keys"
+      },
+      {
+        "role": "dialog",
+        "label": "Version history"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename version"
+      },
+      {
+        "role": "dialog",
+        "label": "Text"
+      },
+      {
+        "role": "dialog",
+        "label": "Fingering"
+      },
+      {
+        "role": "dialog",
+        "label": "Dynamic"
+      },
+      {
+        "role": "menu",
+        "label": "Amazing Grace"
+      },
+      {
+        "role": "menu",
+        "label": "Export"
+      },
+      {
+        "role": "dialog",
+        "label": "Search for an act"
+      },
+      {
+        "role": "dialog",
+        "label": "Shortcuts"
+      },
+      {
+        "role": "dialog",
+        "label": "Played through"
+      },
+      {
+        "role": "menu",
+        "label": "{{v.name}}"
+      },
+      {
+        "role": "dialog",
+        "label": "{{sheet.name}} chord"
+      }
+    ],
+    "PlayerDiagrams": [],
+    "PlayerDone": [],
+    "PlayerDoneLaptop": [],
+    "PlayerHands": [],
+    "PlayerKey": [],
+    "PlayerKeyboard": [],
+    "PlayerLaptop": [],
+    "PlayerLaptopDiagrams": [],
+    "PlayerLaptopGrid": [],
+    "PlayerLaptopKeyboard": [],
+    "PlayerLaptopLoop": [],
+    "PlayerLaptopLyrics": [],
+    "PlayerLaptopParts": [],
+    "PlayerLaptopSheet": [],
+    "PlayerLoop": [],
+    "PlayerPractice": [],
+    "PlayerSettings": [],
+    "PlayerViewDiagrams": [],
+    "PlayerViewGrid": [],
+    "PlayerViewLyrics": [],
+    "PlayerViewSheet": [],
+    "PracticeResult": [],
+    "PracticeResultLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      }
+    ],
+    "Profile": [
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Clear all notifications?"
+      },
+      {
+        "role": "dialog",
+        "label": "Notifications"
+      }
+    ],
+    "ProfileLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Clear all notifications?"
+      },
+      {
+        "role": "dialog",
+        "label": "Notifications"
+      }
+    ],
+    "Progression": [
+      {
+        "role": "menu",
+        "label": "What it plays"
+      },
+      {
+        "role": "dialog",
+        "label": "Key"
+      },
+      {
+        "role": "dialog",
+        "label": "Progression settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "ProgressionEdit": [
+      {
+        "role": "dialog",
+        "label": "About this"
+      },
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "menu",
+        "label": "Publishing"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Discard your changes?"
+      }
+    ],
+    "ProgressionEditLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "About this"
+      },
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "menu",
+        "label": "Publishing"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Discard your changes?"
+      }
+    ],
+    "ProgressionLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "What it plays"
+      },
+      {
+        "role": "dialog",
+        "label": "Key"
+      },
+      {
+        "role": "dialog",
+        "label": "Progression settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "Progressions": [
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "menu",
+        "label": "{{secT}}"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      },
+      {
+        "role": "dialog",
+        "label": "Sort and filter"
+      },
+      {
+        "role": "dialog",
+        "label": "New folder"
+      }
+    ],
+    "ProgressionsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "{{moveT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      },
+      {
+        "role": "dialog",
+        "label": "Sort and filter"
+      },
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "New folder"
+      }
+    ],
+    "Recording": [
+      {
+        "role": "alertdialog",
+        "label": "{{keepT}}"
+      }
+    ],
+    "RecordingLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "alertdialog",
+        "label": "{{keepT}}"
+      }
+    ],
+    "Recordings": [
+      {
+        "role": "menu",
+        "label": "{{moreT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Into"
+      }
+    ],
+    "RecordingsLaptop": [
+      {
+        "role": "menu",
+        "label": "{{moreT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "Into"
+      }
+    ],
+    "Scales": [
+      {
+        "role": "menu",
+        "label": "Play"
+      },
+      {
+        "role": "menu",
+        "label": "Hands"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Tonic"
+      },
+      {
+        "role": "dialog",
+        "label": "Scale"
+      },
+      {
+        "role": "dialog",
+        "label": "Scale settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "ScalesLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "Play"
+      },
+      {
+        "role": "menu",
+        "label": "Hands"
+      },
+      {
+        "role": "dialog",
+        "label": "Tempo"
+      },
+      {
+        "role": "dialog",
+        "label": "Tonic"
+      },
+      {
+        "role": "dialog",
+        "label": "Scale"
+      },
+      {
+        "role": "dialog",
+        "label": "Scale settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Piano"
+      }
+    ],
+    "Settings": [
+      {
+        "role": "dialog",
+        "label": "About this"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Sign out?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Reset progress?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Remove downloaded piano samples?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Restore this backup?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete your account?"
+      },
+      {
+        "role": "dialog",
+        "label": "Change photo"
+      },
+      {
+        "role": "dialog",
+        "label": "{{swTitle}}"
+      }
+    ],
+    "SettingsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "About this"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Sign out?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Reset progress?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Remove downloaded piano samples?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Restore this backup?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete your account?"
+      },
+      {
+        "role": "dialog",
+        "label": "Change photo"
+      },
+      {
+        "role": "dialog",
+        "label": "{{swTitle}}"
+      }
+    ],
+    "SharedFolder": [
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      }
+    ],
+    "SharedFolderLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      }
+    ],
+    "SignIn": [],
+    "SignInLaptop": [
+      {
+        "role": "menu",
+        "label": "Account"
+      }
+    ],
+    "SongSettings": [
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Unpublish it?"
+      },
+      {
+        "role": "dialog",
+        "label": "Licence"
+      },
+      {
+        "role": "dialog",
+        "label": "Export"
+      }
+    ],
+    "SongSettingsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Unpublish it?"
+      },
+      {
+        "role": "dialog",
+        "label": "Licence"
+      },
+      {
+        "role": "dialog",
+        "label": "Export"
+      }
+    ],
+    "Songs": [
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "dialog",
+        "label": "New playlist"
+      },
+      {
+        "role": "dialog",
+        "label": "New song"
+      },
+      {
+        "role": "dialog",
+        "label": "Import"
+      },
+      {
+        "role": "dialog",
+        "label": "Record"
+      }
+    ],
+    "SongsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "menu",
+        "label": "Sort"
+      },
+      {
+        "role": "menu",
+        "label": "New"
+      },
+      {
+        "role": "menu",
+        "label": "{{rowT}}"
+      },
+      {
+        "role": "dialog",
+        "label": "New playlist"
+      },
+      {
+        "role": "dialog",
+        "label": "New song"
+      },
+      {
+        "role": "dialog",
+        "label": "Import"
+      },
+      {
+        "role": "dialog",
+        "label": "Record"
+      }
+    ],
+    "Trash": [
+      {
+        "role": "dialog",
+        "label": "Apply style to"
+      },
+      {
+        "role": "alertdialog",
+        "label": "{{permT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Apply to all folders?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete \u201cHymns\u201d?"
+      },
+      {
+        "role": "menu",
+        "label": "{{whoT}}"
+      }
+    ],
+    "TrashLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "Apply style to"
+      },
+      {
+        "role": "alertdialog",
+        "label": "{{permT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Apply to all folders?"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete \u201cHymns\u201d?"
+      },
+      {
+        "role": "menu",
+        "label": "{{whoT}}"
+      }
+    ],
+    "Tuner": [],
+    "TunerLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      }
+    ],
+    "YourCourseSettings": [
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete Intro to Music Reading?"
+      },
+      {
+        "role": "dialog",
+        "label": "Settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      }
+    ],
+    "YourCourseSettingsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete Intro to Music Reading?"
+      },
+      {
+        "role": "dialog",
+        "label": "Settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      }
+    ],
+    "YourLessonSettings": [
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete How major scales work?"
+      },
+      {
+        "role": "dialog",
+        "label": "Settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      },
+      {
+        "role": "dialog",
+        "label": "In courses"
+      }
+    ],
+    "YourLessonSettingsLaptop": [
+      {
+        "role": "menu",
+        "label": "Ana Popescu"
+      },
+      {
+        "role": "dialog",
+        "label": "{{pageT}}"
+      },
+      {
+        "role": "alertdialog",
+        "label": "Delete How major scales work?"
+      },
+      {
+        "role": "dialog",
+        "label": "Settings"
+      },
+      {
+        "role": "dialog",
+        "label": "Rename"
+      },
+      {
+        "role": "dialog",
+        "label": "In courses"
+      }
+    ]
+  },
+  "components": {
+    "ICON": {
+      "kit": "calm_kit.py",
+      "users": [
+        "account.py",
+        "blocks.py",
+        "chordplayer.py",
+        "chords.py",
+        "course.py",
+        "edit.py",
+        "exercise.py",
+        "flat_songs.py",
+        "global_parts.py",
+        "places.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "profile.py",
+        "recordings.py",
+        "scales.py",
+        "settings.py",
+        "songs.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "BAR": {
+      "kit": "calm_kit.py",
+      "users": ["settings.py"]
+    },
+    "KEYS": {
+      "kit": "calm_kit.py",
+      "users": ["editor.py", "practice_pages.py", "results.py", "scales.py"]
+    },
+    "ROWS": {
+      "kit": "calm_kit.py",
+      "users": ["admin.py"]
+    },
+    "PILL": {
+      "kit": "calm_kit.py",
+      "users": []
+    },
+    "WHEEL": {
+      "kit": "calm_kit.py",
+      "users": []
+    },
+    "SIDEBAR": {
+      "kit": "calm_kit.py",
+      "users": ["chords.py"]
+    },
+    "SONGS_SUB": {
+      "kit": "calm_kit.py",
+      "users": []
+    },
+    "VERSW": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "EDITB": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "MUTEB": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "TOP": {
+      "kit": "kit.py",
+      "users": [
+        "account.py",
+        "admin.py",
+        "chords.py",
+        "course.py",
+        "edit.py",
+        "flat_songs.py",
+        "global_parts.py",
+        "pattern.py",
+        "places.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "profile.py",
+        "progression.py",
+        "recordings.py",
+        "results.py",
+        "scales.py",
+        "settings.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "LPAD": {
+      "kit": "kit.py",
+      "users": [
+        "account.py",
+        "chord_finder.py",
+        "chords.py",
+        "circle.py",
+        "exercise.py",
+        "intervals.py",
+        "metronome.py",
+        "pattern.py",
+        "practice_more.py",
+        "progression.py",
+        "results.py",
+        "scales.py",
+        "songs_more.py",
+        "tuner.py"
+      ]
+    },
+    "IB": {
+      "kit": "kit.py",
+      "users": [
+        "admin.py",
+        "course.py",
+        "edit.py",
+        "flat_songs.py",
+        "global_parts.py",
+        "pattern.py",
+        "places.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "profile.py",
+        "results.py",
+        "scales.py",
+        "settings.py",
+        "songs.py",
+        "songs_more.py"
+      ]
+    },
+    "TB": {
+      "kit": "kit.py",
+      "users": [
+        "course.py",
+        "edit.py",
+        "flat_songs.py",
+        "places.py",
+        "recordings.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "CLOSEB": {
+      "kit": "kit.py",
+      "users": ["account.py", "practice_more.py", "results.py"]
+    },
+    "GEAR": {
+      "kit": "kit.py",
+      "users": ["practice_pages.py"]
+    },
+    "DOTS": {
+      "kit": "kit.py",
+      "users": ["practice_pages.py"]
+    },
+    "TITLEBAR": {
+      "kit": "kit.py",
+      "users": [
+        "flat_songs.py",
+        "global_parts.py",
+        "places.py",
+        "practice_pages.py",
+        "profile.py",
+        "yours.py"
+      ]
+    },
+    "LTITLEBAR": {
+      "kit": "kit.py",
+      "users": [
+        "account.py",
+        "admin.py",
+        "flat_songs.py",
+        "pattern.py",
+        "places.py",
+        "practice_more.py",
+        "profile.py",
+        "recordings.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "LPLACEBAR": {
+      "kit": "kit.py",
+      "users": ["flat_songs.py", "global_parts.py", "places.py", "songs_more.py"]
+    },
+    "PSEARCH": {
+      "kit": "kit.py",
+      "users": ["flat_songs.py", "songs_more.py"]
+    },
+    "LCOL": {
+      "kit": "kit.py",
+      "users": [
+        "flat_songs.py",
+        "pattern.py",
+        "practice_more.py",
+        "profile.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "INFOB": {
+      "kit": "kit.py",
+      "users": ["edit.py", "intervals.py", "pattern.py", "practice_more.py", "settings.py"]
+    },
+    "INFOTIP": {
+      "kit": "kit.py",
+      "users": ["edit.py", "intervals.py", "pattern.py", "practice_more.py", "settings.py"]
+    },
+    "SUBJECT": {
+      "kit": "kit.py",
+      "users": ["practice_pages.py"]
+    },
+    "H2": {
+      "kit": "kit.py",
+      "users": [
+        "course.py",
+        "global_parts.py",
+        "places.py",
+        "practice_pages.py",
+        "profile.py",
+        "songs.py",
+        "songs_more.py"
+      ]
+    },
+    "SEARCHBOX": {
+      "kit": "kit.py",
+      "users": ["admin.py", "flat_songs.py", "settings.py", "songs_more.py"]
+    },
+    "CAPS": {
+      "kit": "kit.py",
+      "users": [
+        "admin.py",
+        "chordplayer.py",
+        "course.py",
+        "edit.py",
+        "global_parts.py",
+        "intervals.py",
+        "places.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "profile.py",
+        "settings.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "SEGC": {
+      "kit": "kit.py",
+      "users": [
+        "chordplayer.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "recordings.py",
+        "settings.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "CHIPS": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py", "edit.py", "songs_more.py", "yours.py"]
+    },
+    "LABELLED": {
+      "kit": "kit.py",
+      "users": ["places.py", "songs_more.py"]
+    },
+    "WCHIPS": {
+      "kit": "kit.py",
+      "users": ["places.py", "practice_more.py", "songs_more.py"]
+    },
+    "STEPPER": {
+      "kit": "kit.py",
+      "users": ["practice_more.py"]
+    },
+    "TOGGLE": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "GROUP": {
+      "kit": "kit.py",
+      "users": [
+        "account.py",
+        "admin.py",
+        "chord_finder.py",
+        "chordplayer.py",
+        "chords.py",
+        "course.py",
+        "edit.py",
+        "editor.py",
+        "exercise.py",
+        "flat_songs.py",
+        "metronome.py",
+        "pattern.py",
+        "places.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "profile.py",
+        "progression.py",
+        "recordings.py",
+        "settings.py",
+        "songs_more.py",
+        "tuner.py",
+        "yours.py"
+      ]
+    },
+    "BTN": {
+      "kit": "kit.py",
+      "users": [
+        "account.py",
+        "admin.py",
+        "chordplayer.py",
+        "course.py",
+        "edit.py",
+        "editor.py",
+        "editor_draft.py",
+        "flat_songs.py",
+        "global_parts.py",
+        "places.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "profile.py",
+        "recordings.py",
+        "results.py",
+        "settings.py",
+        "songs.py",
+        "songs_more.py",
+        "tuner.py",
+        "yours.py"
+      ]
+    },
+    "PLAYBTN": {
+      "kit": "kit.py",
+      "users": ["practice_more.py", "practice_pages.py"]
+    },
+    "DOCK": {
+      "kit": "kit.py",
+      "users": [
+        "edit.py",
+        "flat_songs.py",
+        "practice_pages.py",
+        "recordings.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "DOCK_L": {
+      "kit": "kit.py",
+      "users": ["practice_pages.py"]
+    },
+    "CARD": {
+      "kit": "kit.py",
+      "users": [
+        "exercise.py",
+        "global_parts.py",
+        "pattern.py",
+        "places.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "profile.py",
+        "recordings.py",
+        "scales.py",
+        "settings.py",
+        "songs_more.py"
+      ]
+    },
+    "OCTGRID": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py"]
+    },
+    "LISTPICK": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py"]
+    },
+    "ROOTGRID": {
+      "kit": "kit.py",
+      "users": [
+        "chordplayer.py",
+        "edit.py",
+        "exercise.py",
+        "intervals.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "progression.py"
+      ]
+    },
+    "BSHEET": {
+      "kit": "kit.py",
+      "users": [
+        "admin.py",
+        "chord_finder.py",
+        "chordplayer.py",
+        "chords.py",
+        "course.py",
+        "edit.py",
+        "editor.py",
+        "editor_draft.py",
+        "exercise.py",
+        "flat_songs.py",
+        "global_parts.py",
+        "intervals.py",
+        "metronome.py",
+        "pattern.py",
+        "places.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "profile.py",
+        "progression.py",
+        "recordings.py",
+        "results.py",
+        "scales.py",
+        "settings.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "THINGWIN": {
+      "kit": "kit.py",
+      "users": [
+        "course.py",
+        "edit.py",
+        "pattern.py",
+        "practice_more.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "ROWMENU": {
+      "kit": "kit.py",
+      "users": [
+        "chordplayer.py",
+        "editor.py",
+        "flat_songs.py",
+        "practice_more.py",
+        "recordings.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "SELMENU": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "MENUSHELL": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "POPOVER": {
+      "kit": "kit.py",
+      "users": [
+        "chord_finder.py",
+        "chordplayer.py",
+        "chords.py",
+        "course.py",
+        "edit.py",
+        "editor.py",
+        "exercise.py",
+        "intervals.py",
+        "metronome.py",
+        "pattern.py",
+        "places.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "profile.py",
+        "progression.py",
+        "recordings.py",
+        "results.py",
+        "scales.py",
+        "settings.py",
+        "yours.py"
+      ]
+    },
+    "ADDKEYS": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py", "editor.py", "exercise.py"]
+    },
+    "EDITR": {
+      "kit": "kit.py",
+      "users": ["course.py", "edit.py", "places.py"]
+    },
+    "LTOP": {
+      "kit": "kit.py",
+      "users": [
+        "course.py",
+        "edit.py",
+        "global_parts.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "results.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "TABBAR": {
+      "kit": "kit.py",
+      "users": ["flat_songs.py", "global_parts.py", "places.py", "practice_pages.py", "profile.py"]
+    },
+    "NEWDIAL": {
+      "kit": "kit.py",
+      "users": ["flat_songs.py", "places.py", "yours.py"]
+    },
+    "NEWFAB": {
+      "kit": "kit.py",
+      "users": ["admin.py", "songs_more.py"]
+    },
+    "NEWMENU": {
+      "kit": "kit.py",
+      "users": ["places.py", "yours.py"]
+    },
+    "SHOWSTATES": {
+      "kit": "kit.py",
+      "users": [
+        "account.py",
+        "admin.py",
+        "chord_finder.py",
+        "chordplayer.py",
+        "course.py",
+        "edit.py",
+        "editor.py",
+        "flat_songs.py",
+        "intervals.py",
+        "metronome.py",
+        "pattern.py",
+        "places.py",
+        "practice_more.py",
+        "practice_pages.py",
+        "recordings.py",
+        "scales.py",
+        "settings.py",
+        "songs_more.py",
+        "tuner.py",
+        "yours.py"
+      ]
+    },
+    "EMPTY_T": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "EMPTY": {
+      "kit": "kit.py",
+      "users": [
+        "admin.py",
+        "chordplayer.py",
+        "editor_draft.py",
+        "flat_songs.py",
+        "global_parts.py",
+        "pattern.py",
+        "practice_more.py",
+        "recordings.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "TOAST": {
+      "kit": "kit.py",
+      "users": [
+        "chordplayer.py",
+        "chords.py",
+        "course.py",
+        "edit.py",
+        "places.py",
+        "settings.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "DIALOGBOX": {
+      "kit": "kit.py",
+      "users": ["editor.py", "global_parts.py", "songs_more.py"]
+    },
+    "ASK": {
+      "kit": "kit.py",
+      "users": [
+        "admin.py",
+        "course.py",
+        "edit.py",
+        "editor_draft.py",
+        "practice_more.py",
+        "profile.py",
+        "settings.py",
+        "songs_more.py"
+      ]
+    },
+    "PREVPILL": {
+      "kit": "kit.py",
+      "users": ["edit.py", "settings.py"]
+    },
+    "SECNAME": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "LINELABEL": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "TEXTBOXES": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "A4PAGE": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "PHRASE": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "PLAYHEAD": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "SZ": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "PICKLAYER": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "PICKJS": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "PICKKEYS": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "HISTVIEW": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "HISTKEYS": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "THINGPAGE": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "SONGMENU": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "SONGMENU_KEYS": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "PHTRANSPORT": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py"]
+    },
+    "PARTSECTION": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "PARTKEYS": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "PHBAND": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "PHMODE": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "FROW": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py"]
+    },
+    "FROWS": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py"]
+    },
+    "PHROWS": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py"]
+    },
+    "FSHEET": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py", "editor.py", "editor_draft.py"]
+    },
+    "FRADIO": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "EXPROWS": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "PHMENU": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "PHHIST": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "PHACTS": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "PHKEYS": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "DLGFOOT": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "MODESW": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "HDRTRANSPORT": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py"]
+    },
+    "BANDHDR": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "TRROWS": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "DRAWERBACK": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "OPTSDRAWER": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "NOTESOFF": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "HDRPOPS": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "AUDPANEL": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "HDRKEYS": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "VERPANEL": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "FOLD": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "FOLDKEYS": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "SWITCHROW": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "VIEWPANEL": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "SELFROM": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "SELROW": {
+      "kit": "kit.py",
+      "users": []
+    },
+    "SELKEYS": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "ACCPANEL": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "TBTN": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "SEARCHCARD_F": {
+      "kit": "kit.py",
+      "users": ["editor.py"]
+    },
+    "KEYSCARD_F": {
+      "kit": "kit.py",
+      "users": ["chordplayer.py", "editor.py"]
+    },
+    "LGRIP": {
+      "kit": "lib.py",
+      "users": []
+    },
+    "LIB_ROW": {
+      "kit": "lib.py",
+      "users": []
+    },
+    "SEARCHROW": {
+      "kit": "lib.py",
+      "users": []
+    },
+    "SKELROW": {
+      "kit": "lib.py",
+      "users": []
+    },
+    "NONE": {
+      "kit": "lib.py",
+      "users": []
+    },
+    "BARE": {
+      "kit": "lib.py",
+      "users": []
+    },
+    "SECTIONS": {
+      "kit": "lib.py",
+      "users": []
+    },
+    "NAMEFIELD": {
+      "kit": "lib.py",
+      "users": ["course.py", "places.py", "songs_more.py"]
+    },
+    "NEWNAME": {
+      "kit": "lib.py",
+      "users": ["admin.py", "chordplayer.py", "songs_more.py"]
+    },
+    "ADDROW": {
+      "kit": "lib.py",
+      "users": ["admin.py", "course.py", "places.py", "songs_more.py"]
+    },
+    "ADDCARD": {
+      "kit": "lib.py",
+      "users": ["chordplayer.py", "places.py"]
+    },
+    "FACES": {
+      "kit": "lib.py",
+      "users": ["songs_more.py"]
+    },
+    "LAPSHEET": {
+      "kit": "lib.py",
+      "users": [
+        "chordplayer.py",
+        "course.py",
+        "editor_draft.py",
+        "flat_songs.py",
+        "places.py",
+        "practice_more.py",
+        "songs_more.py",
+        "yours.py"
+      ]
+    },
+    "NEWNAME_L": {
+      "kit": "lib.py",
+      "users": ["admin.py"]
+    },
+    "RENAMEDLG": {
+      "kit": "lib.py",
+      "users": ["editor.py"]
+    },
+    "ANNBAR": {
+      "kit": "lib.py",
+      "users": []
+    },
+    "ANNKEYS": {
+      "kit": "lib.py",
+      "users": []
+    },
+    "HEADG": {
+      "kit": "calm_parts.py",
+      "users": ["blocks.py", "edit.py", "practice_pages.py", "recordings.py"]
+    }
   }
- }
 }

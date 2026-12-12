@@ -5,7 +5,7 @@ import {
   type ChordLessonKey,
   type LessonKey,
 } from '@/entities/progress'
-import type { BarRange } from '@/features/practice'
+import type { BarRange } from '@/features/playback'
 import type { PerformedChord, Performance } from '@/shared/lib/arrangement'
 
 interface Looped {

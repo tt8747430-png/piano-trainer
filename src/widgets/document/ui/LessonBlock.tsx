@@ -1,0 +1,245 @@
+import { Link } from '@tanstack/react-router'
+import { ArrowUpRight } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  imageSource,
+  readProgression,
+  type LessonBlock as Block,
+  type LessonLink,
+  type LessonVariant,
+} from '@/entities/lesson'
+import { pieceById } from '@/entities/piece'
+import {
+  ExampleKeys,
+  intervalExample,
+  IntervalCard,
+  NotesExample,
+  ChordRow,
+  RowRoles,
+  symbolsRow,
+  progressionRow,
+  RowStaff,
+  RowPlay,
+  ScaleExample,
+  VoicingsExample,
+} from '@/features/playback'
+import { localText, useLocale } from '@/shared/i18n'
+import { C_MAJOR, keyParam, noteFromParam, noteParam, numeralsParam } from '@/shared/lib/music'
+import { styleVars, type BlockStyle } from '@/shared/lib/style'
+import { isProgressionRow } from '../model/chord-example'
+import { gridSymbols } from '../model/chord-grid'
+import { ChordExamples } from './ChordExamples'
+import { LessonLinkRow } from './LessonLinkRow'
+import { PatternExample } from './PatternExample'
+import { ButtonLink, ChoiceChips, NO_KEYS, Segmented, type ShownKeys } from '@/shared/ui'
+
+const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}
+
+function OwnKeys({
+  first = NO_KEYS,
+  children,
+}: {
+  first?: ShownKeys
+  children: (onShow: (shown: ShownKeys) => void) => ReactNode
+}) {
+  const [shown, setShown] = useState(first)
+  return (
+    <div className="flex flex-col gap-3">
+      {children(setShown)}
+      <ExampleKeys shown={shown} />
+    </div>
+  )
+}
+
+function LinkCard({ title, target }: { title: string; target: LessonLink }) {
+  return (
+    <ul className="[&_a]:min-h-15 [&_a]:px-0 [&_[data-slot=row-tile]_svg]:size-5">
+      <li>
+        <LessonLinkRow title={title} target={target} />
+      </li>
+    </ul>
+  )
+}
+
+function VariantsBlock({ variants }: { variants: readonly LessonVariant[] }) {
+  const { t } = useTranslation('learn')
+  const locale = useLocale()
+  const [chosen, setChosen] = useState(0)
+  const variant = variants[chosen] ?? variants[0]
+  if (!variant) return null
+  const options = variants.map((each, at) => ({ value: at, label: localText(each.label, locale) }))
+  const choice =
+    variants.length === 2 ? (
+      <Segmented label={t('variants')} value={chosen} options={options} onChange={setChosen} />
+    ) : (
+      <ChoiceChips label={t('variants')} value={chosen} options={options} onChange={setChosen} />
+    )
+  return (
+    <div className="flex flex-col gap-3">
+      <LessonBlock key={chosen} block={variant.example} />
+      {choice}
+      <p aria-live="polite" className="flex flex-col text-base">
+        <span className="font-semibold">{localText(variant.caption, locale)}</span>
+        {variant.text ? (
+          <span className="text-muted-foreground">{localText(variant.text, locale)}</span>
+        ) : null}
+      </p>
+    </div>
+  )
+}
+
+export function StyledBlock({ style, children }: { style: BlockStyle; children: ReactNode }) {
+  return (
+    <div data-block-style="" style={styleVars(style)}>
+      {children}
+    </div>
+  )
+}
+
+function ImageBlock({ src, alt }: { src: string; alt: string }) {
+  const shown = imageSource(src)
+  if (!shown) return null
+  return (
+    <figure>
+      <img src={shown} alt={alt} loading="lazy" className="w-full rounded-card object-cover" />
+    </figure>
+  )
+}
+
+export function LessonBlock(props: { block: Exclude<Block, { kind: 'question' }> }) {
+  const body = <BlockBody {...props} />
+  return props.block.style ? <StyledBlock style={props.block.style}>{body}</StyledBlock> : body
+}
+
+function BlockBody({ block }: { block: Exclude<Block, { kind: 'question' }> }) {
+  const { t } = useTranslation(['learn', 'music'])
+  const locale = useLocale()
+  switch (block.kind) {
+    case 'text':
+      return (
+        <p>
+          {block.lead ? <strong>{localText(block.lead, locale)} </strong> : null}
+          {localText(block.text, locale)}
+        </p>
+      )
+    case 'steps':
+      return (
+        <ol className="flex flex-col gap-2 ps-2 [counter-reset:step]">
+          {block.steps.map((step) => (
+            <li
+              key={step.en}
+              className="grid max-w-[65ch] grid-cols-[1.75rem_minmax(0,1fr)] text-pretty [counter-increment:step] before:pe-2 before:text-right before:text-muted-foreground before:tabular-nums before:content-[counter(step)'.']"
+            >
+              {localText(step, locale)}
+            </li>
+          ))}
+        </ol>
+      )
+    case 'note':
+      return block.rule ? (
+        <div className="flex flex-col gap-1 card p-4">
+          <p className="font-display text-xl font-semibold text-balance">
+            {localText(block.rule, locale)}
+          </p>
+          <p className="text-base text-muted-foreground">{localText(block.text, locale)}</p>
+        </div>
+      ) : (
+        <aside className="flex max-w-[65ch] flex-col gap-0.5 self-start rounded-control bg-muted px-4 py-3">
+          <span className="text-xs font-bold tracking-caps text-muted-foreground uppercase">
+            {t('example.note')}
+          </span>
+          <span className="text-base/[1.45]">{localText(block.text, locale)}</span>
+        </aside>
+      )
+    case 'variants':
+      return <VariantsBlock variants={block.variants} />
+    case 'chords':
+      return !block.melody && isProgressionRow(block.symbols, block.apart) ? (
+        <ChordRow chords={symbolsRow(block.symbols)} onShow={SOUNDS_ONLY}>
+          <RowStaff />
+          <RowPlay variant="soft" />
+        </ChordRow>
+      ) : (
+        <ChordExamples symbols={block.symbols} melody={block.melody} onShow={SOUNDS_ONLY} />
+      )
+    case 'grid':
+      return (
+        <OwnKeys>
+          {(onShow) => <ChordExamples symbols={gridSymbols(block.quality)} onShow={onShow} />}
+        </OwnKeys>
+      )
+    case 'scale':
+      return <ScaleExample root={noteParam(block.root)} kind={block.scale} />
+    case 'interval': {
+      const root = noteParam(block.root)
+      return (
+        <OwnKeys first={intervalExample(noteFromParam(root), block.interval).shown}>
+          {(onShow) => <IntervalCard root={root} name={block.interval} onShow={onShow} />}
+        </OwnKeys>
+      )
+    }
+    case 'notes':
+      return (
+        <NotesExample
+          notes={block.notes}
+          {...(block.bass ? { bass: block.bass } : {})}
+          clef={block.clef}
+          meter={block.meter ?? '4/4'}
+          keyParam={keyParam(block.key ?? C_MAJOR)}
+          onShow={SOUNDS_ONLY}
+        />
+      )
+    case 'voicings':
+      return (
+        <OwnKeys>
+          {(onShow) => (
+            <VoicingsExample
+              voicings={block.voicings}
+              musicKey={block.key}
+              satb={block.satb === true}
+              onShow={onShow}
+            />
+          )}
+        </OwnKeys>
+      )
+    case 'pattern': {
+      const piece = pieceById(block.piece)
+      if (!piece) throw new RangeError(`A lesson plays a pattern over "${block.piece}": no piece`)
+      return <PatternExample pattern={block.pattern} piece={piece} onShow={SOUNDS_ONLY} />
+    }
+    case 'progression': {
+      const { numerals, key, size } = readProgression(block)
+      const motion = block.show === 'motion'
+      return (
+        <ChordRow chords={progressionRow(numerals, key, size)} onShow={SOUNDS_ONLY}>
+          <RowStaff />
+          <RowRoles />
+          <div className="flex flex-wrap items-center gap-2">
+            <RowPlay variant="soft" {...(motion ? { label: t('music:harmony.playChain') } : {})} />
+            <ButtonLink
+              variant="outline"
+              render={
+                <Link
+                  to="/practice/progressions/line"
+                  search={{
+                    key: keyParam(key),
+                    p: numeralsParam(numerals),
+                    size,
+                  }}
+                />
+              }
+            >
+              {t('example.inProgressions')}
+              <ArrowUpRight aria-hidden data-icon="inline-end" />
+            </ButtonLink>
+          </div>
+        </ChordRow>
+      )
+    }
+    case 'link':
+      return <LinkCard title={localText(block.title, locale)} target={block.target} />
+    case 'image':
+      return <ImageBlock src={block.src} alt={localText(block.alt, locale)} />
+  }
+}

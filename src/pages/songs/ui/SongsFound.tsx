@@ -5,7 +5,7 @@ import { useFolderName } from '@/entities/library'
 import { useSetSearch } from '@/shared/lib'
 import { OpensMark, Said, SectionHead } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { FolderFace } from '@/widgets/song-library'
+import { FolderFace } from '@/widgets/collection'
 import type { SongsHome } from '../model/explore-view'
 import type { LibraryPage } from '../model/use-library-page'
 import { LibraryBrowse } from './LibraryBrowse'
@@ -14,7 +14,7 @@ import { SelectionBar } from './SelectionBar'
 import { FRESH } from './songs-fresh'
 
 const ROW =
-  'card flex min-h-14 min-w-0 items-center gap-3 py-2 pr-3 pl-4 text-foreground transition-colors duration-200 ease-out hover:bg-muted'
+  'card flex min-h-14 min-w-0 items-center gap-3 py-2 pr-3 pl-4 text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted'
 
 export function SongsFound({
   page,

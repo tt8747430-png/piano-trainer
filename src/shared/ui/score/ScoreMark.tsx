@@ -20,7 +20,7 @@ export function ScoreMark({
       data-slot={slot}
       data-mark={kind}
       className={cn(
-        'pointer-events-none absolute z-0 transition-[left,width] duration-200 ease-out motion-reduce:transition-none',
+        'pointer-events-none absolute z-0 transition-[left,width] duration-quick ease-out motion-reduce:transition-none',
         MARK_CLASS[kind],
       )}
       style={{ ...box }}

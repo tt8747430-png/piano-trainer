@@ -1,42 +1,33 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useTakesStoreApi, type Take } from '@/entities/take'
-import { keepTakeBars } from '@/features/manage-takes'
-import { barNumber } from '@/shared/lib/music'
-import { ActionRow, SettingsGroup, Stepper } from '@/shared/ui'
-import {
-  AlertDialog,
-  AlertDialogAction,
-  AlertDialogCancel,
-  AlertDialogContent,
-  AlertDialogDescription,
-  AlertDialogFooter,
-  AlertDialogHeader,
-  AlertDialogTitle,
-} from '@/shared/ui/primitives/alert-dialog'
+import { keepTakeBars } from '@/features/manage-items'
+import { printedBarNumber, type BarMarks } from '@/shared/lib/music'
+import { RowButton, ConfirmDialog, SettingsGroup, Stepper } from '@/shared/ui'
 import { wholeTake, type KeptBars } from '../model/kept-bars'
 
 export function KeepBars({
   take,
   kept,
   pickup,
+  bars,
   onChange,
 }: {
   take: Take
   kept: KeptBars
   pickup: boolean
+  bars: readonly BarMarks[]
   onChange: (kept: KeptBars) => void
 }) {
   const { t } = useTranslation('editor')
   const store = useTakesStoreApi()
   const [asking, setAsking] = useState(false)
   const whole = wholeTake(take)
-  const said = (k: number) => barNumber(take.fromBar - 1 + k, pickup)
+  const said = (k: number) => printedBarNumber(bars, take.fromBar - 1 + k, pickup)
   const numbered = { first: said(kept.first), last: said(kept.last) }
   const keep = () => {
     keepTakeBars(store, take.id, kept.first, kept.last)
     onChange({ first: 0, last: kept.last - kept.first })
-    setAsking(false)
   }
   const rows = [
     {
@@ -66,31 +57,27 @@ export function KeepBars({
             min={take.fromBar + whole.first}
             max={take.fromBar + whole.last}
             onChange={(bar) => row.set(bar - take.fromBar)}
-            format={(bar) => String(barNumber(bar - 1, pickup))}
+            format={(bar) => String(printedBarNumber(bars, bar - 1, pickup))}
             decrease={`${row.label} −`}
             increase={`${row.label} +`}
           />
         </div>
       ))}
-      <ActionRow
+      <RowButton
+        tone="link"
         title={t('take.keepIt', numbered)}
         disabled={kept.first === whole.first && kept.last === whole.last}
         onClick={() => setAsking(true)}
       />
-      <AlertDialog open={asking} onOpenChange={setAsking}>
-        <AlertDialogContent>
-          <AlertDialogHeader>
-            <AlertDialogTitle>{t('take.keeping.title', numbered)}</AlertDialogTitle>
-            <AlertDialogDescription>{t('take.keeping.body')}</AlertDialogDescription>
-          </AlertDialogHeader>
-          <AlertDialogFooter>
-            <AlertDialogCancel>{t('take.keeping.cancel')}</AlertDialogCancel>
-            <AlertDialogAction variant="destructive" onClick={keep}>
-              {t('take.keeping.confirm')}
-            </AlertDialogAction>
-          </AlertDialogFooter>
-        </AlertDialogContent>
-      </AlertDialog>
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={t('take.keeping.title', numbered)}
+        body={t('take.keeping.body')}
+        cancel={t('take.keeping.cancel')}
+        action={t('take.keeping.confirm')}
+        onConfirm={keep}
+      />
     </SettingsGroup>
   )
 }

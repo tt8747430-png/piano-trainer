@@ -1,4 +1,4 @@
-_J = json.load(open('/home/user/piano-trainer/design/canvas/journeys.json'))
+_J = json.load(open(CANVAS + '/journeys.json'))
 _SCALE = {'major': 'Major', 'natural': 'Natural minor', 'harmonic': 'Harmonic minor', 'melodic': 'Melodic minor', 'pent': 'Major pentatonic', 'mpent': 'Minor pentatonic', 'majorBlues': 'Major blues', 'blues': 'Blues', 'dorian': 'Dorian', 'phrygian': 'Phrygian', 'lydian': 'Lydian', 'mixolydian': 'Mixolydian', 'locrian': 'Locrian'}
 _FAMILY = {'tri': ('Triads', 7), 'six': ('6th & add', 7), 'sev': ('7th chords', 9), 'nin': ('9ths & more', 14), 'alt': ('Altered 7ths', 9)}
 LEVELS = []

@@ -48,8 +48,7 @@ care shows in a hundred small things done the same way.
 
 ## The loop
 
-1. **Read before touching anything:** the area's section of `owner-way/references/feedback-log.md` (find it by the
-   area's words; Songs is "Library, adding, publishing") and every earlier spec for
+1. **Read before touching anything:** every earlier spec for
    the area (`grep -ril <area> design/specs`), above all a **"The rulings as they stand"** section. A thing a
    ruling removed is never redrawn. A redesign uses best practice and the UI skills freely
    (`owner-way`, Loops and refactors), and the spec is rewritten to what was built at the feature's end.
@@ -78,8 +77,7 @@ care shows in a hundred small things done the same way.
    to the canvas's one URL each time. A vague complaint ("cluttered", "the filters are weird") is answered by the audit and
    the research: draw the recommended fix, then ask about what is still open (in a loop: decide it, ask nothing).
 6. **Each reaction from the owner** is one turn of this loop, in this order: re-read the rulings; change the canvas;
-   run its browser test and look at the screenshots at both sizes; the polish pass (below); publish; write the ruling into the spec and a
-   bullet into the feedback log; commit those files by path and
+   run its browser test and look at the screenshots at both sizes; the polish pass (below); publish; write the ruling into the spec; commit those files by path and
    push (docs go at once); one line saying what changed, then the next turn of the loop in the same message (in a
    loop nothing ends the turn but "stop", `owner-way`).
 7. **When asked what is left to port:** a table in the spec, `# | canvas ruling | app today (files) | port`. Then list
@@ -188,7 +186,7 @@ The one canvas's generator is `design/canvas/`: `index.py` lists every page and 
 area writes its phone and laptop boards from the same parts and state, and the kit (`kit.py`: `GROUP`,
 `BSHEET`, `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`; `calm_kit.py`: `PAGE`, `SHEET`, `INK`, `SOFT`,
 `FILL`, `LINE`, `LINK`, `ACCENT`, `SHADOW`) holds the shared helpers and colours. `checks/` measures a board in the
-real runtime, `checks/run.mjs` taps through it and shoots it, and `checks/regress.py` runs after every rebuild
+real runtime, `checks/run.mjs` taps through it and shoots it, and `rebuild.sh` builds and runs every check
 (`checks/README.md`). A new area is a new file and a new page in `index.py`, drawn from that area's screenshots with
 the kit; never a new canvas.
 
@@ -200,7 +198,7 @@ the kit; never a new canvas.
 | Saying where a feature lives from memory (the Tuner is "in the Tools menu") | check the code, then say it |
 | A reference cited but never read | read its manual page; quote its labels |
 | Several options drawn when the owner asked for one improvement | build the recommendation; ask after, drawn |
-| Rejected patterns returning in new clothes (chips by kind, stars, two-a-row cards) | the feedback log's "Never" lines |
+| Rejected patterns returning in new clothes (chips by kind, stars, two-a-row cards) | the spec's rulings, and `grep -n Never` in the feedback log |
 | App code started while the design is open | the canvas until "ok", then port; in a loop the canvas first, then port at once |
 | Docs left out of a turn | spec, log, drawing, commit, push: every turn |
 | A clean screen called done ("fine is the floor") | the evidence of care: status, undo, recovery, one pattern per situation |

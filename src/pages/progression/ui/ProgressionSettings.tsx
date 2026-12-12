@@ -6,7 +6,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { setProgressions } from '@/features/set-preference'
+import { setProgressions } from '@/features/preferences'
 import { INVERSIONS } from '@/shared/lib/music'
 import { GroupField, GroupRows, GroupSegmented, InversionChoice } from '@/shared/ui'
 

@@ -38,6 +38,7 @@ export { KeyDiagram } from './KeyDiagram'
 export { Labelled } from './Labelled'
 export { MenuSection } from './MenuSection'
 export { LazyScoreView } from './LazyScoreView'
+export { MagicMargin } from './MagicMargin'
 export { LearnedBadge } from './LearnedBadge'
 export { PAGE_TILES, type Tile } from './page-tiles'
 export { ScaleIcon } from './icons/ScaleIcon'
@@ -59,10 +60,9 @@ export {
 } from './FloatingActions'
 export { ActionMenu, type MenuAction, type MenuItem, type MenuSubmenu } from './ActionMenu'
 export { NewDial, NewMenu } from './NewActions'
-export { ActionRow } from './ActionRow'
-export { DangerGroup, DangerRow } from './DangerGroup'
+export { DangerGroup } from './DangerGroup'
 export { MoreMenu } from './MoreMenu'
-export { FloatingBar, FloatingBarButton, FloatingBarPlay, FloatingBarValue } from './FloatingBar'
+export { FloatingBar } from './FloatingBar'
 export {
   FloatingPiece,
   FloatingPieceLink,
@@ -92,8 +92,8 @@ export {
   GroupRows,
   GroupSegmented,
   GroupSwitch,
-  useRowSurface,
 } from './GroupRows'
+export { useRowSurface } from './row-surface'
 export { HandsPicture, HandsSegmented } from './HandsSegmented'
 export { KeyPicker } from './pickers/KeyPicker'
 export { KeysChecklist } from './pickers/KeysChecklist'
@@ -136,7 +136,6 @@ export { CheckMark } from './CheckMark'
 export { RowCheck } from './RowCheck'
 export { RowFace } from './RowFace'
 export { RowGroup } from './RowGroup'
-export { ViewPill } from './ViewPill'
 export { RowLink } from './RowLink'
 export { HEADED_SECTION, SeeAll, SectionHead } from './SectionHead'
 export { KindTile } from './KindTile'
@@ -150,13 +149,16 @@ export { usePageHeading } from './use-page-heading'
 export { Segmented } from './Segmented'
 export { ChordText } from './ChordText'
 export { RaisedSymbol } from './RaisedSymbol'
-export { LeadSymbol, symbolLetters } from './LeadSymbol'
+export { LeadSymbol } from './LeadSymbol'
+export { symbolLetters } from './symbol-parts'
 export { SheetLayoutPicker } from './SheetLayoutPicker'
 export { SheetPill } from './SheetPill'
 export { SheetToolsContext } from './sheet-tools'
-export { CanvasZoomHost, type CanvasZoom } from './canvas-zoom'
+export { CanvasHand, CanvasScale, CanvasZoomHost, type CanvasZoom } from './canvas-zoom'
 export { PictureTiles } from './PictureTiles'
-export { Sheet, SheetContent, SheetTrigger, standAt } from './Sheet'
+export { Sheet, SheetContent, SheetTrigger } from './Sheet'
+export { standAt } from './pressed-anchor'
+export { SheetRowTrigger } from './SheetRowTrigger'
 export { useClearsToast } from './use-clears-toast'
 export { SettingsWindow } from './SettingsWindow'
 export { PanelFold, PanelField } from './PanelFold'
@@ -168,8 +170,10 @@ export { ChoiceCard } from './ChoiceCard'
 export { SettingsGroup } from './SettingsGroup'
 export { ShowAll } from './ShowAll'
 export { SwitchRow } from './SwitchRow'
+export { PanSlider } from './PanSlider'
 export { VolumeSlider } from './VolumeSlider'
 export { ToggleChips } from './ToggleChips'
+export { HoverTips } from './HoverTips'
 export { ToolKey } from './ToolKey'
 export { KeysWait } from './keys-wait'
 export { TypedField } from './TypedField'
@@ -177,10 +181,15 @@ export { PageCanvas } from './PageCanvas'
 export { SheetPage } from './SheetPage'
 export { PHONE_PAGE_INSET, PHONE_PAGE_MOST, PhoneScorePage } from './PhoneScorePage'
 export { LINES_HEAD, SheetTitle, type TitlePlace } from './SheetTitle'
-export { PageCredits, SheetCredits } from './SheetCredits'
-export { useCreditLine } from './use-credit-line'
-export { hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
-export { useCanvasReveal } from './canvas-reveal'
+export { PageCredits, SheetCredits, type CreditEdit } from './SheetCredits'
+export { PageTextStyle, usePageText, useTextScale } from './page-text'
+export { OctaveShift, useOctaveShift } from './octave-shift'
+export { NoteSpelling, useNoteSpelling } from './note-spelling'
+export { useCreditSidesOf, type CreditField, type CreditSides } from './use-credit-line'
+export { InlineText } from './InlineText'
+export { endTextHeight, hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
+export { SheetEndText } from './SheetEndText'
+export { FollowPlayheadContext, useCanvasReveal } from './canvas-reveal'
 export { useSameWhileEqual } from './use-same-while-equal'
 export { FilterChips, type FilterChipOn } from './FilterChips'
 export { FilteredNotice } from './FilteredNotice'
@@ -208,11 +217,11 @@ export {
   Band,
   BandButton,
   BandClose,
-  BandHistory,
   BandModes,
   BandOptions,
   BandPill,
   BandTransport,
+  COARSE_REACH,
   GoToStartGlyph,
   PlayGlyph,
   type TransportKeys,
@@ -221,9 +230,17 @@ export { PhoneBand, PhoneBandButton, PhoneMenuButton, PhoneTransport } from './P
 export { PageSection, PhonePage } from './PhonePage'
 export { FormDialog } from './FormDialog'
 export { CheckedRows } from './CheckedRows'
-export { PHONE_MENU_RULE, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'
+export { PhoneMenuRule, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './PhoneMenuPanel'
 export { DialogField } from './DialogField'
 export { ActSearch, type SearchedAct } from './ActSearch'
-export { Rail, RailButton, RailPanel, RailPanelWidth } from './Rail'
+export { Rail, RailButton, RailPanel } from './Rail'
+export {
+  RailPanelWindow,
+  PANEL_MODES,
+  RailPanelWidth,
+  type PanelMode,
+  type PanelWindow,
+} from './rail-panel'
 export { MetronomeIcon } from './icons/MetronomeIcon'
 export { ResizeGrip } from './ResizeGrip'
+export { useModeTabs, type ModeTab, type ScoreMode } from './mode-tabs'

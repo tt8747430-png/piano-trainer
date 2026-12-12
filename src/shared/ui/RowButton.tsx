@@ -10,7 +10,7 @@ export function RowButton({
   disabled = false,
   reason,
   current = false,
-  destructive = false,
+  tone,
   opens = false,
   trigger,
   ref,
@@ -20,7 +20,7 @@ export function RowButton({
   disabled?: boolean
   reason?: string | undefined
   current?: boolean
-  destructive?: boolean
+  tone?: 'link' | 'danger'
   opens?: boolean
   trigger?: ComponentProps<'button'>
   ref?: Ref<HTMLButtonElement>
@@ -35,10 +35,12 @@ export function RowButton({
       disabled={disabled}
       {...greyed.props}
       aria-current={current ? 'true' : undefined}
+      data-danger={tone === 'danger' ? '' : undefined}
       className={cn(
         ROW_CLASS,
         'w-full text-left disabled:opacity-50 disabled:hover:bg-transparent aria-[current=true]:bg-muted',
-        destructive &&
+        tone === 'link' && '[&_[data-slot=row-title]]:text-link',
+        tone === 'danger' &&
           'text-destructive [&_[data-slot=row-tile]]:bg-destructive/10 [&_[data-slot=row-tile]]:text-destructive',
         trigger?.className,
       )}

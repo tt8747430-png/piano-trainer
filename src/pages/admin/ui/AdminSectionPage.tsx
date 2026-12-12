@@ -1,7 +1,7 @@
 import { useMemo, type JSX } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useAccount } from '@/shared/lib/account'
-import { NotOpen } from '@/widgets/content-editor'
+import { NotOpen } from '@/widgets/document'
 import {
   isAdminSection,
   SettingsScreen,

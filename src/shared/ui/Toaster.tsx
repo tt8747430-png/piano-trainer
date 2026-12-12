@@ -18,7 +18,7 @@ function Toasts() {
     <Toast
       key={each.id}
       toast={each}
-      className="min-h-13 rounded-card border-0 bg-foreground text-background shadow-none data-starting-style:[transform:translateY(1rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-200 [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(0.5rem)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
+      className="min-h-13 rounded-card border-0 bg-foreground text-background shadow-none data-starting-style:[transform:translateY(1rem)] data-starting-style:opacity-0 data-ending-style:opacity-0 data-ending-style:duration-quick [&[data-ending-style]:not([data-limited]):not([data-swipe-direction])]:[transform:translateY(0.5rem)] focus-visible:outline-3 focus-visible:outline-offset-2 focus-visible:outline-ring focus-visible:outline-solid"
     >
       <ToastContent className="gap-2 py-1 pr-1 pl-4">
         <ToastTitle className="line-clamp-2 min-w-0 flex-1 font-sans text-subhead/5 font-normal" />
@@ -45,7 +45,7 @@ export function Toaster() {
         <BaseToast.Viewport
           data-slot="toast-viewport"
           aria-label={t('notifications')}
-          className="pointer-events-none toast-column toast-foot z-60 print:hidden"
+          className="pointer-events-none toast-column toast-foot z-toast print:hidden"
         >
           <Toasts />
         </BaseToast.Viewport>

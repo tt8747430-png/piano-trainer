@@ -1,23 +1,23 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { Download, Play, Square } from 'lucide-react'
+import { Download } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { factsOf, useRepertoire } from '@/entities/piece'
 import { isTakeId, selectTake, useTakes, useTakesStoreApi, type Take } from '@/entities/take'
-import { deleteTake } from '@/features/manage-takes'
+import { deleteTake } from '@/features/manage-items'
 import {
   BackButton,
   ButtonLink,
   DangerGroup,
-  DangerRow,
+  RowButton,
   NotFound,
+  PlayButton,
   RoundButton,
   sayUndo,
   ScreenHeader,
 } from '@/shared/ui'
 import { useLocale } from '@/shared/i18n'
-import { Button } from '@/shared/ui/primitives/button'
-import { TakeRoll } from '@/widgets/take-roll'
+import { TakeRoll } from '@/widgets/score-view'
 import { clockTime } from '../model/clock-time'
 import { wholeTake, type KeptBars } from '../model/kept-bars'
 import { useTakeDownload } from '../model/use-take-download'
@@ -29,12 +29,13 @@ import { TakeNameField } from './TakeNameField'
 import { monthDaySaid } from '@/shared/lib'
 
 function TakeView({ take }: { take: Take }) {
-  const { t } = useTranslation(['editor', 'music', 'common'])
+  const { t } = useTranslation(['editor', 'music'])
   const locale = useLocale()
   const song = useSongTitle(take.pieceId)
   const played = useRepertoire().piece(take.pieceId)
-  const pickup = played ? factsOf(played).pickup : false
-  const play = useTakePlay(take)
+  const facts = played ? factsOf(played) : null
+  const pickup = facts?.pickup ?? false
+  const play = useTakePlay()
   const title = useTakeTitle(take)
   const download = useTakeDownload(take)
   const store = useTakesStoreApi()
@@ -62,20 +63,12 @@ function TakeView({ take }: { take: Take }) {
       <div className="page-column flex flex-col gap-4 lg:mx-0 lg:max-w-[73.75rem] lg:px-[calc(3.5rem-var(--gutter))]">
         <TakeNameField take={take} />
         <div className="flex items-center gap-3">
-          <Button
-            size="icon"
-            aria-label={playing ? t('common:stop') : t('take.play')}
-            title={playing ? t('common:stop') : t('take.play')}
-            aria-pressed={playing}
-            onClick={() => (playing ? play.stop() : play.playFrom(0))}
-            className="size-13 shrink-0 hover:brightness-95 [&_svg]:size-5 [&_svg]:fill-current"
-          >
-            {playing ? (
-              <Square aria-hidden className="fill-current" />
-            ) : (
-              <Play aria-hidden className="fill-current" />
-            )}
-          </Button>
+          <PlayButton
+            label={t('take.play')}
+            playing={playing}
+            onClick={() => (playing ? play.stop() : play.playFrom(take, 0))}
+            className="size-13"
+          />
           <div className="flex min-w-0 flex-col">
             <p className="font-semibold tabular-nums">
               {t('recorder.detail', {
@@ -93,14 +86,20 @@ function TakeView({ take }: { take: Take }) {
           kept={kept}
           pickup={pickup}
           playing={play.playing}
-          onPlayFrom={play.playFrom}
+          onPlayFrom={(bar) => play.playFrom(take, bar)}
           bars
           className="h-30 lg:h-55"
         />
         <div className="flex w-full flex-col lg:max-w-140">
-          <KeepBars take={take} kept={kept} pickup={pickup} onChange={setKept} />
+          <KeepBars
+            take={take}
+            kept={kept}
+            pickup={pickup}
+            bars={facts?.bars ?? []}
+            onChange={setKept}
+          />
           <DangerGroup>
-            <DangerRow title={t('recorder.delete')} onClick={remove} />
+            <RowButton tone="danger" title={t('recorder.delete')} onClick={remove} />
           </DangerGroup>
         </div>
       </div>

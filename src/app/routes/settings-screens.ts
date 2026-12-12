@@ -35,3 +35,4 @@ export {
 } from '@/pages/profile'
 export { PrivacyPage, TermsPage } from '@/pages/legal'
 export { isBadgeId, isMilestoneId } from '@/entities/progress'
+export { SettingsDialog } from '@/widgets/settings-screen'

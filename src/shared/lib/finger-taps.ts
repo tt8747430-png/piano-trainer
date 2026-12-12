@@ -1,9 +1,10 @@
 import { useEffect, useEffectEvent, type RefObject } from 'react'
+import { doneTick } from './haptics'
 
 const TAP_MS = 300
 const STILL_PX = 10
 
-export type FingerTap = 2 | 3
+type FingerTap = 2 | 3
 
 type Touchdown = {
   readonly at: number
@@ -12,7 +13,7 @@ type Touchdown = {
   readonly moved: boolean
 }
 
-export function fingerTap(down: Touchdown, now: number): FingerTap | null {
+function fingerTap(down: Touchdown, now: number): FingerTap | null {
   if (down.moved || now - down.at > TAP_MS) return null
   return down.fingers === 2 || down.fingers === 3 ? down.fingers : null
 }
@@ -49,7 +50,10 @@ export function useFingerTaps(
       if (!down || event.touches.length > 0) return
       const tap = fingerTap(down, event.timeStamp)
       down = null
-      if (tap) tapped(tap)
+      if (tap) {
+        doneTick()
+        tapped(tap)
+      }
     }
     const cancel = () => {
       down = null

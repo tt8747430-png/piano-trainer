@@ -18,16 +18,15 @@ import {
   type PatternBook,
 } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
-import { PinnedKeyboard } from '@/features/live-keyboard'
-import { PianoButton } from '@/widgets/practice-pages'
+import { PinnedKeyboard, useShownKeys, PROGRESSION } from '@/features/playback'
+import { PianoButton, EntryRow } from '@/widgets/collection'
 import {
   deleteOwnPattern,
   restoreOwnPattern,
-  toggleFavourite,
+  togglePatternFavourite,
   toggleHidden,
-} from '@/features/manage-patterns'
-import { useMarkPracticeUsed } from '@/features/manage-practice-library'
-import { useShownKeys } from '@/features/play-example'
+  useMarkPracticeUsed,
+} from '@/features/manage-items'
 import { Button } from '@/shared/ui/primitives/button'
 import { localText, useLocale } from '@/shared/i18n'
 import {
@@ -43,12 +42,10 @@ import {
   ScreenHeader,
   type MenuAction,
 } from '@/shared/ui'
-import { PatternPieces, PatternStaff, usePatternSample } from '@/widgets/pattern-music'
-import { EntryRow } from '@/widgets/piece-list'
+import { PatternPieces, PatternStaff, usePatternSample } from '@/widgets/score-view'
 import { useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@/shared/lib/music'
-import { PROGRESSION } from '@/features/practice'
-import { ProgressionPractice } from '@/widgets/progression-explorer'
+import { ProgressionPractice } from '@/widgets/explorer'
 import { PatternPublishWindow } from './PatternPublishWindow'
 
 const FOLDED = 5
@@ -61,7 +58,7 @@ function FavouriteButton({ pattern }: { pattern: BookPattern }) {
     <NameHeart
       pressed={favourite}
       label={t('patterns.favourite')}
-      onToggle={() => toggleFavourite(store, pattern.ref)}
+      onToggle={() => togglePatternFavourite(store, pattern.ref)}
     />
   )
 }

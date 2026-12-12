@@ -1,5 +1,13 @@
 import type { NoteHand, Performance, PerformanceNote } from '@/shared/lib/arrangement'
-import { isCompound, TICKS_PER_BEAT, type Midi, type Tick } from '@/shared/lib/music'
+import {
+  isCompound,
+  QUARTER_TONE_CENTS,
+  MICROTONE_CENTS,
+  swingOf,
+  TICKS_PER_BEAT,
+  type Midi,
+  type Tick,
+} from '@/shared/lib/music'
 import {
   barClicks,
   barGrid,
@@ -12,7 +20,15 @@ import { clickLevel, voicedClick, type ClickVoicing } from './click-voice'
 import { joinedNotes } from './legato'
 import { glissandoTargets, loudness, markedSounds, rollOffsets, tremoloPartners } from './marks'
 import { pedalHeld, pedalSpans } from './pedal-marks'
-import { isSwung, swingTick, type SwingFeel } from './swing'
+import {
+  emphasised,
+  espressivoLevels,
+  rubatoEasings,
+  voiceBalance,
+  type Espressivo,
+  type Rubato,
+} from './feel'
+import { isSwung, SWING_SHARE, swungBy, writtenShare, type SwingFeel } from './swing'
 import { tempoWarp } from './tempo-marks'
 
 export const HANDS = ['both', 'rh', 'lh'] as const
@@ -39,6 +55,7 @@ export interface NoteSound {
   readonly part?: NoteHand
   readonly staff?: number
   readonly instrument?: PitchedInstrument
+  readonly cents?: number
 }
 
 export type PitchedInstrument = 'piano' | 'bassElectric' | 'bassUpright'
@@ -91,6 +108,10 @@ interface ScheduleOptions {
   readonly clicks?: boolean
   readonly voicing?: ClickVoicing
   readonly swing?: SwingFeel
+  readonly espressivo?: Espressivo
+  readonly balance?: boolean
+  readonly rubato?: Rubato
+  readonly finalGap?: number
 }
 
 export interface Cue {
@@ -117,55 +138,111 @@ const JOINED = 1.03
 export const isAudible = (n: PerformanceNote, hands: Audible): boolean =>
   hands[n.hand] && n.silent !== true
 
-function swungOnGrid(music: BarsInMeter, tick: Tick, feel: SwingFeel): number {
+function swungOnGrid(music: BarsInMeter, tick: Tick, share: number): number {
   const index = Math.max(
     0,
     music.bars.findLastIndex((bar) => bar.startTick <= tick),
   )
   const origin = barGrid(music, index).start
-  return origin + swingTick(tick - origin, feel)
+  return origin + swungBy(tick - origin, share)
 }
 
-function swungSixteenth(tick: Tick, feel: SwingFeel): number {
+function swungSixteenth(tick: Tick, share: number): number {
   const half = TICKS_PER_BEAT / 2
   const start = Math.floor(tick / half) * half
-  return start + swingTick((tick - start) * 2, feel) / 2
+  return start + swungBy((tick - start) * 2, share) / 2
 }
 
 export function placement(
   performance: Pick<Performance, 'meter' | 'bars' | 'notes' | 'timing'>,
   swing: SwingFeel | undefined,
+  tempo = 90,
 ): (tick: Tick) => number {
   if (isCompound(performance.meter)) return (tick) => tick
   const asked = swing !== undefined && isSwung(swing)
-  const feel: SwingFeel = asked ? swing : 'medium'
+  const played = SWING_SHARE[asked ? swing : 'medium']
   const marks = (performance.timing ?? performance.notes)
     .flatMap((n) => (n.marks?.swing ? [{ tick: n.startTick, swing: n.marks.swing }] : []))
     .sort((a, b) => a.tick - b.tick)
   if (marks.length === 0)
-    return asked ? (tick) => swungOnGrid(performance, tick, feel) : (tick) => tick
+    return asked ? (tick) => swungOnGrid(performance, tick, played) : (tick) => tick
   return (tick) => {
     const region =
       marks.findLast((mark) => mark.tick <= tick)?.swing ?? (asked ? 'eighths' : 'straight')
-    if (region === 'straight') return tick
-    return region === 'eighths' ? swungOnGrid(performance, tick, feel) : swungSixteenth(tick, feel)
+    const written = swingOf(region)
+    if (!written) return tick
+    const share =
+      written.strength === 'medium' ? played : writtenShare(written.unit, written.strength, tempo)
+    return written.unit === 'eighths'
+      ? swungOnGrid(performance, tick, share)
+      : swungSixteenth(tick, share)
   }
+}
+
+const DOWNBEAT = 1.08
+const STRONG_BEAT = 1.04
+const OFF_BEAT = 0.96
+
+function metricEmphasis(music: BarsInMeter): (tick: Tick) => number {
+  return (tick) => {
+    const index = music.bars.findLastIndex((bar) => bar.startTick <= tick)
+    if (index < 0) return 1
+    const { start, beats } = barGrid(music, index)
+    const into = tick - start
+    if (into === 0) return DOWNBEAT
+    const beat = beats.find((each) => each.tick === into)
+    return beat ? (beat.accent ? STRONG_BEAT : 1) : OFF_BEAT
+  }
+}
+
+const isDotted = (ticks: Tick): boolean => {
+  const plain = (ticks * 2) / 3
+  return Number.isInteger(Math.log2(plain / (TICKS_PER_BEAT / 16)))
 }
 
 const keyAt = (performance: Performance, tick: Tick) =>
   performance.bars.findLast((bar) => bar.startTick <= tick)?.key ?? performance.key
 
+type Placing = Pick<ScheduleOptions, 'tempo' | 'swing' | 'rubato'>
+
+function placer(performance: Performance, { tempo, swing, rubato = 'meccanico' }: Placing) {
+  const swung = placement(performance, swing, checkedTempo(tempo))
+  const warp = tempoWarp(
+    performance.timing ?? performance.notes,
+    performance.bars[0]?.tempo,
+    rubatoEasings(performance, rubato),
+    (performance.liveTempo ?? []).map(({ tick, until, factor }) => ({
+      tick,
+      until,
+      target: factor,
+    })),
+  )
+  return (tick: Tick) => warp(swung(tick))
+}
+
+export const secondsAt = (performance: Performance, tick: Tick, placing: Placing): number =>
+  secondsFor(placer(performance, placing)(tick), checkedTempo(placing.tempo))
+
 export function schedule(performance: Performance, options: ScheduleOptions): Scheduled {
   const { hands, fromTick = 0, toTick = performance.totalTicks } = options
   const tempo = checkedTempo(options.tempo)
-  const swung = placement(performance, options.swing)
-  const marked = performance.timing ?? performance.notes
-  const warp = tempoWarp(marked, performance.bars[0]?.tempo)
-  const place = (tick: Tick) => warp(swung(tick))
+  const { espressivo = 'senza' } = options
+  const place = placer(performance, options)
   const pedal = pedalHeld(performance.pedal)
   const counted = options.countIn ? countInBeats(performance, fromTick) : []
   const musicStart = secondsFor(place(fromTick) - place(counted[0]?.tick ?? fromTick), tempo)
-  const at = (tick: Tick) => musicStart + secondsFor(place(tick) - place(fromTick), tempo)
+  const finalGap = options.finalGap ?? 0
+  const gaps = finalGap
+    ? performance.bars.flatMap((bar, i) => {
+        const next = performance.bars[i + 1]
+        return bar.barline === 'final' && next && next.startTick > fromTick ? [next.startTick] : []
+      })
+    : []
+  const gapsBy = (reached: (gap: Tick) => boolean) => finalGap * gaps.filter(reached).length
+  const at = (tick: Tick) =>
+    musicStart + secondsFor(place(tick) - place(fromTick), tempo) + gapsBy((gap) => gap <= tick)
+  const till = (tick: Tick) =>
+    musicStart + secondsFor(place(tick) - place(fromTick), tempo) + gapsBy((gap) => gap < tick)
   const clicked = options.clicks !== false
   const { voicing } = options
   const countIn: Sound[] = clicked
@@ -180,6 +257,9 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
   const heard = (n: PerformanceNote) =>
     inPass(n.startTick) || (n.startTick < fromTick && n.startTick + n.durationTicks > fromTick)
   const levels = loudness(performance.notes)
+  const emphasis = emphasised(espressivo) ? metricEmphasis(performance) : () => 1
+  const shaped = espressivoLevels(performance, espressivo)
+  const balanced = options.balance ? voiceBalance(performance.notes) : []
   const rolls = rollOffsets(performance.notes)
   const glissTo = glissandoTargets(performance.notes)
   const partners = tremoloPartners(performance.notes)
@@ -191,10 +271,10 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
     const partner = partners[i] === undefined ? undefined : performance.notes[partners[i]]
     if (inTremolo.has(i) && n.startTick >= fromTick) return []
     const start = Math.max(fromTick, n.startTick)
-    const released = pedal(n.startTick) ?? 0
+    const released = pedal(n.startTick, n.startTick + n.durationTicks) ?? 0
     const written = Math.min(n.startTick + n.durationTicks, toTick)
     const end = Math.min(Math.max(written, released), toTick)
-    const full = at(end) - at(start)
+    const full = till(end) - at(start)
     const length = (seconds: number) =>
       Math.max(SHORTEST_NOTE, seconds * (joined.has(i) ? JOINED : LEGATO))
     const sound = {
@@ -202,23 +282,32 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
       midi: n.midi,
       at: at(start) + (rolls[i] ?? 0),
       duration: length(full),
-      ...(end > written ? { held: length(at(written) - at(start)) } : {}),
-      velocity: n.velocity * (levels[i] ?? 1),
+      ...(end > written ? { held: length(till(written) - at(start)) } : {}),
+      velocity:
+        n.velocity *
+        (levels[i] ?? 1) *
+        emphasis(n.startTick) *
+        (shaped[i] ?? 1) *
+        (balanced[i] ?? 1),
       part: n.hand,
       ...(n.staff === undefined ? {} : { staff: n.staff }),
+      ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
+      ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
     }
     const marks = n.startTick >= fromTick ? n.marks : undefined
     const to = glissTo[i]
     return markedSounds(sound, marks, {
       key: keyAt(performance, n.startTick),
+      spelled: n.spelled,
       thirtySecond,
       full,
+      written: { seconds: till(written) - at(start), dotted: isDotted(n.durationTicks) },
       ...(to === undefined ? {} : { glissTo: to }),
       ...(partner && partner.startTick < toTick
         ? {
             tremoloWith: {
               midi: partner.midi,
-              full: at(Math.min(partner.startTick + partner.durationTicks, toTick)) - at(start),
+              full: till(Math.min(partner.startTick + partner.durationTicks, toTick)) - at(start),
             },
           }
         : {}),
@@ -321,6 +410,8 @@ export function beatGroupSounds(
         velocity: n.velocity,
         part: n.hand,
         ...(n.staff === undefined ? {} : { staff: n.staff }),
+        ...(n.marks?.quarter ? { cents: n.marks.quarter * QUARTER_TONE_CENTS } : {}),
+        ...(n.marks?.microtone ? { cents: MICROTONE_CENTS[n.marks.microtone] } : {}),
       },
     ]
   })
@@ -331,7 +422,7 @@ export function untilNextBeatGroup(
   beatGroup: number,
   options: { readonly tempo: number; readonly swing?: SwingFeel },
 ): number {
-  const place = placement(performance, options.swing)
+  const place = placement(performance, options.swing, options.tempo)
   const tick = performance.beatGroups[beatGroup]?.tick ?? 0
   const next = performance.beatGroups[beatGroup + 1]?.tick ?? tick + TICKS_PER_BEAT
   return secondsFor(place(next) - place(tick), options.tempo)

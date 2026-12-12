@@ -1,6 +1,6 @@
 import { mergeProps } from '@base-ui/react/merge-props'
 import { useRender } from '@base-ui/react/use-render'
-import { createContext, use, type ComponentProps, type ReactNode } from 'react'
+import { use, type ComponentProps, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { InfoTip } from './InfoTip'
 import { Listbox } from './Listbox'
@@ -9,20 +9,13 @@ import { ROW_ROOM } from './row-class'
 import type { OptionValue } from './option'
 import { Segmented } from './Segmented'
 import { SwitchRow } from './SwitchRow'
+import { Surface, type RowSurface } from './row-surface'
 
 const ROW = `${ROW_ROOM} w-full text-base`
 
-const BAND_ROW = 'flex min-h-11 w-full items-center gap-3 ps-3 pe-1 text-[0.9375rem]'
-
-type RowSurface = 'fill' | 'sheet' | 'panel' | 'band'
-
-const Surface = createContext<RowSurface>('fill')
+const BAND_ROW = 'flex min-h-11 w-full items-center gap-3 ps-3 pe-2 text-subhead'
 
 const COMPACT: readonly RowSurface[] = ['panel', 'band']
-
-export function useRowSurface(): RowSurface {
-  return use(Surface)
-}
 
 function useRow() {
   return COMPACT.includes(use(Surface)) ? BAND_ROW : ROW
@@ -48,7 +41,7 @@ export function GroupRows({
       aria-label={label}
       data-slot="settings-card"
       className={cn(
-        'flex flex-col rows-line overflow-hidden',
+        'flex flex-col rows-line overflow-hidden has-focus-visible:overflow-visible',
         surface === 'band'
           ? '-mx-3 overflow-visible'
           : surface === 'sheet' || surface === 'panel'
@@ -102,7 +95,7 @@ export function GroupField({
     <div data-setting={setting} className={cn('flex flex-col gap-2 py-3 ps-4 pe-3', className)}>
       {label ? (
         <span className="flex min-w-0 items-center gap-1.5">
-          <span aria-hidden className="text-base leading-[normal]">
+          <span aria-hidden className="text-base leading-natural">
             {label}
           </span>
           {label && info ? <InfoTip name={label}>{info}</InfoTip> : null}
@@ -211,11 +204,13 @@ export function GroupAction({
   onClick,
   tone = 'link',
   disabled = false,
+  keys,
 }: {
   label: string
   onClick: () => void
   tone?: keyof typeof ACTION_TONE
   disabled?: boolean
+  keys?: string | undefined
 }) {
   const row = useRow()
   return (
@@ -230,7 +225,14 @@ export function GroupAction({
         ACTION_TONE[tone],
       )}
     >
-      {label}
+      {keys ? (
+        <>
+          <span className="min-w-0 flex-1 text-start">{label}</span>
+          <kbd className="font-sans text-footnote text-muted-foreground">{keys}</kbd>
+        </>
+      ) : (
+        label
+      )}
     </button>
   )
 }

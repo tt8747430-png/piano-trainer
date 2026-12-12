@@ -21,7 +21,7 @@ export function FloatingPieces({
       className={
         tool
           ? 'mx-auto flex items-center justify-center gap-3 lg:-mb-2'
-          : 'grid w-full lg:-mb-2 grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-2 *:first:justify-self-end *:last:justify-self-start'
+          : 'pointer-events-none! grid w-full lg:-mb-2 grid-cols-[minmax(max-content,1fr)_auto_minmax(max-content,1fr)] items-center gap-2 *:pointer-events-auto *:first:justify-self-end *:last:justify-self-start'
       }
     >
       {children}
@@ -30,7 +30,7 @@ export function FloatingPieces({
 }
 
 const PIECE =
-  'glass h-14 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 text-foreground hover:bg-glass active:scale-96 [&_svg:not([class*=size-])]:size-5.5'
+  'glass relative h-14 min-w-18 shrink-0 flex-col gap-px rounded-pill border-0 px-3 text-foreground hover:bg-glass active:scale-96 [&_svg:not([class*=size-])]:size-5.5'
 const CAPTION = 'text-xs leading-[1.05] font-semibold whitespace-nowrap'
 
 const ROUND = 'min-w-14'
@@ -51,13 +51,19 @@ export function FloatingPiece({
   return (
     <Button
       variant="ghost"
-      aria-label={label}
       title={label}
       className={cn(PIECE, round && ROUND, className)}
       {...props}
     >
-      <span className="flex h-5.5 items-center">{children}</span>
-      {caption ? <span className={CAPTION}>{caption}</span> : null}
+      <span aria-hidden className="flex h-5.5 items-center">
+        {children}
+      </span>
+      {caption ? (
+        <span aria-hidden className={CAPTION}>
+          {caption}
+        </span>
+      ) : null}
+      <span className="sr-only">{label}</span>
     </Button>
   )
 }
@@ -76,15 +82,14 @@ export function FloatingPieceLink({
   children: ReactNode
 }) {
   return (
-    <ButtonLink
-      variant="ghost"
-      aria-label={label}
-      title={label}
-      className={cn(PIECE, round && ROUND)}
-      render={render}
-    >
-      <span className="flex h-5.5 items-center">{children}</span>
-      <span className={CAPTION}>{caption}</span>
+    <ButtonLink variant="ghost" title={label} className={cn(PIECE, round && ROUND)} render={render}>
+      <span aria-hidden className="flex h-5.5 items-center">
+        {children}
+      </span>
+      <span aria-hidden className={CAPTION}>
+        {caption}
+      </span>
+      <span className="sr-only">{label}</span>
     </ButtonLink>
   )
 }

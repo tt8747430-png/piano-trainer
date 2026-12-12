@@ -1,0 +1,108 @@
+import {
+  accompanimentOptions,
+  BUILT_IN_PATTERNS,
+  METHOD_PATTERNS,
+  type PatternBook,
+  type PatternChoice,
+} from '@/entities/pattern'
+import {
+  chartOf,
+  harmonyChart,
+  hasChartPlan,
+  isDegreePiece,
+  isLeadSheet,
+  patternsOfPiece,
+  pieceKey,
+  stavesOf,
+  type Piece,
+} from '@/entities/piece'
+import {
+  arrange,
+  isSimpleChart,
+  easyChart,
+  simplifyChart,
+  type ArrangeOptions,
+  type Performance,
+} from '@/shared/lib/arrangement'
+import type { ChordSize } from '@/shared/lib/music'
+import { withClef } from '@/shared/lib/notation'
+import type { PracticeChoice } from './choice'
+
+export const defaultPattern = (piece: Piece): PatternChoice =>
+  hasChartPlan(piece) ? 'chart' : piece.pattern
+
+export const ownChoice = (piece: Piece): PracticeChoice => ({
+  tonic: pieceKey(piece).tonic,
+  pattern: defaultPattern(piece),
+  rh: null,
+  lh: null,
+  inversion: null,
+  nearest: true,
+  chordSize: null,
+  tune: false,
+  version: 'original',
+  harmony: null,
+  signature: true,
+  chordSymbols: true,
+  clef: null,
+})
+
+export function arrangePiece(
+  piece: Piece,
+  choice: PracticeChoice,
+  book: PatternBook,
+  { unfold = false, again = false }: { unfold?: boolean; again?: boolean } = {},
+): Performance {
+  const chart = harmonyChart(piece, chartOf(piece, choice.chordSize ?? undefined), choice.harmony)
+  const played =
+    choice.version === 'simple'
+      ? simplifyChart(chart)
+      : choice.version === 'easy'
+        ? easyChart(chart)
+        : chart
+  const performance = arrange(played, {
+    ...arrangeOptions(piece, choice, book),
+    ...(unfold ? { unfold } : {}),
+    ...(unfold && again ? { again } : {}),
+  })
+  return choice.clef && isSingleStaff(piece) ? withClef(performance, 0, choice.clef) : performance
+}
+
+export const simplifies = (piece: Piece, chordSize: ChordSize | null): boolean =>
+  !isSimpleChart(chartOf(piece, chordSize ?? undefined))
+
+export const isSingleStaff = (piece: Piece): boolean =>
+  isLeadSheet(piece) && !isDegreePiece(piece) && stavesOf(piece).length === 1
+
+function arrangeOptions(piece: Piece, choice: PracticeChoice, book: PatternBook): ArrangeOptions {
+  const staves = stavesOf(piece)
+  const fromChart = choice.pattern === 'chart'
+  return {
+    tonic: choice.tonic,
+    ...(choice.signature ? {} : { keepSignature: true }),
+    ...(choice.chordSymbols ? {} : { keepChordSymbols: true }),
+    tempo: piece.tempo,
+    ...accompanimentOptions(
+      book,
+      {
+        pattern: fromChart ? piece.pattern : choice.pattern,
+        rh: choice.rh,
+        lh: choice.lh,
+        inversion: choice.inversion,
+        nearest: choice.nearest,
+      },
+      fromChart ? [...patternsOfPiece(piece)] : undefined,
+    ),
+    ...(fromChart
+      ? {
+          methods: METHOD_PATTERNS,
+          sections: isDegreePiece(piece)
+            ? []
+            : piece.sections.map((section) =>
+                section.pattern ? BUILT_IN_PATTERNS.require(section.pattern).pattern : undefined,
+              ),
+        }
+      : {}),
+    ...(staves.length > 0 ? { staves, hearTune: choice.tune } : {}),
+  }
+}

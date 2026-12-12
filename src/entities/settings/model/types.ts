@@ -1,6 +1,6 @@
 import type { Bars } from './bars'
 import { isLocale, type Locale } from '@/shared/i18n/locale'
-import type { Inversion } from '@/shared/lib/music'
+import type { Inversion, MiddleCName, NoteNaming } from '@/shared/lib/music'
 import {
   CAMERA_ANGLES,
   CHORD_LABELS,
@@ -24,8 +24,10 @@ import {
   TRAINER_BARS,
   type BarTrainer,
   type BeatLevel,
+  type Espressivo,
   type MetronomeMeter,
   type MetronomeSound,
+  type Rubato,
   type SpeedTrainer,
   type Subdivision,
 } from '@/shared/lib/schedule'
@@ -39,10 +41,16 @@ export type PracticeToggles = Readonly<Record<PracticeToggle, boolean>>
 export interface SoundSettings {
   readonly master: number
   readonly staves: Readonly<Partial<Record<StaffId, number>>>
+  readonly pans: Readonly<Partial<Record<StaffId, number>>>
   readonly recording: number
   readonly click: number
   readonly room: Room
+  readonly tuning: number
 }
+
+export const TUNING = { min: 415, max: 466, standard: 440 } as const
+
+export const PAN = { min: -100, max: 100, step: 10 } as const
 
 export const OTHER_HAND_LOOKS = ['show', 'dim'] as const
 export type OtherHandLook = (typeof OTHER_HAND_LOOKS)[number]
@@ -59,10 +67,25 @@ export type SpeedStep = (typeof SPEED_STEPS)[number]
 export interface PlaybackSettings {
   readonly countdown: Countdown
   readonly speedStep: SpeedStep
+  readonly repeats: boolean
+  readonly repeatsAfterJump: boolean
+  readonly espressivo: Espressivo
+  readonly rubato: Rubato
+  readonly balance: boolean
+  readonly lowCpu: boolean
+  readonly finalGap: number
 }
+export const FINAL_GAP = { min: 0, max: 10, step: 0.5 } as const
 export const DEFAULT_PLAYBACK: PlaybackSettings = {
   countdown: 'audible',
   speedStep: 5,
+  repeats: true,
+  repeatsAfterJump: false,
+  espressivo: 'espressivo',
+  rubato: 'meccanico',
+  balance: true,
+  lowCpu: false,
+  finalGap: 2,
 }
 
 export interface TrainerSettings {
@@ -74,6 +97,8 @@ export interface KeyboardSettings {
   readonly typing: boolean
   readonly folded: boolean
   readonly foldedLandscape: boolean
+  readonly middleC: MiddleCName
+  readonly noteNaming: NoteNaming
 }
 
 const SIDEBARS = ['open', 'collapsed'] as const
@@ -91,10 +116,34 @@ export interface RecorderSettings {
 export const EDITOR_START_MODES = ['replace', 'insert'] as const
 export type EditorStartMode = (typeof EDITOR_START_MODES)[number]
 
+export const EDITOR_LETTERS = ['dorico', 'piano'] as const
+export type EditorLetters = (typeof EDITOR_LETTERS)[number]
+
+export const SOFTEST_STEP = 4
+export const SOFTEST_MAX = 64
+
+export const CHORD_WINDOWS = ['tight', 'normal', 'loose'] as const
+export type ChordWindow = (typeof CHORD_WINDOWS)[number]
+
+export const MIDI_COMMANDS = ['play', 'next', 'previous', 'undo'] as const
+export type MidiCommand = (typeof MIDI_COMMANDS)[number]
+export type MidiCommands = Readonly<Record<MidiCommand, number | null>>
+
+export const CHORD_WINDOW_MS: Readonly<Record<ChordWindow, number>> = {
+  tight: 60,
+  normal: 100,
+  loose: 160,
+}
+
 export interface MidiSettings {
   readonly input: boolean
   readonly device: string | null
   readonly sound: boolean
+  readonly suspend: boolean
+  readonly filterControllers: boolean
+  readonly softest: number
+  readonly chordWindow: ChordWindow
+  readonly commands: MidiCommands
 }
 
 export interface ChordFinderSettings {
@@ -140,6 +189,15 @@ export interface ScoreViewSettings {
   readonly lyricsStrip: boolean
   readonly textSize: TextSize
   readonly annotations: boolean
+  readonly outOfRange: boolean
+  readonly transposing: boolean
+  readonly hearNotes: boolean
+  readonly hearChord: boolean
+  readonly hearFixed: boolean
+  readonly followPlayhead: boolean
+  readonly noteColours: boolean
+  readonly shapeNotes: boolean
+  readonly voiceColours: boolean
   readonly keys: boolean
   readonly hands: boolean
   readonly angle: CameraAngle
@@ -158,6 +216,15 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   lyricsStrip: true,
   textSize: 'medium',
   annotations: true,
+  outOfRange: true,
+  transposing: false,
+  hearNotes: true,
+  hearChord: false,
+  hearFixed: false,
+  followPlayhead: true,
+  noteColours: false,
+  shapeNotes: false,
+  voiceColours: false,
   keys: true,
   hands: true,
   angle: 'seat',
@@ -210,7 +277,9 @@ export interface SettingsState {
   sidebar: Sidebar
   paletteFolded: boolean
   paletteCategory: string | null
+  paletteNames: boolean
   editorMode: EditorStartMode
+  editorLetters: EditorLetters
   midi: MidiSettings
   chordFinder: ChordFinderSettings
   scoreView: ScoreViewSettings
@@ -254,9 +323,11 @@ export const DEFAULT_PRACTICE: PracticeToggles = {
 export const DEFAULT_SOUND: SoundSettings = {
   master: 100,
   staves: {},
+  pans: {},
   recording: 100,
   click: 100,
   room: 'off',
+  tuning: TUNING.standard,
 }
 
 export const DEFAULT_TRAINER: TrainerSettings = { autoNext: false }
@@ -267,6 +338,11 @@ export const DEFAULT_MIDI: MidiSettings = {
   input: true,
   device: null,
   sound: false,
+  suspend: false,
+  filterControllers: false,
+  softest: 0,
+  chordWindow: 'normal',
+  commands: { play: null, next: null, previous: null, undo: null },
 }
 
 export { DEVICE_NAME_MAX } from '@/shared/api/midi'
@@ -351,6 +427,8 @@ export const defaultKeyboard = (finePointer: boolean): KeyboardSettings => ({
   typing: finePointer,
   folded: false,
   foldedLandscape: true,
+  middleC: 'C4',
+  noteNaming: 'letters',
 })
 
 export const isTheme = isOneOf(THEMES)
@@ -362,6 +440,11 @@ export const isGridBars = isOneOf(GRID_BARS)
 export const isOtherHandLook = isOneOf(OTHER_HAND_LOOKS)
 export const isCountdown = isOneOf(COUNTDOWNS)
 export const isSpeedStep = isOneOf(SPEED_STEPS)
+export const isFinalGap = (value: unknown): value is number =>
+  typeof value === 'number' &&
+  value >= FINAL_GAP.min &&
+  value <= FINAL_GAP.max &&
+  Number.isInteger(value / FINAL_GAP.step)
 export const isMetronomeSound = isOneOf(METRONOME_SOUNDS)
 export const isSubdivision = isOneOf(SUBDIVISIONS)
 const BEAT_LEVELS = ['downbeat', 'accent', 'normal', 'silent'] as const

@@ -22,25 +22,27 @@ import {
   type Piece,
   pieceKey,
 } from '@/entities/piece'
-import { clearAnnotations, setAnnotation } from '@/features/annotate'
-import { PieceInversions } from '@/features/choose-diagram-inversion'
+import { clearAnnotations, setAnnotation } from '@/features/manage-items'
 import {
+  useMidiCommands,
   beatGroupInBar,
   isSingleStaff,
   stavesParam,
   trackOf,
   withTrack,
   writtenBarAt,
-} from '@/features/practice'
+} from '@/features/playback'
+import { PieceInversions } from '@/features/preferences'
 import { singleStaff } from '@/shared/lib/notation'
-import { useShareSong, type SongToShare } from '@/features/share-song'
-import { useSongExport } from '@/features/song-files'
+import { useShareSong, type SongToShare } from '@/features/share'
+import { useDuplicateSong } from '@/features/edit-score'
+import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
 import { useUp, useSetSearch } from '@/shared/lib'
 import { isCompound, transposition } from '@/shared/lib/music'
 import { ButtonLink, NotFound } from '@/shared/ui'
-import { SwingField, useScoreTracks } from '@/widgets/practice-player'
+import { SwingField, useScoreTracks } from '@/widgets/player'
 import {
   AudioPanel,
   PartsFold,
@@ -58,7 +60,7 @@ import { ClefChoice } from './ClefChoice'
 import { TransposePage } from './TransposePage'
 import { type VersionChoice } from './PlayCards'
 import { AnnotateBar } from './AnnotateBar'
-import { useSongHistory } from '@/widgets/sheet-music'
+import { useSongHistory } from '@/widgets/score-view'
 
 const NO_MARKS: readonly Annotation[] = []
 
@@ -82,6 +84,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     recordingSync,
     syncRecording,
     bestBefore,
+    live,
   } = usePlayer(piece, search, setSearch)
   const keyName = useKeyName()
   const pieces = usePiecesStoreApi()
@@ -123,6 +126,11 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     const group = beatGroupInBar(performance, written)
     if (group !== null) jumpToBeatGroup(group)
   }
+  useMidiCommands({
+    play: player.practice.state.playing ? player.practice.stop : player.practice.play,
+    next: () => goToBar(bar + 1),
+    previous: () => goToBar(bar - 1),
+  })
   const openAt = useEffectEvent((at: number) => {
     goToBar(at - 1)
     setSearch({ bar: undefined })
@@ -146,6 +154,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         onSelect: () => shareSong(sharing),
       }
     : undefined
+  const duplicate = useDuplicateSong(piece, title)
   const files = useSongExport(piece)
   const takes = useTakes(useShallow((state) => selectTakesOf(state, piece.id)))
   const levels = controls.has('simplify')
@@ -282,7 +291,9 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           },
         ]}
         musicXml={files.musicXml}
+        graphics={files.graphics}
         share={share}
+        duplicate={duplicate ?? undefined}
         display={
           isSingleStaff(piece) ? (
             <ClefChoice value={choice.clef} onChange={(clef) => changeSetup({ clef })} />
@@ -300,6 +311,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             tracks={tracks}
             staves={staves}
             onStaves={(next) => setSearch({ staves: stavesParam(next) })}
+            live={live}
           />
         }
         playback={

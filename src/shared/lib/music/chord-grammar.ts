@@ -17,6 +17,7 @@ interface Said {
   augmented: boolean
   majorSeventh: boolean
   power: boolean
+  noFifth: boolean
   sus?: 2 | 4
   readonly numbers: number[]
   readonly alterations: string[]
@@ -28,6 +29,7 @@ const SIGNS: readonly (readonly [string, string])[] = [
   ['♯', '#'],
   ['−', '-'],
   ['Δ', 'maj'],
+  ['^', 'maj'],
   ['△', 'maj'],
   ['ø', 'h'],
   ['º', '°'],
@@ -60,6 +62,7 @@ const ADDED_BY_NUMBER: ReadonlyMap<string, AddedTone> = new Map([
 
 const ALTERATION_OF: ReadonlyMap<string, Alteration> = new Map([
   ['b5', 'b5'],
+  ['#5', 's5'],
   ['b9', 'b9'],
   ['#9', 's9'],
   ['#11', 's11'],
@@ -71,7 +74,7 @@ interface Word {
   readonly say: (said: Said, match: RegExpExecArray) => boolean
 }
 
-type Mark = 'minor' | 'diminished' | 'half' | 'augmented' | 'majorSeventh' | 'power'
+type Mark = 'minor' | 'diminished' | 'half' | 'augmented' | 'majorSeventh' | 'power' | 'noFifth'
 
 function marked(said: Said, mark: Mark): boolean {
   if (said[mark]) return false
@@ -91,16 +94,35 @@ const WORDS: readonly Word[] = [
     },
   },
   {
+    pattern: /sus(2 ?4|4 ?2)/y,
+    say: (said) => {
+      if (said.sus) return false
+      said.sus = 4
+      said.added.push('add2')
+      return true
+    },
+  },
+  {
     pattern: /sus([24]?)|s([24])/y,
     say: (said, [, sus = '', short = '']) => {
-      if (said.sus) return false
-      said.sus = (sus || short) === '2' ? 2 : 4
+      const written = (sus || short) === '2' ? 2 : 4
+      if (said.sus === undefined) {
+        said.sus = written
+        return true
+      }
+      if (said.sus === written || said.added.includes('add2')) return false
+      said.sus = 4
+      said.added.push('add2')
       return true
     },
   },
   {
     pattern: /(?:no|omit)3/y,
     say: (said) => marked(said, 'power'),
+  },
+  {
+    pattern: /(?:no|omit)5/y,
+    say: (said) => marked(said, 'noFifth'),
   },
   {
     pattern: /maj|Maj|MAJ|ma(?=\d)|M|j(?=\d)/y,
@@ -111,7 +133,7 @@ const WORDS: readonly Word[] = [
     say: (said) => marked(said, 'minor'),
   },
   {
-    pattern: /hdim|h/y,
+    pattern: /halfdim|hdim|h/y,
     say: (said) => marked(said, 'half'),
   },
   {
@@ -165,6 +187,7 @@ function wordsOf(suffix: string): Said | null {
     augmented: false,
     majorSeventh: false,
     power: false,
+    noFifth: false,
     numbers: [],
     alterations: [],
     added: [],
@@ -233,7 +256,8 @@ const sameParts = (a: ChordParts, b: ChordParts): boolean =>
   a.size === b.size &&
   a.seventh === b.seventh &&
   a.added.join() === b.added.join() &&
-  a.alterations.join() === b.alterations.join()
+  a.alterations.join() === b.alterations.join() &&
+  a.noFifth === b.noFifth
 
 export function readSuffixParts(suffix: string): ChordParts | null {
   const said = wordsOf(suffix)
@@ -261,7 +285,7 @@ export function readSuffixParts(suffix: string): ChordParts | null {
     size = 7
   }
   const seventh: Seventh =
-    said.majorSeventh && size > 5 ? 'major' : said.diminished && size === 7 ? 'diminished' : 'minor'
+    said.majorSeventh && size > 5 ? 'major' : said.diminished && size >= 7 ? 'diminished' : 'minor'
   const parts: ChordParts = {
     triad,
     size,
@@ -270,6 +294,7 @@ export function readSuffixParts(suffix: string): ChordParts | null {
     alterations: ALTERATIONS.filter((each) =>
       [...alterations].some((written) => ALTERATION_OF.get(written) === each),
     ),
+    ...(said.noFifth ? { noFifth: true } : {}),
   }
   const readAll = [...alterations].every((written) => ALTERATION_OF.has(written))
   return readAll && sameParts(fitParts(parts), parts) ? parts : null

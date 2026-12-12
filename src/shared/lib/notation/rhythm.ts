@@ -1,6 +1,12 @@
-import { isCompound, TICKS_PER_BEAT, type Meter, type Tick } from '@/shared/lib/music'
+import {
+  isCompound,
+  TICKS_PER_BEAT,
+  type Meter,
+  type NoteMarks,
+  type Tick,
+} from '@/shared/lib/music'
 import type { Duration, Tuplet } from './types'
-import { NOTE_VALUES, sixtyFourth, ticksOf, tupletOf, valuesOf } from './values'
+import { NOTE_VALUES, ratioWindow, finestValue, ticksOf, tupletOf, valuesOf } from './values'
 
 export interface Span {
   readonly start: Tick
@@ -9,6 +15,10 @@ export interface Span {
 
 interface TupletSpan extends Span {
   readonly tuplet: Tuplet
+}
+
+export interface MarkedSpan extends Span {
+  readonly notes?: readonly { readonly marks?: NoteMarks; readonly tiedFrom?: boolean }[]
 }
 
 export interface VoiceGrid {
@@ -43,7 +53,7 @@ function fitOf(
     if (!tuplet || !isPlainValue(length / tuplet.numbase, meter)) continue
     const unit = length / num
     for (let grid = unit; grid >= unit / 2 ** 6; grid /= 2) {
-      if (!Number.isInteger(grid) || (grid * num) / tuplet.numbase < sixtyFourth(meter)) break
+      if (!Number.isInteger(grid) || (grid * num) / tuplet.numbase < finestValue(meter)) break
       if (inner.every((at) => (at - window.start) % grid === 0)) {
         fits.push({ tuplet, grid, whole: pieces.every((piece) => piece === unit) })
         break
@@ -85,14 +95,53 @@ function evenBeats(spans: readonly Span[], meter: Meter, barTicks: Tick): Tuplet
   return found
 }
 
-export function voiceGrid(spans: readonly Span[], meter: Meter, barTicks: Tick): VoiceGrid {
-  const grid = sixtyFourth(meter)
+const overlapping = (list: readonly Span[], window: Span) =>
+  list.some((each) => each.start < window.end && window.start < each.end)
+
+const smallestIn = (tuplet: Tuplet, meter: Meter) =>
+  Math.min(
+    ...valuesOf(meter, tuplet)
+      .filter((duration) => duration.dots === 0)
+      .map((duration) => ticksOf(duration, meter)),
+  )
+
+function markedWindows(
+  spans: readonly MarkedSpan[],
+  meter: Meter,
+  barTicks: Tick,
+  boundaries: readonly Tick[],
+): TupletSpan[] {
+  const found: TupletSpan[] = []
+  for (const span of spans) {
+    const ratio = span.notes?.find((n) => !n.tiedFrom && n.marks?.ratio)?.marks?.ratio
+    const window = ratio && ratioWindow(ratio, meter)
+    if (!window) continue
+    const placed = { start: span.start, end: span.start + window.ticks, tuplet: window.tuplet }
+    const step = smallestIn(window.tuplet, meter)
+    const fits =
+      placed.start % finestValue(meter) === 0 &&
+      placed.end <= barTicks &&
+      !overlapping(found, placed) &&
+      !spans.some((other) => other.start < placed.end && placed.end < other.end) &&
+      boundaries
+        .filter((at) => at > placed.start && at < placed.end)
+        .every((at) => (at - placed.start) % step === 0)
+    if (fits) found.push(placed)
+  }
+  return found
+}
+
+export function voiceGrid(spans: readonly MarkedSpan[], meter: Meter, barTicks: Tick): VoiceGrid {
+  const grid = finestValue(meter)
   const boundaries = [...new Set(spans.flatMap(({ start, end }) => [start, end]))].sort(
     (a, b) => a - b,
   )
-  const tuplets: TupletSpan[] = evenBeats(spans, meter, barTicks)
-  const overlaps = (window: Span) =>
-    tuplets.some((each) => each.start < window.end && window.start < each.end)
+  const marked = markedWindows(spans, meter, barTicks, boundaries)
+  const tuplets: TupletSpan[] = [
+    ...marked,
+    ...evenBeats(spans, meter, barTicks).filter((each) => !overlapping(marked, each)),
+  ]
+  const overlaps = (window: Span) => overlapping(tuplets, window)
   const crossed = (window: Span) =>
     spans.some(
       (span) =>
@@ -156,7 +205,12 @@ function allowedIn(at: Tick, duration: Duration, window: TupletSpan, end: Tick, 
 
 export function spellSpan(
   span: Span,
-  { meter, barTicks, grid }: { meter: Meter; barTicks: Tick; grid: VoiceGrid },
+  {
+    meter,
+    barTicks,
+    grid,
+    forced = false,
+  }: { meter: Meter; barTicks: Tick; grid: VoiceGrid; forced?: boolean },
 ): { tick: Tick; duration: Duration }[] {
   const pieces: { tick: Tick; duration: Duration }[] = []
   let at = span.start
@@ -166,7 +220,9 @@ export function spellSpan(
     const end = window ? Math.min(span.end, window.end) : Math.min(span.end, next ?? span.end)
     const duration = window
       ? valuesOf(meter, window.tuplet).find((value) => allowedIn(at, value, window, end, meter))
-      : valuesOf(meter).find((value) => allowed(at, value, { meter, barTicks, end }))
+      : valuesOf(meter).find((value) =>
+          forced ? at + ticksOf(value, meter) <= end : allowed(at, value, { meter, barTicks, end }),
+        )
     if (!duration) throw new RangeError(`No value writes ${at}–${span.end} in ${meter}`)
     pieces.push({ tick: at, duration })
     at += ticksOf(duration, meter)

@@ -1,6 +1,6 @@
 import { type SearchMiddleware, stripSearchParams } from '@tanstack/react-router'
 import { isStepId } from '@/entities/step'
-import { PROGRESSION } from '@/features/practice'
+import { PROGRESSION } from '@/features/playback'
 import {
   isOneOf,
   isRecord,
@@ -37,12 +37,23 @@ import {
   VOICINGS,
   voicingBar,
 } from '@/shared/lib/music'
-import { PRACTICE_RHYTHM_IDS, TEMPO_RANGE } from '@/shared/lib/schedule'
-import { MOST_CHORDS, type ChordStep, type ChordView } from '@/widgets/chord-explorer'
-import { INTERVAL_WAYS, type IntervalWay } from '@/shared/lib/schedule'
-import { isRowInterval, type IntervalView } from '@/widgets/interval-explorer'
-import type { ProgressionSearch, ProgressionsView } from '@/widgets/progression-explorer'
-import { STAFF_MARKS, type ScaleView } from '@/widgets/scale-explorer'
+import {
+  PRACTICE_RHYTHM_IDS,
+  TEMPO_RANGE,
+  INTERVAL_WAYS,
+  type IntervalWay,
+} from '@/shared/lib/schedule'
+import {
+  MOST_CHORDS,
+  type ChordStep,
+  type ChordView,
+  isRowInterval,
+  type IntervalView,
+  type ProgressionSearch,
+  type ProgressionsView,
+  STAFF_MARKS,
+  type ScaleView,
+} from '@/widgets/explorer'
 import {
   C_MAJOR_PARAM,
   type Input,

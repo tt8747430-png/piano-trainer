@@ -1,4 +1,4 @@
-import { takeGrids, type QuantisedNote } from '@/entities/take'
+import { handsOf, takeGrids, type HandSplit, type QuantisedNote } from '@/entities/take'
 import {
   barTicks,
   isCompound,
@@ -12,6 +12,8 @@ import {
 import type { Duration, TimedMusic } from '@/shared/lib/notation'
 
 const TRIPLET = { num: 3, numbase: 2 } as const
+
+const spelledInKey = (key: Midi, signature: Key) => spellInKey(pitchClass(key), signature)
 
 export const reviewGrids = (meter: Meter): readonly Duration[] =>
   isCompound(meter)
@@ -29,7 +31,7 @@ export const gridKey = ({ value, dots, tuplet }: Duration): string =>
 
 export function reviewMusic(
   notes: readonly QuantisedNote[],
-  { key, meter, split }: { readonly key: Key; readonly meter: Meter; readonly split: Midi },
+  { key, meter, split }: { readonly key: Key; readonly meter: Meter; readonly split: HandSplit },
 ): TimedMusic {
   const bar = barTicks(meter)
   const end = notes.reduce((latest, n) => Math.max(latest, n.startTick + n.durationTicks), 0)
@@ -41,12 +43,22 @@ export function reviewMusic(
       startTick: i * bar,
       beats: bar / TICKS_PER_BEAT,
     })),
-    notes: notes.map((n) => ({
+    notes: handsOf(notes, split).map((n) => ({
       midi: n.midi,
-      spelled: spellInKey(pitchClass(n.midi), key),
-      hand: n.midi >= split ? 'rh' : 'lh',
+      spelled: spelledInKey(n.midi, key),
+      hand: n.hand,
       startTick: n.startTick,
       durationTicks: n.durationTicks,
+      ...(n.articulation || n.grace
+        ? {
+            marks: {
+              ...(n.articulation ? { articulations: [n.articulation] } : {}),
+              ...(n.grace
+                ? { grace: n.grace.map((g) => ({ midi: g, spelled: spelledInKey(g, key) })) }
+                : {}),
+            },
+          }
+        : {}),
     })),
     chords: [],
   }

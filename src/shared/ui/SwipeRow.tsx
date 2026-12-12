@@ -274,7 +274,7 @@ function TrayButton({
           'grid size-11 place-items-center rounded-pill elevation-1 [&_svg]:size-5',
           PAINT[action.paint].fill,
           PAINT[action.paint].ink,
-          'transition-[scale,filter] duration-200 ease-[cubic-bezier(0.34,1.56,0.64,1)] active:brightness-95',
+          'transition-[scale,filter] duration-quick ease-[cubic-bezier(0.34,1.56,0.64,1)] active:brightness-95',
           'motion-reduce:transition-none',
           armed ? 'scale-[1.14]' : 'scale-100',
         )}

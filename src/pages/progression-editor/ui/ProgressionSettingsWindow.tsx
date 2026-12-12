@@ -7,20 +7,20 @@ import {
   shipsWithApp,
   type LibraryProgression,
 } from '@/entities/progression-library'
-import { RemoveGroup, type ContentDraft } from '@/features/edit-original'
+import { RemoveGroup, type ContentDraft } from '@/features/edit-score'
 import { localText, useLocale } from '@/shared/i18n'
 import { shareLink, useForgetScreens, type SettingsWindowState } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import {
-  ActionRow,
+  RowButton,
   ProgressionTiles,
   say,
   SettingsGroup,
   SettingsWindow,
   ThingHead,
 } from '@/shared/ui'
-import { DraftPublishScreen, NotOpen, PublishRow } from '@/widgets/content-editor'
-import { LibraryTile } from '@/widgets/practice-library'
+import { DraftPublishScreen, NotOpen, PublishRow } from '@/widgets/document'
+import { LibraryTile } from '@/widgets/collection'
 
 const progressionPath = (progression: LibraryProgression): string =>
   `/practice/progressions/${progression.id}`
@@ -98,7 +98,11 @@ function ProgressionSettings({
         <>
           <SettingsGroup flush title={t('learn:settings.share')}>
             <PublishRow kind="progression" id={progression.id} draft={draft} onOpen={onPublish} />
-            <ActionRow title={t('editor:publishPage.shareLink')} onClick={() => void share()} />
+            <RowButton
+              tone="link"
+              title={t('editor:publishPage.shareLink')}
+              onClick={() => void share()}
+            />
           </SettingsGroup>
           {shipsWithApp(progression.id) ? null : (
             <RemoveGroup

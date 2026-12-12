@@ -1,4 +1,5 @@
-import { noteName, plainSpelling } from './note'
+import { printedNote } from './chord-symbol'
+import { plainSpelling, writtenName, type Letter, type SpelledNote } from './note'
 import { midi, pitchClass, type Midi } from './pitch'
 
 export const MIDDLE_C: Midi = midi(60)
@@ -7,10 +8,30 @@ const BLACK = new Set([1, 3, 6, 8, 10])
 
 export const isBlackKey = (key: Midi): boolean => BLACK.has(pitchClass(key))
 
-export const octaveOf = (key: Midi): number => Math.floor(key / 12) - 1
+export const MIDDLE_C_NAMES = ['C3', 'C4', 'C5'] as const
+export type MiddleCName = (typeof MIDDLE_C_NAMES)[number]
+export const octaveShift = (middleC: MiddleCName): number => MIDDLE_C_NAMES.indexOf(middleC) - 1
 
-export const printedKeyName = (key: Midi): string =>
-  `${noteName(plainSpelling(pitchClass(key), true))}${octaveOf(key)}`
+export const NOTE_NAMINGS = ['letters', 'syllables', 'german'] as const
+export type NoteNaming = (typeof NOTE_NAMINGS)[number]
+export type NoteSpeller = (spelled: SpelledNote) => string
+
+export function noteSpeller(
+  naming: NoteNaming,
+  syllables: Readonly<Record<Letter, string>>,
+): NoteSpeller {
+  if (naming === 'letters') return printedNote
+  if (naming === 'syllables')
+    return (spelled) => syllables[spelled.letter] + printedNote(spelled).slice(1)
+  return (spelled) => {
+    const printed = printedNote(spelled)
+    if (spelled.letter !== 'B') return printed
+    return spelled.accidental === -1 ? 'B' : 'H' + printed.slice(1)
+  }
+}
+
+export const sharpKeyName = (key: Midi, shift = 0): string =>
+  writtenName(key, plainSpelling(pitchClass(key), true), shift)
 
 export interface KeyRange {
   readonly from: Midi

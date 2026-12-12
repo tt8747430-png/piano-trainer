@@ -1,6 +1,6 @@
 import { createContext } from 'react'
 
-export interface Floating {
+interface Floating {
   readonly column: HTMLElement | null
 }
 

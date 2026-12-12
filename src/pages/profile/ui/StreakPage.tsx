@@ -10,7 +10,7 @@ import {
   TIERS,
   useProgress,
 } from '@/entities/progress'
-import { useProfileFigures } from '@/features/track-achievements'
+import { useProfileFigures } from '@/features/progress'
 import { cn } from '@/shared/lib'
 import { BackButton, GroupRow, GroupRows, InfoTip, ScreenHeader } from '@/shared/ui'
 import { PracticeCalendar, useToday } from '@/widgets/practice-days'

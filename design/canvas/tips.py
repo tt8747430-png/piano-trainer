@@ -1,5 +1,5 @@
 import os, re
-_d = '/home/user/piano-trainer/design/canvas/practice/project/'
+_d = CANVAS + '/practice/project/'
 _TIPCSS = ('<style data-tips>@media (hover: hover) { [data-tip]::after { content: attr(data-tip); position: absolute; left: 50%; top: calc(100% + 8px); z-index: 90;'
            ' translate: -50% 4px; padding: 4px 8px; border-radius: 8px; background: #332921; color: #FEFDFB; font: 500 12px/16px "Instrument Sans", -apple-system, "Helvetica Neue", sans-serif;'
            ' white-space: nowrap; pointer-events: none; opacity: 0; transition: opacity 120ms ease-out, translate 120ms ease-out }'

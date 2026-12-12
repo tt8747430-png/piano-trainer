@@ -9,6 +9,7 @@ import {
   type Accidental,
   type Chord,
   type ChordKind,
+  type ChordLook,
   LETTERS,
   type SpelledNote,
   readChordSymbol,
@@ -257,9 +258,29 @@ function kindOf(quality: ChordKind): { kind: string; changes: DegreeChange[] } {
 
 const ALTER: Readonly<Record<number, Accidental>> = { [-2]: -2, [-1]: -1, 0: 0, 1: 1, 2: 2 }
 
-const stepAndAlter = (prefix: 'root' | 'bass', note: SpelledNote) =>
-  text(`${prefix}-step`, note.letter) +
-  (note.accidental === 0 ? '' : text(`${prefix}-alter`, note.accidental))
+const alterSign = (accidental: number): string =>
+  accidental > 0
+    ? '𝄪'.repeat(Math.floor(accidental / 2)) + '♯'.repeat(accidental % 2)
+    : '𝄫'.repeat(Math.floor(-accidental / 2)) + '♭'.repeat(-accidental % 2)
+
+const stepAndAlter = (
+  prefix: 'root' | 'bass',
+  note: SpelledNote,
+  shown: { before?: string; after?: string } = {},
+) => {
+  const signed = shown.after !== undefined
+  const step = text(
+    `${prefix}-step`,
+    note.letter,
+    shown.before !== undefined || signed
+      ? {
+          text: `${shown.before ?? ''}${note.letter}${signed ? alterSign(note.accidental) : ''}${shown.after ?? ''}`,
+        }
+      : {},
+  )
+  if (note.accidental === 0) return step
+  return step + text(`${prefix}-alter`, note.accidental, signed ? { 'print-object': 'no' } : {})
+}
 
 export const NO_CHORD_XML = tag(
   'harmony',
@@ -268,14 +289,18 @@ export const NO_CHORD_XML = tag(
   tag('kind', { text: 'N.C.' }, 'none'),
 )
 
-export function harmonyXml(chord: Chord, offset = 0): string {
+export function harmonyXml(chord: Chord, offset = 0, look?: ChordLook): string {
   const { kind, changes } = kindOf(chord.quality)
+  const bracketed = look === 'bracketed'
+  const closes = bracketed && !chord.bass ? ')' : ''
   return tag(
     'harmony',
-    {},
-    tag('root', {}, stepAndAlter('root', chord.root)),
-    tag('kind', { text: qualitySuffix(chord.quality) }, kind),
-    chord.bass ? tag('bass', {}, stepAndAlter('bass', chord.bass)) : '',
+    look === 'hidden' ? { 'print-object': 'no' } : {},
+    tag('root', {}, stepAndAlter('root', chord.root, bracketed ? { before: '(' } : {})),
+    tag('kind', { text: `${qualitySuffix(chord.quality)}${closes}` }, kind),
+    chord.bass
+      ? tag('bass', {}, stepAndAlter('bass', chord.bass, bracketed ? { after: ')' } : {}))
+      : '',
     ...changes.map((change) =>
       tag(
         'degree',
@@ -295,6 +320,13 @@ function spelledAt(element: XmlElement, prefix: 'root' | 'bass'): SpelledNote | 
   if (!letter) return undefined
   const accidental = ALTER[Math.round(numberAt(element, `${prefix}-alter`) ?? 0)]
   return accidental === undefined ? undefined : { letter, accidental }
+}
+
+export const harmonyLook = (harmony: XmlElement): ChordLook | undefined => {
+  if (harmony.attrs['print-object'] === 'no') return 'hidden'
+  const root = childOf(harmony, 'root')
+  const shown = root && childOf(root, 'root-step')?.attrs.text
+  return shown?.startsWith('(') ? 'bracketed' : undefined
 }
 
 export function readHarmony(harmony: XmlElement): Chord | undefined {
@@ -323,7 +355,7 @@ export function readHarmony(harmony: XmlElement): Chord | undefined {
     (tones && KNOWN_CHORDS.find((each) => sameSemitones(qualityTones(each), tones ?? []))) ??
     (kindElement.attrs.text === undefined
       ? undefined
-      : readChordSymbol(`C${kindElement.attrs.text}`)?.quality)
+      : readChordSymbol(`C${kindElement.attrs.text.replace(/\)$/, '')}`)?.quality)
   if (!quality) return undefined
   const bassElement = childOf(harmony, 'bass')
   const bass = bassElement && spelledAt(bassElement, 'bass')

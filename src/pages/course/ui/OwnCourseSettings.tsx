@@ -13,12 +13,12 @@ import {
   duplicateOwnCourse,
   renameOwnCourse,
   setOwnCourseLook,
-} from '@/features/manage-own-lessons'
-import { LookFields } from '@/features/manage-library'
-import { ResetStepsRow } from '@/features/reset-progress'
+  LookFields,
+} from '@/features/manage-items'
+import { ResetStepsRow } from '@/features/progress'
 import { type SettingsWindowOpen } from '@/shared/lib'
 import { say, sayUndo, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
-import { deleteOwn, OwnDeleteGroup, OwnItemRows } from '@/widgets/curriculum'
+import { deleteOwn, OwnDeleteGroup, OwnItemRows } from '@/widgets/collection'
 import { CourseMark } from './CourseMark'
 
 export function OwnCourseSettings({

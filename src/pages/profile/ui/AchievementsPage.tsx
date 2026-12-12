@@ -2,7 +2,7 @@ import { useParams } from '@tanstack/react-router'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { isMilestoneId, levelOf, useProgress } from '@/entities/progress'
-import { useProfileFigures } from '@/features/track-achievements'
+import { useProfileFigures } from '@/features/progress'
 import { BackButton, ScreenHeader } from '@/shared/ui'
 import { useDayName } from '../model/format'
 import { ProfileList } from './ProfileList'
@@ -41,10 +41,10 @@ export function AchievementsPage() {
           <dl className="grid grid-cols-2 gap-2 sm:grid-cols-4">
             {records.map(([label, value]) => (
               <div key={label} className="flex min-w-0 flex-col-reverse gap-0.5 card px-4 py-3">
-                <dt className="text-footnote leading-[normal] text-pretty text-muted-foreground">
+                <dt className="text-footnote leading-natural text-pretty text-muted-foreground">
                   {label}
                 </dt>
-                <dd className="font-sans text-2xl leading-[normal] font-bold text-balance tabular-nums">
+                <dd className="font-sans text-2xl leading-natural font-bold text-balance tabular-nums">
                   {value}
                 </dd>
               </div>

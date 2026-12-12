@@ -95,7 +95,7 @@ export async function clearOnboarding(page, { rounds = 6 } = {}) {
         }
         const own = (element) =>
           /^(settings|настройки)$/i.test((element.getAttribute('aria-label') || element.querySelector('h1, h2')?.textContent || '').trim())
-        const layers = [...document.querySelectorAll(selector)].filter((layer) => visible(layer) && !own(layer))
+        const layers = [...document.querySelectorAll(selector)].filter((layer) => visible(layer) && !own(layer) && !layer.closest('[data-closed], [data-ending-style]'))
         for (const regex of regexes)
           for (const layer of layers)
             for (const control of layer.querySelectorAll('button, [role="button"], a')) {
@@ -110,7 +110,7 @@ export async function clearOnboarding(page, { rounds = 6 } = {}) {
       [INTERRUPTIONS, WAYS_OUT.map((regex) => [regex.source, regex.flags])],
     )
     if (!way) break
-    await page.locator('[data-way-out="true"]').first().click({ timeout: 3000 }).catch(() => {})
+    await page.locator('[data-way-out="true"]').first().dispatchEvent('click', undefined, { timeout: 3000 }).catch(() => {})
     await page.evaluate(() => document.querySelector('[data-way-out]')?.removeAttribute('data-way-out'))
     await page.waitForLoadState('networkidle', { timeout: 8000 }).catch(() => {})
     dismissed.push(way)

@@ -6,7 +6,7 @@ import {
   visibleBottom,
 } from './keyboard-viewport'
 
-export interface RevealBand {
+interface RevealBand {
   readonly top: number
   readonly bottom: number
 }

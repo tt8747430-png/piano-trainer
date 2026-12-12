@@ -6,11 +6,10 @@ import { COURSE_WEEKS, SHELVES, type Course, type CourseRecord } from '@/entitie
 import type { OwnCourse } from '@/entities/own-lessons'
 import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
-import { useAddLesson, useCourseDraft } from '@/features/edit-original'
-import { i18n, localText, useLocale, type Locale } from '@/shared/i18n'
+import { useAddLesson, useCourseDraft } from '@/features/edit-score'
+import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { Dropdown, type EditAction } from '@/shared/ui'
-import { AboutDocument } from '@/widgets/lesson-document'
-import { DocText, DraftScreen, Properties, PropertyRow } from '@/widgets/content-editor'
+import { AboutDocument, DocText, DraftScreen, Properties, PropertyRow } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 import { OwnCourseEditor } from './OwnCourseEditor'
 
@@ -28,7 +27,7 @@ function CourseDocument({
   onAdd: (name: string, record: CourseRecord) => Promise<boolean>
 }) {
   const { t } = useTranslation(['learn', 'common'])
-  const words = i18n.getFixedT(locale, 'learn')
+  const words = useFixedT(locale, 'learn')
   const [record, setRecord] = useState(initial)
   const latest = useRef(initial)
   const change = (next: CourseRecord) => {

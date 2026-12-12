@@ -34,7 +34,7 @@ export type RunStep = 'clean' | 'slip' | 'pause'
 
 export interface StaffNote {
   readonly step: number
-  readonly accidental: -2 | -1 | 0 | 1 | 2
+  readonly accidental: -3 | -2 | -1 | 0 | 1 | 2 | 3
 }
 
 export interface PlayedRun {

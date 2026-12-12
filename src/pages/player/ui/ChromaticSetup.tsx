@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/practice'
+import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/playback'
 import {
   CHORD_FAMILIES,
   noteParam,
@@ -9,7 +9,7 @@ import {
 } from '@/shared/lib/music'
 import { Labelled, MultiDropdown, RootGrid, Segmented } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
-import { PlayingSection } from '@/widgets/practice-player'
+import { PlayingSection } from '@/widgets/player'
 import type { ChromaticChange } from '../model/chromatic-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
 

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi } from '@/entities/library'
 import { usePiecesStoreApi } from '@/entities/piece'
-import { deleteFolder, trashSongs } from '@/features/manage-library'
+import { deleteFolder, trashSongs } from '@/features/manage-items'
 import { ConfirmDialog } from '@/shared/ui'
 import type { LibraryPage } from '../model/use-library-page'
 

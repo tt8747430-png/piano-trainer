@@ -7,31 +7,45 @@ import {
   Eye,
   Hand,
   Hourglass,
-  Keyboard,
   Layers,
   Play,
   Printer,
   Repeat,
-  Search,
   SlidersHorizontal,
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useStaffNames, type PieceLayout, type ScoreHeader, type StaffName } from '@/entities/piece'
+import { HANDS } from '@/shared/lib/schedule'
+import {
+  fullLayout,
+  notationStyleOf,
+  useStaffNames,
+  type PieceLayout,
+  type ScoreHeader,
+  type StaffName,
+} from '@/entities/piece'
+import {
+  NotationStyleShown,
+  ChordPrintStyle,
+  LabelShiftsShown,
+  ChordsBetween,
+  TempoLookShown,
+  TranslatedVerses,
+  NO_LABEL_SHIFTS,
+} from '@/shared/ui/score'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setScoreView } from '@/features/set-preference'
+import { setScoreView } from '@/features/preferences'
 import { selectDays, streak, useProgress } from '@/entities/progress'
 import { useToday } from '@/widgets/practice-days'
-import { useHeldKeys } from '@/features/connect-midi'
-import { LiveKeyboard } from '@/features/live-keyboard'
+import { useHeldKeys, LiveKeyboard } from '@/features/playback'
 import { cn, LANDSCAPE_PHONE, LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
-  ActSearch,
   CountInBeat,
+  PageTextStyle,
   Rail,
   RailButton,
   RailPanel,
@@ -39,7 +53,7 @@ import {
   type MenuItem,
   ViewIcon,
 } from '@/shared/ui'
-import { useOpenShortcuts } from '@/features/shortcuts-help'
+import { RailActs } from '@/features/shortcuts-help'
 import {
   PhoneScoreBand,
   ScoreBand,
@@ -49,10 +63,6 @@ import {
   type BandTranspose,
   type PhonePlace,
   type Popped,
-} from '@/widgets/score-band'
-import { useShortcuts } from '@/shared/lib/shortcuts'
-import { ChordView, shownView, viewNeeds } from '@/widgets/chord-views'
-import {
   PlayerArea,
   PlayerScreen,
   PLAYER_KEYS,
@@ -62,21 +72,30 @@ import {
   speedTempo,
   type PracticePlayer,
   type PracticeView,
-} from '@/widgets/practice-player'
-import { HistoryPill, SheetMusic, type SongHistory } from '@/widgets/sheet-music'
-import { SongPrint } from '@/widgets/song-print'
-import { PianoHands } from '@/widgets/piano-hands'
-import { PlayerPlayback } from '@/widgets/player-settings'
-import { ViewPanel, ViewSection } from '@/widgets/score-view-menu'
+} from '@/widgets/player'
 import {
+  ChordView,
+  shownView,
+  viewNeeds,
+  HistoryPill,
+  SheetMusic,
+  type SongHistory,
+  SongPrint,
+  PianoHands,
+} from '@/widgets/score-view'
+import {
+  PlayerPlayback,
+  ViewPanel,
+  ViewSection,
   SettingsExtrasContext,
   SettingsPanelContext,
   type SettingsExtras,
   type SettingsPageRow,
 } from '@/widgets/player-setup'
 import { useChordKeys } from '../model/use-chord-keys'
-import { PlayerExport, usePlayerFiles } from './PlayerExport'
-import { useExportItems, type MusicXmlFormat } from '@/features/song-files'
+import { PlayerExport } from './PlayerExport'
+import { usePlayerFiles } from '../model/use-player-files'
+import { useExportItems, type GraphicsFormat, type MusicXmlFormat } from '@/features/files'
 import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
 import type { ScoreAnnotation } from '@/shared/lib/notation'
@@ -118,7 +137,9 @@ export function PlayerLayout({
   recordings,
   record,
   musicXml,
+  graphics,
   share,
+  duplicate,
   display,
   parts,
   playback,
@@ -162,11 +183,13 @@ export function PlayerLayout({
   pages?: readonly SettingsPageRow[]
   onEdit?: (() => void) | undefined
   musicXml?: ((format?: MusicXmlFormat) => void) | undefined
+  graphics?: ((format: GraphicsFormat) => void) | undefined
   share?: { readonly onSelect: () => void } | undefined
+  duplicate?: (() => void) | undefined
   display?: ReactNode
   parts?: ReactNode
 }) {
-  const { t } = useTranslation(['player', 'songs', 'settings', 'music', 'common'])
+  const { t } = useTranslation(['player', 'songs', 'settings', 'music', 'common', 'piece'])
   const { practice } = player
   const scoreView = useSettings(selectScoreView)
   const held = useHeldKeys()
@@ -227,6 +250,8 @@ export function PlayerLayout({
     music: { performance, title, tempo: player.tempo },
     staves: names,
     musicXml,
+    graphics,
+    piano,
   })
   const exportItems = useExportItems()(files)
   const bandActs: MenuItem[] = (
@@ -239,6 +264,16 @@ export function PlayerLayout({
               label: t('band.recordings'),
               value: String(recordings.count),
               onSelect: recordings.onSelect,
+            },
+          ]
+        : []),
+      ...(duplicate
+        ? [
+            {
+              key: 'duplicate',
+              group: 'file',
+              label: t('piece:settings.duplicate'),
+              onSelect: duplicate,
             },
           ]
         : []),
@@ -333,12 +368,7 @@ export function PlayerLayout({
       )}
     </PlayerArea>
   )
-  const openShortcuts = useOpenShortcuts()
-  const [searching, setSearching] = useState(false)
   const [popped, setPopped] = useState<Popped | null>(null)
-  useShortcuts(t('shortcuts.panels'), [
-    { label: t('rail.search'), combo: { code: 'KeyK', mod: true }, run: () => setSearching(true) },
-  ])
   const acts = [
     {
       id: 'play',
@@ -364,27 +394,7 @@ export function PlayerLayout({
       : []),
   ]
   const rail = (
-    <Rail
-      label={t('common:panels')}
-      foot={
-        <>
-          <RailButton
-            label={t('rail.search')}
-            icon={Search}
-            tab={false}
-            tip={`${t('rail.search')} · ⌘K`}
-            onClick={() => setSearching(true)}
-          />
-          <RailButton
-            label={t('rail.shortcuts')}
-            icon={Keyboard}
-            tab={false}
-            tip={`${t('rail.shortcuts')} · ?`}
-            onClick={openShortcuts}
-          />
-        </>
-      }
-    >
+    <Rail label={t('common:panels')} foot={<RailActs acts={acts} />}>
       {RAIL.map((each) => (
         <RailButton
           key={each.panel}
@@ -500,7 +510,7 @@ export function PlayerLayout({
             key: 'hands',
             icon: Hand,
             label: t('hands'),
-            options: (['both', 'rh', 'lh'] as const).map((hands) => ({
+            options: HANDS.map((hands) => ({
               value: hands,
               label: t(`common:hands.${hands}`),
               chosen: view.hands === hands,
@@ -574,7 +584,6 @@ export function PlayerLayout({
           <>
             {rail}
             {panelBody}
-            <ActSearch open={searching} onOpenChange={setSearching} acts={acts} />
           </>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:px-6">
@@ -582,26 +591,40 @@ export function PlayerLayout({
             <PlayerArea area="sheet" className={cn('relative', laptop && '[--float-room:1rem]')}>
               {annotating}
               {shown === 'sheet' ? (
-                <SheetMusic
-                  view={sheetView}
-                  piano={piano}
-                  staffNames={names}
-                  title={title}
-                  credits={credits}
-                  layout={layout}
-                  performance={player.performance}
-                  headings={headings}
-                  current={practice.state.beatGroup}
-                  loop={player.loop}
-                  fingers={player.fingers}
-                  names={player.names}
-                  positions={player.positions}
-                  muted={player.muted}
-                  onJump={practice.jumpToBeatGroup}
-                  playing={practice.state.playing}
-                  onLoopChange={player.setLoop}
-                  annotations={scoreView.annotations ? annotations : undefined}
-                />
+                <PageTextStyle value={fullLayout(layout).text}>
+                  <NotationStyleShown value={notationStyleOf(layout)}>
+                    <ChordPrintStyle value={fullLayout(layout).chordPrint}>
+                      <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
+                        <ChordsBetween value={fullLayout(layout).chordPlace === 'between'}>
+                          <TempoLookShown value={fullLayout(layout).tempoLook}>
+                            <TranslatedVerses value={fullLayout(layout).translations}>
+                              <SheetMusic
+                                view={sheetView}
+                                piano={piano}
+                                staffNames={names}
+                                title={title}
+                                credits={credits}
+                                layout={layout}
+                                performance={player.performance}
+                                headings={headings}
+                                current={practice.state.beatGroup}
+                                loop={player.loop}
+                                fingers={player.fingers}
+                                names={player.names}
+                                positions={player.positions}
+                                muted={player.muted}
+                                onJump={practice.jumpToBeatGroup}
+                                playing={practice.state.playing}
+                                onLoopChange={player.setLoop}
+                                annotations={scoreView.annotations ? annotations : undefined}
+                              />
+                            </TranslatedVerses>
+                          </TempoLookShown>
+                        </ChordsBetween>
+                      </LabelShiftsShown>
+                    </ChordPrintStyle>
+                  </NotationStyleShown>
+                </PageTextStyle>
               ) : (
                 <ChordView
                   view={shown}
@@ -663,22 +686,36 @@ export function PlayerLayout({
               title={title}
             />
             {printing ? (
-              <SongPrint
-                view={shown}
-                title={title}
-                performance={performance}
-                headings={headings}
-                tempo={player.tempo}
-                sheet={{
-                  view: sheetView,
-                  piano,
-                  staffNames: names,
-                  fingers: player.fingers,
-                  names: player.names,
-                  positions: player.positions,
-                }}
-                onDone={() => setPrinting(false)}
-              />
+              <PageTextStyle value={fullLayout(layout).text}>
+                <NotationStyleShown value={notationStyleOf(layout)}>
+                  <ChordPrintStyle value={fullLayout(layout).chordPrint}>
+                    <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
+                      <ChordsBetween value={fullLayout(layout).chordPlace === 'between'}>
+                        <TempoLookShown value={fullLayout(layout).tempoLook}>
+                          <TranslatedVerses value={fullLayout(layout).translations}>
+                            <SongPrint
+                              view={shown}
+                              title={title}
+                              performance={performance}
+                              headings={headings}
+                              tempo={player.tempo}
+                              sheet={{
+                                view: sheetView,
+                                piano,
+                                staffNames: names,
+                                fingers: player.fingers,
+                                names: player.names,
+                                positions: player.positions,
+                              }}
+                              onDone={() => setPrinting(false)}
+                            />
+                          </TranslatedVerses>
+                        </TempoLookShown>
+                      </ChordsBetween>
+                    </LabelShiftsShown>
+                  </ChordPrintStyle>
+                </NotationStyleShown>
+              </PageTextStyle>
             ) : null}
           </PlayerScreen>
         </div>

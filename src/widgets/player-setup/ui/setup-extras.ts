@@ -37,9 +37,10 @@ export const SettingsExtrasContext = createContext<SettingsExtras>({ pages: [], 
 
 export const useSettingsExtras = (): SettingsExtras => use(SettingsExtrasContext)
 
-export interface SettingsPanel {
+interface SettingsPanel {
   readonly title: string
   readonly onFold?: (() => void) | undefined
+  readonly acts?: ReactNode
 }
 
 export const SettingsPanelContext = createContext<SettingsPanel | null>(null)

@@ -1,6 +1,6 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
-import '@/shared/i18n'
+import { localeReady } from '@/shared/i18n'
 import { App } from './app/App'
 import {
   createAdmin,
@@ -30,11 +30,22 @@ if (!rootElement) throw new Error('index.html has no #root element')
 
 reloadOnStaleCode(window)
 
-const backend = createBackend()
+const AFTER_FIRST_SCREEN_MS = 1000
+let firstScreenShown = () => {}
+const firstScreen = new Promise<void>((resolve) => {
+  firstScreenShown = resolve
+})
+const backend = createBackend(firstScreen)
 const contentUpdates = createContentUpdates(backend)
 await applyKeptContent(contentUpdates.cache)
 const sync = createSync(createCloud(backend))
 const stores = createStores({ storage: sync.storage })
+await localeReady(stores.settings.getState().locale)
+const router = createAppRouter({ ...stores, content: createContent() })
+const shown = router.subscribe('onResolved', () => {
+  shown()
+  setTimeout(firstScreenShown, AFTER_FIRST_SCREEN_MS)
+})
 
 createRoot(rootElement).render(
   <StrictMode>
@@ -51,9 +62,9 @@ createRoot(rootElement).render(
       features={createFeatures(backend)}
       contentEditing={createContentEditing(backend)}
       errors={createErrorReporter(backend)}
-      router={createAppRouter({ ...stores, content: createContent() })}
+      router={router}
     />
   </StrictMode>,
 )
 
-startContentUpdates(contentUpdates)
+void firstScreen.then(() => startContentUpdates(contentUpdates))

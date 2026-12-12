@@ -1,0 +1,188 @@
+# The loop's plan
+
+Every ask the owner sends mid-loop is written here first, verbatim, as a queued item, before any other work; the
+loop then works the queue top to bottom, one item a turn of the steps below, keeps Now current as each step ends, and
+moves each item to `loop-done.md` when committed. The session-context hook prints Now, the open asks and the queue
+after every compaction, so the plan is read from the file, never from a summary.
+
+## Steps for each item
+
+1. Research: the reference apps' example images first (`ls piano-data/reference-apps/<app>/ | grep -i <word>`, each
+   opened), then `piano-data/research`, the area's spec rulings; `grep` the feedback log, history, for the thing in hand.
+2. The canvas generator in `design/canvas`; `design/canvas/rebuild.sh`.
+3. Shoot the board (`checks/run.mjs`); ledger line **pending** in `design/canvas/CHANGES.md`; commit.
+4. Check the boards locally (shots from `checks/run.mjs`); the ledger line stays **pending**. Publish in one batch
+   when a queue item is finished or about five lines are pending (owner, 2026-12-10: "do you really need to publish
+   the artifact so often, don't you have it locally?"); then move the lines to Changes with the version.
+5. Port to the app from the board's code; `npm run typecheck`; check it in the browser at 402 and 1710.
+6. The decision written once (owner, 2026-12-10: "write in the one place spec"): its line in the area's index
+   (`design/specs/<area>.md`) and its section in the topic file (`design/specs/<area>/<topic>.md`); Prettier on touched
+   files.
+7. Commit by path, push to the session branch. One line, then the next item. Only "stop" ends the loop.
+
+## Now
+
+- Loop: running
+- Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
+- Area: `score-editor`
+- Item: the score editor review loop, pass 8
+- Pass 7 done (86c64fbfe and before): playback, Properties, phone walk. Not reproduced or by design: Lasso by touch
+  (15 notes chosen in a real touch drag), long-press drag, the labels' targets (44 by their reach). Left from pass 7:
+  text Above/Below and Border rows for a chosen text; chord symbol Hidden and Parenthesised rows.
+- Reached: pass 8 reviewers running: saving, undo and history; keyboard-only and screen-reader use; MusicXML and MIDI
+  round trips of a whole song.
+
+## The owner's asks, verbatim (open)
+
+- [x] (owner, 2026-12-11, first) "why does it take so long, and how much do you have until you begin with the
+      consolidation plan" then "then you should always update the loop plan" (answered: the consolidation plan is
+      done; the order's status below is kept current every step, not only Now; owner: "but it doesn't mean that every plan
+      change should be committed: this role is only in this session": kept in this session only, never in
+      `RULES.md`, and a plan change rides with the item's commit)
+- [ ] (owner, 2026-12-11, first) "continue in loop and dont stop and then continue with the consolidation plan in loop
+      and after that launch code review in at least two rounds and then continue with the implemntation of the features
+      left and research then also the research folder"
+  - Status, kept current every step:
+    1. [x] The score editor review loop's pass 3, to its commit.
+    2. [x] The consolidation plan, in loop: every part that keeps every pixel (tokens to the same pixels, A1's section
+           kinds, B3 nine features, B2 twelve widgets, ActionRow into RowButton). Left for canvas rounds: the kit (C) and
+           the tokens that change what is seen (D); left as their own projects: A1's progressions and chord sheets into
+           PieceMusic, A3 Collection, A5 ItemRef with A6/A8, B1 routes.
+    3. [x] /code-review, two rounds, each fixed (00f4be5cf); pass 4's findings fixed (8776a6772).
+    4. [ ] The Dorico features left (the list below), each after its reference images. Done: Insert's Player scope,
+           the selection over several staves with its clipboard and touch ways in, Transform scale, Map pitches, a
+           dynamic's own words. The 128th note, linked dynamics, the centred beam, partial beam direction, ornaments and marks, a rest
+           moved by keys. Layout and Audio wait on a canvas round (new screens).
+    5. [x] Research and the research folder swept (a98f68f7a): the small items built (stuck keys, the scale finder,
+           the chord quiz's staff); the rest queued for a canvas round (daily goal, latency calibration, weakness
+           tracking, voicing library, rhythm taps, chord chart import, text size and motion, jam mode, mode guides,
+           microphone input, falling notes).
+- [x] (owner, 2026-12-11, first) "continue now in the cloud" (the local session hit its 5-hour limit with pass 3's
+      five reviewers running; pass 3 restarts here from the beginning)
+- [ ] (owner, 2026-12-11, first) "review in loop the same way as implementation until i say stop. even if you
+      thinkg you finihsed this area, you need to start from beginning and focus only on area i said: in this case the
+      music editor."
+  - The review loop: score editor only (`features/edit-score`, `pages/score-editor`, `widgets/score-view`, the
+    kernel it uses). A pass = review as it stands (parallel reviewers by part + the spec) → verify each finding →
+    fix all → build → browser walk on both sizes → commit. When a pass ends, the next starts from the beginning.
+    Passes: 1 done (1031ace54); Dorico keys (5abcde9fa) and Dorico's Notes toolbox (0f2fae2b9) built; pass 2 done
+    (5 reviews, ~50 findings fixed); pass 3 done (3bdf728f5, 873183b3e, f1be8844c; 5 reviews, ~56 findings); code
+    review rounds 1 and 2 fixed (00f4be5cf); poco and molto on hairpins (13a429967). Left
+    from pass 3 (tempo qualifiers 7b87adc74, Tempo equation b263c475f, the fp builder 994548236, Whole page cb1b1a37f, Follow playhead 870878e90, the status bar page 24afec94c, a typed hairpin over a selection 87c1c42dd, additive meters b2e43a40e, atonal key done): the status bar's page
+    number, Follow playhead and zoom's Whole page; a popover hairpin over a selection (opening a field clears it); atonal and open
+    keys; additive meters kept as 2+3. Pass 4 after the consolidation plan. Left from pass 2 (H hand tool cb6601aec, the fourth dot 5382cfe84, the inverse swell 72c0429f9 done; ⌥N/⌥M,
+    ⇧⌥←→, O, K, comma, ⇧N and the dot kept on a new value found built; Insert's Player scope and the selection over
+    several staves, ⇧↑↓ and ⌘⇧↑↓, done; KeepBars and AllSongsShelf say printed bar numbers). Pass 2's leftovers all done.
+    For pass 2 to check: changing a dotted note's value keeps the dot (a dotted half pressed to quarter becomes a
+    dotted quarter) — Dorico's rule from `NOTE_INPUT.md`; keys not built yet: O force duration, K pitch before
+    duration, `,` rest mode, stress/unstress, ⇧⌥←→ by the grid, Return/⇧N start input, Z/X zoom, H hand tool.
+- [ ] (owner, 2026-12-11, first) "what other features do you have from the dorico: everything must be the same and
+      also: Waits for the owner's word. such things in this context of the loop are not correct, you shoulu do it like
+      the dorico does. and add to the hook or other parts that when you want to implement a features or something to
+      loop the example images from the referenced apps examples and continue and implement in loop. but for now make a
+      /code-review of the implementation of the editor. fix all the bugs and refactor the code properly without
+      backwards compatibility or legacy leftovers or workarounds and fix all"
+  - [ ] /code-review of the editor; fix every bug; refactor with no legacy, shims or workarounds.
+    - Owner's answers (2026-12-11): letters in the editor are a switch in its gear, Dorico's letters (A–G, T, S…)
+      by default, the computer-keyboard piano the other choice; arrows, duration digits (1 = 128th … 6 = quarter …
+      9 = breve), `,` rest, `[` `]` accent/staccato become Dorico's. The selection stays sky.
+  - [x] Rule: in a loop nothing "waits for the owner's word" on how a feature behaves; it is built as Dorico does it.
+  - [x] Hook and rules: before a feature is implemented, look at the referenced apps' example images, then build it.
+  - [ ] Answer: which Dorico features are not yet built, then build them all, as Dorico does. The audits'
+        excused and waiting lines (`loop-done.md` › [dorico]), each now built, its reference images looked at first:
+    - [ ] Chord symbols: erase (a white box behind) and alignment per chord; polychords and modal chord symbols.
+    - [ ] Text: paragraph styles stored as Dorico's, character styles inside one text.
+    - [x] The 128th note (the tick grid doubled; songs save beats, so no save step).
+    - [x] Dynamics: a dynamic's own free words; linked dynamics (Link, as Dorico's).
+    - [x] Properties panel: a switch row's words turn its switch (a label over the switch and its words).
+    - [x] Beams: the centred beam, fanned beams, partial beam direction (drawn by us).
+    - [x] Ornaments and marks Verovio cannot draw (drawn by us): stress and unstress, the slashed turn and Haydn's
+          ornament, split pedal line done; rest height found built (a drag, 2026-12-10), ⌥↑↓ added.
+    - [x] Selection: Tab through the items at one position (⌥Tab, built). Show all handles set aside: Dorico's are
+          Engrave mode's adjustment handles on every item; ours are creation grips at the caret (a slur, a hairpin, an
+          accidental), and a grip on every note would only clutter.
+    - [x] Write mode transformations: Transform scale and Map pitches built; Reduce found built (Implode).
+    - [ ] Layout: staff and note spacing dragged per line; frames, page templates, graphic slices. Each a new panel or
+          page tool: queued for a canvas round (a screen is drawn first).
+    - [ ] Audio (Sibelius): Calibrate, Tap Points, the Display graph. Each a new screen or sheet: queued for a canvas
+          round with the research list's latency calibration.
+
+- 2026-12-10: "i want everything to be rewritten to our app" (every Dorico feature, mode and the engraver rebuilt as our own code, clean-room, one per item)
+
+- 2026-12-10: "even if it is line by line if we rewrite it to typescript from anotehr language it will count as our own
+  implementation" (answered: a translation stays a derivative work; declined; the clean-room engraver goes on)
+
+- 2026-12-10: "i want to rewrite it completely to typescript or to reimplement it into our app because then it would
+  not count as code of the steinberg" (answered: a line-by-line translation of decompiled code stays a derivative of
+  Steinberg's; the clean-room way is kept: behaviour, rules and values studied, written down, then our own TypeScript
+  engraver written from them, first as a layout pass over Verovio, then our own engraver where Verovio cannot)
+
+- 2026-12-10: "i want all the features that the dorico score and engraver has. find a posibility to port its engrave to
+  our app and use rea where possibel to direcly chekc the implementations" (an agent recovers Dorico's engraving rules
+  with REA at a larger budget into `ENGINE_ALGORITHMS.md` with a porting plan: Verovio options, our own layout pass,
+  or our own engraver; then the rules are built one by one)
+
+- 2026-12-10: "but i meant that you directly look at the code and implement and so on. implement the dorico editor with
+  all its features and mode as preciselly into our app. and continue in loop and dont stop" (Dorico's binaries read
+  with REA for how its modes, engraver and data work; our own code written from that; every Dorico feature and mode,
+  Setup · Write · Engrave · Play · Print, ported one by one; loop runs)
+
+- 2026-12-10: "you have rea installed and accesss to the access ot the dorico and all the editor apps including dorico
+  sibelius musescore flat . continue and implement the editor correctly and i bought the software and have access to
+  it. you can directly look at the code implementations for dorico for example, how its engraver is done how it works,
+  the data it has. and reimplement by you correclty" (yes to the two score-editing research agents: Dorico and Flat,
+  same layout as `sibelius/score-editing/`; then build the editor from them; behaviour and data studied, our own code
+  written, no vendor code copied)
+
+- 2026-12-10: "add to the list also how the text is stored from the data models to use all patterns and implementations.
+  check the data models and also the app flow and other pannels and buttons md and other ones. when you read, read
+  correctly and say if you didnt read all or searched only what you thought is good in order to prevent misconceptions
+  and wrong implementations" (read `piano-data/research/dorico/data-model`, `ui-flow/APP_FLOW.md`,
+  `ui-flow/PANELS_AND_BUTTONS.md` and the rest of the folder in full, say what was read whole and what only searched;
+  take how Dorico stores text (text styles, paragraph styles, the text item's model) into the editor's model and the
+  board; first, before the app port)
+
+## Queue (open)
+
+- [ ] Research folder, what is still unbuilt (swept 2026-12-11 against `src/`; Search already runs every shortcut).
+      Done: (a) stuck notes let go after a minute (cace9e464); (b) and (g) were found built (`quantise`'s least
+      length and velocity, `quantisePedal`); (c) the scale finder; (d) quiz options never two with the same notes (same root first was built).
+      Decided against: (e) a timing strictness setting ("Fewer settings"; the window already scales with tempo,
+      40–120 ms). Each left needs a screen, so a canvas round first: (f) a daily goal in minutes as a line on Last 7
+      days and a Profile setting (`tiny-instrument` :10); latency calibration by taps (`scale-runner` :36), weakness
+      across sessions with "Work on" (:46), a voicing library (:63), rhythm by taps (`metronaut` :13), a pasted chord
+      chart imported (`tiny-instrument` :29), app-wide text size and motion (:34), jam mode (`scale-runner` :24),
+      mode guides (:61), microphone input for Wait mode (`metronaut` :24), falling notes (`tiny-instrument` :22);
+      reminders and a chord of the day only against `PRODUCT.md` 6.
+
+Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
+what the owner sees, then housekeeping, then what waits on the owner.
+
+**Ruled (owner, 2026-12-11):** saved data — "Carry forward (Recommended)": each store gets one pure step per version
+with a test, the old save still kept under `<key>.v<old>`; built (`createSavedStore`'s `steps`). Other waits — "t()
+selector rewrite" measured and skipped (see [tooling]); the Dorico key preset stays parked. Order now: Dorico's chord and pedal fields, text
+styles, the 128th note, then the `t()` rewrite.
+
+- [ ] [dorico-waits] What the Dorico audit left (built as Dorico does, no wait: owner, 2026-12-11) (owner, 2026-12-10, from
+      [dorico]): per-chord hide and bracketed chord symbols (built 2026-12-11, `notation.md` › A chord symbol in brackets or hidden; erase and alignment left),
+      character styles in one text, half-pedal changes (built 2026-12-11, `notation.md` › Pedal level), a tempo range (built 2026-12-11, `notation.md` › Tempo range), tuplet ratios like 5:3 (built 2026-12-11, `notation.md` › A tuplet's own ratio) and voices 3–4. Not drawable in Verovio 6.4: fanned beams,
+      the slashed turn, Haydn's ornament.
+- [x] [tooling] The typecheck's memory (owner, 2026-12-11: "what is the best option"): measured, `enableSelector:
+"optimize"` halves instantiations (5.7 M → 2.7 M) but peak memory only drops 2.13 → 2.06 GB, so the `t()`
+      rewrite is skipped; `typecheck` and `build` run `tsc` with a 4 GB heap instead.
+- [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
+  - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
+  - [ ] built as Dorico stores it, no wait (owner, 2026-12-11): the model (a song's text-style library
+        replacing `PieceLayout.text`'s five parts) changes the pieces store's shape, so `PIECES_VERSION` bumps with its carry-forward step; then page frames pointing at the song's info by
+        token, a text mark naming its style, en and ru, both sizes walked.
+- [ ] [keys] Dorico's key commands as a preset. Waits for the owner's word: Dorico's single letters (T tie, S slur, U
+      scissors, R repeat, V voice, ; tuplet, 1-8 durations, , rest, ↑/↓ staff) collide with the typing piano (A to ',
+      Z/X octave) and the rule "a letter alone is the piano's"; the preset needs the typing piano off while it is on.
+- [ ] [notation][data] The 128th note (the tick grid doubled, every saved song carried forward by its step; built as Dorico, no wait):
+      5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
+      in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
+      finer grid would hide every learner's songs unless the stores learn to carry a save forward.
+- Parked: Dorico's Note Spacing per column, Note Spacing Change from a point, and Staff Spacing per system
+  (`dorico/score-editing/LAYOUT_ON_SCORE.md` L4.3, L6.3, L6.4): Verovio spaces the whole score from one set of values
+  and ignores a bar's width; they wait on an engraver that takes them.
+- Parked: MuseScore's per-bar Stretch ({ }): Verovio ignores a measure's width (tested 2026-12-10, identical note positions).

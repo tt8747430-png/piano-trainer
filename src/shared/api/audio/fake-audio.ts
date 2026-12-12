@@ -15,6 +15,7 @@ export interface FakeAudio extends AudioOutput {
   readonly voice: readonly LiveEvent[]
   readonly loadedRecordings: readonly string[]
   readonly heardIn: Room
+  readonly tunedTo: number
   readonly recordings: readonly {
     readonly src: string
     readonly play: RecordingPlay
@@ -33,6 +34,8 @@ export function createFakeAudio(): FakeAudio {
   const recordings: { src: string; play: RecordingPlay; volume?: () => number }[] = []
   const voice: LiveEvent[] = []
   let room: Room = 'off'
+  let lean = false
+  let tuning = 440
   const keys = createSoundingKeys({ now: () => clock })
   const live = createLiveVoice({ strike() {}, silence() {}, changed: keys.setLive })
   return {
@@ -42,7 +45,7 @@ export function createFakeAudio(): FakeAudio {
     prime() {
       primes++
     },
-    play(sounds, at, gain) {
+    play(sounds, at, gain, _pan) {
       const start = at ?? clock + PLAY_DELAY
       played.push(gain ? { sounds, at: start, gain } : { sounds, at: start })
       return keys.add(sounds, start)
@@ -67,6 +70,12 @@ export function createFakeAudio(): FakeAudio {
     bounce: () => Promise.resolve(null),
     room(next) {
       room = next
+    },
+    lean(on) {
+      lean = on
+    },
+    tune(hz) {
+      tuning = hz
     },
     loadRecording(src) {
       loadedRecordings.push(src)
@@ -101,7 +110,10 @@ export function createFakeAudio(): FakeAudio {
       return voice
     },
     get heardIn() {
-      return room
+      return lean ? 'off' : room
+    },
+    get tunedTo() {
+      return tuning
     },
     get loadedRecordings() {
       return loadedRecordings

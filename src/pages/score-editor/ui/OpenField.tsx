@@ -2,7 +2,22 @@ import { useScoreEditorContext } from '../model/editor-context'
 import { ChordSymbolField } from './ChordSymbolField'
 import { FingeringField } from './FingeringField'
 import { LyricsField } from './LyricsField'
-import { TextField } from './WordsFields'
+import {
+  BarsField,
+  ClefField,
+  RepeatsField,
+  TechniquesField,
+  HoldsField,
+  OrnamentsField,
+  IntervalField,
+  MoveByField,
+  KeyField,
+  SectionWordsField,
+  TempoField,
+  TimeField,
+  TupletField,
+} from './TypedFields'
+import { DynamicField, FiguresField, TextField } from './WordsFields'
 
 export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
   const { view } = useScoreEditorContext()
@@ -16,6 +31,36 @@ export function OpenField({ anchor }: { anchor: HTMLElement | null }) {
       return <FingeringField anchor={anchor} />
     case 'text':
       return <TextField anchor={anchor} />
+    case 'figures':
+      return <FiguresField anchor={anchor} />
+    case 'dynamic':
+      return <DynamicField anchor={anchor} />
+    case 'tempo':
+      return <TempoField anchor={anchor} />
+    case 'key':
+      return <KeyField anchor={anchor} />
+    case 'time':
+      return <TimeField anchor={anchor} />
+    case 'section':
+      return <SectionWordsField anchor={anchor} />
+    case 'techniques':
+      return <TechniquesField anchor={anchor} />
+    case 'tuplet':
+      return <TupletField anchor={anchor} />
+    case 'ornaments':
+      return <OrnamentsField anchor={anchor} />
+    case 'repeats':
+      return <RepeatsField anchor={anchor} />
+    case 'clef':
+      return <ClefField anchor={anchor} />
+    case 'holds':
+      return <HoldsField anchor={anchor} />
+    case 'bars':
+      return <BarsField anchor={anchor} />
+    case 'moveBy':
+      return <MoveByField anchor={anchor} />
+    case 'interval':
+      return <IntervalField anchor={anchor} />
     case undefined:
       return null
   }

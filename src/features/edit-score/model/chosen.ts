@@ -1,0 +1,79 @@
+import type { Tick } from '@/shared/lib/music'
+import { itemAt } from './caret'
+import { selectionSpan } from './caret-moves'
+import type { Draft, DraftNote, NoteLayer } from './draft'
+import { isHandLayer } from './draft'
+import {
+  filteredNotes,
+  closeGap,
+  deleteNotes,
+  fingeredNotes,
+  isAt,
+  notesOf,
+  type Where,
+} from './notes'
+import { ratioAt } from './ratios'
+import type { EditorState, TickSpan } from './state'
+import { selectedStaves } from './chord-note'
+import { valueOf, type ChosenValue } from './values'
+
+export function chosenSpan(state: EditorState): Where {
+  if (state.selection?.keep && state.layer !== 'chords')
+    return filteredNotes(
+      notesOf(state.draft, state.layer).filter(isAt(selectionSpan(state.selection))),
+      state.selection.keep,
+    )
+  if (state.selection) return selectionSpan(state.selection)
+  if (state.chordNote !== null) return { at: state.caret, key: state.chordNote }
+  return state.caret
+}
+
+export const chosenNotes = (state: EditorState): DraftNote[] =>
+  state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(chosenSpan(state)))
+
+export function spellSpan(state: EditorState): Where {
+  const span = chosenSpan(state)
+  if (typeof span !== 'number' || state.layer === 'chords' || chosenNotes(state).length > 0)
+    return span
+  const before = notesOf(state.draft, state.layer).filter(
+    (n) => n.startTick + n.durationTicks === state.caret,
+  )
+  return before.length === 0 ? span : Math.max(...before.map((n) => n.startTick))
+}
+
+export const spellNotes = (state: EditorState): DraftNote[] =>
+  state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(spellSpan(state)))
+
+export const spellNotesAcross = (state: EditorState): DraftNote[] =>
+  selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>
+    spellNotes({ ...state, layer }),
+  )
+
+export const fingerPlace = ({
+  caret,
+  chordNote,
+}: Pick<EditorState, 'caret' | 'chordNote'>): Where =>
+  chordNote === null ? caret : { at: caret, key: chordNote }
+
+export const fingeredAt = (
+  state: Pick<EditorState, 'draft' | 'layer' | 'caret' | 'chordNote'>,
+): DraftNote[] =>
+  isHandLayer(state.layer) ? fingeredNotes(state.draft, state.layer, fingerPlace(state)) : []
+
+export function takenAway(state: EditorState, layer: NoteLayer, where: Tick | TickSpan): Draft {
+  const { draft } = state
+  if (!state.insert) return deleteNotes(draft, layer, where)
+  return closeGap(
+    draft,
+    layer,
+    typeof where === 'number' ? itemAt(draft, layer, where) : where,
+    state.insertScope,
+  )
+}
+
+export function shownValue(state: EditorState): ChosenValue | null {
+  const [first] = chosenNotes(state)
+  if (!first || state.layer === 'chords') return state.value
+  const within = ratioAt(state.draft, state.layer, first)
+  return valueOf(first.durationTicks, state.draft.meter, within)
+}

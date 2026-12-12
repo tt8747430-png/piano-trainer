@@ -1,4 +1,4 @@
-_f = '/home/user/piano-trainer/design/canvas/practice/project/PlayerDesk.dc.html'
+_f = CANVAS + '/practice/project/PlayerDesk.dc.html'
 _s = open(_f).read()
 _a = 'style="width: 112px; height: 34px; padding: 0; box-sizing: border-box; justify-content: center; border: 0; border-radius: 9999px; background: {{v.bg}}; color: {{v.fg}}; display: flex; align-items: center; gap: 8px; font-size: 14px; font-weight: 600"'
 if _a in _s:

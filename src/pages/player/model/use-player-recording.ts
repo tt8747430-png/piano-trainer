@@ -3,15 +3,21 @@ import { useEffect, useEffectEvent } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PieceId } from '@/entities/piece'
 import { useProgressStoreApi } from '@/entities/progress'
-import { selectRecorder, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import {
+  selectRecorder,
+  useSettings,
+  useSettingsStoreApi,
+  type RecorderCountIn,
+} from '@/entities/settings'
 import { feedbackOf, selectRoomLeft, useTakesStoreApi } from '@/entities/take'
-import { isMidiConnected, useMidiConnection } from '@/features/connect-midi'
-import { saveTake } from '@/features/manage-takes'
-import { recordTakeAccuracy } from '@/features/record-practised'
-import { tuneFrom, useRecorder } from '@/features/record-take'
+import { isMidiConnected, useMidiConnection } from '@/features/playback'
+import { saveTake } from '@/features/manage-items'
+import { recordTakeAccuracy } from '@/features/progress'
+import { tuneFrom, useRecorder } from '@/features/edit-score'
 import type { Performance } from '@/shared/lib/arrangement'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { say } from '@/shared/ui'
-import type { BandRecord } from '@/widgets/score-band'
+import { RECALL_COMBO, type BandRecord } from '@/widgets/player'
 
 export function usePlayerRecording(
   pieceId: PieceId,
@@ -55,13 +61,9 @@ export function usePlayerRecording(
   const follow = useEffectEvent(() => recorder.along(along))
   useEffect(() => follow(), [along])
   const on = recorder.stage !== 'idle'
-  const record = () => {
-    const room = selectRoomLeft(takes.getState())
-    if (room === 0) return say(t('editor:recorder.full'))
-    if (!connected) return say(t('editor:recorder.needsMidi'))
-    quiet()
+  const planOf = (room: number, countIn: RecorderCountIn) => {
     const from = Math.max(0, Math.min(bar, performance.bars.length - 1))
-    recorder.start({
+    return {
       bars: performance.bars.map(({ startTick, beats, meter }) => ({
         startTick,
         beats,
@@ -73,9 +75,29 @@ export function usePlayerRecording(
       room,
       tune: tuneFrom(performance, tempo, performance.bars[from]?.startTick ?? 0),
       along: settings.getState().recorder,
-      countIn: settings.getState().recorder.countIn,
-    })
+      countIn,
+    }
+  }
+  const ready = (): number | null => {
+    const room = selectRoomLeft(takes.getState())
+    if (room === 0) say(t('editor:recorder.full'))
+    else if (!connected) say(t('editor:recorder.needsMidi'))
+    return room > 0 && connected ? room : null
+  }
+  const record = () => {
+    const room = ready()
+    if (room === null) return
+    quiet()
+    recorder.start(planOf(room, settings.getState().recorder.countIn))
     say(t('band.recordingNow'))
   }
-  return { on, onToggle: on ? recorder.stop : record }
+  const recall = () => {
+    const room = ready()
+    if (room === null || on) return
+    recorder.recall(planOf(room, 0))
+  }
+  useShortcuts(t('shortcuts.recording'), [
+    { label: t('band.recall'), combo: RECALL_COMBO, run: recall },
+  ])
+  return { on, onToggle: on ? recorder.stop : record, onRecall: recall }
 }

@@ -26,7 +26,7 @@ export function ErrorsTab() {
         ) : (
           <SettingsGroup flush>
             {groupErrors(entries).map(({ message, count, places, latest }) => (
-              <details key={message} className="group leading-[normal]">
+              <details key={message} className="group leading-natural">
                 <summary className="flex cursor-pointer list-none flex-col gap-1 px-4 py-3 focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden">
                   <span className="font-mono text-sm font-semibold break-words">{message}</span>
                   <span className="text-sm font-semibold text-destructive">

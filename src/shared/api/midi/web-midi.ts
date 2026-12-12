@@ -9,6 +9,7 @@ import {
   type MidiPort,
   type MidiStatus,
   type NoteEvent,
+  type ControlEvent,
   type PedalEvent,
 } from './types'
 
@@ -21,7 +22,10 @@ const midiPermission = async (): Promise<PermissionState> =>
 interface Holding {
   readonly keys: Set<Midi>
   readonly pedals: Set<PedalKind>
+  readonly timers: Map<Midi, ReturnType<typeof setTimeout>>
 }
+
+const STUCK_AFTER_MS = 60_000
 
 const nameOf = (port: MIDIPort) => (port.name || port.id).slice(0, DEVICE_NAME_MAX)
 
@@ -50,6 +54,7 @@ export function createWebMidi(
 ): MidiPort {
   const notes = createListeners<NoteEvent>()
   const pedals = createListeners<PedalEvent>()
+  const controls = createListeners<ControlEvent>()
   const statuses = createListeners<MidiStatus>()
   let current: MidiStatus | null = null
   const report = (status: MidiStatus) => {
@@ -62,7 +67,11 @@ export function createWebMidi(
   const held = new Map<string, Holding>()
 
   const listenTo = (input: MIDIInput) => {
-    const holding = held.get(input.id) ?? { keys: new Set<Midi>(), pedals: new Set<PedalKind>() }
+    const holding = held.get(input.id) ?? {
+      keys: new Set<Midi>(),
+      pedals: new Set<PedalKind>(),
+      timers: new Map<Midi, ReturnType<typeof setTimeout>>(),
+    }
     held.set(input.id, holding)
     input.onmidimessage = (event) => {
       const message = event.data
@@ -71,13 +80,33 @@ export function createWebMidi(
       if (!message) return
       if (message.kind === 'pedal') {
         const { kind: _kind, ...pedal } = message
+        if (choice.filterControllers) {
+          controls.emit({
+            controller: event.data?.[1] ?? 0,
+            value: pedal.down ? 127 : 0,
+            time: pedal.time,
+          })
+          return
+        }
         if (pedal.down === holding.pedals.has(pedal.pedal)) return
         if (pedal.down) holding.pedals.add(pedal.pedal)
         else holding.pedals.delete(pedal.pedal)
         pedals.emit(pedal)
+        controls.emit({
+          controller: event.data?.[1] ?? 0,
+          value: pedal.down ? 127 : 0,
+          time: pedal.time,
+        })
+        return
+      }
+      if (message.kind === 'control') {
+        const { kind: _kind, ...control } = message
+        controls.emit(control)
         return
       }
       if (message.kind === 'all-off') {
+        for (const timer of holding.timers.values()) clearTimeout(timer)
+        holding.timers.clear()
         for (const key of holding.keys)
           notes.emit({ midi: key, on: false, velocity: 0, time: message.time })
         holding.keys.clear()
@@ -85,9 +114,22 @@ export function createWebMidi(
       }
       const { kind: _kind, ...note } = message
       if (note.midi < PIANO.from || note.midi > PIANO.to) return
+      if (note.on && choice.suspend && document.hidden) return
+      if (note.on && note.velocity < (choice.softest ?? 0)) return
       const key = note.midi
-      if (note.on) holding.keys.add(key)
-      else if (!holding.keys.delete(key)) return
+      clearTimeout(holding.timers.get(key))
+      holding.timers.delete(key)
+      if (note.on) {
+        holding.keys.add(key)
+        holding.timers.set(
+          key,
+          setTimeout(() => {
+            holding.timers.delete(key)
+            if (holding.keys.delete(key))
+              notes.emit({ midi: key, on: false, velocity: 0, time: performance.now() })
+          }, STUCK_AFTER_MS),
+        )
+      } else if (!holding.keys.delete(key)) return
       notes.emit({ ...note, midi: key })
     }
   }
@@ -96,6 +138,7 @@ export function createWebMidi(
     const holding = held.get(id)
     if (!holding) return
     held.delete(id)
+    for (const timer of holding.timers.values()) clearTimeout(timer)
     const time = performance.now()
     for (const key of holding.keys) notes.emit({ midi: key, on: false, velocity: 0, time })
     for (const pedal of holding.pedals) pedals.emit({ pedal, down: false, time })
@@ -150,7 +193,10 @@ export function createWebMidi(
     },
     devices: () => devices,
     configure(next) {
-      if (next.device === choice.device) return
+      if (next.device === choice.device) {
+        choice = next
+        return
+      }
       for (const id of [...held.keys()]) letGo(id)
       choice = next
       if (granted && !off) report(hook(granted))
@@ -158,6 +204,7 @@ export function createWebMidi(
     current: () => current,
     onNote: notes.add,
     onPedal: pedals.add,
+    onControl: controls.add,
     pedalsDown: () => new Set([...held.values()].flatMap((holding) => [...holding.pedals])),
     onStatus: statuses.add,
   }

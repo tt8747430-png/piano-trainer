@@ -15,8 +15,11 @@ export type Combo = ({ readonly code: string } | { readonly key: string }) & {
 
 const isCharacter = (key: string) => key.length === 1 && key !== ' '
 
+export const modHeld = (press: KeyPress, mac: boolean): boolean =>
+  mac ? press.metaKey : press.ctrlKey
+
 export function matches(press: KeyPress, combo: Combo, mac: boolean): boolean {
-  const mod = mac ? press.metaKey : press.ctrlKey
+  const mod = modHeld(press, mac)
   const other = mac ? press.ctrlKey : press.metaKey
   if (other || mod !== (combo.mod ?? false) || press.altKey !== (combo.alt ?? false)) return false
   if ('code' in combo) return press.code === combo.code && press.shiftKey === (combo.shift ?? false)

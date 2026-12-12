@@ -1,0 +1,48 @@
+{
+  "about": "Tag of a loop-plan queue item -> what to read before working it. Files are read by the heading in hand (grep the heading, then that section); a research INDEX.md lists each file's headings with their lines.",
+  "tags": {
+    "instructions": ["design/specs/instructions-refactor.md", ".claude/skills/owner-way/SKILL.md"],
+    "layout": [
+      "design/specs/score-editor/layout.md",
+      "piano-data/research/dorico/options/LAYOUT_OPTIONS.md",
+      "piano-data/research/sibelius/score-editing/LAYOUT_ON_SCORE.md",
+      "piano-data/research/flat/FLAT_SETTINGS_TOOLS_FLOWS.md (Layout)",
+      "src/pages/score-editor/ui/LayoutPanel.tsx"
+    ],
+    "text": [
+      "design/specs/score-editor/text-and-drags.md",
+      "design/specs/score-editor/chords.md",
+      "piano-data/research/sibelius/score-editing/TEXT_AND_CHORD_SYMBOLS.md",
+      "piano-data/research/sibelius/score-editing/DRAG_INTERACTIONS.md",
+      "src/widgets/score-view/ui/ChordBoxes.tsx"
+    ],
+    "palette": [
+      "design/specs/score-editor/palette.md",
+      "design/specs/score-editor/notation.md",
+      "piano-data/research/dorico/palettes/PALETTES.md",
+      "piano-data/research/dorico/ui-flow/PANELS_AND_BUTTONS.md",
+      "piano-data/reference-apps/dorico (images 130-165)",
+      "src/pages/score-editor/ui/EditorPalette.tsx"
+    ],
+    "drags": [
+      "design/specs/score-editor/text-and-drags.md",
+      "piano-data/research/sibelius/score-editing/DRAG_INTERACTIONS.md",
+      "piano-data/research/sibelius/score-editing/NOTE_ANATOMY_EDITING.md"
+    ],
+    "notation": [
+      "design/specs/score-editor/notation.md",
+      "piano-data/research/dorico/piano-trainer-comparison",
+      "piano-data/research/sibelius/piano-trainer-comparison"
+    ],
+    "panel": [
+      "design/specs/score-editor/panels.md",
+      "src/shared/ui/Rail.tsx",
+      "src/pages/score-editor/ui/EditorRail.tsx"
+    ],
+    "words": [".claude/skills/ux-writing/SKILL.md"],
+    "look": [".claude/skills/owner-way/references/screen-check.md"],
+    "check": [".claude/skills/owner-way/references/testing.md", "design/canvas/checks/README.md"],
+    "canvas": ["design/canvas/editor.py", "design/canvas/kit.py", "design/canvas/checks/README.md"],
+    "data": [".claude/skills/owner-way/SKILL.md (Whose decision)", "src/shared/lib/saved-store.ts"]
+  }
+}

@@ -9,6 +9,8 @@ export const LAPTOP = '(min-width: 64rem)'
 
 export const WIDE = '(min-width: 80rem)'
 
+export const ROOMY = '(min-width: 100rem)'
+
 export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
 export const motionReduced = (): boolean =>

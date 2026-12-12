@@ -17,6 +17,9 @@ export interface MidiDevice {
 
 export interface MidiChoice {
   readonly device: string | null
+  readonly suspend?: boolean
+  readonly filterControllers?: boolean
+  readonly softest?: number
 }
 
 export const DEVICE_NAME_MAX = 100
@@ -36,9 +39,16 @@ export interface PedalEvent {
   readonly time: number
 }
 
+export interface ControlEvent {
+  readonly controller: number
+  readonly value: number
+  readonly time: number
+}
+
 export type MidiMessage =
   | ({ readonly kind: 'note' } & NoteEvent)
   | ({ readonly kind: 'pedal' } & PedalEvent)
+  | ({ readonly kind: 'control' } & ControlEvent)
   | { readonly kind: 'all-off'; readonly time: number }
 
 export interface MidiPort {
@@ -47,6 +57,7 @@ export interface MidiPort {
   reconnect(): Promise<MidiStatus | null>
   onNote(listener: (event: NoteEvent) => void): () => void
   onPedal(listener: (event: PedalEvent) => void): () => void
+  onControl(listener: (event: ControlEvent) => void): () => void
   pedalsDown(): ReadonlySet<PedalKind>
   onStatus(listener: (status: MidiStatus) => void): () => void
   current(): MidiStatus | null

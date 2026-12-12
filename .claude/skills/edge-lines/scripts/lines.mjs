@@ -124,6 +124,8 @@ async function analyse(page, scr, phone) {
     const cs = getComputedStyle(el)
     const r = el.getBoundingClientRect()
     if (r.width < 160 || r.height < 56) return false
+    const paper = '[data-slot=sheet-page], [aria-label^="Page "], [aria-label="Panorama sheet"]'
+    if (el.matches(paper) || el.querySelector(paper)) return false
     const ring = cs.boxShadow !== 'none' || parseFloat(cs.borderTopWidth) > 0
     const parentBg = el.parentElement ? bg(el.parentElement) : ''
     return ring && parseFloat(cs.borderTopLeftRadius) >= 8 && opaque(bg(el)) && bg(el) !== parentBg
@@ -176,9 +178,11 @@ async function analyse(page, scr, phone) {
   const problems = []
   const notes = []
   const near = (a, b) => Math.abs(a - b) >= 1 && Math.abs(a - b) <= 12
-  const big = blocks.filter((b) => !b.floating && b.r - b.x > 60 && !/^header/.test(b.tag) && b.el.getBoundingClientRect().width < scr.w - 2)
+  const big = blocks.filter((b) => !b.floating && b.r - b.x > 60 && !/^header/.test(b.tag) && !b.el.parentElement?.closest('header') && !b.el.closest('[role=tablist][aria-orientation=vertical]') && b.el.getBoundingClientRect().width < scr.w - 2)
   const region = (b) => { for (let p = b.el.parentElement; p && p !== document.body; p = p.parentElement) { const cs = getComputedStyle(p); if (parseFloat(cs.borderTopLeftRadius) >= 8 && opaque(bg(p)) && p.parentElement && bg(p) !== bg(p.parentElement) && p.getBoundingClientRect().width >= 160) return p } return null }
   const scroller = (el) => { for (let e = el.parentElement; e; e = e.parentElement) { const o = getComputedStyle(e).overflowY; if ((o === 'auto' || o === 'scroll') && e.scrollHeight > e.clientHeight + 1) return e } return null }
+  const pane = (el) => { for (let e = el.parentElement; e; e = e.parentElement) if (/auto|scroll/.test(getComputedStyle(e).overflowY)) return e; return null }
+  const panes = (x, y) => { const p = pane(x), q = pane(y); return !!p && !!q && p !== q && !p.contains(q) && !q.contains(p) }
   const apart = (x, y) => { const p = scroller(x), q = scroller(y); return p !== q && ((p?.scrollTop ?? 0) > 0 || (q?.scrollTop ?? 0) > 0) }
   for (let i = 0; i < big.length; i++) for (let j = i + 1; j < big.length; j++) {
     const a = big[i], c = big[j]
@@ -198,7 +202,7 @@ async function analyse(page, scr, phone) {
     const bars = [...document.querySelectorAll('header')].filter(vis).map((h) => Math.round(h.getBoundingClientRect().bottom))
     const hung = (w) => bars.some((y) => Math.abs(w.el.getBoundingClientRect().top - y) <= 1) && w.el.getBoundingClientRect().height > scr.h / 2
     const middled = Math.abs(mid(a) - mid(c)) <= 2 || spans(a, c) || spans(c, a) || headsLevel || hung(a) || hung(c)
-    if (near(a.y, c.y) && side && !middled && (a.r <= c.x || c.r <= a.x) && !twin(a, c) && !twin(c, a)) problems.push(`tops miss by ${Math.abs(a.y - c.y)}px: ${a.tag} “${a.text}” at ${a.y}, ${c.tag} “${c.text}” at ${c.y}`)
+    if (near(a.y, c.y) && side && !middled && !panes(a.el, c.el) && (a.r <= c.x || c.r <= a.x) && !twin(a, c) && !twin(c, a)) problems.push(`tops miss by ${Math.abs(a.y - c.y)}px: ${a.tag} “${a.text}” at ${a.y}, ${c.tag} “${c.text}” at ${c.y}`)
   }
   const xs = [...new Set(big.map((b) => b.x))].sort((a, b) => a - b)
   for (const x of xs) lines.push({ kind: 'v', at: x, bad: xs.some((o) => near(o, x)) })
@@ -208,7 +212,7 @@ async function analyse(page, scr, phone) {
   const parents = new Set(blocks.map((b) => b.el.parentElement))
   for (const p of parents) {
     if (!p) continue
-    if (p.closest('header, [role=dialog] > :first-child, [data-slot$=header]') || /space/.test(getComputedStyle(p).justifyContent) || [...p.children].some((k) => +getComputedStyle(k).flexGrow > 0 && !k.textContent.trim())) continue
+    if (p.closest('header, [role=dialog] > :first-child, [data-slot$=header], article[aria-label^="Page "]') || /space/.test(getComputedStyle(p).justifyContent) || [...p.children].some((k) => +getComputedStyle(k).flexGrow > 0 && !k.textContent.trim())) continue
     const kids = [...p.children].filter(vis).map((el) => ({ el, r: el.getBoundingClientRect() })).filter((k) => !(getComputedStyle(k.el).position === 'fixed' && k.r.height <= 1))
     for (let i = 1; i < kids.length; i++) {
       const a = kids[i - 1].r, c = kids[i].r
@@ -227,7 +231,8 @@ async function analyse(page, scr, phone) {
   const kept = (el) => /^(ASIDE|NAV)$/.test(el.tagName) || !!el.closest('[role=dialog], [role=alertdialog], [role=menu]') || el.children.length >= 3 && [...el.children].every((k) => /^(A|BUTTON|LI)$/.test(k.tagName) || k.getAttribute('role') === 'row')
   for (const b of blocks.filter((b) => b.card && !kept(b.el))) {
     const sibs = [...(b.el.parentElement?.children ?? [])].filter((s) => s !== b.el && vis(s) && isCard(s))
-    if (sibs.length === 0 && b.r - b.x > 240 && b.b - b.y > 240) notes.push(`a lone card “${b.text}” (${b.r - b.x}×${b.b - b.y}): does it group anything the space could not?`)
+    const sheet = b.el.getBoundingClientRect().bottom >= scr.y + scr.h - 8 && b.r - b.x >= scr.w - 2
+    if (!sheet && sibs.length === 0 && b.r - b.x > 240 && b.b - b.y > 240) notes.push(`a lone card “${b.text}” (${b.r - b.x}×${b.b - b.y}): does it group anything the space could not?`)
   }
   for (const hd of document.querySelectorAll('header')) {
     if (!vis(hd)) continue
@@ -252,7 +257,7 @@ async function analyse(page, scr, phone) {
     }
   }
   if (scr.w >= 700) {
-    const bottomOf = (el) => { let b = -1; for (const e of [el, ...el.querySelectorAll('*')]) { if (!vis(e) || e.closest('[data-float], [role=dialog], [role=toolbar], [role=status]')) continue; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; if (getComputedStyle(e).position === 'absolute' && e !== el) continue; b = Math.max(b, Math.min(r.bottom, scr.y + scr.h)) } return b }
+    const bottomOf = (el) => { let b = -1; for (const e of [el, ...el.querySelectorAll('*')]) { if (!vis(e) || e.closest('[data-float], [role=dialog], [role=toolbar], [role=status]')) continue; const r = e.getBoundingClientRect(); if (r.width < 2 || r.height < 2) continue; if (getComputedStyle(e).position === 'absolute' && e !== el) continue; let clip = scr.y + scr.h; for (let p = e.parentElement; p && p !== el.parentElement; p = p.parentElement) { const o = getComputedStyle(p); if (o.overflowY !== 'visible' || o.overflowX !== 'visible') clip = Math.min(clip, p.getBoundingClientRect().bottom) } b = Math.max(b, Math.min(r.bottom, clip)) } return b }
     const seen = new Set()
     for (const box of document.querySelectorAll('main, main *')) {
       if (!vis(box) || box.closest('nav, [role=dialog], [data-float]')) continue
@@ -382,6 +387,7 @@ async function analyse(page, scr, phone) {
   for (const hd of document.querySelectorAll('h1, h2, h3, [role=heading]')) {
     if (MODAL && !MODAL.contains(hd)) continue
     if (!vis(hd) || hd.closest('button')) continue
+    if (hd.querySelector('[aria-expanded=false]')) continue
     let unit = hd
     for (let i = 0; i < 3 && unit.parentElement; i++) {
       const row = [...unit.parentElement.children].filter(vis)
@@ -422,7 +428,7 @@ async function analyse(page, scr, phone) {
   const MIN = phone ? 44 : 40
   const small = []
   for (const el of document.querySelectorAll('button, a[href], input:not([type=hidden]), select, [role=button], [role=radio], [role=tab], [role=switch], [role=checkbox]')) {
-    if (!vis(el) || el.closest('p, [aria-hidden=true]') || el.parentElement?.closest('button, a[href]')) continue
+    if (!vis(el) || el.closest('p, [aria-hidden=true], [data-slot=sheet-line]') || el.parentElement?.closest('button, a[href]')) continue
     const r = R(el)
     if (r.left < scr.x || r.top < scr.y || r.right > scr.x + scr.w || r.bottom > scr.y + scr.h) continue
     const before = getComputedStyle(el, '::before')
@@ -435,7 +441,7 @@ async function analyse(page, scr, phone) {
     if (reach < MIN - 0.5 && across < MIN + 40) small.push(`“${(el.innerText || el.getAttribute('aria-label') || el.tagName).trim().split('\n')[0].slice(0, 20)}” ${Math.round(r.width)}×${Math.round(r.height)}`)
   }
   if (small.length) problems.push(`Fitts: ${small.length} target${small.length > 1 ? 's' : ''} under ${MIN}px: ${small.slice(0, 6).join(', ')}${small.length > 6 ? ' …' : ''}`)
-  const tg = [...document.querySelectorAll('button, a[href], [role=button], [role=radio], [role=tab], [role=switch]')].filter((el) => vis(el) && !el.closest('p, [aria-hidden=true]') && !el.parentElement?.closest('button, a[href]') && (!MODAL || MODAL.contains(el))).map((el) => ({ el, r: R(el) })).filter(({ el, r }) => {
+  const tg = [...document.querySelectorAll('button, a[href], [role=button], [role=radio], [role=tab], [role=switch]')].filter((el) => vis(el) && !el.closest('p, [aria-hidden=true], [data-slot=sheet-line]') && !el.parentElement?.closest('button, a[href]') && (!MODAL || MODAL.contains(el))).map((el) => ({ el, r: R(el) })).filter(({ el, r }) => {
     if (!(r.width > 0 && r.top >= scr.y && r.bottom <= scr.y + scr.h)) return false
     const top = document.elementFromPoint((r.left + r.right) / 2, (r.top + r.bottom) / 2)
     return !top || el === top || el.contains(top)

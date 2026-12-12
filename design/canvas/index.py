@@ -1,7 +1,9 @@
-import re
-import json, re, os
-exec(open('/home/user/piano-trainer/design/canvas/states_tool.py').read())
-P = '/home/user/piano-trainer/design/canvas/practice/project/'
+import json, os, re, sys
+CANVAS = os.path.dirname(os.path.abspath(__file__))
+REPO = os.path.dirname(os.path.dirname(CANVAS))
+sys.path.insert(0, CANVAS)
+exec(open(CANVAS + '/states_tool.py').read())
+P = CANVAS + '/practice/project/'
 SONGS = [('Songs', 'SongsLaptop', 'My songs'), ('AllSongs', 'AllSongsLaptop', 'All songs, Select, Sort'), ('Explore', 'ExploreLaptop', 'Explore, a public song, a shared link'), ('Folder', 'FolderLaptop', 'A playlist, its settings, Card style, Archived'), ('SharedFolder', 'SharedFolderLaptop', 'A playlist shared with you'), ('Archive', 'ArchiveLaptop', 'Archive: Select, Restore, Move to Trash'), ('Trash', 'TrashLaptop', 'Trash: Select, Restore, Delete permanently'), ('Groups', 'GroupsLaptop', 'Groups, a group, a shared folder, Join'), ('SongSettings', 'SongSettingsLaptop', 'A song’s Settings and Publish'), ('Editor', 'EditorLaptop', 'Score editor'), ('EditorDraft', 'EditorDraftLaptop', 'A built-in song’s draft (editors)'), ('Recordings', 'RecordingsLaptop', 'Recordings, Review your recording'), ('Recording', 'RecordingLaptop', 'A recording')]
 PLAYER = [('Player', 'PlayerLaptop', 'The Player'), ('PlayerLoop', 'PlayerLaptopLoop', 'The Player, practising with a loop'),
           ('PlayerKeyboard', 'PlayerLaptopKeyboard', 'The Player, Keyboard'), ('PlayerDone', 'PlayerDoneLaptop', 'The Player, Played through'),
@@ -32,7 +34,7 @@ for pid, pname, rows in PAGES:
     y = 0
     for name, items, w, h in bands:
         if not items: continue
-        notes['%s-%s' % (pid, name.lower().replace(', ', '-'))] = {'x': 0, 'y': y, 'text': name, 'kind': 'title1', 'maxW': len(items) * (w + GAP) - GAP, 'page': pid}
+        notes['%s-%s' % (pid, '-'.join(name.lower().split(', ')))] = {'x': 0, 'y': y, 'text': name, 'kind': 'title1', 'maxW': len(items) * (w + GAP) - GAP, 'page': pid}
         for i, (stem, t) in enumerate(items):
             boards[stem + '.dc.html'] = {'x': i * (w + GAP), 'y': y + TITLE, 'w': w, 'h': h, 'title': t, 'is_interactive': True, 'page': pid}
             order.append(stem + '.dc.html')
@@ -46,9 +48,9 @@ for k in ('PlayerApp.dc.html', 'PlayerDesk.dc.html'):
 d.update(title='The ideal Piano Trainer', boards=boards, order=order, notes=notes,
          pages=[{'id': pid, 'name': pname} for pid, pname, _ in PAGES], launch={'view': 'canvas', 'page': 'practice'})
 json.dump(d, open(P + 'canvas.json', 'w'), ensure_ascii=False, indent=2)
-exec(open('/home/user/piano-trainer/design/canvas/keyface.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/lapwin.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/folds.py').read())
+exec(open(CANVAS + '/keyface.py').read())
+exec(open(CANVAS + '/lapwin.py').read())
+exec(open(CANVAS + '/folds.py').read())
 
 _FX = ('background: rgba(254,253,251,.86); -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); '
        'box-shadow: 0 0 0 1px #DAD1C8, 0 1px 3px rgba(51,41,33,.12), 0 6px 14px -4px rgba(51,41,33,.14), 0 14px 28px -8px rgba(51,41,33,.14)')
@@ -78,8 +80,6 @@ for b in boards:
                             ' @keyframes bar-title { to { opacity: 0; transform: translateY(-6px) } }</style>')
         if 'header data-float' in h1:
             h1 = re.sub(r'<style data-floatcss>.*?</style>', lambda m: FL, h1, count=1, flags=re.S) if 'data-floatcss' in h1 else h1.replace('</head>', FL + '</head>', 1)
-        else:
-            h1 = re.sub(r'<style data-floatcss>.*?</style>', '', h1, flags=re.S)
         if 'data-sheetcss' not in h1:
             h1 = h1.replace('</head>', '<style data-sheetcss>[role=dialog], [role=dialog] .nos { overscroll-behavior: contain }'
                             ' button, a, [role=switch], [role=radio], [role=slider] { touch-action: manipulation }</style></head>', 1)
@@ -91,7 +91,7 @@ for b in boards:
             h1 = re.sub(r'<style data-rangecss>.*?</style>', lambda m: RG, h1, count=1, flags=re.S) if 'data-rangecss' in h1 else h1.replace('</head>', RG + '</head>', 1)
         h1 = _glassgroups(h1)
         if '<!--piano2d-->' in h1 and 'PIANO2D' not in h1:
-            import sys; sys.path.insert(0, '/home/user/piano-trainer/design/canvas'); import piano_sheet as _PS
+            import piano_sheet as _PS
             k = h1.rindex('</script>'); h1 = h1[:k] + '/*PIANO2D*/' + _PS.PIANO2D_JS + h1[k:]
         if h1 != h0: open(P + b, 'w').write(h1)
 missing = [b for b in boards if not os.path.exists(P + b)]

@@ -31,7 +31,7 @@ export function headsOf(
   const heads: Head[] = []
   const groups = new Map<string, Element>()
   for (const note of svg.querySelectorAll('g.note[id^="n-"]')) {
-    const [, staff, tick, index] = note.id.split('-')
+    const [, staff, tick, , index] = note.id.split('-')
     const head = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
     if (!isStaffId(staff) || !head) continue
     const accid = glyphBox(note.querySelector(':scope > g.accid use'), space)
@@ -47,6 +47,7 @@ export function headsOf(
       tick: Number(tick),
       index: Number(index),
       ...at(box),
+      ...(accid ? { accid: at(accid) } : {}),
     })
   }
   const columns = new Map<string, Column>()
@@ -54,11 +55,29 @@ export function headsOf(
     const key = `${head.staff}-${head.tick}`
     const before = columns.get(key)
     if (!before) {
-      const stem = stemBox(groups.get(key) ?? null)
+      const group = groups.get(key) ?? null
+      const stem = stemBox(group)
+      const placed = stem && at(stem)
+      const beam = group?.closest('g.beam')?.id
+      const beamed = group?.closest('g.beam') != null
+      const beams = beamed || group?.querySelector('g.flag') != null
+      const up = placed !== null && placed.top < head.top
       columns.set(key, {
         staff: head.staff,
         tick: head.tick,
-        ...(union([head, stem && at(stem)]) ?? head),
+        ...(union([head, placed]) ?? head),
+        ...(placed
+          ? {
+              tip: {
+                x: (placed.left + placed.right) / 2,
+                y: up ? placed.top : placed.bottom,
+                up,
+                beams,
+                beamed,
+                ...(beam ? { beam } : {}),
+              },
+            }
+          : {}),
       })
     } else columns.set(key, { ...before, ...(union([before, head]) ?? before) })
   }
@@ -70,7 +89,7 @@ export function headsOf(
   }
   const graces: Head[] = []
   for (const note of svg.querySelectorAll('g.note[id^="g-"]')) {
-    const [, staff, tick, index] = note.id.split('-')
+    const [, staff, tick, , index] = note.id.split('-')
     const head = glyphBox(note.querySelector(':scope > g.notehead > use'), space)
     if (!isStaffId(staff) || !head) continue
     graces.push({

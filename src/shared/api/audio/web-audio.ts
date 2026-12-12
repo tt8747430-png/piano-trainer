@@ -79,21 +79,42 @@ function busOf(context: BaseAudioContext): Bus {
   const wet = context.createGain()
   wet.gain.value = 0
   input.connect(limiter)
-  input.connect(reverb).connect(wet).connect(limiter)
+  reverb.connect(wet).connect(limiter)
   const bus: Bus = { input, reverb, wet, room: 'off' }
   buses.set(context, bus)
   return bus
 }
 const outputOf = (context: BaseAudioContext): AudioNode => busOf(context).input
 
+const panners = new WeakMap<BaseAudioContext, Map<number, StereoPannerNode>>()
+
+function pannerOf(context: BaseAudioContext, pan: number): AudioNode | undefined {
+  if (pan === 0) return undefined
+  const kept = panners.get(context) ?? new Map<number, StereoPannerNode>()
+  panners.set(context, kept)
+  const was = kept.get(pan)
+  if (was) return was
+  const panner = context.createStereoPanner()
+  panner.pan.value = Math.max(-1, Math.min(1, pan))
+  panner.connect(outputOf(context))
+  kept.set(pan, panner)
+  return panner
+}
+
+const CONCERT_A = 440
+const centsFrom = (hz: number): number => 1200 * Math.log2(hz / CONCERT_A)
+
 function setRoom(context: BaseAudioContext, room: Room): void {
   const bus = busOf(context)
-  if (bus.room === room) return
+  const was = bus.room
+  if (was === room) return
   bus.room = room
   if (room === 'off') {
+    bus.input.disconnect(bus.reverb)
     bus.wet.gain.value = 0
     return
   }
+  if (was === 'off') bus.input.connect(bus.reverb)
   const sound = ROOM_SOUND[room]
   bus.reverb.buffer = roomImpulse(context, sound.tail)
   bus.wet.gain.value = sound.wet
@@ -143,7 +164,7 @@ const DAMPED = 0.25
 const SOFT_TONE = { over: 6, lowest: 900, highest: 4000, q: 0.5 } as const
 
 const playNote: Render<NoteSound> = (context, note, at, gain, ended) => {
-  const frequency = frequencyOf(note.midi)
+  const frequency = frequencyOf(note.midi) * 2 ** ((note.cents ?? 0) / 1200)
   const decay = stringDecay(note.midi)
   const end = at + note.duration
   const filter = context.createBiquadFilter()
@@ -399,7 +420,7 @@ const animationFrame = (look: () => void) => void requestAnimationFrame(look)
 
 const browserActivated = () => navigator.userActivation?.hasBeenActive ?? true
 
-export interface AudioPage {
+interface AudioPage {
   visible(): boolean
   onShown(shown: () => void): void
   onRerouted(rerouted: () => void): void
@@ -460,10 +481,7 @@ const fetchRecording = (src: string): Promise<ArrayBuffer | null> => {
 
 const onPhone = () => !hasFinePointer()
 
-export async function stretchVoice(
-  context: AudioContext,
-  src: string,
-): Promise<RecordingVoice | null> {
+async function stretchVoice(context: AudioContext, src: string): Promise<RecordingVoice | null> {
   const [{ default: SignalsmithStretch }, bytes] = await Promise.all([
     import('signalsmith-stretch'),
     fetchRecording(src),
@@ -529,6 +547,8 @@ export function createWebAudioOutput({
   let stillWatches = 0
   let unwatch: (() => void) | null = null
 
+  let cents = 0
+  let lean = false
   const openContext = (): AudioContext | null => {
     if (context?.state === 'closed') renew()
     if (context === undefined) {
@@ -537,8 +557,8 @@ export function createWebAudioOutput({
         context.onstatechange = wake
         void recorded.ready(context)
         samples = loadSamples(context)
-        instruments = createInstruments(context, samples, outputOf(context))
-        setRoom(context, room)
+        instruments = createInstruments(context, samples, outputOf(context), () => cents)
+        setRoom(context, lean ? 'off' : room)
       }
     }
     return context
@@ -621,7 +641,7 @@ export function createWebAudioOutput({
       .catch(none)
   })
 
-  const render = (sound: Sound, at: number, gain: number) => {
+  const render = (sound: Sound, at: number, gain: number, pan: number) => {
     if (gain <= 0) return
     if (sound.kind === 'pedal') return
     if (!context) return
@@ -635,8 +655,15 @@ export function createWebAudioOutput({
       const sampled =
         (instrument === 'piano'
           ? null
-          : instruments?.bass(instrument, sound.midi, sound.velocity, at, gain)) ??
-        instruments?.piano(sound.midi, sound.velocity, at, gain)
+          : instruments?.bass(instrument, sound.midi, sound.velocity, at, gain, sound.cents)) ??
+        instruments?.piano(
+          sound.midi,
+          sound.velocity,
+          at,
+          gain,
+          pannerOf(context, pan),
+          sound.cents,
+        )
       if (sampled) {
         sampled.release(at + sound.duration)
         voice = recordedVoice(sampled, ended)
@@ -708,7 +735,14 @@ export function createWebAudioOutput({
   return {
     room(next) {
       room = next
-      if (context) setRoom(context, next)
+      if (context) setRoom(context, lean ? 'off' : next)
+    },
+    lean(on) {
+      lean = on
+      if (context) setRoom(context, on ? 'off' : room)
+    },
+    tune(hz) {
+      cents = centsFrom(hz)
     },
     async bounce(sounds, seconds, gain = () => 1) {
       const live = openContext()
@@ -720,7 +754,7 @@ export function createWebAudioOutput({
         live.sampleRate,
       )
       setRoom(offline, room)
-      const band = createInstruments(offline, loader, outputOf(offline))
+      const band = createInstruments(offline, loader, outputOf(offline), () => cents)
       await band.need(sounds)
       let missed = 0
       const strike = (sound: Sound) => {
@@ -730,8 +764,8 @@ export function createWebAudioOutput({
           const instrument = sound.instrument ?? 'piano'
           const voice =
             instrument === 'piano'
-              ? band.piano(sound.midi, sound.velocity, sound.at, level)
-              : band.bass(instrument, sound.midi, sound.velocity, sound.at, level)
+              ? band.piano(sound.midi, sound.velocity, sound.at, level, undefined, sound.cents)
+              : band.bass(instrument, sound.midi, sound.velocity, sound.at, level, sound.cents)
           if (voice) voice.release(sound.at + sound.duration)
           else missed++
         } else if (
@@ -769,7 +803,7 @@ export function createWebAudioOutput({
       const audio = startContext()
       if (audio && !ran && heldBack(audio) && activated()) void audio.resume().catch(none)
     },
-    play(sounds, at, gain) {
+    play(sounds, at, gain, pan) {
       const audio = openContext()
       if (!audio) return NOTHING_PLAYED
       if (heldBack(audio)) {
@@ -779,7 +813,7 @@ export function createWebAudioOutput({
       if (heldBack(audio)) void audio.resume().catch(none)
       const start = at ?? audio.currentTime + PLAY_DELAY
       void instruments?.need(sounds)
-      lookahead.add(sounds, start, gain)
+      lookahead.add(sounds, start, gain, pan)
       return keys.add(sounds, start)
     },
     stop() {

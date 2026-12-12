@@ -179,11 +179,24 @@ function nameOptions(
       (question.inversion === null ||
         spellChord(question.root, quality).length > question.inversion),
   )
-  const others = qualities.map(
-    (quality) =>
-      chordQuestion({ root: question.root, quality, inversion: question.inversion }, undefined)
-        .symbol,
-  )
+  const soundOf = (quality: ChordQuality) =>
+    spellChord(question.root, quality)
+      .map((tone) => tone.pitchClass)
+      .toSorted((x, y) => x - y)
+      .join(' ')
+  const heard = new Set([soundOf(question.quality)])
+  const others = qualities
+    .filter((quality) => {
+      const sound = soundOf(quality)
+      if (heard.has(sound)) return false
+      heard.add(sound)
+      return true
+    })
+    .map(
+      (quality) =>
+        chordQuestion({ root: question.root, quality, inversion: question.inversion }, undefined)
+          .symbol,
+    )
   return withOthers(
     question.symbol,
     [...new Set(others)].filter((s) => s !== question.symbol),

@@ -5,6 +5,9 @@ description: Use in piano-trainer on every screen or canvas board before a publi
 
 # Edge lines
 
+> The everyday list is [`owner-way/references/screen-check.md`](../owner-way/references/screen-check.md), which
+> merges this skill's questions with the others; this file keeps the depth and the sources.
+
 The owner checks a screen by drawing on it: lines down the left edges, across the tops, between blocks, boxes round
 what feels wrong. This skill does the same, measured, then names the law each mark breaks and fixes it the same turn
 (`owner-way`: fix what you notice). It runs with `seven-questions` (the seven and Scan first), never instead of them.
@@ -58,7 +61,9 @@ It judges those relations too (PROBLEM or NOTE):
 - a filled thing within 8 of a box's corner not concentric with it;
 - a heading as far from what it heads as from what is above it, or further: it reads as the end of the last group.
 - A block centred in a row (a title beside a search) is read by its row's top.
+- A folded section's head (its button `aria-expanded="false"`) heads nothing while it is shut, and is not judged as a heading.
 - A dialog over a scrim (Settings, a New sheet) is the screen while it is open: only what is inside it is measured, never the page behind.
+- Not counted: a gap inside an engraved page (`article` "Page n"), which is the music's spacing scaled to fit, not the screen's.
 - Not counted, being no group's heading or row of words: a sheet's or dialog's title under its grabber, a glyph centred in a small tile (6°, a numbered circle), a segment's label, and the acts inside one toolbar (a dock's groups sit close by design).
 - boxes side by side whose edges cross: one starts inside its neighbour's height and ends below it (owner, 2026-11-17:
   "the method books box crosses this lines that define where a box finishes"); every card's bottom is drawn across the
@@ -89,7 +94,7 @@ item), and for a sheet opening over its page.
 
 **How it measures** (owner, 2026-11-18: "fix all the wrong measured pixels"): a block's left edge is where the eye
 reads it: a drawn surface (its own fill, ring or border) by its box, anything else by its first word, icon or picture.
-A bar is a band and keeps its Back on the kit's 12, so it is left out of edge pairs; the current row's wash and a bar's
+A bar is a band and keeps its Back on the kit's 12, so it is left out of edge pairs, and so is a side rail of places (a vertical tab list), the frame's own column; a sheet of the score's paper (a page, the Panorama sheet) and the desk it lies on are the music's own surfaces, never cards; and a sheet docked across the screen's foot (the phone's palette) is a layer, never a lone card; the current row's wash and a bar's
 band are read by their words; what runs the screen's full width has no edge to meet. Room made by centring (a column
 centred in what is left, a margin set to auto) is room, not a gap. A sheet docked at the screen's foot, or a box whose
 row bleeds to its edges (the keys), is not judged by its insets, and a row hung outside its box is not its content. A
@@ -99,7 +104,7 @@ wrapper of it (Base UI's drawer), and then only it is read: a heading or gap und
 sheet's title in its head names the sheet; a 1px focus guard is no neighbour. A dialog is modal too when a fixed scrim covers the
 whole screen wherever its portal puts it (Base UI's dialog); then the band under it counts neither its honey nor its
 choices. Cards in two panes that each scroll on their own (a
-rail's panel beside the chart) are columns by their divide, and their edges are never read as crossing. Parts centred on one line (a band's two-line name
+rail's panel beside the chart) are columns by their divide, and their edges are never read as crossing, nor their tops as missing (only their first headings meet). Parts centred on one line (a band's two-line name
 beside its toolbar) meet by their middles, not their tops, each read by its own box (a heading in a centred row
 is not given the row's top for one end and its own bottom for the other). A popover, menu or list that opens at its
 control (inside Base UI's fixed positioner, its popup itself static) is a layer: its edges are its control's, never
@@ -107,7 +112,8 @@ the page's. Two columns whose first headings share a line are level by their wor
 row beside a chart's 44 section row); a pane hung flush from the bar and over half the screen tall (a rail, a panel)
 is the frame, and its top is never an edge the content must meet. Alike is one shape in one fill: a white value pill and a filled act button are two parts, not one at two
 sizes. Two regions that scroll apart (a rail's panel and
-the chart) are compared only at rest; once either has scrolled their edges say nothing. A control is reached by a
+the chart) are compared only at rest; once either has scrolled their edges say nothing. A mark drawn on the music (a
+note, a syllable, a tempo) is sized by the engraving, not as a button: it is no Fitts target and no one's neighbour. A control is reached by a
 label stretched over its row (a switch row) or by the pseudo-element of the thumb it fills (a slider). A finding the tool prints is a fault to fix on the board; a misreading is a fault in the tool,
 fixed in the tool the same turn, never kept as a list of known false reads.
 
@@ -140,7 +146,7 @@ Then **look at the shot** (Read the png). The script finds near-misses and off-s
 ## 3. Fix, then draw again
 
 Fix every PROBLEM and every "no" above in the generator (or the app, for a port), rebuild, and run the lines again
-until the shot is clean and the eye goes where it should. Name the law in the feedback-log bullet: "a lone card
+until the shot is clean and the eye goes where it should. Name the law in the spec's ruling: "a lone card
 (common region overused, NN/g)", not "looked off".
 
 ## In a loop

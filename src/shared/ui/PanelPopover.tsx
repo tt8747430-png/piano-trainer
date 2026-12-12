@@ -38,9 +38,7 @@ export function PanelPopover({
           className,
         )}
       >
-        <h2
-          className={cn('font-sans font-semibold', band ? 'py-1 text-[0.9375rem]/5' : 'text-lg/5')}
-        >
+        <h2 className={cn('font-sans font-semibold', band ? 'py-1 text-subhead/5' : 'text-lg/5')}>
           {title}
         </h2>
         {children}

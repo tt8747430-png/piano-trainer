@@ -83,10 +83,3 @@ export function rootMove(from: SpelledNote, to: SpelledNote): RootMove | null {
   const up = (letterIndex(to.letter) - letterIndex(from.letter) + 7) % 7
   return MOVES[up - 1] ?? null
 }
-
-const STEP_NUMBERS: Readonly<Record<RootStep, number>> = { fifth: 5, third: 3, second: 2 }
-
-export const rootMoveText = ({ by, down }: RootMove): string =>
-  `${down ? '↓' : '↑'}${STEP_NUMBERS[by]}`
-
-export const isStrongMove = ({ by, down }: RootMove): boolean => (by === 'second' ? !down : down)

@@ -1,0 +1,4306 @@
+{
+ "meta": {
+  "product": "Steinberg Dorico 6.2.31 (macOS)",
+  "method": "Static analysis only: keycommands_en.json, decoded strings_en.qm, guided-tutorial XML, strings/RTTI/enums/QML in the app binary, decoded default option and preference files. Dorico was not launched; no function was decompiled (Ghidra analysis did not finish).",
+  "tags": "E keys = keycommands_en.json; E strings = strings_en.qm; E bin = app binary string/enum/class; E prefs / E opts = decoded defaults; E tut = guided tutorial text; I = inferred (reason given); ND = not documented in the bundle; I (manual) = from Dorico's published manual, not verified in the bundle.",
+  "keys": "Mac: ⌘ = Ctrl in keycommands_en.json, ⌥ = Alt, ⌃ = Meta.",
+  "files": [
+   "SELECTION.md",
+   "DRAG_INTERACTIONS.md",
+   "NOTE_ANATOMY_EDITING.md",
+   "EDITING_BY_OBJECT.md",
+   "TEXT_AND_CHORD_SYMBOLS.md",
+   "NOTE_INPUT.md",
+   "LAYOUT_ON_SCORE.md",
+   "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "ENGINE_FROM_BINARY.md"
+  ],
+  "generatedBy": "scratch node script that parses every Markdown table in this folder; not stored in the repo"
+ },
+ "selection": [
+  {
+   "section": "1. What a selection is",
+   "file": "SELECTION.md",
+   "col": "S1.1",
+   "rule": "Dorico has one selection model: a set of items (events, or parts of events such as one handle). There is no separate \"passage\" object as in Sibelius; selecting several notes across staves and bars gives a rhythmic range that commands treat as a passage.",
+   "tag_source": "E bin (`EventModelSelectionSpec`, `CoreSelectionUtils::EventSelectionVisitor`, `SingleEventSelectionVisitor`); I (no passage-type class found)"
+  },
+  {
+   "section": "1. What a selection is",
+   "file": "SELECTION.md",
+   "col": "S1.2",
+   "rule": "Selected items are drawn in orange `#ff8000`. Items linked to a selected item (linked dynamics and slurs, a chord symbol in several layouts) are drawn blue `#006cbf`. The caret uses the same orange.",
+   "tag_source": "E prefs `coloursPreferences.selectedColour`, `linkedSelectedColour`, `caretColour`"
+  },
+  {
+   "section": "1. What a selection is",
+   "file": "SELECTION.md",
+   "col": "S1.3",
+   "rule": "The status bar shows a selection summary (what is selected, its rhythmic position).",
+   "tag_source": "E prefs `statusBarPreferences.showSelectionSummary = true`; E bin `DoricoNoteSelectionSummaryRetriever`, `*PanelSelectionSummariser`"
+  },
+  {
+   "section": "1. What a selection is",
+   "file": "SELECTION.md",
+   "col": "S1.4",
+   "rule": "Write mode and Engrave mode select different things. In Engrave mode a selection is turned into \"fragments\" (pieces of an item on one system: a slur split over a system break is two fragments).",
+   "tag_source": "E bin `EngraveModeSelectionSpecTransformer`, `EventEdit.NavigateNextFragment`"
+  },
+  {
+   "section": "1. What a selection is",
+   "file": "SELECTION.md",
+   "col": "S1.5",
+   "rule": "Selection survives Undo/Redo and the view follows it.",
+   "tag_source": "E prefs `generalPreferences.followSelectionOnUndoRedo = true`"
+  },
+  {
+   "section": "1. What a selection is",
+   "file": "SELECTION.md",
+   "col": "S1.6",
+   "rule": "Selecting a note plays it (and the whole chord only if set).",
+   "tag_source": "E prefs `playbackPreferences.auditionNotesWhileEditing = true`, `auditionAllNotesInChordWhenAnySelected = false`"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.1",
+   "gesture": "Click an item",
+   "result": "Selects it alone",
+   "tag_source": "E bin `Edit.SelectAtPoint`"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.2",
+   "gesture": "⌘-click",
+   "result": "Adds or removes one item",
+   "tag_source": "I (Qt/Dorico convention; `AddToSelectionAction` exists, modifier ND)"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.3",
+   "gesture": "⇧-click",
+   "result": "Extends a range from the first selection to the clicked item, across staves",
+   "tag_source": "I (as S2.2)"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.4",
+   "gesture": "Drag on empty paper",
+   "result": "Default tool is the Marquee Select Tool: a rubber-band rectangle selects everything inside. The other tool, the Hand Tool, scrolls the page instead.",
+   "tag_source": "E strings `EditingPreferencesWidget`: \"Default click-drag behavior:\" \"Marquee Select Tool\" / \"Hand Tool\"; E prefs `viewPreferences.defaultMouseClickToolType = 0`; E bin `MarqueeSelectionMouseState`, `DragScoreMouseState`, `Edit.PerformMarqueeSelection`"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.5",
+   "gesture": "⌥H",
+   "result": "Toggles between the Hand and Marquee tools",
+   "tag_source": "E keys `UI.ToggleDefaultMouseClickTool` = ⌥H; E strings \"Toggle between Hand and Marquee Tool\""
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.6",
+   "gesture": "The status bar shows the current tool",
+   "tag_source": "E prefs `statusBarPreferences.showHandMarqueeTools = true`"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.7",
+   "gesture": "Click areas for beams and stems are padded so thin lines are easy to hit",
+   "tag_source": "E prefs `writePreferences.padBeamAndStemClickAreas = true`"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.8",
+   "gesture": "Middle mouse button also changes the selection",
+   "tag_source": "E prefs `writePreferences.middleMouseButtonChangesSelection = true`"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.9",
+   "gesture": "A drag does not start until the pointer has moved 3 px",
+   "tag_source": "E prefs `generalPreferences.dragDistanceThreshold = 3.0` (unit I: screen pixels, Qt's drag-distance convention)"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.10",
+   "gesture": "⌥-drag copies the dragged item",
+   "tag_source": "E bin `AltCopyMouseState`; I (name)"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.11",
+   "gesture": "Double-click an item edits it (reopens its popover, text editor or chord symbol). Double-click in Setup or Engrave mode switches to Write mode.",
+   "result": "E strings \"Double-click in Setup or Engrave mode switches to Write mode\"; E prefs `mouseDoubleClickCanSwitchMode = true`; E bin `EventEdit.EditExisting*` (21 commands)"
+  },
+  {
+   "section": "2. Mouse selection",
+   "file": "SELECTION.md",
+   "col": "S2.12",
+   "gesture": "Double-click a chord symbol opens its kerning-pairs editor (preference)",
+   "tag_source": "E prefs `doubleClickChordSymbolOpensKerningPairsEditor = true`"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.1",
+   "keys_mac": "← / →",
+   "command": "`EventEdit.NavigateLeft/Right`",
+   "what_it_does": "Select previous / next item on the staff (note, rest, or an item of the same kind)",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.2",
+   "keys_mac": "⇧← / ⇧→",
+   "command": "`NavigateLeftExtend/RightExtend`",
+   "what_it_does": "Extend the selection left / right",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.3",
+   "keys_mac": "⌘← / ⌘→",
+   "command": "`NavigateLeftBar/RightBar`",
+   "what_it_does": "Select previous / next bar",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.4",
+   "keys_mac": "⇧⌘← / ⇧⌘→",
+   "command": "`NavigateLeftExtendBar/RightExtendBar`",
+   "what_it_does": "Extend by a bar",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.5",
+   "keys_mac": "↑ / ↓",
+   "command": "`NavigateUp/Down`",
+   "what_it_does": "Next note up or down in a chord, then on to the staff above or below",
+   "tag": "E keys; I (behaviour from the name pair NavigateUp vs NavigateUpNextStave)"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.6",
+   "keys_mac": "⌘↑ / ⌘↓",
+   "command": "`NavigateUpNextStave/DownNextStave`",
+   "what_it_does": "Jump to the staff above or below",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.7",
+   "keys_mac": "⇧↑ / ⇧↓",
+   "command": "`NavigateUpExtend/DownExtend`",
+   "what_it_does": "Extend the selection to the staff above or below",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.8",
+   "keys_mac": "⇧⌘↑ / ⇧⌘↓",
+   "command": "`NavigateUpExtendTop/DownExtendBottom`",
+   "what_it_does": "Extend to the top or bottom staff of the system",
+   "tag": "E keys; E strings \"Extend Selection Up to Top of System\""
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.9",
+   "keys_mac": "Tab / ⇧Tab",
+   "command": "`EventEdit.NavigateNextItemSamePosition` / `Previous…`",
+   "what_it_does": "Cycle through the items stacked at the same rhythmic position (note → dynamic → slur → text…)",
+   "tag": "E keys (Write mode); E strings \"Navigate to Next Item at Position\""
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.10",
+   "keys_mac": "Tab / ⇧Tab (Engrave mode)",
+   "command": "`EventEdit.NavigateNextFragment` / `Previous…`",
+   "what_it_does": "Cycle the handles or fragments of the selected item",
+   "tag": "E keys (Engrave mode); E strings Engrave-mode notice: \"use Tab to move between multiple handles, for example on a slur, tie, tuplet or octave line\""
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.11",
+   "keys_mac": "⌘A",
+   "command": "`Edit.SelectAll`",
+   "what_it_does": "Select everything in the flow/layout view",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.12",
+   "keys_mac": "⇧⌘A",
+   "command": "`Edit.SelectMore`",
+   "what_it_does": "Grow the selection one level at a time",
+   "tag": "E keys; I (levels bar → staff → system → flow are ND in the bundle)"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.13",
+   "keys_mac": "⌘D",
+   "command": "`Edit.SelectNone`",
+   "what_it_does": "Deselect",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.14",
+   "keys_mac": "Esc",
+   "command": "`NoteInput.Exit`",
+   "what_it_does": "Hides the caret; a second Esc deselects",
+   "tag": "E keys; I (second-press behaviour from the help overlay's `UI.Escape`)"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.15",
+   "keys_mac": "—",
+   "command": "`Edit.SelectToStartOfSystem`, `SelectToEndOfSystem`, `SelectToStartOfFlow`, `SelectAtEndOfFlow`",
+   "what_it_does": "Extend to a boundary",
+   "tag": "E bin; E strings \"Select To End Of Flow\""
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.16",
+   "keys_mac": "—",
+   "command": "`Edit.SelectChordSymbols`, `AddChordSymbolsToSelection`, `SelectBarNumbers`, `AddBarNumbersToSelection`, `SelectComment`",
+   "what_it_does": "Type-specific selection",
+   "tag": "E bin; E strings"
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.17",
+   "keys_mac": "⌘G",
+   "command": "`Edit.GoTo`",
+   "what_it_does": "Go to bar, page, rehearsal mark, rhythmic position, location",
+   "tag": "E keys; E strings \"Go To Bar...\", \"Go To Page...\", \"Go To Rehearsal Mark...\", \"Go To Rhythmic Position\""
+  },
+  {
+   "section": "3. Keyboard selection (Write mode, \"music editable\" context)",
+   "file": "SELECTION.md",
+   "col": "S3.18",
+   "keys_mac": "J",
+   "command": "`UI.ShowJumpBar`",
+   "what_it_does": "Type-to-run any command or go to a place (⌃1 commands mode, ⌃2 go-to mode)",
+   "tag": "E keys"
+  },
+  {
+   "section": "4. Filters (Edit › Filter, and the right-click menu's Filter)",
+   "file": "SELECTION.md",
+   "col": "S4.1",
+   "rule": "A filter narrows the current selection to one kind of item. The filter page has a Select / Deselect switch at the top: Select keeps only that kind, Deselect removes that kind.",
+   "tag": "E bin QML `ScoreContextMenuFilterPage` with `menuController.setFilterSelect()` / `setFilterDeselect()`; E strings \"Select Only\", \"Deselect Only\"; E bin `Edit.FilterBehaviour`"
+  },
+  {
+   "section": "4. Filters (Edit › Filter, and the right-click menu's Filter)",
+   "file": "SELECTION.md",
+   "col": "S4.2",
+   "rule": "96 filter targets, including: notes and chords, rests, every voice by name (Up-stem Voice 1–4, Down-stem Voice 1–4, slash voices), \"Top Note or Single Notes\" to \"Fifth from Bottom\", notes of a pitch, all sharps/flats/double/triple, dynamics (all, immediate, gradual), slurs, tuplets, text, text using a paragraph style, chord symbols, lyrics (by line, above/below, chorus, translation), clefs, key and time signatures, tempo (absolute, relative, gradual), playing techniques, ornaments, pedal lines, octave lines, lines, breaks (frame, system), note-spacing changes, suppressed playback, cues, comments, markers.",
+   "tag": "E bin `Filter.*` (list in `../ui-flow/COMMANDS.md` §Filter); E strings"
+  },
+  {
+   "section": "4. Filters (Edit › Filter, and the right-click menu's Filter)",
+   "file": "SELECTION.md",
+   "col": "S4.3",
+   "rule": "Filter by \"Specific Pitches...\" opens a dialog",
+   "tag": "E strings `FilterNotesOfPitchesDialog`"
+  },
+  {
+   "section": "4. Filters (Edit › Filter, and the right-click menu's Filter)",
+   "file": "SELECTION.md",
+   "col": "S4.4",
+   "rule": "Filters are reached from the menu bar's Edit › Filter, from the right-click menu and the jump bar; they have no default shortcuts",
+   "tag": "E keys (none bound)"
+  },
+  {
+   "section": "5. What a selection lets you do",
+   "file": "SELECTION.md",
+   "selection": "Notes",
+   "typical_actions_keys": "⌥↑/↓ step, ⇧⌥↑/↓ chromatic, ⌘⌥↑/↓ octave; ⌥←/→ move by grid; ⇧⌥←/→ shorten/lengthen by grid; 1–9 new duration; . dot; 0/-/= accidental; articulation keys; S slur; N/M cross staff; ⌥N/⌥M move to staff; F flip; Return edit/start input",
+   "tag": "E keys; E tut \"Editing notes\""
+  },
+  {
+   "section": "5. What a selection lets you do",
+   "file": "SELECTION.md",
+   "selection": "Any notation (slur, dynamic, line, text)",
+   "typical_actions_keys": "⌥←/→ moves it rhythmically, ⇧⌥←/→ lengthens or shortens a spanning item, Delete removes, F flips above/below, Properties panel edits",
+   "tag": "E keys; E tut \"Adding slurs\""
+  },
+  {
+   "section": "5. What a selection lets you do",
+   "file": "SELECTION.md",
+   "selection": "Several items",
+   "typical_actions_keys": "Properties panel shows only properties all selected items share, and by default only when one item kind is selected",
+   "tag": "E prefs `generalPreferences.showPropertiesOnlyForSingleSelectedEventType = true`"
+  },
+  {
+   "section": "5. What a selection lets you do",
+   "file": "SELECTION.md",
+   "selection": "Nothing",
+   "typical_actions_keys": "Panels load the pointer; transpose applies to the whole flow",
+   "tag": "E strings \"Please select at least one note, key signature, chord symbol or figured bass event, or make no selection to transpose the whole flow.\""
+  },
+  {
+   "section": "6. Engrave mode selection",
+   "file": "SELECTION.md",
+   "col": "S6.1",
+   "rule": "Engrave mode cannot change content: \"Any edits you make here are purely graphical\"; to move an item rhythmically go back to Write mode.",
+   "tag": "E strings (DoricoStringTranslator, Engrave-mode notice)"
+  },
+  {
+   "section": "6. Engrave mode selection",
+   "file": "SELECTION.md",
+   "col": "S6.2",
+   "rule": "Arrow keys walk the parts of an item; Tab walks its handles",
+   "tag": "E strings (same notice); E keys Tab = `NavigateNextFragment`"
+  },
+  {
+   "section": "6. Engrave mode selection",
+   "file": "SELECTION.md",
+   "col": "S6.3",
+   "rule": "Which handles show is a View setting: Drag handles for selected objects (default) or Drag handles for all objects, plus 24 per-category toggles",
+   "tag": "E strings; E prefs `dragHandleViewOptions.dragHandlesViewState = kSelected`, `visibleDragHandleCategories = 4294967295` (all bits on) — list in `DRAG_INTERACTIONS.md` §1"
+  },
+  {
+   "section": "6. Engrave mode selection",
+   "file": "SELECTION.md",
+   "col": "S6.4",
+   "rule": "In the Staff Spacing tool, handles are on staves and systems; in the Note Spacing tool, handles are on every rhythmic column; in Frames, on frame edges",
+   "tag": "E bin `SpecialEditModeType` enum {kGraphical, kFrame, kStaffSpacing, kGraphicSlices…}, `DragSpacingMouseState`, `DragFrameMouseState`"
+  }
+ ],
+ "drags": [
+  {
+   "section": "0. Rules for every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "D0.1",
+   "rule": "A drag starts after the pointer moves 3 (px) from the press. One preference for all objects; nothing per object class (contrast Sibelius' 83 per-object thresholds).",
+   "tag_source": "E prefs `generalPreferences.dragDistanceThreshold = 3.000000`; I (unit)"
+  },
+  {
+   "section": "0. Rules for every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "D0.2",
+   "rule": "Each draggable kind has its own live overlay that draws the item following the pointer before the drop is committed: arpeggio, beam, bracket/barline, chord symbol, staff, frame, fingering, glissando, hairpin (gradual dynamic), gradual tempo, guitar bends, jazz articulation, lyric, notehead parenthesis, octave line, pedal line, playing technique, slur, string indicator, tie, trill, tuplet, unbeamed stem and flag, \"simple score item\" (any one-piece item), \"single fragment\".",
+   "tag_source": "E bin `*DragScoreViewLiveOverlay` (31 classes, list in `ENGINE_FROM_BINARY.md` §3)"
+  },
+  {
+   "section": "0. Rules for every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "D0.3",
+   "rule": "There are two drag state machines for items: one for Write mode and one for Engrave mode.",
+   "tag_source": "E bin `DragEventWriteModeMouseState`, `DragEventEngraveModeMouseState`"
+  },
+  {
+   "section": "0. Rules for every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "D0.4",
+   "rule": "Other mouse states: marquee, drag the score (hand), drag spacing handles, drag a frame, create a frame, ⌥-copy, zoom, ruler.",
+   "tag_source": "E bin `MarqueeSelectionMouseState`, `DragScoreMouseState`, `DragSpacingMouseState`, `DragFrameMouseState`, `CreateFrameMouseState`, `AltCopyMouseState`, `ZoomMouseState`, `RulerMouseState`"
+  },
+  {
+   "section": "0. Rules for every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "D0.5",
+   "rule": "Crosshairs can be shown while dragging, and/or while something is selected.",
+   "tag_source": "E prefs view option `showCrosshairWhenDragging = true`; E strings View › Crosshairs: \"Show When Dragging\", \"Show When Selected\""
+  },
+  {
+   "section": "0. Rules for every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "D0.6",
+   "rule": "Attachment lines (View › Attachment Lines) show which note/position an item belongs to.",
+   "tag_source": "E prefs `showAttachmentLines = true`; E strings \"&Attachment Lines\""
+  },
+  {
+   "section": "0. Rules for every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "D0.7",
+   "rule": "Each drag is one Undo step; the Undo History dialog can jump to any point.",
+   "tag_source": "E bin `UndoOrRedoToPointInHistoryCommand`, `Edit.UndoRedoHistory`; I (granularity)"
+  },
+  {
+   "section": "0. Rules for every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "D0.8",
+   "rule": "Undo returns the selection too.",
+   "tag_source": "E prefs `followSelectionOnUndoRedo = true`"
+  },
+  {
+   "section": "0. Rules for every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "D0.9",
+   "rule": "Pointer shapes during drags",
+   "tag_source": "ND"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H1",
+   "category_exact_label": "Beam drag handles",
+   "handles_from_the_property_names_that_store_them": "start and end height of the beam (`kBeamStartDeltaY`, `kBeamEndDeltaY`, labels \"Start Y offset\"/\"End Y offset\")",
+   "tag": "E strings, E bin"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H2",
+   "category_exact_label": "Octave lines drag handles",
+   "handles_from_the_property_names_that_store_them": "start/end, corner and angle points",
+   "tag": "E strings; E bin `Edit.AddCornerToOttavaLine`, `AddAngledLineToOttavaLine`"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H3",
+   "category_exact_label": "Slur drag handles",
+   "handles_from_the_property_names_that_store_them": "start point, end point, two curve control points, plus the whole slur (`kSlurStartXDelta/YDelta`, `kSlurEndX/YDelta`, `kSlurControlPoint1X/YDelta`, `kSlurControlPoint2X/YDelta`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H4",
+   "category_exact_label": "Tuplet drag handles",
+   "handles_from_the_property_names_that_store_them": "bracket left and right ends (`Bracket Left Delta X/Y`, `Bracket Right Delta X/Y`), number (`Number X offset`)",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H5",
+   "category_exact_label": "Unbeamed stem and flag drag handles",
+   "handles_from_the_property_names_that_store_them": "stem end (`Stem adj.`, `Inner stem adj.`)",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H6",
+   "category_exact_label": "Trill drag handles",
+   "handles_from_the_property_names_that_store_them": "start, end, auxiliary note (`Auxiliary note offset`, `Start position`, `End offset X`)",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H7",
+   "category_exact_label": "Tie drag handles",
+   "handles_from_the_property_names_that_store_them": "start, end, two control points (`kTieStartXDelta` … `kTieControlPoint2YDelta`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H8",
+   "category_exact_label": "Hairpin drag handles",
+   "handles_from_the_property_names_that_store_them": "start and end (`Start offset`, `End offset`)",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H9",
+   "category_exact_label": "Pedal line drag handles",
+   "handles_from_the_property_names_that_store_them": "start, end, notches, retakes",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H10",
+   "category_exact_label": "Gradual tempo drag handles",
+   "handles_from_the_property_names_that_store_them": "start, end",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H11",
+   "category_exact_label": "Arpeggio drag handles",
+   "handles_from_the_property_names_that_store_them": "top, bottom",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H12",
+   "category_exact_label": "Lyric drag handles; Lyric vertical drag handles",
+   "handles_from_the_property_names_that_store_them": "lyric X; whole lyric line Y",
+   "tag": "E strings; E bin `AdjustLyricLineUserVerticalOffsetAction`"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H13",
+   "category_exact_label": "Repeat ending line drag handles",
+   "handles_from_the_property_names_that_store_them": "start, end, hook",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H14",
+   "category_exact_label": "Inward / Outward jazz articulation drag handles",
+   "handles_from_the_property_names_that_store_them": "in dx/dy, out dx/dy (`Jazz artic. in dx` …)",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H15",
+   "category_exact_label": "Barline drag handles",
+   "handles_from_the_property_names_that_store_them": "barline joins between staves",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H16",
+   "category_exact_label": "Brackets and braces drag handles",
+   "handles_from_the_property_names_that_store_them": "top and bottom extents",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H17",
+   "category_exact_label": "Figured bass drag handles",
+   "handles_from_the_property_names_that_store_them": "figure offsets",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H18",
+   "category_exact_label": "Horizontal lines / Vertical lines drag handles",
+   "handles_from_the_property_names_that_store_them": "line start/end",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H19",
+   "category_exact_label": "Guitar bends drag handles",
+   "handles_from_the_property_names_that_store_them": "start, mid, end, interval text",
+   "tag": "E bin `kNoteGuitarPostBendStartDX` …"
+  },
+  {
+   "section": "1. Drag handles (Engrave mode)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "H20",
+   "category_exact_label": "Chord symbol extender line drag handles",
+   "handles_from_the_property_names_that_store_them": "line end X, line Y (`kChordSymbolDurationLineEndXOffset`, `…YOffset`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.1",
+   "action": "Move selected notes or items left/right",
+   "keys_gesture": "⌥← / ⌥→ (`EventEdit.MoveLeft/Right`)",
+   "what_changes": "Rhythmic position, by the rhythmic grid value. Notes push or overwrite neighbours in their voice.",
+   "tag": "E keys; E tut: \"Hold the Alt key and use the left and right arrows to move the selected notes left or right by the rhythmic grid value.\""
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.2",
+   "action": "Same, larger step",
+   "keys_gesture": "⌘⌥← / ⌘⌥→ (`EventEdit.MoveLeftByGrid/RightByGrid`, label \"Move Right by Grid Value\")",
+   "what_changes": "Rhythmic position",
+   "tag": "E keys; E strings. I: plain ⌥ moves note-attached items (slurs, dynamics) from note to note and notes by the grid, while ⌘⌥ always steps by the grid value; the bundle does not say which"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.3",
+   "action": "Move by a typed amount",
+   "keys_gesture": "`EventEdit.MoveLeftByValue/RightByValue` (\"Move Right by...\")",
+   "what_changes": "Opens a small value popover",
+   "tag": "E bin; E strings"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.4",
+   "action": "Lengthen / shorten",
+   "keys_gesture": "⇧⌥→ / ⇧⌥← (`DurationLengthenByGrid` / `ShortenByGrid`)",
+   "what_changes": "Duration by the grid; for slurs, hairpins and lines, their end moves",
+   "tag": "E keys; E tut \"lengthen or shorten the slur by holding Alt and Shift\""
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.5",
+   "action": "Lengthen / shorten, other step",
+   "keys_gesture": "⌘⇧⌥→ / ⌘⇧⌥← (`DurationLengthen` / `DurationShorten`)",
+   "what_changes": "Duration by the current note value (I: the non-grid sibling of W2.4)",
+   "tag": "E keys; I"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.6",
+   "action": "Lengthen/shorten by typed value; double; halve",
+   "keys_gesture": "`DurationLengthenByValue`, `DurationDouble`, `DurationHalve`",
+   "what_changes": "Duration",
+   "tag": "E bin; E strings \"Double Note Duration\", \"Halve Note Duration\""
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.7",
+   "action": "Change the grid",
+   "keys_gesture": "⌥[ / ⌥] (`NoteInput.GridResolutionDecrease/Increase`) or the pop-up at the bottom-left of the window",
+   "what_changes": "Step of W2.1/W2.4 and of the caret",
+   "tag": "E keys; E tut \"The rhythmic grid … determines … by how much notes, chords and other items move or change duration when you edit them\""
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.8",
+   "action": "Default grid",
+   "keys_gesture": "`1/2` of a crotchet = an eighth note",
+   "tag": "E prefs `caretGridOptions.caretGridResolution = \"1/2\"`; units per `../README.md` (time in crotchets)"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.9",
+   "action": "Re-pitch",
+   "keys_gesture": "⌥↑/↓ step, ⇧⌥↑/↓ half-step, ⌘⌥↑/↓ octave",
+   "what_changes": "Pitch",
+   "tag": "E keys; E tut"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.10",
+   "action": "Move to staff above/below",
+   "keys_gesture": "⌥N / ⌥M (`EventEdit.MoveToStaveAbove/Below`)",
+   "what_changes": "Staff (the notes leave this staff)",
+   "tag": "E keys"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.11",
+   "action": "Cross-staff (notes stay in their voice, drawn on the other staff)",
+   "keys_gesture": "N / M (`Edit.CrossStaffAbove/Below`); reset `Edit.CrossStaffReset` \"Reset to Original Staff\"",
+   "what_changes": "Staff of display only",
+   "tag": "E keys; E strings"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.12",
+   "action": "Copy to staff above/below",
+   "keys_gesture": "`EventEdit.CopyToStaveAbove/Below` (\"Duplicate to Staff Above\")",
+   "what_changes": "Adds a copy",
+   "tag": "E bin; E strings"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.13",
+   "action": "Drag a note or item with the mouse",
+   "keys_gesture": "`DragEventWriteModeMouseState`",
+   "what_changes": "Write-mode drag follows the grid: horizontal = rhythmic position, vertical on a note = pitch",
+   "tag": "E bin; I (Write mode never stores graphical offsets, D0.3)"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.14",
+   "action": "Drag the end handle of a slur or hairpin in Write mode",
+   "what_changes": "Extends or retracts it note by note",
+   "tag": "E tut \"Extend or retract the slur by dragging the handle at either end\" / hairpin the same"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.15",
+   "action": "A Write-mode-only on-screen overlay offers Up, Down, Lengthen, Shorten, Move left, Move right with a distance chooser",
+   "what_changes": "Same commands as the keys (touch/mouse aid)",
+   "tag": "E bin QML `WriteModeEditOverlay` (`repitchNoteUp`, `lengthenClicked`, `moveLeftClicked`, `setDistance`)"
+  },
+  {
+   "section": "2. Write mode: moving rhythmically",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "W2.16",
+   "action": "⌥-drag",
+   "what_changes": "Copies the item to where it is dropped",
+   "tag": "E bin `AltCopyMouseState`; I"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.1",
+   "action": "Nudge",
+   "keys": "⌥ + arrows",
+   "amount": "\"a little\" (`EventEdit.Nudge?Amount=kALittle`)",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.2",
+   "action": "Nudge, medium",
+   "keys": "⇧⌥ + arrows",
+   "amount": "`kModerate`",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.3",
+   "action": "Nudge, large",
+   "keys": "⌘⌥ + arrows",
+   "amount": "`kALot`",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.4",
+   "action": "Nudge, tiny",
+   "keys": "⌘⇧⌥ + arrows",
+   "amount": "`kATinyAmount`",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.5",
+   "action": "Alternative nudge keys (vi style)",
+   "keys": "⌥H ⌥J ⌥K ⌥L, and ⌘⌥ + H/J/K/L for a lot",
+   "amount": "`AlternateNudgeMode=true`",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.6",
+   "action": "The amount enum has seven steps: minimum, a tiny amount, a little, moderate, a lot, a huge amount, maximum",
+   "amount": "Distances in staff spaces are compiled in, ND. I: Dorico's published manual gives ⌥-arrow = 1/8 space and ⌘⌥ = 1 space; not verified in the bundle",
+   "tag": "E bin enum {kMinimumAmount, kATinyAmount, kALittle, kModerate, kALot, kAHugeAmount, kMaximumAmount}"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.7",
+   "action": "Drag an item",
+   "keys": "mouse",
+   "amount": "Writes the item's offset properties (X/Y in staff spaces) for the current layout and frame chain if the scope is Locally",
+   "tag": "E bin `DragEventEngraveModeMouseState`, `Engrave.UpdateDxDy`; I (scope, see `CONTEXT_MENUS_AND_INSPECTOR.md` §4)"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.8",
+   "action": "Drag a handle (slur end, beam end, tie control point…)",
+   "keys": "mouse, or select the handle with Tab and nudge",
+   "amount": "Writes that handle's property only",
+   "tag": "E strings Engrave-mode notice; E bin property names §1"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.9",
+   "action": "Return in Engrave mode",
+   "keys": "Return (`Engrave.EnterEdit`)",
+   "amount": "Enters editing on the selected item",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.10",
+   "action": "Reset",
+   "keys": "Right-click › Reset Position (`Edit.ResetPosition`), Reset Appearance (`Edit.ResetAppearance`)",
+   "amount": "Removes the offset / shape properties",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.11",
+   "action": "Notice shown in Engrave mode",
+   "amount": "\"You cannot change the content of your music in Engrave mode… If you want to move an item to a different rhythmic position, edit it in Write mode instead.\" (paraphrase)",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. Engrave mode: moving graphically (Graphic Editing tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "G3.12",
+   "action": "Graphic Editing is the default tool on entering Engrave mode",
+   "tag": "E prefs `generalPreferences.activateGraphicalEditingWhenSwitchingToEngraveMode = true`"
+  },
+  {
+   "section": "4. Engrave mode: spacing drags",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "SP4.1",
+   "tool": "Staff Spacing (`Edit.SetStaffSpacingEditMode`, \"Edit Staff Spacing\")",
+   "drag": "Drag a staff or system handle up/down; the live overlay draws the frame and rulers",
+   "keys": "⌥↑/↓ nudge",
+   "stored_as": "`VerticalSpacingAdjustments` per layout, frame and system (mode: \"Concertina\" moves the staves below with it; \"Independent\" moves only this staff)",
+   "tag": "E bin `DragStaveScoreViewLiveOverlay`, `DragVerticalSpacingFrameLiveOverlay`, `RenderVerticalSpacingRulers`, `ConcertinaVerticalSpacingAdjustmentsCalculator`, `IndependentVerticalSpacingAdjustmentsCalculator`, `SystemIndependentVerticalSpacingAdjustmentsCalculator`, enum `VerticalSpacingAdjustmentsMode` (2 values)"
+  },
+  {
+   "section": "4. Engrave mode: spacing drags",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "SP4.2",
+   "tool": "Staff Spacing",
+   "drag": "Copy one page's staff spacing to a page range",
+   "keys": "dialog \"Copy Staff Spacing\": From page, To page start, To page end",
+   "stored_as": "`Engrave.CopyStaffSpacingBetweenFrames`",
+   "tag": "E strings `CopyStaffSpacingDialog`"
+  },
+  {
+   "section": "4. Engrave mode: spacing drags",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "SP4.3",
+   "tool": "Staff Spacing",
+   "drag": "Reset",
+   "keys": "\"Reset Staff Spacing\"; Layout › \"Clear Layout Vertical Spacing Adjustments\"",
+   "stored_as": "removes adjustments",
+   "tag": "E strings; E bin `Engrave.ClearLayoutVerticalSpacingAdjustments`"
+  },
+  {
+   "section": "4. Engrave mode: spacing drags",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "SP4.4",
+   "tool": "Staff Spacing",
+   "drag": "Measure a gap",
+   "keys": "`Engrave.EditStaffSpacingMeasurement`",
+   "tag": "E bin"
+  },
+  {
+   "section": "4. Engrave mode: spacing drags",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "SP4.5",
+   "tool": "Note Spacing (`Edit.SetNoteSpacingEditMode`)",
+   "drag": "Drag a column handle left/right",
+   "keys": "⌥←/→ nudge; a small value popover (`SpacingAdjustmentsEditPopover`)",
+   "stored_as": "`HorizontalSpacingAdjustment` per position and staff, in the layout",
+   "tag": "E bin `DragSpacingMouseState`, `SetHorizontalSpacingAdjustmentAction`, `IO45HorizontalSpacingAdjustmentPositionDefinition`, `IO35SpacingAdjustmentForStaveDefinition`"
+  },
+  {
+   "section": "4. Engrave mode: spacing drags",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "SP4.6",
+   "tool": "Note Spacing",
+   "drag": "Shift the whole selection's spacing",
+   "keys": "`Edit.ShiftSpacingSelection`",
+   "tag": "E bin"
+  },
+  {
+   "section": "4. Engrave mode: spacing drags",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "SP4.7",
+   "tool": "Note Spacing",
+   "drag": "Reset",
+   "keys": "\"Reset Note Spacing\"; \"Clear Layout Horizontal Spacing Adjustments\"",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "4. Engrave mode: spacing drags",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "SP4.8",
+   "tool": "Note Spacing",
+   "drag": "Change spacing rules from a point on",
+   "keys": "\"Note Spacing Change...\" dialog: default space for a crotchet, minimum space for short notes, scale grace/cue notes, custom ratio, make space for lyrics (each with Reset)",
+   "stored_as": "`NoteSpacingChangeEvent` with `…Reset` and `…NewValue` properties",
+   "tag": "E strings `NoteSpacingChangeDialog`; E bin `kNoteSpacingCrotchetSizeNewValue` …"
+  },
+  {
+   "section": "5. Frames and pages (Frames tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "F5.1",
+   "action": "Drag a frame edge or corner to resize, drag inside to move",
+   "tag": "E bin `DragFrameMouseState`, `FrameDragScoreViewLiveOverlay`"
+  },
+  {
+   "section": "5. Frames and pages (Frames tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "F5.2",
+   "action": "Draw a new frame: choose Insert Music/Text/Graphics Frame and drag a rectangle",
+   "tag": "E strings `FramesPanel`; E bin `CreateFrameMouseState`, `Page.LoadCreateFrameCursor?Type=kMusic/kText/kGraphic/kGraphicSlice`"
+  },
+  {
+   "section": "5. Frames and pages (Frames tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "F5.3",
+   "action": "Lock a frame edge to a margin (top, bottom, left, right) so it moves with the margin",
+   "tag": "E strings \"Lock to Top Margin\" …; E bin enum `FrameConstraintsToggleSide` (4)"
+  },
+  {
+   "section": "5. Frames and pages (Frames tool)",
+   "file": "DRAG_INTERACTIONS.md",
+   "col": "F5.4",
+   "action": "Editing a frame on one page creates a page override; the Pages panel marks overridden pages with a coloured triangle; \"Remove Page Override(s)\" undoes it",
+   "tag": "E strings; `../ui-flow/APP_FLOW.md` §4.2"
+  },
+  {
+   "section": "6. Drags compared with Sibelius",
+   "file": "DRAG_INTERACTIONS.md",
+   "aspect": "Rhythmic vs graphical",
+   "dorico": "Separate modes",
+   "sibelius_sibelius_score_editing_drag_interactions_md": "One mode; ⌥-drag keeps the attachment"
+  },
+  {
+   "section": "6. Drags compared with Sibelius",
+   "file": "DRAG_INTERACTIONS.md",
+   "aspect": "Threshold",
+   "dorico": "One value, 3 px",
+   "sibelius_sibelius_score_editing_drag_interactions_md": "83 per-object thresholds"
+  },
+  {
+   "section": "6. Drags compared with Sibelius",
+   "file": "DRAG_INTERACTIONS.md",
+   "aspect": "Nudge steps",
+   "dorico": "4 named sizes, plus vi keys",
+   "sibelius_sibelius_score_editing_drag_interactions_md": "arrow 1/32 space, ⌘-arrow 1 space"
+  },
+  {
+   "section": "6. Drags compared with Sibelius",
+   "file": "DRAG_INTERACTIONS.md",
+   "aspect": "Staff drag",
+   "dorico": "Concertina vs Independent calculators in a tool",
+   "sibelius_sibelius_score_editing_drag_interactions_md": "normal vs ⇧-drag"
+  },
+  {
+   "section": "6. Drags compared with Sibelius",
+   "file": "DRAG_INTERACTIONS.md",
+   "aspect": "Reset",
+   "dorico": "Reset Position / Reset Appearance",
+   "sibelius_sibelius_score_editing_drag_interactions_md": "Reset Position / Reset Design"
+  }
+ ],
+ "noteParts": [
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Reach",
+   "dorico": "Click it; ↑/↓ walks the notes of a chord",
+   "tag": "E keys `EventEdit.NavigateUp/Down`"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Pitch",
+   "dorico": "⌥↑/↓ diatonic; ⇧⌥↑/↓ chromatic; ⌘⌥↑/↓ octave; type a letter in note input",
+   "tag": "E keys; E tut"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Spelling",
+   "dorico": "⌥= / ⌥- respell using the note name above/below; \"Toggle Enharmonic Spelling\"; per-layout spelling reset",
+   "tag": "E keys `NoteEdit.RespellUsingNoteNameAbove/Below`; E strings \"Respell Note Spellings in Current Layout\", \"Reset Note Spellings in All Layouts\"; property `kNoteSpelling` \"Spelling\""
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Design",
+   "dorico": "Edit › Notehead submenu (Common, Crosses, Triangular, Diamonds, Slashes, Round and Square, Scale Degree, Pitched); \"Reset to Default Notehead\"",
+   "tag": "E bin `kNoteheadSet*Submenu`; E strings; property `kNoteheadSetOverride` \"Notehead set\"; 37 sets in `../palettes/PALETTES.md`"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Hide",
+   "dorico": "\"Toggle Hide Notehead\"; property \"Hide notehead\" (`kNoteHideNotehead`); hidden noteheads can be shown grey (View › Show Hidden Noteheads in Gray)",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Parentheses",
+   "dorico": "\"Toggle Round Brackets\" / \"Toggle Square Brackets\"; properties `kNoteheadParenthesised`, `kNoteheadParenthesisStyle`, open/closed parenthesis X/Y and shape deltas (top, middle, shoulder, bottom) — draggable in Engrave mode",
+   "tag": "E strings; E bin; E bin `NoteheadParenthesisDragScoreViewLiveOverlay`"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Always black",
+   "dorico": "\"Notehead always black\" (`kNoteheadAlwaysBlack`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Detach from stem",
+   "dorico": "`kNoteheadDetachFromStem`",
+   "tag": "E bin"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Horizontal position in a voice column",
+   "dorico": "\"Voice column index\", \"Voice column spacing offset\", \"Voice column X offset\" (`kNoteVoiceIndexOverride`, `kNoteVoiceColumnXOffset`, `kNoteVoiceColumnGraphicalXOffset`) — Write mode changes the column order, Engrave mode the graphical X",
+   "tag": "E bin"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Colour",
+   "dorico": "\"Set Color Override\" (any item)",
+   "tag": "E strings; E bin `Edit.SetColourOverride`"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Size",
+   "dorico": "Notes are scaled with the staff (\"Custom Staff Size...\", Edit › Staff Size) or as cue/grace; per-note scale ND",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. Stem",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Direction",
+   "dorico": "F flips (`Edit.FlipItem`); Edit › Stem: Force Stem Up, Force Stem Down, Remove Forced Stem",
+   "tag": "E keys F; E strings; property `kNoteForcedVoiceDirection`"
+  },
+  {
+   "section": "2. Stem",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Length",
+   "dorico": "Engrave mode: drag the stem end handle (unbeamed stem and flag handles); properties \"Stem adj.\" (`kNoteStemLengthDelta`) and \"Inner stem adj.\" (`kNoteInnerStemLengthDelta`)",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "2. Stem",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Hide",
+   "dorico": "\"Toggle Hide Stem\"; \"Hide stem\", \"Hide stem for individual notehead\"",
+   "tag": "E strings; E bin `kNoteHideStem`"
+  },
+  {
+   "section": "2. Stem",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Split stem (seconds in chords)",
+   "dorico": "\"Split stem X offset\", \"Split stem notehead att. dx/dy\"; values Split to left / Main stem / Split to right",
+   "tag": "E bin `kNoteSplitStemXOffset`, enum `StemSplitType`"
+  },
+  {
+   "section": "2. Stem",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Centred beam",
+   "dorico": "Force Centered Beam, Custom Centered Beam..., Reset Centered Beam",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. Stem",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Tremolo on the stem",
+   "dorico": "One- to four-stroke single-note tremolo, \"Z on Stem\"; \"Tremolo Y\"",
+   "tag": "E strings; E bin `kNoteSingleStemTremolo`, `kNoteSingleStemTremoloDy`"
+  },
+  {
+   "section": "2. Stem",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Reset",
+   "dorico": "Reset Appearance removes stem properties; Remove Forced Stem removes direction",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. Flag",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Reach",
+   "dorico": "Part of the unbeamed stem; moved with \"Unbeamed stem and flag drag handles\"",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. Flag",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Design",
+   "dorico": "Straight vs curved flags are an engraving option",
+   "tag": "`../options/ENGRAVING_OPTIONS.md`"
+  },
+  {
+   "section": "3. Flag",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Hide",
+   "dorico": "Through hiding the stem",
+   "tag": "I"
+  },
+  {
+   "section": "4. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Grouping (Write)",
+   "dorico": "Edit › Beaming: Beam Together, Split Beam (Break Beam), Make Unbeamed, Split Secondary Beam, Set Partial Beam Direction Left/Right, Force/Suppress Stemlet Beam, Reset Beaming",
+   "tag": "E strings; E bin `Edit.BeamTogether`, `Edit.BreakBeam`, `Edit.SplitSecondaryBeam`"
+  },
+  {
+   "section": "4. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Fanned beams",
+   "dorico": "Accelerando/Rallentando (two or three lines)",
+   "tag": "E strings"
+  },
+  {
+   "section": "4. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Slant and height (Engrave)",
+   "dorico": "Drag the two beam handles; properties \"Start Y offset\"/\"End Y offset\" (`kBeamStartDeltaY`/`EndDeltaY`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "4. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Direction",
+   "dorico": "\"Beam direction\" (`kBeamForcedDirection`); F flips",
+   "tag": "E bin"
+  },
+  {
+   "section": "4. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Thickness, separation",
+   "dorico": "`kBeamThickness`, `kBeamSeparation` (\"Separation\")",
+   "tag": "E bin"
+  },
+  {
+   "section": "4. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Snapping",
+   "dorico": "Option: no snapping, normal, or allow sit/straddle/hang regardless of direction",
+   "tag": "E bin labels (engraving option values)"
+  },
+  {
+   "section": "4. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Over rests",
+   "dorico": "Option list: beam over rests (stemlets / no stemlets / break inner beams), don't beam over rests",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "4. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Reset",
+   "dorico": "Reset Beaming (grouping), Reset Appearance (shape)",
+   "tag": "E strings"
+  },
+  {
+   "section": "5. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Enter",
+   "dorico": "0 natural, - flat, = sharp in note input (before or after the pitch: preference \"Specify accidental, rhythm dot and articulations: Before/After inputting note\")",
+   "tag": "E keys; E strings `NoteInputPreferencesWidget`"
+  },
+  {
+   "section": "5. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Show / hide / bracket",
+   "dorico": "Hide Accidental, Show Accidental, Show Accidental in Round Brackets, Show Accidental in Square Brackets, Toggle Accidental Visibility",
+   "tag": "E strings; property `kNoteAccidentalVisibility`"
+  },
+  {
+   "section": "5. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Override",
+   "dorico": "\"Accidental override\" (`kNoteAccidentalOverride`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "5. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Column / stacking",
+   "dorico": "\"Accidental column\" (`kNoteAccidentalStackIndex`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "5. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Position, size (Engrave)",
+   "dorico": "\"Accidental X offset\" (`kNoteAccidentalDx`), \"Accidental scale\" (`kNoteAccidentalCustomScale`); ⇧⌥ nudges",
+   "tag": "E bin"
+  },
+  {
+   "section": "5. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Archaic cancellation",
+   "dorico": "\"Trad. cancellation\" (`kNoteUseArchaicAccidentalCancellation`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "5. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Proofing",
+   "dorico": "View › Forced Accidentals, Contradictory Accidentals",
+   "tag": "E strings"
+  },
+  {
+   "section": "6. Rhythm dot",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Enter",
+   "dorico": ". (toggle dotted); ⌥. cycles 1–4 dots",
+   "tag": "E keys `NoteInput.SetDotted`, `CycleNumDots`"
+  },
+  {
+   "section": "6. Rhythm dot",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Hide",
+   "dorico": "\"Hide rhythm dot\" (`kNoteheadHideIndividualRhythmDot`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "6. Rhythm dot",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Position",
+   "dorico": "\"Rhythm dot X\" (`kNoteRhythmDotDx`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "6. Rhythm dot",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Dots in chords",
+   "dorico": "\"Rhythm dot coalescing\", \"Rhythm dot consolidation\"",
+   "tag": "E bin"
+  },
+  {
+   "section": "7. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Create",
+   "dorico": "T in note input ties to the next note; select two notes of the same pitch and press T",
+   "tag": "E keys `NoteInput.Tie`; E tut \"Adding ties\""
+  },
+  {
+   "section": "7. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Automatic ties",
+   "dorico": "Dorico writes ties itself when a duration crosses a beat or barline; you only add them when a total length cannot be picked from the panel",
+   "tag": "E tut"
+  },
+  {
+   "section": "7. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Remove / split",
+   "dorico": "Scissors U at the caret between noteheads; ⌥U splits at every grid position",
+   "tag": "E keys `NoteInput.Scissor`, `ScissorWithMultipleSplits`; E tut \"Removing ties\""
+  },
+  {
+   "section": "7. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Laissez vibrer",
+   "dorico": "\"Toggle Laissez Vibrer Tie\"; property \"Laissez vibrer tie\" (`kNoteEndHasLVTie`)",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "7. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Direction",
+   "dorico": "F flips",
+   "tag": "E keys"
+  },
+  {
+   "section": "7. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Shape (Engrave)",
+   "dorico": "Drag start, end and two control points; `kTieStartXDelta`, `kTieStartYDelta`, `kTieEndXDelta`, `kTieEndYDelta`, `kTieControlPoint1X/YDelta`, `kTieControlPoint2X/YDelta`",
+   "tag": "E bin"
+  },
+  {
+   "section": "7. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Style",
+   "dorico": "\"Dash/dot\" (`kTieStyle`: solid, dashed, dotted, half-dashed start/end, editorial), dash/gap size, \"End thickness\", \"Middle thickness\"",
+   "tag": "E bin"
+  },
+  {
+   "section": "7. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Position rules",
+   "dorico": "Options: ties outside noteheads, above/below noteheads, before/after rhythm dots",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "8. Articulations",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Enter",
+   "dorico": "[ accent, ] staccato, ' marcato, { stress, } staccatissimo, \\ tenuto, | staccato-tenuto, \" unstress",
+   "tag": "E keys `NoteInput.SetArticulation?Value=…`"
+  },
+  {
+   "section": "8. Articulations",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Grouped in three properties",
+   "dorico": "duration (staccato, tenuto…), force (accent, marcato), stress (stress, unstress) — each with a type, a vertical offset (`…DY`), a forced placement, hidden, and a position in a tie chain",
+   "tag": "E bin `kArticulationDuration*`, `kArticulationForce*`, `kArticulationStress*`; property subgroup enum {kForceArticulation, kStressArticulation, kDurationArticulation}"
+  },
+  {
+   "section": "8. Articulations",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Placement",
+   "dorico": "Option and per-item: above/below, inside slur end point (\"Inside slur endpoint\")",
+   "tag": "E bin"
+  },
+  {
+   "section": "8. Articulations",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Flip",
+   "dorico": "F",
+   "tag": "E keys"
+  },
+  {
+   "section": "8. Articulations",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Paste only articulations",
+   "dorico": "Edit › Paste Special › Paste Articulations",
+   "tag": "E strings"
+  },
+  {
+   "section": "9. Ledger lines",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Length",
+   "dorico": "\"Ledger line L\", \"Ledger line R\" (`kNoteLedgerLineProtrusionLeft/Right`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "9. Ledger lines",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Hide",
+   "dorico": "`kNoteLedgerLineHide`",
+   "tag": "E bin"
+  },
+  {
+   "section": "10. Grace notes",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Enter",
+   "dorico": "/ starts grace-note input; ⌥/ toggles the slash",
+   "tag": "E keys"
+  },
+  {
+   "section": "10. Grace notes",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Type",
+   "dorico": "\"Grace note type\", \"Grace note before barline\", slash length / inset / offset / protrusion",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "10. Grace notes",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Spacing",
+   "dorico": "Scaled 70 % by default (`graceNoteSpacingScale = 70`)",
+   "tag": "`../options/LAYOUT_OPTIONS.md` noteSpacingOptions"
+  },
+  {
+   "section": "11. Voices and rests",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Voices",
+   "dorico": "Up-stem Voice 1–4, Down-stem Voice 1–4, slash voices; V next voice, ⇧V new voice, ⇧⌥V slash voice; Edit › Voices: Swap Voice Order, Toggle Voice Direction, Swap Voice Contents, Change Voice…",
+   "tag": "E keys; E strings"
+  },
+  {
+   "section": "11. Voices and rests",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Voice start/end",
+   "dorico": "\"Starts voice\", \"Ends voice\" (`kNoteOrRestStartsVoice/EndsVoice`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "11. Voices and rests",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Rests",
+   "dorico": "Dorico fills rests automatically; Remove Rests deletes implicit ones; \"Rest pos.\" moves a rest vertically; View › Show Implicit Rests in Gray",
+   "tag": "E strings; E tut \"You don't need to input rests\""
+  },
+  {
+   "section": "12. Resets for note parts",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "command": "Reset Appearance",
+   "removes": "Graphical shape/offset properties of the selection",
+   "tag": "E bin `Edit.ResetAppearance`"
+  },
+  {
+   "section": "12. Resets for note parts",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "command": "Reset Position",
+   "removes": "Position offsets",
+   "tag": "E bin `Edit.ResetPosition`"
+  },
+  {
+   "section": "12. Resets for note parts",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "command": "Reset Beaming",
+   "removes": "Beam grouping",
+   "tag": "E strings"
+  },
+  {
+   "section": "12. Resets for note parts",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "command": "Remove Forced Stem",
+   "removes": "Stem direction",
+   "tag": "E strings"
+  },
+  {
+   "section": "12. Resets for note parts",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "command": "Reset to Default Notehead",
+   "removes": "Notehead set",
+   "tag": "E strings"
+  },
+  {
+   "section": "12. Resets for note parts",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "command": "Reset to Original Staff",
+   "removes": "Cross-staff",
+   "tag": "E strings"
+  },
+  {
+   "section": "12. Resets for note parts",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "command": "Properties panel switch",
+   "removes": "Turning a property's switch off removes that one property",
+   "tag": "E strings (PropertiesPanel help text)"
+  }
+ ],
+ "objects": [
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Clef",
+   "key": "⇧C",
+   "creates": "clef, octave line",
+   "code_examples": "`treble`, `bass`, `alto`, `tenor`, `treble8ba`, `treble8va`, `treble15`, `bass8ba`, `bass15ma`, `baritone`, `soprano`, `subbass`, `invisible`; octave lines `8va`, `8vb`, `15ma`",
+   "tag": "E keys; clef codes E bin (string table beside `SetClefPositionsOperation`); octave lines I (manual)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Key signature",
+   "key": "⇧K",
+   "creates": "key",
+   "code_examples": "`C`, `Eb`, `f#` (lower case = minor), `atonal`, `open`",
+   "tag": "E keys; I (manual); \"atonal\" E bin"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Time signature",
+   "key": "⇧M",
+   "creates": "meter, pick-up",
+   "code_examples": "`3/4`, `C`, `2+3/8`, `[2]+3/4` pick-up",
+   "tag": "E keys; I (manual)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Tempo",
+   "key": "⇧T",
+   "creates": "tempo text, metronome mark, gradual tempo",
+   "code_examples": "`Allegro`, `q=120`, `rit.`, `a tempo`",
+   "tag": "E keys; I (manual); 78 tempo words in `../palettes/PALETTES.md`"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Dynamics",
+   "key": "⇧D",
+   "creates": "immediate and gradual dynamics",
+   "code_examples": "`pp`, `mf`, `sfz`, `fp`, `<`, `>`, `pp<f`",
+   "tag": "E keys; `<`/`>` E tut \"Adding gradual dynamics\"; others I (manual)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Hairpin directly",
+   "key": "< / > (⌥⇧, / ⌥⇧. for messa di voce); ? ends",
+   "creates": "hairpin starting at the caret",
+   "code_examples": "—",
+   "tag": "E keys"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Ornaments",
+   "key": "⇧O",
+   "creates": "trills, turns, mordents, arpeggios, glissandi, jazz",
+   "code_examples": "`tr`, `mordent`, `arpup`, `gliss`",
+   "tag": "E keys; I (manual)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Playing techniques",
+   "key": "⇧P",
+   "creates": "techniques",
+   "code_examples": "`pizz`, `arco`, `ped`, `con sord`",
+   "tag": "E keys; I (manual)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Holds and pauses",
+   "key": "⇧H",
+   "creates": "fermatas, breath marks, caesuras",
+   "code_examples": "`fermata`, `,`",
+   "tag": "E keys; I (manual)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Bars and barlines",
+   "key": "⇧B",
+   "creates": "insert/delete bars, barlines, bar rests",
+   "code_examples": "`+4`, `-2`, `||`, `|:`, `:|`, `end`",
+   "tag": "E keys; \"+4q\" (add time without a bar) E strings; others I (manual)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Repeats",
+   "key": "⇧R",
+   "creates": "repeat endings, segno/coda, bar repeats, slash regions",
+   "code_examples": "`1`, `D.C. al Fine`, `%2`",
+   "tag": "E keys; I (manual)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Rehearsal mark",
+   "key": "⇧A",
+   "creates": "rehearsal mark (letters, numbers, bar numbers)",
+   "code_examples": "—",
+   "tag": "E keys; E strings \"Create Letters/Numbers/Bar Numbers Rehearsal Mark\""
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Text",
+   "key": "⇧X",
+   "creates": "staff text",
+   "code_examples": "free text, opens the text editor",
+   "tag": "E keys `NoteInput.CreateText?ParagraphStyleID=paragraph.defaulttext`"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "System text",
+   "key": "⇧⌥X",
+   "creates": "system text",
+   "code_examples": "free text",
+   "tag": "E keys `NoteInput.CreateSystemText`"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Lyrics",
+   "key": "⇧L",
+   "creates": "lyrics, syllable by syllable",
+   "code_examples": "Space next word, - next syllable",
+   "tag": "E keys; I (manual)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Chord symbols",
+   "key": "⇧Q",
+   "creates": "chord symbols",
+   "code_examples": "see `TEXT_AND_CHORD_SYMBOLS.md` §5",
+   "tag": "E keys `NoteInput.StartChordSymbolInput`"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Fingering",
+   "key": "⇧F",
+   "creates": "fingerings",
+   "code_examples": "`1`, `1-2` substitution, `p i m a`",
+   "tag": "E keys; I (manual)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Figured bass",
+   "key": "⇧G",
+   "creates": "figures",
+   "code_examples": "`6`, `6,4`, `7,4,2`",
+   "tag": "E keys; \"6,4\" and \"7,4,2\" E strings `FiguredBassInputOptions`"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Cue",
+   "key": "⇧U",
+   "creates": "cue from another player",
+   "code_examples": "—",
+   "tag": "E keys"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "Add/transpose notes",
+   "key": "⇧I",
+   "creates": "intervals above/below, transposition",
+   "code_examples": "`3`, `-6`, `t3`",
+   "tag": "E keys `NoteInput.ShowPopoverForTransposingOrAddingNotes`; I (manual codes)"
+  },
+  {
+   "section": "1. Popovers and their keys (Write mode)",
+   "file": "EDITING_BY_OBJECT.md",
+   "popover": "MIDI trigger region",
+   "key": ")",
+   "tag": "E keys"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Note / chord",
+   "create": "Note input (`NOTE_INPUT.md`)",
+   "write_mode_edit": "Pitch, duration, position keys; Q chord mode",
+   "engrave_mode_edit": "Voice column offset, stem, beam, accidental, dot",
+   "main_properties_labels": "see `NOTE_ANATOMY_EDITING.md`",
+   "remove_reset": "Delete → becomes implicit rest",
+   "tag": "E keys"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Rest",
+   "create": "Automatic; , = rest mode in input",
+   "write_mode_edit": "\"Rest pos.\" vertical position; Remove Rests",
+   "engrave_mode_edit": "drag Y",
+   "main_properties_labels": "\"Rest pos.\", \"Force position and duration\", \"Allow bar rests as part of rest\"",
+   "remove_reset": "Delete hides implicit rests",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Bar rest / multi-bar rest",
+   "create": "Automatic; \"Create Bar Rest\"",
+   "write_mode_edit": "Split Multi-bar Rest",
+   "engrave_mode_edit": "number position \"Number offset X/Y\"",
+   "main_properties_labels": "multirest options",
+   "remove_reset": "—",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Slur",
+   "create": "S (start; ⇧S stop in input); select notes + S",
+   "write_mode_edit": "⌥←/→ moves, ⇧⌥←/→ lengthens; drag end handles",
+   "engrave_mode_edit": "4 handles + whole slur",
+   "main_properties_labels": "direction (\"Above or Below\"), \"Curvature type\", \"Number of segments\", \"Dash/dot\" (`kSlurLineType`), thickness end/middle, \"Tucking index\", disable routing",
+   "remove_reset": "Delete; Reset Appearance",
+   "tag": "E keys; E tut; E bin `kSlur*`"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Tie",
+   "create": "T",
+   "write_mode_edit": "Scissors U, ⌥U",
+   "engrave_mode_edit": "2 ends + 2 control points",
+   "main_properties_labels": "style, thickness, LV",
+   "remove_reset": "Scissors",
+   "tag": "E keys; E tut"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Tuplet",
+   "create": "; start, : end (e.g. `3:2` in the tuplet popover)",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "bracket ends, number",
+   "main_properties_labels": "\"Bracket style\", \"Ratio bracket type\", \"Max. slope\", \"Number X offset\", \"Hide ratio and bracket\"",
+   "remove_reset": "Delete (turns notes back)",
+   "tag": "E keys; E bin labels; `3:2` I (manual)"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Beam",
+   "create": "Automatic from meter",
+   "write_mode_edit": "Beam Together, Split Beam, Make Unbeamed",
+   "engrave_mode_edit": "2 height handles",
+   "main_properties_labels": "direction, thickness, stemlets, partial-beam direction",
+   "remove_reset": "Reset Beaming",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Articulation",
+   "create": "[ ] ' { } \\ | \"",
+   "write_mode_edit": "F flips",
+   "engrave_mode_edit": "Y offset",
+   "main_properties_labels": "type, placement, hidden",
+   "remove_reset": "press the key again (toggle)",
+   "tag": "E keys; E tut \"click … to add or remove\""
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Dynamic (immediate)",
+   "create": "⇧D",
+   "write_mode_edit": "⌥←/→; Increase/Decrease Dynamic Intensity",
+   "engrave_mode_edit": "drag; per-staff offsets",
+   "main_properties_labels": "\"Hide intensity marking\", \"Prefix\", \"Suffix\", \"rfz/sfz style\", \"Subito style\", \"Niente style\", \"Possibile style\", \"Text alignment\", \"Beat-relative position\"",
+   "remove_reset": "Delete",
+   "tag": "E strings; E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Hairpin",
+   "create": "⇧D `<` `>`; < > keys",
+   "write_mode_edit": "⇧⌥←/→ length; drag ends",
+   "engrave_mode_edit": "start/end handles",
+   "main_properties_labels": "\"Hairpin open aperture\", \"Hairpin closed aperture\", \"Hairpin thickness\", \"Hairpin line style\" (solid/dashed/dotted), \"Flared end\", \"Niente\", \"Hairpin shown as continuation\", \"Poco a poco\"",
+   "remove_reset": "Delete",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Dynamic group",
+   "create": "automatic when entered together",
+   "write_mode_edit": "Group Dynamics, Ungroup Dynamics, Remove from Group, Align Dynamics",
+   "engrave_mode_edit": "group moves together",
+   "main_properties_labels": "—",
+   "remove_reset": "—",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Clef",
+   "create": "⇧C",
+   "write_mode_edit": "Edit › Clef: After Grace Notes, After Barline, Reset Clef Position, Concert/Transposing layouts",
+   "engrave_mode_edit": "drag",
+   "main_properties_labels": "\"Clef after grace notes\", \"Show for transposition\"",
+   "remove_reset": "Delete; \"Delete Initial Clefs\"",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Octave line",
+   "create": "⇧C `8va`",
+   "write_mode_edit": "⇧⌥←/→ length",
+   "engrave_mode_edit": "ends, corners, angles (\"Add Corner\", \"Make Angled\", \"Remove Corner/Angle\")",
+   "main_properties_labels": "octave shift",
+   "remove_reset": "Delete",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Key signature",
+   "create": "⇧K",
+   "write_mode_edit": "Return re-edits",
+   "engrave_mode_edit": "drag",
+   "main_properties_labels": "\"Tonality system\", \"Accidental system\", \"Spelling rule\", cancellation naturals",
+   "remove_reset": "Delete",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Time signature",
+   "create": "⇧M",
+   "write_mode_edit": "Return re-edits; \"Group first bar as pick-up\"",
+   "engrave_mode_edit": "drag",
+   "main_properties_labels": "\"Irregular bar length\", \"Hide time signature\", \"Common/Cut common\", \"Numerator style\", \"Denominator style\", \"Use common time note grouping\"",
+   "remove_reset": "Delete",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Barline",
+   "create": "⇧B",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "barline join handles; \"Change Barline Joins\"",
+   "main_properties_labels": "\"Hidden barline\", \"Barline joins all staves\", \"Barline at end of system\"",
+   "remove_reset": "Delete",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Bars",
+   "create": "⇧B `+n`/`-n`; Delete Bars; Trim Flow; Add Bar at End of Flow",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "—",
+   "main_properties_labels": "—",
+   "remove_reset": "Delete Bars",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Bar number",
+   "create": "automatic",
+   "write_mode_edit": "\"Add Bar Number Change...\" (primary/subordinate/restart/skip)",
+   "engrave_mode_edit": "\"Bar number X/Y\"",
+   "main_properties_labels": "\"Hide bar number\"",
+   "remove_reset": "—",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Tempo",
+   "create": "⇧T",
+   "write_mode_edit": "⇧⌥←/→ length for gradual",
+   "engrave_mode_edit": "ends",
+   "main_properties_labels": "\"Tempo (bpm)\", \"Beat unit\", \"Text shown\", \"Metronome mark shown\", \"Is approximate\", \"Tempo range (bpm)\", \"Relative %\", \"Final tempo %\", \"Doppio\", \"Non troppo\"…",
+   "remove_reset": "Delete",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Rehearsal mark",
+   "create": "⇧A",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "drag",
+   "main_properties_labels": "sequence",
+   "remove_reset": "Delete",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Playing technique",
+   "create": "⇧P",
+   "write_mode_edit": "⇧⌥ lengthens its duration line; Group/Ungroup Playing Techniques",
+   "engrave_mode_edit": "drag, line handles",
+   "main_properties_labels": "\"Technique Y position\", \"Technique placement\"",
+   "remove_reset": "Delete",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Ornament / trill",
+   "create": "⇧O",
+   "write_mode_edit": "⇧⌥ trill length",
+   "engrave_mode_edit": "trill start/end, auxiliary note",
+   "main_properties_labels": "\"Has trill line\", \"Interval above/below\", \"Start on upper note\", \"Show trill mark\", speed",
+   "remove_reset": "Delete",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Arpeggio",
+   "create": "⇧O",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "top/bottom handles",
+   "main_properties_labels": "arpeggio type, playback",
+   "remove_reset": "Delete",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Glissando",
+   "create": "⇧O",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "ends",
+   "main_properties_labels": "\"Glissando style\", \"Glissando text\", \"Line style\"",
+   "remove_reset": "Delete",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Pedal line",
+   "create": "⇧P `ped`; * stops",
+   "write_mode_edit": "Add Retake, Add Change to 1/4…1, Merge/Split Pedal Lines",
+   "engrave_mode_edit": "ends, notches",
+   "main_properties_labels": "\"Sign at End\", hook type",
+   "remove_reset": "Delete",
+   "tag": "E keys; E strings"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Fermata / breath / caesura",
+   "create": "⇧H",
+   "write_mode_edit": "\"Attach to barline\"",
+   "engrave_mode_edit": "drag",
+   "main_properties_labels": "\"Fermata duration\", \"Caesura appearance\", \"Breath mark appearance\"",
+   "remove_reset": "Delete",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Lines (horizontal, vertical)",
+   "create": "Lines panel",
+   "write_mode_edit": "⇧⌥ length",
+   "engrave_mode_edit": "ends",
+   "main_properties_labels": "\"Line style\", body, caps, annotation",
+   "remove_reset": "Delete",
+   "tag": "E strings; 46 line styles in `../palettes/PALETTES.md`"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Repeat ending",
+   "create": "⇧R",
+   "write_mode_edit": "Create New Repeat Ending, Add To Repeat Ending",
+   "engrave_mode_edit": "line, hook",
+   "main_properties_labels": "\"Hook length\", \"Show stop line\"",
+   "remove_reset": "Delete",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Repeat marker (D.C., segno, coda)",
+   "create": "⇧R",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "drag",
+   "main_properties_labels": "\"Count location\", repeat count offsets",
+   "remove_reset": "Delete",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Slash region / bar repeat",
+   "create": "⇧R",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "count position",
+   "main_properties_labels": "\"Count frequency\", \"Count appearance\", \"Show in first/final bar\"",
+   "remove_reset": "Delete",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Cue",
+   "create": "⇧U",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "—",
+   "main_properties_labels": "\"Show other voices\", \"Hide rests before start/after end\"",
+   "remove_reset": "Delete",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Grace note",
+   "create": "/",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "slash",
+   "main_properties_labels": "type, slash geometry",
+   "remove_reset": "Delete",
+   "tag": "E keys; E bin"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Fingering",
+   "create": "⇧F",
+   "write_mode_edit": "Space advances",
+   "engrave_mode_edit": "drag",
+   "main_properties_labels": "\"Finger(s)\", \"Substitution\", \"Staff-relative position\", \"Slur-relative position\", \"Cautionary\", \"Finger or position(s)\"",
+   "remove_reset": "Delete; Reset Fingering",
+   "tag": "E bin labels; E strings"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Lyrics",
+   "create": "⇧L",
+   "write_mode_edit": "Edit Line of Lyrics..., Edit Single Lyric..., Set Lyric Line Number",
+   "engrave_mode_edit": "per-syllable X, whole-line Y; Reset Lyric Offsets",
+   "main_properties_labels": "\"Line number\", \"Syllable type\", \"Line placement\", \"Is translation\", \"Show verse number\"",
+   "remove_reset": "Delete",
+   "tag": "E strings; E bin labels"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Chord symbol",
+   "create": "⇧Q",
+   "write_mode_edit": "see `TEXT_AND_CHORD_SYMBOLS.md`",
+   "engrave_mode_edit": "drag, extender handles",
+   "main_properties_labels": "see there",
+   "remove_reset": "Delete",
+   "tag": "—"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Text (staff/system)",
+   "create": "⇧X / ⇧⌥X",
+   "write_mode_edit": "see `TEXT_AND_CHORD_SYMBOLS.md`",
+   "engrave_mode_edit": "drag",
+   "main_properties_labels": "see there",
+   "remove_reset": "Delete",
+   "tag": "—"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Comment",
+   "create": "⌥C; reply ⌥R",
+   "write_mode_edit": "Comments panel",
+   "engrave_mode_edit": "—",
+   "main_properties_labels": "—",
+   "remove_reset": "Delete",
+   "tag": "E keys"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Marker",
+   "create": "⇧⌥M",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "—",
+   "main_properties_labels": "timecode",
+   "remove_reset": "Delete",
+   "tag": "E keys"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Tremolo",
+   "create": "Edit › Tremolo (one–four strokes, Z on stem; multi-note)",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "\"Tremolo Y\"",
+   "main_properties_labels": "—",
+   "remove_reset": "Clear",
+   "tag": "E bin `Edit.MakeSingleNoteTremolo`, `ClearSingleNoteTremolo`"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Ossia / extra staff",
+   "create": "Add Staff Above/Below, Create Ossia Above/Below",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "—",
+   "main_properties_labels": "—",
+   "remove_reset": "Remove staff",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Bracket / brace",
+   "create": "Engrave › Bracketing panel: Insert Brace, Bracket, Sub-bracket, Sub-sub-bracket; Create Bracket and Barline Change",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "extents",
+   "main_properties_labels": "—",
+   "remove_reset": "Reset Bracketing",
+   "tag": "E strings `GraphicEditingPanelForm`"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Note-spacing change",
+   "create": "Note Spacing Change...",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "—",
+   "main_properties_labels": "crotchet size, floor, grace/cue scale, ratio, lyrics",
+   "remove_reset": "Delete",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Breaks",
+   "create": "⇧S system break, ⇧F frame break (Engrave)",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "—",
+   "main_properties_labels": "\"Wait for next system break\", \"Wait for next frame break\"",
+   "remove_reset": "Delete; \"Remove All Breaks\"",
+   "tag": "E keys; E bin"
+  },
+  {
+   "section": "2. Object table",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Frames",
+   "create": "Frames tool",
+   "write_mode_edit": "—",
+   "engrave_mode_edit": "drag edges",
+   "main_properties_labels": "see `LAYOUT_ON_SCORE.md` §5",
+   "remove_reset": "delete frame",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. Generic commands that apply to most objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "command": "Flip",
+   "key": "F",
+   "effect": "Above ↔ below; stem/tie/slur direction",
+   "tag": "E keys `Edit.FlipItem`"
+  },
+  {
+   "section": "3. Generic commands that apply to most objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "command": "Hide/Show Item",
+   "key": "—",
+   "effect": "Hides the item without deleting (`Edit.ToggleHideEvent`)",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. Generic commands that apply to most objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "command": "Suppress playback",
+   "key": "—",
+   "effect": "\"Toggle Suppress Playback\"",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. Generic commands that apply to most objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "command": "Colour",
+   "key": "—",
+   "effect": "\"Set Color Override\"",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. Generic commands that apply to most objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "command": "Repeat",
+   "key": "R",
+   "effect": "Repeats the selection after itself (`NoteInput.RepeatLast`)",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Generic commands that apply to most objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "command": "Propagate Properties",
+   "key": "—",
+   "effect": "Copies property values of the selected item to its counterparts in other layouts",
+   "tag": "E strings; I (name)"
+  },
+  {
+   "section": "3. Generic commands that apply to most objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "command": "Link / unlink",
+   "key": "—",
+   "effect": "\"Link Elements\", \"Unlink Element\" (linked dynamics and slurs across staves; selecting one shows the others blue)",
+   "tag": "E strings; E prefs `linkedSelectedColour`"
+  },
+  {
+   "section": "3. Generic commands that apply to most objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "command": "Paste Special",
+   "key": "—",
+   "effect": "Paste Into Voice, Paste Articulations, Paste Chord Symbols as Notes, Paste Explode, Paste Reduce",
+   "tag": "E strings; E bin"
+  }
+ ],
+ "textAndChordSymbols": [
+  {
+   "section": "A1. Four kinds of text",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind": "Staff text",
+   "what_it_is": "A text event at a rhythmic position on one staff; shows in that staff's layouts",
+   "created_by": "⇧X (`NoteInput.CreateText?ParagraphStyleID=paragraph.defaulttext`)",
+   "belongs_to": "the staff and position (an event in the flow)",
+   "tag": "E keys; E bin `TextEvent`, `CreateTextEventAction`"
+  },
+  {
+   "section": "A1. Four kinds of text",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind": "System text",
+   "what_it_is": "A text event that belongs to the whole system: drawn above the top staff (and wherever system objects are shown) in every layout",
+   "created_by": "⇧⌥X (`NoteInput.CreateSystemText`)",
+   "belongs_to": "the flow, not a staff",
+   "tag": "E keys; E strings \"Change Text to System Text\" (`Edit.ChangeStaffTextToSystemText`); I (placement from Dorico's system-object positions)"
+  },
+  {
+   "section": "A1. Four kinds of text",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind": "Text in a text frame",
+   "what_it_is": "Paragraphs on a page or a page template: titles, composer, headers, page numbers, free blocks",
+   "created_by": "Engrave mode, Frames tool › Insert Text Frame; double-click a text frame to type",
+   "belongs_to": "the layout's page or page template",
+   "tag": "E strings `FramesPanel`; E bin `TextFrameCanvas`, `TextFrameChainDefinition`"
+  },
+  {
+   "section": "A1. Four kinds of text",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind": "Tokens",
+   "what_it_is": "Fields like `{@projectTitle@}`, `{@page@}`, `{@flowTitle@}`, `{@layoutName@}` inside text frames, filled from Project Info",
+   "created_by": "Text editor › Insert Token",
+   "belongs_to": "text frames",
+   "tag": "`../library-data/MASTER_PAGES_AND_TEXT_STYLES.md`; E strings \"Insert Token\", \"Flow Info\", \"Current Date\", \"Project Save Date\""
+  },
+  {
+   "section": "A2. Typing text (the text editor)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A2.1",
+   "rule": "⇧X opens an in-place rich-text editor at the selection or caret. Return starts a new line inside the text; Esc or clicking away commits it.",
+   "tag": "E keys; I (manual)"
+  },
+  {
+   "section": "A2. Typing text (the text editor)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A2.2",
+   "rule": "A floating controls popover sits over the editor: Paragraph Style, Character Style, Font Style, size in pt, Underline, Overline, Strikethrough, Subscript, Superscript, Justify (alignment).",
+   "tag": "E strings `TextEditControlsPopover`"
+  },
+  {
+   "section": "A2. Typing text (the text editor)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A2.3",
+   "rule": "Keys inside the editor: ⌘B bold, ⌘I italic, ⌘U underline, ⌘⇧. bigger, ⌘⇧, smaller, ⌥X converts a code point to or from Unicode",
+   "tag": "E keys (context `kTextEditor`)"
+  },
+  {
+   "section": "A2. Typing text (the text editor)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A2.4",
+   "rule": "Insert: Token, Music Text... (music symbols in text), Non-Breaking Space, Narrow Non-Breaking Space, Thin Space, Hair Space",
+   "tag": "E strings"
+  },
+  {
+   "section": "A2. Typing text (the text editor)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A2.5",
+   "rule": "Edit existing text: select it and Return or double-click; \"Edit Text\"",
+   "tag": "E strings; E bin `EventEdit.EditExistingOrEnterStepTimeInput`"
+  },
+  {
+   "section": "A2. Typing text (the text editor)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A2.6",
+   "rule": "Right-click inside the editor shows a text menu (one for text events, one for text frames)",
+   "tag": "E bin `kTextEditorTextEventContextMenu`, `kTextEditorTextFrameContextMenu`"
+  },
+  {
+   "section": "A2. Typing text (the text editor)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A2.7",
+   "rule": "Copying text puts it on the clipboard in a chosen format",
+   "tag": "E prefs `generalPreferences.textFormatForClipboard = 1`"
+  },
+  {
+   "section": "A2. Typing text (the text editor)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A2.8",
+   "rule": "Fonts missing on the machine are flagged and replaced",
+   "tag": "E bin `TextEventMissingFontVisitor`"
+  },
+  {
+   "section": "A3. Styling: paragraph styles and character styles",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A3.1",
+   "rule": "Paragraph styles (Library › Paragraph Styles...) set the whole text item: Name, Parent (styles inherit), Font, Style, Size (absolute pt or staff-relative: \"%1pt relative to 12pt text\"), Size in parts, Letter spacing, Word spacing, Stretch, Baseline shift, Text decorations (underline, overline, strikethrough, sub/superscript), Foreground and Background color, Alignment (Left, Center, Right, Justify; \"Inside Edge\"/\"Outside Edge\" for facing pages), First line indent, Indentation, Leading, Gap after paragraph, Border with thickness and padding (left/right/top/bottom), Placement (Above/Below), Staff-relative, Avoid collisions, \"Align with systemic barline if at start of system\". Buttons: New, New from Selection, Delete, Save as Default, Reset to Factory.",
+   "tag": "E strings `EditTextStylesDialog`"
+  },
+  {
+   "section": "A3. Styling: paragraph styles and character styles",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A3.2",
+   "rule": "Character styles (Library › Character Styles...) apply to a run of characters inside a text item, on top of its paragraph style",
+   "tag": "E strings \"Character Styles\", `TextEditControlsPopover` \"Character Style\"; E bin `CharacterStyleEntity`"
+  },
+  {
+   "section": "A3. Styling: paragraph styles and character styles",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A3.3",
+   "rule": "Font styles (Library › Font Styles...) are named fonts used by the engraving (e.g. \"Text Font\", \"Music Text Font\"); paragraph styles refer to them",
+   "tag": "E strings \"Font &Styles...\"; E bin `Engrave.EditFontStyles`"
+  },
+  {
+   "section": "A3. Styling: paragraph styles and character styles",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A3.4",
+   "rule": "\"Change Paragraph Style...\" applies another paragraph style to selected text items; Filter › \"Text Using Paragraph Style...\" selects by style",
+   "tag": "E strings"
+  },
+  {
+   "section": "A3. Styling: paragraph styles and character styles",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A3.5",
+   "rule": "Defaults: Default Text = Academico, staff-relative 12 pt, left",
+   "tag": "`../library-data/MASTER_PAGES_AND_TEXT_STYLES.md`"
+  },
+  {
+   "section": "A3. Styling: paragraph styles and character styles",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "A3.6",
+   "rule": "Styles live in the project's library and can be saved as defaults for new projects",
+   "tag": "E strings \"Save as Default\"; E bin `ScoreLibraryCollection<ParagraphStyleEntity…>`"
+  },
+  {
+   "section": "A4. Text item properties (Properties panel, group Text)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "label_property_id": "Above or Below (`kTextEventAboveOrBelow`)",
+   "meaning": "Placement relative to the staff",
+   "tag": "E bin"
+  },
+  {
+   "section": "A4. Text item properties (Properties panel, group Text)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "label_property_id": "Erase background (`kTextErasure`) with Left/Right/Top/Bottom padding",
+   "meaning": "White box behind the text",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "A4. Text item properties (Properties panel, group Text)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "label_property_id": "Border (`kTextBorder`), Border thickness, Border style (`kTextBorderStyle`)",
+   "meaning": "Box around the text",
+   "tag": "E bin"
+  },
+  {
+   "section": "A4. Text item properties (Properties panel, group Text)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "label_property_id": "Avoid collisions (`kTextAvoidCollisions`)",
+   "meaning": "Off lets text overlap other items",
+   "tag": "E bin"
+  },
+  {
+   "section": "A4. Text item properties (Properties panel, group Text)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "label_property_id": "Hide (`kTextHide`)",
+   "meaning": "Hidden but kept",
+   "tag": "E bin"
+  },
+  {
+   "section": "A4. Text item properties (Properties panel, group Text)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "label_property_id": "Align with system start (`kTextAlignWithSystemStart`)",
+   "meaning": "Snap to the systemic barline at a system start",
+   "tag": "E bin; E bin `TextEventSystemStartAligner`"
+  },
+  {
+   "section": "A4. Text item properties (Properties panel, group Text)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "label_property_id": "Per-staff X offset, Per-staff Y offset",
+   "meaning": "System text can be offset differently on each staff where it shows",
+   "tag": "E bin labels"
+  },
+  {
+   "section": "A4. Text item properties (Properties panel, group Text)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "label_property_id": "Offsets X/Y (Engrave)",
+   "meaning": "Graphical position",
+   "tag": "E bin; I"
+  },
+  {
+   "section": "A4. Text item properties (Properties panel, group Text)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "label_property_id": "Engraving defaults",
+   "meaning": "2.5 spaces from the staff, avoid collisions on, erasure padding 1/4 space, border 1/8 space, minimum padding 1/2 space",
+   "tag": "E opts `textOptions`"
+  },
+  {
+   "section": "A5. Moving text",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "mode": "Write",
+   "how": "⌥←/→ moves it to another rhythmic position (by the grid); ⌥N/⌥M to another staff; F flips above/below",
+   "tag": "E keys"
+  },
+  {
+   "section": "A5. Moving text",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "mode": "Engrave",
+   "how": "Drag or ⌥-arrows; changes offsets only; collisions with other items are avoided unless switched off (`TextEventCollisionAvoider`)",
+   "tag": "E keys; E bin"
+  },
+  {
+   "section": "A5. Moving text",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "mode": "Text frames",
+   "how": "Frames tool: drag, resize, lock to margins; properties: padding, show border, border thickness and colour, fill colour, vertical alignment, left/centre/right tab stops (`kTextFramePadding` … `kTextFrameRightTabStop`)",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "A5. Moving text",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "mode": "Text flows",
+   "how": "A frame's text can come from a named text flow shared by several frames: \"Create Text Flow and Use in Frame\", \"Set Text Flow Contents\", \"Set Text Frame Chain to Default Content\"",
+   "tag": "E strings; E bin `TextFrameContentSourceDefinition`"
+  },
+  {
+   "section": "A6. How text is stored",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "item": "Staff/system text",
+   "stored_as": "A `TextEvent` in the flow's event stream (system text in the global stream), content as rich text with a paragraph style ID; local properties per layout and frame chain",
+   "tag": "E bin `IO19TextEventDefinition`, `SetTextEventContentAction`; `../data-model/DATA_MODEL.md` §4.2–4.5"
+  },
+  {
+   "section": "A6. How text is stored",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "item": "Frame text",
+   "stored_as": "`TextFramePropertiesDefinition` + a content source (a text flow or a token string) on a page template or page override",
+   "tag": "E bin `IO29TextFramePropertiesDefinition`, `IO32TextFrameContentSourceDefinition`"
+  },
+  {
+   "section": "A6. How text is stored",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "item": "Styles",
+   "stored_as": "`ParagraphStyleEntity`, `CharacterStyleEntity`, font styles in the project library",
+   "tag": "E bin"
+  },
+  {
+   "section": "B1. Entering",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B1.1",
+   "rule": "⇧Q opens the chord-symbol popover at the selection or caret (`NoteInput.StartChordSymbolInput`). Type a chord, then move on; the popover stays open for the next one.",
+   "tag": "E keys; E strings \"Advance Chord Symbol Input\", \"Continue Chord Symbol Input\""
+  },
+  {
+   "section": "B1. Entering",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B1.2",
+   "rule": "Moves inside the popover (exact labels): Next Beat / Previous Beat, Next Bar / Previous Bar, Next Note / Previous Note, Next Grid Position / Previous Grid Position, Next Note or Grid Position / Previous…, Next Chord Symbol / Previous Chord Symbol, Row Above / Row Below, End Chord Symbol Input.",
+   "tag": "E bin enum (`kNextBeat` … `kEndInput`) and labels"
+  },
+  {
+   "section": "B1. Entering",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B1.3",
+   "rule": "Keys for B1.2: Space advances to the next beat or note, Tab to the next bar, ⇧ reverses; Return ends",
+   "tag": "I (manual); the bindings are inside the popover, not in `keycommands_en.json`"
+  },
+  {
+   "section": "B1. Entering",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B1.4",
+   "rule": "Play a chord on a MIDI keyboard while the popover is open; it is recognised and entered. After a MIDI chord the popover advances to the next beat by default, or stays open (\"Keep popover open\"). A chord is collected for 100 ms.",
+   "tag": "E opts D6 `chordInputOptions.allowChordsToBeInputViaMIDI = true`, `chordSymbolMIDIInputNavigationBehaviour = kNextBeat`; E strings `MIDIInputOptionsWidget`; E prefs `chordSymbolInputDeadTimeMs = 100`"
+  },
+  {
+   "section": "B1. Entering",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B1.5",
+   "rule": "MIDI chords also give modal chords",
+   "tag": "E opts D6 `allowModalChordsToBeInputViaMIDI = true`"
+  },
+  {
+   "section": "B1. Entering",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B1.6",
+   "rule": "Input locality: a chord symbol can be entered for one player only or for all (global); ⌥Return inverts",
+   "tag": "E bin `NoteInput.SetPopOverItemInputLocality.ChordSymbolEntryInputLocality`, `PopoverEntryInvertInputLocality`; I (key)"
+  },
+  {
+   "section": "B1. Entering",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B1.7",
+   "rule": "Chord symbol regions (slash regions where the player improvises)",
+   "tag": "E strings \"Create Chord Symbol Region\"; Filter \"Chord Symbol Regions\""
+  },
+  {
+   "section": "B1. Entering",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B1.8",
+   "rule": "Generate chord symbols from selected notes (dialog: Always / Every bar / Never, advanced options) and generate notes from chord symbols",
+   "tag": "E strings `GenerateChordSymbolsFromNotesDialogForm`, \"Generate Notes from Chord Symbols in Selection...\"; \"Paste Chord Symbols as Notes\""
+  },
+  {
+   "section": "B2. Typing grammar",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B2.1",
+   "rule": "Root: a letter A–G, then `b`/`#` (also `bb`, `x`). Lower case is accepted.",
+   "tag": "I (manual)"
+  },
+  {
+   "section": "B2. Typing grammar",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B2.2",
+   "rule": "Quality: nothing = major; `m`, `min`, `-` minor; `maj`, `ma`, `M`, `^`, `t` major seventh; `dim`, `o` diminished; `halfdim`, `ø`, `m7b5` half-diminished; `aug`, `+` augmented; `sus`, `sus2`, `sus4`.",
+   "tag": "`halfdim` E bin (parser string); rest I (manual)"
+  },
+  {
+   "section": "B2. Typing grammar",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B2.3",
+   "rule": "Extensions and alterations: `7 9 11 13`, `6/9`, `b9 #9 #11 b13 b5 #5`, `add9`, `add2`, `omit3`, `no3`, `nothird`, `alt`",
+   "tag": "`nothird`, `11maj7`, `13maj7` E bin; rest I (manual)"
+  },
+  {
+   "section": "B2. Typing grammar",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B2.4",
+   "rule": "Altered bass: `/E` after the chord, e.g. `C/E`",
+   "tag": "I (manual); E bin constituent names `alteredbassonly…`"
+  },
+  {
+   "section": "B2. Typing grammar",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B2.5",
+   "rule": "Polychord: two chords with a separator (`C|D`)",
+   "tag": "I (manual); E bin `chordconstituent.polychordprimary/secondary`"
+  },
+  {
+   "section": "B2. Typing grammar",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B2.6",
+   "rule": "No chord: `nc`, `nochord`, `no chord` → N.C.",
+   "tag": "`nochord`, `no chord` E bin"
+  },
+  {
+   "section": "B2. Typing grammar",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B2.7",
+   "rule": "Modal chord symbols: root + mode name (`ionian`, `dorian`, `phrygian`, `lydian`, `mixolydian`, `aeolian`, `locrian`, `melodic minor`, `harmonic minor`, `whole tone`, `diminished half whole`, `diminished whole half`, `octatonic …`)",
+   "tag": "E bin (mode-name strings and `kModal`)"
+  },
+  {
+   "section": "B2. Typing grammar",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B2.8",
+   "rule": "Root only and pedal (\"bass only\") chord symbols",
+   "tag": "E bin `kRootOnly`, `kPedalOnly`; E strings \"Root-only chord symbols\", \"Pedal chord symbol appearance\""
+  },
+  {
+   "section": "B2. Typing grammar",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B2.9",
+   "rule": "The typed spelling is kept as typed; \"Reset Enharmonic Spelling for Chord Symbol\" returns it to Dorico's choice",
+   "tag": "E strings"
+  },
+  {
+   "section": "B2. Typing grammar",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B2.10",
+   "rule": "Confirm dialog when a chord would be rootless",
+   "tag": "E bin `kConfirmRootlessChordSymbolMessageBox`"
+  },
+  {
+   "section": "B3. Appearance",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B3.1",
+   "rule": "One project-wide appearance from Engraving Options › Chord Symbols, set by a preset (Standard, Jazz Standards, Brandt-Roemer, Boston, New York, Indiana) and pages: Root (B/H naming, Solfège, Nashville, accidentals), Quality (how major, minor, diminished, half-diminished, augmented, sus look: e.g. \"Lower case m\", \"Minus\", \"Triangle\", \"Circle\", \"Slashed circle\"), Intervals, Alterations (stacked, parentheses), Altered Bass Notes (linear, stacked, diagonal), Polychords, Modal, Design (gaps, superscript offset 5/8 space, scale 65 %), Position, Transposition, Capo, Extender lines.",
+   "tag": "E strings `ChordSymbols*Options`; E bin preset names; E opts `chordSymbolEngravingOptions`"
+  },
+  {
+   "section": "B3. Appearance",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B3.2",
+   "rule": "A single chord symbol's look can be overridden: Engrave › Chord Symbol Appearance... opens an editor where each component (root, quality, interval, alteration, bass) has X offset, Y offset, Scale, Italicized, Parenthesized; components can be added; Reset Scale/X/Y. Saved as a project default for that chord (\"Edit Default Chord Symbol Appearances...\"). When edited, engraving-option changes no longer affect it.",
+   "tag": "E strings `EditChordSymbolAppearanceWidget`, `ChordSymbolsEditDefaultsOptions`"
+  },
+  {
+   "section": "B3. Appearance",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B3.3",
+   "rule": "Kerning pairs between components",
+   "tag": "E strings \"Chord Symbol Kerning Pairs...\"; `Resources/chordSymbolComponentKerningPairs.xml`"
+  },
+  {
+   "section": "B3. Appearance",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B3.4",
+   "rule": "Font: chord symbols are built from music-font components (`comp.chordsymbol.*`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "B4. Position",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B4.1",
+   "rule": "Chord symbols show above the staves of players marked in Setup mode, or \"Above top staff of system\" (layout option, default off)",
+   "tag": "E strings `ChordSymbolsAndDiagramsOptions`; E opts `showChordSymbolsAboveTopStaffOfSystem = false`"
+  },
+  {
+   "section": "B4. Position",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B4.2",
+   "rule": "On a grand staff (piano): \"Between staves\" or \"Above top staff\" (default above)",
+   "tag": "E strings; E opts `positionChordSymbolsBetweenStavesOfGrandStaveInstruments = false`"
+  },
+  {
+   "section": "B4. Position",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B4.3",
+   "rule": "Vertical: Above staff or Below staff; distance above items sticking out of the staff; ideal 1.5 spaces above; \"Align chord symbols across width of system\"; \"Avoid collisions\"",
+   "tag": "E strings `ChordSymbolsPositionOptions`; E opts `idealDistanceAboveStaff = 3/2`"
+  },
+  {
+   "section": "B4. Position",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B4.4",
+   "rule": "Horizontal: Left, Center or Right relative to the note, chord or rest; offset when left-aligned",
+   "tag": "E strings"
+  },
+  {
+   "section": "B4. Position",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B4.5",
+   "rule": "Per chord (properties): placement, horizontal alignment, erase background with padding, parentheses (style, scale, offsets), hidden, hide root and definition, exclude from chords-used frame, avoid collisions, extender line style/reverse/end X/Y",
+   "tag": "E bin `kChordSymbol*` (list in `ENGINE_FROM_BINARY.md` §5)"
+  },
+  {
+   "section": "B4. Position",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B4.6",
+   "rule": "Engrave mode: drag the chord symbol; its extender line has handles",
+   "tag": "E bin `ChordSymbolDragScoreViewLiveOverlay`; E strings \"Chord symbol extender line drag handles\""
+  },
+  {
+   "section": "B4. Position",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B4.7",
+   "rule": "Collisions: chord symbols in a system are aligned and pushed clear by one pass",
+   "tag": "E bin `ChordSymbolAlignerAndCollisionAvoider`"
+  },
+  {
+   "section": "B5. Visibility, transposition, capo",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B5.1",
+   "rule": "Visibility per chord or region: Show in Full Score and Parts / Full Score Only / Parts Only; Show for All Instruments / for Rhythm Section Instruments / in Chord Symbol and Slash Regions; Hide for All Instruments",
+   "tag": "E strings"
+  },
+  {
+   "section": "B5. Visibility, transposition, capo",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B5.2",
+   "rule": "Chord symbols transpose with the layout: a transposing part shows them at written pitch. Spelling after transposition: Allow all roots (default) / disallow double accidentals / disallow double and uncommon accidentals; interval between root and altered bass kept simple",
+   "tag": "E strings `ChordSymbolsTranspositionOptions`; E opts `transposedChordSpellingPreference = kAllowAllRoots`"
+  },
+  {
+   "section": "B5. Visibility, transposition, capo",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B5.3",
+   "rule": "Capo: a second chord symbol for a capo, shown above or below the main one, or alone; transposition per player",
+   "tag": "E strings \"Transposition for Capo Chord Symbols...\", \"Show Capo Chord Symbol Above Main\""
+  },
+  {
+   "section": "B5. Visibility, transposition, capo",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B5.4",
+   "rule": "Chord diagrams can show with or instead of the symbol; Alt+Q cycles the diagram variant, ⇧⌥Q shows all variants",
+   "tag": "E keys `EventEdit.ShowNextChordDiagramVariant`, `ShowAllChordDiagramVariantsForPlayer`; E strings"
+  },
+  {
+   "section": "B5. Visibility, transposition, capo",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "col": "B5.5",
+   "rule": "Several lines of chord symbols (up to five)",
+   "tag": "E strings \"First line of chord symbols\" … \"Fifth line of chord symbols\", \"Set Chord Symbol Line Number\""
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "Omissions",
+   "default": "ignore in extended chords",
+   "tag": "E opts D6 `omissionsConsiderationInputPreference = kIgnoreInExtendedChords`"
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "Inversions",
+   "default": "consider played inversion",
+   "tag": "E opts D6 `ignoreInversions = false`"
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "sus2 vs add2",
+   "default": "prefer simple",
+   "tag": "E opts D6"
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "add9 / add11",
+   "default": "prefer compound",
+   "tag": "E opts D6"
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "Omission vs addition",
+   "default": "prefer omissions",
+   "tag": "E opts D6"
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "Ninths",
+   "default": "prefer suspensions",
+   "tag": "E opts D6"
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "Augmented with seventh",
+   "default": "prefer augmented quality",
+   "tag": "E opts D6"
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "Diminished major seventh",
+   "default": "prefer m(maj7)b5",
+   "tag": "E opts D6"
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "Root spelling",
+   "default": "allow all roots",
+   "tag": "E opts D6"
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "Clean interval root ↔ altered bass",
+   "default": "on",
+   "tag": "E opts D6"
+  },
+  {
+   "section": "B6. Recognition rules for MIDI input (defaults)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "option": "Polychords",
+   "default": "ignore inversions in polychords",
+   "tag": "E opts D6"
+  }
+ ],
+ "noteInput": [
+  {
+   "section": "1. The caret",
+   "file": "NOTE_INPUT.md",
+   "col": "N1.1",
+   "rule": "Note input shows a caret: an orange vertical line on the staff at the input position, with a small mark for the voice and for the active input modes.",
+   "tag": "E prefs `caretColour = #ff8000`; E bin `CaretDrawTreeDecoratorService`, `CaretRulerTreeDecoratorService`"
+  },
+  {
+   "section": "1. The caret",
+   "file": "NOTE_INPUT.md",
+   "col": "N1.2",
+   "rule": "Start: select a note, rest or other item and press ⇧N or Return; I or Ins also toggles input. Double-click an empty bar also starts it (I). Esc stops.",
+   "tag": "E keys `NoteInput.Enter` ⇧N, `EventEdit.EditExistingOrEnterStepTimeInput` Return, `NoteInput.Mode` I/Ins, `NoteInput.Exit` Esc; E strings tip \"select the note or rest where you want to start, and type Shift+N or Return\""
+  },
+  {
+   "section": "1. The caret",
+   "file": "NOTE_INPUT.md",
+   "col": "N1.3",
+   "rule": "The caret moves by the rhythmic grid: → and ← step one grid unit; Space advances by the selected note duration (leaving a gap that becomes a rest); ⌘←/⌘→ move by a bar.",
+   "tag": "E keys; E tut \"To advance the caret by the note duration … hit Space\"; \"by the current rhythmic grid resolution, hit the right arrow key\""
+  },
+  {
+   "section": "1. The caret",
+   "file": "NOTE_INPUT.md",
+   "col": "N1.4",
+   "rule": "The grid is shown as a ruler above the staff during input, resolution ⌥[ / ⌥] or the pop-up at the bottom left; default ½ crotchet (eighth note).",
+   "tag": "E opts D6 `caretGridVisible = true`, `caretGridResolution = 1/2`; E keys"
+  },
+  {
+   "section": "1. The caret",
+   "file": "NOTE_INPUT.md",
+   "col": "N1.5",
+   "rule": "↑/↓ move the caret to the staff above/below; ⌘↑/⌘↓ to the top/bottom staff",
+   "tag": "E keys `NoteInput.MoveUp/Down`, `MoveUpTop/MoveDownBottom`"
+  },
+  {
+   "section": "1. The caret",
+   "file": "NOTE_INPUT.md",
+   "col": "N1.6",
+   "rule": "⇧↑/⇧↓ extend the caret over several staves: anything typed goes onto every staff it covers; MIDI chords are spread across the staves (\"as if using the Explode feature\") or copied to each.",
+   "tag": "E keys `NoteInput.ExtendUp/Down`; E strings `MIDIInputOptionsWidget`; E opts D6 `multiCaretOptions.distributeChords = true`"
+  },
+  {
+   "section": "1. The caret",
+   "file": "NOTE_INPUT.md",
+   "col": "N1.7",
+   "rule": "\"The caret is not only for notes\": with the caret shown, any popover or panel item is added at the caret, even inside a tied note.",
+   "tag": "E tut"
+  },
+  {
+   "section": "1. The caret",
+   "file": "NOTE_INPUT.md",
+   "col": "N1.8",
+   "rule": "The caret's allowed positions come from the spacing of the music around it (it snaps to existing note positions and grid positions)",
+   "tag": "E bin `CaretFindAllowedPositionsQuery`, `CaretFindNearestBarPositionsQuery`, `CaretPositioningSpacingVisitor`; I"
+  },
+  {
+   "section": "1. The caret",
+   "file": "NOTE_INPUT.md",
+   "col": "N1.9",
+   "rule": "⇧⌥I locks the caret's position so input does not advance (\"Set Edit Stop Position\" related)",
+   "tag": "E keys `NoteInput.EditLockPosition`; I (meaning from name)"
+  },
+  {
+   "section": "2. Duration, pitch, accidental, articulation",
+   "file": "NOTE_INPUT.md",
+   "col": "N2.1",
+   "rule": "Durations",
+   "keys": "1 128th, 2 64th, 3 32nd, 4 16th, 5 8th, 6 quarter, 7 half, 8 whole, 9 breve",
+   "tag": "E keys `NoteInput.NoteValue?LogDuration=…`"
+  },
+  {
+   "section": "2. Duration, pitch, accidental, articulation",
+   "file": "NOTE_INPUT.md",
+   "col": "N2.2",
+   "rule": "Dots",
+   "keys": ". toggles; ⌥. cycles 1–4 dots",
+   "tag": "E keys"
+  },
+  {
+   "section": "2. Duration, pitch, accidental, articulation",
+   "file": "NOTE_INPUT.md",
+   "col": "N2.3",
+   "rule": "Pitch",
+   "keys": "A–G: the nearest octave to the previous note. ⇧⌥+letter forces up, ⌃+letter forces down. Y sends `Pitch=X`",
+   "tag": "E keys `NoteInput.Pitch?Pitch=…&Up/Down`; Y = `Pitch=X` (I: a placeholder or unpitched note; the bundle does not say)"
+  },
+  {
+   "section": "2. Duration, pitch, accidental, articulation",
+   "file": "NOTE_INPUT.md",
+   "col": "N2.4",
+   "rule": "Accidentals",
+   "keys": "0 natural, - flat, = sharp; set before the pitch by default, or after (preference)",
+   "tag": "E keys; E strings \"Specify accidental, rhythm dot and articulations: Before/After inputting note\""
+  },
+  {
+   "section": "2. Duration, pitch, accidental, articulation",
+   "file": "NOTE_INPUT.md",
+   "col": "N2.5",
+   "rule": "Articulations",
+   "keys": "[ ] ' { } \\ | \" (accent, staccato, marcato, stress, staccatissimo, tenuto, staccato-tenuto, unstress)",
+   "tag": "E keys"
+  },
+  {
+   "section": "2. Duration, pitch, accidental, articulation",
+   "file": "NOTE_INPUT.md",
+   "col": "N2.6",
+   "rule": "Pitch before duration",
+   "keys": "K toggles; then a letter shows a pitch that waits for a duration key",
+   "tag": "E keys `NoteInput.PitchBeforeDurationToggle`; E strings \"By default, specify pitch: Before Duration / After Duration\""
+  },
+  {
+   "section": "2. Duration, pitch, accidental, articulation",
+   "file": "NOTE_INPUT.md",
+   "col": "N2.7",
+   "rule": "Written vs sounding pitch input",
+   "keys": "Default written",
+   "tag": "E opts D6 `noteInputPitchMode = kWrittenPitch`"
+  },
+  {
+   "section": "2. Duration, pitch, accidental, articulation",
+   "file": "NOTE_INPUT.md",
+   "col": "N2.8",
+   "rule": "MIDI spelling",
+   "keys": "Disallow B♯, E♯ and all doubles; notes may be respelt afterwards",
+   "tag": "E opts D6 `noteInputSpellingOptions`"
+  },
+  {
+   "section": "2. Duration, pitch, accidental, articulation",
+   "file": "NOTE_INPUT.md",
+   "col": "N2.9",
+   "rule": "After a note is entered, it stays selected; ⌥↑/↓ etc. edit it at once",
+   "keys": "E strings \"Alt\" tip; I"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.1",
+   "rule": "Chord mode: Q on, each letter adds to the chord at the caret; Q off",
+   "keys": "Q",
+   "tag": "E keys `NoteInput.StartEndChord`"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.2",
+   "rule": "Add a note to the current chord without chord mode: ⇧+letter (I, manual); add intervals via ⇧I popover",
+   "keys": "⇧I",
+   "tag": "E keys; I"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.3",
+   "rule": "Rests: , toggles rest mode; a letter then gives a rest",
+   "keys": ",",
+   "tag": "E keys `NoteInput.RestMode`"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.4",
+   "rule": "Rests are implicit: Dorico fills gaps, so a rest need not be typed",
+   "keys": "—",
+   "tag": "E tut"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.5",
+   "rule": "Ties: T after a note ties to the next note entered",
+   "keys": "T",
+   "tag": "E keys; E tut"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.6",
+   "rule": "Tuplets: ; opens the tuplet popover (`3:2`), notes then go in the tuplet until : ends it",
+   "keys": "; :",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.7",
+   "rule": "Grace notes: / toggles; ⌥/ slash",
+   "keys": "/ ⌥/",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.8",
+   "rule": "Force duration: O keeps the exact duration typed instead of Dorico's notation of it (no automatic split into ties)",
+   "keys": "O",
+   "tag": "E keys; E strings \"Force Note Durations\"; I (behaviour)"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.9",
+   "rule": "Lock duration: L keeps the duration fixed while letters only change pitch (re-input pitches)",
+   "keys": "L",
+   "tag": "E keys `NoteInput.Locked`"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.10",
+   "rule": "Scissors: U splits the note at the caret; ⌥U at every grid point",
+   "keys": "U ⌥U",
+   "tag": "E keys; E tut"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.11",
+   "rule": "Repeat: R repeats the selection or last item",
+   "keys": "R",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.12",
+   "rule": "Delete during input: Backspace deletes left, Delete deletes right",
+   "keys": "⌫ ⌦",
+   "tag": "E keys `NoteInput.DeleteLeft/Right`"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.13",
+   "rule": "Slurs: S starts a slur that grows with input, ⇧S stops",
+   "keys": "S ⇧S",
+   "tag": "E keys"
+  },
+  {
+   "section": "3. Chords, rests, ties, tuplets, grace notes",
+   "file": "NOTE_INPUT.md",
+   "col": "N3.14",
+   "rule": "Hairpins during input: < > start, ? stops; * stops a pedal line",
+   "tag": "E keys"
+  },
+  {
+   "section": "4. Insert mode and voices",
+   "file": "NOTE_INPUT.md",
+   "col": "N4.1",
+   "rule": "Insert mode (I toggles; ⌥I cycles scope): Voice (push later notes in this voice), Player, Global (all staves), Global Adjustment of Current Bar (bar length changes and shows a time signature)",
+   "tag": "E keys `NoteInput.Mode`, `InsertScopeCycle`; E strings Notes toolbox; E opts D6 `insertInputOptions.insertWithinCurrentBarBehaviour = kChangeAndShowTimeSignature`"
+  },
+  {
+   "section": "4. Insert mode and voices",
+   "file": "NOTE_INPUT.md",
+   "col": "N4.2",
+   "rule": "Without insert, typing overwrites what is at the caret",
+   "tag": "I (Dorico's default)"
+  },
+  {
+   "section": "4. Insert mode and voices",
+   "file": "NOTE_INPUT.md",
+   "col": "N4.3",
+   "rule": "Voices: V next voice, ⇧V new voice (up-stem, then down-stem …), ⇧⌥V new slash voice. The caret shows the voice number.",
+   "tag": "E keys"
+  },
+  {
+   "section": "4. Insert mode and voices",
+   "file": "NOTE_INPUT.md",
+   "col": "N4.4",
+   "rule": "Voice colours in the score (View › Note and Rest Colors)",
+   "tag": "E strings; E bin `VoicesColoursPreferencesWidget`"
+  },
+  {
+   "section": "5. Mouse input",
+   "file": "NOTE_INPUT.md",
+   "col": "N5.1",
+   "rule": "Mouse input is on by default: with a duration chosen, a shadow note follows the pointer and a click adds the note",
+   "tag": "E prefs `writePreferences.mouseInputEnabled = true`; E strings \"By default, enable note input using the mouse\"; E strings \"Raise/Lower Shadow Notehead by Step/Octave\", \"Add Note At Shadow Notehead Pitch\""
+  },
+  {
+   "section": "5. Mouse input",
+   "file": "NOTE_INPUT.md",
+   "col": "N5.2",
+   "rule": "\"Live\" mouse editing of existing notes",
+   "tag": "E prefs `liveNoteEditingEnabled = true`; E strings \"Toggle Mouse Note Editing\""
+  },
+  {
+   "section": "5. Mouse input",
+   "file": "NOTE_INPUT.md",
+   "col": "N5.3",
+   "rule": "The Select tool in the Notes toolbox turns mouse input off",
+   "tag": "E strings \"Select\", `NoteInput.MouseInputDisable`"
+  },
+  {
+   "section": "6. MIDI and the on-screen keyboard",
+   "file": "NOTE_INPUT.md",
+   "col": "N6.1",
+   "rule": "Play notes on MIDI: a chord is collected within 100 ms",
+   "tag": "E prefs `playbackPreferences.stepTimeChordDeadTimeMs = 100`"
+  },
+  {
+   "section": "6. MIDI and the on-screen keyboard",
+   "file": "NOTE_INPUT.md",
+   "col": "N6.2",
+   "rule": "Notes sound while entering and selecting",
+   "tag": "E prefs `auditionNotesWhileEditing = true`; E strings \"Play notes during note input and selection\""
+  },
+  {
+   "section": "6. MIDI and the on-screen keyboard",
+   "file": "NOTE_INPUT.md",
+   "col": "N6.3",
+   "rule": "The lower zone has a Keyboard, Fretboard and Drum Pads panel for clicking pitches",
+   "tag": "E bin QML `LowerPanelKeyboard`, `LowerPanelGuitar`, `LowerPanelDrumPads`"
+  },
+  {
+   "section": "6. MIDI and the on-screen keyboard",
+   "file": "NOTE_INPUT.md",
+   "col": "N6.4",
+   "rule": "MIDI thru and MIDI input toggles",
+   "tag": "E strings \"Toggle MIDI Input\", \"Toggle MIDI Thru\""
+  },
+  {
+   "section": "6. MIDI and the on-screen keyboard",
+   "file": "NOTE_INPUT.md",
+   "col": "N6.5",
+   "rule": "Real-time recording exists in Play mode; not covered here",
+   "tag": "`../midi-and-staff/MIDI_SETTINGS.md`"
+  },
+  {
+   "section": "7. Commands on entered music (Write menu)",
+   "file": "NOTE_INPUT.md",
+   "command": "Transpose... (dialog; or ⇧I popover)",
+   "tag": "E strings"
+  },
+  {
+   "section": "7. Commands on entered music (Write menu)",
+   "file": "NOTE_INPUT.md",
+   "command": "Add Notes Above or Below...",
+   "tag": "E strings"
+  },
+  {
+   "section": "7. Commands on entered music (Write menu)",
+   "file": "NOTE_INPUT.md",
+   "command": "Explode / Reduce (Paste Special)",
+   "tag": "E bin `Edit.PasteExplode`, `PasteReduce`; E opts D6 `explodeOptions`, `reduceOptions`"
+  },
+  {
+   "section": "7. Commands on entered music (Write menu)",
+   "file": "NOTE_INPUT.md",
+   "command": "Transform: Invert Pitches, Reverse (retrograde) Pitches/Rhythms, Rotate, Map Pitches, Map Scale, Repeat Pitches",
+   "tag": "E strings; E opts D6 `musicalManipulationOptions`"
+  },
+  {
+   "section": "7. Commands on entered music (Write menu)",
+   "file": "NOTE_INPUT.md",
+   "command": "Requantize...",
+   "tag": "E strings"
+  },
+  {
+   "section": "7. Commands on entered music (Write menu)",
+   "file": "NOTE_INPUT.md",
+   "command": "Respell Notes Automatically...",
+   "tag": "E strings"
+  },
+  {
+   "section": "7. Commands on entered music (Write menu)",
+   "file": "NOTE_INPUT.md",
+   "command": "Split by Rhythmic Grid Resolution / by Note Duration",
+   "tag": "E strings"
+  },
+  {
+   "section": "7. Commands on entered music (Write menu)",
+   "file": "NOTE_INPUT.md",
+   "command": "Generate Notes from Chord Symbols",
+   "tag": "E strings"
+  }
+ ],
+ "layout": [
+  {
+   "section": "1. The Engrave toolbox",
+   "file": "LAYOUT_ON_SCORE.md",
+   "tool": "Graphic Editing",
+   "command": "`Edit.SetGraphicalEditMode` (\"Edit Graphically\")",
+   "edits": "Positions and shapes of items (offsets, handles)",
+   "tag": "E strings `EngraveToolbox`; E bin"
+  },
+  {
+   "section": "1. The Engrave toolbox",
+   "file": "LAYOUT_ON_SCORE.md",
+   "tool": "Frames",
+   "command": "`Edit.SetFramesEditMode` (\"Edit Frames\")",
+   "edits": "Frames on pages",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. The Engrave toolbox",
+   "file": "LAYOUT_ON_SCORE.md",
+   "tool": "Staff Spacing",
+   "command": "`Edit.SetStaffSpacingEditMode` (\"Edit Staff Spacing\")",
+   "edits": "Vertical gaps between staves and systems",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. The Engrave toolbox",
+   "file": "LAYOUT_ON_SCORE.md",
+   "tool": "Note Spacing",
+   "command": "`Edit.SetNoteSpacingEditMode` (\"Edit Note Spacing\")",
+   "edits": "Horizontal space of rhythmic columns",
+   "tag": "E strings"
+  },
+  {
+   "section": "1. The Engrave toolbox",
+   "file": "LAYOUT_ON_SCORE.md",
+   "tool": "Graphic Slices",
+   "command": "`Edit.SetGraphicSlicesEditMode`",
+   "edits": "Rectangles exported as images",
+   "tag": "E strings"
+  },
+  {
+   "section": "Format",
+   "file": "LAYOUT_ON_SCORE.md",
+   "buttons_exact_labels": "Make Into System, Make Into Frame, Lock System, Lock Frame, Create System Break, Create Frame Break, Format Systems, Format Music Frames, Reset Layout",
+   "tag": "E strings `GraphicEditingPanelForm.ui`"
+  },
+  {
+   "section": "Bracketing",
+   "file": "LAYOUT_ON_SCORE.md",
+   "buttons_exact_labels": "Insert Brace, Insert Bracket, Insert Sub-bracket, Insert Sub-sub-bracket, Change Barline Joins",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.1",
+   "rule": "Casting off (how many bars per system, systems per frame) is automatic by default. Layout Options › Casting Off can fix the number of bars per system (default 4, off) and systems per frame (default 10, off, scaled by frame height), and allow splitting open bars (off).",
+   "tag": "E opts `castingOffOptions`"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.2",
+   "rule": "Two casters exist: a page caster and a simple one (galley view)",
+   "tag": "E bin `PageCastingOffService`, `SimpleCastingOffService`"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.3",
+   "rule": "System break: ⇧S in Engrave mode; frame break: ⇧F",
+   "tag": "E keys `Edit.CreateSystemBreak`, `Edit.CreateFrameBreak` (Engrave context)"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.4",
+   "rule": "Move bars: . moves the selected bars to the next system, , to the previous system",
+   "tag": "E keys `Page.MoveBarsToNextSystem`, `MoveBarsToPreviousSystem`"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.5",
+   "rule": "Make Into System: the selected bars become exactly one system (breaks before and after, and the system is locked). Make Into Frame: the same for a frame.",
+   "tag": "E strings; I (from Dorico's published manual)"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.6",
+   "rule": "Lock System / Lock Frame / Lock Layout: no reflow of the locked part when music changes",
+   "tag": "E bin `Page.LockSystem`, `LockFrame`, `LockLayout`"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.7",
+   "rule": "Break properties: \"Wait for next system break\", \"Wait for next frame break\" (a break that only applies after the next one), \"Break type\", and a break can change the space size of the following music (\"Space size\", `kGlobalSpaceSizeChange`)",
+   "tag": "E bin labels and `kBreakType`, `kWaitForFrameBreak`, `kWaitForSystemBreak`"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.8",
+   "rule": "Breaks belong to one layout (`kBreakLayoutID`)",
+   "tag": "E bin"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.9",
+   "rule": "Breaks show as signposts; View › Signposts can hide them",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.10",
+   "rule": "Reset: Reset Layout; Remove All Breaks; Reset Selected Systems / Frames",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. Casting off and breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L3.11",
+   "rule": "Propagate Part Formatting copies breaks and spacing from one part to others",
+   "tag": "E strings \"Propagate Part Formatting...\""
+  },
+  {
+   "section": "4. Staff spacing (vertical)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L4.1",
+   "rule": "Defaults (spaces): staff to staff 6; staff group gaps 8; braced staff to braced staff (piano RH–LH) 6; ossia 4; between systems 10; minimum inter-staff 4; minimum inter-system 8; minimum gap between content on adjacent staves 1, systems 2",
+   "tag": "E opts `verticalStaveGapOptions`"
+  },
+  {
+   "section": "4. Staff spacing (vertical)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L4.2",
+   "rule": "Vertical justification: staves are spread to fill a frame once it is 60 % full, gaps inside a system once 80 %; a frame with one system ignores the second threshold",
+   "tag": "E opts `verticalJustificationOptions`"
+  },
+  {
+   "section": "4. Staff spacing (vertical)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L4.3",
+   "rule": "Staff Spacing tool: drag a handle on a staff or system to change the gap. Two calculators: Concertina (staves below move with it) and Independent (only this staff). Adjustments are stored per layout, frame and system.",
+   "tag": "E bin `ConcertinaVerticalSpacingAdjustmentsCalculator`, `IndependentVerticalSpacingAdjustmentsCalculator`, `VerticalSpacingAdjustmentsDefinition`, `VerticalSpacingAdjustmentsLocationDefinition`"
+  },
+  {
+   "section": "4. Staff spacing (vertical)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L4.4",
+   "rule": "Copy Staff Spacing... (from page → page range); Reset Staff Spacing; Clear layout vertical adjustments",
+   "tag": "E strings"
+  },
+  {
+   "section": "4. Staff spacing (vertical)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L4.5",
+   "rule": "Staff size: \"Custom Staff Size...\", Edit › Staff Size (100 %, 75 %, 60 % for a player); space size per layout; a break can change it from a point on",
+   "tag": "E strings; E bin `Edit.ScalePlayerTo75Percent`, `kGlobalSpaceSizeChange`"
+  },
+  {
+   "section": "4. Staff spacing (vertical)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L4.6",
+   "rule": "Hide empty staves; Manual Staff Visibility... per system",
+   "tag": "E strings `ManualStaffVisibilityDialog`"
+  },
+  {
+   "section": "4. Staff spacing (vertical)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L4.7",
+   "rule": "Default staff size 1.75 mm per space (4.96 pt)",
+   "tag": "`../README.md` Units"
+  },
+  {
+   "section": "5. Frames",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L5.1",
+   "rule": "Three frame kinds: music frame (systems flow through a chain of music frames, page to page), text frame (paragraphs or tokens), graphics frame (an image; double-click to choose the file)",
+   "tag": "E strings `FramesPanel`; E bin enum `FrameChainType` (5 values)"
+  },
+  {
+   "section": "5. Frames",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L5.2",
+   "rule": "Frames are drawn on page templates (master pages) in the Page Template editor, or on a page as an override",
+   "tag": "`../ui-flow/APP_FLOW.md` §4.2; `../data-model/DATA_MODEL.md` §5.1"
+  },
+  {
+   "section": "5. Frames",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L5.3",
+   "rule": "Constraints: Lock to Top/Bottom/Left/Right Margin",
+   "tag": "E strings"
+  },
+  {
+   "section": "5. Frames",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L5.4",
+   "rule": "A music frame has a frame chain (pick or create; \"Unlink\"), a frame order index in its chain, and filters by player and by flow (\"Filter by Player:\", \"Filter by Flow:\", All / Selected / Blank Staves)",
+   "tag": "E strings `FrameChainsPopoverMenu`, `FrameIndexPopoverMenu`, `PlayersPopoverMenu`, `FlowsPopoverMenu`"
+  },
+  {
+   "section": "5. Frames",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L5.5",
+   "rule": "Music frame padding: 40 pt top, 30 pt bottom by default",
+   "tag": "E opts `pageSizeAndMarginOptions.defaultMusicFrameTopPadding/BottomPadding`"
+  },
+  {
+   "section": "5. Frames",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L5.6",
+   "rule": "Editing frames on a page makes a page override (coloured triangle in the Pages panel); Remove Page Override(s)",
+   "tag": "E strings"
+  },
+  {
+   "section": "5. Frames",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L5.7",
+   "rule": "Copy Selected Frames to Selected Pages",
+   "tag": "E strings"
+  },
+  {
+   "section": "6. Note spacing (horizontal)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L6.1",
+   "rule": "Defaults: a crotchet gets 4 spaces; the shortest notes at least 1.6 (8/5) spaces; grace and cue notes 70 %; a custom ratio (√2 = 1.41421) is off; spacing makes room for lyrics",
+   "tag": "E opts `noteSpacingOptions`"
+  },
+  {
+   "section": "6. Note spacing (horizontal)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L6.2",
+   "rule": "Justification: the last system of a flow is justified only if it is more than 50 % full",
+   "tag": "E opts `noteSpacingJustificationOptions`"
+  },
+  {
+   "section": "6. Note spacing (horizontal)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L6.3",
+   "rule": "Note Spacing tool: every rhythmic column gets a handle; dragging writes a horizontal adjustment for that position (and staff) in the layout; ⌥-arrows nudge. Reset Note Spacing removes them.",
+   "tag": "E bin `DragSpacingMouseState`, `HorizontalSpacingAdjustmentDefinition`, `HorizontalSpacingAdjustmentPositionDefinition`, `SpacingAdjustmentForStaveDefinition`; E strings"
+  },
+  {
+   "section": "6. Note spacing (horizontal)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L6.4",
+   "rule": "A Note Spacing Change is an event that changes the spacing rules (crotchet size, floor, grace/cue scale, ratio, lyrics) from a point onward in one layout",
+   "tag": "E strings `NoteSpacingChangeDialog`; E bin `NoteSpacingChangeEvent`, `kNoteSpacingChangeLayoutID`"
+  },
+  {
+   "section": "6. Note spacing (horizontal)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L6.5",
+   "rule": "Optical adjustment for crossed beams is off in scores and on in parts",
+   "tag": "E opts `performOpticalAdjustmentForCrossedBeams`"
+  },
+  {
+   "section": "7. Page setup and views",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L7.1",
+   "rule": "A4 (594 × 841 pt), margins 42 pt, identical",
+   "tag": "E opts `pageSizeAndMarginOptions`"
+  },
+  {
+   "section": "7. Page setup and views",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L7.2",
+   "rule": "Views: Page (⌘⌥1), Galley (⌘⌥2, one long system with staff names in the margin), Fill/continuous (⌘⌥3)",
+   "tag": "E keys"
+  },
+  {
+   "section": "7. Page setup and views",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L7.3",
+   "rule": "W toggles between the score and the part of the selection",
+   "tag": "E keys `Window.ToggleScoreAndPartLayout`"
+  },
+  {
+   "section": "7. Page setup and views",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L7.4",
+   "rule": "Layout Options ⌘⇧L; Engraving Options ⌘⇧E; Notation Options ⌘⇧N",
+   "tag": "E keys"
+  },
+  {
+   "section": "7. Page setup and views",
+   "file": "LAYOUT_ON_SCORE.md",
+   "col": "L7.5",
+   "rule": "Zoom: Z/X or ⌘=/⌘-; whole page ⌘⌥0; default zoom 200 %",
+   "tag": "E keys; E prefs `viewPreferences.defaultZoomLevel = 200`"
+  }
+ ],
+ "contextMenusAndInspector": [
+  {
+   "section": "1. The score's right-click menu",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "C1.1",
+   "rule": "Right-click on the score opens a context menu built for the current selection by a model/controller pair. There are two menu IDs: a fixed score menu and a dynamic one.",
+   "tag": "E bin `ScoreContextMenuModel`, `ScoreContextMenuController`, `kScoreContextMenu`, `kScoreDynamicContextMenu`"
+  },
+  {
+   "section": "1. The score's right-click menu",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "C1.2",
+   "rule": "The menu is drawn in QML: a list of items (each dispatches a command ID) and pages for submenus; the Filter page has a Select / Deselect switch at its top.",
+   "tag": "E bin QML `ScoreContextMenuPage.qml`, `ScoreContextMenuFilterPage.qml` (`menuController.dispatchCommand`, `objectChosen`, `setFilterSelect`, `setFilterDeselect`)"
+  },
+  {
+   "section": "1. The score's right-click menu",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "C1.3",
+   "rule": "Geometry: 200 px wide, up to 400 px tall, 28 px items (desktop); 40 px items on a touch device",
+   "tag": "E bin theme constants `contextMenuWidth: 200`, `contextMenuItemHeight: 28/40`, `contextMenuMaximumHeight: 400`"
+  },
+  {
+   "section": "1. The score's right-click menu",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "C1.4",
+   "rule": "The items mirror the Edit and Write menus and are filtered to what applies to the selection; with nothing selected it offers the creation items (Notations)",
+   "tag": "I (submenu IDs are the Edit menu's; Dorico's manual says the context menu repeats the Edit menu)"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditNotationsSubmenu`",
+   "label": "Notations",
+   "contents_exact_labels_where_found": "every popover/panel creation command",
+   "tag": "E bin; E strings \"N&otations\""
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditFilterSubmenu`",
+   "label": "Filter",
+   "contents_exact_labels_where_found": "96 filters + Select Only / Deselect Only",
+   "tag": "E bin"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditStemSubmenu`",
+   "label": "Stem",
+   "contents_exact_labels_where_found": "Force Stem Up, Force Stem Down, Remove Forced Stem, Force/Custom/Reset Centered Beam",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditBeamingSubmenu`",
+   "label": "Beaming",
+   "contents_exact_labels_where_found": "Beam Together, Split Beam, Make Unbeamed, Split Secondary Beam, Reset Beaming",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditSetPartialBeamDirectionSubmenu`",
+   "label": "Set Partial Beam Direction",
+   "contents_exact_labels_where_found": "Left, Right",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditCreateFannedBeamSubmenu`",
+   "label": "Create Fanned Beam",
+   "contents_exact_labels_where_found": "Accelerando/Rallentando (Two/Three Lines)",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditStemletsSubmenu`",
+   "label": "Stemlets",
+   "contents_exact_labels_where_found": "Force / Suppress Stemlet Beam",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditOttavaLineSubmenu`",
+   "label": "Octave Line",
+   "contents_exact_labels_where_found": "Add Corner, Make Angled, Remove Corner/Angle",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditPedalLineNotchSubmenu`",
+   "label": "Pedal Lines",
+   "contents_exact_labels_where_found": "Add Retake, Add Change to 1/4 … 1, Remove Retake, Merge, Split",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditDynamicsSubmenu`",
+   "label": "Dynamics",
+   "contents_exact_labels_where_found": "Group Dynamics, Ungroup, Remove from Group, Align Dynamics, Link/Unlink",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditChordSymbolsAndDiagramsSubmenu`",
+   "label": "Chord Symbols and Diagrams",
+   "contents_exact_labels_where_found": "visibility, capo, diagram variants",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditChordSymbolLinesSubmenu`",
+   "label": "Line of chord symbols",
+   "contents_exact_labels_where_found": "First … Fifth line",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditCrossStaffSubmenu`",
+   "label": "Cross Staff",
+   "contents_exact_labels_where_found": "Cross to Staff Above/Below, Reset to Original Staff",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditBarNumbersSubmenu`",
+   "label": "Bar Numbers",
+   "contents_exact_labels_where_found": "Add Bar Number Change...",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditStaveSizeSubmenu`, `kEditStaveSubmenu`",
+   "label": "Staff Size, Staff",
+   "contents_exact_labels_where_found": "100/75/60 %, Custom; Add Staff Above/Below, Ossia, Remove",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditTextSubmenu`",
+   "label": "Text",
+   "contents_exact_labels_where_found": "Change Paragraph Style..., Change Text to System Text, Edit Font...",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditVoiceSubmenu`, `kEditChangeVoiceSubmenu`",
+   "label": "Voices, Change Voice",
+   "contents_exact_labels_where_found": "Swap Voice Order, Toggle Voice Direction, Swap Voice Contents, Change Voice to …",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditRhythmicSlashesSubmenu`",
+   "label": "Rhythmic slashes",
+   "contents_exact_labels_where_found": "Normal Notes, Slashes with Stems, Slashes without Stems",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditPasteIntoVoiceSubmenu`, `kEditPasteSpecialSubmenu`",
+   "label": "Paste Into Voice, Paste Special",
+   "contents_exact_labels_where_found": "Paste Articulations, Paste Chord Symbols as Notes, Explode, Reduce",
+   "tag": "E strings; E bin"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditLyricsSubmenu` (+ Lines, Translations, Placement)",
+   "label": "Lyrics",
+   "contents_exact_labels_where_found": "Edit Line of Lyrics..., Edit Single Lyric..., line numbers, above/below",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditClefSubmenu`",
+   "label": "Clef",
+   "contents_exact_labels_where_found": "After Grace Notes, After Barline, Reset Clef Position, Concert/Transposing layouts",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditNoteheadSubmenu`",
+   "label": "Notehead",
+   "contents_exact_labels_where_found": "sets by family, Reset to Default Notehead",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditSlursSubmenu`",
+   "label": "Slurs",
+   "contents_exact_labels_where_found": "direction, style",
+   "tag": "E bin; I (contents)"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditFingeringSubmenu`, `kEditFiguredBassSubmenu`, `kEditPlayingTechniquesSubmenu`, `kEditPercussionSubmenu`",
+   "label": "Fingering, Figured Bass, Playing Techniques, Percussion",
+   "contents_exact_labels_where_found": "Reset Fingering, Reset Figured Bass, Group/Ungroup…",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kEditGoToSubmenu`",
+   "label": "Go To",
+   "contents_exact_labels_where_found": "bar, page, flow, rehearsal mark, position",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kWriteRhythmicGridSubmenu`, `kWriteRespellSubmenu`, `kWriteDurationsSubmenu`, `kWriteTransformSubmenu`",
+   "label": "Rhythmic Grid, Respell, Edit Duration, Transform",
+   "contents_exact_labels_where_found": "grid values; respell up/down; double/halve, split; invert, retrograde, rotate, map",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kFramesSubmenu`, `kSystemsSubmenu` (Engrave)",
+   "label": "Frames, Systems",
+   "contents_exact_labels_where_found": "Make Into Frame/System, Lock, Reset Selected Frames/Systems",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.1 Submenus that can appear (exact IDs and labels)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "submenu_id": "`kVerticalSpacingAdjustmentsSubmenu`, `kHorizontalSpacingAdjustmentsSubmenu`, `kLyricLineUserOffsetsSubmenu` (Engrave)",
+   "label": "Staff spacing, note spacing, lyric offsets",
+   "contents_exact_labels_where_found": "Reset / Clear adjustments",
+   "tag": "E bin"
+  },
+  {
+   "section": "1.2 Items common to every selection",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "item": "Cut / Copy / Paste / Delete",
+   "command": "`Edit.Cut` ⌘X, `Copy` ⌘C, `Paste` ⌘V, `Delete` ⌫",
+   "tag": "E keys"
+  },
+  {
+   "section": "1.2 Items common to every selection",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "item": "Reset Position, Reset Appearance",
+   "command": "`Edit.ResetPosition`, `Edit.ResetAppearance`",
+   "tag": "E bin; E strings"
+  },
+  {
+   "section": "1.2 Items common to every selection",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "item": "Hide/Show Item",
+   "command": "`Edit.ToggleHideEvent`",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.2 Items common to every selection",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "item": "Set Color Override",
+   "command": "`Edit.SetColourOverride`",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.2 Items common to every selection",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "item": "Properties...",
+   "command": "opens the lower zone on Properties",
+   "tag": "E strings \"&Properties...\""
+  },
+  {
+   "section": "1.2 Items common to every selection",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "item": "Set Properties Locally / Globally",
+   "command": "`Edit.PropertiesSetLocal` / `SetGlobal` / `ToggleGlobalLocal`",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.2 Items common to every selection",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "item": "Propagate Properties",
+   "command": "`Edit.PropagateProperties`",
+   "tag": "E strings"
+  },
+  {
+   "section": "1.2 Items common to every selection",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "item": "Toggle Suppress Playback",
+   "command": "`Edit.ToggleSuppressPlayback`",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. The menu bar (score-editing parts)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "menu": "Edit",
+   "score_editing_items": "Undo/Redo/History, Cut/Copy/Paste, Paste Special, Delete, Delete Bars, Select (All, More, None, to start/end of system/flow), Filter, Find, Go To, Notations, Stem, Beaming, Voices, Notehead, Lyrics, Cross Staff, Staff Size, Hide/Show, Reset Position/Appearance",
+   "tag": "E strings (menu-label block in the binary)"
+  },
+  {
+   "section": "2. The menu bar (score-editing parts)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "menu": "Write",
+   "score_editing_items": "Note Input, Insert scope, Rhythmic Grid, Respell, Edit Duration, Transpose, Add Notes Above or Below, Transform, Generate chord symbols/notes, Panels, Popovers",
+   "tag": "E bin `kWrite*Submenu`"
+  },
+  {
+   "section": "2. The menu bar (score-editing parts)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "menu": "Engrave",
+   "score_editing_items": "Engraving Options, Fonts, Font/Paragraph/Character Styles, Notehead Sets, Music Symbols, Chord Diagrams/Symbols, Lines, Page Sizes, Copy Staff Spacing, Bracketing, Split Multi-bar Rest",
+   "tag": "E strings"
+  },
+  {
+   "section": "2. The menu bar (score-editing parts)",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "menu": "View",
+   "score_editing_items": "Page/Galley/Fill View, Zoom, Signposts, Note and Rest Colors, Show Handles, Attachment Lines, Crosshairs, Highlight cues/regions, show in grey (implicit rests, hidden noteheads, cues, condensed music), Rulers",
+   "tag": "E strings"
+  },
+  {
+   "section": "3. The Properties panel",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P3.1",
+   "rule": "Lives in the lower zone (⌥8 focuses it; ⌥Return opens it). It shows properties of the selected items, grouped. \"Click a property switch to activate it and set a property, and click it again to remove the property. For some kinds of items, more properties appear in Engrave mode than in Write mode.\"",
+   "tag": "E strings `PropertiesPanel`; E keys `UI.SetFocus?Value=kBottomPane` ⌥8, ⌥Return"
+  },
+  {
+   "section": "3. The Properties panel",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P3.2",
+   "rule": "Each row is a switch + control. Off = the property is not set and the engraving default applies; on = a value is stored on the item. So the panel shows defaults without storing them.",
+   "tag": "E strings (above)"
+  },
+  {
+   "section": "3. The Properties panel",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P3.3",
+   "rule": "Header controls: Set local properties: Locally / Globally; Show: All / Active / Local Only / Global Only; Search... box",
+   "tag": "E strings `LowerPanelPropertiesControls`"
+  },
+  {
+   "section": "3. The Properties panel",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P3.4",
+   "rule": "With several kinds of item selected, the panel by default shows nothing (or only shared properties) until one kind is selected",
+   "tag": "E prefs `generalPreferences.showPropertiesOnlyForSingleSelectedEventType = true`"
+  },
+  {
+   "section": "3. The Properties panel",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P3.5",
+   "rule": "Groups (the enum's order): Notes and Rests, Grace Notes, Beams, Articulations, Harmonics, Notehead Parentheses, Note Spacing, Fingering, Plucked Fingering, Jazz Articulations, Guitar Techniques, Guitar Pre-/Post-bends, String Indicators, Tuplet, Dynamics, Octave Lines, Slurs, Playing Techniques, Glissando Lines, Guitar Bends, Lyrics, Ornaments, Trills, Arpeggios, Arpeggio Playback, Pedal Lines, Pedal Line Notches, Condensation Labels, Vertical Lines, Horizontal Lines, Chord Symbol Duration Lines, Coordination Lines, Multi-rests, Instrument Changes, Percussion Legend, Divisi, Automation, Cutaway, Clefs, Time Signatures, Tempo Changes, Rehearsal Marks, Repeat Ending Lines, Repeat Markers, Chord Symbols, Pause, Figured Bass, Format, Frames, Miscellaneous; articulations split into force, stress and duration subgroups. A \"Common\" group holds properties every item has (colour, hidden, offsets).",
+   "tag": "E bin property-group enum (52 values, `kNotesAndRests` … `kMiscellanous`, then `kNumGroupTypes`); \"Common\" E strings; I (Common's contents)"
+  },
+  {
+   "section": "3. The Properties panel",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P3.6",
+   "rule": "Per-group properties: the labels and IDs are in `ENGINE_FROM_BINARY.md` §5 and `NOTE_ANATOMY_EDITING.md`",
+   "tag": "E bin"
+  },
+  {
+   "section": "3. The Properties panel",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P3.7",
+   "rule": "Units: distances in staff spaces (fractions); a \"Units\" preference chooses pt/mm/in/cm for page sizes",
+   "tag": "E bin labels \"Points (pt)\", \"Millimeters (mm)\", \"Inches (in)\", \"Centimeters (cm)\"; `../README.md` Units"
+  },
+  {
+   "section": "4. Local vs global properties",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P4.1",
+   "rule": "A property value carries a context: `layoutID` + `frameChainID`. `-1, -1` = global (every layout); a real pair = local to one layout and one chain of frames in it.",
+   "tag": "`../data-model/DATA_MODEL.md` §4.5 (decoded files); E bin `IO25PropertyContextDefinition`, `PropertyContextWrapper`, labels \"layoutID:\", \"frameChainID:\""
+  },
+  {
+   "section": "4. Local vs global properties",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P4.2",
+   "rule": "The panel's switch \"Set local properties: Locally / Globally\" chooses where a new value goes. Default: Locally (the preference \"set local properties globally\" is off).",
+   "tag": "E strings; E prefs `writePreferences.setLocalPropertiesGlobally = false`"
+  },
+  {
+   "section": "4. Local vs global properties",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P4.3",
+   "rule": "Not every property can be local. Graphical ones (offsets, handle positions, shapes set in Engrave mode) are local-capable; musical ones (pitch, duration, spelling…) are global.",
+   "tag": "E bin `LocalPropertyContextGatherer`, `LayoutAndFrameChainSpecificEventVisitor`, `IsLayoutAndFrameChainSpecificEventVisitor`; I (which ones, from the property kinds)"
+  },
+  {
+   "section": "4. Local vs global properties",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P4.4",
+   "rule": "Engrave-mode drags write local properties when the scope is Locally — so moving a slur in a part does not move it in the score",
+   "tag": "`../data-model/DATA_MODEL.md` §4.5; I"
+  },
+  {
+   "section": "4. Local vs global properties",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P4.5",
+   "rule": "Commands: Set Properties Locally, Set Properties Globally, Toggle Set Properties Scope; Propagate Properties copies the selected items' local values to other layouts",
+   "tag": "E strings; E bin `Edit.PropertiesSetLocal/SetGlobal/ToggleGlobalLocal`, `Edit.PropagateProperties`"
+  },
+  {
+   "section": "4. Local vs global properties",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P4.6",
+   "rule": "Show filter \"Local Only\" / \"Global Only\" lists only properties set in that scope",
+   "tag": "E strings"
+  },
+  {
+   "section": "4. Local vs global properties",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "col": "P4.7",
+   "rule": "Some whole events are layout-specific (they exist only in one layout): breaks, note-spacing changes, staff-spacing adjustments, frame-chain items",
+   "tag": "E bin `kBreakLayoutID`, `kNoteSpacingChangeLayoutID`, `LayoutAndFrameChainSpecificEventCloner`"
+  }
+ ],
+ "engineFromBinary": [
+  {
+   "section": "1. Architecture in one paragraph",
+   "file": "ENGINE_FROM_BINARY.md",
+   "concept": "Undoable actions",
+   "evidence_e_bin": "`CreateTextEventAction`, `SetTextEventContentAction`, `CreateSlurEventAction`, `SetHorizontalSpacingAdjustmentAction`, `SetVerticalSpacingAdjustmentsAction`, `AddLayoutMusicFrameChainDefinitionAction`, `MoveEventCompoundActionDefinition`, `UndoOrRedoToPointInHistoryCommand`",
+   "reading_i": "each user edit becomes one compound action → one Undo step"
+  },
+  {
+   "section": "1. Architecture in one paragraph",
+   "file": "ENGINE_FROM_BINARY.md",
+   "concept": "Edit builders",
+   "evidence_e_bin": "`MoveEventsOperationBuilder`, `CreateNoteSpacingChangeEditOperationBuilder`, `ChangeHorizontalSpacingEditOperationBuilder`, `CreateNewTextFrameEditOperationBuilder`",
+   "reading_i": "translate a gesture into actions"
+  },
+  {
+   "section": "1. Architecture in one paragraph",
+   "file": "ENGINE_FROM_BINARY.md",
+   "concept": "Clean-up after edits",
+   "evidence_e_bin": "`InvalidHorizontalSpacingAdjustmentsCleanupActionGenerator`, `InvalidVerticalSpacingAdjustmentsCleanupActionGenerator`, `NotationGraphCleanupActionCreator`",
+   "reading_i": "adjustments that no longer point at real music are removed automatically"
+  },
+  {
+   "section": "1. Architecture in one paragraph",
+   "file": "ENGINE_FROM_BINARY.md",
+   "concept": "Engraving passes",
+   "evidence_e_bin": "`IPostSpacingStaveAttachmentProcessorPhase`, `TextEventCollisionAvoiderProcessor`, `ChordSymbolAlignerAndCollisionAvoider`, `CoincidentTieEndPointMover`, `CrossStaveOrClefTieObstructionAvoider`, `HairpinContinuationApertureAdjuster`",
+   "reading_i": "spacing first, then attachments and collision passes per item kind"
+  },
+  {
+   "section": "2. Modes, tools and input states",
+   "file": "ENGINE_FROM_BINARY.md",
+   "thing": "Window modes",
+   "values_e_bin": "Setup, Write, Engrave, Play, Print (+ `kReadMode`)",
+   "notes": "`Window.SwitchMode?WindowMode=…`"
+  },
+  {
+   "section": "2. Modes, tools and input states",
+   "file": "ENGINE_FROM_BINARY.md",
+   "thing": "Engrave tools",
+   "values_e_bin": "enum `SpecialEditModeType`: `kGraphical`, `kFrame`, `kStaffSpacing`, `kGraphicSlices` and note spacing (`Edit.SetNoteSpacingEditMode`)",
+   "notes": "one tool active at a time"
+  },
+  {
+   "section": "2. Modes, tools and input states",
+   "file": "ENGINE_FROM_BINARY.md",
+   "thing": "Mouse states",
+   "values_e_bin": "`MarqueeSelectionMouseState`, `DragScoreMouseState`, `DragEventWriteModeMouseState`, `DragEventEngraveModeMouseState`, `AltCopyMouseState`, `DragSpacingMouseState`, `DragFrameMouseState`, `CreateFrameMouseState`, `RulerMouseState`, `ZoomMouseState`",
+   "notes": "the press decides the state; Write and Engrave have separate item-drag states — I: Write-mode drags are rhythmic, Engrave-mode drags graphical"
+  },
+  {
+   "section": "2. Modes, tools and input states",
+   "file": "ENGINE_FROM_BINARY.md",
+   "thing": "Default click-drag tool",
+   "values_e_bin": "`kMarqueeSelect` vs Hand; pref `viewPreferences.defaultMouseClickToolType = 0`",
+   "notes": "E prefs"
+  },
+  {
+   "section": "2. Modes, tools and input states",
+   "file": "ENGINE_FROM_BINARY.md",
+   "thing": "Drag threshold",
+   "values_e_bin": "`generalPreferences.dragDistanceThreshold = 3.0`",
+   "notes": "E prefs"
+  },
+  {
+   "section": "2. Modes, tools and input states",
+   "file": "ENGINE_FROM_BINARY.md",
+   "thing": "Write-mode edit overlay",
+   "values_e_bin": "QML `WriteModeEditOverlay`: buttons call `repitchNoteUp/Down`, `lengthenClicked`, `shortenClicked`, `moveLeftClicked`, `moveRightClicked`, and a `distance` chooser",
+   "notes": "E bin (QML text); a pointer/touch front end for the same commands as ⌥-arrows"
+  },
+  {
+   "section": "4. How Engrave-mode graphical offsets are stored",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "A graphical change is a property on the event, never a new object. Generic offsets for any item: `kEventDx`, `kEventDy`; also `kEventCustomScale`, `kEventScale`, `kEventColour`, `kEventHide`.",
+   "evidence": "E bin property IDs",
+   "tag": "E bin"
+  },
+  {
+   "section": "4. How Engrave-mode graphical offsets are stored",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Items with handles have one property per handle coordinate: slurs `kSlurStartXDelta`, `kSlurStartYDelta`, `kSlurEndXDelta`, `kSlurEndYDelta`, `kSlurControlPoint1XDelta`, `kSlurControlPoint1YDelta`, `kSlurControlPoint2XDelta`, `kSlurControlPoint2YDelta`; ties the same with `kTie…`; beams `kBeamStartDeltaY`, `kBeamEndDeltaY`; tuplets `kTupletBracketLeftDeltaX/Y`, `kTupletBracketRightDeltaX/Y`, `kTupletTextXOffset`; octave lines `kOttavaLineStartDeltaX`, `kOttavaLineEndDeltaX`, `kOttavaLineDeltaY`; gradual tempo `kTempoGradualStartDx/Dy`, `kTempoGradualEndDx`; playing-technique lines `kPlayingTechniqueLineStartDX/DY`, `…EndDX/DY`.",
+   "evidence": "E bin",
+   "tag": "E bin"
+  },
+  {
+   "section": "4. How Engrave-mode graphical offsets are stored",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Values are deltas from the engraved default in staff spaces, so a reset just removes the property.",
+   "evidence": "I: names end in `Delta`/`Dx`; units are staff spaces in decoded files (`../README.md`); Reset Position/Appearance exist as plain removals"
+  },
+  {
+   "section": "4. How Engrave-mode graphical offsets are stored",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Each property value has a context {layoutID, frameChainID} (or −1, −1 for all layouts) plus a block-instance ID and a sub-item offset. Local = one layout's one frame chain.",
+   "evidence": "`../data-model/DATA_MODEL.md` §4.5; E bin `IO25PropertyContextDefinition`, labels \"layoutID:\", \"frameChainID:\", \"instanceID:\"; `LayoutIDWithFrameChainContextPropertiesUpdateVisitor`, `LocalPropertyContextGatherer`",
+   "tag": "E bin + decoded"
+  },
+  {
+   "section": "4. How Engrave-mode graphical offsets are stored",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Sub-item addressing: a property can target a rhythmic offset, a system index or a segment index inside the item (for an item split across systems)",
+   "evidence": "E bin messages \"Not a RhythmicLength property offset\", \"Not a SystemIndex property offset\", \"Not a SegmentIndex property offset\", \"Sysindex:\", \"Segmentindex:\"",
+   "tag": "E bin; I (purpose)"
+  },
+  {
+   "section": "4. How Engrave-mode graphical offsets are stored",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Attachment: spanning items store start/end/intermediate attachment (`kItemStartAttachment`, `kItemEndAttachment`, `kItemIntermediateAttachment`); lines have horizontal (3 values) and vertical (4) attachment positions and an attachment policy (8 values)",
+   "evidence": "E bin enums `AttachmentPolicy`, `LineHorizontalAttachmentPosition`, `LineVerticalAttachmentPosition`, `NoteAttachedLineAttachmentBehaviour`",
+   "tag": "E bin"
+  },
+  {
+   "section": "4. How Engrave-mode graphical offsets are stored",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Nudge sizes are named, not numbers: `kMinimumAmount`, `kATinyAmount`, `kALittle`, `kModerate`, `kALot`, `kAHugeAmount`, `kMaximumAmount`",
+   "evidence": "E bin; distances not recovered"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Notes",
+   "labels_exact": "Spelling, Accidental override, Accidental column, Accidental X offset, Trad. cancellation, Accidental scale, Hide notehead, Hide rhythm dot, Notehead always black, Stem adj., Inner stem adj., Stemlet adj., Rhythm dot X, Ledger line L, Ledger line R, Voice column index, Voice column spacing offset, Voice column X offset, Split stem X offset, Single stem tremolo, Tremolo Y, Starts voice, Ends voice, Tied to event, Split durations, Forced split positions, Notehead set, Laissez vibrer tie",
+   "ids_exact": "`kNoteSpelling`, `kNoteAccidentalOverride`, `kNoteAccidentalStackIndex`, `kNoteAccidentalDx`, `kNoteUseArchaicAccidentalCancellation`, `kNoteAccidentalCustomScale`, `kNoteHideNotehead`, `kNoteheadHideIndividualRhythmDot`, `kNoteheadAlwaysBlack`, `kNoteStemLengthDelta`, `kNoteInnerStemLengthDelta`, `kNoteRhythmDotDx`, `kNoteLedgerLineProtrusionLeft/Right`, `kNoteVoiceIndexOverride`, `kNoteVoiceColumnXOffset`, `kNoteVoiceColumnGraphicalXOffset`, `kNoteSplitStemXOffset`, `kNoteSingleStemTremolo(Dy)`, `kNoteOrRestStartsVoice/EndsVoice`, `kNoteTiedToEvent`, `kNoteSplitDurations`, `kNoteForcedSplitPositions`, `kNoteheadSetOverride`, `kNoteEndHasLVTie`, `kNoteForcedVoiceDirection`, `kNoteForcedCentreBeam`, `kNoteHideStem`, `kNoteVelocity`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Beams",
+   "labels_exact": "Beam direction, Separation, Start Y offset, End Y offset, Stemlet override, Split secondary beam, Change fanned beam direction, Partial beam direction, Centered beam",
+   "ids_exact": "`kBeamStart`, `kBeamEnd`, `kBeamNone`, `kBeamForcedDirection`, `kBeamSeparation`, `kBeamThickness`, `kBeamStartDeltaY`, `kBeamEndDeltaY`, `kBeamStemletOverride`, `kBeamSplitSecondary`, `kBeamChangeFannedBeamDirection`, `kBeamPartialBeamDirection`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Ties",
+   "labels_exact": "Start X/Y, Start handle X/Y, End handle X/Y, Dash/dot, End thickness, Middle thickness",
+   "ids_exact": "`kTieStartXDelta` … `kTieControlPoint2YDelta`, `kTieStyle`, `kTieDashOrDotSize`, `kTieGapSize`, `kTieEndThickness`, `kTieMiddleThickness`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Slurs",
+   "labels_exact": "Curvature type, Number of segments, Dash gap length, Dot gap length, Editorial stroke length/thickness, Start/End pos. in tie chain, End voice",
+   "ids_exact": "`kSlurForcedDirection`, `kSlurLineType`, `kSlurCurvatureStyle`, `kSlurNumberOfSegments`, `kSlurTuckingIndex`, `kSlurDisableRouting`, `kSlurEndThickness`, `kSlurMiddleThickness`, handle deltas (§4)"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Articulations",
+   "labels_exact": "Articulation duration/force/stress, Offset Y, Tenuto pos. in tie chain, Staccatissimo design, Inside slur endpoint",
+   "ids_exact": "`kArticulationDuration`, `…DY`, `…ForcedPlacement`, `…Hidden`, `…TieChainPosition`, same for Force and Stress"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Dynamics",
+   "labels_exact": "Hide intensity marking, Prefix, Suffix, rfz/sfz style, Subito style, Niente style, Possibile style, Text alignment, Beat-relative position, Hairpin open/closed aperture, Hairpin thickness, Hairpin line style, Flared end, Poco a poco, Abbreviate",
+   "ids_exact": "`kDynamicCustomTextBefore/After`, `kDynamicErasure(+paddings)`, `kDynamicBeatRelativePosition`, `kDynamicGradualChange*`, `kHairpinAppearance`, `kHairpinBarlineInteraction`, `kHairpinTextAtStartPosition`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Text",
+   "labels_exact": "Above or Below, Erase background (+ L/R/T/B padding), Border, Border thickness, Border style, Avoid collisions, Hide, Align with system start, Per-staff X/Y offset",
+   "ids_exact": "`kTextEventAboveOrBelow`, `kTextErasure*`, `kTextBorder`, `kTextBorderThickness`, `kTextBorderStyle`, `kTextAvoidCollisions`, `kTextHide`, `kTextAlignWithSystemStart`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Text frames",
+   "labels_exact": "Show border, Border color, Background color, Vertical alignment, Left/Center/Right tab stop, Fit mode, Anchor X/Y",
+   "ids_exact": "`kTextFramePadding`, `kTextFrameShowBorder`, `kTextFrameBorderThickness`, `kTextFrameBorderColour`, `kTextFrameFillColour`, `kTextFrameVerticalAlignment`, `kTextFrameLeftTabStop`, `kTextFrameCentreTabStop`, `kTextFrameRightTabStop`; graphics `kGraphicFitMode`, `kGraphicFrameAnchorPointX/Y`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Chord symbols",
+   "labels_exact": "(no separate labels found; the panel reuses generic ones)",
+   "ids_exact": "`kChordSymbolHidden`, `kChordSymbolPrimaryRootSpelling`, `kChordSymbolPrimaryAlteredBassNoteSpelling`, `kChordSymbolPrimaryExplicitAdditionsSpellings`, `kChordSymbolSecondary…` (polychord), `kChordSymbolHideRootAndDefinition`, `kChordSymbolAppearanceOverrideEntityID`, `kChordSymbolHorizontalAlignment`, `kChordSymbolMode`, `kChordSymbolEraseBackground` (+ paddings), `kChordSymbolParenthesised`, `kChordSymbolParenthesisToShow`, `kChordSymbolParenthesisStyle`, `kChordSymbolParenthesisScalePercentage`, open/closed parenthesis X offsets, `kChordSymbolPlacement`, `kChordSymbolExcludeFromChordsUsedFrame`, `kChordSymbolSetLineForIndividualChord`, `kChordSymbolLineStyleID`, `kChordSymbolLineReverse`, `kChordSymbolDurationLineEndXOffset`, `kChordSymbolDurationLineYOffset`, `kChordSymbolAvoidCollisions`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Tuplets",
+   "labels_exact": "Bracket style, Ratio bracket type, Max. slope, Bracket Left/Right Delta X/Y, Number X offset, Hide ratio and bracket, Spans barline",
+   "ids_exact": "`kTupletBracketVisibility(Type)`, `kTupletBracketCanBeAngled`, `kTupletBracketForceHorizontal`, `kTupletBracketMaximumAngle`, `kTupletRatioBracketType`, `kTupletTextContent(Type)`, `kTupletTextPosition(Type)`, `kTupletKeepTogetherAcrossBarline`, `kTupletSplitNotesBeneathTupletAtBarlines`, `kTupletTuckingIndex`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Tempo",
+   "labels_exact": "Tempo (bpm), Beat unit, Text shown, Metronome mark shown, Is approximate, Tempo range (bpm), Relative %, Final tempo %",
+   "ids_exact": "`kTempoImmediateAbsoluteTempoMicrosecs` (tempo stored as microseconds per beat, I), `…BeatUnit`, `…IsApproximate`, `…ShowMetronomeMarkFlag`, `kTempoGradualFinalTempoPercent`, `kTempoImmediateDx/Dy`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Rests, clefs",
+   "labels_exact": "Rest pos., Force position and duration; Clef after grace notes, Show for transposition",
+   "ids_exact": "`kRestPositionOnStave`, `kRestForcePositionAndDuration`, `kRestAllowBarRestsAsPartOfDivision`; `kClefForceAfterGraceNotes`, `kClefHidden`, `kClefShowForTranspositionType`, `kClefSpacingOffset`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Lyrics",
+   "labels_exact": "Syllable type, Line placement, Line number, Lyric text alignment, Is translation, Line start X, Line end X, Show verse number",
+   "ids_exact": "`kLyricSyllableType`, `kLyricLineLocation`, `kLyricLineNumber`, `kLyricTextAlignment`, `kLyricIsTranslation`, `kLyricLineStartDx`, `kLyricLineEndDx`, `kLyricShowVerseNumber`, `kLyricParagraphStyle`"
+  },
+  {
+   "section": "5. Property catalogue (labels and IDs)",
+   "file": "ENGINE_FROM_BINARY.md",
+   "area": "Common to all events",
+   "labels_exact": "colour, hide, scale, offsets, playback",
+   "ids_exact": "`kEventColour`, `kEventHide`, `kEventCustomScale`, `kEventScale`, `kEventDx`, `kEventDy`, `kEventMuted`, `kEventMutedOnPasses`, `kEventNoPlayback`, `kEventPlayStartOffset`, `kEventPlayEndOffset`"
+  },
+  {
+   "section": "6. Selection and caret logic",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "The selection is a spec of event IDs (plus instance and sub-element IDs) that visitors read, not a range object",
+   "evidence": "E bin `EventModelSelectionSpec…`, message format \"(eventID:\", \", instanceID:\", \", subElementID:\"",
+   "tag": "E bin; I"
+  },
+  {
+   "section": "6. Selection and caret logic",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Engrave mode converts the Write selection into per-system fragments",
+   "evidence": "E bin `EngraveModeSelectionSpecTransformer`",
+   "tag": "E bin; I"
+  },
+  {
+   "section": "6. Selection and caret logic",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "The caret's legal positions come from the current spacing run and the grid; up/down finds the staff above/below in the same spacing run; it skips condensed staves",
+   "evidence": "E bin `CaretFindAllowedPositionsQuery`, `CaretFindFilteredAllowedPositionsQuery`, `GetCaretUpOrDownInCurrentSpacingRunQuery`, `CaretUtils::FindTopUncondensedStaveIDAtPositionQuery`, `CaretUtils::FindRhythmicPositionNearEndOfPreviousSpacingRunQuery`",
+   "tag": "E bin; I"
+  },
+  {
+   "section": "6. Selection and caret logic",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Anything created with the caret visible goes at the caret",
+   "evidence": "E bin `EventCreationPositionFromCaretQuery`, `EventCreationPositionFromSelectionQuery`; tutorial text",
+   "tag": "E bin"
+  },
+  {
+   "section": "6. Selection and caret logic",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "⌥-arrow move = a compound \"move events\" action on the rhythmic grid in Write mode",
+   "evidence": "E bin `MoveEventsOperationBuilder`, `MoveEventCompoundActionDefinition`; E keys `EventEdit.MoveLeft/Right` (Write) vs `EventEdit.Nudge` (Engrave)",
+   "tag": "E bin; I"
+  },
+  {
+   "section": "6. Selection and caret logic",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Popovers navigate with a shared helper (next/previous beat, bar, note, grid position)",
+   "evidence": "E bin `PopOverEntryNavigationHelper`, `IPopOverEntryNavigationHelper`",
+   "tag": "E bin"
+  },
+  {
+   "section": "7. Spacing engines",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Horizontal: spacing runs over rhythmic columns; options per layout (crotchet 4 spaces, floor 8/5, grace/cue 70 %, √2 custom ratio off, lyric rods on); a Note Spacing Change event overrides those options from a point on in one layout; manual column adjustments are stored per layout, per position and per staff",
+   "evidence": "E opts `noteSpacingOptions`; E bin `NoteSpacingChangeEvent` (`kNoteSpacingCrotchetSizeReset/NewValue`, `…FloorSize…`, `…GraceNoteSpacingScale…`, `…CueNoteSpacingScale…`, `…CustomRatio…`, `…GenerateSpacingRodsForLyrics…`), `HorizontalSpacingAdjustment(s)Definition`, `HorizontalSpacingAdjustmentPositionDefinition`, `SpacingAdjustmentForStaveDefinition`, `LayoutSpacingAdjustmentDefinition`, `FlowSpacingAdjustment(s)Definition`",
+   "tag": "E bin + E opts"
+  },
+  {
+   "section": "7. Spacing engines",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Spacing objects get \"rods\" (minimum distances) e.g. for lyrics",
+   "evidence": "E bin option name `generateSpacingRodsForLyrics`",
+   "tag": "E opts"
+  },
+  {
+   "section": "7. Spacing engines",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Vertical: ideal gaps per staff relationship (staff/staff 6, groups 8, braced 6, ossia 4, systems 10) then justification thresholds (60 % frame, 80 % staff gaps); manual adjustments per layout/frame/system in two modes, concertina or independent",
+   "evidence": "E opts `verticalStaveGapOptions`, `verticalJustificationOptions`; E bin `VerticalSpacingAdjustmentsDefinition`, `VerticalSpacingAdjustmentsLocationDefinition`, `ConcertinaVerticalSpacingAdjustmentsCalculator`, `IndependentVerticalSpacingAdjustmentsCalculator`, `SystemIndependentVerticalSpacingAdjustmentsCalculator`, enum `VerticalSpacingAdjustmentsMode` (2)",
+   "tag": "E bin + E opts"
+  },
+  {
+   "section": "7. Spacing engines",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Gap relationships named in the engine: staff group, staff-staff group, braced staff–braced staff, ossia staff–staff, inter-system, annotation staff–staff, notation staff–tablature, braced–unbraced",
+   "evidence": "E bin labels",
+   "tag": "E bin"
+  },
+  {
+   "section": "7. Spacing engines",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Casting off: a page caster and a simple caster; options fix bars per system / systems per frame",
+   "evidence": "E bin `PageCastingOffService`, `SimpleCastingOffService`; E opts `castingOffOptions`",
+   "tag": "E bin + E opts"
+  },
+  {
+   "section": "7. Spacing engines",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Formulas of spacing, justification and collision avoidance",
+   "evidence": "not recovered (needs decompilation)",
+   "tag": "—"
+  },
+  {
+   "section": "8. Text and chord symbol data model",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Text items are `TextEvent`s with content, a paragraph style ID, and text properties (§5); system text vs staff text is which stream the event sits in",
+   "evidence": "E bin `IO19TextEventDefinition`, `TextEventWrapper`, `NoteInput.CreateSystemText` vs `CreateText`, `Edit.ChangeStaffTextToSystemText`",
+   "tag": "E bin; I (stream)"
+  },
+  {
+   "section": "8. Text and chord symbol data model",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Paragraph and character styles are library entities with IDs; text events refer to them by ID and missing styles are repaired on load",
+   "evidence": "E bin `ParagraphStyleEntity`, `CharacterStyleEntity`, `FixMissingParagraphStylesInTextEventVisitor`, `FixIncorrectFontStyleNamesInTextEventsVisitor`",
+   "tag": "E bin"
+  },
+  {
+   "section": "8. Text and chord symbol data model",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Text frames show a content source: a text flow or the default token content",
+   "evidence": "E bin `TextFrameContentSourceDefinition`, `SetTextFrameContentToNewTextFlowEditOperationBuilder`, `SetTextFrameChainToDefaultContentOperationBuilder`",
+   "tag": "E bin"
+  },
+  {
+   "section": "8. Text and chord symbol data model",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Chord symbols are `ChordSymbolEvent`s; their appearance is resolved from the project's chord-symbol appearance entities (built from components with kerning pairs), unless an override entity ID is set on the chord",
+   "evidence": "E bin `ChordSymbolAppearanceEntity`, `ChordSymbolAppearanceComponentEntity`, `ChordSymbolComponentKerningPairsEntity`, `kChordSymbolAppearanceOverrideEntityID`",
+   "tag": "E bin"
+  },
+  {
+   "section": "8. Text and chord symbol data model",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "A chord symbol is analysed into constituents: whole chord, description without altered bass, altered bass only, polychord primary/secondary",
+   "evidence": "E bin `chordconstituent.*` strings",
+   "tag": "E bin"
+  },
+  {
+   "section": "8. Text and chord symbol data model",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Spellings are stored separately from the chord (root, altered bass, explicit additions), so transposition can respell",
+   "evidence": "E bin `kChordSymbolPrimaryRootSpelling` etc.",
+   "tag": "E bin; I"
+  },
+  {
+   "section": "8. Text and chord symbol data model",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Qualities known to the engine: major, minor, diminished, augmented, no third, root only, pedal only, modal; maj11/maj13 kinds",
+   "evidence": "E bin `kMajor`, `kMinor`, `kDiminished`, `kAugmented`, `kNoThird`, `kRootOnly`, `kPedalOnly`, `kModal`, `kMaj11`, `kMaj13`",
+   "tag": "E bin"
+  },
+  {
+   "section": "8. Text and chord symbol data model",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Chord symbol visibility is its own event type (regions of show/hide by instrument kind and layout kind)",
+   "evidence": "E bin `kChordSymbolVisibilityEvent`, enum values `kShowForAllInstruments`, `kShowIfPlayerHasRhythmSectionInstrument`, `kShowInSlashRegions`, `kShowInFullScoreOnly`, `kShowInPartsOnly`",
+   "tag": "E bin"
+  },
+  {
+   "section": "8. Text and chord symbol data model",
+   "file": "ENGINE_FROM_BINARY.md",
+   "rule": "Voicing notes from chord symbols uses a large rule set (preferred lowest pitches per chord tone, parallels, leaps, doublings)",
+   "evidence": "E opts D6 `chordSymbolVoicerOptions.*` (100+ defaults)",
+   "tag": "E opts"
+  },
+  {
+   "section": "9. Theme constants that bear on the score",
+   "file": "ENGINE_FROM_BINARY.md",
+   "constant": "Selection colour",
+   "value": "`#ff8000`",
+   "tag": "E prefs"
+  },
+  {
+   "section": "9. Theme constants that bear on the score",
+   "file": "ENGINE_FROM_BINARY.md",
+   "constant": "Linked selection colour",
+   "value": "`#006cbf`",
+   "tag": "E prefs"
+  },
+  {
+   "section": "9. Theme constants that bear on the score",
+   "file": "ENGINE_FROM_BINARY.md",
+   "constant": "Caret colour",
+   "value": "`#ff8000`",
+   "tag": "E prefs"
+  },
+  {
+   "section": "9. Theme constants that bear on the score",
+   "file": "ENGINE_FROM_BINARY.md",
+   "constant": "Grid colours",
+   "value": "minor `#cccccc`, major `#999999`",
+   "tag": "E prefs"
+  },
+  {
+   "section": "9. Theme constants that bear on the score",
+   "file": "ENGINE_FROM_BINARY.md",
+   "constant": "Engrave-mode canvas",
+   "value": "blue gradient (`#025e95` → `#03a1de` …)",
+   "tag": "E prefs"
+  },
+  {
+   "section": "9. Theme constants that bear on the score",
+   "file": "ENGINE_FROM_BINARY.md",
+   "constant": "Context menu",
+   "value": "200 px wide, 28 px items, 400 px max height",
+   "tag": "E bin theme"
+  }
+ ]
+}

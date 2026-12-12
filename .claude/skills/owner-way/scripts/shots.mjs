@@ -19,11 +19,14 @@ if (!base || !out || steps.length === 0) {
   console.error(`usage: shots.mjs <base-url> <out-dir> <route [>> act …]> […]
 acts: click=<name>[|<ru name>]  hover=<name>  press=<key>  type=<text>  slide=<0..1>  wait=<ms>  scroll
 env:  SIZES=<name|alias|phones|tablets|laptops|quick,…>  THEMES=light,dark  LANGUAGES=en,ru
-      JOBS=<parallel contexts>  SEED=<file.json>  REDUCED=1  ONBOARDING=1`)
+      JOBS=<parallel contexts>  SEED=<file.json>  REDUCED=1  ONBOARDING=1
+      TABS=<n>  the focus walk after each step (default 40, 0 skips): any ring cut by a scroller, a clip or the window`)
   process.exit(2)
 }
 mkdirSync(out, { recursive: true })
 const inspect = readFileSync(new URL('./inspect.js', import.meta.url), 'utf8')
+const ringCut = readFileSync(new URL('./ring-cut.js', import.meta.url), 'utf8')
+const TABS = Number(process.env.TABS ?? 40)
 const seed = readSeed()
 const reducedMotion = process.env.REDUCED === '1'
 const started = Date.now()
@@ -141,6 +144,11 @@ async function shootAll(browser, size, theme, language) {
         await page.waitForTimeout(400)
         await check(suffix, suffix.slice(1))
       }
+    for (let step = 0; step < TABS; step += 1) {
+      await page.keyboard.press('Tab')
+      const cut = await page.evaluate(`(${ringCut})()`)
+      if (cut) problems.push(`${label}: ${cut}`)
+    }
     const over = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth)
     if (over > 0) problems.push(`${label}: ${over}px wider than the screen`)
     if (await page.evaluate(() => document.querySelector('vite-error-overlay') !== null)) problems.push(`${label}: the dev server shows a build error`)

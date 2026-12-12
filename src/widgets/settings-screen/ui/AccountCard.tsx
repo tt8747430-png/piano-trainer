@@ -61,7 +61,7 @@ export function AccountCardFace({
           'flex items-center focus-visible:-outline-offset-3',
           plain
             ? 'gap-3 rounded-thumb px-3 py-1.5 choice'
-            : 'min-h-19 gap-4 py-3 pr-3 pl-4 transition-colors duration-200 ease-out hover:bg-muted data-current:bg-muted',
+            : 'min-h-19 gap-4 py-3 pr-3 pl-4 transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted data-current:bg-muted',
         )}
       >
         <Avatar

@@ -8,7 +8,7 @@ import {
   useLibraryLayout,
   type ShelvedFolder,
 } from '@/entities/library'
-import { groupTile, ShareFolderSheet, useFolderShare } from '@/features/share-folder'
+import { groupTile, ShareFolderSheet, useFolderShare } from '@/features/share'
 import type { LearnerGroup, SharedFolder } from '@/shared/api/groups'
 import { RowButton, RowLink, SettingsGroup, Sheet, SheetContent } from '@/shared/ui'
 

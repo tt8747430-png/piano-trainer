@@ -9,9 +9,9 @@ import {
   type Exercise,
 } from '@/entities/exercise'
 import { selectTempo, useProgress, useProgressStoreApi } from '@/entities/progress'
-import { keepTempo } from '@/features/keep-tempo'
-import { arrangeExercise } from '@/features/practice'
-import { usePracticePlayer, type PracticeView } from '@/widgets/practice-player'
+import { keepTempo, arrangeExercise } from '@/features/playback'
+import { useShallowStable } from '@/shared/lib'
+import { usePracticePlayer, type PracticeView } from '@/widgets/player'
 import {
   exercisePatch,
   exerciseView,
@@ -26,52 +26,21 @@ export function useExercisePlayer(
   search: ExerciseSearch,
   setSearch: (patch: Partial<ExerciseSearch>) => void,
 ): PlayerOf<ExerciseChoice, ExerciseChange> & { readonly view: PracticeView } {
-  const {
-    root,
-    kind,
-    octaves,
-    start,
-    fingering,
-    quality,
-    inversion,
-    figure,
-    voicing,
-    from,
-    tonality,
-    hanon,
-  } = search
-  const choice = useMemo(
-    () =>
-      exerciseChoice(exercise, {
-        root,
-        kind,
-        octaves,
-        start,
-        fingering,
-        quality,
-        inversion,
-        figure,
-        voicing,
-        from,
-        tonality,
-        hanon,
-      }),
-    [
-      exercise,
-      root,
-      kind,
-      octaves,
-      start,
-      fingering,
-      quality,
-      inversion,
-      figure,
-      voicing,
-      from,
-      tonality,
-      hanon,
-    ],
-  )
+  const params = useShallowStable({
+    root: search.root,
+    kind: search.kind,
+    octaves: search.octaves,
+    start: search.start,
+    fingering: search.fingering,
+    quality: search.quality,
+    inversion: search.inversion,
+    figure: search.figure,
+    voicing: search.voicing,
+    from: search.from,
+    tonality: search.tonality,
+    hanon: search.hanon,
+  })
+  const choice = useMemo(() => exerciseChoice(exercise, params), [exercise, params])
   const performance = useMemo(() => arrangeExercise(exercise.id, choice), [exercise.id, choice])
   const view = exerciseView(exercise, search)
   const progress = useProgressStoreApi()

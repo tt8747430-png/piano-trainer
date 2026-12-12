@@ -31,7 +31,7 @@ function Slider<Value extends number | readonly number[]>({
       <SliderPrimitive.Control className="relative flex w-full touch-none items-center select-none data-disabled:opacity-50 data-horizontal:min-h-7 data-vertical:h-full data-vertical:min-h-40 data-vertical:w-auto data-vertical:flex-col">
         <SliderPrimitive.Track
           data-slot="slider-track"
-          className="relative grow overflow-hidden rounded-full bg-border select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
+          className="relative grow overflow-hidden rounded-pill bg-border select-none data-horizontal:h-1 data-horizontal:w-full data-vertical:h-full data-vertical:w-1"
         >
           <SliderPrimitive.Indicator
             data-slot="slider-range"
@@ -42,7 +42,7 @@ function Slider<Value extends number | readonly number[]>({
           <SliderPrimitive.Thumb
             data-slot="slider-thumb"
             key={index}
-            className="relative block size-7 shrink-0 rounded-full border-0 bg-thumb elevation-thumb transition-[box-shadow] select-none after:absolute after:-inset-2 hover:elevation-1 disabled:pointer-events-none disabled:opacity-50"
+            className="relative block size-7 shrink-0 rounded-pill border-0 bg-thumb elevation-thumb transition-[box-shadow] select-none after:absolute after:-inset-2 hover:elevation-1 disabled:pointer-events-none disabled:opacity-50"
           />
         ))}
       </SliderPrimitive.Control>

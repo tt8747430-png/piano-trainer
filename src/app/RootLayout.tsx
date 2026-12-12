@@ -1,10 +1,15 @@
 import { Outlet, useRouterState } from '@tanstack/react-router'
 import { type ReactNode, useLayoutEffect, useState } from 'react'
-import { ReloadOnRestore } from '@/features/backup-data'
-import { useFirstMidiSession } from '@/features/record-practised'
+import { ReloadOnRestore } from '@/features/files'
+import { useFirstMidiSession, useTrackAchievements } from '@/features/progress'
 import { ShortcutsHelp } from '@/features/shortcuts-help'
-import { useTrackAchievements } from '@/features/track-achievements'
-import { startKeyboardReveal, startKeyboardViewport, useRootSize } from '@/shared/lib'
+import {
+  startFocusReveal,
+  startKeyboardReveal,
+  startKeyboardViewport,
+  useRootSize,
+} from '@/shared/lib'
+import { HoverTips } from '@/shared/ui'
 import { AppUpdateProvider, createAppUpdate } from '@/shared/lib/app-update'
 import { DeletionGate } from './deletion-gate/DeletionGate'
 import { LearnerViewNotice } from './learner-view/LearnerViewNotice'
@@ -21,7 +26,7 @@ function Notices({ children }: { children: ReactNode }) {
     <div
       ref={setNotices}
       data-slot="notices"
-      className="pointer-events-none toast-column toast-foot z-40 flex flex-col gap-2 print:hidden *:transition-[translate,opacity] *:duration-300 *:ease-out *:starting:translate-y-4 *:starting:opacity-0"
+      className="pointer-events-none toast-column toast-foot z-40 flex flex-col gap-2 print:hidden *:transition-[translate,opacity] *:duration-move *:ease-out *:starting:translate-y-4 *:starting:opacity-0"
     >
       {children}
     </div>
@@ -38,7 +43,9 @@ export function RootLayout() {
   useLayoutEffect(() => {
     const stopMeasuring = startKeyboardViewport()
     const stopRevealing = startKeyboardReveal()
+    const stopFocusReveal = startFocusReveal()
     return () => {
+      stopFocusReveal()
       stopRevealing()
       stopMeasuring()
     }
@@ -56,6 +63,7 @@ export function RootLayout() {
         </Notices>
         <ReloadOnRestore />
         <DeletionGate />
+        <HoverTips />
       </ShortcutsHelp>
     </AppUpdateProvider>
   )

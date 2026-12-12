@@ -7,6 +7,7 @@ import {
   playOrder,
   qualitySuffix,
   sameKey,
+  type BarMarks,
   type Chord,
   type ChordKind,
   type Key,
@@ -29,6 +30,7 @@ export interface PieceFacts {
   readonly stretches: readonly ChordStretch[]
   readonly order: readonly number[]
   readonly pickup: boolean
+  readonly bars: readonly BarMarks[]
 }
 
 function chordsOnce(chords: readonly Chord[]): PieceFacts['chords'] {
@@ -81,14 +83,13 @@ export function factsOf(piece: Piece): PieceFacts {
   const found = known.get(piece)
   if (found) return found
   const chart = chartOf(piece)
+  const bars = chart.sections.flatMap((section) => section.lines.flat())
   const facts: PieceFacts = {
+    bars,
     chords: chordsOnce(chordsOf(chart)),
     patterns: [...patternsOfPiece(piece)],
     ...stretchesOf(chart.sections, chart.key),
-    pickup: opensOnPickup(
-      chart.sections.flatMap((section) => section.lines.flat()),
-      chart.sections[0]?.meter ?? chart.meter,
-    ),
+    pickup: opensOnPickup(bars, chart.sections[0]?.meter ?? chart.meter),
   }
   known.set(piece, facts)
   return facts

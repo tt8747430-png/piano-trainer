@@ -122,7 +122,12 @@ export function SettingsSheet({
         (inner?.content ?? null)
       )
     return panel.onFold ? (
-      <RailPanel title={page === 'main' ? panel.title : title} back={back} onFold={panel.onFold}>
+      <RailPanel
+        title={page === 'main' ? panel.title : title}
+        back={back}
+        acts={page === 'main' ? panel.acts : undefined}
+        onFold={panel.onFold}
+      >
         {body}
       </RailPanel>
     ) : (
@@ -130,7 +135,7 @@ export function SettingsSheet({
         {back ? (
           <div className="flex items-center gap-2">
             {back}
-            <h3 className="font-sans text-[0.9375rem] font-semibold">{title}</h3>
+            <h3 className="font-sans text-subhead font-semibold">{title}</h3>
           </div>
         ) : null}
         {body}

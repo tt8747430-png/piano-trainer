@@ -497,7 +497,7 @@ The three lists above are the final gate, with the polish pass in `SKILL.md`.
 ## 11. Required final deliverables
 
 A canvas turn ends as the loop's step 6 in `SKILL.md` sets out: the boards published with their version, every state
-reachable, the ruling in the spec, the feedback-log bullet, the commit pushed, and one line (in a loop) or the report.
+reachable, the ruling in the spec, the commit pushed, and one line (in a loop) or the report.
 
 ## 12. Completion criteria
 

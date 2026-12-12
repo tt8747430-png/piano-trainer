@@ -1,7 +1,7 @@
 import { Pencil } from 'lucide-react'
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { barsOf, meterBar, sectionMeter } from '@/features/score-editor'
+import { barsOf, meterBar, sectionMeter } from '@/features/edit-score'
 import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@/shared/lib/music'
 import {
   TimeSignatureTiles,
@@ -70,46 +70,44 @@ function Customize() {
     </Button>
   )
   return (
-    <SignPicker title={t('timeField.customizeTitle')} trigger={trigger}>
-      {(close) => {
-        const finish = () => {
-          setStaged(null)
-          close()
-        }
-        return (
-          <div className="flex flex-col gap-4">
-            <TimeSignatureWheels
-              value={chosen.value}
-              onChange={(value) => setStaged({ ...chosen, value })}
-              pickup={
-                song
-                  ? { beats: chosen.pickup, onChange: (pickup) => setStaged({ ...chosen, pickup }) }
-                  : undefined
-              }
+    <SignPicker
+      title={t('timeField.customizeTitle')}
+      trigger={trigger}
+      onOpenChange={() => setStaged(null)}
+    >
+      {(close) => (
+        <div className="flex flex-col gap-4">
+          <TimeSignatureWheels
+            value={chosen.value}
+            onChange={(value) => setStaged({ ...chosen, value })}
+            pickup={
+              song
+                ? { beats: chosen.pickup, onChange: (pickup) => setStaged({ ...chosen, pickup }) }
+                : undefined
+            }
+          />
+          <div className="flex items-center justify-end gap-3">
+            {blocked ? (
+              <p role="status" className="min-w-0 flex-1 text-sm text-destructive">
+                {t('timeField.barred')}
+              </p>
+            ) : null}
+            <PickerActions
+              changed={!blocked && !sameChosen(chosen, written)}
+              onCancel={close}
+              onApply={() => {
+                write(chosen)
+                close()
+              }}
             />
-            <div className="flex items-center justify-end gap-3">
-              {blocked ? (
-                <p role="status" className="min-w-0 flex-1 text-sm text-destructive">
-                  {t('timeField.barred')}
-                </p>
-              ) : null}
-              <PickerActions
-                changed={!blocked && !sameChosen(chosen, written)}
-                onCancel={finish}
-                onApply={() => {
-                  write(chosen)
-                  finish()
-                }}
-              />
-            </div>
           </div>
-        )
-      }}
+        </div>
+      )}
     </SignPicker>
   )
 }
 
-export function TimePicker() {
+export function TimePicker({ after }: { after?: ReactNode }) {
   const { written, barred, write } = useTimeAt()
   return (
     <TimeSignatureTiles
@@ -117,6 +115,7 @@ export function TimePicker() {
       onChange={(value) => write({ value, pickup: written.pickup })}
       barred={barred}
       customize={<Customize />}
+      after={after}
     />
   )
 }

@@ -4,7 +4,7 @@ import { selectTrainer, useSettings } from '@/entities/settings'
 import { isCard, useTrainer, type Asks } from '@/features/trainer'
 import { Button } from '@/shared/ui/primitives/button'
 import { ProgressBar } from '@/shared/ui'
-import { RunResults, TimeLeft, TrainerBoard } from '@/widgets/trainer-board'
+import { TrainerRunResults, TimeLeft, TrainerBoard } from '@/widgets/player'
 
 export function TrainerRunView({
   asks,
@@ -24,7 +24,7 @@ export function TrainerRunView({
   const trainer = useTrainer(asks, { rounds, runKey, autoNext, ...(limit ? { limit } : {}) })
   if (trainer.summary) {
     return (
-      <RunResults
+      <TrainerRunResults
         summary={trainer.summary}
         onAgain={trainer.again}
         onReview={trainer.review}

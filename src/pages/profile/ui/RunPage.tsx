@@ -14,7 +14,7 @@ import { useLocale } from '@/shared/i18n'
 import { clockSaid, useMediaQuery } from '@/shared/lib'
 import { BackButton, ButtonLink, Docked, ScreenHeader, SettingsGroup } from '@/shared/ui'
 import { useToday } from '@/widgets/practice-days'
-import { RunHero, RunResults, StatTile } from '@/widgets/run-results'
+import { RunHero, RunResults, StatTile } from '@/widgets/player'
 import { useHistoryDay } from '../model/runs'
 
 function Retry({ run }: { run: QuizRun }) {

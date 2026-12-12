@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { selectTheme, THEMES, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setTheme } from '@/features/set-preference'
+import { setTheme } from '@/features/preferences'
 import { GroupRow, SettingsGroup } from '@/shared/ui'
 import { SettingsScreen, useSettingsDialog } from '@/widgets/settings-screen'
 import { AppearanceChoice } from './GeneralChoices'

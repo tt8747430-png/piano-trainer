@@ -1,15 +1,16 @@
-import { ChevronDown, History, Music, Pencil, Repeat, X } from 'lucide-react'
+import { ChevronDown, Repeat, X } from 'lucide-react'
 import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@/shared/lib'
 import { keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
 import { MetronomeIcon } from './icons/MetronomeIcon'
+import { useModeTabs } from './mode-tabs'
 
-const REACH =
+export const COARSE_REACH =
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-0.5 pointer-coarse:before:content-['']"
 const ROUND = cn(
-  'relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill transition-colors duration-150 ease-out disabled:cursor-default disabled:opacity-50',
-  REACH,
+  'relative grid size-10 shrink-0 cursor-pointer place-items-center rounded-pill transition-colors duration-quick hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50',
+  COARSE_REACH,
 )
 
 export function Band({ label, children }: { label: string; children: ReactNode }) {
@@ -24,36 +25,38 @@ export function Band({ label, children }: { label: string; children: ReactNode }
   )
 }
 
-export function BandClose() {
-  const { t } = useTranslation('common')
-  const up = useUp()
-  return (
-    <button type="button" aria-label={t('close')} title={t('close')} onClick={up} className={ROUND}>
-      <X aria-hidden className="size-5" strokeWidth={2} />
-    </button>
-  )
-}
-
-export function BandButton({
-  label,
-  open,
-  className,
-  children,
-  ...props
-}: { label: string; open?: boolean; children: ReactNode } & Omit<
+type RoundProps = { label: string; tip?: string; children: ReactNode } & Omit<
   ComponentProps<'button'>,
-  'aria-label' | 'children'
->) {
+  'aria-label' | 'title' | 'children'
+>
+
+function Round({ label, tip = label, className, children, ...props }: RoundProps) {
   return (
     <button
       type="button"
       aria-label={label}
-      title={label}
+      title={tip}
       {...props}
-      className={cn(ROUND, open ? 'bg-on-band/14' : 'hover:bg-on-band/10', className)}
+      className={cn(ROUND, className)}
     >
       {children}
     </button>
+  )
+}
+
+export function BandClose() {
+  const { t } = useTranslation('common')
+  const up = useUp()
+  return (
+    <Round label={t('close')} onClick={up}>
+      <X aria-hidden className="size-5" strokeWidth={2} />
+    </Round>
+  )
+}
+
+export function BandButton({ open, className, ...props }: RoundProps & { open?: boolean }) {
+  return (
+    <Round {...props} className={cn(open ? 'bg-on-band/14' : 'hover:bg-on-band/10', className)} />
   )
 }
 
@@ -71,7 +74,7 @@ export function BandPill({
       {...props}
       className={cn(
         'relative flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-pill bg-on-band pr-3 pl-4 text-sm font-semibold whitespace-nowrap text-band tabular-nums',
-        REACH,
+        COARSE_REACH,
         className,
       )}
     >
@@ -147,36 +150,32 @@ export function BandTransport({
     combo ? keyHint(label, combo, mac) : label
   return (
     <div role="toolbar" aria-label={t('transport')} className="flex shrink-0 items-center gap-2">
-      <button
-        type="button"
-        aria-label={t('goToStart')}
-        title={tip(t('goToStart'), keys.start)}
+      <Round
+        label={t('goToStart')}
+        tip={tip(t('goToStart'), keys.start)}
         disabled={!canPlay}
         onClick={onStart}
-        className={cn(ROUND, 'bg-on-band text-band')}
+        className="bg-on-band text-band"
       >
         <GoToStartGlyph className="size-4.5" />
-      </button>
+      </Round>
       <div role="group" aria-label={playLabel} className="flex shrink-0 items-center gap-0.5">
-        <button
-          type="button"
-          aria-label={playLabel}
-          title={tip(playLabel, keys.play)}
+        <Round
+          label={playLabel}
+          tip={tip(playLabel, keys.play)}
           disabled={!canPlay}
           onClick={onPlay}
-          className={cn(ROUND, 'bg-primary text-band')}
+          className="bg-primary text-band"
         >
           <PlayGlyph playing={playing} className="size-5" />
-        </button>
+        </Round>
         {options}
       </div>
-      <button
-        type="button"
-        aria-label={metronomeLabel}
-        title={metronomeLabel}
+      <Round
+        label={metronomeLabel}
         aria-pressed={metronome}
         onClick={onMetronome}
-        className={cn(ROUND, 'bg-on-band text-band')}
+        className="bg-on-band text-band"
       >
         <MetronomeIcon aria-hidden className="size-4.5" />
         {metronome ? null : (
@@ -185,18 +184,17 @@ export function BandTransport({
             className="absolute h-[1.5px] w-5.5 -rotate-45 rounded-[1px] bg-current"
           />
         )}
-      </button>
-      <button
-        type="button"
-        aria-label={loopLabel}
-        title={tip(loopLabel, keys.loop)}
+      </Round>
+      <Round
+        label={loopLabel}
+        tip={tip(loopLabel, keys.loop)}
         aria-pressed={loop}
         disabled={!canPlay}
         onClick={onLoop}
-        className={cn(ROUND, 'bg-on-band', loop ? 'text-bar-on' : 'text-band')}
+        className={cn('bg-on-band', loop ? 'text-bar-on' : 'text-band')}
       >
         <Repeat aria-hidden className="size-4.5" strokeWidth={2} />
-      </button>
+      </Round>
       {children}
     </div>
   )
@@ -225,77 +223,33 @@ export function BandOptions({
   )
 }
 
-export function BandModes({
-  mode,
-  onPractice,
-  onEdit,
-  waiting,
-}: {
-  mode: 'practice' | 'edit'
-  onPractice(): void
-  onEdit(): void
-  waiting?: string | undefined
-}) {
-  const { t } = useTranslation('common')
-  const tab = (which: 'practice' | 'edit', Icon: typeof Music, label: string, act: () => void) => {
-    const chosen = mode === which
-    const reason = which === 'practice' && !chosen ? waiting : undefined
-    return (
-      <button
-        type="button"
-        role="tab"
-        aria-selected={chosen}
-        title={reason}
-        aria-disabled={reason !== undefined || undefined}
-        onClick={chosen || reason !== undefined ? undefined : act}
-        className={cn(
-          'flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-[0.9375rem] font-semibold whitespace-nowrap transition-colors duration-150 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
-          chosen ? 'bg-on-band text-band' : 'text-on-band not-aria-disabled:hover:bg-on-band/10',
-        )}
-      >
-        <Icon aria-hidden className="size-4.5" strokeWidth={2} />
-        {label}
-      </button>
-    )
-  }
+export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
+  const { label, tabs } = useModeTabs(props)
   return (
     <div
       role="tablist"
-      aria-label={t('editMode.label')}
+      aria-label={label}
       className="flex h-10 shrink-0 items-center gap-0.5 rounded-pill ring-[1.5px] ring-on-band/55 ring-inset"
     >
-      {tab('practice', Music, t('editMode.practice'), onPractice)}
-      {tab('edit', Pencil, t('editMode.editing'), onEdit)}
+      {tabs.map(({ which, icon: Icon, label: name, chosen, reason, onClick }) => (
+        <button
+          key={which}
+          type="button"
+          role="tab"
+          aria-selected={chosen}
+          title={reason}
+          aria-disabled={reason !== undefined || undefined}
+          onClick={onClick}
+          className={cn(
+            'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-subhead font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
+            COARSE_REACH,
+            chosen ? 'bg-on-band text-band' : 'text-on-band not-aria-disabled:hover:bg-on-band/10',
+          )}
+        >
+          <Icon aria-hidden className="size-4.5" strokeWidth={2} />
+          {name}
+        </button>
+      ))}
     </div>
-  )
-}
-
-export function BandHistory({
-  saved,
-  open,
-  onClick,
-}: {
-  saved: string
-  open?: boolean
-  onClick(): void
-}) {
-  const { t } = useTranslation('common')
-  const label = t('versionHistory.saved', { when: saved })
-  return (
-    <button
-      type="button"
-      aria-label={t('versionHistory.label', { when: saved })}
-      title={t('versionHistory.title')}
-      aria-pressed={open}
-      onClick={onClick}
-      className={cn(
-        'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill pr-4 pl-3 text-sm font-medium whitespace-nowrap text-on-band ring-[1.5px] ring-on-band/55 ring-inset transition-colors duration-150 ease-out @max-[1279px]/band:w-10 @max-[1279px]/band:justify-center @max-[1279px]/band:p-0',
-        open ? 'bg-on-band/14' : 'hover:bg-on-band/10',
-        REACH,
-      )}
-    >
-      <History aria-hidden className="size-4.5" strokeWidth={2} />
-      <span className="@max-[1279px]/band:hidden">{label}</span>
-    </button>
   )
 }

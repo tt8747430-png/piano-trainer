@@ -1,0 +1,77 @@
+import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { PieceMusic } from '@/entities/piece'
+import { say, sayWhile, useCreditSidesOf, type SheetCreditLines } from '@/shared/ui'
+import { exportGraphics, type GraphicsFormat, type GraphicsNames } from '../model/export-graphics'
+
+const SAID = {
+  pdf: {
+    making: 'songs:export.makingPdf',
+    done: 'songs:export.saidPdf',
+    failed: 'songs:export.pdfFailed',
+  },
+  parts: {
+    making: 'songs:export.makingParts',
+    done: 'songs:export.saidParts',
+    failed: 'songs:export.partsFailed',
+  },
+  twoUp: {
+    making: 'songs:export.makingPdf',
+    done: 'songs:export.saidTwoUp',
+    failed: 'songs:export.pdfFailed',
+  },
+  booklet: {
+    making: 'songs:export.makingPdf',
+    done: 'songs:export.saidBooklet',
+    failed: 'songs:export.pdfFailed',
+  },
+  svg: {
+    making: 'songs:export.makingGraphics',
+    done: 'songs:export.saidGraphics',
+    failed: 'songs:export.graphicsFailed',
+  },
+  png: {
+    making: 'songs:export.makingImage',
+    done: 'songs:export.saidImage',
+    failed: 'songs:export.imageFailed',
+  },
+} as const satisfies Record<GraphicsFormat, Record<'making' | 'done' | 'failed', string>>
+
+export function useGraphicsExport(): (
+  music: PieceMusic,
+  names: Omit<GraphicsNames, 'piano' | 'pianoShort' | 'credits'> & {
+    readonly credits: SheetCreditLines
+  },
+  format: GraphicsFormat,
+) => () => void {
+  const { t } = useTranslation(['songs', 'music', 'common'])
+  const making = useRef(false)
+  const creditSides = useCreditSidesOf()
+  return (music, names, format) =>
+    function make() {
+      if (making.current) return
+      making.current = true
+      const said = SAID[format]
+      sayWhile(t(said.making))
+      exportGraphics(
+        music,
+        {
+          ...names,
+          piano: t('music:sheet.staves.piano'),
+          pianoShort: t('music:sheet.staves.pianoShort'),
+          credits: creditSides(names.credits),
+        },
+        format,
+      )
+        .then(() => say(t(said.done)))
+        .catch(() =>
+          say(t(said.failed), {
+            label: t('common:errors.retry'),
+            onClick: make,
+          }),
+        )
+        .finally(() => {
+          making.current = false
+        })
+    }
+}

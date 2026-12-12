@@ -1,29 +1,4 @@
-import { useTranslation } from 'react-i18next'
-import { useStaffTitle } from '@/entities/piece'
-import {
-  ExportSheet,
-  exportMidi,
-  type ExportFiles,
-  type MusicXmlFormat,
-  type PlayedMusic,
-} from '@/features/song-files'
-
-export interface PlayerMusic {
-  readonly music: Omit<PlayedMusic, 'names' | 'lead'>
-  readonly staves: readonly (string | undefined)[]
-  readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
-}
-
-export function usePlayerFiles({ music, staves, musicXml }: PlayerMusic): ExportFiles {
-  const { t } = useTranslation('common')
-  const staffTitle = useStaffTitle()
-  const names = {
-    staff: (place: number) => staffTitle(staves[place], place),
-    rh: t('hands.rh'),
-    lh: t('hands.lh'),
-  }
-  return { musicXml, midi: () => exportMidi({ ...music, names }) }
-}
+import { ExportSheet, type ExportFiles } from '@/features/files'
 
 export function PlayerExport({
   open,

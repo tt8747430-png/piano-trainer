@@ -1,7 +1,15 @@
 import type { Midi } from '@/shared/lib/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 import { createListeners } from './listeners'
-import type { MidiChoice, MidiDevice, MidiPort, MidiStatus, NoteEvent, PedalEvent } from './types'
+import type {
+  ControlEvent,
+  MidiChoice,
+  MidiDevice,
+  MidiPort,
+  MidiStatus,
+  NoteEvent,
+  PedalEvent,
+} from './types'
 
 interface At {
   readonly time?: number
@@ -11,6 +19,7 @@ export interface FakeMidi extends MidiPort {
   press(midi: Midi, at?: At & { readonly velocity?: number }): void
   release(midi: Midi, at?: At): void
   pedal(down: boolean, at?: At & { readonly pedal?: PedalKind }): void
+  control(controller: number, value?: number): void
   setStatus(status: MidiStatus): void
   readonly choices: readonly MidiChoice[]
 }
@@ -28,6 +37,7 @@ export function createFakeMidi(
   let devices: readonly MidiDevice[] = []
   const notes = createListeners<NoteEvent>()
   const pedals = createListeners<PedalEvent>()
+  const controls = createListeners<ControlEvent>()
   const down = new Set<PedalKind>()
   const statuses = createListeners<MidiStatus>()
   const choices: MidiChoice[] = []
@@ -47,6 +57,10 @@ export function createFakeMidi(
     current: () => current,
     onNote: notes.add,
     onPedal: pedals.add,
+    onControl: controls.add,
+    control: (controller, value = 127) => {
+      controls.emit({ controller, value, time: performance.now() })
+    },
     onStatus: statuses.add,
     disconnect: () => report({ state: 'off' }),
     devices: () => devices,

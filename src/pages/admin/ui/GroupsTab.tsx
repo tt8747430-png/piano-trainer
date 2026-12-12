@@ -3,7 +3,7 @@ import { Ellipsis, Plus, Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FeatureSwitch, Group } from '@/shared/api/admin'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
+import { LAPTOP, useMediaQuery, useLoaded } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
 import {
   ActionMenu,
@@ -18,12 +18,11 @@ import {
   ShowAll,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { AddRow } from '@/widgets/content-editor'
+import { AddRow } from '@/widgets/document'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
 import { Face } from './Face'
 import { nameOf } from '../model/name-of'
-import { useLoaded } from '@/shared/lib'
 import { FailureLine, LoadedState } from './LoadedState'
 
 function useGroupsData() {
@@ -156,9 +155,9 @@ export function AdminGroupPage({ id }: { id: string }) {
                     className="flex min-h-15 items-center gap-4 py-1.5 ps-4 pe-1"
                   >
                     <Face name={nameOf(account)} size="row" />
-                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-[normal]">
+                    <span className="flex min-w-0 flex-1 flex-col gap-0.5 leading-natural">
                       <span className="truncate">{nameOf(account)}</span>
-                      <span className="truncate text-sm leading-[normal] text-muted-foreground">
+                      <span className="truncate text-sm leading-natural text-muted-foreground">
                         {account.email}
                       </span>
                     </span>
@@ -241,7 +240,7 @@ export function AdminGroupPage({ id }: { id: string }) {
               <SettingsGroup flush>
                 <RowButton
                   title={t('groups.delete')}
-                  destructive
+                  tone="danger"
                   onClick={() => setDeleting(true)}
                 />
               </SettingsGroup>

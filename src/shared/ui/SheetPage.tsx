@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { PAGE, PAGE_STRETCH } from '@/shared/lib'
+import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN } from '@/shared/lib'
 
 interface PageBlock {
   readonly key: string
@@ -13,6 +13,7 @@ export function SheetPage({
   gap,
   blocks,
   foot,
+  across = false,
 }: {
   number: number
   label?: string | undefined
@@ -20,13 +21,21 @@ export function SheetPage({
   gap: number
   blocks: readonly PageBlock[]
   foot?: string | undefined
+  across?: boolean
 }) {
   return (
     <article
       aria-label={label}
       data-slot="sheet-page"
-      className="relative flex flex-col bg-card text-card-foreground shadow-lg shadow-foreground/10 ring-1 ring-hairline"
-      style={{ width: PAGE.width, minHeight: PAGE.height, padding: PAGE.margin }}
+      className="relative flex w-max flex-col bg-card text-card-foreground shadow-lg shadow-foreground/10 ring-1 ring-hairline"
+      style={
+        across
+          ? {
+              minWidth: PAGE.width,
+              padding: `${PANORAMA_MARGIN.top}px ${PANORAMA_MARGIN.side}px ${PANORAMA_MARGIN.bottom}px`,
+            }
+          : { width: PAGE.width, minHeight: PAGE.height, padding: PAGE.margin }
+      }
     >
       {blocks.map((block, index) => (
         <Fragment key={block.key}>

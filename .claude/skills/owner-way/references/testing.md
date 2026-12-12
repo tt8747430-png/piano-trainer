@@ -64,7 +64,10 @@ as the installed app: the status bar and the home indicator are emulated as safe
 - a layer a step opened (a menu, the + dial, a sheet) is the step's own, never `COVERED`'s: every floating layer on the
   screen before the first act is marked with its size and parts, and only those still unchanged are checked (the +
   dial opens inside the tab bar's fixed layer, which keeps its size but gains the menu);
-- a page wider than its screen, or a page error.
+- a page wider than its screen, or a page error;
+- a focus ring cut by a scroller, a clip or the window (`CUT ring of …`, with what cut it and by how many pixels): after
+  its acts and its shots, each step presses Tab `TABS` times (40 by default; `TABS=0` skips it) and measures the ring of
+  each control it reaches against every clipping parent. Fix by `craft-details.md`'s "Tab walks every style".
 
 **A page is shot only once fully loaded** (the owner's rule): every capture, the app's and a reference site's, waits on
 `.claude/skills/owner-way/scripts/settle.mjs` (load, network quiet, fonts, images, no busy region or spinner, a still layout) and reports a

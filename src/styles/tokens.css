@@ -2,6 +2,7 @@
   --p-white: #ffffff;
   --p-paper: #f7f3ee;
   --p-paper-card: #fefdfb;
+  --p-sand-50: #f3efeb;
   --p-sand-100: #eee9e2;
   --p-line: #dad1c8;
   --p-control: #908479;
@@ -105,6 +106,7 @@
   --on-band-ring: rgb(254 253 251 / 0.55);
   --bar-on: var(--p-rust);
   --rail-chosen: var(--p-yellow-wash);
+  --zone: var(--p-sand-50);
   --toast-action: var(--p-honey);
   --played: var(--p-copper);
   --practised-day: var(--p-ember);
@@ -170,6 +172,7 @@
   --thumb: var(--p-white);
   --raised: var(--p-paper-card);
   --glass: rgb(254 253 251 / 0.86);
+  --glass-menu: rgb(254 253 251 / 0.94);
   --glass-honey: rgb(237 198 132 / 0.82);
   --glass-honey-lit: rgb(255 255 255 / 0.55);
   --shade: var(--p-ink);
@@ -275,6 +278,7 @@
     --on-band-ring: rgb(237 233 225 / 0.5);
     --bar-on: var(--p-rust-night);
     --rail-chosen: var(--p-dusk-sand);
+    --zone: var(--p-dusk-950);
     --played: var(--p-copper-night);
     --practised-day: var(--p-ember-night);
     --scrim: rgb(10 7 5 / 0.84);
@@ -319,6 +323,7 @@
     --thumb: var(--p-dusk-ink);
     --raised: var(--p-dusk-800);
     --glass: rgb(36 32 28 / 0.86);
+    --glass-menu: rgb(36 32 28 / 0.94);
     --glass-honey: rgb(212 177 118 / 0.92);
     --glass-honey-lit: rgb(255 255 255 / 0.25);
     --shade: var(--p-night-shade);

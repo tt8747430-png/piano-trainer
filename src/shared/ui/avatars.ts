@@ -30,7 +30,7 @@ export const BUILT_IN_AVATARS = {
   radio: { icon: Radio, paint: 'yellow' },
 } as const satisfies Readonly<Record<string, { icon: LucideIcon; paint: Paint }>>
 
-export type BuiltInAvatar = keyof typeof BUILT_IN_AVATARS
+type BuiltInAvatar = keyof typeof BUILT_IN_AVATARS
 
 export const isBuiltInAvatar = (value: unknown): value is BuiltInAvatar =>
   typeof value === 'string' && Object.hasOwn(BUILT_IN_AVATARS, value)

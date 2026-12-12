@@ -25,7 +25,7 @@ Then append the common part, unchanged.
   is shared. If you need a package, install it directly.
 - Merge the session's branch first; it holds every earlier round.
 - Read `CLAUDE.md`, `DESIGN.md`, and in `.claude/skills/owner-way`: `SKILL.md`,
-  `references/ui-and-mockups.md`, `references/testing.md`, and your area in `references/feedback-log.md`.
+  `references/ui-and-mockups.md`, `references/testing.md`, and your area's spec in `design/specs/`.
 
 - Chordify research notes, where the session has them, are read for their features, implemented as close as possible.
   chordify.net limits automated access; try to reach it with a headless browser.

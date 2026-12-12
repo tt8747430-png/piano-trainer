@@ -6,9 +6,9 @@ import { editsContent, useAccount } from '@/shared/lib/account'
 import { C_MAJOR, keyParam } from '@/shared/lib/music'
 import { BackButton, type MenuAction } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { NewProgressionSheet } from '@/widgets/content-editor'
-import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/practice-library'
-import { KeepProgressionSheet } from '@/widgets/progression-explorer'
+import { NewProgressionSheet } from '@/widgets/document'
+import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
+import { KeepProgressionSheet } from '@/widgets/explorer'
 import { useProgressionLibrary } from '../model/use-progression-library'
 
 const NEW_LINE = { name: '', line: 'I-V-vi-IV', key: keyParam(C_MAJOR) }

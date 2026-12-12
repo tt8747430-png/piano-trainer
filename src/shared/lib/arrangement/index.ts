@@ -3,6 +3,7 @@ export { parseFigure, playsKeyTriads, splitsTheBeat } from './figure'
 export { isSimpleChart, simplifyChart } from './simplify'
 export { easyChart } from './easy-chart'
 export { reharmonize } from './reharmonize'
+export { lyricsText } from './lyrics-text'
 export {
   addSection,
   barCount,
@@ -16,6 +17,7 @@ export {
   emptySheet,
   insertChord,
   isSectionKind,
+  isSheetSectionKind,
   isSheetMeter,
   isVariation,
   lineSheet,
@@ -29,6 +31,8 @@ export {
   removeSection,
   resizeChord,
   SECTION_KINDS,
+  SHEET_SECTION_KINDS,
+  SONG_SECTION_KINDS,
   SECTION_REPEATS,
   sectionBars,
   setChord,
@@ -95,6 +99,7 @@ export {
   type HandNote,
   type NoteHand,
   type Pattern,
+  type LiveBeat,
   type Performance,
   type PerformanceBar,
   type PerformanceNote,

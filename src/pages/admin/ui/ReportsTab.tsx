@@ -32,7 +32,7 @@ export function ReportsTab() {
               {reports.map((report) => (
                 <div
                   key={`${report.itemId} ${report.reporterId}`}
-                  className="flex flex-col gap-2 pt-3 pb-2 ps-4 pe-3 leading-[normal]"
+                  className="flex flex-col gap-2 pt-3 pb-2 ps-4 pe-3 leading-natural"
                 >
                   <div className="flex items-baseline gap-2">
                     <span className="min-w-0 flex-1 font-semibold">{report.itemTitle}</span>
@@ -42,7 +42,7 @@ export function ReportsTab() {
                       </span>
                     ) : null}
                   </div>
-                  <span className="text-sm leading-[normal] text-muted-foreground">
+                  <span className="text-sm leading-natural text-muted-foreground">
                     {t('reports.by', { name: report.authorName })} · “
                     {report.note.trim() ||
                       (isReason(report.reason)
@@ -105,7 +105,7 @@ function Act({
       type="button"
       onClick={onClick}
       className={cn(
-        'h-11 rounded-control px-2 text-subhead font-semibold transition-colors duration-150 ease-out hover:bg-muted/60',
+        'h-11 rounded-control px-2 text-subhead font-semibold transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted/60',
         destructive ? 'text-destructive' : 'text-link',
       )}
     >

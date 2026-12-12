@@ -1,4 +1,6 @@
+import type { AccidentalRule, CourtesyRule, QuarterToneSigns } from './accidentals'
 import {
+  additiveMeter,
   beatsPerBar,
   groupTicks,
   isCompound,
@@ -14,14 +16,50 @@ import {
 import type { ScoreEvent } from './types'
 import { ticksOf } from './values'
 
+export const BEAM_GROUPINGS = ['meter', 'beat'] as const
+export type BeamGrouping = (typeof BEAM_GROUPINGS)[number]
+export const BEAM_RESTS = ['break', 'over', 'stemlets'] as const
+export type BeamRests = (typeof BEAM_RESTS)[number]
+export const TUPLET_NUMBERS = ['number', 'ratio', 'none'] as const
+export type TupletNumber = (typeof TUPLET_NUMBERS)[number]
+export const TUPLET_BRACKETS = ['auto', 'always', 'never'] as const
+export type TupletBracket = (typeof TUPLET_BRACKETS)[number]
+
+export const LYRICS_PLACES = ['below', 'above'] as const
+export type LyricsPlace = (typeof LYRICS_PLACES)[number]
+
+export interface NotationStyle {
+  readonly beams: BeamGrouping
+  readonly beamRests: BeamRests
+  readonly tupletNumber: TupletNumber
+  readonly tupletBracket: TupletBracket
+  readonly accidentals: AccidentalRule
+  readonly courtesy: CourtesyRule
+  readonly quarterTones: QuarterToneSigns
+  readonly lyricsPlace: LyricsPlace
+}
+
+export const NOTATION_STYLE: NotationStyle = {
+  beams: 'meter',
+  beamRests: 'break',
+  tupletNumber: 'number',
+  tupletBracket: 'auto',
+  accidentals: 'common',
+  courtesy: 'show',
+  quarterTones: 'stein',
+  lyricsPlace: 'below',
+}
+
 interface BeamPlan {
   readonly beams: readonly (readonly number[])[]
   readonly tuplets: readonly (readonly number[])[]
 }
 
-function eighthsGroups(time: TimeSignature, meter: Meter): Tick[] {
-  const own = meterOf(time.count, time.unit)
+function eighthsGroups(time: TimeSignature, meter: Meter, grouping: BeamGrouping): Tick[] {
+  const own = (time.parts && additiveMeter(time.parts, time.unit)) ?? meterOf(time.count, time.unit)
   if (!own || isCompound(meter) !== isCompound(own)) return [TICKS_PER_BEAT]
+  if (grouping === 'beat') return time.unit === 4 ? [TICKS_PER_BEAT] : meterBeats(own)
+  if (time.parts) return meterBeats(own)
   if (time.unit === 4 && time.count === 4) return [2 * TICKS_PER_BEAT]
   if (time.unit === 4 && time.count === 3) return [3 * TICKS_PER_BEAT]
   if (time.unit === 4 && time.count <= 2) return [TICKS_PER_BEAT]
@@ -61,11 +99,26 @@ export function beamPlan(
   meter: Meter,
   time: TimeSignature,
   barStart: Tick,
+  grouping: BeamGrouping = 'meter',
+  rests: BeamRests = 'break',
 ): BeamPlan {
   const at = (index: number) => (events[index]?.tick ?? 0) - barStart
   const beatOf = (index: number) => Math.floor(at(index) / TICKS_PER_BEAT)
   const beamable = (event: ScoreEvent | undefined) =>
-    event?.kind === 'notes' && event.duration.value >= 8
+    event?.kind === 'notes' && event.duration.value >= 8 && event.marks?.beam !== 'break'
+  const isNote = (index: number) => events[index]?.kind === 'notes'
+  const underBeam = (event: ScoreEvent | undefined) =>
+    beamable(event) ||
+    (rests !== 'break' && event?.kind === 'rest' && !event.hidden && event.duration.value >= 8)
+  const trimmed = (run: readonly number[]): number[] => {
+    const first = run.findIndex(isNote)
+    const last = run.findLastIndex(isNote)
+    return first < 0 ? [] : run.slice(first, last + 1)
+  }
+  const joined = (index: number) => {
+    const event = events[index]
+    return event?.kind === 'notes' && event.marks?.beam === 'join'
+  }
   const indices = events.map((_, index) => index)
 
   const tuplets = runsBy(
@@ -79,22 +132,43 @@ export function beamPlan(
     ),
   )
 
-  const groups = eighthsGroups(time, meter)
+  const groups = eighthsGroups(time, meter, grouping)
   const plain = indices.filter(
-    (index) => beamable(events[index]) && events[index]?.tupletAt === undefined,
+    (index) => underBeam(events[index]) && events[index]?.tupletAt === undefined,
   )
-  const beams = runsBy(plain, (index) => groupAt(groups, Math.max(0, at(index)))).flatMap((run) =>
-    run.some((index) => (events[index]?.duration.value ?? 0) > 8) ? runsBy(run, beatOf) : [run],
-  )
+  const beams = runsBy(plain, (index) => groupAt(groups, Math.max(0, at(index))))
+    .flatMap((run) =>
+      run.some((index) => (events[index]?.duration.value ?? 0) > 8) ? runsBy(run, beatOf) : [run],
+    )
+    .map(trimmed)
+    .reduce<number[][]>((merged, run) => {
+      const last = merged.at(-1)
+      const first = run[0] ?? -1
+      if (last && joined(first) && (last.at(-1) ?? -2) + 1 === first) last.push(...run)
+      else merged.push([...run])
+      return merged
+    }, [])
   const order = (a: readonly number[], b: readonly number[]) => (a[0] ?? 0) - (b[0] ?? 0)
+  const started = (run: readonly number[]): number[][] =>
+    run.reduce<number[][]>((parts, index, at) => {
+      const event = events[index]
+      const starts = at > 0 && event?.kind === 'notes' && event.marks?.beam === 'start'
+      const last = parts.at(-1)
+      if (!last || starts) parts.push([index])
+      else last.push(index)
+      return parts
+    }, [])
   return {
-    beams: [...beams, ...tupletBeams].filter((beam) => beam.length > 1).sort(order),
+    beams: [...beams, ...tupletBeams]
+      .flatMap(started)
+      .filter((beam) => beam.length > 1)
+      .sort(order),
     tuplets,
   }
 }
 
-export const beamGroupAt = (meter: Meter, tick: Tick): number =>
-  groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter), meter), tick)
+export const beamGroupAt = (meter: Meter, tick: Tick, grouping: BeamGrouping = 'meter'): number =>
+  groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter), meter, grouping), tick)
 
 export function beamedStems(
   events: readonly ScoreEvent[],
@@ -102,6 +176,19 @@ export function beamedStems(
 ): readonly ScoreEvent[] {
   const sides = new Map<number, StemSide>()
   for (const beam of beams) {
+    const notes = beam.flatMap((index) => {
+      const event = events[index]
+      return event?.kind === 'notes' ? [{ index, event }] : []
+    })
+    if (notes.some(({ event }) => event.marks?.beamCentred)) {
+      const pitches = notes.flatMap(({ event }) => event.notes.map((n) => n.midi))
+      const middle = (Math.min(...pitches) + Math.max(...pitches)) / 2
+      for (const { index, event } of notes) {
+        const lowest = Math.min(...event.notes.map((n) => n.midi))
+        sides.set(index, lowest > middle ? 'down' : 'up')
+      }
+      continue
+    }
     const first = beam
       .map((index) => events[index])
       .find((event) => event?.kind === 'notes' && event.marks?.stem)

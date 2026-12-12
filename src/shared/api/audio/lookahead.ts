@@ -1,9 +1,9 @@
 import type { Sound } from '@/shared/lib/schedule'
 import type { Ticker } from '@/shared/lib/ticker'
-import type { SoundGain } from './types'
+import type { SoundGain, SoundPan } from './types'
 
 interface Lookahead {
-  add(sounds: readonly Sound[], at: number, gain?: SoundGain): void
+  add(sounds: readonly Sound[], at: number, gain?: SoundGain, pan?: SoundPan): void
   clear(): void
   readonly pending: number
 }
@@ -14,6 +14,7 @@ interface Queued {
   readonly sound: Sound
   readonly at: number
   readonly gain: SoundGain | undefined
+  readonly pan: SoundPan | undefined
 }
 
 export function createLookahead({
@@ -23,7 +24,7 @@ export function createLookahead({
   ticker,
 }: {
   now: () => number
-  render: (sound: Sound, at: number, gain: number) => void
+  render: (sound: Sound, at: number, gain: number, pan: number) => void
   horizon?: number
   ticker: Ticker
 }): Lookahead {
@@ -41,14 +42,14 @@ export function createLookahead({
     if (ahead === 0) return
     const due = ahead === -1 ? queue : queue.slice(0, ahead)
     queue = ahead === -1 ? [] : queue.slice(ahead)
-    for (const { sound, at, gain } of due)
-      if (at >= time - STALE) render(sound, at, gain ? gain(sound) : 1)
+    for (const { sound, at, gain, pan } of due)
+      if (at >= time - STALE) render(sound, at, gain ? gain(sound) : 1, pan ? pan(sound) : 0)
     if (queue.length === 0) stopTimer()
   }
 
   return {
-    add(sounds, at, gain) {
-      const added = sounds.map((sound) => ({ sound, at: at + sound.at, gain }))
+    add(sounds, at, gain, pan) {
+      const added = sounds.map((sound) => ({ sound, at: at + sound.at, gain, pan }))
       queue = [...queue, ...added].sort((a, b) => a.at - b.at)
       renderDue()
       if (queue.length > 0 && stopTicking === null) stopTicking = ticker(renderDue)

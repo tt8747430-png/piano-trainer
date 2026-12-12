@@ -15,11 +15,11 @@ export function SidebarSearch({ collapsed, combo }: { collapsed: boolean; combo:
   const button = (
     <button
       type="button"
-      aria-label={label}
+      aria-label={collapsed ? label : undefined}
       title={keyHint(label, combo, mac)}
       onClick={() => palette.open()}
       className={cn(
-        'flex h-11 items-center gap-2 rounded-control text-muted-foreground transition-colors duration-200 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3',
+        'flex h-11 items-center gap-2 rounded-control text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3',
         collapsed ? 'w-11 justify-center self-center' : 'w-full border border-input bg-card px-3',
       )}
     >
@@ -27,7 +27,7 @@ export function SidebarSearch({ collapsed, combo }: { collapsed: boolean; combo:
       {collapsed ? null : (
         <>
           <span className="flex-1 text-left text-subhead">{label}</span>
-          <Kbd>{hint}</Kbd>
+          <Kbd aria-hidden>{hint}</Kbd>
         </>
       )}
     </button>

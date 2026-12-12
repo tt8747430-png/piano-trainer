@@ -1,10 +1,10 @@
 import { useTranslation } from 'react-i18next'
 import { useLibrary, useLibraryStoreApi } from '@/entities/library'
 import type { Piece } from '@/entities/piece'
-import { LookFields, setSongLook } from '@/features/manage-library'
+import { LookFields, setSongLook } from '@/features/manage-items'
 import { cn } from '@/shared/lib'
 import { Button } from '@/shared/ui/primitives/button'
-import { PieceCover, PieceMark } from '@/widgets/piece-cover'
+import { PieceCover, PieceMark } from '@/widgets/item-head'
 import { Picker } from './PropertyPicker'
 
 export function SongCoverPicker({ piece, className }: { piece: Piece; className?: string }) {
@@ -22,7 +22,7 @@ export function SongCoverPicker({ piece, className }: { piece: Piece; className?
             {...props}
             aria-label={t('changeCover')}
             title={t('changeCover')}
-            className="block rounded-thumb transition-transform duration-200 ease-out active:scale-[0.98] focus-visible:outline-offset-2 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-thumb"
+            className="block rounded-thumb transition-transform duration-quick ease-out active:scale-[0.98] focus-visible:outline-offset-2 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-thumb"
           >
             <PieceMark entry={piece} />
           </button>

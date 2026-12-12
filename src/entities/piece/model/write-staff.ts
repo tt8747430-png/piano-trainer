@@ -2,7 +2,7 @@ import type { StaffNote } from '@/shared/lib/arrangement'
 import type { Tick } from '@/shared/lib/music'
 import { pitchText } from './music'
 import { writeMarks } from './note-marks'
-import { beatsText } from './write-chart'
+import { beatsText } from './beats'
 
 interface BarSpan {
   readonly startTick: Tick

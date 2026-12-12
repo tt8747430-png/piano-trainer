@@ -28,6 +28,7 @@
   --color-on-band-ring: var(--on-band-ring);
   --color-bar-on: var(--bar-on);
   --color-rail-chosen: var(--rail-chosen);
+  --color-zone: var(--zone);
   --color-card-foreground: var(--card-foreground);
   --color-chosen: var(--chosen);
   --color-chosen-honey: var(--chosen-honey);
@@ -146,6 +147,11 @@
   --color-on-role: var(--on-role);
 }
 @theme {
+  --leading-natural: normal;
+  --z-index-dock: 20;
+  --z-index-bar: 30;
+  --z-index-layer: 50;
+  --z-index-toast: 60;
   --radius-control: var(--radius);
   --radius-card: calc(var(--radius) + 2px);
   --radius-sheet: calc(var(--radius) + 10px);
@@ -311,6 +317,7 @@
   :focus-visible {
     outline: 3px solid var(--color-ring);
     outline-offset: 2px;
+    scroll-margin: 5px;
   }
   html:has([data-slot='pinned']) {
     scroll-padding-top: calc(
@@ -326,6 +333,14 @@
   html:has([data-slot='docked']) {
     scroll-padding-top: calc(--spacing(20) + max(--spacing(4), env(safe-area-inset-top)));
   }
+}
+@utility duration-quick {
+  --tw-duration: 150ms;
+  transition-duration: 150ms;
+}
+@utility duration-move {
+  --tw-duration: 250ms;
+  transition-duration: 250ms;
 }
 @utility bar-title {
   animation: bar-title linear both;
@@ -415,6 +430,24 @@
 @utility card {
   @apply rounded-card bg-card ring-1 ring-border;
 }
+@utility line-t {
+  @apply shadow-[inset_0_1px_0_var(--color-border)];
+}
+@utility line-b {
+  @apply shadow-[inset_0_-1px_0_var(--color-border)];
+}
+@utility line-s {
+  @apply shadow-[inset_1px_0_0_var(--color-border)];
+}
+@utility line-e {
+  @apply shadow-[inset_-1px_0_0_var(--color-border)];
+}
+@utility line-in {
+  @apply shadow-[inset_0_0_0_1px_var(--color-border)];
+}
+@utility line-out {
+  @apply shadow-[0_0_0_1px_var(--color-border)];
+}
 @utility rows-line {
   :where(& > :not(:last-child)) {
     position: relative;
@@ -491,9 +524,10 @@
 @custom-variant chosen (&:is([aria-pressed='true'], [aria-checked='true'], [data-checked], [aria-current='page'], [aria-selected='true'], [data-status='active'], [data-active]));
 @utility choice {
   transition-property: color, background-color, border-color;
-  transition-duration: 200ms;
+  transition-duration: 150ms;
   transition-timing-function: var(--ease-out);
   &:hover:not(:disabled, [data-disabled], [aria-disabled='true']) {
+    transition-duration: 0s;
     background-color: var(--color-muted);
     color: var(--color-foreground);
   }
@@ -736,6 +770,17 @@
 @utility elevation-thumb {
   box-shadow: var(--elevation-thumb);
 }
+@utility scroll-hint {
+  background:
+    linear-gradient(var(--background) 0 0) bottom / 100% 1.5rem no-repeat local,
+    radial-gradient(
+        farthest-side at 50% 100%,
+        color-mix(in oklab, var(--foreground) 30%, transparent),
+        transparent
+      )
+      bottom / 100% 1.25rem no-repeat scroll,
+    var(--background);
+}
 @utility elevation-menu {
   box-shadow: var(--elevation-menu);
 }
@@ -744,6 +789,13 @@
 }
 @utility glass {
   background-color: var(--glass);
+  backdrop-filter: blur(24px) saturate(1.8);
+  box-shadow:
+    0 0 0 1px var(--border),
+    var(--elevation-float);
+}
+@utility glass-menu {
+  background-color: var(--glass-menu);
   backdrop-filter: blur(24px) saturate(1.8);
   box-shadow:
     0 0 0 1px var(--border),

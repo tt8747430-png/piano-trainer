@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useFold } from '@/features/fold-section'
+import { useFold } from '@/features/preferences'
 import { FoldSection, SeeAll } from '@/shared/ui'
 
 export function ProfileSection({

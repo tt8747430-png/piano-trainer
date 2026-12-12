@@ -3,7 +3,7 @@ import { midi, pitchClass, type Midi, type PitchClass } from './pitch'
 export const LETTERS = ['C', 'D', 'E', 'F', 'G', 'A', 'B'] as const
 export type Letter = (typeof LETTERS)[number]
 
-const ACCIDENTALS = [-2, -1, 0, 1, 2] as const
+const ACCIDENTALS = [-3, -2, -1, 0, 1, 2, 3] as const
 export type Accidental = (typeof ACCIDENTALS)[number]
 export const isAccidental = (semitones: number): semitones is Accidental =>
   ACCIDENTALS.some((accidental) => accidental === semitones)
@@ -24,11 +24,13 @@ const NATURAL_PITCHES: Readonly<Record<Letter, number>> = {
 }
 
 const ACCIDENTAL_SIGNS: Readonly<Record<Accidental, string>> = {
+  [-3]: '♭𝄫',
   [-2]: '𝄫',
   [-1]: '♭',
   0: '',
   1: '#',
   2: '𝄪',
+  3: '#𝄪',
 }
 
 const ACCIDENTALS_WRITTEN = new Map<string, Accidental>([
@@ -43,6 +45,13 @@ const ACCIDENTALS_WRITTEN = new Map<string, Accidental>([
   ['##', 2],
   ['♯♯', 2],
   ['𝄪', 2],
+  ['bbb', -3],
+  ['♭♭♭', -3],
+  ['♭𝄫', -3],
+  ['###', 3],
+  ['♯♯♯', 3],
+  ['#𝄪', 3],
+  ['♯𝄪', 3],
 ])
 
 export const note = (letter: Letter, accidental: Accidental = 0): SpelledNote => ({
@@ -87,8 +96,8 @@ export const writtenOctave = (key: Midi, spelled: SpelledNote): number =>
 export const noteName = (spelled: SpelledNote): string =>
   spelled.letter + ACCIDENTAL_SIGNS[spelled.accidental]
 
-export const writtenName = (key: Midi, spelled: SpelledNote): string =>
-  `${noteName(spelled)}${writtenOctave(key, spelled)}`
+export const writtenName = (key: Midi, spelled: SpelledNote, shift = 0): string =>
+  `${noteName(spelled)}${writtenOctave(key, spelled) + shift}`
 
 const isLetter = (value: string): value is Letter => LETTERS.some((letter) => letter === value)
 
@@ -140,11 +149,6 @@ export function plainRoot(spelled: SpelledNote): SpelledNote {
     (spelled.accidental === -1 && (spelled.letter === 'F' || spelled.letter === 'C')) ||
     (spelled.accidental === 1 && (spelled.letter === 'E' || spelled.letter === 'B'))
   return odd ? plainSpelling(pitchClassOf(spelled), spelled.accidental > 0) : spelled
-}
-
-export function soundsAs(spelled: SpelledNote): SpelledNote | undefined {
-  const plain = plainRoot(spelled)
-  return plain === spelled ? undefined : plain
 }
 
 export function rootSpelling(pc: PitchClass, preferSharps: boolean): SpelledNote {

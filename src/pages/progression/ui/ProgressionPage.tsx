@@ -7,7 +7,7 @@ import {
   type OwnProgression,
 } from '@/entities/practice-library'
 import { progressionById, type LibraryProgression } from '@/entities/progression-library'
-import { saveProgression, useMarkPracticeUsed } from '@/features/manage-practice-library'
+import { saveProgression, useMarkPracticeUsed } from '@/features/manage-items'
 import { useSetSearch } from '@/shared/lib'
 import { keyFromParam } from '@/shared/lib/music'
 import {
@@ -15,7 +15,7 @@ import {
   libraryView,
   progressionSearch,
   type ProgressionSearch,
-} from '@/widgets/progression-explorer'
+} from '@/widgets/explorer'
 import { ProgressionScreen } from './ProgressionScreen'
 
 export function ProgressionPage() {

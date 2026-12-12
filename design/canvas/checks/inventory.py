@@ -1,5 +1,5 @@
 import re, os, json, glob
-C = '/home/user/piano-trainer/design/canvas/'
+C = os.path.dirname(os.path.dirname(os.path.abspath(__file__))) + '/'
 P = C + 'practice/project/'
 idx = open(C + 'index.py').read()
 areas = []
@@ -41,7 +41,7 @@ for k in kits:
 json.dump(inv, open(C + 'checks/inventory.json', 'w'), indent=1)
 
 L = ['# The canvas inventory', '', 'Every board, every layer it opens and every kit component, built by `checks/inventory.py` from the',
-     'boards themselves; run it after a rebuild. A layer is named by its `aria-label` (`{{x}}` is a name set by state).', '']
+     'boards themselves; `design/canvas/rebuild.sh` runs it. A layer is named by its `aria-label` (`{{x}}` is a name set by state).', '']
 named = set()
 L.append('## Pages, by area')
 for i, (key, title, pos) in enumerate(areas):
