@@ -82,7 +82,7 @@ export function PhoneMenuPanel({
         align="end"
         sideOffset={4}
         aria-label={title}
-        className="max-h-[calc(var(--available-height)-3rem)] w-[calc(100vw-2rem)] max-w-none gap-2 overflow-y-auto overscroll-contain rounded-sheet px-2 py-3 text-base elevation-menu!"
+        className="max-h-[calc(var(--available-height)-3rem)] w-[calc(100vw-2rem)] max-w-none gap-2 overflow-y-auto overscroll-contain rounded-sheet px-2 py-3 text-base scroll-hint elevation-menu!"
       >
         <PopoverTitle className="px-3 pt-1 text-center font-sans text-lg/5.5 font-semibold">
           {title}

@@ -94,7 +94,12 @@ export function SignPicker({
   return (
     <Sheet open={open} onOpenChange={change}>
       <SheetTrigger render={trigger} />
-      <SheetContent title={title} {...(description ? { description } : {})} info={info}>
+      <SheetContent
+        title={title}
+        {...(description ? { description } : {})}
+        info={info}
+        dismiss="cancel"
+      >
         <div className="flex flex-col gap-4">{body}</div>
       </SheetContent>
     </Sheet>

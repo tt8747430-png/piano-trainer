@@ -770,6 +770,17 @@
 @utility elevation-thumb {
   box-shadow: var(--elevation-thumb);
 }
+@utility scroll-hint {
+  background:
+    linear-gradient(var(--background) 0 0) bottom / 100% 1.5rem no-repeat local,
+    radial-gradient(
+        farthest-side at 50% 100%,
+        color-mix(in oklab, var(--foreground) 30%, transparent),
+        transparent
+      )
+      bottom / 100% 1.25rem no-repeat scroll,
+    var(--background);
+}
 @utility elevation-menu {
   box-shadow: var(--elevation-menu);
 }

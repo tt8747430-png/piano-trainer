@@ -29,12 +29,10 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Pass 7 Properties fixed; left: text Above/Below and Border rows for a chosen text, chord symbol Hidden and
   Parenthesised rows (the panel says nothing is chosen on a chord symbol).
 - Pass 7 playback fixed (6bf3a221b).
-- Pass 7 left, phone walk (screens in the scratchpad's p7/): a value key does nothing to a tapped note (editor.ts
-  ~736 only sets the input value); the long-press menu cut at x=−12, taller than the screen, closes on lift, shows
-  desktop keys; long-press then drag doesn't select; Lasso selects nothing on touch; small: Intro and tempo marks,
-  palette grab 36 tall, Properties switches 31 and segments 32; landscape flips to Page at a tiny size; the
-  Page/Panorama pill covers the score in landscape; the top-bar menu scrolls with no sign and Print cut; the Clef
-  palette draws C clefs twice; the Tempo sheet has Done and Save; a palette tab doesn't scroll its section to the top.
+- Pass 7 phone walk: fixed the value tap, the long-press menu, landscape keeping Panorama, the menu's scroll hint, the
+  sign sheets' Cancel; rejected (by design): the Clef rows (five clefs wrap in four columns), the smooth tab scroll,
+  the floating Page/Panorama pill. Left: long-press then drag to select; Lasso on touch; small targets (Intro and
+  tempo marks, the palette grab 36 tall, Properties switches 31, segments 32).
 - Pass 7 touch reach fixed (6bf3a221b).
 - Reached: Pass 6 done and pushed (d519532c0); pass 7 reviewers running: playback of marks, Properties and palettes against Dorico, the phone editor walked
 

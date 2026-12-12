@@ -26,6 +26,7 @@ import {
 import { setEditorMode } from '@/features/preferences'
 import { useLocale } from '@/shared/i18n'
 import {
+  LANDSCAPE_PHONE,
   PHONE_UPRIGHT,
   useMediaQuery,
   useSetSearch,
@@ -105,10 +106,12 @@ export function useScoreEditor(
   const editorKeys = useEditorKeys()
   const shown = useSettings(selectScoreView)
   const upright = useMediaQuery(PHONE_UPRIGHT)
+  const sideways = useMediaQuery(LANDSCAPE_PHONE)
+  const phone = upright || sideways
   const [phoneLayout, setPhoneLayout] = useState<SheetView>('panorama')
   const own = useMemo(
-    () => (upright ? { layout: phoneLayout, onLayout: setPhoneLayout } : null),
-    [upright, phoneLayout],
+    () => (phone ? { layout: phoneLayout, onLayout: setPhoneLayout } : null),
+    [phone, phoneLayout],
   )
   const fingers = useSettings((state) => selectPractice(state).fingerNumbers)
   const together = useSettings((state) => CHORD_WINDOW_MS[selectMidi(state).chordWindow])
