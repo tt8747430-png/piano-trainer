@@ -121,6 +121,10 @@ spaces), the whole drag one Undo. The place is kept in the piece's layout as `re
 the labels' and bar marks' places, and drawn by moving the rest's glyph after engraving (`placeBarMarks`), so its
 target and the Player follow. Keyboard shortcuts › On the score lists Move a rest · Drag it up or down.
 
+With the caret on a rest and nothing chosen, ⌥↑ and ⌥↓ move it a staff position, as Dorico's Alt+arrows move a
+rest (2026-12-11; `restLifted`, `editor.ts`). The drag and the keys share one `shiftedLayout`, now in
+`features/edit-score`.
+
 ### A palette tile dragged onto a note (2026-12-10)
 
 From the gesture audit (MuseScore drags a palette cell onto the score; Flat and Dorico apply to the selection): any

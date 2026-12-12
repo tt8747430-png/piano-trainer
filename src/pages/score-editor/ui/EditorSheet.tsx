@@ -52,7 +52,7 @@ import {
 import { useCommentForm } from '../model/comment-form'
 import { useComments } from '../model/use-comments'
 import { say, type TitlePlace } from '@/shared/ui'
-import { shiftedLayout } from '../model/shifted-layout'
+import { shiftedLayout } from '@/features/edit-score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useGestureList } from '../model/use-gesture-list'
 import { useHeardPlayhead } from '../model/use-heard-playhead'

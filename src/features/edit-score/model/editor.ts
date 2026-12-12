@@ -16,7 +16,7 @@ import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway 
 import { versesMoved } from './lyric-verses'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
-import { singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
+import { restKey, singleStaff, staffPlace, ticksOf } from '@/shared/lib/notation'
 import {
   chordNoteStep,
   reachStaff,
@@ -27,7 +27,15 @@ import {
 } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
-import { isHandLayer, lyricsLayer, type Draft, type Layer, type NoteLayer } from './draft'
+import {
+  isHandLayer,
+  layerStaff,
+  lyricsLayer,
+  type Draft,
+  type Layer,
+  type NoteLayer,
+} from './draft'
+import { shiftedLayout } from './shifted-layout'
 import {
   barsCounted,
   barsBy,
@@ -137,6 +145,7 @@ import {
   clearUnder,
   withNotes,
   type Where,
+  notesOf,
 } from './notes'
 import { setTime } from './meters'
 import {
@@ -369,6 +378,19 @@ export function reduce(state: EditorState, action: EditorAction): EditorState {
   return grew.waiting.length > 0 && (grew.layer !== state.layer || ENDS_WAITING.has(action.type))
     ? { ...grew, waiting: [] }
     : grew
+}
+
+const restAt = (draft: Draft, layer: NoteLayer, at: Tick): boolean =>
+  !notesOf(draft, layer).some((n) => n.startTick <= at && at < n.startTick + n.durationTicks)
+
+function restLifted(state: EditorState, layer: NoteLayer, steps: number): EditorState {
+  const key = restKey(layerStaff(layer), state.caret)
+  const was = state.draft.layout?.labelShifts?.[key]
+  const next = shiftedLayout(state.draft.layout, key, was?.x ?? 0, (was?.y ?? 0) - steps)
+  const { layout: _was, ...draft } = state.draft
+  return commit(state, Object.keys(next).length > 0 ? { ...draft, layout: next } : draft, {
+    struck: null,
+  })
 }
 
 const UNDOING: ReadonlySet<EditorAction['type']> = new Set(['undo', 'redo', 'undoTo'])
@@ -915,6 +937,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       })
     }
     case 'step':
+      if (layer !== 'chords' && !state.selection && restAt(draft, layer, caret))
+        return restLifted(state, layer, action.steps)
       return layer === 'chords'
         ? state
         : commit(

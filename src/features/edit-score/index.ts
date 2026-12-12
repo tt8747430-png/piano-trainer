@@ -1,3 +1,4 @@
+export { shiftedLayout } from './model/shifted-layout'
 export { shownRows, topStaff } from './model/rows'
 export { clefAt, movedClef } from './model/clefs'
 export { moveSection } from './model/sections'

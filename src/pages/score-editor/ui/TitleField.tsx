@@ -14,7 +14,7 @@ import {
 } from '@/shared/ui'
 import { CREDITS_SHIFT, HEAD_STEP, TITLE_SHIFT } from '@/shared/ui/score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
-import { shiftedLayout } from '../model/shifted-layout'
+import { shiftedLayout } from '@/features/edit-score'
 
 const DRAG_FROM = 8
 
