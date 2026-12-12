@@ -201,6 +201,10 @@ export interface Performance {
   readonly ossia?: readonly PerformanceNote[]
   readonly beatGroups: readonly BeatGroup[]
   readonly pedal: readonly PedalEvent[]
-  readonly timing?: readonly { readonly startTick: Tick; readonly marks: NoteMarks }[]
+  readonly timing?: readonly {
+    readonly startTick: Tick
+    readonly durationTicks: Tick
+    readonly marks: NoteMarks
+  }[]
   readonly liveTempo?: readonly LiveBeat[]
 }

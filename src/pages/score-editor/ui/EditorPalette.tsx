@@ -18,7 +18,7 @@ import { chosenNotes } from '@/features/edit-score'
 import { setPaletteCategory } from '@/features/preferences'
 import { cn, useRovingFocus, useScrollMotion } from '@/shared/lib'
 import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
-import { KeysWait } from '@/shared/ui'
+import { COARSE_REACH, KeysWait } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldReason } from '../model/use-field-reason'
 import { FIELD_KEYS } from './field-keys'
@@ -671,7 +671,10 @@ export function NotationsZone({
               aria-label={label}
               title={label}
               onClick={() => setPopovers(Icon === Keyboard)}
-              className="grid size-10 place-items-center rounded-thumb text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3 aria-pressed:bg-link aria-pressed:text-background"
+              className={cn(
+                COARSE_REACH,
+                'relative grid size-10 place-items-center rounded-thumb text-muted-foreground hover:text-foreground focus-visible:-outline-offset-3 aria-pressed:bg-link aria-pressed:text-background',
+              )}
             >
               <Icon aria-hidden className="size-5" />
             </button>

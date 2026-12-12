@@ -221,6 +221,7 @@ export {
   BandOptions,
   BandPill,
   BandTransport,
+  COARSE_REACH,
   GoToStartGlyph,
   PlayGlyph,
   type TransportKeys,

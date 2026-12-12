@@ -46,7 +46,7 @@ const QUALIFIED: Readonly<Record<TempoQualifier, (held: number) => number>> = {
   doppio: (held) => (held > 1 ? 2 : 0.5),
 }
 const CHANGE_TICKS = 2 * TICKS_PER_BEAT
-const STEP = TICKS_PER_BEAT / 8
+const STEP = TICKS_PER_BEAT / 32
 
 type Marked = readonly {
   readonly startTick: Tick
@@ -125,6 +125,10 @@ function tempoChanges(
         })
       return changes
     })
+    .filter(
+      (change, i, all) =>
+        all.findIndex((other) => other.tick === change.tick && other.kind === change.kind) === i,
+    )
     .concat(eased, followed)
     .sort((a, b) => a.tick - b.tick)
 }
@@ -177,7 +181,7 @@ export function tempoWarp(
     for (let i = sums.length; i <= steps; i += 1)
       sums.push((sums[i - 1] ?? 0) + STEP / stepFactor(changes, i - 1))
     const base = sums[steps] ?? 0
-    return base + (tick - steps * STEP) / factorAt(changes, tick)
+    return base + (tick - steps * STEP) / stepFactor(changes, steps)
   }
 }
 

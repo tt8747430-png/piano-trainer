@@ -28,7 +28,7 @@ import {
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
-import { Segmented } from '@/shared/ui'
+import { COARSE_REACH, Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
@@ -540,7 +540,10 @@ export function LowerZoneTabs({
             role="tab"
             aria-selected={on}
             onClick={() => onProperties(to)}
-            className="h-10 rounded-thumb px-4 text-sm font-semibold text-foreground focus-visible:-outline-offset-3 aria-selected:bg-card aria-selected:elevation-thumb"
+            className={cn(
+              COARSE_REACH,
+              'relative h-10 rounded-thumb px-4 text-sm font-semibold text-foreground focus-visible:-outline-offset-3 aria-selected:bg-card aria-selected:elevation-thumb',
+            )}
           >
             {label}
           </button>

@@ -30,6 +30,7 @@ import {
   type Midi,
   type SpelledNote,
   type Tick,
+  FERMATAS,
   type NoteMarks,
   playsOnPass,
 } from '@/shared/lib/music'
@@ -154,6 +155,7 @@ function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMar
   notes: readonly N[],
   chart: Chart,
   bars: readonly PerformanceBar[],
+  endsABar: (n: N) => boolean = () => false,
 ): N[] {
   const starts: Tick[] = []
   let tick = 0
@@ -169,7 +171,12 @@ function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMar
     const from = starts[bar.written] ?? 0
     const to = starts[bar.written + 1] ?? Infinity
     return notes
-      .filter((n) => n.startTick >= from && n.startTick < to && playsOnPass(n.marks, pass))
+      .filter((n) =>
+        endsABar(n)
+          ? n.startTick > from && n.startTick <= to
+          : n.startTick >= from && n.startTick < to,
+      )
+      .filter((n) => playsOnPass(n.marks, pass))
       .map((n) => ({ ...n, startTick: n.startTick - from + bar.startTick }))
   })
 }
@@ -270,6 +277,15 @@ function chordAt(chords: readonly PlacedChord[], starts: readonly Tick[], tick: 
     ? index
     : undefined
 }
+
+const FERMATA_MARKS: ReadonlySet<string> = new Set(FERMATAS)
+
+const timesTheMusic = (marks: NoteMarks): boolean =>
+  marks.expression !== undefined ||
+  marks.tempoEquation !== undefined ||
+  marks.tempo !== undefined ||
+  marks.swing !== undefined ||
+  (marks.articulations ?? []).some((each) => FERMATA_MARKS.has(each))
 
 export function transposeChord(chord: Chord, from: SpelledNote, to: SpelledNote): Chord {
   const root = transposeNote(chord.root, from, to, 2)
@@ -702,16 +718,15 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     }
   })
 
-  const timing = notes.flatMap(({ startTick, marks }) =>
-    marks?.expression !== undefined || marks?.tempoEquation !== undefined
-      ? [{ startTick, marks }]
-      : [],
+  const timing = notes.flatMap(({ startTick, durationTicks, marks }) =>
+    marks !== undefined && timesTheMusic(marks) ? [{ startTick, durationTicks, marks }] : [],
   )
   const written = (chart.pedal ?? []).map(({ tick, ...rest }) => ({ startTick: tick, ...rest }))
   const pedal = pedalLine(
-    (options.unfold ? unrolled(written, chart, layout.bars) : written).map(
-      ({ startTick, ...rest }) => ({ tick: startTick, ...rest }),
-    ),
+    (options.unfold
+      ? unrolled(written, chart, layout.bars, (event) => event.kind === 'up' && event.startTick > 0)
+      : written
+    ).map(({ startTick, ...rest }) => ({ tick: startTick, ...rest })),
   )
   return {
     key: options.keepSignature ? chart.key : key,

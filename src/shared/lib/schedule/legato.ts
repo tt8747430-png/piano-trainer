@@ -1,16 +1,23 @@
 import type { NoteHand } from '@/shared/lib/arrangement'
 import type { NoteMarks, Tick } from '@/shared/lib/music'
 
+export const partOf = ({ hand, staff }: { readonly hand: NoteHand; readonly staff?: number }) =>
+  `${hand} ${staff ?? ''}`
+
 export function joinedNotes(
   notes: readonly {
     readonly startTick: Tick
     readonly hand: NoteHand
+    readonly staff?: number
     readonly marks?: NoteMarks
   }[],
 ): Set<number> {
   const joined = new Set<number>()
-  const hands = new Map<NoteHand, number[]>()
-  notes.forEach((note, index) => hands.set(note.hand, [...(hands.get(note.hand) ?? []), index]))
+  const hands = new Map<string, number[]>()
+  notes.forEach((note, index) => {
+    const part = partOf(note)
+    hands.set(part, [...(hands.get(part) ?? []), index])
+  })
   for (const indexes of hands.values()) {
     const onsets = new Map<Tick, number[]>()
     for (const index of indexes) {

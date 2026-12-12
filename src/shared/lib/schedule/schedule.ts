@@ -271,7 +271,7 @@ export function schedule(performance: Performance, options: ScheduleOptions): Sc
     const partner = partners[i] === undefined ? undefined : performance.notes[partners[i]]
     if (inTremolo.has(i) && n.startTick >= fromTick) return []
     const start = Math.max(fromTick, n.startTick)
-    const released = pedal(n.startTick) ?? 0
+    const released = pedal(n.startTick, n.startTick + n.durationTicks) ?? 0
     const written = Math.min(n.startTick + n.durationTicks, toTick)
     const end = Math.min(Math.max(written, released), toTick)
     const full = till(end) - at(start)

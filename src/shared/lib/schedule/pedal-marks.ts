@@ -22,9 +22,10 @@ export function pedalSpans(events: readonly PedalEvent[]): PedalSpan[] {
   return spans
 }
 
-export function pedalHeld(events: readonly PedalEvent[]): (tick: Tick) => Tick | null {
+export function pedalHeld(events: readonly PedalEvent[]): (start: Tick, end: Tick) => Tick | null {
   const spans = pedalSpans(events)
-  return (tick) => spans.find((span) => tick >= span.from && tick < span.to)?.to ?? null
+  return (start, end) =>
+    spans.filter((span) => span.from < end && span.to > start).at(-1)?.to ?? null
 }
 
 export function pedalSpanAt(events: readonly PedalEvent[], tick: Tick): PedalSpan | null {

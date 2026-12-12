@@ -25,11 +25,20 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
-- Item: the score editor review loop, pass 6
-- Reached: pass 6 rendering and screen fixes pushed (e6212832a); model fixes made: a rest over a filtered selection,
-  paste at the selection's start, swap across staves, delete in Insert closes the gap across its scope, Global insert
-  grows bars for pushed chords and pedal, both-staves Insert makes room in the other hand.
-- Pass 6 done: Player-scope Insert and Insert delete carry voices 2–4 (riding staves marked `rides`). Next: pass 7.
+- Item: the score editor review loop, pass 7
+- Pass 7 left, Properties and palettes: Stem off sends flip (one staff); rows read only the caret staff (read across
+  selectedStaves); a chosen mark shows only Common (add its group's rows); Join never pressed (beamedAs skips the first
+  onset); Size only with a dynamic or text; tempo group split (Final speed vs Approximate/Text); Dynamics rows by
+  hairpin vs dynamic; Tuplets/Ties/Fingering rows and their palette flags only when the notes carry one; text keys
+  read the first chosen note, not the caret; Placement guard compares the shown value; missing rows: centred beam,
+  partial beam, poco/molto, text Above/Below and Border, chord symbol Hidden and Parenthesised.
+- Pass 7 left, playback: timing keeps only expression notes, so fermatas, ♩= and swing go silent (arrange.ts ~705);
+  a short turn ends on the wrong pitch; tempo sampled on a 32nd grid (exact integration); pedal pressed after a key
+  doesn't hold it; pedal up at a repeat barline lost; rit./accel. compounded per chord note; dynamics, hairpins and
+  slurs grouped by hand only across extra staves; cresc. toward sub. p fades down; measured tremolo miscounted and
+  base-tempo 32nds; stress, unstress and three breath marks silent; glissando overruns its note; al niente ignored.
+- Pass 7 left, touch: Panels/Popovers and Keyboard/Properties switches 40px at 1024 touch (Band's REACH).
+- Reached: Pass 6 done and pushed (d519532c0); pass 7 reviewers running: playback of marks, Properties and palettes against Dorico, the phone editor walked
 
 ## The owner's asks, verbatim (open)
 
