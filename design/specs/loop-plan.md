@@ -25,16 +25,12 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
-- Item: the score editor review loop, pass 7
-- Pass 7 Properties fixed; left: text Above/Below and Border rows for a chosen text, chord symbol Hidden and
-  Parenthesised rows (the panel says nothing is chosen on a chord symbol).
-- Pass 7 playback fixed (6bf3a221b).
-- Pass 7 phone walk: fixed the value tap, the long-press menu, landscape keeping Panorama, the menu's scroll hint, the
-  sign sheets' Cancel; rejected (by design): the Clef rows (five clefs wrap in four columns), the smooth tab scroll,
-  the floating Page/Panorama pill. Left: long-press then drag to select; Lasso on touch; small targets (Intro and
-  tempo marks, the palette grab 36 tall, Properties switches 31, segments 32).
-- Pass 7 touch reach fixed (6bf3a221b).
-- Reached: Pass 6 done and pushed (d519532c0); pass 7 reviewers running: playback of marks, Properties and palettes against Dorico, the phone editor walked
+- Item: the score editor review loop, pass 8
+- Pass 7 done (86c64fbfe and before): playback, Properties, phone walk. Not reproduced or by design: Lasso by touch
+  (15 notes chosen in a real touch drag), long-press drag, the labels' targets (44 by their reach). Left from pass 7:
+  text Above/Below and Border rows for a chosen text; chord symbol Hidden and Parenthesised rows.
+- Reached: pass 8 reviewers running: saving, undo and history; keyboard-only and screen-reader use; MusicXML and MIDI
+  round trips of a whole song.
 
 ## The owner's asks, verbatim (open)
 
