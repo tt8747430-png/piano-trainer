@@ -1,6 +1,7 @@
 import type {
   BarMarks,
   Chord,
+  ChordLook,
   Clef,
   Finger,
   Hand,
@@ -15,11 +16,13 @@ import type {
   Tick,
   Tone,
   TempoUnit,
+  OtherVoice,
 } from '@/shared/lib/music'
 
 export interface ChartChord extends Chord {
   readonly beats: number
   readonly method?: string
+  readonly look?: ChordLook
 }
 export interface HandNote {
   readonly midi: Midi
@@ -29,7 +32,7 @@ export interface HandNote {
   readonly finger?: Finger
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
-  readonly voice?: 2
+  readonly voice?: OtherVoice
   readonly cross?: true
   readonly courtesy?: true
 }
@@ -41,6 +44,7 @@ export interface ChartBar extends BarMarks {
   readonly chords: readonly ChartChord[]
   readonly beats: number
   readonly hands?: WrittenHands
+  readonly ossia?: WrittenHands
   readonly clefs?: HandClefs
 }
 export interface ChartSection {
@@ -53,6 +57,8 @@ export interface Chart {
   readonly meter: Meter
   readonly timeSymbol?: true
   readonly tempoUnit?: TempoUnit
+  readonly tempoText?: string
+  readonly tempoTo?: number
   readonly sections: readonly ChartSection[]
   readonly pedal?: readonly PedalEvent[]
 }
@@ -135,6 +141,7 @@ export interface PerformedChord extends Chord {
   readonly durationTicks: Tick
   readonly bar: number
   readonly method?: string
+  readonly look?: ChordLook
   readonly pattern?: string
   readonly hand?: readonly Midi[]
 }
@@ -163,7 +170,7 @@ export interface PerformanceNote {
   readonly chord?: number
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
-  readonly voice?: 2
+  readonly voice?: OtherVoice
   readonly cross?: true
   readonly courtesy?: true
 }
@@ -173,18 +180,31 @@ export interface BeatGroup {
   readonly chord?: number
   readonly notes: readonly number[]
 }
+export interface LiveBeat {
+  readonly tick: Tick
+  readonly until: Tick
+  readonly factor: number
+}
 export interface Performance {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
   readonly plain?: true
   readonly tempoUnit?: TempoUnit
+  readonly tempoText?: string
+  readonly tempoTo?: number
   readonly totalTicks: Tick
   readonly staves?: readonly { readonly clef: Clef }[]
   readonly bars: readonly PerformanceBar[]
   readonly chords: readonly PerformedChord[]
   readonly notes: readonly PerformanceNote[]
+  readonly ossia?: readonly PerformanceNote[]
   readonly beatGroups: readonly BeatGroup[]
   readonly pedal: readonly PedalEvent[]
-  readonly timing?: readonly { readonly startTick: Tick; readonly marks: NoteMarks }[]
+  readonly timing?: readonly {
+    readonly startTick: Tick
+    readonly durationTicks: Tick
+    readonly marks: NoteMarks
+  }[]
+  readonly liveTempo?: readonly LiveBeat[]
 }

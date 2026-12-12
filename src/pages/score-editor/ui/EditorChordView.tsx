@@ -1,8 +1,7 @@
 import { selectScoreView, useSettings, type MusicView } from '@/entities/settings'
-import { beatGroupFrom } from '@/features/practice'
+import { beatGroupFrom } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
-import { ChordView } from '@/widgets/chord-views'
-import { useHeadings } from '@/widgets/score-sheet'
+import { ChordView, useHeadings } from '@/widgets/score-view'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useHeardPlayhead } from '../model/use-heard-playhead'
 

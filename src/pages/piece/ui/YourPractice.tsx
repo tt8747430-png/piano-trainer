@@ -6,10 +6,10 @@ import type { Piece } from '@/entities/piece'
 import { selectPractised, useProgress } from '@/entities/progress'
 import { HANDS } from '@/shared/lib/schedule'
 import { nextStep, practiceSummary, useTakes, type NextStep } from '@/entities/take'
-import { loopParam } from '@/features/practice'
+import { loopParam } from '@/features/playback'
 import { formatPercent, useLocale } from '@/shared/i18n'
 import type { Performance } from '@/shared/lib/arrangement'
-import { barNumber, opensOnPickup } from '@/shared/lib/music'
+import { printedBarNumber, opensOnPickup, type BarMarks } from '@/shared/lib/music'
 import { ButtonLink, ProgressBar, SettingsGroup } from '@/shared/ui'
 import { monthDaySaid } from '@/shared/lib'
 
@@ -84,9 +84,11 @@ export function YourPractice({ piece, performance }: { piece: Piece; performance
                     >
                       <span className="sr-only">
                         {share === null
-                          ? t('practice.barNone', { bar: barNumber(bar, pickup) })
+                          ? t('practice.barNone', {
+                              bar: printedBarNumber(performance.bars, bar, pickup),
+                            })
                           : t('practice.barSaid', {
-                              bar: barNumber(bar, pickup),
+                              bar: printedBarNumber(performance.bars, bar, pickup),
                               percent: percent(Math.round(share * 100)),
                             })}
                       </span>
@@ -98,7 +100,7 @@ export function YourPractice({ piece, performance }: { piece: Piece; performance
           </>
         ) : null}
       </dl>
-      {step ? <StepLink piece={piece} step={step} pickup={pickup} /> : null}
+      {step ? <StepLink piece={piece} step={step} bars={performance.bars} pickup={pickup} /> : null}
     </SettingsGroup>
   )
 }
@@ -133,7 +135,17 @@ function ShareRow({
   )
 }
 
-function StepLink({ piece, step, pickup }: { piece: Piece; step: NextStep; pickup: boolean }) {
+function StepLink({
+  piece,
+  step,
+  bars,
+  pickup,
+}: {
+  piece: Piece
+  step: NextStep
+  bars: readonly BarMarks[]
+  pickup: boolean
+}) {
   const { t } = useTranslation('piece')
   const locale = useLocale()
   const speed = formatPercent(locale, Math.round(step.speed * 100))
@@ -142,9 +154,12 @@ function StepLink({ piece, step, pickup }: { piece: Piece; step: NextStep; picku
     step.kind === 'tempo'
       ? t('practice.next.tempo', { speed })
       : step.bars.first === step.bars.last
-        ? t('practice.next.loopOne', { bar: barNumber(step.bars.first, pickup), speed })
+        ? t('practice.next.loopOne', {
+            bar: printedBarNumber(bars, step.bars.first, pickup),
+            speed,
+          })
         : t('practice.next.loop', {
-            bars: `${barNumber(step.bars.first, pickup)}–${barNumber(step.bars.last, pickup)}`,
+            bars: `${printedBarNumber(bars, step.bars.first, pickup)}–${printedBarNumber(bars, step.bars.last, pickup)}`,
             speed,
           })
   return (

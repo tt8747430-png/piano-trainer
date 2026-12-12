@@ -1,5 +1,13 @@
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { keySignature, signatureKey, writtenKey, type Key, printedNote } from '@/shared/lib/music'
+import {
+  keySignature,
+  OPEN_KEY,
+  signatureKey,
+  writtenKey,
+  type Key,
+  printedNote,
+} from '@/shared/lib/music'
 import { Segmented } from '../Segmented'
 import { PickerCell, PickerGrid } from './PickerGrid'
 import { usePickerLayout } from './picker-layout'
@@ -12,12 +20,16 @@ const FLATS = [-1, -2, -3, -4, -5, -6, -7] as const
 export function KeySignaturePicker({
   value,
   onChange,
+  after,
+  atonal = false,
 }: {
   value: Key
   onChange: (key: Key) => void
+  after?: ReactNode
+  atonal?: boolean
 }) {
   const { t } = useTranslation(['editor', 'music'])
-  const count = keySignature(value)
+  const count = value.open ? null : keySignature(value)
   const layout = usePickerLayout()
   const cell = (each: number) => {
     const major = signatureKey(each, false)
@@ -75,15 +87,19 @@ export function KeySignaturePicker({
             { label: t('music:key.flats'), cells: FLATS.map(bare) },
           ]}
         />
-        {count === 0 ? null : (
-          <button
-            type="button"
-            onClick={() => onChange(value.minor ? signatureKey(0, true) : signatureKey(0, false))}
-            className="flex min-h-11 items-center self-start rounded-control px-1 text-base font-semibold text-link hover:underline"
-          >
-            {t('music:key.noSignature')}
-          </button>
-        )}
+        {atonal ? <OpenKeyCell value={value} onChange={onChange} /> : null}
+        <div className="flex flex-wrap items-center gap-2">
+          {after}
+          {count === 0 ? null : (
+            <button
+              type="button"
+              onClick={() => onChange(value.minor ? signatureKey(0, true) : signatureKey(0, false))}
+              className="flex min-h-11 items-center rounded-control px-1 text-base font-semibold text-link hover:underline"
+            >
+              {t('music:key.noSignature')}
+            </button>
+          )}
+        </div>
       </div>
     )
   }
@@ -101,10 +117,27 @@ export function KeySignaturePicker({
       <div
         role="group"
         aria-label={t('music:key.label')}
-        className="grid grid-cols-3 gap-px overflow-hidden rounded-control border border-hairline bg-hairline min-[380px]:grid-cols-5"
+        className="grid grid-cols-3 gap-px overflow-hidden rounded-control border border-hairline bg-hairline has-focus-visible:overflow-visible min-[380px]:grid-cols-5"
       >
         {SIGNATURES.map(cell)}
       </div>
+      {atonal ? <OpenKeyCell value={value} onChange={onChange} /> : null}
     </>
+  )
+}
+
+function OpenKeyCell({ value, onChange }: { value: Key; onChange: (key: Key) => void }) {
+  const { t } = useTranslation('music')
+  return (
+    <PickerCell
+      label={t('key.open')}
+      pressed={value.open === true}
+      onClick={() => onChange(OPEN_KEY)}
+    >
+      <span className="flex items-center gap-2 px-2 py-1">
+        <SignatureSigns count={0} />
+        <span className="text-sm whitespace-nowrap">{t('key.open')}</span>
+      </span>
+    </PickerCell>
   )
 }

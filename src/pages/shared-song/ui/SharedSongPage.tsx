@@ -3,10 +3,10 @@ import { Music, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePiecesStoreApi, type SharedSong } from '@/entities/piece'
-import { addSong } from '@/features/edit-piece'
-import { readSongLink } from '@/features/share-song'
+import { addSong } from '@/features/edit-score'
+import { readSongLink } from '@/features/share'
 import { BackButton, ButtonLink, Fab, FloatingActions, Said, ScreenHeader } from '@/shared/ui'
-import { SongPreview } from '@/widgets/song-preview'
+import { SongPreview } from '@/widgets/score-view'
 
 type Reading =
   | { readonly kind: 'reading' }

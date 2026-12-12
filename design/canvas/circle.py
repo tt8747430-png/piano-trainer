@@ -1,4 +1,4 @@
-_src67 = open('/home/user/piano-trainer/design/canvas/practice_pages.py').read()
+_src67 = open(CANVAS + '/practice_pages.py').read()
 exec(_src67[_src67.index('CIRCLE = lambda w:'):_src67.index('CO_SET = ')].replace('CIRCLE = ', 'CIRCLE67 = ', 1).replace('DIA = ', 'DIA67 = ', 1))
 CO67 = CO.replace("modeSeg: seg(", "playing: !!st.playing, notPlaying: !st.playing, togglePlay: () => set({ playing: !st.playing }), relL: 'E minor', modeSeg: seg(")
 assert CO67 != CO, 'Circle return not found'

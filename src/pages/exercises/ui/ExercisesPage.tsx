@@ -1,7 +1,7 @@
 import { useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { BackButton } from '@/shared/ui'
-import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/practice-library'
+import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
 import { useExerciseLibrary } from '../model/use-exercise-library'
 
 export function ExercisesPage() {

@@ -6,7 +6,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { setIntervals } from '@/features/set-preference'
+import { setIntervals } from '@/features/preferences'
 import { GroupRows, GroupSegmented } from '@/shared/ui'
 
 export function IntervalSettings() {

@@ -1,5 +1,5 @@
 import { keyParam } from '@/shared/lib/music'
-import { CHORD_PANELS, type ChordPlayerView } from '@/widgets/chord-player'
+import { CHORD_PANELS, type ChordPlayerView } from '@/widgets/player'
 import { readKey, readNumerals, routeSearch, type Raw } from './read-search'
 
 const SHEET_ID = /^sheet-\d+$/

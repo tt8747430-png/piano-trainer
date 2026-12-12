@@ -84,7 +84,9 @@ const playsItsEleventh = (parts: ChordParts): boolean =>
   parts.alterations.length === 0 &&
   parts.added.length === 0
 
-const SHAPES = CHORD_PARTS.reduce((byKey, parts) => {
+const namesAnAddedNinth = (parts: ChordParts): boolean => parts.alterations.includes('s5')
+
+const SHAPES = CHORD_PARTS.filter((parts) => !namesAnAddedNinth(parts)).reduce((byKey, parts) => {
   const tones = buildChord(note('C'), parts).tones
   const add = (semitones: readonly number[], shape: Shape) => {
     const key = shapeKey(semitones)

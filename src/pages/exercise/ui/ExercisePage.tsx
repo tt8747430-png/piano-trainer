@@ -1,4 +1,4 @@
-import { PracticeFavouriteButton, useMarkPracticeUsed } from '@/features/manage-practice-library'
+import { PracticeFavouriteButton, useMarkPracticeUsed } from '@/features/manage-items'
 import { Link, useParams, useSearch } from '@tanstack/react-router'
 import { Volume2 } from 'lucide-react'
 import { useMemo, useRef } from 'react'
@@ -13,10 +13,8 @@ import {
   type ExerciseChoice,
 } from '@/entities/exercise'
 import { selectTempo, useProgress } from '@/entities/progress'
-import { PinnedKeyboard } from '@/features/live-keyboard'
-import { PianoButton } from '@/widgets/practice-pages'
-import { TappableStaff } from '@/features/play-example'
-import { arrangeExercise } from '@/features/practice'
+import { PinnedKeyboard, TappableStaff, arrangeExercise } from '@/features/playback'
+import { PianoButton } from '@/widgets/collection'
 import { localText, useLocale } from '@/shared/i18n'
 import { useElementSize, useSetSearch } from '@/shared/lib'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
@@ -149,7 +147,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                   ))
                 : null}
             </div>
-            <figcaption className="text-footnote leading-[normal] text-muted-foreground tabular-nums">
+            <figcaption className="text-footnote leading-natural text-muted-foreground tabular-nums">
               {t('practice:exercisePage.bars', {
                 last: shownBars,
                 count: performance.bars.length,

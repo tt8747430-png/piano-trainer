@@ -3,7 +3,7 @@ import { cva, type VariantProps } from 'class-variance-authority'
 import { cn } from '@/shared/lib'
 
 const buttonVariants = cva(
-  "group/button inline-flex shrink-0 items-center justify-center rounded-pill border border-transparent bg-clip-padding text-base font-bold whitespace-nowrap transition-colors duration-200 ease-out select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
+  "group/button inline-flex shrink-0 items-center justify-center rounded-pill border border-transparent bg-clip-padding text-base font-bold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out select-none disabled:pointer-events-none disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 [&_svg]:pointer-events-none [&_svg]:shrink-0 [&_svg:not([class*='size-'])]:size-4",
   {
     variants: {
       variant: {
@@ -19,10 +19,10 @@ const buttonVariants = cva(
         quiet: 'bg-muted text-foreground hover:brightness-97',
         soft: 'border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
         surface:
-          'rounded-full border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
-        bar: 'glass rounded-full border-0 text-subhead font-semibold text-foreground hover:brightness-97 aria-expanded:brightness-97 aria-pressed:bg-chosen [&_svg:not([class*=size-])]:size-5.5',
+          'rounded-pill border-input bg-card text-foreground hover:bg-muted aria-expanded:bg-muted',
+        bar: 'glass rounded-pill border-0 text-subhead font-semibold text-foreground hover:brightness-97 aria-expanded:brightness-97 aria-pressed:bg-chosen [&_svg:not([class*=size-])]:size-5.5',
         link: 'rounded-none text-base font-semibold text-link underline-offset-4 hover:underline',
-        tool: 'rounded-full font-semibold text-foreground hover:bg-muted aria-expanded:bg-muted aria-pressed:bg-chosen',
+        tool: 'rounded-pill font-semibold text-foreground hover:bg-muted aria-expanded:bg-muted aria-pressed:bg-chosen',
       },
       size: {
         default:

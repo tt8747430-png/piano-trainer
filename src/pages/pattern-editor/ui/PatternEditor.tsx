@@ -7,12 +7,12 @@ import {
   RIGHT_FIGURES,
   type OwnPatternId,
 } from '@/entities/pattern'
-import type { OwnPatternDraft } from '@/features/manage-patterns'
+import type { OwnPatternDraft } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { BackButton, ChoiceChips, Labelled, NameField, ScreenHeader } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { PatternRoll } from '@/widgets/pattern-music'
+import { PatternRoll } from '@/widgets/score-view'
 import { usePatternEditor } from '../model/use-pattern-editor'
 
 export function PatternEditor({
@@ -62,7 +62,7 @@ export function PatternEditor({
           </div>
           <div className="card flex flex-col gap-3 p-4">
             {wide ? (
-              <span className="text-footnote leading-[normal] font-semibold text-muted-foreground">
+              <span className="text-footnote leading-natural font-semibold text-muted-foreground">
                 {t('practice:patterns.editor.howItPlays')}
               </span>
             ) : null}
@@ -128,7 +128,7 @@ function FigureGroup<V extends string>({
     <div className="flex flex-col gap-2">
       <span
         aria-hidden
-        className="mx-4 text-footnote leading-[normal] font-semibold text-muted-foreground"
+        className="mx-4 text-footnote leading-natural font-semibold text-muted-foreground"
       >
         {label}
       </span>

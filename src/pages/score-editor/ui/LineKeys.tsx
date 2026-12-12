@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { lineDrawn, type Line } from '@/features/score-editor'
+import { lineDrawn, type Line } from '@/features/edit-score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { isTool } from '../model/shortcuts'
 import { PaletteKey } from './palette-keys'

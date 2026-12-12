@@ -1,6 +1,6 @@
 import type { PatternFit } from '@/entities/pattern'
 import type { Performance } from '@/shared/lib/arrangement'
-import type { PracticePlayer } from '@/widgets/practice-player'
+import type { PracticePlayer } from '@/widgets/player'
 
 export interface PlayerOf<Choice, Change> {
   readonly choice: Choice

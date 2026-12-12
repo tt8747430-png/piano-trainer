@@ -68,7 +68,7 @@ on comes first, before any filing; (3) one quiet row shape, with search, sort an
 - Laptop: the app's sidebar; a library tree (All songs 92, Favourites, Folders…, Groups, Archive, Trash); a search and a
   Filter button; a table: Title, Key, Chords, Level, Learned, Last played, ···, most cells "–"; the + over the table.
 - Files: `src/pages/songs/ui/LibraryScreen.tsx`, `LibraryHeader.tsx`, `LibraryFilters.tsx`, `FilterSheet.tsx`,
-  `ContinueShelf.tsx`, `LibraryTree.tsx`, `NewActions.tsx`, `widgets/song-library/ui/SongRow.tsx`, `FolderRow.tsx`.
+  `ContinueShelf.tsx`, `LibraryTree.tsx`, `NewActions.tsx`, `widgets/collection/ui/SongRow.tsx`, `FolderRow.tsx`.
 
 ## Research
 

@@ -1,0 +1,68 @@
+import { useTranslation } from 'react-i18next'
+import { say, type MenuAction } from '@/shared/ui'
+import type { ExportFiles } from './ExportSheet'
+import {
+  GRAPHICS_FORMATS,
+  GRAPHICS_WORDS,
+  PDF_FORMATS,
+  type GraphicsFormat,
+} from '../model/export-graphics'
+
+export function useExportItems(): (files: ExportFiles) => MenuAction[] {
+  const { t } = useTranslation('songs')
+  const done = (written: () => void, said: string) => () => {
+    written()
+    say(said)
+  }
+  const graphicsItem =
+    (graphics: NonNullable<ExportFiles['graphics']>) => (format: GraphicsFormat) => ({
+      key: format,
+      label: t(`export.${GRAPHICS_WORDS[format]}`),
+      onSelect: () => graphics(format),
+    })
+  return ({ musicXml, midi, lyrics, audio, graphics, parts }) => [
+    ...(graphics
+      ? PDF_FORMATS.filter((format) => parts || format !== 'parts').map(graphicsItem(graphics))
+      : []),
+    ...(musicXml
+      ? [
+          {
+            key: 'musicXml',
+            label: t('export.musicXml'),
+            onSelect: done(() => musicXml('musicxml'), t('export.saidMusicXml')),
+          },
+          {
+            key: 'mxl',
+            label: t('export.mxl'),
+            onSelect: done(() => musicXml('mxl'), t('export.saidMxl')),
+          },
+          {
+            key: 'mscz',
+            label: t('export.mscz'),
+            onSelect: done(() => musicXml('mscz'), t('export.saidMscz')),
+          },
+        ]
+      : []),
+    { key: 'midi', label: t('export.midi'), onSelect: done(midi, t('export.saidMidi')) },
+    ...(lyrics
+      ? [
+          {
+            key: 'lyrics',
+            label: t('export.lyrics'),
+            onSelect: done(lyrics, t('export.saidLyrics')),
+          },
+        ]
+      : []),
+    ...(audio
+      ? [
+          { key: 'audio', label: t('export.audio'), onSelect: () => audio() },
+          { key: 'audioClick', label: t('export.audioClick'), onSelect: () => audio(true) },
+        ]
+      : []),
+    ...(graphics
+      ? GRAPHICS_FORMATS.filter((format) => !PDF_FORMATS.includes(format)).map(
+          graphicsItem(graphics),
+        )
+      : []),
+  ]
+}

@@ -10,17 +10,32 @@ export {
   type SignKind,
   type StaffLabel,
   type Tupleted,
+  staffGapMiddle,
 } from './layout'
 export { leftAt, xAtTick } from './layout'
 export { barLabels, type BarLabel, type LabelledBar } from './bar-labels'
 export { labelRow, labelScale } from './label-row'
+export { ChordPrintStyle } from './chord-print'
+export {
+  CREDITS_SHIFT,
+  HEAD_STEP,
+  LabelShiftsShown,
+  ChordsBetween,
+  TempoLookShown,
+  TranslatedVerses,
+  NO_LABEL_SHIFTS,
+  TITLE_SHIFT,
+} from './label-shifts'
+export { NoteRangesShown } from './note-ranges'
+export { HiddenMarksShown } from './hidden-marks'
+export { MusicFontShown, NotationStyleShown } from './notation-style'
 export { LabelRow, type PrintedPart, type PrintLabel } from './LabelRow'
 export { rowChords, type PrintedChord, type RowChord } from './row-chords'
 export { Playhead } from './Playhead'
 export { ScoreView } from './ScoreView'
-export { ScorePage } from './ScorePage'
 export type { PageSetup } from './verovio/toolkit'
-export { GAP_SPACES, scoreHeight, staffHeight, VERSE, versesOf } from './size'
+export { pageGraphics } from './verovio/draw'
+export { GAP_SPACES, scoreHeight, SPACE_PX, staffHeight, VERSE, versesOf } from './size'
 export {
   barsBand,
   beatsBand,

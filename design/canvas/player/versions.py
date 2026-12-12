@@ -1,9 +1,12 @@
-import re, pathlib, sys; sys.path.insert(0, "/home/user/piano-trainer/design/canvas")
-exec(open('/home/user/piano-trainer/design/canvas/calm_kit.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/kit.py').read())
-exec(open('/home/user/piano-trainer/design/canvas/lib.py').read())
-OUT = pathlib.Path('/home/user/piano-trainer/design/canvas/practice/project')
-BASE = pathlib.Path('/home/user/piano-trainer/design/canvas/player/base')
+import os, pathlib, re, sys
+CANVAS = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+REPO = os.path.dirname(os.path.dirname(CANVAS))
+sys.path.insert(0, CANVAS)
+exec(open(CANVAS + '/calm_kit.py').read())
+exec(open(CANVAS + '/kit.py').read())
+exec(open(CANVAS + '/lib.py').read())
+OUT = pathlib.Path(CANVAS + '/practice/project')
+BASE = pathlib.Path(CANVAS + '/player/base')
 OLDSW = re.compile(r'<div role="radiogroup" aria-label="Mode" style="display: flex; border-radius: 22px;.*?</div>', re.S)
 CHEVR = '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m9 18 6-6-6-6"></path></svg>'
 
@@ -52,7 +55,7 @@ def player_rail(t):
     t = t.replace('aria-label="{{viewName}} settings"', 'aria-label="View"', 1)
     vk = ("viewCards: VIEWS.map(([id, name]) => { const on = id === view; return { label: name, on: on ? 'true' : 'false', ring: on ? 'inset 0 0 0 2px #332921' : 'inset 0 0 0 1px #DAD1C8', fw: on ? 600 : 500, "
           "isSheet: id === 'sheet', isDia: id === 'diagrams', isGrid: id === 'grid', isLyr: id === 'lyrics', ...viewPress(id) }; }), "
-          + FOLDKEYS('s', '(o) => this.setState(o)', ['Ver', 'Acc', 'View', 'Opts', 'Room', 'Vol', 'Parts']) + ' '
+          + FOLDKEYS('s', '(o) => this.setState(o)', ['Ver', 'Acc', 'View', 'Opts', 'Room', 'Tune', 'Vol', 'Parts']) + ' '
           + SELFROM('s', '(o) => this.setState(o)', 'selLayout', "lopt('layout', layout, [['page', 'Page'], ['panorama', 'Panorama']])") + ' '
           + SELFROM('s', '(o) => this.setState(o)', 'selPerRow', "lopt('perRow', perRow, [4, 8].map((n) => [n, n + ' bars']))") + ' '
           + SELFROM('s', '(o) => this.setState(o)', 'selText', "lopt('text', s.text ?? 'm', [['s', 'Small'], ['m', 'Medium'], ['l', 'Large']])") + ' ')
@@ -145,7 +148,7 @@ def header_transport(t):
     loop = "() => { if (loop) { this.setState({ loop: false, hdPop: null }); return; } const a = Math.floor((bar - 1) / 4) * 4 + 1; this.setState({ loop: true, loopA: a, loopB: Math.min(16, a + 3), hdPop: null }); }"
     keys = HDRKEYS('s', '(o) => this.setState(o)', lambda m: 'sTo: ' + m + ', sUndo: false', 'togglePlayNow', 'playing', loop, 'loop',
                    "loop ? 'Stop looping bars ' + loopA + '–' + loopB : 'Loop bars ' + (Math.floor((bar - 1) / 4) * 4 + 1) + '–' + Math.min(16, Math.floor((bar - 1) / 4) * 4 + 4)",
-                   [('R', 'Right hand'), ('L', 'Left hand')])
+                   [('R', 'Upper staff'), ('L', 'Lower staff')])
     assert t.count('togglePlay: togglePlayNow,') >= 1
     return t.replace('togglePlay: togglePlayNow,', 'togglePlay: togglePlayNow, ' + PLAYHEAD_KEYS + ' ' + LOOPGRIP_KEYS + ' ' + keys)
 
@@ -170,7 +173,7 @@ def phone_band(t):
     assert t.count('showControls: !playing,') == 1; t = t.replace('showControls: !playing,', 'showControls: true,', 1)
     places = (('Song', 'Song', '{{verName}}', f'<div style="display: flex; flex-direction: column">{VERPANEL()}</div>', None),
               ('View', 'View', '{{viewName}}', VIEWPANEL(links=True, inset=False), None),
-              ('Tr', 'Transpose', '{{hdKeyL}}', TRROWS(True), None),
+              ('Tr', 'Transpose', '{{hdKeyL}}', '', 'phTrGo'),
               ('Midi', 'MIDI keyboard', '{{selMidiV}}', '', 'phMidiGo'))
     modes = (f'<sc-if value="{{{{editing}}}}" hint-placeholder-val="{{{{false}}}}">' + PHMODE('edit', '{{modePlayHref}}', '{{modeEditHref}}') + '</sc-if>'
              f'<sc-if value="{{{{notEditing}}}}" hint-placeholder-val="{{{{true}}}}">' + PHMODE('play', '{{modePlayHref}}', '{{modeEditHref}}') + '</sc-if>')
@@ -198,7 +201,7 @@ def phone_band(t):
     loop = "() => { if (loop) { this.setState({ loop: false, hdPop: null }); return; } const a = Math.floor((bar - 1) / 4) * 4 + 1; this.setState({ loop: true, loopA: a, loopB: Math.min(16, a + 3), hdPop: null }); }"
     keys = HDRKEYS('s', st_, lambda m: 'sTo: ' + m + ', sUndo: false', 'togglePlayNow', 'playing', loop, 'loop',
                    "loop ? 'Stop looping bars ' + loopA + '–' + loopB : 'Loop bars ' + (Math.floor((bar - 1) / 4) * 4 + 1) + '–' + Math.min(16, Math.floor((bar - 1) / 4) * 4 + 4)",
-                   [('R', 'Right hand'), ('L', 'Left hand')])
+                   [('R', 'Upper staff'), ('L', 'Lower staff')])
     keys += ' ' + SONGMENU_KEYS('s', 'this.setState', lambda m, u: f"sTo: {m}, sUndo: {'true' if u else 'false'}", close_others=', ph: null') + ' ' + ANNKEYS('s', '(' + st_ + ')', "sm: false, exp: false, ph: null") + PHKEYS('s', st_, ['Song', 'View', 'Tr'], lambda m, u: f"sTo: {m}, sUndo: {'true' if u else 'false'}") + ' ' + PARTKEYS('s', st_, [('M', 'Melody'), ('P', 'Piano')], 'pSolo')
     assert t.count("openKey: pick({ open: 'key' })") == 1; t = t.replace("openKey: pick({ open: 'key' })", "openKey: () => this.setState({ open: 'none', ph: 'Tr' })", 1)
     a = 'togglePlay: togglePlayNow,'; i = t.index(a)

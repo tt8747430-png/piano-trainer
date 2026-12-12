@@ -22,7 +22,7 @@ export type Seventh = (typeof SEVENTHS)[number]
 export const ADDED_TONES = ['add2', 'add4', 'add6', 'add9', 'add11', 'addS11', 'add13'] as const
 export type AddedTone = (typeof ADDED_TONES)[number]
 
-export const ALTERATIONS = ['b5', 'b9', 's9', 's11', 'b13'] as const
+export const ALTERATIONS = ['b5', 's5', 'b9', 's9', 's11', 'b13'] as const
 export type Alteration = (typeof ALTERATIONS)[number]
 
 export interface ChordParts {
@@ -31,6 +31,7 @@ export interface ChordParts {
   readonly seventh: Seventh
   readonly added: readonly AddedTone[]
   readonly alterations: readonly Alteration[]
+  readonly noFifth?: true
 }
 
 export interface BuiltChord {
@@ -67,6 +68,7 @@ const ALTERED: Readonly<
   Record<Alteration, { readonly adds: IntervalName; readonly takes: IntervalName }>
 > = {
   b5: { adds: 'd5', takes: 'P5' },
+  s5: { adds: 'A5', takes: 'P5' },
   b9: { adds: 'm9', takes: 'M9' },
   s9: { adds: 'A9', takes: 'M9' },
   s11: { adds: 'A11', takes: 'P11' },
@@ -89,6 +91,7 @@ const ADDED_SYMBOL: Readonly<Record<AddedTone, string>> = {
 }
 export const ALTERATION_SIGN: Readonly<Record<Alteration, string>> = {
   b5: '♭5',
+  s5: '#5',
   b9: '♭9',
   s9: '#9',
   s11: '#11',
@@ -108,7 +111,7 @@ export const sizesOf = (triad: Triad): readonly BuiltSize[] => SIZES[triad]
 
 export function seventhsOf(triad: Triad, size: BuiltSize): readonly Seventh[] {
   if (triad !== 'dim') return ['minor', 'major']
-  return size === 7 ? ['minor', 'diminished', 'major'] : ['minor']
+  return size === 7 ? ['minor', 'diminished', 'major'] : ['minor', 'diminished']
 }
 
 const TRIAD_ADDS: Readonly<Record<Triad, readonly AddedTone[]>> = {
@@ -117,7 +120,7 @@ const TRIAD_ADDS: Readonly<Record<Triad, readonly AddedTone[]>> = {
   dim: [],
   aug: ['add9'],
   sus2: ['add6'],
-  sus4: ['add6', 'add9'],
+  sus4: ['add2', 'add6', 'add9'],
   power: [],
 }
 
@@ -136,11 +139,15 @@ export function alterationsOf(parts: ChordParts): readonly Alteration[] {
   if (parts.triad === 'sus4') return parts.seventh === 'minor' ? ['b9'] : []
   if (parts.triad === 'min') {
     if (!plain || parts.seventh !== 'minor') return []
-    return parts.size === 7 ? ['b9'] : parts.size === 9 ? ['s11'] : []
+    return parts.size === 7 ? ['s5', 'b9', 'b13'] : parts.size === 9 ? ['s11'] : []
+  }
+  if (parts.triad === 'dim') {
+    return plain && parts.size === 7 && parts.seventh !== 'major' ? ['b9', 'b13'] : []
   }
   if (parts.triad !== 'maj' && parts.triad !== 'aug') return []
   if (parts.seventh === 'major') return parts.triad === 'maj' ? ['b5', 's11'] : ['s11']
-  return parts.triad === 'aug' ? ALTERATIONS.filter((each) => each !== 'b13') : ALTERATIONS
+  const dominant = ALTERATIONS.filter((each) => each !== 's5')
+  return parts.triad === 'aug' ? dominant.filter((each) => each !== 'b13') : dominant
 }
 
 const paired =
@@ -148,10 +155,14 @@ const paired =
   (a: T, b: T): boolean =>
     pairs.some(([first, second]) => (first === a && second === b) || (first === b && second === a))
 
-const clash = paired<Alteration>([['b5', 's11']])
+const clash = paired<Alteration>([
+  ['b5', 's11'],
+  ['s5', 'b13'],
+])
 
 const addedClash = paired<AddedTone>([
   ['add2', 'add9'],
+  ['add6', 'add13'],
   ['add4', 'add11'],
   ['add4', 'addS11'],
   ['add11', 'addS11'],
@@ -165,6 +176,16 @@ const firstKept = <T>(list: readonly T[], clashes: (a: T, b: T) => boolean): T[]
 
 const DEFAULT_SEVENTH: Seventh = 'minor'
 
+const OMITS_FIFTH: readonly Triad[] = ['maj', 'min', 'sus2', 'sus4']
+
+const WRITTEN_ADDS: Readonly<Partial<Record<Triad, readonly AddedTone[]>>> = {
+  maj: ['add13'],
+  min: ['add13'],
+}
+
+const writtenAdds = ({ triad, size }: Pick<ChordParts, 'triad' | 'size'>): readonly AddedTone[] =>
+  size === 5 ? (WRITTEN_ADDS[triad] ?? []) : []
+
 export function fitParts(parts: ChordParts): ChordParts {
   const sizes = sizesOf(parts.triad)
   const size = sizes.includes(parts.size)
@@ -174,13 +195,19 @@ export function fitParts(parts: ChordParts): ChordParts {
     size > 5 && seventhsOf(parts.triad, size).includes(parts.seventh)
       ? parts.seventh
       : DEFAULT_SEVENTH
-  const adds = addedOf({ triad: parts.triad, size })
+  const adds = [
+    ...addedOf({ triad: parts.triad, size }),
+    ...writtenAdds({ triad: parts.triad, size }),
+  ]
   const added = firstKept(
     ADDED_TONES.filter((each) => parts.added.includes(each) && adds.includes(each)),
     addedClash,
   )
+  const noFifth = parts.noFifth === true && OMITS_FIFTH.includes(parts.triad)
   const fitted = { triad: parts.triad, size, seventh, added, alterations: [] }
-  const offered = alterationsOf(fitted)
+  const offered = alterationsOf(fitted).filter(
+    (each) => !(noFifth && (each === 'b5' || each === 's5')),
+  )
   const alterations = firstKept(
     ALTERATIONS.filter((each) => parts.alterations.includes(each) && offered.includes(each)),
     clash,
@@ -188,39 +215,8 @@ export function fitParts(parts: ChordParts): ChordParts {
   return {
     ...fitted,
     alterations: alterations.filter((each) => !added.some((tone) => crosses(tone, each))),
+    ...(noFifth ? { noFifth: true } : {}),
   }
-}
-
-const lastKept = <T>(
-  before: readonly T[],
-  chosen: readonly T[],
-  clashes: (a: T, b: T) => boolean,
-): { kept: T[]; fresh: T[] } => {
-  const fresh = chosen.filter((each) => !before.includes(each))
-  return {
-    kept: chosen.filter(
-      (each) => fresh.includes(each) || !fresh.some((other) => clashes(other, each)),
-    ),
-    fresh,
-  }
-}
-
-export function withAlterations(parts: ChordParts, chosen: readonly Alteration[]): ChordParts {
-  const { kept, fresh } = lastKept(parts.alterations, chosen, clash)
-  return fitParts({
-    ...parts,
-    added: parts.added.filter((tone) => !fresh.some((each) => crosses(tone, each))),
-    alterations: kept,
-  })
-}
-
-export function withAdded(parts: ChordParts, chosen: readonly AddedTone[]): ChordParts {
-  const { kept, fresh } = lastKept(parts.added, chosen, addedClash)
-  return fitParts({
-    ...parts,
-    added: kept,
-    alterations: parts.alterations.filter((each) => !fresh.some((tone) => crosses(tone, each))),
-  })
 }
 
 export function builtIntervals(parts: ChordParts): LabelledInterval[] {
@@ -239,6 +235,7 @@ export function builtIntervals(parts: ChordParts): LabelledInterval[] {
     names.add(ALTERED[alteration].adds)
   }
   for (const tone of parts.added) names.add(ADDED_INTERVAL[tone])
+  if (parts.noFifth) names.delete('P5')
   return [...names].map((name) => INTERVALS[name]).sort((a, b) => a.semitones - b.semitones)
 }
 
@@ -288,7 +285,19 @@ function alteredSuffix(parts: ChordParts, trail: string): { trail: string; alter
   return { trail: own, altered: `(${signs.join(',')})` }
 }
 
+const OMIT_FIFTH = 'omit5'
+
+function withoutFifth(suffix: string): string {
+  if (suffix === '') return OMIT_FIFTH
+  return suffix.endsWith(')') ? `${suffix.slice(0, -1)},${OMIT_FIFTH})` : `${suffix}(${OMIT_FIFTH})`
+}
+
 function ruleSuffix(parts: ChordParts): string {
+  const suffix = keptFifthSuffix(parts)
+  return parts.noFifth ? withoutFifth(suffix) : suffix
+}
+
+function keptFifthSuffix(parts: ChordParts): string {
   if (parts.size === 5) return triadRuleSuffix(parts)
   const named = seventhName([
     ...triadSemitones(parts.triad),

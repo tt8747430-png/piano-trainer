@@ -3,8 +3,8 @@ import { useLocation } from '@tanstack/react-router'
 import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useProgress, useProgressStoreApi } from '@/entities/progress'
-import { PinnedKeyboard } from '@/features/live-keyboard'
-import { recordPlayedRun } from '@/features/record-run'
+import { PinnedKeyboard } from '@/features/playback'
+import { recordPlayedRun } from '@/features/progress'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
@@ -33,10 +33,11 @@ import {
   WaitLine,
   type PracticePlayer,
   type PracticeView,
-} from '@/widgets/practice-player'
-import { PlayerPlayback } from '@/widgets/player-settings'
-import { SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
-import { AllPractice, RunResults, RunStaff } from '@/widgets/run-results'
+  AllPractice,
+  RunResults,
+  RunStaff,
+} from '@/widgets/player'
+import { PlayerPlayback, SettingsExtrasContext, type SettingsExtras } from '@/widgets/player-setup'
 import {
   playedKey,
   playedSteps,

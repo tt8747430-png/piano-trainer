@@ -2,10 +2,8 @@ import { type Chord } from './chord'
 import { qualityWithIntervals, type ChordQuality } from './chord-quality'
 import { seventhName, triadName } from './chord-name'
 import { labelled } from './interval'
-import type { Key } from './key'
-import { pitchClassOf, plainRoot, type SpelledNote } from './note'
-import { pitchClass, type PitchClass } from './pitch'
-import { keyScale, spellScale, type ScaleKind } from './scale'
+import type { SpelledNote } from './note'
+import { spellScale, type ScaleKind } from './scale'
 import { availableTensions } from './colour-notes'
 import { toneAbove, type Tone } from './tone'
 
@@ -14,14 +12,6 @@ export type ChordNotes = (typeof CHORD_NOTES)[number]
 
 export const CHORD_SIZES = ['triads', 'sevenths', 'ninths'] as const
 export type ChordSize = (typeof CHORD_SIZES)[number]
-
-export const STACK_SIZES = {
-  3: 'triads',
-  4: 'sevenths',
-  5: 'ninths',
-  6: 'elevenths',
-  7: 'thirteenths',
-} as const satisfies Readonly<Record<ChordNotes, string>>
 
 export const SIZE_NOTES: Readonly<Record<ChordSize, 3 | 4 | 5>> = {
   triads: 3,
@@ -99,9 +89,6 @@ const FIGURES: Readonly<Partial<Record<ChordNotes, readonly string[]>>> = {
 export const romanFigure = (notes: ChordNotes, inversion: number): string =>
   FIGURES[notes]?.[inversion] ?? ''
 
-export const scaleChordHolds = (chord: ScaleChord, pc: PitchClass): boolean =>
-  chord.tones.some((tone) => tone.pitchClass === pc)
-
 function ninthAvailable(ninth: ScaleChord, seventh: ChordQuality): boolean {
   const above = ninth.tones[4]?.semitones
   return availableTensions(seventh).some((tension) => tension.semitones === above)
@@ -121,58 +108,4 @@ export function scaleChordAt(
       : base?.quality
   if (!base || !quality) throw new RangeError(`${kind} has no chord on degree ${degree}`)
   return { root: base.root, quality }
-}
-
-interface BorrowedChord extends ScaleChord {
-  readonly from: ScaleKind
-}
-
-const BORROWED: Readonly<
-  Record<'major' | 'minor', readonly { readonly degree: number; readonly from: ScaleKind }[]>
-> = {
-  major: [
-    { degree: 2, from: 'natural' },
-    { degree: 3, from: 'natural' },
-    { degree: 5, from: 'natural' },
-    { degree: 6, from: 'natural' },
-  ],
-  minor: [
-    { degree: 0, from: 'major' },
-    { degree: 1, from: 'phrygian' },
-  ],
-}
-
-export type BorrowedName = 'picardy' | 'neapolitan' | 'minorPlagal'
-
-export function borrowedName(key: Key, degree: number): BorrowedName | undefined {
-  if (key.minor) return degree === 0 ? 'picardy' : degree === 1 ? 'neapolitan' : undefined
-  return degree === 3 ? 'minorPlagal' : undefined
-}
-const SHIFT_SIGNS = new Map([
-  [1, '#'],
-  [11, '♭'],
-])
-
-export function borrowedChords(key: Key, notes: ChordNotes): BorrowedChord[] {
-  const own = spellScale(key.tonic, keyScale(key))
-  return BORROWED[key.minor ? 'minor' : 'major'].flatMap(({ degree, from }) => {
-    const chord = scaleChords(key.tonic, from, notes)[degree]
-    const ownRoot = own[degree]
-    if (!chord || !ownRoot) return []
-    const shift = pitchClass(pitchClassOf(chord.root) - pitchClassOf(ownRoot.note))
-    const neapolitan = borrowedName(key, degree) === 'neapolitan'
-    const root =
-      neapolitan && Math.abs(chord.root.accidental) < 2 ? chord.root : plainRoot(chord.root)
-    return [
-      {
-        ...chord,
-        root,
-        tones: chord.tones.map((tone, third) =>
-          toneAbove(root, labelled(2 * third, tone.semitones)),
-        ),
-        roman: (SHIFT_SIGNS.get(shift) ?? '') + chord.roman,
-        from,
-      },
-    ]
-  })
 }

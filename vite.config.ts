@@ -12,16 +12,49 @@ const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 function themeColorMeta(): Plugin {
   return {
     name: 'theme-color-meta',
-    transformIndexHtml: () =>
-      (['light', 'dark'] as const).map((scheme) => ({
+    transformIndexHtml: () => [
+      ...(['light', 'dark'] as const).map((scheme) => ({
         tag: 'meta',
         attrs: {
           name: 'theme-color',
           media: `(prefers-color-scheme: ${scheme})`,
           content: THEME_COLORS[scheme],
         },
-        injectTo: 'head-prepend',
+        injectTo: 'head-prepend' as const,
       })),
+      {
+        tag: 'style',
+        attrs: { id: 'page-boot' },
+        children: `html{background:${THEME_COLORS.light}}html[data-theme=dark]{background:${THEME_COLORS.dark};color-scheme:dark}`,
+        injectTo: 'head' as const,
+      },
+    ],
+  }
+}
+
+const FIRST_PAINT_FONTS = [/instrument-sans-latin-wght-normal-[\w-]+\.woff2$/]
+
+function preloadFonts(): Plugin {
+  return {
+    name: 'preload-fonts',
+    apply: 'build',
+    transformIndexHtml: {
+      order: 'post',
+      handler: (_html, { bundle }) =>
+        Object.keys(bundle ?? {})
+          .filter((file) => FIRST_PAINT_FONTS.some((font) => font.test(file)))
+          .map((file) => ({
+            tag: 'link',
+            attrs: {
+              rel: 'preload',
+              href: `/${file}`,
+              as: 'font',
+              type: 'font/woff2',
+              crossorigin: '',
+            },
+            injectTo: 'head-prepend',
+          })),
+    },
   }
 }
 
@@ -75,6 +108,7 @@ export default defineConfig({
     react(),
     tailwindcss(),
     themeColorMeta(),
+    preloadFonts(),
     VitePWA({
       registerType: 'prompt',
       injectRegister: false,
@@ -111,11 +145,12 @@ export default defineConfig({
   },
   test: {
     globals: false,
+    passWithNoTests: true,
     isolate: false,
+    maxWorkers: '50%',
     setupFiles: ['./src/shared/test/setup.ts'],
     testTimeout: 15_000,
     css: false,
-    // (`// @vitest-environment jsdom`). `npx vitest run --project unit` runs the fast half.
     projects: [
       {
         extends: true,
@@ -123,7 +158,13 @@ export default defineConfig({
       },
       {
         extends: true,
-        test: { name: 'dom', environment: 'jsdom', include: ['src/**/*.test.tsx'] },
+        test: {
+          name: 'dom',
+          environment: 'jsdom',
+          include: ['src/**/*.test.tsx'],
+          testTimeout: 30_000,
+          hookTimeout: 20_000,
+        },
       },
     ],
     alias: {

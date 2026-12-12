@@ -1,23 +1,43 @@
-import type { Layer } from '@/features/score-editor'
+import { type Layer, type BarMarkChoice } from '@/features/edit-score'
 import { isOneOf } from '@/shared/lib'
-import type { BarMarkChoice } from '@/features/score-editor'
 
 export const PALETTE_CATEGORIES = [
   'recent',
   'notes',
   'pitch',
   'articulations',
-  'ornaments',
-  'dynamics',
-  'measures',
   'clef',
   'key',
   'time',
+  'tempo',
+  'dynamics',
+  'ornaments',
   'repeats',
+  'measures',
+  'holds',
+  'techniques',
+  'lines',
+  'comments',
   'text',
 ] as const
 export type PaletteCategory = (typeof PALETTE_CATEGORIES)[number]
 export const isPaletteCategory = isOneOf(PALETTE_CATEGORIES)
+
+export const NOTATION_CATEGORIES = [
+  'clef',
+  'key',
+  'time',
+  'tempo',
+  'dynamics',
+  'ornaments',
+  'repeats',
+  'measures',
+  'holds',
+  'techniques',
+  'lines',
+  'comments',
+] as const satisfies readonly PaletteCategory[]
+export const isNotationCategory = isOneOf(NOTATION_CATEGORIES)
 
 const ANY_ROW: readonly PaletteCategory[] = [
   'recent',
@@ -26,10 +46,9 @@ const ANY_ROW: readonly PaletteCategory[] = [
   'key',
   'time',
   'repeats',
+  'comments',
+  'text',
 ]
-
-const categoryOpen = (category: PaletteCategory, layer: Layer): boolean =>
-  ANY_ROW.includes(category) || layer !== 'chords'
 
 export const RECENT_FROM: readonly PaletteCategory[] = [
   'notes',
@@ -37,16 +56,34 @@ export const RECENT_FROM: readonly PaletteCategory[] = [
   'articulations',
   'ornaments',
   'dynamics',
+  'holds',
+  'techniques',
+  'lines',
+  'comments',
   'text',
 ]
 
-export const openCategories = (layer: Layer): readonly PaletteCategory[] =>
-  PALETTE_CATEGORIES.filter((category) => categoryOpen(category, layer))
+const ON_NOTES: readonly PaletteCategory[] = [
+  'pitch',
+  'articulations',
+  'ornaments',
+  'dynamics',
+  'holds',
+  'techniques',
+  'lines',
+]
 
-const ON_NOTES: readonly PaletteCategory[] = ['pitch', 'articulations', 'ornaments', 'dynamics']
+type CategoryWait = 'onStaff' | 'chooseNote'
 
-export const needsNote = (category: PaletteCategory, chosen: boolean): boolean =>
-  !chosen && ON_NOTES.includes(category)
+export function categoryWait(
+  category: PaletteCategory,
+  layer: Layer,
+  chosen: boolean,
+): CategoryWait | null {
+  if (layer === 'chords' && !ANY_ROW.includes(category)) return 'onStaff'
+  if (!chosen && ON_NOTES.includes(category)) return 'chooseNote'
+  return null
+}
 
 export const JUMP_SIGNS = {
   segno: '\u{1D10B}',

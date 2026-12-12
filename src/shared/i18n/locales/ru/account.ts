@@ -98,7 +98,6 @@ export const account: LocaleResources['account'] = {
     },
     achievements: {
       title: 'Достижения',
-      seeAll: 'Все',
       records: 'Личные рекорды',
       milestones: 'Вехи',
       milestonesSay: 'Их получают один раз.',
@@ -217,7 +216,6 @@ export const account: LocaleResources['account'] = {
       title: 'Последние 7 дней',
       summary: '{{time}} · {{days}} из 7 дней',
       day: '{{day}}: {{time}}',
-      most: 'не больше {{time}}',
       empty: 'Сыграйте что-нибудь сегодня — и это появится здесь.',
     },
     notifications: {

@@ -2,8 +2,9 @@ import { useId, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 import { InfoTip } from './InfoTip'
 import { RadioGroup, RadioGroupItem } from './primitives/radio-group'
+import { settingTip } from './setting-tip'
 
-export interface CardOption<V extends string> {
+interface CardOption<V extends string> {
   readonly value: V
   readonly label: string
   readonly example?: string
@@ -27,15 +28,7 @@ export function ChoiceCard<V extends string>({
   onChange: (value: V) => void
 }) {
   const id = useId()
-  const tip =
-    info && description ? (
-      <>
-        <p>{description}</p>
-        <p className="mt-2">{info}</p>
-      </>
-    ) : (
-      (info ?? description)
-    )
+  const tip = settingTip(description, info)
   return (
     <section data-setting={setting} className="card flex flex-col gap-3 px-5 py-4">
       <div className="flex items-center gap-1">

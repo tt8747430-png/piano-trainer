@@ -1,5 +1,5 @@
 export type Tick = number
-export const TICKS_PER_BEAT = 5040
+export const TICKS_PER_BEAT = 10080
 
 export const beatsToTicks = (beats: number): Tick => Math.round(beats * TICKS_PER_BEAT)
 
@@ -7,43 +7,46 @@ export const METER_UNITS = [1, 2, 4, 8, 16] as const
 export type MeterUnit = (typeof METER_UNITS)[number]
 export const METER_COUNTS: readonly number[] = Array.from({ length: 16 }, (_, at) => at + 1)
 
-export type Meter = `${number}/${MeterUnit}`
+export type Meter = `${number}/${MeterUnit}` | `${number}+${string}/${MeterUnit}`
 
 export const METERS: readonly Meter[] = METER_UNITS.flatMap((unit) =>
   METER_COUNTS.map((count): Meter => `${count}/${unit}`),
 )
 
-export const COMMON_METERS: readonly Meter[] = [
-  '4/4',
-  '3/4',
-  '2/4',
-  '2/2',
-  '6/8',
-  '3/8',
-  '9/8',
-  '12/8',
-  '3/2',
-  '5/4',
-  '6/4',
-  '7/4',
-]
+const COUNTED = /^([1-9]\d?(?:\+[1-9]\d?)*)\/(1|2|4|8|16)$/
+
+const countOf = (figures: string): number =>
+  figures.split('+').reduce((sum, part) => sum + Number(part), 0)
 
 export const isMeter = (value: unknown): value is Meter => {
   if (typeof value !== 'string') return false
-  const match = /^([1-9]\d?)\/(1|2|4|8|16)$/.exec(value)
-  return match !== null && Number(match[1]) <= 16
+  const match = COUNTED.exec(value)
+  return match !== null && countOf(match[1] ?? '') <= 16
 }
 
-const PARTS = new Map<Meter, { readonly count: number; readonly unit: MeterUnit }>()
+export interface MeterParts {
+  readonly count: number
+  readonly unit: MeterUnit
+  readonly parts?: readonly number[]
+}
 
-export function meterParts(meter: Meter): { readonly count: number; readonly unit: MeterUnit } {
+const PARTS = new Map<Meter, MeterParts>()
+
+export function meterParts(meter: Meter): MeterParts {
   const kept = PARTS.get(meter)
   if (kept) return kept
-  const [count, unit] = meter.split('/').map(Number)
-  const known = METER_UNITS.find((each) => each === unit)
-  const parts = { count: count ?? 4, unit: known ?? 4 }
+  const unit = METER_UNITS.find((each) => meter.endsWith(`/${each}`))
+  if (unit === undefined) throw new RangeError(`${meter} is not a meter`)
+  const figures = meter.slice(0, meter.indexOf('/'))
+  const added = figures.includes('+') ? figures.split('+').map(Number) : null
+  const parts = { count: countOf(figures), unit, ...(added ? { parts: added } : {}) }
   PARTS.set(meter, parts)
   return parts
+}
+
+export const additiveMeter = (parts: readonly number[], unit: number): Meter | undefined => {
+  const text = `${parts.join('+')}/${unit}`
+  return parts.length > 1 && isMeter(text) ? text : undefined
 }
 
 export const meterOf = (count: number, unit: number): Meter | undefined => {
@@ -52,8 +55,8 @@ export const meterOf = (count: number, unit: number): Meter | undefined => {
 }
 
 export const isCompound = (meter: Meter): boolean => {
-  const { count, unit } = meterParts(meter)
-  return unit === 8 && count % 3 === 0
+  const { count, unit, parts } = meterParts(meter)
+  return unit === 8 && count % 3 === 0 && parts === undefined
 }
 
 export function beatsPerBar(meter: Meter): number {
@@ -96,7 +99,7 @@ export function meterBeats(meter: Meter): Tick[] {
   if (unit === 4) return Array.from({ length: count }, () => TICKS_PER_BEAT)
   if (isCompound(meter)) return Array.from({ length: count / 3 }, () => TICKS_PER_BEAT)
   const short = unit === 16 ? TICKS_PER_BEAT / 4 : eighthTicks(meter)
-  return shortGroups(count).map((each) => each * short)
+  return (meterParts(meter).parts ?? shortGroups(count)).map((each) => each * short)
 }
 
 const GROUPS: Readonly<Record<number, readonly number[]>> = {
@@ -115,6 +118,8 @@ const GROUPS: Readonly<Record<number, readonly number[]>> = {
 }
 
 export function meterGroups(meter: Meter): number[] {
+  const { unit, parts } = meterParts(meter)
+  if (parts && unit <= 4) return [...parts]
   const beats = meterBeats(meter).length
   return [...(beats > 4 ? (GROUPS[beats] ?? [beats]) : [beats])]
 }
@@ -165,12 +170,6 @@ export const opensOnPickup = (
   meter: Meter,
 ): boolean => beatsBefore(bars, 0, meter) > 0
 
-export const barNumber = (index: number, pickup: boolean): number =>
-  pickup ? Math.max(index, 1) : index + 1
-
-export const printedBar = (index: number, pickup: boolean): number | null =>
-  pickup && index === 0 ? null : barNumber(index, pickup)
-
 export const barsCounted = (count: number, pickup: boolean): number =>
   pickup ? Math.max(count - 1, 1) : count
 
@@ -178,6 +177,26 @@ export const TEMPO_UNITS = ['2', '2.', '4', '4.', '8', '8.', '16'] as const
 export type TempoUnit = (typeof TEMPO_UNITS)[number]
 export const isTempoUnit = (value: unknown): value is TempoUnit =>
   TEMPO_UNITS.some((unit) => unit === value)
+
+export interface TempoEquation {
+  readonly from: TempoUnit
+  readonly to: TempoUnit
+}
+
+const unitLength = (unit: TempoUnit): number =>
+  (unit.endsWith('.') ? 1.5 : 1) / Number.parseInt(unit, 10)
+
+export const equationFactor = ({ from, to }: TempoEquation): number =>
+  unitLength(to) / unitLength(from)
+
+export function readTempoEquation(text: string): TempoEquation | null {
+  const [from, to, ...rest] = text.split('=')
+  return rest.length === 0 && isTempoUnit(from) && isTempoUnit(to) && from !== to
+    ? { from, to }
+    : null
+}
+
+export const tempoEquationCode = ({ from, to }: TempoEquation): string => `${from}=${to}`
 
 export const beatUnit = (meter: Meter): TempoUnit => (isCompound(meter) ? '4.' : '4')
 
@@ -201,27 +220,40 @@ export function unitTicks(unit: TempoUnit, meter: Meter): Tick {
 export const tempoMark = (tempo: number, unit: TempoUnit, meter: Meter): number =>
   Math.round((tempo * TICKS_PER_BEAT) / unitTicks(unit, meter))
 
+export const tempoRange = (
+  tempo: number,
+  to: number | undefined,
+  unit: TempoUnit,
+  meter: Meter,
+): string =>
+  to === undefined
+    ? `${tempoMark(tempo, unit, meter)}`
+    : `${tempoMark(tempo, unit, meter)}–${tempoMark(to, unit, meter)}`
+
 export const tempoOfMark = (mark: number, unit: TempoUnit, meter: Meter): number =>
   (mark * unitTicks(unit, meter)) / TICKS_PER_BEAT
 
-const UNIT_NOTES = new Map([
-  ['2', '\u{1D15E}'],
-  ['4', '\u{1D15F}'],
-  ['8', '\u{1D160}'],
-  ['16', '\u{1D161}'],
-])
+const HALF = '\u{1D15E}'
+const QUARTER = '\u{1D15F}'
+const EIGHTH = '\u{1D160}'
+const DOT = '\u{1D16D}'
 
-export function unitNote(unit: TempoUnit): string {
-  const note = UNIT_NOTES.get(unit.replace('.', '')) ?? '\u{1D15F}'
-  return unit.endsWith('.') ? `${note}\u{1D16D}` : note
+const UNIT_NOTES: Readonly<Record<TempoUnit, string>> = {
+  '2': HALF,
+  '2.': `${HALF}${DOT}`,
+  '4': QUARTER,
+  '4.': `${QUARTER}${DOT}`,
+  '8': EIGHTH,
+  '8.': `${EIGHTH}${DOT}`,
+  '16': '\u{1D161}',
 }
 
-export const tempoNote = (meter: Meter, unit?: TempoUnit): string =>
-  unitNote(unit ?? beatUnit(meter))
+export const unitNote = (unit: TempoUnit): string => UNIT_NOTES[unit]
 
 export interface TimeSignature {
   readonly count: number
   readonly unit: 1 | 2 | 4 | 8 | 16
+  readonly parts?: readonly number[]
 }
 
 const isWhole = (n: number) => Math.abs(n - Math.round(n)) < 1e-9
@@ -236,7 +268,8 @@ export function timeSignature(beats: number, meter: Meter): TimeSignature {
   throw new RangeError(`No time signature writes a bar of ${beats} beats in ${meter}`)
 }
 
-export const timeSignatureText = ({ count, unit }: TimeSignature): string => `${count}/${unit}`
+export const timeSignatureText = ({ count, unit, parts }: TimeSignature): string =>
+  `${parts ? parts.join('+') : count}/${unit}`
 
 export type MeterSymbol = 'common' | 'cut'
 

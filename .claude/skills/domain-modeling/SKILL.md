@@ -11,6 +11,9 @@ Actively build and sharpen the project's domain model as you design. This is the
 
 Most repos have a single context:
 
+In piano-trainer: the glossary is `CLAUDE.md`'s Words in code, and each decision a ruling in its area's spec
+(`design/specs/<area>.md`); there is no `docs/` folder. Elsewhere, the layout is:
+
 ```
 /
 ├── GLOSSARY.md

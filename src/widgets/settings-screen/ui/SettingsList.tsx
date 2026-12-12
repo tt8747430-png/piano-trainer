@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectTheme, useSettings } from '@/entities/settings'
-import { useMidiSummary } from '@/features/connect-midi'
+import { useMidiSummary } from '@/features/playback'
 import { useAccount } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
 import { RowLink, SettingsGroup } from '@/shared/ui'

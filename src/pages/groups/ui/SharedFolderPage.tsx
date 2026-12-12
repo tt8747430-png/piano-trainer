@@ -3,12 +3,11 @@ import { Folder, Heart, HeartOff, Lock, PencilLine, Play, Users } from 'lucide-r
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FOLDER_PAINTS, useLibrary, useLibraryStoreApi } from '@/entities/library'
-import { MoveSheet, toggleFavourite } from '@/features/manage-library'
+import { MoveSheet, toggleFavourite } from '@/features/manage-items'
 import { entryTitles, pieceKey, useRepertoire, type Entry, type PieceId } from '@/entities/piece'
-import { readSharedEntries, useGroupsData } from '@/features/share-folder'
-import { PlaylistCover } from '@/widgets/piece-cover'
-import { PLACE_COLUMN, PlaceBar, SongTable } from '@/widgets/song-library'
-import { songLinkData } from '@/features/share-song'
+import { readSharedEntries, useGroupsData, songLinkData } from '@/features/share'
+import { PlaylistCover } from '@/widgets/item-head'
+import { PLACE_COLUMN, PlaceBar, SongTable } from '@/widgets/collection'
 import { useLocale } from '@/shared/i18n'
 import { cn, isOneOf, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
@@ -18,7 +17,6 @@ import {
   ButtonLink,
   ConfirmDialog,
   DangerGroup,
-  DangerRow,
   Problem,
   RowButton,
   RowLink,
@@ -144,7 +142,11 @@ export function SharedFolderPage() {
     <>
       {folder.mine ? (
         <DangerGroup footnote={t('groups.stopBody', { group: groupName })}>
-          <DangerRow title={t('groups.stopSharing')} onClick={() => setAsking(true)} />
+          <RowButton
+            tone="danger"
+            title={t('groups.stopSharing')}
+            onClick={() => setAsking(true)}
+          />
         </DangerGroup>
       ) : null}
       <ConfirmDialog

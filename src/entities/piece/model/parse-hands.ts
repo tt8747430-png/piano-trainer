@@ -1,5 +1,14 @@
 import type { HandNote } from '@/shared/lib/arrangement'
-import { CLEFS, PIANO, type Clef, type Finger, type HandClefs, type Tick } from '@/shared/lib/music'
+import {
+  CLEFS,
+  PIANO,
+  voiceNumbered,
+  type Clef,
+  type Finger,
+  type HandClefs,
+  type OtherVoice,
+  type Tick,
+} from '@/shared/lib/music'
 import { readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'
 import { readMarks } from './note-marks'
@@ -31,8 +40,16 @@ const TOKEN = /^([^/@[\]]+)\/([^/@[\]]+)(?:@([^[\]]+))?(?:\[([^\]]*)\])?$/
 
 type Fail = (problem: string) => never
 
-export const VOICE_TWO = 'v2:'
-const SECOND_VOICE: Pick<HandNote, 'voice'> = { voice: 2 }
+const VOICE_TOKEN = /^v(\d):/
+export const voiceToken = (voice: OtherVoice): string => `v${voice}:`
+
+function splitVoice(written: string): { readonly voice?: OtherVoice; readonly token: string } {
+  const [prefix, number = ''] = VOICE_TOKEN.exec(written) ?? []
+  const voice = voiceNumbered(number)
+  return prefix === undefined || voice === undefined || voice === 1
+    ? { token: written }
+    : { voice, token: written.slice(prefix.length) }
+}
 
 export const CROSS_MARK = '*'
 const CROSSED: Pick<HandNote, 'cross'> = { cross: true }
@@ -76,10 +93,11 @@ function readBar(entry: string, bar: HandBar, hand: HandId, fail: Fail): HandNot
   let running: Tick = 0
   for (const written of tokens) {
     const unreadable: () => never = () => fail(`${HAND_NAMES[hand]} cannot read "${written}"`)
-    const second = written.startsWith(VOICE_TWO)
-    const token = second ? written.slice(VOICE_TWO.length) : written
+    const { voice, token } = splitVoice(written)
+    const second = voice !== undefined
     const [, pitches = '', beatsText = '', atText, marksText] = TOKEN.exec(token) ?? unreadable()
     if (second && (atText === undefined || pitches === 'r')) unreadable()
+    if (pitches === 'r' && marksText !== undefined) unreadable()
     const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
     const beats = readBeats(beatsText)
     const durationTicks = beats === null ? null : ticksIn(beats)
@@ -96,7 +114,7 @@ function readBar(entry: string, bar: HandBar, hand: HandId, fail: Fail): HandNot
           startTick,
           durationTicks,
           ...(marks ? { marks } : {}),
-          ...(second ? SECOND_VOICE : {}),
+          ...(voice === undefined ? {} : { voice }),
         })),
       )
     }

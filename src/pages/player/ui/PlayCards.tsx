@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePatternBook, type PatternChoice } from '@/entities/pattern'
-import { type SongVersion } from '@/features/practice'
+import { type SongVersion } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { OpensMark, RadioCards, Segmented } from '@/shared/ui'
 import { InversionField, useSetup } from '@/widgets/player-setup'
@@ -83,7 +83,7 @@ export function PlayCards({
                       type="button"
                       data-setup-page={page}
                       onClick={() => openPage(page)}
-                      className="flex min-h-12 w-full items-center justify-between gap-3 py-1.5 ps-4 pe-3 text-left text-base transition-colors duration-200 ease-out hover:bg-muted focus-visible:-outline-offset-3"
+                      className="flex min-h-12 w-full items-center justify-between gap-3 py-1.5 ps-4 pe-3 text-left text-base transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
                     >
                       <span>{t('pattern')}</span>
                       <span className="flex min-w-0 items-center gap-2 text-muted-foreground">

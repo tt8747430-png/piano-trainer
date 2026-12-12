@@ -1,0 +1,31 @@
+import { followPointer } from './follow-pointer'
+
+export function swallowClick(): () => void {
+  const swallow = (event: MouseEvent) => {
+    event.stopPropagation()
+    event.preventDefault()
+  }
+  window.addEventListener('click', swallow, { capture: true, once: true })
+  const release = () => window.removeEventListener('click', swallow, { capture: true })
+  window.setTimeout(release, 0)
+  return release
+}
+
+export function zoomOf(
+  element: HTMLElement,
+  box: DOMRect = element.getBoundingClientRect(),
+): number {
+  const laid = element.offsetWidth
+  return laid > 0 && box.width > 0 ? box.width / laid : 1
+}
+
+export function followDrag(
+  onMove: (event: PointerEvent) => void,
+  onDrop: (event: PointerEvent) => void,
+  onFinish: () => void = () => undefined,
+): void {
+  followPointer(onMove, (event) => {
+    onFinish()
+    if (event.type !== 'pointercancel') onDrop(event)
+  })
+}

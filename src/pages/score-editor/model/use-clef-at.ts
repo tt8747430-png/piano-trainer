@@ -1,4 +1,4 @@
-import { chosenBars, clefAt } from '@/features/score-editor'
+import { chosenBars, clefAt } from '@/features/edit-score'
 import { useEditorState } from './editor-context'
 
 export function useClefAt() {

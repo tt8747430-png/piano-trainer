@@ -2,7 +2,8 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { SectionHead, SeeAll } from '@/shared/ui'
-import { PublicCover, useAuthorName } from '@/widgets/song-preview'
+import { PublicCover } from '@/widgets/score-view'
+import { useAuthorName } from '@/widgets/collection'
 import type { PublicEntry } from '@/shared/api/public-library'
 import type { SongsHome } from '../model/explore-view'
 import { useExploreBrowse } from '../model/use-explore-browse'
@@ -39,7 +40,7 @@ export function ExploreShelf() {
         <SeeAll label={t('explore.seeAll')} onClick={() => show({ ...FRESH, view: 'explore' })} />
       </SectionHead>
       {shown.length > 0 ? (
-        <ul className="-mx-gutter -mt-1 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter pt-1 pb-1 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:px-0">
+        <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:px-0">
           {shown.map((entry) => (
             <li key={entry.id} className="w-33 flex-none snap-start lg:w-auto lg:min-w-0">
               <ShelfCard entry={entry} />

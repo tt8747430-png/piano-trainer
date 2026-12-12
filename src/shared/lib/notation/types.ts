@@ -1,6 +1,8 @@
+import type { MarkPlaces } from './label-shift'
 import type {
   Accidental,
   BarMarks,
+  ChordLook,
   ChordRole,
   Clef,
   Finger,
@@ -16,9 +18,10 @@ import type {
   Tick,
   TimeSignature,
   TempoUnit,
+  OtherVoice,
 } from '@/shared/lib/music'
 
-export type NoteValue = 1 | 2 | 4 | 8 | 16 | 32 | 64
+export type NoteValue = 0.5 | 1 | 2 | 4 | 8 | 16 | 32 | 64 | 128
 
 export interface Tuplet {
   readonly num: number
@@ -27,7 +30,7 @@ export interface Tuplet {
 
 export interface Duration {
   readonly value: NoteValue
-  readonly dots: 0 | 1 | 2
+  readonly dots: 0 | 1 | 2 | 3 | 4
   readonly tuplet?: Tuplet
 }
 
@@ -42,7 +45,7 @@ export interface TimedNote {
   readonly role?: ChordRole
   readonly marks?: NoteMarks
   readonly lyrics?: NoteLyrics
-  readonly voice?: 2
+  readonly voice?: OtherVoice
   readonly cross?: true
   readonly courtesy?: true
 }
@@ -55,6 +58,7 @@ export interface TimedMusic {
   readonly plain?: true
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
+  readonly tempoTo?: number
   readonly bars: readonly (BarMarks & {
     readonly tempo?: number
     readonly startTick: Tick
@@ -63,11 +67,17 @@ export interface TimedMusic {
     readonly key?: Key
     readonly meter?: Meter
     readonly clefs?: HandClefs
+    readonly places?: MarkPlaces
   })[]
   readonly notes: readonly TimedNote[]
-  readonly chords: readonly { readonly startTick: Tick; readonly symbol: string }[]
+  readonly ossia?: readonly TimedNote[]
+  readonly chords: readonly {
+    readonly startTick: Tick
+    readonly symbol: string
+    readonly look?: ChordLook
+  }[]
   readonly pedal?: readonly PedalEvent[]
-  readonly staves?: readonly { readonly clef: Clef }[]
+  readonly staves?: readonly { readonly clef: Clef; readonly transposition?: number }[]
   readonly piano?: boolean
   readonly continued?: boolean
 }
@@ -79,9 +89,13 @@ export interface WrittenNote {
   readonly accidental: Accidental | null
   readonly tie: boolean
   readonly finger?: Finger
+  readonly fingerTo?: Finger
   readonly cross?: true
   readonly courtesy?: true
+  readonly reminder?: true
+  readonly uncautioned?: true
   readonly role?: ChordRole
+  readonly into?: Tick
 }
 
 interface InTuplet {
@@ -111,6 +125,7 @@ export type Stem = 'auto' | 'up' | 'down'
 export interface ScoreVoice {
   readonly events: readonly ScoreEvent[]
   readonly stem: Stem
+  readonly voice?: OtherVoice
 }
 
 export type SingleStaff = `staff${number}`
@@ -129,6 +144,7 @@ export const clefIn = (measure: Pick<Measure, 'clefs'>, staff: StaffId): Clef =>
 interface ChordMark {
   readonly tick: Tick
   readonly symbol: string
+  readonly look?: ChordLook
 }
 
 export interface Measure extends BarMarks {
@@ -139,12 +155,14 @@ export interface Measure extends BarMarks {
   readonly key?: Key
   readonly clefs?: Readonly<Partial<Record<StaffId, Clef>>>
   readonly staves: StaffVoices
+  readonly ossia?: Partial<StaffVoices>
   readonly chords: readonly ChordMark[]
   readonly pedal?: readonly PedalEvent[]
   readonly drawn?: DrawnAs
+  readonly places?: MarkPlaces
 }
 
-export type DrawnAs = 'repeat' | 'repeat2' | 'rest' | 'restOn'
+export type DrawnAs = 'repeat' | 'repeat2' | 'repeat4' | 'rest' | 'restOn'
 
 export type StaffVoices = Readonly<Record<PianoStaff, readonly ScoreVoice[]>> &
   Readonly<Partial<Record<SingleStaff, readonly ScoreVoice[]>>>
@@ -157,7 +175,9 @@ export interface Score {
   readonly plain?: true
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
+  readonly tempoTo?: number
   readonly staves: readonly StaffId[]
+  readonly transposed?: Readonly<Partial<Record<SingleStaff, number>>>
   readonly measures: readonly Measure[]
   readonly pickup?: true
 }

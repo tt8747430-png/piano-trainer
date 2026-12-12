@@ -85,6 +85,9 @@ export const piece = {
   section: {
     intro: 'Intro',
     verse: 'Verse',
+    preChorus: 'Pre-chorus',
+    solo: 'Solo',
+    outro: 'Outro',
     verseNumbered: 'Verse {{n}}',
     chorus: 'Chorus',
     bridge: 'Bridge',

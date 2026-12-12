@@ -12,23 +12,35 @@ import {
   savedObject,
   type SavingOptions,
 } from '@/shared/lib'
-import { isInversion, midi, type Midi } from '@/shared/lib/music'
-import { beatsOf, BPM_RANGE, isMetronomeMeter } from '@/shared/lib/schedule'
+import { isInversion, MIDDLE_C_NAMES, midi, NOTE_NAMINGS, type Midi } from '@/shared/lib/music'
+import {
+  beatsOf,
+  BPM_RANGE,
+  ESPRESSIVO_LEVELS,
+  isMetronomeMeter,
+  RUBATO_LEVELS,
+} from '@/shared/lib/schedule'
 import {
   CHORD_KEYS_MAX,
   DEFAULT_CHORD_FINDER,
   DEFAULT_METRONOME,
   METRONOME_VOLUMES,
+  CHORD_WINDOWS,
+  SOFTEST_MAX,
   DEFAULT_MIDI,
   DEFAULT_SCORE_VIEW,
   DEFAULT_PRACTICE,
   EDITOR_START_MODES,
+  EDITOR_LETTERS,
   DEFAULT_RECORDER,
   RECORDER_COUNT_INS,
   DEFAULT_SIDEBAR,
   DEFAULT_OTHER_HAND,
   DEFAULT_PLAYBACK,
+  isFinalGap,
   DEFAULT_SOUND,
+  TUNING,
+  PAN,
   DEFAULT_TRAINER,
   DEFAULT_PROGRESSIONS,
   DEFAULT_CHORD_PLAYER,
@@ -68,6 +80,7 @@ import {
   isIntervalSpeed,
   type KeyboardSettings,
   type MetronomeSettings,
+  type MidiCommands,
   type MidiSettings,
   type OtherHandSettings,
   type PlaybackSettings,
@@ -86,7 +99,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 64
+export const SETTINGS_VERSION = 77
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -113,7 +126,9 @@ export function createSettingsStore({
         sidebar: DEFAULT_SIDEBAR,
         paletteFolded: true,
         paletteCategory: null,
+        paletteNames: false,
         editorMode: 'replace',
+        editorLetters: 'dorico',
         midi: DEFAULT_MIDI,
         chordFinder: DEFAULT_CHORD_FINDER,
         scoreView: DEFAULT_SCORE_VIEW,
@@ -153,11 +168,18 @@ function practiceToggles(value: unknown): PracticeToggles {
 
 const isRoom = isOneOf(ROOMS)
 
+const isMiddleC = isOneOf(MIDDLE_C_NAMES)
+const isNoteNaming = isOneOf(NOTE_NAMINGS)
+
 const isVolume = (value: unknown): value is number => isCount(value) && value <= 100
+
+const isPan = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= PAN.min && value <= PAN.max
 
 function soundSettings(value: unknown): SoundSettings {
   const saved = savedObject<SoundSettings>(value)
   const staves = savedObject<Record<string, unknown>>(saved.staves)
+  const pans = savedObject<Record<string, unknown>>(saved.pans)
   return {
     master: isVolume(saved.master) ? saved.master : DEFAULT_SOUND.master,
     staves: Object.fromEntries(
@@ -165,11 +187,20 @@ function soundSettings(value: unknown): SoundSettings {
         (entry): entry is [string, number] => isStaffId(entry[0]) && isVolume(entry[1]),
       ),
     ),
+    pans: Object.fromEntries(
+      Object.entries(pans).filter(
+        (entry): entry is [string, number] => isStaffId(entry[0]) && isPan(entry[1]),
+      ),
+    ),
     recording: isVolume(saved.recording) ? saved.recording : DEFAULT_SOUND.recording,
     click: isVolume(saved.click) ? saved.click : DEFAULT_SOUND.click,
     room: isRoom(saved.room) ? saved.room : DEFAULT_SOUND.room,
+    tuning: isTuning(saved.tuning) ? saved.tuning : DEFAULT_SOUND.tuning,
   }
 }
+
+const isTuning = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= TUNING.min && value <= TUNING.max
 
 function playbackSettings(value: unknown): PlaybackSettings {
   const saved = savedObject<PlaybackSettings>(value)
@@ -177,6 +208,16 @@ function playbackSettings(value: unknown): PlaybackSettings {
   return {
     countdown: isCountdown(saved.countdown) ? saved.countdown : initial.countdown,
     speedStep: isSpeedStep(saved.speedStep) ? saved.speedStep : initial.speedStep,
+    repeats: typeof saved.repeats === 'boolean' ? saved.repeats : initial.repeats,
+    repeatsAfterJump:
+      typeof saved.repeatsAfterJump === 'boolean'
+        ? saved.repeatsAfterJump
+        : initial.repeatsAfterJump,
+    espressivo: isEspressivo(saved.espressivo) ? saved.espressivo : initial.espressivo,
+    rubato: isRubato(saved.rubato) ? saved.rubato : initial.rubato,
+    balance: typeof saved.balance === 'boolean' ? saved.balance : initial.balance,
+    lowCpu: typeof saved.lowCpu === 'boolean' ? saved.lowCpu : initial.lowCpu,
+    finalGap: isFinalGap(saved.finalGap) ? saved.finalGap : initial.finalGap,
   }
 }
 
@@ -219,6 +260,10 @@ function recorderSettings(value: unknown): RecorderSettings {
 }
 
 const isStartMode = isOneOf(EDITOR_START_MODES)
+const isEditorLetters = isOneOf(EDITOR_LETTERS)
+const isChordWindow = isOneOf(CHORD_WINDOWS)
+const isEspressivo = isOneOf(ESPRESSIVO_LEVELS)
+const isRubato = isOneOf(RUBATO_LEVELS)
 
 const deviceName = (value: unknown): string | null =>
   typeof value === 'string' && value.length > 0 && value.length <= DEVICE_NAME_MAX ? value : null
@@ -229,6 +274,34 @@ function midiSettings(value: unknown): MidiSettings {
     input: typeof saved.input === 'boolean' ? saved.input : DEFAULT_MIDI.input,
     device: deviceName(saved.device),
     sound: typeof saved.sound === 'boolean' ? saved.sound : DEFAULT_MIDI.sound,
+    suspend: typeof saved.suspend === 'boolean' ? saved.suspend : DEFAULT_MIDI.suspend,
+    filterControllers:
+      typeof saved.filterControllers === 'boolean'
+        ? saved.filterControllers
+        : DEFAULT_MIDI.filterControllers,
+    softest:
+      typeof saved.softest === 'number' &&
+      Number.isInteger(saved.softest) &&
+      saved.softest >= 0 &&
+      saved.softest <= SOFTEST_MAX
+        ? saved.softest
+        : DEFAULT_MIDI.softest,
+    chordWindow: isChordWindow(saved.chordWindow) ? saved.chordWindow : DEFAULT_MIDI.chordWindow,
+    commands: midiCommands(saved.commands),
+  }
+}
+
+const isController = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 && value <= 127
+
+function midiCommands(value: unknown): MidiCommands {
+  const saved = savedObject<MidiCommands>(value)
+  const learned = (controller: unknown) => (isController(controller) ? controller : null)
+  return {
+    play: learned(saved.play),
+    next: learned(saved.next),
+    previous: learned(saved.previous),
+    undo: learned(saved.undo),
   }
 }
 
@@ -312,7 +385,16 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
       | 'handsOnKeys'
       | 'diagramsStrip'
       | 'lyricsStrip'
-      | 'annotations',
+      | 'annotations'
+      | 'outOfRange'
+      | 'transposing'
+      | 'hearNotes'
+      | 'hearChord'
+      | 'hearFixed'
+      | 'followPlayhead'
+      | 'noteColours'
+      | 'shapeNotes'
+      | 'voiceColours',
   ) => (typeof saved[key] === 'boolean' ? saved[key] : DEFAULT_SCORE_VIEW[key])
   return {
     layout: isSheetView(saved.layout) ? saved.layout : DEFAULT_SCORE_VIEW.layout,
@@ -325,6 +407,15 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     lyricsStrip: switched('lyricsStrip'),
     textSize: isTextSize(saved.textSize) ? saved.textSize : DEFAULT_SCORE_VIEW.textSize,
     annotations: switched('annotations'),
+    outOfRange: switched('outOfRange'),
+    transposing: switched('transposing'),
+    hearNotes: switched('hearNotes'),
+    hearChord: switched('hearChord'),
+    hearFixed: switched('hearFixed'),
+    followPlayhead: switched('followPlayhead'),
+    noteColours: switched('noteColours'),
+    shapeNotes: switched('shapeNotes'),
+    voiceColours: switched('voiceColours'),
     keys: switched('keys'),
     hands: switched('hands'),
     angle: isCameraAngle(saved.angle) ? saved.angle : DEFAULT_SCORE_VIEW.angle,
@@ -391,6 +482,8 @@ function keyboardSettings(value: unknown, current: KeyboardSettings): KeyboardSe
     folded: typeof saved.folded === 'boolean' ? saved.folded : current.folded,
     foldedLandscape:
       typeof saved.foldedLandscape === 'boolean' ? saved.foldedLandscape : current.foldedLandscape,
+    middleC: isMiddleC(saved.middleC) ? saved.middleC : current.middleC,
+    noteNaming: isNoteNaming(saved.noteNaming) ? saved.noteNaming : current.noteNaming,
   }
 }
 
@@ -415,7 +508,12 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     paletteFolded:
       typeof saved.paletteFolded === 'boolean' ? saved.paletteFolded : current.paletteFolded,
     paletteCategory: paletteCategory(saved.paletteCategory),
+    paletteNames:
+      typeof saved.paletteNames === 'boolean' ? saved.paletteNames : current.paletteNames,
     editorMode: isStartMode(saved.editorMode) ? saved.editorMode : current.editorMode,
+    editorLetters: isEditorLetters(saved.editorLetters)
+      ? saved.editorLetters
+      : current.editorLetters,
     midi: midiSettings(saved.midi),
     chordFinder: chordFinderSettings(saved.chordFinder),
     scoreView: scoreViewSettings(saved.scoreView),

@@ -1,5 +1,6 @@
 import { screen, within } from '@testing-library/react'
 import type { UserEvent } from '@testing-library/user-event'
+import { spokenName } from './spoken-name'
 
 const escaped = (text: string) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
 
@@ -9,7 +10,7 @@ export const picker = (label: string): HTMLElement =>
   screen.getByRole('button', { name: named(label) })
 
 export const pickerValue = (label: string): string => {
-  const name = picker(label).getAttribute('aria-label') ?? ''
+  const name = spokenName(picker(label))
   return name.startsWith(`${label}: `)
     ? name.slice(label.length + 2)
     : name.slice(0, -(label.length + 2))

@@ -272,21 +272,6 @@ export function arpeggioFingering(keys: readonly Midi[], hand: Hand): Finger[] {
   return keys.map((_, i) => fingerAt(i))
 }
 
-export function fingerCrossings(
-  keys: readonly Midi[],
-  fingers: readonly (Finger | undefined)[],
-  hand: Hand,
-): boolean[] {
-  const side = hand === 'rh' ? 1 : -1
-  return keys.map((key, i) => {
-    const before = keys[i - 1]
-    const finger = fingers[i]
-    const fingerBefore = fingers[i - 1]
-    if (before === undefined || finger === undefined || fingerBefore === undefined) return false
-    return Math.sign(key - before) * Math.sign(finger - fingerBefore) * side < 0
-  })
-}
-
 export const hasStandardFingering = (kind: ScaleKind): boolean =>
   OWN_TABLE[kind] !== undefined || isMode(kind) || kind === 'chromatic'
 
@@ -307,21 +292,4 @@ export function runFingering(
   return fingering === 'scale'
     ? scaleFingering(root, kind, hand, start, (keys.length - 1) / scaleIntervals(kind).length)
     : thumbFingering(keys, hand)
-}
-
-export function handPositions(
-  keys: readonly Midi[],
-  fingers: readonly (Finger | undefined)[],
-  hand: Hand,
-): { readonly key: Midi; readonly finger: Finger }[][] {
-  const crossings = fingerCrossings(keys, fingers, hand)
-  const positions: { readonly key: Midi; readonly finger: Finger }[][] = []
-  keys.forEach((key, at) => {
-    const finger = fingers[at]
-    if (finger === undefined) return
-    const last = positions.at(-1)
-    if (!last || crossings[at]) positions.push([{ key, finger }])
-    else last.push({ key, finger })
-  })
-  return positions
 }

@@ -1,0 +1,248 @@
+import { Ellipsis } from 'lucide-react'
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  selectMine,
+  SHEET_NAME_MAX,
+  useChordSheets,
+  useChordSheetsStoreApi,
+  type ChordSheetSong,
+  type SavedChordSheet,
+} from '@/entities/chord-sheet'
+import {
+  libraryByStyle,
+  libraryLine,
+  progressionMode,
+  type LibraryProgression,
+  type ProgressionStyle,
+} from '@/entities/progression-library'
+import { deleteSheet, duplicateSheet, renameSheet } from '@/features/manage-items'
+import { localText, useLocale } from '@/shared/i18n'
+import { cn } from '@/shared/lib'
+import {
+  ActionMenu,
+  ChoiceChips,
+  MenuSection,
+  NewSheet,
+  PhonePage,
+  Sheet,
+  SheetContent,
+  say,
+  sayUndo,
+} from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
+import { songShelves } from '../model/app-songs'
+
+function PickRow({
+  title,
+  line,
+  inset = false,
+  onPick,
+}: {
+  title: string
+  line: string
+  inset?: boolean
+  onPick(): void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onPick}
+      className={cn(
+        '-mx-2 flex min-h-12 w-[calc(100%+1rem)] min-w-0 flex-col justify-center rounded-control py-1 pe-2 text-left hover:bg-muted',
+        inset ? 'ps-6' : 'ps-2',
+      )}
+    >
+      <span className={cn('text-pretty', !inset && 'font-semibold')}>{title}</span>
+      {line ? <span className="text-muted-foreground">{line}</span> : null}
+    </button>
+  )
+}
+
+export function LibrarySheet({
+  open,
+  onOpenChange,
+  current,
+  minor,
+  onOpenSaved,
+  onOpenSong,
+  onOpenProgression,
+  onSaveAs,
+  laptop,
+}: {
+  open: boolean
+  laptop: boolean
+  onOpenChange(open: boolean): void
+  current: string | undefined
+  minor: boolean
+  onOpenSaved(sheet: SavedChordSheet): void
+  onOpenSong(song: ChordSheetSong): void
+  onOpenProgression(progression: LibraryProgression): void
+  onSaveAs(): void
+}) {
+  const { t } = useTranslation('practice')
+  const locale = useLocale()
+  const store = useChordSheetsStoreApi()
+  const mine = useChordSheets(selectMine)
+  const groups = libraryByStyle().filter((group) => group.progressions.length > 0)
+  const [style, setStyle] = useState<ProgressionStyle>(groups[0]?.style ?? 'pop')
+  const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
+  const shown = groups.find((group) => group.style === style)?.progressions ?? []
+  const songs = useMemo(() => songShelves(), [])
+  const [shelf, setShelf] = useState(songs[0]?.id ?? '')
+  const shelfSongs = songs.find((each) => each.id === shelf)?.songs ?? []
+  const remove = (sheet: SavedChordSheet) => {
+    const undo = deleteSheet(store, sheet.id)
+    if (undo) sayUndo(t('chordPlayer.row.deleted', { name: sheet.name }), undo)
+  }
+  const body = (
+    <div className="flex flex-col gap-6">
+      <MenuSection title={t('chordPlayer.mine')} className="gap-1">
+        {mine.length === 0 ? (
+          <>
+            <p className="text-pretty text-muted-foreground">{t('chordPlayer.noneMine')}</p>
+            <button
+              type="button"
+              onClick={onSaveAs}
+              className="-ms-2 min-h-11 self-start rounded-control px-2 font-semibold text-link hover:bg-muted"
+            >
+              {t('chordPlayer.saveAs')}
+            </button>
+          </>
+        ) : (
+          <ul className="flex flex-col">
+            {mine.map((sheet) => {
+              const label = t('chordPlayer.row.menu', { name: sheet.name })
+              return (
+                <li key={sheet.id} className="flex min-h-12 items-center gap-2">
+                  <button
+                    type="button"
+                    aria-current={sheet.id === current ? 'true' : undefined}
+                    onClick={() => onOpenSaved(sheet)}
+                    className={cn(
+                      '-ms-2 flex min-h-12 min-w-0 flex-1 items-center rounded-control px-2 text-left font-semibold text-pretty hover:bg-muted',
+                      sheet.id === current && 'text-link',
+                    )}
+                  >
+                    {sheet.name}
+                  </button>
+                  <ActionMenu
+                    label={label}
+                    align="end"
+                    trigger={<Ellipsis aria-hidden />}
+                    render={<Button variant="ghost" size="icon" aria-label={label} title={label} />}
+                    actions={[
+                      {
+                        key: 'rename',
+                        label: t('chordPlayer.row.rename'),
+                        onSelect: () => setRenaming({ id: sheet.id, name: sheet.name }),
+                      },
+                      {
+                        key: 'duplicate',
+                        label: t('chordPlayer.row.duplicate'),
+                        onSelect: () => {
+                          const copy = duplicateSheet(
+                            store,
+                            sheet.id,
+                            t('chordPlayer.row.copy', { name: sheet.name }).slice(
+                              0,
+                              SHEET_NAME_MAX,
+                            ),
+                          )
+                          if (!copy) say(t('chordPlayer.save.full'))
+                        },
+                      },
+                      {
+                        key: 'delete',
+                        label: t('chordPlayer.row.delete'),
+                        destructive: true,
+                        onSelect: () => remove(sheet),
+                      },
+                    ]}
+                  />
+                </li>
+              )
+            })}
+          </ul>
+        )}
+      </MenuSection>
+      <MenuSection title={t('chordPlayer.songs')} className="gap-3">
+        <ChoiceChips
+          label={t('chordPlayer.songs')}
+          value={shelf}
+          options={songs.map((each) => ({ value: each.id, label: localText(each.name, locale) }))}
+          onChange={setShelf}
+        />
+        <ul className="flex flex-col">
+          {shelfSongs.map((song) => (
+            <li key={song.id}>
+              {song.version ? (
+                <PickRow
+                  inset
+                  title={localText(song.version, locale)}
+                  line={t('chordPlayer.newChords')}
+                  onPick={() => onOpenSong(song)}
+                />
+              ) : (
+                <PickRow title={song.name} line={song.by} onPick={() => onOpenSong(song)} />
+              )}
+            </li>
+          ))}
+        </ul>
+      </MenuSection>
+      <MenuSection title={t('chordPlayer.progressions')} className="gap-3">
+        <ChoiceChips
+          label={t('chordPlayer.progressions')}
+          value={style}
+          options={groups.map((group) => ({
+            value: group.style,
+            label: t(`progressions.style.${group.style}`),
+          }))}
+          onChange={setStyle}
+        />
+        <ul className="flex flex-col">
+          {shown.map((progression) => {
+            const inMinor = progressionMode(progression, minor)
+            return (
+              <li key={progression.id}>
+                <PickRow
+                  title={localText(progression.name, locale)}
+                  line={libraryLine(progression, inMinor)}
+                  onPick={() => onOpenProgression(progression)}
+                />
+              </li>
+            )
+          })}
+        </ul>
+      </MenuSection>
+    </div>
+  )
+  return (
+    <>
+      {laptop ? (
+        <Sheet at={{ width: 'w-80', tall: 156 }} open={open} onOpenChange={onOpenChange}>
+          <SheetContent title={t('chordPlayer.library')} tall>
+            {body}
+          </SheetContent>
+        </Sheet>
+      ) : (
+        <PhonePage open={open} title={t('chordPlayer.library')} onBack={() => onOpenChange(false)}>
+          {body}
+        </PhonePage>
+      )}
+      <NewSheet
+        open={renaming !== null}
+        onOpenChange={(next) => (next ? null : setRenaming(null))}
+        title={t('chordPlayer.row.renameTitle')}
+        nameLabel={t('chordPlayer.save.name')}
+        name={renaming?.name ?? ''}
+        maxLength={SHEET_NAME_MAX}
+        onName={(name) => setRenaming((was) => (was ? { ...was, name } : was))}
+        createLabel={t('chordPlayer.row.rename')}
+        onCreate={() => {
+          if (renaming && renameSheet(store, renaming.id, renaming.name)) setRenaming(null)
+        }}
+      />
+    </>
+  )
+}

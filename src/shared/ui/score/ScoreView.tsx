@@ -1,7 +1,8 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react'
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Midi, Tick, TimeSignature } from '@/shared/lib/music'
 import type { NextLine, Score, StaffId, StaffLabels } from '@/shared/lib/notation'
+import { PageTextStyle, usePageText } from '../page-text'
 import { useSameWhileEqual } from '../use-same-while-equal'
 import { drawnStaves } from './drawn-staves'
 import type { ScoreLayout } from './layout'
@@ -9,6 +10,12 @@ import { scoreHeight } from './size'
 import { ScoreSkeleton, type SkeletonBars } from './ScoreSkeleton'
 import { drawScore } from './verovio/draw'
 import { chosenParts } from './verovio/svg-chosen'
+import { markRanges } from './verovio/svg-range'
+import { NoteRangesShown } from './note-ranges'
+import { HiddenMarksShown, markHidden } from './hidden-marks'
+import { MusicFontShown, NotationStyleShown } from './notation-style'
+import { NoteSpelling } from '../note-spelling'
+import { TranslatedVerses } from './label-shifts'
 import './score.css'
 
 type Engraving =
@@ -31,8 +38,10 @@ export function ScoreView({
   fill,
   gap,
   bars,
+  numbered = false,
   children,
 }: {
+  numbered?: boolean
   gap?: number | undefined
   bars?: SkeletonBars | undefined
   score: Score
@@ -49,6 +58,7 @@ export function ScoreView({
   selected?:
     | {
         readonly staff?: StaffId
+        readonly more?: readonly StaffId[]
         readonly from: Tick
         readonly to: Tick
         readonly midi?: Midi | undefined
@@ -68,6 +78,23 @@ export function ScoreView({
   )
   const shownLabels = useSameWhileEqual(labels)
   const drawn = useSameWhileEqual(drawnStaves(score, staff, staves))
+  const textStyle = useContext(PageTextStyle)
+  const ranges = useContext(NoteRangesShown)
+  const hiddenShown = useContext(HiddenMarksShown)
+  const {
+    beams,
+    beamRests,
+    tupletNumber,
+    tupletBracket,
+    accidentals,
+    courtesy,
+    quarterTones,
+    lyricsPlace,
+  } = useContext(NotationStyleShown)
+  const text = usePageText()
+  const spell = useContext(NoteSpelling)
+  const font = useContext(MusicFontShown)
+  const translated = useContext(TranslatedVerses)
 
   useEffect(() => {
     const element = host.current
@@ -80,6 +107,7 @@ export function ScoreView({
         scale,
         fingers,
         names,
+        spell,
         staves: drawn,
         timeBefore:
           beforeCount === undefined || beforeUnit === undefined
@@ -89,6 +117,19 @@ export function ScoreView({
         labels: shownLabels,
         fill,
         gap,
+        numbered,
+        text: textStyle,
+        font,
+        style: {
+          beams,
+          beamRests,
+          tupletNumber,
+          tupletBracket,
+          accidentals,
+          courtesy,
+          quarterTones,
+          lyricsPlace,
+        },
       },
       stopped.signal,
     )
@@ -104,6 +145,7 @@ export function ScoreView({
     scale,
     fingers,
     names,
+    spell,
     drawn,
     beforeCount,
     beforeUnit,
@@ -111,9 +153,33 @@ export function ScoreView({
     shownLabels,
     fill,
     gap,
+    numbered,
+    textStyle,
+    beams,
+    beamRests,
+    tupletNumber,
+    tupletBracket,
+    accidentals,
+    courtesy,
+    quarterTones,
+    lyricsPlace,
+    font,
   ])
 
+  useEffect(() => {
+    const element = host.current
+    if (!element || engraving.status !== 'ready') return
+    return markRanges(element, score, ranges)
+  }, [engraving, score, ranges])
+
+  useEffect(() => {
+    const element = host.current
+    if (!element || engraving.status !== 'ready') return
+    return markHidden(element, score, hiddenShown)
+  }, [engraving, score, hiddenShown])
+
   const selectedStaff = selected?.staff
+  const selectedMore = useSameWhileEqual(selected?.more)
   const selectedFrom = selected?.from
   const selectedTo = selected?.to
   const selectedKey = selected?.midi
@@ -151,7 +217,7 @@ export function ScoreView({
     const marked = chosenParts(
       element,
       {
-        staves: selectedStaff === undefined ? undefined : [selectedStaff],
+        staves: selectedStaff === undefined ? undefined : [selectedStaff, ...(selectedMore ?? [])],
         from: selectedFrom,
         to: selectedTo,
       },
@@ -162,7 +228,16 @@ export function ScoreView({
     return () => {
       for (const each of marked) each.classList.remove('note-chosen')
     }
-  }, [engraving, selectedStaff, selectedFrom, selectedTo, selectedKey, selectedGrace, selectedMark])
+  }, [
+    engraving,
+    selectedStaff,
+    selectedMore,
+    selectedFrom,
+    selectedTo,
+    selectedKey,
+    selectedGrace,
+    selectedMark,
+  ])
 
   const size =
     engraving.status === 'ready'
@@ -174,7 +249,10 @@ export function ScoreView({
         ref={host}
         data-slot="score"
         data-muted={muted}
+        data-numbered={numbered || undefined}
+        data-translated={translated.length > 0 ? translated.join(' ') : undefined}
         aria-hidden
+        style={text}
         className="pointer-events-none relative z-10"
       />
       {engraving.status === 'loading' ? (

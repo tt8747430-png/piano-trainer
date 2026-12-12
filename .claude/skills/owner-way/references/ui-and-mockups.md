@@ -4,7 +4,7 @@ How a screen gets built, and how a question gets drawn. The look is in `DESIGN.m
 
 ## Building a screen
 
-1. **Read:** the area's section of `feedback-log.md`, its spec's rulings, and the reference app's screens in `piano-data/reference-apps`.
+1. **Read:** its spec's rulings (and the feedback log (`owner-way/references/feedback-log.md`, history, written no more) searched with `grep` for the thing in hand), and the reference app's screens in `piano-data/reference-apps`.
    **Look at the examples before refactoring any control, component or page** (owner, 2026-11-16: "when you need to
    refactor a control and component a page … look at the piano-data examples and search by file name … and also
    search for example images in internet"): find the thing by its file name in `piano-data/reference-apps`
@@ -201,7 +201,7 @@ screen, every font loaded, every toggle and box works.
 
 **Check 2, as the owner:** read it from the top with no context from this session. Can each question be answered from the
 page alone? Does each option look like our app beside a real screenshot? Is any word internal? Does any option break a rule
-above or an earlier ruling in `feedback-log.md`? Is the difference between options visible at a glance?
+above or an earlier ruling in the area's spec? Is the difference between options visible at a glance?
 
 Each check includes an `impeccable critique` of the mockup itself, so every mockup is checked by impeccable at least
 twice. A change after Check 2 means running it again.

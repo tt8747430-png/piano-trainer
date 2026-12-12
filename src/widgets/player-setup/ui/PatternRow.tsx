@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { BookPattern } from '@/entities/pattern'
 import { cn } from '@/shared/lib'
 import { HeartToggle } from '@/shared/ui'
-import type { LibraryItem } from '@/widgets/practice-library'
+import type { LibraryItem } from '@/widgets/collection'
 import { LevelBars } from './LevelBars'
 import { PatternRoll } from './PatternRoll'
 
@@ -34,7 +34,7 @@ export function PatternRow({
   return (
     <div
       className={cn(
-        'flex min-h-15 items-center border-t border-hairline pr-0.5 transition-colors duration-200 ease-out',
+        'flex min-h-15 items-center border-t border-hairline pr-0.5 transition-colors duration-quick hover:duration-0 ease-out',
         chosen ? 'bg-chosen-honey' : 'bg-card has-[>button:first-child:enabled:hover]:bg-muted',
       )}
     >
@@ -62,7 +62,7 @@ export function PatternRow({
         aria-label={listen}
         title={listen}
         onClick={onListen}
-        className="grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-200 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3"
+        className="grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3"
       >
         {playing ? (
           <Square aria-hidden strokeWidth={0} className="size-3 fill-current" />

@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
-import type { PrintedName } from '@/shared/lib/notation'
+import { shortStaffName, type PrintedName } from '@/shared/lib/notation'
 import type { StaffName } from '../model/types'
 
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []
@@ -41,7 +41,9 @@ export function usePrintedNames(names: readonly (string | undefined)[]): readonl
   return useMemo(
     () =>
       names.map((name, place) =>
-        name === undefined ? { text: title(undefined, place), placeholder: true } : { text: name },
+        name === undefined
+          ? { text: title(undefined, place), placeholder: true }
+          : { text: name, short: shortStaffName(name) },
       ),
     [names, title],
   )

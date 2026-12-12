@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi } from '@/entities/library'
 import { entryTitles, usePiecesStoreApi, useRepertoire, type PieceId } from '@/entities/piece'
 import { useTakesStoreApi } from '@/entities/take'
-import { emptyTrash } from '@/features/manage-library'
+import { emptyTrash } from '@/features/manage-items'
 import { useLocale } from '@/shared/i18n'
 import { ConfirmDialog } from '@/shared/ui'
 

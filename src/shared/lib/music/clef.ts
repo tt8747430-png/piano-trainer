@@ -67,8 +67,6 @@ export function clefGlyph(clef: Clef): string {
   return GLYPHS[shape][octaves < 0 ? -1 : octaves > 0 ? 1 : 0]
 }
 
-export const clefOctaves = (clef: Clef): number => CLEF_FORMS[clef].octaves
-
 export type HandClefs = Readonly<Partial<Record<Hand, Clef>>>
 
 export const HOME_CLEF: Readonly<Record<Hand, Clef>> = { rh: 'treble', lh: 'bass' }

@@ -13,14 +13,11 @@ export {
   type Harmony,
   type Section,
   type KeyText,
-  type SectionKind,
 } from './model/types'
 export {
   defaultLyricsStaff,
   isLeadSheet,
   lyricsStaff,
-  SECTION_KINDS,
-  SONG_SECTION_KINDS,
   STAFF_NAME_MAX,
   staffName,
   type LyricsStaff,
@@ -44,10 +41,11 @@ export { HAND_IDS, type HandId } from './model/parse-hands'
 export { readPedalLine, writePedalLine } from './model/pedal-line'
 export {
   HEADER_FIELDS,
-  USUAL_HEADER_FIELDS,
+  END_TEXT_MAX,
   HEADER_MAX,
   headerLine,
   savedHeader,
+  withEndText,
   withHeaderLine,
   type HeaderField,
   type ScoreHeader,
@@ -55,15 +53,27 @@ export {
 export {
   BARS_PER_LINE,
   fullLayout,
+  notationStyleOf,
   HIDE_EMPTY,
   isBarsPerLine,
   MARGIN_CM,
   MARGIN_SIDES,
+  LAST_LINES,
+  PAGE_NUMBERS,
+  CHORD_PLACES,
+  TEMPO_LOOKS,
+  TRANSLATED_VERSES,
+  type TempoLook,
+  chordsBetween,
+  staffGapOf,
+  type ChordPlace,
+  type LastLine,
   MEASURE_NUMBERS,
   MUSIC_FONTS,
   NOTE_SPACING,
   ORIENTATIONS,
   PAGE_SIZES,
+  PAGE_SIZE_GROUPS,
   pageMm,
   savedLayout,
   STAFF_MM,
@@ -85,6 +95,7 @@ export {
   isOwnSongId,
   ownSongId,
   PIECE_TEMPO,
+  tempoUpTo,
   songTitle,
   TITLE_MAX,
   type OwnSong,
@@ -107,6 +118,7 @@ export {
   PIECES_STORAGE_KEY,
   PIECES_VERSION,
   readSharedSong,
+  SHARED_GRID,
   RECORDING_SYNC,
   syncOf,
   type PiecesState,
@@ -133,7 +145,7 @@ export {
 export { repertoire, type Repertoire } from './model/repertoire'
 export { useRepertoire } from './model/use-repertoire'
 export { writeBar } from './model/write-chart'
-export { writeHand } from './model/write-hands'
+export { writeHand, writeOssia } from './model/write-hands'
 export { writeStaff } from './model/write-staff'
 export { gatherLyrics, readLyrics, singingNotes, writeLyrics, type Verse } from './model/lyrics'
 export { fourToALine, wholeBar } from './model/chart-layout'
@@ -185,6 +197,20 @@ export {
   type Annotation,
   type AnnotationKind,
 } from './model/annotations'
+export {
+  clampedFactor,
+  LIVE_TEMPO_OPTIONS,
+  TAP_POINTS,
+  type TapPoints,
+  type LiveTempo,
+  type LiveTempoOptions,
+} from './model/live-tempo'
+export {
+  COMMENT_TEXT_MAX,
+  commentsInOrder,
+  type CommentReply,
+  type ScoreComment,
+} from './model/score-comments'
 export { asChartPiece } from './model/degree-chart'
 export {
   BUILT_IN_VERSIONS,

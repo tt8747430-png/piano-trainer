@@ -1,17 +1,10 @@
 import { writtenSymbol } from './chord'
-import type { Key } from './key'
 import { MIDDLE_C } from './keyboard'
 import { pitchClassOf, type SpelledNote } from './note'
 import { midi, pitchClass, type Midi } from './pitch'
 import { spellScale, type ScaleKind } from './scale'
 import type { Tone } from './tone'
-import {
-  borrowedChords,
-  romanFigure,
-  scaleChords,
-  type ChordNotes,
-  type ScaleChord,
-} from './scale-chord'
+import { romanFigure, scaleChords, type ChordNotes, type ScaleChord } from './scale-chord'
 
 export interface PlacedTone {
   readonly tone: Tone
@@ -198,30 +191,3 @@ export function placeMinorKeyChords(
 }
 
 export const MINOR_DOMINANTS: readonly number[] = [4, 6]
-
-export function placeBorrowedChords(
-  key: Key,
-  notes: ChordNotes,
-  inversion: number,
-): PlacedScaleChord[] {
-  const tonic = MIDDLE_C + pitchClassOf(key.tonic)
-  return borrowedChords(key, notes).map((chord) =>
-    placeStack(
-      chord,
-      notes,
-      midi(tonic + pitchClass(pitchClassOf(chord.root) - pitchClassOf(key.tonic))),
-      inversion,
-    ),
-  )
-}
-
-export function walkChords(chords: readonly PlacedScaleChord[]): PlacedScaleChord[] {
-  const [tonic] = chords
-  if (!tonic) return []
-  const octave: PlacedScaleChord = {
-    ...tonic,
-    key: midi(tonic.key + 12),
-    tones: tonic.tones.map((tone) => ({ ...tone, midi: midi(tone.midi + 12) })),
-  }
-  return [...chords, octave, ...[...chords].reverse()]
-}

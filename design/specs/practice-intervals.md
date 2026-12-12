@@ -31,9 +31,10 @@ sounds like and the songs that open with it, as musicca's interval pages and the
 - **One grid, no Simple · Compound tabs** (loop round 58; owner, 2026-11-16: "are the tabs correct? do we need them …
   should we somehow merge them"): the switch hid thirteen tiles; the compound intervals follow the simple ones in the
   same grid, m9 to P15, four rows of seven (P1 to P8, then m9 to P15), the chosen one named and drawn as any other.
+
 ## Today
 
-`src/pages/intervals` → `widgets/interval-explorer` (the rows, `interval-songs.ts`); strings `practice.ts`
+`src/pages/intervals` → `widgets/explorer` (the rows, `interval-songs.ts`); strings `practice.ts`
 `intervals.*`. Three icons in the bar, Root C, Play as with icons, a grand staff, folding Simple and Compound lists of
 cards with a play button, a meaning, semitones and an ⓘ for songs, a floating Play all over the rows
 .
@@ -63,7 +64,7 @@ song list (`interval-songs.ts`).
 
 - `pages/intervals`: glass Back, the piano's tools and the gear (`SettingsGear page="intervals"`); the Tools menu left
   the bar, as on Scales.
-- `widgets/interval-explorer`: the keys at the top (`PinnedKeyboard place="top"`); the name 36px serif bold with its
+- `widgets/explorer`: the keys at the top (`PinnedKeyboard place="top"`); the name 36px serif bold with its
   ⓘ; one music card (one treble staff, no time signature, open whole notes, `intervalMusic`), Sounds like and Hear it
   on the muted fill; Simple · Compound over the tiles, the chosen tile filled in ink; on a laptop the tiles in a
   26.25rem column beside the interval. One floating bar: From (a `FloatingPiece` that opens the pitch picker, through

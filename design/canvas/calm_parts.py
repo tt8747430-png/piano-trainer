@@ -80,7 +80,7 @@ def _step(p, clef):
     n = 'CDEFGAB'.index(p[0]) + 7 * int(p[1])
     return n - (('CDEFGAB'.index('E') + 28) if clef == 't' else ('CDEFGAB'.index('G') + 14))
 GEO = {}
-def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True):
+def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True, arc=False, numbered=False):
     s = size; sp = 8 * s; out = []; gy = 0; H = 0
     geo = {'bars': [], 'chords': []}
     ln = lambda d, sw=0.9, c=INK: out.append(f'<path d="{d}" stroke="{c}" stroke-width="{sw}" fill="none"></path>')
@@ -95,7 +95,7 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True):
         first = si == 0
         mtop = gy + 34 * s; mbase = mtop + 4 * sp; ttop = mbase + 46 * s; tbase = ttop + 4 * sp; btop = tbase + 36 * s; bbase = btop + 4 * sp
         if not piano: bbase = mbase
-        x0 = (66 if first else 14) * s; x1 = w - 4
+        x0 = (66 if first else 44 if piano else 14) * s; x1 = w - 4
         ln(f'M{x0:.1f} {mtop:.1f}V{bbase:.1f}', 1.1)
         bx = x0 - 9 * s; my = (ttop + bbase) / 2
         if piano: out.append(f'<path d="M{bx + 6 * s:.1f} {ttop:.1f}C{bx - 1 * s:.1f} {ttop + 10 * s:.1f} {bx + 5 * s:.1f} {my - 14 * s:.1f} {bx - 2 * s:.1f} {my:.1f}C{bx + 5 * s:.1f} {my + 14 * s:.1f} {bx - 1 * s:.1f} {bbase - 10 * s:.1f} {bx + 6 * s:.1f} {bbase:.1f}" stroke="{INK}" stroke-width="{2.2 * s:.1f}" fill="none"></path>')
@@ -104,6 +104,7 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True):
             if piano: out.append(f'<text x="{x0 - 15 * s:.1f}" y="{my + 5 * s:.1f}" text-anchor="end" font-size="{14 * s:.0f}" font-family="{SERIF}" fill="{INK}">Piano</text>')
         else:
             out.append(f'<text x="{x0:.1f}" y="{mtop - 22 * s:.1f}" font-size="{12 * s:.0f}" fill="{SOFT}">{bars[0]}</text>')
+            if piano: out.append(f'<text x="{x0 - 15 * s:.1f}" y="{my + 5 * s:.1f}" text-anchor="end" font-size="{12 * s:.0f}" font-family="{SERIF}" fill="{INK}">Pno.</text>')
         x = x0 + 4 * s
         for top, clef in (((mtop, 't'), (ttop, 't'), (btop, 'b')) if piano else ((mtop, 't'),)):
             if clef == 't': out.append(f'<text x="{x:.1f}" y="{top + 4 * sp:.1f}" font-size="{4 * sp:.0f}" font-family="Noto Music, serif" fill="{INK}">𝄞</text>')
@@ -138,6 +139,7 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True):
                     if pts[j] <= t <= pts[j + 1]: return x + lead + cum[j] + (t - pts[j]) / (pts[j + 1] - pts[j]) * (cum[j + 1] - cum[j])
                 return x + lead + cum[-1]
             geo['bars'].append((b, x, x + bw, mtop - 26 * s, bbase + 6 * s))
+            if numbered and b: out.append(f'<text x="{x + 2 * s:.1f}" y="{mtop - 22 * s:.1f}" font-size="{12 * s:.0f}" font-family="{SERIF}" fill="{SOFT}">{b}</text>')
             if ch: geo['chords'].append((b, ch, at(0) - 5 * s, mtop - 10 * s))
             if ch: out.append(f'<text x="{at(0) - 5 * s:.1f}" y="{mtop - 10 * s:.1f}" font-size="{15 * s:.0f}" font-weight="700" font-family="{SERIF}" fill="{INK}">{ch}</text>')
             t = 0; evx = []
@@ -148,6 +150,9 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True):
                 if on:
                     su = st < 4; y1 = (y - 3.5 * sp - 5 * s) if su else (y - 7 * s); y2 = (y + 7 * s) if su else (y + 3.5 * sp + 5 * s)
                     out.append(f'<rect x="{ex - 10 * s:.1f}" y="{y1:.1f}" width="{21 * s:.1f}" height="{y2 - y1:.1f}" rx="{6 * s:.1f}" fill="{ACCENT}" opacity=".55"></rect>')
+                    if arc:
+                        ay = y
+                        out.append(f'<g data-tip="Drag to a note: tie or slur" style="cursor: crosshair"><circle cx="{ex + 14 * s:.1f}" cy="{ay:.1f}" r="{3.25 * s:.2f}" fill="#FEFDFB" stroke="{ACCENT}" stroke-width="1.5"></circle><circle cx="{ex + 14 * s:.1f}" cy="{ay:.1f}" r="{11 * s:.1f}" fill="transparent"></circle></g>')
                 ledgers(ex, st, mbase)
                 head(ex, y, d >= 2, col)
                 if d in (1.5, 3): out.append(f'<circle cx="{ex + 10 * s:.1f}" cy="{y - (sp / 2 if st % 2 == 0 else 0):.1f}" r="{1.6 * s:.1f}" fill="{col}"></circle>')
@@ -179,6 +184,7 @@ def score_grand(w, systems, sel=None, size=1.0, natural=False, piano=True):
                 if d < 4:
                     up = st < 4; sx = ex + (5.2 if up else -5.2) * s; ty = y + (-3.5 if up else 3.5) * sp
                     ln(f'M{sx:.1f} {y:.1f}V{ty:.1f}', 1.2, col)
+                    if arc and sel == (b, i): out.append(f'<g data-tip="Drag to another stem to beam, across the note to flip" style="cursor: crosshair"><circle cx="{sx:.1f}" cy="{ty:.1f}" r="{3.25 * s:.2f}" fill="#FEFDFB" stroke="{ACCENT}" stroke-width="1.5"></circle><circle cx="{sx:.1f}" cy="{ty:.1f}" r="{11 * s:.1f}" fill="transparent"></circle></g>')
                     if d == .5: out.append(f'<path d="M{sx:.1f} {ty:.1f}q{5 * s:.1f} {(6 if up else -6) * s:.1f} {4 * s:.1f} {(14 if up else -14) * s:.1f}" stroke="{col}" stroke-width="{1.6 * s:.1f}" fill="none"></path>')
                 i += 1
             if pno and piano:

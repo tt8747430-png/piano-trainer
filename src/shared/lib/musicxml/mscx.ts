@@ -1,6 +1,6 @@
 import { parseChordSymbol, qualitySuffix } from '@/shared/lib/music'
 import { harmonyXml, readHarmony } from './harmony'
-import { APP_FIELD } from './write'
+import { APP_FIELD } from './tables'
 import {
   childAt,
   childOf,

@@ -10,7 +10,7 @@ import {
   SONG_FACE,
   SongCardFace,
   SortableRows,
-} from '@/widgets/song-library'
+} from '@/widgets/collection'
 import { folderKey, isChosen, songKey, type LibraryPage } from '../model/use-library-page'
 
 export function LibrarySelect({

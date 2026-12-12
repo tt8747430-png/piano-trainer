@@ -34,20 +34,29 @@ const circleTonics = (minor: boolean): SpelledNote[] =>
 export const MAJOR_TONICS: readonly SpelledNote[] = circleTonics(false)
 export const MINOR_TONICS: readonly SpelledNote[] = circleTonics(true)
 
-const EN_SIGNS = { [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪' } as const
+const EN_SIGNS = { [-3]: '♭𝄫', [-2]: '𝄫', [-1]: '♭', 0: '', 1: '♯', 2: '𝄪', 3: '♯𝄪' } as const
 const RU_LETTERS = { C: 'до', D: 'ре', E: 'ми', F: 'фа', G: 'соль', A: 'ля', B: 'си' } as const
 const RU_SIGNS = {
+  [-3]: '-трижды-бемоль',
   [-2]: '-дубль-бемоль',
   [-1]: '-бемоль',
   0: '',
   1: '-диез',
   2: '-дубль-диез',
+  3: '-трижды-диез',
 } as const
-const ID_SIGNS = { [-2]: '-double-flat', [-1]: '-flat', 0: '', 1: '-sharp', 2: '-double-sharp' }
+const ID_SIGNS = {
+  [-3]: '-triple-flat',
+  [-2]: '-double-flat',
+  [-1]: '-flat',
+  0: '',
+  1: '-sharp',
+  2: '-double-sharp',
+  3: '-triple-sharp',
+}
 
-export const enNote = (spelled: SpelledNote): string =>
-  spelled.letter + EN_SIGNS[spelled.accidental]
-export const ruNote = (spelled: SpelledNote): string =>
+const enNote = (spelled: SpelledNote): string => spelled.letter + EN_SIGNS[spelled.accidental]
+const ruNote = (spelled: SpelledNote): string =>
   RU_LETTERS[spelled.letter] + RU_SIGNS[spelled.accidental]
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
@@ -131,7 +140,7 @@ const notesAt = (
   which: (finger: Finger, i: number) => boolean,
 ): SpelledNote[] => notes.filter((_, i) => which(fingers[i] ?? 1, i))
 
-export function chordsOn(numerals: string, key: Key): string[] {
+function chordsOn(numerals: string, key: Key): string[] {
   return (parseNumerals(numerals) ?? []).map((numeral) =>
     chordSymbol(numeralChord(numeral, key, 'triads')),
   )

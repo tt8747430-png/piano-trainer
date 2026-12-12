@@ -1,7 +1,6 @@
 import type { Finger, Hand } from './fingering'
-import { chordInversions, placeChord, TWO_HANDS_FROM, type PlacedChord } from './place'
+import type { PlacedChord } from './place'
 import type { Midi } from './pitch'
-import type { Tone } from './tone'
 
 export type ChordFingers = Readonly<Record<Hand, readonly Finger[]>>
 
@@ -40,27 +39,6 @@ export function handFingers(keys: readonly Midi[], hand: Hand): Finger[] {
   if (hand === 'rh') return fromThumb(gaps)
   if (sorted.length === 1) return [5]
   return fromThumb(gaps.toReversed()).toReversed()
-}
-
-export function blockFingering(tones: readonly Tone[]): ChordFingers[] {
-  const bothHands = tones.length >= TWO_HANDS_FROM
-  return chordInversions(tones).map((inversion) => {
-    const placed = placeChord(tones, { inversion, bothHands })
-    if (bothHands) {
-      return {
-        lh: handFingers(
-          placed.lh.map((key) => key.midi),
-          'lh',
-        ),
-        rh: handFingers(
-          placed.rh.map((key) => key.midi),
-          'rh',
-        ),
-      }
-    }
-    const keys = placed.rh.map((key) => key.midi)
-    return { rh: handFingers(keys, 'rh'), lh: handFingers(keys, 'lh') }
-  })
 }
 
 const OCTAVE = 12

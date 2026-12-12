@@ -4,6 +4,7 @@ import {
   type Key,
   type Midi,
   type SpelledNote,
+  OPEN_KEY_TEXT,
 } from '@/shared/lib/music'
 import type { Chart, StaffMusic } from '@/shared/lib/arrangement'
 import { chartOf, stavesOf } from './chart'
@@ -27,11 +28,13 @@ export type PieceMusic = Pick<
   | 'tempoUnit'
   | 'tempoText'
   | 'tempo'
+  | 'tempoTo'
   | 'pattern'
   | 'sections'
   | 'staves'
   | 'leadSheet'
   | 'hands'
+  | 'ossia'
   | 'lyrics'
   | 'lyricsOn'
   | 'pedal'
@@ -53,11 +56,13 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),
     tempo: piece.tempo,
+    ...(piece.tempoTo ? { tempoTo: piece.tempoTo } : {}),
     pattern: piece.pattern,
     sections: piece.sections,
     ...staves,
     ...(piece.leadSheet && staves.staves ? { leadSheet: true } : {}),
     ...(piece.hands === undefined ? {} : { hands: piece.hands }),
+    ...(piece.ossia === undefined ? {} : { ossia: piece.ossia }),
     ...(sung ? { lyrics: sung } : {}),
     ...(sung && on !== defaultLyricsStaff(piece) ? { lyricsOn: on } : {}),
     ...(piece.pedal ? { pedal: piece.pedal } : {}),
@@ -85,6 +90,7 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
       staves: music.staves,
       leadSheet: music.leadSheet,
       hands: music.hands,
+      ossia: music.ossia,
       lyrics: music.lyrics,
       lyricsOn: music.lyricsOn,
       pedal: music.pedal,
@@ -101,7 +107,10 @@ const sameName = (a: StaffName | undefined, b: StaffName | undefined) =>
   typeof a === 'object' && typeof b === 'object' ? sameText(a, b) : a === b
 
 const sameStaff = (a: PieceStaff, b: PieceStaff) =>
-  sameName(a.name, b.name) && (a.clef ?? 'treble') === (b.clef ?? 'treble') && a.notes === b.notes
+  sameName(a.name, b.name) &&
+  (a.clef ?? 'treble') === (b.clef ?? 'treble') &&
+  (a.transposition ?? 0) === (b.transposition ?? 0) &&
+  a.notes === b.notes
 
 const sameSection = (a: Section, b: Section) =>
   a.kind === b.kind &&
@@ -118,6 +127,7 @@ const sameSection = (a: Section, b: Section) =>
 export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.title === b.title &&
   HEADER_FIELDS.every((field) => a.header?.[field] === b.header?.[field]) &&
+  a.header?.endText === b.header?.endText &&
   JSON.stringify(a.layout ?? {}) === JSON.stringify(b.layout ?? {}) &&
   a.key === b.key &&
   a.meter === b.meter &&
@@ -125,6 +135,7 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.tempoUnit === b.tempoUnit &&
   a.tempoText === b.tempoText &&
   a.tempo === b.tempo &&
+  a.tempoTo === b.tempoTo &&
   a.pattern === b.pattern &&
   (a.staves?.length ?? 0) === (b.staves?.length ?? 0) &&
   (a.staves ?? []).every((staff, i) => {
@@ -134,6 +145,8 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   (a.leadSheet ?? false) === (b.leadSheet ?? false) &&
   a.hands?.rh === b.hands?.rh &&
   a.hands?.lh === b.hands?.lh &&
+  a.ossia?.rh === b.ossia?.rh &&
+  a.ossia?.lh === b.ossia?.lh &&
   (a.lyrics ?? []).join('\n') === (b.lyrics ?? []).join('\n') &&
   a.lyricsOn === b.lyricsOn &&
   (a.pedal ?? '') === (b.pedal ?? '') &&
@@ -146,6 +159,7 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
 const KEY_ACCIDENTALS = { [-1]: 'b', 0: '', 1: '#' } as const
 
 export function keyText(key: Key): KeyText {
+  if (key.open) return OPEN_KEY_TEXT
   const { letter, accidental } = key.tonic
   if (accidental !== -1 && accidental !== 0 && accidental !== 1) {
     throw new RangeError(`No key is written on ${letter} with ${accidental} accidentals`)
@@ -154,11 +168,13 @@ export function keyText(key: Key): KeyText {
 }
 
 const ASCII_ACCIDENTALS: Readonly<Record<Accidental, string>> = {
+  [-3]: 'bbb',
   [-2]: 'bb',
   [-1]: 'b',
   0: '',
   1: '#',
   2: '##',
+  3: '###',
 }
 
 export const pitchText = (n: { readonly midi: Midi; readonly spelled: SpelledNote }): string =>

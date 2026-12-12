@@ -33,3 +33,15 @@ export function pageHeadRoom(credits: SheetCreditLines | undefined): number {
   const rows = Math.max(words, music)
   return PAGE_TITLE + subtitle + (rows > 0 ? PAGE_HEAD_GAP + PAGE_CREDIT_ROW * rows : 0)
 }
+
+const END_TEXT_ROW = 22
+const END_TEXT_CHAR = 8.5
+
+export function endTextHeight(text: string, width: number): number {
+  const perRow = Math.max(20, Math.floor(width / END_TEXT_CHAR))
+  return (
+    text
+      .split('\n')
+      .reduce((rows, line) => rows + Math.max(1, Math.ceil(line.length / perRow)), 0) * END_TEXT_ROW
+  )
+}

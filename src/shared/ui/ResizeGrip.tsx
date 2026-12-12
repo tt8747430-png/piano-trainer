@@ -9,6 +9,7 @@ export function ResizeGrip({
   value,
   min,
   max,
+  flip = false,
   onChange,
 }: {
   orientation: 'vertical' | 'horizontal'
@@ -16,12 +17,14 @@ export function ResizeGrip({
   value: number
   min: number
   max: number
+  flip?: boolean
   onChange: (value: number) => void
 }) {
   const start = useRef<{ at: number; value: number } | null>(null)
   const vertical = orientation === 'vertical'
   const within = (next: number) => Math.round(Math.max(min, Math.min(max, next)))
-  const point = (event: PointerEvent) => (vertical ? event.clientX : -event.clientY)
+  const point = (event: PointerEvent) =>
+    vertical ? (flip ? -event.clientX : event.clientX) : -event.clientY
   const down = (event: PointerEvent<HTMLDivElement>) => {
     event.currentTarget.setPointerCapture(event.pointerId)
     start.current = { at: point(event), value }
@@ -35,7 +38,7 @@ export function ResizeGrip({
   }
   const keys = (event: KeyboardEvent<HTMLDivElement>) => {
     const by = vertical
-      ? { ArrowLeft: -STEP, ArrowRight: STEP }[event.key]
+      ? { ArrowLeft: flip ? STEP : -STEP, ArrowRight: flip ? -STEP : STEP }[event.key]
       : { ArrowDown: -STEP, ArrowUp: STEP }[event.key]
     if (by === undefined) return
     event.preventDefault()
@@ -57,7 +60,7 @@ export function ResizeGrip({
       onPointerCancel={up}
       onKeyDown={keys}
       className={cn(
-        'relative z-5 flex shrink-0 touch-none items-center justify-center',
+        'relative z-5 flex shrink-0 touch-none items-center justify-center focus-visible:-outline-offset-3',
         vertical ? '-mx-1 w-2.25 cursor-col-resize' : '-my-1.5 h-3.25 cursor-row-resize',
       )}
     >
@@ -71,7 +74,7 @@ export function ResizeGrip({
       <span
         aria-hidden
         className={cn(
-          'relative rounded-pill bg-card shadow-[0_0_0_1px_var(--color-border)]',
+          'relative rounded-pill bg-card line-out',
           vertical ? 'h-9 w-1.25' : 'h-1.25 w-9',
         )}
       />

@@ -60,3 +60,38 @@ export function useListedShortcuts(): readonly ListedShortcuts[] {
     rows: [...rows].map(([label, keys]) => ({ label, keys })),
   }))
 }
+
+export interface RunnableShortcut {
+  readonly label: string
+  readonly keys: readonly string[]
+  run(): void
+}
+
+const RUNNABLE: readonly ShortcutScope[] = ['screen', 'view', 'app']
+
+export function useRunnableShortcuts(): readonly RunnableShortcut[] {
+  const shortcuts = use(ShortcutsContext)
+  const groups = useSyncExternalStore(
+    shortcuts?.registry.subscribe ?? NEVER,
+    shortcuts?.registry.groups ?? (() => NO_GROUPS),
+  )
+  const mac = shortcuts?.mac ?? false
+  const found = new Map<string, RunnableShortcut>()
+  for (const scope of RUNNABLE)
+    for (const group of groups.filter((other) => other.scope === scope))
+      for (const shortcut of group.shortcuts())
+        if (
+          !found.has(shortcut.label) &&
+          (isBound(shortcut) ? !shortcut.hidden : shortcut.run !== undefined)
+        )
+          found.set(shortcut.label, {
+            label: shortcut.label,
+            keys: isBound(shortcut) ? comboKeys(shortcut.combo, mac) : shortcut.shown,
+            run: () =>
+              group
+                .shortcuts()
+                .find((each) => each.label === shortcut.label)
+                ?.run?.(),
+          })
+  return [...found.values()]
+}

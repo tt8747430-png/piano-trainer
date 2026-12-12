@@ -10,6 +10,7 @@ import {
   usePiecesStoreApi,
   type Piece,
 } from '@/entities/piece'
+import { selectPlayback, useSettings } from '@/entities/settings'
 import { useProgress, useProgressStoreApi, withWaitScore } from '@/entities/progress'
 import { WEAK } from '@/entities/take'
 import {
@@ -27,23 +28,21 @@ import {
   type TrackChoice,
   type TrackId,
   waitsForNotes,
-} from '@/features/practice'
-import { syncRecording } from '@/features/edit-piece'
-import { recordPass } from '@/features/record-lesson'
+  useLiveTempo,
+  type LiveTempoControls,
+} from '@/features/playback'
+import { syncRecording } from '@/features/edit-score'
 import {
+  recordPass,
   recordPractised,
   useAtTheKeys,
   usePracticeClock,
   useSongPlayRecord,
-} from '@/features/record-practised'
+} from '@/features/progress'
+import { useShallowStable } from '@/shared/lib'
 import { opensOnPickup } from '@/shared/lib/music'
 import type { SetupChange } from '@/widgets/player-setup'
-import {
-  controlsFor,
-  passReport,
-  usePracticePlayer,
-  type PlayerControl,
-} from '@/widgets/practice-player'
+import { controlsFor, passReport, usePracticePlayer, type PlayerControl } from '@/widgets/player'
 import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
 import type { WalkingPlayerOf } from './player-of'
 
@@ -54,6 +53,7 @@ interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   setVersion(version: SongVersion): void
   changeTrack(id: TrackId, change: Partial<TrackChoice>): void
   readonly recordingSync: number
+  readonly live: LiveTempoControls
   syncRecording(ms: number): void
   readonly bestBefore: number | null
 }
@@ -70,60 +70,26 @@ export function usePlayer(
   const staves = useMemo(() => readStaves(search.staves), [search.staves])
   const progress = useProgressStoreApi()
   const book = usePatternBook()
-  const {
-    transpose,
-    tkey,
-    tchords,
-    clef,
-    pattern,
-    rh,
-    lh,
-    inversion,
-    nearest,
-    chordSize,
-    version,
-    harmony,
-  } = search
-  const choice = useMemo(
-    () =>
-      resolveChoice(
-        piece,
-        {
-          transpose,
-          tkey,
-          tchords,
-          clef,
-          pattern,
-          rh,
-          lh,
-          inversion,
-          nearest,
-          chordSize,
-          version,
-          harmony,
-        },
-        book,
-      ),
-    [
-      piece,
-      transpose,
-      tkey,
-      tchords,
-      clef,
-      pattern,
-      rh,
-      lh,
-      inversion,
-      nearest,
-      chordSize,
-      version,
-      harmony,
-      book,
-    ],
-  )
+  const params = useShallowStable({
+    transpose: search.transpose,
+    tkey: search.tkey,
+    tchords: search.tchords,
+    clef: search.clef,
+    pattern: search.pattern,
+    rh: search.rh,
+    lh: search.lh,
+    inversion: search.inversion,
+    nearest: search.nearest,
+    chordSize: search.chordSize,
+    version: search.version,
+    harmony: search.harmony,
+  })
+  const choice = useMemo(() => resolveChoice(piece, params, book), [piece, params, book])
+  const repeats = useSettings((state) => selectPlayback(state).repeats)
+  const again = useSettings((state) => selectPlayback(state).repeatsAfterJump)
   const performance = useMemo(
-    () => arrangePiece(piece, choice, book, { unfold: true }),
-    [piece, choice, book],
+    () => arrangePiece(piece, choice, book, { unfold: repeats, again }),
+    [piece, choice, book, repeats, again],
   )
   const headings = usePieceHeadings(piece)
   const semitones = keyShift(piece, choice.tonic)
@@ -140,7 +106,15 @@ export function usePlayer(
         : null,
     [playsRecording, piece.recording, semitones, sync],
   )
-  const player = usePracticePlayer(performance, search, setSearch, piece.tempo, recording, staves)
+  const live = useLiveTempo(piece.id, performance, search.tempo ?? piece.tempo)
+  const player = usePracticePlayer(
+    live.performance,
+    search,
+    setSearch,
+    piece.tempo,
+    recording,
+    staves,
+  )
   const { passes } = player.practice.state
   const { state } = player.practice
   const waiting = state.playing && waitsForNotes(state.mode)
@@ -200,6 +174,7 @@ export function usePlayer(
     setVersion: (next) => setSearch({ version: next }),
     changeTrack: (id, change) => setSearch({ staves: stavesParam(withTrack(staves, id, change)) }),
     recordingSync: sync,
+    live,
     syncRecording: (ms) => syncRecording(pieces, piece.id, ms),
   }
 }

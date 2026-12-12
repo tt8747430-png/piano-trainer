@@ -27,7 +27,9 @@ export function useStaffLabels(
   return useMemo(
     (): StaffLabels => ({
       ...Object.fromEntries(shown),
-      ...(piano ? { piano: { text: t('sheet.staves.piano') } } : {}),
+      ...(piano
+        ? { piano: { text: t('sheet.staves.piano'), short: t('sheet.staves.pianoShort') } }
+        : {}),
     }),
     [t, shown, piano],
   )

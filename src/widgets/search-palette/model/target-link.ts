@@ -3,7 +3,7 @@ import { Music } from 'lucide-react'
 import { OPEN_PLAINLY, qualityParams, type Up } from '@/shared/lib'
 import { noteParam } from '@/shared/lib/music'
 import { PAGE_TILES, type Tile } from '@/shared/ui'
-import { PRACTICE_PAGES } from '@/widgets/practice-pages'
+import { PRACTICE_PAGES } from '@/widgets/collection'
 import type { IndexTarget } from './index-entries'
 
 function opens<TOptions>(options: ValidateNavigateOptions<RegisteredRouter, TOptions>): Up

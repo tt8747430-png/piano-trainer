@@ -26,7 +26,7 @@ export function parseMidiMessage(
   if (command === CONTROL_CHANGE) {
     if (ALL_OFF_CONTROLLERS.has(first)) return { kind: 'all-off', time }
     const pedal = PEDAL_CONTROLLERS.get(first)
-    if (!pedal) return null
+    if (!pedal) return { kind: 'control', controller: first, value: second, time }
     return { kind: 'pedal', pedal, down: second >= (down.has(pedal) ? PEDAL_UP : PEDAL_DOWN), time }
   }
   if ((command !== NOTE_ON && command !== NOTE_OFF) || first < 0 || first > 127) return null

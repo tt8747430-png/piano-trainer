@@ -8,6 +8,8 @@ export type LiveEvent =
 
 export type SoundGain = (sound: Sound) => number
 
+export type SoundPan = (sound: Sound) => number
+
 export const ROOMS = ['off', 'studio', 'hall', 'cathedral'] as const
 export type Room = (typeof ROOMS)[number]
 
@@ -19,7 +21,7 @@ export interface PlayHandle {
 export interface AudioOutput {
   unlock(): Promise<void>
   prime(): void
-  play(sounds: readonly Sound[], at?: number, gain?: SoundGain): PlayHandle
+  play(sounds: readonly Sound[], at?: number, gain?: SoundGain, pan?: SoundPan): PlayHandle
   stop(): void
   press(key: Midi, velocity: number): void
   release(key: Midi): void
@@ -27,6 +29,8 @@ export interface AudioOutput {
   pedals(): Readonly<Record<PedalKind, boolean>>
   bounce(sounds: readonly Sound[], seconds: number, gain?: SoundGain): Promise<AudioBuffer | null>
   room(room: Room): void
+  lean(on: boolean): void
+  tune(hz: number): void
   loadRecording(src: string): void
   playRecording(src: string, play: RecordingPlay, volume?: () => number): void
   now(): number

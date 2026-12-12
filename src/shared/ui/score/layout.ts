@@ -47,6 +47,7 @@ export interface Head extends Extent {
   readonly tick: Tick
   readonly index: number
   readonly midi?: Midi
+  readonly accid?: Extent
 }
 
 export interface Rest extends Extent {
@@ -57,6 +58,14 @@ export interface Rest extends Extent {
 export interface Column extends Extent {
   readonly staff: StaffId
   readonly tick: Tick
+  readonly tip?: {
+    readonly x: number
+    readonly y: number
+    readonly up: boolean
+    readonly beams: boolean
+    readonly beamed: boolean
+    readonly beam?: string
+  }
 }
 
 export type SignKind = 'clef' | 'key' | 'time'
@@ -125,4 +134,12 @@ export function leftAt(
     .filter(here)
     .map((drawn) => drawn.left)
   return edges.length > 0 ? Math.min(...edges) : xAtTick(layout, tick)
+}
+
+export function staffGapMiddle(layout: Pick<ScoreLayout, 'staves'>): number | null {
+  const bands = Object.values(layout.staves)
+    .flatMap((band) => (band ? [band] : []))
+    .sort((a, b) => a.top - b.top)
+  const [upper, lower] = bands
+  return upper && lower ? (upper.bottom + lower.top) / 2 : null
 }

@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { barNumber, printedSymbol } from '@/shared/lib/music'
+import { printedBarNumber, printedSymbol } from '@/shared/lib/music'
 import type { SectionLessons } from '../model/section-lessons'
 
 export function SectionCard({
@@ -25,8 +25,8 @@ export function SectionCard({
         <span className="leading-5 font-semibold text-pretty">
           {heading} ·{' '}
           {t('barsFromTo', {
-            first: barNumber(bars.first, pickup),
-            last: barNumber(bars.last, pickup),
+            first: printedBarNumber([], bars.first, pickup),
+            last: printedBarNumber([], bars.last, pickup),
           })}
         </span>
         <span className="text-sm leading-[1.125rem] text-muted-foreground text-pretty">

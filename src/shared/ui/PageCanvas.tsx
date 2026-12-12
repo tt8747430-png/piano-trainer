@@ -5,25 +5,30 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type FocusEvent,
   type PointerEvent,
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   fitWidth,
+  fitPage,
   panBy,
   reveal,
+  swallowClick,
   useElementSize,
   useLatestCallback,
   zoomAt,
   zoomEnds,
   zoomStop,
   type CanvasView,
+  cn,
+  RING_REACH,
 } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { RevealContext, type Revealed } from './canvas-reveal'
 import { SheetPill } from './SheetPill'
-import { CanvasZoomHost } from './canvas-zoom'
+import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
 
 const DRAG_START = 6
@@ -40,9 +45,11 @@ function tallestLine(pages: HTMLElement | null): number | undefined {
 export function PageCanvas({
   column,
   covered,
+  leastZoom,
   children,
 }: {
-  column: number
+  column?: number | undefined
+  leastZoom?: number | undefined
   covered?: { readonly right?: number; readonly bottom?: number } | undefined
   children: ReactNode
 }) {
@@ -67,6 +74,7 @@ export function PageCanvas({
     const element = content.current
     if (element) {
       element.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.zoom})`
+      element.style.setProperty('--canvas-left', String(-next.x / next.zoom))
       element.style.willChange = 'transform'
       window.clearTimeout(settle.current)
       settle.current = window.setTimeout(() => {
@@ -111,13 +119,16 @@ export function PageCanvas({
     if (screen.width <= 0 || sheet.width <= 0) return
     const whole = fitWidth(sheet, column, screen, { right, line: tallestLine(content.current) })
     setFitted(whole.zoom)
-    show(whole)
+    show(leastZoom !== undefined && leastZoom > whole.zoom ? { ...whole, zoom: leastZoom } : whole)
     const line = revealed.current?.isConnected
       ? revealed.current
       : content.current?.querySelector('[data-slot="sheet-line"]')
     if (line) bring(line)
-  }, [show, sheet, column, screen, right, bring])
+  }, [show, sheet, column, screen, right, bring, leastZoom])
 
+  useLayoutEffect(() => {
+    moved.current = false
+  }, [leastZoom])
   useLayoutEffect(() => {
     if (!moved.current) fit()
   }, [fit])
@@ -137,9 +148,42 @@ export function PageCanvas({
   const zoomStep = useLatestCallback((direction: 1 | -1) =>
     zoomBy((zoomStop(view.current.zoom / fitted, direction) * fitted) / view.current.zoom),
   )
-  const toActual = useLatestCallback(() => {
+  const toRatio = useLatestCallback((next: number) => zoomBy((next * fitted) / view.current.zoom))
+  const toFitWidth = useLatestCallback(() => {
     moved.current = false
     fit()
+  })
+  const toFitPage = useLatestCallback(() => {
+    const pages = content.current
+    const box = viewport.current?.getBoundingClientRect()
+    if (!pages || !box) return
+    const middle = box.top + box.height / 2
+    const nearest = [
+      ...pages.querySelectorAll<HTMLElement>('[data-slot="sheet-page"]'),
+    ].reduce<HTMLElement | null>((best, page) => {
+      const distance = (each: HTMLElement) => {
+        const at = each.getBoundingClientRect()
+        return Math.abs(at.top + at.height / 2 - middle)
+      }
+      return best === null || distance(page) < distance(best) ? page : best
+    }, null)
+    if (!nearest) return
+    moved.current = true
+    const origin = pages.getBoundingClientRect()
+    const at = nearest.getBoundingClientRect()
+    const { zoom: scale } = view.current
+    show(
+      fitPage(
+        {
+          left: (at.left - origin.left) / scale,
+          top: (at.top - origin.top) / scale,
+          width: at.width / scale,
+          height: at.height / scale,
+        },
+        screen,
+        right,
+      ),
+    )
   })
   useShortcuts(
     t('sheet.canvas.keys'),
@@ -156,7 +200,7 @@ export function PageCanvas({
         repeat: true,
         run: () => (least ? undefined : zoomStep(-1)),
       },
-      { label: t('sheet.canvas.actual'), combo: { code: 'Digit0', mod: true }, run: toActual },
+      { label: t('sheet.canvas.fitWidth'), combo: { code: 'Digit0', mod: true }, run: toFitWidth },
     ],
     { scope: 'view' },
   )
@@ -167,9 +211,11 @@ export function PageCanvas({
       most,
       zoomIn: () => zoomStep(1),
       zoomOut: () => zoomStep(-1),
-      actual: toActual,
+      fitWidth: toFitWidth,
+      fitPage: toFitPage,
+      to: toRatio,
     })
-  }, [host, ratio, least, most, zoomStep, toActual])
+  }, [host, ratio, least, most, zoomStep, toFitWidth, toFitPage, toRatio])
   useEffect(() => (host ? () => host(null) : undefined), [host])
   useEffect(() => {
     const element = viewport.current
@@ -196,6 +242,14 @@ export function PageCanvas({
 
   const pointers = useRef(new Map<number, { x: number; y: number }>())
   const dragging = useRef(false)
+  const hand = use(CanvasHand)
+  const onHandDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!hand || event.button !== 0) return
+    const target = event.target
+    if (target instanceof Element && target.closest('[data-slot="sheet-pill"]')) return
+    event.stopPropagation()
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+  }
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target
     if (!(target instanceof Element)) return
@@ -229,15 +283,23 @@ export function PageCanvas({
     }
     pointers.current.set(event.pointerId, now)
   }
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const target = event.target
+    if (target === event.currentTarget || !target.matches(':focus-visible')) return
+    const box = target.getBoundingClientRect()
+    bring({
+      top: box.top - RING_REACH,
+      bottom: box.bottom + RING_REACH,
+      left: box.left - RING_REACH,
+      right: box.right + RING_REACH,
+    })
+  }
   const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (hand && pointers.current.has(event.pointerId) && event.type !== 'pointercancel')
+      swallowClick()
     pointers.current.delete(event.pointerId)
     if (pointers.current.size > 0 || !dragging.current) return
-    const swallow = (click: MouseEvent) => {
-      click.stopPropagation()
-      click.preventDefault()
-    }
-    window.addEventListener('click', swallow, { capture: true, once: true })
-    setTimeout(() => window.removeEventListener('click', swallow, { capture: true }), 0)
+    if (event.type !== 'pointercancel') swallowClick()
     dragging.current = false
   }
 
@@ -247,14 +309,21 @@ export function PageCanvas({
       role="region"
       aria-label={t('sheet.canvas.label')}
       data-slot="page-canvas"
-      className="relative h-full min-h-0 cursor-grab touch-none overflow-clip bg-muted/50 select-none active:cursor-grabbing"
+      className={cn(
+        'relative h-full min-h-0 cursor-grab touch-none overflow-clip bg-muted/50 select-none active:cursor-grabbing',
+        hand && '[&_*]:cursor-grab active:[&_*]:cursor-grabbing',
+      )}
+      onPointerDownCapture={onHandDown}
       onPointerDown={onPointerDown}
       onPointerMove={onPointerMove}
       onPointerUp={onPointerUp}
       onPointerCancel={onPointerUp}
+      onFocus={onFocus}
     >
       <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
-        <RevealContext value={revealElement}>{children}</RevealContext>
+        <RevealContext value={revealElement}>
+          <CanvasScale value={zoom}>{children}</CanvasScale>
+        </RevealContext>
       </div>
       {tools ? <SheetPill covered={covered}>{tools}</SheetPill> : null}
     </div>

@@ -1,5 +1,5 @@
 import os, re
-_d = '/home/user/piano-trainer/design/canvas/practice/project/'
+_d = CANVAS + '/practice/project/'
 _scr = re.compile(r'position: absolute; inset: 0; z-index: (\d+); background: rgba\(51,41,33,\.32\)')
 for _f in os.listdir(_d):
     if not _f.endswith('.dc.html'):

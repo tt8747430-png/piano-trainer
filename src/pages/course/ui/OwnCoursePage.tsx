@@ -22,7 +22,7 @@ import {
   lessonShare,
   LessonRow,
   LessonStop,
-} from '@/widgets/curriculum'
+} from '@/widgets/collection'
 import { CourseSettingsWindow } from './CourseSettingsWindow'
 
 const inCourse = (course: OwnCourse, lessonId: string) => (

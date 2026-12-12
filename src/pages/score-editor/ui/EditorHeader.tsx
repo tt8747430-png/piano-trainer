@@ -1,59 +1,34 @@
-import { Play, Redo2, Square, Undo2, X } from 'lucide-react'
+import { Play, Square, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { modifierCaps, useShortcutsPlatform } from '@/shared/lib/shortcuts'
+import { cn } from '@/shared/lib'
 import { Button } from '@/shared/ui/primitives/button'
-import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { useScoreEditorContext } from '../model/editor-context'
+import { ACT, UndoKeys } from './EditActs'
 
-export function EditorLead() {
+export function CloseKey({ onClose }: { onClose: () => void }) {
   const { t } = useTranslation('common')
-  const { actions } = useScoreEditorContext()
   return (
-    <Button
-      variant="bar"
-      size="icon"
-      aria-label={t('close')}
-      title={t('close')}
-      onClick={actions.close}
-    >
+    <Button variant="bar" size="icon" aria-label={t('close')} title={t('close')} onClick={onClose}>
       <X aria-hidden />
     </Button>
   )
 }
 
+export function EditorLead() {
+  const { actions } = useScoreEditorContext()
+  return <CloseKey onClose={actions.close} />
+}
+
 export function EditorActions({ phone = false }: { phone?: boolean }) {
   const { t } = useTranslation('editor')
   const { actions, meta, takes } = useScoreEditorContext()
-  const canUndo = useEditorState((state) => state.past.length > 0)
-  const canRedo = useEditorState((state) => state.future.length > 0)
   const recording = takes.stage !== 'idle'
-  const mac = useShortcutsPlatform()
-  const { mod, shift } = modifierCaps(mac)
-  const join = (...caps: string[]) => caps.join(mac ? '' : '+')
   const play = meta.playing ? t('stop') : t('playFromHere')
   return (
     <div className="flex items-center gap-2">
       {phone ? null : (
         <div className="flex items-center rounded-pill glass">
-          <Button
-            variant="tool"
-            size="icon"
-            aria-label={t('undo')}
-            title={`${t('undo')} (${join(mod, 'Z')})`}
-            disabled={!canUndo || recording}
-            onClick={() => actions.dispatch({ type: 'undo' })}
-          >
-            <Undo2 aria-hidden />
-          </Button>
-          <Button
-            variant="tool"
-            size="icon"
-            aria-label={t('redo')}
-            title={`${t('redo')} (${join(shift, mod, 'Z')})`}
-            disabled={!canRedo || recording}
-            onClick={() => actions.dispatch({ type: 'redo' })}
-          >
-            <Redo2 aria-hidden />
-          </Button>
+          <UndoKeys className={cn(ACT, 'rounded-pill text-foreground')} />
         </div>
       )}
       <Button

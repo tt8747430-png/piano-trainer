@@ -598,6 +598,10 @@
    },
    {
     "role": "dialog",
+    "label": "Accompaniment"
+   },
+   {
+    "role": "dialog",
     "label": "Export"
    },
    {
@@ -611,14 +615,6 @@
    {
     "role": "dialog",
     "label": "Audio"
-   },
-   {
-    "role": "dialog",
-    "label": "Metronome"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback speed"
    },
    {
     "role": "dialog",
@@ -643,10 +639,206 @@
    {
     "role": "dialog",
     "label": "Layout"
+   },
+   {
+    "role": "menu",
+    "label": "Select"
+   },
+   {
+    "role": "menu",
+    "label": "Selection"
+   },
+   {
+    "role": "menu",
+    "label": "Add to the score"
+   },
+   {
+    "role": "menu",
+    "label": "{{ctxSubL}}"
+   },
+   {
+    "role": "menu",
+    "label": "Section"
+   },
+   {
+    "role": "dialog",
+    "label": "Properties"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a tempo"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a key"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a time signature"
+   },
+   {
+    "role": "dialog",
+    "label": "Section words"
+   },
+   {
+    "role": "dialog",
+    "label": "Clefs"
+   },
+   {
+    "role": "dialog",
+    "label": "Key signatures"
+   },
+   {
+    "role": "dialog",
+    "label": "Time signatures"
+   },
+   {
+    "role": "dialog",
+    "label": "Tempo"
+   },
+   {
+    "role": "dialog",
+    "label": "Dynamics"
+   },
+   {
+    "role": "dialog",
+    "label": "Ornaments"
+   },
+   {
+    "role": "dialog",
+    "label": "Repeat structures"
+   },
+   {
+    "role": "dialog",
+    "label": "Bars and barlines"
+   },
+   {
+    "role": "dialog",
+    "label": "Holds and pauses"
+   },
+   {
+    "role": "dialog",
+    "label": "Playing techniques"
+   },
+   {
+    "role": "dialog",
+    "label": "Rehearsal mark"
+   },
+   {
+    "role": "dialog",
+    "label": "Text"
+   },
+   {
+    "role": "dialog",
+    "label": "Lyrics"
+   },
+   {
+    "role": "dialog",
+    "label": "Chord symbols"
+   },
+   {
+    "role": "dialog",
+    "label": "Fingering"
    }
   ],
   "EditorDiagrams": [],
   "EditorDraft": [
+   {
+    "role": "menu",
+    "label": "Select"
+   },
+   {
+    "role": "menu",
+    "label": "Selection"
+   },
+   {
+    "role": "menu",
+    "label": "Add to the score"
+   },
+   {
+    "role": "menu",
+    "label": "{{ctxSubL}}"
+   },
+   {
+    "role": "menu",
+    "label": "Section"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a tempo"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a key"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a time signature"
+   },
+   {
+    "role": "dialog",
+    "label": "Section words"
+   },
+   {
+    "role": "dialog",
+    "label": "Clefs"
+   },
+   {
+    "role": "dialog",
+    "label": "Key signatures"
+   },
+   {
+    "role": "dialog",
+    "label": "Time signatures"
+   },
+   {
+    "role": "dialog",
+    "label": "Tempo"
+   },
+   {
+    "role": "dialog",
+    "label": "Dynamics"
+   },
+   {
+    "role": "dialog",
+    "label": "Ornaments"
+   },
+   {
+    "role": "dialog",
+    "label": "Repeat structures"
+   },
+   {
+    "role": "dialog",
+    "label": "Bars and barlines"
+   },
+   {
+    "role": "dialog",
+    "label": "Holds and pauses"
+   },
+   {
+    "role": "dialog",
+    "label": "Playing techniques"
+   },
+   {
+    "role": "dialog",
+    "label": "Rehearsal mark"
+   },
+   {
+    "role": "dialog",
+    "label": "Text"
+   },
+   {
+    "role": "dialog",
+    "label": "Lyrics"
+   },
+   {
+    "role": "dialog",
+    "label": "Chord symbols"
+   },
+   {
+    "role": "dialog",
+    "label": "Fingering"
+   },
    {
     "role": "dialog",
     "label": "Versions"
@@ -658,6 +850,10 @@
    {
     "role": "dialog",
     "label": "View"
+   },
+   {
+    "role": "dialog",
+    "label": "Accompaniment"
    },
    {
     "role": "dialog",
@@ -674,14 +870,6 @@
    {
     "role": "dialog",
     "label": "Audio"
-   },
-   {
-    "role": "dialog",
-    "label": "Metronome"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback speed"
    },
    {
     "role": "dialog",
@@ -740,75 +928,36 @@
     "label": "{{v.name}}"
    },
    {
-    "role": "dialog",
-    "label": "Rename version"
-   },
-   {
-    "role": "dialog",
-    "label": "Version history"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback options"
-   },
-   {
-    "role": "dialog",
-    "label": "Transpose"
-   },
-   {
-    "role": "dialog",
-    "label": "MIDI keyboard"
-   },
-   {
-    "role": "dialog",
-    "label": "Export"
-   },
-   {
-    "role": "dialog",
-    "label": "Search for an act"
-   },
-   {
-    "role": "dialog",
-    "label": "Shortcuts"
-   },
-   {
-    "role": "dialog",
-    "label": "Credits"
-   },
-   {
-    "role": "dialog",
-    "label": "Publishing history"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Publish Amazing Grace?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Restore this version?"
-   },
-   {
-    "role": "alertdialog",
-    "label": "Discard changes?"
-   }
-  ],
-  "EditorDraftLaptopDiagrams": [],
-  "EditorDraftLaptopGrid": [],
-  "EditorDraftLaptopLyrics": [],
-  "EditorDraftLyrics": [],
-  "EditorGrid": [],
-  "EditorLaptop": [
-   {
     "role": "menu",
-    "label": "Amazing Grace"
+    "label": "{{ntOptL}}"
    },
    {
     "role": "menu",
-    "label": "Export"
+    "label": "View mode"
    },
    {
     "role": "menu",
-    "label": "{{v.name}}"
+    "label": "Zoom"
+   },
+   {
+    "role": "menu",
+    "label": "Select"
+   },
+   {
+    "role": "menu",
+    "label": "Selection"
+   },
+   {
+    "role": "menu",
+    "label": "Add to the score"
+   },
+   {
+    "role": "menu",
+    "label": "{{ctxSubL}}"
+   },
+   {
+    "role": "menu",
+    "label": "Section"
    },
    {
     "role": "dialog",
@@ -849,6 +998,265 @@
    {
     "role": "dialog",
     "label": "Go to bar"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a tempo"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a key"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a time signature"
+   },
+   {
+    "role": "dialog",
+    "label": "Section words"
+   },
+   {
+    "role": "dialog",
+    "label": "Clefs"
+   },
+   {
+    "role": "dialog",
+    "label": "Key signatures"
+   },
+   {
+    "role": "dialog",
+    "label": "Time signatures"
+   },
+   {
+    "role": "dialog",
+    "label": "Tempo"
+   },
+   {
+    "role": "dialog",
+    "label": "Dynamics"
+   },
+   {
+    "role": "dialog",
+    "label": "Ornaments"
+   },
+   {
+    "role": "dialog",
+    "label": "Repeat structures"
+   },
+   {
+    "role": "dialog",
+    "label": "Bars and barlines"
+   },
+   {
+    "role": "dialog",
+    "label": "Holds and pauses"
+   },
+   {
+    "role": "dialog",
+    "label": "Playing techniques"
+   },
+   {
+    "role": "dialog",
+    "label": "Rehearsal mark"
+   },
+   {
+    "role": "dialog",
+    "label": "Text"
+   },
+   {
+    "role": "dialog",
+    "label": "Lyrics"
+   },
+   {
+    "role": "dialog",
+    "label": "Chord symbols"
+   },
+   {
+    "role": "dialog",
+    "label": "Fingering"
+   },
+   {
+    "role": "dialog",
+    "label": "Publishing history"
+   },
+   {
+    "role": "alertdialog",
+    "label": "Publish Amazing Grace?"
+   },
+   {
+    "role": "alertdialog",
+    "label": "Restore this version?"
+   },
+   {
+    "role": "alertdialog",
+    "label": "Discard changes?"
+   }
+  ],
+  "EditorDraftLaptopDiagrams": [],
+  "EditorDraftLaptopGrid": [],
+  "EditorDraftLaptopLyrics": [],
+  "EditorDraftLyrics": [],
+  "EditorGrid": [],
+  "EditorLaptop": [
+   {
+    "role": "menu",
+    "label": "Amazing Grace"
+   },
+   {
+    "role": "menu",
+    "label": "Export"
+   },
+   {
+    "role": "menu",
+    "label": "{{v.name}}"
+   },
+   {
+    "role": "menu",
+    "label": "{{ntOptL}}"
+   },
+   {
+    "role": "menu",
+    "label": "View mode"
+   },
+   {
+    "role": "menu",
+    "label": "Zoom"
+   },
+   {
+    "role": "menu",
+    "label": "Select"
+   },
+   {
+    "role": "menu",
+    "label": "Selection"
+   },
+   {
+    "role": "menu",
+    "label": "Add to the score"
+   },
+   {
+    "role": "menu",
+    "label": "{{ctxSubL}}"
+   },
+   {
+    "role": "menu",
+    "label": "Section"
+   },
+   {
+    "role": "dialog",
+    "label": "Rename version"
+   },
+   {
+    "role": "dialog",
+    "label": "Version history"
+   },
+   {
+    "role": "dialog",
+    "label": "Playback options"
+   },
+   {
+    "role": "dialog",
+    "label": "Transpose"
+   },
+   {
+    "role": "dialog",
+    "label": "MIDI keyboard"
+   },
+   {
+    "role": "dialog",
+    "label": "Export"
+   },
+   {
+    "role": "dialog",
+    "label": "Search for an act"
+   },
+   {
+    "role": "dialog",
+    "label": "Shortcuts"
+   },
+   {
+    "role": "dialog",
+    "label": "Credits"
+   },
+   {
+    "role": "dialog",
+    "label": "Go to bar"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a tempo"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a key"
+   },
+   {
+    "role": "dialog",
+    "label": "Type a time signature"
+   },
+   {
+    "role": "dialog",
+    "label": "Section words"
+   },
+   {
+    "role": "dialog",
+    "label": "Clefs"
+   },
+   {
+    "role": "dialog",
+    "label": "Key signatures"
+   },
+   {
+    "role": "dialog",
+    "label": "Time signatures"
+   },
+   {
+    "role": "dialog",
+    "label": "Tempo"
+   },
+   {
+    "role": "dialog",
+    "label": "Dynamics"
+   },
+   {
+    "role": "dialog",
+    "label": "Ornaments"
+   },
+   {
+    "role": "dialog",
+    "label": "Repeat structures"
+   },
+   {
+    "role": "dialog",
+    "label": "Bars and barlines"
+   },
+   {
+    "role": "dialog",
+    "label": "Holds and pauses"
+   },
+   {
+    "role": "dialog",
+    "label": "Playing techniques"
+   },
+   {
+    "role": "dialog",
+    "label": "Rehearsal mark"
+   },
+   {
+    "role": "dialog",
+    "label": "Text"
+   },
+   {
+    "role": "dialog",
+    "label": "Lyrics"
+   },
+   {
+    "role": "dialog",
+    "label": "Chord symbols"
+   },
+   {
+    "role": "dialog",
+    "label": "Fingering"
    }
   ],
   "EditorLaptopDiagrams": [],
@@ -1597,23 +2005,7 @@
    },
    {
     "role": "dialog",
-    "label": "Mode"
-   },
-   {
-    "role": "dialog",
-    "label": "Hands"
-   },
-   {
-    "role": "dialog",
     "label": "Audio"
-   },
-   {
-    "role": "dialog",
-    "label": "Metronome"
-   },
-   {
-    "role": "dialog",
-    "label": "Playback speed"
    },
    {
     "role": "dialog",
@@ -1649,6 +2041,18 @@
    },
    {
     "role": "dialog",
+    "label": "Text"
+   },
+   {
+    "role": "dialog",
+    "label": "Fingering"
+   },
+   {
+    "role": "dialog",
+    "label": "Dynamic"
+   },
+   {
+    "role": "dialog",
     "label": "Played through"
    },
    {
@@ -1680,6 +2084,18 @@
    {
     "role": "dialog",
     "label": "Rename version"
+   },
+   {
+    "role": "dialog",
+    "label": "Text"
+   },
+   {
+    "role": "dialog",
+    "label": "Fingering"
+   },
+   {
+    "role": "dialog",
+    "label": "Dynamic"
    },
    {
     "role": "menu",
@@ -1902,6 +2318,42 @@
     "label": "New folder"
    }
   ],
+  "Recording": [
+   {
+    "role": "alertdialog",
+    "label": "{{keepT}}"
+   }
+  ],
+  "RecordingLaptop": [
+   {
+    "role": "menu",
+    "label": "Ana Popescu"
+   },
+   {
+    "role": "alertdialog",
+    "label": "{{keepT}}"
+   }
+  ],
+  "Recordings": [
+   {
+    "role": "menu",
+    "label": "{{moreT}}"
+   },
+   {
+    "role": "dialog",
+    "label": "Into"
+   }
+  ],
+  "RecordingsLaptop": [
+   {
+    "role": "menu",
+    "label": "{{moreT}}"
+   },
+   {
+    "role": "dialog",
+    "label": "Into"
+   }
+  ],
   "Scales": [
    {
     "role": "menu",
@@ -1997,10 +2449,6 @@
    },
    {
     "role": "dialog",
-    "label": "Connect a Bluetooth MIDI keyboard"
-   },
-   {
-    "role": "dialog",
     "label": "{{swTitle}}"
    }
   ],
@@ -2036,10 +2484,6 @@
    {
     "role": "dialog",
     "label": "Change photo"
-   },
-   {
-    "role": "dialog",
-    "label": "Connect a Bluetooth MIDI keyboard"
    },
    {
     "role": "dialog",
@@ -2163,42 +2607,6 @@
    {
     "role": "dialog",
     "label": "Record"
-   }
-  ],
-  "Recording": [
-   {
-    "role": "alertdialog",
-    "label": "{{keepT}}"
-   }
-  ],
-  "RecordingLaptop": [
-   {
-    "role": "menu",
-    "label": "Ana Popescu"
-   },
-   {
-    "role": "alertdialog",
-    "label": "{{keepT}}"
-   }
-  ],
-  "Recordings": [
-   {
-    "role": "menu",
-    "label": "{{moreT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Into"
-   }
-  ],
-  "RecordingsLaptop": [
-   {
-    "role": "menu",
-    "label": "{{moreT}}"
-   },
-   {
-    "role": "dialog",
-    "label": "Into"
    }
   ],
   "Trash": [
@@ -2362,11 +2770,11 @@
     "practice_more.py",
     "practice_pages.py",
     "profile.py",
+    "recordings.py",
     "scales.py",
     "settings.py",
     "songs.py",
     "songs_more.py",
-    "takes.py",
     "yours.py"
    ]
   },
@@ -2417,6 +2825,10 @@
    "kit": "kit.py",
    "users": []
   },
+  "MUTEB": {
+   "kit": "kit.py",
+   "users": []
+  },
   "TOP": {
    "kit": "kit.py",
    "users": [
@@ -2433,11 +2845,11 @@
     "practice_pages.py",
     "profile.py",
     "progression.py",
+    "recordings.py",
     "results.py",
     "scales.py",
     "settings.py",
     "songs_more.py",
-    "takes.py",
     "yours.py"
    ]
   },
@@ -2487,8 +2899,8 @@
     "edit.py",
     "flat_songs.py",
     "places.py",
+    "recordings.py",
     "songs_more.py",
-    "takes.py",
     "yours.py"
    ]
   },
@@ -2533,8 +2945,8 @@
     "places.py",
     "practice_more.py",
     "profile.py",
+    "recordings.py",
     "songs_more.py",
-    "takes.py",
     "yours.py"
    ]
   },
@@ -2636,9 +3048,9 @@
     "chordplayer.py",
     "practice_more.py",
     "practice_pages.py",
+    "recordings.py",
     "settings.py",
     "songs_more.py",
-    "takes.py",
     "yours.py"
    ]
   },
@@ -2696,9 +3108,9 @@
     "practice_pages.py",
     "profile.py",
     "progression.py",
+    "recordings.py",
     "settings.py",
     "songs_more.py",
-    "takes.py",
     "tuner.py",
     "yours.py"
    ]
@@ -2719,11 +3131,11 @@
     "practice_more.py",
     "practice_pages.py",
     "profile.py",
+    "recordings.py",
     "results.py",
     "settings.py",
     "songs.py",
     "songs_more.py",
-    "takes.py",
     "tuner.py",
     "yours.py"
    ]
@@ -2741,8 +3153,8 @@
     "edit.py",
     "flat_songs.py",
     "practice_pages.py",
+    "recordings.py",
     "songs_more.py",
-    "takes.py",
     "yours.py"
    ]
   },
@@ -2762,10 +3174,10 @@
     "practice_more.py",
     "practice_pages.py",
     "profile.py",
+    "recordings.py",
     "scales.py",
     "settings.py",
-    "songs_more.py",
-    "takes.py"
+    "songs_more.py"
    ]
   },
   "OCTGRID": {
@@ -2801,6 +3213,7 @@
     "chords.py",
     "course.py",
     "edit.py",
+    "editor.py",
     "editor_draft.py",
     "exercise.py",
     "flat_songs.py",
@@ -2813,11 +3226,11 @@
     "practice_pages.py",
     "profile.py",
     "progression.py",
+    "recordings.py",
     "results.py",
     "scales.py",
     "settings.py",
     "songs_more.py",
-    "takes.py",
     "yours.py"
    ]
   },
@@ -2836,11 +3249,18 @@
    "kit": "kit.py",
    "users": [
     "chordplayer.py",
+    "editor.py",
     "flat_songs.py",
     "practice_more.py",
+    "recordings.py",
     "songs_more.py",
-    "takes.py",
     "yours.py"
+   ]
+  },
+  "SELMENU": {
+   "kit": "kit.py",
+   "users": [
+    "editor.py"
    ]
   },
   "MENUSHELL": {
@@ -2865,11 +3285,19 @@
     "practice_pages.py",
     "profile.py",
     "progression.py",
+    "recordings.py",
     "results.py",
     "scales.py",
     "settings.py",
-    "takes.py",
     "yours.py"
+   ]
+  },
+  "ADDKEYS": {
+   "kit": "kit.py",
+   "users": [
+    "chordplayer.py",
+    "editor.py",
+    "exercise.py"
    ]
   },
   "EDITR": {
@@ -2942,10 +3370,10 @@
     "places.py",
     "practice_more.py",
     "practice_pages.py",
+    "recordings.py",
     "scales.py",
     "settings.py",
     "songs_more.py",
-    "takes.py",
     "tuner.py",
     "yours.py"
    ]
@@ -2953,6 +3381,20 @@
   "EMPTY_T": {
    "kit": "kit.py",
    "users": []
+  },
+  "WAIT_SPIN": {
+   "kit": "kit.py",
+   "users": [
+    "account.py",
+    "global_parts.py",
+    "settings.py"
+   ]
+  },
+  "MARK": {
+   "kit": "kit.py",
+   "users": [
+    "settings.py"
+   ]
   },
   "EMPTY": {
    "kit": "kit.py",
@@ -2964,8 +3406,8 @@
     "global_parts.py",
     "pattern.py",
     "practice_more.py",
+    "recordings.py",
     "songs_more.py",
-    "takes.py",
     "yours.py"
    ]
   },
@@ -3008,6 +3450,22 @@
    "users": [
     "edit.py",
     "settings.py"
+   ]
+  },
+  "SECNAME": {
+   "kit": "kit.py",
+   "users": []
+  },
+  "LINELABEL": {
+   "kit": "kit.py",
+   "users": [
+    "editor.py"
+   ]
+  },
+  "TEXTBOXES": {
+   "kit": "kit.py",
+   "users": [
+    "editor.py"
    ]
   },
   "A4PAGE": {
@@ -3162,12 +3620,6 @@
     "editor.py"
    ]
   },
-  "RENAMEDLG": {
-   "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
-  },
   "MODESW": {
    "kit": "kit.py",
    "users": []
@@ -3186,9 +3638,19 @@
   },
   "TRROWS": {
    "kit": "kit.py",
-   "users": [
-    "editor.py"
-   ]
+   "users": []
+  },
+  "DRAWERBACK": {
+   "kit": "kit.py",
+   "users": []
+  },
+  "OPTSDRAWER": {
+   "kit": "kit.py",
+   "users": []
+  },
+  "NOTESOFF": {
+   "kit": "kit.py",
+   "users": []
   },
   "HDRPOPS": {
    "kit": "kit.py",
@@ -3360,13 +3822,27 @@
     "admin.py"
    ]
   },
+  "RENAMEDLG": {
+   "kit": "lib.py",
+   "users": [
+    "editor.py"
+   ]
+  },
+  "ANNBAR": {
+   "kit": "lib.py",
+   "users": []
+  },
+  "ANNKEYS": {
+   "kit": "lib.py",
+   "users": []
+  },
   "HEADG": {
    "kit": "calm_parts.py",
    "users": [
     "blocks.py",
     "edit.py",
     "practice_pages.py",
-    "takes.py"
+    "recordings.py"
    ]
   }
  }

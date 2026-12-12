@@ -11,34 +11,14 @@ import {
   type Meter,
   type TempoUnit,
 } from '@/shared/lib/music'
+import type { SectionKind } from '@/shared/lib/arrangement'
 import type { Recording } from '@/shared/lib/schedule'
 import type { PieceLayout } from './piece-layout'
 import type { ScoreHeader } from './score-header'
 
 export type PieceId = string
 
-export type KeyText = `${Letter}${'' | '#' | 'b'}${'' | 'm'}`
-
-export const SECTION_KINDS = [
-  'intro',
-  'verse',
-  'chorus',
-  'bridge',
-  'interlude',
-  'ending',
-  'practice',
-  'hymn',
-  'part',
-] as const
-export type SectionKind = (typeof SECTION_KINDS)[number]
-export const SONG_SECTION_KINDS = [
-  'intro',
-  'verse',
-  'chorus',
-  'bridge',
-  'interlude',
-  'ending',
-] as const satisfies readonly SectionKind[]
+export type KeyText = `${Letter}${'' | '#' | 'b'}${'' | 'm'}` | 'open'
 
 export interface Section {
   readonly kind: SectionKind
@@ -95,6 +75,7 @@ interface PieceCommon extends EntryCommon {
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
   readonly tempo: number
+  readonly tempoTo?: number
   readonly pattern: PatternId
   readonly recording?: Recording
 }
@@ -113,9 +94,12 @@ export function staffName(text: string): string | undefined {
   return name === '' ? undefined : name
 }
 
+export const TRANSPOSITION_SPAN = 24
+
 export interface PieceStaff {
   readonly name?: StaffName
   readonly clef?: Clef
+  readonly transposition?: number
   readonly notes: string
 }
 
@@ -125,6 +109,7 @@ export interface ChartPiece extends PieceCommon {
   readonly staves?: readonly PieceStaff[]
   readonly leadSheet?: boolean
   readonly hands?: Hands
+  readonly ossia?: Hands
   readonly harmonies?: readonly Harmony[]
   readonly lyrics?: readonly string[]
   readonly lyricsOn?: LyricsStaff

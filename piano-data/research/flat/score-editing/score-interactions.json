@@ -1,0 +1,4063 @@
+{
+ "meta": {
+  "product": "Flat 26.11.1 desktop (Electron, macOS), flat-desktop package 26.11.1",
+  "method": "Static analysis of the shipped app.asar (renderer JavaScript chunks and the bundled en-US i18n strings). The app was not launched and no account or score data was read.",
+  "citation": "Rows cite the chunk (out/renderer/assets/<name>-<hash>.js) and the method, action or string key read. Tags: exact = read from code or a string; inferred = deduction, reason given; not documented = not found in the bundle.",
+  "files": [
+   "SELECTION.md",
+   "DRAG_INTERACTIONS.md",
+   "NOTE_ANATOMY_EDITING.md",
+   "EDITING_BY_OBJECT.md",
+   "TEXT_AND_CHORD_SYMBOLS.md",
+   "NOTE_INPUT.md",
+   "LAYOUT_ON_SCORE.md",
+   "CONTEXT_MENUS_AND_INSPECTOR.md"
+  ],
+  "generatedBy": "scratch build script (node) that parses the tables of the Markdown files in this folder; not stored in the repo"
+ },
+ "selection": [
+  {
+   "section": "1. Kinds of selection",
+   "file": "SELECTION.md",
+   "kind": "Cursor",
+   "what_it_is": "A note/rest slot in one voice of one staff, plus a staff line. Every command without another selection acts here.",
+   "how_it_looks": "A teardrop cursor in the voice colour at the slot; in Insert mode an insert cursor (a caret between notes) instead.",
+   "tag_source": "E `ScoreDrawer` (`TEARDROP_CURSOR`, `INSERT_CURSOR`, chosen by `isInsert`)",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Kinds of selection",
+   "file": "SELECTION.md",
+   "kind": "Notehead",
+   "what_it_is": "One head of a chord, at its line.",
+   "how_it_looks": "The head in the voice colour; used for pitch drag.",
+   "tag_source": "E `ScoreDrawer` `selectNotehead` (`NOTE_HEAD`)",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Kinds of selection",
+   "file": "SELECTION.md",
+   "kind": "Range",
+   "what_it_is": "A time span × a set of staves, with a left and a right anchor. Selected \"like text\".",
+   "how_it_looks": "Highlighted span with two anchors; the range action menu opens beside it on release.",
+   "tag_source": "E `ScoreDrawer` range mode; `vue-data` `editor:tutorial.select.p1` \"You can select musical notes like you would select some text.\"",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Kinds of selection",
+   "file": "SELECTION.md",
+   "kind": "Single object",
+   "what_it_is": "One non-note object: slur, tie, hairpin, 8va, pedal, palm mute/let ring, rit./accel., a tempo, dynamic, mute, pizz., staff text, lyric, chord symbol, chord diagram, Roman numeral, figured bass, key/time signature, clef, rehearsal, swing mark, multimeasure rest, measure repeat, repeat-x-times, system break, page break, instrument bracket.",
+   "how_it_looks": "Drawn in the selection colour; line objects show two anchors; some open a popover or an in-place field (§5).",
+   "tag_source": "E `ScoreDrawer` `qt()` dispatch; `voiceRO` `select*` actions",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Kinds of selection",
+   "file": "SELECTION.md",
+   "kind": "Multiple",
+   "what_it_is": "The set of objects caught by the lasso.",
+   "how_it_looks": "Each object coloured.",
+   "tag_source": "E `voiceRO` `selectMultiple` (`MULTIPLE_SELECTION`)",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Kinds of selection",
+   "file": "SELECTION.md",
+   "kind": "Part name",
+   "what_it_is": "The instrument name at the left of a system.",
+   "how_it_looks": "Hover highlight; a click opens that instrument's settings.",
+   "tag_source": "E `ScoreDrawer` `selectPartName`; `ScoreEditor` watcher `\"part-name\"`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Kinds of selection",
+   "file": "SELECTION.md",
+   "kind": "Credit",
+   "what_it_is": "Title, subtitle, composer, lyricist, arranger or rights.",
+   "how_it_looks": "Hover highlight; a click opens the credits dialog.",
+   "tag_source": "E `ScoreDrawer` `selectCredit`; `ScoreEditor` `loadDocumentSettings(\"credits\")`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Kinds of selection",
+   "file": "SELECTION.md",
+   "kind": "Loop region",
+   "what_it_is": "Playback loop bounds (separate from the selection).",
+   "how_it_looks": "Two grab handles.",
+   "tag_source": "E `ScoreDrawer` `LOOP_REGION_ANCHOR`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Kinds of selection",
+   "file": "SELECTION.md",
+   "kind": "System passage (all staves, as in Sibelius)",
+   "what_it_is": "—",
+   "how_it_looks": "—",
+   "tag_source": "ND: a range over all parts is just a range (`selectCurrentMeasureAllParts`, `selectAllDisplayedParts`)",
+   "tag": "not documented"
+  },
+  {
+   "section": "2. Colours",
+   "file": "SELECTION.md",
+   "colour": "Voice colour (`colors[voiceIdxInStaff]`)",
+   "meaning": "The cursor, a selected head, a drag ghost, slur anchors. One colour per voice.",
+   "tag_source": "E `ScoreDrawer`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Colours",
+   "file": "SELECTION.md",
+   "colour": "Moved colour (`movedColor`)",
+   "meaning": "The original of an object being dragged.",
+   "tag_source": "E `ScoreDrawer`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Colours",
+   "file": "SELECTION.md",
+   "colour": "Error colour (`errorColor`)",
+   "meaning": "A drag target that would be refused (pitch already in the chord).",
+   "tag_source": "E `ScoreDrawer` `isBlocked`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Colours",
+   "file": "SELECTION.md",
+   "colour": "Anchor highlight `var(--palettes-blue-300)`, `mix-blend-mode: darken`",
+   "meaning": "The box behind an object whose popover is open, when the popover asks for a visible anchor.",
+   "tag_source": "E `ScoreSelectedTools` `ScoreSelectedGeneric`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Colours",
+   "file": "SELECTION.md",
+   "colour": "Actual RGB of the voice, moved and error colours",
+   "meaning": "—",
+   "tag_source": "ND: passed in at runtime; not recovered",
+   "tag": "not documented"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.1",
+   "gesture": "Hover over the staff",
+   "result": "The nearest entity is highlighted (`setHoveredNote`, `setCursorHoveringPosition`). Over the cursor's column at an empty line, a ghost note of the current duration shows where a click would add a note. Over the part name, a bracket or a credit, that item highlights.",
+   "tag_source": "E `ScoreDrawer` `updateHover`, `tryDisplayAddNoteTarget`, `Ne()`/`yu()`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.2",
+   "gesture": "Click on the staff (not on a note)",
+   "result": "Moves the cursor to the clicked column, voice and staff.",
+   "tag_source": "E `ScoreDrawer` `changePosition`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.3",
+   "gesture": "Click in the cursor column at an empty line",
+   "result": "Adds a note there (mouse input, §NOTE_INPUT).",
+   "tag_source": "E `ScoreDrawer` `tryAddNote` → `addNoteAtLine`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.4",
+   "gesture": "Click a notehead",
+   "result": "Selects that head (and moves the cursor to its chord). Releasing without moving plays it.",
+   "tag_source": "E `ScoreDrawer` `handleClick` → `selectNotehead`; `handleRelease` → `playNote`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.5",
+   "gesture": "Click any other object",
+   "result": "Selects it (§1). Objects with an editor open it immediately (chord symbol, lyric, text, Roman numeral, figured bass, key, clef, time, tempo, rehearsal, multirest, repeat-x-times, bracket).",
+   "tag_source": "E `ScoreDrawer` `qt()`; `ScoreSelectedTools`; `ScoreTextTools`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.6",
+   "gesture": "Click a selected dynamic/mute/pizz. again",
+   "result": "Arms it for dragging (`clicked: true`).",
+   "tag_source": "E `ScoreDrawer` `handleMouseDown` (dynamics)",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.7",
+   "gesture": "Press and drag",
+   "result": "Range selection (D2.1).",
+   "tag_source": "E `ScoreDrawer`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.8",
+   "gesture": "Shift-click",
+   "result": "Extends the range to the clicked note (D2.2).",
+   "tag_source": "E `ScoreDrawer` `handleShiftClick`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.9",
+   "gesture": "Click the part name",
+   "result": "Opens the instrument's settings (the Instruments panel's edit page, or the legacy dialog).",
+   "tag_source": "E `ScoreEditor` (`\"part-name\"` → `wt({name:\"edit\", partUuid})` or `loadDocumentSettings(\"instruments\")`)",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.10",
+   "gesture": "Click an instrument bracket",
+   "result": "Selects it; with the custom-layout feature a popover offers \"Add bracket\" / \"Nest bracket\" and its ends can be dragged.",
+   "tag_source": "E `ScoreDrawer` `selectPartBracket`; `ScoreSelectedTools` `ScoreSelectedPartBracket` (`editor:brackets.add`, `editor:brackets.nest`)",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.11",
+   "gesture": "Click a credit",
+   "result": "Opens the credits dialog.",
+   "tag_source": "E §1",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.12",
+   "gesture": "Several notes under the pointer",
+   "result": "The note in the current voice wins.",
+   "tag_source": "E `ScoreDrawer` `performInitialEventProcessing` (sorts `hoveredEntities` by `voiceIdxInStaff`)",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.13",
+   "gesture": "Double-click",
+   "result": "No special meaning with a mouse.",
+   "tag_source": "ND: `dblclick` is not listened to in the score",
+   "tag": "not documented"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.14",
+   "gesture": "Right-click",
+   "result": "No context menu on the score (§CONTEXT_MENUS_AND_INSPECTOR).",
+   "tag_source": "E/ND: the score page listens only to `mousedown`/`mouseup`/`mousemove`",
+   "tag": "exact/not documented"
+  },
+  {
+   "section": "3. Mouse",
+   "file": "SELECTION.md",
+   "id": "S3.15",
+   "gesture": "Lasso",
+   "result": "Toolbar \"Lasso\", then draw round the objects (D3.1).",
+   "tag_source": "E `switchLassoMode`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.1",
+   "keys": "←/→",
+   "result": "Previous/next note (\"Go to the previous note\" / \"Go to the next note\").",
+   "tag_source": "E `vue-data` `editor:goLeft`, `editor:goRight`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.2",
+   "keys": "⌘←/⌘→",
+   "result": "Previous/next measure.",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.3",
+   "keys": "Home / End",
+   "result": "Start/end of the part.",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.4",
+   "keys": "⇧⌘↑/⇧⌘↓",
+   "result": "Staff above/below.",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.5",
+   "keys": "⌥↑/⌥↓, Page Up/Down",
+   "result": "Next/previous notehead of the chord.",
+   "tag_source": "E `editor:goUpperHead` \"Next chord notehead\"",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.6",
+   "keys": "V / ⇧V",
+   "result": "Cycle voices / go to voice 2.",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.7",
+   "keys": "⌘G",
+   "result": "Go to a measure number (prompt \"Enter the number of the measure you want to jump to\").",
+   "tag_source": "E `editor:promptAndGoMeasure`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.8",
+   "keys": "⇧← ⇧→ ⇧↑ ⇧↓, ⇧⌘← ⇧⌘→",
+   "result": "Extend the range by note, part or measure.",
+   "tag_source": "E `editor:rangeSelect*`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.9",
+   "keys": "⌥A, ⌥⇧A",
+   "result": "Select the current measure; in all displayed parts.",
+   "tag_source": "E `editor:selectCurrentMeasure*`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.10",
+   "keys": "⌘A, ⇧⌘A",
+   "result": "Select the whole part; all displayed parts.",
+   "tag_source": "E `editor:selectCompletePart`, `selectAllDisplayedParts`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.11",
+   "keys": "Esc",
+   "result": "\"Deselect everything\" (`unselect`). In a text field, Esc closes the field and deselects.",
+   "tag_source": "E `editor:unselect`; `ScoreTextTools` `ScoreTextInput` (`Escape` → `unselect`)",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Keyboard",
+   "file": "SELECTION.md",
+   "id": "S4.12",
+   "keys": "Tab to move between objects",
+   "result": "—",
+   "tag_source": "ND: no Tab traversal of score objects",
+   "tag": "not documented"
+  },
+  {
+   "section": "5. Touch",
+   "file": "SELECTION.md",
+   "id": "S5.1",
+   "gesture": "Tap on the staff or a note",
+   "result": "Moves the cursor there (and plays a tapped note). Tapping another object selects it.",
+   "tag_source": "E `ScoreDrawer` touch handler `handleRelease`, `applyPlainTapRelease`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Touch",
+   "file": "SELECTION.md",
+   "id": "S5.2",
+   "gesture": "Double tap on the score",
+   "result": "Moves the cursor and opens the paste menu (Paste, Select all, Select all parts). A double tap is ≤ 300 ms down, the second within 500 ms of the first and within 30 px of it.",
+   "tag_source": "E `ScoreDrawer` `resolveDoubleTap` (300, 500, 30), `openActionMenuPaste`; `AudioReload` `ActionMenuPaste`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Touch",
+   "file": "SELECTION.md",
+   "id": "S5.3",
+   "gesture": "Long press (500 ms)",
+   "result": "Starts a range with a 50 ms vibration (D2.3).",
+   "tag_source": "E `ScoreDrawer`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Touch",
+   "file": "SELECTION.md",
+   "id": "S5.4",
+   "gesture": "Double tap the part name (mobile app)",
+   "result": "Focuses on that part (`focusOnPart`); gesture `partNameDoubleTap`, on by default.",
+   "tag_source": "E `ScoreDrawer` `onPartNameDoubleTap`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Touch",
+   "file": "SELECTION.md",
+   "id": "S5.5",
+   "gesture": "Tap a chord symbol/lyric/text",
+   "result": "Opens its editor; on a phone the editor is a bottom sheet with a backdrop.",
+   "tag_source": "E `ScoreSelectedTools` `ScoreSelectedGeneric` (`displayMobileEditor`, `setHasBackdrop`)",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Touch",
+   "file": "SELECTION.md",
+   "id": "S5.6",
+   "gesture": "Hover feedback",
+   "result": "None on touch; hover handlers run only for the mouse.",
+   "tag_source": "E `ScoreDrawer` (`mouseManager.isTouch || updateHover`)",
+   "tag": "exact"
+  },
+  {
+   "section": "6. What each selection allows",
+   "file": "SELECTION.md",
+   "selection": "Cursor on a note or rest",
+   "allowed": "Every note-input key; every toggle tool applies to the note at the cursor (\"add/remove … on the selected note\"). Delete removes the note (or the rest, or a measure repeat).",
+   "tag_source": "E `editor:*.shortDescription`; `list` `remove`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. What each selection allows",
+   "file": "SELECTION.md",
+   "selection": "Range",
+   "allowed": "Remove, Copy, Cut, Paste, Select all, Loop, Comment (action menu); pitch shifts by step/semitone/octave (`shiftRange*`); transposition; colour (`setRangeColor`); beaming (`setRangeBeam`, `toggleForceBeamRange`); articulations on every note (\"apply any marking to all of them at once\"); tuplets, slur over the range (`addSlurAtRange`), hairpin, pedal, 8va, palm mute over the range (`*AtRange` actions); slash or repeat notation (`toggleRangeSlash`, `toggleMeasureRepeatRange`); duplicate (`duplicateRange`).",
+   "tag_source": "E `list` action names; `vue-data` \"Select a range of notes with Shift+click, then apply any marking to all of them at once.\"",
+   "tag": "exact"
+  },
+  {
+   "section": "6. What each selection allows",
+   "file": "SELECTION.md",
+   "selection": "Single object",
+   "allowed": "Delete (`removeSelectedEntity` handles dynamics, pizz., mute, hairpin, 8va, pedal, palm mute, rit./accel., a tempo, slur, tie, key, clef, time signature…); drag (§DRAG_INTERACTIONS); its popover or field.",
+   "tag_source": "E `list` `removeSelectedEntity`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. What each selection allows",
+   "file": "SELECTION.md",
+   "selection": "Multiple (lasso)",
+   "allowed": "Delete: removes every caught object.",
+   "tag_source": "E `list` `removeSelectedEntity` → `MULTIPLE_SELECTION` branch",
+   "tag": "exact"
+  },
+  {
+   "section": "6. What each selection allows",
+   "file": "SELECTION.md",
+   "selection": "Multiple (lasso): copy, recolour, flip",
+   "allowed": "—",
+   "tag_source": "ND: only removal handles `MULTIPLE_SELECTION`",
+   "tag": "not documented"
+  },
+  {
+   "section": "6. What each selection allows",
+   "file": "SELECTION.md",
+   "selection": "Tie",
+   "allowed": "Flip, remove.",
+   "tag_source": "E `editor:flipTie`, `removeTie`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. What each selection allows",
+   "file": "SELECTION.md",
+   "selection": "Slur",
+   "allowed": "Direction above/below/auto, remove, drag ends.",
+   "tag_source": "E `setSlurPlacement*`; D4.1",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Restrictions",
+   "file": "SELECTION.md",
+   "case": "Read-only score or no write right",
+   "behaviour": "Clicks move the cursor and select; nothing edits or drags.",
+   "tag_source": "E `getMouseContext` (`canEdit` false)",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Restrictions",
+   "file": "SELECTION.md",
+   "case": "Score locked (\"Allow or prevent changes to the score\")",
+   "behaviour": "Same as read-only.",
+   "tag_source": "E `isEditionBlocked`; `editor:toolbar.readonly`",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Restrictions",
+   "file": "SELECTION.md",
+   "case": "Assignment with limited tools",
+   "behaviour": "Only entity types in `editableSet` react to clicks.",
+   "tag_source": "E `getMouseContext` `editableSet`; `ScoreDrawer` `Me()`",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Restrictions",
+   "file": "SELECTION.md",
+   "case": "Mobile editor",
+   "behaviour": "Empty lyric and annotation slots are shown so they can be tapped.",
+   "tag_source": "E `getSelectedEntityContext` (`showEmptyLyrics`, `showEmptyTextAnnotations` when `flatappname === \"mobileEditor\"`)",
+   "tag": "exact"
+  }
+ ],
+ "drags": [
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.1",
+   "rule": "Pointer positions are converted to staff spaces on the page (`xSpace`, `ySpace`, `pageIdx`), clamped to the page.",
+   "tag_source": "E `ScoreDrawer` `ResponsivePage.computeSinglePosition`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.2",
+   "rule": "Mouse dead zone: 5 px. After a mouse-down, moves under 5 px from the down point are swallowed; the first move ≥ 5 px starts the drag.",
+   "tag_source": "E `ScoreDrawer` constant `5` beside `ResponsivePage` (`xo(d,N) >= 5`)",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.3",
+   "rule": "Touch dead zone: 5 px (`hasMovedEnough` at `Math.hypot ≥ 5`). Moving past it also cancels the long-press timer.",
+   "tag_source": "E `ScoreDrawer` `updateHasMovedEnough`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.4",
+   "rule": "Mouse events are ignored for 500 ms after a touch ends, so a tap is not also read as a click.",
+   "tag_source": "E `ScoreDrawer` constant `500` in `ResponsivePage.onEvent`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.5",
+   "rule": "No modifier drags. The only modifier read on the score is Shift on mouse-down (Shift-click extends the range, §2). Alt/⌘ are never read in the drag code.",
+   "tag_source": "E `ScoreDrawer` (`shiftKey` is the only key flag in `pageEvent`)",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.6",
+   "rule": "Everything snaps. Notes snap to staff lines (0.5-space steps, lines −6.5 to 12.5) and to note slots; line objects snap their ends to note columns or to the nearest time marker; point objects snap to note columns.",
+   "tag_source": "E `measureUtils_attrs` `MIN_LINE:-6.5`, `MAX_LINE:12.5`; `addNoteZoom` steps of `.5`; `ScoreDrawer` `Be()` picks the nearer of note x and time-marker x",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.7",
+   "rule": "No free offsets. The action catalogue has no position/offset action for any object; every edit action takes musical coordinates (measure, time position, note index, placement).",
+   "tag_source": "I: none of the ~735 public actions or ~230 engine `action.*` names in `list-CVmMWEiG.js` takes x/y",
+   "tag": "inferred"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.8",
+   "rule": "Placement is chosen by height, not stored as an offset. Dropping in the upper or lower half of the staff sets `placement` above or below. Point objects and hairpins/8va/pedal: line ≥ 3 (the middle line) → above, else below. Slurs: line > 5 → above, line < 1 → below, between → auto.",
+   "tag_source": "E `ScoreDrawer` functions `Ee()` and `di()`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.9",
+   "rule": "Live preview. While dragging, the original is redrawn in the moved colour and a ghost of the result is drawn at the target in the voice colour. A pitch target that collides with an existing chord note is drawn in the error colour and is refused on release.",
+   "tag_source": "E `ScoreDrawer` `updateChangePitchHover` (`movedColor`, `errorColor`, `isBlocked`)",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.10",
+   "rule": "Release commits one action. Each drag ends in one public action (`changePitch`, `moveChord`, `updateSelectedSlur`, `updateSelectedWedge`…).",
+   "tag_source": "E `ScoreDrawer` `handleMovedRelease`, `tryUpdate*`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.11",
+   "rule": "One drag = one undo step.",
+   "tag_source": "I: one action per release, and every public action is one history entry in the action runner",
+   "tag": "inferred"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.12",
+   "rule": "Cancel. A touch-cancel sends `CANCEL_DOWN`, which drops the preview and keeps the original. Releasing outside the staff (another part/staff, a tab staff, the header) also drops it.",
+   "tag_source": "E `ScoreDrawer` `onEvent(CANCEL_DOWN)`, `isUnsupportedTarget`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.13",
+   "rule": "Edge auto-scroll while dragging a range, a dynamic, a hairpin end or similar: within 70 px of the viewport edge with a mouse, 60 px with touch. Speed eases in quadratically up to 18 (track view, mouse), 13 (page, mouse), 13 (track, touch) or 10 (page, touch) staff spaces per tick; tick frequency constant `10`.",
+   "tag_source": "E `ScoreDrawer` `EDGE_DISTANCE_*`, `SPEED_MAX_*`, `SCROLL_FREQUENCY`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.14",
+   "rule": "Handles. A selected line object shows two anchors (left and right) drawn in the voice colour; hovering one redraws it as `selected`. A selected range shows the same two anchors. There are no other handles (no bezier control points, no offsets).",
+   "tag_source": "E `ScoreDrawer` `createAnchorAdditionRequest` (`type: ANCHOR`, `side`, `selected`)",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.15",
+   "rule": "Pointer cursor. Only the loop-region handles change the cursor (`grab`).",
+   "tag_source": "E `ScoreDrawer` `hs()` → `setCursorStyle(\"grab\")`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.16",
+   "rule": "Touch drags lock to one finger (`lockSingleTouch`) and turn off touch scrolling (`disableTouchScroll: true`), so the page does not pan under the drag.",
+   "tag_source": "E `ScoreDrawer` `lockSingleTouch`, `updateEventsContext`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.17",
+   "rule": "Touch magnifier. On touch, a note drag shows a loupe (`setMagnifierRequest`) with the pitch change (`CHANGE_PITCH`) or the chord move (`MOVE_CHORD`).",
+   "tag_source": "E `ScoreDrawer` `showsMagnifier` (= `isTouch`)",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.18",
+   "rule": "Haptics (touch). 8 ms tick on each new step previewed (at most one per 40 ms), 15 ms on commit, 50 ms when a long press starts a range, 15 ms on two/three-finger undo/redo.",
+   "tag_source": "E `ScoreDrawer` `notifyStepPreviewed`, `vibrate(15)`, `navigatorVibrate({durations:[50]})`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules that apply to every drag",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D0.19",
+   "rule": "Rights. Nothing drags in read-only scores, while the score is locked (`isEditionBlocked`), or for entity types outside an assignment's `editableSet`.",
+   "tag_source": "E `getMouseContext` `canEdit`, `editableSet`; `ScoreDrawer` `Me()`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.1",
+   "drag": "Notehead up/down (mouse)",
+   "moves_snaps": "Press on any notehead (the press selects that head: `selectNotehead`), drag vertically. Snaps to staff lines and spaces (0.5-space steps), clamped to −6.5…12.5. Unpitched staves snap to the drum kit's mapped lines and keep the current head if allowed on that line.",
+   "preview": "Ghost head at the new line in the voice colour; the old head in the moved colour; error colour if the line already holds a note of the chord.",
+   "commits": "`changePitch {fromLine, toLine, notehead}`; refused if the target line is occupied.",
+   "tag_source": "E `ScoreDrawer` `startNoteDragNDrop`, `updateChangePitchHover`, `releaseChangePitch`, `getColumnLineHead`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.2",
+   "drag": "Notehead click without moving (mouse)",
+   "moves_snaps": "—",
+   "preview": "—",
+   "commits": "Plays the note (`playNote`) and returns to the normal cursor.",
+   "tag_source": "E `ScoreDrawer` `handleRelease` (`!hasMoved` → `playNote`, `dropSelection`)",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.3",
+   "drag": "Chord sideways to another slot",
+   "moves_snaps": "Drag the note to another note/rest slot of the same staff (any measure). The whole chord moves; grace notes come along when both source and target are main notes.",
+   "preview": "Source chord in moved colour; ghost chord at the target slot in that voice's colour.",
+   "commits": "`moveChord {old…, new…}`",
+   "tag_source": "E `ScoreDrawer` `updateMoveChordHover`, `handleMovedRelease`; action `moveChord` = \"Move chord\" (`vue-data` `editor:moveChord.title`)",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.4",
+   "drag": "Horizontal drag direction",
+   "moves_snaps": "A drag that stays in the same column changes pitch; one that lands on another slot moves the chord. The decision is made on every move, not locked at the start.",
+   "preview": "—",
+   "commits": "—",
+   "tag_source": "E `ScoreDrawer` `resolveTarget` (`isSameLocation`)",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.5",
+   "drag": "Switch off pitch drag / rhythm drag",
+   "moves_snaps": "Gesture settings `verticalDragPitch` and `horizontalDragRhythm` (both on by default). With both off, note dragging is disabled.",
+   "preview": "—",
+   "commits": "—",
+   "tag_source": "E `gestureSettings` defaults; `ScoreDrawer` `isNoteDragDisabled`; actions `toggleVerticalDragPitch`, `toggleHorizontalDragRhythm`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.6",
+   "drag": "Touch: drag the note at the cursor",
+   "moves_snaps": "Touch down inside the cursor's column (a widened hit area, `isWide`) starts a note drag of the cursor note at its line.",
+   "preview": "Magnifier + haptic ticks.",
+   "commits": "Same as D1.1/D1.3.",
+   "tag_source": "E `ScoreDrawer` `handleDown` → `startTouchNoteDragNDrop`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.7",
+   "drag": "Touch: \"Add note on drag\"",
+   "moves_snaps": "With the \"Add note\" toolbar toggle on, touching the cursor column starts a new note that follows the finger and is written where it is released, at the current duration.",
+   "preview": "Magnifier.",
+   "commits": "Adds a note at the line (`addNoteAtLine`).",
+   "tag_source": "E `ScoreDrawer` `startTouchAddNoteDragNDrop`; strings `editor:toggleAddNoteOnDrag` \"Add note on drag\", hint \"Note input mode on — tap any note or rest, then drag to place a new note.\"",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.8",
+   "drag": "Auto-zoom for touch input",
+   "moves_snaps": "Turning \"Add note\" on zooms in so one staff space is at least 12 px (zoom capped at 3×), centred on the cursor.",
+   "preview": "—",
+   "commits": "—",
+   "tag_source": "E `addNoteZoom` constant `12`, `Math.min(12/nativeSpaceSize, 3)`; `list` `toggleAddNoteOnDrag` → `setZoom`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.9",
+   "drag": "Tap on a note (touch, no move)",
+   "moves_snaps": "—",
+   "preview": "—",
+   "commits": "Plays it and moves the cursor there (or opens the entity tapped, if it is not a note).",
+   "tag_source": "E `ScoreDrawer` `applyPlainTapRelease`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.10",
+   "drag": "Note duration by drag",
+   "moves_snaps": "—",
+   "preview": "—",
+   "commits": "—",
+   "tag_source": "ND: no drag changes a duration; durations change from keys 1–7 or the toolbar",
+   "tag": "not documented"
+  },
+  {
+   "section": "1. Notes and chords",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D1.11",
+   "drag": "Accidental, dot, stem, beam, flag, tie, articulation by drag",
+   "moves_snaps": "—",
+   "preview": "—",
+   "commits": "—",
+   "tag_source": "ND: none of these is a hit target with a drag class (§NOTE_ANATOMY_EDITING)",
+   "tag": "not documented"
+  },
+  {
+   "section": "2. Range selection",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D2.1",
+   "drag": "Press and drag on the staff (mouse)",
+   "behaviour": "Any drag that starts on the score content and is not on a notehead (or with no note under it) becomes a range selection from the press position. The range follows the pointer column by column and across staves.",
+   "tag_source": "E `ScoreDrawer` default mouse handler: `MOVE` while `isMouseDown` → `startRangeSelect`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Range selection",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D2.2",
+   "drag": "Shift-click",
+   "behaviour": "Extends from the current range's far end, or from the cursor/selected entity, to the clicked note. With nothing to extend from (or clicking the same note), it starts a new range there.",
+   "tag_source": "E `ScoreDrawer` `handleShiftClick`; string \"Select a range of notes with Shift+click\" (`vue-data` announcement)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Range selection",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D2.3",
+   "drag": "Long press (touch, 500 ms)",
+   "behaviour": "Starts a range at the pressed note with a 50 ms vibration; then drag to extend.",
+   "tag_source": "E `ScoreDrawer` `armLongTouch` (500), `onEvent(LONG_TOUCH)` → `startRangeSelect`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Range selection",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D2.4",
+   "drag": "Drag a range anchor",
+   "behaviour": "A finished range shows left and right anchors. Pressing one starts an anchor drag (`pr` mode) that moves only that end.",
+   "tag_source": "E `ScoreDrawer` range mode `handleMouseDown` (finds `ANCHOR`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Range selection",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D2.5",
+   "drag": "Release",
+   "behaviour": "The range is committed (`initRangeSelectAtPosition` / `updateRangeSelect`) and the range action menu opens beside it (§CONTEXT_MENUS_AND_INSPECTOR).",
+   "tag_source": "E `ScoreDrawer` `commitDrag`, `openActionMenuRange`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Range selection",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D2.6",
+   "drag": "Edge auto-scroll",
+   "behaviour": "On while the range is being dragged.",
+   "tag_source": "E `activateEdgeScroller` in range mode",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Range selection",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D2.7",
+   "drag": "Keyboard equivalents",
+   "behaviour": "⇧←/⇧→ one note, ⇧⌘←/⇧⌘→ one measure, ⇧↑/⇧↓ add the part above/below, ⌥A current measure, ⌥⇧A current measure in all parts, ⌘A whole part, ⇧⌘A all displayed parts.",
+   "tag_source": "E `Keyboard` shortcuts, cited from `../FLAT_SETTINGS_TOOLS_FLOWS.md` §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Lasso",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D3.1",
+   "drag": "Lasso mode",
+   "behaviour": "Toolbar \"Lasso\" (`switchLassoMode`, \"Select several elements by drawing around them\") arms a one-shot overlay. Draw a free shape with the primary button; a point is added every 4 px of movement. On release the shape is resolved to the entities inside it, they become a multiple selection, and the mode disarms.",
+   "tag_source": "E `EduAssignmentSidebarToggle` `LassoOverlay` (`Pr=4`, `resolvePolygon`, `disarmLassoMode`); `voiceRO` `selectMultiple` (\"Score entities the lasso caught\")",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Lasso",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D3.2",
+   "drag": "Lasso cancel",
+   "behaviour": "Pointer cancel or lost capture clears the shape and selects nothing. The overlay also swallows the context menu, wheel and touch-move while active.",
+   "tag_source": "E `LassoOverlay` handlers",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Lines: slurs, hairpins, 8va, pedal, palm mute / let ring, rit./accel.",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D4.1",
+   "object": "Slur",
+   "end_anchor_drag": "Drag either end to another note of the same staff; the end snaps to that note (`noteIdx`). The vertical position of the drop also sets the placement (above/below/auto by D0.8).",
+   "body_drag": "ND: no body drag; a click on the body only selects",
+   "tag_source": "E `ScoreDrawer` slur mode + anchor mode (`updateSelectedSlur`, `di()`); action `editSelectedSlur` removes and re-adds the slur",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Lines: slurs, hairpins, 8va, pedal, palm mute / let ring, rit./accel.",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D4.2",
+   "object": "Hairpin (wedge)",
+   "end_anchor_drag": "Drag either end; it snaps to the nearer of the note column and the time marker. The right end may reach the end of the measure (`measureEndReachable`).",
+   "body_drag": "Drag the body vertically: flips above/below only (time does not change).",
+   "tag_source": "E `ScoreDrawer` wedge modes (`updateSelectedWedge`, `Be()`, `Ee()`)",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Lines: slurs, hairpins, 8va, pedal, palm mute / let ring, rit./accel.",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D4.3",
+   "object": "Octave line (8va/8vb/15ma/15mb)",
+   "end_anchor_drag": "As D4.2.",
+   "body_drag": "Flips above/below.",
+   "tag_source": "E `ScoreDrawer` `tryUpdateOctaveShift`, octave anchor mode",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Lines: slurs, hairpins, 8va, pedal, palm mute / let ring, rit./accel.",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D4.4",
+   "object": "Piano pedal",
+   "end_anchor_drag": "As D4.2.",
+   "body_drag": "Flips above/below (I: same class shape as the hairpin).",
+   "tag_source": "E `ScoreDrawer` pedal mode (`updateSelectedPianoPedal`)",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Lines: slurs, hairpins, 8va, pedal, palm mute / let ring, rit./accel.",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D4.5",
+   "object": "Palm mute / let ring (`PLUCKED_RANGE`)",
+   "end_anchor_drag": "As D4.2.",
+   "body_drag": "Flips above/below.",
+   "tag_source": "E `ScoreDrawer` plucked-range modes (`updateSelectedPluckedRange`)",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Lines: slurs, hairpins, 8va, pedal, palm mute / let ring, rit./accel.",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D4.6",
+   "object": "Accelerando / ritardando (`TEMPO_CHANGE`)",
+   "end_anchor_drag": "As D4.2; always drawn above.",
+   "body_drag": "ND",
+   "tag_source": "E `ScoreDrawer` tempo-change anchor mode (`updateSelectedTempoChange`, `placement: \"above\"`)",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Lines: slurs, hairpins, 8va, pedal, palm mute / let ring, rit./accel.",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D4.7",
+   "object": "Tie",
+   "end_anchor_drag": "—",
+   "body_drag": "—",
+   "tag_source": "ND: a tie is selectable (`selectTie`) and flippable (`flipTie`), not draggable",
+   "tag": "not documented"
+  },
+  {
+   "section": "4. Lines: slurs, hairpins, 8va, pedal, palm mute / let ring, rit./accel.",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D4.8",
+   "object": "Glissando, slide, hammer-on",
+   "end_anchor_drag": "—",
+   "body_drag": "—",
+   "tag_source": "ND: added to the next note by command only (`addGlissandoToNextNote`, `addSlideToNextNote`)",
+   "tag": "not documented"
+  },
+  {
+   "section": "5. Point objects: dynamics, mute, pizz./arco",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D5.1",
+   "object": "Dynamic",
+   "drag": "First click selects it; pressing it again starts the drag. Drag along the same staff: the dynamic jumps to the note column under the pointer, and the drop height sets above/below. Shown as a ghost in the moved colour while dragging. Released elsewhere (another staff, header) it stays put.",
+   "tag_source": "E `ScoreDrawer` dynamics modes (`clicked` flag, `updateSelectedDynamics {measureUuid, timePos, dpq, placement}`)",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Point objects: dynamics, mute, pizz./arco",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D5.2",
+   "object": "Trumpet mute (con sord./senza)",
+   "drag": "Same as D5.1.",
+   "tag_source": "E `ScoreDrawer` mute mode (`updateSelectedMute`, `Ee()`)",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Point objects: dynamics, mute, pizz./arco",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D5.3",
+   "object": "Pizzicato / arco",
+   "drag": "Same as D5.1.",
+   "tag_source": "E `ScoreDrawer` pizzicato mode (`updateSelectedPizzicato`, `Ee()`)",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Point objects: dynamics, mute, pizz./arco",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D5.4",
+   "object": "Articulations, ornaments, fermatas, fingerings",
+   "drag": "—",
+   "tag_source": "ND: attached to the note; no drag class",
+   "tag": "not documented"
+  },
+  {
+   "section": "6. Text, chord symbols, lyrics, title and credits",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D6.1",
+   "object": "Chord symbol",
+   "drag": "Not draggable. A click selects it and opens its editor; moving it means deleting and re-entering at another position.",
+   "tag_source": "E `ScoreDrawer` jazz-harmony mode has only hover and click (`abstractHandleClick` → `selectJazzHarmony`)",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Text, chord symbols, lyrics, title and credits",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D6.2",
+   "object": "Lyric",
+   "drag": "Not draggable; a click opens the in-place lyric field.",
+   "tag_source": "E `ScoreDrawer` lyric mode (click → `selectLyric`)",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Text, chord symbols, lyrics, title and credits",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D6.3",
+   "object": "Staff text (annotation)",
+   "drag": "Not draggable. ↑/↓ while editing moves it above/below the staff.",
+   "tag_source": "E `ScoreDrawer`; `voiceRO` `goUpText`/`goDownText` set `placement`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Text, chord symbols, lyrics, title and credits",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D6.4",
+   "object": "Figured bass, Roman numeral",
+   "drag": "Not draggable; ↑/↓ change the figured-bass level.",
+   "tag_source": "E `ScoreDrawer`, `voiceRO`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Text, chord symbols, lyrics, title and credits",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D6.5",
+   "object": "Title, subtitle, composer, lyricist, arranger, rights (credits)",
+   "drag": "Not draggable. A click on the credits surface selects the credit and opens the credits dialog (\"Edit Score Credits (Title, Composer...)\").",
+   "tag_source": "E `ScoreDrawer` `selectCredit`; `ScoreEditor` watcher `\"credits\"` → `loadDocumentSettings(\"credits\")`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Text, chord symbols, lyrics, title and credits",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D6.6",
+   "object": "Tempo mark, rehearsal mark, repeat-x-times text",
+   "drag": "Not draggable; a click opens a small popover (§CONTEXT_MENUS_AND_INSPECTOR).",
+   "tag_source": "E `ScoreSelectedTools`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Text, chord symbols, lyrics, title and credits",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D6.7",
+   "object": "Text styles (font, size)",
+   "drag": "Set per text type for the whole score, not by handle.",
+   "tag_source": "E, cited: `../FLAT_SETTINGS_TOOLS_FLOWS.md` §1.3 \"Text styles\"",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Staves, systems, pages, brackets",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D7.1",
+   "drag": "Staff spacing (pull LH away from RH)",
+   "behaviour": "Not available on the score. Spacing is numeric: \"Minimum space between staves\", \"Minimum space between systems\", \"Spacing between instruments\" in Layout.",
+   "tag_source": "ND on the score; values E, cited `../FLAT_SETTINGS_TOOLS_FLOWS.md` §1.3",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. Staves, systems, pages, brackets",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D7.2",
+   "drag": "System/page margins, system indent",
+   "behaviour": "Not draggable; numeric in Layout > Pages.",
+   "tag_source": "ND on the score; E cited §1.3",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. Staves, systems, pages, brackets",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D7.3",
+   "drag": "Measure width / note spacing",
+   "behaviour": "Not draggable; one score-wide \"Note spacing\" coefficient.",
+   "tag_source": "ND on the score; E `setNotesSpacingCoeff`",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. Staves, systems, pages, brackets",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D7.4",
+   "drag": "System or page break",
+   "behaviour": "Not draggable; toggled on a measure (§LAYOUT_ON_SCORE).",
+   "tag_source": "E `toggleSystemBreak`, `togglePageBreak`",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Staves, systems, pages, brackets",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D7.5",
+   "drag": "Instrument bracket ends",
+   "behaviour": "With the custom-layout plan feature, a selected bracket shows anchors at its top and bottom; dragging one changes which parts it spans.",
+   "tag_source": "E `getSelectedEntityContext` `canResizePartBrackets: accountFeatures.customLayout`; `ScoreDrawer` `startPartBracketAnchorDrag`, `updateSelectedPartBracket`",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Staves, systems, pages, brackets",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D7.6",
+   "drag": "Instrument order",
+   "behaviour": "Not on the score; reordered by drag in the Instruments panel (\"Drag and drop an instrument to change its position in the score.\").",
+   "tag_source": "E `vue-data` `tip-move`; panel covered in `../FLAT_UI_SHELL_AND_MOTION.md` §1.6",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Staves, systems, pages, brackets",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D7.7",
+   "drag": "Add / remove measure at the end",
+   "behaviour": "Not a drag: + and − buttons float beside the last measure, shown only when the staff is at least 20 px tall (4 spaces × space size ≥ 20).",
+   "tag_source": "E `EduAssignmentSidebarToggle` `MeasureControls` (`spaceSize*4 >= 20`, `addMeasureToEnd`, `removeLastMeasure`)",
+   "tag": "exact"
+  },
+  {
+   "section": "8. View drags and gestures",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D8.1",
+   "gesture": "Loop region handles",
+   "behaviour": "When a loop region exists, its left/right handles are hit targets with a `grab` cursor; dragging one moves that bound to the note column under the pointer.",
+   "tag_source": "E `ScoreDrawer` `startLoopRegionDrag`, `updateLoopRegionBound`",
+   "tag": "exact"
+  },
+  {
+   "section": "8. View drags and gestures",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D8.2",
+   "gesture": "Pinch",
+   "behaviour": "Zooms in/out around the pinch centre, after the fingers separate by more than 6 px; one zoom step per 10 px change in distance.",
+   "tag_source": "E `ScoreDrawer` `classifyTwoPending` (`y > 6`), `handlePinchMove` (`Math.abs(o) <= 10`)",
+   "tag": "exact"
+  },
+  {
+   "section": "8. View drags and gestures",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D8.3",
+   "gesture": "Two-finger swipe down",
+   "behaviour": "Zooms to page width (gesture `twoFingerSwipeDownFit`, on by default). Needs > 40 px downward and more than twice the sideways movement.",
+   "tag_source": "E `ScoreDrawer` `classifyTwoPending` (`A > 40 && A > 2*",
+   "tag": "exact"
+  },
+  {
+   "section": "8. View drags and gestures",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D8.4",
+   "gesture": "Two-finger tap",
+   "behaviour": "Undo (gesture `doubleTapUndo`, on by default).",
+   "tag_source": "E `ScoreDrawer` `onTwoFingerTap`; string \"Faster undo: two-finger tap the score\"",
+   "tag": "exact"
+  },
+  {
+   "section": "8. View drags and gestures",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D8.5",
+   "gesture": "Three-finger tap",
+   "behaviour": "Redo (gesture `tripleTapRedo`, on by default). More than 3 fingers blocks the multi-tap.",
+   "tag_source": "E `ScoreDrawer` `onThreeFingerTap`, `peakFingerCount > 3`",
+   "tag": "exact"
+  },
+  {
+   "section": "8. View drags and gestures",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D8.6",
+   "gesture": "One-finger drag elsewhere",
+   "behaviour": "Scrolls the page (native scrolling), unless a drag mode has set `disableTouchScroll`.",
+   "tag_source": "E `ScoreDrawer` touch handler `A()`",
+   "tag": "exact"
+  },
+  {
+   "section": "8. View drags and gestures",
+   "file": "DRAG_INTERACTIONS.md",
+   "id": "D8.7",
+   "gesture": "Ctrl-wheel / trackpad pinch on desktop",
+   "behaviour": "—",
+   "tag_source": "ND in the score code; zoom is ⌘= / ⌘− / ⌘0",
+   "tag": "not documented"
+  },
+  {
+   "section": "9. Keyboard equivalents",
+   "file": "DRAG_INTERACTIONS.md",
+   "drag": "Notehead up/down",
+   "keyboard": "↑/↓ diatonic step, ⌘↑/⌘↓ octave; on a range the same keys shift the whole range (`shiftRange*`). Half steps: `shiftHalfToneUp/Down` (no default key).",
+   "tag_source": "E `../FLAT_SETTINGS_TOOLS_FLOWS.md` §3.3; `vue-data` `editor:shiftRangeHalfToneUp` \"Increase the pitch of the selection by a semitone\"",
+   "tag": "exact"
+  },
+  {
+   "section": "9. Keyboard equivalents",
+   "file": "DRAG_INTERACTIONS.md",
+   "drag": "Chord to another slot",
+   "keyboard": "Cut (⌘X) and paste (⌘V); duplicate with R.",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "9. Keyboard equivalents",
+   "file": "DRAG_INTERACTIONS.md",
+   "drag": "Move between chord notes",
+   "keyboard": "⌥↑/⌥↓ or Page Up/Page Down (\"Next chord notehead\").",
+   "tag_source": "E §3.3; `editor:goUpperHead`",
+   "tag": "exact"
+  },
+  {
+   "section": "9. Keyboard equivalents",
+   "file": "DRAG_INTERACTIONS.md",
+   "drag": "Slur/hairpin end",
+   "keyboard": "ND: no key moves an end; re-apply the tool to a new range.",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "9. Keyboard equivalents",
+   "file": "DRAG_INTERACTIONS.md",
+   "drag": "Slur direction",
+   "keyboard": "\"Upward Slur\", \"Downward Slur\", \"Automatic Slur Direction\" (`setSlurPlacement*`).",
+   "tag_source": "E `vue-data`",
+   "tag": "exact"
+  },
+  {
+   "section": "9. Keyboard equivalents",
+   "file": "DRAG_INTERACTIONS.md",
+   "drag": "Tie direction",
+   "keyboard": "\"Flip Tie\".",
+   "tag_source": "E `editor:flipTie`",
+   "tag": "exact"
+  },
+  {
+   "section": "9. Keyboard equivalents",
+   "file": "DRAG_INTERACTIONS.md",
+   "drag": "Text above/below",
+   "keyboard": "↑/↓ while editing staff text.",
+   "tag_source": "E `voiceRO` `goUpText`/`goDownText`",
+   "tag": "exact"
+  }
+ ],
+ "noteParts": [
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Select",
+   "behaviour": "Click the head (`selectNotehead`, entity `NOTE_HEAD` with its `line` and `notehead`). From the keyboard, ⌥↑/⌥↓ or Page Up/Down walks through the heads of the chord (\"Next chord notehead\").",
+   "tag_source": "E `ScoreDrawer`; `vue-data` `editor:goUpperHead`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Drag",
+   "behaviour": "Vertically to another line or space: re-pitches. Sideways to another slot: moves the whole chord (D1.1–D1.4).",
+   "tag_source": "E `ScoreDrawer` `changePitch`, `moveChord`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Nudge",
+   "behaviour": "↑/↓ diatonic, ⌘↑/⌘↓ octave; half steps exist as actions (`shiftNoteHalfToneUp/Down`) with no default key.",
+   "tag_source": "E §3.3; `list` action names",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Respell",
+   "behaviour": "J switches enharmonic (\"change the selected note to its enharmonic\").",
+   "tag_source": "E `editor:switchEnharmonic`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Shape",
+   "behaviour": "Unpitched staves: 13 drum heads (Normal, X, Slash, CircleX, Slashed, BackSlashed, Diamond, Triangle, InvertedTriangle, Square, Cross, ArrowDown, ArrowUp). Pitched staves: score-wide note-name, solfège or shape-note heads in Layout; no per-note shape tool.",
+   "tag_source": "E cited §3.1 and §1.3; I: no `setNotehead` button in the pitched sidebar sections",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Ghost note",
+   "behaviour": "⇧X adds or removes parentheses round the selected head.",
+   "tag_source": "E `editor:ghostNote` \"Add/remove parentheses around the selected notehead\"",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Dead note",
+   "behaviour": "X (an x head, mainly for tab).",
+   "tag_source": "E §3.1",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Colour",
+   "behaviour": "\"Set note color\" with a #RRGGBB picker; ranges take `setRangeColor`.",
+   "tag_source": "E `editor:setNoteColor`, `setRangeColor`; picker cited §3.4",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Play",
+   "behaviour": "Releasing a click on a head without moving plays it.",
+   "tag_source": "E `ScoreDrawer` `playNote`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Hide",
+   "behaviour": "—",
+   "tag_source": "ND: no per-note hide",
+   "tag": "not documented"
+  },
+  {
+   "section": "1. Notehead",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Reset",
+   "behaviour": "—",
+   "tag_source": "ND: nothing to reset; position is always the pitch",
+   "tag": "not documented"
+  },
+  {
+   "section": "2. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Add / remove",
+   "behaviour": "− flat, = sharp, 0 natural on the selected note; with nothing to change, it applies to the next note entered. ⇧ variants act on the last note added.",
+   "tag_source": "E `editor:flat`, `flatLastNote`, `flatUpcomingNote` short descriptions",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Courtesy",
+   "behaviour": "Pressing the key again on a note that already has that accidental adds a courtesy accidental (\"Add flat or courtesy\").",
+   "tag_source": "E `editor:addFlatOrToggleCourtesy`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Double",
+   "behaviour": "𝄪 / 𝄫 in the accidentals pill.",
+   "tag_source": "E `editor:doubleSharp`, `doubleFlat`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Quarter tones",
+   "behaviour": "⌥− / ⌥= and ⌥⇧ variants, when the part allows quarter tones.",
+   "tag_source": "E §3.3, §3.4",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Accidental",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Select or drag on its own",
+   "behaviour": "—",
+   "tag_source": "ND: not a hit target",
+   "tag": "not documented"
+  },
+  {
+   "section": "3. Dot",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Add",
+   "behaviour": ". one dot, ⌥. two dots. Refused when the result would be shorter than a 64th: \"You can't add a dot to this duration…\".",
+   "tag_source": "E §3.3; `editor:addDot.errorTooSmallDuration`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Dot",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Select or drag",
+   "behaviour": "—",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "4. Stem, flag, ledger lines",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Stem direction",
+   "behaviour": "Follows the voice (voice 1 up, voice 2 down when two voices share a staff). No flip tool.",
+   "tag_source": "I: no stem action among the ~735 actions; the editor has no \"flip\" except ties",
+   "tag": "inferred"
+  },
+  {
+   "section": "4. Stem, flag, ledger lines",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Stem length, flag, ledger lines",
+   "behaviour": "—",
+   "tag_source": "ND: no tool, no hit target",
+   "tag": "not documented"
+  },
+  {
+   "section": "5. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Force",
+   "behaviour": "\"Force beaming\" / \"Force unbeaming\" on the note or range; back to automatic with `setNoteBeamAuto`.",
+   "tag_source": "E `editor:toggleForceBeam`, `toggleForceUnbeam`; `list` `setNoteBeamAuto`, `setRangeBeam`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Pattern",
+   "behaviour": "\"Beaming Pattern\" (custom auto beaming) per time signature.",
+   "tag_source": "E `editor:beamingPolicy`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Rests inside beams",
+   "behaviour": "Toolbar toggle \"Display rests inside beams\".",
+   "tag_source": "E `editor:toolbar.restsInsideBeams`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Beam",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Angle, height, feathering",
+   "behaviour": "—",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "6. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Add",
+   "behaviour": ", ties the selected note to the next; both must have the same pitch.",
+   "tag_source": "E `editor:tie` \"A tie adds the durations of the left and right notes. They must share the same pitch.\"",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Select",
+   "behaviour": "Click the tie (`selectTie`).",
+   "tag_source": "E `voiceRO` `selectTie`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Flip",
+   "behaviour": "\"Flip Tie\" (\"Change the direction of the selected tie\").",
+   "tag_source": "E `editor:flipTie`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Remove",
+   "behaviour": "Delete on the selected tie, or \"Remove Tie\" on the note/chord.",
+   "tag_source": "E `list` `removeSelectedEntity` (TIE branch); `editor:removeTie`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Tie",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Drag, shape",
+   "behaviour": "—",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. Articulations, ornaments, technique marks",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Add / remove",
+   "behaviour": "Toggle tools on the note: staccato, staccatissimo, tenuto, detached legato, accent, marcato, fermata, breath mark, caesura; jazz (doit, fall-off, plop, scoop); trill (with accidental), mordents, turns, tremolos, arpeggio, glissando; bowing and string techniques; tab techniques. In a workflow mode the digits 1–9 apply them.",
+   "tag_source": "E cited §3.1 (full list with keys)",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Articulations, ornaments, technique marks",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "On a range",
+   "behaviour": "Applied to every note at once.",
+   "tag_source": "E `vue-data` \"…apply any marking to all of them at once.\"; `list` `toggleArticulationRange`",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Articulations, ornaments, technique marks",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Placement",
+   "behaviour": "Automatic.",
+   "tag_source": "I: no placement parameter on `addArticulation`",
+   "tag": "inferred"
+  },
+  {
+   "section": "7. Articulations, ornaments, technique marks",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Select or drag",
+   "behaviour": "—",
+   "tag_source": "ND: articulations are not hit targets",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. Articulations, ornaments, technique marks",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Remove all",
+   "behaviour": "`clearMarkings`, \"Remove marking\".",
+   "tag_source": "E `list`, `editor:removeMarking`",
+   "tag": "exact"
+  },
+  {
+   "section": "8. Fingering",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Add",
+   "behaviour": "\"Fingerings\" tool and \"Add fingering: 0…5\" actions.",
+   "tag_source": "E `editor:toggleFingering`, `addFingering0`–`addFingering5`",
+   "tag": "exact"
+  },
+  {
+   "section": "8. Fingering",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Placement, drag",
+   "behaviour": "—",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "9. Grace notes",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Add",
+   "behaviour": "9 [note mode] grace note; \"Acciaccatura\" adds a slashed grace. \"You can manipulate it like other notes.\"",
+   "tag_source": "E `editor:insertGrace`, `insertSlashedGrace`; `vue-data` `slash-grace-instructions`",
+   "tag": "exact"
+  },
+  {
+   "section": "9. Grace notes",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Select",
+   "behaviour": "The cursor and selection carry a `graceIdx`; arrows walk through graces like notes.",
+   "tag_source": "E `ScoreDrawer` (`graceIdx` on every position)",
+   "tag": "exact"
+  },
+  {
+   "section": "9. Grace notes",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Drag",
+   "behaviour": "Pitch drag as a notehead. A main note dropped on a grace slot is coerced to the main slot.",
+   "tag_source": "E `ScoreDrawer` `coerceTarget`",
+   "tag": "exact"
+  },
+  {
+   "section": "9. Grace notes",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Slur to the main note",
+   "behaviour": "\"Slur Grace Note\".",
+   "tag_source": "E `editor:toggleGraceSlurAtNote`",
+   "tag": "exact"
+  },
+  {
+   "section": "10. Notes of a chord",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Add a pitch",
+   "behaviour": "⇧A–⇧G adds a pitch to the previous chord; ⌥2–⌥8 adds a 2nd…octave above, ⌥⇧ below; Chord mode keeps the cursor in place so letters stack. Clicking an empty line in the cursor column adds a head there.",
+   "tag_source": "E §3.2; `ScoreDrawer` `addNoteAtLine`",
+   "tag": "exact"
+  },
+  {
+   "section": "10. Notes of a chord",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Toggle a pitch",
+   "behaviour": "Typing a letter already in the chord removes it (\"Add or remove an \"A\" note\"; `toggleNotePitch` \"Toggle note in chord\").",
+   "tag_source": "E `editor:toggleNoteA`, `toggleNotePitch`",
+   "tag": "exact"
+  },
+  {
+   "section": "10. Notes of a chord",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Remove one head",
+   "behaviour": "Select the head and press Delete (`removeSelectedNoteByLine` / `ByPitch`).",
+   "tag_source": "E `list` action names",
+   "tag": "exact"
+  },
+  {
+   "section": "10. Notes of a chord",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Drag one head",
+   "behaviour": "Only that head moves (D1.1).",
+   "tag_source": "E `ScoreDrawer`",
+   "tag": "exact"
+  },
+  {
+   "section": "11. Rest",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Model",
+   "behaviour": "Measures are always full: inserting a note replaces a rest of the same length; removing a note puts a rest back.",
+   "tag_source": "E `editor:tutorial.durations.p1`",
+   "tag": "exact"
+  },
+  {
+   "section": "11. Rest",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Insert",
+   "behaviour": "8 [note mode] \"Insert Rest\".",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "11. Rest",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Delete",
+   "behaviour": "\"Delete the rest or hide the voice\".",
+   "tag_source": "E `editor:deleteRestOrHideVoice`",
+   "tag": "exact"
+  },
+  {
+   "section": "11. Rest",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Duration of rests walked through",
+   "behaviour": "Rest duration mode: Keep or Change (\"Rests change to match the duration of the last note you inserted.\").",
+   "tag_source": "E `editor:setKeepExistingRestDuration*`",
+   "tag": "exact"
+  },
+  {
+   "section": "11. Rest",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Vertical position",
+   "behaviour": "—",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "12. Tuplet",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Add",
+   "behaviour": "⇧2…⇧9 duplet…nonuplet (and 11, compound 5 and 7). Refused when it does not fit: \"Cannot insert a tuplet of the current duration at this place\", \"Not enough space in this measure\".",
+   "tag_source": "E §3.3, §3.4; `editor:addTuplet` errors",
+   "tag": "exact"
+  },
+  {
+   "section": "12. Tuplet",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "aspect": "Bracket, number, ratio display",
+   "behaviour": "Ratio shown in the menu (\"Triplet (3:2)\"); display options on the score",
+   "tag_source": "E menu string; ND on the score",
+   "tag": "exact"
+  },
+  {
+   "section": "13. Tremolo, arpeggio, 8va",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "part": "Tremolo",
+   "behaviour": "1–4-beam single-note and 2-note tremolos.",
+   "tag_source": "E §3.1",
+   "tag": "exact"
+  },
+  {
+   "section": "13. Tremolo, arpeggio, 8va",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "part": "Arpeggio",
+   "behaviour": "Plain, up, down.",
+   "tag_source": "E `editor:toggleArpeggio*`",
+   "tag": "exact"
+  },
+  {
+   "section": "13. Tremolo, arpeggio, 8va",
+   "file": "NOTE_ANATOMY_EDITING.md",
+   "part": "8va/8vb/15ma/15mb",
+   "behaviour": "⌘⇧8 / ⌘⇧9 on the note or range; selected line drags per D4.3.",
+   "tag_source": "E §3.1; DRAG D4.3",
+   "tag": "exact"
+  }
+ ],
+ "objects": [
+  {
+   "section": "0. Rules for every object",
+   "file": "EDITING_BY_OBJECT.md",
+   "id": "O0.1",
+   "rule": "Every object is attached to a musical position: a note (slur, tie, articulation, lyric), a time position on a staff (dynamic, hairpin, text, chord symbol), or a measure (clef, key, time, barline, rehearsal, breaks).",
+   "tag_source": "E `list` action parameters (`noteIdx`, `timePos`/`dpq`, `measureUuid`)",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules for every object",
+   "file": "EDITING_BY_OBJECT.md",
+   "id": "O0.2",
+   "rule": "No object has a stored offset; nothing can be nudged, reset or locked.",
+   "tag_source": "I: no offset parameter on any action (`list`)",
+   "tag": "inferred"
+  },
+  {
+   "section": "0. Rules for every object",
+   "file": "EDITING_BY_OBJECT.md",
+   "id": "O0.3",
+   "rule": "Most object tools are toggles on the cursor position: the same tool adds or removes (\"add/remove … at the selected position\").",
+   "tag_source": "E `editor:*.shortDescription`",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules for every object",
+   "file": "EDITING_BY_OBJECT.md",
+   "id": "O0.4",
+   "rule": "A popover for an object is placed by `requestPosition` (the engine returns the object's box) and re-placed after every redraw.",
+   "tag_source": "E `ScoreSelectedTools` (`requestPosition`, `lastDrawTs`)",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules for every object",
+   "file": "EDITING_BY_OBJECT.md",
+   "id": "O0.5",
+   "rule": "On a small phone screen, popovers become bottom sheets with a backdrop.",
+   "tag_source": "E `ScoreSelectedTools` `ScoreSelectedGeneric` (`displayMobileEditor`, `isSmallScreen`, `setHasBackdrop`)",
+   "tag": "exact"
+  },
+  {
+   "section": "0. Rules for every object",
+   "file": "EDITING_BY_OBJECT.md",
+   "id": "O0.6",
+   "rule": "Delete on any selected object routes to one action, `removeSelectedEntity`, which knows the object type.",
+   "tag_source": "E `list` `remove` → `removeSelectedEntity`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and rhythm",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Note",
+   "create": "Letters A–G, click on the staff, touch piano, MIDI (§NOTE_INPUT)",
+   "select": "Click the head; arrows",
+   "move": "D1.1–D1.4",
+   "shows_when_selected": "Head in voice colour",
+   "edit": "Keys (pitch, accidentals, duration)",
+   "delete": "Delete → rest",
+   "tag_source": "E `ScoreDrawer`; §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and rhythm",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Chord",
+   "create": "⇧+letter, ⌥+digit, Chord mode",
+   "select": "Click a head; ⌥↑/↓ walks heads",
+   "move": "Whole chord sideways (D1.3)",
+   "shows_when_selected": "—",
+   "edit": "Toggle a pitch by its letter",
+   "delete": "Delete per head or whole chord",
+   "tag_source": "E §3.2",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and rhythm",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Rest",
+   "create": "Measures are always full; 8 inserts a rest",
+   "select": "Click; arrows",
+   "move": "—",
+   "shows_when_selected": "—",
+   "edit": "Duration keys 1–7",
+   "delete": "\"Delete the rest or hide the voice\"",
+   "tag_source": "E `editor:tutorial.durations`, `deleteRestOrHideVoice`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and rhythm",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Tuplet",
+   "create": "⇧2–⇧9",
+   "select": "Its notes",
+   "move": "—",
+   "shows_when_selected": "—",
+   "edit": "`replaceTuplet`",
+   "delete": "\"Remove a tuplet\"",
+   "tag_source": "E `list`, `editor:removeTuplet`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and rhythm",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Grace note",
+   "create": "9; Acciaccatura",
+   "select": "Click; arrows",
+   "move": "As a note",
+   "shows_when_selected": "—",
+   "edit": "—",
+   "delete": "Delete",
+   "tag_source": "E §3.1",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and rhythm",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Tie",
+   "create": ",",
+   "select": "Click the tie",
+   "move": "—",
+   "shows_when_selected": "Selected tie",
+   "edit": "\"Flip Tie\"",
+   "delete": "Delete; \"Remove Tie\"",
+   "tag_source": "E `selectTie`, `flipTie`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and rhythm",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Slur",
+   "create": "S on a note, or over a range (`addSlurAtRange`)",
+   "select": "Click",
+   "move": "Drag an end (D4.1)",
+   "shows_when_selected": "Two anchors",
+   "edit": "\"Upward/Downward/Automatic Slur Direction\"",
+   "delete": "Delete; \"Remove Slur\"",
+   "tag_source": "E `editor:setSlurPlacement*`; `ScoreDrawer`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and rhythm",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Articulation, ornament, fermata",
+   "create": "Toggle tool or digit in its mode",
+   "select": "— (not a hit target)",
+   "move": "—",
+   "shows_when_selected": "—",
+   "edit": "Toggle again",
+   "delete": "Toggle off; `clearMarkings`",
+   "tag_source": "E §3.1; ND as a target",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and rhythm",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Fingering",
+   "create": "\"Fingerings\" / 0–5",
+   "select": "—",
+   "move": "—",
+   "shows_when_selected": "—",
+   "edit": "—",
+   "delete": "\"Remove fingering\"",
+   "tag_source": "E `editor:removeFingering`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Notes and rhythm",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Tremolo, arpeggio, glissando, slide, hammer-on",
+   "create": "Tool on the note (to the next note for gliss./slide/hammer)",
+   "select": "—",
+   "move": "—",
+   "shows_when_selected": "—",
+   "edit": "—",
+   "delete": "Toggle off",
+   "tag_source": "E §3.1; `list` `addGlissandoToNextNote`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Lines",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Hairpin (crescendo/diminuendo)",
+   "create": "⇧, / ⇧. at the note or over a range",
+   "select": "Click",
+   "move": "End anchors re-time; body flips above/below (D4.2)",
+   "shows_when_selected": "Two anchors",
+   "edit": "—",
+   "delete": "Delete",
+   "tag_source": "E `toggleCrescendoBelow`; `ScoreDrawer` wedge modes",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Lines",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "8va / 8vb / 15ma / 15mb",
+   "create": "⌘⇧8 / ⌘⇧9 / tools",
+   "select": "Click",
+   "move": "As hairpin (D4.3)",
+   "shows_when_selected": "Two anchors",
+   "edit": "—",
+   "delete": "Delete (the notes are re-transposed back: `transpose: true`)",
+   "tag_source": "E `list` `RemoveOctaveShiftAtTimePos {transpose:true}`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Lines",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Piano pedal",
+   "create": "P",
+   "select": "Click",
+   "move": "As hairpin (D4.4)",
+   "shows_when_selected": "Two anchors",
+   "edit": "—",
+   "delete": "Delete",
+   "tag_source": "E `togglePedal`; `ScoreDrawer`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Lines",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Palm mute / let ring",
+   "create": "Tools (above/below variants)",
+   "select": "Click",
+   "move": "As hairpin (D4.5)",
+   "shows_when_selected": "Two anchors",
+   "edit": "—",
+   "delete": "Delete",
+   "tag_source": "E `editor:toggleBelowPalmMute` etc.",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Lines",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Accelerando / ritardando",
+   "create": "Tools",
+   "select": "Click",
+   "move": "Ends only (D4.6)",
+   "shows_when_selected": "Two anchors",
+   "edit": "—",
+   "delete": "Delete",
+   "tag_source": "E `toggleAccelerando`, `toggleRitardando`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Lines",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "A tempo",
+   "create": "Tool",
+   "select": "Click (`TEMPO_MARKER`)",
+   "move": "—",
+   "shows_when_selected": "—",
+   "edit": "—",
+   "delete": "Delete",
+   "tag_source": "E `toggleATempo`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Lines",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Endings (1st–4th)",
+   "create": "\"Toggle 1st Ending\"… on the measure",
+   "select": "—",
+   "move": "—",
+   "shows_when_selected": "—",
+   "edit": "—",
+   "delete": "Toggle off",
+   "tag_source": "E §3.1",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Point marks",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Dynamic",
+   "create": "Digit in Dynamics mode (⌘5) or the tool",
+   "select": "Click; click again to arm the drag",
+   "move": "To another note column and above/below (D5.1)",
+   "edit": "—",
+   "delete": "Delete",
+   "tag_source": "E `ScoreDrawer`; §3.1",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Point marks",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Mute (con sord./senza)",
+   "create": "Tool",
+   "select": "Click",
+   "move": "As dynamic (D5.2)",
+   "edit": "—",
+   "delete": "Delete",
+   "tag_source": "E `selectMute`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Point marks",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Pizz. / arco",
+   "create": "Tool",
+   "select": "Click",
+   "move": "As dynamic (D5.3)",
+   "edit": "—",
+   "delete": "Delete",
+   "tag_source": "E `selectPizzicato`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Point marks",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Swing mark",
+   "create": "\"Swing Eighths\" / \"Swing Sixteenths\"",
+   "select": "Click (`SWING`)",
+   "move": "—",
+   "edit": "—",
+   "delete": "\"Remove selected swing\"",
+   "tag_source": "E `editor:removeSwingAtSelected`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Text objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Staff text (\"Annotation\")",
+   "create": "⌘E at the cursor",
+   "select": "Click",
+   "move": "↑/↓ above/below while editing; ←/→ to the previous/next position",
+   "shows_when_selected": "In-place text field in the score's font",
+   "delete": "Empty the field",
+   "tag_source": "E `ScoreTextTools` `ScoreTextWord`; `editor:word`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Text objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Lyric",
+   "create": "⌘L",
+   "select": "Click",
+   "move": "—",
+   "shows_when_selected": "In-place field; ↑/↓ change verse (up to 6)",
+   "delete": "Empty the field",
+   "tag_source": "E `ScoreTextLyrics`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Text objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Chord symbol",
+   "create": "⌘K",
+   "select": "Click",
+   "move": "—",
+   "shows_when_selected": "Text field with live chord preview, or the step-by-step chord builder",
+   "delete": "Empty + Enter shows \"Remove\"; ⌘⌫",
+   "tag_source": "E `ScoreSelectedTools` `JazzChordsTextDropdownContent`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Text objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Chord diagram (fretboard)",
+   "create": "From the chord symbol on tab staves",
+   "select": "Click (`JAZZ_FRAME`)",
+   "move": "—",
+   "shows_when_selected": "Fretboard editor: click a fret to set or clear it",
+   "delete": "—",
+   "tag_source": "E `ScoreSelectedTools` `FrameDropdownContent` (`clickOnFret`)",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Text objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Roman numeral",
+   "create": "⌘⇧K",
+   "select": "Click",
+   "move": "—",
+   "shows_when_selected": "Text field or builder (Degree, Quality, Inversion, \"Of degree\")",
+   "delete": "Empty; \"Delete Chord\"",
+   "tag_source": "E `editor:romanNumerals`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Text objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Figured bass",
+   "create": "⌘B",
+   "select": "Click",
+   "move": "—",
+   "shows_when_selected": "In-place field; ↑/↓ change level",
+   "delete": "Empty",
+   "tag_source": "E `ScoreTextFiguredBass`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Text objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Tempo mark",
+   "create": "Tempo tool",
+   "select": "Click",
+   "move": "—",
+   "shows_when_selected": "\"Tempo Editor\" popover: bpm, beat unit, word",
+   "delete": "`removeTempo`",
+   "tag_source": "E `ScoreSelectedTools` `ScoreSelectedMetronome`; §3.4",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Text objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Rehearsal mark",
+   "create": "Letter, measure-number or custom tool",
+   "select": "Click",
+   "move": "—",
+   "shows_when_selected": "Rehearsal popover",
+   "delete": "Delete",
+   "tag_source": "E `ScoreSelectedRehearsal`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Text objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Repeat-x-times text",
+   "create": "\"Repeat X times\"",
+   "select": "Click",
+   "move": "—",
+   "shows_when_selected": "Popover with a number field (\"Times to repeat\")",
+   "delete": "Delete",
+   "tag_source": "E `ScoreSelectedRepeatXTimes`, `editor:addRepeatXTimes.placeholder`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Text objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Title and other credits",
+   "create": "Credits dialog",
+   "select": "Click the credit",
+   "move": "—",
+   "shows_when_selected": "Opens the credits dialog",
+   "delete": "Clear in the dialog",
+   "tag_source": "E `ScoreEditor` `loadDocumentSettings(\"credits\")`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Clef",
+   "create": "Clef panel at the cursor",
+   "select": "Click",
+   "shows_when_selected": "Clef popover (G, C1–C5, F3–F5 and octave variants)",
+   "delete": "Delete (`removeClefAtSelected`)",
+   "tag_source": "E `ScoreSelectedClef`; §3.4",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Key signature",
+   "create": "Key panel",
+   "select": "Click",
+   "shows_when_selected": "Key popover (♯1–7, ♭1–7, C/Am; this part or all)",
+   "delete": "Delete (`removeKeyAtSelected`)",
+   "tag_source": "E `ScoreSelectedKeySig`; §3.4",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Time signature",
+   "create": "T, or the panel",
+   "select": "Click",
+   "shows_when_selected": "Time popover (presets and custom) — desktop and tablet only",
+   "delete": "Delete (`removeTimeSignatureAtSelected`)",
+   "tag_source": "E `ScoreSelectedTimeSig` (hidden when `displayMobileNativeEditor`)",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Barlines, repeats",
+   "create": "[ and ], tools",
+   "select": "—",
+   "shows_when_selected": "—",
+   "delete": "Toggle off",
+   "tag_source": "E §3.1",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Segno, coda, D.C., D.S., Fine, To Coda",
+   "create": "Tools",
+   "select": "—",
+   "shows_when_selected": "—",
+   "delete": "Toggle off",
+   "tag_source": "E §3.1",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Multimeasure rest",
+   "create": "\"Add multimeasure rest\"",
+   "select": "Click",
+   "shows_when_selected": "Popover: number of measures (\"Multimeasure rest editing\")",
+   "delete": "\"Remove multi-measure rest\"",
+   "tag_source": "E `ScoreSelectedMmr`, `editor:multiMeasureRest`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Measure repeat (1/2 bars)",
+   "create": "Tools",
+   "select": "Click",
+   "shows_when_selected": "—",
+   "delete": "Delete",
+   "tag_source": "E `selectMeasureRepeat`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Slash / rhythmic notation",
+   "create": "Tools on measures",
+   "select": "—",
+   "shows_when_selected": "—",
+   "delete": "Toggle off",
+   "tag_source": "E §3.1",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "System break",
+   "create": "⌘↩",
+   "select": "Click the break marker",
+   "shows_when_selected": "—",
+   "delete": "Delete (`removeSystemBreak`)",
+   "tag_source": "E `selectSystemBreak`, `editor:toggleSystemBreak`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Page break",
+   "create": "Tool",
+   "select": "Click the marker",
+   "shows_when_selected": "—",
+   "delete": "Delete",
+   "tag_source": "E `selectPageBreak`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Measure-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Measure",
+   "create": "⌥↩ after, tool before, ⇧⌘↩ at end, + button after the last measure",
+   "select": "Range",
+   "shows_when_selected": "—",
+   "delete": "⌘⌫; − button on the last measure",
+   "tag_source": "E §3.3; `MeasureControls`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. System-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Instrument name",
+   "select": "Click (desktop)",
+   "shows_when_selected": "—",
+   "edit": "Opens instrument settings",
+   "tag_source": "E `ScoreEditor` `\"part-name\"`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. System-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Instrument bracket",
+   "select": "Click",
+   "shows_when_selected": "Popover: \"Add bracket\", \"Nest bracket\", \"Remove\"; anchors at both ends with the custom-layout feature (D7.5). Limits: \"No room for another bracket\", \"Nesting requires a bracket spanning three or more parts\", \"Brackets can be nested only one level deep\".",
+   "edit": "Drag ends",
+   "tag_source": "E `ScoreSelectedPartBracket`; `editor:brackets.*`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. System-level objects",
+   "file": "EDITING_BY_OBJECT.md",
+   "object": "Staff / system spacing",
+   "select": "—",
+   "shows_when_selected": "—",
+   "edit": "Layout panel numbers only",
+   "tag_source": "E §1.3",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Gaps compared with Sibelius",
+   "file": "EDITING_BY_OBJECT.md",
+   "missing_in_flat": "Free offsets and nudging of any object; Reset Position / Reset Design",
+   "tag_source": "I: no offset actions (O0.2)",
+   "tag": "inferred"
+  },
+  {
+   "section": "7. Gaps compared with Sibelius",
+   "file": "EDITING_BY_OBJECT.md",
+   "missing_in_flat": "Slur and tie shape handles",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. Gaps compared with Sibelius",
+   "file": "EDITING_BY_OBJECT.md",
+   "missing_in_flat": "Stem direction, stem length, beam angle",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. Gaps compared with Sibelius",
+   "file": "EDITING_BY_OBJECT.md",
+   "missing_in_flat": "Dragging text, chord symbols, lyrics, titles",
+   "tag_source": "E: their modes have click and hover only (`ScoreDrawer`)",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Gaps compared with Sibelius",
+   "file": "EDITING_BY_OBJECT.md",
+   "missing_in_flat": "Staff and system drags; Make Into System; Lock Format",
+   "tag_source": "ND; layout is numeric (§LAYOUT_ON_SCORE)",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. Gaps compared with Sibelius",
+   "file": "EDITING_BY_OBJECT.md",
+   "missing_in_flat": "Hiding single objects",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. Gaps compared with Sibelius",
+   "file": "EDITING_BY_OBJECT.md",
+   "missing_in_flat": "Copy of a multiple selection",
+   "tag_source": "ND: only delete handles a lasso set",
+   "tag": "not documented"
+  }
+ ],
+ "text": [
+  {
+   "section": "1. Text kinds and how each starts",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind_ui_label": "Lyrics (\"Lyrics\", placeholder \"Type lyrics\")",
+   "start": "⌘L, or click an existing syllable",
+   "attached_to": "A note, in a verse (level 0–5)",
+   "field": "In-place field on the score",
+   "tag_source": "E `editor:lyrics`, `toggleLyricMode`; `ScoreTextLyrics`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Text kinds and how each starts",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind_ui_label": "Chord (\"Chord\"; actions \"Add chord symbol\")",
+   "start": "⌘K, or click an existing chord symbol",
+   "attached_to": "A time position on the part (staff 0)",
+   "field": "Floating panel below the position: text field + preview, or the builder",
+   "tag_source": "E `editor:toggleChordMode`, `addHarmony`; `ScoreSelectedJazzChordsText`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Text kinds and how each starts",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind_ui_label": "Roman Numerals",
+   "start": "⌘⇧K",
+   "attached_to": "A time position",
+   "field": "Text field or builder",
+   "tag_source": "E `editor:toggleClassicChordMode`; `ScoreSelectedRomanNumeral*`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Text kinds and how each starts",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind_ui_label": "Figured bass",
+   "start": "⌘B",
+   "attached_to": "A time position, in a level",
+   "field": "In-place field",
+   "tag_source": "E `editor:toggleFiguredBassMode`; `ScoreTextFiguredBass`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Text kinds and how each starts",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind_ui_label": "Annotation (staff text; placeholder \"Type annotations\"; actions \"Add staff text\")",
+   "start": "⌘E",
+   "attached_to": "A time position on a staff, above or below",
+   "field": "In-place field",
+   "tag_source": "E `editor:word`, `addWord`; `ScoreTextWord`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Text kinds and how each starts",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind_ui_label": "Rehearsal",
+   "start": "Letter, measure-number or custom tool",
+   "attached_to": "A measure",
+   "field": "Popover",
+   "tag_source": "E §3.1; `ScoreSelectedRehearsal`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Text kinds and how each starts",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind_ui_label": "Tempo text",
+   "start": "Tempo tool",
+   "attached_to": "A time position",
+   "field": "\"Tempo Editor\" popover (word list Grave…Prestissimo, \"No text\")",
+   "tag_source": "E `editor:tempoWords`, `tempo.edition`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Text kinds and how each starts",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind_ui_label": "Repeat X times",
+   "start": "Tool",
+   "attached_to": "A barline",
+   "field": "Popover, placeholder \"Times to repeat\"",
+   "tag_source": "E `editor:addRepeatXTimes`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Text kinds and how each starts",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind_ui_label": "Credits (title, subtitle, composer, lyricist, arranger, rights)",
+   "start": "\"Edit Score Credits (Title, Composer...)\", or click a credit on the page",
+   "attached_to": "The score",
+   "field": "Dialog",
+   "tag_source": "E `editor:toolbar.document-settings`; `ScoreEditor`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Text kinds and how each starts",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "kind_ui_label": "Free text anywhere on the page (text frames, footers)",
+   "start": "—",
+   "attached_to": "—",
+   "field": "—",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.1",
+   "behaviour": "The field sits on the score at the item's position (`requestPosition`) and takes the score's font, size, weight and style for that text type, so typing looks like the result. It is re-placed after every redraw.",
+   "tag_source": "E `ScoreTextInput` (`fontOptions.fontSize`, `fontFamily`, `bold`, `italic`; watches `lastDrawTs`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.2",
+   "behaviour": "Commit on leave. Moving to another position, pressing Enter, or closing the field writes the text. An empty field removes the item. Unchanged text writes nothing.",
+   "tag_source": "E `ScoreTextLyrics`/`ScoreTextWord` (`trim().length === 0` → remove; change check before `addLyric`/`addWord`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.3",
+   "behaviour": "Esc closes the field and deselects.",
+   "tag_source": "E `ScoreTextInput` (`Escape` → `unselect`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.4",
+   "behaviour": "⌘Z / ⌘Y are swallowed inside the field (no score undo while typing).",
+   "tag_source": "E `ScoreTextInput` (`ctrlKey||metaKey` with `z`/`y` → `preventDefault`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.5",
+   "behaviour": "Enter commits and goes to the next position.",
+   "tag_source": "E `actionEnter` → `goRightText`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.6",
+   "behaviour": "← at the start / → at the end of the text go to the previous/next position; inside the text they move the caret.",
+   "tag_source": "E `ScoreTextInput` (`selectionStart === 0`, `selectionEnd === length`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.7",
+   "behaviour": "Backspace at the start goes to the previous position.",
+   "tag_source": "E `actionBackspace` → `goLeftText`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.8",
+   "behaviour": "↑/↓: lyrics change verse (0–5); annotations move above/below the staff; figured bass changes level (0–5).",
+   "tag_source": "E `voiceRO` `goUpText`/`goDownText` (`Math.max(0, level-1)`, `Math.min(5, level+1)`, `placement ABOVE/BELOW`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.9",
+   "behaviour": "IME composition is respected: no shortcut fires while composing.",
+   "tag_source": "E `ScoreTextInput` (`compositionstart`/`end` flag, `isComposing` check)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.10",
+   "behaviour": "Next position. \"Next\" is the next time position on that staff that has either a note onset in any voice or an existing item of the same kind; at the end of a measure it continues into the next measure.",
+   "tag_source": "E `voiceRO` position search over `getEntities` plus every voice's note starts",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The in-place text field (lyrics, annotation, figured bass)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "T2.11",
+   "behaviour": "On the mobile editor, empty lyric and annotation slots are drawn so they can be tapped.",
+   "tag_source": "E `getSelectedEntityContext`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Lyrics",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "L1",
+   "key": "Space",
+   "result": "Commit the syllable without a hyphen and go to the next note. ⇧Space or ⌥Space types a real space inside the syllable.",
+   "tag_source": "E `ScoreTextInput` (`\" \"` → `actionSpace` unless `shiftKey || altKey`); `ScoreTextLyrics` (`newHyphen:false`)",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Lyrics",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "L2",
+   "key": "- (hyphen)",
+   "result": "Commit with a hyphen to the next syllable and go to the next note. The hyphen itself is not kept in the text.",
+   "tag_source": "E `actionMinus` (`newHyphen:true`; last char sliced off)",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Lyrics",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "L3",
+   "key": "_ (underscore)",
+   "result": "Commit with a melisma (extender line) and go on. An empty syllable with a melisma is kept (shown as \"_\").",
+   "tag_source": "E `actionUnderscore` (`newMelisma:true`); `hasRightMelisma` → `\"_\"`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Lyrics",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "L4",
+   "key": "Enter, ←/→, Backspace, ↑/↓, Esc",
+   "result": "As §2.",
+   "tag_source": "E",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Lyrics",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "L5",
+   "key": "Verse count",
+   "result": "6 (levels 0–5).",
+   "tag_source": "E `Math.min(5, …)`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Lyrics",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "L6",
+   "key": "Editing an existing syllable",
+   "result": "Its hyphen and melisma are kept when only the text changes.",
+   "tag_source": "E (`hasRightHyphen`/`hasRightMelisma` reused when not given)",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Lyrics",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "L7",
+   "key": "Lyric font",
+   "result": "Layout > Text styles > \"Lyrics\".",
+   "tag_source": "E cited §1.3",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Staff text (annotation)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "A1",
+   "behaviour": "Typed at the cursor position; ↑/↓ toggles above/below; Enter/→ next position; ←/Backspace previous.",
+   "tag_source": "E `ScoreTextWord`, `voiceRO`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Staff text (annotation)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "A2",
+   "behaviour": "Changing only the placement (text unchanged) still writes.",
+   "tag_source": "E `ScoreTextWord` change check includes `placement`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Staff text (annotation)",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "A3",
+   "behaviour": "Styles, expression vs technique kinds, bold/italic per item",
+   "tag_source": "ND: one \"Annotations\" text style for the score (§1.3)",
+   "tag": "not documented"
+  },
+  {
+   "section": "6. Roman numerals",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "R1",
+   "behaviour": "Grammar: optional `#`/`b`/`s`/`f` (before or after), numeral `i`…`vii` or `N` (Neapolitan, forced major II); case sets major/minor; quality `maj`/`Maj`/`M`/`^`, `-`/`min`/`m`, minor+major, `o`/`dim`/`d`, `+`/`aug`/`a`, `1/2dim`/`1/2o`/`1/2`/`ø`; inversion figures `7`/`5` root, `65`/`6` first, `43`/`64` second, `42`/`2` third (`7`, `65`, `43`, `42`, `2` also make it a seventh chord); `/` + numeral for a secondary (\"Of degree\"), its case setting the mode.",
+   "tag_source": "E parser `Mm`, `Im`, `vm`, `em` (`Yc`), `gm`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Roman numerals",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "R2",
+   "behaviour": "Builder steps: Degree, Quality (Triads/Sevenths; Maj, Min, Aug, °, 7, Maj7, Aug7, mM7, min7, °7, ø7), Inversion (Root, First, Second, Third; a triad has no third inversion), \"Of degree\" (\"Add /\", \"Remove of degree\").",
+   "tag_source": "E `editor:romanNumerals`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Roman numerals",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "R3",
+   "behaviour": "Keys in the builder: `/` adds the \"Of degree\" step (from the Degree or Inversion step); ⌘←/⌘→ (\"Press `Ctrl + ←`\") previous/next position; ⌘Backspace on an empty step deletes the numeral or the secondary.",
+   "tag_source": "E `trySlash`, `tryDelete`; `editor:romanNumerals.shortcut`",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Figured bass",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "F1",
+   "behaviour": "Typed as text and parsed by the bundled figured-bass library (prefix/suffix figures); shown back from the stored figures.",
+   "tag_source": "E `ScoreTextFiguredBass` (`resolveString`, `resolveChord`, `figurePrefix`, `figureSuffix`)",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Figured bass",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "id": "F2",
+   "behaviour": "↑/↓ change the level (0–5); Enter/→ next; ←/Backspace previous; empty removes.",
+   "tag_source": "E §2",
+   "tag": "exact"
+  },
+  {
+   "section": "8. Placing and moving text: summary",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "question": "Can text be dragged?",
+   "answer": "No; no text kind has a drag mode.",
+   "tag_source": "E `ScoreDrawer` (click/hover only)",
+   "tag": "exact"
+  },
+  {
+   "section": "8. Placing and moving text: summary",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "question": "How is it moved in time?",
+   "answer": "Delete it and type it at another position; or step the field with ←/→ before typing.",
+   "tag_source": "I: from the above",
+   "tag": "inferred"
+  },
+  {
+   "section": "8. Placing and moving text: summary",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "question": "How is it moved vertically?",
+   "answer": "Annotations: above/below only. Lyrics/figured bass: verse/level. Chord symbols: fixed above the staff.",
+   "tag_source": "E §2 T2.8",
+   "tag": "exact"
+  },
+  {
+   "section": "8. Placing and moving text: summary",
+   "file": "TEXT_AND_CHORD_SYMBOLS.md",
+   "question": "Text font and size",
+   "answer": "Per text type for the whole score (Lyrics, Title, Subtitle, Composer, Lyricist, Arranger, Chords, Rehearsals, Annotations, Part names, Measure numbers, Page numbers, Tempo marks…), bold, italic, size in pt or staff spaces.",
+   "tag_source": "E cited §1.3",
+   "tag": "exact"
+  }
+ ],
+ "chordSymbols": {
+  "5. Chord symbols / 5.1 Two input methods": [
+   {
+    "section": "5. Chord symbols / 5.1 Two input methods",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "C1",
+    "behaviour": "⌘K opens the chord panel at the cursor's time position (or the clicked chord's). It shows either a text field or a step-by-step builder; a round button (\"Expand\"/\"Reduce\") switches between them and the choice is remembered (`useJazzChordsTextInput`).",
+    "tag_source": "E `ScoreSelectedTools` (`toggleJazzChordsInputType`, `useJazzChordsTextInput`)",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.1 Two input methods",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "C2",
+    "behaviour": "The text field opens with the existing chord as its text (or placeholder \"C7\" when empty) and shows a live preview of the parsed chord above it as you type.",
+    "tag_source": "E `JazzChordsTextDropdownContent` (`textPlaceholder: \"C7\"`, `ChordPreview`)",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.1 Two input methods",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "C3",
+    "behaviour": "The panel's button reads Add, Update or Remove (red) depending on whether a chord exists and the field is empty.",
+    "tag_source": "E `actionText` (`flat:add`/`flat:update`/`flat:remove`), `actionTheme: \"fill-red\"`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.1 Two input methods",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "C4",
+    "behaviour": "On a phone the panel docks at the bottom (`rootWide` on small screens).",
+    "tag_source": "E `ScoreSelectedJazzChordsText`",
+    "tag": "exact"
+   }
+  ],
+  "5. Chord symbols / 5.2 Keys in the text field": [
+   {
+    "section": "5. Chord symbols / 5.2 Keys in the text field",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "key": "Enter",
+    "result": "Add/update the chord (only if it differs) and go to the next position; on an empty field with an existing chord, remove it; on an empty field with none, just go to the next position.",
+    "tag_source": "E `doButtonAction`, `addChord` (`isChordDifferent` → `addHarmony`; then `goRight`)",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.2 Keys in the text field",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "key": "Esc",
+    "result": "Close without writing.",
+    "tag_source": "E `onKeydown` `esc` → `close`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.2 Keys in the text field",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "key": "← at start / → at end",
+    "result": "Previous/next position.",
+    "tag_source": "E `isOnLeftBoundary`, `isOnRightBoundary`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.2 Keys in the text field",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "key": "⌘← / ⌘→",
+    "result": "Previous/next position from anywhere in the text.",
+    "tag_source": "E `onKeyDown` (`ctrlKey||metaKey`)",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.2 Keys in the text field",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "key": "Backspace at start, ⌘Backspace",
+    "result": "Remove the chord and go to the previous position.",
+    "tag_source": "E `removeChord` → `removeHarmony`, `goLeft`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.2 Keys in the text field",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "key": "↑/↓",
+    "result": "Nothing.",
+    "tag_source": "E `goUp(){}`, `goDown(){}`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.2 Keys in the text field",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "key": "Space",
+    "result": "Types a space (no advance in the text field).",
+    "tag_source": "I: Space is not handled, and `keypress` is stopped from reaching the score",
+    "tag": "inferred"
+   }
+  ],
+  "5. Chord symbols / 5.3 Input grammar (text field)": [
+   {
+    "section": "5. Chord symbols / 5.3 Input grammar (text field)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "stage": "1. Root",
+    "accepted": "`A`–`G`, either case. Missing → C.",
+    "notes": "",
+    "tag_source": "E parser `mu`/`cu`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.3 Input grammar (text field)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "stage": "2. Root accidental",
+    "accepted": "`##`, `bb`, `#`, `b`",
+    "notes": "Spaces allowed before it.",
+    "tag_source": "E `pu`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.3 Input grammar (text field)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "stage": "3. Quality",
+    "accepted": "major-7 family: `maj`, `Maj`, `M`, `^`, then `7` `9` `11` `13`; a bare `maj`/`M`/`^` means maj7. minor: `-`, `min`, `m`, then `2`, `5`, `6/9`, `69`, `6`, `7`, `9`, `11`, `13` (bare = minor triad). minor-major: minor token + major token (`mM`, `-^`, `minmaj`…) then `7`–`13` (bare = mM7). diminished: `o`, `dim`, `d`, then `7`–`13` (bare = dim triad). augmented: `+`, `aug`, then `7`–`13` (bare = aug triad). half-diminished: `1/2dim`, `1/2o`, `1/2`, `ø`, then `7`–`13` (bare = ø7). augmented-major: aug token + major token (bare = +M7). plain numbers: `2`, `5` (power chord), `6/9`, `69`, `7/6`, `76`, `67`, `6`, `7`, `9`, `11`, `13`; nothing = major triad.",
+    "notes": "Case matters: `m` minor, `M` major-7.",
+    "tag_source": "E candidate lists `At`, `Lr`, `jl`, `Hr`, `Zl` and their number tables",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.3 Input grammar (text field)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "stage": "4. Degree changes",
+    "accepted": "Split into tokens at `add`, `no`, `#`, `b`, `-`, `+`, `sus`, `omit`, `,`. Each token: a degree among `2 3 4 5 6 7 9 11 13`; `#`/`+` raise, `b`/`-` lower, `=` natural; `no`/`omit` removes the degree; `sus`, `sus2`, `sus4`, `sus24` suspend (drops the 3rd, adds 2 and/or 4; bare `sus` = sus4). Lower-cased first.",
+    "notes": "Stops at `alt`, `Alt` or `/`.",
+    "tag_source": "E `Ra`, `ga`, `_a`, `Jt`, `Da`, `Pr`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.3 Input grammar (text field)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "stage": "5. Bass",
+    "accepted": "`/` then a letter and `##`/`bb`/`#`/`b`.",
+    "notes": "Slash chord.",
+    "tag_source": "E `wl`, `bl`, `kl`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.3 Input grammar (text field)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "stage": "6. Altered",
+    "accepted": "`alt` or `Alt` anywhere → an altered (\"alt.\") chord.",
+    "notes": "",
+    "tag_source": "E `Al`, `Tl`",
+    "tag": "exact"
+   }
+  ],
+  "5. Chord symbols / 5.4 How the typed chord is shown back": [
+   {
+    "section": "5. Chord symbols / 5.4 How the typed chord is shown back",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "D1",
+    "behaviour": "The field is refilled from the stored chord in a canonical spelling: root + accidental (`#`, `b`, `##`, `bb`) + quality text + degree text (sus first, then each change as `b9`, `#11`, `no5`, natural degrees joined with `,`) + `/bass` + ` alt.`.",
+    "tag_source": "E `yu`, `zr`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.4 How the typed chord is shown back",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "D2",
+    "behaviour": "How chords are drawn on the score (symbols vs text for minor, major, diminished; \"Use symbols for jazz chords\") is a score-wide Layout setting.",
+    "tag_source": "E cited §1.3 \"Chord style\"",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.4 How the typed chord is shown back",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "D3",
+    "behaviour": "Chords follow concert or written pitch with the \"Toggle Concert Pitch\" view.",
+    "tag_source": "E `voiceRO` (`isConcertPitch ? getConcertHarmonies : getJazzHarmonies`)",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.4 How the typed chord is shown back",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "D4",
+    "behaviour": "On a part with tab, adding a chord also generates a fretboard diagram for it (a stored frame for that chord, else a suggestion).",
+    "tag_source": "E `addChord` (`hasTabFrameEnabled` → `getFrameWithHarmony` ?? `getMainFrameSuggestion`)",
+    "tag": "exact"
+   }
+  ],
+  "5. Chord symbols / 5.5 The chord builder (touch-first, also on desktop)": [
+   {
+    "section": "5. Chord symbols / 5.5 The chord builder (touch-first, also on desktop)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "B1",
+    "behaviour": "Four steps shown as tabs: Degree (root), Quality, Degree Modifications (\"Degree Mod.\"), Inversion (the bass note).",
+    "tag_source": "E `editor:jazzChords.step`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.5 The chord builder (touch-first, also on desktop)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "B2",
+    "behaviour": "Quality is chosen by size tabs 5, 6, 7, 9, 11, 13, then a quality: 5, Maj, min, Aug, °, 2, m2, 6, 6/9, 7/6, m6, m6/9, 7, M7, +M7, +7, mM7, m7, °7, ø7, 9, M9, +9, +M9, mM9, m9, °9, ø9, 11 … ø13.",
+    "tag_source": "E `editor:jazzChords.size`, `jazzChords.quality`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.5 The chord builder (touch-first, also on desktop)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "B3",
+    "behaviour": "Degree modifications: \"Add Degree\", per degree \"Degree {{value}}\" with its pitch, \"Sus2\", \"Sus4\" (\"Suspension\"), \"omit\"/\"No\"; \"Add alt.\"/\"Remove alt.\".",
+    "tag_source": "E `editor:jazzChords.*`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.5 The chord builder (touch-first, also on desktop)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "B4",
+    "behaviour": "Inversion lists the chord tones as bass options: \"None\", \"First, E\", \"Second, G\"…",
+    "tag_source": "E `editor:jazzChords.inversion`, `inversion-label` \"{{inversion}}, {{pitch}}\"",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.5 The chord builder (touch-first, also on desktop)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "B5",
+    "behaviour": "Each step also takes typing: root step reads a letter with `#`/`b`/`s`/`f` (and doubles); quality step reads a quality; degree step uses the grammar of 5.3 stage 4; inversion step reads a bass letter.",
+    "tag_source": "E builder `onTextInput` (`xa`, `Yn`, `Pr`, `Ha`)",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.5 The chord builder (touch-first, also on desktop)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "B6",
+    "behaviour": "Keys: Space next step; Enter add the chord (\"Press `Enter`\"); Esc close; ↑/↓ previous/next staff; ⌘←/⌘→ previous/next position; ⌘Backspace on an empty root step deletes the chord.",
+    "tag_source": "E builder `onKeydown` (`space` → `next`, `enter` → `addChord`), mixin `Ja`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.5 The chord builder (touch-first, also on desktop)",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "B7",
+    "behaviour": "A ChordPreview draws the chord as notes while building.",
+    "tag_source": "E `ChordPreview` component",
+    "tag": "exact"
+   }
+  ],
+  "5. Chord symbols / 5.6 Suggestions": [
+   {
+    "section": "5. Chord symbols / 5.6 Suggestions",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "G1",
+    "behaviour": "The text field has no suggestion list: it parses deterministically and previews.",
+    "tag_source": "E `JazzChordsTextDropdownContent` (no list rendered)",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.6 Suggestions",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "G2",
+    "behaviour": "The bundle also ships an older chord library with a prefix dictionary: a typed quality such as `m`, `7`, `min`, `-`, `M`, `dim`, `aug` returns candidate chords in order (for example `m` → minor, minor 7, maj7, m7♭5; `7` → dominant 7, 7sus4, 7♯5…; `aug` → augmented, 7♯5); anything else is prefix-matched against a pattern table, and offers an \"alt\" twin when fewer than three candidates match. In this build it is used to name chords on the fretboard-diagram editor.",
+    "tag_source": "E library methods `checkDic`, `lookupMatching`, `suggestAlt`; I: its only caller found is `FrameDropdownContent.chordName`",
+    "tag": "exact"
+   },
+   {
+    "section": "5. Chord symbols / 5.6 Suggestions",
+    "file": "TEXT_AND_CHORD_SYMBOLS.md",
+    "id": "G3",
+    "behaviour": "Chord suggestions from the notes under the cursor (harmonic analysis)",
+    "tag_source": "ND",
+    "tag": "not documented"
+   }
+  ]
+ },
+ "noteInput": [
+  {
+   "section": "1. Methods",
+   "file": "NOTE_INPUT.md",
+   "method": "Computer keyboard",
+   "duration_chosen_by": "Digits 1–7 (whole…64th) on the cursor note or rest",
+   "pitch_chosen_by": "Letters A–G (octave chosen nearest the previous note, I)",
+   "where_it_writes": "At the cursor",
+   "tag_source": "E §3.2; I: octave rule not found in the strings",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Methods",
+   "file": "NOTE_INPUT.md",
+   "method": "Mouse on the staff",
+   "duration_chosen_by": "The cursor's current duration",
+   "pitch_chosen_by": "The line under the pointer",
+   "where_it_writes": "At the cursor's column",
+   "tag_source": "E `ScoreDrawer` `tryDisplayAddNoteTarget`, `tryAddNote`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Methods",
+   "file": "NOTE_INPUT.md",
+   "method": "On-screen piano (touch UI)",
+   "duration_chosen_by": "Current duration",
+   "pitch_chosen_by": "The key",
+   "where_it_writes": "At the cursor",
+   "tag_source": "E `vue-data` \"Tap a key (or chord) on the piano to insert a note at the marked position\"",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Methods",
+   "file": "NOTE_INPUT.md",
+   "method": "Touch drag-to-add (\"Add note on drag\")",
+   "duration_chosen_by": "Current duration",
+   "pitch_chosen_by": "Where the finger is released",
+   "where_it_writes": "At the touched column",
+   "tag_source": "E `ScoreDrawer` `startTouchAddNoteDragNDrop`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Methods",
+   "file": "NOTE_INPUT.md",
+   "method": "MIDI keyboard, step",
+   "duration_chosen_by": "Current duration",
+   "pitch_chosen_by": "The key played",
+   "where_it_writes": "At the cursor; ⇧M notates while playing",
+   "tag_source": "E §3.3 `toggleMidiInputNotation`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Methods",
+   "file": "NOTE_INPUT.md",
+   "method": "Live MIDI recording",
+   "duration_chosen_by": "Quantized afterwards in a review panel",
+   "pitch_chosen_by": "Played",
+   "where_it_writes": "Over the recorded span",
+   "tag_source": "E §2.2",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Methods",
+   "file": "NOTE_INPUT.md",
+   "method": "Tab",
+   "duration_chosen_by": "Shift+digit on a tab staff",
+   "pitch_chosen_by": "Fret digits, two digits typed quickly for frets above 9",
+   "where_it_writes": "At the cursor string",
+   "tag_source": "E `editor:tutorial.frets.p1`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Methods",
+   "file": "NOTE_INPUT.md",
+   "method": "Unpitched (drums)",
+   "duration_chosen_by": "Current duration",
+   "pitch_chosen_by": "Per-kit shortcuts or the kit line clicked",
+   "where_it_writes": "At the cursor",
+   "tag_source": "E §3.2; `getMouseContext` `unpitched.linesMap`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Methods",
+   "file": "NOTE_INPUT.md",
+   "method": "Score Assistant (AI)",
+   "duration_chosen_by": "—",
+   "pitch_chosen_by": "—",
+   "where_it_writes": "Through the action catalogue",
+   "tag_source": "E cited §3.4",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The cursor",
+   "file": "NOTE_INPUT.md",
+   "id": "N2.1",
+   "behaviour": "The cursor is always on a note or rest slot of one voice in one staff (plus a grace index). Every input writes there.",
+   "tag_source": "E `ScoreDrawer` (`partUuid`, `measureUuid`, `voiceUuid`, `staffUuid`, `noteIdx`, `graceIdx`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The cursor",
+   "file": "NOTE_INPUT.md",
+   "id": "N2.2",
+   "behaviour": "It is drawn as a teardrop in the voice colour; in Insert mode as an insert cursor between slots.",
+   "tag_source": "E `ScoreDrawer` (`TEARDROP_CURSOR`, `INSERT_CURSOR`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The cursor",
+   "file": "NOTE_INPUT.md",
+   "id": "N2.3",
+   "behaviour": "Measures are always full: writing a note consumes a rest of the same length; removing one gives the rest back.",
+   "tag_source": "E `editor:tutorial.durations.p1`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The cursor",
+   "file": "NOTE_INPUT.md",
+   "id": "N2.4",
+   "behaviour": "Click on the staff or tap moves the cursor (\"Click on the staff to move the cursor to the time position where you want to insert the note.\").",
+   "tag_source": "E `editor:tutorial.notes.p-mouse-1`; `ScoreDrawer` `changePosition`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The cursor",
+   "file": "NOTE_INPUT.md",
+   "id": "N2.5",
+   "behaviour": "Collaborators' cursors are drawn too (one per user id).",
+   "tag_source": "E `ScoreDrawer` `onExternalPosition`, `setExternalPositions`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. The cursor",
+   "file": "NOTE_INPUT.md",
+   "id": "N2.6",
+   "behaviour": "Without an explicit duration the input duration falls back to a quarter.",
+   "tag_source": "E `ScoreDrawer` `getDuration` (`QUARTER` default)",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "M3.1",
+   "behaviour": "Hover the cursor's column: a ghost note of the current duration follows the pointer line by line in the voice colour (\"Hover the staff to choose the pitch, then click to add the note.\").",
+   "tag_source": "E `editor:tutorial.notes.p-mouse-1`; `tryDisplayAddNoteTarget`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "M3.2",
+   "behaviour": "Click writes the note at that line (`addNoteAtLine(line, head)`). In Melody mode the note replaces the rest/note and the cursor moves on; in Chord mode it stacks; in Insert mode it pushes content right (mode texts in §3.2).",
+   "tag_source": "E `ScoreDrawer`; mode descriptions `editor:setEditionMode*`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "M3.3",
+   "behaviour": "Add to the previous chord. In Melody mode the ghost also appears over the previous column (the note just written), with that note's duration; a click there adds a pitch to it (`addPreviousNoteAtLine`). So: click, click, click writes a melody; clicking back on the last column builds a chord.",
+   "tag_source": "E `getMouseContext` `canAddNoteBefore: editionMode === \"melody\"`; `ScoreDrawer` `getPreviousPosition`, `addPreviousNoteAtLine`, `getPreviousDuration`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "M3.4",
+   "behaviour": "No ghost on a line already in the chord; the click there selects/drag the head instead.",
+   "tag_source": "E `tryDisplayAddNoteTarget` (`getLinesAtPosition().includes(line)` → no target)",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "M3.5",
+   "behaviour": "Pitch range: lines −6.5 to 12.5 (ledger range ≈ 7 spaces below and above the staff); outside lines are clamped.",
+   "tag_source": "E `measureUtils_attrs` `MIN_LINE`, `MAX_LINE`; `getColumnLineHead` clamps",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "M3.6",
+   "behaviour": "Accidental of a clicked note follows the key signature; change it afterwards with −/=/0.",
+   "tag_source": "I: `addNoteAtLine` takes only a line",
+   "tag": "inferred"
+  },
+  {
+   "section": "3. Mouse input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "M3.7",
+   "behaviour": "Unpitched staff: the line snaps to the nearest kit line; the head is the kit default for that line unless the chosen unpitched head is allowed there.",
+   "tag_source": "E `getMouseContext` `unpitched`; `getColumnLineHead`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Mouse input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "M3.8",
+   "behaviour": "A clicked note is not auditioned on add (I); a click on an existing head without moving plays it.",
+   "tag_source": "E `handleRelease` → `playNote`; I for the add case (no `playNote` in `tryAddNote`)",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Touch input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "T4.1",
+   "behaviour": "Tap the staff to place the cursor (\"Tap anywhere on the staff to choose where to insert a note. Your position is marked by the cursor indicator.\").",
+   "tag_source": "E `vue-data` `mob-p1`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Touch input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "T4.2",
+   "behaviour": "Tap piano keys to insert at the cursor; tapping the same key on a selected note removes that pitch (\"Select the note and tap the same piano keys to remove the note.\").",
+   "tag_source": "E `vue-data` `note-instructions`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Touch input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "T4.3",
+   "behaviour": "Add note on drag (toolbar \"Add note\"; \"Note input mode on — tap any note or rest, then drag to place a new note.\"): touch the cursor column, a new note follows the finger with a magnifier and an 8 ms haptic tick per line, and is written on release.",
+   "tag_source": "E `editor:toggleAddNoteOnDrag`; `ScoreDrawer` `startTouchAddNoteDragNDrop`, `notifyStepPreviewed`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Touch input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "T4.4",
+   "behaviour": "Turning it on zooms until one staff space is at least 12 px (at most 3×), centred on the cursor.",
+   "tag_source": "E `addNoteZoom`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Touch input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "T4.5",
+   "behaviour": "Without \"Add note on drag\", touching the cursor column drags the existing note (pitch or slot, D1.6).",
+   "tag_source": "E `ScoreDrawer` `startTouchNoteDragNDrop`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Touch input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "T4.6",
+   "behaviour": "The on-screen keyboard can be hidden or shown (\"switchTouchUI\"); on desktop it is the \"Piano keyboard\" toolbar item.",
+   "tag_source": "E `scoreViewer` `switchTouchUI`; §2.1 of the player file",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Touch input in detail",
+   "file": "NOTE_INPUT.md",
+   "id": "T4.7",
+   "behaviour": "Tutorial animations exist for changing duration and pitch on mobile and desktop (GIF assets `change-duration-*`, `change-pitch-*`).",
+   "tag_source": "E asset names in `assets/`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. After a note is written",
+   "file": "NOTE_INPUT.md",
+   "id": "A5.1",
+   "action": "Change pitch",
+   "keys_tool": "↑/↓, ⌘↑/⌘↓; drag (D1.1); J respell",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "5. After a note is written",
+   "file": "NOTE_INPUT.md",
+   "id": "A5.2",
+   "action": "Change duration",
+   "keys_tool": "1–7; ⌥⇧←/⌥⇧→ shorten/lengthen; mode Replace/Insert decides what happens to the following notes",
+   "tag_source": "E §3.2–3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "5. After a note is written",
+   "file": "NOTE_INPUT.md",
+   "id": "A5.3",
+   "action": "Add to the last note",
+   "keys_tool": "⇧+letter, ⇧−/⇧=/⇧0, \"Tie the last note added\"",
+   "tag_source": "E `editor:*LastNote`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. After a note is written",
+   "file": "NOTE_INPUT.md",
+   "id": "A5.4",
+   "action": "Prepare the next note",
+   "keys_tool": "\"Make the next note flat/sharp/natural\"",
+   "tag_source": "E `editor:flatUpcomingNote` etc.",
+   "tag": "exact"
+  },
+  {
+   "section": "5. After a note is written",
+   "file": "NOTE_INPUT.md",
+   "id": "A5.5",
+   "action": "Move the chord to another slot",
+   "keys_tool": "Drag (D1.3)",
+   "tag_source": "E",
+   "tag": "exact"
+  },
+  {
+   "section": "5. After a note is written",
+   "file": "NOTE_INPUT.md",
+   "id": "A5.6",
+   "action": "Delete",
+   "keys_tool": "Delete (note → rest); Backspace deletes then goes left",
+   "tag_source": "E §3.3 `removeThenGoLeft`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. After a note is written",
+   "file": "NOTE_INPUT.md",
+   "id": "A5.7",
+   "action": "Duplicate",
+   "keys_tool": "R (the cursor note; or the range)",
+   "tag_source": "E `editor:duplicate`; `list` `duplicateCursorNote`, `duplicateRange`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Objects added during input",
+   "file": "NOTE_INPUT.md",
+   "object": "Slur",
+   "how": "S at the note (toggles) or over a range",
+   "tag_source": "E §3.1",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Objects added during input",
+   "file": "NOTE_INPUT.md",
+   "object": "Tie",
+   "how": ",",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Objects added during input",
+   "file": "NOTE_INPUT.md",
+   "object": "Tuplet",
+   "how": "⇧2–⇧9 before typing the notes",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Objects added during input",
+   "file": "NOTE_INPUT.md",
+   "object": "Grace",
+   "how": "9 [note mode]",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Objects added during input",
+   "file": "NOTE_INPUT.md",
+   "object": "Hairpin",
+   "how": "⇧, / ⇧.",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Objects added during input",
+   "file": "NOTE_INPUT.md",
+   "object": "Pedal",
+   "how": "P",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Objects added during input",
+   "file": "NOTE_INPUT.md",
+   "object": "Dynamics, articulations, ornaments",
+   "how": "Digits in the matching workflow mode (⌘5, ⌘3, ⌘4)",
+   "tag_source": "E `vue-data` nudges (\"Press ⌘/Ctrl+5 to enter Dynamics mode…\")",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Objects added during input",
+   "file": "NOTE_INPUT.md",
+   "object": "Lyrics, chords, text",
+   "how": "⌘L, ⌘K, ⌘E then type (§TEXT_AND_CHORD_SYMBOLS)",
+   "tag_source": "E",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Measures during input",
+   "file": "NOTE_INPUT.md",
+   "action": "Insert measure after / before",
+   "keys_control": "⌥↩ / sidebar",
+   "tag_source": "E §3.1",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Measures during input",
+   "file": "NOTE_INPUT.md",
+   "action": "Add measure at the end",
+   "keys_control": "⇧⌘↩, or the + button after the last measure",
+   "tag_source": "E §3.3; `MeasureControls`",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Measures during input",
+   "file": "NOTE_INPUT.md",
+   "action": "Remove measure",
+   "keys_control": "⌘⌫; − button removes the last measure (only when there is more than one)",
+   "tag_source": "E §3.3; `MeasureControls` (`hasMultipleMeasures`)",
+   "tag": "exact"
+  },
+  {
+   "section": "7. Measures during input",
+   "file": "NOTE_INPUT.md",
+   "action": "Go to measure",
+   "keys_control": "⌘G",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "8. What is not there",
+   "file": "NOTE_INPUT.md",
+   "missing": "Re-input pitches over an existing rhythm",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "8. What is not there",
+   "file": "NOTE_INPUT.md",
+   "missing": "Flexi-time style real-time input straight into notation",
+   "tag_source": "E/ND: Live MIDI records and then reviews (§2.2), not live notation",
+   "tag": "exact/not documented"
+  },
+  {
+   "section": "8. What is not there",
+   "file": "NOTE_INPUT.md",
+   "missing": "A mouse palette \"loaded pointer\" that drops an object where clicked",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "8. What is not there",
+   "file": "NOTE_INPUT.md",
+   "missing": "Cross-staff notes (move a note to the other piano staff)",
+   "tag_source": "ND: `moveChord` keeps the staff (`partUuid !==`/`staffUuid !==` → unsupported target)",
+   "tag": "not documented"
+  }
+ ],
+ "layout": [
+  {
+   "section": "1. Three ways to view the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "view_ui_label": "Page (\"Page layout\")",
+   "what_it_does": "Printed pages with margins, credits, page numbers.",
+   "tag_source": "E `vue-data` `page:\"Page layout\"`, `layoutPage:\"Page\"`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Three ways to view the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "view_ui_label": "Horizontal (\"Horizontal layout\", track view)",
+   "what_it_does": "One endless system. Parts can be selected one by one (\"tracks are predominant and can be individually selected\").",
+   "tag_source": "E `track:\"Horizontal layout\"`; `editor:editorSettings.layoutConfiguration`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Three ways to view the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "view_ui_label": "Flexible / Vertical (\"Vertical layout\", responsive)",
+   "what_it_does": "Systems reflow to the window width; no pages.",
+   "tag_source": "E `responsive:\"Vertical layout\"`, `layoutResponsive:\"Flexible\"`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Three ways to view the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "view_ui_label": "Switch",
+   "what_it_does": "\"Switch display mode\" toolbar button; the default view per device is an editor setting (\"Always open scores in track view / page view\").",
+   "tag_source": "E `editor:switchScoreDisplayMode`; `editorSettings.layoutConfiguration`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Three ways to view the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "view_ui_label": "Breaks in the flexible view",
+   "what_it_does": "Not applied by default; export offers \"Respect System Breaks in Responsive Layout\" (\"Apply System Breaks\") and \"Respect Page Breaks in Responsive Layout\".",
+   "tag_source": "E `vue-data` `respectSystemBreaks`, `respectPageBreaks`",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Three ways to view the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "view_ui_label": "Edge auto-scroll per view",
+   "what_it_does": "Faster in the horizontal view (18 vs 13 spaces/tick with a mouse).",
+   "tag_source": "E `ScoreDrawer` `SPEED_MAX_TRACK_MOUSE`, `SPEED_MAX_PAGE_MOUSE`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L2.1",
+   "control": "System break (⌘↩, Measure section \"System break\")",
+   "behaviour": "Toggles a break before the cursor's measure: \"The system break makes the measures to its right be pushed to a new system.\"",
+   "tag_source": "E `editor:toggleSystemBreak` (shortDescription \"add/remove a system break before the selected measure\"); `list` toggle checks for an existing break then adds or removes",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L2.2",
+   "control": "Page break (Measure section \"Page break\", no default key)",
+   "behaviour": "Toggles a break after the cursor's measure: \"The page break pushes the measures to its right onto a new page.\"",
+   "tag_source": "E `editor:togglePageBreak`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L2.3",
+   "control": "Break markers on the score",
+   "behaviour": "Breaks are selectable entities (`system-break`, `page-break`), so they are hit targets on the score (I: drawn as a marker; the drawing itself is in the engine and was not read). Click one and press Delete to remove that break (\"Measure holding the system break to remove\").",
+   "tag_source": "E `EditionModes` types; `voiceRO` `selectSystemBreak`, `selectPageBreak`; `list` `removeSystemBreakAtPosition`, `removePageBreakAtPosition`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L2.4",
+   "control": "Break over a range",
+   "behaviour": "Applies at the cursor's measure only.",
+   "tag_source": "I: the toggle reads `cursor.getPositionUuid()`, not the range (`Cursor` helper)",
+   "tag": "inferred"
+  },
+  {
+   "section": "2. Breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L2.5",
+   "control": "Three-state cycle (auto / suppressed / manual)",
+   "behaviour": "—",
+   "tag_source": "ND: a break is either there or not",
+   "tag": "not documented"
+  },
+  {
+   "section": "2. Breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L2.6",
+   "control": "Measures per line (Layout > \"Measures per line\"; \"Max. number of measures per line\")",
+   "behaviour": "Score-wide maximum. The action also accepts `forbiddenCounts`: \"A set of the measure number per line that should be avoided.\"",
+   "tag_source": "E `vue-data` `measures-line`; `list` `setSystemBreakPolicy` parameters (`maxNbMeasuresPerLine`, `forbiddenCounts`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L2.7",
+   "control": "Forbidden counts in the UI",
+   "behaviour": "—",
+   "tag_source": "ND: the parameter is reachable through the action API; no control found in the panel strings",
+   "tag": "not documented"
+  },
+  {
+   "section": "2. Breaks",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L2.8",
+   "control": "Make into system / page, lock format",
+   "behaviour": "—",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "3. Spacing",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L3.1",
+   "what": "Note spacing",
+   "where": "One score-wide coefficient (`notesSpacingCoeff`), in Layout > Measures; confirmation \"Measure horizontal formatting has been updated\".",
+   "tag_source": "E `editor:setNotesSpacingCoeff`; `vue-data` success string; cited §1.3",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Spacing",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L3.2",
+   "what": "Measure widths on the score",
+   "where": "Not draggable; no per-measure width.",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "3. Spacing",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L3.3",
+   "what": "Staff and system distances",
+   "where": "\"Minimum space between staves\", \"Minimum space between systems\", \"Spacing between instruments\" — numbers in Layout > Staves.",
+   "tag_source": "E cited §1.3; `list` `setDistanceBetweenStaves`, `setDistanceBetweenSystems`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Spacing",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L3.4",
+   "what": "Per-system or per-staff spacing overrides; dragging a staff",
+   "where": "—",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "3. Spacing",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L3.5",
+   "what": "The piano grand staff gap",
+   "where": "Same as the distance between staves of a part.",
+   "tag_source": "I: only one between-staves distance exists",
+   "tag": "inferred"
+  },
+  {
+   "section": "3. Spacing",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L3.6",
+   "what": "Staff size",
+   "where": "\"Staff size\" / \"Rastral size {{number}}\" (score-wide).",
+   "tag_source": "E cited §1.3",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Spacing",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L3.7",
+   "what": "Justification, fill thresholds",
+   "where": "—",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "3. Spacing",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L3.8",
+   "what": "Collision avoidance",
+   "where": "Automatic in the engine; no per-object magnetic layout switch, no collision display.",
+   "tag_source": "I: no setting or action names for it",
+   "tag": "inferred"
+  },
+  {
+   "section": "4. Measures on the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L4.1",
+   "control": "+ / − beside the last measure",
+   "behaviour": "Floating buttons after the final measure: + \"Add measure at the end\", − \"Remove last measure\" (shown only with more than one measure). Hidden when the staff is drawn smaller than 20 px tall (4 spaces). Placed 8 px from the measure.",
+   "tag_source": "E `EduAssignmentSidebarToggle` `MeasureControls` (`Sr=20`, `br=8`, `canAddMeasure`, `canRemoveMeasure`); `editor:removeLastMeasure`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Measures on the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L4.2",
+   "control": "Insert / remove measures",
+   "behaviour": "⌥↩ insert after, sidebar insert before, ⌘⌫ remove, ⇧⌘↩ add at end.",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Measures on the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L4.3",
+   "control": "Multimeasure rest",
+   "behaviour": "Added explicitly on a range of empty measures (\"Add multimeasure rest\"); click it to edit the count; Delete removes.",
+   "tag_source": "E `editor:addMultiMeasureRest`; `ScoreSelectedMmr`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Measures on the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L4.4",
+   "control": "Measure repeats, slash and rhythmic notation",
+   "behaviour": "Per measure or range (§3.1).",
+   "tag_source": "E",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Measures on the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L4.5",
+   "control": "Measure numbers",
+   "behaviour": "Every measure / each system / never; start number; pickup shift (§1.3).",
+   "tag_source": "E cited",
+   "tag": "exact"
+  },
+  {
+   "section": "4. Measures on the score",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L4.6",
+   "control": "Hide empty staves",
+   "behaviour": "Never / After the first system / Always (§1.3).",
+   "tag_source": "E cited",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Systems: brackets, names, credits",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L5.1",
+   "control": "Instrument brackets",
+   "behaviour": "Click a bracket: popover \"Add bracket\" / \"Nest bracket\"; with the custom-layout feature, drag its ends to span other parts. Limits shown as disabled reasons (\"No room for another bracket\", \"Nesting requires a bracket spanning three or more parts\", \"Brackets can be nested only one level deep\", \"No free pair of parts inside this bracket\").",
+   "tag_source": "E `ScoreSelectedPartBracket`; `editor:brackets.*`; `getSelectedEntityContext` `canResizePartBrackets`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Systems: brackets, names, credits",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L5.2",
+   "control": "Instrument names",
+   "behaviour": "Click opens the instrument's settings (name, abbreviation…).",
+   "tag_source": "E `ScoreEditor` `\"part-name\"`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Systems: brackets, names, credits",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L5.3",
+   "control": "Title and credits",
+   "behaviour": "Click opens the credits dialog; their position on the page is fixed by the layout.",
+   "tag_source": "E `ScoreEditor` `\"credits\"`; I: no position fields in `setAllCredits`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Systems: brackets, names, credits",
+   "file": "LAYOUT_ON_SCORE.md",
+   "id": "L5.4",
+   "control": "System indent, first-system indent",
+   "behaviour": "—",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "6. Zoom and navigation",
+   "file": "LAYOUT_ON_SCORE.md",
+   "control": "⌘= / ⌘− / ⌘0",
+   "behaviour": "Zoom in, out, reset.",
+   "tag_source": "E §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Zoom and navigation",
+   "file": "LAYOUT_ON_SCORE.md",
+   "control": "\"Zoom to page width\"",
+   "behaviour": "Also the two-finger swipe down on touch.",
+   "tag_source": "E `editor:zoomPageWidth`; `ScoreDrawer` `onTwoFingerSwipeDown`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Zoom and navigation",
+   "file": "LAYOUT_ON_SCORE.md",
+   "control": "Pinch",
+   "behaviour": "Zoom around the pinch point (D8.2).",
+   "tag_source": "E",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Zoom and navigation",
+   "file": "LAYOUT_ON_SCORE.md",
+   "control": "Auto-zoom for touch input",
+   "behaviour": "Staff space ≥ 12 px when \"Add note on drag\" turns on.",
+   "tag_source": "E `addNoteZoom`",
+   "tag": "exact"
+  },
+  {
+   "section": "6. Zoom and navigation",
+   "file": "LAYOUT_ON_SCORE.md",
+   "control": "Pages drawn on demand",
+   "behaviour": "Off-screen pages are placeholders until drawn (\"{{currentNbMeasures}}/{{totalNbMeasures}} measures drawn\").",
+   "tag_source": "E `ScoreDrawer` `ResponsivePage` (`notDrawn`); `vue-data` string",
+   "tag": "exact"
+  },
+  {
+   "section": "7. What is not there (compared with Sibelius)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "missing": "Dragging staves, systems, margins",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. What is not there (compared with Sibelius)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "missing": "Per-system / per-page spacing, Make Into System/Page, Lock Format, Unlock",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. What is not there (compared with Sibelius)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "missing": "Note-spacing nudge of a passage and its reset",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. What is not there (compared with Sibelius)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "missing": "Magnetic Layout, collision colouring, attachment lines, Order, Align",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "7. What is not there (compared with Sibelius)",
+   "file": "LAYOUT_ON_SCORE.md",
+   "missing": "A view toggle for layout marks (\"invisibles\")",
+   "tag_source": "ND",
+   "tag": "not documented"
+  }
+ ],
+ "contextMenusAndInspector": [
+  {
+   "section": "1. Right-click",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "1.1",
+   "finding": "The score page listens only to `mousedown` (with `preventDefault`), `mouseup` and `mousemove`; no `contextmenu` handler exists on the score.",
+   "tag_source": "E `ScoreDrawer` `ResponsivePage` template (`onMousedown`, `onMouseup`, `onMousemove`)",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Right-click",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "1.2",
+   "finding": "The main process builds no context menu for the editor window; `context-menu` appears only in the crash reporter's breadcrumb list.",
+   "tag_source": "E `main/main-DV5a1w7g.js` (Sentry `ElectronBreadcrumbs` list)",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Right-click",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "1.3",
+   "finding": "While the lasso is armed, its overlay swallows the context menu.",
+   "tag_source": "E `EduAssignmentSidebarToggle` `LassoOverlay` (`onContextmenu` prevent)",
+   "tag": "exact"
+  },
+  {
+   "section": "1. Right-click",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "1.4",
+   "finding": "So a right-click on the score does nothing.",
+   "tag_source": "I: from 1.1–1.2",
+   "tag": "inferred"
+  },
+  {
+   "section": "2. Floating action menus",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "2.1",
+   "menu": "Range menu (phone and tablet)",
+   "when_it_opens": "On release of a range selection (drag, Shift-click, long press, Select all). Anchored to the middle staff slice of the range.",
+   "items_in_order": "Remove, Copy (toast \"The selected content has been copied to the clipboard\"), Cut, Paste, Select all (whole parts, then re-opens), Loop (the loop toggle), Comment (cloud scores with comment rights). Remove/Cut/Paste hide when the score is locked or read-only.",
+   "tag_source": "E `ActionMenuRange` (`plainRemove`, `copy`, `cut`, `paste`, `selectAll`, `buildLoopMenuItem`, `comment`); `ScoreEditorMobile`/`ScoreEditorTablet` mount it with `show-edit-actions: true`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Floating action menus",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "2.2",
+   "menu": "Range menu (desktop)",
+   "when_it_opens": "Same moment.",
+   "items_in_order": "Loop and Comment only; editing is by keys and the sidebar.",
+   "tag_source": "E `EduAssignmentSidebarToggle` mounts `ActionMenuRange` with `\"show-edit-actions\": false`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Floating action menus",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "2.3",
+   "menu": "Paste menu (touch)",
+   "when_it_opens": "Double tap on the score. Anchored between the cursor's teardrop and its staff measure.",
+   "items_in_order": "Paste (if allowed), Select all, Select all parts.",
+   "tag_source": "E `AudioReload` `ActionMenuPaste`; `ScoreDrawer` `openActionMenuPaste`",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Floating action menus",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "2.4",
+   "menu": "Closing",
+   "when_it_opens": "—",
+   "items_in_order": "Any new tap closes the paste menu; starting a new drag closes the range menu.",
+   "tag_source": "E `ScoreDrawer` (`closeActionMenuPaste`, `closeActionMenuRange`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Floating action menus",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "2.5",
+   "menu": "Layout of the menu",
+   "when_it_opens": "—",
+   "items_in_order": "A row of text buttons; it turns into a vertical list when wider than the window minus 12 px. An icon variant shows tooltips, a pressed state, a disabled state with its reason as tooltip, and a Power badge.",
+   "tag_source": "E `ActionMenuText` (`innerWidth - 12`, `vertical`); `ActionMenuIcons` (`aria-pressed`, `disabledReason`, `showPowerBadge`)",
+   "tag": "exact"
+  },
+  {
+   "section": "2. Floating action menus",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "2.6",
+   "menu": "Menu for a single object (note, slur, dynamic…)",
+   "when_it_opens": "—",
+   "items_in_order": "—",
+   "tag_source": "ND: single objects get popovers (§3) or nothing",
+   "tag": "not documented"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Chord symbol",
+   "popover_title": "\"Chord\"",
+   "contents": "Text field with preview and Add/Update/Remove, or the chord builder (§TEXT_AND_CHORD_SYMBOLS 5)",
+   "device": "All; builder docks at the bottom on phones",
+   "tag_source": "E `ScoreSelectedJazzChordsText`, `ScoreSelectedJazzChords`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Chord diagram",
+   "popover_title": "\"Fretboard Diagram\"",
+   "contents": "Clickable fretboard; the chord's name",
+   "device": "All",
+   "tag_source": "E `ScoreSelectedFrame`, `FrameDropdownContent`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Roman numeral",
+   "popover_title": "\"Roman Numerals\"",
+   "contents": "Text field or builder",
+   "device": "All",
+   "tag_source": "E `ScoreSelectedRomanNumeral*`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Key signature",
+   "popover_title": "\"Key signature\"",
+   "contents": "Key list",
+   "device": "All",
+   "tag_source": "E `ScoreSelectedKeySig`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Clef",
+   "popover_title": "\"Clef\"",
+   "contents": "Clef list",
+   "device": "All",
+   "tag_source": "E `ScoreSelectedClef`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Time signature",
+   "popover_title": "\"Time signature\"",
+   "contents": "Presets and custom",
+   "device": "Not in the native mobile editor",
+   "tag_source": "E `ScoreSelectedTimeSig` (`!displayMobileNativeEditor`)",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Tempo mark",
+   "popover_title": "\"Tempo\" (\"Tempo Editor\")",
+   "contents": "bpm, beat unit, tempo word",
+   "device": "Not in the native mobile editor, not while another dialog is open",
+   "tag_source": "E `ScoreSelectedMetronome`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Rehearsal mark",
+   "popover_title": "\"Rehearsal\"",
+   "contents": "Rehearsal options",
+   "device": "All",
+   "tag_source": "E `ScoreSelectedRehearsal`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Repeat-x-times",
+   "popover_title": "\"Repeat X times\"",
+   "contents": "Number (\"Times to repeat\")",
+   "device": "All",
+   "tag_source": "E `ScoreSelectedRepeatXTimes`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Multimeasure rest",
+   "popover_title": "\"Edit multimeasure rest\"",
+   "contents": "Number of measures",
+   "device": "All",
+   "tag_source": "E `ScoreSelectedMmr`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Instrument bracket",
+   "popover_title": "\"Brackets\"",
+   "contents": "\"Add bracket\", \"Nest bracket\", \"Remove\"; disabled reasons",
+   "device": "With the custom-layout feature (`canResizePartBrackets`)",
+   "tag_source": "E `ScoreSelectedPartBracket`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Lyric, staff text, figured bass",
+   "popover_title": "— (in-place field, no popover)",
+   "contents": "Text",
+   "device": "All",
+   "tag_source": "E `ScoreTextTools`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Title / credits",
+   "popover_title": "Opens the credits dialog",
+   "contents": "Title, subtitle, composer, lyricist, arranger, rights",
+   "device": "All",
+   "tag_source": "E `ScoreEditor` `loadDocumentSettings(\"credits\")`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Instrument name",
+   "popover_title": "Opens instrument settings",
+   "contents": "Name, abbreviation, transposition, staves…",
+   "device": "Desktop (mobile uses double tap to focus the part)",
+   "tag_source": "E `ScoreEditor` `\"part-name\"`",
+   "tag": "exact"
+  },
+  {
+   "section": "3. Popovers opened by clicking an object",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "object_clicked": "Note, slur, tie, hairpin, dynamic, 8va, pedal…",
+   "popover_title": "—",
+   "contents": "Nothing opens; the sidebar shows what applies",
+   "device": "All",
+   "tag_source": "E: no `ScoreSelectedTools` branch for them",
+   "tag": "exact"
+  },
+  {
+   "section": "4. The sidebar as inspector",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "4.1",
+   "behaviour": "There is no properties panel with fields for the selected object. The Notation sidebar lists every tool; each tool is enabled or disabled for the current cursor/selection, with a \"Title: reason\" tooltip when disabled.",
+   "tag_source": "E cited `../FLAT_UI_SHELL_AND_MOTION.md` §2",
+   "tag": "exact"
+  },
+  {
+   "section": "4. The sidebar as inspector",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "4.2",
+   "behaviour": "Toggle tools show their active state for the note at the cursor (pressed when the note already has that marking).",
+   "tag_source": "E `scoreActionActiveState` chunk; `ActionMenuIcons` `aria-pressed`; I: same state drives the sidebar",
+   "tag": "exact"
+  },
+  {
+   "section": "4. The sidebar as inspector",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "4.3",
+   "behaviour": "Each action declares requirements that decide availability, for example a ghost note needs a pitched, non-grace note (`requirements: {isRest: false, isGrace: false}`); accidentals need a pitched part.",
+   "tag_source": "E `list` (`requirements` on actions)",
+   "tag": "exact"
+  },
+  {
+   "section": "4. The sidebar as inspector",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "4.4",
+   "behaviour": "The selected object's own properties (slur direction, tie direction) are tools in the sidebar or toolbar, not fields: \"Upward Slur\", \"Downward Slur\", \"Automatic Slur Direction\", \"Flip Tie\".",
+   "tag_source": "E `vue-data` `editor:setSlurPlacement*`, `flipTie`",
+   "tag": "exact"
+  },
+  {
+   "section": "4. The sidebar as inspector",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "4.5",
+   "behaviour": "Position fields (X/Y), \"Def\" resets",
+   "tag_source": "ND",
+   "tag": "not documented"
+  },
+  {
+   "section": "4. The sidebar as inspector",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "4.6",
+   "behaviour": "Recent tools on the tablet toolbar (\"The tools you just used, always one tap away\").",
+   "tag_source": "E `editor:tablet.recent-actions`; nudge string",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Command search and shortcuts",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "5.1",
+   "behaviour": "Search (toolbar \"Search ({{shortcut}})\"; the key is filled in at run time) finds any tool, action or help topic, with recents; the result runs on the current selection.",
+   "tag_source": "E cited `../FLAT_SETTINGS_TOOLS_FLOWS.md` §3.4 \"Quick search\"",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Command search and shortcuts",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "5.2",
+   "behaviour": "Keyboard shortcuts panel (⌥/): customise (plan feature), reset, filter by pitched / unpitched / tab.",
+   "tag_source": "E cited §3.3",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Command search and shortcuts",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "5.3",
+   "behaviour": "Help panel: `/` and ⇧/ (`showHelp`, \"Display Help ({{helpShortcut}})\").",
+   "tag_source": "E `Keyboard-roDb8mrR.js`; `vue-data` `editor:toolbar.help`",
+   "tag": "exact"
+  },
+  {
+   "section": "5. Command search and shortcuts",
+   "file": "CONTEXT_MENUS_AND_INSPECTOR.md",
+   "id": "5.4",
+   "behaviour": "Score Assistant: a chat that edits the score through the same action catalogue, and a \"Drag over the parts of the score you mean\" region picker to point at passages.",
+   "tag_source": "E `vue-data` `hint:\"Drag over the parts of the score you mean\"`; catalogue cited §3.4",
+   "tag": "exact"
+  }
+ ]
+}

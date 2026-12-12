@@ -5,7 +5,7 @@ import { journeyById, type Journey } from '@/entities/lesson'
 import { localText, useLocale } from '@/shared/i18n'
 import { useSetSearch } from '@/shared/lib'
 import { BackButton, ScreenHeader, PageName } from '@/shared/ui'
-import { LevelEditor, LevelLessons, type LearnEdit } from '@/widgets/curriculum'
+import { LevelEditor, LevelLessons, type LearnEdit } from '@/widgets/collection'
 
 export function LevelPage() {
   const { levelId } = useParams({ from: '/shell/levels/$levelId' })

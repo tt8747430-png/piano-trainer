@@ -3,6 +3,7 @@ import { cn } from '@/shared/lib'
 import { InfoTip } from './InfoTip'
 import { lastWord } from './last-word'
 import { Switch } from './primitives/switch'
+import { settingTip } from './setting-tip'
 
 export function SwitchRow({
   icon,
@@ -32,15 +33,7 @@ export function SwitchRow({
   const headId = `${id}-head`
   const lastId = `${id}-last`
   const why = disabled ? reason : undefined
-  const tip =
-    info && description ? (
-      <>
-        <p>{description}</p>
-        <p className="mt-2">{info}</p>
-      </>
-    ) : (
-      (info ?? description)
-    )
+  const tip = settingTip(description, info)
   const whyId = `${id}-why`
   const descriptionId = `${id}-description`
   const describedBy = [description ? descriptionId : null, why ? whyId : null]

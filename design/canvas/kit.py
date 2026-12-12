@@ -1,5 +1,5 @@
 import re
-exec(open('/home/user/piano-trainer/design/canvas/calm_kit.py').read())
+exec(open(CANVAS + '/calm_kit.py').read())
 
 RED = '#B3261E'
 FILTERI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M4 7h10M18 7h2M4 17h4M12 17h8"></path><circle cx="16" cy="7" r="2"></circle><circle cx="10" cy="17" r="2"></circle></svg>'
@@ -29,6 +29,7 @@ const sheetOf = (st, set) => ({ sheet: st.sheet || '', closeSheet: () => set({ s
 '''
 
 GLASSFX = f'background: {GLASS}; -webkit-backdrop-filter: blur(24px) saturate(1.8); backdrop-filter: blur(24px) saturate(1.8); box-shadow: 0 0 0 1px {LINE}, {FLOAT}'
+GLASSMENUFX = GLASSFX.replace(GLASS, GLASSMENU, 1)
 GLASSST = f'flex: none; width: 44px; height: 44px; box-sizing: border-box; border-radius: 22px; border: 0; {GLASSFX}; color: {INK}; display: flex; align-items: center; justify-content: center; text-decoration: none; padding: 0'
 PENI = f'<svg viewBox="0 0 24 24" width="18" height="18" {I}><path d="M21.17 6.81a1 1 0 0 0-3.99-3.98L3.84 16.17a2 2 0 0 0-.5.83l-1.32 4.35a.5.5 0 0 0 .62.62l4.35-1.32a2 2 0 0 0 .83-.5z"></path></svg>'
 VERSIONS = (('Original', 'Melody, chords and words'), ('My version', 'With a piano accompaniment'))
@@ -70,12 +71,17 @@ def EDITB(on, other_href):
 _LI = lambda d: f'<svg viewBox="0 0 24 24" width="22" height="22" {I}>{d}</svg>'
 NOTATIONI = _LI('<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>')
 LAYOUTI = _LI('<rect x="3" y="3" width="18" height="18" rx="2"></rect><path d="M3 9h18M9 21V9"></path>')
+GAUGEI = _LI('<path d="m12 14 4-4"></path><path d="M3.34 19a10 10 0 1 1 17.32 0"></path>')
 WAVESI = _LI('<path d="M2 6c.6.5 1.2 1 2.5 1C7 7 7 5 9.5 5c2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path><path d="M2 12c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path><path d="M2 18c.6.5 1.2 1 2.5 1 2.5 0 2.5-2 5-2 2.6 0 2.4 2 5 2 2.5 0 2.5-2 5-2 1.3 0 1.9.5 2.5 1"></path>')
 AUDIOI = _LI('<path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a10 10 0 0 1 0 14"></path>')
 SEARCHI = _LI('<circle cx="11" cy="11" r="7"></circle><path d="m20 20-4-4"></path>')
 KBDI = _LI('<rect x="2" y="6" width="20" height="12" rx="2"></rect><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"></path>')
 SOLOS = '<svg viewBox="0 0 24 24" width="20" height="20" aria-hidden="true"><circle cx="12" cy="12" r="9.5" fill="none" stroke="currentColor" stroke-width="1.8"></circle><text x="12" y="16.4" text-anchor="middle" font-size="12" font-weight="700" fill="currentColor">S</text></svg>'
 MUTEI = _LI('<path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="m22 9-6 6M16 9l6 6"></path>')
+HALFMUTEI = _LI('<path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="M16 9a5 5 0 0 1 0 6"></path>')
+def MUTEB(d):
+    return (f'<button type="button" aria-label="{{{{p.muteL}}}}" data-tip="{{{{p.muteTip}}}}" aria-pressed="{{{{p.mute}}}}" onClick="{{{{p.doMute}}}}" style="flex: none; width: {d}px; height: {d}px; border: 0; border-radius: {d // 2}px; background: {{{{p.muteBg}}}}; color: {{{{p.muteFg}}}}; display: flex; align-items: center; justify-content: center; cursor: pointer">'
+            f'<sc-if value="{{{{p.muteHalf}}}}" hint-placeholder-val="{{{{false}}}}">{HALFMUTEI}</sc-if><sc-if value="{{{{p.muteFull}}}}" hint-placeholder-val="{{{{true}}}}">{MUTEI}</sc-if></button>')
 GRIPI = '<svg viewBox="0 0 24 24" width="18" height="18" fill="currentColor" aria-hidden="true"><circle cx="9" cy="6" r="1.5"></circle><circle cx="15" cy="6" r="1.5"></circle><circle cx="9" cy="12" r="1.5"></circle><circle cx="15" cy="12" r="1.5"></circle><circle cx="9" cy="18" r="1.5"></circle><circle cx="15" cy="18" r="1.5"></circle></svg>'
 FOLDI = _LI('<path d="m11 17-5-5 5-5M18 17l-5-5 5-5"></path>')
 def _RAILBTN(label, icon, k, tip, act=None):
@@ -282,15 +288,21 @@ def ROWMENU(cond, label, items, posvar='menuPos', w=240, close='closeSheet'):
         st = f'width: 100%; height: 44px; box-sizing: border-box; border: 0; border-radius: 10px; background: transparent; padding: 0 12px; display: flex; align-items: center; color: {col}; font: inherit; font-size: 16px; text-align: left; text-decoration: none'
         out.append(f'<a role="menuitem" href="{t[3]}" style="{st}">{l}</a>' if kind == 'link' else f'<button type="button" role="menuitem" onClick="{{{{{t[2]}}}}}" style="{st}">{l}</button>')
     return MENUSHELL(cond, label, ''.join(out), posvar, w, close)
+SELMENU = lambda: ROWMENU('selOn', 'Select', [('action', 'All of the staff', 'selAll'), ('action', 'More', 'selMore'), ('sep', ''), ('action', 'Top note', 'selTop'), ('action', 'Bottom note', 'selBottom'), ('sep', ''), ('action', 'Voice 1', 'selV1'), ('action', 'Voice 2', 'selV2'), ('sep', ''), ('action', 'Dynamics only', 'selDyn'), ('action', 'Slurs only', 'selSlur'), ('action', 'Articulations only', 'selArtic'), ('action', 'Text only', 'selText'), ('action', 'Pedal only', 'selPed')], 'selPos', 220)
 def MENUSHELL(cond, label, body, posvar='menuPos', w=240, close='closeSheet'):
     return (f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{{close}}}}}" style="position: absolute; inset: 0; z-index: 60"></div>'
-            f'<div role="menu" aria-label="{label}" style="position: absolute; {{{{{posvar}}}}}; z-index: 61; width: {w}px; box-sizing: border-box; padding: 6px; border-radius: 16px; {GLASSFX}; display: flex; flex-direction: column; transform-origin: top right">{body}</div></sc-if>')
+            f'<div role="menu" aria-label="{label}" style="position: absolute; {{{{{posvar}}}}}; z-index: 61; width: {w}px; box-sizing: border-box; padding: 6px; border-radius: 16px; {GLASSMENUFX}; display: flex; flex-direction: column; transform-origin: top right">{body}</div></sc-if>')
 def POPOVER(cond, title, body, pos='right: 40px; top: 64px', w=380, back='', h='', head=None):
     m = re.search(r'(?:top|bottom): (\d+)px', pos)
     mh = min(760, 904 - int(m.group(1)) - 16) if m else 760
     out = (f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><style>[role=dialog].nos > * {{ flex-shrink: 0 }}</style><div onClick="{{{{closeSheet}}}}" style="position: absolute; inset: 0; z-index: 60"></div><div role="dialog" aria-label="{title}" style="position: absolute; {pos}; z-index: 61; width: {w}px; {('height: ' + h) if h else f'max-height: {mh}px'}; overflow-y: auto; box-sizing: border-box; border-radius: 16px; background: {PAGE}; padding: 16px 16px; box-shadow: 0 0 0 1px {LINE}, {SHADOW}; display: flex; flex-direction: column; gap: 12px" class="nos"><h2 style="margin: 0; font-size: 17px; font-weight: 600">{head or title}</h2>{body}</div></sc-if>')
     return out.replace(f'<h2 style="margin: 0; font-size: 17px; font-weight: 600">{head or title}</h2>', f'<div style="position: relative; display: flex; align-items: center; justify-content: center; min-height: 44px">{back}<h2 style="margin: 0; font-size: 17px; font-weight: 600">{head or title}</h2></div>', 1) if back else out
 
+
+def ADDKEYS(script, keys, before=''):
+    at = '    return { ...common(st, set),'
+    if at not in script: raise ValueError('ADDKEYS: the script has no ' + at.strip())
+    return script.replace(at, before + at + ' ' + keys, 1)
 
 def js(body):
     return 'class Component extends DCLogic {\n  renderVals() {\n    const st = this.state || {}; const set = (o) => this.setState(o && "toastT" in o ? { ...o, toastS: "sheet" in o ? o.sheet : ((this.state || {}).sheet ?? null) } : o);\n' + R41PRE + '\n' + body + '\n  }\n}\n'
@@ -302,7 +314,7 @@ EDITR = lambda: TB('{{pubL}}', 'publishNow') + TB('Done', 'done')
 def LTOP(back='', right='', title=''):
     return LPAD(TOP(back, title, right))
 
-exec(open('/home/user/piano-trainer/design/canvas/calm_parts.py').read())
+exec(open(CANVAS + '/calm_parts.py').read())
 PEACH, SKY, SAGE, HONEY, LILAC = '#F3D2C8', '#D3E5F2', '#DCE9D6', '#F6E7C8', '#E4DCF1'
 _TI = 'viewBox="0 0 24 24" width="25" height="25" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"'
 _BG = '#FBF8F4'
@@ -451,14 +463,45 @@ KBPAGE_OPEN = '<div class="kbpage" style="flex: 1; min-height: 0; display: flex;
 LINKI = '<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"></path></svg>'
 
 PG_W, PG_H, PG_M, PG_K = 794, 1123, 65, 26.5 / 32
-LINELABEL = lambda px, margin: (f'<div style="margin: {margin}; font-family: {SERIF}; font-size: {px}px; font-weight: 700; color: {INK}">Verse <span style="font-weight: 400"><svg role="img" aria-label="quarter note" viewBox="0 0 8 16" width="{px * 7 / 13:.0f}" height="{px * 14 / 13:.0f}" style="vertical-align: -2px"><ellipse cx="3.4" cy="13" rx="3.3" ry="2.3" transform="rotate(-20 3.4 13)" fill="{INK}"/><rect x="5.8" y="0" width="1" height="12.6" fill="{INK}"/></svg> = 80</span></div>')
+SECNAME = lambda: f'<button type="button" aria-label="Section: Verse" aria-haspopup="menu" data-tip="Section" onClick="{{{{openSec}}}}" style="position: relative; border: 0; padding: 18px 10px; margin: -18px -10px; background: transparent; font: inherit; color: inherit; cursor: pointer">Verse</button>'
+LINELABEL = lambda px, margin, edit=False: (f'<div style="margin: {margin}; font-family: {SERIF}; font-size: {px}px; font-weight: 700; color: {INK}">{SECNAME() if edit else "Verse"} <span style="font-weight: 400"><svg role="img" aria-label="quarter note" viewBox="0 0 8 16" width="{px * 7 / 13:.0f}" height="{px * 14 / 13:.0f}" style="vertical-align: -2px"><ellipse cx="3.4" cy="13" rx="3.3" ry="2.3" transform="rotate(-20 3.4 13)" fill="{INK}"/><rect x="5.8" y="0" width="1" height="12.6" fill="{INK}"/></svg> = 80</span></div>')
+def TEXTBOXES(geo):
+    W, H = geo['w'], geo['h']; ch = geo['chords']; B = '#356890'
+    wid = lambda c: 9.6 * len(c[1].rstrip('0123456789')) + 5.4 * (len(c[1]) - len(c[1].rstrip('0123456789')))
+    frame = lambda x, c, fill='none': f'<rect x="{x - 2.5:.1f}" y="{c[3] - 13:.1f}" width="{wid(c) + 5:.1f}" height="17" rx="1.5" fill="{fill}" stroke="{B}" stroke-width="1.5" vector-effect="non-scaling-stroke"></rect>'
+    text = lambda x, c: f'<text x="{x:.1f}" y="{c[3]:.1f}" font-size="15" font-weight="700" font-family="{SERIF}" fill="{INK}">' + re.sub(r'(\d+)', r'<tspan font-size="9.5" dy="-5">\1</tspan>', c[1]) + '</text>'
+    svg = lambda inner: f'<svg aria-hidden="true" viewBox="0 0 {W:.0f} {H:.0f}" preserveAspectRatio="none" style="position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none">{inner}</svg>'
+    chosen = next((c for c in ch if c[0] == 3), ch[0])
+    c = next(c for c in ch if c[0] == 2); bar = next(g for g in geo['bars'] if g[0] == 2)
+    nx = bar[1] + (bar[2] - bar[1]) * 0.71; x = nx - wid(c) / 2
+    dash = 'stroke="' + B + '" stroke-width="1" stroke-dasharray="4 3" vector-effect="non-scaling-stroke"'
+    drag = (f'<rect x="{c[2] - 2.5:.1f}" y="{c[3] - 13:.1f}" width="{wid(c) + 5:.1f}" height="17" rx="1.5" fill="rgba(53,104,144,.12)"></rect>'
+            f'<path d="M0 {c[3] + 1:.1f}H{W:.0f}" {dash}></path><path d="M{nx:.1f} {c[3] - 18:.1f}V{c[3] + 40:.1f}" {dash}></path>'
+            + frame(x, c, SHEET) + text(x, c))
+    tip = (f'<span aria-hidden="true" style="position: absolute; left: {(x - 2.5) / W * 100:.3f}%; top: {(c[3] - 13) / H * 100:.3f}%; transform: translateY(calc(-100% - 6px)); padding: 2px 6px; border-radius: 6px; background: {INK}; color: #FBF8F3; font: 600 11px/1.3 Instrument Sans, system-ui; white-space: nowrap; pointer-events: none">Bar {c[0]}, beat 3</span>')
+    typed = (f'<sc-if value="{{{{chordTypeOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(frame(chosen[2], (chosen[0], chosen[1] + 'maj7', chosen[2], chosen[3]), SHEET) + text(chosen[2], (chosen[0], chosen[1] + 'maj7', chosen[2], chosen[3])) + f'<path d="M{chosen[2] + wid((0, chosen[1] + "maj7")) - 2:.1f} {chosen[3] - 12:.1f}V{chosen[3] + 2:.1f}" stroke="{INK}" stroke-width="1" vector-effect="non-scaling-stroke"></path>')}'
+             f'<div role="listbox" aria-label="Suggested chords" style="position: absolute; left: calc({chosen[2] / W * 100:.3f}% - 9px); top: calc({(chosen[3] + 4) / H * 100:.3f}% + 6px); width: 224px; zoom: 0.72; padding: 4px; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px rgba(51,41,33,.06), 0 8px 24px -8px rgba(51,41,33,.28); display: flex; flex-direction: column">'
+             + ''.join(f'<div role="option" aria-selected="{"true" if i == 0 else "false"}" style="height: 36px; padding: 0 10px; border-radius: 10px; background: {"rgba(51,41,33,.08)" if i == 0 else "transparent"}; display: flex; align-items: center; justify-content: space-between; gap: 12px"><span style="font: 700 15px/1 {SERIF}; color: {INK}">{c}</span><span style="font: 400 12px/1 Instrument Sans, system-ui; color: {SOFT}">{n}</span></div>' for i, (c, n) in enumerate([('Cmaj7', 'C E G B'), ('C', 'C E G'), ('C7', 'C E G B♭'), ('Cm7', 'C E♭ G B♭'), ('C6', 'C E G A')]))
+             + f'<div aria-hidden="true" style="height: 1px; margin: 4px 10px; background: {LINE}"></div>'
+             + f'<div role="option" style="height: 36px; padding: 0 10px; border-radius: 10px; display: flex; align-items: center; gap: 10px; font: 400 14px/1 Instrument Sans, system-ui; color: {SOFT}"><svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m21.64 3.64-1.28-1.28a1.21 1.21 0 0 0-1.72 0L2.36 18.64a1.21 1.21 0 0 0 0 1.72l1.28 1.28a1.2 1.2 0 0 0 1.72 0L21.64 5.36a1.2 1.2 0 0 0 0-1.72"></path><path d="m14 7 3 3"></path></svg>Build a chord…</div>'
+             + '</div></sc-if>')
+    cell = lambda t, on=False, w='36px': f'<span style="height: 36px; min-width: {w}; padding: 0 6px; box-sizing: border-box; border-radius: 10px; background: {"rgba(51,41,33,.08)" if on else "transparent"}; display: flex; align-items: center; justify-content: center; font: 700 15px/1 {SERIF}; color: {INK}">{t}</span>'
+    tab = lambda t, on=False: f'<span style="height: 36px; padding: 0 10px; display: flex; align-items: center; font: {"600" if on else "400"} 14px/1 Instrument Sans, system-ui; color: {INK if on else SOFT}; box-shadow: {"inset 0 -2px 0 " + INK if on else "none"}">{t}</span>'
+    build = (f'<sc-if value="{{{{chordBuildOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(frame(chosen[2], chosen, SHEET) + text(chosen[2], chosen))}'
+             f'<div aria-label="Build a chord" style="position: absolute; zoom: 0.72; left: calc({chosen[2] / W * 100:.3f}% - 9px); top: calc({(chosen[3] + 4) / H * 100:.3f}% + 6px); width: 288px; padding: 4px; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px rgba(51,41,33,.06), 0 8px 24px -8px rgba(51,41,33,.28); display: flex; flex-direction: column; gap: 4px">'
+             f'<div role="tablist" style="display: flex; gap: 4px; padding: 0 6px; box-shadow: inset 0 -1px 0 {LINE}">{tab("Root", True)}{tab("Quality")}{tab("Bass")}</div>'
+             f'<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 4px 2px 0">' + ''.join(cell(l, l == 'C') for l in 'CDEFGAB') + '</div>'
+             f'<div style="display: grid; grid-template-columns: repeat(7, 1fr); gap: 2px; padding: 0 2px">' + cell('♭') + cell('♮', True) + cell('♯') + '</div>'
+             f'<div style="display: flex; justify-content: flex-end; padding: 4px 2px 2px; border-top: 1px solid {LINE}"><span style="height: 36px; padding: 0 14px; border-radius: 10px; background: #EDC684; display: flex; align-items: center; font: 600 14px/1 Instrument Sans, system-ui; color: {INK}">Add</span></div></div></sc-if>')
+    return (build + typed + f'<sc-if value="{{{{chordBoxOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(frame(chosen[2], chosen))}</sc-if>'
+            f'<sc-if value="{{{{chordDragOn}}}}" hint-placeholder-val="{{{{false}}}}">{svg(drag)}{tip}</sc-if>')
 def A4PAGE(credit='', sel=(3, 0), piano=True, pick=None, head=False):
     cw = PG_W - 2 * PG_M
     return (f'<article aria-label="Page 1" style="flex: none; position: relative; width: {PG_W}px; height: {PG_H}px; box-sizing: border-box; padding: {PG_M}px {PG_M}px 0; background: {SHEET}; box-shadow: 0 0 0 1px rgba(51,41,33,.06), 0 2px 4px rgba(51,41,33,.06), 0 12px 32px -16px rgba(51,41,33,.28); display: flex; flex-direction: column">'
             f'<h2 style="margin: 0; text-align: center; font-family: {SERIF}; font-size: 30px; font-weight: 400; line-height: 1.1; color: {INK}">Amazing Grace</h2>'
             f'<div style="margin: 16px 0 0; display: flex; justify-content: space-between; gap: 24px; font-family: {SERIF}; font-size: 13px; color: {INK}"><span>Words: John Newton</span><span style="text-align: right">Music: New Britain (American folk tune)' + (f'<br><i style="color: {SOFT}">{credit}</i>' if credit else '') + f'</span></div>'
-            + LINELABEL(13, '16px 0 0') +
-            f'<div style="position: relative; margin: -8px 0 0">' + score_grand(cw / PG_K, [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], sel=sel, size=1.0, piano=piano).replace(ACCENT, '#85B8DC') + (PICKLAYER(GEO['last'], pick) if pick else '') + (PLAYHEAD(GEO['last'], head == 'grips') if head else '') + '</div>'
+            + LINELABEL(13, '16px 0 0', head is True) +
+            f'<div style="position: relative; margin: -8px 0 0">' + score_grand(cw / PG_K, [[0, 1, 2, 3, 4], [5, 6, 7, 8], [9, 10, 11, 12]], sel=sel, size=1.0, piano=piano, arc=head is True).replace(ACCENT, '#85B8DC') + (PICKLAYER(GEO['last'], pick) if pick else '') + (PLAYHEAD(GEO['last'], head == 'grips') if head else '') + (TEXTBOXES(GEO['last']) if head is True else '') + '</div>'
             f'<p style="position: absolute; left: 0; right: 0; bottom: 32px; margin: 0; text-align: center; font-family: {SERIF}; font-size: 11px; color: {SOFT}">Public domain</p></article>')
 
 
@@ -593,10 +636,10 @@ def SONGMENU(takes_href, extra=(), phone=False):
             + f'<span style="flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: {{{{v.fw}}}}">{{{{v.name}}}}</span>'
             + f'<sc-if value="{{{{v.isDef}}}}" hint-placeholder-val="{{{{false}}}}"><span style="flex: none; font-size: 13px; color: {SOFT}">Default</span></sc-if></button></sc-for>')
     exp = (f'<sc-if value="{{{{expOn}}}}" hint-placeholder-val="{{{{false}}}}"><div role="menu" aria-label="Export" style="{_SMBOX}; ' + ('left: 24px; top: calc({{expTop}}px + 92px)' if phone else 'left: calc(100% + 4px); top: {{expTop}}px') + '; width: 252px">'
-           + ''.join(f'<button type="button" role="menuitem" onClick="{{{{{a}}}}}" style="{_SMROW}; padding-left: 16px">{l}</button>' for l, a in (('MusicXML', 'expXml'), ('Compressed MusicXML (.mxl)', 'expMxl'), ('MIDI', 'expMidi'))) + '</div></sc-if>')
+           + ''.join(f'<button type="button" role="menuitem" onClick="{{{{{a}}}}}" style="{_SMROW}; padding-left: 16px">{l}</button>' for l, a in EXPORT_LIST) + '</div></sc-if>')
     rows = (''
             + f'<a role="menuitem" href="{takes_href}" style="{_SMROW}">{_SMSLOT()}<span style="flex: 1">Recordings</span><span style="color: {SOFT}; font-variant-numeric: tabular-nums">3</span></a>'
-            + _SMSEP + it('Share link', 'actShare') + it('Export', 'toggleExp', '#332921; background: {{expBg}}', f'<span aria-hidden="true" style="display: flex; color: {SOFT}">{CHEV_R}</span>') + it('Print', 'actPrint')
+            + _SMSEP + it('Duplicate', 'actDup') + it('Share link', 'actShare') + it('Export', 'toggleExp', '#332921; background: {{expBg}}', f'<span aria-hidden="true" style="display: flex; color: {SOFT}">{CHEV_R}</span>') + it('Print', 'actPrint')
             + ''.join(_SMSEP + ''.join(it(*r) for r in grp) for grp in extra))
     return (f'<div style="position: relative; {"flex: none; min-width: 0" if phone else "flex: 0 1 auto; min-width: 120px; max-width: 320px"}; pointer-events: auto">'
             f'<button type="button" aria-haspopup="menu" aria-expanded="{{{{smOn}}}}" onClick="{{{{toggleSm}}}}" data-tip="The song’s menu" style="height: 48px; max-width: 100%; padding: 0 8px 0 12px; border: 0; border-radius: 12px; background: {{{{smBg}}}}; color: {ONB}; font: inherit; text-align: left; display: flex; align-items: center; gap: 8px; cursor: pointer">'
@@ -616,6 +659,14 @@ def SONGMENU_KEYS(S, SET, TOAST, DEF='mine', close_others=''):
     m7 = t("'Exported as MusicXML'")
     m8 = t("'Exported as compressed MusicXML'")
     m9 = t("'Exported as MIDI'")
+    mW = t("'Audio saved'")
+    mS = t("'Exported as graphics'")
+    mF = t("'Exported as a PDF'")
+    mPt = t("'Exported the parts'")
+    m2u = t("'Exported as 2-up'")
+    mBk = t("'Exported as a booklet'")
+    mL = t("'Exported as text'")
+    mP = t("'Exported as an image'")
     return (f"...(() => {{ const VS = {S}.vers ?? [{{ id: 'orig', name: 'Original', piano: false }}, {{ id: 'h0', name: 'Walking bass', piano: false, chords: true }}, {{ id: 'h1', name: 'Secondary dominants', piano: false, chords: true }}, {{ id: 'h2', name: '2–5 into each chord', piano: false, chords: true }}, {{ id: 'h3', name: 'Line cliché', piano: false, chords: true }}, {{ id: 'h4', name: 'Minor 2–5–1', piano: false, chords: true }}, {{ id: 'h5', name: 'Building chorus', piano: false, chords: true }}, {{ id: 'mine', name: 'My version', piano: true }}]; "
             f"const VD = {S}.verDef ?? '{DEF}'; const VCID = VS.some((v) => v.id === {S}.verCur) ? {S}.verCur : VD; const VC = VS.find((v) => v.id === VCID) ?? VS[0]; const TG = VS.find((v) => v.id === ({S}.verMenu ?? {S}.renId)) ?? VC; const shut = {{ sm: false, exp: false, verMenu: null{close_others} }}; "
             f"return {{ smOn: !!{S}.sm, smBg: {S}.sm ? 'rgba(254,253,251,.16)' : 'transparent', toggleSm: () => {SET}({{ sm: !{S}.sm, exp: false }}), "
@@ -630,8 +681,8 @@ def SONGMENU_KEYS(S, SET, TOAST, DEF='mine', close_others=''):
             f"renOn: !!{S}.ren, renName: {S}.renName ?? TG.name, typeRen: (e) => {SET}({{ renName: e.target.value }}), renCancel: () => {SET}({{ ren: false, renId: null }}), "
             f"renBg: ({S}.renName ?? TG.name).trim() ? '#EDC684' : 'rgba(237,198,132,.5)', renFg: ({S}.renName ?? TG.name).trim() ? '#332921' : 'rgba(51,41,33,.5)', renDis: !({S}.renName ?? TG.name).trim(), "
             f"renSave: () => {{ const n = ({S}.renName ?? TG.name).trim(); if (!n) return; {SET}({{ vers: VS.map((v) => (v.id === TG.id ? {{ ...v, name: n }} : v)), ren: false, renId: null, {m3} }}); }}, "
-            f"actShare: () => {SET}({{ ...shut, {m4} }}), actPrint: () => {SET}({{ ...shut }}), "
-            f"expXml: () => {SET}({{ ...shut, {m7} }}), expMxl: () => {SET}({{ ...shut, {m8} }}), expMidi: () => {SET}({{ ...shut, {m9} }}) }}; }})(),")
+            f"actDup: () => {SET}({{ ...shut, {t("'Amazing Grace (copy) added to your songs'", True)} }}), actShare: () => {SET}({{ ...shut, {m4} }}), actPrint: () => {SET}({{ ...shut }}), "
+            f"expXml: () => {SET}({{ ...shut, {m7} }}), expMxl: () => {SET}({{ ...shut, {m8} }}), expMidi: () => {SET}({{ ...shut, {m9} }}), expLyrics: () => {SET}({{ ...shut, {mL} }}), expWav: () => {SET}({{ ...shut, {mW} }}), expPdf: () => {SET}({{ ...shut, {mF} }}), expParts: () => {SET}({{ ...shut, {mPt} }}), exp2up: () => {SET}({{ ...shut, {m2u} }}), expBooklet: () => {SET}({{ ...shut, {mBk} }}), expSvg: () => {SET}({{ ...shut, {mS} }}), expPng: () => {SET}({{ ...shut, {mP} }}) }}; }})(),")
 
 MENUI = f'<svg viewBox="0 0 24 24" width="24" height="24" {I}><path d="M4 7h16M4 12h16M4 17h16"></path></svg>'
 ARROWLI = f'<svg viewBox="0 0 24 24" width="24" height="24" {I}><path d="M19 12H5M12 19l-7-7 7-7"></path></svg>'
@@ -701,6 +752,8 @@ FICONS = {
     'Exp': _FI('<path d="M12 3v12M7 10l5 5 5-5M5 21h14"></path>'),
     'Imp': _FI('<path d="M12 15V3M7 8l5-5 5 5M5 21h14"></path>'),
     'Print': _FI('<path d="M6 9V3h12v6M6 18H4a2 2 0 0 1-2-2v-5a2 2 0 0 1 2-2h16a2 2 0 0 1 2 2v5a2 2 0 0 1-2 2h-2"></path><rect x="6" y="14" width="12" height="8" rx="1"></rect>'),
+    'Acc': _FI('<path d="M9 18V5l12-2v13"></path><circle cx="6" cy="18" r="3"></circle><circle cx="18" cy="16" r="3"></circle>'),
+    'Dup': _FI('<rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path>'),
     'Hist': _FI('<path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path><path d="M3 3v5h5M12 7v5l4 2"></path>'),
     'Pub': _FI('<circle cx="12" cy="12" r="10"></circle><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20M2 12h20"></path>'),
     'Disc': _FI('<path d="M3 6h18M8 6V4h8v2M6 6l1 14h10l1-14"></path>'),
@@ -725,7 +778,7 @@ def FROWS(items, lines=True, h=48, fs=17):
 def PHROWS(html):
     for a, b in (('width: 40px; height: 40px; border: 0; border-radius: 20px', 'width: 44px; height: 44px; border: 0; border-radius: 22px'),
                  ('min-height: 44px', 'min-height: 48px'), ('font-size: 15px', 'font-size: 16px'),
-                 ('padding: 0 4px 0 12px', 'padding: 0 6px 0 16px'), ('padding: 10px 12px 12px', 'padding: 10px 16px 12px'), ('padding: 0 8px 0 12px', 'padding: 0 8px 0 16px'), ('padding: 0 12px', 'padding: 0 16px')):
+                 ('padding: 0 8px 0 12px', 'padding: 0 6px 0 16px'), ('padding: 10px 12px 12px', 'padding: 10px 16px 12px'), ('padding: 0 8px 0 12px', 'padding: 0 8px 0 16px'), ('padding: 0 12px', 'padding: 0 16px')):
         html = html.replace(a, b)
     return html
 def FSHEET(cond, title, body, close='closeSheet', back=None, **_):
@@ -734,9 +787,10 @@ def FRADIO(name):
     return (f'<div role="radiogroup" style="display: flex; flex-direction: column; overflow: hidden; {_CARD}"><div style="display: flex; flex-direction: column; margin-top: -1px"><sc-for list="{{{{{name}Opts}}}}" as="o" hint-placeholder-count="3">'
             f'<button type="button" role="radio" aria-checked="{{{{o.on}}}}" onClick="{{{{o.pick}}}}" style="min-height: 48px; box-sizing: border-box; width: 100%; padding: 0 16px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: {INK}; font: inherit; font-size: 16px; text-align: left; display: flex; align-items: center; gap: 12px; cursor: pointer">'
             f'<span style="flex: 1">{{{{o.l}}}}</span><span aria-hidden="true" style="display: flex; color: {INK}"><sc-if value="{{{{o.cur}}}}" hint-placeholder-val="{{{{false}}}}">{CHECK.replace("width=\"16\" height=\"16\"", "width=\"22\" height=\"22\"")}</sc-if></span></button></sc-for></div></div>')
-EXPROWS = lambda: GROUP(*(('action', l, a, INK) for l, a in (('MusicXML', 'expXml'), ('Compressed MusicXML (.mxl)', 'expMxl'), ('MIDI', 'expMidi'))), bg=SHEET)
+EXPORT_LIST = (('Printable PDF (.pdf)', 'expPdf'), ('Parts (.pdf)', 'expParts'), ('2-up (.pdf)', 'exp2up'), ('Booklet (.pdf)', 'expBooklet'), ('MusicXML', 'expXml'), ('Compressed MusicXML (.mxl)', 'expMxl'), ('MIDI', 'expMidi'), ('Lyrics (.txt)', 'expLyrics'), ('Audio (.wav)', 'expWav'), ('Audio with click (.wav)', 'expWav'), ('Graphics (.svg)', 'expSvg'), ('Image (.png)', 'expPng'))
+EXPROWS = lambda: GROUP(*(('action', l, a, INK) for l, a in EXPORT_LIST), bg=SHEET)
 def PHMENU(places, takes_href, mode_html='', head='', rows=(), foot='', inst=None, title='Amazing Grace', song=(), hide=('Tr', 'Cred', 'View'), loss=(), pub=()):
-    acts = list(song) + [('Rec', 'Recordings', '3', takes_href), ('Share', 'Share link', '', 'phShare', INK, False), ('Exp', 'Export', '', 'phExp'), ('Print', 'Print', '', 'phPrint', INK, False)]
+    acts = list(song) + [('Rec', 'Recordings', '3', takes_href), ('Dup', 'Duplicate', '', 'phDup', INK, False), ('Share', 'Share link', '', 'phShare', INK, False), ('Exp', 'Export', '', 'phExp'), ('Print', 'Print', '', 'phPrint', INK, False)]
     places = [(pid, 'Versions' if pid == 'Song' else lab, val, (body + PARTSECTION(inst)) if pid == 'View' else body, act) for pid, lab, val, body, act in places]
     items = [(pid, lab, val, act or f'ph{pid}') for pid, lab, val, body, act in places if pid not in hide] + acts[:-3] + list(rows)
     panel = (f'<sc-if value="{{{{phMenuOn}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{phClose}}}}" style="position: absolute; inset: 0; z-index: 60"></div>'
@@ -757,8 +811,8 @@ def PHHIST():
     return FSHEET('histOn', 'Version history', body, close='closeHist', back='phHistBack')
 def PHACTS(SET, shut, TOAST, menu):
     t = lambda m, u=False: TOAST(m, u)
-    return (f"phToMenu: () => ({SET})({{ {menu}, hdPop: null }}), hdMidiBack: () => ({SET})({{ hdPop: null, {menu} }}), phShare: () => ({SET})({{ {shut}, {t("'Link copied'")} }}), phPrint: () => ({SET})({{ {shut} }}), "
-            f"phMidiGo: () => ({SET})({{ {shut}, hdPop: 'midi' }}), phKeysGo: () => ({SET})({{ {shut}, hdPop: 'keys' }}), phOptsGo: () => ({SET})({{ {shut}, hdPop: 'opts' }}), ")
+    return (f"phToMenu: () => ({SET})({{ {menu}, hdPop: null }}), hdMidiBack: () => ({SET})({{ hdPop: null, {menu} }}), phDup: () => ({SET})({{ {shut}, {t("'Amazing Grace (copy) added to your songs'", True)} }}), phShare: () => ({SET})({{ {shut}, {t("'Link copied'")} }}), phPrint: () => ({SET})({{ {shut} }}), "
+            f"phMidiGo: () => ({SET})({{ {shut}, hdPop: 'midi' }}), phKeysGo: () => ({SET})({{ {shut}, hdPop: 'keys' }}), phTrGo: () => ({SET})({{ {shut}, hdPop: 'tr' }}), phOptsGo: () => ({SET})({{ {shut}, hdPop: 'opts' }}), ")
 def PHKEYS(S, SET, ids, TOAST):
     return ("...(() => { const P = " + S + ".ph ?? null; const o = { phMenu: () => (" + SET + ")({ ph: P === 'menu' ? null : 'menu', hdPop: null }), phMenuOn: P === 'menu', phMenuX: P === 'menu' ? 'true' : 'false', "
             "phMenuFg: P === 'menu' ? '#A8551F' : '#332921', phClose: () => (" + SET + ")({ ph: null }), " + PHACTS(SET, 'ph: null', TOAST, "ph: 'menu'") + "}; for (const id of " + repr(list(ids) + ['Exp']) + ") { o['ph' + id + 'On'] = P === id; o['ph' + id] = () => (" + SET + ")({ ph: P === id ? null : id, hdPop: null }); } o.phViewX = P === 'View' ? 'true' : 'false'; o.phViewFg = P === 'View' ? '#A8551F' : '#332921'; return o; })(),")
@@ -812,47 +866,62 @@ _HPOP = f'position: absolute; z-index: 61; box-sizing: border-box; border-radius
 _HCAP = lambda t: f'<h3 style="margin: 0; font-size: 15px; font-weight: 600">{t}</h3>'
 def _HPOPOVER(cond, title, body, pos, w, phone=False, back=None):
     if phone:
-        return FSHEET(cond, title, f'<div style="display: flex; flex-direction: column; overflow: hidden; padding-inline: 12px; {_CARD}">{body}</div>', close='hdClose', back=back)
+        return BSHEET(cond, title, f'<div style="display: flex; flex-direction: column; overflow: hidden; padding-inline: 12px; {_CARD}">{body}</div>', done=None, close='hdClose', back=DRAWERBACK(back) if back else '')
     return (f'<sc-if value="{{{{{cond}}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{hdClose}}}}" style="position: absolute; inset: 0; z-index: 60"></div>'
             f'<section role="dialog" aria-label="{title}" style="{_HPOP}; {pos}; width: {w}px"><h2 style="margin: 0; padding: 4px 0 4px; font-size: 15px; font-weight: 600">{title}</h2>{body}</section></sc-if>')
 def _HVOLROW(i):
     ib = lambda lab, act, on, svg: f'<button type="button" aria-label="{lab} {{{{p.name}}}}" data-tip="{lab}" aria-pressed="{{{{p.{on}}}}}" onClick="{{{{p.{act}}}}}" style="flex: none; width: 44px; height: 44px; border: 0; border-radius: 22px; background: {{{{p.{on}Bg}}}}; color: {{{{p.{on}Fg}}}}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
     return (f'<div style="display: flex; flex-direction: column"><div style="min-height: 44px; display: flex; align-items: center; gap: 4px"><span style="flex: 1; font-size: 15px; font-weight: 600">{{{{p.name}}}}</span>'
             + ib('Solo', 'doSolo', 'solo', SOLOS)
-            + ib('Mute', 'doMute', 'mute', '<svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M11 5 6 9H2v6h4l5 4V5Z"></path><path d="m22 9-6 6M16 9l6 6"></path></svg>') + '</div>'
+            + MUTEB(44) + '</div>'
             + f'<div style="display: flex; align-items: center; gap: 12px"><input type="range" min="0" max="100" step="5" value="{{{{p.v}}}}" onChange="{{{{p.setV}}}}" aria-label="{{{{p.name}}}} volume" style="flex: 1; min-width: 0; height: 44px; margin: 0; accent-color: {INK}"><span style="width: 40px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums">{{{{p.v}}}}%</span></div></div>')
 def TRROWS(big=False):
     qb2 = lambda lab, act, svg: f'<button type="button" aria-label="{lab}" onClick="{{{{{act}}}}}" disabled="{{{{{act}Dis}}}}" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
-    semis = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 12px"><span style="flex: 1; font-size: 15px">Semitones</span>' + qb2('Down a semitone', 'hdTrDown', STEP_MINUS)
+    semis = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 12px"><span style="flex: 1; font-size: 15px">Semitones</span>' + qb2('Down a semitone', 'hdTrDown', STEP_MINUS)
              + f'<span style="min-width: 44px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums">{{{{hdTrL}}}}</span>' + qb2('Up a semitone', 'hdTrUp', STEP_PLUS) + '</div>')
-    keyrow = f'<div style="min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 12px; box-shadow: inset 0 1px 0 {LINE}"><span style="flex: 1; font-size: 15px">Key</span><span style="font-size: 15px; color: {SOFT}">{{{{hdKeyL}}}}</span></div>'
-    back = (f'<sc-if value="{{{{hdTrMoved}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{hdTrReset}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 12px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: #356A8C; font: inherit; font-size: 15px; text-align: left; cursor: pointer">Back to G major</button></sc-if>')
+    inset, fs = (16, 16) if big else (12, 15)
+    keyrow = f'<div style="min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 {inset}px; box-shadow: inset 0 1px 0 {LINE}"><span style="flex: 1; font-size: {fs}px">Key</span><span style="font-size: {fs}px; color: {SOFT}">{{{{hdKeyL}}}}</span></div>'
+    back = (f'<sc-if value="{{{{hdTrMoved}}}}" hint-placeholder-val="{{{{false}}}}"><button type="button" onClick="{{{{hdTrReset}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 {inset}px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: #356A8C; font: inherit; font-size: {fs}px; text-align: left; cursor: pointer">Back to G major</button></sc-if>')
     if not big:
         return f'<div style="display: flex; flex-direction: column; margin: 0 -12px">{semis}{keyrow}{back}</div>'
+    semis = (f'<div style="min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px"><span style="flex: 1; font-size: 16px">Semitones</span>'
+             + STEPPER('hdTrL', 'hdTrDown', 'hdTrUp', w=56, dis=True, less='Down a semitone', more='Up a semitone') + '</div>')
     return f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{semis}{keyrow}{back}</div>'
+DRAWERBACK = lambda act: f'<button type="button" aria-label="Back" data-tip="Back" onClick="{{{{{act}}}}}" style="width: 44px; height: 44px; border: 0; border-radius: 22px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{CHEV_L}</button>'
+def _DRAWERSEG(label, lst, first=False):
+    line = '' if first else f'; box-shadow: inset 0 1px 0 {LINE}'
+    return (f'<div role="group" aria-label="{label}" style="display: flex; flex-direction: column; gap: 8px; padding: 12px 12px 12px 16px{line}">'
+            f'<span style="font-size: 16px">{label}</span>{SEGC(lst, fill=True)}</div>')
+def OPTSDRAWER(practice, speed):
+    step = (f'<div style="min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px">'
+            f'<span style="flex: 1; font-size: 16px">Playback speed</span>' + STEPPER('hdSpeedL', 'hdSlower', 'hdFaster', w=56, dis=True, less='Slower', more='Faster') + '</div>')
+    segs = ((_DRAWERSEG('Mode', 'selModeOpts') + _DRAWERSEG('Hands', 'selHandsOpts')) if practice else '') + _DRAWERSEG('Metronome', 'selMetOpts')
+    aud = FROWS([('Aud', 'Audio', '{{hdRoomL}}', 'hdGoAud')], fs=16)
+    big = lambda row: row.replace('min-height: 44px;', 'min-height: 56px;', 1).replace('padding: 0 8px 0 12px;', 'padding: 0 8px 0 16px;', 1).replace('font-size: 15px">', 'font-size: 16px">', 1)
+    feel = big(SELROW('Espressivo', 'selEsp')) + big(SELROW('Rubato', 'selRub'))
+    bigsw = lambda row: row.replace('min-height: 44px; box-sizing: border-box; padding: 0 12px;', 'min-height: 56px; box-sizing: border-box; padding: 0 16px;', 1).replace('font-size: 15px; display: flex', 'font-size: 16px; display: flex', 1)
+    reps = bigsw(SWITCHROW('Balance voices', 'hdBalOn', 'hdBal', 'hdBalTr', 'hdBalKn')) + bigsw(SWITCHROW('Play repeats', 'hdRepOn', 'hdRep', 'hdRepTr', 'hdRepKn')) + bigsw(SWITCHROW('Repeats after D.C. and D.S.', 'hdAgainOn', 'hdAgain', 'hdAgainTr', 'hdAgainKn')) + (f'<div style="min-height: 56px; display: flex; align-items: center; gap: 12px; padding: 6px 6px 6px 16px; box-shadow: inset 0 1px 0 {LINE}"><span style="flex: 1; font-size: 16px">Gap after final barlines</span>' + STEPPER('hdGapL', 'hdGapDn', 'hdGapUp', w=56, less='Shorter', more='Longer') + '</div>') + bigsw(SWITCHROW('Low-CPU playback', 'hdLowOn', 'hdLow', 'hdLowTr', 'hdLowKn')) + NOTESOFF(big=True)
+    return (f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{step}{segs}{feel}{reps}</div>'
+            f'<div style="overflow: hidden; {_CARD}">{aud}</div>')
+def NOTESOFF(big=False):
+    return (f'<button type="button" onClick="{{{{hdNotesOff}}}}" style="width: 100%; min-height: {56 if big else 44}px; box-sizing: border-box; padding: 0 {16 if big else 12}px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: {INK}; font: inherit; font-size: {16 if big else 15}px; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer">'
+            f'<span style="flex: 1; min-width: 0">All notes off</span>' + ('' if big else f'<kbd style="font: inherit; font-size: 13px; color: {SOFT}">⇧O</kbd>') + '</button>')
 def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=False):
     rows = lambda *r: f'<div style="display: flex; flex-direction: column; margin: 0 -12px">{"".join(r)}</div>'
     qb = lambda lab, act, svg: f'<button type="button" aria-label="{lab}" onClick="{{{{{act}}}}}" disabled="{{{{{act}Dis}}}}" style="flex: none; width: 40px; height: 40px; border: 0; border-radius: 20px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
-    speed = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 4px 0 12px;' + (f' box-shadow: inset 0 1px 0 {LINE}' if practice else '') + '">'
+    speed = (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 12px;' + (f' box-shadow: inset 0 1px 0 {LINE}' if practice else '') + '">'
              f'<span style="flex: 1; font-size: 15px">Playback speed</span>' + qb('Slower', 'hdSlower', STEP_MINUS)
              + f'<span style="min-width: 44px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums">{{{{hdSpeedL}}}}</span>' + qb('Faster', 'hdFaster', STEP_PLUS) + '</div>')
     met = SELROW('Metronome', 'selMet', practice) if phone else ''
     if phone and not practice:
-        speed = speed.replace('padding: 0 4px 0 12px;', f'padding: 0 4px 0 12px; box-shadow: inset 0 1px 0 {LINE}', 1)
+        speed = speed.replace('padding: 0 8px 0 12px;', f'padding: 0 8px 0 12px; box-shadow: inset 0 1px 0 {LINE}', 1)
     if phone:
         opts = rows(*((SELROW('Mode', 'selMode', False), SELROW('Hands', 'selHands')) if practice else ()), met, speed)
     else:
-        opts = rows(speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '', 1), *((SELROW('Mode', 'selMode'), SELROW('Hands', 'selHands')) if practice else ()))
+        opts = rows(speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '', 1), *((SELROW('Mode', 'selMode'), SELROW('Hands', 'selHands')) if practice else ()), SELROW('Espressivo', 'selEsp'), SELROW('Rubato', 'selRub'), SWITCHROW('Balance voices', 'hdBalOn', 'hdBal', 'hdBalTr', 'hdBalKn'), SWITCHROW('Play repeats', 'hdRepOn', 'hdRep', 'hdRepTr', 'hdRepKn'), SWITCHROW('Repeats after D.C. and D.S.', 'hdAgainOn', 'hdAgain', 'hdAgainTr', 'hdAgainKn'), (f'<div style="min-height: 44px; display: flex; align-items: center; gap: 4px; padding: 0 8px 0 12px; box-shadow: inset 0 1px 0 {LINE}"><span style="flex: 1; font-size: 15px">Gap after final barlines</span>' + qb('Shorter', 'hdGapDn', STEP_MINUS) + f'<span style="min-width: 44px; text-align: center; font-size: 15px; font-variant-numeric: tabular-nums">{{{{hdGapL}}}}</span>' + qb('Longer', 'hdGapUp', STEP_PLUS) + '</div>'), SWITCHROW('Low-CPU playback', 'hdLowOn', 'hdLow', 'hdLowTr', 'hdLowKn'), NOTESOFF())
     if phone:
-        items = [('Aud', 'Audio', '{{hdRoomL}}', 'hdGoAud'), ('Met', 'Metronome', '{{selMetV}}', 'hdGoMet'), ('Speed', 'Playback speed', '{{hdSpeedL}}', 'hdGoSpeed')] + ([('Mode', 'Mode', '{{selModeV}}', 'hdGoMode'), ('Hands', 'Hands', '{{selHandsV}}', 'hdGoHands')] if practice else [])
-        out = FSHEET('hdOptsMain', 'Playback options', f'<div style="overflow: hidden; {_CARD}">' + FROWS(items, fs=16) + '</div>', close='hdClose')
-        sp = speed.replace(f' box-shadow: inset 0 1px 0 {LINE}', '').replace('Playback speed', 'Speed')
-        if practice:
-            out += FSHEET('hdSubModeOn', 'Mode', FRADIO('selMode'), close='hdClose', back='hdSubBack')
-            out += FSHEET('hdSubHandsOn', 'Hands', FRADIO('selHands'), close='hdClose', back='hdSubBack')
-        out += FSHEET('hdSubAudOn', 'Audio', AUDPANEL(phone=True), close='hdClose', back='hdSubBack')
-        out += FSHEET('hdSubMetOn', 'Metronome', FRADIO('selMet'), close='hdClose', back='hdSubBack')
-        out += FSHEET('hdSubSpeedOn', 'Playback speed', f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">{sp}</div>' + FRADIO('selSpeed'), close='hdClose', back='hdSubBack')
+        out = BSHEET('hdOptsMain', 'Playback options', OPTSDRAWER(practice, speed), done=None, close='hdClose')
+        out += BSHEET('hdSubAudOn', 'Audio', AUDPANEL(phone=True), done=None, close='hdClose', back=DRAWERBACK('hdSubBack'))
     else:
         out = _HPOPOVER('hdOptsOn', 'Playback options', opts, f'left: {opts_left}px; top: 65px', 320, phone)
     snd = SWITCHROW('Sound from the app', 'hdSndOn', 'hdSnd', 'hdSndTr', 'hdSndKn')
@@ -860,35 +929,65 @@ def HDRPOPS(practice, opts_left, tr_left, midi_left, keys_right=None, phone=Fals
             'Plug in a keyboard by USB or pair it by Bluetooth, then press a key.</div>')
     rec = (f'<button type="button" aria-pressed="{{{{hdRecOn}}}}" onClick="{{{{hdRec}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 8px 0 12px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 10px; text-align: left; cursor: pointer">'
            f'<span aria-hidden="true" style="flex: none; width: 12px; height: 12px; border-radius: {{{{hdRecR}}}}; background: #D2483A"></span><span style="flex: 1">{{{{hdRecL}}}}</span>' + ('' if phone else f'<span style="font-size: 13px; color: {SOFT}">R</span>') + '</button>')
-    out += _HPOPOVER('hdTrOn', 'Transpose', TRROWS(), f'left: {tr_left}px; top: 65px', 300, phone)
+    rec += (f'<button type="button" onClick="{{{{hdRetro}}}}" style="width: 100%; min-height: 44px; box-sizing: border-box; padding: 0 8px 0 10px; border: 0; box-shadow: inset 0 1px 0 {LINE}; background: transparent; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 8px; text-align: left; cursor: pointer">'
+            f'<svg aria-hidden="true" viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="flex: none"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/><path d="M12 7v5l4 2"/></svg><span style="flex: 1">Retrospective record</span>' + ('' if phone else f'<span style="font-size: 13px; color: {SOFT}">⌘⌥R</span>') + '</button>')
+    out += (BSHEET('hdTrOn', 'Transpose', TRROWS(True), done=None, close='hdClose') if phone
+            else _HPOPOVER('hdTrOn', 'Transpose', TRROWS(), f'left: {tr_left}px; top: 65px', 300))
     out += _HPOPOVER('hdMidiOn', 'MIDI keyboard', rows(SELROW('Keyboard', 'selMidi', False),
         f'<sc-if value="{{{{hdMidiAny}}}}" hint-placeholder-val="{{{{true}}}}">' + snd + rec + '</sc-if>',
         f'<sc-if value="{{{{hdMidiNone}}}}" hint-placeholder-val="{{{{false}}}}">' + none + '</sc-if>'), f'left: {midi_left}px; top: 65px', 320, phone, back='hdMidiBack')
     if keys_right is not None:
         if phone:
-            out += FSHEET('hdKeysMain', 'Piano keys', '<div style="display: flex; flex-direction: column; gap: 24px">'
-                          + ''.join(f'<section aria-label="{t}" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">{t}</h3>{FRADIO(k)}</section>' for t, k in (('Piano', 'selKb'), ('Labels', 'selLab'))) + '</div>', close='hdClose')
+            out += BSHEET('hdKeysMain', 'Piano keys', f'<div style="display: flex; flex-direction: column; overflow: hidden; {_CARD}">' + _DRAWERSEG('Piano', 'selKbOpts', first=True) + _DRAWERSEG('Labels', 'selLabOpts') + '</div>', done=None, close='hdClose')
         else:
             out += _HPOPOVER('hdKeysOn', 'Piano keys', rows(SELROW('Piano', 'selKb', False), SELROW('Labels', 'selLab')), f'right: {keys_right}px; top: 65px', 320, phone)
     return out
+TAPI = _LI('<path d="M22 14a8 8 0 0 1-8 8"></path><path d="M18 11v-1a2 2 0 0 0-2-2a2 2 0 0 0-2 2"></path><path d="M14 10V9a2 2 0 0 0-2-2a2 2 0 0 0-2 2v1"></path><path d="M10 9.5V4a2 2 0 0 0-2-2a2 2 0 0 0-2 2v10"></path><path d="M18 11a2 2 0 1 1 4 0v3a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.86-5.99-2.34l-3.6-3.6a2 2 0 0 1 2.83-2.82L7 15"></path>')
 MICI = _LI('<path d="M12 3a3 3 0 0 0-3 3v6a3 3 0 0 0 6 0V6a3 3 0 0 0-3-3Z"></path><path d="M19 11a7 7 0 0 1-14 0M12 18v3"></path>')
 _ACARD = f'box-sizing: border-box; border-radius: 14px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}; padding: 4px 8px 4px 16px; display: flex; flex-direction: column'
 def _ALEVEL(lab, val, setv):
     return (f'<div style="display: flex; align-items: center; gap: 12px; padding-right: 8px"><input type="range" min="0" max="100" step="5" value="{{{{{val}}}}}" onChange="{{{{{setv}}}}}" aria-label="{lab} volume" style="flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: {INK}">'
             f'<span style="flex: none; width: 40px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums">{{{{{val}}}}}%</span></div>')
+def _APAN():
+    return (f'<div style="display: flex; align-items: center; gap: 12px; padding-right: 8px"><span style="flex: none; width: 28px; font-size: 13px; color: {SOFT}">Pan</span><input type="range" min="-100" max="100" step="10" value="{{{{p.pan}}}}" onChange="{{{{p.setPan}}}}" aria-label="{{{{p.name}}}} pan" aria-valuetext="{{{{p.panL}}}}" style="flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: {INK}">'
+            f'<span style="flex: none; width: 40px; text-align: right; font-size: 14px; font-variant-numeric: tabular-nums">{{{{p.panL}}}}</span></div>')
+_LT_BPM = [96, 98, 100, 97, 94, 92, 90, 93, 96, 99, 102, 104, 103, 100, 97, 95, 92, 88, 86, 90, 94, 96, 98, 97, 96, 95, 94, 92, 90, 86, 82, 78]
+def _ltgraph():
+    x0, x1, top, mid, bot = 32, 300, 8, 40, 72
+    lo, hi = 72, 120
+    y = lambda bpm: bot - (bpm - lo) / (hi - lo) * (bot - top)
+    step = (x1 - x0) / (len(_LT_BPM) - 1)
+    pts = ' '.join(f'{x0 + i * step:.1f},{y(b):.1f}' for i, b in enumerate(_LT_BPM))
+    bars = ''.join(f'<line x1="{x0 + i * 4 * step:.1f}" x2="{x0 + i * 4 * step:.1f}" y1="{top}" y2="{bot}" stroke="{LINE}" stroke-width="1"/>' for i in range(8))
+    nums = ''.join(f'<text x="{x0 + i * 4 * step:.1f}" y="88" font-size="12" fill="{SOFT}">{i + 1}</text>' for i in (0, 3, 7))
+    axis = ''.join(f'<text x="0" y="{y(b) + 4:.1f}" font-size="12" fill="{SOFT}" style="font-variant-numeric: tabular-nums">{b}</text>' for b in (120, 96, 72))
+    return (f'<div style="border-top: 1px solid {LINE}; padding: 12px 16px 8px"><svg role="img" aria-label="Recorded tempo, bars 1 to 8, written 96" viewBox="0 0 300 92" style="display: block; width: 100%; height: auto; overflow: visible">'
+            f'{bars}<line x1="{x0}" x2="{x1}" y1="{y(96):.1f}" y2="{y(96):.1f}" stroke="{SOFT}" stroke-width="1" stroke-dasharray="3 3"/>'
+            f'<polyline points="{pts}" fill="none" stroke="{INK}" stroke-width="1.75" stroke-linejoin="round" stroke-linecap="round"/>{axis}{nums}</svg></div>')
+LTGRAPH = _ltgraph()
 def AUDPANEL(phone=False):
     d = 44 if phone else 40
     ib = lambda lab, act, on, svg: f'<button type="button" aria-label="{lab} {{{{p.name}}}}" data-tip="{lab}" aria-pressed="{{{{p.{on}}}}}" onClick="{{{{p.{act}}}}}" style="flex: none; width: {d}px; height: {d}px; border: 0; border-radius: {d // 2}px; background: {{{{p.{on}Bg}}}}; color: {{{{p.{on}Fg}}}}; display: flex; align-items: center; justify-content: center; cursor: pointer">{svg}</button>'
     room = f'<section aria-label="Room" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Room</h3>{SEGC("hdRooms", 36, 14, True)}</section>'
+    tune = f'<div style="min-height: 48px; display: flex; align-items: center; gap: 12px"><span style="flex: 1; min-width: 0; font-size: 15px">Concert pitch</span>' + STEPPER('hdTuneL', 'hdTuneDn', 'hdTuneUp', 96, less='Lower', more='Higher') + '</div>'
+    tuning = f'<section aria-label="Tuning" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Tuning</h3>{tune}</section>'
+    live = (f'<div style="{_ACARD}; padding: 0">' + SWITCHROW('Play live tempo', 'hdLtOn', 'hdLt', 'hdLtTr', 'hdLtKn', line=False)
+            + f'<sc-if value="{{{{hdLtSome}}}}" hint-placeholder-val="{{{{false}}}}">{LTGRAPH}</sc-if></div>'
+            + f'<div style="{_ACARD}; padding: 0">' + SWITCHROW('Count-in', 'hdLtCntOn', 'hdLtCnt', 'hdLtCntTr', 'hdLtCntKn', line=False) + f'<div style="box-shadow: inset 0 1px 0 {LINE}; padding: 8px 12px 12px; display: flex; flex-direction: column; gap: 8px"><div style="font-size: 15px">Tap points</div>' + SEGC('hdLtPts', 36, 14, True) + '</div>' + SWITCHROW('Beat multiples', 'hdLtMulOn', 'hdLtMul', 'hdLtMulTr', 'hdLtMulKn')
+            + f'<div style="box-shadow: inset 0 1px 0 {LINE}; padding: 8px 12px 4px"><div style="font-size: 15px">Sensitivity</div><div style="display: flex; align-items: center; gap: 12px"><span style="flex: none; font-size: 13px; color: {SOFT}">Smooth</span><input type="range" min="0" max="100" step="10" value="{{{{hdLtSens}}}}" onChange="{{{{hdLtSensSet}}}}" aria-label="Sensitivity" aria-valuetext="{{{{hdLtSensL}}}}" style="flex: 1; min-width: 0; height: 40px; margin: 0; accent-color: {INK}"><span style="flex: none; font-size: 13px; color: {SOFT}">Follow</span></div></div></div>'
+            + '<div style="display: flex; gap: 8px">' + BTN('{{hdLtRecL}}', 'hdLtRec', kind='quiet', h=44) + BTN('Clear', 'hdLtClr', kind='quiet', h=44, attrs='disabled="{{hdLtNone}}" ') + '</div>')
+    livesec = f'<section aria-label="Live tempo" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Live tempo</h3>{live}</section>'
     master = (f'<div style="{_ACARD}"><div style="min-height: 44px; display: flex; align-items: center"><span style="flex: 1; font-size: 15px; font-weight: 600">Master volume</span></div>'
               + _ALEVEL('Master', 'hdVolM', 'hdSetVolM') + '</div>')
     part = (f'<div style="{_ACARD}"><div style="min-height: 44px; display: flex; align-items: center; gap: 4px"><span aria-hidden="true" style="flex: none; display: flex; margin-right: 8px; color: {SOFT}"><sc-if value="{{{{p.isVoice}}}}" hint-placeholder-val="{{{{false}}}}">{MICI}</sc-if><sc-if value="{{{{p.isKeys}}}}" hint-placeholder-val="{{{{true}}}}">{SZ(KEYSI, 20)}</sc-if></span>'
             f'<span style="flex: 1; min-width: 0; font-size: 15px; font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis">{{{{p.name}}}}</span>'
-            + ib('Solo', 'doSolo', 'solo', SOLOS) + ib('Mute', 'doMute', 'mute', MUTEI) + '</div>' + _ALEVEL('{{p.name}}', 'p.v', 'p.setV') + '</div>')
+            + (f'<button type="button" aria-label="Test sound {{{{p.name}}}}" data-tip="Test sound" onClick="{{{{hdTest}}}}" style="flex: none; width: {d}px; height: {d}px; border: 0; border-radius: {d // 2}px; background: transparent; color: {INK}; display: flex; align-items: center; justify-content: center; cursor: pointer">' + PLAY.replace('width="22" height="22"', 'width="18" height="18"') + '</button>') + ib('Solo', 'doSolo', 'solo', SOLOS) + MUTEB(d) + '</div>' + _ALEVEL('{{p.name}}', 'p.v', 'p.setV') + _APAN() + '</div>')
     parts = f'<section aria-label="Volume" style="display: flex; flex-direction: column; gap: 8px"><h3 style="margin: 0; font-size: 15px; font-weight: 600">Volume</h3>{master}<sc-for list="{{{{hdParts}}}}" as="p" hint-placeholder-count="2">{part}</sc-for></section>'
     if phone:
-        return f'<div style="display: flex; flex-direction: column; gap: 24px; padding: 4px 0 0">{room}{parts}</div>'
+        return f'<div style="display: flex; flex-direction: column; gap: 24px; padding: 4px 0 0">{room}{tuning}{livesec}{parts}</div>'
     return ('<div style="display: flex; flex-direction: column">' + FOLD('Room', WAVESI, 'Room', SEGC('hdRooms', 36, 14, True), first=True)
+            + FOLD('Tune', GAUGEI, 'Tuning', tune)
+            + FOLD('Live', TAPI, 'Live tempo', live)
             + FOLD('Vol', AUDIOI, 'Volume', master + f'<sc-for list="{{{{hdParts}}}}" as="p" hint-placeholder-count="2">{part}</sc-for>') + '</div>')
 HDRKEYSBTN = (f'<button type="button" aria-label="Piano keys" data-tip="Piano keys · K" aria-haspopup="dialog" aria-expanded="{{{{hdKeysOn}}}}" onClick="{{{{hdKeys}}}}" style="{_HB}">'
               + SZ(KEYSI, 20) + '</button>').replace(f'style="{_HB}"', f'style="{_HB}; background: {{{{hdKeysBg}}}}; color: {ONB}"', 1)
@@ -898,23 +997,25 @@ def HDRKEYS(S, SET, TOAST, play, playing, loop, loop_on, loop_tip, parts):
             " const tg = (k) => () => SET({ hdPop: pop === k ? null : k, hdSub: null }); const SUBS = {}; for (const k of ['Mode', 'Hands', 'Aud', 'Met', 'Speed']) { SUBS['hdSub' + k + 'On'] = sub === k; SUBS['hdGo' + k] = () => SET({ hdSub: k }); }"
             " const sg = (list, cur, pick) => list.map(([id, l]) => ({ l, on: id === cur ? 'true' : 'false', bg: id === cur ? '#FEFDFB' : 'transparent', sh: id === cur ? '0 1px 2px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.08)' : 'none', fw: id === cur ? 600 : 500, pick: () => pick(id) }));"
             " const sp = S.speed ?? 100; const met = S.metro ? 'on' : (S.countBars ?? 1) ? 'count' : 'off'; const NEXT = { count: 'on', on: 'off', off: 'count' }; const MN = { count: 'Metronome: count-in', on: 'Metronome: on', off: 'Metronome: off' };"
-            " const hands = (S.showR ?? 'show') === 'hide' ? 'lh' : (S.showL ?? 'show') === 'hide' ? 'rh' : 'both'; const rec = !!S.rec; const solo = S.solo ?? null; const mute = S.mute ?? [];"
+            " const hands = (S.showR ?? 'show') === 'hide' ? 'lh' : (S.showL ?? 'show') === 'hide' ? 'rh' : 'both'; const rec = !!S.rec; const solo = S.solo ?? null; const mute = S.mute ?? []; const half = S.half ?? [];"
             " const kb = S.keys === false ? 'off' : (S.kbStyle ?? '3d'); const tr = S.trans ?? 0; const KEYS = ['G major', 'A♭ major', 'A major', 'B♭ major', 'B major', 'C major', 'D♭ major', 'D major', 'E♭ major', 'E major', 'F major', 'F♯ major'];"
-            " return { ...SUBS, hdSubBack: () => SET({ hdSub: null }), hdOptsMain: pop === 'opts' && !sub, hdKeysMain: pop === 'keys' && !sub, hdClose: () => SET(shut), hdStart: () => SET({ bar: 1, beat: 1, ...shut }), hdPlay: " + play + ", hdPlayTip: (" + playing + ") ? 'Pause' : 'Play',"
+            " const tune = S.tune ?? 440; return { ...SUBS, hdTuneL: 'A = ' + tune + ' Hz', hdTuneDn: () => SET({ tune: Math.max(415, tune - 1) }), hdTuneUp: () => SET({ tune: Math.min(466, tune + 1) }), hdLtOn: (S.lt && S.ltOn !== false) ? 'true' : 'false', hdLtTr: (S.lt && S.ltOn !== false) ? '#44684A' : '#DAD1C8', hdLtKn: (S.lt && S.ltOn !== false) ? 22 : 2, hdLt: () => S.lt && SET({ ltOn: S.ltOn === false }), hdLtNone: S.lt ? null : 'true', hdLtSome: !!S.lt, hdTest: () => {}, hdGapL: (S.gap ?? 2) + ' s', hdGapDn: () => SET({ gap: Math.max(0, (S.gap ?? 2) - 0.5) }), hdGapUp: () => SET({ gap: Math.min(10, (S.gap ?? 2) + 0.5) }), hdGapDnDis: (S.gap ?? 2) <= 0 ? 'true' : null, hdGapUpDis: (S.gap ?? 2) >= 10 ? 'true' : null, hdNotesOff: () => SET({ " + TOAST("'All notes off'") + " }), hdLtPts: [['beat', 'Beat'], ['half', 'Half bar'], ['bar', 'Bar']].map(([id, l]) => { const on = (S.ltPts ?? 'beat') === id; return { l, on: on ? 'true' : 'false', bg: on ? '#FEFDFB' : 'transparent', sh: on ? '0 1px 2px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.08)' : 'none', fw: on ? 600 : 500, pick: () => SET({ ltPts: id }) }; }), hdLtCntOn: S.ltCnt === false ? 'false' : 'true', hdLtCntTr: S.ltCnt === false ? '#DAD1C8' : '#44684A', hdLtCntKn: S.ltCnt === false ? 2 : 22, hdLtCnt: () => SET({ ltCnt: S.ltCnt === false }), hdLtMulOn: S.ltMul === false ? 'false' : 'true', hdLtMulTr: S.ltMul === false ? '#DAD1C8' : '#44684A', hdLtMulKn: S.ltMul === false ? 2 : 22, hdLtMul: () => SET({ ltMul: S.ltMul === false }), hdLtSens: S.ltSens ?? 50, hdLtSensL: (S.ltSens ?? 50) + '%', hdLtSensSet: (e) => SET({ ltSens: Number(e.target.value) }), hdLtRecL: S.ltRec ? 'Stop' : 'Record', hdLtRec: () => SET(S.ltRec ? { ltRec: false, lt: true, ltOn: true, " + TOAST("'Live tempo kept · bars 1–8'") + " } : { ltRec: true, " + TOAST("'Tap Space on each beat'") + " }), hdLtClr: () => SET({ lt: false, " + TOAST("'Live tempo cleared'") + " }), hdSubBack: () => SET({ hdSub: null }), hdOptsMain: pop === 'opts' && !sub, hdKeysMain: pop === 'keys' && !sub, hdClose: () => SET(shut), hdStart: () => SET({ bar: 1, beat: 1, ...shut }), hdPlay: " + play + ", hdPlayTip: (" + playing + ") ? 'Pause' : 'Play',"
             " hdPlayD: (" + playing + ") ? 'M7 4h4v16H7zM13 4h4v16h-4z' : 'M7 4.5v15a1 1 0 0 0 1.5.86l12.5-7.5a1 1 0 0 0 0-1.72L8.5 3.64A1 1 0 0 0 7 4.5z',"
             " hdOpts: tg('opts'), hdOptsOn: pop === 'opts', hdOptsX: pop === 'opts' ? 'true' : 'false',"
             " hdMet: () => { const n = NEXT[met]; SET({ metro: n === 'on', countBars: n === 'off' ? 0 : 1, " + TOAST("MN[n]") + " }); }, hdMetTip: MN[met], hdMetOff: met === 'off', "
             " hdLoop: " + loop + ", hdLoopOn: (" + loop_on + ") ? 'true' : 'false', hdLoopPh: (" + loop_on + ") ? '#A8551F' : '#332921', hdLoopTip: " + loop_tip + ","
-            " hdTr: tg('tr'), hdTrOn: pop === 'tr', hdTrX: pop === 'tr' ? 'true' : 'false', hdTrL: (tr > 0 ? '+' : tr < 0 ? '−' : '') + Math.abs(tr), hdKeyL: KEYS[((tr % 12) + 12) % 12], hdTrUp: () => SET({ trans: Math.min(11, tr + 1) }), hdTrDown: () => SET({ trans: Math.max(-11, tr - 1) }), hdTrUpDis: tr >= 11, hdTrDownDis: tr <= -11, hdTrMoved: tr !== 0, hdTrReset: () => SET({ trans: 0 }), hdMidi: tg('midi'), hdMidiAny: (S.midiDev ?? 'fp30') !== 'none', hdMidiNone: (S.midiDev ?? 'fp30') === 'none', hdSnd: () => SET({ midiSnd: !S.midiSnd }), hdSndOn: S.midiSnd ? 'true' : 'false', hdSndTr: S.midiSnd ? '#44684A' : '#DAD1C8', hdSndKn: S.midiSnd ? 22 : 2, hdMidiOn: pop === 'midi', hdMidiX: pop === 'midi' ? 'true' : 'false', hdMidiBg: pop === 'midi' ? 'rgba(254,253,251,.16)' : 'transparent', hdOptsBg: pop === 'opts' ? 'rgba(254,253,251,.16)' : 'transparent', hdKeys: tg('keys'), hdKeysOn: pop === 'keys', hdKeysBg: pop === 'keys' ? 'rgba(254,253,251,.16)' : 'transparent', hdKeysPh: pop === 'keys' || kb !== 'off' ? '#A8551F' : '#332921', hdOptsPh: pop === 'opts' ? '#A8551F' : '#332921',"
+            " hdTr: tg('tr'), hdTrOn: pop === 'tr', hdTrX: pop === 'tr' ? 'true' : 'false', hdTrL: (tr > 0 ? '+' : tr < 0 ? '−' : '') + Math.abs(tr), hdKeyL: KEYS[((tr % 12) + 12) % 12], hdTrUp: () => SET({ trans: Math.min(11, tr + 1) }), hdTrDown: () => SET({ trans: Math.max(-11, tr - 1) }), hdTrUpDis: tr >= 11, hdTrDownDis: tr <= -11, hdTrMoved: tr !== 0, hdTrReset: () => SET({ trans: 0 }), hdMidi: tg('midi'), hdMidiAny: (S.midiDev ?? 'fp30') !== 'none', hdMidiNone: (S.midiDev ?? 'fp30') === 'none', hdSnd: () => SET({ midiSnd: !S.midiSnd }), hdSndOn: S.midiSnd ? 'true' : 'false', hdSndTr: S.midiSnd ? '#44684A' : '#DAD1C8', hdSndKn: S.midiSnd ? 22 : 2, hdBal: () => SET({ noBalance: !S.noBalance }), hdBalOn: S.noBalance ? 'false' : 'true', hdBalTr: S.noBalance ? '#DAD1C8' : '#44684A', hdBalKn: S.noBalance ? 2 : 22, hdRep: () => SET({ noRepeats: !S.noRepeats }), hdAgain: () => SET({ again: !S.again }), hdLow: () => SET({ lowCpu: !S.lowCpu }), hdLowOn: S.lowCpu ? 'true' : 'false', hdLowTr: S.lowCpu ? '#44684A' : '#DAD1C8', hdLowKn: S.lowCpu ? 22 : 2, hdAgainOn: S.again ? 'true' : 'false', hdAgainTr: S.again ? '#44684A' : '#DAD1C8', hdAgainKn: S.again ? 22 : 2, hdRepOn: S.noRepeats ? 'false' : 'true', hdRepTr: S.noRepeats ? '#DAD1C8' : '#44684A', hdRepKn: S.noRepeats ? 2 : 22, hdMidiOn: pop === 'midi', hdMidiX: pop === 'midi' ? 'true' : 'false', hdMidiBg: pop === 'midi' ? 'rgba(254,253,251,.16)' : 'transparent', hdOptsBg: pop === 'opts' ? 'rgba(254,253,251,.16)' : 'transparent', hdKeys: tg('keys'), hdKeysOn: pop === 'keys', hdKeysBg: pop === 'keys' ? 'rgba(254,253,251,.16)' : 'transparent', hdKeysPh: pop === 'keys' || kb !== 'off' ? '#A8551F' : '#332921', hdOptsPh: pop === 'opts' ? '#A8551F' : '#332921',"
             " hdRooms: ['Off', 'Studio', 'Hall', 'Cathedral'].map((l) => { const on = (S.room ?? 'Off') === l; return { l, on: on ? 'true' : 'false', bg: on ? '#FEFDFB' : 'transparent', sh: on ? '0 1px 2px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.08)' : 'none', fw: on ? 600 : 500, pick: () => SET({ room: l }) }; }),"
-            " hdRec: () => SET({ rec: !rec, " + TOAST("rec ? 'Recording stopped · Recording 4 kept' : 'Recording · play on your keyboard'") + " }), hdRecOn: rec ? 'true' : 'false', hdRecL: rec ? 'Stop recording' : 'Record', hdRecR: rec ? '2px' : '6px',"
+            " hdRec: () => SET({ rec: !rec, " + TOAST("rec ? 'Recording stopped · Recording 4 kept' : 'Recording · play on your keyboard'") + " }), hdRetro: () => SET({ " + TOAST("'Recording 4 kept · what you just played'") + " }), hdRecOn: rec ? 'true' : 'false', hdRecL: rec ? 'Stop recording' : 'Record', hdRecR: rec ? '2px' : '6px',"
             " hdSpeedL: (sp / 100).toFixed(1) + '×', hdSlower: () => SET({ speed: Math.max(20, sp - 10) }), hdFaster: () => SET({ speed: Math.min(200, sp + 10) }), hdSlowerDis: sp <= 20, hdFasterDis: sp >= 200,"
             " hdVolM: S.volM ?? 100, hdRoomL: (S.volM ?? 100) + '%', hdSetVolM: (e) => SET({ volM: Number(e.target.value) }),"
-            " hdParts: " + P + ".map(([id, name]) => { const so = solo === id, mu = mute.includes(id); const v = S['vol' + id] ?? 100; return { name, isVoice: id === 'V', isKeys: id !== 'V', v, setV: (e) => SET({ ['vol' + id]: Number(e.target.value) }),"
-            " solo: so ? 'true' : 'false', soloBg: so ? '#332921' : 'transparent', soloFg: so ? '#FEFDFB' : '#332921', mute: mu ? 'true' : 'false', muteBg: mu ? '#332921' : 'transparent', muteFg: mu ? '#FEFDFB' : '#332921',"
-            " doSolo: () => SET({ solo: so ? null : id }), doMute: () => SET({ mute: mu ? mute.filter((m) => m !== id) : [...mute, id] }) }; }) }; })(), "
+            " hdParts: " + P + ".map(([id, name]) => { const so = solo === id, mu = mute.includes(id), hf = half.includes(id); const v = S['vol' + id] ?? 100; const pan = S['pan' + id] ?? 0; return { name, isVoice: id === 'V', isKeys: id !== 'V', v, setV: (e) => SET({ ['vol' + id]: Number(e.target.value) }), pan, panL: pan === 0 ? 'C' : (pan < 0 ? 'L ' : 'R ') + Math.abs(pan), setPan: (e) => SET({ ['pan' + id]: Number(e.target.value) }),"
+            " solo: so ? 'true' : 'false', soloBg: so ? '#332921' : 'transparent', soloFg: so ? '#FEFDFB' : '#332921', mute: mu ? 'true' : hf ? 'mixed' : 'false', muteBg: mu ? '#332921' : hf ? '#EEE9E2' : 'transparent', muteFg: mu ? '#FEFDFB' : '#332921', muteHalf: hf, muteFull: !hf, muteL: (mu ? 'Unmute ' : hf ? 'Mute ' : 'Half mute ') + name, muteTip: mu ? 'Muted · press to unmute' : hf ? 'Half muted · press to mute' : 'Half mute, then mute',"
+            " doSolo: () => SET({ solo: so ? null : id }), doMute: () => SET(mu ? { mute: mute.filter((m) => m !== id) } : hf ? { half: half.filter((m) => m !== id), mute: [...mute, id] } : { half: [...half, id] }) }; }) }; })(), "
             + SELKEYS(S, '(' + SET + ')', [('selMode', [('play', 'Listen'), ('wait', 'Wait')], f"({S}.mode === 'wait' ? 'wait' : 'play')", f"(id) => ({SET})({{ mode: id }})"),
                                        ('selHands', [('both', 'Both hands'), ('rh', 'Right hand'), ('lh', 'Left hand')], f"(({S}.showR ?? 'show') === 'hide' ? 'lh' : ({S}.showL ?? 'show') === 'hide' ? 'rh' : 'both')", f"(id) => ({SET})({{ showR: id === 'lh' ? 'hide' : 'show', showL: id === 'rh' ? 'hide' : 'show' }})"),
+                                       ('selEsp', [('meccanico', 'Meccanico'), ('senza', 'Senza espressivo'), ('poco', 'Poco espressivo'), ('espressivo', 'Espressivo'), ('molto', 'Molto espressivo')], f"({S}.esp ?? 'espressivo')", f"(id) => ({SET})({{ esp: id }})"),
+                                       ('selRub', [('meccanico', 'Meccanico'), ('senza', 'Senza rubato'), ('poco', 'Poco rubato'), ('rubato', 'Rubato'), ('piu', 'Più rubato'), ('molto', 'Molto rubato')], f"({S}.rub ?? 'meccanico')", f"(id) => ({SET})({{ rub: id }})"),
                                        ('selKb', [('3d', '3D'), ('2d', '2D'), ('off', 'Off')], f"({S}.keys === false ? 'off' : ({S}.kbStyle ?? '3d'))", f"(id) => ({SET})(id === 'off' ? {{ keys: false }} : {{ keys: true, kbStyle: id }})"),
                                        ('selLab', [('none', 'None'), ('c', 'C only'), ('all', 'All notes')], f"({S}.kbLabels ?? 'c')", f"(id) => ({SET})({{ kbLabels: id }})"),
                                        ('selMidi', [('fp30', 'Roland FP-30X'), ('none', 'None')], f"({S}.midiDev ?? 'fp30')", f"(id) => ({SET})({{ midiDev: id }})"),
@@ -994,7 +1095,9 @@ def VIEWPANEL(links=False, inset=True):
                               + SEGC(name + 'Seg', 36, 14, True) + '</div>')
     sheet = (segh('Layout', 'selLayout') +
              f'<div style="display: flex; flex-direction: column; gap: 8px"><h4 style="margin: 0; font-size: 13px; font-weight: 600; color: {SOFT}">On the page</h4><div style="{_CARD}">'
-             f'<sc-for list="{{{{showChips}}}}" as="c" hint-placeholder-count="6">' + SWITCHROW('{{c.name}}', 'c.on', 'c.pick', 'c.track', 'c.knob').replace(f'box-shadow: inset 0 1px 0 {LINE};', 'border-top: {{c.sep}};') + '</sc-for></div></div>')
+             f'<sc-for list="{{{{showChips}}}}" as="c" hint-placeholder-count="6">' + SWITCHROW('{{c.name}}', 'c.on', 'c.pick', 'c.track', 'c.knob').replace(f'box-shadow: inset 0 1px 0 {LINE};', 'border-top: {{c.sep}};') + '</sc-for></div></div>'
+             + f'<sc-if value="{{{{hasHear}}}}" hint-placeholder-val="{{{{false}}}}"><div style="display: flex; flex-direction: column; gap: 8px"><h4 style="margin: 0; font-size: 13px; font-weight: 600; color: {SOFT}">While editing</h4><div style="{_CARD}">'
+             f'<sc-for list="{{{{hearChips}}}}" as="c" hint-placeholder-count="2">' + SWITCHROW('{{c.name}}', 'c.on', 'c.pick', 'c.track', 'c.knob').replace(f'box-shadow: inset 0 1px 0 {LINE};', 'border-top: {{c.sep}};') + '</sc-for></div></div></sc-if>')
     dia = f'<div style="{_CARD}">' + SWITCHROW('Beat strip', 'dStripSw.on', 'dStripSw.flip', 'dStripSw.track', 'dStripSw.knob', False) + SWITCHROW('Lyrics line', 'dLineSw.on', 'dLineSw.flip', 'dLineSw.track', 'dLineSw.knob') + '</div>'
     grid = segh('Bars per row', 'selPerRow')
     lyr = (segh('Text size', 'selText') + f'<div style="{_CARD}">' + SWITCHROW('Chord diagrams', 'lSumSw.on', 'lSumSw.flip', 'lSumSw.track', 'lSumSw.knob', False)
@@ -1009,7 +1112,7 @@ def SELFROM(S, SET, name, expr):
 
 CHEV_UD = '<svg viewBox="0 0 12 18" width="10" height="15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" style="flex: none; align-self: center; opacity: .55"><path d="m2.500 6.500 3.500-3.500 3.500 3.500M2.500 11.500l3.500 3.500 3.500-3.500"></path></svg>'
 def SELROW(label, name, line=True):
-    return (f'<div style="position: relative; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 4px 0 12px;' + (f' box-shadow: inset 0 1px 0 {LINE}' if line else '') + '">'
+    return (f'<div style="position: relative; min-height: 44px; display: flex; align-items: center; gap: 12px; padding: 0 8px 0 12px;' + (f' box-shadow: inset 0 1px 0 {LINE}' if line else '') + '">'
             f'<span style="flex: 1; min-width: 0; font-size: 15px">{label}</span>'
             f'<button type="button" aria-haspopup="listbox" aria-expanded="{{{{{name}X}}}}" aria-label="{label}: {{{{{name}V}}}}" onClick="{{{{{name}Tg}}}}" style="flex: none; height: 40px; padding: 0 8px 0 12px; border: 0; border-radius: 12px; background: {{{{{name}Bg}}}}; color: {INK}; font: inherit; font-size: 15px; display: flex; align-items: center; gap: 4px; cursor: pointer">{{{{{name}V}}}}<span aria-hidden="true" style="display: flex; color: {SOFT}">{CHEV_UD}</span></button>'
             f'<sc-if value="{{{{{name}On}}}}" hint-placeholder-val="{{{{false}}}}"><div onClick="{{{{{name}Tg}}}}" style="position: fixed; inset: 0; z-index: 69"></div><div role="listbox" aria-label="{label}" style="{_SMBOX}; right: 4px; top: 42px; width: 200px">'
@@ -1019,7 +1122,7 @@ def SELKEYS(S, SET, specs):
     for name, opts, cur, pick in specs:
         L = repr([list(x) for x in opts])
         out.append(f"...((c) => ({{ {name}V: ({L}.find((o) => o[0] === c) || [0, ''])[1], {name}On: {S}.selPop === '{name}', {name}X: {S}.selPop === '{name}' ? 'true' : 'false', {name}Bg: {S}.selPop === '{name}' ? '#EEE9E2' : 'transparent', "
-                   f"{name}Tg: () => {SET}({{ selPop: {S}.selPop === '{name}' ? null : '{name}' }}), {name}Opts: {L}.map(([id, l]) => ({{ l, cur: id === c, on: id === c ? 'true' : 'false', pick: () => {{ ({pick})(id); {SET}({{ selPop: null }}); }} }})) }}))({cur}),")
+                   f"{name}Tg: () => {SET}({{ selPop: {S}.selPop === '{name}' ? null : '{name}' }}), {name}Opts: {L}.map(([id, l]) => ({{ l, cur: id === c, on: id === c ? 'true' : 'false', bg: id === c ? '#FEFDFB' : 'transparent', sh: id === c ? '0 1px 2px rgba(51,41,33,.18), 0 0 0 0.5px rgba(51,41,33,.08)' : 'none', fw: id === c ? 600 : 500, pick: () => {{ ({pick})(id); {SET}({{ selPop: null }}); }} }})) }}))({cur}),")
     return ' '.join(out)
 
 def ACCPANEL():
@@ -1033,6 +1136,7 @@ def ACCPANEL():
             + '<sc-if value="{{fAccOn}}" hint-placeholder-val="{{true}}"><div style="display: flex; flex-direction: column; gap: 8px">' + body + '</div></sc-if></section></sc-if>')
 
 DELI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M21 5H9l-7 7 7 7h12a1 1 0 0 0 1-1V6a1 1 0 0 0-1-1Z"></path><path d="m17 9-6 6M11 9l6 6"></path></svg>'
+SELI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><path d="M5 3a2 2 0 0 0-2 2M19 3a2 2 0 0 1 2 2M5 21a2 2 0 0 1-2-2M9 3h1M9 21h1M14 3h1M3 9v1M21 9v1M3 14v1"></path><path d="m12 12 4 10 1.7-5.3L23 15l-11-3Z"></path></svg>'
 COPYI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><rect x="8" y="8" width="13" height="13" rx="2"></rect><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"></path></svg>'
 CUTI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><circle cx="6" cy="6" r="3"></circle><circle cx="6" cy="18" r="3"></circle><path d="M20 4 8.12 15.88M14.47 14.48 20 20M8.12 8.12 12 12"></path></svg>'
 PASTEI = f'<svg viewBox="0 0 24 24" width="22" height="22" {I}><rect x="8" y="2" width="8" height="4" rx="1"></rect><path d="M16 4h2a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h2"></path></svg>'
@@ -1045,6 +1149,9 @@ ACTS_P = (DISABLED_CSS + f'<div role="toolbar" aria-label="Edit" style="flex: no
 TSEP = f'<span aria-hidden="true" style="flex: none; width: 1px; height: 24px; margin: 0 4px; background: {LINE}"></span>'
 CLIP = TBTN('Delete', DELI, 'delNote', 'Delete · ⌫') + TSEP + TBTN('Undo', UNDO, 'undo', 'Undo · ⌘Z', 'undoDis') + TBTN('Redo', REDO, 'redo', 'Redo · ⇧⌘Z', 'redoDis') + TSEP + TBTN('Copy', COPYI, 'copied', 'Copy · ⌘C') + TBTN('Cut', CUTI, 'cut', 'Cut · ⌘X') + TBTN('Paste', PASTEI, 'pasted', 'Paste · ⌘V')
 
+SELB = TBTN('Select', SELI, 'openSel', 'Select')
+CLIP_SEL = CLIP + SELB
+ACTS_SEL = ACTS_P.removesuffix('</div>') + TBTN('Select', SELI, 'openSel', 'Select', col=SOFT) + '</div>'
 _EO = 'cubic-bezier(.22,1,.36,1)'
 PE_MOTION = ('<style data-motion>@keyframes pe-pop { from { opacity: 0; scale: .96 } } @keyframes pe-push { from { translate: 100% 0 } } '
              '@keyframes pe-fade { from { opacity: 0 } } @keyframes pe-toast { from { opacity: 0; translate: 0 12px } } '
@@ -1062,11 +1169,12 @@ PE_MOTION = ('<style data-motion>@keyframes pe-pop { from { opacity: 0; scale: .
 XI = f'<svg viewBox="0 0 24 24" width="20" height="20" {I}><path d="M18 6 6 18M6 6l12 12"></path></svg>'
 _PIF = lambda c, inner, h='false': f'<sc-if value="{{{{{c}}}}}" hint-placeholder-val="{{{{{h}}}}}">{inner}</sc-if>'
 _SACT = lambda icon, t, k: f'<button type="button" onClick="{{{{closeSheet}}}}" style="min-height: 48px; padding: 0 12px; border: 0; border-radius: 10px; background: transparent; color: {INK}; font: inherit; display: flex; align-items: center; gap: 12px; text-align: left; cursor: pointer"><span style="flex: none; width: 24px; height: 24px; display: flex; align-items: center; justify-content: center; color: {SOFT}">{icon}</span><span style="flex: 1; font-size: 15px">{t}</span><kbd style="font: inherit; font-size: 13px; color: {SOFT}">{k}</kbd></button>'
-SEARCHCARD_F = lambda sugg: (_PIF('searchOn', f'<div onClick="{{{{closeSheet}}}}" style="position: absolute; inset: 0; z-index: 60; background: rgba(51,41,33,.32)"></div>'
+SEARCHCARD_F = lambda sugg, more=(): (_PIF('searchOn', f'<div onClick="{{{{closeSheet}}}}" style="position: absolute; inset: 0; z-index: 60; background: rgba(51,41,33,.32)"></div>'
               f'<section role="dialog" aria-modal="true" aria-label="Search for an act" style="position: absolute; z-index: 61; left: 50%; top: 200px; width: 584px; transform: translateX(-50%); border-radius: 22px; background: {SHEET}; box-shadow: 0 0 0 1px {LINE}, 0 24px 48px -12px rgba(51,41,33,.35); display: flex; flex-direction: column">'
               f'<label style="height: 60px; padding: 0 20px; display: flex; align-items: center; gap: 12px; box-shadow: inset 0 -1px 0 {LINE}"><span style="display: flex; color: {SOFT}">{SEARCHI}</span><input type="search" autofocus aria-label="Search for an act" placeholder="Search for an act or a tool" enterkeyhint="search" autocapitalize="off" autocomplete="off" spellcheck="false" style="flex: 1; min-width: 0; height: 44px; border: 0; background: transparent; font: inherit; font-size: 17px; color: {INK}; outline: none"></label>'
               f'<div style="padding: 8px 8px 12px; display: flex; flex-direction: column"><span style="padding: 8px 12px; font-size: 13px; font-weight: 600; color: {SOFT}">Suggested</span>'
-              + ''.join(_SACT(*a) for a in sugg) + '</div>'
+              + ''.join(_SACT(*a) for a in sugg)
+              + (f'<span style="padding: 16px 12px 8px; font-size: 13px; font-weight: 600; color: {SOFT}">Shortcuts</span>' + ''.join(_SACT(*a) for a in more) if more else '') + '</div>'
               f'<div style="height: 44px; padding: 0 20px; display: flex; align-items: center; gap: 16px; font-size: 13px; color: {SOFT}; box-shadow: inset 0 1px 0 {LINE}"><span>↑↓ to choose</span><span>Enter to do</span><span>Esc to close</span></div></section>'))
 _KROW = lambda t, k: f'<div style="min-height: 40px; display: flex; align-items: center; justify-content: space-between; gap: 16px; box-shadow: inset 0 -1px 0 {FILL}"><span style="font-size: 15px">{t}</span><kbd style="font: inherit; font-size: 14px; color: {SOFT}">{k}</kbd></div>'
 _KGRP = lambda head, *rows: f'<div style="break-inside: avoid; padding-top: 16px"><h3 style="margin: 0 0 4px; font-size: 13px; font-weight: 600; color: {SOFT}">{head}</h3>' + ''.join(_KROW(t, k) for t, k in rows) + '</div>'

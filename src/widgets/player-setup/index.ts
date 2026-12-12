@@ -21,9 +21,12 @@ export { SettingsSheet } from './ui/SettingsSheet'
 export { StavesSection, type RecordingSync } from './ui/StavesSection'
 export { AudioPanel } from './ui/AudioPanel'
 export { PartsFold } from './ui/PartsFold'
-export {
-  SongVersions,
-  useBuiltInName,
-  useSongVersions,
-  type OpenedVersion,
-} from './ui/SongVersions'
+export { SongVersions } from './ui/SongVersions'
+export { useBuiltInName, useSongVersions, type OpenedVersion } from './ui/use-song-versions'
+export { PlayerPlayback } from './ui/PlayerSettings'
+export { TrainerSetup } from './ui/TrainerSetup'
+export { useTrainerHow } from './ui/use-trainer-how'
+export { SheetLayoutTools } from './ui/SheetLayoutTools'
+export { SheetViewFields } from './ui/SheetViewFields'
+export { ViewPanel, ViewSection } from './ui/ViewSection'
+export { EditingViewContext, OwnLayoutContext, type OwnLayout } from './model/layout-context'

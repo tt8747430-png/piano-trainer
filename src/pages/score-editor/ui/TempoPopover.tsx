@@ -1,10 +1,19 @@
+import { Plus, X } from 'lucide-react'
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PIECE_TEMPO } from '@/entities/piece'
-import { notesOf, type EditorState } from '@/features/score-editor'
-import { beatUnit, tempoMark, tempoUnitsFor, type Meter, type TempoUnit } from '@/shared/lib/music'
+import { fullLayout, PIECE_TEMPO, TEMPO_LOOKS, type TempoLook } from '@/entities/piece'
+import {
+  beatUnit,
+  tempoMark,
+  tempoUnitsFor,
+  unitNote,
+  type Meter,
+  type TempoUnit,
+} from '@/shared/lib/music'
+import { Segmented } from '@/shared/ui/Segmented'
 import { Button } from '@/shared/ui/primitives/button'
-import { TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
+import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
+import { tempoMarkedAtCaret } from '../model/caret-marks'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { SignPicker } from './SignPicker'
 
@@ -16,6 +25,57 @@ function markRange(unit: TempoUnit, meter: Meter) {
 }
 
 const CHANGE = { low: 20, high: 400 } as const
+const RANGE_STEP = 12
+
+function UpTo({
+  mark,
+  upTo,
+  high,
+  onChange,
+}: {
+  mark: number
+  upTo: number | null
+  high: number
+  onChange: (upTo: number | null) => void
+}) {
+  const { t } = useTranslation('editor')
+  return (
+    <FieldRow name={t('tempo.upTo')}>
+      {upTo === null ? (
+        <Button
+          type="button"
+          variant="outline"
+          disabled={mark >= high}
+          onClick={() => onChange(Math.min(high, mark + RANGE_STEP))}
+        >
+          <Plus aria-hidden />
+          {t('tempo.addRange')}
+        </Button>
+      ) : (
+        <div className="flex items-center gap-2">
+          <MarkStepper
+            mark={upTo}
+            low={mark + 1}
+            high={high}
+            label={t('tempo.upTo')}
+            onChange={onChange}
+          />
+          <Button
+            type="button"
+            variant="ghost"
+            size="icon"
+            aria-label={t('tempo.clearRange')}
+            title={t('tempo.clearRange')}
+            className="shrink-0"
+            onClick={() => onChange(null)}
+          >
+            <X aria-hidden />
+          </Button>
+        </div>
+      )}
+    </FieldRow>
+  )
+}
 
 function Actions({
   onSave,
@@ -49,10 +109,29 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
     tempoMark(state.draft.tempo, wasUnit, state.draft.meter),
   )
   const wasText = useEditorState((state) => state.draft.tempoText ?? null)
+  const wasUpTo = useEditorState((state) =>
+    state.draft.tempoTo === undefined
+      ? null
+      : tempoMark(state.draft.tempoTo, wasUnit, state.draft.meter),
+  )
+  const wasLook = useEditorState((state) => fullLayout(state.draft.layout).tempoLook)
   const was: TempoValue = { unit: wasUnit, mark: wasMark, text: wasText }
   const [value, setValue] = useState<TempoValue>(was)
+  const [chosenUpTo, setUpTo] = useState<number | null>(wasUpTo)
+  const [look, setLook] = useState<TempoLook>(wasLook)
   const { low, high } = markRange(value.unit, meter)
-  const changed = value.mark !== was.mark || value.unit !== was.unit || value.text !== was.text
+  const upTo =
+    chosenUpTo === null || value.mark >= high
+      ? null
+      : Math.min(high, Math.max(value.mark + 1, chosenUpTo))
+  const { t } = useTranslation('editor')
+  const words = value.text?.trim() ?? ''
+  const changed =
+    value.mark !== was.mark ||
+    value.unit !== was.unit ||
+    value.text !== was.text ||
+    upTo !== wasUpTo ||
+    look !== wasLook
   return (
     <div className="flex flex-col gap-3">
       <TempoField
@@ -64,7 +143,28 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
           const range = markRange(next.unit, meter)
           setValue({ ...next, mark: Math.min(range.high, Math.max(range.low, next.mark)) })
         }}
-      />
+      >
+        <UpTo mark={value.mark} upTo={upTo} high={high} onChange={setUpTo} />
+      </TempoField>
+      <div className="flex min-h-11 items-center gap-3">
+        <span aria-hidden className="w-24 shrink-0 text-sm">
+          {t('tempo.shown')}
+        </span>
+        <div className="min-w-0 flex-1">
+          <Segmented
+            label={t('tempo.shown')}
+            value={look === 'words' && !words ? 'mark' : look}
+            options={TEMPO_LOOKS.filter((each) => each !== 'words' || words).map((each) => ({
+              value: each,
+              label:
+                each === 'words'
+                  ? words
+                  : `${each === 'approx' ? 'c. ' : ''}${unitNote(value.unit)} = ${value.mark}${upTo === null ? '' : `–${upTo}`}`,
+            }))}
+            onChange={setLook}
+          />
+        </div>
+      </div>
       <Actions
         changed={changed}
         onSave={() => {
@@ -72,7 +172,9 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
             type: 'tempo',
             mark: value.mark,
             unit: value.unit,
-            text: value.text?.trim() || null,
+            text: words || null,
+            to: upTo,
+            look,
           })
           onDone()
         }}
@@ -80,14 +182,6 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
     </div>
   )
 }
-
-function tempoMarkedAtCaret(state: EditorState) {
-  return state.layer === 'chords'
-    ? undefined
-    : notesOf(state.draft, state.layer).find((n) => n.startTick === state.caret)?.marks?.tempo
-}
-
-export const tempoAtCaret = (state: EditorState) => tempoMarkedAtCaret(state) ?? state.draft.tempo
 
 function TempoChangePicker({ onDone }: { onDone: () => void }) {
   const { actions } = useScoreEditorContext()

@@ -72,7 +72,7 @@ export function FoldSection({
             aria-hidden
             strokeWidth={2.2}
             className={cn(
-              'size-4.5 shrink-0 text-foreground/55 transition-transform duration-200 ease-out',
+              'size-4.5 shrink-0 text-foreground/55 transition-transform duration-quick ease-out',
               open ? '' : '-rotate-90',
             )}
           />
@@ -108,7 +108,7 @@ export function FoldSection({
         className={cn(
           'flex flex-col gap-3',
           folded &&
-            'transition-[opacity,translate] duration-200 ease-out starting:-translate-y-1 starting:opacity-0 motion-reduce:transition-none',
+            'transition-[opacity,translate] duration-quick ease-out starting:-translate-y-1 starting:opacity-0 motion-reduce:transition-none',
         )}
       >
         {detail}

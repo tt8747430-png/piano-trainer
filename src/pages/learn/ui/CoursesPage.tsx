@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useCan } from '@/entities/library'
 import { useSetSearch } from '@/shared/lib'
 import { BackButton, ScreenHeader } from '@/shared/ui'
-import { CourseShelves, CoursesAbout, ShelfEditor, type LearnEdit } from '@/widgets/curriculum'
+import { CourseShelves, CoursesAbout, ShelfEditor, type LearnEdit } from '@/widgets/collection'
 
 export function CoursesPage() {
   const { t } = useTranslation('learn')

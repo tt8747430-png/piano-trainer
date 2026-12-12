@@ -5,12 +5,11 @@ import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
 import type { StepId } from '@/entities/step'
 import { selectIsLearned, useProgress, useProgressStoreApi } from '@/entities/progress'
-import { markLearned, unmarkLearned } from '@/features/mark-learned'
-import { recordSectionRead } from '@/features/record-reading'
+import { markLearned, unmarkLearned, recordSectionRead } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { useSettingsWindow, type SettingsWindowState } from '@/shared/lib'
 import { RoundButton, sayUndo, ScreenHeader, type EditAction, PageName } from '@/shared/ui'
-import { LessonView, type UpLink } from '@/widgets/lesson-view'
+import { LessonView, type UpLink } from '@/widgets/document'
 
 interface WayLink {
   readonly link: ReactElement

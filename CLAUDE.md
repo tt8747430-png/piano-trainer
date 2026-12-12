@@ -2,10 +2,12 @@
 
 Answer first, concisely, with no preamble or recap.
 
-**Read before anything, every time.** On session start, resume and after every compaction, read this file and the
-`owner-way` skill with its references in full, from the files, before any other work, then say which were read. Trust
-no summary, recap or note in their place, and check every claim about the repo or earlier work against the code, `git
-log` or the artifact. The SessionStart hook (`.claude/hooks/read-instructions.sh`) reminds you.
+**What is in front of you, every time.** On session start, resume and after every compaction the session-context hook
+(`.claude/hooks/session-context.mjs`) prints `RULES.md` (every standing rule, one line each), the loop plan's Now, open
+asks and queue, the canvas ledger's Pending lines and git's state. Then read the area's rulings in its spec and what
+the item in hand needs: a rule's full text (its pointer in `RULES.md`), the research section by heading. Trust no
+summary, recap or memory over them, and check every claim about the repo or earlier work against the code, `git log`
+or the artifact.
 
 Piano Trainer is an offline-first PWA where a learner learns and writes music on one score. React 19, Vite, strict
 TypeScript, Feature-Sliced Design (lint-enforced), English and Russian, Supabase behind optional accounts, deployed on
@@ -13,7 +15,7 @@ Vercel.
 
 | Read                                                         | For                                                     |
 | ------------------------------------------------------------ | ------------------------------------------------------- |
-| [`owner-way`](.claude/skills/owner-way/SKILL.md)             | how the owner wants work run; at every session start    |
+| [`owner-way`](.claude/skills/owner-way/SKILL.md)             | how the owner wants work run; by section, from `RULES.md` |
 | [`seven-questions`](.claude/skills/seven-questions/SKILL.md) | every screen, before each publish and port; its Scan first too |
 | [`edge-lines`](.claude/skills/edge-lines/SKILL.md)           | every screen: lines drawn, cards, focus, by the laws    |
 | [PRODUCT.md](PRODUCT.md)                                     | who it is for, what it claims, what stays true          |
@@ -42,12 +44,17 @@ This file is a map. A component's detail belongs in its area's spec; nothing goe
   eslint-plugin-boundaries 6, `@vite-pwa/assets-generator` 1.
 - **Complete, not partial.** Every string in `en` and `ru`; loading, empty, error and offline states; the same features
   on a phone and a laptop.
+- **Tab walks every style** (owner, 2026-12-09): a style made or changed is walked with Tab, and no focus ring is cut by a
+  scroller, a clipped card, a truncated label or the window's edge. A control at an edge takes the ring inside
+  (`focus-visible:-outline-offset-3`); a scroller leaves the ring's 5px around its controls; a clip opens while it holds
+  the focus (`has-focus-visible:overflow-visible`). `shots.mjs` walks it on every step (`CUT ring`).
 - **One implementation of a thing,** used everywhere. A changed pattern changes everywhere it occurs.
 - **New code copies the nearest slice's shape.** Writes are feature commands, reads are selectors, pure logic is in
   `shared/lib` or `entities/*/model` with a colocated test.
-- **Saved stores read one version and lose none.** Every store is a `createSavedStore`. A shape change bumps the
-  version; the save of the other version is kept as it was under `<key>.v<version>`, locally and from the cloud, never
-  written over.
+- **Saved stores carry a save forward and lose none** (owner, 2026-12-11). Every store is a `createSavedStore`. A shape
+  change bumps the version and adds the store's step from the old version (`steps`, one pure function a version, with
+  its test), so a learner's older save is read into the new shape; the save of the other version is still kept as it
+  was under `<key>.v<version>`, locally and from the cloud, never written over.
 - **Staged work is deliberate.** Never `checkout`, `restore`, `stash` or `reset` the owner's work unprompted. Stage by
   path, never `git add .`.
 - **Secrets and config never enter git.** Config is Vercel's environment variables, `.env.local` on a machine, names in
@@ -82,8 +89,8 @@ Node 24 (`nvm use`). `dev` · `build` · `preview` · `typecheck` · `lint` · `
 One file: `npx vitest run src/shared/lib/cn.test.ts`. One test: add `-t "saves a new language"`, always with its file.
 **Never `npm run format`:** `npx prettier --write <files you touched>`, and never on this file.
 
-The canvas: from `design/canvas`, `python3 build.py && python3 index.py`, then `python3 checks/regress.py` before any
-publish; each change is a line in `design/canvas/CHANGES.md`.
+The canvas: `design/canvas/rebuild.sh` (build, index and every check) before any publish; each change is a line in
+`design/canvas/CHANGES.md`.
 
 ## Architecture
 
@@ -100,7 +107,7 @@ a Performance becomes a Score (`notation`) or sounds (`schedule`).
   `main.tsx`), the layouts, `testing/`. The router imports no page or widget code.
 - **pages/<x>/**: one per route, composing widgets and the kit. A page with many acts has one hook in `model/`.
 - **widgets/<x>/**: composite UI tied to screens, owning the view type its route's URL holds.
-- **features/<x>/**: commands, one use case per file, and machines (`practice`, `trainer`, `score-editor`): pure reducers
+- **features/<x>/**: commands, one use case per file, and machines (`playback`, `trainer`, `edit-score`): pure reducers
   with a hook driving them.
 - **entities/<x>/**: `model/` (types, store, selectors, context), `content/` (authored data), `ui/`, `index.ts`.
 - **shared/**: `lib`, `api` (the audio, MIDI, content, network, auth, sync and Supabase ports, each with fakes), `ui` (the
@@ -108,8 +115,7 @@ a Performance becomes a Score (`notation`) or sounds (`schedule`).
 
 ## The places
 
-This is the app as built. The canvas runs ahead: a ruling drawn but not yet ported is in its area's spec and the
-feedback log, and is built from the board's code value for value (`owner-way`, Port from the board's code): the kit
+This is the app as built. The canvas runs ahead: a ruling drawn but not yet ported is in its area's spec, and is built from the board's code value for value (`owner-way`, Port from the board's code): the kit
 changes to the board, never the board to the kit.
 
 **Learn · Songs · Practice · Profile**; `app/router.tsx` has every route.
@@ -117,28 +123,27 @@ changes to the board, never the board to the kit.
 - **Learn** (`/`): an overview (Continue, Levels, Courses, the learner's own); a level's page (`/levels/$levelId`)
   and the Courses' (`/courses`); a lesson is one page of sections. Your lessons and Your courses are the learner's own,
   in the same editors on the device, with a page of their own (`/your-lessons`). `pages/learn`, `course`, `lesson`,
-  `lesson-editor`; `widgets/curriculum`, `lesson-view`; `features/manage-own-lessons`; `entities/own-lessons`.
+  `lesson-editor`; `widgets/collection`, `document`; `features/manage-items`; `entities/own-lessons`.
 - **Songs** (`/songs`): My songs · Explore. One library of folders, favourites, an archive and Trash; a song's page,
-  Settings and Publish; MusicXML and MIDI in and out. `pages/songs`, `piece`, `public-library`; `widgets/song-library`,
-  `piece-cover`; `features/manage-library`, `song-files`, `publish`, `share-folder`; `entities/library`, `piece`.
+  Settings and Publish; MusicXML and MIDI in and out. `pages/songs`, `piece`, `public-library`; `widgets/collection`,
+  `item-head`; `features/manage-items`, `files`, `share`; `entities/library`, `piece`.
   Groups and folders shared with the learner (`/songs/groups`, `/songs/shared`): `pages/groups`, `shared/api/groups`.
 - **Practice** (`/practice`): Theory (Chords, Scales and keys, Intervals, Progressions, Accompaniment), Exercises on
   two shelves (Finger technique, Jazz vocabulary), the Tools last (the Chord player, Metronome, Tuner, Chord finder,
   Circle of fifths), each tool's settings in place, a sheet from the page's gear (`SettingsGear`); the Tools have no
   menu in any bar. Exercises, Accompaniment (patterns only) and Progressions are one library,
-  `widgets/practice-library`, arranged by the learner; its favourites, arrangements and the learner's progressions are
+  `widgets/collection`, arranged by the learner; its favourites, arrangements and the learner's progressions are
   `entities/practice-library`; a progression's page is `pages/progression`. The Chord player
-  (`/practice/chord-player`): `pages/chord-player`, `widgets/chord-player`, `features/manage-chord-sheets`,
-  `share-chord-sheet`, `entities/chord-sheet`.
+  (`/practice/chord-player`): `pages/chord-player`, `widgets/player`, `features/manage-items`,
+  `share`, `entities/chord-sheet`.
 - **The Player** (`/play/$pieceId`): one screen over any Performance. The transport's Pace: Listen at a speed, Wait
   mode; the foot's Hands, in every mode; versions Original · Simplified · Easy; the hands at the keys, 3D, in the keys'
-  place. `pages/player`; `widgets/practice-player`, `piano-hands`, `chord-views`, `sheet-music`, `player-setup`;
-  `features/practice`.
+  place. `pages/player`; `widgets/player`, `score-view`, `player-setup`;
+  `features/playback`.
 - **The score editor** (`/edit/$pieceId`): the Player's score in Edit mode, sharing its bar. A docked panel from 48rem,
-  a bottom sheet on a phone. `pages/score-editor`; `widgets/score-sheet`, `mode-switch`; `features/score-editor`,
-  `edit-piece`, `record-take`.
+  a bottom sheet on a phone. `pages/score-editor`; `widgets/score-view`; `features/edit-score`.
 - **The Profile** (`/profile`): the learner, badges, achievements, streak, notifications, practice history (a run's
-  results, `widgets/run-results`, as a run ends in them).
+  results, `widgets/player`, as a run ends in them).
 - **Elsewhere:** Search is a palette (`widgets/search-palette`); Settings (`widgets/settings-screen`) holds only what is
   app-wide; each screen's own settings are its gear's; the account pages, Legal, the Admin area (`/admin`).
 
@@ -166,4 +171,4 @@ changes to the board, never the board to the kit.
 
 "Piece" in code, "Song" or "Study" in the interface. A "Progression" is the library's, never a piece. A "Skill" is a
 quiz-rated chord quality or scale kind. A level's lessons are a `Journey` in code. The musician's term always wins in
-the interface; `src/shared/i18n/avoid-words.test.ts` fails the phrases the owner rejected.
+the interface; the phrases the owner rejected are listed in `ux-writing` and never used.

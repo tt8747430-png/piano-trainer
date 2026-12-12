@@ -1,7 +1,7 @@
 import { useMemo } from 'react'
 import type { SongGenre } from '@/entities/library'
 import { entryTitles, isDegreePiece, isOwnSongId, musicOf, type Piece } from '@/entities/piece'
-import { usePublish, type PublishItem } from '@/features/publish'
+import { usePublish, type PublishItem } from '@/features/share'
 import { useLocale } from '@/shared/i18n'
 import { useSongDetails } from './use-song-details'
 

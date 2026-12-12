@@ -6,7 +6,13 @@ export interface CanvasZoom {
   readonly most: boolean
   zoomIn(): void
   zoomOut(): void
-  actual(): void
+  fitWidth(): void
+  fitPage(): void
+  to(ratio: number): void
 }
 
+export const CanvasScale = createContext(1)
+
 export const CanvasZoomHost = createContext<((zoom: CanvasZoom | null) => void) | null>(null)
+
+export const CanvasHand = createContext(false)

@@ -72,7 +72,7 @@ export {
   unguarded,
 } from './safe-storage'
 export { isCount, isRecord, savedObject } from './saved'
-export { createSavedStore, type SavingOptions } from './saved-store'
+export { createSavedStore, onNewerSave, saveNow, type SavingOptions } from './saved-store'
 export { downloadFile, fileTitle } from './download-file'
 export {
   MIDI_DIVISION,
@@ -105,12 +105,15 @@ export {
   LAPTOP,
   motionReduced,
   REDUCED_MOTION,
+  ROOMY,
   WIDE,
   useMediaQuery,
 } from './use-media-query'
 export { setFocusMode, useFocusMode } from './use-focus-mode'
 export { useWakeLock } from './use-wake-lock'
+export { useFullScreen, type FullScreen } from './use-full-screen'
 export { startKeyboardViewport, visibleBottom } from './keyboard-viewport'
+export { RING_REACH, startFocusReveal } from './focus-reveal'
 export { startKeyboardReveal } from './keyboard-reveal'
 export { copyText, shareLink, type LinkShared } from './share-link'
 export { useKeyboardHeight, useKeyboardTop } from './use-keyboard'
@@ -125,12 +128,15 @@ export { useRootSize, type RootSizeNames } from './use-root-size'
 export { useRovingFocus } from './use-roving-focus'
 export { SHORTEST_PRESS_MS, usePresses } from './use-presses'
 export { followPointer } from './follow-pointer'
+export { followDrag, swallowClick, zoomOf } from './pointer-drag'
 export { useLatestCallback } from './use-latest-callback'
 export { useSetSearch } from './use-set-search'
 export { useShownLocation } from './use-shown-location'
 export { mergeVisibleOrder } from './order'
 export { nameFrom } from './name-from'
 export { useSortableList, type SortableList } from './use-sortable-list'
+export { useSortableItem } from './use-sortable-item'
+export { sameFields, useShallowStable } from './use-shallow-stable'
 export { morph } from './morph'
 export { useOnline } from './use-online'
 export { longestLine } from './longest-line'
@@ -139,6 +145,8 @@ export {
   PAGE,
   PAGE_STRETCH,
   paginate,
+  PANORAMA_MARGIN,
+  PANORAMA_STAFF_SPACE,
   PRINT_SCALE,
   SHEET_VIEWS,
   type SheetLayout,
@@ -147,10 +155,12 @@ export {
 export {
   clampZoom,
   fitWidth,
+  fitPage,
   panBy,
   reveal,
   zoomAt,
   ZOOM,
+  ZOOM_STOPS,
   zoomEnds,
   zoomStop,
   type CanvasView,
@@ -167,7 +177,7 @@ export {
   type SwipeRelease,
 } from './gestures'
 export { useGestureHold, type GestureHold, type ReleaseReason } from './gesture-hold'
-export { impact } from './haptics'
+export { doneTick, impact, stepTick } from './haptics'
 export { useLongPress, type LongPressHandlers } from './use-long-press'
 export { nextName } from './next-name'
 export { contentHash } from './content-hash'
@@ -177,3 +187,19 @@ export { AVATAR_BYTES, AVATAR_SIDE, avatarOf, centreSquare } from './image'
 export { REST_MS, useRestingSave } from './use-resting-save'
 export { useDragSensors } from './use-drag-sensors'
 export { useLoaded, type Loaded } from './use-loaded'
+export {
+  fontFamily,
+  TEXT_FONT_NAMES,
+  TEXT_FONTS,
+  TEXT_PARTS,
+  TEXT_POINTS,
+  TEXT_STYLE,
+  textFamily,
+  textScale,
+  type PartStyle,
+  type PointRange,
+  type TextFont,
+  type TextPart,
+  type TextStyle,
+} from './text-style'
+export { edgeSpeed, useEdgeScroll } from './use-edge-scroll'

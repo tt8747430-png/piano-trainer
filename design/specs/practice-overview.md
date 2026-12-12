@@ -9,7 +9,7 @@ picture, a name and a line. Continue useful or gone.
 ## Today (shots `today-practice-*.png`)
 
 Tools first, Theory and Playing after; pastel icons that say nothing of the content; on a laptop, two grey cards side by
-side and an empty lower half. File: `src/pages/practice`, `widgets/practice-library`.
+side and an empty lower half. File: `src/pages/practice`, `widgets/collection`.
 
 ## Will build (canvas [The ideal Practice](https://claude.ai/artifact/9J6uVajsp9EDULa5zsKwJH))
 

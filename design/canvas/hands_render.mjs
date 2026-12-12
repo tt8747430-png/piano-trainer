@@ -1,14 +1,20 @@
 import { readFileSync, writeFileSync } from 'node:fs'
 import { chromium } from 'playwright'
-const ROOT = '/home/user/piano-trainer/'
+const ROOT = new URL('../../', import.meta.url).pathname
 const [side, out, rot = '0'] = process.argv.slice(2)
-const browser = await chromium.launch({ executablePath: '/opt/pw-browsers/chromium', args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'] })
+const browser = await chromium.launch({
+  executablePath: '/opt/pw-browsers/chromium',
+  args: ['--use-gl=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist'],
+})
 const page = await browser.newPage({ viewport: { width: 520, height: 520 }, deviceScaleFactor: 1 })
 page.on('pageerror', (e) => console.log('PAGEERROR', e.message))
 page.on('console', (m) => console.log('LOG', m.text().slice(0, 400)))
 await page.route('http://h.local/**', (route) => {
   const u = new URL(route.request().url())
-  if (u.pathname === '/') return route.fulfill({ contentType: 'text/html', body: `<body style="margin:0;background:transparent"><canvas id=c width=520 height=520></canvas><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><script type="module">
+  if (u.pathname === '/')
+    return route.fulfill({
+      contentType: 'text/html',
+      body: `<body style="margin:0;background:transparent"><canvas id=c width=520 height=520></canvas><script type="importmap">{"imports":{"three":"/node_modules/three/build/three.module.js","three/addons/":"/node_modules/three/examples/jsm/"}}</script><script type="module">
 import * as THREE from 'three'; import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 const r = new THREE.WebGLRenderer({ canvas: document.getElementById('c'), alpha: true, antialias: true, preserveDrawingBuffer: true }); r.setClearColor(0, 0);
 const scene = new THREE.Scene(); scene.add(new THREE.HemisphereLight(0xffffff, 0xb9a48c, 2.2)); const d = new THREE.DirectionalLight(0xffffff, 1.6); d.position.set(${rot === '180' ? -1 : 1}, 0.6, 0.3); scene.add(d);
@@ -20,12 +26,21 @@ new GLTFLoader().load('/src/widgets/piano-hands/assets/${side}.glb', (g) => { co
   r.render(scene, cam);
   const names = []; const tips = {}; o.traverse((b) => { names.push(b.name); if (/tip$/.test(b.name) || /distal$/.test(b.name) || /proximal$/.test(b.name)) { const p = new THREE.Vector3().setFromMatrixPosition(b.matrixWorld).project(cam); tips[b.name] = [+(((p.x + 1) / 2) * 100).toFixed(2), +(((1 - p.y) / 2) * 100).toFixed(2)]; } });
   window.__out = { tips, size: [s.x, s.y, s.z], names: names.slice(0, 40) }; });
-</script>` })
-  try { return route.fulfill({ body: readFileSync(ROOT + u.pathname.slice(1)), contentType: u.pathname.endsWith('.js') ? 'text/javascript' : 'application/octet-stream' }) } catch { return route.fulfill({ status: 404, body: '' }) }
+</script>`,
+    })
+  try {
+    return route.fulfill({
+      body: readFileSync(ROOT + u.pathname.slice(1)),
+      contentType: u.pathname.endsWith('.js') ? 'text/javascript' : 'application/octet-stream',
+    })
+  } catch {
+    return route.fulfill({ status: 404, body: '' })
+  }
 })
 await page.goto('http://h.local/')
 await page.waitForFunction('window.__out', null, { timeout: 20000 })
-const data = await page.evaluate('window.__out'); writeFileSync(out + '.json', JSON.stringify(data))
+const data = await page.evaluate('window.__out')
+writeFileSync(out + '.json', JSON.stringify(data))
 await page.locator('#c').screenshot({ path: out + '.png', omitBackground: true })
 console.log(JSON.stringify(data).slice(0, 900))
 await browser.close()

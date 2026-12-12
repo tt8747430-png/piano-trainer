@@ -5,7 +5,7 @@ import type { SongsHome } from '../model/explore-view'
 import type { NetFailure } from '@/shared/api/network'
 import { useSetSearch } from '@/shared/lib'
 import { Said } from '@/shared/ui'
-import { EXPLORE_COLUMNS } from '@/widgets/song-preview'
+import { EXPLORE_COLUMNS } from '@/widgets/collection'
 import { Button } from '@/shared/ui/primitives/button'
 
 export function ExploreFailed({ reason, onRetry }: { reason: NetFailure; onRetry: () => void }) {
@@ -47,31 +47,33 @@ export function ExploreLoading({ head, rows }: { head?: ReactNode; rows: number 
   const { t } = useTranslation('songs')
   const bar = 'rounded-pill bg-muted'
   return (
-    <div aria-busy className="motion-safe:animate-pulse">
+    <div aria-busy>
       <p role="status" className="sr-only">
         {t('explore.loading')}
       </p>
       {head ? (
         <div aria-hidden className="border-t border-border">
           {head}
-          {Array.from({ length: rows }, (_, i) => (
-            <div key={i} className={`${EXPLORE_COLUMNS} h-15 border-b border-border`}>
-              <span className="flex items-center gap-4">
-                <span className="size-10 shrink-0 rounded-thumb bg-muted" />
-                <span className={`h-3.5 w-1/2 ${bar}`} />
-              </span>
-              <span className={`h-3.5 w-3/5 ${bar}`} />
-              <span className="h-7 w-22 rounded-control bg-muted" />
-              <span className={`h-3.5 w-3/5 ${bar}`} />
-              <span className={`h-3.5 w-9 ${bar}`} />
-              <span />
-            </div>
-          ))}
+          <div className="motion-safe:animate-pulse">
+            {Array.from({ length: rows }, (_, i) => (
+              <div key={i} className={`${EXPLORE_COLUMNS} h-15 border-b border-border`}>
+                <span className="flex items-center gap-4">
+                  <span className="size-10 shrink-0 rounded-thumb bg-muted" />
+                  <span className={`h-3.5 w-1/2 ${bar}`} />
+                </span>
+                <span className={`h-3.5 w-3/5 ${bar}`} />
+                <span className="h-7 w-22 rounded-control bg-muted" />
+                <span className={`h-3.5 w-3/5 ${bar}`} />
+                <span className={`h-3.5 w-9 ${bar}`} />
+                <span />
+              </div>
+            ))}
+          </div>
         </div>
       ) : (
         <ul
           aria-hidden
-          className="card flex flex-col overflow-hidden [&>li+li]:relative [&>li+li]:before:absolute [&>li+li]:before:top-0 [&>li+li]:before:right-0 [&>li+li]:before:left-21 [&>li+li]:before:h-px [&>li+li]:before:bg-border [&>li+li]:before:content-['']"
+          className="card flex flex-col overflow-hidden motion-safe:animate-pulse [&>li+li]:relative [&>li+li]:before:absolute [&>li+li]:before:top-0 [&>li+li]:before:right-0 [&>li+li]:before:left-21 [&>li+li]:before:h-px [&>li+li]:before:bg-border [&>li+li]:before:content-['']"
         >
           {Array.from({ length: rows }, (_, i) => (
             <li key={i} className="flex h-22 items-center gap-4 py-3 ps-3 pe-1">

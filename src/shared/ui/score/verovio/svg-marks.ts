@@ -3,10 +3,11 @@ import { ON_THE_NOTE, type CurveSide } from '@/shared/lib/music'
 import {
   BAR_MARK_KINDS,
   isStaffId,
-  TUPLET_COUNTS,
+  noteId,
+  TUPLET_PREFIX,
+  tupletOfId,
   type BarMarkKind,
   type StaffId,
-  type TupletCount,
 } from '@/shared/lib/notation'
 import type { BarMarked, Extent, Marked, Tupleted } from '../layout'
 import { glyphBox, numbers, textBox, union } from './svg-glyphs'
@@ -74,11 +75,12 @@ function sideOf(
 function sideOfNote(
   svg: SVGSVGElement,
   space: number,
-  staff: string,
+  staff: StaffId,
   tick: number,
+  layer: number,
   box: Extent,
 ): CurveSide | null {
-  const head = svg.querySelector(`#n-${staff}-${tick}-0 .notehead`)
+  const head = svg.querySelector(`#${noteId(staff, tick, layer, 0)} .notehead`)
   const at = head ? boxOf(head, space) : null
   if (!at) return null
   return box.top + box.bottom < at.top + at.bottom ? 'above' : 'below'
@@ -103,7 +105,8 @@ export function marksOf(
     const pedal = parts[0] === 'ped'
     const staff = pedal ? lowest : parts[1]
     const tick = Number(pedal ? parts[1] : parts[2])
-    const kind = pedal ? 'pedal' : parts.slice(3).join('-')
+    const layer = Number(parts[3])
+    const kind = pedal ? 'pedal' : parts.slice(4).join('-')
     const box = boxOf(group, space)
     if (!isStaffId(staff) || Number.isNaN(tick) || !kind || !box) return []
     const placed = at(box)
@@ -113,7 +116,7 @@ export function marksOf(
       (kind === 'slur' || /^tie\d+$/.test(kind)) && ends
         ? sideOf(group, ends)
         : ON_THE_NOTE.some((each) => each === kind)
-          ? sideOfNote(svg, space, staff, tick, box)
+          ? sideOfNote(svg, space, staff, tick, layer, box)
           : null
     return [
       {
@@ -138,14 +141,19 @@ export function barMarksOf(
 ): BarMarked[] {
   return [...svg.querySelectorAll('g[id^="bm-"]')].flatMap((group): BarMarked[] => {
     const [, measure, kind] = group.id.split('-')
-    const box = boxOf(group, space)
+    const ink = boxOf(group, space)
     const index = Number(measure)
-    if (!isBarMarkKind(kind) || Number.isNaN(index) || !box) return []
+    if (!isBarMarkKind(kind) || Number.isNaN(index) || !ink) return []
+    const [dx = 0, dy = 0] = numbers(group.getAttribute('transform'))
+    const box = {
+      left: ink.left + dx,
+      right: ink.right + dx,
+      top: ink.top + dy,
+      bottom: ink.bottom + dy,
+    }
     return [{ measure: index, kind, ...at(box) }]
   })
 }
-
-const isTupletCount = isOneOf<TupletCount>(TUPLET_COUNTS)
 
 const EVENT_ID = /^[ncrh]-[a-z0-9]+-(\d+)/
 
@@ -154,8 +162,8 @@ export function tupletsOf(
   space: number,
   at: (box: Extent) => Extent,
 ): Tupleted[] {
-  return [...svg.querySelectorAll('g[id^="tu-"]')].flatMap((group): Tupleted[] => {
-    const [, staff, , tick, num] = group.id.split('-')
+  return [...svg.querySelectorAll(`g[id^="${TUPLET_PREFIX}-"]`)].flatMap((group): Tupleted[] => {
+    const tuplet = tupletOfId(group.id)
     const box = union(
       [...group.querySelectorAll(':scope > g.tupletNum, :scope > g.tupletBracket')].map((part) =>
         boxOf(part, space),
@@ -165,9 +173,8 @@ export function tupletsOf(
       const found = EVENT_ID.exec(part.id)?.[1]
       return found === undefined ? [] : [Number(found)]
     })
-    const from = Number(tick)
-    const count = Number(num)
-    if (!isStaffId(staff) || !isTupletCount(count) || Number.isNaN(from) || !box) return []
-    return [{ staff, from, last: Math.max(from, ...ticks), num: count, ...at(box) }]
+    if (!tuplet || !box) return []
+    const { staff, tick, num } = tuplet
+    return [{ staff, from: tick, last: Math.max(tick, ...ticks), num, ...at(box) }]
   })
 }

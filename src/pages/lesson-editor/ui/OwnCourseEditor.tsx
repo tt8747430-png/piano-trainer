@@ -12,9 +12,8 @@ import {
   useOwnLessonsStoreApi,
   type OwnCourse,
 } from '@/entities/own-lessons'
-import { LookFields } from '@/features/manage-library'
-import { createOwnLesson, saveOwnCourse } from '@/features/manage-own-lessons'
-import { i18n, localText, useLocale, type Locale } from '@/shared/i18n'
+import { LookFields, createOwnLesson, saveOwnCourse } from '@/features/manage-items'
+import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import { LessonIcon, PanelPopover, type EditAction } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -24,7 +23,7 @@ import {
   PropertyRow,
   type AddGroup,
   type DocRow,
-} from '@/widgets/content-editor'
+} from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 
 const levelLessons = (locale: Locale) =>
@@ -93,7 +92,7 @@ export function OwnCourseEditor({
 }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const words = i18n.getFixedT(locale, 'learn')
+  const words = useFixedT(locale, 'learn')
   const navigate = useNavigate()
   const store = useOwnLessonsStoreApi()
   const own = useOwnLessons(selectOwnLessons)

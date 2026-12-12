@@ -2,22 +2,358 @@
 
 Every change to the canvas (https://claude.ai/artifact/9J6uVajsp9EDULa5zsKwJH), newest first, one line each:
 date · commit · what changed · boards · published version, or **pending**. Written before each publish and
-before the turn moves on, so the record outlives a compaction: `.claude/hooks/canvas-ledger.sh` prints this file
-into the compaction and back into the context after it. A publish that is refused marks its line **pending**;
+before the turn moves on, so the record outlives a compaction: `.claude/hooks/session-context.mjs` prints its Pending
+lines after every start and compaction; `scripts/publish-args.mjs` turns them into the publish call. A publish that is refused marks its line **pending**;
 the next publish sends every pending board and the lines get the new version.
 
 ## Pending
 
 - 2026-12-11 · WAITSPIN · a wait spins: the kit's one WAIT_SPIN (the app's Lucide circle, turning in 0.8s, still under reduced motion) before Checking… and Restarting… in place of Software update's dot (MARK), before Syncing… in Sync's, in the profile's Save while Saving…, in the update band while Restarting…, as the editor's Opening… picture, and as Sign in's wait (its own ring gone) · Settings, SettingsLaptop, AppLayers, AppLayersLaptop, EditorDraft, EditorDraftLaptop, SignIn, SignInLaptop · **pending**
-
-
-
-
-
-
-
+- 2026-12-10 · 9cd3b2c39 · DORXFORM · The right-click menu's Transformations submenu (Step Up, Step Down, Invert, Retrograde, Rotate Left, Rotate Right, Explode, Implode); Voices and Fingering and Position in their own group; the menu kept on the screen · EditorLaptop, Editor · **pending**
 
 ## Changes
+
+- 2026-12-10 · 38021626f · DORZOOM · The status bar's percent opens Dorico's zoom menu: 50 to 200% and Fit width · EditorLaptop · v1139
+- 2026-12-10 · 340b5e647 · DORSTATUS · Dorico's status bar on the laptop: the chosen note and where it is, Page view · Panorama and the zoom, moved down from the toolbar · EditorLaptop · v1138
+- 2026-12-10 · f658829ad · DORPROP2 · Properties holds what the app reads per note: Notes and rests (stem, notehead, cue size, force duration), Accidentals (suppress courtesy), Beams (beam, feathered), Ties (l.v.); an on/off property is its switch alone; the kit's 51 switch · EditorLaptop, Editor · v1138
+- 2026-12-10 · bc6afeb75 · DORPROP · Dorico's lower zone on the laptop: Keyboard · Properties tabs; Properties as Dorico's panel, groups side by side (Common, Notes and rests, Accidentals, Beams, Ties), an activation switch per property and its choices, Search and Show All · Active; no Local · Global scope (the app has no per-layout overrides); the right-click menu's Properties opens it, on a phone a Properties sheet from the menu, groups stacked · EditorLaptop, Editor · pending
+- 2026-12-10 · dbb2c7387 · DORTEXT · Layout › Text styles as Dorico's paragraph styles: page and music groups, each style with its parent, font, size in points or to the staff, style, alignment and border; the section label's reach kept at 40 on a smaller page · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop, PlayerApp
+- 2026-12-10 · 1cbf49669 · DORNAMES · Every name Dorico's: Jazz's sixteen from Bravura's brass marks, holds, clefs, octave lines, repeat endings, tremolos, key steps, Tonality System, line styles and attach choices · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 0e77f5878 · DORCTX · The score's right-click menu in Dorico's submenus: Paste Special, Notes, Accidentals, Stems and Beams, Rhythm, Noteheads, Voices, Fingering and Position · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · c76085498 · DORSTRIP · The laptop's right strip holds only Dorico's panels; Comments, Cues and Video panels added · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · d19477dbd · DORNTB · The Notes toolbox in Dorico's words with its options on a right-click; the panel's eight articulations column by column; Show all notes · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 9b6d919d6 · DORPTNAMES · Playing techniques' tooltips in Dorico's own words from its technique list · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · a033be60b · BRVALL · Every mark in Note, Pitch and Articulations from Bravura: durations, dots, rests, grace notes, every accidental, brass and string marks · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 55465b90a · PHSTRIP · The phone's palette: the playing techniques' + and edit at 44, 12 above the first heading · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 9ec1ad5cc · ACCPLACE · Accompaniment out of the phone's palette into its own ☰ menu place with its sheet; Duplicate's icon · Editor, EditorDraft, PlayerApp
+- 2026-12-10 · 6ddb237fc · DORLEFT · Dorico's left zone on the laptop: the Notes toolbox and the Notes panel with Bravura durations, accidentals and articulations; the top bar's note row gone; the rail's panel starts closed, the right zone on Clefs · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 9049d6277 · DORPROOF · Proofreading as Dorico's: Categories, Show ignored, the song's issues with Ignore, Mark proofreading complete · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · fa0082fa0 · DORPTALL · Every playing-technique family as Dorico's: Choral, Strings, Guitar, Harp Pedals with its pedal diagram, Wind, Brass, both percussions, Bravura glyphs; folded heads point left · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 5aa14cf52 · DORPT · Playing techniques as Dorico's: Common words flowing at their own width, Keyboard in its order, a + and edit at each family's foot · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 3d167dce3 · DORLINES · Lines as Dorico's: Start and End attachment, its 32 horizontal styles drawn whole, its 14 vertical marks, Edit line styles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · dfee50f6a · DORCLEF2 · Clefs as Dorico draws them, on a staff with middle C, two to a row; octave lines with hooks; holds at true size, fermatas four to a row · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · ad202c537 · DORTK · Time and Key signatures as Dorico's: Bravura digits and keys on a staff, Create Time Signature, Tonality System, Major or Minor with steps, Accidentals · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · a92994c42 · DORORN · Ornaments as Dorico's: Jazz with Remove, the 40 Baroque and Classical from Bravura in its order, Arpeggiation, Glissandi, Guitar; items span by glyph width · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 0aa484246 · DORLOOK · Dorico's contrast steps and one blue for active, icons drawn from Bravura, items free on the panel from one table, Dynamics as Dorico's · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 326f67fd3 · DORDEPTH · Dorico's depths in the Notations zone: open heads on a band, the strip a step down, Panels and Popovers in a well, a sunk number field · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 8dc4badb9 · DORSTRIP · The Notations strip's icons as Dorico's: clef, sharps, 3 over 4, ♩=72, forte, tr, ending, barlines, fermata, bowings, arrow · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 2188ae515 · DORREPS · Repeat structures as Dorico's: endings, jumps, sections in words, its tremolo set, slash, bar repeat and numbered bar regions · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · 94d58be59 · DORBARS · Bars and Barlines as Dorico's: Insert Bars, Insert Bar Rest, the 12 barlines drawn on a staff; our bar tools as Edit Bars · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · b11d1a918 · DORTEMPO · Tempo as Dorico's: Used in This Flow, Tap Tempo, Absolute with its range, Gradual, Relative, Reset, Tempo Equation · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop
+- 2026-12-10 · d5a9ca525 · DORCLEFS · Clefs as Dorico's: Common, Uncommon, Archaic, Octave Lines; each clef on a small staff in its place · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1117
+- 2026-12-10 · fb76aabbc · DORHOLDKB · Holds and pauses (8 fermatas, 4 breath marks, 5 caesuras) and Playing techniques › Keyboard as Dorico's full sets · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1116
+- 2026-12-10 · 23bc290a2 · DORPOPS · Panels | Popovers at the toolbox's top; popover buttons open a type-in field above the staff at the caret, hinted with the manual's examples · EditorLaptop, EditorDraftLaptop · v1115
+- 2026-12-10 · 44f6e80cb · DORZONE · Dorico's Notations toolbox at the window's right edge, always shown, its panel to its left, the active button hiding it; the rail's Notation place holds Accompaniment · EditorLaptop, EditorDraftLaptop · v1114
+- 2026-12-10 · d3c70b693 · PALPANELS · The palette as Dorico's Notations panels: one panel at a time from a vertical strip at the panel's right edge, in Dorico's order, each folded into Dorico's own sections, words two to a row · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1113
+- 2026-12-10 · b0783d5bc · PALDORICO · The palette grouped as Dorico's panels: Holds and pauses, Pedals and Lines their own sections; octave lines with the clefs; tremolos and bar repeats with the repeats; swing with the tempo · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1112
+- 2026-12-10 · ec204bf3e · PANOSIB · Panorama as Sibelius: one sheet on the desk, every bar numbered, the light-blue magic margin held at the left as the line scrolls · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1111
+- 2026-12-10 · 4b46d671f · CATTAB44 · The palette's category tabs 44 tall, as every segmented row's thumb (similarity: alike parts share one size) · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1111
+- 2026-12-10 · 627603fe1 · STEMLETS · Layout's Beam groups gains Rests (Break the beam · Beam over rests · Beam over rests, with stemlets), as Dorico's and Sibelius's engraving options · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
+- 2026-12-10 · 0fe48a28c · ACCNAME · Pitch and representation renamed Accidentals and pitch, as MuseScore's and Dorico's Accidentals · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
+- 2026-12-10 · 2d5d2db3b · PALTABS · The palette in Dorico's order (Note, Pitch, Articulations, then Clef, Key, Time, Tempo, Dynamics, Ornaments, Barlines and repeats, Bars, Text) and the laptop's Notation panel gains the phone's category tabs, jumping to each section, as Dorico's Notations toolbox · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
+- 2026-12-10 · 91581280f · LAYFIELDS · Layout's Staves as number fields with units and sliders; Text styles grouped On the page and In the music, each a font field and a pt size field · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1110
+- 2026-12-10 · 05a58b048 · STEMRING · The chosen note's stem tip shows its drag point, the same hollow ring as the other handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1109
+- 2026-12-10 · 1672b6471 · GRIPS · The chosen note's < and > wedge grips and its arc grip removed (they read as printed marks); one hollow ring handle beside the head, Drag to a note: tie or slur, as a slur's own end handles · Editor, EditorDraft, EditorDraftLaptop, EditorLaptop · v1109
+- 2026-12-10 · a42c6e4a3 · ONESCRIPT · The draft's laptop board gains Go to bar and the panel's window states (Docked right, at the bottom, Floating, Maximised, View mode menu), as the editor's; one script for both sizes · EditorDraftLaptop · v1108
+- 2026-12-10 · 2624ac734 · WINDOW · The panel as a window, as Rider's tool windows: Dock left, right, at the bottom, Float, Maximise and Hide from a View mode ⋮, Maximise beside Pop out while floating; wide places in columns (States: The panel docked right, at the bottom, floating, maximised, its View mode menu) · EditorLaptop, EditorDraftLaptop · v1108
+- 2026-12-10 · 9c805df61 · CHORDBUILD · Build a chord as Flat's Chord panel: Root, Quality and Bass tabs, quiet grids, Add (State: Build a chord) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1108
+- 2026-12-10 · 4092beb5b · CHORDLIST · The typed chord's suggestions as an autocomplete list with each chord's notes and Build a chord… at its foot · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
+- 2026-12-10 · 6c76e2bf6 · LAYLIVE · Layout keeps the toolbar, the live page and the keys; "Preview of your score" gone · EditorLaptop, EditorDraftLaptop · v1107
+- 2026-12-10 · 2aa92a47d · CHORDTYPE · A chord symbol typed in its own box, growing with the text, the suggested chords in a strip under it (State: A chord symbol typed) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
+- 2026-12-10 · 56f2f59ad · CHORDBOX · The score's chord symbols as text boxes: chosen in a frame, dragged with the row and beat guides and a place tip (States: A chord symbol chosen, A chord symbol dragged) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
+- 2026-12-10 · 545087194 · FEATHER · Beams gain Feathered beam, accel. and rit. after Start secondary beam, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1107
+- 2026-12-10 · 97470e085 · TREM5 · Ornaments gain Tremolo, five strokes and Two-note tremolo, five strokes, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
+- 2026-12-10 · 333fc0c4a · OSSIA · Bars gains Ossia, Swap with ossia and Remove ossia after Reset positions; the right-click menus Paste as ossia, as MuseScore's, Dorico's and Sibelius's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
+- 2026-12-10 · 3c16f0259 · RESETBARS · Bars gains Reset positions after Chord symbols from the notes, as MuseScore's Reset shapes and positions · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
+- 2026-12-10 · b0f6f9fa7 · SWAPST · Notes gains Swap staves after Exchange voices, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1106
+- 2026-12-10 · 9cd5ebee6 · MEETNEXT · Notes gains Extend to next note and Shorten to next note after the Scissors, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
+- 2026-12-10 · 3adcb83c6 · CHORDNAMES · Bars gains Chord symbols from the notes after Realize chord symbols, as Dorico's Generate chord symbols · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
+- 2026-12-10 · dc729fc21 · PASTEVOICE · The right-click menus gain Paste into voice 1 and Paste into voice 2 after Paste double duration, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
+- 2026-12-10 · 65457ad51 · SCISSORS · Notes gains Scissors and Scissors, into the chosen value after Force duration; Shortcuts' Notes a Scissors row, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
+- 2026-12-10 · 74734aeed · BARNO · Bars gains Bar number after Not counted, as Sibelius's and Dorico's bar number change · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1105
+- 2026-12-10 · e19e6c8a3 · AUTOBEAM · Pitch gains Auto beam before Join beams, as MuseScore's beam palette · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
+- 2026-12-10 · 97a3ae392 · NASH · Text gains Nashville number after Roman numeral, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
+- 2026-12-10 · 00a76ac3f · NOBRK · Bars gains Remove system breaks after System break, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
+- 2026-12-10 · dad5ea802 · NOCAUT · Pitch gains Suppress courtesy accidental after Remove accidentals, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
+- 2026-12-10 · c6da56967 · NOACC · Pitch gains Remove accidentals after Courtesy accidental, as Sibelius's keypad · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1104
+- 2026-12-10 · 445a36971 · RMTIME · The note's right-click menu gains Remove selected range (⌘⌦) before Delete, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1103
+- 2026-12-10 · 5d8a19dcb · PALLEVEL · The palette's sections drawn with every key the app has: Tuplets, Acciaccatura, the pitch steps, arpeggios, Lower mordent, Inverted turn, the sf family, three pedal marks, tempo changes, endings 2–4, the jumps, barlines in Barlines and repeats, 28 technique words · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1103
+- 2026-12-10 · 86a4941a6 · CAESURAS · Articulations gain Portato after Tenuto, and Breath mark, Caesura, Thick, Short, Curved and Single-stroke caesura after Fall, as the app and Dorico's Holds and Pauses · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1103
+- 2026-12-10 · 06553e22c · PASTESP · The right-click menus gain Paste half duration, Paste double duration and Swap with clipboard after Paste, as MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1103
+- 2026-12-10 · 9777d2a48 · NATSIGN · Pitch gains Natural sharp and Natural flat after Triple sharp, as MuseScore's and Sibelius's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1103
+- 2026-12-10 · c3e7e377f · REPLAY · Shortcuts' Playback gains Replay ⌥Space after Play or stop, as Sibelius's · EditorLaptop, EditorDraftLaptop · v1102
+- 2026-12-10 · 63118ee3b · FORCE · Notes gains Force duration after Laissez vibrer tie, as Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1102
+- 2026-12-10 · b0e398284 · XVOICE · Notes gains Exchange voices after Voice 2, as MuseScore's and Dorico's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1102
+- 2026-12-10 · 2c7f45d06 · REALIZE · Bars gains Realize chord symbols after Fill with slashes, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1102
+- 2026-12-10 · 4ca324a5f · BOXED · Text gains Boxed text after Text, as Sibelius's Boxed text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1102
+
+- 2026-12-10 · 9c294e4f7 · BARLEN · Bars gains Bar length (4/4▾) after Join bars, as MuseScore's Actual duration · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1101
+- 2026-12-10 · d4acc8dc9 · TRIMEND · Bars gains Delete empty bars at end after Join bars, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1101
+- 2026-12-10 · f4f03d047 · RSLASH · Pitch and representation gains Rhythmic slashes after Notehead, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1101
+- 2026-12-10 · 99fa9972d · SLASHFILL · Bars gains Fill with slashes after Multi-bar rest, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1101
+
+- 2026-12-10 · 221d24b43 · LYRICSTXT · Export gains Lyrics (.txt) after MIDI, as Sibelius's Export Lyrics · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1100
+- 2026-12-10 · d6b270e32 · UNROLL · Barlines and repeats gains Unroll repeats after Play on pass, as MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1100
+- 2026-12-10 · 409ecec53 · FIGBASS · Text gains Figured bass (⇧G) after Text, as MuseScore's figured bass · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1100
+- 2026-12-10 · 37111dcee · UNCOUNTED · Bars gains Not counted after New movement, as MuseScore's Exclude from measure count · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1100
+
+- 2026-12-10 · 0dda9265c · ENDTEXT · Credits gains Text after the music after Licence text, as MuseScore's text frame · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1099
+- 2026-12-10 · 92eb8c432 · SPLITJOIN · Bars gains Split bar and Join bars after Delete bars, as MuseScore's Tools › Measures · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1099
+- 2026-12-10 · d8364fed8 · SECREACH · The printed section heading reaches 44 (was 28×15), as every printed target · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1099
+- 2026-12-10 · 89b2ed033 · JUMPBAR · Search lists the screen's Shortcuts after Suggested and runs them, as Dorico's Jump bar · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1099
+
+- 2026-12-10 · 60975cee4 · MOVEMENT · Bars gains New movement after Page break, as Dorico's flows · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1098
+- 2026-12-10 · a3ce8fb25 · BOOKLET · Export gains 2-up (.pdf) and Booklet (.pdf) after Parts, as Dorico's page arrangements · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1098
+
+- 2026-12-10 · 778cf78f1 · TESTSOUND · Audio › Volume's part cards gain Test sound (Play) before Solo, as Sibelius's Mixer · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1097
+
+- 2026-12-10 · 71099d896 · SCRUB · Keyboard shortcuts gains Scrub back or on (⇧[ ⇧]) after Go to start, as Sibelius's scrub · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1097
+
+- 2026-12-10 · 83aa18cad · FINALGAP · Playback options gains Gap after final barlines (seconds, 2 s) after Repeats after D.C. and D.S., as Sibelius's Performance option · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1097
+
+- 2026-12-10 · 8d42bce45 · NOTESOFF · Playback options ends in All notes off (⇧O on a laptop), as Sibelius's All Notes Off · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1097
+
+- 2026-12-10 · 39601e19e · TAPPTS · Live tempo's options gain Tap points (Beat · Half bar · Bar) after Count-in, as Sibelius's frequency of tap points · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1096
+
+- 2026-12-10 · 55507de23 · LTOPTS · Audio › Live tempo gains a card of Count-in, Beat multiples and Sensitivity (Smooth to Follow) before Record, as Sibelius's Live Tempo Options · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1096
+
+- 2026-12-10 · 32d97cdf1 · LTGRAPH · Audio › Live tempo draws the kept tempo under Play live tempo, beat by beat over the written tempo, as Sibelius's Live Tempo Display · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1096
+
+- 2026-12-10 · 5cbc13ab8 · PERSIAN · Pitch gains Sori and Koron after the Turkish accidentals, as Dorico's 17-EDO Persian accidentals · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1096
+
+- 2026-12-10 · 53f603fe9 · KOMAS · Pitch gains the Turkish (Arel-Ezgi-Uzdilek) accidentals after the quarter tones: koma, bakiye, küçük and büyük mücenneb, sharp and flat, as Dorico's 53-EDO Turkish set · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1095
+
+- 2026-12-10 · 67813e9a3 · QTARROWS · Layout › Accidentals gains Quarter tones (Stein-Zimmermann · Arrows), Gould's arrow accidentals as Dorico's accidental systems · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1095
+
+- 2026-12-10 · 517c6ed2b · PARTS · Export gains Parts (.pdf) after Printable PDF, each instrument's part on its own pages, as MuseScore's and Dorico's parts · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1095
+
+- 2026-12-10 · 879dcd99e · LIVETEMPO · Audio gains Live tempo after Tuning (Play live tempo, Record, Clear), as Sibelius's Play › Live Tempo · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft, PlayerDesk, PlayerApp · v1094
+
+- 2026-12-10 · 6749f26af · SHAPES · View gains Shape notes after Note colours, Aikin's seven shapes by scale degree, as Flat's view option and Sibelius's Apply Shape Notes · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1094
+
+- 2026-12-10 · d8afbf073 · LOWCPU · Playback options ends in Low-CPU playback, as Flat's Audio options · PlayerDesk, PlayerApp, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1094
+
+- 2026-12-10 · d678313b5 · LINES · Articulations gains Line, Dashed line, Line with arrow, Dashed line with arrow and Wavy line after the brackets, as Dorico's Lines panel · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1093
+
+- 2026-12-10 · 3458640eb · BRACKETS · Articulations gains Bracket, Dashed bracket and Dotted bracket after Slur, as Dorico's hooked lines · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1093
+
+- 2026-12-10 · 89a58e983 · TRIPLE · Pitch gains Triple flat and Triple sharp after Double sharp, as Dorico's and MuseScore's accidentals · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1093
+
+- 2026-12-10 · 1e008375d · OCTAVES · Pitch gains Quindicesima alta and bassa (15ma, 15mb, as the app already had) and Ventiduesima alta and bassa (22ma, 22mb) after the ottavas, as Sibelius's, Dorico's and MuseScore's octave lines · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1093
+
+- 2026-12-10 · PDF · one export list in the kit (EXPORT_LIST), opening on Printable PDF (.pdf), for the Player's menu and rows and the editor's Export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1092
+
+- 2026-12-10 · LASSO · the toolbar's input group gains Voice 2 and Enharmonic spelling (they leave the palette), its acts a pressable Lasso before Select, as Flat's essentials and actions; Keyboard shortcuts › On the score gains Select the notes in a box · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1091
+
+- 2026-12-10 · MENUGLASS · the kit's menus (MENUSHELL, every ROWMENU) wear GLASSMENU, paper at 94%, so a menu over the score is read at once · every board with a menu · v1090
+
+- 2026-12-10 · TITLEDRAG · Keyboard shortcuts › On the score gains Move the title or the credits (Drag it up or down), as Sibelius's page-aligned text · EditorLaptop, EditorDraftLaptop · v1090
+
+- 2026-12-10 · LINEEND · Keyboard shortcuts › On the score gains Move bars to the next line (Drag the line’s end left), as Sibelius's system end handle · EditorLaptop, EditorDraftLaptop · v1089
+
+- 2026-12-10 · ALTCOPY · Keyboard shortcuts › On the score gains Copy a mark to a note (⌥ Drag), as Sibelius's ⌥-click and MuseScore's ⌃⇧-drag · EditorLaptop, EditorDraftLaptop · v1089
+
+- 2026-12-10 · CROSSDRAG · Keyboard shortcuts › On the score gains Cross a note to the other staff (Drag it onto that staff), as Dorico's cross-staff notes · EditorLaptop, EditorDraftLaptop · v1089
+
+- 2026-12-10 · TUPLETFLIP · Keyboard shortcuts › On the score gains Flip a tuplet (Drag its number across the notes), as Sibelius's tuplet drag · EditorLaptop, EditorDraftLaptop · v1088
+
+- 2026-12-10 · SLURARCH · Keyboard shortcuts › On the score gains Deepen or flatten a slur (Drag its middle): a chosen slur carries a third knob at its apex, as Sibelius's middle handles · EditorLaptop, EditorDraftLaptop · v1088
+
+- 2026-12-10 · TIEFLIP · Keyboard shortcuts › On the score gains Flip a tie (Drag it across the notes) · EditorLaptop, EditorDraftLaptop · v1088
+
+- 2026-12-10 · BEAMFLIP · Keyboard shortcuts › On the score gains Flip a beam (Drag it across the notes), as Sibelius's beam drag and the stem flip for a whole beam · EditorLaptop, EditorDraftLaptop · v1088
+
+- 2026-12-10 · STEMLEN · Keyboard shortcuts › On the score gains Lengthen or shorten a stem (Drag its tip along it), as Sibelius's stem-end drag · EditorLaptop, EditorDraftLaptop · v1088
+
+- 2026-12-10 · RESTMOVE · Keyboard shortcuts › On the score gains Move a rest (Drag it up or down): a rest dragged on its staff moves by staff positions, as Sibelius's rest drag · EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · TILEDROP · Keyboard shortcuts › On the score gains Put a mark on a note (Drag its tile to the note): any palette tile dragged onto a notehead chooses that note and applies the tile, as MuseScore's palette drag · EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · WEDGES · the chosen note carries two wedge grips under its staff, < before it and > after it (the selection's blue), "Drag to a note: crescendo" and "… diminuendo", and Keyboard shortcuts › On the score lists Crescendo or diminuendo (Drag a wedge to a note) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · STEMFLIP · Keyboard shortcuts › On the score gains Flip a stem (Drag it across the note) · EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · SIDEWAYS · Keyboard shortcuts › On the score gains Move a note in time (Drag it sideways): the chosen note's grip drags up or down for pitch and sideways past its neighbours, as ⌘⌥← → · EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · ARCGRIP · the chosen note carries an arc grip at its head's right (below a stem-up note, above a stem-down one; the selection's blue), "Drag to a note: a tie or a slur", and Keyboard shortcuts › On the score lists Tie or slur (Drag the arc to a note): drawn to the next note of the same pitch it ties, to any other note it slurs · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1087
+
+- 2026-12-10 · BEAMBREAK · Keyboard shortcuts › On the score gains Break a beam (Drag a stem away): a beamed note's stem tip dragged off, away from any stem, ends the beam before it · EditorLaptop, EditorDraftLaptop · v1086
+
+- 2026-12-10 · GESTURES · Keyboard shortcuts gains On the score: Move a mark (Drag), Attach it to another note (⇧ Drag), Move a slur’s end to a note (Drag its end), Beam notes together (Stem to stem), the owner's ask for pen-and-paper gestures · EditorLaptop, EditorDraftLaptop · v1085
+
+- 2026-12-10 · SECWORDS · the printed section name (Verse) opens its menu at it: Intro, Verse ✓, Chorus, Bridge, Interlude, Ending, then Words… (Merge with previous section on any later section), and Words… opens Section words (slowly · 2nd time · solo), the free text printed after the name, as MuseScore's and Dorico's free section text · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1084
+
+- 2026-12-09 · TYPEDVALUE · Type a tempo, Type a key and Type a time signature open with the value there now (♩ = 80, G, 3/4), selected, so typing replaces it, as Dorico's popovers opened on an item; a double-click on a dynamic opens Type a dynamic with it · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1083
+
+- 2026-12-09 · FULLSCREEN2 · Full screen's button is not also pressed (its label turns to Exit full screen) · EditorLaptop, EditorDraftLaptop · v1082
+
+- 2026-12-09 · FULLSCREEN · the laptop toolbar gains Full screen (Lucide maximize, Exit full screen with minimize, ⇧⌘F) after the zoom, and Keyboard shortcuts › View lists it, as Flat's fullscreen (⇧⌘F) and Dorico's View › Full Screen · EditorLaptop, EditorDraftLaptop · v1081
+
+- 2026-12-09 · POPPANEL · every rail panel's head gains Pop out (Lucide picture-in-picture-2) before Fold: the panel floats as a window over the score (16 round, shadow, its head to drag it), the page fits the freed width, the button now Dock the panel puts it back, as MuseScore's undockable palettes and panels · EditorLaptop, EditorDraftLaptop · v1080
+
+- 2026-12-09 · PRINTEDPART · Import asks How is it printed? for a transposing part named without a transposition (Clarinet in B♭: For B♭ · Concert pitch, For B♭ first), then Import, as Flat's "How is this part printed?" (changelog, Nov 13, 2026); a States chip Transposed part · Songs, SongsLaptop, AllSongs, AllSongsLaptop, Folder, FolderLaptop, SharedFolder, SharedFolderLaptop · v1079
+
+- 2026-12-09 · DUPMENU · the song's name menu gains Duplicate before Share link ("Amazing Grace (copy) added to your songs", Undo), and Keyboard shortcuts › View lists Search / ⌘K, as Flat's File menu and its / for Search (changelog, Dec 2, 2026) · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1078
+
+- 2026-12-09 · MENUKEY · Keyboard shortcuts › Editing lists Menu at the caret ⇧F10: the score's right-click menu opens at the chosen notes or the caret (the Menu key too), as Flat's Shift+F10 (changelog, Dec 1, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1077
+
+- 2026-12-09 · CLICKWAV · Export gains Audio with click (.wav) after Audio: the same render with the metronome's clicks in it, as Flat's metronome click in MP3/WAV exports (changelog, Oct 26, 2026) · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1076
+
+- 2026-12-09 · AGAINREPEATS · Playback options gains Repeats after D.C. and D.S. (off) under Play repeats: on, the repeats and their endings play again after a D.C. or D.S.; off, the last ending only, as the convention; Flat's Audio › Playback (changelog, Nov 13, 2026), Sibelius's and MuseScore's "Play repeats on D.C./D.S." · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1075
+
+- 2026-12-09 · TEMPOSECTION · the palette gains Tempo after Bars (♩= in the category bar): the tempo change and Type a tempo move there from Bars, then Larghissimo to Prestissimo, each a tempo change at the chosen note printed with its word (Allegro ♩ = 138, the middle of its range), as Flat's Tempo section and tempo words (changelog, Nov 3, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1074
+
+- 2026-12-09 · STEMKEYS · Pitch and representation gains Stem up and Stem down after Cross to lower staff: the chosen notes' stems, their beamed group with them, set up or down (Flip still swaps), as Flat's Stem up and Stem down in its Pitch and Representation section (changelog, Nov 23, 2026) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1073
+
+- 2026-12-09 · SECTIONKEYS · Keyboard shortcuts › View lists Palette sections ⌘⌥1 … ⌘⌥9: each opens its section of the palette (Note, Pitch, Articulations, Ornaments, Dynamics, Bars, Clef, Key, Time), unfolded and at the top, as Flat's Ctrl+3, 4, 5 open Articulations, Ornaments and Dynamics · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1072
+
+- 2026-12-09 · PALNAMES · the palette's names on or off: a Names switch (Lucide letter-text) in the Notation panel's head and beside Recently used in the phone's open sheet turns the 8-across icon tables into two columns of sign and name, 44 high, the name truncated; off, the icons alone with their tooltips, as MuseScore's palette cells and Sibelius's Compact View · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1071
+
+- 2026-12-09 · TYPEPOPS · Dorico's popovers: Type a tempo (⌥⇧T, after Tempo in Bars), Type a key (⌥⇧K) and Type a time signature (⌥⇧M) open a field at the caret that reads q = 96, Allegro, E♭, F♯m, 3/4, C; Enter writes, Esc closes · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1070
+
+- 2026-12-09 · INLINETITLE · the printed title and each credit take the caret where they print: a click types in place, ringed in the selection's sky; Enter or Esc ends; Credits stays in the menu, as Flat's and Sibelius's text typed on the page · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1069
+
+- 2026-12-09 · CONTEXTMENU44 · the score's right-click menus take the kit's menu rows, 44 high at 16, so the board's menu is the app's one shape · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1068
+
+- 2026-12-09 · CONTEXTMENU · the score gains right-click menus at the pointer: on a note or mark (Cut, Copy, Paste · Up or down a semitone or an octave, Respell · Tie, Voice 2, Flip, Hide · Delete) and on blank paper (Paste · Chord symbol, Lyrics, Dynamic, Text, Rehearsal mark · Bar after, Bar at the end, New line · Start and End repeat), each with its keys, as Sibelius's Item and Create menus and MuseScore's and Dorico's context menus · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1067
+
+- 2026-12-09 · PAN · Audio › Volume gains Pan under each part's level (L 100 … C … R 100, in tens, centred by default), as Sibelius's, MuseScore's and Dorico's mixer pan · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1066
+
+- 2026-12-09 · PNGEXPORT · Export gains Image (.png) after Graphics (.svg): each page as a PNG at 300 dpi, several pages zipped, as Dorico's Graphics export (PNG) and MuseScore's PNG export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1065
+
+- 2026-12-09 · NOTENAMES · Settings › General › Notes gains Note names after Middle C (C D E · Do Re Mi · C D H): how the keys and the named noteheads spell each note, as Flat's Piano Key Naming (English, Syllabic, Germanic) · Settings, SettingsLaptop · v1064
+
+- 2026-12-09 · NOTECOLOURS · View › Sheet options gains Note colours (off) after Note names: each notehead in its Boomwhackers colour by pitch (C red, D orange, E yellow, F light green, G dark green, A purple, B pink, the sharps between), as Flat's Note heads › Color › Boomwhackers and Sibelius's Boomwhacker Note Colors · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1063
+
+- 2026-12-09 · GRAPHICS · Export gains Graphics (.svg) after Audio: each page as an SVG, several pages zipped, as Dorico's Graphics export, MuseScore's SVG and Flat's image export · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1062
+
+- 2026-12-09 · ACCIDENTALS · Layout gains Accidentals after Tuplets: Rule (Common practice · Every note) and Courtesy accidentals (Show · Hide, default Show), as Dorico's Notation Options › Accidentals (duration rule and cautionaries) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1061
+
+- 2026-12-09 · PLAYONPASS · Barlines and repeats gains Play on pass (▶▾) after Coda: a menu of passes 1 to 8 for the chosen notes, each pressed while they sound on that pass, as Sibelius's Inspector › Playback › Play on pass and Dorico's Play on pass · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1060
+
+- 2026-12-09 · TUPLETS · Layout gains Tuplets after Beam groups: Number (3 · 3:2 · None) and Bracket (Auto · Always · Never), as Dorico's tuplet Engraving Options and Sibelius's tuplet number and bracket styles · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1059
+
+- 2026-12-09 · NUDGE · Articulations gains Move up (↑), Move down (↓) and Reset position (⌘⇧P) after Hide: the chosen mark moves up or down by half a space (⌘ with the arrows, two spaces), and Reset position puts it back, as Sibelius's arrow nudging and Reset Position and Dorico's Engrave offsets · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1058
+
+- 2026-12-09 · BEAMGROUPS · Layout gains Beam groups after Note spacing (Eighth notes: Standard · Each beat), as Dorico's Notation Options › Beam Grouping and Sibelius's Beam and Rest Groups · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1057
+
+- 2026-12-09 · HIDE · Articulations gains Hide (⌘⇧H) after Flip: the mark chosen (a dynamic, a word, a tempo mark, an articulation, a hairpin) greys in Edit and is printed nowhere, still played, as Sibelius's Hide or Show and Dorico's Properties › Hide · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1056
+
+- 2026-12-09 · BALANCE · Playback options gains Balance voices (on) after Rubato, before Play repeats, as Dorico's Playback Options › Note expression › Automatically balance voices: each hand's top note sings over its inner notes · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1055
+
+- 2026-12-09 · ESPRUB · Playback options gains Espressivo (Meccanico · Senza · Poco · Espressivo · Molto espressivo, default Espressivo) and Rubato (Meccanico · Senza · Poco · Rubato · Più · Molto rubato, default Meccanico) before Play repeats, pop-up lists as Sibelius's Play › Interpretation › Performance · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1054
+
+- 2026-12-09 · PLAYREPEATS2 · the editor's Playback options gain Play repeats too, after Hands on the laptop and Metronome on the phone, as its Play now follows repeats from the caret · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1053
+
+- 2026-12-09 · PLAYREPEATS · Playback options gains Play repeats (on) after Hands on the laptop and after Metronome on the phone, as MuseScore's Play repeats, Dorico's Play › Repeats and Sibelius's Interpretation › Repeats · PlayerApp, PlayerDesk · v1051; the editor's Playback options keep without it, as its Play sounds the written order (Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1052)
+
+- 2026-12-09 · MIDISOFT · Settings › MIDI keyboard › Input gains Ignore notes softer than (Off, then velocity 4 to 64 in fours), as Sibelius's Omit wrong notes · Settings, SettingsLaptop · v1050
+
+- 2026-12-09 · OVERDUB · Review your recording gains Overdub (off) after Split hands automatically: Save keeps what is written and puts the recording in voice 2 (Written into voice 2, bars 3–10), as Sibelius's Overdub previous material · Recordings, RecordingsLaptop · v1049
+
+- 2026-12-09 · AUTOSPLIT · Review your recording gains Split hands automatically (off) after Hide raw notes; on, the roll's Split point line goes and each chord is shared between the hands by where they were, as Sibelius's Keyboard staves: Automatic · Recordings, RecordingsLaptop · v1048
+
+- 2026-12-09 · NOTATE · Review your recording gains Detect staccato (on) and Detect tenuto (on) after Detect grace notes, as Sibelius's Flexi-time Notate options (staccato when held under 35% of its value, tenuto over 110%) · Recordings, RecordingsLaptop · v1047
+
+- 2026-12-09 · BEAMS4 · Pitch and representation gains Start beam (|♫) and Start secondary beam (♬) after No beam, as Sibelius's keypad (F9) beam group · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1046
+
+- 2026-12-09 · DYNPOP · Dynamics gains Type a dynamic (f…, ⇧D) first, a field at the note where p, mf, sfz or fp is typed, as Dorico's dynamics popover · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1045
+
+- 2026-12-09 · FIXEDVEL · View › While editing gains Fixed velocity (off) after Play the whole chord, as Dorico's Audition at fixed velocity · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1044
+
+- 2026-12-09 · MIDIINPUT · Settings › MIDI keyboard gains Input: Suspend in the background (off) and Filter out controllers (off), as Dorico's Play › MIDI Input preferences · Settings, SettingsLaptop · v1043
+
+- 2026-12-09 · SELVOICE · Select's menu gains Voice 1 and Voice 2 after a hairline under Bottom note, as Sibelius's Select › Filters and Dorico's Edit › Filter · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1042
+
+- 2026-12-09 · TRANSPOSING · View › On the page gains Transposing score (off) after Notes out of range, as Sibelius's Transposing Score and Dorico's Concert pitch toggle; New instrument names Clarinet in B♭ · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1041
+
+- 2026-12-09 · SELFILTER · the editor's toolbar and phone acts row gain Select after Paste, a menu of All of the staff, More, then Top note and Bottom note, as Sibelius's Select group with its filters and Dorico's Edit › Filter · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1040 · app 2026-12-09
+
+- 2026-12-09 · MIDIIMPORT · Import gains a MIDI file step before Import: Split point (C4, a stepper) and Quantize (Auto · 1/8 · 1/16 · 1/8t), as Dorico's Import MIDI dialog and MuseScore's MIDI import panel; MusicXML goes straight on; the States box opens it · Songs, SongsLaptop, AllSongs, AllSongsLaptop, Folder, FolderLaptop, SharedFolder, SharedFolderLaptop · v1039
+
+- 2026-12-09 · LV · Notes gains Laissez vibrer tie after Cue size (a tie into nothing), as Dorico's laissez vibrer, Sibelius's tie into nothing and MuseScore's l.v. tie · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1038
+
+- 2026-12-09 · GRACEDETECT · Review your recording gains Detect grace notes (on) after Fill gaps, as Dorico's quantize option: a quick short note just before another is written as its grace note · Recordings, RecordingsLaptop · v1036
+
+- 2026-12-09 · MIDILEARN · Settings › MIDI keyboard gains Commands: Play or stop, Next bar, Previous bar and Undo, each learned from a pedal or pad (Press a pedal or pad, then CC 67), as Dorico's MIDI key commands and MuseScore's MIDI remote control · Settings, SettingsLaptop · v1035
+
+- 2026-12-09 · ROTATE · Pitch and representation gains Rotate (⟳) after Invert, as Dorico's Write › Transform › Rotate · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1034
+
+- 2026-12-09 · FILLGAPS · Review your recording gains Fill gaps (on) before Hide raw notes, as Dorico's quantize option: each note held on to the next · Recordings, RecordingsLaptop · v1033
+
+- 2026-12-09 · BUZZ · Ornaments gains Buzz roll (Z on the stem) after the four-stroke tremolo, as Sibelius's keypad (F9) and Dorico's unmeasured tremolo · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1032
+
+- 2026-12-09 · CUE · Notes gains Cue size after Triple dotted, as Sibelius's keypad (F8 Enter) and MuseScore’s small notes · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1031
+
+- 2026-12-09 · QUARTERTONE · Pitch gains Quarter sharp, Three-quarter sharp, Quarter flat and Three-quarter flat after Double sharp, as Sibelius's keypad (F12) and Flat's quarter-tone accidentals · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1030
+
+- 2026-12-09 · BREVE · Notes gains Breve before Whole note and Triple dotted after Double dotted, as Sibelius's keypad and Dorico's durations · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1029
+
+- 2026-12-09 · BAREPEAT4 · Bars gains Page break after System break, and One-bar repeat, Two-bar repeat, Four-bar repeat and Multi-bar rest after the barlines, as the app's Bars and Sibelius's keypad (F11: 1, 2 and 4 bar repeats) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1029
+
+- 2026-12-09 · TREM4 · Ornaments' tremolos run one to four strokes, single and two-note (Tremolo, four strokes (64ths)), as Flat's 1- to 4-beam tremolos and Sibelius's keypad; Articulations ends in Remove articulations, as Sibelius's keypad 0 · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1029
+
+- 2026-12-09 · KEYPADART · Articulations gains Short fermata and Long fermata after Fermata, then Up-bow, Down-bow, Stopped (+), Open (o), Scoop, Plop, Doit and Fall after Staccatissimo, as Sibelius's keypad (F10, F11), Flat's articulations and Dorico's holds and jazz palettes · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1029
+
+- 2026-12-09 · EXPLODE · Pitch and representation gains Explode (⋔) and Implode (⋏) after ♩×2, as MuseScore's Tools and Dorico's Explode and Reduce · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1024
+
+- 2026-12-09 · HEARING · the editor's View gains While editing: Play notes while editing (on) and Play the whole chord (off), as Dorico's auditioning preferences · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1023
+
+- 2026-12-09 · STAFFNAMES · Layout gains Staff names after Hide empty staves: First system Full, Later systems Short, as Dorico's staff labels · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1022
+
+- 2026-12-09 · RETRO · MIDI keyboard gains Retrospective record (the history clock, ⌘⌥R) under Record, as Dorico's Play › Retrospective Record · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1021
+
+- 2026-12-09 · SHORTNAMES · the score's later systems name the piano Pno. beside its brace, the first system keeping Piano, as Dorico's and Sibelius's short names · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop, PlayerApp, PlayerDesk · v1020
+
+- 2026-12-09 · MIDDLEC · Settings › General gains Notes › Middle C (C3 · C4 · C5, C4), as Dorico's Preferences › General › Middle C · Settings, SettingsLaptop · v1019
+
+- 2026-12-09 · SCALEDUR · Pitch and representation gains Halve durations (♩÷2) and Double durations (♩×2) after Invert, as Dorico's and MuseScore's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1018
+
+- 2026-12-09 · OUTRANGE · the editor's View › On the page gains Notes out of range, on, as Sibelius's View › Note Colors · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1017
+
+- 2026-12-09 · INSTPICK · New instrument lists the score order: Flute, Clarinet, the six voices, Guitar, Organ, Violin, Viola, Cello, Staff, as the app's · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1016
+
+- 2026-12-09 · TUNING · Audio gains Tuning after Room: Concert pitch, A = 440 Hz on a stepper (415–466), as Flat's, MuseScore's and Sibelius's tuning · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1015
+
+- 2026-12-09 · NEWLAYOUT · Layout's foot gains Use for new songs beside Reset, as Dorico's Save as Default and Reset to Default · EditorLaptop, EditorDraftLaptop, Editor, EditorDraft · v1014
+
+- 2026-12-09 · CHORDWIN · Settings › MIDI keyboard gains Chords: Chord detection (Tight · Normal · Loose), as Sibelius's step-time chord tolerance (Reference p.336), for a hand that spreads a chord; the fixed 100 ms window is its Normal · Settings, SettingsLaptop · v1013
+
+- 2026-12-09 · AUDIOEXPORT · Export gains Audio (.wav) after MIDI in the Player's and editor's name menu and ☰ Export, as the Chord player's and Sibelius's Export › Audio; "Audio saved" answers it · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1012
+
+- 2026-12-09 · HALFMUTE · a part's Mute in Audio and the Volume popover cycles Half mute (sand, the one-wave speaker), Mute, then off, as Sibelius's mixer (Reference p.614) for playing along with a quieter part · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1011
+
+- 2026-12-09 · EQUIVCHORD · Text gains Equivalent chord (C⁶⇄, ⇧K) after Chord symbol, as Sibelius's Equivalent Chord Text: the chord at the caret renamed by the same notes (C6 ⇄ Am7/C) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1010
+
+- 2026-12-09 · NOTEHEADS · Pitch and representation gains Notehead ▾ after Invert, as MuseScore's, Dorico's and Flat's noteheads · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1009
+
+- 2026-12-09 · SWINGFEELS · Bars gains Swing eighths ▾, Swing sixteenths ▾ and Straight after the tempo, as the app's, each swing a menu of Dorico's feels · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1008
+
+- 2026-12-09 · REGROUP · Pitch and representation gains Regroup rhythms after No beam, as MuseScore's Tools › Regroup rhythms · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1007
+
+- 2026-12-09 · REHEARSAL · Text's Rehearsal mark is back (a boxed A, ⌥M), the owner having refused its removal: a section's name is not a rehearsal mark; BARSKEYS's line is corrected by this one · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1006
+
+- 2026-12-09 · TRANSFORM · Pitch and representation gains Retrograde (⇆) and Invert (⇅) after the beam tools, as Dorico's Write › Transform and MuseScore's Tools · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1006
+
+- 2026-12-09 · BARSKEYS · the palette's Bars as the app's: Add bar before, Add bar after, Delete bars, System break, New section (§), then Tempo and the barlines; Text's Rehearsal mark gone, a section's name being the rehearsal mark (spec, item 15) · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1005
+
+- 2026-12-09 · BEAMS · Pitch and representation gains Join beams (♫) and No beam (♪) after the cross-staff tools, as Flat's Force beaming and Force unbeaming in the same section (`FLAT_SETTINGS_TOOLS_FLOWS.md` §187) and MuseScore's beam properties; the palette's names brought to the app's (Sixteenth note, Ottava alta (8va), Ottava bassa (8vb), Tremolo, one stroke (8ths), Start repeat, End repeat, 1st ending); Enharmonic spelling's ♭↔♯ at 16 so it stands 7 from its tile · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v1004
+
+- 2026-12-09 · TRDRAWER · ☰ › Transpose opens the Transpose drawer (BSHEET, one card: Semitones' stepper, Key, Back to G major), as the ruling and the app have it; the Player's and editor's full Transpose pages with ‹ gone, the drawer no longer a card in a card · PlayerApp, Editor, EditorDraft · v1002; EditorLaptop, EditorDraftLaptop lose the unused page's keys · v1003
+
+- 2026-12-09 · DRAWERSTEP · the phone Transpose drawer's Semitones wear the kit's one stepper (STEPPER: card paper, the soft line, 12 corner, − +1 +) as Playback speed does, its rows on the 16 inset at 16; the laptop popovers keep their bare steps · PlayerApp, Editor, EditorDraft · v1001
+
+- 2026-12-09 · DRAWER16 · the drawers' rows (Playback speed, Mode, Hands, Metronome, Piano, Labels) on the phone's 16 inset as every phone settings row (PHROWS) and the app's GroupField, not 12 · PlayerApp, Editor, EditorDraft · v1000
+
+- 2026-12-09 · SEG14 · the drawers' segmented rows at the kit's 14 (SEGC's default, DESIGN.md's Segmented, the app's GroupSegmented), not 15 · PlayerApp, Editor, EditorDraft · v999
+
+- 2026-12-09 · RINGROOM · a popover's and drawer's choice rows (SELROW, the speed and semitone steppers) end 8 in from the card, not 4, so the last control's focus ring (5 past it) is never cut, as the app's band rows (GroupRows BAND_ROW pe-2) · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v998
+
+- 2026-12-09 · STAFFTEXT · the canvas's words brought to the app's: the Player's Audio parts and a recording's Into read Upper staff and Lower staff (Both staves, Upper staff, Lower staff, Melody), as the app's staff names; the Player boards' titles drop "round 3"; a group member's ··· is "More for …" as every other More · PlayerApp, PlayerDesk, Recordings, RecordingsLaptop, Groups, GroupsLaptop · v997
+
+- 2026-12-09 · DRAWERS · the band's phone settings are drawers (BSHEET: grabber, centred title, no ✕ or Done), their values set in place: Playback options one card of Playback speed (− 1.0× +), Mode, Hands and Metronome as segmented rows, then Audio › opening inside it with ←; Piano keys' Piano and Labels segmented; Transpose and MIDI keyboard drawers too; the four one-value pages gone · PlayerApp, Editor, EditorDraft (the laptop boards carry the segment fields only) · v996
+
+- 2026-12-09 · FOCUSRING · every board's focus ring is the kit's one (3px #356890, 2px out), as PE_FOCUS and the app's `:focus-visible`: the base style's 2px, the folds' and the laptop window's 2px in the text's own colour gone · every board drawn from chords.py, folds.py and lapwin.py (52) · v995
 
 - 2026-12-06 · SONGVERS · Chord sheets' Songs list a song's chord versions under it, 16 further in, each its name over New chords in the regular weight (Cum va fi în cerul Tău, Părinte? in Worship songs, with its six); one opens as "Cum va fi … · Walking bass" · ChordPlayer, ChordPlayerLaptop · v994
 
@@ -34,7 +370,6 @@ the next publish sends every pending board and the lines get the new version.
 - 2026-12-04 · FLIPKEY · Articulations gain Flip (⇧X) after Slur, the up-and-down glyph, as Flat keeps flip in its slur and tie tools (`FLAT_SETTINGS_TOOLS_FLOWS.md` §3.4) and Sibelius's X: the touch way to turn a stem, slur, tie or articulation to the other side · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v987
 
 - 2026-12-04 · 99de535f · an instrument hidden in the editor's Instruments wears the eye struck through in soft ink, as the View's Parts (PARTSECTION); the near #BFB3A7 gone · Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v986
-
 
 - 2026-12-04 · 065f7014 · the Player's and editor's rows (Versions, Transpose, Playback options, MIDI keyboard, Notation's Accompaniment, the view's switch rows) part on an inset hairline, as GROUP and FRADIO, never a top border that adds a pixel to each row: one hairline shape in the kit · PlayerApp, PlayerDesk, Editor, EditorDraft, EditorLaptop, EditorDraftLaptop · v985
 
@@ -587,3 +922,18 @@ the next publish sends every pending board and the lines get the new version.
 - 2026-11-19 · faeaefc0 · the Player's tempo steps, Tap and pattern row buttons reach 44 · boards in the commit · published by v601
 - 2026-11-18 · 0a35966d · (and app) a key walk named as musicians name it · boards in the commit · published by v601
 - 2026-11-18 · 938fd8b7 · the laptop Profile's rows take their own height, 32 apart · boards in the commit · published by v601
+- Touch loupe and Add note on drag drawn on the phone editor board: two states (a note dragged by touch, its loupe; Add note on drag on).
+- Editor View: Voice colours switch after Shape notes (Dorico's voice colours), 2026-12-11.
+- Editor Notes toolbox: Lock caret (⇧⌥I) and Input on both staves (⇧⌥B) after Swap staves, as built, 2026-12-11.
+- Editor Select menu: Dynamics, Slurs, Articulations, Text and Pedal only; Notes toolbox: Move by beats (⇧⌥L), as built, 2026-12-11.
+- Editor Layout › Chord symbols: Place, Above the music or Between the staves (Dorico's B4.3), 2026-12-11.
+- Editor Text toolbox: Bold text, Italic text and Erase background after Boxed text, as built, 2026-12-11.
+- Editor Properties: Common › Niente; Notes › Colour, Trill accidental, Start on the upper note, Final speed, Fermata length, Suppress playback, Hide stem/notehead, Cautionary fingering; Accidentals › Hide accidental; Ties › Dashed slur/tie, as built, 2026-12-11.
+- Editor: Text keys gain Below the staff; Properties › Common gains Approximate tempo and Tempo as text only, as built, 2026-12-11.
+- Editor Properties: Editorial dynamic, Size, Gradual dynamic as words, Poco a poco, Velocity, Hide tuplet number/bracket, as built, 2026-12-11.
+- Editor Layout: Lyrics › Place (Below or Above the staff), as built, 2026-12-11.
+- Editor Text keys: Underline and Strikethrough after Italic; Below the staff reads A↓, as built, 2026-12-11.
+- Editor Bars keys: Make into one system after Remove system breaks; Chord symbols from the notes, every bar, as built, 2026-12-11.
+- Editor Ornaments keys: Long mordent after the short trill, as built, 2026-12-11.
+- Editor: Non arpeggio ported to the app from the board's Arpeggiation row, 2026-12-11.
+- Chords: the Voicing piece's caption is the short name (Close), the bar's side columns at least their content, so a phone's bar never spills past the screen's edge, 2026-12-11.

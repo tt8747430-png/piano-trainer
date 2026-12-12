@@ -108,7 +108,7 @@ BAR60 = lambda pos: f'<div role="toolbar" aria-label="Tempo, play and hands" sty
 ROUND60 = lambda label, svg, act: IB(label, svg, act)
 TOP60 = TOP('Main.dc.html', 'Scales and keys', ROUND60("Settings", COG, "openSet") + ROUND60("Piano", KEYSI, "openKeys"), 'Back to Practice')
 KB60 = lambda k, h: KEYS(h, k, edge=True)
-import sys; sys.path.insert(0, '/home/user/piano-trainer/design/canvas'); import piano_sheet as PS
+import piano_sheet as PS
 SC_KEYS60 = PS.PIANO_SHEET_2D()
 SHEETS60 = SC_SHEETS + BSHEET('keysOn', 'Piano', SC_KEYS60)
 POPS60 = SC_POPS + POPOVER('keysOn', 'Piano', SC_KEYS60, 'right: 40px; top: 64px')

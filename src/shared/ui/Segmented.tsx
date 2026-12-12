@@ -33,9 +33,12 @@ export function Segmented<V extends OptionValue>({
       }}
       className={cn(
         'w-full gap-0.5 bg-muted p-0.5',
-        options.length === 5 && options.reduce((sum, option) => sum + option.label.length, 0) > 20
-          ? 'grid grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3'
-          : 'grid auto-cols-[minmax(max-content,1fr)] grid-flow-col',
+        options.length > 5
+          ? 'grid grid-cols-4'
+          : options.length === 5 &&
+              options.reduce((sum, option) => sum + option.label.length, 0) > 20
+            ? 'grid grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3'
+            : 'grid auto-cols-[minmax(max-content,1fr)] grid-flow-col',
         compact ? 'rounded-pill' : 'rounded-control',
       )}
     >
@@ -54,7 +57,7 @@ export function Segmented<V extends OptionValue>({
             title={option.reason}
             disabled={option.reason !== undefined}
             className={cn(
-              'inline-flex min-h-11 min-w-11 flex-1 cursor-default flex-col items-center justify-center gap-1 px-2 py-1 text-center text-sm leading-tight font-medium whitespace-nowrap text-foreground select-none transition-colors duration-200 ease-out focus-visible:-outline-offset-3 data-checked:bg-card data-checked:font-semibold data-checked:elevation-thumb data-disabled:opacity-50',
+              'inline-flex min-h-11 min-w-11 flex-1 cursor-default flex-col items-center justify-center gap-1 px-2 py-1 text-center text-sm leading-tight font-medium whitespace-nowrap text-foreground select-none transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3 data-checked:bg-card data-checked:font-semibold data-checked:elevation-thumb data-disabled:opacity-50',
               crowded && 'max-sm:px-1',
               compact ? 'rounded-pill' : 'rounded-thumb',
               compact &&

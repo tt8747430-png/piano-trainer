@@ -17,6 +17,7 @@ export {
   beatGroupSounds,
   HANDS,
   schedule,
+  secondsAt,
   TEMPO_RANGE,
   untilNextBeatGroup,
   type Audible,
@@ -46,6 +47,7 @@ export {
 } from './sounds'
 export { chordBars, type BarChord } from './chord-bar'
 export { pedalSpanAt, type PedalSpan } from './pedal-marks'
+export { dynamicLevel } from './marks'
 export { clickLevel, voicedClick, type ClickVoicing } from './click-voice'
 export { RUN_DIRECTIONS, runSounds, scaleRun, type RunDirection } from './run'
 export { noteLine, twoHands, type NoteLineMeter } from './note-line'
@@ -60,6 +62,7 @@ export {
   type RecordingPlay,
 } from './recording'
 export { recorderClicks, type ClickPlan } from './recorder-clicks'
+export { ESPRESSIVO_LEVELS, RUBATO_LEVELS, type Espressivo, type Rubato } from './feel'
 export { performanceMidi, type PartNames, type PerformanceMidiOptions } from './performance-midi'
 export type { GridBar } from './grid'
 export { gainVelocity, HAND_VELOCITY, velocityGain, volumeGain } from './velocity'
@@ -109,3 +112,4 @@ export {
   type SpeedTrainer,
   type Subdivision,
 } from './meter'
+export { movesTempo } from './tempo-marks'

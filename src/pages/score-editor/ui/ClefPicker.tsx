@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { isHandLayer, type NoteLayer } from '@/features/score-editor'
+import { isHandLayer, type NoteLayer } from '@/features/edit-score'
 import { CLEF_FORMS, CLEFS, type Clef, type ClefShape } from '@/shared/lib/music'
 import { useScoreEditorContext } from '../model/editor-context'
 import { PickerCell, PickerGrid } from '@/shared/ui/pickers/PickerGrid'
@@ -15,7 +15,7 @@ export function ClefPicker({
   to,
   current,
 }: {
-  staff: NoteLayer
+  staff: NoteLayer | null
   bar: number
   to: number | undefined
   current: Clef | null
@@ -28,7 +28,7 @@ export function ClefPicker({
       label={t(`clef.${clef}`)}
       pressed={current === clef}
       onClick={() =>
-        current === clef && to === undefined
+        staff === null || (current === clef && to === undefined)
           ? undefined
           : actions.dispatch({
               type: 'clef',

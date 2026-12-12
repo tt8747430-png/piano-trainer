@@ -16,6 +16,7 @@ export interface EditSearch {
   readonly credits?: boolean
   readonly staves?: string
   readonly panel?: Exclude<EditorPanel, 'notation'>
+  readonly lower?: 'properties'
 }
 
 export interface ExampleSearch {

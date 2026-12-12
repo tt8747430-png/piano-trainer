@@ -1,7 +1,13 @@
 import { SmuflGlyph, SmuflPath, SmuflRun, figures, type SmuflName } from '@/shared/ui/smufl'
 
-export function PaletteGlyph({ smufl }: { smufl: SmuflName | readonly SmuflName[] }) {
-  return <SmuflGlyph names={typeof smufl === 'string' ? [smufl] : smufl} />
+export function PaletteGlyph({
+  smufl,
+  em,
+}: {
+  smufl: SmuflName | readonly SmuflName[]
+  em?: number
+}) {
+  return <SmuflGlyph names={typeof smufl === 'string' ? [smufl] : smufl} em={em} />
 }
 
 export function TupletGlyph({ num, of }: { num: number; of?: number | undefined }) {
@@ -36,6 +42,8 @@ const OCTAVE_MARKS = {
   '8vb': 'ottavaBassaVb',
   '15ma': 'quindicesimaAlta',
   '15mb': 'quindicesimaBassaMb',
+  '22ma': 'ventiduesimaAlta',
+  '22mb': 'ventiduesimaBassaMb',
 } as const satisfies Readonly<Record<string, SmuflName>>
 
 const OCTAVE_SPACE = 3.2
@@ -51,6 +59,16 @@ export function OctaveLineGlyph({ line }: { line: keyof typeof OCTAVE_MARKS }) {
         strokeWidth="1.5"
         strokeLinecap="round"
       />
+    </svg>
+  )
+}
+
+export function KeySignGlyph() {
+  const space = 5
+  return (
+    <svg aria-hidden viewBox="0 0 44 44" className="size-full max-h-11 max-w-11">
+      <SmuflPath name="accidentalSharp" x={14} y={26} space={space} />
+      <SmuflPath name="accidentalSharp" x={14 + 1.6 * space} y={26 - space * 1.5} space={space} />
     </svg>
   )
 }

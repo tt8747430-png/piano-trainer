@@ -1,6 +1,6 @@
 import { PRINT_SCALE } from '@/shared/lib'
 
-const CHORD_ROW = 44
+const CHORD_ROW = 48
 const NUMBER_ROW = 20
 export const LABEL_INSET_PX = 4
 const LEAST_LABELS = 0.7

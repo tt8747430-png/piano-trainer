@@ -1,6 +1,6 @@
 import { isLeftFigureId, isPatternRef, isRightFigureId } from '@/entities/pattern'
 import { isHarmonyId, type VersionParams } from '@/entities/piece'
-import { SONG_VERSIONS } from '@/features/practice'
+import { SONG_VERSIONS } from '@/features/playback'
 import { isOneOf } from '@/shared/lib'
 import { CHORD_SIZES, isInversion } from '@/shared/lib/music'
 import type { PlayerSearch } from './player-search'

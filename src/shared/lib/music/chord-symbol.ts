@@ -1,7 +1,16 @@
-import { chordBass, chordSymbol, kindOfParts, type Chord, type ChordKind } from './chord'
+import {
+  chordBass,
+  chordSymbol,
+  kindOfParts,
+  spellChord,
+  type Chord,
+  type ChordKind,
+} from './chord'
+import { nameChords } from './chord-finder'
 import { readSuffixParts } from './chord-grammar'
 import { CHORD_QUALITIES, qualitySpellings, type ChordQuality } from './chord-quality'
-import { noteName, parseNoteName, type SpelledNote } from './note'
+import { noteName, parseNoteName, pitchClassOf, type SpelledNote } from './note'
+import { midi } from './pitch'
 
 export class ChordSymbolError extends Error {
   override readonly name = 'ChordSymbolError'
@@ -16,8 +25,14 @@ export class ChordSymbolError extends Error {
 const normalise = (suffix: string): string =>
   suffix.replaceAll('♭', 'b').replaceAll('♯', '#').replaceAll('−', '-')
 
+export const CHORD_LOOKS = ['bracketed', 'hidden'] as const
+export type ChordLook = (typeof CHORD_LOOKS)[number]
+
+export const lookedSymbol = (text: string, look: ChordLook | undefined): string =>
+  look === 'bracketed' ? `(${text})` : text
+
 export const printedSymbol = (symbol: string): string =>
-  symbol.replaceAll('#', '♯').replace(/(?<=[A-G])b|b(?=\d)/g, '♭')
+  symbol.replaceAll('#', '♯').replace(/(?<=[A-G]b*)b|b(?=\d)/g, '♭')
 
 export interface SymbolParts {
   readonly root: string
@@ -26,8 +41,38 @@ export interface SymbolParts {
   readonly bass: string
 }
 
+export const MAJOR_SEVENTHS = ['maj', 'Δ', 'M'] as const
+export const MINORS = ['m', '−', 'min'] as const
+export const DIMINISHEDS = ['°', 'dim'] as const
+
+export interface ChordPrint {
+  readonly majorSeventh: (typeof MAJOR_SEVENTHS)[number]
+  readonly minor: (typeof MINORS)[number]
+  readonly diminished: (typeof DIMINISHEDS)[number]
+}
+
+export const CHORD_PRINT: ChordPrint = { majorSeventh: 'maj', minor: 'm', diminished: '°' }
+
+const isOf = (choices: readonly string[], letters: string): boolean => choices.includes(letters)
+
+const AUGMENTED = '+'
+
+function styledLetters(letters: string, raised: string, print: ChordPrint): string {
+  const augmented = letters.startsWith(AUGMENTED) ? AUGMENTED : ''
+  if (isOf(MAJOR_SEVENTHS, letters.slice(augmented.length)) && /^\d/.test(raised))
+    return `${augmented}${print.majorSeventh}`
+  if (isOf(MINORS, letters)) return print.minor
+  if (isOf(DIMINISHEDS, letters)) return print.diminished
+  return letters
+}
+
+export function printedParts(symbol: string, print: ChordPrint = CHORD_PRINT): SymbolParts {
+  const parts = symbolParts(symbol)
+  return { ...parts, letters: styledLetters(parts.letters, parts.raised, print) }
+}
+
 export function symbolParts(symbol: string): SymbolParts {
-  const [chord = '', bass = ''] = printedSymbol(symbol).split('/')
+  const [chord = '', bass = ''] = printedSymbol(symbol).split(/\/(?=[A-G])/)
   const root = /^[A-G][♯♭𝄪𝄫]*/u.exec(chord)?.[0] ?? ''
   const quality = chord.slice(root.length)
   const [, letters = '', raised = ''] = /^([a-zA-Z°ø+]*?)((?:[♯♭]?\d|\(|sus|add|alt).*)?$/u.exec(
@@ -105,4 +150,52 @@ export function readChordLine(text: string): ChordLine {
     else unread.push(word)
   }
   return { chords, unread }
+}
+
+export const NO_CHORD_ENTRY = 'noChord'
+
+const NO_CHORD_TYPED = /^n\.?\s?c\.?$/i
+
+const AGAIN_TYPED = ['%', '/']
+
+export function readChordEntry(
+  typed: string,
+  previous: Chord | undefined,
+): Chord | typeof NO_CHORD_ENTRY | null {
+  const text = typed.trim()
+  if (NO_CHORD_TYPED.test(text)) return NO_CHORD_ENTRY
+  if (AGAIN_TYPED.includes(text)) return previous ?? null
+  if (text.startsWith('/')) {
+    const bass = parseNoteName(text.slice(1))
+    if (!previous || !bass) return null
+    const chord = { root: previous.root, quality: previous.quality }
+    return pitchClassOf(bass) === pitchClassOf(previous.root)
+      ? chord
+      : { ...chord, bass: chordBass(previous.root, previous.quality, bass) }
+  }
+  return readChordSymbol(text)
+}
+
+const LOW_OCTAVE = 48
+const TONES_OCTAVE = 60
+
+export function equivalentChord(chord: Chord): Chord | undefined {
+  const low = midi(LOW_OCTAVE + pitchClassOf(chord.bass ?? chord.root))
+  const keys = [
+    low,
+    ...spellChord(chord.root, chord.quality).map((tone) =>
+      midi(TONES_OCTAVE + pitchClassOf(tone.note)),
+    ),
+  ]
+  const written = chordSymbol(chord)
+  const named = nameChords(keys)
+    .filter((found) => found.leftOut.length === 0)
+    .flatMap((found) => {
+      const read = readChordSymbol(found.symbol)
+      return read ? [read] : []
+    })
+  const found = [...new Set(named.map(chordSymbol))]
+  const symbols = found.includes(written) ? found : [written, ...found]
+  const next = symbols[(symbols.indexOf(written) + 1) % symbols.length]
+  return next === written ? undefined : named.find((each) => chordSymbol(each) === next)
 }

@@ -23,23 +23,23 @@ export function PhoneMenuRow({
   return (
     <button
       type="button"
+      aria-label={value ? `${label}, ${value}` : undefined}
       onClick={onClick}
       className={cn(
         'flex min-h-12 w-full shrink-0 cursor-pointer items-center gap-4 text-left',
         inCard
-          ? 'px-4 text-base transition-colors duration-150 ease-out hover:bg-foreground/[0.04]'
+          ? 'px-4 text-base transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/[0.04] focus-visible:-outline-offset-3'
           : 'rounded-thumb px-3 text-[1.0625rem] hover:bg-muted/60',
         destructive ? 'text-destructive' : 'text-foreground',
       )}
     >
       <Icon aria-hidden className="size-6 shrink-0" strokeWidth={2} />
       <span className="min-w-0 flex-1 truncate">{label}</span>
-      {value ? <span className="sr-only">, </span> : null}
       {value ? (
         <span
           className={cn(
             'shrink-0 text-muted-foreground tabular-nums',
-            inCard ? 'text-base' : 'text-[0.9375rem]',
+            inCard ? 'text-base' : 'text-subhead',
           )}
         >
           {value}
@@ -58,9 +58,9 @@ export function PhonePageLinks({ label, children }: { label: string; children: R
   )
 }
 
-export const PHONE_MENU_RULE = (
-  <div role="separator" className="mx-3 my-1 h-px shrink-0 bg-border" />
-)
+export function PhoneMenuRule() {
+  return <div role="separator" className="mx-3 my-1 h-px shrink-0 bg-border" />
+}
 
 export function PhoneMenuPanel({
   open,
@@ -82,9 +82,9 @@ export function PhoneMenuPanel({
         align="end"
         sideOffset={4}
         aria-label={title}
-        className="max-h-[calc(var(--available-height)-3rem)] w-[calc(100vw-2rem)] max-w-none gap-2 overflow-y-auto overscroll-contain rounded-sheet px-2 py-3 text-base elevation-menu!"
+        className="max-h-[calc(var(--available-height)-3rem)] w-[calc(100vw-2rem)] max-w-none gap-2 overflow-y-auto overscroll-contain rounded-sheet px-2 py-3 text-base scroll-hint elevation-menu!"
       >
-        <PopoverTitle className="px-3 pt-1 text-center font-sans text-[1.0625rem]/5.5 font-semibold">
+        <PopoverTitle className="px-3 pt-1 text-center font-sans text-lg/5.5 font-semibold">
           {title}
         </PopoverTitle>
         {children}

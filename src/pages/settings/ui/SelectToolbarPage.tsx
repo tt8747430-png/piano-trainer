@@ -1,9 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { barOf, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setBar } from '@/features/set-preference'
+import { setBar } from '@/features/preferences'
 import { SettingsGroup } from '@/shared/ui'
-import { BarEditor, BarPreview } from '@/widgets/bar-editor'
-import { SettingsScreen } from '@/widgets/settings-screen'
+import { BarEditor, BarPreview, SettingsScreen } from '@/widgets/settings-screen'
 
 export function SelectToolbarPage() {
   const { t } = useTranslation('settings')

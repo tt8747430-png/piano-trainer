@@ -1,5 +1,4 @@
 import type { Key } from './key'
-import type { SpelledNote } from './note'
 import { numeralOf, numeralGrows, type Numeral } from './numerals'
 import { scaleChordAt } from './scale-chord'
 
@@ -9,11 +8,6 @@ export type ChurchMode = (typeof CHURCH_MODES)[number]
 const MINOR_MODES: ReadonlySet<ChurchMode> = new Set(['dorian', 'phrygian', 'locrian'])
 
 export const isMinorMode = (mode: ChurchMode): boolean => MINOR_MODES.has(mode)
-
-export const modeKey = (tonic: SpelledNote, mode: ChurchMode): Key => ({
-  tonic,
-  minor: isMinorMode(mode),
-})
 
 export function readInMode(numerals: readonly Numeral[], key: Key, mode: ChurchMode): Numeral[] {
   return numerals.map((numeral) => {

@@ -8,8 +8,8 @@ import { checkPlan, useTrainer, type CheckPlan } from '@/features/trainer'
 import { useUp } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { ProgressBar, RoundButton, ScreenHeader } from '@/shared/ui'
-import { useStepTitle } from '@/widgets/curriculum'
-import { TrainerBoard } from '@/widgets/trainer-board'
+import { useStepTitle } from '@/widgets/collection'
+import { TrainerBoard } from '@/widgets/player'
 import { CheckResult } from './CheckResult'
 
 function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {

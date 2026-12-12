@@ -6,11 +6,13 @@ import {
   ChordSymbolError,
   isCompound,
   MULTI_REST,
+  BAR_NUMBERS,
   parseChordSymbol,
   parseKey,
   TICKS_PER_BEAT,
   type BarMarks,
   type Chord,
+  type ChordLook,
   type Jump,
   type Key,
   type Meter,
@@ -35,9 +37,13 @@ const END_TOKENS: Readonly<Record<string, BarMarks>> = {
   ':|': { barline: 'repeat' },
   '||': { barline: 'double' },
   '|.': { barline: 'final' },
+  Dashed: { barline: 'dashed' },
+  Dotted: { barline: 'dotted' },
+  Heavy: { barline: 'heavy' },
   ...Object.fromEntries(Object.entries(JUMP_TOKENS).map(([jump, token]) => [token, { jump }])),
   Fine: { fine: true },
   ToCoda: { toCoda: true },
+  Ferm: { barFermata: true },
 }
 function repeatTimes(token: string): BarMarks | undefined {
   const times = /^:\|x([3-9])$/.exec(token)?.[1]
@@ -51,10 +57,19 @@ const START_TOKENS: Readonly<Record<string, BarMarks>> = {
   '[3': { ending: 3 },
   '[4': { ending: 4 },
   Segno: { segno: true },
+  Reh: { rehearsalMark: true },
   Coda: { coda: true },
   Page: { pageBreak: true },
+  Mvt: { movement: true },
+  Uncounted: { uncounted: true },
   '%': { barRepeat: 1 },
   '%%': { barRepeat: 2 },
+  '%%%%': { barRepeat: 4 },
+}
+
+function numberFrom(token: string): BarMarks | undefined {
+  const number = Number(/^No(\d+)$/.exec(token)?.[1])
+  return number >= BAR_NUMBERS.from && number <= BAR_NUMBERS.to ? { numberFrom: number } : undefined
 }
 
 function multiRest(token: string): BarMarks | undefined {
@@ -65,11 +80,21 @@ function multiRest(token: string): BarMarks | undefined {
 const BAR_LIMIT = 4
 
 export const NO_CHORD = '_'
+export const HIDDEN_CHORD = '_'
 
 interface WrittenChord {
   readonly chord: Chord | null
   readonly beats: number | null
   readonly method: MethodCode | undefined
+  readonly look?: ChordLook
+}
+
+function lookOf(symbol: string): { readonly name: string; readonly look?: ChordLook } {
+  if (symbol.length > HIDDEN_CHORD.length && symbol.startsWith(HIDDEN_CHORD))
+    return { name: symbol.slice(HIDDEN_CHORD.length), look: 'hidden' }
+  if (symbol.startsWith('(') && symbol.endsWith(')'))
+    return { name: symbol.slice(1, -1), look: 'bracketed' }
+  return { name: symbol }
 }
 
 function readChord(text: string, fail: Fail): WrittenChord {
@@ -84,8 +109,9 @@ function readChord(text: string, fail: Fail): WrittenChord {
   if (read !== null && ticks === null) fail(`"${beatsText}" beats fall between ticks`)
   const beats = ticks === null ? null : ticks / TICKS_PER_BEAT
   if (symbol === NO_CHORD) return { chord: null, beats, method }
+  const { name, look } = lookOf(symbol)
   try {
-    return { chord: parseChordSymbol(symbol), beats, method }
+    return { chord: parseChordSymbol(name), beats, method, ...(look ? { look } : {}) }
   } catch (error) {
     if (error instanceof ChordSymbolError) fail(`unknown chord symbol "${symbol}"`)
     throw error
@@ -109,8 +135,17 @@ function chordBar(written: readonly WrittenChord[], meterBeats: number, fail: Fa
     fail(`${sharing} chords cannot share ${left} beats in whole ticks`)
   }
   const barMethod = written.find((chord) => chord.method)?.method
-  const chords = written.flatMap(({ chord, beats, method = barMethod }): ChartChord[] =>
-    chord ? [{ ...chord, beats: beats ?? share, ...(method ? { method } : {}) }] : [],
+  const chords = written.flatMap(({ chord, beats, method = barMethod, look }): ChartChord[] =>
+    chord
+      ? [
+          {
+            ...chord,
+            beats: beats ?? share,
+            ...(method ? { method } : {}),
+            ...(look ? { look } : {}),
+          },
+        ]
+      : [],
   )
   const ticks = chords.reduce((sum, chord) => sum + beatsToTicks(chord.beats), 0)
   return { chords, beats: ticks / TICKS_PER_BEAT }
@@ -178,7 +213,7 @@ export function parseChart(piece: ChartPiece): Chart {
           bars[bars.length - 1] = { ...last, ...end }
           continue
         }
-        const start = START_TOKENS[token] ?? multiRest(token)
+        const start = START_TOKENS[token] ?? multiRest(token) ?? numberFrom(token)
         if (start) {
           if (Object.keys(start).some((mark) => mark in before))
             fail(`two of a kind before one bar: "${token}"`)
@@ -198,6 +233,7 @@ export function parseChart(piece: ChartPiece): Chart {
     }),
   }))
   const hands = parseHands(piece, places)
+  const ossia = piece.ossia ? parseHands({ ...piece, hands: piece.ossia }, places) : {}
   const clefs = parseHandClefs(piece, places)
   let index = 0
   return {
@@ -206,16 +242,19 @@ export function parseChart(piece: ChartPiece): Chart {
     ...(piece.timeSymbol ? { timeSymbol: true } : {}),
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),
+    ...(piece.tempoTo ? { tempoTo: piece.tempoTo } : {}),
     sections: sections.map((section) => ({
       ...(section.key ? { key: section.key } : {}),
       ...(section.meter ? { meter: section.meter } : {}),
       lines: section.lines.map((line) =>
         line.map((bar) => {
           const clef = clefs[index]
+          const over = barHands(ossia, index)
           const written = barHands(hands, index++)
           return {
             ...bar,
             ...(written ? { hands: written } : {}),
+            ...(over ? { ossia: over } : {}),
             ...(clef ? { clefs: clef } : {}),
           }
         }),

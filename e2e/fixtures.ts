@@ -13,6 +13,12 @@ export const test = base.extend({
 })
 
 export async function violations(page: Page) {
+  await page.waitForFunction(() =>
+    document.getAnimations().every((animation) => {
+      const end = animation.effect?.getComputedTiming().endTime
+      return animation.playState !== 'running' || typeof end !== 'number' || end > 2000
+    }),
+  )
   const { violations: found } = await new AxeBuilder({ page }).analyze()
   return found
     .filter((each) => each.impact === 'serious' || each.impact === 'critical')

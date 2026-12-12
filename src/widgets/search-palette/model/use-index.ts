@@ -1,16 +1,17 @@
-import { useMemo } from 'react'
+import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { archivedSongs, useFolderName, useLibraryLayout } from '@/entities/library'
 import { selectOwnCourses, selectOwnLessons, useOwnLessons } from '@/entities/own-lessons'
 import { PATTERN_IDS, usePatternBook } from '@/entities/pattern'
 import { selectOwnProgressions, usePracticeLibrary } from '@/entities/practice-library'
 import { allCollections, useRepertoire } from '@/entities/piece'
-import { LOCALES, useKeyName, useLocale } from '@/shared/i18n'
-import { usePageWords } from '@/widgets/practice-pages'
+import { allLocalesReady, LOCALES, useKeyName, useLocale } from '@/shared/i18n'
+import { usePageWords } from '@/widgets/collection'
 import { indexEntries, type IndexEntry, type IndexNames } from './index-entries'
 
 export function useIndexNames(): IndexNames {
   const { t, i18n } = useTranslation(['music', 'songs'])
+  use(allLocalesReady())
   const page = usePageWords()
   const key = useKeyName()
   return useMemo(

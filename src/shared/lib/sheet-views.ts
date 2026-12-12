@@ -9,6 +9,10 @@ export const PRINT_SCALE = 26.5 / 40
 
 export const PAGE_STRETCH = 66
 
+export const PANORAMA_STAFF_SPACE = 1.3
+
+export const PANORAMA_MARGIN = { top: 32, side: 40, bottom: 40 } as const
+
 export function paginate<T>(
   items: readonly T[],
   heightOf: (item: T) => number,

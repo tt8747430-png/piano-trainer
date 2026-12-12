@@ -1,12 +1,27 @@
+import { restKey, type MarkPlaces } from '@/shared/lib/notation'
 import type { StaffId } from '@/shared/lib/notation'
 import type { Tick } from '@/shared/lib/music'
 import type { Extent, ScoreLayout } from '../layout'
 import { headsOf } from './svg-heads'
-import { numbers } from './svg-glyphs'
+import { numbers, staffSpace } from './svg-glyphs'
 import { labelsOf } from './svg-labels'
 import { barMarksOf, marksOf, tupletsOf } from './svg-marks'
 import { signsOf } from './svg-signs'
 import { syllablesOf } from './svg-syllables'
+
+const linesOf = (staff: Element | undefined) => {
+  const paths = [...(staff?.children ?? [])].filter((child) => child.tagName === 'path')
+  const first = numbers(paths[0]?.getAttribute('d') ?? null)
+  const last = numbers(paths.at(-1)?.getAttribute('d') ?? null)
+  return {
+    from: first[0] ?? 0,
+    to: first[2] ?? 0,
+    top: first[1] ?? 0,
+    bottom: last[1] ?? 0,
+  }
+}
+const staffGroups = (measure: Element | null) =>
+  [...(measure?.children ?? [])].filter((child) => child.classList.contains('staff'))
 
 export function layoutOf(
   svg: SVGSVGElement,
@@ -23,20 +38,6 @@ export function layoutOf(
   )
   const x = (units: number) => (mx + units) * k
   const y = (units: number) => (my + units) * k
-
-  const linesOf = (staff: Element | undefined) => {
-    const paths = [...(staff?.children ?? [])].filter((child) => child.tagName === 'path')
-    const first = numbers(paths[0]?.getAttribute('d') ?? null)
-    const last = numbers(paths.at(-1)?.getAttribute('d') ?? null)
-    return {
-      from: first[0] ?? 0,
-      to: first[2] ?? 0,
-      top: first[1] ?? 0,
-      bottom: last[1] ?? 0,
-    }
-  }
-  const staffGroups = (measure: Element | null) =>
-    [...(measure?.children ?? [])].filter((child) => child.classList.contains('staff'))
 
   const onsets = new Map<Tick, number>()
   for (const head of svg.querySelectorAll('g.note[id^="n-"], g.rest[id^="r-"], g.rest[id^="h-"]')) {
@@ -114,5 +115,37 @@ export function layoutOf(
     marks,
     barMarks,
     tuplets,
+  }
+}
+
+export function placeBarMarks(
+  svg: SVGSVGElement,
+  measures: readonly { readonly places?: MarkPlaces | undefined }[],
+): void {
+  const half = staffSpace(svg) / 2
+  for (const group of svg.querySelectorAll('g[id^="bm-"]')) {
+    const [, measure, kind = ''] = group.id.split('-')
+    const place = measures[Number(measure)]?.places?.[kind]
+    if (place) group.setAttribute('transform', `translate(${place.x * half} ${place.y * half})`)
+  }
+  for (const rest of svg.querySelectorAll('g.rest[id^="r-"]')) {
+    const measure = rest.closest('g.measure')?.id.replace('m-', '')
+    const [, staff = '', tick] = rest.id.split('-')
+    const place = measures[Number(measure)]?.places?.[restKey(staff, Number(tick))]
+    const use = rest.querySelector('use')
+    const moved = use?.getAttribute('transform')
+    if (place && use && moved)
+      use.setAttribute(
+        'transform',
+        moved.replace(
+          /translate\(\s*(-?[\d.]+)[\s,]+(-?[\d.]+)\s*\)/,
+          (_all, x: string, y: string) => `translate(${x}, ${Number(y) + place.y * half})`,
+        ),
+      )
+  }
+  for (const verse of svg.querySelectorAll('g.verse[id^="v-"]')) {
+    const measure = verse.closest('g.measure')?.id.replace('m-', '')
+    const place = measures[Number(measure)]?.places?.[`verse${verse.id.split('-')[4] ?? ''}`]
+    if (place) verse.setAttribute('transform', `translate(0 ${place.y * half})`)
   }
 }

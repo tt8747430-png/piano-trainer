@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { entryTitles, PieceLink, type Entry } from '@/entities/piece'
+import { entryTitles, factsOf, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { useProgress, isLearned } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { useLocale } from '@/shared/i18n'
-import { barNumber, barsCounted } from '@/shared/lib/music'
+import { printedBarNumber, barsCounted } from '@/shared/lib/music'
 import { SectionHead, SeeAll } from '@/shared/ui'
-import { PieceShelfCover } from '@/widgets/piece-cover'
+import { PieceShelfCover } from '@/widgets/item-head'
 
 const SHOWN = 8
 
@@ -15,13 +15,18 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
   const locale = useLocale()
   const plays = useProgress((state) => state.songs)
   const learned = useProgress((state) => state.learned)
+  const repertoire = useRepertoire()
   if (songs.length === 0) return null
+  const barsOf = (id: string) => {
+    const piece = repertoire.piece(id)
+    return piece ? factsOf(piece).bars : []
+  }
   return (
     <section aria-labelledby="songs-all" className="flex flex-col gap-3">
       <SectionHead id="songs-all" title={t('all.title')}>
         <SeeAll label={t('all.seeAll')} render={<Link to="/songs/all" />} />
       </SectionHead>
-      <ul className="-mx-gutter -mt-1 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter pt-1 pb-0.5 scrollbar-none">
+      <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none">
         {songs.slice(0, SHOWN).map((entry) => {
           const play = plays[entry.id]
           const done = isLearned(learned, pieceStepId(entry.id))
@@ -49,7 +54,7 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
                     ? t('all.learned')
                     : partway
                       ? t('continue.bar', {
-                          bar: barNumber(play.at, play.pickup),
+                          bar: printedBarNumber(barsOf(entry.id), play.at, play.pickup),
                           total: barsCounted(play.bars, play.pickup),
                         })
                       : t('row.notStarted')}

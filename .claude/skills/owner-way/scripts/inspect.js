@@ -50,7 +50,13 @@
   }
   const hidden = (el) => el.closest('[aria-hidden="true"], [inert], .sr-only')
   const isKey = (el) => el.hasAttribute('data-midi') || /^[A-G]( sharp| flat)?\s?-?\d$|^Bar \d+|^Такт \d+/.test(el.getAttribute('aria-label') ?? '')
-  const inScore = (el) => el.closest('[data-slot="score"]') !== null
+  const stretched = (el) => {
+    if (el.textContent?.trim() || styleOf(el).position !== 'absolute' || !el.parentElement) return false
+    const r = rectOf(el)
+    const p = rectOf(el.parentElement)
+    return Math.abs(r.left - p.left) < 1 && Math.abs(r.top - p.top) < 1 && Math.abs(r.right - p.right) < 1 && Math.abs(r.bottom - p.bottom) < 1
+  }
+  const inScore = (el) => el.closest('[data-slot="score"], [data-slot="sheet-line"] [data-slot$="-target"]:not([data-slot="chord-target"])') !== null
   const all = [...document.querySelectorAll('body *')]
   const texts = all.filter(
     (el) => [...el.childNodes].some((n) => n.nodeType === 3 && n.textContent.trim()) && visible(el) && !hidden(el),
@@ -63,8 +69,32 @@
   const leaves = [
     ...texts,
     ...document.querySelectorAll('button, a, [role="button"], input, svg:not(svg svg)'),
-  ].filter((el) => visible(el) && !hidden(el) && !inScore(el) && !isKey(el))
+  ].filter((el) => visible(el) && !hidden(el) && !inScore(el) && !isKey(el) && !stretched(el))
   const boxes = leaves.map((el) => [el, shown(el), layered(el)])
+  const filledAt = (shape, x, y) => {
+    const matrix = shape.getScreenCTM()
+    if (!matrix) return false
+    const point = new DOMPoint(x, y).matrixTransform(matrix.inverse())
+    return shape.isPointInFill(point)
+  }
+  const shapes = (a, b) => {
+    if (!(a instanceof SVGGeometryElement && b instanceof SVGGeometryElement)) return false
+    const ra = rectOf(a)
+    const rb = rectOf(b)
+    const left = Math.max(ra.left, rb.left)
+    const right = Math.min(ra.right, rb.right)
+    const top = Math.max(ra.top, rb.top)
+    const bottom = Math.min(ra.bottom, rb.bottom)
+    for (let i = 1; i < 8; i++)
+      for (let j = 1; j < 8; j++) {
+        const x = left + ((right - left) * i) / 8
+        const y = top + ((bottom - top) * j) / 8
+        const inside = (shape) =>
+          [[0, 0], [1.5, 0], [-1.5, 0], [0, 1.5], [0, -1.5]].every(([dx, dy]) => filledAt(shape, x + dx, y + dy))
+        if (inside(a) && inside(b)) return false
+      }
+    return true
+  }
   const cross = (a, b, m = 2) =>
     a.left + m < b.right && b.left + m < a.right && a.top + m < b.bottom && b.top + m < a.bottom
   boxes.sort((a, b) => a[1].left - b[1].left)
@@ -78,6 +108,7 @@
       const y = (Math.max(ra.top, rb.top) + Math.min(ra.bottom, rb.bottom)) / 2
       const top = document.elementFromPoint(x, y)
       if (!top || !(a.contains(top) || b.contains(top) || top.contains(a) || top.contains(b))) continue
+      if (shapes(a, b)) continue
       found.push(`OVERLAP ${name(a)} × ${name(b)} at ${Math.round(x)},${Math.round(y)}`)
     }
   const OPENED =
@@ -110,7 +141,7 @@
   if (dialog && visible(dialog) && !beside) {
     for (const y of [2, innerHeight * 0.25, innerHeight * 0.5]) {
       const top = document.elementFromPoint(innerWidth / 2, y)
-      if (top && !dialog.contains(top) && !top.contains(dialog) && !top.closest('[data-backdrop], [class*="backdrop"], [class*="overlay"]')) {
+      if (top && !dialog.contains(top) && !top.contains(dialog) && !top.closest('[data-backdrop], [data-slot$="overlay"], [class*="backdrop"], [class*="overlay"]')) {
         const cs = getComputedStyle(top)
         if (!/blur/.test(cs.backdropFilter ?? '') && !top.closest('header')) found.push(`UNCOVERED page at y=${Math.round(y)} beside an open dialog: ${name(top)}`)
       }

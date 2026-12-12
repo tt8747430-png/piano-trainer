@@ -1,6 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
-import { sungFrom, type EditorStore, type Layer } from '@/features/score-editor'
-import type { SheetField } from '@/widgets/score-sheet'
+import { sungFrom, type EditorStore, type Layer } from '@/features/edit-score'
+import type { SheetField } from '@/widgets/score-view'
 import { fieldClosedBy, type FieldsShown } from './fields'
 
 export function useOpenField(store: EditorStore, shown: FieldsShown) {
@@ -24,7 +24,7 @@ export function useOpenField(store: EditorStore, shown: FieldsShown) {
       } else if (next.kind === 'lyrics') {
         const sung = sungFrom(draft, caret) ?? caret
         if (sung !== caret || selection) store.dispatch({ type: 'place', tick: sung, layer })
-      } else if (selection) store.dispatch({ type: 'deselect' })
+      } else if (selection && next.kind !== 'dynamic') store.dispatch({ type: 'deselect' })
       setField(next)
     },
     [store, shown],

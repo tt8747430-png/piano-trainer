@@ -10,42 +10,49 @@ import {
 } from '@/entities/settings'
 import {
   feedbackOf,
-  midiFile,
   quantise,
+  quantisePedal,
   selectRoomLeft,
-  takeFileName,
   useTakesStoreApi,
   type Take,
   type TakeId,
+  type HandSplit,
+  type QuantiseChoice,
 } from '@/entities/take'
-import { deleteTake, saveTake } from '@/features/manage-takes'
-import { recordTakeAccuracy } from '@/features/record-practised'
+import { deleteTake, saveTake } from '@/features/manage-items'
+import { recordTakeAccuracy } from '@/features/progress'
 import {
   useRecorder,
   type Along,
   type RecorderProgressSource,
   type RecorderStage,
-} from '@/features/record-take'
-import {
   barAt,
   barsOf,
   takeParts,
   type Draft,
   type EditorStore,
   type TakeInto,
-} from '@/features/score-editor'
-import { downloadFile, useSetSearch } from '@/shared/lib'
-import { TICKS_PER_BEAT, type Midi } from '@/shared/lib/music'
+} from '@/features/edit-score'
+import { useSetSearch } from '@/shared/lib'
+import { TICKS_PER_BEAT } from '@/shared/lib/music'
 import type { Duration } from '@/shared/lib/notation'
 import type { GridBar } from '@/shared/lib/schedule'
 import type { EditSearch } from './edit-search'
 import { arrangeDraft } from './arrange-draft'
 import { hasTune, tuneOf } from './tune'
+import { downloadTake } from './use-take-download'
 
 interface WriteChoice {
   readonly into: TakeInto
-  readonly split: Midi
+  readonly split: HandSplit
   readonly grid: Duration
+  readonly notate: QuantiseChoice
+  readonly overdub: boolean
+}
+
+export interface WrittenBars {
+  readonly first: number
+  readonly last: number
 }
 
 export type TakesPage =
@@ -65,8 +72,9 @@ export interface EditorTakes {
   readonly asked: boolean
   readonly answered: () => void
   readonly record: () => void
+  readonly recall: () => void
   readonly stop: () => void
-  readonly write: (take: Take, choice: WriteChoice) => void
+  readonly write: (take: Take, choice: WriteChoice) => WrittenBars | null
   readonly download: (take: Take) => void
   readonly remove: (id: TakeId) => () => void
 }
@@ -119,11 +127,11 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
   const follow = useEffectEvent((next: Along) => recorder.along(next))
   useEffect(() => follow(along), [along])
 
-  const start = (countIn: RecorderCountIn) => {
+  const planOf = (countIn: RecorderCountIn) => {
     const { draft, caret } = store.getState()
     const from = barAt(draft, caret).index
     setFromBar(from + 1)
-    recorder.start({
+    return {
       bars: gridBars(draft),
       meter: draft.meter,
       from,
@@ -132,8 +140,10 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
       tune: hasTune(draft) ? tuneOf(draft, from) : [],
       along: settings.getState().recorder,
       countIn,
-    })
+    }
   }
+  const start = (countIn: RecorderCountIn) => recorder.start(planOf(countIn))
+  const recall = () => recorder.recall(planOf(0))
   const record = () => {
     show(null)
     start(settings.getState().recorder.countIn)
@@ -151,9 +161,21 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
     [settings],
   )
 
-  const write = (take: Take, { into, split, grid }: WriteChoice) => {
-    store.dispatch({ type: 'take', parts: takeParts(quantise(take, grid), into, split) })
+  const write = (
+    take: Take,
+    { into, split, grid, notate, overdub }: WriteChoice,
+  ): WrittenBars | null => {
+    const parts = takeParts(quantise(take, grid, notate), into, split)
+    const before = store.getState()
+    const first = barAt(before.draft, before.caret)
+    const end = parts
+      .flatMap((part) => part.notes)
+      .reduce((latest, n) => Math.max(latest, n.startTick + n.durationTicks), 0)
+    store.dispatch({ type: 'take', parts, pedal: quantisePedal(take, grid), overdub })
     show(null)
+    if (end === 0) return null
+    const last = barAt(store.getState().draft, first.start + end - 1)
+    return { first: first.index, last: last.index }
   }
 
   return {
@@ -167,9 +189,10 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
     asked,
     answered: () => changeView({ record: false }),
     record,
+    recall,
     stop: recorder.stop,
     write,
-    download: (take) => downloadFile(midiFile(take), takeFileName(title, take.made), 'audio/midi'),
+    download: (take) => downloadTake(take, title),
     remove: (id) => deleteTake(takes, id),
   }
 }

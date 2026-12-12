@@ -1,7 +1,7 @@
 import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { opensInDialog, SettingsDialog } from '@/widgets/settings-screen'
+import { opensInDialog } from '@/widgets/settings-screen'
 import { backgroundHref, rememberBackground } from './background'
 
 const screens = () => import('../routes/settings-screens')
@@ -80,10 +80,11 @@ export function SettingsDialogHost() {
   if (Page === null && shown !== null) setShown(null)
   if (path !== null && Page && (shown?.path !== path || shown.Page !== Page))
     setShown({ path, Page })
-  if (Page === null || shown === null) return null
+  const Dialog = loaded.screens?.SettingsDialog
+  if (Page === null || shown === null || !Dialog) return null
   const Pane = shown.Page
   return (
-    <SettingsDialog
+    <Dialog
       path={shown.path}
       onClose={() => {
         const steps = history.location.state.__TSR_index - (under.current ?? -1)
@@ -92,6 +93,6 @@ export function SettingsDialogHost() {
       }}
     >
       <Pane />
-    </SettingsDialog>
+    </Dialog>
   )
 }

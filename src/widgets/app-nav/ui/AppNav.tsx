@@ -11,7 +11,7 @@ import {
 import type { ComponentType } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectSidebar, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setSidebar } from '@/features/set-preference'
+import { setSidebar } from '@/features/preferences'
 import {
   cn,
   OPEN_PLAINLY,
@@ -26,7 +26,7 @@ import { keyHint, useShortcutsPlatform, useShortcuts, type Combo } from '@/share
 import { Avatar } from '@/shared/ui'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/primitives/tooltip'
 import { useSearchPalette } from '@/widgets/search-palette'
-import { SongsPlaces, useSongsPlaceShown } from '@/widgets/song-library'
+import { SongsPlaces, useSongsPlaceShown } from '@/widgets/collection'
 import { SidebarAccount } from './SidebarAccount'
 import { SidebarRecents } from './SidebarRecents'
 import { SidebarSearch } from './SidebarSearch'
@@ -244,7 +244,7 @@ export function AppNav({ keep = false }: { keep?: boolean }) {
             title={keyHint(toggleLabel, SIDEBAR_KEY, mac)}
             aria-expanded={!collapsed}
             onClick={toggle}
-            className="grid size-11 shrink-0 place-items-center rounded-pill text-foreground transition-colors duration-200 ease-out hover:bg-muted"
+            className="grid size-11 shrink-0 place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
           >
             <ToggleIcon aria-hidden className="size-5" />
           </button>
@@ -253,7 +253,7 @@ export function AppNav({ keep = false }: { keep?: boolean }) {
             aria-label={t('nav.focus')}
             title={t('nav.focusTip')}
             onClick={() => setFocusMode(true)}
-            className="grid size-11 shrink-0 place-items-center rounded-pill text-foreground transition-colors duration-200 ease-out hover:bg-muted"
+            className="grid size-11 shrink-0 place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted"
           >
             <Maximize aria-hidden className="size-5" />
           </button>

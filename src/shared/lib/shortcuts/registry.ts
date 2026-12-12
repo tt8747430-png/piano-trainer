@@ -8,7 +8,7 @@ export type Shortcut =
       readonly hidden?: boolean
       run(): void
     }
-  | { readonly label: string; readonly shown: readonly string[] }
+  | { readonly label: string; readonly shown: readonly string[]; readonly run?: () => void }
 
 export const isBound = (shortcut: Shortcut): shortcut is Extract<Shortcut, { combo: Combo }> =>
   'combo' in shortcut

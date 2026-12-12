@@ -1,0 +1,18 @@
+import type { Combo } from '@/shared/lib/shortcuts'
+
+export const PLAYER_KEYS = {
+  play: { key: ' ' },
+  replay: { key: ' ', alt: true },
+  halfSpeed: { key: ' ', shift: true },
+  back: { key: 'ArrowLeft' },
+  next: { key: 'ArrowRight' },
+  faster: { key: 'ArrowUp' },
+  slower: { key: 'ArrowDown' },
+  loop: { code: 'KeyR' },
+  start: { key: 'Home' },
+  reachBack: { key: 'ArrowLeft', shift: true },
+  reachNext: { key: 'ArrowRight', shift: true },
+  reachStart: { key: 'Home', shift: true },
+  reachEnd: { key: 'End', shift: true },
+  close: { key: 'Escape' },
+} as const satisfies Record<string, Combo>

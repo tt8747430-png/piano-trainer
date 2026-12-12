@@ -41,7 +41,7 @@ the key's facts and chords one tab away, and the run playing at a tempo you can 
 
 ## Today
 
-`src/pages/scales` → `widgets/scale-explorer` (`ScaleExplorer`, `ScaleChoice`, `RunView`, `ChordsView`, `KeyView`,
+`src/pages/scales` → `widgets/explorer` (`ScaleExplorer`, `ScaleChoice`, `RunView`, `ChordsView`, `KeyView`,
 `ScaleFingering`, `TempoSlider`, `PlayUpDown`, …); strings `practice.ts` `scales.*`, kinds `music.ts` `scaleKind`.
 Four icon buttons in the bar, the tabs, C ▾ Major ▾, a Formula of degree names, Structure, Fingers · Degrees · Steps,
 the run on a grand staff with the left hand resting, Hands, a floating Play over the content, fingers under the keys

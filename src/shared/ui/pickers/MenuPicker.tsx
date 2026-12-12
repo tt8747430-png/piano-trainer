@@ -10,6 +10,7 @@ export function MenuPicker<V extends OptionValue>({
   bare,
   title,
   face,
+  said,
   trigger,
   className,
   ...choices
@@ -20,6 +21,7 @@ export function MenuPicker<V extends OptionValue>({
   bare?: boolean
   title?: boolean
   face?: (value: V) => ReactNode
+  said?: (value: V) => string
   trigger?: ReactElement
   className?: string
 } & Choices<V>) {
@@ -30,7 +32,11 @@ export function MenuPicker<V extends OptionValue>({
   const current = choiceGroups(choices)
     .flatMap((group) => group.options)
     .find((option) => option.value === value)
-  const spoken = current ? (optionName(current) ?? current.label) : String(value)
+  const spoken = said
+    ? said(value)
+    : current
+      ? (optionName(current) ?? current.label)
+      : String(value)
   return (
     <PickerShell
       label={label}

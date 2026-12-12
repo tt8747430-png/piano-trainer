@@ -10,8 +10,8 @@ import {
   START_TEMPO,
   useCreateBuiltInSong,
   type ScoreStaves,
-} from '@/features/edit-piece'
-import { moveTo } from '@/features/manage-library'
+} from '@/features/edit-score'
+import { moveTo } from '@/features/manage-items'
 import { useKeyName } from '@/shared/i18n'
 import {
   beatUnit,

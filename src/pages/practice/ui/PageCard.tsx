@@ -21,7 +21,7 @@ export function PageCard({
     render: link,
     props: {
       className:
-        'flex min-h-44 flex-col gap-3 card p-4 transition-colors duration-200 ease-out hover:ring-input',
+        'flex min-h-44 flex-col gap-3 card p-4 transition-colors duration-quick hover:duration-0 ease-out hover:ring-input',
       children: (
         <>
           <span
@@ -39,8 +39,8 @@ export function PageCard({
             )}
           </span>
           <span className="flex flex-col gap-0.5">
-            <span className="text-lg leading-[normal] font-bold text-balance">{title}</span>
-            <span className="text-sm leading-[normal] text-pretty text-muted-foreground tabular-nums">
+            <span className="text-lg leading-natural font-bold text-balance">{title}</span>
+            <span className="text-sm leading-natural text-pretty text-muted-foreground tabular-nums">
               {detail}
             </span>
           </span>

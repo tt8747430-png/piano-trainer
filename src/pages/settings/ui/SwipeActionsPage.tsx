@@ -9,11 +9,10 @@ import {
   type BarAct,
   type BarSurface,
 } from '@/entities/settings'
-import { setBar } from '@/features/set-preference'
+import { setBar } from '@/features/preferences'
 import { cn } from '@/shared/lib'
 import { GroupLink, GroupRows, MenuPicker, PAINT, Segmented, SettingsGroup } from '@/shared/ui'
-import { BAR_ICONS, BAR_PAINTS } from '@/widgets/bar-editor'
-import { SettingsScreen } from '@/widgets/settings-screen'
+import { BAR_ICONS, BAR_PAINTS, SettingsScreen } from '@/widgets/settings-screen'
 
 const KINDS = {
   songs: { right: 'swipe.songs.leading', left: 'swipe.songs.trailing' },
@@ -86,7 +85,7 @@ function SwipePreview({ kind }: { kind: Kind }) {
       role="img"
       aria-label={t('bars.preview')}
       className={cn(
-        'relative h-16 overflow-hidden rounded-control shadow-[0_0_0_1px_var(--color-border)]',
+        'relative h-16 overflow-hidden rounded-control line-out',
         first ? PAINT[BAR_PAINTS[first]].tile : 'bg-muted',
       )}
     >

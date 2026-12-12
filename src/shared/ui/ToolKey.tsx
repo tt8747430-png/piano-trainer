@@ -21,7 +21,7 @@ export function ToolKey({
   tip?: string
   description?: string | undefined
   pressed?: boolean
-  tipSide?: 'top' | 'bottom'
+  tipSide?: 'top' | 'bottom' | 'right'
   reason?: string | undefined
 } & Omit<
   ComponentProps<typeof Button>,
@@ -38,20 +38,22 @@ export function ToolKey({
         render={
           <Button
             variant="outline"
-            aria-label={label}
             aria-pressed={pressed}
             aria-describedby={about}
             aria-disabled={off || undefined}
             onClick={off ? (event) => event.preventDefault() : onClick}
             className={cn(
-              'h-12 min-w-0 rounded-control landscape-phone:h-11 px-1 text-2xl leading-none font-normal duration-80 ease-out hover:bg-muted aria-pressed:bg-chosen aria-pressed:text-foreground aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent [&_svg:not([class*=size-])]:size-5',
+              'relative h-12 min-w-0 rounded-control landscape-phone:h-11 px-1 text-2xl leading-none font-normal duration-quick ease-out hover:bg-muted aria-pressed:bg-chosen aria-pressed:text-foreground aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent [&_svg:not([class*=size-])]:size-5',
               className,
             )}
             {...props}
           />
         }
       >
-        {children}
+        <span aria-hidden className="contents">
+          {children}
+        </span>
+        <span className="sr-only">{label}</span>
         {description ? (
           <span id={about} hidden>
             {description}

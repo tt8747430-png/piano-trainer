@@ -39,7 +39,7 @@
      "Personal best n% · Attempt k" and "All practice in Profile ›" under them.
   3. Profile's history rows read a played run as "72 BPM · 14:20"; its page is the same results with Back, no Done
      and no Profile link; Practise mistakes and Retry open the run again (`href`).
-- **Built (2026-11-19):** `widgets/run-results` (`RunResults`, `RunStaff`), `withPlayedRun`, `recordPlayedRun`, the
+- **Built (2026-11-19):** `widgets/player` (`RunResults`, `RunStaff`), `withPlayedRun`, `recordPlayedRun`, the
   progress store at version 12; measured within 3 of `PracticeResult` and `PracticeResultLaptop` at 402 and 1710. The
   wrong chord is drawn as written on the boards too: Wait mode keeps that a bar slipped, never which keys.
 
@@ -67,6 +67,7 @@
 ## Will build (app), value for value from the boards
 
 Phone (402):
+
 1. The bar (`PVBAR`, the kit's `TOP`): Close (× glass 44, to where the run was opened from), the run's title
    ("Walk the chords in C major", "Chromatic walk: minor 7th chords", "I – V – vi – IV in C", "Hanon No. 1: in C"),
    the gear (Player settings) at its end.
@@ -84,10 +85,9 @@ Phone (402):
    (Right hand · Left hand · Both), Next key (Circle of fifths · Chromatic), Octaves and Tempo steppers, Tempo ladder
    with its ⓘ; sections 24 apart; Start (honey, 52) at its foot.
 
-Laptop (1710):
-5. The bar as `LTOP`, the music's eight bars in one line at zoom 1.35 in a 1177 column with the progress row, centred
-   in the band between the bar and the keys; the keys 170 tall under a hairline; the dock centred, bottom 186; Setup a
-   popover 620 wide above the dock (`PVSETL`: the exercise's rows at each row's end), Play beside it starting the run.
+Laptop (1710): 5. The bar as `LTOP`, the music's eight bars in one line at zoom 1.35 in a 1177 column with the progress row, centred
+in the band between the bar and the keys; the keys 170 tall under a hairline; the dock centred, bottom 186; Setup a
+popover 620 wide above the dock (`PVSETL`: the exercise's rows at each row's end), Play beside it starting the run.
 
 What goes from the runs: the song Player's chrome (the score's view button, Wait · Loop, ‹ ›, Both · 3D, the floating
 keys with the hands) and the Setup inside the gear's sheet.

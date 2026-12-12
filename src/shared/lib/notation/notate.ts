@@ -9,7 +9,10 @@ import {
   beatsPerBar,
   beatsToTicks,
   opensOnPickup,
+  midi,
   timeSignature,
+  transposedKey,
+  transposeNote,
   writtenOctave,
   writtenShift,
   type NoteLyrics,
@@ -49,6 +52,7 @@ type DraftEvent = Omit<NotesEvent, 'notes'> & { readonly notes: readonly Draft[]
 interface DraftVoice {
   readonly events: readonly (DraftEvent | RestEvent)[]
   readonly stem: ScoreVoice['stem']
+  readonly voice?: ScoreVoice['voice']
 }
 
 export const staffOf = ({ hand, staff }: Pick<TimedNote, 'hand' | 'staff'>): StaffId =>
@@ -76,6 +80,7 @@ function barChords(
       spelled: n.spelled,
       tiedFrom,
       tiedTo: noteEnd > end,
+      start: n.startTick,
       ...(n.finger ? { finger: n.finger } : {}),
       ...(n.cross ? { cross: true } : {}),
       ...(n.courtesy ? { courtesy: true } : {}),
@@ -118,12 +123,15 @@ function rests(span: Span, bar: Bar, grid: VoiceGrid, hidden: boolean): RestEven
   }))
 }
 
+const LOOK_KEYS = ['head', 'ink', 'stem', 'cue', 'slash', 'noHead'] as const
+
 function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): NoteMarks | null {
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
   for (const n of notes) {
     if (!n.marks) continue
-    const { slurEnd, octave, articulations, ...rest } = n.marks
+    const { slurEnd, octave, bracket, articulations, hidden, offsets, shifts, ...rest } = n.marks
     if (octave) marks.octave ??= octave
+    if (bracket) marks.bracket ??= bracket
     if (first && !n.tiedFrom) {
       const had = new Map(Object.entries(marks))
       for (const [key, value] of Object.entries(rest)) {
@@ -131,7 +139,13 @@ function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): N
       }
       if (articulations)
         marks.articulations = [...new Set([...(marks.articulations ?? []), ...articulations])]
-    }
+    } else
+      for (const key of LOOK_KEYS)
+        if (marks[key] === undefined && rest[key] !== undefined)
+          Object.assign(marks, { [key]: rest[key] })
+    if (hidden) marks.hidden = [...new Set([...(marks.hidden ?? []), ...hidden])]
+    if (offsets) marks.offsets = { ...offsets, ...marks.offsets }
+    if (shifts) marks.shifts = { ...shifts, ...marks.shifts }
     if (slurEnd && last && !n.tiedTo) marks.slurEnd = true
   }
   return Object.keys(marks).length > 0 ? marks : null
@@ -149,7 +163,15 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
     const end = grid.place(chord.end)
     if (start >= end) continue
     if (start > at) events.push(...rests({ start: at, end: start }, bar, grid, second))
-    const pieces = spellSpan({ start, end }, { meter: bar.meter, barTicks: bar.ticks, grid })
+    const pieces = spellSpan(
+      { start, end },
+      {
+        meter: bar.meter,
+        barTicks: bar.ticks,
+        grid,
+        forced: chord.notes.some((n) => n.marks?.forced),
+      },
+    )
     pieces.forEach((piece, i) => {
       const last = i === pieces.length - 1
       const marks = pieceMarks(chord.notes, i === 0, last)
@@ -167,9 +189,14 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
           octave: writtenOctave(n.midi, n.spelled) + writtenShift(n.marks) / 12,
           tie: !last || n.tiedTo,
           continued: i > 0 || n.tiedFrom,
+          ...(bar.start + piece.tick > n.start ? { into: bar.start + piece.tick - n.start } : {}),
           ...(n.finger && i === 0 && !n.tiedFrom ? { finger: n.finger } : {}),
+          ...(n.finger && n.marks?.fingerTo && i === 0 && !n.tiedFrom
+            ? { fingerTo: n.marks.fingerTo }
+            : {}),
           ...(n.cross ? { cross: true } : {}),
           ...(n.courtesy && i === 0 && !n.tiedFrom ? { courtesy: true } : {}),
+          ...(n.marks?.uncautioned ? { uncautioned: true } : {}),
           ...(n.role ? { role: n.role } : {}),
         })),
       })
@@ -177,7 +204,7 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
     at = end
   }
   if (at < bar.ticks) events.push(...rests({ start: at, end: bar.ticks }, bar, grid, second))
-  return { events, stem: voice.stem }
+  return { events, stem: voice.stem, ...(voice.voice ? { voice: voice.voice } : {}) }
 }
 
 function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] {
@@ -199,6 +226,7 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
   )
   return voices.map((voice, v) => ({
     stem: voice.stem,
+    ...(voice.voice ? { voice: voice.voice } : {}),
     events: voice.events.map((event, e) =>
       event.kind === 'rest'
         ? event
@@ -213,9 +241,12 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
                 accidental,
                 tie: draft.tie,
                 ...(draft.finger ? { finger: draft.finger } : {}),
+                ...(draft.fingerTo ? { fingerTo: draft.fingerTo } : {}),
                 ...(draft.cross ? { cross: true } : {}),
                 ...(draft.courtesy && accidental !== null ? { courtesy: true } : {}),
+                ...(draft.uncautioned ? { uncautioned: true } : {}),
                 ...(draft.role ? { role: draft.role } : {}),
+                ...(draft.into ? { into: draft.into } : {}),
               }
             }),
           },
@@ -298,8 +329,35 @@ function pedalIn(
   return own.length > 0 ? { pedal: own } : {}
 }
 
+function keyAt(music: TimedMusic, tick: Tick): Key {
+  let key = music.key
+  for (const bar of music.bars) {
+    if (bar.startTick > tick) break
+    if (bar.key) key = bar.key
+  }
+  return key
+}
+
+function writtenNotes(music: TimedMusic, shifts: readonly number[]): readonly TimedNote[] {
+  if (shifts.every((shift) => shift === 0)) return music.notes
+  return music.notes.map((n) => {
+    const shift = n.hand === 'staff' ? (shifts[n.staff ?? 0] ?? 0) : 0
+    if (shift === 0) return n
+    const key = keyAt(music, n.startTick)
+    return {
+      ...n,
+      midi: midi(n.midi + shift),
+      spelled: transposeNote(n.spelled, key.tonic, transposedKey(key, shift).tonic, 2),
+    }
+  })
+}
+
 export function notate(music: TimedMusic): Score {
   const single = music.staves ?? []
+  const shifts = single.map(({ transposition }) => transposition ?? 0)
+  const notes = writtenNotes(music, shifts)
+  const ossia = writtenNotes({ ...music, notes: music.ossia ?? [] }, shifts)
+  const shiftOf = (id: StaffId) => (isSingleStaff(id) ? (shifts[staffPlace(id)] ?? 0) : 0)
   const written: readonly StaffId[] = [
     ...single.map((_, place) => singleStaff(place)),
     ...(music.piano === false ? [] : PIANO_STAVES),
@@ -309,6 +367,7 @@ export function notate(music: TimedMusic): Score {
       music.notes.some((n) => n.lyrics !== undefined && staffOf(n) === staff),
     ) ?? 'treble'
   let tiedOn = new Set<string>()
+  let ossiaTiedOn = new Set<string>()
   const clefs = clefsInForce(music.bars)
   const measures = music.bars.map((placed, index): Measure => {
     const meter = placed.meter ?? music.meter
@@ -323,19 +382,29 @@ export function notate(music: TimedMusic): Score {
       meter,
       key: placed.key ?? music.key,
     }
-    const chords = barChords(music.notes, bar, tiedOn, sung)
+    const chords = barChords(notes, bar, tiedOn, sung)
     const staff = (id: StaffId): ScoreVoice[] =>
       !written.includes(id)
         ? []
         : placed.blank?.includes(id)
           ? blankStaff(bar)
-          : writeStaff(chords.get(id) ?? [], bar)
+          : writeStaff(chords.get(id) ?? [], { ...bar, key: transposedKey(bar.key, shiftOf(id)) })
     const staves: StaffVoices = {
       ...Object.fromEntries(written.map((id) => [id, staff(id)])),
       treble: staff('treble'),
       bass: staff('bass'),
     }
     tiedOn = tiedOut(staves, written)
+    const ossiaChords = barChords(ossia, bar, ossiaTiedOn, sung)
+    const ossiaStaves: Partial<StaffVoices> = Object.fromEntries(
+      written.flatMap((id) => {
+        const chords = ossiaChords.get(id)
+        return chords && chords.length > 0
+          ? [[id, writeStaff(chords, { ...bar, key: transposedKey(bar.key, shiftOf(id)) })]]
+          : []
+      }),
+    )
+    ossiaTiedOn = tiedOut({ treble: [], bass: [], ...ossiaStaves }, written)
     return {
       startTick: placed.startTick,
       ticks,
@@ -343,14 +412,20 @@ export function notate(music: TimedMusic): Score {
       ...(placed.key ? { key: placed.key } : {}),
       ...(placed.tempo ? { tempo: placed.tempo } : {}),
       ...barMarksOf(placed),
+      ...(placed.places ? { places: placed.places } : {}),
       ...staffClefs(clefs[index] ?? HOME_CLEF, single),
       staves,
+      ...(Object.keys(ossiaStaves).length > 0 ? { ossia: ossiaStaves } : {}),
       chords: (music.plain ? [] : music.chords)
         .filter(
           (chord) =>
             chord.startTick >= placed.startTick && chord.startTick < placed.startTick + ticks,
         )
-        .map((chord) => ({ tick: chord.startTick, symbol: chord.symbol })),
+        .map(({ startTick, symbol, look }) => ({
+          tick: startTick,
+          symbol,
+          ...(look ? { look } : {}),
+        })),
       ...pedalIn(music.pedal, placed.startTick, ticks, index === music.bars.length - 1),
     }
   })
@@ -362,7 +437,15 @@ export function notate(music: TimedMusic): Score {
     ...(music.plain ? { plain: true } : {}),
     ...(music.tempoUnit ? { tempoUnit: music.tempoUnit } : {}),
     ...(music.tempoText ? { tempoText: music.tempoText } : {}),
+    ...(music.tempoTo ? { tempoTo: music.tempoTo } : {}),
     staves: written,
+    ...(shifts.some((shift) => shift !== 0)
+      ? {
+          transposed: Object.fromEntries(
+            shifts.flatMap((shift, place) => (shift === 0 ? [] : [[singleStaff(place), shift]])),
+          ),
+        }
+      : {}),
     measures: drawnAs(measures),
     ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
   }

@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react'
+import type { ComponentProps, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from './primitives/button'
 import { Dialog, DialogClose, DialogContent, DialogTitle } from './primitives/dialog'
@@ -11,6 +11,7 @@ export function FormDialog({
   width,
   saveLabel,
   onSave,
+  finalFocus,
   children,
 }: {
   open: boolean
@@ -19,6 +20,7 @@ export function FormDialog({
   width: number
   saveLabel: string
   onSave: () => void
+  finalFocus?: ComponentProps<typeof DialogContent>['finalFocus']
   children: ReactNode
 }) {
   const { t } = useTranslation('common')
@@ -27,6 +29,7 @@ export function FormDialog({
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
         showCloseButton={false}
+        {...(finalFocus !== undefined && { finalFocus })}
         style={{ width }}
         className="flex max-h-[86dvh] max-w-[calc(100%-3rem)] flex-col gap-3 overflow-y-auto rounded-sheet bg-background p-5 text-base sm:max-w-[calc(100%-3rem)]"
       >
@@ -44,13 +47,13 @@ export function FormDialog({
               render={
                 <Button
                   variant="ghost"
-                  className="h-11 rounded-pill px-4.5 text-[15px] font-semibold"
+                  className="h-11 rounded-pill px-4.5 text-subhead font-semibold"
                 />
               }
             >
               {t('confirm.cancel')}
             </DialogClose>
-            <Button type="submit" className="h-11 rounded-pill px-4.5 text-[15px] font-semibold">
+            <Button type="submit" className="h-11 rounded-pill px-4.5 text-subhead font-semibold">
               {saveLabel}
             </Button>
           </div>

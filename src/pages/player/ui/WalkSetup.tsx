@@ -1,9 +1,9 @@
 import { useTranslation } from 'react-i18next'
-import { WALK, type WalkChoice } from '@/features/practice'
+import { WALK, type WalkChoice } from '@/features/playback'
 import { noteParam } from '@/shared/lib/music'
 import { ChordSizeField, Labelled, RootGrid } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
-import { PlayingSection } from '@/widgets/practice-player'
+import { PlayingSection } from '@/widgets/player'
 import type { WalkChange } from '../model/walk-search'
 import type { SwingFeel } from '@/shared/lib/schedule'
 

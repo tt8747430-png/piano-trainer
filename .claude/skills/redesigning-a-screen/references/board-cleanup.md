@@ -46,7 +46,7 @@ Do NOT:
 
 - Delete a state or a sheet that looks unused without listing it first and asking: it may be a ruling's alternate.
   In a loop nothing is asked: the area's rulings decide.
-- Bring back anything listed under the feedback log's "Never" lines while tidying.
+- Bring back anything a ruling removed (the spec; `grep -n Never` in the feedback log) while tidying.
 - Change anything the owner can see: position, size, colour, words. The board must build to the same picture; prove
   it by comparing a screenshot before and after at both sizes.
 - Rewrite the shared kit from inside one area's cleanup.

@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useMemo } from 'react'
-import { sectionKey } from '@/features/score-editor'
+import { sectionKey } from '@/features/edit-score'
 import { noteName, printedSymbol, type Key } from '@/shared/lib/music'
 import { useEditorState } from './editor-context'
 import { useSignatureFrom } from './use-signature-from'

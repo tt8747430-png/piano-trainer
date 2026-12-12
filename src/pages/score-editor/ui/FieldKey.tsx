@@ -1,33 +1,15 @@
 import { useTranslation } from 'react-i18next'
-import type { SheetField } from '@/widgets/score-sheet'
 import { useScoreEditorContext } from '../model/editor-context'
 import { fieldOf } from '../model/fields'
-import type { Tool } from '../model/shortcuts'
 import { useFieldReason } from '../model/use-field-reason'
-import { cn } from '@/shared/lib'
-import { PaletteKey, SERIF_SIGN } from './palette-keys'
+import { FIELD_KEYS, type FieldKind } from './field-keys'
+import { PaletteKey } from './palette-keys'
 
-type Kind = SheetField['kind']
-
-const KEYS = {
-  lyrics: { label: 'lyrics.label', sign: 'la', face: cn(SERIF_SIGN, 'italic'), tool: 'lyrics' },
-  chord: { label: 'chord.symbol', sign: 'C⁷', face: SERIF_SIGN, tool: 'chord' },
-  fingering: { label: 'fingering', sign: '1', face: SERIF_SIGN, tool: 'fingering' },
-  text: {
-    label: 'words.text',
-    sign: 'Aa',
-    face: 'text-lg font-semibold leading-none',
-    tool: 'annotation',
-  },
-} as const satisfies Readonly<
-  Record<Kind, { label: string; sign: string; face: string; tool: Tool }>
->
-
-export function FieldKey({ field }: { field: Kind }) {
+export function FieldKey({ field }: { field: FieldKind }) {
   const { t } = useTranslation('editor')
   const { view } = useScoreEditorContext()
   const why = useFieldReason(field)
-  const key = KEYS[field]
+  const key = FIELD_KEYS[field]
   return (
     <PaletteKey
       label={t(key.label)}

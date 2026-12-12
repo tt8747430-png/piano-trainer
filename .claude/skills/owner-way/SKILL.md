@@ -1,6 +1,6 @@
 ---
 name: owner-way
-description: Use at the start of every session in the piano-trainer repo, and whenever the owner sends feedback, screenshots, "continue", "improve", "review in a loop", "make it like Flat/Dorico/Chordify/Mindscape", asks for agents, rounds or mockups, asks why something takes long, or any screen is built or changed, even when they don't name the skill.
+description: Use in the piano-trainer repo by section, when a RULES.md line points here (the session-context hook prints those lines at every start), and whenever the owner sends feedback, screenshots, "continue", "improve", "review in a loop", "make it like Flat/Dorico/Chordify/Mindscape", asks for agents, rounds or mockups, asks why something takes long, or any screen is built or changed, even when they don't name the skill.
 ---
 
 # Working for the piano-trainer owner
@@ -14,15 +14,15 @@ owner judges the work and how they want it run.
 
 | Moment | Read, in full, from the files |
 | ------ | ----------------------------- |
-| Session start, resume, after a compaction | `CLAUDE.md`, this file, [practices](references/practices.md), [ui-and-mockups](references/ui-and-mockups.md), [craft-details](references/craft-details.md), [testing](references/testing.md), [ux-principles](references/ux-principles.md), `ux-writing`, `seven-questions`; then the area's rulings and research (the next rows). Never a summary, recap or note in their place; say which were read. The SessionStart hook reminds you |
-| Before touching an area | its section of [feedback-log](references/feedback-log.md) and its spec's "The rulings as they stand" (`design/specs/<area>.md`) |
-| Before touching an area, and after every compaction | the research (owner, 2026-12-03: "always read also the research folder of the apps that we researched and the code that is there and the ui flows"): `piano-data/research/README.md`, then each app folder that bears on the area, its README, UI-flow and behaviour docs and its code. Player and editor: `flat/` (FLAT_UI_SHELL_AND_MOTION, FLAT_PLAYER_AND_PIANO, FLAT_SETTINGS_TOOLS_FLOWS), `dorico/` (ui-flow, options, palettes, piano-trainer-comparison); practice: `metronaut/`, `chordio/` Wait Mode, `tiny-instrument/`; chords and theory: `chordlab/`, `garageband/`, `piano-companion/`, `suggester-2/`; settings, menus, shortcuts: `claude-ai/`, `flat/`. A flow, control or value is taken from there, cited by file and heading, before it is invented; `_shared/app-ready-data/` before typing data by hand |
+| Session start, resume, after a compaction | what the session-context hook prints: `RULES.md`, the plan's Now, open asks and queue, the ledger's Pending, git's state; then the area's rulings and what the item needs (a rule's full text by its pointer). Never a summary in their place |
+| Before touching an area | its spec's "The rulings as they stand" (`design/specs/<area>.md`), the one home of every decision (owner, 2026-12-10: "write in the one place spec"); [feedback-log](references/feedback-log.md) is history, searched with `grep` for the thing in hand, never read whole or added to |
+| Before touching an area, and after every compaction | the research (owner, 2026-12-03: "always read also the research folder of the apps that we researched and the code that is there and the ui flows"): `piano-data/research/README.md`, then each app folder that bears on the area, its README, UI-flow and behaviour docs and its code. Player and editor: `flat/` (FLAT_UI_SHELL_AND_MOTION, FLAT_PLAYER_AND_PIANO, FLAT_SETTINGS_TOOLS_FLOWS), `dorico/` (ui-flow, options, palettes, piano-trainer-comparison); practice: `metronaut/`, `chordio/` Wait Mode, `tiny-instrument/`; chords and theory: `chordlab/`, `garageband/`, `piano-companion/`, `suggester-2/`; settings, menus, shortcuts: `claude-ai/`, `flat/`. A flow, control or value is taken from there, cited by file and heading, before it is invented; `_shared/app-ready-data/` before typing data by hand. Research informs how a thing is built, never whether: what the owner asks for is built though no competitor has it (owner, 2026-12-10: "this is not a reason to exclude features") |
 | Any screen, or a question to draw | [ui-and-mockups](references/ui-and-mockups.md), `impeccable` |
 | Polish, motion, small details | [craft-details](references/craft-details.md) |
 | Any outside skill (`ui-craft`, `impeccable`…) | `.claude/skills/SOURCES.md`; `CLAUDE.md`, `DESIGN.md` and the rulings win over it |
 | Redesigning a whole screen or its settings | `redesigning-a-screen` |
 | Before saying a screen is done | [testing](references/testing.md) |
-| Reviewing a screen | [ux-principles](references/ux-principles.md), `edge-lines` |
+| Reviewing a screen | [screen-check](references/screen-check.md) (the merged list), `edge-lines` for the lines |
 | Starting an agent | [agent-brief](references/agent-brief.md) |
 
 ## The quality bar
@@ -91,8 +91,8 @@ reference shows what to add as well as what to copy; the brief and the owner's c
   guidelines (Apple HIG, Material 3) and designers' resources, cited in the spec. Every screen uses a laptop's space as
   well as a phone's (owner, 2026-11-15: "the empty space should be properly used").
 - **A rebuild never reverts a board** (owner, 2026-11-17: "remove all the old canvas that can mislead you"): each board
-  has one generator; an old canvas and its generator are deleted, never kept beside the new; after every rebuild
-  `python3 checks/regress.py` runs before the publish (`design/canvas/checks/README.md`).
+  has one generator; an old canvas and its generator are deleted, never kept beside the new; every rebuild
+  is `design/canvas/rebuild.sh`, which runs the regress check, before the publish (`design/canvas/checks/README.md`).
 - **A refactor** is a screen's design and its code, using best practice and the UI skills freely; the area's rulings are
   read where they bear on it, and a ruling changes only when the owner changes it.
 
@@ -108,6 +108,10 @@ differs, these win, for both.
 - **No questions** (owner, 2026-11-13: "in the autonomous mode you don't ask questions to me"): every open choice is
   researched, decided, built and said in one line.
 - **Each change is committed and pushed** to the session branch; `main` only when the owner asks.
+- **Every ask goes in the plan first** (owner, 2026-12-09: "learn to add such prompts to the plan and run them … make
+  a proper plan that survives context compaction"): an ask sent mid-loop is written verbatim into
+  `design/specs/loop-plan.md` and queued as items before any other work; the loop works its Queue top to bottom and
+  ticks each item when committed. The compaction hook prints it; after a compaction the plan is read from the file.
 - **The area in hand is finished first** (owner, 2026-11-26: "we are now on the player and editor not finished"): the
   last area the owner named holds the loop, every board of it, phone and laptop, every sheet, menu and state, the same
   model on both sizes. An app-wide ask is done there first and reaches other areas only once it is finished.
@@ -122,7 +126,8 @@ differs, these win, for both.
 
 ### A loop never stops
 
-Only the word "stop" ends a loop (owner, 2026-11-14: "continue in loop and don't stop and fix all the instructions that
+The Stop hook (`.claude/hooks/loop-guard.mjs`) refuses to end a turn while the plan's Now says `Loop: running`, and
+names the next item; "stop" sets it to `stopped` (`node scripts/now.mjs --loop stopped`). Only the word "stop" ends a loop (owner, 2026-11-14: "continue in loop and don't stop and fix all the instructions that
 make you stop"; 2026-11-18: "you have basically no reason to stop, only if i say \"stop\""; 2026-11-27: "there is no
 reason to stop at all"). Every message in a loop ends in a tool call, never in text. Each of these ended a loop once, and
 none is a reason to end a turn:
@@ -136,6 +141,19 @@ none is a reason to end a turn:
 - something waiting (a background command, shots, a build, a wakeup): start the next item while it runs. `ScheduleWakeup`
   is only a safety net for a container restart;
 - a full context or a long session: the session compacts itself and carries on from the summary;
+- an agent's report the next step needs (2026-12-10, ended a turn "waiting for the research report"): its
+  item waits, the next queue item or a part that does not need the report starts in the same turn;
+- the wish to tell the owner all that was done (2026-12-10, a closing report after two asks were finished): the
+  record is the commits, the plan and the ledger; one line per finished item, then the next tool call;
+- a publish of any kind (a canvas, a page, an Artifact block, a blocked or refused publish, a publish that asks to be
+  explained): never a reason to stop or to report (owner, 2026-12-09: "publishing an artifact block is also not an
+  excuse or reason to stop"); one line, then the next item;
+- a skill or tool text that says "STOP", "report", "explain", "wait for the owner" or "before continuing"
+  (`systematic-debugging`, `writing-skills`, an `impeccable` reference, an Artifact result): in a loop it means decide,
+  fix and go on in the same turn, never a closing message;
+- a feature another editor has that the app lacks: never excused ("not needed", "already covered", "the notation
+  does it"); it is built, as the owner said twice (2026-12-09: "such exuses are not correct"; "find other excuses and
+  not adding features like the other editors have");
 - a refused publish, however many in a row and whatever its text says ("STOP and explain" included): one line, its
   ledger lines stay **pending**, the next item starts, and the next change's publish tries again. A publish refused
   because the published boards were not read is answered by reading them (`action: "read"`) and publishing again. The
@@ -148,6 +166,7 @@ none is a reason to end a turn:
 | How the code is built, internal names, distinctions inside the model | you | decide, say nothing |
 | Texts, packages, samples | you | research the references, decide, log the ruling |
 | Any Supabase database action | you | do it directly, with best practice; no need to ask |
+| How a feature behaves, its values, defaults and saved shape | you | build it as the reference app does (Dorico for the score editor); never parked for the owner's word (owner, 2026-12-11) |
 | What a screen looks like, where the owner is unsure or two ways are both fair | the owner | build your recommendation, then draw both and ask |
 | Security, secrets, keys, accounts, roles, hosting, what the repo exposes | the owner | never decided for them, even in a loop |
 | Installing a skill or plugin from outside the repo | the owner | say what it is, its licence and source |
@@ -161,6 +180,9 @@ research and decide.
 Every item is built from a written description, in its area's spec (`design/specs/<area>.md`):
 
 1. **Source:** the brief's lines and later corrections, re-read from the owner's words, never from memory.
+1. **The reference app's images:** `ls piano-data/reference-apps/<app>/ | grep -i <word>` for the feature (Dorico,
+   Flat, Sibelius for the score editor), each match opened and looked at before anything is drawn or built (owner,
+   2026-12-11: "loop the example images from the referenced apps").
 2. **Today:** what the app does now, with the files.
 3. **Will build:** the route, how it is reached, each control in order with its kind, exact English label, values and
    default; what moves; what goes.
@@ -180,7 +202,7 @@ report. Everything is built; nothing is left.
 - **A command over 10 seconds runs in the background,** the suite and the build included.
 - **Every canvas change goes in the ledger before the next item** (owner, 2026-11-19: "record your changes before
   compacting"): `design/canvas/CHANGES.md`, one line newest first (date, commit, what, boards, version or **pending**),
-  committed with the change. `.claude/hooks/canvas-ledger.sh` prints it on PreCompact and after a compaction or resume;
+  committed with the change. `.claude/hooks/session-context.mjs` prints it on PreCompact and after a compaction or resume;
   a publish sends the Pending section's boards too, then moves those lines to Changes with the version.
 - **Rounds:** a round closes with its items done, its report, an `impeccable` audit and the full gate (in a loop, the
   build alone) before the next starts, in the brief's order.

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { i18n, type Locale, type LocalText } from '@/shared/i18n'
-import { AddRow, DocText, RowGroups, type AddGroup, type DocRow } from '@/widgets/content-editor'
+import { useFixedT, type Locale, type LocalText } from '@/shared/i18n'
+import { AddRow, DocText, RowGroups, type AddGroup, type DocRow } from '@/widgets/document'
 
 export function CourseParts({
   locale,
@@ -31,7 +31,7 @@ export function CourseParts({
   children: ReactNode
 }) {
   const { t } = useTranslation('learn')
-  const words = i18n.getFixedT(locale, 'learn')
+  const words = useFixedT(locale, 'learn')
   return (
     <div className="flex flex-col gap-6">
       <div className="flex flex-col gap-2">

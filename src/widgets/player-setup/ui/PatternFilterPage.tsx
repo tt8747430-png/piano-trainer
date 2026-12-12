@@ -3,7 +3,7 @@ import type { PatternChoice } from '@/entities/pattern'
 import { STAGES, type Stage } from '@/entities/step'
 import { ChoiceChips } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { PRACTICE_SORTS, type PracticeLibraryView } from '@/widgets/practice-library'
+import { PRACTICE_SORTS, type PracticeLibraryView } from '@/widgets/collection'
 import { usePatternLibrary } from '../model/use-pattern-library'
 
 function GroupTitle({ children }: { children: string }) {

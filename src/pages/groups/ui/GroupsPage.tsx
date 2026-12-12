@@ -2,7 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Link2, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { groupTile, NewGroupSheet, useGroupsData } from '@/features/share-folder'
+import { groupTile, NewGroupSheet, useGroupsData } from '@/features/share'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import {
   BackButton,

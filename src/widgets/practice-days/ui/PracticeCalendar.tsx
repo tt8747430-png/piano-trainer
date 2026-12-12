@@ -7,7 +7,7 @@ import { cn, formatLocale } from '@/shared/lib'
 import { useToday } from '../model/use-today'
 
 const ARROW =
-  'grid size-11 place-items-center rounded-pill text-foreground transition-colors duration-150 ease-out hover:bg-muted disabled:text-muted-foreground/50 disabled:hover:bg-transparent'
+  'grid size-11 place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted disabled:text-muted-foreground/50 disabled:hover:bg-transparent'
 
 export function PracticeCalendar({ title }: { title: string }) {
   const { t } = useTranslation('learn')
@@ -87,7 +87,7 @@ export function PracticeCalendar({ title }: { title: string }) {
                         cell.practised && 'bg-practised-day',
                         cell.rested && 'ring-2 ring-practised-day ring-inset',
                         cell.today && 'ring-2 ring-played',
-                        cell.day > today && 'text-muted-foreground/60',
+                        cell.day > today && 'text-muted-foreground',
                       )}
                     >
                       <span aria-hidden>{dateOfDay(cell.day).getDate()}</span>
@@ -97,7 +97,9 @@ export function PracticeCalendar({ title }: { title: string }) {
                             ? 'days.practised'
                             : cell.rested
                               ? 'days.rested'
-                              : 'days.missed',
+                              : cell.day > today
+                                ? 'days.ahead'
+                                : 'days.missed',
                           { day: long.format(dateOfDay(cell.day)) },
                         )}
                       </span>

@@ -18,7 +18,7 @@ export function FullScreenLayout() {
           ? 'overflow-hidden pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)]'
           : 'overflow-y-auto px-gutter-safe pt-safe pb-safe landscape-phone:pb-safe-2 lg:pt-1.5 lg:[--gutter:--spacing(6)]',
         !edgeToEdge &&
-          'has-[[data-band]]:px-0 has-[[data-band]]:pt-0 has-[[data-band]]:[--gutter:0px]',
+          'has-[[data-band]]:overflow-hidden has-[[data-band]]:px-0 has-[[data-band]]:pt-0 has-[[data-band]]:[--gutter:0px]',
       )}
     >
       <SearchPaletteProvider>

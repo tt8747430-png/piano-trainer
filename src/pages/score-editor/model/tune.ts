@@ -1,5 +1,4 @@
-import { tuneFrom } from '@/features/record-take'
-import { barsOf, type Draft } from '@/features/score-editor'
+import { tuneFrom, barsOf, type Draft } from '@/features/edit-score'
 import type { NoteSound } from '@/shared/lib/schedule'
 import { arrangeDraft } from './arrange-draft'
 

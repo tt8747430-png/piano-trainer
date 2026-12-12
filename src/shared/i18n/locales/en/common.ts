@@ -6,12 +6,9 @@ export const common = {
   undo: 'Undo',
   versionHistory: {
     title: 'Version history',
-    saved: 'Saved {{when}}',
-    label: 'Version history: saved {{when}}',
   },
   editMode: {
     label: 'Mode',
-    play: 'Play',
     practice: 'Practice',
     editing: 'Edit',
     edit: 'Edit',
@@ -89,8 +86,23 @@ export const common = {
   counting: 'Count-in: {{count}}',
   menu: 'Menu',
   pianoKeys: 'Piano keys',
+  pan: {
+    label: 'Pan',
+    centre: 'C',
+    left: 'L {{amount}}',
+    right: 'R {{amount}}',
+  },
   panels: 'Panels',
   foldPanel: 'Fold the panel',
+  popOutPanel: 'Pop out the panel',
+  dockPanel: 'Dock the panel',
+  viewMode: 'View mode',
+  dockLeft: 'Dock left',
+  dockRight: 'Dock right',
+  dockBottom: 'Dock at the bottom',
+  floatPanel: 'Float',
+  maximisePanel: 'Maximise',
+  hidePanel: 'Hide',
   done: 'Done',
   picker: {
     selectAll: 'Select all',
@@ -112,10 +124,13 @@ export const common = {
     advanced: 'Advanced',
     professional: 'Professional',
   },
-  rating: { known: 'Known', gap: 'Gap', unknown: 'Not checked yet' },
   hands: { both: 'Both hands', rh: 'Right hand', lh: 'Left hand' },
   handsShort: { both: 'Both', rh: 'Right', lh: 'Left' },
-  note: { natural: '{{letter}}{{octave}}', sharp: '{{letter}} sharp {{octave}}' },
+  note: {
+    natural: '{{letter}}{{octave}}',
+    sharp: '{{letter}} sharp {{octave}}',
+    syllables: { C: 'Do', D: 'Re', E: 'Mi', F: 'Fa', G: 'Sol', A: 'La', B: 'Si' },
+  },
   keyboard: 'Keyboard',
   keyState: { wrong: 'Wrong', missing: 'Missing', lit: 'Played' },
   role: {
@@ -130,9 +145,6 @@ export const common = {
   more: 'More',
   moreActions: 'More actions',
   stop: 'Stop',
-  pedals: {
-    sustain: { name: 'Sustain', label: 'Sustain pedal — hold, or tap to latch' },
-  },
   keyboardTools: {
     short: { keys: '2D', hands: '3D', off: 'Off' },
   },
@@ -146,6 +158,7 @@ export const common = {
     placeholder: 'Search for an act or a tool',
     suggested: 'Suggested',
     found: 'Acts',
+    shortcuts: 'Shortcuts',
     none: 'No act called “{{query}}”',
     choose: '↑↓ to choose',
     do: 'Enter to do',
@@ -181,19 +194,33 @@ export const common = {
     soundFromApp: 'Sound from the app',
   },
   recorderSettings: {
-    click: 'Click while recording',
-    clickInfo: 'A click on every beat, so what you play lands in the right bars.',
     metronome: 'Metronome',
     countIn: 'Start countdown',
     countIns: { '0': 'Off', '1': '1 bar', '2': '2 bars' },
-    countInInfo:
-      'Bars counted in before a recording. Off: the recording starts on your first note.',
-    tune: 'Hear the other staves',
-    tuneInfo:
-      'The song’s staves over the piano play under your recording while you record. Shown where the song has them.',
   },
   midiSettings: {
+    input: {
+      label: 'Input',
+      suspend: 'Suspend in the background',
+      controllers: 'Filter out controllers',
+      softest: 'Ignore notes softer than',
+      off: 'Off',
+      softer: 'Softer',
+      louder: 'Louder',
+    },
     sound: 'Sound',
+    chords: 'Chords',
+    chordWindow: { label: 'Chord detection', tight: 'Tight', normal: 'Normal', loose: 'Loose' },
+    commands: {
+      label: 'Commands',
+      play: 'Play or stop',
+      next: 'Next bar',
+      previous: 'Previous bar',
+      undo: 'Undo',
+      none: 'None',
+      listening: 'Press a pedal or pad',
+      controller: 'CC {{controller}}',
+    },
     unsupportedNote:
       'Web MIDI works in Chrome, Edge, Opera and Firefox on a computer or an Android phone. Safari, and every browser on an iPhone or iPad, has none.',
     deniedNote:

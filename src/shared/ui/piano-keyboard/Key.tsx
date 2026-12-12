@@ -90,7 +90,7 @@ function KeyButton({
       onClick={(event) => onClickPress(geometry.midi, event.detail)}
       onFocus={() => onFocusKey(geometry.midi)}
       className={cn(
-        'group absolute top-0 flex flex-col items-center justify-end overflow-hidden pb-2.5 transition duration-80 ease-out outline-none hover:brightness-95',
+        'group absolute top-0 flex flex-col items-center justify-end overflow-hidden pb-2.5 transition duration-quick ease-out outline-none hover:brightness-95',
         black ? 'z-10 rounded-b-key-black' : 'rounded-b-key-white border-r border-key-bed',
         FACE[black ? 'black' : 'white'][look.down ? 'down' : 'rest'],
         (look.down ? DOWN : REST)[look.fill],
@@ -107,7 +107,7 @@ function KeyButton({
       <span
         aria-hidden
         className={cn(
-          'absolute inset-x-0 bottom-0 origin-bottom transition-transform duration-80 ease-out',
+          'absolute inset-x-0 bottom-0 origin-bottom transition-transform duration-quick ease-out',
           black ? 'h-2 key-front-black' : 'h-1.5 key-lip-white',
           look.down ? 'scale-y-33' : null,
         )}
@@ -132,7 +132,7 @@ function KeyButton({
         <span
           aria-hidden
           className={cn(
-            'relative flex w-full flex-col items-center text-center leading-tight transition-opacity duration-200 ease-out',
+            'relative flex w-full flex-col items-center text-center leading-tight transition-opacity duration-quick ease-out',
             look.label.kind === 'name' || look.label.text.length <= 3
               ? 'px-0 whitespace-nowrap'
               : 'px-0.5 wrap-anywhere',

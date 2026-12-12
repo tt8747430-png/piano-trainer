@@ -79,7 +79,10 @@ BTSTEPS = ''.join(f'<li style="display: flex; gap: 12px; align-items: flex-start
                   for i, (h, t) in enumerate([('Power.', 'Turn the keyboard on and put it in pairing mode (see its manual).'), ('Mac.', 'Audio MIDI Setup › Window › Show MIDI Studio › Bluetooth, then Connect.'), ('Windows.', 'Settings › Bluetooth and devices › Add device.'), ('Android.', 'Chrome finds it by itself: press a key once paired.'), ('iPhone and iPad.', 'Safari cannot reach Bluetooth MIDI; use a USB adapter.'), ('Back here.', 'Press a key: the keyboard appears under Keyboard.')]))
 BTBODY = SEC(GROUP(('raw', f'<ol style="margin: 0; padding: 16px; list-style: none; display: flex; flex-direction: column; gap: 16px">{BTSTEPS}</ol>'), bg=SHEET))
 P_MIDI = (SEC(S9CAPS('Keyboard', 'dev'), TIPCARD('dev', 'Any MIDI keyboard works: plug it in by USB, or pair it by Bluetooth, then press a key.'), BOXG(DEV, DEV2))
+          + SEC(CAPS('Input'), GROUP(('toggle', 'Suspend in the background', 'msuspOn', 'msuspT'), ('toggle', 'Filter out controllers', 'mctlOn', 'mctlT'), ('step', 'Ignore notes softer than', 'msoftL', 'msoftDn', 'msoftUp', None, True, {'less': 'Softer', 'more': 'Louder'}), bg=SHEET))
           + SEC(CAPS('Sound'), GROUP(('toggle', 'Sound from the app', 'mplayOn', 'mplayT'), bg=SHEET))
+          + SEC(CAPS('Chords'), GROUP(('seg', 'Chord detection', 'chordWinSeg'), bg=SHEET))
+          + SEC(CAPS('Commands'), GROUP(*[('link', name, '{{learn_%s}}' % k, 'learnT_%s' % k) for k, name in [('play', 'Play or stop'), ('next', 'Next bar'), ('prev', 'Previous bar'), ('undo', 'Undo')]], bg=SHEET))
           + SEC(CAPS('Bluetooth'), GROUP(('link', 'Connect a Bluetooth MIDI keyboard', '', 'go_Connect_a_Bluetooth_MIDI_keyboard'), bg=SHEET)))
 ACTIC = {'Edit': PENCIL, 'Favourite': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 9.5a5.5 5.5 0 0 1 9.591-3.676.56.56 0 0 0 .818 0A5.49 5.49 0 0 1 22 9.5c0 2.29-1.5 4-3 5.5l-5.492 5.313a2 2 0 0 1-3 .019L5 15c-1.5-1.5-3-3.2-3-5.5"></path></svg>',
          'Move': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 7h6l2 2h10v10H3z"></path></svg>',
@@ -138,13 +141,16 @@ LTHEME = (f'<section style="display: flex; flex-direction: column; gap: 8px"><di
           f'<div style="min-height: 56px; display: flex; align-items: center; gap: 16px; padding: 12px 0"><span style="flex: 1; font-size: 16px">Theme</span><div role="radiogroup" aria-label="Theme" style="display: flex; gap: 12px">{_THUMB}</div></div></div></section>')
 LLANG = (f'<section style="display: flex; flex-direction: column; gap: 8px">{CAPS("Language")}<div data-group>'
          f'<div style="min-height: 56px; display: flex; align-items: center; gap: 16px; padding: 8px 0"><span style="flex: 1; font-size: 16px">App language</span><div style="flex: none; width: 240px">{SEGC("langSeg", 44, 14)}</div></div></div></section>')
+LMIDC = (f'<section style="display: flex; flex-direction: column; gap: 8px">{CAPS("Notes")}<div data-group>'
+         f'<div style="min-height: 56px; display: flex; align-items: center; gap: 16px; padding: 8px 0"><span style="flex: 1; font-size: 16px">Middle C</span><div style="flex: none; width: 240px">{SEGC("midCSeg", 44, 14)}</div></div>'
+         f'<div style="min-height: 56px; display: flex; align-items: center; gap: 16px; padding: 8px 0; border-top: 1px solid #DAD1C8"><span style="flex: 1; font-size: 16px">Note names</span><div style="flex: none; width: 300px">{SEGC("nameSeg", 44, 14)}</div></div></div></section>')
 ACTIC_ALL = {**ACTIC, 'No action': '<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="12" cy="12" r="9"></circle><path d="m5.7 5.7 12.6 12.6"></path></svg>'}
 def PAGEBODIES(pre, lap=False):
     out = []
     for p, body in PAGES:
         b = body.replace('aspect-ratio: 0.72', 'aspect-ratio: 1.4').replace('SignIn.dc.html', 'SignInLaptop.dc.html').replace('Legal.dc.html', 'LegalLaptop.dc.html') if lap else body
         _th, _lg = THEMES[:THEMES.index('<section', 1)], THEMES[THEMES.index('<section', 1):]
-        if p == 'General': b = (LLANG + body[len(THEMES):] if lap else SEC(GROUP(('seg', 'Language', 'langSeg'), bg=SHEET))) + LAYSEC + UPDSEC
+        if p == 'General': b = (LLANG + LMIDC + body[len(THEMES):] if lap else SEC(GROUP(('seg', 'Language', 'langSeg'), bg=SHEET)) + SEC(CAPS('Notes'), GROUP(('seg', 'Middle C', 'midCSeg'), ('seg', 'Note names', 'nameSeg'), bg=SHEET))) + LAYSEC + UPDSEC
         if p == 'Appearance': b = LTHEME if lap else _th.replace(CAPS('Appearance'), '', 1)
         if lap: b = b.replace('<div style="border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px #DAD1C8', '<div data-group style="border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px #DAD1C8').replace('<div role="radiogroup" style="border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px #DAD1C8', '<div data-group role="radiogroup" style="border-radius: 14px; background: #FEFDFB; box-shadow: 0 0 0 1px #DAD1C8')
         out.append(f'<sc-if value="{{{{{pre}{SLUG(p)}}}}}" hint-placeholder-val="{{{{{"true" if (lap and p == "General") else "false"}}}}}">{b}</sc-if>')
@@ -157,8 +163,9 @@ SETTINGS_JS = js('const GROUPS = ' + json.dumps(SETGROUPS, ensure_ascii=False) +
     const signedIn = !st.out, prev = !!st.prev;
     // switches
     const tog = (k, def) => { const on = st[k] ?? def; v[k + 'On'] = on; v[k + 'OnBg'] = on ? '#44684A' : '#DAD1C8'; v[k + 'OnX'] = on ? 22 : 2; v[k + 'T'] = () => S({ [k]: !on }); return on; };
-    ['prot', 'chord', 'hl', 'ckb', 'mout', 'mplay', 'show'].forEach((k) => tog(k, k === 'prot' || k === 'chord' || k === 'show'));
+    ['prot', 'chord', 'hl', 'ckb', 'mout', 'mplay', 'msusp', 'mctl', 'show'].forEach((k) => tog(k, k === 'prot' || k === 'chord' || k === 'show'));
     tog('pos', false); const minOn = tog('min', true); v.minOff = !minOn;
+    const soft = st.msoft ?? 0; v.msoftL = soft === 0 ? 'Off' : String(soft); v.msoftDn = () => S({ msoft: Math.max(0, soft - 4) }); v.msoftUp = () => S({ msoft: Math.min(64, soft + 4) }); v.msoftDnDis = soft === 0; v.msoftUpDis = soft === 64;
     v.prevOn = prev; v.prevOnBg = prev ? '#44684A' : '#DAD1C8'; v.prevOnX = prev ? 22 : 2; v.prevT = () => S({ prev: !prev });
     // ⓘ tips
     ['prev', 'sync', 'priv', 'store', 'offl', 'ckb', 'dev', 'swp'].forEach((k) => { v['tipOn_' + k] = st.tip === k; v['tip_' + k] = () => S({ tip: st.tip === k ? null : k }); });
@@ -217,7 +224,7 @@ SETTINGS_JS = js('const GROUPS = ' + json.dumps(SETGROUPS, ensure_ascii=False) +
     // toast
     v.layCP = !st.layReset; v.layCPT = st.layReset ? 'As it came' : 'Changed'; v.layN = st.layReset ? 'As they came' : '1 changed'; v.toastUndo = !!st.layUndo; v.undoLayReset = () => S({ layReset: false, layUndo: false, toast: null }); v.resetCPLay = () => S({ layReset: true, layUndo: true, toast: 'Chord player’s layout reset' }); v.resetAllLay = () => S({ layReset: true, layUndo: true, toast: 'Every page’s layout reset' }); v.toastOn = !!st.toast; v.toastT = st.toast || ''; if (st.toast && this._tt !== st.toast) { this._tt = st.toast; const t = st.toast; setTimeout(() => { if ((this.state || {}).toast === t) S({ toast: null }); this._tt = null; }, 2600); }
     return { ...common(st, set), ...v, groups: rows(false), groupsL: rows(true), isList: !page, isPage: !!page, pageT: page || '', lapT: cur, lapBack: !!PARENT[cur], lapBackT: PARENT[cur] || '',
-      back: () => S({ page: PARENT[page] || null, tip: null }), themes, langSeg: seg(['English', 'Русский'], lang, (l) => S({ lang: l })), closeSheet: () => S({ sheet: null }), exitPrev: () => S({ prev: false }) };''')
+      back: () => S({ page: PARENT[page] || null, tip: null }), themes, langSeg: seg(['English', 'Русский'], lang, (l) => S({ lang: l })), midCSeg: seg(['C3', 'C4', 'C5'], st.midC ?? 'C4', (l) => S({ midC: l })), nameSeg: seg(['C D E', 'Do Re Mi', 'C D H'], st.noteNames ?? 'C D E', (l) => S({ noteNames: l })), ...Object.fromEntries(['play', 'next', 'prev', 'undo'].flatMap((k, i) => { const v = (st.learn ?? {})[k] ?? (k === 'play' ? 'CC 67' : 'None'); const nx = v === 'None' ? 'Press a pedal or pad' : v === 'Press a pedal or pad' ? 'CC ' + (65 + i) : 'None'; return [['learn_' + k, v], ['learnT_' + k, () => S({ learn: { ...(st.learn ?? {}), [k]: nx } })]]; })), chordWinSeg: seg(['Tight', 'Normal', 'Loose'], st.chordWin ?? 'Normal', (l) => S({ chordWin: l })), closeSheet: () => S({ sheet: null }), exitPrev: () => S({ prev: false }) };''')
 
 ACCT2 = (f'<sc-if value="{{{{signedIn}}}}" hint-placeholder-val="{{{{true}}}}"><button type="button" onClick="{{{{go_Account}}}}" style="width: 100%; border: 0; display: flex; align-items: center; gap: 16px; padding: 12px 12px 12px 16px; border-radius: 14px; background: {{{{acctBg}}}}; box-shadow: 0 0 0 1px {LINE}; color: {INK}; font: inherit; text-align: left">{AVA(52, 24)}'
          f'<span style="flex: 1; display: flex; flex-direction: column; gap: 2px"><span style="font-size: 17px; font-weight: 700">{{{{name}}}}</span><span style="font-size: 14px; color: {SOFT}">ana@example.com</span><span style="font-size: 13px; color: {GREEN}; display: flex; align-items: center; gap: 4px">{DOT("{{syncDot}}")}{{{{syncLine}}}}</span></span><span style="color: {SOFT}; display: flex">{CHEV_R}</span></button></sc-if>'

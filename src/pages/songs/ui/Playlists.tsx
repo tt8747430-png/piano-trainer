@@ -3,11 +3,11 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FOLDER_PAINTS, useFolderName, useLibrary, type ShelvedFolder } from '@/entities/library'
 import { useRepertoire, type Entry, type PieceId } from '@/entities/piece'
-import { readSharedEntries, useGroupsData, useKeepSharesCurrent } from '@/features/share-folder'
+import { readSharedEntries, useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { cn, isOneOf } from '@/shared/lib'
 import { OpensMark } from '@/shared/ui'
-import { PlaylistCover } from '@/widgets/piece-cover'
-import { useHoldsLine, type FolderHolds } from '@/widgets/song-library'
+import { PlaylistCover } from '@/widgets/item-head'
+import { useHoldsLine, type FolderHolds } from '@/widgets/collection'
 import type { LibraryPage } from '../model/use-library-page'
 
 const isFolderPaint = isOneOf(FOLDER_PAINTS)
@@ -76,7 +76,7 @@ export function Playlists({ page }: { page: LibraryPage }) {
   useKeepSharesCurrent(data, reload)
   const shared = data.kind === 'ready' ? data.shared.filter((folder) => !folder.mine) : []
   const row = cn(
-    'flex min-w-0 flex-1 items-center text-foreground transition-colors duration-150 ease-out',
+    'flex min-w-0 flex-1 items-center text-foreground transition-colors duration-quick hover:duration-0 ease-out focus-visible:-outline-offset-3',
     ROW,
   )
   const cover = 'size-14'

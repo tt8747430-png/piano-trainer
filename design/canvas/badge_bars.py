@@ -1,7 +1,7 @@
 import re
 
-OUT74 = '/home/user/piano-trainer/design/canvas/practice/project/'
-src74 = open('/home/user/piano-trainer/design/canvas/profile.py').read()
+OUT74 = CANVAS + '/practice/project/'
+src74 = open(CANVAS + '/profile.py').read()
 ns = {}
 exec(re.search(r'^BADGES9 = \[.*?\n(?=[A-Z_0-9]+ = )', src74, re.S | re.M).group(0), ns)
 BAR = ('<span aria-hidden="true" style="display: block; height: 6px; margin-top: 4px; border-radius: 9999px; background: #EEE9E2; overflow: hidden">'

@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import type { PieceId } from '@/entities/piece'
 import { selectLessonDone, useProgress } from '@/entities/progress'
-import { loopParam } from '@/features/practice'
+import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { RowLink } from '@/shared/ui'
 import type { ChangeLesson, PatternLesson, SequenceLesson } from '../model/section-lessons'

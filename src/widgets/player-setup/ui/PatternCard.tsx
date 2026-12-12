@@ -36,7 +36,7 @@ function HandFigure({
           aria-label={t('ownFigureOf', { hand: label })}
           title={t('ownFigureOf', { hand: label })}
           onClick={onReset}
-          className="grid w-12 shrink-0 place-items-center border-l border-hairline text-muted-foreground transition-colors duration-200 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3"
+          className="grid w-12 shrink-0 place-items-center border-l border-hairline text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground focus-visible:-outline-offset-3"
         >
           <RotateCcw aria-hidden className="size-5" />
         </button>
@@ -66,7 +66,7 @@ function HandButton({
       data-setup-page={page}
       aria-label={`${label}: ${name}${changed ? `, ${t('yourPart')}` : ''}`}
       onClick={() => openPage(page)}
-      className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors duration-200 ease-out hover:bg-muted focus-visible:-outline-offset-3"
+      className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
     >
       <Hand
         aria-hidden
@@ -120,7 +120,7 @@ export function PatternCard({
               data-setup-page="pattern"
               aria-label={`${t('pattern')}: ${name}${changed ? `, ${t(`changed.${changed}`).toLowerCase()}` : ''}`}
               onClick={() => openPage('pattern')}
-              className="flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left transition-colors duration-200 ease-out hover:bg-muted focus-visible:-outline-offset-3"
+              className="flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
             >
               <span
                 aria-hidden

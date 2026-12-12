@@ -14,7 +14,7 @@ import {
   PROGRESSION,
   SONG_VERSIONS,
   readChords,
-} from '@/features/practice'
+} from '@/features/playback'
 import {
   isArpeggioQuality,
   isChordTone,
@@ -44,7 +44,7 @@ import { isOneOf, readNote, valueOr, wholeIn } from '@/shared/lib'
 import { isInversion, keyParam, note, noteParam, TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { SWING_FEELS, TEMPO_RANGE, type SwingFeel } from '@/shared/lib/schedule'
 import type { SetupParams } from '@/widgets/player-setup'
-import type { PracticeView } from '@/widgets/practice-player'
+import type { PracticeView } from '@/widgets/player'
 import {
   C_MAJOR_PARAM,
   isChordSize,
@@ -267,6 +267,7 @@ const readEditSearch = (raw: Raw): EditSearch => ({
   ...(raw.credits === true ? { credits: true } : {}),
   ...(isStavesParam(raw.staves) ? { staves: raw.staves } : {}),
   ...withPanel(editorPanelOf(raw.panel)),
+  ...(raw.lower === 'properties' ? { lower: 'properties' as const } : {}),
 })
 export const editSearch = routeSearch(readEditSearch, EDIT_DEFAULTS)
 

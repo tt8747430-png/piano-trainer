@@ -1,10 +1,10 @@
 import { useId, useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePieceInversions } from '@/features/choose-diagram-inversion'
-import { chordSummary } from '@/features/practice'
+import { usePieceInversions } from '@/features/preferences'
+import { chordSummary } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
 import { HEADED_SECTION, SectionHead } from '@/shared/ui'
-import { ChordSummary } from '@/widgets/chord-diagrams'
+import { ChordSummary } from '@/widgets/score-view'
 
 export function PieceChords({
   performance,

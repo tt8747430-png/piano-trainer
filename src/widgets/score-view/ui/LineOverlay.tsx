@@ -1,0 +1,1165 @@
+import type { SheetGestures } from '../model/gestures'
+import {
+  Fragment,
+  use,
+  useRef,
+  useState,
+  type MouseEvent,
+  type PointerEvent,
+  type RefObject,
+} from 'react'
+import { MessageSquare } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { SheetCommentsShown } from '../model/sheet-comments'
+import { AddOnDragShown } from '../model/add-on-drag'
+import { TouchLoupe, type LoupeAt } from './TouchLoupe'
+import { STAFF_SPACE } from '@/entities/piece'
+import { isHandLayer, staffLayer, TUPLET_WORDS, type Layer } from '@/features/edit-score'
+import { doneTick, followDrag, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
+import { useBarName } from '@/shared/i18n'
+import {
+  printedBarNumber,
+  keySignature,
+  printedChord,
+  TICKS_PER_BEAT,
+  type Barline,
+  type Midi,
+  type Tick,
+} from '@/shared/lib/music'
+import {
+  barMarkKey,
+  CHORD_ROW,
+  chordKey,
+  restKey,
+  staffClefAt,
+  type BeatMark,
+  type StaffId,
+  type TimedMusic,
+} from '@/shared/lib/notation'
+import {
+  MARK,
+  pickAt,
+  Playhead,
+  rowChords,
+  ScoreMark,
+  LabelShiftsShown,
+  spaceOf,
+  ChordsBetween,
+  HiddenMarksShown,
+  staffGapMiddle,
+  useSheetChoice,
+  xAtTick,
+  type ScoreLayout,
+  type SheetPoint,
+} from '@/shared/ui/score'
+import { useTextScale } from '@/shared/ui'
+import {
+  layerAt,
+  layerOfNote,
+  staffOfLayer,
+  stavesSpan,
+  type SheetLineBars,
+} from '../model/line-music'
+import { chordRow, chosenBand } from '../model/chosen-band'
+import {
+  chordFieldBox,
+  chordRowTick,
+  fingeringFieldBox,
+  syllableBox,
+  lyricsFieldBox,
+  type FieldBox,
+  type SheetField,
+} from '../model/field-place'
+import { nearestPlace, roomAt } from '../model/nearest'
+import { noteAtStaffY, stepsDragged } from '../model/staff-pitch'
+import type { EditPrinted } from '../model/printed'
+import { EditorCaret } from './EditorCaret'
+import { AlongTargets } from './AlongTargets'
+import { chordTop } from '../model/chord-top'
+import { ChordBoxes } from './ChordBoxes'
+import { StemTips } from './StemTips'
+import { AccidGrips } from './AccidGrips'
+import { ArcGrip } from './ArcGrip'
+import { LineLabels } from './LineLabels'
+import { MarkTargets, type SheetMarks } from './MarkTargets'
+import { PrintedSigns } from './PrintedSigns'
+import { StaffNames } from './StaffNames'
+import { useDragAlong } from './use-drag-along'
+import { ScoreTarget } from './ScoreTarget'
+import { around, reaching } from '../model/target-box'
+import { useTouchTarget } from './use-touch-target'
+import { useShiftGrab } from './use-shift-grab'
+import { lassoTarget, nearestInBar, noteDropTarget } from './note-drop'
+
+const GRIP = { before: 14, after: 22, over: 16 } as const
+const CHORD_REACH = 3.5
+const LENGTH_STEP = 3
+const GAP_GRIP = 12
+const SHADOW_REACH = 6
+const BAR_MARK_REACH = 6
+const BARLINE_REACH = 10
+
+type PrintedBarline = 'repeatStart' | 'repeatEnd' | Exclude<Barline, 'repeat'>
+const SHADOW_WIDTH = 1.3
+const AXIS_SLIP = 6
+
+const PLACEABLE: ReadonlySet<string> = new Set([
+  'rehearsal',
+  'segno',
+  'coda',
+  'times',
+  'fine',
+  'toCoda',
+  'jump',
+])
+
+export function LineOverlay({
+  layout,
+  music,
+  line,
+  layer,
+  caret,
+  chordNote = null,
+  playhead,
+  scroller,
+  selection,
+  onPlace,
+  onReach,
+  onDeselect,
+  placesOf,
+  tapsOf,
+  chordNames,
+  beats,
+  row,
+  labels,
+  headings,
+  edit,
+  onWrite,
+  onDrag,
+  onLengthen,
+  onSpace,
+  onChordMove,
+  onChordPlace,
+  canChordPlace,
+  onSyllableMove,
+  onClefMove,
+  onEndingStretch,
+  onSectionMove,
+  onLabelShift,
+  onCopyTo,
+  onBeam,
+  onArc,
+  onAccidOff,
+  onSwap,
+  onCross,
+  onLineEnd,
+  onStem,
+  onStemLength,
+  onBeamEnd,
+  onTupletSide,
+  onWedge,
+  gap,
+  field = null,
+  fieldAnchor,
+  onField,
+  marks,
+}: SheetGestures & {
+  marks?: SheetMarks | undefined
+  field?: SheetField | null | undefined
+  row: number
+  labels: number
+  headings: readonly string[]
+  gap: number
+  layout: ScoreLayout
+  music: TimedMusic
+  line: SheetLineBars
+  layer: Layer
+  caret: Tick | null
+  chordNote?: Midi | null
+  playhead: { readonly tick: Tick; readonly clock: () => Tick | null } | null
+  scroller?: RefObject<HTMLElement | null> | undefined
+  selection: { readonly from: Tick; readonly to: Tick; readonly staves?: readonly Layer[] } | null
+  chordNames: boolean
+  beats: readonly BeatMark[]
+  edit: EditPrinted
+}) {
+  const { t } = useTranslation('editor')
+  const grabMark = useShiftGrab(layout, onLabelShift)
+  const lineShifts = use(LabelShiftsShown)
+  const lifted = useRef(0)
+  const liftLine = (key: string, by: number, joins: boolean) => {
+    if (!onLabelShift) return false
+    if (!joins) lifted.current = lineShifts[key]?.y ?? 0
+    return onLabelShift(key, 0, Math.round(lifted.current + by / (spaceOf(layout) / 2)), joins)
+  }
+  const barName = useBarName()
+  const least = useTouchTarget()
+  const comments = use(SheetCommentsShown)
+  const chordScale = useTextScale('chords')
+  const middle = use(ChordsBetween) ? staffGapMiddle(layout) : null
+  const hiddenShown = use(HiddenMarksShown)
+  const printed = chordNames
+    ? rowChords(layout, music.chords, labels * chordScale, hiddenShown)
+    : []
+  const caretStaff = staffOfLayer(layout.staves, layer)
+  const placeOf = (open: SheetField, at: Tick): FieldBox | null => {
+    if (open.kind === 'chord') {
+      if (layer !== 'chords' || !chordNames) return null
+      const there = printed.find((chord) => chord.startTick === at)
+      const half = spaceOf(layout) / 2
+      const own = lineShifts[chordKey(line.start + at)]
+      const size = there?.size ?? printed[0]?.size ?? row / 2
+      const box = chordFieldBox(layout, printed, at, row)
+      return {
+        left: box.left + (own?.x ?? 0) * half,
+        top: chordTop(size, middle) + ((lineShifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half,
+        width: box.width,
+        height: size,
+      }
+    }
+    if (!caretStaff) return null
+    return open.kind === 'lyrics'
+      ? lyricsFieldBox(layout, caretStaff.staff, at, open.verse)
+      : fingeringFieldBox(layout, caretStaff.staff, at, chordNote ?? undefined)
+  }
+  const fieldBox = field && caret !== null ? placeOf(field, caret) : null
+  const end = line.start + line.bars.reduce((sum, placed) => sum + placed.bar.ticks, 0)
+  const inLine = (tick: Tick) => tick >= line.start && tick < end
+  const xOfTick = (tick: Tick) => xAtTick(layout, tick - line.start)
+  const barAtTick = (tick: Tick) => {
+    const placed = line.bars.find(
+      (each) => tick >= each.start && tick < each.start + each.bar.ticks,
+    )
+    const index = placed?.index ?? line.bars[0]?.index ?? 0
+    return line.numbers[index] ?? printedBarNumber([], index, line.pickup)
+  }
+  const chordItems = printed.map((chord, at) => {
+    const reach = Math.max(CHORD_REACH * chord.size, least)
+    const height = Math.max(row, reach)
+    const before = printed[at - 1]
+    const after = printed[at + 1]
+    const from = before ? (before.x + before.width + chord.x) / 2 : 0
+    const to = after ? (chord.x + chord.width + after.x) / 2 : layout.width
+    const want = Math.max(chord.width, reach)
+    const centre = chord.x + chord.width / 2
+    const left = Math.max(from, Math.min(chord.x, centre - want / 2, to - want))
+    const right = Math.min(to, Math.max(chord.x + chord.width, left + want))
+    const half = spaceOf(layout) / 2
+    const own = lineShifts[chordKey(line.start + chord.startTick)]
+    return {
+      key: String(chord.startTick),
+      from: line.start + chord.startTick,
+      x: chord.x,
+      width: chord.width,
+      size: chord.size,
+      box: {
+        left: left + (own?.x ?? 0) * half,
+        top:
+          (middle === null ? -row - (height - row) / 2 : middle - height / 2) +
+          ((lineShifts[CHORD_ROW]?.y ?? 0) + (own?.y ?? 0)) * half,
+        width: right - left,
+        height,
+      },
+      name: t('printed.markAt', {
+        mark: chord.symbol,
+        bar: barAtTick(line.start + chord.startTick),
+      }),
+    }
+  })
+  const chordChosen =
+    layer === 'chords' &&
+    caret !== null &&
+    field?.kind !== 'chord' &&
+    printed.some((chord) => chord.startTick === caret)
+      ? line.start + caret
+      : null
+  const placeAt = (tick: Tick) => {
+    const placed = line.bars.find(
+      (each) => tick >= each.start && tick < each.start + each.bar.ticks,
+    )
+    const beat = Math.round(((tick - (placed?.start ?? tick)) / TICKS_PER_BEAT + 1) * 100) / 100
+    return t('printed.placeAt', { bar: barAtTick(tick), beat })
+  }
+  const syllables = layout.syllables ?? []
+  const syllableItems = syllables.map((syllable) => ({
+    key: `${syllable.verse} ${syllable.tick}`,
+    from: line.start + syllable.tick,
+    x: xAtTick(layout, syllable.tick),
+    box: syllableBox(layout, syllable),
+    name: t('printed.markAt', {
+      mark: t('printed.mark.syllable'),
+      bar: barAtTick(line.start + syllable.tick),
+    }),
+    verse: syllable.verse,
+    staff: syllable.staff,
+  }))
+  const restItems = (layout.rests ?? []).map((rest) => ({
+    key: restKey(rest.staff, line.start + rest.tick),
+    from: line.start + rest.tick,
+    x: rest.left,
+    box: {
+      left: rest.left - 4,
+      top: rest.top - 4,
+      width: rest.right - rest.left + 8,
+      height: rest.bottom - rest.top + 8,
+    },
+    name: t('printed.markAt', {
+      mark: t('printed.mark.rest'),
+      bar: barAtTick(line.start + rest.tick),
+    }),
+    staff: rest.staff,
+  }))
+  const sungStaff = syllables[0]?.staff
+  const sungPlaces = (layout.columns ?? [])
+    .filter((column) => column.staff === sungStaff)
+    .map((column) => line.start + column.tick)
+  const chosen = chosenBand(layout, line.start, selection, {
+    row,
+    staff: stavesSpan(
+      (selection?.staves ?? [layer]).flatMap((each) => staffOfLayer(layout.staves, each) ?? []),
+    ),
+    beats,
+  })
+  const caretOnNote =
+    caret !== null &&
+    layer !== 'chords' &&
+    music.notes.some((n) => layerOfNote(n) === layer && n.startTick === caret)
+  const pointOf = (event: MouseEvent<HTMLButtonElement>, index: number): SheetPoint => {
+    const measure = layout.measures[index]
+    const box = event.currentTarget.getBoundingClientRect()
+    const zoom = zoomOf(event.currentTarget, box)
+    return {
+      x: (measure?.x ?? 0) + (event.clientX - box.left) / zoom,
+      y: (event.clientY - box.top) / zoom - row,
+    }
+  }
+  const writeAt = (index: number, { x, y }: SheetPoint) => {
+    const placed = line.bars[index]
+    if (!placed) return null
+    const target = layerAt(y, layout, chordNames)
+    const end = placed.start + placed.bar.ticks
+    const places = placesOf(target).filter((tick) => tick >= placed.start && tick < end)
+    const tick = nearestPlace(places, x, (at) => xAtTick(layout, at - line.start))
+    return { target, tick: tick ?? placed.start, y }
+  }
+  const chooseAt = (index: number, point: SheetPoint | null, extend: boolean, held: boolean) => {
+    const placed = line.bars[index]
+    const measure = layout.measures[index]
+    if (!placed || !measure) return
+    if (!point) {
+      onPlace(placed.start, layer, extend)
+      return
+    }
+    const target = layerAt(point.y, layout, chordNames)
+    const end = placed.start + placed.bar.ticks
+    const inBar = (tick: Tick) => tick >= placed.start && tick < end
+    const xOf = (at: Tick) => xAtTick(layout, at - line.start)
+    if (target === 'chords' && onField && !extend && !held) {
+      const places = placesOf('chords')
+        .filter(inBar)
+        .map((tick) => tick - line.start)
+      const tick = chordRowTick(printed, places, point.x, (at) => xAtTick(layout, at))
+      onField({ kind: 'chord' }, tick === undefined ? placed.start : line.start + tick, 'chords')
+      return
+    }
+    if (target === 'chords') {
+      const tick = nearestPlace(tapsOf('chords').filter(inBar), point.x, xOf)
+      onPlace(tick ?? placed.start, 'chords', extend)
+      return
+    }
+    const picked = pickAt(layout, point.x, point.y)
+    if (picked) {
+      const key = picked.index === undefined ? undefined : picked.midi
+      if (picked.grace)
+        onPlace(line.start + picked.tick, staffLayer(picked.staff), extend, undefined, true)
+      else onPlace(line.start + picked.tick, staffLayer(picked.staff), extend, key)
+      return
+    }
+    const notes = music.notes.filter((n) => layerOfNote(n) === target)
+    const places = tapsOf(target)
+      .filter(inBar)
+      .map((tick) => ({ tick, empty: !notes.some((n) => n.startTick === tick - line.start) }))
+    const room = roomAt(places, point.x, xOf, {
+      start: measure.x,
+      end: measure.x + measure.width,
+      lead: MARK.lead * spaceOf(layout),
+    })
+    if (room !== undefined) onPlace(room, target, extend)
+    else if (!extend) onDeselect()
+  }
+  const pulled = useRef<{
+    lines: { readonly top: number; readonly bottom: number }
+    applied: number
+    lengthened: number
+  } | null>(null)
+  const grab = (point: SheetPoint) => {
+    pulled.current = null
+    if (!onDrag) return false
+    const picked = pickAt(layout, point.x, point.y)
+    if (!picked || picked.grace) return false
+    const target = staffLayer(picked.staff)
+    const lines = staffOfLayer(layout.staves, target)
+    if (!lines) return false
+    const at = line.start + picked.tick
+    const inChoice =
+      selection !== null &&
+      (selection.staves ?? [layer]).includes(target) &&
+      at >= selection.from &&
+      at < selection.to
+    if (!inChoice) onPlace(at, target, false, picked.index === undefined ? undefined : picked.midi)
+    pulled.current = { lines, applied: 0, lengthened: 0 }
+    return true
+  }
+  const stretch = (dx: number) => {
+    const held = pulled.current
+    if (!held || !onLengthen) return
+    const steps = Math.trunc(dx / (LENGTH_STEP * spaceOf(layout)))
+    if (steps === held.lengthened) return
+    onLengthen(steps - held.lengthened, held.lengthened !== 0)
+    pulled.current = { ...held, lengthened: steps }
+  }
+  const pull = (dy: number) => {
+    const held = pulled.current
+    if (!held || !onDrag) return
+    const steps = stepsDragged(dy, held.lines)
+    if (steps === held.applied) return
+    onDrag(steps - held.applied, held.applied !== 0)
+    pulled.current = { ...held, applied: steps }
+  }
+  const barEnds = line.bars.map((placed) => placed.index)
+  const barEndX = (bar: number) => {
+    const measure = layout.measures[barEnds.indexOf(bar)]
+    return measure ? measure.x + measure.width : 0
+  }
+  const stretchEnding = useDragAlong<{ from: number; x: number }>({
+    places: barEnds,
+    xOf: barEndX,
+    onMove: (item, to, joins) => onEndingStretch?.(item.from, to, joins) ?? false,
+  })
+  const choice = useSheetChoice({
+    at: (start, point, extend, held) =>
+      chooseAt(
+        line.bars.findIndex((placed) => placed.start === start),
+        point,
+        extend,
+        held,
+      ),
+    reach: onReach,
+    copy: (start, point) => {
+      if (!onCopyTo) return false
+      const written = writeAt(
+        line.bars.findIndex((placed) => placed.start === start),
+        point,
+      )
+      if (!written || written.target === 'chords') return false
+      onCopyTo(written.tick, written.target)
+      return true
+    },
+    grab: (_start, point) => grab(point),
+    pull,
+    stretch: onLengthen ? stretch : undefined,
+  })
+  const write = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
+    const at = pointOf(event, index)
+    const head = pickAt(layout, at.x, at.y)
+    if (head && head.index !== undefined && !head.grace) {
+      onPlace(line.start + head.tick, staffLayer(head.staff), false)
+      return
+    }
+    const point = writeAt(index, at)
+    if (!point || point.target === 'chords') return
+    if (!onWrite) {
+      onPlace(point.tick, point.target, false)
+      return
+    }
+    const lines = staffOfLayer(layout.staves, point.target)
+    if (!lines) return
+    const clef = staffClefAt(music, index, lines.staff)
+    const { midi } = noteAtStaffY(clef, point.y, lines, music.bars[index]?.key ?? music.key)
+    onWrite(point.tick, point.target, midi)
+  }
+  const shadow = useRef<HTMLSpanElement>(null)
+  const hide = () => {
+    if (shadow.current) shadow.current.style.display = 'none'
+  }
+  const hover = (index: number) => (event: MouseEvent<HTMLButtonElement>) => {
+    const ghost = shadow.current
+    if (!ghost || !onWrite || event.buttons !== 0 || !hasFinePointer()) return
+    const point = writeAt(index, pointOf(event, index))
+    const lines =
+      point && point.target !== 'chords' ? staffOfLayer(layout.staves, point.target) : null
+    if (!point || !lines) {
+      hide()
+      return
+    }
+    const step = (lines.bottom - lines.top) / 8
+    const steps = Math.round((point.y - lines.top) / step)
+    if (steps < -SHADOW_REACH || steps > 8 + SHADOW_REACH) {
+      hide()
+      return
+    }
+    const space = 2 * step
+    Object.assign(ghost.style, {
+      display: 'block',
+      left: `${xAtTick(layout, point.tick - line.start)}px`,
+      top: `${lines.top + steps * step - space / 2}px`,
+      width: `${space * SHADOW_WIDTH}px`,
+      height: `${space}px`,
+    })
+  }
+  const drag = useRef<{
+    x: number
+    y: number
+    applied: number
+    axis: 'pitch' | 'time' | null
+    stepped: boolean
+    crossing: 'upper' | 'lower' | null
+    adding?: Midi | null
+  } | null>(null)
+  const addOnDrag = use(AddOnDragShown)
+  const fingerNote = (event: PointerEvent<HTMLDivElement>): Midi | null => {
+    const sheet = event.currentTarget.offsetParent
+    if (caret === null || !caretStaff || !(sheet instanceof HTMLElement)) return null
+    const at = line.start + caret
+    const index = line.bars.findIndex(
+      (placed) => at >= placed.start && at < placed.start + placed.bar.ticks,
+    )
+    if (index < 0) return null
+    const box = sheet.getBoundingClientRect()
+    const y = (event.clientY - box.top) / zoomOf(sheet, box)
+    const clef = staffClefAt(music, index, caretStaff.staff)
+    return noteAtStaffY(clef, y, caretStaff, music.bars[index]?.key ?? music.key).midi
+  }
+  const [crossTo, setCrossTo] = useState<StaffId | null>(null)
+  const [loupe, setLoupe] = useState<LoupeAt | null>(null)
+  const showLoupe = (event: PointerEvent<HTMLDivElement>, step: number) => {
+    const sheet = event.currentTarget.offsetParent
+    if (event.pointerType !== 'touch' || caret === null || !(sheet instanceof HTMLElement)) return
+    const box = sheet.getBoundingClientRect()
+    setLoupe({
+      sheet,
+      x: xAtTick(layout, caret),
+      y: (event.clientY - box.top) / zoomOf(sheet, box),
+      finger: { x: event.clientX, y: event.clientY },
+      step,
+    })
+  }
+  const otherHand = (
+    event: PointerEvent<HTMLDivElement>,
+  ): { staff: StaffId; to: 'upper' | 'lower' } | null => {
+    if (!onCross || !caretStaff || !isHandLayer(layer)) return null
+    const sheet = event.currentTarget.offsetParent
+    if (!(sheet instanceof HTMLElement)) return null
+    const box = sheet.getBoundingClientRect()
+    const y = (event.clientY - box.top) / zoomOf(sheet, box)
+    const other: StaffId = caretStaff.staff === 'treble' ? 'bass' : 'treble'
+    const lines = layout.staves[other]
+    if (!lines || y < lines.top - spaceOf(layout) || y > lines.bottom + spaceOf(layout)) return null
+    return { staff: other, to: other === 'bass' ? 'lower' : 'upper' }
+  }
+  const grip = {
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+      event.currentTarget.setPointerCapture(event.pointerId)
+      const adding =
+        addOnDrag && event.pointerType === 'touch' && onWrite ? fingerNote(event) : undefined
+      drag.current = {
+        x: event.clientX,
+        y: event.clientY,
+        applied: 0,
+        axis: null,
+        stepped: false,
+        crossing: null,
+        ...(adding === undefined ? {} : { adding }),
+      }
+      if (adding === undefined && !caretOnNote) drag.current = null
+      if (adding !== undefined) showLoupe(event, adding ?? 0)
+    },
+    onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
+      const held = drag.current
+      if (!held || !caretStaff || caret === null) return
+      if (held.adding !== undefined) {
+        const adding = fingerNote(event)
+        if (adding !== held.adding) stepTick()
+        drag.current = { ...held, adding }
+        showLoupe(event, adding ?? 0)
+        return
+      }
+      const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
+      const dx = (event.clientX - held.x) / zoom
+      const dy = (event.clientY - held.y) / zoom
+      const axis =
+        held.axis ??
+        (Math.hypot(dx, dy) < AXIS_SLIP ? null : Math.abs(dx) > Math.abs(dy) ? 'time' : 'pitch')
+      if (axis === null) return
+      if (axis === 'pitch') {
+        if (!onDrag) return
+        const across = otherHand(event)
+        if (across) {
+          if (held.applied !== 0) onDrag(-held.applied, true)
+          setCrossTo(across.staff)
+          drag.current = { ...held, axis, applied: 0, crossing: across.to }
+          return
+        }
+        if (held.crossing) setCrossTo(null)
+        const steps = stepsDragged(dy, caretStaff)
+        if (steps === held.applied && held.axis) {
+          if (held.crossing) drag.current = { ...held, crossing: null }
+          return
+        }
+        if (steps !== held.applied) {
+          onDrag(steps - held.applied, held.stepped)
+          stepTick()
+        }
+        showLoupe(event, steps)
+        drag.current = {
+          ...held,
+          axis,
+          applied: steps,
+          crossing: null,
+          stepped: held.stepped || steps !== held.applied,
+        }
+        return
+      }
+      if (!onSwap) return
+      const onsets = (layout.columns ?? [])
+        .filter((column) => column.staff === caretStaff.staff)
+        .map((column) => xAtTick(layout, column.tick))
+        .toSorted((a, b) => a - b)
+      const from = onsets.findIndex((x) => Math.abs(x - xAtTick(layout, caret)) < 1)
+      const start = onsets[from]
+      if (from < 0 || start === undefined) return
+      const want = onsets.reduce(
+        (best, x, at) =>
+          Math.abs(x - (start + dx)) < Math.abs((onsets[best] ?? 0) - (start + dx)) ? at : best,
+        from,
+      )
+      const steps = want - from
+      if (steps === held.applied) {
+        if (!held.axis) drag.current = { ...held, axis }
+        return
+      }
+      const direction = steps > held.applied ? 1 : -1
+      onSwap(direction, held.applied !== 0)
+      stepTick()
+      showLoupe(event, held.applied + direction)
+      drag.current = { ...held, axis, applied: held.applied + direction }
+    },
+    onPointerUp: () => {
+      const held = drag.current
+      if (held?.adding !== undefined) {
+        if (held.adding !== null && caret !== null && onWrite && layer !== 'chords') {
+          onWrite(line.start + caret, layer, held.adding)
+          doneTick()
+        }
+        setLoupe(null)
+        drag.current = null
+        return
+      }
+      if (held?.crossing) onCross?.(held.crossing, held.stepped)
+      if (held && (held.stepped || held.applied !== 0)) doneTick()
+      setCrossTo(null)
+      setLoupe(null)
+      drag.current = null
+    },
+    onPointerCancel: () => {
+      setCrossTo(null)
+      setLoupe(null)
+      drag.current = null
+    },
+  }
+  const stacked = Object.values(layout.staves)
+    .flatMap((lines) => (lines ? [lines] : []))
+    .sort((a, b) => a.top - b.top)
+  const gaps = stacked.slice(1).map((lower, index) => {
+    const above = stacked[index]?.bottom ?? lower.top
+    const words = (layout.syllables ?? [])
+      .filter((syllable) => syllable.top >= above && syllable.bottom <= lower.top)
+      .reduce((lowest, syllable) => Math.max(lowest, syllable.bottom), above)
+    return (words + lower.top - GAP_GRIP) / 2
+  })
+  const spaced = useRef<{
+    y: number
+    start: number
+    shown: number
+    moved: boolean
+  } | null>(null)
+  const gapGrip = {
+    onPointerDown: (event: PointerEvent<HTMLDivElement>) => {
+      if (event.pointerType === 'touch') return
+      event.currentTarget.setPointerCapture(event.pointerId)
+      spaced.current = { y: event.clientY, start: gap, shown: gap, moved: false }
+    },
+    onPointerMove: (event: PointerEvent<HTMLDivElement>) => {
+      const held = spaced.current
+      if (!held || !onSpace) return
+      const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
+      const moved = (event.clientY - held.y) / zoom / spaceOf(layout)
+      const stepped = held.start + Math.round(moved / STAFF_SPACE.step) * STAFF_SPACE.step
+      const spaces = Math.min(STAFF_SPACE.max, Math.max(STAFF_SPACE.min, stepped))
+      if (spaces === held.shown) return
+      onSpace(spaces, held.moved)
+      spaced.current = { ...held, shown: spaces, moved: true }
+    },
+    onPointerUp: () => {
+      spaced.current = null
+    },
+    onPointerCancel: () => {
+      spaced.current = null
+    },
+  }
+  return (
+    <>
+      {chosen ? <ScoreMark slot="notes-chosen" kind="band" box={chosen} /> : null}
+      <span
+        ref={shadow}
+        aria-hidden
+        data-slot="shadow-note"
+        className="pointer-events-none absolute z-10 hidden -rotate-20 rounded-pill bg-foreground/30"
+      />
+      {caret === null ||
+      selection ||
+      chordChosen !== null ||
+      field?.kind === 'chord' ||
+      marks?.chosen.length ? null : (
+        <EditorCaret layout={layout} layer={layer} tick={caret} chords={chordRow(layout, row)} />
+      )}
+      {playhead ? (
+        <Playhead
+          layout={layout}
+          tick={playhead.tick - line.start}
+          clock={() => {
+            const at = playhead.clock()
+            return at === null ? null : at - line.start
+          }}
+          scroller={scroller}
+        />
+      ) : null}
+      <LineLabels
+        layout={layout}
+        music={music}
+        labels={line.labels}
+        bars={line.bars.map((placed) => placed.index)}
+        from={line.start}
+        onSectionMove={onSectionMove}
+        onLabelShift={onLabelShift}
+        headings={headings}
+        chordNames={chordNames}
+        row={row}
+        size={labels}
+        edit={edit}
+      />
+      {fieldBox ? (
+        <div
+          ref={fieldAnchor}
+          aria-hidden
+          data-slot="field-anchor"
+          className="pointer-events-none absolute"
+          style={{ ...fieldBox }}
+        />
+      ) : null}
+      {crossTo && layout.staves[crossTo] ? (
+        <div
+          aria-hidden
+          data-slot="cross-to"
+          className="pointer-events-none absolute inset-x-0 z-20 rounded-control bg-ring/10"
+          style={{
+            top: (layout.staves[crossTo]?.top ?? 0) - spaceOf(layout),
+            height:
+              (layout.staves[crossTo]?.bottom ?? 0) -
+              (layout.staves[crossTo]?.top ?? 0) +
+              2 * spaceOf(layout),
+          }}
+        />
+      ) : null}
+      {caret !== null && caretStaff && onDrag && (caretOnNote || addOnDrag) ? (
+        <div
+          aria-hidden
+          data-slot="note-grip"
+          data-grip
+          title={t('sheet.drag')}
+          className="absolute z-30 cursor-move touch-none rounded-control"
+          style={{
+            left: xAtTick(layout, caret) - GRIP.before,
+            width: GRIP.before + GRIP.after,
+            top: caretStaff.top - GRIP.over,
+            height: caretStaff.bottom - caretStaff.top + 2 * GRIP.over,
+          }}
+          {...grip}
+        />
+      ) : null}
+      {loupe ? <TouchLoupe at={loupe} /> : null}
+      {onLineEnd && stacked.length > 0 ? (
+        <span
+          aria-hidden
+          title={t('printed.lineEnd')}
+          data-slot="line-end"
+          className="group absolute z-30 grid cursor-ew-resize touch-none place-items-center"
+          style={{
+            left: layout.width - least / 2,
+            top: (stacked[0]?.top ?? 0) - spaceOf(layout),
+            width: least,
+            height: (stacked.at(-1)?.bottom ?? 0) - (stacked[0]?.top ?? 0) + 2 * spaceOf(layout),
+          }}
+          onPointerDown={(event) => {
+            if (event.button !== 0) return
+            event.stopPropagation()
+            const x = event.clientX
+            const zoom = zoomOf(event.currentTarget, event.currentTarget.getBoundingClientRect())
+            followDrag(
+              () => undefined,
+              (ended) => {
+                const dx = (ended.clientX - x) / zoom
+                if (dx > least) {
+                  onLineEnd('pull', end, end)
+                  return
+                }
+                let room = -dx
+                let moved = 0
+                for (const measure of layout.measures.toReversed()) {
+                  if (room < measure.width / 2 || moved >= line.bars.length - 1) break
+                  room -= measure.width
+                  moved += 1
+                }
+                const first = line.bars[line.bars.length - moved]
+                if (moved > 0 && first) onLineEnd('push', first.start, end)
+              },
+            )
+          }}
+        >
+          <span
+            aria-hidden
+            className="h-8 w-1 rounded-pill opacity-0 transition-opacity group-hover:opacity-100 bg-ring"
+          />
+        </span>
+      ) : null}
+      {onSpace
+        ? gaps.map((top) => (
+            <div
+              key={top}
+              aria-hidden
+              data-slot="staff-gap"
+              data-grip
+              title={t('sheet.staffGap')}
+              className="absolute z-30 cursor-row-resize"
+              style={{ left: 0, width: layout.width, top, height: GAP_GRIP }}
+              {...gapGrip}
+            />
+          ))
+        : null}
+      <PrintedSigns
+        layout={layout}
+        bars={line.bars.map((placed) => placed.index)}
+        numbers={line.numbers}
+        pickup={line.pickup}
+        keyless={keySignature(music.bars[0]?.key ?? music.key) === 0}
+        edit={edit}
+        onClefMove={onClefMove}
+      />
+      <StaffNames layout={layout} edit={edit} />
+      {(layout.barMarks ?? []).map((sign) => {
+        const placeable = PLACEABLE.has(sign.kind)
+        const bar = line.bars[sign.measure]?.index ?? 0
+        const name = t('printed.markAt', {
+          mark: t(`printed.barMark.${sign.kind}`),
+          bar: line.numbers[bar] ?? printedBarNumber([], bar, line.pickup),
+        })
+        return (
+          <Fragment key={`${sign.measure} ${sign.kind}`}>
+            {edit(
+              { kind: sign.kind === 'rehearsal' ? 'text' : 'repeats', bar },
+              <ScoreTarget
+                name={name}
+                box={around(sign, BAR_MARK_REACH)}
+                data-slot="bar-mark-target"
+                drags={placeable && grabMark !== undefined}
+                onPointerDown={
+                  placeable && grabMark
+                    ? (event) => grabMark(barMarkKey(sign.kind, bar), event)
+                    : undefined
+                }
+              />,
+            )}
+            {sign.kind === 'ending' && onEndingStretch ? (
+              <span
+                role="presentation"
+                title={t('printed.endingEnd')}
+                aria-label={t('printed.endingEnd')}
+                data-slot="ending-end"
+                onPointerDown={stretchEnding({ from: bar, x: sign.right })}
+                onClick={(event) => event.stopPropagation()}
+                className="absolute z-40 cursor-ew-resize touch-none"
+                style={{
+                  left: sign.right - least / 2,
+                  top: sign.top - BAR_MARK_REACH,
+                  width: least,
+                  height: sign.bottom - sign.top + 2 * BAR_MARK_REACH,
+                }}
+              />
+            ) : null}
+          </Fragment>
+        )
+      })}
+      {line.bars.flatMap((placed, index) => {
+        const measure = layout.measures[index]
+        if (!measure) return []
+        const right = placed.bar.barline
+        const ends: { readonly kind: PrintedBarline; readonly x: number }[] = [
+          ...(placed.bar.repeatStart ? [{ kind: 'repeatStart' as const, x: measure.x }] : []),
+          ...(right
+            ? [
+                {
+                  kind: right === 'repeat' ? ('repeatEnd' as const) : right,
+                  x: measure.x + measure.width,
+                },
+              ]
+            : []),
+        ]
+        return ends.map((end) => {
+          const name = t('printed.markAt', {
+            mark: t(`barline.${end.kind}`),
+            bar: line.numbers[placed.index] ?? printedBarNumber([], placed.index, line.pickup),
+          })
+          return (
+            <Fragment key={`${placed.index} ${end.kind}`}>
+              {edit(
+                { kind: 'repeats', bar: placed.index },
+                <ScoreTarget
+                  name={name}
+                  box={{
+                    left: end.x - BARLINE_REACH,
+                    top: layout.staffTop,
+                    width: 2 * BARLINE_REACH,
+                    height: layout.staffBottom - layout.staffTop,
+                  }}
+                  data-slot="barline-target"
+                />,
+              )}
+            </Fragment>
+          )
+        })
+      })}
+      {(layout.tuplets ?? []).map((group) => {
+        const name = t('printed.markAt', {
+          mark: t(`tuplets.${TUPLET_WORDS[group.num]}`),
+          bar: barAtTick(line.start + group.from),
+        })
+        const layer = staffLayer(group.staff)
+        return (
+          <ScoreTarget
+            key={`${group.staff} ${group.from}`}
+            name={name}
+            box={around(group, BAR_MARK_REACH)}
+            data-slot="tuplet-target"
+            drags={onTupletSide !== undefined}
+            onPointerDown={(event) => {
+              event.stopPropagation()
+              if (event.button !== 0 || !onTupletSide) return
+              const heads = (layout.heads ?? []).filter(
+                (head) =>
+                  head.staff === group.staff && head.tick >= group.from && head.tick <= group.last,
+              )
+              if (heads.length === 0) return
+              const above = group.bottom <= Math.min(...heads.map((head) => head.top))
+              const lowest = Math.max(...heads.map((head) => head.bottom))
+              const highest = Math.min(...heads.map((head) => head.top))
+              const box = event.currentTarget.getBoundingClientRect()
+              const zoom = zoomOf(event.currentTarget, box)
+              const y = event.clientY
+              const middle = (group.top + group.bottom) / 2
+              followDrag(
+                () => undefined,
+                (ended) => {
+                  const end = middle + (ended.clientY - y) / zoom
+                  if (above ? end > lowest : end < highest)
+                    onTupletSide(layer, line.start + group.from, above ? 'below' : 'above')
+                },
+              )
+            }}
+            onClick={(event) => {
+              event.stopPropagation()
+              onPlace(line.start + group.from, layer, false)
+              onPlace(line.start + group.last, layer, true)
+            }}
+          />
+        )
+      })}
+      {onChordMove && chordNames ? (
+        <ChordBoxes
+          items={chordItems}
+          chosen={chordChosen}
+          places={placesOf('chords').filter(inLine)}
+          xOf={xOfTick}
+          half={spaceOf(layout) / 2}
+          rowLift={(lineShifts[CHORD_ROW]?.y ?? 0) * (spaceOf(layout) / 2)}
+          middle={middle}
+          shiftOf={(from) => lineShifts[chordKey(from)]}
+          placeName={placeAt}
+          takes={(from, to) => canChordPlace?.(from, to) ?? false}
+          onPick={(item) => onPlace(item.from, 'chords', false)}
+          onEdit={(item) => onField?.({ kind: 'chord' }, item.from, 'chords')}
+          onShift={(key, x, y, joins) => onLabelShift?.(key, x, y, joins) ?? false}
+          onPlace={(from, to, x, y, joins) => onChordPlace?.(from, to, x, y, joins) ?? false}
+        />
+      ) : null}
+      {onField ? (
+        <AlongTargets
+          slot="syllable-target"
+          items={syllableItems}
+          places={sungPlaces}
+          xOf={xOfTick}
+          onMove={(item, to, joins) => onSyllableMove?.(item.verse, item.from, to, joins) ?? false}
+          onLift={
+            onLabelShift
+              ? (item, by, joins) => liftLine(`verse${item.verse}`, by, joins)
+              : undefined
+          }
+          onTap={(item) =>
+            onField({ kind: 'lyrics', verse: item.verse }, item.from, staffLayer(item.staff))
+          }
+        />
+      ) : null}
+      {onLabelShift ? (
+        <AlongTargets
+          slot="rest-target"
+          items={restItems}
+          places={[]}
+          xOf={xOfTick}
+          onMove={() => false}
+          onLift={(item, by, joins) => liftLine(item.key, by, joins)}
+          onTap={(item) => onPlace(item.from, staffLayer(item.staff), false)}
+        />
+      ) : null}
+      {comments?.list
+        .filter((comment) => inLine(comment.at))
+        .map((comment) => {
+          const lines = staffOfLayer(layout.staves, staffLayer(comment.staff))
+          if (!lines) return null
+          const size = spaceOf(layout) * 2.5
+          const mark = {
+            left: xOfTick(comment.at) - size / 2,
+            top: lines.top - size * 1.6,
+            width: size,
+            height: size,
+          }
+          const chosen = comments.chosen === comment.id
+          return (
+            <Fragment key={comment.id}>
+              <span
+                aria-hidden
+                data-chosen={chosen || undefined}
+                className="pointer-events-none absolute z-20 grid place-items-center rounded-thumb bg-link/15 text-link data-chosen:bg-link data-chosen:text-background"
+                style={mark}
+              >
+                <MessageSquare className="size-[70%]" />
+              </span>
+              <ScoreTarget
+                name={t('comments.marker', { text: comment.text })}
+                box={reaching(mark, least)}
+                ring={mark}
+                onClick={() => comments.onChoose(comment.id)}
+              />
+            </Fragment>
+          )
+        })}
+      {marks ? (
+        <MarkTargets
+          layout={layout}
+          line={line}
+          marks={marks}
+          edit={edit}
+          onField={onField}
+          onWedge={onWedge}
+          placeName={placeAt}
+        />
+      ) : null}
+      {onBeam && onStem ? (
+        <StemTips
+          layout={layout}
+          line={line}
+          onBeam={onBeam}
+          onStem={onStem}
+          onStemLength={onStemLength}
+          onBeamEnd={onBeamEnd}
+          chosen={
+            caret !== null && caretStaff && caretOnNote && !marks?.chosen.length
+              ? { tick: caret, staff: caretStaff.staff }
+              : null
+          }
+        />
+      ) : null}
+      {onAccidOff && caret !== null && caretStaff && caretOnNote && !marks?.chosen.length ? (
+        <AccidGrips
+          layout={layout}
+          line={line}
+          caret={caret}
+          staff={caretStaff.staff}
+          onAccidOff={onAccidOff}
+        />
+      ) : null}
+      {onArc && caret !== null && caretStaff && caretOnNote && !marks?.chosen.length ? (
+        <ArcGrip layout={layout} line={line} caret={caret} staff={caretStaff.staff} onArc={onArc} />
+      ) : null}
+      {layout.measures.map((measure, index) => {
+        const placed = line.bars[index]
+        const written = placed?.index ?? 0
+        const chosenBy = placed ? choice(placed.start, { x: measure.x, y: -row }) : {}
+        const chords = (placed?.bar.chords ?? []).map((chord) => printedChord(chord.chord))
+        return (
+          <button
+            key={index}
+            type="button"
+            tabIndex={-1}
+            aria-label={barName(
+              line.pickup && written === 0 ? null : (line.numbers[written] ?? null),
+              chords.join(' '),
+            )}
+            ref={(element) => {
+              noteDropTarget((x, y, target) => {
+                const box = target.getBoundingClientRect()
+                const zoom = zoomOf(target, box)
+                const at = { x: measure.x + (x - box.left) / zoom, y: (y - box.top) / zoom - row }
+                const picked =
+                  pickAt(layout, at.x, at.y) ?? nearestInBar(layout, measure, at.x, at.y)
+                if (!picked) return false
+                onPlace(
+                  line.start + picked.tick,
+                  staffLayer(picked.staff),
+                  false,
+                  undefined,
+                  picked.grace,
+                )
+                return true
+              })(element)
+              return lassoTarget((lassoed, target) => {
+                const box = target.getBoundingClientRect()
+                const zoom = zoomOf(target, box)
+                const left = measure.x + (lassoed.left - box.left) / zoom
+                const right = measure.x + (lassoed.right - box.left) / zoom
+                const top = (lassoed.top - box.top) / zoom - row
+                const bottom = (lassoed.bottom - box.top) / zoom - row
+                const end = measure.startTick + measure.ticks
+                return [...(layout.heads ?? []), ...(layout.rests ?? [])]
+                  .filter(
+                    (each) =>
+                      each.tick >= measure.startTick &&
+                      each.tick < end &&
+                      each.right >= left &&
+                      each.left <= right &&
+                      each.bottom >= top &&
+                      each.top <= bottom,
+                  )
+                  .map((each) => ({ tick: line.start + each.tick, layer: staffLayer(each.staff) }))
+              })(element)
+            }}
+            onDoubleClick={write(index)}
+            onMouseMove={hover(index)}
+            onMouseLeave={hide}
+            {...chosenBy}
+            className="absolute bottom-0 z-20 cursor-text outline-none"
+            style={{ left: measure.x, width: measure.width, top: -row }}
+          />
+        )
+      })}
+    </>
+  )
+}

@@ -13,6 +13,11 @@
 [data-slot='score'] g.mNum {
   display: none;
 }
+[data-slot='score'][data-numbered] g.mNum {
+  display: inline;
+  color: var(--muted-foreground);
+  fill: currentColor;
+}
 [data-slot='score'] g.rest.hidden {
   visibility: hidden;
 }
@@ -67,8 +72,11 @@
 [data-slot='score'] g.label tspan[font-style='italic'] {
   fill: var(--muted-foreground);
 }
-[data-slot='score'] :is(g.harm, g.dir, g.tempo) text {
-  font-family: var(--font-display);
+[data-slot='score'] g.harm text {
+  font-family: var(--chords-font, var(--font-display));
+}
+[data-slot='score'] :is(g.dir, g.tempo) text {
+  font-family: var(--tempo-font, var(--font-display));
 }
 [data-slot='score'] g.note.role-root .notehead use,
 [data-slot='score'] g.note.role-3rd .notehead use,
@@ -79,6 +87,28 @@
 [data-slot='score'] g.note.role-13th .notehead use {
   stroke: currentColor;
   stroke-width: 40px;
+}
+[data-translated~='1'] g.verse-1 text {
+  font-style: italic;
+}
+[data-translated~='2'] g.verse-2 text {
+  font-style: italic;
+}
+[data-translated~='3'] g.verse-3 text {
+  font-style: italic;
+}
+[data-translated~='4'] g.verse-4 text {
+  font-style: italic;
+}
+[data-translated~='5'] g.verse-5 text {
+  font-style: italic;
+}
+[data-translated~='6'] g.verse-6 text {
+  font-style: italic;
+}
+:root[data-voice-colours] [data-slot='score'] g.layer.voice-2 {
+  color: #c0602b;
+  fill: #c0602b;
 }
 [data-slot='score'] g.measure[data-chosen] g.note .notehead use {
   stroke: var(--color-link);
@@ -110,6 +140,7 @@
 }
 [data-slot='score'] g.verse text {
   fill: currentColor;
+  font-family: var(--words-font, var(--font-display));
 }
 [data-slot='score'] g.note-chosen g.verse {
   color: var(--foreground);
@@ -121,4 +152,133 @@
   fill: currentColor;
   font-family: var(--font-sans);
   font-weight: 700;
+}
+[data-slot='score-page'] g.pgHead text {
+  font-family: var(--title-font);
+}
+[data-slot='score-page'] g.verse text {
+  font-family: var(--words-font);
+}
+[data-slot='score-page'] g.pgHead tspan.rend:is([text-anchor='start'], [text-anchor='end']) {
+  font-family: var(--credits-font);
+}
+[data-slot='score'] g.note.past-comfortable :is(.notehead use, .stem path, .accid use) {
+  fill: var(--range-past-comfortable);
+  stroke: var(--range-past-comfortable);
+}
+[data-slot='score'] g.note.past-professional :is(.notehead use, .stem path, .accid use) {
+  fill: var(--destructive);
+  stroke: var(--destructive);
+}
+[data-slot='score'] {
+  --range-past-comfortable: color-mix(in oklab, var(--destructive) 55%, var(--foreground));
+}
+[data-slot='score'] .hidden-mark {
+  opacity: 0.35;
+}
+[data-slot='score'] .mark-not-printed {
+  visibility: hidden;
+}
+
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc]:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  stroke: var(--foreground);
+  stroke-width: 30px;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='0']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #e3242b;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='1']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #f0502c;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='2']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #f58a1f;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='3']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #ffb21e;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='4']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #fce400;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='5']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #8dc63f;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='6']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #62bc47;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='7']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #00a651;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='8']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #2b8fae;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='9']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #6a3e98;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='10']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #a66be0;
+}
+:root[data-note-colours]
+  [data-slot='score']
+  g.note[data-pc='11']:not(.note-chosen, .note-sounding)
+  .notehead
+  :is(use, circle, .note-shape) {
+  fill: #e2479a;
+}
+
+[data-slot='score'] .note-shape {
+  display: none;
+}
+:root[data-shape-notes] [data-slot='score'] g.notehead:not(:has(.note-name)) .note-shape {
+  display: inline;
+}
+:root[data-shape-notes] [data-slot='score'] g.notehead:has(.note-shape):not(:has(.note-name)) use {
+  visibility: hidden;
 }

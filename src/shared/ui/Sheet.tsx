@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { LayerFloor } from '@/shared/lib/safe-area'
 import { InfoTip } from './InfoTip'
+import { justPressed, type Anchor } from './pressed-anchor'
 import { Button } from './primitives/button'
 import {
   Drawer,
@@ -42,7 +43,7 @@ const LAPTOP_CARD = [
   'data-[swipe-axis=x]:data-[swipe-direction=right]:shadow-[0_0_0_1px_var(--color-hairline),var(--elevation-2)]',
   'data-[swipe-axis=x]:data-[swipe-direction=right]:[--bleed:0px]',
   'data-[swipe-axis=x]:data-[swipe-direction=right]:[--closed-transform:translate3d(0,-0.5rem,0)]',
-  'data-[swipe-axis=x]:data-[swipe-direction=right]:duration-200',
+  'data-[swipe-axis=x]:data-[swipe-direction=right]:duration-quick',
   'data-[swipe-axis=x]:data-[swipe-direction=right]:data-starting-style:opacity-0',
   'data-[swipe-axis=x]:data-[swipe-direction=right]:data-ending-style:opacity-0',
   'data-[swipe-axis=x]:data-[swipe-direction=right]:[&>[data-slot=drawer-swipe-handle]]:hidden',
@@ -73,14 +74,12 @@ const RISING_CARD = [
   'data-[swipe-axis=x]:data-[swipe-direction=right]:[--closed-transform:translate3d(0,0.5rem,0)]',
 ].join(' ')
 
-export interface SheetAt {
+interface SheetAt {
   readonly side?: 'top' | 'bottom' | 'left' | 'right'
   readonly align?: 'start' | 'center' | 'end'
   readonly width?: string
   readonly tall?: number
 }
-
-type Anchor = Element | { getBoundingClientRect(): DOMRect; readonly contextElement: Element }
 
 interface Popped extends SheetAt {
   readonly anchor: Anchor | null
@@ -110,57 +109,6 @@ function sideBy(anchor: Anchor | null, tall = 160): 'top' | 'bottom' {
   const { top, bottom } = anchor.getBoundingClientRect()
   const under = window.innerHeight - bottom
   return bottom + 4 + tall > window.innerHeight - 24 && top > under ? 'top' : 'bottom'
-}
-
-const PRESSABLE = 'button, a[href], [role=button], [role=menuitem], [role=option], [role=row]'
-
-let pressed: Element | null = null
-let pressedAt = 0
-let opener: Element | null = null
-let behind: Element | null = null
-const justPressed = (): Anchor | null => {
-  if (performance.now() - pressedAt >= 1000 || pressed === null) return null
-  const control = pressed
-  const back = behind
-  if (back === null) return control
-  return {
-    contextElement: control,
-    getBoundingClientRect: () => {
-      const gone =
-        !control.isConnected || control.closest('[data-ending-style], [data-closed]') !== null
-      return (gone ? back : control).getBoundingClientRect()
-    },
-  }
-}
-export function standAt(control: Element) {
-  pressed = control
-  opener = control
-  behind = null
-  pressedAt = performance.now()
-}
-function notePress(target: EventTarget | null) {
-  if (!(target instanceof Element)) return
-  const control = target.closest(PRESSABLE)
-  if (control === null) return
-  const menu = control.closest('[role=menu], [role=listbox]')
-  pressed =
-    (menu === null
-      ? null
-      : document.querySelector('[aria-haspopup][aria-expanded=true], [data-popup-open]')) ?? control
-  const inDialog = control.closest('[role=dialog], [role=alertdialog]') !== null
-  behind = inDialog ? opener : null
-  if (!inDialog) opener = pressed
-  pressedAt = performance.now()
-}
-if (typeof document !== 'undefined') {
-  document.addEventListener('pointerdown', (event) => notePress(event.target), true)
-  document.addEventListener(
-    'keydown',
-    (event) => {
-      if (event.key === 'Enter' || event.key === ' ') notePress(document.activeElement)
-    },
-    true,
-  )
 }
 
 export const SHEET_HEAD = 'grid grid-cols-[minmax(3.5rem,1fr)_auto_minmax(3.5rem,1fr)] gap-2'
@@ -267,7 +215,7 @@ export function SheetContent({
   rising?: boolean
   aside?: 'start' | 'end'
   initialFocus?: () => HTMLElement | true
-  dismiss?: 'done' | 'cancel' | 'close'
+  dismiss?: 'done' | 'cancel' | 'close' | 'none'
 }) {
   const { t } = useTranslation('common')
   const hung = use(HungContext)
@@ -373,20 +321,23 @@ export function SheetContent({
           render={
             <Button
               variant="ghost"
-              className={cn(SHEET_DISMISS, 'group-data-[swipe-axis=x]/drawer-popup:sr-only')}
+              className={cn(
+                SHEET_DISMISS,
+                dismiss === 'none' ? 'sr-only' : 'group-data-[swipe-axis=x]/drawer-popup:sr-only',
+              )}
             />
           }
         >
           {dismiss === 'cancel'
             ? t('confirm.cancel')
-            : dismiss === 'close'
+            : dismiss === 'close' || dismiss === 'none'
               ? t('close')
               : t('done')}
         </DrawerClose>
       </DrawerHeader>
       <div
         className={cn(
-          'flex min-h-0 flex-1 flex-col gap-4 scroll-pt-9 group-data-[swipe-axis=x]/drawer-popup:gap-3 overflow-y-auto px-4 pt-1 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-10 *:shrink-0',
+          'flex min-h-0 flex-1 flex-col gap-4 scroll-pt-9 group-data-[swipe-axis=x]/drawer-popup:gap-3 -mt-0.5 overflow-y-auto px-4 pt-1.5 pb-6 group-data-[swipe-axis=y]/drawer-popup:pb-10 *:shrink-0',
           foot !== undefined && 'group-data-[swipe-axis=y]/drawer-popup:pb-4',
         )}
       >

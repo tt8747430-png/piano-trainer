@@ -39,7 +39,7 @@ export function TakeRow({
           role="checkbox"
           aria-checked={chosen}
           onClick={onChoose}
-          className="flex min-h-16 w-full items-center gap-3 py-2 pr-1 pl-3 text-left transition-colors duration-200 ease-out hover:bg-muted focus-visible:-outline-offset-3"
+          className="flex min-h-16 w-full items-center gap-3 py-2 pr-1 pl-3 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
         >
           <span className="grid size-11 shrink-0 place-items-center">
             <CheckMark checked={chosen} />
@@ -78,7 +78,7 @@ export function TakeRow({
                 id={name}
                 aria-current={current}
                 onClick={onPick}
-                className="flex min-h-6 w-full items-center truncate text-left"
+                className="flex min-h-11 w-full items-center truncate text-left lg:min-h-10"
               >
                 {title}
               </button>
@@ -87,7 +87,7 @@ export function TakeRow({
                 id={name}
                 to="/edit/$pieceId/takes/$takeId"
                 params={{ pieceId: take.pieceId, takeId: take.id }}
-                className="flex min-h-6 items-center truncate"
+                className="flex min-h-11 items-center truncate lg:min-h-10"
               >
                 {title}
               </Link>

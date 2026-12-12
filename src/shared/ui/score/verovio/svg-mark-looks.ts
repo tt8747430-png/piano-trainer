@@ -1,0 +1,31 @@
+const LOOKS: readonly (readonly [string, string])[] = [
+  ['g.size-75', 'transform-box: fill-box; transform-origin: center; scale: 0.75'],
+  ['g.size-125', 'transform-box: fill-box; transform-origin: center; scale: 1.25'],
+  ['g.size-150', 'transform-box: fill-box; transform-origin: center; scale: 1.5'],
+  ['g.size-200', 'transform-box: fill-box; transform-origin: center; scale: 2'],
+  ['g.note.ink-red', 'color: #d92b2b; fill: #d92b2b'],
+  ['g.note.ink-blue', 'color: #2563c9; fill: #2563c9'],
+  ['g.note.ink-green', 'color: #2f8a3e; fill: #2f8a3e'],
+  ['g.note.ink-orange', 'color: #d9731a; fill: #d9731a'],
+  [
+    'g.dir.erase text',
+    'paint-order: stroke; stroke: var(--card, #fff); stroke-width: 60px; stroke-linejoin: round',
+  ],
+]
+
+const decorationOf = (dir: Element): string =>
+  ['underline', 'strike']
+    .filter((line) => dir.classList.contains(line))
+    .map((line) => (line === 'strike' ? 'line-through' : line))
+    .join(' ')
+
+const added = (element: Element, look: string) =>
+  element.setAttribute('style', [element.getAttribute('style'), look].filter(Boolean).join('; '))
+
+export function giveMarkLooks(svg: SVGSVGElement) {
+  for (const [selector, look] of LOOKS)
+    for (const element of svg.querySelectorAll(selector)) added(element, look)
+  for (const dir of svg.querySelectorAll('g.dir.underline, g.dir.strike'))
+    for (const text of dir.querySelectorAll('text'))
+      added(text, `text-decoration: ${decorationOf(dir)}`)
+}

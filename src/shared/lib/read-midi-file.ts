@@ -142,6 +142,10 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
       const [channel = 0, key = 0] = id.split(' ').map(Number)
       release(channel, key)
     }
+    for (const [channel, from] of down)
+      if (tick > from)
+        pedals.set(channel, [...(pedals.get(channel) ?? []), { down: from, up: tick }])
+    down.clear()
     if (track === 0 && name) title = name
     for (const [channel, played] of notes)
       parts.push({

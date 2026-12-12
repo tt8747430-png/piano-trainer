@@ -1,9 +1,9 @@
 import { useMemo } from 'react'
 import { useStaffNames } from '@/entities/piece'
-import { useHeadings } from '@/widgets/score-sheet'
-import { SongPrint } from '@/widgets/song-print'
+import { useHeadings, SongPrint } from '@/widgets/score-view'
 import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
+import { ScoreLayoutShown } from './ScoreLayoutShown'
 
 export function EditorPrint({ onDone }: { onDone: () => void }) {
   const { meta, view } = useScoreEditorContext()
@@ -12,21 +12,27 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
   const staffNames = useStaffNames(draft.staves)
   const headings = useHeadings(draft)
   return (
-    <SongPrint
-      view="sheet"
-      title={meta.title}
-      performance={performance}
-      headings={headings}
-      tempo={draft.tempo}
-      sheet={{
-        view: { chordNames: view.chordNames, lyrics: view.lyrics, hidden: view.hidden },
-        piano: !draft.leadSheet,
-        staffNames,
-        fingers: view.fingers,
-        names: false,
-        positions: false,
-      }}
-      onDone={onDone}
-    />
+    <ScoreLayoutShown layout={draft.layout}>
+      <SongPrint
+        view="sheet"
+        title={meta.title}
+        performance={performance}
+        headings={headings}
+        tempo={draft.tempo}
+        sheet={{
+          view: {
+            chordNames: view.chordNames,
+            lyrics: view.lyrics,
+            hidden: view.hidden,
+          },
+          piano: !draft.leadSheet,
+          staffNames,
+          fingers: view.fingers,
+          names: false,
+          positions: false,
+        }}
+        onDone={onDone}
+      />
+    </ScoreLayoutShown>
   )
 }

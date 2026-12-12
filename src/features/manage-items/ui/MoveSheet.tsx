@@ -1,0 +1,330 @@
+import { Check, ChevronDown, FolderPlus, House } from 'lucide-react'
+import { useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  childFolders,
+  FolderTile,
+  placeIn,
+  subtreeIds,
+  useFolderName,
+  useLibraryLayout,
+  usePermissions,
+  type FolderId,
+  type LibraryLayout,
+  type ShelvedFolder,
+} from '@/entities/library'
+import { cn, hasFinePointer } from '@/shared/lib'
+import { say, Sheet, SheetContent } from '@/shared/ui'
+import { Input } from '@/shared/ui/primitives/input'
+import type { Moving } from '../move-to'
+import { FolderSheet } from './FolderSheet'
+import { useLibraryActs } from './use-library-acts'
+
+type Place = FolderId | null
+
+const FILTER_FROM = 8
+
+const stepRows = (event: KeyboardEvent<HTMLElement>) => {
+  if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
+  const rows = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button[data-row]')]
+  if (!rows.length) return
+  event.preventDefault()
+  const at = rows.findIndex((row) => row === document.activeElement)
+  const next = event.key === 'ArrowDown' ? at + 1 : at < 0 ? rows.length - 1 : at - 1
+  rows[Math.min(Math.max(next, 0), rows.length - 1)]?.focus()
+}
+
+const ROW =
+  'flex min-h-14 min-w-0 flex-1 items-center gap-3 rounded-control px-2 py-1.5 text-left text-lg leading-snug font-semibold transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3'
+
+export function MoveSheet({
+  moving,
+  what,
+  onOpenChange,
+}: {
+  moving: Moving | null
+  what: string
+  onOpenChange: (open: boolean) => void
+}) {
+  const { t } = useTranslation('songs')
+  const [making, setMaking] = useState<Moving | null>(null)
+  const acts = useLibraryActs()
+  return (
+    <>
+      <Sheet at={{}} open={moving !== null} onOpenChange={onOpenChange}>
+        {moving ? (
+          <SheetContent title={t('move.title')} description={what}>
+            <MovePicker
+              moving={moving}
+              onPick={(to) => {
+                onOpenChange(false)
+                acts.move(moving, to)
+              }}
+              onNewFolder={() => {
+                onOpenChange(false)
+                setMaking(moving)
+              }}
+            />
+          </SheetContent>
+        ) : null}
+      </Sheet>
+      <NewFolderFor making={making} onDone={() => setMaking(null)} />
+    </>
+  )
+}
+
+export function MovePlaces({
+  moving,
+  onDone,
+  onNew,
+}: {
+  moving: Moving
+  onDone: () => void
+  onNew: () => void
+}) {
+  const acts = useLibraryActs()
+  return (
+    <MovePicker
+      moving={moving}
+      onPick={(to) => {
+        onDone()
+        acts.move(moving, to)
+      }}
+      onNewFolder={onNew}
+    />
+  )
+}
+
+function NewFolderFor({ making, onDone }: { making: Moving | null; onDone: () => void }) {
+  const acts = useLibraryActs()
+  return (
+    <>
+      <FolderSheet
+        target={making ? { kind: 'new', parent: null } : null}
+        onOpenChange={(open) => {
+          if (!open) onDone()
+        }}
+        onMade={(id) => {
+          if (making) acts.move(making, id)
+        }}
+      />
+    </>
+  )
+}
+
+function hereOf(layout: LibraryLayout, { songs, folders }: Moving): Place | undefined {
+  const places = new Set<Place | undefined>([
+    ...songs.map((id) => {
+      const place = placeIn(layout, id)
+      return place && place !== 'archived' ? place.folder : undefined
+    }),
+    ...folders.map((id) => layout.folders.find((folder) => folder.id === id)?.parent),
+  ])
+  const [here] = places
+  return places.size === 1 ? here : undefined
+}
+
+function MovePicker({
+  moving,
+  onPick,
+  onNewFolder,
+}: {
+  moving: Moving
+  onPick: (to: Place) => void
+  onNewFolder: () => void
+}) {
+  const { t } = useTranslation('songs')
+  const layout = useLibraryLayout()
+  const nameOf = useFolderName()
+  const permits = usePermissions()
+  const here = hereOf(layout, moving)
+  const barred = new Set(moving.folders.flatMap((id) => subtreeIds(layout.folders, id)))
+  const barredWhy = (folder: ShelvedFolder) =>
+    barred.has(folder.id)
+      ? t('move.intoItself')
+      : here !== folder.id && !permits('moveIn', { builtIn: folder.builtIn })
+        ? t('move.appsFolder')
+        : null
+  const [shut, setShut] = useState<ReadonlySet<FolderId>>(new Set())
+  const [query, setQuery] = useState('')
+  const [focusFirst] = useState(hasFinePointer)
+  const filtering = layout.folders.length >= FILTER_FROM
+  const wanted = query.trim().toLocaleLowerCase()
+  const found = wanted
+    ? layout.folders.filter((folder) => nameOf(folder).toLocaleLowerCase().includes(wanted))
+    : []
+  const toggle = (id: FolderId) =>
+    setShut((was) => {
+      const next = new Set(was)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+
+  const folderRows = (parent: Place, depth: number): ReactNode[] =>
+    childFolders(layout.folders, parent).map((folder) => {
+      const inside = barred.has(folder.id) ? [] : childFolders(layout.folders, folder.id)
+      const open = !shut.has(folder.id)
+      return (
+        <li key={folder.id}>
+          <PlaceRow
+            depth={depth}
+            tile={<FolderTile look={folder} />}
+            name={nameOf(folder)}
+            here={here === folder.id}
+            barred={barredWhy(folder)}
+            onPick={() => onPick(folder.id)}
+            toggle={
+              inside.length > 0 ? { open, onToggle: () => toggle(folder.id), folder } : undefined
+            }
+          />
+          {inside.length > 0 && open ? <ul>{folderRows(folder.id, depth + 1)}</ul> : null}
+        </li>
+      )
+    })
+
+  const foundRows = found.map((folder) => (
+    <li key={folder.id}>
+      <PlaceRow
+        depth={0}
+        tile={<FolderTile look={folder} />}
+        name={nameOf(folder)}
+        here={here === folder.id}
+        barred={barredWhy(folder)}
+        onPick={() => onPick(folder.id)}
+      />
+    </li>
+  ))
+  const pickFirst = () => {
+    const first = found.find((folder) => here !== folder.id && barredWhy(folder) === null)
+    if (first) onPick(first.id)
+  }
+
+  return (
+    <div className="flex flex-col gap-3" onKeyDown={stepRows}>
+      {filtering ? (
+        <Input
+          type="search"
+          aria-label={t('move.find')}
+          placeholder={t('move.find')}
+          autoFocus={focusFirst}
+          enterKeyHint="go"
+          value={query}
+          onChange={(event) => setQuery(event.target.value)}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') pickFirst()
+          }}
+          className="h-11 text-base"
+        />
+      ) : null}
+      <ul className="flex flex-col">
+        {wanted ? (
+          found.length ? (
+            foundRows
+          ) : (
+            <li className="px-2 py-3 text-muted-foreground">{t('move.noMatch', { query })}</li>
+          )
+        ) : (
+          <>
+            <li>
+              <PlaceRow
+                depth={0}
+                tile={
+                  <span
+                    aria-hidden
+                    className="grid size-12 shrink-0 place-items-center rounded-control bg-muted text-foreground [&_svg]:size-5"
+                  >
+                    <House />
+                  </span>
+                }
+                name={t('library.home')}
+                here={here === null}
+                barred={null}
+                onPick={() => onPick(null)}
+              />
+            </li>
+            {folderRows(null, 0)}
+          </>
+        )}
+        <li>
+          <div className="flex items-center">
+            <button type="button" data-row onClick={onNewFolder} className={cn(ROW, 'text-link')}>
+              <span
+                aria-hidden
+                className="grid size-12 shrink-0 place-items-center rounded-control border border-dashed border-border [&_svg]:size-5"
+              >
+                <FolderPlus />
+              </span>
+              <span className="min-w-0 flex-1 break-words">{t('move.newFolder')}</span>
+            </button>
+          </div>
+        </li>
+      </ul>
+    </div>
+  )
+}
+
+function PlaceRow({
+  depth,
+  tile,
+  name,
+  here,
+  barred,
+  onPick,
+  toggle,
+}: {
+  depth: number
+  tile: ReactNode
+  name: string
+  here: boolean
+  barred: string | null
+  onPick: () => void
+  toggle?: { open: boolean; onToggle: () => void; folder: ShelvedFolder }
+}) {
+  const { t } = useTranslation('songs')
+  const nameOf = useFolderName()
+  return (
+    <div className="flex items-center" style={{ paddingLeft: `${Math.min(depth, 4) * 1.25}rem` }}>
+      <button
+        type="button"
+        data-row
+        aria-disabled={here || barred !== null || undefined}
+        title={barred ?? undefined}
+        onClick={here ? undefined : barred ? () => say(barred) : onPick}
+        className={cn(
+          ROW,
+          here && 'cursor-default hover:bg-transparent',
+          barred && 'cursor-not-allowed opacity-50 hover:bg-transparent',
+        )}
+      >
+        {tile}
+        <span className="min-w-0 flex-1 break-words">{name}</span>{' '}
+        {here ? (
+          <span className="flex shrink-0 items-center gap-1 text-base font-medium text-muted-foreground">
+            <Check aria-hidden className="size-4" />
+            {t('move.here')}
+          </span>
+        ) : null}
+      </button>
+      {toggle ? (
+        <button
+          type="button"
+          aria-expanded={toggle.open}
+          aria-label={t(toggle.open ? 'move.collapse' : 'move.expand', {
+            name: nameOf(toggle.folder),
+          })}
+          onClick={toggle.onToggle}
+          className="grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground [&_svg]:size-5"
+        >
+          <ChevronDown
+            aria-hidden
+            className={cn(
+              'transition-transform duration-quick ease-out',
+              !toggle.open && '-rotate-90',
+            )}
+          />
+        </button>
+      ) : null}
+    </div>
+  )
+}

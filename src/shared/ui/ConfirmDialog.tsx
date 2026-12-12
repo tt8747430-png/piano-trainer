@@ -1,4 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
+import { useId, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   AlertDialog,
@@ -23,6 +23,8 @@ export function ConfirmDialog({
   destructive = true,
   cancel,
   typed,
+  finalFocus,
+  busy,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -33,6 +35,8 @@ export function ConfirmDialog({
   destructive?: boolean
   cancel?: string
   typed?: string
+  finalFocus?: ComponentProps<typeof AlertDialogContent>['finalFocus']
+  busy?: boolean
 }) {
   const { t } = useTranslation('common')
   const [written, setWritten] = useState('')
@@ -47,7 +51,7 @@ export function ConfirmDialog({
         onOpenChange(next)
       }}
     >
-      <AlertDialogContent>
+      <AlertDialogContent finalFocus={finalFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>{title}</AlertDialogTitle>
           <AlertDialogDescription render={<div />}>{body}</AlertDialogDescription>
@@ -69,11 +73,11 @@ export function ConfirmDialog({
           <AlertDialogCancel>{cancel ?? t('confirm.cancel')}</AlertDialogCancel>
           <AlertDialogAction
             variant={destructive ? 'destructive' : 'default'}
-            disabled={!ready}
+            disabled={!ready || busy === true}
             onClick={() => {
               setWritten('')
               onConfirm()
-              onOpenChange(false)
+              if (busy === undefined) onOpenChange(false)
             }}
           >
             {action}

@@ -68,7 +68,7 @@ silm = (f'{LPAD(TOP("", "{{title}}", "", "Close", CLOSEB("SettingsLaptop.dc.html
         f'{OFFBANNER}{SIBODY.replace("Settings.dc.html", "SettingsLaptop.dc.html").replace("Legal.dc.html", "LegalLaptop.dc.html")}</div></main>')
 detail('SignIn', 'Sign in', SI_JS, SHOWSTATES() + siph, SHOWSTATES() + silm, '', '', '', 'Profile')
 
-_L = open('/home/user/piano-trainer/src/shared/i18n/locales/en/legal.ts').read()
+_L = open(REPO + '/src/shared/i18n/locales/en/legal.ts').read()
 import re as _re
 def _secs(block):
     return [(h, t) for h, t in _re.findall(r"heading: '([^']*)',\s*text:\s*'([^']*)'", block)]

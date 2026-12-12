@@ -1,15 +1,20 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectPaletteFolded, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import {
+  selectPaletteFolded,
+  selectScoreView,
+  useSettings,
+  useSettingsStoreApi,
+} from '@/entities/settings'
 import { useRepertoire, type Piece } from '@/entities/piece'
-import { setPaletteFolded } from '@/features/set-preference'
+import { setPaletteFolded } from '@/features/preferences'
 import {
   cn,
-  LANDSCAPE_PHONE,
   LAPTOP,
+  ROOMY,
+  useEdgeScroll,
   useElementSize,
-  useHiddenWhileReading,
   useKeyboardHeight,
   useKeyboardTop,
   useMediaQuery,
@@ -18,13 +23,18 @@ import {
 import {
   CanvasZoomHost,
   ResizeGrip,
+  Sheet,
+  SheetContent,
   SheetPill,
   SheetToolsContext,
+  FollowPlayheadContext,
+  CanvasHand,
   type CanvasZoom,
 } from '@/shared/ui'
-import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/practice-player'
-import { SheetLayoutTools } from '@/widgets/score-view-menu'
+import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
+import { SheetLayoutTools } from '@/widgets/player-setup'
 import { ScoreEditorContext, useScoreEditorContext } from '../model/editor-context'
+import { useStavesFollowDraft } from '../model/use-editor-staves'
 import { useFingerTaps } from '@/shared/lib/finger-taps'
 import { useEditorMusicView } from '../model/use-editor-music-view'
 import type { EditorTarget } from '../model/editor-target'
@@ -32,23 +42,30 @@ import { useEditorShortcutList } from '../model/use-editor-shortcut-list'
 import { usePalettePanel } from '../model/use-palette-panel'
 import { useScoreEditor } from '../model/use-score-editor'
 import { useAnswerRecord } from '../model/use-record-take'
-import { SongExportSheet } from '@/features/song-files'
+import { SongExportSheet } from '@/features/files'
 import { CaretLine } from './CaretLine'
+import { CaretClock } from './CaretClock'
+import { PointerTools } from './PointerTools'
+import { CommentDialog } from './CommentKeys'
+import { useCommentShortcuts } from '../model/use-comments'
 import { CreditsForm } from './CreditsForm'
+import { GridMenu } from './GridMenu'
 import { EditorBand } from './EditorBand'
 import { EditorRail, PANEL_WIDTH } from './EditorRail'
 import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
 import { EditorPrint } from './EditorPrint'
-import { EditorToolbar } from './EditorToolbar'
+import { EditorToolbar, ZoomKeys } from './EditorToolbar'
 import type { EditorDraft } from '../model/editor-draft'
 import { EditActs } from './EditActs'
 import { EditorChordView } from './EditorChordView'
 import { GoToBar } from './GoToBar'
-import { SelectionActions } from './SelectionActions'
 import { EditorActions, EditorLead } from './EditorHeader'
 import { EditorKeyboard } from './EditorKeyboard'
-import { PaletteSheet } from './EditorPalette'
+import { NotationsZone, PaletteSheet } from './EditorPalette'
+import { NotesZone } from './NotesZone'
+import { LowerZoneTabs, PropertiesPanel } from './PropertiesPanel'
 import { EditorSheet } from './EditorSheet'
+import { LassoLayer } from './LassoLayer'
 import { FieldDocked } from './field-docked'
 import { OpenField } from './OpenField'
 import { RecordingBar } from './RecordingBar'
@@ -103,20 +120,33 @@ function EditorScreen({
 }) {
   const { t } = useTranslation(['player', 'editor'])
   const editor = useScoreEditorContext()
-  useEditorShortcutList()
+  useCommentShortcuts()
   useAnswerRecord()
-  const onSide = useMediaQuery(LANDSCAPE_PHONE)
+  useStavesFollowDraft()
   const laptop = useMediaQuery(LAPTOP)
-  const { panel: shownPanel }: Partial<EditSearch> = useSearch({ strict: false })
+  const roomy = useMediaQuery(ROOMY)
+  const { panel: shownPanel, lower }: Partial<EditSearch> = useSearch({ strict: false })
   const setSearch = useSetSearch<EditSearch>()
   const railPanel: RailPlace = shownPanel ?? 'notation'
   const rail = laptop && !done
-  const preview = rail && railPanel === 'layout'
   const [panelWidth, setPanelWidth] = useState(PANEL_WIDTH)
+  const [notationsOpen, setNotationsOpen] = useState(roomy || shownPanel === 'none')
+  const openNotations = (open: boolean) => {
+    setNotationsOpen(open)
+    if (open && !roomy) setSearch({ panel: 'none' })
+  }
   const [keysHeight, setKeysHeight] = useState(KEYS_HEIGHT)
   const [exporting, setExporting] = useState(false)
   const [printing, setPrinting] = useState(false)
   const [zoom, setZoom] = useState<CanvasZoom | null>(null)
+  const [hand, setHand] = useState(false)
+  useEditorShortcutList({
+    tool: editor.actions.runTool,
+    play: editor.actions.togglePlay,
+    replay: editor.actions.replay,
+    zoom,
+    hand: () => setHand((on) => !on),
+  })
   const panel = usePalettePanel()
   const idle = editor.takes.stage === 'idle'
   const settings = useSettingsStoreApi()
@@ -124,10 +154,10 @@ function EditorScreen({
   const fold = (next: boolean) => setPaletteFolded(settings, next)
   const sheet = useRef<HTMLDivElement>(null)
   const foot = useRef<HTMLDivElement>(null)
+  useEdgeScroll(sheet, editor.view.layout)
   useFingerTaps(sheet, (fingers) => {
     if (idle) editor.actions.dispatch({ type: fingers === 2 ? 'undo' : 'redo' })
   })
-  const { height } = useElementSize(sheet)
   const { height: floated } = useElementSize(foot)
   const [anchor, setAnchor] = useState<HTMLDivElement | null>(null)
   const [docked, setDocked] = useState<HTMLDivElement | null>(null)
@@ -151,9 +181,8 @@ function EditorScreen({
     const foot = view.bottom - below - GAP
     if (mark.bottom > foot) box.scrollTop += Math.min(mark.bottom - foot + GAP, mark.top - view.top)
   }, [below])
-  const floating = useHiddenWhileReading()
-  const footShown = floating.shown || !idle
   const viewed = useEditorMusicView()
+  const following = useSettings((state) => selectScoreView(state).followPlayhead)
   const chords = viewed.shown !== 'sheet'
   const music =
     viewed.shown !== 'sheet' ? (
@@ -164,23 +193,23 @@ function EditorScreen({
       <div
         ref={sheet}
         data-area="sheet"
-        className="-mx-gutter h-full min-h-0 overflow-clip"
-        {...floating.reading}
-        onClickCapture={floating.show}
+        className="relative -mx-gutter h-full min-h-0 overflow-clip"
       >
         <EditorSheet onAnchor={setAnchor} covered={{ bottom: below + GAP }} />
+        <LassoLayer />
       </div>
     ) : (
-      <div
-        ref={sheet}
-        data-area="sheet"
-        style={{ scrollPaddingBottom: below + GAP }}
-        className="h-full min-h-0 overflow-y-auto overscroll-contain"
-        {...floating.reading}
-        onClickCapture={floating.show}
-      >
-        <EditorSheet room={onSide ? height : undefined} onAnchor={setAnchor} />
-        <div aria-hidden style={{ height: below + GAP }} />
+      <div className="relative h-full min-h-0">
+        <div
+          ref={sheet}
+          data-area="sheet"
+          style={{ scrollPaddingBottom: below + GAP }}
+          className="h-full min-h-0 overflow-y-auto overscroll-contain"
+        >
+          <EditorSheet onAnchor={setAnchor} />
+          <div aria-hidden style={{ height: below + GAP }} />
+        </div>
+        <LassoLayer />
       </div>
     )
   return (
@@ -188,7 +217,7 @@ function EditorScreen({
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
         <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           {done ? (
-            <div className="z-20">
+            <div data-area="bar" className="z-20">
               <ScoreBar
                 lead={<EditorLead />}
                 middle={done}
@@ -201,7 +230,7 @@ function EditorScreen({
               )}
             </div>
           ) : (
-            <div className="z-20">
+            <div data-area="bar" className="z-20">
               <EditorBand
                 played={played}
                 own={own !== undefined}
@@ -210,29 +239,49 @@ function EditorScreen({
               />
               {!laptop ? (
                 <EditActs phone />
-              ) : preview ? null : chords ? (
+              ) : chords ? (
                 <div
                   role="toolbar"
                   aria-label={t('editor:editActs')}
-                  className="flex h-14 shrink-0 items-center justify-end gap-2 bg-muted px-6 shadow-[inset_0_-1px_0_var(--color-border)]"
+                  className="flex h-14 shrink-0 items-center justify-end gap-2 bg-muted px-6 line-b"
                 >
                   <EditActs />
                 </div>
               ) : (
                 <EditorToolbar
-                  zoom={zoom}
+                  zoom={rail ? null : zoom}
                   onExport={played ? () => setExporting(true) : undefined}
                   onPrint={() => setPrinting(true)}
+                  notes={!rail}
                 />
               )}
             </div>
           )}
-          <PlayerArea area="status">{idle ? <CaretLine /> : null}</PlayerArea>
+          <PlayerArea area="status">
+            {rail ? (
+              <div
+                role="toolbar"
+                aria-label={t('editor:statusBar')}
+                className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 line-t"
+              >
+                <div className="min-w-0 flex-1">{idle ? <CaretLine shown /> : null}</div>
+                {idle ? (
+                  <CaretClock performance={viewed.performance} pieceId={editor.meta.id} />
+                ) : null}
+                <PointerTools hand={hand} onHand={setHand} />
+                <GridMenu />
+                <SheetLayoutTools />
+                {zoom ? <ZoomKeys zoom={zoom} /> : null}
+              </div>
+            ) : idle ? (
+              <CaretLine />
+            ) : null}
+          </PlayerArea>
           <div
             data-area="work"
             className={
               rail
-                ? 'flex min-h-0 -mx-gutter'
+                ? 'relative flex min-h-0 -mx-gutter'
                 : panel && !chords
                   ? 'grid min-h-0 grid-cols-[20rem_minmax(0,1fr)] gap-x-3 landscape-phone:grid-cols-[17rem_minmax(0,1fr)] xl:grid-cols-[23.75rem_minmax(0,1fr)]'
                   : 'flex min-h-0 flex-col'
@@ -242,7 +291,11 @@ function EditorScreen({
               <EditorRail
                 piece={played}
                 panel={railPanel}
-                onPanel={(next) => setSearch({ panel: next === 'notation' ? undefined : next })}
+                onPanel={(next) => {
+                  if (next !== 'none' && !roomy) setNotationsOpen(false)
+                  setSearch({ panel: next === 'notation' ? undefined : next })
+                }}
+                onNotations={() => openNotations(true)}
                 width={panelWidth}
                 onWidth={setPanelWidth}
               />
@@ -253,15 +306,15 @@ function EditorScreen({
                 <PaletteSheet docked folded={folded} onFold={fold} />
               </aside>
             ) : null}
+            {rail ? <NotesZone /> : null}
             <div className="flex min-h-0 min-w-0 flex-1 flex-col">
-              {preview ? (
-                <p className="shrink-0 pt-4 text-center text-sm font-semibold text-muted-foreground">
-                  {t('rail.preview')}
-                </p>
-              ) : null}
               <div className="relative flex min-h-0 flex-1 flex-col">
                 <SheetToolsContext value={panel && !rail ? <SheetLayoutTools /> : null}>
-                  <div className="min-h-0 flex-1">{music}</div>
+                  <div className="min-h-0 flex-1">
+                    <FollowPlayheadContext value={following}>
+                      <CanvasHand value={hand}>{music}</CanvasHand>
+                    </FollowPlayheadContext>
+                  </div>
                 </SheetToolsContext>
                 {editor.view.layout === 'page' || !panel || rail ? null : (
                   <SheetPill covered={{ bottom: below + GAP }}>
@@ -275,41 +328,42 @@ function EditorScreen({
                       <UnsavedNotice />
                     </div>
                   </div>
-                  <div
-                    ref={foot}
-                    data-hidden={footShown ? undefined : true}
-                    inert={!footShown}
-                    className="absolute inset-x-0 bottom-0 flex justify-center px-1 pb-2 transition-[opacity,translate] duration-200 ease-out data-hidden:translate-y-2 data-hidden:opacity-0 motion-reduce:transition-none landscape-phone:pb-1"
-                  >
-                    <div className="flex max-w-full min-w-0 flex-col items-center gap-2">
-                      <SelectionActions />
-                      {idle ? null : (
-                        <div className="pointer-events-auto w-full">
-                          <RecordingBar />
-                        </div>
-                      )}
-                    </div>
+                  <div ref={foot} className="absolute inset-x-0 bottom-0 flex justify-center px-1">
+                    {idle ? null : (
+                      <div className="pointer-events-auto w-full min-w-0 pb-2 landscape-phone:pb-1">
+                        <RecordingBar />
+                      </div>
+                    )}
                   </div>
                 </div>
               </div>
               {rail ? (
-                preview ? null : (
-                  <>
-                    <ResizeGrip
-                      orientation="horizontal"
-                      label={t('editor:resize.keys')}
-                      value={keysHeight}
-                      min={KEYS_LEAST}
-                      max={KEYS_MOST}
-                      onChange={setKeysHeight}
-                    />
+                <>
+                  <ResizeGrip
+                    orientation="horizontal"
+                    label={t('editor:resize.keys')}
+                    value={keysHeight}
+                    min={KEYS_LEAST}
+                    max={KEYS_MOST}
+                    onChange={setKeysHeight}
+                  />
+                  <LowerZoneTabs
+                    properties={lower === 'properties'}
+                    onProperties={(on) => setSearch({ lower: on ? 'properties' : undefined })}
+                  />
+                  {lower === 'properties' ? (
+                    <div style={{ height: keysHeight }} className="shrink-0">
+                      <PropertiesPanel />
+                    </div>
+                  ) : (
                     <EditorKeyboard edge="inside" height={keysHeight} />
-                  </>
-                )
+                  )}
+                </>
               ) : panel ? (
                 <EditorKeyboard edge="right" />
               ) : null}
             </div>
+            {rail ? <NotationsZone open={notationsOpen} onOpen={openNotations} /> : null}
             {panel || typing || chords ? null : <PaletteSheet folded={folded} onFold={fold} />}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
           </div>
@@ -321,6 +375,19 @@ function EditorScreen({
       </FieldDocked>
       <TakesPage />
       <CreditsForm />
+      <CommentDialog />
+      {rail ? null : (
+        <Sheet
+          open={lower === 'properties'}
+          onOpenChange={(open) => {
+            if (!open) setSearch({ lower: undefined })
+          }}
+        >
+          <SheetContent title={t('editor:properties.label')}>
+            <PropertiesPanel stacked />
+          </SheetContent>
+        </Sheet>
+      )}
       {draft?.dialogs}
       <SongExportSheet piece={exporting ? (played ?? null) : null} onOpenChange={setExporting} />
       {printing ? <EditorPrint onDone={() => setPrinting(false)} /> : null}

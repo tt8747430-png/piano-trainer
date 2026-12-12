@@ -11,7 +11,7 @@ import {
   type PatternFit,
 } from '@/entities/pattern'
 import { usePracticeLibraryStoreApi } from '@/entities/practice-library'
-import { markPracticeUsed } from '@/features/manage-practice-library'
+import { markPracticeUsed } from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
 import {
   ChoiceChips,
@@ -21,8 +21,8 @@ import {
   SearchField,
   SettingsGroup,
 } from '@/shared/ui'
-import { patternSample } from '@/widgets/pattern-music'
-import { ALL, FAVOURITES, MINE, RECENT, type PracticeLibraryView } from '@/widgets/practice-library'
+import { patternSample } from '@/widgets/score-view'
+import { ALL, FAVOURITES, MINE, RECENT, type PracticeLibraryView } from '@/widgets/collection'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'
 import { FilterButton } from './FilterButton'
@@ -131,7 +131,7 @@ export function PatternPage({
           aria-pressed={value === 'chart'}
           data-chosen={value === 'chart' ? '' : undefined}
           onClick={() => choose('chart')}
-          className="flex min-h-15 items-center rounded-control bg-card px-3 text-left text-subhead font-medium transition-colors duration-200 ease-out hover:bg-muted focus-visible:-outline-offset-3 aria-pressed:bg-chosen-honey aria-pressed:font-bold"
+          className="flex min-h-15 items-center rounded-control bg-card px-3 text-left text-subhead font-medium transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3 aria-pressed:bg-chosen-honey aria-pressed:font-bold"
         >
           {t('player:fromChart')}
         </button>
@@ -146,7 +146,7 @@ export function PatternPage({
                 ...Object.fromEntries(folds.map((fold) => [key(fold.id), !anyOpen])),
               })
             }
-            className="min-h-11 rounded-control text-footnote font-semibold text-muted-foreground transition-colors duration-200 ease-out hover:text-foreground"
+            className="min-h-11 rounded-control text-footnote font-semibold text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground"
           >
             {t(anyOpen ? 'player:patternSheet.closeAll' : 'player:patternSheet.openAll')}
           </button>

@@ -1,7 +1,7 @@
 import { Link, useParams } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useRepertoire } from '@/entities/piece'
-import { PieceInversions } from '@/features/choose-diagram-inversion'
+import { PieceInversions } from '@/features/preferences'
 import { ButtonLink, NotFound } from '@/shared/ui'
 import { ListingView } from './ListingView'
 import { PieceView } from './PieceView'

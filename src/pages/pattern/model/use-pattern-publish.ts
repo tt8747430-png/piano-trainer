@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { isOwnPatternId, type BookPattern } from '@/entities/pattern'
-import { usePublish, type PublishItem } from '@/features/publish'
+import { usePublish, type PublishItem } from '@/features/share'
 
 export function usePatternPublish(pattern: BookPattern, name: string) {
   const own = isOwnPatternId(pattern.ref) ? pattern.ref : null

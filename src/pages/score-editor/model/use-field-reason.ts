@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
-import { lyricsLayer } from '@/features/score-editor'
-import { useLayerName, type SheetField } from '@/widgets/score-sheet'
+import { lyricsLayer } from '@/features/edit-score'
+import { useLayerName, type SheetField } from '@/widgets/score-view'
 import { useEditorState, useScoreEditorContext } from './editor-context'
 import { fieldClosedBy } from './fields'
 import { useStaffHeads } from './use-staff-heads'

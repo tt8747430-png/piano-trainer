@@ -19,8 +19,9 @@ const ARPEGGIO = { gap: 0.22, duration: 1.4, velocity: 0.2 } as const
 
 export function chordSounds(
   keys: readonly Midi[],
-  options: { readonly arpeggio: boolean },
+  options: { readonly arpeggio: boolean; readonly level?: number },
 ): NoteSound[] {
+  const level = options.level ?? 1
   return [...keys]
     .sort((a, b) => a - b)
     .map((key, i) => ({
@@ -28,7 +29,7 @@ export function chordSounds(
       midi: key,
       at: options.arpeggio ? i * ARPEGGIO.gap : 0,
       duration: options.arpeggio ? ARPEGGIO.duration : BLOCK.duration,
-      velocity: options.arpeggio ? ARPEGGIO.velocity : BLOCK.velocity,
+      velocity: (options.arpeggio ? ARPEGGIO.velocity : BLOCK.velocity) * level,
     }))
 }
 

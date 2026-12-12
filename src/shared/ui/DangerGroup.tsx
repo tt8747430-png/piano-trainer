@@ -1,6 +1,5 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
-import { ActionRow } from './ActionRow'
 import { SettingsGroup } from './SettingsGroup'
 
 export function DangerGroup({
@@ -17,8 +16,4 @@ export function DangerGroup({
       {children}
     </SettingsGroup>
   )
-}
-
-export function DangerRow(props: Omit<Parameters<typeof ActionRow>[0], 'danger'>) {
-  return <ActionRow {...props} danger />
 }

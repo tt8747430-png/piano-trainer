@@ -1,0 +1,313 @@
+import {
+  useCallback,
+  useEffect,
+  useEffectEvent,
+  useLayoutEffect,
+  useMemo,
+  useReducer,
+  useRef,
+  useState,
+} from 'react'
+import { PLAY_DELAY, type SoundGain, type SoundPan } from '@/shared/api/audio'
+import type { Performance } from '@/shared/lib/arrangement'
+import type { Midi, Tick } from '@/shared/lib/music'
+import {
+  audibleHands,
+  beatGroupSounds,
+  untilNextBeatGroup,
+  type ClickVoicing,
+  type Hands,
+  type RecordingAlong,
+  type Espressivo,
+  type Rubato,
+  type SwingFeel,
+} from '@/shared/lib/schedule'
+import { useServices } from '@/shared/lib/services'
+import { loopBeatGroups, loopTicks, type BarRange, type BeatGroupRange } from './loop'
+import { heardIn, mixGain, mixPan, partGain, type Mix } from './mix'
+import {
+  accompanyingHands,
+  initialPractice,
+  practiceReducer,
+  type PracticeEvent,
+  type PracticeState,
+} from './practice-machine'
+import { waitsForNotes, type PracticeMode } from './practice-mode'
+import { speedUp } from './speed'
+import { startTransport, type Transport } from './transport'
+
+export interface PracticeSetup {
+  readonly mode: PracticeMode
+  readonly hands: Hands
+  readonly tempo: number
+  readonly ownTempo: number
+  readonly ceiling?: number
+  readonly speedTraining: boolean
+  readonly swing: SwingFeel
+  readonly espressivo?: Espressivo
+  readonly rubato?: Rubato
+  readonly balance?: boolean
+  readonly finalGap?: number
+  readonly loop: BarRange | null
+  readonly metronome: boolean
+  readonly countIn: boolean
+  readonly voicing?: ClickVoicing
+  readonly speedStep?: number
+  readonly rest: number
+  readonly restSilent?: boolean
+  readonly repeats?: number
+  readonly recording: RecordingAlong | null
+  readonly mix: Mix
+  readonly accompany?: boolean
+}
+
+export interface Practice {
+  readonly state: PracticeState
+  readonly passTempo: number | null
+  readonly clock: (() => Tick | null) | null
+  readonly counting: number | null
+  play(): void
+  stop(): void
+  next(): void
+  prev(): void
+  jumpToBeatGroup(beatGroup: number): void
+  press(midi: Midi): void
+}
+
+const CORRECT_PAUSE_MS = 150
+const PAUSE_BEATS = 2
+
+const sameLoop = (a: BeatGroupRange | null, b: BeatGroupRange | null) =>
+  a === b || (a !== null && b !== null && a.first === b.first && a.last === b.last)
+
+export function usePractice(performance: Performance, setup: PracticeSetup): Practice {
+  const { audio, midi } = useServices()
+  const loopFirst = setup.loop?.first
+  const loopLast = setup.loop?.last
+  const bars = useMemo(
+    () =>
+      loopFirst === undefined || loopLast === undefined
+        ? null
+        : { first: loopFirst, last: loopLast },
+    [loopFirst, loopLast],
+  )
+  const loop = useMemo(() => (bars ? loopBeatGroups(performance, bars) : null), [performance, bars])
+  const passage = useMemo(
+    () => (bars && loop ? loopTicks(performance, bars) : { from: 0, to: performance.totalTicks }),
+    [performance, bars, loop],
+  )
+  const [state, dispatch] = useReducer(practiceReducer, undefined, () =>
+    initialPractice(performance, setup.mode, setup.hands, loop),
+  )
+  const [passTempo, setPassTempo] = useState<number | null>(null)
+  const [counting, setCounting] = useState<number | null>(null)
+  const [passRequest, setPassRequest] = useState(0)
+
+  if (
+    state.performance !== performance ||
+    state.mode !== setup.mode ||
+    state.hands !== setup.hands ||
+    !sameLoop(state.loop, loop)
+  ) {
+    dispatch({ type: 'configure', performance, mode: setup.mode, hands: setup.hands, loop })
+  }
+
+  const { tempo, ownTempo, speedTraining, swing, metronome, countIn, mix } = setup
+  const restBeats = setup.rest
+  const { restSilent, repeats, espressivo, rubato, balance, finalGap } = setup
+  const mixed = useRef(mix)
+  const accompanyAll = useRef(setup.accompany !== false)
+  useLayoutEffect(() => {
+    mixed.current = mix
+    accompanyAll.current = setup.accompany !== false
+  })
+  const gain = useCallback<SoundGain>((sound) => mixGain(() => mixed.current)(sound), [])
+  const pan = useCallback<SoundPan>((sound) => mixPan(() => mixed.current)(sound), [])
+  const heard = heardIn(audibleHands(setup.accompany === false ? state.hands : 'both'), mix)
+  const { rh, lh, staff } = heard
+  const clicks = partGain(mix, 'click') > 0
+  const recording = partGain(mix, 'recording') > 0 ? setup.recording : null
+  const up = speedTraining ? speedUp(tempo, setup.ceiling ?? ownTempo, setup.speedStep) : undefined
+  const upStep = up?.step
+  const upUntil = up?.until
+  const listening = state.mode === 'listen' && state.playing
+
+  const run = useRef<{ readonly tempo: number; readonly sounding: number | null } | null>(null)
+  const transport = useRef<Transport | null>(null)
+  const passFrom = useEffectEvent(() => ({
+    tick: state.performance.beatGroups[state.beatGroup]?.tick,
+    countIn,
+    voicing: setup.voicing,
+  }))
+
+  useEffect(() => {
+    if (!listening) {
+      run.current = null
+      return
+    }
+    const first = run.current === null
+    const carried =
+      run.current?.tempo === tempo && upStep !== undefined ? run.current.sounding : null
+    run.current = { tempo, sounding: carried }
+    const from = passFrom()
+    const started = startTransport(
+      audio,
+      state.performance,
+      {
+        tempo: carried ?? tempo,
+        hands: { rh, lh, staff },
+        range: passage,
+        fromTick: from.tick ?? passage.from,
+        speedUp:
+          upStep === undefined || upUntil === undefined
+            ? undefined
+            : { step: upStep, until: upUntil },
+        countIn: first && from.countIn,
+        voicing: from.voicing,
+        metronome,
+        clicks,
+        swing,
+        ...(espressivo ? { espressivo } : {}),
+        ...(rubato ? { rubato } : {}),
+        ...(balance ? { balance } : {}),
+        ...(finalGap ? { finalGap } : {}),
+        rest: restBeats,
+        ...(restSilent ? { restSilent } : {}),
+        ...(repeats === undefined ? {} : { passes: repeats }),
+      },
+      {
+        reach: (beatGroup) => dispatch({ type: 'reach', beatGroup }),
+        tempo: (sounding) => {
+          run.current = { tempo, sounding }
+          setPassTempo(sounding)
+        },
+        count: setCounting,
+        end: () => dispatch({ type: 'stop' }),
+      },
+      { recording, mix: () => mixed.current },
+    )
+    transport.current = started
+    return () => {
+      started.stop()
+      if (transport.current === started) transport.current = null
+      setPassTempo(null)
+      setCounting(null)
+    }
+  }, [
+    audio,
+    listening,
+    state.performance,
+    rh,
+    lh,
+    staff,
+    passage,
+    tempo,
+    upStep,
+    upUntil,
+    swing,
+    metronome,
+    clicks,
+    espressivo,
+    rubato,
+    balance,
+    finalGap,
+    restBeats,
+    restSilent,
+    repeats,
+    recording,
+    passRequest,
+  ])
+
+  const waiting = waitsForNotes(state.mode) && state.playing
+  const answered = state.outcome === 'correct'
+  const rest = state.outcome === 'waiting' && state.expected.length === 0
+  const due = useRef<number | null>(null)
+  const accompany = useEffectEvent((): number => {
+    const at = due.current ?? audio.now() + PLAY_DELAY
+    const along = accompanyingHands(state.hands)
+    const hands = heardIn(
+      accompanyAll.current ? along : { rh: false, lh: false, staff: along.staff },
+      mixed.current,
+    )
+    audio.play(beatGroupSounds(state.performance, state.beatGroup, { tempo, hands }), at, gain, pan)
+    if (answered) {
+      due.current = null
+      return CORRECT_PAUSE_MS
+    }
+    due.current = at + untilNextBeatGroup(state.performance, state.beatGroup, { tempo, swing })
+    return Math.max(0, (due.current - PLAY_DELAY - audio.now()) * 1000)
+  })
+  useEffect(() => {
+    if (!waiting || (!answered && !rest)) {
+      due.current = null
+      return
+    }
+    const timer = setTimeout(() => dispatch({ type: 'advance' }), accompany())
+    return () => clearTimeout(timer)
+  }, [waiting, answered, rest, state.arrival, state.performance])
+
+  const armed = useRef<number | null>(null)
+  const steps = waiting && state.expected.length > 0
+  useEffect(() => {
+    armed.current = steps ? audio.now() : null
+  }, [steps, state.arrival, audio])
+  useEffect(() => {
+    if (!answered || armed.current === null) return
+    if (audio.now() - armed.current > PAUSE_BEATS * (60 / tempo)) dispatch({ type: 'pause' })
+    armed.current = null
+  }, [answered, audio, tempo])
+
+  useEffect(
+    () =>
+      midi?.onNote((event) => {
+        if (event.on) dispatch({ type: 'noteOn', midi: event.midi })
+      }),
+    [midi, audio],
+  )
+
+  const src = recording?.recording.src
+  useEffect(() => {
+    if (src) audio.loadRecording(src)
+  }, [audio, src])
+
+  useEffect(() => () => audio.stop(), [audio])
+
+  const move = (event: PracticeEvent) => {
+    const moved = practiceReducer(state, event)
+    dispatch(event)
+    if (moved === state) return
+    if (!state.playing) {
+      const hands = heardIn(audibleHands(accompanyAll.current ? 'both' : moved.hands), mix)
+      audio.play(
+        beatGroupSounds(moved.performance, moved.beatGroup, { tempo, hands }),
+        undefined,
+        gain,
+        pan,
+      )
+    } else if (state.mode === 'listen') setPassRequest((request) => request + 1)
+  }
+  const actions = {
+    play() {
+      void audio.unlock()
+      dispatch({ type: 'play' })
+    },
+    stop() {
+      if (waitsForNotes(state.mode)) audio.stop()
+      dispatch({ type: 'stop' })
+    },
+    next: () => move({ type: 'next' }),
+    prev: () => move({ type: 'prev' }),
+    jumpToBeatGroup: (beatGroup: number) => move({ type: 'jumpToBeatGroup', beatGroup }),
+    press: (key: Midi) => dispatch({ type: 'noteOn', midi: key }),
+  }
+
+  const clock = useCallback(() => transport.current?.tickAt(audio.now()) ?? null, [audio])
+
+  return {
+    state,
+    passTempo: listening ? passTempo : null,
+    clock: listening ? clock : null,
+    counting: listening ? counting : null,
+    ...actions,
+  }
+}

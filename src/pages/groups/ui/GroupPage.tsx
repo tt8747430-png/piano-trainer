@@ -1,7 +1,7 @@
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { GroupMark, useGroupsData } from '@/features/share-folder'
+import { GroupMark, useGroupsData } from '@/features/share'
 import { GROUP_NAME_MAX, type LearnerGroup, type SharedFolder } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
 import {

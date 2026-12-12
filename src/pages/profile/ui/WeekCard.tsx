@@ -43,11 +43,7 @@ export function WeekCard() {
         </span>
       }
     >
-      <Link
-        to="/profile/streak"
-        aria-label={t('profile.week.title')}
-        className="flex flex-col card px-4 pt-3.5 pb-3 transition-colors duration-200 hover:bg-muted focus-visible:-outline-offset-3 lg:justify-center"
-      >
+      <div className="relative flex flex-col card px-4 pt-3.5 pb-3 transition-colors duration-quick has-[>a:hover]:duration-0 has-[>a:hover]:bg-muted lg:justify-center">
         <div className="relative flex gap-2 [--chart-h:4.5rem] [--chart-top:calc(var(--chart-h)-0.5rem)] lg:[--chart-h:9.375rem] lg:[--chart-top:calc(var(--chart-h)-0.375rem)]">
           <div
             aria-hidden
@@ -63,7 +59,7 @@ export function WeekCard() {
                 <span className="bg-card px-2">{t('profile.week.empty')}</span>
               </p>
             ) : null}
-            <ol className="relative flex h-(--chart-h) items-end gap-2 shadow-[inset_0_-1px_0_var(--color-border)]">
+            <ol className="relative flex h-(--chart-h) items-end gap-2 line-b">
               <span
                 aria-hidden
                 className="absolute inset-x-0 bottom-[calc(var(--chart-top)/2)] h-px bg-muted"
@@ -113,7 +109,12 @@ export function WeekCard() {
             </ol>
           </div>
         </div>
-      </Link>
+        <Link
+          to="/profile/streak"
+          aria-label={t('profile.week.title')}
+          className="absolute inset-0 z-2 rounded-[inherit] focus-visible:-outline-offset-3"
+        />
+      </div>
     </ProfileSection>
   )
 }

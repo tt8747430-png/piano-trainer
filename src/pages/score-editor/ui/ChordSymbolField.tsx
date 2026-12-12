@@ -1,10 +1,14 @@
 import { WandSparkles } from 'lucide-react'
-import { useState, type KeyboardEvent } from 'react'
+import { useId, useState, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { chordSuggestions, chordWrittenAt } from '@/features/score-editor'
+import { chordAt, chordSuggestions, chordWrittenAt } from '@/features/edit-score'
 import {
   chordSymbol,
+  NO_CHORD_ENTRY,
+  noteName,
+  spellChord,
   printedSymbol,
+  readChordEntry,
   readChordSymbol,
   rootsInCapitals,
   type Chord,
@@ -14,6 +18,8 @@ import { wizardOf } from '../model/chord-wizard'
 import { useFieldText } from '../model/use-field-text'
 import { ChordWizard } from './ChordWizard'
 import { SheetField } from './SheetField'
+
+const SHOWN = 6
 
 export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
@@ -31,59 +37,75 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
 
   const write = (): boolean => {
     if (typed === shown) return true
-    if (typed === '') {
+    const previous = caret > 0 ? chordAt(draft, caret - 1) : undefined
+    const chord = typed === '' ? NO_CHORD_ENTRY : readChordEntry(rootsInCapitals(typed), previous)
+    if (chord === NO_CHORD_ENTRY) {
       if (written) dispatch({ type: 'delete' })
       return true
     }
-    const chord = readChordSymbol(rootsInCapitals(typed))
     if (!chord) return false
     dispatch({ type: 'chord', chord })
     return true
   }
   const go = (direction: -1 | 1, by: 'step' | 'bar' = 'step') => {
+    setActive(null)
     if (!write()) markWrong()
     else dispatch({ type: 'move', by, direction })
-  }
-  const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
-    if (key === ' ') go(shiftKey ? -1 : 1)
-    else if (key === 'Tab') go(shiftKey ? -1 : 1, 'bar')
-    else return false
-    return true
   }
   const choose = (chord: Chord) => {
     dispatch({ type: 'chord', chord })
     dispatch({ type: 'move', by: 'step', direction: 1 })
   }
-  const offered = chordSuggestions(draft, caret, text === shown ? '' : text)
+  const offered = chordSuggestions(draft, caret, text === shown ? '' : text).slice(0, SHOWN)
   const [wizard, setWizard] = useState(false)
+  const [active, setActive] = useState<number | null>(null)
+  const list = useId()
+  const optionId = (index: number) => `${list}-${index}`
+  const onKey = ({ key, shiftKey }: KeyboardEvent<HTMLInputElement>): boolean => {
+    if (!wizard && (key === 'ArrowDown' || key === 'ArrowUp') && offered.length > 0) {
+      const step = key === 'ArrowDown' ? 1 : -1
+      setActive((was) =>
+        was === null
+          ? step > 0
+            ? 0
+            : offered.length - 1
+          : (was + step + offered.length) % offered.length,
+      )
+    } else if (!wizard && key === 'Enter' && active !== null && offered[active]) {
+      choose(offered[active])
+      setActive(null)
+    } else if (key === ' ') go(shiftKey ? -1 : 1)
+    else if (key === 'Tab') go(shiftKey ? -1 : 1, 'bar')
+    else return false
+    return true
+  }
+  const typeText = (next: string) => {
+    setActive(null)
+    setText(next)
+  }
   return (
     <SheetField
       kind="chord"
       anchor={anchor}
       label={t('chord.symbol')}
       text={text}
-      onText={setText}
+      onText={typeText}
       at={at}
       error={wrong ? t('chord.invalid') : undefined}
       onGo={go}
       onKey={onKey}
-      onClose={() => {
-        write()
-        view.openField(null)
-      }}
-      beside={
-        <button
-          type="button"
-          aria-label={t('chord.wizard')}
-          title={t('chord.wizard')}
-          aria-pressed={wizard}
-          onPointerDown={(event) => event.preventDefault()}
-          onClick={() => setWizard(!wizard)}
-          className="grid size-11 shrink-0 place-items-center rounded-control text-muted-foreground choice"
-        >
-          <WandSparkles aria-hidden className="size-5" />
-        </button>
+      suggested={
+        wizard
+          ? undefined
+          : {
+              list,
+              active: active !== null && offered[active] ? optionId(active) : undefined,
+            }
       }
+      onClose={() => {
+        if (!write() && !wrong) markWrong()
+        else view.openField(null)
+      }}
     >
       {wizard ? (
         <ChordWizard
@@ -91,28 +113,52 @@ export function ChordSymbolField({ anchor }: { anchor: HTMLElement | null }) {
           onChord={(chord) => setText(chordSymbol(chord))}
           onAdd={() => go(1)}
         />
-      ) : offered.length > 0 ? (
+      ) : (
         <div
-          role="group"
+          id={list}
+          role="listbox"
           aria-label={t('chord.suggested')}
-          className="flex max-w-[min(22rem,calc(100vw-2rem))] gap-1 overflow-x-auto scrollbar-none"
+          className="flex w-56 flex-col"
         >
-          {offered.map((chord) => {
+          {offered.map((chord, index) => {
             const symbol = chordSymbol(chord)
+            const notes = spellChord(chord.root, chord.quality).map((tone) => noteName(tone.note))
             return (
               <button
                 key={symbol}
+                id={optionId(index)}
                 type="button"
+                role="option"
+                aria-selected={index === active}
                 onPointerDown={(event) => event.preventDefault()}
                 onClick={() => choose(chord)}
-                className="h-11 shrink-0 rounded-control border border-border bg-card px-2.5 font-display text-lg font-semibold whitespace-nowrap text-card-foreground transition-colors duration-200 ease-out hover:bg-chosen focus-visible:-outline-offset-3"
+                className="flex h-10 shrink-0 items-center justify-between gap-3 rounded-control px-2.5 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 aria-selected:bg-foreground/8 focus-visible:-outline-offset-3 pointer-coarse:h-11"
               >
-                {printedSymbol(symbol)}
+                <span className="font-display text-subhead leading-none font-bold whitespace-nowrap text-foreground">
+                  {printedSymbol(symbol)}
+                </span>
+                <span className="truncate text-xs text-muted-foreground">
+                  {(chord.bass ? [noteName(chord.bass), ...notes] : notes).join(' ')}
+                </span>
               </button>
             )
           })}
         </div>
-      ) : null}
+      )}
+      <div aria-hidden className="mx-2.5 my-1 h-px shrink-0 bg-hairline" />
+      <button
+        type="button"
+        aria-pressed={wizard}
+        onPointerDown={(event) => event.preventDefault()}
+        onClick={() => {
+          setActive(null)
+          setWizard(!wizard)
+        }}
+        className="flex h-10 shrink-0 items-center gap-2.5 rounded-control px-2.5 text-sm text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/5 hover:text-foreground aria-pressed:text-foreground focus-visible:-outline-offset-3 pointer-coarse:h-11"
+      >
+        <WandSparkles aria-hidden className="size-4" />
+        {wizard ? t('chord.suggestedBack') : t('chord.build')}
+      </button>
     </SheetField>
   )
 }

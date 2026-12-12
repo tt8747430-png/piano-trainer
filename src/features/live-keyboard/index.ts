@@ -1,6 +1,0 @@
-export { useFoldKeys, type KeysScreen } from './model/use-fold-keys'
-export { PinnedKeyboard } from './ui/PinnedKeyboard'
-export { TypingSwitch } from './ui/TypingSwitch'
-export { LiveKeyboard } from './ui/LiveKeyboard'
-export { ExampleKeys } from './ui/ExampleKeys'
-export { PianoKeysChoices, PianoKeysPopover, PianoSheet, type PianoKeysShown, type PianoShown } from './ui/PianoSheet'

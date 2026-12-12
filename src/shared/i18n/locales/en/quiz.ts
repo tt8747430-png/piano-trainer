@@ -142,7 +142,6 @@ export const quiz = {
     averageTime: 'Average time',
     seconds: '{{seconds}} s',
     bestStreak: 'Best run',
-    missed: 'Missed',
     noneMissed: 'None missed',
     again: 'Again',
     cards: 'Cards',

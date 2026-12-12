@@ -1,7 +1,7 @@
 # The canvas inventory
 
 Every board, every layer it opens and every kit component, built by `checks/inventory.py` from the
-boards themselves; run it after a rebuild. A layer is named by its `aria-label` (`{{x}}` is a name set by state).
+boards themselves; `design/canvas/rebuild.sh` runs it. A layer is named by its `aria-label` (`{{x}}` is a name set by state).
 
 ## Pages, by area
 
@@ -27,10 +27,10 @@ boards themselves; run it after a rebuild. A layer is named by its `aria-label` 
 | GroupsLaptop | menu: Ana Popescu; sheet or dialog: New group; sheet or dialog: Join with a link; sheet or dialog: Choose a folder; sheet or dialog: Share with a group; question: {{rmT}}; question: Delete Choir accompanists?; question: Stop sharing Choir hymns? |
 | SongSettings | sheet or dialog: {{pageT}}; question: Unpublish it?; sheet or dialog: Licence; sheet or dialog: Export |
 | SongSettingsLaptop | menu: Ana Popescu; sheet or dialog: {{pageT}}; question: Unpublish it?; sheet or dialog: Licence; sheet or dialog: Export |
-| Editor | sheet or dialog: Versions; menu: {{v.name}}; sheet or dialog: View; sheet or dialog: Export; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Audio; sheet or dialog: Metronome; sheet or dialog: Playback speed; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: New instrument; sheet or dialog: Layout |
-| EditorLaptop | menu: Amazing Grace; menu: Export; menu: {{v.name}}; sheet or dialog: Rename version; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Export; sheet or dialog: Search for an act; sheet or dialog: Shortcuts; sheet or dialog: Credits; sheet or dialog: Go to bar |
-| EditorDraft | sheet or dialog: Versions; menu: {{v.name}}; sheet or dialog: View; sheet or dialog: Export; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Audio; sheet or dialog: Metronome; sheet or dialog: Playback speed; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: New instrument; sheet or dialog: Layout; sheet or dialog: Publishing history; question: Publish Amazing Grace?; question: Restore this version?; question: Discard changes? |
-| EditorDraftLaptop | menu: Amazing Grace; menu: Export; menu: {{v.name}}; sheet or dialog: Rename version; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Export; sheet or dialog: Search for an act; sheet or dialog: Shortcuts; sheet or dialog: Credits; sheet or dialog: Publishing history; question: Publish Amazing Grace?; question: Restore this version?; question: Discard changes? |
+| Editor | sheet or dialog: Versions; menu: {{v.name}}; sheet or dialog: View; sheet or dialog: Accompaniment; sheet or dialog: Export; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Audio; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: New instrument; sheet or dialog: Layout; menu: Select; menu: Selection; menu: Add to the score; menu: {{ctxSubL}}; menu: Section; sheet or dialog: Properties; sheet or dialog: Type a tempo; sheet or dialog: Type a key; sheet or dialog: Type a time signature; sheet or dialog: Section words; sheet or dialog: Clefs; sheet or dialog: Key signatures; sheet or dialog: Time signatures; sheet or dialog: Tempo; sheet or dialog: Dynamics; sheet or dialog: Ornaments; sheet or dialog: Repeat structures; sheet or dialog: Bars and barlines; sheet or dialog: Holds and pauses; sheet or dialog: Playing techniques; sheet or dialog: Rehearsal mark; sheet or dialog: Text; sheet or dialog: Lyrics; sheet or dialog: Chord symbols; sheet or dialog: Fingering |
+| EditorLaptop | menu: Amazing Grace; menu: Export; menu: {{v.name}}; menu: {{ntOptL}}; menu: View mode; menu: Zoom; menu: Select; menu: Selection; menu: Add to the score; menu: {{ctxSubL}}; menu: Section; sheet or dialog: Rename version; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Export; sheet or dialog: Search for an act; sheet or dialog: Shortcuts; sheet or dialog: Credits; sheet or dialog: Go to bar; sheet or dialog: Type a tempo; sheet or dialog: Type a key; sheet or dialog: Type a time signature; sheet or dialog: Section words; sheet or dialog: Clefs; sheet or dialog: Key signatures; sheet or dialog: Time signatures; sheet or dialog: Tempo; sheet or dialog: Dynamics; sheet or dialog: Ornaments; sheet or dialog: Repeat structures; sheet or dialog: Bars and barlines; sheet or dialog: Holds and pauses; sheet or dialog: Playing techniques; sheet or dialog: Rehearsal mark; sheet or dialog: Text; sheet or dialog: Lyrics; sheet or dialog: Chord symbols; sheet or dialog: Fingering |
+| EditorDraft | menu: Select; menu: Selection; menu: Add to the score; menu: {{ctxSubL}}; menu: Section; sheet or dialog: Type a tempo; sheet or dialog: Type a key; sheet or dialog: Type a time signature; sheet or dialog: Section words; sheet or dialog: Clefs; sheet or dialog: Key signatures; sheet or dialog: Time signatures; sheet or dialog: Tempo; sheet or dialog: Dynamics; sheet or dialog: Ornaments; sheet or dialog: Repeat structures; sheet or dialog: Bars and barlines; sheet or dialog: Holds and pauses; sheet or dialog: Playing techniques; sheet or dialog: Rehearsal mark; sheet or dialog: Text; sheet or dialog: Lyrics; sheet or dialog: Chord symbols; sheet or dialog: Fingering; sheet or dialog: Versions; menu: {{v.name}}; sheet or dialog: View; sheet or dialog: Accompaniment; sheet or dialog: Export; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Audio; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Credits; sheet or dialog: Instruments; sheet or dialog: New instrument; sheet or dialog: Layout; sheet or dialog: Publishing history; question: Publish Amazing Grace?; question: Restore this version?; question: Discard changes? |
+| EditorDraftLaptop | menu: Amazing Grace; menu: Export; menu: {{v.name}}; menu: {{ntOptL}}; menu: View mode; menu: Zoom; menu: Select; menu: Selection; menu: Add to the score; menu: {{ctxSubL}}; menu: Section; sheet or dialog: Rename version; sheet or dialog: Version history; sheet or dialog: Playback options; sheet or dialog: Transpose; sheet or dialog: MIDI keyboard; sheet or dialog: Export; sheet or dialog: Search for an act; sheet or dialog: Shortcuts; sheet or dialog: Credits; sheet or dialog: Go to bar; sheet or dialog: Type a tempo; sheet or dialog: Type a key; sheet or dialog: Type a time signature; sheet or dialog: Section words; sheet or dialog: Clefs; sheet or dialog: Key signatures; sheet or dialog: Time signatures; sheet or dialog: Tempo; sheet or dialog: Dynamics; sheet or dialog: Ornaments; sheet or dialog: Repeat structures; sheet or dialog: Bars and barlines; sheet or dialog: Holds and pauses; sheet or dialog: Playing techniques; sheet or dialog: Rehearsal mark; sheet or dialog: Text; sheet or dialog: Lyrics; sheet or dialog: Chord symbols; sheet or dialog: Fingering; sheet or dialog: Publishing history; question: Publish Amazing Grace?; question: Restore this version?; question: Discard changes? |
 | Recordings | menu: {{moreT}}; sheet or dialog: Into |
 | RecordingsLaptop | menu: {{moreT}}; sheet or dialog: Into |
 | Recording | question: {{keepT}} |
@@ -169,7 +169,7 @@ boards themselves; run it after a rebuild. A layer is named by its `aria-label` 
 
 PlayerApp, PlayerDesk: boards only the published canvas holds, kept by index.py as they are (the owner's own)
 
-140 boards, 526 layers.
+140 boards, 628 layers.
 
 ## Components
 
@@ -178,26 +178,30 @@ PlayerApp, PlayerDesk: boards only the published canvas holds, kept by index.py 
 | `A4PAGE` | kit.py | editor.py |
 | `ACCPANEL` | kit.py | editor.py |
 | `ADDCARD` | lib.py | chordplayer.py, places.py |
+| `ADDKEYS` | kit.py | chordplayer.py, editor.py, exercise.py |
 | `ADDROW` | lib.py | admin.py, course.py, places.py, songs_more.py |
+| `ANNBAR` | lib.py | the kit alone |
+| `ANNKEYS` | lib.py | the kit alone |
 | `ASK` | kit.py | admin.py, course.py, edit.py, editor_draft.py, practice_more.py, profile.py, settings.py, songs_more.py |
 | `AUDPANEL` | kit.py | editor.py |
 | `BANDHDR` | kit.py | editor.py |
 | `BAR` | calm_kit.py | settings.py |
 | `BARE` | lib.py | the kit alone |
-| `BSHEET` | kit.py | admin.py, chord_finder.py, chordplayer.py, chords.py, course.py, edit.py, editor_draft.py, exercise.py, flat_songs.py, global_parts.py, intervals.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, results.py, scales.py, settings.py, songs_more.py, takes.py, yours.py |
-| `BTN` | kit.py | account.py, admin.py, chordplayer.py, course.py, edit.py, editor.py, editor_draft.py, flat_songs.py, global_parts.py, places.py, practice_more.py, practice_pages.py, profile.py, results.py, settings.py, songs.py, songs_more.py, takes.py, tuner.py, yours.py |
+| `BSHEET` | kit.py | admin.py, chord_finder.py, chordplayer.py, chords.py, course.py, edit.py, editor.py, editor_draft.py, exercise.py, flat_songs.py, global_parts.py, intervals.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, recordings.py, results.py, scales.py, settings.py, songs_more.py, yours.py |
+| `BTN` | kit.py | account.py, admin.py, chordplayer.py, course.py, edit.py, editor.py, editor_draft.py, flat_songs.py, global_parts.py, places.py, practice_more.py, practice_pages.py, profile.py, recordings.py, results.py, settings.py, songs.py, songs_more.py, tuner.py, yours.py |
 | `CAPS` | kit.py | admin.py, chordplayer.py, course.py, edit.py, global_parts.py, intervals.py, places.py, practice_more.py, practice_pages.py, profile.py, settings.py, songs_more.py, yours.py |
-| `CARD` | kit.py | exercise.py, global_parts.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, scales.py, settings.py, songs_more.py, takes.py |
+| `CARD` | kit.py | exercise.py, global_parts.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, recordings.py, scales.py, settings.py, songs_more.py |
 | `CHIPS` | kit.py | chordplayer.py, edit.py, songs_more.py, yours.py |
 | `CLOSEB` | kit.py | account.py, practice_more.py, results.py |
 | `DIALOGBOX` | kit.py | editor.py, global_parts.py, songs_more.py |
 | `DLGFOOT` | kit.py | editor.py |
-| `DOCK` | kit.py | edit.py, flat_songs.py, practice_pages.py, songs_more.py, takes.py, yours.py |
+| `DOCK` | kit.py | edit.py, flat_songs.py, practice_pages.py, recordings.py, songs_more.py, yours.py |
 | `DOCK_L` | kit.py | practice_pages.py |
 | `DOTS` | kit.py | practice_pages.py |
+| `DRAWERBACK` | kit.py | the kit alone |
 | `EDITB` | kit.py | the kit alone |
 | `EDITR` | kit.py | course.py, edit.py, places.py |
-| `EMPTY` | kit.py | admin.py, chordplayer.py, editor_draft.py, flat_songs.py, global_parts.py, pattern.py, practice_more.py, songs_more.py, takes.py, yours.py |
+| `EMPTY` | kit.py | admin.py, chordplayer.py, editor_draft.py, flat_songs.py, global_parts.py, pattern.py, practice_more.py, recordings.py, songs_more.py, yours.py |
 | `EMPTY_T` | kit.py | the kit alone |
 | `EXPROWS` | kit.py | the kit alone |
 | `FACES` | lib.py | songs_more.py |
@@ -208,16 +212,16 @@ PlayerApp, PlayerDesk: boards only the published canvas holds, kept by index.py 
 | `FROWS` | kit.py | chordplayer.py |
 | `FSHEET` | kit.py | chordplayer.py, editor.py, editor_draft.py |
 | `GEAR` | kit.py | practice_pages.py |
-| `GROUP` | kit.py | account.py, admin.py, chord_finder.py, chordplayer.py, chords.py, course.py, edit.py, editor.py, exercise.py, flat_songs.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, settings.py, songs_more.py, takes.py, tuner.py, yours.py |
+| `GROUP` | kit.py | account.py, admin.py, chord_finder.py, chordplayer.py, chords.py, course.py, edit.py, editor.py, exercise.py, flat_songs.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, recordings.py, settings.py, songs_more.py, tuner.py, yours.py |
 | `H2` | kit.py | course.py, global_parts.py, places.py, practice_pages.py, profile.py, songs.py, songs_more.py |
 | `HDRKEYS` | kit.py | editor.py |
 | `HDRPOPS` | kit.py | editor.py |
 | `HDRTRANSPORT` | kit.py | chordplayer.py |
-| `HEADG` | calm_parts.py | blocks.py, edit.py, practice_pages.py, takes.py |
+| `HEADG` | calm_parts.py | blocks.py, edit.py, practice_pages.py, recordings.py |
 | `HISTKEYS` | kit.py | editor.py |
 | `HISTVIEW` | kit.py | editor.py |
 | `IB` | kit.py | admin.py, course.py, edit.py, flat_songs.py, global_parts.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, results.py, scales.py, settings.py, songs.py, songs_more.py |
-| `ICON` | calm_kit.py | account.py, blocks.py, chordplayer.py, chords.py, course.py, edit.py, exercise.py, flat_songs.py, global_parts.py, places.py, practice_more.py, practice_pages.py, profile.py, scales.py, settings.py, songs.py, songs_more.py, takes.py, yours.py |
+| `ICON` | calm_kit.py | account.py, blocks.py, chordplayer.py, chords.py, course.py, edit.py, exercise.py, flat_songs.py, global_parts.py, places.py, practice_more.py, practice_pages.py, profile.py, recordings.py, scales.py, settings.py, songs.py, songs_more.py, yours.py |
 | `INFOB` | kit.py | edit.py, intervals.py, pattern.py, practice_more.py, settings.py |
 | `INFOTIP` | kit.py | edit.py, intervals.py, pattern.py, practice_more.py, settings.py |
 | `KEYS` | calm_kit.py | editor.py, practice_pages.py, results.py, scales.py |
@@ -227,13 +231,16 @@ PlayerApp, PlayerDesk: boards only the published canvas holds, kept by index.py 
 | `LCOL` | kit.py | flat_songs.py, pattern.py, practice_more.py, profile.py, songs_more.py, yours.py |
 | `LGRIP` | lib.py | the kit alone |
 | `LIB_ROW` | lib.py | the kit alone |
+| `LINELABEL` | kit.py | editor.py |
 | `LISTPICK` | kit.py | chordplayer.py |
 | `LPAD` | kit.py | account.py, chord_finder.py, chords.py, circle.py, exercise.py, intervals.py, metronome.py, pattern.py, practice_more.py, progression.py, results.py, scales.py, songs_more.py, tuner.py |
 | `LPLACEBAR` | kit.py | flat_songs.py, global_parts.py, places.py, songs_more.py |
-| `LTITLEBAR` | kit.py | account.py, admin.py, flat_songs.py, pattern.py, places.py, practice_more.py, profile.py, songs_more.py, takes.py, yours.py |
+| `LTITLEBAR` | kit.py | account.py, admin.py, flat_songs.py, pattern.py, places.py, practice_more.py, profile.py, recordings.py, songs_more.py, yours.py |
 | `LTOP` | kit.py | course.py, edit.py, global_parts.py, practice_more.py, practice_pages.py, results.py, songs_more.py, yours.py |
+| `MARK` | kit.py | settings.py |
 | `MENUSHELL` | kit.py | the kit alone |
 | `MODESW` | kit.py | the kit alone |
+| `MUTEB` | kit.py | the kit alone |
 | `NAMEFIELD` | lib.py | course.py, places.py, songs_more.py |
 | `NEWDIAL` | kit.py | flat_songs.py, places.py, yours.py |
 | `NEWFAB` | kit.py | admin.py, songs_more.py |
@@ -241,7 +248,9 @@ PlayerApp, PlayerDesk: boards only the published canvas holds, kept by index.py 
 | `NEWNAME` | lib.py | admin.py, chordplayer.py, songs_more.py |
 | `NEWNAME_L` | lib.py | admin.py |
 | `NONE` | lib.py | the kit alone |
+| `NOTESOFF` | kit.py | the kit alone |
 | `OCTGRID` | kit.py | chordplayer.py |
+| `OPTSDRAWER` | kit.py | the kit alone |
 | `PARTKEYS` | kit.py | editor.py |
 | `PARTSECTION` | kit.py | the kit alone |
 | `PHACTS` | kit.py | editor.py |
@@ -259,22 +268,24 @@ PlayerApp, PlayerDesk: boards only the published canvas holds, kept by index.py 
 | `PILL` | calm_kit.py | the kit alone |
 | `PLAYBTN` | kit.py | practice_more.py, practice_pages.py |
 | `PLAYHEAD` | kit.py | editor.py |
-| `POPOVER` | kit.py | chord_finder.py, chordplayer.py, chords.py, course.py, edit.py, editor.py, exercise.py, intervals.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, results.py, scales.py, settings.py, takes.py, yours.py |
+| `POPOVER` | kit.py | chord_finder.py, chordplayer.py, chords.py, course.py, edit.py, editor.py, exercise.py, intervals.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, recordings.py, results.py, scales.py, settings.py, yours.py |
 | `PREVPILL` | kit.py | edit.py, settings.py |
 | `PSEARCH` | kit.py | flat_songs.py, songs_more.py |
-| `RENAMEDLG` | kit.py | editor.py |
+| `RENAMEDLG` | lib.py | editor.py |
 | `ROOTGRID` | kit.py | chordplayer.py, edit.py, exercise.py, intervals.py, practice_more.py, practice_pages.py, progression.py |
-| `ROWMENU` | kit.py | chordplayer.py, flat_songs.py, practice_more.py, songs_more.py, takes.py, yours.py |
+| `ROWMENU` | kit.py | chordplayer.py, editor.py, flat_songs.py, practice_more.py, recordings.py, songs_more.py, yours.py |
 | `ROWS` | calm_kit.py | admin.py |
 | `SEARCHBOX` | kit.py | admin.py, flat_songs.py, settings.py, songs_more.py |
 | `SEARCHCARD_F` | kit.py | editor.py |
 | `SEARCHROW` | lib.py | the kit alone |
+| `SECNAME` | kit.py | the kit alone |
 | `SECTIONS` | lib.py | the kit alone |
-| `SEGC` | kit.py | chordplayer.py, practice_more.py, practice_pages.py, settings.py, songs_more.py, takes.py, yours.py |
+| `SEGC` | kit.py | chordplayer.py, practice_more.py, practice_pages.py, recordings.py, settings.py, songs_more.py, yours.py |
 | `SELFROM` | kit.py | editor.py |
 | `SELKEYS` | kit.py | editor.py |
+| `SELMENU` | kit.py | editor.py |
 | `SELROW` | kit.py | the kit alone |
-| `SHOWSTATES` | kit.py | account.py, admin.py, chord_finder.py, chordplayer.py, course.py, edit.py, editor.py, flat_songs.py, intervals.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, scales.py, settings.py, songs_more.py, takes.py, tuner.py, yours.py |
+| `SHOWSTATES` | kit.py | account.py, admin.py, chord_finder.py, chordplayer.py, course.py, edit.py, editor.py, flat_songs.py, intervals.py, metronome.py, pattern.py, places.py, practice_more.py, practice_pages.py, recordings.py, scales.py, settings.py, songs_more.py, tuner.py, yours.py |
 | `SIDEBAR` | calm_kit.py | chords.py |
 | `SKELROW` | lib.py | the kit alone |
 | `SONGMENU` | kit.py | the kit alone |
@@ -285,17 +296,19 @@ PlayerApp, PlayerDesk: boards only the published canvas holds, kept by index.py 
 | `SWITCHROW` | kit.py | the kit alone |
 | `SZ` | kit.py | editor.py |
 | `TABBAR` | kit.py | flat_songs.py, global_parts.py, places.py, practice_pages.py, profile.py |
-| `TB` | kit.py | course.py, edit.py, flat_songs.py, places.py, songs_more.py, takes.py, yours.py |
+| `TB` | kit.py | course.py, edit.py, flat_songs.py, places.py, recordings.py, songs_more.py, yours.py |
 | `TBTN` | kit.py | editor.py |
+| `TEXTBOXES` | kit.py | editor.py |
 | `THINGPAGE` | kit.py | editor.py |
 | `THINGWIN` | kit.py | course.py, edit.py, pattern.py, practice_more.py, songs_more.py, yours.py |
 | `TITLEBAR` | kit.py | flat_songs.py, global_parts.py, places.py, practice_pages.py, profile.py, yours.py |
 | `TOAST` | kit.py | chordplayer.py, chords.py, course.py, edit.py, places.py, settings.py, songs_more.py, yours.py |
 | `TOGGLE` | kit.py | the kit alone |
-| `TOP` | kit.py | account.py, admin.py, chords.py, course.py, edit.py, flat_songs.py, global_parts.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, results.py, scales.py, settings.py, songs_more.py, takes.py, yours.py |
-| `TRROWS` | kit.py | editor.py |
+| `TOP` | kit.py | account.py, admin.py, chords.py, course.py, edit.py, flat_songs.py, global_parts.py, pattern.py, places.py, practice_more.py, practice_pages.py, profile.py, progression.py, recordings.py, results.py, scales.py, settings.py, songs_more.py, yours.py |
+| `TRROWS` | kit.py | the kit alone |
 | `VERPANEL` | kit.py | editor.py |
 | `VERSW` | kit.py | the kit alone |
 | `VIEWPANEL` | kit.py | editor.py |
+| `WAIT_SPIN` | kit.py | account.py, global_parts.py, settings.py |
 | `WCHIPS` | kit.py | places.py, practice_more.py, songs_more.py |
 | `WHEEL` | calm_kit.py | the kit alone |

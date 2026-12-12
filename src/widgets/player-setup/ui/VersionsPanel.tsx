@@ -46,7 +46,7 @@ export function VersionsPanel({
   const { t } = useTranslation('player')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const laptop = useMediaQuery(LAPTOP)
-  const rowLook = cn(ROW, laptop ? 'text-[0.9375rem]' : 'text-base')
+  const rowLook = cn(ROW, laptop ? 'text-subhead' : 'text-base')
   return (
     <>
       <div
@@ -57,13 +57,7 @@ export function VersionsPanel({
         {rows.map((row, place) => {
           const on = row.id === current
           return (
-            <div
-              key={row.id}
-              className={cn(
-                'flex items-center',
-                place > 0 && 'shadow-[inset_0_1px_0_var(--color-border)]',
-              )}
-            >
+            <div key={row.id} className={cn('flex items-center', place > 0 && 'line-t')}>
               <button
                 type="button"
                 role="radio"
@@ -74,10 +68,10 @@ export function VersionsPanel({
                 <Slot>{on ? <Check className="size-4" /> : null}</Slot>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={on ? 'truncate font-semibold' : 'truncate'}>{row.name}</span>
-                  <span className="text-[0.8125rem] text-muted-foreground">{row.sub}</span>
+                  <span className="text-footnote text-muted-foreground">{row.sub}</span>
                 </span>
                 {row.id === opens ? (
-                  <span className="flex-none text-[0.8125rem] text-muted-foreground">
+                  <span className="flex-none text-footnote text-muted-foreground">
                     {t('versions.default')}
                   </span>
                 ) : null}
@@ -120,11 +114,7 @@ export function VersionsPanel({
         <button
           type="button"
           onClick={onNew}
-          className={cn(
-            rowLook,
-            laptop ? 'min-h-11' : 'min-h-12',
-            'shadow-[inset_0_1px_0_var(--color-border)]',
-          )}
+          className={cn(rowLook, laptop ? 'min-h-11' : 'min-h-12', 'line-t')}
         >
           <Slot>
             <Plus className="size-4" />

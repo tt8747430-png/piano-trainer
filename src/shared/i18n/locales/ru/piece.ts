@@ -92,6 +92,9 @@ export const piece: LocaleResources['piece'] = {
   section: {
     intro: 'Вступление',
     verse: 'Куплет',
+    preChorus: 'Предприпев',
+    solo: 'Соло',
+    outro: 'Кода',
     verseNumbered: '{{n}}-й куплет',
     chorus: 'Припев',
     bridge: 'Бридж',

@@ -1,11 +1,11 @@
 import { useState } from 'react'
-import { OpensMark } from '../NavMarks'
 import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
 import { keySignature, signatureKey, type Key } from '@/shared/lib/music'
 import { Button } from '../primitives/button'
 import { RowCheck } from '../RowCheck'
-import { Sheet, SheetContent, SheetTrigger } from '../Sheet'
+import { Sheet, SheetContent } from '../Sheet'
+import { SheetRowTrigger } from '../SheetRowTrigger'
 
 const SIGNATURES: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7]
 
@@ -39,20 +39,10 @@ export function KeysChecklist({
           setOpen(next)
         }}
       >
-        <SheetTrigger
-          render={
-            <button
-              type="button"
-              className="-mx-2 flex min-h-11 w-[calc(100%+1rem)] items-center justify-between gap-3 rounded-control px-2 text-left transition-colors duration-200 ease-out hover:bg-muted"
-            />
-          }
-        >
-          <span className="min-w-0 text-foreground">{label}</span>
-          <span className="flex shrink-0 items-center gap-1 text-muted-foreground">
-            {t('picker.chosen', { count: chosen.size, total: SIGNATURES.length })}
-            <OpensMark />
-          </span>
-        </SheetTrigger>
+        <SheetRowTrigger
+          label={label}
+          value={t('picker.chosen', { count: chosen.size, total: SIGNATURES.length })}
+        />
         <SheetContent
           title={label}
           footer={

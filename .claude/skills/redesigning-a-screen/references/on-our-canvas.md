@@ -19,13 +19,13 @@ loop `redesigning-a-screen` sets out; `owner-way` and `CLAUDE.md` still bind eve
 
 - **Read the rulings first** (the area's spec, "The rulings as they stand"). Nothing a ruling removed comes back.
 - **What is found is fixed, the same turn** (`owner-way`: fix what you notice), as one turn of the loop: canvas,
-  checks, publish, the ruling in the spec, the feedback log, the drawing, commit and push. Only when the owner asked
+  checks, publish, the ruling in the spec, the drawing, commit and push. Only when the owner asked
   for a review alone (a pasted skill sent with no words from the owner runs as a read-only review of the board in
   hand) does it change nothing; "fix" or "implement all" then builds every finding in one turn.
 - **A change to the kit or a generator is ours** (`owner-way`, Whose decision): make it, then say in the report which
   boards it changes.
 - **Measure, then say.** Every finding cites a number from the runtime or a line of the generator.
-- **The words are the owner's:** musician's terms, `avoid-words.test.ts`, every string in `en` and `ru` when ported.
+- **The words are the owner's:** musician's terms, the rejected phrases in `ux-writing`, every string in `en` and `ru` when ported.
 
 Read by `design-consistency` (with its spacing audit), `interface-review`, `ux-writing`, and this skill's
 [screen-design](screen-design.md), [states](states.md), [phone-from-laptop](phone-from-laptop.md) and

@@ -1,20 +1,109 @@
-# What the owner has asked for, by area
+# What the owner has asked for, by area (history)
 
-Standing rulings, latest words first where they changed. Read the area before changing it, then check the code: a point here
-was either built or is still open. Add a ruling here the same day it is given and delete what it overrules (git keeps it; nothing is struck through). Quotes are the
-owner's, typos fixed.
+Written no more (owner, 2026-12-10: "write in the one place spec"): every decision now goes only into its area's spec
+(`design/specs/<area>.md`, The rulings as they stand). This file is history: searched with `grep` for the thing in
+hand (a control's name, a "Never"), never read whole, never added to. Where it and a spec differ, the spec wins.
 
 
 ## Score editor
 
 ### The bar, the menus and Credits
 
+- **One scroller (owner, 2026-12-10: "we have two scroll bars"):** the Player and the editor never scroll as a page;
+  only the score, the panel and the keys scroll inside themselves. Never a bare page under the keys.
+- **The panel as a window (owner, 2026-12-10: "docked to the right left bottom like a normal window … or even
+  maximize or proper close", Rider's tool windows):** a View mode ⋮ in the panel's head docks it left, right or at the
+  bottom, floats it (moved by its head, resized by its edges) or maximises it, and Hides it; wide places lay its
+  sections in columns. Never a panel that can only float or dock left.
+- **Tab walks the whole editor (owner, 2026-12-10: "a lot of things you didnt account for the tab walking"):** a printed
+  text's ring hugs the text, never its 44 target; clipped key grids open while focused. Never a ring cut by a line, a
+  grid or a scrollbar.
+- **Build a chord as Flat's Chord panel (the loop, 2026-12-10, from the owner's "proper styles and layout"):** Root ·
+  Quality · Bass tabs, quiet grids, each choice advancing to the next tab, Add at the foot. Never rows of bordered
+  chips.
+- **The chord autocomplete (owner, 2026-12-10: "make proper refactor with proper styles and layout"; "i dont quite
+  like the styles of the autocomplete and the text box"):** under the chord's own box, a list of chords with their
+  notes, ↑ ↓ and Enter, "Build a chord…" at its foot, as Dorico's popover and Flat's quick entry. Never bordered chip
+  walls, never a card wrapping the box and its list as one shape.
+- **Layout live (owner, 2026-12-10: "remove the preview and make proper implementation of the layout to be live"):**
+  Layout keeps the toolbar, the editable page and the keys; no "Preview of your score", no thumbnail. Never call the
+  live page a preview, or hide the tools for a panel.
+- **Chords typed in their own box (owner, 2026-12-10: "i want to type direclty in the chord box and not in a separate
+  box"):** the printed chord becomes its text box, in its own face and size, growing as it is typed; suggestions and
+  the wizard in a strip under it. Never a field card laid over the chord.
+- **Chord symbols as text boxes (owner, 2026-12-10: "selected like a text box and double click to edit … drag and
+  drop freely … like in powerpoint"):** a click frames the chord, a double click types it in place, a drag moves it
+  freely with PowerPoint's guides (row line, beat centre, even gaps) and a tip naming the place. Never again a click
+  that opens a field, a caret bar beside a chosen thing, or a grey box round typed text.
+- **Feathered beams (the loop, 2026-12-10, Sibelius's keypad, Dorico's, MuseScore's):** Beams' toggles fan a beam
+  group for accel. or rit., drawn by the app as Verovio ignores the beam's form.
+- **Five-stroke tremolos (the loop, 2026-12-10, Sibelius's keypad):** Ornaments and the two-note tremolos run to five
+  strokes; a four-stroke two-note tremolo now survives reopening.
+- **Ossia (the loop, 2026-12-10, MuseScore's, Dorico's and Sibelius's ossia staff):** Bars' Ossia, Swap with ossia
+  and Remove ossia, and the menus' Paste as ossia, print another way to play chosen bars on a small staff over them,
+  never played.
+- **Reset positions (the loop, 2026-12-10, MuseScore's Reset shapes and positions):** ⌘⇧P with no mark chosen,
+  and Bars' key after Chord symbols from the notes, put every moved mark in the chosen bars back.
+- **Swap staves (the loop, 2026-12-10, Dorico's Swap Staves):** Notes' key after Exchange voices trades the chosen
+  bars' notes between the piano's upper and lower staff.
+- **Extend and Shorten to next note (the loop, 2026-12-10, Dorico's Extend and Shorten To Next Event):** Notes'
+  keys after the Scissors fill the rest after the chosen notes, or cut a held note back to the next note of its voice.
+- **Chord symbols from the notes (the loop, 2026-12-10, Dorico's Generate Chord Symbols from Selection):** Bars'
+  key after Realize chord symbols names the chosen bars' chords from their notes, beat by beat, where they change.
+- **Paste into voice 1 and 2 (the loop, 2026-12-10, Dorico's Paste Into Voice):** the right-click menus paste the
+  copied notes into one voice of the piano staff, the other voice kept.
+- **Scissors (the loop, 2026-12-10, Dorico's U and ⌥U):** Notes' keys after Force duration cut the chosen notes after
+  the chosen value (⇧U) or into it (⌥U), as separate notes.
+- **Bar number (the loop, 2026-12-10, Sibelius's and Dorico's bar number change):** Bars' key after Not counted sets
+  the number a bar prints; the bars after it count on from there.
+- **Auto beam (the loop, 2026-12-10, MuseScore's beam palette, Dorico's Reset Beaming):** the first beam key returns
+  the chosen notes to the meter's beaming.
+- **Nashville number (the loop, 2026-12-10, MuseScore's Add › Text):** Text's key after Roman numeral prints the
+  chord as its degree in the key under the staff (4, 6m7, 1/3).
+- **Remove system breaks (the loop, 2026-12-10, MuseScore's Tools):** Bars' key after System break clears the
+  breaks in the chosen bars, or the whole song when nothing is chosen.
+- **Suppress courtesy accidental (the loop, 2026-12-10, Sibelius's keypad .):** Pitch's toggle after Remove
+  accidentals leaves the automatic courtesy accidental off the chosen notes.
+- **Remove accidentals (the loop, 2026-12-10, Sibelius's keypad 0):** Pitch's key after Courtesy accidental returns
+  the chosen notes to the key's pitches, every printed accidental gone.
+- **Remove selected range (the loop, 2026-12-10, MuseScore's Ctrl+Del):** ⌘Delete takes the chosen span's time out
+  of every staff; the bar shortens.
+- **Five caesuras (the loop, 2026-12-10, Dorico's Holds and Pauses):** Articulations hold Caesura, Thick, Short,
+  Curved and Single-stroke after the Breath mark; MusicXML 4's caesura values both ways.
+- **Paste half and double duration, Swap with clipboard (the loop, 2026-12-10, MuseScore's Edit menu):** the
+  right-click menu after Paste.
+- **Natural sharp and Natural flat (the loop, 2026-12-10, MuseScore's palette, Sibelius's keypad):** Pitch's keys
+  after Triple sharp print ♮♯ and ♮♭; MusicXML both ways.
+- **Replay in the editor (the loop, 2026-12-10, Sibelius's Replay):** ⌥Space plays again from where Play last
+  started, as the Player's.
+- **Force duration (the loop, 2026-12-10, Dorico's Force duration):** Notes' toggle after Laissez vibrer tie writes
+  the chosen notes as one value each, never split at the beats.
+- **Exchange voices (the loop, 2026-12-10, MuseScore's Exchange voice 1-2, Dorico's Swap Voice Contents):** Notes'
+  key after Voice 2 swaps the chosen bars' two voices on the piano staff.
+- **Realize chord symbols (the loop, 2026-12-10, MuseScore's Tools):** Bars' key after Fill with slashes writes the
+  chosen bars' chord symbols as close chords on the staff at the caret, each held to the next symbol.
+- **Boxed text (the loop, 2026-12-10, Sibelius's Boxed text, MuseScore's frame):** a toggle after Text that frames
+  the chosen note's text; MusicXML's rectangle enclosure both ways.
+- **Bar length (the loop, 2026-12-10, MuseScore's Actual duration):** Bars' key with a units stepper; and the
+  score now pans to a Tab's focus, so no ring is cut under the keys.
+- **Delete empty bars at end (the loop, 2026-12-10, MuseScore's Remove empty trailing measures):** Bars' key after
+  Join bars; the app's Bars order brought to the board's.
+- **Rhythmic slashes (the loop, 2026-12-10, MuseScore's Toggle rhythmic slash notation):** the chosen notes as
+  slashes on the middle line, stems and beams kept, silent; a toggle beside Notehead.
+- **Fill with slashes (the loop, 2026-12-10, MuseScore's Tools, Dorico's slash regions):** Bars' key fills each
+  empty chosen bar with a stemless, silent slash per beat on the middle line.
+- **Lyrics (.txt) export (the loop, 2026-12-10, Sibelius's Export Lyrics, MuseScore's Copy lyrics):** Export's
+  row after MIDI on a song with words; each verse as plain text, a paragraph per section.
+- **Unroll repeats (the loop, 2026-12-10, MuseScore's Tools › Unroll repeats):** the score written out as the Player
+  plays it, repeat signs and jumps gone, each pass taking its verse; greyed while there are no repeats.
+- **Figured bass (the loop, 2026-12-10, MuseScore's Add › Text › Figured bass):** Text's ⇧G field over the chosen
+  note, the figures stacked under the lowest staff, ♯ ♭ ♮ from # b n; editable where they print.
 - **The laptop editor as Flat's new editor: a rail, one panel, the name a menu (owner, 2026-11-26: "this now are the new
   settings … we dont need legacy settings"; "the header look like this and the title like this with these options"; "I
   dont like how this arrangement is centered"; "make proper wordings not takes"):** a rail beside one panel (Versions,
   View, Notation, Instruments, Layout, Audio; Search and Shortcuts at its foot). The song's name with ▾ is the score's
   menu: Credits, Transpose, Recordings, then after a hairline Share link, Export ›, Print, and Keyboard shortcuts. The
-  mode sits beside the name, never centred. Layout shows "Preview of your score". Flat's legacy Document settings page
+  mode sits beside the name, never centred. Flat's legacy Document settings page
   is not built. "Takes" is "Recordings" everywhere (a take, Recording 3; No recordings yet).
 - **No Done in the bar (owner, 2026-11-26: "and what is with this done button. why is it here"; "we are now on the
   player and editor not finished"):** the ink Done, which read as a save the app already makes and outshone the music,
@@ -68,8 +157,21 @@ owner's, typos fixed.
   rest; the key signature's sharp on F; the heading as the song names its section ("Verse").
 - **The score stays under the eye (2026-11-17):** hiding or showing the keys leaves the caret's line where it was
   mid-score; only at the score's end, with no room to scroll, does the music settle down.
-- **No "Use for new songs" in Layout (2026-11-17):** a saved layout default would make Reset mean two things and add a
-  hidden setting; every new song starts from the one layout, and Reset returns to it (fewer settings).
+- **Export opens on a Printable PDF (2026-12-10, owner: "improve the export or print"):** a real `.pdf` of the
+  song's pages, first in every export list as Flat's; page range and copies stay the browser's print dialog's, the
+  staves and paper their own homes (Instruments, Layout).
+- **The toolbar holds Flat's essentials and a Lasso (2026-12-10, owner: "what about the toolbar at the top, do we use
+  it properly"):** Voice 2 and Respell join ♮ ♯ ♭; a Lasso draws a box over the score and selects what it covers.
+- **The chord popup and the menus read at once (2026-12-10, owner: "the adding chord popup and other popups"):** the
+  suggested chords wrap, three and a half rows at most; ⌘K is the chord field, the editor's Search `/`; menus wear a
+  thicker glass so the score behind never smears into a grey cloud.
+- **The title block moves, as Sibelius's (2026-12-10, owner: "everything editable and draggable on the score"):** the
+  title and the credits each drag up or down on the page (Sibelius's page-aligned text moves vertically only); a click
+  still types in place.
+- **Use for new songs in Layout (2026-12-09, owner: "check whether you removed other features with such excuses";
+  replaces the ruling of 2026-11-17 that left it out):** Layout's foot holds Use for new songs and Reset, as Dorico's
+  Layout Options' Save as Default and Reset to Default: the song's layout becomes the one every new song starts from
+  ("New songs will use this layout · Undo"), and Reset returns the song to it; both grey while the song already has it.
 - **The editor's foot reaches the screen's edge, as Flat's:** what stands last (the keys, else the palette) runs on
   under the home indicator, its own paper filling the inset, instead of a bare band of page under it.
 - **Laptop and phone:** on a laptop a docked side panel and a note-entry toolbar, never a folded bar at the foot
@@ -114,6 +216,40 @@ owner's, typos fixed.
   (write as common in 5/4). With no note chosen, Pitch, Articulations, Ornaments, Dynamics and the tempo marks keep
   every key in its place at 40%, disabled, "Choose a note" their tooltip; the phone's row the same; no line of text
   stands in their place. Replaces R32-B's "only the tools that act on what is chosen are drawn".
+- **Publish in batches (owner, 2026-12-10: "do you really need to publish the artifact so often, don't you have it locally?"):** boards are checked locally from their shots; the canvas is published once a queue item is finished or about five ledger lines are pending, never after each change.
+- **A tuplet from a chosen note (the loop, 2026-12-10):** the note opens the group and the rest of its span becomes the tuplet's rests, as Sibelius; it no longer knocks the bar off the grid.
+- **A line's end dragged (owner's ask, real-life gestures, 2026-12-10):** left moves bars to the next line, right brings them back.
+- **A mark ⌥-dragged is copied (owner's ask, real-life gestures, 2026-12-10):** the copy lands on the note nearest the drop.
+- **A note dragged onto the other hand's staff (owner's ask, real-life gestures, 2026-12-10):** it crosses there at its own pitch, the other staff shaded while it hovers.
+- **A tuplet dragged across its notes (owner's ask, real-life gestures, 2026-12-10):** its number and bracket go to the other side.
+- **A slur's arch dragged (owner's ask, real-life gestures, 2026-12-10):** a chosen slur's middle knob deepens or flattens it.
+- **A tie dragged across its notes (owner's ask, real-life gestures, 2026-12-10):** a chosen tie dragged toward the other side of its notes flips there.
+- **A beam dragged across its notes (owner's ask, real-life gestures, 2026-12-10):** the beam is a grip; dropped past the heads it flips every stem under it.
+- **A stem's length dragged (owner's ask, real-life gestures, 2026-12-10):** an unbeamed stem's tip dragged along it lengthens or shortens it, released where the preview ends.
+- **A rest dragged up or down (owner's ask, real-life gestures, 2026-12-10):** a printed rest drags by staff positions, kept in the layout as the labels' places are.
+- **A palette tile dragged onto a note (owner's ask, real-life gestures, 2026-12-10):** MuseScore's drag from the palette: the tile's face follows the pointer and, dropped on a note, chooses it and acts; a 350 ms hold on touch.
+- **Hairpins drawn out from a note (owner's ask, real-life gestures, 2026-12-10):** the chosen note's wedge grips under its staff, dragged to a note, draw a crescendo (<) or a diminuendo (>).
+- **A note dragged sideways (owner's ask, real-life gestures, 2026-12-10):** the chosen note's grip moves it in time past its neighbours; swapping no longer fails in parts with overlapping notes.
+- **Ties and slurs drawn as arcs (owner's ask, real-life gestures, 2026-12-10):** the chosen note's arc grip, dragged to a note, ties (next note, same pitch) or slurs.
+- **Beams drawn stem to stem (owner's ask, real-life gestures, 2026-12-10):** a drag from a stem's tip to another stem's tip beams the notes between, as a pen would.
+- **A section's words (owner's ask, everything typed in place, 2026-12-10):** the section name's menu has Words… for the text after the name; the menu opens on release, so the name still drags.
+- **Typed popovers open on the value (owner's ask, everything editable in place, 2026-12-09):** tempo, key and time popovers hold the current value, selected; a double-click on a dynamic opens it.
+- **Full screen (owner's ask on the layout, 2026-12-09):** the laptop toolbar's Full screen after the zoom, ⇧⌘F, as Flat and Dorico; Exit full screen turns it back.
+- **The panel popped out (owner's ask, 2026-12-09):** Pop out in each panel's head floats it over the score as a window moved by its head; Dock puts it back.
+- **Articulations dragged freely (2026-12-09):** a chosen staccato, accent or any articulation drags in both axes.
+- **A lyrics line and the chord names dragged (2026-12-09):** a syllable or chord name dragged up or down moves its whole line; sideways it still moves to another note.
+- **A slur and a pedal mark dragged freely (2026-12-09):** a chosen slur or pedal mark drags in both axes; Reset position and Undo return it.
+- **How is it printed? (Flat's release notes, 2026-12-09):** importing a part named Clarinet in B♭ with no transposition asks For B♭ · Concert pitch.
+- **Duplicate and / (Flat's release notes, 2026-12-09):** the song's name menu has Duplicate before Share link; / opens Search.
+- **Ties into each ending (Flat's release notes, 2026-12-09):** Tie on the note before a 1st ending ties it into every ending; playback holds it each pass.
+- **The score's menu by key (Flat's release notes, 2026-12-09):** ⇧F10 and the Menu key open the right-click menu at the chosen notes or the caret.
+- **Audio with click (Flat's release notes, 2026-12-09):** Export lists Audio with click (.wav) after Audio, on both sizes.
+- **Repeats after D.C. and D.S. (Flat's release notes, 2026-12-09):** a switch under Play repeats, off by default; on, repeats and endings play again after a jump.
+- **Tempo section and tempo words (Flat's release notes, 2026-12-09):** Tempo after Bars in the palette; Larghissimo to Prestissimo print their word before the mark.
+- **Stem up and Stem down (Flat's release notes, 2026-12-09):** in Pitch and representation after the cross-staff keys; set the chosen notes' stems and their beam's.
+- **The palette's sections by key (Flat's release notes, 2026-12-09):** ⌘⌥1 to ⌘⌥9 open Note to Time, unfolded, at the top, the first key focused.
+- **Bar marks dragged freely (owner, 2026-12-09: "also other things on the score"):** rehearsal marks, segno, coda, Fine, To Coda, D.C./D.S. and repeat times dragged anywhere, kept in the song's layout, one Undo.
+- **The palette's names on or off (owner, 2026-12-09: "options with names and with no names switch like flat"):** a Names switch in the Notation panel's head and the phone's open sheet turns the icon tables into two columns of sign and name; off, icons with tooltips.
 - **The palette's section titles in the sans (2026-11-15):** 15, 600, ink, as the Editor boards draw them, never the
   book serif.
 - **The palette's marks in the boards' serif (2026-11-18):** dynamics, ornaments and articulations (mf, p, tr, >) keep
@@ -151,8 +287,10 @@ owner's, typos fixed.
   with no hand under it), the editor's keys centre on C3 to C5; with notes at the caret they follow them.
 - **The keys beside the docked panel (2026-11-15):** on a laptop the keys run from the panel's edge to the screen's edge
   and the panel runs on to the screen's foot; the keys never pass under the panel.
-- **A slower hand's chord written as one (2026-11-17):** keys struck within 100 ms (Dorico's default) are one chord;
-  fixed, with no setting (fewer settings).
+- **A slower hand's chord written as one (2026-11-17; the setting 2026-12-09, owner: "check whether you removed
+  other features with such excuses"):** keys struck within the chord window are one chord: Settings › MIDI keyboard ›
+  Chords › Chord detection, Tight 60 ms · Normal 100 ms (Dorico's default) · Loose 160 ms, as Sibelius's step-time
+  chord tolerance.
 - **Go to bar (2026-11-17; Flat's and Dorico's ⌘G):** ⌘G hangs a small card under the sheet's head, the caret's bar in
   its field and "of 16" beside it; Enter takes the caret to that bar's first beat; listed in the shortcuts sheet.
 - **Tie writes the next note tied (2026-11-17):** with the caret after a written note or chord, `,` holds it on at the
@@ -176,6 +314,245 @@ owner's, typos fixed.
 - **Cross-staff (2026-11-17):** Cross to upper staff and Cross to lower staff after the octave pair in Pitch, ⌘⇧↑ ⌘⇧↓,
   as Dorico's: the notes drawn on the piano's other staff, still their hand's; the key toward their own staff brings
   them back.
+
+- **Turkish accidentals (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Pitch gains
+  Koma, Bakiye, Küçük and Büyük mücenneb, sharp and flat, after the quarter tones, as Dorico's 53-EDO Turkish set;
+  they sound in commas of 1200/53 cents and round-trip through MusicXML. Sori and Koron follow, Dorico's 17-EDO
+  Persian pair.
+
+- **Quarter tones as arrows (2026-12-10, owner: "such exuses are not correct"):** Layout › Accidentals gains
+  Quarter tones, Stein-Zimmermann or Arrows (Gould's), as Dorico's accidental systems.
+
+- **Parts (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Export gains Parts (.pdf)
+  after Printable PDF: each instrument's part on its own pages, zipped, as MuseScore's and Dorico's; shown only for a
+  song of two or more instruments.
+
+- **Not counted (2026-12-10, owner: "implement all the musescore features"):** Bars gains Not counted, a bar left
+  out of the numbering, as MuseScore's Exclude from measure count.
+
+- **Text after the music (2026-12-10, owner: "implement all the musescore features"):** Credits gains a text
+  printed under the last line, as MuseScore's text frame, for a hymn's further verses.
+
+- **Split bar and Join bars (2026-12-10, owner: "implement all the musescore features"):** Bars gains Split bar
+  (at the caret) and Join bars (the chosen bars into one irregular bar), as MuseScore's Tools › Measures.
+
+- **Chord symbols by playing move on (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):**
+  a chord played into the chord symbols is written, then the caret steps on, as Sibelius's.
+
+- **Search runs every shortcut (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):**
+  Search lists the screen's shortcuts after its suggested acts and runs the one chosen, as Dorico's Jump bar.
+
+- **Movements (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Bars gains New
+  movement, as Dorico's flows: a final barline before it, a new line, its bars counted from 1 with full staff names.
+
+- **2-up and Booklet (2026-12-10, owner: "improve the export or print"):** Export gains 2-up (.pdf) and Booklet
+  (.pdf) after Parts, as Dorico's page arrangements, two pages a landscape sheet, the booklet folded in order.
+
+- **Test sound (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** each staff's card in
+  Audio › Volume plays a short arpeggio at its level and pan, as Sibelius's Mixer.
+
+- **Scrub (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** ⇧[ and ⇧] step the
+  editor's caret beat by beat and sound every staff, as Sibelius's scrub; the Player's arrows already do it.
+
+- **Gap after final barlines (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):**
+  Playback options gains it, 2 s at first, as Sibelius's Performance option; play pauses after a final barline
+  inside the song.
+
+- **All notes off (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Playback options
+  ends in All notes off (⇧O), as Sibelius's, silencing every held key and pedal.
+
+- **Live tempo's options (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Count-in, Tap
+  points (Beat · Half bar · Bar), Beat multiples and Sensitivity (Smooth to Follow) in a card before Record, as Sibelius's Live Tempo Options, saved
+  with the song.
+
+- **Live tempo's graph (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** the Live tempo
+  card draws the kept tempo beat by beat over the written tempo, as Sibelius's Live Tempo Display; Calibrate stays out
+  by the ruling that deleted Calibrate timing.
+
+- **Live tempo (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Audio gains Live
+  tempo after Tuning: Record, tap Space on each beat, the music follows; Play live tempo plays it back, Clear with
+  Undo, as Sibelius's Play › Live Tempo.
+
+- **Shape notes (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** View gains Shape notes
+  after Note colours: Aikin's seven heads by the note's degree in the key, as Flat's view option and Sibelius's Apply
+  Shape Notes; Note names win over it.
+
+- **Organ (2026-12-10, owner: "such exuses are not correct"):** New instrument's Organ adds a treble and a bass staff
+  under one brace, named once; two adjacent same-named staves, the lower in bass clef, are one instrument.
+
+- **Low-CPU playback (2026-12-10, owner: "such exuses are not correct"):** Playback options ends in Low-CPU playback,
+  as Flat's: the Room plays dry while it is on; exports keep it.
+
+- **Lines (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Line, Dashed line, Line with
+  arrow, Dashed line with arrow and Wavy line after the brackets, as Dorico's Lines panel; the app redraws Verovio's
+  bracket as each.
+
+- **Brackets (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** Bracket, Dashed bracket and
+  Dotted bracket after Slur, as Dorico's hooked lines; dragged, stretched and deleted as an octave line.
+
+- **Triple flat and Triple sharp (2026-12-10, owner: "such exuses are not correct"):** Pitch's accidentals reach
+  three after Double sharp, as Dorico's and MuseScore's.
+
+- **22ma, 22mb and Loco (2026-12-10, owner: "such exuses are not correct"):** Pitch's octave lines reach three
+  octaves after 15mb; loco is a technique word after ord.
+
+- **Pan per part (2026-12-10, owner: "add features from the musescore dorico flat sibelius"):** each staff's card in
+  Audio › Volume has Pan under its level, L 100 to R 100 in tens, C in the middle, as every editor's mixer.
+
+- **Tuning in Audio (2026-12-09, owner: "check whether you removed other features with such excuses"):** Audio's
+  Tuning after Room, Concert pitch A = 440 Hz on a stepper (415–466), as Flat's, MuseScore's and Sibelius's master
+  tuning, for playing along with a piano or a recording that is not at 440; app-wide, the drums untouched.
+
+- **Retrospective record (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** MIDI
+  keyboard's Retrospective record under Record (⌘⌥R), as Dorico's: the last phrase played without Record armed becomes a
+  recording, reviewed as any other.
+
+- **Transposing score (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** View › On the
+  page holds Transposing score (off); Clarinet in B♭ prints a tone up with its own key when it is on.
+
+- **Select filters (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Select after
+  Paste holds All of the staff, More, Top note, Bottom note, Voice 1 and Voice 2, as Dorico's Edit › Filter and
+  Sibelius's Select.
+
+- **MIDI import options (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Import
+  asks a MIDI file's Split point and Quantize before it makes the song, as Dorico's Import MIDI dialog.
+
+- **Laissez vibrer tie (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Notes holds
+  Laissez vibrer tie after Cue size, as Dorico's laissez vibrer and Sibelius's tie into nothing.
+
+- **Detect grace notes (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your
+  recording holds Detect grace notes, on, after Fill gaps, as Dorico's quantize option.
+
+- **Labels dragged freely (2026-12-09, owner: "tempo or verse are also text that is freely movable"):** a line's
+  label with its tempo drags anywhere and stays, in every view and print; Shift+drag moves a section to another bar.
+- **Marks dragged freely (2026-12-09, owner: "freely movable on the score like the musescore does"):** a drag moves a
+  dynamic, word, tempo change, fermata or hairpin anywhere by half spaces and it stays; Shift+drag moves it to another
+  beat; Reset position returns it.
+- **Dorico's popovers (2026-12-09, owner: "the adding chord popup and other popups"):** Type a tempo ⌥⇧T, Type a key
+  ⌥⇧K, Type a time signature ⌥⇧M: a field at the caret reads q = 96, Allegro, E♭, f♯, 3/4, C.
+- **The title and credits typed in place (2026-12-09, owner: "is the text itself editable inline"):** a click on the
+  printed title, subtitle or a credit's names types there, Enter writes and Esc restores, as Flat and Sibelius; the
+  Credits page stays in the menu.
+- **Right-click menus (2026-12-09, owner: "what about the right click menus also"):** a right-click on a note or mark
+  opens Cut, Copy, Paste, the pitch acts, Tie, Voice 2, Flip, Hide and Delete at the pointer; on blank paper Paste,
+  Chord symbol, Lyrics, Dynamic, Text, Rehearsal mark, the bar acts and the repeats, as Sibelius's Item and Create
+  menus; each with its keys.
+- **Image export (2026-12-09, owner: "implement all the musescore features"):** Export gains Image (.png) after
+  Graphics (.svg): each page at 300 dpi, several zipped, as Dorico's and MuseScore's PNG export.
+- **Note names C D E · Do Re Mi · C D H (2026-12-09, owner: "implement all the musescore features"):** Settings ›
+  Notes gains Note names after Middle C, as Flat's Piano Key Naming: the keys and the named noteheads spell each note in
+  letters, fixed-do syllables or German; chord symbols stay in letters. Note names now print in the editor's sheet too.
+- **Note colours (2026-12-09, owner: "implement all the musescore features"):** View gains Note colours after Note
+  names: each notehead in its Boomwhackers colour by pitch, as Flat's Note heads › Color and Sibelius's Boomwhacker
+  Note Colors; the played and chosen notes keep their own colours.
+- **Graphics export (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Export ends in
+  Graphics (.svg): each page as an SVG, several zipped, as Dorico's, MuseScore's and Flat's image export.
+
+- **Accidentals (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Layout holds
+  Accidentals after Tuplets: Rule (Common practice · Every note) and Courtesy accidentals (Show · Hide), as Dorico's
+  Notation Options.
+
+- **Play on pass (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Barlines and repeats
+  ends in Play on pass ▾, passes 1 to 8 for the chosen notes, as Sibelius's and Dorico's Play on pass.
+
+- **Tuplets (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Layout holds Tuplets after
+  Beam groups: Number (3 · 3:2 · None) and Bracket (Auto · Always · Never), as Dorico's and Sibelius's tuplet styles.
+
+- **Move a mark (2026-12-09, owner: "make everything on the score editable"):** ↑ ↓ move a chosen dynamic, word,
+  hairpin or fermata by half a space, ⌘ with them by two; Move up, Move down and Reset position (⌘⇧P) after Hide, as
+  Sibelius's nudging and Reset Position.
+
+- **Beam groups (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Layout holds Beam
+  groups (Standard · Each beat) after Bars, as Dorico's Beam Grouping and Sibelius's Beam and Rest Groups.
+
+- **Hide (2026-12-09, owner: "make everything on the score editable"; "add features from the musescore dorico flat
+  sibelius"):** Articulations holds Hide (⌘⇧H) after Flip, as Sibelius's Hide or Show: a hidden mark is grey in Edit,
+  printed nowhere, still played.
+
+- **Balance voices (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Playback options
+  holds Balance voices, on, after Rubato, as Dorico's automatic voice balancing: each chord's top note sings over the
+  rest.
+
+- **Espressivo and Rubato (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Playback
+  options holds Espressivo (default Espressivo) and Rubato (default Meccanico) before Play repeats, as Sibelius's
+  Performance: each phrase swells and slows at its end.
+
+- **MIDI export as played (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** a MIDI file
+  keeps the score's swing and the articulations' lengths, as Sibelius's export.
+
+- **Play repeats (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** the Player's and the
+  editor's Playback options hold Play repeats, on, as MuseScore's, Dorico's and Sibelius's; off, every bar plays once
+  as written; on, the editor's Play follows repeats from the caret.
+
+- **Ignore notes softer than (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** MIDI
+  keyboard › Input holds Ignore notes softer than (Off, velocity 4 to 64), as Sibelius's Omit wrong notes.
+
+- **Overdub (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your recording
+  holds Overdub, off, after Split hands automatically: Save keeps what is written and puts the recording in voice 2,
+  as Sibelius's Overdub; Save says Written into bars 3–10, with Undo.
+
+- **Split hands automatically (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review
+  your recording holds Split hands automatically, off, after Hide raw notes, as Sibelius's automatic keyboard split.
+
+- **Detect staccato and tenuto (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):**
+  Review your recording holds Detect staccato and Detect tenuto, both on, after Detect grace notes, as Sibelius's
+  Notate options.
+
+- **Beam keys (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Start beam and Start
+  secondary beam join Join beams and No beam, as Sibelius's keypad.
+
+- **Type a dynamic (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Dynamics opens
+  with Type a dynamic (⇧D), a field at the note, as Dorico's dynamics popover.
+
+- **Fixed velocity (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** While editing holds
+  Fixed velocity (off): a note is heard at the dynamic in force, as Dorico's auditioning.
+
+- **MIDI input (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** MIDI keyboard's
+  Input holds Suspend in the background and Filter out controllers, both off, as Dorico's MIDI Input.
+
+- **MIDI Learn (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Settings › MIDI
+  keyboard › Commands learns a pedal or pad for Play or stop, Next bar, Previous bar and Undo, as Dorico's MIDI Learn,
+  acting in the Player and the editor.
+
+- **Rotate (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Pitch and representation
+  holds Rotate after Invert, as Dorico's Transform.
+
+- **Bar numbers every 5 and 10 bars (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):**
+  Layout's Bar numbers adds Every 5 bars and Every 10 bars, as Dorico's interval and Sibelius's Every n bars.
+
+- **Fill gaps (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Review your recording
+  holds Fill gaps, on, before Hide raw notes, as Dorico's quantize option.
+
+- **Buzz roll (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Ornaments holds Buzz roll
+  after the tremolos, as Sibelius's keypad (F9).
+
+- **Cue size (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Notes holds Cue size after
+  Triple dotted, as Sibelius's keypad (F8) and MuseScore's small notes.
+
+- **Quarter tones (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Pitch holds Quarter
+  sharp, Three-quarter sharp, Quarter flat and Three-quarter flat after Double sharp, printed and sounded, as
+  Sibelius's keypad (F12) and Flat's quarter-tone accidentals.
+
+- **Bracketed notehead (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Notehead ▾
+  ends in Bracketed, as Sibelius's keypad (F8).
+
+- **Breve and triple dot (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Notes holds
+  Breve before Whole note and Triple dotted after Double dotted, as Sibelius's keypad (F8).
+
+- **Four-bar repeat (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Bars' repeats run
+  one, two and four bars, as Sibelius's keypad, the sign on the middle barline.
+
+- **Tremolos to four strokes, Remove articulations (2026-12-09, owner: "add features from the musescore dorico flat
+  sibelius"):** single and two-note tremolos of one to four strokes, as Flat's; Remove articulations, as Sibelius's
+  keypad 0.
+
+- **Every articulation of Sibelius's keypad (2026-12-09, owner: "add features from the musescore dorico flat
+  sibelius"):** Articulations holds Short and Long fermata, Up-bow, Down-bow, Stopped, Open, Scoop, Plop, Doit and
+  Fall beside the app's own, as Sibelius's keypad, Flat's and Dorico's palettes; one of a kind on a note at a time.
+
+- **Notes out of range in Edit (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** a note
+  past its instrument's comfortable range dark red, past its professional range red, as Sibelius's and Dorico's; View
+  › Notes out of range turns it off, in the editor alone; never in the Player or a print.
 
 ### Recordings
 
@@ -400,13 +777,22 @@ owner's, typos fixed.
   hidden, the name and glyph soft; the last part shown keeps its eye, greyed); in the editor Edit instruments. Every
   settings page a row or a header button opens is a full page under the status bar with ← and its title centred, Back
   going where it came from. Never again on a phone: a ✕ drawer for settings, a Parts button of its own.
+- **The band's phone settings are drawers, their controls in place (owner, 2026-12-09: "and make proper drawers and
+  proper componentns librraries. these current controls are very bad and not good ui"):** on a phone, Playback options,
+  Piano keys, Transpose and MIDI keyboard rise from the foot as the kit's bottom sheet (BSHEET: grabber, title centred,
+  no ✕ and no Done; a swipe, the backdrop or Esc closes it), as Flat's phone tools (`FLAT_UI_SHELL_AND_MOTION.md`,
+  useToolBottomSheet: a tool opens a bottom sheet under 768). A value is set where it shows, never on a page of its
+  own: Playback speed is the − 1.0× + stepper, Mode (Listen · Wait), Hands (Both hands · Right hand · Left hand) and
+  Metronome (Count-in · On · Off) are segmented rows in one card, as Flat's MobilePlaybackSettings keeps speed's − / +
+  and the metronome's three buttons in the sheet (`FLAT_PLAYER_AND_PIANO.md` 1.2, 1.4); Piano (3D · 2D · Off) and
+  Labels (None · C only · All notes) the same. Only Audio, a list of its own, opens inside the drawer with ←, as does
+  MIDI keyboard's Keyboard. Replaces "Playback options is a page of rows, each opening its own page"; ☰ stays Flat's
+  panel. Never again: a page for one choice of three.
 - **☰ and the settings pages as Flat's; no Duplicate or Archive (owner, 2026-11-26: "and also the settings pages, and
   also remove the duplicate and archive the song, and also refactor the hands setting and the metronome and other
   settings"):** on a phone ☰ is Flat's menu (flat-score-editor 083): a panel dropping from ☰ under the header, never a
   bottom sheet; Practice | Edit at its top; each row its glyph, its name, its value soft and an arrow. No Done on a
-  phone settings page. Playback options is a page of rows, each opening its own page with ← whose choices are rows with
-  the current one checked (Hands: Both hands, Right hand, Left hand; Metronome: Count-in, On, Off; Playback speed: the −
-  1.0× + stepper over 0.5×, 0.75×, 1.0×). Duplicate song and Archive song are not in the song's menu on either size (the
+  phone settings page. Playback options is a drawer since 2026-12-09 (below). Duplicate song and Archive song are not in the song's menu on either size (the
   library's row keeps them). Never again: a bottom-sheet ☰, pop-up values inside a phone settings sheet, Done on a phone
   settings page, Duplicate or Archive in the song's menu.
 - **Audio in Playback options; Version history in ☰ (owner, 2026-11-26: "i dont like that we have the audio in the menu
@@ -570,6 +956,10 @@ owner's, typos fixed.
 - **A refused publish never stops the loop (owner, 2026-11-27: "the artifact publish is not a reason to stop: there is
   no reason to stop at all"):** a refusal of any wording is one line, the ledger lines stay pending and the next item
   follows. Never again: a stop for a publish.
+- **Nothing but "stop" ends a loop, an Artifact block included (owner, 2026-12-09: "fix all instructions that tell
+  you to stop or to report something. there is no reason existing for you to stop. publishing an artifact block is
+  also not an excuse or reason to stop"):** a published, refused or blocked artifact, a skill's STOP or report step,
+  and a finished item are each one line, then the next tool call. No feature another editor has is excused.
 
 ### The Chord player
 
@@ -4427,6 +4817,8 @@ are reference only, but progressions are facts.
 - **Settings refactored and audited (2026-11-05):** a Back on every page; on a laptop the section list and the page
   scroll apart; each preference checked for whether it belongs in app Settings or its screen's gear; professional
   wording.
+- **Middle C (2026-12-09, owner: "add features from the musescore dorico flat sibelius"):** Settings › General › Notes ›
+  Middle C, C3 · C4 · C5, as Dorico's preference; it renames the octaves shown, never the engraving.
 - **Settings on a laptop is a dialog, as Claude's (owner, 2026-11-17: "make all the settings like the claude.ai does
   with all the settings in the popup like this", four screenshots of claude.ai's Settings; "the settings are still
   not"):** the gear opens Settings over the page it came from, the page dimmed behind; the dialog's bar is the word

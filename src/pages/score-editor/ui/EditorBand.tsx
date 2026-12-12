@@ -3,6 +3,7 @@ import {
   CircleStar,
   Globe,
   History,
+  SlidersHorizontal,
   Layers,
   Mic,
   PanelsTopLeft,
@@ -12,23 +13,29 @@ import {
 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useDuplicateSong, barAt, type Draft, type DraftAct } from '@/features/edit-score'
 import { selectScoreView, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { selectTakesOf, useTakes } from '@/entities/take'
-import { useFoldKeys } from '@/features/live-keyboard'
-import { barAt } from '@/features/score-editor'
-import { setScoreView } from '@/features/set-preference'
-import { songToShare, useShareSong } from '@/features/share-song'
-import { useExportItems, useSongFiles } from '@/features/song-files'
+import { useFoldKeys } from '@/features/playback'
+import { setScoreView } from '@/features/preferences'
+import { songToShare, useShareSong } from '@/features/share'
+import { useExportItems, useSongFiles } from '@/features/files'
 import { useKeyName } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { transposedKey } from '@/shared/lib/music'
 import type { MenuItem } from '@/shared/ui'
 import { fullLayout, type Piece } from '@/entities/piece'
-import type { DraftAct } from '@/features/edit-original'
-import { PhoneScoreBand, ScoreBand, type PhonePlace, type Popped } from '@/widgets/score-band'
+import {
+  PhoneScoreBand,
+  RECALL_COMBO,
+  ScoreBand,
+  type PhonePlace,
+  type Popped,
+} from '@/widgets/player'
+import { useShortcuts } from '@/shared/lib/shortcuts'
 import { useBuiltInName } from '@/widgets/player-setup'
-import { HistoryPill, useSongHistory } from '@/widgets/sheet-music'
+import { HistoryPill, useSongHistory } from '@/widgets/score-view'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import type { EditorDraft } from '../model/editor-draft'
 import { TAKES_PAGE } from '../model/use-editor-takes'
@@ -36,6 +43,7 @@ import { useRecordTake } from '../model/use-record-take'
 import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
 import { InstrumentsPanel } from './InstrumentsPanel'
 import { LayoutPanel } from './LayoutPanel'
+import { PropertiesPanel } from './PropertiesPanel'
 
 const DRAFT_ICONS: Readonly<Record<DraftAct['key'], LucideIcon>> = {
   publish: Globe,
@@ -54,15 +62,18 @@ export function EditorBand({
   draft?: EditorDraft | undefined
   onPrint: () => void
 }) {
-  const { t } = useTranslation(['player', 'songs', 'editor', 'common'])
+  const { t } = useTranslation(['player', 'songs', 'editor', 'common', 'piece'])
   const laptop = useMediaQuery(LAPTOP)
   const { account } = useAccount()
-  const { actions, meta, takes, transport, view } = useScoreEditorContext()
+  const { actions, meta, store, takes, transport, view } = useScoreEditorContext()
   const history = useSongHistory(meta.id, meta.title)
   const version = useBuiltInName(meta.id, 'original')
-  const { record } = useRecordTake()
+  const { record, recall } = useRecordTake()
+  useShortcuts(t('player:shortcuts.recording'), [
+    { label: t('player:band.recall'), combo: RECALL_COMBO, run: recall },
+  ])
   const recording = takes.stage !== 'idle'
-  const bandRecord = { on: recording, onToggle: recording ? takes.stop : record }
+  const bandRecord = { on: recording, onToggle: recording ? takes.stop : record, onRecall: recall }
   const settings = useSettingsStoreApi()
   const { folded, fold } = useFoldKeys()
   const hands = useSettings(selectScoreView).hands
@@ -80,14 +91,21 @@ export function EditorBand({
   const songFiles = useSongFiles()
   const exportItemsOf = useExportItems()
   const sharing = played ? songToShare(played, meta.title, undefined) : null
-  const [by, setBy] = useState(0)
+  const duplicate = useDuplicateSong(played, meta.title)
+  const [moves, setMoves] = useState<readonly { by: number; draft: Draft }[]>([])
+  const by = useEditorState((state) => {
+    const kept = new Set([state.draft, ...state.past.map((each) => each.draft)])
+    return moves.findLast((each) => kept.has(each.draft))?.by ?? 0
+  })
   const moveBy = (next: number) => {
+    const before = store.getState().draft
     actions.dispatch({
       type: 'transpose',
       semitones: next - by,
       applies: { key: true, chords: true },
     })
-    setBy(next)
+    const after = store.getState().draft
+    if (after !== before) setMoves((was) => [...was, { by: next, draft: after }])
   }
   const practice = () =>
     void navigate({
@@ -111,6 +129,16 @@ export function EditorBand({
         value: String(count),
         onSelect: () => takes.show(TAKES_PAGE),
       },
+      ...(duplicate
+        ? [
+            {
+              key: 'duplicate',
+              group: 'file',
+              label: t('piece:settings.duplicate'),
+              onSelect: duplicate,
+            },
+          ]
+        : []),
       ...(sharing
         ? [
             {
@@ -193,6 +221,12 @@ export function EditorBand({
         value: t(`editor:layout.pageSizes.${pageSize}`),
         page: <LayoutPanel />,
       },
+      {
+        key: 'properties',
+        icon: SlidersHorizontal,
+        label: t('editor:properties.label'),
+        page: <PropertiesPanel stacked />,
+      },
     ]
     const more: PhonePlace[] = [
       {
@@ -220,7 +254,6 @@ export function EditorBand({
       icon: DRAFT_ICONS[act.key],
       label: act.label,
       onSelect: act.onSelect,
-      ...(act.key === 'history' ? { page: undefined } : {}),
       ...(act.destructive ? { destructive: true } : {}),
     }))
     return (
@@ -236,7 +269,6 @@ export function EditorBand({
           transpose={transpose}
           mode="edit"
           onPractice={practice}
-          onEdit={() => undefined}
           waiting={waiting}
           keysShown={keysShown}
           onKeysShown={onKeysShown}
@@ -247,6 +279,7 @@ export function EditorBand({
               key: 'credits',
               icon: CircleStar,
               label: t('band.credits'),
+              opens: true,
               onSelect: () => view.setCredits('menu'),
             },
           ]}
@@ -272,7 +305,6 @@ export function EditorBand({
       transpose={transpose}
       mode="edit"
       onPractice={practice}
-      onEdit={() => undefined}
       waiting={waiting}
       keysShown={keysShown}
       onKeysShown={onKeysShown}
