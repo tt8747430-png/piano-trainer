@@ -1661,7 +1661,10 @@ every staff of a selection, as the other edits do.
 ### The 128th note (built 2026-12-11)
 
 Dorico's 1 key and its Notes toolbox's 1/128. The tick grid doubled to 10 080 a beat so a 128th is whole in simple
-and compound time; songs save beats, never ticks, so no save step. The note values are one list
+and compound time. Notes save beats, but a few places are kept by tick: a moved chord or rest's place in the layout
+(`chord<tick>`, `rest-<staff>-<tick>`), annotations, comments and Live Tempo's beats. The pieces store's step 27 and the
+history store's step 1 double them (`ticks-doubled.ts`); a shared song from an older link (format 1) or an older shared
+folder (no `grid` mark) is doubled as it is read. The note values are one list
 (`NOTE_VALUES`, `shared/lib/notation`), the editor's copy folded into it. 1 and the keypad's 1 write it; the toolbar's
 values past the 64th include it; MusicXML writes `128th`. The shortest value an edit snaps to is the 128th
 (`finestValue`).

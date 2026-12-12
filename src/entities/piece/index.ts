@@ -118,6 +118,7 @@ export {
   PIECES_STORAGE_KEY,
   PIECES_VERSION,
   readSharedSong,
+  SHARED_GRID,
   RECORDING_SYNC,
   syncOf,
   type PiecesState,

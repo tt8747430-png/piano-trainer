@@ -1,5 +1,11 @@
 import type { ShelvedFolder } from '@/entities/library'
-import { readSharedSong, type Piece, type PieceId, type SharedSong } from '@/entities/piece'
+import {
+  readSharedSong,
+  SHARED_GRID,
+  type Piece,
+  type PieceId,
+  type SharedSong,
+} from '@/entities/piece'
 import type { FolderShare } from '@/shared/api/groups'
 import type { Json } from '@/shared/api/supabase'
 import { isRecord } from '@/shared/lib'
@@ -22,7 +28,14 @@ export function folderShareOf(
     if (!shared) return []
     if (shared.kind === 'piece') return [{ kind: 'built-in', id }]
     return [
-      JSON.parse(JSON.stringify({ kind: 'own', title: shared.song.title, ...shared.song.music })),
+      JSON.parse(
+        JSON.stringify({
+          kind: 'own',
+          grid: SHARED_GRID,
+          title: shared.song.title,
+          ...shared.song.music,
+        }),
+      ),
     ]
   })
   return { folderKey: folder.id, name, picture: folder.picture, paint: folder.paint, songs }
@@ -34,8 +47,8 @@ export function readSharedEntries(songs: readonly Json[]): SharedEntry[] {
     if (song.kind === 'built-in' && typeof song.id === 'string')
       return [{ kind: 'built-in', id: song.id }]
     if (song.kind !== 'own') return []
-    const { kind: _kind, ...rest } = song
-    const read = readSharedSong(rest)
+    const { kind: _kind, grid, ...rest } = song
+    const read = readSharedSong(rest, { halfGrid: grid !== SHARED_GRID })
     return read ? [{ kind: 'own', song: read }] : []
   })
 }

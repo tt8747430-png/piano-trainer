@@ -1,6 +1,7 @@
 import { annotationOf, type Annotation } from './annotations'
 import { liveTempoOf, type LiveTempo } from './live-tempo'
 import { scoreCommentOf, type ScoreComment } from './score-comments'
+import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import type { StoreApi } from 'zustand/vanilla'
 import { isPatternId } from '@/entities/pattern'
 import {
@@ -54,7 +55,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 27
+export const PIECES_VERSION = 28
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -92,6 +93,7 @@ export const PIECES_STEPS = {
   24: (saved: unknown) => saved,
   25: (saved: unknown) => saved,
   26: (saved: unknown) => saved,
+  27: ticksDoubled,
 } as const
 
 export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
@@ -288,10 +290,12 @@ export interface SharedSong {
   readonly music: PieceMusic
 }
 
-export function readSharedSong(saved: unknown): SharedSong | null {
+export const SHARED_GRID = 2
+
+export function readSharedSong(saved: unknown, { halfGrid = false } = {}): SharedSong | null {
   if (!isRecord(saved) || !isText(saved.title)) return null
   const title = songTitle(saved.title)
-  const read = musicOfSaved(saved)
+  const read = musicOfSaved(halfGrid ? layoutsDoubled(saved) : saved)
   if (!title || !read) return null
   const { title: _title, ...music } = read
   return { title, music }
