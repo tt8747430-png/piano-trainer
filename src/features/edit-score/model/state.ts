@@ -159,7 +159,7 @@ export type CaretMove = 'step' | 'bar' | 'line' | 'end'
 
 export type EditorAction =
   | { readonly type: 'layer'; readonly layer: Layer }
-  | { readonly type: 'value'; readonly value: ChosenValue['value'] }
+  | { readonly type: 'value'; readonly value: ChosenValue['value']; readonly retime?: boolean }
   | { readonly type: 'dot'; readonly dots?: Dots }
   | { readonly type: 'cycleDots' }
   | { readonly type: 'tuplet'; readonly num: TupletCount; readonly numbase?: number }

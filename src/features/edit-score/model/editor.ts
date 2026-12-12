@@ -734,7 +734,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         struck: null,
       }
     case 'value': {
-      if (state.caretShown && layer !== 'chords' && state.selection === null) {
+      const onNote =
+        action.retime === true &&
+        state.waiting.length === 0 &&
+        layer !== 'chords' &&
+        notesAt(draft, layer, caret).length > 0
+      if (!onNote && state.caretShown && layer !== 'chords' && state.selection === null) {
         const value = withValue(state.value, action.value, draft.meter)
         const [first, ...rest] = state.waiting
         if (first !== undefined)

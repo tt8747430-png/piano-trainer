@@ -18,7 +18,7 @@ import {
   type MarkRef,
   type EditorState,
 } from '@/features/edit-score'
-import { useLongPress, useSetSearch } from '@/shared/lib'
+import { cn, useLongPress, useSetSearch } from '@/shared/lib'
 import { markIdsAt } from '@/shared/lib/notation'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
@@ -80,6 +80,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const { t } = useTranslation('editor')
   const { store, actions, view, takes } = useScoreEditorContext()
   const [open, setOpen] = useState(false)
+  const [byTouch, setByTouch] = useState(false)
   const setSearch = useSetSearch<EditSearch>()
   const [at, setAt] = useState<Point>({ x: 0, y: 0 })
   const [thing, setThing] = useState(false)
@@ -140,6 +141,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     }
     setAt(point)
     setThing(choosesThing(store.getState()))
+    setByTouch(pointer.current === 'touch')
     setOpen(true)
     return true
   }
@@ -254,15 +256,25 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
       onContextMenu={onContextMenu}
     >
       {children}
-      <DropdownMenu open={open} onOpenChange={setOpen} modal={false}>
+      <DropdownMenu
+        open={open}
+        onOpenChange={(next, details) => {
+          if (!next && details.reason === 'outside-press' && held.current) return details.cancel()
+          setOpen(next)
+        }}
+        modal={false}
+      >
         <DropdownMenuContent
           anchor={anchor}
-          side="inline-end"
+          side={byTouch ? 'bottom' : 'inline-end'}
           align="start"
           sideOffset={2}
           collisionAvoidance={{ side: 'flip', align: 'shift', fallbackAxisSide: 'none' }}
           aria-label={t('scoreMenu.label')}
-          className="w-auto min-w-65"
+          className={cn(
+            'w-auto min-w-65',
+            byTouch && '[&_[data-slot=dropdown-menu-shortcut]]:hidden',
+          )}
         >
           {thing ? (
             <>

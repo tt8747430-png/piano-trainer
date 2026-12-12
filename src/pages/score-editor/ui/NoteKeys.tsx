@@ -136,7 +136,9 @@ export function ValueKeys({ values = NOTE_VALUES }: { values?: readonly NoteValu
           label={t(`values.${VALUE_WORDS[option]}`)}
           tool={VALUE_TOOLS[option]}
           pressed={shown?.value === option}
-          onClick={() => actions.dispatch({ type: 'value', value: option })}
+          onClick={() =>
+            actions.dispatch({ type: 'value', value: option, retime: !hasFinePointer() })
+          }
         >
           <span aria-hidden className={GLYPH}>
             {VALUE_GLYPHS[option]}
