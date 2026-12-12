@@ -14,6 +14,7 @@ import {
 } from './notes'
 import { ratioAt } from './ratios'
 import type { EditorState, TickSpan } from './state'
+import { selectedStaves } from './chord-note'
 import { valueOf, type ChosenValue } from './values'
 
 export function chosenSpan(state: EditorState): Where {
@@ -42,6 +43,11 @@ export function spellSpan(state: EditorState): Where {
 
 export const spellNotes = (state: EditorState): DraftNote[] =>
   state.layer === 'chords' ? [] : notesOf(state.draft, state.layer).filter(isAt(spellSpan(state)))
+
+export const spellNotesAcross = (state: EditorState): DraftNote[] =>
+  selectedStaves(state.draft, state.layer, state.selection).flatMap((layer) =>
+    spellNotes({ ...state, layer }),
+  )
 
 export const fingerPlace = ({
   caret,

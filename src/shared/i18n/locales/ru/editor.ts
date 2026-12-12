@@ -162,6 +162,7 @@ export const editor: LocaleResources['editor'] = {
     leastZoom: 'уже самый мелкий масштаб',
     mostZoom: 'уже самый крупный масштаб',
     chooseNote: 'Сначала выделите одну или несколько нот.',
+    flagNeedsMark: 'Выделите ноту, у которой есть этот знак.',
     noArticulations: 'Сначала выделите ноты с артикуляцией.',
     noAccidentals: 'Сначала выделите ноты со случайными знаками.',
     nothingToSplit: 'Выделите ноты длиннее выбранной длительности.',

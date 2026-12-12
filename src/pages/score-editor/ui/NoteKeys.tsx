@@ -27,6 +27,7 @@ import {
   canExplode,
   canImplode,
   canScale,
+  flagApplies,
   flaggedAs,
   type NoteFlag,
   headOf,
@@ -43,6 +44,7 @@ import {
   chordToRespell,
   chosenNotes,
   spellNotes,
+  spellNotesAcross,
   DOT_COUNTS,
   INSERT_SCOPES,
   isHandLayer,
@@ -1655,13 +1657,14 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
 export function FlagKey({ flag }: { flag: NoteFlag }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const chosen = useEditorState((state) => spellNotes(state).length > 0)
+  const chosen = useEditorState(flagApplies(flag))
+  const any = useEditorState((state) => spellNotesAcross(state).length > 0)
   const on = useEditorState(flaggedAs(flag))
   return (
     <PaletteKey
       label={t(FLAG_LABEL[flag])}
       disabled={!chosen}
-      reason={t('reason.chooseNote')}
+      reason={t(any ? 'reason.flagNeedsMark' : 'reason.chooseNote')}
       pressed={on}
       onClick={() => actions.dispatch({ type: 'flag', flag })}
     >

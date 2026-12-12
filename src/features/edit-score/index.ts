@@ -112,7 +112,7 @@ export {
   type ChosenValue,
   type Dots,
 } from './model/values'
-export { chosenNotes, fingeredAt, shownValue, spellNotes } from './model/chosen'
+export { chosenNotes, fingeredAt, shownValue, spellNotes, spellNotesAcross } from './model/chosen'
 export {
   canMergePedalLines,
   canSplitPedalLines,
@@ -150,7 +150,15 @@ export {
   verseText,
 } from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
-export { beamedAs, beamMarked, flaggedAs, headOf, flippable, type NoteFlag } from './model/stems'
+export {
+  beamedAs,
+  beamMarked,
+  flagApplies,
+  flaggedAs,
+  headOf,
+  flippable,
+  type NoteFlag,
+} from './model/stems'
 export { passesLimited, playedOnPass } from './model/passes'
 export { canScale, type DurationScale } from './model/scale'
 export { canExplode, canImplode } from './model/explode'

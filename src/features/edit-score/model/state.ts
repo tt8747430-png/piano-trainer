@@ -288,7 +288,7 @@ export type EditorAction =
     }
   | { readonly type: 'flip' }
   | { readonly type: 'placement'; readonly side: CurveSide | null }
-  | { readonly type: 'stem'; readonly side: StemSide }
+  | { readonly type: 'stem'; readonly side: StemSide | null }
   | { readonly type: 'stemLength'; readonly by: number; readonly joins?: boolean }
   | { readonly type: 'tupletSide'; readonly side: CurveSide }
   | { readonly type: 'hide' }

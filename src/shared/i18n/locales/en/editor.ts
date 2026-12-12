@@ -155,6 +155,7 @@ export const editor = {
     onStaff: 'Choose a note on a staff.',
     onPianoStaff: 'Choose a note on a piano staff.',
     chooseNote: 'Select one or more notes first.',
+    flagNeedsMark: 'Select a note that carries this mark.',
     noArticulations: 'Select notes with articulations first.',
     noAccidentals: 'Select notes with accidentals first.',
     nothingToSplit: 'Select notes longer than the chosen value.',

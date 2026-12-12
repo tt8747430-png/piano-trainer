@@ -21,7 +21,7 @@ import {
   type MarkSize,
 } from '@/shared/lib/music'
 import { beamGroupAt } from '@/shared/lib/notation'
-import { spellNotes } from './chosen'
+import { spellNotes, spellNotesAcross } from './chosen'
 import { clefAt } from './clefs'
 import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
 import { tiedMidi } from './mark-edits'
@@ -88,13 +88,18 @@ function beamOf(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): Dr
   return kept.length > 1 ? voiced.filter((n) => kept.includes(n.startTick)) : [...group]
 }
 
-export function stemsTo(draft: Draft, layer: NoteLayer, where: Where, side: StemSide): Draft {
+export function stemsTo(
+  draft: Draft,
+  layer: NoteLayer,
+  where: Where,
+  side: StemSide | null,
+): Draft {
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
   const set = new Set<DraftNote>()
   for (const n of taken) for (const each of beamOf(draft, layer, [n])) set.add(each)
-  if ([...set].every((n) => n.marks?.stem === side)) return draft
+  if ([...set].every((n) => (n.marks?.stem ?? null) === side)) return draft
   return withNotes(
     draft,
     layer,
@@ -155,6 +160,13 @@ function markedWhere<K extends keyof NoteMarks>(
   )
 }
 
+function beamTargets(notes: readonly DraftNote[], beam: BeamMark): readonly DraftNote[] {
+  const first = Math.min(...notes.map((n) => n.startTick))
+  return beam === 'join' && notes.some((n) => n.startTick !== first)
+    ? notes.filter((n) => n.startTick !== first)
+    : notes
+}
+
 export function beamNotes(
   draft: Draft,
   layer: NoteLayer,
@@ -165,11 +177,7 @@ export function beamNotes(
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
   if (taken.length === 0) return draft
-  const first = Math.min(...taken.map((n) => n.startTick))
-  const marked =
-    beam === 'join' && taken.some((n) => n.startTick !== first)
-      ? taken.filter((n) => n.startTick !== first)
-      : taken
+  const marked = beamTargets(taken, beam)
   const on = marked.every((n) => n.marks?.beam === beam)
   const chosen = new Set(marked)
   return withNotes(
@@ -206,7 +214,7 @@ export const headNotes = (
 ): Draft => markedWhere(draft, layer, where, 'head', head)
 
 export function headOf(state: EditorState): Notehead | null | undefined {
-  const heads = new Set(spellNotes(state).map((n) => n.marks?.head ?? null))
+  const heads = new Set(spellNotesAcross(state).map((n) => n.marks?.head ?? null))
   return heads.size === 1 ? [...heads][0] : undefined
 }
 
@@ -218,7 +226,8 @@ export const beamMarked = (state: EditorState): boolean =>
 
 export function beamedAs(state: EditorState, beam: BeamMark): boolean {
   const notes = spellNotes(state)
-  return notes.length > 0 && notes.every((n) => n.marks?.beam === beam)
+  const marked = beamTargets(notes, beam)
+  return marked.length > 0 && marked.every((n) => n.marks?.beam === beam)
 }
 
 export type NoteFlag =
@@ -315,10 +324,40 @@ export function inputMarked(
     : forcedDraft
 }
 
+const hasHairpin = (n: DraftNote) => n.marks?.hairpin === 'cresc' || n.marks?.hairpin === 'dim'
+const hasDynamic = (n: DraftNote) => n.marks?.dynamic !== undefined
+const inTuplet = (n: DraftNote) => n.marks?.ratio !== undefined
+const hasTempo = (n: DraftNote) => n.marks?.tempo !== undefined
+
+const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: DraftNote) => boolean>>> = {
+  niente: hasHairpin,
+  hairpinWords: hasHairpin,
+  hairpinPoco: hasHairpin,
+  hairpinMolto: hasHairpin,
+  pocoAPoco: hasHairpin,
+  dynamicEditorial: hasDynamic,
+  dynamicLinked: hasDynamic,
+  fingerCautionary: (n) => n.finger !== undefined,
+  tupletNoNumber: inTuplet,
+  tupletNoBracket: inTuplet,
+  tempoApprox: hasTempo,
+  tempoTextOnly: hasTempo,
+  trillUpper: (n) => n.marks?.ornament === 'trill',
+  slurDashed: (n) => n.marks?.slurStart !== undefined,
+}
+
+export const flagApplies =
+  (flag: NoteFlag) =>
+  (state: EditorState): boolean => {
+    const notes = spellNotesAcross(state)
+    const needs = FLAG_NEEDS[flag]
+    return notes.length > 0 && (needs === undefined || notes.some(needs))
+  }
+
 export const flaggedAs =
   (flag: NoteFlag) =>
   (state: EditorState): boolean => {
-    const notes = spellNotes(state)
+    const notes = spellNotesAcross(state)
     return notes.length > 0 && notes.every((n) => n.marks?.[flag])
   }
 

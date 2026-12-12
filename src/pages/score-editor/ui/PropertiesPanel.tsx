@@ -4,6 +4,7 @@ import { useShallow } from 'zustand/react/shallow'
 import {
   beamedAs,
   beamMarked,
+  flagApplies,
   flaggedAs,
   headOf,
   hideable,
@@ -12,11 +13,13 @@ import {
   markShiftOf,
   nudgeable,
   offsetOf,
-  spellNotes,
+  spellNotesAcross,
   type EditorAction,
   type EditorState,
+  type NoteFlag,
 } from '@/features/edit-score'
 import { cn } from '@/shared/lib'
+import { movesTempo } from '@/shared/lib/schedule'
 import {
   EXPRESSION_GROUPS,
   fermataOf,
@@ -61,7 +64,52 @@ interface Row {
   readonly choices?: readonly Choice[]
   readonly value?: string | null
   readonly note?: string
+  readonly shown?: boolean
 }
+
+const PANEL_FLAGS = [
+  'cue',
+  'forced',
+  'mute',
+  'noStem',
+  'noHead',
+  'noAccid',
+  'uncautioned',
+  'laissezVibrer',
+  'slurDashed',
+  'tieDashed',
+  'niente',
+  'fingerCautionary',
+  'trillUpper',
+  'tempoApprox',
+  'hairpinWords',
+  'tupletNoNumber',
+  'dynamicEditorial',
+  'dynamicLinked',
+  'tupletNoBracket',
+  'pocoAPoco',
+  'tempoTextOnly',
+  'beamCentred',
+  'beamletLeft',
+  'beamletRight',
+  'hairpinPoco',
+  'hairpinMolto',
+] as const satisfies readonly NoteFlag[]
+
+const MARK_GROUPS: Readonly<Record<string, Group>> = {
+  dynamic: 'dynamics',
+  hairpin: 'dynamics',
+  slur: 'slurs',
+  tie: 'ties',
+  tempo: 'tempo',
+  expression: 'tempo',
+  ornament: 'trills',
+}
+
+const groupOfMark = (kind: string): Group | undefined =>
+  kind.startsWith('fermata') ? 'pause' : MARK_GROUPS[kind]
+
+const WORDED: ReadonlySet<string> = new Set(['dynamic', 'text', 'expression'])
 
 const formatSpaces = (value: number) => String(Math.round(value * 100) / 100)
 
@@ -106,16 +154,16 @@ const groupsOf = (marks: NoteMarks | undefined): readonly Group[] => [
 ]
 
 const sharedGroups = (state: EditorState): string =>
-  GROUPS.filter((group) => spellNotes(state).every((n) => groupsOf(n.marks).includes(group))).join(
-    ' ',
-  )
+  GROUPS.filter((group) =>
+    spellNotesAcross(state).every((n) => groupsOf(n.marks).includes(group)),
+  ).join(' ')
 
 const HEADS = ['cross', 'slash', 'diamond', 'triangle', 'square'] as const
 
 const BEAMS = ['join', 'break', 'start', 'secondary'] as const
 
 const read = (state: EditorState) => {
-  const notes = spellNotes(state)
+  const notes = spellNotesAcross(state)
   const stems = new Set(notes.map((n) => n.marks?.stem ?? null))
   const inks = new Set(notes.map((n) => n.marks?.ink ?? null))
   const holds = new Set(notes.map((n) => n.marks?.fermataHold ?? null))
@@ -129,6 +177,7 @@ const read = (state: EditorState) => {
   return {
     chosen: notes.length > 0 || mark !== null,
     marked: mark !== null,
+    markKind: mark?.kind ?? null,
     placed,
     side: mark?.curve ?? null,
     sideSet: mark !== null && markPlacement(state.draft, mark) !== null,
@@ -178,6 +227,14 @@ const read = (state: EditorState) => {
     beam: BEAMS.find((beam) => beamedAs(state, beam)) ?? null,
     accel: flaggedAs('featherAccel')(state),
     rit: flaggedAs('featherRit')(state),
+    beamCentred: flaggedAs('beamCentred')(state),
+    beamletLeft: flaggedAs('beamletLeft')(state),
+    beamletRight: flaggedAs('beamletRight')(state),
+    hairpinPoco: flaggedAs('hairpinPoco')(state),
+    hairpinMolto: flaggedAs('hairpinMolto')(state),
+    applies: PANEL_FLAGS.filter((flag) => flagApplies(flag)(state)).join(' '),
+    sized: notes.some((n) => n.marks?.dynamic !== undefined || n.marks?.text !== undefined),
+    moving: notes.some((n) => movesTempo(n.marks?.expression)),
   }
 }
 
@@ -186,39 +243,16 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
   const { actions } = useScoreEditorContext()
   const now = useEditorState(useShallow(read))
   const shared = useEditorState(sharedGroups).split(' ')
+  const applies = new Set(now.applies.split(' '))
   const [query, setQuery] = useState('')
   const [activeOnly, setActiveOnly] = useState(false)
-  const flag = (
-    id:
-      | 'cue'
-      | 'forced'
-      | 'mute'
-      | 'noStem'
-      | 'noHead'
-      | 'noAccid'
-      | 'uncautioned'
-      | 'laissezVibrer'
-      | 'slurDashed'
-      | 'tieDashed'
-      | 'niente'
-      | 'fingerCautionary'
-      | 'trillUpper'
-      | 'tempoApprox'
-      | 'hairpinWords'
-      | 'tupletNoNumber'
-      | 'dynamicEditorial'
-      | 'dynamicLinked'
-      | 'tupletNoBracket'
-      | 'pocoAPoco'
-      | 'tempoTextOnly',
-    group: Group,
-    label: string,
-  ): Row => ({
+  const flag = (id: (typeof PANEL_FLAGS)[number], group: Group, label: string): Row => ({
     id,
     group,
     label,
     active: now[id],
     clear: { type: 'flag', flag: id },
+    shown: applies.has(id),
   })
   const common: readonly Row[] = [
     ...(now.placed
@@ -265,164 +299,180 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
         ]
       : []),
   ]
+  const noteRows: readonly Row[] = [
+    {
+      id: 'stem',
+      group: 'notes',
+      label: t('properties.stem'),
+      active: now.stemSet,
+      clear: { type: 'stem', side: null },
+      value: now.stem,
+      choices: (['up', 'down'] as const).map((side) => ({
+        value: side,
+        label: t(`properties.${side}`),
+        act: { type: 'stem', side },
+      })),
+    },
+    {
+      id: 'head',
+      group: 'notes',
+      label: t('noteheads.label'),
+      active: now.headSet,
+      clear: { type: 'notehead', head: null },
+      value: now.head,
+      choices: HEADS.map((head) => ({
+        value: head,
+        label: t(`noteheads.${head}`),
+        act: { type: 'notehead', head },
+      })),
+    },
+    {
+      id: 'ink',
+      group: 'notes',
+      label: t('ink.label'),
+      active: now.inkSet,
+      clear: { type: 'ink', ink: null },
+      value: now.ink,
+      choices: INKS.map((ink) => ({
+        value: ink,
+        label: t(`ink.${ink}`),
+        act: { type: 'ink', ink },
+      })),
+    },
+    {
+      id: 'fermataHold',
+      group: 'pause',
+      label: t('fermataHold.label'),
+      active: now.holdSet,
+      clear: { type: 'fermataHold', hold: null },
+      value: now.hold === null ? null : String(now.hold),
+      choices: FERMATA_HOLDS.map((hold) => ({
+        value: String(hold),
+        label: t('fermataHold.times', { times: hold.toLocaleString(i18n.language) }),
+        act: { type: 'fermataHold', hold },
+      })),
+    },
+    {
+      id: 'trillAccidental',
+      group: 'trills',
+      label: t('trillAccidental.label'),
+      active: now.trillSet,
+      clear: { type: 'trillAccidental', accidental: null },
+      value: now.trill,
+      choices: TRILL_ACCIDENTALS.map((accidental) => ({
+        value: accidental,
+        label: t(`trillAccidental.${accidental}`),
+        act: { type: 'trillAccidental', accidental },
+      })),
+    },
+    flag('trillUpper', 'trills', t('trillUpper')),
+    {
+      id: 'finalSpeed',
+      group: 'tempo',
+      shown: now.moving,
+      label: t('finalSpeed.label'),
+      active: now.speedSet,
+      clear: { type: 'finalSpeed', speed: null },
+      value: now.speed === null ? null : String(now.speed),
+      choices: FINAL_SPEEDS.map((speed) => ({
+        value: String(speed),
+        label: t('finalSpeed.percent', { percent: speed }),
+        act: { type: 'finalSpeed', speed },
+      })),
+    },
+    {
+      id: 'noteLevel',
+      group: 'notes',
+      label: t('noteLevel.label'),
+      active: now.levelSet,
+      clear: { type: 'noteLevel', level: null },
+      value: now.level === null ? null : String(now.level),
+      choices: NOTE_LEVELS.map((level) => ({
+        value: String(level),
+        label: t('finalSpeed.percent', { percent: level }),
+        act: { type: 'noteLevel', level },
+      })),
+    },
+    flag('cue', 'notes', t('cueSize')),
+    flag('forced', 'notes', t('forceDuration')),
+    flag('mute', 'notes', t('suppressPlayback')),
+    flag('noStem', 'notes', t('hideStem')),
+    flag('noHead', 'notes', t('hideNotehead')),
+    flag('uncautioned', 'accidentals', t('suppressCourtesy')),
+    flag('noAccid', 'accidentals', t('hideAccidental')),
+    flag('slurDashed', 'slurs', t('dashedSlur')),
+    flag('tieDashed', 'ties', t('dashedTie')),
+    {
+      id: 'markSize',
+      group: 'common',
+      shown: now.sized,
+      label: t('markSize.label'),
+      active: now.sizeSet,
+      clear: { type: 'markSize', size: null },
+      value: now.size === null ? null : String(now.size),
+      choices: MARK_SIZES.map((size) => ({
+        value: String(size),
+        label: t('finalSpeed.percent', { percent: size }),
+        act: { type: 'markSize', size },
+      })),
+    },
+    flag('tempoApprox', 'tempo', t('tempoApprox')),
+    flag('tempoTextOnly', 'tempo', t('tempoTextOnly')),
+    flag('dynamicEditorial', 'dynamics', t('dynamicEditorial')),
+    flag('dynamicLinked', 'dynamics', t('dynamicLinked')),
+    flag('niente', 'dynamics', t('niente')),
+    flag('hairpinWords', 'dynamics', t('hairpinWords')),
+    flag('pocoAPoco', 'dynamics', t('pocoAPoco')),
+    flag('hairpinPoco', 'dynamics', t('hairpinPoco')),
+    flag('hairpinMolto', 'dynamics', t('hairpinMolto')),
+    flag('fingerCautionary', 'fingering', t('cautionaryFingering')),
+    flag('tupletNoNumber', 'tuplets', t('tupletNoNumber')),
+    flag('tupletNoBracket', 'tuplets', t('tupletNoBracket')),
+    {
+      id: 'beam',
+      group: 'beams',
+      label: t('properties.beam'),
+      active: now.beamSet,
+      clear: { type: 'beam', beam: null },
+      value: now.beam,
+      choices: BEAMS.map((beam) => ({
+        value: beam,
+        label: t(`properties.beams.${beam}`),
+        act: { type: 'beam', beam },
+      })),
+    },
+    {
+      id: 'feather',
+      group: 'beams',
+      label: t('properties.feathered'),
+      active: now.accel || now.rit,
+      clear: { type: 'flag', flag: now.rit ? 'featherRit' : 'featherAccel' },
+      value: now.accel ? 'featherAccel' : now.rit ? 'featherRit' : null,
+      choices: (['featherAccel', 'featherRit'] as const).map((feather) => ({
+        value: feather,
+        label: t(`properties.${feather}`),
+        act: { type: 'flag', flag: feather },
+      })),
+    },
+    flag('laissezVibrer', 'ties', t('laissezVibrer')),
+    flag('beamCentred', 'beams', t('beams.centred')),
+    flag('beamletLeft', 'beams', t('beams.beamletLeft')),
+    flag('beamletRight', 'beams', t('beams.beamletRight')),
+  ]
+  const markGroup = now.markKind === null ? undefined : groupOfMark(now.markKind)
   const rows: readonly Row[] = now.marked
-    ? common
-    : [
-        {
-          id: 'stem',
-          group: 'notes',
-          label: t('properties.stem'),
-          active: now.stemSet,
-          clear: { type: 'flip' },
-          value: now.stem,
-          choices: (['up', 'down'] as const).map((side) => ({
-            value: side,
-            label: t(`properties.${side}`),
-            act: { type: 'stem', side },
-          })),
-        },
-        {
-          id: 'head',
-          group: 'notes',
-          label: t('noteheads.label'),
-          active: now.headSet,
-          clear: { type: 'notehead', head: null },
-          value: now.head,
-          choices: HEADS.map((head) => ({
-            value: head,
-            label: t(`noteheads.${head}`),
-            act: { type: 'notehead', head },
-          })),
-        },
-        {
-          id: 'ink',
-          group: 'notes',
-          label: t('ink.label'),
-          active: now.inkSet,
-          clear: { type: 'ink', ink: null },
-          value: now.ink,
-          choices: INKS.map((ink) => ({
-            value: ink,
-            label: t(`ink.${ink}`),
-            act: { type: 'ink', ink },
-          })),
-        },
-        {
-          id: 'fermataHold',
-          group: 'pause',
-          label: t('fermataHold.label'),
-          active: now.holdSet,
-          clear: { type: 'fermataHold', hold: null },
-          value: now.hold === null ? null : String(now.hold),
-          choices: FERMATA_HOLDS.map((hold) => ({
-            value: String(hold),
-            label: t('fermataHold.times', { times: hold.toLocaleString(i18n.language) }),
-            act: { type: 'fermataHold', hold },
-          })),
-        },
-        {
-          id: 'trillAccidental',
-          group: 'trills',
-          label: t('trillAccidental.label'),
-          active: now.trillSet,
-          clear: { type: 'trillAccidental', accidental: null },
-          value: now.trill,
-          choices: TRILL_ACCIDENTALS.map((accidental) => ({
-            value: accidental,
-            label: t(`trillAccidental.${accidental}`),
-            act: { type: 'trillAccidental', accidental },
-          })),
-        },
-        flag('trillUpper', 'trills', t('trillUpper')),
-        {
-          id: 'finalSpeed',
-          group: 'tempo',
-          label: t('finalSpeed.label'),
-          active: now.speedSet,
-          clear: { type: 'finalSpeed', speed: null },
-          value: now.speed === null ? null : String(now.speed),
-          choices: FINAL_SPEEDS.map((speed) => ({
-            value: String(speed),
-            label: t('finalSpeed.percent', { percent: speed }),
-            act: { type: 'finalSpeed', speed },
-          })),
-        },
-        {
-          id: 'noteLevel',
-          group: 'notes',
-          label: t('noteLevel.label'),
-          active: now.levelSet,
-          clear: { type: 'noteLevel', level: null },
-          value: now.level === null ? null : String(now.level),
-          choices: NOTE_LEVELS.map((level) => ({
-            value: String(level),
-            label: t('finalSpeed.percent', { percent: level }),
-            act: { type: 'noteLevel', level },
-          })),
-        },
-        flag('cue', 'notes', t('cueSize')),
-        flag('forced', 'notes', t('forceDuration')),
-        flag('mute', 'notes', t('suppressPlayback')),
-        flag('noStem', 'notes', t('hideStem')),
-        flag('noHead', 'notes', t('hideNotehead')),
-        flag('uncautioned', 'accidentals', t('suppressCourtesy')),
-        flag('noAccid', 'accidentals', t('hideAccidental')),
-        flag('slurDashed', 'slurs', t('dashedSlur')),
-        flag('tieDashed', 'ties', t('dashedTie')),
-        {
-          id: 'markSize',
-          group: 'common',
-          label: t('markSize.label'),
-          active: now.sizeSet,
-          clear: { type: 'markSize', size: null },
-          value: now.size === null ? null : String(now.size),
-          choices: MARK_SIZES.map((size) => ({
-            value: String(size),
-            label: t('finalSpeed.percent', { percent: size }),
-            act: { type: 'markSize', size },
-          })),
-        },
-        flag('tempoApprox', 'tempo', t('tempoApprox')),
-        flag('tempoTextOnly', 'tempo', t('tempoTextOnly')),
-        flag('dynamicEditorial', 'dynamics', t('dynamicEditorial')),
-        flag('dynamicLinked', 'dynamics', t('dynamicLinked')),
-        flag('niente', 'dynamics', t('niente')),
-        flag('hairpinWords', 'dynamics', t('hairpinWords')),
-        flag('pocoAPoco', 'dynamics', t('pocoAPoco')),
-        flag('fingerCautionary', 'fingering', t('cautionaryFingering')),
-        flag('tupletNoNumber', 'tuplets', t('tupletNoNumber')),
-        flag('tupletNoBracket', 'tuplets', t('tupletNoBracket')),
-        {
-          id: 'beam',
-          group: 'beams',
-          label: t('properties.beam'),
-          active: now.beamSet,
-          clear: { type: 'beam', beam: null },
-          value: now.beam,
-          choices: BEAMS.map((beam) => ({
-            value: beam,
-            label: t(`properties.beams.${beam}`),
-            act: { type: 'beam', beam },
-          })),
-        },
-        {
-          id: 'feather',
-          group: 'beams',
-          label: t('properties.feathered'),
-          active: now.accel || now.rit,
-          clear: { type: 'flag', flag: now.rit ? 'featherRit' : 'featherAccel' },
-          value: now.accel ? 'featherAccel' : now.rit ? 'featherRit' : null,
-          choices: (['featherAccel', 'featherRit'] as const).map((feather) => ({
-            value: feather,
-            label: t(`properties.${feather}`),
-            act: { type: 'flag', flag: feather },
-          })),
-        },
-        flag('laissezVibrer', 'ties', t('laissezVibrer')),
+    ? [
+        ...common,
+        ...noteRows.filter(
+          (row) =>
+            row.group === markGroup || (row.id === 'markSize' && WORDED.has(now.markKind ?? '')),
+        ),
       ]
+    : noteRows
   const asked = query.trim().toLowerCase()
   const shown = rows.filter(
     (row) =>
+      row.shown !== false &&
       (now.marked || shared.includes(row.group)) &&
       (!asked ||
         row.label.toLowerCase().includes(asked) ||
@@ -494,7 +544,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
                         options={row.choices.map(({ value, label }) => ({ value, label }))}
                         onChange={(value) => {
                           const choice = row.choices?.find((each) => each.value === value)
-                          if (choice && value !== row.value) actions.dispatch(choice.act)
+                          if (choice && value !== (row.active ? row.value : null))
+                            actions.dispatch(choice.act)
                         }}
                       />
                     ) : null}

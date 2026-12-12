@@ -28,6 +28,9 @@ const MOVE_TO: Partial<Record<Expression, number>> = {
   lentando: SLOWER,
   precipitando: 1.33,
 }
+
+export const movesTempo = (expression: Expression | undefined): boolean =>
+  expression !== undefined && MOVE_TO[expression] !== undefined
 const HELD: Partial<Record<Expression, number>> = {
   riten: SLOWER,
   lento: 0.85,

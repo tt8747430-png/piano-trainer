@@ -26,18 +26,16 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
 - Item: the score editor review loop, pass 7
-- Pass 7 left, Properties and palettes: Stem off sends flip (one staff); rows read only the caret staff (read across
-  selectedStaves); a chosen mark shows only Common (add its group's rows); Join never pressed (beamedAs skips the first
-  onset); Size only with a dynamic or text; tempo group split (Final speed vs Approximate/Text); Dynamics rows by
-  hairpin vs dynamic; Tuplets/Ties/Fingering rows and their palette flags only when the notes carry one; text keys
-  read the first chosen note, not the caret; Placement guard compares the shown value; missing rows: centred beam,
-  partial beam, poco/molto, text Above/Below and Border, chord symbol Hidden and Parenthesised.
-- Pass 7 left, playback: timing keeps only expression notes, so fermatas, ♩= and swing go silent (arrange.ts ~705);
-  a short turn ends on the wrong pitch; tempo sampled on a 32nd grid (exact integration); pedal pressed after a key
-  doesn't hold it; pedal up at a repeat barline lost; rit./accel. compounded per chord note; dynamics, hairpins and
-  slurs grouped by hand only across extra staves; cresc. toward sub. p fades down; measured tremolo miscounted and
-  base-tempo 32nds; stress, unstress and three breath marks silent; glissando overruns its note; al niente ignored.
-- Pass 7 left, touch: Panels/Popovers and Keyboard/Properties switches 40px at 1024 touch (Band's REACH).
+- Pass 7 Properties fixed; left: text Above/Below and Border rows for a chosen text, chord symbol Hidden and
+  Parenthesised rows (the panel says nothing is chosen on a chord symbol).
+- Pass 7 playback fixed (6bf3a221b).
+- Pass 7 left, phone walk (screens in the scratchpad's p7/): a value key does nothing to a tapped note (editor.ts
+  ~736 only sets the input value); the long-press menu cut at x=−12, taller than the screen, closes on lift, shows
+  desktop keys; long-press then drag doesn't select; Lasso selects nothing on touch; small: Intro and tempo marks,
+  palette grab 36 tall, Properties switches 31 and segments 32; landscape flips to Page at a tiny size; the
+  Page/Panorama pill covers the score in landscape; the top-bar menu scrolls with no sign and Print cut; the Clef
+  palette draws C clefs twice; the Tempo sheet has Done and Save; a palette tab doesn't scroll its section to the top.
+- Pass 7 touch reach fixed (6bf3a221b).
 - Reached: Pass 6 done and pushed (d519532c0); pass 7 reviewers running: playback of marks, Properties and palettes against Dorico, the phone editor walked
 
 ## The owner's asks, verbatim (open)

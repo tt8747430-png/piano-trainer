@@ -112,3 +112,4 @@ export {
   type SpeedTrainer,
   type Subdivision,
 } from './meter'
+export { movesTempo } from './tempo-marks'
