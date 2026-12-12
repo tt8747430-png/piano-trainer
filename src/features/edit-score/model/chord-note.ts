@@ -1,9 +1,9 @@
 import { NOTE_VOICES, voiceOf, type NoteVoice } from '@/shared/lib/music'
 import { itemAt } from './caret'
 import { placed } from './caret-moves'
-import { isHandLayer, type Layer, type NoteLayer, type Draft } from './draft'
+import { type Layer, type NoteLayer, type Draft } from './draft'
 import { marksAt, sameMark } from './mark-edits'
-import { notesAt } from './notes'
+import { notesAt, notesOf } from './notes'
 import { shownRows } from './rows'
 import type { EditorState, Selection } from './state'
 
@@ -102,8 +102,8 @@ export function spanStaves(state: EditorState, to: NoteLayer): EditorState {
 
 function voiceAt(state: EditorState, to: NoteVoice, direction: -1 | 1): EditorState | null {
   const { draft, layer, caret } = state
-  if (!isHandLayer(layer)) return null
-  const own = draft.hands[layer].filter((n) => voiceOf(n) === to)
+  if (layer === 'chords') return null
+  const own = notesOf(draft, layer).filter((n) => voiceOf(n) === to)
   const sounding = own.filter((n) => n.startTick <= caret && caret < n.startTick + n.durationTicks)
   const before = own.filter((n) => n.startTick <= caret).map((n) => n.startTick)
   const at = sounding[0]?.startTick ?? (before.length > 0 ? Math.max(...before) : undefined)

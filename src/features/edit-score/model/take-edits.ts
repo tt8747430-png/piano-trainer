@@ -10,7 +10,7 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
-import { clearedIn, notesOf, oneLine, reaching, spelledIn, withNotes } from './notes'
+import { clearedIn, notesOf, reaching, spelledIn, withNotes } from './notes'
 import type { TickSpan } from './state'
 import { barAt } from './timeline'
 
@@ -49,9 +49,7 @@ function writePart(
   span: TickSpan,
   overdub: NoteVoice | null,
 ): Draft {
-  const hands = isHandLayer(layer)
-  const played = hands ? notes : oneLine(notes)
-  const added = played.map((n) => {
+  const added = notes.map((n) => {
     const at = span.from + n.startTick
     const marks = {
       ...(n.articulation ? { articulations: [n.articulation] } : {}),
@@ -62,16 +60,11 @@ function writePart(
       startTick: at,
       durationTicks: n.durationTicks,
       ...(n.articulation || n.grace ? { marks } : {}),
-      ...(overdub !== null && hands ? voiceField(overdub) : {}),
+      ...(overdub !== null ? voiceField(overdub) : {}),
     }
   })
   const before = notesOf(draft, layer)
-  const kept =
-    overdub === null
-      ? clearedIn(before, span, true)
-      : hands
-        ? keptUnder(before, span, overdub)
-        : [...before]
+  const kept = overdub === null ? clearedIn(before, span, true) : keptUnder(before, span, overdub)
   return withNotes(draft, layer, [...kept, ...added])
 }
 

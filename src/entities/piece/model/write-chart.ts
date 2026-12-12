@@ -2,6 +2,7 @@ import type { ChartBar, ChartChord } from '@/shared/lib/arrangement'
 import { beatsText } from './beats'
 import { HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './parse-chart'
 import {
+  endingPasses,
   beatsPerBar,
   beatsToTicks,
   chordSymbol,
@@ -56,7 +57,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
     ...(bar.repeatStart ? ['|:'] : []),
     ...(bar.barRepeat ? ['%'.repeat(bar.barRepeat)] : []),
     ...(bar.multiRest ? [`Rest${bar.multiRest}`] : []),
-    ...(bar.ending ? [`[${bar.ending}`] : []),
+    ...(bar.ending ? [`[${endingPasses(bar)}`] : []),
     chords,
     ...(bar.barline
       ? [`${END_TOKEN[bar.barline]}${bar.barline === 'repeat' && bar.times ? `x${bar.times}` : ''}`]

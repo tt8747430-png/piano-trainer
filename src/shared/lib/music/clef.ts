@@ -67,14 +67,13 @@ export function clefGlyph(clef: Clef): string {
   return GLYPHS[shape][octaves < 0 ? -1 : octaves > 0 ? 1 : 0]
 }
 
-export type HandClefs = Readonly<Partial<Record<Hand, Clef>>>
+export type BarClefs = Readonly<Partial<Record<Hand | number, Clef>>>
+export type ClefsInForce = Readonly<Record<Hand, Clef>> & BarClefs
 
 export const HOME_CLEF: Readonly<Record<Hand, Clef>> = { rh: 'treble', lh: 'bass' }
 
-export function clefsInForce(
-  bars: readonly { readonly clefs?: HandClefs }[],
-): Readonly<Record<Hand, Clef>>[] {
-  let now = HOME_CLEF
+export function clefsInForce(bars: readonly { readonly clefs?: BarClefs }[]): ClefsInForce[] {
+  let now: ClefsInForce = HOME_CLEF
   return bars.map((bar) => {
     if (bar.clefs) now = { ...now, ...bar.clefs }
     return now

@@ -8,7 +8,7 @@ import {
   type Layer,
   type NoteLayer,
 } from './draft'
-import { clearUnder, makeRoom, notesOf, oneLine, reaching, spelledIn, withNotes } from './notes'
+import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
 import type { InsertScope, TickSpan } from './state'
 import { totalTicks } from './timeline'
 import { withOssia } from './ossia'
@@ -40,11 +40,8 @@ export function copyNotes(draft: Draft, layer: NoteLayer, { from, to }: TickSpan
   return { kind: 'notes', layer, notes, ticks: to - from }
 }
 
-function fitTo({ notes, ticks }: NotesClip, layer: NoteLayer): DraftNote[] {
-  if (isHandLayer(layer)) return [...notes]
-  return oneLine(notes).map(({ finger: _finger, ...n }) =>
-    n.startTick + n.durationTicks > ticks ? { ...n, durationTicks: ticks - n.startTick } : n,
-  )
+function fitTo({ notes }: NotesClip, layer: NoteLayer): DraftNote[] {
+  return isHandLayer(layer) ? [...notes] : notes.map(({ cross: _cross, ...n }) => n)
 }
 
 export function pasteNotes(

@@ -575,15 +575,15 @@ function CreateVoiceKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const [kind, setKind] = useState<VoiceTool>('voice')
-  const piano = useEditorState((state) => isHandLayer(state.layer))
+  const onNotes = useEditorState((state) => state.layer !== 'chords')
   const run = (each: VoiceTool) =>
     actions.dispatch(each === 'next' ? { type: 'voice' } : { type: 'voice', create: each })
   return (
     <CornerKey
       label={t(`toolbox.voice.${kind}`)}
       tool={kind === 'voice' ? 'newVoice' : kind === 'slash' ? 'newSlashVoice' : 'nextVoice'}
-      disabled={!piano}
-      reason={t('reason.hand')}
+      disabled={!onNotes}
+      reason={t('reason.staff')}
       onTap={() => run(kind)}
       options={VOICE_TOOLS.map((each) => ({ key: each, label: t(`toolbox.voice.${each}`) }))}
       chosen={kind}
@@ -657,14 +657,14 @@ export function VoiceKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const later = useEditorState((state) => state.voice > 1)
-  const piano = useEditorState((state) => isHandLayer(state.layer))
+  const onNotes = useEditorState((state) => state.layer !== 'chords')
   return (
     <PaletteKey
       label={t('voice.next')}
       tool="nextVoice"
-      pressed={later && piano}
-      disabled={!piano}
-      reason={t('reason.hand')}
+      pressed={later && onNotes}
+      disabled={!onNotes}
+      reason={t('reason.staff')}
       onClick={() => actions.dispatch({ type: 'voice' })}
     >
       <svg aria-hidden viewBox="0 0 24 24" className="size-6" fill="currentColor">

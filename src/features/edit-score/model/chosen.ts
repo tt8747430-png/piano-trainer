@@ -2,7 +2,6 @@ import type { Tick } from '@/shared/lib/music'
 import { itemAt } from './caret'
 import { selectionSpan } from './caret-moves'
 import type { Draft, DraftNote, NoteLayer } from './draft'
-import { isHandLayer } from './draft'
 import {
   filteredNotes,
   closeGap,
@@ -58,7 +57,7 @@ export const fingerPlace = ({
 export const fingeredAt = (
   state: Pick<EditorState, 'draft' | 'layer' | 'caret' | 'chordNote'>,
 ): DraftNote[] =>
-  isHandLayer(state.layer) ? fingeredNotes(state.draft, state.layer, fingerPlace(state)) : []
+  state.layer === 'chords' ? [] : fingeredNotes(state.draft, state.layer, fingerPlace(state))
 
 export function takenAway(state: EditorState, layer: NoteLayer, where: Tick | TickSpan): Draft {
   const { draft } = state

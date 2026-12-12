@@ -5,7 +5,7 @@ import {
   voiceNumbered,
   type Clef,
   type Finger,
-  type HandClefs,
+  type BarClefs,
   type OtherVoice,
   type Tick,
 } from '@/shared/lib/music'
@@ -36,14 +36,17 @@ const FINGERS: ReadonlyMap<string, Finger> = new Map([
   ['4', 4],
   ['5', 5],
 ])
-const TOKEN = /^([^/@[\]]+)\/([^/@[\]]+)(?:@([^[\]]+))?(?:\[([^\]]*)\])?$/
+export const NOTE_TOKEN = /^([^/@[\]]+)\/([^/@[\]]+)(?:@([^[\]]+))?(?:\[([^\]]*)\])?$/
 
 type Fail = (problem: string) => never
 
 const VOICE_TOKEN = /^v(\d):/
 export const voiceToken = (voice: OtherVoice): string => `v${voice}:`
 
-function splitVoice(written: string): { readonly voice?: OtherVoice; readonly token: string } {
+export function splitVoice(written: string): {
+  readonly voice?: OtherVoice
+  readonly token: string
+} {
   const [prefix, number = ''] = VOICE_TOKEN.exec(written) ?? []
   const voice = voiceNumbered(number)
   return prefix === undefined || voice === undefined || voice === 1
@@ -66,7 +69,7 @@ function splitClef(entry: string): { readonly clef: string | null; readonly rest
     : { clef: null, rest: entry }
 }
 
-function readPitches(text: string): Omit<HandNote, 'startTick' | 'durationTicks'>[] | null {
+export function readPitches(text: string): Omit<HandNote, 'startTick' | 'durationTicks'>[] | null {
   const pitches = text.split('+').map((written) => {
     const [marked = '', finger, ...extra] = written.split('^')
     const crossed = marked.endsWith(CROSS_MARK)
@@ -95,7 +98,8 @@ function readBar(entry: string, bar: HandBar, hand: HandId, fail: Fail): HandNot
     const unreadable: () => never = () => fail(`${HAND_NAMES[hand]} cannot read "${written}"`)
     const { voice, token } = splitVoice(written)
     const second = voice !== undefined
-    const [, pitches = '', beatsText = '', atText, marksText] = TOKEN.exec(token) ?? unreadable()
+    const [, pitches = '', beatsText = '', atText, marksText] =
+      NOTE_TOKEN.exec(token) ?? unreadable()
     if (second && (atText === undefined || pitches === 'r')) unreadable()
     if (pitches === 'r' && marksText !== undefined) unreadable()
     const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
@@ -147,7 +151,7 @@ function checkHeld(
 export function parseHandClefs(
   piece: ChartPiece,
   bars: readonly HandBar[],
-): (HandClefs | undefined)[] {
+): (BarClefs | undefined)[] {
   const clefs: { -readonly [H in HandId]?: Clef }[] = bars.map(() => ({}))
   for (const hand of HAND_IDS) {
     piece.hands?.[hand]?.split('|').forEach((entry, index) => {

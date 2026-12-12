@@ -7,7 +7,7 @@ import type {
   Clef,
   Finger,
   Hand,
-  HandClefs,
+  BarClefs,
   Key,
   Meter,
   Midi,
@@ -66,7 +66,7 @@ export interface TimedMusic {
     readonly blank?: readonly StaffId[]
     readonly key?: Key
     readonly meter?: Meter
-    readonly clefs?: HandClefs
+    readonly clefs?: BarClefs
     readonly places?: MarkPlaces
   })[]
   readonly notes: readonly TimedNote[]

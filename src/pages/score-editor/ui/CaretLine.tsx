@@ -1,6 +1,6 @@
 import { useCaretPage } from '../model/use-caret-page'
 import { useTranslation } from 'react-i18next'
-import { isHandLayer, verseCount } from '@/features/edit-score'
+import { verseCount } from '@/features/edit-score'
 import { pitchClass, plainSpelling, writtenName } from '@/shared/lib/music'
 import { useOctaveShift } from '@/shared/ui'
 import { useLayerName } from '@/widgets/score-view'
@@ -47,7 +47,7 @@ export function CaretLine({ shown = false }: { shown?: boolean }) {
         ? `${t('lyrics.label')} · ${t('lyrics.verse', { n: Math.min(field.verse, verseCount(draft)) + 1 })}`
         : field?.kind === 'fingering'
           ? `${t('fingering')} · ${layerName(layer)}`
-          : voice > 1 && isHandLayer(layer)
+          : voice > 1 && layer !== 'chords'
             ? `${layerName(layer)} · ${t('voice.numbered', { n: voice })}`
             : layerName(layer)
   const page = useCaretPage()

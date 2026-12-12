@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
-import { fingeredAt, isHandLayer, notesOf, startNear } from '@/features/edit-score'
+import { fingeredAt, notesOf, startNear } from '@/features/edit-score'
 import { FINGERS, type Finger } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldText } from '../model/use-field-text'
@@ -55,7 +55,7 @@ export function FingeringField({ anchor }: { anchor: HTMLElement | null }) {
       return
     }
     const { draft, layer, caret } = store.getState()
-    if (!isHandLayer(layer)) return
+    if (layer === 'chords') return
     const next = startNear(notesOf(draft, layer), caret, direction)
     if (next !== null) dispatch({ type: 'place', tick: next, layer })
   }

@@ -1,6 +1,7 @@
 import { isMethodCode, type MethodCode } from '@/entities/pattern'
 import type { Chart, ChartBar, ChartChord, WrittenHands } from '@/shared/lib/arrangement'
 import {
+  endingOfNumbers,
   beatsPerBar,
   beatsToTicks,
   ChordSymbolError,
@@ -20,6 +21,7 @@ import {
 import { MAX_BEATS, readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'
 import { HAND_IDS, parseHandClefs, parseHands, type HandBar, type ReadHands } from './parse-hands'
+import { parseStaffClefs } from './parse-staff'
 import { pieceKey, type ChartPiece } from './types'
 
 type Fail = (problem: string) => never
@@ -48,6 +50,12 @@ const END_TOKENS: Readonly<Record<string, BarMarks>> = {
 function repeatTimes(token: string): BarMarks | undefined {
   const times = /^:\|x([3-9])$/.exec(token)?.[1]
   return times ? { barline: 'repeat', times: Number(times) } : undefined
+}
+
+function endingRun(token: string): BarMarks | undefined {
+  const run = /^\[(\d)-(\d)$/.exec(token)
+  const read = run ? endingOfNumbers(`${run[1]}-${run[2]}`) : null
+  return read?.endingTo === undefined ? undefined : read
 }
 
 const START_TOKENS: Readonly<Record<string, BarMarks>> = {
@@ -213,7 +221,8 @@ export function parseChart(piece: ChartPiece): Chart {
           bars[bars.length - 1] = { ...last, ...end }
           continue
         }
-        const start = START_TOKENS[token] ?? multiRest(token) ?? numberFrom(token)
+        const start =
+          START_TOKENS[token] ?? endingRun(token) ?? multiRest(token) ?? numberFrom(token)
         if (start) {
           if (Object.keys(start).some((mark) => mark in before))
             fail(`two of a kind before one bar: "${token}"`)
@@ -234,7 +243,12 @@ export function parseChart(piece: ChartPiece): Chart {
   }))
   const hands = parseHands(piece, places)
   const ossia = piece.ossia ? parseHands({ ...piece, hands: piece.ossia }, places) : {}
-  const clefs = parseHandClefs(piece, places)
+  const handClefs = parseHandClefs(piece, places)
+  const staffClefs = parseStaffClefs(piece, places)
+  const clefs = places.map((_, i) => {
+    const both = { ...handClefs[i], ...staffClefs[i] }
+    return Object.keys(both).length > 0 ? both : undefined
+  })
   let index = 0
   return {
     key: pieceKey(piece),

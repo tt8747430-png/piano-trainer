@@ -39,7 +39,10 @@ import {
   fermataOf,
   tremoloStrokes,
   BAR_REPEATS,
+  endingLabel,
+  endingList,
   QUALIFIER_TEXT,
+  sameEnding,
   qualifiesAfter,
   type Dynamic,
   type DynamicQualifier,
@@ -363,11 +366,11 @@ class PartWriter {
     if (measure.pageBreak && index > 0) out.push(tag('print', { 'new-page': 'yes' }))
     else if (this.options.lineStarts?.includes(index) && index > 0)
       out.push(tag('print', { 'new-system': 'yes' }))
-    const ending = this.score.measures[index - 1]?.ending
+    const before = this.score.measures[index - 1]
     const left = [
       measure.repeatStart ? tag('bar-style', {}, 'heavy-light') : '',
-      measure.ending !== undefined && measure.ending !== ending
-        ? tag('ending', { number: measure.ending, type: 'start' }, `${measure.ending}.`)
+      measure.ending !== undefined && !sameEnding(measure, before)
+        ? tag('ending', { number: endingList(measure), type: 'start' }, endingLabel(measure))
         : '',
       measure.repeatStart ? tag('repeat', { direction: 'forward' }) : '',
     ].join('')
@@ -407,9 +410,9 @@ class PartWriter {
             ? tag('bar-style', {}, measure.barline)
             : '',
       measure.barFermata ? tag('fermata', { type: 'upright' }, '') : '',
-      measure.ending !== undefined && next?.ending !== measure.ending
+      measure.ending !== undefined && !sameEnding(next, measure)
         ? tag('ending', {
-            number: measure.ending,
+            number: endingList(measure),
             type: measure.barline === 'repeat' ? 'stop' : 'discontinue',
           })
         : '',

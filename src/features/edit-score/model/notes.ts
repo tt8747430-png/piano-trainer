@@ -1,4 +1,5 @@
 import {
+  sameEnding,
   isAccidental,
   keyScale,
   LETTERS,
@@ -245,21 +246,6 @@ export const clearedIn = (
 export const clearUnder = (draft: Draft, layer: NoteLayer, at: Tick, to: Tick): DraftNote[] =>
   clearedIn(notesOf(draft, layer), { from: at, to }, !isHandLayer(layer))
 
-export function oneLine<N extends Pick<DraftNote, 'midi' | 'startTick' | 'durationTicks'>>(
-  notes: readonly N[],
-): N[] {
-  const highest = new Map<Tick, N>()
-  for (const n of notes) {
-    const top = highest.get(n.startTick)
-    if (!top || n.midi > top.midi) highest.set(n.startTick, n)
-  }
-  const line = [...highest.values()].sort((a, b) => a.startTick - b.startTick)
-  return line.map((n, i) => {
-    const end = Math.min(n.startTick + n.durationTicks, line[i + 1]?.startTick ?? Infinity)
-    return end === n.startTick + n.durationTicks ? n : { ...n, durationTicks: end - n.startTick }
-  })
-}
-
 export function writeNotes(
   draft: Draft,
   layer: NoteLayer,
@@ -269,7 +255,7 @@ export function writeNotes(
 ): Written {
   const grown = reaching(draft, at + ticks - 1)
   const end = Math.min(at + ticks, totalTicks(grown))
-  const played = isHandLayer(layer) ? [...new Set(keys)] : [Math.max(...keys)].map(midi)
+  const played = [...new Set(keys)]
   const written: DraftNote[] = played.map((key) => ({
     ...spelledIn(grown, key, at),
     startTick: at,
@@ -307,7 +293,7 @@ export function repitchNotes(
   const first = at === null ? undefined : notesAt(draft, layer, at)[0]
   if (at === null || !first) return null
   const { finger: _finger, courtesy: _courtesy, ...kept } = first
-  const played = isHandLayer(layer) ? [...new Set(keys)] : [Math.max(...keys)].map(midi)
+  const played = [...new Set(keys)]
   const written = played.map((key) => ({ ...kept, ...spelledIn(draft, key, at) }))
   const others = notes.filter((n) => n.startTick !== at)
   return {
@@ -326,17 +312,6 @@ export function addToChord(
 ): Draft {
   const [first] = notesAt(draft, layer, at)
   if (!first) return writeNotes(draft, layer, at, [key], ticks).draft
-  if (!isHandLayer(layer)) {
-    return key > first.midi
-      ? withNotes(
-          draft,
-          layer,
-          notesOf(draft, layer).map((n) =>
-            n === first ? { ...n, ...spelledIn(draft, key, at) } : n,
-          ),
-        )
-      : draft
-  }
   if (notesAt(draft, layer, at).some((n) => n.midi === key)) return draft
   const added = { ...spelledIn(draft, key, at), startTick: at, durationTicks: first.durationTicks }
   return withNotes(draft, layer, [...notesOf(draft, layer), added])
@@ -950,13 +925,13 @@ export const fingeredNotes = (draft: Draft, layer: NoteLayer, where: Where): Dra
 
 export function setFingers(
   draft: Draft,
-  hand: HandId,
+  layer: NoteLayer,
   where: Where,
   fingers: readonly Finger[],
   swaps: readonly (Finger | null)[] = [],
 ): Draft {
-  const fingered = fingeredNotes(draft, hand, where)
-  return changeAt(draft, hand, where, (n) => {
+  const fingered = fingeredNotes(draft, layer, where)
+  return changeAt(draft, layer, where, (n) => {
     const at = fingered.indexOf(n)
     const finger = fingers[at] ?? null
     const swap = finger === null ? null : (swaps[at] ?? null)
@@ -1032,7 +1007,7 @@ function laterEndings(draft: Draft, at: Tick): Tick[] {
   const starts: Tick[] = []
   for (let index = first + 1; bars[index]?.bar.ending !== undefined; index += 1) {
     const placed = bars[index]
-    if (placed && placed.bar.ending !== bars[index - 1]?.bar.ending) starts.push(placed.start)
+    if (placed && !sameEnding(placed.bar, bars[index - 1]?.bar)) starts.push(placed.start)
   }
   return starts
 }

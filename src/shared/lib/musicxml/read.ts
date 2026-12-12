@@ -11,9 +11,9 @@ import {
   expressionGlyph,
   EXPRESSIONS,
   DYNAMICS,
-  ENDINGS,
   FINGERS,
   isAccidental,
+  endingOfNumbers,
   isCompound,
   isMidi,
   isTempoUnit,
@@ -262,7 +262,7 @@ const EXPRESSION_WORDS = new Map<string, Expression>([
 
 const SWING_BY_TEXT = new Map(SWING_MARKS.map((swing) => [SWING_TEXT[swing], swing] as const))
 
-const TEMPO_CHANGE = { from: 20, to: 400 } as const
+const TEMPO_CHANGE = { from: 5, to: 999 } as const
 
 function relativeTempoOf(words: string): Pick<NoteMarks, 'expression' | 'tempoQualifier'> | null {
   for (const tempoQualifier of TEMPO_QUALIFIERS) {
@@ -412,6 +412,17 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const firstMeter = firstTime && meterOfTime(firstTime)
   if (firstTime && !firstMeter) leave('meters')
   const meter: Meter = firstMeter ?? '4/4'
+  const meterAt: Meter[] = []
+  {
+    let now = meter
+    rawParts[0]?.measures.forEach((measure, index) => {
+      const time = childrenOf(measure, 'attributes')
+        .map((attributes) => childOf(attributes, 'time'))
+        .find(Boolean)
+      now = (time && meterOfTime(time)) ?? now
+      meterAt[index] = now
+    })
+  }
   const quarter = isCompound(meter) ? (2 * TICKS_PER_BEAT) / 3 : TICKS_PER_BEAT
   const symbol = firstTime?.attrs.symbol
   const timeSymbol =
@@ -474,13 +485,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const starts: Tick[] = []
   {
     let tick = 0
-    let current = meter
-    rawParts[0]?.measures.forEach((measure, index) => {
-      const time = childrenOf(measure, 'attributes')
-        .map((attributes) => childOf(attributes, 'time'))
-        .find(Boolean)
-      current = (time && meterOfTime(time)) ?? current
-      if (!lengths[index]) lengths[index] = Math.round(barQuarters(current) * quarter)
+    rawParts[0]?.measures.forEach((_, index) => {
+      if (!lengths[index])
+        lengths[index] = Math.round(barQuarters(meterAt[index] ?? meter) * quarter)
       starts[index] = tick
       tick += lengths[index] ?? 0
     })
@@ -693,7 +700,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                   if (current === tempo && read.unit) tempo = current = read
                 } else {
                   current = read
-                  const beats = Math.round(tempoOf(read, meter).tempo ?? 0)
+                  const beats = Math.round(tempoOf(read, meterAt[index] ?? meter).tempo ?? 0)
                   if (beats >= TEMPO_CHANGE.from && beats <= TEMPO_CHANGE.to)
                     later({
                       tempo: beats,
@@ -950,9 +957,8 @@ function readBarline(
     bar.barline ??= style
   const ending = childOf(barline, 'ending')
   if (ending && ending.attrs.type === 'start') {
-    const number = (ending.attrs.number ?? '').trim()
-    const found = ENDINGS.find((each) => String(each) === number)
-    if (found) bar.ending = found
+    const found = endingOfNumbers(ending.attrs.number ?? '')
+    if (found) Object.assign(bar, found)
     else leave('endings')
   }
   if (childOf(barline, 'segno')) bar.segno = true

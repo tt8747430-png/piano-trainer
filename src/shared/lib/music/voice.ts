@@ -3,6 +3,7 @@ import type { StemSide } from './marks'
 export const NOTE_VOICES = [1, 2, 3, 4] as const
 export type NoteVoice = (typeof NOTE_VOICES)[number]
 export type OtherVoice = Exclude<NoteVoice, 1>
+export const OTHER_VOICES = NOTE_VOICES.filter((voice): voice is OtherVoice => voice !== 1)
 
 export const voiceOf = (n: { readonly voice?: OtherVoice }): NoteVoice => n.voice ?? 1
 

@@ -23,7 +23,7 @@ import {
 import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes, spellNotesAcross } from './chosen'
 import { clefAt } from './clefs'
-import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer } from './draft'
 import { tiedMidi } from './mark-edits'
 import { remarked, withNoteMark } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
@@ -43,8 +43,7 @@ function drawnStem(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]):
   const bar = barAt(draft, first.startTick)
   const end = bar.start + bar.bar.ticks
   if (
-    isHandLayer(layer) &&
-    draft.hands[layer].some(
+    notesOf(draft, layer).some(
       (n) => n.voice !== undefined && n.startTick >= bar.start && n.startTick < end,
     )
   )

@@ -1,41 +1,92 @@
 import type { StaffNote } from '@/shared/lib/arrangement'
-import { PIANO } from '@/shared/lib/music'
+import { CLEFS, type Clef, type Tick } from '@/shared/lib/music'
 import { readBeats, ticksIn } from './beats'
 import { ContentError } from './content-error'
 import { readMarks } from './note-marks'
-import { readPitch } from './note-text'
+import { CLEF_TOKEN, NOTE_TOKEN, readPitches, splitVoice, type HandBar } from './parse-hands'
 import type { ChartPiece } from './types'
 
-export function parseStaff(piece: ChartPiece, place: number): StaffNote[] {
+interface StaffClef {
+  readonly tick: Tick
+  readonly clef: Clef
+}
+
+export const parseStaff = (piece: ChartPiece, place: number): StaffNote[] =>
+  readStaff(piece, place).notes
+
+function readStaff(
+  piece: ChartPiece,
+  place: number,
+): { readonly notes: StaffNote[]; readonly clefs: StaffClef[] } {
   const text = piece.staves?.[place]?.notes
-  if (text === undefined) return []
+  if (text === undefined) return { notes: [], clefs: [] }
   const notes: StaffNote[] = []
-  let tick = 0
+  const clefs: StaffClef[] = []
+  let running = 0
   const tokens = text.split(/\s+/).filter((token) => token !== '' && token !== '|')
-  tokens.forEach((token, i) => {
-    const [, played = token, marksText] = /^([^[\]]*)(?:\[([^\]]*)\])?$/.exec(token) ?? []
-    const marks = marksText === undefined ? undefined : readMarks(marksText)
-    const [pitch = '', beatsText = '', ...extra] = played.split('/')
-    const beats = readBeats(beatsText)
-    const durationTicks = beats === null ? null : ticksIn(beats)
-    const read = pitch === 'r' ? null : readPitch(pitch)
-    const written = read && read.midi >= PIANO.from && read.midi <= PIANO.to ? read : null
-    const unread = marks === null || (marks !== undefined && pitch === 'r')
-    if (
-      extra.length > 0 ||
-      unread ||
-      durationTicks === null ||
-      (pitch !== 'r' && written === null)
-    ) {
+  tokens.forEach((written, i) => {
+    const unreadable = (): never => {
       throw new ContentError(
         piece.id,
         { staff: place + 1, note: i + 1 },
-        `cannot read the note "${token}"`,
+        `cannot read the note "${written}"`,
       )
     }
-    if (written !== null)
-      notes.push({ ...written, startTick: tick, durationTicks, ...(marks ? { marks } : {}) })
-    tick += durationTicks
+    if (written.startsWith(CLEF_TOKEN)) {
+      const [name = '', atText] = written.slice(CLEF_TOKEN.length).split('@')
+      const clef = CLEFS.find((each) => each === name) ?? unreadable()
+      const at = atText === undefined ? null : readBeats(atText, Infinity)
+      const atTicks = at === null || at < 1 ? null : ticksIn(at - 1)
+      clefs.push({ tick: atTicks ?? unreadable(), clef })
+      return
+    }
+    const { voice, token } = splitVoice(written)
+    const [, pitches = '', beatsText = '', atText, marksText] =
+      NOTE_TOKEN.exec(token) ?? unreadable()
+    if (voice !== undefined && (atText === undefined || pitches === 'r')) unreadable()
+    if (pitches === 'r' && marksText !== undefined) unreadable()
+    const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
+    const beats = readBeats(beatsText, Infinity)
+    const durationTicks = (beats === null ? null : ticksIn(beats)) ?? unreadable()
+    const at = atText === undefined ? null : readBeats(atText, Infinity)
+    const atTicks = at === null || at < 1 ? null : ticksIn(at - 1)
+    if (atText !== undefined && atTicks === null) unreadable()
+    const startTick = atTicks ?? running
+    if (pitches !== 'r') {
+      const played = readPitches(pitches) ?? unreadable()
+      if (played.some((pitch) => pitch.cross)) unreadable()
+      notes.push(
+        ...played.map((pitch) => ({
+          ...pitch,
+          startTick,
+          durationTicks,
+          ...(marks ? { marks } : {}),
+          ...(voice === undefined ? {} : { voice }),
+        })),
+      )
+    }
+    if (voice === undefined) running = startTick + durationTicks
   })
-  return notes
+  return { notes: notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi), clefs }
+}
+
+export function parseStaffClefs(
+  piece: ChartPiece,
+  bars: readonly HandBar[],
+): (Readonly<Record<number, Clef>> | undefined)[] {
+  let start: Tick = 0
+  const starts = bars.map((bar) => {
+    const at = start
+    start += bar.ticks
+    return at
+  })
+  const barAt = (tick: Tick) => starts.findLastIndex((start) => start <= tick)
+  const changes: Record<number, Clef>[] = bars.map(() => ({}))
+  ;(piece.staves ?? []).forEach((_, place) => {
+    for (const { tick, clef } of readStaff(piece, place).clefs) {
+      const bar = changes[barAt(tick)]
+      if (bar) bar[place] = clef
+    }
+  })
+  return changes.map((bar) => (Object.keys(bar).length > 0 ? bar : undefined))
 }

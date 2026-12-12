@@ -21,6 +21,7 @@ import {
   isWrittenKey,
   parseKey,
   TICKS_PER_BEAT,
+  voiceNumbered,
   type Tick,
   OPEN_KEY_TEXT,
 } from '@/shared/lib/music'
@@ -46,6 +47,7 @@ import {
   staffName,
   TRANSPOSITION_SPAN,
   type ChartPiece,
+  type Words,
   type Hands,
   type KeyText,
   type LyricsStaff,
@@ -266,12 +268,36 @@ export function musicOfSaved(saved: unknown): PieceMusic | null {
     if (!fits) return null
     const verses = Array.isArray(lyrics) && lyrics.every(isText) ? lyrics : undefined
     const sung = verses && singsLyrics({ ...piece, lyrics: verses }) ? { lyrics: verses } : {}
+    const lines = savedWords(saved.words).filter((line) =>
+      singsLyrics({ ...piece, ...sung, words: [line] }),
+    )
+    const worded = lines.length > 0 ? { words: lines } : {}
     const named = isText(saved.title) ? songTitle(saved.title) : null
-    return { ...(named === null ? {} : { title: named }), ...musicOf({ ...piece, ...sung }) }
+    return {
+      ...(named === null ? {} : { title: named }),
+      ...musicOf({ ...piece, ...sung, ...worded }),
+    }
   } catch (error) {
     if (error instanceof ContentError) return null
     throw error
   }
+}
+
+const versesOf = (saved: unknown): readonly string[] | undefined =>
+  Array.isArray(saved) && saved.length > 0 && saved.every(isText) ? saved : undefined
+
+const isWordsOn = (on: unknown): on is Words['on'] =>
+  on === 'rh' || on === 'lh' || (typeof on === 'number' && Number.isInteger(on) && on >= 0)
+
+function savedWords(saved: unknown): Words[] {
+  if (!Array.isArray(saved)) return []
+  return saved.flatMap((line): Words[] => {
+    if (!isRecord(line) || !isWordsOn(line.on)) return []
+    const verses = versesOf(line.verses)
+    const voice = line.voice === undefined ? undefined : voiceNumbered(String(line.voice))
+    if (!verses || voice === 1 || (line.voice !== undefined && voice === undefined)) return []
+    return [{ on: line.on, ...(voice ? { voice } : {}), verses }]
+  })
 }
 
 function savedPedal(saved: unknown): string | undefined {
@@ -303,7 +329,15 @@ export function readSharedSong(saved: unknown, { halfGrid = false } = {}): Share
 
 const MENDED = { key: 'C', meter: '4/4', tempo: 80, pattern: 'r1' } as const
 
-const NOTES_FIELDS = ['staves', 'leadSheet', 'hands', 'ossia', 'lyrics', 'lyricsOn'] as const
+const NOTES_FIELDS = [
+  'staves',
+  'leadSheet',
+  'hands',
+  'ossia',
+  'lyrics',
+  'lyricsOn',
+  'words',
+] as const
 
 function mended(saved: Record<string, unknown>): Record<string, unknown> {
   const { key, meter, tempo, pattern, sections, staves } = saved

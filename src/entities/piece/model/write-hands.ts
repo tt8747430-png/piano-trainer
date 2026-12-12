@@ -1,27 +1,19 @@
 import type { HandNote } from '@/shared/lib/arrangement'
-import {
-  NOTE_VOICES,
-  TICKS_PER_BEAT,
-  type Clef,
-  type OtherVoice,
-  type Tick,
-} from '@/shared/lib/music'
+import { OTHER_VOICES, TICKS_PER_BEAT, type Clef, type Tick } from '@/shared/lib/music'
 import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, voiceToken } from './parse-hands'
 import { pitchText } from './music'
 import { writeMarks } from './note-marks'
 import { beatsText } from './beats'
 
-const OTHER_VOICES = NOTE_VOICES.filter((voice): voice is OtherVoice => voice !== 1)
-
-const noteText = (n: HandNote) =>
+export const noteText = (n: HandNote) =>
   `${pitchText(n)}${n.courtesy ? COURTESY_MARK : ''}${n.cross ? CROSS_MARK : ''}${n.finger === undefined ? '' : `^${n.finger}`}`
 
-const marksText = (n: HandNote): string => {
+export const marksText = (n: HandNote): string => {
   const written = n.marks ? writeMarks(n.marks) : ''
   return written === '' ? '' : `[${written}]`
 }
 
-function chordsOf(notes: readonly HandNote[]): HandNote[][] {
+export function chordsOf(notes: readonly HandNote[]): HandNote[][] {
   const chords = new Map<string, HandNote[]>()
   for (const n of notes) {
     const id = `${n.startTick} ${n.durationTicks} ${marksText(n)} ${n.voice ?? 1}`

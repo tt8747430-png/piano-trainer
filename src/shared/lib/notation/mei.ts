@@ -1,4 +1,7 @@
 import {
+  endingLabel,
+  endingPasses,
+  sameEnding,
   printedBarNumber,
   isUprightExpression,
   expressionGlyph,
@@ -238,15 +241,17 @@ export function scoreToMei(written: Score, options: MeiOptions = {}): string {
 
   const writer = new Writer(score, staves, options)
   const body: (string | (() => string))[] = []
-  let ending: number | undefined
+  let ending: Measure | undefined
   for (let index = 0; index < score.measures.length; index += 1) {
     const measure = score.measures[index]
     if (!measure) continue
-    if (measure.ending !== ending) {
-      if (ending !== undefined) body.push('</ending>')
+    if (!sameEnding(measure, ending)) {
+      if (ending?.ending !== undefined) body.push('</ending>')
       if (measure.ending !== undefined)
-        body.push(`<ending xml:id="${barMarkId(index, 'ending')}" n="${measure.ending}">`)
-      ending = measure.ending
+        body.push(
+          `<ending xml:id="${barMarkId(index, 'ending')}" n="${endingPasses(measure)}" label="${endingLabel(measure)}">`,
+        )
+      ending = measure
     }
     const before = score.measures[index - 1]
     const changes = before ? changedAttrs(score, measure, before) : ''
@@ -1007,8 +1012,9 @@ class Writer {
         const attrs = [wordpos ? ` wordpos="${wordpos}"` : '', con ? ` con="${con}"` : ''].join('')
         const first = !this.numbered.has(verse)
         this.numbered.add(verse)
+        const typed = /^\s*\d+\s*\./.test(syllable.text)
         const label =
-          first && (verse > 0 || lyrics.length > 1) ? `<label>${verse + 1}.</label>` : ''
+          first && !typed && (verse > 0 || lyrics.length > 1) ? `<label>${verse + 1}.</label>` : ''
         return `<verse xml:id="${idOf(verse)}" n="${verse + 1}" type="verse-${verse + 1}"${this.options.style?.lyricsPlace === 'above' ? ' place="above"' : ''}>${label}<syl${attrs}>${escapeXml(syllable.text)}</syl></verse>`
       })
       .join('')

@@ -51,7 +51,15 @@ function verseText(
     .join('\n\n')
 }
 
-export function lyricsText({ bars, notes }: Pick<Performance, 'bars' | 'notes'>): string {
+const SINGERS = { staff: 0, rh: 1, lh: 2 } as const
+
+const singer = (n: Performance['notes'][number]): number =>
+  SINGERS[n.hand] * 1000 + (n.hand === 'staff' ? (n.staff ?? 0) : 0)
+
+export function lyricsText({ bars, notes: every }: Pick<Performance, 'bars' | 'notes'>): string {
+  const sung = every.filter((n) => n.lyrics !== undefined)
+  const tune = Math.min(...sung.map(singer))
+  const notes = sung.filter((n) => singer(n) === tune)
   const verses = Math.max(0, ...notes.map((n) => n.lyrics?.length ?? 0))
   const passes = firstPasses(bars)
   return Array.from({ length: verses }, (_, verse) => verseText(passes, notes, verse))

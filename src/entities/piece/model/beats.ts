@@ -11,7 +11,7 @@ export const MAX_BEATS = 24
 const FRACTION = /^(\d+):(\d+)$/
 const DECIMAL = /^\d*\.?\d+$/
 
-export function readBeats(text: string): number | null {
+export function readBeats(text: string, most: number = MAX_BEATS): number | null {
   const trimmed = text.trim()
   const fraction = FRACTION.exec(trimmed)
   const beats = fraction
@@ -19,7 +19,7 @@ export function readBeats(text: string): number | null {
     : DECIMAL.test(trimmed)
       ? Number(trimmed)
       : Number.NaN
-  return beats > 0 && beats <= MAX_BEATS ? beats : null
+  return beats > 0 && beats <= most ? beats : null
 }
 
 const MOST_PLACES = 4

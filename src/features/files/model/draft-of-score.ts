@@ -157,7 +157,7 @@ function barChords(
   })
 }
 
-const draftNote = (n: ReadNote, end: Tick, lyrics: boolean): DraftNote => ({
+const draftNote = (n: ReadNote, end: Tick): DraftNote => ({
   midi: n.midi,
   spelled: n.spelled,
   startTick: n.startTick,
@@ -165,7 +165,7 @@ const draftNote = (n: ReadNote, end: Tick, lyrics: boolean): DraftNote => ({
   ...(n.finger === undefined ? {} : { finger: n.finger }),
   ...(n.courtesy ? { courtesy: n.courtesy } : {}),
   ...(n.marks ? { marks: n.marks } : {}),
-  ...(lyrics && n.lyrics ? { lyrics: n.lyrics } : {}),
+  ...(n.lyrics ? { lyrics: n.lyrics } : {}),
 })
 
 const voiceNumber = (n: ReadNote) => Number(n.voice.split(':').at(-1)) || 0
@@ -184,29 +184,18 @@ function inVoices(
   })
 }
 
-function oneLine(notes: readonly ReadNote[]): { line: ReadNote[]; left: number } {
-  const voice = notes.toSorted((a, b) => voiceNumber(a) - voiceNumber(b))[0]?.voice
-  const top = new Map<Tick, ReadNote>()
-  for (const n of notes) {
-    if (n.voice !== voice) continue
-    const held = top.get(n.startTick)
-    if (!held || n.midi > held.midi) top.set(n.startTick, n)
-  }
-  const line = [...top.values()].sort((a, b) => a.startTick - b.startTick)
-  return {
-    line: line.map((n, i) => {
-      const next = line[i + 1]?.startTick ?? Infinity
-      return n.startTick + n.durationTicks > next ? { ...n, durationTicks: next - n.startTick } : n
-    }),
-    left: notes.length - line.length,
-  }
+function staffVoices(notes: readonly DraftNote[], read: readonly ReadNote[]): DraftNote[] {
+  const numbers = [...new Set(read.map(voiceNumber))].sort((a, b) => a - b)
+  return notes.map((n, i) => {
+    const at = read[i]
+    const place = at ? numbers.indexOf(voiceNumber(at)) : 0
+    const voice = NOTE_VOICES[Math.max(0, place) % NOTE_VOICES.length] ?? 1
+    return { ...n, ...voiceField(voice) }
+  })
 }
 
 export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCounts } {
   const leftOut: Partial<Record<LeftKind, number>> = { ...score.leftOut }
-  const leave = (kind: LeftKind, count = 1) => {
-    if (count > 0) leftOut[kind] = (leftOut[kind] ?? 0) + count
-  }
   const { form, pattern, methods, own, voiced } = formOf(score)
   const barAt = (tick: Tick) =>
     score.bars.findIndex((bar) => tick >= bar.startTick && tick < bar.startTick + bar.ticks)
@@ -216,36 +205,35 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   }
   const pianoPart = score.parts.findLast((part) => part.staves.length >= 2)
   const [rhStaff, lhStaff, ...more] = pianoPart?.staves ?? []
-  for (const extra of more)
-    leave('staves', score.notes.filter((n) => n.staff === extra).length || 1)
-  const single = score.parts.filter((part) => part !== pianoPart).flatMap((part) => part.staves)
+  const single = score.parts.flatMap((part) => (part === pianoPart ? more : part.staves))
   const end = score.bars.reduce((sum, bar) => sum + bar.ticks, 0)
 
   const sung = new Map<number, number>()
   for (const n of score.notes)
     if (n.lyrics && n.lyrics.some(Boolean)) sung.set(n.staff, (sung.get(n.staff) ?? 0) + 1)
-  const singer = [...sung].sort(([, a], [, b]) => b - a)[0]?.[0]
+  const singer = [...sung]
+    .filter(([staff]) => single.includes(staff) || staff === rhStaff)
+    .sort(([, a], [, b]) => b - a)[0]?.[0]
   const lyricsOn: LyricsStaff =
     singer !== undefined && single.includes(singer) ? single.indexOf(singer) : 'rh'
-  const keeps = (staff: number) => staff === singer && (single.includes(staff) || staff === rhStaff)
-  for (const [staff, count] of sung) if (!keeps(staff)) leave('lyrics', count)
 
   const notesOn = (staff: number | undefined) =>
     staff === undefined ? [] : score.notes.filter((n) => n.staff === staff && n.startTick < end)
   const staves: DraftStaff[] = single.map((staff) => {
-    const { line, left } = oneLine(notesOn(staff))
-    leave('voices', left)
-    const read = score.staves[staff]
+    const read = notesOn(staff)
+    const placed = score.staves[staff]
     const name =
-      score.parts[read?.part ?? -1]?.staves.length === 1
-        ? score.parts[read?.part ?? -1]?.name
+      score.parts[placed?.part ?? -1]?.staves.length === 1
+        ? score.parts[placed?.part ?? -1]?.name
         : undefined
-    if (score.bars.some((bar) => bar.clefs?.[staff] !== undefined)) leave('clefs')
     return {
       ...(name ? { name } : {}),
-      clef: read?.clef ?? 'treble',
-      ...(read?.transposition ? { transposition: read.transposition } : {}),
-      notes: line.map((n) => draftNote(n, end, keeps(staff))),
+      clef: placed?.clef ?? 'treble',
+      ...(placed?.transposition ? { transposition: placed.transposition } : {}),
+      notes: staffVoices(
+        read.map((n) => draftNote(n, end)),
+        read,
+      ),
     }
   })
 
@@ -273,10 +261,14 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         if (!bar) return { ticks: 0, chords: [] }
         const rh = handClef(rhStaff, bar, at)
         const lh = handClef(lhStaff, bar, at)
-        const clefs = {
+        const clefs: Record<string, Clef> = {
           ...(rh && (at > 0 || rh !== 'treble') ? { rh } : {}),
           ...(lh && (at > 0 || lh !== 'bass') ? { lh } : {}),
         }
+        single.forEach((staff, place) => {
+          const changed = at > 0 ? bar.clefs?.[staff] : undefined
+          if (changed) clefs[place] = changed
+        })
         return {
           ticks: bar.ticks,
           chords: barChords(score, bar, at, methods, sounding),
@@ -290,7 +282,6 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
 
   const tempo = score.tempo ?? NEW_SONG_TEMPO
   const kept = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, tempo))
-  if (kept !== tempo) leave('tempo')
   const opening = Math.round(kept * TICKS_PER_BEAT) / TICKS_PER_BEAT
   const tempoTo = tempoUpTo(opening, score.tempoTo)
   const draft: Draft = {
@@ -310,12 +301,12 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     lyricsOn,
     hands: {
       rh: inVoices(
-        notesOn(rhStaff).map((n) => draftNote(n, end, keeps(rhStaff ?? -1))),
+        notesOn(rhStaff).map((n) => draftNote(n, end)),
         notesOn(rhStaff),
         voicedIn('rh'),
       ),
       lh: inVoices(
-        notesOn(lhStaff).map((n) => draftNote(n, end, false)),
+        notesOn(lhStaff).map((n) => draftNote(n, end)),
         notesOn(lhStaff),
         voicedIn('lh'),
       ),

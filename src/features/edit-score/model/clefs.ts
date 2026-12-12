@@ -1,13 +1,15 @@
-import { clefsInForce, HOME_CLEF, type Clef, type Hand } from '@/shared/lib/music'
+import { clefsInForce, HOME_CLEF, type Clef, type ClefsInForce, type Hand } from '@/shared/lib/music'
 import { staffPlace } from '@/shared/lib/notation'
 import { isHandLayer, type Draft, type NoteLayer } from './draft'
 import { withBar } from './notes'
 import { barsOf } from './timeline'
 
 export function clefAt(draft: Draft, index: number, layer: NoteLayer): Clef {
-  if (!isHandLayer(layer)) return draft.staves[staffPlace(layer)]?.clef ?? 'treble'
   const bars = barsOf(draft).map(({ bar }) => bar)
-  return (clefsInForce(bars)[index] ?? HOME_CLEF)[layer]
+  const now: ClefsInForce = clefsInForce(bars)[index] ?? HOME_CLEF
+  if (isHandLayer(layer)) return now[layer]
+  const place = staffPlace(layer)
+  return now[place] ?? draft.staves[place]?.clef ?? 'treble'
 }
 
 function setClef(draft: Draft, index: number, hand: Hand, clef: Clef): Draft {

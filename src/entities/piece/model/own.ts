@@ -16,7 +16,7 @@ export interface OwnSong extends PieceMusic {
 
 export const TITLE_MAX = 80
 
-export const PIECE_TEMPO = { min: 20, max: 300 } as const
+export const PIECE_TEMPO = { min: 5, max: 999 } as const
 
 export function tempoUpTo(tempo: number, to: number | null | undefined): number | undefined {
   if (to === null || to === undefined || !Number.isFinite(to)) return undefined

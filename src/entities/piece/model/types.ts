@@ -9,6 +9,7 @@ import {
   type Key,
   type Letter,
   type Meter,
+  type OtherVoice,
   type TempoUnit,
 } from '@/shared/lib/music'
 import type { SectionKind } from '@/shared/lib/arrangement'
@@ -85,6 +86,14 @@ export interface Hands {
   readonly lh?: string
 }
 
+export type WordsOn = number | 'rh' | 'lh'
+
+export interface Words {
+  readonly on: WordsOn
+  readonly voice?: OtherVoice
+  readonly verses: readonly string[]
+}
+
 export type StaffName = LocalText | string
 
 export const STAFF_NAME_MAX = 40
@@ -113,6 +122,7 @@ export interface ChartPiece extends PieceCommon {
   readonly harmonies?: readonly Harmony[]
   readonly lyrics?: readonly string[]
   readonly lyricsOn?: LyricsStaff
+  readonly words?: readonly Words[]
   readonly pedal?: string
   readonly header?: ScoreHeader
   readonly layout?: PieceLayout

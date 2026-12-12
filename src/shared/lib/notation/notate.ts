@@ -3,7 +3,7 @@ import {
   clefsInForce,
   HOME_CLEF,
   type Clef,
-  type Hand,
+  type ClefsInForce,
   barMarksOf,
   beatsBefore,
   beatsPerBar,
@@ -64,7 +64,7 @@ function barChords(
   notes: readonly TimedNote[],
   bar: Bar,
   tiedOn: ReadonlySet<string>,
-  sung: StaffId,
+  echoed: ReadonlySet<NoteLyrics>,
 ): ReadonlyMap<StaffId, BarChord[]> {
   const end = bar.start + bar.ticks
   const groups = new Map<string, { staff: StaffId; chord: BarChord }>()
@@ -86,7 +86,7 @@ function barChords(
       ...(n.courtesy ? { courtesy: true } : {}),
       ...(n.role ? { role: n.role } : {}),
       ...(n.marks ? { marks: n.marks } : {}),
-      ...(n.lyrics && staff === sung ? { lyrics: n.lyrics } : {}),
+      ...(n.lyrics && !(n.hand !== 'staff' && echoed.has(n.lyrics)) ? { lyrics: n.lyrics } : {}),
     }
     const id = `${staff} ${start} ${stop} ${n.voice ?? 1}`
     const group = groups.get(id)
@@ -175,7 +175,7 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
     pieces.forEach((piece, i) => {
       const last = i === pieces.length - 1
       const marks = pieceMarks(chord.notes, i === 0, last)
-      const lyrics = second ? null : pieceLyrics(chord.notes, i === 0)
+      const lyrics = pieceLyrics(chord.notes, i === 0)
       events.push({
         kind: 'notes',
         tick: bar.start + piece.tick,
@@ -298,13 +298,14 @@ function tiedOut(staves: StaffVoices, written: readonly StaffId[]): Set<string> 
 }
 
 function staffClefs(
-  clefs: Readonly<Record<Hand, Clef>>,
+  clefs: ClefsInForce,
   single: readonly { readonly clef: Clef }[],
 ): Pick<Measure, 'clefs'> {
   const changed: Partial<Record<StaffId, Clef>> = {}
   single.forEach(({ clef }, place) => {
     const staff = singleStaff(place)
-    if (clef !== clefOf(staff)) changed[staff] = clef
+    const now = clefs[place] ?? clef
+    if (now !== clefOf(staff)) changed[staff] = now
   })
   if (clefs.rh !== clefOf('treble')) changed.treble = clefs.rh
   if (clefs.lh !== clefOf('bass')) changed.bass = clefs.lh
@@ -312,7 +313,10 @@ function staffClefs(
 }
 
 export function staffClefAt(music: TimedMusic, index: number, staff: StaffId): Clef {
-  if (isSingleStaff(staff)) return music.staves?.[staffPlace(staff)]?.clef ?? clefOf(staff)
+  if (isSingleStaff(staff)) {
+    const place = staffPlace(staff)
+    return clefsInForce(music.bars)[index]?.[place] ?? music.staves?.[place]?.clef ?? clefOf(staff)
+  }
   const hand = staff === 'treble' ? 'rh' : 'lh'
   return clefsInForce(music.bars)[index]?.[hand] ?? clefOf(staff)
 }
@@ -362,10 +366,11 @@ export function notate(music: TimedMusic): Score {
     ...single.map((_, place) => singleStaff(place)),
     ...(music.piano === false ? [] : PIANO_STAVES),
   ]
-  const sung: StaffId =
-    written.find((staff) =>
-      music.notes.some((n) => n.lyrics !== undefined && staffOf(n) === staff),
-    ) ?? 'treble'
+  const echoed = new Set(
+    music.notes.flatMap((n) =>
+      n.hand === 'staff' && n.lyrics && written.includes(staffOf(n)) ? [n.lyrics] : [],
+    ),
+  )
   let tiedOn = new Set<string>()
   let ossiaTiedOn = new Set<string>()
   const clefs = clefsInForce(music.bars)
@@ -382,7 +387,7 @@ export function notate(music: TimedMusic): Score {
       meter,
       key: placed.key ?? music.key,
     }
-    const chords = barChords(notes, bar, tiedOn, sung)
+    const chords = barChords(notes, bar, tiedOn, echoed)
     const staff = (id: StaffId): ScoreVoice[] =>
       !written.includes(id)
         ? []
@@ -395,7 +400,7 @@ export function notate(music: TimedMusic): Score {
       bass: staff('bass'),
     }
     tiedOn = tiedOut(staves, written)
-    const ossiaChords = barChords(ossia, bar, ossiaTiedOn, sung)
+    const ossiaChords = barChords(ossia, bar, ossiaTiedOn, echoed)
     const ossiaStaves: Partial<StaffVoices> = Object.fromEntries(
       written.flatMap((id) => {
         const chords = ossiaChords.get(id)

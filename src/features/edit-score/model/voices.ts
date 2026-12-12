@@ -6,7 +6,15 @@ import {
   voiceOf,
   type NoteVoice,
 } from '@/shared/lib/music'
-import { byTime, isHandLayer, type Draft, type DraftNote, type DraftStaff } from './draft'
+import {
+  byTime,
+  isHandLayer,
+  type Draft,
+  type DraftNote,
+  type DraftStaff,
+  type NoteLayer,
+} from './draft'
+import { notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
 import { pasteVoiceOf } from './clip-edits'
 import { chosenBars } from './form-edits'
@@ -104,7 +112,8 @@ export function editedInVoice(
   edit: (state: EditorState) => EditorState,
 ): EditorState {
   const { draft, layer, voice } = state
-  if (!isHandLayer(layer)) return edit(state)
+  if (layer === 'chords') return edit(state)
+  if (!isHandLayer(layer)) return editedInStaffVoice(state, layer, edit)
   const kept = {
     rh: draft.hands.rh.filter((n) => !inVoice(voice)(n)),
     lh: draft.hands.lh.filter((n) => !inVoice(voice)(n)),
@@ -146,22 +155,51 @@ export function editedInVoice(
   return { ...next, draft: merged, selection, past }
 }
 
+function editedInStaffVoice(
+  state: EditorState,
+  layer: NoteLayer,
+  edit: (state: EditorState) => EditorState,
+): EditorState {
+  const { draft, voice } = state
+  const notes = notesOf(draft, layer)
+  const others = notes.filter((n) => !inVoice(voice)(n))
+  if (voice === 1 && others.length === 0) return edit(state)
+  const alone = withNotes(
+    draft,
+    layer,
+    notes.filter(inVoice(voice)).map((n) => writtenIn(n, 1)),
+  )
+  const next = edit({ ...state, draft: alone, selection: keptAsFirst(state.selection, voice) })
+  const selection = keptAsFirst(next.selection, voice)
+  if (next.draft === alone) return { ...next, draft, selection }
+  const after = notesOf(next.draft, layer)
+  const merged =
+    after === notesOf(alone, layer)
+      ? withNotes(next.draft, layer, notes)
+      : withNotes(next.draft, layer, [...after.map((n) => writtenIn(n, voice)), ...others])
+  const pushed = next.past !== state.past ? next.past.at(-1) : undefined
+  const past = pushed
+    ? [...next.past.slice(0, -1), { ...pushed, draft, selection: state.selection }]
+    : next.past
+  return { ...next, draft: merged, selection, past }
+}
+
 const inBars = (draft: Draft, range: BarRange) => {
   const span = barsSpan(draft, range)
   return (n: DraftNote) => span !== null && n.startTick >= span.from && n.startTick < span.to
 }
 
-export function exchangeVoices(draft: Draft, hand: HandId, { from, to }: BarRange): Draft {
-  const notes = draft.hands[hand]
+export function exchangeVoices(draft: Draft, layer: NoteLayer, { from, to }: BarRange): Draft {
+  const notes = notesOf(draft, layer)
   const voiced = barsOf(draft)
     .slice(from, to + 1)
     .filter((placed) => notes.some((n) => n.voice !== undefined && startsIn(n.startTick, placed)))
   if (voiced.length === 0) return draft
   const inside = (n: DraftNote) => voiced.some((placed) => startsIn(n.startTick, placed))
-  return withHand(
+  return withNotes(
     draft,
-    hand,
-    notes.map((n) => (inside(n) ? writtenIn(n, exchangedVoice(voiceOf(n))) : n)).sort(byTime),
+    layer,
+    notes.map((n) => (inside(n) ? writtenIn(n, exchangedVoice(voiceOf(n))) : n)),
   )
 }
 
@@ -179,7 +217,7 @@ export const canSwapHands = (state: EditorState): boolean =>
   [...state.draft.hands.rh, ...state.draft.hands.lh].some(inBars(state.draft, chosenBars(state)))
 
 export const canExchangeVoices = (state: EditorState): boolean =>
-  isHandLayer(state.layer) &&
-  state.draft.hands[state.layer].some(
+  state.layer !== 'chords' &&
+  notesOf(state.draft, state.layer).some(
     (n) => n.voice !== undefined && inBars(state.draft, chosenBars(state))(n),
   )

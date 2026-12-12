@@ -1,7 +1,6 @@
 import type { ScoreViewSettings } from '@/entities/settings'
 import {
   fingeredAt,
-  isHandLayer,
   notesOf,
   singsHere,
   sungFrom,
@@ -17,7 +16,6 @@ type FieldReason =
   | 'lyricsOn.staff'
   | 'lyricsOn.rh'
   | 'noNotes'
-  | 'hand'
   | 'staff'
   | 'chooseNote'
 
@@ -41,7 +39,7 @@ export function fieldClosedBy(
       return sungFrom(draft, caret) === null ? 'noNotes' : null
     case 'fingering':
       if (!shown.fingers) return 'fingersHidden'
-      if (!isHandLayer(layer)) return 'hand'
+      if (layer === 'chords') return 'staff'
       return fingeredAt(state).length > 0 ? null : 'chooseNote'
     case 'tempo':
     case 'key':

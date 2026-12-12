@@ -263,7 +263,7 @@ const SWING_WORDS: Readonly<Record<SwingMark, string>> = {
   straight: 'straight',
 }
 
-const TEMPO_RANGE = { from: 20, to: 400 } as const
+const TEMPO_RANGE = { from: 5, to: 999 } as const
 
 function readTempo(text: string): number | null {
   const tempo = Number(text)

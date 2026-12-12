@@ -126,6 +126,7 @@ export { type NoteLyrics, type Syllable } from './lyrics'
 export {
   exchangedVoice,
   NOTE_VOICES,
+  OTHER_VOICES,
   voiceField,
   voiceNumbered,
   voiceOf,
@@ -452,6 +453,12 @@ export {
   rehearsalLetters,
   BARLINES,
   barMarksOf,
+  endingLabel,
+  endingList,
+  endingOfNumbers,
+  endingPasses,
+  endingPlays,
+  sameEnding,
   printedBarNumber,
   shownBarNumber,
   ENDINGS,
@@ -477,7 +484,8 @@ export {
   type Clef,
   type ClefForm,
   type ClefShape,
-  type HandClefs,
+  type BarClefs,
+  type ClefsInForce,
 } from './clef'
 export {
   TEMPO_LADDER,

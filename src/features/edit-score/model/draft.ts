@@ -7,7 +7,8 @@ import {
   keyText,
   lyricsStaff,
   readMusic,
-  singingNotes,
+  lineNotes,
+  sungLine,
   writeBar,
   writeHand,
   writeOssia,
@@ -22,14 +23,17 @@ import {
   type ScoreHeader,
   type Section,
   type StaffName,
+  type Words,
+  type WordsOn,
 } from '@/entities/piece'
 import { arrangePiece, ownChoice } from '@/features/playback'
 import { isOneOf } from '@/shared/lib'
 import type { HandNote, Performance } from '@/shared/lib/arrangement'
 import {
+  OTHER_VOICES,
   type Clef,
   type Hand,
-  type HandClefs,
+  type BarClefs,
   HOME_CLEF,
   barMarksOf,
   beatsToTicks,
@@ -87,7 +91,7 @@ export interface DraftChord {
 export interface DraftBar extends BarMarks {
   readonly ticks: Tick
   readonly chords: readonly DraftChord[]
-  readonly clefs?: HandClefs
+  readonly clefs?: BarClefs
 }
 
 export type DraftHeading = Omit<Section, 'lines' | 'pattern'>
@@ -275,8 +279,30 @@ export const lyricsLayer = (draft: Pick<Draft, 'lyricsOn'>): NoteLayer =>
 
 export const tuneNotes = (draft: Draft): DraftNote[] =>
   draft.lyricsOn === 'rh'
-    ? singingNotes(draft.hands.rh)
-    : [...(draft.staves[draft.lyricsOn]?.notes ?? [])]
+    ? sungLine(draft.hands.rh)
+    : sungLine(draft.staves[draft.lyricsOn]?.notes ?? [])
+
+const versesOf = (line: readonly DraftNote[]): string[] => gatherLyrics(line).map(writeLyrics)
+
+export function wordsOf(draft: Draft): Words[] {
+  const places: [WordsOn, readonly DraftNote[]][] = [
+    ...draft.staves.map(({ notes }, place): [WordsOn, readonly DraftNote[]] => [place, notes]),
+    ['rh', draft.hands.rh],
+    ['lh', draft.hands.lh],
+  ]
+  return places.flatMap(([on, notes]) => {
+    const lead = new Set(lineNotes(notes))
+    const own = on === draft.lyricsOn ? [] : versesOf(sungLine(notes))
+    const voiced = OTHER_VOICES.flatMap((voice): Words[] => {
+      const apart = notes.some(
+        (n) => n.voice === voice && n.lyrics?.some(Boolean) && !lead.has(n),
+      )
+      const verses = apart ? versesOf(sungLine(notes, voice)) : []
+      return verses.length > 0 ? [{ on, voice, verses }] : []
+    })
+    return [...(own.length > 0 ? [{ on, verses: own }] : []), ...voiced]
+  })
+}
 
 export function writeDraft(draft: Draft): PieceMusic {
   const placed = barsOf(draft)
@@ -284,12 +310,19 @@ export function writeDraft(draft: Draft): PieceMusic {
   const ticks = placed.map(({ bar }) => bar.ticks)
   const clefs = (hand: Hand) => placed.map(({ bar }) => bar.clefs?.[hand])
   const lyrics = gatherLyrics(tuneNotes(draft)).map(writeLyrics)
-  const staves = draft.staves.map(({ name, clef, transposition, notes }) => ({
-    ...(name === undefined ? {} : { name }),
-    ...(transposition ? { transposition } : {}),
-    ...(clef === 'treble' ? {} : { clef }),
-    notes: writeStaff(notes, timeline),
-  }))
+  const words = wordsOf(draft)
+  const staves = draft.staves.map(({ name, clef, transposition, notes }, place) => {
+    return {
+      ...(name === undefined ? {} : { name }),
+      ...(transposition ? { transposition } : {}),
+      ...(clef === 'treble' ? {} : { clef }),
+      notes: writeStaff(
+        notes,
+        timeline,
+        placed.map(({ bar }) => bar.clefs?.[place]),
+      ),
+    }
+  })
   return {
     ...(draft.title === undefined ? {} : { title: draft.title }),
     ...(draft.header && Object.keys(draft.header).length > 0 ? { header: draft.header } : {}),
@@ -314,6 +347,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(lyrics.length > 0 && draft.lyricsOn !== defaultLyricsStaff({ staves })
       ? { lyricsOn: draft.lyricsOn }
       : {}),
+    ...(words.length > 0 ? { words } : {}),
     hands: {
       rh: writeHand(handBars(draft.hands.rh, placed), ticks, clefs('rh')),
       lh: writeHand(handBars(draft.hands.lh, placed), ticks, clefs('lh')),

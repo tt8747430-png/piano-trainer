@@ -12,6 +12,7 @@ export interface BarMarks {
   readonly barline?: Barline
   readonly times?: number
   readonly ending?: Ending
+  readonly endingTo?: Ending
   readonly segno?: true
   readonly rehearsalMark?: true
   readonly coda?: true
@@ -51,6 +52,7 @@ const MARK_KEYS = [
   'barline',
   'times',
   'ending',
+  'endingTo',
   'segno',
   'rehearsalMark',
   'coda',
@@ -81,12 +83,52 @@ export function withoutBarMarks<B extends BarMarks>(bar: B): Omit<B, keyof BarMa
   return plain
 }
 
+const lastPass = (bar: BarMarks | undefined): number => bar?.endingTo ?? bar?.ending ?? 0
+
+export const endingPlays = (bar: BarMarks, pass: number): boolean =>
+  bar.ending !== undefined && pass >= bar.ending && pass <= lastPass(bar)
+
+export const sameEnding = (a: BarMarks | undefined, b: BarMarks | undefined): boolean =>
+  a?.ending === b?.ending && lastPass(a) === lastPass(b)
+
+export const endingPasses = (bar: BarMarks): string =>
+  bar.endingTo === undefined ? `${bar.ending ?? ''}` : `${bar.ending ?? ''}-${bar.endingTo}`
+
+export const endingList = (bar: BarMarks): string =>
+  Array.from(
+    { length: lastPass(bar) - (bar.ending ?? 0) + 1 },
+    (_, i) => (bar.ending ?? 0) + i,
+  ).join(', ')
+
+export const endingLabel = (bar: BarMarks): string =>
+  bar.endingTo === undefined ? `${bar.ending ?? ''}.` : `${bar.ending ?? ''}.–${bar.endingTo}.`
+
+export function endingOfNumbers(text: string): Pick<BarMarks, 'ending' | 'endingTo'> | null {
+  const numbers = text
+    .split(/[\s,]+/)
+    .filter(Boolean)
+    .flatMap((part) => {
+      const [from, to] = part.split(/[-–]/).map(Number)
+      if (from === undefined || !Number.isInteger(from)) return [Number.NaN]
+      if (to === undefined) return [from]
+      return Number.isInteger(to) && to >= from
+        ? Array.from({ length: to - from + 1 }, (_, i) => from + i)
+        : [Number.NaN]
+    })
+    .sort((a, b) => a - b)
+  const first = ENDINGS.find((each) => each === numbers[0])
+  const last = ENDINGS.find((each) => each === numbers.at(-1))
+  const runs = numbers.every((each, i) => i === 0 || each === (numbers[i - 1] ?? 0) + 1)
+  if (first === undefined || last === undefined || !runs) return null
+  return last === first ? { ending: first } : { ending: first, endingTo: last }
+}
+
 function lastEnding(bars: readonly BarMarks[], index: number): number {
   let from = index
   while (from > 0 && bars[from - 1]?.ending !== undefined) from -= 1
   let last = 0
   for (let at = from; at < bars.length && (at === from || bars[at]?.ending !== undefined); at += 1)
-    last = Math.max(last, bars[at]?.ending ?? 0)
+    last = Math.max(last, lastPass(bars[at]))
   return last
 }
 
@@ -111,7 +153,7 @@ export function playOrder(bars: readonly BarMarks[], again = false): number[] {
     if (bar.repeatStart && pass === 1) start = i
     if (bar.ending !== undefined) {
       const taken = jumped && !again ? lastEnding(bars, i) : pass
-      if (bar.ending !== taken) {
+      if (!endingPlays(bar, taken)) {
         i += 1
         continue
       }

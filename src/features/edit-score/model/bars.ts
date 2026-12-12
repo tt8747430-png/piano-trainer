@@ -327,6 +327,7 @@ export function splitBar(draft: Draft, tick: Tick): Draft {
   const tail: DraftBar = {
     ...endMarksOf(placed.bar),
     ...(placed.bar.ending === undefined ? {} : { ending: placed.bar.ending }),
+    ...(placed.bar.endingTo === undefined ? {} : { endingTo: placed.bar.endingTo }),
     ...(placed.bar.clefs === undefined ? {} : { clefs: placed.bar.clefs }),
     ticks: placed.bar.ticks - cut,
     chords: after[0]?.at === 0 || !held ? after : [{ ...held, at: 0 }, ...after],
@@ -360,6 +361,7 @@ function playedBar(bar: DraftBar, pass: number): DraftBar {
     repeatStart: _repeatStart,
     times: _times,
     ending: _ending,
+    endingTo: _endingTo,
     segno: _segno,
     coda: _coda,
     jump: _jump,

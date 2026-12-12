@@ -2,7 +2,7 @@ import { isMethodCode, METHODS, type PatternFit, type PatternId } from '@/entiti
 import { reharmonize, type Chart, type ChartChord, type StaffMusic } from '@/shared/lib/arrangement'
 import { beatsToTicks, isCompound, type ChordSize, type Tick } from '@/shared/lib/music'
 import { ContentError } from './content-error'
-import { parseLyrics, tuneLength, withHandLyrics, withStaffLyrics } from './lyrics'
+import { handLength, lineNotes, parseVerses, withHandLyrics, withStaffLyrics } from './lyrics'
 import { parseChart } from './parse-chart'
 import { CLEF_TOKEN } from './parse-hands'
 import { parseProgression } from './parse-progression'
@@ -17,8 +17,19 @@ export function chartOf(piece: Piece, chordSize?: ChordSize): Chart {
   }
   const pedal = readPedalLine(piece.pedal, piece.id)
   const chart = { ...parseChart(piece), ...(pedal.length > 0 ? { pedal } : {}) }
-  if (piece.lyrics === undefined || lyricsStaff(piece) !== 'rh') return chart
-  return withHandLyrics(chart, parseLyrics(piece, tuneLength(chart, undefined)) ?? [])
+  const lines = [
+    ...(piece.lyrics !== undefined && lyricsStaff(piece) === 'rh'
+      ? [{ on: 'rh' as const, verses: piece.lyrics }]
+      : []),
+    ...(piece.words ?? []),
+  ]
+  return lines.reduce(
+    (sung, { on, voice, verses }) =>
+      on === 'rh' || on === 'lh'
+        ? withHandLyrics(sung, parseVerses(piece, verses, handLength(sung, on, voice)), on, voice)
+        : sung,
+    chart,
+  )
 }
 
 export const harmoniesOf = (piece: Piece): readonly Harmony[] =>
@@ -56,11 +67,17 @@ export function stavesOf(piece: Piece): StaffMusic[] {
   if (piece.lyrics !== undefined && typeof on === 'number' && written[on] === undefined)
     throw new ContentError(piece.id, {}, `the lyrics are on staff ${on + 1}, which it has not`)
   return written.map((staff, place) => {
-    const notes = parseStaff(piece, place)
-    const sung = piece.lyrics !== undefined && on === place
+    const lines = [
+      ...(piece.lyrics !== undefined && on === place ? [{ on, verses: piece.lyrics }] : []),
+      ...(piece.words ?? []).filter((line) => line.on === place),
+    ]
     return {
       clef: staff.clef ?? 'treble',
-      notes: sung ? withStaffLyrics(notes, parseLyrics(piece, notes.length) ?? []) : notes,
+      notes: lines.reduce(
+        (sung, { voice, verses }) =>
+          withStaffLyrics(sung, parseVerses(piece, verses, lineNotes(sung, voice).length), voice),
+        parseStaff(piece, place),
+      ),
     }
   })
 }

@@ -23,6 +23,8 @@ export {
   type LyricsStaff,
   type PieceStaff,
   type StaffName,
+  type Words,
+  type WordsOn,
 } from './model/types'
 
 export {
@@ -147,7 +149,15 @@ export { useRepertoire } from './model/use-repertoire'
 export { writeBar } from './model/write-chart'
 export { writeHand, writeOssia } from './model/write-hands'
 export { writeStaff } from './model/write-staff'
-export { gatherLyrics, readLyrics, singingNotes, writeLyrics, type Verse } from './model/lyrics'
+export {
+  gatherLyrics,
+  lineNotes,
+  readLyrics,
+  singingNotes,
+  sungLine,
+  writeLyrics,
+  type Verse,
+} from './model/lyrics'
 export { fourToALine, wholeBar } from './model/chart-layout'
 export { chordsOfPiece, skillsOfPiece } from './model/skills'
 export { factsOf, type ChordStretch, type PieceFacts } from './model/facts'

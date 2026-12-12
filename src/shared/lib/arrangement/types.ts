@@ -5,7 +5,7 @@ import type {
   Clef,
   Finger,
   Hand,
-  HandClefs,
+  BarClefs,
   Key,
   Meter,
   Midi,
@@ -45,7 +45,7 @@ export interface ChartBar extends BarMarks {
   readonly beats: number
   readonly hands?: WrittenHands
   readonly ossia?: WrittenHands
-  readonly clefs?: HandClefs
+  readonly clefs?: BarClefs
 }
 export interface ChartSection {
   readonly lines: readonly (readonly ChartBar[])[]
@@ -63,14 +63,7 @@ export interface Chart {
   readonly pedal?: readonly PedalEvent[]
 }
 
-export interface StaffNote {
-  readonly midi: Midi
-  readonly spelled: SpelledNote
-  readonly startTick: Tick
-  readonly durationTicks: Tick
-  readonly marks?: NoteMarks
-  readonly lyrics?: NoteLyrics
-}
+export type StaffNote = Omit<HandNote, 'cross'>
 export interface StaffMusic {
   readonly clef: Clef
   readonly notes: readonly StaffNote[]
@@ -155,7 +148,7 @@ export interface PerformanceBar extends BarMarks {
   readonly chords: readonly number[]
   readonly key?: Key
   readonly meter?: Meter
-  readonly clefs?: HandClefs
+  readonly clefs?: BarClefs
 }
 export interface PerformanceNote {
   readonly midi: Midi

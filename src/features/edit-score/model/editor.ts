@@ -842,15 +842,15 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'insert':
       return { ...state, insert: !state.insert, struck: null }
     case 'voice': {
-      if (!isHandLayer(layer)) return state
+      if (layer === 'chords') return state
       if (action.create === undefined)
         return {
           ...state,
-          voice: nextVoice(draft.hands[layer], state.voice),
+          voice: nextVoice(notesOf(draft, layer), state.voice),
           slashInput: false,
           struck: null,
         }
-      const created = createdVoice(draft.hands[layer])
+      const created = createdVoice(notesOf(draft, layer))
       return created === null
         ? state
         : { ...state, voice: created, slashInput: action.create === 'slash', struck: null }
@@ -1216,7 +1216,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'removeTime':
       return timeRemoved(state)
     case 'exchangeVoices':
-      return isHandLayer(layer)
+      return layer !== 'chords'
         ? commit(state, exchangeVoices(draft, layer, chosenBars(state)), {
             struck: null,
             selection: state.selection,
@@ -1261,7 +1261,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
           )
         : state
     case 'fingers':
-      return isHandLayer(layer)
+      return layer !== 'chords'
         ? commit(
             state,
             setFingers(draft, layer, fingerPlace(state), action.fingers, action.swaps),

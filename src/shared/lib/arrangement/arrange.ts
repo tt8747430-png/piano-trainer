@@ -695,6 +695,9 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
         ...(chord === undefined ? {} : { chord }),
         ...(n.marks ? { marks: n.marks } : {}),
         ...(n.lyrics ? { lyrics: n.lyrics } : {}),
+        ...(n.finger === undefined ? {} : { finger: n.finger }),
+        ...(n.voice ? { voice: n.voice } : {}),
+        ...(n.courtesy ? { courtesy: n.courtesy } : {}),
       })
     }
   })

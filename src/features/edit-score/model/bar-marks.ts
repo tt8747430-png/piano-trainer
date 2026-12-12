@@ -1,4 +1,5 @@
 import {
+  sameEnding,
   BAR_NUMBERS,
   JUMPS,
   printedBarNumber,
@@ -150,12 +151,13 @@ export function markBars(draft: Draft, { from, to }: BarRange, choice: BarMarkCh
 
 export function stretchedEnding(draft: Draft, bar: number, to: number): Draft | null {
   const bars = barsOf(draft)
-  const ending = bars[bar]?.bar.ending
+  const own = bars[bar]?.bar
+  const ending = own?.ending
   if (ending === undefined) return null
   let first = bar
-  while (first > 0 && bars[first - 1]?.bar.ending === ending) first -= 1
+  while (first > 0 && sameEnding(bars[first - 1]?.bar, own)) first -= 1
   let last = bar
-  while (bars[last + 1]?.bar.ending === ending) last += 1
+  while (sameEnding(bars[last + 1]?.bar, own)) last += 1
   let until = Math.max(first, to)
   for (let index = last + 1; index <= until; index += 1)
     if (bars[index] === undefined || bars[index]?.bar.ending !== undefined) until = index - 1
@@ -163,7 +165,11 @@ export function stretchedEnding(draft: Draft, bar: number, to: number): Draft | 
   let marked = draft
   for (let index = first + 1; index <= Math.max(last, until); index += 1)
     marked = withBar(marked, index, (each) =>
-      withMark(each, 'ending', index <= until ? ending : undefined),
+      withMark(
+        withMark(each, 'ending', index <= until ? ending : undefined),
+        'endingTo',
+        index <= until ? own?.endingTo : undefined,
+      ),
     )
   return marked
 }

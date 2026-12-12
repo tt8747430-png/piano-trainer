@@ -37,6 +37,7 @@ export type PieceMusic = Pick<
   | 'ossia'
   | 'lyrics'
   | 'lyricsOn'
+  | 'words'
   | 'pedal'
   | 'header'
   | 'layout'
@@ -65,6 +66,7 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     ...(piece.ossia === undefined ? {} : { ossia: piece.ossia }),
     ...(sung ? { lyrics: sung } : {}),
     ...(sung && on !== defaultLyricsStaff(piece) ? { lyricsOn: on } : {}),
+    ...(piece.words?.length ? { words: piece.words } : {}),
     ...(piece.pedal ? { pedal: piece.pedal } : {}),
     ...(header ? { header } : {}),
     ...(piece.layout ? { layout: piece.layout } : {}),
@@ -93,6 +95,7 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
       ossia: music.ossia,
       lyrics: music.lyrics,
       lyricsOn: music.lyricsOn,
+      words: music.words,
       pedal: music.pedal,
       header: music.header,
       layout: music.layout,
@@ -149,6 +152,7 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.ossia?.lh === b.ossia?.lh &&
   (a.lyrics ?? []).join('\n') === (b.lyrics ?? []).join('\n') &&
   a.lyricsOn === b.lyricsOn &&
+  JSON.stringify(a.words ?? []) === JSON.stringify(b.words ?? []) &&
   (a.pedal ?? '') === (b.pedal ?? '') &&
   a.sections.length === b.sections.length &&
   a.sections.every((section, i) => {
