@@ -294,9 +294,7 @@ export function wordsOf(draft: Draft): Words[] {
     const lead = new Set(lineNotes(notes))
     const own = on === draft.lyricsOn ? [] : versesOf(sungLine(notes))
     const voiced = OTHER_VOICES.flatMap((voice): Words[] => {
-      const apart = notes.some(
-        (n) => n.voice === voice && n.lyrics?.some(Boolean) && !lead.has(n),
-      )
+      const apart = notes.some((n) => n.voice === voice && n.lyrics?.some(Boolean) && !lead.has(n))
       const verses = apart ? versesOf(sungLine(notes, voice)) : []
       return verses.length > 0 ? [{ on, voice, verses }] : []
     })

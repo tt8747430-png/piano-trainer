@@ -1,4 +1,10 @@
-import { clefsInForce, HOME_CLEF, type Clef, type ClefsInForce, type Hand } from '@/shared/lib/music'
+import {
+  clefsInForce,
+  HOME_CLEF,
+  type Clef,
+  type ClefsInForce,
+  type Hand,
+} from '@/shared/lib/music'
 import { staffPlace } from '@/shared/lib/notation'
 import { isHandLayer, type Draft, type NoteLayer } from './draft'
 import { withBar } from './notes'
