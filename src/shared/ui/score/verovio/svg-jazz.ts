@@ -1,30 +1,33 @@
 import { JAZZ_MARKS, type JazzMark } from '@/shared/lib/music'
 import { layerNumber, markId, noteId, type Score } from '@/shared/lib/notation'
-import { numbers } from './svg-glyphs'
+import { numbers, staffSpace } from './svg-glyphs'
 
 const SVG = 'http://www.w3.org/2000/svg'
-const SPACE = 180
-const HEAD = 212
-const REACH = 1.6 * SPACE
-const RISE = 1.2 * SPACE
-const NEAR = 0.2 * SPACE
-const STROKE = 0.16 * SPACE
+const HEAD = 1.18
+const REACH = 1.6
+const RISE = 1.2
+const NEAR = 0.2
+const STROKE = 0.16
 
-function curve(mark: JazzMark, x: number, y: number): string {
-  const right = x + HEAD
+function curve(mark: JazzMark, x: number, y: number, space: number): string {
+  const right = x + HEAD * space
+  const reach = REACH * space
+  const rise = RISE * space
+  const near = NEAR * space
   switch (mark) {
     case 'scoop':
-      return `M${x - REACH} ${y + RISE} Q${x - NEAR * 3} ${y + RISE} ${x - NEAR} ${y + NEAR}`
+      return `M${x - reach} ${y + rise} Q${x - near * 3} ${y + rise} ${x - near} ${y + near}`
     case 'plop':
-      return `M${x - REACH} ${y - RISE} Q${x - NEAR * 3} ${y - RISE} ${x - NEAR} ${y - NEAR}`
+      return `M${x - reach} ${y - rise} Q${x - near * 3} ${y - rise} ${x - near} ${y - near}`
     case 'doit':
-      return `M${right + NEAR} ${y - NEAR} Q${right + REACH * 0.7} ${y - NEAR} ${right + REACH} ${y - RISE}`
+      return `M${right + near} ${y - near} Q${right + reach * 0.7} ${y - near} ${right + reach} ${y - rise}`
     case 'fall':
-      return `M${right + NEAR} ${y + NEAR} Q${right + REACH * 0.7} ${y + NEAR} ${right + REACH} ${y + RISE}`
+      return `M${right + near} ${y + near} Q${right + reach * 0.7} ${y + near} ${right + reach} ${y + rise}`
   }
 }
 
 export function drawJazzMarks(svg: SVGSVGElement, score: Score) {
+  const space = staffSpace(svg)
   const made = (tag: string, attributes: Record<string, string | number>) => {
     const element = svg.ownerDocument.createElementNS(SVG, tag)
     for (const [name, value] of Object.entries(attributes))
@@ -52,10 +55,10 @@ export function drawJazzMarks(svg: SVGSVGElement, score: Score) {
             for (const { x, y } of heads)
               group.append(
                 made('path', {
-                  d: curve(mark, x, y),
+                  d: curve(mark, x, y, space),
                   fill: 'none',
                   stroke: 'currentColor',
-                  'stroke-width': STROKE,
+                  'stroke-width': STROKE * space,
                   'stroke-linecap': 'round',
                 }),
               )

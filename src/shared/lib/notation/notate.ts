@@ -123,6 +123,8 @@ function rests(span: Span, bar: Bar, grid: VoiceGrid, hidden: boolean): RestEven
   }))
 }
 
+const LOOK_KEYS = ['head', 'ink', 'stem', 'cue', 'slash', 'noHead'] as const
+
 function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): NoteMarks | null {
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
   for (const n of notes) {
@@ -137,7 +139,10 @@ function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): N
       }
       if (articulations)
         marks.articulations = [...new Set([...(marks.articulations ?? []), ...articulations])]
-    }
+    } else
+      for (const key of LOOK_KEYS)
+        if (marks[key] === undefined && rest[key] !== undefined)
+          Object.assign(marks, { [key]: rest[key] })
     if (hidden) marks.hidden = [...new Set([...(marks.hidden ?? []), ...hidden])]
     if (offsets) marks.offsets = { ...offsets, ...marks.offsets }
     if (shifts) marks.shifts = { ...shifts, ...marks.shifts }

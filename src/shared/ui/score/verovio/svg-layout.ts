@@ -3,7 +3,7 @@ import type { StaffId } from '@/shared/lib/notation'
 import type { Tick } from '@/shared/lib/music'
 import type { Extent, ScoreLayout } from '../layout'
 import { headsOf } from './svg-heads'
-import { numbers } from './svg-glyphs'
+import { numbers, staffSpace } from './svg-glyphs'
 import { labelsOf } from './svg-labels'
 import { barMarksOf, marksOf, tupletsOf } from './svg-marks'
 import { signsOf } from './svg-signs'
@@ -122,8 +122,7 @@ export function placeBarMarks(
   svg: SVGSVGElement,
   measures: readonly { readonly places?: MarkPlaces | undefined }[],
 ): void {
-  const lines = linesOf(staffGroups(svg.querySelector('#m-0'))[0])
-  const half = ((lines.bottom - lines.top) / 4 || 180) / 2
+  const half = staffSpace(svg) / 2
   for (const group of svg.querySelectorAll('g[id^="bm-"]')) {
     const [, measure, kind = ''] = group.id.split('-')
     const place = measures[Number(measure)]?.places?.[kind]

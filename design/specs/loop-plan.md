@@ -25,9 +25,17 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
 - Area: `score-editor`
-- Item: the score editor review loop, pass 5, from the beginning (the Dorico list is built where no new screen is
-  needed; Layout and Audio wait on a canvas round)
-- Reached: pass 5 starting: reviewers by part over everything since 43610b229
+- Item: the score editor review loop, pass 6
+- Reached: pass 6 findings in; fixing in order (done: title over chord targets at 1024, shape heads out of exports, ink/size/text looks in one pass)
+- Pass 6 left, rendering: feather beams read head y from transform (draw.ts featherBeams); MusicXML glissando read;
+  articSide/tieSide/tuplet number, bracket and side round trip; dynamicWords read back from a dynamics direction; tied
+  pieces keep head/ink/stem/cue/size (notate pieceMarks); SPACE=180 in svg-jazz and svg-smufl-dirs and placeBarMarks
+  from page 2: measure the staff space from the svg.
+- Pass 6 left, screen: stopHairpin ⇧/ opens help (`?`); Redo listed ⌃Y on a Mac; Both staves menu shows ⇧↑↓; staff
+  deleted Undo after a later edit; Hide key disabled on a chosen chord symbol; Delete buttons show ⌫ but delete forward.
+- Pass 6 left, model: Player-scope insert skips riding voices; Global insert drops end chords/pedal; delete in Insert
+  ignores the scope; paste at the selection's start; swap across staves; both-staves input with Insert overwrites the
+  other hand; a rest over a filtered selection deletes all.
 
 ## The owner's asks, verbatim (open)
 

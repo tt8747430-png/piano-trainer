@@ -1191,6 +1191,7 @@ function tupletShown(
       : style.tupletNumber
   const bracket = own?.tupletNoBracket ? 'never' : (style?.tupletBracket ?? 'auto')
   return {
+    ...(own?.tupletSide && { placement: own.tupletSide }),
     ...(bracket === 'auto' ? {} : { bracket: bracket === 'always' ? 'yes' : 'no' }),
     'show-number': number === 'ratio' ? 'both' : number === 'none' ? 'none' : 'actual',
   }

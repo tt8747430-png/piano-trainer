@@ -433,7 +433,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               </DropdownMenuItem>
               <DropdownMenuItem variant="destructive" onClick={act({ type: 'delete' })}>
                 {t('deleteNotes')}
-                <DropdownMenuShortcut>{mac ? '⌫' : 'Delete'}</DropdownMenuShortcut>
+                <DropdownMenuShortcut>{mac ? '⌦' : 'Delete'}</DropdownMenuShortcut>
               </DropdownMenuItem>
             </>
           ) : (
@@ -508,7 +508,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
               onCheckedChange={act({ type: 'bothStaves' })}
             >
               {t('bothStaves')}
-              <DropdownMenuShortcut>{keys(caps.shift, '↑', '↓')}</DropdownMenuShortcut>
+              <DropdownMenuShortcut>{toolKeys('bothStaves')}</DropdownMenuShortcut>
             </DropdownMenuCheckboxItem>,
           ])}
           {history.length > 0 ? (

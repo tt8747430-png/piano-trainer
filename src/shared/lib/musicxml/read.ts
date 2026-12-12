@@ -1003,6 +1003,9 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
   const dashes = childrenOf(direction, 'direction-type')
     .map((type) => childOf(type, 'dashes'))
     .find((each) => each !== undefined)
+  const withDynamic = childrenOf(direction, 'direction-type').some((type) =>
+    childOf(type, 'dynamics'),
+  )
   for (const type of childrenOf(direction, 'direction-type')) {
     for (const child of type.children) {
       if (typeof child === 'string') continue
@@ -1086,6 +1089,10 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           const gradual = dashes?.attrs.type === 'start' ? hairpinWordsOf(words) : null
           if (gradual) {
             read.mark(gradual)
+            break
+          }
+          if (withDynamic) {
+            read.mark({ dynamicWords: written })
             break
           }
           const relative = relativeTempoOf(words)
@@ -1302,10 +1309,23 @@ function readNote(
             marks.tieDashed = true
           if (child.attrs.type === 'stop') tieStop = true
           if (child.attrs.type === 'let-ring') marks.laissezVibrer = true
+          if (child.attrs.type === 'start' && child.attrs.orientation === 'over')
+            marks.tieSide = 'above'
+          if (child.attrs.type === 'start' && child.attrs.orientation === 'under')
+            marks.tieSide = 'below'
+          break
+        case 'glissando':
+        case 'slide':
+          if (child.attrs.type === 'start') marks.glissando = true
           break
         case 'tuplet': {
           const ratio = child.attrs.type === 'start' ? ratioOf(note, meter) : undefined
           if (ratio) marks.ratio = ratio
+          if (child.attrs.type !== 'start') break
+          if (child.attrs['show-number'] === 'none') marks.tupletNoNumber = true
+          if (child.attrs.bracket === 'no') marks.tupletNoBracket = true
+          if (child.attrs.placement === 'above' || child.attrs.placement === 'below')
+            marks.tupletSide = child.attrs.placement
           break
         }
         case 'slur':
@@ -1326,6 +1346,11 @@ function readNote(
             if (articulation)
               marks.articulations = [...new Set([...(marks.articulations ?? []), articulation])]
             else leftOut += 1
+            if (
+              articulation &&
+              (each.attrs.placement === 'above' || each.attrs.placement === 'below')
+            )
+              marks.articSide = each.attrs.placement
           }
           break
         case 'fermata':

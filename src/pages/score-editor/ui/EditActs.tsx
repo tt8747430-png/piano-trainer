@@ -100,7 +100,7 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
         t('deleteNotes'),
         <Delete aria-hidden />,
         () => actions.dispatch({ type: 'delete' }),
-        ['⌫'],
+        [mac ? '⌦' : 'Delete'],
         { when: recording, reason: t('reason.whileRecording') },
       ),
     ],

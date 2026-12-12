@@ -16,12 +16,13 @@ import { balancedStarts, justifiable, pageFills } from './balance'
 import { engrave } from './engine'
 import type { EngraveOptions, PageSetup } from './toolkit'
 import { layoutOf, placeBarMarks } from './svg-layout'
-import { glyphBox } from './svg-glyphs'
+import { glyphBox, numbers, staffSpace } from './svg-glyphs'
 import { drawSmuflDirs } from './svg-smufl-dirs'
 import { drawJazzMarks } from './svg-jazz'
 import { restyleLines } from './svg-lines'
 import { turnBeamlets } from './svg-beamlets'
 import { drawStresses } from './svg-stresses'
+import { giveMarkLooks } from './svg-mark-looks'
 import { shapeHeads } from './svg-shapes'
 import { centreFourBarRepeats } from './svg-bar-repeats'
 import { markHidden } from '../hidden-marks'
@@ -124,6 +125,7 @@ export async function drawScore(
   shapeHeads(element, score)
   turnBeamlets(element, score)
   drawStresses(element)
+  giveMarkLooks(element)
   if (options.names) nameHeads(element, score, options.spell)
   host.replaceChildren(...sheet.childNodes)
   return withKeys(layout, score)
@@ -197,6 +199,7 @@ function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) 
   shapeHeads(element, score)
   turnBeamlets(element, score)
   drawStresses(element)
+  giveMarkLooks(element)
   if (page.measureNumbers === 'none')
     for (const number of element.querySelectorAll('g.mNum')) number.remove()
 }
@@ -242,7 +245,7 @@ export async function pageGraphics(score: Score, options: PageDrawing): Promise<
     const element = pageElement(svg, document)
     finishPage(element, score, options)
     markHidden(element, score, false)
-    for (const mark of element.querySelectorAll('.mark-not-printed')) mark.remove()
+    for (const mark of element.querySelectorAll('.mark-not-printed, .note-shape')) mark.remove()
     element.setAttribute('xmlns', SVG)
     element.setAttribute('width', `${options.page.width}mm`)
     element.setAttribute('height', `${options.page.height}mm`)
@@ -428,20 +431,8 @@ function liftBeams(svg: SVGSVGElement) {
 
 const TIE_LIFT = /\blift-(-?\d+)_(-?\d+)\b/
 
-function staffHalfSpace(svg: SVGSVGElement): number {
-  const heights = [
-    ...new Set(
-      [...(svg.querySelector('g.staff')?.querySelectorAll(':scope > path') ?? [])].map((line) =>
-        Number(/^M\S+ (\S+)/.exec(line.getAttribute('d') ?? '')?.[1]),
-      ),
-    ),
-  ].toSorted((a, b) => a - b)
-  const [top = 0, next = 0] = heights
-  return (next - top) / 2
-}
-
 function liftTies(svg: SVGSVGElement) {
-  const half = staffHalfSpace(svg)
+  const half = staffSpace(svg) / 2
   if (!(half > 0)) return
   for (const tie of svg.querySelectorAll('g.tie[class*="lift-"]')) {
     const lift = TIE_LIFT.exec(tie.getAttribute('class') ?? '')
@@ -476,8 +467,10 @@ function featherBeams(svg: SVGSVGElement) {
     const [a, b, c, d] = edgesOf(primary)
     if (!a || !b || !c || !d) continue
     const thickness = a.y - d.y
-    const head = Number(beam.querySelector('g.notehead use')?.getAttribute('y') ?? Number.NaN)
-    const towardHeads = Math.sign(Number.isNaN(head) ? -1 : head - a.y) || -1
+    const [, head] = numbers(
+      beam.querySelector('g.notehead use')?.getAttribute('transform') ?? null,
+    )
+    const towardHeads = Math.sign(head === undefined ? -1 : head - a.y) || -1
     const gap = Math.abs(thickness) * 1.5 * towardHeads
     const levels = Math.max(
       FEATHER_LEVELS - 1,
@@ -488,7 +481,8 @@ function featherBeams(svg: SVGSVGElement) {
     for (let level = 1; level <= levels; level++) {
       const left = accel ? 0 : level * gap
       const right = accel ? level * gap : 0
-      const fan = primary.cloneNode() as SVGPolygonElement
+      const fan = primary.cloneNode()
+      if (!(fan instanceof Element)) continue
       fan.setAttribute(
         'points',
         `${a.x},${a.y + left} ${b.x},${b.y + right} ${c.x},${c.y + right} ${d.x},${d.y + left}`,

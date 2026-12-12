@@ -1,14 +1,19 @@
 import { EyeOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { hideable, isHidden } from '@/features/edit-score'
+import { chordToLook, hideable, isHidden } from '@/features/edit-score'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { PaletteKey } from './palette-keys'
 
 export function HideKey() {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const can = useEditorState((state) => hideable(state.mark))
-  const hidden = useEditorState((state) => state.mark !== null && isHidden(state.draft, state.mark))
+  const chord = useEditorState((state) =>
+    state.layer === 'chords' && state.mark === null ? chordToLook(state) : undefined,
+  )
+  const can = useEditorState((state) => hideable(state.mark)) || chord !== undefined
+  const hidden =
+    useEditorState((state) => state.mark !== null && isHidden(state.draft, state.mark)) ||
+    chord?.look === 'hidden'
   return (
     <PaletteKey
       label={t('hide')}

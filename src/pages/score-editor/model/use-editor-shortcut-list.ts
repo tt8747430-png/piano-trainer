@@ -1,8 +1,10 @@
 import { useTranslation } from 'react-i18next'
-import { modifierCaps, useShortcuts, type Shortcut } from '@/shared/lib/shortcuts'
+import { modifierCaps, useShortcuts, type Combo, type Shortcut } from '@/shared/lib/shortcuts'
 import type { CanvasZoom } from '@/shared/ui'
 import { toolCaps, type Tool } from './shortcuts'
 import { useEditorKeys } from './use-editor-keys'
+
+const STOP_HAIRPIN: Combo = { key: '?' }
 
 export function useEditorShortcutList(run: {
   readonly tool: (tool: Tool) => void
@@ -211,7 +213,15 @@ export function useEditorShortcutList(run: {
     ...row(t('shortcuts.stopSlur'), 'stopSlur'),
     { label: t('shortcuts.hairpins'), shown: keys('cresc', 'dim') },
     { label: t('shortcuts.messa'), shown: keys('messa'), run: () => run.tool('messa') },
-    ...row(t('shortcuts.stopHairpin'), 'stopHairpin'),
+    ...(bound('stopHairpin')
+      ? [
+          {
+            label: t('shortcuts.stopHairpin'),
+            combo: STOP_HAIRPIN,
+            run: () => run.tool('stopHairpin'),
+          },
+        ]
+      : []),
     { label: t('shortcuts.octaveLines'), shown: keys('8va', '8vb') },
     { label: t('shortcuts.trill'), shown: keys('trill'), run: () => run.tool('trill') },
     { label: t('shortcuts.pedal'), shown: keys('pedal'), run: () => run.tool('pedal') },
@@ -284,7 +294,7 @@ export function useEditorShortcutList(run: {
     { label: t('words.figures'), shown: keys('figures'), run: () => run.tool('figures') },
     { label: t('shortcuts.undo'), shown: [mod, 'Z'] },
     { label: t('shortcuts.redo'), shown: [shift, mod, 'Z'] },
-    { label: t('shortcuts.redoOther'), shown: [mac ? '⌃' : mod, 'Y'] },
+    { label: t('shortcuts.redoOther'), shown: [mod, 'Y'] },
     { label: t('shortcuts.clip'), shown: [mod, 'C', 'X', 'V'] },
     ...(dorico && zoom
       ? [

@@ -286,7 +286,12 @@ export function ScoreSheet({
                     <div className="flex flex-col" style={{ gap: LINE_GAP * scale }}>
                       {block.map((item) =>
                         item.kind === 'title' ? (
-                          <div key="title">{heading('page')}</div>
+                          <div
+                            key="title"
+                            className="pointer-events-none relative z-10 [&_button]:pointer-events-auto [&_input]:pointer-events-auto [&_span]:pointer-events-auto [&_textarea]:pointer-events-auto"
+                          >
+                            {heading('page')}
+                          </div>
                         ) : item.kind === 'end' ? (
                           <SheetEndText key="end" text={item.text} />
                         ) : (

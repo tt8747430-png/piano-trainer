@@ -68,3 +68,15 @@ export function textBox(text: Element | null | undefined, from: 'start' | 'end')
   const left = from === 'start' ? x : x - width
   return { left, right: left + width, top: y - ASCENT * size, bottom: y + DESCENT * size }
 }
+
+export function staffSpace(svg: SVGSVGElement): number {
+  const heights = [
+    ...new Set(
+      [...(svg.querySelector('g.staff')?.querySelectorAll(':scope > path') ?? [])].map((line) =>
+        Number(/^M\S+ (\S+)/.exec(line.getAttribute('d') ?? '')?.[1]),
+      ),
+    ),
+  ].toSorted((a, b) => a - b)
+  const [top = 0, next = 0] = heights
+  return next - top
+}

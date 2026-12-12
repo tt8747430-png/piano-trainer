@@ -18,10 +18,11 @@ export function useRemoveStaff(): (target: StaffRemoval) => void {
     }
     const before = store.getState().draft
     actions.dispatch({ type: 'removeStaff', place: target.place })
-    const removed = store.getState().draft
-    if (removed === before) return
+    if (store.getState().draft === before) return
     sayUndo(t('instruments.deleted', { staff: target.name }), () => {
-      if (store.getState().draft === removed) actions.dispatch({ type: 'undo' })
+      const { past } = store.getState()
+      const at = past.findLastIndex((snapshot) => snapshot.draft === before)
+      if (at >= 0) actions.dispatch({ type: 'undoTo', steps: past.length - at })
     })
   }
 }
