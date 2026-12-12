@@ -8,6 +8,7 @@ import {
   keyOfNotes,
   meterOf,
   midi,
+  onThePiano,
   pitchClass,
   pedalLine,
   signatureKey,
@@ -33,8 +34,6 @@ export interface MidiImportChoice {
 
 export const MIDI_IMPORT: MidiImportChoice = { split: midi(60), quantize: 'auto' }
 const BASS_BELOW: Midi = midi(60)
-const LOWEST = 21
-const HIGHEST = 108
 const MIDI_TEMPO = 120
 const BARS_PER_LINE = 4
 
@@ -120,8 +119,7 @@ export function songOfMidi(
   leave('notes', file.drums)
   const played = file.parts
     .map((part) => {
-      const notes = part.notes.filter((n) => n.key >= LOWEST && n.key <= HIGHEST)
-      leave('notes', part.notes.length - notes.length)
+      const notes = part.notes.map((n) => ({ ...n, key: onThePiano(n.key) }))
       return { ...part, notes }
     })
     .filter((part) => part.notes.length > 0)

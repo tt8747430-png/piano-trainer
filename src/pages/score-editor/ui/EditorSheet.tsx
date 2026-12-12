@@ -5,6 +5,7 @@ import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   barAt,
+  caretLine,
   isHandLayer,
   movedChord,
   movesChordAlone,
@@ -237,7 +238,9 @@ export function EditorSheet({
   )
   const onSyllableMove = useCallback(
     (verse: number, from: Tick, to: Tick, joins: boolean) => {
-      if (!joins && !movedSyllable(store.getState().draft, verse, from, to)) return false
+      const { draft, layer, voice } = store.getState()
+      if (!joins && !movedSyllable(draft, verse, from, to, caretLine(draft, layer, voice)))
+        return false
       dispatch({ type: 'moveSyllable', verse, from, to, joins })
       return true
     },

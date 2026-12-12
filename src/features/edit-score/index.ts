@@ -139,6 +139,7 @@ export {
   type MarkRef,
 } from './model/mark-edits'
 export {
+  caretLine,
   movedSyllable,
   singsHere,
   sungAt,
@@ -148,6 +149,7 @@ export {
   syllableAt,
   verseCount,
   verseText,
+  type WordLine,
 } from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
 export {

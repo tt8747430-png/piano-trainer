@@ -2,7 +2,7 @@ import { ChevronDown, ChevronUp, Languages, TextQuote } from 'lucide-react'
 import { fullLayout } from '@/entities/piece'
 import { useState, type KeyboardEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { sungAt, sungNear, syllableAt, verseCount } from '@/features/edit-score'
+import { caretLine, sungAt, sungNear, syllableAt, verseCount } from '@/features/edit-score'
 import { Button } from '@/shared/ui/primitives/button'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldText } from '../model/use-field-text'
@@ -50,17 +50,19 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
   const draft = useEditorState((state) => state.draft)
   const caret = useEditorState((state) => state.caret)
   const layer = useEditorState((state) => state.layer)
-  const shown = syllableAt(draft, caret, verse)
-  const count = verseCount(draft)
+  const voice = useEditorState((state) => state.voice)
+  const line = caretLine(draft, layer, voice)
+  const shown = syllableAt(draft, caret, verse, line)
+  const count = verseCount(draft, line)
   const at = `${caret} ${verse}`
   const { text, setText } = useFieldText(shown, at)
   const save = (typed = text) => {
-    if (sungAt(draft, caret) && typed.trim() !== shown)
+    if (sungAt(draft, caret, line) && typed.trim() !== shown)
       dispatch({ type: 'syllable', verse, text: typed })
   }
   const go = (direction: -1 | 1, typed = text) => {
     save(typed)
-    const next = sungNear(draft, caret, direction)
+    const next = sungNear(draft, caret, direction, line)
     if (next !== null) dispatch({ type: 'place', tick: next, layer })
   }
   const [whole, setWhole] = useState(false)

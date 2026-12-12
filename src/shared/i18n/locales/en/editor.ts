@@ -198,10 +198,6 @@ export const editor = {
     lyricsHidden: 'Lyrics are hidden. Show them in View.',
     fingersHidden: 'Fingerings are hidden. Show them in View.',
     noNotes: 'Enter notes on this staff before adding lyrics.',
-    lyricsOn: {
-      staff: 'Lyrics are attached to {{staff}}. Select a note on that staff.',
-      rh: 'Lyrics are attached to the upper staff. Select a note on that staff.',
-    },
   },
   typedHint: {
     text: 'Shift+Return for a new line',

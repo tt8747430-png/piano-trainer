@@ -15,7 +15,7 @@ import {
   isAccidental,
   endingOfNumbers,
   isCompound,
-  isMidi,
+  onThePiano,
   isTempoUnit,
   JUMPS,
   JUMP_TEXT,
@@ -106,7 +106,6 @@ export const LEFT_OUT = [
   'meters',
   'keys',
   'tempos',
-  'dynamics',
   'chords',
   'endings',
   'marks',
@@ -189,8 +188,6 @@ export class NotAScoreError extends Error {
 }
 
 const STEPS: Readonly<Record<string, number>> = { C: 0, D: 2, E: 4, F: 5, G: 7, A: 9, B: 11 }
-const LOWEST = 21
-const HIGHEST = 108
 
 const TYPE_VALUES: Readonly<Record<string, string>> = {
   whole: '1',
@@ -423,7 +420,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       meterAt[index] = now
     })
   }
-  const quarter = isCompound(meter) ? (2 * TICKS_PER_BEAT) / 3 : TICKS_PER_BEAT
+  const quarterIn = (index: number) =>
+    isCompound(meterAt[index] ?? meter) ? (2 * TICKS_PER_BEAT) / 3 : TICKS_PER_BEAT
+  let quarter = quarterIn(0)
   const symbol = firstTime?.attrs.symbol
   const timeSymbol =
     (symbol === 'common' && meter === '4/4') || (symbol === 'cut' && meter === '2/2')
@@ -479,6 +478,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   for (const part of rawParts) {
     const divisions = { value: 1 }
     part.measures.forEach((measure, index) => {
+      quarter = quarterIn(index)
       lengths[index] = Math.max(lengths[index] ?? 0, measureTicks(measure, divisions))
     })
   }
@@ -486,6 +486,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   {
     let tick = 0
     rawParts[0]?.measures.forEach((_, index) => {
+      quarter = quarterIn(index)
       if (!lengths[index])
         lengths[index] = Math.round(barQuarters(meterAt[index] ?? meter) * quarter)
       starts[index] = tick
@@ -528,6 +529,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const last = new Map<string, Building>()
     raw.measures.forEach((measure, index) => {
       const start = starts[index] ?? 0
+      quarter = quarterIn(index)
       let at = 0
       const bar = barAt(index)
       awaiting.length = 0
@@ -564,8 +566,19 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             const time = childOf(child, 'time')
             if (time && p === 0 && index > 0) {
               const changed = meterOfTime(time)
-              if (!changed || isCompound(changed) !== isCompound(meter)) leave('meters')
-              else bar.meter = changed
+              const before = meterAt[index - 1] ?? meter
+              if (!changed) leave('meters')
+              else {
+                bar.meter = changed
+                const beats = current && tempoOf(current, changed).tempo
+                if (beats && isCompound(changed) !== isCompound(before))
+                  pending.push({
+                    staff: own[0] ?? 0,
+                    tick: start,
+                    marks: { tempo: Math.round(beats) },
+                    voice: undefined,
+                  })
+              }
             }
             for (const clefElement of childrenOf(child, 'clef')) {
               const staff = staffOf(Number(clefElement.attrs.number ?? 1))
@@ -737,12 +750,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               at += read.ticks
               break
             }
-            const midi = read.midi + transpose
-            if (!isMidi(midi) || midi < LOWEST || midi > HIGHEST) {
-              leave('notes')
-              if (!read.chord && !read.grace) at += read.ticks
-              break
-            }
+            const midi = onThePiano(read.midi + transpose)
             if (read.grace) {
               graces.set(voice, [
                 ...(graces.get(voice) ?? []),
@@ -1039,7 +1047,13 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
                 : undefined
             if (dynamic) read.mark({ dynamic, ...unseen('dynamic') })
             else if (qualifier) read.mark({ dynamicQualifier: qualifier })
-            else read.leave('dynamics')
+            else
+              read.mark({
+                text: each.name === 'other-dynamics' ? textOf(each).trim() : each.name,
+                textItalic: true,
+                textBold: true,
+                ...(direction.attrs.placement === 'above' ? {} : { textBelow: true }),
+              })
           }
           break
         }
@@ -1480,13 +1494,23 @@ function readNote(
 function joinTies(notes: readonly Building[]): Building[] {
   const open = new Map<string, Building>()
   const kept: Building[] = []
+  const meets = (from: Building | undefined, n: Building) =>
+    from !== undefined && from.startTick + from.durationTicks === n.startTick
   for (const n of [...notes].sort((a, b) => a.startTick - b.startTick)) {
-    const id = `${n.staff} ${n.midi}`
-    const from = open.get(id)
-    if (n.tieStop && from && from.startTick + from.durationTicks === n.startTick) {
+    const id = `${n.staff} ${n.voice} ${n.midi}`
+    const own = open.get(id)
+    const fromId = meets(own, n)
+      ? id
+      : [...open].find(
+          ([other, from]) =>
+            other.startsWith(`${n.staff} `) && from.midi === n.midi && meets(from, n),
+        )?.[0]
+    const from = fromId === undefined ? undefined : open.get(fromId)
+    if (n.tieStop && fromId !== undefined && from) {
       from.durationTicks += n.durationTicks
       if (n.marks.slurEnd) from.marks.slurEnd = true
-      if (!n.tieStart) open.delete(id)
+      open.delete(fromId)
+      if (n.tieStart) open.set(id, from)
       continue
     }
     if (n.tieStop) n.marks.tieIn = true

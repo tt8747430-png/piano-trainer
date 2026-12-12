@@ -34,6 +34,14 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-12, first; cloud session 01BrtnH1) "push to main" then "push to main and then fix all then
+      push again" (pushed 767bdd5f6 with the six simple-to-compound tests red; now: a tick grid per bar, every
+      import report closed, the full suite green, then main again). Built: a tick grid per bar (001, 007, 083 whole);
+      every choir score comes back whole from its MusicXML export (ties carried and joined per voice, irregular bars
+      written without a time change); notes outside the 88 keys come in an octave inside; an unknown dynamic comes
+      in as text; the editor's Lyrics on any staff and voice. Still reported: MIDI drums, an ending over passes not
+      in one run, an octave line of an undefined size.
+
 - [ ] (owner, 2026-12-12, first; cloud session 01BrtnH1) "merge the other claude branch into this branch and fix the
       import so tha tit doesnt left out any voices or anything. and fix all the instructions that made you think that
       because we havent implemented more voices the notes from the import can be left out: never should happen

@@ -5,7 +5,6 @@ import {
   beatsPerBar,
   beatsToTicks,
   ChordSymbolError,
-  isCompound,
   MULTI_REST,
   BAR_NUMBERS,
   parseChordSymbol,
@@ -184,16 +183,7 @@ function sectionKey(piece: ChartPiece, text: string, s: number): Key {
   return key
 }
 
-function sectionMeter(piece: ChartPiece, meter: Meter | undefined, s: number): Meter {
-  if (meter === undefined) return piece.meter
-  if (isCompound(meter) !== isCompound(piece.meter))
-    throw new ContentError(
-      piece.id,
-      { section: s + 1 },
-      `"${meter}" is a meter of another kind than the piece’s "${piece.meter}"`,
-    )
-  return meter
-}
+const sectionMeter = (piece: ChartPiece, meter: Meter | undefined): Meter => meter ?? piece.meter
 
 export function parseChart(piece: ChartPiece): Chart {
   const failAt =
@@ -202,7 +192,7 @@ export function parseChart(piece: ChartPiece): Chart {
       throw new ContentError(piece.id, position, problem)
     }
   const places: HandBar[] = []
-  const meters = piece.sections.map((section, s) => sectionMeter(piece, section.meter, s))
+  const meters = piece.sections.map((section) => sectionMeter(piece, section.meter))
   const sections = piece.sections.map((section, s) => ({
     key: section.key === undefined ? null : sectionKey(piece, section.key, s),
     meter: meters[s] === piece.meter ? undefined : meters[s],

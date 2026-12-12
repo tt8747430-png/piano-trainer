@@ -577,7 +577,6 @@ export const songs = {
       meters: 'Time signatures the app doesn’t write',
       keys: 'Key signatures the app doesn’t write',
       tempos: 'Tempo changes outside 20–400 beats a minute',
-      dynamics: 'Dynamics the app doesn’t write (pppp, ffff, niente)',
       chords: 'Chord symbols the app can’t read',
       endings: 'Endings past the fourth',
       marks: 'Articulations, ornaments and technique the app doesn’t write',

@@ -1,7 +1,6 @@
 import { HAND_IDS } from '@/entities/piece'
 import {
   barsOf,
-  lyricsLayer,
   sectionKey,
   sectionMeter,
   type Draft,
@@ -14,7 +13,7 @@ import { singleStaff, staffPlace, type TimedMusic, type TimedNote } from '@/shar
 const playedBy = (layer: NoteLayer): Pick<TimedNote, 'hand' | 'staff'> =>
   layer === 'rh' || layer === 'lh' ? { hand: layer } : { hand: 'staff', staff: staffPlace(layer) }
 
-const timed = (notes: readonly DraftNote[], layer: NoteLayer, sings: boolean): TimedNote[] =>
+const timed = (notes: readonly DraftNote[], layer: NoteLayer): TimedNote[] =>
   notes.map((n) => ({
     midi: n.midi,
     spelled: n.spelled,
@@ -23,24 +22,21 @@ const timed = (notes: readonly DraftNote[], layer: NoteLayer, sings: boolean): T
     durationTicks: n.durationTicks,
     ...(n.finger === undefined ? {} : { finger: n.finger }),
     ...(n.marks ? { marks: n.marks } : {}),
-    ...(sings && n.lyrics ? { lyrics: n.lyrics } : {}),
+    ...(n.lyrics ? { lyrics: n.lyrics } : {}),
     ...(n.voice ? { voice: n.voice } : {}),
     ...(n.cross ? { cross: n.cross } : {}),
     ...(n.courtesy ? { courtesy: n.courtesy } : {}),
   }))
 
 function ossiaOf(draft: Draft): Pick<TimedMusic, 'ossia'> {
-  const ossia = HAND_IDS.flatMap((hand) => timed(draft.ossia?.[hand] ?? [], hand, false))
+  const ossia = HAND_IDS.flatMap((hand) => timed(draft.ossia?.[hand] ?? [], hand))
   return ossia.length > 0 ? { ossia } : {}
 }
 
 export function draftMusic(draft: Draft): TimedMusic {
-  const sung = lyricsLayer(draft)
   const notes = [
-    ...draft.staves.flatMap((staff, place) =>
-      timed(staff.notes, singleStaff(place), sung === singleStaff(place)),
-    ),
-    ...HAND_IDS.flatMap((hand) => timed(draft.hands[hand], hand, sung === hand)),
+    ...draft.staves.flatMap((staff, place) => timed(staff.notes, singleStaff(place))),
+    ...HAND_IDS.flatMap((hand) => timed(draft.hands[hand], hand)),
   ]
   const placed = barsOf(draft)
   const bars = placed.map(({ start, bar, section, index }) => {

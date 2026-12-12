@@ -280,7 +280,8 @@ export function LineOverlay({
     const beat = Math.round(((tick - (placed?.start ?? tick)) / TICKS_PER_BEAT + 1) * 100) / 100
     return t('printed.placeAt', { bar: barAtTick(tick), beat })
   }
-  const syllables = layout.syllables ?? []
+  const sungStaff = caretStaff?.staff
+  const syllables = (layout.syllables ?? []).filter((syllable) => syllable.staff === sungStaff)
   const syllableItems = syllables.map((syllable) => ({
     key: `${syllable.verse} ${syllable.tick}`,
     from: line.start + syllable.tick,
@@ -309,7 +310,6 @@ export function LineOverlay({
     }),
     staff: rest.staff,
   }))
-  const sungStaff = syllables[0]?.staff
   const sungPlaces = (layout.columns ?? [])
     .filter((column) => column.staff === sungStaff)
     .map((column) => line.start + column.tick)

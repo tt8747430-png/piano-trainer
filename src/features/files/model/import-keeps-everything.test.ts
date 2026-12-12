@@ -10,7 +10,9 @@ import {
   unzipScore,
   type ReadNote,
 } from '@/shared/lib/musicxml'
+import { musicXmlOf } from './music-xml-of'
 import { readSongFile, readXmlSong } from './read-song-file'
+import { songOfMusicXml } from './song-of-music-xml'
 
 const CHOIR = 'piano-data/scores/hymns/choir/musescore'
 const SCORE = /\.(mscz|mscx|mxl|musicxml)$/i
@@ -62,6 +64,11 @@ const draftLines = (draft: Draft): Sung[] => [
   ...draft.hands.lh.map((n) => ({ ...n, place: 'lh', voice: n.voice ?? 1 })),
 ]
 
+const playedNotes = (draft: Draft): string[] =>
+  [...draft.hands.rh, ...draft.hands.lh, ...draft.staves.flatMap((staff) => staff.notes)]
+    .map((n) => `${n.startTick} ${n.durationTicks} ${n.midi}`)
+    .sort()
+
 async function imported(path: string) {
   const bytes = new Uint8Array(readFileSync(path))
   const file = {
@@ -99,5 +106,17 @@ describe('an import keeps everything', () => {
         score.notes.map((n) => ({ ...n, place: `${n.staff}`, voice: voiceRank(score.notes, n) })),
       ),
     )
+  })
+
+  it.each(scores)('%s comes back whole from its MusicXML export', async (path) => {
+    const read = await imported(path)
+    if (read.ok !== true) throw new Error(`${path} did not import`)
+    const names = { title: read.song.title, headings: [], staffNames: [], piano: 'Piano' }
+    const again = songOfMusicXml(musicXmlOf(read.song.music, names), path)
+    expect(again.leftOut).toEqual({})
+    const first = readDraft(read.song.music)
+    const second = readDraft(again.song.music)
+    expect(playedNotes(second)).toEqual(playedNotes(first))
+    expect(sungWords(draftLines(second))).toEqual(sungWords(draftLines(first)))
   })
 })

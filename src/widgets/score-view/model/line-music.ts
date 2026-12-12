@@ -3,7 +3,6 @@ import {
   barsOf,
   draftPickup,
   layerStaff,
-  lyricsLayer,
   sectionMeter,
   staffLayer,
   type Draft,
@@ -212,14 +211,12 @@ export function lineMusic(
   const from = line.start
   const to = endOf(line)
   const piano = !draft.leadSheet
-  const sung = lyricsLayer(draft)
-  const sings = (layer: NoteLayer) => lyrics && sung === layer
   const notes = [
     ...draft.staves.flatMap((staff, place) =>
-      sounding(staff.notes, singleStaff(place), from, to, sings(singleStaff(place))),
+      sounding(staff.notes, singleStaff(place), from, to, lyrics),
     ),
     ...(piano
-      ? HAND_IDS.flatMap((hand) => sounding(draft.hands[hand], hand, from, to, sings(hand)))
+      ? HAND_IDS.flatMap((hand) => sounding(draft.hands[hand], hand, from, to, lyrics))
       : []),
   ]
   const ossia = piano

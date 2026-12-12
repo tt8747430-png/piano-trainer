@@ -40,6 +40,15 @@ export interface KeyRange {
 
 export const PIANO: KeyRange = { from: midi(21), to: midi(108) }
 
+export const onThePiano = (key: number): Midi =>
+  midi(
+    key < PIANO.from
+      ? key + 12 * Math.ceil((PIANO.from - key) / 12)
+      : key > PIANO.to
+        ? key - 12 * Math.ceil((key - PIANO.to) / 12)
+        : key,
+  )
+
 export const WHITE_KEYS: readonly Midi[] = Array.from({ length: 88 }, (_, at) =>
   midi(21 + at),
 ).filter((key) => !isBlackKey(key))

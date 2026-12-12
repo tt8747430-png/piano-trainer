@@ -152,6 +152,7 @@ export interface Measure extends BarMarks {
   readonly startTick: Tick
   readonly ticks: Tick
   readonly time: TimeSignature
+  readonly irregular?: true
   readonly key?: Key
   readonly clefs?: Readonly<Partial<Record<StaffId, Clef>>>
   readonly staves: StaffVoices

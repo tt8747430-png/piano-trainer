@@ -1,5 +1,6 @@
 import type { ScoreViewSettings } from '@/entities/settings'
 import {
+  caretLine,
   fingeredAt,
   notesOf,
   singsHere,
@@ -10,14 +11,7 @@ import {
 import type { SheetField } from '@/widgets/score-view'
 
 type FieldReason =
-  | 'chordsHidden'
-  | 'lyricsHidden'
-  | 'fingersHidden'
-  | 'lyricsOn.staff'
-  | 'lyricsOn.rh'
-  | 'noNotes'
-  | 'staff'
-  | 'chooseNote'
+  'chordsHidden' | 'lyricsHidden' | 'fingersHidden' | 'noNotes' | 'staff' | 'chooseNote'
 
 export type FieldsShown = Pick<ScoreViewSettings, 'chordNames' | 'lyrics'> & {
   readonly fingers: boolean
@@ -34,9 +28,10 @@ export function fieldClosedBy(
       return shown.chordNames ? null : 'chordsHidden'
     case 'lyrics':
       if (!shown.lyrics) return 'lyricsHidden'
-      if (!singsHere(draft, layer))
-        return draft.lyricsOn === 'rh' ? 'lyricsOn.rh' : 'lyricsOn.staff'
-      return sungFrom(draft, caret) === null ? 'noNotes' : null
+      if (!singsHere(draft, layer)) return 'staff'
+      return sungFrom(draft, caret, caretLine(draft, layer, state.voice)) === null
+        ? 'noNotes'
+        : null
     case 'fingering':
       if (!shown.fingers) return 'fingersHidden'
       if (layer === 'chords') return 'staff'

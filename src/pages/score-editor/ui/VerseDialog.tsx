@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { verseText } from '@/features/edit-score'
+import { caretLine, verseText } from '@/features/edit-score'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -17,7 +17,9 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 export function VerseDialog({ verse, onClose }: { verse: number; onClose: () => void }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
-  const written = useEditorState((state) => verseText(state.draft, verse))
+  const written = useEditorState((state) =>
+    verseText(state.draft, verse, caretLine(state.draft, state.layer, state.voice)),
+  )
   const [text, setText] = useState(written)
   return (
     <AlertDialog

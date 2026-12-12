@@ -318,15 +318,22 @@ interface Open {
   tremolo?: number
 }
 
+const writtenTimes = (measures: readonly Measure[]): readonly TimeSignature[] =>
+  measures.reduce<TimeSignature[]>(
+    (times, measure) => [...times, (measure.irregular && times.at(-1)) || measure.time],
+    [],
+  )
+
 class PartWriter {
   private readonly tied = new Map<StaffId, Map<number, Set<number>>>()
-  private readonly carried = new Map<StaffId, Set<number>>()
+  private readonly carried = new Map<StaffId, Map<number, Set<number>>>()
   private readonly open = new Map<number, Open>()
   private readonly held = new Map<number, number>()
   private readonly words = new Map<number, boolean>()
   private sung: string | undefined
   private readonly divisions: number
   private readonly rehearsals: ReadonlyMap<number, string>
+  private readonly times: readonly TimeSignature[]
 
   constructor(
     private readonly score: Score,
@@ -337,6 +344,7 @@ class PartWriter {
   ) {
     this.divisions = ticksOf({ value: 4, dots: 0 }, score.meter)
     this.rehearsals = rehearsalLetters(score.measures)
+    this.times = writtenTimes(score.measures)
   }
 
   write(): string {
@@ -427,7 +435,7 @@ class PartWriter {
 
   private carryTies() {
     for (const [staff, voices] of this.tied) {
-      this.carried.set(staff, new Set([...voices.values()].flatMap((open) => [...open])))
+      this.carried.set(staff, new Map([...voices].map(([voice, open]) => [voice, new Set(open)])))
       voices.clear()
     }
   }
@@ -485,12 +493,13 @@ class PartWriter {
             text('mode', key.open ? 'none' : key.minor ? 'minor' : 'major'),
           )
         : ''
-    const time = measure.time
+    const time = this.times[index] ?? measure.time
+    const timeBefore = this.times[index - 1]
     const timeChanged =
-      !before ||
-      before.time.count !== time.count ||
-      before.time.unit !== time.unit ||
-      before.time.parts?.join('+') !== time.parts?.join('+')
+      !timeBefore ||
+      timeBefore.count !== time.count ||
+      timeBefore.unit !== time.unit ||
+      timeBefore.parts?.join('+') !== time.parts?.join('+')
     const meter = meterOf(time.count, time.unit)
     const symbol = this.score.timeSymbol && meter ? meterSymbol(meter) : null
     const timeXml = timeChanged
@@ -757,7 +766,7 @@ class PartWriter {
     this.tied.set(staff, voices)
     const tied = voices.get(voice) ?? new Set<number>()
     voices.set(voice, tied)
-    const carried = this.carried.get(staff) ?? new Set<number>()
+    const carried = this.carried.get(staff)?.get(voice) ?? new Set<number>()
     const type = TYPES[event.duration.value] ?? 'quarter'
     const dots = '<dot/>'.repeat(event.duration.dots)
     const tupletIn = event.duration.tuplet

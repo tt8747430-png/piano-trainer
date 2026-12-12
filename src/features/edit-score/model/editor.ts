@@ -34,14 +34,7 @@ import {
 } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
-import {
-  isHandLayer,
-  layerStaff,
-  lyricsLayer,
-  type Draft,
-  type Layer,
-  type NoteLayer,
-} from './draft'
+import { isHandLayer, layerStaff, type Draft, type Layer, type NoteLayer } from './draft'
 import { shiftedLayout } from './shifted-layout'
 import {
   barsCounted,
@@ -71,7 +64,7 @@ import {
 import { positionsReset } from './reset-positions'
 import { editOssia } from './ossia'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
-import { movedSyllable, setSyllable, setVerseText, singsHere } from './lyrics'
+import { caretLine, movedSyllable, setSyllable, setVerseText, singsHere } from './lyrics'
 import {
   clearArticulations,
   markNotes,
@@ -1325,12 +1318,27 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       })
     }
     case 'verseText': {
-      const written = setVerseText(draft, action.verse, action.text)
+      const written = setVerseText(
+        draft,
+        action.verse,
+        action.text,
+        caretLine(draft, layer, state.voice),
+      )
       return written === draft ? state : commit(state, written, { struck: null })
     }
     case 'syllable':
       return singsHere(draft, layer)
-        ? commit(state, setSyllable(draft, caret, action.verse, action.text), { struck: null })
+        ? commit(
+            state,
+            setSyllable(
+              draft,
+              caret,
+              action.verse,
+              action.text,
+              caretLine(draft, layer, state.voice),
+            ),
+            { struck: null },
+          )
         : state
     case 'chord':
       return chordSet(state, action.chord)
@@ -1351,15 +1359,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'moveSyllable': {
       const joins = action.joins ?? false
       const before = dragBase(state, joins)
-      const moved = movedSyllable(before, action.verse, action.from, action.to)
+      const line = caretLine(draft, layer, state.voice)
+      const moved = movedSyllable(before, action.verse, action.from, action.to, line)
       const at = moved ? action.to : action.from
       if (!moved && !joins) return state
-      return commit(
-        state,
-        moved ?? before,
-        { caret: at, layer: lyricsLayer(draft), struck: null },
-        joins,
-      )
+      return commit(state, moved ?? before, { caret: at, layer: line.layer, struck: null }, joins)
     }
     case 'moveChord': {
       const joins = action.joins ?? false

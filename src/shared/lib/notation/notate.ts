@@ -414,6 +414,7 @@ export function notate(music: TimedMusic): Score {
       startTick: placed.startTick,
       ticks,
       time: timeSignature(pickup ? beatsPerBar(meter) : placed.beats, meter),
+      ...(!pickup && placed.beats !== beatsPerBar(meter) ? { irregular: true as const } : {}),
       ...(placed.key ? { key: placed.key } : {}),
       ...(placed.tempo ? { tempo: placed.tempo } : {}),
       ...barMarksOf(placed),

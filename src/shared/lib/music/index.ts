@@ -53,6 +53,7 @@ export {
   WHITE_KEYS,
   isBlackKey,
   keyboardRange,
+  onThePiano,
   keysAround,
   type KeysAround,
   sharpKeyName,
