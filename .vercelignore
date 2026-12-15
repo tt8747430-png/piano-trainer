@@ -15,7 +15,6 @@
 # Docs, scripts, the backend and the tools around the code
 /scripts
 /supabase
-/.github
 /README.md
 /components.json
 /eslint.config.js

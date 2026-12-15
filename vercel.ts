@@ -8,7 +8,6 @@ export const NOT_DEPLOYED = [
   'CLAUDE.md',
   'scripts',
   'supabase',
-  '.github',
   'README.md',
   'components.json',
   'eslint.config.js',
