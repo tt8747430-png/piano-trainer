@@ -11,19 +11,22 @@ const SLICED_LAYERS = ['pages', 'widgets', 'features', 'entities']
 const KERNEL = ['music', 'notation', 'arrangement', 'exercise']
 const fsdDependencyRules = [
   ...FSD_LAYERS.map((from) => ({
-    from: { type: from },
+    from: { element: { type: from } },
     allow: [...FSD_LAYERS.slice(FSD_LAYERS.indexOf(from)), ...KERNEL].map((type) => ({
-      to: { type },
+      to: { element: { type } },
     })),
   })),
-  { from: { type: 'music' }, allow: [{ to: { type: 'music' } }] },
-  { from: { type: 'notation' }, allow: [{ to: { type: 'music' } }, { to: { type: 'notation' } }] },
+  { from: { element: { type: 'music' } }, allow: [{ to: { type: 'music' } }] },
   {
-    from: { type: 'arrangement' },
+    from: { element: { type: 'notation' } },
+    allow: [{ to: { type: 'music' } }, { to: { type: 'notation' } }],
+  },
+  {
+    from: { element: { type: 'arrangement' } },
     allow: [{ to: { type: 'music' } }, { to: { type: 'arrangement' } }],
   },
   {
-    from: { type: 'exercise' },
+    from: { element: { type: 'exercise' } },
     allow: [
       { to: { type: 'music' } },
       { to: { type: 'arrangement' } },
@@ -31,13 +34,16 @@ const fsdDependencyRules = [
     ],
   },
   {
-    from: { type: 'pages' },
-    disallow: { to: { type: 'pages' } },
+    from: { element: { type: 'pages' } },
+    disallow: { to: { element: { type: 'pages' } } },
     message:
       'A page imports no other page: move what they share into a widget. See CLAUDE.md → Architecture.',
   },
   {
-    disallow: { to: { type: SLICED_LAYERS, internalPath: '!index.ts' } },
+    disallow: {
+      to: { element: { type: SLICED_LAYERS }, internalPath: '!index.ts' },
+      dependency: { relationship: { to: '!internal' } },
+    },
     message:
       'Import another slice through its index.ts (e.g. @/entities/settings), never a deep path. See CLAUDE.md → Architecture.',
   },
@@ -98,7 +104,7 @@ export default defineConfig(
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
-      'boundaries/dependencies': ['error', { default: 'disallow', rules: fsdDependencyRules }],
+      'boundaries/dependencies': ['error', { default: 'disallow', policies: fsdDependencyRules }],
     },
   },
   {

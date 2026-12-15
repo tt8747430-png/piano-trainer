@@ -357,7 +357,7 @@ export function LayoutPanel() {
     at: number,
   ) => (
     <TitledSegmented
-      label={t(`layout.chordPrint.${part}`)}
+      label={t(`layout.chordPrint.${part}` as `layout.chordPrint.${keyof ChordPrint}`)}
       value={layout.chordPrint[part]}
       options={choices.map((each) => ({
         value: each,

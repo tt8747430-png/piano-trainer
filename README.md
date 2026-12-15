@@ -5,7 +5,7 @@ along, loops, or waits for your keys. Installable, works offline, in English and
 
 ## Run it
 
-Needs Node 24 (`nvm use`).
+Needs Node 26 (`nvm use`).
 
 ```bash
 npm install
