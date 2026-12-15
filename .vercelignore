@@ -3,8 +3,8 @@
 # the same name inside src stays (src/shared/api/supabase). vercel.ts holds the same list
 # (NOT_DEPLOYED) and skips a build that changes nothing else; vercel.test.ts keeps the two the same.
 
-# Design work
-/design
+# Docs and design work
+/docs
 /.impeccable
 
 # Agents

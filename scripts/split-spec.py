@@ -1,6 +1,6 @@
 import os, re, sys
 
-USAGE = """python3 scripts/split-spec.py design/specs/<area>.md
+USAGE = """python3 scripts/split-spec.py docs/design/specs/<area>.md
 The spec becomes an index: its preamble, one line per ruling of its rulings section and one line per later heading;
 the full rulings move unchanged to <area>/rulings.md and every later section to <area>/history.md."""
 

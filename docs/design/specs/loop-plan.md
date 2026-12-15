@@ -16,7 +16,7 @@ after every compaction, so the plan is read from the file, never from a summary.
    the artifact so often, don't you have it locally?"); then move the lines to Changes with the version.
 5. Port to the app from the board's code; `npm run typecheck`; check it in the browser at 402 and 1710.
 6. The decision written once (owner, 2026-12-10: "write in the one place spec"): its line in the area's index
-   (`design/specs/<area>.md`) and its section in the topic file (`design/specs/<area>/<topic>.md`); Prettier on touched
+   (`docs/design/specs/<area>.md`) and its section in the topic file (`docs/design/specs/<area>/<topic>.md`); Prettier on touched
    files.
 7. Commit by path, push to the session branch. One line, then the next item. Only "stop" ends the loop.
 

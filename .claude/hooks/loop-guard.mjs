@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 
 const root = process.env.CLAUDE_PROJECT_DIR ?? process.cwd()
-const path = join(root, 'design/specs/loop-plan.md')
+const path = join(root, 'docs/design/specs/loop-plan.md')
 const plan = existsSync(path) ? readFileSync(path, 'utf8') : ''
 const now = /## Now\n\n([\s\S]*?)\n\n## /.exec(plan)?.[1] ?? ''
 const field = (name) => new RegExp(`^- ${name}: (.*)$`, 'm').exec(now)?.[1]?.trim() ?? ''

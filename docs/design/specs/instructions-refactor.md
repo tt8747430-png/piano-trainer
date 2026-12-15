@@ -26,14 +26,14 @@ Three tiers, by when a thing is needed.
    checked by script):
    - `piano-data/RULES.md`: every standing rule as one line with a pointer to its full text (~150 lines), the one home of the
      loop's rules; `CLAUDE.md` keeps the map, the architecture and the hard rules and points to it.
-   - The area's **rulings index** (`design/specs/<area>.md`): one bullet per ruling as it stands, ≤ 250 lines, in one
+   - The area's **rulings index** (`docs/design/specs/<area>.md`): one bullet per ruling as it stands, ≤ 250 lines, in one
      format: `- **Name** (date; the owner's words, ≤ 12) Decision. → topic file § · board State · app file`.
    - **Now** (top of the loop plan): the item in hand, the step it reached (canvas · board checked · port · checked ·
      docs · committed), and the files it touched.
-   - The open asks and the open queue only; ticked items move to `design/specs/loop-done.md`.
+   - The open asks and the open queue only; ticked items move to `docs/design/specs/loop-done.md`.
    - Facts, not memory: `git status --short`, the last five commits, the ledger's Pending lines.
 2. **By item** (named by the hook, read before the item starts): each queue item carries tags (`[layout]`,
-   `[palette]`, `[chords]`, `[panel]`, `[words]`, `[check]`, `[look]`); `design/specs/read-map.json` maps a tag to its
+   `[palette]`, `[chords]`, `[panel]`, `[words]`, `[check]`, `[look]`); `docs/design/specs/read-map.json` maps a tag to its
    files and sections (the area's topic file, the research section by heading, ux-writing for `words`, testing for
    `check`, the screen check for `look`). The hook prints "This item: … Read: …".
 3. **Searched, never read whole:** the research (a generated `INDEX.md` per app folder: each heading with its line,
@@ -46,7 +46,7 @@ Three tiers, by when a thing is needed.
 - **One screen check** (`owner-way/references/screen-check.md`): seven-questions, edge-lines' laws, craft-details,
   ux-principles and ui-and-mockups' Rules merged into one numbered checklist, each line pointing to its source for
   depth; read for `[look]` items and before a publish.
-- **Specs that stay short:** each area is an index plus topic files (`design/specs/<area>/<topic>.md`, the reasoning
+- **Specs that stay short:** each area is an index plus topic files (`docs/design/specs/<area>/<topic>.md`, the reasoning
   and history). A finished item rewrites its ruling's bullet in the index and appends its reasoning to the topic file;
   nothing is appended to the index's foot. The editor first (split by script, no wording changed), then each area when
   the loop reaches it.
@@ -129,7 +129,7 @@ consolidate. what about updating to typescript 7 … how can you speed up the ar
   pointers, not whole at every start (about 5k tokens a session).
 - Then: one task list (the loop plan); `now.mjs --area none` drops the area index while the item is not a screen
   (the hook's context 32 → 18 KB); `scripts/publish-args.mjs` prints the publish call from the ledger; the three asset
-  generators named where their output is described; `code-review` and `domain-modeling` point at `design/specs/`;
+  generators named where their output is described; `code-review` and `domain-modeling` point at `docs/design/specs/`;
   `rules-check` flags any instruction that names `.scratch/` or `docs/`.
 - Left, the owner's word: removing the unused skills and plugins (their descriptions load every session); the
   connectors' tools turned off at claude.ai (47k tokens of tool definitions); `CLAUDE.md`'s The places trimmed;

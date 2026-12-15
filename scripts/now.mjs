@@ -9,7 +9,7 @@ if (!reached) {
   )
   process.exit(1)
 }
-const path = 'design/specs/loop-plan.md'
+const path = 'docs/design/specs/loop-plan.md'
 const plan = readFileSync(path, 'utf8')
 const now = /## Now\n\n([\s\S]*?)\n\n## /.exec(plan)
 const old = Object.fromEntries(

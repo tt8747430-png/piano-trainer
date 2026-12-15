@@ -3,7 +3,7 @@ import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 
 const USAGE = `node scripts/loop-commit.mjs -m "Subject" [-b "Body"] [--done "start of a queue item"] -- <files…>
 
-Prettier on the touched files it can format (never CLAUDE.md or a canvas board), the files staged by path, one commit
+Prettier on the touched files it can format (never piano-data/CLAUDE.md or a canvas board), the files staged by path, one commit
 in each repository that holds a file (this one, and piano-data/ for the files under it) ending with the last
 commit's attribution lines, the ledger's "· HASH ·" filled with the first of those commits and committed in piano-data
 as "Ledger: <hash>", --done moving the queue item to loop-done.md, then a push of each repository's branch with
@@ -30,15 +30,15 @@ const git = (...list) => run('git', list)
 
 const FORMATTED = /\.(ts|tsx|mjs|js|json|md|css)$/
 const formatted = files.filter(
-  (file) => existsSync(file) && FORMATTED.test(file) && file !== 'CLAUDE.md',
+  (file) => existsSync(file) && FORMATTED.test(file) && file !== 'piano-data/CLAUDE.md',
 )
 if (formatted.length)
   run('npx', ['prettier', '--write', '--log-level', 'warn', ...formatted], { stdio: 'inherit' })
 
 const staged = [...files]
 if (done) {
-  const planPath = 'design/specs/loop-plan.md'
-  const donePath = 'design/specs/loop-done.md'
+  const planPath = 'docs/design/specs/loop-plan.md'
+  const donePath = 'docs/design/specs/loop-done.md'
   const plan = readFileSync(planPath, 'utf8')
   const match = new RegExp(
     `^- \\[ \\][^\\n]*${done.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}[\\s\\S]*?(?=\\n- |\\n\\n|(?![\\s\\S]))`,

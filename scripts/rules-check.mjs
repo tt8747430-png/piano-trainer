@@ -6,9 +6,9 @@ const read = (path) => readFileSync(join(root, path), 'utf8')
 const problems = []
 
 const docs = [
-  'CLAUDE.md',
+  'piano-data/CLAUDE.md',
   'piano-data/RULES.md',
-  'design/specs/loop-plan.md',
+  'docs/design/specs/loop-plan.md',
   ...readdirSync(join(root, 'piano-data/.claude/skills')).flatMap((skill) => {
     const dir = join('piano-data/.claude/skills', skill)
     if (!statSync(join(root, dir)).isDirectory()) return []
@@ -22,7 +22,7 @@ const docs = [
 ]
 
 const EXAMPLES = new Set(['scripts/tool.sh', 'scripts/helper.py'])
-const PATH = /`((?:\.claude|design|src|scripts|piano-data)\/[A-Za-z0-9_./-]+?)`/g
+const PATH = /`((?:\.claude|docs|design|src|scripts|piano-data)\/[A-Za-z0-9_./-]+?)`/g
 for (const doc of docs) {
   for (const [, path] of read(doc).matchAll(PATH)) {
     const clean = path.replace(/[.,:;]$/, '')
@@ -33,7 +33,7 @@ for (const doc of docs) {
   }
 }
 
-const GONE = /`(\.scratch\/[^`]*|docs\/[^`]*)`/g
+const GONE = /`(\.scratch\/[^`]*)`/g
 for (const doc of docs.filter((each) => !/feedback-log|writing-skills/.test(each))) {
   for (const line of read(doc).split('\n')) {
     if (/Elsewhere|\bno\b|nothing|Task 2 from/i.test(line)) continue
@@ -42,7 +42,7 @@ for (const doc of docs.filter((each) => !/feedback-log|writing-skills/.test(each
   }
 }
 
-const map = JSON.parse(read('design/specs/read-map.json')).tags
+const map = JSON.parse(read('docs/design/specs/read-map.json')).tags
 for (const [tag, paths] of Object.entries(map)) {
   for (const entry of paths) {
     const path = entry.split(' (')[0]
@@ -50,7 +50,7 @@ for (const [tag, paths] of Object.entries(map)) {
   }
 }
 
-const queue = read('design/specs/loop-plan.md').split('## Queue')[1] ?? ''
+const queue = read('docs/design/specs/loop-plan.md').split('## Queue')[1] ?? ''
 for (const line of queue.split('\n').filter((each) => each.startsWith('- [ ]'))) {
   const tags = [...line.matchAll(/\[([a-z]+)\]/g)].map((match) => match[1])
   if (!tags.length) problems.push(`loop-plan: an open item has no tags: ${line.slice(6, 80)}`)

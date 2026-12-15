@@ -53,7 +53,7 @@ export default defineConfig(
     '.superpowers',
     '.claude',
     '.impeccable',
-    'design',
+    'docs',
     'piano-data',
   ]),
   {

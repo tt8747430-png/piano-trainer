@@ -323,7 +323,7 @@ Moved unchanged from [`../practice-chords.md`](../practice-chords.md), which lis
     shelf, is removed from the canvas and not to be redrawn.
 
 - **v80 (canvas Version 80): the redesign as two working designs side by side, to be picked from.** After the owner's
-  answers to three rounds of questions (`design/specs/practice-chords.md` has them): "1. yes 2. yes 3. yes. 4. yes . yes" to
+  answers to three rounds of questions (`docs/design/specs/practice-chords.md` has them): "1. yes 2. yes 3. yes. 4. yes . yes" to
   drawing both, the hand comparison, the piano settings, fingering in words and the research budget. **Open: A or B.**
   - **Shared by both:** the 3D piano on top, pressed keys coloured per chord tone (the stage built with one
     expression swapped, `pthands_vite.config.mjs`); fact rows **Notes · Right hand · Left hand** with the finger

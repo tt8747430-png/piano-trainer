@@ -1,7 +1,7 @@
 import { routes, type VercelConfig } from '@vercel/config/v1'
 
 export const NOT_DEPLOYED = [
-  'design',
+  'docs',
   '.impeccable',
   '.claude',
   '.mcp.json',
