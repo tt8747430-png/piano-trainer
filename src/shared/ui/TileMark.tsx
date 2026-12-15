@@ -1,0 +1,40 @@
+import type { LucideIcon } from 'lucide-react'
+import { cn } from '@/shared/lib'
+import type { PagePicture } from './PagePictures'
+import { PAINT, type Paint } from './paint'
+
+export function TileMark({
+  icon: Icon,
+  picture: Picture,
+  numeral,
+  paint,
+  large = false,
+  className,
+}: {
+  className?: string
+  paint: Paint
+  large?: boolean
+  picture?: PagePicture | undefined
+} & ({ icon: LucideIcon; numeral?: undefined } | { icon?: undefined; numeral: number })) {
+  return (
+    <span
+      data-slot="row-tile"
+      aria-hidden
+      className={cn(
+        'grid shrink-0 place-items-center font-semibold',
+        large
+          ? cn('size-11 rounded-control text-lg', PAINT[paint].fill, PAINT[paint].ink)
+          : cn('size-7.5 rounded-tile text-base text-white', PAINT[paint].tile),
+        className,
+      )}
+    >
+      {large && Picture ? (
+        <Picture className="size-full" />
+      ) : Icon ? (
+        <Icon className={large ? 'size-6' : 'size-4.5'} />
+      ) : (
+        numeral
+      )}
+    </span>
+  )
+}

@@ -1,0 +1,164 @@
+import { useEffect, useMemo, useRef, useState } from 'react'
+import type { ChordSheetSettings } from '@/entities/chord-sheet'
+import type { Style } from '@/entities/pattern'
+import { imitatedPlay, isIntro, SECTION, type ChordSheet } from '@/shared/lib/arrangement'
+import type { ArrangerStatus } from '@/shared/api/midi'
+import type { ArrangerTake, BoxPlace } from './engine'
+import { useArrangerFollow } from './use-arranger-follow'
+import { useChordTransport } from './use-chord-transport'
+
+export interface ArrangerPanel {
+  readonly status: ArrangerStatus | null
+  readonly section: number | null
+  readonly running: boolean
+  readonly playable: boolean
+  toggle(): void
+  press(section: number): void
+  reconnect(): void
+}
+
+const NO_TAKE: ArrangerTake = { start: [], presses: [] }
+
+interface ArrangerPlay {
+  readonly playing: boolean
+  readonly lit: BoxPlace | null
+  readonly beat: number | null
+  readonly counting: number | null
+  toggle(from?: BoxPlace): void
+  playFrom(place: BoxPlace): void
+  readonly looped: number | null
+  setLoop(section: number | null): void
+  readonly panel: ArrangerPanel
+  readonly device: string
+}
+
+export function useArrangerPlay({
+  sheet,
+  style,
+  tempo,
+  settings,
+  block,
+  follow,
+  styleName,
+}: {
+  sheet: ChordSheet
+  style: Style
+  tempo: number
+  settings: ChordSheetSettings
+  block: boolean
+  follow: boolean
+  styleName: string
+}): ArrangerPlay {
+  const link = useArrangerFollow(sheet, follow, tempo)
+  const genos = follow && link.status?.state === 'connected'
+  const standIn = follow && !genos
+  const [take, setTake] = useState<ArrangerTake>(NO_TAKE)
+  const genosIntro = genos && sheet.sections[0]?.marks.intro != null
+  const started = useRef(false)
+  const early = useRef<{ bar: number; at: number }[]>([])
+  const transport = useChordTransport(
+    {
+      sheet,
+      style,
+      tempo,
+      settings: genosIntro ? { ...settings, countIn: 0 } : settings,
+      block,
+      ...(genos ? { silent: true } : {}),
+      ...(standIn ? { arranger: take } : {}),
+    },
+    (bar, at) => {
+      if (!genos) return
+      if (started.current) link.bar(bar, at)
+      else early.current.push({ bar, at })
+    },
+  )
+  const playing = transport.playing || link.waiting
+  const playable = sheet.sections.some((section) => section.bars.length > 0)
+
+  const ran = useRef(false)
+  const endsOnEnding = sheet.sections.at(-1)?.marks.ending != null
+  const { stop: stopLink } = link
+  useEffect(() => {
+    if (ran.current && !transport.playing) {
+      stopLink(endsOnEnding)
+      started.current = false
+      setTake((each) => ({ start: each.start.filter((ss) => !isIntro(ss)), presses: [] }))
+    }
+    ran.current = transport.playing
+  }, [transport.playing, stopLink, endsOnEnding])
+
+  const start = (from?: BoxPlace) => {
+    if (!playable) return
+    early.current = []
+    started.current = false
+    if (!genos) {
+      transport.play(transport.looped, from)
+      return
+    }
+    const startLink = (at: number, main: (at: number) => void) => {
+      link.start(at, tempo, take.start, main)
+      started.current = true
+      early.current.forEach((each) => link.bar(each.bar, each.at))
+      early.current = []
+    }
+    if (genosIntro && !from && transport.looped === null) {
+      startLink(link.soon(), (at) => transport.play(transport.looped, undefined, at))
+      return
+    }
+    startLink(transport.play(transport.looped, from), () => undefined)
+  }
+  const stop = () => {
+    transport.stop()
+    link.stop()
+  }
+
+  const stoppedLamp = useMemo(() => {
+    const opening = imitatedPlay(sheet, take.start)
+    return opening.intro
+      ? SECTION.intro[opening.intro]
+      : opening.opening
+        ? SECTION.main[opening.opening]
+        : null
+  }, [sheet, take.start])
+  const panel: ArrangerPanel = {
+    status: link.status,
+    section: genos ? link.section : playing ? transport.lamp : stoppedLamp,
+    running: playing,
+    playable,
+    toggle: () => (playing ? stop() : start()),
+    press: (ss) => {
+      const ending = Object.values(SECTION.ending).some((each) => each === ss)
+      if (genos) {
+        link.press(ss)
+        if (ending && playing) {
+          transport.stop()
+          link.stop(true)
+        }
+      }
+      setTake((each) =>
+        playing && !genos
+          ? { ...each, presses: [...each.presses, { bar: transport.nextBar(), section: ss }] }
+          : playing
+            ? each
+            : { ...each, start: [...each.start, ss] },
+      )
+    },
+    reconnect: link.reconnect,
+  }
+
+  return {
+    playing,
+    lit: transport.lit,
+    beat: transport.beat,
+    counting: transport.counting,
+    toggle: (from) => (playing ? stop() : start(from)),
+    playFrom: (place) => {
+      if (playing) stop()
+      start(place)
+    },
+    looped: transport.looped,
+    setLoop: transport.setLoop,
+    panel,
+    device: link.status?.state === 'connected' ? link.status.device : styleName,
+  }
+}

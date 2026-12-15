@@ -1,0 +1,235 @@
+import { useRef } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { BarRange } from '@/features/playback'
+import type { Performance } from '@/shared/lib/arrangement'
+import type { Midi, Tick } from '@/shared/lib/music'
+import {
+  LANDSCAPE_PHONE,
+  PAGE,
+  PHONE_UPRIGHT,
+  PRINT_SCALE,
+  useElementSize,
+  useMediaQuery,
+} from '@/shared/lib'
+import { staffScale, type PieceLayout, type ScoreHeader, staffGapOf } from '@/entities/piece'
+import {
+  hasCredits,
+  LINES_HEAD,
+  PageCanvas,
+  PageCredits,
+  PHONE_PAGE_INSET,
+  PHONE_PAGE_MOST,
+  PhoneScorePage,
+  SheetCredits,
+  SheetEndText,
+  SheetTitle,
+  type VerdictMark,
+} from '@/shared/ui'
+import {
+  lineLead,
+  measureWidths,
+  type Score,
+  type StaffId,
+  type StaffLabels,
+} from '@/shared/lib/notation'
+import { labelRow, scoreHeight, type Picked } from '@/shared/ui/score'
+import { FINGERS, systemFit } from '../model/fit-scale'
+import { scoreLines, type ScoreLine } from '../model/score-lines'
+import { ELSEWHERE, SheetLine } from './SheetLine'
+import { LINE_GAP, SheetPages } from './SheetPages'
+
+const FULL_WIDTH = 760
+const LEAST_SCALE = 0.62
+
+export function SheetLines({
+  score,
+  performance,
+  staves,
+  staffNames,
+  pages,
+  title,
+  credits,
+  layout,
+  headings,
+  current,
+  clock,
+  loop,
+  washed,
+  fingers,
+  names,
+  positions,
+  chordNames,
+  tempos,
+  muted,
+  onJump,
+  onPick,
+  onLoopChange,
+  onChoose,
+  selected,
+  playheadShown,
+  verdicts,
+}: {
+  verdicts: ReadonlyMap<string, VerdictMark> | undefined
+  score: Score
+  performance: Performance
+  staves: readonly StaffId[]
+  staffNames: StaffLabels
+  pages: boolean
+  title: string
+  credits?: ScoreHeader | undefined
+  layout?: PieceLayout | undefined
+  headings: readonly string[]
+  current: number
+  clock?: (() => Tick | null) | null | undefined
+  loop: BarRange | null
+  washed?: readonly number[] | undefined
+  fingers: boolean
+  names: boolean
+  positions: boolean
+  chordNames: boolean
+  tempos: readonly (number | undefined)[]
+  muted: StaffId | undefined
+  onJump: (beatGroup: number) => void
+  onPick: (picked: Picked) => void
+  onLoopChange: (loop: BarRange) => void
+  onChoose: (bar: number, extend: boolean) => void
+  selected:
+    | {
+        readonly staff?: StaffId
+        readonly from: Tick
+        readonly to: Tick
+        readonly midi?: Midi | undefined
+      }
+    | undefined
+  playheadShown: boolean
+}) {
+  const { t } = useTranslation('music')
+  const box = useRef<HTMLElement>(null)
+  const { width, height } = useElementSize(box)
+  const onSide = useMediaQuery(LANDSCAPE_PHONE)
+  const upright = useMediaQuery(PHONE_UPRIGHT)
+  const phonePage = pages && upright
+  const labels = labelRow(chordNames)
+  const gap = staffGapOf(layout, chordNames)
+  const seen = phonePage ? width - PHONE_PAGE_INSET : width
+  const across = Math.min(1, Math.max(LEAST_SCALE, seen / FULL_WIDTH)) * staffScale(layout)
+  const scale = phonePage
+    ? across
+    : pages
+      ? PRINT_SCALE * staffScale(layout)
+      : onSide
+        ? systemFit({
+            room: height - (fingers ? FINGERS : 0),
+            natural: scoreHeight(score, staves, gap),
+            labels,
+            most: across,
+          })
+        : across
+  const margin = pages ? PAGE.margin : 0
+  const inner = phonePage ? seen : pages ? PAGE.width - 2 * margin : width
+  const widths = measureWidths(score, scale, chordNames, staffNames)
+  const room = inner > 0 ? inner / scale - lineLead(score) : Infinity
+  const most = phonePage
+    ? Math.min(PHONE_PAGE_MOST, layout?.barsPerLine ?? PHONE_PAGE_MOST)
+    : layout?.barsPerLine
+  const lines = scoreLines(score, performance, { room, widths, most })
+
+  const playingBar = performance.beatGroups[current]?.bar
+  const onLine = (each: ScoreLine) =>
+    playingBar !== undefined &&
+    playingBar >= each.first &&
+    playingBar < each.first + each.score.measures.length
+  const line = (each: ScoreLine) => {
+    const here = onLine(each)
+    return (
+      <SheetLine
+        key={each.first}
+        line={each}
+        labels={labels}
+        height={scoreHeight(each.score, staves, gap) * scale}
+        scale={scale}
+        fingers={fingers}
+        names={names}
+        muted={muted}
+        staves={staves}
+        staffNames={each.first === 0 ? staffNames : undefined}
+        fill={inner > 0 ? inner : undefined}
+        gap={gap}
+        selected={selected}
+        performance={performance}
+        headings={headings}
+        positions={positions}
+        chordNames={chordNames}
+        tempos={tempos}
+        current={here ? current : ELSEWHERE}
+        clock={here ? clock : null}
+        loop={loop}
+        washed={washed}
+        playheadShown={playheadShown}
+        verdicts={verdicts}
+        onJump={onJump}
+        onPick={onPick}
+        onLoopChange={onLoopChange}
+        onChoose={onChoose}
+      />
+    )
+  }
+
+  if (phonePage)
+    return (
+      <section
+        ref={box}
+        aria-label={t('sheet.label')}
+        className="-mx-gutter h-full overflow-y-auto overscroll-contain focus-visible:-outline-offset-3"
+      >
+        <PhoneScorePage label={t('sheet.page', { n: 1, of: 1 })} foot={credits?.copyright}>
+          <div className="flex flex-col" style={{ gap: LINE_GAP }}>
+            <div>
+              <SheetTitle title={title} place="phone" />
+              {hasCredits(credits) ? <PageCredits credits={credits} phone /> : null}
+            </div>
+            {lines.map(line)}
+            {credits?.endText ? <SheetEndText text={credits.endText} /> : null}
+          </div>
+        </PhoneScorePage>
+      </section>
+    )
+
+  if (!pages)
+    return (
+      <section
+        ref={box}
+        aria-label={t('sheet.label')}
+        className="-mx-3 flex h-full scroll-pb-(--float-room) flex-col overflow-y-auto overscroll-contain px-3"
+        style={{ gap: LINE_GAP }}
+      >
+        {title || hasCredits(credits) ? (
+          <div className={LINES_HEAD}>
+            <SheetTitle title={title} place="lines" />
+            {hasCredits(credits) ? <SheetCredits credits={credits} /> : null}
+          </div>
+        ) : null}
+        {lines.map(line)}
+        {credits?.endText ? (
+          <div className={LINES_HEAD}>
+            <SheetEndText text={credits.endText} />
+          </div>
+        ) : null}
+        <div aria-hidden className="h-(--float-room) shrink-0" style={{ marginTop: -LINE_GAP }} />
+      </section>
+    )
+
+  return (
+    <PageCanvas column={PAGE.width}>
+      <section aria-label={t('sheet.label')} className="flex flex-col items-center gap-8 p-6">
+        <SheetPages
+          lines={lines}
+          height={(each) => labels + scoreHeight(each.score, staves, gap) * scale}
+          title={title}
+          credits={credits}
+          line={line}
+        />
+      </section>
+    </PageCanvas>
+  )
+}

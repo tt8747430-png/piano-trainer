@@ -1,0 +1,40 @@
+import { useSearch } from '@tanstack/react-router'
+import { useTranslation } from 'react-i18next'
+import { BackButton } from '@/shared/ui'
+import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
+import { useExerciseLibrary } from '../model/use-exercise-library'
+
+export function ExercisesPage() {
+  const { t } = useTranslation('practice')
+  const { book: shelf, ...view } = useSearch({ from: '/shell/practice/exercises' })
+  const { groups, items } = useExerciseLibrary(shelf)
+  const title = t(`exercises.shelves.${shelf}`)
+  const { editing, edit } = useArrangeMode()
+  const newDial = useLibraryNew('exercises', [])
+  return (
+    <div className="flex flex-col gap-4 pb-4">
+      <PracticeLibrary
+        header={{
+          large: true,
+          title,
+          back: <BackButton />,
+          edit,
+        }}
+        kind="exercises"
+        view={view}
+        items={items}
+        groups={groups}
+        groupWord="book"
+        levels
+        columns={{
+          name: t('library.table.exercise'),
+          second: t('library.table.focus'),
+          shares: [2, 3, 1],
+        }}
+        screen={title}
+        editing={editing}
+      />
+      {editing ? null : newDial}
+    </div>
+  )
+}

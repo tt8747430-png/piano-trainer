@@ -1,0 +1,61 @@
+import { keySignature } from '@/shared/lib/music'
+import type { StaffLabels } from './mei'
+import type { Score } from './types'
+
+const MEASURE_BASE = 60
+const PER_ONSET = 21
+const PER_ACCIDENTAL_COLUMN = 8
+const LEAST_MEASURE = 95
+const CHORD_CHAR = 10
+const CHORD_GAP = 8
+const CHORD_SLACK = 1.4
+const LINE_LEAD = 70
+const PER_KEY_ACCIDENTAL = 14
+
+export function measureWidths(
+  score: Score,
+  scale = 1,
+  chordNames = true,
+  labels: StaffLabels = {},
+): number[] {
+  return score.measures.map((measure, index) => {
+    const columns = new Map<number, boolean>()
+    for (const staff of score.staves) {
+      for (const voice of measure.staves[staff] ?? []) {
+        for (const event of voice.events) {
+          if (event.kind === 'rest' && event.hidden) continue
+          const accidental =
+            event.kind === 'notes' && event.notes.some((note) => note.accidental !== null)
+          columns.set(event.tick, (columns.get(event.tick) ?? false) || accidental)
+        }
+      }
+    }
+    const notes = [...columns.values()].reduce(
+      (sum, accidental) => sum + PER_ONSET + (accidental ? PER_ACCIDENTAL_COLUMN : 0),
+      MEASURE_BASE,
+    )
+    const names = !chordNames
+      ? 0
+      : measure.chords.reduce(
+          (sum, chord) => sum + chord.symbol.length * CHORD_CHAR + CHORD_GAP,
+          0,
+        ) * CHORD_SLACK
+    return Math.max(LEAST_MEASURE, notes, names / scale) + (index === 0 ? labelLead(labels) : 0)
+  })
+}
+
+export const lineLead = (score: Pick<Score, 'key'>): number =>
+  LINE_LEAD + Math.abs(keySignature(score.key)) * PER_KEY_ACCIDENTAL
+
+const LABEL_CHAR = 10.5
+const LABEL_GAP = { single: 10, piano: 22 } as const
+
+export const labelLead = (labels: StaffLabels): number =>
+  Math.max(
+    0,
+    ...Object.entries(labels).map(([staff, name]) =>
+      name === undefined
+        ? 0
+        : name.text.length * LABEL_CHAR + LABEL_GAP[staff === 'piano' ? 'piano' : 'single'],
+    ),
+  )

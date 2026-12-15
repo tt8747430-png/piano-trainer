@@ -1,0 +1,21 @@
+import type { ReactNode } from 'react'
+
+const GAP = 8
+
+export function SheetPill({
+  covered,
+  children,
+}: {
+  covered?: { readonly right?: number; readonly bottom?: number } | undefined
+  children: ReactNode
+}) {
+  return (
+    <div
+      data-slot="sheet-pill"
+      style={{ right: (covered?.right ?? 0) + GAP, bottom: (covered?.bottom ?? 0) + GAP }}
+      className="absolute z-10 flex items-center rounded-pill bg-card/95 text-card-foreground shadow-md ring-1 ring-hairline print:hidden"
+    >
+      {children}
+    </div>
+  )
+}

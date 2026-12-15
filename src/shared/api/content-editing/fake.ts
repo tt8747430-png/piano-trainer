@@ -1,0 +1,134 @@
+import { contentHash } from '@/shared/lib'
+import { isContentKind, type ContentKind } from '../content'
+import { netResult, statusError } from '../network'
+import type { ContentDraft, ContentEditingPort, KeptVersion } from './types'
+
+interface Item {
+  readonly kind: ContentKind
+  readonly id: string
+  readonly body: unknown
+  readonly meta: Readonly<Record<string, unknown>>
+}
+
+const versionOf = (body: unknown) => contentHash(JSON.stringify(body))
+
+export function createFakeContentEditing({
+  items = [],
+  editor = () => true,
+  online = () => true,
+}: {
+  items?: readonly Item[]
+  editor?: () => boolean
+  online?: () => boolean
+} = {}): ContentEditingPort & { body(kind: ContentKind, id: string): unknown } {
+  const name = (kind: ContentKind, id: string) => `${kind} ${id}`
+  const published = new Map(items.map((item) => [name(item.kind, item.id), item]))
+  const drafts = new Map<string, ContentDraft>()
+  const unpublished = new Set<string>()
+  const kept = new Map<string, (KeptVersion & Item)[]>()
+  let clock = 0
+  const now = () => new Date(Date.UTC(2026, 9, 29, 12, clock++)).toISOString()
+  const keep = (item: Item) => {
+    const list = kept.get(name(item.kind, item.id)) ?? []
+    const version = versionOf(item.body)
+    if (!list.some((each) => each.version === version))
+      list.unshift({ ...item, version, publishedAt: now() })
+    kept.set(name(item.kind, item.id), list)
+    published.set(name(item.kind, item.id), item)
+  }
+  for (const item of items) keep(item)
+  const read = <T>(run: () => Promise<T>, none: T) =>
+    netResult(async () => (editor() ? run() : none), { online })
+  const ask = <T>(run: () => Promise<T>) =>
+    netResult(
+      async () => {
+        if (!editor()) throw statusError('editors only', 403)
+        return run()
+      },
+      { online },
+    )
+  return {
+    body: (kind, id) => published.get(name(kind, id))?.body,
+    published: (kind, id) =>
+      ask(async () => {
+        const item = published.get(name(kind, id))
+        if (!item) throw statusError('no such item', 403)
+        return item.body
+      }),
+    create: (kind, id, { body, meta }) =>
+      ask(async () => {
+        if (published.has(name(kind, id)) || unpublished.has(name(kind, id)))
+          throw statusError('already there', 403)
+        unpublished.add(name(kind, id))
+        drafts.set(name(kind, id), { body, meta, updatedAt: now() })
+      }),
+    drafts: () =>
+      read(
+        async () =>
+          [...drafts]
+            .flatMap(([key, draft]) => {
+              const [kind = '', id] = key.split(' ')
+              if (!isContentKind(kind) || id === undefined) return []
+              return [
+                {
+                  kind,
+                  id,
+                  title: draft.meta.title,
+                  updatedAt: draft.updatedAt,
+                  published: !unpublished.has(key),
+                },
+              ]
+            })
+            .sort((a, b) => b.updatedAt.localeCompare(a.updatedAt)),
+        [],
+      ),
+    draft: (kind, id) => read(async () => drafts.get(name(kind, id)) ?? null, null),
+    saveDraft: (kind, id, { body, meta }) =>
+      ask(async () => {
+        if (!published.has(name(kind, id))) unpublished.add(name(kind, id))
+        drafts.set(name(kind, id), { body, meta, updatedAt: now() })
+      }),
+    discardDraft: (kind, id) =>
+      ask(async () => {
+        drafts.delete(name(kind, id))
+      }),
+    publish: (kind, id) =>
+      ask(async () => {
+        const draft = drafts.get(name(kind, id))
+        if (!draft) throw statusError('nothing to publish', 403)
+        keep({ kind, id, body: draft.body, meta: draft.meta })
+        unpublished.delete(name(kind, id))
+        drafts.delete(name(kind, id))
+        return versionOf(draft.body)
+      }),
+    versions: (kind, id) =>
+      read(
+        async () =>
+          (kept.get(name(kind, id)) ?? []).map(({ version, publishedAt }) => ({
+            version,
+            publishedAt,
+          })),
+        [],
+      ),
+    restore: (kind, id, version) =>
+      ask(async () => {
+        const found = kept.get(name(kind, id))?.find((each) => each.version === version)
+        if (!found) throw statusError('nothing to publish', 403)
+        published.set(name(kind, id), found)
+      }),
+    unpublish: (kind, id) =>
+      ask(async () => {
+        const item = published.get(name(kind, id))
+        if (!item) throw statusError('no such item', 403)
+        if (!drafts.has(name(kind, id)))
+          drafts.set(name(kind, id), { body: item.body, meta: item.meta, updatedAt: now() })
+        published.delete(name(kind, id))
+        unpublished.add(name(kind, id))
+      }),
+    remove: (kind, id) =>
+      ask(async () => {
+        for (const store of [published, drafts, kept]) store.delete(name(kind, id))
+        unpublished.delete(name(kind, id))
+      }),
+  }
+}

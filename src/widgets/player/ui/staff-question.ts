@@ -1,0 +1,26 @@
+import type { Question } from '@/features/trainer'
+
+export type StaffQuestion = Extract<
+  Question,
+  {
+    mode:
+      | 'read-note'
+      | 'key-signature'
+      | 'name-chord'
+      | 'chord-card'
+      | 'name-interval'
+      | 'interval-card'
+      | 'name-cadence'
+      | 'cadence-card'
+  }
+>
+
+export const showsStaff = (question: Question): question is StaffQuestion =>
+  question.mode === 'read-note' ||
+  (question.mode === 'key-signature' && question.ask === 'name') ||
+  question.mode === 'name-chord' ||
+  question.mode === 'chord-card' ||
+  question.mode === 'name-interval' ||
+  question.mode === 'interval-card' ||
+  question.mode === 'name-cadence' ||
+  question.mode === 'cadence-card'

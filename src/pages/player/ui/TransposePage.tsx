@@ -1,0 +1,64 @@
+import { useMemo, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { asChartPiece, isDegreePiece, pieceKey, type Piece } from '@/entities/piece'
+import { firstLine, readDraft, transpose } from '@/features/edit-score'
+import { transposedKey, transposition, type SpelledNote } from '@/shared/lib/music'
+import { Button } from '@/shared/ui/primitives/button'
+import { PreviewLine, TransposeFields } from '@/widgets/player'
+
+interface TransposeChange {
+  transpose?: number
+  tkey?: false | undefined
+  tchords?: false | undefined
+}
+
+export function TransposePage({
+  piece,
+  tonic,
+  signature,
+  chordSymbols,
+  onChange,
+}: {
+  piece: Piece
+  tonic: SpelledNote
+  signature: boolean
+  chordSymbols: boolean
+  onChange: (change: TransposeChange) => void
+}) {
+  const { t } = useTranslation(['player', 'editor'])
+  const own = pieceKey(piece)
+  const played = transposition(own.tonic, tonic)
+  const [by, setBy] = useState(played)
+  const [applies, setApplies] = useState({ key: signature, chords: chordSymbols })
+  const written = useMemo(
+    () => readDraft(isDegreePiece(piece) ? asChartPiece(piece) : piece),
+    [piece],
+  )
+  const preview = useMemo(() => firstLine(transpose(written, by, applies)), [written, by, applies])
+  const changed = by !== played || applies.key !== signature || applies.chords !== chordSymbols
+  const apply = () => {
+    onChange({
+      transpose: by,
+      tkey: applies.key ? undefined : false,
+      tchords: applies.chords ? undefined : false,
+    })
+  }
+  return (
+    <div className="flex flex-col gap-4">
+      <TransposeFields
+        landing={transposedKey(own, by)}
+        by={by}
+        home={t(`transpose.own.${piece.kind}`)}
+        onBy={setBy}
+        signature={applies.key}
+        chordSymbols={applies.chords}
+        onSignature={(on) => setApplies({ ...applies, key: on })}
+        onChordSymbols={(on) => setApplies({ ...applies, chords: on })}
+      />
+      {preview ? <PreviewLine draft={preview} /> : null}
+      <Button disabled={!changed} onClick={apply}>
+        {t('editor:transpose.apply')}
+      </Button>
+    </div>
+  )
+}

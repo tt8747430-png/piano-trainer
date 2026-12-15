@@ -1,0 +1,19 @@
+import type { useRender } from '@base-ui/react/use-render'
+import type { LucideIcon } from 'lucide-react'
+import { ButtonLink } from './ButtonLink'
+
+export function RoundLink({
+  label,
+  icon: Icon,
+  render,
+}: {
+  label: string
+  icon: LucideIcon
+  render: useRender.RenderProp
+}) {
+  return (
+    <ButtonLink variant="bar" size="icon" aria-label={label} title={label} render={render}>
+      <Icon aria-hidden />
+    </ButtonLink>
+  )
+}

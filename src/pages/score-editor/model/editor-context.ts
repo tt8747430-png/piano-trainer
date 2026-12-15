@@ -1,0 +1,84 @@
+import { createContext, use } from 'react'
+import { useStore } from 'zustand'
+import type { EditorAction, EditorState, EditorStore } from '@/features/edit-score'
+import type { PlayHandle } from '@/shared/api/audio'
+import type { SheetView } from '@/shared/lib'
+import type { OwnLayout } from '@/widgets/player-setup'
+import type { Midi, Tick } from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
+import type { Scheduled } from '@/shared/lib/schedule'
+import type { SheetField } from '@/widgets/score-view'
+import type { EditorTakes } from './use-editor-takes'
+import type { EditorTarget } from './editor-target'
+import type { Tool } from './shortcuts'
+
+export type CreditsFrom = 'menu' | 'score'
+
+export interface Heard {
+  readonly handle: PlayHandle
+  readonly pass: Scheduled
+  readonly written?: (tick: Tick) => Tick
+}
+
+export interface ScoreEditorValue {
+  readonly store: EditorStore
+  readonly takes: EditorTakes
+  readonly heard: Heard | null
+  readonly transport: {
+    readonly speed: number
+    readonly setSpeed: (speed: number) => void
+    readonly click: boolean
+    readonly setClick: (on: boolean) => void
+    readonly looping: boolean
+    readonly toggleLoop: () => void
+  }
+  readonly actions: {
+    readonly dispatch: (action: EditorAction) => void
+    readonly play: (key: Midi) => void
+    readonly togglePlay: () => void
+    readonly replay: () => void
+    readonly goToStart: () => void
+    readonly close: () => void
+    readonly dismissUnsaved: () => void
+    readonly goToBar: (printed: number) => void
+    readonly runTool: (tool: Tool) => void
+    readonly keysType: () => () => void
+  }
+  readonly view: {
+    readonly chordNames: boolean
+    readonly lyrics: boolean
+    readonly fingers: boolean
+    readonly menu: boolean
+    readonly setMenu: (open: boolean) => void
+    readonly credits: CreditsFrom | null
+    readonly setCredits: (from: CreditsFrom | null) => void
+    readonly layout: SheetView
+    readonly own: OwnLayout | null
+    readonly hidden: readonly StaffId[]
+    readonly field: SheetField | null
+    readonly goingTo: boolean
+    readonly setGoingTo: (open: boolean) => void
+    readonly lasso: boolean
+    readonly setLasso: (on: boolean) => void
+    readonly openField: (field: SheetField | null) => void
+  }
+  readonly meta: {
+    readonly id: EditorTarget['id']
+    readonly title: string
+    readonly playing: boolean
+    readonly kind: EditorTarget['kind']
+    readonly unsaved: boolean
+  }
+}
+
+export const ScoreEditorContext = createContext<ScoreEditorValue | null>(null)
+
+export function useScoreEditorContext(): ScoreEditorValue {
+  const value = use(ScoreEditorContext)
+  if (!value) throw new Error('An editor part was rendered outside the score editor')
+  return value
+}
+
+export function useEditorState<Selected>(selector: (state: EditorState) => Selected): Selected {
+  return useStore(useScoreEditorContext().store, selector)
+}

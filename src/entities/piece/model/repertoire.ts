@@ -1,0 +1,77 @@
+import { pitchClassOf } from '@/shared/lib/music'
+import { barTicksOf } from './chart'
+import { entryById, selectVersion, versionableEntry } from './selectors'
+import { pieceKey, isPiece, type ChartPiece, type Entry, type Listing, type Piece } from './types'
+import { withMusic, type PieceMusic } from './music'
+import { isOwnSongId, type OwnSong } from './own'
+import type { PiecesState } from './store'
+
+export interface Repertoire {
+  entry(id: string): Entry | undefined
+  piece(id: string): Piece | undefined
+  original(id: string): Entry | undefined
+  readonly ownSongs: readonly ChartPiece[]
+}
+
+function sameTimeline(original: ChartPiece, version: ChartPiece): boolean {
+  const [a, b] = [pieceKey(original), pieceKey(version)]
+  if (pitchClassOf(a.tonic) !== pitchClassOf(b.tonic) || a.minor !== b.minor) return false
+  if (original.meter !== version.meter) return false
+  const [before, after] = [barTicksOf(original), barTicksOf(version)]
+  return before.length === after.length && before.every((ticks, i) => ticks === after[i])
+}
+
+export function versionOf(original: ChartPiece | Listing, music: PieceMusic): ChartPiece {
+  if (original.kind === 'listing') return withMusic({ ...original, ...music, kind: 'song' }, music)
+  const { recording, ...piece } = withMusic(original, music)
+  return recording && sameTimeline(original, { ...piece, recording })
+    ? { ...piece, recording }
+    : piece
+}
+
+const ownPieces = new WeakMap<OwnSong, ChartPiece>()
+const versions = new WeakMap<PieceMusic, ChartPiece>()
+
+function ownPiece(song: OwnSong): ChartPiece {
+  const known = ownPieces.get(song)
+  if (known) return known
+  const { author, ...rest } = song
+  const piece: ChartPiece = {
+    ...rest,
+    kind: 'song',
+    ...(author ? { credits: [{ role: 'published-by', names: author }] } : {}),
+  }
+  ownPieces.set(song, piece)
+  return piece
+}
+
+function playedVersion(original: ChartPiece | Listing, music: PieceMusic): ChartPiece {
+  const known = versions.get(music)
+  if (known) return known
+  const version = versionOf(original, music)
+  versions.set(music, version)
+  return version
+}
+
+export function repertoire({
+  versions: learners,
+  songs,
+}: Pick<PiecesState, 'versions' | 'songs'>): Repertoire {
+  const own = new Map(songs.map((song) => [song.id, ownPiece(song)]))
+  const entry = (id: string): Entry | undefined => {
+    const mine = isOwnSongId(id) ? own.get(id) : undefined
+    if (mine) return mine
+    const original = versionableEntry(id)
+    const music = selectVersion({ versions: learners }, id)
+    return original && music ? playedVersion(original, music) : entryById(id)
+  }
+  return {
+    entry,
+    piece: (id) => {
+      const found = entry(id)
+      return found && isPiece(found) ? found : undefined
+    },
+    original: entryById,
+    ownSongs: [...own.values()],
+  }
+}

@@ -1,0 +1,215 @@
+import type { LucideIcon } from 'lucide-react'
+import type { ReactElement, ReactNode } from 'react'
+import { stageRank, type Stage } from '@/entities/step'
+import { matchesQuery } from '@/shared/lib'
+import type { Numeral } from '@/shared/lib/music'
+import type { Paint, RowAction } from '@/shared/ui'
+import type { GroupWord } from './library-words'
+
+export const PRACTICE_SORTS = ['group', 'name', 'level'] as const
+export type PracticeSort = (typeof PRACTICE_SORTS)[number]
+
+export const ALL = 'all'
+export const FAVOURITES = 'favourites'
+export const RECENT = 'recent'
+const RECENT_LEADING = 3
+export const MINE = 'mine'
+export const HIDDEN = 'hidden'
+
+export interface PracticeLibraryView {
+  readonly q: string
+  readonly sort: PracticeSort
+  readonly place: string
+  readonly stage: Stage | 'any'
+  readonly mode: KeyMode | 'any'
+}
+
+export const KEY_MODES = ['major', 'minor'] as const
+export type KeyMode = (typeof KEY_MODES)[number]
+
+export interface LibraryGroup {
+  readonly id: string
+  readonly name: string
+}
+
+export interface LibrarySection {
+  readonly id: string
+  readonly name: string
+}
+
+export type LibraryPicture =
+  | { readonly icon: LucideIcon; readonly paint: Paint }
+  | { readonly text: string; readonly paint: Paint }
+  | { readonly chords: readonly Numeral[]; readonly minor: boolean }
+  | { readonly drawn: ReactNode }
+
+export interface LibraryItem {
+  readonly id: string
+  readonly name: string
+  readonly detail: string
+  readonly group: string
+  readonly section?: LibrarySection
+  readonly stage?: Stage
+  readonly modes?: readonly KeyMode[]
+  readonly extra?: string
+  readonly third?: string
+  readonly words?: readonly string[]
+  readonly picture: LibraryPicture
+  readonly link: ReactElement
+  readonly favourite: boolean
+  readonly actions: readonly RowAction[]
+  readonly trailing?: ReactNode
+  readonly hide?: { readonly hidden: boolean; toggle(): void }
+}
+
+export interface ShownSection extends LibrarySection {
+  readonly items: readonly LibraryItem[]
+}
+
+export interface LibraryShown {
+  readonly place: string
+  readonly items: readonly LibraryItem[]
+  readonly sections: readonly ShownSection[]
+  readonly counts: Readonly<Record<string, number>>
+  readonly filtering: boolean
+  readonly scope: number
+  readonly stages: readonly Stage[]
+  readonly stageCounts: Readonly<Partial<Record<Stage, number>>>
+  readonly modeCounts: Readonly<Record<KeyMode, number>>
+}
+
+export const placesOf = (groups: readonly LibraryGroup[], mine: boolean): string[] => [
+  ...groups.map((group) => group.id),
+  ...(mine ? [MINE] : []),
+  HIDDEN,
+]
+
+export function libraryShown(
+  items: readonly LibraryItem[],
+  view: PracticeLibraryView,
+  {
+    groups,
+    mine,
+    compare,
+    names,
+    recent = [],
+  }: {
+    groups: readonly LibraryGroup[]
+    mine: boolean
+    compare: (a: string, b: string) => number
+    names: Readonly<Record<typeof RECENT | typeof FAVOURITES | typeof MINE | typeof HIDDEN, string>>
+    recent?: readonly string[]
+  },
+): LibraryShown {
+  const places = placesOf(groups, mine)
+  const place =
+    view.place === FAVOURITES || view.place === RECENT || places.includes(view.place)
+      ? view.place
+      : ALL
+  const used = (item: LibraryItem) => item.group !== HIDDEN && recent.includes(item.id)
+  const inPlace = (item: LibraryItem) =>
+    place === ALL
+      ? item.group !== HIDDEN
+      : place === FAVOURITES
+        ? item.favourite
+        : place === RECENT
+          ? used(item)
+          : item.group === place
+  const scoped = items.filter(inPlace)
+  const keeps = (item: LibraryItem) =>
+    (view.stage === 'any' || item.stage === view.stage) &&
+    (view.mode === 'any' || (item.modes ?? []).includes(view.mode)) &&
+    matchesQuery([item.name, item.detail, item.extra ?? '', ...(item.words ?? [])], view.q)
+  const order = new Map(places.map((id, at) => [id, at]))
+  const groupAt = (item: LibraryItem) => order.get(item.group) ?? places.length
+  const sorted = (list: readonly LibraryItem[]): LibraryItem[] => {
+    if (view.sort === 'name') return list.toSorted((a, b) => compare(a.name, b.name))
+    if (view.sort === 'level')
+      return list.toSorted(
+        (a, b) =>
+          (a.stage ? stageRank(a.stage) : 5) - (b.stage ? stageRank(b.stage) : 5) ||
+          compare(a.name, b.name),
+      )
+    return list.toSorted((a, b) => groupAt(a) - groupAt(b))
+  }
+  const byRecent = (list: readonly LibraryItem[]) =>
+    list.toSorted((a, b) => recent.indexOf(a.id) - recent.indexOf(b.id))
+  const kept = scoped.filter(keeps)
+  const shown = place === RECENT && view.sort === 'group' ? byRecent(kept) : sorted(kept)
+  const filtering = view.q.trim() !== '' || view.stage !== 'any' || view.mode !== 'any'
+  const counts: Record<string, number> = {
+    [ALL]: items.filter((item) => item.group !== HIDDEN).length,
+    [FAVOURITES]: items.filter((item) => item.favourite).length,
+    [RECENT]: items.filter(used).length,
+  }
+  for (const item of items) counts[item.group] = (counts[item.group] ?? 0) + 1
+  const sectionOf = (item: LibraryItem): LibrarySection =>
+    item.section ?? {
+      id: item.group,
+      name:
+        item.group === MINE || item.group === HIDDEN
+          ? names[item.group]
+          : (groups.find((group) => group.id === item.group)?.name ?? item.group),
+    }
+  const runs = new Map<string, { section: LibrarySection; at: number; items: LibraryItem[] }>()
+  items.forEach((item, at) => {
+    const section = sectionOf(item)
+    if (!runs.has(section.id)) runs.set(section.id, { section, at, items: [] })
+  })
+  for (const item of shown) runs.get(sectionOf(item).id)?.items.push(item)
+  const byBook = [...runs.values()]
+    .filter((run) => run.items.length > 0)
+    .toSorted(
+      (a, b) =>
+        (order.get(a.items[0]?.group ?? '') ?? places.length) -
+          (order.get(b.items[0]?.group ?? '') ?? places.length) || a.at - b.at,
+    )
+    .map(({ section, items: rows }) => ({ ...section, items: rows }))
+  const favourites = shown.filter((item) => item.favourite)
+  const lately = byRecent(shown.filter(used)).slice(0, RECENT_LEADING)
+  const leading: ShownSection[] =
+    place === ALL && !filtering
+      ? [
+          ...(lately.length > 0 ? [{ id: RECENT, name: names[RECENT], items: lately }] : []),
+          ...(favourites.length > 0
+            ? [{ id: FAVOURITES, name: names[FAVOURITES], items: favourites }]
+            : []),
+        ]
+      : []
+  const sections: ShownSection[] =
+    place === FAVOURITES || place === RECENT
+      ? shown.length > 0
+        ? [{ id: place, name: names[place], items: shown }]
+        : []
+      : [...leading, ...byBook]
+  const stages = [...new Set(scoped.flatMap((item) => (item.stage ? [item.stage] : [])))].toSorted(
+    (a, b) => stageRank(a) - stageRank(b),
+  )
+  const stageCounts = Object.fromEntries(
+    stages.map((stage) => [stage, scoped.filter((item) => item.stage === stage).length]),
+  )
+  const modeCounts = {
+    major: scoped.filter((item) => item.modes?.includes('major')).length,
+    minor: scoped.filter((item) => item.modes?.includes('minor')).length,
+  }
+  return {
+    place,
+    items: shown,
+    sections,
+    counts,
+    filtering,
+    scope: scoped.length,
+    stages,
+    stageCounts,
+    modeCounts,
+  }
+}
+
+export const libraryFiltersOn = (
+  view: PracticeLibraryView,
+  groups: readonly LibraryGroup[],
+  groupWord: GroupWord,
+): number =>
+  Number(view.stage !== 'any') +
+  Number(view.mode !== 'any') +
+  Number(groupWord === 'style' && groups.some((group) => group.id === view.place))

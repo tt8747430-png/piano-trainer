@@ -1,0 +1,60 @@
+import { FileUp, ListPlus, Music, Mic } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import type { FolderId } from '@/entities/library'
+import { NewDial, NewMenu as KitNewMenu, type MenuAction } from '@/shared/ui'
+import type { LibraryPage } from '../model/use-library-page'
+
+interface Where {
+  page: LibraryPage
+  folder: FolderId | null
+  onImport: () => void
+}
+
+function useNewActions({ page, folder, onImport }: Where): readonly MenuAction[] {
+  const { t } = useTranslation('songs')
+  return [
+    ...(page.may('addSong')
+      ? [
+          {
+            key: 'song',
+            label: t('newSong'),
+            icon: Music,
+            onSelect: () => page.open({ kind: 'new-song' }),
+          },
+          {
+            key: 'record',
+            label: t('recordSong'),
+            icon: Mic,
+            onSelect: () => page.open({ kind: 'new-song', record: true }),
+          },
+        ]
+      : []),
+    ...(page.may('importSong')
+      ? [{ key: 'import', label: t('import.action'), icon: FileUp, onSelect: onImport }]
+      : []),
+    ...(page.may('addFolder')
+      ? [
+          {
+            key: 'folder',
+            label: t('folder.new'),
+            icon: ListPlus,
+            onSelect: () => page.open({ kind: 'folder', target: { kind: 'new', parent: folder } }),
+          },
+        ]
+      : []),
+  ]
+}
+
+export function NewActions(where: Where) {
+  const { t } = useTranslation('songs')
+  const actions = useNewActions(where)
+  if (actions.length === 0) return null
+  return <NewDial label={t('new')} actions={actions} />
+}
+
+export function NewMenu(where: Where) {
+  const { t } = useTranslation('songs')
+  const actions = useNewActions(where)
+  if (actions.length === 0) return null
+  return <KitNewMenu label={t('new')} actions={actions} />
+}

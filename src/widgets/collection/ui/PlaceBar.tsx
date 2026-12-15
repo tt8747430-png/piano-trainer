@@ -1,0 +1,41 @@
+import type { ReactNode } from 'react'
+import { cn } from '@/shared/lib'
+import { ExitFocus } from '@/shared/ui'
+
+export const PLACE_COLUMN = 'px-[calc(3.5rem-var(--gutter))]'
+
+export function PlaceBar({
+  title,
+  count,
+  acts,
+  search,
+  className,
+}: {
+  title: string
+  count?: string | undefined
+  acts?: ReactNode
+  search?: ReactNode
+  className?: string
+}) {
+  return (
+    <header
+      data-slot="screen-bar"
+      className={cn('sticky top-0 z-30 -mt-safe shrink-0 bg-background pt-safe', className)}
+    >
+      <div className="flex h-14 items-center gap-3">
+        <ExitFocus className="me-0 ms-0" />
+        <h1 className="min-w-0 truncate font-sans text-place leading-tight font-bold tracking-title">
+          {title}
+        </h1>
+        {count ? (
+          <span className="shrink-0 text-lg whitespace-nowrap text-muted-foreground tabular-nums">
+            {count}
+          </span>
+        ) : null}
+        <span className="flex-1" />
+        {acts ? <div className="flex shrink-0 items-center gap-2">{acts}</div> : null}
+        {search ? <div className="w-80 shrink-0">{search}</div> : null}
+      </div>
+    </header>
+  )
+}

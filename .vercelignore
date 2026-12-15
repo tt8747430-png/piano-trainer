@@ -1,0 +1,24 @@
+# Left out of every deployment: the build reads only src, public, e2e, index.html, the root
+# configs and the package files. Each path is anchored to the root (a leading /), so a folder of
+# the same name inside src stays (src/shared/api/supabase). vercel.ts holds the same list
+# (NOT_DEPLOYED) and skips a build that changes nothing else; vercel.test.ts keeps the two the same.
+
+# Design work
+/design
+/.impeccable
+
+# Agents
+/.claude
+/.mcp.json
+/CLAUDE.md
+
+# Docs, scripts, the backend and the tools around the code
+/scripts
+/supabase
+/.github
+/README.md
+/components.json
+/eslint.config.js
+/.prettierrc.json
+/.prettierignore
+/.env.example

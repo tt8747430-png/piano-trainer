@@ -1,0 +1,20 @@
+import { selectIsLearned, useProgress, useProgressStoreApi } from '@/entities/progress'
+import { type StepId } from '@/entities/step'
+import { markLearned } from '../mark-learned'
+import { unmarkLearned } from '../unmark-learned'
+
+export function useLearned(step: StepId): {
+  readonly learned: boolean
+  toggle(): void
+  learn(): void
+} {
+  const store = useProgressStoreApi()
+  const learned = useProgress(selectIsLearned(step))
+  return {
+    learned,
+    toggle: () => (learned ? unmarkLearned(store, step) : markLearned(store, step, new Date())),
+    learn: () => {
+      if (!learned) markLearned(store, step, new Date())
+    },
+  }
+}

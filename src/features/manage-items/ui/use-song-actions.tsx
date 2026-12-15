@@ -1,0 +1,65 @@
+import { Archive, ArchiveRestore, FolderInput } from 'lucide-react'
+import { useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import { placeIn, useLibraryLayout, usePermissions } from '@/entities/library'
+import { entryTitles, type Entry } from '@/entities/piece'
+import { useLocale } from '@/shared/i18n'
+import type { MenuAction } from '@/shared/ui'
+import { MoveSheet } from './MoveSheet'
+import { useLibraryActs } from './use-library-acts'
+
+export function useSongActions(entry: Entry): {
+  readonly actions: readonly MenuAction[]
+  readonly sheet: ReactNode
+} {
+  const { t } = useTranslation('songs')
+  const locale = useLocale()
+  const layout = useLibraryLayout()
+  const acts = useLibraryActs()
+  const permits = usePermissions()
+  const [moving, setMoving] = useState(false)
+  const place = placeIn(layout, entry.id)
+  const archived = place === 'archived'
+  const folder =
+    place && place !== 'archived' && place.folder
+      ? layout.folders.find((each) => each.id === place.folder)
+      : undefined
+  const movable = permits('moveOut', { builtIn: folder?.builtIn ?? false })
+  const actions: MenuAction[] = archived
+    ? [
+        {
+          key: 'restore',
+          label: t('library.restore'),
+          icon: ArchiveRestore,
+          onSelect: () => acts.restore([entry.id]),
+        },
+      ]
+    : [
+        ...(movable
+          ? [
+              {
+                key: 'move',
+                label: t('library.moveTo'),
+                icon: FolderInput,
+                onSelect: () => setMoving(true),
+              },
+            ]
+          : []),
+        {
+          key: 'archive',
+          label: t('library.archive'),
+          icon: Archive,
+          onSelect: () => acts.archive([entry.id]),
+        },
+      ]
+  return {
+    actions,
+    sheet: (
+      <MoveSheet
+        moving={moving ? { songs: [entry.id], folders: [] } : null}
+        what={entryTitles(entry, locale).primary}
+        onOpenChange={setMoving}
+      />
+    ),
+  }
+}

@@ -1,0 +1,535 @@
+import {
+  numeralOf,
+  nashvilleOf,
+  numeralText,
+  type Articulation,
+  type Dynamic,
+  type Expression,
+  type Hairpin,
+  type NoteMarks,
+  type OctaveLine,
+  type Ornament,
+  type Pedal,
+  type PedalEvent,
+  pedalLine,
+  rivalsOf,
+  type SwingMark,
+  type TremoloStrokes,
+  type Arpeggio,
+  type TempoWord,
+  type Tick,
+  type DynamicQualifier,
+  type TempoQualifier,
+  type TempoEquation,
+  isRelativeTempo,
+  type PedalLevel,
+  TICKS_PER_BEAT,
+} from '@/shared/lib/music'
+import { pedalSpanAt } from '@/shared/lib/schedule'
+import type { Draft, DraftNote, NoteLayer } from './draft'
+import type { WritableMarks } from './note-marks'
+import { isAt, notesOf, withNotes, type Where } from './notes'
+import { chordAt, keyAt } from './timeline'
+
+export type MarkChoice =
+  | { readonly kind: 'articulation'; readonly articulation: Articulation }
+  | { readonly kind: 'ornament'; readonly ornament: Ornament }
+  | { readonly kind: 'arpeggio'; readonly arpeggio: Arpeggio }
+  | { readonly kind: 'slurStart' }
+  | { readonly kind: 'slurEnd' }
+  | { readonly kind: 'octave'; readonly octave: OctaveLine }
+  | {
+      readonly kind: 'dynamic'
+      readonly dynamic: Dynamic
+      readonly qualifier?: DynamicQualifier
+      readonly words?: string
+    }
+  | { readonly kind: 'hairpin'; readonly hairpin: Hairpin }
+  | { readonly kind: 'expression'; readonly expression: Expression }
+  | { readonly kind: 'tempoQualifier'; readonly qualifier: TempoQualifier }
+  | { readonly kind: 'tempoEquation'; readonly equation: TempoEquation }
+  | { readonly kind: 'pedal'; readonly pedal: Pedal; readonly level?: PedalLevel | 'full' }
+  | { readonly kind: 'swing'; readonly swing: SwingMark }
+  | { readonly kind: 'twoNoteTremolo'; readonly strokes: TremoloStrokes }
+
+export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean {
+  switch (mark.kind) {
+    case 'articulation':
+      return marks?.articulations?.includes(mark.articulation) ?? false
+    case 'ornament':
+      return marks?.ornament === mark.ornament
+    case 'octave':
+      return marks?.octave === mark.octave
+    case 'dynamic':
+      return (
+        marks?.dynamic === mark.dynamic &&
+        marks.dynamicQualifier === mark.qualifier &&
+        marks.dynamicWords === mark.words
+      )
+    case 'hairpin':
+      return marks?.hairpin === mark.hairpin
+    case 'expression':
+      return marks?.expression === mark.expression
+    case 'tempoQualifier':
+      return marks?.tempoQualifier === mark.qualifier
+    case 'tempoEquation':
+      return (
+        marks?.tempoEquation?.from === mark.equation.from &&
+        marks.tempoEquation.to === mark.equation.to
+      )
+    case 'pedal':
+      return false
+    case 'swing':
+      return marks?.swing === mark.swing
+    case 'twoNoteTremolo':
+      return marks?.twoNoteTremolo === mark.strokes
+    case 'arpeggio':
+      return marks?.arpeggio === mark.arpeggio
+    default:
+      return marks?.[mark.kind] === true
+  }
+}
+
+export function withMark(
+  marks: NoteMarks | undefined,
+  mark: MarkChoice,
+  on: boolean,
+): NoteMarks | undefined {
+  const next: WritableMarks = { ...marks }
+  switch (mark.kind) {
+    case 'articulation': {
+      const rivals = on ? rivalsOf(mark.articulation) : [mark.articulation]
+      const kept = (marks?.articulations ?? []).filter((a) => !rivals.includes(a))
+      const articulations = on ? [...kept, mark.articulation] : kept
+      if (articulations.length > 0) next.articulations = articulations
+      else {
+        delete next.articulations
+        delete next.articSide
+      }
+      break
+    }
+    case 'ornament':
+      if (on) next.ornament = mark.ornament
+      else if (next.ornament === mark.ornament) delete next.ornament
+      break
+    case 'octave':
+      if (on) next.octave = mark.octave
+      else if (next.octave === mark.octave) delete next.octave
+      break
+    case 'dynamic':
+      if (on) {
+        next.dynamic = mark.dynamic
+        if (mark.qualifier) next.dynamicQualifier = mark.qualifier
+        else delete next.dynamicQualifier
+        if (mark.words) next.dynamicWords = mark.words
+        else delete next.dynamicWords
+      } else if (next.dynamic === mark.dynamic) {
+        delete next.dynamic
+        delete next.dynamicQualifier
+        delete next.dynamicWords
+      }
+      break
+    case 'hairpin':
+      if (on) next.hairpin = mark.hairpin
+      else if (next.hairpin === mark.hairpin) delete next.hairpin
+      break
+    case 'expression':
+      if (on) next.expression = mark.expression
+      else if (next.expression === mark.expression) delete next.expression
+      if (!isRelativeTempo(next.expression)) delete next.tempoQualifier
+      break
+    case 'tempoEquation':
+      if (on) next.tempoEquation = mark.equation
+      else if (hasMark(next, mark)) delete next.tempoEquation
+      break
+    case 'tempoQualifier':
+      if (on && isRelativeTempo(next.expression)) next.tempoQualifier = mark.qualifier
+      else if (next.tempoQualifier === mark.qualifier) delete next.tempoQualifier
+      break
+    case 'pedal':
+      break
+    case 'swing':
+      if (on) next.swing = mark.swing
+      else if (next.swing === mark.swing) delete next.swing
+      break
+    case 'twoNoteTremolo':
+      if (on) next.twoNoteTremolo = mark.strokes
+      else if (next.twoNoteTremolo === mark.strokes) delete next.twoNoteTremolo
+      break
+    case 'arpeggio':
+      if (on) next.arpeggio = mark.arpeggio
+      else if (next.arpeggio === mark.arpeggio) delete next.arpeggio
+      break
+    default:
+      if (on) next[mark.kind] = true
+      else delete next[mark.kind]
+  }
+  return Object.keys(next).length > 0 ? next : undefined
+}
+
+const marked = (n: DraftNote, mark: MarkChoice, on: boolean): DraftNote => {
+  const { marks: _old, ...note } = n
+  const marks = withMark(n.marks, mark, on)
+  return marks ? { ...note, marks } : note
+}
+
+function endOf(mark: MarkChoice): MarkChoice | null {
+  if (mark.kind === 'slurStart' || mark.kind === 'slurEnd') return { kind: 'slurEnd' }
+  if (mark.kind === 'hairpin' && mark.hairpin !== 'end') return { kind: 'hairpin', hairpin: 'end' }
+  if (mark.kind === 'pedal' && mark.pedal === 'down') return { kind: 'pedal', pedal: 'up' }
+  return null
+}
+
+function markTargets(notes: readonly DraftNote[], span: Where, mark: MarkChoice) {
+  const inSpan = notes.filter(isAt(span))
+  const first = Math.min(...inSpan.map((n) => n.startTick))
+  const last = Math.max(...inSpan.map((n) => n.startTick))
+  const spans = typeof span !== 'number' && 'from' in span
+  const end = spans ? endOf(mark) : null
+  const start: MarkChoice = end && mark.kind === 'slurEnd' ? { kind: 'slurStart' } : mark
+  const startsOnFirst =
+    end !== null ||
+    (spans &&
+      (mark.kind === 'dynamic' ||
+        mark.kind === 'expression' ||
+        mark.kind === 'swing' ||
+        mark.kind === 'tempoEquation'))
+  const targets = startsOnFirst ? inSpan.filter((n) => n.startTick === first) : inSpan
+  return { inSpan, first, last, end, start, targets }
+}
+
+export function markTurnsOn(
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  mark: MarkChoice,
+): boolean | null {
+  if (mark.kind === 'pedal') return null
+  const { inSpan, targets, start } = markTargets(notesOf(draft, layer), span, mark)
+  return inSpan.length === 0 ? null : !targets.every((n) => hasMark(n.marks, start))
+}
+
+export function markNotes(
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  mark: MarkChoice,
+  turnsOn?: boolean,
+): Draft {
+  const notes = notesOf(draft, layer)
+  const { inSpan, first, last, end, start, targets } = markTargets(notes, span, mark)
+  if (inSpan.length === 0) return draft
+  if (mark.kind === 'pedal')
+    return mark.level === undefined
+      ? pedalOn(draft, inSpan, span, mark.pedal)
+      : pedalLevelOn(draft, inSpan, span, mark.level)
+  const on = turnsOn ?? !targets.every((n) => hasMark(n.marks, start))
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => {
+      if (!inSpan.includes(n)) return n
+      let changed = targets.includes(n) ? marked(n, start, on) : n
+      if (end && n.startTick === last && last !== first) changed = marked(changed, end, on)
+      return changed
+    }),
+  )
+}
+
+export function clearArticulations(draft: Draft, layer: NoteLayer, span: Where): Draft {
+  const notes = notesOf(draft, layer)
+  if (!notes.some((n) => isAt(span)(n) && n.marks?.articulations)) return draft
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => {
+      if (!isAt(span)(n) || !n.marks?.articulations) return n
+      const { articulations: _gone, articSide: _side, ...kept } = n.marks
+      const { marks: _old, ...note } = n
+      return Object.keys(kept).length > 0 ? { ...note, marks: kept } : note
+    }),
+  )
+}
+
+export function hasPedal(
+  draft: Pick<Draft, 'pedal'>,
+  notes: readonly Pick<DraftNote, 'startTick'>[],
+  pedal: Pedal,
+): boolean {
+  if (notes.length === 0) return false
+  const first = Math.min(...notes.map((n) => n.startTick))
+  return draft.pedal.some(({ tick, kind }) => tick === first && kind === pedal)
+}
+
+export function hasPedalLevel(
+  draft: Pick<Draft, 'pedal'>,
+  notes: readonly Pick<DraftNote, 'startTick'>[],
+  level: PedalLevel | 'full',
+): boolean {
+  if (notes.length === 0) return false
+  const first = Math.min(...notes.map((n) => n.startTick))
+  return draft.pedal.some(
+    (event) =>
+      event.tick === first &&
+      event.kind !== 'up' &&
+      (level === 'full' ? event.level === undefined : event.level === level),
+  )
+}
+
+function pedalOn(draft: Draft, inSpan: readonly DraftNote[], span: Where, pedal: Pedal): Draft {
+  const first = Math.min(...inSpan.map((n) => n.startTick))
+  const spans = typeof span !== 'number' && 'from' in span
+  const placed: PedalEvent[] = [{ tick: first, kind: pedal }]
+  if (spans && pedal === 'down') {
+    const end = Math.max(...inSpan.map((n) => n.startTick + n.durationTicks))
+    if (end > first) placed.push({ tick: end, kind: 'up' })
+  }
+  const there = placed.every((event) =>
+    draft.pedal.some(({ tick, kind }) => tick === event.tick && kind === event.kind),
+  )
+  const ticks = new Set(placed.map(({ tick }) => tick))
+  const kept = draft.pedal.filter(({ tick }) => !ticks.has(tick))
+  return { ...draft, pedal: pedalLine(there ? kept : [...kept, ...placed]) }
+}
+
+function pedalLevelOn(
+  draft: Draft,
+  inSpan: readonly DraftNote[],
+  span: Where,
+  level: PedalLevel | 'full',
+): Draft {
+  const first = Math.min(...inSpan.map((n) => n.startTick))
+  const pressed = (events: readonly PedalEvent[]) =>
+    events.find(({ tick, kind }) => tick === first && kind !== 'up')
+  const held = pedalSpanAt(draft.pedal, first) !== null
+  const base =
+    pressed(draft.pedal) || level === 'full'
+      ? draft
+      : held
+        ? { ...draft, pedal: pedalLine([...draft.pedal, { tick: first, kind: 'change' }]) }
+        : pedalOn(draft, inSpan, span, 'down')
+  const at = pressed(base.pedal)
+  if (!at) return draft
+  const next = level === 'full' || at.level === level ? undefined : level
+  const { level: _old, ...event } = at
+  return {
+    ...base,
+    pedal: pedalLine(
+      base.pedal.map((each) => (each === at ? (next ? { ...event, level: next } : event) : each)),
+    ),
+  }
+}
+
+export function mergePedalLines(draft: Draft, from: Tick, to: Tick): Draft {
+  const events = draft.pedal
+  const merged: PedalEvent[] = []
+  for (const [at, event] of events.entries()) {
+    const next = events[at + 1]
+    const previous = merged.at(-1)
+    if (event.kind === 'up' && next?.kind === 'down' && event.tick >= from && next.tick <= to)
+      continue
+    if (
+      event.kind === 'down' &&
+      previous !== undefined &&
+      previous.kind !== 'up' &&
+      events[at - 1]?.kind === 'up' &&
+      event.tick <= to &&
+      (events[at - 1]?.tick ?? -1) >= from
+    ) {
+      merged.push({ ...event, kind: 'change' })
+      continue
+    }
+    merged.push(event)
+  }
+  return merged.length === events.length && merged.every((event, at) => event === events[at])
+    ? draft
+    : { ...draft, pedal: pedalLine(merged) }
+}
+
+export const canMergePedalLines = (draft: Draft, from: Tick, to: Tick): boolean =>
+  draft.pedal.some(
+    (event, at) =>
+      event.kind === 'up' &&
+      event.tick >= from &&
+      draft.pedal[at + 1]?.kind === 'down' &&
+      (draft.pedal[at + 1]?.tick ?? Infinity) <= to,
+  )
+
+const SPLIT_LIFT = TICKS_PER_BEAT / 4
+
+const splitsAt = (events: readonly PedalEvent[], from: Tick, to: Tick): readonly Tick[] => {
+  const changes = events
+    .filter(
+      (event, at) =>
+        event.kind === 'change' &&
+        event.tick >= from &&
+        event.tick <= to &&
+        event.tick - (events[at - 1]?.tick ?? -Infinity) > SPLIT_LIFT &&
+        event.tick >= SPLIT_LIFT,
+    )
+    .map((event) => event.tick)
+  if (changes.length > 0) return changes
+  const before = events.filter((event) => event.tick < from).at(-1)
+  const held = before !== undefined && before.kind !== 'up'
+  const lifted = events.some((event) => event.tick >= from && event.tick <= from + SPLIT_LIFT)
+  return held && !lifted && from - before.tick > SPLIT_LIFT ? [from] : []
+}
+
+export function splitPedalLines(draft: Draft, from: Tick, to: Tick): Draft {
+  const at = splitsAt(draft.pedal, from, to)
+  if (at.length === 0) return draft
+  const kept = draft.pedal.flatMap((event): PedalEvent[] =>
+    event.kind === 'change' && at.includes(event.tick) ? [{ ...event, kind: 'down' }] : [event],
+  )
+  const presses = at.flatMap((tick): PedalEvent[] =>
+    kept.some((event) => event.tick === tick) ? [] : [{ tick, kind: 'down' }],
+  )
+  const lifts = at.map((tick): PedalEvent => ({ tick: tick - SPLIT_LIFT, kind: 'up' }))
+  return { ...draft, pedal: pedalLine([...kept, ...presses, ...lifts]) }
+}
+
+export const canSplitPedalLines = (draft: Draft, from: Tick, to: Tick): boolean =>
+  splitsAt(draft.pedal, from, to).length > 0
+
+type Words = Pick<
+  NoteMarks,
+  | 'tempo'
+  | 'tempoWord'
+  | 'numeral'
+  | 'nashville'
+  | 'text'
+  | 'textBox'
+  | 'textBold'
+  | 'textItalic'
+  | 'textErase'
+  | 'textBelow'
+  | 'textUnderline'
+  | 'textStrike'
+  | 'textSystem'
+  | 'figures'
+>
+const WORD_FIELDS = [
+  'tempo',
+  'tempoWord',
+  'numeral',
+  'nashville',
+  'text',
+  'textBox',
+  'textBold',
+  'textItalic',
+  'textErase',
+  'textBelow',
+  'textUnderline',
+  'textStrike',
+  'textSystem',
+  'figures',
+] as const satisfies readonly (keyof Words)[]
+
+function wordsOnFirst(
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  words: (now: NoteMarks | undefined, tick: number) => Partial<Record<keyof Words, unknown>>,
+): Draft {
+  const notes = notesOf(draft, layer)
+  const inSpan = notes.filter(isAt(span))
+  if (inSpan.length === 0) return draft
+  const first = Math.min(...inSpan.map((n) => n.startTick))
+  const there = notes.filter((n) => n.startTick === first)
+  const change = words(there[0]?.marks, first)
+  return withNotes(
+    draft,
+    layer,
+    notes.map((n) => {
+      if (n.startTick !== first) return n
+      const next: WritableMarks = { ...n.marks }
+      for (const key of Object.keys(change)) {
+        const field = WORD_FIELDS.find((each) => each === key)
+        if (field === undefined) continue
+        const value = change[field]
+        if (value === undefined) delete next[field]
+        else Object.assign(next, { [field]: value })
+      }
+      const { marks: _old, ...note } = n
+      return Object.keys(next).length > 0 ? { ...note, marks: next } : note
+    }),
+  )
+}
+
+export const setTempoChange = (
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  tempo: number | null,
+  word?: TempoWord,
+) =>
+  wordsOnFirst(draft, layer, span, () => ({
+    tempo: tempo ?? undefined,
+    tempoWord: tempo === null ? undefined : word,
+  }))
+
+export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
+  wordsOnFirst(draft, layer, span, (now) =>
+    text.trim() === ''
+      ? {
+          text: undefined,
+          textBox: undefined,
+          textBold: undefined,
+          textItalic: undefined,
+          textErase: undefined,
+          textBelow: undefined,
+          textUnderline: undefined,
+          textStrike: undefined,
+          textSystem: undefined,
+        }
+      : {
+          text: text.trim(),
+          textBox: now?.textBox,
+          textBold: now?.textBold,
+          textItalic: now?.textItalic,
+          textErase: now?.textErase,
+          textBelow: now?.textBelow,
+          textUnderline: now?.textUnderline,
+          textStrike: now?.textStrike,
+          textSystem: now?.textSystem,
+        },
+  )
+
+export const toggleTextBox = (draft: Draft, layer: NoteLayer, span: Where) =>
+  wordsOnFirst(draft, layer, span, (now) =>
+    now?.text ? { textBox: now.textBox ? undefined : true } : {},
+  )
+
+export type TextStyle =
+  'textBold' | 'textItalic' | 'textUnderline' | 'textStrike' | 'textErase' | 'textBelow'
+
+export const toggleTextStyle = (draft: Draft, layer: NoteLayer, span: Where, style: TextStyle) =>
+  wordsOnFirst(draft, layer, span, (now) =>
+    now?.text ? { [style]: now[style] ? undefined : true } : {},
+  )
+
+export const toggleTextSystem = (draft: Draft, layer: NoteLayer, span: Where) =>
+  wordsOnFirst(draft, layer, span, (now) =>
+    now?.text ? { textSystem: now.textSystem ? undefined : true } : {},
+  )
+
+export const setFigures = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
+  wordsOnFirst(draft, layer, span, () => ({
+    figures: text.trim() === '' ? undefined : text.trim(),
+  }))
+
+export const toggleNumeral = (draft: Draft, layer: NoteLayer, span: Where) =>
+  wordsOnFirst(draft, layer, span, (now, tick) => {
+    if (now?.numeral) return { numeral: undefined }
+    const chord = chordAt(draft, tick)
+    const numeral = chord ? numeralOf(chord, keyAt(draft, tick)) : null
+    return numeral ? { numeral: numeralText(numeral) } : {}
+  })
+
+export const toggleNashville = (draft: Draft, layer: NoteLayer, span: Where) =>
+  wordsOnFirst(draft, layer, span, (now, tick) => {
+    if (now?.nashville) return { nashville: undefined }
+    const chord = chordAt(draft, tick)
+    const nashville = chord ? nashvilleOf(chord, keyAt(draft, tick)) : null
+    return nashville ? { nashville } : {}
+  })

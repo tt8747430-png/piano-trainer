@@ -1,0 +1,170 @@
+import { equivalentChord, otherSpelling, type Chord, type ChordLook } from '@/shared/lib/music'
+import {
+  deleteBars,
+  insertBar,
+  insertBarBefore,
+  joinBars,
+  unrollRepeats,
+  emptyTrailingBars,
+  splitBar,
+  toggleLine,
+  removeLines,
+  intoOneLine,
+  type BarRange,
+} from './bars'
+import { snapToChord } from './caret'
+import { selectionSpan, startOf } from './caret-moves'
+import type { Draft } from './draft'
+import { chordLookToggled, setChord } from './chords'
+import { commit } from './history'
+import { newSection } from './sections'
+import type { BarEdit, EditorState, Selection } from './state'
+import { barAt, barsOf, barsSpan, chordPlacedAt, chordWrittenAt } from './timeline'
+
+function selectedBars(draft: Draft, selection: Selection): BarRange {
+  const { from, to } = selectionSpan(selection)
+  return { from: barAt(draft, from).index, to: barAt(draft, Math.max(from, to - 1)).index }
+}
+
+export function barsChosen(draft: Draft, first: number, last: number): Selection {
+  const span = barsSpan(draft, { from: first, to: last }) ?? { from: 0, to: 0 }
+  return { anchor: span, head: span }
+}
+
+export function chosenBars(state: EditorState): BarRange {
+  if (state.selection) return selectedBars(state.draft, state.selection)
+  const { index } = barAt(state.draft, state.caret)
+  return { from: index, to: index }
+}
+
+export const linesScope = (state: EditorState): BarRange =>
+  state.selection ? chosenBars(state) : { from: 0, to: barsOf(state.draft).length - 1 }
+
+export function chordSet(state: EditorState, chord: Chord): EditorState {
+  const caret = snapToChord(state.draft, state.caret)
+  const bar = barAt(state.draft, caret)
+  return commit(state, setChord(state.draft, bar.index, caret - bar.start, chord), {
+    caret,
+    struck: null,
+  })
+}
+
+export const chordToRespell = (state: Pick<EditorState, 'draft' | 'layer' | 'caret'>) =>
+  state.layer === 'chords'
+    ? chordWrittenAt(state.draft, snapToChord(state.draft, state.caret))
+    : undefined
+
+export const chordToRename = (state: Pick<EditorState, 'draft' | 'layer' | 'caret'>) => {
+  const chord = chordToRespell(state)
+  return chord ? equivalentChord(chord) : undefined
+}
+
+export const chordToLook = (state: Pick<EditorState, 'draft' | 'layer' | 'caret'>) =>
+  state.layer === 'chords'
+    ? chordPlacedAt(state.draft, snapToChord(state.draft, state.caret))
+    : undefined
+
+export function chordLooked(state: EditorState, look: ChordLook): EditorState {
+  const caret = snapToChord(state.draft, state.caret)
+  const bar = barAt(state.draft, caret)
+  const next = chordLookToggled(state.draft, bar.index, caret - bar.start, look)
+  return next === state.draft ? state : commit(state, next, { caret, struck: null })
+}
+
+export function chordRenamed(state: EditorState): EditorState {
+  const next = chordToRename(state)
+  return next ? chordSet(state, next) : state
+}
+
+export function chordRespelt(state: EditorState): EditorState {
+  const chord = chordToRespell(state)
+  if (!chord) return state
+  const { bass } = chord
+  return chordSet(state, {
+    ...chord,
+    root: otherSpelling(chord.root),
+    ...(bass ? { bass: bass.accidental === 0 ? bass : otherSpelling(bass) } : {}),
+  })
+}
+
+export function barsEdited(state: EditorState, edit: BarEdit): EditorState {
+  const { draft } = state
+  const range = chosenBars(state)
+  switch (edit) {
+    case 'insert': {
+      const next = insertBar(draft, range.to)
+      return commit(state, next, { caret: startOf(next, range.to + 1), selection: null })
+    }
+    case 'insertBefore': {
+      const next = insertBarBefore(draft, range.from)
+      return commit(state, next, { caret: startOf(next, range.from), selection: null })
+    }
+    case 'delete': {
+      const next = deleteBars(draft, range)
+      return commit(state, next, { caret: startOf(next, range.from), selection: null })
+    }
+    case 'split':
+      return commit(state, splitBar(draft, state.caret), { selection: null })
+    case 'join': {
+      const next = joinBars(draft, range)
+      return commit(state, next, { caret: startOf(next, range.from), selection: null })
+    }
+    case 'trimEnd': {
+      const trailing = emptyTrailingBars(draft)
+      if (!trailing) return state
+      const next = deleteBars(draft, trailing)
+      return commit(state, next, {
+        caret: Math.min(state.caret, startOf(next, trailing.from - 1)),
+        selection: null,
+      })
+    }
+    case 'unroll':
+      return commit(state, unrollRepeats(draft), { caret: 0, selection: null })
+    case 'insertEnd': {
+      const last = barsOf(draft).length - 1
+      const next = insertBar(draft, last)
+      return commit(state, next, { caret: startOf(next, last + 1), selection: null })
+    }
+    case 'newLine':
+      return commit(state, toggleLine(draft, range.from), { selection: null })
+    case 'oneLine':
+      return commit(state, intoOneLine(draft, range), { selection: null })
+    case 'removeLines':
+      return commit(state, removeLines(draft, linesScope(state)), { selection: null })
+    case 'newSection':
+      return commit(state, newSection(draft, range.from), { selection: null })
+  }
+}
+
+export const MOST_BARS = 500
+
+export function barsCounted(state: EditorState, count: number): EditorState {
+  const { draft } = state
+  const total = barsOf(draft).length
+  const wanted = Math.max(1, Math.min(MOST_BARS, Math.round(count)))
+  if (wanted === total) return state
+  let next = draft
+  if (wanted > total) {
+    for (let at = total; at < wanted; at++) next = insertBar(next, at - 1)
+  } else next = deleteBars(draft, { from: wanted, to: total - 1 })
+  const last = barsOf(next).at(-1)
+  const caret = last && state.caret >= last.start + last.bar.ticks ? last.start : state.caret
+  return commit(state, next, { caret, selection: null })
+}
+
+export function barsBy(state: EditorState, count: number): EditorState {
+  const { draft } = state
+  const range = chosenBars(state)
+  if (count > 0) {
+    let next = draft
+    for (let added = 0; added < count; added++) next = insertBar(next, range.to)
+    return commit(state, next, { caret: startOf(next, range.to + 1), selection: null })
+  }
+  const to = Math.min(barsOf(draft).length - 1, range.from - count - 1)
+  const next = deleteBars(draft, { from: range.from, to })
+  if (next === draft) return state
+  return commit(state, next, {
+    caret: startOf(next, Math.min(range.from, barsOf(next).length - 1)),
+    selection: null,
+  })
+}

@@ -1,0 +1,25 @@
+import type { ReactNode } from 'react'
+import { cn } from '@/shared/lib'
+
+export function Pinned({
+  children,
+  bleed = false,
+  className,
+}: {
+  children: ReactNode
+  bleed?: boolean
+  className?: string
+}) {
+  return (
+    <div
+      data-slot="pinned"
+      className={cn(
+        'sticky top-screen-bar z-dock -mx-gutter bg-background pt-pinned duration-quick ease-out motion-safe:transition-[top,padding]',
+        bleed ? null : 'px-gutter pb-3',
+        className,
+      )}
+    >
+      {children}
+    </div>
+  )
+}

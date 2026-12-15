@@ -1,0 +1,120 @@
+import { Play, Square } from 'lucide-react'
+import { useLayoutEffect, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { useLocale } from '@/shared/i18n'
+import { useElementSize } from '@/shared/lib'
+import { INTERVALS, spanInterval } from '@/shared/lib/music'
+import type { notate } from '@/shared/lib/notation'
+import { InfoTip, LazyScoreView } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
+import { INVERSIONS, type RowInterval } from '../model/interval-rows'
+import { intervalSongs } from '../model/interval-songs'
+import { useIntervalName } from './use-interval-name'
+
+const STAFF_WIDTH = 343
+const TOP_LINE = 48 / 238
+
+function TopLine({ at, onAt }: { at: number; onAt: (at: number) => void }) {
+  useLayoutEffect(() => onAt(at), [at, onAt])
+  return null
+}
+
+export function IntervalHero({
+  name,
+  score,
+  playing,
+  onPlay,
+}: {
+  name: RowInterval
+  score: ReturnType<typeof notate>
+  playing: boolean
+  onPlay: () => void
+}) {
+  const { t } = useTranslation('practice')
+  const locale = useLocale()
+  const staff = useRef<HTMLElement>(null)
+  const { width } = useElementSize(staff)
+  const [topLine, setTopLine] = useState<number>()
+  const said = useIntervalName()
+  const { title } = said(name)
+  const songs = intervalSongs(name)
+  const inverse = INVERSIONS[name]
+  const facts: { label: string; value: string }[] = []
+  if (songs?.down)
+    facts.push({ label: t('intervals.songsDown'), value: songs.down[locale].join(' · ') })
+  if (inverse) facts.push({ label: t('intervals.inverts'), value: said(inverse).title })
+  const { semitones } = INTERVALS[name]
+  const heard =
+    songs?.up[locale][0] ??
+    (semitones === 24
+      ? t('intervals.twoOctaves')
+      : semitones > 12
+        ? t('intervals.octaveWider', {
+            name: said(spanInterval(semitones - 12)).title.toLocaleLowerCase(locale),
+          })
+        : undefined)
+  return (
+    <section aria-labelledby="interval-chosen" className="flex flex-col gap-2 lg:gap-3">
+      <div className="flex items-center gap-0.5">
+        <h2 id="interval-chosen" className="subject-title">
+          {title}
+        </h2>
+        <InfoTip name={title} className="ms-1.5 [&_svg]:size-5">
+          <div className="flex flex-col gap-3">
+            <p className="text-pretty">{t(`intervals.meaning.${name}`)}</p>
+            <dl className="grid grid-cols-[auto_minmax(0,1fr)] gap-x-4 gap-y-1.5">
+              {facts.map(({ label, value }) => (
+                <div key={label} className="contents">
+                  <dt className="text-muted-foreground">{label}</dt>
+                  <dd className="font-semibold">{value}</dd>
+                </div>
+              ))}
+            </dl>
+          </div>
+        </InfoTip>
+      </div>
+      <figure className="flex flex-col gap-3">
+        <section
+          ref={staff}
+          aria-label={t('intervals.written')}
+          className="mx-auto flex aspect-[238/102] w-full max-w-140 min-w-40 items-start justify-center"
+          style={
+            topLine === undefined
+              ? undefined
+              : { paddingTop: Math.max(0, width * TOP_LINE - topLine) }
+          }
+        >
+          {width > 0 ? (
+            <LazyScoreView score={score} fill={width} scale={width / STAFF_WIDTH}>
+              {(layout) => <TopLine at={layout.staffTop} onAt={setTopLine} />}
+            </LazyScoreView>
+          ) : null}
+        </section>
+        <div className="flex items-center gap-3">
+          <div className="flex min-w-0 flex-1 flex-col">
+            {heard ? (
+              <>
+                <span className="text-sm text-muted-foreground">{t('intervals.soundsLike')}</span>
+                <span className="font-semibold">{heard}</span>
+              </>
+            ) : null}
+          </div>
+          <Button
+            variant="ghost"
+            size="icon"
+            className="shrink-0 bg-muted hover:bg-muted/70"
+            aria-label={t('intervals.play', { name: title })}
+            aria-pressed={playing}
+            onClick={onPlay}
+          >
+            {playing ? (
+              <Square aria-hidden className="size-3.5 fill-current" />
+            ) : (
+              <Play aria-hidden className="size-3.5 fill-current" />
+            )}
+          </Button>
+        </div>
+      </figure>
+    </section>
+  )
+}

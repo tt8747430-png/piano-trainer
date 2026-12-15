@@ -1,0 +1,82 @@
+import { useParams, useSearch } from '@tanstack/react-router'
+import { X } from 'lucide-react'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { MidiButton } from '@/features/playback'
+import {
+  CUSTOM,
+  isTrainerId,
+  useLevelName,
+  type TrainerId,
+  type TrainerView,
+} from '@/features/trainer'
+import { useSetSearch } from '@/shared/lib'
+import { BackButton, InfoTip, RoundButton, ScreenHeader } from '@/shared/ui'
+import { TrainerSetup, useTrainerHow } from '@/widgets/player-setup'
+import { useTrainerScreen } from '../model/use-trainer-screen'
+import { TrainerRecordLine } from './TrainerRecordLine'
+import { TrainerRunView } from './TrainerRunView'
+
+export function TrainerPage() {
+  const { trainerId } = useParams({ from: '/shell/practice/trainer/$trainerId' })
+  return isTrainerId(trainerId) ? <TrainerScreenView key={trainerId} id={trainerId} /> : null
+}
+
+function TrainerScreenView({ id }: { id: TrainerId }) {
+  const { t } = useTranslation(['quiz', 'common'])
+  const view = useSearch({ from: '/shell/practice/trainer/$trainerId' })
+  const setView = useSetSearch<TrainerView>()
+  const [running, setRunning] = useState(false)
+  const { trainer, level, asks, runKey, runId, record } = useTrainerScreen(id, view)
+  const levelName = useLevelName()
+  const levels = [...trainer.levels, ...(trainer.custom.length > 0 ? [CUSTOM] : [])].map(
+    (value) => ({ value, label: levelName(id, value) }),
+  )
+  const how = useTrainerHow(trainer, view)
+  const close = () => setRunning(false)
+  const title = t(`trainers.${id}`)
+  return (
+    <div className="flex flex-col gap-6 landscape-phone:gap-3">
+      <ScreenHeader
+        title={title}
+        back={
+          running ? (
+            <RoundButton label={t('common:close')} icon={X} onClick={close} />
+          ) : (
+            <BackButton />
+          )
+        }
+        tools={
+          <>
+            {!running ? (
+              <InfoTip name={title} bar>
+                {how}
+              </InfoTip>
+            ) : null}
+            <MidiButton />
+          </>
+        }
+      />
+      {running ? (
+        <TrainerRunView
+          key={runId}
+          asks={asks}
+          rounds={view.rounds}
+          limit={view.limit}
+          runKey={runKey}
+          onDone={close}
+        />
+      ) : (
+        <TrainerSetup
+          trainer={trainer}
+          view={view}
+          level={level}
+          levels={levels}
+          onChange={setView}
+          onStart={() => setRunning(true)}
+          footer={<TrainerRecordLine record={record} />}
+        />
+      )}
+    </div>
+  )
+}

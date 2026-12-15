@@ -1,0 +1,215 @@
+import {
+  keyboardRange,
+  keyScale,
+  MIDDLE_C,
+  midi,
+  printedNote,
+  pitchClass,
+  placeChord,
+  placeScale,
+  type KeyRange,
+  type Midi,
+  type PlacedTone,
+} from '@/shared/lib/music'
+import { chordSounds, intervalSounds, walkSounds, type NoteSound } from '@/shared/lib/schedule'
+import type { KeyMark } from '@/shared/ui'
+import type { Asks } from './draw'
+import type { CadenceVoicing } from './ladders/cadences'
+import type { Question } from './round-machine'
+
+export const QUIZ_RANGE: KeyRange = { from: MIDDLE_C, to: midi(76) }
+
+const LINE_TEMPO = 200
+const ROLE_TEMPO = 76
+
+function placed(question: Question): readonly PlacedTone[] {
+  switch (question.mode) {
+    case 'build-chord':
+    case 'name-chord':
+    case 'chord-card':
+      return placeChord(question.tones, { inversion: question.inversion ?? 0, bothHands: false }).rh
+    case 'build-scale':
+      return placeScale(question.root, question.kind)
+    case 'key-degrees':
+      return placeScale(question.key.tonic, keyScale(question.key)).slice(0, -1)
+    default:
+      return []
+  }
+}
+
+export function targetKeys(question: Question): Midi[] {
+  switch (question.mode) {
+    case 'name-interval':
+    case 'build-interval':
+    case 'interval-card':
+      return [question.low, question.high]
+    case 'name-scale':
+      return [...question.keys]
+    case 'chord-role':
+      return [...question.chordKeys]
+    case 'name-progression':
+      return [...new Set(question.chordKeys.flat())]
+    case 'name-cadence':
+    case 'cadence-card':
+      return []
+    case 'read-note':
+      return [question.key]
+    case 'key-signature':
+      return []
+    default:
+      return placed(question).map((tone) => tone.midi)
+  }
+}
+
+export function answerMarks(question: Question): Map<Midi, KeyMark> {
+  if (
+    question.mode === 'name-interval' ||
+    question.mode === 'build-interval' ||
+    question.mode === 'interval-card'
+  ) {
+    return new Map<Midi, KeyMark>([
+      [question.low, { tone: 'tonic', label: printedNote(question.lowNote) }],
+      [question.high, { tone: 'scale', label: printedNote(question.highNote) }],
+    ])
+  }
+  const keys = placed(question)
+  if (keys.length > 0)
+    return new Map(
+      keys.map((key) => [key.midi, { tone: key.tone.role, label: printedNote(key.tone.note) }]),
+    )
+  return new Map(targetKeys(question).map((key) => [key, { tone: 'scale', label: '' }]))
+}
+
+const cadenceChords = (voicing: CadenceVoicing): Midi[][] =>
+  [voicing.tonic, ...voicing.chords].map((chord) => chord.keys.map((key) => key.midi))
+
+const cadenceOf = (question: Question): CadenceVoicing | undefined =>
+  question.mode === 'name-cadence' || question.mode === 'cadence-card'
+    ? question.voicing
+    : question.mode === 'build-chord'
+      ? question.cadence?.voicing
+      : undefined
+
+const READING_LEAST: KeyRange = { from: midi(48), to: midi(71) }
+
+export function roundRange(asks: Asks, question: Question, least?: KeyRange): KeyRange {
+  if (asks.kind === 'notes')
+    return keyboardRange(
+      asks.notes.map((n) => n.key),
+      least ?? READING_LEAST,
+    )
+  const cadence = cadenceOf(question)
+  return keyboardRange(
+    cadence ? [...targetKeys(question), ...cadenceChords(cadence).flat()] : targetKeys(question),
+    least ?? QUIZ_RANGE,
+  )
+}
+
+export const heardFirst = (question: Question): boolean =>
+  ((question.mode === 'name-chord' || question.mode === 'name-interval') && question.heard) ||
+  question.mode === 'name-scale' ||
+  question.mode === 'chord-role' ||
+  question.mode === 'name-progression' ||
+  (question.mode === 'name-cadence' && question.heard)
+
+const line = (keys: readonly Midi[]) =>
+  walkSounds(
+    keys.map((key) => [key]),
+    { arpeggio: false, tempo: LINE_TEMPO },
+  )
+
+export function roundSounds(question: Question): NoteSound[] {
+  const cadence = cadenceOf(question)
+  if (cadence) return walkSounds(cadenceChords(cadence), { arpeggio: false, tempo: ROLE_TEMPO })
+  switch (question.mode) {
+    case 'name-interval':
+    case 'build-interval':
+    case 'interval-card':
+      return intervalSounds(question.low, question.high, question.way)
+    case 'name-chord':
+      return chordSounds(targetKeys(question), { arpeggio: question.arpeggio })
+    case 'name-scale':
+      return line(question.keys)
+    case 'chord-role':
+      return walkSounds([question.tonicKeys, question.chordKeys], {
+        arpeggio: false,
+        tempo: ROLE_TEMPO,
+      })
+    case 'name-progression':
+      return walkSounds([question.tonicKeys, ...question.chordKeys], {
+        arpeggio: false,
+        tempo: ROLE_TEMPO,
+      })
+    case 'key-degrees':
+      return line(targetKeys(question))
+    case 'key-signature':
+      return []
+    default:
+      return chordSounds(targetKeys(question), { arpeggio: question.mode === 'build-scale' })
+  }
+}
+
+interface AnswerKeys {
+  readonly keys: readonly Midi[]
+  readonly marks: ReadonlyMap<Midi, KeyMark>
+}
+
+interface CheckedKeys {
+  readonly marks: Map<Midi, KeyMark>
+  readonly wrong: Set<Midi>
+  readonly outlined: Set<Midi>
+}
+
+export function checkedKeys(chosen: readonly Midi[], answer: AnswerKeys): CheckedKeys {
+  const byNote = new Map(answer.keys.map((key) => [pitchClass(key), answer.marks.get(key)]))
+  const marks = new Map<Midi, KeyMark>()
+  const wrong = new Set<Midi>()
+  for (const key of chosen) {
+    const mark = byNote.get(pitchClass(key))
+    if (mark) marks.set(key, mark)
+    else wrong.add(key)
+  }
+  const played = new Set(chosen.map((key) => pitchClass(key)))
+  return {
+    marks,
+    wrong,
+    outlined: new Set(answer.keys.filter((key) => !played.has(pitchClass(key)))),
+  }
+}
+
+function degreeKeys(degrees: readonly PlacedTone[], selected: readonly Midi[]): CheckedKeys {
+  const marks = new Map<Midi, KeyMark>()
+  const wrong = new Set<Midi>()
+  const outlined = new Set<Midi>()
+  selected.forEach((key, i) => {
+    const degree = degrees[i]
+    if (degree && pitchClass(key) === pitchClass(degree.midi)) {
+      marks.set(key, { tone: degree.tone.role, label: degree.tone.degree })
+      return
+    }
+    marks.delete(key)
+    wrong.add(key)
+    if (degree) outlined.add(degree.midi)
+  })
+  return { marks, wrong, outlined }
+}
+
+export function answerKeys(question: Question, selected: readonly Midi[]): CheckedKeys {
+  if (question.mode === 'read-note' || question.mode === 'build-interval') {
+    const wanted = question.mode === 'read-note' ? question.key : question.high
+    const right = selected.includes(wanted)
+    const marks = new Map<Midi, KeyMark>(right ? [[wanted, { tone: 'root', label: '✓' }]] : [])
+    if (question.mode === 'build-interval') marks.set(question.low, { tone: 'root', label: '1' })
+    return {
+      marks,
+      wrong: new Set(selected.filter((key) => key !== wanted)),
+      outlined: right ? new Set() : new Set([wanted]),
+    }
+  }
+  const keys = placed(question)
+  if (question.mode === 'key-degrees') return degreeKeys(keys, selected)
+  return checkedKeys(selected, {
+    keys: keys.map((key) => key.midi),
+    marks: new Map(keys.map((key) => [key.midi, { tone: key.tone.role, label: key.tone.degree }])),
+  })
+}

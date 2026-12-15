@@ -1,0 +1,547 @@
+import {
+  beatsPerBar,
+  beatsToTicks,
+  C_MAJOR,
+  numeralChord,
+  randomProgression,
+  transposedKey,
+  type Chord,
+  type Key,
+  type Meter,
+  type Tick,
+} from '@/shared/lib/music'
+import { transposeChord } from './arrange'
+import type { Chart, ChartBar, ChartSection } from './types'
+
+export const SECTION_KINDS = [
+  'intro',
+  'verse',
+  'preChorus',
+  'chorus',
+  'bridge',
+  'interlude',
+  'solo',
+  'ending',
+  'outro',
+  'practice',
+  'hymn',
+  'part',
+] as const
+export type SectionKind = (typeof SECTION_KINDS)[number]
+export const SONG_SECTION_KINDS = [
+  'intro',
+  'verse',
+  'chorus',
+  'bridge',
+  'interlude',
+  'ending',
+] as const satisfies readonly SectionKind[]
+export const SHEET_SECTION_KINDS = [
+  'intro',
+  'verse',
+  'preChorus',
+  'chorus',
+  'bridge',
+  'interlude',
+  'solo',
+  'ending',
+  'outro',
+] as const satisfies readonly SectionKind[]
+export const isSectionKind = (value: unknown): value is SectionKind =>
+  SECTION_KINDS.some((kind) => kind === value)
+export type SheetSectionKind = (typeof SHEET_SECTION_KINDS)[number]
+export const isSheetSectionKind = (value: unknown): value is SheetSectionKind =>
+  SHEET_SECTION_KINDS.some((kind) => kind === value)
+
+export const VARIATIONS = [1, 2, 3, 4] as const
+export type Variation = (typeof VARIATIONS)[number]
+export const isVariation = (value: unknown): value is Variation =>
+  VARIATIONS.some((variation) => variation === value)
+
+export const CHORD_BEATS = { min: 1, max: 8 } as const
+export const SECTION_REPEATS = { min: 1, max: 8 } as const
+export const MOST_SECTIONS = 12
+
+export const SHEET_METERS = ['2/4', '3/4', '4/4', '6/8', '12/8'] as const satisfies readonly Meter[]
+export type SheetMeter = (typeof SHEET_METERS)[number]
+export const isSheetMeter = (value: unknown): value is SheetMeter =>
+  SHEET_METERS.some((meter) => meter === value)
+
+export interface SheetChord {
+  readonly chord: Chord
+  readonly beats: number
+}
+export interface WrittenBar {
+  readonly chords: readonly SheetChord[]
+}
+export const ARRANGER_NUMBERS = [1, 2, 3] as const
+export type ArrangerNumber = (typeof ARRANGER_NUMBERS)[number]
+export const MAINS = ['A', 'B', 'C', 'D'] as const
+export type Main = (typeof MAINS)[number]
+export const INTOS = ['fill', 'break'] as const
+export type Into = (typeof INTOS)[number]
+export interface SectionMarks {
+  readonly intro: ArrangerNumber | null
+  readonly mains: readonly (Main | null)[]
+  readonly into: Into | null
+  readonly ending: ArrangerNumber | null
+}
+export const NO_MARKS: SectionMarks = { intro: null, mains: [], into: null, ending: null }
+export const isArrangerNumber = (value: unknown): value is ArrangerNumber =>
+  ARRANGER_NUMBERS.some((number) => number === value)
+export const isMain = (value: unknown): value is Main => MAINS.some((main) => main === value)
+export const isInto = (value: unknown): value is Into => INTOS.some((into) => into === value)
+
+export interface SheetSection {
+  readonly kind: SectionKind
+  readonly repeats: number
+  readonly variation: Variation
+  readonly marks: SectionMarks
+  readonly bars: readonly WrittenBar[]
+}
+
+export const sectionChords = (section: SheetSection): SheetChord[] =>
+  section.bars.flatMap((bar) => bar.chords)
+
+export const writtenBeats = (bar: WrittenBar): number =>
+  bar.chords.reduce((sum, { beats }) => sum + beats, 0)
+export interface ChordSheet {
+  readonly key: Key
+  readonly meter: SheetMeter
+  readonly sections: readonly SheetSection[]
+}
+
+const clamp = (value: number, min: number, max: number) =>
+  Math.min(max, Math.max(min, Math.round(value)))
+const clampBeats = (beats: number) => clamp(beats, CHORD_BEATS.min, CHORD_BEATS.max)
+
+export const emptySection = (kind: SectionKind = 'verse'): SheetSection => ({
+  kind,
+  repeats: 1,
+  variation: 1,
+  marks: NO_MARKS,
+  bars: [],
+})
+
+export const emptySheet = (): ChordSheet => ({
+  key: C_MAJOR,
+  meter: '4/4',
+  sections: [emptySection()],
+})
+
+export function lineSheet(chords: readonly Chord[], key: Key, meter: SheetMeter): ChordSheet {
+  const beats = beatsPerBar(meter)
+  return {
+    key,
+    meter,
+    sections: [
+      { ...emptySection(), bars: chords.map((chord) => ({ chords: [{ chord, beats }] })) },
+    ],
+  }
+}
+
+function placeOf(section: SheetSection, index: number): { bar: number; at: number } | null {
+  let left = index
+  for (let bar = 0; bar < section.bars.length; bar++) {
+    const count = section.bars[bar]?.chords.length ?? 0
+    if (left < count) return { bar, at: left }
+    left -= count
+  }
+  return null
+}
+const withBars = (section: SheetSection, bars: readonly WrittenBar[]): SheetSection => ({
+  ...section,
+  bars: bars.filter((bar) => bar.chords.length > 0),
+})
+const changedBar = (
+  section: SheetSection,
+  bar: number,
+  change: (chords: SheetChord[]) => SheetChord[],
+): SheetSection =>
+  withBars(
+    section,
+    section.bars.map((each, i) => (i === bar ? { chords: change([...each.chords]) } : each)),
+  )
+
+export interface BarPiece {
+  readonly chord: number
+  readonly from: number
+  readonly beats: number
+}
+export interface SheetBar {
+  readonly pieces: readonly BarPiece[]
+  readonly beats: number
+  readonly wrong: boolean
+}
+
+export function sectionBars(section: SheetSection, meter: Meter): SheetBar[] {
+  const perBar = beatsPerBar(meter)
+  let index = 0
+  return section.bars.map((bar) => {
+    let from = 0
+    const pieces = bar.chords.map(({ beats }) => {
+      const piece = { chord: index++, from, beats }
+      from += beats
+      return piece
+    })
+    return { pieces, beats: from, wrong: from !== perBar }
+  })
+}
+
+export const barCount = (section: SheetSection): number => section.bars.length
+
+export function resizeChord(section: SheetSection, index: number, beats: number): SheetSection {
+  const place = placeOf(section, index)
+  if (!place) return section
+  return changedBar(section, place.bar, (chords) =>
+    chords.map((each, i) => (i === place.at ? { ...each, beats: clampBeats(beats) } : each)),
+  )
+}
+
+export function setChord(section: SheetSection, index: number, chord: Chord): SheetSection {
+  const place = placeOf(section, index)
+  if (!place) return section
+  return changedBar(section, place.bar, (chords) =>
+    chords.map((each, i) => (i === place.at ? { ...each, chord } : each)),
+  )
+}
+
+export function insertChord(
+  section: SheetSection,
+  at: number,
+  chord: Chord,
+  meter: Meter,
+  beats?: number,
+): SheetSection {
+  const perBar = beatsPerBar(meter)
+  const total = sectionChords(section).length
+  const last = section.bars[section.bars.length - 1]
+  if (at >= total || !last) {
+    const left = last ? perBar - writtenBeats(last) : 0
+    if (beats === undefined && last && left > 0)
+      return changedBar(section, section.bars.length - 1, (chords) => [
+        ...chords,
+        { chord, beats: left },
+      ])
+    return withBars(section, [
+      ...section.bars,
+      { chords: [{ chord, beats: clampBeats(beats ?? perBar) }] },
+    ])
+  }
+  const before = placeOf(section, Math.max(0, at - 1))
+  if (!before) return section
+  if (at === 0)
+    return withBars(section, [
+      { chords: [{ chord, beats: clampBeats(beats ?? perBar) }] },
+      ...section.bars,
+    ])
+  return changedBar(section, before.bar, (chords) => {
+    chords.splice(before.at + 1, 0, { chord, beats: clampBeats(beats ?? perBar) })
+    return chords
+  })
+}
+
+export function duplicateChord(section: SheetSection, index: number): SheetSection {
+  const place = placeOf(section, index)
+  const bar = place ? section.bars[place.bar] : undefined
+  const chord = bar?.chords[place?.at ?? 0]
+  if (!place || !bar || !chord) return section
+  if (bar.chords.length === 1) {
+    const bars = [...section.bars]
+    bars.splice(place.bar + 1, 0, { chords: [chord] })
+    return withBars(section, bars)
+  }
+  return changedBar(section, place.bar, (chords) => {
+    chords.splice(place.at + 1, 0, chord)
+    return chords
+  })
+}
+
+export function removeChord(section: SheetSection, index: number): SheetSection {
+  const place = placeOf(section, index)
+  if (!place) return section
+  return changedBar(section, place.bar, (chords) => chords.filter((_, i) => i !== place.at))
+}
+
+function takeChord(
+  section: SheetSection,
+  index: number,
+): { chord: SheetChord; alone: boolean; rest: SheetSection } | null {
+  const place = placeOf(section, index)
+  const bar = place ? section.bars[place.bar] : undefined
+  const chord = bar?.chords[place?.at ?? 0]
+  if (!place || !bar || !chord) return null
+  return { chord, alone: bar.chords.length === 1, rest: removeChord(section, index) }
+}
+
+function putChord(
+  section: SheetSection,
+  to: number,
+  { chord, alone }: { chord: SheetChord; alone: boolean },
+): SheetSection {
+  const place = placeOf(section, to)
+  if (!place) {
+    const last = section.bars.length - 1
+    return alone || last < 0
+      ? withBars(section, [...section.bars, { chords: [chord] }])
+      : changedBar(section, last, (chords) => [...chords, chord])
+  }
+  if (alone) {
+    const bars = [...section.bars]
+    bars.splice(place.bar, 0, { chords: [chord] })
+    return withBars(section, bars)
+  }
+  return changedBar(section, place.bar, (chords) => {
+    chords.splice(place.at, 0, chord)
+    return chords
+  })
+}
+
+export function moveChord(section: SheetSection, from: number, to: number): SheetSection {
+  const taken = takeChord(section, from)
+  if (!taken || from === to) return section
+  return putChord(taken.rest, to, taken)
+}
+
+export const withSection = (
+  sheet: ChordSheet,
+  index: number,
+  change: (section: SheetSection) => SheetSection,
+): ChordSheet => ({
+  ...sheet,
+  sections: sheet.sections.map((section, i) => (i === index ? change(section) : section)),
+})
+
+export const randomSheet = (sheet: ChordSheet, random: () => number): ChordSheet => ({
+  ...sheet,
+  sections: sheet.sections.map((section) => ({
+    ...section,
+    bars: randomProgression(sheet.key, barCount(section) || 4, random).map((numeral) => ({
+      chords: [
+        { chord: numeralChord(numeral, sheet.key, 'triads'), beats: beatsPerBar(sheet.meter) },
+      ],
+    })),
+  })),
+})
+
+export const addSection = (sheet: ChordSheet, kind: SectionKind = 'verse'): ChordSheet =>
+  sheet.sections.length >= MOST_SECTIONS
+    ? sheet
+    : { ...sheet, sections: [...sheet.sections, emptySection(kind)] }
+
+export function duplicateSection(sheet: ChordSheet, index: number): ChordSheet {
+  const section = sheet.sections[index]
+  if (!section || sheet.sections.length >= MOST_SECTIONS) return sheet
+  const sections = [...sheet.sections]
+  sections.splice(index + 1, 0, section)
+  return { ...sheet, sections }
+}
+
+export function removeSection(sheet: ChordSheet, index: number): ChordSheet {
+  if (sheet.sections.length === 1) return { ...sheet, sections: [emptySection()] }
+  return { ...sheet, sections: sheet.sections.filter((_, i) => i !== index) }
+}
+
+export function moveSection(sheet: ChordSheet, from: number, to: number): ChordSheet {
+  const sections = [...sheet.sections]
+  const [moved] = sections.splice(from, 1)
+  if (!moved) return sheet
+  sections.splice(clamp(to, 0, sections.length), 0, moved)
+  return { ...sheet, sections }
+}
+
+export interface ChordPlace {
+  readonly section: number
+  readonly index: number
+}
+
+export function moveChordAcross(sheet: ChordSheet, from: ChordPlace, to: ChordPlace): ChordSheet {
+  if (from.section === to.section)
+    return withSection(sheet, from.section, (s) => moveChord(s, from.index, to.index))
+  const source = sheet.sections[from.section]
+  const taken = source ? takeChord(source, from.index) : null
+  if (!taken) return sheet
+  const out = withSection(sheet, from.section, () => taken.rest)
+  return withSection(out, to.section, (s) => putChord(s, to.index, taken))
+}
+
+export const eachChord = (
+  section: SheetSection,
+  change: (chord: SheetChord) => SheetChord,
+): SheetSection => ({
+  ...section,
+  bars: section.bars.map((bar) => ({ chords: bar.chords.map(change) })),
+})
+
+export function relayMeter(sheet: ChordSheet, meter: SheetMeter): ChordSheet {
+  const from = beatsPerBar(sheet.meter)
+  const to = beatsPerBar(meter)
+  return {
+    ...sheet,
+    meter,
+    sections: sheet.sections.map((section) =>
+      eachChord(section, (each) => ({
+        ...each,
+        beats: clampBeats(each.beats % from === 0 ? (each.beats / from) * to : each.beats),
+      })),
+    ),
+  }
+}
+
+export function transposeSheet(sheet: ChordSheet, semitones: number): ChordSheet {
+  if (semitones === 0) return sheet
+  const key = transposedKey(sheet.key, semitones)
+  return {
+    ...sheet,
+    key,
+    sections: sheet.sections.map((section) =>
+      eachChord(section, (each) => ({
+        ...each,
+        chord: transposeChord(each.chord, sheet.key.tonic, key.tonic),
+      })),
+    ),
+  }
+}
+
+export interface PlayedChord {
+  readonly chord: Chord
+  readonly index: number
+  readonly from: number
+  readonly beats: number
+}
+export interface PlayedBar {
+  readonly section: number
+  readonly repeat: number
+  readonly bar: number
+  readonly startTick: Tick
+  readonly beats: number
+  readonly chords: readonly PlayedChord[]
+  readonly sectionStart: boolean
+  readonly fill: boolean
+}
+
+export function playOrder(sheet: ChordSheet): PlayedBar[] {
+  const played: PlayedBar[] = []
+  let tick = 0
+  sheet.sections.forEach((section, index) => {
+    const bars = sectionBars(section, sheet.meter)
+    const chords = sectionChords(section)
+    for (let repeat = 0; repeat < section.repeats; repeat++)
+      bars.forEach((bar, at) => {
+        played.push({
+          section: index,
+          repeat,
+          bar: at,
+          startTick: tick,
+          beats: bar.beats,
+          chords: bar.pieces.flatMap((piece): PlayedChord[] => {
+            const chord = chords[piece.chord]
+            return chord
+              ? [{ chord: chord.chord, index: piece.chord, from: piece.from, beats: piece.beats }]
+              : []
+          }),
+          sectionStart: repeat === 0 && at === 0,
+          fill: repeat === section.repeats - 1 && at === bars.length - 1,
+        })
+        tick += beatsToTicks(bar.beats)
+      })
+  })
+  return played
+}
+
+export const writtenOrder = (sheet: ChordSheet): PlayedBar[] =>
+  playOrder({ ...sheet, sections: sheet.sections.map((section) => ({ ...section, repeats: 1 })) })
+
+export function sheetToChart(
+  sheet: ChordSheet,
+  bars: readonly PlayedBar[] = playOrder(sheet),
+): Chart {
+  const rounds = new Map<string, ChartBar[]>()
+  for (const bar of bars) {
+    const round = `${bar.section}.${bar.repeat}`
+    rounds.set(round, [
+      ...(rounds.get(round) ?? []),
+      { beats: bar.beats, chords: bar.chords.map(({ chord, beats }) => ({ ...chord, beats })) },
+    ])
+  }
+  const sections = [...rounds.values()].map((bars): ChartSection => ({
+    lines: Array.from({ length: Math.ceil(bars.length / 4) }, (_, line) =>
+      bars.slice(line * 4, line * 4 + 4),
+    ),
+  }))
+  return { key: sheet.key, meter: sheet.meter, sections }
+}
+
+function joinShort(bars: readonly WrittenBar[], perBar: number): WrittenBar[] {
+  const joined: WrittenBar[] = []
+  let run: SheetChord[] = []
+  const length = (chords: readonly SheetChord[]) =>
+    chords.reduce((sum, each) => sum + each.beats, 0)
+  const flush = () => {
+    if (run.length > 0) joined.push({ chords: run })
+    run = []
+  }
+  for (const bar of bars) {
+    const beats = length(bar.chords)
+    if (beats >= perBar || length(run) + beats > perBar) flush()
+    if (beats >= perBar) joined.push(bar)
+    else run = [...run, ...bar.chords]
+    if (length(run) === perBar) flush()
+  }
+  flush()
+  return joined
+}
+
+const pickup = (bars: readonly { readonly beats: number }[], perBar: number): boolean =>
+  bars.length > 1 && (bars[0]?.beats ?? perBar) < perBar
+
+export function chartToSheet(chart: Chart, kinds: readonly SectionKind[]): ChordSheet | null {
+  const meter = SHEET_METERS.find((each) => each === chart.meter)
+  if (!meter) return null
+  const perBar = beatsPerBar(meter)
+  const written = chart.sections.slice(0, MOST_SECTIONS)
+  let held: Chord | null = null
+  const sections = written.map((section, index): SheetSection => {
+    const lines = section.lines.flat()
+    const bars = lines.map((bar, place): WrittenBar => {
+      const ending = index === written.length - 1 && place === lines.length - 1
+      const length = Math.max(
+        CHORD_BEATS.min,
+        Math.round(ending ? Math.max(bar.beats, perBar) : bar.beats),
+      )
+      let from = 0
+      const starts = bar.chords.map((each) => {
+        const at = Math.min(length, Math.round(from))
+        from += each.beats
+        return at
+      })
+      const chords = bar.chords.flatMap((each, at): SheetChord[] => {
+        const start = at === 0 ? 0 : (starts[at] ?? 0)
+        const beats = (starts[at + 1] ?? length) - start
+        const chord: Chord = {
+          root: each.root,
+          quality: each.quality,
+          ...(each.bass ? { bass: each.bass } : {}),
+        }
+        held = chord
+        return beats > 0 ? [{ chord, beats: clampBeats(beats) }] : []
+      })
+      if (chords.length > 0) return { chords }
+      return held ? { chords: [{ chord: held, beats: clampBeats(length) }] } : { chords: [] }
+    })
+    return {
+      kind: kinds[index] ?? 'verse',
+      repeats: 1,
+      variation: 1,
+      marks: NO_MARKS,
+      bars: joinShort(
+        (index === 0 && pickup(lines, perBar) ? bars.slice(1) : bars).filter(
+          (bar) => bar.chords.length > 0,
+        ),
+        perBar,
+      ),
+    }
+  })
+  const sheet = { key: chart.key, meter, sections: sections.filter((each) => each.bars.length > 0) }
+  return sheet.sections.length > 0 ? sheet : null
+}

@@ -1,0 +1,277 @@
+import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { Midi, Tick, TimeSignature } from '@/shared/lib/music'
+import type { NextLine, Score, StaffId, StaffLabels } from '@/shared/lib/notation'
+import { PageTextStyle, usePageText } from '../page-text'
+import { useSameWhileEqual } from '../use-same-while-equal'
+import { drawnStaves } from './drawn-staves'
+import type { ScoreLayout } from './layout'
+import { scoreHeight } from './size'
+import { ScoreSkeleton, type SkeletonBars } from './ScoreSkeleton'
+import { drawScore } from './verovio/draw'
+import { chosenParts } from './verovio/svg-chosen'
+import { markRanges } from './verovio/svg-range'
+import { NoteRangesShown } from './note-ranges'
+import { HiddenMarksShown, markHidden } from './hidden-marks'
+import { MusicFontShown, NotationStyleShown } from './notation-style'
+import { NoteSpelling } from '../note-spelling'
+import { TranslatedVerses } from './label-shifts'
+import './score.css'
+
+type Engraving =
+  | { readonly status: 'loading' }
+  | { readonly status: 'ready'; readonly layout: ScoreLayout }
+  | { readonly status: 'error' }
+
+export function ScoreView({
+  score,
+  scale,
+  fingers,
+  names = false,
+  muted,
+  staff,
+  staves,
+  timeBefore,
+  next,
+  labels,
+  selected,
+  fill,
+  gap,
+  bars,
+  numbered = false,
+  children,
+}: {
+  numbered?: boolean
+  gap?: number | undefined
+  bars?: SkeletonBars | undefined
+  score: Score
+  scale: number
+  fingers: boolean
+  names?: boolean
+  muted?: StaffId | undefined
+  staff?: StaffId | undefined
+  staves?: readonly StaffId[] | undefined
+  timeBefore?: TimeSignature | undefined
+  next?: NextLine | undefined
+  labels?: StaffLabels | undefined
+  fill?: number | undefined
+  selected?:
+    | {
+        readonly staff?: StaffId
+        readonly more?: readonly StaffId[]
+        readonly from: Tick
+        readonly to: Tick
+        readonly midi?: Midi | undefined
+        readonly grace?: boolean | undefined
+        readonly marks?: readonly string[] | undefined
+      }
+    | undefined
+  children?: (layout: ScoreLayout) => ReactNode
+}) {
+  const { t } = useTranslation('music')
+  const host = useRef<HTMLDivElement>(null)
+  const [engraving, setEngraving] = useState<Engraving>({ status: 'loading' })
+  const beforeCount = timeBefore?.count
+  const beforeUnit = timeBefore?.unit
+  const nextLine = useSameWhileEqual<NextLine | undefined>(
+    next ? { key: next.key, time: next.time, clefs: next.clefs } : undefined,
+  )
+  const shownLabels = useSameWhileEqual(labels)
+  const drawn = useSameWhileEqual(drawnStaves(score, staff, staves))
+  const textStyle = useContext(PageTextStyle)
+  const ranges = useContext(NoteRangesShown)
+  const hiddenShown = useContext(HiddenMarksShown)
+  const {
+    beams,
+    beamRests,
+    tupletNumber,
+    tupletBracket,
+    accidentals,
+    courtesy,
+    quarterTones,
+    lyricsPlace,
+  } = useContext(NotationStyleShown)
+  const text = usePageText()
+  const spell = useContext(NoteSpelling)
+  const font = useContext(MusicFontShown)
+  const translated = useContext(TranslatedVerses)
+
+  useEffect(() => {
+    const element = host.current
+    if (!element) return
+    const stopped = new AbortController()
+    drawScore(
+      score,
+      element,
+      {
+        scale,
+        fingers,
+        names,
+        spell,
+        staves: drawn,
+        timeBefore:
+          beforeCount === undefined || beforeUnit === undefined
+            ? undefined
+            : { count: beforeCount, unit: beforeUnit },
+        next: nextLine,
+        labels: shownLabels,
+        fill,
+        gap,
+        numbered,
+        text: textStyle,
+        font,
+        style: {
+          beams,
+          beamRests,
+          tupletNumber,
+          tupletBracket,
+          accidentals,
+          courtesy,
+          quarterTones,
+          lyricsPlace,
+        },
+      },
+      stopped.signal,
+    )
+      .then((layout) => {
+        if (layout && !stopped.signal.aborted) setEngraving({ status: 'ready', layout })
+      })
+      .catch(() => {
+        if (!stopped.signal.aborted) setEngraving({ status: 'error' })
+      })
+    return () => stopped.abort()
+  }, [
+    score,
+    scale,
+    fingers,
+    names,
+    spell,
+    drawn,
+    beforeCount,
+    beforeUnit,
+    nextLine,
+    shownLabels,
+    fill,
+    gap,
+    numbered,
+    textStyle,
+    beams,
+    beamRests,
+    tupletNumber,
+    tupletBracket,
+    accidentals,
+    courtesy,
+    quarterTones,
+    lyricsPlace,
+    font,
+  ])
+
+  useEffect(() => {
+    const element = host.current
+    if (!element || engraving.status !== 'ready') return
+    return markRanges(element, score, ranges)
+  }, [engraving, score, ranges])
+
+  useEffect(() => {
+    const element = host.current
+    if (!element || engraving.status !== 'ready') return
+    return markHidden(element, score, hiddenShown)
+  }, [engraving, score, hiddenShown])
+
+  const selectedStaff = selected?.staff
+  const selectedMore = useSameWhileEqual(selected?.more)
+  const selectedFrom = selected?.from
+  const selectedTo = selected?.to
+  const selectedKey = selected?.midi
+  const selectedGrace = selected?.grace === true
+  const selectedMark = selected?.marks?.join(' ')
+  useEffect(() => {
+    const element = host.current
+    if (!element || engraving.status !== 'ready' || selectedMark === undefined) return
+    const marked = selectedMark
+      .split(' ')
+      .flatMap((id) => (id ? [...element.querySelectorAll(`[id="${id}"]`)] : []))
+    for (const each of marked) each.classList.add('note-chosen')
+    return () => {
+      for (const each of marked) each.classList.remove('note-chosen')
+    }
+  }, [engraving, selectedMark])
+  useEffect(() => {
+    const element = host.current
+    if (
+      !element ||
+      selectedMark !== undefined ||
+      engraving.status !== 'ready' ||
+      selectedFrom === undefined ||
+      selectedTo === undefined
+    )
+      return
+    const keys =
+      selectedKey === undefined
+        ? null
+        : new Set(
+            (engraving.layout.heads ?? [])
+              .filter((head) => head.midi === selectedKey)
+              .map((head) => head.id),
+          )
+    const marked = chosenParts(
+      element,
+      {
+        staves: selectedStaff === undefined ? undefined : [selectedStaff, ...(selectedMore ?? [])],
+        from: selectedFrom,
+        to: selectedTo,
+      },
+      keys,
+      selectedGrace,
+    )
+    for (const each of marked) each.classList.add('note-chosen')
+    return () => {
+      for (const each of marked) each.classList.remove('note-chosen')
+    }
+  }, [
+    engraving,
+    selectedStaff,
+    selectedMore,
+    selectedFrom,
+    selectedTo,
+    selectedKey,
+    selectedGrace,
+    selectedMark,
+  ])
+
+  const size =
+    engraving.status === 'ready'
+      ? { width: engraving.layout.width, height: engraving.layout.height }
+      : { height: scoreHeight(score, drawn, gap) * scale, width: fill }
+  return (
+    <div className="relative isolate" style={size}>
+      <div
+        ref={host}
+        data-slot="score"
+        data-muted={muted}
+        data-numbered={numbered || undefined}
+        data-translated={translated.length > 0 ? translated.join(' ') : undefined}
+        aria-hidden
+        style={text}
+        className="pointer-events-none relative z-10"
+      />
+      {engraving.status === 'loading' ? (
+        <div className="absolute inset-x-0 top-0">
+          <ScoreSkeleton
+            systems={1}
+            staves={drawn.length}
+            height={scoreHeight(score, drawn, gap)}
+            scale={scale}
+            bars={bars}
+          />
+        </div>
+      ) : null}
+      {engraving.status === 'error' ? (
+        <p className="absolute inset-0 flex items-center text-muted-foreground">
+          {t('sheet.error')}
+        </p>
+      ) : null}
+      {engraving.status === 'ready' && children ? children(engraving.layout) : null}
+    </div>
+  )
+}

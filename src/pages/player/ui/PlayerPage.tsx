@@ -1,0 +1,363 @@
+import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
+import { ArrowUpDown, Highlighter } from 'lucide-react'
+import { useShallow } from 'zustand/react/shallow'
+import { useEffect, useEffectEvent, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  entryTitles,
+  isDegreePiece,
+  isLeadSheet,
+  isOwnSongId,
+  isPiece,
+  musicOf,
+  printedHeader,
+  harmonyOfVersion,
+  harmonyVersionId,
+  isBuiltInVersion,
+  selectHasVersion,
+  usePieces,
+  usePiecesStoreApi,
+  useRepertoire,
+  type Annotation,
+  type Piece,
+  pieceKey,
+} from '@/entities/piece'
+import { clearAnnotations, setAnnotation } from '@/features/manage-items'
+import {
+  useMidiCommands,
+  beatGroupInBar,
+  isSingleStaff,
+  stavesParam,
+  trackOf,
+  withTrack,
+  writtenBarAt,
+} from '@/features/playback'
+import { PieceInversions } from '@/features/preferences'
+import { singleStaff } from '@/shared/lib/notation'
+import { useShareSong, type SongToShare } from '@/features/share'
+import { useDuplicateSong } from '@/features/edit-score'
+import { useSongExport } from '@/features/files'
+import { selectTakesOf, useTakes } from '@/entities/take'
+import { useLocale, useKeyName } from '@/shared/i18n'
+import { useUp, useSetSearch } from '@/shared/lib'
+import { isCompound, transposition } from '@/shared/lib/music'
+import { ButtonLink, NotFound } from '@/shared/ui'
+import { SwingField, useScoreTracks } from '@/widgets/player'
+import {
+  AudioPanel,
+  PartsFold,
+  SongVersions,
+  useSongVersions,
+  type OpenedVersion,
+} from '@/widgets/player-setup'
+import type { PlayerSearch } from '../model/player-search'
+import { AS_WRITTEN, versionParams, versionSearch } from '../model/song-version-search'
+import { usePlayer } from '../model/use-player'
+import { usePlayerRecording } from '../model/use-player-recording'
+import { PieceSetup } from './PieceSetup'
+import { PlayerLayout } from './PlayerLayout'
+import { ClefChoice } from './ClefChoice'
+import { TransposePage } from './TransposePage'
+import { type VersionChoice } from './PlayCards'
+import { AnnotateBar } from './AnnotateBar'
+import { useSongHistory } from '@/widgets/score-view'
+
+const NO_MARKS: readonly Annotation[] = []
+
+function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
+  const { t } = useTranslation(['player', 'piece', 'songs', 'editor'])
+  const locale = useLocale()
+  const search = useSearch({ from: '/full-screen/play/$pieceId' })
+  const close = useUp()
+  const setSearch = useSetSearch<PlayerSearch>()
+  const {
+    choice,
+    performance,
+    player,
+    fit,
+    headings,
+    controls,
+    staves,
+    simplifies,
+    changeSetup,
+    changeTrack,
+    recordingSync,
+    syncRecording,
+    bestBefore,
+    live,
+  } = usePlayer(piece, search, setSearch)
+  const keyName = useKeyName()
+  const pieces = usePiecesStoreApi()
+  const marks = usePieces((state) => state.annotations[piece.id]) ?? NO_MARKS
+  const [annotating, setAnnotating] = useState(false)
+  const singles = (performance.staves ?? []).map((_, place) => singleStaff(place))
+  const solo =
+    singles.length > 0 &&
+    singles.every((id) => !trackOf(staves, id).play && !trackOf(staves, id).show)
+  const chosenVersion: VersionChoice = {
+    group: own && !search.app ? 'own' : solo || singles.length === 0 ? 'solo' : 'voice',
+    version: choice.version,
+  }
+  const chooseVersion = ({ group, version }: VersionChoice) => {
+    const voiced = group !== 'solo'
+    const next = singles.reduce(
+      (kept, id) => withTrack(kept, id, { play: voiced, show: voiced }),
+      staves,
+    )
+    setSearch({
+      version,
+      app: own && group !== 'own' ? true : undefined,
+      staves: group === 'own' ? search.staves : stavesParam(next),
+    })
+  }
+  const tracks = useScoreTracks({
+    staves: (performance.staves ?? []).map(({ clef }, place) => ({
+      clef,
+      name: isDegreePiece(piece) ? undefined : piece.staves?.[place]?.name,
+    })),
+    piano: !isLeadSheet(piece),
+    recording: piece.recording !== undefined,
+  })
+  const title = entryTitles(piece, locale).primary
+  const navigate = useNavigate()
+  const bar = writtenBarAt(performance, player.practice.state.beatGroup)
+  const { jumpToBeatGroup } = player.practice
+  const goToBar = (written: number) => {
+    const group = beatGroupInBar(performance, written)
+    if (group !== null) jumpToBeatGroup(group)
+  }
+  useMidiCommands({
+    play: player.practice.state.playing ? player.practice.stop : player.practice.play,
+    next: () => goToBar(bar + 1),
+    previous: () => goToBar(bar - 1),
+  })
+  const openAt = useEffectEvent((at: number) => {
+    goToBar(at - 1)
+    setSearch({ bar: undefined })
+  })
+  useEffect(() => {
+    if (search.bar !== undefined) openAt(search.bar)
+  }, [search.bar])
+  const shareSong = useShareSong()
+  const sharing: SongToShare | null = !isOwnSongId(piece.id)
+    ? {
+        kind: 'piece',
+        id: piece.id,
+        title,
+        played: { transpose: search.transpose ?? 0, version: choice.version },
+      }
+    : isDegreePiece(piece)
+      ? null
+      : { kind: 'own', song: { title, music: musicOf(piece) } }
+  const share = sharing
+    ? {
+        onSelect: () => shareSong(sharing),
+      }
+    : undefined
+  const duplicate = useDuplicateSong(piece, title)
+  const files = useSongExport(piece)
+  const takes = useTakes(useShallow((state) => selectTakesOf(state, piece.id)))
+  const levels = controls.has('simplify')
+    ? (['original', 'simple', 'easy'] as const)
+    : (['original'] as const)
+  const versions = useSongVersions(piece, levels)
+  const openVersion =
+    search.ver && versions.list.some((saved) => saved.id === search.ver)
+      ? search.ver
+      : choice.harmony
+        ? harmonyVersionId(choice.harmony)
+        : choice.version
+  const openOne = (opened: OpenedVersion) =>
+    setSearch(
+      opened.saved
+        ? { ...AS_WRITTEN, ...versionSearch(opened.saved.params), ver: opened.id }
+        : opened.harmony !== null
+          ? { ...AS_WRITTEN, harmony: opened.harmony, ver: undefined }
+          : { ...AS_WRITTEN, version: opened.id, ver: undefined },
+    )
+  const openDefault = useEffectEvent(() => {
+    if (search.ver !== undefined || Object.keys(versionParams(search)).length > 0) return
+    const saved = versions.list.find((each) => each.id === versions.opens)
+    const harmony = harmonyOfVersion(versions.opens)
+    if (saved) openOne({ id: saved.id, saved, harmony: null })
+    else if (harmony) openOne({ id: versions.opens, saved: null, harmony })
+    else if (isBuiltInVersion(versions.opens) && versions.opens !== 'original')
+      openOne({ id: versions.opens, saved: null, harmony: null })
+  })
+  useEffect(() => openDefault(), [])
+  const history = useSongHistory(piece.id, title)
+  const record = usePlayerRecording(
+    piece.id,
+    performance,
+    player.tempo,
+    performance.beatGroups[player.practice.state.beatGroup]?.bar ?? 0,
+    player.practice.stop,
+  )
+  const versionsPanel = (
+    <SongVersions
+      piece={piece}
+      levels={levels}
+      current={openVersion}
+      kept={versionParams(search)}
+      onOpen={openOne}
+    />
+  )
+  return (
+    <PieceInversions pieceId={piece.id}>
+      <PlayerLayout
+        bestBefore={bestBefore}
+        title={title}
+        history={history}
+        about={[keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }), piece.meter]}
+        version={versions.nameOf(openVersion)}
+        panel={search.panel ?? 'versions'}
+        onPanel={(panel) => setSearch({ panel: panel === 'versions' ? undefined : panel })}
+        transpose={{
+          by: transposition(pieceKey(piece).tonic, choice.tonic),
+          key: keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }),
+          home: keyName(pieceKey(piece)),
+          onBy: (by) => changeSetup({ transpose: by }),
+        }}
+        credits={isDegreePiece(piece) ? undefined : printedHeader(piece)}
+        layout={isDegreePiece(piece) ? undefined : piece.layout}
+        onClose={close}
+        view={search}
+        player={player}
+        performance={performance}
+        headings={headings}
+        piano={!isLeadSheet(piece)}
+        staves={isDegreePiece(piece) ? undefined : piece.staves}
+        record={record}
+        recordings={{
+          count: takes.length,
+          onSelect: () =>
+            void navigate({
+              to: '/edit/$pieceId',
+              params: { pieceId: piece.id },
+              search: { takes: true },
+            }),
+        }}
+        onEdit={() =>
+          void navigate({
+            to: '/edit/$pieceId',
+            params: { pieceId: piece.id },
+            search: bar > 0 ? { bar: bar + 1 } : {},
+            replace: true,
+          })
+        }
+        versions={versionsPanel}
+        setup={
+          <PieceSetup
+            piece={piece}
+            controls={controls}
+            choice={choice}
+            fit={fit}
+            swing={isCompound(piece.meter) ? null : search.swing}
+            simple={choice.version === 'simple' && simplifies}
+            tracks={tracks}
+            staves={staves}
+            onChange={changeSetup}
+            onStaves={changeTrack}
+            sync={piece.recording ? { ms: recordingSync, onChange: syncRecording } : undefined}
+            onSwing={player.setSwing}
+            arrangement={
+              controls.has('simplify')
+                ? {
+                    chosen: chosenVersion,
+                    own,
+                    voice: singles.length > 0,
+                    simplifies,
+                    onChoose: chooseVersion,
+                  }
+                : null
+            }
+          />
+        }
+        pages={[
+          {
+            id: 'transpose',
+            label: t('player:transpose.title'),
+            icon: ArrowUpDown,
+            value: keyName({ tonic: choice.tonic, minor: pieceKey(piece).minor }),
+            content: (
+              <TransposePage
+                piece={piece}
+                tonic={choice.tonic}
+                signature={choice.signature}
+                chordSymbols={choice.chordSymbols}
+                onChange={changeSetup}
+              />
+            ),
+          },
+        ]}
+        musicXml={files.musicXml}
+        graphics={files.graphics}
+        share={share}
+        duplicate={duplicate ?? undefined}
+        display={
+          isSingleStaff(piece) ? (
+            <ClefChoice value={choice.clef} onChange={(clef) => changeSetup({ clef })} />
+          ) : undefined
+        }
+        parts={
+          <PartsFold
+            tracks={tracks}
+            staves={staves}
+            onStaves={(next) => setSearch({ staves: stavesParam(next) })}
+          />
+        }
+        audio={
+          <AudioPanel
+            tracks={tracks}
+            staves={staves}
+            onStaves={(next) => setSearch({ staves: stavesParam(next) })}
+            live={live}
+          />
+        }
+        playback={
+          !controls.has('accompaniment') && controls.has('swing') && !isCompound(piece.meter) ? (
+            <SwingField swing={search.swing} onSwing={player.setSwing} />
+          ) : undefined
+        }
+        annotations={marks}
+        annotating={
+          annotating ? (
+            <AnnotateBar
+              at={performance.beatGroups[player.practice.state.beatGroup]?.tick ?? 0}
+              staves={isLeadSheet(piece) ? singles : ['treble', 'bass']}
+              onMark={(mark) => setAnnotation(pieces, piece.id, mark)}
+              onClear={(at, staff) => clearAnnotations(pieces, piece.id, at, staff)}
+              onDone={() => setAnnotating(false)}
+            />
+          ) : null
+        }
+        moreActs={[
+          {
+            key: 'annotations',
+            label: t('player:annotate.label'),
+            icon: Highlighter,
+            onSelect: () => setAnnotating(true),
+          },
+        ]}
+      />
+    </PieceInversions>
+  )
+}
+
+export function PlayerPage() {
+  const { pieceId } = useParams({ from: '/full-screen/play/$pieceId' })
+  const { t } = useTranslation('common')
+  const { app } = useSearch({ from: '/full-screen/play/$pieceId' })
+  const repertoire = useRepertoire()
+  const own = usePieces((state) => selectHasVersion(state, pieceId))
+  const original = own && app ? repertoire.original(pieceId) : undefined
+  const piece = original && isPiece(original) ? original : repertoire.piece(pieceId)
+  if (!piece) {
+    return (
+      <NotFound>
+        <ButtonLink render={<Link to="/songs" />}>{t('notFound.toSongs')}</ButtonLink>
+      </NotFound>
+    )
+  }
+  return <PiecePlayer key={piece.id} piece={piece} own={own} />
+}

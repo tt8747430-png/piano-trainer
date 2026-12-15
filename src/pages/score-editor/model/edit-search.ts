@@ -1,0 +1,25 @@
+export const EDITOR_PANELS = [
+  'versions',
+  'view',
+  'notation',
+  'instruments',
+  'layout',
+  'audio',
+  'none',
+] as const
+export type EditorPanel = (typeof EDITOR_PANELS)[number]
+
+export interface EditSearch {
+  readonly takes: boolean
+  readonly record: boolean
+  readonly bar?: number
+  readonly credits?: boolean
+  readonly staves?: string
+  readonly panel?: Exclude<EditorPanel, 'notation'>
+  readonly lower?: 'properties'
+}
+
+export interface ExampleSearch {
+  readonly n: number
+  readonly course?: string
+}

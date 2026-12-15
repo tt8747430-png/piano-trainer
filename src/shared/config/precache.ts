@@ -1,0 +1,3 @@
+export const PRECACHE_FILE_LIMIT = 2 * 1024 * 1024
+
+export const PRECACHE_ENGRAVER_LIMIT = 10 * 1024 * 1024

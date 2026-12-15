@@ -1,0 +1,40 @@
+node_modules
+/piano-data/
+dist
+dev-dist
+coverage
+.vercel
+# Config lives in the host's environment variables (Vercel's) and, on a machine, in .env.local: never in git.
+.env*
+!.env.example
+.superpowers/
+.DS_Store
+*.tsbuildinfo
+# Impeccable: per-machine settings and working files (design.json, decision/ and surfaces/ are kept)
+.impeccable/config.local.json
+.impeccable/questions/
+.impeccable/tmp/
+.impeccable/build/
+.impeccable/review/
+.impeccable/hook.cache.json
+
+# Agent worktrees: copies of the repo made by tooling, never committed.
+.claude/worktrees/
+
+# Local logs (a dev server run in the background)
+*.log
+
+# Personal Claude Code settings
+.claude/settings.local.json
+content-export/
+
+# Playwright
+/test-results/
+/playwright-report/
+
+# The YouTube transcripts run's cache
+scripts/youtube-transcripts/state/
+
+# Firecrawl CLI cache
+.firecrawl/
+__pycache__/

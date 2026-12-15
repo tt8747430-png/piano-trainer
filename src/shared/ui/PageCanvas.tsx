@@ -1,0 +1,331 @@
+import {
+  use,
+  useCallback,
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type FocusEvent,
+  type PointerEvent,
+  type ReactNode,
+} from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  fitWidth,
+  fitPage,
+  panBy,
+  reveal,
+  swallowClick,
+  useElementSize,
+  useLatestCallback,
+  zoomAt,
+  zoomEnds,
+  zoomStop,
+  type CanvasView,
+  cn,
+  RING_REACH,
+} from '@/shared/lib'
+import { useShortcuts } from '@/shared/lib/shortcuts'
+import { RevealContext, type Revealed } from './canvas-reveal'
+import { SheetPill } from './SheetPill'
+import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
+import { SheetToolsContext } from './sheet-tools'
+
+const DRAG_START = 6
+const WHEEL_ZOOM = Math.log(2) / 6 / 100
+const SETTLE_MS = 160
+
+function tallestLine(pages: HTMLElement | null): number | undefined {
+  let tallest = 0
+  for (const line of pages?.querySelectorAll<HTMLElement>('[data-slot="sheet-line"]') ?? [])
+    tallest = Math.max(tallest, line.offsetHeight)
+  return tallest > 0 ? tallest : undefined
+}
+
+export function PageCanvas({
+  column,
+  covered,
+  leastZoom,
+  children,
+}: {
+  column?: number | undefined
+  leastZoom?: number | undefined
+  covered?: { readonly right?: number; readonly bottom?: number } | undefined
+  children: ReactNode
+}) {
+  const { t } = useTranslation('music')
+  const viewport = useRef<HTMLDivElement>(null)
+  const content = useRef<HTMLDivElement>(null)
+  const screen = useElementSize(viewport)
+  const sheet = useElementSize(content)
+  const right = covered?.right ?? 0
+  const bottom = covered?.bottom ?? 0
+  const view = useRef<CanvasView>({ x: 0, y: 0, zoom: 1 })
+  const [zoom, setZoom] = useState(1)
+  const [fitted, setFitted] = useState(1)
+  const moved = useRef(false)
+  const tools = use(SheetToolsContext)
+  const host = use(CanvasZoomHost)
+
+  const settle = useRef(0)
+  useEffect(() => () => window.clearTimeout(settle.current), [])
+  const show = useCallback((next: CanvasView) => {
+    view.current = next
+    const element = content.current
+    if (element) {
+      element.style.transform = `translate(${next.x}px, ${next.y}px) scale(${next.zoom})`
+      element.style.setProperty('--canvas-left', String(-next.x / next.zoom))
+      element.style.willChange = 'transform'
+      window.clearTimeout(settle.current)
+      settle.current = window.setTimeout(() => {
+        element.style.willChange = ''
+      }, SETTLE_MS)
+    }
+    setZoom(next.zoom)
+  }, [])
+
+  const bring = useCallback(
+    (target: Revealed) => {
+      const pages = content.current
+      if (!pages) return
+      const box = target instanceof Element ? target.getBoundingClientRect() : target
+      const origin = pages.getBoundingClientRect()
+      const { zoom: at } = view.current
+      show(
+        reveal(
+          view.current,
+          {
+            top: (box.top - origin.top) / at,
+            bottom: (box.bottom - origin.top) / at,
+            left: (box.left - origin.left) / at,
+            right: (box.right - origin.left) / at,
+          },
+          { width: screen.width - right, height: screen.height - bottom },
+        ),
+      )
+    },
+    [show, screen.width, screen.height, right, bottom],
+  )
+  const revealed = useRef<Element | null>(null)
+  const revealElement = useCallback(
+    (target: Revealed) => {
+      if (target instanceof Element) revealed.current = target
+      bring(target)
+    },
+    [bring],
+  )
+
+  const fit = useCallback(() => {
+    if (screen.width <= 0 || sheet.width <= 0) return
+    const whole = fitWidth(sheet, column, screen, { right, line: tallestLine(content.current) })
+    setFitted(whole.zoom)
+    show(leastZoom !== undefined && leastZoom > whole.zoom ? { ...whole, zoom: leastZoom } : whole)
+    const line = revealed.current?.isConnected
+      ? revealed.current
+      : content.current?.querySelector('[data-slot="sheet-line"]')
+    if (line) bring(line)
+  }, [show, sheet, column, screen, right, bring, leastZoom])
+
+  useLayoutEffect(() => {
+    moved.current = false
+  }, [leastZoom])
+  useLayoutEffect(() => {
+    if (!moved.current) fit()
+  }, [fit])
+
+  const zoomBy = (factor: number) => {
+    moved.current = true
+    show(
+      zoomAt(view.current, view.current.zoom * factor, {
+        x: screen.width / 2,
+        y: screen.height / 2,
+      }),
+    )
+  }
+
+  const ratio = zoom / fitted
+  const { least, most } = zoomEnds(ratio)
+  const zoomStep = useLatestCallback((direction: 1 | -1) =>
+    zoomBy((zoomStop(view.current.zoom / fitted, direction) * fitted) / view.current.zoom),
+  )
+  const toRatio = useLatestCallback((next: number) => zoomBy((next * fitted) / view.current.zoom))
+  const toFitWidth = useLatestCallback(() => {
+    moved.current = false
+    fit()
+  })
+  const toFitPage = useLatestCallback(() => {
+    const pages = content.current
+    const box = viewport.current?.getBoundingClientRect()
+    if (!pages || !box) return
+    const middle = box.top + box.height / 2
+    const nearest = [
+      ...pages.querySelectorAll<HTMLElement>('[data-slot="sheet-page"]'),
+    ].reduce<HTMLElement | null>((best, page) => {
+      const distance = (each: HTMLElement) => {
+        const at = each.getBoundingClientRect()
+        return Math.abs(at.top + at.height / 2 - middle)
+      }
+      return best === null || distance(page) < distance(best) ? page : best
+    }, null)
+    if (!nearest) return
+    moved.current = true
+    const origin = pages.getBoundingClientRect()
+    const at = nearest.getBoundingClientRect()
+    const { zoom: scale } = view.current
+    show(
+      fitPage(
+        {
+          left: (at.left - origin.left) / scale,
+          top: (at.top - origin.top) / scale,
+          width: at.width / scale,
+          height: at.height / scale,
+        },
+        screen,
+        right,
+      ),
+    )
+  })
+  useShortcuts(
+    t('sheet.canvas.keys'),
+    [
+      {
+        label: t('sheet.canvas.zoomIn'),
+        combo: { code: 'Equal', mod: true },
+        repeat: true,
+        run: () => (most ? undefined : zoomStep(1)),
+      },
+      {
+        label: t('sheet.canvas.zoomOut'),
+        combo: { code: 'Minus', mod: true },
+        repeat: true,
+        run: () => (least ? undefined : zoomStep(-1)),
+      },
+      { label: t('sheet.canvas.fitWidth'), combo: { code: 'Digit0', mod: true }, run: toFitWidth },
+    ],
+    { scope: 'view' },
+  )
+  useEffect(() => {
+    host?.({
+      percent: Math.round(ratio * 100),
+      least,
+      most,
+      zoomIn: () => zoomStep(1),
+      zoomOut: () => zoomStep(-1),
+      fitWidth: toFitWidth,
+      fitPage: toFitPage,
+      to: toRatio,
+    })
+  }, [host, ratio, least, most, zoomStep, toFitWidth, toFitPage, toRatio])
+  useEffect(() => (host ? () => host(null) : undefined), [host])
+  useEffect(() => {
+    const element = viewport.current
+    if (!element) return
+    const onWheel = (event: WheelEvent) => {
+      event.preventDefault()
+      moved.current = true
+      const box = element.getBoundingClientRect()
+      const size = { width: box.width, height: box.height }
+      const pages = content.current
+      const drawn = { width: pages?.offsetWidth ?? 0, height: pages?.offsetHeight ?? 0 }
+      show(
+        event.ctrlKey || event.metaKey
+          ? zoomAt(view.current, view.current.zoom * Math.exp(-event.deltaY * WHEEL_ZOOM), {
+              x: event.clientX - box.left,
+              y: event.clientY - box.top,
+            })
+          : panBy(view.current, -event.deltaX, -event.deltaY, drawn, size),
+      )
+    }
+    element.addEventListener('wheel', onWheel, { passive: false })
+    return () => element.removeEventListener('wheel', onWheel)
+  }, [show])
+
+  const pointers = useRef(new Map<number, { x: number; y: number }>())
+  const dragging = useRef(false)
+  const hand = use(CanvasHand)
+  const onHandDown = (event: PointerEvent<HTMLDivElement>) => {
+    if (!hand || event.button !== 0) return
+    const target = event.target
+    if (target instanceof Element && target.closest('[data-slot="sheet-pill"]')) return
+    event.stopPropagation()
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+  }
+  const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
+    const target = event.target
+    if (!(target instanceof Element)) return
+    if (target.closest('[data-slot="sheet-pill"]')) return
+    if (event.button !== 0 || target.closest('[data-grip]')) return
+    if (event.pointerType === 'mouse' && target.closest('[data-choose-at]')) return
+    pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
+  }
+  const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
+    const last = pointers.current.get(event.pointerId)
+    if (!last || event.defaultPrevented) return
+    const now = { x: event.clientX, y: event.clientY }
+    const [first, second] = [...pointers.current.entries()]
+    if (first && second) {
+      const [[a, at], [, bt]] = [first, second]
+      const other = event.pointerId === a ? bt : at
+      const before = Math.hypot(last.x - other.x, last.y - other.y)
+      const after = Math.hypot(now.x - other.x, now.y - other.y)
+      const box = event.currentTarget.getBoundingClientRect()
+      const middle = { x: (now.x + other.x) / 2 - box.left, y: (now.y + other.y) / 2 - box.top }
+      const zoomed = zoomAt(view.current, view.current.zoom * (after / Math.max(before, 1)), middle)
+      show(panBy(zoomed, (now.x - last.x) / 2, (now.y - last.y) / 2, sheet, screen))
+      dragging.current = true
+      moved.current = true
+    } else {
+      if (!dragging.current && Math.hypot(now.x - last.x, now.y - last.y) < DRAG_START) return
+      if (!dragging.current) event.currentTarget.setPointerCapture(event.pointerId)
+      dragging.current = true
+      moved.current = true
+      show(panBy(view.current, now.x - last.x, now.y - last.y, sheet, screen))
+    }
+    pointers.current.set(event.pointerId, now)
+  }
+  const onFocus = (event: FocusEvent<HTMLDivElement>) => {
+    const target = event.target
+    if (target === event.currentTarget || !target.matches(':focus-visible')) return
+    const box = target.getBoundingClientRect()
+    bring({
+      top: box.top - RING_REACH,
+      bottom: box.bottom + RING_REACH,
+      left: box.left - RING_REACH,
+      right: box.right + RING_REACH,
+    })
+  }
+  const onPointerUp = (event: PointerEvent<HTMLDivElement>) => {
+    if (hand && pointers.current.has(event.pointerId) && event.type !== 'pointercancel')
+      swallowClick()
+    pointers.current.delete(event.pointerId)
+    if (pointers.current.size > 0 || !dragging.current) return
+    if (event.type !== 'pointercancel') swallowClick()
+    dragging.current = false
+  }
+
+  return (
+    <div
+      ref={viewport}
+      role="region"
+      aria-label={t('sheet.canvas.label')}
+      data-slot="page-canvas"
+      className={cn(
+        'relative h-full min-h-0 cursor-grab touch-none overflow-clip bg-muted/50 select-none active:cursor-grabbing',
+        hand && '[&_*]:cursor-grab active:[&_*]:cursor-grabbing',
+      )}
+      onPointerDownCapture={onHandDown}
+      onPointerDown={onPointerDown}
+      onPointerMove={onPointerMove}
+      onPointerUp={onPointerUp}
+      onPointerCancel={onPointerUp}
+      onFocus={onFocus}
+    >
+      <div ref={content} className="absolute top-0 left-0 w-max origin-top-left">
+        <RevealContext value={revealElement}>
+          <CanvasScale value={zoom}>{children}</CanvasScale>
+        </RevealContext>
+      </div>
+      {tools ? <SheetPill covered={covered}>{tools}</SheetPill> : null}
+    </div>
+  )
+}

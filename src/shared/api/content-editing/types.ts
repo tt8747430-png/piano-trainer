@@ -1,0 +1,43 @@
+import type { ContentKind } from '../content'
+import type { NetResult } from '../network'
+
+export interface ContentDraft {
+  readonly body: unknown
+  readonly meta: Readonly<Record<string, unknown>>
+  readonly updatedAt: string
+}
+
+export interface DraftListing {
+  readonly kind: ContentKind
+  readonly id: string
+  readonly title: unknown
+  readonly updatedAt: string
+  readonly published: boolean
+}
+
+export interface KeptVersion {
+  readonly version: string
+  readonly publishedAt: string
+}
+
+export interface ContentEditingPort {
+  published(kind: ContentKind, id: string): Promise<NetResult<unknown>>
+  create(
+    kind: ContentKind,
+    id: string,
+    draft: Pick<ContentDraft, 'body' | 'meta'>,
+  ): Promise<NetResult<void>>
+  drafts(): Promise<NetResult<readonly DraftListing[]>>
+  draft(kind: ContentKind, id: string): Promise<NetResult<ContentDraft | null>>
+  saveDraft(
+    kind: ContentKind,
+    id: string,
+    draft: Pick<ContentDraft, 'body' | 'meta'>,
+  ): Promise<NetResult<void>>
+  discardDraft(kind: ContentKind, id: string): Promise<NetResult<void>>
+  publish(kind: ContentKind, id: string): Promise<NetResult<string>>
+  versions(kind: ContentKind, id: string): Promise<NetResult<readonly KeptVersion[]>>
+  restore(kind: ContentKind, id: string, version: string): Promise<NetResult<void>>
+  unpublish(kind: ContentKind, id: string): Promise<NetResult<void>>
+  remove(kind: ContentKind, id: string): Promise<NetResult<void>>
+}

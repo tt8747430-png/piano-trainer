@@ -1,0 +1,48 @@
+import { Check, X } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { cn } from '@/shared/lib'
+
+type Mark = 'answer' | 'chosen' | 'other'
+
+const MARK: Record<Mark, string> = {
+  answer: 'border-learned text-foreground',
+  chosen: 'border-destructive text-destructive',
+  other: 'border-input text-muted-foreground',
+}
+
+export function AnsweredChoices({
+  choices,
+  answer,
+  chosen,
+}: {
+  choices: readonly { value: string; label: string }[]
+  answer: string
+  chosen: string | null
+}) {
+  const { t } = useTranslation('quiz')
+  const markOf = (value: string): Mark =>
+    value === answer ? 'answer' : value === chosen ? 'chosen' : 'other'
+  return (
+    <ul aria-label={t('answers')} className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      {choices.map(({ value, label }) => {
+        const mark = markOf(value)
+        return (
+          <li
+            key={value}
+            className={cn(
+              'flex h-12 items-center justify-center gap-2 rounded-control border bg-card px-5 text-base font-semibold',
+              MARK[mark],
+            )}
+          >
+            {mark === 'answer' ? <Check aria-hidden className="size-4 text-learned" /> : null}
+            {mark === 'chosen' ? <X aria-hidden className="size-4" /> : null}
+            {label}
+            {mark === 'other' ? null : (
+              <span className="sr-only">{t(mark === 'answer' ? 'theAnswer' : 'yourAnswer')}</span>
+            )}
+          </li>
+        )
+      })}
+    </ul>
+  )
+}

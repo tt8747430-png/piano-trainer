@@ -1,0 +1,10 @@
+project_id = "piano-trainer"
+
+[functions.request-account-deletion]
+verify_jwt = false
+
+[functions.purge-account]
+verify_jwt = false
+
+[functions.admin]
+verify_jwt = false

@@ -1,0 +1,114 @@
+import { useParams, useSearch } from '@tanstack/react-router'
+import { useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { courseLesson } from '@/entities/course'
+import { blankLesson, lessonById, type Lesson } from '@/entities/lesson'
+import { useLessonDraft } from '@/features/edit-score'
+import { localText, useLocale } from '@/shared/i18n'
+import { useUp } from '@/shared/lib'
+import { editsContent, useAccount } from '@/shared/lib/account'
+import { say } from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
+import { exampleTarget } from '../model/editor-target'
+import {
+  exampleBlock,
+  exampleMusic,
+  notesBlocks,
+  withNotesBlock,
+  type ExampleRefusal,
+  type NotesBlock,
+} from '../model/example-music'
+import { DraftGate, NotOpen } from '@/widgets/document'
+import { ScoreEditor } from './ScoreEditor'
+
+export function ExampleEditorPage() {
+  const { t } = useTranslation('editor')
+  const { account } = useAccount()
+  const { lessonId } = useParams({ from: '/full-screen/lessons/$lessonId/example' })
+  const { n, course } = useSearch({ from: '/full-screen/lessons/$lessonId/example' })
+  if (!editsContent(account)) return <NotOpen line={t('original.editorsOnly')} />
+  const lesson =
+    (course ? courseLesson(course, lessonId)?.lesson : lessonById(lessonId)) ??
+    blankLesson(lessonId)
+  return (
+    <ExampleOf
+      key={`${course ?? ''}/${lessonId}/${n}`}
+      lesson={lesson}
+      draftId={course ? `${course}/${lessonId}` : lessonId}
+      at={n}
+    />
+  )
+}
+
+function ExampleOf({ lesson, draftId, at }: { lesson: Lesson; draftId: string; at: number }) {
+  const { t } = useTranslation('editor')
+  const up = useUp()
+  const draft = useLessonDraft(lesson, draftId)
+  const { load, flush } = draft
+  const back = async () => {
+    await flush()
+    up()
+  }
+  if (load.state !== 'ready') return <DraftGate load={load} reopen={draft.reopen} />
+  const block = notesBlocks(load.value)[at]
+  if (!block) return <NotOpen kind="missing" line={t('example.missing')} />
+  return (
+    <ExampleScore
+      key={draft.opened}
+      opened={load.value}
+      block={block}
+      at={at}
+      save={draft.save}
+      back={() => void back()}
+    />
+  )
+}
+
+function ExampleScore({
+  opened,
+  block,
+  at,
+  save,
+  back,
+}: {
+  opened: Lesson
+  block: NotesBlock
+  at: number
+  save: (lesson: Lesson) => void
+  back: () => void
+}) {
+  const { t } = useTranslation('editor')
+  const locale = useLocale()
+  const { t: tc } = useTranslation('common')
+  const [target] = useState(() => {
+    let latest = opened
+    let refused: ExampleRefusal | null = null
+    return exampleTarget(
+      localText(opened.title, locale),
+      exampleMusic(block),
+      (music) => {
+        const current = notesBlocks(latest)[at] ?? block
+        const written = exampleBlock(music, current)
+        if (!written.ok) {
+          if (refused !== written.why) say(t(`example.refused.${written.why}`))
+          refused = written.why
+          return
+        }
+        refused = null
+        latest = withNotesBlock(latest, at, written.block)
+        save(latest)
+      },
+      back,
+    )
+  })
+  return (
+    <ScoreEditor
+      target={target}
+      done={
+        <Button variant="tool" className="px-4 font-semibold" onClick={back}>
+          {tc('editMode.done')}
+        </Button>
+      }
+    />
+  )
+}

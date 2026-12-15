@@ -1,0 +1,272 @@
+# R39-10 · Chord player, redesigned
+
+Premium here means a chord sheet that reads like a lead sheet and plays like Musicca's chord player: sections of bars,
+each chord tapped to change it, the keys showing what sounds, nothing on screen that is not the song.
+
+## How this spec is kept
+
+This file is the index. Each ruling as it stands is one line here and in full in `practice-chord-player/rulings.md`; the history,
+research and ports are in `practice-chord-player/history.md`. A change rewrites its line here and its ruling there.
+
+## The rulings (in full: `practice-chord-player/rulings.md`)
+
+- A song's chord versions in Chord sheets
+- A style keeps the sheet's tempo
+- The band shown as sheet music
+- A name filled for the learner is selected as it takes focus
+- Empty My chord sheets: its line 4 under the head, as a row is
+- Save as my chord sheet starts on the sheet's name, in a form 440 wide, as every board's
+- A sheet's, a popover's and the rail's title stand on a 20 line, as the kit's
+- Share on an unsaved sheet: Save and share, on the board too
+- Chord sheets' progression lines stay on the line, as the Progressions page's
+- Save and Rename rest at 50% on an empty name, as the app's
+- My chord sheets, empty, offers Save as my chord sheet…
+- No Toolkit of transitions in the Chord player
+- Chord sheets' heads 14 on a 20 line, as the app's
+- A saved sheet's ··· menu, words alone at the kit's 240
+- A saved sheet's row stands 8 from its ···
+- Every centred layer clears the toast left from before
+- An empty sheet rests the whole transport but Playback options
+- A band's popover clears the toast left from before, as every sheet
+- The band's pills in tabular figures
+- A chord's popover at 1024×768 may stand on the keys' tops
+- Piano patterns by their shelves
+- No Simplify, no Capo
+- What a wait ends in shows on the phone board too
+- Try again turns its toast in place
+- A failed audio export offers Try again in its toast
+- Audio (.wav) never saves a band with parts missing
+- A format picked on the phone's Export page closes ☰
+- Audio (.wav) renders a stretch at a time: seconds, not minutes
+- Making the audio… stays until the file is made
+- No ⌘N for a new chord
+- Export › Audio (.wav): the band once through, as a file
+- A section's name, a heading over its button
+- The chart's first section and the Chords panel: titles level, boxes not
+- A popover lines up with its control's nearer edge of the region it scrolls in, not the screen
+- Even bars before a long name at full size
+- A pill names its value first: "C major, Key", "92 BPM, Tempo", "Pop 1, Style"
+- A section's repeat pill named by its words: "× 1, repeat"
+- The phone's Genos lamps 4 apart on the smaller phone
+- A picker's list rows 2 apart, as drawn
+- The board's picker sheets stand on the keys, as the app's
+- ☰ shows open on its pages, on the board too
+- Shortcuts, a centred card 22 round, as every dialog
+- A picker's sheet stands on the keys too
+- Duration's − and + dim at 1 and 8 beats
+- Suggested chords are the sheet's key's
+- Quality names the diminished triad in words, as major and minor
+- A picker's list keeps above the keys the chord's sheet stands on
+- A picker in a sheet opens its own layer, as the app's
+- A chord's Quality, Bass note and a section's kind are the app's lists; the keys light the chord picked
+- A chord's Root is the app's octave grid
+- Key's grid names each key as the key is named
+- On its side, ☰ beside its button, Playback options beside the speaker
+- The chord symbol field asks for no correction
+- The count-in's beats over Full's Genos
+- Backspace keeps the focus in the grid
+- One main, one h1, the name's label its words
+- On its side, every sheet over the chart stands at the half away, and Full steps aside for it
+- A phone's chord sheet leaves its chord room on a short screen
+- A letter types a new chord on the + too, and is taken at once
+- On its side, the compact Genos row in the header
+- An empty section says Add a chord
+- The count-in's beat grows from 0.95, never further
+- Opening the Genos place sets nothing
+- A toast left from before steps aside for the count-in
+- A tile's name starts with what it shows
+- On its side, a chord's sheet takes the half away from the chord
+- Print writes the chart as Written as says
+- Written as rewrites the chart; a numeral's figures raised
+- A numeral's sharp is ♯, as its flat is ♭
+- A minor key's chords, its own scale's, V from the harmonic minor
+- Space plays from a chord; Alt and an arrow move it; Shortcuts in the columns it fills
+- A part in a shorter meter joined into the sheet's bars
+- A song on a pickup opens at its first full bar, its last bar whole
+- A song's B part opens as its Bridge
+- The count-in centred on the chart
+- The look-ahead no more than a quarter of the screen
+- The name's ⌄ after its last word, on the band too
+- The count-in counted large over the screen, as the Player's
+- A picked chord's length handle reaches no other chord
+- A bar's chords stand together
+- The band's sheet name takes two lines before an ellipsis
+- The keys' feet 9 and 6, the black keys 62% long
+- Export shows with Print, once a bar holds a chord
+- A chord's sheet says when its bar holds the wrong count
+- A section's name button is called "Verse settings"
+- A printed chart says its key, time and tempo
+- A chord changed in its sheet sounds once
+- A toast left from before steps aside for any sheet, a laptop's popover too
+- Print, the Player's, on the Chord player
+- A sheet's title a heading
+- A section's grip, a button named Move Verse
+- The board's keys, a keyboard of named keys
+- Loop named by its section on the board too; the metronome's tip its state alone
+- ☰'s pages at a phone page's sizes again; Tempo's steps named; the root grid on the scales
+- A recent sheet, a checkbox item
+- Save as my chord sheet… right after the sheets
+- The sheet in hand wears its bar's name in the name's menu
+- A band popover opens at its control, whatever the sheet's name
+- Playback options on a phone at a phone page's sizes, and no sheet past 86%
+- A ☰ page holds the drawer's height
+- The ⌄ follows the name; the state beside it, or under a longer name
+- Progressions' rows only for a sheet with chords
+- One button shows Playback options open
+- A section's chords named as a group
+- A section's name says it opens its settings
+- A key chord named by its chord first
+- Sharing that fails, and a link opening, drawn
+- A chord typed, drawn
+- The Genos's two other connection states, drawn
+- Repeats' − and + named by the act, on the board too
+- Audio keeps one instrument on, on the board too
+- Loop names the section
+- A link that opens no sheet, drawn
+- The laptop band's choices, kept in one row
+- Copy link closes Share and says so
+- A chord's box answers a pointer
+- The chord's sheet titled by the chord as the chart sets it
+- Save says so, on the board too
+- No toast where the screen already shows it
+- Opening a sheet and discarding a draft, with Undo, on the board too
+- A time signature changed, with Undo, on the board too
+- Randomize chords, on the board too, with Undo
+- Duplicate at a full library says so
+- One set of columns for the whole chart; a row's bars about as wide as each other
+- Shortcuts names typing a chord
+- A bar's wrong-length mark is a 44 target that opens its first chord
+- A section head's buttons named by what they show
+- Add section adds an empty Verse; the last section empties, never goes
+- A section's Delete, then Undo, on the board too
+- Duplicate section says so
+- A toast comes and goes in place
+- The chord sheet's controls named as one, on both
+- Delete removes the chord, then Undo
+- Duplicate copies the chord, then the sheet closes
+- A chord comes up 16 over its sheet, no further
+- The header's card reaches up through the status bar's inset
+- A laptop's sheet opens over its control where the room under it is short
+- A chord added comes up with its sheet; the last rows too
+- A laptop's sheet popover never runs off the screen
+- Suggested chords, the app's: the key's, likeliest first, without the chord picked
+- A phone's chord sheet stands on the keys
+- The app's songs in the library
+- The library on one edge; a short beat's name at the chart's size
+- The keys lower on a phone on its side
+- The chart follows play with two rows ahead
+- A long sheet name takes two lines
+- Arrows move between the chords
+- The chord edited stays in sight on a phone
+- A phone row of one bar where two cannot hold the names
+- The arranger's Start is Play
+- A chord's name whole in its tile
+- The status bar continues the header; notices at the foot
+- ☰ a drawer, its places drawers with ‹; Audio inside Playback options
+- Follow a MIDI arranger, one home per size
+- One way to each act: three duplicates gone
+- Genos: Follow first, the panel under it
+- The chart's first head level with the panel's title
+- Tab reaches a key in sight, and a toast shows its focus
+- The rail, one stop on the keyboard
+- A band's popover stays under the band on a short screen
+- Share on someone's sheet, Copy link alone
+- Share offline, said over Copy link
+- A footnote stays a footnote
+- The laptop's toast 28 over the keys
+- The chart's bars 8 apart at every width
+- A tablet's keys a phone's size, more of them
+- ☰'s card lifts as the board's
+- A key hint, the smallest mark
+- A bar 8 round
+- The phone's state in its colour
+- The Genos panel's title names the Main that plays
+- The chart ends 24 under its last part
+- A menu's hairline, the kit's one
+- The band a finger's size on a touch screen
+- Playing: Stop's square, Play answering at once, the chord in full
+- The chord shown stays in sight
+- The band's Undo takes back an edit, and rests without one
+- The keys show the chord picked while stopped
+- The sheet in hand deleted reads Not saved
+- A sheet at its trigger 760 at most
+- A laptop's form 480, a name alone too
+- Rename over the library; the row menu's icons the app's for now
+- The phone's library a page with ←
+- My chord sheets empty, said
+- All chord sheets, the library on the board; Delete with Undo
+- A level, the app's slider on the board
+- R76's Edit layout gone from the code too
+- Share at the name; a menu 4 under its button
+- Share, the board's form; signed out drawn
+- Volume in place, in Audio
+- A stepper's value without side padding; 16 on a phone's page
+- A sheet's pickers at the board's widths, the chevrons at their end
+- The chosen one marked by Lucide's check
+- ☰'s glyphs at 24
+- The rail's Search opens the app's palette
+- Shortcuts on a laptop, the boards' card, in the app
+- Shortcuts, the siblings' card; Space plays, never the pedal
+- The phone's Genos row at most 560, centred
+- The Genos card at the board's 12; Try again a quiet pill
+- No Main lit at rest, on the board too
+- A toast in two lines at most
+- A long chart keeps Add section whole
+- A section's Genos marks, the board's heads; laptop sheets 12 apart, at their trigger
+- A phone's toast 12 over the foot
+- A laptop's toast centres on the chart
+- Loop this section a switch row of 48
+- A sheet's acts as wide as their words
+- Repeats' − and + rest at their bounds
+- A phone's settings pages at a finger's size
+- MIDI's words at the board's sizes
+- The Genos lamps 44 and 10 round
+- The segmented track concentric; a panel's head at the font's leading
+- A new sheet's state and its Play, the app's
+- Four bars a row from 600 wide
+- Create closes the form, no hairline foot
+- A phone sheet clears the toast, board and app
+- The phone header wider than a phone
+- A panel's title level with the chart
+- The band's Style, the families' list
+- A band's popover at its trigger, 8 under the band, measured
+- The Genos pill one label
+- The docked Genos says Start/Stop
+- A new sheet is saved from its name
+- One value per setting on every face; a play-along counts in
+- New sheet, at once, with Undo
+- Genos and Shortcuts, two glyphs
+- A section's sheet: only what its head cannot hold
+- A picker wears the up-down chevrons
+- One word for a keyboard not there; popovers from their trigger
+- Styles by family, the feel where it differs
+- Tempo, the Metronome's face; every ☰ row a page
+- Chart's two settings one shape; the phone's pages as the boards'
+- A section's Genos tag never empty
+- The Genos lamps' names in sentence case; the panel no strip of its own
+- Key, the twelve keys in sight
+- Playback options one card, the metronome's three modes, Randomize kept
+- Ported now, and the loop on the Chord player alone
+- The section's sheet and Share, the same heads
+- The Genos lamps and MIDI, the app's own signs
+- Audio, Chart and Style in the Player's page shape
+- Audio, the Player's word; the chart its own glyph
+- One icon, one meaning
+- Export, the Player's shape
+- The band under 1280
+- The Chord player in the Player's model
+- The layout is the learner's
+- Next after the Chords page (owner, 2026-11-13: "after that continue with the chords player and make all of its
+- Musicca's chart and dialog, tap to select, the dock over the keys
+
+## History (`practice-chord-player/history.md`)
+
+- Today
+- Will build (canvas row 10)
+- Reference: Musicca's chord player page (2026-11-11)
+- Sources
+- Canvas 171 (2026-11-13): the board redrawn to the rulings
+- Port to the app, R77 (ported 2026-11-27 and 28, every item; the build clean)
+- Port to the app, from canvas 171 (every item built: checked in the code 2026-11-28)
+- Ported (loop, 2026-11-14)
+- References (2026-11-08)

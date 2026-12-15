@@ -1,0 +1,8 @@
+dist
+dev-dist
+coverage
+package-lock.json
+.superpowers
+.claude
+.impeccable
+public

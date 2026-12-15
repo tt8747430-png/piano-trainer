@@ -1,0 +1,30 @@
+import { useCallback, useSyncExternalStore } from 'react'
+import type { SyncOutcome, SyncStatus } from '../sync'
+import { useAccountContext, type AccountContext } from './context'
+
+export function useAccount(): Pick<AccountContext, 'account' | 'ready' | 'auth'> {
+  const { account, ready, auth } = useAccountContext()
+  return { account, ready, auth }
+}
+
+export function useLearnerView(): {
+  on: boolean
+  role: AccountContext['realRole']
+  can: boolean
+  set: (on: boolean) => void
+} {
+  const { learnerView, setLearnerView, realRole } = useAccountContext()
+  return {
+    on: learnerView,
+    role: realRole,
+    can: realRole === 'editor' || realRole === 'admin',
+    set: setLearnerView,
+  }
+}
+
+export function useSync(): { status: SyncStatus; syncNow: () => Promise<SyncOutcome> } {
+  const { sync } = useAccountContext()
+  const status = useSyncExternalStore(sync.subscribe, sync.status)
+  const syncNow = useCallback(() => sync.syncNow(), [sync])
+  return { status, syncNow }
+}

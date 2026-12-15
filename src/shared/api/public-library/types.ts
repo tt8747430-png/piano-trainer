@@ -1,0 +1,90 @@
+import type { NetResult } from '../network'
+
+export const DESCRIPTION_MAX = 500
+
+export type PublicSort = 'new' | 'saved' | 'rated'
+
+export const PUBLIC_TYPES = ['original', 'arrangement', 'other'] as const
+export type PublicType = (typeof PUBLIC_TYPES)[number]
+export const isPublicType = (value: unknown): value is PublicType =>
+  PUBLIC_TYPES.some((each) => each === value)
+
+export const PUBLIC_LICENCES = [
+  'all-rights-reserved',
+  'cc-by',
+  'cc-by-sa',
+  'public-domain',
+] as const
+export type PublicLicence = (typeof PUBLIC_LICENCES)[number]
+export const isPublicLicence = (value: unknown): value is PublicLicence =>
+  PUBLIC_LICENCES.some((each) => each === value)
+
+export const TAGS_MAX = 8
+export const TAG_MAX = 24
+
+export const RATED_MIN = 3
+
+export interface PublicRating {
+  readonly average: number
+  readonly count: number
+}
+
+export type PublicKind = 'song' | 'pattern'
+
+export interface PublicEntry {
+  readonly id: string
+  readonly kind: PublicKind
+  readonly title: string
+  readonly authorName: string
+  readonly authorAvatar: string | null
+  readonly saves: number
+  readonly publishedAt: string
+  readonly rating: PublicRating | null
+  readonly opening?: string
+  readonly meta: {
+    readonly key?: string
+    readonly meter?: string
+    readonly rh?: string
+    readonly lh?: string
+    readonly description?: string
+    readonly composer?: string
+    readonly type?: PublicType
+    readonly tags?: readonly string[]
+    readonly licence?: PublicLicence
+  }
+}
+
+export interface Publication {
+  readonly kind: PublicKind
+  readonly sourceId: string
+  readonly title: string
+  readonly authorName: string
+  readonly meta: PublicEntry['meta']
+  readonly body: unknown
+  readonly version: string
+}
+
+export interface Published {
+  readonly sourceId: string
+  readonly id: string
+  readonly version: string
+}
+
+export type ReportReason = 'not-theirs' | 'offensive' | 'spam' | 'broken'
+
+export interface PublicLibrary {
+  browse(options: {
+    kind: PublicKind
+    sort: PublicSort
+    query: string
+    tag?: string
+  }): Promise<NetResult<readonly PublicEntry[]>>
+  item(id: string): Promise<NetResult<{ entry: PublicEntry; body: unknown } | null>>
+  publish(publication: Publication): Promise<NetResult<Published>>
+  unpublish(sourceId: string): Promise<NetResult<void>>
+  mine(): Promise<NetResult<readonly Published[]>>
+  save(id: string): Promise<NetResult<number>>
+  report(id: string, reason: ReportReason, note: string): Promise<NetResult<void>>
+  rate(id: string, stars: number): Promise<NetResult<PublicRating>>
+  myRating(id: string): Promise<NetResult<number | null>>
+}

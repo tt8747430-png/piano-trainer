@@ -1,0 +1,74 @@
+import {
+  LEFT_FIGURES,
+  playableFigure,
+  playablePattern,
+  RIGHT_FIGURES,
+  type PatternBook,
+} from '@/entities/pattern'
+import {
+  choosableChordSize,
+  harmoniesOf,
+  isDegreePiece,
+  pieceFit,
+  pieceKey,
+  type Piece,
+} from '@/entities/piece'
+import { ownChoice, type PracticeChoice, type SongVersion } from '@/features/playback'
+import { transposedKey } from '@/shared/lib/music'
+import type { SetupChange, SetupParams } from '@/widgets/player-setup'
+import type { PracticeView } from '@/widgets/player'
+import { ownLeftOut } from './own-left-out'
+
+export const PLAYER_PANELS = ['versions', 'view', 'audio', 'none'] as const
+export type PlayerPanel = (typeof PLAYER_PANELS)[number]
+
+type PieceParams = SetupParams & { readonly version?: SongVersion; readonly harmony?: string }
+
+export type PlayerSearch = PracticeView &
+  SetupParams & {
+    readonly version: SongVersion
+    readonly harmony?: string
+    readonly app?: boolean
+    readonly ver?: string
+    readonly bar?: number
+    readonly staves?: string
+    readonly panel?: Exclude<PlayerPanel, 'versions'>
+  }
+
+export function resolveChoice(
+  piece: Piece,
+  search: PieceParams,
+  book: PatternBook,
+): PracticeChoice {
+  const own = ownChoice(piece)
+  const fit = pieceFit(piece)
+  const key = pieceKey(piece)
+  return {
+    tonic: search.transpose ? transposedKey(key, search.transpose).tonic : own.tonic,
+    pattern: playablePattern(book, search.pattern, own.pattern, fit),
+    rh: playableFigure(search.rh, RIGHT_FIGURES, fit),
+    lh: playableFigure(search.lh, LEFT_FIGURES, fit),
+    inversion: search.inversion ?? null,
+    nearest: search.nearest !== false,
+    chordSize: choosableChordSize(piece) === null ? null : (search.chordSize ?? null),
+    tune: true,
+    version: search.version ?? 'original',
+    harmony: harmoniesOf(piece).some((each) => each.id === search.harmony)
+      ? (search.harmony ?? null)
+      : null,
+    signature: search.tkey !== false,
+    chordSymbols: search.tchords !== false,
+    clef: search.clef ?? null,
+  }
+}
+
+export function searchPatch(piece: Piece, change: SetupChange): SetupChange {
+  const own = ownChoice(piece)
+  const written = ownLeftOut(change, {
+    pattern: own.pattern,
+    chordSize: isDegreePiece(piece) ? piece.chordSize.default : undefined,
+  })
+  return 'transpose' in change
+    ? { ...written, transpose: change.transpose === 0 ? undefined : change.transpose }
+    : written
+}

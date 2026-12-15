@@ -1,0 +1,457 @@
+import {
+  CHORD_QUALITIES,
+  MIDDLE_C,
+  chordFamily,
+  chordSkill,
+  chordSymbol,
+  INTERVAL_GROUPS,
+  INTERVALS,
+  keyParam,
+  keySignature,
+  keyScale,
+  midi,
+  numeralChord,
+  parseNumerals,
+  PITCH_CLASSES,
+  pitchClass,
+  pitchClassOf,
+  placeChord,
+  placeScale,
+  qualityRootSpelling,
+  rootSpelling,
+  sameNote,
+  scaleRootSpelling,
+  skillOf,
+  spellAbove,
+  spellChord,
+  spellScale,
+  type ChordQuality,
+  type ReferenceInterval,
+  type Key,
+  type Midi,
+  type PitchClass,
+  type ScaleKind,
+  type SkillId,
+  type SpelledNote,
+  isTableQuality,
+} from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
+import type { IntervalWay } from '@/shared/lib/schedule'
+import { cadenceIn, cadencePlays, voiceCadence, type Cadence } from './ladders/cadences'
+import { EAR_SCALES } from './ladders/ear'
+import type { ChordQuestion, IntervalQuestion, Question } from './round-machine'
+import type { CardSide, Drill } from './trainer-view'
+
+export interface ChordItem {
+  readonly root: SpelledNote
+  readonly quality: ChordQuality
+  readonly inversion: number | null
+}
+
+export interface ReadNote {
+  readonly key: Midi
+  readonly spelled: SpelledNote
+  readonly clef: StaffId
+}
+
+export type Asks =
+  | {
+      readonly kind: 'skills'
+      readonly skills: readonly SkillId[]
+      readonly roots?: readonly PitchClass[]
+      readonly ordered?: boolean
+    }
+  | {
+      readonly kind: 'chords'
+      readonly drill: Drill
+      readonly chords: readonly ChordItem[]
+      readonly ordered?: boolean
+      readonly show?: CardSide
+      readonly arpeggio?: boolean
+    }
+  | {
+      readonly kind: 'intervals'
+      readonly drill: Drill
+      readonly intervals: readonly ReferenceInterval[]
+      readonly ways: readonly IntervalWay[]
+      readonly roots?: readonly SpelledNote[]
+      readonly show?: CardSide
+    }
+  | { readonly kind: 'scales'; readonly kinds: readonly ScaleKind[]; readonly descending: boolean }
+  | { readonly kind: 'notes'; readonly notes: readonly ReadNote[] }
+  | { readonly kind: 'signatures'; readonly keys: readonly Key[] }
+  | { readonly kind: 'degrees'; readonly keys: readonly Key[] }
+  | { readonly kind: 'roles'; readonly keys: readonly Key[]; readonly numerals: readonly string[] }
+  | {
+      readonly kind: 'progressions'
+      readonly keys: readonly Key[]
+      readonly lines: readonly string[]
+    }
+  | {
+      readonly kind: 'cadences'
+      readonly drill: Drill
+      readonly keys: readonly Key[]
+      readonly cadences: readonly Cadence[]
+      readonly show?: 'name' | 'staff'
+    }
+
+function numeralKeys(text: string, key: Key): Midi[] {
+  const [read] = parseNumerals(text) ?? []
+  if (!read) throw new RangeError(`${text} is not a numeral`)
+  const chord = numeralChord(read, key, 'triads')
+  const placed = placeChord(spellChord(chord.root, chord.quality), {
+    inversion: 0,
+    bothHands: false,
+  }).rh
+  const shift = pitchClassOf(chord.root) < pitchClassOf(key.tonic) ? 12 : 0
+  return placed.map((tone) => midi(tone.midi - 12 + shift))
+}
+
+const DRAWS = 8
+const OPTIONS = 4
+const EAR_LOW = midi(55)
+
+function itemAt<T>(items: readonly T[], index: number): T {
+  const item = items[index]
+  if (item === undefined) throw new RangeError(`No item ${index} of ${items.length}`)
+  return item
+}
+
+const pick = <T>(items: readonly T[], random: () => number): T =>
+  itemAt(items, Math.min(items.length - 1, Math.floor(random() * items.length)))
+
+const shuffled = <T>(items: readonly T[], random: () => number): T[] =>
+  items
+    .map((item) => ({ item, key: random() }))
+    .sort((a, b) => a.key - b.key)
+    .map(({ item }) => item)
+
+const withOthers = <T>(answer: T, others: readonly T[], random: () => number): T[] =>
+  shuffled(
+    [answer, ...[...new Set(others)].filter((other) => other !== answer).slice(0, OPTIONS - 1)],
+    random,
+  )
+
+const earOptions = <T>(answer: T, own: readonly T[], all: readonly T[], random: () => number) =>
+  withOthers(
+    answer,
+    [...shuffled(own, random), ...(own.length > 1 ? [] : shuffled(all, random))],
+    random,
+  )
+
+const EAR_INTERVALS: readonly ReferenceInterval[] = [
+  ...INTERVAL_GROUPS.simple.slice(1),
+  ...INTERVAL_GROUPS.compound,
+]
+
+function chordQuestion(item: ChordItem, skill: SkillId | undefined): ChordQuestion {
+  const tones = spellChord(item.root, item.quality)
+  const bass = item.inversion ? tones[item.inversion]?.note : undefined
+  return {
+    ...(skill ? { skill } : {}),
+    root: item.root,
+    quality: item.quality,
+    symbol: chordSymbol({ root: item.root, quality: item.quality, ...(bass ? { bass } : {}) }),
+    tones,
+    inversion: item.inversion,
+  }
+}
+
+function nameOptions(
+  question: ChordQuestion,
+  asked: readonly ChordQuality[],
+  random: () => number,
+) {
+  const family = chordFamily(question.quality)
+  const qualities = [
+    ...shuffled([...new Set(asked)], random),
+    ...shuffled(
+      CHORD_QUALITIES.filter((q) => chordFamily(q) === family),
+      random,
+    ),
+    ...shuffled(
+      CHORD_QUALITIES.filter((q) => chordFamily(q) !== family),
+      random,
+    ),
+  ].filter(
+    (quality) =>
+      quality !== question.quality &&
+      (question.inversion === null ||
+        spellChord(question.root, quality).length > question.inversion),
+  )
+  const soundOf = (quality: ChordQuality) =>
+    spellChord(question.root, quality)
+      .map((tone) => tone.pitchClass)
+      .toSorted((x, y) => x - y)
+      .join(' ')
+  const heard = new Set([soundOf(question.quality)])
+  const others = qualities
+    .filter((quality) => {
+      const sound = soundOf(quality)
+      if (heard.has(sound)) return false
+      heard.add(sound)
+      return true
+    })
+    .map(
+      (quality) =>
+        chordQuestion({ root: question.root, quality, inversion: question.inversion }, undefined)
+          .symbol,
+    )
+  return withOthers(
+    question.symbol,
+    [...new Set(others)].filter((s) => s !== question.symbol),
+    random,
+  )
+}
+
+function chordRound(
+  asks: Extract<Asks, { kind: 'chords' }>,
+  item: ChordItem,
+  random: () => number,
+): Question {
+  const chord = chordQuestion(item, chordSkill(item.quality))
+  const { skill: _rated, ...unrated } = chord
+  switch (asks.drill) {
+    case 'entry':
+      return { mode: 'build-chord', ...chord }
+    case 'flashcards':
+      return { mode: 'chord-card', ...unrated, show: asks.show ?? 'name' }
+    case 'quiz':
+    case 'ear': {
+      const options = nameOptions(
+        chord,
+        asks.chords.map((asked) => asked.quality),
+        random,
+      )
+      const heard = asks.drill === 'ear'
+      return {
+        mode: 'name-chord',
+        ...(heard ? unrated : chord),
+        options,
+        heard,
+        arpeggio: heard && asks.arpeggio === true,
+      }
+    }
+  }
+}
+
+const keyFrom = (from: Midi, root: SpelledNote): Midi =>
+  midi(from + pitchClass(pitchClassOf(root) - from))
+
+function intervalRound(asks: Extract<Asks, { kind: 'intervals' }>, random: () => number): Question {
+  const interval = pick(asks.intervals, random)
+  const lowNote = asks.roots?.length
+    ? pick(asks.roots, random)
+    : rootSpelling(pick(PITCH_CLASSES, random), false)
+  const low = keyFrom(asks.drill === 'ear' ? EAR_LOW : MIDDLE_C, lowNote)
+  const asked: IntervalQuestion = {
+    interval,
+    low,
+    high: midi(low + INTERVALS[interval].semitones),
+    lowNote,
+    highNote: spellAbove(lowNote, INTERVALS[interval]),
+    way: asks.drill === 'ear' ? pick(asks.ways, random) : 'up',
+  }
+  switch (asks.drill) {
+    case 'flashcards':
+      return { mode: 'interval-card', ...asked, show: asks.show ?? 'name' }
+    case 'entry':
+      return { mode: 'build-interval', ...asked }
+    case 'quiz':
+    case 'ear':
+      return {
+        mode: 'name-interval',
+        ...asked,
+        heard: asks.drill === 'ear',
+        options: earOptions(interval, asks.intervals, EAR_INTERVALS, random),
+      }
+  }
+}
+
+function skillRound(asks: Extract<Asks, { kind: 'skills' }>, index: number, random: () => number) {
+  const skill = asks.ordered
+    ? itemAt(asks.skills, index % asks.skills.length)
+    : pick(asks.skills, random)
+  const pc = pick(asks.roots?.length ? asks.roots : PITCH_CLASSES, random)
+  const target = skillOf(skill)
+  if (target.kind === 'scale') {
+    const root = scaleRootSpelling(pc, target.scale)
+    return {
+      mode: 'build-scale',
+      skill,
+      root,
+      kind: target.scale,
+      notes: spellScale(root, target.scale),
+    } as const
+  }
+  const item = {
+    root: qualityRootSpelling(pc, target.quality),
+    quality: target.quality,
+    inversion: null,
+  }
+  return { mode: 'build-chord', ...chordQuestion(item, skill) } as const
+}
+
+function cadenceRound(asks: Extract<Asks, { kind: 'cadences' }>, random: () => number): Question {
+  const key = pick(asks.keys, random)
+  const own = asks.cadences.filter((cadence) => cadenceIn(cadence, key))
+  const cadence = pick(own, random)
+  const voicing = voiceCadence(cadence, key)
+  switch (asks.drill) {
+    case 'flashcards':
+      return { mode: 'cadence-card', key, cadence, voicing, show: asks.show ?? 'name' }
+    case 'entry': {
+      const { at, inversion } = cadencePlays(cadence, key)
+      const played = voicing.chords[at]
+      const [numeral] = parseNumerals(played.numeral) ?? []
+      if (!numeral) throw new RangeError(`${played.numeral} is not a numeral`)
+      const { root, quality } = numeralChord(numeral, key, 'triads')
+      if (!isTableQuality(quality))
+        throw new RangeError(`${played.numeral} is no chord of the table`)
+      return {
+        mode: 'build-chord',
+        ...chordQuestion({ root, quality, inversion }, undefined),
+        cadence: { cadence, key, at, voicing },
+      }
+    }
+    case 'quiz':
+    case 'ear':
+      return {
+        mode: 'name-cadence',
+        key,
+        cadence,
+        voicing,
+        heard: asks.drill === 'ear',
+        options: withOthers(cadence, shuffled(own, random), random),
+      }
+  }
+}
+
+const countOption = (count: number): string =>
+  count > 0 ? `${count}♯` : count < 0 ? `${-count}♭` : '0'
+
+export const signatureOption = (key: Key): string => countOption(keySignature(key))
+
+function draw(asks: Asks, index: number, random: () => number): Question {
+  switch (asks.kind) {
+    case 'skills':
+      return skillRound(asks, index, random)
+    case 'chords':
+      return chordRound(
+        asks,
+        asks.ordered ? itemAt(asks.chords, index % asks.chords.length) : pick(asks.chords, random),
+        random,
+      )
+    case 'intervals':
+      return intervalRound(asks, random)
+    case 'scales': {
+      const kind = pick(asks.kinds, random)
+      const root = scaleRootSpelling(pick(PITCH_CLASSES, random), kind)
+      const up = placeScale(root, kind).map((tone) => tone.midi)
+      return {
+        mode: 'name-scale',
+        root,
+        keys: asks.descending ? up.toReversed() : up,
+        kind,
+        options: earOptions(kind, asks.kinds, EAR_SCALES, random),
+      }
+    }
+    case 'notes':
+      return { mode: 'read-note', ...pick(asks.notes, random) }
+    case 'signatures': {
+      const key = pick(asks.keys, random)
+      if (random() < 0.5) {
+        const count = keySignature(key)
+        const near = [count + 1, count - 1, count + 2, count - 2].filter((n) => Math.abs(n) <= 7)
+        return {
+          mode: 'key-signature',
+          key,
+          ask: 'count',
+          answer: countOption(count),
+          options: withOthers(countOption(count), near.map(countOption), random),
+        }
+      }
+      const others = shuffled(asks.keys, random).filter(
+        (other) => keySignature(other) !== keySignature(key),
+      )
+      return {
+        mode: 'key-signature',
+        key,
+        ask: 'name',
+        answer: keyParam(key),
+        options: withOthers(keyParam(key), others.map(keyParam), random),
+      }
+    }
+    case 'degrees': {
+      const key = pick(asks.keys, random)
+      return { mode: 'key-degrees', key, notes: spellScale(key.tonic, keyScale(key)) }
+    }
+    case 'roles': {
+      const key = pick(asks.keys, random)
+      const numeral = pick(asks.numerals, random)
+      return {
+        mode: 'chord-role',
+        key,
+        numeral,
+        tonicKeys: numeralKeys(key.minor ? 'i' : 'I', key),
+        chordKeys: numeralKeys(numeral, key),
+        options: withOthers(numeral, shuffled(asks.numerals, random), random),
+      }
+    }
+    case 'progressions': {
+      const key = pick(asks.keys, random)
+      const line = pick(asks.lines, random)
+      return {
+        mode: 'name-progression',
+        key,
+        line,
+        tonicKeys: numeralKeys(key.minor ? 'i' : 'I', key),
+        chordKeys: line.split(' ').map((numeral) => numeralKeys(numeral, key)),
+        options: withOthers(line, shuffled(asks.lines, random), random),
+      }
+    }
+    case 'cadences':
+      return cadenceRound(asks, random)
+  }
+}
+
+function sameQuestion(a: Question, b: Question | null | undefined): boolean {
+  if (!b) return false
+  const sameKey = (x: Key, y: Key) => sameNote(x.tonic, y.tonic) && x.minor === y.minor
+  switch (a.mode) {
+    case 'read-note':
+      return b.mode === a.mode && a.key === b.key
+    case 'name-interval':
+    case 'build-interval':
+    case 'interval-card':
+      return b.mode === a.mode && a.interval === b.interval && a.low === b.low
+    case 'key-signature':
+    case 'key-degrees':
+      return b.mode === a.mode && sameKey(a.key, b.key)
+    case 'chord-role':
+      return b.mode === a.mode && sameKey(a.key, b.key) && a.numeral === b.numeral
+    case 'name-progression':
+      return b.mode === a.mode && sameKey(a.key, b.key) && a.line === b.line
+    case 'name-cadence':
+    case 'cadence-card':
+      return b.mode === a.mode && sameKey(a.key, b.key) && a.cadence === b.cadence
+    case 'build-scale':
+    case 'name-scale':
+      return b.mode === a.mode && a.kind === b.kind && sameNote(a.root, b.root)
+    case 'build-chord':
+    case 'name-chord':
+    case 'chord-card':
+      return b.mode === a.mode && a.quality === b.quality && sameNote(a.root, b.root)
+  }
+}
+
+export function drawRound(
+  asks: Asks,
+  context: { index: number; random: () => number; previous?: Question | null },
+): Question {
+  let question = draw(asks, context.index, context.random)
+  for (let draws = 1; draws < DRAWS && sameQuestion(question, context.previous); draws++) {
+    question = draw(asks, context.index, context.random)
+  }
+  return question
+}

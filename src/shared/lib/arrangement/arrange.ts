@@ -1,0 +1,760 @@
+import {
+  barMarksOf,
+  clefsInForce,
+  HOME_CLEF,
+  withoutBarMarks,
+  beatsBefore,
+  playOrder,
+  barTicks,
+  beatsPerBar,
+  beatsToTicks,
+  chordBass,
+  chordSymbol,
+  groupTicks,
+  isCompound,
+  midi,
+  pedalLine,
+  PIANO,
+  pitchClass,
+  pitchClassOf,
+  sameKey,
+  spellChord,
+  TICKS_PER_BEAT,
+  transposeNote,
+  transposition,
+  type Chord,
+  type Hand,
+  type Inversion,
+  type Key,
+  type Meter,
+  type Midi,
+  type SpelledNote,
+  type Tick,
+  FERMATAS,
+  type NoteMarks,
+  playsOnPass,
+} from '@/shared/lib/music'
+import {
+  autoFingers,
+  chordContext,
+  type RightHandPosition,
+  spellInChord,
+  tokenNotes,
+  type ChordContext,
+} from './chord-context'
+import type {
+  BeatGroup,
+  Chart,
+  ChartBar,
+  ChartChord,
+  EventFigure,
+  EventPattern,
+  Figure,
+  FigureEvent,
+  HandNote,
+  TuneFigure,
+  TunePattern,
+  Pattern,
+  Performance,
+  PerformanceBar,
+  PerformanceNote,
+  PerformedChord,
+  StaffMusic,
+  StaffNote,
+  WrittenHands,
+} from './types'
+
+export interface ArrangeOptions {
+  readonly tonic: SpelledNote
+  readonly keepSignature?: boolean
+  readonly keepChordSymbols?: boolean
+  readonly pattern: Pattern
+  readonly methods?: ReadonlyMap<string, Pattern>
+  readonly sections?: readonly (Pattern | undefined)[]
+  readonly rh?: Figure
+  readonly lh?: EventFigure
+  readonly staves?: readonly StaffMusic[]
+  readonly hearTune?: boolean
+  readonly inversion?: Inversion
+  readonly nearest?: boolean
+  readonly unfold?: boolean
+  readonly again?: boolean
+  readonly tempo?: number
+}
+
+const VELOCITY = {
+  left: 0.2,
+  right: 0.12,
+  accent: 0.17,
+  tune: 0.19,
+  harmony: 0.11,
+  staff: 0.17,
+} as const
+
+interface PlacedChord {
+  readonly chord: ChartChord
+  readonly startTick: Tick
+  readonly durationTicks: Tick
+  readonly bar: number
+  readonly offsetInBar: Tick
+}
+
+interface Layout {
+  readonly chords: readonly PlacedChord[]
+  readonly bars: readonly PerformanceBar[]
+  readonly hands: readonly (WrittenHands | undefined)[]
+  readonly ossia: readonly (WrittenHands | undefined)[]
+  readonly lineEnds: ReadonlySet<number>
+  readonly totalTicks: Tick
+  readonly pickup: Tick
+}
+
+interface WrittenBar {
+  readonly bar: ChartBar
+  readonly section: number
+  readonly line: number
+  readonly lineEnd: boolean
+}
+
+const writtenBars = (chart: Chart): WrittenBar[] =>
+  chart.sections.flatMap((section, sectionIndex) =>
+    section.lines.flatMap((line, lineIndex) =>
+      line.map((bar, barInLine) => ({
+        bar,
+        section: sectionIndex,
+        line: lineIndex,
+        lineEnd: barInLine === 0 || barInLine === line.length - 1,
+      })),
+    ),
+  )
+
+function playedBars(
+  chart: Chart,
+  unfold: boolean,
+  again: boolean,
+): { written: number; bar: WrittenBar }[] {
+  const all = writtenBars(chart)
+  const order = unfold
+    ? playOrder(
+        all.map(({ bar }) => bar),
+        again,
+      )
+    : all.map((_, i) => i)
+  return order.flatMap((written) => {
+    const place = all[written]
+    if (!place) return []
+    if (!unfold) return [{ written, bar: place }]
+    const { barline } = place.bar
+    const plain = withoutBarMarks(place.bar)
+    const kept = barline === 'repeat' || barline === undefined ? plain : { ...plain, barline }
+    return [{ written, bar: { ...place, bar: kept } }]
+  })
+}
+
+function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMarks | undefined }>(
+  notes: readonly N[],
+  chart: Chart,
+  bars: readonly PerformanceBar[],
+  endsABar: (n: N) => boolean = () => false,
+): N[] {
+  const starts: Tick[] = []
+  let tick = 0
+  for (const { bar } of writtenBars(chart)) {
+    starts.push(tick)
+    tick += beatsToTicks(bar.beats)
+  }
+  const passes = new Map<number, number>()
+  return bars.flatMap((bar) => {
+    if (bar.written === undefined) return []
+    const pass = (passes.get(bar.written) ?? 0) + 1
+    passes.set(bar.written, pass)
+    const from = starts[bar.written] ?? 0
+    const to = starts[bar.written + 1] ?? Infinity
+    return notes
+      .filter((n) =>
+        endsABar(n)
+          ? n.startTick > from && n.startTick <= to
+          : n.startTick >= from && n.startTick < to,
+      )
+      .filter((n) => playsOnPass(n.marks, pass))
+      .map((n) => ({ ...n, startTick: n.startTick - from + bar.startTick }))
+  })
+}
+
+function heldIntoEndings(notes: readonly StaffNote[]): StaffNote[] {
+  const held = [...notes]
+  for (const into of notes) {
+    if (!into.marks?.tieIn) continue
+    const from = held.findLastIndex(
+      (n) =>
+        n.midi === into.midi &&
+        n.startTick < into.startTick &&
+        n.startTick + n.durationTicks >= into.startTick,
+    )
+    const holding = held[from]
+    if (!holding) continue
+    held[from] = {
+      ...holding,
+      durationTicks: Math.max(
+        holding.durationTicks,
+        into.startTick + into.durationTicks - holding.startTick,
+      ),
+    }
+    held.splice(held.indexOf(into), 1)
+  }
+  return held
+}
+
+function layOut(chart: Chart, unfold = false, again = false): Layout {
+  const chords: PlacedChord[] = []
+  const bars: PerformanceBar[] = []
+  const hands: (WrittenHands | undefined)[] = []
+  const ossia: (WrittenHands | undefined)[] = []
+  const lineEnds = new Set<number>()
+  const written = chart.sections.flatMap((section) => section.lines.flat())
+  const pickup = beatsToTicks(beatsBefore(written, 0, chart.sections[0]?.meter ?? chart.meter))
+  let tick = 0
+  const clefs = clefsInForce(written)
+  let previous = -1
+  for (const played of playedBars(chart, unfold, again)) {
+    const jumped = played.written !== previous + 1
+    previous = played.written
+    const { bar, section: sectionIndex, line: lineIndex, lineEnd } = played.bar
+    const index = bars.length
+    const barStart = tick
+    const gridStart = tick - (index === 0 ? pickup : 0)
+    if (lineEnd) lineEnds.add(index)
+    const chordIndexes = bar.chords.map((chord) => {
+      const durationTicks = beatsToTicks(chord.beats)
+      chords.push({
+        chord,
+        startTick: tick,
+        durationTicks,
+        bar: index,
+        offsetInBar: tick - gridStart,
+      })
+      tick += durationTicks
+      return chords.length - 1
+    })
+    tick = barStart + beatsToTicks(bar.beats)
+    hands.push(bar.hands)
+    ossia.push(bar.ossia)
+    const meter = chart.sections[sectionIndex]?.meter
+    bars.push({
+      startTick: barStart,
+      beats: bar.beats,
+      section: sectionIndex,
+      line: lineIndex,
+      chords: chordIndexes,
+      ...(meter ? { meter } : {}),
+      ...barMarksOf(bar),
+      ...(jumped && index > 0
+        ? { clefs: clefs[played.written] ?? HOME_CLEF }
+        : bar.clefs
+          ? { clefs: bar.clefs }
+          : {}),
+      ...(unfold ? { written: played.written } : {}),
+    })
+  }
+  return { chords, bars, hands, ossia, lineEnds, totalTicks: tick, pickup }
+}
+
+function sounding(starts: readonly Tick[], tick: Tick): number {
+  let low = 0
+  let high = starts.length - 1
+  while (low < high) {
+    const middle = Math.ceil((low + high) / 2)
+    if ((starts[middle] ?? 0) <= tick) low = middle
+    else high = middle - 1
+  }
+  return low
+}
+
+function chordAt(chords: readonly PlacedChord[], starts: readonly Tick[], tick: Tick) {
+  const index = sounding(starts, tick)
+  const placed = chords[index]
+  return placed && placed.startTick <= tick && tick < placed.startTick + placed.durationTicks
+    ? index
+    : undefined
+}
+
+const FERMATA_MARKS: ReadonlySet<string> = new Set(FERMATAS)
+
+const timesTheMusic = (marks: NoteMarks): boolean =>
+  marks.expression !== undefined ||
+  marks.tempoEquation !== undefined ||
+  marks.tempo !== undefined ||
+  marks.swing !== undefined ||
+  (marks.articulations ?? []).some((each) => FERMATA_MARKS.has(each))
+
+export function transposeChord(chord: Chord, from: SpelledNote, to: SpelledNote): Chord {
+  const root = transposeNote(chord.root, from, to, 2)
+  if (!chord.bass) return { root, quality: chord.quality }
+  return {
+    root,
+    quality: chord.quality,
+    bass: chordBass(root, chord.quality, transposeNote(chord.bass, from, to, 2)),
+  }
+}
+
+export function transposeNotes<N extends { readonly midi: Midi; readonly spelled: SpelledNote }>(
+  notes: readonly N[],
+  from: SpelledNote,
+  to: SpelledNote,
+): N[] {
+  const semitones = transposition(from, to)
+  return notes.map((n) => ({
+    ...n,
+    midi: midi(n.midi + semitones),
+    spelled: transposeNote(n.spelled, from, to, 2),
+  }))
+}
+
+const VOICED_TOKENS = new Set(['chord', 'upper-voices', 'voice'])
+
+const playsVoiced = (figure: EventFigure): boolean =>
+  figure.events.some((event) => event.tones.some((tone) => VOICED_TOKENS.has(tone.token.kind)))
+
+const isTunePattern = (pattern: Pattern): pattern is TunePattern => pattern.rh.kind === 'tune'
+
+function patternFor(
+  method: string | undefined,
+  section: number,
+  options: ArrangeOptions,
+  hasTune: boolean,
+) {
+  const planned = method === undefined ? undefined : options.methods?.get(method)
+  const pattern = planned ?? options.sections?.[section] ?? options.pattern
+  return isTunePattern(pattern) && !hasTune ? pattern.withoutTune : pattern
+}
+
+const playable = (figure: Figure, hasTune: boolean): Figure =>
+  figure.kind === 'tune' && !hasTune ? figure.withoutTune : figure
+
+const inBar = (figure: Figure, atLineEnd: boolean): Figure =>
+  figure.kind === 'tune' && figure.use === 'ends' && !atLineEnd ? figure.between : figure
+
+interface Window {
+  readonly from: Tick
+  readonly to: Tick
+  readonly at: Tick
+  readonly chord: number
+}
+
+interface BarMeter {
+  readonly beats: number
+  readonly compound: boolean
+  readonly groups: readonly Tick[]
+}
+
+const barMeterOf = (meter: Meter): BarMeter => {
+  const groups = groupTicks(meter)
+  return {
+    beats: beatsPerBar(meter),
+    compound: isCompound(meter),
+    groups: groups.length > 1 && !isCompound(meter) ? groups : [barTicks(meter)],
+  }
+}
+
+function groupAt(groups: readonly Tick[], tick: Tick): { start: Tick; length: Tick } {
+  let start = 0
+  for (const length of groups) {
+    if (tick < start + length) return { start, length }
+    start += length
+  }
+  return { start, length: groups.at(-1) ?? TICKS_PER_BEAT }
+}
+
+function eventsIn(figure: EventFigure, meter: BarMeter, major: boolean): readonly FigureEvent[] {
+  const compound = meter.compound
+    ? ((meter.beats === 2 ? figure.inSix : undefined) ??
+      (major ? figure.inCompoundOnMajor : undefined) ??
+      figure.inCompound)
+    : undefined
+  return (
+    compound ??
+    (meter.beats === 3 ? figure.inThree : undefined) ??
+    (major ? figure.onMajor : undefined) ??
+    figure.events
+  )
+}
+
+function playFigure(
+  figure: EventFigure,
+  context: ChordContext,
+  hand: Hand,
+  window: Window,
+  meter: BarMeter,
+): PerformanceNote[] {
+  const events = eventsIn(figure, meter, context.major)
+  return events.flatMap((event) => {
+    if (event.start < window.from || event.start >= window.to) return []
+    const duration = Math.min(event.duration, window.to - event.start)
+    const played = event.tones.flatMap((tone) =>
+      tokenNotes(tone.token, context).map((sounded) => ({ ...sounded, finger: tone.finger })),
+    )
+    const written = played.some((p) => p.finger !== undefined)
+    const fingers = written
+      ? played.map((p) => p.finger)
+      : autoFingers(
+          played.map((p) => p.midi),
+          hand,
+        )
+    return played.map((p, i): PerformanceNote => {
+      const finger = fingers[i]
+      return {
+        midi: p.midi,
+        spelled: p.spelled,
+        hand,
+        ...(finger === undefined ? {} : { finger }),
+        startTick: window.at + event.start - window.from,
+        durationTicks: duration,
+        velocity: hand === 'lh' ? VELOCITY.left : event.accent ? VELOCITY.accent : VELOCITY.right,
+        chord: window.chord,
+      }
+    })
+  })
+}
+
+function tuneBetween(tune: readonly StaffNote[], start: Tick, end: Tick): StaffNote[] {
+  let low = 0
+  let high = tune.length
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    if ((tune[middle]?.startTick ?? end) < start) low = middle + 1
+    else high = middle
+  }
+  const found: StaffNote[] = []
+  for (let i = low; i < tune.length; i++) {
+    const n = tune[i]
+    if (!n || n.startTick >= end) break
+    found.push(n)
+  }
+  return found
+}
+
+function harmonyUnder(tune: Midi, context: ChordContext): Midi[] {
+  return context.pitchClasses
+    .filter((pc) => pc !== pitchClass(tune))
+    .map((pc) => tune - pitchClass(tune - pc))
+    .filter((m) => tune - m >= 2)
+    .sort((a, b) => b - a)
+    .slice(0, 2)
+    .map(midi)
+}
+
+function playTune(
+  figure: TuneFigure,
+  tune: readonly StaffNote[],
+  context: ChordContext,
+  window: Window,
+): PerformanceNote[] {
+  const end = window.at + window.to - window.from
+  return tuneBetween(tune, window.at, end).flatMap((n) => {
+    const at = { startTick: n.startTick, durationTicks: n.durationTicks, chord: window.chord }
+    const played: PerformanceNote = {
+      midi: n.midi,
+      spelled: n.spelled,
+      hand: 'rh',
+      velocity: VELOCITY.tune,
+      ...at,
+      ...(n.marks ? { marks: n.marks } : {}),
+      ...(n.lyrics ? { lyrics: n.lyrics } : {}),
+    }
+    if (figure.use !== 'harmony' || n.durationTicks < TICKS_PER_BEAT) return [played]
+    return [
+      played,
+      ...spellInChord(context, harmonyUnder(n.midi, context)).map(
+        ({ midi: key, spelled }): PerformanceNote => ({
+          midi: key,
+          spelled,
+          hand: 'rh',
+          velocity: VELOCITY.harmony,
+          ...at,
+        }),
+      ),
+    ]
+  })
+}
+
+const HANDS: readonly Hand[] = ['rh', 'lh']
+
+const onThePiano = (key: Midi): Midi =>
+  key < PIANO.from ? midi(key + 12) : key > PIANO.to ? midi(key - 12) : key
+
+function playWritten(
+  written: readonly HandNote[],
+  hand: Hand,
+  barStart: Tick,
+  chordOf: (tick: Tick) => number | undefined,
+  from: SpelledNote,
+  to: SpelledNote,
+): PerformanceNote[] {
+  return transposeNotes(written, from, to).map((n): PerformanceNote => {
+    const startTick = barStart + n.startTick
+    const grace = n.marks?.grace
+    const marks = grace
+      ? {
+          ...n.marks,
+          grace: transposeNotes(grace, from, to).map((g) => ({ ...g, midi: onThePiano(g.midi) })),
+        }
+      : n.marks
+    const chord = chordOf(startTick)
+    return {
+      ...(marks ? { marks } : {}),
+      ...(marks?.slash || marks?.mute ? { silent: true } : {}),
+      midi: onThePiano(n.midi),
+      spelled: n.spelled,
+      hand,
+      ...(n.finger === undefined ? {} : { finger: n.finger }),
+      ...(n.lyrics ? { lyrics: n.lyrics } : {}),
+      ...(n.voice ? { voice: n.voice } : {}),
+      ...(n.cross ? { cross: n.cross } : {}),
+      ...(n.courtesy ? { courtesy: n.courtesy } : {}),
+      startTick,
+      durationTicks: n.durationTicks,
+      velocity: hand === 'lh' ? VELOCITY.left : VELOCITY.right,
+      ...(chord === undefined ? {} : { chord }),
+    }
+  })
+}
+
+interface RightHand {
+  readonly notes: readonly PerformanceNote[]
+  readonly longest: Tick
+}
+
+function lowestRightBetween(right: RightHand, start: Tick, end: Tick): number {
+  let low = 0
+  let high = right.notes.length
+  while (low < high) {
+    const middle = Math.floor((low + high) / 2)
+    if ((right.notes[middle]?.startTick ?? start) + right.longest <= start) low = middle + 1
+    else high = middle
+  }
+  let lowest = Infinity
+  for (let i = low; i < right.notes.length; i++) {
+    const n = right.notes[i]
+    if (!n || n.startTick >= end) break
+    if (n.startTick + n.durationTicks > start) lowest = Math.min(lowest, n.midi)
+  }
+  return lowest
+}
+
+function keepUnder(notes: PerformanceNote[], left: ReadonlySet<PerformanceNote>) {
+  const sorted = notes.filter((n) => n.hand === 'rh').sort((a, b) => a.startTick - b.startTick)
+  const right = { notes: sorted, longest: Math.max(0, ...sorted.map((n) => n.durationTicks)) }
+  notes.forEach((n, i) => {
+    if (!left.has(n)) return
+    const lowest = lowestRightBetween(right, n.startTick, n.startTick + n.durationTicks)
+    let key: number = n.midi
+    while (key > lowest) key -= 12
+    if (key !== n.midi) notes[i] = { ...n, midi: midi(key) }
+  })
+}
+
+function positionOf({ inversion, nearest }: ArrangeOptions, index: number): RightHandPosition {
+  if (inversion === undefined) return null
+  return index === 0 || !nearest ? inversion : 'nearest'
+}
+
+export function arrange(chart: Chart, options: ArrangeOptions): Performance {
+  const key: Key = { tonic: options.tonic, minor: chart.key.minor }
+  const sectionKeys = chart.sections.map((section): Key | null =>
+    section.key && !sameKey(section.key, chart.key)
+      ? {
+          tonic: transposeNote(section.key.tonic, chart.key.tonic, options.tonic),
+          minor: section.key.minor,
+        }
+      : null,
+  )
+  const layout = layOut(chart, options.unfold, options.again)
+  const staves = (options.staves ?? []).map(({ notes }) => {
+    const moved = transposeNotes(notes, chart.key.tonic, options.tonic)
+    return (
+      options.unfold
+        ? heldIntoEndings(unrolled(moved, chart, layout.bars))
+        : moved.filter((n) => playsOnPass(n.marks, 1))
+    ).sort((a, b) => a.startTick - b.startTick)
+  })
+  const tune = staves[0]?.length ? staves[0] : null
+  const barMeters = chart.sections.map((section) => barMeterOf(section.meter ?? chart.meter))
+  const chords: PerformedChord[] = []
+  const notes: PerformanceNote[] = []
+  const leftFigure = new Set<PerformanceNote>()
+  const playsTune: boolean[] = []
+  let previous: readonly Midi[] | null = null
+  const basses = layout.chords.map(({ chord }) => {
+    const { bass, root } = transposeChord(chord, chart.key.tonic, options.tonic)
+    return pitchClassOf(bass ?? root)
+  })
+  const nextBasses = basses.map((_, index) => {
+    const [here, next] = [layout.chords[index], layout.chords[index + 1]]
+    return here && next?.startTick === here.startTick + here.durationTicks
+      ? basses[index + 1]
+      : undefined
+  })
+
+  layout.chords.forEach((placed, index) => {
+    const chord = transposeChord(placed.chord, chart.key.tonic, options.tonic)
+    const tones = spellChord(chord.root, chord.quality)
+    const section = layout.bars[placed.bar]?.section ?? 0
+    const context = chordContext(
+      { root: chord.root, bass: chord.bass ?? chord.root, tones },
+      previous,
+      sectionKeys[section] ?? key,
+      positionOf(options, index),
+    )
+    previous = context.voiced
+    const { method, look } = placed.chord
+    const pattern: EventPattern | TunePattern = patternFor(method, section, options, tune !== null)
+    const rh = inBar(
+      playable(options.rh ?? pattern.rh, tune !== null),
+      layout.lineEnds.has(placed.bar),
+    )
+    const lh = options.lh ?? pattern.lh
+    const written = layout.hands[placed.bar]
+    playsTune.push(rh.kind === 'tune' && !written?.rh)
+    chords.push({
+      ...chord,
+      symbol: chordSymbol(options.keepChordSymbols ? placed.chord : chord),
+      tones,
+      startTick: placed.startTick,
+      durationTicks: placed.durationTicks,
+      bar: placed.bar,
+      ...(method ? { method } : {}),
+      ...(look ? { look } : {}),
+      ...(written?.rh && written.lh ? {} : { pattern: pattern.id }),
+      ...(rh.kind === 'events' && !written?.rh && playsVoiced(rh) ? { hand: context.voiced } : {}),
+    })
+
+    const barMeter = barMeters[section] ?? barMeterOf(chart.meter)
+    const meterTicks = barMeter.beats * TICKS_PER_BEAT
+    const end = placed.startTick + placed.durationTicks
+    const picksUp = placed.chord.beats < 2 || (placed.bar === 0 && layout.pickup > 0)
+    let at = placed.startTick
+    while (at < end) {
+      const inBar = (placed.offsetInBar + at - placed.startTick) % meterTicks
+      const group = barMeter.groups.length > 1 ? groupAt(barMeter.groups, inBar) : null
+      const span = group ? group.length : meterTicks
+      const into = group ? inBar - group.start : placed.offsetInBar % meterTicks
+      const from = at === placed.startTick && picksUp ? into : 0
+      const length = Math.min(span - (group ? into : from), end - at)
+      const played: BarMeter = group ? { ...barMeter, beats: span / TICKS_PER_BEAT } : barMeter
+      const window: Window = { from, to: from + length, at, chord: index }
+      const ahead = at + length >= end ? nextBasses[index] : undefined
+      const stretch = ahead === undefined ? context : { ...context, nextBass: ahead }
+      if (!written?.rh) {
+        if (rh.kind === 'events') notes.push(...playFigure(rh, stretch, 'rh', window, played))
+        else if (tune) notes.push(...playTune(rh, tune, stretch, window))
+      }
+      if (!written?.lh) {
+        const left = playFigure(lh, stretch, 'lh', window, played)
+        for (const n of left) leftFigure.add(n)
+        notes.push(...left)
+      }
+      at += length
+    }
+  })
+
+  const chordStarts = layout.chords.map((placed) => placed.startTick)
+  const chordOf = (tick: Tick) => chordAt(layout.chords, chordStarts, tick)
+  layout.hands.forEach((written, bar) => {
+    const barStart = layout.bars[bar]?.startTick ?? 0
+    for (const hand of HANDS) {
+      const played = written?.[hand]
+      if (played)
+        notes.push(...playWritten(played, hand, barStart, chordOf, chart.key.tonic, options.tonic))
+    }
+  })
+  const ossia: PerformanceNote[] = []
+  layout.ossia.forEach((written, bar) => {
+    const barStart = layout.bars[bar]?.startTick ?? 0
+    for (const hand of HANDS) {
+      const played = written?.[hand]
+      if (played)
+        ossia.push(...playWritten(played, hand, barStart, chordOf, chart.key.tonic, options.tonic))
+    }
+  })
+  staves.forEach((written, staff) => {
+    for (const n of written) {
+      const chord = chordOf(n.startTick)
+      const silent =
+        n.marks?.slash !== undefined ||
+        n.marks?.mute === true ||
+        (staff === 0 && (!options.hearTune || (chord !== undefined && playsTune[chord])))
+      notes.push({
+        midi: onThePiano(n.midi),
+        spelled: n.spelled,
+        hand: 'staff',
+        staff,
+        ...(silent ? { silent } : {}),
+        startTick: n.startTick,
+        durationTicks: n.durationTicks,
+        velocity: VELOCITY.staff,
+        ...(chord === undefined ? {} : { chord }),
+        ...(n.marks ? { marks: n.marks } : {}),
+        ...(n.lyrics ? { lyrics: n.lyrics } : {}),
+        ...(n.finger === undefined ? {} : { finger: n.finger }),
+        ...(n.voice ? { voice: n.voice } : {}),
+        ...(n.courtesy ? { courtesy: n.courtesy } : {}),
+      })
+    }
+  })
+
+  keepUnder(notes, leftFigure)
+  notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi)
+  const barStarts = layout.bars.map((bar) => bar.startTick)
+  const onsets = new Map<Tick, number[]>()
+  notes.forEach((n, i) => {
+    const members = onsets.get(n.startTick)
+    if (members) members.push(i)
+    else onsets.set(n.startTick, [i])
+  })
+  const beatGroups = [...onsets].map(([tick, members]): BeatGroup => {
+    const chord = chordOf(tick)
+    return {
+      tick,
+      bar: sounding(barStarts, tick),
+      ...(chord === undefined ? {} : { chord }),
+      notes: members,
+    }
+  })
+
+  const timing = notes.flatMap(({ startTick, durationTicks, marks }) =>
+    marks !== undefined && timesTheMusic(marks) ? [{ startTick, durationTicks, marks }] : [],
+  )
+  const written = (chart.pedal ?? []).map(({ tick, ...rest }) => ({ startTick: tick, ...rest }))
+  const pedal = pedalLine(
+    (options.unfold
+      ? unrolled(written, chart, layout.bars, (event) => event.kind === 'up' && event.startTick > 0)
+      : written
+    ).map(({ startTick, ...rest }) => ({ tick: startTick, ...rest })),
+  )
+  return {
+    key: options.keepSignature ? chart.key : key,
+    meter: chart.meter,
+    ...(chart.timeSymbol ? { timeSymbol: true } : {}),
+    ...(chart.tempoUnit ? { tempoUnit: chart.tempoUnit } : {}),
+    ...(chart.tempoText ? { tempoText: chart.tempoText } : {}),
+    ...(chart.tempoTo ? { tempoTo: chart.tempoTo } : {}),
+    totalTicks: layout.totalTicks,
+    ...(staves.length > 0 ? { staves: (options.staves ?? []).map(({ clef }) => ({ clef })) } : {}),
+    ...(timing.length > 0 ? { timing } : {}),
+    pedal,
+    bars: layout.bars.map((bar, index) => {
+      const section = chart.sections[bar.section]
+      const own = options.keepSignature
+        ? section?.key && !sameKey(section.key, chart.key)
+          ? section.key
+          : null
+        : sectionKeys[bar.section]
+      const keyed = own ? { ...bar, key: own } : bar
+      return index === 0 && options.tempo ? { ...keyed, tempo: options.tempo } : keyed
+    }),
+    chords,
+    notes,
+    ...(ossia.length > 0 ? { ossia } : {}),
+    beatGroups,
+  }
+}

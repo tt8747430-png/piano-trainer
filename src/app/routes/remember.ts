@@ -1,0 +1,61 @@
+import { defaultStringifySearch, redirect } from '@tanstack/react-router'
+import { sameView, selectView, type RememberedView, type ViewsStore } from '@/entities/views'
+import type { Raw } from './read-search'
+
+const BOUND_TO: Readonly<Record<string, readonly string[]>> = {
+  pattern: ['rh', 'lh', 'inversion', 'nearest'],
+  click: ['mode'],
+  keys: ['mode'],
+}
+
+export function viewToOpen(
+  url: Raw,
+  remembered: RememberedView | undefined,
+  kept: readonly string[],
+  plain: boolean,
+): Raw {
+  if (!remembered) return url
+  if (plain && Object.keys(url).length === 0) return remembered
+  const bound = new Set(Object.keys(url).flatMap((param) => BOUND_TO[param] ?? []))
+  const filled = kept.flatMap((param) => {
+    if (bound.has(param)) return []
+    const value = remembered[param]
+    return url[param] === undefined && value !== undefined ? [[param, value] as const] : []
+  })
+  return filled.length === 0 ? url : { ...Object.fromEntries(filled), ...url }
+}
+
+interface RestoreContext {
+  readonly cause: 'preload' | 'enter' | 'stay'
+  readonly location: {
+    readonly pathname: string
+    readonly search: Raw
+    readonly state: { readonly plain?: true }
+  }
+  readonly context: { readonly views: ViewsStore }
+  readonly search: object
+}
+
+export function restoreView<S extends object>(
+  read: (raw: Raw) => S,
+  kept: readonly (keyof S & string)[],
+) {
+  return ({ cause, location, context, search }: RestoreContext): void => {
+    const plain = location.state.plain === true
+    const reopened = plain && Object.keys(location.search).length === 0
+    if (cause === 'preload' || (cause === 'stay' && !reopened)) return
+    const remembered = selectView(context.views.getState(), location.pathname)
+    const opened = viewToOpen(location.search, remembered, kept, plain)
+    if (opened === location.search || sameView(read(opened), search)) return
+    throw redirect({ href: `${location.pathname}${defaultStringifySearch(opened)}`, replace: true })
+  }
+}
+
+export const remembered = <S extends object>(
+  read: (raw: Raw) => S,
+  kept: readonly (keyof S & string)[],
+  only?: readonly (keyof S & string)[],
+) => ({
+  staticData: { remembered: only ?? (true as const) },
+  beforeLoad: restoreView(read, kept),
+})

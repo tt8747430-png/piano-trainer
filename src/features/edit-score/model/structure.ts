@@ -1,0 +1,73 @@
+import type { Tick } from '@/shared/lib/music'
+import {
+  withEveryStaff,
+  type Draft,
+  type DraftBar,
+  type DraftHeading,
+  type DraftNote,
+  type DraftSection,
+} from './draft'
+
+export type Heading = DraftHeading
+
+export interface Slot {
+  readonly bar: DraftBar
+  readonly newLine: boolean
+  readonly newSection: Heading | null
+}
+
+export function slotsOf(draft: Draft): Slot[] {
+  return draft.sections.flatMap((section) =>
+    section.lines.flatMap((line, l) =>
+      line.map((bar, b) => ({
+        bar,
+        newLine: b === 0,
+        newSection: l === 0 && b === 0 ? section.heading : null,
+      })),
+    ),
+  )
+}
+
+function sectionsOf(slots: readonly Slot[]): DraftSection[] {
+  const sections: { heading: Heading; lines: DraftBar[][] }[] = []
+  for (const slot of slots) {
+    const current = sections.at(-1)
+    if (slot.newSection || !current) {
+      sections.push({ heading: slot.newSection ?? { kind: 'verse' }, lines: [[slot.bar]] })
+    } else if (slot.newLine) {
+      current.lines.push([slot.bar])
+    } else {
+      current.lines.at(-1)?.push(slot.bar)
+    }
+  }
+  return sections
+}
+
+export const withSlots = (draft: Draft, slots: readonly Slot[]): Draft => ({
+  ...draft,
+  sections: sectionsOf(slots),
+})
+
+function spliceNotes(
+  notes: readonly DraftNote[],
+  at: Tick,
+  removed: Tick,
+  inserted: Tick,
+): DraftNote[] {
+  return notes.flatMap((n) => {
+    if (n.startTick >= at + removed) return [{ ...n, startTick: n.startTick + inserted - removed }]
+    if (n.startTick >= at) return []
+    return n.startTick + n.durationTicks > at ? [{ ...n, durationTicks: at - n.startTick }] : [n]
+  })
+}
+
+export const spliceAll = (draft: Draft, at: Tick, removed: Tick, inserted: Tick): Draft => ({
+  ...withEveryStaff(draft, (notes) => spliceNotes(notes, at, removed, inserted)),
+  pedal: draft.pedal.flatMap((event) =>
+    event.tick >= at + removed
+      ? [{ ...event, tick: event.tick + inserted - removed }]
+      : event.tick >= at && event.tick < at + removed
+        ? []
+        : [event],
+  ),
+})

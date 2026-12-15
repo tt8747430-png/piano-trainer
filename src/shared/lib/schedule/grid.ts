@@ -1,0 +1,78 @@
+import {
+  barTicks,
+  beatsBefore,
+  beatStarts,
+  TICKS_PER_BEAT,
+  type Meter,
+  type Tick,
+} from '@/shared/lib/music'
+
+export interface GridBar {
+  readonly startTick: Tick
+  readonly beats: number
+  readonly meter?: Meter | undefined
+}
+
+export interface BarsInMeter {
+  readonly bars: readonly GridBar[]
+  readonly meter: Meter
+}
+
+interface GridBeat {
+  readonly tick: Tick
+  readonly accent: boolean
+}
+
+export function checkedTempo(tempo: number): number {
+  if (!(tempo > 0)) throw new RangeError(`A tempo is beats per minute above 0, not ${tempo}`)
+  return tempo
+}
+
+export const secondsFor = (ticks: Tick, tempo: number): number =>
+  (ticks * 60) / (checkedTempo(tempo) * TICKS_PER_BEAT)
+
+function beatsIn(meter: Meter, ticks: Tick): GridBeat[] {
+  const starts = beatStarts(meter)
+  const last = starts.at(-1)
+  const step = last ? barTicks(meter) - last.tick : TICKS_PER_BEAT
+  const beats = starts.filter(({ tick }) => tick < ticks)
+  for (let tick = barTicks(meter); tick < ticks; tick += step) beats.push({ tick, accent: false })
+  return beats
+}
+
+export function barGrid(
+  { bars, meter }: BarsInMeter,
+  index: number,
+): { start: Tick; beats: GridBeat[] } {
+  const bar = bars[index]
+  if (!bar) return { start: 0, beats: beatsIn(meter, barTicks(meter)) }
+  const own = bar.meter ?? meter
+  const before = beatsBefore(bars, index, meter)
+  return before > 0
+    ? {
+        start: bar.startTick - Math.round(before * TICKS_PER_BEAT),
+        beats: beatsIn(own, barTicks(own)),
+      }
+    : { start: bar.startTick, beats: beatsIn(own, Math.round(bar.beats * TICKS_PER_BEAT)) }
+}
+
+export function countInBeats(music: BarsInMeter, fromTick: Tick): GridBeat[] {
+  const index = music.bars.findLastIndex((candidate) => candidate.startTick <= fromTick)
+  if (index < 0) return []
+  const { start, beats } = barGrid(music, index)
+  const length = music.bars[index]?.meter ?? music.meter
+  const full = barTicks(length)
+  const earliest = fromTick - full
+  return [-full, 0]
+    .flatMap((shift) => beats.map((beat) => ({ ...beat, tick: start + shift + beat.tick })))
+    .filter(({ tick }) => tick >= earliest && tick < fromTick)
+}
+
+export function barClicks(music: BarsInMeter, index: number): GridBeat[] {
+  const bar = music.bars[index]
+  if (!bar) return []
+  const { start, beats } = barGrid(music, index)
+  return beats
+    .map((beat) => ({ ...beat, tick: start + beat.tick }))
+    .filter(({ tick }) => tick >= bar.startTick)
+}

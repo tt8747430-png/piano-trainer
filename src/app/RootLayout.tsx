@@ -1,0 +1,70 @@
+import { Outlet, useRouterState } from '@tanstack/react-router'
+import { type ReactNode, useLayoutEffect, useState } from 'react'
+import { ReloadOnRestore } from '@/features/files'
+import { useFirstMidiSession, useTrackAchievements } from '@/features/progress'
+import { ShortcutsHelp } from '@/features/shortcuts-help'
+import {
+  startFocusReveal,
+  startKeyboardReveal,
+  startKeyboardViewport,
+  useRootSize,
+} from '@/shared/lib'
+import { HoverTips } from '@/shared/ui'
+import { AppUpdateProvider, createAppUpdate } from '@/shared/lib/app-update'
+import { DeletionGate } from './deletion-gate/DeletionGate'
+import { LearnerViewNotice } from './learner-view/LearnerViewNotice'
+import { Parents } from './providers/Parents'
+import { StorageFullNotice } from './storage-full/StorageFullNotice'
+import { UpdatePrompt } from './update-prompt/UpdatePrompt'
+
+const NOTICES = { block: '--notices', write: (px: number) => (px > 0 ? `${px + 8}px` : '0px') }
+
+function Notices({ children }: { children: ReactNode }) {
+  const [notices, setNotices] = useState<HTMLDivElement | null>(null)
+  useRootSize(notices, NOTICES)
+  return (
+    <div
+      ref={setNotices}
+      data-slot="notices"
+      className="pointer-events-none toast-column toast-foot z-40 flex flex-col gap-2 print:hidden *:transition-[translate,opacity] *:duration-move *:ease-out *:starting:translate-y-4 *:starting:opacity-0"
+    >
+      {children}
+    </div>
+  )
+}
+
+export function RootLayout() {
+  const [update] = useState(() => createAppUpdate())
+  useTrackAchievements()
+  useFirstMidiSession()
+  const fullScreen = useRouterState({
+    select: (state) => state.matches.some((match) => match.staticData.fullScreen === true),
+  })
+  useLayoutEffect(() => {
+    const stopMeasuring = startKeyboardViewport()
+    const stopRevealing = startKeyboardReveal()
+    const stopFocusReveal = startFocusReveal()
+    return () => {
+      stopFocusReveal()
+      stopRevealing()
+      stopMeasuring()
+    }
+  }, [])
+  return (
+    <AppUpdateProvider update={update}>
+      <ShortcutsHelp>
+        <Parents>
+          <Outlet />
+        </Parents>
+        <Notices>
+          <LearnerViewNotice />
+          <StorageFullNotice />
+          <UpdatePrompt offer={!fullScreen} />
+        </Notices>
+        <ReloadOnRestore />
+        <DeletionGate />
+        <HoverTips />
+      </ShortcutsHelp>
+    </AppUpdateProvider>
+  )
+}

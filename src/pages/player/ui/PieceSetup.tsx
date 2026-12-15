@@ -1,0 +1,137 @@
+import { Music2, Rows3 } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
+import { choosableChordSize, type Piece } from '@/entities/piece'
+import type { PatternFit } from '@/entities/pattern'
+import {
+  type PlayerStaves,
+  type PracticeChoice,
+  type TrackChoice,
+  type TrackId,
+  defaultPattern,
+  trackOf,
+} from '@/features/playback'
+import type { SwingFeel } from '@/shared/lib/schedule'
+import { ChordSizeField, Labelled } from '@/shared/ui'
+import {
+  PatternCard,
+  PlayerSetup,
+  StavesSection,
+  type RecordingSync,
+  type MusicPage,
+  type SetupChange,
+} from '@/widgets/player-setup'
+import { SwingField, type PlayerControl, type ScoreTrack } from '@/widgets/player'
+import { PlayCards, type ArrangementChoice } from './PlayCards'
+
+export function PieceSetup({
+  piece,
+  controls,
+  choice,
+  fit,
+  swing,
+  simple,
+  tracks,
+  staves,
+  onChange,
+  onStaves,
+  sync,
+  onSwing,
+  arrangement,
+}: {
+  piece: Piece
+  controls: ReadonlySet<PlayerControl>
+  choice: PracticeChoice
+  fit: PatternFit
+  swing: SwingFeel | null
+  simple: boolean
+  tracks: readonly ScoreTrack[]
+  staves: PlayerStaves
+  onChange: (change: SetupChange) => void
+  onStaves: (id: TrackId, change: Partial<TrackChoice>) => void
+  sync?: RecordingSync | undefined
+  onSwing: (feel: SwingFeel) => void
+  arrangement: ArrangementChoice | null
+}) {
+  const { t } = useTranslation(['player', 'music'])
+  const chordSize = controls.has('chordSize') ? choosableChordSize(piece) : null
+  const playing = tracks.filter((track) => trackOf(staves, track.id).play)
+  const pages: MusicPage[] = [
+    {
+      id: 'staves',
+      label: t('staves.title'),
+      icon: Rows3,
+      value:
+        playing.length === 0
+          ? t('staves.none')
+          : playing.length === tracks.length
+            ? t('staves.all')
+            : playing.map((track) => track.label).join(', '),
+      content: <StavesSection tracks={tracks} staves={staves} sync={sync} onChange={onStaves} />,
+    },
+  ]
+  if (controls.has('accompaniment'))
+    pages.push({
+      id: 'accompaniment',
+      label: t('settingsPage.accompaniment'),
+      icon: Music2,
+      listed: false,
+      content: (
+        <Accompaniment
+          chordSize={chordSize}
+          choice={choice}
+          simple={simple}
+          swing={controls.has('swing') ? swing : null}
+          onChange={onChange}
+          onSwing={onSwing}
+        />
+      ),
+    })
+  return (
+    <PlayerSetup figures={choice} fit={fit} onFigures={onChange} pages={pages}>
+      {arrangement || controls.has('accompaniment') ? (
+        <PlayCards
+          arrangement={arrangement}
+          own={defaultPattern(piece)}
+          page={controls.has('accompaniment') ? 'accompaniment' : null}
+        />
+      ) : null}
+    </PlayerSetup>
+  )
+}
+
+function Accompaniment({
+  chordSize,
+  choice,
+  simple,
+  swing,
+  onChange,
+  onSwing,
+}: {
+  chordSize: ReturnType<typeof choosableChordSize>
+  choice: PracticeChoice
+  simple: boolean
+  swing: SwingFeel | null
+  onChange: (change: SetupChange) => void
+  onSwing: (feel: SwingFeel) => void
+}) {
+  const { t } = useTranslation(['player', 'music'])
+  return (
+    <>
+      {chordSize ? (
+        <Labelled
+          label={t('music:chordSize.label')}
+          info={simple ? t('simplify.chordSize') : undefined}
+        >
+          <ChordSizeField
+            value={choice.chordSize ?? chordSize}
+            disabled={simple}
+            onChange={(next) => onChange({ chordSize: next })}
+          />
+        </Labelled>
+      ) : null}
+      <PatternCard headed={false} inversion={false}>
+        {swing === null ? null : <SwingField swing={swing} onSwing={onSwing} />}
+      </PatternCard>
+    </>
+  )
+}

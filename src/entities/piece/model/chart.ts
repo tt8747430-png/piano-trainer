@@ -1,0 +1,141 @@
+import { isMethodCode, METHODS, type PatternFit, type PatternId } from '@/entities/pattern'
+import { reharmonize, type Chart, type ChartChord, type StaffMusic } from '@/shared/lib/arrangement'
+import { beatsToTicks, isCompound, type ChordSize, type Tick } from '@/shared/lib/music'
+import { ContentError } from './content-error'
+import { handLength, lineNotes, parseVerses, withHandLyrics, withStaffLyrics } from './lyrics'
+import { parseChart } from './parse-chart'
+import { CLEF_TOKEN } from './parse-hands'
+import { parseProgression } from './parse-progression'
+import { parseStaff } from './parse-staff'
+import { readPedalLine } from './pedal-line'
+import { isDegreePiece, lyricsStaff, type ChartPiece, type Harmony, type Piece } from './types'
+
+export function chartOf(piece: Piece, chordSize?: ChordSize): Chart {
+  if (isDegreePiece(piece)) {
+    const { choosable, default: fixed } = piece.chordSize
+    return parseProgression(piece, choosable ? (chordSize ?? fixed) : fixed)
+  }
+  const pedal = readPedalLine(piece.pedal, piece.id)
+  const chart = { ...parseChart(piece), ...(pedal.length > 0 ? { pedal } : {}) }
+  const lines = [
+    ...(piece.lyrics !== undefined && lyricsStaff(piece) === 'rh'
+      ? [{ on: 'rh' as const, verses: piece.lyrics }]
+      : []),
+    ...(piece.words ?? []),
+  ]
+  return lines.reduce(
+    (sung, { on, voice, verses }) =>
+      on === 'rh' || on === 'lh'
+        ? withHandLyrics(sung, parseVerses(piece, verses, handLength(sung, on, voice)), on, voice)
+        : sung,
+    chart,
+  )
+}
+
+export const harmoniesOf = (piece: Piece): readonly Harmony[] =>
+  isDegreePiece(piece) ? [] : (piece.harmonies ?? [])
+
+const barsOf = (chart: Chart): number[][] =>
+  chart.sections.map((section) => section.lines.map((line) => line.length))
+
+export function harmonyChart(piece: Piece, written: Chart, id: string | null): Chart {
+  const harmony = id === null ? undefined : harmoniesOf(piece).find((each) => each.id === id)
+  if (isDegreePiece(piece) || !harmony) return written
+  const changed = parseChart({
+    ...piece,
+    sections: piece.sections.map((section, place) => {
+      const lines = harmony.sections[place]
+      return lines ? { ...section, lines } : section
+    }),
+  })
+  const [before, after] = [barsOf(written), barsOf(changed)]
+  before.forEach((lines, section) => {
+    if (lines.join() !== after[section]?.join())
+      throw new ContentError(
+        piece.id,
+        { section },
+        `the chords "${harmony.id}" change the bars of the section`,
+      )
+  })
+  return reharmonize(written, changed)
+}
+
+export function stavesOf(piece: Piece): StaffMusic[] {
+  if (isDegreePiece(piece)) return []
+  const written = piece.staves ?? []
+  const on = lyricsStaff(piece)
+  if (piece.lyrics !== undefined && typeof on === 'number' && written[on] === undefined)
+    throw new ContentError(piece.id, {}, `the lyrics are on staff ${on + 1}, which it has not`)
+  return written.map((staff, place) => {
+    const lines = [
+      ...(piece.lyrics !== undefined && on === place ? [{ on, verses: piece.lyrics }] : []),
+      ...(piece.words ?? []).filter((line) => line.on === place),
+    ]
+    return {
+      clef: staff.clef ?? 'treble',
+      notes: lines.reduce(
+        (sung, { voice, verses }) =>
+          withStaffLyrics(sung, parseVerses(piece, verses, lineNotes(sung, voice).length), voice),
+        parseStaff(piece, place),
+      ),
+    }
+  })
+}
+
+export function sectionCount(piece: Piece): number {
+  if (!isDegreePiece(piece)) return piece.sections.length
+  return typeof piece.progression === 'string' ? 1 : piece.progression.length
+}
+
+export const chordsOf = (chart: Chart): ChartChord[] =>
+  chart.sections.flatMap((section) =>
+    section.lines.flatMap((line) => line.flatMap((bar) => bar.chords)),
+  )
+
+export const barTicksOf = (piece: ChartPiece): Tick[] =>
+  parseChart(piece).sections.flatMap((section) =>
+    section.lines.flatMap((line) => line.map((bar) => beatsToTicks(bar.beats))),
+  )
+
+export const hasChartPlan = (piece: Piece): boolean =>
+  !isDegreePiece(piece) &&
+  (piece.sections.some((section) => section.pattern !== undefined) ||
+    chordsOf(parseChart(piece)).some((chord) => chord.method))
+
+export const pieceFit = (piece: Piece): PatternFit => ({
+  methodCodes: hasChartPlan(piece),
+  ...(hasChartPlan(piece) ? { chart: [...patternsOfPiece(piece)] } : {}),
+  tune: stavesOf(piece).length > 0,
+  key: true,
+  simpleTime: !isCompound(piece.meter),
+})
+
+export function patternsOfPiece(piece: Piece): ReadonlySet<PatternId> {
+  if (isDegreePiece(piece)) return new Set([piece.pattern])
+  const played = parseChart(piece).sections.flatMap((section, index) =>
+    section.lines
+      .flat()
+      .flatMap((bar) => bar.chords)
+      .map(({ method }) =>
+        isMethodCode(method)
+          ? METHODS[method].pattern
+          : (piece.sections[index]?.pattern ?? piece.pattern),
+      ),
+  )
+  return new Set(played)
+}
+
+export function hasWrittenStaves(piece: Piece): boolean {
+  if (isDegreePiece(piece)) return false
+  const { rh, lh } = piece.hands ?? {}
+  return rh !== undefined && lh !== undefined && writtenThrough(rh) && writtenThrough(lh)
+}
+
+const writtenThrough = (hand: string): boolean =>
+  hand.split('|').every((bar) => {
+    const tokens = bar
+      .trim()
+      .split(/\s+/)
+      .filter((token) => !token.startsWith(CLEF_TOKEN))
+    return !(tokens.length === 1 && tokens[0] === '-')
+  })

@@ -1,0 +1,114 @@
+import {
+  Archive,
+  FolderInput,
+  Heart,
+  HeartOff,
+  Music,
+  PencilLine,
+  Play,
+  Settings,
+  Trash2,
+} from 'lucide-react'
+import type { TFunction } from 'i18next'
+import type { ShelvedFolder } from '@/entities/library'
+import { isPiece, type Entry } from '@/entities/piece'
+import type { RowAction } from '@/shared/ui'
+import type { LibraryPage } from '../model/use-library-page'
+
+export function songActions(
+  entry: Entry,
+  page: LibraryPage,
+  t: TFunction<['songs', 'common']>,
+): RowAction[] {
+  const favourite = page.favourites.includes(entry.id)
+  const music = isPiece(entry)
+  const actions: (RowAction | false)[] = [
+    {
+      key: 'play',
+      label: t('library.practise'),
+      icon: Play,
+      paint: 'yellow',
+      onSelect: () => page.openSong(entry.id, 'play'),
+    },
+    music && {
+      key: 'edit',
+      label: t('library.editScore'),
+      icon: Music,
+      paint: 'sky',
+      onSelect: () => page.openSong(entry.id, 'edit'),
+    },
+    page.may('moveOut') && {
+      key: 'move',
+      label: t('library.addToFolder'),
+      icon: FolderInput,
+      paint: 'sky',
+      onSelect: () => page.moveOne({ songs: [entry.id], folders: [] }, page.titleOf(entry.id)),
+    },
+    {
+      key: 'favourite',
+      label: t(favourite ? 'common:library.unfavourite' : 'common:library.favourite'),
+      icon: favourite ? HeartOff : Heart,
+      paint: 'sand',
+      onSelect: () => page.acts.toggleFavourite(entry.id),
+    },
+    music && {
+      key: 'settings',
+      label: t('library.settings'),
+      icon: Settings,
+      paint: 'sand',
+      onSelect: () => page.openSong(entry.id, 'settings'),
+    },
+    page.may('archiveSong') && {
+      key: 'archive',
+      label: t('library.archive'),
+      icon: Archive,
+      paint: 'lilac',
+      destructive: true,
+      onSelect: () => page.archive([entry.id]),
+    },
+  ]
+  return actions.filter((action): action is RowAction => action !== false)
+}
+
+export function folderActions(
+  folder: ShelvedFolder,
+  name: string,
+  page: LibraryPage,
+  t: TFunction<'songs'>,
+): RowAction[] {
+  const actions: (RowAction | false)[] = [
+    page.mayOnFolder('renameFolder', folder) && {
+      key: 'edit',
+      group: 'look',
+      label: t('folder.edit'),
+      icon: PencilLine,
+      paint: 'grass',
+      onSelect: () => page.editFolder(folder.id),
+    },
+    page.may('moveOut') && {
+      key: 'move',
+      group: 'place',
+      label: t('library.moveTo'),
+      icon: FolderInput,
+      paint: 'sky',
+      onSelect: () => page.moveOne({ songs: [], folders: [folder.id] }, name),
+    },
+    page.mayOnFolder('archiveFolder', folder) && {
+      key: 'archive',
+      group: 'away',
+      label: t('folder.archive'),
+      icon: Archive,
+      paint: 'lilac',
+      onSelect: () => page.acts.archiveFolder(folder),
+    },
+    page.mayOnFolder('deleteFolder', folder) && {
+      key: 'delete',
+      label: t('folder.delete'),
+      icon: Trash2,
+      paint: 'sand',
+      destructive: true,
+      onSelect: () => page.open({ kind: 'delete-folder', folder }),
+    },
+  ]
+  return actions.filter((action): action is RowAction => action !== false)
+}

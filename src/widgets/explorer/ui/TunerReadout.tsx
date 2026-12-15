@@ -1,0 +1,188 @@
+import { MicOff } from 'lucide-react'
+import { useEffect, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { selectTuner, useSettings } from '@/entities/settings'
+import { openBrowserMicrophone, type OpenMicrophone } from '@/shared/api/audio'
+import { cn } from '@/shared/lib'
+import { centsOff, detectPitch, nearestNote } from '@/shared/lib/music'
+import { Said } from '@/shared/ui'
+
+const NAMES = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'] as const
+
+const EVERY_MS = 100
+const IN_TUNE = 5
+
+type Heard =
+  | { readonly kind: 'listening' }
+  | { readonly kind: 'denied' }
+  | {
+      readonly kind: 'pitch'
+      readonly frequency: number
+      readonly key: number
+      readonly cents: number
+    }
+
+const TICKS = Array.from({ length: 21 }, (_, place) => {
+  const cents = -50 + place * 5
+  const angle = (cents / 50) * 60 * (Math.PI / 180)
+  const from = cents % 25 === 0 ? 110 : 120
+  const at = (radius: number) =>
+    `${(160 + Math.sin(angle) * radius).toFixed(1)} ${(170 - Math.cos(angle) * radius).toFixed(1)}`
+  return `M${at(from)}L${at(134)}`
+})
+
+export function TunerReadout({
+  microphone = openBrowserMicrophone,
+}: {
+  microphone?: OpenMicrophone
+}) {
+  const { t } = useTranslation('player')
+  const { a4 } = useSettings(selectTuner)
+  const [heard, setHeard] = useState<Heard>({ kind: 'listening' })
+  const [attempt, setAttempt] = useState(0)
+  useEffect(() => {
+    let closed = false
+    let release = () => {}
+    let timer: ReturnType<typeof setInterval> | undefined
+    microphone().then(
+      (mic) => {
+        if (closed) return mic.close()
+        release = () => mic.close()
+        const buffer = new Float32Array(4096)
+        timer = setInterval(() => {
+          mic.read(buffer)
+          const frequency = detectPitch(buffer, mic.sampleRate)
+          if (frequency === null) return
+          const key = nearestNote(frequency, a4)
+          setHeard({ kind: 'pitch', frequency, key, cents: centsOff(frequency, key, a4) })
+        }, EVERY_MS)
+      },
+      () => {
+        if (!closed) setHeard({ kind: 'denied' })
+      },
+    )
+    return () => {
+      closed = true
+      clearInterval(timer)
+      release()
+      setHeard({ kind: 'listening' })
+    }
+  }, [microphone, a4, attempt])
+  const pitch = heard.kind === 'pitch' ? heard : null
+  const cents = pitch ? Math.max(-50, Math.min(50, pitch.cents)) : 0
+  const off = pitch ? Math.round(pitch.cents) : 0
+  const tuned = pitch !== null && Math.abs(pitch.cents) <= IN_TUNE
+  const name = pitch ? NAMES[((pitch.key % 12) + 12) % 12] : '–'
+  const octave = pitch ? Math.floor(pitch.key / 12) - 1 : 4
+  if (heard.kind === 'denied')
+    return (
+      <div role="alert" data-fill className="flex w-full flex-1 flex-col justify-center lg:-my-4">
+        <Said
+          icon={MicOff}
+          title={t('tuner.noMicrophone')}
+          description={t('tuner.denied')}
+          primary
+          action={
+            <button type="button" onClick={() => setAttempt((count) => count + 1)}>
+              {t('tuner.retry')}
+            </button>
+          }
+        />
+      </div>
+    )
+  return (
+    <div className="flex w-full flex-col items-center gap-3">
+      <div className="flex flex-col items-center gap-1">
+        <output
+          aria-live="polite"
+          aria-label={t('tuner.note')}
+          className={cn(
+            'font-bold',
+            pitch === null && 'text-border',
+            'text-[6rem]/none lg:text-[10.5rem]/none',
+          )}
+        >
+          {name}
+          <sub
+            className={cn(
+              'static align-sub text-[0.333em] leading-none font-semibold',
+              !pitch && 'invisible',
+            )}
+          >
+            {octave}
+          </sub>
+        </output>
+        <p
+          className={cn(
+            'text-[1.125rem]/natural font-semibold',
+            pitch === null ? 'text-muted-foreground' : tuned ? 'text-learned' : 'text-attention',
+          )}
+        >
+          {pitch === null
+            ? t('tuner.waiting')
+            : tuned
+              ? t('tuner.inTune')
+              : off < 0
+                ? t('tuner.flat', { count: -off })
+                : t('tuner.sharp', { count: off })}
+        </p>
+        <p
+          className={cn(
+            'text-subhead/[normal] text-muted-foreground tabular-nums',
+            !pitch && 'invisible',
+          )}
+        >
+          {t('tuner.hz', { hz: pitch ? pitch.frequency.toFixed(1) : a4.toFixed(1) })}
+        </p>
+      </div>
+      <svg
+        role="meter"
+        aria-label={t('tuner.cents')}
+        aria-valuemin={-50}
+        aria-valuemax={50}
+        aria-valuenow={Math.round(cents)}
+        viewBox="0 0 320 188"
+        className="block w-full max-w-[340px] lg:max-w-[720px]"
+      >
+        <path
+          d="M43.9 104A134 134 0 0 1 276.1 104"
+          fill="none"
+          className="stroke-muted"
+          strokeWidth={22}
+        />
+        <path
+          d="M149.5 36.4A134 134 0 0 1 170.5 36.4"
+          fill="none"
+          className="stroke-paint-full-grass"
+          strokeWidth={22}
+        />
+        {TICKS.map((tick) => (
+          <path key={tick} d={tick} className="stroke-muted-foreground" strokeWidth={1.6} />
+        ))}
+        <g
+          className="transition-transform duration-quick"
+          style={{ transform: `rotate(${(cents / 50) * 60}deg)`, transformOrigin: '160px 170px' }}
+        >
+          <path
+            d="M160 170L160 44"
+            strokeWidth={4}
+            strokeLinecap="round"
+            className={
+              pitch === null ? 'stroke-border' : tuned ? 'stroke-learned' : 'stroke-attention'
+            }
+          />
+        </g>
+        <circle cx={160} cy={170} r={8} className="fill-foreground" />
+        <text x={36} y={178} fontSize={12} className="fill-muted-foreground">
+          −50
+        </text>
+        <text x={266} y={178} fontSize={12} className="fill-muted-foreground">
+          +50
+        </text>
+      </svg>
+      <p className={cn('text-subhead/[normal] text-muted-foreground', pitch && 'invisible')}>
+        {t('tuner.listening')}
+      </p>
+    </div>
+  )
+}

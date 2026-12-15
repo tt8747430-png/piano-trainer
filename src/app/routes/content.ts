@@ -1,0 +1,13 @@
+import { notFound } from '@tanstack/react-router'
+import type { ContentKind, ContentPort } from '@/shared/api/content'
+
+export async function ensureContent(
+  content: ContentPort,
+  kind: ContentKind,
+  id: string,
+): Promise<void> {
+  const result = await content.ensure(kind, id)
+  if (result.ok) return
+  if (result.reason === 'refused') throw notFound()
+  throw new Error(`The ${kind} ${id} could not be brought onto the device: ${result.reason}`)
+}

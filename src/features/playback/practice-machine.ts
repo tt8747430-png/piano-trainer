@@ -1,0 +1,262 @@
+import type { Performance } from '@/shared/lib/arrangement'
+import type { Midi } from '@/shared/lib/music'
+import { audibleHands, type Audible, type Hands } from '@/shared/lib/schedule'
+import type { BeatGroupRange } from './loop'
+import { waitsForNotes, type PracticeMode } from './practice-mode'
+
+type Outcome = 'waiting' | 'correct' | 'wrong' | 'finished'
+
+export interface PracticeState {
+  readonly performance: Performance
+  readonly mode: PracticeMode
+  readonly hands: Hands
+  readonly loop: BeatGroupRange | null
+  readonly beatGroup: number
+  readonly arrival: number
+  readonly playing: boolean
+  readonly expected: readonly Midi[]
+  readonly received: readonly Midi[]
+  readonly ahead: readonly Midi[]
+  readonly outcome: Outcome
+  readonly wrong: Midi | null
+  readonly wrongHere: readonly Midi[]
+  readonly slips: Readonly<Partial<Record<number, number>>>
+  readonly pauses: Readonly<Partial<Record<number, number>>>
+  readonly passes: number
+  readonly lastPassSlips: Readonly<Partial<Record<number, number>>> | null
+  readonly lastPassPauses: Readonly<Partial<Record<number, number>>> | null
+  readonly skipped: boolean
+}
+
+export type PracticeEvent =
+  | {
+      readonly type: 'configure'
+      readonly performance: Performance
+      readonly mode: PracticeMode
+      readonly hands: Hands
+      readonly loop: BeatGroupRange | null
+    }
+  | { readonly type: 'play' }
+  | { readonly type: 'stop' }
+  | { readonly type: 'reach'; readonly beatGroup: number }
+  | { readonly type: 'next' }
+  | { readonly type: 'advance' }
+  | { readonly type: 'prev' }
+  | { readonly type: 'jumpToBeatGroup'; readonly beatGroup: number }
+  | { readonly type: 'noteOn'; readonly midi: Midi }
+  | { readonly type: 'pause' }
+
+export const practisedHands = (hands: Hands): Audible => ({ ...audibleHands(hands), staff: false })
+
+export function accompanyingHands(hands: Hands): Audible {
+  const practised = practisedHands(hands)
+  return { rh: !practised.rh, lh: !practised.lh, staff: true }
+}
+
+function expectedAt(performance: Performance, beatGroup: number, hands: Hands): Midi[] {
+  const practised = practisedHands(hands)
+  const keys = new Set<Midi>()
+  for (const index of performance.beatGroups[beatGroup]?.notes ?? []) {
+    const played = performance.notes[index]
+    if (played && practised[played.hand]) keys.add(played.midi)
+  }
+  return [...keys].sort((a, b) => a - b)
+}
+
+const bounds = (state: Pick<PracticeState, 'performance' | 'loop'>): BeatGroupRange =>
+  state.loop ?? { first: 0, last: Math.max(0, state.performance.beatGroups.length - 1) }
+
+function sameMoment(from: PracticeState, to: PracticeState): number {
+  if (from.performance === to.performance) return from.beatGroup
+  const tick = from.performance.beatGroups[from.beatGroup]?.tick ?? 0
+  return Math.max(
+    0,
+    to.performance.beatGroups.findLastIndex((group) => group.tick <= tick),
+  )
+}
+
+const clamp = (state: PracticeState, beatGroup: number) => {
+  const { first, last } = bounds(state)
+  return Math.min(last, Math.max(first, beatGroup))
+}
+
+function moveTo(state: PracticeState, beatGroup: number): PracticeState {
+  return {
+    ...state,
+    beatGroup,
+    slips: beatGroup === bounds(state).first ? {} : state.slips,
+    pauses: beatGroup === bounds(state).first ? {} : state.pauses,
+    skipped: beatGroup === bounds(state).first ? false : state.skipped,
+    arrival: state.arrival + 1,
+    expected: waitsForNotes(state.mode)
+      ? expectedAt(state.performance, beatGroup, state.hands)
+      : [],
+    received: [],
+    ahead: [],
+    outcome: 'waiting',
+    wrong: null,
+    wrongHere: [],
+  }
+}
+
+const isComplete = (expected: readonly Midi[], received: readonly Midi[]) =>
+  expected.every((key) => received.includes(key))
+
+function advance(state: PracticeState): PracticeState {
+  const moved = next(state)
+  if (moved.outcome === 'finished' || state.ahead.length === 0) return moved
+  if (moved.expected.length === 0) return { ...moved, ahead: state.ahead }
+  const received = moved.expected.filter((key) => state.ahead.includes(key))
+  return {
+    ...moved,
+    received,
+    outcome: received.length > 0 && isComplete(moved.expected, received) ? 'correct' : 'waiting',
+  }
+}
+
+export function initialPractice(
+  performance: Performance,
+  mode: PracticeMode,
+  hands: Hands,
+  loop: BeatGroupRange | null = null,
+): PracticeState {
+  const state: PracticeState = {
+    performance,
+    mode,
+    hands,
+    loop,
+    beatGroup: 0,
+    arrival: 0,
+    playing: false,
+    expected: [],
+    received: [],
+    ahead: [],
+    outcome: 'waiting',
+    wrong: null,
+    wrongHere: [],
+    slips: {},
+    pauses: {},
+    passes: 0,
+    lastPassSlips: null,
+    lastPassPauses: null,
+    skipped: false,
+  }
+  return moveTo(state, bounds(state).first)
+}
+
+function next(state: PracticeState): PracticeState {
+  if (state.performance.beatGroups.length === 0) return state
+  const { first, last } = bounds(state)
+  if (state.beatGroup < last) return moveTo(state, state.beatGroup + 1)
+  const played = waitsForNotes(state.mode) && state.playing && !state.skipped
+  const passes = played ? state.passes + 1 : state.passes
+  const lastPassSlips = played ? state.slips : state.lastPassSlips
+  const lastPassPauses = played ? state.pauses : state.lastPassPauses
+  if (state.mode === 'listen' || state.loop)
+    return { ...moveTo(state, first), passes, lastPassSlips, lastPassPauses }
+  return {
+    ...state,
+    passes,
+    lastPassSlips,
+    lastPassPauses,
+    playing: false,
+    expected: [],
+    received: [],
+    ahead: [],
+    outcome: 'finished',
+    wrong: null,
+    wrongHere: [],
+  }
+}
+
+function prev(state: PracticeState): PracticeState {
+  if (state.performance.beatGroups.length === 0) return state
+  const { first, last } = bounds(state)
+  if (state.beatGroup > first) return moveTo(state, state.beatGroup - 1)
+  return moveTo(state, waitsForNotes(state.mode) ? first : last)
+}
+
+function accompaniedAt(performance: Performance, beatGroup: number, hands: Hands): Midi[] {
+  const practised = practisedHands(hands)
+  return (performance.beatGroups[beatGroup]?.notes ?? []).flatMap((index) => {
+    const played = performance.notes[index]
+    return played && !practised[played.hand] ? [played.midi] : []
+  })
+}
+
+function noteOn(given: PracticeState, key: Midi): PracticeState {
+  if (!waitsForNotes(given.mode) || given.outcome === 'finished') return given
+  if (!given.playing && !given.expected.includes(key)) return given
+  const state = given.playing ? given : { ...given, playing: true }
+  if (state.outcome === 'correct' || state.expected.length === 0) {
+    return state.ahead.includes(key) ? state : { ...state, ahead: [...state.ahead, key] }
+  }
+  if (!state.expected.includes(key)) {
+    if (accompaniedAt(state.performance, state.beatGroup, state.hands).includes(key)) return state
+    if (state.wrongHere.includes(key)) return { ...state, outcome: 'wrong', wrong: key }
+    const bar = state.performance.beatGroups[state.beatGroup]?.bar ?? 0
+    const first = state.wrongHere.length === 0
+    const slips = first ? { ...state.slips, [bar]: (state.slips[bar] ?? 0) + 1 } : state.slips
+    return { ...state, outcome: 'wrong', wrong: key, wrongHere: [...state.wrongHere, key], slips }
+  }
+  const received = state.received.includes(key) ? state.received : [...state.received, key]
+  const outcome = isComplete(state.expected, received) ? 'correct' : 'waiting'
+  return { ...state, received, outcome, wrong: null }
+}
+
+export function practiceReducer(state: PracticeState, event: PracticeEvent): PracticeState {
+  switch (event.type) {
+    case 'configure': {
+      const configured: PracticeState = {
+        ...state,
+        performance: event.performance,
+        mode: event.mode,
+        hands: event.hands,
+        loop: event.loop,
+        playing: state.playing && event.mode === state.mode,
+        slips: {},
+        pauses: {},
+        skipped: true,
+      }
+      if (state.outcome === 'finished') return moveTo(configured, bounds(configured).first)
+      const { loop } = configured
+      const at = sameMoment(state, configured)
+      const outside = loop !== null && (at < loop.first || at > loop.last)
+      return moveTo(configured, outside ? loop.first : clamp(configured, at))
+    }
+    case 'play':
+      return state.outcome === 'finished'
+        ? { ...moveTo(state, bounds(state).first), playing: true }
+        : { ...state, playing: true }
+    case 'stop':
+      return state.playing ? { ...state, playing: false } : state
+    case 'reach': {
+      const moves =
+        event.beatGroup !== state.beatGroup &&
+        Number.isInteger(event.beatGroup) &&
+        clamp(state, event.beatGroup) === event.beatGroup
+      return state.mode === 'listen' && state.playing && moves
+        ? { ...state, beatGroup: event.beatGroup }
+        : state
+    }
+    case 'next':
+      return next({ ...state, skipped: true })
+    case 'advance':
+      return advance(state)
+    case 'prev':
+      return prev(state)
+    case 'jumpToBeatGroup': {
+      if (event.beatGroup < 0 || event.beatGroup >= state.performance.beatGroups.length)
+        return state
+      const to = clamp(state, event.beatGroup)
+      return moveTo({ ...state, skipped: state.skipped || to > state.beatGroup }, to)
+    }
+    case 'noteOn':
+      return noteOn(state, event.midi)
+    case 'pause': {
+      if (!waitsForNotes(state.mode) || state.outcome === 'finished') return state
+      const bar = state.performance.beatGroups[state.beatGroup]?.bar ?? 0
+      return { ...state, pauses: { ...state.pauses, [bar]: (state.pauses[bar] ?? 0) + 1 } }
+    }
+  }
+}

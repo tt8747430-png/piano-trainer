@@ -1,0 +1,67 @@
+import type { ScoreHeader } from '@/entities/piece'
+import { useMemo } from 'react'
+import { useTranslation } from 'react-i18next'
+import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
+import type { Performance } from '@/shared/lib/arrangement'
+import type { Tick } from '@/shared/lib/music'
+import { lyricLines, type Span } from '../model/lyric-lines'
+import { sungPlace } from '../model/sung-place'
+import { BeatStrip } from './BeatStrip'
+import { ChordRow } from './ChordRow'
+import { SungLines } from './SungLines'
+import { ViewTitle } from './ViewTitle'
+
+export function ChordDiagrams({
+  title,
+  credits,
+  performance,
+  bars,
+  beat,
+  span,
+  loop,
+  words,
+  strip,
+  onGo,
+  onLoop,
+}: {
+  title: string
+  credits?: ScoreHeader | undefined
+  performance: Performance
+  bars: readonly CellBar[]
+  beat: PlayedBeat
+  span: { readonly played: Span; readonly written: Span }
+  loop: BarRange | null
+  words: boolean
+  strip: boolean
+  onGo: (at: Tick) => void
+  onLoop: (loop: BarRange) => void
+}) {
+  const { t } = useTranslation('player')
+  const lines = useMemo(() => lyricLines(performance), [performance])
+  const place = words
+    ? sungPlace(performance, lines, { bar: beat.bar, played: span.played }, loop)
+    : null
+  const sung = place ? <SungLines place={place} written={span.written} /> : null
+  return (
+    <section
+      aria-label={t('views.diagrams')}
+      className="diagrams-view -mx-gutter h-full overflow-hidden px-gutter pb-(--float-room) landscape-phone:mx-0 landscape-phone:px-0"
+    >
+      <ViewTitle title={title} credits={credits} />
+      <ChordRow performance={performance} at={span.played.from} onGo={onGo} />
+      {strip ? (
+        <div data-area="strip" className="-mx-gutter landscape-phone:mx-0">
+          <BeatStrip
+            performance={performance}
+            bars={bars}
+            beat={beat}
+            loop={loop}
+            onBeat={onGo}
+            onLoop={onLoop}
+          />
+        </div>
+      ) : null}
+      {sung}
+    </section>
+  )
+}

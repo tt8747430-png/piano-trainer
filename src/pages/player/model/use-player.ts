@@ -1,0 +1,180 @@
+import { usePatternBook } from '@/entities/pattern'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
+import {
+  hasWrittenStaves,
+  keyShift,
+  pieceFit,
+  selectRecordingSync,
+  usePieceHeadings,
+  usePieces,
+  usePiecesStoreApi,
+  type Piece,
+} from '@/entities/piece'
+import { selectPlayback, useSettings } from '@/entities/settings'
+import { useProgress, useProgressStoreApi, withWaitScore } from '@/entities/progress'
+import { WEAK } from '@/entities/take'
+import {
+  arrangePiece,
+  readStaves,
+  simplifies,
+  stavesParam,
+  type SongVersion,
+  trackOf,
+  withTrack,
+  writtenBarAt,
+  writtenBarOf,
+  type PlayerStaves,
+  type PracticeChoice,
+  type TrackChoice,
+  type TrackId,
+  waitsForNotes,
+  useLiveTempo,
+  type LiveTempoControls,
+} from '@/features/playback'
+import { syncRecording } from '@/features/edit-score'
+import {
+  recordPass,
+  recordPractised,
+  useAtTheKeys,
+  usePracticeClock,
+  useSongPlayRecord,
+} from '@/features/progress'
+import { useShallowStable } from '@/shared/lib'
+import { opensOnPickup } from '@/shared/lib/music'
+import type { SetupChange } from '@/widgets/player-setup'
+import { controlsFor, passReport, usePracticePlayer, type PlayerControl } from '@/widgets/player'
+import { resolveChoice, searchPatch, type PlayerSearch } from './player-search'
+import type { WalkingPlayerOf } from './player-of'
+
+interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
+  readonly controls: ReadonlySet<PlayerControl>
+  readonly staves: PlayerStaves
+  readonly simplifies: boolean
+  setVersion(version: SongVersion): void
+  changeTrack(id: TrackId, change: Partial<TrackChoice>): void
+  readonly recordingSync: number
+  readonly live: LiveTempoControls
+  syncRecording(ms: number): void
+  readonly bestBefore: number | null
+}
+
+const GOOD_PASS = WEAK * 100
+
+export function usePlayer(
+  piece: Piece,
+  search: PlayerSearch,
+  setSearch: (patch: Partial<PlayerSearch>) => void,
+): PiecePlayerOf {
+  const fit = useMemo(() => pieceFit(piece), [piece])
+  const controls = useMemo(() => controlsFor(hasWrittenStaves(piece) ? 'score' : 'chart'), [piece])
+  const staves = useMemo(() => readStaves(search.staves), [search.staves])
+  const progress = useProgressStoreApi()
+  const book = usePatternBook()
+  const params = useShallowStable({
+    transpose: search.transpose,
+    tkey: search.tkey,
+    tchords: search.tchords,
+    clef: search.clef,
+    pattern: search.pattern,
+    rh: search.rh,
+    lh: search.lh,
+    inversion: search.inversion,
+    nearest: search.nearest,
+    chordSize: search.chordSize,
+    version: search.version,
+    harmony: search.harmony,
+  })
+  const choice = useMemo(() => resolveChoice(piece, params, book), [piece, params, book])
+  const repeats = useSettings((state) => selectPlayback(state).repeats)
+  const again = useSettings((state) => selectPlayback(state).repeatsAfterJump)
+  const performance = useMemo(
+    () => arrangePiece(piece, choice, book, { unfold: repeats, again }),
+    [piece, choice, book, repeats, again],
+  )
+  const headings = usePieceHeadings(piece)
+  const semitones = keyShift(piece, choice.tonic)
+  const playsRecording = trackOf(staves, 'recording').play
+  const pieces = usePiecesStoreApi()
+  const sync = usePieces((state) => selectRecordingSync(state, piece.id))
+  const recording = useMemo(
+    () =>
+      playsRecording && piece.recording
+        ? {
+            recording: { ...piece.recording, start: piece.recording.start - sync / 1000 },
+            semitones,
+          }
+        : null,
+    [playsRecording, piece.recording, semitones, sync],
+  )
+  const live = useLiveTempo(piece.id, performance, search.tempo ?? piece.tempo)
+  const player = usePracticePlayer(
+    live.performance,
+    search,
+    setSearch,
+    piece.tempo,
+    recording,
+    staves,
+  )
+  const { passes } = player.practice.state
+  const { state } = player.practice
+  const waiting = state.playing && waitsForNotes(state.mode)
+  const atTheKeys = useAtTheKeys(
+    state.playing && !waiting,
+    waiting,
+    `${state.beatGroup}:${state.received.length}:${state.ahead.length}:${state.wrongHere.length}`,
+  )
+  usePracticeClock(atTheKeys)
+  useEffect(() => {
+    if (atTheKeys) recordPractised(progress, piece.id, new Date())
+  }, [atTheKeys, progress, piece.id])
+  const lastBar = writtenBarOf(performance, performance.bars.length - 1)
+  const pickup = opensOnPickup(performance.bars, performance.meter)
+  useSongPlayRecord(
+    piece.id,
+    atTheKeys,
+    writtenBarAt(performance, player.practice.state.beatGroup),
+    lastBar,
+    pickup,
+  )
+  const bestNow = useProgress((now) => now.songs[piece.id]?.best[state.hands] ?? null)
+  const [before, setBefore] = useState<{ passes: number; best: number | null }>({
+    passes,
+    best: null,
+  })
+  if (before.passes !== passes)
+    setBefore({ passes, best: state.loop || state.lastPassSlips === null ? before.best : bestNow })
+  const bestBefore = before.best
+  const recordFinished = useEffectEvent(() => {
+    const { lastPassSlips, loop, hands } = state
+    if (lastPassSlips === null) return
+    const { score } = passReport(performance, hands, lastPassSlips, loop)
+    const whole = { first: 0, last: performance.bars.length - 1 }
+    if (score >= GOOD_PASS) recordPass(progress, piece.id, player.loop ?? whole, new Date())
+    if (loop) return
+    const { songs } = progress.getState()
+    const next = withWaitScore(songs, piece.id, hands, score, lastBar + 1, pickup, new Date())
+    if (next !== songs) progress.setState({ songs: next })
+  })
+  useEffect(() => {
+    if (passes > 0) recordFinished()
+  }, [passes])
+  const size = choice.chordSize
+  const simplified = useMemo(() => simplifies(piece, size), [piece, size])
+  return {
+    choice,
+    performance,
+    player,
+    bestBefore,
+    fit,
+    headings,
+    controls,
+    staves,
+    simplifies: simplified,
+    changeSetup: (change) => setSearch(searchPatch(piece, change)),
+    setVersion: (next) => setSearch({ version: next }),
+    changeTrack: (id, change) => setSearch({ staves: stavesParam(withTrack(staves, id, change)) }),
+    recordingSync: sync,
+    live,
+    syncRecording: (ms) => syncRecording(pieces, piece.id, ms),
+  }
+}
