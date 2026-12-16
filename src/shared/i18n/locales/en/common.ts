@@ -176,6 +176,15 @@ export const common = {
     app: 'Anywhere',
     sidebar: 'Collapse or open the sidebar',
   },
+  drag: {
+    role: 'sortable',
+    instructions:
+      'To move a row, press Space or Enter on its handle, move it with the arrows, then press Space or Enter to put it down, or Escape to put it back.',
+    picked: 'Picked up {{name}}.',
+    over: '{{name}} is at place {{place}} of {{count}}.',
+    dropped: '{{name}} put down at place {{place}} of {{count}}.',
+    cancelled: '{{name}} put back.',
+  },
   learned: { done: 'Learned' },
   midi: {
     label: 'MIDI keyboard',

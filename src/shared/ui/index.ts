@@ -11,6 +11,7 @@ export { CountSort, SortMenu } from './CountSort'
 export { ChordSizeField } from './ChordSizeField'
 export { Dropdown } from './Dropdown'
 export { DragHandle } from './DragHandle'
+export { placeIn, useDragWords } from './use-drag-words'
 
 export { InversionChoice } from './InversionChoice'
 export { INVERSION_NAMES } from './inversion-names'

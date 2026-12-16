@@ -254,14 +254,7 @@ export const songs: LocaleResources['songs'] = {
     cancel: 'Отмена',
   },
   drag: {
-    role: 'перетаскиваемый элемент',
     move: 'Переместить: {{name}}',
-    instructions:
-      'Чтобы переместить строку, нажмите пробел или Enter на её ручке, двигайте её стрелками, затем нажмите пробел или Enter, чтобы поставить, или Escape, чтобы вернуть на место.',
-    picked: '«{{name}}» поднята.',
-    over: '«{{name}}» на месте {{place}} из {{count}}.',
-    dropped: '«{{name}}» поставлена на место {{place}} из {{count}}.',
-    cancelled: '«{{name}}» возвращена на место.',
     overTarget: 'Над: {{target}}.',
     droppedOn: '«{{name}}» отпущена: {{target}}.',
     archive: 'Архив',

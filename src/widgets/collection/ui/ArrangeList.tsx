@@ -16,7 +16,7 @@ import {
 } from '@/entities/practice-library'
 import { arrangeLibrary } from '@/features/manage-items'
 import { REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
-import { GROUPED_LIST } from '@/shared/ui'
+import { GROUPED_LIST, placeIn, useDragWords } from '@/shared/ui'
 import {
   arrangeDrop,
   arrangeLandsOn,
@@ -73,6 +73,25 @@ export function ArrangeList({
   const held = readArrangeId(inHand)
   const heldPlace = held?.kind === 'place' ? places.find((place) => place.id === held.place) : null
   const heldRow = held?.kind === 'row' ? items.find((item) => item.id === held.id) : null
+  const words = useDragWords(
+    (id) => {
+      const dragged = readArrangeId(id)
+      if (dragged?.kind === 'place') {
+        const place = places.find((each) => each.id === dragged.place)
+        const order = places.map((each) => each.id)
+        return place ? { name: place.name, ...placeIn(order, place.id) } : undefined
+      }
+      const item = dragged ? items.find((each) => each.id === dragged.id) : undefined
+      return dragged && item
+        ? { name: item.name, ...placeIn(rowsOf(dragged.place), item.id) }
+        : undefined
+    },
+    (active, over) => {
+      const from = readArrangeId(active)
+      const to = readArrangeId(over)
+      return Boolean(from && to && arrangeLandsOn(from, to))
+    },
+  )
   const placeList = places.map((place) => {
     const rows = items.filter((item) => item.group === place.id)
     return (
@@ -123,6 +142,7 @@ export function ArrangeList({
       <DndContext
         sensors={sensors}
         collisionDetection={scoped}
+        accessibility={words}
         onDragStart={({ active }) => setInHand(String(active.id))}
         onDragCancel={() => setInHand(null)}
         onDragEnd={({ active, over }) => {

@@ -13,7 +13,7 @@ import { useState, type ReactElement, type ReactNode } from 'react'
 import { useRender } from '@base-ui/react/use-render'
 import { useTranslation } from 'react-i18next'
 import { cn, useDragSensors, useSortableItem } from '@/shared/lib'
-import { ActionMenu, DragHandle, sayUndo } from '@/shared/ui'
+import { ActionMenu, DragHandle, placeIn, sayUndo, useDragWords } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { rowPlace, withGroupAt, withRowAt, withRowRemoved, type RowOrder } from '../model/row-order'
 
@@ -210,6 +210,20 @@ export function RowGroups({
   const sortsGroups = groups.length > 1 && !fixed
   const rows = new Map(groups.flatMap((group) => group.rows.map((row) => [row.key, row])))
   const byKey = new Map(groups.map((group) => [group.key, group]))
+  const words = useDragWords(
+    (id) => {
+      const moving = groupKeyOf(id)
+      if (moving !== null) {
+        const group = byKey.get(moving)
+        const keys = order.map((each) => each.key)
+        return group ? { name: group.region ?? group.label, ...placeIn(keys, moving) } : undefined
+      }
+      const row = rows.get(id)
+      const within = order.find((each) => each.rows.includes(id))
+      return row && within ? { name: row.title, ...placeIn(within.rows, id) } : undefined
+    },
+    (active, over) => (groupKeyOf(active) === null) === (groupKeyOf(over) === null),
+  )
   const groupOf = (id: UniqueIdentifier): number => {
     const key = groupKeyOf(id) ?? String(id)
     const byGroup = order.findIndex((group) => group.key === key)
@@ -254,6 +268,7 @@ export function RowGroups({
     <DndContext
       sensors={sensors}
       collisionDetection={closestCorners}
+      accessibility={words}
       modifiers={[restrictToVerticalAxis]}
       onDragStart={() => setDragged(given)}
       onDragOver={over}

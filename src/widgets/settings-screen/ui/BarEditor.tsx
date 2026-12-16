@@ -12,7 +12,7 @@ import {
 } from '@/entities/settings'
 import { cn, useSortableList, useSortableItem } from '@/shared/lib'
 import { BAR_ICONS } from '../model/bar-icons'
-import { RowButton, DragHandle, SettingsGroup } from '@/shared/ui'
+import { RowButton, DragHandle, SettingsGroup, placeIn, useDragWords } from '@/shared/ui'
 
 function EditMark({
   kind,
@@ -123,9 +123,13 @@ export function BarEditor({
   const available = barAvailable(surface, bar)
   const room = barHasRoom(surface, bar)
   const name = (act: BarAct) => t(`bars.act.${act}`)
+  const words = useDragWords((id) => {
+    const act = sortable.items.find((each) => each === id)
+    return act ? { name: name(act), ...placeIn(sortable.items, act) } : undefined
+  })
   return (
     <div data-setting={`bars.${surface}`} className="flex flex-col gap-4">
-      <DndContext {...sortable.dnd} modifiers={[restrictToVerticalAxis]}>
+      <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
         <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
           <ul
             aria-label={label}

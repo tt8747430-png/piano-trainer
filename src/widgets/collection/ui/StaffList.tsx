@@ -5,7 +5,15 @@ import { Ellipsis, Eye, EyeOff, Mic, Music, PencilLine, Plus } from 'lucide-reac
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery, useSortableList, useSortableItem } from '@/shared/lib'
-import { ActionMenu, DragHandle, KeysIcon, SoloIcon, type MenuAction } from '@/shared/ui'
+import {
+  ActionMenu,
+  DragHandle,
+  KeysIcon,
+  SoloIcon,
+  placeIn,
+  useDragWords,
+  type MenuAction,
+} from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
 
 type StaffGlyph = 'voice' | 'piano' | 'staff'
@@ -205,6 +213,10 @@ export function StaffList({
     onDrop: (next) => onMove(next),
   })
   const byKey = new Map(rows.map((row) => [row.key, row]))
+  const words = useDragWords((id) => {
+    const row = byKey.get(id)
+    return row ? { name: row.name, ...placeIn(sortable.items, id) } : undefined
+  })
   const card = (row: StaffRow) => (
     <RowCard
       row={row}
@@ -215,7 +227,7 @@ export function StaffList({
   )
   return (
     <div className="flex flex-col gap-4">
-      <DndContext {...sortable.dnd} modifiers={[restrictToVerticalAxis]}>
+      <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
         <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
           <ul aria-label={label} className="flex flex-col gap-2">
             {sortable.items.map((key) => {

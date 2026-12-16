@@ -43,6 +43,7 @@ export function LibraryDnd({
   children: ReactNode
 }) {
   const { t } = useTranslation('songs')
+  const { t: tc } = useTranslation('common')
   const sensors = useDragSensors()
   const reduced = useMediaQuery(REDUCED_MOTION)
   const lists = useRef(new Map<string, () => SortedList>())
@@ -119,9 +120,9 @@ export function LibraryDnd({
     onDragStart: ({ active }) => {
       const id = String(active.id)
       if (id.startsWith(CARRY))
-        return t('drag.picked', { name: carriedName(carried(id.slice(CARRY.length))) })
+        return tc('drag.picked', { name: carriedName(carried(id.slice(CARRY.length))) })
       const list = listOf(id)
-      return list ? t('drag.picked', { name: list.name(id) }) : undefined
+      return list ? tc('drag.picked', { name: list.name(id) }) : undefined
     },
     onDragOver: ({ active, over }) => {
       const id = String(active.id)
@@ -131,7 +132,7 @@ export function LibraryDnd({
       }
       const list = listOf(id)
       return list && over
-        ? t('drag.over', { name: list.name(id), ...list.at(String(over.id)) })
+        ? tc('drag.over', { name: list.name(id), ...list.at(String(over.id)) })
         : undefined
     },
     onDragEnd: ({ active, over }) => {
@@ -141,20 +142,20 @@ export function LibraryDnd({
         const name = carriedName(carried(id.slice(CARRY.length)))
         return target
           ? t('drag.droppedOn', { name, target: targetName(target) })
-          : t('drag.cancelled', { name })
+          : tc('drag.cancelled', { name })
       }
       const list = listOf(id)
       if (!list) return undefined
       return over
-        ? t('drag.dropped', { name: list.name(id), ...list.at(String(over.id)) })
-        : t('drag.cancelled', { name: list.name(id) })
+        ? tc('drag.dropped', { name: list.name(id), ...list.at(String(over.id)) })
+        : tc('drag.cancelled', { name: list.name(id) })
     },
     onDragCancel: ({ active }) => {
       const id = String(active.id)
       const name = id.startsWith(CARRY)
         ? carriedName(carried(id.slice(CARRY.length)))
         : (listOf(id)?.name(id) ?? '')
-      return t('drag.cancelled', { name })
+      return tc('drag.cancelled', { name })
     },
   }
 
@@ -171,7 +172,7 @@ export function LibraryDnd({
         onDragCancel={onDragCancel}
         accessibility={{
           announcements,
-          screenReaderInstructions: { draggable: t('drag.instructions') },
+          screenReaderInstructions: { draggable: tc('drag.instructions') },
         }}
       >
         {children}

@@ -1,5 +1,6 @@
 import { GripVertical } from 'lucide-react'
 import type { ComponentProps } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 
 export function DragHandle({
@@ -7,6 +8,7 @@ export function DragHandle({
   className,
   ...props
 }: { label: string } & ComponentProps<'button'>) {
+  const { t } = useTranslation('common')
   return (
     <button
       type="button"
@@ -17,6 +19,7 @@ export function DragHandle({
         className,
       )}
       {...props}
+      aria-roledescription={t('drag.role')}
     >
       <GripVertical aria-hidden strokeWidth={1.5} />
     </button>

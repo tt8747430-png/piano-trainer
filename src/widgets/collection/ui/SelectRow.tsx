@@ -37,8 +37,9 @@ export function SelectRow({
   children: ReactNode
 }) {
   const { t } = useTranslation('songs')
+  const { t: tc } = useTranslation('common')
   const { attributes, listeners, setNodeRef, setActivatorNodeRef, style, isDragging } =
-    useSortableItem({ id, disabled: !sortable, attributes: { roleDescription: t('drag.role') } })
+    useSortableItem({ id, disabled: !sortable, attributes: { roleDescription: tc('drag.role') } })
   const move = t('drag.move', { name })
   const { carrying } = useLibraryDnd()
   const carried = carrying?.has(carry) === true

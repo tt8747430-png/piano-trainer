@@ -119,6 +119,7 @@ import {
   say,
   sayUndo,
   sayWhile,
+  useDragWords,
   type MenuAction,
   type MenuItem,
 } from '@/shared/ui'
@@ -470,6 +471,36 @@ export function ChordPlayer({
       undoable(t('chordPlayer.laidOut', { meter: chosen.meter }))
     }
   }
+  const sectionName = (index: number) => {
+    const section = shown.sections[index]
+    return section ? t(`piece:section.${section.kind}`) : undefined
+  }
+  const words = useDragWords(
+    (id, carried) => {
+      const dragged = readDragId(id)
+      if (!dragged) return undefined
+      const sections = shown.sections.length
+      if (dragged.kind === 'key') {
+        const chord = tiles[dragged.index]
+        return chord ? { name: printedChord(chord) } : undefined
+      }
+      const name = sectionName(dragged.section)
+      const section = shown.sections[dragged.section]
+      if (!name || !section) return undefined
+      if (dragged.kind === 'section') return { name, place: dragged.section + 1, count: sections }
+      const count = sectionChords(section).length
+      if (dragged.kind === 'chord') {
+        const chord = chordAt(dragged)
+        return chord
+          ? { name: printedChord(chord.chord), place: dragged.index + 1, count }
+          : undefined
+      }
+      const from = readDragId(carried)
+      const stays = from?.kind === 'chord' && from.section === dragged.section
+      return { name, place: stays ? count : count + 1, count: stays ? count : count + 1 }
+    },
+    (active, over) => dropMove(active, over) !== null,
+  )
   const onDrop = ({ active, over }: DragEndEvent) => {
     setInHand(null)
     const move = dropMove(active.id, over?.id)
@@ -788,6 +819,7 @@ export function ChordPlayer({
     <DndContext
       sensors={sensors}
       collisionDetection={scopedCollision}
+      accessibility={words}
       onDragStart={({ active }) => setInHand(String(active.id))}
       onDragEnd={onDrop}
       onDragCancel={() => setInHand(null)}

@@ -1,0 +1,120 @@
+import { useState } from 'react'
+import { afterEach, describe, expect, it } from 'vitest'
+import { page, userEvent } from 'vitest/browser'
+import { render } from 'vitest-browser-react'
+import { allLocalesReady, i18n } from '@/shared/i18n'
+import '@/styles/index.css'
+import { StaffList, type StaffRow } from './StaffList'
+
+// The staff list: its keyboard drag and its announcements, in a
+// real browser.
+
+await allLocalesReady()
+
+const NAMES = ['Voice', 'Violin', 'Cello'] as const
+
+function row(name: string, movable = true): StaffRow {
+  return {
+    key: name.toLowerCase(),
+    name,
+    glyph: 'staff',
+    movable,
+    solo: false,
+    shown: true,
+    onSolo: () => {},
+    onShow: () => {},
+    actions: [],
+  }
+}
+
+function Staves({ saved }: { saved: string[][] }) {
+  const [order, setOrder] = useState<readonly string[]>(NAMES)
+  const rows = [...order.map((name) => row(name)), row('Piano', false)]
+  return (
+    <StaffList
+      label="Instruments"
+      rows={rows}
+      onMove={(next) => {
+        saved.push(next)
+        setOrder(next.map((key) => NAMES.find((name) => name.toLowerCase() === key) ?? key))
+      }}
+    />
+  )
+}
+
+function shownOrder() {
+  return page
+    .getByRole('list', { name: 'Instruments' })
+    .getByRole('listitem')
+    .elements()
+    .map((item) => item.querySelector('.truncate')?.textContent)
+}
+
+function announced() {
+  return document.querySelector('[role="status"][aria-live]')?.textContent ?? ''
+}
+
+async function press(key: string) {
+  await userEvent.keyboard(key)
+  // The sortable moves a row a frame or more after its key, so the next key waits for it.
+  await new Promise((done) => setTimeout(done, 100))
+}
+
+afterEach(async () => {
+  await i18n.changeLanguage('en')
+})
+
+describe('StaffList', () => {
+  it('moves a staff with the keyboard and saves the new order', async () => {
+    const saved: string[][] = []
+    render(<Staves saved={saved} />)
+    const handle = page.getByRole('button', { name: 'Move Voice' })
+    await expect.element(handle).toHaveAttribute('aria-roledescription', 'sortable')
+    ;(handle.element() as HTMLElement).focus()
+
+    await press('[Space]')
+    await expect.poll(announced).toBe('Picked up Voice.')
+    await press('[ArrowDown]')
+    await press('[ArrowDown]')
+    await expect.element(handle).toHaveFocus()
+    await press('[Space]')
+
+    await expect.poll(shownOrder).toEqual(['Violin', 'Cello', 'Voice', 'Piano'])
+    expect(saved).toEqual([['violin', 'cello', 'voice']])
+    await expect.poll(announced).toBe('Voice put down at place 3 of 3.')
+  })
+
+  it('leaves the order when the drag is cancelled with Escape', async () => {
+    const saved: string[][] = []
+    render(<Staves saved={saved} />)
+    const handle = page.getByRole('button', { name: 'Move Voice' })
+    await expect.element(handle).toBeInTheDocument()
+    ;(handle.element() as HTMLElement).focus()
+
+    await press('[Space]')
+    await press('[ArrowDown]')
+    await expect.poll(announced).toBe('Voice is at place 2 of 3.')
+    await press('[Escape]')
+
+    await expect.poll(announced).toBe('Voice put back.')
+    await expect.poll(shownOrder).toEqual(['Voice', 'Violin', 'Cello', 'Piano'])
+    expect(saved).toEqual([])
+  })
+
+  it('announces the drag in Russian', async () => {
+    await i18n.changeLanguage('ru')
+    const saved: string[][] = []
+    render(<Staves saved={saved} />)
+    const handle = page.getByRole('button', { name: 'Переместить: Voice' })
+    await expect.element(handle).toHaveAttribute('aria-roledescription', 'перетаскиваемый элемент')
+    ;(handle.element() as HTMLElement).focus()
+
+    await press('[Enter]')
+    await expect.poll(announced).toBe('«Voice» поднята.')
+    await press('[ArrowDown]')
+    await press('[Enter]')
+
+    await expect.poll(announced).toBe('«Voice» поставлена на место 2 из 3.')
+    expect(saved).toEqual([['violin', 'voice', 'cello']])
+  })
+})
