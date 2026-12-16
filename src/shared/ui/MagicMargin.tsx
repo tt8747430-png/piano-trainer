@@ -1,5 +1,5 @@
 import { useEffect, useRef, type RefObject } from 'react'
-import { SLOT_HOOK } from '@/shared/lib'
+import { elementIn, SLOT_HOOK } from '@/shared/lib'
 
 const CLEAR = 4
 const FADE = 24
@@ -22,7 +22,7 @@ export function MagicMargin({ line }: { line: RefObject<HTMLDivElement | null> }
     const box = margin.current
     if (!host || !box) return
     const copy = () => {
-      const svg = host.querySelector<SVGSVGElement>(`${SLOT_HOOK.is('score')} svg`)
+      const svg = elementIn(host, `${SLOT_HOOK.is('score')} svg`, SVGSVGElement)
       const end = svg?.querySelector(LEAD_ENDS)
       if (!svg || !end) return
       const ratio = host.getBoundingClientRect().width / host.offsetWidth || 1

@@ -37,7 +37,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
           disabled
           onClick={() => undefined}
         />
-      ) : sound.state === 'known' ? (
+      ) : (
         <>
           <div className="flex flex-col gap-2 p-4">
             <p className="flex items-baseline justify-between gap-3 tabular-nums">
@@ -93,7 +93,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
             </>
           )}
         </>
-      ) : null}
+      )}
     </SettingsGroup>
   )
 }

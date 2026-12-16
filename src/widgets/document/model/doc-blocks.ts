@@ -121,8 +121,11 @@ function linesOf(node: Node): Line[] {
 const words = (text: string) => (text === '' ? [] : [{ type: 'text', text }])
 
 function turned(lines: readonly Line[], into: TurnInto): Record<string, unknown>[] {
+  const [only, ...more] = lines
   const one: Line =
-    lines.length === 1 ? lines[0]! : { text: lines.map((each) => each.text).join(' '), both: null }
+    only && more.length === 0
+      ? only
+      : { text: lines.map((each) => each.text).join(' '), both: null }
   switch (into) {
     case 'text':
       return lines.map((each) => ({

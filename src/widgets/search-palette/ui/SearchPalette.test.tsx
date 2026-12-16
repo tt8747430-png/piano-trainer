@@ -25,9 +25,7 @@ import { SearchPalette } from './SearchPalette'
 
 await allLocalesReady()
 
-// The palette reads the stores the app provides and navigates with the router, so it is shown
-// here as the only screen of a router of its own, over empty stores.
-async function shown(onClose = () => {}) {
+async function shownInItsOwnRouter(onClose = () => {}) {
   const views = createViewsStore()
   const root = createRootRouteWithContext<{ views: ViewsStore }>()({
     component: () => <SearchPalette initial="" onClose={onClose} />,
@@ -60,11 +58,9 @@ async function shown(onClose = () => {}) {
 }
 
 describe('the search palette', () => {
-  // Its list always shows, so Escape closes the palette, not a popup inside it: the APG combobox
-  // check, which wants Escape to collapse the field, does not fit it.
   it('is a named combobox whose Escape closes the palette', async () => {
     const onClose = vi.fn()
-    const { field } = await shown(onClose)
+    const { field } = await shownInItsOwnRouter(onClose)
     await expect.element(field).toHaveAccessibleName('Search everything')
     await expect.element(field).toHaveAttribute('aria-expanded', 'true')
     await expect.element(page.getByRole('listbox', { name: 'Search' })).toBeInTheDocument()
@@ -74,13 +70,12 @@ describe('the search palette', () => {
 
   it('finds as you type, opens the highlighted result on Enter, and remembers the search', async () => {
     const onClose = vi.fn()
-    const { router, views, field } = await shown(onClose)
+    const { router, views, field } = await shownInItsOwnRouter(onClose)
     await userEvent.keyboard('metronome')
-    // The list follows the typing a render behind, so the highlight is read afresh on each try.
-    const highlighted = () =>
+    const highlightedNow = () =>
       document.getElementById(field.element().getAttribute('aria-activedescendant') ?? '')
         ?.textContent
-    await expect.poll(highlighted).toMatch(/Metronome/)
+    await expect.poll(highlightedNow).toMatch(/Metronome/)
     await userEvent.keyboard('{Enter}')
     expect(onClose).toHaveBeenCalledOnce()
     await expect.poll(() => router.state.location.pathname).toBe('/practice/metronome')
@@ -88,7 +83,7 @@ describe('the search palette', () => {
   })
 
   it('highlights the result under the pointer', async () => {
-    const { field } = await shown()
+    const { field } = await shownInItsOwnRouter()
     await userEvent.keyboard('c')
     const second = page.getByRole('option').nth(1)
     await second.hover()
@@ -98,7 +93,7 @@ describe('the search palette', () => {
   })
 
   it('says when nothing is found, and clears the search', async () => {
-    const { field } = await shown()
+    const { field } = await shownInItsOwnRouter()
     await userEvent.keyboard('zzzzqx')
     await expect.element(page.getByRole('option')).not.toBeInTheDocument()
     await page.getByRole('button', { name: 'Clear search' }).first().click()
@@ -107,9 +102,8 @@ describe('the search palette', () => {
   })
 
   it('passes axe', async () => {
-    await shown()
+    await shownInItsOwnRouter()
     await userEvent.keyboard('c')
-    // Base UI's focus guards are hidden on purpose: they only send Tab back into the dialog.
     const { violations } = await axe.run(
       { include: [document.body], exclude: [['[data-base-ui-focus-guard]']] },
       {

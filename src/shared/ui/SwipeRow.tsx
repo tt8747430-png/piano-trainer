@@ -124,12 +124,12 @@ export function SwipeRow({
           switch (release.kind) {
             case 'commit-trailing':
               impact()
-              trailing[trailing.length - 1]!.onAction()
+              trailing.at(-1)?.onAction()
               close()
               break
             case 'commit-leading':
               impact()
-              leading[0]!.onAction()
+              leading[0]?.onAction()
               close()
               break
             case 'open-trailing':

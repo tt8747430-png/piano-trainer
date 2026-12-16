@@ -15,6 +15,6 @@ export const SetupContext = createContext<SetupContextValue | null>(null)
 
 export function useSetup(): SetupContextValue {
   const setup = use(SetupContext)
-  if (!setup) throw new Error('A Setup row is used inside PlayerSetup')
+  if (!setup) throw new Error('useSetup was called outside <PlayerSetup>')
   return setup
 }

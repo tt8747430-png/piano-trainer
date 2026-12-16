@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next'
 import {
   type CanvasView,
   cn,
+  elementsIn,
   fitPage,
   fitWidth,
   GRIP_HOOK,
@@ -40,7 +41,7 @@ const SETTLE_MS = 160
 
 function tallestLine(pages: HTMLElement | null): number | undefined {
   let tallest = 0
-  for (const line of pages?.querySelectorAll<HTMLElement>(SLOT_HOOK.is('sheet-line')) ?? [])
+  for (const line of elementsIn(pages, SLOT_HOOK.is('sheet-line'), HTMLElement))
     tallest = Math.max(tallest, line.offsetHeight)
   return tallest > 0 ? tallest : undefined
 }
@@ -162,7 +163,7 @@ export function PageCanvas({
     if (!pages || !box) return
     const middle = box.top + box.height / 2
     const nearest = [
-      ...pages.querySelectorAll<HTMLElement>(SLOT_HOOK.is('sheet-page')),
+      ...elementsIn(pages, SLOT_HOOK.is('sheet-page'), HTMLElement),
     ].reduce<HTMLElement | null>((best, page) => {
       const distance = (each: HTMLElement) => {
         const at = each.getBoundingClientRect()

@@ -5,6 +5,7 @@ import {
   barUnder,
   cn,
   dataHook,
+  elementIn,
   REDUCED_MOTION,
   useElementSize,
   useMediaQuery,
@@ -51,7 +52,7 @@ export function BeatStrip({
   const placed = useRef(false)
   useEffect(() => {
     const el = strip.current
-    const cell = el?.querySelector<HTMLElement>(CELL_HOOK.is(sounding))
+    const cell = elementIn(el, CELL_HOOK.is(sounding), HTMLElement)
     if (!el || !cell) return
     const left = cell.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft
     el.scrollTo({

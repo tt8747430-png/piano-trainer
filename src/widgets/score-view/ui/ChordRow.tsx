@@ -2,7 +2,14 @@ import { useEffect, useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
 import { DIAGRAM_KEYS, diagramChord } from '@/features/playback'
-import { cn, REDUCED_MOTION, SLOT_HOOK, useElementSize, useMediaQuery } from '@/shared/lib'
+import {
+  cn,
+  elementIn,
+  REDUCED_MOTION,
+  SLOT_HOOK,
+  useElementSize,
+  useMediaQuery,
+} from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { printedSymbol, type Tick } from '@/shared/lib/music'
 import { AREA_HOOK, KeyDiagram, LeadSymbol } from '@/shared/ui'
@@ -46,7 +53,7 @@ export function ChordRow({
 
   useEffect(() => {
     const el = row.current
-    const slot = el?.querySelector<HTMLElement>(SLOT_HOOK.is('chord-slot'))?.offsetWidth ?? 0
+    const slot = elementIn(el, SLOT_HOOK.is('chord-slot'), HTMLElement)?.offsetWidth ?? 0
     if (!el || slot === 0 || held) return
     following.current = true
     el.scrollTo({ left: current * slot, behavior: still || !placed.current ? 'auto' : 'smooth' })
@@ -64,7 +71,7 @@ export function ChordRow({
     settle.current = window.setTimeout(() => {
       setHeld(false)
       const el = row.current
-      const slot = el?.querySelector<HTMLElement>(SLOT_HOOK.is('chord-slot'))?.offsetWidth ?? 0
+      const slot = elementIn(el, SLOT_HOOK.is('chord-slot'), HTMLElement)?.offsetWidth ?? 0
       if (!el || slot === 0) return
       const index = Math.round(el.scrollLeft / slot)
       const event = events[index]

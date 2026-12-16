@@ -48,7 +48,7 @@ function SplitHandle({
       aria-orientation="vertical"
       onPointerDown={(event) => {
         dragging.current = true
-        event.currentTarget.setPointerCapture?.(event.pointerId)
+        event.currentTarget.setPointerCapture(event.pointerId)
       }}
       onPointerMove={(event) => {
         if (!dragging.current) return

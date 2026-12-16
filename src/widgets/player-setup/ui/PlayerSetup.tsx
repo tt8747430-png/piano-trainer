@@ -19,6 +19,7 @@ import { PatternPage } from './PatternPage'
 import { SettingsSheet } from './SettingsSheet'
 import { SetupContext, type SetupPage } from './setup-context'
 import type { SettingsRow } from './setup-extras'
+import { elementIn } from '@/shared/lib'
 import { SETUP_PAGE_HOOK } from './dom-hooks'
 
 export interface MusicPage extends SettingsRow {
@@ -45,7 +46,7 @@ export function PlayerSetup({
   const [opened, setOpened] = useState<SetupPage | null>(null)
   useEffect(() => {
     if (page !== 'main' || opened === null) return
-    main.current?.querySelector<HTMLElement>(SETUP_PAGE_HOOK.is(opened))?.focus()
+    elementIn(main.current, SETUP_PAGE_HOOK.is(opened), HTMLElement)?.focus()
   }, [page, opened])
   const [from, setFrom] = useState('main')
   const openPage = (next: SetupPage) => {

@@ -9,25 +9,24 @@ import globals from 'globals'
 const FSD_LAYERS = ['app', 'pages', 'widgets', 'features', 'entities', 'shared']
 const SLICED_LAYERS = ['pages', 'widgets', 'features', 'entities']
 const KERNEL = ['music', 'notation', 'arrangement', 'exercise']
-const fsdDependencyRules = [
-  // A layer takes from the layers below it; within its own layer, only from its own files.
-  ...FSD_LAYERS.map((from) => ({
-    from: { element: { type: from } },
-    allow: [
-      ...[...FSD_LAYERS.slice(FSD_LAYERS.indexOf(from) + 1), ...KERNEL].map((type) => ({
-        to: { element: { type } },
-      })),
-      { to: { element: { type: from } }, dependency: { relationship: { to: 'internal' } } },
-    ],
-  })),
-  // An entity reaches another only through the cross-import file that one keeps for it,
-  // entities/<other>/@x/<itself>.ts (Feature-Sliced Design's @x notation).
-  {
-    from: { element: { type: 'entities' } },
-    allow: {
-      to: { element: { type: 'entities', fileInternalPath: '@x/{{from.captured.slice}}.ts' } },
-    },
+const eachLayerTakesFromTheLayersBelow = FSD_LAYERS.map((from) => ({
+  from: { element: { type: from } },
+  allow: [
+    ...[...FSD_LAYERS.slice(FSD_LAYERS.indexOf(from) + 1), ...KERNEL].map((type) => ({
+      to: { element: { type } },
+    })),
+    { to: { element: { type: from } }, dependency: { relationship: { to: 'internal' } } },
+  ],
+}))
+const entitiesMeetThroughTheirCrossImportFiles = {
+  from: { element: { type: 'entities' } },
+  allow: {
+    to: { element: { type: 'entities', fileInternalPath: '@x/{{from.captured.slice}}.ts' } },
   },
+}
+const fsdDependencyRules = [
+  ...eachLayerTakesFromTheLayersBelow,
+  entitiesMeetThroughTheirCrossImportFiles,
   { from: { element: { type: 'music' } }, allow: [{ to: { type: 'music' } }] },
   {
     from: { element: { type: 'notation' } },
@@ -55,9 +54,39 @@ const fsdDependencyRules = [
   },
 ]
 
+const TOOL_DIRECTIVE =
+  /^(\/\s*<reference\b|\*?\s*@vitest-environment\b|\*\s*@type\s*\{import\(|!|\s*@license\b)/
+
+const codeRules = {
+  rules: {
+    'no-comment': {
+      meta: {
+        type: 'suggestion',
+        messages: {
+          comment:
+            "No comments: a name says what a thing is, the area's spec says why. Only a tool's directive or a licence notice stays.",
+        },
+        schema: [],
+      },
+      create: (context) => ({
+        Program: () => {
+          for (const comment of context.sourceCode.getAllComments())
+            if (!TOOL_DIRECTIVE.test(comment.value))
+              context.report({ loc: comment.loc, messageId: 'comment' })
+        },
+      }),
+    },
+  },
+}
+
 export default defineConfig(
   globalIgnores(['dist', 'dev-dist', 'coverage', 'public', '.claude', '.impeccable', 'piano-data']),
-  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
+  { linterOptions: { noInlineConfig: true, reportUnusedInlineConfigs: 'error' } },
+  {
+    files: ['**/*.{ts,tsx,js,mjs}'],
+    plugins: { code: codeRules },
+    rules: { 'code/no-comment': 'error' },
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -88,8 +117,18 @@ export default defineConfig(
     },
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],
-      // An object's shape is an interface (TypeScript's handbook: interface until a type alias is needed).
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'CallExpression[callee.property.name=/^(querySelector|querySelectorAll|closest)$/][typeArguments]',
+          message:
+            'A type argument here is an unchecked cast: find the element with elementIn, elementsIn or closestOf from @/shared/lib.',
+        },
+      ],
       '@typescript-eslint/no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },

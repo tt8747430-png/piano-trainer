@@ -1,7 +1,7 @@
 import { type ReactNode, useLayoutEffect } from 'react'
 import { resolveTheme, selectScoreView, selectTheme, useSettings } from '@/entities/settings'
 import { BAR_COLORS, THEME_ATTRIBUTE, THEME_COLORS } from '@/shared/config'
-import { DARK_SCHEME, useMediaQuery } from '@/shared/lib'
+import { DARK_SCHEME, elementsIn, useMediaQuery } from '@/shared/lib'
 import { STATUS_BAR_HOOK } from '@/shared/ui'
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
@@ -29,7 +29,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
       const colour = root.matches(STATUS_BAR_HOOK.is('card'))
         ? BAR_COLORS[painted]
         : THEME_COLORS[painted]
-      for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      for (const meta of elementsIn(document, 'meta[name="theme-color"]', HTMLMetaElement)) {
         meta.content = colour
       }
     }

@@ -229,6 +229,7 @@ export { PhoneMenuRule, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './P
 export { DialogField } from './DialogField'
 export { ActSearch, type SearchedAct } from './ActSearch'
 export { Rail, RailButton, RailPanel } from './Rail'
+export { ControlsPanel } from './ControlsPanel'
 export { RailPanelWindow, RailPanelWidth, type PanelMode, type PanelWindow } from './rail-panel'
 
 export { ResizeGrip } from './ResizeGrip'

@@ -89,6 +89,7 @@ export const settings = {
     label: 'Backup',
     save: 'Save a backup',
     restore: 'Restore from a file',
+    notRead: 'This file could not be read. Choose it again, or save it on this device first.',
     notBackup: 'This file is not a Piano Trainer backup.',
     title: 'Restore this backup?',
     body: 'Everything on this device will be replaced with the backup from {{made}}. The app will then restart.',

@@ -20,7 +20,7 @@ export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 export const DARK_SCHEME = '(prefers-color-scheme: dark)'
 
 export const motionReduced = (): boolean =>
-  typeof window !== 'undefined' && window.matchMedia?.(REDUCED_MOTION).matches === true
+  typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION).matches === true
 
 const lists = new WeakMap<typeof window.matchMedia, Map<string, MediaQueryList>>()
 

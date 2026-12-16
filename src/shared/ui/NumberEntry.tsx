@@ -3,11 +3,9 @@ import { Minus, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
-// Typing waits for Enter or leaving the field; every other way of changing the number acts at once.
-const TYPING = new Set(['input-change', 'input-clear', 'input-paste'])
+const WAITS_FOR_ENTER_OR_BLUR = new Set(['input-change', 'input-clear', 'input-paste'])
 
 const LOOKS = {
-  // Buttons and number in one framed group, as the kit's Stepper draws it.
   joined: {
     group: 'flex shrink-0 items-center rounded-control bg-card ring-1 ring-border',
     button:
@@ -15,7 +13,6 @@ const LOOKS = {
     input:
       'h-11 w-16 bg-transparent px-0 text-center text-subhead font-semibold tabular-nums outline-none',
   },
-  // Outlined round buttons either side of a field, as the tempo field draws it.
   apart: {
     group: 'flex items-center gap-2',
     button:
@@ -25,8 +22,6 @@ const LOOKS = {
   },
 } as const
 
-// A number to type or step, on Base UI's NumberField: a spinbutton that steps by arrows (Shift
-// for the large step), Page Up and Down, Home and End, and repeats while a button is held.
 export function NumberEntry({
   label,
   value,
@@ -53,7 +48,6 @@ export function NumberEntry({
   increase: string
   look?: keyof typeof LOOKS
   describedBy?: string
-  // A label to drag sideways to change the number, as in a design app.
   scrub?: ReactNode
   onChange: (value: number) => void
 }) {
@@ -78,7 +72,9 @@ export function NumberEntry({
       step={step}
       largeStep={largeStep}
       disabled={disabled}
-      onValueChange={(next, details) => (TYPING.has(details.reason) ? setShown(next) : keep(next))}
+      onValueChange={(next, details) =>
+        WAITS_FOR_ENTER_OR_BLUR.has(details.reason) ? setShown(next) : keep(next)
+      }
       onValueCommitted={keep}
     >
       {scrub ? (

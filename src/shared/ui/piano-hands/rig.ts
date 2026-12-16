@@ -74,13 +74,13 @@ const across = (a: Vector3, d: Vector3) => a.clone().addScaledVector(d, -a.dot(d
 
 function attribute(geometry: BufferGeometry, name: string): BufferAttribute {
   const found = geometry.getAttribute(name)
-  if (!(found instanceof BufferAttribute)) throw new Error(`The hand has no ${name}.`)
+  if (!(found instanceof BufferAttribute)) throw new Error(`The hand has no ${name}`)
   return found
 }
 
 function restOf(rest: ReadonlyMap<string, Rest>, joint: string): Rest {
   const found = rest.get(joint)
-  if (!found) throw new Error(`The hand has no ${joint}.`)
+  if (!found) throw new Error(`The hand has no ${joint}`)
   return found
 }
 
@@ -95,7 +95,7 @@ export function setUpHand(side: Side, model: Object3D): HandRig {
     if (node instanceof SkinnedMesh) meshes.push(node)
   })
   const [skinned] = meshes
-  if (!skinned) throw new Error('The hand has no skin.')
+  if (!skinned) throw new Error('The hand has no skin')
   const rest = new Map<string, Rest>(
     [...bones].map(([name, bone]) => [
       name,
@@ -123,7 +123,7 @@ export function setUpHand(side: Side, model: Object3D): HandRig {
     const chain = chainOf(finger)
     const p = chain.map((joint) => restOf(rest, joint).p)
     const [p0, p1, , p3, p4] = p
-    if (!p0 || !p1 || !p3) throw new Error(`The hand's ${finger} is not whole.`)
+    if (!p0 || !p1 || !p3) throw new Error(`The hand's ${finger} is not whole`)
     let axes: FingerRig['axes']
     if (finger === 'thumb') {
       const d = p3.clone().sub(p0).normalize()
@@ -145,7 +145,7 @@ export function setUpHand(side: Side, model: Object3D): HandRig {
           .normalize(),
       }
     } else {
-      if (!p4) throw new Error(`The hand's ${finger} is not whole.`)
+      if (!p4) throw new Error(`The hand's ${finger} is not whole`)
       const d = p4.clone().sub(p1).normalize()
       const flex = d.clone().cross(across(palm, d)).normalize()
       axes = { flex, spread: palm.clone(), abduct: flex.clone() }

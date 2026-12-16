@@ -13,7 +13,7 @@ import {
   type LibraryLayout,
   type ShelvedFolder,
 } from '@/entities/library'
-import { cn, hasFinePointer } from '@/shared/lib'
+import { cn, elementsIn, hasFinePointer } from '@/shared/lib'
 import { say, Sheet, SheetContent } from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
 import type { Moving } from '../move-to'
@@ -26,7 +26,7 @@ const FILTER_FROM = 8
 
 const stepRows = (event: KeyboardEvent<HTMLElement>) => {
   if (event.key !== 'ArrowDown' && event.key !== 'ArrowUp') return
-  const rows = [...event.currentTarget.querySelectorAll<HTMLButtonElement>('button[data-row]')]
+  const rows = elementsIn(event.currentTarget, 'button[data-row]', HTMLButtonElement)
   if (!rows.length) return
   event.preventDefault()
   const at = rows.findIndex((row) => row === document.activeElement)

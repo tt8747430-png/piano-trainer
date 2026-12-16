@@ -14,6 +14,7 @@ import {
   printedNote,
 } from '@/shared/lib/music'
 import { bassesOf, WIZARD_ACCIDENTALS, wizardChord, type WizardChoice } from '../model/chord-wizard'
+import { ControlsPanel } from '@/shared/ui'
 
 function Cell({
   pressed,
@@ -95,13 +96,7 @@ export function ChordWizard({
           </Tabs.Tab>
         ))}
       </Tabs.List>
-      <Tabs.Panel
-        value={tab}
-        // Its cells come first, so the panel needs no Tab stop, and one would take focus from
-        // clicks between them.
-        tabIndex={undefined}
-        className="flex flex-col gap-0.5 pt-1"
-      >
+      <ControlsPanel value={tab} className="flex flex-col gap-0.5 pt-1">
         {tab === 'root' ? (
           <>
             <Grid label={t('chord.root')}>
@@ -193,7 +188,7 @@ export function ChordWizard({
             ))}
           </div>
         )}
-      </Tabs.Panel>
+      </ControlsPanel>
       <div className="mt-1 flex justify-end border-t border-hairline px-0.5 pt-1">
         <button
           type="button"

@@ -9,7 +9,15 @@ import {
   type PointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PIANO_LAYOUT, spanOf, type KeySize, type NamedKeys, type Swipe } from '@/shared/lib'
+import {
+  elementIn,
+  elementsIn,
+  type KeySize,
+  type NamedKeys,
+  PIANO_LAYOUT,
+  spanOf,
+  type Swipe,
+} from '@/shared/lib'
 import { midi, PIANO, type KeyRange, type Midi } from '@/shared/lib/music'
 import { Key } from './Key'
 import { keyDescription, keyLook, type KeyStates, type KeyStateWords } from './key-look'
@@ -186,7 +194,7 @@ export function PianoKeyboard({
     if (next === undefined) return
     event.preventDefault()
     setTabStop(next)
-    scroller.current?.querySelector<HTMLButtonElement>(MIDI_HOOK.is(next))?.focus()
+    elementIn(scroller.current, MIDI_HOOK.is(next), HTMLButtonElement)?.focus()
   }
 
   const onFocus = (event: FocusEvent<HTMLDivElement>) => {
@@ -198,7 +206,7 @@ export function PianoKeyboard({
       return box.left >= view.left && box.right <= view.right
     }
     if (shown(event.target)) return
-    const first = [...event.currentTarget.querySelectorAll<HTMLElement>(MIDI_HOOK.any)].find(shown)
+    const first = elementsIn(event.currentTarget, MIDI_HOOK.any, HTMLElement).find(shown)
     first?.focus()
   }
 

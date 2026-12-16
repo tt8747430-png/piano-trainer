@@ -1,4 +1,4 @@
-import { type NetOptions, netResult, statusError } from '../network'
+import { type NetOptions, netResult, serverError, type ServerError, statusError } from '../network'
 import type { Backend, PianoClient } from '../supabase'
 import type { GroupMember, GroupsPort, LearnerGroup, SharedFolder } from './types'
 
@@ -8,15 +8,15 @@ const answered = <T>({
   status,
 }: {
   data: T | null
-  error: { message: string } | null
+  error: ServerError | null
   status: number
 }) => {
-  if (error) throw statusError(error.message, status)
-  if (data === null) throw statusError('No answer', status)
+  if (error) throw serverError(error, status)
+  if (data === null) throw statusError('The server answered with no data', status)
   return data
 }
-const done = ({ error, status }: { error: { message: string } | null; status: number }) => {
-  if (error) throw statusError(error.message, status)
+const done = ({ error, status }: { error: ServerError | null; status: number }) => {
+  if (error) throw serverError(error, status)
 }
 
 const GROUP =

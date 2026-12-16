@@ -1,5 +1,5 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
-import { swallowClick, zoomOf } from '@/shared/lib'
+import { closestOf, swallowClick, zoomOf } from '@/shared/lib'
 import { CHOOSE_AT_HOOK } from '../dom-hooks'
 
 const HOLD_MS = 450
@@ -20,7 +20,7 @@ export interface SheetChoice {
 }
 
 function barAt(x: number, y: number): number | null {
-  const bar = document.elementFromPoint(x, y)?.closest(CHOOSE_AT_HOOK.any)
+  const bar = closestOf(document.elementFromPoint(x, y), CHOOSE_AT_HOOK.any, HTMLElement)
   const at = CHOOSE_AT_HOOK.read(bar)
   return at === null ? null : Number(at)
 }

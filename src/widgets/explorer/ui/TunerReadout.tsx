@@ -2,7 +2,11 @@ import { MicOff } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { selectTuner, useSettings } from '@/entities/settings'
-import { openBrowserMicrophone, type OpenMicrophone } from '@/shared/api/audio'
+import {
+  openBrowserMicrophone,
+  type MicrophoneProblem,
+  type OpenMicrophone,
+} from '@/shared/api/audio'
 import { cn } from '@/shared/lib'
 import { centsOff, detectPitch, nearestNote } from '@/shared/lib/music'
 import { Said } from '@/shared/ui'
@@ -14,7 +18,7 @@ const IN_TUNE = 5
 
 type Heard =
   | { readonly kind: 'listening' }
-  | { readonly kind: 'denied' }
+  | { readonly kind: 'refused'; readonly problem: MicrophoneProblem }
   | {
       readonly kind: 'pitch'
       readonly frequency: number
@@ -44,23 +48,23 @@ export function TunerReadout({
     let closed = false
     let release = () => {}
     let timer: ReturnType<typeof setInterval> | undefined
-    microphone().then(
-      (mic) => {
-        if (closed) return mic.close()
-        release = () => mic.close()
-        const buffer = new Float32Array(4096)
-        timer = setInterval(() => {
-          mic.read(buffer)
-          const frequency = detectPitch(buffer, mic.sampleRate)
-          if (frequency === null) return
-          const key = nearestNote(frequency, a4)
-          setHeard({ kind: 'pitch', frequency, key, cents: centsOff(frequency, key, a4) })
-        }, EVERY_MS)
-      },
-      () => {
-        if (!closed) setHeard({ kind: 'denied' })
-      },
-    )
+    void microphone().then((opened) => {
+      if (!opened.ok) {
+        if (!closed) setHeard({ kind: 'refused', problem: opened.problem })
+        return
+      }
+      const mic = opened.microphone
+      if (closed) return mic.close()
+      release = () => mic.close()
+      const buffer = new Float32Array(4096)
+      timer = setInterval(() => {
+        mic.read(buffer)
+        const frequency = detectPitch(buffer, mic.sampleRate)
+        if (frequency === null) return
+        const key = nearestNote(frequency, a4)
+        setHeard({ kind: 'pitch', frequency, key, cents: centsOff(frequency, key, a4) })
+      }, EVERY_MS)
+    })
     return () => {
       closed = true
       clearInterval(timer)
@@ -74,13 +78,13 @@ export function TunerReadout({
   const tuned = pitch !== null && Math.abs(pitch.cents) <= IN_TUNE
   const name = pitch ? NAMES[((pitch.key % 12) + 12) % 12] : '–'
   const octave = pitch ? Math.floor(pitch.key / 12) - 1 : 4
-  if (heard.kind === 'denied')
+  if (heard.kind === 'refused')
     return (
       <div role="alert" data-fill className="flex w-full flex-1 flex-col justify-center lg:-my-4">
         <Said
           icon={MicOff}
           title={t('tuner.noMicrophone')}
-          description={t('tuner.denied')}
+          description={t(`tuner.${heard.problem}`)}
           primary
           action={
             <button type="button" onClick={() => setAttempt((count) => count + 1)}>

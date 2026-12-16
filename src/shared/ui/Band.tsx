@@ -5,6 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@/shared/lib'
 import { keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
 import { MetronomeIcon } from './icons/MetronomeIcon'
+import { ControlsPanel } from './ControlsPanel'
 import { useModeTabs, type ScoreMode } from './mode-tabs'
 import { Toolbar, ToolbarItem } from './Toolbar'
 
@@ -232,8 +233,6 @@ export function BandOptions({
   )
 }
 
-// A mode shows the score another way. Its tabs sit in the score's band and its panel is the
-// screen's work area below, so the screen itself holds the tabs.
 export function ModeScreen({
   mode,
   ...props
@@ -245,12 +244,9 @@ export function ModePanel({
   mode,
   ...props
 }: { mode: ScoreMode } & Omit<Tabs.Panel.Props, 'value'>) {
-  // The work area holds its own controls, so it takes no Tab stop, and one would take focus from
-  // clicks on the score.
-  return <Tabs.Panel value={mode} tabIndex={undefined} {...props} />
+  return <ControlsPanel value={mode} {...props} />
 }
 
-// The tabs of the mode the screen shows; the screen, a ModeScreen, holds their panel.
 export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
   const { label, tabs } = useModeTabs(props)
   return (

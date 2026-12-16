@@ -40,6 +40,7 @@ import {
   cn,
   dotExtension,
   downloadFile,
+  elementIn,
   FILE_FORMATS,
   fileTitle,
   LANDSCAPE_PHONE,
@@ -63,7 +64,6 @@ import {
   moveChordAcross,
   moveSection,
   MOST_SECTIONS,
-  NO_MARKS,
   randomSheet,
   readChart,
   relayMeter,
@@ -418,7 +418,7 @@ export function ChordPlayer({
     if (!to) return
     hand.editShown((sheet) => moveChordAcross(sheet, place, to))
     setPicked(to)
-    requestAnimationFrame(() => document.querySelector<HTMLElement>(tileAt(to))?.focus())
+    requestAnimationFrame(() => elementIn(document, tileAt(to), HTMLElement)?.focus())
   })
   const acts = useMemo<TileActs & { add(section: number, typed?: string): void }>(
     () => ({
@@ -1366,9 +1366,9 @@ export function ChordPlayer({
         <ArrangerSheet
           open
           onOpenChange={(open) => (open ? null : setTagged(null))}
-          name={t(`piece:section.${shown.sections[tagged]?.kind ?? 'verse'}`)}
-          marks={shown.sections[tagged]?.marks ?? NO_MARKS}
-          repeats={shown.sections[tagged]?.repeats ?? 1}
+          name={t(`piece:section.${shown.sections[tagged].kind}`)}
+          marks={shown.sections[tagged].marks}
+          repeats={shown.sections[tagged].repeats}
           first={tagged === 0}
           last={tagged === shown.sections.length - 1}
           onChange={(marks) => inSection(tagged, (each) => ({ ...each, marks }))}

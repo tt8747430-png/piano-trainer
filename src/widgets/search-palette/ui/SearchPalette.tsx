@@ -318,8 +318,6 @@ function Chip({ onClick, children }: { onClick: () => void; children: ReactNode 
   )
 }
 
-// Only the laptop palette, driven by the keyboard, shows the highlight; on a phone the first row
-// would look pressed before anything is touched.
 function PaletteSection({
   section,
   lit,

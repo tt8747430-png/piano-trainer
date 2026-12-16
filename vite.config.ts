@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { findPackageJSON } from 'node:module'
 import { fileURLToPath, URL } from 'node:url'
+import baseUiPackage from '@base-ui/react/package.json' with { type: 'json' }
 import tailwindcss from '@tailwindcss/vite'
 import { playwright } from '@vitest/browser-playwright'
 import react from '@vitejs/plugin-react'
@@ -20,16 +19,7 @@ import { THEME_ATTRIBUTE, THEME_COLORS } from './src/shared/config/theme-colors.
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
-// Everything the browser tests import from packages, bundled before the first test: a package first
-// met mid-run makes Vite bundle again and reload, and the test files in flight then fail to import.
-// Every Base UI part is listed, so a part the kit starts using is ready too.
-const baseUiParts = Object.keys(
-  (
-    JSON.parse(readFileSync(findPackageJSON('@base-ui/react', import.meta.url) ?? '', 'utf8')) as {
-      exports: Record<string, unknown>
-    }
-  ).exports,
-)
+const baseUiParts = Object.keys(baseUiPackage.exports)
   .filter((path) => path.startsWith('./') && !path.includes('*') && !path.endsWith('.json'))
   .map((path) => `@base-ui/react/${path.slice(2)}`)
 const BROWSER_TEST_DEPS = [
@@ -222,11 +212,9 @@ export default defineConfig({
             enabled: true,
             headless: true,
             provider: playwright({
-              // CHROMIUM_PATH runs the tests on an installed Chromium; without it Playwright uses its own.
               launchOptions: { executablePath: process.env.CHROMIUM_PATH },
               contextOptions: { reducedMotion: 'reduce' },
             }),
-            // Every widget on a phone and on a laptop.
             instances: [
               { browser: 'chromium', name: 'phone', viewport: { width: 402, height: 874 } },
               { browser: 'chromium', name: 'laptop', viewport: { width: 1710, height: 1000 } },

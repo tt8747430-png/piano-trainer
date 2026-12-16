@@ -34,6 +34,7 @@ import { usePatternLibrary } from '../model/use-pattern-library'
 import { FilterButton } from './FilterButton'
 import { PatternFoldCard } from './PatternFoldCard'
 import { PatternRow } from './PatternRow'
+import { elementIn } from '@/shared/lib'
 import { CHOSEN_HOOK } from './dom-hooks'
 
 export function PatternPage({
@@ -82,9 +83,9 @@ export function PatternPage({
   const anyOpen = folds.some((fold) => isOpen(fold.id))
   const page = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const chosen = page.current?.querySelector<HTMLElement>(CHOSEN_HOOK.any)
+    const chosen = elementIn(page.current, CHOSEN_HOOK.any, HTMLElement)
     chosen?.focus({ preventScroll: true })
-    chosen?.scrollIntoView?.({ block: 'center' })
+    chosen?.scrollIntoView({ block: 'center' })
   }, [])
   const places = [ALL, FAVOURITES, RECENT, ...groups.map((group) => group.id), MINE]
   const placeName = (id: string) =>

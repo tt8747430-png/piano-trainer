@@ -63,7 +63,8 @@ Deno.serve(async (request: Request) => {
   const failed: { userId: string; reason: string }[] = []
 
   for (const row of data ?? []) {
-    const userId = row.user_id as string
+    const userId: unknown = row.user_id
+    if (typeof userId !== 'string') continue
     try {
       await purge(admin, userId)
       purged.push(userId)

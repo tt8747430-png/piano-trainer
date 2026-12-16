@@ -7,7 +7,7 @@ import {
   noteFromParam,
   placeChord,
   placedFingering,
-  TWO_HANDS_FROM,
+  TWO_HANDS_FROM_TONES,
   voiceChord,
   voicingBar,
   type ChordFingers,
@@ -101,7 +101,7 @@ export function removedChord(view: ChordView, at: number): ChordView {
   )
 }
 
-export const takesTwoHands = (notes: number): boolean => notes >= TWO_HANDS_FROM
+export const takesTwoHands = (notes: number): boolean => notes >= TWO_HANDS_FROM_TONES
 
 export function viewChord(view: ChordView): {
   chord: BuiltChord

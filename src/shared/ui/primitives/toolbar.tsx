@@ -7,15 +7,13 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
-import { dataHook } from '@/shared/lib'
+import { closestOf, dataHook, elementsIn } from '@/shared/lib'
 
 const InToolbar = createContext(false)
 
 const ITEM_HOOK = dataHook('toolbar-item')
 const ON_HOOK = dataHook('toolbar-on')
 
-// A popup opened from a toolbar is portalled out of it, but React context still reaches it, so its
-// own buttons would otherwise join the toolbar's arrow keys.
 function OutsideToolbar({ children }: { children: ReactNode }) {
   return <InToolbar value={false}>{children}</InToolbar>
 }
@@ -30,15 +28,12 @@ interface ItemProps {
 
 const isOn = (value: unknown) => value === true || value === 'true'
 
-// Each control a kit component renders goes through here, so it is one of the toolbar's own parts
-// when it sits in a toolbar and stays as it is everywhere else.
 function ToolbarItem({ link = false, children }: { link?: boolean; children: ReactElement }) {
   if (!use(InToolbar)) return children
   const props: ItemProps =
     typeof children.props === 'object' && children.props !== null ? children.props : {}
   const marks = {
     ...ITEM_HOOK.on(),
-    // Tab into the toolbar lands on the pressed or current key; see ToolbarRoot.
     ...ON_HOOK.when(isOn(props['aria-pressed']) || isOn(props['aria-current'])),
   }
   return (
@@ -62,7 +57,7 @@ const plain = (event: KeyboardEvent) =>
   !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
 
 function itemsOf(bar: HTMLElement): HTMLElement[] {
-  return [...bar.querySelectorAll<HTMLElement>(ITEM_HOOK.any)].filter(
+  return elementsIn(bar, ITEM_HOOK.any, HTMLElement).filter(
     (item) =>
       item.closest('[role=toolbar]') === bar &&
       !item.matches(':disabled') &&
@@ -81,9 +76,7 @@ function ToolbarRoot({
   onKeyDown?: ((event: KeyboardEvent<HTMLDivElement>) => void) | undefined
   onFocus?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined
 }) {
-  // Base UI keeps the tab stop on the last key focused. Coming in from outside by keyboard, focus
-  // goes to the key that is on (pressed or current) instead, as it is the one a person returns to.
-  const enter = (event: FocusEvent<HTMLDivElement>) => {
+  const enterOnTheKeyThatIsOn = (event: FocusEvent<HTMLDivElement>) => {
     onFocus?.(event)
     const bar = event.currentTarget
     const from = event.relatedTarget
@@ -96,23 +89,22 @@ function ToolbarRoot({
     onKeyDown?.(event)
     const bar = event.currentTarget
     const item =
-      event.target instanceof Element ? event.target.closest<HTMLElement>(ITEM_HOOK.any) : null
-    // Base UI would step from its last item even when the key came from a control that uses
-    // arrows itself, such as a slider, a radio group or a nested toolbar.
-    if (event.defaultPrevented || !item || item.closest('[role=toolbar]') !== bar) {
+      event.target instanceof Element ? closestOf(event.target, ITEM_HOOK.any, HTMLElement) : null
+    const fromAControlWithItsOwnArrows =
+      event.defaultPrevented || !item || item.closest('[role=toolbar]') !== bar
+    if (fromAControlWithItsOwnArrows) {
       event.preventBaseUIHandler()
       return
     }
     if (!plain(event)) return
     const items = itemsOf(bar)
     const at = items.indexOf(item)
-    // Base UI's toolbar has no Home and End, and a vertical one takes only the up and down arrows.
-    const steps: Partial<Record<string, number>> = {
+    const stepsBaseUiLacks: Partial<Record<string, number>> = {
       Home: 0,
       End: items.length - 1,
       ...(vertical ? { ArrowRight: at + 1, ArrowLeft: at - 1 } : {}),
     }
-    const to = steps[event.key]
+    const to = stepsBaseUiLacks[event.key]
     const next = to === undefined ? undefined : items[Math.max(0, Math.min(items.length - 1, to))]
     if (!next) return
     event.preventDefault()
@@ -125,7 +117,7 @@ function ToolbarRoot({
         orientation={vertical ? 'vertical' : 'horizontal'}
         loopFocus={false}
         onKeyDown={keys}
-        onFocus={enter}
+        onFocus={enterOnTheKeyThatIsOn}
       >
         {children}
       </ToolbarPrimitive.Root>

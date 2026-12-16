@@ -1,4 +1,4 @@
-import { type NetOptions, netResult, statusError } from '../network'
+import { type NetOptions, netResult, serverError, statusError } from '../network'
 import {
   avatarAddress,
   avatarsBucket,
@@ -50,7 +50,7 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
       .eq('id', me)
       .select(FIELDS)
       .single()
-    if (error) throw statusError(error.message, status)
+    if (error) throw serverError(error, status)
     return profileOf(client, data)
   }
   return {
@@ -61,7 +61,7 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
           .select(FIELDS)
           .eq('id', me)
           .single()
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return profileOf(client, data)
       }),
     save: (patch) =>
@@ -77,7 +77,7 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
     handleAvailable: (handle) =>
       ask(async (client) => {
         const { data, error, status } = await client.rpc('handle_available', { wanted: handle })
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data
       }),
     uploadAvatar: (picture) =>
@@ -87,7 +87,7 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
           contentType: picture.type || FILE_FORMATS.webp.type,
           upsert: true,
         })
-        if (error) throw statusError(error.message, 400)
+        if (error) throw serverError(error, 400)
         return write(client, me, { avatar: path })
       }),
     removeAvatar: () => ask((client, me) => write(client, me, { avatar: null })),

@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { cn, dataHook } from '@/shared/lib'
+import { cn, dataHook, elementsIn } from '@/shared/lib'
 import { usualName } from './usual-name'
 import {
   note,
@@ -24,7 +24,7 @@ const CELL_HOOK = dataHook<number>('cell')
 const HALF_HOOK = dataHook<number>('half')
 
 function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
-  const choices = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')]
+  const choices = elementsIn(event.currentTarget, '[role="radio"]', HTMLElement)
   const at = choices.findIndex((choice) => choice === document.activeElement)
   if (at < 0) return
   const current = choices[at]

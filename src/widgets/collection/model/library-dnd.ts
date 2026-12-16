@@ -26,7 +26,7 @@ export const DndContextOf = createContext<Dnd | null>(null)
 
 export function useLibraryDnd(): Dnd {
   const dnd = use(DndContextOf)
-  if (!dnd) throw new Error('useLibraryDnd is used inside LibraryDnd')
+  if (!dnd) throw new Error('useLibraryDnd was called outside <LibraryDnd>')
   return dnd
 }
 
