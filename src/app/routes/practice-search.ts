@@ -21,7 +21,7 @@ import {
   type KeyMode,
   type PracticeLibraryView,
   type PracticeSort,
-} from '@/widgets/collection'
+} from '@/features/manage-items'
 import { readNote, readText, valueOr, wholeIn } from '@/shared/lib'
 import { noteParam, parseNoteInOctave, PIANO } from '@/shared/lib/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'

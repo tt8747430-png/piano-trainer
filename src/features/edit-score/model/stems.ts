@@ -23,12 +23,11 @@ import {
 import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes, spellNotesAcross } from './chosen'
 import { clefAt } from './clefs'
-import { type Draft, type DraftNote, type NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer, barAt, meterAt } from '@/entities/piece'
 import { tiedMidi } from './mark-edits'
 import { remarked, withNoteMark } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import type { EditorState } from './state'
-import { barAt, meterAt } from './timeline'
 
 const staffStep = (n: DraftNote): number => {
   const midi = n.midi + writtenShift(n.marks)

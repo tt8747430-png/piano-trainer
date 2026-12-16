@@ -1,11 +1,10 @@
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
-import { Credits, entryTitles, shownCredits, type Piece } from '@/entities/piece'
+import { Credits, entryTitles, shownCredits, type Piece, openingScore } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { useElementSize } from '@/shared/lib'
 import { LazyScoreView } from '@/shared/ui'
 import { LabelRow, labelRow, labelScale } from '@/shared/ui/score'
-import { openingScore } from '../model/incipit'
 
 const BARS_A_LINE = 3
 

@@ -13,11 +13,17 @@ import {
 } from '@/shared/lib/music'
 import type { BarRange } from './bars'
 import { clefAt } from './clefs'
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import {
+  type Draft,
+  type DraftNote,
+  type NoteLayer,
+  barsOf,
+  keyAt,
+  sectionMeter,
+} from '@/entities/piece'
 import { notesOf, withNotes } from './notes'
 import { chosenBars } from './form-edits'
 import type { EditorState } from './state'
-import { barsOf, keyAt, sectionMeter } from './timeline'
 
 const beatTicks = (meter: Meter): Tick => {
   const unit = (TICKS_PER_BEAT * 4) / meterParts(meter).unit

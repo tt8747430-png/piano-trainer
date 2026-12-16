@@ -1,15 +1,7 @@
 import { Fragment, useState, type PointerEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  movesAlong,
-  sameMark,
-  staffLayer,
-  stretches,
-  type Layer,
-  type MarkEnd,
-  type MarkRef,
-  type NoteLayer,
-} from '@/features/edit-score'
+import { movesAlong, sameMark, stretches, type MarkEnd, type MarkRef } from '@/features/edit-score'
+import { staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
 import { cn, followDrag, hasFinePointer, isOneOf, useLatestCallback, zoomOf } from '@/shared/lib'
 import { ARTICULATIONS, printedBarNumber, type Tick } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'

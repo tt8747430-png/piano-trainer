@@ -6,7 +6,7 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { OpensMark, PAINT } from '@/shared/ui'
-import { courseProgress, isComplete } from '../model/progress'
+import { courseProgress, isComplete } from '@/features/progress'
 import { NextMark } from './NextMark'
 
 export function CourseCard({ course, current }: { course: Course; current: boolean }) {

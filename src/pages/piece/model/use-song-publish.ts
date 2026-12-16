@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import type { SongGenre } from '@/entities/library'
 import { entryTitles, isDegreePiece, isOwnSongId, musicOf, type Piece } from '@/entities/piece'
+import { useRecordFirst } from '@/features/progress'
 import { usePublish, type PublishItem } from '@/features/share'
 import { useLocale } from '@/shared/i18n'
 import { useSongDetails } from './use-song-details'
@@ -35,5 +36,6 @@ export function useSongPublish(piece: Piece) {
       tags: [...(details.genre ? [GENRE_TAG[details.genre]] : []), ...details.tags],
     }
   }, [own, piece, title, details])
-  return { item, title, publishing: usePublish(item) }
+  const published = useRecordFirst('published')
+  return { item, title, publishing: usePublish(item, published) }
 }

@@ -2,8 +2,34 @@ import { useTranslation } from 'react-i18next'
 import { SHEET_NAME_MAX } from '@/entities/chord-sheet'
 import { ShareChordSheet } from '@/features/share'
 import { NewSheet } from '@/shared/ui'
-import { ChordPlayer } from '@/widgets/player'
+import { ChordPlayer, type ChordSheetMusic, type ChordSheetPrint } from '@/widgets/player'
+import { SheetMusic, SongPrint, type SheetViewChoice } from '@/widgets/score-view'
 import { useChordPlayerPage } from '../model/use-chord-player-page'
+
+const LINES: SheetViewChoice = {
+  layout: 'lines',
+  chordNames: true,
+  lyrics: false,
+  hidden: [],
+}
+
+const NO_LOOP = () => undefined
+
+const sheetMusic = (shown: ChordSheetMusic) => (
+  <SheetMusic
+    view={LINES}
+    title=""
+    loop={null}
+    fingers={false}
+    names={false}
+    positions={false}
+    muted={undefined}
+    onLoopChange={NO_LOOP}
+    {...shown}
+  />
+)
+
+const songPrint = (printed: ChordSheetPrint) => <SongPrint view="grid" {...printed} />
 
 export function ChordPlayerPage() {
   const { t } = useTranslation('practice')
@@ -26,6 +52,8 @@ export function ChordPlayerPage() {
           onNew={page.startNew}
           onSaveAs={page.startSaving}
           onShare={page.share}
+          sheetMusic={sheetMusic}
+          songPrint={songPrint}
         />
       ) : null}
       {page.saved ? (

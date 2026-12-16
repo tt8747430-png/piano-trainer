@@ -6,7 +6,7 @@ export type ChordLessonKey = `${PieceId}:chord:${string}`
 
 export const CHORD_HOLDS = 3
 
-interface PlayedBars {
+export interface PlayedBars {
   readonly first: number
   readonly last: number
 }

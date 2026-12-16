@@ -7,9 +7,8 @@ import {
   type Key,
   type Tick,
 } from '@/shared/lib/music'
-import type { Draft, DraftChord } from './draft'
+import { type Draft, type DraftChord, barAt, barsOf, keyAt } from '@/entities/piece'
 import { withBar } from './notes'
-import { barAt, barsOf, keyAt } from './timeline'
 
 export const setChord = (draft: Draft, index: number, from: Tick, chord: Chord): Draft =>
   withBar(draft, index, (bar) => {

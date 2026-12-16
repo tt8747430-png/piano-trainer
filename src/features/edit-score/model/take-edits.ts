@@ -9,10 +9,9 @@ import {
   type PedalEvent,
   type Tick,
 } from '@/shared/lib/music'
-import { isHandLayer, type Draft, type DraftNote, type NoteLayer } from './draft'
+import { isHandLayer, type Draft, type DraftNote, type NoteLayer, barAt } from '@/entities/piece'
 import { clearedIn, notesOf, reaching, spelledIn, withNotes } from './notes'
 import type { TickSpan } from './state'
-import { barAt } from './timeline'
 
 export type TakeInto = 'both' | NoteLayer
 

@@ -1,9 +1,17 @@
 import type { AccompanimentChoice, PatternBook } from '@/entities/pattern'
-import type { ChartPiece } from '@/entities/piece'
-import { arrangePiece, ownChoice } from '@/features/playback'
+import {
+  type ChartPiece,
+  arrangePiece,
+  ownChoice,
+  byTime,
+  playedNote,
+  writeDraft,
+  type Draft,
+  type DraftNote,
+  barsOf,
+} from '@/entities/piece'
 import type { Tick } from '@/shared/lib/music'
-import { byTime, playedNote, writeDraft, type Draft, type DraftNote } from './draft'
-import { barsOf, barsSpan } from './timeline'
+import { barsSpan } from './timeline'
 
 export const ACCOMPANY_SCOPES = ['bar', 'phrase', 'song'] as const
 export type AccompanyScope = (typeof ACCOMPANY_SCOPES)[number]

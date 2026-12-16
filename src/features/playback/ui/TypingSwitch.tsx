@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { selectKeyboard, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { setKeyboard } from '@/features/preferences'
+import { setKeyboard } from '../set-keyboard'
 import { SwitchRow } from '@/shared/ui'
 
 export function TypingSwitch() {

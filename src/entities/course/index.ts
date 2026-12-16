@@ -23,3 +23,4 @@ export {
 export { COURSE_ORDER_ID, isCourseOrder, type CourseOrder } from './model/order'
 export { COURSES } from './content'
 export { SHELF_PAINT } from './ui/course-look'
+export { useStepTitle } from './ui/use-step-title'

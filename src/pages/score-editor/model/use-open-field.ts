@@ -1,5 +1,6 @@
 import { useCallback, useRef, useState } from 'react'
-import { caretLine, sungFrom, type EditorStore, type Layer } from '@/features/edit-score'
+import { caretLine, sungFrom, type EditorStore } from '@/features/edit-score'
+import { type Layer } from '@/entities/piece'
 import type { SheetField } from '@/widgets/score-view'
 import { fieldClosedBy, type FieldsShown } from './fields'
 

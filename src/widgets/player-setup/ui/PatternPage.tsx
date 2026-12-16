@@ -11,7 +11,14 @@ import {
   type PatternFit,
 } from '@/entities/pattern'
 import { usePracticeLibraryStoreApi } from '@/entities/practice-library'
-import { markPracticeUsed } from '@/features/manage-items'
+import {
+  markPracticeUsed,
+  ALL,
+  FAVOURITES,
+  MINE,
+  RECENT,
+  type PracticeLibraryView,
+} from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
 import {
   ChoiceChips,
@@ -21,8 +28,7 @@ import {
   SearchField,
   SettingsGroup,
 } from '@/shared/ui'
-import { patternSample } from '@/widgets/score-view'
-import { ALL, FAVOURITES, MINE, RECENT, type PracticeLibraryView } from '@/widgets/collection'
+import { patternSample } from '@/features/playback'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'
 import { FilterButton } from './FilterButton'

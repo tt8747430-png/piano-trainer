@@ -20,22 +20,6 @@ export {
   whyNoPaste,
 } from './model/clip-edits'
 export { chordSuggestions, movedChord, movesChordAlone } from './model/chords'
-export {
-  isHandLayer,
-  layerStaff,
-  musicToSave,
-  readDraft,
-  staffLayer,
-  writeDraft,
-  type Draft,
-  type DraftBar,
-  type DraftHeading,
-  type DraftNote,
-  type DraftSection,
-  type DraftStaff,
-  type Layer,
-  type NoteLayer,
-} from './model/draft'
 export { placesIn, selectionSpan, tapsIn } from './model/caret-moves'
 export { noteRows, selectedStaves } from './model/chord-note'
 export { GRID_STEPS, GRID_VALUES } from './model/grid'
@@ -86,18 +70,6 @@ export {
 export { meterBar } from './model/meters'
 export { createEditorStore, type EditorStore } from './model/store'
 export { takeParts, type TakeInto } from './model/take-edits'
-export {
-  barAt,
-  barsOf,
-  chordAt,
-  chordWrittenAt,
-  keyAt,
-  meterAt,
-  sectionKey,
-  sectionMeter,
-  totalTicks,
-  type PlacedBar,
-} from './model/timeline'
 export {
   takesDot,
   takesTuplet,
@@ -170,10 +142,7 @@ export { canResetPositions } from './model/reset-positions'
 export { canEditOssia, type OssiaEdit } from './model/ossia'
 export { undoSteps } from './model/history'
 
-export { useDuplicateSong } from './use-duplicate-song'
-export { deleteSong } from './delete-song'
 export {
-  addSong,
   chartStart,
   makeSong,
   PIANO_ONLY,
@@ -193,12 +162,11 @@ export { syncRecording } from './sync-recording'
 export { useCreateBuiltInSong } from './create-built-in-song'
 export { restoreMoment } from './restore-moment'
 export { setNewLayout } from './set-new-layout'
-export { type ContentDraft, type DraftLoad, type Unreadable } from './model/use-content-draft'
+export { type ContentDraft, type Unreadable } from './model/use-content-draft'
 export { useAddLesson } from './model/use-add-lesson'
 export { useCourseDraft } from './model/use-course-draft'
 export { useCourseOrderDraft } from './model/use-course-order-draft'
 export { useCreateProgression } from './model/use-create-progression'
-export { useCreateCourse } from './model/use-create-course'
 export { useJourneyDraft } from './model/use-journey-draft'
 export { useLessonDraft } from './model/use-lesson-draft'
 export { useMadeSong } from './model/use-made-song'
@@ -229,3 +197,6 @@ export {
   techniquesCode,
   TRILL_CODES,
 } from './model/mark-codes'
+export { setRecorderClick, setRecorderCountIn } from './set-recorder-click'
+export { DraftGate } from './ui/DraftGate'
+export { NewCourseSheet } from './ui/NewCourseSheet'

@@ -1,4 +1,4 @@
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import { shownRows } from './rows'
 import { selectionSpan } from './caret-moves'

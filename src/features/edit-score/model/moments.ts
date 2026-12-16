@@ -1,6 +1,13 @@
-import { MOMENT_SPAN_MS, withMoment, type HistoryStore, type PieceMusic } from '@/entities/piece'
+import {
+  MOMENT_SPAN_MS,
+  withMoment,
+  type HistoryStore,
+  type PieceMusic,
+  readDraft,
+  type Draft,
+  type DraftNote,
+} from '@/entities/piece'
 import type { Tick } from '@/shared/lib/music'
-import { readDraft, type Draft, type DraftNote } from './draft'
 
 export interface DraftChanges {
   readonly added: number

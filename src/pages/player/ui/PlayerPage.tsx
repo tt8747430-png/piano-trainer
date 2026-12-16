@@ -21,28 +21,28 @@ import {
   type Annotation,
   type Piece,
   pieceKey,
+  isSingleStaff,
 } from '@/entities/piece'
-import { clearAnnotations, setAnnotation } from '@/features/manage-items'
+import { clearAnnotations, setAnnotation, useDuplicateSong } from '@/features/manage-items'
 import {
   useMidiCommands,
   beatGroupInBar,
-  isSingleStaff,
   stavesParam,
   trackOf,
   withTrack,
   writtenBarAt,
+  useScoreTracks,
 } from '@/features/playback'
 import { PieceInversions } from '@/features/preferences'
 import { singleStaff } from '@/shared/lib/notation'
 import { useShareSong, type SongToShare } from '@/features/share'
-import { useDuplicateSong } from '@/features/edit-score'
 import { useSongExport } from '@/features/files'
 import { selectTakesOf, useTakes } from '@/entities/take'
 import { useLocale, useKeyName } from '@/shared/i18n'
 import { useUp, useSetSearch } from '@/shared/lib'
 import { isCompound, transposition } from '@/shared/lib/music'
 import { ButtonLink, NotFound } from '@/shared/ui'
-import { SwingField, useScoreTracks } from '@/widgets/player'
+import { SwingField } from '@/widgets/player'
 import {
   AudioPanel,
   PartsFold,

@@ -6,7 +6,7 @@ import type { PublicEntry } from '@/shared/api/public-library'
 import { cn } from '@/shared/lib'
 import { Avatar } from '@/shared/ui'
 import { useAuthorName } from '../model/use-author-name'
-import { PublicCover } from '@/widgets/score-view'
+import { PublicCover } from '@/features/share'
 import { ReportDialog } from './ReportDialog'
 
 const TYPE_BADGE = {

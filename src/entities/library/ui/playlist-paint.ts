@@ -1,4 +1,4 @@
-import type { FolderPaint } from '@/entities/library'
+import { type FolderPaint } from '../model/types'
 
 const PAINT: Readonly<Record<FolderPaint, string>> = {
   sand: 'bg-paint-sand',

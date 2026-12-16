@@ -6,14 +6,14 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { StepLink } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { LessonIcon, ProgressBar } from '@/shared/ui'
+import { useStepTitle } from '@/entities/course'
 import {
   continuePlace,
   continueStep,
   courseProgress,
   journeyProgress,
   reviewStep,
-  useStepTitle,
-} from '@/widgets/collection'
+} from '@/features/progress'
 
 export function ContinueAction() {
   const { t } = useTranslation('learn')

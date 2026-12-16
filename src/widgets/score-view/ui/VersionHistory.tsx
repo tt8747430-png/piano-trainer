@@ -2,8 +2,14 @@ import { X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
-import { useSectionHeading, useStaffNames, type ChartPiece, type Moment } from '@/entities/piece'
-import { arrangePiece, ownChoice } from '@/features/playback'
+import {
+  useSectionHeading,
+  useStaffNames,
+  type ChartPiece,
+  type Moment,
+  arrangePiece,
+  ownChoice,
+} from '@/entities/piece'
 import { cn, LAPTOP, useListboxKeys, useMediaQuery } from '@/shared/lib'
 import { useMomentSaid } from '../model/use-moment-said'
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/primitives/dialog'

@@ -12,15 +12,15 @@ const vite = await createServer({
   logLevel: 'error',
 })
 const load = (path) => vite.ssrLoadModule(path)
-const rig = await load('/src/widgets/score-view/ui/scene/rig.ts')
+const rig = await load('/src/shared/ui/piano-hands/rig.ts')
 const { KEY, PLAY_Z, whiteTop, blackTop, BLACK_FRONT, handIn } = await load(
-  '/src/widgets/score-view/model/keys.ts',
+  '/src/shared/ui/piano-hands/keys.ts',
 )
-const { FINGERS, restingPlace } = await load('/src/widgets/score-view/model/fingers.ts')
-const { POSE_TABLE, HOVER } = await load('/src/widgets/score-view/model/pose-table.ts')
+const { FINGERS, restingPlace } = await load('/src/shared/ui/piano-hands/fingers.ts')
+const { POSE_TABLE, HOVER } = await load('/src/shared/ui/piano-hands/pose-table.ts')
 await vite.close()
 
-const assets = `${root}src/widgets/score-view/assets`
+const assets = `${root}src/shared/ui/piano-hands/assets`
 const parse = (file) =>
   new Promise((resolve, reject) => {
     const bytes = readFileSync(`${assets}/${file}`)
@@ -354,7 +354,7 @@ for (const side of ['rh', 'lh']) {
   }
 }
 
-writeFileSync(`${root}src/widgets/score-view/model/hand-poses.json`, `${JSON.stringify(table)}\n`)
+writeFileSync(`${root}src/shared/ui/piano-hands/hand-poses.json`, `${JSON.stringify(table)}\n`)
 worst.sort((a, b) => b.miss - a.miss)
 for (const w of worst.filter((w) => w.miss >= 0.002))
   console.log(`${w.where.padEnd(30)} up: ${w.up.padEnd(28)} down: ${w.down}`)

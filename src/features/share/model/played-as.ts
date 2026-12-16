@@ -1,6 +1,12 @@
-import { isDegreePiece, isOwnSongId, musicOf, type Piece } from '@/entities/piece'
+import {
+  isDegreePiece,
+  isOwnSongId,
+  musicOf,
+  type Piece,
+  SONG_VERSIONS,
+  type SongVersion,
+} from '@/entities/piece'
 import type { RememberedView } from '@/entities/views'
-import { SONG_VERSIONS, type SongVersion } from '@/features/playback'
 import { isOneOf } from '@/shared/lib'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
 

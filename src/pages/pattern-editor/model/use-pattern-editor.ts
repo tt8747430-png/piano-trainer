@@ -9,7 +9,7 @@ import {
 } from '@/entities/pattern'
 import { saveOwnPattern, type OwnPatternDraft } from '@/features/manage-items'
 import { useUp } from '@/shared/lib'
-import { usePatternSample } from '@/widgets/score-view'
+import { usePatternSample } from '@/features/playback'
 
 const HEARD = ownPatternId(1)
 

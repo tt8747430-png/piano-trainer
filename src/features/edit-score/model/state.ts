@@ -22,7 +22,15 @@ import type { DurationScale } from './scale'
 import type { PitchFrom } from './letter-pitch'
 import type { OssiaEdit } from './ossia'
 import type { NoteFlag } from './stems'
-import type { HeaderField, PieceLayout, StaffName, TempoLook } from '@/entities/piece'
+import {
+  type HeaderField,
+  type PieceLayout,
+  type StaffName,
+  type TempoLook,
+  type Draft,
+  type Layer,
+  type NoteLayer,
+} from '@/entities/piece'
 import type { SectionKind } from '@/shared/lib/arrangement'
 import type {
   Accidental,
@@ -39,7 +47,6 @@ import type {
 } from '@/shared/lib/music'
 import type { AccompanimentChoice, PatternBook } from '@/entities/pattern'
 import type { Clip } from './clip'
-import type { Draft, Layer, NoteLayer } from './draft'
 import { topStaff } from './rows'
 import type { TakePart } from './take-edits'
 import type { Line } from './lines'

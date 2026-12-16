@@ -186,3 +186,5 @@ export {
   type TextStyle,
 } from './text-style'
 export { useEdgeScroll } from './use-edge-scroll'
+export { SearchPaletteContext, useSearchPalette, type SearchPaletteControl } from './search-palette'
+export { readProgression, tonicMinor, typedSearch } from './typed-progression'

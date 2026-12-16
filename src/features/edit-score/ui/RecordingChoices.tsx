@@ -5,7 +5,7 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
-import { setRecorderClick, setRecorderCountIn } from '@/features/preferences'
+import { setRecorderClick, setRecorderCountIn } from '../set-recorder-click'
 import { Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 

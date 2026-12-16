@@ -1,5 +1,5 @@
 import { createStore, type StoreApi } from 'zustand/vanilla'
-import type { Draft } from './draft'
+import { type Draft } from '@/entities/piece'
 import { reduce } from './editor'
 import { initialEditor, type EditorAction, type EditorState } from './state'
 

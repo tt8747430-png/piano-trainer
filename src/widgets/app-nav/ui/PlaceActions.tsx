@@ -1,7 +1,7 @@
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { RoundButton } from '@/shared/ui'
-import { useSearchPalette } from '@/widgets/search-palette'
+import { useSearchPalette } from '@/shared/lib'
 
 export function PlaceActions() {
   const { t } = useTranslation('common')

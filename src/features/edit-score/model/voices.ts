@@ -1,4 +1,15 @@
-import { HAND_IDS, type HandId } from '@/entities/piece'
+import {
+  HAND_IDS,
+  type HandId,
+  byTime,
+  isHandLayer,
+  type Draft,
+  type DraftNote,
+  type DraftStaff,
+  type NoteLayer,
+  barsOf,
+  startsIn,
+} from '@/entities/piece'
 import {
   exchangedVoice,
   NOTE_VOICES,
@@ -6,19 +17,11 @@ import {
   voiceOf,
   type NoteVoice,
 } from '@/shared/lib/music'
-import {
-  byTime,
-  isHandLayer,
-  type Draft,
-  type DraftNote,
-  type DraftStaff,
-  type NoteLayer,
-} from './draft'
 import { notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
 import { pasteVoiceOf } from './clip-edits'
 import type { EditorAction, EditorState, Selection } from './state'
-import { barsOf, barsSpan, startsIn } from './timeline'
+import { barsSpan } from './timeline'
 
 const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
   'key',

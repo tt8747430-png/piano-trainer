@@ -1,9 +1,8 @@
 import { spellNotes } from './chosen'
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer, totalTicks } from '@/entities/piece'
 import { ratiosCarried } from './note-marks'
 import { isAt, notesOf, reaching, withNotes, type Where } from './notes'
 import type { EditorState } from './state'
-import { totalTicks } from './timeline'
 
 export type DurationScale = 0.5 | 2
 

@@ -1,14 +1,8 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePatternBook, type AccompanimentChoice, type PatternFit } from '@/entities/pattern'
-import {
-  ACCOMPANY_SCOPES,
-  barAt,
-  barNumber,
-  barsOf,
-  scopeSpan,
-  type AccompanyScope,
-} from '@/features/edit-score'
+import { ACCOMPANY_SCOPES, barNumber, scopeSpan, type AccompanyScope } from '@/features/edit-score'
+import { barAt, barsOf } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { isCompound } from '@/shared/lib/music'
 import { Segmented, sayUndo } from '@/shared/ui'

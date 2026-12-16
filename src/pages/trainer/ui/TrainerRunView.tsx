@@ -1,6 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { RunKey } from '@/entities/progress'
 import { selectTrainer, useSettings } from '@/entities/settings'
+import { useAnswerRecord } from '@/features/progress'
 import { isCard, useTrainer, type Asks } from '@/features/trainer'
 import { Button } from '@/shared/ui/primitives/button'
 import { ProgressBar } from '@/shared/ui'
@@ -21,7 +22,14 @@ export function TrainerRunView({
 }) {
   const { t } = useTranslation('quiz')
   const { autoNext } = useSettings(selectTrainer)
-  const trainer = useTrainer(asks, { rounds, runKey, autoNext, ...(limit ? { limit } : {}) })
+  const record = useAnswerRecord()
+  const trainer = useTrainer(asks, {
+    record,
+    rounds,
+    runKey,
+    autoNext,
+    ...(limit ? { limit } : {}),
+  })
   if (trainer.summary) {
     return (
       <TrainerRunResults

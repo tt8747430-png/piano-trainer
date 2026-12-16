@@ -1,12 +1,9 @@
-import { gatherLyrics, lineNotes, readLyrics, sungLine, writeLyrics } from '@/entities/piece'
 import {
-  voiceOf,
-  type NoteLyrics,
-  type NoteVoice,
-  type OtherVoice,
-  type Tick,
-} from '@/shared/lib/music'
-import {
+  gatherLyrics,
+  lineNotes,
+  readLyrics,
+  sungLine,
+  writeLyrics,
   isHandLayer,
   lyricsLayer,
   singleStaffOf,
@@ -14,7 +11,14 @@ import {
   type DraftNote,
   type Layer,
   type NoteLayer,
-} from './draft'
+} from '@/entities/piece'
+import {
+  voiceOf,
+  type NoteLyrics,
+  type NoteVoice,
+  type OtherVoice,
+  type Tick,
+} from '@/shared/lib/music'
 import { notesOf, startNear, withNotes } from './notes'
 
 export interface WordLine {

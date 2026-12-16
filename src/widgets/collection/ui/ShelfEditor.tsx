@@ -1,19 +1,21 @@
 import { Link } from '@tanstack/react-router'
 import { Library, Plus } from 'lucide-react'
-import { Fragment, lazy, Suspense, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useRef, useState, type ComponentType, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseById, SHELVES, type CourseOrder, type Shelf, SHELF_PAINT } from '@/entities/course'
-import { hasAbout } from '@/entities/lesson'
-import { PublishWord, useCourseOrderDraft } from '@/features/edit-score'
+import { hasAbout, type About } from '@/entities/lesson'
+import { PublishWord, useCourseOrderDraft, NewCourseSheet, DraftGate } from '@/features/edit-score'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
-import { PAINT } from '@/shared/ui'
+import { PAINT, RowGroups, type RowOrder } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { NewCourseSheet, DraftGate, RowGroups, type RowOrder } from '@/widgets/document'
 
-const AboutDocument = lazy(() =>
-  import('@/widgets/document').then((module) => ({ default: module.AboutDocument })),
-)
+export interface AboutEditing {
+  readonly initial: About
+  readonly locale: Locale
+  readonly label: string
+  readonly onChange: (about: About) => void
+}
 
 function withShelves(order: CourseOrder, shelves: RowOrder): CourseOrder {
   const dragged = shelves.flatMap((shelf) => shelf.rows)
@@ -36,11 +38,13 @@ function ShelvesDocument({
   locale,
   onChange,
   onNew,
+  AboutEditor,
 }: {
   initial: CourseOrder
   locale: Locale
   onChange: (order: CourseOrder) => void
   onNew: (shelf: Shelf) => void
+  AboutEditor: ComponentType<AboutEditing>
 }) {
   const { t } = useTranslation('learn')
   const [order, setOrder] = useState(initial)
@@ -56,19 +60,17 @@ function ShelvesDocument({
         <h2 id="courses-about" className="px-3 font-sans text-xl font-bold">
           {t('coursesAbout')}
         </h2>
-        <Suspense fallback={null}>
-          <AboutDocument
-            initial={order.about ?? []}
-            locale={locale}
-            label={t('coursesAbout')}
-            onChange={(about) => {
-              const { about: was, ...rest } = latest.current
-              const next = hasAbout(about) ? about : undefined
-              if (JSON.stringify(next) === JSON.stringify(was)) return
-              change(next ? { ...rest, about: next } : rest)
-            }}
-          />
-        </Suspense>
+        <AboutEditor
+          initial={order.about ?? []}
+          locale={locale}
+          label={t('coursesAbout')}
+          onChange={(about) => {
+            const { about: was, ...rest } = latest.current
+            const next = hasAbout(about) ? about : undefined
+            if (JSON.stringify(next) === JSON.stringify(was)) return
+            change(next ? { ...rest, about: next } : rest)
+          }}
+        />
       </section>
       <RowGroups
         fixed
@@ -106,7 +108,13 @@ function ShelvesDocument({
   )
 }
 
-export function ShelfEditor({ bar }: { bar: (actions: ReactNode) => ReactNode }) {
+export function ShelfEditor({
+  bar,
+  AboutEditor,
+}: {
+  bar: (actions: ReactNode) => ReactNode
+  AboutEditor: ComponentType<AboutEditing>
+}) {
   const { t } = useTranslation(['learn', 'editor'])
   const locale = useLocale()
   const draft = useCourseOrderDraft()
@@ -138,6 +146,7 @@ export function ShelfEditor({ bar }: { bar: (actions: ReactNode) => ReactNode })
               locale={locale}
               onChange={save}
               onNew={setMaking}
+              AboutEditor={AboutEditor}
             />
           </Fragment>
         )}

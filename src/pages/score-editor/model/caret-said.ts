@@ -1,17 +1,12 @@
 import {
   draftPickup,
-  barAt,
-  barsOf,
-  chordAt,
-  meterAt,
   notesAt,
   notesOf,
-  totalTicks,
   valueOf,
-  type DraftNote,
   type EditMode,
   type EditorState,
 } from '@/features/edit-score'
+import { barAt, barsOf, chordAt, meterAt, totalTicks, type DraftNote } from '@/entities/piece'
 import {
   barTicks,
   printedBarNumber,

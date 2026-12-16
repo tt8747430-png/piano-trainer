@@ -11,8 +11,8 @@ import {
   usePracticeLibraryStoreApi,
   type ArrangedPlace,
 } from '@/entities/practice-library'
-import { arrangeLibrary } from '@/features/manage-items'
 import { sayUndo } from '@/shared/ui'
+import { arrangeLibrary } from '../arrange-library'
 import { HIDDEN, MINE, type LibraryGroup, type LibraryItem } from './library-view'
 import type { LibraryKind } from './library-words'
 

@@ -1,7 +1,7 @@
 import { NOTE_VOICES, voiceOf, type NoteVoice } from '@/shared/lib/music'
 import { itemAt } from './caret'
 import { placed } from './caret-moves'
-import { type Layer, type NoteLayer, type Draft } from './draft'
+import { type Layer, type NoteLayer, type Draft } from '@/entities/piece'
 import { marksAt, sameMark } from './mark-edits'
 import { notesAt, notesOf } from './notes'
 import { shownRows } from './rows'

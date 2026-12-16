@@ -17,10 +17,11 @@ import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js'
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { PerformanceNote } from '@/shared/lib/arrangement'
 import type { Midi } from '@/shared/lib/music'
-import { keyFill, type KeyFill, type KeyMark } from '@/shared/ui'
 import type { CameraAngle } from '@/shared/lib'
-import { followed, frame, PITCH, VIEW, type Framing } from '../../model/camera'
-import { KEY, keyX } from '../../model/keys'
+import { REDUCED_MOTION } from '@/shared/lib'
+import { keyFill, type KeyFill, type KeyMark } from '../piano-keyboard'
+import { followed, frame, PITCH, VIEW, type Framing } from './camera'
+import { KEY, keyX } from './keys'
 import {
   choreograph,
   handPose,
@@ -28,13 +29,12 @@ import {
   pressHeld,
   type Choreography,
   type HandPose,
-} from '../../model/choreography'
-import { FINGERS, type Side } from '../../model/fingers'
-import { fingerAngles } from '../../model/poses'
+} from './choreography'
+import { FINGERS, type Side } from './fingers'
+import { fingerAngles } from './poses'
 import { createKeyboard, type Keyboard, type PianoPaint } from './keyboard'
 import { addNails, placeHand, poseFinger, setUpHand, tint, type HandRig } from './rig'
 import { withPaint } from './paint'
-import { REDUCED_MOTION } from '@/shared/lib'
 
 export interface StageInput {
   readonly notes: readonly PerformanceNote[]
@@ -136,8 +136,8 @@ function dressing(): { readonly skin: Color; readonly nail: Color } {
 async function loadHand(side: Side): Promise<DrawnHand> {
   const file =
     side === 'rh'
-      ? new URL('../../assets/right.glb', import.meta.url).href
-      : new URL('../../assets/left.glb', import.meta.url).href
+      ? new URL('./assets/right.glb', import.meta.url).href
+      : new URL('./assets/left.glb', import.meta.url).href
   const gltf = await new GLTFLoader().loadAsync(file)
   const rig = setUpHand(side, gltf.scene)
   tint(rig)

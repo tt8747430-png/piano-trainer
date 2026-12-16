@@ -1,4 +1,4 @@
-import { readDraft, type Draft } from '@/features/edit-score'
+import { readDraft, type Draft } from '@/entities/piece'
 import {
   isMscx,
   isZip,

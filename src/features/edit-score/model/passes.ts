@@ -1,6 +1,6 @@
 import { PLAY_PASSES, playsOnPass, type PlayPass } from '@/shared/lib/music'
 import { spellNotes } from './chosen'
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 import type { EditorState } from './state'
 

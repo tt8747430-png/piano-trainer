@@ -1,7 +1,6 @@
-import type { HandId } from '@/entities/piece'
+import { type HandId, byTime, isHandLayer, type Draft, type DraftNote } from '@/entities/piece'
 import type { Tick } from '@/shared/lib/music'
 import type { BarRange } from './bars'
-import { byTime, isHandLayer, type Draft, type DraftNote } from './draft'
 import { chosenBars } from './form-edits'
 import type { EditorState } from './state'
 import { barsSpan } from './timeline'

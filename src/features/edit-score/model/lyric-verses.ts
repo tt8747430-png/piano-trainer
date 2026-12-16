@@ -1,5 +1,5 @@
 import type { NoteLyrics } from '@/shared/lib/music'
-import type { Draft, NoteLayer } from './draft'
+import { type Draft, type NoteLayer } from '@/entities/piece'
 import { isAt, notesOf, withNotes, type Where } from './notes'
 
 function shifted(lyrics: NoteLyrics, by: -1 | 1): NoteLyrics | null {

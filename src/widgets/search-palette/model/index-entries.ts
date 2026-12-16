@@ -8,7 +8,7 @@ import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/p
 import type { OwnProgression } from '@/entities/practice-library'
 import { libraryByStyle, libraryLine, progressionMode } from '@/entities/progression-library'
 import { localText, type Locale, type LocalText } from '@/shared/i18n'
-import { foldText, matchesQuery, WORD_BREAK } from '@/shared/lib'
+import { foldText, matchesQuery, WORD_BREAK, typedSearch } from '@/shared/lib'
 import {
   CHORD_QUALITIES,
   chordsOfLine,
@@ -37,8 +37,7 @@ import {
   type ScaleKind,
   type SpelledNote,
 } from '@/shared/lib/music'
-import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/widgets/collection'
-import { typedSearch } from '@/widgets/explorer'
+import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/shared/ui'
 
 const INDEX_KINDS = [
   'pages',

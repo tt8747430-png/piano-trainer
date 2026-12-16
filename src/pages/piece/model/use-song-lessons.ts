@@ -1,7 +1,6 @@
 import { useMemo } from 'react'
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
-import { usePieceHeadings, type Piece } from '@/entities/piece'
-import { arrangePiece, ownChoice } from '@/features/playback'
+import { usePieceHeadings, type Piece, arrangePiece, ownChoice } from '@/entities/piece'
 import { sectionLessons } from './section-lessons'
 
 export function useSongLessons(piece: Piece) {

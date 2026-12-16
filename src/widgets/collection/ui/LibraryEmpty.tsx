@@ -4,8 +4,14 @@ import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
 import { Said } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { ALL, FAVOURITES, MINE, RECENT, type PracticeLibraryView } from '../model/library-view'
-import type { LibraryKind } from '../model/library-words'
+import {
+  ALL,
+  FAVOURITES,
+  MINE,
+  RECENT,
+  type PracticeLibraryView,
+  type LibraryKind,
+} from '@/features/manage-items'
 
 export function LibraryEmpty({
   kind,

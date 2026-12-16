@@ -5,7 +5,6 @@ import {
   type OwnSongId,
   type PieceMusic,
   type PiecesStore,
-  type SharedSong,
   writeBar,
   writeHand,
   writeStaff,
@@ -221,31 +220,6 @@ export function makeSong(store: PiecesStore, draft: SongDraft): OwnSongId | null
         added: new Date().toISOString(),
         ...chartStart(draft.key, draft.meter, draft),
         ...(newLayout ? { layout: newLayout } : {}),
-      },
-    ],
-    nextSong: nextSong + 1,
-  })
-  return id
-}
-
-export function addSong(
-  store: PiecesStore,
-  song: SharedSong,
-  author?: string,
-  publicId?: string,
-): OwnSongId {
-  const { songs, nextSong } = store.getState()
-  const id = ownSongId(nextSong)
-  store.setState({
-    songs: [
-      ...songs,
-      {
-        id,
-        title: song.title,
-        added: new Date().toISOString(),
-        ...song.music,
-        ...(author ? { author } : {}),
-        ...(publicId ? { publicId } : {}),
       },
     ],
     nextSong: nextSong + 1,

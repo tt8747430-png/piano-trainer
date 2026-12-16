@@ -1,10 +1,11 @@
 import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { asChartPiece, isDegreePiece, pieceKey, type Piece } from '@/entities/piece'
-import { firstLine, readDraft, transpose } from '@/features/edit-score'
+import { asChartPiece, isDegreePiece, pieceKey, type Piece, readDraft } from '@/entities/piece'
+import { firstLine, transpose } from '@/features/edit-score'
 import { transposedKey, transposition, type SpelledNote } from '@/shared/lib/music'
 import { Button } from '@/shared/ui/primitives/button'
-import { PreviewLine, TransposeFields } from '@/widgets/player'
+import { TransposeFields } from '@/widgets/player'
+import { PreviewLine } from '@/widgets/score-view'
 
 interface TransposeChange {
   transpose?: number

@@ -2,7 +2,7 @@ import { Plus, type LucideIcon } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { matchesQuery } from '@/shared/lib'
-import { NewSheet, SheetPart } from '@/shared/ui'
+import { NewSheet, SheetPart } from './NewSheet'
 
 interface Addable {
   readonly key: string

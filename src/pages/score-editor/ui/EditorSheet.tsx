@@ -4,9 +4,7 @@ import { noteRanges } from '../model/instruments'
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  barAt,
   caretLine,
-  isHandLayer,
   movedChord,
   movesChordAlone,
   movedClef,
@@ -17,7 +15,6 @@ import {
   tieEndKey,
   markShiftOf,
   moveSection,
-  staffLayer,
   stretchMark,
   stretchedEnding,
   notesAt,
@@ -25,12 +22,11 @@ import {
   selectedStaves,
   selectionSpan,
   tapsIn,
-  type Layer,
   type MarkEnd,
   type MarkRef,
-  type NoteLayer,
   notesOf,
 } from '@/features/edit-score'
+import { barAt, isHandLayer, staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
 import { midi, type CurveSide, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
 import {
   chordKey,

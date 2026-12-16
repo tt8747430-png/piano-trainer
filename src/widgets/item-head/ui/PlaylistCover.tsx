@@ -1,10 +1,8 @@
 import { Heart } from 'lucide-react'
-import type { FolderPaint } from '@/entities/library'
-import type { Entry } from '@/entities/piece'
+import { type FolderPaint, playlistPaint } from '@/entities/library'
+import { type Entry, IncipitStaff } from '@/entities/piece'
 import { cn } from '@/shared/lib'
 import { Avatar } from '@/shared/ui'
-import { IncipitStaff } from './IncipitStaff'
-import { playlistPaint } from './playlist-paint'
 
 export function PlaylistCover({
   paint,

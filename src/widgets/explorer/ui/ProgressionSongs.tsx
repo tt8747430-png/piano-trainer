@@ -1,14 +1,14 @@
 import { Link } from '@tanstack/react-router'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { PIECES, useRepertoire, type Piece } from '@/entities/piece'
+import { entryTitles, PIECES, useRepertoire, type Piece } from '@/entities/piece'
 import { heardLine, songsWith, type SongPlace } from '@/entities/progression-library'
 import { loopParam } from '@/features/playback'
+import { useLocale } from '@/shared/i18n'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { printedBarNumber, numeralText, parseNumerals } from '@/shared/lib/music'
 import { GroupLink, GroupRows } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { useEntryFace } from '@/widgets/collection'
 
 const FIRST_ROWS = 8
 
@@ -56,11 +56,12 @@ export function ProgressionSongs({
 
 function SongRow({ piece, place }: { piece: Piece; place: SongPlace }) {
   const { t } = useTranslation('piece')
-  const { face } = useEntryFace(piece)
+  const locale = useLocale()
+  const title = entryTitles(piece, locale).primary
   const { first, last } = place.bars
   return (
     <GroupLink
-      label={face.title}
+      label={title}
       value={
         first === last
           ? t('barOne', { n: printedBarNumber([], first, place.pickup) })

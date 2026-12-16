@@ -30,10 +30,6 @@ import {
   typedTimeSaid,
 } from '@/shared/lib/music'
 import {
-  barAt,
-  barsOf,
-  isHandLayer,
-  meterAt,
   shownValue,
   takesTuplet,
   tupletChosen,
@@ -50,6 +46,7 @@ import {
   markTick,
   marksForField,
 } from '@/features/edit-score'
+import { barAt, barsOf, isHandLayer, meterAt } from '@/entities/piece'
 import { TUPLET_COUNTS } from '@/shared/lib/notation'
 import { localText, useLocale } from '@/shared/i18n'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'

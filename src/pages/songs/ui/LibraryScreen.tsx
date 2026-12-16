@@ -16,7 +16,8 @@ import {
 import { useRepertoire } from '@/entities/piece'
 import { editFolder, FolderEditPanel, type FolderEdit } from '@/features/manage-items'
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
-import { useSongDrop, useSongImport } from '@/features/files'
+import { useSongDrop } from '@/features/files'
+import { useImportInto } from '../model/use-import-into'
 import { cn, useMediaQuery, useSetSearch, LAPTOP } from '@/shared/lib'
 import { PLACE_COLUMN } from '@/widgets/collection'
 import type { FolderSearch, SongsFilter } from '../model/songs-filter'
@@ -52,7 +53,7 @@ export function LibraryScreen({
     { ...filter, q },
     { tree: all !== false, favouritesOnly: all === 'favourites' },
   )
-  const songImport = useSongImport(folder?.id ?? null)
+  const songImport = useImportInto(folder?.id ?? null)
   const drop = useSongDrop(songImport.importFile)
   const groups = useGroupsData()
   useKeepSharesCurrent(groups.data, groups.reload)

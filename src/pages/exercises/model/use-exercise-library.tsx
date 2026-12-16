@@ -13,9 +13,12 @@ import {
   usePracticeLibraryStoreApi,
 } from '@/entities/practice-library'
 import { localDay, selectExercised, useProgress } from '@/entities/progress'
-import { togglePracticeFavourite } from '@/features/manage-items'
+import {
+  togglePracticeFavourite,
+  type LibraryGroup,
+  type LibraryItem,
+} from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
-import type { LibraryGroup, LibraryItem } from '@/widgets/collection'
 
 export function useExerciseLibrary(shelf: ExerciseShelf): {
   groups: readonly LibraryGroup[]

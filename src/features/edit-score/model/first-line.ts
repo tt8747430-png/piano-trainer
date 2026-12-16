@@ -1,4 +1,4 @@
-import { withEveryStaff, type Draft, type DraftNote } from './draft'
+import { withEveryStaff, type Draft, type DraftNote } from '@/entities/piece'
 
 export function firstLine(draft: Draft): Draft {
   const [section] = draft.sections

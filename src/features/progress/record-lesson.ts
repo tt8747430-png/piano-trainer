@@ -6,16 +6,16 @@ import {
   withHold,
   withLesson,
   type LessonKey,
+  type PlayedBars,
   type ProgressStore,
 } from '@/entities/progress'
-import type { BarRange } from '@/features/playback'
 
 function recordLesson(store: ProgressStore, key: LessonKey, now: Date): void {
   if (selectLessonDone(key)(store.getState())) return
   store.setState((state) => withLesson(state, key, now.toISOString()))
 }
 
-export function recordPass(store: ProgressStore, pieceId: PieceId, bars: BarRange, now: Date) {
+export function recordPass(store: ProgressStore, pieceId: PieceId, bars: PlayedBars, now: Date) {
   recordLesson(store, barsLessonKey(pieceId, bars), now)
 }
 

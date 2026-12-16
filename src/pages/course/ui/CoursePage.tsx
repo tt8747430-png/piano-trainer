@@ -10,14 +10,8 @@ import { useSettingsWindow } from '@/shared/lib'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { BackButton, ButtonLink, PAINT, RoundButton, ScreenHeader, PageName } from '@/shared/ui'
-import {
-  CourseBanner,
-  CourseLessons,
-  CourseOverview,
-  courseProgress,
-  GuidedSongs,
-  openCourseStep,
-} from '@/widgets/collection'
+import { CourseBanner, CourseLessons, CourseOverview, GuidedSongs } from '@/widgets/collection'
+import { courseProgress, openCourseStep } from '@/features/progress'
 import { CourseSettingsWindow } from './CourseSettingsWindow'
 import { OwnCoursePage } from './OwnCoursePage'
 

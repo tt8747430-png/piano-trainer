@@ -1,7 +1,7 @@
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useLibraryLayout } from '@/entities/library'
-import { useSongImport } from '@/features/files'
+import { useImportInto } from '../model/use-import-into'
 import { LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
 import { RowLink, ScreenHeader, SearchField, SectionHead } from '@/shared/ui'
 import type { SongsHome } from '../model/explore-view'
@@ -30,7 +30,7 @@ function SongsPhone({ q }: { q: string }) {
   const page = useLibraryPage(null, { q })
   const recent = useLibraryPage(null, { q: '' }, { tree: true, order: LATEST })
   const layout = useLibraryLayout()
-  const songImport = useSongImport(null)
+  const songImport = useImportInto(null)
   const empty = !query && page.view.folders.length === 0 && page.view.scope.length === 0
   const search = empty ? null : (
     <SearchField

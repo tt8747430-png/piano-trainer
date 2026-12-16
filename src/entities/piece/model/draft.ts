@@ -1,32 +1,5 @@
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
 import type { PatternId } from '@/entities/pattern'
-import {
-  defaultLyricsStaff,
-  gatherLyrics,
-  HAND_IDS,
-  keyText,
-  lyricsStaff,
-  readMusic,
-  lineNotes,
-  sungLine,
-  writeBar,
-  writeHand,
-  writeOssia,
-  writeLyrics,
-  writePedalLine,
-  writeStaff,
-  type ChartPiece,
-  type HandId,
-  type LyricsStaff,
-  type PieceLayout,
-  type PieceMusic,
-  type ScoreHeader,
-  type Section,
-  type StaffName,
-  type Words,
-  type WordsOn,
-} from '@/entities/piece'
-import { arrangePiece, ownChoice } from '@/features/playback'
 import { isOneOf } from '@/shared/lib'
 import type { HandNote, Performance } from '@/shared/lib/arrangement'
 import {
@@ -61,6 +34,26 @@ import {
   type SingleStaff,
   type StaffId,
 } from '@/shared/lib/notation'
+import {
+  defaultLyricsStaff,
+  lyricsStaff,
+  type ChartPiece,
+  type LyricsStaff,
+  type Section,
+  type StaffName,
+  type Words,
+  type WordsOn,
+} from './types'
+import { gatherLyrics, lineNotes, sungLine, writeLyrics } from './lyrics'
+import { HAND_IDS, type HandId } from './parse-hands'
+import { keyText, readMusic, type PieceMusic } from './music'
+import { writeBar } from './write-chart'
+import { writeHand, writeOssia } from './write-hands'
+import { writePedalLine } from './pedal-line'
+import { writeStaff } from './write-staff'
+import { type PieceLayout } from './piece-layout'
+import { type ScoreHeader } from './score-header'
+import { arrangePiece, ownChoice } from './arrange-piece'
 import { clefFor } from './clef-for'
 import { barsOf, chordsAt, sectionMeter, startsIn, type PlacedBar } from './timeline'
 

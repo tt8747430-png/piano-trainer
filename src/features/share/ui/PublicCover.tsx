@@ -1,8 +1,8 @@
 import { AudioWaveform } from 'lucide-react'
-import { itemPaint } from '@/features/share'
 import type { PublicEntry } from '@/shared/api/public-library'
 import { cn } from '@/shared/lib'
 import { ChordText, PAINT } from '@/shared/ui'
+import { itemPaint } from '../model/item-paint'
 import { openingBars } from '../model/opening-bars'
 
 export function PublicCover({

@@ -1,12 +1,12 @@
-import { HAND_IDS } from '@/entities/piece'
 import {
+  HAND_IDS,
   barsOf,
   sectionKey,
   sectionMeter,
   type Draft,
   type DraftNote,
   type NoteLayer,
-} from '@/features/edit-score'
+} from '@/entities/piece'
 import { barMarksOf, chordSymbol, keySignature, TICKS_PER_BEAT } from '@/shared/lib/music'
 import { singleStaff, staffPlace, type TimedMusic, type TimedNote } from '@/shared/lib/notation'
 

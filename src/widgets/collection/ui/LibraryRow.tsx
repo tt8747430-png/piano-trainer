@@ -14,7 +14,7 @@ import {
   swipeOf,
   SwipeRow,
 } from '@/shared/ui'
-import type { LibraryItem } from '../model/library-view'
+import { type LibraryItem } from '@/features/manage-items'
 import { LevelMark } from './LevelMark'
 import { LibraryTile } from './LibraryTile'
 

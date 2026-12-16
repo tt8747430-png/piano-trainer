@@ -2,7 +2,7 @@ import type { BookPattern, PatternBook } from '@/entities/pattern'
 import { cn } from '@/shared/lib'
 import type { Midi } from '@/shared/lib/music'
 import { PAINT } from '@/shared/ui'
-import { usePatternSample } from '../model/use-pattern-sample'
+import { usePatternSample } from '@/features/playback'
 
 const LEFT = 6
 const SPAN = 32

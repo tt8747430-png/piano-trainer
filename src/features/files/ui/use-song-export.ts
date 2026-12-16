@@ -11,8 +11,9 @@ import {
   useStaffTitle,
   type ChartPiece,
   type Piece,
+  arrangePiece,
+  ownChoice,
 } from '@/entities/piece'
-import { arrangePiece, ownChoice } from '@/features/playback'
 import { useLocale } from '@/shared/i18n'
 import { exportLyrics } from '../model/export-lyrics'
 import { exportMidi } from '../model/export-midi'

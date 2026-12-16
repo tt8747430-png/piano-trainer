@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { BookPattern } from '@/entities/pattern'
 import { cn } from '@/shared/lib'
 import { HeartToggle } from '@/shared/ui'
-import type { LibraryItem } from '@/widgets/collection'
+import { type LibraryItem } from '@/features/manage-items'
 import { LevelBars } from './LevelBars'
 import { PatternRoll } from './PatternRoll'
 

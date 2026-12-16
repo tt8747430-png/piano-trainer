@@ -11,8 +11,6 @@ import {
   type Published,
 } from '@/shared/api/public-library'
 import { contentHash, useOnline } from '@/shared/lib'
-import { useProgressStoreApi } from '@/entities/progress'
-import { recordFirst } from '@/features/progress'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
 
@@ -76,12 +74,11 @@ const faceOf = ({ title, meta }: PublicEntry): Partial<PublishFace> => ({
   ...(meta.licence ? { licence: meta.licence } : {}),
 })
 
-export function usePublish(item: PublishItem | null) {
+export function usePublish(item: PublishItem | null, onPublished: () => void) {
   const id = item?.sourceId ?? null
   const library = usePublicLibrary()
   const { account } = useAccount()
   const online = useOnline()
-  const progress = useProgressStoreApi()
   const [published, setPublished] = useState<Published | null | undefined>(undefined)
   const [said, setSaid] = useState<PublishSaid>(null)
   const [busy, setBusy] = useState(false)
@@ -167,7 +164,7 @@ export function usePublish(item: PublishItem | null) {
       })
       setBusy(false)
       if (!result.ok) return setSaid(saidOf(result))
-      recordFirst(progress, 'published', new Date())
+      onPublished()
       setSaid(published ? 'updated' : 'published')
       setPublished(result.value)
       setDetails({
@@ -176,7 +173,7 @@ export function usePublish(item: PublishItem | null) {
         saves: shown?.saves ?? 0,
       })
     },
-    [account, authorName, library, id, item, body, version, published, shown, progress],
+    [account, authorName, library, id, item, body, version, published, shown, onPublished],
   )
 
   const unpublish = useCallback(async () => {

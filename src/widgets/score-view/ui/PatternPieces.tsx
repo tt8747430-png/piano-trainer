@@ -10,7 +10,7 @@ import {
   usePlayKey,
   type ShownKeys,
 } from '@/shared/ui'
-import type { PatternSample } from '../model/pattern-sample'
+import { type PatternSample } from '@/features/playback'
 
 export function PatternPieces({
   sample,

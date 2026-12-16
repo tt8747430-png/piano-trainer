@@ -1,5 +1,6 @@
 import { useMemo } from 'react'
 import { isOwnPatternId, type BookPattern } from '@/entities/pattern'
+import { useRecordFirst } from '@/features/progress'
 import { usePublish, type PublishItem } from '@/features/share'
 
 export function usePatternPublish(pattern: BookPattern, name: string) {
@@ -17,5 +18,6 @@ export function usePatternPublish(pattern: BookPattern, name: string) {
           },
     [own, pattern.rh, pattern.lh, name],
   )
-  return { item, publishing: usePublish(item) }
+  const published = useRecordFirst('published')
+  return { item, publishing: usePublish(item, published) }
 }

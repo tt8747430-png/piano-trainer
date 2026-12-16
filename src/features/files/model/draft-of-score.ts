@@ -6,15 +6,13 @@ import {
   tempoUpTo,
   type HandId,
   type LyricsStaff,
+  type Draft,
+  type DraftBar,
+  type DraftHeading,
+  type DraftNote,
+  type DraftSection,
+  type DraftStaff,
 } from '@/entities/piece'
-import type {
-  Draft,
-  DraftBar,
-  DraftHeading,
-  DraftNote,
-  DraftSection,
-  DraftStaff,
-} from '@/features/edit-score'
 import { LEFT_OUT, type ReadBar, type ReadNote, type ReadScore } from '@/shared/lib/musicxml'
 import {
   barMarksOf,

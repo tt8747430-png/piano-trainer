@@ -4,6 +4,16 @@ import {
   songTitle,
   withEndText,
   withHeaderLine,
+  isHandLayer,
+  layerStaff,
+  type Draft,
+  type Layer,
+  type NoteLayer,
+  barAt,
+  barsOf,
+  keyAt,
+  meterAt,
+  totalTicks,
 } from '@/entities/piece'
 import { nameChords } from './named-chords'
 import { markBars, numberBar, stretchedEnding } from './bar-marks'
@@ -34,7 +44,6 @@ import {
 } from './chord-note'
 import { deleteChord, movedChord } from './chords'
 import { midi, PIANO, type Midi, type Tick } from '@/shared/lib/music'
-import { isHandLayer, layerStaff, type Draft, type Layer, type NoteLayer } from './draft'
 import { shiftedLayout } from './shifted-layout'
 import {
   barsCounted,
@@ -195,7 +204,6 @@ import {
 import { passNotes } from './passes'
 import { swapped } from './swap'
 import { overdubVoice, writeTake } from './take-edits'
-import { barAt, barsOf, keyAt, meterAt, totalTicks } from './timeline'
 import { withRatio } from './ratios'
 import { cycledDots, toggledDot, toggledTuplet, withValue, type ChosenValue } from './values'
 import { letterKey } from './letter-pitch'

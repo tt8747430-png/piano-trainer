@@ -2,8 +2,7 @@ import { Link, Navigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { RowLink, SettingsGroup } from '@/shared/ui'
-import { NotOpen } from '@/widgets/document'
+import { RowLink, SettingsGroup, NotOpen } from '@/shared/ui'
 import {
   ADMIN_PICTURES,
   ADMIN_SECTIONS,

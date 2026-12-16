@@ -5,14 +5,18 @@ import { EXERCISE_SHELVES, exercisesOnShelf, SHELF_TILES } from '@/entities/exer
 import { selectMetronome, selectTuner, useSettings } from '@/entities/settings'
 import { useFold } from '@/features/preferences'
 import { cn, OPEN_PLAINLY } from '@/shared/lib'
-import { FoldSection, GROUPED_LIST, PlaceRow, ScreenHeader, type Tile } from '@/shared/ui'
-import { PlaceActions } from '@/widgets/app-nav'
 import {
+  FoldSection,
+  GROUPED_LIST,
+  PlaceRow,
+  ScreenHeader,
+  type Tile,
   PRACTICE_GROUPS,
   PRACTICE_PAGES,
   usePageWords,
   type PracticePageId,
-} from '@/widgets/collection'
+} from '@/shared/ui'
+import { PlaceActions } from '@/widgets/app-nav'
 import { PageCard } from './PageCard'
 
 interface Place {

@@ -11,8 +11,14 @@ import {
   type BarRepeat,
 } from '@/shared/lib/music'
 import { draftPickup, newLine, type BarRange } from './bars'
-import { barsOf } from './timeline'
-import { byTime, withEveryStaff, type Draft, type DraftBar, type DraftNote } from './draft'
+import {
+  barsOf,
+  byTime,
+  withEveryStaff,
+  type Draft,
+  type DraftBar,
+  type DraftNote,
+} from '@/entities/piece'
 import { withBar } from './notes'
 
 export const BARLINE_CHOICES = [

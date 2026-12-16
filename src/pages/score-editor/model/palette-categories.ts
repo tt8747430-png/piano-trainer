@@ -1,4 +1,5 @@
-import { type Layer, type BarMarkChoice } from '@/features/edit-score'
+import { type BarMarkChoice } from '@/features/edit-score'
+import { type Layer } from '@/entities/piece'
 import { isOneOf } from '@/shared/lib'
 
 export const PALETTE_CATEGORIES = [

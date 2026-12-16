@@ -8,8 +8,9 @@ import {
   useTempoText,
   type ChartPiece,
   type SharedSong,
+  arrangePiece,
+  ownChoice,
 } from '@/entities/piece'
-import { arrangePiece, ownChoice } from '@/features/playback'
 import { useKeyName } from '@/shared/i18n'
 import { ChordChart } from './ChordChart'
 import { useChartPlayback } from '../model/use-chart-playback'

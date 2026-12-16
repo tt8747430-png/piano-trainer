@@ -1,8 +1,7 @@
 import { useMemo, useRef } from 'react'
 import { notate } from '@/shared/lib/notation'
 import { useElementSize } from '@/shared/lib'
-import { TappableStaff } from '@/features/playback'
-import type { PatternSample } from '../model/pattern-sample'
+import { TappableStaff, type PatternSample } from '@/features/playback'
 
 const NOTE_TEMPO = 84
 

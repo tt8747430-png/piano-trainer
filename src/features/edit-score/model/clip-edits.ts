@@ -13,7 +13,7 @@ import {
   type NotesClip,
 } from './clip'
 import { noteRows, selectedStaves } from './chord-note'
-import { isHandLayer, type Draft, type NoteLayer } from './draft'
+import { isHandLayer, type Draft, type NoteLayer } from '@/entities/piece'
 import { barsChosen, chosenBars } from './form-edits'
 import { commit } from './history'
 import { deleteNotes, notesAt } from './notes'

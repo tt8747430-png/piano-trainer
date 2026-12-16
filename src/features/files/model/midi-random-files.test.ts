@@ -1,6 +1,6 @@
 import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
-import { readDraft } from '@/features/edit-score'
+import { readDraft } from '@/entities/piece'
 import { midi } from '@/shared/lib/music'
 import { MIDI_DIVISION, noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
 import { MIDI_QUANTIZE, songOfMidi } from './song-of-midi'

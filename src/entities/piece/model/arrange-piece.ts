@@ -6,17 +6,6 @@ import {
   type PatternChoice,
 } from '@/entities/pattern'
 import {
-  chartOf,
-  harmonyChart,
-  hasChartPlan,
-  isDegreePiece,
-  isLeadSheet,
-  patternsOfPiece,
-  pieceKey,
-  stavesOf,
-  type Piece,
-} from '@/entities/piece'
-import {
   arrange,
   isSimpleChart,
   easyChart,
@@ -26,7 +15,9 @@ import {
 } from '@/shared/lib/arrangement'
 import type { ChordSize } from '@/shared/lib/music'
 import { withClef } from '@/shared/lib/notation'
-import type { PracticeChoice } from './choice'
+import { chartOf, harmonyChart, hasChartPlan, patternsOfPiece, stavesOf } from './chart'
+import { isDegreePiece, isLeadSheet, pieceKey, type Piece } from './types'
+import type { PracticeChoice } from './practice-choice'
 
 export const defaultPattern = (piece: Piece): PatternChoice =>
   hasChartPlan(piece) ? 'chart' : piece.pattern

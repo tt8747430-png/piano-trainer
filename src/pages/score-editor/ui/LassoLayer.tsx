@@ -1,5 +1,6 @@
 import { useState, type PointerEvent } from 'react'
-import { noteRows, type Layer } from '@/features/edit-score'
+import { noteRows } from '@/features/edit-score'
+import { type Layer } from '@/entities/piece'
 import { followPointer } from '@/shared/lib'
 import { lassoHits, type LassoBox, type LassoHit } from '@/widgets/score-view'
 import { useScoreEditorContext } from '../model/editor-context'

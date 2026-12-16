@@ -14,7 +14,13 @@ import {
   usePracticeLibraryStoreApi,
   type ArrangedPlace,
 } from '@/entities/practice-library'
-import { arrangeLibrary } from '@/features/manage-items'
+import {
+  arrangeLibrary,
+  type LibraryItem,
+  libraryFoldId,
+  type LibraryKind,
+  type ArrangeSheet,
+} from '@/features/manage-items'
 import { REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
 import { GROUPED_LIST, placeIn, useDragWords } from '@/shared/ui'
 import {
@@ -24,9 +30,6 @@ import {
   readArrangeId,
   rowDragId,
 } from '../model/arrange-dnd'
-import type { LibraryItem } from '../model/library-view'
-import { libraryFoldId, type LibraryKind } from '../model/library-words'
-import type { ArrangeSheet } from '../model/use-arranged-library'
 import { TableOf } from './arrange-table'
 import { LibraryTile } from './LibraryTile'
 import { TableFrame, type TableColumns } from './LibraryTable'

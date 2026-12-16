@@ -1,8 +1,7 @@
 import { TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
-import type { Draft, Layer, NoteLayer } from './draft'
+import { type Draft, type Layer, type NoteLayer, barAt, barsOf, totalTicks } from '@/entities/piece'
 import { notesOf } from './notes'
 import type { TickSpan } from './state'
-import { barAt, barsOf, totalTicks } from './timeline'
 
 const sortedUnique = (ticks: readonly Tick[]) => [...new Set(ticks)].sort((a, b) => a - b)
 

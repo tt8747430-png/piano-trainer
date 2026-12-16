@@ -1,19 +1,15 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
-import { useLibraryStoreApi, type FolderId } from '@/entities/library'
-import { usePiecesStoreApi, type OwnSongId } from '@/entities/piece'
-import { importSong } from '../import-song'
+import type { OwnSongId, SharedSong } from '@/entities/piece'
 import { readMidiSong, readSongFile, readXmlSong, SONG_FILE_TYPES } from '../model/read-song-file'
 import { MIDI_IMPORT, type MidiImportChoice } from '../model/song-of-midi'
 import { ImportSheet, type ImportState } from './ImportSheet'
 
-export function useSongImport(folder: FolderId | null): {
+export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
   choose: () => void
   importFile: (file: File) => void
   view: ReactNode
 } {
-  const pieces = usePiecesStoreApi()
-  const library = useLibraryStoreApi()
   const navigate = useNavigate()
   const picker = useRef<HTMLInputElement>(null)
   const [state, setState] = useState<ImportState>({ kind: 'idle' })
@@ -48,7 +44,7 @@ export function useSongImport(folder: FolderId | null): {
       setState({ kind: 'failed', name, problem: read.problem })
       return
     }
-    const id = importSong(pieces, library, read.song, folder)
+    const id = keep(read.song)
     setMade(id)
     setState({ kind: 'done', title: read.song.title, leftOut: read.leftOut })
   }

@@ -1,5 +1,5 @@
 import { Merge } from 'lucide-react'
-import { barsOf } from '@/features/edit-score'
+import { barsOf } from '@/entities/piece'
 import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SONG_SECTION_KINDS } from '@/shared/lib/arrangement'

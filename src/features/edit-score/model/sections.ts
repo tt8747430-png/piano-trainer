@@ -1,9 +1,7 @@
-import { keyText } from '@/entities/piece'
+import { keyText, type Draft, type DraftSection, sectionKey } from '@/entities/piece'
 import type { SectionKind } from '@/shared/lib/arrangement'
 import type { Key } from '@/shared/lib/music'
-import type { Draft, DraftSection } from './draft'
 import { slotsOf, withSlots, type Heading } from './structure'
-import { sectionKey } from './timeline'
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
 

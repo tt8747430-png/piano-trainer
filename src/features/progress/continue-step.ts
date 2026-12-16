@@ -2,7 +2,7 @@ import { isLearned } from '@/entities/progress'
 import { allCourses, courseStepIds, type Course } from '@/entities/course'
 import { allJourneys, type Journey } from '@/entities/lesson'
 import { isStepId, stepIdOf, stepOf, type Step, type StepId } from '@/entities/step'
-import { courseProgress, journeyProgress, journeySteps } from './progress'
+import { courseProgress, journeyProgress, journeySteps } from './step-progress'
 
 type Learned = Readonly<Partial<Record<StepId, string>>>
 

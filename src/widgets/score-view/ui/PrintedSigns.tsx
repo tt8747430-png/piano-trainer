@@ -1,6 +1,6 @@
 import { Fragment, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { staffLayer } from '@/features/edit-score'
+import { staffLayer } from '@/entities/piece'
 import { hasFinePointer } from '@/shared/lib'
 import { printedBarNumber } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'

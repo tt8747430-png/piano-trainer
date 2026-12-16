@@ -2,7 +2,7 @@ import { FolderPlus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { NewDial, type MenuAction } from '@/shared/ui'
-import type { LibraryKind } from '../model/library-words'
+import { type LibraryKind } from '@/features/manage-items'
 import { NameSheet } from './ArrangeSheets'
 
 export function useLibraryNew(kind: LibraryKind, creates: readonly MenuAction[]): ReactNode {

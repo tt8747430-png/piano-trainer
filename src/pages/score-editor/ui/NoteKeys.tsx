@@ -47,7 +47,6 @@ import {
   spellNotesAcross,
   DOT_COUNTS,
   INSERT_SCOPES,
-  isHandLayer,
   selectionSpan,
   shownValue,
   takesDot,
@@ -56,6 +55,7 @@ import {
   type ChosenValue,
   type GraceKind,
 } from '@/features/edit-score'
+import { isHandLayer } from '@/entities/piece'
 import {
   BEAM_MARKS,
   isCompound,

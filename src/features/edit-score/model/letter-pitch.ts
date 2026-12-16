@@ -8,10 +8,9 @@ import {
   type Midi,
 } from '@/shared/lib/music'
 import { clefAt } from './clefs'
-import type { DraftNote, NoteLayer } from './draft'
+import { type DraftNote, type NoteLayer, barAt, keyAt } from '@/entities/piece'
 import { letterInKey, notesOf, writtenStep } from './notes'
 import type { EditorState } from './state'
-import { barAt, keyAt } from './timeline'
 
 export type PitchFrom = 'near' | 'above' | 'below'
 

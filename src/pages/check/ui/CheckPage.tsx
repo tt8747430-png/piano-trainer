@@ -4,11 +4,12 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { stepOf, type StepId } from '@/entities/step'
 import { selectAnswers, selectIsLearned, useProgressStoreApi } from '@/entities/progress'
+import { useAnswerRecord } from '@/features/progress'
 import { checkPlan, useTrainer, type CheckPlan } from '@/features/trainer'
 import { useUp } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { ProgressBar, RoundButton, ScreenHeader } from '@/shared/ui'
-import { useStepTitle } from '@/widgets/collection'
+import { useStepTitle } from '@/entities/course'
 import { TrainerBoard } from '@/widgets/player'
 import { CheckResult } from './CheckResult'
 
@@ -18,7 +19,8 @@ function CheckFlow({ plan, again }: { plan: CheckPlan; again: () => void }) {
   const stepTitle = useStepTitle()
   const step = stepOf(plan.of)
   const title = step ? stepTitle(step).primary : ''
-  const trainer = useTrainer(plan.asks, { rounds: plan.length })
+  const record = useAnswerRecord()
+  const trainer = useTrainer(plan.asks, { record, rounds: plan.length })
   const [learnedBefore] = useState(() => selectIsLearned(plan.of)(store.getState()))
   const close = useUp()
   useShortcuts(t('quiz:shortcuts.group'), [

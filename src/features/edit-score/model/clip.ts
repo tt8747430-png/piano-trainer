@@ -1,16 +1,16 @@
-import type { HandId } from '@/entities/piece'
-import { voiceField, voiceOf, type NoteVoice, type Tick } from '@/shared/lib/music'
 import {
+  type HandId,
   isHandLayer,
   type DraftBar,
   type DraftNote,
   type Draft,
   type Layer,
   type NoteLayer,
-} from './draft'
+  totalTicks,
+} from '@/entities/piece'
+import { voiceField, voiceOf, type NoteVoice, type Tick } from '@/shared/lib/music'
 import { clearUnder, makeRoom, notesOf, reaching, spelledIn, withNotes } from './notes'
 import type { InsertScope, TickSpan } from './state'
-import { totalTicks } from './timeline'
 import { withOssia } from './ossia'
 
 export interface BarsClip {

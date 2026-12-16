@@ -28,9 +28,9 @@ import {
   type SpelledNote,
   type Tick,
 } from '@/shared/lib/music'
-import { HAND_IDS, type HandId } from '@/entities/piece'
-import { staffPlace } from '@/shared/lib/notation'
 import {
+  HAND_IDS,
+  type HandId,
   byTime,
   everyNote,
   isHandLayer,
@@ -39,11 +39,15 @@ import {
   type DraftBar,
   type DraftNote,
   type NoteLayer,
-} from './draft'
+  barAt,
+  barsOf,
+  keyAt,
+  totalTicks,
+} from '@/entities/piece'
+import { staffPlace } from '@/shared/lib/notation'
 import { insertBar } from './bars'
 import { ratiosCarried, remarked, withNoteMark } from './note-marks'
 import type { GraceKind, InsertScope, TickSpan } from './state'
-import { barAt, barsOf, keyAt, totalTicks } from './timeline'
 
 interface Written {
   readonly draft: Draft

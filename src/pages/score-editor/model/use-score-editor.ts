@@ -1,6 +1,15 @@
 import { useStore } from 'zustand'
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
-import { entryTitles, sameMusic, useHistoryStoreApi, usePiecesStoreApi } from '@/entities/piece'
+import {
+  entryTitles,
+  sameMusic,
+  useHistoryStoreApi,
+  usePiecesStoreApi,
+  barAt,
+  barsOf,
+  readDraft,
+  musicToSave,
+} from '@/entities/piece'
 import {
   selectEditorMode,
   selectPlayback,
@@ -14,11 +23,7 @@ import {
 import { useMidiCommands, useMidiKeyDown, hiddenStaves } from '@/features/playback'
 import {
   saveMusic,
-  barAt,
-  barsOf,
   createEditorStore,
-  readDraft,
-  musicToSave,
   shownRows,
   type EditorAction,
   recordMoment,

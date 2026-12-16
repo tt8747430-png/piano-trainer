@@ -1,6 +1,11 @@
-import { defaultLyricsStaff, staffName, type StaffName } from '@/entities/piece'
+import {
+  defaultLyricsStaff,
+  staffName,
+  type StaffName,
+  type Draft,
+  type DraftStaff,
+} from '@/entities/piece'
 import type { Clef } from '@/shared/lib/music'
-import type { Draft, DraftStaff } from './draft'
 import { verseCount } from './lyrics'
 
 function withStaff(draft: Draft, place: number, change: (staff: DraftStaff) => DraftStaff): Draft {

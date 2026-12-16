@@ -1,11 +1,10 @@
 import { useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import { FOLDER_PICTURE_ICONS, useLibrary } from '@/entities/library'
-import { isPiece, pieceKey, type Entry, type Piece } from '@/entities/piece'
+import { isPiece, pieceKey, type Entry, type Piece, incipitScore } from '@/entities/piece'
 import { cn, useElementSize } from '@/shared/lib'
 import { keySymbol, printedSymbol } from '@/shared/lib/music'
 import { LazyScoreView, PAINT } from '@/shared/ui'
-import { incipitScore } from '../model/incipit'
 
 const SCALE_PER_PX = 1 / 200
 

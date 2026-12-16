@@ -6,7 +6,7 @@ import { useOriginalDraft } from '@/features/edit-score'
 import { DraftPublishScreen } from '@/widgets/document'
 import { PublishScreen, type PublishItem, type usePublish } from '@/features/share'
 import { TileMark } from '@/shared/ui'
-import { PieceMark } from '@/widgets/item-head'
+import { PieceMark } from '@/entities/library'
 import { useSongByline } from '../model/use-song-byline'
 
 export function SongPublish({

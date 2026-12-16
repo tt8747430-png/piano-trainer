@@ -9,10 +9,8 @@ import {
 } from '@/shared/lib/music'
 import { finestValue } from '@/shared/lib/notation'
 import { setBarTicks, setPickup, setPickupTicks } from './bars'
-import { tempoUpTo } from '@/entities/piece'
-import { withEveryStaff, type Draft } from './draft'
+import { tempoUpTo, withEveryStaff, type Draft, barsOf, sectionMeter } from '@/entities/piece'
 import { keptTempo, withTempo } from './settings'
-import { barsOf, sectionMeter } from './timeline'
 
 const sameKind = (a: Meter, b: Meter): boolean => isCompound(a) === isCompound(b)
 

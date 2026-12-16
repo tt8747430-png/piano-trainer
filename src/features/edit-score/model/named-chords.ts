@@ -1,12 +1,11 @@
 import { chordSymbol, TICKS_PER_BEAT, type Chord, type Midi, type Tick } from '@/shared/lib/music'
 import type { BarRange } from './bars'
 import { setChord } from './chords'
-import type { Draft, DraftNote } from './draft'
+import { type Draft, type DraftNote, barsOf } from '@/entities/piece'
 import { chosenBars } from './form-edits'
 import { chordOfKeys } from './keys-played'
 import { withBar } from './notes'
 import type { EditorState } from './state'
-import { barsOf } from './timeline'
 
 interface Named {
   readonly index: number

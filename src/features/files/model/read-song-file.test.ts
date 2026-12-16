@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readDraft } from '@/features/edit-score'
+import { readDraft } from '@/entities/piece'
 import { musicXmlToMscx, writeMscz, writeMxl } from '@/shared/lib/musicxml'
 import { noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
 import { readSongFile } from './read-song-file'

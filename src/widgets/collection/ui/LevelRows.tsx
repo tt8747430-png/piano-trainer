@@ -6,7 +6,7 @@ import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { useFold } from '@/features/preferences'
 import { FoldSection, OpensMark } from '@/shared/ui'
-import { journeyProgress } from '../model/progress'
+import { journeyProgress } from '@/features/progress'
 
 function LevelRing({ n, share }: { n: number; share: number }) {
   return (

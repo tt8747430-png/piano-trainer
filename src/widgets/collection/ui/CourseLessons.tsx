@@ -5,7 +5,7 @@ import { type Course } from '@/entities/course'
 import { selectLearned, selectRead, useProgress, isLearned } from '@/entities/progress'
 import { courseLessonStepId, type StepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
-import { lessonShare } from '../model/progress'
+import { lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
 import { LessonLine, LessonRow, LessonStop } from './LessonRow'
 

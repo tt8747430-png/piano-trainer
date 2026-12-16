@@ -10,14 +10,23 @@ import {
   type JourneyStep,
 } from '@/entities/lesson'
 import { STAGE_PAINT } from '@/entities/step'
-import { PublishWord, useAddLesson, useJourneyDraft } from '@/features/edit-score'
+import { PublishWord, useAddLesson, useJourneyDraft, DraftGate } from '@/features/edit-score'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { cn, slug } from '@/shared/lib'
-import { ActionMenu, PAINT, say, sayUndo, ScaleIcon } from '@/shared/ui'
+import {
+  ActionMenu,
+  PAINT,
+  say,
+  sayUndo,
+  ScaleIcon,
+  AddRow,
+  DocText,
+  RowGroups,
+  type RowOrder,
+} from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { AddRow, DocText, DraftGate, RowGroups, type RowOrder } from '@/widgets/document'
 import { rowKey, withOrder } from '../model/journey-order'
-import { useStepTitle } from '../model/use-step-title'
+import { useStepTitle } from '@/entities/course'
 
 function ChapterHead({
   chapter,
