@@ -62,12 +62,18 @@ export {
   PAGE_SIZE_GROUPS,
   pageMm,
   savedLayout,
+  savedNotation,
+  fullNotation,
   STAFF_MM,
   STAFF_SPACE,
   staffScale,
   SYSTEM_SPACE,
-  type PieceLayout,
+  type LayoutFormat,
+  type LayoutKind,
+  type NotationRules,
 } from './model/piece-layout'
+export { restaffedPlayers } from './model/players'
+export { formatOf, withLayoutFormat, type LayoutRef } from './model/song-layouts'
 export {
   isOwnSongId,
   ownSongId,
@@ -96,8 +102,10 @@ export {
   PIECES_VERSION,
   readSharedSong,
   SHARED_GRID,
+  SHARED_LAYOUTS,
   RECORDING_SYNC,
   syncOf,
+  type NewLayout,
   type PiecesState,
   type PiecesStore,
   type SharedSong,

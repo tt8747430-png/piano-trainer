@@ -2,6 +2,7 @@ import {
   fullLayout,
   notationStyleOf,
   pageMm,
+  type LayoutFormat,
   type PieceMusic,
   barsOf,
   readDraft,
@@ -24,7 +25,7 @@ export interface SongFileNames {
   readonly piano: string
 }
 
-function pageOf(layout: NonNullable<PieceMusic['layout']>) {
+function pageOf(layout: LayoutFormat) {
   const { margins, staffSize } = fullLayout(layout)
   const cm = (value: number) => value * 10
   return {
@@ -63,7 +64,7 @@ export function musicXmlOf(music: PieceMusic, names: SongFileNames): string {
     staffNames: names.staffNames,
     pianoName: names.piano,
     pianoHidden: draft.leadSheet,
-    style: notationStyleOf(music.layout),
+    style: notationStyleOf(music.notation, music.layouts?.score),
     headings: (draft.sections.length < 2 ? [] : draft.sections)
       .map((_, section) => ({
         measure: firstBar(section),
@@ -73,6 +74,6 @@ export function musicXmlOf(music: PieceMusic, names: SongFileNames): string {
     lineStarts,
     appData: writeSongFileData(songFileData(draft)),
     software: SOFTWARE,
-    ...(music.layout ? { page: pageOf(music.layout) } : {}),
+    ...(music.layouts?.score ? { page: pageOf(music.layouts.score) } : {}),
   })
 }

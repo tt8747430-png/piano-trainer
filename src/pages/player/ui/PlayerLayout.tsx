@@ -22,7 +22,8 @@ import {
   fullLayout,
   notationStyleOf,
   useStaffNames,
-  type PieceLayout,
+  type LayoutFormat,
+  type NotationRules,
   type ScoreHeader,
   type StaffName,
 } from '@/entities/piece'
@@ -125,6 +126,7 @@ export function PlayerLayout({
   about,
   credits,
   layout,
+  notation,
   onClose,
   view,
   player,
@@ -174,7 +176,8 @@ export function PlayerLayout({
   title: string
   about?: readonly string[] | undefined
   credits?: ScoreHeader | undefined
-  layout?: PieceLayout | undefined
+  layout?: LayoutFormat | undefined
+  notation?: NotationRules | undefined
   onClose: () => void
   view: PracticeView
   player: PracticePlayer
@@ -593,7 +596,7 @@ export function PlayerLayout({
               {annotating}
               {shown === 'sheet' ? (
                 <PageTextStyle value={fullLayout(layout).text}>
-                  <NotationStyleShown value={notationStyleOf(layout)}>
+                  <NotationStyleShown value={notationStyleOf(notation, layout)}>
                     <ChordPrintStyle value={fullLayout(layout).chordPrint}>
                       <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
                         <ChordsBetween value={fullLayout(layout).chordPlace === 'between'}>
@@ -688,7 +691,7 @@ export function PlayerLayout({
             />
             {printing ? (
               <PageTextStyle value={fullLayout(layout).text}>
-                <NotationStyleShown value={notationStyleOf(layout)}>
+                <NotationStyleShown value={notationStyleOf(notation, layout)}>
                   <ChordPrintStyle value={fullLayout(layout).chordPrint}>
                     <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
                       <ChordsBetween value={fullLayout(layout).chordPlace === 'between'}>

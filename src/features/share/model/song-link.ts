@@ -1,7 +1,8 @@
 import { readSharedSong, type SharedSong } from '@/entities/piece'
 import { type AppPath, isRecord } from '@/shared/lib'
 
-const FORMAT = 2
+const FORMAT = 3
+const ONE_LAYOUT_FORMAT = 2
 const HALF_GRID_FORMAT = 1
 
 export const SHARED_SONG_PATH: AppPath = '/songs/shared'
@@ -70,10 +71,15 @@ export async function readSongLink(data: string): Promise<SharedSong | null> {
     const text = await textUpTo(inflated, SONG_LIMIT)
     if (text === null) return null
     const file: unknown = JSON.parse(text)
-    if (!isRecord(file) || (file.v !== FORMAT && file.v !== HALF_GRID_FORMAT)) return null
+    if (
+      !isRecord(file) ||
+      (file.v !== FORMAT && file.v !== ONE_LAYOUT_FORMAT && file.v !== HALF_GRID_FORMAT)
+    )
+      return null
     const { t, m } = file
     return readSharedSong(typeof m === 'object' && m !== null ? { ...m, title: t } : null, {
       halfGrid: file.v === HALF_GRID_FORMAT,
+      oneLayout: file.v !== FORMAT,
     })
   } catch {
     return null

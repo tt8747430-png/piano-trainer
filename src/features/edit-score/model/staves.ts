@@ -1,5 +1,6 @@
 import {
   defaultLyricsStaff,
+  restaffedPlayers,
   staffName,
   type StaffName,
   type Draft,
@@ -7,6 +8,13 @@ import {
 } from '@/entities/piece'
 import type { Clef } from '@/shared/lib/music'
 import { verseCount } from './lyrics'
+
+function restaffed(draft: Draft, placeOf: (place: number) => number | null): Draft {
+  if (draft.players === undefined) return draft
+  const { players: _was, ...rest } = draft
+  const players = restaffedPlayers(draft.players, placeOf)
+  return players ? { ...rest, players } : rest
+}
 
 function withStaff(draft: Draft, place: number, change: (staff: DraftStaff) => DraftStaff): Draft {
   const staff = draft.staves[place]
@@ -33,7 +41,7 @@ export function addStaff(
   }
   const { lyricsOn } = draft
   return {
-    ...draft,
+    ...restaffed(draft, (each) => (each >= at ? each + 1 : each)),
     staves: [...draft.staves.slice(0, at), added, ...draft.staves.slice(at)],
     lyricsOn:
       verseCount(draft) === 0
@@ -49,7 +57,7 @@ export function removeStaff(draft: Draft, place: number): Draft {
   const staves = draft.staves.filter((_, i) => i !== place)
   const { lyricsOn } = draft
   return {
-    ...draft,
+    ...restaffed(draft, (each) => (each === place ? null : each > place ? each - 1 : each)),
     staves,
     lyricsOn:
       lyricsOn === place
@@ -86,7 +94,7 @@ export function moveStaff(draft: Draft, from: number, to: number): Draft {
   const others = draft.staves.filter((_, i) => i !== from)
   const { lyricsOn } = draft
   return {
-    ...draft,
+    ...restaffed(draft, (each) => placeAfterMove(each, from, at)),
     staves: [...others.slice(0, at), moved, ...others.slice(at)],
     lyricsOn: typeof lyricsOn === 'number' ? placeAfterMove(lyricsOn, from, at) : lyricsOn,
   }
@@ -100,7 +108,7 @@ export function orderStaves(draft: Draft, order: readonly number[]): Draft {
   if (order.every((at, i) => at === i)) return draft
   const { lyricsOn } = draft
   return {
-    ...draft,
+    ...restaffed(draft, (each) => order.indexOf(each)),
     staves: order.flatMap((at) => draft.staves[at] ?? []),
     lyricsOn: typeof lyricsOn === 'number' ? order.indexOf(lyricsOn) : lyricsOn,
   }

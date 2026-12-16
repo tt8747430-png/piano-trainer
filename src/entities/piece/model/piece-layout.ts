@@ -112,7 +112,52 @@ export const SYSTEM_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 10 }
 export const NOTE_SPACING: Range = { min: 0, max: 100, step: 5, standard: 50 }
 export const BARS_PER_LINE = { min: 1, max: 8 } as const
 
-export interface PieceLayout {
+const PITCHES = ['concert', 'written'] as const
+type Pitch = (typeof PITCHES)[number]
+
+export type LayoutKind = 'score' | 'part' | 'custom'
+
+export interface NotationRules {
+  readonly beams?: BeamGrouping
+  readonly beamRests?: BeamRests
+  readonly tupletNumber?: TupletNumber
+  readonly tupletBracket?: TupletBracket
+  readonly accidentals?: AccidentalRule
+  readonly courtesy?: CourtesyRule
+  readonly quarterTones?: QuarterToneSigns
+  readonly unisons?: Unisons
+}
+
+const UNISONS = ['shared', 'apart'] as const
+type Unisons = (typeof UNISONS)[number]
+
+type FullNotation = Required<NotationRules>
+
+const STANDARD_NOTATION: FullNotation = {
+  beams: NOTATION_STYLE.beams,
+  beamRests: NOTATION_STYLE.beamRests,
+  tupletNumber: NOTATION_STYLE.tupletNumber,
+  tupletBracket: NOTATION_STYLE.tupletBracket,
+  accidentals: NOTATION_STYLE.accidentals,
+  courtesy: NOTATION_STYLE.courtesy,
+  quarterTones: NOTATION_STYLE.quarterTones,
+  unisons: 'shared',
+}
+
+export const NOTATION_RULES = [
+  'beams',
+  'beamRests',
+  'tupletNumber',
+  'tupletBracket',
+  'accidentals',
+  'courtesy',
+  'quarterTones',
+  'unisons',
+] as const satisfies readonly (keyof NotationRules)[]
+
+export type CondenseGroups = readonly (readonly string[])[]
+
+export interface LayoutFormat {
   readonly pageSize?: PageSize
   readonly orientation?: Orientation
   readonly margins?: PageMargins
@@ -123,13 +168,6 @@ export interface PieceLayout {
   readonly barsPerLine?: number
   readonly measureNumbers?: MeasureNumbers
   readonly lastLine?: LastLine
-  readonly beams?: BeamGrouping
-  readonly beamRests?: BeamRests
-  readonly tupletNumber?: TupletNumber
-  readonly tupletBracket?: TupletBracket
-  readonly accidentals?: AccidentalRule
-  readonly courtesy?: CourtesyRule
-  readonly quarterTones?: QuarterToneSigns
   readonly lyricsPlace?: LyricsPlace
   readonly pageNumbers?: PageNumbers
   readonly chordPrint?: ChordPrint
@@ -141,9 +179,15 @@ export interface PieceLayout {
   readonly text?: TextStyle
   readonly staffNames?: StaffNaming
   readonly labelShifts?: LabelShifts
+  readonly pitch?: Pitch
+  readonly multiRests?: boolean
+  readonly condense?: boolean
+  readonly condenseGroups?: CondenseGroups
 }
 
-export interface FullLayout extends Required<Omit<PieceLayout, 'barsPerLine' | 'labelShifts'>> {
+export interface FullLayout extends Required<
+  Omit<LayoutFormat, 'barsPerLine' | 'labelShifts' | 'condense' | 'condenseGroups'>
+> {
   readonly barsPerLine: number | null
 }
 
@@ -160,13 +204,6 @@ const STANDARD_LAYOUT: FullLayout = {
   barsPerLine: null,
   measureNumbers: 'system',
   lastLine: 'pastHalf',
-  beams: NOTATION_STYLE.beams,
-  beamRests: NOTATION_STYLE.beamRests,
-  tupletNumber: NOTATION_STYLE.tupletNumber,
-  tupletBracket: NOTATION_STYLE.tupletBracket,
-  accidentals: NOTATION_STYLE.accidentals,
-  courtesy: NOTATION_STYLE.courtesy,
-  quarterTones: NOTATION_STYLE.quarterTones,
   lyricsPlace: NOTATION_STYLE.lyricsPlace,
   pageNumbers: 'fromSecond',
   chordPrint: CHORD_PRINT,
@@ -177,7 +214,20 @@ const STANDARD_LAYOUT: FullLayout = {
   font: 'Bravura',
   text: TEXT_STYLE,
   staffNames: STAFF_NAMING,
+  pitch: 'concert',
+  multiRests: false,
 }
+
+const PART_STAFF_MM = 7.4
+
+const PART_DEFAULTS: Pick<FullLayout, 'pitch' | 'multiRests' | 'staffSize'> = {
+  pitch: 'written',
+  multiRests: true,
+  staffSize: PART_STAFF_MM,
+}
+
+const standardOf = (kind: LayoutKind): FullLayout =>
+  kind === 'part' ? { ...STANDARD_LAYOUT, ...PART_DEFAULTS } : STANDARD_LAYOUT
 
 function partStyleOf(saved: unknown, part: TextPart, font: TextFont | undefined): PartStyle {
   const standard = TEXT_STYLE[part]
@@ -215,11 +265,53 @@ const isBarsPerLine = (value: unknown): value is number =>
   value >= BARS_PER_LINE.min &&
   value <= BARS_PER_LINE.max
 
-export function savedLayout(saved: unknown): PieceLayout | undefined {
+export function savedNotation(saved: unknown): NotationRules | undefined {
   if (!isRecord(saved)) return undefined
-  const kept: { -readonly [K in keyof PieceLayout]: PieceLayout[K] } = {}
-  const keep = <K extends keyof FullLayout>(key: K, value: PieceLayout[K] | undefined) => {
-    const standard = STANDARD_LAYOUT[key]
+  const kept: { -readonly [K in keyof NotationRules]: NotationRules[K] } = {}
+  const keep = <K extends keyof FullNotation>(key: K, value: NotationRules[K] | undefined) => {
+    if (value !== undefined && value !== STANDARD_NOTATION[key]) kept[key] = value
+  }
+  keep('beams', oneOf(BEAM_GROUPINGS, saved.beams))
+  keep('beamRests', oneOf(BEAM_RESTS, saved.beamRests))
+  keep('tupletNumber', oneOf(TUPLET_NUMBERS, saved.tupletNumber))
+  keep('tupletBracket', oneOf(TUPLET_BRACKETS, saved.tupletBracket))
+  keep('accidentals', oneOf(ACCIDENTAL_RULES, saved.accidentals))
+  keep('courtesy', oneOf(COURTESY_RULES, saved.courtesy))
+  keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
+  keep('unisons', oneOf(UNISONS, saved.unisons))
+  return Object.keys(kept).length > 0 ? kept : undefined
+}
+
+export const fullNotation = (rules: NotationRules | undefined): FullNotation => ({
+  ...STANDARD_NOTATION,
+  ...rules,
+})
+
+const PLAYER_ID = /^[a-z0-9-]{1,24}$/
+export const isPlayerId = (value: unknown): value is string =>
+  typeof value === 'string' && PLAYER_ID.test(value)
+
+const GROUPS_MAX = 16
+
+function savedGroups(saved: unknown): CondenseGroups | undefined {
+  if (!Array.isArray(saved)) return undefined
+  const seen = new Set<string>()
+  const groups = saved.slice(0, GROUPS_MAX).flatMap((group) => {
+    if (!Array.isArray(group)) return []
+    const ids = group.filter(
+      (id): id is string => isPlayerId(id) && !seen.has(id) && Boolean(seen.add(id)),
+    )
+    return ids.length >= 2 ? [ids] : []
+  })
+  return groups
+}
+
+export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutFormat | undefined {
+  if (!isRecord(saved)) return undefined
+  const standards = standardOf(kind)
+  const kept: { -readonly [K in keyof LayoutFormat]: LayoutFormat[K] } = {}
+  const keep = <K extends keyof FullLayout>(key: K, value: LayoutFormat[K] | undefined) => {
+    const standard = standards[key]
     if (value !== undefined && JSON.stringify(value) !== JSON.stringify(standard)) kept[key] = value
   }
   keep('pageSize', oneOf(PAGE_SIZES, saved.pageSize))
@@ -237,13 +329,6 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
   if (isBarsPerLine(saved.barsPerLine)) kept.barsPerLine = saved.barsPerLine
   keep('measureNumbers', oneOf(MEASURE_NUMBERS, saved.measureNumbers))
   keep('lastLine', oneOf(LAST_LINES, saved.lastLine))
-  keep('beams', oneOf(BEAM_GROUPINGS, saved.beams))
-  keep('beamRests', oneOf(BEAM_RESTS, saved.beamRests))
-  keep('tupletNumber', oneOf(TUPLET_NUMBERS, saved.tupletNumber))
-  keep('tupletBracket', oneOf(TUPLET_BRACKETS, saved.tupletBracket))
-  keep('accidentals', oneOf(ACCIDENTAL_RULES, saved.accidentals))
-  keep('courtesy', oneOf(COURTESY_RULES, saved.courtesy))
-  keep('quarterTones', oneOf(QUARTER_TONE_SIGNS, saved.quarterTones))
   keep('lyricsPlace', oneOf(LYRICS_PLACES, saved.lyricsPlace))
   keep('pageNumbers', oneOf(PAGE_NUMBERS, saved.pageNumbers))
   keep('chordPlace', oneOf(CHORD_PLACES, saved.chordPlace))
@@ -296,51 +381,48 @@ export function savedLayout(saved: unknown): PieceLayout | undefined {
     }
     if (Object.keys(shifts).length > 0) kept.labelShifts = shifts
   }
+  keep('pitch', oneOf(PITCHES, saved.pitch))
+  if (typeof saved.multiRests === 'boolean') keep('multiRests', saved.multiRests)
+  if (typeof saved.condense === 'boolean') kept.condense = saved.condense
+  const groups = savedGroups(saved.condenseGroups)
+  if (groups) kept.condenseGroups = groups
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
-export const fullLayout = (layout: PieceLayout | undefined): FullLayout => ({
-  ...STANDARD_LAYOUT,
-  ...layout,
-  barsPerLine: layout?.barsPerLine ?? null,
-})
+export const fullLayout = (
+  layout: LayoutFormat | undefined,
+  kind: LayoutKind = 'score',
+): FullLayout => {
+  const {
+    condense: _condense,
+    condenseGroups: _groups,
+    labelShifts: _shifts,
+    ...format
+  } = layout ?? {}
+  return { ...standardOf(kind), ...format, barsPerLine: layout?.barsPerLine ?? null }
+}
 
-export function pageMm(layout: PieceLayout | undefined): { width: number; height: number } {
+export function pageMm(layout: LayoutFormat | undefined): { width: number; height: number } {
   const { pageSize, orientation } = fullLayout(layout)
   const { width, height } = PAGE_MM[pageSize]
   return orientation === 'landscape' ? { width: height, height: width } : { width, height }
 }
 
-export const staffScale = (layout: PieceLayout | undefined): number =>
-  (layout?.staffSize ?? STAFF_MM.standard) / STAFF_MM.standard
+export const staffScale = (layout: LayoutFormat | undefined, kind: LayoutKind = 'score'): number =>
+  fullLayout(layout, kind).staffSize / STAFF_MM.standard
 
-export const notationStyleOf = (layout: PieceLayout | undefined): NotationStyle => {
-  const {
-    beams,
-    beamRests,
-    tupletNumber,
-    tupletBracket,
-    accidentals,
-    courtesy,
-    quarterTones,
-    lyricsPlace,
-  } = fullLayout(layout)
-  return {
-    beams,
-    beamRests,
-    tupletNumber,
-    tupletBracket,
-    accidentals,
-    courtesy,
-    quarterTones,
-    lyricsPlace,
-  }
+export const notationStyleOf = (
+  notation: NotationRules | undefined,
+  layout: LayoutFormat | undefined,
+): NotationStyle => {
+  const { unisons: _unisons, ...rules } = fullNotation(notation)
+  return { ...rules, lyricsPlace: fullLayout(layout).lyricsPlace }
 }
 
-const chordsBetween = (layout: PieceLayout | undefined, chordsShown: boolean): boolean =>
+const chordsBetween = (layout: LayoutFormat | undefined, chordsShown: boolean): boolean =>
   chordsShown && fullLayout(layout).chordPlace === 'between'
 
-export const staffGapOf = (layout: PieceLayout | undefined, chordsShown: boolean): number =>
+export const staffGapOf = (layout: LayoutFormat | undefined, chordsShown: boolean): number =>
   fullLayout(layout).staffSpace + (chordsBetween(layout, chordsShown) ? CHORDS_BETWEEN_ROOM : 0)
 
 const within = (range: { readonly min: number; readonly max: number }) =>
@@ -349,7 +431,18 @@ const within = (range: { readonly min: number; readonly max: number }) =>
 const partStyle = (part: TextPart) =>
   v.strictObject({ font: v.picklist(TEXT_FONTS), size: within(TEXT_POINTS[part]) })
 
-export const pieceLayoutSchema: v.GenericSchema<unknown, PieceLayout> = v.strictObject({
+export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.strictObject({
+  beams: v.optional(v.picklist(BEAM_GROUPINGS)),
+  beamRests: v.optional(v.picklist(BEAM_RESTS)),
+  tupletNumber: v.optional(v.picklist(TUPLET_NUMBERS)),
+  tupletBracket: v.optional(v.picklist(TUPLET_BRACKETS)),
+  accidentals: v.optional(v.picklist(ACCIDENTAL_RULES)),
+  courtesy: v.optional(v.picklist(COURTESY_RULES)),
+  quarterTones: v.optional(v.picklist(QUARTER_TONE_SIGNS)),
+  unisons: v.optional(v.picklist(UNISONS)),
+})
+
+export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.strictObject({
   pageSize: v.optional(v.picklist(PAGE_SIZES)),
   orientation: v.optional(v.picklist(ORIENTATIONS)),
   margins: v.optional(
@@ -367,13 +460,6 @@ export const pieceLayoutSchema: v.GenericSchema<unknown, PieceLayout> = v.strict
   barsPerLine: v.optional(v.pipe(v.number(), v.guard(isBarsPerLine))),
   measureNumbers: v.optional(v.picklist(MEASURE_NUMBERS)),
   lastLine: v.optional(v.picklist(LAST_LINES)),
-  beams: v.optional(v.picklist(BEAM_GROUPINGS)),
-  beamRests: v.optional(v.picklist(BEAM_RESTS)),
-  tupletNumber: v.optional(v.picklist(TUPLET_NUMBERS)),
-  tupletBracket: v.optional(v.picklist(TUPLET_BRACKETS)),
-  accidentals: v.optional(v.picklist(ACCIDENTAL_RULES)),
-  courtesy: v.optional(v.picklist(COURTESY_RULES)),
-  quarterTones: v.optional(v.picklist(QUARTER_TONE_SIGNS)),
   lyricsPlace: v.optional(v.picklist(LYRICS_PLACES)),
   pageNumbers: v.optional(v.picklist(PAGE_NUMBERS)),
   chordPrint: v.optional(
@@ -412,4 +498,8 @@ export const pieceLayoutSchema: v.GenericSchema<unknown, PieceLayout> = v.strict
       }),
     ),
   ),
+  pitch: v.optional(v.picklist(PITCHES)),
+  multiRests: v.optional(v.boolean()),
+  condense: v.optional(v.boolean()),
+  condenseGroups: v.optional(list(list(v.pipe(v.string(), v.guard(isPlayerId))))),
 })

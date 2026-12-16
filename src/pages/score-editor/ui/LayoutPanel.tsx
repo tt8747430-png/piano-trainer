@@ -25,7 +25,9 @@ import {
   SYSTEM_SPACE,
   usePieces,
   usePiecesStoreApi,
-  type PieceLayout,
+  fullNotation,
+  type LayoutFormat,
+  type NotationRules,
 } from '@/entities/piece'
 import { setNewLayout } from '@/features/edit-score'
 import { useLocale, useListFormat } from '@/shared/i18n'
@@ -319,28 +321,38 @@ export function LayoutPanel() {
   const number = useNumber()
   const { actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
-  const layout = fullLayout(draft.layout)
+  const format = draft.layouts.score
+  const layout = { ...fullLayout(format), ...fullNotation(draft.notation) }
   const pieces = usePiecesStoreApi()
   const newLayout = usePieces((state) => state.newLayout)
-  const isNewLayout = JSON.stringify(draft.layout ?? {}) === JSON.stringify(newLayout ?? {})
+  const { labelShifts: _shifts, ...shared } = format ?? {}
+  const isNewLayout =
+    JSON.stringify(shared) === JSON.stringify(newLayout?.format ?? {}) &&
+    JSON.stringify(draft.notation) === JSON.stringify(newLayout?.notation ?? {})
   const keepForNew = () => {
     const was = newLayout
-    setNewLayout(pieces, draft.layout)
+    setNewLayout(pieces, { ...(format ? { format } : {}), notation: draft.notation })
     sayUndo(t('layout.usedForNew'), () => setNewLayout(pieces, was))
   }
   const [open, setOpen] = useState<ReadonlySet<Group>>(new Set(['pages']))
-  const set = (change: PieceLayout & { readonly barsPerLine?: number | undefined }) => {
-    const next: { -readonly [K in keyof PieceLayout]: PieceLayout[K] } = {
-      ...draft.layout,
+  const set = (change: LayoutFormat & { readonly barsPerLine?: number | undefined }) => {
+    const next: { -readonly [K in keyof LayoutFormat]: LayoutFormat[K] } = {
+      ...format,
       ...change,
     }
     if (next.barsPerLine === undefined) delete next.barsPerLine
     actions.dispatch({ type: 'layout', layout: next })
   }
+  const setRule = (change: NotationRules) =>
+    actions.dispatch({ type: 'notation', notation: { ...draft.notation, ...change } })
   const reset = () => {
-    const was = draft.layout ?? {}
-    actions.dispatch({ type: 'layout', layout: newLayout ?? {} })
-    sayUndo(t('layout.resetDone'), () => actions.dispatch({ type: 'layout', layout: was }))
+    const was = { format: format ?? {}, notation: draft.notation }
+    actions.dispatch({ type: 'layout', layout: newLayout?.format ?? {} })
+    actions.dispatch({ type: 'notation', notation: newLayout?.notation ?? {}, joins: true })
+    sayUndo(t('layout.resetDone'), () => {
+      actions.dispatch({ type: 'layout', layout: was.format })
+      actions.dispatch({ type: 'notation', notation: was.notation, joins: true })
+    })
   }
   const toggle = (group: Group) => setOpen((was) => flipped(was, group))
   const fold = (group: Group, value: string, children: ReactNode) => (
@@ -540,7 +552,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.beamChoices.${each}`),
               }))}
-              onChange={(beams) => set({ beams })}
+              onChange={(beams) => setRule({ beams })}
             />
             <span>{t('layout.beamRests')}</span>
             <CheckedRows
@@ -550,7 +562,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.beamRestChoices.${each}`),
               }))}
-              onChange={(beamRests) => set({ beamRests })}
+              onChange={(beamRests) => setRule({ beamRests })}
             />
           </>,
         )}
@@ -566,7 +578,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.tupletNumberChoices.${each}`),
               }))}
-              onChange={(tupletNumber) => set({ tupletNumber })}
+              onChange={(tupletNumber) => setRule({ tupletNumber })}
             />
             <span>{t('layout.tupletBracket')}</span>
             <CheckedRows
@@ -576,7 +588,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.tupletBracketChoices.${each}`),
               }))}
-              onChange={(tupletBracket) => set({ tupletBracket })}
+              onChange={(tupletBracket) => setRule({ tupletBracket })}
             />
           </>,
         )}
@@ -592,7 +604,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.accidentalRuleChoices.${each}`),
               }))}
-              onChange={(accidentals) => set({ accidentals })}
+              onChange={(accidentals) => setRule({ accidentals })}
             />
             <span>{t('layout.courtesy')}</span>
             <CheckedRows
@@ -602,7 +614,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.courtesyChoices.${each}`),
               }))}
-              onChange={(courtesy) => set({ courtesy })}
+              onChange={(courtesy) => setRule({ courtesy })}
             />
             <span>{t('layout.quarterTones')}</span>
             <CheckedRows
@@ -612,7 +624,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.quarterToneChoices.${each}`),
               }))}
-              onChange={(quarterTones) => set({ quarterTones })}
+              onChange={(quarterTones) => setRule({ quarterTones })}
             />
           </>,
         )}

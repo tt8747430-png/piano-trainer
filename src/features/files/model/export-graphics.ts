@@ -201,10 +201,10 @@ export async function exportGraphics(
       ? { piano: { text: names.piano, short: names.pianoShort } }
       : {}),
   }
-  const labels = pageLabels(named, fullLayout(music.layout).staffNames)
+  const labels = pageLabels(named, fullLayout(music.layouts?.score).staffNames)
   const pagesOf = (staves: readonly StaffId[]) =>
     pageGraphics(score, {
-      page: pageSetup(music.layout),
+      page: pageSetup(music.layouts?.score, music.notation),
       staves,
       title: names.title,
       credits: names.credits,

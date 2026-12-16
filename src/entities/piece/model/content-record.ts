@@ -39,7 +39,10 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
     words: _words,
     pedal: _pedal,
     header: _header,
-    layout: _layout,
+    notation: _notation,
+    players: _players,
+    groups: _groups,
+    layouts: _layouts,
     ...own
   } = piece
   const { title: _title, ...written } = music

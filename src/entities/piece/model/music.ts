@@ -33,7 +33,10 @@ export interface PieceMusic extends Pick<
   | 'words'
   | 'pedal'
   | 'header'
-  | 'layout'
+  | 'notation'
+  | 'players'
+  | 'groups'
+  | 'layouts'
 > {
   readonly title?: string
 }
@@ -62,7 +65,10 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     ...(piece.words?.length ? { words: piece.words } : {}),
     ...(piece.pedal ? { pedal: piece.pedal } : {}),
     ...(header ? { header } : {}),
-    ...(piece.layout ? { layout: piece.layout } : {}),
+    ...(piece.notation ? { notation: piece.notation } : {}),
+    ...(piece.players ? { players: piece.players } : {}),
+    ...(piece.groups ? { groups: piece.groups } : {}),
+    ...(piece.layouts ? { layouts: piece.layouts } : {}),
   }
 }
 
@@ -91,7 +97,10 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
       words: music.words,
       pedal: music.pedal,
       header: music.header,
-      layout: music.layout,
+      notation: music.notation,
+      players: music.players,
+      groups: music.groups,
+      layouts: music.layouts,
     },
     title,
   )
@@ -124,7 +133,10 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.title === b.title &&
   HEADER_FIELDS.every((field) => a.header?.[field] === b.header?.[field]) &&
   a.header?.endText === b.header?.endText &&
-  JSON.stringify(a.layout ?? {}) === JSON.stringify(b.layout ?? {}) &&
+  JSON.stringify(a.notation ?? {}) === JSON.stringify(b.notation ?? {}) &&
+  JSON.stringify(a.players ?? []) === JSON.stringify(b.players ?? []) &&
+  JSON.stringify(a.groups ?? []) === JSON.stringify(b.groups ?? []) &&
+  JSON.stringify(a.layouts ?? {}) === JSON.stringify(b.layouts ?? {}) &&
   a.key === b.key &&
   a.meter === b.meter &&
   (a.timeSymbol ?? false) === (b.timeSymbol ?? false) &&

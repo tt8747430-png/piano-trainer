@@ -83,7 +83,7 @@ export function linesOf(
   draft: Draft,
   fit?: { readonly room: number; readonly widths: readonly number[]; readonly most?: number },
 ): SheetLineBars[] {
-  const own = draft.layout?.barsPerLine
+  const own = draft.layouts.score?.barsPerLine
   const most = fit?.most === undefined ? own : Math.min(fit.most, own ?? fit.most)
   const cut = chartLines(draft).flatMap((line) => {
     if (!fit && most === undefined) return [line]
@@ -234,7 +234,7 @@ export function lineMusic(
   const inForce = first
     ? clefsInForce(barsOf(draft).map((placed) => placed.bar))[first.index]
     : undefined
-  const shifts = draft.layout?.labelShifts ?? {}
+  const shifts = draft.layouts.score?.labelShifts ?? {}
   const bars = line.bars.map(({ start, bar, section, index: at }, index) => {
     const startTick = start - from
     const { key: written, meter } = draft.sections[section]?.heading ?? {}

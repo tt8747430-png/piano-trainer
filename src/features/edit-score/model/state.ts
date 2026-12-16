@@ -24,7 +24,9 @@ import type { OssiaEdit } from './ossia'
 import type { NoteFlag } from './stems'
 import {
   type HeaderField,
-  type PieceLayout,
+  type LayoutFormat,
+  type LayoutRef,
+  type NotationRules,
   type StaffName,
   type TempoLook,
   type Draft,
@@ -459,7 +461,13 @@ export type EditorAction =
       readonly header: Readonly<Partial<Record<HeaderField, string>>>
       readonly endText?: string
     }
-  | { readonly type: 'layout'; readonly layout: PieceLayout; readonly joins?: boolean }
+  | {
+      readonly type: 'layout'
+      readonly layout: LayoutFormat
+      readonly of?: LayoutRef
+      readonly joins?: boolean
+    }
+  | { readonly type: 'notation'; readonly notation: NotationRules; readonly joins?: boolean }
   | {
       readonly type: 'lengthen'
       readonly steps: number

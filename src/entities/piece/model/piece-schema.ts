@@ -16,12 +16,16 @@ import {
   type Parsed,
 } from '@/shared/lib/schema'
 import type { Recording } from '@/shared/lib/schedule'
-import { pieceLayoutSchema } from './piece-layout'
+import { isStaffId } from '@/shared/lib/notation'
+import { layoutFormatSchema, notationRulesSchema } from './piece-layout'
 import { scoreHeaderSchema } from './score-header'
+import { musicSplit } from './layouts-split'
 import {
   CREDIT_ROLES,
   KEY_TEXTS,
   SONG_COLLECTION_IDS,
+  INSTRUMENTS,
+  PLAYER_KINDS,
   type ChartPiece,
   type DegreePiece,
   type Piece,
@@ -131,7 +135,46 @@ function pieceSchemas(published: boolean) {
     ),
     pedal: v.optional(v.string()),
     header: v.optional(scoreHeaderSchema),
-    layout: v.optional(pieceLayoutSchema),
+    notation: v.optional(notationRulesSchema),
+    players: v.optional(
+      list(
+        v.strictObject({
+          id: v.string(),
+          name: v.optional(v.union([v.string(), text])),
+          short: v.optional(v.string()),
+          kind: v.picklist(PLAYER_KINDS),
+          instrument: v.picklist(INSTRUMENTS),
+          staves: list(v.pipe(v.string(), v.guard(isStaffId))),
+          chords: v.optional(v.literal(true)),
+        }),
+      ),
+    ),
+    groups: v.optional(
+      list(
+        v.strictObject({
+          id: v.string(),
+          name: v.optional(v.union([v.string(), text])),
+          players: list(v.string()),
+          choir: v.optional(v.literal(true)),
+        }),
+      ),
+    ),
+    layouts: v.optional(
+      v.strictObject({
+        score: v.optional(layoutFormatSchema),
+        parts: v.optional(v.record(v.string(), layoutFormatSchema)),
+        custom: v.optional(
+          list(
+            v.strictObject({
+              id: v.string(),
+              name: v.string(),
+              players: list(v.string()),
+              format: v.optional(layoutFormatSchema),
+            }),
+          ),
+        ),
+      }),
+    ),
   }
   const chartRecord: v.GenericSchema<unknown, Unrecorded<ChartPiece>> = v.strictObject({
     ...chart,
@@ -162,7 +205,9 @@ const refused = (field: string, problem: string): Parsed<never> => ({ ok: false,
 
 export function parsePieceRecord(body: unknown): Parsed<PieceRecord> {
   const degree = typeof body === 'object' && body !== null && 'progression' in body
-  return degree ? parseWith(published.degreeRecord, body) : parseWith(published.chartRecord, body)
+  return degree
+    ? parseWith(published.degreeRecord, body)
+    : parseWith(published.chartRecord, musicSplit(body))
 }
 
 function withOwnRecording(entry: Piece, record: PieceRecord): Piece {
@@ -184,7 +229,7 @@ export function parsePieceUpdate(entry: Piece, body: unknown): Parsed<Piece> {
 }
 
 export const parseMadeSong = (id: string, body: unknown): Parsed<MadeSong> =>
-  parseRow(published.madeSong, id, body)
+  parseRow(published.madeSong, id, musicSplit(body))
 
 export const parseMadeSongDraft = (id: string, body: unknown): Parsed<MadeSong> =>
-  parseRow(drafted.madeSong, id, body)
+  parseRow(drafted.madeSong, id, musicSplit(body))

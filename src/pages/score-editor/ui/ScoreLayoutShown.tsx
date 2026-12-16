@@ -1,5 +1,11 @@
 import type { ReactNode } from 'react'
-import { fullLayout, notationStyleOf, type PieceLayout } from '@/entities/piece'
+import {
+  fullLayout,
+  notationStyleOf,
+  type LayoutFormat,
+  type LayoutKind,
+  type NotationRules,
+} from '@/entities/piece'
 import { PageTextStyle } from '@/shared/ui'
 import {
   ChordPrintStyle,
@@ -14,16 +20,20 @@ import {
 
 export function ScoreLayoutShown({
   layout,
+  notation,
+  kind = 'score',
   children,
 }: {
-  layout: PieceLayout | undefined
+  layout: LayoutFormat | undefined
+  notation: NotationRules
+  kind?: LayoutKind
   children: ReactNode
 }) {
-  const full = fullLayout(layout)
+  const full = fullLayout(layout, kind)
   return (
     <PageTextStyle value={full.text}>
       <MusicFontShown value={full.font}>
-        <NotationStyleShown value={notationStyleOf(layout)}>
+        <NotationStyleShown value={notationStyleOf(notation, layout)}>
           <ChordPrintStyle value={full.chordPrint}>
             <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
               <ChordsBetween value={full.chordPlace === 'between'}>

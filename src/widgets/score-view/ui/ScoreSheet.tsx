@@ -148,16 +148,16 @@ export function ScoreSheet({
   }, [written, hiding])
   const printed = usePrintedNames(useStaffNames(draft.staves))
   const labels = useStaffLabels(drawn, printed, true)
-  const naming = fullLayout(draft.layout).staffNames
+  const naming = fullLayout(draft.layouts.score).staffNames
   const firstLabels = useMemo(() => lineLabels(labels, naming.first), [labels, naming.first])
   const laterLabels = useMemo(() => lineLabels(labels, naming.later), [labels, naming.later])
   const layerName = useLayerName(draft.staves)
   const headings = useHeadings(draft)
-  const gap = staffGapOf(draft.layout, chordNames)
+  const gap = staffGapOf(draft.layouts.score, chordNames)
   const paper = deskWidth - PHONE_PAGE_INSET
   const fitted = phonePage
-    ? Math.min(1, Math.max(LEAST_SCALE, paper / FULL_WIDTH)) * staffScale(draft.layout)
-    : PRINT_SCALE * staffScale(draft.layout)
+    ? Math.min(1, Math.max(LEAST_SCALE, paper / FULL_WIDTH)) * staffScale(draft.layouts.score)
+    : PRINT_SCALE * staffScale(draft.layouts.score)
   const sized =
     phonePage && touchRoom
       ? fitted * Math.min(MOST_TOUCH_ZOOM, Math.max(1, TOUCH_SPACE / (fitted * SPACE_PX)))

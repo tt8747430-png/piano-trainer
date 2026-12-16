@@ -57,7 +57,16 @@ describe('parsePieceRecord', () => {
       { ...song, staves: [{ clef: 'alto-8va', notes: '' }] },
     ],
     ['a book that does not exist', 'source.book', { ...song, source: { book: 'hymnal' } }],
-    ['a page size that does not exist', 'layout.pageSize', { ...song, layout: { pageSize: 'a9' } }],
+    [
+      'a page size that does not exist',
+      'layouts.score.pageSize',
+      { ...song, layout: { pageSize: 'a9' } },
+    ],
+    [
+      'a layout format that does not exist',
+      'layouts.score.pageSize',
+      { ...song, layouts: { score: { pageSize: 'a9' } } },
+    ],
     ['a field no piece has', 'colour', { ...song, colour: 'red' }],
   ])('refuses %s, naming the field', (_, field, row) => {
     expect(parsePieceRecord(row)).toMatchObject({ ok: false, field })

@@ -20,7 +20,7 @@ const DRAG_FROM = 8
 
 function useHeadGrab(): (key: string) => (event: PointerEvent<HTMLElement>) => void {
   const { actions } = useScoreEditorContext()
-  const layout = useEditorState((state) => state.draft.layout)
+  const layout = useEditorState((state) => state.draft.layouts.score)
   return (key) => (event) => {
     if (event.button !== 0) return
     event.stopPropagation()

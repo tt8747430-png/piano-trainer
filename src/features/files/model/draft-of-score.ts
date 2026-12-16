@@ -295,6 +295,8 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const opening = Math.round(kept * TICKS_PER_BEAT) / TICKS_PER_BEAT
   const tempoTo = tempoUpTo(opening, score.tempoTo)
   const draft: Draft = {
+    notation: {},
+    layouts: {},
     key: score.key,
     meter: score.meter,
     ...(score.timeSymbol ? { timeSymbol: true } : {}),

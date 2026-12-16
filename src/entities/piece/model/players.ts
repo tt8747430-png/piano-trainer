@@ -1,0 +1,228 @@
+import { isRecord, isOneOf } from '@/shared/lib'
+import {
+  isSingleStaff,
+  isStaffId,
+  PIANO_STAVES,
+  singleStaff,
+  staffPlace,
+  type StaffId,
+} from '@/shared/lib/notation'
+import { isPlayerId } from './piece-layout'
+import {
+  INSTRUMENTS,
+  PLAYER_KINDS,
+  STAFF_NAME_MAX,
+  staffName,
+  type Instrument,
+  type PieceStaff,
+  type Player,
+  type PlayerGroup,
+  type PlayerId,
+  type StaffName,
+} from './types'
+
+export const CHOIR_VOICES = ['soprano', 'alto', 'tenor', 'bass'] as const
+export type ChoirVoice = (typeof CHOIR_VOICES)[number]
+
+const CHOIR_NAMES: Readonly<Record<ChoirVoice, readonly string[]>> = {
+  soprano: ['soprano', 'сопрано', 's', 's.', 'sop.', 'с', 'с.'],
+  alto: ['alto', 'альт', 'альты', 'a', 'a.', 'а', 'а.'],
+  tenor: ['tenor', 'тенор', 'теноры', 't', 't.', 'т', 'т.', 'ten.'],
+  bass: ['bass', 'бас', 'басы', 'b', 'b.', 'б', 'б.', 'baritone', 'баритон'],
+}
+
+const SUNG = ['voice', 'голос', 'vocals', 'вокал', 'choir', 'хор', 'melody', 'мелодия']
+const KEYBOARD: Readonly<Partial<Record<Instrument, readonly string[]>>> = {
+  piano: ['piano', 'фортепиано', 'pno.', 'фп.', 'pf.', 'keyboard'],
+  organ: ['organ', 'орган'],
+}
+
+const isPlayerKind = isOneOf(PLAYER_KINDS)
+const isInstrument = isOneOf(INSTRUMENTS)
+
+const nameWords = (name: StaffName | undefined): readonly string[] =>
+  (name === undefined ? [] : typeof name === 'string' ? [name] : [name.en, name.ru])
+    .map((each) => each.trim().toLowerCase())
+    .filter((each) => each !== '')
+
+const firstWord = (text: string) => text.split(/[\s\d]+/)[0] ?? ''
+
+export function choirVoiceOf(name: StaffName | undefined): ChoirVoice | undefined {
+  for (const text of nameWords(name))
+    for (const voice of CHOIR_VOICES)
+      if (CHOIR_NAMES[voice].includes(text) || CHOIR_NAMES[voice].includes(firstWord(text)))
+        return voice
+  return undefined
+}
+
+function instrumentOf(name: StaffName | undefined): Instrument {
+  const words = nameWords(name)
+  for (const instrument of ['piano', 'organ'] as const)
+    if (words.some((text) => KEYBOARD[instrument]?.includes(firstWord(text)))) return instrument
+  if (choirVoiceOf(name) || words.some((text) => SUNG.includes(firstWord(text)))) return 'voice'
+  return 'other'
+}
+
+const sameName = (a: StaffName | undefined, b: StaffName | undefined): boolean =>
+  JSON.stringify(nameWords(a)) === JSON.stringify(nameWords(b)) && nameWords(a).length > 0
+
+const PIANO_PLAYER: PlayerId = 'piano'
+const staffPlayerId = (place: number): PlayerId => `staff${place}`
+
+export interface Cast {
+  readonly staves?: readonly Pick<PieceStaff, 'name'>[]
+  readonly leadSheet?: boolean
+  readonly players?: readonly Player[]
+  readonly groups?: readonly PlayerGroup[]
+}
+
+const hasPiano = (cast: Cast) => !(cast.leadSheet === true && (cast.staves?.length ?? 0) > 0)
+
+function derivedPlayers(cast: Cast, free: readonly StaffId[]): Player[] {
+  const players: Player[] = []
+  const staves = cast.staves ?? []
+  let open: { player: Player; name: StaffName | undefined } | null = null
+  staves.forEach((staff, place) => {
+    const id = singleStaff(place)
+    if (!free.includes(id)) {
+      open = null
+      return
+    }
+    const last = open
+    if (last && sameName(last.name, staff.name)) {
+      const player: Player = { ...last.player, staves: [...last.player.staves, id] }
+      players[players.length - 1] = player
+      open = { player, name: staff.name }
+      return
+    }
+    const instrument = instrumentOf(staff.name)
+    const player: Player = {
+      id: staffPlayerId(place),
+      ...(staff.name === undefined ? {} : { name: staff.name }),
+      kind: choirVoiceOf(staff.name) ? 'section' : 'solo',
+      instrument,
+      staves: [id],
+    }
+    players.push(player)
+    open = { player, name: staff.name }
+  })
+  if (hasPiano(cast) && PIANO_STAVES.every((staff) => free.includes(staff)))
+    players.push({
+      id: PIANO_PLAYER,
+      kind: 'solo',
+      instrument: 'piano',
+      staves: PIANO_STAVES,
+      chords: true,
+    })
+  const chordsShown = players.some((player) => player.chords)
+  const [first] = players
+  return !chordsShown && first ? [{ ...first, chords: true }, ...players.slice(1)] : players
+}
+
+export function castStaves(cast: Cast): readonly StaffId[] {
+  const single = (cast.staves ?? []).map((_, place) => singleStaff(place))
+  return hasPiano(cast) ? [...single, ...PIANO_STAVES] : single
+}
+
+export function playersOf(cast: Cast): readonly Player[] {
+  const all = castStaves(cast)
+  const taken = new Set<StaffId>()
+  const kept = (cast.players ?? []).flatMap((player) => {
+    const staves = player.staves.filter((staff) => all.includes(staff) && !taken.has(staff))
+    for (const staff of staves) taken.add(staff)
+    return staves.length > 0 ? [{ ...player, staves }] : []
+  })
+  const derived = derivedPlayers(
+    cast,
+    all.filter((staff) => !taken.has(staff)),
+  ).filter((player) => !kept.some((each) => each.id === player.id))
+  const order = (player: Player) => Math.min(...player.staves.map((staff) => all.indexOf(staff)))
+  return [...kept, ...derived].sort((a, b) => order(a) - order(b))
+}
+
+export function groupsOf(cast: Cast): readonly PlayerGroup[] {
+  const players = playersOf(cast)
+  const ids = new Set(players.map((player) => player.id))
+  if (cast.groups !== undefined)
+    return cast.groups.flatMap((group) => {
+      const kept = group.players.filter((id) => ids.has(id))
+      return kept.length > 0 ? [{ ...group, players: kept }] : []
+    })
+  const choir = players.filter((player) => choirVoiceOf(player.name) !== undefined)
+  return choir.length >= 2
+    ? [{ id: 'choir', players: choir.map((player) => player.id), choir: true }]
+    : []
+}
+
+const PLAYERS_MAX = 64
+
+function savedName(saved: unknown): StaffName | undefined {
+  if (typeof saved === 'string') return staffName(saved)
+  if (isRecord(saved) && typeof saved.en === 'string' && typeof saved.ru === 'string')
+    return { en: saved.en.slice(0, STAFF_NAME_MAX), ru: saved.ru.slice(0, STAFF_NAME_MAX) }
+  return undefined
+}
+
+function savedPlayer(saved: unknown): Player | null {
+  if (!isRecord(saved) || !isPlayerId(saved.id) || !Array.isArray(saved.staves)) return null
+  const staves = [...new Set(saved.staves.filter(isStaffId))]
+  if (staves.length === 0) return null
+  const name = savedName(saved.name)
+  const short = typeof saved.short === 'string' ? staffName(saved.short) : undefined
+  return {
+    id: saved.id,
+    ...(name === undefined ? {} : { name }),
+    ...(short === undefined ? {} : { short }),
+    kind: isPlayerKind(saved.kind) ? saved.kind : 'solo',
+    instrument: isInstrument(saved.instrument) ? saved.instrument : instrumentOf(name),
+    staves,
+    ...(saved.chords === true ? { chords: true } : {}),
+  }
+}
+
+export function savedPlayers(saved: unknown): readonly Player[] | undefined {
+  if (!Array.isArray(saved)) return undefined
+  const ids = new Set<string>()
+  const players = saved.slice(0, PLAYERS_MAX).flatMap((each) => {
+    const player = savedPlayer(each)
+    if (!player || ids.has(player.id)) return []
+    ids.add(player.id)
+    return [player]
+  })
+  return players.length > 0 ? players : undefined
+}
+
+export function savedPlayerGroups(saved: unknown): readonly PlayerGroup[] | undefined {
+  if (!Array.isArray(saved)) return undefined
+  const ids = new Set<string>()
+  return saved.slice(0, PLAYERS_MAX).flatMap((each): PlayerGroup[] => {
+    if (!isRecord(each) || !isPlayerId(each.id) || ids.has(each.id)) return []
+    if (!Array.isArray(each.players)) return []
+    ids.add(each.id)
+    const name = savedName(each.name)
+    return [
+      {
+        id: each.id,
+        ...(name === undefined ? {} : { name }),
+        players: [...new Set(each.players.filter(isPlayerId))],
+        ...(each.choir === true ? { choir: true } : {}),
+      },
+    ]
+  })
+}
+
+export function restaffedPlayers(
+  players: readonly Player[] | undefined,
+  placeOf: (place: number) => number | null,
+): readonly Player[] | undefined {
+  if (players === undefined) return undefined
+  const moved = players.flatMap((player) => {
+    const staves = player.staves.flatMap((staff) => {
+      if (!isSingleStaff(staff)) return [staff]
+      const place = placeOf(staffPlace(staff))
+      return place === null ? [] : [singleStaff(place)]
+    })
+    return staves.length > 0 ? [{ ...player, staves }] : []
+  })
+  return moved.length > 0 ? moved : undefined
+}

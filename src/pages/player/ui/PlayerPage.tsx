@@ -219,7 +219,8 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           onBy: (by) => changeSetup({ transpose: by }),
         }}
         credits={isDegreePiece(piece) ? undefined : printedHeader(piece)}
-        layout={isDegreePiece(piece) ? undefined : piece.layout}
+        layout={isDegreePiece(piece) ? undefined : piece.layouts?.score}
+        notation={isDegreePiece(piece) ? undefined : piece.notation}
         onClose={close}
         view={search}
         player={player}

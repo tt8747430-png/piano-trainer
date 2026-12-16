@@ -10,7 +10,7 @@ import {
 } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { noteIds, type ScoreAnnotation, type StaffId } from '@/shared/lib/notation'
-import { staffScale, type PieceLayout, type ScoreHeader, staffGapOf } from '@/entities/piece'
+import { staffScale, type LayoutFormat, type ScoreHeader, staffGapOf } from '@/entities/piece'
 import { MagicMargin, PageCanvas, SheetPage, type VerdictMark } from '@/shared/ui'
 import { labelRow, ScoreView, type Picked } from '@/shared/ui/score'
 import { groupOfTick } from '../model/group-of-tick'
@@ -65,7 +65,7 @@ export function SheetMusic({
   view?: SheetViewChoice
   title: string
   credits?: ScoreHeader | undefined
-  layout?: PieceLayout | undefined
+  layout?: LayoutFormat | undefined
   piano?: boolean
   staffNames?: readonly (string | undefined)[]
   performance: Performance
