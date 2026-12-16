@@ -1,6 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
 import type { OwnSongId, SharedSong } from '@/entities/piece'
+import { useReportError } from '@/shared/lib/error-reports'
 import { readSongFile, SONG_FILE_TYPES } from '../model/read-song-file'
 import { MIDI_IMPORT, songOfMidi, type MidiImportChoice } from '../model/song-of-midi'
 import { songOfMusicXml, type SongFileResult } from '../model/song-of-music-xml'
@@ -12,6 +13,7 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
   view: ReactNode
 } {
   const navigate = useNavigate()
+  const report = useReportError()
   const picker = useRef<HTMLInputElement>(null)
   const [state, setState] = useState<ImportState>({ kind: 'idle' })
   const [made, setMade] = useState<OwnSongId | null>(null)
@@ -42,6 +44,7 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
   }
   const finish = (name: string, read: SongFileResult) => {
     if (!read.ok) {
+      if ('thrown' in read) report(read.thrown, window.location.pathname)
       setState({ kind: 'failed', name, problem: read.problem })
       return
     }

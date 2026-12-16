@@ -1,6 +1,7 @@
 import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/primitives/button'
+import { useReportError } from '@/shared/lib/error-reports'
 import type { Midi } from '@/shared/lib/music'
 import type { KeyPlace, Stage, StageInput } from './stage'
 
@@ -59,10 +60,15 @@ export interface PianoHandsProps extends StageInput {
 
 type Status = 'loading' | 'ready' | 'unsupported' | 'failed'
 
+const drawsWebGl2 = () =>
+  typeof WebGL2RenderingContext !== 'undefined' &&
+  document.createElement('canvas').getContext('webgl2') !== null
+
 const OWN_HEIGHT = 'clamp(min(56px, var(--keys-most)), 12vw + 150px, var(--keys-most))'
 
 export function PianoHands({ height, onShowKeys, tags = [], ...input }: PianoHandsProps) {
   const { t } = useTranslation('player')
+  const report = useReportError()
   const box = useRef<HTMLElement>(null)
   const canvas = useRef<HTMLCanvasElement>(null)
   const stage = useRef<Stage | null>(null)
@@ -91,8 +97,10 @@ export function PianoHands({ height, onShowKeys, tags = [], ...input }: PianoHan
               if (layer.current) placeTags(layer.current, shownTags.current, place)
             },
           })
-        } catch {
-          setStatus('unsupported')
+        } catch (error) {
+          if (!drawsWebGl2()) return setStatus('unsupported')
+          report(error, window.location.pathname)
+          setStatus('failed')
           return
         }
         const resize = () => stage.current?.resize(frame.clientWidth, frame.clientHeight)
@@ -110,7 +118,7 @@ export function PianoHands({ height, onShowKeys, tags = [], ...input }: PianoHan
       stage.current?.dispose()
       stage.current = null
     }
-  }, [attempt])
+  }, [attempt, report])
 
   useEffect(() => {
     shownTags.current = tags
