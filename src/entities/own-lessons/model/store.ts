@@ -22,7 +22,15 @@ export interface OwnLessonsState {
   readonly courses: readonly OwnCourse[]
   readonly nextLesson: number
   readonly nextCourse: number
+  readonly unread: readonly UnreadLesson[]
 }
+
+interface UnreadLesson {
+  readonly id: OwnLessonId
+  readonly saved: unknown
+}
+
+type Report = (thrown: unknown, path: string) => void
 
 export type OwnLessonsStore = StoreApi<OwnLessonsState>
 
@@ -31,15 +39,23 @@ const INITIAL_OWN_LESSONS: OwnLessonsState = {
   courses: [],
   nextLesson: 1,
   nextCourse: 1,
+  unread: [],
 }
 
-export const createOwnLessonsStore = (saving: SavingOptions = {}): OwnLessonsStore =>
+export const createOwnLessonsStore = (
+  saving: SavingOptions = {},
+  report: Report = () => undefined,
+): OwnLessonsStore =>
   createSavedStore(
     {
       key: OWN_LESSONS_STORAGE_KEY,
       version: OWN_LESSONS_VERSION,
       initial: INITIAL_OWN_LESSONS,
-      read: sanitize,
+      read: (saved) => sanitize(saved, report),
+      write: ({ unread, ...state }) => ({
+        ...state,
+        lessons: [...state.lessons, ...unread.map((lesson) => lesson.saved)],
+      }),
     },
     saving,
   )
@@ -47,11 +63,22 @@ export const createOwnLessonsStore = (saving: SavingOptions = {}): OwnLessonsSto
 const isLessonRef = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(value)
 
-function ownLesson(saved: unknown): OwnLesson | null {
+type ReadLesson =
+  | { readonly kind: 'read'; readonly lesson: OwnLesson }
+  | { readonly kind: 'unread'; readonly lesson: UnreadLesson }
+
+function ownLesson(saved: unknown, report: Report): ReadLesson | null {
   const id = isRecord(saved) ? saved['id'] : undefined
   if (!isOwnLessonId(id)) return null
   const parsed = parseLessonDraft(id, saved)
-  return parsed.ok ? { ...parsed.value, id } : null
+  if (parsed.ok) return { kind: 'read', lesson: { ...parsed.value, id } }
+  report(
+    new Error(
+      `Own lesson ${id} is kept unread at ${parsed.field || 'the lesson'}: ${parsed.problem}`,
+    ),
+    `own-lessons/${id}`,
+  )
+  return { kind: 'unread', lesson: { id, saved } }
 }
 
 function ownCourse(saved: unknown, own: ReadonlySet<OwnLessonId>): OwnCourse | null {
@@ -83,17 +110,25 @@ function once<T extends { readonly id: string }>(items: readonly (T | null)[]): 
 const counter = (value: unknown, past: number) =>
   Math.max(typeof value === 'number' && Number.isSafeInteger(value) ? value : 1, past, 1)
 
-function sanitize(persisted: unknown): OwnLessonsState {
+function sanitize(persisted: unknown, report: Report): OwnLessonsState {
   const saved = savedObject<OwnLessonsState>(persisted)
-  const lessons = once((Array.isArray(saved.lessons) ? saved.lessons : []).map(ownLesson))
-  const own = new Set(lessons.map((lesson) => lesson.id))
+  const read = (Array.isArray(saved.lessons) ? saved.lessons : []).map((lesson) =>
+    ownLesson(lesson, report),
+  )
+  const all = once(read.map((each) => each?.lesson ?? null))
+  const taken = new Set(all)
+  const kept = read.flatMap((each) => (each && taken.has(each.lesson) ? [each] : []))
+  const lessons = kept.flatMap((each) => (each.kind === 'read' ? [each.lesson] : []))
+  const unread = kept.flatMap((each) => (each.kind === 'unread' ? [each.lesson] : []))
+  const own = new Set(all.map((lesson) => lesson.id))
   const courses = once(
     (Array.isArray(saved.courses) ? saved.courses : []).map((course) => ownCourse(course, own)),
   )
   return {
     lessons,
     courses,
-    nextLesson: counter(saved.nextLesson, Math.max(0, ...lessons.map((l) => ownNumber(l.id))) + 1),
+    nextLesson: counter(saved.nextLesson, Math.max(0, ...all.map((l) => ownNumber(l.id))) + 1),
     nextCourse: counter(saved.nextCourse, Math.max(0, ...courses.map((c) => ownNumber(c.id))) + 1),
+    unread,
   }
 }

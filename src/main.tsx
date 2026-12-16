@@ -38,10 +38,11 @@ const firstScreen = new Promise<void>((resolve) => {
 })
 const backend = createBackend(firstScreen)
 const errors = createErrorReporter(backend)
+const report = reportOnce(errors)
 const contentUpdates = createContentUpdates(backend)
-await applyKeptContent(contentUpdates.cache, reportOnce(errors))
+await applyKeptContent(contentUpdates.cache, report)
 const sync = createSync(createCloud(backend))
-const stores = createStores({ storage: sync.storage })
+const stores = createStores({ storage: sync.storage }, {}, report)
 await localeReady(stores.settings.getState().locale)
 const router = createAppRouter({ ...stores, content: createContent() })
 const shown = router.subscribe('onResolved', () => {
