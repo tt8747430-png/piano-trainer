@@ -5,7 +5,7 @@ import type { SheetField } from '@/widgets/score-view'
 import { fieldOf } from '../model/fields'
 import { KeySignGlyph } from './palette-glyph'
 import { MotionConfig, motion } from 'motion/react'
-import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   selectPaletteCategory,
@@ -16,7 +16,7 @@ import {
 } from '@/entities/settings'
 import { chosenNotes } from '@/features/edit-score'
 import { setPaletteCategory } from '@/features/preferences'
-import { cn, useRovingFocus, useScrollMotion } from '@/shared/lib'
+import { cn, useRovingFocus, useScrollMotion, useTabList } from '@/shared/lib'
 import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
 import { COARSE_REACH, KeysWait } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -364,7 +364,7 @@ function CategoryStrip({
     <motion.div
       ref={strip}
       layoutScroll
-      role="tablist"
+      role="toolbar"
       aria-label={t('palette.categories')}
       {...roving}
       className="flex min-w-0 flex-1 overflow-x-auto rounded-control bg-muted p-0.5 scrollbar-none"
@@ -378,11 +378,10 @@ function CategoryStrip({
             key={category}
             data-for={category}
             type="button"
-            role="tab"
             title={name}
-            aria-selected={chosen}
+            aria-current={chosen}
             onClick={() => onChoose(category)}
-            className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-selected:text-foreground"
+            className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-foreground"
           >
             {chosen && glide ? (
               <motion.span
@@ -604,6 +603,8 @@ export function NotationsZone({
   const category = isNotationCategory(saved) ? saved : 'clef'
   const strip = useRef<HTMLDivElement>(null)
   const roving = useRovingFocus(strip, true)
+  const tabKeys = useTabList(strip, true)
+  const zone = useId()
   const waits = useEditorState((state) =>
     categoryWait(category, state.layer, chosenNotes(state).length > 0),
   )
@@ -612,7 +613,9 @@ export function NotationsZone({
     <>
       {open ? (
         <aside
-          aria-label={t('palette.notations')}
+          id={`${zone}-panel`}
+          role="tabpanel"
+          aria-labelledby={`${zone}-${category}`}
           className="flex min-h-0 w-80 shrink-0 flex-col bg-card line-s"
         >
           <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 line-b">
@@ -711,7 +714,7 @@ export function NotationsZone({
               role="tablist"
               aria-orientation="vertical"
               aria-label={t('palette.notationsToolbox')}
-              {...roving}
+              onKeyDown={tabKeys}
               className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
             >
               {NOTATION_CATEGORIES.map((each) => {
@@ -721,10 +724,12 @@ export function NotationsZone({
                 return (
                   <button
                     key={each}
+                    id={`${zone}-${each}`}
                     type="button"
                     role="tab"
                     title={name}
                     aria-selected={chosen}
+                    aria-controls={chosen ? `${zone}-panel` : undefined}
                     onClick={() => {
                       if (chosen) return onOpen(false)
                       setPaletteCategory(settings, each)

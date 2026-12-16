@@ -1,3 +1,5 @@
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
 import { Check } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -266,7 +268,15 @@ export function StyleRows({
       return runs
     }, [])
   return (
-    <div role="radiogroup" aria-label={t('chordPlayer.style')} className="flex flex-col gap-6">
+    <RadioGroup
+      aria-label={t('chordPlayer.style')}
+      value={value}
+      onValueChange={(next) => {
+        const style = book.families.flatMap((each) => each.styles).find((each) => each.id === next)
+        if (style && style.id !== value) onChoose(style)
+      }}
+      className="flex flex-col gap-6"
+    >
       {book.families.map(({ family, styles }) => (
         <section
           key={family}
@@ -289,12 +299,9 @@ export function StyleRows({
                     const chosen = style.id === value
                     const said = feel(style)
                     return (
-                      <button
+                      <Radio.Root
                         key={style.id}
-                        type="button"
-                        role="radio"
-                        aria-checked={chosen}
-                        onClick={() => onChoose(style)}
+                        value={style.id}
                         className={cn(
                           'flex min-h-12 cursor-pointer items-center gap-3 px-4 text-left text-base hover:bg-muted/60 focus-visible:-outline-offset-3 lg:px-3 lg:text-subhead',
                           at > 0 && 'border-t border-border',
@@ -312,7 +319,7 @@ export function StyleRows({
                             {said}
                           </span>
                         ) : null}
-                      </button>
+                      </Radio.Root>
                     )
                   })}
                 </div>
@@ -321,7 +328,7 @@ export function StyleRows({
           </div>
         </section>
       ))}
-    </div>
+    </RadioGroup>
   )
 }
 

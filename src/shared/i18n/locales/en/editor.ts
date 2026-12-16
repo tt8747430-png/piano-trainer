@@ -88,7 +88,6 @@ export const editor = {
     },
   },
   palette: {
-    notations: 'Notations',
     notationsToolbox: 'Notations toolbox',
     notesToolbox: 'Notes toolbox',
     notesPanel: 'Notes panel',

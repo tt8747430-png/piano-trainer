@@ -1,6 +1,6 @@
 import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useRovingFocus } from '@/shared/lib'
+import { useTabList } from '@/shared/lib'
 import {
   CHORD_FAMILIES,
   chordFamily,
@@ -75,7 +75,7 @@ export function ChordWizard({
   const [tab, setTab] = useState<Tab>('root')
   const tabLabel = { root: t('chord.root'), quality: t('chord.quality'), bass: t('chord.bass') }
   const tabs = useRef<HTMLDivElement>(null)
-  const roving = useRovingFocus(tabs)
+  const tabKeys = useTabList(tabs)
   const id = useId()
   const tabId = (each: Tab) => `${id}-${each}`
   const panelId = `${id}-panel`
@@ -85,8 +85,7 @@ export function ChordWizard({
         ref={tabs}
         role="tablist"
         aria-label={t('chord.wizard')}
-        onFocus={roving.onFocus}
-        onKeyDown={roving.onKeyDown}
+        onKeyDown={tabKeys}
         className="flex gap-1 px-1.5 shadow-[inset_0_-1px_0_var(--hairline)]"
       >
         {TABS.map((each) => (

@@ -1,10 +1,11 @@
 import { ChevronDown, Repeat, X } from 'lucide-react'
-import type { ComponentProps, ReactNode } from 'react'
+import { useRef, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useUp } from '@/shared/lib'
+import { cn, useTabList, useUp } from '@/shared/lib'
 import { keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
 import { MetronomeIcon } from './icons/MetronomeIcon'
-import { useModeTabs } from './mode-tabs'
+import { MODE_PANEL, useModeTabs } from './mode-tabs'
+import { Toolbar } from './Toolbar'
 
 export const COARSE_REACH =
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-0.5 pointer-coarse:before:content-['']"
@@ -149,7 +150,7 @@ export function BandTransport({
   const tip = (label: string, combo: Combo | undefined) =>
     combo ? keyHint(label, combo, mac) : label
   return (
-    <div role="toolbar" aria-label={t('transport')} className="flex shrink-0 items-center gap-2">
+    <Toolbar label={t('transport')} className="flex shrink-0 items-center gap-2">
       <Round
         label={t('goToStart')}
         tip={tip(t('goToStart'), keys.start)}
@@ -196,7 +197,7 @@ export function BandTransport({
         <Repeat aria-hidden className="size-4.5" strokeWidth={2} />
       </Round>
       {children}
-    </div>
+    </Toolbar>
   )
 }
 
@@ -225,10 +226,14 @@ export function BandOptions({
 
 export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
   const { label, tabs } = useModeTabs(props)
+  const list = useRef<HTMLDivElement>(null)
+  const keys = useTabList(list)
   return (
     <div
+      ref={list}
       role="tablist"
       aria-label={label}
+      onKeyDown={keys}
       className="flex h-10 shrink-0 items-center gap-0.5 rounded-pill ring-[1.5px] ring-on-band/55 ring-inset"
     >
       {tabs.map(({ which, icon: Icon, label: name, chosen, reason, onClick }) => (
@@ -237,6 +242,7 @@ export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
           type="button"
           role="tab"
           aria-selected={chosen}
+          {...(chosen ? { 'aria-controls': MODE_PANEL } : {})}
           title={reason}
           aria-disabled={reason !== undefined || undefined}
           onClick={onClick}

@@ -3,6 +3,7 @@ import { type ComponentProps, type ReactNode, useLayoutEffect } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@/shared/lib'
 import { GoToStartGlyph, PlayGlyph } from './Band'
+import { Toolbar } from './Toolbar'
 
 const ROUND =
   'relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50 data-on:text-bar-on'
@@ -108,9 +109,8 @@ export function PhoneTransport({
 }) {
   const { t } = useTranslation('common')
   return (
-    <div
-      role="toolbar"
-      aria-label={t('transport')}
+    <Toolbar
+      label={t('transport')}
       className="flex h-11.5 shrink-0 items-center rounded-pill px-px line-in"
     >
       <PhoneBandButton label={t('goToStart')} disabled={!canPlay} onClick={onStart}>
@@ -137,6 +137,6 @@ export function PhoneTransport({
       >
         <Volume2 aria-hidden className="size-5.5" strokeWidth={2} />
       </PhoneBandButton>
-    </div>
+    </Toolbar>
   )
 }

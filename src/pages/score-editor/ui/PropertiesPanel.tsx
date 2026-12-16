@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useId, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
@@ -18,7 +18,7 @@ import {
   type EditorState,
   type NoteFlag,
 } from '@/features/edit-score'
-import { cn } from '@/shared/lib'
+import { cn, useTabList } from '@/shared/lib'
 import { movesTempo } from '@/shared/lib/schedule'
 import {
   EXPRESSION_GROUPS,
@@ -567,39 +567,58 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
 export function LowerZoneTabs({
   properties,
   onProperties,
+  children,
 }: {
   properties: boolean
   onProperties: (on: boolean) => void
+  children: ReactNode
 }) {
   const { t } = useTranslation('editor')
+  const id = useId()
+  const list = useRef<HTMLDivElement>(null)
+  const keys = useTabList(list)
+  const tabs = [
+    { on: !properties, label: t('properties.keyboard'), to: false },
+    { on: properties, label: t('properties.label'), to: true },
+  ] as const
   return (
-    <div className="flex h-12 shrink-0 items-center bg-zone px-8 shadow-[inset_0_1px_0_var(--color-border),inset_0_-1px_0_var(--color-border)]">
-      <div
-        role="tablist"
-        aria-label={t('properties.lowerZone')}
-        className="flex gap-0.5 rounded-control bg-border p-0.5"
-      >
-        {(
-          [
-            { on: !properties, label: t('properties.keyboard'), to: false },
-            { on: properties, label: t('properties.label'), to: true },
-          ] as const
-        ).map(({ on, label, to }) => (
-          <button
-            key={label}
-            type="button"
-            role="tab"
-            aria-selected={on}
-            onClick={() => onProperties(to)}
-            className={cn(
-              COARSE_REACH,
-              'relative h-10 rounded-thumb px-4 text-sm font-semibold text-foreground focus-visible:-outline-offset-3 aria-selected:bg-card aria-selected:elevation-thumb',
-            )}
-          >
-            {label}
-          </button>
-        ))}
+    <>
+      <div className="flex h-12 shrink-0 items-center bg-zone px-8 shadow-[inset_0_1px_0_var(--color-border),inset_0_-1px_0_var(--color-border)]">
+        <div
+          ref={list}
+          role="tablist"
+          aria-label={t('properties.lowerZone')}
+          onKeyDown={keys}
+          className="flex gap-0.5 rounded-control bg-border p-0.5"
+        >
+          {tabs.map(({ on, label, to }) => (
+            <button
+              key={label}
+              id={`${id}-${String(to)}`}
+              type="button"
+              role="tab"
+              aria-selected={on}
+              aria-controls={on ? `${id}-panel` : undefined}
+              onClick={() => onProperties(to)}
+              className={cn(
+                COARSE_REACH,
+                'relative h-10 rounded-thumb px-4 text-sm font-semibold text-foreground focus-visible:-outline-offset-3 aria-selected:bg-card aria-selected:elevation-thumb',
+              )}
+            >
+              {label}
+            </button>
+          ))}
+        </div>
       </div>
-    </div>
+      {/* The zone the tabs switch; it adds no box, so the zone lays out as before. */}
+      <div
+        id={`${id}-panel`}
+        role="tabpanel"
+        aria-labelledby={`${id}-${String(properties)}`}
+        className="contents"
+      >
+        {children}
+      </div>
+    </>
   )
 }

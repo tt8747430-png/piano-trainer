@@ -1,3 +1,5 @@
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { MusicView } from '@/entities/settings'
@@ -112,21 +114,24 @@ export function ViewCards({
   const { t } = useTranslation('player')
   const laptop = useMediaQuery(LAPTOP)
   return (
-    <div role="radiogroup" aria-label={t('views.label')} className="grid grid-cols-2 gap-3">
+    <RadioGroup
+      aria-label={t('views.label')}
+      value={value}
+      onValueChange={(next) => {
+        const view = ORDER.find((each) => each === next)
+        if (view && view !== value && reasons[view] === undefined) onChange(view)
+      }}
+      className="grid grid-cols-2 gap-3"
+    >
       {ORDER.map((view) => {
         const on = view === value
         const reason = reasons[view]
         return (
-          <button
+          <Radio.Root
             key={view}
-            type="button"
-            role="radio"
-            aria-checked={on}
-            aria-disabled={reason === undefined ? undefined : true}
+            value={view}
+            disabled={reason !== undefined}
             title={reason}
-            onClick={() => {
-              if (reason === undefined) onChange(view)
-            }}
             className={cn(
               'flex min-h-24 cursor-pointer flex-col gap-1.5 rounded-control bg-card px-2.5 pt-2.5 pb-2 text-left',
               laptop ? 'text-subhead/5' : 'text-base/5',
@@ -146,9 +151,9 @@ export function ViewCards({
               {THUMBS[view]}
             </svg>
             {t(`views.short.${view}`)}
-          </button>
+          </Radio.Root>
         )
       })}
-    </div>
+    </RadioGroup>
   )
 }

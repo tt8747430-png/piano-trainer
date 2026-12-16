@@ -10,6 +10,7 @@ export function FullScreenLayout() {
   })
   return (
     <main
+      id="content"
       data-scroll-restoration-id={FULL_SCREEN_SCROLL}
       data-full-screen=""
       className={cn(

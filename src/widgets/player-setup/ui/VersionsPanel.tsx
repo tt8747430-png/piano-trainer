@@ -1,3 +1,5 @@
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
 import { Check, MoreHorizontal, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -49,22 +51,20 @@ export function VersionsPanel({
   const rowLook = cn(ROW, laptop ? 'text-subhead' : 'text-base')
   return (
     <>
-      <div
-        role="radiogroup"
+      <RadioGroup
         aria-label={t('rail.versions')}
+        value={current}
+        onValueChange={(next) => {
+          const row = rows.find((each) => each.id === next)
+          if (row && row.id !== current) onPick(row.id)
+        }}
         className="flex flex-col rounded-control bg-card ring-1 ring-border"
       >
         {rows.map((row, place) => {
           const on = row.id === current
           return (
             <div key={row.id} className={cn('flex items-center', place > 0 && 'line-t')}>
-              <button
-                type="button"
-                role="radio"
-                aria-checked={on}
-                onClick={() => onPick(row.id)}
-                className={cn(rowLook, 'min-w-0 flex-1 pe-0')}
-              >
+              <Radio.Root value={row.id} className={cn(rowLook, 'min-w-0 flex-1 pe-0')}>
                 <Slot>{on ? <Check className="size-4" /> : null}</Slot>
                 <span className="flex min-w-0 flex-1 flex-col">
                   <span className={on ? 'truncate font-semibold' : 'truncate'}>{row.name}</span>
@@ -75,7 +75,7 @@ export function VersionsPanel({
                     {t('versions.default')}
                   </span>
                 ) : null}
-              </button>
+              </Radio.Root>
               <ActionMenu
                 label={row.name}
                 align="end"
@@ -121,7 +121,7 @@ export function VersionsPanel({
           </Slot>
           <span className="flex-1">{t('versions.new')}</span>
         </button>
-      </div>
+      </RadioGroup>
       <NewSheet
         open={renaming !== null}
         onOpenChange={(next) => (next ? null : setRenaming(null))}

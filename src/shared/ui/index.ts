@@ -230,4 +230,4 @@ export { Rail, RailButton, RailPanel } from './Rail'
 export { RailPanelWindow, RailPanelWidth, type PanelMode, type PanelWindow } from './rail-panel'
 
 export { ResizeGrip } from './ResizeGrip'
-export { useModeTabs } from './mode-tabs'
+export { MODE_PANEL, useModeTabs } from './mode-tabs'

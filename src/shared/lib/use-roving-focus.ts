@@ -57,7 +57,16 @@ export function useRovingFocus(row: RefObject<HTMLElement | null>, vertical = fa
 
   const onKeyDown = (event: KeyboardEvent<HTMLElement>) => {
     const box = row.current
-    if (!box || event.altKey || event.metaKey || event.ctrlKey || event.shiftKey) return
+    // A key a control inside already used, such as a nested toolbar's arrow, is not taken again.
+    if (
+      !box ||
+      event.defaultPrevented ||
+      event.altKey ||
+      event.metaKey ||
+      event.ctrlKey ||
+      event.shiftKey
+    )
+      return
     const keys = keysOf(box)
     const at = keys.findIndex((key) => key === document.activeElement)
     if (at < 0) return

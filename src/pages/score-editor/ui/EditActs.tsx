@@ -14,7 +14,7 @@ import { useShallow } from 'zustand/react/shallow'
 import { copyTarget, MARK_FILTERS, SELECT_FILTERS, whyNoPaste } from '@/features/edit-score'
 import { cn } from '@/shared/lib'
 import { modifierCaps, tipWithKeys, useShortcutsPlatform } from '@/shared/lib/shortcuts'
-import { ActionMenu, ToolKey } from '@/shared/ui'
+import { ActionMenu, ToolKey, Toolbar } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
@@ -194,13 +194,12 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
   ]
   if (phone)
     return (
-      <div
-        role="toolbar"
-        aria-label={t('editActs')}
+      <Toolbar
+        label={t('editActs')}
         className="relative z-[19] flex h-14 shrink-0 items-center justify-between bg-card px-3 elevation-float"
       >
         {groups.flat()}
-      </div>
+      </Toolbar>
     )
   return (
     <>

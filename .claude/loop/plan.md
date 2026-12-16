@@ -34,6 +34,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-16, thirteenth; cloud session 01BrtnH1) "what about copying the needed components from these or otehr best practices from these three first for example, but chekc also the other ones" (the pasted Prismic list of 19 React UI libraries; the first three are Material UI, Chakra UI and Ant Design)
+- [ ] (owner, 2026-12-16, twelfth; cloud session 01BrtnH1) "fix this and add the missings controls find also other components libraries that can help us improve all of our components" (on: the UI SDK's reorder in place of dnd-kit, its token input, tree and resizable panels; the score editor's own toolbars, tab lists, radio groups and listboxes under the checks)
 - [ ] (owner, 2026-12-16, eleventh; cloud session 01BrtnH1) "try and fix this" (the three points: checkPattern on the Base UI kit in browser tests; behaviour tests in a real browser with plain-sentence titles, one rule on every component, axe, a failing test with every fix; the UI SDK's reorder, token input, tree and resizable as small trials)
 - [ ] (owner, 2026-12-16, tenth; cloud session 01BrtnH1) "what about using the vercel ui sdk"
 - [ ] (owner, 2026-12-16, ninth; cloud session 01BrtnH1) "if you didnt caught any bugs this means that the tests are not real and are bad, what about the vercel ui sdk and other best pratices to test"

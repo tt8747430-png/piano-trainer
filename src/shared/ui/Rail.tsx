@@ -5,16 +5,9 @@ import {
   Square,
   type LucideIcon,
 } from 'lucide-react'
-import {
-  use,
-  useLayoutEffect,
-  useRef,
-  type KeyboardEvent,
-  type PointerEvent,
-  type ReactNode,
-} from 'react'
+import { use, useRef, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, followPointer } from '@/shared/lib'
+import { cn, followPointer, useTabList } from '@/shared/lib'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -42,25 +35,7 @@ export function Rail({
   foot?: ReactNode
 }) {
   const list = useRef<HTMLDivElement>(null)
-  const tabs = () => [...(list.current?.querySelectorAll<HTMLElement>('[role="tab"]') ?? [])]
-  useLayoutEffect(() => {
-    const all = tabs()
-    const stop = all.find((each) => each.getAttribute('aria-selected') === 'true') ?? all[0]
-    for (const each of all) each.tabIndex = each === stop ? 0 : -1
-  })
-  const move = (event: KeyboardEvent) => {
-    const all = tabs()
-    const at = all.findIndex((each) => each === document.activeElement)
-    const to = {
-      ArrowDown: (at + 1) % all.length,
-      ArrowUp: (at - 1 + all.length) % all.length,
-      Home: 0,
-      End: all.length - 1,
-    }[event.key]
-    if (at < 0 || to === undefined) return
-    event.preventDefault()
-    all[to]?.focus()
-  }
+  const move = useTabList(list, true)
   return (
     <nav aria-label={label} className="flex w-19 shrink-0 flex-col gap-1 py-3 line-e">
       <div

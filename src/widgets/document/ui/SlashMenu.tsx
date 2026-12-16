@@ -82,6 +82,18 @@ export function SlashMenu({
       keysRef.current = null
     }
   })
+  const activeId = shown && actions[chosen] ? `${id}-${chosen}` : null
+  // The text box keeps focus, so it names the menu it drives and the option the arrows reach.
+  useEffect(() => {
+    const field = editor.view.dom
+    if (activeId === null) {
+      field.removeAttribute('aria-controls')
+      field.removeAttribute('aria-activedescendant')
+      return
+    }
+    field.setAttribute('aria-controls', id)
+    field.setAttribute('aria-activedescendant', activeId)
+  }, [editor, id, activeId])
   if (!shown || !frame.current) return null
   const box = frame.current.getBoundingClientRect()
   const caret = caretBox(editor, open.from) ?? { bottom: box.top, left: box.left }
@@ -101,6 +113,7 @@ export function SlashMenu({
           return (
             <button
               key={action.key}
+              id={`${id}-${at}`}
               type="button"
               role="option"
               aria-selected={at === chosen}

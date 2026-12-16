@@ -1,10 +1,10 @@
 import { X } from 'lucide-react'
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
 import { useSectionHeading, useStaffNames, type ChartPiece, type Moment } from '@/entities/piece'
 import { arrangePiece, ownChoice } from '@/features/playback'
-import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { cn, LAPTOP, useListboxKeys, useMediaQuery } from '@/shared/lib'
 import { useMomentSaid } from '../model/use-moment-said'
 import { Dialog, DialogContent, DialogTitle } from '@/shared/ui/primitives/dialog'
 import { SheetMusic } from './SheetMusic'
@@ -44,6 +44,8 @@ export function VersionHistory({
   const said = useMomentSaid()
   const changes = useChanges()
   const [chosenAt, setChosenAt] = useState<number | null>(null)
+  const momentList = useRef<HTMLDivElement>(null)
+  const momentKeys = useListboxKeys(momentList)
   const chosen = moments.find((moment) => moment.at === chosenAt) ?? moments[0]
   const old = chosen !== undefined && chosen !== moments[0]
   const restore = old ? (
@@ -98,8 +100,11 @@ export function VersionHistory({
               {t('history.title')}
             </h2>
             <div
+              ref={momentList}
               role="listbox"
               aria-label={t('history.moments')}
+              onKeyDown={momentKeys.onKeyDown}
+              onFocus={momentKeys.onFocus}
               className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
             >
               {moments.map((moment, place) => {

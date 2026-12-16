@@ -7,7 +7,7 @@ import {
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
-import { Fragment, useState, type ReactNode } from 'react'
+import { Fragment, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useAllNotesOff,
@@ -17,7 +17,7 @@ import {
   type PianoKeysShown,
 } from '@/features/playback'
 import { selectSound, useSettings } from '@/entities/settings'
-import { cn } from '@/shared/lib'
+import { cn, useTabList } from '@/shared/lib'
 import {
   BackButton,
   GroupAction,
@@ -37,6 +37,7 @@ import {
   SheetContent,
   type MenuItem,
   ViewIcon,
+  MODE_PANEL,
   useModeTabs,
 } from '@/shared/ui'
 import { chosenOf, pickOf, type BandChoice, type BandPlayback, type Metronome } from '../model/band'
@@ -405,11 +406,15 @@ const FILE_ICONS: Readonly<Record<string, LucideIcon>> = {
 
 function PhoneModes(props: Parameters<typeof useModeTabs>[0]) {
   const { label, tabs } = useModeTabs(props)
+  const list = useRef<HTMLDivElement>(null)
+  const keys = useTabList(list)
   return (
     <div className="px-1 pb-1">
       <div
+        ref={list}
         role="tablist"
         aria-label={label}
+        onKeyDown={keys}
         className="flex gap-0.5 rounded-control bg-muted p-0.5"
       >
         {tabs.map(({ which, icon: Icon, label: name, chosen, reason, onClick }) => (
@@ -418,6 +423,7 @@ function PhoneModes(props: Parameters<typeof useModeTabs>[0]) {
             type="button"
             role="tab"
             aria-selected={chosen}
+            {...(chosen ? { 'aria-controls': MODE_PANEL } : {})}
             title={reason}
             aria-disabled={reason !== undefined || undefined}
             onClick={onClick}

@@ -10,7 +10,7 @@ import {
   useShortcuts,
   useShortcutsPlatform,
 } from '@/shared/lib/shortcuts'
-import { KeysIcon, ToolKey, type CanvasZoom } from '@/shared/ui'
+import { KeysIcon, ToolKey, Toolbar, type CanvasZoom } from '@/shared/ui'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -72,9 +72,8 @@ export function EditorToolbar({
     </ToolKey>
   )
   return (
-    <div
-      role="toolbar"
-      aria-label={t('palette.groups.notation')}
+    <Toolbar
+      label={t('palette.groups.notation')}
       className="flex h-14 min-w-0 shrink-0 items-center gap-2 overflow-x-auto px-6 line-b scrollbar-none"
     >
       {notes ? <NoteInputKeys form="toolbar" /> : null}
@@ -111,7 +110,7 @@ export function EditorToolbar({
       <Sep />
       {onExport ? act(t('songs:export.title'), <Download aria-hidden />, onExport) : null}
       {act(t('player:print'), <Printer aria-hidden />, onPrint, [mod, 'P'])}
-    </div>
+    </Toolbar>
   )
 }
 

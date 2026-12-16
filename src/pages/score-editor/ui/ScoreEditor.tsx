@@ -29,6 +29,7 @@ import {
   SheetToolsContext,
   FollowPlayheadContext,
   CanvasHand,
+  Toolbar,
   type CanvasZoom,
 } from '@/shared/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
@@ -240,13 +241,12 @@ function EditorScreen({
               {!laptop ? (
                 <EditActs phone />
               ) : chords ? (
-                <div
-                  role="toolbar"
-                  aria-label={t('editor:editActs')}
+                <Toolbar
+                  label={t('editor:editActs')}
                   className="flex h-14 shrink-0 items-center justify-end gap-2 bg-muted px-6 line-b"
                 >
                   <EditActs />
-                </div>
+                </Toolbar>
               ) : (
                 <EditorToolbar
                   zoom={rail ? null : zoom}
@@ -259,9 +259,8 @@ function EditorScreen({
           )}
           <PlayerArea area="status">
             {rail ? (
-              <div
-                role="toolbar"
-                aria-label={t('editor:statusBar')}
+              <Toolbar
+                label={t('editor:statusBar')}
                 className="-mx-gutter flex h-12 items-center gap-2 bg-zone pr-4 pl-8 line-t"
               >
                 <div className="min-w-0 flex-1">{idle ? <CaretLine shown /> : null}</div>
@@ -272,7 +271,7 @@ function EditorScreen({
                 <GridMenu />
                 <SheetLayoutTools />
                 {zoom ? <ZoomKeys zoom={zoom} /> : null}
-              </div>
+              </Toolbar>
             ) : idle ? (
               <CaretLine />
             ) : null}
@@ -350,14 +349,15 @@ function EditorScreen({
                   <LowerZoneTabs
                     properties={lower === 'properties'}
                     onProperties={(on) => setSearch({ lower: on ? 'properties' : undefined })}
-                  />
-                  {lower === 'properties' ? (
-                    <div style={{ height: keysHeight }} className="shrink-0">
-                      <PropertiesPanel />
-                    </div>
-                  ) : (
-                    <EditorKeyboard edge="inside" height={keysHeight} />
-                  )}
+                  >
+                    {lower === 'properties' ? (
+                      <div style={{ height: keysHeight }} className="shrink-0">
+                        <PropertiesPanel />
+                      </div>
+                    ) : (
+                      <EditorKeyboard edge="inside" height={keysHeight} />
+                    )}
+                  </LowerZoneTabs>
                 </>
               ) : panel ? (
                 <EditorKeyboard edge="right" />

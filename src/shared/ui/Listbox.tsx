@@ -1,6 +1,6 @@
 import { Check } from 'lucide-react'
-import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { useId, useRef, type ReactNode } from 'react'
+import { cn, useListboxKeys } from '@/shared/lib'
 
 interface ListboxOption {
   readonly key: string
@@ -15,16 +15,6 @@ export interface ListboxGroup {
   readonly options: readonly ListboxOption[]
 }
 
-// Letters typed within this time make one search, as in a native list.
-const TYPEAHEAD_MS = 500
-
-const MOVES: Readonly<Partial<Record<string, (index: number, count: number) => number>>> = {
-  ArrowDown: (index, count) => Math.min(count - 1, index + 1),
-  ArrowUp: (index) => Math.max(0, index - 1),
-  Home: () => 0,
-  End: (_, count) => count - 1,
-}
-
 export function Listbox({
   label,
   groups,
@@ -37,41 +27,8 @@ export function Listbox({
   optionClassName?: string
 }) {
   const id = useId()
-  const options = groups.flatMap((group) => group.options)
-  const [active, setActive] = useState<string | null>(null)
-  const tabStop =
-    options.find((option) => option.key === active)?.key ??
-    options.find((option) => option.selected)?.key ??
-    options[0]?.key
-
-  const typed = useRef({ text: '', at: 0 })
-
-  const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const elements = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]')]
-    const from = Math.max(
-      elements.findIndex((element) => element === document.activeElement),
-      0,
-    )
-    const move = MOVES[event.key]
-    if (move) {
-      event.preventDefault()
-      elements[move(from, elements.length)]?.focus()
-      return
-    }
-    const letter = event.key.length === 1 && event.key !== ' '
-    if (!letter || event.ctrlKey || event.metaKey || event.altKey) return
-    const now = event.timeStamp
-    const fresh = now - typed.current.at > TYPEAHEAD_MS
-    const text = (fresh ? '' : typed.current.text) + event.key.toLocaleLowerCase()
-    typed.current = { text, at: now }
-    // A new search starts after the focused option; a longer one may stay on it.
-    const order = [
-      ...elements.slice(from + (fresh ? 1 : 0)),
-      ...elements.slice(0, from + (fresh ? 1 : 0)),
-    ]
-    const name = (element: HTMLElement) => (element.textContent ?? '').trim().toLocaleLowerCase()
-    order.find((element) => name(element).startsWith(text))?.focus()
-  }
+  const list = useRef<HTMLDivElement>(null)
+  const keys = useListboxKeys(list)
 
   const choose = (option: ListboxOption) => {
     if (!option.disabled) option.onChoose()
@@ -79,9 +36,11 @@ export function Listbox({
 
   return (
     <div
+      ref={list}
       role="listbox"
       aria-label={label}
-      onKeyDown={onKeyDown}
+      onKeyDown={keys.onKeyDown}
+      onFocus={keys.onFocus}
       className={cn('flex flex-col', className)}
     >
       {groups.map((group, g) => (
@@ -102,8 +61,6 @@ export function Listbox({
               role="option"
               aria-selected={option.selected}
               aria-disabled={option.disabled ? true : undefined}
-              tabIndex={option.key === tabStop ? 0 : -1}
-              onFocus={() => setActive(option.key)}
               onClick={() => choose(option)}
               onKeyDown={(event) => {
                 if (event.key !== 'Enter' && event.key !== ' ') return
