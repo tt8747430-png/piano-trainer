@@ -25,8 +25,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
-- Item: consolidation: content to the database (A8): parsers merged, then the build snapshot
-- Reached: Supabase matches the code (150 rows); parsers per kind built, merging; agents: i18n, error-reports switch and MIDI, parsers
+- Item: consolidation: content to the database (A8): the build snapshot (agent), then the missing kinds as rows
+- Reached: Parsers, error-reports switch, MIDI split, i18n, magic strings, code rules merged and pushed (786 tests); views read as the visitor; lessons stay blocks with Markdoc prose (spec)
 
 ## The owner's asks, verbatim (open)
 
