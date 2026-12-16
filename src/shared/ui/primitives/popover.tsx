@@ -1,13 +1,18 @@
 import { Popover as PopoverPrimitive } from '@base-ui/react/popover'
 import { cn } from '@/shared/lib'
 import { useLayerPadding } from '@/shared/lib/safe-area'
+import { OutsideToolbar, ToolbarItem } from './toolbar'
 
 function Popover({ ...props }: PopoverPrimitive.Root.Props) {
   return <PopoverPrimitive.Root data-slot="popover" {...props} />
 }
 
 function PopoverTrigger({ ...props }: PopoverPrimitive.Trigger.Props) {
-  return <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
+  return (
+    <ToolbarItem>
+      <PopoverPrimitive.Trigger data-slot="popover-trigger" {...props} />
+    </ToolbarItem>
+  )
 }
 
 function PopoverContent({
@@ -27,25 +32,27 @@ function PopoverContent({
   const padding = useLayerPadding()
   return (
     <PopoverPrimitive.Portal>
-      <PopoverPrimitive.Positioner
-        collisionPadding={padding}
-        anchor={anchor}
-        {...(collisionAvoidance ? { collisionAvoidance } : {})}
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        className="isolate z-layer"
-      >
-        <PopoverPrimitive.Popup
-          data-slot="popover-content"
-          className={cn(
-            'z-layer flex w-72 max-w-(--available-width) origin-(--transform-origin) flex-col gap-3 rounded-menu bg-background p-4 text-sm text-popover-foreground layer-shadow outline-hidden duration-quick data-closed:duration-quick ease-(--ease-out) motion-reduce:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.96]',
-            className,
-          )}
-          {...props}
-        />
-      </PopoverPrimitive.Positioner>
+      <OutsideToolbar>
+        <PopoverPrimitive.Positioner
+          collisionPadding={padding}
+          anchor={anchor}
+          {...(collisionAvoidance ? { collisionAvoidance } : {})}
+          align={align}
+          alignOffset={alignOffset}
+          side={side}
+          sideOffset={sideOffset}
+          className="isolate z-layer"
+        >
+          <PopoverPrimitive.Popup
+            data-slot="popover-content"
+            className={cn(
+              'z-layer flex w-72 max-w-(--available-width) origin-(--transform-origin) flex-col gap-3 rounded-menu bg-background p-4 text-sm text-popover-foreground layer-shadow outline-hidden duration-quick data-closed:duration-quick ease-(--ease-out) motion-reduce:animate-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.96]',
+              className,
+            )}
+            {...props}
+          />
+        </PopoverPrimitive.Positioner>
+      </OutsideToolbar>
     </PopoverPrimitive.Portal>
   )
 }

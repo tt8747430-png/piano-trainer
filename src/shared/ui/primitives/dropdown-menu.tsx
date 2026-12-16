@@ -3,13 +3,18 @@ import { Menu as MenuPrimitive } from '@base-ui/react/menu'
 import { cn } from '@/shared/lib'
 import { useLayerPadding } from '@/shared/lib/safe-area'
 import { ChevronRightIcon, CheckIcon } from 'lucide-react'
+import { OutsideToolbar, ToolbarItem } from './toolbar'
 
 function DropdownMenu({ ...props }: MenuPrimitive.Root.Props) {
   return <MenuPrimitive.Root data-slot="dropdown-menu" {...props} />
 }
 
 function DropdownMenuTrigger({ ...props }: MenuPrimitive.Trigger.Props) {
-  return <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
+  return (
+    <ToolbarItem>
+      <MenuPrimitive.Trigger data-slot="dropdown-menu-trigger" {...props} />
+    </ToolbarItem>
+  )
 }
 
 function DropdownMenuContent({
@@ -29,25 +34,27 @@ function DropdownMenuContent({
   const padding = useLayerPadding()
   return (
     <MenuPrimitive.Portal>
-      <MenuPrimitive.Positioner
-        collisionPadding={padding}
-        className="isolate z-layer outline-none"
-        align={align}
-        alignOffset={alignOffset}
-        side={side}
-        sideOffset={sideOffset}
-        anchor={anchor}
-        collisionAvoidance={collisionAvoidance}
-      >
-        <MenuPrimitive.Popup
-          data-slot="dropdown-menu-content"
-          className={cn(
-            'z-layer max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto glass-menu rounded-menu p-1.5 text-popover-foreground duration-quick data-closed:duration-quick ease-(--ease-out) motion-reduce:animate-none outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-[0.96]',
-            className,
-          )}
-          {...props}
-        />
-      </MenuPrimitive.Positioner>
+      <OutsideToolbar>
+        <MenuPrimitive.Positioner
+          collisionPadding={padding}
+          className="isolate z-layer outline-none"
+          align={align}
+          alignOffset={alignOffset}
+          side={side}
+          sideOffset={sideOffset}
+          anchor={anchor}
+          collisionAvoidance={collisionAvoidance}
+        >
+          <MenuPrimitive.Popup
+            data-slot="dropdown-menu-content"
+            className={cn(
+              'z-layer max-h-(--available-height) w-(--anchor-width) min-w-32 origin-(--transform-origin) overflow-x-hidden overflow-y-auto glass-menu rounded-menu p-1.5 text-popover-foreground duration-quick data-closed:duration-quick ease-(--ease-out) motion-reduce:animate-none outline-none data-[side=bottom]:slide-in-from-top-2 data-[side=inline-end]:slide-in-from-left-2 data-[side=inline-start]:slide-in-from-right-2 data-[side=left]:slide-in-from-right-2 data-[side=right]:slide-in-from-left-2 data-[side=top]:slide-in-from-bottom-2 data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:overflow-hidden data-closed:fade-out-0 data-closed:zoom-out-[0.96]',
+              className,
+            )}
+            {...props}
+          />
+        </MenuPrimitive.Positioner>
+      </OutsideToolbar>
     </MenuPrimitive.Portal>
   )
 }

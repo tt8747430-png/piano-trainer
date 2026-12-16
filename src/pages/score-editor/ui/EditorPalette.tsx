@@ -16,9 +16,9 @@ import {
 } from '@/entities/settings'
 import { chosenNotes } from '@/features/edit-score'
 import { setPaletteCategory } from '@/features/preferences'
-import { cn, useRovingFocus, useScrollMotion, useTabList } from '@/shared/lib'
+import { cn, useScrollMotion, useTabList } from '@/shared/lib'
 import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
-import { COARSE_REACH, KeysWait } from '@/shared/ui'
+import { COARSE_REACH, KeysWait, Toolbar, ToolbarItem } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldReason } from '../model/use-field-reason'
 import { FIELD_KEYS } from './field-keys'
@@ -351,7 +351,6 @@ function CategoryStrip({
     (category): category is Exclude<PaletteCategory, 'recent'> => category !== 'recent',
   )
   const strip = useRef<HTMLDivElement>(null)
-  const roving = useRovingFocus(strip)
   const motionOf = useScrollMotion()
   useEffect(() => {
     const box = strip.current
@@ -361,12 +360,9 @@ function CategoryStrip({
     box.scrollTo?.({ left, behavior: motionOf })
   }, [current, motionOf])
   return (
-    <motion.div
-      ref={strip}
-      layoutScroll
-      role="toolbar"
-      aria-label={t('palette.categories')}
-      {...roving}
+    <Toolbar
+      label={t('palette.categories')}
+      render={<motion.div ref={strip} layoutScroll />}
       className="flex min-w-0 flex-1 overflow-x-auto rounded-control bg-muted p-0.5 scrollbar-none"
     >
       {categories.map((category) => {
@@ -374,31 +370,32 @@ function CategoryStrip({
         const { sign, face } = CATEGORY_SIGN[category]
         const chosen = current === category
         return (
-          <button
-            key={category}
-            data-for={category}
-            type="button"
-            title={name}
-            aria-current={chosen}
-            onClick={() => onChoose(category)}
-            className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-foreground"
-          >
-            {chosen && glide ? (
-              <motion.span
-                layoutId="palette-category-mark"
-                transition={{ duration: SLIDE, ease: EASE }}
-                className={MARK}
-              />
-            ) : null}
-            {chosen && !glide ? <span className={MARK} /> : null}
-            <span aria-hidden className={cn('relative', FACE[face])}>
-              {sign}
-            </span>
-            <span className="sr-only">{name}</span>
-          </button>
+          <ToolbarItem key={category}>
+            <button
+              data-for={category}
+              type="button"
+              title={name}
+              aria-current={chosen}
+              onClick={() => onChoose(category)}
+              className="relative grid h-11 min-w-11 shrink-0 place-items-center rounded-thumb px-1.5 leading-none whitespace-nowrap text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out select-none hover:text-foreground focus-visible:-outline-offset-3 aria-[current=true]:text-foreground"
+            >
+              {chosen && glide ? (
+                <motion.span
+                  layoutId="palette-category-mark"
+                  transition={{ duration: SLIDE, ease: EASE }}
+                  className={MARK}
+                />
+              ) : null}
+              {chosen && !glide ? <span className={MARK} /> : null}
+              <span aria-hidden className={cn('relative', FACE[face])}>
+                {sign}
+              </span>
+              <span className="sr-only">{name}</span>
+            </button>
+          </ToolbarItem>
         )
       })}
-    </motion.div>
+    </Toolbar>
   )
 }
 
@@ -562,22 +559,24 @@ function PopoverKey({
   const why = useFieldReason(field)
   const name = t(FIELD_KEYS[field].label)
   return (
-    <button
-      type="button"
-      title={why ? `${name} · ${why}` : name}
-      aria-disabled={why === undefined ? undefined : true}
-      onClick={why === undefined ? () => view.openField(fieldOf(field)) : undefined}
-      className={cn(
-        ZONE_KEY,
-        'aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent',
-      )}
-    >
-      <span aria-hidden className={FACE[face]}>
-        {sign}
-      </span>
-      <span className="sr-only">{name}</span>
-      {why ? <span className="sr-only">{why}</span> : null}
-    </button>
+    <ToolbarItem>
+      <button
+        type="button"
+        title={why ? `${name} · ${why}` : name}
+        aria-disabled={why === undefined ? undefined : true}
+        onClick={why === undefined ? () => view.openField(fieldOf(field)) : undefined}
+        className={cn(
+          ZONE_KEY,
+          'aria-disabled:cursor-not-allowed aria-disabled:text-muted-foreground/40 aria-disabled:hover:bg-transparent',
+        )}
+      >
+        <span aria-hidden className={FACE[face]}>
+          {sign}
+        </span>
+        <span className="sr-only">{name}</span>
+        {why ? <span className="sr-only">{why}</span> : null}
+      </button>
+    </ToolbarItem>
   )
 }
 
@@ -602,7 +601,6 @@ export function NotationsZone({
   const saved = useSettings(selectPaletteCategory)
   const category = isNotationCategory(saved) ? saved : 'clef'
   const strip = useRef<HTMLDivElement>(null)
-  const roving = useRovingFocus(strip, true)
   const tabKeys = useTabList(strip, true)
   const zone = useId()
   const waits = useEditorState((state) =>
@@ -685,29 +683,28 @@ export function NotationsZone({
         </div>
         <fieldset disabled={takes.stage !== 'idle'} className="contents">
           {popovers ? (
-            <div
-              ref={strip}
-              role="toolbar"
-              aria-orientation="vertical"
-              aria-label={t('palette.popovers')}
-              {...roving}
+            <Toolbar
+              vertical
+              label={t('palette.popovers')}
               className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
             >
               {POPOVERS.map(({ field, sign, face }) => (
                 <PopoverKey key={field} field={field} sign={sign} face={face} />
               ))}
-              <button
-                type="button"
-                title={t('barline.rehearsalMark')}
-                onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
-                className={ZONE_KEY}
-              >
-                <span aria-hidden className={FACE.sans}>
-                  A
-                </span>
-                <span className="sr-only">{t('barline.rehearsalMark')}</span>
-              </button>
-            </div>
+              <ToolbarItem>
+                <button
+                  type="button"
+                  title={t('barline.rehearsalMark')}
+                  onClick={() => actions.dispatch({ type: 'barMarks', choice: 'rehearsalMark' })}
+                  className={ZONE_KEY}
+                >
+                  <span aria-hidden className={FACE.sans}>
+                    A
+                  </span>
+                  <span className="sr-only">{t('barline.rehearsalMark')}</span>
+                </button>
+              </ToolbarItem>
+            </Toolbar>
           ) : (
             <div
               ref={strip}
