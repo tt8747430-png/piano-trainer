@@ -1,90 +1,285 @@
 import { describe, expect, it } from 'vitest'
 import { readDraft } from '@/features/edit-score'
-import { MIDI_DIVISION, noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
+import { midi } from '@/shared/lib/music'
+import {
+  MIDI_DIVISION,
+  noteEvents,
+  standardMidiFile,
+  type TimedMidiEvent,
+} from '@/shared/lib/standard-midi-file'
 import { songOfMidi } from './song-of-midi'
+import { SongFileError } from './song-of-music-xml'
 
 const MIDI_QUARTER = MIDI_DIVISION
 const QUARTER = 10_080
 
-type Played = readonly [key: number, on: number, off: number, velocity: number]
+type Played = readonly [key: number, on: number, off: number]
 
-function track(name: string, notes: readonly Played[], channel: number) {
-  const events = noteEvents(
-    notes.map(([key, on, off, velocity]) => ({ key, on, off, velocity })),
+function track(
+  name: string,
+  notes: readonly Played[],
+  { channel = 0, events = [] }: { channel?: number; events?: readonly TimedMidiEvent[] } = {},
+) {
+  const played = noteEvents(
+    notes.map(([key, on, off]) => ({ key, on, off, velocity: 80 })),
     channel,
   )
   return {
-    events: [{ kind: 'name' as const, text: name, tick: 0 }, ...events],
-    end: Math.max(...notes.map(([, , off]) => off)),
+    events: [{ kind: 'name' as const, text: name, tick: 0 }, ...events, ...played],
+    end: Math.max(0, ...notes.map(([, , off]) => off), ...events.map((event) => event.tick)),
   }
 }
 
-function imported(...tracks: ReturnType<typeof track>[]) {
-  const read = songOfMidi(standardMidiFile(tracks), 'song.mid')
+function imported(tracks: ReturnType<typeof track>[], split = 60) {
+  const read = songOfMidi(standardMidiFile(tracks), 'song.mid', {
+    split: midi(split),
+    quantize: 'auto',
+  })
   const draft = readDraft(read.song.music)
+  const hand = (notes: typeof draft.hands.rh) => notes.map((n) => n.midi).sort()
   const notes = [
     ...draft.staves.flatMap((staff) => staff.notes),
     ...draft.hands.rh,
     ...draft.hands.lh,
   ]
-  return { leftOut: read.leftOut, notes }
+  return {
+    leftOut: read.leftOut,
+    draft,
+    rh: hand(draft.hands.rh),
+    lh: hand(draft.hands.lh),
+    played: notes
+      .map((n) => [n.midi, n.startTick, n.durationTicks])
+      .sort((a, b) => (a[1] ?? 0) - (b[1] ?? 0) || (a[0] ?? 0) - (b[0] ?? 0)),
+  }
 }
 
+const at = (quarters: number) => Math.round(quarters * MIDI_QUARTER)
+
 describe('a MIDI import', () => {
-  it('keeps a choir track’s chord, overlapping notes and every onset', () => {
-    const { leftOut, notes } = imported(
-      track(
-        'Soprano and Alto',
-        [
-          [72, 0, MIDI_QUARTER, 90],
-          [67, 0, MIDI_QUARTER, 90],
-          [74, MIDI_QUARTER, 2 * MIDI_QUARTER, 90],
-          [65, MIDI_QUARTER, 3 * MIDI_QUARTER, 90],
-          [77, 3 * MIDI_QUARTER, 4 * MIDI_QUARTER, 90],
-        ],
-        0,
-      ),
-    )
+  it('keeps a chord, overlapping notes and every onset and length', () => {
+    const { leftOut, played } = imported([
+      track('Soprano and Alto', [
+        [72, 0, at(1)],
+        [67, 0, at(1)],
+        [74, at(1), at(2)],
+        [65, at(1), at(3)],
+        [77, at(3), at(4)],
+      ]),
+    ])
 
     expect(leftOut).toEqual({})
-    expect(notes.map((n) => [n.midi, n.startTick, n.durationTicks]).sort()).toEqual(
-      [
-        [67, 0, QUARTER],
-        [72, 0, QUARTER],
-        [74, QUARTER, QUARTER],
-        [65, QUARTER, 2 * QUARTER],
-        [77, 3 * QUARTER, QUARTER],
-      ].sort(),
-    )
+    expect(played).toEqual([
+      [67, 0, QUARTER],
+      [72, 0, QUARTER],
+      [65, QUARTER, 2 * QUARTER],
+      [74, QUARTER, QUARTER],
+      [77, 3 * QUARTER, QUARTER],
+    ])
   })
 
   it('keeps a note far shorter and softer than the rest', () => {
-    const { notes } = imported(
+    const read = songOfMidi(
+      standardMidiFile([
+        {
+          events: [
+            { kind: 'name', text: 'Melody', tick: 0 },
+            ...noteEvents([{ key: 72, on: 0, off: at(1), velocity: 90 }], 0),
+            ...noteEvents([{ key: 76, on: at(1), off: at(1) + 8, velocity: 4 }], 0),
+          ],
+          end: at(2),
+        },
+      ]),
+      'song.mid',
+    )
+    const draft = readDraft(read.song.music)
+
+    expect(draft.hands.rh.map((n) => [n.midi, n.startTick])).toContainEqual([76, QUARTER])
+  })
+
+  it('snaps a slightly uneven performance onto the beat', () => {
+    const { played } = imported([
+      track('Melody', [
+        [72, 7, at(1) - 12],
+        [74, at(1) - 9, at(2) + 5],
+        [76, at(2) + 11, at(3) - 3],
+      ]),
+    ])
+
+    expect(played).toEqual([
+      [72, 0, QUARTER],
+      [74, QUARTER, QUARTER],
+      [76, 2 * QUARTER, QUARTER],
+    ])
+  })
+
+  it('snaps notes played in threes to triplets', () => {
+    const third = MIDI_QUARTER / 3
+    const early = [0, 3, -2, 2, -3, 1]
+    const { played } = imported([
+      track(
+        'Melody',
+        [72, 74, 76, 77, 76, 74].map((key, i): Played => [
+          key,
+          i * third + (early[i] ?? 0),
+          (i + 1) * third - 4,
+        ]),
+      ),
+    ])
+
+    expect(played.map(([, start, length]) => [start, length])).toEqual(
+      [0, 1, 2, 3, 4, 5].map((i) => [(i * QUARTER) / 3, QUARTER / 3]),
+    )
+  })
+
+  it('splits one piano track between the hands at the chosen key', () => {
+    const piano = () => [
+      track('Piano', [
+        [48, 0, at(1)],
+        [57, 0, at(1)],
+        [72, 0, at(1)],
+      ]),
+    ]
+
+    expect(imported(piano())).toMatchObject({ rh: [72], lh: [48, 57] })
+    expect(imported(piano(), 55)).toMatchObject({ rh: [57, 72], lh: [48] })
+  })
+
+  it('gives two piano tracks to the hands by register, whatever their notes cross', () => {
+    const { rh, lh } = imported([
+      track('Piano left hand', [
+        [43, 0, at(1)],
+        [64, at(1), at(2)],
+      ]),
+      track('Piano right hand', [
+        [72, 0, at(1)],
+        [76, at(1), at(2)],
+      ]),
+    ])
+
+    expect({ rh, lh }).toEqual({ rh: [72, 76], lh: [43, 64] })
+  })
+
+  it('gives each of several tracks with no piano name its own staff, as a lead sheet', () => {
+    const { draft } = imported([
+      track('Soprano', [[72, 0, at(1)]]),
+      track('Alto', [[67, 0, at(1)]]),
+      track('Bass', [[48, 0, at(1)]]),
+    ])
+
+    expect(
+      draft.staves.map((staff) => [staff.name, staff.clef, staff.notes.map((n) => n.midi)]),
+    ).toEqual([
+      ['Soprano', 'treble', [72]],
+      ['Alto', 'treble', [67]],
+      ['Bass', 'bass', [48]],
+    ])
+    expect(draft.leadSheet).toBe(true)
+  })
+
+  it('keeps the time signature, and a change of it on a bar line as a new section', () => {
+    const { draft } = imported([
+      track('Melody', [[72, 0, at(10)]], {
+        events: [
+          { kind: 'time', count: 3, unit: 4, click: 24, tick: 0 },
+          { kind: 'time', count: 4, unit: 4, click: 24, tick: at(6) },
+        ],
+      }),
+    ])
+
+    expect(draft.meter).toBe('3/4')
+    expect(draft.sections.map((section) => section.heading.meter)).toEqual([undefined, '4/4'])
+    expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
+  })
+
+  it('reports a time change that falls inside a bar instead of dropping it silently', () => {
+    const { leftOut, draft } = imported([
+      track('Melody', [[72, 0, at(8)]], {
+        events: [
+          { kind: 'time', count: 4, unit: 4, click: 24, tick: 0 },
+          { kind: 'time', count: 3, unit: 4, click: 24, tick: at(5) },
+        ],
+      }),
+    ])
+
+    expect(leftOut).toEqual({ meters: 1 })
+    expect(draft.sections).toHaveLength(1)
+  })
+
+  it('reports a change between simple and compound time instead of dropping it silently', () => {
+    const { leftOut, draft } = imported([
+      track('Melody', [[72, 0, at(8)]], {
+        events: [
+          { kind: 'time', count: 3, unit: 4, click: 24, tick: 0 },
+          { kind: 'time', count: 6, unit: 8, click: 36, tick: at(6) },
+        ],
+      }),
+    ])
+
+    expect(leftOut).toEqual({ meters: 1 })
+    expect(draft.meter).toBe('3/4')
+  })
+
+  it('takes the opening tempo and marks a later change on the note it reaches', () => {
+    const { draft } = imported([
       track(
         'Melody',
         [
-          [72, 0, MIDI_QUARTER, 90],
-          [76, MIDI_QUARTER, MIDI_QUARTER + 8, 4],
+          [72, 0, at(4)],
+          [74, at(4), at(8)],
         ],
-        0,
+        {
+          events: [
+            { kind: 'tempo', quarters: 90, tick: 0 },
+            { kind: 'tempo', quarters: 120, tick: at(4) },
+          ],
+        },
       ),
-    )
+    ])
 
-    expect(notes.map((n) => [n.midi, n.startTick])).toContainEqual([76, QUARTER])
+    expect(draft.tempo).toBe(90)
+    expect(draft.hands.rh.map((n) => [n.midi, n.marks?.tempo])).toEqual([
+      [72, undefined],
+      [74, 120],
+    ])
   })
 
-  it('keeps every track: a piano track beside a choir track', () => {
-    const { leftOut, notes } = imported(
-      track('Soprano', [[72, 0, 4 * MIDI_QUARTER, 90]], 0),
-      track('Piano', [[48, 0, 4 * MIDI_QUARTER, 80]], 1),
-    )
+  it('keeps the sustain pedal', () => {
+    const { draft } = imported([
+      track('Piano', [[60, 0, at(4)]], {
+        events: [
+          { kind: 'control', channel: 0, controller: 64, value: 127, tick: 0 },
+          { kind: 'control', channel: 0, controller: 64, value: 0, tick: at(2) },
+        ],
+      }),
+    ])
 
-    expect(leftOut).toEqual({})
-    expect(notes.map((n) => [n.midi, n.startTick, n.durationTicks]).sort()).toEqual(
-      [
-        [48, 0, 4 * QUARTER],
-        [72, 0, 4 * QUARTER],
-      ].sort(),
-    )
+    expect(draft.pedal).toEqual([
+      { tick: 0, kind: 'down' },
+      { tick: 2 * QUARTER, kind: 'up' },
+    ])
+  })
+
+  it('reports drum notes as left out and keeps the rest', () => {
+    const { leftOut, played } = imported([
+      track('Melody', [[72, 0, at(1)]]),
+      track(
+        'Drums',
+        [
+          [36, 0, at(1)],
+          [38, at(1), at(2)],
+        ],
+        { channel: 9 },
+      ),
+    ])
+
+    expect(leftOut).toEqual({ notes: 2 })
+    expect(played).toEqual([[72, 0, QUARTER]])
+  })
+
+  it('refuses a file with no notes as not a score', () => {
+    const empty = standardMidiFile([track('Nothing', [])])
+
+    expect(() => songOfMidi(empty, 'empty.mid')).toThrow(SongFileError)
+    expect(() => songOfMidi(empty, 'empty.mid')).toThrow('not-a-score')
   })
 })

@@ -176,36 +176,94 @@ describe('mscxToMusicXml', () => {
   })
 })
 
+const quarter = (step: string, notations = '') =>
+  `<note><pitch><step>${step}</step><octave>5</octave></pitch><duration>1</duration><voice>1</voice><type>quarter</type>${notations}</note>`
+const above = (mark: string) =>
+  `<direction placement="above"><direction-type>${mark}</direction-type></direction>`
+const below = (mark: string) =>
+  `<direction placement="below"><direction-type>${mark}</direction-type></direction>`
+
+const EVERY_LINE_AND_SIGN = `<?xml version="1.0" encoding="UTF-8"?>
+<score-partwise version="4.0">
+  <part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>
+  <part id="P1">
+    <measure number="1">
+      <attributes><divisions>1</divisions><time><beats>4</beats><beat-type>4</beat-type></time><clef><sign>G</sign><line>2</line></clef></attributes>
+      ${above('<segno/>')}${above('<wedge type="crescendo"/>')}${below('<pedal type="start" line="yes"/>')}
+      ${quarter('C', '<notations><slur type="start" number="1"/></notations>')}${quarter('D')}
+      ${quarter('E', '<notations><slur type="stop" number="1"/></notations>')}${above('<wedge type="stop"/>')}${quarter('F')}
+    </measure>
+    <measure number="2">
+      ${above('<octave-shift type="down" size="8"/>')}${quarter('G')}${quarter('A')}${quarter('G')}${quarter('F')}
+      ${above('<octave-shift type="stop" size="8"/>')}${below('<pedal type="stop" line="yes"/>')}
+    </measure>
+    <measure number="3">
+      <barline location="left"><ending number="1" type="start"/></barline>
+      ${quarter('E')}${quarter('D')}${quarter('C')}${quarter('D')}
+      <barline location="right"><bar-style>light-heavy</bar-style><ending number="1" type="stop"/><repeat direction="backward"/></barline>
+    </measure>
+    <measure number="4">
+      <barline location="left"><ending number="2" type="start"/></barline>
+      ${above('<coda/>')}${quarter('C')}${quarter('C')}${quarter('C')}${quarter('C')}
+      <barline location="right"><bar-style>light-heavy</bar-style><ending number="2" type="discontinue"/></barline>
+    </measure>
+  </part>
+</score-partwise>`
+
+const throughMuseScore = (musicXml: string) => ({
+  first: readMusicXml(musicXml),
+  again: readMusicXml(mscxToMusicXml(musicXmlToMscx(musicXml))),
+})
+
 describe('musicXmlToMscx', () => {
-  const roundTrip = () => {
-    const musicXml = mscxToMusicXml(MUSESCORE_3)
-    return {
-      first: readMusicXml(musicXml),
-      again: readMusicXml(mscxToMusicXml(musicXmlToMscx(musicXml))),
-    }
-  }
-  const played = (score: ReturnType<typeof readMusicXml>) =>
-    score.notes.map(({ midi, startTick, durationTicks }) => [midi, startTick, durationTicks])
+  it('writes a score that reads back as the same notes, marks, words, bars and pedal', () => {
+    const { first, again } = throughMuseScore(mscxToMusicXml(MUSESCORE_3))
 
-  it('writes a score whose notes read back unchanged', () => {
-    const { first, again } = roundTrip()
-
-    expect(played(again)).toEqual(played(first))
+    expect(again.notes).toEqual(first.notes)
+    expect(again.bars).toEqual(first.bars)
+    expect(again.pedal).toEqual(first.pedal)
   })
 
-  it('writes a score whose chord symbols, staves, bars and credits read back unchanged', () => {
-    const { first, again } = roundTrip()
+  it('writes a score whose chord symbols, staves and credits read back unchanged', () => {
+    const { first, again } = throughMuseScore(mscxToMusicXml(MUSESCORE_3))
 
     expect(again.chords).toEqual(first.chords)
     expect(again.staves.map((staff) => staff.clef)).toEqual(['treble', 'bass'])
-    expect(again.bars.map((bar) => [bar.ticks, bar.repeatStart, bar.barline])).toEqual(
-      first.bars.map((bar) => [bar.ticks, bar.repeatStart, bar.barline]),
-    )
     expect([again.title, again.composer, again.lyricist, again.arranger]).toEqual([
       first.title,
       first.composer,
       first.lyricist,
       first.arranger,
     ])
+  })
+
+  it('carries a slur, a hairpin, an octave line and the pedal through MuseScore', () => {
+    const { first, again } = throughMuseScore(EVERY_LINE_AND_SIGN)
+
+    expect(first.notes.slice(0, 8).map((note) => Object.keys(note.marks ?? {}).sort())).toEqual([
+      ['hairpin', 'slurStart'],
+      [],
+      ['slurEnd'],
+      ['hairpin'],
+      ['octave'],
+      ['octave'],
+      ['octave'],
+      ['octave'],
+    ])
+    expect(first.pedal.map((event) => event.kind)).toEqual(['down', 'up'])
+    expect(again.notes).toEqual(first.notes)
+    expect(again.pedal).toEqual(first.pedal)
+  })
+
+  it('carries a segno, first and second endings, a repeat and a coda through MuseScore', () => {
+    const { first, again } = throughMuseScore(EVERY_LINE_AND_SIGN)
+
+    expect(first.bars.map(({ startTick: _, ticks: __, ...marks }) => marks)).toEqual([
+      { segno: true },
+      {},
+      { ending: 1, barline: 'repeat' },
+      { ending: 2, barline: 'final', coda: true },
+    ])
+    expect(again.bars).toEqual(first.bars)
   })
 })
