@@ -1,4 +1,13 @@
-import { keyText, PIECE_TEMPO, tempoUpTo, type KeyText } from '@/entities/piece'
+import {
+  keyText,
+  PIECE_TEMPO,
+  tempoUpTo,
+  type KeyText,
+  withEveryStaff,
+  type Draft,
+  type DraftNote,
+  type DraftSection,
+} from '@/entities/piece'
 import { transposeChord, transposeNotes } from '@/shared/lib/arrangement'
 import {
   beatUnit,
@@ -13,7 +22,6 @@ import {
   type Key,
   type TempoUnit,
 } from '@/shared/lib/music'
-import { withEveryStaff, type Draft, type DraftNote, type DraftSection } from './draft'
 
 function moved(notes: readonly DraftNote[], from: Key, to: Key): DraftNote[] {
   return transposeNotes(notes, from.tonic, to.tonic).map((n) => {

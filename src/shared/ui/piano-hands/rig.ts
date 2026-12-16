@@ -13,8 +13,8 @@ import {
   type Material,
   type Object3D,
 } from 'three'
-import { FINGERS, type Angles, type FingerName, type Side } from '../../model/fingers'
-import { PLAY_Z } from '../../model/keys'
+import { FINGERS, type Angles, type FingerName, type Side } from './fingers'
+import { PLAY_Z } from './keys'
 
 const chainOf = (finger: FingerName): readonly string[] =>
   finger === 'thumb'

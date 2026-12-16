@@ -1,9 +1,8 @@
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useSetSearch } from '@/shared/lib'
+import { useSetSearch, useSearchPalette } from '@/shared/lib'
 import { SearchField } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { useSearchPalette } from '@/widgets/search-palette'
 import type { SongsFilter } from '../model/songs-filter'
 
 export function LibrarySearch({

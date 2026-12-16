@@ -1,10 +1,9 @@
 import type { Midi, Tick } from '@/shared/lib/music'
 import { ticksOf } from '@/shared/lib/notation'
 import { caretPlaces, itemAt, nextCaret, snapToChord, tapPlaces } from './caret'
-import type { Draft, Layer } from './draft'
+import { type Draft, type Layer, barAt, barsOf, totalTicks } from '@/entities/piece'
 import { notesAt } from './notes'
 import type { CaretMove, EditorState, Selection, TickSpan } from './state'
-import { barAt, barsOf, totalTicks } from './timeline'
 
 export function placed(draft: Draft, layer: Layer, caret: Tick): Tick {
   const kept = Math.max(0, Math.min(caret, totalTicks(draft)))

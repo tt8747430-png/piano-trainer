@@ -1,4 +1,4 @@
-import { barAt } from './timeline'
+import { barAt } from '@/entities/piece'
 import { chosenNotes } from './chosen'
 import { notesOf } from './notes'
 import { selectionSpan } from './caret-moves'

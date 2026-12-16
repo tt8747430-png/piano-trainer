@@ -15,15 +15,17 @@ import {
 import { LookFields, createOwnLesson, saveOwnCourse } from '@/features/manage-items'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
-import { LessonIcon, PanelPopover, type EditAction } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
 import {
-  LocalScreen,
+  LessonIcon,
+  PanelPopover,
+  type EditAction,
   Properties,
   PropertyRow,
   type AddGroup,
   type DocRow,
-} from '@/widgets/document'
+} from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
+import { LocalScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 
 const levelLessons = (locale: Locale) =>

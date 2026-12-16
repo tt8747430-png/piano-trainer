@@ -1,6 +1,14 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useState } from 'react'
-import { isOwnSongId, selectOwnSong, usePiecesStoreApi, type PieceId } from '@/entities/piece'
+import {
+  isOwnSongId,
+  selectOwnSong,
+  usePiecesStoreApi,
+  type PieceId,
+  barAt,
+  barsOf,
+  type Draft,
+} from '@/entities/piece'
 import { useProgressStoreApi } from '@/entities/progress'
 import {
   selectRecorder,
@@ -26,10 +34,7 @@ import {
   type Along,
   type RecorderProgressSource,
   type RecorderStage,
-  barAt,
-  barsOf,
   takeParts,
-  type Draft,
   type EditorStore,
   type TakeInto,
 } from '@/features/edit-score'

@@ -1,10 +1,10 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { courseLesson } from '@/entities/course'
 import { lessonById, lessonPlace } from '@/entities/lesson'
 import { entryTitles, useRepertoire } from '@/entities/piece'
 import type { Step, StepKind } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
+import { courseLesson } from '../model/selectors'
 
 export interface StepTitle {
   readonly primary: string

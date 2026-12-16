@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { readDraft } from '@/features/edit-score'
+import { readDraft } from '@/entities/piece'
 import { midi } from '@/shared/lib/music'
 import {
   MIDI_DIVISION,

@@ -4,12 +4,8 @@ import { useTranslation } from 'react-i18next'
 import { usePatternBook } from '@/entities/pattern'
 import { BackButton, ButtonLink } from '@/shared/ui'
 import { PatternTile } from '@/widgets/score-view'
-import {
-  PracticeLibrary,
-  useAccompanimentLibrary,
-  useArrangeMode,
-  useLibraryNew,
-} from '@/widgets/collection'
+import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
+import { useAccompanimentLibrary } from '@/features/manage-items'
 
 export function AccompanimentPage() {
   const { t } = useTranslation('practice')

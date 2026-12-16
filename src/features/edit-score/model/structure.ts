@@ -6,7 +6,7 @@ import {
   type DraftHeading,
   type DraftNote,
   type DraftSection,
-} from './draft'
+} from '@/entities/piece'
 
 export type Heading = DraftHeading
 

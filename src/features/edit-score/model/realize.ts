@@ -12,11 +12,10 @@ import {
 } from '@/shared/lib/music'
 import type { BarRange } from './bars'
 import { clefAt } from './clefs'
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer, barsOf, chordsAt } from '@/entities/piece'
 import { chosenBars } from './form-edits'
 import { notesOf, withNotes } from './notes'
 import type { EditorState } from './state'
-import { barsOf, chordsAt } from './timeline'
 
 const OCTAVE = 12
 const BELOW_STAFF = 4

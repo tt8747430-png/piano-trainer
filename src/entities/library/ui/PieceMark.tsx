@@ -1,7 +1,7 @@
-import { FOLDER_PICTURE_ICONS, useLibrary } from '@/entities/library'
-import type { Entry } from '@/entities/piece'
+import { IncipitStaff, type Entry } from '@/entities/piece'
 import { TileMark } from '@/shared/ui'
-import { IncipitStaff } from './IncipitStaff'
+import { useLibrary } from '../model/context'
+import { FOLDER_PICTURE_ICONS } from './folder-pictures'
 
 export function PieceMark({ entry }: { entry: Entry }) {
   const look = useLibrary((state) => state.songLooks[entry.id])

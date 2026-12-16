@@ -1,7 +1,7 @@
 import type { LucideIcon } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FolderTile, useFolderName, type ShelvedEntry } from '@/entities/library'
+import { FolderTile, useFolderName, type ShelvedEntry, PieceMark } from '@/entities/library'
 import { entryTitles, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { cn, daySaid, flipped, matchesQuery, useMediaQuery, useNow, LAPTOP } from '@/shared/lib'
@@ -17,7 +17,6 @@ import {
   type MenuAction,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { PieceMark } from '@/widgets/item-head'
 import { useEntryFace, PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 
 export interface ShelfItem {

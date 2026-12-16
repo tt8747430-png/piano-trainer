@@ -9,22 +9,22 @@ import {
   usePieces,
   usePiecesStoreApi,
   type Piece,
+  arrangePiece,
+  simplifies,
+  type SongVersion,
+  type PracticeChoice,
 } from '@/entities/piece'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import { useProgress, useProgressStoreApi, withWaitScore } from '@/entities/progress'
 import { WEAK } from '@/entities/take'
 import {
-  arrangePiece,
   readStaves,
-  simplifies,
   stavesParam,
-  type SongVersion,
   trackOf,
   withTrack,
   writtenBarAt,
   writtenBarOf,
   type PlayerStaves,
-  type PracticeChoice,
   type TrackChoice,
   type TrackId,
   waitsForNotes,

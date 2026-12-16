@@ -3,11 +3,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseLesson } from '@/entities/course'
 import { blankLesson, lessonById, type Lesson } from '@/entities/lesson'
-import { useLessonDraft } from '@/features/edit-score'
+import { useLessonDraft, DraftGate } from '@/features/edit-score'
 import { localText, useLocale } from '@/shared/i18n'
 import { useUp } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { say } from '@/shared/ui'
+import { say, NotOpen } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { exampleTarget } from '../model/editor-target'
 import {
@@ -18,7 +18,6 @@ import {
   type ExampleRefusal,
   type NotesBlock,
 } from '../model/example-music'
-import { DraftGate, NotOpen } from '@/widgets/document'
 import { ScoreEditor } from './ScoreEditor'
 
 export function ExampleEditorPage() {

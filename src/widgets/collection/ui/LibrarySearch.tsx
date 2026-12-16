@@ -23,8 +23,9 @@ import {
   type LibraryShown,
   libraryFiltersOn,
   type PracticeLibraryView,
-} from '../model/library-view'
-import type { GroupWord, LibraryKind } from '../model/library-words'
+  type GroupWord,
+  type LibraryKind,
+} from '@/features/manage-items'
 
 export function LibrarySearch({
   kind,

@@ -1,7 +1,6 @@
 import { useNavigate, useSearch } from '@tanstack/react-router'
 import { useEffect } from 'react'
-import { OPEN_PLAINLY } from '@/shared/lib'
-import { useSearchPalette } from '@/widgets/search-palette'
+import { OPEN_PLAINLY, useSearchPalette } from '@/shared/lib'
 
 export function SearchPage() {
   const { q } = useSearch({ from: '/shell/search' })

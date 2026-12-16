@@ -70,3 +70,33 @@ export {
   replyToComment,
   restoreComments,
 } from './comments'
+export { addSong } from './add-song'
+export { importSong } from './import-song'
+export { useDuplicateSong } from './use-duplicate-song'
+export {
+  ALL,
+  FAVOURITES,
+  HIDDEN,
+  KEY_MODES,
+  MINE,
+  PRACTICE_SORTS,
+  RECENT,
+  libraryFiltersOn,
+  libraryShown,
+  type KeyMode,
+  type LibraryGroup,
+  type LibraryItem,
+  type LibraryPicture,
+  type LibraryShown,
+  type PracticeLibraryView,
+  type PracticeSort,
+  type ShownSection,
+} from './model/library-view'
+export { libraryFoldId, type GroupWord, type LibraryKind } from './model/library-words'
+export { patternItemId, useAccompanimentLibrary } from './model/use-accompaniment-library'
+export {
+  useArrangedLibrary,
+  useLibraryArrangement,
+  useMoveItem,
+  type ArrangeSheet,
+} from './model/use-arranged-library'

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { isPiece, type Entry } from '@/entities/piece'
 import { cn } from '@/shared/lib'
+import { isPiece, type Entry } from '../model/types'
 import { incipitSteps } from '../model/incipit'
 
 const LINES = [13, 17.5, 22, 26.5, 31]

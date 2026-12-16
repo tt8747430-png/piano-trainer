@@ -13,8 +13,14 @@ import {
   type PieceId,
 } from '@/entities/piece'
 import { selectView } from '@/entities/views'
-import { useOriginalDraft, useDuplicateSong } from '@/features/edit-score'
-import { MovePlaces, NewFolderPage, useLibraryActs, useSongActions } from '@/features/manage-items'
+import { useOriginalDraft } from '@/features/edit-score'
+import {
+  MovePlaces,
+  NewFolderPage,
+  useLibraryActs,
+  useSongActions,
+  useDuplicateSong,
+} from '@/features/manage-items'
 import { songToShare, useShareSong } from '@/features/share'
 import { SongExportRows } from '@/features/files'
 import { useForgetScreens, type SettingsWindowPage, type SettingsWindowState } from '@/shared/lib'

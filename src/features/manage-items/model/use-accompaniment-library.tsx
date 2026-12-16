@@ -21,9 +21,10 @@ import {
   type PatternId,
   type PatternRef,
 } from '@/entities/pattern'
-import { togglePatternFavourite, toggleHidden } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import type { RowAction } from '@/shared/ui'
+import { togglePatternFavourite } from '../toggle-pattern-favourite'
+import { toggleHidden } from '../toggle-hidden'
 import { MINE, type LibraryGroup, type LibraryItem } from './library-view'
 
 const BOOKS: readonly AccompanimentPart[] = [...METHOD_BOOK_IDS, 'styles']

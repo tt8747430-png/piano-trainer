@@ -1,4 +1,4 @@
-import type { SongVersion } from '@/features/playback'
+import { type SongVersion } from '@/entities/piece'
 
 export interface PlayedAs {
   readonly transpose: number

@@ -1,6 +1,5 @@
 import { useMemo } from 'react'
-import { useSectionHeading } from '@/entities/piece'
-import { type Draft } from '@/features/edit-score'
+import { useSectionHeading, type Draft } from '@/entities/piece'
 
 export function useHeadings(draft: Draft): readonly string[] {
   const named = useSectionHeading()

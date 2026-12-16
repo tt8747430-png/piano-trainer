@@ -2,7 +2,7 @@ import { useRouterState } from '@tanstack/react-router'
 import { useEffect } from 'react'
 import { useSettingsStoreApi } from '@/entities/settings'
 import { notePracticeOpened } from '@/features/preferences'
-import { practicePageAt } from '../model/practice-pages'
+import { practicePageAt } from '@/shared/ui'
 
 export function usePracticeVisits(): void {
   const store = useSettingsStoreApi()

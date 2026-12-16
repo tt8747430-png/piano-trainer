@@ -14,12 +14,12 @@ import {
 } from './bars'
 import { snapToChord } from './caret'
 import { selectionSpan, startOf } from './caret-moves'
-import type { Draft } from './draft'
+import { type Draft, barAt, barsOf, chordPlacedAt, chordWrittenAt } from '@/entities/piece'
 import { chordLookToggled, setChord } from './chords'
 import { commit } from './history'
 import { newSection } from './sections'
 import type { BarEdit, EditorState, Selection } from './state'
-import { barAt, barsOf, barsSpan, chordPlacedAt, chordWrittenAt } from './timeline'
+import { barsSpan } from './timeline'
 
 function selectedBars(draft: Draft, selection: Selection): BarRange {
   const { from, to } = selectionSpan(selection)

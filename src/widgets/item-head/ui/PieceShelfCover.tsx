@@ -1,8 +1,14 @@
 import { useMemo } from 'react'
 import { useLibrary } from '@/entities/library'
-import { entryTitles, isPiece, shownCredits, useCreditNames, type Entry } from '@/entities/piece'
+import {
+  entryTitles,
+  isPiece,
+  shownCredits,
+  useCreditNames,
+  type Entry,
+  incipitSteps,
+} from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
-import { incipitSteps } from '../model/incipit'
 import { PieceCover } from './PieceCover'
 
 const WIDTH = 150

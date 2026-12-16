@@ -1,4 +1,4 @@
-import type { Draft } from '@/features/edit-score'
+import { type Draft } from '@/entities/piece'
 import type { TimeSignature } from '@/shared/lib/music'
 import { drawnAs, notate, type NextLine, type Score, type TimedMusic } from '@/shared/lib/notation'
 import { lineMusic, linesOf, oneLine, timeBeforeLine, type SheetLineBars } from './line-music'

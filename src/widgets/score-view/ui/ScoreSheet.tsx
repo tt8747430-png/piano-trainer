@@ -7,8 +7,11 @@ import {
   usePrintedNames,
   useStaffNames,
   staffGapOf,
+  barAt,
+  barsOf,
+  type Draft,
+  type Layer,
 } from '@/entities/piece'
-import { barAt, barsOf, type Draft, type Layer } from '@/features/edit-score'
 import {
   PAGE,
   paginate,

@@ -2,11 +2,10 @@ import { MIDDLE_C, nameChords, readChordSymbol, type Chord, type Midi } from '@/
 import { stepOf } from './caret-moves'
 import { setChord } from './chords'
 import { commit } from './history'
-import { isHandLayer } from './draft'
+import { isHandLayer, barAt, totalTicks } from '@/entities/piece'
 import { addToChord, insertNotes, makeRoom, notesAt, repitchNotes, writeNotes } from './notes'
 import { withRatio } from './ratios'
 import type { EditorState, Struck } from './state'
-import { barAt, totalTicks } from './timeline'
 
 const STRUCK_TOGETHER_MS = 100
 

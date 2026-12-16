@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFixedT, type Locale, type LocalText } from '@/shared/i18n'
-import { AddRow, DocText, RowGroups, type AddGroup, type DocRow } from '@/widgets/document'
+import { AddRow, DocText, RowGroups, type AddGroup, type DocRow } from '@/shared/ui'
 
 export function CourseParts({
   locale,

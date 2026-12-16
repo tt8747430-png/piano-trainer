@@ -111,14 +111,13 @@ export { usePlayKey } from './use-play-key'
 export {
   NO_KEYS,
   PianoKeyboard,
-  keyFill,
   nameMark,
   toneMark,
   unmarked,
-  type KeyFill,
   type KeyMark,
   type ShownKeys,
 } from './piano-keyboard'
+export { PianoHands, type KeyTag } from './piano-hands'
 
 export { RoundButton } from './RoundButton'
 export { RoundLink } from './RoundLink'
@@ -234,3 +233,16 @@ export { RailPanelWindow, RailPanelWidth, type PanelMode, type PanelWindow } fro
 
 export { ResizeGrip } from './ResizeGrip'
 export { useModeTabs } from './mode-tabs'
+export {
+  PRACTICE_GROUPS,
+  PRACTICE_PAGE_IDS,
+  PRACTICE_PAGES,
+  practicePageAt,
+  type PracticePageId,
+} from './practice-pages'
+export { usePageWords } from './use-page-words'
+export { AddRow, type AddGroup } from './AddRow'
+export { DocText, Properties, PropertyRow } from './DocFields'
+export { RowGroups, type DocRow } from './RowGroups'
+export type { RowOrder } from './row-order'
+export { NotOpen } from './NotOpen'

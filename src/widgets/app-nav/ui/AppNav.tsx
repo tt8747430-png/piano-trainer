@@ -20,13 +20,14 @@ import {
   useMediaQuery,
   useShownLocation,
   LAPTOP,
+  useSearchPalette,
 } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { keyHint, useShortcutsPlatform, useShortcuts, type Combo } from '@/shared/lib/shortcuts'
 import { Avatar } from '@/shared/ui'
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/shared/ui/primitives/tooltip'
-import { useSearchPalette } from '@/widgets/search-palette'
-import { SongsPlaces, useSongsPlaceShown } from '@/widgets/collection'
+import { SongsPlaces } from './SongsPlaces'
+import { useSongsPlaceShown } from './use-songs-place'
 import { SidebarAccount } from './SidebarAccount'
 import { SidebarRecents } from './SidebarRecents'
 import { SidebarSearch } from './SidebarSearch'

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { sectionKey } from '@/features/edit-score'
+import { sectionKey } from '@/entities/piece'
 import { useEditorState } from './editor-context'
 import { useSignatureFrom } from './use-signature-from'
 

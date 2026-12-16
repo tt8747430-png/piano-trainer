@@ -1,4 +1,3 @@
-import { CircleAlert, LoaderCircle, Lock, Pencil, WifiOff } from 'lucide-react'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
@@ -7,78 +6,12 @@ import {
   DraftStatus,
   PublishWord,
   type ContentDraft,
-  type DraftLoad,
+  DraftGate,
 } from '@/features/edit-score'
 import type { Locale } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { ButtonLink, Said, ScreenHeader, type EditAction } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
+import { ButtonLink, NotOpen, ScreenHeader, type EditAction } from '@/shared/ui'
 import { languageActions } from './LanguageChoice'
-
-const WHY_ICONS = {
-  editors: Pencil,
-  admins: Lock,
-  opening: LoaderCircle,
-  offline: WifiOff,
-  failed: CircleAlert,
-  missing: CircleAlert,
-} as const
-
-export function NotOpen({
-  kind = 'editors',
-  line,
-  why,
-  quiet = false,
-  children,
-}: {
-  kind?: keyof typeof WHY_ICONS
-  line: string
-  why?: string
-  quiet?: boolean
-  children?: ReactNode
-}) {
-  const { t } = useTranslation('editor')
-  const detail =
-    why ??
-    (kind === 'opening' || kind === 'offline' || kind === 'failed'
-      ? t(`original.${kind}Why`)
-      : undefined)
-  return (
-    <Said
-      icon={WHY_ICONS[kind]}
-      title={line}
-      {...(detail ? { description: detail } : {})}
-      action={children}
-      primary={!quiet}
-      quiet={quiet}
-      busy={kind === 'opening'}
-    />
-  )
-}
-
-export function DraftGate({
-  load,
-  reopen,
-  back,
-}: {
-  load: DraftLoad<unknown>
-  reopen: () => void
-  back?: ReactNode
-}) {
-  const { t } = useTranslation('editor')
-  if (load.state === 'ready') return null
-  if (load.state === 'loading') return <NotOpen kind="opening" line={t('original.opening')} />
-  const retry = <Button onClick={reopen}>{t('original.retry')}</Button>
-  return load.reason === 'offline' ? (
-    <NotOpen kind="offline" line={t('original.offline')} quiet>
-      {back ?? retry}
-    </NotOpen>
-  ) : (
-    <NotOpen kind="failed" line={t('original.failed')}>
-      {retry}
-    </NotOpen>
-  )
-}
 
 export function DraftScreen<T>({
   draft,

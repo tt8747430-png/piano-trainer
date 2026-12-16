@@ -1,6 +1,5 @@
 import { useEffect, useEffectEvent, useRef, useState } from 'react'
-import { useProgressStoreApi, type RunKey } from '@/entities/progress'
-import { recordAnswer, recordDay, usePracticeClock, recordRun } from '@/features/progress'
+import type { QuizAnswer, RunKey, RunResult } from '@/entities/progress'
 import type { Midi } from '@/shared/lib/music'
 import { usePlay, usePlayback, useServices } from '@/shared/lib/services'
 import { drawRound, type Asks } from './draw'
@@ -44,7 +43,13 @@ export interface TrainerRun {
   readonly hearing: boolean
 }
 
+interface TrainerRecord {
+  answered(answer: QuizAnswer | null, at: Date): void
+  ran(key: RunKey, run: RunResult, at: Date): void
+}
+
 export interface TrainerOptions {
+  readonly record: TrainerRecord
   readonly rounds: number
   readonly runKey?: RunKey
   readonly autoNext?: boolean
@@ -58,7 +63,6 @@ const clock = () => performance.now()
 export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
   const random = options.random ?? Math.random
   const now = options.now ?? clock
-  const store = useProgressStoreApi()
   const { audio } = useServices()
   const play = usePlay()
   const playback = usePlayback<'round'>()
@@ -83,7 +87,6 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     setRun(next.run)
   }
 
-  const practiceClock = usePracticeClock(false)
   const send = (event: RoundEvent) => {
     const before = current.current
     const after = roundReducer(before.round, event)
@@ -96,11 +99,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
         : before.run,
     })
     if (!answered) return
-    const answeredAt = new Date()
-    recordDay(store, answeredAt)
-    practiceClock.touch()
-    const answer = answerOf(after)
-    if (answer) recordAnswer(store, answer, answeredAt)
+    options.record.answered(answerOf(after), new Date())
     if (!heardFirst(after.question)) play(roundSounds(after.question))
   }
 
@@ -108,8 +107,7 @@ export function useTrainer(asks: Asks, options: TrainerOptions): TrainerRun {
     const summary = runSummary(ended)
     if (options.runKey && ended.answered.length > 0 && !summary.cards) {
       const { accuracy, bestStreak, answered, averageMs } = summary
-      recordRun(
-        store,
+      options.record.ran(
         options.runKey,
         { accuracy, streak: bestStreak, answered, averageMs },
         new Date(),

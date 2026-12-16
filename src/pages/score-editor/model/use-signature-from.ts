@@ -1,4 +1,5 @@
-import { barsOf, chosenBars } from '@/features/edit-score'
+import { chosenBars } from '@/features/edit-score'
+import { barsOf } from '@/entities/piece'
 import { useEditorState } from './editor-context'
 
 export function useSignatureFrom() {

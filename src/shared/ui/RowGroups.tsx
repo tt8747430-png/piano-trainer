@@ -13,9 +13,12 @@ import { useState, type ReactElement, type ReactNode } from 'react'
 import { useRender } from '@base-ui/react/use-render'
 import { useTranslation } from 'react-i18next'
 import { cn, useDragSensors, useSortableItem } from '@/shared/lib'
-import { ActionMenu, DragHandle, placeIn, sayUndo, useDragWords } from '@/shared/ui'
-import { Button } from '@/shared/ui/primitives/button'
-import { rowPlace, withGroupAt, withRowAt, withRowRemoved, type RowOrder } from '../model/row-order'
+import { ActionMenu } from './ActionMenu'
+import { DragHandle } from './DragHandle'
+import { placeIn, useDragWords } from './use-drag-words'
+import { sayUndo } from './say'
+import { Button } from './primitives/button'
+import { rowPlace, withGroupAt, withRowAt, withRowRemoved, type RowOrder } from './row-order'
 
 export interface DocRow {
   readonly key: string

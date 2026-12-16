@@ -1,6 +1,6 @@
 import { voiceOf, type Tick } from '@/shared/lib/music'
 import { isUsualTuplet, ratioWindow, type Tuplet } from '@/shared/lib/notation'
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
 import { withNoteMark } from './note-marks'
 import { notesOf, withNotes } from './notes'
 import type { ChosenValue } from './values'

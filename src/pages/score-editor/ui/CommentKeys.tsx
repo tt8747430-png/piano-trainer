@@ -7,12 +7,14 @@ import {
   replyToComment,
   restoreComments,
 } from '@/features/manage-items'
-import { layerStaff, staffLayer, topStaff, type EditorState } from '@/features/edit-score'
+import { topStaff, type EditorState } from '@/features/edit-score'
 import {
   COMMENT_TEXT_MAX,
   commentsInOrder,
   usePiecesStoreApi,
   type ScoreComment,
+  layerStaff,
+  staffLayer,
 } from '@/entities/piece'
 import { downloadFile, fileTitle, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { DialogField, FormDialog, PhonePage, say } from '@/shared/ui'

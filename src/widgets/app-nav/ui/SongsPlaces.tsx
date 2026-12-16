@@ -2,11 +2,16 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { FOLDER_PAINTS, useFolderName, useLibraryLayout, usePermissions } from '@/entities/library'
+import {
+  FOLDER_PAINTS,
+  useFolderName,
+  useLibraryLayout,
+  usePermissions,
+  playlistPaint,
+} from '@/entities/library'
 import { FolderSheet, type FolderSheetTarget } from '@/features/manage-items'
 import { useGroupsData } from '@/features/share'
 import { cn, isOneOf } from '@/shared/lib'
-import { playlistPaint } from '@/widgets/item-head'
 import { useSongsPlace, type SongsPlace } from './use-songs-place'
 
 const isFolderPaint = isOneOf(FOLDER_PAINTS)

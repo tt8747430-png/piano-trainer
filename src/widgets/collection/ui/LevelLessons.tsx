@@ -13,10 +13,9 @@ import {
 import { lessonStepId, skillsOfStep, StepLink, stepIdOf, type StepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { ButtonLink, ProgressMeter, ScaleIcon } from '@/shared/ui'
-import { continueStep } from '../model/continue-step'
-import { journeyProgress, lessonShare } from '../model/progress'
+import { continueStep, journeyProgress, lessonShare } from '@/features/progress'
 import { afterWorthSaying } from '../model/after'
-import { useStepTitle } from '../model/use-step-title'
+import { useStepTitle } from '@/entities/course'
 import { LessonLine, LessonRow, LessonStop } from './LessonRow'
 
 const ICON = {

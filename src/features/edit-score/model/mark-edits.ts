@@ -9,7 +9,7 @@ import {
   type Tick,
   voiceOf,
 } from '@/shared/lib/music'
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
 import type { MarkFilter, TickSpan } from './state'
 import { remarked, type WritableMarks } from './note-marks'
 import { notesOf, withNotes } from './notes'

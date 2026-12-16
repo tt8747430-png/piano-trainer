@@ -18,8 +18,9 @@ import {
   SettingsGroup,
   SettingsWindow,
   ThingHead,
+  NotOpen,
 } from '@/shared/ui'
-import { DraftPublishScreen, NotOpen, PublishRow } from '@/widgets/document'
+import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 import { LibraryTile } from '@/widgets/collection'
 
 const progressionPath = (progression: LibraryProgression): string =>

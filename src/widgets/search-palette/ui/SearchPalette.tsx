@@ -21,6 +21,9 @@ import {
   SheetContent,
   TileMark,
   useClearsToast,
+  PRACTICE_GROUPS,
+  PRACTICE_PAGES,
+  type PracticePageId,
 } from '@/shared/ui'
 import { Kbd } from '@/shared/ui/primitives/kbd'
 import {
@@ -33,15 +36,9 @@ import { searchIndex, typedEntry, type IndexEntry, type IndexTarget } from '../m
 import { paletteGroups } from '../model/palette-groups'
 import { targetLink } from '../model/target-link'
 import { useIndex, useIndexNames } from '../model/use-index'
-import {
-  continuePlace,
-  continueStep,
-  useStepTitle,
-  PRACTICE_GROUPS,
-  PRACTICE_PAGES,
-  type PracticePageId,
-} from '@/widgets/collection'
-import { PieceMark } from '@/widgets/item-head'
+import { useStepTitle } from '@/entities/course'
+import { continuePlace, continueStep } from '@/features/progress'
+import { PieceMark } from '@/entities/library'
 
 interface Option {
   readonly id: string

@@ -1,4 +1,3 @@
-export { itemPaint } from './model/item-paint'
 export { usePublish, type PublishItem } from './model/use-publish'
 
 export { PublishScreen } from './ui/PublishScreen'
@@ -18,3 +17,4 @@ export { GroupMark } from './ui/GroupMark'
 export { groupTile } from './ui/group-tile'
 export { openLink, saveOnline, sendUnsent, takeOnline } from './model/online-sheet'
 export { ShareChordSheet } from './ui/ShareChordSheet'
+export { PublicCover } from './ui/PublicCover'

@@ -26,10 +26,9 @@ import {
   TICKS_PER_BEAT,
 } from '@/shared/lib/music'
 import { pedalSpanAt } from '@/shared/lib/schedule'
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer, chordAt, keyAt } from '@/entities/piece'
 import type { WritableMarks } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
-import { chordAt, keyAt } from './timeline'
 
 export type MarkChoice =
   | { readonly kind: 'articulation'; readonly articulation: Articulation }

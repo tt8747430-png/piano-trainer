@@ -1,14 +1,19 @@
 import { MicVocal } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { selectSound, useSettings, useSettingsStoreApi } from '@/entities/settings'
-import { trackOf, type PlayerStaves, type TrackChoice, type TrackId } from '@/features/playback'
+import {
+  trackOf,
+  type PlayerStaves,
+  type TrackChoice,
+  type TrackId,
+  type ScoreTrack,
+} from '@/features/playback'
 import { onlyTheChords, setSound, setStaffVolume } from '@/features/preferences'
 import { clefGlyph } from '@/shared/lib/music'
 import { RECORDING_SYNC } from '@/entities/piece'
 import { MenuSection, Stepper, VolumeSlider } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Switch } from '@/shared/ui/primitives/switch'
-import type { ScoreTrack } from '@/widgets/player'
 
 export interface RecordingSync {
   readonly ms: number

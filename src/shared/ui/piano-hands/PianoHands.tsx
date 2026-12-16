@@ -2,7 +2,7 @@ import { useEffect, useEffectEvent, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { Button } from '@/shared/ui/primitives/button'
 import type { Midi } from '@/shared/lib/music'
-import type { KeyPlace, Stage, StageInput } from './scene/stage'
+import type { KeyPlace, Stage, StageInput } from './stage'
 
 export interface KeyTag {
   readonly key: Midi
@@ -80,7 +80,7 @@ export function PianoHands({ height, onShowKeys, tags = [], ...input }: PianoHan
     let gone = false
     let observer: ResizeObserver | null = null
     setStatus('loading')
-    import('./scene/stage').then(
+    import('./stage').then(
       ({ createStage }) => {
         if (gone) return
         try {

@@ -54,6 +54,7 @@ import {
   type MenuAction,
   type MenuItem,
   ViewIcon,
+  PianoHands,
 } from '@/shared/ui'
 import { RailActs } from '@/features/shortcuts-help'
 import {
@@ -83,7 +84,6 @@ import {
   SheetMusic,
   type SongHistory,
   SongPrint,
-  PianoHands,
 } from '@/widgets/score-view'
 import {
   PlayerPlayback,

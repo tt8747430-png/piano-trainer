@@ -5,8 +5,12 @@ import { useRef, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useElementSize } from '@/shared/lib'
 import { HeartToggle, menuOf, MoreMenu } from '@/shared/ui'
-import type { LibraryItem, ShownSection } from '../model/library-view'
-import { libraryFoldId, type LibraryKind } from '../model/library-words'
+import {
+  type LibraryItem,
+  type ShownSection,
+  libraryFoldId,
+  type LibraryKind,
+} from '@/features/manage-items'
 import { LevelMark } from './LevelMark'
 import { LibraryTile } from './LibraryTile'
 import { spanOf } from './span-of'

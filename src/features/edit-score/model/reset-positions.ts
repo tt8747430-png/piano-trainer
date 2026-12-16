@@ -1,9 +1,9 @@
 import { BAR_MARK_KINDS, barMarkKey, REST_PLACE } from '@/shared/lib/notation'
 import type { BarRange } from './bars'
-import type { Draft, DraftNote } from './draft'
+import { type Draft, type DraftNote, barsOf } from '@/entities/piece'
 import { chosenBars } from './form-edits'
 import type { EditorState } from './state'
-import { barsOf, barsSpan } from './timeline'
+import { barsSpan } from './timeline'
 
 function placedBack(n: DraftNote): DraftNote {
   if (n.marks?.offsets === undefined && n.marks?.shifts === undefined) return n

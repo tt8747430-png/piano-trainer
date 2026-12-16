@@ -6,7 +6,7 @@ import { PATTERN_IDS, usePatternBook } from '@/entities/pattern'
 import { selectOwnProgressions, usePracticeLibrary } from '@/entities/practice-library'
 import { allCollections, useRepertoire } from '@/entities/piece'
 import { allLocalesReady, LOCALES, useKeyName, useLocale } from '@/shared/i18n'
-import { usePageWords } from '@/widgets/collection'
+import { usePageWords } from '@/shared/ui'
 import { indexEntries, type IndexEntry, type IndexNames } from './index-entries'
 
 export function useIndexNames(): IndexNames {

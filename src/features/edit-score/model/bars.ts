@@ -17,9 +17,11 @@ import {
   type DraftBar,
   type DraftNote,
   type NoteLayer,
-} from './draft'
+  barsOf,
+  sectionMeter,
+} from '@/entities/piece'
 import { versesInOrder } from './sections'
-import { barsOf, barsSpan, sectionMeter } from './timeline'
+import { barsSpan } from './timeline'
 import { slotsOf, spliceAll, withSlots, type Slot } from './structure'
 
 export interface BarRange {

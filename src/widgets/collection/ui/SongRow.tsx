@@ -13,7 +13,7 @@ import {
   SwipeRow,
   type RowAction,
 } from '@/shared/ui'
-import { PieceMark } from '@/widgets/item-head'
+import { PieceMark } from '@/entities/library'
 import { useEntryFace } from './use-entry-face'
 import { useSongStatus } from './use-song-status'
 

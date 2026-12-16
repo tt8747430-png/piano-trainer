@@ -14,7 +14,7 @@ import {
   type LibraryGroup,
   type LibraryShown,
   type PracticeLibraryView,
-} from '@/widgets/collection'
+} from '@/features/manage-items'
 
 interface PatternLibrary {
   readonly groups: readonly LibraryGroup[]

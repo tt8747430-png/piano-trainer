@@ -1,7 +1,6 @@
-import { HAND_IDS } from '@/entities/piece'
 import {
+  HAND_IDS,
   barsOf,
-  draftPickup,
   layerStaff,
   sectionMeter,
   staffLayer,
@@ -11,7 +10,8 @@ import {
   type NoteLayer,
   type PlacedBar,
   totalTicks,
-} from '@/features/edit-score'
+} from '@/entities/piece'
+import { draftPickup } from '@/features/edit-score'
 import { breakLine } from '@/shared/lib'
 import { barLabels, type BarLabel, type LabelledBar, type ScoreLayout } from '@/shared/ui/score'
 import {

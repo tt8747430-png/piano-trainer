@@ -1,8 +1,7 @@
 import type { Tick } from '@/shared/lib/music'
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer, barsOf, totalTicks } from '@/entities/piece'
 import { ratiosCarried } from './note-marks'
 import { notesOf, withNotes } from './notes'
-import { barsOf, totalTicks } from './timeline'
 
 interface Slot {
   readonly start: Tick

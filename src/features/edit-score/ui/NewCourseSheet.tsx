@@ -3,8 +3,8 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, courseIds, SHELVES, type Shelf } from '@/entities/course'
 import { STAGES, type Stage } from '@/entities/step'
-import { useCreateCourse } from '@/features/edit-score'
 import { ChoiceChips, NewSheet, SheetPart, Stepper } from '@/shared/ui'
+import { useCreateCourse } from '../model/use-create-course'
 
 export function NewCourseSheet({
   open,

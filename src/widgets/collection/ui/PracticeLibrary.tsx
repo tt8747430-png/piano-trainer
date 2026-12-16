@@ -22,9 +22,12 @@ import {
   type LibraryItem,
   type PracticeLibraryView,
   type ShownSection,
-} from '../model/library-view'
-import { libraryFoldId, type GroupWord, type LibraryKind } from '../model/library-words'
-import { useArrangedLibrary, type ArrangeSheet } from '../model/use-arranged-library'
+  libraryFoldId,
+  type GroupWord,
+  type LibraryKind,
+  useArrangedLibrary,
+  type ArrangeSheet,
+} from '@/features/manage-items'
 import { ArrangeList } from './ArrangeList'
 import { ArrangeSheets } from './ArrangeSheets'
 import { LibraryEmpty } from './LibraryEmpty'

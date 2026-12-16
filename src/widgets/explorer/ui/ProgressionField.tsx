@@ -12,7 +12,7 @@ import {
 import { useKeyName } from '@/shared/i18n'
 import { TypedField } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { readProgression, tonicMinor } from '../model/typed-progression'
+import { readProgression, tonicMinor } from '@/shared/lib'
 
 const written = (numerals: readonly Numeral[]): string => numerals.map(numeralText).join(' ')
 

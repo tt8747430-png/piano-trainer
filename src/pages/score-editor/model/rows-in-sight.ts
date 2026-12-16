@@ -1,4 +1,5 @@
-import { layerStaff, shownRows, type Layer, type NoteLayer } from '@/features/edit-score'
+import { shownRows } from '@/features/edit-score'
+import { layerStaff, type Layer, type NoteLayer } from '@/entities/piece'
 import type { StaffId } from '@/shared/lib/notation'
 
 interface Shown {

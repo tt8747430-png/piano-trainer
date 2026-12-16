@@ -65,3 +65,5 @@ export {
   type SongDetails,
   type SongGenre,
 } from './model/song-details'
+export { PieceMark } from './ui/PieceMark'
+export { playlistPaint } from './ui/playlist-paint'

@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { ProgressBar } from '@/shared/ui'
-import type { Progress } from '../model/progress'
+import { type Progress } from '@/features/progress'
 
 export function CourseOverview({
   cover,

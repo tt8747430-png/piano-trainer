@@ -1,10 +1,39 @@
 import { useSearch } from '@tanstack/react-router'
-import type { ReactNode } from 'react'
+import { lazy, Suspense, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import type { About } from '@/entities/lesson'
 import { useCan } from '@/entities/library'
 import { useSetSearch } from '@/shared/lib'
 import { BackButton, ScreenHeader } from '@/shared/ui'
-import { CourseShelves, CoursesAbout, ShelfEditor, type LearnEdit } from '@/widgets/collection'
+import {
+  CourseShelves,
+  CoursesAbout,
+  ShelfEditor,
+  type AboutEditing,
+  type LearnEdit,
+} from '@/widgets/collection'
+
+const AboutView = lazy(() =>
+  import('@/widgets/document').then((module) => ({ default: module.AboutView })),
+)
+
+const AboutDocument = lazy(() =>
+  import('@/widgets/document').then((module) => ({ default: module.AboutDocument })),
+)
+
+const aboutView = (about: About, label: string) => (
+  <Suspense fallback={null}>
+    <AboutView about={about} label={label} />
+  </Suspense>
+)
+
+function AboutEditor(editing: AboutEditing) {
+  return (
+    <Suspense fallback={null}>
+      <AboutDocument {...editing} />
+    </Suspense>
+  )
+}
 
 export function CoursesPage() {
   const { t } = useTranslation('learn')
@@ -17,7 +46,7 @@ export function CoursesPage() {
       title={t('courses')}
       large
       back={<BackButton />}
-      tools={<CoursesAbout />}
+      tools={<CoursesAbout aboutView={aboutView} />}
       edit={
         editable
           ? {
@@ -33,7 +62,7 @@ export function CoursesPage() {
   return (
     <div className="flex flex-col pb-8">
       {editing ? (
-        <ShelfEditor bar={bar} />
+        <ShelfEditor bar={bar} AboutEditor={AboutEditor} />
       ) : (
         <>
           {bar(null)}

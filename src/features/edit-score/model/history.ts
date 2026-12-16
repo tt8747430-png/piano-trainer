@@ -1,9 +1,8 @@
 import { placed } from './caret-moves'
 import type { Midi, Tick } from '@/shared/lib/music'
-import type { Draft, Layer } from './draft'
+import { type Draft, type Layer, barAt } from '@/entities/piece'
 import { draftChanges, type DraftChanges } from './moments'
 import { notesAt } from './notes'
-import { barAt } from './timeline'
 import type { EditorState, Snapshot } from './state'
 
 const HISTORY = 200

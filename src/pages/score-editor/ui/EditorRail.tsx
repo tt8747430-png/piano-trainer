@@ -15,7 +15,7 @@ import {
 import { useTranslation } from 'react-i18next'
 import { hasWrittenStaves, type Piece } from '@/entities/piece'
 import { useSettingsStoreApi } from '@/entities/settings'
-import { useLiveTempo } from '@/features/playback'
+import { useLiveTempo, useScoreTracks } from '@/features/playback'
 import { setScoreView } from '@/features/preferences'
 import { RailActs } from '@/features/shortcuts-help'
 import { useSectionKeys } from './use-section-keys'
@@ -40,7 +40,7 @@ import {
   OwnLayoutContext,
   ViewPanel,
 } from '@/widgets/player-setup'
-import { controlsFor, useScoreTracks } from '@/widgets/player'
+import { controlsFor } from '@/widgets/player'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorMusicView } from '../model/use-editor-music-view'

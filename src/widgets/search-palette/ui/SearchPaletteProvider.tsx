@@ -1,5 +1,5 @@
 import { lazy, Suspense, useMemo, useState, type ReactNode } from 'react'
-import { SearchPaletteContext, type SearchPaletteControl } from '../model/palette-context'
+import { SearchPaletteContext, type SearchPaletteControl } from '@/shared/lib'
 
 const SearchPalette = lazy(() =>
   import('./SearchPalette').then(({ SearchPalette: palette }) => ({ default: palette })),

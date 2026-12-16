@@ -1,11 +1,11 @@
 import { accompanimentOptions, type BookPattern, type PatternBook } from '@/entities/pattern'
-import { pieceById, wholeBar, type Piece } from '@/entities/piece'
-import { voicedShown, arrangePiece, ownChoice } from '@/features/playback'
+import { pieceById, wholeBar, type Piece, arrangePiece, ownChoice } from '@/entities/piece'
 import { arrange, type Chart, type Performance } from '@/shared/lib/arrangement'
 import { C_MAJOR, note } from '@/shared/lib/music'
 import type { TimedMusic } from '@/shared/lib/notation'
 import { audibleHands, isAudible, schedule, type Sound } from '@/shared/lib/schedule'
 import { unmarked, type ShownKeys } from '@/shared/ui'
+import { voicedShown } from './marks'
 
 const TUNE_PIECE = 'otche'
 const SAMPLE_TEMPO = 80

@@ -1,7 +1,7 @@
 import { libraryCatalog, type FolderId, type LibraryStore } from '@/entities/library'
 import type { OwnSongId, PiecesStore, SharedSong } from '@/entities/piece'
-import { addSong } from '@/features/edit-score'
-import { moveTo } from '@/features/manage-items'
+import { addSong } from './add-song'
+import { moveTo } from './move-to'
 
 export function importSong(
   pieces: PiecesStore,

@@ -1,6 +1,6 @@
 import { TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
 import { copyNotes, pasteNotes } from './clip'
-import type { Draft, NoteLayer } from './draft'
+import { type Draft, type NoteLayer } from '@/entities/piece'
 import { notesOf, withNotes } from './notes'
 import type { TickSpan } from './state'
 

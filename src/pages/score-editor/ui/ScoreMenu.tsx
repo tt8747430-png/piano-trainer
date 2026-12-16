@@ -12,12 +12,12 @@ import {
   canSwapClip,
   canRemoveTime,
   undoSteps,
-  layerStaff,
   spellNotes,
   type EditorAction,
   type MarkRef,
   type EditorState,
 } from '@/features/edit-score'
+import { layerStaff } from '@/entities/piece'
 import { cn, useLongPress, useSetSearch } from '@/shared/lib'
 import { markIdsAt } from '@/shared/lib/notation'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'

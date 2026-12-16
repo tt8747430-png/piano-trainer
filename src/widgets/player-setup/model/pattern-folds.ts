@@ -6,7 +6,7 @@ import {
   type LibraryItem,
   type LibraryShown,
   type PracticeLibraryView,
-} from '@/widgets/collection'
+} from '@/features/manage-items'
 
 export const PATTERN_VIEW: PracticeLibraryView = {
   q: '',

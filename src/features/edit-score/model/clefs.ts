@@ -6,9 +6,8 @@ import {
   type Hand,
 } from '@/shared/lib/music'
 import { staffPlace } from '@/shared/lib/notation'
-import { isHandLayer, type Draft, type NoteLayer } from './draft'
+import { isHandLayer, type Draft, type NoteLayer, barsOf } from '@/entities/piece'
 import { withBar } from './notes'
-import { barsOf } from './timeline'
 
 export function clefAt(draft: Draft, index: number, layer: NoteLayer): Clef {
   const bars = barsOf(draft).map(({ bar }) => bar)

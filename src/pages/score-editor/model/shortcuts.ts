@@ -1,5 +1,6 @@
 import type { EditorLetters } from '@/entities/settings'
-import type { CaretMove, ChosenValue, EditorAction, Layer } from '@/features/edit-score'
+import { type CaretMove, type ChosenValue, type EditorAction } from '@/features/edit-score'
+import { type Layer } from '@/entities/piece'
 import { OCTAVE_DOWN, OCTAVE_UP, TYPING_START, typedKey } from '@/shared/lib'
 import { LETTERS, type Articulation, type Letter } from '@/shared/lib/music'
 import { matches, modHeld, modifierCaps, type KeyPress } from '@/shared/lib/shortcuts'

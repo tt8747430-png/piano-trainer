@@ -1,16 +1,28 @@
 import { History } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { VersionsDialog, type ContentDraft, type Unreadable } from '@/features/edit-score'
+import {
+  VersionsDialog,
+  type ContentDraft,
+  type Unreadable,
+  DraftGate,
+} from '@/features/edit-score'
 import { CopyLinkField, RightsCheck, StandingLine } from '@/features/share'
 import type { ContentKind } from '@/shared/api/content'
 import type { NetResult } from '@/shared/api/network'
 import { useAccount, editsContent } from '@/shared/lib/account'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { ButtonLink, ConfirmDialog, InfoTip, MenuSection, OpensMark, say } from '@/shared/ui'
+import {
+  ButtonLink,
+  ConfirmDialog,
+  InfoTip,
+  MenuSection,
+  OpensMark,
+  say,
+  NotOpen,
+} from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { useStanding } from '../model/use-standing'
-import { DraftGate, NotOpen } from './DraftScreen'
 
 export function DraftPublishScreen<T>({
   kind,

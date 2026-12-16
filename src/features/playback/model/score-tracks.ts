@@ -1,10 +1,10 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStaffNames, useStaffTitle, type StaffName } from '@/entities/piece'
-import type { TrackId } from '@/features/playback'
 import type { Clef } from '@/shared/lib/music'
 import { singleStaff } from '@/shared/lib/notation'
 import { useSameWhileEqual } from '@/shared/ui'
+import type { TrackId } from '../staves'
 
 export interface ScoreTrack {
   readonly id: TrackId

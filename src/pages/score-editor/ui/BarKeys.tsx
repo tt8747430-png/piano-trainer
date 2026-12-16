@@ -12,7 +12,6 @@ import {
   canResetPositions,
   canEditOssia,
   type OssiaEdit,
-  barsOf,
   chosenBars,
   emptyTrailingBars,
   MOST_BARS,
@@ -22,6 +21,7 @@ import {
   startsLine,
   type BarMarkChoice,
 } from '@/features/edit-score'
+import { barsOf } from '@/entities/piece'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { BarIcon, type BarKeyEdit } from './palette-icons'
 import type { Tool } from '../model/shortcuts'

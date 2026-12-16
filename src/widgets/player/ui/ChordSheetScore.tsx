@@ -1,22 +1,21 @@
-import { useMemo } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Style } from '@/entities/pattern'
-import { writtenOrder, type ChordSheet } from '@/shared/lib/arrangement'
+import { writtenOrder, type ChordSheet, type Performance } from '@/shared/lib/arrangement'
 import { beatsToTicks, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
 import { Button } from '@/shared/ui/primitives/button'
-import { SheetMusic, type SheetViewChoice } from '@/widgets/score-view'
 import { writtenPiano, type BoxPlace } from '../model/engine'
 
 type WrittenBars = ReturnType<typeof writtenOrder>
 
-const LINES: SheetViewChoice = {
-  layout: 'lines',
-  chordNames: true,
-  lyrics: false,
-  hidden: [],
+export interface ChordSheetMusic {
+  readonly performance: Performance
+  readonly headings: readonly string[]
+  readonly current: number
+  readonly cursor: boolean
+  readonly playing: boolean
+  readonly onJump: (beatGroup: number) => void
 }
-
-const NO_LOOP = () => undefined
 
 function writtenTick(bars: WrittenBars, lit: BoxPlace, beat: number): Tick | null {
   for (const bar of bars) {
@@ -46,6 +45,7 @@ export function ChordSheetScore({
   beat,
   onPlayFrom,
   onChords,
+  sheetMusic,
 }: {
   sheet: ChordSheet
   style: Style
@@ -57,6 +57,7 @@ export function ChordSheetScore({
   beat: number | null
   onPlayFrom(place: BoxPlace): void
   onChords(): void
+  sheetMusic: (shown: ChordSheetMusic) => ReactNode
 }) {
   const { t } = useTranslation('practice')
   const bars = useMemo(() => writtenOrder(sheet), [sheet])
@@ -90,26 +91,18 @@ export function ChordSheetScore({
       <p className="text-sm text-muted-foreground">
         {t('chordPlayer.settings.scorePart', { style: styleName })}
       </p>
-      <SheetMusic
-        view={LINES}
-        title=""
-        performance={performance}
-        headings={headings}
-        current={current}
-        cursor={lit !== null}
-        playing={playing}
-        loop={null}
-        fingers={false}
-        names={false}
-        positions={false}
-        muted={undefined}
-        onJump={(group) => {
+      {sheetMusic({
+        performance,
+        headings,
+        current,
+        cursor: lit !== null,
+        playing,
+        onJump: (group) => {
           const tick = performance.beatGroups[group]?.tick
           const place = tick === undefined ? null : boxAt(bars, tick)
           if (place) onPlayFrom(place)
-        }}
-        onLoopChange={NO_LOOP}
-      />
+        },
+      })}
     </section>
   )
 }

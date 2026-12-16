@@ -9,36 +9,28 @@ export {
   type Listing,
   type Piece,
   type PieceId,
-  type Section,
   type KeyText,
 } from './model/types'
 export {
   defaultLyricsStaff,
   isLeadSheet,
-  lyricsStaff,
   STAFF_NAME_MAX,
   staffName,
   type LyricsStaff,
   type StaffName,
-  type Words,
-  type WordsOn,
 } from './model/types'
 
 export {
   chartOf,
   harmoniesOf,
   harmonyChart,
-  hasChartPlan,
   hasWrittenStaves,
-  patternsOfPiece,
   pieceFit,
   sectionCount,
-  stavesOf,
 } from './model/chart'
 export { keyText, musicOf, readMusic, sameMusic, type PieceMusic } from './model/music'
 export { BAR_LIMIT } from './model/parse-chart'
 export { HAND_IDS, type HandId } from './model/parse-hands'
-export { writePedalLine } from './model/pedal-line'
 export {
   HEADER_FIELDS,
   END_TEXT_MAX,
@@ -129,7 +121,7 @@ export {
 export { repertoire } from './model/repertoire'
 export { useRepertoire } from './model/use-repertoire'
 export { writeBar } from './model/write-chart'
-export { writeHand, writeOssia } from './model/write-hands'
+export { writeHand } from './model/write-hands'
 export { writeStaff } from './model/write-staff'
 export { gatherLyrics, lineNotes, readLyrics, sungLine, writeLyrics } from './model/lyrics'
 export { fourToALine, wholeBar } from './model/chart-layout'
@@ -202,3 +194,51 @@ export {
   type SongVersions,
   type VersionParams,
 } from './model/song-versions'
+export { SONG_VERSIONS, type SongVersion, type PracticeChoice } from './model/practice-choice'
+export {
+  arrangePiece,
+  defaultPattern,
+  isSingleStaff,
+  ownChoice,
+  simplifies,
+} from './model/arrange-piece'
+export {
+  byTime,
+  everyNote,
+  isHandLayer,
+  layerStaff,
+  lyricsLayer,
+  musicToSave,
+  playedNote,
+  readDraft,
+  singleStaffOf,
+  staffLayer,
+  withEveryStaff,
+  writeDraft,
+  type Draft,
+  type DraftBar,
+  type DraftChord,
+  type DraftHeading,
+  type DraftNote,
+  type DraftSection,
+  type DraftStaff,
+  type Layer,
+  type NoteLayer,
+} from './model/draft'
+export {
+  barAt,
+  barsOf,
+  chordAt,
+  chordPlacedAt,
+  chordsAt,
+  chordWrittenAt,
+  keyAt,
+  meterAt,
+  sectionKey,
+  sectionMeter,
+  startsIn,
+  totalTicks,
+  type PlacedBar,
+} from './model/timeline'
+export { IncipitStaff } from './ui/IncipitStaff'
+export { incipitScore, incipitSteps, openingScore } from './model/incipit'

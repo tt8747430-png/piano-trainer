@@ -1,10 +1,9 @@
 import { BRACKET_LINES, type BracketLine, type NoteMarks, type Tick } from '@/shared/lib/music'
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer, barAt } from '@/entities/piece'
 import { selectionSpan } from './caret-moves'
 import { backFrom, notesOf, withNotes } from './notes'
 import type { WritableMarks } from './note-marks'
 import type { EditorState, TickSpan } from './state'
-import { barAt } from './timeline'
 export type Line =
   | 'slur'
   | 'cresc'

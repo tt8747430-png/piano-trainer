@@ -1,11 +1,10 @@
-import type { StaffName } from '@/entities/piece'
+import { type StaffName, type Draft } from '@/entities/piece'
 import {
   lowerClefOf,
   transpositionOf,
   VOICE_IDS,
   VOICES,
   type VoiceId,
-  type Draft,
   type EditorAction,
 } from '@/features/edit-score'
 import {

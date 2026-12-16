@@ -1,9 +1,8 @@
 import { Search } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { cn, useSearchPalette } from '@/shared/lib'
 import { comboKeys, keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
 import { Kbd } from '@/shared/ui/primitives/kbd'
-import { useSearchPalette } from '@/widgets/search-palette'
 import { Tipped } from './Tipped'
 
 export function SidebarSearch({ collapsed, combo }: { collapsed: boolean; combo: Combo }) {

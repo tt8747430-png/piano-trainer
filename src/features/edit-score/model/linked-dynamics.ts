@@ -1,6 +1,6 @@
 import type { NoteMarks, Tick } from '@/shared/lib/music'
 import { noteRows } from './chord-note'
-import type { Draft, DraftNote, NoteLayer } from './draft'
+import { type Draft, type DraftNote, type NoteLayer } from '@/entities/piece'
 import { notesOf, withNotes } from './notes'
 
 interface DynamicParts {

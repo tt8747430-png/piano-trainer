@@ -19,7 +19,7 @@ import {
   Search,
   Undo2,
 } from 'lucide-react'
-import { useMemo, useRef, useState, type ComponentProps } from 'react'
+import { useMemo, useRef, useState, type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   selectSaved,
@@ -49,6 +49,7 @@ import {
   useLatestCallback,
   useMediaQuery,
   useRootSize,
+  useSearchPalette,
 } from '@/shared/lib'
 import {
   addSection,
@@ -75,6 +76,8 @@ import {
   withSection,
   writtenOrder,
   type ChordSheet,
+  type PerformedChord,
+  type Performance,
   type ReadChart,
   type SheetSection as Section,
 } from '@/shared/lib/arrangement'
@@ -95,8 +98,6 @@ import {
 } from '@/shared/lib/music'
 import { useLiveVoice, useServices } from '@/shared/lib/services'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
-import { useSearchPalette } from '@/widgets/search-palette'
-import { SongPrint } from '@/widgets/score-view'
 import {
   ActionMenu,
   Band,
@@ -158,7 +159,7 @@ import { KeyChords } from './KeyChords'
 import { LibrarySheet } from './LibrarySheet'
 import { marksLine } from './marks-line'
 import { SectionSheet } from './SectionSheet'
-import { ChordSheetScore } from './ChordSheetScore'
+import { ChordSheetScore, type ChordSheetMusic } from './ChordSheetScore'
 import { SheetSection } from './SheetSection'
 import { PhoneMenu, type PhonePage } from './PhoneMenu'
 import { useRecentSheets } from './use-recent-sheets'
@@ -177,6 +178,15 @@ const scopedCollision: CollisionDetection = (args) => {
   }
   const under = pointerWithin(scoped)
   return under.length > 0 ? under : closestCenter(scoped)
+}
+
+export interface ChordSheetPrint {
+  readonly title: string
+  readonly performance: Performance
+  readonly tempo: number
+  readonly headings: readonly string[]
+  readonly chartName?: (chord: PerformedChord) => string
+  readonly onDone: () => void
 }
 
 export interface ChordPlayerRoutes {
@@ -232,6 +242,8 @@ export function ChordPlayer({
   onNew,
   onSaveAs,
   onShare,
+  sheetMusic,
+  songPrint,
 }: {
   hand: ChordSheetInHand
   sheetId: string | undefined
@@ -246,6 +258,8 @@ export function ChordPlayer({
   onNew(): void
   onSaveAs(): void
   onShare(): void
+  sheetMusic: (shown: ChordSheetMusic) => ReactNode
+  songPrint: (printed: ChordSheetPrint) => ReactNode
 }) {
   const navigate = useNavigate()
   const palette = useSearchPalette()
@@ -935,6 +949,7 @@ export function ChordPlayer({
                 beat={beat}
                 onPlayFrom={band.playFrom}
                 onChords={() => onShow('chords')}
+                sheetMusic={sheetMusic}
               />
             ) : null}
             {show === 'sheet' ? null : (
@@ -1295,17 +1310,16 @@ export function ChordPlayer({
         </PhoneBand>
       )}
       {chart}
-      {printed ? (
-        <SongPrint
-          view="grid"
-          title={name}
-          performance={printed}
-          tempo={entry.tempo}
-          {...(printedName ? { chartName: printedName } : {})}
-          headings={sectionHeadings}
-          onDone={() => setPrinting(false)}
-        />
-      ) : null}
+      {printed
+        ? songPrint({
+            title: name,
+            performance: printed,
+            tempo: entry.tempo,
+            ...(printedName ? { chartName: printedName } : {}),
+            headings: sectionHeadings,
+            onDone: () => setPrinting(false),
+          })
+        : null}
 
       {dialog && dialogChord ? (
         <ChordDialog

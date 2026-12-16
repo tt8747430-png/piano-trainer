@@ -13,11 +13,16 @@ import {
   libraryNumerals,
   progressionMode,
 } from '@/entities/progression-library'
-import { togglePracticeFavourite } from '@/features/manage-items'
+import {
+  togglePracticeFavourite,
+  MINE,
+  type KeyMode,
+  type LibraryGroup,
+  type LibraryItem,
+} from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { numeralsLine, parseNumerals } from '@/shared/lib/music'
 import type { RowAction } from '@/shared/ui'
-import { MINE, type KeyMode, type LibraryGroup, type LibraryItem } from '@/widgets/collection'
 
 export function useProgressionLibrary(mode: KeyMode | 'any'): {
   groups: readonly LibraryGroup[]

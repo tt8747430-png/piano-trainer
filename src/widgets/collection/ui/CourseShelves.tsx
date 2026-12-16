@@ -1,15 +1,11 @@
-import { lazy, Suspense, useId } from 'react'
+import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { coursesAbout, coursesOn, SHELVES, type Shelf } from '@/entities/course'
-import { hasAbout } from '@/entities/lesson'
+import { hasAbout, type About } from '@/entities/lesson'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { InfoTip } from '@/shared/ui'
-import { continueStep } from '../model/continue-step'
+import { continueStep } from '@/features/progress'
 import { CourseCard } from './CourseCard'
-
-const AboutView = lazy(() =>
-  import('@/widgets/document').then((module) => ({ default: module.AboutView })),
-)
 
 function ShelfSection({ shelf, current }: { shelf: Shelf; current: string | undefined }) {
   const { t } = useTranslation('learn')
@@ -47,19 +43,17 @@ export function CourseShelves() {
   )
 }
 
-export function CoursesAbout() {
+export function CoursesAbout({
+  aboutView,
+}: {
+  aboutView: (about: About, label: string) => ReactNode
+}) {
   const { t } = useTranslation('learn')
   const about = coursesAbout()
   return (
     <InfoTip name={t('courses')} bar>
       <div className="flex flex-col gap-3">
-        {hasAbout(about) ? (
-          <Suspense fallback={null}>
-            <AboutView about={about} label={t('coursesAbout')} />
-          </Suspense>
-        ) : (
-          <p>{t('coursesLine')}</p>
-        )}
+        {hasAbout(about) ? aboutView(about, t('coursesAbout')) : <p>{t('coursesLine')}</p>}
         <ul aria-label={t('shelvesLabel')} className="flex flex-col rows-hairline">
           {SHELVES.map((shelf) => (
             <li key={shelf} className="flex min-h-9 items-center justify-between gap-3">

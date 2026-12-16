@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import type { DraftStaff } from '@/features/edit-score'
+import { type DraftStaff } from '@/entities/piece'
 import { isOneOf, isRecord } from '@/shared/lib'
 import { CLEFS } from '@/shared/lib/music'
 import { useEditorState } from './editor-context'

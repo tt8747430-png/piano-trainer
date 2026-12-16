@@ -7,8 +7,7 @@ import { cn } from '@/shared/lib'
 import { useFold } from '@/features/preferences'
 import { FoldSection, PAINT, SeeAll } from '@/shared/ui'
 import { NextMark } from './NextMark'
-import { continueStep } from '../model/continue-step'
-import { courseProgress } from '../model/progress'
+import { continueStep, courseProgress } from '@/features/progress'
 
 const SHOWN = 5
 

@@ -89,3 +89,4 @@ export {
   withPracticeTime,
 } from './model/time'
 export { type FirstId } from './model/types'
+export type { PlayedBars } from './model/lessons'

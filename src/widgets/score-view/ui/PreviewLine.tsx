@@ -1,7 +1,8 @@
 import { useTranslation } from 'react-i18next'
 import { selectScoreView, useSettings } from '@/entities/settings'
-import type { Draft } from '@/features/edit-score'
-import { ScoreSheet, type EditPrinted } from '@/widgets/score-view'
+import { type Draft } from '@/entities/piece'
+import type { EditPrinted } from '../model/printed'
+import { ScoreSheet } from './ScoreSheet'
 
 const shownAsPrinted: EditPrinted = (_printed, trigger) => trigger
 const NO_TITLE = () => null

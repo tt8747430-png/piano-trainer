@@ -1,4 +1,4 @@
-import { PAGE_TILES, type Tile } from '@/shared/ui'
+import { PAGE_TILES, type Tile } from './page-tiles'
 
 export const PRACTICE_PAGES = {
   chords: { to: '/practice/chords', tile: PAGE_TILES.chords },

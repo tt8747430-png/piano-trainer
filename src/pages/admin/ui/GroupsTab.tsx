@@ -16,9 +16,9 @@ import {
   Said,
   SettingsGroup,
   ShowAll,
+  AddRow,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { AddRow } from '@/widgets/document'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { useChangeProblem } from '../model/use-change-problem'
 import { Face } from './Face'

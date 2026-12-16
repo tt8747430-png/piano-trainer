@@ -1,5 +1,5 @@
 import { meterParts } from '@/shared/lib/music'
-import type { PatternSample } from '../model/pattern-sample'
+import { type PatternSample } from '@/features/playback'
 
 const WIDTH = 340
 const HEIGHT = 68

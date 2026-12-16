@@ -19,10 +19,10 @@ import {
   CourseBanner,
   CourseOverview,
   LessonLine,
-  lessonShare,
   LessonRow,
   LessonStop,
 } from '@/widgets/collection'
+import { lessonShare } from '@/features/progress'
 import { CourseSettingsWindow } from './CourseSettingsWindow'
 
 const inCourse = (course: OwnCourse, lessonId: string) => (

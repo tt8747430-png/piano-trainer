@@ -1,13 +1,9 @@
 export { setAutoNext } from './set-auto-next'
 export { rememberChords, setChordFinder } from './set-chord-finder'
-export { setKeyboard } from './set-keyboard'
 export { setLocale } from './set-locale'
 
 export { setPlayback } from './set-playback'
-export { setMetronome } from './set-metronome'
-export { setMidi } from './set-midi'
 export { setPracticeToggle } from './set-practice-toggle'
-export { setRecorderClick, setRecorderCountIn } from './set-recorder-click'
 
 export { setPaletteFolded } from './set-palette-folded'
 export { setPaletteCategory } from './set-palette-category'

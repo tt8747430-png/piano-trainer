@@ -14,7 +14,6 @@ export {
   type ProgressionSearch,
   type ProgressionsView,
 } from './model/progressions-view'
-export { typedSearch } from './model/typed-progression'
 export { KeepProgressionSheet } from './ui/KeepProgressionSheet'
 export { ProgressionExplorer } from './ui/ProgressionExplorer'
 export { ProgressionPractice } from './ui/ProgressionPractice'

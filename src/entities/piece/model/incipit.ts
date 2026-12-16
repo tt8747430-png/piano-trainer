@@ -1,8 +1,8 @@
 import { BUILT_IN_PATTERNS } from '@/entities/pattern'
-import type { Piece } from '@/entities/piece'
-import { arrangePiece, ownChoice } from '@/features/playback'
 import { LETTERS } from '@/shared/lib/music'
 import { clefIn, notate, openingOf, type Score } from '@/shared/lib/notation'
+import { type Piece } from './types'
+import { arrangePiece, ownChoice } from './arrange-piece'
 
 const INCIPIT_BARS = 2
 

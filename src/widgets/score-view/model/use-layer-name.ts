@@ -1,7 +1,6 @@
 import { createContext, use, useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useStaffNames, useStaffTitle, type StaffName } from '@/entities/piece'
-import type { Layer } from '@/features/edit-score'
+import { useStaffNames, useStaffTitle, type StaffName, type Layer } from '@/entities/piece'
 import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
 
 export function useLayerName(

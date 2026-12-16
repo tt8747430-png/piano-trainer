@@ -12,7 +12,6 @@ import {
   isStavesParam,
   PRACTICE_MODES,
   PROGRESSION,
-  SONG_VERSIONS,
   readChords,
 } from '@/features/playback'
 import {
@@ -39,7 +38,7 @@ import {
   type EditorPanel,
   type ExampleSearch,
 } from '@/pages/score-editor'
-import { isHarmonyId } from '@/entities/piece'
+import { isHarmonyId, SONG_VERSIONS } from '@/entities/piece'
 import { isOneOf, readNote, valueOr, wholeIn } from '@/shared/lib'
 import { isInversion, keyParam, note, noteParam, TRANSPOSITION_RANGE } from '@/shared/lib/music'
 import { SWING_FEELS, TEMPO_RANGE, type SwingFeel } from '@/shared/lib/schedule'

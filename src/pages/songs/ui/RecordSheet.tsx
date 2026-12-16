@@ -10,9 +10,15 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { useMidiDevices } from '@/features/playback'
-import { makeSong, PIANO_ONLY, START_BARS, START_TEMPO } from '@/features/edit-score'
+import {
+  makeSong,
+  PIANO_ONLY,
+  START_BARS,
+  START_TEMPO,
+  setRecorderClick,
+  setRecorderCountIn,
+} from '@/features/edit-score'
 import { moveTo } from '@/features/manage-items'
-import { setRecorderClick, setRecorderCountIn } from '@/features/preferences'
 import { nextName } from '@/shared/lib'
 import { C_MAJOR } from '@/shared/lib/music'
 import {
