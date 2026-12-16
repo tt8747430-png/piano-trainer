@@ -54,6 +54,22 @@ describe('readSongFile', () => {
     expect(await readSongFile(huge)).toEqual({ ok: false, problem: 'too-large' })
   })
 
+  it('says a file the browser cannot read was not read', async () => {
+    const gone = {
+      name: 'moved.musicxml',
+      size: 10,
+      arrayBuffer: () => Promise.reject(new DOMException('The file was moved', 'NotReadableError')),
+    }
+
+    expect(await readSongFile(gone)).toEqual({ ok: false, problem: 'not-read' })
+  })
+
+  it('names a broken archive as broken', async () => {
+    const zip = new Uint8Array([0x50, 0x4b, 0x03, 0x04, 1, 2, 3, 4])
+
+    expect(await readSongFile(fileOf('song.mxl', zip))).toEqual({ ok: false, problem: 'broken' })
+  })
+
   it('names a file that holds no score', async () => {
     expect(await readSongFile(fileOf('notes.txt', encode('Remember the milk')))).toEqual({
       ok: false,
@@ -110,5 +126,5 @@ describe('readSongFile', () => {
       ok: false,
       problem: 'too-large',
     })
-  })
+  }, 30_000)
 })

@@ -6,7 +6,15 @@ import {
   type SharedSong,
   writeDraft,
 } from '@/entities/piece'
-import { readMusicXml, type NamedPart } from '@/shared/lib/musicxml'
+import {
+  MxlError,
+  NotAScoreError,
+  readMusicXml,
+  XmlError,
+  type NamedPart,
+  type ReadScore,
+} from '@/shared/lib/musicxml'
+import { MidiFileError } from '@/shared/lib/read-midi-file'
 import { draftOfScore, type LeftCounts } from './draft-of-score'
 
 export interface ReadSong {
@@ -17,13 +25,16 @@ export interface ReadSong {
 
 export const MOST_NOTES = 20_000
 
-export class SongFileError extends Error {
-  override readonly name = 'SongFileError'
-  readonly reason: 'not-a-score' | 'too-large' | 'broken'
-  constructor(reason: 'not-a-score' | 'too-large' | 'broken') {
-    super(reason)
-    this.reason = reason
-  }
+export type SongFileProblem = 'not-read' | 'not-a-score' | 'too-large' | 'broken'
+
+export type SongFileResult =
+  ({ readonly ok: true } & ReadSong) | { readonly ok: false; readonly problem: SongFileProblem }
+
+export function readingProblem(error: unknown): SongFileProblem {
+  if (error instanceof NotAScoreError) return 'not-a-score'
+  if (error instanceof XmlError || error instanceof MxlError || error instanceof MidiFileError)
+    return 'broken'
+  throw error
 }
 
 export const titleOf = (title: string | undefined, fileName: string): string =>
@@ -34,9 +45,14 @@ export function songOfMusicXml(
   text: string,
   fileName: string,
   concert: ReadonlySet<number> = new Set(),
-): ReadSong {
-  const score = readMusicXml(text, concert)
-  if (score.notes.length > MOST_NOTES) throw new SongFileError('too-large')
+): SongFileResult {
+  let score: ReadScore
+  try {
+    score = readMusicXml(text, concert)
+  } catch (error) {
+    return { ok: false, problem: readingProblem(error) }
+  }
+  if (score.notes.length > MOST_NOTES) return { ok: false, problem: 'too-large' }
   const { draft, leftOut } = draftOfScore(score)
   const title = titleOf(score.title, fileName)
   const header = savedHeader({
@@ -53,6 +69,6 @@ export function songOfMusicXml(
   } catch {
     song = null
   }
-  if (!song) throw new SongFileError('broken')
-  return { song, leftOut, named: score.named }
+  if (!song) return { ok: false, problem: 'broken' }
+  return { ok: true, song, leftOut, named: score.named }
 }

@@ -6,14 +6,13 @@ import { RowButton, ConfirmDialog, Problem } from '@/shared/ui'
 import {
   backupName,
   hasOtherVersions,
-  readBackup,
+  openBackup,
   restoreBackup,
   writeBackup,
   type Backup,
+  type BackupFileProblem,
 } from '../model/backup'
 import { announceRestore } from '../model/restore-channel'
-
-const LARGEST_BACKUP = 50 * 1024 * 1024
 
 const keepStorage = () => void navigator.storage?.persist?.().catch(() => {})
 
@@ -28,7 +27,7 @@ export function BackupFields({
   const locale = useLocale()
   const file = useRef<HTMLInputElement>(null)
   const [found, setFound] = useState<Backup | null>(null)
-  const [failed, setFailed] = useState<'notBackup' | 'noRoom' | 'notKept' | 'tooLarge' | null>(null)
+  const [failed, setFailed] = useState<BackupFileProblem | 'noRoom' | 'notKept' | null>(null)
 
   const save = () => {
     const now = new Date()
@@ -41,14 +40,9 @@ export function BackupFields({
   }
   const open = async (chosen: File | undefined) => {
     if (!chosen) return
-    if (chosen.size > LARGEST_BACKUP) {
-      setFailed('tooLarge')
-      setFound(null)
-      return
-    }
-    const backup = readBackup(await chosen.text().catch(() => ''))
-    setFailed(backup === null ? 'notBackup' : null)
-    setFound(backup)
+    const opened = await openBackup(chosen)
+    setFailed(opened.ok ? null : opened.problem)
+    setFound(opened.ok ? opened.backup : null)
   }
   const restore = () => {
     if (!found) return
