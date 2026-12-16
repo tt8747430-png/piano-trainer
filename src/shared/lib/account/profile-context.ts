@@ -20,6 +20,6 @@ export const ProfileContextOf = createContext<ProfileContext | null>(null)
 
 export function useLearnerProfile(): ProfileContext {
   const context = use(ProfileContextOf)
-  if (!context) throw new Error('useLearnerProfile needs a ProfileProvider')
+  if (!context) throw new Error('useLearnerProfile was called outside <ProfileProvider>')
   return context
 }

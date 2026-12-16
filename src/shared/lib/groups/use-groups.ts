@@ -4,6 +4,6 @@ import { Context } from './context'
 
 export function useGroups(): GroupsPort {
   const groups = use(Context)
-  if (!groups) throw new Error('useGroups needs a GroupsProvider')
+  if (!groups) throw new Error('useGroups was called outside <GroupsProvider>')
   return groups
 }
