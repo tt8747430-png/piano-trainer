@@ -4,6 +4,6 @@ import { Context } from './context'
 
 export function usePublicLibrary(): PublicLibrary {
   const library = use(Context)
-  if (!library) throw new Error('usePublicLibrary needs a PublicLibraryProvider')
+  if (!library) throw new Error('usePublicLibrary was called outside <PublicLibraryProvider>')
   return library
 }

@@ -66,7 +66,7 @@ const RowContext = createContext<RowPlayback | null>(null)
 
 function useRow(): RowPlayback {
   const row = use(RowContext)
-  if (!row) throw new Error('A row’s chords and Play belong inside its ChordRow')
+  if (!row) throw new Error('A chord or Play of a row was drawn outside <ChordRow>')
   return row
 }
 

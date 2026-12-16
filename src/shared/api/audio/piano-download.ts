@@ -73,15 +73,19 @@ export function createPianoDownload({
       let whole = true
       for (const file of files) {
         if (held.has(file.url)) continue
-        try {
-          const response = await fetchFile(file.url)
-          if (!response.ok) throw new Error(file.url)
-          await cache.put(file.url, response)
-          kept += file.bytes
-          progress(kept / total)
-        } catch {
+        const response = await fetchFile(file.url).catch(() => null)
+        const put = response?.ok
+          ? await cache.put(file.url, response).then(
+              () => true,
+              () => false,
+            )
+          : false
+        if (!put) {
           whole = false
+          continue
         }
+        kept += file.bytes
+        progress(kept / total)
       }
       return whole
     },

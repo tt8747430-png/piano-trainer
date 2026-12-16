@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { readMusicXml } from '@/shared/lib/musicxml'
 import { MIDI_DIVISION, noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
 import { musicXmlOf, type SongFileNames } from './music-xml-of'
+import { readSong } from '../testing/read-song'
 import { songOfMidi } from './song-of-midi'
 
 const QUARTER = MIDI_DIVISION
@@ -17,18 +18,20 @@ const verseThenChorus = () => {
     off: (start + 3) * QUARTER,
     velocity: 80,
   }))
-  return songOfMidi(
-    standardMidiFile([
-      {
-        events: [
-          { kind: 'time', count: 3, unit: 4, click: 24, tick: 0 },
-          { kind: 'time', count: 4, unit: 4, click: 24, tick: 18 * QUARTER },
-          ...noteEvents(notes, 0),
-        ],
-        end: 26 * QUARTER,
-      },
-    ]),
-    'song.mid',
+  return readSong(
+    songOfMidi(
+      standardMidiFile([
+        {
+          events: [
+            { kind: 'time', count: 3, unit: 4, click: 24, tick: 0 },
+            { kind: 'time', count: 4, unit: 4, click: 24, tick: 18 * QUARTER },
+            ...noteEvents(notes, 0),
+          ],
+          end: 26 * QUARTER,
+        },
+      ]),
+      'song.mid',
+    ),
   ).song.music
 }
 
@@ -81,14 +84,16 @@ describe('musicXmlOf', () => {
   })
 
   it('writes no heading for a song of one section', () => {
-    const oneSection = songOfMidi(
-      standardMidiFile([
-        {
-          events: noteEvents([{ key: 72, on: 0, off: 4 * QUARTER, velocity: 80 }], 0),
-          end: 4 * QUARTER,
-        },
-      ]),
-      'song.mid',
+    const oneSection = readSong(
+      songOfMidi(
+        standardMidiFile([
+          {
+            events: noteEvents([{ key: 72, on: 0, off: 4 * QUARTER, velocity: 80 }], 0),
+            end: 4 * QUARTER,
+          },
+        ]),
+        'song.mid',
+      ),
     ).song.music
     const file = readMusicXml(musicXmlOf(oneSection, names({ headings: ['Verse'] })))
 

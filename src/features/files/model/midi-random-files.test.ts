@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { readDraft } from '@/entities/piece'
 import { midi } from '@/shared/lib/music'
 import { MIDI_DIVISION, noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
+import { readSong } from '../testing/read-song'
 import { MIDI_QUANTIZE, songOfMidi } from './song-of-midi'
 
 // Random MIDI files, written here note by note, then read by the app. What each note should become
@@ -88,7 +89,7 @@ const expected = (parts: readonly (readonly Played[])[], meter: Meter) => {
 }
 
 const imported = (bytes: Uint8Array, quantize: (typeof MIDI_QUANTIZE)[number]) => {
-  const read = songOfMidi(bytes, 'random.mid', { split: midi(60), quantize })
+  const read = readSong(songOfMidi(bytes, 'random.mid', { split: midi(60), quantize }))
   const draft = readDraft(read.song.music)
   return {
     leftOut: read.leftOut,

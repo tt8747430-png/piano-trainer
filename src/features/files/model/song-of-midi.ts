@@ -7,7 +7,7 @@ import {
   type DraftNote,
 } from '@/entities/piece'
 import { quantise, takeGrids, type QuantisedNote, type Take } from '@/entities/take'
-import { readMidiFile, type MidiPart } from '@/shared/lib/read-midi-file'
+import { readMidiFile, type MidiFile, type MidiPart } from '@/shared/lib/read-midi-file'
 import {
   barTicks,
   isCompound,
@@ -27,7 +27,7 @@ import {
 } from '@/shared/lib/music'
 import { ticksOf, type Duration } from '@/shared/lib/notation'
 import type { LeftKind } from './draft-of-score'
-import { MOST_NOTES, SongFileError, titleOf, type ReadSong } from './song-of-music-xml'
+import { MOST_NOTES, readingProblem, titleOf, type SongFileResult } from './song-of-music-xml'
 
 const PIANO_NAME = /piano|pno|klav|keyboard|right hand|left hand|фортеп|рояль|пианино|правая|левая/i
 export const MIDI_QUANTIZE = ['auto', '8', '16', '8t'] as const
@@ -117,8 +117,13 @@ export function songOfMidi(
   bytes: Uint8Array,
   fileName: string,
   { split: at, quantize }: MidiImportChoice = MIDI_IMPORT,
-): ReadSong {
-  const file = readMidiFile(bytes)
+): SongFileResult {
+  let file: MidiFile
+  try {
+    file = readMidiFile(bytes)
+  } catch (error) {
+    return { ok: false, problem: readingProblem(error) }
+  }
   const leftOut: Partial<Record<LeftKind, number>> = {}
   const leave = (kind: LeftKind, count = 1) => {
     if (count > 0) leftOut[kind] = (leftOut[kind] ?? 0) + count
@@ -130,9 +135,9 @@ export function songOfMidi(
       return { ...part, notes }
     })
     .filter((part) => part.notes.length > 0)
-  if (played.length === 0) throw new SongFileError('not-a-score')
+  if (played.length === 0) return { ok: false, problem: 'not-a-score' }
   if (played.reduce((sum, part) => sum + part.notes.length, 0) > MOST_NOTES)
-    throw new SongFileError('too-large')
+    return { ok: false, problem: 'too-large' }
 
   const [time, ...times] = file.times
   const meter = (time && meterOf(time.count, time.unit)) ?? '4/4'
@@ -237,8 +242,8 @@ export function songOfMidi(
   } catch {
     song = null
   }
-  if (!song) throw new SongFileError('broken')
-  return { song, leftOut }
+  if (!song) return { ok: false, problem: 'broken' }
+  return { ok: true, song, leftOut }
 }
 
 const MARK_TEMPO = { min: 5, max: 999 } as const

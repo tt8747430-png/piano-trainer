@@ -1,19 +1,18 @@
 import type { AccountRole } from '../auth'
-import { type NetOptions, netResult, statusError } from '../network'
+import { type NetOptions, netResult, serverError, type ServerError } from '../network'
 import type { Json, Backend, PianoClient } from '../supabase'
 import type { AdminAccount, AdminPort, FeaturesPort, Report } from './types'
 
 async function functionError(error: unknown): Promise<Error> {
   const context = error instanceof Object && 'context' in error ? error.context : undefined
-  if (context instanceof Response) {
-    const answer: unknown = await context.json().catch(() => ({}))
-    const message =
-      answer instanceof Object && 'error' in answer && typeof answer.error === 'string'
-        ? answer.error
-        : 'The admin function failed'
-    return Object.assign(new Error(message), { status: context.status })
-  }
-  return error instanceof Error ? error : new Error('The admin function failed')
+  if (!(context instanceof Response))
+    return new Error('The admin function answered with no data', { cause: error })
+  const answer: unknown = await context.json().catch(() => ({}))
+  const said =
+    answer instanceof Object && 'error' in answer && typeof answer.error === 'string'
+      ? answer.error
+      : 'no reason'
+  return serverError({ message: said }, context.status)
 }
 
 export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {}): AdminPort {
@@ -31,8 +30,8 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
     const admin = data.session?.user.id
     if (admin) await client.from('admin_log').insert({ admin_id: admin, action, target, detail })
   }
-  const check = ({ error, status }: { error: { message: string } | null; status: number }) => {
-    if (error) throw statusError(error.message, status)
+  const check = ({ error, status }: { error: ServerError | null; status: number }) => {
+    if (error) throw serverError(error, status)
   }
   return {
     accounts: (query) =>
@@ -50,7 +49,7 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
           .from('groups')
           .select('id, name, group_members(user_id)')
           .order('name')
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data.map((group) => ({
           id: group.id,
           name: group.name,
@@ -64,7 +63,7 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
           .insert({ name })
           .select('id, name')
           .single()
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         await note('create-group', name)
         return { ...data, members: [] }
       }),
@@ -94,7 +93,7 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
           .from('feature_switches')
           .select('key, label, state, groups')
           .order('key')
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data.map((row) => ({
           key: row.key,
           label: row.label,
@@ -118,7 +117,7 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
             'item_id, reporter_id, reason, note, reported_at, public_items(title, author_id, author_name, hidden)',
           )
           .order('reported_at', { ascending: false })
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data.flatMap((row): Report[] =>
           row.public_items
             ? [
@@ -169,7 +168,7 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
           .select('at, admin_id, action, target')
           .order('at', { ascending: false })
           .limit(100)
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data.map(({ at, admin_id, action, target }) => ({
           at,
           adminId: admin_id,
@@ -184,7 +183,7 @@ export function createSupabaseAdmin(backend: Backend, { online }: NetOptions = {
           .select('at, message, stack, path, build')
           .order('at', { ascending: false })
           .limit(100)
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data
       }),
   }
@@ -200,7 +199,7 @@ export function createSupabaseFeatures(
         async () => {
           const client = await backend()
           const { data, error, status } = await client.rpc('my_features')
-          if (error) throw statusError(error.message, status)
+          if (error) throw serverError(error, status)
           return data
         },
         online ? { online } : {},

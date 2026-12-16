@@ -7,6 +7,7 @@ import {
   type PublicEntry,
   type PublicKind,
   type PublicLicence,
+  PUBLISH_LIMIT_CODE,
   type PublicType,
   type Published,
 } from '@/shared/api/public-library'
@@ -19,8 +20,8 @@ export type PublishSaid =
 
 type PublishState = 'unknown' | 'unpublished' | 'published' | 'changed'
 
-const saidOf = (failed: NetFailed): PublishSaid =>
-  failed.reason === 'offline' ? 'offline' : failed.detail?.includes('limit') ? 'limit' : 'failed'
+export const publishSaidOf = (failed: NetFailed): PublishSaid =>
+  failed.reason === 'offline' ? 'offline' : failed.code === PUBLISH_LIMIT_CODE ? 'limit' : 'failed'
 
 export const DESCRIPTION_MIN = 20
 
@@ -163,7 +164,7 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
         version,
       })
       setBusy(false)
-      if (!result.ok) return setSaid(saidOf(result))
+      if (!result.ok) return setSaid(publishSaidOf(result))
       onPublished()
       setSaid(published ? 'updated' : 'published')
       setPublished(result.value)
@@ -181,7 +182,7 @@ export function usePublish(item: PublishItem | null, onPublished: () => void) {
     setBusy(true)
     const result = await library.unpublish(id)
     setBusy(false)
-    if (!result.ok) return setSaid(saidOf(result))
+    if (!result.ok) return setSaid(publishSaidOf(result))
     setSaid('unpublished')
     setPublished(null)
   }, [library, id])

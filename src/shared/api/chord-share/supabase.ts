@@ -1,4 +1,4 @@
-import { type NetOptions, netResult, statusError } from '../network'
+import { type NetOptions, netResult, serverError, statusError } from '../network'
 import type { Backend, PianoClient } from '../supabase'
 import type { ChordSharePort, LivePlace, OnlineSheet, SheetLine } from './types'
 
@@ -29,7 +29,7 @@ export function createSupabaseChordShare(
           )
           .select('id')
           .single()
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data.id
       }),
     setAccess: (id, canEdit) =>
@@ -38,12 +38,12 @@ export function createSupabaseChordShare(
           .from('shared_chord_sheets')
           .update({ can_edit: canEdit })
           .eq('id', id)
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
       }),
     read: (id) =>
       ask(async (client): Promise<OnlineSheet | null> => {
         const { data, error, status } = await client.rpc('read_shared_chord_sheet', { p_id: id })
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         const [row] = data
         return row
           ? {
@@ -65,7 +65,7 @@ export function createSupabaseChordShare(
           p_style: style,
           p_tempo: tempo,
         })
-        if (error) throw statusError(error.message, status === 200 ? 403 : status)
+        if (error) throw serverError(error, status === 200 ? 403 : status)
         return data
       }),
     open(id, { onChanged, onPlaying }): SheetLine {

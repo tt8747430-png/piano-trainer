@@ -8,7 +8,7 @@ import {
   type ReadNote,
 } from '@/shared/lib/musicxml'
 import { musicXmlOf } from '../model/music-xml-of'
-import { readSongFile, readXmlSong } from '../model/read-song-file'
+import { readSongFile } from '../model/read-song-file'
 import { songOfMusicXml } from '../model/song-of-music-xml'
 
 interface Sung {
@@ -67,7 +67,7 @@ const same = (a: readonly string[], b: readonly string[]) =>
 async function importedSong(bytes: Uint8Array, name: string) {
   const file = { name, size: bytes.length, arrayBuffer: async () => bytes.slice().buffer }
   const first = await readSongFile(file)
-  return first.ok === 'printed' ? readXmlSong(first.source, name, new Set()) : first
+  return first.ok === 'printed' ? songOfMusicXml(first.source, name, new Set()) : first
 }
 
 export async function importedNotes(bytes: Uint8Array, name: string) {
@@ -93,6 +93,7 @@ export async function importLosses(bytes: Uint8Array, name: string): Promise<str
 
   const names = { title: read.song.title, headings: [], staffNames: [], piano: 'Piano' }
   const again = songOfMusicXml(musicXmlOf(read.song.music, names), name)
+  if (!again.ok) return [...losses, `its export does not import: ${again.problem}`]
   if (Object.keys(again.leftOut).length)
     losses.push(`its export leaves out ${JSON.stringify(again.leftOut)}`)
   const back = readDraft(again.song.music)

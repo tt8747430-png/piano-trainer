@@ -160,7 +160,7 @@ export function createMemoryPublicLibrary({
       ask(async () => {
         const who = signedIn()
         const item = held.get(id)
-        if (!item) throw Object.assign(new Error('Not found'), { status: 404 })
+        if (!item) throw statusError(`No public item ${id}`, 404)
         if (!saved.has(`${who.id} ${id}`)) {
           saved.add(`${who.id} ${id}`)
           held.set(id, { ...item, saves: item.saves + 1 })
@@ -176,8 +176,8 @@ export function createMemoryPublicLibrary({
       ask(async () => {
         const who = signedIn()
         if (!Number.isInteger(stars) || stars < 1 || stars > 5)
-          throw statusError('1 to 5 stars', 403)
-        if (!held.has(id)) throw Object.assign(new Error('Not found'), { status: 404 })
+          throw statusError(`A rating is 1 to 5 stars, not ${stars}`, 403)
+        if (!held.has(id)) throw statusError(`No public item ${id}`, 404)
         const given = ratings.get(id) ?? new Map<string, number>()
         given.set(who.id, stars)
         ratings.set(id, given)

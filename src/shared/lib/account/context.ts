@@ -16,6 +16,6 @@ export const Context = createContext<AccountContext | null>(null)
 
 export function useAccountContext(): AccountContext {
   const context = use(Context)
-  if (!context) throw new Error('useAccount needs an AccountProvider')
+  if (!context) throw new Error('useAccount was called outside <AccountProvider>')
   return context
 }

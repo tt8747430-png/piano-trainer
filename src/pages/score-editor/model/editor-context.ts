@@ -75,7 +75,7 @@ export const ScoreEditorContext = createContext<ScoreEditorValue | null>(null)
 
 export function useScoreEditorContext(): ScoreEditorValue {
   const value = use(ScoreEditorContext)
-  if (!value) throw new Error('An editor part was rendered outside the score editor')
+  if (!value) throw new Error('useScoreEditorContext was called outside <ScoreEditor>')
   return value
 }
 

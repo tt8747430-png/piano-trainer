@@ -4,6 +4,6 @@ import { Context } from './context'
 
 export function useAdmin(): AdminPort {
   const admin = use(Context)
-  if (!admin) throw new Error('useAdmin needs an AdminProvider')
+  if (!admin) throw new Error('useAdmin was called outside <AdminProvider>')
   return admin
 }

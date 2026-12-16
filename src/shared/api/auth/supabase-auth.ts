@@ -1,5 +1,5 @@
 import type { User } from '@supabase/supabase-js'
-import { netResult, type NetOptions } from '../network'
+import { netResult, serverError, statusError, type NetOptions } from '../network'
 import type { Backend, PianoClient } from '../supabase'
 import type { Account, AccountRole, AuthGateway } from './types'
 
@@ -23,11 +23,10 @@ function answer<R extends { data: unknown; error: Error | null }>(
 }
 
 function functionError(error: unknown): Error {
-  const message = error instanceof Error ? error.message : 'The function failed'
   const context = error instanceof Object && 'context' in error ? error.context : undefined
-  return Object.assign(new Error(message), {
-    status: context instanceof Response ? context.status : undefined,
-  })
+  return context instanceof Response
+    ? statusError(`The account deletion function answered ${context.status}`, context.status)
+    : new Error('The account deletion function answered with no data', { cause: error })
 }
 
 export function createSupabaseAuth(
@@ -101,18 +100,18 @@ export function createSupabaseAuth(
           .from('account_deletions')
           .select('purge_after')
           .maybeSingle()
-        if (error) throw Object.assign(new Error(error.message), { status })
+        if (error) throw serverError(error, status)
         return data?.purge_after ?? null
       }),
     cancelDeletion: () =>
       ask(async (client) => {
         const { data } = await client.auth.getSession()
-        if (!data.session) throw Object.assign(new Error('Not signed in'), { status: 401 })
+        if (!data.session) throw statusError('Not signed in', 401)
         const { error, status } = await client
           .from('account_deletions')
           .delete()
           .eq('user_id', data.session.user.id)
-        if (error) throw Object.assign(new Error(error.message), { status })
+        if (error) throw serverError(error, status)
       }),
     signOut: async () => {
       const client = await backend()
