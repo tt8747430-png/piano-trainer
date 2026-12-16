@@ -32,9 +32,6 @@ content-export/
 /test-results/
 /playwright-report/
 
-# The YouTube transcripts run's cache
-scripts/youtube-transcripts/state/
-
 # Firecrawl CLI cache
 .firecrawl/
 __pycache__/

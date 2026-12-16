@@ -2,7 +2,7 @@
 
 Every ask the owner sends mid-loop is written here first, verbatim, as a queued item, before any other work; the
 loop then works the queue top to bottom, one item a turn of the steps below, keeps Now current as each step ends, and
-moves each item to `loop-done.md` when committed. The session-context hook prints Now, the open asks and the queue
+moves each item to `.claude/loop/done.md` when committed. The session-context hook prints Now, the open asks and the queue
 after every compaction, so the plan is read from the file, never from a summary.
 
 ## Steps for each item
@@ -16,7 +16,7 @@ after every compaction, so the plan is read from the file, never from a summary.
    the artifact so often, don't you have it locally?"); then move the lines to Changes with the version.
 5. Port to the app from the board's code; `npm run typecheck`; check it in the browser at 402 and 1710.
 6. The decision written once (owner, 2026-12-10: "write in the one place spec"): its line in the area's index
-   (`docs/design/specs/<area>.md`) and its section in the topic file (`docs/design/specs/<area>/<topic>.md`); Prettier on touched
+   (`piano-data/specs/<area>.md`) and its section in the topic file (`piano-data/specs/<area>/<topic>.md`); Prettier on touched
    files.
 7. Commit by path, push to the session branch. One line, then the next item. Only "stop" ends the loop.
 
@@ -34,6 +34,12 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- [x] (owner, 2026-12-16, third; cloud session 01BrtnH1) "now remove everything we dont need from this repo or move to
+      piano data repo" then "no, i want the specs to be in the piano data, and the loop controls and script to
+      constolidate and imrpove the structure and architecture and so on" then "the loop controls are in the trainer"
+      (done: the specs in `piano-data/specs/`; the choir, transcript and split-spec tools in `piano-data/scripts/`;
+      the loop in `.claude/loop/`: `plan.md`, `done.md`, `read-map.json`, one `loop.mjs` for the six old scripts and
+      `paths.mjs`, which finds piano-data inside or beside piano-trainer or at `PIANO_DATA`)
 - [x] (owner, 2026-12-16, second; cloud session 01BrtnH1) "now merge with main and switch to main and remove this branch" (done: fast-forwarded into main, branch deleted)
 - [x] (owner, 2026-12-16, first; cloud session 01BrtnH1) "update the hooks with the best practices" (done: SessionStart context cut to fit the 10,000-character limit, full text in `.claude/cache/session-context.md`; PreCompact prints summary instructions; fork source, timeouts, fail-soft without `piano-data/`)
 
@@ -112,7 +118,7 @@ after every compaction, so the plan is read from the file, never from a summary.
   - [x] Rule: in a loop nothing "waits for the owner's word" on how a feature behaves; it is built as Dorico does it.
   - [x] Hook and rules: before a feature is implemented, look at the referenced apps' example images, then build it.
   - [ ] Answer: which Dorico features are not yet built, then build them all, as Dorico does. The audits'
-        excused and waiting lines (`loop-done.md` › [dorico]), each now built, its reference images looked at first:
+        excused and waiting lines (`.claude/loop/done.md` › [dorico]), each now built, its reference images looked at first:
     - [ ] Chord symbols: erase (a white box behind) and alignment per chord; polychords and modal chord symbols.
     - [ ] Text: paragraph styles stored as Dorico's, character styles inside one text.
     - [x] The 128th note (the tick grid doubled; songs save beats, so no save step).
