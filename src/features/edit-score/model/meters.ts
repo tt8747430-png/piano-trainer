@@ -14,7 +14,7 @@ import { withEveryStaff, type Draft } from './draft'
 import { keptTempo, withTempo } from './settings'
 import { barsOf, sectionMeter } from './timeline'
 
-export const sameKind = (a: Meter, b: Meter): boolean => isCompound(a) === isCompound(b)
+const sameKind = (a: Meter, b: Meter): boolean => isCompound(a) === isCompound(b)
 
 export function meterBar(
   draft: Draft,
@@ -101,7 +101,7 @@ function inMeters(draft: Draft, meters: readonly Meter[], was: readonly Tick[]):
 const wholeBars = (draft: Draft): Tick[] =>
   draft.sections.map((_, section) => barTicks(sectionMeter(draft, section)))
 
-export function setMeter(draft: Draft, meter: Meter): Draft {
+function setMeter(draft: Draft, meter: Meter): Draft {
   const was = wholeBars(draft)
   const meters = draft.sections.map(() => meter)
   if (meters.every((each, section) => each === sectionMeter(draft, section))) return draft

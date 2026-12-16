@@ -8,7 +8,7 @@ import {
 } from '@/shared/lib/music'
 import type { Score, ScoreVoice, StaffId, WrittenNote } from './types'
 
-export function keyAccidentals(key: Key): ReadonlyMap<Letter, Accidental> {
+function keyAccidentals(key: Key): ReadonlyMap<Letter, Accidental> {
   return new Map(
     spellScale(key.tonic, keyScale(key)).map((tone) => [tone.note.letter, tone.note.accidental]),
   )

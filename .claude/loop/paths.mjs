@@ -17,6 +17,7 @@ export const DONE = '.claude/loop/done.md'
 export const READ_MAP = '.claude/loop/read-map.json'
 export const LEDGER = 'piano-data/design/canvas/CHANGES.md'
 export const SPECS = 'piano-data/specs'
+export const CHOIR = 'piano-data/scores/hymns/choir/musescore'
 
 export const DATA_PREFIX = 'piano-data/'
 

@@ -11,7 +11,7 @@ interface RevealBand {
   readonly bottom: number
 }
 
-export function revealOffset(view: RevealBand, field: RevealBand, gap = REVEAL_GAP): number {
+function revealOffset(view: RevealBand, field: RevealBand, gap = REVEAL_GAP): number {
   if (field.top < view.top + gap) return field.top - gap - view.top
   if (field.bottom > view.bottom - gap) {
     return Math.min(field.bottom + gap - view.bottom, field.top - gap - view.top)

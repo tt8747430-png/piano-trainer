@@ -28,7 +28,7 @@ const STORES = {
   [OWN_LESSONS_STORAGE_KEY]: OWN_LESSONS_VERSION,
 } as const
 type SaveKey = keyof typeof STORES
-export const SAVE_KEYS = Object.keys(STORES).filter((key): key is SaveKey => key in STORES)
+const SAVE_KEYS = Object.keys(STORES).filter((key): key is SaveKey => key in STORES)
 
 const KIND = 'piano-trainer-backup'
 const FORMAT = 1

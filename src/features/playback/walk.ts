@@ -36,7 +36,7 @@ export interface WalkChoice extends Accompaniment {
   readonly chordSize: ChordSize
 }
 
-export function walkChart(root: SpelledNote, kind: ScaleKind, chordSize: ChordSize): Chart {
+function walkChart(root: SpelledNote, kind: ScaleKind, chordSize: ChordSize): Chart {
   const bars = WALK_DEGREES.map((degree) =>
     wholeBar(scaleChordAt(root, kind, degree, SIZE_NOTES[chordSize])),
   )

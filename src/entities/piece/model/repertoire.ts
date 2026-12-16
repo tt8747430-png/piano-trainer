@@ -21,7 +21,7 @@ function sameTimeline(original: ChartPiece, version: ChartPiece): boolean {
   return before.length === after.length && before.every((ticks, i) => ticks === after[i])
 }
 
-export function versionOf(original: ChartPiece | Listing, music: PieceMusic): ChartPiece {
+function versionOf(original: ChartPiece | Listing, music: PieceMusic): ChartPiece {
   if (original.kind === 'listing') return withMusic({ ...original, ...music, kind: 'song' }, music)
   const { recording, ...piece } = withMusic(original, music)
   return recording && sameTimeline(original, { ...piece, recording })

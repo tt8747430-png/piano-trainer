@@ -9,7 +9,7 @@ export interface PracticeSummary {
   readonly speed: number
 }
 
-export function barShares(
+function barShares(
   feedback: Pick<Feedback, 'notes'>,
   bars: Performance['bars'],
 ): (number | null)[] {

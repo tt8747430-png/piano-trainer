@@ -1,4 +1,4 @@
--- Learner groups and the folders shared with them (R30 S6, ADR 0106): a learner with an account makes a group (a
+-- Learner groups and the folders shared with them: a learner with an account makes a group (a
 -- class, a choir, a band), invites people by a link, and shares any of their folders with it, each group able to view
 -- or to edit. Nothing here is public: a group and what is shared with it are its members' alone.
 --

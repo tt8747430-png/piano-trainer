@@ -7,7 +7,7 @@ export interface SyncDocument {
   readonly deleted: boolean
 }
 
-export type MergeRule = (mine: unknown, theirs: unknown, base: unknown) => unknown
+type MergeRule = (mine: unknown, theirs: unknown, base: unknown) => unknown
 
 export interface MergeRules {
   readonly both?: Readonly<Record<string, MergeRule>>
@@ -59,7 +59,7 @@ export function mergeDocuments(
 const recordOf = (value: unknown): Readonly<Record<string, unknown>> =>
   isRecord(value) ? value : {}
 
-export function byKey(mine: unknown, theirs: unknown, base: unknown): Record<string, unknown> {
+function byKey(mine: unknown, theirs: unknown, base: unknown): Record<string, unknown> {
   const [m, t, b] = [recordOf(mine), recordOf(theirs), recordOf(base)]
   const merged: Record<string, unknown> = {}
   for (const key of new Set([...Object.keys(m), ...Object.keys(t)])) {
@@ -72,7 +72,7 @@ export function byKey(mine: unknown, theirs: unknown, base: unknown): Record<str
   return merged
 }
 
-export function byId(mine: unknown, theirs: unknown, base: unknown): unknown[] {
+function byId(mine: unknown, theirs: unknown, base: unknown): unknown[] {
   const keyed = (list: unknown) =>
     Object.fromEntries(
       (Array.isArray(list) ? list : []).flatMap((item: unknown) => {

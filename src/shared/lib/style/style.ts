@@ -40,7 +40,7 @@ export function presetOf(style: BlockStyle): BlockPreset | null {
   return found ?? null
 }
 
-export function sameStyle(a: BlockStyle, b: BlockStyle): boolean {
+function sameStyle(a: BlockStyle, b: BlockStyle): boolean {
   const other = new Map(Object.entries(b))
   return Object.entries(a).every(([key, value]) => other.get(key) === value)
 }

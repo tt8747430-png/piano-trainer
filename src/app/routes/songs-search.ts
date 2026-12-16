@@ -8,11 +8,11 @@ import type {
 import { readText } from '@/shared/lib'
 import { routeSearch, type Raw } from './read-search'
 
-export const SONGS_DEFAULTS: SongsFilter = { q: '' }
+const SONGS_DEFAULTS: SongsFilter = { q: '' }
 function readSongsSearch(raw: Raw): SongsFilter {
   return { q: readText(raw.q, SONGS_DEFAULTS.q) }
 }
-export const FOLDER_DEFAULTS: FolderSearch = { ...SONGS_DEFAULTS, edit: false }
+const FOLDER_DEFAULTS: FolderSearch = { ...SONGS_DEFAULTS, edit: false }
 const readFolderSearch = (raw: Raw): FolderSearch => ({
   ...readSongsSearch(raw),
   edit: raw.edit === true,
@@ -25,7 +25,7 @@ const readAllSongsSearch = (raw: Raw): AllSongsSearch => ({
 })
 export const allSongsSearch = routeSearch(readAllSongsSearch, ALL_SONGS_DEFAULTS)
 
-export const SONGS_HOME_DEFAULTS: SongsHome = {
+const SONGS_HOME_DEFAULTS: SongsHome = {
   ...SONGS_DEFAULTS,
   view: 'mine',
   kind: 'songs',
@@ -46,7 +46,7 @@ const isCategory = (value: unknown): value is ExploreCategory =>
   CATEGORIES.some((each) => each === value)
 const isShelf = (value: unknown): value is SongsHome['shelf'] =>
   value === 'new' || value === 'saved' || value === 'rated'
-export function readSongsHomeSearch(raw: Raw): SongsHome {
+function readSongsHomeSearch(raw: Raw): SongsHome {
   return {
     ...readSongsSearch(raw),
     view: raw.view === 'explore' ? 'explore' : 'mine',

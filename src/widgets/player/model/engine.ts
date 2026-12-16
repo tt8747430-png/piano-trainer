@@ -353,7 +353,7 @@ export function bandMidi(plan: PlayPlan, title: string, names: BandNames): Uint8
   ])
 }
 
-export function mixGain(settings: ChordSheetSettings, sound: Sound): number {
+function mixGain(settings: ChordSheetSettings, sound: Sound): number {
   const part =
     sound.kind === 'drum'
       ? settings.drums

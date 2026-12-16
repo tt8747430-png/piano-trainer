@@ -108,7 +108,7 @@ const SHAPES: Readonly<Record<'major' | 'minor', Partial<Record<Cadence, Cadence
   },
 }
 
-export interface VoicedKey {
+interface VoicedKey {
   readonly midi: Midi
   readonly note: SpelledNote
 }
@@ -169,7 +169,7 @@ export function cadencePlays(
   return shape.plays
 }
 
-export const figured = (chord: VoicedChord): string =>
+const figured = (chord: VoicedChord): string =>
   `${chord.numeral}${['', '6', '64'][chord.inversion] ?? ''}`
 
 export const cadenceNumerals = (voicing: CadenceVoicing): string =>

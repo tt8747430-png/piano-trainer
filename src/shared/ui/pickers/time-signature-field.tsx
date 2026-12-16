@@ -8,7 +8,6 @@ import {
   meterSymbol,
   type Meter,
 } from '@/shared/lib/music'
-import { SwitchRow } from '../SwitchRow'
 import { TimeSignatureSign } from '../smufl'
 import { PickerCell } from './PickerGrid'
 import { StaffWheel } from './StaffWheel'
@@ -17,8 +16,6 @@ export interface TimeSignatureValue {
   readonly meter: Meter
   readonly symbol: boolean
 }
-
-const TILES = ['2/2', '2/4', '3/4', '4/4', '6/8', '9/8', '12/8'] as const satisfies readonly Meter[]
 
 const PALETTE_TILES: readonly TimeSignatureValue[] = [
   { meter: '2/4', symbol: false },
@@ -146,47 +143,6 @@ export function TimeSignatureWheels({
           bottom={unit}
         />
       ) : null}
-    </div>
-  )
-}
-
-export function TimeSignatureField({
-  value,
-  onChange,
-  barred = () => false,
-  pickup,
-}: {
-  value: TimeSignatureValue
-  onChange: (value: TimeSignatureValue) => void
-  barred?: (meter: Meter) => boolean
-  pickup?: { readonly beats: number; readonly onChange: (beats: number) => void } | undefined
-}) {
-  const { t } = useTranslation('music')
-  const symbolOf = meterSymbol(value.meter)
-  const choose = (meter: Meter) =>
-    onChange({ meter, symbol: value.symbol && meterSymbol(meter) !== null })
-  const cells = TILES.filter((meter) => !barred(meter)).map((meter) => (
-    <PickerCell
-      key={meter}
-      label={meter}
-      pressed={meter === value.meter}
-      onClick={() => choose(meter)}
-    >
-      <TimeSignatureTile value={{ meter, symbol: false }} />
-    </PickerCell>
-  ))
-  return (
-    <div className="flex flex-col gap-4">
-      <TileGrid label={t('timeField.label')}>{cells}</TileGrid>
-      <TimeSignatureWheels value={value} onChange={onChange} pickup={pickup} />
-      {symbolOf === null ? null : (
-        <SwitchRow
-          label={t('timeField.symbol')}
-          checked={value.symbol}
-          onCheckedChange={(symbol) => onChange({ meter: value.meter, symbol })}
-          className="min-h-11 border-b-0 py-0"
-        />
-      )}
     </div>
   )
 }

@@ -26,7 +26,7 @@ export interface OwnLessonsState {
 
 export type OwnLessonsStore = StoreApi<OwnLessonsState>
 
-export const INITIAL_OWN_LESSONS: OwnLessonsState = {
+const INITIAL_OWN_LESSONS: OwnLessonsState = {
   lessons: [],
   courses: [],
   nextLesson: 1,

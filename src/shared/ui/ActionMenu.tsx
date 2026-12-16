@@ -39,7 +39,7 @@ export interface MenuAction extends MenuEntry {
   readonly checked?: boolean
 }
 
-export interface MenuSubmenu extends MenuEntry {
+interface MenuSubmenu extends MenuEntry {
   readonly items: readonly MenuAction[]
 }
 

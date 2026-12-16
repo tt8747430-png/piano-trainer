@@ -18,11 +18,9 @@ export {
   type SortDirection,
   type OwnFolderId,
   type SongPlace,
-  type TrashedSong,
 } from './model/types'
 export {
   createLibraryStore,
-  INITIAL_LIBRARY,
   isFolderId,
   LIBRARY_STORAGE_KEY,
   LIBRARY_VERSION,
@@ -47,17 +45,8 @@ export {
   folderPath,
   subtreeIds,
   withoutDescendants,
-  type TreeFolder,
 } from './model/tree'
-export {
-  can,
-  CURRICULUM_ACTS,
-  LIBRARY_ACTS,
-  type LibraryAct,
-  type LibraryActor,
-  type LibraryRole,
-  type LibraryTarget,
-} from './model/permissions'
+export { type LibraryAct } from './model/permissions'
 export { useCan, usePermissions } from './model/use-can'
 export { LibraryStoreProvider, useLibrary, useLibraryStoreApi } from './model/context'
 export { selectDirection, selectFavourites, selectIsFavourite, selectSort } from './model/selectors'
@@ -66,7 +55,6 @@ export { FolderTile } from './ui/FolderTile'
 export { FOLDER_PICTURE_ICONS } from './ui/folder-pictures'
 export { useFolderName } from './ui/use-folder-name'
 export {
-  MOST_TAGS,
   NO_DETAILS,
   SONG_GENRES,
   SONG_LANGUAGES,
@@ -76,5 +64,4 @@ export {
   tagSuggestions,
   type SongDetails,
   type SongGenre,
-  type SongLanguage,
 } from './model/song-details'

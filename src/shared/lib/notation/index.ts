@@ -13,7 +13,6 @@ export { notate, staffClefAt, staffOf } from './notate'
 export { openingOf } from './opening'
 export {
   clefIn,
-  clefOf,
   isSingleStaff,
   isStaffId,
   PIANO_STAVES,
@@ -22,16 +21,13 @@ export {
   type Duration,
   type Measure,
   type NoteValue,
-  type PianoStaff,
   type Score,
   type ScoreEvent,
-  type ScoreVoice,
   type SingleStaff,
   type StaffId,
   type TimedMusic,
   type TimedNote,
   type Tuplet,
-  type WrittenNote,
 } from './types'
 export {
   finestValue,
@@ -40,28 +36,21 @@ export {
   NOTE_VALUES,
   ratioWindow,
   ticksOf,
-  TUPLET_BASES,
   TUPLET_COUNTS,
   tupletOf,
-  valuesOf,
   type TupletCount,
 } from './values'
-export { labelLead, lineLead, measureWidths } from './measure-widths'
+export { lineLead, measureWidths } from './measure-widths'
 export {
   BAR_MARK_KINDS,
-  barMarkId,
   type BarMarkKind,
-  chordId,
-  graceId,
   layerNumber,
   markId,
   markIdsAt,
   noteId,
   pedalId,
-  restId,
   TUPLET_PREFIX,
   tupletOfId,
-  verseId,
 } from './ids'
 export { escapeXml } from './escape'
 export {
@@ -89,23 +78,16 @@ export {
   type TupletBracket,
   type TupletNumber,
 } from './beams'
-export { barRange, beatGrid, snapRange, type BeatMark, type TickRange } from './beats'
-export { noteIds, notePlace } from './note-ids'
+export { beatGrid, snapRange, type BeatMark } from './beats'
+export { noteIds } from './note-ids'
 export { annotate, type ScoreAnnotation } from './annotate'
-export {
-  PIANO_RANGE,
-  reachOf,
-  type NoteRange,
-  type NoteRanges,
-  type RangeReach,
-} from './note-range'
+export { PIANO_RANGE, reachOf, type NoteRange, type NoteRanges } from './note-range'
 export {
   lineLabels,
   pageLabels,
   shortStaffName,
   STAFF_NAME_FORMS,
   STAFF_NAMING,
-  type StaffNameForm,
   type StaffNaming,
 } from './short-names'
 export {

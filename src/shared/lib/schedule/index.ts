@@ -22,14 +22,12 @@ export {
   untilNextBeatGroup,
   type Audible,
   type ClickSound,
-  KIT_PIECES,
   type DrumSound,
   type KitPiece,
   type PitchedInstrument,
   type ClickVoice,
   type Hands,
   type NoteSound,
-  type PedalSound,
   type Scheduled,
   type Sound,
 } from './schedule'
@@ -45,13 +43,13 @@ export {
   type IntervalWay,
   type PracticeRhythm,
 } from './sounds'
-export { chordBars, type BarChord } from './chord-bar'
-export { pedalSpanAt, type PedalSpan } from './pedal-marks'
+export { chordBars } from './chord-bar'
+export { pedalSpanAt } from './pedal-marks'
 export { dynamicLevel } from './marks'
-export { clickLevel, voicedClick, type ClickVoicing } from './click-voice'
+export { type ClickVoicing } from './click-voice'
 export { RUN_DIRECTIONS, runSounds, scaleRun, type RunDirection } from './run'
 export { noteLine, twoHands, type NoteLineMeter } from './note-line'
-export { voicingKeys, voicingsMusic, type VoicedKey, type WrittenVoicing } from './voicings'
+export { voicingKeys, voicingsMusic, type WrittenVoicing } from './voicings'
 export { keysSoundingAt, keysStruckAt, keyWindows, type KeyWindow } from './sounding'
 export {
   recordingPlay,
@@ -63,7 +61,7 @@ export {
 } from './recording'
 export { recorderClicks, type ClickPlan } from './recorder-clicks'
 export { ESPRESSIVO_LEVELS, RUBATO_LEVELS, type Espressivo, type Rubato } from './feel'
-export { performanceMidi, type PartNames, type PerformanceMidiOptions } from './performance-midi'
+export { performanceMidi, type PartNames } from './performance-midi'
 export type { GridBar } from './grid'
 export { gainVelocity, HAND_VELOCITY, velocityGain, volumeGain } from './velocity'
 export {
@@ -93,22 +91,15 @@ export {
   type MetronomeMeter,
   type MetronomeSound,
   type MetronomeTime,
-  type TrainerBars,
 } from './metronome'
-export { isSwung, SWING_FEELS, SWING_SHARE, type SwingFeel } from './swing'
+export { SWING_FEELS, SWING_SHARE, type SwingFeel } from './swing'
 export {
-  barClicks,
   beatLevels,
-  defaultLevels,
-  LEVEL_GAIN,
-  meterBeats,
   nextLevel,
   parseMeter,
   speedAt,
   SUBDIVISIONS,
-  type BarClick,
   type BeatLevel,
-  type DrumVoice,
   type SpeedTrainer,
   type Subdivision,
 } from './meter'

@@ -1,4 +1,4 @@
--- A learner's public face (round 29, B1, D12, D17): their name, a handle, a short bio and a picture,
+-- A learner's public face: their name, a handle, a short bio and a picture,
 -- private until they make it public. The synced `profiles` mirror stays the device's document; this
 -- table is what other people may see: a public profile's name on published songs and in Explore.
 -- Avatars stay in the private `avatars` bucket at `${userId}/…`; a public profile's are readable.

@@ -37,7 +37,7 @@ export interface Report {
   readonly reportedAt: string
 }
 
-export interface LogEntry {
+interface LogEntry {
   readonly at: string
   readonly adminId: string | null
   readonly action: string

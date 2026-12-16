@@ -1,4 +1,4 @@
--- The learner's notifications (R29 B1, `pt-notifications`), their own and synced: a mirror table as every
+-- The learner's notifications (`pt-notifications`), their own and synced: a mirror table as every
 -- synced store has (20261029120000_user_documents.sql), its rows reached by their owner alone, and
 -- `push_documents` taking it. Written without `drop` statements: the table and its policies are new.
 

@@ -17,7 +17,7 @@ import {
 import { chartOf, chordsOf, patternsOfPiece } from './chart'
 import type { Piece } from './types'
 
-export interface ChordStretch {
+interface ChordStretch {
   readonly key: Key
   readonly chords: readonly Chord[]
   readonly bars: readonly number[]

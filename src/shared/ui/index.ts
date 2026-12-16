@@ -11,7 +11,7 @@ export { CountSort, SortMenu } from './CountSort'
 export { ChordSizeField } from './ChordSizeField'
 export { Dropdown } from './Dropdown'
 export { DragHandle } from './DragHandle'
-export { Glyph } from './Glyph'
+
 export { InversionChoice } from './InversionChoice'
 export { INVERSION_NAMES } from './inversion-names'
 export { PositionField } from './PositionField'
@@ -26,9 +26,9 @@ export { NotFound } from './NotFound'
 export { RouteState } from './RouteState'
 export { RouteShellContext } from './route-shell'
 export { Notice } from './Notice'
-export { SwipeRow, type SwipeAction } from './SwipeRow'
+export { SwipeRow } from './SwipeRow'
 export { say, sayDone, sayUndo, sayWhile } from './say'
-export { confirm, confirmQueue, type Asking } from './confirm'
+export { confirm } from './confirm'
 export { Confirmer } from './Confirmer'
 export { Toaster } from './Toaster'
 export { InfoTip } from './InfoTip'
@@ -49,16 +49,9 @@ export { LessonIcon } from './icons/LessonIcon'
 export { SelectionBarIcon } from './icons/SelectionBarIcon'
 export { ViewIcon } from './icons/ViewIcon'
 export { PAGE_PICTURES } from './page-pictures'
-export type { PagePicture } from './PagePictures'
-export {
-  Fab,
-  FabLink,
-  FloatingActions,
-  FloatingHost,
-  SpeedDial,
-  SpeedDialAction,
-} from './FloatingActions'
-export { ActionMenu, type MenuAction, type MenuItem, type MenuSubmenu } from './ActionMenu'
+
+export { Fab, FabLink, FloatingActions, FloatingHost } from './FloatingActions'
+export { ActionMenu, type MenuAction, type MenuItem } from './ActionMenu'
 export { NewDial, NewMenu } from './NewActions'
 export { DangerGroup } from './DangerGroup'
 export { MoreMenu } from './MoreMenu'
@@ -116,7 +109,6 @@ export { PlayToggle } from './PlayToggle'
 export { usePlayKey } from './use-play-key'
 export {
   NO_KEYS,
-  MIN_KEYS_PX,
   PianoKeyboard,
   keyFill,
   nameMark,
@@ -126,7 +118,7 @@ export {
   type KeyMark,
   type ShownKeys,
 } from './piano-keyboard'
-export { ROLE_BG } from './role-classes'
+
 export { RoundButton } from './RoundButton'
 export { RoundLink } from './RoundLink'
 export { FoldSection, type Fold } from './FoldSection'
@@ -143,11 +135,11 @@ export { Said } from './Said'
 export { StatusMark } from './StatusMark'
 export { Spinner } from './primitives/spinner'
 export { TileMark } from './TileMark'
-export { loadScoreView } from './score/load'
+
 export { ScreenBarProvider } from './ScreenBarProvider'
 export { ExitFocus, ScreenHeader, type EditAction, type ScreenHeaderProps } from './ScreenHeader'
 export { SearchField } from './SearchField'
-export { usePageHeading } from './use-page-heading'
+
 export { Segmented } from './Segmented'
 export { ChordText } from './ChordText'
 export { RaisedSymbol } from './RaisedSymbol'
@@ -184,10 +176,10 @@ export { SheetPage } from './SheetPage'
 export { PHONE_PAGE_INSET, PHONE_PAGE_MOST, PhoneScorePage } from './PhoneScorePage'
 export { LINES_HEAD, SheetTitle, type TitlePlace } from './SheetTitle'
 export { PageCredits, SheetCredits, type CreditEdit } from './SheetCredits'
-export { PageTextStyle, usePageText, useTextScale } from './page-text'
+export { PageTextStyle, useTextScale } from './page-text'
 export { OctaveShift, useOctaveShift } from './octave-shift'
-export { NoteSpelling, useNoteSpelling } from './note-spelling'
-export { useCreditSidesOf, type CreditField, type CreditSides } from './use-credit-line'
+export { NoteSpelling } from './note-spelling'
+export { useCreditSidesOf } from './use-credit-line'
 export { InlineText } from './InlineText'
 export { endTextHeight, hasCredits, pageHeadRoom, type SheetCreditLines } from './sheet-credits'
 export { SheetEndText } from './SheetEndText'
@@ -224,7 +216,6 @@ export {
   BandPill,
   BandTransport,
   COARSE_REACH,
-  GoToStartGlyph,
   PlayGlyph,
   type TransportKeys,
 } from './Band'
@@ -236,13 +227,7 @@ export { PhoneMenuRule, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './P
 export { DialogField } from './DialogField'
 export { ActSearch, type SearchedAct } from './ActSearch'
 export { Rail, RailButton, RailPanel } from './Rail'
-export {
-  RailPanelWindow,
-  PANEL_MODES,
-  RailPanelWidth,
-  type PanelMode,
-  type PanelWindow,
-} from './rail-panel'
-export { MetronomeIcon } from './icons/MetronomeIcon'
+export { RailPanelWindow, RailPanelWidth, type PanelMode, type PanelWindow } from './rail-panel'
+
 export { ResizeGrip } from './ResizeGrip'
-export { useModeTabs, type ModeTab, type ScoreMode } from './mode-tabs'
+export { useModeTabs } from './mode-tabs'

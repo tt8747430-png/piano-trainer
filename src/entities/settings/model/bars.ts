@@ -6,9 +6,7 @@ export const BAR_SURFACES = [
   'swipe.folders.trailing',
 ] as const
 export type BarSurface = (typeof BAR_SURFACES)[number]
-
-export const BAR_ACTS = ['favourite', 'edit', 'move', 'export', 'archive', 'delete'] as const
-export type BarAct = (typeof BAR_ACTS)[number]
+export type BarAct = 'favourite' | 'edit' | 'move' | 'export' | 'archive' | 'delete'
 
 export const BAR_CATALOG: Readonly<Record<BarSurface, readonly BarAct[]>> = {
   'select.songs': ['favourite', 'move', 'export', 'archive', 'delete'],
@@ -18,9 +16,7 @@ export const BAR_CATALOG: Readonly<Record<BarSurface, readonly BarAct[]>> = {
   'swipe.folders.trailing': ['edit', 'move', 'archive', 'delete'],
 }
 
-export const BAR_LIMITS: Readonly<
-  Record<BarSurface, { readonly min: number; readonly max: number }>
-> = {
+const BAR_LIMITS: Readonly<Record<BarSurface, { readonly min: number; readonly max: number }>> = {
   'select.songs': { min: 1, max: 4 },
   'swipe.songs.leading': { min: 0, max: 2 },
   'swipe.songs.trailing': { min: 0, max: 2 },

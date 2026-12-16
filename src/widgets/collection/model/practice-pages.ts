@@ -25,9 +25,6 @@ export const PRACTICE_PAGE_IDS: readonly PracticePageId[] = PRACTICE_GROUPS.flat
   (group) => group.pages,
 )
 
-export const isPracticePageId = (value: unknown): value is PracticePageId =>
-  PRACTICE_PAGE_IDS.some((page) => page === value)
-
 export function practicePageAt(pathname: string): PracticePageId | null {
   const found = PRACTICE_PAGE_IDS.find((page) => {
     const { to } = PRACTICE_PAGES[page]

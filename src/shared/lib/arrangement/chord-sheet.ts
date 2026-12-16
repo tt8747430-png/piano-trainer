@@ -71,14 +71,14 @@ export interface SheetChord {
   readonly chord: Chord
   readonly beats: number
 }
-export interface WrittenBar {
+interface WrittenBar {
   readonly chords: readonly SheetChord[]
 }
 export const ARRANGER_NUMBERS = [1, 2, 3] as const
 export type ArrangerNumber = (typeof ARRANGER_NUMBERS)[number]
 export const MAINS = ['A', 'B', 'C', 'D'] as const
 export type Main = (typeof MAINS)[number]
-export const INTOS = ['fill', 'break'] as const
+const INTOS = ['fill', 'break'] as const
 export type Into = (typeof INTOS)[number]
 export interface SectionMarks {
   readonly intro: ArrangerNumber | null
@@ -103,7 +103,7 @@ export interface SheetSection {
 export const sectionChords = (section: SheetSection): SheetChord[] =>
   section.bars.flatMap((bar) => bar.chords)
 
-export const writtenBeats = (bar: WrittenBar): number =>
+const writtenBeats = (bar: WrittenBar): number =>
   bar.chords.reduce((sum, { beats }) => sum + beats, 0)
 export interface ChordSheet {
   readonly key: Key
@@ -115,7 +115,7 @@ const clamp = (value: number, min: number, max: number) =>
   Math.min(max, Math.max(min, Math.round(value)))
 const clampBeats = (beats: number) => clamp(beats, CHORD_BEATS.min, CHORD_BEATS.max)
 
-export const emptySection = (kind: SectionKind = 'verse'): SheetSection => ({
+const emptySection = (kind: SectionKind = 'verse'): SheetSection => ({
   kind,
   repeats: 1,
   variation: 1,
@@ -163,7 +163,7 @@ const changedBar = (
     section.bars.map((each, i) => (i === bar ? { chords: change([...each.chords]) } : each)),
   )
 
-export interface BarPiece {
+interface BarPiece {
   readonly chord: number
   readonly from: number
   readonly beats: number
@@ -188,7 +188,7 @@ export function sectionBars(section: SheetSection, meter: Meter): SheetBar[] {
   })
 }
 
-export const barCount = (section: SheetSection): number => section.bars.length
+const barCount = (section: SheetSection): number => section.bars.length
 
 export function resizeChord(section: SheetSection, index: number, beats: number): SheetSection {
   const place = placeOf(section, index)
@@ -297,7 +297,7 @@ function putChord(
   })
 }
 
-export function moveChord(section: SheetSection, from: number, to: number): SheetSection {
+function moveChord(section: SheetSection, from: number, to: number): SheetSection {
   const taken = takeChord(section, from)
   if (!taken || from === to) return section
   return putChord(taken.rest, to, taken)
@@ -403,7 +403,7 @@ export function transposeSheet(sheet: ChordSheet, semitones: number): ChordSheet
   }
 }
 
-export interface PlayedChord {
+interface PlayedChord {
   readonly chord: Chord
   readonly index: number
   readonly from: number

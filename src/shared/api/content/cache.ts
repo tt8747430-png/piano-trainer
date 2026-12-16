@@ -24,7 +24,7 @@ const isContentItem = (value: unknown): value is ContentItem =>
 const DATABASE = 'pt-content'
 const STORE = 'items'
 
-export function createMemoryContentCache(items: readonly ContentItem[] = []): ContentCache {
+function createMemoryContentCache(items: readonly ContentItem[] = []): ContentCache {
   const held = new Map(items.map((item) => [`${item.kind} ${item.id}`, item]))
   return {
     all: async () => [...held.values()],

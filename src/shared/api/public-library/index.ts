@@ -1,4 +1,4 @@
-export { createFakePublicLibrary } from './fake'
+export { createMemoryPublicLibrary } from './memory'
 export { createSupabasePublicLibrary } from './supabase'
 export {
   DESCRIPTION_MAX,
@@ -9,7 +9,6 @@ export {
   TAGS_MAX,
 } from './types'
 export type {
-  Publication,
   PublicEntry,
   PublicKind,
   PublicLicence,

@@ -30,7 +30,7 @@ const sameApplied = (a: Numeral['of'], b: Numeral['of']): boolean =>
     a.shift === b.shift &&
     a.minor === b.minor)
 
-export const standsFor = (heard: Numeral, wanted: Numeral): boolean =>
+const standsFor = (heard: Numeral, wanted: Numeral): boolean =>
   heard.degree === wanted.degree &&
   heard.shift === wanted.shift &&
   sameApplied(heard.of, wanted.of) &&

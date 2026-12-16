@@ -11,7 +11,7 @@ export const NOTE_VALUES: readonly NoteValue[] = [0.5, 1, 2, 4, 8, 16, 32, 64, 1
 
 export const TUPLET_COUNTS = [2, 3, 4, 5, 6, 7, 8, 9] as const
 export type TupletCount = (typeof TUPLET_COUNTS)[number]
-export const TUPLET_BASES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
+const TUPLET_BASES = [1, 2, 3, 4, 5, 6, 7, 8, 9] as const
 
 const DOTTED = [8, 12, 14, 15, 15.5] as const
 

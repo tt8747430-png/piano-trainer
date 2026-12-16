@@ -2,7 +2,7 @@ type ViewParam = string | number | boolean
 export type RememberedView = Readonly<Record<string, ViewParam>>
 export type Views = Readonly<Record<string, RememberedView>>
 
-export const MOST_VIEWS = 200
+const MOST_VIEWS = 200
 
 const isViewParam = (value: unknown): value is ViewParam =>
   typeof value === 'string' ||

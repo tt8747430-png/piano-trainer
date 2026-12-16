@@ -42,7 +42,7 @@ export interface LibraryState {
 
 export type LibraryStore = StoreApi<LibraryState>
 
-export const INITIAL_LIBRARY: LibraryState = {
+const INITIAL_LIBRARY: LibraryState = {
   folders: [],
   home: [],
   favourites: [],

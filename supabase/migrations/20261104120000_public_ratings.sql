@@ -1,4 +1,4 @@
--- Explore (round 29, B3): a published song's category, chosen by its author on the Publish page, and
+-- Explore: a published song's category, chosen by its author on the Publish page, and
 -- learners' ratings of what is published, one to five stars, one rating each. Anyone reads an item's
 -- average and count through `public_item_ratings`; who rated what is each learner's own to read.
 -- No drop statements: the objects are new, or added to.

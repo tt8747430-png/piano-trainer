@@ -90,7 +90,7 @@ export function hasMark(marks: NoteMarks | undefined, mark: MarkChoice): boolean
   }
 }
 
-export function withMark(
+function withMark(
   marks: NoteMarks | undefined,
   mark: MarkChoice,
   on: boolean,

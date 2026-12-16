@@ -17,7 +17,6 @@ import {
 import { notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
 import { pasteVoiceOf } from './clip-edits'
-import { chosenBars } from './form-edits'
 import type { EditorAction, EditorState, Selection } from './state'
 import { barsOf, barsSpan, startsIn } from './timeline'
 
@@ -211,13 +210,3 @@ export function swapHands(draft: Draft, range: BarRange): Draft {
   const upper = withHand(draft, 'rh', [...kept('rh'), ...moved('lh')].sort(byTime))
   return withHand(upper, 'lh', [...kept('lh'), ...moved('rh')].sort(byTime))
 }
-
-export const canSwapHands = (state: EditorState): boolean =>
-  isHandLayer(state.layer) &&
-  [...state.draft.hands.rh, ...state.draft.hands.lh].some(inBars(state.draft, chosenBars(state)))
-
-export const canExchangeVoices = (state: EditorState): boolean =>
-  state.layer !== 'chords' &&
-  notesOf(state.draft, state.layer).some(
-    (n) => n.voice !== undefined && inBars(state.draft, chosenBars(state))(n),
-  )

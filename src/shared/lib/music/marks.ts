@@ -67,7 +67,7 @@ export const FERMATAS = [
   'fermata-short-henze',
 ] as const
 export type Fermata = (typeof FERMATAS)[number]
-export const BREATHS = ['breath', 'breath-tick', 'breath-upbow', 'breath-salzedo'] as const
+const BREATHS = ['breath', 'breath-tick', 'breath-upbow', 'breath-salzedo'] as const
 export type Breath = (typeof BREATHS)[number]
 export const CAESURAS = [
   'caesura',
@@ -131,13 +131,12 @@ type PianoSide = (typeof PIANO_SIDE)[number]
 export type Paired = `${ForteSide}${PianoSide}` | `${PianoSide}${ForteSide}`
 const paired = <A extends Level, B extends Level>(first: A, second: B): `${A}${B}` =>
   `${first}${second}`
-export const PAIRED: readonly Paired[] = [
+const PAIRED: readonly Paired[] = [
   ...FORTE_SIDE.flatMap((first) => PIANO_SIDE.map((second) => paired(first, second))),
   ...PIANO_SIDE.flatMap((first) => FORTE_SIDE.map((second) => paired(first, second))),
 ]
 export const COMBINED = ['sfp', 'sfpp'] as const
 type Combined = (typeof COMBINED)[number]
-export const ACCENTS: readonly (Force | Combined)[] = [...FORCES, ...COMBINED]
 type Force = (typeof FORCES)[number]
 export type Dynamic = Level | Force | Combined | Paired
 export const DYNAMICS: readonly Dynamic[] = [...LEVELS, ...FORCES, ...COMBINED, ...PAIRED]
@@ -204,7 +203,7 @@ export const TEMPO_QUALIFIER_TEXT: Readonly<Record<TempoQualifier, string>> = {
   'non-tanto': 'non tanto',
 }
 
-export const RELATIVE_TEMPI = [
+const RELATIVE_TEMPI = [
   'lento',
   'mosso',
   'movimento',
@@ -245,9 +244,7 @@ export const BRACKET_LINES = [
   'trill-line',
 ] as const
 export type BracketLine = (typeof BRACKET_LINES)[number]
-
-export const HAIRPINS = ['cresc', 'dim', 'end'] as const
-export type Hairpin = (typeof HAIRPINS)[number]
+export type Hairpin = 'cresc' | 'dim' | 'end'
 
 export const EXPRESSION_GROUPS = {
   character: [
@@ -491,9 +488,7 @@ export const SWING_TEXT: Readonly<Record<SwingMark, string>> = {
   sixteenthsThreeToOne: `Swing ${SIXTEENTHS} 3:1`,
   straight: 'Straight',
 }
-
-export const QUARTER_TONES = [1, -1] as const
-export type QuarterTone = (typeof QUARTER_TONES)[number]
+export type QuarterTone = 1 | -1
 export const QUARTER_TONE_CENTS = 50
 
 export const QUARTER_ACCIDENTALS = [
@@ -556,9 +551,7 @@ export const MICROTONE_SMUFL: Readonly<Record<Microtone, string>> = {
   sori: 'accidentalSori',
   koron: 'accidentalKoron',
 }
-
-export const SLASH_KINDS = ['beat', 'rhythm'] as const
-type SlashKind = (typeof SLASH_KINDS)[number]
+type SlashKind = 'beat' | 'rhythm'
 
 export const NOTEHEADS = ['cross', 'diamond', 'slash', 'triangle', 'square', 'bracketed'] as const
 export type Notehead = (typeof NOTEHEADS)[number]

@@ -59,22 +59,19 @@ export interface NoteSound {
 }
 
 export type PitchedInstrument = 'piano' | 'bassElectric' | 'bassUpright'
-
-export const KIT_PIECES = [
-  'kick',
-  'snare',
-  'rim',
-  'hatClosed',
-  'hatOpen',
-  'hatPedal',
-  'ride',
-  'rideBell',
-  'crash',
-  'tomHigh',
-  'tomMid',
-  'tomFloor',
-] as const
-export type KitPiece = (typeof KIT_PIECES)[number]
+export type KitPiece =
+  | 'kick'
+  | 'snare'
+  | 'rim'
+  | 'hatClosed'
+  | 'hatOpen'
+  | 'hatPedal'
+  | 'ride'
+  | 'rideBell'
+  | 'crash'
+  | 'tomHigh'
+  | 'tomMid'
+  | 'tomFloor'
 
 export interface DrumSound {
   readonly kind: 'drum'
@@ -91,7 +88,7 @@ export interface ClickSound {
   readonly voice?: ClickVoice
   readonly gain?: number
 }
-export interface PedalSound {
+interface PedalSound {
   readonly kind: 'pedal'
   readonly at: number
   readonly down: boolean
@@ -114,7 +111,7 @@ interface ScheduleOptions {
   readonly finalGap?: number
 }
 
-export interface Cue {
+interface Cue {
   readonly beatGroup: number
   readonly tick: Tick
   readonly at: number

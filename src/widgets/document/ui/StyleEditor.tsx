@@ -58,7 +58,7 @@ const INK_SWATCH: Readonly<Record<StylePaint, string>> = {
   lilac: 'bg-on-paint-lilac text-background',
 }
 
-export function StyledCard({
+function StyledCard({
   style,
   className,
   children,

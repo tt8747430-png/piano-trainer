@@ -52,17 +52,17 @@ export const TUNING = { min: 415, max: 466, standard: 440 } as const
 
 export const PAN = { min: -100, max: 100, step: 10 } as const
 
-export const OTHER_HAND_LOOKS = ['show', 'dim'] as const
-export type OtherHandLook = (typeof OTHER_HAND_LOOKS)[number]
+const OTHER_HAND_LOOKS = ['show', 'dim'] as const
+type OtherHandLook = (typeof OTHER_HAND_LOOKS)[number]
 export interface OtherHandSettings {
   readonly look: OtherHandLook
 }
 export const DEFAULT_OTHER_HAND: OtherHandSettings = { look: 'dim' }
 
-export const COUNTDOWNS = ['none', 'audible'] as const
-export type Countdown = (typeof COUNTDOWNS)[number]
+const COUNTDOWNS = ['none', 'audible'] as const
+type Countdown = (typeof COUNTDOWNS)[number]
 export const SPEED_STEPS = [2, 5, 10] as const
-export type SpeedStep = (typeof SPEED_STEPS)[number]
+type SpeedStep = (typeof SPEED_STEPS)[number]
 
 export interface PlaybackSettings {
   readonly countdown: Countdown
@@ -160,10 +160,10 @@ export const SECTION_ID_MAX = 64
 export const REMEMBERED_CHORDS = 24
 export const CHORD_KEYS_MAX = 10
 
-export const MUSIC_VIEWS = ['sheet', 'lyrics', 'diagrams', 'grid'] as const
+const MUSIC_VIEWS = ['sheet', 'lyrics', 'diagrams', 'grid'] as const
 export type MusicView = (typeof MUSIC_VIEWS)[number]
 
-export const GRID_BARS = [2, 3, 4, 8] as const
+const GRID_BARS = [2, 3, 4, 8] as const
 export type GridBars = (typeof GRID_BARS)[number]
 export const GRID_CHOICES = {
   narrow: [2, 3],
@@ -362,7 +362,7 @@ export type ProgressionNames = (typeof PROGRESSION_NAMES)[number]
 export const isProgressionNames = isOneOf(PROGRESSION_NAMES)
 
 export const PROGRESSION_VOICINGS = ['led', 'block'] as const
-export type ProgressionVoicing = (typeof PROGRESSION_VOICINGS)[number]
+type ProgressionVoicing = (typeof PROGRESSION_VOICINGS)[number]
 export const isProgressionVoicing = isOneOf(PROGRESSION_VOICINGS)
 
 export interface ProgressionsSettings {
@@ -372,7 +372,7 @@ export interface ProgressionsSettings {
 }
 
 export const INTERVAL_ORDERS = ['in-order', 'shuffled'] as const
-export type IntervalOrder = (typeof INTERVAL_ORDERS)[number]
+type IntervalOrder = (typeof INTERVAL_ORDERS)[number]
 export const isIntervalOrder = isOneOf(INTERVAL_ORDERS)
 
 export const INTERVAL_SPEEDS = ['slow', 'medium', 'fast'] as const

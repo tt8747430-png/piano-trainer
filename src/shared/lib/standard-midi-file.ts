@@ -7,7 +7,7 @@ const THIRTY_SECONDS_PER_QUARTER = 8
 const RELEASE_VELOCITY = 64
 const PRESSED = 64
 
-export type MidiEvent =
+type MidiEvent =
   | { readonly kind: 'name'; readonly text: string }
   | { readonly kind: 'time'; readonly count: number; readonly unit: number; readonly click: number }
   | { readonly kind: 'tempo'; readonly quarters: number }

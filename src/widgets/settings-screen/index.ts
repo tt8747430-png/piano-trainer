@@ -11,7 +11,7 @@ export {
   opensInDialog,
   type AdminSection,
 } from './model/sections'
-export { AccountCardFace } from './ui/AccountCard'
+
 export { SettingsDialog } from './ui/SettingsDialog'
 export { SettingsList, SETTINGS_ROWS } from './ui/SettingsList'
 export { SettingsScreen } from './ui/SettingsScreen'

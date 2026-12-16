@@ -2,7 +2,7 @@ const OVERSHOOT_RUBBER = 0.35
 const WRONG_WAY_RUBBER = 0.12
 const OPEN_FRACTION = 0.5
 
-export function wasCanceled(event: Event | undefined): boolean {
+function wasCanceled(event: Event | undefined): boolean {
   return event?.type === 'pointercancel' || event?.type === 'touchcancel'
 }
 

@@ -47,7 +47,7 @@ export const FIGURES = {
 } as const satisfies Readonly<Record<FigureId, readonly number[]>>
 
 export const VOICINGS = ['close', 'drop2'] as const
-export type Voicing = (typeof VOICINGS)[number]
+type Voicing = (typeof VOICINGS)[number]
 
 export const CHORD_TONES = [
   'root',

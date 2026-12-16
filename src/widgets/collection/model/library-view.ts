@@ -32,7 +32,7 @@ export interface LibraryGroup {
   readonly name: string
 }
 
-export interface LibrarySection {
+interface LibrarySection {
   readonly id: string
   readonly name: string
 }
@@ -78,7 +78,7 @@ export interface LibraryShown {
   readonly modeCounts: Readonly<Record<KeyMode, number>>
 }
 
-export const placesOf = (groups: readonly LibraryGroup[], mine: boolean): string[] => [
+const placesOf = (groups: readonly LibraryGroup[], mine: boolean): string[] => [
   ...groups.map((group) => group.id),
   ...(mine ? [MINE] : []),
   HIDDEN,

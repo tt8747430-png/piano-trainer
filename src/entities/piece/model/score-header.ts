@@ -19,7 +19,7 @@ export type ScoreHeader = Readonly<Partial<Record<HeaderField, string>>> & {
 
 export const HEADER_MAX = 80
 
-export function headerLine(text: string): string | undefined {
+function headerLine(text: string): string | undefined {
   const line = plainText(text).slice(0, HEADER_MAX).trim()
   return line === '' ? undefined : line
 }

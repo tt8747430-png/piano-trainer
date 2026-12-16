@@ -123,12 +123,6 @@ const withTracks = (
 export const allPlay = (staves: PlayerStaves, tracks: readonly TrackId[]): boolean =>
   tracks.every((id) => trackOf(staves, id).play)
 
-export const withAllPlaying = (
-  staves: PlayerStaves,
-  tracks: readonly TrackId[],
-  play: boolean,
-): PlayerStaves => withTracks(staves, tracks, () => ({ play }))
-
 const choiceOf = (by: keyof TrackChoice, on: boolean): Partial<TrackChoice> =>
   by === 'play' ? { play: on } : { show: on }
 
@@ -159,31 +153,6 @@ export function withShown(
   const next = withTracks(staves, ids, () => ({ show }))
   return tracks.some((id) => trackOf(next, id).show) ? next : staves
 }
-
-export function movedStaves(staves: PlayerStaves, from: number, to: number | null): PlayerStaves {
-  const placeOf = (at: number): number | null => {
-    if (to === null) return at === from ? null : at > from ? at - 1 : at
-    if (at === from) return to
-    if (from < at && at <= to) return at - 1
-    if (to <= at && at < from) return at + 1
-    return at
-  }
-  return Object.fromEntries(
-    changedTracks(staves).flatMap((id): [TrackId, TrackChoice | undefined][] => {
-      if (!isSingleStaff(id)) return [[id, staves[id]]]
-      const place = placeOf(Number(id.slice(5)))
-      return place === null ? [] : [[singleStaff(place), staves[id]]]
-    }),
-  )
-}
-
-export const orderedStaves = (staves: PlayerStaves, order: readonly number[]): PlayerStaves =>
-  Object.fromEntries(
-    changedTracks(staves).map((id): [TrackId, TrackChoice | undefined] => [
-      isSingleStaff(id) ? singleStaff(order.indexOf(Number(id.slice(5)))) : id,
-      staves[id],
-    ]),
-  )
 
 export const noteStaff = (note: { readonly hand: NoteHand; readonly staff?: number }): StaffId =>
   note.hand === 'rh' ? 'treble' : note.hand === 'lh' ? 'bass' : singleStaff(note.staff ?? 0)

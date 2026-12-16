@@ -5,8 +5,8 @@ export type ChosenInversions = Readonly<Record<string, Inversion>>
 
 export type PieceInversions = Readonly<Record<PieceId, ChosenInversions>>
 
-export const MOST_PIECES = 200
-export const MOST_CHORDS = 100
+const MOST_PIECES = 200
+const MOST_CHORDS = 100
 
 const latest = <T>(entries: Iterable<readonly [string, T]>, most: number): Record<string, T> =>
   Object.fromEntries([...entries].slice(-most))

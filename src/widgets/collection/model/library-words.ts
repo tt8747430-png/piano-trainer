@@ -1,5 +1,4 @@
-export const LIBRARY_KINDS = ['exercises', 'accompaniment', 'progressions'] as const
-export type LibraryKind = (typeof LIBRARY_KINDS)[number]
+export type LibraryKind = 'exercises' | 'accompaniment' | 'progressions'
 
 export type GroupWord = 'book' | 'style'
 

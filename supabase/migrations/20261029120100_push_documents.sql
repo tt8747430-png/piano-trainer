@@ -1,5 +1,5 @@
--- A push says which server copy it was based on, and the server refuses a write over any other
--- (memory-palaces' ADR 0005): the refused rows come back for the device to merge field by field.
+-- A push says which server copy it was based on, and the server refuses a write over any other:
+-- the refused rows come back for the device to merge field by field.
 --
 -- `base` is the `updatedAt` of the copy the device last saw (none for a document it never pulled),
 -- `base_deleted` whether that copy was a deletion. A row is applied when the server holds no copy,

@@ -11,11 +11,7 @@ import {
 } from '@/shared/lib/music'
 import type { ProgressionChoice } from './progression-choice'
 
-export function progressionChart(
-  numerals: readonly Numeral[],
-  key: Key,
-  chordSize: ChordSize,
-): Chart {
+function progressionChart(numerals: readonly Numeral[], key: Key, chordSize: ChordSize): Chart {
   const bars = numerals.map((numeral) => wholeBar(numeralChord(numeral, key, chordSize)))
   return { key, meter: '4/4', sections: [{ lines: fourToALine(bars) }] }
 }

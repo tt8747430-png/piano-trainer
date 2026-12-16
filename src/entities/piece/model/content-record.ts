@@ -88,7 +88,7 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
   return { ...own, ...written }
 }
 
-export function originalMusic(piece: ChartPiece, body: unknown): PieceMusic | undefined {
+function originalMusic(piece: ChartPiece, body: unknown): PieceMusic | undefined {
   if (!updatesPiece(piece, body) || !('sections' in body)) return undefined
   const music = musicOf(body)
   try {

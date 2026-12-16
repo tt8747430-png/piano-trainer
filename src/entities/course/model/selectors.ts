@@ -115,9 +115,6 @@ export function courseLesson(courseId: string, lessonId: string): CourseLessonPl
 export const nextCourseLesson = (place: CourseLessonPlace): Lesson | undefined =>
   place.course.lessons[place.n]
 
-export const previousCourseLesson = (place: CourseLessonPlace): Lesson | undefined =>
-  place.n > 1 ? place.course.lessons[place.n - 2] : undefined
-
 export const courseStepIds = (course: Course): readonly StepId[] => [
   ...course.lessons.map((lesson) => courseLessonStepId(course.id, lesson.id)),
   ...course.songs.map((id): StepId => `piece:${id}`),

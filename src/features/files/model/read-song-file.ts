@@ -12,7 +12,7 @@ import { isMidiFile, MidiFileError } from '@/shared/lib/read-midi-file'
 import { songOfMidi, type MidiImportChoice } from './song-of-midi'
 import { songOfMusicXml, SongFileError, type ReadSong } from './song-of-music-xml'
 
-export const MOST_BYTES = 20 * 1024 * 1024
+const MOST_BYTES = 20 * 1024 * 1024
 
 export const SONG_FILE_TYPES = [
   '.musicxml',

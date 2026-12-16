@@ -1,7 +1,7 @@
-import { LOCALES, type Locale, type LocalText } from '@/shared/i18n'
+import { type LocalText } from '@/shared/i18n'
 import type { Lesson, LessonBlock } from './types'
 
-export type LessonTextKind =
+type LessonTextKind =
   | 'title'
   | 'summary'
   | 'heading'
@@ -74,6 +74,3 @@ export function lessonTexts(lesson: Lesson): LessonText[] {
     ]),
   ]
 }
-
-export const lessonLanguages = (lesson: Lesson): Locale[] =>
-  LOCALES.filter((locale) => lessonTexts(lesson).every(({ text }) => text[locale].trim() !== ''))

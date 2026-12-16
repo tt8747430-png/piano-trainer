@@ -8,6 +8,7 @@ export const NOT_DEPLOYED = [
   'supabase',
   'components.json',
   'eslint.config.js',
+  'knip.ts',
   '.prettierrc.json',
   '.prettierignore',
   '.env.example',

@@ -23,7 +23,7 @@ import {
   type RunSummary,
 } from './run'
 
-export const AUTO_NEXT_MS = 900
+const AUTO_NEXT_MS = 900
 
 export interface TrainerRun {
   readonly round: RoundState

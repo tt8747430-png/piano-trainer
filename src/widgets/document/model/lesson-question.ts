@@ -34,7 +34,7 @@ function nextKey(last: number, pc: number, order: 'rising' | 'falling' | null): 
   return near >= LOWEST_NEAR && near <= HIGHEST_NEAR ? near : far
 }
 
-export function questionAnswer(answer: LessonAnswer): QuestionAnswer {
+function questionAnswer(answer: LessonAnswer): QuestionAnswer {
   if ('chord' in answer) {
     const { bass } = parseChordSymbol(answer.chord)
     const placed = { ...placeExample(answer.chord), inOrder: false }
@@ -77,7 +77,7 @@ function wrongBass(chosen: readonly Midi[], answer: QuestionAnswer): Midi | unde
     : undefined
 }
 
-export function isRight(chosen: readonly Midi[], answer: QuestionAnswer): boolean {
+function isRight(chosen: readonly Midi[], answer: QuestionAnswer): boolean {
   if (answer.inOrder) {
     const played = lowFirst(chosen)
     const wanted = lowFirst(answer.keys)

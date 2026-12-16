@@ -1,7 +1,6 @@
 import {
   chordRole,
   nashvilleNumber,
-  rootMove,
   numeralChord,
   parseChordSymbol,
   numeralText,
@@ -11,7 +10,6 @@ import {
   type Key,
   type Numeral,
   type RoleOf,
-  type RootMove,
 } from '@/shared/lib/music'
 
 export interface RowChord {
@@ -46,10 +44,4 @@ export const progressionRow = (
       ...(caption === undefined ? {} : { caption }),
       role: chordRole(numeral, key.minor),
     }
-  })
-
-export const rowMoves = (chords: readonly RowChord[]): (RootMove | null)[] =>
-  chords.map(({ chord }, place) => {
-    const before = chords[place - 1]
-    return before ? rootMove(before.chord.root, chord.root) : null
   })

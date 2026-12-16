@@ -1,4 +1,4 @@
--- What went wrong on learners' devices (ADR 0116, round 7): a report a screen's error or an uncaught one sends,
+-- What went wrong on learners' devices: a report a screen's error or an uncaught one sends,
 -- written by anyone (signed in or not), read by admins alone. Each field is bounded; past a hundred reports a
 -- minute, from everyone, the rest are dropped, so a loop on many devices cannot flood the table.
 

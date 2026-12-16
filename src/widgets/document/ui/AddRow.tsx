@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { matchesQuery } from '@/shared/lib'
 import { NewSheet, SheetPart } from '@/shared/ui'
 
-export interface Addable {
+interface Addable {
   readonly key: string
   readonly title: string
   readonly detail?: string | undefined

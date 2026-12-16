@@ -7,7 +7,7 @@ import { notesAt, notesOf } from './notes'
 import { shownRows } from './rows'
 import type { EditorState, Selection } from './state'
 
-export function staffNear(layer: Layer, direction: -1 | 1, rows: readonly Layer[]): Layer {
+function staffNear(layer: Layer, direction: -1 | 1, rows: readonly Layer[]): Layer {
   const at = rows.indexOf(layer)
   return rows[Math.max(0, Math.min(rows.length - 1, at + direction))] ?? layer
 }

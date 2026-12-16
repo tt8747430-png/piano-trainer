@@ -32,7 +32,6 @@ export interface PatternLesson extends Looped {
   readonly pattern: string
   readonly symbol: string
 }
-type SongLesson = ChordLesson | SequenceLesson | ChangeLesson | PatternLesson
 
 export interface SectionLessons {
   readonly bars: BarRange
@@ -49,7 +48,7 @@ interface RunChord {
   readonly last: number
 }
 
-export function sectionBarsPlayed(performance: Performance, section: number): BarRange | null {
+function sectionBarsPlayed(performance: Performance, section: number): BarRange | null {
   const first = performance.bars.findIndex((bar) => bar.section === section)
   if (first < 0) return null
   let last = first
@@ -212,14 +211,3 @@ export function sectionLessons(
     patterns: patternsOf(performance, pieceId, bars),
   }
 }
-
-export const lessonsOf = (lessons: SectionLessons): readonly SongLesson[] => [
-  ...lessons.chords,
-  ...lessons.sequences,
-  ...lessons.changes,
-  ...lessons.patterns,
-]
-
-export const lessonKeys = (lessons: SectionLessons): readonly LessonKey[] => [
-  ...new Set(lessonsOf(lessons).map((lesson) => lesson.key)),
-]

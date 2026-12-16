@@ -31,11 +31,6 @@ export interface Span {
   readonly bottom: number
 }
 
-export const spanOf = (staves: readonly Span[]): Span => ({
-  top: Math.min(...staves.map((staff) => staff.top)),
-  bottom: Math.max(...staves.map((staff) => staff.bottom)),
-})
-
 export function spaceOf(layout: Pick<ScoreLayout, 'staves'>): number {
   const [staff] = Object.values(layout.staves)
   return staff ? (staff.bottom - staff.top) / 4 : 10

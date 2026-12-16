@@ -110,7 +110,7 @@ export const LEFT_OUT = [
   'endings',
   'marks',
 ] as const
-export type LeftOut = (typeof LEFT_OUT)[number]
+type LeftOut = (typeof LEFT_OUT)[number]
 
 export interface ReadNote {
   readonly staff: number
@@ -125,14 +125,14 @@ export interface ReadNote {
   readonly lyrics?: NoteLyrics
 }
 
-export interface ReadStaff {
+interface ReadStaff {
   readonly part: number
   readonly clef: Clef
   readonly hidden: boolean
   readonly transposition?: number
 }
 
-export interface ReadPart {
+interface ReadPart {
   readonly name?: string
   readonly staves: readonly number[]
 }

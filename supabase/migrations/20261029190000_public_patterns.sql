@@ -1,4 +1,4 @@
--- The Public library takes learners' patterns as well as songs (ADR 0116, round 9): an own pattern's name and its
+-- The Public library takes learners' patterns as well as songs: an own pattern's name and its
 -- two figures, a small body.
 alter table public.public_items drop constraint if exists public_items_kind_check;
 alter table public.public_items add constraint public_items_kind_check check (kind in ('song', 'pattern'));

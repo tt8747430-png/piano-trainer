@@ -24,7 +24,7 @@ import { usePageText, useTextScale } from '../page-text'
 const PHONE_LABEL_REM = 0.75
 const LABEL_REM = 0.875
 
-export type PrintedPart =
+type PrintedPart =
   | { readonly kind: 'section'; readonly section: number; readonly name: string }
   | { readonly kind: 'tempo'; readonly tempo: number }
 

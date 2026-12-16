@@ -1,7 +1,6 @@
-export const PLAYER_KINDS = ['score', 'chart', 'example', 'progression', 'exercise'] as const
-export type PlayerKind = (typeof PLAYER_KINDS)[number]
+export type PlayerKind = 'score' | 'chart' | 'example' | 'progression' | 'exercise'
 
-export const PLAYER_CONTROLS = [
+const PLAYER_CONTROLS = [
   'staves',
   'accompaniment',
   'swing',

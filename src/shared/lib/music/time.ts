@@ -4,7 +4,7 @@ export const TICKS_PER_BEAT = 10080
 export const beatsToTicks = (beats: number): Tick => Math.round(beats * TICKS_PER_BEAT)
 
 export const METER_UNITS = [1, 2, 4, 8, 16] as const
-export type MeterUnit = (typeof METER_UNITS)[number]
+type MeterUnit = (typeof METER_UNITS)[number]
 export const METER_COUNTS: readonly number[] = Array.from({ length: 16 }, (_, at) => at + 1)
 
 export type Meter = `${number}/${MeterUnit}` | `${number}+${string}/${MeterUnit}`
@@ -211,7 +211,7 @@ export function tempoUnitsFor(meter: Meter): TempoUnit[] {
   return ['4', '4.', '8', '8.', '16']
 }
 
-export function unitTicks(unit: TempoUnit, meter: Meter): Tick {
+function unitTicks(unit: TempoUnit, meter: Meter): Tick {
   const value = Number.parseInt(unit, 10)
   const plain = (eighthTicks(meter) * 8) / value
   return unit.endsWith('.') ? (plain * 3) / 2 : plain

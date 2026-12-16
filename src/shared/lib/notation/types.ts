@@ -130,7 +130,7 @@ export interface ScoreVoice {
 
 export type SingleStaff = `staff${number}`
 export const PIANO_STAVES = ['treble', 'bass'] as const
-export type PianoStaff = (typeof PIANO_STAVES)[number]
+type PianoStaff = (typeof PIANO_STAVES)[number]
 export type StaffId = SingleStaff | PianoStaff
 export const singleStaff = (place: number): SingleStaff => `staff${place}`
 export const isSingleStaff = (staff: string): staff is SingleStaff => /^staff\d+$/.test(staff)

@@ -1,4 +1,4 @@
--- What the learner keeps in Practice's libraries (R30-4, `pt-practice-library`): favourites and their own
+-- What the learner keeps in Practice's libraries (`pt-practice-library`): favourites and their own
 -- progressions, their own and synced: a mirror table as every
 -- synced store has (20261029120000_user_documents.sql), its rows reached by their owner alone, and
 -- `push_documents` taking it. Written without `drop` statements: the table and its policies are new.

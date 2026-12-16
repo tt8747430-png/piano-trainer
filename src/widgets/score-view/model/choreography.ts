@@ -44,7 +44,7 @@ const REACH: Readonly<Record<Finger, readonly [number, number]>> = {
   5: [-1.75, 1.25],
 }
 
-export function handPlace(side: Side, held: readonly { key: Midi; finger: Finger }[]): number {
+function handPlace(side: Side, held: readonly { key: Midi; finger: Finger }[]): number {
   const sign = side === 'rh' ? 1 : -1
   let low = -Infinity
   let high = Infinity
@@ -138,7 +138,7 @@ export interface HandPose {
   readonly keys: ReadonlyMap<Midi, number>
 }
 
-export const MOTION = {
+const MOTION = {
   attack: 0.05,
   release: 0.07,
   glide: 0.16,

@@ -52,12 +52,12 @@ export const PAGE_SIZE_GROUPS = {
   us: ['letter', 'legal', 'tabloid', 'executive', 'folio', 'statement'],
   music: ['band', 'concert', 'hymn', 'octavo', 'part', 'partSmall', 'quarto'],
 } as const
-export const PAGE_SIZES = [
+const PAGE_SIZES = [
   ...PAGE_SIZE_GROUPS.iso,
   ...PAGE_SIZE_GROUPS.us,
   ...PAGE_SIZE_GROUPS.music,
 ] as const
-export type PageSize = (typeof PAGE_SIZES)[number]
+type PageSize = (typeof PAGE_SIZES)[number]
 const PAGE_MM: Readonly<Record<PageSize, { width: number; height: number }>> = {
   a4: { width: 210, height: 297 },
   a3: { width: 297, height: 420 },
@@ -80,28 +80,28 @@ const PAGE_MM: Readonly<Record<PageSize, { width: number; height: number }>> = {
   quarto: { width: 218.7, height: 275.5 },
 }
 export const ORIENTATIONS = ['portrait', 'landscape'] as const
-export type Orientation = (typeof ORIENTATIONS)[number]
+type Orientation = (typeof ORIENTATIONS)[number]
 
 export const MARGIN_SIDES = ['top', 'bottom', 'left', 'right'] as const
-export type MarginSide = (typeof MARGIN_SIDES)[number]
-export type PageMargins = Readonly<Record<MarginSide, number>>
+type MarginSide = (typeof MARGIN_SIDES)[number]
+type PageMargins = Readonly<Record<MarginSide, number>>
 
 export const HIDE_EMPTY = ['never', 'afterFirst', 'always'] as const
-export type HideEmpty = (typeof HIDE_EMPTY)[number]
+type HideEmpty = (typeof HIDE_EMPTY)[number]
 export const MEASURE_NUMBERS = ['every', 'five', 'ten', 'system', 'none'] as const
-export type MeasureNumbers = (typeof MEASURE_NUMBERS)[number]
+type MeasureNumbers = (typeof MEASURE_NUMBERS)[number]
 export const PAGE_NUMBERS = ['fromSecond', 'none'] as const
 export const CHORD_PLACES = ['above', 'between'] as const
 export const TEMPO_LOOKS = ['mark', 'approx', 'words'] as const
-export const TRANSLATED_VERSES = { min: 1, max: 6 } as const
+const TRANSLATED_VERSES = { min: 1, max: 6 } as const
 export type TempoLook = (typeof TEMPO_LOOKS)[number]
-export type ChordPlace = (typeof CHORD_PLACES)[number]
+type ChordPlace = (typeof CHORD_PLACES)[number]
 const CHORDS_BETWEEN_ROOM = 4
 type PageNumbers = (typeof PAGE_NUMBERS)[number]
 export const LAST_LINES = ['never', 'pastHalf', 'always'] as const
 export type LastLine = (typeof LAST_LINES)[number]
 export const MUSIC_FONTS = ['Bravura', 'Petaluma', 'Leland'] as const
-export type MusicFont = (typeof MUSIC_FONTS)[number]
+type MusicFont = (typeof MUSIC_FONTS)[number]
 
 export const STAFF_MM: Range = { min: 5, max: 9, step: 0.1, standard: 7 }
 export const MARGIN_CM: Range = { min: 0, max: 5, step: 0.1, standard: 1.5 }
@@ -147,7 +147,7 @@ export type FullLayout = Required<Omit<PieceLayout, 'barsPerLine' | 'labelShifts
 
 const STANDARD_MARGINS: PageMargins = { top: 1.5, bottom: 1.5, left: 1.5, right: 1.5 }
 
-export const STANDARD_LAYOUT: FullLayout = {
+const STANDARD_LAYOUT: FullLayout = {
   pageSize: 'a4',
   orientation: 'portrait',
   margins: STANDARD_MARGINS,
@@ -207,7 +207,7 @@ function inRange(value: unknown, range: Range): number | undefined {
 const oneOf = <T extends string | number>(choices: readonly T[], value: unknown): T | undefined =>
   choices.find((choice) => choice === value)
 
-export const isBarsPerLine = (value: unknown): value is number =>
+const isBarsPerLine = (value: unknown): value is number =>
   typeof value === 'number' &&
   Number.isInteger(value) &&
   value >= BARS_PER_LINE.min &&
@@ -335,7 +335,7 @@ export const notationStyleOf = (layout: PieceLayout | undefined): NotationStyle 
   }
 }
 
-export const chordsBetween = (layout: PieceLayout | undefined, chordsShown: boolean): boolean =>
+const chordsBetween = (layout: PieceLayout | undefined, chordsShown: boolean): boolean =>
   chordsShown && fullLayout(layout).chordPlace === 'between'
 
 export const staffGapOf = (layout: PieceLayout | undefined, chordsShown: boolean): number =>

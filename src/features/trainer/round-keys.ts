@@ -17,7 +17,7 @@ import type { Asks } from './draw'
 import type { CadenceVoicing } from './ladders/cadences'
 import type { Question } from './round-machine'
 
-export const QUIZ_RANGE: KeyRange = { from: MIDDLE_C, to: midi(76) }
+const QUIZ_RANGE: KeyRange = { from: MIDDLE_C, to: midi(76) }
 
 const LINE_TEMPO = 200
 const ROLE_TEMPO = 76

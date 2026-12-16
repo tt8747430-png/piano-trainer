@@ -36,7 +36,7 @@ export function safeLocalStorage(): Storage {
 
 export const keepsSaves = (storage: Storage): boolean => storage !== memory
 
-export function createMemoryStorage(): Storage {
+function createMemoryStorage(): Storage {
   const items = new Map<string, string>()
   return {
     get length() {

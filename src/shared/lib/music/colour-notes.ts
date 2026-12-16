@@ -1,20 +1,6 @@
 import type { ChordQuality } from './chord-quality'
-import { buildChord, CHORD_PARTS, type ChordParts } from './chord-parts'
 import { INTERVALS, type IntervalName, type LabelledInterval } from './interval'
-import { note } from './note'
-
-export const TENSION_CHORDS = [
-  'maj7',
-  'm7',
-  'd7',
-  'hd',
-  's5',
-  'mM7',
-  'M7s5',
-  'sus7',
-  'o7',
-] as const satisfies readonly ChordQuality[]
-export type TensionChord = (typeof TENSION_CHORDS)[number]
+export type TensionChord = 'maj7' | 'm7' | 'd7' | 'hd' | 's5' | 'mM7' | 'M7s5' | 'sus7' | 'o7'
 
 const AVAILABLE: Readonly<Partial<Record<ChordQuality, readonly IntervalName[]>>> &
   Readonly<Record<TensionChord, readonly IntervalName[]>> = {
@@ -31,23 +17,3 @@ const AVAILABLE: Readonly<Partial<Record<ChordQuality, readonly IntervalName[]>>
 
 export const availableTensions = (quality: ChordQuality): readonly LabelledInterval[] =>
   (AVAILABLE[quality] ?? []).map((name) => INTERVALS[name])
-
-const REFERENCE = note('C')
-const setKey = (semitones: readonly number[]): string =>
-  [...semitones].sort((a, b) => a - b).join(' ')
-const semitonesOf = (parts: ChordParts): number[] =>
-  buildChord(REFERENCE, parts).tones.map((tone) => tone.semitones)
-
-let byTones: ReadonlyMap<string, ChordParts> | undefined
-function builtWith(semitones: readonly number[]): ChordParts | null {
-  byTones ??= new Map(CHORD_PARTS.map((parts) => [setKey(semitonesOf(parts)), parts]))
-  return byTones.get(setKey(semitones)) ?? null
-}
-
-export function withColour(parts: ChordParts, interval: LabelledInterval): ChordParts | null {
-  const now = semitonesOf(parts)
-  const next = now.includes(interval.semitones)
-    ? now.filter((each) => each !== interval.semitones)
-    : [...now, interval.semitones]
-  return builtWith(next)
-}

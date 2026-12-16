@@ -69,7 +69,7 @@ import {
 
 type ChordsStepId = `chords:${ChordFamily}`
 type ChordsSearch = ChordView & { readonly step?: ChordsStepId }
-export const CHORDS_DEFAULTS: ChordsSearch = {
+const CHORDS_DEFAULTS: ChordsSearch = {
   root: noteParam(note('C')),
   triad: 'maj',
   size: 7,
@@ -132,7 +132,7 @@ export const CHORDS_KEPT: readonly (keyof ChordsSearch & string)[] = ['hands']
 
 type ScaleStepId = `scale:${ScaleKind}`
 type ScalesSearch = ScaleView & { readonly step?: ScaleStepId }
-export const SCALES_DEFAULTS: ScalesSearch = {
+const SCALES_DEFAULTS: ScalesSearch = {
   root: noteParam(note('C')),
   kind: 'major',
   start: 1,
@@ -179,7 +179,7 @@ export function readScalesSearch(raw: Raw): ScalesSearch {
 export const scalesSearch = routeSearch(readScalesSearch, SCALES_DEFAULTS)
 export const SCALES_KEPT: readonly (keyof ScalesSearch & string)[] = ['rhythm', 'tempo', 'hands']
 
-export const INTERVALS_DEFAULTS: IntervalView = {
+const INTERVALS_DEFAULTS: IntervalView = {
   root: noteParam(note('C')),
   way: 'up',
   iv: 'P5',
@@ -195,7 +195,7 @@ export function readIntervalsSearch(raw: Raw): IntervalView {
 }
 export const intervalsSearch = routeSearch(readIntervalsSearch, INTERVALS_DEFAULTS)
 
-export const PROGRESSIONS_DEFAULTS: ProgressionsView = {
+const PROGRESSIONS_DEFAULTS: ProgressionsView = {
   key: C_MAJOR_PARAM,
   p: PROGRESSION.numerals,
   size: 'triads',

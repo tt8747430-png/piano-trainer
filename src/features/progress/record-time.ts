@@ -11,7 +11,7 @@ import {
   type ProgressStore,
 } from '@/entities/progress'
 
-export function recordPracticeTime(store: ProgressStore, seconds: number, now: Date): void {
+function recordPracticeTime(store: ProgressStore, seconds: number, now: Date): void {
   const state = store.getState()
   const next = withPracticeTime(state, seconds, localDay(now))
   if (next !== state) store.setState({ seconds: next.seconds })

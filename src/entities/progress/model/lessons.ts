@@ -31,7 +31,7 @@ export function isLessonKey(key: string): key is LessonKey {
 export const isChordLessonKey = (key: string): key is ChordLessonKey =>
   isLessonKey(key) && key.includes(':chord:')
 
-export const LESSONS_KEPT = 2000
+const LESSONS_KEPT = 2000
 
 type Lessons = Readonly<Partial<Record<LessonKey, string>>>
 

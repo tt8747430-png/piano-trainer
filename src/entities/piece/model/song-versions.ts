@@ -1,6 +1,6 @@
 import { isRecord } from '@/shared/lib'
 
-export const BUILT_IN_VERSIONS = ['original', 'simple', 'easy'] as const
+const BUILT_IN_VERSIONS = ['original', 'simple', 'easy'] as const
 export type BuiltInVersion = (typeof BUILT_IN_VERSIONS)[number]
 
 export type VersionParams = Readonly<Record<string, string | number | boolean>>
@@ -35,7 +35,7 @@ export function harmonyOfVersion(id: string): string | null {
   return HARMONY_VERSION.exec(id)?.[1] ?? null
 }
 
-export const isFixedVersion = (value: unknown): value is string =>
+const isFixedVersion = (value: unknown): value is string =>
   isBuiltIn(value) || (typeof value === 'string' && HARMONY_VERSION.test(value))
 
 export const NO_VERSIONS: SongVersions = { list: [], opens: 'original', next: 1, names: {} }

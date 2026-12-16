@@ -21,7 +21,7 @@ export interface LabelledInterval extends Interval {
   readonly degree: string
 }
 
-export function degreeLabel(steps: number, semitones: number): string {
+function degreeLabel(steps: number, semitones: number): string {
   const simple = plainSemitones(steps % 7)
   const octaves =
     steps >= 7 ? Math.floor(steps / 7) : Math.max(0, Math.round((semitones - simple) / 12))

@@ -1,4 +1,4 @@
--- A group's maker reads it from the moment it is made (R32-C). Making a group returns its row (`insert … returning`),
+-- A group's maker reads it from the moment it is made. Making a group returns its row (`insert … returning`),
 -- and the SELECT policy is checked on that row as it is inserted, before the trigger that adds its maker as its first
 -- member has run: read by membership alone, every new group failed with "new row violates row-level security policy".
 -- Its owner reads it as its owner; everyone else as a member.

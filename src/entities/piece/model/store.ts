@@ -82,7 +82,7 @@ const INITIAL: PiecesState = {
   songVersions: {},
 }
 
-export const PIECES_STEPS = {
+const PIECES_STEPS = {
   15: (saved: unknown) => saved,
   16: (saved: unknown) => saved,
   17: (saved: unknown) => saved,

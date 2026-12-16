@@ -8,7 +8,7 @@ const isSongVersion: (value: unknown) => value is SongVersion = isOneOf(SONG_VER
 import type { PlayedAs } from './piece-link'
 import type { SongToShare } from './use-share-song'
 
-export function playedAs(_piece: Piece, remembered: RememberedView | undefined): PlayedAs {
+function playedAs(_piece: Piece, remembered: RememberedView | undefined): PlayedAs {
   const transpose = remembered?.transpose
   const read =
     typeof transpose === 'number' &&

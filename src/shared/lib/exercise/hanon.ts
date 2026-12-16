@@ -214,12 +214,6 @@ function spanOctaves(hanon: Hanon): number {
   return Math.ceil((top + 1) / 7)
 }
 
-export function hanonDegrees(number: HanonNumber): number[] {
-  return HANON[number].runs.flatMap((each) =>
-    figureStarts(each).flatMap((start) => each.steps.map((step) => start + step)),
-  )
-}
-
 export function hanon(choice: {
   readonly root: SpelledNote
   readonly number: HanonNumber

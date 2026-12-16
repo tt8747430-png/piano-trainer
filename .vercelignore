@@ -1,4 +1,4 @@
-# Left out of every deployment: the build reads only src, public, e2e, index.html, the root
+# Left out of every deployment: the build reads only src, public, index.html, the root
 # configs and the package files. Each path is anchored to the root (a leading /), so a folder of
 # the same name inside src stays (src/shared/api/supabase). vercel.ts holds the same list
 # (NOT_DEPLOYED) and skips a build that changes nothing else; a change to one is made in both.
@@ -15,6 +15,7 @@
 /supabase
 /components.json
 /eslint.config.js
+/knip.ts
 /.prettierrc.json
 /.prettierignore
 /.env.example

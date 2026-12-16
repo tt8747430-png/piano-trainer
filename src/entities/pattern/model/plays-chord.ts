@@ -12,7 +12,7 @@ const voices = (events: readonly FigureEvent[] | undefined) =>
 const voicesChord = (figure: EventFigure) =>
   voices(figure.events) || voices(figure.inThree) || voices(figure.onMajor)
 
-export function playsChord(figure: Figure): boolean {
+function playsChord(figure: Figure): boolean {
   if (figure.kind === 'events') return voicesChord(figure)
   return figure.use === 'ends' && voicesChord(figure.between)
 }

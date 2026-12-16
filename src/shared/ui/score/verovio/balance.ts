@@ -57,7 +57,7 @@ function evenly(widths: readonly number[], lines: number, available: number): nu
   return counts.length === lines ? counts : null
 }
 
-export function balancedLines(
+function balancedLines(
   widths: readonly (readonly number[])[],
   available: number,
 ): readonly number[] | null {

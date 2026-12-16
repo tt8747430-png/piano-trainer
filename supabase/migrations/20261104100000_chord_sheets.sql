@@ -1,4 +1,4 @@
--- The Chord player's chord sheets (R29 CP5, ADR 0112), the learner's own: a mirror table as every
+-- The Chord player's chord sheets, the learner's own: a mirror table as every
 -- synced store has (20261029120000_user_documents.sql), its rows reached by their owner alone, and
 -- `push_documents` taking it. Written without `drop` statements: the table and its policies are new.
 

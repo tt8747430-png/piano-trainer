@@ -1,5 +1,4 @@
 export {
-  failureOf,
   netResult,
   statusError,
   type NetFailed,

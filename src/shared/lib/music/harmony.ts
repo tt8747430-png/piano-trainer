@@ -1,9 +1,7 @@
 import { qualityIntervals, type ChordKind } from './chord'
 import { letterIndex, type SpelledNote } from './note'
 import type { Numeral } from './numerals'
-
-export const HARMONIC_FUNCTIONS = ['tonic', 'subdominant', 'dominant'] as const
-export type HarmonicFunction = (typeof HARMONIC_FUNCTIONS)[number]
+export type HarmonicFunction = 'tonic' | 'subdominant' | 'dominant'
 
 const hasSemitones = (quality: ChordKind, ...semitones: number[]): boolean => {
   const own = qualityIntervals(quality).map((interval) => interval.semitones % 12)
@@ -34,17 +32,13 @@ export function harmonicFunction(numeral: Numeral, minor: boolean): HarmonicFunc
         : 'dominant'
   }
 }
-
-export const KEY_ROLES = ['home', 'away', 'tension'] as const
-export type KeyRole = (typeof KEY_ROLES)[number]
+export type KeyRole = 'home' | 'away' | 'tension'
 const ROLE_OF: Readonly<Record<HarmonicFunction, KeyRole>> = {
   tonic: 'home',
   subdominant: 'away',
   dominant: 'tension',
 }
-
-export const ROLE_COLOURS = ['sad', 'soft', 'bright'] as const
-export type RoleColour = (typeof ROLE_COLOURS)[number]
+type RoleColour = 'sad' | 'soft' | 'bright'
 
 export interface RoleOf {
   readonly role: KeyRole
@@ -61,9 +55,7 @@ export function chordRole(numeral: Numeral, minor: boolean): RoleOf {
   if (minor && majorChord && degree !== 4) return { role, colour: 'bright' }
   return { role }
 }
-
-export const ROOT_STEPS = ['fifth', 'third', 'second'] as const
-export type RootStep = (typeof ROOT_STEPS)[number]
+type RootStep = 'fifth' | 'third' | 'second'
 
 export interface RootMove {
   readonly by: RootStep

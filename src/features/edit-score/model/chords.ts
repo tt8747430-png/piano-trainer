@@ -76,7 +76,7 @@ export function chordLookToggled(draft: Draft, index: number, at: Tick, look: Ch
 
 const DEGREES = [0, 1, 2, 3, 4, 5, 6] as const
 
-export function keyChords(key: Key): Chord[] {
+function keyChords(key: Key): Chord[] {
   const triads = DEGREES.map((degree) => scaleChordAt(key.tonic, keyScale(key), degree, 3))
   const sevenths = DEGREES.map((degree) =>
     scaleChordAt(key.tonic, key.minor && degree === 4 ? 'harmonic' : keyScale(key), degree, 4),

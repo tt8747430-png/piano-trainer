@@ -1,4 +1,4 @@
--- Private buckets (ADR 0116): a take's recording and a profile's avatar. Objects live at
+-- Private buckets: a take's recording and a profile's avatar. Objects live at
 -- `${userId}/${name}`, so the first path segment is the owner and every verb checks it. A document
 -- keeps the object's path; the device fetches it through a short-lived signed URL and keeps the bytes.
 -- Upsert needs select, insert and update together.

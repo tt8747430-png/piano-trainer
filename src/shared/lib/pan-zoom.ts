@@ -9,7 +9,7 @@ export interface Size {
   readonly height: number
 }
 
-export const ZOOM = { least: 0.1, most: 4 } as const
+const ZOOM = { least: 0.1, most: 4 } as const
 export const ZOOM_STOPS = [0.5, 0.75, 1, 1.25, 1.5, 2] as const
 
 const STOP_SLACK = 0.005
@@ -27,7 +27,7 @@ const FIT_MARGIN = 16
 const FIT_MOST = 1.5
 const KEPT_IN_SIGHT = 64
 
-export const clampZoom = (zoom: number): number => Math.min(ZOOM.most, Math.max(ZOOM.least, zoom))
+const clampZoom = (zoom: number): number => Math.min(ZOOM.most, Math.max(ZOOM.least, zoom))
 
 export function zoomAt(
   view: CanvasView,

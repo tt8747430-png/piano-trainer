@@ -50,7 +50,7 @@ export const lineLead = (score: Pick<Score, 'key'>): number =>
 const LABEL_CHAR = 10.5
 const LABEL_GAP = { single: 10, piano: 22 } as const
 
-export const labelLead = (labels: StaffLabels): number =>
+const labelLead = (labels: StaffLabels): number =>
   Math.max(
     0,
     ...Object.entries(labels).map(([staff, name]) =>

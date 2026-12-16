@@ -1,8 +1,5 @@
-export const KEY_SIZES = ['piano', 'fit', 'large'] as const
-export type KeySize = (typeof KEY_SIZES)[number]
-
-export const SWIPES = ['scroll', 'glissando'] as const
-export type Swipe = (typeof SWIPES)[number]
+export type KeySize = 'piano' | 'fit' | 'large'
+export type Swipe = 'scroll' | 'glissando'
 
 export const NAMED_KEYS = ['none', 'c', 'all'] as const
 export type NamedKeys = (typeof NAMED_KEYS)[number]

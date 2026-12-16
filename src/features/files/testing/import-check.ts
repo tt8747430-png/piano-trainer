@@ -1,0 +1,103 @@
+import { readDraft, type Draft } from '@/features/edit-score'
+import {
+  isMscx,
+  isZip,
+  mscxToMusicXml,
+  readMusicXml,
+  unzipScore,
+  type ReadNote,
+} from '@/shared/lib/musicxml'
+import { musicXmlOf } from '../model/music-xml-of'
+import { readSongFile, readXmlSong } from '../model/read-song-file'
+import { songOfMusicXml } from '../model/song-of-music-xml'
+
+interface Sung {
+  readonly place: string
+  readonly voice: number
+  readonly startTick: number
+  readonly lyrics?: readonly ({ readonly text: string } | null)[]
+}
+
+const sungWords = (notes: readonly Sung[]): string[] => {
+  const seen = new Map<string, string>()
+  for (const n of notes) {
+    const texts = (n.lyrics ?? [])
+      .map((syllable) => (syllable?.text ?? '').replace(/[ \u00a0]/g, ' '))
+      .join('/')
+    if (texts.replaceAll('/', '') === '') continue
+    seen.set(`${n.place} ${n.voice} ${n.startTick}`, `${n.startTick} ${texts}`)
+  }
+  return [...seen.values()].sort()
+}
+
+const voiceRank = (all: readonly ReadNote[], n: ReadNote): number => {
+  const numbers = [
+    ...new Set(all.filter((each) => each.staff === n.staff).map((each) => each.voice)),
+  ].sort()
+  return numbers.indexOf(n.voice) + 1
+}
+
+const draftLines = (draft: Draft): Sung[] => [
+  ...draft.staves.flatMap((staff, place) =>
+    staff.notes.map((n) => ({ ...n, place: `s${place}`, voice: n.voice ?? 1 })),
+  ),
+  ...draft.hands.rh.map((n) => ({ ...n, place: 'rh', voice: n.voice ?? 1 })),
+  ...draft.hands.lh.map((n) => ({ ...n, place: 'lh', voice: n.voice ?? 1 })),
+]
+
+const draftNotes = (draft: Draft) => [
+  ...draft.hands.rh,
+  ...draft.hands.lh,
+  ...draft.staves.flatMap((staff) => staff.notes),
+]
+
+const playedNotes = (draft: Draft): string[] =>
+  draftNotes(draft)
+    .map((n) => `${n.startTick} ${n.durationTicks} ${n.midi}`)
+    .sort()
+
+async function scoreText(bytes: Uint8Array): Promise<string> {
+  const text = isZip(bytes) ? await unzipScore(bytes) : new TextDecoder().decode(bytes)
+  return isMscx(text) ? mscxToMusicXml(text) : text
+}
+
+const same = (a: readonly string[], b: readonly string[]) =>
+  a.length === b.length && a.every((each, i) => each === b[i])
+
+async function importedSong(bytes: Uint8Array, name: string) {
+  const file = { name, size: bytes.length, arrayBuffer: async () => bytes.slice().buffer }
+  const first = await readSongFile(file)
+  return first.ok === 'printed' ? readXmlSong(first.source, name, new Set()) : first
+}
+
+export async function importedNotes(bytes: Uint8Array, name: string) {
+  const read = await importedSong(bytes, name)
+  if (read.ok !== true) throw new Error(`${name} does not import`)
+  return draftNotes(readDraft(read.song.music))
+}
+
+export async function importLosses(bytes: Uint8Array, name: string): Promise<string[]> {
+  const read = await importedSong(bytes, name)
+  if (read.ok !== true) return [`does not import: ${JSON.stringify(read).slice(0, 200)}`]
+
+  const losses: string[] = []
+  if (Object.keys(read.leftOut).length) losses.push(`leaves out ${JSON.stringify(read.leftOut)}`)
+  const score = readMusicXml(await scoreText(bytes))
+  const draft = readDraft(read.song.music)
+  if (draftNotes(draft).length !== score.notes.length)
+    losses.push(`keeps ${draftNotes(draft).length} of ${score.notes.length} notes`)
+  const fileWords = sungWords(
+    score.notes.map((n) => ({ ...n, place: `${n.staff}`, voice: voiceRank(score.notes, n) })),
+  )
+  if (!same(sungWords(draftLines(draft)), fileWords)) losses.push('changes the sung words')
+
+  const names = { title: read.song.title, headings: [], staffNames: [], piano: 'Piano' }
+  const again = songOfMusicXml(musicXmlOf(read.song.music, names), name)
+  if (Object.keys(again.leftOut).length)
+    losses.push(`its export leaves out ${JSON.stringify(again.leftOut)}`)
+  const back = readDraft(again.song.music)
+  if (!same(playedNotes(back), playedNotes(draft))) losses.push('its export changes the notes')
+  if (!same(sungWords(draftLines(back)), sungWords(draftLines(draft))))
+    losses.push('its export changes the sung words')
+  return losses
+}

@@ -47,7 +47,7 @@ export {
 } from './model/store'
 export { PatternsStoreProvider, usePatterns, usePatternsStoreApi } from './model/context'
 export { usePatternBook } from './model/use-pattern-book'
-export { ACCOMPANIMENT_PARTS, isAccompanimentPart, type AccompanimentPart } from './model/parts'
+export { type AccompanimentPart } from './model/parts'
 export { partOfShelf } from './model/shelves'
 export { patternsIn } from './model/groups'
 export { followsInversion } from './model/plays-chord'
@@ -65,10 +65,8 @@ export {
   RIGHT_FIGURES,
 } from './content/figures'
 export { METHODS } from './content/methods'
-export { STYLE_FAMILIES, type StyleFamily } from './model/style-types'
+
 export {
-  BUILT_IN_STYLES,
-  DEFAULT_STYLE_ID,
   styleBook,
   styleVariations,
   variationParts,

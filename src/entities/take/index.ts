@@ -17,18 +17,16 @@ export {
   type TakesStore,
 } from './model/store'
 export {
-  barShares,
   nextStep,
   WEAK,
   weakestBars,
   practiceSummary,
   type NextStep,
-  type PracticeSummary,
 } from './model/practice-summary'
 export { selectRoomLeft, selectTake, selectTakesOf } from './model/selectors'
 export { TakesStoreProvider, useTakes, useTakesStoreApi } from './model/context'
-export { takeSounds, takeSoundsFrom } from './model/sounds'
-export { barMs, keepBars, takeBarCount, takeBarStart } from './model/bars'
+export { takeSoundsFrom } from './model/sounds'
+export { keepBars, takeBarCount, takeBarStart } from './model/bars'
 export {
   quantise,
   quantisePedal,
@@ -38,11 +36,4 @@ export {
 } from './model/quantise'
 export { handsOf, type HandedNote, type HandSplit } from './model/hands'
 export { midiFile, takeFileName } from './model/midi-file'
-export {
-  onBeatMs,
-  shareOf,
-  feedbackOf,
-  type Feedback,
-  type NoteVerdict,
-  type Verdict,
-} from './model/feedback'
+export { feedbackOf } from './model/feedback'

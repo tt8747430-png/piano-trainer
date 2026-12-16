@@ -125,7 +125,7 @@ const headingNode = (section: LessonSection, locale: Locale): DocNode => ({
   content: run(section.heading[locale]),
 })
 
-export const textOf = (node: DocNode | undefined): string =>
+const textOf = (node: DocNode | undefined): string =>
   node?.text ?? (node?.content ?? []).map(textOf).join('')
 
 const written = (carried: unknown, locale: Locale, text: string): LocalText => ({

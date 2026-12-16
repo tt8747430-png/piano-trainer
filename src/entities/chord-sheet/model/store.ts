@@ -20,7 +20,6 @@ import {
 
 export const CHORD_SHEETS_STORAGE_KEY = 'pt-chord-sheets'
 export const CHORD_SHEETS_VERSION = 3
-export { DEFAULT_SHEET_SETTINGS }
 
 const DEFAULT_STYLE = 'pop-1'
 
@@ -33,7 +32,7 @@ export interface ChordSheetsState {
 }
 
 export const IN_HAND = 'in-hand'
-export type RecentSheet = string
+type RecentSheet = string
 export const MOST_RECENT_SHEETS = 5
 export type ChordSheetsStore = StoreApi<ChordSheetsState>
 
@@ -79,7 +78,7 @@ function partLevel(saved: unknown, otherwise: PartLevel): PartLevel {
 const countIn = (saved: unknown): CountIn =>
   saved === true ? 1 : (COUNT_INS.find((bars) => bars === saved) ?? DEFAULT_SHEET_SETTINGS.countIn)
 
-export function readSettings(saved: unknown): ChordSheetSettings {
+function readSettings(saved: unknown): ChordSheetSettings {
   const settings = isRecord(saved) ? saved : {}
   const read: ChordSheetSettings = {
     piano: partLevel(settings.piano, DEFAULT_SHEET_SETTINGS.piano),

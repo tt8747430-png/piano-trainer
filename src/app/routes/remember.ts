@@ -8,7 +8,7 @@ const BOUND_TO: Readonly<Record<string, readonly string[]>> = {
   keys: ['mode'],
 }
 
-export function viewToOpen(
+function viewToOpen(
   url: Raw,
   remembered: RememberedView | undefined,
   kept: readonly string[],

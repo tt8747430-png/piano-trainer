@@ -61,7 +61,7 @@ const ruNote = (spelled: SpelledNote): string =>
 
 const capital = (text: string): string => text.charAt(0).toUpperCase() + text.slice(1)
 
-export function keyNames(key: Key) {
+function keyNames(key: Key) {
   const ru = ruNote(key.tonic)
   const mode = key.minor ? 'минор' : 'мажор'
   return {
@@ -72,7 +72,7 @@ export function keyNames(key: Key) {
   }
 }
 
-export const keyLessonId = (key: Key): string =>
+const keyLessonId = (key: Key): string =>
   `${key.tonic.letter.toLowerCase()}${ID_SIGNS[key.tonic.accidental]}-${key.minor ? 'minor' : 'major'}`
 
 const enList = (items: readonly string[]): string =>
@@ -92,7 +92,7 @@ function countOfSigns(count: number, sharp: boolean): LocalText {
 
 const RU_FINGERS = ['', 'первый', 'второй', 'третий', 'четвёртый', 'пятый']
 
-export const fingerText = (fingers: readonly Finger[]): string => fingers.join('-')
+const fingerText = (fingers: readonly Finger[]): string => fingers.join('-')
 
 function run(tonic: SpelledNote, kind: ScaleKind, octave: number) {
   const shift = 12 * (octave - 4)
@@ -102,12 +102,7 @@ function run(tonic: SpelledNote, kind: ScaleKind, octave: number) {
   }))
 }
 
-export function scaleFingers(
-  tonic: SpelledNote,
-  kind: ScaleKind,
-  hand: Hand,
-  octaves = 1,
-): Finger[] {
+function scaleFingers(tonic: SpelledNote, kind: ScaleKind, hand: Hand, octaves = 1): Finger[] {
   const octave = run(tonic, kind, 4).map((placed) => placed.midi)
   const keys = Array.from({ length: 7 * octaves + 1 }, (_, i) =>
     midi((octave[i % 7] ?? 0) + 12 * Math.floor(i / 7)),
@@ -127,7 +122,7 @@ function arpeggioKeys(key: Key, octave: number, octaves: number) {
   })
 }
 
-export function arpeggioFingers(key: Key, hand: Hand, octaves = 2): Finger[] {
+function arpeggioFingers(key: Key, hand: Hand, octaves = 2): Finger[] {
   return arpeggioFingering(
     arpeggioKeys(key, 3, octaves).map((placed) => placed.midi),
     hand,

@@ -44,7 +44,7 @@ export const TEMPO_TERMS: readonly TempoTerm[] = [
   { word: 'prestissimo', from: 200, ladder: true },
 ]
 
-export const TEMPO_LADDER: readonly TempoTerm[] = TEMPO_TERMS.filter((term) => term.ladder)
+const TEMPO_LADDER: readonly TempoTerm[] = TEMPO_TERMS.filter((term) => term.ladder)
 
 export const tempoWord = (bpm: number): TempoWord =>
   (TEMPO_LADDER.findLast((term) => term.from <= bpm) ?? GRAVE).word

@@ -1,4 +1,4 @@
--- Editing the built-in content in the app (ADR 0116, round 6): an editor's draft of an item, and publishing it (or
+-- Editing the built-in content in the app: an editor's draft of an item, and publishing it (or
 -- a kept version again) as the item's new version. No drop or delete statement: the Supabase tool asks an unseen
 -- confirmation for them; the app lets the draft go itself once published (editors may delete drafts).
 

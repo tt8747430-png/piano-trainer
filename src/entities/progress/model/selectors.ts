@@ -48,10 +48,6 @@ export const selectLessonDone =
   (state: ProgressState): boolean =>
     state.lessons[key] !== undefined
 
-export function lessonsDone(lessons: ProgressState['lessons'], keys: readonly LessonKey[]): number {
-  return new Set(keys.filter((key) => lessons[key] !== undefined)).size
-}
-
 export const selectHolds =
   (key: ChordLessonKey) =>
   (state: ProgressState): number =>

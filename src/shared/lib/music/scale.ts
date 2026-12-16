@@ -191,7 +191,7 @@ const scaleFamily = (kind: ScaleKind): ScaleFamily => SCALES[kind].family
 export const scaleKindsIn = (family: ScaleFamily): readonly ScaleKind[] =>
   SCALE_KINDS.filter((kind) => scaleFamily(kind) === family)
 
-export const isMinorScale = (kind: ScaleKind): boolean => SCALES[kind].minor
+const isMinorScale = (kind: ScaleKind): boolean => SCALES[kind].minor
 
 export const keyMode = (kind: ScaleKind): 'major' | 'minor' | null =>
   scaleFamily(kind) === 'keys' ? (isMinorScale(kind) ? 'minor' : 'major') : null

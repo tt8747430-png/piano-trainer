@@ -52,7 +52,7 @@ export interface ViewLookups {
 
 const isFiltering = (filter: SongsFilter): boolean => filter.q.trim() !== ''
 
-export function sortSongs(
+function sortSongs(
   entries: readonly Entry[],
   sort: LibrarySort,
   direction: SortDirection,

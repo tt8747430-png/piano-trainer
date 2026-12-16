@@ -54,7 +54,7 @@ export interface PublicEntry {
   }
 }
 
-export interface Publication {
+interface Publication {
   readonly kind: PublicKind
   readonly sourceId: string
   readonly title: string

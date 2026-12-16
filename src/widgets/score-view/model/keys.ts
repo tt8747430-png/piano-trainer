@@ -1,4 +1,4 @@
-import { isBlackKey, pitchClass, type Midi } from '@/shared/lib/music'
+import { pitchClass, type Midi } from '@/shared/lib/music'
 import type { FingerName } from './fingers'
 
 export const KEY = {
@@ -17,21 +17,12 @@ const ALONG = [0, 0.5, 1, 1.5, 2, 3, 3.5, 4, 4.5, 5, 5.5, 6] as const
 
 const C4 = 60
 
-export const keyPlace = (key: Midi): number =>
+const keyPlace = (key: Midi): number =>
   Math.floor((key - C4) / 12) * 7 + (ALONG[pitchClass(key)] ?? 0)
 
 export const keyX = (key: Midi): number => keyPlace(key) * KEY.width
 
-export const whiteTop = (z: number, press: number): number =>
-  -(z + KEY.length) * Math.sin(KEY_TILT * press)
-
-export const BLACK_FRONT = -KEY.length + KEY.blackLength
-
-export const blackTop = (z: number, press: number): number =>
-  KEY.blackHeight - (z + KEY.length) * Math.sin(KEY_TILT * press)
-
-export const keyTop = (key: Midi, z: number, press: number): number =>
-  isBlackKey(key) ? blackTop(z, press) : whiteTop(z, press)
+const BLACK_FRONT = -KEY.length + KEY.blackLength
 
 export const PLAY_Z = {
   white: { thumb: -0.018, index: -0.041, middle: -0.045, ring: -0.042, pinky: -0.035 },

@@ -21,7 +21,7 @@ import type { StaffId } from '@/shared/lib/notation'
 import { cadenceNumerals } from './ladders/cadences'
 import type { Question } from './round-machine'
 
-export type WhyKey =
+type WhyKey =
   | 'chord'
   | 'inversion'
   | 'interval'
@@ -94,7 +94,7 @@ const BOTTOM_LINE: Readonly<Record<'treble' | 'bass', number>> = {
   bass: 2 * 7 + 4,
 }
 
-export function notePlace(key: Midi, spelled: SpelledNote, clef: StaffId): string {
+function notePlace(key: Midi, spelled: SpelledNote, clef: StaffId): string {
   const bottom = BOTTOM_LINE[clef === 'bass' ? 'bass' : 'treble']
   const at = writtenOctave(key, spelled) * 7 + LETTERS.indexOf(spelled.letter) - bottom
   if (at >= 0 && at <= 8) return at % 2 === 0 ? `line${at / 2 + 1}` : `space${(at + 1) / 2}`

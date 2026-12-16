@@ -1,6 +1,6 @@
 import type { ErrorReporter } from '@/shared/api/errors'
 
-export const REPORTS_A_RUN = 10
+const REPORTS_A_RUN = 10
 
 function readThrown(thrown: unknown): { message: string; stack: string } {
   if (thrown instanceof Error) return { message: thrown.message, stack: thrown.stack ?? '' }

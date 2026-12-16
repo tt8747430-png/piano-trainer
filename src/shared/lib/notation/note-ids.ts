@@ -1,7 +1,7 @@
 import { layerNumber, noteId } from './ids'
 import type { Score } from './types'
 
-export const notePlace = (tick: number, midi: number): string => `${tick}:${midi}`
+const notePlace = (tick: number, midi: number): string => `${tick}:${midi}`
 
 export function noteIds(score: Score): ReadonlyMap<string, readonly string[]> {
   const ids = new Map<string, string[]>()

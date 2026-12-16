@@ -56,6 +56,18 @@
     "data": [
       "piano-data/.claude/skills/owner-way/SKILL.md (Whose decision)",
       "src/shared/lib/saved-store.ts"
-    ]
+    ],
+    "dorico-waits": [
+      "piano-data/specs/score-editor/notation.md",
+      "piano-data/research/dorico/INDEX.md",
+      "piano-data/reference-apps/dorico"
+    ],
+    "keys": [
+      "piano-data/specs/score-editor/toolbar-and-keys.md",
+      "piano-data/research/dorico/INDEX.md",
+      "src/pages/score-editor/model/shortcuts.ts",
+      "src/pages/score-editor/model/use-editor-keys.ts"
+    ],
+    "research": ["piano-data/research/README.md", "piano-data/research/_shared"]
   }
 }

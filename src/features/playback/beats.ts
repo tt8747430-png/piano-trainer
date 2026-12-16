@@ -2,7 +2,7 @@ import type { Performance } from '@/shared/lib/arrangement'
 import { beatsBefore, beatsToTicks, TICKS_PER_BEAT, type Tick } from '@/shared/lib/music'
 import { firstPlayedBar, writtenBarOf } from './written-bar'
 
-export interface BeatCell {
+interface BeatCell {
   readonly from: Tick
   readonly to: Tick
   readonly chords: readonly number[]

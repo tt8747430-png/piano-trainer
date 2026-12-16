@@ -1,4 +1,4 @@
--- Takes are MIDI notes in the learner's `takes` document, never audio (ADR 0116): their bucket's
+-- Takes are MIDI notes in the learner's `takes` document, never audio: their bucket's
 -- policies go, so nothing can reach it. The empty bucket itself can only be removed through the
 -- Storage API (Dashboard → Storage), which the owner does once. `avatars` stays.
 do $$

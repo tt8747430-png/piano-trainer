@@ -51,7 +51,7 @@ export const nextLevel = (level: BeatLevel): BeatLevel =>
         ? 'accent'
         : 'normal'
 
-export function defaultLevels(meter: Meter, grouping?: readonly number[]): BeatLevel[] {
+function defaultLevels(meter: Meter, grouping?: readonly number[]): BeatLevel[] {
   const { beats, groups } = meterBeats(meter, grouping)
   return beats.map((_, i) => (i === 0 ? 'downbeat' : groups.includes(i) ? 'accent' : 'normal'))
 }

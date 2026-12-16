@@ -1,11 +1,5 @@
 import { keptContent } from '@/shared/api/content'
-import {
-  pitchClassOf,
-  transposition,
-  type ChordSize,
-  type Key,
-  type SpelledNote,
-} from '@/shared/lib/music'
+import { transposition, type ChordSize, type SpelledNote } from '@/shared/lib/music'
 import type { PatternId } from '@/entities/pattern'
 import { COLLECTIONS, SONG_COLLECTIONS } from '../content'
 import { readsAsMadeSong, updatesPiece, type MadeSong } from './content-record'
@@ -123,14 +117,6 @@ export const choosableChordSize = (piece: Piece): ChordSize | null =>
 
 export const keyShift = (piece: Piece, tonic: SpelledNote): number =>
   transposition(pieceKey(piece).tonic, tonic)
-
-export function entriesInKey(key: Key): Entry[] {
-  const tonic = pitchClassOf(key.tonic)
-  return [...entryIndex().values()].filter((entry) => {
-    const own = pieceKey(entry)
-    return own.minor === key.minor && pitchClassOf(own.tonic) === tonic
-  })
-}
 
 const PLAYING = new Map<PatternId, readonly Piece[]>()
 

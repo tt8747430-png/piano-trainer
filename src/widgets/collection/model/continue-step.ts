@@ -52,13 +52,6 @@ export function reviewStep(): ContinueStep | null {
   return journey && step ? { id: stepIdOf(step), step, journey } : null
 }
 
-export function currentJourney(learned: Learned): Journey {
-  const journeys = allJourneys()
-  const first = journeys[0]
-  if (!first) throw new Error('The Lessons need a journey')
-  return journeys.find((journey) => openInJourney(journey, learned) !== undefined) ?? first
-}
-
 export function continuePlace(
   next: ContinueStep,
   learned: Learned,

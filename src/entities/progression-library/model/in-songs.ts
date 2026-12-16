@@ -10,7 +10,7 @@ import {
 import { libraryProgressions, progressionMode } from './selectors'
 import type { LibraryProgression } from './types'
 
-export interface Bars {
+interface Bars {
   readonly first: number
   readonly last: number
 }
@@ -74,7 +74,7 @@ function found(piece: Piece, numerals: readonly Numeral[], minor: boolean): Foun
   )
 }
 
-export const progressionPlaces = (
+const progressionPlaces = (
   piece: Piece,
   numerals: readonly Numeral[],
   minor: boolean,

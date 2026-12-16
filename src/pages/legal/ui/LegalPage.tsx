@@ -19,7 +19,7 @@ const PRIVACY = [
 ] as const
 const TERMS = ['use', 'account', 'publish', 'content', 'thirdParty', 'contact', 'changes'] as const
 
-export function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
+function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
   const { t } = useTranslation('legal')
   const locale = useLocale()
   const date = dateSaid(UPDATED, locale)

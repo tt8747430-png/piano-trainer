@@ -22,7 +22,7 @@ export function AccountCard({
   return <AccountCardFace account={account} line={line} current={current} plain={plain} />
 }
 
-export function AccountCardFace({
+function AccountCardFace({
   account,
   line,
   current = false,

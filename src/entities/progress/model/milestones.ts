@@ -53,7 +53,7 @@ export function profileFigures(
   }
 }
 
-export function earnedKeys(figures: ProfileFigures): string[] {
+function earnedKeys(figures: ProfileFigures): string[] {
   const tiers = badgesOf(figures).flatMap((badge) =>
     Array.from({ length: badge.earned }, (_, i) => `${badge.id}:${i + 1}`),
   )

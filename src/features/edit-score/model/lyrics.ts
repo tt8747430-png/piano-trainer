@@ -22,7 +22,7 @@ export interface WordLine {
   readonly voice?: OtherVoice
 }
 
-export const tuneLine = (draft: Pick<Draft, 'lyricsOn'>): WordLine => ({
+const tuneLine = (draft: Pick<Draft, 'lyricsOn'>): WordLine => ({
   layer: lyricsLayer(draft),
 })
 

@@ -24,9 +24,7 @@ export class ChordSymbolError extends Error {
 
 const normalise = (suffix: string): string =>
   suffix.replaceAll('♭', 'b').replaceAll('♯', '#').replaceAll('−', '-')
-
-export const CHORD_LOOKS = ['bracketed', 'hidden'] as const
-export type ChordLook = (typeof CHORD_LOOKS)[number]
+export type ChordLook = 'bracketed' | 'hidden'
 
 export const lookedSymbol = (text: string, look: ChordLook | undefined): string =>
   look === 'bracketed' ? `(${text})` : text
@@ -129,7 +127,7 @@ export function readChordSymbol(typed: string): Chord | null {
   }
 }
 
-export interface ChordLine {
+interface ChordLine {
   readonly chords: readonly Chord[]
   readonly unread: readonly string[]
 }
@@ -141,7 +139,7 @@ export function chordsOfLine(text: string): readonly Chord[] | null {
 
 const CHORD_WORD = /(?:[^\s,|(]|\([^)]*\)|\()+/g
 
-export function readChordLine(text: string): ChordLine {
+function readChordLine(text: string): ChordLine {
   const chords: Chord[] = []
   const unread: string[] = []
   for (const word of text.match(CHORD_WORD) ?? []) {

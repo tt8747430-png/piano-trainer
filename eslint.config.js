@@ -36,8 +36,7 @@ const fsdDependencyRules = [
   {
     from: { element: { type: 'pages' } },
     disallow: { to: { element: { type: 'pages' } } },
-    message:
-      'A page imports no other page: move what they share into a widget. See piano-data/CLAUDE.md → Architecture.',
+    message: 'A page imports no other page: move what they share into a widget.',
   },
   {
     disallow: {
@@ -45,7 +44,7 @@ const fsdDependencyRules = [
       dependency: { relationship: { to: '!internal' } },
     },
     message:
-      'Import another slice through its index.ts (e.g. @/entities/settings), never a deep path. See piano-data/CLAUDE.md → Architecture.',
+      'Import another slice through its index.ts (e.g. @/entities/settings), never a deep path.',
   },
 ]
 
@@ -78,7 +77,7 @@ export default defineConfig(
         { type: 'exercise', pattern: 'src/shared/lib/exercise' },
         { type: 'shared', pattern: 'src/shared' },
       ],
-      'boundaries/ignore': ['**/*.test.{ts,tsx}'],
+      'boundaries/ignore': ['**/*.test.ts'],
     },
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],
@@ -90,7 +89,7 @@ export default defineConfig(
     },
   },
   {
-    files: ['*.ts', 'src/**/*.test.{ts,tsx}', 'src/shared/test/**', 'src/app/testing/**'],
+    files: ['*.ts', 'src/**/*.test.ts'],
     languageOptions: { globals: globals.node },
   },
   {
@@ -104,7 +103,7 @@ export default defineConfig(
             {
               regex: '^(?!\\.{1,2}/|@/)',
               message:
-                'The music kernel, the notation kernel, the arrangement engine and the exercises import no package. See piano-data/CLAUDE.md → Architecture.',
+                'The music kernel, the notation kernel, the arrangement engine and the exercises import no package.',
             },
           ],
         },
@@ -112,13 +111,7 @@ export default defineConfig(
     },
   },
   {
-    files: [
-      'src/app/router.tsx',
-      'src/shared/ui/primitives/**/*.{ts,tsx}',
-      'src/app/testing/**',
-      'src/shared/test/**',
-      '**/*.test.{ts,tsx}',
-    ],
+    files: ['src/app/router.tsx', 'src/shared/ui/primitives/**/*.{ts,tsx}'],
     rules: { 'react-refresh/only-export-components': 'off' },
   },
 )

@@ -139,7 +139,7 @@ function continuingFingers(root: SpelledNote, kind: ScaleKind, hand: Hand): Fing
   return source.map((_, degree) => source[(degree - parent.degree + 7) % 7] ?? 1)
 }
 
-export function scaleFingering(
+function scaleFingering(
   root: SpelledNote,
   kind: ScaleKind,
   hand: Hand,
@@ -221,7 +221,7 @@ function fromTheThumb(keys: readonly Midi[]): Finger[] {
   return (best[0]?.sizes ?? [count]).flatMap((size) => FINGERS.slice(0, size))
 }
 
-export function thumbFingering(keys: readonly Midi[], hand: Hand): Finger[] {
+function thumbFingering(keys: readonly Midi[], hand: Hand): Finger[] {
   if (hand === 'rh') return fromTheThumb(keys)
   return fromTheThumb([...keys].reverse()).reverse()
 }

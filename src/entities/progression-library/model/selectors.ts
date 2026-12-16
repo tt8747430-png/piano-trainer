@@ -1,6 +1,6 @@
 import { keptContent } from '@/shared/api/content'
 import { numeralsLine, numeralsParam, parseNumerals, type Numeral } from '@/shared/lib/music'
-import { PROGRESSION_LIBRARY, type ProgressionId } from '../content/library'
+import { PROGRESSION_LIBRARY } from '../content/library'
 import {
   PROGRESSION_STYLES,
   readsAsProgression,
@@ -85,8 +85,3 @@ export const libraryByStyle = (): readonly {
     style,
     progressions: libraryProgressions().filter((each) => each.style === style),
   }))
-
-const COMMON: readonly ProgressionId[] = ['complete-cadence', 'doo-wop', 'jazz-cadence', 'axis']
-
-export const commonProgressions = (): readonly LibraryProgression[] =>
-  COMMON.flatMap((id) => progressionById(id) ?? [])

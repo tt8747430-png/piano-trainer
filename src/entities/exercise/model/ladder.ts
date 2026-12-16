@@ -2,10 +2,10 @@ import { keyParam } from '@/shared/lib/music'
 import type { Exercise } from './types'
 import type { ExerciseChoice } from './choice'
 
-export const TEMPO_LADDER = [60, 72, 84, 96, 108, 120, 132] as const
+const TEMPO_LADDER = [60, 72, 84, 96, 108, 120, 132] as const
 export type Rung = (typeof TEMPO_LADDER)[number]
 
-export const rungOf = (tempo: number): Rung =>
+const rungOf = (tempo: number): Rung =>
   TEMPO_LADDER.findLast((rung) => rung <= tempo) ?? TEMPO_LADDER[0]
 
 export const rungAbove = (tempo: number): Rung => TEMPO_LADDER.find((rung) => rung > tempo) ?? TOP

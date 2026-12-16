@@ -16,14 +16,11 @@ export {
 } from './model/types'
 export {
   createOwnLessonsStore,
-  INITIAL_OWN_LESSONS,
   OWN_LESSONS_STORAGE_KEY,
   OWN_LESSONS_VERSION,
-  type OwnLessonsState,
   type OwnLessonsStore,
 } from './model/store'
 export {
-  coursesWith,
   ownCourseLessons,
   selectOwnCourse,
   selectOwnCourses,

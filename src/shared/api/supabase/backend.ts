@@ -13,8 +13,3 @@ export function lazyBackend(
       .then(() => import('./client'))
       .then(({ createSupabaseClient }) => createSupabaseClient(url, publishableKey)))
 }
-
-export const backendOf =
-  (client: PianoClient): Backend =>
-  async () =>
-    client

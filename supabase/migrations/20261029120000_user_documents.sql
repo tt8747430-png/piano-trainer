@@ -1,5 +1,4 @@
--- The learner's documents, one mirror table per synced collection (ADR 0116), as memory-palaces
--- keeps them (its ADR 0005), with its later fixes in from the start.
+-- The learner's documents, one mirror table per synced collection.
 --
 -- A row is a whole local document in `data`, plus the columns the server needs: `user_id` (row-level
 -- security and the replication's scope), `deleted` (the tombstone) and `updated_at` (the pull's

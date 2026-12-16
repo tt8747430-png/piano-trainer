@@ -83,71 +83,129 @@ const MUSESCORE_3 = `<?xml version="1.0" encoding="UTF-8"?>
 </museScore>
 `
 
+const QUARTER = 10_080
+const read = () => readMusicXml(mscxToMusicXml(MUSESCORE_3))
+const staffNotes = (staff: number) =>
+  read()
+    .notes.filter((note) => note.staff === staff)
+    .map((note) => [note.midi, note.startTick, note.durationTicks])
+
 describe('isMscx', () => {
-  it('tells MuseScore’s score from MusicXML', () => {
+  it('recognises a MuseScore score', () => {
     expect(isMscx(MUSESCORE_3)).toBe(true)
+  })
+
+  it('does not take MusicXML for a MuseScore score', () => {
     expect(isMscx('<?xml version="1.0"?><score-partwise/>')).toBe(false)
   })
 })
 
 describe('mscxToMusicXml', () => {
-  const score = readMusicXml(mscxToMusicXml(MUSESCORE_3))
+  it('takes the title from the title frame and the credits from the score’s tags', () => {
+    const score = read()
 
-  it('reads the title from the frame, and the credits', () => {
-    expect(score.title).toBe('Little Song')
-    expect(score.composer).toBe('J. Composer')
-    expect(score.lyricist).toBe('W. Poet')
-    expect(score.arranger).toBe('A. Arranger')
+    expect([score.title, score.composer, score.lyricist, score.arranger]).toEqual([
+      'Little Song',
+      'J. Composer',
+      'W. Poet',
+      'A. Arranger',
+    ])
   })
 
-  it('reads the key, the common time sign, the tempo and the pickup', () => {
+  it('reads the key, common time, the tempo and a one-beat pickup', () => {
+    const score = read()
+
     expect(score.key).toMatchObject({ tonic: { letter: 'G', accidental: 0 } })
     expect(score.timeSymbol).toBe(true)
     expect(score.tempo).toBe(120)
-    expect(score.bars[0]?.ticks).toBeLessThan(score.bars[1]?.ticks ?? 0)
+    expect(score.bars.map((bar) => bar.ticks)).toEqual([QUARTER, 4 * QUARTER, 4 * QUARTER])
   })
 
-  it('reads each staff’s notes: ties, a triplet, a grace note, chords and a second voice', () => {
-    const top = score.notes.filter((note) => note.staff === 0).map((note) => note.midi)
-
-    expect(top).toEqual([67, 71, 72, 74, 79])
-    const tied = score.notes.find((note) => note.staff === 0 && note.midi === 71)
-    expect(tied && tied.durationTicks > (score.notes[0]?.durationTicks ?? 0)).toBe(true)
-    const bottom = score.notes.filter((note) => note.staff === 1).map((note) => note.midi)
-    expect(bottom).toEqual(expect.arrayContaining([43, 50, 38]))
-    expect(score.staves[1]?.clef).toBe('bass')
+  it('joins a tie into one sound and times a triplet and the notes after a grace note', () => {
+    expect(staffNotes(0)).toEqual([
+      [67, 0, QUARTER],
+      [71, QUARTER, 2 * QUARTER + QUARTER / 3],
+      [72, 3 * QUARTER + QUARTER / 3, QUARTER / 3],
+      [74, 3 * QUARTER + (2 * QUARTER) / 3, QUARTER / 3],
+      [79, 5 * QUARTER, 4 * QUARTER],
+    ])
   })
 
-  it('reads the marks: words, a held syllable, a chord symbol, a fingering, the repeat and the end', () => {
-    const notes = score.notes.filter((note) => note.staff === 0)
-    expect(notes[0]?.lyrics?.[0]?.text).toBe('Hal')
+  it('keeps a chord and a second voice on the bass staff', () => {
+    expect(staffNotes(1)).toEqual([
+      [43, QUARTER, 2 * QUARTER],
+      [50, QUARTER, 2 * QUARTER],
+      [38, 3 * QUARTER, 2 * QUARTER],
+      [43, 3 * QUARTER, 2 * QUARTER],
+    ])
+    expect(read().staves.map((staff) => staff.clef)).toEqual(['treble', 'bass'])
+  })
+
+  it('keeps the words, including a syllable held over a note', () => {
+    const words = read()
+      .notes.filter((note) => note.staff === 0)
+      .map((note) => note.lyrics?.[0]?.text)
+
+    expect(words.slice(0, 2)).toEqual(['Hal', 'le'])
+  })
+
+  it('keeps a grace note on the note it leads into', () => {
+    const notes = read().notes.filter((note) => note.staff === 0)
+
+    expect(notes[2]?.marks?.grace?.map((grace) => grace.midi)).toEqual([74])
+  })
+
+  it('keeps the dynamic, a staccato, a fingering, a fermata and staff text', () => {
+    const notes = read().notes.filter((note) => note.staff === 0)
+
     expect(notes[0]?.marks?.dynamic).toBe('mp')
-    expect(notes[1]?.lyrics?.[0]?.text).toBe('le')
-    expect(notes[2]?.marks?.grace?.[0]?.midi).toBe(74)
-    expect(notes[2]?.marks?.articulations).toContain('staccato')
+    expect(notes[2]?.marks?.articulations).toEqual(['staccato'])
     expect(notes[3]?.finger).toBe(3)
-    expect(notes[4]?.marks?.articulations).toContain('fermata')
-    expect(notes[4]?.marks?.expression ?? notes[4]?.marks?.text).toBe('dolce')
-    expect(score.chords[0]?.chord).toMatchObject({ root: { letter: 'G' }, quality: 'd7' })
-    expect(score.bars[1]?.repeatStart).toBe(true)
-    expect(score.bars[2]?.barline).toBe('final')
+    expect(notes[4]?.marks).toMatchObject({ articulations: ['fermata'], expression: 'dolce' })
+  })
+
+  it('keeps a chord symbol', () => {
+    expect(read().chords[0]?.chord).toMatchObject({ root: { letter: 'G' }, quality: 'd7' })
+  })
+
+  it('keeps the repeat and the final bar line', () => {
+    const bars = read().bars
+
+    expect(bars[1]?.repeatStart).toBe(true)
+    expect(bars[2]?.barline).toBe('final')
   })
 })
 
 describe('musicXmlToMscx', () => {
-  it('writes MuseScore’s score that reads back as the same music', () => {
+  const roundTrip = () => {
     const musicXml = mscxToMusicXml(MUSESCORE_3)
-    const mscx = musicXmlToMscx(musicXml)
-    expect(mscx).toContain('<museScore version="4.20">')
-    expect(mscx).toContain('<defaultClef>F</defaultClef>')
-    const again = readMusicXml(mscxToMusicXml(mscx))
-    const first = readMusicXml(musicXml)
-    expect(
-      again.notes.map(({ midi, startTick, durationTicks }) => [midi, startTick, durationTicks]),
-    ).toEqual(
-      first.notes.map(({ midi, startTick, durationTicks }) => [midi, startTick, durationTicks]),
-    )
+    return {
+      first: readMusicXml(musicXml),
+      again: readMusicXml(mscxToMusicXml(musicXmlToMscx(musicXml))),
+    }
+  }
+  const played = (score: ReturnType<typeof readMusicXml>) =>
+    score.notes.map(({ midi, startTick, durationTicks }) => [midi, startTick, durationTicks])
+
+  it('writes a score whose notes read back unchanged', () => {
+    const { first, again } = roundTrip()
+
+    expect(played(again)).toEqual(played(first))
+  })
+
+  it('writes a score whose chord symbols, staves, bars and credits read back unchanged', () => {
+    const { first, again } = roundTrip()
+
     expect(again.chords).toEqual(first.chords)
-    expect(again.title).toBe('Little Song')
+    expect(again.staves.map((staff) => staff.clef)).toEqual(['treble', 'bass'])
+    expect(again.bars.map((bar) => [bar.ticks, bar.repeatStart, bar.barline])).toEqual(
+      first.bars.map((bar) => [bar.ticks, bar.repeatStart, bar.barline]),
+    )
+    expect([again.title, again.composer, again.lyricist, again.arranger]).toEqual([
+      first.title,
+      first.composer,
+      first.lyricist,
+      first.arranger,
+    ])
   })
 })

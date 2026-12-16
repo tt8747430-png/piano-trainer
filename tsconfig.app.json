@@ -23,5 +23,5 @@
 
     "paths": { "@/*": ["./src/*"] }
   },
-  "include": ["src", "e2e"]
+  "include": ["src"]
 }

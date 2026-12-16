@@ -19,7 +19,7 @@ function mergeSection(base: SheetSection, mine: SheetSection, theirs: SheetSecti
   }
 }
 
-export function mergeSheets(base: ChordSheet, mine: ChordSheet, theirs: ChordSheet): ChordSheet {
+function mergeSheets(base: ChordSheet, mine: ChordSheet, theirs: ChordSheet): ChordSheet {
   const aligned =
     base.sections.length === mine.sections.length && mine.sections.length === theirs.sections.length
   return {

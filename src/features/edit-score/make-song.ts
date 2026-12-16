@@ -125,17 +125,12 @@ export const lowerClefOf = (voice: VoiceId): Clef | undefined => {
 }
 export const VOICE_IDS = Object.keys(VOICES).filter((key): key is VoiceId => key in VOICES)
 
-export const SINGLE_STAVES_MAX = 8
-
 export interface ScoreStaves {
   readonly piano: boolean
   readonly voices: readonly VoiceId[]
 }
 
 export const PIANO_ONLY: ScoreStaves = { piano: true, voices: [] }
-
-export const isScoreStaves = ({ piano, voices }: ScoreStaves): boolean =>
-  piano ? voices.length <= SINGLE_STAVES_MAX : voices.length === 1
 
 export interface SongStart {
   readonly staves?: ScoreStaves

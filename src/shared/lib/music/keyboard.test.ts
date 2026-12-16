@@ -3,14 +3,24 @@ import { onThePiano } from './keyboard'
 
 describe('onThePiano', () => {
   it.each([
-    [60, 60],
-    [21, 21],
-    [108, 108],
-    [20, 32],
-    [0, 24],
-    [109, 97],
-    [127, 103],
-  ])('brings %i to %i', (key, kept) => {
+    ['middle C', 60],
+    ['the lowest key, A0', 21],
+    ['the highest key, C8', 108],
+  ])('keeps %s where it is', (_, key) => {
+    expect(onThePiano(key)).toBe(key)
+  })
+
+  it.each([
+    ['G#0, one below the lowest key, up one octave to G#1', 20, 32],
+    ['MIDI 0 up as many octaves as it takes, to C1', 0, 24],
+  ])('moves %s', (_, key, kept) => {
+    expect(onThePiano(key)).toBe(kept)
+  })
+
+  it.each([
+    ['C#8, one above the highest key, down one octave to C#7', 109, 97],
+    ['MIDI 127 down as many octaves as it takes, to G7', 127, 103],
+  ])('moves %s', (_, key, kept) => {
     expect(onThePiano(key)).toBe(kept)
   })
 })

@@ -106,8 +106,3 @@ export function nextLessonId(lessonId: string): string | undefined {
   const place = lessonPlace(lessonId)
   return place ? lessonIdsOf(place.journey)[place.n] : undefined
 }
-
-export function previousLessonId(lessonId: string): string | undefined {
-  const place = lessonPlace(lessonId)
-  return place && place.n > 1 ? lessonIdsOf(place.journey)[place.n - 2] : undefined
-}

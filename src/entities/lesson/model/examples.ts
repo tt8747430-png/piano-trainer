@@ -2,7 +2,7 @@ import { C_MAJOR, parseChordSymbol, parseNoteName, parseNumerals } from '@/share
 import { noteLine } from '@/shared/lib/schedule'
 import type { Lesson, LessonBlock } from './types'
 
-export type ExampleKind = 'chords' | 'notes' | 'bass' | 'numerals' | 'answer' | 'answerNotes'
+type ExampleKind = 'chords' | 'notes' | 'bass' | 'numerals' | 'answer' | 'answerNotes'
 
 export interface LessonExample {
   readonly key: string

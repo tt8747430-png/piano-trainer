@@ -1,4 +1,4 @@
--- The Public library (ADR 0116, round 4b): a learner's own song published as a snapshot others can play and
+-- The Public library: a learner's own song published as a snapshot others can play and
 -- save a copy of. Anyone reads what is not hidden; an author publishes, updates and unpublishes their own unless
 -- blocked; reports go to editors, who hide items and block publishers. Publishing is capped at 20 an hour.
 -- No drop statements: the objects are new.

@@ -1,7 +1,8 @@
 import { execFileSync } from 'node:child_process'
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { join, relative } from 'node:path'
+import { join, relative, resolve } from 'node:path'
 import {
+  CHOIR,
   DATA,
   DATA_PREFIX,
   DONE,
@@ -29,7 +30,10 @@ const USAGE = `node .claude/loop/loop.mjs <command> …  (from piano-trainer's r
   published v<version>
       the ledger's Pending lines move to the top of Changes with that version
   research-index
-      rewrite each piano-data/research/<app>/INDEX.md`
+      rewrite each piano-data/research/<app>/INDEX.md
+  corpus [folder]
+      import every score under piano-data's choir folder (or the folder given) and report each one that loses a
+      note or a word, in the import or in its MusicXML export`
 
 const [command, ...args] = process.argv.slice(2)
 const split = args.indexOf('--')
@@ -280,6 +284,45 @@ const commands = {
     console.log(`${published.length} lines moved to Changes as ${version}`)
   },
 
+  async corpus() {
+    needData()
+    const folder = args[0] ? resolve(args[0]) : where(CHOIR)
+    const SCORE = /\.(mscz|mscx|mxl|musicxml)$/i
+    const scores = (dir) =>
+      readdirSync(dir)
+        .sort()
+        .flatMap((name) => {
+          const path = join(dir, name)
+          if (statSync(path).isDirectory()) return scores(path)
+          return SCORE.test(name) ? [path] : []
+        })
+    const { createServer } = await import('vite')
+    const vite = await createServer({
+      root: TRAINER,
+      mode: 'test',
+      server: { middlewareMode: true, hmr: false },
+      appType: 'custom',
+      logLevel: 'error',
+    })
+    try {
+      const { importLosses } = await vite.ssrLoadModule(
+        '/src/features/files/testing/import-check.ts',
+      )
+      const found = scores(folder)
+      let lossy = 0
+      for (const path of found) {
+        const losses = await importLosses(new Uint8Array(readFileSync(path)), path)
+        if (!losses.length) continue
+        lossy += 1
+        console.log(`${relative(folder, path)}: ${losses.join('; ')}`)
+      }
+      console.log(`${found.length - lossy} of ${found.length} scores whole`)
+      process.exitCode = lossy ? 1 : 0
+    } finally {
+      await vite.close()
+    }
+  },
+
   'research-index'() {
     needData()
     const root = where('piano-data/research')
@@ -316,4 +359,4 @@ const commands = {
   },
 }
 
-;(commands[command] ?? (() => fail(USAGE)))()
+await (commands[command] ?? (() => fail(USAGE)))()

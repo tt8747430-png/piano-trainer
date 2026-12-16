@@ -1,11 +1,6 @@
 import type { Midi } from '@/shared/lib/music'
 import type { PedalKind, RecordingPlay, Sound } from '@/shared/lib/schedule'
 
-export type LiveEvent =
-  | { readonly kind: 'press'; readonly midi: Midi; readonly velocity: number }
-  | { readonly kind: 'release'; readonly midi: Midi }
-  | { readonly kind: 'pedal'; readonly pedal: PedalKind; readonly down: boolean }
-
 export type SoundGain = (sound: Sound) => number
 
 export type SoundPan = (sound: Sound) => number

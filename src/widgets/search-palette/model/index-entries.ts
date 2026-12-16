@@ -40,7 +40,7 @@ import {
 import { PRACTICE_PAGE_IDS, type PracticePageId } from '@/widgets/collection'
 import { typedSearch } from '@/widgets/explorer'
 
-export const INDEX_KINDS = [
+const INDEX_KINDS = [
   'pages',
   'songs',
   'folders',

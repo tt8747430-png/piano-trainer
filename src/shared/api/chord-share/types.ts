@@ -10,7 +10,7 @@ export interface OnlineSheet {
   readonly mine: boolean
 }
 
-export interface OnlineContent {
+interface OnlineContent {
   readonly body: string
   readonly style: string
   readonly tempo: number
@@ -27,7 +27,7 @@ export interface SheetLine {
   close(): void
 }
 
-export interface SheetLineEvents {
+interface SheetLineEvents {
   onChanged(revision: number): void
   onPlaying(place: LivePlace | null): void
 }

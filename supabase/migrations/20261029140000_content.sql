@@ -1,4 +1,4 @@
--- Content from the database (ADR 0116, round 4): every built-in piece, lesson, course and the rest, one row an
+-- Content from the database: every built-in piece, lesson, course and the rest, one row an
 -- item. Learners read what is published to an audience they are in; admins and editors (app_metadata.role, set
 -- only by the service role) read drafts and write. Every published version is kept in content_versions.
 -- Applied to the project in four steps (content_editor_role, content_tables, content_version_function_private,

@@ -116,9 +116,7 @@ const TEMPO_CHANGES: ReadonlyMap<string, Expression> = new Map<string, Expressio
 export const parseTempoChange = (typed: string): Expression | null =>
   TEMPO_CHANGES.get(plainWords(typed)) ?? null
 
-export const tempoChangeSaid = (expression: Expression): string => EXPRESSION_TEXT[expression]
-
-export type TypedHairpin = 'cresc' | 'dim' | 'messa' | 'messaDown'
+type TypedHairpin = 'cresc' | 'dim' | 'messa' | 'messaDown'
 
 export interface TypedDynamicLine {
   readonly from: Dynamic | null
@@ -157,16 +155,6 @@ export function parseTypedDynamicLine(typed: string): TypedDynamicLine | null {
   if (!hairpin || from === undefined || to === undefined) return null
   return { from, hairpin, to }
 }
-
-const HAIRPIN_SIGNS: Readonly<Record<TypedHairpin, string>> = {
-  cresc: '<',
-  dim: '>',
-  messa: '<>',
-  messaDown: '><',
-}
-
-export const dynamicLineSaid = (line: TypedDynamicLine): string =>
-  `${line.from ?? ''}${HAIRPIN_SIGNS[line.hairpin]}${line.to ?? ''}`
 
 export interface TypedTime {
   readonly meter: Meter

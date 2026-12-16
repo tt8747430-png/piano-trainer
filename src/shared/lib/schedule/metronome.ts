@@ -95,7 +95,7 @@ export interface MetronomeBeat {
 }
 
 export const TRAINER_BARS = [1, 2, 3, 4, 5, 6, 7, 8] as const
-export type TrainerBars = (typeof TRAINER_BARS)[number]
+type TrainerBars = (typeof TRAINER_BARS)[number]
 
 export interface BarTrainer {
   readonly play: TrainerBars

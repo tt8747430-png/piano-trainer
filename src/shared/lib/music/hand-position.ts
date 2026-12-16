@@ -4,7 +4,7 @@ import type { ChordRole } from './tone'
 
 const MOST_INVERSIONS = 3
 
-export type FromTone = Exclude<ChordRole, 'root'>
+type FromTone = Exclude<ChordRole, 'root'>
 
 export type HandPosition = { readonly inversion: number } | { readonly from: FromTone }
 

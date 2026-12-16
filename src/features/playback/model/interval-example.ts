@@ -26,11 +26,6 @@ interface IntervalExample {
 
 const lowerMark = (root: SpelledNote): KeyMark => ({ tone: 'root', label: printedNote(root) })
 
-export function intervalRoot(root: SpelledNote): ShownKeys {
-  const low = midiOf(root, LOWER_OCTAVE)
-  return { keys: [low], marks: new Map([[low, lowerMark(root)]]) }
-}
-
 export const writesInterval = (root: SpelledNote, name: IntervalName): boolean =>
   spellsAbove(root, INTERVALS[name])
 

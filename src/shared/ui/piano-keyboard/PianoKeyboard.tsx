@@ -26,7 +26,7 @@ const NARROWEST_FIT_PX = 26
 const MAX_WHITE_PX = 52
 const LARGE_WHITE_PX = 56
 const KEY_LENGTH = 4.4
-export const MIN_KEYS_PX = 56
+const MIN_KEYS_PX = 56
 const MOST_KEYS = 'var(--keys-most)'
 const keysLength = (length: string, most: string) =>
   `clamp(min(${MIN_KEYS_PX}px, ${most}), ${length}, ${most})`

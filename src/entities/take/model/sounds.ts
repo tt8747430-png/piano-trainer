@@ -46,7 +46,7 @@ function soundsUntil(note: TakeNote, pedals: readonly PedalPress[]): number {
 const struckSoft = (note: TakeNote, pedals: readonly PedalPress[]): boolean =>
   pedals.some((press) => press.pedal === 'soft' && press.down <= note.at && note.at < press.up)
 
-export function takeSounds(take: Take): NoteSound[] {
+function takeSounds(take: Take): NoteSound[] {
   const notes = take.notes.toSorted((a, b) => a.at - b.at)
   const next = nextStrikes(notes)
   return notes.map((note) => {

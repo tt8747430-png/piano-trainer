@@ -6,9 +6,7 @@ import type { SpelledNote } from './note'
 import { spellScale, type ScaleKind } from './scale'
 import { availableTensions } from './colour-notes'
 import { toneAbove, type Tone } from './tone'
-
-export const CHORD_NOTES = [3, 4, 5, 6, 7] as const
-export type ChordNotes = (typeof CHORD_NOTES)[number]
+export type ChordNotes = 3 | 4 | 5 | 6 | 7
 
 export const CHORD_SIZES = ['triads', 'sevenths', 'ninths'] as const
 export type ChordSize = (typeof CHORD_SIZES)[number]

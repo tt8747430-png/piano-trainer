@@ -29,13 +29,6 @@ export function beatGrid(measures: readonly Bar[]): BeatMark[] {
   })
 }
 
-export function barRange(grid: readonly BeatMark[], measure: number): TickRange | null {
-  const beats = grid.filter((beat) => beat.measure === measure)
-  const first = beats[0]
-  const last = beats.at(-1)
-  return first && last ? { from: first.tick, to: last.end } : null
-}
-
 export function snapRange(range: TickRange, grid: readonly BeatMark[]): TickRange {
   const at = (tick: Tick) => grid.find((beat) => beat.tick <= tick && tick < beat.end)
   const from = at(range.from)?.tick ?? range.from

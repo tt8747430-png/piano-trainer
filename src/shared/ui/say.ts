@@ -1,7 +1,7 @@
 import { i18n } from '@/shared/i18n'
 import { toast } from './primitives/toast'
 
-export const TOAST_MS = 6000
+const TOAST_MS = 6000
 
 export function say(line: string, action?: { label: string; onClick: () => void }): void {
   const after = waiting

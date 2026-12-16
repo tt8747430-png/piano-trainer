@@ -3,7 +3,7 @@ export type UpdateStatus =
 
 export type UpdateFound = 'ready' | 'downloading' | 'none'
 
-export interface UpdateWorker {
+interface UpdateWorker {
   look(): Promise<UpdateFound>
   install(): void
 }

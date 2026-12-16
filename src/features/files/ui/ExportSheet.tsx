@@ -40,7 +40,7 @@ type Row = {
   onSelect: () => void
 }
 
-export function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () => void }) {
+function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () => void }) {
   const { t } = useTranslation('songs')
   const graphicsRow = (format: GraphicsFormat): Row => ({
     key: format,

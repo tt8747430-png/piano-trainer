@@ -18,7 +18,7 @@ interface BadgeDef {
 
 export type BadgeId = BadgeDef['id']
 
-export const BADGES: readonly BadgeDef[] = [
+const BADGES: readonly BadgeDef[] = [
   { id: 'streak', figure: 'bestStreak', tiers: [3, 7, 30, 100] },
   { id: 'repertoire', figure: 'songsLearned', tiers: [1, 5, 15, 40] },
   { id: 'lessons', figure: 'lessonsDone', tiers: [1, 10, 30, 75] },

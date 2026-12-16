@@ -18,7 +18,7 @@ export const INTERVAL_ROWS: Readonly<Record<IntervalGroup, readonly RowInterval[
   compound: INTERVAL_GROUPS.compound,
 }
 
-export const EVERY_INTERVAL_GAP = 2
+const EVERY_INTERVAL_GAP = 2
 
 export const ROW_INTERVALS: readonly RowInterval[] = INTERVAL_GROUP_IDS.flatMap(
   (group) => INTERVAL_ROWS[group],

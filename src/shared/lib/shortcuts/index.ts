@@ -17,5 +17,4 @@ export {
   useRunnableShortcuts,
   useShortcuts,
   useShortcutsPlatform,
-  type RunnableShortcut,
 } from './use-shortcuts'

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 
-export function sameFields(a: object, b: object): boolean {
+function sameFields(a: object, b: object): boolean {
   const keys = Object.keys(a)
   return (
     keys.length === Object.keys(b).length &&

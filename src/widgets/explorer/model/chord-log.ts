@@ -10,7 +10,7 @@ export interface ChordLog {
 
 export const EMPTY_LOG: ChordLog = { chords: [], held: [], letGo: true }
 
-export const LOGGED_CHORDS = REMEMBERED_CHORDS
+const LOGGED_CHORDS = REMEMBERED_CHORDS
 
 export function logKeys(log: ChordLog, keys: readonly Midi[]): ChordLog {
   const held = lowestFirst(keys)

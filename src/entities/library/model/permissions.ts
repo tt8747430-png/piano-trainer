@@ -1,26 +1,25 @@
-export type LibraryRole = 'learner' | 'editor' | 'admin'
+type LibraryRole = 'learner' | 'editor' | 'admin'
 
-export const LIBRARY_ACTS = [
-  'open',
-  'sort',
-  'favourite',
-  'editScore',
-  'archiveSong',
-  'addSong',
-  'importSong',
-  'moveIn',
-  'moveOut',
-  'renameFolder',
-  'recolourFolder',
-  'archiveFolder',
-  'deleteFolder',
-  'deleteSong',
-  'addFolder',
-] as const
-
-export const CURRICULUM_ACTS = ['reorder', 'rename', 'remove', 'add'] as const
-
-export type LibraryAct = (typeof LIBRARY_ACTS)[number] | (typeof CURRICULUM_ACTS)[number]
+export type LibraryAct =
+  | 'open'
+  | 'sort'
+  | 'favourite'
+  | 'editScore'
+  | 'archiveSong'
+  | 'addSong'
+  | 'importSong'
+  | 'moveIn'
+  | 'moveOut'
+  | 'renameFolder'
+  | 'recolourFolder'
+  | 'archiveFolder'
+  | 'deleteFolder'
+  | 'deleteSong'
+  | 'addFolder'
+  | 'reorder'
+  | 'rename'
+  | 'remove'
+  | 'add'
 
 export type LibraryTarget =
   | {

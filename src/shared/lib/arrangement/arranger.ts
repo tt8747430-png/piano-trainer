@@ -95,7 +95,7 @@ export interface ImitatedPlay {
   readonly bars: readonly ImitatedBar[]
 }
 
-export const INTRO_BARS: Readonly<Record<ArrangerNumber, number>> = { 1: 2, 2: 4, 3: 8 }
+const INTRO_BARS: Readonly<Record<ArrangerNumber, number>> = { 1: 2, 2: 4, 3: 8 }
 
 export function imitatedPlay(
   sheet: ChordSheet,

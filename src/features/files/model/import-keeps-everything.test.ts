@@ -1,122 +1,266 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs'
-import { join } from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { readDraft, type Draft } from '@/features/edit-score'
-import {
-  isMscx,
-  isZip,
-  mscxToMusicXml,
-  readMusicXml,
-  unzipScore,
-  type ReadNote,
-} from '@/shared/lib/musicxml'
-import { musicXmlOf } from './music-xml-of'
-import { readSongFile, readXmlSong } from './read-song-file'
-import { songOfMusicXml } from './song-of-music-xml'
+import { importedNotes, importLosses } from '../testing/import-check'
 
-const CHOIR = 'piano-data/scores/hymns/choir/musescore'
-const SCORE = /\.(mscz|mscx|mxl|musicxml)$/i
+type Length = 'whole' | 'half' | 'quarter' | 'eighth'
 
-function scoresIn(folder: string): string[] {
-  return readdirSync(folder).flatMap((name) => {
-    const path = join(folder, name)
-    if (statSync(path).isDirectory()) return scoresIn(path)
-    return SCORE.test(name) ? [path] : []
-  })
+interface Note {
+  readonly pitch?: string
+  readonly length: Length
+  readonly dot?: boolean
+  readonly chord?: boolean
+  readonly tie?: 'start' | 'stop'
+  readonly words?: readonly string[]
 }
 
-async function scoreText(bytes: Uint8Array): Promise<string> {
-  const text = isZip(bytes) ? await unzipScore(bytes) : new TextDecoder().decode(bytes)
-  return isMscx(text) ? mscxToMusicXml(text) : text
-}
-
-interface Sung {
-  readonly place: string
+interface Voice {
+  readonly staff: 1 | 2
   readonly voice: number
-  readonly startTick: number
-  readonly lyrics?: readonly ({ readonly text: string } | null)[]
+  readonly notes: readonly Note[]
 }
 
-const sungWords = (notes: readonly Sung[]): string[] => {
-  const seen = new Map<string, string>()
-  for (const n of notes) {
-    const texts = (n.lyrics ?? [])
-      .map((syllable) => (syllable?.text ?? '').replace(/[ \u00a0]/g, ' '))
-      .join('/')
-    if (texts.replaceAll('/', '') === '') continue
-    seen.set(`${n.place} ${n.voice} ${n.startTick}`, `${n.startTick} ${texts}`)
-  }
-  return [...seen.values()].sort()
+interface Bar {
+  readonly time?: readonly [number, number]
+  readonly dynamic?: string
+  readonly voices: readonly Voice[]
 }
 
-const voiceRank = (all: readonly ReadNote[], n: ReadNote): number => {
-  const numbers = [
-    ...new Set(all.filter((each) => each.staff === n.staff).map((each) => each.voice)),
-  ].sort()
-  return numbers.indexOf(n.voice) + 1
+const DIVISIONS = 12
+const QUARTER = 10_080
+const TICKS: Record<Length, number> = { whole: 48, half: 24, quarter: 12, eighth: 6 }
+const ticksOf = (n: Note) => (TICKS[n.length] * (n.dot ? 3 : 2)) / 2
+
+const pitchXml = (pitch: string) => {
+  const [, step, accidental, octave] = /^([A-G])(#|b)?(-?\d)$/.exec(pitch) ?? []
+  const alter =
+    accidental === '#' ? '<alter>1</alter>' : accidental === 'b' ? '<alter>-1</alter>' : ''
+  return `<pitch><step>${step}</step>${alter}<octave>${octave}</octave></pitch>`
 }
 
-const draftLines = (draft: Draft): Sung[] => [
-  ...draft.staves.flatMap((staff, place) =>
-    staff.notes.map((n) => ({ ...n, place: `s${place}`, voice: n.voice ?? 1 })),
-  ),
-  ...draft.hands.rh.map((n) => ({ ...n, place: 'rh', voice: n.voice ?? 1 })),
-  ...draft.hands.lh.map((n) => ({ ...n, place: 'lh', voice: n.voice ?? 1 })),
-]
+const noteXml = (n: Note, voice: Voice) =>
+  [
+    '<note>',
+    n.chord ? '<chord/>' : '',
+    n.pitch ? pitchXml(n.pitch) : '<rest/>',
+    `<duration>${ticksOf(n)}</duration>`,
+    n.tie ? `<tie type="${n.tie}"/>` : '',
+    `<voice>${voice.voice}</voice><type>${n.length}</type>`,
+    n.dot ? '<dot/>' : '',
+    `<staff>${voice.staff}</staff>`,
+    n.tie ? `<notations><tied type="${n.tie}"/></notations>` : '',
+    ...(n.words ?? []).map(
+      (text, verse) =>
+        `<lyric number="${verse + 1}"><syllabic>single</syllabic><text>${text}</text></lyric>`,
+    ),
+    '</note>',
+  ].join('')
 
-const playedNotes = (draft: Draft): string[] =>
-  [...draft.hands.rh, ...draft.hands.lh, ...draft.staves.flatMap((staff) => staff.notes)]
-    .map((n) => `${n.startTick} ${n.durationTicks} ${n.midi}`)
-    .sort()
-
-async function imported(path: string) {
-  const bytes = new Uint8Array(readFileSync(path))
-  const file = {
-    name: path,
-    size: bytes.length,
-    arrayBuffer: async () => bytes.slice().buffer,
-  }
-  const read = await readSongFile(file)
-  if (read.ok === 'printed') return readXmlSong(read.source, path, new Set())
-  return read
+const barXml = (bar: Bar, number: number, staves: number) => {
+  const attributes = [
+    number === 1 ? `<divisions>${DIVISIONS}</divisions><key><fifths>0</fifths></key>` : '',
+    bar.time
+      ? `<time><beats>${bar.time[0]}</beats><beat-type>${bar.time[1]}</beat-type></time>`
+      : '',
+    number === 1 ? `<staves>${staves}</staves>` : '',
+    number === 1
+      ? '<clef number="1"><sign>G</sign><line>2</line></clef>' +
+        (staves === 2 ? '<clef number="2"><sign>F</sign><line>4</line></clef>' : '')
+      : '',
+  ].join('')
+  const dynamic = bar.dynamic
+    ? `<direction placement="below"><direction-type><dynamics><other-dynamics>${bar.dynamic}</other-dynamics></dynamics></direction-type><staff>1</staff></direction>`
+    : ''
+  const voices = bar.voices.map((voice, i) => {
+    const length = voice.notes.filter((n) => !n.chord).reduce((sum, n) => sum + ticksOf(n), 0)
+    const back = i < bar.voices.length - 1 ? `<backup><duration>${length}</duration></backup>` : ''
+    return voice.notes.map((n) => noteXml(n, voice)).join('') + back
+  })
+  return `<measure number="${number}">${attributes ? `<attributes>${attributes}</attributes>` : ''}${dynamic}${voices.join('')}</measure>`
 }
+
+const musicXml = (bars: readonly Bar[]) => {
+  const staves = Math.max(...bars.flatMap((bar) => bar.voices.map((voice) => voice.staff)))
+  return new TextEncoder().encode(
+    '<?xml version="1.0" encoding="UTF-8"?>' +
+      '<score-partwise version="4.0"><part-list><score-part id="P1"><part-name>Piano</part-name></score-part></part-list>' +
+      `<part id="P1">${bars.map((bar, i) => barXml(bar, i + 1, staves)).join('')}</part></score-partwise>`,
+  )
+}
+
+const q = (pitch: string, words?: readonly string[]): Note => ({ pitch, length: 'quarter', words })
+const h = (pitch: string, words?: readonly string[]): Note => ({ pitch, length: 'half', words })
+
+const played = async (bytes: Uint8Array) =>
+  (await importedNotes(bytes, 'built.musicxml'))
+    .map((n) => [n.midi, n.startTick, n.durationTicks])
+    .sort((a, b) => (a[1] ?? 0) - (b[1] ?? 0) || (a[0] ?? 0) - (b[0] ?? 0))
 
 describe('an import keeps everything', () => {
-  const scores = scoresIn(CHOIR)
-
-  it('finds the choir scores', () => {
-    expect(scores.length).toBeGreaterThan(100)
-  })
-
-  it.each(scores)('%s keeps every note, voice and word', async (path) => {
-    const read = await imported(path)
-    if (read.ok !== true)
-      throw new Error(`${path} did not import: ${JSON.stringify(read).slice(0, 200)}`)
-    expect(read.leftOut).toEqual({})
-    const score = readMusicXml(await scoreText(new Uint8Array(readFileSync(path))))
-    const draft = readDraft(read.song.music)
-    const notes = [
-      ...draft.hands.rh,
-      ...draft.hands.lh,
-      ...draft.staves.flatMap((staff) => staff.notes),
+  it('keeps four sung voices on two staves, each with its words', async () => {
+    const bars: Bar[] = [
+      {
+        time: [4, 4],
+        voices: [
+          { staff: 1, voice: 1, notes: [q('E5', ['Glo']), q('D5', ['ry']), h('C5', ['be'])] },
+          { staff: 1, voice: 2, notes: [q('C5', ['Glo']), q('B4', ['ry']), h('A4', ['be'])] },
+          { staff: 2, voice: 5, notes: [q('G3', ['Glo']), q('G3', ['ry']), h('E3', ['be'])] },
+          { staff: 2, voice: 6, notes: [q('C3', ['Glo']), q('G2', ['ry']), h('A2', ['be'])] },
+        ],
+      },
     ]
-    expect(notes.length).toBe(score.notes.length)
-    expect(sungWords(draftLines(draft))).toEqual(
-      sungWords(
-        score.notes.map((n) => ({ ...n, place: `${n.staff}`, voice: voiceRank(score.notes, n) })),
-      ),
-    )
+    expect(await importLosses(musicXml(bars), 'satb.musicxml')).toEqual([])
+    const notes = await importedNotes(musicXml(bars), 'satb.musicxml')
+    expect(notes.filter((n) => n.lyrics?.[0]?.text).length).toBe(12)
+    expect((await played(musicXml(bars))).length).toBe(12)
   })
 
-  it.each(scores)('%s comes back whole from its MusicXML export', async (path) => {
-    const read = await imported(path)
-    if (read.ok !== true) throw new Error(`${path} did not import`)
-    const names = { title: read.song.title, headings: [], staffNames: [], piano: 'Piano' }
-    const again = songOfMusicXml(musicXmlOf(read.song.music, names), path)
-    expect(again.leftOut).toEqual({})
-    const first = readDraft(read.song.music)
-    const second = readDraft(again.song.music)
-    expect(playedNotes(second)).toEqual(playedNotes(first))
-    expect(sungWords(draftLines(second))).toEqual(sungWords(draftLines(first)))
+  it('keeps every verse under a tune', async () => {
+    const bars: Bar[] = [
+      {
+        time: [3, 4],
+        voices: [
+          {
+            staff: 1,
+            voice: 1,
+            notes: [
+              q('G4', ['A', 'Through', 'When']),
+              q('A4', ['maz', 'ma', 'we']),
+              q('B4', ['ing', 'ny', "'ve"]),
+            ],
+          },
+        ],
+      },
+    ]
+    expect(await importLosses(musicXml(bars), 'verses.musicxml')).toEqual([])
+    const notes = await importedNotes(musicXml(bars), 'verses.musicxml')
+    expect(notes.map((n) => n.lyrics?.map((syllable) => syllable?.text))).toEqual([
+      ['A', 'Through', 'When'],
+      ['maz', 'ma', 'we'],
+      ['ing', 'ny', "'ve"],
+    ])
+  })
+
+  it('keeps a note tied over the bar line as one sound', async () => {
+    const bars: Bar[] = [
+      {
+        time: [4, 4],
+        voices: [
+          { staff: 1, voice: 1, notes: [h('C5'), { pitch: 'E5', length: 'half', tie: 'start' }] },
+        ],
+      },
+      {
+        voices: [
+          { staff: 1, voice: 1, notes: [{ pitch: 'E5', length: 'half', tie: 'stop' }, h('D5')] },
+        ],
+      },
+    ]
+    expect(await importLosses(musicXml(bars), 'ties.musicxml')).toEqual([])
+    expect(await played(musicXml(bars))).toEqual([
+      [72, 0, 2 * QUARTER],
+      [76, 2 * QUARTER, 4 * QUARTER],
+      [74, 6 * QUARTER, 2 * QUARTER],
+    ])
+  })
+
+  it('keeps a chord in one voice', async () => {
+    const bars: Bar[] = [
+      {
+        time: [4, 4],
+        voices: [
+          {
+            staff: 1,
+            voice: 1,
+            notes: [
+              { pitch: 'C4', length: 'whole' },
+              { pitch: 'E4', length: 'whole', chord: true },
+              { pitch: 'G4', length: 'whole', chord: true },
+            ],
+          },
+        ],
+      },
+    ]
+    expect(await importLosses(musicXml(bars), 'chord.musicxml')).toEqual([])
+    expect(await played(musicXml(bars))).toEqual([
+      [60, 0, 4 * QUARTER],
+      [64, 0, 4 * QUARTER],
+      [67, 0, 4 * QUARTER],
+    ])
+  })
+
+  it('keeps a time that changes between simple and compound, each bar on its own beat', async () => {
+    const BEAT = QUARTER
+    const dottedHalf: Note = { pitch: 'G4', length: 'half', dot: true }
+    const bars: Bar[] = [
+      { time: [4, 4], voices: [{ staff: 1, voice: 1, notes: [q('C5'), q('D5'), h('E5')] }] },
+      {
+        time: [6, 8],
+        voices: [
+          {
+            staff: 1,
+            voice: 1,
+            notes: [
+              { pitch: 'F5', length: 'eighth' },
+              { pitch: 'E5', length: 'eighth' },
+              { pitch: 'D5', length: 'eighth' },
+              { pitch: 'C5', length: 'quarter', dot: true },
+            ],
+          },
+        ],
+      },
+      { voices: [{ staff: 1, voice: 1, notes: [dottedHalf] }] },
+      { time: [4, 4], voices: [{ staff: 1, voice: 1, notes: [{ pitch: 'C5', length: 'whole' }] }] },
+    ]
+    expect(await importLosses(musicXml(bars), 'simple-to-compound.musicxml')).toEqual([])
+    expect(await played(musicXml(bars))).toEqual([
+      [72, 0, BEAT],
+      [74, BEAT, BEAT],
+      [76, 2 * BEAT, 2 * BEAT],
+      [77, 4 * BEAT, BEAT / 3],
+      [76, 4 * BEAT + BEAT / 3, BEAT / 3],
+      [74, 4 * BEAT + (2 * BEAT) / 3, BEAT / 3],
+      [72, 5 * BEAT, BEAT],
+      [67, 6 * BEAT, 2 * BEAT],
+      [72, 8 * BEAT, 4 * BEAT],
+    ])
+  })
+
+  it('keeps a short bar that carries no new time', async () => {
+    const bars: Bar[] = [
+      { time: [4, 4], voices: [{ staff: 1, voice: 1, notes: [q('C5'), q('D5'), h('E5')] }] },
+      { voices: [{ staff: 1, voice: 1, notes: [h('F5')] }] },
+      { voices: [{ staff: 1, voice: 1, notes: [{ pitch: 'C5', length: 'whole' }] }] },
+    ]
+    expect(await importLosses(musicXml(bars), 'irregular.musicxml')).toEqual([])
+    expect(await played(musicXml(bars))).toEqual([
+      [72, 0, QUARTER],
+      [74, QUARTER, QUARTER],
+      [76, 2 * QUARTER, 2 * QUARTER],
+      [77, 4 * QUARTER, 2 * QUARTER],
+      [72, 6 * QUARTER, 4 * QUARTER],
+    ])
+  })
+
+  it('keeps a note above the piano’s highest key', async () => {
+    const bars: Bar[] = [
+      { time: [4, 4], voices: [{ staff: 1, voice: 1, notes: [h('C8'), h('D8')] }] },
+    ]
+    expect(await importLosses(musicXml(bars), 'above-the-keys.musicxml')).toEqual([])
+    expect(await played(musicXml(bars))).toEqual([
+      [108, 0, 2 * QUARTER],
+      [98, 2 * QUARTER, 2 * QUARTER],
+    ])
+  })
+
+  it('keeps a dynamic the app has no sign for', async () => {
+    const bars: Bar[] = [
+      {
+        time: [4, 4],
+        dynamic: 'sffzp',
+        voices: [{ staff: 1, voice: 1, notes: [{ pitch: 'C5', length: 'whole' }] }],
+      },
+    ]
+    expect(await importLosses(musicXml(bars), 'unknown-dynamic.musicxml')).toEqual([])
+    expect(JSON.stringify(await importedNotes(musicXml(bars), 'dynamic.musicxml'))).toContain(
+      'sffzp',
+    )
   })
 })

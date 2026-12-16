@@ -27,7 +27,7 @@ const DECODED_BUDGET = 80 * 1024 * 1024
 
 export const SAMPLES_BASE = '/samples/'
 
-export const decodedBytes = (buffer: AudioBuffer) => buffer.length * buffer.numberOfChannels * 4
+const decodedBytes = (buffer: AudioBuffer) => buffer.length * buffer.numberOfChannels * 4
 
 export interface SampleLoader {
   manifest(instrument: string): Promise<SampleManifest | null>

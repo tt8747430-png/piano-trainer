@@ -130,7 +130,7 @@ export const createBackend = (after: Promise<void>): Backend =>
 
 export const createAuth = (backend: Backend): AuthGateway => createSupabaseAuth(backend)
 
-export const SYNCED_SAVES: readonly SyncedSave[] = [
+const SYNCED_SAVES: readonly SyncedSave[] = [
   { table: 'settings', key: SETTINGS_STORAGE_KEY },
   { table: 'progress', key: PROGRESS_STORAGE_KEY },
   { table: 'pieces', key: PIECES_STORAGE_KEY },

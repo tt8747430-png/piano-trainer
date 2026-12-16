@@ -5,7 +5,7 @@ const KEYBOARD_MIN = 120
 
 export const REVEAL_GAP = 24
 
-export const KEYBOARD_STORAGE_KEY = 'pt-keyboard'
+const KEYBOARD_STORAGE_KEY = 'pt-keyboard'
 
 interface Remembered {
   readonly height: number

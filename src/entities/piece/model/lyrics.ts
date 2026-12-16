@@ -74,7 +74,7 @@ interface Placed {
   readonly voice?: OtherVoice
 }
 
-export function singingNotes<N extends Placed>(notes: readonly N[]): N[] {
+function singingNotes<N extends Placed>(notes: readonly N[]): N[] {
   const sings = new Map<number, N>()
   for (const n of notes) {
     const held = sings.get(n.startTick)

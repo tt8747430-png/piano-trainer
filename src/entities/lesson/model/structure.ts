@@ -1,24 +1,21 @@
 import { C_MAJOR } from '@/shared/lib/music'
-import type { Lesson, LessonBlock } from './types'
-
-export const INSERTABLE_BLOCKS = [
-  'text',
-  'steps',
-  'note',
-  'rule',
-  'chords',
-  'notes',
-  'progression',
-  'grid',
-  'scale',
-  'interval',
-  'voicings',
-  'variants',
-  'question',
-  'link',
-  'image',
-] as const
-export type InsertableBlock = (typeof INSERTABLE_BLOCKS)[number]
+import type { LessonBlock } from './types'
+export type InsertableBlock =
+  | 'text'
+  | 'steps'
+  | 'note'
+  | 'rule'
+  | 'chords'
+  | 'notes'
+  | 'progression'
+  | 'grid'
+  | 'scale'
+  | 'interval'
+  | 'voicings'
+  | 'variants'
+  | 'question'
+  | 'link'
+  | 'image'
 
 const blank = { en: '', ru: '' }
 
@@ -69,9 +66,4 @@ export function blankBlock(kind: InsertableBlock): LessonBlock {
     case 'image':
       return { kind: 'image', src: '', alt: blank }
   }
-}
-
-export function withAfter(lesson: Lesson, after: readonly string[]): Lesson {
-  const { after: _after, ...rest } = lesson
-  return after.length > 0 ? { ...rest, after } : rest
 }

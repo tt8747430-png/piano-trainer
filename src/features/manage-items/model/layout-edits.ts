@@ -72,7 +72,7 @@ function folderPlace(folders: readonly ShelvedFolder[], id: FolderId): FolderMov
   return { id, parent: folder.parent, index: childFolders(folders, folder.parent).indexOf(folder) }
 }
 
-export function without(layout: LibraryLayout, ids: ReadonlySet<PieceId>): LibraryLayout {
+function without(layout: LibraryLayout, ids: ReadonlySet<PieceId>): LibraryLayout {
   const keep = (songs: readonly PieceId[]) => songs.filter((id) => !ids.has(id))
   return {
     trash: layout.trash.filter((entry) => !ids.has(entry.id)),

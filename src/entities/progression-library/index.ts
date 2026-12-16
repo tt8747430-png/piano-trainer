@@ -7,7 +7,6 @@ export {
   type ProgressionStyle,
 } from './model/types'
 export {
-  commonProgressions,
   libraryByStyle,
   libraryLine,
   libraryNumerals,
@@ -18,13 +17,4 @@ export {
   progressionMode,
   shipsWithApp,
 } from './model/selectors'
-export {
-  heardLine,
-  progressionPlaces,
-  progressionsOf,
-  songsWith,
-  type Bars,
-  type SongPlace,
-  type SongWith,
-  type UsedProgression,
-} from './model/in-songs'
+export { heardLine, progressionsOf, songsWith, type SongPlace } from './model/in-songs'

@@ -34,7 +34,7 @@ export function markPlaced(state: EditorState): EditorAction | null {
   return { type: 'place', tick: at, layer: state.layer }
 }
 
-export function lineSpanOf(state: EditorState): { readonly from: Tick; readonly to: Tick } {
+function lineSpanOf(state: EditorState): { readonly from: Tick; readonly to: Tick } {
   if (state.selection) return selectionSpan(state.selection)
   const bar = barAt(state.draft, state.caret)
   return { from: state.caret, to: bar.start + bar.bar.ticks }

@@ -19,7 +19,7 @@ import { usePublicLibrary } from '@/shared/lib/public-library'
 export type PublishSaid =
   'published' | 'updated' | 'unpublished' | 'offline' | 'limit' | 'failed' | null
 
-export type PublishState = 'unknown' | 'unpublished' | 'published' | 'changed'
+type PublishState = 'unknown' | 'unpublished' | 'published' | 'changed'
 
 const saidOf = (failed: NetFailed): PublishSaid =>
   failed.reason === 'offline' ? 'offline' : failed.detail?.includes('limit') ? 'limit' : 'failed'

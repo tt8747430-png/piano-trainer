@@ -1,7 +1,7 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import { swallowClick, zoomOf } from '@/shared/lib'
 
-export const HOLD_MS = 450
+const HOLD_MS = 450
 const STILL_PX = 8
 
 export interface SheetPoint {

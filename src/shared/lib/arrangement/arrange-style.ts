@@ -37,7 +37,7 @@ export type StepVelocities = readonly number[]
 export type DrumGrid = Partial<Readonly<Record<DrumVoice, StepVelocities>>>
 
 type BassDegree = 'root' | 'fifth' | 'octave' | 'third' | 'approach'
-export interface BassStep {
+interface BassStep {
   readonly step: number
   readonly degree: BassDegree
   readonly velocity: number
@@ -56,13 +56,13 @@ export interface StyleParts {
   readonly crash?: boolean
 }
 
-export interface BassNote {
+interface BassNote {
   readonly midi: Midi
   readonly startTick: Tick
   readonly durationTicks: Tick
   readonly velocity: number
 }
-export interface DrumHit {
+interface DrumHit {
   readonly voice: DrumVoice
   readonly tick: Tick
   readonly velocity: number
@@ -102,7 +102,7 @@ export function bassLine(written: string): BassLine {
   return { steps: chars.length, notes }
 }
 
-export function barSteps(meter: Meter): number {
+function barSteps(meter: Meter): number {
   const { count, unit } = meterParts(meter)
   return unit === 2 ? count * 8 : unit === 4 ? count * 4 : count * 2
 }

@@ -1,8 +1,4 @@
-import { beatsPerBar } from '@/shared/lib/music'
 import { LONGEST_TAKE_MS, type Take } from './types'
-
-export const barMs = (take: Pick<Take, 'meter' | 'tempo'>): number =>
-  (beatsPerBar(take.meter) * 60_000) / take.tempo
 
 export const takeBarCount = (take: Pick<Take, 'bars'>): number => Math.max(1, take.bars.length - 1)
 

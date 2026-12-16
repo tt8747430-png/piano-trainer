@@ -38,9 +38,6 @@ export function writtenShare(
   return ratio / (ratio + 1)
 }
 
-export const swingTick = (tick: Tick, feel: SwingFeel): number =>
-  isSwung(feel) ? swungBy(tick, SWING_SHARE[feel]) : tick
-
 export function swungBy(tick: Tick, share: number): number {
   const beat = Math.floor(tick / TICKS_PER_BEAT) * TICKS_PER_BEAT
   const into = tick - beat

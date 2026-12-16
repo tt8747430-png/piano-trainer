@@ -40,7 +40,7 @@ const AT_LEAST: KeyRange = { from: midi(48), to: midi(71) }
 
 export const keysRange = (keys: readonly Midi[]): KeyRange => keyboardRange(keys, AT_LEAST)
 
-export const playerRange = (performance: Performance): KeyRange =>
+const playerRange = (performance: Performance): KeyRange =>
   keysRange(performance.notes.map((n) => n.midi))
 
 const SPANS: Readonly<Record<Exclude<SongRange, 'song'>, KeyRange>> = {

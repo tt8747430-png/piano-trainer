@@ -4,9 +4,9 @@ import type { Take, TakeNote } from './types'
 
 type Played = Pick<Performance, 'notes' | 'bars'>
 
-export type Verdict = 'right' | 'wrong' | 'missed' | 'early' | 'late'
+type Verdict = 'right' | 'wrong' | 'missed' | 'early' | 'late'
 
-export interface NoteVerdict {
+interface NoteVerdict {
   readonly tick: Tick
   readonly midi: Midi
   readonly verdict: Verdict
@@ -26,7 +26,7 @@ const CLOSE = 0.25
 const PENALTY = { close: 0.33, off: 0.66, wrong: 1 } as const
 const WHOLE_FROM = 96
 
-export const onBeatMs = (tempo: number) =>
+const onBeatMs = (tempo: number) =>
   Math.min(ON_BEAT_MS.most, Math.max(ON_BEAT_MS.least, (ON_BEAT * 60_000) / tempo))
 
 interface Due {
@@ -137,7 +137,7 @@ export function feedbackOf(
   return { notes, counts, percent: shareOf(notes) }
 }
 
-export function shareOf(notes: readonly Pick<NoteVerdict, 'penalty'>[]): number {
+function shareOf(notes: readonly Pick<NoteVerdict, 'penalty'>[]): number {
   if (notes.length === 0) return 0
   const lost = notes.reduce((sum, note) => sum + note.penalty, 0) / notes.length
   const percent = Math.round(100 * (1 - lost))

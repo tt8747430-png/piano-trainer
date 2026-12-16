@@ -1,4 +1,4 @@
-import { createFakePublicLibrary, type PublicLibrary } from '@/shared/api/public-library'
+import { createMemoryPublicLibrary, type PublicLibrary } from '@/shared/api/public-library'
 
 const chart = (title: string, key: string, line: string) => ({
   title,
@@ -10,7 +10,7 @@ const chart = (title: string, key: string, line: string) => ({
 })
 
 export const createSamplePublicLibrary = (): PublicLibrary =>
-  createFakePublicLibrary({
+  createMemoryPublicLibrary({
     items: [
       [
         'amazing-grace',

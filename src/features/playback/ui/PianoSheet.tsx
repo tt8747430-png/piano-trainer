@@ -36,7 +36,7 @@ import {
 
 const BLOCK = 'flex flex-col gap-2 rounded-control bg-card px-4 pt-3 pb-4 ring-1 ring-hairline'
 
-export type PianoShown = 'hands' | 'keys'
+type PianoShown = 'hands' | 'keys'
 
 export function PianoSheet<R extends string>({
   keys,

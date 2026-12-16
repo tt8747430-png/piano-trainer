@@ -34,7 +34,7 @@ export interface Style {
   readonly shelf?: PatternGroup | 'own'
 }
 
-export const DEFAULT_STYLE_ID = 'pop-1'
+const DEFAULT_STYLE_ID = 'pop-1'
 
 const grid = (written: WrittenGrid | undefined): DrumGrid | null => {
   if (!written) return null
@@ -80,7 +80,7 @@ const readStyle = (written: WrittenStyle): Style => {
   }
 }
 
-export const BUILT_IN_STYLES: readonly Style[] = WRITTEN_STYLES.map(readStyle)
+const BUILT_IN_STYLES: readonly Style[] = WRITTEN_STYLES.map(readStyle)
 
 const patternStyle = (pattern: BookPattern): Style => ({
   id: `pattern:${pattern.ref}`,

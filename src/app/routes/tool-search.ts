@@ -4,7 +4,7 @@ import { keyListParam, readKeyList } from '@/shared/lib'
 import { keyParam } from '@/shared/lib/music'
 import { C_MAJOR_PARAM, readKey, routeSearch, type Raw } from './read-search'
 
-export const CHORD_FINDER_DEFAULTS: ChordFinderView = { keys: '', key: C_MAJOR_PARAM }
+const CHORD_FINDER_DEFAULTS: ChordFinderView = { keys: '', key: C_MAJOR_PARAM }
 export function readChordFinderSearch(raw: Raw): ChordFinderView {
   const key = readKey(raw.key)
   return {

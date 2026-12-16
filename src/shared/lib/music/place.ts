@@ -190,4 +190,4 @@ export function placeMinorKeyChords(
   })
 }
 
-export const MINOR_DOMINANTS: readonly number[] = [4, 6]
+const MINOR_DOMINANTS: readonly number[] = [4, 6]

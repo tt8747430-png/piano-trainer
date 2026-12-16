@@ -12,7 +12,6 @@ export { PlayerSetup, type MusicPage } from './ui/PlayerSetup'
 export {
   SettingsExtrasContext,
   SettingsPanelContext,
-  type SettingsAct,
   type SettingsExtras,
   type SettingsPageRow,
 } from './ui/setup-extras'
@@ -27,6 +26,6 @@ export { PlayerPlayback } from './ui/PlayerSettings'
 export { TrainerSetup } from './ui/TrainerSetup'
 export { useTrainerHow } from './ui/use-trainer-how'
 export { SheetLayoutTools } from './ui/SheetLayoutTools'
-export { SheetViewFields } from './ui/SheetViewFields'
+
 export { ViewPanel, ViewSection } from './ui/ViewSection'
 export { EditingViewContext, OwnLayoutContext, type OwnLayout } from './model/layout-context'

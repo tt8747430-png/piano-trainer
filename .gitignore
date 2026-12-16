@@ -6,8 +6,6 @@ dev-dist
 # Tests
 coverage
 .vitest/
-/test-results/
-/playwright-report/
 
 # Config: the host's environment variables (Vercel's) and, on a machine, .env.local; never in git
 .env*

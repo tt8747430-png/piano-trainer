@@ -44,18 +44,15 @@ export interface Source {
   readonly number?: number
   readonly page?: number
 }
-
-export const CREDIT_ROLES = [
-  'authors',
-  'words-and-music',
-  'words',
-  'music',
-  'russian-text',
-  'harmony',
-  'accompaniment',
-  'published-by',
-] as const
-type CreditRole = (typeof CREDIT_ROLES)[number]
+type CreditRole =
+  | 'authors'
+  | 'words-and-music'
+  | 'words'
+  | 'music'
+  | 'russian-text'
+  | 'harmony'
+  | 'accompaniment'
+  | 'published-by'
 export type Credit =
   { readonly role: CreditRole; readonly names: string } | { readonly role: 'unknown' }
 
@@ -154,18 +151,15 @@ export interface Listing extends EntryCommon {
 }
 
 export type Entry = Piece | Listing
-
-export const COLLECTION_IDS = [
-  'learning-songs',
-  'bozhe-spasibo',
-  'called-to-play',
-  'called-to-play-2',
-  'hymns',
-  'worship',
-  'gorshkov',
-  'studies',
-] as const
-export type CollectionId = (typeof COLLECTION_IDS)[number]
+export type CollectionId =
+  | 'learning-songs'
+  | 'bozhe-spasibo'
+  | 'called-to-play'
+  | 'called-to-play-2'
+  | 'hymns'
+  | 'worship'
+  | 'gorshkov'
+  | 'studies'
 
 const SONG_COLLECTION_IDS = [
   'learning-songs',

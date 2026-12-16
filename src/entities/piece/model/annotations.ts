@@ -3,16 +3,7 @@ import { DYNAMICS, type Dynamic } from '@/shared/lib/music'
 import { isStaffId, type StaffId } from '@/shared/lib/notation'
 
 const isDynamic: (value: unknown) => value is Dynamic = isOneOf(DYNAMICS)
-
-export const ANNOTATION_KINDS = [
-  'text',
-  'fingering',
-  'dynamic',
-  'breath',
-  'pause',
-  'circle',
-] as const
-export type AnnotationKind = (typeof ANNOTATION_KINDS)[number]
+export type AnnotationKind = 'text' | 'fingering' | 'dynamic' | 'breath' | 'pause' | 'circle'
 
 export const ANNOTATION_TEXT_MAX = 40
 

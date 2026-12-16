@@ -23,7 +23,7 @@ function scrollerOf(target: EventTarget | null, host: HTMLElement): HTMLElement 
   return null
 }
 
-export function edgeSpeed(distance: number, kind: 'mouse' | 'touch'): number {
+function edgeSpeed(distance: number, kind: 'mouse' | 'touch'): number {
   const edge = EDGE[kind]
   if (distance >= edge) return 0
   const into = (edge - Math.max(0, distance)) / edge

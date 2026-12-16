@@ -18,9 +18,7 @@ import { transposedKey } from '@/shared/lib/music'
 import type { SetupChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
-
-export const PLAYER_PANELS = ['versions', 'view', 'audio', 'none'] as const
-export type PlayerPanel = (typeof PLAYER_PANELS)[number]
+export type PlayerPanel = 'versions' | 'view' | 'audio' | 'none'
 
 type PieceParams = SetupParams & { readonly version?: SongVersion; readonly harmony?: string }
 

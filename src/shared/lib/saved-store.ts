@@ -25,7 +25,7 @@ function stepsBetween(from: number, to: number, steps: SaveSteps) {
   return between
 }
 
-export function carryForward(saved: unknown, from: number, to: number, steps: SaveSteps) {
+function carryForward(saved: unknown, from: number, to: number, steps: SaveSteps) {
   const between = stepsBetween(from, to, steps)
   return between ? between.reduce((state, step) => step(state), saved) : DISCARDED
 }
@@ -34,7 +34,7 @@ const waiting = new Map<Storage, Map<string, unknown>>()
 const SAVE_AFTER_MS = 150
 let flushQueued = false
 
-export function saveNow() {
+function saveNow() {
   flushQueued = false
   for (const [storage, names] of waiting)
     for (const [name, value] of names) saveUnlessNewer(storage, name, value)

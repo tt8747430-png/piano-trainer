@@ -1,4 +1,4 @@
--- Deleting an account (ADR 0116, memory-palaces' ADR 0004): requesting it schedules a purge 30 days
+-- Deleting an account: requesting it schedules a purge 30 days
 -- out, cancellable by signing in. The row is the whole record: readable and cancellable by its owner,
 -- written only by the `request-account-deletion` Edge Function, which also signs every device out.
 

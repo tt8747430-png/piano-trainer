@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import type { Midi } from '@/shared/lib/music'
 
-export const SHORTEST_PRESS_MS = 150
+const SHORTEST_PRESS_MS = 150
 
 type Press = object
 

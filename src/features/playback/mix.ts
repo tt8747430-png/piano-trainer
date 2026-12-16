@@ -9,8 +9,6 @@ export type Mix = Readonly<Partial<Record<MixPart | 'master', number>>> & {
   readonly pans?: Readonly<Partial<Record<StaffId, number>>>
 }
 
-export const FULL_MIX: Mix = {}
-
 export const partGain = (mix: Mix, part: MixPart): number => (mix[part] ?? 1) * (mix.master ?? 1)
 
 export const heardIn = (hands: Audible, mix: Mix): Audible => ({

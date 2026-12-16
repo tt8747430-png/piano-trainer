@@ -1,17 +1,7 @@
 import type { FoundChord } from './chord-finder'
 import { noteName } from './note'
 import { pitchClass, type Midi } from './pitch'
-
-export const VOICING_KINDS = [
-  'quartal',
-  'soWhat',
-  'shell',
-  'drop2',
-  'drop3',
-  'close',
-  'open',
-] as const
-export type VoicingKind = (typeof VOICING_KINDS)[number]
+export type VoicingKind = 'quartal' | 'soWhat' | 'shell' | 'drop2' | 'drop3' | 'close' | 'open'
 
 const OCTAVE = 12
 const FOURTH = 5

@@ -50,7 +50,7 @@ interface WriteChoice {
   readonly overdub: boolean
 }
 
-export interface WrittenBars {
+interface WrittenBars {
   readonly first: number
   readonly last: number
 }

@@ -1,4 +1,4 @@
-export const RELOADED_KEY = 'pt-reloaded-for-stale-code'
+const RELOADED_KEY = 'pt-reloaded-for-stale-code'
 const ONCE_WITHIN_MS = 60_000
 
 export interface StaleCodePage {

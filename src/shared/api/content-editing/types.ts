@@ -1,7 +1,7 @@
 import type { ContentKind } from '../content'
 import type { NetResult } from '../network'
 
-export interface ContentDraft {
+interface ContentDraft {
   readonly body: unknown
   readonly meta: Readonly<Record<string, unknown>>
   readonly updatedAt: string

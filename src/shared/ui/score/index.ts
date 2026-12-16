@@ -4,12 +4,9 @@ export {
   type Head,
   type Lyric,
   type Marked,
-  type Rest,
   type ScoreLayout,
   type Sign,
-  type SignKind,
   type StaffLabel,
-  type Tupleted,
   staffGapMiddle,
 } from './layout'
 export { leftAt, xAtTick } from './layout'
@@ -29,13 +26,13 @@ export {
 export { NoteRangesShown } from './note-ranges'
 export { HiddenMarksShown } from './hidden-marks'
 export { MusicFontShown, NotationStyleShown } from './notation-style'
-export { LabelRow, type PrintedPart, type PrintLabel } from './LabelRow'
-export { rowChords, type PrintedChord, type RowChord } from './row-chords'
+export { LabelRow, type PrintLabel } from './LabelRow'
+export { rowChords, type PrintedChord } from './row-chords'
 export { Playhead } from './Playhead'
 export { ScoreView } from './ScoreView'
 export type { PageSetup } from './verovio/toolkit'
 export { pageGraphics } from './verovio/draw'
-export { GAP_SPACES, scoreHeight, SPACE_PX, staffHeight, VERSE, versesOf } from './size'
+export { scoreHeight, SPACE_PX, VERSE } from './size'
 export {
   barsBand,
   beatsBand,
@@ -44,14 +41,10 @@ export {
   MARK,
   pickAt,
   spaceOf,
-  spanOf,
   type BandBox,
-  type Chosen,
-  type MarkBox,
-  type MarkKind,
   type Picked,
   type Span,
 } from './selection'
 export { ScoreMark } from './ScoreMark'
 export { useStaffLabels } from './use-staff-labels'
-export { HOLD_MS, useSheetChoice, type SheetChoice, type SheetPoint } from './use-sheet-choice'
+export { useSheetChoice, type SheetPoint } from './use-sheet-choice'

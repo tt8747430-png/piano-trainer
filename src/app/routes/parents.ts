@@ -72,7 +72,7 @@ const toStudy: Parent = (from) =>
     params: { pieceId: param(from, 'pieceId') },
   })
 
-export const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
+const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/': place,
   '/shell/songs': place,
   '/shell/practice': place,

@@ -1,4 +1,4 @@
-export { isMidi, midi, PITCH_CLASSES, pitchClass, type Midi, type PitchClass } from './pitch'
+export { midi, PITCH_CLASSES, pitchClass, type Midi, type PitchClass } from './pitch'
 export {
   barsCounted,
   barTicks,
@@ -19,19 +19,15 @@ export {
   meterOf,
   meterParts,
   additiveMeter,
-  type MeterParts,
-  METERS,
   meterSymbol,
   beatUnit,
   feltBeatUnit,
   isTempoUnit,
-  TEMPO_UNITS,
   tempoMark,
   tempoRange,
   tempoOfMark,
   tempoUnitsFor,
   unitNote,
-  unitTicks,
   type TempoUnit,
   type TempoEquation,
   equationFactor,
@@ -41,8 +37,6 @@ export {
   timeSignature,
   timeSignatureText,
   type Meter,
-  type MeterSymbol,
-  type MeterUnit,
   type Tick,
   type TimeSignature,
 } from './time'
@@ -68,7 +62,6 @@ export {
   type KeyRange,
 } from './keyboard'
 export {
-  accidentalSign,
   isAccidental,
   LETTERS,
   midiOf,
@@ -153,7 +146,6 @@ export {
   CHORD_FAMILIES,
   CHORD_QUALITIES,
   chordFamily,
-  chordRootSpelling,
   qualitiesIn,
   qualitySpellings,
   type ChordFamily,
@@ -164,14 +156,10 @@ export {
   CHORD_PARTS,
   partsOf,
   ADDED_TONES,
-  addedOf,
-  ALTERATION_SIGN,
-  alterationsOf,
   BUILT_SIZES,
   buildChord,
   fitParts,
   SEVENTHS,
-  seventhsOf,
   sizesOf,
   TRIADS,
   type BuiltChord,
@@ -186,17 +174,14 @@ export {
   ChordSymbolError,
   chordsOfLine,
   parseChordSymbol,
-  readChordLine,
   equivalentChord,
   readChordEntry,
   readChordSymbol,
   NO_CHORD_ENTRY,
   rootsInCapitals,
-  type ChordLine,
   printedChord,
   printedNote,
   printedSymbol,
-  CHORD_LOOKS,
   lookedSymbol,
   type ChordLook,
   symbolParts,
@@ -206,34 +191,13 @@ export {
   MINORS,
   DIMINISHEDS,
   type ChordPrint,
-  type SymbolParts,
 } from './chord-symbol'
 export { nameChords, type FoundChord, type LeftOut } from './chord-finder'
-export {
-  alteredSymbol,
-  lowestFirst,
-  voicingKind,
-  VOICING_KINDS,
-  type VoicingKind,
-} from './voicing-kind'
-export { chordInKey, PASSING_CATEGORIES, passingChords, type PassingChords } from './passing-chords'
+export { alteredSymbol, lowestFirst, voicingKind } from './voicing-kind'
+export { PASSING_CATEGORIES, passingChords, type PassingChords } from './passing-chords'
 export { middleOf, voiceLead, type RowPosition } from './voice-lead'
-export {
-  chordRole,
-  KEY_ROLES,
-  ROLE_COLOURS,
-  type KeyRole,
-  type RoleColour,
-  type RoleOf,
-  HARMONIC_FUNCTIONS,
-  harmonicFunction,
-  ROOT_STEPS,
-  rootMove,
-  type HarmonicFunction,
-  type RootMove,
-  type RootStep,
-} from './harmony'
-export { handPosition, type FromTone, type HandPosition } from './hand-position'
+export { chordRole, type KeyRole, type RoleOf, rootMove } from './harmony'
+export { handPosition, type HandPosition } from './hand-position'
 export { isSimpleChord, simplifyChord } from './simple-chord'
 export {
   hasMinorThird,
@@ -257,7 +221,6 @@ export {
   kindComingDown,
   keyMode,
   keyScale,
-  relatedScale,
   relativeKey,
   characteristicDegree,
   COMPARED_SCALES,
@@ -282,7 +245,6 @@ export {
   placeChord,
   placeScale,
   placeMinorKeyChords,
-  MINOR_DOMINANTS,
   placeScaleChords,
   TWO_HANDS_FROM,
   type PlacedChord,
@@ -303,36 +265,26 @@ export {
   type Hand,
 } from './fingering'
 export { handFingers, placedFingering, type ChordFingers } from './chord-fingering'
+export { VOICINGS, voiceChord, voicingBar, voicingTakesInversion, type Voicing } from './voicing'
 export {
-  VOICINGS,
-  voiceChord,
-  voicingBar,
-  voicingTakesInversion,
-  type Voicing,
-  type VoicingBar,
-} from './voicing'
-export {
-  CHORD_NOTES,
   CHORD_SIZES,
   ROMAN_NUMERALS,
   SIZE_NOTES,
   scaleChordAt,
   scaleChords,
-  type ChordNotes,
   type ChordSize,
 } from './scale-chord'
-export { availableTensions, TENSION_CHORDS, withColour, type TensionChord } from './colour-notes'
+export { type TensionChord } from './colour-notes'
 export { chordSkill, isSkillId, scaleSkill, skillOf, type SkillId } from './skill'
 export { CIRCLE_OF_FIFTHS, circleKey, sameKey, type CircleRing } from './circle'
-export { keysHolding, type KeyHolding } from './keys-holding'
+export { keysHolding } from './keys-holding'
 export { scalesHolding, type ScaleHolding } from './scales-holding'
-export { keysOfChords, readInKey, type ChordReading, type KeyReading } from './key-of-chords'
+export { keysOfChords, readInKey } from './key-of-chords'
 export { keyOfNotes } from './key-of-notes'
-export { findNumerals, numeralReadings, standsFor, type FoundSpan } from './numeral-find'
+export { findNumerals, numeralReadings } from './numeral-find'
 export { KEY_WALKS, walkKeys, type KeyWalk } from './key-walk'
 export { LEAD_INS, withLeadIns, type LeadIn } from './lead-in'
 export {
-  ACCENTS,
   ARTICULATIONS,
   DYNAMICS,
   LEVELS,
@@ -345,7 +297,6 @@ export {
   expressionGlyph,
   EXPRESSION_TEXT,
   EXPRESSIONS,
-  HAIRPINS,
   OCTAVE_LINES,
   BRACKET_LINES,
   ORNAMENTS,
@@ -353,7 +304,6 @@ export {
   PEDAL_CODES,
   TECHNIQUE_ARTICULATIONS,
   TECHNIQUE_CODES,
-  type TechniqueArticulation,
   SWING_MARKS,
   NOTEHEADS,
   INKS,
@@ -366,7 +316,6 @@ export {
   MICROTONE_SMUFL,
   isMicrotone,
   type Microtone,
-  QUARTER_TONES,
   SWING_STRENGTHS,
   SWING_UNITS,
   swingMark,
@@ -378,7 +327,6 @@ export {
   type QuarterTone,
   type Dynamic,
   type Expression,
-  type ExpressionGroup,
   type GraceNote,
   type Hairpin,
   type NoteMarks,
@@ -388,7 +336,6 @@ export {
   ON_THE_NOTE,
   FERMATAS,
   fermataOf,
-  BREATHS,
   breathOf,
   type Breath,
   CAESURAS,
@@ -398,7 +345,6 @@ export {
   COMBINED,
   FORTE_SIDE,
   PIANO_SIDE,
-  PAIRED,
   pairedLevels,
   pairOf,
   isPaired,
@@ -429,7 +375,6 @@ export {
   QUALIFIER_TEXT,
   TEMPO_QUALIFIERS,
   TEMPO_QUALIFIER_TEXT,
-  RELATIVE_TEMPI,
   isRelativeTempo,
   expressionText,
   type TempoQualifier,
@@ -450,19 +395,15 @@ export {
 export { PEDAL_LEVELS, pedalLine, type PedalEvent, type PedalLevel } from './pedal'
 export {
   BAR_REPEATS,
-  rehearsalLetter,
   rehearsalLetters,
-  BARLINES,
   barMarksOf,
   endingLabel,
   endingList,
   endingOfNumbers,
   endingPasses,
-  endingPlays,
   sameEnding,
   printedBarNumber,
   shownBarNumber,
-  ENDINGS,
   JUMPS,
   MULTI_REST,
   BAR_NUMBERS,
@@ -483,39 +424,26 @@ export {
   HOME_CLEF,
   topLineStep,
   type Clef,
-  type ClefForm,
   type ClefShape,
   type BarClefs,
   type ClefsInForce,
 } from './clef'
-export {
-  TEMPO_LADDER,
-  TEMPO_TERMS,
-  TEMPO_WORDS,
-  tempoWord,
-  type TempoTerm,
-  type TempoWord,
-} from './tempo-words'
+export { TEMPO_TERMS, TEMPO_WORDS, tempoWord, type TempoTerm, type TempoWord } from './tempo-words'
 export { neighbourKeys } from './key-relations'
 export { CHURCH_MODES, isMinorMode, readInMode, type ChurchMode } from './modal'
 export { nashvilleNumber } from './nashville'
 export { randomProgression } from './progression-random'
-export { fingerPart, type PartNote } from './part-fingering'
+export { fingerPart } from './part-fingering'
 export { centsOff, detectPitch, nearestNote } from './pitch-detect'
 export {
-  dynamicLineSaid,
   parseTempoChange,
   parseTempoEquation,
   parseTypedDynamicLine,
   parseTypedKey,
   parseTypedTempo,
-  tempoChangeSaid,
   tempoEquationSaid,
   typedTempoSaid,
   parseTypedTime,
   typedTimeSaid,
   type TypedDynamicLine,
-  type TypedHairpin,
-  type TypedTempo,
-  type TypedTime,
 } from './typed'

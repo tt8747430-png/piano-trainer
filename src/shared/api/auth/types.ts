@@ -11,13 +11,11 @@ export interface Account {
   readonly role: AccountRole
 }
 
-export interface SignUp {
+interface SignUp {
   readonly email: string
   readonly name: string
   readonly password: string
 }
-
-export type KnownAccount = SignUp & { readonly role?: AccountRole }
 
 export interface AuthGateway {
   current(): Promise<Account | null>

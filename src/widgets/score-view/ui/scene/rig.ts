@@ -199,7 +199,7 @@ function rotate(
   }
 }
 
-export function chainPose(hand: HandRig, finger: FingerName, angles: Angles): FingerRig {
+function chainPose(hand: HandRig, finger: FingerName, angles: Angles): FingerRig {
   const rig = hand.fingers[finger]
   rig.chain.forEach((joint, j) => {
     const rest = restOf(hand.rest, joint)
@@ -250,11 +250,6 @@ export function placeHand(hand: HandRig): { readonly p: Vector3; readonly q: Qua
   const at = new Vector3(0, PLACE.height, PLACE_Z + PLACE.back)
   return { q, p: at.sub(knuckle) }
 }
-
-export const worldMatrix = (hand: HandRig, place: { p: Vector3; q: Quaternion }) =>
-  new Matrix4()
-    .compose(place.p, place.q, new Vector3(1, 1, 1))
-    .multiply(new Matrix4().makeRotationFromQuaternion(MOUNT[hand.side]))
 
 function padOf(hand: HandRig, finger: FingerName): Vector3[] {
   const rig = hand.fingers[finger]

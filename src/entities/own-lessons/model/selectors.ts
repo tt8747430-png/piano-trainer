@@ -1,12 +1,6 @@
 import { lessonById, type Lesson } from '@/entities/lesson'
 import type { OwnLessonsState } from './store'
-import {
-  isOwnLessonId,
-  type OwnCourse,
-  type OwnCourseId,
-  type OwnLesson,
-  type OwnLessonId,
-} from './types'
+import { isOwnLessonId, type OwnCourse, type OwnLesson } from './types'
 
 export const selectOwnLessons = (state: OwnLessonsState): readonly OwnLesson[] => state.lessons
 
@@ -37,9 +31,3 @@ export function ownCourseLessons(
     return lesson ? [{ lesson, own: isOwnLessonId(id) }] : []
   })
 }
-
-export const coursesWith = (
-  state: OwnLessonsState,
-  lessonId: OwnLessonId | string,
-): readonly OwnCourseId[] =>
-  state.courses.filter((course) => course.lessons.includes(lessonId)).map((course) => course.id)

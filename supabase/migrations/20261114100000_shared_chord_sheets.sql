@@ -1,5 +1,4 @@
--- Chord sheets shared live (R39-10, owner 2026-11-13: "when I share the chords sheet it is online and automatically
--- syncs with the other links that are opened"). Share makes one of the learner's chord sheets an online sheet: a row
+-- Chord sheets shared live: every open link to one shows the same sheet as it changes. Share makes one of the learner's chord sheets an online sheet: a row
 -- here, its id the link. The owner writes it under their own policy; anyone holding the link reads it, and writes it
 -- when the owner chose Can edit, only through the two definer functions below, never by listing the table. Each change
 -- pings the sheet's Realtime topic (`chord-sheet:<id>`, a public broadcast topic named by the unguessable id); a ping

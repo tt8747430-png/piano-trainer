@@ -10,7 +10,7 @@ type Rating = 'known' | 'gap' | 'unknown'
 export const latestEvidence = (answers: readonly Answer[]): readonly Answer[] =>
   answers.slice(-EVIDENCE_SIZE)
 
-export function rate(answers: readonly Answer[]): Rating {
+function rate(answers: readonly Answer[]): Rating {
   const evidence = latestEvidence(answers)
   if (evidence.length === 0) return 'unknown'
   const right = evidence.filter((answer) => answer.correct).length
@@ -22,15 +22,6 @@ export function stillToKnow(answers: readonly Answer[]): number {
   let more = 0
   while (rate([...answers, ...Array.from({ length: more }, () => right)]) !== 'known') more++
   return more
-}
-
-const REVIEW_AFTER_DAYS = 14
-const DAY_MS = 24 * 60 * 60 * 1000
-
-export function isDue(answers: readonly Answer[], now: Date): boolean {
-  const latest = answers.at(-1)
-  if (!latest || rate(answers) !== 'known') return false
-  return now.getTime() - Date.parse(latest.at) >= REVIEW_AFTER_DAYS * DAY_MS
 }
 
 export const NO_ANSWERS: readonly Answer[] = []

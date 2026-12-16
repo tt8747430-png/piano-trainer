@@ -1,4 +1,4 @@
--- Admin (ADR 0116, round 5): roles in app_metadata, written only by the service role; the first admin from
+-- Admin: roles in app_metadata, written only by the service role; the first admin from
 -- admin_bootstrap (filled by SQL, never in a migration, so no address is in the repo); groups, feature switches
 -- and the admins' activity log, all read and written by admins only. No drop statements: the objects are new.
 

@@ -1,1 +1,1 @@
-export { ToolPage, type ToolPlay } from './ui/ToolPage'
+export { ToolPage } from './ui/ToolPage'

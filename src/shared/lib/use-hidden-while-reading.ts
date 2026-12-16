@@ -7,7 +7,7 @@ import {
   type WheelEvent,
 } from 'react'
 
-export const READ_DISTANCE = 24
+const READ_DISTANCE = 24
 
 const onGrip = (target: EventTarget) =>
   target instanceof Element && target.closest('[data-grip]') !== null

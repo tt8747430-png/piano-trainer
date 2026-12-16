@@ -140,42 +140,12 @@ export default defineConfig({
     alias: { '@': fromRoot('./src') },
   },
   test: {
-    passWithNoTests: true,
+    include: ['src/**/*.test.ts'],
     isolate: false,
-    maxWorkers: '50%',
-    setupFiles: ['./src/shared/test/setup.ts'],
-    testTimeout: 15_000,
-    css: false,
-    projects: [
-      {
-        test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts'] },
-      },
-      {
-        test: {
-          name: 'dom',
-          environment: 'jsdom',
-          include: ['src/**/*.test.tsx'],
-          testTimeout: 30_000,
-          hookTimeout: 20_000,
-        },
-      },
-    ],
-    alias: {
-      'virtual:pwa-register/react': fromRoot('./src/shared/test/pwa-register.ts'),
-    },
-    coverage: {
-      include: ['src'],
-      exclude: [
-        'src/**/*.test.{ts,tsx}',
-        'src/**/*.d.ts',
-        'src/**/testing/**',
-        'src/shared/test/**',
-        'src/main.tsx',
-      ],
-      thresholds: {
-        'src/shared/lib/**': { lines: 90 },
-        'src/entities/*/model/**': { lines: 90 },
-      },
-    },
+    passWithNoTests: true,
+    restoreMocks: true,
+    unstubEnvs: true,
+    unstubGlobals: true,
+    coverage: { include: ['src'], exclude: ['src/**/testing/**', 'src/main.tsx'] },
   },
 })

@@ -23,10 +23,8 @@ export { chordSuggestions, movedChord, movesChordAlone } from './model/chords'
 export {
   isHandLayer,
   layerStaff,
-  lyricsLayer,
   musicToSave,
   readDraft,
-  singleStaffOf,
   staffLayer,
   writeDraft,
   type Draft,
@@ -61,10 +59,8 @@ export {
   SELECT_FILTERS,
   MARK_FILTERS,
   INSERT_SCOPES,
-  type InsertScope,
   type BarEdit,
   type CaretMove,
-  type ClipEdit,
   type EditMode,
   type GraceKind,
   type EditorAction,
@@ -87,7 +83,7 @@ export {
   notesOf,
   startNear,
 } from './model/notes'
-export { meterBar, sameKind, type TimeChoice } from './model/meters'
+export { meterBar } from './model/meters'
 export { createEditorStore, type EditorStore } from './model/store'
 export { takeParts, type TakeInto } from './model/take-edits'
 export {
@@ -110,7 +106,6 @@ export {
   valueOf,
   DOT_COUNTS,
   type ChosenValue,
-  type Dots,
 } from './model/values'
 export { chosenNotes, fingeredAt, shownValue, spellNotes, spellNotesAcross } from './model/chosen'
 export {
@@ -145,11 +140,9 @@ export {
   sungAt,
   sungFrom,
   sungNear,
-  setVerseText,
   syllableAt,
   verseCount,
   verseText,
-  type WordLine,
 } from './model/lyrics'
 export { lineDrawn, type Line } from './model/lines'
 export {
@@ -162,30 +155,28 @@ export {
   type NoteFlag,
 } from './model/stems'
 export { passesLimited, playedOnPass } from './model/passes'
-export { canScale, type DurationScale } from './model/scale'
+export { canScale } from './model/scale'
 export { canExplode, canImplode } from './model/explode'
 export { canFillSlashes } from './model/slashes'
 export { canRealizeChords } from './model/realize'
 export { canRemoveTime } from './model/remove-time'
-export { canExchangeVoices, canSwapHands, createdVoice } from './model/voices'
-export { transpose, type TransposeApplies } from './model/settings'
+
+export { transpose } from './model/settings'
 export { firstLine } from './model/first-line'
-export { draftChanges, recordMoment, type DraftChanges } from './model/moments'
+export { recordMoment } from './model/moments'
 export { ACCOMPANY_SCOPES, scopeSpan, type AccompanyScope } from './model/accompany'
 export { canNameChords } from './model/named-chords'
 export { canResetPositions } from './model/reset-positions'
 export { canEditOssia, type OssiaEdit } from './model/ossia'
-export { undoSteps, type UndoStep } from './model/history'
-export { duplicateSong } from './duplicate-song'
+export { undoSteps } from './model/history'
+
 export { useDuplicateSong } from './use-duplicate-song'
 export { deleteSong } from './delete-song'
 export {
   addSong,
   chartStart,
-  isScoreStaves,
   makeSong,
   PIANO_ONLY,
-  SINGLE_STAVES_MAX,
   START_BARS,
   START_TEMPO,
   transpositionOf,
@@ -194,30 +185,23 @@ export {
   VOICES,
   type ScoreStaves,
   type VoiceId,
-  type SongStart,
 } from './make-song'
 export { resetVersion } from './reset-version'
 export { saveMusic, type MusicTarget } from './save-music'
 export { setSongCredit, setSongFacts } from './set-song-facts'
 export { syncRecording } from './sync-recording'
-export { useCreateBuiltInSong, type BuiltInSongDraft } from './create-built-in-song'
+export { useCreateBuiltInSong } from './create-built-in-song'
 export { restoreMoment } from './restore-moment'
 export { setNewLayout } from './set-new-layout'
-export {
-  useContentDraft,
-  type ContentDraft,
-  type DraftLoad,
-  type DraftSpec,
-  type Unreadable,
-} from './model/use-content-draft'
+export { type ContentDraft, type DraftLoad, type Unreadable } from './model/use-content-draft'
 export { useAddLesson } from './model/use-add-lesson'
 export { useCourseDraft } from './model/use-course-draft'
 export { useCourseOrderDraft } from './model/use-course-order-draft'
 export { useCreateProgression } from './model/use-create-progression'
-export { useCreateCourse, type NewCourse } from './model/use-create-course'
+export { useCreateCourse } from './model/use-create-course'
 export { useJourneyDraft } from './model/use-journey-draft'
 export { useLessonDraft } from './model/use-lesson-draft'
-export { useMadeSong, type MadeSongLoad } from './model/use-made-song'
+export { useMadeSong } from './model/use-made-song'
 export { draftWithMusic, useOriginalDraft } from './model/use-original-draft'
 export { useProgressionDraft } from './model/use-progression-draft'
 export { DraftActions, DraftPublishing, DraftSaid, DraftStatus, PublishWord } from './ui/DraftBar'
@@ -234,7 +218,7 @@ export type { Along } from './model/recorder'
 export { useRecorder, type RecorderProgressSource, type RecorderStage } from './use-recorder'
 export { RecordingChoices } from './ui/RecordingChoices'
 export { tuneFrom } from './model/tune'
-export { lineEnds, lineSpanOf, markPlaced, marksForField, markTick } from './model/mark-place'
+export { lineEnds, markPlaced, marksForField, markTick } from './model/mark-place'
 export {
   dynamicCode,
   HOLD_CODES,

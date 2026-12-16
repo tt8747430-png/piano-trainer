@@ -2,7 +2,7 @@ import { isRecord } from '@/shared/lib'
 import type { LiveBeat } from '@/shared/lib/arrangement'
 
 export const TAP_POINTS = ['beat', 'half', 'bar'] as const
-export type TapPoints = (typeof TAP_POINTS)[number]
+type TapPoints = (typeof TAP_POINTS)[number]
 
 export interface LiveTempoOptions {
   readonly countIn: boolean

@@ -89,7 +89,7 @@ const ADDED_SYMBOL: Readonly<Record<AddedTone, string>> = {
   addS11: 'add#11',
   add13: 'add13',
 }
-export const ALTERATION_SIGN: Readonly<Record<Alteration, string>> = {
+const ALTERATION_SIGN: Readonly<Record<Alteration, string>> = {
   b5: '♭5',
   s5: '#5',
   b9: '♭9',
@@ -109,7 +109,7 @@ const SIZES: Readonly<Record<Triad, readonly BuiltSize[]>> = {
 }
 export const sizesOf = (triad: Triad): readonly BuiltSize[] => SIZES[triad]
 
-export function seventhsOf(triad: Triad, size: BuiltSize): readonly Seventh[] {
+function seventhsOf(triad: Triad, size: BuiltSize): readonly Seventh[] {
   if (triad !== 'dim') return ['minor', 'major']
   return size === 7 ? ['minor', 'diminished', 'major'] : ['minor', 'diminished']
 }
@@ -124,7 +124,7 @@ const TRIAD_ADDS: Readonly<Record<Triad, readonly AddedTone[]>> = {
   power: [],
 }
 
-export function addedOf({ triad, size }: Pick<ChordParts, 'triad' | 'size'>): readonly AddedTone[] {
+function addedOf({ triad, size }: Pick<ChordParts, 'triad' | 'size'>): readonly AddedTone[] {
   if (size === 5) return TRIAD_ADDS[triad]
   const eleventh = size === 7 && (triad === 'min' || triad === 'dim')
   const thirteenth = (triad === 'maj' && size === 7) || (triad === 'min' && size <= 9)
@@ -133,7 +133,7 @@ export function addedOf({ triad, size }: Pick<ChordParts, 'triad' | 'size'>): re
   )
 }
 
-export function alterationsOf(parts: ChordParts): readonly Alteration[] {
+function alterationsOf(parts: ChordParts): readonly Alteration[] {
   const plain = parts.added.length === 0
   if (parts.size === 5) return parts.triad === 'maj' && plain ? ['b5'] : []
   if (parts.triad === 'sus4') return parts.seventh === 'minor' ? ['b9'] : []

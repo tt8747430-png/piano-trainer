@@ -20,7 +20,7 @@ const statusOf = (error: unknown): number | undefined =>
     ? error.status
     : undefined
 
-export function failureOf(error: unknown, online: () => boolean = browserOnline): NetFailed {
+function failureOf(error: unknown, online: () => boolean = browserOnline): NetFailed {
   if (!online()) return { ok: false, reason: 'offline' }
   const status = statusOf(error)
   const reason = status !== undefined && status >= 400 && status < 500 ? 'refused' : 'failed'

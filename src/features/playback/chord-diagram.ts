@@ -1,16 +1,13 @@
 import type { ChosenInversions } from '@/entities/diagram-inversion'
 import type { Performance, PerformedChord } from '@/shared/lib/arrangement'
 import {
-  chordSymbol,
   isInversion,
   lowestFirst,
   midi,
   pitchClass,
   pitchClassOf,
-  spellChord,
   spellInKey,
   TWO_HANDS_FROM,
-  type Chord,
   type Inversion,
   type Key,
   type KeyRange,
@@ -25,7 +22,7 @@ const FOLD_FROM = DIAGRAM_KEYS.from
 
 const NONE_CHOSEN: ChosenInversions = {}
 
-export type DiagramInversions =
+type DiagramInversions =
   | {
       readonly kind: 'free'
       readonly notes: number
@@ -139,18 +136,6 @@ export function diagramChord(
   const performed = performance.chords[chord]
   return performed ? diagramOf(performed, chord, performance.key, chosen[performed.symbol]) : null
 }
-
-export const chordDiagram = (chord: Chord, musicKey: Key, at: number): DiagramChord =>
-  diagramOf(
-    {
-      symbol: chordSymbol(chord),
-      tones: spellChord(chord.root, chord.quality),
-      ...(chord.bass ? { bass: chord.bass } : {}),
-    },
-    at,
-    musicKey,
-    undefined,
-  )
 
 export function chordSummary(
   performance: Performance,

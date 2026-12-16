@@ -3,16 +3,8 @@ import type { LocalText } from '@/shared/i18n'
 import type { Inversion, ScaleKind } from '@/shared/lib/music'
 import type { SwingFeel } from '@/shared/lib/schedule'
 import type { ExerciseChoice, FigureId, Octaves } from './choice'
-
-export const EXERCISE_GROUPS = [
-  'scales',
-  'arpeggios',
-  'barryHarris',
-  'jonny',
-  'virtuoso',
-  'fiveFinger',
-] as const
-export type ExerciseGroup = (typeof EXERCISE_GROUPS)[number]
+export type ExerciseGroup =
+  'scales' | 'arpeggios' | 'barryHarris' | 'jonny' | 'virtuoso' | 'fiveFinger'
 
 export const EXERCISE_SHELVES = ['technique', 'jazz'] as const
 export type ExerciseShelf = (typeof EXERCISE_SHELVES)[number]
@@ -62,7 +54,7 @@ interface ExerciseFields {
   readonly handOctaves?: true
 }
 
-export interface ExerciseOptions {
+interface ExerciseOptions {
   readonly oneKey?: true
   readonly bothHands?: true
 }

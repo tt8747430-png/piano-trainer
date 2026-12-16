@@ -277,14 +277,14 @@ function handBars(notes: readonly DraftNote[], bars: readonly PlacedBar[]): Hand
 export const lyricsLayer = (draft: Pick<Draft, 'lyricsOn'>): NoteLayer =>
   draft.lyricsOn === 'rh' ? 'rh' : singleStaff(draft.lyricsOn)
 
-export const tuneNotes = (draft: Draft): DraftNote[] =>
+const tuneNotes = (draft: Draft): DraftNote[] =>
   draft.lyricsOn === 'rh'
     ? sungLine(draft.hands.rh)
     : sungLine(draft.staves[draft.lyricsOn]?.notes ?? [])
 
 const versesOf = (line: readonly DraftNote[]): string[] => gatherLyrics(line).map(writeLyrics)
 
-export function wordsOf(draft: Draft): Words[] {
+function wordsOf(draft: Draft): Words[] {
   const places: [WordsOn, readonly DraftNote[]][] = [
     ...draft.staves.map(({ notes }, place): [WordsOn, readonly DraftNote[]] => [place, notes]),
     ['rh', draft.hands.rh],

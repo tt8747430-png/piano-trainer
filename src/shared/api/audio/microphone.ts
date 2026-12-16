@@ -1,4 +1,4 @@
-export interface Microphone {
+interface Microphone {
   readonly sampleRate: number
   read(into: Float32Array<ArrayBuffer>): void
   close(): void
@@ -43,13 +43,5 @@ export const openBrowserMicrophone: OpenMicrophone = async () => {
       void context.close()
       stopListening()
     },
-  }
-}
-
-export function createFakeMicrophone(samples: Float32Array, sampleRate = 44_100): Microphone {
-  return {
-    sampleRate,
-    read: (into) => into.set(samples.subarray(0, into.length)),
-    close: () => {},
   }
 }

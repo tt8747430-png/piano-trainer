@@ -18,10 +18,8 @@ export {
   courseStepIds,
   coursesAbout,
   nextCourseLesson,
-  previousCourseLesson,
   pieceStage,
-  type CourseLessonPlace,
 } from './model/selectors'
-export { COURSE_ORDER_ID, inCourseOrder, isCourseOrder, type CourseOrder } from './model/order'
+export { COURSE_ORDER_ID, isCourseOrder, type CourseOrder } from './model/order'
 export { COURSES } from './content'
 export { SHELF_PAINT } from './ui/course-look'

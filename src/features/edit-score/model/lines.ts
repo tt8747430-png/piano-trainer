@@ -5,31 +5,28 @@ import { backFrom, notesOf, withNotes } from './notes'
 import type { WritableMarks } from './note-marks'
 import type { EditorState, TickSpan } from './state'
 import { barAt } from './timeline'
-
-export const LINES = [
-  'slur',
-  'cresc',
-  'dim',
-  'messa',
-  'messaDown',
-  '8va',
-  '8vb',
-  '15ma',
-  '15mb',
-  '22ma',
-  '22mb',
-  'bracket',
-  'bracket-dashed',
-  'bracket-dotted',
-  'line',
-  'line-dashed',
-  'line-arrow',
-  'line-dashed-arrow',
-  'line-wavy',
-  'trill-line',
-  'gliss',
-] as const
-export type Line = (typeof LINES)[number]
+export type Line =
+  | 'slur'
+  | 'cresc'
+  | 'dim'
+  | 'messa'
+  | 'messaDown'
+  | '8va'
+  | '8vb'
+  | '15ma'
+  | '15mb'
+  | '22ma'
+  | '22mb'
+  | 'bracket'
+  | 'bracket-dashed'
+  | 'bracket-dotted'
+  | 'line'
+  | 'line-dashed'
+  | 'line-arrow'
+  | 'line-dashed-arrow'
+  | 'line-wavy'
+  | 'trill-line'
+  | 'gliss'
 
 const OCTAVES = ['8va', '8vb', '15ma', '15mb', '22ma', '22mb'] as const
 type OctaveLineChoice = (typeof OCTAVES)[number]

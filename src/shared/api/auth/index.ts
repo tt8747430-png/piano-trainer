@@ -1,10 +1,2 @@
-export { createFakeAuth } from './fake-auth'
 export { createSupabaseAuth } from './supabase-auth'
-export type {
-  Account,
-  AccountRole,
-  AuthGateway,
-  KnownAccount,
-  OAuthProvider,
-  SignUp,
-} from './types'
+export type { Account, AccountRole, AuthGateway, OAuthProvider } from './types'

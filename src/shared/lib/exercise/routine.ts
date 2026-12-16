@@ -6,8 +6,8 @@ import type { LineNote } from './performance'
 import { overTonic, scaleRunHands } from './scales'
 import { BAR } from './time'
 
-export const ROUTINE_PARTS = ['rh', 'lh', 'together', 'staccato', 'dynamics'] as const
-export type RoutinePart = (typeof ROUTINE_PARTS)[number]
+const ROUTINE_PARTS = ['rh', 'lh', 'together', 'staccato', 'dynamics'] as const
+type RoutinePart = (typeof ROUTINE_PARTS)[number]
 
 const OCTAVES = 2
 

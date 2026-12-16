@@ -11,7 +11,7 @@ import type { StaffId, TimedMusic, TimedNote } from '@/shared/lib/notation'
 
 const WHOLE_BAR = 4 * TICKS_PER_BEAT
 
-export interface VoicedKey {
+interface VoicedKey {
   readonly midi: Midi
   readonly note: SpelledNote
 }
@@ -34,7 +34,7 @@ const readKeys = (text: string): VoicedKey[] =>
     })
     .sort((a, b) => a.midi - b.midi)
 
-export function readHands(text: string): { readonly lh: VoicedKey[]; readonly rh: VoicedKey[] } {
+function readHands(text: string): { readonly lh: VoicedKey[]; readonly rh: VoicedKey[] } {
   const parts = text.split('|')
   if (parts.length > 2) throw new RangeError(`A voicing has two hands: "${text}"`)
   const [left = '', right = ''] = parts.length === 2 ? parts : ['', text]

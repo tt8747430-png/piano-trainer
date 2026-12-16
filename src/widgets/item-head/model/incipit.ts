@@ -4,7 +4,7 @@ import { arrangePiece, ownChoice } from '@/features/playback'
 import { LETTERS } from '@/shared/lib/music'
 import { clefIn, notate, openingOf, type Score } from '@/shared/lib/notation'
 
-export const INCIPIT_BARS = 2
+const INCIPIT_BARS = 2
 
 export function incipitScore(piece: Piece, bars: number = INCIPIT_BARS): Score {
   return { ...openingScore(piece, bars), plain: true }

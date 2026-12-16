@@ -1,7 +1,5 @@
 import { CHURCH_MODES, type ChurchMode } from '@/shared/lib/music'
-
-export const PRACTICE_KINDS = ['exercises', 'progressions'] as const
-export type PracticeKind = (typeof PRACTICE_KINDS)[number]
+export type PracticeKind = 'exercises' | 'progressions'
 
 export type OwnProgressionId = `mine-${number}`
 

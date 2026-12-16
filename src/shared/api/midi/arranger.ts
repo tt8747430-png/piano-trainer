@@ -1,6 +1,6 @@
 import { createListeners } from './listeners'
 
-export type ArrangerEvent =
+type ArrangerEvent =
   | {
       readonly kind: 'start' | 'continue' | 'stop' | 'clock'
       readonly time: number
@@ -110,48 +110,5 @@ export function createWebArranger(
     send(bytes, at) {
       linked?.output?.send([...bytes], at)
     },
-  }
-}
-
-export interface FakeArranger extends ArrangerPort {
-  play(kind: 'start' | 'continue' | 'stop' | 'clock', time?: number): void
-  section(ss: number, time?: number): void
-  readonly sent: readonly (readonly number[])[]
-  readonly times: readonly (number | undefined)[]
-}
-
-export function createFakeArranger(
-  status: ArrangerStatus = { state: 'connected', device: 'Digital Workstation' },
-): FakeArranger {
-  const statuses = createListeners<ArrangerStatus>()
-  const transport = createListeners<ArrangerEvent>()
-  let current: ArrangerStatus | null = null
-  const sent: (readonly number[])[] = []
-  const times: (number | undefined)[] = []
-  return {
-    async connect() {
-      current = status
-      statuses.emit(status)
-      return status
-    },
-    disconnect() {
-      current = null
-    },
-    current: () => current,
-    onStatus: statuses.add,
-    onTransport: transport.add,
-    send(bytes, at) {
-      if (current?.state !== 'connected') return
-      sent.push([...bytes])
-      times.push(at)
-    },
-    play(kind, time = performance.now()) {
-      transport.emit({ kind, time })
-    },
-    section(section, time = performance.now()) {
-      transport.emit({ kind: 'section', section, time })
-    },
-    sent,
-    times,
   }
 }

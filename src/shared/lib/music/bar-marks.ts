@@ -1,7 +1,6 @@
-export const BARLINES = ['double', 'final', 'repeat', 'dashed', 'dotted', 'heavy'] as const
-export type Barline = (typeof BARLINES)[number]
+export type Barline = 'double' | 'final' | 'repeat' | 'dashed' | 'dotted' | 'heavy'
 
-export const ENDINGS = [1, 2, 3, 4] as const
+const ENDINGS = [1, 2, 3, 4] as const
 export type Ending = (typeof ENDINGS)[number]
 
 export const JUMPS = ['dc', 'dc-fine', 'dc-coda', 'ds', 'ds-fine', 'ds-coda'] as const
@@ -28,7 +27,7 @@ export interface BarMarks {
   readonly barFermata?: true
 }
 
-export function rehearsalLetter(order: number): string {
+function rehearsalLetter(order: number): string {
   const letter = String.fromCharCode(65 + (order % 26))
   return letter.repeat(Math.floor(order / 26) + 1)
 }
@@ -85,7 +84,7 @@ export function withoutBarMarks<B extends BarMarks>(bar: B): Omit<B, keyof BarMa
 
 const lastPass = (bar: BarMarks | undefined): number => bar?.endingTo ?? bar?.ending ?? 0
 
-export const endingPlays = (bar: BarMarks, pass: number): boolean =>
+const endingPlays = (bar: BarMarks, pass: number): boolean =>
   bar.ending !== undefined && pass >= bar.ending && pass <= lastPass(bar)
 
 export const sameEnding = (a: BarMarks | undefined, b: BarMarks | undefined): boolean =>

@@ -1,4 +1,4 @@
-export interface ErrorReport {
+interface ErrorReport {
   readonly message: string
   readonly stack: string
   readonly path: string

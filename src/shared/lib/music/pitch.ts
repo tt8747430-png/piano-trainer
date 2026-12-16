@@ -4,7 +4,7 @@ export type Midi = number & { readonly __brand: 'Midi' }
 
 const isPitchClass = (n: number): n is PitchClass => Number.isInteger(n) && n >= 0 && n < 12
 
-export const isMidi = (n: number): n is Midi => Number.isInteger(n) && n >= 0 && n <= 127
+const isMidi = (n: number): n is Midi => Number.isInteger(n) && n >= 0 && n <= 127
 
 export function pitchClass(n: number): PitchClass {
   const pc = ((n % 12) + 12) % 12

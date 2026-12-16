@@ -2,9 +2,9 @@ import { SAMPLE_SETS } from './instruments'
 import { SAMPLES_BASE, type FetchJson } from './sample-loader'
 import { parseManifest } from './sample-manifest'
 
-export const PIANO_CACHE = 'samples-piano'
+const PIANO_CACHE = 'samples-piano'
 
-export interface PianoKept {
+interface PianoKept {
   readonly kept: number
   readonly total: number
 }

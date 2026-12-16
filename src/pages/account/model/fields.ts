@@ -1,4 +1,4 @@
-export const MIN_PASSWORD = 8
+const MIN_PASSWORD = 8
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
 

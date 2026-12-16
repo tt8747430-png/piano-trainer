@@ -1,6 +1,6 @@
 import { isOneOf } from '@/shared/lib'
 
-export const TRAINER_IDS = [
+const TRAINER_IDS = [
   'chords',
   'intervals',
   'build-scale',
@@ -16,7 +16,7 @@ export type TrainerId = (typeof TRAINER_IDS)[number]
 export const isTrainerId = isOneOf(TRAINER_IDS)
 
 export const ROUNDS = [10, 20, 0] as const
-export type Rounds = (typeof ROUNDS)[number]
+type Rounds = (typeof ROUNDS)[number]
 export const isRounds = isOneOf(ROUNDS)
 
 export const CUSTOM = 'custom'
@@ -40,7 +40,7 @@ export type CardSide = (typeof CARD_SIDES)[number]
 export const isCardSide = isOneOf(CARD_SIDES)
 
 export const TIME_LIMITS = [5, 10, 20, 30] as const
-export type TimeLimit = (typeof TIME_LIMITS)[number]
+type TimeLimit = (typeof TIME_LIMITS)[number]
 export const isTimeLimit = isOneOf(TIME_LIMITS)
 
 export interface TrainerView {

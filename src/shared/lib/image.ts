@@ -1,10 +1,7 @@
-export const AVATAR_SIDE = 256
-export const AVATAR_BYTES = 200 * 1024
+const AVATAR_SIDE = 256
+const AVATAR_BYTES = 200 * 1024
 
-export function centreSquare(
-  width: number,
-  height: number,
-): { x: number; y: number; side: number } {
+function centreSquare(width: number, height: number): { x: number; y: number; side: number } {
   const side = Math.min(width, height)
   return { x: Math.floor((width - side) / 2), y: Math.floor((height - side) / 2), side }
 }

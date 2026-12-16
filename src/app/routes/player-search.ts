@@ -68,7 +68,7 @@ const PRACTICE_DEFAULTS: PracticeView = {
   hands: 'both',
   swing: 'straight',
 }
-export const PLAYER_DEFAULTS: PlayerSearch = { ...PRACTICE_DEFAULTS, version: 'original' }
+const PLAYER_DEFAULTS: PlayerSearch = { ...PRACTICE_DEFAULTS, version: 'original' }
 const isVersion = isOneOf(SONG_VERSIONS)
 const MOST_REST = 12
 const MOST_REPEATS = 99
@@ -150,7 +150,7 @@ export const PLAYER_KEPT: readonly (keyof PlayerSearch & string)[] = [
   ...PLAYING,
 ]
 
-export const WALK_DEFAULTS: WalkSearch = {
+const WALK_DEFAULTS: WalkSearch = {
   root: noteParam(note('C')),
   kind: 'major',
   ...PRACTICE_DEFAULTS,
@@ -169,7 +169,7 @@ export function readWalkSearch(raw: Raw): WalkSearch {
 export const walkSearch = routeSearch(readWalkSearch, WALK_DEFAULTS)
 export const WALK_KEPT: readonly (keyof WalkSearch & string)[] = PLAYING
 
-export const CHROMATIC_DEFAULTS: ChromaticSearch = {
+const CHROMATIC_DEFAULTS: ChromaticSearch = {
   chords: chordsParam(CHROMATIC.chords),
   root: noteParam(note('C')),
   direction: CHROMATIC.direction,
@@ -259,7 +259,7 @@ const editorPanelOf = (raw: unknown): Exclude<EditorPanel, 'notation'> | undefin
 
 const withPanel = (panel: Exclude<EditorPanel, 'notation'> | undefined) => (panel ? { panel } : {})
 
-export const EDIT_DEFAULTS: EditSearch = { takes: false, record: false }
+const EDIT_DEFAULTS: EditSearch = { takes: false, record: false }
 const readEditSearch = (raw: Raw): EditSearch => ({
   takes: raw.takes === true,
   record: raw.record === true,

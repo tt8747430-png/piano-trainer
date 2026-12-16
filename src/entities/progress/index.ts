@@ -11,10 +11,9 @@ export {
   type QuizRun,
   type RunStep,
   type StaffNote,
-  HISTORY_KEPT,
   type TrainerRecord,
 } from './model/types'
-export { isDue, knownCount, ratingOf, stillToKnow } from './model/mastery'
+export { knownCount, ratingOf, stillToKnow } from './model/mastery'
 export {
   withAnswer,
   withHold,
@@ -30,8 +29,6 @@ export {
   barsLessonKey,
   CHORD_HOLDS,
   chordLessonKey,
-  isLessonKey,
-  LESSONS_KEPT,
   type ChordLessonKey,
   type LessonKey,
 } from './model/lessons'
@@ -44,8 +41,6 @@ export {
   streak,
   streakOf,
   withDay,
-  type CalendarDay,
-  type Streak,
 } from './model/days'
 export {
   createProgressStore,
@@ -55,7 +50,6 @@ export {
 } from './model/store'
 export {
   byLastOpened,
-  lessonsDone,
   selectAllAnswers,
   selectAnswers,
   selectDays,
@@ -74,20 +68,10 @@ export {
   selectTrainerRecord,
 } from './model/selectors'
 export { ProgressStoreProvider, useProgress, useProgressStoreApi } from './model/context'
-export { practiceRecord, type PracticeRecord } from './model/record'
-export { withSongStretch, withWaitScore, type SongPlay, type SongStretch } from './model/songs'
+export { practiceRecord } from './model/record'
+export { withSongStretch, withWaitScore } from './model/songs'
+export { badgesOf, isBadgeId, TIERS, type Badge, type BadgeId, type Tier } from './model/badges'
 export {
-  BADGES,
-  badgesOf,
-  isBadgeId,
-  TIERS,
-  type Badge,
-  type BadgeFigures,
-  type BadgeId,
-  type Tier,
-} from './model/badges'
-export {
-  earnedKeys,
   isMilestoneId,
   levelOf,
   MILESTONES,
@@ -98,11 +82,10 @@ export {
 } from './model/milestones'
 export { noticesOf } from './model/notices'
 export {
-  practiceSeconds,
   SILENCE_COUNTED_S,
   withBestTake,
   withFirst,
   withKeyPractised,
   withPracticeTime,
 } from './model/time'
-export { FIRSTS, type FirstId } from './model/types'
+export { type FirstId } from './model/types'

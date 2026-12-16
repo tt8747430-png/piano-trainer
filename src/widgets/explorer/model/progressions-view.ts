@@ -46,7 +46,7 @@ export const rowPosition = ({
   readonly inversion: Inversion
 } => (voicing === 'block' ? { inversion: 0, nearest: false } : { inversion, nearest: true })
 
-export const viewProgression = (view: ProgressionsView): LibraryProgression | undefined =>
+const viewProgression = (view: ProgressionsView): LibraryProgression | undefined =>
   libraryProgression(view.p, keyFromParam(view.key).minor)
 
 export function changedView(
@@ -70,10 +70,7 @@ export function changedView(
     : next
 }
 
-export function chosenView(
-  view: ProgressionsView,
-  progression: LibraryProgression,
-): ProgressionsView {
+function chosenView(view: ProgressionsView, progression: LibraryProgression): ProgressionsView {
   const { tonic, minor } = keyFromParam(view.key)
   const mode = progressionMode(progression, minor)
   return {

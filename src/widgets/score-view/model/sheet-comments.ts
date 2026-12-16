@@ -2,7 +2,7 @@ import { createContext } from 'react'
 import type { Tick } from '@/shared/lib/music'
 import type { StaffId } from '@/shared/lib/notation'
 
-export interface SheetComment {
+interface SheetComment {
   readonly id: string
   readonly at: Tick
   readonly staff: StaffId

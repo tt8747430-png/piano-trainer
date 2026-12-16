@@ -19,7 +19,7 @@ const STEPS: Readonly<Record<ChromaticDirection, readonly number[]>> = {
   both: Array.from({ length: 25 }, (_, i) => 12 - Math.abs(12 - i)),
   fifths: Array.from({ length: 13 }, (_, i) => i * 5),
 }
-export function chromaticChart(
+function chromaticChart(
   root: SpelledNote,
   chords: readonly ChordQuality[],
   direction: ChromaticDirection,

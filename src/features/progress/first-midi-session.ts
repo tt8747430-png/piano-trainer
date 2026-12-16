@@ -3,7 +3,7 @@ import { useProgressStoreApi } from '@/entities/progress'
 import { useServices } from '@/shared/lib/services'
 import { recordFirst } from './record-time'
 
-export const MIDI_SESSION_MS = 60_000
+const MIDI_SESSION_MS = 60_000
 
 const SESSION_BREAK_MS = 5 * 60_000
 

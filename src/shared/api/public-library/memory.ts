@@ -29,7 +29,7 @@ function openingOf(body: unknown): string | undefined {
 const averageOf = (stars: readonly number[]) =>
   Math.round((stars.reduce((sum, each) => sum + each, 0) / stars.length) * 10) / 10
 
-export function createFakePublicLibrary({
+export function createMemoryPublicLibrary({
   author = () => null,
   online = () => true,
   items = [],
