@@ -34,10 +34,10 @@ export function KeySignaturePicker({
   const cell = (each: number) => {
     const major = signatureKey(each, false)
     const minor = signatureKey(each, true)
-    const label = `${t('music:key.major', { tonic: printedNote(major.tonic) })} / ${t(
-      'music:key.minor',
-      { tonic: printedNote(minor.tonic) },
-    )}`
+    const label = t('music:key.pair', {
+      major: printedNote(major.tonic),
+      minor: printedNote(minor.tonic),
+    })
     return (
       <PickerCell
         key={each}
@@ -67,10 +67,10 @@ export function KeySignaturePicker({
       return (
         <PickerCell
           key={each}
-          label={`${t('music:key.major', { tonic: printedNote(major.tonic) })} / ${t(
-            'music:key.minor',
-            { tonic: printedNote(minor.tonic) },
-          )}`}
+          label={t('music:key.pair', {
+            major: printedNote(major.tonic),
+            minor: printedNote(minor.tonic),
+          })}
           pressed={each === count}
           onClick={() => onChange(value.minor ? minor : major)}
         >

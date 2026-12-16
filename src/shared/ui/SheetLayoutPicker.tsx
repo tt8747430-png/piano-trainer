@@ -36,7 +36,10 @@ export function SheetLayoutPicker({
             key={layout}
             value={layout}
             aria-label={t(`sheet.layout.${layout}`)}
-            title={`${t(`sheet.layout.${layout}`)}: ${t(`sheet.layout.describe.${layout}`)}`}
+            title={t('sheet.layout.described', {
+              layout: t(`sheet.layout.${layout}`),
+              description: t(`sheet.layout.describe.${layout}`),
+            })}
             data-layout={layout}
             className={cn(
               'grid size-11 place-items-center rounded-pill transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted [&_svg]:size-5',

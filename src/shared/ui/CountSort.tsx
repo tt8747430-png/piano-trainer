@@ -1,4 +1,5 @@
 import { ArrowUpDown, ChevronDown } from 'lucide-react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import {
   DropdownMenu,
@@ -55,11 +56,12 @@ export function SortMenu<Sort extends string, Way extends string = never>({
   head = false,
   field = false,
 }: SortProps<Sort, Way> & { readonly head?: boolean; readonly field?: boolean }) {
+  const { t } = useTranslation('common')
   const current = sorts.find((each) => each.value === sort)
   return (
     <DropdownMenu>
       <DropdownMenuTrigger
-        aria-label={`${label}: ${current?.label ?? ''}`}
+        aria-label={current ? t('labelled', { label, value: current.label }) : label}
         className={cn(
           'flex min-h-11 items-center font-semibold',
           field

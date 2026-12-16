@@ -80,6 +80,11 @@ export const quiz: LocaleResources['quiz'] = {
   prompt: {
     buildChord: 'Постройте {{symbol}}',
     buildChordIn: 'Постройте {{symbol}}, {{position}}',
+    signatureOf: '{{key}}: {{signature}}',
+    inPosition_third: '{{prompt}}, 3-е обращение',
+    inPosition_second: '{{prompt}}, 2-е обращение',
+    inPosition_first: '{{prompt}}, 1-е обращение',
+    inPosition_root: '{{prompt}}, основной вид',
     nameChord: 'Какой это аккорд?',
     buildScale: 'Постройте: {{scale}}',
     hearChord: 'Какой аккорд звучит?',

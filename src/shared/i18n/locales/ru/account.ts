@@ -135,6 +135,7 @@ export const account: LocaleResources['account'] = {
       today: 'Сегодня',
       yesterday: 'Вчера',
       row: '{{time}} · ответов: {{count}}',
+      runTitle: '{{day}}, {{time}}',
       accuracy: '{{percent}}%',
       month: 'Последние 30 дней',
       more: '↑ на {{time}} больше, чем за 30 дней до этого',
@@ -318,10 +319,8 @@ export const account: LocaleResources['account'] = {
     passwordInfo: 'Не меньше 8 символов. Длинная фраза надёжнее короткого хитрого пароля.',
     haveAccount: 'Уже есть аккаунт?',
     signIn: 'Войти',
-    agree: 'Создавая аккаунт, вы принимаете',
-    terms: 'Условия',
-    and: 'и',
-    privacy: 'Политику конфиденциальности',
+    agreement:
+      'Создавая аккаунт, вы принимаете <terms>Условия</terms> и <privacy>Политику конфиденциальности</privacy>.',
     checkTitle: 'Проверьте почту',
     check:
       'Мы отправили ссылку на {{email}}. Откройте её на этом устройстве, чтобы закончить создание аккаунта.',

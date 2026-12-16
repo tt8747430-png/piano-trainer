@@ -177,6 +177,12 @@ export const player: LocaleResources['player'] = {
     'Фактура — это то, что вместе играют две руки, у каждой своя партия. Выберите партию одной руки — меняется только она, музыка сразу звучит по-новому, а фактура становится вашим вариантом. «Вернуть фактуру» возвращает её собственные партии.',
   yourMix: '{{pattern}}, ваш вариант',
   yourPart: 'Ваш выбор',
+  patternChangedSaid_both: 'Фактура: {{name}}, обе руки изменены',
+  patternChangedSaid_rh: 'Фактура: {{name}}, правая рука изменена',
+  patternChangedSaid_lh: 'Фактура: {{name}}, левая рука изменена',
+  patternSaid: 'Фактура: {{name}}',
+  partChosenSaid: '{{hand}}: {{name}}, ваш выбор',
+  partSaid: '{{hand}}: {{name}}',
   backToPattern: 'Вернуть фактуру',
   staves: {
     title: 'Нотоносцы',

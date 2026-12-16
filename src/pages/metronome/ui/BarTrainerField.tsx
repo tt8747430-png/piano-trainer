@@ -41,8 +41,6 @@ export function BarTrainerField({
             onChange={(value) =>
               onChange({ [key]: TRAINER_BARS.find((each) => each === value) ?? trainer[key] })
             }
-            decrease={`${t(label)} −`}
-            increase={`${t(label)} +`}
           />
         </GroupRow>
       ))}

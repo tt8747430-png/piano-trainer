@@ -436,7 +436,6 @@ export function ScoreBand({
               <BandPill
                 label={t('band.transpose')}
                 value={transpose.key}
-                aria-label={`${transpose.key}, ${t('band.transpose')}`}
                 aria-expanded={popped === 'transpose'}
               />
             }

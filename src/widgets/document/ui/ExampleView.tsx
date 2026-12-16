@@ -192,7 +192,7 @@ function VersionsFields({
               <div className="flex flex-col gap-1">
                 <span className="text-sm font-medium">{t('edit.doc.versionName')}</span>
                 <WordsLine
-                  label={`${number}: ${t('edit.doc.versionName')}`}
+                  label={t('edit.doc.versionNamed', { n: at + 1 })}
                   value={version.label}
                   placeholder={number}
                   onChange={(label) => set(at, { ...version, label })}
@@ -201,7 +201,7 @@ function VersionsFields({
               <div className="flex flex-col gap-1">
                 <span className="text-sm font-medium">{t('edit.doc.versionCaption')}</span>
                 <WordsLine
-                  label={`${number}: ${t('edit.doc.versionCaption')}`}
+                  label={t('edit.doc.versionCaptioned', { n: at + 1 })}
                   value={version.caption}
                   placeholder={t('edit.doc.versionCaptionHint')}
                   onChange={(caption) => set(at, { ...version, caption })}
@@ -355,7 +355,7 @@ function ImageFields({
             type="url"
             inputMode="url"
             value={block.src}
-            placeholder="https://"
+            placeholder={t('edit.doc.imageSrcExample')}
             spellCheck={false}
             autoCapitalize="off"
             autoCorrect="off"

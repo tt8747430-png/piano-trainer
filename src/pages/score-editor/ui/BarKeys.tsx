@@ -385,8 +385,6 @@ function StepperKey({
           max={max}
           onChange={onChange}
           format={format}
-          decrease={`${label} −`}
-          increase={`${label} +`}
         />
       </div>
     </PopoverKey>

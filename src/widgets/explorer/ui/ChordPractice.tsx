@@ -22,6 +22,7 @@ import {
   shuffled,
   walkedLine,
   type ChordDrill,
+  type OverTheRootWords,
 } from '../model/chord-drills'
 
 const ARPEGGIO = exerciseOf('arpeggio')
@@ -52,9 +53,13 @@ export function ChordPractice({
   const symbol = printedNote(root) + printedSymbol(qualitySuffix(quality))
   const several = chords.length > 1
   const changes = several ? chordChanges(chords, staffKey) : null
+  const handWords: OverTheRootWords = {
+    hands: (left, right) => t('overTheRoot.hands', { left, right }),
+    next: (line, left) => t('overTheRoot.next', { line, left }),
+  }
   const over = several
-    ? overTheRootDrill(chords, staffKey)
-    : overTheRootDrill([chord], { tonic: root, minor: false })
+    ? overTheRootDrill(chords, staffKey, handWords)
+    : overTheRootDrill([chord], { tonic: root, minor: false }, handWords)
   const home = several ? null : diatonically(chord)
   const shuffle = several ? shuffled(chords, staffKey) : null
   return (

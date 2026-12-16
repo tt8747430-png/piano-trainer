@@ -91,7 +91,7 @@ export const admin = {
   switches: {
     key: 'Key',
     none: 'No feature flags yet.',
-    state: 'Enabled for',
+    stateOf: 'Enabled for: {{feature}}',
     states: { everyone: 'Everyone', nobody: 'No one', groups: 'Groups' },
     groups: 'Groups with access',
     new: 'New flag',
@@ -104,7 +104,7 @@ export const admin = {
     none: 'No open reports',
     noneLine: 'A song or lesson a learner reports shows here.',
     dismissed: 'Report dismissed',
-    by: 'by {{name}}',
+    byNote: 'by {{name}} · “{{note}}”',
     hidden: 'Hidden',
     hide: 'Hide',
     show: 'Restore',

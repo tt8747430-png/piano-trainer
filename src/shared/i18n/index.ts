@@ -1,7 +1,8 @@
 import i18n, { type Namespace, type TFunction } from 'i18next'
-import { use } from 'react'
+import { use, useCallback } from 'react'
 import { initReactI18next } from 'react-i18next'
 import { en } from './locales/en'
+import { inEveryLocale, type LocalText } from './local-text'
 import { LOCALES, type Locale } from './locale'
 import type { LocaleResources } from './types'
 
@@ -64,9 +65,20 @@ export function useFixedT<N extends Namespace>(locale: Locale, namespace: N): TF
   return i18n.getFixedT(locale, namespace)
 }
 
+export function useEveryLocale<N extends Namespace>(
+  namespace: N,
+): (say: (t: TFunction<N>) => string) => LocalText {
+  use(allLocalesReady())
+  return useCallback(
+    (say) => inEveryLocale((locale) => say(i18n.getFixedT(locale, namespace))),
+    [namespace],
+  )
+}
+
 export { i18n }
 
 export { formatDecimal, formatPercent } from './format-number'
+export { useListFormat } from './format-list'
 export { isLocalText, isWrittenText, localText, type LocalText } from './local-text'
 export { LOCALES, type Locale } from './locale'
 export { useLocale } from './use-locale'

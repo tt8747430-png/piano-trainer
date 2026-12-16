@@ -187,7 +187,9 @@ export function ChordExplorer({
             label={t('practice:chords.voicing.label')}
             render={
               <FloatingPiece
-                label={`${t('practice:chords.voicing.label')}: ${t(`practice:chords.voicing.names.${chord.voicing}`)}`}
+                label={t('practice:chords.voicing.labelled', {
+                  voicing: t(`practice:chords.voicing.names.${chord.voicing}`),
+                })}
                 caption={t(`practice:chords.voicing.captions.${chord.voicing}`)}
               >
                 <VoicingPicture placed={placed} />
@@ -254,7 +256,7 @@ export function ChordExplorer({
             align="end"
             render={
               <FloatingPiece
-                label={`${t('practice:hands')}: ${t(`common:hands.${handsShown}`)}`}
+                label={t('practice:handsAre', { hands: t(`common:hands.${handsShown}`) })}
                 caption={t('practice:hands')}
                 disabled={!handsChoice}
               >

@@ -54,7 +54,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
                 detail={
                   [
                     t('lessonNumber', { n: i + 1 }),
-                    after.length > 0 ? t('after', { lessons: after.join(', ') }) : null,
+                    after.length > 0 ? t('after', { lessons: after.map(String) }) : null,
                   ]
                     .filter(Boolean)
                     .join(' · ') || undefined

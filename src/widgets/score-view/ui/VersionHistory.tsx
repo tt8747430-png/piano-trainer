@@ -45,7 +45,7 @@ export function VersionHistory({
   moments: readonly Moment[]
   onRestore: (moment: Moment) => void
 }) {
-  const { t } = useTranslation('player')
+  const { t } = useTranslation(['player', 'common'])
   const laptop = useMediaQuery(LAPTOP)
   const said = useMomentSaid()
   const changes = useChanges()
@@ -80,7 +80,7 @@ export function VersionHistory({
           <button
             type="button"
             onClick={() => onOpenChange(false)}
-            title={`${t('history.close')} · Esc`}
+            title={t('common:shortcutTip', { label: t('history.close'), keys: 'Esc' })}
             className="flex h-10 shrink-0 cursor-pointer items-center gap-1.5 rounded-pill bg-on-band pr-4 pl-3 text-subhead font-semibold text-band"
           >
             <X aria-hidden className="size-4.5" strokeWidth={2} />

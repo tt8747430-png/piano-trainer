@@ -90,6 +90,7 @@ export const settings: LocaleResources['settings'] = {
   backup: {
     label: 'Резервная копия',
     save: 'Сохранить резервную копию',
+    fileName: 'piano-trainer-{{date}}',
     restore: 'Восстановить из файла',
     notBackup: 'Этот файл не является резервной копией Piano Trainer.',
     title: 'Восстановить эту копию?',
@@ -180,6 +181,7 @@ export const settings: LocaleResources['settings'] = {
       checking: 'Проверка…',
       downloading: 'Загрузка…',
       ready: 'Доступно обновление',
+      settingsReady: '$t(common:nav.settings), $t(settings:about.update.ready)',
       installing: 'Перезапуск…',
       offline: 'Недоступно без сети',
       failed: 'Сбой проверки. Повторите',

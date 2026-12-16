@@ -82,6 +82,7 @@ export interface IndexNames {
   readonly pageNames: (page: PracticePageId) => readonly string[]
   readonly quality: (quality: ChordQuality) => string
   readonly scale: (kind: ScaleKind) => string
+  readonly scaleOn: (root: SpelledNote, kind: ScaleKind) => string
   readonly key: (key: Key) => string
   readonly songCount: (count: number) => string
 }
@@ -323,11 +324,10 @@ function typedScale(query: string, names: IndexNames): IndexEntry | undefined {
       ? 'natural'
       : SCALE_KINDS.find((each) => each === wanted || foldText(names.scale(each)) === wanted)
   if (!root || !kind) return undefined
-  const name = names.scale(kind)
   return {
     id: 'scales:typed',
     kind: 'scales',
-    title: `${printedNote(root)} ${name.charAt(0).toLocaleLowerCase()}${name.slice(1)}`,
+    title: names.scaleOn(root, kind),
     detail: names.page('scales').title,
     words: [],
     target: { opens: 'scale', scale: kind, root },

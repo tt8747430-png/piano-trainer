@@ -70,12 +70,14 @@ export function BandPill({
   value,
   className,
   ...props
-}: { label: string; value: ReactNode } & Omit<ComponentProps<'button'>, 'children'>) {
+}: { label: string; value: string } & Omit<ComponentProps<'button'>, 'children'>) {
+  const { t } = useTranslation('common')
   return (
     <ToolbarItem>
       <button
         type="button"
         aria-haspopup="dialog"
+        aria-label={t('pickedValue', { value, label })}
         title={label}
         {...props}
         className={cn(

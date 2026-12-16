@@ -67,7 +67,10 @@ function MonthChart() {
             return (
               <li
                 key={day}
-                aria-label={`${weekdaySaid(dateOfDay(day), locale)}: ${time(played)}`}
+                aria-label={t('profile.week.day', {
+                  day: weekdaySaid(dateOfDay(day), locale),
+                  time: time(played),
+                })}
                 title={`${shortDateSaid(dateOfDay(day), locale)} · ${time(played)}`}
                 className={cn(
                   'relative min-w-0 flex-1',

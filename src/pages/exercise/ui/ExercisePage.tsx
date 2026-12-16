@@ -288,7 +288,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               }
               trigger={
                 <FloatingPiece
-                  label={`${t('practice:exercisePage.key')}: ${printedNote(choice.root)}`}
+                  label={t('practice:exercisePage.keyIs', { key: printedNote(choice.root) })}
                   caption={t('practice:exercisePage.key')}
                   round
                   aria-haspopup="dialog"

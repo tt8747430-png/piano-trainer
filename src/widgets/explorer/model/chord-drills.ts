@@ -54,9 +54,14 @@ const inKey = (chords: readonly Chord[], key: Key): ChordDrill | null => {
 const lined = (drill: ChordDrill | null, line: string): ChordDrill | null =>
   drill ? { ...drill, line } : null
 
-const overTheRoot = (chord: Chord): string => {
+export interface OverTheRootWords {
+  readonly hands: (left: string, right: string) => string
+  readonly next: (line: string, left: string) => string
+}
+
+const overTheRoot = (chord: Chord, words: OverTheRootWords): string => {
   const names = spellChord(chord.root, chord.quality).map((tone) => printedNote(tone.note))
-  return `LH ${names[0] ?? ''} · RH ${names.join(' ')}`
+  return words.hands(names[0] ?? '', names.join(' '))
 }
 
 export function diatonically(chord: Chord): (ChordDrill & { readonly home: Key }) | null {
@@ -78,12 +83,16 @@ export function diatonically(chord: Chord): (ChordDrill & { readonly home: Key }
   return { ...drill, home: key, line: `${chords.slice(0, 4).map(symbolOf).join(' · ')} …` }
 }
 
-export function overTheRootDrill(chords: readonly Chord[], key: Key): ChordDrill | null {
+export function overTheRootDrill(
+  chords: readonly Chord[],
+  key: Key,
+  words: OverTheRootWords,
+): ChordDrill | null {
   const [first, second] = chords
   if (!first) return null
   const line = second
-    ? `${overTheRoot(first)} · LH ${printedNote(second.root)} …`
-    : overTheRoot(first)
+    ? words.next(overTheRoot(first, words), printedNote(second.root))
+    : overTheRoot(first, words)
   return lined(inKey(chords.length > 1 ? chords : [first, first, first, first], key), line)
 }
 

@@ -16,7 +16,7 @@ function statusLine(
   const { status } = connection
   switch (status.state) {
     case 'connected':
-      return t('midi.connected', { devices: chosen ?? status.devices.join(', ') })
+      return t('midi.connected', { devices: chosen === null ? status.devices : [chosen] })
     case 'away':
       return t('midi.away', { device: status.device })
     case 'denied':

@@ -1,5 +1,6 @@
 import { Minus, Plus } from 'lucide-react'
 import { useId } from 'react'
+import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { NumberEntry } from './NumberEntry'
 
@@ -27,10 +28,13 @@ export function Stepper({
   disabled?: boolean
   wide?: boolean
   onChange: (value: number) => void
-  decrease: string
-  increase: string
+  decrease?: string
+  increase?: string
 }) {
+  const { t } = useTranslation('common')
   const said = useId()
+  const less = decrease ?? t('stepper.decrease', { label })
+  const more = increase ?? t('stepper.increase', { label })
   if (typed)
     return (
       <>
@@ -41,8 +45,8 @@ export function Stepper({
           max={max}
           step={step}
           disabled={disabled}
-          decrease={decrease}
-          increase={increase}
+          decrease={less}
+          increase={more}
           describedBy={said}
           onChange={onChange}
         />
@@ -52,7 +56,7 @@ export function Stepper({
       </>
     )
   const button = (by: -1 | 1) => {
-    const name = by < 0 ? decrease : increase
+    const name = by < 0 ? less : more
     const next = value + by * step
     const Icon = by < 0 ? Minus : Plus
     return (

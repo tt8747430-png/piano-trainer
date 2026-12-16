@@ -1,5 +1,6 @@
 import { useRef, useState, type MouseEvent, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useListFormat } from '@/shared/i18n'
 import { useShallow } from 'zustand/react/shallow'
 import {
   barNumber,
@@ -81,6 +82,7 @@ const UNDO_SHOWN = 12
 
 export function ScoreMenu({ children }: { children: ReactNode }) {
   const { t } = useTranslation('editor')
+  const list = useListFormat()
   const { store, actions, view, takes } = useScoreEditorContext()
   const [open, setOpen] = useState(false)
   const [byTouch, setByTouch] = useState(false)
@@ -213,7 +215,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
       ...(added > 0 ? [t('undoHistory.added', { count: added })] : []),
       ...(removed > 0 ? [t('undoHistory.removed', { count: removed })] : []),
     ]
-    const said = what.length > 0 ? what.join(', ') : t('undoHistory.changed')
+    const said = what.length > 0 ? list(what) : t('undoHistory.changed')
     const bar = bars[0]
     return bar === undefined
       ? said

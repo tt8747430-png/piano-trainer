@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useState } from 'react'
-import { useTranslation } from 'react-i18next'
+import { Trans, useTranslation } from 'react-i18next'
 import { useOnline, useUp } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { FormField } from '@/shared/ui'
@@ -9,6 +9,9 @@ import { emailProblem, passwordProblem } from '../model/fields'
 import { useAuthSubmit } from '../model/use-auth-submit'
 import { ACCOUNT_LINK, AccountHead, AccountScreen, OfflineLine, ProblemLine } from './AccountScreen'
 import { SocialButtons } from './SocialButtons'
+
+const LEGAL_LINK =
+  "relative font-semibold text-link before:absolute before:-inset-x-1 before:-inset-y-3.25 before:content-[''] hover:underline"
 
 type Field = 'name' | 'email' | 'password'
 
@@ -84,21 +87,14 @@ export function SignUpPage() {
           {t('signUp.submit')}
         </Button>
         <p className="text-center text-sm leading-[1.45] text-pretty text-muted-foreground">
-          {t('signUp.agree')}{' '}
-          <Link
-            to="/legal/terms"
-            className="relative font-semibold text-link before:absolute before:-inset-x-1 before:-inset-y-3.25 before:content-[''] hover:underline"
-          >
-            {t('signUp.terms')}
-          </Link>{' '}
-          {t('signUp.and')}{' '}
-          <Link
-            to="/legal/privacy"
-            className="relative font-semibold text-link before:absolute before:-inset-x-1 before:-inset-y-3.25 before:content-[''] hover:underline"
-          >
-            {t('signUp.privacy')}
-          </Link>
-          .
+          <Trans
+            t={t}
+            i18nKey="signUp.agreement"
+            components={{
+              terms: <Link to="/legal/terms" className={LEGAL_LINK} />,
+              privacy: <Link to="/legal/privacy" className={LEGAL_LINK} />,
+            }}
+          />
         </p>
       </form>
       <p className="flex flex-wrap items-center justify-center gap-0.5 text-subhead text-muted-foreground">

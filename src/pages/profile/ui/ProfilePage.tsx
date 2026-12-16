@@ -27,9 +27,7 @@ export function ProfilePage() {
     unread > 0
       ? t('profile.notifications.unread', { count: unread })
       : t('profile.notifications.open')
-  const gear = updateReady
-    ? `${t('common:nav.settings')}, ${t('settings:about.update.ready')}`
-    : t('common:nav.settings')
+  const gear = updateReady ? t('settings:about.update.settingsReady') : t('common:nav.settings')
   return (
     <div className="flex flex-col gap-2 lg:gap-4">
       <ScreenHeader

@@ -296,7 +296,7 @@ function ColourRow({
           ) : null}
           <input
             type="color"
-            aria-label={`${label}: ${t('style.custom')}`}
+            aria-label={t('labelled', { label, value: t('style.custom') })}
             value={custom ? value : '#888888'}
             onChange={(event) => {
               const colour = event.target.value

@@ -34,7 +34,7 @@ export function EditorActions({ phone = false }: { phone?: boolean }) {
       <Button
         size="icon"
         aria-label={play}
-        title={`${play} (${t('shortcuts.space')})`}
+        title={t('shortcuts.withSpace', { action: play })}
         disabled={recording}
         className="rounded-pill"
         onClick={actions.togglePlay}

@@ -166,6 +166,12 @@ export const player = {
     'A pattern is what your two hands play together, each its own part. Choose a hand to change its part alone: the music changes at once, and the pattern becomes your own mix. Back to the pattern brings its own parts back.',
   yourMix: '{{pattern}}, your mix',
   yourPart: 'Your choice',
+  patternChangedSaid_both: 'Pattern: {{name}}, both hands changed',
+  patternChangedSaid_rh: 'Pattern: {{name}}, right hand changed',
+  patternChangedSaid_lh: 'Pattern: {{name}}, left hand changed',
+  patternSaid: 'Pattern: {{name}}',
+  partChosenSaid: '{{hand}}: {{name}}, your choice',
+  partSaid: '{{hand}}: {{name}}',
   backToPattern: 'Back to the pattern',
   staves: {
     title: 'Staves',

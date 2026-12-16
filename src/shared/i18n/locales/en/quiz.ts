@@ -74,6 +74,11 @@ export const quiz = {
   prompt: {
     buildChord: 'Build {{symbol}}',
     buildChordIn: 'Build {{symbol}}, {{position}}',
+    signatureOf: '{{key}}: {{signature}}',
+    inPosition_third: '{{prompt}}, 3rd inversion',
+    inPosition_second: '{{prompt}}, 2nd inversion',
+    inPosition_first: '{{prompt}}, 1st inversion',
+    inPosition_root: '{{prompt}}, root position',
     nameChord: 'Which chord is this?',
     buildScale: 'Build {{scale}}',
     hearChord: 'Which chord do you hear?',

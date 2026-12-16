@@ -3,7 +3,7 @@ import { Eraser, Music2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { PinnedKeyboard, useFoldKeys } from '@/features/playback'
-import { useKeyName } from '@/shared/i18n'
+import { useKeyName, useListFormat } from '@/shared/i18n'
 import { partsParams, useSetSearch } from '@/shared/lib'
 import { keyFromParam, keyParam, keysAround, noteParam, scalesHolding } from '@/shared/lib/music'
 import { chordSounds } from '@/shared/lib/schedule'
@@ -47,6 +47,7 @@ const TRY = [
 
 export function ChordFinderPage() {
   const { t } = useTranslation(['practice', 'music'])
+  const list = useListFormat()
   const view = useSearch({ from: '/shell/practice/chord-finder' })
   const change = useSetSearch<ChordFinderView>()
   const finder = useChordFinder(view)
@@ -154,7 +155,7 @@ export function ChordFinderPage() {
             {holding.length > 0 ? (
               <GroupLink
                 label={t('practice:chordFinder.inKeys')}
-                value={holding.map(({ key }) => keyName(key)).join(', ')}
+                value={list(holding.map(({ key }) => keyName(key)))}
                 onClick={() => setKeysOpen(true)}
               />
             ) : null}

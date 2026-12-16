@@ -4,7 +4,7 @@ import { useLocale } from '@/shared/i18n'
 import { dateSaid, downloadFile, keepsSaves, safeLocalStorage } from '@/shared/lib'
 import { RowButton, ConfirmDialog, Problem } from '@/shared/ui'
 import {
-  backupName,
+  backupDay,
   hasOtherVersions,
   readBackup,
   restoreBackup,
@@ -34,7 +34,7 @@ export function BackupFields({
     const now = new Date()
     downloadFile(
       new TextEncoder().encode(writeBackup(storage, now)),
-      backupName(now),
+      `${t('backup.fileName', { date: backupDay(now) })}.json`,
       'application/json',
     )
     keepStorage()

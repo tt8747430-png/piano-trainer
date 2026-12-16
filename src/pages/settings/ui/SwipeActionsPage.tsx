@@ -31,7 +31,7 @@ const withSlot = (bar: readonly BarAct[], index: 0 | 1, next: Slot): BarAct[] =>
 }
 
 function Side({ surface, title, info }: { surface: BarSurface; title: string; info?: string }) {
-  const { t } = useTranslation('settings')
+  const { t } = useTranslation(['settings', 'common'])
   const settings = useSettingsStoreApi()
   const bar = useSettings((state) => barOf(state.bars, surface))
   const name = (slot: Slot) => (slot === 'none' ? t('bars.noAction') : t(`bars.act.${slot}`))
@@ -49,7 +49,7 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
           return (
             <MenuPicker<Slot>
               key={index}
-              label={`${title}: ${label}`}
+              label={t('common:labelled', { label: title, value: label })}
               value={value}
               options={[
                 { value: 'none' as const, label: name('none'), icon: glyph('none', 'size-5') },

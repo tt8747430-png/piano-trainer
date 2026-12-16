@@ -197,7 +197,9 @@ export function RunView({
         <FloatingActions>
           <FloatingPieces label={t('practice:transport')}>
             <FloatingPiece
-              label={`${t('practice:scales.tempo')}: ${t('music:bpm', { tempo: scale.tempo })}`}
+              label={t('practice:scales.tempoIs', {
+                tempo: t('music:bpm', { tempo: scale.tempo }),
+              })}
               caption={t('music:tempoField.bpm')}
               round
               aria-haspopup="dialog"
@@ -240,7 +242,7 @@ export function RunView({
               align="end"
               render={
                 <FloatingPiece
-                  label={`${t('practice:hands')}: ${t(`common:hands.${hands}`)}`}
+                  label={t('practice:handsAre', { hands: t(`common:hands.${hands}`) })}
                   round
                 >
                   <HandsPicture hands={hands} />

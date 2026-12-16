@@ -35,7 +35,7 @@ import { LiveKeyboard } from '@/features/playback'
 import { discardDraft, restoreDraft, saveDraft, saveProgression } from '@/features/manage-items'
 import { saveOnline } from '@/features/share'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
-import { localText, useKeyName, useLocale } from '@/shared/i18n'
+import { localText, useKeyName, useLocale, useListFormat } from '@/shared/i18n'
 import {
   cn,
   downloadFile,
@@ -265,7 +265,8 @@ export function ChordPlayer({
   const palette = useSearchPalette()
   const openShortcuts = useOpenShortcuts()
   const sheets = useChordSheetsStoreApi()
-  const { t } = useTranslation(['practice', 'common', 'player', 'piece'])
+  const { t } = useTranslation(['practice', 'common', 'player', 'piece', 'songs'])
+  const list = useListFormat()
   const { audio } = useServices()
   const making = useRef(false)
   const locale = useLocale()
@@ -592,7 +593,7 @@ export function ChordPlayer({
         bass: t('chordPlayer.settings.bass'),
         drums: t('chordPlayer.settings.drums'),
       }),
-      midiFileName(name, entry.tempo),
+      midiFileName(t('songs:export.files.midi', { title: name, tempo: entry.tempo })),
       'audio/midi',
     )
   const exportAudio = useLatestCallback(async function makeAudio(): Promise<void> {
@@ -872,13 +873,16 @@ export function ChordPlayer({
                 <RailButton
                   label={t('chordPlayer.rail.search')}
                   icon={Search}
-                  tip={`${t('chordPlayer.rail.search')} · ⌘K`}
+                  tip={t('common:shortcutTip', { label: t('chordPlayer.rail.search'), keys: '⌘K' })}
                   onClick={() => palette.open()}
                 />
                 <RailButton
                   label={t('chordPlayer.rail.shortcuts')}
                   icon={Keyboard}
-                  tip={`${t('chordPlayer.rail.shortcuts')} · ?`}
+                  tip={t('common:shortcutTip', {
+                    label: t('chordPlayer.rail.shortcuts'),
+                    keys: '?',
+                  })}
                   onClick={openShortcuts}
                 />
               </>
@@ -964,7 +968,7 @@ export function ChordPlayer({
                     names={prefs.names}
                     lit={lit?.section === index ? lit.index : null}
                     beat={lit?.section === index ? beat : null}
-                    tag={prefs.follow ? marksLine(section.marks, t) : null}
+                    tag={prefs.follow ? marksLine(section.marks, t, list) : null}
                     onTag={setTagged}
                     selected={!lit && picked?.section === index ? picked.index : null}
                     variations={variations.length}
@@ -1142,7 +1146,6 @@ export function ChordPlayer({
                 <BandPill
                   label={t('chordPlayer.playback.key')}
                   value={keyName(shown.key)}
-                  aria-label={`${keyName(shown.key)}, ${t('chordPlayer.playback.key')}`}
                   aria-expanded={popped === 'key'}
                 />
               }
@@ -1158,7 +1161,6 @@ export function ChordPlayer({
                 <BandPill
                   label={t('chordPlayer.tempo')}
                   value={t('chordPlayer.bpm', { count: entry.tempo })}
-                  aria-label={`${t('chordPlayer.bpm', { count: entry.tempo })}, ${t('chordPlayer.tempo')}`}
                   aria-expanded={popped === 'tempo'}
                 />
               }
@@ -1174,7 +1176,6 @@ export function ChordPlayer({
                 <BandPill
                   label={t('chordPlayer.style')}
                   value={styleName}
-                  aria-label={`${styleName}, ${t('chordPlayer.style')}`}
                   aria-expanded={popped === 'style'}
                 />
               }

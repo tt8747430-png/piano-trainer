@@ -4,7 +4,7 @@ import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { blankBlock, type InsertableBlock, type LessonBlock } from '@/entities/lesson'
 import { PATTERN_IDS } from '@/entities/pattern'
 import { piecesPlaying } from '@/entities/piece'
-import type { Locale } from '@/shared/i18n'
+import type { Locale, LocalText } from '@/shared/i18n'
 import {
   blockStart,
   duplicateBlock,
@@ -50,13 +50,20 @@ export function firstPattern(): LessonBlock | null {
   return null
 }
 
-const nodeOf = (kind: Insertable, locale: Locale): DocNode | null => {
-  const block = kind === 'pattern' ? firstPattern() : blankBlock(kind)
+export type VersionName = (n: number) => LocalText
+
+const nodeOf = (kind: Insertable, locale: Locale, versionName: VersionName): DocNode | null => {
+  const block = kind === 'pattern' ? firstPattern() : blankBlock(kind, versionName)
   return block ? blockNode(block, locale) : null
 }
 
-export function insertBlock(editor: Editor, kind: Insertable, locale: Locale): void {
-  const made = nodeOf(kind, locale)
+export function insertBlock(
+  editor: Editor,
+  kind: Insertable,
+  locale: Locale,
+  versionName: VersionName,
+): void {
+  const made = nodeOf(kind, locale, versionName)
   if (!made) return
   const { state } = editor
   const fixed = fixedBlocks(state.doc)

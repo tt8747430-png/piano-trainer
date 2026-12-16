@@ -58,8 +58,6 @@ export function KeepBars({
             max={take.fromBar + whole.last}
             onChange={(bar) => row.set(bar - take.fromBar)}
             format={(bar) => String(printedBarNumber(bars, bar - 1, pickup))}
-            decrease={`${row.label} −`}
-            increase={`${row.label} +`}
           />
         </div>
       ))}

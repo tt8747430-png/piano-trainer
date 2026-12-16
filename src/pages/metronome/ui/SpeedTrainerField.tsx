@@ -38,8 +38,6 @@ export function SpeedTrainerField({
             max={max}
             format={format}
             onChange={(value) => onChange({ [key]: value })}
-            decrease={`${t(`metronome.speed.${key}`)} −`}
-            increase={`${t(`metronome.speed.${key}`)} +`}
           />
         </GroupRow>
       ))}

@@ -43,12 +43,14 @@ export function ReportsTab() {
                     ) : null}
                   </div>
                   <span className="text-sm leading-natural text-muted-foreground">
-                    {t('reports.by', { name: report.authorName })} · “
-                    {report.note.trim() ||
-                      (isReason(report.reason)
-                        ? t(`songs:public.reasons.${report.reason}`)
-                        : report.reason)}
-                    ”
+                    {t('reports.byNote', {
+                      name: report.authorName,
+                      note:
+                        report.note.trim() ||
+                        (isReason(report.reason)
+                          ? t(`songs:public.reasons.${report.reason}`)
+                          : report.reason),
+                    })}
                   </span>
                   <div className="-ms-2 flex flex-wrap gap-1">
                     <Act onClick={() => void admin.hide(report.itemId, !report.hidden).then(after)}>

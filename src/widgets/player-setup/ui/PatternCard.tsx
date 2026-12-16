@@ -64,7 +64,7 @@ function HandButton({
     <button
       type="button"
       data-setup-page={page}
-      aria-label={`${label}: ${name}${changed ? `, ${t('yourPart')}` : ''}`}
+      aria-label={t(changed ? 'partChosenSaid' : 'partSaid', { hand: label, name })}
       onClick={() => openPage(page)}
       className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
     >
@@ -118,7 +118,11 @@ export function PatternCard({
             <button
               type="button"
               data-setup-page="pattern"
-              aria-label={`${t('pattern')}: ${name}${changed ? `, ${t(`changed.${changed}`).toLowerCase()}` : ''}`}
+              aria-label={
+                changed
+                  ? t('patternChangedSaid', { name, context: changed })
+                  : t('patternSaid', { name })
+              }
               onClick={() => openPage('pattern')}
               className="flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
             >

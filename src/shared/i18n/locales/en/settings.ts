@@ -88,6 +88,7 @@ export const settings = {
   backup: {
     label: 'Backup',
     save: 'Save a backup',
+    fileName: 'piano-trainer-{{date}}',
     restore: 'Restore from a file',
     notBackup: 'This file is not a Piano Trainer backup.',
     title: 'Restore this backup?',
@@ -176,6 +177,7 @@ export const settings = {
       checking: 'Checking…',
       downloading: 'Downloading…',
       ready: 'Update available',
+      settingsReady: '$t(common:nav.settings), $t(settings:about.update.ready)',
       installing: 'Restarting…',
       offline: 'Unavailable offline',
       failed: 'Check failed. Try again',

@@ -62,7 +62,7 @@ function StepRow({
     step.kind === 'lesson'
       ? [
           number === undefined ? null : t('lessonNumber', { n: number }),
-          after.length > 0 ? t('after', { lessons: after.join(', ') }) : null,
+          after.length > 0 ? t('after', { lessons: after.map(String) }) : null,
         ]
       : [
           t(`kind.${step.kind}`),

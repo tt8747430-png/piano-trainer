@@ -10,3 +10,8 @@ export const isWrittenText = (value: unknown): value is LocalText =>
   isLocalText(value) && LOCALES.every((locale) => value[locale].trim() !== '')
 
 export const localText = (text: LocalText, locale: Locale): string => text[locale]
+
+export const inEveryLocale = (say: (locale: Locale) => string): LocalText => ({
+  en: say('en'),
+  ru: say('ru'),
+})

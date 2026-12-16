@@ -1,5 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useListFormat } from '@/shared/i18n'
 import { selectScaleStaff, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScaleStaff } from '@/features/preferences'
 import { BackButton, GroupLink, GroupRows, GroupSwitch, Sheet, SheetContent } from '@/shared/ui'
@@ -21,6 +22,7 @@ export function ScaleLayout({
   children: ReactNode
 }) {
   const { t } = useTranslation('practice')
+  const list = useListFormat()
   const sheet = useScaleSettingsSheet()
   const store = useSettingsStoreApi()
   const staff = useSettings(selectScaleStaff)
@@ -73,7 +75,7 @@ export function ScaleLayout({
                 aria-haspopup={undefined}
                 value={
                   written.length
-                    ? written.map((layer) => t(`scaleStaff.${layer}`)).join(', ')
+                    ? list(written.map((layer) => t(`scaleStaff.${layer}`)))
                     : t('scaleStaff.none')
                 }
                 onClick={() => setOnStaff(true)}

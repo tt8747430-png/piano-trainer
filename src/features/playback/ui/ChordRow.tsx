@@ -10,6 +10,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useListFormat } from '@/shared/i18n'
 import {
   chordSymbol,
   printedSymbol,
@@ -229,6 +230,7 @@ export function RowStaff({ spans = false }: { spans?: boolean }) {
 
 export function RowRoles() {
   const { t } = useTranslation('music')
+  const list = useListFormat()
   const { chords, sounding, playChord } = useRow()
   return (
     <div className="flex flex-col gap-4 lg:gap-5">
@@ -238,10 +240,10 @@ export function RowRoles() {
           const name = printedSymbol(symbol ?? chordSymbol(chord))
           const next = chords[(place + 1) % chords.length]?.chord ?? chord
           const move = rootMove(chord.root, next.root)
-          const said = [
+          const said = list([
             t(`harmony.role.${role.role}`),
             ...(role.colour ? [t(`harmony.colour.${role.colour}`)] : []),
-          ].join(', ')
+          ])
           return (
             <RoleTile
               key={place}

@@ -25,17 +25,21 @@ export function usePlayerFiles({
   graphics,
   piano,
 }: PlayerMusic): ExportFiles {
-  const { t } = useTranslation('common')
+  const { t } = useTranslation(['common', 'songs'])
   const staffTitle = useStaffTitle()
   const audioOf = useAudioExport()
   const names = {
     staff: (place: number) => staffTitle(staves[place], place),
-    rh: t('hands.rh'),
-    lh: t('hands.lh'),
+    rh: t('common:hands.rh'),
+    lh: t('common:hands.lh'),
   }
   return {
     musicXml,
-    midi: () => exportMidi({ ...music, names }),
+    midi: () =>
+      exportMidi(
+        { ...music, names },
+        t('songs:export.files.midi', { title: music.title, tempo: music.tempo }),
+      ),
     audio: audioOf(music),
     graphics,
     parts: instrumentCount(staves, piano) > 1,

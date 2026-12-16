@@ -4,6 +4,7 @@ import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
 import { reactRefresh } from 'eslint-plugin-react-refresh'
 import boundaries from 'eslint-plugin-boundaries'
+import i18next from 'eslint-plugin-i18next'
 import globals from 'globals'
 
 const FSD_LAYERS = ['app', 'pages', 'widgets', 'features', 'entities', 'shared']
@@ -54,6 +55,65 @@ const fsdDependencyRules = [
       'Import another slice through its index.ts (e.g. @/entities/settings), never a deep path.',
   },
 ]
+
+const SYMBOLS_IN_JSX = [
+  '·',
+  '–',
+  '—',
+  '-',
+  '(',
+  ')',
+  '/',
+  '=',
+  '?',
+  '×',
+  '›',
+  '↑',
+  '↓',
+  '↵',
+  '✓',
+  '●',
+  '0',
+  '3',
+  '4',
+  '−50',
+  '+50',
+  '6°',
+  'Esc',
+  'A',
+  'Aa',
+  'C',
+  'G',
+  'm',
+  'IV',
+  'C⁶',
+  '(C)',
+  '(p)',
+  '8ve',
+  'tr',
+  'cr.',
+  'poco',
+  'poco a p.',
+  'molto',
+  'Allo',
+  'c.♩',
+  '♩÷2',
+  '♩×2',
+  '𝄞',
+  '𝆗',
+  '𝅘𝅥𝅮=𝅘𝅥𝅮',
+  '𝆮⌒𝆮',
+  '𝆮 𝆮',
+]
+const TEXT_PROPS =
+  '/^(aria-label|aria-description|aria-roledescription|aria-valuetext|aria-placeholder|title|alt|placeholder|label|tip|detail|description|hint|info|meaning|decrease|increase|caption|heading|subtitle|secondary|summary|empty)$/'
+const TEXT_PROP = `JSXAttribute[name.name=${TEXT_PROPS}]`
+const WORDS = 'Literal[value=/\\p{L}/u]'
+const GLUE = 'TemplateLiteral > TemplateElement[value.raw=/[\\p{L}:(),+−]/u]'
+const literalText = (selector) => ({
+  selector,
+  message: 'Text a person sees or hears comes from the translation files (t, Trans).',
+})
 
 export default defineConfig(
   globalIgnores(['dist', 'dev-dist', 'coverage', 'public', '.claude', '.impeccable', 'piano-data']),
@@ -116,6 +176,29 @@ export default defineConfig(
             },
           ],
         },
+      ],
+    },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['**/*.test.tsx'],
+    plugins: { i18next },
+    rules: {
+      'i18next/no-literal-string': [
+        'error',
+        {
+          mode: 'jsx-text-only',
+          words: {
+            exclude: SYMBOLS_IN_JSX.map((symbol) => symbol.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')),
+          },
+        },
+      ],
+      'no-restricted-syntax': [
+        'error',
+        literalText(`${TEXT_PROP} > ${WORDS}`),
+        literalText(`${TEXT_PROP} > JSXExpressionContainer > ${WORDS}`),
+        literalText(`${TEXT_PROP} > JSXExpressionContainer > ConditionalExpression > ${WORDS}`),
+        literalText(`${TEXT_PROP} > JSXExpressionContainer > ${GLUE}`),
       ],
     },
   },

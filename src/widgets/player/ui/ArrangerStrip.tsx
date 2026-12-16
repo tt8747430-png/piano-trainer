@@ -112,7 +112,7 @@ export function ArrangerStrip({
     status === null
       ? t('common:midi.connecting')
       : status.state === 'connected'
-        ? t('common:midi.connected', { devices: status.device })
+        ? t('common:midi.connected', { devices: [status.device] })
         : t(
             `chordPlayer.arranger.alone.${status.state === 'no-device' ? 'noDevice' : status.state}`,
           )

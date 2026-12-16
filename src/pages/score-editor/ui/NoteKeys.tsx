@@ -450,7 +450,7 @@ function SelectKey() {
 }
 
 function StartInputKey() {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const { actions } = useScoreEditorContext()
   const on = useEditorState((state) => state.caretShown)
   const label = t('toolbox.startInput')
@@ -459,7 +459,7 @@ function StartInputKey() {
     <PaletteKey
       label={label}
       tool="startInput"
-      tip={`${label} (${keys.join(' ')})`}
+      tip={t('common:keyTip', { label, keys: keys.join(' ') })}
       pressed={on}
       onClick={() => actions.dispatch({ type: 'noteInput' })}
     >
@@ -509,13 +509,13 @@ function ChordsKey() {
 }
 
 function InsertKey() {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const { actions } = useScoreEditorContext()
   const on = useEditorState((state) => state.insert)
   const scope = useEditorState((state) => state.insertScope)
   return (
     <CornerKey
-      label={`${t('mode.insert')} (${t(`toolbox.insert.${scope}`)})`}
+      label={t('common:withNote', { label: t('mode.insert'), note: t(`toolbox.insert.${scope}`) })}
       tool="insert"
       pressed={on}
       onTap={() => actions.dispatch({ type: 'insert' })}
@@ -868,7 +868,7 @@ export function DotKey() {
   )
   return (
     <CornerKey
-      label={`${t('toolbox.dotted')} (${t('toolbox.dots', { count: dotting })})`}
+      label={t('toolbox.dottedCount', { count: dotting })}
       tool="dot"
       pressed={(shown?.dots ?? 0) > 0}
       disabled={!dottable}
@@ -1132,7 +1132,7 @@ const GRACE_GLYPHS = {
 const GRACE_KINDS = ['acciaccatura', 'appoggiatura'] as const satisfies readonly GraceKind[]
 
 function GraceKey() {
-  const { t } = useTranslation('editor')
+  const { t } = useTranslation(['editor', 'common'])
   const { actions } = useScoreEditorContext()
   const kind = useEditorState((state) => state.graceKind)
   const on = useEditorState((state) =>
@@ -1141,7 +1141,10 @@ function GraceKey() {
   const onStaff = useEditorState((state) => state.layer !== 'chords')
   return (
     <CornerKey
-      label={`${t('toolbox.grace.label')} (${t(`toolbox.grace.${kind}`)})`}
+      label={t('common:withNote', {
+        label: t('toolbox.grace.label'),
+        note: t(`toolbox.grace.${kind}`),
+      })}
       tool="grace"
       pressed={on}
       disabled={!onStaff}

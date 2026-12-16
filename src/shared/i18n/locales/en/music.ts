@@ -8,6 +8,7 @@ export const music = {
     second: '2nd inversion',
     third: '3rd inversion',
   },
+  positionKeys: '{{position}}: {{notes}}',
   position: {
     from: {
       '3rd': 'From the 3rd',
@@ -149,6 +150,7 @@ export const music = {
     bebopMajor: 'bebop major',
     bebopDominant: 'bebop dominant',
   },
+  scaleOn: '{{root}} {{scale}}',
   tempoField: {
     beat: 'Beat',
     bpm: 'BPM',
@@ -177,6 +179,7 @@ export const music = {
     label: 'Key',
     major: '{{tonic}} major',
     minor: '{{tonic}} minor',
+    pair: '{{major}} major / {{minor}} minor',
     mode: 'Major or minor',
     majorMode: 'Major',
     minorMode: 'Minor',
@@ -232,6 +235,7 @@ export const music = {
         page: 'Printed A4 pages, as the score will print.',
         panorama: 'One continuous system that scrolls sideways.',
       },
+      described: '{{layout}}: {{description}}',
     },
     noteNames: 'Note names',
     chordNames: 'Chord symbols',

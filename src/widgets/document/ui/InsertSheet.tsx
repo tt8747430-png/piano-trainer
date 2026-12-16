@@ -2,7 +2,7 @@ import type { Editor } from '@tiptap/core'
 import { Plus, SearchX } from 'lucide-react'
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Locale } from '@/shared/i18n'
+import { useEveryLocale, type Locale } from '@/shared/i18n'
 import { LAPTOP, matchesQuery, useMediaQuery } from '@/shared/lib'
 import { KindTile, Said, SearchField, Sheet, SheetContent, type MenuAction } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -10,12 +10,14 @@ import { insertActions } from './menus'
 
 export function InsertSheet({ editor, locale }: { editor: Editor; locale: Locale }) {
   const { t } = useTranslation('learn')
+  const everyLocale = useEveryLocale('learn')
+  const versionName = (n: number) => everyLocale((words) => words('edit.doc.version', { n }))
   const laptop = useMediaQuery(LAPTOP)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const search = useRef<HTMLDivElement>(null)
   const groups: { name: string; actions: MenuAction[] }[] = []
-  for (const action of insertActions(editor, locale, t)) {
+  for (const action of insertActions(editor, locale, t, versionName)) {
     if (!matchesQuery([action.label], query)) continue
     const name = action.group ?? ''
     const last = groups.at(-1)

@@ -29,7 +29,7 @@ export function GroupMembers({
   )
   const count = read.kind === 'ready' ? read.value.length : group.members
   return (
-    <SettingsGroup flush title={`${t('groups.membersTitle')} (${count})`}>
+    <SettingsGroup flush title={t('groups.membersCount', { count })}>
       {read.kind === 'loading' ? (
         <div className="p-3">
           <RowsLoading label={t('groups.loading')} rows={2} />
@@ -59,7 +59,7 @@ export function GroupMembers({
                   {name}
                   {member.me ? (
                     <span className="ms-1.5 font-normal text-muted-foreground">
-                      ({t('groups.you')})
+                      {t('groups.youMarked')}
                     </span>
                   ) : null}
                 </span>

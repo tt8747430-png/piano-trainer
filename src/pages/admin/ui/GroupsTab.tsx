@@ -2,6 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Ellipsis, Plus, Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useListFormat } from '@/shared/i18n'
 import type { FeatureSwitch, Group } from '@/shared/api/admin'
 import { LAPTOP, useMediaQuery, useLoaded } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
@@ -129,6 +130,7 @@ const flagsOf = (group: Group, switches: readonly FeatureSwitch[]) =>
 
 export function AdminGroupPage({ id }: { id: string }) {
   const { t } = useTranslation('admin')
+  const list = useListFormat()
   const admin = useAdmin()
   const { loaded, reload } = useGroupsData()
   const { problem, after } = useChangeProblem(reload)
@@ -232,9 +234,7 @@ export function AdminGroupPage({ id }: { id: string }) {
                       : 'flex min-h-12 items-center py-1.5 ps-4 pe-3 text-muted-foreground'
                   }
                 >
-                  {flags.length > 0
-                    ? flags.map((each) => each.label).join(', ')
-                    : t('groups.noFlags')}
+                  {flags.length > 0 ? list(flags.map((each) => each.label)) : t('groups.noFlags')}
                 </p>
               </SettingsGroup>
               <SettingsGroup flush>

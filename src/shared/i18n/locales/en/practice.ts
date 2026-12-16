@@ -36,6 +36,11 @@ export const practice = {
   },
   root: 'Root',
   hands: 'Hands',
+  overTheRoot: {
+    hands: 'LH {{left}} · RH {{right}}',
+    next: '{{line}} · LH {{left}} …',
+  },
+  handsAre: 'Hands: {{hands}}',
   arpeggio: 'Arpeggio',
   transport: 'Transport',
   checkYourself: 'Check yourself',
@@ -87,6 +92,7 @@ export const practice = {
     },
     voicing: {
       label: 'Voicing',
+      labelled: 'Voicing: {{voicing}}',
       names: {
         close: 'Close position',
         drop2: 'Drop 2',
@@ -141,6 +147,7 @@ export const practice = {
       'short-short-short-long': '3 short, long',
     },
     tempo: 'Tempo',
+    tempoIs: 'Tempo: {{tempo}}',
     octaveCount_one: '{{count}} octave',
     octaveCount_other: '{{count}} octaves',
     playScale: 'Play scale',
@@ -150,6 +157,7 @@ export const practice = {
   intervals: {
     settings: 'Interval settings',
     from: 'From',
+    fromNote: 'From: {{note}}',
     soundsLike: 'Sounds like',
     octaveWider: 'A {{name}}, an octave wider',
     twoOctaves: 'The same note, two octaves apart',
@@ -479,6 +487,7 @@ export const practice = {
     how: 'How to play',
     options: 'The exercise',
     key: 'Key',
+    keyIs: 'Key: {{key}}',
     hands: 'Hands',
     octaves: 'Octaves',
     tempo: 'Tempo',
@@ -657,7 +666,7 @@ export const practice = {
       now: 'Now {{bpm}} BPM, bar {{bar}}',
     },
     beats: 'Beats',
-    beat: 'Beat {{beat}}',
+    beatLevel: 'Beat {{beat}}: {{level}}',
     start: 'Start',
     stop: 'Stop',
     trainer: 'Silent bars',

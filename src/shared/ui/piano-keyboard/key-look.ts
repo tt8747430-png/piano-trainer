@@ -137,6 +137,7 @@ export function keyLook(key: Midi, states: KeyStates, text: KeyText): KeyLook {
 
 export interface KeyStateWords extends Readonly<Record<'wrong' | 'missing' | 'lit', string>> {
   readonly roles: Readonly<Record<ChordRole, string>>
+  readonly list: (items: readonly string[]) => string
 }
 
 const isChordRole = (fill: KeyFill): fill is ChordRole => CHORD_ROLES.some((role) => role === fill)
@@ -153,7 +154,7 @@ export function keyDescription(look: KeyLook, words: KeyStateWords): string {
     ...(look.fill === 'lit' ? [words.lit] : []),
     ...(look.outlined ? [words.missing] : []),
   ]
-  return [...role, ...printed, ...states].join(', ')
+  return words.list([...role, ...printed, ...states])
 }
 
 export const sameLook = (a: KeyLook, b: KeyLook): boolean =>

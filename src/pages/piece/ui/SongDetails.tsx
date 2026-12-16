@@ -27,7 +27,7 @@ import {
 import { STAGES, StageMark, type Stage } from '@/entities/step'
 import { useOriginalDraft, setSongCredit, setSongFacts } from '@/features/edit-score'
 import { setSongDetails } from '@/features/manage-items'
-import { useLocale } from '@/shared/i18n'
+import { useLocale, useListFormat } from '@/shared/i18n'
 import { InfoTip, RowFace, SettingsGroup } from '@/shared/ui'
 import { useSongDetails } from '../model/use-song-details'
 import { ChoiceEditor, TagsEditor, TextEditor } from './PropertyEditors'
@@ -106,6 +106,7 @@ const CREDIT_NAME = {
 
 function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | null }) {
   const { t } = useTranslation(['piece', 'common'])
+  const list = useListFormat()
   const locale = useLocale()
   const store = useLibraryStoreApi()
   const details = useSongDetails(piece.id)
@@ -237,7 +238,7 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
           />
         )}
       </PropertyRow>
-      <PropertyRow title={t('piece:details.tags')} value={details.tags.join(', ')} empty={empty}>
+      <PropertyRow title={t('piece:details.tags')} value={list(details.tags)} empty={empty}>
         {(tools) => (
           <TagsEditor
             tags={details.tags}

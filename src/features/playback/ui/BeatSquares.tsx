@@ -46,7 +46,10 @@ export function BeatSquares({
               <button
                 type="button"
                 aria-current={beat === sounding ? 'true' : undefined}
-                aria-label={`${t('metronome.beat', { beat: beat + 1 })}: ${t(`metronome.levels.${level}`)}`}
+                aria-label={t('metronome.beatLevel', {
+                  beat: beat + 1,
+                  level: t(`metronome.levels.${level}`),
+                })}
                 title={t('metronome.levels.tap')}
                 onClick={() => onTap(beat)}
                 className={cn(
@@ -121,7 +124,10 @@ export function BeatSquares({
             <button
               type="button"
               aria-current={beat === sounding ? 'true' : undefined}
-              aria-label={`${t('metronome.beat', { beat: beat + 1 })}: ${t(`metronome.levels.${level}`)}`}
+              aria-label={t('metronome.beatLevel', {
+                beat: beat + 1,
+                level: t(`metronome.levels.${level}`),
+              })}
               title={t('metronome.levels.tap')}
               onClick={() => onTap(beat)}
               className={cn(

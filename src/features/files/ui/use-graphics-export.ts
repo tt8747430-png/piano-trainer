@@ -39,7 +39,7 @@ const SAID = {
 
 export function useGraphicsExport(): (
   music: PieceMusic,
-  names: Omit<GraphicsNames, 'piano' | 'pianoShort' | 'credits'> & {
+  names: Omit<GraphicsNames, 'piano' | 'pianoShort' | 'credits' | 'files'> & {
     readonly credits: SheetCreditLines
   },
   format: GraphicsFormat,
@@ -60,6 +60,12 @@ export function useGraphicsExport(): (
           piano: t('music:sheet.staves.piano'),
           pianoShort: t('music:sheet.staves.pianoShort'),
           credits: creditSides(names.credits),
+          files: {
+            part: (title, part) => t('songs:export.files.part', { title, part }),
+            parts: (title) => t('songs:export.files.parts', { title }),
+            booklet: (title) => t('songs:export.files.booklet', { title }),
+            twoUp: (title) => t('songs:export.files.twoUp', { title }),
+          },
         },
         format,
       )

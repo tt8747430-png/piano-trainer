@@ -17,7 +17,7 @@ export function Credits({
         .map((credit) =>
           credit.role === 'unknown'
             ? t('credit.unknown')
-            : `${t(`credit.${credit.role}`)}: ${said(credit.names)}`,
+            : t('credit.line', { context: credit.role, names: said(credit.names) }),
         )
         .join(' · ')}
     </p>

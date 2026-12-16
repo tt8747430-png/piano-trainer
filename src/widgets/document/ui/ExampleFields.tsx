@@ -43,7 +43,7 @@ export function VoicingsFields({
         {block.voicings.map((voicing, i) => (
           <li key={i} className="flex items-center gap-2">
             <Input
-              aria-label={`${t('edit.doc.voicing', { n: i + 1 })}: ${t('edit.doc.symbol')}`}
+              aria-label={t('edit.doc.voicingSymbol', { n: i + 1 })}
               value={voicing.symbol}
               spellCheck={false}
               autoCapitalize="off"
@@ -51,7 +51,7 @@ export function VoicingsFields({
               onChange={(event) => set(i, { symbol: event.target.value })}
             />
             <Input
-              aria-label={`${t('edit.doc.voicing', { n: i + 1 })}: ${t('edit.doc.hands')}`}
+              aria-label={t('edit.doc.voicingHands', { n: i + 1 })}
               value={voicing.hands}
               spellCheck={false}
               autoCapitalize="off"

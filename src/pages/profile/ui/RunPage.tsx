@@ -44,13 +44,17 @@ function Retry({ run }: { run: QuizRun }) {
 }
 
 export function RunPage() {
+  const { t } = useTranslation('account')
   const locale = useLocale()
   const { runId } = useParams({ from: '/shell/profile/history/$runId' })
   const run = useProgress(selectRun(runId))
   const dayName = useHistoryDay(useToday())
   const header = (at: string) => (
     <ScreenHeader
-      title={`${dayName(localDay(new Date(at)))}, ${clockSaid(at, locale)}`}
+      title={t('profile.history.runTitle', {
+        day: dayName(localDay(new Date(at))),
+        time: clockSaid(at, locale),
+      })}
       back={<BackButton />}
     />
   )

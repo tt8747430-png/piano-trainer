@@ -1,3 +1,4 @@
+import type { LocalText } from '@/shared/i18n'
 import { C_MAJOR } from '@/shared/lib/music'
 import type { LessonBlock } from './types'
 export type InsertableBlock =
@@ -19,7 +20,10 @@ export type InsertableBlock =
 
 const blank = { en: '', ru: '' }
 
-export function blankBlock(kind: InsertableBlock): LessonBlock {
+export function blankBlock(
+  kind: InsertableBlock,
+  versionName: (n: number) => LocalText,
+): LessonBlock {
   switch (kind) {
     case 'text':
       return { kind: 'text', text: blank }
@@ -48,12 +52,12 @@ export function blankBlock(kind: InsertableBlock): LessonBlock {
         kind: 'variants',
         variants: [
           {
-            label: { en: 'Version 1', ru: 'Вариант 1' },
+            label: versionName(1),
             caption: blank,
             example: { kind: 'chords', symbols: ['C', 'F', 'G'] },
           },
           {
-            label: { en: 'Version 2', ru: 'Вариант 2' },
+            label: versionName(2),
             caption: blank,
             example: { kind: 'chords', symbols: ['C', 'Am', 'F', 'G'] },
           },

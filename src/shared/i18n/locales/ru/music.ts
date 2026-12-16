@@ -16,6 +16,7 @@ export const music: LocaleResources['music'] = {
     second: '2-е обращение',
     third: '3-е обращение',
   },
+  positionKeys: '{{position}}: {{notes}}',
   position: {
     from: {
       '3rd': 'От терции',
@@ -151,6 +152,7 @@ export const music: LocaleResources['music'] = {
     bebopMajor: 'мажорная бибоп-гамма',
     bebopDominant: 'доминантовая бибоп-гамма',
   },
+  scaleOn: '{{root}} {{scale}}',
   tempoField: {
     beat: 'Доля',
     bpm: 'Уд./мин',
@@ -179,6 +181,7 @@ export const music: LocaleResources['music'] = {
     label: 'Тональность',
     major: '{{tonic}} мажор',
     minor: '{{tonic}} минор',
+    pair: '{{major}} мажор / {{minor}} минор',
     mode: 'Мажор или минор',
     majorMode: 'Мажор',
     minorMode: 'Минор',
@@ -234,6 +237,7 @@ export const music: LocaleResources['music'] = {
         page: 'Страницы A4 — так, как ноты будут напечатаны.',
         panorama: 'Одна непрерывная система с прокруткой вбок.',
       },
+      described: '{{layout}}: {{description}}',
     },
     noteNames: 'Названия нот',
     chordNames: 'Аккордовые символы',

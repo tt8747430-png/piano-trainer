@@ -70,7 +70,7 @@ function CoverChoice({
         <Button
           variant="ghost"
           className="h-auto min-h-11 max-w-full gap-3 px-2"
-          aria-label={`${t('learn:own.cover')}: ${value}`}
+          aria-label={t('learn:own.coverIs', { cover: value })}
         >
           <FolderTile look={course.look} />
           <span className="truncate">{value}</span>

@@ -37,7 +37,7 @@ function PositionsAbout() {
             <KeyDiagram
               keys={keys}
               range={REACH}
-              label={`${t(`inversionName.${name}`)}: ${notes}`}
+              label={t('positionKeys', { position: t(`inversionName.${name}`), notes })}
             />
             <span className="font-semibold">{t(`inversionName.${name}`)}</span>
             <span className="text-muted-foreground">{notes}</span>

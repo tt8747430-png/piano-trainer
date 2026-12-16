@@ -18,7 +18,9 @@ export function useSectionHeading(): (section: Section) => string {
               : section.kind === 'part' && section.label
                 ? t('section.partLabelled', { label: section.label })
                 : t(`section.${section.kind}`)
-      return section.detail ? `${base} ${localText(section.detail, locale)}` : base
+      return section.detail
+        ? t('section.withDetail', { section: base, detail: localText(section.detail, locale) })
+        : base
     },
     [t, locale],
   )

@@ -1,5 +1,6 @@
 import { Music2, Rows3 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
+import { useListFormat } from '@/shared/i18n'
 import {
   choosableChordSize,
   type Piece,
@@ -57,6 +58,7 @@ export function PieceSetup({
   arrangement: ArrangementChoice | null
 }) {
   const { t } = useTranslation(['player', 'music'])
+  const list = useListFormat()
   const chordSize = controls.has('chordSize') ? choosableChordSize(piece) : null
   const playing = tracks.filter((track) => trackOf(staves, track.id).play)
   const pages: MusicPage[] = [
@@ -69,7 +71,7 @@ export function PieceSetup({
           ? t('staves.none')
           : playing.length === tracks.length
             ? t('staves.all')
-            : playing.map((track) => track.label).join(', '),
+            : list(playing.map((track) => track.label)),
       content: <StavesSection tracks={tracks} staves={staves} sync={sync} onChange={onStaves} />,
     },
   ]

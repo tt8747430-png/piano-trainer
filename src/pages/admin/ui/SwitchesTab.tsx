@@ -90,7 +90,7 @@ export function SwitchesTab() {
                     </span>
                   </div>
                   <Segmented
-                    label={`${t('switches.state')}: ${feature.label}`}
+                    label={t('switches.stateOf', { feature: feature.label })}
                     value={feature.state}
                     options={STATES.map((state) => ({
                       value: state,

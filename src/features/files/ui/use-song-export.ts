@@ -43,7 +43,7 @@ export interface SongFiles {
 }
 
 export function useSongFiles(): (piece: Piece) => SongFiles {
-  const { t } = useTranslation(['music', 'common'])
+  const { t } = useTranslation(['music', 'common', 'songs'])
   const locale = useLocale()
   const headingsOf = usePieceHeadingsOf()
   const staffTitle = useStaffTitle()
@@ -102,16 +102,19 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           ? undefined
           : () => exportLyrics(arrangePiece(chart, ownChoice(chart), BUILT_IN_PATTERNS), title),
       midi: () =>
-        exportMidi({
-          performance: arrangePiece(chart, ownChoice(chart), BUILT_IN_PATTERNS),
-          title,
-          tempo: chart.tempo,
-          names: {
-            staff: (place) => staffTitle(staffNames[place], place),
-            rh: t('common:hands.rh'),
-            lh: t('common:hands.lh'),
+        exportMidi(
+          {
+            performance: arrangePiece(chart, ownChoice(chart), BUILT_IN_PATTERNS),
+            title,
+            tempo: chart.tempo,
+            names: {
+              staff: (place) => staffTitle(staffNames[place], place),
+              rh: t('common:hands.rh'),
+              lh: t('common:hands.lh'),
+            },
           },
-        }),
+          t('songs:export.files.midi', { title, tempo: chart.tempo }),
+        ),
     }
   }
 }

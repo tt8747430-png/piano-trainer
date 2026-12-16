@@ -5,7 +5,7 @@ import { selectOwnCourses, selectOwnLessons, useOwnLessons } from '@/entities/ow
 import { PATTERN_IDS, usePatternBook } from '@/entities/pattern'
 import { selectOwnProgressions, usePracticeLibrary } from '@/entities/practice-library'
 import { allCollections, useRepertoire } from '@/entities/piece'
-import { allLocalesReady, LOCALES, useKeyName, useLocale } from '@/shared/i18n'
+import { allLocalesReady, LOCALES, useKeyName, useLocale, useScaleName } from '@/shared/i18n'
 import { usePageWords } from '@/shared/ui'
 import { indexEntries, type IndexEntry, type IndexNames } from './index-entries'
 
@@ -14,16 +14,18 @@ export function useIndexNames(): IndexNames {
   use(allLocalesReady())
   const page = usePageWords()
   const key = useKeyName()
+  const scaleOn = useScaleName()
   return useMemo(
     () => ({
       page,
       pageNames: (id) => LOCALES.map((locale) => i18n.getFixedT(locale, 'practice')(`pages.${id}`)),
       quality: (quality) => t(`music:quality.${quality}`),
       scale: (kind) => t(`music:scaleKind.${kind}`),
+      scaleOn,
       key,
       songCount: (count) => t('songs:folder.songCount', { count }),
     }),
-    [t, i18n, page, key],
+    [t, i18n, page, key, scaleOn],
   )
 }
 

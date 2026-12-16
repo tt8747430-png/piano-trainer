@@ -71,7 +71,10 @@ export function useRoundWords() {
               : t('quiz:prompt.playCadenceLast', words)
           return question.inversion === null
             ? chord
-            : `${chord}, ${t(`music:inversionName.${INVERSION_NAMES[question.inversion] ?? 'root'}`).toLowerCase()}`
+            : t('quiz:prompt.inPosition', {
+                prompt: chord,
+                context: INVERSION_NAMES[question.inversion] ?? 'root',
+              })
         }
         return question.inversion === null
           ? t('quiz:prompt.buildChord', { symbol: printedSymbol(question.symbol) })
@@ -166,7 +169,10 @@ export function useRoundWords() {
       case 'key-degrees':
         return question.notes.map((tone) => printedNote(tone.note)).join(' ')
       case 'key-signature':
-        return `${keyName(question.key)}: ${signatureCount(signatureOption(question.key))}`
+        return t('quiz:prompt.signatureOf', {
+          key: keyName(question.key),
+          signature: signatureCount(signatureOption(question.key)),
+        })
       case 'chord-role':
         return `${question.numeral} · ${keyName(question.key)}`
       case 'name-progression':

@@ -2,7 +2,7 @@ import type { Editor } from '@tiptap/core'
 import { useEditorState } from '@tiptap/react'
 import { useEffect, useId, useState, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Locale } from '@/shared/i18n'
+import { useEveryLocale, type Locale } from '@/shared/i18n'
 import { cn, matchesQuery } from '@/shared/lib'
 import { DOC } from '../model/lesson-doc'
 import { insertActions } from './menus'
@@ -40,6 +40,8 @@ export function SlashMenu({
   keysRef: RefObject<SlashKeys | null>
 }) {
   const { t } = useTranslation('learn')
+  const everyLocale = useEveryLocale('learn')
+  const versionName = (n: number) => everyLocale((words) => words('edit.doc.version', { n }))
   const id = useId()
   const open = useEditorState({ editor, selector: ({ editor: each }) => slashQuery(each) })
   const [active, setActive] = useState({ query: '', at: 0 })
@@ -56,7 +58,7 @@ export function SlashMenu({
       state.tr.delete(space ? at.from - 1 : at.from, at.from + at.query.length + 1),
     )
   }
-  const actions = insertActions(editor, locale, t, clear).filter((action) =>
+  const actions = insertActions(editor, locale, t, versionName, clear).filter((action) =>
     matchesQuery([action.label], query),
   )
   const chosen = Math.min(active.query === query ? active.at : 0, Math.max(actions.length - 1, 0))

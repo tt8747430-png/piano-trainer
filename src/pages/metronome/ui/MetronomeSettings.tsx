@@ -57,8 +57,6 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
               const next = METRONOME_METERS[at]
               if (next) metronome.setMeter(next)
             }}
-            decrease={`${t('metronome.meter')} −`}
-            increase={`${t('metronome.meter')} +`}
           />
         </GroupRow>
         <GroupLink
@@ -84,8 +82,6 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
               const next = METRONOME_VOLUMES[at]
               if (next !== undefined) metronome.setVolume(next)
             }}
-            decrease={`${t('metronome.volume')} −`}
-            increase={`${t('metronome.volume')} +`}
           />
         </GroupRow>
         <GroupSwitch

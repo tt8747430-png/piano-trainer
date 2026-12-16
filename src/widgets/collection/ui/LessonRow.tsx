@@ -29,7 +29,13 @@ export function LessonRow({
   detail?: string | undefined
   opens?: boolean
 }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation(['learn', 'common'])
+  const named = said ? t('common:labelled', { label: said, value: title }) : title
+  const spoken = done
+    ? t('learnedSaid', { what: named })
+    : share > 0
+      ? t('readSaid', { what: named, percent: Math.round(share * 100) })
+      : named
   const face = (
     <>
       <ProgressRing share={done || current ? 0 : share} className={PAINT.grass.ink}>
@@ -58,12 +64,8 @@ export function LessonRow({
       </ProgressRing>
       <span className="flex min-w-0 flex-1 flex-col gap-0.5 lg:flex-initial">
         <span className={cn('text-base/snug text-pretty', current ? 'font-bold' : 'font-semibold')}>
-          {said ? <span className="sr-only">{said}: </span> : null}
-          {title}
-          {done ? <span className="sr-only">, {t('learned')}</span> : null}
-          {!done && share > 0 ? (
-            <span className="sr-only">, {t('read', { percent: Math.round(share * 100) })}</span>
-          ) : null}
+          <span className="sr-only">{spoken}</span>
+          <span aria-hidden>{title}</span>
         </span>
         {detail ? <span className="text-sm text-muted-foreground">{detail}</span> : null}
       </span>

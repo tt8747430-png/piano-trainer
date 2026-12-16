@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import type { KeyboardEvent } from 'react'
+import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import {
@@ -44,6 +45,7 @@ export function KeyWheel({
   onChoose: (key: Key) => void
   children?: ReactNode
 }) {
+  const { t } = useTranslation('common')
   const name = useKeyName()
   const chosen = placeOf(value)
   const ring: CircleRing = value.minor ? 'minor' : 'major'
@@ -61,7 +63,7 @@ export function KeyWheel({
       <svg
         viewBox="0 0 400 400"
         role="group"
-        aria-label={`${label}: ${name(value)}`}
+        aria-label={t('labelled', { label, value: name(value) })}
         className="absolute inset-0 size-full"
       >
         {RINGS.flatMap((at) =>

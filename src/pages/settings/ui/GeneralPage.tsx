@@ -89,7 +89,7 @@ export function GeneralPage() {
         <SettingsGroup
           flush
           title={t('pages.computerKeys')}
-          info={`${t('common:keyboardSettings.typingNote')} ${t('common:keyboardSettings.typingHint')}`}
+          info={t('common:keyboardSettings.typingInfo')}
         >
           <TypingSwitch />
           <ShortcutsButton />

@@ -10,10 +10,13 @@ export interface PlayedMusic {
   readonly lead?: number
 }
 
-export function exportMidi({ performance, title, tempo, names, lead }: PlayedMusic): void {
+export function exportMidi(
+  { performance, title, tempo, names, lead }: PlayedMusic,
+  fileName: string,
+): void {
   downloadFile(
     performanceMidi(performance, { title, tempo, names, ...(lead === undefined ? {} : { lead }) }),
-    midiFileName(title, tempo),
+    midiFileName(fileName),
     'audio/midi',
   )
 }

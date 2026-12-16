@@ -42,6 +42,11 @@ export const practice: LocaleResources['practice'] = {
   },
   root: 'Основной тон',
   hands: 'Руки',
+  overTheRoot: {
+    hands: 'л. р. {{left}} · п. р. {{right}}',
+    next: '{{line}} · л. р. {{left}} …',
+  },
+  handsAre: 'Руки: {{hands}}',
   arpeggio: 'Арпеджио',
   transport: 'Воспроизведение',
   checkYourself: 'Проверить себя',
@@ -95,6 +100,7 @@ export const practice: LocaleResources['practice'] = {
     },
     voicing: {
       label: 'Расположение',
+      labelled: 'Расположение: {{voicing}}',
       names: {
         close: 'Тесное расположение',
         drop2: 'Drop 2',
@@ -149,6 +155,7 @@ export const practice: LocaleResources['practice'] = {
       'short-short-short-long': '3 короткие, длинная',
     },
     tempo: 'Темп',
+    tempoIs: 'Темп: {{tempo}}',
     octaveCount_one: '{{count}} октава',
     octaveCount_few: '{{count}} октавы',
     octaveCount_many: '{{count}} октав',
@@ -160,6 +167,7 @@ export const practice: LocaleResources['practice'] = {
   intervals: {
     settings: 'Настройки интервалов',
     from: 'От ноты',
+    fromNote: 'От ноты: {{note}}',
     soundsLike: 'Звучит как',
     octaveWider: 'Как {{name}}, только октавой шире',
     twoOctaves: 'Тот же звук через две октавы',
@@ -492,6 +500,7 @@ export const practice: LocaleResources['practice'] = {
     how: 'Как играть',
     options: 'Параметры',
     key: 'Тональность',
+    keyIs: 'Тональность: {{key}}',
     hands: 'Руки',
     octaves: 'Октавы',
     tempo: 'Темп',
@@ -686,7 +695,7 @@ export const practice: LocaleResources['practice'] = {
       now: 'Сейчас {{bpm}} уд/мин, такт {{bar}}',
     },
     beats: 'Доли',
-    beat: 'Доля {{beat}}',
+    beatLevel: 'Доля {{beat}}: {{level}}',
     start: 'Старт',
     stop: 'Стоп',
     trainer: 'Тихие такты',

@@ -97,7 +97,7 @@ export function IntervalExplorer({
             onChange={(pc) => onChange({ root: noteParam(usualName(pc)) })}
             trigger={
               <FloatingPiece
-                label={`${t('intervals.from')}: ${fromName}`}
+                label={t('intervals.fromNote', { note: fromName })}
                 caption={t('intervals.from')}
                 round
                 aria-haspopup="dialog"

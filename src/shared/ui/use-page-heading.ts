@@ -3,11 +3,10 @@ import { useTranslation } from 'react-i18next'
 
 export function usePageHeading<Heading extends HTMLElement>(title: string) {
   const { t } = useTranslation('common')
-  const app = t('appName')
   const ref = useRef<Heading>(null)
   useEffect(() => {
-    document.title = title ? `${title} · ${app}` : app
-  }, [title, app])
+    document.title = title ? t('pageTitle', { title }) : t('appName')
+  }, [title, t])
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
       const focused = document.activeElement

@@ -66,13 +66,15 @@ export function CommentKeys() {
         [
           `${where(comment)} · ${when.format(comment.created)}`,
           comment.text,
-          ...comment.replies.map((reply) => `  ↳ ${when.format(reply.created)}: ${reply.text}`),
+          ...comment.replies.map((reply) =>
+            t('comments.replyLine', { when: when.format(reply.created), text: reply.text }),
+          ),
         ].join('\n'),
       )
       .join('\n\n')
     downloadFile(
       new TextEncoder().encode(`${meta.title}\n\n${text}\n`),
-      `${fileTitle(meta.title)} ${t('comments.file')}.txt`,
+      `${t('comments.fileName', { title: fileTitle(meta.title) })}.txt`,
       'text/plain',
     )
   }

@@ -28,7 +28,7 @@ import {
   type PieceLayout,
 } from '@/entities/piece'
 import { setNewLayout } from '@/features/edit-score'
-import { useLocale } from '@/shared/i18n'
+import { useLocale, useListFormat } from '@/shared/i18n'
 import {
   flipped,
   fontFamily,
@@ -191,6 +191,7 @@ function TypedNumber({
   range: PointRange
   onChange: (value: number) => void
 }) {
+  const { t } = useTranslation('common')
   const typed = useTypedNumber(value, (read) => {
     const next = stepped(read, range)
     if (next !== value) onChange(next)
@@ -198,7 +199,7 @@ function TypedNumber({
   return (
     <>
       <Input
-        aria-label={`${label}, ${unit}`}
+        aria-label={t('withUnit', { label, unit })}
         {...typed}
         className="h-10 w-16 shrink-0 text-right text-base tabular-nums pointer-coarse:h-11"
       />
@@ -314,6 +315,7 @@ const MUSIC_PARTS = ['words', 'chords', 'tempo'] as const satisfies readonly Tex
 
 export function LayoutPanel() {
   const { t } = useTranslation(['editor', 'music'])
+  const list = useListFormat()
   const number = useNumber()
   const { actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
@@ -626,7 +628,7 @@ export function LayoutPanel() {
         )}
         {fold(
           'chords',
-          printedChords(layout.chordPrint).join(', '),
+          list(printedChords(layout.chordPrint)),
           <>
             <TitledSegmented
               label={t('layout.chordPlace')}

@@ -44,6 +44,14 @@ export interface GraphicsNames {
   readonly piano: string
   readonly pianoShort: string
   readonly credits: HeadCredits
+  readonly files: GraphicsFileNames
+}
+
+interface GraphicsFileNames {
+  readonly part: (title: string, part: string) => string
+  readonly parts: (title: string) => string
+  readonly booklet: (title: string) => string
+  readonly twoUp: (title: string) => string
 }
 
 const millimetres = (svg: string, side: 'width' | 'height') =>
@@ -217,17 +225,17 @@ export async function exportGraphics(
             ? names.piano
             : (names.staffNames[staffPlace(first)] ?? names.piano)
         return {
-          name: `${file} - ${fileTitle(name)}.pdf`,
+          name: `${fileTitle(names.files.part(names.title, name))}.pdf`,
           data: writePdf(await Promise.all((await pagesOf(staves)).map(pdfPage))),
         }
       }),
     )
-    downloadFile(writeZip(parts), `${file} - parts.zip`, ZIP_TYPE)
+    downloadFile(writeZip(parts), `${fileTitle(names.files.parts(names.title))}.zip`, ZIP_TYPE)
     return
   }
   const pages = await pagesOf(score.staves)
   if (format === 'twoUp' || format === 'booklet') {
-    const name = format === 'booklet' ? `${file} - booklet.pdf` : `${file} - 2-up.pdf`
+    const name = `${fileTitle((format === 'booklet' ? names.files.booklet : names.files.twoUp)(names.title))}.pdf`
     downloadFile(writePdf(await sheetsOf(pages, format === 'booklet')), name, PDF_TYPE)
     return
   }

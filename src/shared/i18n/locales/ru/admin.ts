@@ -96,7 +96,7 @@ export const admin: LocaleResources['admin'] = {
   switches: {
     key: 'Ключ',
     none: 'Флагов функций пока нет.',
-    state: 'Включено для',
+    stateOf: 'Включено для: {{feature}}',
     states: { everyone: 'Всех', nobody: 'Никого', groups: 'Групп' },
     groups: 'Группы с доступом',
     new: 'Новый флаг',
@@ -109,7 +109,7 @@ export const admin: LocaleResources['admin'] = {
     none: 'Открытых жалоб нет',
     noneLine: 'Здесь появится песня или урок, на которые пожалуется ученик.',
     dismissed: 'Жалоба отклонена',
-    by: 'автор: {{name}}',
+    byNote: 'автор: {{name}} · «{{note}}»',
     hidden: 'Скрыто',
     hide: 'Скрыть',
     show: 'Восстановить',

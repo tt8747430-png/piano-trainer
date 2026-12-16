@@ -36,6 +36,7 @@ import {
   INSERTABLES,
   turnInto,
   type Insertable,
+  type VersionName,
 } from './commands'
 
 const INSERT_ICONS: Record<Insertable, LucideIcon> = {
@@ -80,6 +81,7 @@ export function insertActions(
   editor: Editor,
   locale: Locale,
   t: TFunction<'learn'>,
+  versionName: VersionName,
   before?: () => void,
 ): MenuAction[] {
   const offered = fixedBlocks(editor.state.doc) === 0 ? ABOUT_INSERTABLES : INSERTABLES
@@ -92,7 +94,7 @@ export function insertActions(
     onSelect: () =>
       void setTimeout(() => {
         before?.()
-        insertBlock(editor, kind, locale)
+        insertBlock(editor, kind, locale, versionName)
       }),
   }))
 }

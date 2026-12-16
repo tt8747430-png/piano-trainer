@@ -9,6 +9,7 @@ import {
   type PointerEvent,
 } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useListFormat } from '@/shared/i18n'
 import { PIANO_LAYOUT, spanOf, type KeySize, type NamedKeys, type Swipe } from '@/shared/lib'
 import { midi, PIANO, type KeyRange, type Midi } from '@/shared/lib/music'
 import { Key } from './Key'
@@ -82,8 +83,10 @@ export function PianoKeyboard({
   const scroller = useRef<HTMLDivElement>(null)
   const keys = useRef<HTMLDivElement>(null)
   const names = useKeyNames()
+  const list = useListFormat()
   const words = useMemo<KeyStateWords>(
     () => ({
+      list,
       wrong: t('keyState.wrong'),
       missing: t('keyState.missing'),
       lit: t('keyState.lit'),
@@ -97,7 +100,7 @@ export function PianoKeyboard({
         '13th': t('role.13th'),
       },
     }),
-    [t],
+    [t, list],
   )
   const [tabStop, setTabStop] = useState<Midi>(range.from)
   const { from, to } = range

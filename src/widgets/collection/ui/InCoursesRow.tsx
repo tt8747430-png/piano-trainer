@@ -1,5 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useListFormat } from '@/shared/i18n'
 import {
   selectOwnCourses,
   useOwnLessons,
@@ -11,6 +12,7 @@ import { RowButton, RowCheck, Sheet, SheetContent } from '@/shared/ui'
 
 export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
   const { t } = useTranslation('learn')
+  const list = useListFormat()
   const store = useOwnLessonsStoreApi()
   const courses = useOwnLessons(selectOwnCourses)
   const [open, setOpen] = useState(false)
@@ -20,9 +22,7 @@ export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
     <>
       <RowButton
         title={t('own.inCourses')}
-        value={
-          named.length > 0 ? named.map((course) => course.title).join(', ') : t('own.noCourses')
-        }
+        value={named.length > 0 ? list(named.map((course) => course.title)) : t('own.noCourses')}
         opens
         onClick={() => setOpen(true)}
       />
