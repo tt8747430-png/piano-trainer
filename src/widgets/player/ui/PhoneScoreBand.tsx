@@ -1,3 +1,4 @@
+import { Tabs } from '@base-ui/react/tabs'
 import {
   ArrowDownToLine,
   ArrowUpDown,
@@ -7,7 +8,7 @@ import {
   Volume2,
   type LucideIcon,
 } from 'lucide-react'
-import { Fragment, useRef, useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   useAllNotesOff,
@@ -17,7 +18,7 @@ import {
   type PianoKeysShown,
 } from '@/features/playback'
 import { selectSound, useSettings } from '@/entities/settings'
-import { cn, useTabList } from '@/shared/lib'
+import { cn } from '@/shared/lib'
 import {
   BackButton,
   GroupAction,
@@ -37,7 +38,6 @@ import {
   SheetContent,
   type MenuItem,
   ViewIcon,
-  MODE_PANEL,
   useModeTabs,
 } from '@/shared/ui'
 import { chosenOf, pickOf, type BandChoice, type BandPlayback, type Metronome } from '../model/band'
@@ -406,26 +406,15 @@ const FILE_ICONS: Readonly<Record<string, LucideIcon>> = {
 
 function PhoneModes(props: Parameters<typeof useModeTabs>[0]) {
   const { label, tabs } = useModeTabs(props)
-  const list = useRef<HTMLDivElement>(null)
-  const keys = useTabList(list)
   return (
     <div className="px-1 pb-1">
-      <div
-        ref={list}
-        role="tablist"
-        aria-label={label}
-        onKeyDown={keys}
-        className="flex gap-0.5 rounded-control bg-muted p-0.5"
-      >
+      <Tabs.List aria-label={label} className="flex gap-0.5 rounded-control bg-muted p-0.5">
         {tabs.map(({ which, icon: Icon, label: name, chosen, reason, onClick }) => (
-          <button
+          <Tabs.Tab
             key={which}
-            type="button"
-            role="tab"
-            aria-selected={chosen}
-            {...(chosen ? { 'aria-controls': MODE_PANEL } : {})}
+            value={which}
             title={reason}
-            aria-disabled={reason !== undefined || undefined}
+            disabled={reason !== undefined}
             onClick={onClick}
             className={cn(
               'flex h-11 flex-1 cursor-pointer items-center justify-center gap-2 rounded-thumb text-subhead text-foreground aria-disabled:cursor-default aria-disabled:opacity-50',
@@ -434,9 +423,9 @@ function PhoneModes(props: Parameters<typeof useModeTabs>[0]) {
           >
             <Icon aria-hidden className="size-5" strokeWidth={2} />
             {name}
-          </button>
+          </Tabs.Tab>
         ))}
-      </div>
+      </Tabs.List>
     </div>
   )
 }

@@ -1,6 +1,6 @@
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { Tabs } from '@base-ui/react/tabs'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useTabList } from '@/shared/lib'
 import {
   CHORD_FAMILIES,
   chordFamily,
@@ -74,40 +74,32 @@ export function ChordWizard({
   const root = note(from.letter, from.accidental)
   const [tab, setTab] = useState<Tab>('root')
   const tabLabel = { root: t('chord.root'), quality: t('chord.quality'), bass: t('chord.bass') }
-  const tabs = useRef<HTMLDivElement>(null)
-  const tabKeys = useTabList(tabs)
-  const id = useId()
-  const tabId = (each: Tab) => `${id}-${each}`
-  const panelId = `${id}-panel`
   return (
-    <div className="flex w-76 flex-col gap-1">
-      <div
-        ref={tabs}
-        role="tablist"
+    <Tabs.Root
+      value={tab}
+      onValueChange={(next: Tab) => setTab(next)}
+      className="flex w-76 flex-col gap-1"
+    >
+      <Tabs.List
         aria-label={t('chord.wizard')}
-        onKeyDown={tabKeys}
         className="flex gap-1 px-1.5 shadow-[inset_0_-1px_0_var(--hairline)]"
       >
         {TABS.map((each) => (
-          <button
+          <Tabs.Tab
             key={each}
-            id={tabId(each)}
-            type="button"
-            role="tab"
-            aria-selected={tab === each}
-            aria-controls={tab === each ? panelId : undefined}
+            value={each}
             onPointerDown={(event) => event.preventDefault()}
-            onClick={() => setTab(each)}
             className="h-10 px-2.5 text-sm text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:text-foreground aria-selected:font-semibold aria-selected:text-foreground aria-selected:shadow-[inset_0_-2px_0_var(--foreground)] focus-visible:-outline-offset-3 pointer-coarse:h-11"
           >
             {tabLabel[each]}
-          </button>
+          </Tabs.Tab>
         ))}
-      </div>
-      <div
-        id={panelId}
-        role="tabpanel"
-        aria-labelledby={tabId(tab)}
+      </Tabs.List>
+      <Tabs.Panel
+        value={tab}
+        // Its cells come first, so the panel needs no Tab stop, and one would take focus from
+        // clicks between them.
+        tabIndex={undefined}
         className="flex flex-col gap-0.5 pt-1"
       >
         {tab === 'root' ? (
@@ -201,7 +193,7 @@ export function ChordWizard({
             ))}
           </div>
         )}
-      </div>
+      </Tabs.Panel>
       <div className="mt-1 flex justify-end border-t border-hairline px-0.5 pt-1">
         <button
           type="button"
@@ -212,6 +204,6 @@ export function ChordWizard({
           {t('chord.add')}
         </button>
       </div>
-    </div>
+    </Tabs.Root>
   )
 }

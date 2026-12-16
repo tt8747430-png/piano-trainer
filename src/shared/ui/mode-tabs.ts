@@ -1,9 +1,6 @@
 import { Music, Pencil, type LucideIcon } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 
-// A mode shows the score another way: the page's main area is the panel its tab names.
-export const MODE_PANEL = 'content'
-
 export type ScoreMode = 'practice' | 'edit'
 
 export interface ModeTab {

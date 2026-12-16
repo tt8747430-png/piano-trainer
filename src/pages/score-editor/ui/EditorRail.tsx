@@ -162,43 +162,49 @@ export function EditorRail({
   const sided = mode === 'left' || mode === 'right'
   return (
     <>
-      <Rail label={t('common:panels')} foot={<RailActs acts={acts} slash={false} />}>
+      <Rail
+        label={t('common:panels')}
+        value={panel === 'none' ? null : panel}
+        foot={<RailActs acts={acts} slash={false} />}
+        panel={
+          <RailPanelWindow value={win}>
+            <RailPanelWidth value={width}>
+              {panel === 'versions' && piece ? (
+                <RailPanel title={t('rail.versions')} onFold={fold}>
+                  <EditorVersions piece={piece} />
+                </RailPanel>
+              ) : panel === 'view' ? (
+                <RailPanel title={t('rail.view')} onFold={fold}>
+                  <EditorView />
+                </RailPanel>
+              ) : panel === 'notation' ? (
+                <NotationPanel title={t('editor:accompany.title')} onFold={fold} />
+              ) : panel === 'instruments' ? (
+                <InstrumentsPanel onFold={fold} />
+              ) : panel === 'layout' ? (
+                <RailPanel title={t('rail.layout')} onFold={fold}>
+                  <LayoutPanel />
+                </RailPanel>
+              ) : panel === 'audio' ? (
+                <RailPanel title={t('rail.audio')} onFold={fold}>
+                  <EditorAudio />
+                </RailPanel>
+              ) : null}
+            </RailPanelWidth>
+          </RailPanelWindow>
+        }
+      >
         {places.map((place) => (
           <RailButton
             key={place.panel}
             label={t(`rail.${place.panel}`)}
             {...(place.panel === 'notation' ? { tip: t('editor:accompany.title') } : {})}
             icon={place.icon}
-            selected={panel === place.panel}
+            value={place.panel}
             onClick={() => toggle(place.panel)}
           />
         ))}
       </Rail>
-      <RailPanelWindow value={win}>
-        <RailPanelWidth value={width}>
-          {panel === 'versions' && piece ? (
-            <RailPanel title={t('rail.versions')} onFold={fold}>
-              <EditorVersions piece={piece} />
-            </RailPanel>
-          ) : panel === 'view' ? (
-            <RailPanel title={t('rail.view')} onFold={fold}>
-              <EditorView />
-            </RailPanel>
-          ) : panel === 'notation' ? (
-            <NotationPanel title={t('editor:accompany.title')} onFold={fold} />
-          ) : panel === 'instruments' ? (
-            <InstrumentsPanel onFold={fold} />
-          ) : panel === 'layout' ? (
-            <RailPanel title={t('rail.layout')} onFold={fold}>
-              <LayoutPanel />
-            </RailPanel>
-          ) : panel === 'audio' ? (
-            <RailPanel title={t('rail.audio')} onFold={fold}>
-              <EditorAudio />
-            </RailPanel>
-          ) : null}
-        </RailPanelWidth>
-      </RailPanelWindow>
       {!sided || panel === 'none' || (panel === 'versions' && !piece) ? null : (
         <div className={cn('flex', mode === 'right' && 'order-2')}>
           <ResizeGrip

@@ -1,4 +1,5 @@
-import { useId, useRef, useState, type ReactNode } from 'react'
+import { Tabs } from '@base-ui/react/tabs'
+import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useShallow } from 'zustand/react/shallow'
 import {
@@ -18,7 +19,7 @@ import {
   type EditorState,
   type NoteFlag,
 } from '@/features/edit-score'
-import { cn, useTabList } from '@/shared/lib'
+import { cn } from '@/shared/lib'
 import { movesTempo } from '@/shared/lib/schedule'
 import {
   EXPRESSION_GROUPS,
@@ -574,51 +575,41 @@ export function LowerZoneTabs({
   children: ReactNode
 }) {
   const { t } = useTranslation('editor')
-  const id = useId()
-  const list = useRef<HTMLDivElement>(null)
-  const keys = useTabList(list)
   const tabs = [
-    { on: !properties, label: t('properties.keyboard'), to: false },
-    { on: properties, label: t('properties.label'), to: true },
+    { value: 'keyboard', label: t('properties.keyboard') },
+    { value: 'properties', label: t('properties.label') },
   ] as const
+  const shown = properties ? 'properties' : 'keyboard'
   return (
-    <>
+    // The root and the panel add no box, so the zone lays out as before.
+    <Tabs.Root
+      value={shown}
+      onValueChange={(next) => onProperties(next === 'properties')}
+      className="contents"
+    >
       <div className="flex h-12 shrink-0 items-center bg-zone px-8 shadow-[inset_0_1px_0_var(--color-border),inset_0_-1px_0_var(--color-border)]">
-        <div
-          ref={list}
-          role="tablist"
+        <Tabs.List
           aria-label={t('properties.lowerZone')}
-          onKeyDown={keys}
           className="flex gap-0.5 rounded-control bg-border p-0.5"
         >
-          {tabs.map(({ on, label, to }) => (
-            <button
-              key={label}
-              id={`${id}-${String(to)}`}
-              type="button"
-              role="tab"
-              aria-selected={on}
-              aria-controls={on ? `${id}-panel` : undefined}
-              onClick={() => onProperties(to)}
+          {tabs.map(({ value, label }) => (
+            <Tabs.Tab
+              key={value}
+              value={value}
               className={cn(
                 COARSE_REACH,
                 'relative h-10 rounded-thumb px-4 text-sm font-semibold text-foreground focus-visible:-outline-offset-3 aria-selected:bg-card aria-selected:elevation-thumb',
               )}
             >
               {label}
-            </button>
+            </Tabs.Tab>
           ))}
-        </div>
+        </Tabs.List>
       </div>
-      {/* The zone the tabs switch; it adds no box, so the zone lays out as before. */}
-      <div
-        id={`${id}-panel`}
-        role="tabpanel"
-        aria-labelledby={`${id}-${String(properties)}`}
-        className="contents"
-      >
+      {/* A panel with no box could not show it held focus, so it takes no Tab stop. */}
+      <Tabs.Panel value={shown} tabIndex={undefined} className="contents">
         {children}
-      </div>
-    </>
+      </Tabs.Panel>
+    </Tabs.Root>
   )
 }

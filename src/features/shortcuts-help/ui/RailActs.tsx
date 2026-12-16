@@ -48,14 +48,12 @@ export function RailActs({
       <RailButton
         label={t('rail.search')}
         icon={Search}
-        tab={false}
         tip={keyHint(t('rail.search'), SEARCH, mac)}
         onClick={search}
       />
       <RailButton
         label={t('rail.shortcuts')}
         icon={Keyboard}
-        tab={false}
         tip={tipWithKeys(t('rail.shortcuts'), ['?'], mac)}
         onClick={openShortcuts}
       />

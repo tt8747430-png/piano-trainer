@@ -214,6 +214,8 @@ export {
   BandClose,
   BandModes,
   BandOptions,
+  ModePanel,
+  ModeScreen,
   BandPill,
   BandTransport,
   COARSE_REACH,
@@ -231,4 +233,4 @@ export { Rail, RailButton, RailPanel } from './Rail'
 export { RailPanelWindow, RailPanelWidth, type PanelMode, type PanelWindow } from './rail-panel'
 
 export { ResizeGrip } from './ResizeGrip'
-export { MODE_PANEL, useModeTabs } from './mode-tabs'
+export { useModeTabs } from './mode-tabs'

@@ -829,58 +829,57 @@ export function ChordPlayer({
         className="flex min-h-0 flex-1 flex-col lg:flex-row"
       >
         {laptop ? (
-          <>
-            <Rail
-              label={t('common:panels')}
-              foot={
-                <>
-                  <RailButton
-                    label={t('chordPlayer.rail.search')}
-                    icon={Search}
-                    tab={false}
-                    tip={`${t('chordPlayer.rail.search')} · ⌘K`}
-                    onClick={() => palette.open()}
-                  />
-                  <RailButton
-                    label={t('chordPlayer.rail.shortcuts')}
-                    icon={Keyboard}
-                    tab={false}
-                    tip={`${t('chordPlayer.rail.shortcuts')} · ?`}
-                    onClick={openShortcuts}
-                  />
-                </>
-              }
-            >
-              {RAIL.map((each) => (
+          <Rail
+            label={t('common:panels')}
+            value={panel === 'none' ? null : panel}
+            panel={
+              panel === 'none' ? null : (
+                <RailPanel
+                  title={panel === 'chords' ? keyHead : t(`chordPlayer.rail.${panel}`)}
+                  onFold={() => onPanel('none')}
+                >
+                  {panel === 'chords' ? (
+                    <KeyChords chords={tiles} onAdd={addKeyChord} />
+                  ) : panel === 'styles' ? (
+                    <StyleRows book={book} value={style.id} onChoose={chooseStyle} />
+                  ) : panel === 'genos' ? (
+                    <>
+                      <FollowRow />
+                      {genosOn ? genosStrip('full', 'panel') : null}
+                    </>
+                  ) : (
+                    <ChartBody hand={hand} show={show} onShow={onShow} />
+                  )}
+                </RailPanel>
+              )
+            }
+            foot={
+              <>
                 <RailButton
-                  key={each.panel}
-                  label={t(`chordPlayer.rail.${each.panel}`)}
-                  icon={each.icon}
-                  selected={panel === each.panel}
-                  onClick={() => onPanel(panel === each.panel ? 'none' : each.panel)}
+                  label={t('chordPlayer.rail.search')}
+                  icon={Search}
+                  tip={`${t('chordPlayer.rail.search')} · ⌘K`}
+                  onClick={() => palette.open()}
                 />
-              ))}
-            </Rail>
-            {panel === 'none' ? null : (
-              <RailPanel
-                title={panel === 'chords' ? keyHead : t(`chordPlayer.rail.${panel}`)}
-                onFold={() => onPanel('none')}
-              >
-                {panel === 'chords' ? (
-                  <KeyChords chords={tiles} onAdd={addKeyChord} />
-                ) : panel === 'styles' ? (
-                  <StyleRows book={book} value={style.id} onChoose={chooseStyle} />
-                ) : panel === 'genos' ? (
-                  <>
-                    <FollowRow />
-                    {genosOn ? genosStrip('full', 'panel') : null}
-                  </>
-                ) : (
-                  <ChartBody hand={hand} show={show} onShow={onShow} />
-                )}
-              </RailPanel>
-            )}
-          </>
+                <RailButton
+                  label={t('chordPlayer.rail.shortcuts')}
+                  icon={Keyboard}
+                  tip={`${t('chordPlayer.rail.shortcuts')} · ?`}
+                  onClick={openShortcuts}
+                />
+              </>
+            }
+          >
+            {RAIL.map((each) => (
+              <RailButton
+                key={each.panel}
+                label={t(`chordPlayer.rail.${each.panel}`)}
+                icon={each.icon}
+                value={each.panel}
+                onClick={() => onPanel(panel === each.panel ? 'none' : each.panel)}
+              />
+            ))}
+          </Rail>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div

@@ -10,6 +10,7 @@ import type { SpelledNote } from '@/shared/lib/music'
 import '@/styles/index.css'
 import { ActionMenu } from './ActionMenu'
 import { ActSearch } from './ActSearch'
+import { BandModes, ModePanel, ModeScreen } from './Band'
 import { CheckedRows } from './CheckedRows'
 import { OctaveGrid } from './pickers/OctaveGrid'
 import { Rail, RailButton, RailPanel } from './Rail'
@@ -85,22 +86,39 @@ function Places() {
     ['settings', 'Settings', Settings],
   ] as const
   return (
-    <>
-      <Rail label="Places">
-        {places.map(([key, label, icon]) => (
-          <RailButton
-            key={key}
-            label={label}
-            icon={icon}
-            selected={place === key}
-            onClick={() => setPlace(key)}
-          />
-        ))}
-      </Rail>
-      <RailPanel title={places.find(([key]) => key === place)?.[1]} onFold={() => {}}>
-        <p>The panel</p>
-      </RailPanel>
-    </>
+    <Rail
+      label="Places"
+      value={place}
+      panel={
+        <RailPanel title={places.find(([key]) => key === place)?.[1]} onFold={() => {}}>
+          <p>The panel</p>
+        </RailPanel>
+      }
+    >
+      {places.map(([key, label, icon]) => (
+        <RailButton key={key} label={label} icon={icon} value={key} onClick={() => setPlace(key)} />
+      ))}
+    </Rail>
+  )
+}
+
+// The mode tabs sit in the band and name the screen's work area, as on the score pages.
+function Modes({ waiting }: { waiting?: string }) {
+  const [mode, setMode] = useState<'practice' | 'edit'>(waiting ? 'edit' : 'practice')
+  return (
+    <ModeScreen mode={mode}>
+      <div className="flex bg-band p-3">
+        <BandModes
+          mode={mode}
+          waiting={waiting}
+          onPractice={() => setMode('practice')}
+          onEdit={() => setMode('edit')}
+        />
+      </div>
+      <ModePanel mode={mode}>
+        <p>The score</p>
+      </ModePanel>
+    </ModeScreen>
   )
 }
 
@@ -350,6 +368,18 @@ const CASES: readonly Case[] = [
     ui: <Places />,
     root: byRole('tablist'),
   },
+  {
+    name: 'the mode tabs',
+    pattern: 'tabs',
+    ui: <Modes />,
+    root: byRole('tablist'),
+  },
+  {
+    name: 'the mode tabs with practice waiting',
+    pattern: 'tabs',
+    ui: <Modes waiting="Save the score first" />,
+    root: byRole('tablist'),
+  },
 ]
 
 // Rules about a whole page, not one widget.
@@ -379,6 +409,19 @@ describe('every widget of the kit', () => {
       ).toEqual([])
     })
   }
+})
+
+describe('the mode tabs', () => {
+  it('say why a mode waits, and keep it from being chosen', async () => {
+    await render(<Modes waiting="Save the score first" />)
+    const practice = page.getByRole('tab', { name: 'Practice' })
+    await expect.element(practice).toHaveAttribute('aria-disabled', 'true')
+    await expect.element(practice).toHaveAttribute('title', 'Save the score first')
+    await practice.click({ force: true })
+    await expect
+      .element(page.getByRole('tab', { name: 'Edit' }))
+      .toHaveAttribute('aria-selected', 'true')
+  })
 })
 
 // checkPattern's own key events lose focus on Base UI's edge-aligned thumb, though real keys keep

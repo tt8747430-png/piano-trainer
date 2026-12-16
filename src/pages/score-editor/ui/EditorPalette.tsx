@@ -1,3 +1,4 @@
+import { Tabs } from '@base-ui/react/tabs'
 import { ChevronUp, History, Keyboard, Palette } from 'lucide-react'
 import { PickerFree } from '@/shared/ui/pickers/picker-free'
 import { SmuflGlyph } from '@/shared/ui/smufl'
@@ -5,7 +6,7 @@ import type { SheetField } from '@/widgets/score-view'
 import { fieldOf } from '../model/fields'
 import { KeySignGlyph } from './palette-glyph'
 import { MotionConfig, motion } from 'motion/react'
-import { useEffect, useId, useRef, useState, type ReactNode, type RefObject } from 'react'
+import { useEffect, useRef, useState, type ReactNode, type RefObject } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   selectPaletteCategory,
@@ -16,7 +17,7 @@ import {
 } from '@/entities/settings'
 import { chosenNotes } from '@/features/edit-score'
 import { setPaletteCategory } from '@/features/preferences'
-import { cn, useScrollMotion, useTabList } from '@/shared/lib'
+import { cn, useScrollMotion } from '@/shared/lib'
 import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
 import { COARSE_REACH, KeysWait, Toolbar, ToolbarItem } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -600,20 +601,20 @@ export function NotationsZone({
   const settings = useSettingsStoreApi()
   const saved = useSettings(selectPaletteCategory)
   const category = isNotationCategory(saved) ? saved : 'clef'
-  const strip = useRef<HTMLDivElement>(null)
-  const tabKeys = useTabList(strip, true)
-  const zone = useId()
   const waits = useEditorState((state) =>
     categoryWait(category, state.layer, chosenNotes(state).length > 0),
   )
   const title = t(`palette.category.${category}`)
   return (
-    <>
+    // The root adds no box, so the panel and the strip lay out in the work area's row as before.
+    <Tabs.Root value={open ? category : null} orientation="vertical" className="contents">
       {open ? (
-        <aside
-          id={`${zone}-panel`}
-          role="tabpanel"
-          aria-labelledby={`${zone}-${category}`}
+        <Tabs.Panel
+          value={category}
+          render={<aside />}
+          // Its notation keys come first, so the panel needs no Tab stop, and one would take focus
+          // from clicks on its blank space.
+          tabIndex={undefined}
           className="flex min-h-0 w-80 shrink-0 flex-col bg-card line-s"
         >
           <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 line-b">
@@ -651,7 +652,7 @@ export function NotationsZone({
               </FreeTiles>
             </PickerFree>
           </fieldset>
-        </aside>
+        </Tabs.Panel>
       ) : null}
       <div className="flex min-h-0 w-14 shrink-0 flex-col bg-zone line-s">
         <div
@@ -706,12 +707,8 @@ export function NotationsZone({
               </ToolbarItem>
             </Toolbar>
           ) : (
-            <div
-              ref={strip}
-              role="tablist"
-              aria-orientation="vertical"
+            <Tabs.List
               aria-label={t('palette.notationsToolbox')}
-              onKeyDown={tabKeys}
               className="flex min-h-0 flex-1 flex-col items-center gap-0.5 overflow-y-auto px-1 py-1 scrollbar-none"
             >
               {NOTATION_CATEGORIES.map((each) => {
@@ -719,14 +716,10 @@ export function NotationsZone({
                 const { sign, face } = CATEGORY_SIGN[each]
                 const chosen = open && each === category
                 return (
-                  <button
+                  <Tabs.Tab
                     key={each}
-                    id={`${zone}-${each}`}
-                    type="button"
-                    role="tab"
+                    value={each}
                     title={name}
-                    aria-selected={chosen}
-                    aria-controls={chosen ? `${zone}-panel` : undefined}
                     onClick={() => {
                       if (chosen) return onOpen(false)
                       setPaletteCategory(settings, each)
@@ -738,14 +731,14 @@ export function NotationsZone({
                       {sign}
                     </span>
                     <span className="sr-only">{name}</span>
-                  </button>
+                  </Tabs.Tab>
                 )
               })}
-            </div>
+            </Tabs.List>
           )}
         </fieldset>
       </div>
-    </>
+    </Tabs.Root>
   )
 }
 

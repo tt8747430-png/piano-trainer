@@ -45,6 +45,8 @@ import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, TICKS_PER_BEAT } from '@/shared/lib/music'
 import {
   CountInBeat,
+  ModePanel,
+  ModeScreen,
   PageTextStyle,
   Rail,
   RailButton,
@@ -393,19 +395,6 @@ export function PlayerLayout({
       ? [{ id: 'hands', label: t('hands'), icon: Hand, run: () => setPopped('options') }]
       : []),
   ]
-  const rail = (
-    <Rail label={t('common:panels')} foot={<RailActs acts={acts} />}>
-      {RAIL.map((each) => (
-        <RailButton
-          key={each.panel}
-          label={t(`rail.${each.panel}`)}
-          icon={each.icon}
-          selected={panel === each.panel}
-          onClick={() => onPanel(panel === each.panel ? 'none' : each.panel)}
-        />
-      ))}
-    </Rail>
-  )
   const phoneMore: PhonePlace[] = [
     ...(recordings
       ? [
@@ -526,7 +515,7 @@ export function PlayerLayout({
     if (next !== 'off') setScoreView(settingsStore, { hands: next === 'hands' })
   }
   return (
-    <div data-player-screen="" className="flex min-h-0 flex-1 flex-col">
+    <ModeScreen mode="practice" data-player-screen="" className="flex min-h-0 flex-1 flex-col">
       {laptop ? (
         <div className="z-20">
           <ScoreBand
@@ -579,12 +568,24 @@ export function PlayerLayout({
         />
       )}
       {laptop ? null : history?.layer}
-      <div className="flex min-h-0 flex-1">
+      <ModePanel mode="practice" className="flex min-h-0 flex-1">
         {laptop ? (
-          <>
-            {rail}
-            {panelBody}
-          </>
+          <Rail
+            label={t('common:panels')}
+            value={panel === 'none' ? null : panel}
+            foot={<RailActs acts={acts} />}
+            panel={panelBody}
+          >
+            {RAIL.map((each) => (
+              <RailButton
+                key={each.panel}
+                label={t(`rail.${each.panel}`)}
+                icon={each.icon}
+                value={each.panel}
+                onClick={() => onPanel(panel === each.panel ? 'none' : each.panel)}
+              />
+            ))}
+          </Rail>
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col lg:px-6">
           <PlayerScreen aside={shown === 'diagrams' && practice.state.playing} docked>
@@ -719,7 +720,7 @@ export function PlayerLayout({
             ) : null}
           </PlayerScreen>
         </div>
-      </div>
-    </div>
+      </ModePanel>
+    </ModeScreen>
   )
 }
