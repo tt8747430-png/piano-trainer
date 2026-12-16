@@ -1,15 +1,11 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from 'react'
 
-// Letters typed within this time make one search, as in a native list.
-const TYPEAHEAD_MS = 500
+const ONE_SEARCH_WITHIN_MS = 500
 
 const optionsOf = (list: HTMLElement): HTMLElement[] => [
   ...list.querySelectorAll<HTMLElement>('[role="option"]'),
 ]
 
-// A listbox's keys, as the WAI-ARIA listbox pattern has them: one Tab stop (the option last
-// reached, else the chosen one, else the first); Up and Down move, Home and End go to the ends,
-// and typed letters move to the next option whose name starts with them.
 export function useListboxKeys(list: RefObject<HTMLElement | null>) {
   const reached = useRef<HTMLElement | null>(null)
   const typed = useRef({ text: '', at: 0 })
@@ -54,12 +50,11 @@ export function useListboxKeys(list: RefObject<HTMLElement | null>) {
       return
     }
     if (event.key.length !== 1 || event.key === ' ') return
-    const fresh = event.timeStamp - typed.current.at > TYPEAHEAD_MS
+    const fresh = event.timeStamp - typed.current.at > ONE_SEARCH_WITHIN_MS
     const text = (fresh ? '' : typed.current.text) + event.key.toLocaleLowerCase()
     typed.current = { text, at: event.timeStamp }
-    // A new search starts after the focused option; a longer one may stay on it.
-    const start = from + (fresh ? 1 : 0)
-    const order = [...all.slice(start), ...all.slice(0, start)]
+    const searchFrom = fresh ? from + 1 : from
+    const order = [...all.slice(searchFrom), ...all.slice(0, searchFrom)]
     const name = (option: HTMLElement) => (option.textContent ?? '').trim().toLocaleLowerCase()
     order.find((option) => name(option).startsWith(text))?.focus()
   }

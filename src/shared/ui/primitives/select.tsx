@@ -60,7 +60,6 @@ function SelectContent({
   label,
   ...props
 }: SelectPrimitive.Popup.Props & {
-  // The list's name, read out when it opens: the same words as the trigger's label.
   label: string
 } & Pick<
     SelectPrimitive.Positioner.Props,

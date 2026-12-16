@@ -1,11 +1,5 @@
 import { describe, expect, it } from 'vitest'
 
-// One rule on every file: a hand-built radio group or listbox takes its keys from the shared
-// implementation, which the browser tests hold to the WAI-ARIA patterns. A widget built another
-// way is named below with its reason. A toolbar is never hand-built: it is the kit's Toolbar, on
-// Base UI's. Tabs are never hand-built either: Base UI's Tabs give the roles, the links between a
-// tab and its panel, and the keys.
-
 const SOURCES = import.meta.glob<string>('/src/**/*.tsx', {
   query: '?raw',
   import: 'default',
@@ -24,8 +18,7 @@ const OWN_WAY: Readonly<Record<string, string>> = {
 
 const ROLE = /role="(toolbar|radiogroup|listbox)"/g
 
-// A role attribute, or a role spread in as a prop; not a selector that finds one.
-const HAND_TAB = /(?<!\[)role="(tablist|tab|tabpanel)"|role: '(tablist|tab|tabpanel)'/
+const HAND_BUILT_TAB_ROLE = /(?<!\[)role="(tablist|tab|tabpanel)"|role: '(tablist|tab|tabpanel)'/
 
 const pathOf = (key: string) => key.replace(/^\//, '')
 
@@ -39,9 +32,9 @@ describe('every hand-built composite widget', () => {
   })
 
   it('builds no tab list, tab or tab panel by hand', () => {
-    expect(files.filter(([, text]) => HAND_TAB.test(text)).map(([path]) => pathOf(path))).toEqual(
-      [],
-    )
+    expect(
+      files.filter(([, text]) => HAND_BUILT_TAB_ROLE.test(text)).map(([path]) => pathOf(path)),
+    ).toEqual([])
   })
 
   for (const [path, text] of files) {

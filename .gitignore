@@ -1,21 +1,16 @@
-# Dependencies and build output
 node_modules
 dist
 dev-dist
 
-# Tests
 coverage
 .vitest/
 
-# Config: the host's environment variables (Vercel's) and, on a machine, .env.local; never in git
 .env*
 !.env.example
 .vercel
 
-# The owner's private data repository, cloned here on a machine
 /piano-data/
 
-# Tools' local state
 .claude/settings.local.json
 .claude/worktrees/
 .claude/cache/
@@ -28,6 +23,5 @@ coverage
 .firecrawl/
 /content-export/
 
-# Machines and logs
 .DS_Store
 *.log

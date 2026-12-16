@@ -2,11 +2,9 @@ import fc from 'fast-check'
 import { describe, expect, it } from 'vitest'
 import { importedNotes, importLosses } from '../testing/import-check'
 
-// Random scores, written as MusicXML by hand, then read by the app. What a note should become is worked
-// out here, from the score the test wrote, never from the app's own reader.
-
 const RUNS = Number(import.meta.env.RUNS ?? 150)
 const DIVISIONS = 12
+const NO_BREAK_SPACE = '\u00a0'
 const TICK = 10_080 / DIVISIONS
 
 interface Length {
@@ -151,7 +149,6 @@ const scoreXml = (bars: readonly Bar[], fifths: number, staves: 1 | 2) => {
   )
 }
 
-// The app counts in beats: a quarter in simple time, a dotted quarter in compound time (6/8, 9/8, 3/8).
 const compound = ([beats, unit]: Time) => unit === 8 && beats % 3 === 0
 const appTicks = (time: Time, ticks: number) => ticks * (compound(time) ? (TICK * 2) / 3 : TICK)
 
@@ -178,7 +175,6 @@ const linesOf = (bars: readonly Bar[]) => {
   return [...lines.values()]
 }
 
-// What the score sounds like: one sound per note, tied notes joined.
 function soundsOf(bars: readonly Bar[]): string[] {
   const sounds: string[] = []
   for (const line of linesOf(bars))
@@ -196,11 +192,8 @@ const wordsOf = (bars: readonly Bar[]): string[] =>
   linesOf(bars)
     .flat()
     .filter(({ note }) => note.words.length && note.pitches.length)
-    // A space inside one syllable is kept as a no-break space, so the syllable stays one.
-    .map(({ at, note }) => `${at} ${note.words.join('/').replaceAll(' ', '\u00a0')}`)
+    .map(({ at, note }) => `${at} ${note.words.join('/').replaceAll(' ', NO_BREAK_SPACE)}`)
     .sort()
-
-// Generators.
 
 const pitchArb: fc.Arbitrary<Pitch> = fc.record({
   step: fc.constantFrom<Step>('C', 'D', 'E', 'F', 'G', 'A', 'B'),
@@ -276,8 +269,6 @@ const voiceArb = (staff: 1 | 2, voice: number, ticks: number): fc.Arbitrary<Voic
     })
     .map((notes) => ({ staff, voice, notes }))
 
-// A tie joins the same pitch to the very next note of its voice, so the note after a tie copies the
-// pitch, and a voice that sits out the next bar ties nothing over the bar line.
 const keepTiesTrue = (bars: readonly Bar[]): Bar[] => {
   const last = new Map<number, Note>()
   return bars.map((bar, b) => ({
@@ -315,9 +306,8 @@ const scoreArb = fc
     fc
       .tuple(
         ...times.map((time, b) => {
-          // A pickup bar holds one beat: a quarter, or a dotted quarter in compound time.
-          const beat = compound(time) ? 18 : (4 * DIVISIONS) / time[1]
-          const ticks = b === 0 && pickup && times.length > 1 ? beat : barTicks(time)
+          const pickupBeat = compound(time) ? 18 : (4 * DIVISIONS) / time[1]
+          const ticks = b === 0 && pickup && times.length > 1 ? pickupBeat : barTicks(time)
           const voices = [
             voiceArb(1, 1, ticks),
             ...(second[0] ? [voiceArb(1, 2, ticks)] : []),
@@ -376,7 +366,6 @@ describe('any score an import is given', () => {
   }, 600_000)
 })
 
-// Scores the properties above once found broken, kept so each stays fixed.
 const C4: Pitch = { step: 'C', alter: 0, octave: 4 }
 const E4: Pitch = { step: 'E', alter: 0, octave: 4 }
 const lengthOf = (ticks: number) => LENGTHS.find((l) => !l.triplet && l.ticks === ticks) ?? TRIPLET

@@ -84,8 +84,7 @@ function multiRest(token: string): BarMarks | undefined {
   return count >= MULTI_REST.from && count <= MULTI_REST.to ? { multiRest: count } : undefined
 }
 
-// A bar of its own length, inside a section, lasts at most four bars of the section's meter.
-export const BAR_LIMIT = 4
+export const MOST_BARS_IN_AN_ODD_BAR = 4
 
 export const NO_CHORD = '_'
 export const HIDDEN_CHORD = '_'
@@ -164,7 +163,7 @@ function readBar(text: string, meterBeats: number, fail: Fail): ChartBar {
   const bar = written.some(({ chord }) => chord === null)
     ? emptyBar(written, meterBeats, fail)
     : chordBar(written, meterBeats, fail)
-  if (beatsToTicks(bar.beats) > BAR_LIMIT * beatsToTicks(meterBeats))
+  if (beatsToTicks(bar.beats) > MOST_BARS_IN_AN_ODD_BAR * beatsToTicks(meterBeats))
     fail(`a bar longer than four bars of its meter`)
   return bar
 }

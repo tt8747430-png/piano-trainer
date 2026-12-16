@@ -115,7 +115,7 @@ export {
   type Key,
   type KeyParam,
 } from './key'
-export { CHORD_ROLES, TWO_HANDS_FROM, type ChordRole, type Tone } from './tone'
+export { CHORD_ROLES, TWO_HANDS_FROM_TONES, type ChordRole, type Tone } from './tone'
 export { type NoteLyrics, type Syllable } from './lyrics'
 export {
   exchangedVoice,
