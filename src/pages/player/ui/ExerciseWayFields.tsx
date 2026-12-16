@@ -1,11 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  CHORD_TONES,
-  HANON_TRAINS,
-  VOICINGS,
-  type ExerciseChoice,
-  type Exercise,
-} from '@/entities/exercise'
+import { CHORD_TONES, VOICINGS, type ExerciseChoice, type Exercise } from '@/entities/exercise'
 import { localText, useLocale } from '@/shared/i18n'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { fingeringsOf, isInversion, spellChord } from '@/shared/lib/music'
@@ -13,7 +7,7 @@ import { Dropdown, InversionChoice, Labelled, Segmented } from '@/shared/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
 export function ExerciseWayFields({
-  exercise: { fields },
+  exercise: { fields, numbers },
   choice,
   onChange,
 }: {
@@ -30,11 +24,14 @@ export function ExerciseWayFields({
         <Dropdown
           label={t('exercise.hanon.label')}
           value={choice.hanon}
-          options={HANON_NUMBERS.map((number) => ({
-            value: number,
-            label: t('exercise.hanon.number', { number }),
-            detail: localText(HANON_TRAINS[number], locale),
-          }))}
+          options={HANON_NUMBERS.map((number) => {
+            const trains = numbers?.[number - 1]
+            return {
+              value: number,
+              label: t('exercise.hanon.number', { number }),
+              ...(trains ? { detail: localText(trains, locale) } : {}),
+            }
+          })}
           onChange={(hanon) => onChange({ hanon })}
         />
       ) : null}

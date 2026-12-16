@@ -1,4 +1,4 @@
-import { METHOD_BOOK_IDS } from '@/entities/book'
+import { METHOD_BOOKS } from '@/entities/book'
 import {
   BUILT_IN_PATTERNS,
   isPatternId,
@@ -15,10 +15,10 @@ export function patternPlace(state: ReturnType<PatternsStore['getState']>, ref: 
 }
 
 export function studyPlace(pieceId: string): string {
-  const book = METHOD_BOOK_IDS.find((id) =>
-    METHOD_BOOK_PIECES[id].entries.some((entry) => entry.id === pieceId),
+  const book = METHOD_BOOKS.find(({ id }) =>
+    METHOD_BOOK_PIECES[id]?.entries.some((entry) => entry.id === pieceId),
   )
-  return book ?? 'all'
+  return book?.id ?? 'all'
 }
 export { AccompanimentPage } from '@/pages/accompaniment'
 export { PatternPage } from '@/pages/pattern'

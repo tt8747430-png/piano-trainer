@@ -1,18 +1,26 @@
 import * as v from 'valibot'
 import { toJsonSchema } from '@valibot/to-json-schema'
+import { collectionSchema } from '@/entities/book'
 import { courseOrderSchema, courseRecordSchema } from '@/entities/course'
+import { exerciseSchema } from '@/entities/exercise'
 import { journeySchema, lessonSchema } from '@/entities/lesson'
+import { templateSchema } from '@/entities/own-lessons'
+import { patternSchema } from '@/entities/pattern'
 import { madeSongSchema, pieceRecordSchema } from '@/entities/piece'
 import { progressionSchema } from '@/entities/progression-library'
-import type { ContentKind } from '@/shared/api/content'
+import type { RowKind } from './content-rows'
 
-const SCHEMAS: Readonly<Record<ContentKind, v.GenericSchema>> = {
+const SCHEMAS: Readonly<Record<RowKind, v.GenericSchema>> = {
   piece: v.union([pieceRecordSchema, madeSongSchema]),
   lesson: lessonSchema,
   course: courseRecordSchema,
   journey: journeySchema,
   catalog: courseOrderSchema,
   progression: progressionSchema,
+  pattern: patternSchema,
+  exercise: exerciseSchema,
+  collection: collectionSchema,
+  template: templateSchema,
 }
 
 export const contentJsonSchemas = () =>

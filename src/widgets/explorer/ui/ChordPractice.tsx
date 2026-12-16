@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { exerciseOf, isArpeggioQuality } from '@/entities/exercise'
+import { exerciseFor, isArpeggioQuality } from '@/entities/exercise'
 import { chordsParam, walkOpening } from '@/features/playback'
 import { localText, useKeyName, useLocale } from '@/shared/i18n'
 import {
@@ -25,8 +25,8 @@ import {
   type OverTheRootWords,
 } from '../model/chord-drills'
 
-const ARPEGGIO = exerciseOf('arpeggio')
-const INVERSIONS = exerciseOf('inversions')
+const ARPEGGIO = exerciseFor('arpeggio')
+const INVERSIONS = exerciseFor('inversions')
 const WALKS = ['up', 'fifths'] as const
 const OVER_THE_ROOT = { lh: 'r', rh: 'x1' } as const
 
@@ -73,7 +73,7 @@ export function ChordPractice({
           render={progression(changes)}
         />
       ) : null}
-      {isArpeggioQuality(quality) ? (
+      {INVERSIONS && isArpeggioQuality(quality) ? (
         <PractiseRow
           title={localText(INVERSIONS.name, locale)}
           detail={names
@@ -88,7 +88,7 @@ export function ChordPractice({
           }
         />
       ) : null}
-      {isArpeggioQuality(quality) ? (
+      {ARPEGGIO && isArpeggioQuality(quality) ? (
         <PractiseRow
           title={localText(ARPEGGIO.name, locale)}
           detail={`${names.join(' ')} ${names[0]} …`}

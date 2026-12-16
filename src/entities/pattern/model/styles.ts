@@ -11,7 +11,6 @@ import {
 import { WRITTEN_STYLES } from '../content/styles'
 import type { BookPattern, PatternBook } from './book'
 import { figurePattern } from './figure-pattern'
-import { PATTERN_IDS, type PatternGroup } from './types'
 import {
   STYLE_FAMILIES,
   type StyleFamily,
@@ -31,7 +30,7 @@ export interface Style {
   readonly variations: readonly StyleParts[]
   readonly hasBass: boolean
   readonly hasDrums: boolean
-  readonly shelf?: PatternGroup | 'own'
+  readonly shelf?: string
 }
 
 const DEFAULT_STYLE_ID = 'pop-1'
@@ -103,7 +102,7 @@ export interface StyleBook {
 }
 
 export function styleBook(book: PatternBook): StyleBook {
-  const patterns = [...PATTERN_IDS.map((id) => book.require(id)), ...book.own]
+  const patterns = [...book.builtIn, ...book.own]
   const styles = [...BUILT_IN_STYLES, ...patterns.map(patternStyle)]
   const byId = new Map(styles.map((style) => [style.id, style]))
   const fallback = BUILT_IN_STYLES.find((style) => style.id === DEFAULT_STYLE_ID)

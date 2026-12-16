@@ -1,7 +1,20 @@
-import { METHODS } from '../content/methods'
+import type { LocalText } from '@/shared/i18n'
+import type { Pattern } from '@/shared/lib/arrangement'
+import { PATTERNS } from '../content/patterns'
 import { BUILT_IN_PATTERNS } from './book'
-import { METHOD_CODES } from './types'
+import type { PatternId } from './types'
 
-export const METHOD_PATTERNS = new Map(
-  METHOD_CODES.map((code) => [code, BUILT_IN_PATTERNS.require(METHODS[code].pattern).pattern]),
+interface MethodEntry {
+  readonly pattern: PatternId
+  readonly label: LocalText
+}
+
+export const METHODS: ReadonlyMap<string, MethodEntry> = new Map(
+  PATTERNS.flatMap(({ id, method }) =>
+    method ? [[method.code, { pattern: id, label: method.label }] as const] : [],
+  ),
+)
+
+export const METHOD_PATTERNS: ReadonlyMap<string, Pattern> = new Map(
+  [...METHODS].map(([code, { pattern }]) => [code, BUILT_IN_PATTERNS.require(pattern).pattern]),
 )
