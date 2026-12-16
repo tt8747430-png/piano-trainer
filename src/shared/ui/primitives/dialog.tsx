@@ -3,13 +3,18 @@ import { cn } from '@/shared/lib'
 
 import { Button } from '@/shared/ui/primitives/button'
 import { XIcon } from 'lucide-react'
+import { OutsideToolbar } from './toolbar'
 
 function Dialog({ ...props }: DialogPrimitive.Root.Props) {
   return <DialogPrimitive.Root data-slot="dialog" {...props} />
 }
 
-function DialogPortal({ ...props }: DialogPrimitive.Portal.Props) {
-  return <DialogPrimitive.Portal data-slot="dialog-portal" {...props} />
+function DialogPortal({ children, ...props }: DialogPrimitive.Portal.Props) {
+  return (
+    <DialogPrimitive.Portal data-slot="dialog-portal" {...props}>
+      <OutsideToolbar>{children}</OutsideToolbar>
+    </DialogPrimitive.Portal>
+  )
 }
 
 function DialogClose({ ...props }: DialogPrimitive.Close.Props) {

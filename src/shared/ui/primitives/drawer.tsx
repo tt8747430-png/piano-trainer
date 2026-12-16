@@ -1,6 +1,7 @@
 import * as React from 'react'
 import { Drawer as DrawerPrimitive } from '@base-ui/react/drawer'
 import { cn } from '@/shared/lib'
+import { OutsideToolbar, ToolbarItem } from './toolbar'
 
 type DrawerContextProps = {
   hasSnapPoints: boolean
@@ -50,11 +51,19 @@ function Drawer({
 }
 
 function DrawerTrigger({ ...props }: DrawerPrimitive.Trigger.Props) {
-  return <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />
+  return (
+    <ToolbarItem>
+      <DrawerPrimitive.Trigger data-slot="drawer-trigger" {...props} />
+    </ToolbarItem>
+  )
 }
 
-function DrawerPortal({ ...props }: DrawerPrimitive.Portal.Props) {
-  return <DrawerPrimitive.Portal data-slot="drawer-portal" {...props} />
+function DrawerPortal({ children, ...props }: DrawerPrimitive.Portal.Props) {
+  return (
+    <DrawerPrimitive.Portal data-slot="drawer-portal" {...props}>
+      <OutsideToolbar>{children}</OutsideToolbar>
+    </DrawerPrimitive.Portal>
+  )
 }
 
 function DrawerClose({ ...props }: DrawerPrimitive.Close.Props) {

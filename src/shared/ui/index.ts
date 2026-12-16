@@ -206,7 +206,7 @@ export { RadioCards } from './RadioCards'
 export { Piano2DPicture, Piano3DPicture } from './PianoPictures'
 export { PageName } from './PageName'
 export { SelectAct, SelectDock } from './SelectDock'
-export { Toolbar } from './Toolbar'
+export { Toolbar, ToolbarItem } from './Toolbar'
 export {
   Band,
   BandButton,

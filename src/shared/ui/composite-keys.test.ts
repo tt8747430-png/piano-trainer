@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-// One rule on every file: a hand-built tab list, toolbar, radio group or listbox takes its keys
-// from the shared implementation, which the browser tests hold to the WAI-ARIA patterns. A
-// widget built another way is named below with its reason.
+// One rule on every file: a hand-built tab list, radio group or listbox takes its keys from the
+// shared implementation, which the browser tests hold to the WAI-ARIA patterns. A widget built
+// another way is named below with its reason. A toolbar is never hand-built: it is the kit's
+// Toolbar, on Base UI's, whose markup carries the role itself.
 
 const SOURCES = import.meta.glob<string>('/src/**/*.tsx', {
   query: '?raw',
@@ -12,7 +13,6 @@ const SOURCES = import.meta.glob<string>('/src/**/*.tsx', {
 
 const KEYS_FOR: Readonly<Record<string, RegExp>> = {
   tablist: /useTabList\(/,
-  toolbar: /useRovingFocus\(|<Toolbar\b/,
   radiogroup: /<RadioGroup\b/,
   listbox: /useListboxKeys\(|aria-activedescendant|suggested=/,
 }
@@ -20,7 +20,6 @@ const KEYS_FOR: Readonly<Record<string, RegExp>> = {
 const OWN_WAY: Readonly<Record<string, string>> = {
   'src/shared/ui/pickers/OctaveGrid.tsx':
     'arrows move by place in four columns and only Enter chooses, since choosing closes the picker',
-  'src/shared/ui/Toolbar.tsx': 'the toolbar itself',
 }
 
 const ROLE = /role="(tablist|toolbar|radiogroup|listbox)"/g
@@ -39,8 +38,13 @@ describe('every hand-built composite widget', () => {
   for (const [path, text] of files) {
     const roles = [...new Set([...text.matchAll(ROLE)].map((match) => match[1] ?? ''))]
     for (const role of roles)
-      it(`${pathOf(path)}: its ${role} takes the shared keys`, () => {
-        expect(KEYS_FOR[role]?.test(text)).toBe(true)
-      })
+      if (role === 'toolbar')
+        it(`${pathOf(path)}: builds no toolbar by hand`, () => {
+          expect(role, 'use the kit Toolbar and ToolbarItem').not.toBe('toolbar')
+        })
+      else
+        it(`${pathOf(path)}: its ${role} takes the shared keys`, () => {
+          expect(KEYS_FOR[role]?.test(text)).toBe(true)
+        })
   }
 })

@@ -1,4 +1,4 @@
-import { Toolbar } from './Toolbar'
+import { Toolbar, ToolbarItem } from './Toolbar'
 import { ChevronDown, Play, Square, type LucideIcon } from 'lucide-react'
 import type { ComponentProps, ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -111,20 +111,22 @@ export function FloatingPlayPiece({
 }) {
   const { t } = useTranslation('common')
   return (
-    <button
-      type="button"
-      aria-pressed={playing}
-      disabled={disabled}
-      onClick={onClick}
-      className="glass-honey flex h-14 min-w-44 shrink-0 items-center justify-center gap-2 rounded-pill border-0 px-6 text-lg font-bold whitespace-nowrap text-primary-foreground active:scale-96 disabled:opacity-50"
-    >
-      {playing ? (
-        <Square aria-hidden className="size-4.5 fill-current" />
-      ) : (
-        <Icon aria-hidden className="size-4.5 fill-current" />
-      )}
-      <span>{playing ? (stopLabel ?? t('stop')) : label}</span>
-    </button>
+    <ToolbarItem>
+      <button
+        type="button"
+        aria-pressed={playing}
+        disabled={disabled}
+        onClick={onClick}
+        className="glass-honey flex h-14 min-w-44 shrink-0 items-center justify-center gap-2 rounded-pill border-0 px-6 text-lg font-bold whitespace-nowrap text-primary-foreground active:scale-96 disabled:opacity-50"
+      >
+        {playing ? (
+          <Square aria-hidden className="size-4.5 fill-current" />
+        ) : (
+          <Icon aria-hidden className="size-4.5 fill-current" />
+        )}
+        <span>{playing ? (stopLabel ?? t('stop')) : label}</span>
+      </button>
+    </ToolbarItem>
   )
 }
 
@@ -162,19 +164,21 @@ export function FloatingPlaySplit({
       aria-label={label}
       className="glass-honey flex h-14 min-w-44 shrink-0 items-center rounded-pill text-primary-foreground"
     >
-      <button
-        type="button"
-        aria-pressed={playing}
-        onClick={onPlay}
-        className="flex h-14 min-w-0 flex-1 items-center gap-2 rounded-l-pill ps-4 text-lg font-bold whitespace-nowrap"
-      >
-        {playing ? (
-          <Square aria-hidden className="size-4.5 fill-current" />
-        ) : (
-          <Play aria-hidden className="size-4.5 fill-current" />
-        )}
-        <span>{name}</span>
-      </button>
+      <ToolbarItem>
+        <button
+          type="button"
+          aria-pressed={playing}
+          onClick={onPlay}
+          className="flex h-14 min-w-0 flex-1 items-center gap-2 rounded-l-pill ps-4 text-lg font-bold whitespace-nowrap"
+        >
+          {playing ? (
+            <Square aria-hidden className="size-4.5 fill-current" />
+          ) : (
+            <Play aria-hidden className="size-4.5 fill-current" />
+          )}
+          <span>{name}</span>
+        </button>
+      </ToolbarItem>
       <span aria-hidden className="h-6.5 w-px shrink-0 bg-current opacity-20" />
       {menu(
         <button

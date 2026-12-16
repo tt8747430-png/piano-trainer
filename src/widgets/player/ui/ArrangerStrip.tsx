@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ARRANGER_NUMBERS, MAINS, mainOf, SECTION } from '@/shared/lib/arrangement'
 import { cn } from '@/shared/lib'
-import { PlayGlyph, Toolbar } from '@/shared/ui'
+import { PlayGlyph, Toolbar, ToolbarItem } from '@/shared/ui'
 import type { ArrangerPanel } from '../model/use-arranger-play'
 
 const ROMAN = { 1: 'I', 2: 'II', 3: 'III' } as const
@@ -29,23 +29,25 @@ function Lamp({
   onClick(): void
 }) {
   return (
-    <button
-      type="button"
-      disabled={disabled}
-      aria-pressed={on}
-      aria-label={spoken}
-      title={spoken}
-      onClick={onClick}
-      className={cn(
-        'h-11 min-w-11 rounded-thumb px-1.5 text-sm font-bold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out disabled:opacity-50',
-        on
-          ? 'bg-rail-chosen text-foreground shadow-[0_0_0_1.5px_var(--color-foreground)]'
-          : 'bg-card text-foreground line-out enabled:hover:bg-muted',
-        className,
-      )}
-    >
-      {label}
-    </button>
+    <ToolbarItem>
+      <button
+        type="button"
+        disabled={disabled}
+        aria-pressed={on}
+        aria-label={spoken}
+        title={spoken}
+        onClick={onClick}
+        className={cn(
+          'h-11 min-w-11 rounded-thumb px-1.5 text-sm font-bold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out disabled:opacity-50',
+          on
+            ? 'bg-rail-chosen text-foreground shadow-[0_0_0_1.5px_var(--color-foreground)]'
+            : 'bg-card text-foreground line-out enabled:hover:bg-muted',
+          className,
+        )}
+      >
+        {label}
+      </button>
+    </ToolbarItem>
   )
 }
 
@@ -116,13 +118,15 @@ export function ArrangerStrip({
           )
   const retry =
     status?.state === 'no-device' || status?.state === 'denied' ? (
-      <button
-        type="button"
-        onClick={panel.reconnect}
-        className="relative h-9 shrink-0 rounded-pill bg-muted px-3.5 text-sm font-semibold transition-colors duration-quick hover:duration-0 ease-out before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:brightness-95"
-      >
-        {t('common:midi.retry')}
-      </button>
+      <ToolbarItem>
+        <button
+          type="button"
+          onClick={panel.reconnect}
+          className="relative h-9 shrink-0 rounded-pill bg-muted px-3.5 text-sm font-semibold transition-colors duration-quick hover:duration-0 ease-out before:absolute before:inset-x-0 before:-inset-y-1 before:content-[''] hover:brightness-95"
+        >
+          {t('common:midi.retry')}
+        </button>
+      </ToolbarItem>
     ) : null
   const dot = (
     <span
@@ -312,14 +316,16 @@ function HeadButton({
   children: ReactNode
 }) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={label}
-      onClick={onClick}
-      className="-my-0.5 grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground [&_svg]:size-5"
-    >
-      {children}
-    </button>
+    <ToolbarItem>
+      <button
+        type="button"
+        aria-label={label}
+        title={label}
+        onClick={onClick}
+        className="-my-0.5 grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground [&_svg]:size-5"
+      >
+        {children}
+      </button>
+    </ToolbarItem>
   )
 }

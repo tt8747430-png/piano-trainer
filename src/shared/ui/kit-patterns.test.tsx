@@ -13,7 +13,8 @@ import { ActSearch } from './ActSearch'
 import { CheckedRows } from './CheckedRows'
 import { OctaveGrid } from './pickers/OctaveGrid'
 import { Rail, RailButton, RailPanel } from './Rail'
-import { Toolbar } from './Toolbar'
+import { ToolKey } from './ToolKey'
+import { Toolbar, ToolbarItem } from './Toolbar'
 import { ChoiceChips } from './ChoiceChips'
 import { ConfirmDialog } from './ConfirmDialog'
 import { Dropdown } from './Dropdown'
@@ -307,9 +308,38 @@ const CASES: readonly Case[] = [
     pattern: 'toolbar',
     ui: (
       <Toolbar label="Edit">
-        <button type="button">Cut</button>
-        <button type="button">Copy</button>
-        <button type="button">Paste</button>
+        <ToolbarItem>
+          <button type="button">Cut</button>
+        </ToolbarItem>
+        <ToolbarItem>
+          <button type="button">Copy</button>
+        </ToolbarItem>
+        <ToolbarItem>
+          <button type="button">Paste</button>
+        </ToolbarItem>
+      </Toolbar>
+    ),
+    root: byRole('toolbar'),
+  },
+  {
+    name: 'the toolbar with a menu and a dropdown',
+    pattern: 'toolbar',
+    ui: (
+      <Toolbar label="Song">
+        <ToolKey label="Print">
+          <Printer aria-hidden />
+        </ToolKey>
+        <ActionMenu
+          label="Song actions"
+          trigger="Song actions"
+          actions={[
+            { key: 'copy', label: 'Make a copy', onSelect: () => {} },
+            { key: 'print', label: 'Print', onSelect: () => {} },
+          ]}
+        />
+        <Chosen>
+          {(value, set) => <Dropdown label="Key" value={value} onChange={set} options={KEYS} />}
+        </Chosen>
       </Toolbar>
     ),
     root: byRole('toolbar'),

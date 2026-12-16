@@ -1,25 +1,13 @@
-import { useRef, type ComponentProps } from 'react'
-import { useRovingFocus } from '@/shared/lib'
+import type { ComponentProps } from 'react'
+import { ToolbarRoot } from './primitives/toolbar'
+
+export { ToolbarItem } from './primitives/toolbar'
 
 export function Toolbar({
   label,
-  vertical = false,
   ...props
-}: Omit<ComponentProps<'div'>, 'role' | 'aria-label' | 'onFocus' | 'onKeyDown'> & {
+}: Omit<ComponentProps<typeof ToolbarRoot>, 'role' | 'aria-label'> & {
   label: string
-  vertical?: boolean
 }) {
-  const row = useRef<HTMLDivElement>(null)
-  const roving = useRovingFocus(row, vertical)
-  return (
-    <div
-      {...props}
-      ref={row}
-      role="toolbar"
-      aria-label={label}
-      aria-orientation={vertical ? 'vertical' : 'horizontal'}
-      onFocus={roving.onFocus}
-      onKeyDown={roving.onKeyDown}
-    />
-  )
+  return <ToolbarRoot {...props} aria-label={label} />
 }

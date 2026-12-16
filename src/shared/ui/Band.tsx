@@ -5,7 +5,7 @@ import { cn, useTabList, useUp } from '@/shared/lib'
 import { keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
 import { MetronomeIcon } from './icons/MetronomeIcon'
 import { MODE_PANEL, useModeTabs } from './mode-tabs'
-import { Toolbar } from './Toolbar'
+import { Toolbar, ToolbarItem } from './Toolbar'
 
 export const COARSE_REACH =
   "pointer-coarse:before:absolute pointer-coarse:before:-inset-0.5 pointer-coarse:before:content-['']"
@@ -33,15 +33,17 @@ type RoundProps = { label: string; tip?: string; children: ReactNode } & Omit<
 
 function Round({ label, tip = label, className, children, ...props }: RoundProps) {
   return (
-    <button
-      type="button"
-      aria-label={label}
-      title={tip}
-      {...props}
-      className={cn(ROUND, className)}
-    >
-      {children}
-    </button>
+    <ToolbarItem>
+      <button
+        type="button"
+        aria-label={label}
+        title={tip}
+        {...props}
+        className={cn(ROUND, className)}
+      >
+        {children}
+      </button>
+    </ToolbarItem>
   )
 }
 
@@ -68,20 +70,22 @@ export function BandPill({
   ...props
 }: { label: string; value: ReactNode } & Omit<ComponentProps<'button'>, 'children'>) {
   return (
-    <button
-      type="button"
-      aria-haspopup="dialog"
-      title={label}
-      {...props}
-      className={cn(
-        'relative flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-pill bg-on-band pr-3 pl-4 text-sm font-semibold whitespace-nowrap text-band tabular-nums',
-        COARSE_REACH,
-        className,
-      )}
-    >
-      {value}
-      <ChevronDown aria-hidden className="size-4" strokeWidth={2} />
-    </button>
+    <ToolbarItem>
+      <button
+        type="button"
+        aria-haspopup="dialog"
+        title={label}
+        {...props}
+        className={cn(
+          'relative flex h-10 shrink-0 cursor-pointer items-center gap-1 rounded-pill bg-on-band pr-3 pl-4 text-sm font-semibold whitespace-nowrap text-band tabular-nums',
+          COARSE_REACH,
+          className,
+        )}
+      >
+        {value}
+        <ChevronDown aria-hidden className="size-4" strokeWidth={2} />
+      </button>
+    </ToolbarItem>
   )
 }
 
@@ -207,20 +211,22 @@ export function BandOptions({
 }: { open?: boolean } & Omit<ComponentProps<'button'>, 'children'>) {
   const { t } = useTranslation('common')
   return (
-    <button
-      type="button"
-      aria-label={t('playbackOptions')}
-      title={t('playbackOptions')}
-      aria-haspopup="dialog"
-      {...props}
-      className={cn(
-        'relative grid h-10 w-6 shrink-0 cursor-pointer place-items-center rounded-control text-on-band pointer-coarse:w-11',
-        "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:content-['']",
-        open ? 'bg-on-band/14' : 'hover:bg-on-band/10',
-      )}
-    >
-      <ChevronDown aria-hidden className="size-4" strokeWidth={2} />
-    </button>
+    <ToolbarItem>
+      <button
+        type="button"
+        aria-label={t('playbackOptions')}
+        title={t('playbackOptions')}
+        aria-haspopup="dialog"
+        {...props}
+        className={cn(
+          'relative grid h-10 w-6 shrink-0 cursor-pointer place-items-center rounded-control text-on-band pointer-coarse:w-11',
+          "pointer-coarse:before:absolute pointer-coarse:before:inset-x-0 pointer-coarse:before:-inset-y-0.5 pointer-coarse:before:content-['']",
+          open ? 'bg-on-band/14' : 'hover:bg-on-band/10',
+        )}
+      >
+        <ChevronDown aria-hidden className="size-4" strokeWidth={2} />
+      </button>
+    </ToolbarItem>
   )
 }
 
