@@ -1,4 +1,5 @@
 import { readFileSync } from 'node:fs'
+import { findPackageJSON } from 'node:module'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { playwright } from '@vitest/browser-playwright'
@@ -16,7 +17,7 @@ const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 // Every Base UI part is listed, so a part the kit starts using is ready too.
 const baseUiParts = Object.keys(
   (
-    JSON.parse(readFileSync(fromRoot('./node_modules/@base-ui/react/package.json'), 'utf8')) as {
+    JSON.parse(readFileSync(findPackageJSON('@base-ui/react', import.meta.url) ?? '', 'utf8')) as {
       exports: Record<string, unknown>
     }
   ).exports,
