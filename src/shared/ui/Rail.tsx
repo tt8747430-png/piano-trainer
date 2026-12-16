@@ -79,6 +79,11 @@ export function Rail({
   )
 }
 
+// One rail and one panel show on a screen at a time, so the chosen tab and its panel name each
+// other by fixed ids.
+const RAIL_TAB = 'rail-tab'
+const RAIL_PANEL = 'rail-panel'
+
 export function RailButton({
   label,
   icon: Icon,
@@ -97,7 +102,13 @@ export function RailButton({
   return (
     <button
       type="button"
-      {...(tab ? { role: 'tab', 'aria-selected': selected } : {})}
+      {...(tab
+        ? {
+            role: 'tab',
+            'aria-selected': selected,
+            ...(selected ? { id: RAIL_TAB, 'aria-controls': RAIL_PANEL } : {}),
+          }
+        : {})}
       title={tip}
       onClick={onClick}
       className="flex min-h-16 w-19 cursor-pointer flex-col items-center gap-1 rounded-control py-1.5 text-foreground focus-visible:-outline-offset-3"
@@ -238,6 +249,8 @@ export function RailPanel({
   return (
     <section
       role="tabpanel"
+      id={RAIL_PANEL}
+      aria-labelledby={RAIL_TAB}
       style={{
         ...(width === null || !(side || floating) ? {} : { width }),
         ...(floating && win

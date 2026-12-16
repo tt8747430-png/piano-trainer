@@ -44,6 +44,7 @@ export function Dropdown<V extends OptionValue>({
       </DropdownTrigger>
       <SelectContent
         key={listKey(groups)}
+        label={label}
         {...(align ? { align, alignItemWithTrigger: false } : {})}
         {...(quiet ? { className: 'w-50', sideOffset: 0 } : {})}
       >

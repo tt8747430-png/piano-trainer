@@ -1,5 +1,6 @@
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
+import { playwright } from '@vitest/browser-playwright'
 import react from '@vitejs/plugin-react'
 import type { Plugin } from 'vite'
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa'
@@ -140,12 +141,34 @@ export default defineConfig({
     alias: { '@': fromRoot('./src') },
   },
   test: {
-    include: ['src/**/*.test.ts'],
-    isolate: false,
     passWithNoTests: true,
     restoreMocks: true,
     unstubEnvs: true,
     unstubGlobals: true,
     coverage: { include: ['src'], exclude: ['src/**/testing/**', 'src/main.tsx'] },
+    projects: [
+      { extends: true, test: { name: 'unit', include: ['src/**/*.test.ts'], isolate: false } },
+      {
+        extends: true,
+        test: {
+          name: 'browser',
+          include: ['src/**/*.test.tsx'],
+          browser: {
+            enabled: true,
+            headless: true,
+            provider: playwright({
+              // CHROMIUM_PATH runs the tests on an installed Chromium; without it Playwright uses its own.
+              launchOptions: { executablePath: process.env.CHROMIUM_PATH },
+              contextOptions: { reducedMotion: 'reduce' },
+            }),
+            // Every widget on a phone and on a laptop.
+            instances: [
+              { browser: 'chromium', name: 'phone', viewport: { width: 402, height: 874 } },
+              { browser: 'chromium', name: 'laptop', viewport: { width: 1710, height: 1000 } },
+            ],
+          },
+        },
+      },
+    ],
   },
 })

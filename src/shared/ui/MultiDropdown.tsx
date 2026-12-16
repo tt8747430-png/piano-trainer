@@ -38,7 +38,7 @@ export function MultiDropdown<V extends OptionValue>({
                 .join(' ')
         }
       </DropdownTrigger>
-      <SelectContent key={listKey(groups)} alignItemWithTrigger={false}>
+      <SelectContent key={listKey(groups)} label={label} alignItemWithTrigger={false}>
         <OptionItems groups={groups} />
       </SelectContent>
     </Select>

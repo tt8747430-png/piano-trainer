@@ -34,6 +34,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-16, eleventh; cloud session 01BrtnH1) "try and fix this" (the three points: checkPattern on the Base UI kit in browser tests; behaviour tests in a real browser with plain-sentence titles, one rule on every component, axe, a failing test with every fix; the UI SDK's reorder, token input, tree and resizable as small trials)
 - [ ] (owner, 2026-12-16, tenth; cloud session 01BrtnH1) "what about using the vercel ui sdk"
 - [ ] (owner, 2026-12-16, ninth; cloud session 01BrtnH1) "if you didnt caught any bugs this means that the tests are not real and are bad, what about the vercel ui sdk and other best pratices to test"
 - [x] (owner, 2026-12-16, eighth; cloud session 01BrtnH1) "i wanted to check if every test checks real behaviour" (done: mutation-tested with Stryker; bugs caught in the code the tests run 46% → 75% for the file import modules and 45% → 58% for the MuseScore converter; new tests for the file picker, the MIDI importer, the export and MuseScore lines and signs)

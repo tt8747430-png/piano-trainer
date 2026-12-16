@@ -1,5 +1,5 @@
 import { Check } from 'lucide-react'
-import { useId, useState, type KeyboardEvent, type ReactNode } from 'react'
+import { useId, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { cn } from '@/shared/lib'
 
 interface ListboxOption {
@@ -14,6 +14,9 @@ export interface ListboxGroup {
   readonly label?: string
   readonly options: readonly ListboxOption[]
 }
+
+// Letters typed within this time make one search, as in a native list.
+const TYPEAHEAD_MS = 500
 
 const MOVES: Readonly<Partial<Record<string, (index: number, count: number) => number>>> = {
   ArrowDown: (index, count) => Math.min(count - 1, index + 1),
@@ -41,13 +44,33 @@ export function Listbox({
     options.find((option) => option.selected)?.key ??
     options[0]?.key
 
+  const typed = useRef({ text: '', at: 0 })
+
   const onKeyDown = (event: KeyboardEvent<HTMLDivElement>) => {
-    const move = MOVES[event.key]
-    if (!move) return
-    event.preventDefault()
     const elements = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="option"]')]
-    const from = elements.findIndex((element) => element === document.activeElement)
-    elements[move(Math.max(from, 0), elements.length)]?.focus()
+    const from = Math.max(
+      elements.findIndex((element) => element === document.activeElement),
+      0,
+    )
+    const move = MOVES[event.key]
+    if (move) {
+      event.preventDefault()
+      elements[move(from, elements.length)]?.focus()
+      return
+    }
+    const letter = event.key.length === 1 && event.key !== ' '
+    if (!letter || event.ctrlKey || event.metaKey || event.altKey) return
+    const now = event.timeStamp
+    const fresh = now - typed.current.at > TYPEAHEAD_MS
+    const text = (fresh ? '' : typed.current.text) + event.key.toLocaleLowerCase()
+    typed.current = { text, at: now }
+    // A new search starts after the focused option; a longer one may stay on it.
+    const order = [
+      ...elements.slice(from + (fresh ? 1 : 0)),
+      ...elements.slice(0, from + (fresh ? 1 : 0)),
+    ]
+    const name = (element: HTMLElement) => (element.textContent ?? '').trim().toLocaleLowerCase()
+    order.find((element) => name(element).startsWith(text))?.focus()
   }
 
   const choose = (option: ListboxOption) => {
