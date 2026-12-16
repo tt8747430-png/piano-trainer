@@ -229,6 +229,7 @@ export { PhoneMenuRule, PhoneMenuPanel, PhoneMenuRow, PhonePageLinks } from './P
 export { DialogField } from './DialogField'
 export { ActSearch, type SearchedAct } from './ActSearch'
 export { Rail, RailButton, RailPanel } from './Rail'
+export { ControlsPanel } from './ControlsPanel'
 export { RailPanelWindow, RailPanelWidth, type PanelMode, type PanelWindow } from './rail-panel'
 
 export { ResizeGrip } from './ResizeGrip'
@@ -246,3 +247,4 @@ export { DocText, Properties, PropertyRow } from './DocFields'
 export { RowGroups, type DocRow } from './RowGroups'
 export type { RowOrder } from './row-order'
 export { NotOpen } from './NotOpen'
+export { AREA_HOOK, STATUS_BAR_HOOK, type ScreenArea } from './dom-hooks'

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { DiagramChord } from '@/features/playback'
-import { cn, useScrollMotion } from '@/shared/lib'
+import { cn, elementIn, useScrollMotion } from '@/shared/lib'
 import { noteName, printedSymbol } from '@/shared/lib/music'
 import { LeadSymbol, MiniKeys, RaisedSymbol } from '@/shared/ui'
 import { ChordDiagram } from './ChordDiagram'
@@ -24,7 +24,7 @@ export function ChordSummary({
   const follows = sounding !== undefined
   useEffect(() => {
     const list = row.current
-    const now = list?.querySelector<HTMLElement>('[aria-current]')
+    const now = elementIn(list, '[aria-current]', HTMLElement)
     if (!list || !now) return
     const left = now.offsetLeft
     const right = left + now.offsetWidth

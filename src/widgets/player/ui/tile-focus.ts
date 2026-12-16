@@ -1,4 +1,5 @@
-import { LAPTOP, motionReduced } from '@/shared/lib'
+import { closestOf, elementIn, elementsIn, LAPTOP, motionReduced } from '@/shared/lib'
+import { CHART_HOOK } from './dom-hooks'
 
 const SHEET_ROOM = 448
 
@@ -8,10 +9,10 @@ export function revealChord(tile: HTMLElement) {
       tile.scrollIntoView({ block: 'start', behavior: 'instant' })
     return
   }
-  const chart = tile.closest<HTMLElement>('[data-chart]')
+  const chart = closestOf(tile, CHART_HOOK.any, HTMLElement)
   const behavior = motionReduced() ? 'instant' : 'smooth'
   const bring = (tries: number) => {
-    const sheet = document.querySelector<HTMLElement>('[role=dialog][data-swipe-direction=down]')
+    const sheet = elementIn(document, '[role=dialog][data-swipe-direction=down]', HTMLElement)
     if (!sheet || !chart) {
       if (tries > 0) requestAnimationFrame(() => bring(tries - 1))
       else tile.scrollIntoView({ block: 'nearest', behavior })
@@ -28,13 +29,13 @@ export function revealChord(tile: HTMLElement) {
 }
 
 export function gridCells(chart: ParentNode) {
-  return [...chart.querySelectorAll<HTMLElement>('ol [aria-roledescription], ol [data-add]')]
+  return elementsIn(chart, 'ol [aria-roledescription], ol [data-add]', HTMLElement)
 }
 
 export const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
 
 export function tileToward(from: HTMLElement, key: string): HTMLElement | null {
-  const tiles = gridCells(from.closest('[data-chart]') ?? document)
+  const tiles = gridCells(from.closest(CHART_HOOK.any) ?? document)
   const at = tiles.indexOf(from)
   if (key === 'ArrowLeft') return tiles[at - 1] ?? null
   if (key === 'ArrowRight') return tiles[at + 1] ?? null

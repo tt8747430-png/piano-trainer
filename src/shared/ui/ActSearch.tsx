@@ -18,8 +18,6 @@ interface ActGroup {
   readonly items: readonly SearchedAct[]
 }
 
-// A command palette: Base UI's Autocomplete, shown inline in a dialog, keeps focus in its field
-// and moves the highlight with the arrows; Enter or a click runs the highlighted act.
 export function ActSearch({
   open,
   onOpenChange,

@@ -354,7 +354,7 @@ export function readHarmony(harmony: XmlElement): Chord | undefined {
     } else tones = undefined
   }
   const quality =
-    (tones && KNOWN_CHORDS.find((each) => sameSemitones(qualityTones(each), tones ?? []))) ??
+    (tones && KNOWN_CHORDS.find((each) => sameSemitones(qualityTones(each), tones))) ??
     (kindElement.attrs.text === undefined
       ? undefined
       : readChordSymbol(`C${kindElement.attrs.text.replace(/\)$/, '')}`)?.quality)

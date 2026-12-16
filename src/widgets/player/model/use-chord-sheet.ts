@@ -128,8 +128,7 @@ export function useChordSheet(id: string | undefined): ChordSheetInHand | null {
     },
     written,
     setEntry: (change) => editSheet(store, id, change),
-    setSettings: (change) =>
-      editSheet(store, id, { settings: { ...(entry.settings ?? NEW_ENTRY.settings), ...change } }),
+    setSettings: (change) => editSheet(store, id, { settings: { ...entry.settings, ...change } }),
     undo: () => step('undo'),
     redo: () => step('redo'),
     canUndo: undos > 0,

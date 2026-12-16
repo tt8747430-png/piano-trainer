@@ -3,7 +3,7 @@ import { memo, useEffect, useRef } from 'react'
 import { layerStaff, type Layer } from '@/entities/piece'
 import { markIdsAt, pedalId, beatGrid, type StaffId, type StaffLabels } from '@/shared/lib/notation'
 import type { Midi, Tick } from '@/shared/lib/music'
-import { useElementSize } from '@/shared/lib'
+import { SLOT_HOOK, useElementSize } from '@/shared/lib'
 import { LazyScoreView, MagicMargin, useCanvasReveal } from '@/shared/ui'
 import type { LineSheet } from '../model/line-sheets'
 import { labelRow, labelScale } from '@/shared/ui/score'
@@ -112,7 +112,7 @@ export const EditSheetLine = memo(function EditSheetLine({
   return (
     <div
       ref={ref}
-      data-slot="sheet-line"
+      {...SLOT_HOOK.on('sheet-line')}
       className="relative"
       style={{ paddingTop: row + RING_ROOM }}
     >

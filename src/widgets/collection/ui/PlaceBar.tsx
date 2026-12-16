@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn, SLOT_HOOK } from '@/shared/lib'
 import { ExitFocus } from '@/shared/ui'
 
 export const PLACE_COLUMN = 'px-[calc(3.5rem-var(--gutter))]'
@@ -19,7 +19,7 @@ export function PlaceBar({
 }) {
   return (
     <header
-      data-slot="screen-bar"
+      {...SLOT_HOOK.on('screen-bar')}
       className={cn('sticky top-0 z-30 -mt-safe shrink-0 bg-background pt-safe', className)}
     >
       <div className="flex h-14 items-center gap-3">

@@ -1,6 +1,6 @@
 import { contentHash, isRecord } from '@/shared/lib'
 import { isContentKind } from '../content'
-import { type NetOptions, netResult, statusError } from '../network'
+import { type NetOptions, netResult, serverError, type ServerError, statusError } from '../network'
 import { toJson, type Backend, type PianoClient } from '../supabase'
 import type { ContentEditingPort } from './types'
 
@@ -10,8 +10,8 @@ export function createSupabaseContentEditing(
 ): ContentEditingPort {
   const ask = <T>(run: (client: PianoClient) => Promise<T>) =>
     netResult(async () => run(await backend()), online ? { online } : {})
-  const check = ({ error, status }: { error: { message: string } | null; status: number }) => {
-    if (error) throw statusError(error.message, status)
+  const check = ({ error, status }: { error: ServerError | null; status: number }) => {
+    if (error) throw serverError(error, status)
   }
   return {
     published: (kind, id) =>
@@ -22,7 +22,7 @@ export function createSupabaseContentEditing(
           .eq('kind', kind)
           .eq('id', id)
           .single()
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data.body
       }),
     create: (kind, id, { body, meta }) =>
@@ -52,7 +52,7 @@ export function createSupabaseContentEditing(
           .from('content_drafts')
           .select('kind, id, meta, updated_at, content_items(status)')
           .order('updated_at', { ascending: false })
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data.flatMap((row) =>
           isContentKind(row.kind)
             ? [
@@ -75,7 +75,7 @@ export function createSupabaseContentEditing(
           .eq('kind', kind)
           .eq('id', id)
           .maybeSingle()
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data
           ? {
               body: data.body,
@@ -123,8 +123,8 @@ export function createSupabaseContentEditing(
           .eq('kind', kind)
           .eq('id', id)
           .maybeSingle()
-        if (error) throw statusError(error.message, status)
-        if (!data) throw Object.assign(new Error('nothing to publish'), { status: 404 })
+        if (error) throw serverError(error, status)
+        if (!data) throw statusError(`No draft of the ${kind} ${id} to publish`, 404)
         const version = contentHash(JSON.stringify(data.body))
         const published = await client.rpc('publish_content', {
           p_kind: kind,
@@ -143,7 +143,7 @@ export function createSupabaseContentEditing(
           .eq('kind', kind)
           .eq('id', id)
           .order('published_at', { ascending: false })
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         return data.map((row) => ({ version: row.version, publishedAt: row.published_at }))
       }),
     restore: (kind, id, version) =>
@@ -169,7 +169,7 @@ export function createSupabaseContentEditing(
           .eq('kind', kind)
           .eq('id', id)
           .single()
-        if (error) throw statusError(error.message, status)
+        if (error) throw serverError(error, status)
         check(
           await client
             .from('content_drafts')

@@ -43,7 +43,7 @@ import {
   type MenuAction,
 } from '@/shared/ui'
 import { PatternPieces, PatternStaff } from '@/widgets/score-view'
-import { useForgetScreens, useSettingsWindow } from '@/shared/lib'
+import { pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
 import { C_MAJOR, keyParam, keysAround } from '@/shared/lib/music'
 import { ProgressionPractice } from '@/widgets/explorer'
 import { PatternPublishWindow } from './PatternPublishWindow'
@@ -72,7 +72,7 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
   const builtIn = isPatternId(pattern.ref) ? pattern.ref : null
   const hidden = usePatterns((state) => builtIn !== null && selectIsHidden(builtIn)(state))
   const remove = (id: OwnPatternId) => {
-    forget(`/practice/accompaniment/patterns/${id}`)
+    forget(pathTo('/practice/accompaniment/patterns/$patternRef', { patternRef: id }))
     void navigate({
       to: '/practice/accompaniment',
       search: { place: 'mine' },

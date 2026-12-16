@@ -38,8 +38,7 @@ export function useLevelName(): (id: TrainerId, level: string) => string {
   const { t } = useTranslation('quiz')
   return (id, level) => {
     if (level === CUSTOM) return t('custom')
-    const ladder = ladderOf(id)
-    return (ladder && NAMES[ladder](level, t)) ?? level
+    return NAMES[ladderOf(id)](level, t) ?? level
   }
 }
 

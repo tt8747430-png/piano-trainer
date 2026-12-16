@@ -4,7 +4,22 @@ interface Microphone {
   close(): void
 }
 
-export type OpenMicrophone = () => Promise<Microphone>
+export type MicrophoneProblem = 'denied' | 'missing' | 'failed'
+
+type OpenedMicrophone =
+  | { readonly ok: true; readonly microphone: Microphone }
+  | { readonly ok: false; readonly problem: MicrophoneProblem }
+
+export type OpenMicrophone = () => Promise<OpenedMicrophone>
+
+const DENIED: ReadonlySet<string> = new Set(['NotAllowedError', 'SecurityError'])
+const MISSING: ReadonlySet<string> = new Set(['NotFoundError', 'OverconstrainedError'])
+
+export function microphoneProblem(refused: unknown): MicrophoneProblem {
+  if (!(refused instanceof DOMException)) return 'failed'
+  if (DENIED.has(refused.name)) return 'denied'
+  return MISSING.has(refused.name) ? 'missing' : 'failed'
+}
 
 let listening = 0
 const listen = () => {
@@ -18,21 +33,31 @@ const stopListening = () => {
 
 export const openBrowserMicrophone: OpenMicrophone = async () => {
   listen()
-  const stream = await navigator.mediaDevices
-    .getUserMedia({
+  let stream: MediaStream
+  try {
+    stream = await navigator.mediaDevices.getUserMedia({
       audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
     })
-    .catch((refused: unknown) => {
-      stopListening()
-      throw refused
-    })
-  const context = new AudioContext()
-  const source = context.createMediaStreamSource(stream)
-  const analyser = context.createAnalyser()
+  } catch (refused) {
+    stopListening()
+    return { ok: false, problem: microphoneProblem(refused) }
+  }
+  let context: AudioContext
+  let source: MediaStreamAudioSourceNode
+  let analyser: AnalyserNode
+  try {
+    context = new AudioContext()
+    source = context.createMediaStreamSource(stream)
+    analyser = context.createAnalyser()
+  } catch {
+    for (const track of stream.getTracks()) track.stop()
+    stopListening()
+    return { ok: false, problem: 'failed' }
+  }
   analyser.fftSize = 8192
   source.connect(analyser)
   let closed = false
-  return {
+  const microphone: Microphone = {
     sampleRate: context.sampleRate,
     read: (into) => analyser.getFloatTimeDomainData(into),
     close: () => {
@@ -44,4 +69,5 @@ export const openBrowserMicrophone: OpenMicrophone = async () => {
       stopListening()
     },
   }
+  return { ok: true, microphone }
 }

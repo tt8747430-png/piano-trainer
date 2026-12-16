@@ -7,7 +7,7 @@ import type { Paint, RowAction } from '@/shared/ui'
 import type { GroupWord } from './library-words'
 
 export const PRACTICE_SORTS = ['group', 'name', 'level'] as const
-export type PracticeSort = (typeof PRACTICE_SORTS)[number]
+type PracticeSort = (typeof PRACTICE_SORTS)[number]
 
 export const ALL = 'all'
 export const FAVOURITES = 'favourites'

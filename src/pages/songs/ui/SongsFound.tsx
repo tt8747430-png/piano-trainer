@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Search, SearchX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
@@ -26,6 +27,9 @@ export function SongsFound({
   onClear: () => void
 }) {
   const { t } = useTranslation('songs')
+  const foundSongsId = useId()
+  const foundFoldersId = useId()
+  const foundExploreId = useId()
   const show = useSetSearch<SongsHome>()
   const nameOf = useFolderName()
   const wanted = query.toLocaleLowerCase()
@@ -45,8 +49,8 @@ export function SongsFound({
         />
       ) : null}
       {songs ? (
-        <section aria-labelledby="found-songs" className="flex flex-col gap-3">
-          <SectionHead id="found-songs" title={t('found.songs')} />
+        <section aria-labelledby={foundSongsId} className="flex flex-col gap-3">
+          <SectionHead id={foundSongsId} title={t('found.songs')} />
           {page.select.on ? (
             <LibrarySelect page={page} folder={null}>
               <SelectionBar page={page} folder={null} />
@@ -57,8 +61,8 @@ export function SongsFound({
         </section>
       ) : null}
       {folders.length > 0 ? (
-        <section aria-labelledby="found-folders" className="flex flex-col gap-3">
-          <SectionHead id="found-folders" title={t('folder.list')} />
+        <section aria-labelledby={foundFoldersId} className="flex flex-col gap-3">
+          <SectionHead id={foundFoldersId} title={t('folder.list')} />
           <ul className="grid gap-3 lg:grid-cols-3">
             {folders.map(({ folder, ...holds }) => (
               <li key={folder.id} className="flex min-w-0">
@@ -75,8 +79,8 @@ export function SongsFound({
           </ul>
         </section>
       ) : null}
-      <section aria-labelledby="found-explore" className="flex flex-col gap-3">
-        <SectionHead id="found-explore" title={t('found.inExplore')} />
+      <section aria-labelledby={foundExploreId} className="flex flex-col gap-3">
+        <SectionHead id={foundExploreId} title={t('found.inExplore')} />
         <button
           type="button"
           onClick={() => show({ ...FRESH, view: 'explore', q: query })}

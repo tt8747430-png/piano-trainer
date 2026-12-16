@@ -19,6 +19,7 @@ const PRIVACY = [
 ] as const
 const TERMS = ['use', 'account', 'publish', 'content', 'thirdParty', 'contact', 'changes'] as const
 
+const sectionId = (key: string) => `legal-${key}`
 function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
   const { t } = useTranslation('legal')
   const locale = useLocale()
@@ -51,7 +52,7 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
           {sections.map(({ key, heading }) => (
             <a
               key={key}
-              href={`#legal-${key}`}
+              href={`#${sectionId(key)}`}
               className="flex min-h-10 items-center rounded-pill bg-muted px-3 text-sm font-medium transition-colors duration-quick hover:duration-0 ease-out hover:bg-foreground/[0.08]"
             >
               {heading}
@@ -62,7 +63,7 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
           {sections.map(({ key, heading, text }) => (
             <section
               key={key}
-              id={`legal-${key}`}
+              id={sectionId(key)}
               className="flex scroll-mt-4 flex-col gap-2 lg:mb-6 lg:break-inside-avoid"
             >
               <h2 className="font-sans text-xl leading-natural font-bold">{heading}</h2>

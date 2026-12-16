@@ -14,7 +14,7 @@ import {
 } from './types'
 
 export const hasWebMidi = (navigator: Navigator | undefined = globalThis.navigator): boolean =>
-  typeof navigator?.requestMIDIAccess === 'function'
+  typeof navigator.requestMIDIAccess === 'function'
 
 const midiPermission = async (): Promise<PermissionState> =>
   (await navigator.permissions.query({ name: 'midi' })).state

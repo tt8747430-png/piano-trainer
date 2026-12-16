@@ -3,10 +3,8 @@ import { describe, expect, it } from 'vitest'
 import { readDraft } from '@/entities/piece'
 import { midi } from '@/shared/lib/music'
 import { MIDI_DIVISION, noteEvents, standardMidiFile } from '@/shared/lib/standard-midi-file'
+import { readSong } from '../testing/read-song'
 import { MIDI_QUANTIZE, songOfMidi } from './song-of-midi'
-
-// Random MIDI files, written here note by note, then read by the app. What each note should become
-// is worked out from the file the test wrote.
 
 const RUNS = Number(import.meta.env.RUNS ?? 150)
 const SIXTEENTH = MIDI_DIVISION / 4
@@ -27,7 +25,6 @@ const METERS = [
 type Meter = (typeof METERS)[number]
 const compound = ([count, unit]: Meter) => unit === 8 && count % 3 === 0
 
-// One part: notes on the sixteenth grid, the same key never sounding twice at once.
 const partArb = fc
   .array(
     fc.record({
@@ -78,7 +75,6 @@ const midiFile = (parts: readonly (readonly Played[])[], meter: Meter) =>
     })),
   )
 
-// The app counts in beats: a quarter, or a dotted quarter in compound time.
 const expected = (parts: readonly (readonly Played[])[], meter: Meter) => {
   const sixteenth = compound(meter) ? QUARTER / 6 : QUARTER / 4
   return parts
@@ -88,7 +84,7 @@ const expected = (parts: readonly (readonly Played[])[], meter: Meter) => {
 }
 
 const imported = (bytes: Uint8Array, quantize: (typeof MIDI_QUANTIZE)[number]) => {
-  const read = songOfMidi(bytes, 'random.mid', { split: midi(60), quantize })
+  const read = readSong(songOfMidi(bytes, 'random.mid', { split: midi(60), quantize }))
   const draft = readDraft(read.song.music)
   return {
     leftOut: read.leftOut,

@@ -26,7 +26,8 @@ import { rememberView } from '@/features/preferences'
 import { NotFoundPage, TakeNotFound, type NotFoundWay } from '@/pages/not-found'
 import { scaleHasChords } from '@/shared/lib/music'
 import { AppShell } from './AppShell'
-import { FULL_SCREEN_SCROLL, FullScreenLayout } from './FullScreenLayout'
+import { FullScreenLayout } from './FullScreenLayout'
+import { FULL_SCREEN_SCROLLER } from './full-screen-scroll'
 import { RootLayout } from './RootLayout'
 import { opensAsDialog } from './settings-dialog/background'
 import { RouteError } from './RouteError'
@@ -1000,7 +1001,7 @@ export function createAppRouter({
     defaultPendingComponent: RoutePending,
     defaultPendingMs: 300,
     scrollRestoration: true,
-    scrollToTopSelectors: [`[data-scroll-restoration-id="${FULL_SCREEN_SCROLL}"]`],
+    scrollToTopSelectors: [FULL_SCREEN_SCROLLER],
   })
   router.subscribe('onResolved', ({ toLocation }) => {
     const match = router.state.matches.at(-1)

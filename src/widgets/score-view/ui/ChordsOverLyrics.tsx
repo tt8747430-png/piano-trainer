@@ -24,6 +24,7 @@ import { foldRepeats } from '../model/repeated-lines'
 import { BeatStrip } from './BeatStrip'
 import { ViewTitle } from './ViewTitle'
 import { LyricRow } from './LyricRow'
+import { LYRIC_LINE_HOOK } from '../model/dom-hooks'
 
 export function ChordsOverLyrics({
   title,
@@ -81,7 +82,7 @@ export function ChordsOverLyrics({
   const { following, returns } = follow
   useEffect(() => {
     const box = scroller.current
-    const line = box?.querySelector(`[data-line="${soundingLine}"]`)
+    const line = box?.querySelector(LYRIC_LINE_HOOK.is(soundingLine))
     const place = `${soundingLine}:${returns}`
     if (!box || !line || !following || kept.current === place) return
     const opening = kept.current === null

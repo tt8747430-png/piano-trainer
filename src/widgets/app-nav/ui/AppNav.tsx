@@ -13,14 +13,16 @@ import { useTranslation } from 'react-i18next'
 import { selectSidebar, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setSidebar } from '@/features/preferences'
 import {
+  type AppPlace,
   cn,
+  isAtOrUnder,
+  LAPTOP,
   OPEN_PLAINLY,
   setFocusMode,
   useFocusMode,
   useMediaQuery,
-  useShownLocation,
-  LAPTOP,
   useSearchPalette,
+  useShownLocation,
 } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { keyHint, useShortcutsPlatform, useShortcuts, type Combo } from '@/shared/lib/shortcuts'
@@ -39,17 +41,8 @@ interface Place {
   readonly icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>
   readonly tab: ComponentType<{ className?: string }>
   readonly exact: boolean
-  readonly also?: readonly (
-    | '/lessons'
-    | '/courses'
-    | '/levels'
-    | '/your-lessons'
-    | '/settings'
-    | '/account'
-    | '/admin'
-    | '/legal'
-  )[]
-  readonly alsoWithoutSidebar?: readonly ('/settings' | '/admin' | '/legal')[]
+  readonly also?: readonly AppPlace[]
+  readonly alsoWithoutSidebar?: readonly AppPlace[]
   readonly key?: Combo
 }
 
@@ -137,9 +130,7 @@ function PlaceLink({
   const pathname = useShownLocation().pathname
   const sidebar = useMediaQuery(LAPTOP)
   const prefixes = sidebar ? also : [...also, ...alsoWithoutSidebar]
-  const current = prefixes.some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  )
+  const current = prefixes.some((place) => isAtOrUnder(pathname, place))
     ? ({ 'data-status': 'active', 'aria-current': 'page' } as const)
     : {}
   const content = (
@@ -221,7 +212,7 @@ export function AppNav({ keep = false }: { keep?: boolean }) {
   const exploring = new URLSearchParams(useShownLocation().searchStr).get('view') === 'explore'
   const away = !keep && (exploring || !PLACES.some(({ to }) => to === pathname))
   const sidebarShown = useMediaQuery(LAPTOP)
-  const songsOpen = pathname === '/songs' || pathname.startsWith('/songs/')
+  const songsOpen = isAtOrUnder(pathname, '/songs')
   const songsPlaceShown = useSongsPlaceShown()
   return (
     <nav

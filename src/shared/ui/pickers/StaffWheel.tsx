@@ -33,7 +33,7 @@ function Figure({ figure, place }: { figure: WheelFigure; place: 'top' | 'bottom
   }
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     drag.current = { y: event.clientY, moved: 0 }
-    event.currentTarget.setPointerCapture?.(event.pointerId)
+    event.currentTarget.setPointerCapture(event.pointerId)
   }
   const onPointerMove = (event: PointerEvent) => {
     const start = drag.current

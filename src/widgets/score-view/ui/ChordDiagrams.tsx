@@ -10,6 +10,7 @@ import { BeatStrip } from './BeatStrip'
 import { ChordRow } from './ChordRow'
 import { SungLines } from './SungLines'
 import { ViewTitle } from './ViewTitle'
+import { AREA_HOOK } from '@/shared/ui'
 
 export function ChordDiagrams({
   title,
@@ -50,7 +51,7 @@ export function ChordDiagrams({
       <ViewTitle title={title} credits={credits} />
       <ChordRow performance={performance} at={span.played.from} onGo={onGo} />
       {strip ? (
-        <div data-area="strip" className="-mx-gutter landscape-phone:mx-0">
+        <div {...AREA_HOOK.on('strip')} className="-mx-gutter landscape-phone:mx-0">
           <BeatStrip
             performance={performance}
             bars={bars}

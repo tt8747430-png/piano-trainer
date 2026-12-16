@@ -5,7 +5,7 @@ import { selectOwnCourse, useOwnLessons } from '@/entities/own-lessons'
 import { DraftPublishing, RemoveGroup, useCourseDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
-import { shareLink, type SettingsWindowOpen } from '@/shared/lib'
+import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { RowButton, RowLink, say, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
 import { useStanding } from '@/widgets/document'
@@ -28,7 +28,10 @@ export function CourseSettingsWindow({
   if (!course) return null
   const title = localText(course.title, locale)
   const share = async () => {
-    const shared = await shareLink({ title, path: `/courses/${course.id}` })
+    const shared = await shareLink({
+      title,
+      path: pathTo('/courses/$courseId', { courseId: course.id }),
+    })
     if (shared === 'copied') say(t('settings.shared'))
     if (shared === 'failed') say(t('settings.shareFailed'))
   }

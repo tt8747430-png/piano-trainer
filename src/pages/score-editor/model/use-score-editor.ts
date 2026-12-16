@@ -33,11 +33,12 @@ import { useLocale } from '@/shared/i18n'
 import {
   LANDSCAPE_PHONE,
   PHONE_UPRIGHT,
+  type SheetView,
+  SLOT_HOOK,
   useMediaQuery,
   useSetSearch,
   useUp,
   useWakeLock,
-  type SheetView,
 } from '@/shared/lib'
 import type { Midi, Tick } from '@/shared/lib/music'
 import {
@@ -68,7 +69,7 @@ import { useOpenField } from './use-open-field'
 import { usePianoLetters } from './use-piano-letters'
 import type { PlayHandle } from '@/shared/api/audio'
 
-const MODAL_OPEN = '[data-slot="dialog-content"], [data-slot="alert-dialog-content"]'
+const MODAL_OPEN = `${SLOT_HOOK.is('dialog-content')}, ${SLOT_HOOK.is('alert-dialog-content')}`
 const OWN_ARROWS = '[role="radiogroup"], [role="slider"], [data-slot="keys-scroller"]'
 const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown', 'Home', 'End'])
 const STOPS_A_TAKE = new Set([' ', 'Escape'])

@@ -1,4 +1,4 @@
-import { netResult, type NetOptions } from '../network'
+import { netResult, serverError, type NetOptions } from '../network'
 import type { Backend, PianoClient } from '../supabase'
 import type { ContentItem } from './cache'
 import { isContentKind } from './port'
@@ -20,7 +20,7 @@ export function createSupabaseContentRemote(
           .from('content_items')
           .select('kind, id, version')
           .eq('status', 'published')
-        if (error) throw Object.assign(new Error(error.message), { status })
+        if (error) throw serverError(error, status)
         return data.filter(ofKnownKind)
       }),
     bodies: (kind, ids) =>
@@ -30,7 +30,7 @@ export function createSupabaseContentRemote(
           .select('kind, id, version, body')
           .eq('kind', kind)
           .in('id', [...ids])
-        if (error) throw Object.assign(new Error(error.message), { status })
+        if (error) throw serverError(error, status)
         return data.filter(ofKnownKind)
       }),
   }

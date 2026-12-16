@@ -1,3 +1,4 @@
+import { FILE_FORMATS } from './file-format'
 const AVATAR_SIDE = 256
 const AVATAR_BYTES = 200 * 1024
 
@@ -23,7 +24,7 @@ export async function avatarOf(file: Blob): Promise<Blob | null> {
   bitmap.close()
   for (const quality of AVATAR_QUALITIES) {
     const blob = await new Promise<Blob | null>((done) =>
-      canvas.toBlob(done, 'image/webp', quality),
+      canvas.toBlob(done, FILE_FORMATS.webp.type, quality),
     )
     if (blob && blob.size <= AVATAR_BYTES) return blob
   }

@@ -1,14 +1,15 @@
 import { ChevronsUpDown } from 'lucide-react'
 import { useId, useState, type ReactElement, type ReactNode } from 'react'
-import { cn, useMediaQuery } from '@/shared/lib'
+import { cn, elementIn, useMediaQuery } from '@/shared/lib'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover'
 import { Sheet, SheetContent, SheetTrigger } from '../Sheet'
+import { PICKER_START_HOOK, type PickerStart } from './picker-start'
 
 const SHEET_WIDTH = '(max-width: 29.99rem)'
 
 interface PickerPanel {
   close(): void
-  start: { readonly 'data-picker-start': string }
+  start: PickerStart
 }
 
 const PICKER_TRIGGER =
@@ -39,14 +40,13 @@ export function PickerShell({
   const id = useId()
   const sheet = useMediaQuery(SHEET_WIDTH)
   const focus = () => {
-    const start = document.querySelector<HTMLElement>(`[data-picker-start="${id}"]`)
+    const start = elementIn(document, PICKER_START_HOOK.is(id), HTMLElement)
     return (
-      (start?.hasAttribute('tabindex')
-        ? start
-        : start?.querySelector<HTMLElement>('[tabindex="0"]')) ?? true
+      (start?.hasAttribute('tabindex') ? start : elementIn(start, '[tabindex="0"]', HTMLElement)) ??
+      true
     )
   }
-  const panel = { close: () => setOpen(false), start: { 'data-picker-start': id } }
+  const panel = { close: () => setOpen(false), start: PICKER_START_HOOK.on(id) }
   const name = bare || title ? `${spoken}, ${label}` : `${label}: ${spoken}`
   const face = (
     <>

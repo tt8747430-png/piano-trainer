@@ -6,11 +6,12 @@ import {
   type TouchEvent,
   type WheelEvent,
 } from 'react'
+import { GRIP_HOOK } from './dom-hooks'
 
 const READ_DISTANCE = 24
 
 const onGrip = (target: EventTarget) =>
-  target instanceof Element && target.closest('[data-grip]') !== null
+  target instanceof Element && target.closest(GRIP_HOOK.any) !== null
 
 export function useHiddenWhileReading() {
   const [shown, setShown] = useState(true)

@@ -7,6 +7,7 @@ import { TooltipProvider } from '@/shared/ui/primitives/tooltip'
 import { AppNav, PlaceActions } from '@/widgets/app-nav'
 import { usePracticeVisits } from '@/widgets/collection'
 import { SearchPaletteProvider } from '@/widgets/search-palette'
+import { CONTENT_ID } from './content-id'
 
 export function AppShell({ children }: { children: ReactNode }) {
   const { t } = useTranslation('common')
@@ -21,10 +22,10 @@ export function AppShell({ children }: { children: ReactNode }) {
       <ScreenBarProvider>
         <TooltipProvider>
           <a
-            href="#content"
+            href={`#${CONTENT_ID}`}
             onClick={(event) => {
               event.preventDefault()
-              document.getElementById('content')?.focus()
+              document.getElementById(CONTENT_ID)?.focus()
             }}
             className="sr-only z-50 rounded-control bg-card px-4 py-3 font-semibold focus:not-sr-only focus:fixed focus:top-[calc(env(safe-area-inset-top)+0.5rem)] focus:left-4"
           >
@@ -32,7 +33,7 @@ export function AppShell({ children }: { children: ReactNode }) {
           </a>
           <AppNav keep={stateShown} />
           <main
-            id="content"
+            id={CONTENT_ID}
             tabIndex={-1}
             data-sidebar={shown}
             className="group/main pt-safe pr-floating pb-foot-6 pl-(--gutter) outline-none print:p-0 landscape-phone:pb-foot-4 landscape-phone:pl-safe-left lg:pb-foot-12 lg:pl-sidebar lg:data-[sidebar=collapsed]:pl-sidebar-collapsed lg:data-[sidebar=focus]:pl-focus"

@@ -29,7 +29,7 @@ export {
   sectionCount,
 } from './model/chart'
 export { keyText, musicOf, readMusic, sameMusic, type PieceMusic } from './model/music'
-export { BAR_LIMIT } from './model/parse-chart'
+export { MOST_BARS_IN_AN_ODD_BAR } from './model/parse-chart'
 export { HAND_IDS, type HandId } from './model/parse-hands'
 export {
   HEADER_FIELDS,

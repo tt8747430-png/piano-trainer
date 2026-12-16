@@ -12,7 +12,6 @@ export default {
   ],
   options: {
     doNotFollow: { path: 'node_modules' },
-    // Imports of types only are gone after compiling, so they make no cycle at runtime.
     tsPreCompilationDeps: false,
     tsConfig: { fileName: 'tsconfig.app.json' },
     enhancedResolveOptions: { extensions: ['.ts', '.tsx', '.js'] },

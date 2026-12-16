@@ -66,10 +66,9 @@ export function writeBackup(storage: Storage, now: Date): string {
   return JSON.stringify({ kind: KIND, format: FORMAT, made: now.toISOString(), saves })
 }
 
-export const backupName = (now: Date): string =>
-  `piano-trainer-${now.toISOString().slice(0, 10)}.json`
+export const backupTitle = (now: Date): string => `piano-trainer-${now.toISOString().slice(0, 10)}`
 
-export function readBackup(text: string): Backup | null {
+function readBackup(text: string): Backup | null {
   let file: unknown
   try {
     file = JSON.parse(text)
@@ -86,6 +85,25 @@ export function readBackup(text: string): Backup | null {
     }),
   )
   return { made: typeof file.made === 'string' ? file.made : '', saves: kept }
+}
+
+const LARGEST_BACKUP = 50 * 1024 * 1024
+
+export type BackupFileProblem = 'tooLarge' | 'notRead' | 'notBackup'
+
+export type OpenedBackup =
+  | { readonly ok: true; readonly backup: Backup }
+  | { readonly ok: false; readonly problem: BackupFileProblem }
+
+export async function openBackup(file: {
+  readonly size: number
+  text(): Promise<string>
+}): Promise<OpenedBackup> {
+  if (file.size > LARGEST_BACKUP) return { ok: false, problem: 'tooLarge' }
+  const text = await file.text().catch(() => null)
+  if (text === null) return { ok: false, problem: 'notRead' }
+  const backup = readBackup(text)
+  return backup ? { ok: true, backup } : { ok: false, problem: 'notBackup' }
 }
 
 export const hasOtherVersions = (backup: Backup): boolean =>

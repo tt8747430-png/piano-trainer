@@ -6,7 +6,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { notePaletteToolUsed, setSectionFolded } from '@/features/preferences'
-import { cn } from '@/shared/lib'
+import { cn, SLOT_HOOK } from '@/shared/lib'
 import { ToolKey } from '@/shared/ui'
 import type { PaletteCategory } from '../model/palette-categories'
 import type { Tool } from '../model/shortcuts'
@@ -21,6 +21,7 @@ import {
   usePaletteForm,
 } from './palette-form'
 import { useTileDrag } from './use-tile-drag'
+import { CATEGORY_HOOK } from '../model/dom-hooks'
 
 const PRESSED = 'aria-pressed:bg-muted aria-pressed:text-foreground aria-pressed:hover:bg-muted'
 
@@ -54,7 +55,7 @@ export function PaletteSection({
   return (
     <section
       aria-label={title}
-      data-category={category}
+      {...CATEGORY_HOOK.on(category)}
       className={cn(
         'flex scroll-mt-2 flex-col gap-2 pb-1',
         category === 'recent' &&
@@ -82,7 +83,7 @@ export function KeyGrid({
   return (
     <div
       {...group}
-      data-slot="key-grid"
+      {...SLOT_HOOK.on('key-grid')}
       className={
         inRecent
           ? 'contents'

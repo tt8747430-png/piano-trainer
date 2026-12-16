@@ -11,25 +11,29 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  fitWidth,
+  type CanvasView,
+  cn,
+  elementsIn,
   fitPage,
+  fitWidth,
+  GRIP_HOOK,
   panBy,
   reveal,
+  RING_REACH,
+  SLOT_HOOK,
   swallowClick,
   useElementSize,
   useLatestCallback,
   zoomAt,
   zoomEnds,
   zoomStop,
-  type CanvasView,
-  cn,
-  RING_REACH,
 } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { RevealContext, type Revealed } from './canvas-reveal'
 import { SheetPill } from './SheetPill'
 import { CanvasHand, CanvasScale, CanvasZoomHost } from './canvas-zoom'
 import { SheetToolsContext } from './sheet-tools'
+import { CHOOSE_AT_HOOK } from './dom-hooks'
 
 const DRAG_START = 6
 const WHEEL_ZOOM = Math.log(2) / 6 / 100
@@ -37,7 +41,7 @@ const SETTLE_MS = 160
 
 function tallestLine(pages: HTMLElement | null): number | undefined {
   let tallest = 0
-  for (const line of pages?.querySelectorAll<HTMLElement>('[data-slot="sheet-line"]') ?? [])
+  for (const line of elementsIn(pages, SLOT_HOOK.is('sheet-line'), HTMLElement))
     tallest = Math.max(tallest, line.offsetHeight)
   return tallest > 0 ? tallest : undefined
 }
@@ -122,7 +126,7 @@ export function PageCanvas({
     show(leastZoom !== undefined && leastZoom > whole.zoom ? { ...whole, zoom: leastZoom } : whole)
     const line = revealed.current?.isConnected
       ? revealed.current
-      : content.current?.querySelector('[data-slot="sheet-line"]')
+      : content.current?.querySelector(SLOT_HOOK.is('sheet-line'))
     if (line) bring(line)
   }, [show, sheet, column, screen, right, bring, leastZoom])
 
@@ -159,7 +163,7 @@ export function PageCanvas({
     if (!pages || !box) return
     const middle = box.top + box.height / 2
     const nearest = [
-      ...pages.querySelectorAll<HTMLElement>('[data-slot="sheet-page"]'),
+      ...elementsIn(pages, SLOT_HOOK.is('sheet-page'), HTMLElement),
     ].reduce<HTMLElement | null>((best, page) => {
       const distance = (each: HTMLElement) => {
         const at = each.getBoundingClientRect()
@@ -246,16 +250,16 @@ export function PageCanvas({
   const onHandDown = (event: PointerEvent<HTMLDivElement>) => {
     if (!hand || event.button !== 0) return
     const target = event.target
-    if (target instanceof Element && target.closest('[data-slot="sheet-pill"]')) return
+    if (target instanceof Element && target.closest(SLOT_HOOK.is('sheet-pill'))) return
     event.stopPropagation()
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
   const onPointerDown = (event: PointerEvent<HTMLDivElement>) => {
     const target = event.target
     if (!(target instanceof Element)) return
-    if (target.closest('[data-slot="sheet-pill"]')) return
-    if (event.button !== 0 || target.closest('[data-grip]')) return
-    if (event.pointerType === 'mouse' && target.closest('[data-choose-at]')) return
+    if (target.closest(SLOT_HOOK.is('sheet-pill'))) return
+    if (event.button !== 0 || target.closest(GRIP_HOOK.any)) return
+    if (event.pointerType === 'mouse' && target.closest(CHOOSE_AT_HOOK.any)) return
     pointers.current.set(event.pointerId, { x: event.clientX, y: event.clientY })
   }
   const onPointerMove = (event: PointerEvent<HTMLDivElement>) => {
@@ -308,7 +312,7 @@ export function PageCanvas({
       ref={viewport}
       role="region"
       aria-label={t('sheet.canvas.label')}
-      data-slot="page-canvas"
+      {...SLOT_HOOK.on('page-canvas')}
       className={cn(
         'relative h-full min-h-0 cursor-grab touch-none overflow-clip bg-muted/50 select-none active:cursor-grabbing',
         hand && '[&_*]:cursor-grab active:[&_*]:cursor-grabbing',

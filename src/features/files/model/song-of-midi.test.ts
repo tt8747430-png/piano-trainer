@@ -7,8 +7,8 @@ import {
   standardMidiFile,
   type TimedMidiEvent,
 } from '@/shared/lib/standard-midi-file'
+import { readSong } from '../testing/read-song'
 import { songOfMidi } from './song-of-midi'
-import { SongFileError } from './song-of-music-xml'
 
 const MIDI_QUARTER = MIDI_DIVISION
 const QUARTER = 10_080
@@ -31,10 +31,12 @@ function track(
 }
 
 function imported(tracks: ReturnType<typeof track>[], split = 60) {
-  const read = songOfMidi(standardMidiFile(tracks), 'song.mid', {
-    split: midi(split),
-    quantize: 'auto',
-  })
+  const read = readSong(
+    songOfMidi(standardMidiFile(tracks), 'song.mid', {
+      split: midi(split),
+      quantize: 'auto',
+    }),
+  )
   const draft = readDraft(read.song.music)
   const hand = (notes: typeof draft.hands.rh) => notes.map((n) => n.midi).sort()
   const notes = [
@@ -92,18 +94,20 @@ describe('a MIDI import', () => {
   })
 
   it('keeps a note far shorter and softer than the rest', () => {
-    const read = songOfMidi(
-      standardMidiFile([
-        {
-          events: [
-            { kind: 'name', text: 'Melody', tick: 0 },
-            ...noteEvents([{ key: 72, on: 0, off: at(1), velocity: 90 }], 0),
-            ...noteEvents([{ key: 76, on: at(1), off: at(1) + 8, velocity: 4 }], 0),
-          ],
-          end: at(2),
-        },
-      ]),
-      'song.mid',
+    const read = readSong(
+      songOfMidi(
+        standardMidiFile([
+          {
+            events: [
+              { kind: 'name', text: 'Melody', tick: 0 },
+              ...noteEvents([{ key: 72, on: 0, off: at(1), velocity: 90 }], 0),
+              ...noteEvents([{ key: 76, on: at(1), off: at(1) + 8, velocity: 4 }], 0),
+            ],
+            end: at(2),
+          },
+        ]),
+        'song.mid',
+      ),
     )
     const draft = readDraft(read.song.music)
 
@@ -293,7 +297,6 @@ describe('a MIDI import', () => {
   it('refuses a file with no notes as not a score', () => {
     const empty = standardMidiFile([track('Nothing', [])])
 
-    expect(() => songOfMidi(empty, 'empty.mid')).toThrow(SongFileError)
-    expect(() => songOfMidi(empty, 'empty.mid')).toThrow('not-a-score')
+    expect(songOfMidi(empty, 'empty.mid')).toEqual({ ok: false, problem: 'not-a-score' })
   })
 })

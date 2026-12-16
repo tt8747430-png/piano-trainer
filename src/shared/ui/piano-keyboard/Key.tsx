@@ -4,6 +4,7 @@ import type { Midi } from '@/shared/lib/music'
 import { Glyph } from '../Glyph'
 import { ROLE_BG } from '../role-classes'
 import { sameLook, type KeyFill, type KeyLook } from './key-look'
+import { MIDI_HOOK } from '../dom-hooks'
 
 const LABEL_INK = 'text-on-role'
 
@@ -79,7 +80,7 @@ function KeyButton({
   return (
     <button
       type="button"
-      data-midi={geometry.midi}
+      {...MIDI_HOOK.on(geometry.midi)}
       data-down={look.down ? '' : undefined}
       aria-label={name}
       aria-describedby={description ? descriptionId : undefined}

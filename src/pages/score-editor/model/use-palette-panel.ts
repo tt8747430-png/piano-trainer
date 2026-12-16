@@ -1,7 +1,5 @@
-import { useMediaQuery } from '@/shared/lib'
-
-const PANEL_ROOM = '(min-width: 48rem)'
+import { PAST_PHONE, useMediaQuery } from '@/shared/lib'
 
 export function usePalettePanel(): boolean {
-  return useMediaQuery(PANEL_ROOM)
+  return useMediaQuery(PAST_PHONE)
 }

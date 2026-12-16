@@ -1,5 +1,5 @@
 import { useEffect, useEffectEvent, useLayoutEffect, useRef, type RefObject } from 'react'
-import { cn, useScrollMotion } from '@/shared/lib'
+import { cn, SLOT_HOOK, useScrollMotion } from '@/shared/lib'
 import type { Tick } from '@/shared/lib/music'
 import { useCanvasReveal, useFollowPlayhead } from '../canvas-reveal'
 import type { ScoreLayout } from './layout'
@@ -8,7 +8,7 @@ import { MARK_CLASS } from './selection'
 import { soundingHeads } from './sounding'
 
 const firstLine = (line: Element): boolean =>
-  line.parentElement?.querySelector('[data-slot="sheet-line"]') === line
+  line.parentElement?.querySelector(SLOT_HOOK.is('sheet-line')) === line
 
 function scrollerOf(element: Element): Element | null {
   for (let box = element.parentElement; box; box = box.parentElement)
@@ -45,7 +45,7 @@ export function Playhead({
   useLayoutEffect(() => {
     const element = line.current
     if (!element) return
-    const score = element.parentElement?.querySelector(':scope > [data-slot="score"]')
+    const score = element.parentElement?.querySelector(`:scope > ${SLOT_HOOK.is('score')}`)
     const light = (at: Tick) => {
       if (!score) return
       const ids = lights && !hidden ? soundingHeads(layout, at) : []
@@ -70,7 +70,7 @@ export function Playhead({
     return () => cancelAnimationFrame(frame)
   }, [layout, tick, moving, lights, hidden])
   useEffect(() => {
-    const score = line.current?.parentElement?.querySelector(':scope > [data-slot="score"]')
+    const score = line.current?.parentElement?.querySelector(`:scope > ${SLOT_HOOK.is('score')}`)
     return () => {
       lit.current = ''
       for (const head of score?.querySelectorAll('.note-sounding') ?? [])
@@ -83,7 +83,7 @@ export function Playhead({
   const motion = useScrollMotion()
   const bring = useEffectEvent(() => {
     if (!follow) return
-    const shown = line.current?.closest('[data-slot="sheet-line"]')
+    const shown = line.current?.closest(SLOT_HOOK.is('sheet-line'))
     if (!shown) return
     if (reveal) reveal(shown)
     else if (firstLine(shown)) scrollerOf(shown)?.scrollTo({ top: 0, behavior: motion })
@@ -103,8 +103,8 @@ export function Playhead({
   }, [follow, scroller, x, motion])
   useEffect(() => {
     const element = line.current
-    const canvas = element?.closest('[data-slot="page-canvas"]')
-    const shown = element?.closest('[data-slot="sheet-line"]')
+    const canvas = element?.closest(SLOT_HOOK.is('page-canvas'))
+    const shown = element?.closest(SLOT_HOOK.is('sheet-line'))
     if (!follow || !reveal || !element || !canvas || !shown) return
     const view = canvas.getBoundingClientRect()
     const box = element.getBoundingClientRect()

@@ -1,6 +1,6 @@
 import * as React from 'react'
 import { AlertDialog as AlertDialogPrimitive } from '@base-ui/react/alert-dialog'
-import { cn } from '@/shared/lib'
+import { cn, SLOT_HOOK } from '@/shared/lib'
 
 import { Button } from '@/shared/ui/primitives/button'
 import { OutsideToolbar } from './toolbar'
@@ -41,7 +41,7 @@ function AlertDialogContent({
     <AlertDialogPortal>
       <AlertDialogOverlay />
       <AlertDialogPrimitive.Popup
-        data-slot="alert-dialog-content"
+        {...SLOT_HOOK.on('alert-dialog-content')}
         data-size={size}
         className={cn(
           'group/alert-dialog-content fixed top-1/2 left-1/2 z-layer grid w-93 max-w-[calc(100%-3rem)] -translate-x-1/2 -translate-y-1/2 gap-2 rounded-sheet bg-background p-5 text-foreground layer-shadow duration-quick data-closed:duration-quick ease-(--ease-out) motion-reduce:animate-none outline-none data-open:animate-in data-open:fade-in-0 data-open:zoom-in-[0.96] data-closed:animate-out data-closed:fade-out-0 data-closed:zoom-out-[0.96]',

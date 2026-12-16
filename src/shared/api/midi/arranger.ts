@@ -83,7 +83,7 @@ export function createWebArranger(
   }
   return {
     async connect() {
-      if (typeof navigator?.requestMIDIAccess !== 'function') {
+      if (typeof navigator.requestMIDIAccess !== 'function') {
         report({ state: 'unsupported' })
         return { state: 'unsupported' }
       }

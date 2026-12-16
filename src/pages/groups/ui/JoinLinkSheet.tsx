@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useRef, useState } from 'react'
+import { useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { inviteCodeOf } from '@/features/share'
 import { MakeSheet, NameField, Problem } from '@/shared/ui'
@@ -13,6 +13,7 @@ export function JoinLinkSheet({
   onOpenChange: (open: boolean) => void
 }) {
   const { t } = useTranslation('songs')
+  const joinLinkId = useId()
   const navigate = useNavigate()
   const field = useRef<HTMLInputElement>(null)
   const [link, setLink] = useState('')
@@ -33,7 +34,7 @@ export function JoinLinkSheet({
       footer={
         <Button
           type="submit"
-          form="join-link"
+          form={joinLinkId}
           size="lg"
           className="w-full"
           disabled={link.trim() === ''}
@@ -43,7 +44,7 @@ export function JoinLinkSheet({
       }
     >
       <form
-        id="join-link"
+        id={joinLinkId}
         onSubmit={(event) => {
           event.preventDefault()
           openInvite()

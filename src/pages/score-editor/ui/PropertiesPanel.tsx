@@ -32,7 +32,7 @@ import {
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
-import { COARSE_REACH, Segmented } from '@/shared/ui'
+import { COARSE_REACH, ControlsPanel, Segmented } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
@@ -581,7 +581,6 @@ export function LowerZoneTabs({
   ] as const
   const shown = properties ? 'properties' : 'keyboard'
   return (
-    // The root and the panel add no box, so the zone lays out as before.
     <Tabs.Root
       value={shown}
       onValueChange={(next) => onProperties(next === 'properties')}
@@ -606,10 +605,9 @@ export function LowerZoneTabs({
           ))}
         </Tabs.List>
       </div>
-      {/* A panel with no box could not show it held focus, so it takes no Tab stop. */}
-      <Tabs.Panel value={shown} tabIndex={undefined} className="contents">
+      <ControlsPanel value={shown} className="contents">
         {children}
-      </Tabs.Panel>
+      </ControlsPanel>
     </Tabs.Root>
   )
 }

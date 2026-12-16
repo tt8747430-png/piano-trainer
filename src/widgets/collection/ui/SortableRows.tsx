@@ -47,7 +47,7 @@ export function SortableRows<Id extends string>({
   useEffect(
     () =>
       join(label, () => {
-        if (!latest.current) throw new Error('a list joins once drawn')
+        if (!latest.current) throw new Error(`The list ${label} was read before it was drawn`)
         return latest.current
       }),
     [join, label],

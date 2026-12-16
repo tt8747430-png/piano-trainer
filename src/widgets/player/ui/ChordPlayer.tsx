@@ -38,11 +38,15 @@ import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { localText, useKeyName, useLocale } from '@/shared/i18n'
 import {
   cn,
+  dotExtension,
   downloadFile,
+  elementIn,
+  FILE_FORMATS,
   fileTitle,
   LANDSCAPE_PHONE,
   LAPTOP,
-  midiFileName,
+  mediaType,
+  midiFileTitle,
   REDUCED_MOTION,
   useDragSensors,
   useElementSize,
@@ -60,7 +64,6 @@ import {
   moveChordAcross,
   moveSection,
   MOST_SECTIONS,
-  NO_MARKS,
   randomSheet,
   readChart,
   relayMeter,
@@ -163,6 +166,7 @@ import { ChordSheetScore, type ChordSheetMusic } from './ChordSheetScore'
 import { SheetSection } from './SheetSection'
 import { PhoneMenu, type PhonePage } from './PhoneMenu'
 import { useRecentSheets } from './use-recent-sheets'
+import { CHART_HOOK, tileAt } from './dom-hooks'
 
 const SHEET_KEYS = { start: ['Space'], cancel: ['Escape'], end: ['Space', 'Enter'] }
 const DROP_ANIMATION = { duration: 200, easing: 'cubic-bezier(0.22, 1, 0.36, 1)' }
@@ -357,9 +361,7 @@ export function ChordPlayer({
   const undoable = (message: string) => sayUndo(message, hand.undo)
   const openAt = useLatestCallback((place: BoxPlace, typed?: string) => {
     setPicked(place)
-    const box = document
-      .querySelector(`[data-place="${place.section}-${place.index}"]`)
-      ?.getBoundingClientRect()
+    const box = document.querySelector(tileAt(place))?.getBoundingClientRect()
     const aside = box && box.left + box.width / 2 < window.innerWidth / 2 ? 'end' : 'start'
     setDialog(typed === undefined ? { place, aside } : { place, aside, typed })
     const held = shown.sections[place.section]
@@ -416,9 +418,7 @@ export function ChordPlayer({
     if (!to) return
     hand.editShown((sheet) => moveChordAcross(sheet, place, to))
     setPicked(to)
-    requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>(`[data-place="${to.section}-${to.index}"]`)?.focus(),
-    )
+    requestAnimationFrame(() => elementIn(document, tileAt(to), HTMLElement)?.focus())
   })
   const acts = useMemo<TileActs & { add(section: number, typed?: string): void }>(
     () => ({
@@ -592,8 +592,8 @@ export function ChordPlayer({
         bass: t('chordPlayer.settings.bass'),
         drums: t('chordPlayer.settings.drums'),
       }),
-      midiFileName(name, entry.tempo),
-      'audio/midi',
+      midiFileTitle(name, entry.tempo),
+      FILE_FORMATS.midi,
     )
   const exportAudio = useLatestCallback(async function makeAudio(): Promise<void> {
     if (making.current) return
@@ -614,7 +614,7 @@ export function ChordPlayer({
     const channels = Array.from({ length: rendered.numberOfChannels }, (_, at) =>
       rendered.getChannelData(at),
     )
-    downloadFile(wavFile(channels, rendered.sampleRate), `${fileTitle(name)}.wav`, 'audio/wav')
+    downloadFile(wavFile(channels, rendered.sampleRate), fileTitle(name), FILE_FORMATS.wav)
     say(t('chordPlayer.exportMenu.made'))
   })
   const exportChart = () =>
@@ -624,8 +624,8 @@ export function ChordPlayer({
           t(`piece:section.${kind}`),
         ),
       ),
-      `${fileTitle(name)}.txt`,
-      'text/plain;charset=utf-8',
+      fileTitle(name),
+      FILE_FORMATS.text,
     )
   const sectionHeadings = useMemo(
     () =>
@@ -897,7 +897,7 @@ export function ChordPlayer({
         ) : null}
         <div className="flex min-h-0 min-w-0 flex-1 flex-col">
           <div
-            data-chart
+            {...CHART_HOOK.on()}
             ref={chartBox}
             className={cn(
               'flex min-h-0 flex-1 flex-col gap-4 overflow-y-auto *:shrink-0',
@@ -1071,7 +1071,7 @@ export function ChordPlayer({
       <input
         ref={chartPicker}
         type="file"
-        accept=".txt,text/plain"
+        accept={`${dotExtension(FILE_FORMATS.text)},${mediaType(FILE_FORMATS.text)}`}
         hidden
         tabIndex={-1}
         onChange={(event) => {
@@ -1366,9 +1366,9 @@ export function ChordPlayer({
         <ArrangerSheet
           open
           onOpenChange={(open) => (open ? null : setTagged(null))}
-          name={t(`piece:section.${shown.sections[tagged]?.kind ?? 'verse'}`)}
-          marks={shown.sections[tagged]?.marks ?? NO_MARKS}
-          repeats={shown.sections[tagged]?.repeats ?? 1}
+          name={t(`piece:section.${shown.sections[tagged].kind}`)}
+          marks={shown.sections[tagged].marks}
+          repeats={shown.sections[tagged].repeats}
           first={tagged === 0}
           last={tagged === shown.sections.length - 1}
           onChange={(marks) => inSection(tagged, (each) => ({ ...each, marks }))}

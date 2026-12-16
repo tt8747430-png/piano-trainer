@@ -11,7 +11,7 @@ import {
   type PublicEntry,
   type PublicKind,
 } from '@/shared/api/public-library'
-import { cn, copyText, useMediaQuery, LAPTOP } from '@/shared/lib'
+import { cn, copyText, LAPTOP, pathTo, useMediaQuery } from '@/shared/lib'
 import {
   ButtonLink,
   ChoiceList,
@@ -133,7 +133,7 @@ function Published({
   const { t } = useTranslation('songs')
   const navigate = useNavigate()
   const [unpublishing, setUnpublishing] = useState(false)
-  const url = `${window.location.origin}/songs/public/${publicId}`
+  const url = `${window.location.origin}${pathTo('/songs/public/$itemId', { itemId: publicId })}`
   return (
     <div className="flex w-full max-w-130 flex-col gap-4">
       <div className="flex items-center gap-3 card p-4">

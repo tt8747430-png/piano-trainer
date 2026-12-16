@@ -17,9 +17,9 @@ import {
 } from '@/entities/settings'
 import { chosenNotes } from '@/features/edit-score'
 import { setPaletteCategory } from '@/features/preferences'
-import { cn, useScrollMotion } from '@/shared/lib'
+import { cn, elementIn, useScrollMotion } from '@/shared/lib'
 import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
-import { COARSE_REACH, KeysWait, Toolbar, ToolbarItem } from '@/shared/ui'
+import { COARSE_REACH, ControlsPanel, KeysWait, Toolbar, ToolbarItem } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useFieldReason } from '../model/use-field-reason'
 import { FIELD_KEYS } from './field-keys'
@@ -70,6 +70,7 @@ import { FoldHead, KeyGrid, PaletteSection, PanelGroup } from './palette-keys'
 import { ClefKeys, SymbolKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { CommentKeys } from './CommentKeys'
 import { TimePicker } from './TimePicker'
+import { CATEGORY_HOOK, CATEGORY_TAB_HOOK } from '../model/dom-hooks'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const FADE = 0.15
@@ -260,7 +261,7 @@ function Sections() {
 }
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
-  const section = box.querySelector<HTMLElement>(`[data-category="${category}"]`)
+  const section = elementIn(box, CATEGORY_HOOK.is(category), HTMLElement)
   return section
     ? section.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
     : null
@@ -286,7 +287,7 @@ function useSectionInSight(
     const target = Math.min(Math.max(top, 0), element.scrollHeight - element.clientHeight)
     if (Math.abs(element.scrollTop - target) < 1) return
     jumping.current = true
-    element.scrollTo?.({ top: target, behavior: motionOf })
+    element.scrollTo({ top: target, behavior: motionOf })
   }, [box, category, motionOf, open])
   const onScrollEnd = () => {
     jumping.current = false
@@ -355,10 +356,10 @@ function CategoryStrip({
   const motionOf = useScrollMotion()
   useEffect(() => {
     const box = strip.current
-    const button = box?.querySelector<HTMLElement>(`[data-for="${current}"]`)
+    const button = elementIn(box, CATEGORY_TAB_HOOK.is(current), HTMLElement)
     if (!box || !button) return
     const left = button.offsetLeft - box.offsetLeft - (box.clientWidth - button.offsetWidth) / 2
-    box.scrollTo?.({ left, behavior: motionOf })
+    box.scrollTo({ left, behavior: motionOf })
   }, [current, motionOf])
   return (
     <Toolbar
@@ -373,7 +374,7 @@ function CategoryStrip({
         return (
           <ToolbarItem key={category}>
             <button
-              data-for={category}
+              {...CATEGORY_TAB_HOOK.on(category)}
               type="button"
               title={name}
               aria-current={chosen}
@@ -606,15 +607,11 @@ export function NotationsZone({
   )
   const title = t(`palette.category.${category}`)
   return (
-    // The root adds no box, so the panel and the strip lay out in the work area's row as before.
     <Tabs.Root value={open ? category : null} orientation="vertical" className="contents">
       {open ? (
-        <Tabs.Panel
+        <ControlsPanel
           value={category}
           render={<aside />}
-          // Its notation keys come first, so the panel needs no Tab stop, and one would take focus
-          // from clicks on its blank space.
-          tabIndex={undefined}
           className="flex min-h-0 w-80 shrink-0 flex-col bg-card line-s"
         >
           <header className="flex h-16 shrink-0 items-center gap-2 ps-4 pe-2 line-b">
@@ -652,7 +649,7 @@ export function NotationsZone({
               </FreeTiles>
             </PickerFree>
           </fieldset>
-        </Tabs.Panel>
+        </ControlsPanel>
       ) : null}
       <div className="flex min-h-0 w-14 shrink-0 flex-col bg-zone line-s">
         <div
@@ -766,7 +763,7 @@ function Grip({
         start.current = event.clientY
         moved.current = false
         setDragging(true)
-        event.currentTarget.setPointerCapture?.(event.pointerId)
+        event.currentTarget.setPointerCapture(event.pointerId)
       }}
       onPointerUp={(event) => {
         const from = start.current

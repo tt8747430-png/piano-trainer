@@ -4,6 +4,6 @@ import { Context } from './context'
 
 export function useChordShare(): ChordSharePort {
   const share = use(Context)
-  if (!share) throw new Error('useChordShare needs a ChordShareProvider')
+  if (!share) throw new Error('useChordShare was called outside <ChordShareProvider>')
   return share
 }

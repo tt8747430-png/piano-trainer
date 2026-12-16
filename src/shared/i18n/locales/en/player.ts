@@ -80,6 +80,8 @@ export const player = {
     sharp_other: '{{count}} cents sharp',
     noMicrophone: 'No microphone',
     denied: 'Allow the microphone in the browser to use the tuner.',
+    missing: 'Connect a microphone to use the tuner.',
+    failed: 'The microphone didn’t start. Close any other app using it, then try again.',
     retry: 'Try again',
     a4: 'A4',
     hz: '{{hz}} Hz',

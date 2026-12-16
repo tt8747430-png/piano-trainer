@@ -6,6 +6,7 @@ export {
   type SetupParams,
 } from './model/setup-params'
 export { AccompanimentRows } from './ui/AccompanimentRows'
+export { SETUP_PAGE_HOOK } from './ui/dom-hooks'
 export { InversionField } from './ui/InversionField'
 export { PatternCard } from './ui/PatternCard'
 export { PlayerSetup, type MusicPage } from './ui/PlayerSetup'

@@ -9,5 +9,5 @@ const CLEF_GLYPHS: Readonly<Record<ClefShape, Readonly<Record<-2 | -1 | 0 | 1 | 
 
 export function clefSmufl(clef: Clef): SmuflName {
   const { shape, octaves } = CLEF_FORMS[clef]
-  return CLEF_GLYPHS[shape][Math.max(-2, Math.min(2, octaves)) as -2 | -1 | 0 | 1 | 2]
+  return CLEF_GLYPHS[shape][octaves]
 }
