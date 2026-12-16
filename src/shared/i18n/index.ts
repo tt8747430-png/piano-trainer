@@ -79,7 +79,7 @@ export { i18n }
 
 export { formatDecimal, formatPercent } from './format-number'
 export { useListFormat } from './format-list'
-export { isLocalText, isWrittenText, localText, type LocalText } from './local-text'
+export { isLocalText, localText, type LocalText } from './local-text'
 export { LOCALES, type Locale } from './locale'
 export { useLocale } from './use-locale'
 export { useBarName } from './use-bar-name'

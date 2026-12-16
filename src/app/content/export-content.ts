@@ -3,6 +3,7 @@ import { JOURNEYS, LESSONS, type Lesson } from '@/entities/lesson'
 import { PIECES, pieceRecordBody, pieceRecordMeta } from '@/entities/piece'
 import type { ContentKind } from '@/shared/api/content'
 import { contentHash } from '@/shared/lib'
+import { danglingLinks, parseContentRow, type ContentRow } from './content-rows'
 
 interface ContentRecord {
   readonly kind: ContentKind
@@ -54,8 +55,19 @@ export function bundledVersions(): ReadonlyMap<string, string> {
   )
 }
 
+export function contentProblems(rows: readonly ContentRow[]): readonly string[] {
+  const refused = rows.flatMap((row) => {
+    const parsed = parseContentRow(row)
+    return parsed.ok ? [] : [`${row.kind} ${row.id}: ${parsed.field} ${parsed.problem}`]
+  })
+  const dangling = danglingLinks(rows).map(
+    ({ kind, id, field, to }) => `${kind} ${id}: ${field} links to ${to}, which is not there`,
+  )
+  return [...refused, ...dangling]
+}
+
 export function exportContent(): readonly ContentRecord[] {
-  return [
+  const records = [
     ...PIECES.map((piece) =>
       record('piece', piece.id, pieceRecordMeta(piece), pieceRecordBody(piece)),
     ),
@@ -70,4 +82,7 @@ export function exportContent(): readonly ContentRecord[] {
     ),
     ...JOURNEYS.map((journey) => record('journey', journey.id, { title: journey.title }, journey)),
   ]
+  const problems = contentProblems(records)
+  if (problems.length > 0) throw new Error(`Content is refused:\n${problems.join('\n')}`)
+  return records
 }

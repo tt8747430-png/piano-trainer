@@ -23,6 +23,7 @@ export {
   beatUnit,
   feltBeatUnit,
   isTempoUnit,
+  TEMPO_UNITS,
   tempoMark,
   tempoRange,
   tempoOfMark,
@@ -273,7 +274,7 @@ export {
   scaleChords,
   type ChordSize,
 } from './scale-chord'
-export { type TensionChord } from './colour-notes'
+export { TENSION_CHORDS } from './colour-notes'
 export { chordSkill, isSkillId, scaleSkill, skillOf, type SkillId } from './skill'
 export { CIRCLE_OF_FIFTHS, circleKey, sameKey, type CircleRing } from './circle'
 export { keysHolding } from './keys-holding'

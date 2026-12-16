@@ -3,6 +3,7 @@ import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
 import { isOneOf } from '@/shared/lib'
 import {
+  LETTERS,
   parseKey,
   type ChordSize,
   type Clef,
@@ -20,6 +21,15 @@ import type { ScoreHeader } from './score-header'
 export type PieceId = string
 
 export type KeyText = `${Letter}${'' | '#' | 'b'}${'' | 'm'}` | 'open'
+
+export const KEY_TEXTS: readonly KeyText[] = [
+  'open',
+  ...LETTERS.flatMap((letter) =>
+    (['', '#', 'b'] as const).flatMap((sign) =>
+      (['', 'm'] as const).map((mode): KeyText => `${letter}${sign}${mode}`),
+    ),
+  ),
+]
 
 export interface Section {
   readonly kind: SectionKind
@@ -44,15 +54,17 @@ export interface Source {
   readonly number?: number
   readonly page?: number
 }
-type CreditRole =
-  | 'authors'
-  | 'words-and-music'
-  | 'words'
-  | 'music'
-  | 'russian-text'
-  | 'harmony'
-  | 'accompaniment'
-  | 'published-by'
+export const CREDIT_ROLES = [
+  'authors',
+  'words-and-music',
+  'words',
+  'music',
+  'russian-text',
+  'harmony',
+  'accompaniment',
+  'published-by',
+] as const
+type CreditRole = (typeof CREDIT_ROLES)[number]
 export type Credit =
   { readonly role: CreditRole; readonly names: string } | { readonly role: 'unknown' }
 
@@ -161,7 +173,7 @@ export type CollectionId =
   | 'gorshkov'
   | 'studies'
 
-const SONG_COLLECTION_IDS = [
+export const SONG_COLLECTION_IDS = [
   'learning-songs',
   'bozhe-spasibo',
   'called-to-play',

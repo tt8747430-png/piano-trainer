@@ -48,7 +48,7 @@ export { pedalSpanAt } from './pedal-marks'
 export { dynamicLevel } from './marks'
 export { type ClickVoicing } from './click-voice'
 export { RUN_DIRECTIONS, runSounds, scaleRun, type RunDirection } from './run'
-export { noteLine, twoHands, type NoteLineMeter } from './note-line'
+export { NOTE_LINE_METERS, noteLine, twoHands, type NoteLineMeter } from './note-line'
 export { voicingKeys, voicingsMusic, type WrittenVoicing } from './voicings'
 export { keysSoundingAt, keysStruckAt, keyWindows, type KeyWindow } from './sounding'
 export {

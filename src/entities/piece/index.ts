@@ -149,9 +149,15 @@ export {
   originalWith,
   pieceRecordBody,
   pieceRecordMeta,
-  readsAsMadeSong,
-  type MadeSong,
 } from './model/content-record'
+export {
+  madeSongSchema,
+  parseMadeSong,
+  parseMadeSongDraft,
+  parsePieceRecord,
+  pieceRecordSchema,
+  type MadeSong,
+} from './model/piece-schema'
 export { entryAuthor, entryTitles, entryWords } from './model/titles'
 export { Credits } from './ui/Credits'
 export { useCreditNames } from './ui/use-credit-names'

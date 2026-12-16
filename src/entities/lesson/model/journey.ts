@@ -1,61 +1,46 @@
-import { isRecord } from '@/shared/lib'
-import { isStage, type Stage, type Step } from '@/entities/step/@x/lesson'
-import { isLocalText, type LocalText } from '@/shared/i18n'
-import { CHORD_FAMILIES, SCALE_KINDS } from '@/shared/lib/music'
+import * as v from 'valibot'
+import { STAGES, type Step } from '@/entities/step/@x/lesson'
+import {
+  chordFamily,
+  filledText,
+  list,
+  parseRow,
+  scaleKind,
+  textFor,
+  type Parsed,
+} from '@/shared/lib/schema'
 
 export type JourneyStep = Extract<Step, { readonly kind: 'lesson' | 'chords' | 'scale' }>
 
-export interface Chapter {
-  readonly id: string
-  readonly title: LocalText
-  readonly steps: readonly JourneyStep[]
+const journeyStep: v.GenericSchema<unknown, JourneyStep> = v.variant('kind', [
+  v.strictObject({ kind: v.literal('lesson'), lessonId: filledText }),
+  v.strictObject({ kind: v.literal('chords'), family: chordFamily }),
+  v.strictObject({ kind: v.literal('scale'), scale: scaleKind }),
+])
+
+function journeySchemas(published: boolean) {
+  const text = textFor(published)
+  const chapter = v.strictObject({ id: filledText, title: text, steps: list(journeyStep) })
+  const journey = v.strictObject({
+    id: v.string(),
+    stage: v.picklist(STAGES),
+    title: text,
+    goal: text,
+    chapters: list(chapter),
+  })
+  return { chapter, journey }
 }
 
-export interface Journey {
-  readonly id: string
-  readonly stage: Stage
-  readonly title: LocalText
-  readonly goal: LocalText
-  readonly chapters: readonly Chapter[]
-}
+const published = journeySchemas(true)
+const drafted = journeySchemas(false)
 
-const isId = (value: unknown): value is string => typeof value === 'string' && value.trim() !== ''
+export const journeySchema = published.journey
 
-function isJourneyStep(value: unknown): value is JourneyStep {
-  if (!isRecord(value)) return false
-  const step = value
-  switch (step.kind) {
-    case 'lesson':
-      return isId(step.lessonId)
-    case 'chords':
-      return CHORD_FAMILIES.some((family) => family === step.family)
-    case 'scale':
-      return SCALE_KINDS.some((scale) => scale === step.scale)
-    default:
-      return false
-  }
-}
+export type Chapter = v.InferOutput<typeof published.chapter>
+export type Journey = v.InferOutput<typeof published.journey>
 
-function isChapter(value: unknown): value is Chapter {
-  if (!isRecord(value)) return false
-  const chapter = value
-  return (
-    isId(chapter.id) &&
-    isLocalText(chapter.title) &&
-    Array.isArray(chapter.steps) &&
-    chapter.steps.every(isJourneyStep)
-  )
-}
+export const parseJourney = (id: string, body: unknown): Parsed<Journey> =>
+  parseRow(published.journey, id, body)
 
-export function updatesJourney(id: string, body: unknown): body is Journey {
-  if (!isRecord(body)) return false
-  const journey = body
-  return (
-    journey.id === id &&
-    isStage(journey.stage) &&
-    isLocalText(journey.title) &&
-    isLocalText(journey.goal) &&
-    Array.isArray(journey.chapters) &&
-    journey.chapters.every(isChapter)
-  )
-}
+export const parseJourneyDraft = (id: string, body: unknown): Parsed<Journey> =>
+  parseRow(drafted.journey, id, body)

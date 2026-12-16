@@ -1,8 +1,9 @@
 export {
   blankProgression,
-  isProgressionDraft,
+  parseProgression,
+  parseProgressionDraft,
+  progressionSchema,
   PROGRESSION_STYLES,
-  readsAsProgression,
   type LibraryProgression,
   type ProgressionStyle,
 } from './model/types'

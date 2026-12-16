@@ -94,6 +94,7 @@ export interface Stores {
 export function createStores(
   saving: SavingOptions = {},
   device: { languages?: readonly string[]; finePointer?: boolean } = {},
+  report: (thrown: unknown, path: string) => void = () => undefined,
 ): Stores {
   return {
     settings: createSettingsStore({ ...saving, ...device }),
@@ -108,7 +109,7 @@ export function createStores(
     chordSheets: createChordSheetsStore(saving),
     notifications: createNotificationsStore(saving),
     practiceLibrary: createPracticeLibraryStore(saving),
-    ownLessons: createOwnLessonsStore(saving),
+    ownLessons: createOwnLessonsStore(saving, report),
   }
 }
 

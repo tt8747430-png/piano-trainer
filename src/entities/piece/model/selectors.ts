@@ -2,7 +2,7 @@ import { keptContent } from '@/shared/api/content'
 import { transposition, type ChordSize, type SpelledNote } from '@/shared/lib/music'
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import { COLLECTIONS, SONG_COLLECTIONS } from '../content'
-import { readsAsMadeSong, updatesPiece, type MadeSong } from './content-record'
+import { parseMadeSong, parsePieceUpdate, type MadeSong } from './piece-schema'
 import { asChartPiece } from './degree-chart'
 import { factsOf } from './facts'
 import type { PieceMusic } from './music'
@@ -30,24 +30,19 @@ let built: {
   made: readonly MadeSong[]
 } = { revision: -1, index: BUNDLED_BY_ID, made: [] }
 
-function withOwnRecording(entry: Entry, update: Piece): Piece {
-  const file = 'recording' in entry ? entry.recording?.src : undefined
-  if (!('recording' in update) || !update.recording) return update
-  const { recording, ...rest } = update
-  return file ? { ...update, recording: { ...recording, src: file } } : rest
-}
-
 function catalog(): typeof built {
   const kept = keptContent()
   if (kept.revision === built.revision) return built
   const index = new Map(BUNDLED_BY_ID)
   for (const entry of BUNDLED_BY_ID.values()) {
-    const body = kept.body('piece', entry.id)
-    if (updatesPiece(entry, body)) index.set(entry.id, withOwnRecording(entry, body))
+    if (!isPiece(entry)) continue
+    const update = kept.read('piece', entry.id, (body) => parsePieceUpdate(entry, body))
+    if (update) index.set(entry.id, update)
   }
   const made = kept.ids('piece').flatMap((id) => {
-    const body = kept.body('piece', id)
-    return !BUNDLED_BY_ID.has(id) && readsAsMadeSong(id, body) ? [body] : []
+    if (BUNDLED_BY_ID.has(id)) return []
+    const song = kept.read('piece', id, (body) => parseMadeSong(id, body))
+    return song ? [song] : []
   })
   for (const song of made) index.set(song.id, song)
   built = { revision: kept.revision, index, made }

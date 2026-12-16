@@ -165,7 +165,7 @@ export function LinkFields({
           value: kind,
           label: t(`learn:edit.doc.opensKind.${kind}`),
         }))}
-        onChange={(kind) => (kind === 'other' ? undefined : go(FRESH[kind]))}
+        onChange={(kind) => (fresh(kind) ? go(FRESH[kind]) : undefined)}
       />
       {target.opens === 'lesson' ? (
         <Dropdown

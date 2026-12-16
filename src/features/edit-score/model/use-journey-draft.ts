@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { updatesJourney, type Journey } from '@/entities/lesson'
-import { useContentDraft, type DraftSpec } from './use-content-draft'
+import { parseJourneyDraft, type Journey } from '@/entities/lesson'
+import { readParsed, useContentDraft, type DraftSpec } from './use-content-draft'
 
 const written = ({ en, ru }: { en: string; ru: string }) => en.trim() !== '' && ru.trim() !== ''
 
@@ -9,7 +9,7 @@ export function useJourneyDraft(journey: Journey) {
     () => ({
       kind: 'journey',
       id: journey.id,
-      read: (body) => (updatesJourney(journey.id, body) ? body : undefined),
+      read: (body) => readParsed(parseJourneyDraft(journey.id, body)),
       publishable: (value) =>
         written(value.title) &&
         written(value.goal) &&

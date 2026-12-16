@@ -1,8 +1,9 @@
 import { keptContent } from '@/shared/api/content'
 import { LESSONS } from '../content'
 import { JOURNEYS } from '../content/journeys'
-import { updatesJourney, type Chapter, type Journey } from './journey'
-import { updatesLesson, type Lesson } from './types'
+import { parseJourney, type Chapter, type Journey } from './journey'
+import { parseLesson } from './lesson-schema'
+import type { Lesson } from './types'
 
 const BUNDLED_BY_ID: ReadonlyMap<string, Lesson> = new Map(
   LESSONS.map((lesson) => [lesson.id, lesson]),
@@ -59,20 +60,21 @@ function catalog(): Catalog {
   const kept = keptContent()
   if (kept.revision === built.revision) return built
   const lessons = new Map(BUNDLED_BY_ID)
+  const read = (id: string) => kept.read('lesson', id, (body) => parseLesson(id, body))
   for (const id of BUNDLED_BY_ID.keys()) {
-    const body = kept.body('lesson', id)
-    if (updatesLesson(id, body)) lessons.set(id, body)
+    const lesson = read(id)
+    if (lesson) lessons.set(id, lesson)
   }
   const readable = (id: string) => {
     if (lessons.has(id)) return true
-    const body = kept.body('lesson', id)
-    if (!updatesLesson(id, body)) return false
-    lessons.set(id, body)
+    const lesson = read(id)
+    if (!lesson) return false
+    lessons.set(id, lesson)
     return true
   }
   const journeys = JOURNEYS.map((journey): Journey => {
-    const body = kept.body('journey', journey.id)
-    if (!updatesJourney(journey.id, body)) return journey
+    const body = kept.read('journey', journey.id, (row) => parseJourney(journey.id, row))
+    if (!body) return journey
     return {
       ...body,
       chapters: body.chapters.map((chapter) => ({
