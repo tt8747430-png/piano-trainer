@@ -16,7 +16,7 @@ export interface MidiPart {
   readonly pedals: readonly { readonly down: number; readonly up: number }[]
 }
 
-interface MidiFile {
+export interface MidiFile {
   readonly division: number
   readonly title?: string
   readonly parts: readonly MidiPart[]
@@ -38,13 +38,15 @@ export const isMidiFile = (bytes: Uint8Array): boolean =>
   bytes.length >= 4 && String.fromCharCode(...bytes.subarray(0, 4)) === 'MThd'
 
 export function readMidiFile(bytes: Uint8Array): MidiFile {
-  if (!isMidiFile(bytes)) throw new MidiFileError('No MThd')
+  if (!isMidiFile(bytes)) throw new MidiFileError('The file does not start with an MThd header')
   const view = new DataView(bytes.buffer, bytes.byteOffset, bytes.byteLength)
   const headerLength = view.getUint32(4)
-  if (bytes.length < 8 + headerLength || headerLength < 6) throw new MidiFileError('Short header')
+  if (bytes.length < 8 + headerLength || headerLength < 6)
+    throw new MidiFileError(`The MThd header is ${headerLength} bytes in a file of ${bytes.length}`)
   const count = view.getUint16(10)
   const division = view.getUint16(12)
-  if (division & 0x8000) throw new MidiFileError('SMPTE time')
+  if (division & 0x8000)
+    throw new MidiFileError(`The file counts time in SMPTE frames (${division})`)
   const decoder = new TextDecoder()
   const parts: MidiPart[] = []
   const tempos: { tick: number; quarters: number }[] = []
@@ -55,7 +57,7 @@ export function readMidiFile(bytes: Uint8Array): MidiFile {
   let at = 8 + headerLength
   for (let track = 0; track < count && at + 8 <= bytes.length; track += 1) {
     if (String.fromCharCode(...bytes.subarray(at, at + 4)) !== 'MTrk')
-      throw new MidiFileError('No MTrk')
+      throw new MidiFileError(`Track ${track + 1} does not start with an MTrk header at byte ${at}`)
     const length = view.getUint32(at + 4)
     const end = Math.min(bytes.length, at + 8 + length)
     let p = at + 8

@@ -1,5 +1,5 @@
 import { Fragment, type ReactNode } from 'react'
-import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN } from '@/shared/lib'
+import { PAGE, PAGE_STRETCH, PANORAMA_MARGIN, SLOT_HOOK } from '@/shared/lib'
 
 interface PageBlock {
   readonly key: string
@@ -26,7 +26,7 @@ export function SheetPage({
   return (
     <article
       aria-label={label}
-      data-slot="sheet-page"
+      {...SLOT_HOOK.on('sheet-page')}
       className="relative flex w-max flex-col bg-card text-card-foreground shadow-lg shadow-foreground/10 ring-1 ring-hairline"
       style={
         across

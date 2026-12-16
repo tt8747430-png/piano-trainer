@@ -19,7 +19,7 @@ import {
   type EditorState,
 } from '@/features/edit-score'
 import { layerStaff } from '@/entities/piece'
-import { cn, useLongPress, useSetSearch } from '@/shared/lib'
+import { cn, SLOT_HOOK, useLongPress, useSetSearch } from '@/shared/lib'
 import { markIdsAt } from '@/shared/lib/notation'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
@@ -140,7 +140,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
 
   const openAt = (target: Element, point: Point) => {
     if (recording || target.closest('input, textarea, [role="dialog"]')) return false
-    if (!inside('[data-slot="notes-chosen"], .note-chosen', point)) {
+    if (!inside(`${SLOT_HOOK.is('notes-chosen')}, .note-chosen`, point)) {
       chooseUnder(target, point)
       if (view.field === null) view.openField(null)
     }
@@ -189,7 +189,9 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
   const fromKeys = () => {
     if (recording) return
     const shown = [
-      ...document.querySelectorAll('[data-slot="notes-chosen"], .note-chosen, [data-slot="caret"]'),
+      ...document.querySelectorAll(
+        `${SLOT_HOOK.is('notes-chosen')}, .note-chosen, ${SLOT_HOOK.is('caret')}`,
+      ),
     ].find((element) => element.getBoundingClientRect().width > 0)
     if (!shown) return
     const box = shown.getBoundingClientRect()

@@ -97,9 +97,7 @@ import {
   type ScaleStaffSettings,
   type TunerSettings,
 } from './types'
-
-export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 77
+import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 
 export type SettingsStore = StoreApi<SettingsState>
 

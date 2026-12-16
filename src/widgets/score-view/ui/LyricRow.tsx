@@ -7,6 +7,7 @@ import { ChordDiagram } from './ChordDiagram'
 import type { ShownLine } from '../model/repeated-lines'
 import { ChordChip } from './ChordChip'
 import { LineSegments } from './LineSegments'
+import { LYRIC_LINE_HOOK } from '../model/dom-hooks'
 
 export function LyricRow({
   line,
@@ -34,7 +35,7 @@ export function LyricRow({
   return (
     <div
       data-song-text
-      data-line={index}
+      {...LYRIC_LINE_HOOK.on(index)}
       data-looped={looped ? '' : undefined}
       className={cn(
         'relative -mx-2 rounded-control px-2 py-1 transition-colors duration-quick hover:duration-0 ease-out',

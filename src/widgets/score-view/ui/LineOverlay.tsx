@@ -15,7 +15,7 @@ import { AddOnDragShown } from '../model/add-on-drag'
 import { TouchLoupe, type LoupeAt } from './TouchLoupe'
 import { STAFF_SPACE, isHandLayer, staffLayer, type Layer } from '@/entities/piece'
 import { TUPLET_WORDS } from '@/features/edit-score'
-import { doneTick, followDrag, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
+import { doneTick, followDrag, GRIP_HOOK, hasFinePointer, stepTick, zoomOf } from '@/shared/lib'
 import { useBarName } from '@/shared/i18n'
 import {
   printedBarNumber,
@@ -763,11 +763,9 @@ export function LineOverlay({
           data-slot="cross-to"
           className="pointer-events-none absolute inset-x-0 z-20 rounded-control bg-ring/10"
           style={{
-            top: (layout.staves[crossTo]?.top ?? 0) - spaceOf(layout),
+            top: layout.staves[crossTo].top - spaceOf(layout),
             height:
-              (layout.staves[crossTo]?.bottom ?? 0) -
-              (layout.staves[crossTo]?.top ?? 0) +
-              2 * spaceOf(layout),
+              layout.staves[crossTo].bottom - layout.staves[crossTo].top + 2 * spaceOf(layout),
           }}
         />
       ) : null}
@@ -775,7 +773,7 @@ export function LineOverlay({
         <div
           aria-hidden
           data-slot="note-grip"
-          data-grip
+          {...GRIP_HOOK.on()}
           title={t('sheet.drag')}
           className="absolute z-30 cursor-move touch-none rounded-control"
           style={{
@@ -838,7 +836,7 @@ export function LineOverlay({
               key={top}
               aria-hidden
               data-slot="staff-gap"
-              data-grip
+              {...GRIP_HOOK.on()}
               title={t('sheet.staffGap')}
               className="absolute z-30 cursor-row-resize"
               style={{ left: 0, width: layout.width, top, height: GAP_GRIP }}

@@ -580,6 +580,8 @@ export const songs: LocaleResources['songs'] = {
     open: 'Открыть песню',
     failed: 'Не удалось импортировать {{name}}',
     problem: {
+      'not-read':
+        'Не удалось открыть файл. Выберите его ещё раз или сначала сохраните на это устройство.',
       'not-a-score':
         'Это не партитура. Импорт открывает файлы MusicXML (.musicxml, .mxl, .xml), MuseScore (.mscz, .mscx) и MIDI (.mid).',
       'too-large': 'Файл слишком велик для песни.',

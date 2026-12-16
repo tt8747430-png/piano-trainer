@@ -7,6 +7,7 @@ import type { VerdictMark } from '@/shared/ui'
 import { ScoreView, type Picked } from '@/shared/ui/score'
 import type { ScoreLine } from '../model/score-lines'
 import { SheetOverlay } from './SheetOverlay'
+import { SLOT_HOOK } from '@/shared/lib'
 
 export const ELSEWHERE = -1
 
@@ -64,7 +65,7 @@ function SheetLineView({
 }: SheetLineProps) {
   return (
     <div
-      data-slot="sheet-line"
+      {...SLOT_HOOK.on('sheet-line')}
       className="relative scroll-my-4 drawn-in-sight"
       style={{ paddingTop: labels, containIntrinsicSize: `auto ${labels + height}px` }}
     >

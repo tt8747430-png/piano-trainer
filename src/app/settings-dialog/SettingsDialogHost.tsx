@@ -1,7 +1,7 @@
 import { useNavigate, useRouter, useRouterState } from '@tanstack/react-router'
 import { useEffect, useRef, useState, type ComponentType } from 'react'
-import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { opensInDialog } from '@/widgets/settings-screen'
+import { type AppPath, isAt, isAtOrUnder, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { opensInDialog, settingsPageAt } from '@/widgets/settings-screen'
 import { backgroundHref, rememberBackground } from './background'
 
 const screens = () => import('../routes/settings-screens')
@@ -26,20 +26,19 @@ const PAGES: Readonly<Record<string, (loaded: Screens) => ComponentType>> = {
   '/settings/account/email': (loaded) => loaded.EmailPage,
   '/settings/account/password': (loaded) => loaded.ChangePasswordPage,
   '/settings/privacy': (loaded) => loaded.ProfilePrivacyPage,
-}
+} satisfies Partial<Record<AppPath, (loaded: Screens) => ComponentType>>
 
 interface Loaded {
   readonly screens?: Screens
   readonly admin?: AdminScreens
 }
 
-const isAdminPath = (path: string) => path === '/admin' || path.startsWith('/admin/')
-
 function pageOf(path: string, loaded: Loaded): ComponentType | null | undefined {
   if (path in PAGES) return loaded.screens && PAGES[path]?.(loaded.screens)
-  if (isAdminPath(path))
+  if (isAtOrUnder(path, '/admin'))
     return (
-      loaded.admin && (path === '/admin' ? loaded.admin.AdminPage : loaded.admin.AdminSectionPage)
+      loaded.admin &&
+      (isAt(path, '/admin') ? loaded.admin.AdminPage : loaded.admin.AdminSectionPage)
     )
   return null
 }
@@ -54,7 +53,7 @@ export function SettingsDialogHost() {
     if (!opensInDialog(location.pathname)) rememberBackground(location.href)
   }, [location])
   const held = location.state.settings ?? null
-  const passing = location.pathname === '/settings' ? '/settings/general' : location.pathname
+  const passing = settingsPageAt(location.pathname)
   const path =
     held !== null && opensInDialog(held)
       ? held
@@ -69,7 +68,7 @@ export function SettingsDialogHost() {
     else if (path !== null) under.current ??= history.location.state.__TSR_index - 1
   }, [path, history, location.pathname])
   const [loaded, setLoaded] = useState<Loaded>({})
-  const wantsAdmin = path !== null && isAdminPath(path)
+  const wantsAdmin = path !== null && isAtOrUnder(path, '/admin')
   useEffect(() => {
     if (wide && !loaded.screens)
       void screens().then((chunk) => setLoaded((was) => ({ ...was, screens: chunk })))

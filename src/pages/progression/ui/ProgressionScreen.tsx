@@ -10,7 +10,7 @@ import {
   restoreProgression,
 } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
-import { useForgetScreens } from '@/shared/lib'
+import { pathTo, useForgetScreens } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { BackButton, MoreMenu, RoundButton, RoundLink, sayUndo, ScreenHeader } from '@/shared/ui'
 import { PianoButton, SettingsGear } from '@/widgets/collection'
@@ -43,7 +43,7 @@ export function ProgressionScreen({
   const navigate = useNavigate()
   const forget = useForgetScreens()
   const remove = (progression: OwnProgression) => {
-    forget(`/practice/progressions/${progression.id}`)
+    forget(pathTo('/practice/progressions/$progressionId', { progressionId: progression.id }))
     void navigate({
       to: '/practice/progressions',
       search: { place: 'mine' },

@@ -1,5 +1,6 @@
 import { cn } from '@/shared/lib'
 import { CellChords, type ChordFace } from './CellChords'
+import { BEAT_HOOK } from '../model/dom-hooks'
 
 function roomAfter(cells: readonly (readonly string[])[], beat: number): number {
   const next = cells.findIndex((chords, at) => at > beat && chords.length > 0)
@@ -35,7 +36,7 @@ export function BarCells({
         <span
           key={beat}
           aria-hidden
-          data-beat={beat}
+          {...BEAT_HOOK.on(beat)}
           data-sounding={sounding === beat ? '' : undefined}
           data-looped={looped ? '' : undefined}
           style={{ gridColumn: beat + 1 }}

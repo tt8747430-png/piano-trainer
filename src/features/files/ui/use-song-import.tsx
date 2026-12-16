@@ -1,8 +1,9 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
 import type { OwnSongId, SharedSong } from '@/entities/piece'
-import { readMidiSong, readSongFile, readXmlSong, SONG_FILE_TYPES } from '../model/read-song-file'
-import { MIDI_IMPORT, type MidiImportChoice } from '../model/song-of-midi'
+import { readSongFile, SONG_FILE_TYPES } from '../model/read-song-file'
+import { MIDI_IMPORT, songOfMidi, type MidiImportChoice } from '../model/song-of-midi'
+import { songOfMusicXml, type SongFileResult } from '../model/song-of-music-xml'
 import { ImportSheet, type ImportState } from './ImportSheet'
 
 export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
@@ -39,7 +40,7 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
       finish(file.name, read)
     })
   }
-  const finish = (name: string, read: ReturnType<typeof readMidiSong>) => {
+  const finish = (name: string, read: SongFileResult) => {
     if (!read.ok) {
       setState({ kind: 'failed', name, problem: read.problem })
       return
@@ -52,7 +53,7 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
     setState((now) => (now.kind === 'midi' ? { ...now, choice } : now))
   const importMidi = () => {
     if (state.kind !== 'midi') return
-    finish(state.name, readMidiSong(state.bytes, state.name, state.choice))
+    finish(state.name, songOfMidi(state.bytes, state.name, state.choice))
   }
   const choosePrinted = (part: number, concert: boolean) =>
     setState((now) => {
@@ -64,7 +65,7 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
     })
   const importPrinted = () => {
     if (state.kind !== 'printed') return
-    finish(state.name, readXmlSong(state.source, state.name, state.concert))
+    finish(state.name, songOfMusicXml(state.source, state.name, state.concert))
   }
   const pick = () => picker.current?.click()
   const choose = () => setState({ kind: 'choosing' })

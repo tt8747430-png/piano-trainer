@@ -1,6 +1,7 @@
 import { Tooltip as TooltipPrimitive } from '@base-ui/react/tooltip'
 import { cn } from '@/shared/lib'
 import { useLayerPadding } from '@/shared/lib/safe-area'
+import { OWN_TIP_HOOK } from '../dom-hooks'
 
 function TooltipProvider({
   delay = 400,
@@ -22,7 +23,7 @@ function Tooltip({ ...props }: TooltipPrimitive.Root.Props) {
 }
 
 function TooltipTrigger({ ...props }: TooltipPrimitive.Trigger.Props) {
-  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" data-own-tip="" {...props} />
+  return <TooltipPrimitive.Trigger data-slot="tooltip-trigger" {...OWN_TIP_HOOK.on()} {...props} />
 }
 
 function TooltipContent({

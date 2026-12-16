@@ -62,7 +62,7 @@ export function textBox(text: Element | null | undefined, from: 'start' | 'end')
   const [y] = numbers(text?.getAttribute('y') ?? null)
   const sized = [...(text?.querySelectorAll('tspan[font-size]') ?? [])].at(-1)
   const [size] = numbers(sized?.getAttribute('font-size') ?? null)
-  const letters = text?.textContent?.trim().length ?? 0
+  const letters = text?.textContent.trim().length ?? 0
   if (x === undefined || y === undefined || !size || letters === 0) return null
   const width = letters * CHAR * size
   const left = from === 'start' ? x : x - width

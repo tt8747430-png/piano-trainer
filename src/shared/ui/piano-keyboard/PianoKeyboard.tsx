@@ -10,7 +10,15 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useListFormat } from '@/shared/i18n'
-import { PIANO_LAYOUT, spanOf, type KeySize, type NamedKeys, type Swipe } from '@/shared/lib'
+import {
+  elementIn,
+  elementsIn,
+  type KeySize,
+  type NamedKeys,
+  PIANO_LAYOUT,
+  spanOf,
+  type Swipe,
+} from '@/shared/lib'
 import { midi, PIANO, type KeyRange, type Midi } from '@/shared/lib/music'
 import { Key } from './Key'
 import { keyDescription, keyLook, type KeyStates, type KeyStateWords } from './key-look'
@@ -19,6 +27,7 @@ import { useNoteSpelling } from '../note-spelling'
 import { useKeyNames } from './use-key-names'
 import { useKeyPointers } from './use-key-pointers'
 import { useKeyboardScroll } from './use-keyboard-scroll'
+import { MIDI_HOOK } from '../dom-hooks'
 
 const MIN_WHITE_PX = 26
 const WHITES_IN_VIEW = 36
@@ -188,7 +197,7 @@ export function PianoKeyboard({
     if (next === undefined) return
     event.preventDefault()
     setTabStop(next)
-    scroller.current?.querySelector<HTMLButtonElement>(`[data-midi="${next}"]`)?.focus()
+    elementIn(scroller.current, MIDI_HOOK.is(next), HTMLButtonElement)?.focus()
   }
 
   const onFocus = (event: FocusEvent<HTMLDivElement>) => {
@@ -200,7 +209,7 @@ export function PianoKeyboard({
       return box.left >= view.left && box.right <= view.right
     }
     if (shown(event.target)) return
-    const first = [...event.currentTarget.querySelectorAll<HTMLElement>('[data-midi]')].find(shown)
+    const first = elementsIn(event.currentTarget, MIDI_HOOK.any, HTMLElement).find(shown)
     first?.focus()
   }
 

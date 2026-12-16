@@ -76,9 +76,7 @@ export function insertBlock(
     !here.attrs['block']
   const at = blockStart(state.doc, empty ? index : index + 1)
   const node = state.schema.nodeFromJSON(made)
-  const tr = empty
-    ? state.tr.replaceWith(at, at + (here?.nodeSize ?? 0), node)
-    : state.tr.insert(at, node)
+  const tr = empty ? state.tr.replaceWith(at, at + here.nodeSize, node) : state.tr.insert(at, node)
   tr.setSelection(
     node.isAtom ? NodeSelection.create(tr.doc, at) : TextSelection.near(tr.doc.resolve(at + 1)),
   )

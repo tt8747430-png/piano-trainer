@@ -357,17 +357,20 @@ export function LayoutPanel() {
     part: K,
     choices: readonly ChordPrint[K][],
     at: number,
-  ) => (
-    <TitledSegmented
-      label={t(`layout.chordPrint.${part}` as `layout.chordPrint.${keyof ChordPrint}`)}
-      value={layout.chordPrint[part]}
-      options={choices.map((each) => ({
-        value: each,
-        label: printedChords({ ...layout.chordPrint, [part]: each })[at] ?? each,
-      }))}
-      onChange={(chosen) => set({ chordPrint: { ...layout.chordPrint, [part]: chosen } })}
-    />
-  )
+  ) => {
+    const label: `layout.chordPrint.${keyof ChordPrint}` = `layout.chordPrint.${part}`
+    return (
+      <TitledSegmented
+        label={t(label)}
+        value={layout.chordPrint[part]}
+        options={choices.map((each) => ({
+          value: each,
+          label: printedChords({ ...layout.chordPrint, [part]: each })[at] ?? each,
+        }))}
+        onChange={(chosen) => set({ chordPrint: { ...layout.chordPrint, [part]: chosen } })}
+      />
+    )
+  }
   const mm = (value: number) => t('layout.mm', { value: number(value) })
   const spacingEnd = (value: number) =>
     value <= NOTE_SPACING.min + 10

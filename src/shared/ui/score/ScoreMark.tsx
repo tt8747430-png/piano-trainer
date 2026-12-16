@@ -1,5 +1,5 @@
 import type { Ref } from 'react'
-import { cn } from '@/shared/lib'
+import { cn, type HookedSlot, SLOT_HOOK } from '@/shared/lib'
 import { MARK_CLASS, type MarkBox, type MarkKind } from './selection'
 
 export function ScoreMark({
@@ -10,14 +10,14 @@ export function ScoreMark({
 }: {
   kind: MarkKind
   box: MarkBox
-  slot?: string
+  slot?: HookedSlot
   ref?: Ref<HTMLDivElement>
 }) {
   return (
     <div
       ref={ref}
       aria-hidden
-      data-slot={slot}
+      {...(slot ? SLOT_HOOK.on(slot) : {})}
       data-mark={kind}
       className={cn(
         'pointer-events-none absolute z-0 transition-[left,width] duration-quick ease-out motion-reduce:transition-none',

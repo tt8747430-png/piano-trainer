@@ -1,7 +1,7 @@
 import { Minimize } from 'lucide-react'
 import { useEffect, useRef, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, setFocusMode, useFocusMode } from '@/shared/lib'
+import { cn, setFocusMode, SLOT_HOOK, useFocusMode } from '@/shared/lib'
 import { Button } from './primitives/button'
 import { RoundButton } from './RoundButton'
 import { NO_BAR_SIZE, useScreenBar } from './screen-bar'
@@ -63,7 +63,7 @@ export function ScreenHeader({
   return (
     <header
       ref={bar}
-      data-slot="screen-bar"
+      {...SLOT_HOOK.on('screen-bar')}
       className={cn(
         'pointer-events-none sticky top-0 z-bar -mx-gutter -mt-safe px-gutter pt-safe *:pointer-events-auto lg:bg-background print:static print:mx-0 print:px-0',
         large && !back ? '' : column === true ? 'lg:pt-0' : 'lg:pr-7 lg:pl-11 lg:pt-0',

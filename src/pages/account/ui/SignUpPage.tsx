@@ -1,5 +1,5 @@
 import { Link } from '@tanstack/react-router'
-import { useState } from 'react'
+import { useId, useState } from 'react'
 import { Trans, useTranslation } from 'react-i18next'
 import { useOnline, useUp } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
@@ -17,6 +17,7 @@ type Field = 'name' | 'email' | 'password'
 
 export function SignUpPage() {
   const { t } = useTranslation('account')
+  const accountCheckId = useId()
   const { auth } = useAccount()
   const online = useOnline()
   const back = useUp()
@@ -41,8 +42,8 @@ export function SignUpPage() {
   if (confirming !== null)
     return (
       <AccountScreen title={t('signUp.title')}>
-        <section className="flex flex-col gap-2 card p-5" aria-labelledby="account-check">
-          <h2 id="account-check" className="text-xl">
+        <section className="flex flex-col gap-2 card p-5" aria-labelledby={accountCheckId}>
+          <h2 id={accountCheckId} className="text-xl">
             {t('signUp.checkTitle')}
           </h2>
           <p>{t('signUp.check', { email: confirming })}</p>

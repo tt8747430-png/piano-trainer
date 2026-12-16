@@ -1,4 +1,5 @@
 import { parseManifest, type SampleManifest } from './sample-manifest'
+import { SAMPLE_MANIFEST, SAMPLES_BASE } from './sample-files'
 
 export type FetchBytes = (url: string) => Promise<ArrayBuffer | null>
 export type FetchJson = (url: string) => Promise<unknown>
@@ -24,8 +25,6 @@ const fetchParsed: FetchJson = async (url) => {
 }
 
 const DECODED_BUDGET = 80 * 1024 * 1024
-
-export const SAMPLES_BASE = '/samples/'
 
 const decodedBytes = (buffer: AudioBuffer) => buffer.length * buffer.numberOfChannels * 4
 
@@ -88,7 +87,7 @@ export function createSampleLoader({
     manifest(instrument) {
       const kept = manifests.get(instrument)
       if (kept) return kept
-      const read = fetchJson(`${base}${instrument}/manifest.json`).then((json) => {
+      const read = fetchJson(`${base}${instrument}/${SAMPLE_MANIFEST}`).then((json) => {
         const manifest = parseManifest(json)
         if (!manifest) manifests.delete(instrument)
         return manifest

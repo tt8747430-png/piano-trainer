@@ -1,7 +1,7 @@
 export type UpdateStatus =
   'current' | 'checking' | 'downloading' | 'ready' | 'installing' | 'offline' | 'failed'
 
-export type UpdateFound = 'ready' | 'downloading' | 'none'
+export type UpdateFound = 'ready' | 'downloading' | 'none' | 'timedOut'
 
 interface UpdateWorker {
   look(): Promise<UpdateFound>
@@ -60,7 +60,7 @@ export function createAppUpdate({
       const found = await looking.catch(() => null)
       await shown
       if (status !== 'checking') return
-      if (found === null) set(online() ? 'failed' : 'offline')
+      if (found === null || found === 'timedOut') set(online() ? 'failed' : 'offline')
       else set(found === 'none' ? 'current' : found)
     },
     install() {

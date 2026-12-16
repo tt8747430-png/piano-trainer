@@ -6,7 +6,7 @@ import { notate } from '@/shared/lib/notation'
 import { chordBars } from '@/shared/lib/schedule'
 import { useMediaQuery } from '@/shared/lib/use-media-query'
 import { LazyScoreView } from '@/shared/ui'
-import { LAPTOP } from '@/shared/lib'
+import { elementIn, elementsIn, LAPTOP } from '@/shared/lib'
 
 const INSET = 14
 const CLEF = 54
@@ -80,7 +80,7 @@ export function ChordSheet({
     if (!box || !staff) return
     const place = () => {
       setRoom(box.clientWidth - 2 * INSET * unit)
-      const measures = [...staff.querySelectorAll<SVGGElement>('g.measure')]
+      const measures = elementsIn(staff, 'g.measure', SVGGElement)
       measures.forEach((measure, i) => measure.toggleAttribute('data-chosen', i === at))
       measures.forEach((measure) => centred(measure, CLEF * unit))
       setEmpty(emptyBar(staff, measures[measures.length - 1]))
@@ -235,9 +235,9 @@ export function ChordSheet({
 }
 
 function centred(measure: SVGGElement, clef: number): void {
-  const moved = [...measure.querySelectorAll<SVGGElement>('g.layer, g.ledgerLines')]
+  const moved = elementsIn(measure, 'g.layer, g.ledgerLines', SVGGElement)
   moved.forEach((part) => (part.style.transform = ''))
-  const line = measure.querySelector<SVGPathElement>('g.staff > path')
+  const line = elementIn(measure, 'g.staff > path', SVGPathElement)
   const heads = [...measure.querySelectorAll('g.note .notehead, g.note g.accid')].map((part) =>
     part.getBoundingClientRect(),
   )
@@ -257,13 +257,13 @@ function centred(measure: SVGGElement, clef: number): void {
 function emptyBar(staff: HTMLElement, last: SVGGElement | undefined): EmptyBar | null {
   if (!last) return null
   const box = staff.getBoundingClientRect()
-  const staves = [...last.querySelectorAll<SVGGElement>('g.staff')].map((each) =>
-    [...each.querySelectorAll<SVGPathElement>(':scope > path')].map((line) => {
+  const staves = elementsIn(last, 'g.staff', SVGGElement).map((each) =>
+    elementsIn(each, ':scope > path', SVGPathElement).map((line) => {
       const at = line.getBoundingClientRect()
       return at.top + at.height / 2 - box.top
     }),
   )
-  const line = last.querySelector<SVGPathElement>('g.staff > path')
+  const line = elementIn(last, 'g.staff > path', SVGPathElement)
   if (!line) return null
   const span = line.getBoundingClientRect()
   const style = getComputedStyle(line)
@@ -305,8 +305,8 @@ function headMarks(
 ): HeadMark[] {
   const box = staff.getBoundingClientRect()
   const origin = { left: box.left - staff.scrollLeft, top: box.top }
-  return [...measure.querySelectorAll<SVGGElement>('g.staff')].flatMap((lines, s) => {
-    const heads = [...lines.querySelectorAll<SVGGElement>('g.note .notehead')]
+  return elementsIn(measure, 'g.staff', SVGGElement).flatMap((lines, s) => {
+    const heads = elementsIn(lines, 'g.note .notehead', SVGGElement)
       .map((head) => head.getBoundingClientRect())
       .sort((a, b) => b.top - a.top)
     const [first] = heads

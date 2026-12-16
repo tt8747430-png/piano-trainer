@@ -1,5 +1,5 @@
 import type { ReactNode } from 'react'
-import { cn } from '@/shared/lib'
+import { cn, SLOT_HOOK } from '@/shared/lib'
 
 export function Pinned({
   children,
@@ -12,7 +12,7 @@ export function Pinned({
 }) {
   return (
     <div
-      data-slot="pinned"
+      {...SLOT_HOOK.on('pinned')}
       className={cn(
         'sticky top-screen-bar z-dock -mx-gutter bg-background pt-pinned duration-quick ease-out motion-safe:transition-[top,padding]',
         bleed ? null : 'px-gutter pb-3',

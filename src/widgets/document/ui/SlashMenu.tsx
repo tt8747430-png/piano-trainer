@@ -85,7 +85,6 @@ export function SlashMenu({
     }
   })
   const activeId = shown && actions[chosen] ? `${id}-${chosen}` : null
-  // The text box keeps focus, so it names the menu it drives and the option the arrows reach.
   useEffect(() => {
     const field = editor.view.dom
     if (activeId === null) {

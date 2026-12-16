@@ -5,6 +5,10 @@ export const LANDSCAPE_PHONE =
 
 export const PHONE_UPRIGHT = '(max-width: 47.99rem)'
 
+export const TABLET = '(min-width: 40rem)'
+
+export const PAST_PHONE = '(min-width: 48rem)'
+
 export const LAPTOP = '(min-width: 64rem)'
 
 export const WIDE = '(min-width: 80rem)'
@@ -13,8 +17,10 @@ export const ROOMY = '(min-width: 100rem)'
 
 export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
+export const DARK_SCHEME = '(prefers-color-scheme: dark)'
+
 export const motionReduced = (): boolean =>
-  typeof window !== 'undefined' && window.matchMedia?.(REDUCED_MOTION).matches === true
+  typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION).matches === true
 
 const lists = new WeakMap<typeof window.matchMedia, Map<string, MediaQueryList>>()
 

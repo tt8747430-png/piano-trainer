@@ -3,7 +3,7 @@ import { useGridBars } from '@/entities/settings'
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { writtenBarMarks, writtenBarOf, type BarRange, type PlayedBeat } from '@/features/playback'
-import { barUnder, useElementSize, useScrollMotion } from '@/shared/lib'
+import { BAR_HOOK, barUnder, useElementSize, useScrollMotion } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, type Tick } from '@/shared/lib/music'
 import { LoopGrip } from '@/shared/ui'
@@ -153,7 +153,7 @@ function gripPlaces(
 ): { start: GripPlace; end: GripPlace } | null {
   const box = frame?.getBoundingClientRect()
   const chart = frame?.parentElement
-  const at = (bar: number) => chart?.querySelector(`[data-bar="${bar}"]`)?.getBoundingClientRect()
+  const at = (bar: number) => chart?.querySelector(BAR_HOOK.is(bar))?.getBoundingClientRect()
   const a = at(first)
   const b = at(last)
   return box && a && b

@@ -691,7 +691,7 @@ export function createWebAudioOutput({
   const now = () => context?.currentTime ?? 0
   const heard = () => (context ? context.currentTime - (context.outputLatency || 0) : 0)
   const heardPair = (): { readonly audio: number; readonly page: number } => {
-    const stamp = context?.getOutputTimestamp?.()
+    const stamp = context?.getOutputTimestamp()
     if (stamp?.contextTime !== undefined && stamp.performanceTime)
       return { audio: stamp.contextTime, page: stamp.performanceTime }
     return { audio: heard(), page: pageNow() }

@@ -1,0 +1,5 @@
+import { dataHook } from '@/shared/lib'
+
+export const BLOCK_STYLE_HOOK = dataHook('block-style')
+export const NOTE_HOOK = dataHook('note')
+export const LESSON_EXAMPLE_HOOK = dataHook('lesson-example')

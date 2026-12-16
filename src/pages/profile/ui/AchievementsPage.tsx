@@ -73,6 +73,7 @@ export function AchievementsPage() {
 
 export function AchievementPage() {
   const { t } = useTranslation('account')
+  const achievementHowId = useId()
   const { achievementId } = useParams({ from: '/shell/profile/achievements/$achievementId' })
   const earned = useProgress((state) => state.earned)
   const dayName = useDayName()
@@ -92,8 +93,8 @@ export function AchievementPage() {
               : t('profile.achievements.notEarned')}
           </p>
         </section>
-        <section aria-labelledby="achievement-how" className="flex flex-col gap-1.5">
-          <h2 id="achievement-how" className="px-1 caps">
+        <section aria-labelledby={achievementHowId} className="flex flex-col gap-1.5">
+          <h2 id={achievementHowId} className="px-1 caps">
             {t('profile.achievements.how')}
           </h2>
           <p className="card p-4 text-pretty">{t(`profile.achievements.ways.${achievementId}`)}</p>

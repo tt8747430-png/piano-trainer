@@ -24,6 +24,8 @@ export const TAG_MAX = 24
 
 export const RATED_MIN = 3
 
+export const PUBLISH_LIMIT_CODE = 'P0429'
+
 export interface PublicRating {
   readonly average: number
   readonly count: number

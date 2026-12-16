@@ -1,5 +1,10 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
+import { dataHook } from '@/shared/lib'
+import { OWN_TIP_HOOK } from './dom-hooks'
+
+const TIP_HOOK = dataHook('tip')
+const PLACED_HOOK = dataHook('placed')
 
 const CONTROL = 'button, a[href], [role="button"], [role="tab"], [role="menuitem"], [role="switch"]'
 const NAME_FIRST_MS = 400
@@ -16,14 +21,14 @@ interface Shown {
 }
 
 function tipOf(control: Element): { text: string; name: boolean } | null {
-  if (control.closest('[data-own-tip]')) return null
+  if (control.closest(OWN_TIP_HOOK.any)) return null
   const title = control.getAttribute('title')
   if (title) {
-    control.setAttribute('data-tip', title)
+    control.setAttribute(TIP_HOOK.attribute, title)
     control.removeAttribute('title')
   }
-  const hint = control.getAttribute('data-tip')
-  const unnamed = !control.textContent?.trim()
+  const hint = TIP_HOOK.read(control)
+  const unnamed = !control.textContent.trim()
   if (hint) return { text: hint, name: unnamed }
   const label = control.getAttribute('aria-label')
   return label && unnamed ? { text: label, name: true } : null
@@ -110,7 +115,7 @@ export function HoverTips() {
     )
     element.style.translate = `${left}px ${top}px`
     element.style.transformOrigin = `${centre - left}px ${above ? own.height : 0}px`
-    element.dataset.placed = ''
+    element.setAttribute(PLACED_HOOK.attribute, '')
   }, [shown])
 
   if (!shown) return null

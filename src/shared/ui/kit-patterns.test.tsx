@@ -27,9 +27,6 @@ import { Switch } from './primitives/switch'
 import { Segmented } from './Segmented'
 import { VolumeSlider } from './VolumeSlider'
 
-// Every widget of the kit, held to its WAI-ARIA pattern (roles, names, states, one tab stop, the
-// pattern's keys, focus kept out of the page behind) and to axe, in a real browser.
-
 await localeReady
 
 const KEYS = [
@@ -49,7 +46,6 @@ function Chosen({
   return <>{children(value, setValue)}</>
 }
 
-// A dialog opens from a button, as in the app, so closing it has somewhere to put focus back.
 function Opener({
   name,
   children,
@@ -102,7 +98,6 @@ function Places() {
   )
 }
 
-// The mode tabs sit in the band and name the screen's work area, as on the score pages.
 function Modes({ waiting }: { waiting?: string }) {
   const [mode, setMode] = useState<'practice' | 'edit'>(waiting ? 'edit' : 'practice')
   return (
@@ -146,7 +141,6 @@ interface Case {
   readonly name: string
   readonly pattern: Pattern
   readonly ui: ReactNode
-  // The element the check starts from: a popup's trigger, after it opens the popup.
   readonly root: (container: HTMLElement) => Promise<Element>
 }
 
@@ -159,7 +153,7 @@ const byRole = (role: string) => async (container: HTMLElement) => {
 
 const opened = (name: string) => async (container: HTMLElement) => {
   const trigger = [...container.querySelectorAll('button')].find(
-    (button) => button.getAttribute('aria-label') === name || button.textContent?.includes(name),
+    (button) => button.getAttribute('aria-label') === name || button.textContent.includes(name),
   )
   if (!trigger) throw new Error(`no button ${name}`)
   await userEvent.click(trigger)
@@ -382,23 +376,21 @@ const CASES: readonly Case[] = [
   },
 ]
 
-// Rules about a whole page, not one widget.
-const PAGE_RULES = {
+const HIDDEN_FOCUS_GUARD = '[data-base-ui-focus-guard]'
+
+const WHOLE_PAGE_RULES = {
   region: { enabled: false },
   'landmark-one-main': { enabled: false },
   'page-has-heading-one': { enabled: false },
 }
 
-// checkPattern looks for a closed popup two frames after Escape, and Base UI takes it out of the
-// page only once React's effects have run, which on a busy machine can be a frame later. A popup
-// check gets a second try for that; a popup that never closes still fails both.
-const POPUPS: ReadonlySet<string> = new Set(['menu', 'dialog', 'alertdialog'])
+const POPUPS_CLOSING_A_FRAME_LATE: ReadonlySet<string> = new Set(['menu', 'dialog', 'alertdialog'])
 
 describe('every widget of the kit', () => {
   for (const { name, pattern, ui, root } of CASES) {
     it(
       `${name} follows the ${pattern} pattern`,
-      { retry: POPUPS.has(pattern) ? 1 : 0 },
+      { retry: POPUPS_CLOSING_A_FRAME_LATE.has(pattern) ? 1 : 0 },
       async () => {
         const { container } = await render(ui)
         await checkPattern(await root(container), pattern)
@@ -408,10 +400,9 @@ describe('every widget of the kit', () => {
     it(`${name} passes axe`, async () => {
       const { container } = await render(ui)
       await root(container)
-      // Base UI's focus guards are hidden on purpose: they only send Tab back into the popup.
       const { violations } = await axe.run(
-        { include: [document.body], exclude: [['[data-base-ui-focus-guard]']] },
-        { rules: PAGE_RULES },
+        { include: [document.body], exclude: [[HIDDEN_FOCUS_GUARD]] },
+        { rules: WHOLE_PAGE_RULES },
       )
       expect(
         violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target.join(' ')).join(', ')}`),
@@ -433,8 +424,6 @@ describe('the mode tabs', () => {
   })
 })
 
-// checkPattern's own key events lose focus on Base UI's edge-aligned thumb, though real keys keep
-// it, so the slider's pattern is checked here with real keys.
 describe('the volume slider', () => {
   it('is named, says its value, and moves by arrows, Page keys, Home and End', async () => {
     await render(<Volume />)
@@ -461,13 +450,11 @@ describe('the volume slider', () => {
 
   it('passes axe', async () => {
     await render(<Volume />)
-    const { violations } = await axe.run(document.body, { rules: PAGE_RULES })
+    const { violations } = await axe.run(document.body, { rules: WHOLE_PAGE_RULES })
     expect(violations.map((v) => v.id)).toEqual([])
   })
 })
 
-// The note grid follows the radio-group pattern but for two keys: arrows move by place in its four
-// columns, and they move focus without choosing, since choosing a note closes the picker.
 describe('the octave grid', () => {
   it('moves focus by place, and chooses only on Enter or Space', async () => {
     const chosen: string[] = []
@@ -494,19 +481,16 @@ describe('the octave grid', () => {
     await expect.element(note('C')).toHaveFocus()
     expect(chosen).toEqual([])
     await userEvent.keyboard('{ArrowRight}{Enter}')
-    // D♭, the black key after C.
     expect(chosen).toEqual(['D-1'])
   })
 
   it('passes axe', async () => {
     await render(<Note />)
-    const { violations } = await axe.run(document.body, { rules: PAGE_RULES })
+    const { violations } = await axe.run(document.body, { rules: WHOLE_PAGE_RULES })
     expect(violations.map((v) => v.id)).toEqual([])
   })
 })
 
-// The action search is a command palette: its list always shows, so Escape closes the palette,
-// not a popup inside it, and focus goes back to what opened it.
 describe('the action search', () => {
   it('filters as you type, moves with arrows, runs on Enter, and Escape gives focus back', async () => {
     await render(<Search_ />)
@@ -529,8 +513,8 @@ describe('the action search', () => {
     await render(<Search_ />)
     await page.getByRole('button', { name: 'Find an action' }).click()
     const { violations } = await axe.run(
-      { include: [document.body], exclude: [['[data-base-ui-focus-guard]']] },
-      { rules: PAGE_RULES },
+      { include: [document.body], exclude: [[HIDDEN_FOCUS_GUARD]] },
+      { rules: WHOLE_PAGE_RULES },
     )
     expect(violations.map((v) => v.id)).toEqual([])
   })
@@ -576,7 +560,7 @@ describe('the number entry', () => {
 
   it('passes axe', async () => {
     await render(<Tempo />)
-    const { violations } = await axe.run(document.body, { rules: PAGE_RULES })
+    const { violations } = await axe.run(document.body, { rules: WHOLE_PAGE_RULES })
     expect(violations.map((v) => v.id)).toEqual([])
   })
 })
@@ -606,7 +590,6 @@ describe('the toolbar', () => {
     await expect.element(page.getByRole('button', { name: 'Select' })).toHaveFocus()
     await userEvent.keyboard('{ArrowRight}{ArrowRight}')
     await expect.element(page.getByRole('button', { name: 'Eraser' })).toHaveFocus()
-    // Eraser was only looked at, not pressed: coming back lands on Select again.
     await userEvent.keyboard('{Shift>}{Tab}{/Shift}{Tab}')
     await expect.element(page.getByRole('button', { name: 'Select' })).toHaveFocus()
     await userEvent.keyboard('{ArrowRight}{Enter}{Tab}')

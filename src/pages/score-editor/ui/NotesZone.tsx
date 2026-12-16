@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn } from '@/shared/lib'
+import { cn, elementsIn, SLOT_HOOK } from '@/shared/lib'
 import { Toolbar } from '@/shared/ui'
 import { useScoreEditorContext } from '../model/editor-context'
 import { LineKeys } from './LineKeys'
@@ -23,7 +23,7 @@ function keyBelow(
 ): HTMLElement | undefined {
   const at = from.getBoundingClientRect()
   const middle = at.left + at.width / 2
-  const beyond = [...grid.querySelectorAll<HTMLElement>('button:not([disabled])')]
+  const beyond = elementsIn(grid, 'button:not([disabled])', HTMLElement)
     .filter((key) => !key.closest('[inert]'))
     .map((key) => ({ key, box: key.getBoundingClientRect() }))
     .filter(({ box }) => (direction > 0 ? box.top >= at.bottom - 1 : box.bottom <= at.top + 1))
@@ -74,7 +74,7 @@ export function NotesZone() {
           </Toolbar>
           <Toolbar
             ref={panel}
-            data-slot="notes-zone"
+            {...SLOT_HOOK.on('notes-zone')}
             vertical
             label={t('palette.notesPanel')}
             onKeyDown={onPanelKey}

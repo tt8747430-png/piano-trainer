@@ -18,7 +18,7 @@ import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js'
 import type { PerformanceNote } from '@/shared/lib/arrangement'
 import type { Midi } from '@/shared/lib/music'
 import type { CameraAngle } from '@/shared/lib'
-import { REDUCED_MOTION } from '@/shared/lib'
+import { DARK_SCHEME, REDUCED_MOTION } from '@/shared/lib'
 import { keyFill, type KeyFill, type KeyMark } from '../piano-keyboard'
 import { followed, frame, PITCH, VIEW, type Framing } from './camera'
 import { KEY, keyX } from './keys'
@@ -35,6 +35,7 @@ import { fingerAngles } from './poses'
 import { createKeyboard, type Keyboard, type PianoPaint } from './keyboard'
 import { addNails, placeHand, poseFinger, setUpHand, tint, type HandRig } from './rig'
 import { withPaint } from './paint'
+import { THEME_ATTRIBUTE } from '@/shared/config'
 
 export interface StageInput {
   readonly notes: readonly PerformanceNote[]
@@ -384,9 +385,9 @@ export function createStage(
   const theme = new MutationObserver(repaint)
   theme.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ['data-theme', 'class'],
+    attributeFilter: [THEME_ATTRIBUTE, 'class'],
   })
-  const dark = window.matchMedia('(prefers-color-scheme: dark)')
+  const dark = window.matchMedia(DARK_SCHEME)
   dark.addEventListener('change', repaint)
 
   const lost = (event: Event) => {

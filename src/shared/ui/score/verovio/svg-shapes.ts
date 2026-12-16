@@ -1,5 +1,6 @@
 import { keySignature, letterIndex, signatureKey, type Key } from '@/shared/lib/music'
 import { layerNumber, noteId, type Score } from '@/shared/lib/notation'
+import { elementsIn } from '@/shared/lib'
 
 const SVG = 'http://www.w3.org/2000/svg'
 const HALF_WIDTH = 106
@@ -73,7 +74,7 @@ function degrees(score: Score): Map<string, number> {
 
 export function shapeHeads(svg: SVGSVGElement, score: Score) {
   const found = degrees(score)
-  for (const note of svg.querySelectorAll<SVGGElement>('g.note[id^="n-"]')) {
+  for (const note of elementsIn(svg, 'g.note[id^="n-"]', SVGGElement)) {
     const degree = found.get(note.id)
     const head = note.querySelector('g.notehead use')
     if (degree === undefined || degree === SOL || !head) continue

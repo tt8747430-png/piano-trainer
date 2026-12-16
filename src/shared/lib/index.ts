@@ -29,6 +29,7 @@ export {
   type SettingsWindowState,
 } from './open-settings'
 export { isOneOf } from './is-one-of'
+export { closestOf, elementIn, elementsIn } from './elements'
 export {
   CAMERA_ANGLES,
   CHORD_LABELS,
@@ -64,9 +65,10 @@ export { keepsSaves, onFailedWrite, safeLocalStorage, unguarded } from './safe-s
 export { isCount, isRecord, savedObject } from './saved'
 export { createSavedStore, onNewerSave, type SavingOptions } from './saved-store'
 export { downloadFile, fileTitle } from './download-file'
+export { dotExtension, FILE_FORMATS, fileNamed, mediaType, type FileFormat } from './file-format'
 export {
   MIDI_DIVISION,
-  midiFileName,
+  midiFileTitle,
   noteEvents,
   standardMidiFile,
   type MidiNote,
@@ -89,9 +91,12 @@ export type { Up } from './up-context'
 export { useHiddenWhileReading } from './use-hidden-while-reading'
 export { hasFinePointer } from './fine-pointer'
 export {
+  DARK_SCHEME,
   LANDSCAPE_PHONE,
+  PAST_PHONE,
   PHONE_UPRIGHT,
   LAPTOP,
+  TABLET,
   motionReduced,
   REDUCED_MOTION,
   ROOMY,
@@ -107,6 +112,9 @@ export { startKeyboardReveal } from './keyboard-reveal'
 export { copyText, shareLink } from './share-link'
 export { useKeyboardHeight, useKeyboardTop } from './use-keyboard'
 export { barUnder } from './bar-under'
+export { isAt, isAtOrUnder, isUnder, pathTo, type AppPath, type AppPlace } from './app-path'
+export { dataHook, type DataHook } from './data-hook'
+export { BAR_HOOK, GRIP_HOOK, SLOT_HOOK, type HookedSlot } from './dom-hooks'
 export { useElementSize } from './use-element-size'
 export { useFitZoom } from './use-fit-zoom'
 export { flipped, toggled } from './toggled'

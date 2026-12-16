@@ -1,10 +1,10 @@
 import { readSharedSong, type SharedSong } from '@/entities/piece'
-import { isRecord } from '@/shared/lib'
+import { type AppPath, isRecord } from '@/shared/lib'
 
 const FORMAT = 2
 const HALF_GRID_FORMAT = 1
 
-export const SHARED_SONG_PATH = '/songs/shared'
+export const SHARED_SONG_PATH: AppPath = '/songs/shared'
 
 const streamOf = (bytes: Uint8Array<ArrayBuffer>) =>
   new ReadableStream<BufferSource>({

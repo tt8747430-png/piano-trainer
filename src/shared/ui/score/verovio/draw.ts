@@ -26,6 +26,7 @@ import { giveMarkLooks } from './svg-mark-looks'
 import { shapeHeads } from './svg-shapes'
 import { centreFourBarRepeats } from './svg-bar-repeats'
 import { markHidden } from '../hidden-marks'
+import { elementsIn } from '@/shared/lib'
 
 export interface DrawOptions {
   readonly scale: number
@@ -290,7 +291,7 @@ function markPitchClasses(svg: SVGSVGElement, score: Score) {
             event.notes.forEach((written, i) =>
               classes.set(noteId(staff, event.tick, layerNumber(voice, v), i), written.midi % 12),
             )
-  for (const note of svg.querySelectorAll<SVGGElement>('g.note[id^="n-"]')) {
+  for (const note of elementsIn(svg, 'g.note[id^="n-"]', SVGGElement)) {
     const pitchClass = classes.get(note.id)
     if (pitchClass !== undefined) note.setAttribute('data-pc', String(pitchClass))
   }
@@ -317,7 +318,7 @@ function nameHeads(svg: SVGSVGElement, score: Score, spell: NoteSpeller | undefi
       element.setAttribute(name, String(value))
     return element
   }
-  for (const note of svg.querySelectorAll<SVGGElement>('g.note[id^="n-"]')) {
+  for (const note of elementsIn(svg, 'g.note[id^="n-"]', SVGGElement)) {
     const name = names.get(note.id)
     const head = note.querySelector('g.notehead use')
     if (!name || !head) continue
@@ -387,7 +388,8 @@ function drawStemlets(svg: SVGSVGElement) {
       const to = down ? Math.max(reach, from + space / 2) : Math.min(reach, from - space / 2)
       const group = svg.ownerDocument.createElementNS(SVG_NS, 'g')
       group.setAttribute('class', 'stem stemlet')
-      const path = stem.cloneNode() as SVGPathElement
+      const path = svg.ownerDocument.createElementNS(SVG_NS, 'path')
+      for (const { name, value } of stem.attributes) path.setAttribute(name, value)
       path.setAttribute('d', `M${x} ${from} L${x} ${to}`)
       group.append(path)
       rest.append(group)

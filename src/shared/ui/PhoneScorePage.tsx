@@ -1,4 +1,5 @@
 import type { ReactNode } from 'react'
+import { SLOT_HOOK } from '@/shared/lib'
 
 export const PHONE_PAGE_INSET = 48
 export const PHONE_PAGE_MOST = 3
@@ -16,7 +17,7 @@ export function PhoneScorePage({
     <div data-slot="phone-desk" className="min-h-full bg-muted px-2 pt-1 pb-4">
       <article
         aria-label={label}
-        data-slot="sheet-page"
+        {...SLOT_HOOK.on('sheet-page')}
         className="bg-card px-4 pt-6 pb-8 text-card-foreground shadow-(--elevation-page)"
       >
         {children}

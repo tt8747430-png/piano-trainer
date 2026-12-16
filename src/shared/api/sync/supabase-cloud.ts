@@ -1,6 +1,6 @@
 import { isRecord } from '@/shared/lib'
 import type { SyncDocument } from '@/shared/lib/sync'
-import { netResult, type NetOptions } from '../network'
+import { netResult, serverError, type NetOptions } from '../network'
 import {
   isJson,
   toJson,
@@ -49,7 +49,7 @@ export function createSupabaseCloud(backend: Backend, { online }: NetOptions = {
           .select('id, data, deleted')
           .eq('id', STATE_ID)
           .maybeSingle()
-        if (error) throw Object.assign(new Error(error.message), { status })
+        if (error) throw serverError(error, status)
         return data ? documentOf(data) : null
       }),
     push: (table, document, base) =>
@@ -62,7 +62,7 @@ export function createSupabaseCloud(backend: Backend, { online }: NetOptions = {
           p_table: table,
           p_rows: [row],
         })
-        if (error) throw Object.assign(new Error(error.message), { status })
+        if (error) throw serverError(error, status)
         const [refused] = Array.isArray(data) ? data : []
         return isRow(refused) ? documentOf(refused) : null
       }),

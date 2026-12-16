@@ -12,6 +12,7 @@ import { Textarea } from '@/shared/ui/primitives/textarea'
 import { Popover, PopoverContent } from '@/shared/ui/primitives/popover'
 import type { SheetField as Field } from '@/widgets/score-view'
 import { useFieldDocked } from './field-docked'
+import { DOCKED_FIELD_HOOK } from '../model/dom-hooks'
 
 type Kind = Field['kind'] | 'staffName'
 
@@ -195,7 +196,7 @@ export function SheetField({
         aria-label={label}
         initialFocus={input}
         finalFocus={false}
-        data-docked-field={docked ? '' : undefined}
+        {...DOCKED_FIELD_HOOK.when(docked)}
         className={cn(
           'gap-1.5 p-1.5 data-[side=top]:flex-col-reverse',
           docked

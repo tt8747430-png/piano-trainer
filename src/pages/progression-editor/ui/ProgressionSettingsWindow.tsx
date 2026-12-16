@@ -9,7 +9,13 @@ import {
 } from '@/entities/progression-library'
 import { RemoveGroup, type ContentDraft } from '@/features/edit-score'
 import { localText, useLocale } from '@/shared/i18n'
-import { shareLink, useForgetScreens, type SettingsWindowState } from '@/shared/lib'
+import {
+  type AppPath,
+  pathTo,
+  type SettingsWindowState,
+  shareLink,
+  useForgetScreens,
+} from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import {
   RowButton,
@@ -23,8 +29,10 @@ import {
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 import { LibraryTile } from '@/widgets/collection'
 
+const PLAYED_PROGRESSION: AppPath = '/play/progression'
+
 const progressionPath = (progression: LibraryProgression): string =>
-  `/practice/progressions/${progression.id}`
+  pathTo('/practice/progressions/$progressionId', { progressionId: progression.id })
 
 export function ProgressionSettingsWindow({
   progression,
@@ -111,7 +119,7 @@ function ProgressionSettings({
               id={progression.id}
               title={title}
               onDeleted={() => {
-                forget(`/practice/progressions/${progression.id}`, `/play/progression`)
+                forget(progressionPath(progression), PLAYED_PROGRESSION)
                 void navigate({ to: '/practice/progressions', replace: true })
               }}
             />

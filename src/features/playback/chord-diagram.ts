@@ -7,7 +7,7 @@ import {
   pitchClass,
   pitchClassOf,
   spellInKey,
-  TWO_HANDS_FROM,
+  TWO_HANDS_FROM_TONES,
   type Inversion,
   type Key,
   type KeyRange,
@@ -84,7 +84,7 @@ function placed(performed: Drawn, chosen: Inversion | undefined): Placed {
     }
   }
   const keys = lowestFirst(tones.map(foldedKey))
-  if (notes >= TWO_HANDS_FROM) {
+  if (notes >= TWO_HANDS_FROM_TONES) {
     const [root] = tones
     const [lowest, ...rest] = keys
     const up = root !== undefined && lowest !== undefined && lowest === foldedKey(root)

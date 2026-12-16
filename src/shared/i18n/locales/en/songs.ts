@@ -552,6 +552,7 @@ export const songs = {
     open: 'Open song',
     failed: 'Can’t import {{name}}',
     problem: {
+      'not-read': 'The file couldn’t be opened. Choose it again, or save it on this device first.',
       'not-a-score':
         'It isn’t a score. Import opens MusicXML (.musicxml, .mxl, .xml), MuseScore (.mscz, .mscx) and MIDI (.mid) files.',
       'too-large': 'It’s too large to open as a song.',

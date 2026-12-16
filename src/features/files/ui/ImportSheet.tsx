@@ -13,7 +13,7 @@ import {
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
-import type { SongFileProblem } from '../model/read-song-file'
+import type { SongFileProblem } from '../model/song-of-music-xml'
 import { MIDI_QUANTIZE, type MidiImportChoice } from '../model/song-of-midi'
 
 export type ImportState =

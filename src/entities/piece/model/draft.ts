@@ -194,8 +194,9 @@ export function readDraft(music: PieceMusic): Draft {
       }
     }
   }
-  const first = sections[0]?.lines[0]?.[0]
-  if (first) {
+  const firstLine = sections[0]?.lines[0]
+  const first = firstLine?.[0]
+  if (firstLine && first) {
     const clefs = { ...first.clefs }
     for (const hand of HAND_IDS) {
       const whole = !sections.some((section) =>
@@ -206,7 +207,7 @@ export function readDraft(music: PieceMusic): Draft {
       const clef = clefFor(hands[hand], hand === 'rh' ? 'upper' : 'lower')
       if (clef !== HOME_CLEF[hand]) clefs[hand] = clef
     }
-    if (Object.keys(clefs).length > 0) sections[0]!.lines[0]![0] = { ...first, clefs }
+    if (Object.keys(clefs).length > 0) firstLine[0] = { ...first, clefs }
   }
   return {
     ...(music.title === undefined ? {} : { title: music.title }),

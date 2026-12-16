@@ -1,6 +1,6 @@
 import type { PatternId } from '@/entities/pattern'
 import {
-  BAR_LIMIT,
+  MOST_BARS_IN_AN_ODD_BAR,
   keyText,
   PIECE_TEMPO,
   tempoUpTo,
@@ -99,16 +99,13 @@ function foundForm(score: ReadScore): Form {
     if (bar.key) key = bar.key
     const next = bars[index + 1]
     const holds = next === undefined || next.meter === undefined
-    // A meter of one bar stays an odd bar of the section only when it counts the same beat (a
-    // quarter, or a dotted quarter in compound time) and lasts at most the bars a chart allows.
-    const ownMeter =
+    const keepsOwnMeter =
       bar.meter !== undefined &&
       (isCompound(bar.meter) !== isCompound(meter) ||
-        barTicks(bar.meter) > BAR_LIMIT * barTicks(meter))
-    const lasting = bar.meter !== undefined && bar.meter !== meter && (holds || ownMeter)
+        barTicks(bar.meter) > MOST_BARS_IN_AN_ODD_BAR * barTicks(meter))
+    const lasting = bar.meter !== undefined && bar.meter !== meter && (holds || keepsOwnMeter)
     const newSection = keyChange || lasting || (bar.rehearsal ?? '') !== ''
-    // A section takes the meter of its first bar, so the bars after it are measured against that.
-    if (bar.meter && (holds || ownMeter || newSection)) meter = bar.meter
+    if (bar.meter && (holds || keepsOwnMeter || newSection)) meter = bar.meter
     if (newSection)
       starts.push({ start: index, ...(bar.rehearsal ? { rehearsal: bar.rehearsal } : {}) })
   })
