@@ -148,6 +148,7 @@ export function createSettingsStore({
       },
       read: sanitize,
       steps: SETTINGS_STEPS,
+      recover: { discardedBelow: 77 },
     },
     saving,
   )

@@ -7,6 +7,7 @@ const KEYBOARD_MIN = 120
 export const REVEAL_GAP = 24
 
 const KEYBOARD_STORAGE_KEY = 'pt-keyboard'
+export const KEYBOARD_VERSION = 1
 const KEYBOARD_HOOK = dataHook('keyboard')
 
 interface Remembered {
@@ -19,7 +20,7 @@ const rememberedKeyboard = (signal: AbortSignal) =>
   createSavedStore<Remembered>(
     {
       key: KEYBOARD_STORAGE_KEY,
-      version: 1,
+      version: KEYBOARD_VERSION,
       initial: NOTHING_REMEMBERED,
       read: (saved, current) =>
         isRecord(saved) &&

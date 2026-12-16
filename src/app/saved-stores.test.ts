@@ -1,0 +1,85 @@
+import { describe, expect, it } from 'vitest'
+import { CHORD_SHEETS_VERSION } from '@/entities/chord-sheet/model/store'
+import { CHORD_SHEETS_STEPS } from '@/entities/chord-sheet/model/steps'
+import { DIAGRAM_INVERSIONS_VERSION } from '@/entities/diagram-inversion/model/store'
+import { LIBRARY_VERSION } from '@/entities/library/model/store'
+import { LIBRARY_STEPS } from '@/entities/library/model/steps'
+import { NOTIFICATIONS_VERSION } from '@/entities/notification/model/store'
+import { OWN_LESSONS_VERSION } from '@/entities/own-lessons/model/store'
+import { PATTERNS_VERSION } from '@/entities/pattern/model/store'
+import { HISTORY_VERSION } from '@/entities/piece/model/history'
+import { HISTORY_STEPS, PIECES_STEPS } from '@/entities/piece/model/steps'
+import { PIECES_VERSION } from '@/entities/piece/model/store'
+import { PRACTICE_LIBRARY_VERSION } from '@/entities/practice-library/model/store'
+import { PRACTICE_LIBRARY_STEPS } from '@/entities/practice-library/model/steps'
+import { PROGRESS_VERSION } from '@/entities/progress/model/store'
+import { PROGRESS_STEPS } from '@/entities/progress/model/steps'
+import { SETTINGS_VERSION } from '@/entities/settings/model/saved-as'
+import { SETTINGS_STEPS } from '@/entities/settings/model/steps'
+import { TAKES_VERSION } from '@/entities/take/model/store'
+import { TAKES_STEPS } from '@/entities/take/model/steps'
+import { VIEWS_VERSION } from '@/entities/views/model/store'
+import { VIEWS_STEPS } from '@/entities/views/model/steps'
+import { KEYBOARD_VERSION } from '@/shared/lib/keyboard-viewport'
+
+interface SavedStore {
+  readonly version: number
+  readonly steps: Readonly<Record<number, unknown>>
+}
+
+const SAVED_STORES: Readonly<Record<string, readonly SavedStore[]>> = {
+  '/src/entities/chord-sheet/model/store.ts': [
+    { version: CHORD_SHEETS_VERSION, steps: CHORD_SHEETS_STEPS },
+  ],
+  '/src/entities/diagram-inversion/model/store.ts': [
+    { version: DIAGRAM_INVERSIONS_VERSION, steps: {} },
+  ],
+  '/src/entities/library/model/store.ts': [{ version: LIBRARY_VERSION, steps: LIBRARY_STEPS }],
+  '/src/entities/notification/model/store.ts': [{ version: NOTIFICATIONS_VERSION, steps: {} }],
+  '/src/entities/own-lessons/model/store.ts': [{ version: OWN_LESSONS_VERSION, steps: {} }],
+  '/src/entities/pattern/model/store.ts': [{ version: PATTERNS_VERSION, steps: {} }],
+  '/src/entities/piece/model/history.ts': [{ version: HISTORY_VERSION, steps: HISTORY_STEPS }],
+  '/src/entities/piece/model/store.ts': [{ version: PIECES_VERSION, steps: PIECES_STEPS }],
+  '/src/entities/practice-library/model/store.ts': [
+    { version: PRACTICE_LIBRARY_VERSION, steps: PRACTICE_LIBRARY_STEPS },
+  ],
+  '/src/entities/progress/model/store.ts': [{ version: PROGRESS_VERSION, steps: PROGRESS_STEPS }],
+  '/src/entities/settings/model/store.ts': [{ version: SETTINGS_VERSION, steps: SETTINGS_STEPS }],
+  '/src/entities/take/model/store.ts': [{ version: TAKES_VERSION, steps: TAKES_STEPS }],
+  '/src/entities/views/model/store.ts': [{ version: VIEWS_VERSION, steps: VIEWS_STEPS }],
+  '/src/shared/lib/keyboard-viewport.ts': [{ version: KEYBOARD_VERSION, steps: {} }],
+}
+
+const SOURCES = import.meta.glob<string>(['/src/**/*.{ts,tsx}', '!/src/**/*.test.{ts,tsx}'], {
+  query: '?raw',
+  import: 'default',
+  eager: true,
+})
+
+const CALL = /createSavedStore(<[^>]*>)?\(/g
+
+const callsIn = (path: string) =>
+  path === '/src/shared/lib/saved-store.ts' ? 0 : [...(SOURCES[path] ?? '').matchAll(CALL)].length
+
+describe('every saved store', () => {
+  it('is listed here, each of its createSavedStore calls with its version and steps', () => {
+    const calling = Object.keys(SOURCES).filter((path) => callsIn(path) > 0)
+    expect(calling.length).toBeGreaterThan(10)
+    expect(Object.fromEntries(calling.map((path) => [path, callsIn(path)]))).toEqual(
+      Object.fromEntries(
+        Object.entries(SAVED_STORES).map(([path, stores]) => [path, stores.length]),
+      ),
+    )
+  })
+
+  it('carries a save of every older version forward: a step from each version below its own', () => {
+    const missing = Object.entries(SAVED_STORES).flatMap(([path, stores]) =>
+      stores.flatMap(({ version, steps }) =>
+        Array.from({ length: version - 1 }, (_, at) => at + 1)
+          .filter((from) => typeof steps[from] !== 'function')
+          .map((from) => `${path}: no step from version ${from}`),
+      ),
+    )
+    expect(missing).toEqual([])
+  })
+})
