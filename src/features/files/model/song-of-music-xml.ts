@@ -19,8 +19,10 @@ export const MOST_NOTES = 20_000
 
 export class SongFileError extends Error {
   override readonly name = 'SongFileError'
-  constructor(readonly reason: 'not-a-score' | 'too-large' | 'broken') {
+  readonly reason: 'not-a-score' | 'too-large' | 'broken'
+  constructor(reason: 'not-a-score' | 'too-large' | 'broken') {
     super(reason)
+    this.reason = reason
   }
 }
 

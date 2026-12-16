@@ -14,9 +14,9 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit && vite build",
+    "build": "NODE_OPTIONS=--max-old-space-size=4096 tsc -b && vite build",
     "preview": "vite preview",
-    "typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc --noEmit",
+    "typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc -b",
     "lint": "eslint .",
     "test": "vitest run",
     "test:unit": "vitest run --project unit",

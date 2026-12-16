@@ -2,7 +2,7 @@ import { defineConfig, globalIgnores } from 'eslint/config'
 import js from '@eslint/js'
 import tseslint from 'typescript-eslint'
 import reactHooks from 'eslint-plugin-react-hooks'
-import reactRefresh from 'eslint-plugin-react-refresh'
+import { reactRefresh } from 'eslint-plugin-react-refresh'
 import boundaries from 'eslint-plugin-boundaries'
 import globals from 'globals'
 
@@ -50,36 +50,21 @@ const fsdDependencyRules = [
 ]
 
 export default defineConfig(
-  globalIgnores([
-    'dist',
-    'dev-dist',
-    'coverage',
-    'node_modules',
-    'public',
-    '.claude',
-    '.impeccable',
-    'piano-data',
-  ]),
+  globalIgnores(['dist', 'dev-dist', 'coverage', 'public', '.claude', '.impeccable', 'piano-data']),
+  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
       js.configs.recommended,
       tseslint.configs.recommended,
       reactHooks.configs.flat.recommended,
+      reactRefresh.configs.vite(),
     ],
-    languageOptions: {
-      ecmaVersion: 2023,
-      sourceType: 'module',
-      globals: { ...globals.browser, ...globals.node },
-    },
-    plugins: {
-      'react-refresh': reactRefresh,
-      boundaries,
-    },
+    languageOptions: { globals: globals.browser },
+    plugins: { boundaries },
     settings: {
       'import/resolver': {
         typescript: { project: './tsconfig.json' },
-        node: true,
       },
       'boundaries/elements': [
         { type: 'app', pattern: 'src/app' },
@@ -97,13 +82,16 @@ export default defineConfig(
     },
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],
-      'react-refresh/only-export-components': ['warn', { allowConstantExport: true }],
       '@typescript-eslint/no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
       ],
       'boundaries/dependencies': ['error', { default: 'disallow', policies: fsdDependencyRules }],
     },
+  },
+  {
+    files: ['*.ts', 'src/**/*.test.{ts,tsx}', 'src/shared/test/**', 'src/app/testing/**'],
+    languageOptions: { globals: globals.node },
   },
   {
     files: ['src/shared/lib/{music,notation,arrangement,exercise}/**/*.ts'],

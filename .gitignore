@@ -1,38 +1,35 @@
+# Dependencies and build output
 node_modules
-/piano-data/
 dist
 dev-dist
+
+# Tests
 coverage
-.vercel
-# Config lives in the host's environment variables (Vercel's) and, on a machine, in .env.local: never in git.
+.vitest/
+/test-results/
+/playwright-report/
+
+# Config: the host's environment variables (Vercel's) and, on a machine, .env.local; never in git
 .env*
 !.env.example
-.DS_Store
-*.tsbuildinfo
-# Impeccable: per-machine settings and working files (design.json, decision/ and surfaces/ are kept)
+.vercel
+
+# The owner's private data repository, cloned here on a machine
+/piano-data/
+
+# Tools' local state
+.claude/settings.local.json
+.claude/worktrees/
+.claude/cache/
 .impeccable/config.local.json
 .impeccable/questions/
 .impeccable/tmp/
 .impeccable/build/
 .impeccable/review/
 .impeccable/hook.cache.json
-
-# Agent worktrees: copies of the repo made by tooling, never committed.
-.claude/worktrees/
-
-# Local logs (a dev server run in the background)
-*.log
-
-# Personal Claude Code settings
-.claude/settings.local.json
-content-export/
-
-# Playwright
-/test-results/
-/playwright-report/
-
-# Firecrawl CLI cache
 .firecrawl/
+/content-export/
 
-# Session-context hook: the full context, rebuilt each session
-.claude/cache/
+# Machines and logs
+.DS_Store
+*.log

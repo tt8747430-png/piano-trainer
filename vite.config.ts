@@ -95,7 +95,6 @@ export const workbox = {
     },
   ],
   navigateFallback: '/index.html',
-  cleanupOutdatedCaches: true,
 } satisfies VitePWAOptions['workbox']
 
 export default defineConfig({
@@ -110,8 +109,6 @@ export default defineConfig({
     themeColorMeta(),
     preloadFonts(),
     VitePWA({
-      registerType: 'prompt',
-      injectRegister: false,
       includeManifestIcons: false,
       manifest: {
         id: '/',
@@ -137,14 +134,12 @@ export default defineConfig({
         ],
       },
       workbox,
-      devOptions: { enabled: false },
     }),
   ],
   resolve: {
     alias: { '@': fromRoot('./src') },
   },
   test: {
-    globals: false,
     passWithNoTests: true,
     isolate: false,
     maxWorkers: '50%',
@@ -153,11 +148,9 @@ export default defineConfig({
     css: false,
     projects: [
       {
-        extends: true,
         test: { name: 'unit', environment: 'node', include: ['src/**/*.test.ts'] },
       },
       {
-        extends: true,
         test: {
           name: 'dom',
           environment: 'jsdom',
@@ -171,8 +164,7 @@ export default defineConfig({
       'virtual:pwa-register/react': fromRoot('./src/shared/test/pwa-register.ts'),
     },
     coverage: {
-      provider: 'v8',
-      include: ['src/**/*.{ts,tsx}'],
+      include: ['src'],
       exclude: [
         'src/**/*.test.{ts,tsx}',
         'src/**/*.d.ts',

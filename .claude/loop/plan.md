@@ -34,6 +34,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-16, sixth; cloud session 01BrtnH1) "no test should reference the piano data, what do you propose?" then "find the best practices and patterns to write tests and what are the dos and donts. and also find other violations of such kinds liek referencing the piano data repo from our repo like referencing the claude.md and so on"
+- [x] (owner, 2026-12-16, fifth; cloud session 01BrtnH1) "i want you to improve all the configuraitons and use best practices and current documentation and modern practices and approaches and consolidate and clean up and no legacy workarounds, no backwards compatibility and no legacy leftovers" (done: tsconfig split into app and node with project references, TS 6 defaults dropped, erasableSyntaxOnly; ESLint on the react-refresh vite preset, unused directives an error; defaults dropped from Vite, Vitest, Playwright and Prettier; .gitignore regrouped)
 - [x] (owner, 2026-12-16, fourth; cloud session 01BrtnH1) "now clean up all the configurations and scripts and so on" (done in piano-trainer only: unused packages, stale ignore entries and the root test pattern removed)
 - [x] (owner, 2026-12-16, third; cloud session 01BrtnH1) "now remove everything we dont need from this repo or move to
       piano data repo" then "no, i want the specs to be in the piano data, and the loop controls and script to

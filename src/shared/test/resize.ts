@@ -5,7 +5,10 @@ export function stubResizeObserver({
   width = 0,
 }: { height?: number; width?: number } = {}) {
   class FakeObserver implements ResizeObserver {
-    constructor(private readonly callback: ResizeObserverCallback) {}
+    private readonly callback: ResizeObserverCallback
+    constructor(callback: ResizeObserverCallback) {
+      this.callback = callback
+    }
     observe(target: Element) {
       const size = [{ blockSize: height, inlineSize: width }]
       queueMicrotask(() =>

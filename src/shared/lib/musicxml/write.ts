@@ -335,13 +335,18 @@ class PartWriter {
   private readonly rehearsals: ReadonlyMap<number, string>
   private readonly times: readonly TimeSignature[]
 
-  constructor(
-    private readonly score: Score,
-    private readonly part: Part,
-    private readonly top: boolean,
-    private readonly bottom: boolean,
-    private readonly options: MusicXmlOptions,
-  ) {
+  private readonly score: Score
+  private readonly part: Part
+  private readonly top: boolean
+  private readonly bottom: boolean
+  private readonly options: MusicXmlOptions
+
+  constructor(score: Score, part: Part, top: boolean, bottom: boolean, options: MusicXmlOptions) {
+    this.score = score
+    this.part = part
+    this.top = top
+    this.bottom = bottom
+    this.options = options
     this.divisions = ticksOf({ value: 4, dots: 0 }, score.meter)
     this.rehearsals = rehearsalLetters(score.measures)
     this.times = writtenTimes(score.measures)

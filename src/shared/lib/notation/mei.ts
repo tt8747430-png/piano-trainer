@@ -654,11 +654,14 @@ class Writer {
   private stamp: (tick: number) => number = () => 1
   private ossiaWriter: Writer | null = null
 
-  constructor(
-    private readonly score: Score,
-    private readonly staves: readonly StaffId[],
-    private readonly options: MeiOptions,
-  ) {
+  private readonly score: Score
+  private readonly staves: readonly StaffId[]
+  private readonly options: MeiOptions
+
+  constructor(score: Score, staves: readonly StaffId[], options: MeiOptions) {
+    this.score = score
+    this.staves = staves
+    this.options = options
     this.rehearsals = rehearsalLetters(score.measures)
   }
 

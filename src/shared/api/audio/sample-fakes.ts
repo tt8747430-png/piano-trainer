@@ -7,7 +7,11 @@ class NamedBuffer implements AudioBuffer {
   readonly duration = 1
   readonly sampleRate = 44_100
 
-  constructor(readonly name: string) {}
+  readonly name: string
+
+  constructor(name: string) {
+    this.name = name
+  }
 
   getChannelData(): Float32Array<ArrayBuffer> {
     return new Float32Array(this.length)

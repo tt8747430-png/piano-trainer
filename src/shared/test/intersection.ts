@@ -15,7 +15,9 @@ export function stubIntersectionObserver({
     readonly thresholds = [0]
     readonly scrollMargin = '0px'
     readonly elements = new Set<Element>()
-    constructor(private readonly callback: IntersectionObserverCallback) {
+    private readonly callback: IntersectionObserverCallback
+    constructor(callback: IntersectionObserverCallback) {
+      this.callback = callback
       observers.add(this)
     }
     observe(element: Element) {

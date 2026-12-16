@@ -1,7 +1,3 @@
-dist
-dev-dist
-coverage
 package-lock.json
-.claude/cache
-.impeccable
 public
+.impeccable

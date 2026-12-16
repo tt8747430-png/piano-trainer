@@ -4,10 +4,8 @@ const executablePath = process.env.PLAYWRIGHT_CHROMIUM
 
 export default defineConfig({
   testDir: 'e2e',
-  testMatch: '**/*.spec.ts',
   fullyParallel: true,
   forbidOnly: Boolean(process.env.CI),
-  retries: 0,
   reporter: 'list',
   use: {
     baseURL: 'http://localhost:4173',
