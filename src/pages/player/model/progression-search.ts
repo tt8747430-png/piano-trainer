@@ -12,13 +12,15 @@ import type { FigureChange, SetupChange, SetupParams } from '@/widgets/player-se
 import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
 
-export type ProgressionSearch = PracticeView & {
+export interface ProgressionSearch
+  extends PracticeView, Omit<SetupParams, 'transpose' | 'tkey' | 'tchords' | 'clef'> {
   readonly p: string
   readonly key: KeyParam
-} & Omit<SetupParams, 'transpose' | 'tkey' | 'tchords' | 'clef'>
+}
 
-export type ProgressionChange = FigureChange &
-  Pick<SetupChange, 'chordSize' | 'walk'> & { readonly key?: KeyParam }
+export interface ProgressionChange extends FigureChange, Pick<SetupChange, 'chordSize' | 'walk'> {
+  readonly key?: KeyParam
+}
 
 export const progressionFit = (walk: KeyWalk | null): PatternFit =>
   walkingFit(PROGRESSION.fit, walk)

@@ -6,7 +6,9 @@ import { useReportError } from '@/shared/lib/error-reports'
 import { RouteState } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-type RouteErrorProps = Partial<ErrorComponentProps> & { reload?: () => void }
+interface RouteErrorProps extends Partial<ErrorComponentProps> {
+  reload?: () => void
+}
 
 export function RouteError({ error, reload = () => window.location.reload() }: RouteErrorProps) {
   const { t } = useTranslation('common')

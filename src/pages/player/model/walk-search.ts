@@ -11,13 +11,15 @@ import type { FigureChange, SetupChange, SetupParams } from '@/widgets/player-se
 import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
 
-export type WalkSearch = PracticeView & {
+export interface WalkSearch
+  extends PracticeView, Omit<SetupParams, 'transpose' | 'tkey' | 'tchords' | 'clef' | 'walk'> {
   readonly root: NoteParam
   readonly kind: ScaleKind
-} & Omit<SetupParams, 'transpose' | 'tkey' | 'tchords' | 'clef' | 'walk'>
+}
 
-export type WalkChange = FigureChange &
-  Pick<SetupChange, 'chordSize'> & { readonly root?: NoteParam }
+export interface WalkChange extends FigureChange, Pick<SetupChange, 'chordSize'> {
+  readonly root?: NoteParam
+}
 
 export function walkChoice(
   search: Pick<

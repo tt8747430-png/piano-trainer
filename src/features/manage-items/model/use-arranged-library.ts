@@ -28,7 +28,7 @@ interface ArrangedLibraryView {
   readonly items: readonly LibraryItem[]
 }
 
-export type PlacedItem = LibraryItem & {
+export interface PlacedItem extends LibraryItem {
   readonly home: string
   readonly renamed: boolean
 }

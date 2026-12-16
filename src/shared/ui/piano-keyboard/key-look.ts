@@ -135,7 +135,7 @@ export function keyLook(key: Midi, states: KeyStates, text: KeyText): KeyLook {
   }
 }
 
-export type KeyStateWords = Readonly<Record<'wrong' | 'missing' | 'lit', string>> & {
+export interface KeyStateWords extends Readonly<Record<'wrong' | 'missing' | 'lit', string>> {
   readonly roles: Readonly<Record<ChordRole, string>>
 }
 

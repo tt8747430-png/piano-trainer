@@ -8,10 +8,10 @@ import { noteParam, pitchClassOf } from '@/shared/lib/music'
 import type { SwingFeel } from '@/shared/lib/schedule'
 import type { PracticeView } from '@/widgets/player'
 
-export type ExerciseSearch = Omit<PracticeView, 'swing'> & {
+export interface ExerciseSearch extends Omit<PracticeView, 'swing'>, ExerciseParams {
   readonly swing?: SwingFeel
   readonly order?: 'chromatic'
-} & ExerciseParams
+}
 
 export type ExerciseChange = Partial<ExerciseChoice>
 

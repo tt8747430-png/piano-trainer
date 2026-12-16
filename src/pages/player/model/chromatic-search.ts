@@ -18,11 +18,14 @@ import type { FigureChange, SetupParams } from '@/widgets/player-setup'
 import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
 
-export type ChromaticSearch = PracticeView & {
+export interface ChromaticSearch
+  extends
+    PracticeView,
+    Omit<SetupParams, 'transpose' | 'tkey' | 'tchords' | 'clef' | 'chordSize' | 'walk'> {
   readonly chords: string
   readonly root: NoteParam
   readonly direction: ChromaticDirection
-} & Omit<SetupParams, 'transpose' | 'tkey' | 'tchords' | 'clef' | 'chordSize' | 'walk'>
+}
 
 export function chromaticChoice(
   search: Pick<
@@ -43,7 +46,7 @@ export function chromaticChoice(
   }
 }
 
-export type ChromaticChange = FigureChange & {
+export interface ChromaticChange extends FigureChange {
   readonly chords?: ChromaticChords
   readonly root?: NoteParam
   readonly direction?: ChromaticDirection

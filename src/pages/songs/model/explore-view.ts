@@ -34,4 +34,4 @@ interface ExploreView {
   readonly shelf: PublicSort | ''
 }
 
-export type SongsHome = SongsFilter & ExploreView
+export interface SongsHome extends SongsFilter, ExploreView {}

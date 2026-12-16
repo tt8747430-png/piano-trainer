@@ -50,7 +50,9 @@ export interface HandOctaves {
   readonly lh: number
 }
 
-type StartedRun = ScaleRun & { readonly start: number }
+interface StartedRun extends ScaleRun {
+  readonly start: number
+}
 
 const tonicIn = (root: SpelledNote, octave: number): Midi =>
   midi(12 * (octave + 1) + pitchClassOf(root))
@@ -98,7 +100,7 @@ export function scaleExercise(run: FingeredRun): Performance {
   return overTonic(run, inEighths(scaleRunHands(run)))
 }
 
-type FingeredRun = StartedRun & {
+interface FingeredRun extends StartedRun {
   readonly fingering: Fingering
   readonly startOctaves?: Partial<HandOctaves>
 }

@@ -15,7 +15,9 @@ const ALONG = 8
 const BAND = 6
 const STEM_LENGTH = 7
 
-type Tipped = Column & { readonly tip: NonNullable<Column['tip']> }
+interface Tipped extends Column {
+  readonly tip: NonNullable<Column['tip']>
+}
 
 const tipped = (column: Column): column is Tipped => column.tip !== undefined
 

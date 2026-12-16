@@ -13,7 +13,7 @@ import type { SheetField } from '@/widgets/score-view'
 type FieldReason =
   'chordsHidden' | 'lyricsHidden' | 'fingersHidden' | 'noNotes' | 'staff' | 'chooseNote'
 
-export type FieldsShown = Pick<ScoreViewSettings, 'chordNames' | 'lyrics'> & {
+export interface FieldsShown extends Pick<ScoreViewSettings, 'chordNames' | 'lyrics'> {
   readonly fingers: boolean
 }
 

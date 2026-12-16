@@ -79,7 +79,7 @@ export function isCourseRecord(id: string, body: unknown): body is CourseRecord 
   )
 }
 
-type WholeCourseRecord = CourseRecord & {
+interface WholeCourseRecord extends CourseRecord {
   readonly line: LocalText
   readonly lessons: readonly string[]
   readonly shelf: Shelf

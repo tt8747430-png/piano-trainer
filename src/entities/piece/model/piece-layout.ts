@@ -141,7 +141,7 @@ export interface PieceLayout {
   readonly labelShifts?: LabelShifts
 }
 
-export type FullLayout = Required<Omit<PieceLayout, 'barsPerLine' | 'labelShifts'>> & {
+export interface FullLayout extends Required<Omit<PieceLayout, 'barsPerLine' | 'labelShifts'>> {
   readonly barsPerLine: number | null
 }
 

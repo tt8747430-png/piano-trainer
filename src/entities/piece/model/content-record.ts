@@ -26,7 +26,9 @@ export function updatesPiece(entry: Entry, body: unknown): body is Piece {
   )
 }
 
-export type MadeSong = ChartPiece & { readonly collection: SongCollectionId }
+export interface MadeSong extends ChartPiece {
+  readonly collection: SongCollectionId
+}
 
 export function readsAsMadeSong(id: string, body: unknown): body is MadeSong {
   if (!isRecord(body)) return false

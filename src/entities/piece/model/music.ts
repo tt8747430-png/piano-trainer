@@ -13,7 +13,7 @@ import {
   type StaffName,
 } from './types'
 
-export type PieceMusic = Pick<
+export interface PieceMusic extends Pick<
   ChartPiece,
   | 'key'
   | 'meter'
@@ -34,7 +34,7 @@ export type PieceMusic = Pick<
   | 'pedal'
   | 'header'
   | 'layout'
-> & {
+> {
   readonly title?: string
 }
 

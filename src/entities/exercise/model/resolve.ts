@@ -15,9 +15,9 @@ import {
 import type { ExerciseChoice } from './choice'
 import type { Exercise } from './types'
 
-export type ExerciseParams = {
+export interface ExerciseParams extends Partial<Omit<ExerciseChoice, 'root'>> {
   readonly root?: NoteParam
-} & Partial<Omit<ExerciseChoice, 'root'>>
+}
 
 const BASE: ExerciseChoice = {
   root: note('C'),

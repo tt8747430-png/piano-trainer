@@ -218,7 +218,9 @@ const sameSemitones = (a: readonly Degree[], b: readonly Degree[]) => {
   return x.length === y.length && x.every((semitones, i) => semitones === y[i])
 }
 
-type DegreeChange = { readonly type: 'add' | 'alter' | 'subtract' } & Degree
+interface DegreeChange extends Degree {
+  readonly type: 'add' | 'alter' | 'subtract'
+}
 
 function kindOf(quality: ChordKind): { kind: string; changes: DegreeChange[] } {
   const tones = qualityTones(quality)

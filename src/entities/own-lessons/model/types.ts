@@ -6,7 +6,9 @@ import { isOneOf, isRecord } from '@/shared/lib'
 export type OwnLessonId = `own-lesson-${number}`
 export type OwnCourseId = `own-course-${number}`
 
-export type OwnLesson = Lesson & { readonly id: OwnLessonId }
+export interface OwnLesson extends Lesson {
+  readonly id: OwnLessonId
+}
 
 export interface OwnCourse {
   readonly id: OwnCourseId

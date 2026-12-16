@@ -47,8 +47,12 @@ interface Bar {
   readonly key: Key
 }
 
-type Draft = Omit<WrittenNote, 'accidental'> & { readonly continued: boolean }
-type DraftEvent = Omit<NotesEvent, 'notes'> & { readonly notes: readonly Draft[] }
+interface Draft extends Omit<WrittenNote, 'accidental'> {
+  readonly continued: boolean
+}
+interface DraftEvent extends Omit<NotesEvent, 'notes'> {
+  readonly notes: readonly Draft[]
+}
 interface DraftVoice {
   readonly events: readonly (DraftEvent | RestEvent)[]
   readonly stem: ScoreVoice['stem']

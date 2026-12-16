@@ -27,10 +27,11 @@ export function Band({ label, children }: { label: string; children: ReactNode }
   )
 }
 
-type RoundProps = { label: string; tip?: string; children: ReactNode } & Omit<
-  ComponentProps<'button'>,
-  'aria-label' | 'title' | 'children'
->
+interface RoundProps extends Omit<ComponentProps<'button'>, 'aria-label' | 'title' | 'children'> {
+  label: string
+  tip?: string
+  children: ReactNode
+}
 
 function Round({ label, tip = label, className, children, ...props }: RoundProps) {
   return (

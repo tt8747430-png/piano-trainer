@@ -22,18 +22,20 @@ import type { PracticeView } from '@/widgets/player'
 import { ownLeftOut } from './own-left-out'
 export type PlayerPanel = 'versions' | 'view' | 'audio' | 'none'
 
-type PieceParams = SetupParams & { readonly version?: SongVersion; readonly harmony?: string }
+interface PieceParams extends SetupParams {
+  readonly version?: SongVersion
+  readonly harmony?: string
+}
 
-export type PlayerSearch = PracticeView &
-  SetupParams & {
-    readonly version: SongVersion
-    readonly harmony?: string
-    readonly app?: boolean
-    readonly ver?: string
-    readonly bar?: number
-    readonly staves?: string
-    readonly panel?: Exclude<PlayerPanel, 'versions'>
-  }
+export interface PlayerSearch extends PracticeView, SetupParams {
+  readonly version: SongVersion
+  readonly harmony?: string
+  readonly app?: boolean
+  readonly ver?: string
+  readonly bar?: number
+  readonly staves?: string
+  readonly panel?: Exclude<PlayerPanel, 'versions'>
+}
 
 export function resolveChoice(
   piece: Piece,

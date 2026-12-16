@@ -42,7 +42,7 @@ import {
 import { RightsCheck } from './PublishParts'
 import { PublishSaid } from './PublishSaid'
 
-export type PublishPreview = Pick<PublicEntry, 'kind' | 'title' | 'meta'> & {
+export interface PublishPreview extends Pick<PublicEntry, 'kind' | 'title' | 'meta'> {
   readonly id: string
   readonly mark?: ReactNode
   readonly line?: string

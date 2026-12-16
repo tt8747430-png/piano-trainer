@@ -13,7 +13,7 @@ export const HEADER_FIELDS = [
 ] as const
 export type HeaderField = (typeof HEADER_FIELDS)[number]
 
-export type ScoreHeader = Readonly<Partial<Record<HeaderField, string>>> & {
+export interface ScoreHeader extends Readonly<Partial<Record<HeaderField, string>>> {
   readonly endText?: string
 }
 

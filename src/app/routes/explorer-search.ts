@@ -68,7 +68,9 @@ import {
 } from './read-search'
 
 type ChordsStepId = `chords:${ChordFamily}`
-type ChordsSearch = ChordView & { readonly step?: ChordsStepId }
+interface ChordsSearch extends ChordView {
+  readonly step?: ChordsStepId
+}
 const CHORDS_DEFAULTS: ChordsSearch = {
   root: noteParam(note('C')),
   triad: 'maj',
@@ -131,7 +133,9 @@ export const chordsSearch = routeSearch(readChordsSearch, CHORDS_DEFAULTS)
 export const CHORDS_KEPT: readonly (keyof ChordsSearch & string)[] = ['hands']
 
 type ScaleStepId = `scale:${ScaleKind}`
-type ScalesSearch = ScaleView & { readonly step?: ScaleStepId }
+interface ScalesSearch extends ScaleView {
+  readonly step?: ScaleStepId
+}
 const SCALES_DEFAULTS: ScalesSearch = {
   root: noteParam(note('C')),
   kind: 'major',
