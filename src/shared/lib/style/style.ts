@@ -6,9 +6,9 @@ export const STYLE_PADDINGS = ['compact', 'normal', 'roomy'] as const
 export const STYLE_LAYOUTS = ['list', 'card', 'grid'] as const
 
 export interface BlockStyle {
-  readonly radius: 0 | 1 | 2 | 3 | 4
-  readonly border: 0 | 1 | 2
-  readonly shadow: 0 | 1 | 2
+  readonly radius: (typeof STYLE_RADII)[number]
+  readonly border: (typeof STYLE_BORDERS)[number]
+  readonly shadow: (typeof STYLE_SHADOWS)[number]
   readonly surface: StylePaint | `#${string}`
   readonly text: StylePaint | `#${string}`
   readonly padding: (typeof STYLE_PADDINGS)[number]
@@ -49,18 +49,18 @@ const isPreset = (key: string): key is BlockPreset => key in BLOCK_PRESETS
 
 const HEX = /^#[0-9a-f]{6}$/i
 
-const RADII = [0, 1, 2, 3, 4] as const
-const BORDERS = [0, 1, 2] as const
-const SHADOWS = [0, 1, 2] as const
+export const STYLE_RADII = [0, 1, 2, 3, 4] as const
+export const STYLE_BORDERS = [0, 1, 2] as const
+export const STYLE_SHADOWS = [0, 1, 2] as const
 
-const isHex = (text: string): text is `#${string}` => HEX.test(text)
+export const isStyleHex = (text: string): text is `#${string}` => HEX.test(text)
 
 const colour = (value: unknown, fallback: BlockStyle['surface']): BlockStyle['surface'] => {
   if (typeof value !== 'string') return fallback
   const paint = STYLE_PAINTS.find((each) => each === value)
   if (paint) return paint
   const hex = value.toLowerCase()
-  return isHex(hex) ? hex : fallback
+  return isStyleHex(hex) ? hex : fallback
 }
 
 const oneOf = <T>(values: readonly T[], value: unknown, fallback: T): T =>
@@ -69,9 +69,9 @@ const oneOf = <T>(values: readonly T[], value: unknown, fallback: T): T =>
 export function sanitiseStyle(value: unknown): BlockStyle {
   const saved = isRecord(value) ? value : {}
   return {
-    radius: oneOf(RADII, saved.radius, DEFAULT_STYLE.radius),
-    border: oneOf(BORDERS, saved.border, DEFAULT_STYLE.border),
-    shadow: oneOf(SHADOWS, saved.shadow, DEFAULT_STYLE.shadow),
+    radius: oneOf(STYLE_RADII, saved.radius, DEFAULT_STYLE.radius),
+    border: oneOf(STYLE_BORDERS, saved.border, DEFAULT_STYLE.border),
+    shadow: oneOf(STYLE_SHADOWS, saved.shadow, DEFAULT_STYLE.shadow),
     surface: colour(saved.surface, DEFAULT_STYLE.surface),
     text: colour(saved.text, DEFAULT_STYLE.text),
     padding: oneOf(STYLE_PADDINGS, saved.padding, DEFAULT_STYLE.padding),

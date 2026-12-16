@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { readsAsMadeSong, type MadeSong } from '@/entities/piece'
+import { parseMadeSongDraft, type MadeSong } from '@/entities/piece'
 import type { NetFailed } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
 
@@ -17,8 +17,8 @@ export function useMadeSong(id: string): MadeSongLoad {
     void editing.draft('piece', id).then((draft) => {
       if (!current) return
       if (!draft.ok) return setLoad({ state: 'failed', reason: draft.reason })
-      const body = draft.value?.body
-      setLoad(readsAsMadeSong(id, body) ? { state: 'ready', song: body } : { state: 'none' })
+      const song = draft.value ? parseMadeSongDraft(id, draft.value.body) : undefined
+      setLoad(song?.ok ? { state: 'ready', song: song.value } : { state: 'none' })
     })
     return () => {
       current = false

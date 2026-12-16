@@ -1,59 +1,15 @@
 import { isRecord } from '@/shared/lib'
-import { parseKey } from '@/shared/lib/music'
 import { factsOf } from './facts'
 import { musicOf, readMusic, type PieceMusic } from './music'
+import { parsePieceUpdate, type PieceRecord } from './piece-schema'
 import { readNote } from './song-facts'
-import {
-  isPiece,
-  isSongCollectionId,
-  type ChartPiece,
-  type Entry,
-  type Piece,
-  type SongCollectionId,
-} from './types'
+import { isDegreePiece, type ChartPiece, type Piece } from './types'
 
-export function updatesPiece(entry: Entry, body: unknown): body is Piece {
-  if (!isRecord(body)) return false
-  const update = body
-  return (
-    isPiece(entry) &&
-    update.id === entry.id &&
-    update.kind === entry.kind &&
-    typeof update.key === 'string' &&
-    Boolean(parseKey(update.key)) &&
-    typeof update.meter === 'string' &&
-    ('sections' in update ? Array.isArray(update.sections) : 'progression' in update)
-  )
-}
-
-export interface MadeSong extends ChartPiece {
-  readonly collection: SongCollectionId
-}
-
-export function readsAsMadeSong(id: string, body: unknown): body is MadeSong {
-  if (!isRecord(body)) return false
-  const song = body
-  return (
-    song.id === id &&
-    song.kind === 'song' &&
-    isSongCollectionId(song.collection) &&
-    typeof song.title === 'string' &&
-    song.title.trim() !== '' &&
-    typeof song.key === 'string' &&
-    Boolean(parseKey(song.key)) &&
-    typeof song.meter === 'string' &&
-    typeof song.tempo === 'number' &&
-    typeof song.pattern === 'string' &&
-    Array.isArray(song.sections)
-  )
-}
-
-export function pieceRecordBody(piece: Piece): unknown {
-  if (!('recording' in piece) || !piece.recording) return piece
+export function pieceRecordBody(piece: Piece): PieceRecord {
+  if (!piece.recording) return piece
   const { src: _src, ...recording } = piece.recording
   return { ...piece, recording }
 }
-
 export const pieceRecordMeta = (piece: Piece): Readonly<Record<string, unknown>> => ({
   title: piece.title,
   titleEn: piece.titleEn,
@@ -91,8 +47,9 @@ export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {
 }
 
 function originalMusic(piece: ChartPiece, body: unknown): PieceMusic | undefined {
-  if (!updatesPiece(piece, body) || !('sections' in body)) return undefined
-  const music = musicOf(body)
+  const update = parsePieceUpdate(piece, body)
+  if (!update.ok || isDegreePiece(update.value)) return undefined
+  const music = musicOf(update.value)
   try {
     readMusic(music)
     return music

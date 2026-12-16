@@ -1,3 +1,4 @@
-export { readAbout, type About } from '../model/about'
-export { updatesLesson, type Lesson, type LessonBlock } from '../model/types'
+export type { About } from '../model/about'
+export { aboutSchema, parseLesson } from '../model/lesson-schema'
+export type { Lesson, LessonBlock } from '../model/types'
 export { lessonById, lessonPlace } from '../model/selectors'

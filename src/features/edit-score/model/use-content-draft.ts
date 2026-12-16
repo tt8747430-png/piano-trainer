@@ -3,6 +3,7 @@ import type { ContentKind } from '@/shared/api/content'
 import type { KeptVersion } from '@/shared/api/content-editing'
 import type { NetFailed, NetResult } from '@/shared/api/network'
 import { REST_MS } from '@/shared/lib'
+import type { Parsed } from '@/shared/lib/schema'
 import { useContentEditing } from '@/shared/lib/content-editing'
 
 export type DraftLoad<T> =
@@ -16,6 +17,9 @@ export interface Unreadable {
   readonly ok: false
   readonly reason: 'unreadable'
 }
+
+export const readParsed = <T>(parsed: Parsed<T>): T | undefined =>
+  parsed.ok ? parsed.value : undefined
 
 export interface DraftSpec<T> {
   readonly kind: ContentKind

@@ -1,3 +1,4 @@
+import * as v from 'valibot'
 import { LABEL_REACH, type LabelShift, type LabelShifts } from '@/shared/lib/notation'
 import {
   isRecord,
@@ -9,6 +10,7 @@ import {
   type TextPart,
   type TextStyle,
 } from '@/shared/lib'
+import { list } from '@/shared/lib/schema'
 import {
   CHORD_PRINT,
   DIMINISHEDS,
@@ -340,3 +342,74 @@ const chordsBetween = (layout: PieceLayout | undefined, chordsShown: boolean): b
 
 export const staffGapOf = (layout: PieceLayout | undefined, chordsShown: boolean): number =>
   fullLayout(layout).staffSpace + (chordsBetween(layout, chordsShown) ? CHORDS_BETWEEN_ROOM : 0)
+
+const within = (range: { readonly min: number; readonly max: number }) =>
+  v.pipe(v.number(), v.minValue(range.min), v.maxValue(range.max))
+
+const partStyle = (part: TextPart) =>
+  v.strictObject({ font: v.picklist(TEXT_FONTS), size: within(TEXT_POINTS[part]) })
+
+export const pieceLayoutSchema: v.GenericSchema<unknown, PieceLayout> = v.strictObject({
+  pageSize: v.optional(v.picklist(PAGE_SIZES)),
+  orientation: v.optional(v.picklist(ORIENTATIONS)),
+  margins: v.optional(
+    v.strictObject({
+      top: within(MARGIN_CM),
+      bottom: within(MARGIN_CM),
+      left: within(MARGIN_CM),
+      right: within(MARGIN_CM),
+    }),
+  ),
+  staffSize: v.optional(within(STAFF_MM)),
+  staffSpace: v.optional(within(STAFF_SPACE)),
+  systemSpace: v.optional(within(SYSTEM_SPACE)),
+  noteSpacing: v.optional(within(NOTE_SPACING)),
+  barsPerLine: v.optional(v.pipe(v.number(), v.guard(isBarsPerLine))),
+  measureNumbers: v.optional(v.picklist(MEASURE_NUMBERS)),
+  lastLine: v.optional(v.picklist(LAST_LINES)),
+  beams: v.optional(v.picklist(BEAM_GROUPINGS)),
+  beamRests: v.optional(v.picklist(BEAM_RESTS)),
+  tupletNumber: v.optional(v.picklist(TUPLET_NUMBERS)),
+  tupletBracket: v.optional(v.picklist(TUPLET_BRACKETS)),
+  accidentals: v.optional(v.picklist(ACCIDENTAL_RULES)),
+  courtesy: v.optional(v.picklist(COURTESY_RULES)),
+  quarterTones: v.optional(v.picklist(QUARTER_TONE_SIGNS)),
+  lyricsPlace: v.optional(v.picklist(LYRICS_PLACES)),
+  pageNumbers: v.optional(v.picklist(PAGE_NUMBERS)),
+  chordPrint: v.optional(
+    v.strictObject({
+      majorSeventh: v.picklist(MAJOR_SEVENTHS),
+      minor: v.picklist(MINORS),
+      diminished: v.picklist(DIMINISHEDS),
+    }),
+  ),
+  chordPlace: v.optional(v.picklist(CHORD_PLACES)),
+  tempoLook: v.optional(v.picklist(TEMPO_LOOKS)),
+  translations: v.optional(list(v.pipe(v.number(), v.integer(), within(TRANSLATED_VERSES)))),
+  hideEmpty: v.optional(v.picklist(HIDE_EMPTY)),
+  font: v.optional(v.picklist(MUSIC_FONTS)),
+  text: v.optional(
+    v.strictObject({
+      title: partStyle('title'),
+      credits: partStyle('credits'),
+      words: partStyle('words'),
+      chords: partStyle('chords'),
+      tempo: partStyle('tempo'),
+    }),
+  ),
+  staffNames: v.optional(
+    v.strictObject({
+      first: v.picklist(STAFF_NAME_FORMS),
+      later: v.picklist(STAFF_NAME_FORMS),
+    }),
+  ),
+  labelShifts: v.optional(
+    v.record(
+      v.string(),
+      v.strictObject({
+        x: v.pipe(v.number(), v.integer(), within({ min: -LABEL_REACH, max: LABEL_REACH })),
+        y: v.pipe(v.number(), v.integer(), within({ min: -LABEL_REACH, max: LABEL_REACH })),
+      }),
+    ),
+  ),
+})

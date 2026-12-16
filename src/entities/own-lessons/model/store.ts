@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import { updatesLesson } from '@/entities/lesson/@x/own-lessons'
+import { parseLessonDraft } from '@/entities/lesson/@x/own-lessons'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import {
   isOwnCourseId,
@@ -47,10 +47,12 @@ export const createOwnLessonsStore = (saving: SavingOptions = {}): OwnLessonsSto
 const isLessonRef = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z0-9][a-z0-9-]{0,99}$/.test(value)
 
-const ownLesson = (saved: unknown): OwnLesson | null =>
-  isRecord(saved) && isOwnLessonId(saved['id']) && updatesLesson(saved['id'], saved)
-    ? { ...saved, id: saved['id'] }
-    : null
+function ownLesson(saved: unknown): OwnLesson | null {
+  const id = isRecord(saved) ? saved['id'] : undefined
+  if (!isOwnLessonId(id)) return null
+  const parsed = parseLessonDraft(id, saved)
+  return parsed.ok ? { ...parsed.value, id } : null
+}
 
 function ownCourse(saved: unknown, own: ReadonlySet<OwnLessonId>): OwnCourse | null {
   if (!isRecord(saved)) return null

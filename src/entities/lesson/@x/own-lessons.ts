@@ -1,2 +1,3 @@
 export { lessonById } from '../model/selectors'
-export { updatesLesson, type Lesson, type LessonBlock, type LessonSection } from '../model/types'
+export { parseLessonDraft } from '../model/lesson-schema'
+export type { Lesson, LessonBlock, LessonSection } from '../model/types'

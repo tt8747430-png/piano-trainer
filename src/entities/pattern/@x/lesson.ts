@@ -1,1 +1,1 @@
-export type { PatternId } from '../model/types'
+export { PATTERN_IDS } from '../model/types'

@@ -7,9 +7,16 @@ export {
   type LessonVariant,
   type VariantExample,
   blankLesson,
-  updatesLesson,
 } from './model/types'
-export { updatesJourney, type Chapter, type Journey, type JourneyStep } from './model/journey'
+export { lessonSchema, parseLesson, parseLessonDraft } from './model/lesson-schema'
+export {
+  journeySchema,
+  parseJourney,
+  parseJourneyDraft,
+  type Chapter,
+  type Journey,
+  type JourneyStep,
+} from './model/journey'
 export { readProgression } from './model/progression'
 export {
   exampleProblem,

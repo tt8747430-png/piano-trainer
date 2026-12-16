@@ -1,6 +1,12 @@
 import { isOneOf } from '@/shared/lib'
-export type BookId =
-  'bozhe-spasibo' | 'called-to-play' | 'called-to-play-2' | 'seven-types' | 'gorshkov'
+export const BOOK_IDS = [
+  'bozhe-spasibo',
+  'called-to-play',
+  'called-to-play-2',
+  'seven-types',
+  'gorshkov',
+] as const
+export type BookId = (typeof BOOK_IDS)[number]
 
 export interface Book {
   readonly title: string

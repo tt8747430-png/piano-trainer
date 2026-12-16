@@ -1,1 +1,1 @@
-export { isStage, type Stage, type Step } from '../model/types'
+export { STAGES, type Step } from '../model/types'

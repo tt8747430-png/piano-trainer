@@ -1,6 +1,7 @@
 import type { ChordQuality } from './chord-quality'
 import { INTERVALS, type IntervalName, type LabelledInterval } from './interval'
-export type TensionChord = 'maj7' | 'm7' | 'd7' | 'hd' | 's5' | 'mM7' | 'M7s5' | 'sus7' | 'o7'
+export const TENSION_CHORDS = ['maj7', 'm7', 'd7', 'hd', 's5', 'mM7', 'M7s5', 'sus7', 'o7'] as const
+type TensionChord = (typeof TENSION_CHORDS)[number]
 
 const AVAILABLE: Readonly<Partial<Record<ChordQuality, readonly IntervalName[]>>> &
   Readonly<Record<TensionChord, readonly IntervalName[]>> = {

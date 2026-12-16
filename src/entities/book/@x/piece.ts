@@ -1,2 +1,2 @@
 export { BOOKS } from '../content/books'
-export type { BookId, MethodBookId } from '../model/types'
+export { BOOK_IDS, type BookId, type MethodBookId } from '../model/types'

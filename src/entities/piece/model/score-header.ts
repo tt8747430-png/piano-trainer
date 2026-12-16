@@ -1,3 +1,4 @@
+import * as v from 'valibot'
 import { isRecord, plainText } from '@/shared/lib'
 
 export const HEADER_FIELDS = [
@@ -57,3 +58,18 @@ export function savedHeader(saved: unknown): ScoreHeader | undefined {
   if (typeof saved.endText === 'string') header = withEndText(header, saved.endText)
   return Object.keys(header).length > 0 ? header : undefined
 }
+
+const headerLineSchema = v.optional(v.pipe(v.string(), v.maxLength(HEADER_MAX)))
+
+export const scoreHeaderSchema: v.GenericSchema<unknown, ScoreHeader> = v.strictObject({
+  subtitle: headerLineSchema,
+  composer: headerLineSchema,
+  lyricist: headerLineSchema,
+  arranger: headerLineSchema,
+  translator: headerLineSchema,
+  tune: headerLineSchema,
+  source: headerLineSchema,
+  year: headerLineSchema,
+  copyright: headerLineSchema,
+  endText: v.optional(v.pipe(v.string(), v.maxLength(END_TEXT_MAX))),
+})

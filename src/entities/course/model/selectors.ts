@@ -1,10 +1,11 @@
 import { keptContent } from '@/shared/api/content'
 import type { PieceId } from '@/entities/piece/@x/course'
 import { courseLessonStepId, type Stage, type StepId } from '@/entities/step/@x/course'
-import { readAbout, updatesLesson, type About, type Lesson } from '@/entities/lesson/@x/course'
+import { parseLesson, type About, type Lesson } from '@/entities/lesson/@x/course'
 import { COURSES } from '../content'
-import { COURSE_ORDER_ID, inCourseOrder, isCourseOrder } from './order'
-import { isWholeCourse, updatesCourse, type Course, type Shelf } from './types'
+import { parseCourseOrder, parseCourseRecord } from './course-schema'
+import { COURSE_ORDER_ID, inCourseOrder } from './order'
+import { isWholeCourse, type Course, type Shelf } from './types'
 
 let built: {
   revision: number
@@ -21,24 +22,22 @@ function catalog(): typeof built {
   if (kept.revision === built.revision) return built
   const lessonsOf = (courseId: string, ids: readonly string[], own: ReadonlyMap<string, Lesson>) =>
     ids.flatMap((id) => {
-      const body = kept.body('lesson', `${courseId}/${id}`)
-      if (updatesLesson(id, body)) return [body]
-      const builtIn = own.get(id)
-      return builtIn ? [builtIn] : []
+      const lesson =
+        kept.read('lesson', `${courseId}/${id}`, (body) => parseLesson(id, body)) ?? own.get(id)
+      return lesson ? [lesson] : []
     })
   const own = COURSES.map((course) => {
-    const record = kept.body('course', course.id)
-    const renamed = updatesCourse(course.id, record)
+    const record = kept.read('course', course.id, (body) => parseCourseRecord(course.id, body))
     const lessonsById = new Map(course.lessons.map((lesson) => [lesson.id, lesson]))
-    const ids = renamed && record.lessons ? record.lessons : [...lessonsById.keys()]
+    const ids = record?.lessons ?? [...lessonsById.keys()]
     const lessons = lessonsOf(course.id, ids, lessonsById)
     const relessoned =
       lessons.length !== course.lessons.length ||
       lessons.some((lesson, i) => lesson !== course.lessons[i])
-    if (!renamed && !relessoned) return course
+    if (!record && !relessoned) return course
     return {
       ...course,
-      ...(renamed
+      ...(record
         ? {
             title: record.title,
             summary: record.summary,
@@ -46,7 +45,7 @@ function catalog(): typeof built {
             shelf: record.shelf ?? course.shelf,
             stage: record.stage ?? course.stage,
             weeks: record.weeks ?? course.weeks,
-            ...(record.about ? { about: readAbout(record.about) } : {}),
+            ...(record.about ? { about: record.about } : {}),
           }
         : {}),
       ...(relessoned ? { lessons } : {}),
@@ -54,11 +53,11 @@ function catalog(): typeof built {
   })
   const builtIn = new Set(COURSES.map((course) => course.id))
   const made = kept.ids('course').flatMap((id): Course[] => {
-    const record = kept.body('course', id)
-    if (builtIn.has(id) || !updatesCourse(id, record) || !isWholeCourse(record)) return []
-    const { title, line, summary, shelf, stage, weeks } = record
+    if (builtIn.has(id)) return []
+    const record = kept.read('course', id, (body) => parseCourseRecord(id, body))
+    if (!record || !isWholeCourse(record)) return []
+    const { title, line, summary, shelf, stage, weeks, about } = record
     const lessons = lessonsOf(id, record.lessons, new Map())
-    const about = record.about ? readAbout(record.about) : undefined
     return [
       {
         id,
@@ -74,8 +73,8 @@ function catalog(): typeof built {
       },
     ]
   })
-  const order = kept.body('catalog', COURSE_ORDER_ID)
-  const courses = inCourseOrder([...own, ...made], isCourseOrder(order) ? order : undefined)
+  const order = kept.read('catalog', COURSE_ORDER_ID, parseCourseOrder)
+  const courses = inCourseOrder([...own, ...made], order)
   built = {
     revision: kept.revision,
     courses,
@@ -88,10 +87,8 @@ export const courseById = (id: string): Course | undefined => catalog().index.ge
 
 export const allCourses = (): readonly Course[] => catalog().courses
 
-export function coursesAbout(): About | undefined {
-  const order = keptContent().body('catalog', COURSE_ORDER_ID)
-  return isCourseOrder(order) && order.about ? readAbout(order.about) : undefined
-}
+export const coursesAbout = (): About | undefined =>
+  keptContent().read('catalog', COURSE_ORDER_ID, parseCourseOrder)?.about
 
 export const courseIds = (): readonly string[] => [...catalog().index.keys()]
 

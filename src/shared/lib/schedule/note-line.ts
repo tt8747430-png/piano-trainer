@@ -8,7 +8,8 @@ import {
 } from '@/shared/lib/music'
 import type { TimedMusic, TimedNote } from '@/shared/lib/notation'
 
-export type NoteLineMeter = '2/4' | '3/4' | '4/4' | '6/8' | '12/8'
+export const NOTE_LINE_METERS = ['2/4', '3/4', '4/4', '6/8', '12/8'] as const
+export type NoteLineMeter = (typeof NOTE_LINE_METERS)[number]
 
 const QUARTERS = new Map([
   ['1', 4],

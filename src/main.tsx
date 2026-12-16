@@ -1,6 +1,7 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { localeReady } from '@/shared/i18n'
+import { reportOnce } from '@/shared/lib/error-reports'
 import { App } from './app/App'
 import {
   createAdmin,
@@ -36,8 +37,9 @@ const firstScreen = new Promise<void>((resolve) => {
   firstScreenShown = resolve
 })
 const backend = createBackend(firstScreen)
+const errors = createErrorReporter(backend)
 const contentUpdates = createContentUpdates(backend)
-await applyKeptContent(contentUpdates.cache)
+await applyKeptContent(contentUpdates.cache, reportOnce(errors))
 const sync = createSync(createCloud(backend))
 const stores = createStores({ storage: sync.storage })
 await localeReady(stores.settings.getState().locale)
@@ -61,7 +63,7 @@ createRoot(rootElement).render(
       admin={createAdmin(backend)}
       features={createFeatures(backend)}
       contentEditing={createContentEditing(backend)}
-      errors={createErrorReporter(backend)}
+      errors={errors}
       router={router}
     />
   </StrictMode>,

@@ -3,7 +3,7 @@ import { numeralsLine, numeralsParam, parseNumerals, type Numeral } from '@/shar
 import { PROGRESSION_LIBRARY } from '../content/library'
 import {
   PROGRESSION_STYLES,
-  readsAsProgression,
+  parseProgression,
   type LibraryProgression,
   type ProgressionStyle,
 } from './types'
@@ -32,13 +32,14 @@ export function libraryProgressions(): readonly LibraryProgression[] {
   if (kept.revision === built.revision) return built.all
   const own = new Set(PROGRESSION_LIBRARY.map((each) => each.id))
   const all = [
-    ...PROGRESSION_LIBRARY.map((each) => {
-      const body = kept.body('progression', each.id)
-      return readsAsProgression(each.id, body) ? body : each
-    }),
+    ...PROGRESSION_LIBRARY.map(
+      (each) =>
+        kept.read('progression', each.id, (body) => parseProgression(each.id, body)) ?? each,
+    ),
     ...kept.ids('progression').flatMap((id) => {
-      const body = kept.body('progression', id)
-      return !own.has(id) && readsAsProgression(id, body) ? [body] : []
+      if (own.has(id)) return []
+      const progression = kept.read('progression', id, (body) => parseProgression(id, body))
+      return progression ? [progression] : []
     }),
   ]
   built = { revision: kept.revision, all }

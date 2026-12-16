@@ -6,9 +6,17 @@ import {
   type ContentRemote,
 } from '@/shared/api/content'
 
-export async function applyKeptContent(cache: ContentCache): Promise<number> {
+export async function applyKeptContent(
+  cache: ContentCache,
+  report: (thrown: unknown, path: string) => void = () => undefined,
+): Promise<number> {
   const items = await cache.all()
-  keepContent(items)
+  keepContent(items, ({ kind, id, field, problem }) =>
+    report(
+      new Error(`Content ${kind} ${id} is refused at ${field || 'the row'}: ${problem}`),
+      `content/${kind}/${id}`,
+    ),
+  )
   return items.length
 }
 

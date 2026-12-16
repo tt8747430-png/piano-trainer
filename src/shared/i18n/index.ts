@@ -67,7 +67,7 @@ export function useFixedT<N extends Namespace>(locale: Locale, namespace: N): TF
 export { i18n }
 
 export { formatDecimal, formatPercent } from './format-number'
-export { isLocalText, isWrittenText, localText, type LocalText } from './local-text'
+export { isLocalText, localText, type LocalText } from './local-text'
 export { LOCALES, type Locale } from './locale'
 export { useLocale } from './use-locale'
 export { useBarName } from './use-bar-name'

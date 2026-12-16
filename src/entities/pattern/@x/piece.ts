@@ -1,6 +1,12 @@
 export { METHODS } from '../content/methods'
 export type { PatternFit } from '../model/fit'
-export { isMethodCode, isPatternId, type MethodCode, type PatternId } from '../model/types'
+export {
+  isMethodCode,
+  isPatternId,
+  PATTERN_IDS,
+  type MethodCode,
+  type PatternId,
+} from '../model/types'
 export {
   accompanimentOptions,
   type AccompanimentChoice,

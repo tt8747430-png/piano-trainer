@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
-import { examplesRead, lessonTexts, updatesLesson, type Lesson } from '@/entities/lesson'
-import { useContentDraft, type DraftSpec } from './use-content-draft'
+import { examplesRead, lessonTexts, parseLessonDraft, type Lesson } from '@/entities/lesson'
+import { readParsed, useContentDraft, type DraftSpec } from './use-content-draft'
 
 const filled = (lesson: Lesson) =>
   lessonTexts(lesson).every(({ text }) => text.en.trim() !== '' && text.ru.trim() !== '') &&
@@ -11,7 +11,7 @@ export function useLessonDraft(lesson: Lesson, id: string) {
     () => ({
       kind: 'lesson',
       id,
-      read: (body) => (updatesLesson(lesson.id, body) ? body : undefined),
+      read: (body) => readParsed(parseLessonDraft(lesson.id, body)),
       publishable: filled,
       write: (value) => ({ body: value, meta: { title: value.title } }),
       fallback: lesson,

@@ -1,2 +1,2 @@
-export type { ArpeggioQuality } from '../model/choice'
-export type { ExerciseId } from '../model/types'
+export { ARPEGGIO_QUALITIES } from '../model/choice'
+export { EXERCISE_IDS } from '../model/types'
