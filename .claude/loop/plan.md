@@ -26,7 +26,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
 - Item: content as Markdown with PO-style catalogs; songs as Dorico structures (flows, players, part layouts): research, decide, spec, build
-- Reached: Two research agents running (content format, Dorico song model); four build agents running (snapshot, remaining kinds, Row and Group, old saves forward); A4 progress checked: nothing to derive
+- Reached: Researched and decided (spec A6, A1): content as Markdown sources with a catalog a language compiled to today's rows; songs as Dorico players and layouts. Agents: Markdown pipeline, snapshot, remaining kinds, Row and Group, old saves forward. Songs model next, after the saves agent
 
 ## The owner's asks, verbatim (open)
 
