@@ -13,7 +13,7 @@ import {
   type SpelledNote,
 } from '@/shared/lib/music'
 import type { ExerciseChoice } from './choice'
-import type { Exercise } from './types'
+import type { Exercise } from './exercise-schema'
 
 export interface ExerciseParams extends Partial<Omit<ExerciseChoice, 'root'>> {
   readonly root?: NoteParam

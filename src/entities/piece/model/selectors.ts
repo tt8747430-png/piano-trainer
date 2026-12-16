@@ -1,7 +1,6 @@
 import { bundledContent, keptContent } from '@/shared/api/content'
 import { transposition, type ChordSize, type SpelledNote } from '@/shared/lib/music'
 import type { Parsed } from '@/shared/lib/schema'
-import type { MethodBookId } from '@/entities/book/@x/piece'
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import { COLLECTION_PLANS, METHOD_BOOK_PLANS, SONG_COLLECTION_PLANS } from '../content'
 import { RECORDING_FILES } from '../content/recordings'
@@ -36,8 +35,8 @@ const PLANNED_PIECE_IDS: ReadonlySet<string> = new Set(
 
 export const isCollectionPiece = (id: string): boolean => PLANNED_PIECE_IDS.has(id)
 
-export const inMethodBook = (book: MethodBookId, id: string): boolean =>
-  METHOD_BOOK_PLANS[book].entries.some((entry) => entryIdOf(entry) === id)
+export const inMethodBook = (book: string, id: string): boolean =>
+  METHOD_BOOK_PLANS[book]?.entries.some((entry) => entryIdOf(entry) === id) ?? false
 
 function parseCollectionPiece(id: string, body: unknown): Parsed<Piece> {
   const parsed = parsePieceRecord(body)

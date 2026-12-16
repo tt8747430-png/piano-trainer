@@ -148,6 +148,7 @@
 }
 @theme {
   --leading-natural: normal;
+  --z-index-under-dock: 19;
   --z-index-dock: 20;
   --z-index-bar: 30;
   --z-index-layer: 50;

@@ -22,6 +22,7 @@ const vite = await createServer({
 const load = (path) => vite.ssrLoadModule(path)
 const { contentJsonSchemas } = await load('/src/app/content/content-json-schemas.ts')
 const { contentProblems } = await load('/src/app/content/content-rows.ts')
+const { tsRows } = await load('/src/app/content/ts-rows.ts')
 const { contentHash } = await load('/src/shared/lib/content-hash.ts')
 const { courseRecord } = await load('/src/entities/course/model/types.ts')
 const { pieceRecordBody, pieceRecordMeta } = await load(
@@ -54,6 +55,7 @@ const records = [
     record('course', course.id, { title: course.title }, courseRecord(course)),
   ),
   ...JOURNEYS.map((journey) => record('journey', journey.id, { title: journey.title }, journey)),
+  ...tsRows(),
 ]
 const problems = contentProblems(records)
 if (problems.length > 0) throw new Error(`Content is refused:\n${problems.join('\n')}`)

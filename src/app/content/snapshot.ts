@@ -1,5 +1,6 @@
 import { isContentItem, isContentKind, type ContentItem } from '@/shared/api/content'
 import { contentProblems } from './content-rows'
+import { tsRows } from './ts-rows'
 
 export interface SnapshotEnv {
   readonly VITE_SUPABASE_URL?: string
@@ -77,7 +78,7 @@ function checked(rows: readonly unknown[], log: SnapshotPull['log']): readonly C
     ...others
       .filter(ofKnownKind)
       .map((row) => `${named(row)}: the row lacks a text id, a text version or a body`),
-    ...contentProblems(items),
+    ...contentProblems(items, tsRows()),
   ]
   if (problems.length > 0)
     throw new Error(

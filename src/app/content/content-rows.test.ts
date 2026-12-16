@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { contentJsonSchemas } from './content-json-schemas'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
+import { tsRows } from './ts-rows'
 import { contentProblems, danglingLinks, parseContentRow, type ContentRow } from './content-rows'
 
 const text = (en: string, ru = en) => ({ en, ru })
@@ -23,7 +24,7 @@ const linking = (target: object): ContentRow => ({
 
 describe('the test snapshot', () => {
   it('has every row read and every link landing', () => {
-    expect(contentProblems(SNAPSHOT_FIXTURE)).toStrictEqual([])
+    expect(contentProblems(SNAPSHOT_FIXTURE, tsRows())).toStrictEqual([])
   })
 })
 
@@ -35,6 +36,10 @@ describe('parseContentRow', () => {
     ['journey', { id: 'x' }],
     ['catalog', { courses: 'all' }],
     ['progression', { id: 'x' }],
+    ['pattern', { id: 'x', group: 'genres' }],
+    ['exercise', { id: 'x', drill: 'scale' }],
+    ['collection', { id: 'x', kind: 'book', title: 'X' }],
+    ['template', { id: 'x', lessons: [] }],
   ] as const)('refuses a broken %s row', (kind, body) => {
     expect(parseContentRow({ kind, id: 'x', body }).ok).toBe(false)
   })
@@ -83,6 +88,77 @@ describe('danglingLinks', () => {
     ])
   })
 
+  it('names each pattern, exercise, book and lesson the new kinds link to', () => {
+    const pattern = (id: string, group: string): ContentRow => ({
+      kind: 'pattern',
+      id,
+      body: { id, group, name: text('P'), idea: text('P'), rh: 'b1', lh: 'o' },
+    })
+    const rows: ContentRow[] = [
+      { kind: 'collection', id: 'shelf', body: { id: 'shelf', kind: 'shelf', name: text('S') } },
+      {
+        kind: 'collection',
+        id: 'ways',
+        body: { id: 'ways', kind: 'shelf', name: text('W'), book: 'lost-book' },
+      },
+      pattern('M1', 'shelf'),
+      pattern('M2', 'nowhere'),
+      {
+        kind: 'progression',
+        id: 'axis',
+        body: {
+          id: 'axis',
+          style: 'pop',
+          major: 'I V vi IV',
+          name: text('Axis'),
+          character: text('Bright'),
+          pattern: 'M9',
+        },
+      },
+      {
+        kind: 'piece',
+        id: 'tune',
+        body: {
+          id: 'tune',
+          kind: 'song',
+          title: 'Tune',
+          key: 'C',
+          meter: '4/4',
+          tempo: 90,
+          pattern: 'M1',
+          source: { book: 'hymnal' },
+          sections: [{ kind: 'verse', pattern: 'M7', lines: ['C | F'] }],
+        },
+      },
+      linking({ opens: 'exercise', exercise: 'trills' }),
+      {
+        kind: 'template',
+        id: 'week',
+        body: {
+          id: 'week',
+          title: text('Week'),
+          line: text('Daily'),
+          look: { picture: 'piano', paint: 'yellow' },
+          lessons: ['day-1'],
+        },
+      },
+    ]
+    expect(danglingLinks(rows)).toStrictEqual([
+      { kind: 'collection', id: 'ways', field: 'book', to: 'collection lost-book' },
+      { kind: 'pattern', id: 'M2', field: 'group', to: 'collection nowhere' },
+      { kind: 'progression', id: 'axis', field: 'pattern', to: 'pattern M9' },
+      { kind: 'piece', id: 'tune', field: 'source.book', to: 'collection hymnal' },
+      { kind: 'piece', id: 'tune', field: 'sections.0.pattern', to: 'pattern M7' },
+      {
+        kind: 'lesson',
+        id: 'links',
+        field: 'sections.0.blocks.0.target.exercise',
+        to: 'exercise trills',
+      },
+      { kind: 'template', id: 'week', field: 'lessons.0', to: 'lesson week/day-1' },
+    ])
+  })
+
   it('finds a course lesson under its course', () => {
     const rows: ContentRow[] = [
       { ...linking({ opens: 'chords', chord: 'C' }), id: 'basics/links' },
@@ -106,6 +182,10 @@ describe('contentJsonSchemas', () => {
       'journey',
       'catalog',
       'progression',
+      'pattern',
+      'exercise',
+      'collection',
+      'template',
     ])
     const lesson = schemas.find(({ kind }) => kind === 'lesson')?.schema
     expect(lesson).toMatchObject({

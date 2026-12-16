@@ -161,6 +161,7 @@ export {
   parsePieceRecord,
   pieceRecordSchema,
   type MadeSong,
+  type PieceRecord,
 } from './model/piece-schema'
 export { entryAuthor, entryTitles, entryWords } from './model/titles'
 export { Credits } from './ui/Credits'

@@ -1,4 +1,3 @@
-import type { MethodBookId } from '@/entities/book/@x/piece'
 import type { CollectionPlan } from '../model/types'
 import bozheSpasibo from './bozhe-spasibo'
 import calledToPlay from './called-to-play'
@@ -19,7 +18,7 @@ export const SONG_COLLECTION_PLANS: readonly CollectionPlan[] = [
   gorshkov,
 ]
 
-export const METHOD_BOOK_PLANS: Readonly<Record<MethodBookId, CollectionPlan>> = {
+export const METHOD_BOOK_PLANS: Readonly<Record<string, CollectionPlan>> = {
   'called-to-play': studies,
   'called-to-play-2': calledToPlayTwo,
   'seven-types': hymns,

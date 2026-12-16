@@ -45,7 +45,7 @@ describe('parsePieceRecord', () => {
   it.each([
     ['a key that is no key', 'key', { ...song, key: 'H' }],
     ['a meter that is no meter', 'meter', { ...song, meter: '4/5' }],
-    ['a pattern that does not exist', 'pattern', { ...song, pattern: 'Z9' }],
+    ['a pattern with no id', 'pattern', { ...song, pattern: '' }],
     [
       'a section of no known kind',
       'sections.0.kind',
@@ -56,7 +56,7 @@ describe('parsePieceRecord', () => {
       'staves.0.clef',
       { ...song, staves: [{ clef: 'alto-8va', notes: '' }] },
     ],
-    ['a book that does not exist', 'source.book', { ...song, source: { book: 'hymnal' } }],
+    ['a book with no id', 'source.book', { ...song, source: { book: ' ' } }],
     ['a page size that does not exist', 'layout.pageSize', { ...song, layout: { pageSize: 'a9' } }],
     ['a field no piece has', 'colour', { ...song, colour: 'red' }],
   ])('refuses %s, naming the field', (_, field, row) => {

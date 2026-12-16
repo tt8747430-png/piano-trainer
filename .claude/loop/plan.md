@@ -25,11 +25,13 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
-- Item: consolidation: content to the database (A8): parsers merged, then the build snapshot
-- Reached: Supabase matches the code (150 rows); parsers per kind built, merging; agents: i18n, error-reports switch and MIDI, parsers
+- Item: the full Dorico song: players, choir voices, condensing on two or four staves, parts beside the score; and content as Markdown with catalogs
+- Reached: Spec A1 updated (each choir voice a player, condensing per layout); agents: Dorico song model and condensing, Markdown pipeline, snapshot, remaining kinds, Row and Group, old saves forward
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-16, twenty-second; cloud session 01BrtnH1) "i want a full dorico song with all its features and also including the separate chour voices and condense or separate in four or two staves (check the dorico implementations and features)"
+- [ ] (owner, 2026-12-16, twenty-first; cloud session 01BrtnH1) "i want lessons and courses and all matching and content to be like the babel mo and po filess structure but in markdown as we edit them also in markdown: check and find something better, improve the structure and architecture design and so on" and "and for the songs i want like the dorico format and structure does and i can open a separate party along the song and so on so the features of the song" (first: research the content format and the song format on merit, decide, write the spec, then build)
 - [ ] (owner, 2026-12-16, twentieth; cloud session 01BrtnH1) "next start the loop for the consolidation plan and don't stop" (the order in piano-data/specs/consolidation.md: content to the database (A6, A8) first, its parsers in flight; then the kit, scores, built-in and own, collections, progress)
 - [ ] (owner, 2026-12-16, nineteenth; cloud session 01BrtnH1) "but this is not a correct thought process" (on: letting missing Supabase access decide the content plan, and taking the spec's storage choice unexamined; decide each kind's home and format on merit from sources first, then plan, then ask for any access needed)
 - [ ] (owner, 2026-12-16, eighteenth; cloud session 01BrtnH1) "now i want you to extract all the strings from the code an check whether they need to be hardcoded in the text or read from external format, and refactor all to use proper format and better implementations and structure and architecture design and check the legacy workarounds and other code refactor rules"

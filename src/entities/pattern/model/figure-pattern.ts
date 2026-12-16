@@ -1,5 +1,5 @@
 import type { EventPattern, Pattern } from '@/shared/lib/arrangement'
-import { LEFT_FIGURES, RIGHT_FIGURES } from '../content/figures'
+import { LEFT_FIGURES, RIGHT_FIGURES } from './figures'
 import type { LeftFigureId, RightFigureId } from './types'
 
 const WITHOUT_TUNE: EventPattern = {

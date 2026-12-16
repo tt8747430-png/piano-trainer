@@ -20,12 +20,14 @@ export {
 export {
   EXERCISE_SHELVES,
   SHELF_GROUPS,
-  type Exercise,
+  type ExerciseDrill,
   type ExerciseId,
   type ExerciseShelf,
 } from './model/types'
+export { exerciseSchema, parseExercise, type Exercise } from './model/exercise-schema'
 export { exerciseChoice, type ExerciseParams } from './model/resolve'
 export {
+  exerciseFor,
   exerciseOf,
   exercisesIn,
   exercisesOnShelf,
@@ -35,5 +37,4 @@ export {
 } from './model/selectors'
 export { CLEAN_TO_CLIMB, rungAbove, rungBelow, tempoKey } from './model/ladder'
 export { EXERCISES } from './content/catalog'
-export { HANON_TRAINS } from './content/hanon'
 export { GROUP_PAINT, SHELF_TILES } from './ui/books'

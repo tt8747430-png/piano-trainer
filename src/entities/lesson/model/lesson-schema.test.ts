@@ -46,11 +46,11 @@ describe('parseLesson', () => {
       lesson([{ kind: 'interval', root: { letter: 'H', accidental: 0 }, interval: 'P5' }]),
     ],
     [
-      'a link to an exercise that does not exist',
+      'a link to an exercise with no id',
       'chords',
       'sections.0.blocks.0.target.exercise',
       lesson([
-        { kind: 'link', title: text('Go', 'Иди'), target: { opens: 'exercise', exercise: 'x' } },
+        { kind: 'link', title: text('Go', 'Иди'), target: { opens: 'exercise', exercise: '' } },
       ]),
     ],
     [
