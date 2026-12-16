@@ -23,7 +23,7 @@ function tipOf(control: Element): { text: string; name: boolean } | null {
     control.removeAttribute('title')
   }
   const hint = control.getAttribute('data-tip')
-  const unnamed = !control.textContent?.trim()
+  const unnamed = !control.textContent.trim()
   if (hint) return { text: hint, name: unnamed }
   const label = control.getAttribute('aria-label')
   return label && unnamed ? { text: label, name: true } : null

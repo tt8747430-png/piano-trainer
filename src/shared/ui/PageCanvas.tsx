@@ -11,19 +11,20 @@ import {
 } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  fitWidth,
+  type CanvasView,
+  cn,
+  elementsIn,
   fitPage,
+  fitWidth,
   panBy,
   reveal,
+  RING_REACH,
   swallowClick,
   useElementSize,
   useLatestCallback,
   zoomAt,
   zoomEnds,
   zoomStop,
-  type CanvasView,
-  cn,
-  RING_REACH,
 } from '@/shared/lib'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { RevealContext, type Revealed } from './canvas-reveal'
@@ -37,7 +38,7 @@ const SETTLE_MS = 160
 
 function tallestLine(pages: HTMLElement | null): number | undefined {
   let tallest = 0
-  for (const line of pages?.querySelectorAll<HTMLElement>('[data-slot="sheet-line"]') ?? [])
+  for (const line of elementsIn(pages, '[data-slot="sheet-line"]', HTMLElement))
     tallest = Math.max(tallest, line.offsetHeight)
   return tallest > 0 ? tallest : undefined
 }
@@ -159,7 +160,7 @@ export function PageCanvas({
     if (!pages || !box) return
     const middle = box.top + box.height / 2
     const nearest = [
-      ...pages.querySelectorAll<HTMLElement>('[data-slot="sheet-page"]'),
+      ...elementsIn(pages, '[data-slot="sheet-page"]', HTMLElement),
     ].reduce<HTMLElement | null>((best, page) => {
       const distance = (each: HTMLElement) => {
         const at = each.getBoundingClientRect()

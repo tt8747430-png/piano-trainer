@@ -6,9 +6,6 @@ import { allLocalesReady, i18n } from '@/shared/i18n'
 import '@/styles/index.css'
 import { StaffList, type StaffRow } from './StaffList'
 
-// The staff list: its keyboard drag and its announcements, in a
-// real browser.
-
 await allLocalesReady()
 
 const NAMES = ['Voice', 'Violin', 'Cello'] as const
@@ -54,10 +51,11 @@ function announced() {
   return document.querySelector('[role="status"][aria-live]')?.textContent ?? ''
 }
 
+const SORTABLE_SETTLES_MS = 100
+
 async function press(key: string) {
   await userEvent.keyboard(key)
-  // The sortable moves a row a frame or more after its key, so the next key waits for it.
-  await new Promise((done) => setTimeout(done, 100))
+  await new Promise((done) => setTimeout(done, SORTABLE_SETTLES_MS))
 }
 
 afterEach(async () => {
@@ -70,7 +68,7 @@ describe('StaffList', () => {
     render(<Staves saved={saved} />)
     const handle = page.getByRole('button', { name: 'Move Voice' })
     await expect.element(handle).toHaveAttribute('aria-roledescription', 'sortable')
-    ;(handle.element() as HTMLElement).focus()
+    handle.element().focus()
 
     await press('[Space]')
     await expect.poll(announced).toBe('Picked up Voice.')
@@ -89,7 +87,7 @@ describe('StaffList', () => {
     render(<Staves saved={saved} />)
     const handle = page.getByRole('button', { name: 'Move Voice' })
     await expect.element(handle).toBeInTheDocument()
-    ;(handle.element() as HTMLElement).focus()
+    handle.element().focus()
 
     await press('[Space]')
     await press('[ArrowDown]')
@@ -107,7 +105,7 @@ describe('StaffList', () => {
     render(<Staves saved={saved} />)
     const handle = page.getByRole('button', { name: 'Переместить: Voice' })
     await expect.element(handle).toHaveAttribute('aria-roledescription', 'перетаскиваемый элемент')
-    ;(handle.element() as HTMLElement).focus()
+    handle.element().focus()
 
     await press('[Enter]')
     await expect.poll(announced).toBe('«Voice» поднята.')

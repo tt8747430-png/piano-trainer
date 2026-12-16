@@ -4,7 +4,7 @@ import { Plus, Trash2 } from 'lucide-react'
 import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { ProgressionNames } from '@/entities/settings'
-import { cn, useMediaQuery, useSortableItem } from '@/shared/lib'
+import { cn, elementsIn, useMediaQuery, useSortableItem } from '@/shared/lib'
 import { DragHandle, standAt } from '@/shared/ui'
 import {
   sectionBars,
@@ -81,8 +81,8 @@ export const SheetSection = memo(function SheetSection({
     const at = chords.length
     acts.add(index, typed)
     requestAnimationFrame(() => {
-      const added = list.current?.querySelectorAll<HTMLElement>('[aria-roledescription]')
-      const tile = added?.[added.length - 1]
+      const added = elementsIn(list.current, '[aria-roledescription]', HTMLElement)
+      const tile = added.at(-1)
       if (!tile) return
       standAt(tile)
       revealChord(tile)

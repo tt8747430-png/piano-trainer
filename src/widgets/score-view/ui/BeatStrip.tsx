@@ -1,6 +1,13 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
-import { barUnder, cn, REDUCED_MOTION, useElementSize, useMediaQuery } from '@/shared/lib'
+import {
+  barUnder,
+  cn,
+  elementIn,
+  REDUCED_MOTION,
+  useElementSize,
+  useMediaQuery,
+} from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { opensOnPickup, printedSymbol, type Tick } from '@/shared/lib/music'
 import { LeadSymbol, LoopGrip } from '@/shared/ui'
@@ -42,7 +49,7 @@ export function BeatStrip({
   const placed = useRef(false)
   useEffect(() => {
     const el = strip.current
-    const cell = el?.querySelector<HTMLElement>(`[data-cell="${sounding}"]`)
+    const cell = elementIn(el, `[data-cell="${sounding}"]`, HTMLElement)
     if (!el || !cell) return
     const left = cell.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft
     el.scrollTo({

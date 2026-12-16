@@ -29,6 +29,7 @@ export {
   type SettingsWindowState,
 } from './open-settings'
 export { isOneOf } from './is-one-of'
+export { closestOf, elementIn, elementsIn } from './elements'
 export {
   CAMERA_ANGLES,
   CHORD_LABELS,

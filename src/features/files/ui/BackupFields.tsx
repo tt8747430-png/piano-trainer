@@ -14,7 +14,7 @@ import {
 } from '../model/backup'
 import { announceRestore } from '../model/restore-channel'
 
-const keepStorage = () => void navigator.storage?.persist?.().catch(() => {})
+const keepStorage = () => void navigator.storage?.persist().catch(() => {})
 
 export function BackupFields({
   storage = safeLocalStorage(),

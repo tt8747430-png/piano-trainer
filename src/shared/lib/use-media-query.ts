@@ -14,7 +14,7 @@ export const ROOMY = '(min-width: 100rem)'
 export const REDUCED_MOTION = '(prefers-reduced-motion: reduce)'
 
 export const motionReduced = (): boolean =>
-  typeof window !== 'undefined' && window.matchMedia?.(REDUCED_MOTION).matches === true
+  typeof window !== 'undefined' && window.matchMedia(REDUCED_MOTION).matches === true
 
 const lists = new WeakMap<typeof window.matchMedia, Map<string, MediaQueryList>>()
 

@@ -5,8 +5,7 @@ import type { PitchClass } from './pitch'
 export const CHORD_ROLES = ['root', '3rd', '5th', '7th', '9th', '11th', '13th'] as const
 export type ChordRole = (typeof CHORD_ROLES)[number]
 
-// A chord of this many tones or more is shared between the hands.
-export const TWO_HANDS_FROM = 5
+export const TWO_HANDS_FROM_TONES = 5
 
 export interface Tone {
   readonly note: SpelledNote

@@ -547,7 +547,7 @@ export function ExampleView({
                 {words('question.answer')}
               </span>
             </div>
-          ) : block.kind === 'link' ? (
+          ) : (
             <div className="card px-2">
               <div className="flex min-h-16 items-center gap-3 py-2 pr-2 pl-1">
                 <TileMark {...linkTile(block.target)} />
@@ -561,7 +561,7 @@ export function ExampleView({
                 <OpensMark />
               </div>
             </div>
-          ) : null}
+          )}
         </InStyle>
       ) : blockReads(block) ? (
         <Drawn

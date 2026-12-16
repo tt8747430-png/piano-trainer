@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { usePiecesStoreApi, type PieceId } from '@/entities/piece'
 import { resetVersion } from '@/features/edit-score'
 import { ConfirmDialog } from '@/shared/ui'
+import { elementIn } from '@/shared/lib'
 
 export function ResetVersionAsk({
   piece,
@@ -26,7 +27,7 @@ export function ResetVersionAsk({
       cancel={t('resetting.cancel')}
       action={t('resetting.confirm')}
       onConfirm={() => resetVersion(store, piece.id)}
-      finalFocus={() => returnTo.current?.querySelector<HTMLElement>('button') ?? true}
+      finalFocus={() => elementIn(returnTo.current, 'button', HTMLElement) ?? true}
     />
   )
 }

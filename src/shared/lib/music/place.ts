@@ -4,7 +4,7 @@ import { pitchClassOf, type SpelledNote } from './note'
 import { midi, pitchClass, type Midi } from './pitch'
 import { spellScale, type ScaleKind } from './scale'
 import { romanFigure, scaleChords, type ChordNotes, type ScaleChord } from './scale-chord'
-import { TWO_HANDS_FROM, type Tone } from './tone'
+import { TWO_HANDS_FROM_TONES, type Tone } from './tone'
 
 export interface PlacedTone {
   readonly tone: Tone
@@ -59,7 +59,7 @@ function sharedOut(tones: readonly Tone[]): { lh: Tone[]; rh: Tone[] } {
     lh.push(tone)
     rh = rh.filter((each) => each !== tone)
   }
-  if (tones.length > TWO_HANDS_FROM) {
+  if (tones.length > TWO_HANDS_FROM_TONES) {
     give((tone) => tone.role === '5th' && tone.semitones === PERFECT_FIFTH)
   }
   if (rh.length > HAND_KEYS) give((tone) => tone.role === '7th')
@@ -80,7 +80,8 @@ export const closeFrom = (tones: readonly Tone[], start: Tone, startKey: Midi): 
     .sort((a, b) => a.midi - b.midi)
 
 export function chordInversions(tones: readonly Tone[]): readonly number[] {
-  if (tones.length < TWO_HANDS_FROM) return INVERSIONS.slice(0, lastInversion(tones.length) + 1)
+  if (tones.length < TWO_HANDS_FROM_TONES)
+    return INVERSIONS.slice(0, lastInversion(tones.length) + 1)
   return turnTone(sharedOut(tones).rh) ? [0, FROM_SEVENTH] : [0]
 }
 
@@ -111,7 +112,7 @@ export function placeChord(
   const [root] = tones
   if (!root) throw new RangeError('A chord has at least its root')
   const key = midi(MIDDLE_C + root.pitchClass)
-  if (options.bothHands && tones.length >= TWO_HANDS_FROM) {
+  if (options.bothHands && tones.length >= TWO_HANDS_FROM_TONES) {
     return twoHands(tones, key, options.inversion)
   }
   return {

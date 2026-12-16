@@ -1,5 +1,7 @@
+import { elementsIn } from '@/shared/lib'
+
 export function barUnderPoint(x: number, y: number): number | null {
-  const lines = [...document.querySelectorAll<HTMLElement>('[data-loop-line]')]
+  const lines = elementsIn(document, '[data-loop-line]', HTMLElement)
   if (lines.length === 0) return null
   let best: HTMLElement | undefined
   let distance = Number.POSITIVE_INFINITY

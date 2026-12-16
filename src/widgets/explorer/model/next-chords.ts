@@ -135,8 +135,8 @@ export function nextChords(view: ChordView, way: NextWay): NextChord[] {
     .slice(0, OFFERED)
     .sort(
       (a, b) =>
-        (NUMERALS[mode][size].indexOf(a.numeral ?? '') ?? 0) -
-        (NUMERALS[mode][size].indexOf(b.numeral ?? '') ?? 0),
+        NUMERALS[mode][size].indexOf(a.numeral ?? '') -
+        NUMERALS[mode][size].indexOf(b.numeral ?? ''),
     )
     .map((each) => ({ ...each, step: nearest(view, each.step) }))
 }

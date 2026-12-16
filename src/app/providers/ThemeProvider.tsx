@@ -1,7 +1,7 @@
 import { type ReactNode, useLayoutEffect } from 'react'
 import { resolveTheme, selectScoreView, selectTheme, useSettings } from '@/entities/settings'
 import { BAR_COLORS, THEME_COLORS } from '@/shared/config'
-import { useMediaQuery } from '@/shared/lib'
+import { elementsIn, useMediaQuery } from '@/shared/lib'
 
 const DARK_SCHEME = '(prefers-color-scheme: dark)'
 
@@ -28,7 +28,7 @@ export function ThemeProvider({ children }: { children: ReactNode }) {
     root.dataset.theme = painted
     const paint = () => {
       const colour = root.dataset.statusBar === 'card' ? BAR_COLORS[painted] : THEME_COLORS[painted]
-      for (const meta of document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')) {
+      for (const meta of elementsIn(document, 'meta[name="theme-color"]', HTMLMetaElement)) {
         meta.content = colour
       }
     }

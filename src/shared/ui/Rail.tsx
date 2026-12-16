@@ -9,6 +9,7 @@ import { Tabs } from '@base-ui/react/tabs'
 import { createContext, use, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, followPointer } from '@/shared/lib'
+import { ControlsPanel } from './ControlsPanel'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -40,8 +41,6 @@ export function Rail({
   panel?: ReactNode
 }) {
   return (
-    // The open panel sits beside the rail, not in it; the root adds no box, so both lay out in
-    // the caller's row as before.
     <Tabs.Root value={value} orientation="vertical" className="contents">
       <nav aria-label={label} className="flex w-19 shrink-0 flex-col gap-1 py-3 line-e">
         <Tabs.List aria-label={label} className="flex flex-col gap-1">
@@ -86,7 +85,6 @@ function RailFace({
   )
 }
 
-// With a value the button is a tab that opens that panel; without one it is a plain button.
 export function RailButton({
   label,
   icon,
@@ -202,7 +200,7 @@ export function RailPanel({
   const side = mode === 'left' || mode === 'right'
   const drag = (event: PointerEvent<HTMLElement>) => {
     if (!win || !floating || event.button !== 0) return
-    if ((event.target as Element).closest('button')) return
+    if (event.target instanceof Element && event.target.closest('button')) return
     event.preventDefault()
     const x = event.clientX
     const y = event.clientY
@@ -241,12 +239,9 @@ export function RailPanel({
       )
     }
   return (
-    <Tabs.Panel
+    <ControlsPanel
       value={open}
       render={<section />}
-      // Its header's buttons come first, so the panel needs no Tab stop, and one would take focus
-      // from clicks on its blank space.
-      tabIndex={undefined}
       style={{
         ...(width === null || !(side || floating) ? {} : { width }),
         ...(floating && win
@@ -332,6 +327,6 @@ export function RailPanel({
           />
         </>
       ) : null}
-    </Tabs.Panel>
+    </ControlsPanel>
   )
 }

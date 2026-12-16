@@ -1,3 +1,9 @@
+const isKeyRecord = (value: unknown): value is Record<string, string> =>
+  typeof value === 'object' &&
+  value !== null &&
+  !Array.isArray(value) &&
+  Object.values(value).every((each) => typeof each === 'string')
+
 export function secretKeys(): Record<string, string> {
   const raw = Deno.env.get('SUPABASE_SECRET_KEYS')
   if (!raw) {
@@ -5,7 +11,8 @@ export function secretKeys(): Record<string, string> {
       'SUPABASE_SECRET_KEYS is not set — create publishable and secret API keys for the project',
     )
   }
-  return JSON.parse(raw) as Record<string, string>
+  const parsed: unknown = JSON.parse(raw)
+  return isKeyRecord(parsed) ? parsed : {}
 }
 
 export function secretKey(): string {
