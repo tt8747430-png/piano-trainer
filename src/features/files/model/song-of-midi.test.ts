@@ -77,6 +77,20 @@ describe('a MIDI import', () => {
     ])
   })
 
+  it('keeps a short note before a rest at its written length', () => {
+    const { played } = imported([
+      track('Melody', [
+        [72, 0, at(0.25)],
+        [74, at(1), at(2)],
+      ]),
+    ])
+
+    expect(played).toEqual([
+      [72, 0, QUARTER / 4],
+      [74, QUARTER, QUARTER],
+    ])
+  })
+
   it('keeps a note far shorter and softer than the rest', () => {
     const read = songOfMidi(
       standardMidiFile([

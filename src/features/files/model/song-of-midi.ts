@@ -71,7 +71,8 @@ function gridError(take: Take, step: Tick): number {
 const ofKey = (key: MidiQuantize) => (grid: Duration) =>
   `${grid.value}${grid.tuplet ? 't' : ''}` === key && grid.dots === 0
 
-const AS_WRITTEN = { fillGaps: false, graces: false } as const
+// A file's notes are kept as written: no gap is filled and no note's length is read as touch.
+const AS_WRITTEN = { fillGaps: false, graces: false, staccato: false, tenuto: false } as const
 
 function snapped(take: Take, quantize: MidiQuantize): QuantisedNote[] {
   const grids = takeGrids(take.meter)
