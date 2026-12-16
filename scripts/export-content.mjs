@@ -10,12 +10,16 @@ const vite = await createServer({
   logLevel: 'error',
 })
 const { exportContent } = await vite.ssrLoadModule('/src/app/content/export-content.ts')
+const { contentJsonSchemas } = await vite.ssrLoadModule('/src/app/content/content-json-schemas.ts')
 
 const records = exportContent()
 const out = `${root}content-export`
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out)
 writeFileSync(`${out}/items.json`, JSON.stringify(records))
+mkdirSync(`${out}/schemas`)
+for (const { kind, schema } of contentJsonSchemas())
+  writeFileSync(`${out}/schemas/${kind}.json`, `${JSON.stringify(schema, null, 2)}\n`)
 
 const literal = (value) => `'${JSON.stringify(value).replaceAll("'", "''")}'::jsonb`
 const row = ({ kind, id, version, meta, body }) =>
