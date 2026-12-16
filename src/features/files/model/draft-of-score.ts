@@ -1,5 +1,12 @@
 import type { PatternId } from '@/entities/pattern'
-import { keyText, PIECE_TEMPO, tempoUpTo, type HandId, type LyricsStaff } from '@/entities/piece'
+import {
+  BAR_LIMIT,
+  keyText,
+  PIECE_TEMPO,
+  tempoUpTo,
+  type HandId,
+  type LyricsStaff,
+} from '@/entities/piece'
 import type {
   Draft,
   DraftBar,
@@ -11,6 +18,8 @@ import type {
 import { LEFT_OUT, type ReadBar, type ReadNote, type ReadScore } from '@/shared/lib/musicxml'
 import {
   barMarksOf,
+  barTicks,
+  isCompound,
   keySignature,
   NOTE_VOICES,
   TICKS_PER_BEAT,
@@ -91,12 +100,18 @@ function foundForm(score: ReadScore): Form {
     const keyChange = bar.key !== undefined && !sameKey(bar.key, key)
     if (bar.key) key = bar.key
     const next = bars[index + 1]
-    const lasting =
+    const holds = next === undefined || next.meter === undefined
+    // A meter of one bar stays an odd bar of the section only when it counts the same beat (a
+    // quarter, or a dotted quarter in compound time) and lasts at most the bars a chart allows.
+    const ownMeter =
       bar.meter !== undefined &&
-      bar.meter !== meter &&
-      (next === undefined || next.meter === undefined)
-    if (bar.meter && (next === undefined || next.meter === undefined)) meter = bar.meter
-    if (keyChange || lasting || bar.rehearsal)
+      (isCompound(bar.meter) !== isCompound(meter) ||
+        barTicks(bar.meter) > BAR_LIMIT * barTicks(meter))
+    const lasting = bar.meter !== undefined && bar.meter !== meter && (holds || ownMeter)
+    const newSection = keyChange || lasting || (bar.rehearsal ?? '') !== ''
+    // A section takes the meter of its first bar, so the bars after it are measured against that.
+    if (bar.meter && (holds || ownMeter || newSection)) meter = bar.meter
+    if (newSection)
       starts.push({ start: index, ...(bar.rehearsal ? { rehearsal: bar.rehearsal } : {}) })
   })
   const systems = bars.some((bar) => bar.lineStart)

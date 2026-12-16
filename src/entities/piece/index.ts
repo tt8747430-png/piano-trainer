@@ -36,6 +36,7 @@ export {
   stavesOf,
 } from './model/chart'
 export { keyText, musicOf, readMusic, sameMusic, type PieceMusic } from './model/music'
+export { BAR_LIMIT } from './model/parse-chart'
 export { HAND_IDS, type HandId } from './model/parse-hands'
 export { writePedalLine } from './model/pedal-line'
 export {

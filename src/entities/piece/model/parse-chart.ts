@@ -84,7 +84,8 @@ function multiRest(token: string): BarMarks | undefined {
   return count >= MULTI_REST.from && count <= MULTI_REST.to ? { multiRest: count } : undefined
 }
 
-const BAR_LIMIT = 4
+// A bar of its own length, inside a section, lasts at most four bars of the section's meter.
+export const BAR_LIMIT = 4
 
 export const NO_CHORD = '_'
 export const HIDDEN_CHORD = '_'
