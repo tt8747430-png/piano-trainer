@@ -12,7 +12,7 @@ import { keySignature, type Key } from './key'
 import { note, pitchClassOf, plainRoot, plainSpelling, type SpelledNote } from './note'
 import { pitchClass, type Midi, type PitchClass } from './pitch'
 import { keyTones, spellInKey } from './scale'
-import { TWO_HANDS_FROM } from './place'
+import { TWO_HANDS_FROM } from './tone'
 import type { ChordRole, Tone } from './tone'
 
 const LEFT_OUT = ['3rd', '5th', '9th', '11th'] as const satisfies readonly ChordRole[]

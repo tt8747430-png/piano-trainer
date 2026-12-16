@@ -3,8 +3,8 @@ import { MIDDLE_C } from './keyboard'
 import { pitchClassOf, type SpelledNote } from './note'
 import { midi, pitchClass, type Midi } from './pitch'
 import { spellScale, type ScaleKind } from './scale'
-import type { Tone } from './tone'
 import { romanFigure, scaleChords, type ChordNotes, type ScaleChord } from './scale-chord'
+import { TWO_HANDS_FROM, type Tone } from './tone'
 
 export interface PlacedTone {
   readonly tone: Tone
@@ -43,8 +43,6 @@ function inverted(tones: readonly Tone[], key: Midi, inversion: number): PlacedT
     .map((tone, i) => ({ tone, midi: midi(key + tone.semitones + (i < inversion ? 12 : 0)) }))
     .sort((a, b) => a.midi - b.midi)
 }
-
-export const TWO_HANDS_FROM = 5
 
 const HAND_KEYS = 5
 const PERFECT_FIFTH = 7

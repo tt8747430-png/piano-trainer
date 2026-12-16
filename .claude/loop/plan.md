@@ -30,6 +30,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-16, sixteenth; cloud session 01BrtnH1) "fix all and check also this" (on the report of the move onto Base UI: everything it left open; and the pasted Medium article "Mastering Modern React + Vite Folder Structure" by Sandesh Rathnayake, checked against this app's structure and practices)
 - [ ] (owner, 2026-12-16, fourteenth; cloud session 01BrtnH1) "yes and copy the code that you can copy" (yes to all four: the hand-built pieces onto Base UI Autocomplete, Combobox and NumberField; a splitter for the resizable and floating panels; @dnd-kit/react piloted on one sortable list; Empty, Skeleton and Undo-first patterns from Ant Design; copying MIT code where it can be copied)
 - [ ] (owner, 2026-12-16, thirteenth; cloud session 01BrtnH1) "what about copying the needed components from these or otehr best practices from these three first for example, but chekc also the other ones" (the pasted Prismic list of 19 React UI libraries; the first three are Material UI, Chakra UI and Ant Design)
 - [ ] (owner, 2026-12-16, twelfth; cloud session 01BrtnH1) "fix this and add the missings controls find also other components libraries that can help us improve all of our components" (on: the UI SDK's reorder in place of dnd-kit, its token input, tree and resizable panels; the score editor's own toolbars, tab lists, radio groups and listboxes under the checks)
