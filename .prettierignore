@@ -2,7 +2,6 @@ dist
 dev-dist
 coverage
 package-lock.json
-.superpowers
-.claude
+.claude/cache
 .impeccable
 public

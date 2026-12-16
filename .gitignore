@@ -7,7 +7,6 @@ coverage
 # Config lives in the host's environment variables (Vercel's) and, on a machine, in .env.local: never in git.
 .env*
 !.env.example
-.superpowers/
 .DS_Store
 *.tsbuildinfo
 # Impeccable: per-machine settings and working files (design.json, decision/ and surfaces/ are kept)
@@ -34,7 +33,6 @@ content-export/
 
 # Firecrawl CLI cache
 .firecrawl/
-__pycache__/
 
 # Session-context hook: the full context, rebuilt each session
 .claude/cache/

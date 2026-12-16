@@ -37,7 +37,7 @@ const fsdDependencyRules = [
     from: { element: { type: 'pages' } },
     disallow: { to: { element: { type: 'pages' } } },
     message:
-      'A page imports no other page: move what they share into a widget. See CLAUDE.md → Architecture.',
+      'A page imports no other page: move what they share into a widget. See piano-data/CLAUDE.md → Architecture.',
   },
   {
     disallow: {
@@ -45,7 +45,7 @@ const fsdDependencyRules = [
       dependency: { relationship: { to: '!internal' } },
     },
     message:
-      'Import another slice through its index.ts (e.g. @/entities/settings), never a deep path. See CLAUDE.md → Architecture.',
+      'Import another slice through its index.ts (e.g. @/entities/settings), never a deep path. See piano-data/CLAUDE.md → Architecture.',
   },
 ]
 
@@ -56,10 +56,8 @@ export default defineConfig(
     'coverage',
     'node_modules',
     'public',
-    '.superpowers',
     '.claude',
     '.impeccable',
-    'docs',
     'piano-data',
   ]),
   {
@@ -118,7 +116,7 @@ export default defineConfig(
             {
               regex: '^(?!\\.{1,2}/|@/)',
               message:
-                'The music kernel, the notation kernel, the arrangement engine and the exercises import no package. See CLAUDE.md → Architecture.',
+                'The music kernel, the notation kernel, the arrangement engine and the exercises import no package. See piano-data/CLAUDE.md → Architecture.',
             },
           ],
         },

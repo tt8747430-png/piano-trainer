@@ -34,6 +34,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- [x] (owner, 2026-12-16, fourth; cloud session 01BrtnH1) "now clean up all the configurations and scripts and so on" (done in piano-trainer only: unused packages, stale ignore entries and the root test pattern removed)
 - [x] (owner, 2026-12-16, third; cloud session 01BrtnH1) "now remove everything we dont need from this repo or move to
       piano data repo" then "no, i want the specs to be in the piano data, and the loop controls and script to
       constolidate and imrpove the structure and architecture and so on" then "the loop controls are in the trainer"
