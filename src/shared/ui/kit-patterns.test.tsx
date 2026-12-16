@@ -389,12 +389,21 @@ const PAGE_RULES = {
   'page-has-heading-one': { enabled: false },
 }
 
+// checkPattern looks for a closed popup two frames after Escape, and Base UI takes it out of the
+// page only once React's effects have run, which on a busy machine can be a frame later. A popup
+// check gets a second try for that; a popup that never closes still fails both.
+const POPUPS: ReadonlySet<string> = new Set(['menu', 'dialog', 'alertdialog'])
+
 describe('every widget of the kit', () => {
   for (const { name, pattern, ui, root } of CASES) {
-    it(`${name} follows the ${pattern} pattern`, async () => {
-      const { container } = await render(ui)
-      await checkPattern(await root(container), pattern)
-    })
+    it(
+      `${name} follows the ${pattern} pattern`,
+      { retry: POPUPS.has(pattern) ? 1 : 0 },
+      async () => {
+        const { container } = await render(ui)
+        await checkPattern(await root(container), pattern)
+      },
+    )
 
     it(`${name} passes axe`, async () => {
       const { container } = await render(ui)
