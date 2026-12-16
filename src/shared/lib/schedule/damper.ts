@@ -33,7 +33,10 @@ function stopping(damper: Damper, stops: (key: Midi) => boolean) {
   return { sounding: new Set([...damper.sounding].filter((key) => !stops(key))), stopped }
 }
 
-type Damped = { damper: Damper; stopped: Midi[] }
+interface Damped {
+  damper: Damper
+  stopped: Midi[]
+}
 
 function pressed(damper: Damper, key: Midi): Damped {
   const held = withKey(damper.held, key)

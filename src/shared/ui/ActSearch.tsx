@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { cn, matchesQuery } from '@/shared/lib'
 import { Dialog, DialogContent, DialogDescription, DialogTitle } from './primitives/dialog'
 
-export type SearchedAct = {
+export interface SearchedAct {
   readonly id: string
   readonly label: string
   readonly icon: ComponentType<{ className?: string; 'aria-hidden'?: boolean }>

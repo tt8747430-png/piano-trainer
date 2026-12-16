@@ -342,7 +342,10 @@ function nameHeads(svg: SVGSVGElement, score: Score, spell: NoteSpeller | undefi
   }
 }
 
-type Edge = { readonly x: number; readonly y: number }
+interface Edge {
+  readonly x: number
+  readonly y: number
+}
 
 function edgesOf(polygon: SVGPolygonElement): readonly Edge[] {
   return (polygon.getAttribute('points') ?? '')

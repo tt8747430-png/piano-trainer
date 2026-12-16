@@ -58,7 +58,7 @@ import { SheetField } from './SheetField'
 import { tempoAtCaret } from '../model/caret-marks'
 import { useMarkDispatch } from '../model/use-mark-dispatch'
 
-type Typed = {
+interface Typed {
   readonly kind:
     | 'tempo'
     | 'key'

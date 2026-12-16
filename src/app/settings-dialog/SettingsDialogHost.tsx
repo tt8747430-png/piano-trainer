@@ -28,7 +28,10 @@ const PAGES: Readonly<Record<string, (loaded: Screens) => ComponentType>> = {
   '/settings/privacy': (loaded) => loaded.ProfilePrivacyPage,
 }
 
-type Loaded = { readonly screens?: Screens; readonly admin?: AdminScreens }
+interface Loaded {
+  readonly screens?: Screens
+  readonly admin?: AdminScreens
+}
 
 const isAdminPath = (path: string) => path === '/admin' || path.startsWith('/admin/')
 

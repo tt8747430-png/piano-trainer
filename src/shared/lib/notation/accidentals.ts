@@ -47,7 +47,13 @@ interface Spelling {
   readonly courtesy: CourtesyRule
 }
 
-type Placed = { v: number; e: number; i: number; tick: number; note: WrittenNote }
+interface Placed {
+  v: number
+  e: number
+  i: number
+  tick: number
+  note: WrittenNote
+}
 
 function respelledBar(
   voices: readonly ScoreVoice[],

@@ -1,7 +1,10 @@
 import { singleStaff } from '@/shared/lib/notation'
 import { type Layer, type NoteLayer } from '@/entities/piece'
 
-type Rows = { readonly staves: readonly unknown[]; readonly leadSheet: boolean }
+interface Rows {
+  readonly staves: readonly unknown[]
+  readonly leadSheet: boolean
+}
 
 export function shownRows(draft: Rows): Layer[] {
   return [

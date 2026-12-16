@@ -23,7 +23,12 @@ const ICON = {
   scale: ScaleIcon,
 } as const
 
-type Place = { reached: boolean; passed: boolean; first: boolean; last: boolean }
+interface Place {
+  reached: boolean
+  passed: boolean
+  first: boolean
+  last: boolean
+}
 
 function StepRow({
   step,

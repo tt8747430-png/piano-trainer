@@ -73,7 +73,6 @@ export {
   type Style,
   type StyleBook,
 } from './model/styles'
-export { METHOD_PATTERNS } from './model/method-patterns'
 export { usePartName } from './ui/use-part-name'
 export { usePatternName } from './ui/use-pattern-name'
 export { useShelfName } from './ui/use-shelf-name'

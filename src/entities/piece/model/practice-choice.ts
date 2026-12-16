@@ -1,4 +1,4 @@
-import type { AccompanimentChoice } from '@/entities/pattern'
+import type { AccompanimentChoice } from '@/entities/pattern/@x/piece'
 import type { ChordSize, SpelledNote } from '@/shared/lib/music'
 
 export const SONG_VERSIONS = ['original', 'simple', 'easy'] as const

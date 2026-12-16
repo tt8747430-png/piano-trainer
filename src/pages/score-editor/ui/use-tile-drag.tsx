@@ -6,7 +6,10 @@ import { followPointer } from '@/shared/lib'
 const SLIP = 8
 const HOLD = 350
 
-type Ghost = { x: number; y: number }
+interface Ghost {
+  x: number
+  y: number
+}
 
 export function useTileDrag(face: ReactNode) {
   const [ghost, setGhost] = useState<Ghost | null>(null)

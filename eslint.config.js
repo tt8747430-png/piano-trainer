@@ -10,12 +10,24 @@ const FSD_LAYERS = ['app', 'pages', 'widgets', 'features', 'entities', 'shared']
 const SLICED_LAYERS = ['pages', 'widgets', 'features', 'entities']
 const KERNEL = ['music', 'notation', 'arrangement', 'exercise']
 const fsdDependencyRules = [
+  // A layer takes from the layers below it; within its own layer, only from its own files.
   ...FSD_LAYERS.map((from) => ({
     from: { element: { type: from } },
-    allow: [...FSD_LAYERS.slice(FSD_LAYERS.indexOf(from)), ...KERNEL].map((type) => ({
-      to: { element: { type } },
-    })),
+    allow: [
+      ...[...FSD_LAYERS.slice(FSD_LAYERS.indexOf(from) + 1), ...KERNEL].map((type) => ({
+        to: { element: { type } },
+      })),
+      { to: { element: { type: from } }, dependency: { relationship: { to: 'internal' } } },
+    ],
   })),
+  // An entity reaches another only through the cross-import file that one keeps for it,
+  // entities/<other>/@x/<itself>.ts (Feature-Sliced Design's @x notation).
+  {
+    from: { element: { type: 'entities' } },
+    allow: {
+      to: { element: { type: 'entities', fileInternalPath: '@x/{{from.captured.slice}}.ts' } },
+    },
+  },
   { from: { element: { type: 'music' } }, allow: [{ to: { type: 'music' } }] },
   {
     from: { element: { type: 'notation' } },
@@ -34,13 +46,8 @@ const fsdDependencyRules = [
     ],
   },
   {
-    from: { element: { type: 'pages' } },
-    disallow: { to: { element: { type: 'pages' } } },
-    message: 'A page imports no other page: move what they share into a widget.',
-  },
-  {
     disallow: {
-      to: { element: { type: SLICED_LAYERS }, internalPath: '!index.ts' },
+      to: { element: { type: SLICED_LAYERS, fileInternalPath: '!{index.ts,@x/*.ts}' } },
       dependency: { relationship: { to: '!internal' } },
     },
     message:
@@ -67,10 +74,10 @@ export default defineConfig(
       },
       'boundaries/elements': [
         { type: 'app', pattern: 'src/app' },
-        { type: 'pages', pattern: 'src/pages/*' },
-        { type: 'widgets', pattern: 'src/widgets/*' },
-        { type: 'features', pattern: 'src/features/*' },
-        { type: 'entities', pattern: 'src/entities/*' },
+        { type: 'pages', pattern: 'src/pages/*', capture: ['slice'] },
+        { type: 'widgets', pattern: 'src/widgets/*', capture: ['slice'] },
+        { type: 'features', pattern: 'src/features/*', capture: ['slice'] },
+        { type: 'entities', pattern: 'src/entities/*', capture: ['slice'] },
         { type: 'music', pattern: 'src/shared/lib/music' },
         { type: 'notation', pattern: 'src/shared/lib/notation' },
         { type: 'arrangement', pattern: 'src/shared/lib/arrangement' },
@@ -81,6 +88,8 @@ export default defineConfig(
     },
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],
+      // An object's shape is an interface (TypeScript's handbook: interface until a type alias is needed).
+      '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       '@typescript-eslint/no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },

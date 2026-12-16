@@ -127,7 +127,10 @@ export function fingerPart(notes: readonly PartNote[], hand: Hand): Finger[] {
     })
   const [first] = onsets
   if (!first) return []
-  type Path = { readonly cost: number; readonly shapes: readonly Shape[] }
+  interface Path {
+    readonly cost: number
+    readonly shapes: readonly Shape[]
+  }
   let paths: Path[] = first.shapes.map((shape) => ({
     cost: shape.cost + (shape.fingers.length === 1 && shape.fingers[0] === 3 ? -0.5 : 0),
     shapes: [shape],

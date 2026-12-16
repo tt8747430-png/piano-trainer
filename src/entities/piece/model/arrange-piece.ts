@@ -4,7 +4,7 @@ import {
   METHOD_PATTERNS,
   type PatternBook,
   type PatternChoice,
-} from '@/entities/pattern'
+} from '@/entities/pattern/@x/piece'
 import {
   arrange,
   isSimpleChart,

@@ -7,7 +7,10 @@ import { useGroups } from '@/shared/lib/groups'
 import { ActionMenu, RowsLoading, SettingsGroup } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
-export type MemberAsk = { readonly kind: 'remove'; readonly member: GroupMember }
+export interface MemberAsk {
+  readonly kind: 'remove'
+  readonly member: GroupMember
+}
 
 const ordered = (members: readonly GroupMember[]) =>
   [...members].sort((a, b) => Number(b.owner) - Number(a.owner) || Number(b.me) - Number(a.me))

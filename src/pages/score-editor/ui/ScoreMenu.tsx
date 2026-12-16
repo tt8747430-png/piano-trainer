@@ -41,7 +41,10 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { MapPitchesDialog } from './MapPitchesDialog'
 import { TransformScaleDialog } from './TransformScaleDialog'
 
-type Point = { readonly x: number; readonly y: number }
+interface Point {
+  readonly x: number
+  readonly y: number
+}
 
 const HALF_SPACE = 90
 

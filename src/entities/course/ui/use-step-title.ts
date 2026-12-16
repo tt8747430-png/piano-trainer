@@ -1,8 +1,8 @@
 import { useCallback } from 'react'
 import { useTranslation } from 'react-i18next'
-import { lessonById, lessonPlace } from '@/entities/lesson'
-import { entryTitles, useRepertoire } from '@/entities/piece'
-import type { Step, StepKind } from '@/entities/step'
+import { lessonById, lessonPlace } from '@/entities/lesson/@x/course'
+import { entryTitles, useRepertoire } from '@/entities/piece/@x/course'
+import type { Step, StepKind } from '@/entities/step/@x/course'
 import { localText, useLocale } from '@/shared/i18n'
 import { courseLesson } from '../model/selectors'
 

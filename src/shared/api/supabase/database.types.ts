@@ -7,7 +7,7 @@ interface DocumentTable {
   Relationships: []
 }
 
-export type Database = {
+export interface Database {
   __InternalSupabase: {
     PostgrestVersion: '14.18'
   }

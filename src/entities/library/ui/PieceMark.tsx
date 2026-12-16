@@ -1,4 +1,4 @@
-import { IncipitStaff, type Entry } from '@/entities/piece'
+import { IncipitStaff, type Entry } from '@/entities/piece/@x/library'
 import { TileMark } from '@/shared/ui'
 import { useLibrary } from '../model/context'
 import { FOLDER_PICTURE_ICONS } from './folder-pictures'

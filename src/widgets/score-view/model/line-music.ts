@@ -179,7 +179,11 @@ export function staffOfLayer(staves: ScoreLayout['staves'], layer: Layer): Staff
   return box ? { staff, ...box } : undefined
 }
 
-type StaffBox = { readonly staff: StaffId; readonly top: number; readonly bottom: number }
+interface StaffBox {
+  readonly staff: StaffId
+  readonly top: number
+  readonly bottom: number
+}
 
 export function stavesSpan(boxes: readonly StaffBox[]): StaffBox | undefined {
   const [first, ...rest] = boxes

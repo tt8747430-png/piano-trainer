@@ -19,7 +19,7 @@ function OutsideToolbar({ children }: { children: ReactNode }) {
   return <InToolbar value={false}>{children}</InToolbar>
 }
 
-type ItemProps = {
+interface ItemProps {
   disabled?: boolean | undefined
   focusableWhenDisabled?: boolean | undefined
   nativeButton?: boolean | undefined

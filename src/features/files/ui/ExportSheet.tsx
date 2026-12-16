@@ -22,7 +22,7 @@ import {
   type GraphicsFormat,
 } from '../model/export-graphics'
 
-export type ExportFiles = {
+export interface ExportFiles {
   readonly musicXml?: ((format?: MusicXmlFormat) => void) | undefined
   readonly midi: () => void
   readonly midiAligned?: (() => void) | undefined
@@ -32,7 +32,7 @@ export type ExportFiles = {
   readonly parts?: boolean | undefined
 }
 
-type Row = {
+interface Row {
   key: string
   title: string
   icon: LucideIcon

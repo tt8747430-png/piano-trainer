@@ -16,7 +16,7 @@ export interface EditAction {
   readonly publish?: ReactNode
 }
 
-export type ScreenHeaderProps = {
+export interface ScreenHeaderProps {
   title: string
   back?: ReactNode
   tools?: ReactNode

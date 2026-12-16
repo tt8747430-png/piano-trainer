@@ -17,7 +17,7 @@
     "build": "NODE_OPTIONS=--max-old-space-size=4096 tsc -b && vite build",
     "preview": "vite preview",
     "typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc -b",
-    "lint": "eslint .",
+    "lint": "eslint . && npm run -s cycles",
     "test": "vitest run",
     "test:changed": "vitest run --changed",
     "test:related": "vitest related --run",

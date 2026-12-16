@@ -1,5 +1,4 @@
-import { BUILT_IN_PATTERNS } from '@/entities/pattern'
-import type { PatternId } from '@/entities/pattern'
+import { BUILT_IN_PATTERNS, type PatternId } from '@/entities/pattern/@x/piece'
 import { isOneOf } from '@/shared/lib'
 import type { HandNote, Performance } from '@/shared/lib/arrangement'
 import {

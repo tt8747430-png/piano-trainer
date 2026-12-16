@@ -12,7 +12,10 @@ export type DraftLoad<T> =
 
 type DraftSaved = 'idle' | 'saving' | 'saved' | 'offline' | 'failed'
 
-export type Unreadable = { readonly ok: false; readonly reason: 'unreadable' }
+export interface Unreadable {
+  readonly ok: false
+  readonly reason: 'unreadable'
+}
 
 export interface DraftSpec<T> {
   readonly kind: ContentKind

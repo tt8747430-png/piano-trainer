@@ -6,7 +6,7 @@ const STILL_PX = 10
 
 type FingerTap = 2 | 3
 
-type Touchdown = {
+interface Touchdown {
   readonly at: number
   readonly fingers: number
   readonly starts: ReadonlyMap<number, { readonly x: number; readonly y: number }>

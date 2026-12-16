@@ -209,7 +209,7 @@ export const docToAbout = (doc: DocNode, locale: Locale): About =>
   nodeSections(doc.content ?? [], locale)
 
 function nodeSections(nodes: readonly DocNode[], locale: Locale): LessonSection[] {
-  type Writing = {
+  interface Writing {
     heading: LocalText
     style?: BlockStyle
     blocks: LessonBlock[]

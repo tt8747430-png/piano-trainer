@@ -11,7 +11,11 @@ export interface TickRange {
   readonly to: Tick
 }
 
-type Bar = { readonly startTick: Tick; readonly ticks: Tick; readonly time: TimeSignature }
+interface Bar {
+  readonly startTick: Tick
+  readonly ticks: Tick
+  readonly time: TimeSignature
+}
 
 export function beatGrid(measures: readonly Bar[]): BeatMark[] {
   return measures.flatMap((bar, measure) => {

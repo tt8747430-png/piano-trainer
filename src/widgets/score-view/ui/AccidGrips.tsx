@@ -10,7 +10,11 @@ import type { SheetLineBars } from '../model/line-music'
 
 const OFF = 12
 
-type Held = { readonly id: string; readonly dx: number; readonly dy: number }
+interface Held {
+  readonly id: string
+  readonly dx: number
+  readonly dy: number
+}
 
 const accidOf = (head: Head) => document.getElementById(head.id)?.querySelector('g.accid')
 
