@@ -38,3 +38,6 @@ scripts/youtube-transcripts/state/
 # Firecrawl CLI cache
 .firecrawl/
 __pycache__/
+
+# Session-context hook: the full context, rebuilt each session
+.claude/cache/

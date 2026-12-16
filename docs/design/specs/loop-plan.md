@@ -34,6 +34,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- [x] (owner, 2026-12-16, first; cloud session 01BrtnH1) "update the hooks with the best practices" (done: SessionStart context cut to fit the 10,000-character limit, full text in `.claude/cache/session-context.md`; PreCompact prints summary instructions; fork source, timeouts, fail-soft without `piano-data/`)
+
 - [ ] (owner, 2026-12-12, first; cloud session 01BrtnH1) "push to main" then "push to main and then fix all then
       push again" (pushed 767bdd5f6 with the six simple-to-compound tests red; now: a tick grid per bar, every
       import report closed, the full suite green, then main again). Built: a tick grid per bar (001, 007, 083 whole);
