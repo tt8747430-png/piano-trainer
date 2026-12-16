@@ -34,6 +34,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- [x] (owner, 2026-12-16, second; cloud session 01BrtnH1) "now merge with main and switch to main and remove this branch" (done: fast-forwarded into main, branch deleted)
 - [x] (owner, 2026-12-16, first; cloud session 01BrtnH1) "update the hooks with the best practices" (done: SessionStart context cut to fit the 10,000-character limit, full text in `.claude/cache/session-context.md`; PreCompact prints summary instructions; fork source, timeouts, fail-soft without `piano-data/`)
 
 - [ ] (owner, 2026-12-12, first; cloud session 01BrtnH1) "push to main" then "push to main and then fix all then
