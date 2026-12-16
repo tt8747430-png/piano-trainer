@@ -1,4 +1,4 @@
-import { isMethodCode, METHODS, type PatternFit, type PatternId } from '@/entities/pattern'
+import { isMethodCode, METHODS, type PatternFit, type PatternId } from '@/entities/pattern/@x/piece'
 import { reharmonize, type Chart, type ChartChord, type StaffMusic } from '@/shared/lib/arrangement'
 import { beatsToTicks, isCompound, type ChordSize, type Tick } from '@/shared/lib/music'
 import { ContentError } from './content-error'

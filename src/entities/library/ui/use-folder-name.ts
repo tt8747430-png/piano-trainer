@@ -1,4 +1,4 @@
-import { isSongCollectionId, SONG_COLLECTIONS } from '@/entities/piece'
+import { isSongCollectionId, SONG_COLLECTIONS } from '@/entities/piece/@x/library'
 import { localText, useLocale } from '@/shared/i18n'
 import type { FolderId } from '../model/types'
 

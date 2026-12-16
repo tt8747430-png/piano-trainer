@@ -1,4 +1,4 @@
-import type { PieceId } from '@/entities/piece'
+import type { PieceId } from '@/entities/piece/@x/progress'
 
 export type LessonKey = ChordLessonKey | `${PieceId}:bars:${number}-${number}`
 

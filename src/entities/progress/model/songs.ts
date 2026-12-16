@@ -1,5 +1,5 @@
 import { isCount, isRecord } from '@/shared/lib'
-import type { PieceId } from '@/entities/piece'
+import type { PieceId } from '@/entities/piece/@x/progress'
 import { HANDS, type Hands } from '@/shared/lib/schedule'
 
 export interface SongPlay {

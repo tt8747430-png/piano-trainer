@@ -1,4 +1,4 @@
-import { noticeOf, type Notice } from '@/entities/notification'
+import { noticeOf, type Notice } from '@/entities/notification/@x/progress'
 import { badgesOf } from './badges'
 import { levelOf, MILESTONES, type ProfileFigures } from './milestones'
 

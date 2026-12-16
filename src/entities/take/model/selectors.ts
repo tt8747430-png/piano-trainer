@@ -1,4 +1,4 @@
-import type { PieceId } from '@/entities/piece'
+import type { PieceId } from '@/entities/piece/@x/take'
 import type { TakesState } from './store'
 import { NOTES_ROOM, type Take, type TakeId } from './types'
 

@@ -1,7 +1,7 @@
 import { isRecord } from '@/shared/lib'
-import { readAbout, type About, type Lesson } from '@/entities/lesson'
-import type { PieceId } from '@/entities/piece'
-import { isStage, type Stage } from '@/entities/step'
+import { readAbout, type About, type Lesson } from '@/entities/lesson/@x/course'
+import type { PieceId } from '@/entities/piece/@x/course'
+import { isStage, type Stage } from '@/entities/step/@x/course'
 import { isLocalText, isWrittenText, type LocalText } from '@/shared/i18n'
 
 export const SHELVES = ['beginner', 'intermediate', 'technique', 'chords', 'method-books'] as const

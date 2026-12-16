@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import { PIECE_TEMPO } from '@/entities/piece'
+import { PIECE_TEMPO } from '@/entities/piece/@x/take'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { isMeter, midi, PIANO } from '@/shared/lib/music'
 import type { PedalKind } from '@/shared/lib/schedule'

@@ -149,7 +149,6 @@ export {
   selectRecordingSync,
   selectSongVersions,
   selectVersion,
-  songCollections,
   versionableEntry,
 } from './model/selectors'
 export { shelfOf } from './model/shelf'

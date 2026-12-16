@@ -1,4 +1,4 @@
-import type { Stage } from '@/entities/step'
+import type { Stage } from '@/entities/step/@x/exercise'
 import type { LocalText } from '@/shared/i18n'
 import type { Inversion, ScaleKind } from '@/shared/lib/music'
 import type { SwingFeel } from '@/shared/lib/schedule'

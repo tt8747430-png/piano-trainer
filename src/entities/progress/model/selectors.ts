@@ -1,9 +1,9 @@
-import type { PieceId } from '@/entities/piece'
+import type { PieceId } from '@/entities/piece/@x/progress'
 import type { SkillId } from '@/shared/lib/music'
 import { CHORD_HOLDS, type ChordLessonKey, type LessonKey } from './lessons'
 import { NO_ANSWERS } from './mastery'
 import type { Answer, ProgressState, RunKey, TrainerRecord } from './types'
-import type { StepId } from '@/entities/step'
+import type { StepId } from '@/entities/step/@x/progress'
 
 export const selectLearned = (state: ProgressState) => state.learned
 export const selectDays = (state: ProgressState) => state.days

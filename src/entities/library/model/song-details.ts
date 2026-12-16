@@ -1,4 +1,4 @@
-import { isStage, type Stage } from '@/entities/step'
+import { isStage, type Stage } from '@/entities/step/@x/library'
 import { isOneOf, isRecord } from '@/shared/lib'
 
 export const SONG_GENRES = [

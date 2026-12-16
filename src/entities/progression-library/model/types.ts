@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import type { PatternId } from '@/entities/pattern'
+import type { PatternId } from '@/entities/pattern/@x/progression-library'
 import { isLocalText, isWrittenText, type LocalText } from '@/shared/i18n'
 import { readsAsNumerals, type ChordSize, type ChurchMode } from '@/shared/lib/music'
 

@@ -3,7 +3,7 @@ import { liveTempoOf, type LiveTempo } from './live-tempo'
 import { scoreCommentOf, type ScoreComment } from './score-comments'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 import type { StoreApi } from 'zustand/vanilla'
-import { isPatternId } from '@/entities/pattern'
+import { isPatternId } from '@/entities/pattern/@x/piece'
 import {
   createSavedStore,
   isCount,

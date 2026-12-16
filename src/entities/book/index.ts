@@ -1,2 +1,1 @@
-export { METHOD_BOOK_IDS, isMethodBookId, type BookId, type MethodBookId } from './model/types'
-export { BOOKS, METHOD_BOOK_NAMES } from './content/books'
+export { METHOD_BOOK_IDS, isMethodBookId } from './model/types'

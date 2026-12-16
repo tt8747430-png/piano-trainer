@@ -1,4 +1,4 @@
-import type { Lesson } from '@/entities/lesson'
+import type { Lesson } from '@/entities/lesson/@x/course'
 import { note } from '@/shared/lib/music'
 
 const rhFG: Lesson = {

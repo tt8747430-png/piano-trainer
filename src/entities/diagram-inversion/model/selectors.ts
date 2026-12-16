@@ -1,4 +1,4 @@
-import type { PieceId } from '@/entities/piece'
+import type { PieceId } from '@/entities/piece/@x/diagram-inversion'
 import type { ChosenInversions } from './chosen'
 import type { DiagramInversionsState } from './store'
 

@@ -1,4 +1,4 @@
-import { factsOf, type Piece } from '@/entities/piece'
+import { factsOf, type Piece } from '@/entities/piece/@x/progression-library'
 import {
   chordSymbol,
   findNumerals,

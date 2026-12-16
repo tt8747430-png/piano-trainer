@@ -1,9 +1,9 @@
 import type { HandNote } from '@/shared/lib/arrangement'
 import { OTHER_VOICES, TICKS_PER_BEAT, type Clef, type Tick } from '@/shared/lib/music'
 import { CLEF_TOKEN, COURTESY_MARK, CROSS_MARK, voiceToken } from './parse-hands'
-import { pitchText } from './music'
 import { writeMarks } from './note-marks'
 import { beatsText } from './beats'
+import { pitchText } from './note-text'
 
 export const noteText = (n: HandNote) =>
   `${pitchText(n)}${n.courtesy ? COURTESY_MARK : ''}${n.cross ? CROSS_MARK : ''}${n.finger === undefined ? '' : `^${n.finger}`}`

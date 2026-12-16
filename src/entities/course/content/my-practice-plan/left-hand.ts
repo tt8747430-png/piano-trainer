@@ -1,5 +1,5 @@
 import { C_MAJOR, note } from '@/shared/lib/music'
-import type { Lesson } from '@/entities/lesson'
+import type { Lesson } from '@/entities/lesson/@x/course'
 
 const leftHand: Lesson = {
   id: 'left-hand',

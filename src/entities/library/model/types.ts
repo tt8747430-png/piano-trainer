@@ -1,4 +1,4 @@
-import type { PieceId, SongCollectionId } from '@/entities/piece'
+import type { PieceId, SongCollectionId } from '@/entities/piece/@x/library'
 import { isOneOf } from '@/shared/lib'
 import type { Paint } from '@/shared/ui'
 

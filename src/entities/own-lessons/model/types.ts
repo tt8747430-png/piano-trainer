@@ -1,5 +1,5 @@
-import { FOLDER_PAINTS, isFolderPicture, type FolderLook } from '@/entities/library'
-import type { Lesson } from '@/entities/lesson'
+import { FOLDER_PAINTS, isFolderPicture, type FolderLook } from '@/entities/library/@x/own-lessons'
+import type { Lesson } from '@/entities/lesson/@x/own-lessons'
 import type { LocalText } from '@/shared/i18n'
 import { isOneOf, isRecord } from '@/shared/lib'
 

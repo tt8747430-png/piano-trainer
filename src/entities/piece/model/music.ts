@@ -1,11 +1,4 @@
-import {
-  writtenOctave,
-  type Accidental,
-  type Key,
-  type Midi,
-  type SpelledNote,
-  OPEN_KEY_TEXT,
-} from '@/shared/lib/music'
+import { type Key, OPEN_KEY_TEXT } from '@/shared/lib/music'
 import type { Chart, StaffMusic } from '@/shared/lib/arrangement'
 import { chartOf, stavesOf } from './chart'
 import { HEADER_FIELDS } from './score-header'
@@ -170,16 +163,3 @@ export function keyText(key: Key): KeyText {
   }
   return `${letter}${KEY_ACCIDENTALS[accidental]}${key.minor ? 'm' : ''}`
 }
-
-const ASCII_ACCIDENTALS: Readonly<Record<Accidental, string>> = {
-  [-3]: 'bbb',
-  [-2]: 'bb',
-  [-1]: 'b',
-  0: '',
-  1: '#',
-  2: '##',
-  3: '###',
-}
-
-export const pitchText = (n: { readonly midi: Midi; readonly spelled: SpelledNote }): string =>
-  `${n.spelled.letter}${ASCII_ACCIDENTALS[n.spelled.accidental]}${writtenOctave(n.midi, n.spelled)}`

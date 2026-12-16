@@ -1,5 +1,5 @@
 import { isRecord } from '@/shared/lib'
-import { isStage, type Stage, type Step } from '@/entities/step'
+import { isStage, type Stage, type Step } from '@/entities/step/@x/lesson'
 import { isLocalText, type LocalText } from '@/shared/i18n'
 import { CHORD_FAMILIES, SCALE_KINDS } from '@/shared/lib/music'
 
