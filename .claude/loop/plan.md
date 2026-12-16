@@ -23,13 +23,14 @@ after every compaction, so the plan is read from the file, never from a summary.
 ## Now
 
 - Loop: running
-- Session: 737222ea-2fd0-5bb0-8783-f6f5e0a91a8d
-- Area: `score-editor`
-- Item: yes and copy the code: Empty/Skeleton kit parts where used
-- Reached: Every part Base UI has is now on Base UI: search palette, action search, number entry, radio groups, toolbars, tab lists. Drags speak en and ru. Browser suite steady (5 clean runs); @dnd-kit/react pilot not merged (waits for 1.0)
+- Session: 1f93c084-cd1f-5c59-84be-b45177490970
+- Area: `content`
+- Item: consolidation: content to the database (A8): parsers merged, then the build snapshot
+- Reached: Supabase matches the code (150 rows); parsers per kind built, merging; agents: i18n, error-reports switch and MIDI, parsers
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-16, twentieth; cloud session 01BrtnH1) "next start the loop for the consolidation plan and don't stop" (the order in piano-data/specs/consolidation.md: content to the database (A6, A8) first, its parsers in flight; then the kit, scores, built-in and own, collections, progress)
 - [ ] (owner, 2026-12-16, nineteenth; cloud session 01BrtnH1) "but this is not a correct thought process" (on: letting missing Supabase access decide the content plan, and taking the spec's storage choice unexamined; decide each kind's home and format on merit from sources first, then plan, then ask for any access needed)
 - [ ] (owner, 2026-12-16, eighteenth; cloud session 01BrtnH1) "now i want you to extract all the strings from the code an check whether they need to be hardcoded in the text or read from external format, and refactor all to use proper format and better implementations and structure and architecture design and check the legacy workarounds and other code refactor rules"
 - [x] (owner, 2026-12-16, eighth; cloud session 01BrtnH1) "i wanted to check if every test checks real behaviour" (done: mutation-tested with Stryker; bugs caught in the code the tests run 46% → 75% for the file import modules and 45% → 58% for the MuseScore converter; new tests for the file picker, the MIDI importer, the export and MuseScore lines and signs)
