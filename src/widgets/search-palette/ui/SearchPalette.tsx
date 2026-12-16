@@ -1,14 +1,7 @@
+import { Autocomplete } from '@base-ui/react/autocomplete'
 import { useRouter } from '@tanstack/react-router'
 import { Search, X } from 'lucide-react'
-import {
-  useDeferredValue,
-  useId,
-  useMemo,
-  useRef,
-  useState,
-  type KeyboardEvent,
-  type ReactNode,
-} from 'react'
+import { useDeferredValue, useMemo, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useStore } from 'zustand'
 import { selectRecentSearches } from '@/entities/views'
@@ -61,7 +54,7 @@ interface Option {
 
 interface Section {
   readonly heading: string
-  readonly options: readonly Option[]
+  readonly items: readonly Option[]
 }
 
 const SUGGESTED_PAGES = ['chords', 'metronome'] as const
@@ -167,22 +160,16 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
             : undefined,
         }
       })
-      return [{ heading: t('suggested'), options: [...goOn, ...pages] }]
+      return [{ heading: t('suggested'), items: [...goOn, ...pages] }]
     }
     return paletteGroups(searchIndex(index, wanted, typedEntry(wanted, names))).map((group) => ({
       heading: t(`groups.${group.id}`),
-      options: group.entries.map(result),
+      items: group.entries.map(result),
     }))
   }, [typing, wanted, learned, stepTitle, index, names, t, locale])
-  const options = sections.flatMap((section) => section.options)
-  const [active, setActive] = useState(0)
-  const at = Math.min(active, options.length - 1)
-  const listId = useId()
   const fieldRef = useRef<HTMLInputElement>(null)
-  const optionId = (option: Option) => `${listId}-${option.id}`
   const ask = (text: string) => {
     setQuery(text)
-    setActive(0)
     fieldRef.current?.focus()
   }
 
@@ -191,121 +178,108 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
     onClose()
     void router.navigate(option.link)
   }
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    const step = { ArrowDown: 1, ArrowUp: -1 }[event.key]
-    if (step !== undefined && options.length > 0) {
-      event.preventDefault()
-      setActive((at + step + options.length) % options.length)
-    } else if (event.key === 'Enter' && options[at]) {
-      event.preventDefault()
-      choose(options[at])
-    }
-  }
-  const current = options[at]
 
   const content = (
-    <div className="flex min-h-0 flex-1 flex-col gap-3">
-      <label className="flex h-12 shrink-0 items-center gap-2 rounded-control bg-card pr-1 pl-3 text-muted-foreground ring-1 ring-border focus-within:ring-foreground/35">
-        <Search aria-hidden className="size-4.5 shrink-0" />
-        <input
-          ref={fieldRef}
-          role="combobox"
-          aria-label={t('field')}
-          aria-expanded
-          aria-controls={listId}
-          aria-autocomplete="list"
-          aria-activedescendant={current ? optionId(current) : undefined}
-          placeholder={t('placeholder')}
-          autoComplete="off"
-          spellCheck={false}
-          value={query}
-          onChange={(event) => {
-            setQuery(event.target.value)
-            setActive(0)
-          }}
-          onKeyDown={onKeyDown}
-          className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
-        />
-        {query === '' ? null : (
-          <button
-            type="button"
-            aria-label={t('clear')}
-            onClick={() => ask('')}
-            className="grid size-11 shrink-0 place-items-center rounded-control hover:text-foreground"
-          >
-            <X aria-hidden className="size-4.5" />
-          </button>
-        )}
-      </label>
-      <div className="-mx-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 scrollbar-none">
-        {!typing && recent.length > 0 ? (
-          <section className="mb-2 flex flex-col gap-2 pt-2">
-            <div className="-my-2.5 flex items-center justify-between">
-              <Caps>{t('recent')}</Caps>
-              <button
-                type="button"
-                className="h-11 rounded-control px-1 text-subhead font-semibold text-link"
-                onClick={() => forgetSearches(views)}
-              >
-                {t('clearRecent')}
-              </button>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {recent.map((each) => (
-                <Chip key={each} onClick={() => ask(each)}>
-                  {each}
-                </Chip>
-              ))}
-            </div>
-          </section>
-        ) : null}
-        <div id={listId} role="listbox" aria-label={t('title')} className="flex flex-col gap-3">
-          {sections.map((section) => (
-            <PaletteSection
-              key={section.heading}
-              section={section}
-              active={wide ? current : undefined}
-              optionId={optionId}
-              onHover={(option) => setActive(options.indexOf(option))}
-              onChoose={choose}
-            />
-          ))}
-        </div>
-        {typing && options.length === 0 ? (
-          <Said
-            icon={Search}
-            title={t('none', { query: wanted.trim() })}
-            description={t('noneHint')}
-            quiet
-            action={
-              <button type="button" onClick={() => ask('')}>
-                {t('clear')}
-              </button>
-            }
+    <Autocomplete.Root
+      inline
+      open
+      items={sections}
+      filter={null}
+      value={query}
+      onValueChange={setQuery}
+      itemToStringValue={(option: Option) => option.title}
+      autoHighlight
+      keepHighlight
+    >
+      <div className="flex min-h-0 flex-1 flex-col gap-3">
+        <label className="flex h-12 shrink-0 items-center gap-2 rounded-control bg-card pr-1 pl-3 text-muted-foreground ring-1 ring-border focus-within:ring-foreground/35">
+          <Search aria-hidden className="size-4.5 shrink-0" />
+          <Autocomplete.Input
+            ref={fieldRef}
+            aria-label={t('field')}
+            placeholder={t('placeholder')}
+            spellCheck={false}
+            className="h-full min-w-0 flex-1 bg-transparent text-base text-foreground outline-none placeholder:text-muted-foreground"
           />
+          {query === '' ? null : (
+            <button
+              type="button"
+              aria-label={t('clear')}
+              onClick={() => ask('')}
+              className="grid size-11 shrink-0 place-items-center rounded-control hover:text-foreground"
+            >
+              <X aria-hidden className="size-4.5" />
+            </button>
+          )}
+        </label>
+        <div className="-mx-4 flex min-h-0 flex-1 flex-col gap-3 overflow-y-auto overscroll-contain px-4 scrollbar-none">
+          {!typing && recent.length > 0 ? (
+            <section className="mb-2 flex flex-col gap-2 pt-2">
+              <div className="-my-2.5 flex items-center justify-between">
+                <Caps>{t('recent')}</Caps>
+                <button
+                  type="button"
+                  className="h-11 rounded-control px-1 text-subhead font-semibold text-link"
+                  onClick={() => forgetSearches(views)}
+                >
+                  {t('clearRecent')}
+                </button>
+              </div>
+              <div className="flex flex-wrap gap-2">
+                {recent.map((each) => (
+                  <Chip key={each} onClick={() => ask(each)}>
+                    {each}
+                  </Chip>
+                ))}
+              </div>
+            </section>
+          ) : null}
+          <Autocomplete.List aria-label={t('title')} className="flex flex-col gap-3 empty:hidden">
+            {(section: Section) => (
+              <PaletteSection
+                key={section.heading}
+                section={section}
+                lit={wide}
+                onChoose={choose}
+              />
+            )}
+          </Autocomplete.List>
+          <Autocomplete.Empty className="empty:hidden">
+            <Said
+              icon={Search}
+              title={t('none', { query: wanted.trim() })}
+              description={t('noneHint')}
+              quiet
+              action={
+                <button type="button" onClick={() => ask('')}>
+                  {t('clear')}
+                </button>
+              }
+            />
+          </Autocomplete.Empty>
+        </div>
+        {wide ? (
+          <div
+            aria-label={t('keys.label')}
+            className="-mx-4 flex shrink-0 gap-4 px-5 pt-3 text-footnote text-muted-foreground shadow-[inset_0_1px_0_var(--color-muted)]"
+          >
+            <span className="flex items-center gap-1">
+              <Kbd>↑</Kbd>
+              <Kbd>↓</Kbd>
+              <span className="ms-0.5">{t('keys.move')}</span>
+            </span>
+            <span className="flex items-center gap-1">
+              <Kbd>↵</Kbd>
+              <span className="ms-0.5">{t('keys.open')}</span>
+            </span>
+            <span className="flex items-center gap-1">
+              <Kbd>Esc</Kbd>
+              <span className="ms-0.5">{t('keys.close')}</span>
+            </span>
+          </div>
         ) : null}
       </div>
-      {wide ? (
-        <div
-          aria-label={t('keys.label')}
-          className="-mx-4 flex shrink-0 gap-4 px-5 pt-3 text-footnote text-muted-foreground shadow-[inset_0_1px_0_var(--color-muted)]"
-        >
-          <span className="flex items-center gap-1">
-            <Kbd>↑</Kbd>
-            <Kbd>↓</Kbd>
-            <span className="ms-0.5">{t('keys.move')}</span>
-          </span>
-          <span className="flex items-center gap-1">
-            <Kbd>↵</Kbd>
-            <span className="ms-0.5">{t('keys.open')}</span>
-          </span>
-          <span className="flex items-center gap-1">
-            <Kbd>Esc</Kbd>
-            <span className="ms-0.5">{t('keys.close')}</span>
-          </span>
-        </div>
-      ) : null}
-    </div>
+    </Autocomplete.Root>
   )
 
   if (!wide)
@@ -331,12 +305,8 @@ export function SearchPalette({ initial, onClose }: { initial: string; onClose: 
   )
 }
 
-function Caps({ id, children }: { id?: string; children: ReactNode }) {
-  return (
-    <p id={id} className="px-4 caps">
-      {children}
-    </p>
-  )
+function Caps({ children }: { children: ReactNode }) {
+  return <p className="px-4 caps">{children}</p>
 }
 
 function Chip({ onClick, children }: { onClick: () => void; children: ReactNode }) {
@@ -351,58 +321,56 @@ function Chip({ onClick, children }: { onClick: () => void; children: ReactNode 
   )
 }
 
+// Only the laptop palette, driven by the keyboard, shows the highlight; on a phone the first row
+// would look pressed before anything is touched.
 function PaletteSection({
   section,
-  active,
-  optionId,
-  onHover,
+  lit,
   onChoose,
 }: {
   section: Section
-  active: Option | undefined
-  optionId: (option: Option) => string
-  onHover: (option: Option) => void
+  lit: boolean
   onChoose: (option: Option) => void
 }) {
   const { t } = useTranslation('search')
-  const headingId = useId()
   return (
-    <div role="group" aria-labelledby={headingId} className="flex flex-col gap-2">
-      <Caps id={headingId}>{section.heading}</Caps>
+    <Autocomplete.Group items={section.items} className="flex flex-col gap-2">
+      <Autocomplete.GroupLabel render={<p />} className="px-4 caps">
+        {section.heading}
+      </Autocomplete.GroupLabel>
       <div className="overflow-hidden card">
-        {section.options.map((option) => (
-          <div
-            key={option.id}
-            id={optionId(option)}
-            role="option"
-            aria-selected={option === active}
-            onMouseMove={() => onHover(option)}
-            onClick={() => onChoose(option)}
-            className={cn(
-              'flex min-h-15 cursor-pointer items-center gap-3 px-3 py-2 shadow-[inset_0_-1px_0_var(--color-hairline)] last:shadow-none',
-              option === active && 'bg-muted',
-            )}
-          >
-            {option.picture}
-            <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-              <span className="line-clamp-2 text-base/[normal] font-semibold text-pretty">
-                {option.title}
+        <Autocomplete.Collection>
+          {(option: Option) => (
+            <Autocomplete.Item
+              key={option.id}
+              value={option}
+              onClick={() => onChoose(option)}
+              className={cn(
+                'flex min-h-15 cursor-pointer items-center gap-3 px-3 py-2 shadow-[inset_0_-1px_0_var(--color-hairline)] last:shadow-none',
+                lit && 'data-highlighted:bg-muted',
+              )}
+            >
+              {option.picture}
+              <span className="flex min-w-0 flex-1 flex-col gap-0.5">
+                <span className="line-clamp-2 text-base/[normal] font-semibold text-pretty">
+                  {option.title}
+                </span>
+                {option.detail ? (
+                  <span className="line-clamp-1 text-footnote/[normal] text-muted-foreground">
+                    {option.detail}
+                  </span>
+                ) : null}
               </span>
-              {option.detail ? (
-                <span className="line-clamp-1 text-footnote/[normal] text-muted-foreground">
-                  {option.detail}
+              {option.archived ? (
+                <span className="flex h-6 shrink-0 items-center rounded-pill bg-muted px-2 text-xs font-semibold text-muted-foreground">
+                  {t('archived')}
                 </span>
               ) : null}
-            </span>
-            {option.archived ? (
-              <span className="flex h-6 shrink-0 items-center rounded-pill bg-muted px-2 text-xs font-semibold text-muted-foreground">
-                {t('archived')}
-              </span>
-            ) : null}
-            <OpensMark />
-          </div>
-        ))}
+              <OpensMark />
+            </Autocomplete.Item>
+          )}
+        </Autocomplete.Collection>
       </div>
-    </div>
+    </Autocomplete.Group>
   )
 }
