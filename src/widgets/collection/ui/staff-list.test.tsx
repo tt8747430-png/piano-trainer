@@ -68,7 +68,7 @@ describe('StaffList', () => {
     render(<Staves saved={saved} />)
     const handle = page.getByRole('button', { name: 'Move Voice' })
     await expect.element(handle).toHaveAttribute('aria-roledescription', 'sortable')
-    ;(handle.element() as HTMLElement).focus()
+    handle.element().focus()
 
     await press('[Space]')
     await expect.poll(announced).toBe('Picked up Voice.')
@@ -87,7 +87,7 @@ describe('StaffList', () => {
     render(<Staves saved={saved} />)
     const handle = page.getByRole('button', { name: 'Move Voice' })
     await expect.element(handle).toBeInTheDocument()
-    ;(handle.element() as HTMLElement).focus()
+    handle.element().focus()
 
     await press('[Space]')
     await press('[ArrowDown]')
@@ -105,7 +105,7 @@ describe('StaffList', () => {
     render(<Staves saved={saved} />)
     const handle = page.getByRole('button', { name: 'Переместить: Voice' })
     await expect.element(handle).toHaveAttribute('aria-roledescription', 'перетаскиваемый элемент')
-    ;(handle.element() as HTMLElement).focus()
+    handle.element().focus()
 
     await press('[Enter]')
     await expect.poll(announced).toBe('«Voice» поднята.')

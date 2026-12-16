@@ -1,9 +1,10 @@
 import { useLayoutEffect, useRef, type KeyboardEvent, type RefObject } from 'react'
+import { elementsIn } from './elements'
 
 const ONE_SEARCH_WITHIN_MS = 500
 
 const optionsOf = (list: HTMLElement): HTMLElement[] => [
-  ...list.querySelectorAll<HTMLElement>('[role="option"]'),
+  ...elementsIn(list, '[role="option"]', HTMLElement),
 ]
 
 export function useListboxKeys(list: RefObject<HTMLElement | null>) {

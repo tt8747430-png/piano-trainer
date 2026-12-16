@@ -1,5 +1,6 @@
 import { useEffect, useRef, type ReactNode } from 'react'
 import { Listbox } from '@/shared/ui'
+import { elementIn } from '@/shared/lib'
 
 interface SheetChoice {
   readonly key: string
@@ -27,7 +28,7 @@ export function ListPage({
 }) {
   const list = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const chosen = list.current?.querySelector<HTMLElement>('[role="option"][tabindex="0"]')
+    const chosen = elementIn(list.current, '[role="option"][tabindex="0"]', HTMLElement)
     chosen?.focus({ preventScroll: true })
     chosen?.scrollIntoView?.({ block: 'center' })
   }, [])

@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { cn } from '@/shared/lib'
+import { cn, elementsIn } from '@/shared/lib'
 import { usualName } from './usual-name'
 import {
   note,
@@ -21,7 +21,7 @@ const BLACK: ReadonlyMap<number, readonly [SpelledNote, SpelledNote]> = new Map(
 const COLUMNS = 4
 
 function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
-  const choices = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')]
+  const choices = elementsIn(event.currentTarget, '[role="radio"]', HTMLElement)
   const at = choices.findIndex((choice) => choice === document.activeElement)
   if (at < 0) return
   const current = choices[at]

@@ -4,6 +4,7 @@ import type { Tick } from '@/shared/lib/music'
 import { caretLine, ScoreMark, type ScoreLayout, type Span } from '@/shared/ui/score'
 import { CaretShown } from '../model/caret-shown'
 import { staffOfLayer } from '../model/line-music'
+import { closestOf } from '@/shared/lib'
 
 const CLEAR = 16
 
@@ -49,7 +50,7 @@ export function EditorCaret({
   const drawn = use(CaretShown)
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const line = caret.current?.closest<HTMLElement>('[data-slot="sheet-line"]')
+      const line = closestOf(caret.current, '[data-slot="sheet-line"]', HTMLElement)
       if (!line) return
       const margin = line.clientWidth / 4
       if (

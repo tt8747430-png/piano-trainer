@@ -1,4 +1,5 @@
 import { layerNumber, noteId, type Score } from '@/shared/lib/notation'
+import { elementsIn } from '@/shared/lib'
 
 type Side = 'left' | 'right'
 
@@ -49,7 +50,7 @@ export function turnBeamlets(svg: SVGSVGElement, score: Score) {
         return x === null ? [] : [x]
       },
     )
-    for (const polygon of beam.querySelectorAll<SVGPolygonElement>(':scope > polygon')) {
+    for (const polygon of elementsIn(beam, ':scope > polygon', SVGPolygonElement)) {
       const points = pointsOf(polygon)
       const xs = points.map(([x]) => x)
       const from = Math.min(...xs)

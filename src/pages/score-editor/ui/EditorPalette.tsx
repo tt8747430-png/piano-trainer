@@ -17,7 +17,7 @@ import {
 } from '@/entities/settings'
 import { chosenNotes } from '@/features/edit-score'
 import { setPaletteCategory } from '@/features/preferences'
-import { cn, useScrollMotion } from '@/shared/lib'
+import { cn, elementIn, useScrollMotion } from '@/shared/lib'
 import { PickerLayoutContext } from '@/shared/ui/pickers/picker-layout'
 import { COARSE_REACH, ControlsPanel, KeysWait, Toolbar, ToolbarItem } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
@@ -260,7 +260,7 @@ function Sections() {
 }
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
-  const section = box.querySelector<HTMLElement>(`[data-category="${category}"]`)
+  const section = elementIn(box, `[data-category="${category}"]`, HTMLElement)
   return section
     ? section.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
     : null
@@ -355,7 +355,7 @@ function CategoryStrip({
   const motionOf = useScrollMotion()
   useEffect(() => {
     const box = strip.current
-    const button = box?.querySelector<HTMLElement>(`[data-for="${current}"]`)
+    const button = elementIn(box, `[data-for="${current}"]`, HTMLElement)
     if (!box || !button) return
     const left = button.offsetLeft - box.offsetLeft - (box.clientWidth - button.offsetWidth) / 2
     box.scrollTo?.({ left, behavior: motionOf })

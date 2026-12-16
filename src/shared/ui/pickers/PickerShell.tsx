@@ -1,6 +1,6 @@
 import { ChevronsUpDown } from 'lucide-react'
 import { useId, useState, type ReactElement, type ReactNode } from 'react'
-import { cn, useMediaQuery } from '@/shared/lib'
+import { cn, elementIn, useMediaQuery } from '@/shared/lib'
 import { Popover, PopoverContent, PopoverTrigger } from '../primitives/popover'
 import { Sheet, SheetContent, SheetTrigger } from '../Sheet'
 
@@ -39,11 +39,10 @@ export function PickerShell({
   const id = useId()
   const sheet = useMediaQuery(SHEET_WIDTH)
   const focus = () => {
-    const start = document.querySelector<HTMLElement>(`[data-picker-start="${id}"]`)
+    const start = elementIn(document, `[data-picker-start="${id}"]`, HTMLElement)
     return (
-      (start?.hasAttribute('tabindex')
-        ? start
-        : start?.querySelector<HTMLElement>('[tabindex="0"]')) ?? true
+      (start?.hasAttribute('tabindex') ? start : elementIn(start, '[tabindex="0"]', HTMLElement)) ??
+      true
     )
   }
   const panel = { close: () => setOpen(false), start: { 'data-picker-start': id } }

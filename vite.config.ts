@@ -1,6 +1,5 @@
-import { readFileSync } from 'node:fs'
-import { findPackageJSON } from 'node:module'
 import { fileURLToPath, URL } from 'node:url'
+import baseUiPackage from '@base-ui/react/package.json' with { type: 'json' }
 import tailwindcss from '@tailwindcss/vite'
 import { playwright } from '@vitest/browser-playwright'
 import react from '@vitejs/plugin-react'
@@ -12,13 +11,7 @@ import { THEME_COLORS } from './src/shared/config/theme-colors.ts'
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
-const baseUiParts = Object.keys(
-  (
-    JSON.parse(readFileSync(findPackageJSON('@base-ui/react', import.meta.url) ?? '', 'utf8')) as {
-      exports: Record<string, unknown>
-    }
-  ).exports,
-)
+const baseUiParts = Object.keys(baseUiPackage.exports)
   .filter((path) => path.startsWith('./') && !path.includes('*') && !path.endsWith('.json'))
   .map((path) => `@base-ui/react/${path.slice(2)}`)
 const BROWSER_TEST_DEPS = [

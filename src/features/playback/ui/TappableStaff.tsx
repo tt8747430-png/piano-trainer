@@ -5,7 +5,7 @@ import { printedSymbol, type Tick } from '@/shared/lib/music'
 import type { Score, StaffId, TimedMusic } from '@/shared/lib/notation'
 import { runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { cn } from '@/shared/lib'
+import { cn, elementsIn } from '@/shared/lib'
 import { LazyScoreView, type ShownKeys } from '@/shared/ui'
 import { notesShown } from '../model/notes-example'
 import { namesAt, noteColumns, passage, staffAt } from '../model/staff-taps'
@@ -77,10 +77,7 @@ export function TappableStaff({
   const step = (event: KeyboardEvent<HTMLButtonElement>) => {
     const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
     if (by === 0) return
-    const notes = [
-      ...(event.currentTarget.parentElement?.querySelectorAll<HTMLButtonElement>('[data-note]') ??
-        []),
-    ]
+    const notes = elementsIn(event.currentTarget.parentElement, '[data-note]', HTMLButtonElement)
     const next = notes[notes.indexOf(event.currentTarget) + by]
     if (!next) return
     event.preventDefault()

@@ -39,6 +39,7 @@ import { localText, useKeyName, useLocale } from '@/shared/i18n'
 import {
   cn,
   downloadFile,
+  elementIn,
   fileTitle,
   LANDSCAPE_PHONE,
   LAPTOP,
@@ -417,7 +418,7 @@ export function ChordPlayer({
     hand.editShown((sheet) => moveChordAcross(sheet, place, to))
     setPicked(to)
     requestAnimationFrame(() =>
-      document.querySelector<HTMLElement>(`[data-place="${to.section}-${to.index}"]`)?.focus(),
+      elementIn(document, `[data-place="${to.section}-${to.index}"]`, HTMLElement)?.focus(),
     )
   })
   const acts = useMemo<TileActs & { add(section: number, typed?: string): void }>(

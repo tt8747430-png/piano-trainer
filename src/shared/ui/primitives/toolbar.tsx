@@ -7,6 +7,7 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { closestOf, elementsIn } from '@/shared/lib'
 
 const InToolbar = createContext(false)
 
@@ -58,7 +59,7 @@ const plain = (event: KeyboardEvent) =>
   !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
 
 function itemsOf(bar: HTMLElement): HTMLElement[] {
-  return [...bar.querySelectorAll<HTMLElement>(ITEM)].filter(
+  return elementsIn(bar, ITEM, HTMLElement).filter(
     (item) =>
       item.closest('[role=toolbar]') === bar &&
       !item.matches(':disabled') &&
@@ -89,7 +90,7 @@ function ToolbarRoot({
   const keys = (event: Parameters<NonNullable<ToolbarPrimitive.Root.Props['onKeyDown']>>[0]) => {
     onKeyDown?.(event)
     const bar = event.currentTarget
-    const item = event.target instanceof Element ? event.target.closest<HTMLElement>(ITEM) : null
+    const item = event.target instanceof Element ? closestOf(event.target, ITEM, HTMLElement) : null
     const fromAControlWithItsOwnArrows =
       event.defaultPrevented || !item || item.closest('[role=toolbar]') !== bar
     if (fromAControlWithItsOwnArrows) {

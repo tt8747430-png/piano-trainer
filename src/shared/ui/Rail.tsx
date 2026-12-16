@@ -200,7 +200,7 @@ export function RailPanel({
   const side = mode === 'left' || mode === 'right'
   const drag = (event: PointerEvent<HTMLElement>) => {
     if (!win || !floating || event.button !== 0) return
-    if ((event.target as Element).closest('button')) return
+    if (event.target instanceof Element && event.target.closest('button')) return
     event.preventDefault()
     const x = event.clientX
     const y = event.clientY

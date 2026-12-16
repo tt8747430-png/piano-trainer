@@ -1,4 +1,5 @@
 import { useEffect, type RefObject } from 'react'
+import { elementsIn } from './elements'
 
 const EDGE = { mouse: 70, touch: 60 } as const
 const MOST = { mouse: 13, touch: 10 } as const
@@ -19,7 +20,7 @@ function scrollerOf(target: EventTarget | null, host: HTMLElement): HTMLElement 
     at = at.parentElement
   )
     if (at instanceof HTMLElement && scrolls(at)) return at
-  for (const each of host.querySelectorAll<HTMLElement>('*')) if (scrolls(each)) return each
+  for (const each of elementsIn(host, '*', HTMLElement)) if (scrolls(each)) return each
   return null
 }
 

@@ -16,13 +16,8 @@ import {
   type ExerciseShelf,
 } from '@/entities/exercise'
 import type { ExercisePageSearch } from '@/pages/exercise'
-import {
-  KEY_MODES,
-  type KeyMode,
-  type PracticeLibraryView,
-  type PracticeSort,
-} from '@/features/manage-items'
-import { readNote, readText, valueOr, wholeIn } from '@/shared/lib'
+import { KEY_MODES, PRACTICE_SORTS, type PracticeLibraryView } from '@/features/manage-items'
+import { isOneOf, readNote, readText, valueOr, wholeIn } from '@/shared/lib'
 import { noteParam, parseNoteInOctave, PIANO } from '@/shared/lib/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
 import { isHands, routeSearch, type Input, type Raw } from './read-search'
@@ -94,15 +89,8 @@ const PRACTICE_LIBRARY_DEFAULTS: PracticeLibraryView = {
   stage: 'any',
   mode: 'any',
 }
-const isKeyMode = (value: unknown): value is KeyMode =>
-  typeof value === 'string' && (KEY_MODES as readonly string[]).includes(value)
-const PRACTICE_SORTS: readonly string[] = [
-  'group',
-  'name',
-  'level',
-] satisfies readonly PracticeSort[]
-const isPracticeSort = (value: unknown): value is PracticeSort =>
-  typeof value === 'string' && PRACTICE_SORTS.includes(value)
+const isKeyMode = isOneOf(KEY_MODES)
+const isPracticeSort = isOneOf(PRACTICE_SORTS)
 export function readPracticeLibrarySearch(raw: Raw): PracticeLibraryView {
   return {
     q: readText(raw.q, PRACTICE_LIBRARY_DEFAULTS.q),
