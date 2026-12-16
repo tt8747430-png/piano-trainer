@@ -1,6 +1,4 @@
-import { useMediaQuery, LAPTOP } from '@/shared/lib'
-
-const TABLET = '(min-width: 40rem)'
+import { LAPTOP, TABLET, useMediaQuery } from '@/shared/lib'
 
 export function useRowRoom(): number {
   const laptop = useMediaQuery(LAPTOP)

@@ -11,22 +11,23 @@ import {
 import { isMidiFile, MidiFileError } from '@/shared/lib/read-midi-file'
 import { songOfMidi, type MidiImportChoice } from './song-of-midi'
 import { songOfMusicXml, SongFileError, type ReadSong } from './song-of-music-xml'
+import { dotExtension, FILE_FORMATS } from '@/shared/lib'
 
 const MOST_BYTES = 20 * 1024 * 1024
 
 export const SONG_FILE_TYPES = [
-  '.musicxml',
-  '.mxl',
+  dotExtension(FILE_FORMATS.musicXml),
+  dotExtension(FILE_FORMATS.mxl),
   '.xml',
-  '.mscz',
-  '.mscx',
-  '.mid',
+  dotExtension(FILE_FORMATS.mscz),
+  dotExtension(FILE_FORMATS.mscx),
+  dotExtension(FILE_FORMATS.midi),
   '.midi',
-  'application/vnd.recordare.musicxml+xml',
-  'application/vnd.recordare.musicxml',
-  'application/x-musescore',
+  FILE_FORMATS.musicXml.type,
+  FILE_FORMATS.mxl.type,
+  FILE_FORMATS.mscz.type,
   'application/octet-stream',
-  'audio/midi',
+  FILE_FORMATS.midi.type,
   'audio/x-midi',
 ].join(',')
 

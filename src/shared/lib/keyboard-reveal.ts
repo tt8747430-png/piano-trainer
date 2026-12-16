@@ -5,6 +5,7 @@ import {
   subscribeKeyboard,
   visibleBottom,
 } from './keyboard-viewport'
+import { SLOT_HOOK } from './dom-hooks'
 
 interface RevealBand {
   readonly top: number
@@ -40,7 +41,7 @@ export function isTextField(node: EventTarget | null): node is HTMLElement {
   return node instanceof HTMLElement && node.isContentEditable === true
 }
 
-const TOP_CHROME = '[data-slot="screen-bar"]:not([data-hidden]), [data-slot="pinned"]'
+const TOP_CHROME = `${SLOT_HOOK.is('screen-bar')}:not([data-hidden]), ${SLOT_HOOK.is('pinned')}`
 
 function scrollerOf(field: HTMLElement): Element | null {
   if (field.closest('[role="dialog"], [role="alertdialog"]')) return null

@@ -21,6 +21,7 @@ import {
 } from 'lucide-react'
 import type { Paint } from '@/shared/ui'
 import { SelectionBarIcon } from '@/shared/ui'
+import { type AppPath, type AppPlace, isAt, isAtOrUnder, isUnder, pathTo } from '@/shared/lib'
 
 export interface SettingsPageEntry {
   readonly to:
@@ -45,7 +46,7 @@ export interface SettingsPageEntry {
     | 'pages.about'
   readonly icon: LucideIcon
   readonly paint: Paint
-  readonly under?: readonly string[]
+  readonly under?: readonly AppPlace[]
 }
 
 interface SettingsGroupEntry {
@@ -63,7 +64,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroupEntry[] = [
         title: 'pages.general',
         icon: SunMedium,
         paint: 'sky',
-        under: ['/settings/general/'],
+        under: ['/settings/general'],
       },
       { to: '/settings/appearance', title: 'pages.appearance', icon: Moon, paint: 'lilac' },
       { to: '/settings/storage', title: 'pages.storage', icon: Database, paint: 'grass' },
@@ -77,7 +78,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroupEntry[] = [
         title: 'pages.connectPiano',
         icon: Plug,
         paint: 'sky',
-        under: ['/settings/connect-piano/'],
+        under: ['/settings/connect-piano'],
       },
     ],
   },
@@ -113,7 +114,7 @@ export const SETTINGS_GROUPS: readonly SettingsGroupEntry[] = [
         title: 'pages.about',
         icon: Info,
         paint: 'sand',
-        under: ['/legal/'],
+        under: ['/legal'],
       },
     ],
   },
@@ -159,18 +160,26 @@ export type SettingsPlace =
   | { readonly kind: 'account' }
   | { readonly kind: 'admin'; readonly section: AdminSection | null }
 
+const SETTINGS: AppPath = '/settings'
+const ADMIN: AppPath = '/admin'
+const ADMIN_GROUPS = pathTo('/admin/$section', { section: 'groups' satisfies AdminSection })
+
+const isAtSlashed = (path: string, at: AppPath) => path === at || path === `${at}/`
+
+export const settingsPageAt = (path: string): string =>
+  isAt(path, SETTINGS) ? '/settings/general' : path
+
 export function settingsPlaceOf(path: string): SettingsPlace | null {
-  if (path === '/settings/account' || path.startsWith('/settings/account/'))
+  if (isAtOrUnder(path, '/settings/account') || isAt(path, '/settings/privacy'))
     return { kind: 'account' }
-  if (path === '/settings/privacy') return { kind: 'account' }
-  if (path === '/admin' || path === '/admin/') return { kind: 'admin', section: null }
-  if (path.startsWith('/admin/')) {
-    const section = path.slice('/admin/'.length).split('/')[0] ?? ''
+  if (isAtSlashed(path, ADMIN)) return { kind: 'admin', section: null }
+  if (isUnder(path, ADMIN)) {
+    const section = path.slice(`${ADMIN}/`.length).split('/')[0] ?? ''
     return isAdminSection(section) ? { kind: 'admin', section } : null
   }
   for (const group of SETTINGS_GROUPS)
     for (const page of group.pages)
-      if (path === page.to || page.under?.some((prefix) => path.startsWith(prefix)))
+      if (path === page.to || page.under?.some((place) => isUnder(path, place)))
         return { kind: 'page', to: page.to }
   return null
 }
@@ -178,16 +187,16 @@ export function settingsPlaceOf(path: string): SettingsPlace | null {
 export function settingsParentOf(
   path: string,
 ): '/settings/account' | '/settings/connect-piano' | '/settings/general' | '/admin/groups' | null {
-  if (path.startsWith('/settings/account/') || path === '/settings/privacy')
+  if (isUnder(path, '/settings/account') || isAt(path, '/settings/privacy'))
     return '/settings/account'
-  if (path.startsWith('/settings/connect-piano/')) return '/settings/connect-piano'
-  if (path.startsWith('/settings/general/')) return '/settings/general'
-  if (path.startsWith('/admin/groups/')) return '/admin/groups'
+  if (isUnder(path, '/settings/connect-piano')) return '/settings/connect-piano'
+  if (isUnder(path, '/settings/general')) return '/settings/general'
+  if (path.startsWith(`${ADMIN_GROUPS}/`)) return '/admin/groups'
   return null
 }
 
 export function opensInDialog(path: string): boolean {
-  if (path === '/settings' || path === '/settings/') return true
-  if (path.startsWith('/legal/')) return false
+  if (isAtSlashed(path, SETTINGS)) return true
+  if (isUnder(path, '/legal')) return false
   return settingsPlaceOf(path) !== null
 }

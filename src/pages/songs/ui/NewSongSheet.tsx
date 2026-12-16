@@ -1,5 +1,5 @@
 import { useNavigate } from '@tanstack/react-router'
-import { useState, type FormEvent, type ReactNode } from 'react'
+import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi, type FolderId } from '@/entities/library'
 import { TITLE_MAX, usePiecesStoreApi, type SongCollectionId } from '@/entities/piece'
@@ -61,6 +61,7 @@ export function NewSongSheet({
   builtIn?: SongCollectionId | undefined
 }) {
   const { t } = useTranslation('songs')
+  const newSongId = useId()
   const keyName = useKeyName()
   const store = usePiecesStoreApi()
   const library = useLibraryStoreApi()
@@ -121,7 +122,7 @@ export function NewSongSheet({
         <div className="flex flex-col gap-2">
           <Button
             type="submit"
-            form="new-song"
+            form={newSongId}
             size="lg"
             className="w-full"
             disabled={!named || making}
@@ -133,7 +134,7 @@ export function NewSongSheet({
         </div>
       }
     >
-      <form id="new-song" onSubmit={submit} className="flex flex-col gap-5">
+      <form id={newSongId} onSubmit={submit} className="flex flex-col gap-5">
         <label className="flex flex-col gap-2">
           <span className="mx-1 caps">{t('making.name')}</span>
           <input

@@ -2,14 +2,7 @@ import type { Midi } from '@/shared/lib/music'
 import type { KitPiece, PitchedInstrument, Sound } from '@/shared/lib/schedule'
 import type { SampleLoader } from './sample-loader'
 import { createSampler, pianoRelease, type Sampler, type SamplerVoice } from './sampler'
-
-export const SAMPLE_SETS = {
-  piano: 'piano',
-  pianoLight: 'piano-light',
-  bassElectric: 'bass-electric',
-  bassUpright: 'bass-upright',
-  drums: 'drums',
-} as const
+import { SAMPLE_SETS } from './sample-files'
 
 const LEVEL = { piano: 1, pianoLight: 0.5, bass: 0.8, drums: 0.7 } as const
 

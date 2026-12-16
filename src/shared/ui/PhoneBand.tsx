@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { cn, useUp } from '@/shared/lib'
 import { GoToStartGlyph, PlayGlyph } from './Band'
 import { Toolbar, ToolbarItem } from './Toolbar'
+import { STATUS_BAR_HOOK } from './dom-hooks'
 
 const ROUND =
   'relative grid size-11 shrink-0 cursor-pointer place-items-center rounded-pill text-foreground transition-colors duration-quick hover:duration-0 ease-out disabled:cursor-default disabled:opacity-50 data-on:text-bar-on'
@@ -13,9 +14,9 @@ export function PhoneBand({ label, children }: { label: string; children: ReactN
   const up = useUp()
   useLayoutEffect(() => {
     const root = document.documentElement
-    root.dataset.statusBar = 'card'
+    root.setAttribute(STATUS_BAR_HOOK.attribute, 'card')
     return () => {
-      delete root.dataset.statusBar
+      root.removeAttribute(STATUS_BAR_HOOK.attribute)
     }
   }, [])
   return (

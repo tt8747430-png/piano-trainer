@@ -1,0 +1,23 @@
+import { dataHook } from './data-hook'
+
+export type HookedSlot =
+  | 'sheet-line'
+  | 'sheet-page'
+  | 'page-canvas'
+  | 'sheet-pill'
+  | 'score'
+  | 'caret'
+  | 'notes-chosen'
+  | 'loop'
+  | 'washed'
+  | 'screen-bar'
+  | 'pinned'
+  | 'dialog-content'
+  | 'alert-dialog-content'
+  | 'notes-zone'
+  | 'key-grid'
+  | 'chord-slot'
+
+export const GRIP_HOOK = dataHook<'start' | 'end'>('grip')
+export const BAR_HOOK = dataHook<number>('bar')
+export const SLOT_HOOK = dataHook<HookedSlot>('slot')

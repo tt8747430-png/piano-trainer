@@ -8,6 +8,7 @@ import { PublishScreen, type PublishItem, type usePublish } from '@/features/sha
 import { TileMark } from '@/shared/ui'
 import { PieceMark } from '@/entities/library'
 import { useSongByline } from '../model/use-song-byline'
+import { pathTo } from '@/shared/lib'
 
 export function SongPublish({
   piece,
@@ -47,7 +48,7 @@ export function OriginalPublish({ piece, title }: { piece: ChartPiece; title: st
       id={piece.id}
       draft={draft}
       title={title}
-      path={`/songs/${piece.id}`}
+      path={pathTo('/songs/$pieceId', { pieceId: piece.id })}
       view={<Link to="/songs/$pieceId" params={{ pieceId: piece.id }} />}
       unreadable={t('original.unreadable')}
       removable={!PIECES.some((each) => each.id === piece.id)}

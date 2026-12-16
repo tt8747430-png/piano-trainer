@@ -3,6 +3,8 @@ import { useSettingsStoreApi } from '@/entities/settings'
 import { setPaletteCategory, setSectionFolded } from '@/features/preferences'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import type { PaletteCategory } from '../model/palette-categories'
+import { SLOT_HOOK } from '@/shared/lib'
+import { CATEGORY_HOOK } from '../model/dom-hooks'
 
 const SECTION_KEYS: readonly PaletteCategory[] = [
   'notes',
@@ -26,11 +28,11 @@ export function useSectionKeys(show: (category: PaletteCategory) => void): void 
     requestAnimationFrame(() =>
       requestAnimationFrame(() => {
         const section = [
-          ...document.querySelectorAll<HTMLElement>(`[data-category="${category}"]`),
+          ...document.querySelectorAll<HTMLElement>(CATEGORY_HOOK.is(category)),
         ].find((each) => each.offsetParent !== null)
         section?.scrollIntoView({ block: 'start' })
         section
-          ?.querySelector<HTMLElement>('[data-slot=key-grid] button:not([aria-hidden=true])')
+          ?.querySelector<HTMLElement>(`${SLOT_HOOK.is('key-grid')} button:not([aria-hidden=true])`)
           ?.focus({
             preventScroll: true,
           })

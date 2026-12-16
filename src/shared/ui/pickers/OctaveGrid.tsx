@@ -1,5 +1,5 @@
 import type { KeyboardEvent } from 'react'
-import { cn } from '@/shared/lib'
+import { cn, dataHook } from '@/shared/lib'
 import { usualName } from './usual-name'
 import {
   note,
@@ -9,6 +9,7 @@ import {
   sameNote,
   type SpelledNote,
 } from '@/shared/lib/music'
+import { type PickerStart } from './picker-start'
 
 const BLACK: ReadonlyMap<number, readonly [SpelledNote, SpelledNote]> = new Map([
   [1, [note('C', 1), note('D', -1)]],
@@ -19,16 +20,18 @@ const BLACK: ReadonlyMap<number, readonly [SpelledNote, SpelledNote]> = new Map(
 ])
 
 const COLUMNS = 4
+const CELL_HOOK = dataHook<number>('cell')
+const HALF_HOOK = dataHook<number>('half')
 
 function moveFocus(event: KeyboardEvent<HTMLDivElement>) {
   const choices = [...event.currentTarget.querySelectorAll<HTMLElement>('[role="radio"]')]
   const at = choices.findIndex((choice) => choice === document.activeElement)
   if (at < 0) return
   const current = choices[at]
-  const cell = Number(current?.dataset.cell)
-  const half = Number(current?.dataset.half)
+  const cell = Number(CELL_HOOK.read(current))
+  const half = Number(HALF_HOOK.read(current))
   const inCell = (target: number) => {
-    const halves = choices.filter((choice) => Number(choice.dataset.cell) === target)
+    const halves = choices.filter((choice) => Number(CELL_HOOK.read(choice)) === target)
     return halves[Math.min(half, halves.length - 1)]
   }
   const next = {
@@ -56,7 +59,7 @@ export function OctaveGrid({
   split: boolean
   value: SpelledNote
   onChoose: (spelled: SpelledNote) => void
-  start?: { readonly 'data-picker-start': string }
+  start?: PickerStart
 }) {
   const cells = PITCH_CLASSES.map((pc) => {
     const black = BLACK.get(pc)
@@ -95,8 +98,8 @@ export function OctaveGrid({
                 role="radio"
                 aria-checked={on}
                 tabIndex={spelled === tabStop ? 0 : -1}
-                data-cell={pc}
-                data-half={half}
+                {...CELL_HOOK.on(pc)}
+                {...HALF_HOOK.on(half)}
                 onClick={() => onChoose(spelled)}
                 className={cn(
                   'flex min-w-0 flex-1 items-center justify-center font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 select-none focus-visible:-outline-offset-3',

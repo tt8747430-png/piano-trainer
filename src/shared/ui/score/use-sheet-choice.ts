@@ -1,5 +1,6 @@
 import { useEffect, useRef, type MouseEvent, type PointerEvent } from 'react'
 import { swallowClick, zoomOf } from '@/shared/lib'
+import { CHOOSE_AT_HOOK } from '../dom-hooks'
 
 const HOLD_MS = 450
 const STILL_PX = 8
@@ -19,9 +20,9 @@ export interface SheetChoice {
 }
 
 function barAt(x: number, y: number): number | null {
-  const bar = document.elementFromPoint(x, y)?.closest<HTMLElement>('[data-choose-at]')
-  const at = bar?.dataset.chooseAt
-  return at === undefined ? null : Number(at)
+  const bar = document.elementFromPoint(x, y)?.closest(CHOOSE_AT_HOOK.any)
+  const at = CHOOSE_AT_HOOK.read(bar)
+  return at === null ? null : Number(at)
 }
 
 function pointIn(element: HTMLElement, origin: SheetPoint, x: number, y: number): SheetPoint {
@@ -70,7 +71,7 @@ export function useSheetChoice(choice: SheetChoice) {
   )
 
   return (bar: number, origin: SheetPoint) => ({
-    'data-choose-at': bar,
+    ...CHOOSE_AT_HOOK.on(bar),
     onClick(event: MouseEvent<HTMLElement>) {
       const point =
         event.detail === 0

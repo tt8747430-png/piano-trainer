@@ -3,6 +3,7 @@ import { followsInversion, usePatternBook } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
 import { Dropdown, GroupAction, GroupLink, GroupRow, GroupRows } from '@/shared/ui'
 import { useSetup } from './setup-context'
+import { SETUP_PAGE_HOOK } from './dom-hooks'
 
 const INVERSIONS = [
   [0, 'root'],
@@ -26,7 +27,7 @@ export function AccompanimentRows() {
       <GroupLink
         label={t('pattern')}
         value={own ? t('yourMix', { pattern: name }) : name}
-        data-setup-page="pattern"
+        {...SETUP_PAGE_HOOK.on('pattern')}
         onClick={() => openPage('pattern')}
       />
       <GroupRow label={t('music:position.first')}>

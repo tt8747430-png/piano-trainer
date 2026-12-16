@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useLibraryLayout } from '@/entities/library'
@@ -25,6 +26,7 @@ export function SongsOverview() {
 
 function SongsPhone({ q }: { q: string }) {
   const { t } = useTranslation(['songs', 'common'])
+  const songsPlaylistsId = useId()
   const show = useSetSearch<SongsHome>()
   const query = q.trim()
   const page = useLibraryPage(null, { q })
@@ -54,8 +56,8 @@ function SongsPhone({ q }: { q: string }) {
       ) : (
         <div className="mt-4 flex flex-col gap-7">
           <AllSongsShelf songs={recent.view.groups.flatMap((group) => group.entries)} />
-          <section aria-labelledby="songs-playlists" className="flex flex-col gap-3">
-            <SectionHead id="songs-playlists" title={t('folder.list')} />
+          <section aria-labelledby={songsPlaylistsId} className="flex flex-col gap-3">
+            <SectionHead id={songsPlaylistsId} title={t('folder.list')} />
             <Playlists page={page} />
           </section>
           <div className="card overflow-hidden">

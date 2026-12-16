@@ -2,6 +2,9 @@ import type { User } from '@supabase/supabase-js'
 import { netResult, type NetOptions } from '../network'
 import type { Backend, PianoClient } from '../supabase'
 import type { Account, AccountRole, AuthGateway } from './types'
+import type { AppPath } from '@/shared/lib'
+
+const AUTH_CALLBACK: AppPath = '/auth/callback'
 
 const roleOf = (user: User): AccountRole => {
   const role: unknown = user.app_metadata.role
@@ -33,7 +36,7 @@ function functionError(error: unknown): Error {
 export function createSupabaseAuth(
   backend: Backend,
   {
-    callback = `${window.location.origin}/auth/callback`,
+    callback = `${window.location.origin}${AUTH_CALLBACK}`,
     online,
   }: NetOptions & { callback?: string } = {},
 ): AuthGateway {

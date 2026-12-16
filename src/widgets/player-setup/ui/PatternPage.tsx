@@ -34,6 +34,7 @@ import { usePatternLibrary } from '../model/use-pattern-library'
 import { FilterButton } from './FilterButton'
 import { PatternFoldCard } from './PatternFoldCard'
 import { PatternRow } from './PatternRow'
+import { CHOSEN_HOOK } from './dom-hooks'
 
 export function PatternPage({
   value,
@@ -81,7 +82,7 @@ export function PatternPage({
   const anyOpen = folds.some((fold) => isOpen(fold.id))
   const page = useRef<HTMLDivElement>(null)
   useEffect(() => {
-    const chosen = page.current?.querySelector<HTMLElement>('[data-chosen]')
+    const chosen = page.current?.querySelector<HTMLElement>(CHOSEN_HOOK.any)
     chosen?.focus({ preventScroll: true })
     chosen?.scrollIntoView?.({ block: 'center' })
   }, [])
@@ -135,7 +136,7 @@ export function PatternPage({
         <button
           type="button"
           aria-pressed={value === 'chart'}
-          data-chosen={value === 'chart' ? '' : undefined}
+          {...CHOSEN_HOOK.when(value === 'chart')}
           onClick={() => choose('chart')}
           className="flex min-h-15 items-center rounded-control bg-card px-3 text-left text-subhead font-medium transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3 aria-pressed:bg-chosen-honey aria-pressed:font-bold"
         >

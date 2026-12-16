@@ -7,7 +7,7 @@ import {
 } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
 import { PinnedKeyboard, useFoldKeys } from '@/features/playback'
-import { useMediaQuery } from '@/shared/lib'
+import { PAST_PHONE, useMediaQuery } from '@/shared/lib'
 import { isBlackKey, type Midi } from '@/shared/lib/music'
 import { Pinned, type ShownKeys, PianoHands, type KeyTag } from '@/shared/ui'
 import { chordKeyLabels } from '../model/chord-labels'
@@ -39,7 +39,7 @@ export function ChordStage({ chord, shown }: { chord: ChordView; shown: ShownKey
     }
   }, [chord, labels])
   const { folded } = useFoldKeys()
-  const laptop = useMediaQuery('(min-width: 48rem)')
+  const laptop = useMediaQuery(PAST_PHONE)
   const framed = framedChord(chord, range, rangeFrom)
   if (folded) return null
   if (!hands)

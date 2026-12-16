@@ -70,6 +70,7 @@ import { FoldHead, KeyGrid, PaletteSection, PanelGroup } from './palette-keys'
 import { ClefKeys, SymbolKeys, RepeatKeys, TempoKeys, TextKeys } from './ScoreKeys'
 import { CommentKeys } from './CommentKeys'
 import { TimePicker } from './TimePicker'
+import { CATEGORY_HOOK, CATEGORY_TAB_HOOK } from '../model/dom-hooks'
 
 const EASE = [0.22, 1, 0.36, 1] as const
 const FADE = 0.15
@@ -260,7 +261,7 @@ function Sections() {
 }
 
 const sectionTop = (box: HTMLElement, category: PaletteCategory): number | null => {
-  const section = box.querySelector<HTMLElement>(`[data-category="${category}"]`)
+  const section = box.querySelector<HTMLElement>(CATEGORY_HOOK.is(category))
   return section
     ? section.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop
     : null
@@ -355,7 +356,7 @@ function CategoryStrip({
   const motionOf = useScrollMotion()
   useEffect(() => {
     const box = strip.current
-    const button = box?.querySelector<HTMLElement>(`[data-for="${current}"]`)
+    const button = box?.querySelector<HTMLElement>(CATEGORY_TAB_HOOK.is(current))
     if (!box || !button) return
     const left = button.offsetLeft - box.offsetLeft - (box.clientWidth - button.offsetWidth) / 2
     box.scrollTo?.({ left, behavior: motionOf })
@@ -373,7 +374,7 @@ function CategoryStrip({
         return (
           <ToolbarItem key={category}>
             <button
-              data-for={category}
+              {...CATEGORY_TAB_HOOK.on(category)}
               type="button"
               title={name}
               aria-current={chosen}

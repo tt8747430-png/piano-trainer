@@ -11,7 +11,7 @@ import {
 } from '@/entities/progress'
 import { runPlaceOf, useRunName } from '@/features/trainer'
 import { useLocale } from '@/shared/i18n'
-import { clockSaid, useMediaQuery } from '@/shared/lib'
+import { clockSaid, TABLET, useMediaQuery } from '@/shared/lib'
 import { BackButton, ButtonLink, Docked, ScreenHeader, SettingsGroup } from '@/shared/ui'
 import { useToday } from '@/widgets/practice-days'
 import { RunHero, RunResults, StatTile } from '@/widgets/player'
@@ -19,7 +19,7 @@ import { useHistoryDay } from '../model/runs'
 
 function Retry({ run }: { run: QuizRun }) {
   const { t } = useTranslation('account')
-  const wide = useMediaQuery('(min-width: 40rem)')
+  const wide = useMediaQuery(TABLET)
   const place = runPlaceOf(run.key)
   if (!place) return null
   const retry = (

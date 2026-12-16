@@ -1,4 +1,4 @@
-import { OPEN_SETTINGS, useForgetScreens } from '@/shared/lib'
+import { OPEN_SETTINGS, pathTo, useForgetScreens } from '@/shared/lib'
 import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
@@ -308,7 +308,7 @@ export function useLibraryPage(
       },
     },
     leave: () => {
-      if (folder) forget(`/songs/folders/${folder.id}`)
+      if (folder) forget(pathTo('/songs/folders/$folderId', { folderId: folder.id }))
       void (folder?.parent
         ? navigate({
             to: '/songs/folders/$folderId',

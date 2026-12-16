@@ -1,10 +1,18 @@
 import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
-import { dateSaid, downloadFile, keepsSaves, safeLocalStorage } from '@/shared/lib'
+import {
+  dateSaid,
+  dotExtension,
+  downloadFile,
+  FILE_FORMATS,
+  keepsSaves,
+  mediaType,
+  safeLocalStorage,
+} from '@/shared/lib'
 import { RowButton, ConfirmDialog, Problem } from '@/shared/ui'
 import {
-  backupName,
+  backupTitle,
   hasOtherVersions,
   readBackup,
   restoreBackup,
@@ -34,8 +42,8 @@ export function BackupFields({
     const now = new Date()
     downloadFile(
       new TextEncoder().encode(writeBackup(storage, now)),
-      backupName(now),
-      'application/json',
+      backupTitle(now),
+      FILE_FORMATS.json,
     )
     keepStorage()
   }
@@ -76,7 +84,7 @@ export function BackupFields({
       <input
         ref={file}
         type="file"
-        accept="application/json,.json"
+        accept={`${mediaType(FILE_FORMATS.json)},${dotExtension(FILE_FORMATS.json)}`}
         aria-hidden
         className="sr-only"
         tabIndex={-1}

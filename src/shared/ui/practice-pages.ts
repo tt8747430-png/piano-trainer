@@ -1,4 +1,5 @@
 import { PAGE_TILES, type Tile } from './page-tiles'
+import { type AppPath, isAtOrUnder } from '@/shared/lib'
 
 export const PRACTICE_PAGES = {
   chords: { to: '/practice/chords', tile: PAGE_TILES.chords },
@@ -12,7 +13,7 @@ export const PRACTICE_PAGES = {
   metronome: { to: '/practice/metronome', tile: PAGE_TILES.metronome },
   circleOfFifths: { to: '/practice/circle-of-fifths', tile: PAGE_TILES.circleOfFifths },
   tuner: { to: '/practice/tuner', tile: PAGE_TILES.tuner },
-} as const satisfies Readonly<Record<string, { to: string; tile: Tile }>>
+} as const satisfies Readonly<Record<string, { to: AppPath; tile: Tile }>>
 export type PracticePageId = keyof typeof PRACTICE_PAGES
 
 export const PRACTICE_GROUPS = [
@@ -28,7 +29,7 @@ export const PRACTICE_PAGE_IDS: readonly PracticePageId[] = PRACTICE_GROUPS.flat
 export function practicePageAt(pathname: string): PracticePageId | null {
   const found = PRACTICE_PAGE_IDS.find((page) => {
     const { to } = PRACTICE_PAGES[page]
-    return pathname === to || pathname.startsWith(`${to}/`)
+    return isAtOrUnder(pathname, to)
   })
   return found ?? null
 }

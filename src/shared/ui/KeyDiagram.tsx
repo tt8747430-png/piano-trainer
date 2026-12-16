@@ -1,6 +1,7 @@
 import { useId } from 'react'
 import { cn, keyboardLayout } from '@/shared/lib'
 import type { KeyRange, Midi } from '@/shared/lib/music'
+import { MIDI_HOOK } from './dom-hooks'
 
 const WHITE = 15
 const HEIGHT = 72
@@ -70,7 +71,7 @@ export function KeyDiagram({
           .map((key) => (
             <rect
               key={key.midi}
-              data-midi={key.midi}
+              {...MIDI_HOOK.on(key.midi)}
               x={key.middle - BLACK.width / 2}
               y={0}
               width={BLACK.width}
@@ -86,7 +87,7 @@ export function KeyDiagram({
           return (
             <circle
               key={midi}
-              data-midi={midi}
+              {...MIDI_HOOK.on(midi)}
               data-held=""
               data-mark={mark}
               cx={middle}

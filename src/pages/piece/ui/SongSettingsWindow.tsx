@@ -23,7 +23,12 @@ import {
 } from '@/features/manage-items'
 import { songToShare, useShareSong } from '@/features/share'
 import { SongExportRows } from '@/features/files'
-import { useForgetScreens, type SettingsWindowPage, type SettingsWindowState } from '@/shared/lib'
+import {
+  pathTo,
+  type SettingsWindowPage,
+  type SettingsWindowState,
+  useForgetScreens,
+} from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { DangerGroup, RowButton, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
 import { PublishRow } from '@/widgets/document'
@@ -57,7 +62,11 @@ export function SongSettingsWindow({
   const acts = useLibraryActs()
   const forget = useForgetScreens()
   const trash = (id: PieceId) => {
-    forget(`/songs/${id}`, `/play/${id}`, `/edit/${id}`)
+    forget(
+      pathTo('/songs/$pieceId', { pieceId: id }),
+      pathTo('/play/$pieceId', { pieceId: id }),
+      pathTo('/edit/$pieceId', { pieceId: id }),
+    )
     void navigate({ to: '/songs', replace: true }).then(() => acts.trash([id]))
   }
   const danger = useRef<HTMLDivElement>(null)
@@ -76,7 +85,10 @@ export function SongSettingsWindow({
     const what = songToShare(
       piece,
       title,
-      selectView(router.options.context.views.getState(), `/play/${piece.id}`),
+      selectView(
+        router.options.context.views.getState(),
+        pathTo('/play/$pieceId', { pieceId: piece.id }),
+      ),
     )
     if (what) shareSong(what)
   }

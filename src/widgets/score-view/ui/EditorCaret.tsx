@@ -4,11 +4,12 @@ import type { Tick } from '@/shared/lib/music'
 import { caretLine, ScoreMark, type ScoreLayout, type Span } from '@/shared/ui/score'
 import { CaretShown } from '../model/caret-shown'
 import { staffOfLayer } from '../model/line-music'
+import { SLOT_HOOK } from '@/shared/lib'
 
 const CLEAR = 16
 
 function scrollerOf(element: HTMLElement): HTMLElement | null {
-  const line = element.closest('[data-slot="sheet-line"]')
+  const line = element.closest(SLOT_HOOK.is('sheet-line'))
   for (let box = line?.parentElement; box; box = box.parentElement) {
     const { overflowY } = getComputedStyle(box)
     if ((overflowY === 'auto' || overflowY === 'scroll') && box.scrollHeight > box.clientHeight)
@@ -49,7 +50,7 @@ export function EditorCaret({
   const drawn = use(CaretShown)
   useEffect(() => {
     const frame = requestAnimationFrame(() => {
-      const line = caret.current?.closest<HTMLElement>('[data-slot="sheet-line"]')
+      const line = caret.current?.closest<HTMLElement>(SLOT_HOOK.is('sheet-line'))
       if (!line) return
       const margin = line.clientWidth / 4
       if (

@@ -1,5 +1,6 @@
 import { redirect, type ParsedLocation } from '@tanstack/react-router'
 import { LAPTOP } from '@/shared/lib'
+import { settingsPageAt } from '@/widgets/settings-screen'
 
 declare module '@tanstack/history' {
   interface HistoryState {
@@ -20,7 +21,7 @@ export function backgroundHref(): string {
 export const opensAsDialog = {
   beforeLoad: ({ location }: { location: ParsedLocation }) => {
     if (typeof window === 'undefined' || !window.matchMedia(LAPTOP).matches) return
-    const path = location.pathname === '/settings' ? '/settings/general' : location.pathname
+    const path = settingsPageAt(location.pathname)
     throw redirect({ href: background, replace: true, state: { settings: path } })
   },
 }

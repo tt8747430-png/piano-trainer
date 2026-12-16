@@ -1,6 +1,6 @@
 import { WORD_BREAK } from '@/shared/lib'
 import { type NetOptions, netResult, statusError } from '../network'
-import { toJson, type Json, type Backend, type PianoClient } from '../supabase'
+import { avatarAddress, toJson, type Json, type Backend, type PianoClient } from '../supabase'
 import {
   DESCRIPTION_MAX,
   isPublicLicence,
@@ -132,11 +132,6 @@ export function createSupabasePublicLibrary(
       ),
     }
   }
-  const avatarOf = async (client: PianoClient, avatar: string | null) => {
-    if (!avatar || !avatar.includes('/')) return avatar
-    const { data } = await client.storage.from('avatars').createSignedUrl(avatar, 60 * 60)
-    return data?.signedUrl ?? null
-  }
   return {
     browse: ({ kind, sort, query, tag }) =>
       ask(async (client) => {
@@ -192,7 +187,10 @@ export function createSupabasePublicLibrary(
         if (!data) return null
         const known = await around(client, [data])
         const entry = entryOf(data, known)
-        const avatar = await avatarOf(client, known.authors.get(data.author_id)?.avatar ?? null)
+        const avatar = await avatarAddress(
+          client,
+          known.authors.get(data.author_id)?.avatar ?? null,
+        )
         return { entry: { ...entry, authorAvatar: avatar }, body: data.body }
       }),
     publish: ({ kind, sourceId, title, authorName, meta, body, version }) =>

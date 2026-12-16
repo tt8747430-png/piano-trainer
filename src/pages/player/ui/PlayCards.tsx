@@ -4,7 +4,7 @@ import { usePatternBook, type PatternChoice } from '@/entities/pattern'
 import { type SongVersion } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { OpensMark, RadioCards, Segmented } from '@/shared/ui'
-import { InversionField, useSetup } from '@/widgets/player-setup'
+import { InversionField, SETUP_PAGE_HOOK, useSetup } from '@/widgets/player-setup'
 
 const LEVELS: readonly SongVersion[] = ['easy', 'simple', 'original']
 
@@ -81,7 +81,7 @@ export function PlayCards({
                   <>
                     <button
                       type="button"
-                      data-setup-page={page}
+                      {...SETUP_PAGE_HOOK.on(page)}
                       onClick={() => openPage(page)}
                       className="flex min-h-12 w-full items-center justify-between gap-3 py-1.5 ps-4 pe-3 text-left text-base transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
                     >

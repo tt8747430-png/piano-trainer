@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { Undo2 } from 'lucide-react'
-import { useRef, useState, type ReactElement, type ReactNode } from 'react'
+import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, SHELVES, type Course, type CourseRecord } from '@/entities/course'
 import type { OwnCourse } from '@/entities/own-lessons'
@@ -27,6 +27,7 @@ function CourseDocument({
   onAdd: (name: string, record: CourseRecord) => Promise<boolean>
 }) {
   const { t } = useTranslation(['learn', 'common'])
+  const courseAboutId = useId()
   const words = useFixedT(locale, 'learn')
   const [record, setRecord] = useState(initial)
   const latest = useRef(initial)
@@ -117,8 +118,8 @@ function CourseDocument({
           />
         </PropertyRow>
       </Properties>
-      <section aria-labelledby="course-about" className="flex flex-col gap-2">
-        <h2 id="course-about" className="font-sans text-xl font-bold">
+      <section aria-labelledby={courseAboutId} className="flex flex-col gap-2">
+        <h2 id={courseAboutId} className="font-sans text-xl font-bold">
           {t('learn:course.about')}
         </h2>
         <AboutDocument

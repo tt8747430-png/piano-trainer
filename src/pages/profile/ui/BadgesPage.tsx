@@ -1,5 +1,5 @@
 import { useParams } from '@tanstack/react-router'
-import { useMemo } from 'react'
+import { useId, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { badgesOf, TIERS, useProgress, type BadgeId } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
@@ -31,6 +31,8 @@ export function BadgesPage() {
 
 export function BadgePage() {
   const { t } = useTranslation('account')
+  const badgeHowId = useId()
+  const badgeTiersId = useId()
   const { badgeId } = useParams({ from: '/shell/profile/badges/$badgeId' })
   const figures = useProfileFigures()
   const earned = useProgress((state) => state.earned)
@@ -56,15 +58,15 @@ export function BadgePage() {
               : `${t('profile.badges.notStarted')} · ${standing(badge)}`}
           </p>
         </section>
-        <section aria-labelledby="badge-how" className="flex flex-col gap-1.5">
-          <h2 id="badge-how" className="px-1 caps">
+        <section aria-labelledby={badgeHowId} className="flex flex-col gap-1.5">
+          <h2 id={badgeHowId} className="px-1 caps">
             {t('profile.badges.how')}
           </h2>
           <p className="card p-4 text-pretty">{t(`profile.badges.ways.${id}`)}</p>
         </section>
-        <section aria-labelledby="badge-tiers" className="flex flex-col gap-1.5">
+        <section aria-labelledby={badgeTiersId} className="flex flex-col gap-1.5">
           <div className="flex items-baseline justify-between gap-3 px-1">
-            <h2 id="badge-tiers" className="font-sans text-xl font-bold">
+            <h2 id={badgeTiersId} className="font-sans text-xl font-bold">
               {t('profile.badges.tiersTitle')}
             </h2>
             <p className="text-subhead text-muted-foreground tabular-nums">

@@ -4,6 +4,8 @@ import { sanitiseStyle, styleVars } from '@/shared/lib/style'
 import { carriedBlockOf } from './carried'
 import { moveBlock } from './doc-blocks'
 import { DOC } from './lesson-doc'
+import { BLOCK_STYLE_HOOK, LESSON_EXAMPLE_HOOK, NOTE_HOOK } from './dom-hooks'
+import { dataHook, type DataHook } from '@/shared/lib'
 
 const carried = { default: null, keepOnSplit: false, rendered: false }
 
@@ -25,26 +27,26 @@ const blockStyle = {
   keepOnSplit: false,
   parseHTML: () => null,
   renderHTML: (attributes: Record<string, unknown>) =>
-    attributes['style'] ? { 'data-block-style': '', style: styleCss(attributes['style']) } : {},
+    attributes['style'] ? { ...BLOCK_STYLE_HOOK.on(), style: styleCss(attributes['style']) } : {},
 }
 
-const plainLine = (name: string, tag: string, data: string, group?: string) =>
+const plainLine = (name: string, tag: string, data: DataHook<string>, group?: string) =>
   Node.create({
     name,
     ...(group ? { group } : {}),
     content: 'text*',
     marks: '',
     defining: true,
-    parseHTML: () => [{ tag: `${tag}[data-${data}]` }],
-    renderHTML: () => [tag, { [`data-${data}`]: '' }, 0],
+    parseHTML: () => [{ tag: `${tag}${data.any}` }],
+    renderHTML: () => [tag, data.on(), 0],
   })
 
-const LessonTitle = plainLine(DOC.title, 'p', 'lesson-title')
-const LessonSummary = plainLine(DOC.summary, 'p', 'lesson-summary')
-const NoteRule = plainLine(DOC.noteRule, 'p', 'note-rule')
-const NoteText = plainLine(DOC.noteText, 'p', 'note-text')
+const LessonTitle = plainLine(DOC.title, 'p', dataHook('lesson-title'))
+const LessonSummary = plainLine(DOC.summary, 'p', dataHook('lesson-summary'))
+const NoteRule = plainLine(DOC.noteRule, 'p', dataHook('note-rule'))
+const NoteText = plainLine(DOC.noteText, 'p', dataHook('note-text'))
 
-const Takeaway = plainLine(DOC.takeaway, 'aside', 'takeaway', 'block').extend({
+const Takeaway = plainLine(DOC.takeaway, 'aside', dataHook('takeaway'), 'block').extend({
   addAttributes: () => ({ text: carried }),
 })
 
@@ -54,8 +56,8 @@ const Note = Node.create({
   content: `${DOC.noteRule}? ${DOC.noteText}`,
   defining: true,
   addAttributes: () => ({ block: carried }),
-  parseHTML: () => [{ tag: 'div[data-note]' }],
-  renderHTML: () => ['div', { 'data-note': '' }, 0],
+  parseHTML: () => [{ tag: `div${NOTE_HOOK.any}` }],
+  renderHTML: () => ['div', NOTE_HOOK.on(), 0],
 })
 
 const LessonExample = Node.create<{ view: NodeViewRenderer | null }>({
@@ -70,17 +72,16 @@ const LessonExample = Node.create<{ view: NodeViewRenderer | null }>({
       default: null,
       parseHTML: (element: HTMLElement) => {
         try {
-          return carriedBlockOf(JSON.parse(element.getAttribute('data-lesson-example') ?? ''))
+          return carriedBlockOf(JSON.parse(LESSON_EXAMPLE_HOOK.read(element) ?? ''))
         } catch {
           return null
         }
       },
-      renderHTML: (attributes: Record<string, unknown>) => ({
-        'data-lesson-example': JSON.stringify(attributes['block']),
-      }),
+      renderHTML: (attributes: Record<string, unknown>) =>
+        LESSON_EXAMPLE_HOOK.on(JSON.stringify(attributes['block'])),
     },
   }),
-  parseHTML: () => [{ tag: 'div[data-lesson-example]' }],
+  parseHTML: () => [{ tag: `div${LESSON_EXAMPLE_HOOK.any}` }],
   renderHTML: ({ HTMLAttributes }) => ['div', HTMLAttributes],
   addNodeView() {
     return this.options.view

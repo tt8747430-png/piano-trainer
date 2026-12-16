@@ -20,7 +20,7 @@ import { setScoreView } from '@/features/preferences'
 import { RailActs } from '@/features/shortcuts-help'
 import { useSectionKeys } from './use-section-keys'
 import { keysSaid, modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
-import { cn } from '@/shared/lib'
+import { cn, SLOT_HOOK } from '@/shared/lib'
 import {
   Rail,
   RailButton,
@@ -98,7 +98,7 @@ export function EditorRail({
     if (isNotationCategory(category)) return onNotations()
     requestAnimationFrame(() =>
       document
-        .querySelector<HTMLElement>('[data-slot=notes-zone] button:not(:disabled)')
+        .querySelector<HTMLElement>(`${SLOT_HOOK.is('notes-zone')} button:not(:disabled)`)
         ?.focus({ preventScroll: true }),
     )
   })

@@ -10,6 +10,7 @@ import { Button } from '@/shared/ui/primitives/button'
 import { FigureRoll } from './FigureRoll'
 import { InversionField } from './InversionField'
 import { useSetup, type SetupPage } from './setup-context'
+import { SETUP_PAGE_HOOK } from './dom-hooks'
 
 function HandFigure({
   page,
@@ -63,7 +64,7 @@ function HandButton({
   return (
     <button
       type="button"
-      data-setup-page={page}
+      {...SETUP_PAGE_HOOK.on(page)}
       aria-label={`${label}: ${name}${changed ? `, ${t('yourPart')}` : ''}`}
       onClick={() => openPage(page)}
       className="flex min-h-16 min-w-0 flex-1 items-center gap-3 px-3 py-2 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"
@@ -117,7 +118,7 @@ export function PatternCard({
           <div className="overflow-hidden card">
             <button
               type="button"
-              data-setup-page="pattern"
+              {...SETUP_PAGE_HOOK.on('pattern')}
               aria-label={`${t('pattern')}: ${name}${changed ? `, ${t(`changed.${changed}`).toLowerCase()}` : ''}`}
               onClick={() => openPage('pattern')}
               className="flex min-h-16 w-full items-center gap-3 px-3 py-2 text-left transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted focus-visible:-outline-offset-3"

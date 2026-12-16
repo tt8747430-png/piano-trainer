@@ -1,5 +1,5 @@
 import { Play, Square } from 'lucide-react'
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useId, useLayoutEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { useElementSize } from '@/shared/lib'
@@ -31,6 +31,7 @@ export function IntervalHero({
   onPlay: () => void
 }) {
   const { t } = useTranslation('practice')
+  const intervalChosenId = useId()
   const locale = useLocale()
   const staff = useRef<HTMLElement>(null)
   const { width } = useElementSize(staff)
@@ -54,9 +55,9 @@ export function IntervalHero({
           })
         : undefined)
   return (
-    <section aria-labelledby="interval-chosen" className="flex flex-col gap-2 lg:gap-3">
+    <section aria-labelledby={intervalChosenId} className="flex flex-col gap-2 lg:gap-3">
       <div className="flex items-center gap-0.5">
-        <h2 id="interval-chosen" className="subject-title">
+        <h2 id={intervalChosenId} className="subject-title">
           {title}
         </h2>
         <InfoTip name={title} className="ms-1.5 [&_svg]:size-5">

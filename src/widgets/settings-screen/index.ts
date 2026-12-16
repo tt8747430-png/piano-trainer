@@ -9,6 +9,7 @@ export {
   ADMIN_SECTIONS,
   isAdminSection,
   opensInDialog,
+  settingsPageAt,
   type AdminSection,
 } from './model/sections'
 

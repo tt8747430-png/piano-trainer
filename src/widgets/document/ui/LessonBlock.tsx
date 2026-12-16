@@ -33,6 +33,7 @@ import { ChordExamples } from './ChordExamples'
 import { LessonLinkRow } from './LessonLinkRow'
 import { PatternExample } from './PatternExample'
 import { ButtonLink, ChoiceChips, NO_KEYS, Segmented, type ShownKeys } from '@/shared/ui'
+import { BLOCK_STYLE_HOOK } from '../model/dom-hooks'
 
 const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}
 
@@ -91,7 +92,7 @@ function VariantsBlock({ variants }: { variants: readonly LessonVariant[] }) {
 
 export function StyledBlock({ style, children }: { style: BlockStyle; children: ReactNode }) {
   return (
-    <div data-block-style="" style={styleVars(style)}>
+    <div {...BLOCK_STYLE_HOOK.on()} style={styleVars(style)}>
       {children}
     </div>
   )

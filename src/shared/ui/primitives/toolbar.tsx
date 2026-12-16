@@ -7,11 +7,12 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
+import { dataHook } from '@/shared/lib'
 
 const InToolbar = createContext(false)
 
-const ITEM = '[data-toolbar-item]'
-const ON = '[data-toolbar-on]'
+const ITEM_HOOK = dataHook('toolbar-item')
+const ON_HOOK = dataHook('toolbar-on')
 
 // A popup opened from a toolbar is portalled out of it, but React context still reaches it, so its
 // own buttons would otherwise join the toolbar's arrow keys.
@@ -36,11 +37,9 @@ function ToolbarItem({ link = false, children }: { link?: boolean; children: Rea
   const props: ItemProps =
     typeof children.props === 'object' && children.props !== null ? children.props : {}
   const marks = {
-    'data-toolbar-item': '',
+    ...ITEM_HOOK.on(),
     // Tab into the toolbar lands on the pressed or current key; see ToolbarRoot.
-    ...(isOn(props['aria-pressed']) || isOn(props['aria-current'])
-      ? { 'data-toolbar-on': '' }
-      : {}),
+    ...ON_HOOK.when(isOn(props['aria-pressed']) || isOn(props['aria-current'])),
   }
   return (
     <OutsideToolbar>
@@ -63,7 +62,7 @@ const plain = (event: KeyboardEvent) =>
   !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
 
 function itemsOf(bar: HTMLElement): HTMLElement[] {
-  return [...bar.querySelectorAll<HTMLElement>(ITEM)].filter(
+  return [...bar.querySelectorAll<HTMLElement>(ITEM_HOOK.any)].filter(
     (item) =>
       item.closest('[role=toolbar]') === bar &&
       !item.matches(':disabled') &&
@@ -90,13 +89,14 @@ function ToolbarRoot({
     const from = event.relatedTarget
     if (from instanceof Node && bar.contains(from)) return
     if (!(event.target instanceof HTMLElement) || !event.target.matches(':focus-visible')) return
-    const on = itemsOf(bar).find((item) => item.matches(ON))
+    const on = itemsOf(bar).find((item) => item.matches(ON_HOOK.any))
     if (on && on !== event.target) on.focus()
   }
   const keys = (event: Parameters<NonNullable<ToolbarPrimitive.Root.Props['onKeyDown']>>[0]) => {
     onKeyDown?.(event)
     const bar = event.currentTarget
-    const item = event.target instanceof Element ? event.target.closest<HTMLElement>(ITEM) : null
+    const item =
+      event.target instanceof Element ? event.target.closest<HTMLElement>(ITEM_HOOK.any) : null
     // Base UI would step from its last item even when the key came from a control that uses
     // arrows itself, such as a slider, a radio group or a nested toolbar.
     if (event.defaultPrevented || !item || item.closest('[role=toolbar]') !== bar) {
