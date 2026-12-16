@@ -1,13 +1,4 @@
 {
-  "permissions": {
-    "allow": [
-      "mcp__Supabase",
-      "mcp__Supabase__*",
-      "Artifact",
-      "ArtifactData",
-      "ArtifactComments"
-    ]
-  },
   "hooks": {
     "SessionStart": [
       {
@@ -45,8 +36,5 @@
         ]
       }
     ]
-  },
-  "enabledPlugins": {
-    "superpowers@anthropic-plugin-directory": false
   }
 }

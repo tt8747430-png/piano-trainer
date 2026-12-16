@@ -74,11 +74,11 @@ const tags = next ? [...next[1].matchAll(/\[([a-z-]+)\]/g)].map((match) => match
 const unmapped = tags.filter((tag) => !map[tag])
 const item = next
   ? [
-      `Next tagged queue item: ${next[2].trim().slice(0, 160)}`,
-      'Read for it (by the heading in hand):',
-      ...[...new Set(tags.flatMap((tag) => map[tag] ?? []))].map((path) => `- ${path}`),
-      unmapped.length ? `Tags with no entry in docs/design/specs/read-map.json: ${unmapped.join(', ')}` : '',
-    ].join('\n')
+    `Next tagged queue item: ${next[2].trim().slice(0, 160)}`,
+    'Read for it (by the heading in hand):',
+    ...[...new Set(tags.flatMap((tag) => map[tag] ?? []))].map((path) => `- ${path}`),
+    unmapped.length ? `Tags with no entry in docs/design/specs/read-map.json: ${unmapped.join(', ')}` : '',
+  ].join('\n')
   : 'No open item carries tags: tag the first item ([layout], [text], …; docs/design/specs/read-map.json).'
 
 const ledger = section(read('piano-data/design/canvas/CHANGES.md'), '## Pending')
@@ -87,12 +87,12 @@ const rules = read('piano-data/RULES.md').trim()
 const reading = !hasData
   ? 'piano-data/ is not in this checkout (gitignored, local only): its rules, skills, research and canvas cannot be read here. Say so before work that needs them.'
   : rules ||
-    [
-      'Read in full, from the files, before other work: piano-data/CLAUDE.md; piano-data/.claude/skills/owner-way/SKILL.md and its references',
-      'practices.md, ui-and-mockups.md, craft-details.md, testing.md, ux-principles.md; the skills ux-writing and',
-      "seven-questions; the area spec's 'The rulings as they stand'; piano-data/research/README.md. The research folders",
-      'and the feedback log (history) are searched with grep for the thing in hand, never read whole.',
-    ].join(' ')
+  [
+    'Read in full, from the files, before other work: piano-data/CLAUDE.md; piano-data/.claude/skills/owner-way/SKILL.md and its references',
+    'practices.md, ui-and-mockups.md, craft-details.md, testing.md, ux-principles.md; the skills ux-writing and',
+    "seven-questions; the area spec's 'The rulings as they stand'; piano-data/research/README.md. The research folders",
+    'and the feedback log (history) are searched with grep for the thing in hand, never read whole.',
+  ].join(' ')
 
 const check = hasData && existsSync(file('scripts/rules-check.mjs')) ? run('node', [file('scripts/rules-check.mjs')]) : null
 const rulesCheck = check && !check.ok ? `rules-check found problems:\n${lines(check.out, 15)}` : ''
