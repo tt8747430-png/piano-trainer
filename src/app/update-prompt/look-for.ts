@@ -20,14 +20,13 @@ export async function lookFor(
   wait = LOOK_WAIT,
 ): Promise<UpdateFound> {
   let timer: ReturnType<typeof setTimeout> | undefined
-  const timeout = new Promise<never>((_, reject) => {
-    timer = setTimeout(() => reject(new Error('The look for a new version timed out')), wait)
+  const timeout = new Promise<'timedOut'>((done) => {
+    timer = setTimeout(() => done('timedOut'), wait)
   })
-  try {
-    await Promise.race([registration.update(), timeout])
-  } finally {
-    clearTimeout(timer)
-  }
+  const looked = await Promise.race([registration.update(), timeout]).finally(() =>
+    clearTimeout(timer),
+  )
+  if (looked === 'timedOut') return 'timedOut'
   if (registration.waiting) return 'ready'
   const installing = registration.installing
   if (!installing) return 'none'

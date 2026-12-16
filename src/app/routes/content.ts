@@ -9,5 +9,7 @@ export async function ensureContent(
   const result = await content.ensure(kind, id)
   if (result.ok) return
   if (result.reason === 'refused') throw notFound()
-  throw new Error(`The ${kind} ${id} could not be brought onto the device: ${result.reason}`)
+  throw new Error(`The ${kind} ${id} could not be brought onto the device: ${result.reason}`, {
+    cause: result,
+  })
 }
