@@ -144,6 +144,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] (owner, 2026-12-16, fifteenth; cloud session 01BrtnH1) "move everything to base ui" (said on hearing the search palette and the multi-select would stay as they are: the search palette, toolbars, tab lists, radio groups and number entry all onto Base UI parts wherever Base UI has one)
 - [x] [dorico] Properties unset until switched on, Locally/Globally (`CONTEXT_MENUS_AND_INSPECTOR.md`).
 - [x] [flat] Lyric field keys: Space on, - hyphen, _ melisma, ↑/↓ verse, empty deletes (`TEXT_AND_CHORD_SYMBOLS.md`).
 - [x] [flat] Edge auto-scroll while dragging (70 px mouse, 60 px touch) (`flat/score-editing/DRAG_INTERACTIONS.md`).
