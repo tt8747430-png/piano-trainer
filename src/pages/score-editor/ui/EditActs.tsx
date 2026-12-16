@@ -196,7 +196,7 @@ export function EditActs({ phone = false }: { phone?: boolean }) {
     return (
       <Toolbar
         label={t('editActs')}
-        className="relative z-[19] flex h-14 shrink-0 items-center justify-between bg-card px-3 elevation-float"
+        className="relative z-under-dock flex h-14 shrink-0 items-center justify-between bg-card px-3 elevation-float"
       >
         {groups.flat()}
       </Toolbar>
