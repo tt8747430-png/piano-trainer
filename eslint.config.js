@@ -54,9 +54,39 @@ const fsdDependencyRules = [
   },
 ]
 
+const TOOL_DIRECTIVE =
+  /^(\/\s*<reference\b|\*?\s*@vitest-environment\b|\*\s*@type\s*\{import\(|!|\s*@license\b)/
+
+const codeRules = {
+  rules: {
+    'no-comment': {
+      meta: {
+        type: 'suggestion',
+        messages: {
+          comment:
+            "No comments: a name says what a thing is, the area's spec says why. Only a tool's directive or a licence notice stays.",
+        },
+        schema: [],
+      },
+      create: (context) => ({
+        Program: () => {
+          for (const comment of context.sourceCode.getAllComments())
+            if (!TOOL_DIRECTIVE.test(comment.value))
+              context.report({ loc: comment.loc, messageId: 'comment' })
+        },
+      }),
+    },
+  },
+}
+
 export default defineConfig(
   globalIgnores(['dist', 'dev-dist', 'coverage', 'public', '.claude', '.impeccable', 'piano-data']),
-  { linterOptions: { reportUnusedDisableDirectives: 'error' } },
+  { linterOptions: { noInlineConfig: true, reportUnusedInlineConfigs: 'error' } },
+  {
+    files: ['**/*.{ts,tsx,js,mjs}'],
+    plugins: { code: codeRules },
+    rules: { 'code/no-comment': 'error' },
+  },
   {
     files: ['**/*.{ts,tsx}'],
     extends: [
@@ -88,6 +118,17 @@ export default defineConfig(
     rules: {
       'no-empty': ['error', { allowEmptyCatch: true }],
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
+      '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
+      '@typescript-eslint/no-non-null-assertion': 'error',
+      'no-restricted-syntax': [
+        'error',
+        {
+          selector:
+            'CallExpression[callee.property.name=/^(querySelector|querySelectorAll|closest)$/][typeArguments]',
+          message:
+            'A type argument here is an unchecked cast: find the element with elementIn, elementsIn or closestOf from @/shared/lib.',
+        },
+      ],
       '@typescript-eslint/no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
