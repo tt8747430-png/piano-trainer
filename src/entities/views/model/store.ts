@@ -1,5 +1,6 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
+import { VIEWS_STEPS } from './steps'
 import { latestViews, viewOf, type RememberedView, type Views } from './view'
 
 export const VIEWS_STORAGE_KEY = 'pt-views'
@@ -21,9 +22,24 @@ export const createViewsStore = (saving: SavingOptions = {}): ViewsStore =>
       version: VIEWS_VERSION,
       initial: { views: {}, searchRecent: [] },
       read: sanitize,
+      steps: VIEWS_STEPS,
+      recover: { discardedBelow: 2, merge: mergeViews },
     },
     saving,
   )
+
+function mergeViews(recovered: ViewsState, current: ViewsState): ViewsState {
+  return {
+    views: latestViews([
+      ...Object.entries(recovered.views).filter(([path]) => !(path in current.views)),
+      ...Object.entries(current.views),
+    ]),
+    searchRecent: [...new Set([...current.searchRecent, ...recovered.searchRecent])].slice(
+      0,
+      MOST_RECENT_SEARCHES,
+    ),
+  }
+}
 
 function sanitize(persisted: unknown): ViewsState {
   const { views: saved, searchRecent } = savedObject<ViewsState>(persisted)

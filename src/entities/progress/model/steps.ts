@@ -1,0 +1,64 @@
+import { isRecord, unchangedSave } from '@/shared/lib'
+
+const EXERCISE_TEMPO = /^[a-z][a-z0-9-]*(:[0-9]+)?$/
+const KEY_NAME = /^[A-G](#|b)?m?$/
+const FIRST_KEY = 'C'
+
+export function temposKeptPerKey(saved: unknown): unknown {
+  if (!isRecord(saved) || !isRecord(saved.tempos)) return saved
+  const practised = isRecord(saved.keys)
+    ? Object.keys(saved.keys).filter((key) => KEY_NAME.test(key))
+    : []
+  const keys = practised.length > 0 ? practised : [FIRST_KEY]
+  const tempos = Object.entries(saved.tempos).flatMap(([exercise, tempo]) =>
+    EXERCISE_TEMPO.test(exercise)
+      ? keys.map((key): [string, unknown] => [`${exercise}:${key}`, tempo])
+      : [[exercise, tempo]],
+  )
+  return { ...saved, tempos: Object.fromEntries(tempos) }
+}
+
+const withSongPlays = (saved: unknown, change: (play: Record<string, unknown>) => unknown) =>
+  isRecord(saved) && isRecord(saved.songs)
+    ? {
+        ...saved,
+        songs: Object.fromEntries(
+          Object.entries(saved.songs).map(([id, play]) => [
+            id,
+            isRecord(play) ? change(play) : play,
+          ]),
+        ),
+      }
+    : saved
+
+const placeOf = (value: unknown): number =>
+  typeof value === 'number' && Number.isInteger(value) && value >= 0 ? value : 0
+
+const barsReached = ({ at, played }: Record<string, unknown>): number =>
+  Math.max(placeOf(at), ...(Array.isArray(played) ? played.map(placeOf) : [])) + 1
+
+const LONG_AGO = new Date(0).toISOString()
+
+export const songBarsAsReached = (saved: unknown): unknown =>
+  withSongPlays(saved, (play) => ('bars' in play ? play : { ...play, bars: barsReached(play) }))
+
+export const songLastPlayedUnknown = (saved: unknown): unknown =>
+  withSongPlays(saved, (play) => ('last' in play ? play : { ...play, last: LONG_AGO }))
+
+export const songsWithoutPickup = (saved: unknown): unknown =>
+  withSongPlays(saved, (play) => ('pickup' in play ? play : { ...play, pickup: false }))
+
+export const PROGRESS_STEPS = {
+  1: unchangedSave,
+  2: unchangedSave,
+  3: unchangedSave,
+  4: unchangedSave,
+  5: temposKeptPerKey,
+  6: unchangedSave,
+  7: unchangedSave,
+  8: songBarsAsReached,
+  9: unchangedSave,
+  10: songLastPlayedUnknown,
+  11: unchangedSave,
+  12: songsWithoutPickup,
+} as const

@@ -1,0 +1,158 @@
+import { describe, expect, it } from 'vitest'
+import { createMemoryStorage } from '@/shared/lib'
+import { createProgressStore, PROGRESS_STORAGE_KEY, PROGRESS_VERSION } from './store'
+import {
+  songBarsAsReached,
+  songLastPlayedUnknown,
+  songsWithoutPickup,
+  temposKeptPerKey,
+} from './steps'
+
+const opened = (storage: Storage) => createProgressStore({ storage, otherTabs: new EventTarget() })
+
+const savedAt = (version: number, state: unknown) => {
+  const storage = createMemoryStorage()
+  storage.setItem(PROGRESS_STORAGE_KEY, JSON.stringify({ state, version }))
+  return storage
+}
+
+const PLAYED_AT = '2026-10-12T18:00:00.000Z'
+
+const VERSION_1 = {
+  learned: {},
+  practised: { bz1: PLAYED_AT },
+  answers: {},
+  trainers: {},
+  days: ['2026-10-12'],
+}
+const VERSION_2 = { ...VERSION_1, lessons: { 'bz1:bars:1-4': PLAYED_AT } }
+const VERSION_3 = { ...VERSION_2, holds: {} }
+const VERSION_4 = { ...VERSION_3, read: {} }
+const VERSION_5 = {
+  ...VERSION_4,
+  tempos: { scale: 92, 'hanon:5': 80 },
+  seconds: { '2026-10-12': 600 },
+  keys: { G: '2026-10-12', Em: '2026-10-12' },
+  earned: {},
+  firsts: { midi: '2026-10-12' },
+}
+const VERSION_6 = { ...VERSION_5, tempos: { 'scale:G': 92 } }
+const QUIZ_RUN = {
+  key: 'intervals:1',
+  accuracy: 80,
+  answered: 10,
+  streak: 4,
+  averageMs: 1500,
+  at: PLAYED_AT,
+}
+const VERSION_7 = { ...VERSION_6, history: [QUIZ_RUN] }
+const VERSION_8 = {
+  ...VERSION_7,
+  songs: { bz1: { played: [0, 1, 2], at: 3, times: 2, seconds: 240 } },
+}
+const VERSION_9 = {
+  ...VERSION_8,
+  songs: { bz1: { played: [0, 1, 2], at: 3, times: 2, seconds: 240, bars: 16 } },
+}
+const VERSION_10 = {
+  ...VERSION_9,
+  songs: {
+    bz1: { played: [0, 1, 2], at: 3, times: 2, seconds: 240, bars: 16, best: { both: 90 } },
+  },
+}
+const VERSION_11 = {
+  ...VERSION_10,
+  songs: {
+    bz1: {
+      played: [0, 1, 2],
+      at: 3,
+      times: 2,
+      seconds: 240,
+      bars: 16,
+      last: PLAYED_AT,
+      best: { both: 90 },
+    },
+  },
+}
+const VERSION_12 = { ...VERSION_11, history: [{ ...QUIZ_RUN, kind: 'quiz' }] }
+
+describe('the progress store’s steps', () => {
+  it('keeps a tempo kept per exercise in each key practised, else in C', () => {
+    expect(temposKeptPerKey(VERSION_5)).toMatchObject({
+      tempos: { 'scale:G': 92, 'scale:Em': 92, 'hanon:5:G': 80, 'hanon:5:Em': 80 },
+    })
+    expect(temposKeptPerKey({ tempos: { scale: 92 } })).toEqual({ tempos: { 'scale:C': 92 } })
+    expect(temposKeptPerKey(null)).toBeNull()
+  })
+
+  it('fills what a song’s play learned to keep later from what it holds', () => {
+    const play = { played: [0, 5], at: 3, times: 1, seconds: 30 }
+    expect(songBarsAsReached({ songs: { bz1: play } })).toEqual({
+      songs: { bz1: { ...play, bars: 6 } },
+    })
+    expect(songLastPlayedUnknown({ songs: { bz1: play } })).toEqual({
+      songs: { bz1: { ...play, last: '1970-01-01T00:00:00.000Z' } },
+    })
+    expect(songsWithoutPickup({ songs: { bz1: play } })).toEqual({
+      songs: { bz1: { ...play, pickup: false } },
+    })
+    expect(songsWithoutPickup({ songs: 'odd' })).toEqual({ songs: 'odd' })
+  })
+
+  it.each([
+    [1, VERSION_1],
+    [2, VERSION_2],
+    [3, VERSION_3],
+    [4, VERSION_4],
+    [5, VERSION_5],
+    [6, VERSION_6],
+    [7, VERSION_7],
+  ])('reads a version-%i save forward', (version, saved) => {
+    const state = opened(savedAt(version, saved)).getState()
+    expect(state.practised).toEqual({ bz1: PLAYED_AT })
+    expect(state.days).toEqual(['2026-10-12'])
+  })
+
+  it.each([
+    [5, VERSION_5],
+    [6, VERSION_6],
+  ])('keeps a version-%i save’s tempo in G', (version, saved) => {
+    expect(opened(savedAt(version, saved)).getState().tempos['scale:G']).toBe(92)
+  })
+
+  it.each([
+    [8, VERSION_8, 4],
+    [9, VERSION_9, 16],
+    [10, VERSION_10, 16],
+    [11, VERSION_11, 16],
+    [12, VERSION_12, 16],
+  ])('reads a version-%i save’s song play forward', (version, saved, bars) => {
+    const state = opened(savedAt(version, saved)).getState()
+    expect(state.songs.bz1).toMatchObject({ played: [0, 1, 2], at: 3, times: 2, bars })
+    expect(state.songs.bz1?.pickup).toBe(false)
+    expect(state.history.map((run) => run.kind)).toEqual(['quiz'])
+  })
+
+  it('merges a discarded save into the progress kept since, and renames it', () => {
+    const discarded = JSON.stringify({ state: VERSION_12, version: 12 })
+    const storage = savedAt(PROGRESS_VERSION, {
+      practised: { bz2: '2026-12-01T10:00:00.000Z' },
+      days: ['2026-12-01'],
+      bestTake: 40,
+    })
+    storage.setItem(`${PROGRESS_STORAGE_KEY}.v12`, discarded)
+
+    const store = opened(storage)
+    const state = store.getState()
+
+    expect(state.practised).toEqual({ bz1: PLAYED_AT, bz2: '2026-12-01T10:00:00.000Z' })
+    expect(state.days).toEqual(['2026-10-12', '2026-12-01'])
+    expect(state.songs.bz1?.bars).toBe(16)
+    expect(state.bestTake).toBe(40)
+    expect(storage.getItem(`${PROGRESS_STORAGE_KEY}.v12`)).toBeNull()
+    expect(storage.getItem(`${PROGRESS_STORAGE_KEY}.v12.recovered`)).toBe(discarded)
+
+    store.setState({ practised: {} })
+    expect(opened(storage).getState().practised).toEqual({})
+  })
+})
