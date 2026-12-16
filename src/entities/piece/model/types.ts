@@ -1,5 +1,5 @@
-import type { BookId } from '@/entities/book'
-import type { PatternId } from '@/entities/pattern'
+import type { BookId } from '@/entities/book/@x/piece'
+import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
 import { isOneOf } from '@/shared/lib'
 import {

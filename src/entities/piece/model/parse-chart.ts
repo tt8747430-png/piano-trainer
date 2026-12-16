@@ -1,4 +1,4 @@
-import { isMethodCode, type MethodCode } from '@/entities/pattern'
+import { isMethodCode, type MethodCode } from '@/entities/pattern/@x/piece'
 import type { Chart, ChartBar, ChartChord, WrittenHands } from '@/shared/lib/arrangement'
 import {
   endingOfNumbers,

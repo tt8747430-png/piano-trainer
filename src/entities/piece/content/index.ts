@@ -1,4 +1,4 @@
-import type { MethodBookId } from '@/entities/book'
+import type { MethodBookId } from '@/entities/book/@x/piece'
 import { isPiece, type Collection, type Piece } from '../model/types'
 import bozheSpasibo from './bozhe-spasibo'
 import calledToPlay from './called-to-play'

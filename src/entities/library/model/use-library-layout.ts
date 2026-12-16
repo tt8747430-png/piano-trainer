@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useRepertoire } from '@/entities/piece'
+import { useRepertoire } from '@/entities/piece/@x/library'
 import { arrangeLibrary, type LibraryLayout } from './arrangement'
 import { libraryCatalog } from './catalog'
 import { useLibrary } from './context'

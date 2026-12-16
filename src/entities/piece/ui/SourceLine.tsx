@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { BOOKS } from '@/entities/book'
+import { BOOKS } from '@/entities/book/@x/piece'
 import type { Source } from '../model/types'
 
 export function SourceLine({ source }: { source: Source }) {

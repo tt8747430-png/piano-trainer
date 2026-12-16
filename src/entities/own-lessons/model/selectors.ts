@@ -1,4 +1,4 @@
-import { lessonById, type Lesson } from '@/entities/lesson'
+import { lessonById, type Lesson } from '@/entities/lesson/@x/own-lessons'
 import type { OwnLessonsState } from './store'
 import { isOwnLessonId, type OwnCourse, type OwnLesson } from './types'
 

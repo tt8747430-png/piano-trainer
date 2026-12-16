@@ -1,5 +1,5 @@
 import { C_MAJOR } from '@/shared/lib/music'
-import type { Lesson } from '@/entities/lesson'
+import type { Lesson } from '@/entities/lesson/@x/course'
 
 const whenToChange: Lesson = {
   id: 'when-to-change',

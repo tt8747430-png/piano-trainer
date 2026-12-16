@@ -1,5 +1,5 @@
 import { note } from '@/shared/lib/music'
-import type { Lesson } from '@/entities/lesson'
+import type { Lesson } from '@/entities/lesson/@x/course'
 
 const F_MAJOR = { tonic: note('F'), minor: false }
 const B_FLAT_MAJOR = { tonic: note('B', -1), minor: false }

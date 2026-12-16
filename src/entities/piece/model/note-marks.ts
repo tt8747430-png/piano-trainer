@@ -33,8 +33,7 @@ import {
   isMicrotone,
 } from '@/shared/lib/music'
 import { isTupletRatio } from '@/shared/lib/notation'
-import { pitchText } from './music'
-import { readPitch } from './note-text'
+import { pitchText, readPitch } from './note-text'
 
 const ARTICULATION_WORDS: Readonly<Record<Articulation, string>> = {
   accent: 'acc',

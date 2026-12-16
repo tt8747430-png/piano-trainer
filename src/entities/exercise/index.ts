@@ -13,7 +13,6 @@ export {
   isVoicing,
   TONALITIES,
   VOICINGS,
-  type ArpeggioQuality,
   type ExerciseChoice,
   type Octaves,
   type Tonality,

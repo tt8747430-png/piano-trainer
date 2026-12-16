@@ -1,5 +1,5 @@
 import { note } from '@/shared/lib/music'
-import type { Lesson } from '@/entities/lesson'
+import type { Lesson } from '@/entities/lesson/@x/course'
 
 const bothHandsIntro: Lesson = {
   id: 'both-hands-intro',

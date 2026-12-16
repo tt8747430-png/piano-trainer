@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import { isSongCollectionId, type PieceId } from '@/entities/piece'
+import { isSongCollectionId, type PieceId } from '@/entities/piece/@x/library'
 import { createSavedStore, isOneOf, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import {
   COLLECTION_LOOKS,

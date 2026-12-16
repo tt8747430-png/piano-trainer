@@ -1,4 +1,4 @@
-import type { PieceId } from '@/entities/piece'
+import type { PieceId } from '@/entities/piece/@x/step'
 import { isOneOf } from '@/shared/lib'
 import { CHORD_FAMILIES, SCALE_KINDS, type ChordFamily, type ScaleKind } from '@/shared/lib/music'
 

@@ -1,5 +1,5 @@
 import { note } from '@/shared/lib/music'
-import type { Lesson } from '@/entities/lesson'
+import type { Lesson } from '@/entities/lesson/@x/course'
 
 const buildMajorChords: Lesson = {
   id: 'build-major-chords',

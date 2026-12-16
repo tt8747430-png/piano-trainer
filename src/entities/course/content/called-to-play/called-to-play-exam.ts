@@ -1,4 +1,4 @@
-import type { Lesson } from '@/entities/lesson'
+import type { Lesson } from '@/entities/lesson/@x/course'
 
 const calledToPlayExam: Lesson = {
   id: 'called-to-play-exam',

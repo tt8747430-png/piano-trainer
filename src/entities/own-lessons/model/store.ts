@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import { updatesLesson } from '@/entities/lesson'
+import { updatesLesson } from '@/entities/lesson/@x/own-lessons'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import {
   isOwnCourseId,

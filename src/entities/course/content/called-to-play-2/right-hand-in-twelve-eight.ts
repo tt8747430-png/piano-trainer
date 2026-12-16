@@ -1,4 +1,4 @@
-import type { Lesson } from '@/entities/lesson'
+import type { Lesson } from '@/entities/lesson/@x/course'
 
 const rightHandInTwelveEight: Lesson = {
   id: 'right-hand-in-twelve-eight',

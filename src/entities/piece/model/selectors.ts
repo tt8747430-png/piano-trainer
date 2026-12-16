@@ -1,6 +1,6 @@
 import { keptContent } from '@/shared/api/content'
 import { transposition, type ChordSize, type SpelledNote } from '@/shared/lib/music'
-import type { PatternId } from '@/entities/pattern'
+import type { PatternId } from '@/entities/pattern/@x/piece'
 import { COLLECTIONS, SONG_COLLECTIONS } from '../content'
 import { readsAsMadeSong, updatesPiece, type MadeSong } from './content-record'
 import { asChartPiece } from './degree-chart'

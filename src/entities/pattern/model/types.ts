@@ -1,4 +1,4 @@
-import type { MethodBookId } from '@/entities/book'
+import type { MethodBookId } from '@/entities/book/@x/pattern'
 import type { LocalText } from '@/shared/i18n'
 import { isOneOf } from '@/shared/lib'
 import {

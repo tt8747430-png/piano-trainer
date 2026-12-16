@@ -1,4 +1,4 @@
-import type { PieceId } from '@/entities/piece'
+import type { PieceId } from '@/entities/piece/@x/library'
 import type { LibraryState } from './store'
 
 export const selectFavourites = (state: LibraryState) => state.favourites

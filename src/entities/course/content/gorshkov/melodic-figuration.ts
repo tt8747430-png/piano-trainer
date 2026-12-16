@@ -1,5 +1,5 @@
 import { note } from '@/shared/lib/music'
-import type { Lesson } from '@/entities/lesson'
+import type { Lesson } from '@/entities/lesson/@x/course'
 
 const G_MINOR = { tonic: note('G'), minor: true }
 

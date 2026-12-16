@@ -1,7 +1,7 @@
 import { isRecord } from '@/shared/lib'
-import type { ArpeggioQuality, ExerciseId } from '@/entities/exercise'
-import type { PatternId } from '@/entities/pattern'
-import type { PieceId } from '@/entities/piece'
+import type { ArpeggioQuality, ExerciseId } from '@/entities/exercise/@x/lesson'
+import type { PatternId } from '@/entities/pattern/@x/lesson'
+import type { PieceId } from '@/entities/piece/@x/lesson'
 import type { LocalText } from '@/shared/i18n'
 import type { BlockStyle } from '@/shared/lib/style'
 import type {

@@ -1,4 +1,4 @@
-import { readAbout, type About } from '@/entities/lesson'
+import { readAbout, type About } from '@/entities/lesson/@x/course'
 import { isRecord } from '@/shared/lib'
 
 export interface CourseOrder {

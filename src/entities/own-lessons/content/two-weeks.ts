@@ -1,5 +1,5 @@
-import type { Lesson, LessonBlock, LessonSection } from '@/entities/lesson'
-import type { PatternId } from '@/entities/pattern'
+import type { Lesson, LessonBlock, LessonSection } from '@/entities/lesson/@x/own-lessons'
+import type { PatternId } from '@/entities/pattern/@x/own-lessons'
 import type { LocalText } from '@/shared/i18n'
 import { note } from '@/shared/lib/music'
 import type { OwnCourseTemplate } from '../model/template'

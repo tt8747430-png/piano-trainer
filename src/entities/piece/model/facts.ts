@@ -1,4 +1,4 @@
-import type { PatternId } from '@/entities/pattern'
+import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { ChartBar } from '@/shared/lib/arrangement'
 import {
   noteName,

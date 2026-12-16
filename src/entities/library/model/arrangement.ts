@@ -1,4 +1,4 @@
-import type { PieceId, SongCollectionId } from '@/entities/piece'
+import type { PieceId, SongCollectionId } from '@/entities/piece/@x/library'
 import type { LibraryState } from './store'
 import {
   COLLECTION_LOOKS,

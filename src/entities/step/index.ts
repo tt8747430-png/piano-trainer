@@ -12,7 +12,7 @@ export {
   type Step,
   type StepId,
 } from './model/types'
-export { skillsOfStep, stepOfSkill } from './model/skills'
+export { skillsOfStep } from './model/skills'
 export { StageMark } from './ui/StageMark'
 export { stepLink } from './model/step-link'
 export { StepLink } from './ui/StepLink'

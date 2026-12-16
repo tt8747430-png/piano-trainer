@@ -1,4 +1,4 @@
-import { isSongCollectionId, songCollections, type PieceId } from '@/entities/piece'
+import { isSongCollectionId, songCollections, type PieceId } from '@/entities/piece/@x/library'
 import type { LibraryCatalog } from './arrangement'
 
 const collections = (): LibraryCatalog['collections'] =>

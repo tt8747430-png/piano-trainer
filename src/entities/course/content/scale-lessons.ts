@@ -1,4 +1,4 @@
-import type { Lesson, LessonBlock } from '@/entities/lesson'
+import type { Lesson, LessonBlock } from '@/entities/lesson/@x/course'
 import type { LocalText } from '@/shared/i18n'
 import {
   arpeggioFingering,

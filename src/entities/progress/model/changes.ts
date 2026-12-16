@@ -11,7 +11,7 @@ import {
   type RunKey,
   type RunResult,
 } from './types'
-import type { StepId } from '@/entities/step'
+import type { StepId } from '@/entities/step/@x/progress'
 
 export const withTempo = (state: ProgressState, key: string, tempo: number): ProgressState =>
   state.tempos[key] === tempo ? state : { ...state, tempos: { ...state.tempos, [key]: tempo } }

@@ -1,4 +1,4 @@
-import type { PieceId } from '@/entities/piece'
+import type { PieceId } from '@/entities/piece/@x/take'
 import type { Meter, Midi } from '@/shared/lib/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 
