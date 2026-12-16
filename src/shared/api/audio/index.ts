@@ -10,4 +10,4 @@ export {
 export { createWebAudioOutput } from './web-audio'
 
 export { createPianoDownload, type PianoDownload } from './piano-download'
-export { openBrowserMicrophone, type OpenMicrophone } from './microphone'
+export { openBrowserMicrophone, type MicrophoneProblem, type OpenMicrophone } from './microphone'
