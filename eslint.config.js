@@ -115,6 +115,14 @@ const UNCHECKED_ELEMENT = {
   message:
     'A type argument here is an unchecked cast: find the element with elementIn, elementsIn or closestOf from @/shared/lib.',
 }
+const TOKEN_VALUES =
+  'text-\\[(13|15)px\\]|text-\\[0\\.(8125|9375)rem\\]|ease-\\[cubic-bezier\\(0\\.22,1,0\\.36,1\\)\\]'
+const tokenValue = (node) => ({
+  selector: `${node}[value${node === 'Literal' ? '' : '.raw'}=/${TOKEN_VALUES}/]`,
+  message:
+    'This value has a design token: text-footnote (13px), text-subhead (15px), ease-out (--ease-out).',
+})
+const HAND_WRITTEN_TOKENS = [tokenValue('Literal'), tokenValue('TemplateElement')]
 const literalText = (selector) => ({
   selector,
   message: 'Text a person sees or hears comes from the translation files (t, Trans).',
@@ -185,7 +193,7 @@ export default defineConfig(
       '@typescript-eslint/consistent-type-definitions': ['error', 'interface'],
       '@typescript-eslint/consistent-type-assertions': ['error', { assertionStyle: 'never' }],
       '@typescript-eslint/no-non-null-assertion': 'error',
-      'no-restricted-syntax': ['error', UNCHECKED_ELEMENT],
+      'no-restricted-syntax': ['error', UNCHECKED_ELEMENT, ...HAND_WRITTEN_TOKENS],
       '@typescript-eslint/no-unused-vars': [
         'warn',
         { argsIgnorePattern: '^_', varsIgnorePattern: '^_' },
@@ -232,6 +240,7 @@ export default defineConfig(
       'no-restricted-syntax': [
         'error',
         UNCHECKED_ELEMENT,
+        ...HAND_WRITTEN_TOKENS,
         literalText(`${TEXT_PROP} > ${WORDS}`),
         literalText(`${TEXT_PROP} > JSXExpressionContainer > ${WORDS}`),
         literalText(`${TEXT_PROP} > JSXExpressionContainer > ConditionalExpression > ${WORDS}`),

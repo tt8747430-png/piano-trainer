@@ -230,7 +230,7 @@ function RehearsalKey() {
     >
       <span
         aria-hidden
-        className="grid size-6 place-items-center rounded-mark border-[1.5px] border-current font-sans text-[13px] font-bold"
+        className="grid size-6 place-items-center rounded-mark border-[1.5px] border-current font-sans text-footnote font-bold"
       >
         A
       </span>
@@ -607,7 +607,7 @@ function TextBoxKey() {
     >
       <span
         aria-hidden
-        className="grid h-6 place-items-center rounded-mark border-[1.5px] border-current px-1 font-display text-[13px] italic"
+        className="grid h-6 place-items-center rounded-mark border-[1.5px] border-current px-1 font-display text-footnote italic"
       >
         Aa
       </span>
@@ -665,7 +665,7 @@ function SystemTextKey() {
     >
       <span
         aria-hidden
-        className="grid h-6 place-items-center border-t-[1.5px] border-current px-1 font-display text-[13px] italic"
+        className="grid h-6 place-items-center border-t-[1.5px] border-current px-1 font-display text-footnote italic"
       >
         Aa
       </span>
