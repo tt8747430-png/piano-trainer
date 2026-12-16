@@ -76,9 +76,11 @@ describe('the search palette', () => {
     const onClose = vi.fn()
     const { router, views, field } = await shown(onClose)
     await userEvent.keyboard('metronome')
-    const found = page.getByRole('option', { name: /Metronome/ })
-    await expect.element(found).toBeInTheDocument()
-    await expect.element(field).toHaveAttribute('aria-activedescendant', found.element().id)
+    // The list follows the typing a render behind, so the highlight is read afresh on each try.
+    const highlighted = () =>
+      document.getElementById(field.element().getAttribute('aria-activedescendant') ?? '')
+        ?.textContent
+    await expect.poll(highlighted).toMatch(/Metronome/)
     await userEvent.keyboard('{Enter}')
     expect(onClose).toHaveBeenCalledOnce()
     await expect.poll(() => router.state.location.pathname).toBe('/practice/metronome')
@@ -90,7 +92,9 @@ describe('the search palette', () => {
     await userEvent.keyboard('c')
     const second = page.getByRole('option').nth(1)
     await second.hover()
-    await expect.element(field).toHaveAttribute('aria-activedescendant', second.element().id)
+    await expect
+      .poll(() => field.element().getAttribute('aria-activedescendant') === second.element().id)
+      .toBe(true)
   })
 
   it('says when nothing is found, and clears the search', async () => {
