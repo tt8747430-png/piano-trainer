@@ -1,10 +1,11 @@
-import { Minus, Play, Plus } from 'lucide-react'
-import { useEffect, useRef, useState, type KeyboardEvent } from 'react'
+import { Play } from 'lucide-react'
+import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { unitNote, type TempoUnit } from '@/shared/lib/music'
 import { useServices } from '@/shared/lib/services'
 import { Button } from '../primitives/button'
 import { Input } from '../primitives/input'
+import { NumberEntry } from '../NumberEntry'
 import { MenuPicker } from './MenuPicker'
 
 const TEMPO_TERMS = ['Largo', 'Adagio', 'Andante', 'Moderato', 'Allegro', 'Presto'] as const
@@ -13,60 +14,6 @@ export interface TempoValue {
   readonly mark: number
   readonly unit: TempoUnit
   readonly text: string | null
-}
-
-const HOLD = 400
-const REPEAT = 70
-
-function HeldStep({
-  label,
-  disabled,
-  onStep,
-  children,
-}: {
-  label: string
-  disabled: boolean
-  onStep: () => void
-  children: React.ReactNode
-}) {
-  const timer = useRef<number | null>(null)
-  const step = useRef(onStep)
-  useEffect(() => {
-    step.current = onStep
-  })
-  const stop = () => {
-    if (timer.current !== null) window.clearTimeout(timer.current)
-    timer.current = null
-  }
-  useEffect(() => stop, [])
-  const repeat = (wait: number) => {
-    timer.current = window.setTimeout(() => {
-      step.current()
-      repeat(REPEAT)
-    }, wait)
-  }
-  return (
-    <Button
-      type="button"
-      variant="outline"
-      size="icon"
-      aria-label={label}
-      title={label}
-      disabled={disabled}
-      className="shrink-0 rounded-control"
-      onPointerDown={(event) => {
-        if (event.button !== 0) return
-        step.current()
-        repeat(HOLD)
-      }}
-      onPointerUp={stop}
-      onPointerLeave={stop}
-      onPointerCancel={stop}
-      onClick={(event) => (event.detail === 0 ? step.current() : undefined)}
-    >
-      {children}
-    </Button>
-  )
 }
 
 export function MarkStepper({
@@ -83,44 +30,17 @@ export function MarkStepper({
   onChange: (mark: number) => void
 }) {
   const { t } = useTranslation('music')
-  const [typed, setTyped] = useState<string | null>(null)
-  const set = (next: number) => onChange(Math.min(high, Math.max(low, Math.round(next))))
-  const commit = () => {
-    if (typed === null) return
-    const read = Number.parseInt(typed, 10)
-    if (Number.isFinite(read)) set(read)
-    setTyped(null)
-  }
-  const onKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
-    const by = { ArrowUp: 1, ArrowDown: -1 }[event.key]
-    if (by !== undefined) {
-      event.preventDefault()
-      setTyped(null)
-      set(mark + by * (event.shiftKey ? 10 : 1))
-    } else if (event.key === 'Enter') {
-      event.preventDefault()
-      commit()
-    }
-  }
   return (
-    <>
-      <HeldStep label={t('tempoField.slower')} disabled={mark <= low} onStep={() => set(mark - 1)}>
-        <Minus aria-hidden />
-      </HeldStep>
-      <Input
-        inputMode="numeric"
-        enterKeyHint="done"
-        aria-label={label}
-        value={typed ?? String(mark)}
-        onChange={(event) => setTyped(event.target.value.replace(/\D/g, '').slice(0, 3))}
-        onBlur={commit}
-        onKeyDown={onKeyDown}
-        className="h-11 w-20 min-w-0 rounded-control bg-card text-center text-base font-semibold tabular-nums"
-      />
-      <HeldStep label={t('tempoField.faster')} disabled={mark >= high} onStep={() => set(mark + 1)}>
-        <Plus aria-hidden />
-      </HeldStep>
-    </>
+    <NumberEntry
+      look="apart"
+      label={label}
+      value={mark}
+      min={low}
+      max={high}
+      decrease={t('tempoField.slower')}
+      increase={t('tempoField.faster')}
+      onChange={onChange}
+    />
   )
 }
 

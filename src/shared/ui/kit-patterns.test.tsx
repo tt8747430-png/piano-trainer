@@ -19,6 +19,7 @@ import { ConfirmDialog } from './ConfirmDialog'
 import { Dropdown } from './Dropdown'
 import { FormDialog } from './FormDialog'
 import { Listbox } from './Listbox'
+import { NumberEntry } from './NumberEntry'
 import { Checkbox } from './primitives/checkbox'
 import { Switch } from './primitives/switch'
 import { Segmented } from './Segmented'
@@ -449,6 +450,51 @@ describe('the action search', () => {
       { include: [document.body], exclude: [['[data-base-ui-focus-guard]']] },
       { rules: PAGE_RULES },
     )
+    expect(violations.map((v) => v.id)).toEqual([])
+  })
+})
+
+function Tempo() {
+  const [value, setValue] = useState(90)
+  return (
+    <NumberEntry
+      label="Tempo"
+      value={value}
+      min={40}
+      max={200}
+      decrease="Slower"
+      increase="Faster"
+      onChange={setValue}
+    />
+  )
+}
+
+describe('the number entry', () => {
+  it('steps by arrows, Shift for ten, Home and End, and takes a typed number on Enter', async () => {
+    await render(<Tempo />)
+    const field = page.getByRole('textbox', { name: 'Tempo' })
+    await field.click()
+    const steps = [
+      ['{ArrowUp}', '91'],
+      ['{ArrowDown}', '90'],
+      ['{Shift>}{ArrowUp}{/Shift}', '100'],
+      ['{Home}', '40'],
+      ['{End}', '200'],
+    ] as const
+    for (const [keys, value] of steps) {
+      await userEvent.keyboard(keys)
+      await expect.element(field).toHaveValue(value)
+    }
+    await userEvent.fill(field, '128')
+    await userEvent.keyboard('{Enter}')
+    await expect.element(field).toHaveValue('128')
+    await page.getByRole('button', { name: 'Slower' }).click()
+    await expect.element(field).toHaveValue('127')
+  })
+
+  it('passes axe', async () => {
+    await render(<Tempo />)
+    const { violations } = await axe.run(document.body, { rules: PAGE_RULES })
     expect(violations.map((v) => v.id)).toEqual([])
   })
 })

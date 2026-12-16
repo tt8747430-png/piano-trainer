@@ -1,7 +1,7 @@
 import { Minus, Plus } from 'lucide-react'
-import { useId, useState } from 'react'
+import { useId } from 'react'
 import { cn } from '@/shared/lib'
-import { Input } from './primitives/input'
+import { NumberEntry } from './NumberEntry'
 
 export function Stepper({
   label,
@@ -30,14 +30,27 @@ export function Stepper({
   decrease: string
   increase: string
 }) {
-  const [draft, setDraft] = useState<string | null>(null)
   const said = useId()
-  const commit = () => {
-    if (draft === null) return
-    const read = Number.parseInt(draft, 10)
-    if (Number.isFinite(read)) onChange(Math.min(max, Math.max(min, read)))
-    setDraft(null)
-  }
+  if (typed)
+    return (
+      <>
+        <NumberEntry
+          label={label}
+          value={value}
+          min={min}
+          max={max}
+          step={step}
+          disabled={disabled}
+          decrease={decrease}
+          increase={increase}
+          describedBy={said}
+          onChange={onChange}
+        />
+        <span id={said} hidden>
+          {format(value)}
+        </span>
+      </>
+    )
   const button = (by: -1 | 1) => {
     const name = by < 0 ? decrease : increase
     const next = value + by * step
@@ -62,40 +75,15 @@ export function Stepper({
       className="flex shrink-0 items-center rounded-control bg-card ring-1 ring-border"
     >
       {button(-1)}
-      {typed ? (
-        <>
-          <Input
-            inputMode="numeric"
-            enterKeyHint="done"
-            disabled={disabled}
-            aria-label={label}
-            aria-describedby={said}
-            value={draft ?? String(value)}
-            onChange={(event) => setDraft(event.target.value.replace(/\D/g, '').slice(0, 4))}
-            onBlur={commit}
-            onKeyDown={(event) => {
-              if (event.key === 'Enter') {
-                event.preventDefault()
-                commit()
-              }
-            }}
-            className="h-11 w-16 rounded-none border-0 bg-transparent px-0 text-center text-subhead font-semibold tabular-nums shadow-none"
-          />
-          <span id={said} hidden>
-            {format(value)}
-          </span>
-        </>
-      ) : (
-        <output
-          aria-live="polite"
-          className={cn(
-            'text-center text-subhead font-semibold whitespace-nowrap tabular-nums',
-            wide ? 'min-w-24' : 'min-w-16',
-          )}
-        >
-          {format(value)}
-        </output>
-      )}
+      <output
+        aria-live="polite"
+        className={cn(
+          'text-center text-subhead font-semibold whitespace-nowrap tabular-nums',
+          wide ? 'min-w-24' : 'min-w-16',
+        )}
+      >
+        {format(value)}
+      </output>
       {button(1)}
     </div>
   )
