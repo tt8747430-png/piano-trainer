@@ -1,3 +1,4 @@
+import { readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import tailwindcss from '@tailwindcss/vite'
 import { playwright } from '@vitest/browser-playwright'
@@ -9,6 +10,29 @@ import { PRECACHE_ENGRAVER_LIMIT } from './src/shared/config/precache.ts'
 import { THEME_COLORS } from './src/shared/config/theme-colors.ts'
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
+
+// Everything the browser tests import from packages, bundled before the first test: a package first
+// met mid-run makes Vite bundle again and reload, and the test files in flight then fail to import.
+// Every Base UI part is listed, so a part the kit starts using is ready too.
+const baseUiParts = Object.keys(
+  (
+    JSON.parse(readFileSync(fromRoot('./node_modules/@base-ui/react/package.json'), 'utf8')) as {
+      exports: Record<string, unknown>
+    }
+  ).exports,
+)
+  .filter((path) => path.startsWith('./') && !path.includes('*') && !path.endsWith('.json'))
+  .map((path) => `@base-ui/react/${path.slice(2)}`)
+const BROWSER_TEST_DEPS = [
+  ...baseUiParts,
+  '@dnd-kit/core',
+  '@dnd-kit/sortable',
+  '@dnd-kit/modifiers',
+  '@dnd-kit/utilities',
+  '@ui-sdk/core/testing',
+  'axe-core',
+  'vitest-browser-react',
+]
 
 function themeColorMeta(): Plugin {
   return {
@@ -150,6 +174,7 @@ export default defineConfig({
       { extends: true, test: { name: 'unit', include: ['src/**/*.test.ts'], isolate: false } },
       {
         extends: true,
+        optimizeDeps: { include: BROWSER_TEST_DEPS },
         test: {
           name: 'browser',
           include: ['src/**/*.test.tsx'],

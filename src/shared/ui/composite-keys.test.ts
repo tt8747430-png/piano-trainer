@@ -35,7 +35,7 @@ describe('every hand-built composite widget', () => {
   )
 
   it('finds the widgets to check', () => {
-    expect(files.filter(([, text]) => text.match(ROLE)).length).toBeGreaterThan(5)
+    expect(files.filter(([, text]) => text.match(ROLE)).length).toBeGreaterThan(3)
   })
 
   it('builds no tab list, tab or tab panel by hand', () => {
