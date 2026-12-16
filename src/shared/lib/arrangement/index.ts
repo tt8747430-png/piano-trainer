@@ -37,7 +37,6 @@ export {
   VARIATIONS,
   ARRANGER_NUMBERS,
   MAINS,
-  NO_MARKS,
   type ArrangerNumber,
   type Into,
   type Main,

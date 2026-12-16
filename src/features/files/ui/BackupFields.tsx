@@ -15,7 +15,7 @@ import { announceRestore } from '../model/restore-channel'
 
 const LARGEST_BACKUP = 50 * 1024 * 1024
 
-const keepStorage = () => void navigator.storage?.persist?.().catch(() => {})
+const keepStorage = () => void navigator.storage?.persist().catch(() => {})
 
 export function BackupFields({
   storage = safeLocalStorage(),

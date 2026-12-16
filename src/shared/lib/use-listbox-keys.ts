@@ -56,7 +56,7 @@ export function useListboxKeys(list: RefObject<HTMLElement | null>) {
     typed.current = { text, at: event.timeStamp }
     const searchFrom = fresh ? from + 1 : from
     const order = [...all.slice(searchFrom), ...all.slice(0, searchFrom)]
-    const name = (option: HTMLElement) => (option.textContent ?? '').trim().toLocaleLowerCase()
+    const name = (option: HTMLElement) => option.textContent.trim().toLocaleLowerCase()
     order.find((option) => name(option).startsWith(text))?.focus()
   }
 

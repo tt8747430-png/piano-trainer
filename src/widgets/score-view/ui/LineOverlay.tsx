@@ -763,11 +763,9 @@ export function LineOverlay({
           data-slot="cross-to"
           className="pointer-events-none absolute inset-x-0 z-20 rounded-control bg-ring/10"
           style={{
-            top: (layout.staves[crossTo]?.top ?? 0) - spaceOf(layout),
+            top: layout.staves[crossTo].top - spaceOf(layout),
             height:
-              (layout.staves[crossTo]?.bottom ?? 0) -
-              (layout.staves[crossTo]?.top ?? 0) +
-              2 * spaceOf(layout),
+              layout.staves[crossTo].bottom - layout.staves[crossTo].top + 2 * spaceOf(layout),
           }}
         />
       ) : null}

@@ -89,7 +89,6 @@ export {
   type LibraryPicture,
   type LibraryShown,
   type PracticeLibraryView,
-  type PracticeSort,
   type ShownSection,
 } from './model/library-view'
 export { libraryFoldId, type GroupWord, type LibraryKind } from './model/library-words'

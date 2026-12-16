@@ -153,7 +153,7 @@ const byRole = (role: string) => async (container: HTMLElement) => {
 
 const opened = (name: string) => async (container: HTMLElement) => {
   const trigger = [...container.querySelectorAll('button')].find(
-    (button) => button.getAttribute('aria-label') === name || button.textContent?.includes(name),
+    (button) => button.getAttribute('aria-label') === name || button.textContent.includes(name),
   )
   if (!trigger) throw new Error(`no button ${name}`)
   await userEvent.click(trigger)

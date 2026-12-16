@@ -30,7 +30,7 @@ export function ListPage({
   useEffect(() => {
     const chosen = elementIn(list.current, '[role="option"][tabindex="0"]', HTMLElement)
     chosen?.focus({ preventScroll: true })
-    chosen?.scrollIntoView?.({ block: 'center' })
+    chosen?.scrollIntoView({ block: 'center' })
   }, [])
   return (
     <div ref={list} className="flex flex-col gap-4">

@@ -286,7 +286,7 @@ function useSectionInSight(
     const target = Math.min(Math.max(top, 0), element.scrollHeight - element.clientHeight)
     if (Math.abs(element.scrollTop - target) < 1) return
     jumping.current = true
-    element.scrollTo?.({ top: target, behavior: motionOf })
+    element.scrollTo({ top: target, behavior: motionOf })
   }, [box, category, motionOf, open])
   const onScrollEnd = () => {
     jumping.current = false
@@ -358,7 +358,7 @@ function CategoryStrip({
     const button = elementIn(box, `[data-for="${current}"]`, HTMLElement)
     if (!box || !button) return
     const left = button.offsetLeft - box.offsetLeft - (box.clientWidth - button.offsetWidth) / 2
-    box.scrollTo?.({ left, behavior: motionOf })
+    box.scrollTo({ left, behavior: motionOf })
   }, [current, motionOf])
   return (
     <Toolbar
@@ -762,7 +762,7 @@ function Grip({
         start.current = event.clientY
         moved.current = false
         setDragging(true)
-        event.currentTarget.setPointerCapture?.(event.pointerId)
+        event.currentTarget.setPointerCapture(event.pointerId)
       }}
       onPointerUp={(event) => {
         const from = start.current

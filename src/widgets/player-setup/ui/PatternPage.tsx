@@ -84,7 +84,7 @@ export function PatternPage({
   useEffect(() => {
     const chosen = elementIn(page.current, '[data-chosen]', HTMLElement)
     chosen?.focus({ preventScroll: true })
-    chosen?.scrollIntoView?.({ block: 'center' })
+    chosen?.scrollIntoView({ block: 'center' })
   }, [])
   const places = [ALL, FAVOURITES, RECENT, ...groups.map((group) => group.id), MINE]
   const placeName = (id: string) =>
