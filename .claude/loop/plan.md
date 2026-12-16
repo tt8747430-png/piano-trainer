@@ -34,6 +34,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-16, tenth; cloud session 01BrtnH1) "what about using the vercel ui sdk"
 - [ ] (owner, 2026-12-16, ninth; cloud session 01BrtnH1) "if you didnt caught any bugs this means that the tests are not real and are bad, what about the vercel ui sdk and other best pratices to test"
 - [x] (owner, 2026-12-16, eighth; cloud session 01BrtnH1) "i wanted to check if every test checks real behaviour" (done: mutation-tested with Stryker; bugs caught in the code the tests run 46% → 75% for the file import modules and 45% → 58% for the MuseScore converter; new tests for the file picker, the MIDI importer, the export and MuseScore lines and signs)
 - [x] (owner, 2026-12-16, seventh; cloud session 01BrtnH1) "fix all and and commit after that i allow every push to mani" (the nine fixes: tests without piano-data and a corpus command; lint messages; unused test helpers and fakes; DOM setup; mock resets in config; isolation; piano-data RULES.md; migration headers) then "check teh progress, adn also chec all hte tests that tehy tes with purpose and follow the best practices adn dont just test thigns that are not real, not needed to test or other things. we need good tests" then "i mean al the files and tests" (done: the nine fixes, every test reviewed and strengthened, knip added, dead code removed, the DOM and e2e test setups removed, `loop.mjs corpus`; check, typecheck, lint, knip, tests, corpus and build green)
