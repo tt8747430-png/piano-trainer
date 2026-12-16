@@ -8,7 +8,8 @@ const isMidiInputOn = (connection: MidiConnection): boolean =>
   connection.kind === 'connecting' ||
   (connection.kind === 'ready' &&
     connection.status.state !== 'off' &&
-    connection.status.state !== 'denied')
+    connection.status.state !== 'denied' &&
+    connection.status.state !== 'failed')
 
 export function useMidiInput(): {
   connection: MidiConnection

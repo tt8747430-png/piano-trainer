@@ -1,4 +1,5 @@
 import { createListeners } from './listeners'
+import { requestMidiAccess, type MidiAccess } from './request-access'
 
 type ArrangerEvent =
   | {
@@ -11,6 +12,7 @@ export type ArrangerStatus =
   | { readonly state: 'connected'; readonly device: string }
   | { readonly state: 'no-device' }
   | { readonly state: 'denied' }
+  | { readonly state: 'failed'; readonly error: unknown }
   | { readonly state: 'unsupported' }
 
 export interface ArrangerPort {
@@ -28,6 +30,11 @@ const REALTIME: Readonly<Record<number, 'start' | 'continue' | 'stop' | 'clock'>
   0xfb: 'continue',
   0xfc: 'stop',
 }
+const refusal = (refused: Exclude<MidiAccess, { readonly ok: true }>): ArrangerStatus =>
+  refused.problem === 'failed'
+    ? { state: 'failed', error: refused.error }
+    : { state: refused.problem }
+
 const ARRANGER = /genos|tyros|psr|yamaha|digital workstation/i
 
 function arrangerOf(access: MIDIAccess): { input: MIDIInput; output: MIDIOutput | null } | null {
@@ -44,7 +51,7 @@ function arrangerOf(access: MIDIAccess): { input: MIDIInput; output: MIDIOutput 
 }
 
 export function createWebArranger(
-  requestAccess: () => Promise<MIDIAccess> = () => navigator.requestMIDIAccess({ sysex: true }),
+  requestAccess: () => Promise<MidiAccess> = () => requestMidiAccess({ sysex: true }),
 ): ArrangerPort {
   const statuses = createListeners<ArrangerStatus>()
   const transport = createListeners<ArrangerEvent>()
@@ -81,22 +88,21 @@ export function createWebArranger(
       ? ({ state: 'connected', device: linked.input.name ?? linked.input.id } as const)
       : ({ state: 'no-device' } as const)
   }
+  const hookUp = (granted: MIDIAccess): ArrangerStatus => {
+    access = granted
+    try {
+      granted.onstatechange = () => report(link())
+      return link()
+    } catch (error) {
+      return { state: 'failed', error }
+    }
+  }
   return {
     async connect() {
-      if (typeof navigator?.requestMIDIAccess !== 'function') {
-        report({ state: 'unsupported' })
-        return { state: 'unsupported' }
-      }
-      try {
-        access ??= await requestAccess()
-        access.onstatechange = () => report(link())
-        const status = link()
-        report(status)
-        return status
-      } catch {
-        report({ state: 'denied' })
-        return { state: 'denied' }
-      }
+      const asked: MidiAccess = access ? { ok: true, access } : await requestAccess()
+      const status = asked.ok ? hookUp(asked.access) : refusal(asked)
+      report(status)
+      return status
     },
     disconnect() {
       linked?.input.removeEventListener('midimessage', hear)

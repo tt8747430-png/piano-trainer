@@ -198,6 +198,7 @@ export const common: LocaleResources['common'] = {
     away: 'Клавиатура {{device}} не подключена.',
     noDevice: 'MIDI-клавиатура не найдена.',
     denied: 'Доступ к MIDI запрещён.',
+    failed: 'MIDI-клавиатура не подключилась.',
     unsupported: 'Этот браузер не может подключить MIDI-клавиатуру.',
     off: 'MIDI-вход выключен.',
     connectHow: 'Подключите клавиатуру по USB или Bluetooth и нажмите любую клавишу.',
@@ -241,6 +242,7 @@ export const common: LocaleResources['common'] = {
       'Web MIDI есть в Chrome, Edge, Opera и Firefox на компьютере или Android-телефоне. В Safari и во всех браузерах на iPhone и iPad его нет.',
     deniedNote:
       'Разрешите MIDI для этого сайта в настройках сайта в браузере (значок перед адресом), затем снова выберите клавиатуру.',
+    failedNote: 'Закройте другие приложения, которые используют клавиатуру, и попробуйте ещё раз.',
     devices: {
       label: 'Клавиатуры',
       info: 'Подойдёт любая MIDI-клавиатура: подключите её по USB или соедините по Bluetooth, затем нажмите клавишу.',
@@ -283,6 +285,7 @@ export const common: LocaleResources['common'] = {
       unavailable: 'Недоступно',
       off: 'Не подключено',
       denied: 'Запрещено',
+      failed: 'Не подключилась',
       connecting: 'Подключение…',
       noDevice: 'Нет устройства',
       away: '{{device}} нет',

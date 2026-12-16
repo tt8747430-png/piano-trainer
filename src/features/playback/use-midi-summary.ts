@@ -22,6 +22,8 @@ export function useMidiSummary(): string {
       return t('midiSettings.summary.off')
     case 'denied':
       return t('midiSettings.summary.denied')
+    case 'failed':
+      return t('midiSettings.summary.failed')
     case 'no-device':
       return t('midiSettings.summary.noDevice')
     case 'away':
