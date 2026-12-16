@@ -22,6 +22,8 @@ import {
 } from '@/shared/lib'
 import {
   CanvasZoomHost,
+  ModePanel,
+  ModeScreen,
   ResizeGrip,
   Sheet,
   SheetContent,
@@ -216,7 +218,7 @@ function EditorScreen({
   return (
     <>
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
-        <div className={cn(SCORE_SCREEN, SCORE_FOOT)}>
+        <ModeScreen mode="edit" className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           {done ? (
             <div data-area="bar" className="z-20">
               <ScoreBar
@@ -276,7 +278,8 @@ function EditorScreen({
               <CaretLine />
             ) : null}
           </PlayerArea>
-          <div
+          <ModePanel
+            mode="edit"
             data-area="work"
             className={
               rail
@@ -366,9 +369,9 @@ function EditorScreen({
             {rail ? <NotationsZone open={notationsOpen} onOpen={openNotations} /> : null}
             {panel || typing || chords ? null : <PaletteSheet folded={folded} onFold={fold} />}
             {typing ? <KeyboardAnchor ref={setDocked} /> : null}
-          </div>
+          </ModePanel>
           {panel ? null : <EditorKeyboard stepAside={!typing && !folded} />}
-        </div>
+        </ModeScreen>
       </CanvasZoomHost>
       <FieldDocked value={typing}>
         <OpenField anchor={typing ? docked : anchor} />

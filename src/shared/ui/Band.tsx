@@ -1,10 +1,11 @@
 import { ChevronDown, Repeat, X } from 'lucide-react'
-import { useRef, type ComponentProps, type ReactNode } from 'react'
+import { Tabs } from '@base-ui/react/tabs'
+import { type ComponentProps, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, useTabList, useUp } from '@/shared/lib'
+import { cn, useUp } from '@/shared/lib'
 import { keyHint, useShortcutsPlatform, type Combo } from '@/shared/lib/shortcuts'
 import { MetronomeIcon } from './icons/MetronomeIcon'
-import { MODE_PANEL, useModeTabs } from './mode-tabs'
+import { useModeTabs, type ScoreMode } from './mode-tabs'
 import { Toolbar } from './Toolbar'
 
 export const COARSE_REACH =
@@ -224,27 +225,38 @@ export function BandOptions({
   )
 }
 
+// A mode shows the score another way. Its tabs sit in the score's band and its panel is the
+// screen's work area below, so the screen itself holds the tabs.
+export function ModeScreen({
+  mode,
+  ...props
+}: { mode: ScoreMode } & Omit<Tabs.Root.Props, 'value'>) {
+  return <Tabs.Root value={mode} {...props} />
+}
+
+export function ModePanel({
+  mode,
+  ...props
+}: { mode: ScoreMode } & Omit<Tabs.Panel.Props, 'value'>) {
+  // The work area holds its own controls, so it takes no Tab stop, and one would take focus from
+  // clicks on the score.
+  return <Tabs.Panel value={mode} tabIndex={undefined} {...props} />
+}
+
+// The tabs of the mode the screen shows; the screen, a ModeScreen, holds their panel.
 export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
   const { label, tabs } = useModeTabs(props)
-  const list = useRef<HTMLDivElement>(null)
-  const keys = useTabList(list)
   return (
-    <div
-      ref={list}
-      role="tablist"
+    <Tabs.List
       aria-label={label}
-      onKeyDown={keys}
       className="flex h-10 shrink-0 items-center gap-0.5 rounded-pill ring-[1.5px] ring-on-band/55 ring-inset"
     >
       {tabs.map(({ which, icon: Icon, label: name, chosen, reason, onClick }) => (
-        <button
+        <Tabs.Tab
           key={which}
-          type="button"
-          role="tab"
-          aria-selected={chosen}
-          {...(chosen ? { 'aria-controls': MODE_PANEL } : {})}
+          value={which}
           title={reason}
-          aria-disabled={reason !== undefined || undefined}
+          disabled={reason !== undefined}
           onClick={onClick}
           className={cn(
             'relative flex h-10 shrink-0 cursor-pointer items-center gap-2 rounded-pill px-4 text-subhead font-semibold whitespace-nowrap transition-colors duration-quick hover:duration-0 ease-out aria-disabled:cursor-not-allowed aria-disabled:opacity-50',
@@ -254,8 +266,8 @@ export function BandModes(props: Parameters<typeof useModeTabs>[0]) {
         >
           <Icon aria-hidden className="size-4.5" strokeWidth={2} />
           {name}
-        </button>
+        </Tabs.Tab>
       ))}
-    </div>
+    </Tabs.List>
   )
 }

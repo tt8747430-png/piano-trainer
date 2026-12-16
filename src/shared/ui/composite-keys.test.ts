@@ -1,8 +1,9 @@
 import { describe, expect, it } from 'vitest'
 
-// One rule on every file: a hand-built tab list, toolbar, radio group or listbox takes its keys
-// from the shared implementation, which the browser tests hold to the WAI-ARIA patterns. A
-// widget built another way is named below with its reason.
+// One rule on every file: a hand-built toolbar, radio group or listbox takes its keys from the
+// shared implementation, which the browser tests hold to the WAI-ARIA patterns. A widget built
+// another way is named below with its reason. Tabs are never hand-built: Base UI's Tabs give the
+// roles, the links between a tab and its panel, and the keys.
 
 const SOURCES = import.meta.glob<string>('/src/**/*.tsx', {
   query: '?raw',
@@ -11,7 +12,6 @@ const SOURCES = import.meta.glob<string>('/src/**/*.tsx', {
 })
 
 const KEYS_FOR: Readonly<Record<string, RegExp>> = {
-  tablist: /useTabList\(/,
   toolbar: /useRovingFocus\(|<Toolbar\b/,
   radiogroup: /<RadioGroup\b/,
   listbox: /useListboxKeys\(|aria-activedescendant|suggested=/,
@@ -23,7 +23,10 @@ const OWN_WAY: Readonly<Record<string, string>> = {
   'src/shared/ui/Toolbar.tsx': 'the toolbar itself',
 }
 
-const ROLE = /role="(tablist|toolbar|radiogroup|listbox)"/g
+const ROLE = /role="(toolbar|radiogroup|listbox)"/g
+
+// A role attribute, or a role spread in as a prop; not a selector that finds one.
+const HAND_TAB = /(?<!\[)role="(tablist|tab|tabpanel)"|role: '(tablist|tab|tabpanel)'/
 
 const pathOf = (key: string) => key.replace(/^\//, '')
 
@@ -33,7 +36,13 @@ describe('every hand-built composite widget', () => {
   )
 
   it('finds the widgets to check', () => {
-    expect(files.filter(([, text]) => text.match(ROLE)).length).toBeGreaterThan(10)
+    expect(files.filter(([, text]) => text.match(ROLE)).length).toBeGreaterThan(5)
+  })
+
+  it('builds no tab list, tab or tab panel by hand', () => {
+    expect(files.filter(([, text]) => HAND_TAB.test(text)).map(([path]) => pathOf(path))).toEqual(
+      [],
+    )
   })
 
   for (const [path, text] of files) {

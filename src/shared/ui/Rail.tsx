@@ -5,9 +5,10 @@ import {
   Square,
   type LucideIcon,
 } from 'lucide-react'
-import { use, useRef, type PointerEvent, type ReactNode } from 'react'
+import { Tabs } from '@base-ui/react/tabs'
+import { createContext, use, type PointerEvent, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, followPointer, useTabList } from '@/shared/lib'
+import { cn, followPointer } from '@/shared/lib'
 import {
   DropdownMenu,
   DropdownMenuContent,
@@ -27,67 +28,49 @@ import {
 
 export function Rail({
   label,
+  value,
   children,
   foot,
+  panel,
 }: {
   label: string
+  value: string | null
   children: ReactNode
   foot?: ReactNode
+  panel?: ReactNode
 }) {
-  const list = useRef<HTMLDivElement>(null)
-  const move = useTabList(list, true)
   return (
-    <nav aria-label={label} className="flex w-19 shrink-0 flex-col gap-1 py-3 line-e">
-      <div
-        ref={list}
-        role="tablist"
-        aria-orientation="vertical"
-        aria-label={label}
-        onKeyDown={move}
-        className="flex flex-col gap-1"
-      >
-        {children}
-      </div>
-      <span className="flex-1" />
-      {foot}
-    </nav>
+    // The open panel sits beside the rail, not in it; the root adds no box, so both lay out in
+    // the caller's row as before.
+    <Tabs.Root value={value} orientation="vertical" className="contents">
+      <nav aria-label={label} className="flex w-19 shrink-0 flex-col gap-1 py-3 line-e">
+        <Tabs.List aria-label={label} className="flex flex-col gap-1">
+          {children}
+        </Tabs.List>
+        <span className="flex-1" />
+        {foot}
+      </nav>
+      <RailOpen value={value}>{panel}</RailOpen>
+    </Tabs.Root>
   )
 }
 
-// One rail and one panel show on a screen at a time, so the chosen tab and its panel name each
-// other by fixed ids.
-const RAIL_TAB = 'rail-tab'
-const RAIL_PANEL = 'rail-panel'
+const RailOpen = createContext<string | null>(null)
 
-export function RailButton({
+const RAIL_BUTTON =
+  'flex min-h-16 w-19 cursor-pointer flex-col items-center gap-1 rounded-control py-1.5 text-foreground focus-visible:-outline-offset-3'
+
+function RailFace({
   label,
   icon: Icon,
-  selected = false,
-  tab = true,
-  tip,
-  onClick,
+  selected,
 }: {
   label: string
   icon: LucideIcon
-  selected?: boolean
-  tab?: boolean
-  tip?: string
-  onClick(): void
+  selected: boolean
 }) {
   return (
-    <button
-      type="button"
-      {...(tab
-        ? {
-            role: 'tab',
-            'aria-selected': selected,
-            ...(selected ? { id: RAIL_TAB, 'aria-controls': RAIL_PANEL } : {}),
-          }
-        : {})}
-      title={tip}
-      onClick={onClick}
-      className="flex min-h-16 w-19 cursor-pointer flex-col items-center gap-1 rounded-control py-1.5 text-foreground focus-visible:-outline-offset-3"
-    >
+    <>
       <span
         className={cn(
           'grid h-8 w-10 place-items-center rounded-thumb transition-colors duration-quick hover:duration-0 ease-out',
@@ -99,7 +82,42 @@ export function RailButton({
       <span className={cn('text-xs/[1.2]', selected ? 'font-semibold' : 'font-medium')}>
         {label}
       </span>
-    </button>
+    </>
+  )
+}
+
+// With a value the button is a tab that opens that panel; without one it is a plain button.
+export function RailButton({
+  label,
+  icon,
+  value,
+  tip,
+  onClick,
+}: {
+  label: string
+  icon: LucideIcon
+  value?: string
+  tip?: string
+  onClick(): void
+}) {
+  if (value === undefined)
+    return (
+      <button type="button" title={tip} onClick={onClick} className={RAIL_BUTTON}>
+        <RailFace label={label} icon={icon} selected={false} />
+      </button>
+    )
+  return (
+    <Tabs.Tab
+      value={value}
+      title={tip}
+      onClick={onClick}
+      className={RAIL_BUTTON}
+      render={(props, state) => (
+        <button {...props}>
+          <RailFace label={label} icon={icon} selected={state.active} />
+        </button>
+      )}
+    />
   )
 }
 
@@ -176,6 +194,7 @@ export function RailPanel({
   children: ReactNode
 }) {
   const { t } = useTranslation('common')
+  const open = use(RailOpen)
   const width = use(RailPanelWidth)
   const win = use(RailPanelWindow)
   const mode = win?.mode ?? 'left'
@@ -222,10 +241,12 @@ export function RailPanel({
       )
     }
   return (
-    <section
-      role="tabpanel"
-      id={RAIL_PANEL}
-      aria-labelledby={RAIL_TAB}
+    <Tabs.Panel
+      value={open}
+      render={<section />}
+      // Its header's buttons come first, so the panel needs no Tab stop, and one would take focus
+      // from clicks on its blank space.
+      tabIndex={undefined}
       style={{
         ...(width === null || !(side || floating) ? {} : { width }),
         ...(floating && win
@@ -311,6 +332,6 @@ export function RailPanel({
           />
         </>
       ) : null}
-    </section>
+    </Tabs.Panel>
   )
 }
