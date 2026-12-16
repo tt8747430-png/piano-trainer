@@ -2,7 +2,7 @@ import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { archivedSongs, useFolderName, useLibraryLayout } from '@/entities/library'
 import { selectOwnCourses, selectOwnLessons, useOwnLessons } from '@/entities/own-lessons'
-import { PATTERN_IDS, usePatternBook } from '@/entities/pattern'
+import { usePatternBook } from '@/entities/pattern'
 import { selectOwnProgressions, usePracticeLibrary } from '@/entities/practice-library'
 import { allCollections, useRepertoire } from '@/entities/piece'
 import { allLocalesReady, LOCALES, useKeyName, useLocale, useScaleName } from '@/shared/i18n'
@@ -59,7 +59,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
             entry.kind === 'song' ? [entry.id] : archivedSongs(entry),
           ),
         ),
-        patterns: [...book.own, ...PATTERN_IDS.map((id) => book.require(id))],
+        patterns: [...book.own, ...book.builtIn],
         progressions,
         ownLessons,
         ownCourses,

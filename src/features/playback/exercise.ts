@@ -1,4 +1,4 @@
-import { FIGURES, type ExerciseChoice, type ExerciseId } from '@/entities/exercise'
+import { FIGURES, type ExerciseChoice, type ExerciseDrill } from '@/entities/exercise'
 import type { Performance } from '@/shared/lib/arrangement'
 import {
   arpeggioExercise,
@@ -23,10 +23,10 @@ import {
 const THIRDS = [0, 2] as const
 const SIXTHS = [0, 5] as const
 
-export function arrangeExercise(id: ExerciseId, choice: ExerciseChoice): Performance {
+export function arrangeExercise(drill: ExerciseDrill, choice: ExerciseChoice): Performance {
   const { root } = choice
   const minor = choice.tonality === 'minor'
-  switch (id) {
+  switch (drill) {
     case 'scale':
       return scaleExercise({
         ...choice,

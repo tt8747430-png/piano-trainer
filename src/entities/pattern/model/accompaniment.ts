@@ -1,6 +1,6 @@
 import type { ArrangeOptions } from '@/shared/lib/arrangement'
 import type { Inversion } from '@/shared/lib/music'
-import { LEFT_FIGURES, RIGHT_FIGURES } from '../content/figures'
+import { LEFT_FIGURES, RIGHT_FIGURES } from './figures'
 import type { PatternBook } from './book'
 import { followsInversion } from './plays-chord'
 import type { PatternRef } from './own'

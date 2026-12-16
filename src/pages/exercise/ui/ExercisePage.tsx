@@ -68,7 +68,10 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
     [exercise, root, tonality, octaves, hanon, rhythm],
   )
   const hands = exercise.options.bothHands ? 'both' : (search.hands ?? 'both')
-  const performance = useMemo(() => arrangeExercise(exercise.id, choice), [exercise.id, choice])
+  const performance = useMemo(
+    () => arrangeExercise(exercise.drill, choice),
+    [exercise.drill, choice],
+  )
   const shownHand: Hand = hands === 'lh' ? 'lh' : 'rh'
   const shown = useMemo(
     () => firstPosition(performance, shownHand, midiOf(choice.root, 4) % 12),

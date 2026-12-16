@@ -1,10 +1,10 @@
 import * as v from 'valibot'
-import { ARPEGGIO_QUALITIES, EXERCISE_IDS } from '@/entities/exercise/@x/lesson'
-import { PATTERN_IDS } from '@/entities/pattern/@x/lesson'
+import { ARPEGGIO_QUALITIES } from '@/entities/exercise/@x/lesson'
 import {
   blockStyle,
   chordQuality,
   chordSize,
+  filledText,
   inversion,
   key,
   keyWalk,
@@ -21,7 +21,7 @@ import {
   type Parsed,
 } from '@/shared/lib/schema'
 
-const patternId = v.picklist(PATTERN_IDS)
+const patternId = filledText
 const style = v.optional(blockStyle)
 
 function lessonSchemas(published: boolean) {
@@ -102,7 +102,7 @@ function lessonSchemas(published: boolean) {
     }),
     v.strictObject({
       opens: v.literal('exercise'),
-      exercise: v.picklist(EXERCISE_IDS),
+      exercise: filledText,
       root: v.optional(spelledNote),
       quality: v.optional(v.picklist(ARPEGGIO_QUALITIES)),
       kind: v.optional(scaleKind),

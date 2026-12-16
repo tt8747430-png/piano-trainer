@@ -91,7 +91,10 @@ export function ChordChart({
         const bar = chartBar(performance, written)
         const each = cells.get(written)
         if (!bar || !each) return []
-        const methods = bar.methods.map((code) => localText(METHODS[code].label, locale))
+        const methods = bar.methods.flatMap((code) => {
+          const method = METHODS.get(code)
+          return method ? [localText(method.label, locale)] : []
+        })
         const beats = each.cells.length
         const pickup = index === 0 && bar.short
         return [

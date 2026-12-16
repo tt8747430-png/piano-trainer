@@ -1,4 +1,3 @@
-import type { LocalText } from '@/shared/i18n'
 import { TRANSPOSITION_RANGE } from '@/shared/lib/music'
 
 export const BAND_PARTS = ['piano', 'bass', 'drums'] as const
@@ -57,15 +56,6 @@ export interface SavedChordSheet extends ChordSheetEntry {
   readonly id: string
   readonly name: string
   readonly online: OnlineLink | null
-}
-
-export interface ChordSheetSong {
-  readonly id: string
-  readonly name: string
-  readonly by: string
-  readonly text: string
-  readonly tempo: number
-  readonly version?: LocalText
 }
 
 export const MOST_SHEETS = 100

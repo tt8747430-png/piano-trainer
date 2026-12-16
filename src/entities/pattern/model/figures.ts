@@ -1,10 +1,5 @@
 import type { EventFigure, Figure } from '@/shared/lib/arrangement'
-import {
-  eventFigure,
-  type FigureEntry,
-  type LeftFigureId,
-  type RightFigureId,
-} from '../model/types'
+import { eventFigure, type FigureEntry, type LeftFigureId, type RightFigureId } from './types'
 
 const R4 = eventFigure('6/2 v1,8/2 v3,10/2 v2,12/2 v4,14/2 v3', {
   inThree: '6/2 v1,8/2 v3,10/2 v2',

@@ -1,12 +1,12 @@
 import { isRecord } from '@/shared/lib'
 import {
   isLeftFigureId,
-  isPatternId,
   isRightFigureId,
   type LeftFigureId,
   type PatternId,
   type RightFigureId,
 } from './types'
+import { isPatternId } from './groups'
 
 export type OwnPatternId = `my-${number}`
 

@@ -1,33 +1,70 @@
-import type { PatternEntry, PatternGroup, PatternGroupEntry, PatternId } from '../model/types'
+import type { ShelfCollection } from '@/entities/book/@x/pattern'
+import type { PatternEntry } from '../model/pattern-schema'
 
-export const PATTERN_GROUP_ENTRIES: Readonly<Record<PatternGroup, PatternGroupEntry>> = {
-  'five-ways': {
-    name: { en: 'The five ways (lesson 3)', ru: 'Пять способов (урок 3)' },
+export const PATTERN_SHELVES: readonly ShelfCollection[] = [
+  {
+    id: 'five-ways',
+    kind: 'shelf',
+    name: {
+      en: 'The five ways (lesson 3)',
+      ru: 'Пять способов (урок 3)',
+    },
     book: 'called-to-play',
   },
-  techniques: {
-    name: { en: 'Right-hand techniques', ru: 'Техники правой руки' },
+  {
+    id: 'techniques',
+    kind: 'shelf',
+    name: {
+      en: 'Right-hand techniques',
+      ru: 'Техники правой руки',
+    },
     book: 'called-to-play',
   },
-  octaves: {
-    name: { en: 'Octaves and chords (level 2)', ru: 'Октавы и аккорды (уровень 2)' },
+  {
+    id: 'octaves',
+    kind: 'shelf',
+    name: {
+      en: 'Octaves and chords (level 2)',
+      ru: 'Октавы и аккорды (уровень 2)',
+    },
     book: 'called-to-play-2',
   },
-  'seven-types': {
-    name: { en: 'The seven types of accompaniment', ru: 'Семь видов аккомпанемента' },
+  {
+    id: 'seven-types',
+    kind: 'shelf',
+    name: {
+      en: 'The seven types of accompaniment',
+      ru: 'Семь видов аккомпанемента',
+    },
     book: 'seven-types',
   },
-  gorshkov: {
-    name: { en: 'Arranging the accompaniment', ru: 'Аранжировка аккомпанемента' },
+  {
+    id: 'gorshkov',
+    kind: 'shelf',
+    name: {
+      en: 'Arranging the accompaniment',
+      ru: 'Аранжировка аккомпанемента',
+    },
     book: 'gorshkov',
   },
-  genres: { name: { en: 'Rhythm styles', ru: 'Ритмические стили' }, book: null },
-}
+  {
+    id: 'genres',
+    kind: 'shelf',
+    name: {
+      en: 'Rhythm styles',
+      ru: 'Ритмические стили',
+    },
+  },
+]
 
-export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
-  M1: {
+export const PATTERNS: readonly PatternEntry[] = [
+  {
+    id: 'M1',
     group: 'five-ways',
-    name: { en: '1 · Bass + chords', ru: '1 · Бас + аккорды' },
+    name: {
+      en: '1 · Bass + chords',
+      ru: '1 · Бас + аккорды',
+    },
     idea: {
       en: 'The right hand plays the chord on every beat over an octave held in the left.',
       ru: 'Правая рука играет аккорд на каждую долю над октавой, которую держит левая.',
@@ -38,10 +75,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'b1',
     lh: 'o',
+    method: {
+      code: '1',
+      label: {
+        en: 'Way 1',
+        ru: 'Способ 1',
+      },
+    },
   },
-  M2: {
+  {
+    id: 'M2',
     group: 'five-ways',
-    name: { en: '2 · Broken chords', ru: '2 · Ломаные аккорды' },
+    name: {
+      en: '2 · Broken chords',
+      ru: '2 · Ломаные аккорды',
+    },
     idea: {
       en: 'Over a held octave, the right hand rocks between the chord’s upper notes and its lowest note.',
       ru: 'Над выдержанной октавой правая рука качается между верхними звуками аккорда и нижним.',
@@ -52,8 +100,16 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'b2',
     lh: 'o',
+    method: {
+      code: '2',
+      label: {
+        en: 'Way 2',
+        ru: 'Способ 2',
+      },
+    },
   },
-  M3: {
+  {
+    id: 'M3',
     group: 'five-ways',
     name: {
       en: '3 · Arpeggio (3rd, then 5th + octave)',
@@ -69,10 +125,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'b3',
     lh: 'fig',
+    method: {
+      code: '3',
+      label: {
+        en: 'Way 3',
+        ru: 'Способ 3',
+      },
+    },
   },
-  M4: {
+  {
+    id: 'M4',
     group: 'five-ways',
-    name: { en: '4 · Arpeggio 1–5–8 · 3–5–8–5–3', ru: '4 · Арпеджио 1–5–8 · 3–5–8–5–3' },
+    name: {
+      en: '4 · Arpeggio 1–5–8 · 3–5–8–5–3',
+      ru: '4 · Арпеджио 1–5–8 · 3–5–8–5–3',
+    },
     idea: {
       en: 'One arpeggio in 8ths climbs from the left hand into the right and comes back down.',
       ru: 'Одно арпеджио восьмыми поднимается из левой руки в правую и спускается обратно.',
@@ -83,10 +150,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'b4',
     lh: 'fig',
+    method: {
+      code: '4',
+      label: {
+        en: 'Way 4',
+        ru: 'Способ 4',
+      },
+    },
   },
-  M5: {
+  {
+    id: 'M5',
     group: 'five-ways',
-    name: { en: '5 · Bass + chords (dotted bass)', ru: '5 · Бас + аккорды (пунктирный бас)' },
+    name: {
+      en: '5 · Bass + chords (dotted bass)',
+      ru: '5 · Бас + аккорды (пунктирный бас)',
+    },
     idea: {
       en: 'The right hand plays the chord on every beat over left-hand octaves in a long, short rhythm.',
       ru: 'Правая рука играет аккорд на каждую долю над октавами левой в ритме «длинная, короткая».',
@@ -97,10 +175,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'b1',
     lh: 'dot',
+    method: {
+      code: '5',
+      label: {
+        en: 'Way 5',
+        ru: 'Способ 5',
+      },
+    },
   },
-  t1: {
+  {
+    id: 't1',
     group: 'techniques',
-    name: { en: '♪♩ Chord, then octave jumps', ru: '♪♩ Аккорд, затем скачки на октаву' },
+    name: {
+      en: '♪♩ Chord, then octave jumps',
+      ru: '♪♩ Аккорд, затем скачки на октаву',
+    },
     idea: {
       en: 'The chord, then its root alone, jumping up one octave and then two.',
       ru: 'Аккорд, затем один его основной тон, со скачком на октаву и на две вверх.',
@@ -111,10 +200,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 't1',
     lh: 'o',
+    method: {
+      code: 't1',
+      label: {
+        en: '♪♩',
+        ru: '♪♩',
+      },
+    },
   },
-  t2: {
+  {
+    id: 't2',
     group: 'techniques',
-    name: { en: '♪♪♪♪ Arpeggio up two octaves', ru: '♪♪♪♪ Арпеджио вверх на две октавы' },
+    name: {
+      en: '♪♪♪♪ Arpeggio up two octaves',
+      ru: '♪♪♪♪ Арпеджио вверх на две октавы',
+    },
     idea: {
       en: 'Over a held bass, the right hand runs up the chord for two octaves.',
       ru: 'Над выдержанным басом правая рука поднимается по аккорду на две октавы.',
@@ -125,10 +225,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 't2',
     lh: 'o',
+    method: {
+      code: 't2',
+      label: {
+        en: '♪♪♪♪',
+        ru: '♪♪♪♪',
+      },
+    },
   },
-  t3: {
+  {
+    id: 't3',
     group: 'techniques',
-    name: { en: '♬ Runs down to the root', ru: '♬ Пассажи вниз к основному тону' },
+    name: {
+      en: '♬ Runs down to the root',
+      ru: '♬ Пассажи вниз к основному тону',
+    },
     idea: {
       en: 'The 2nd and 5th together, then a run down 3, 2, 1 to the root; twice, an octave apart.',
       ru: 'Секунда и квинта вместе, затем пассаж вниз 3, 2, 1 к основному тону; дважды, через октаву.',
@@ -139,10 +250,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 't3',
     lh: 'o',
+    method: {
+      code: 't3',
+      label: {
+        en: '♬ down',
+        ru: '♬ вниз',
+      },
+    },
   },
-  t4: {
+  {
+    id: 't4',
     group: 'techniques',
-    name: { en: '♫ Run up 1–2–3–5', ru: '♫ Пассаж вверх 1–2–3–5' },
+    name: {
+      en: '♫ Run up 1–2–3–5',
+      ru: '♫ Пассаж вверх 1–2–3–5',
+    },
     idea: {
       en: 'The root, 2nd, 3rd and 5th in 8ths, climbing two octaves.',
       ru: 'Основной тон, секунда, терция и квинта восьмыми, вверх на две октавы.',
@@ -153,10 +275,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 't4',
     lh: 'o',
+    method: {
+      code: 't4',
+      label: {
+        en: '♬ up',
+        ru: '♬ вверх',
+      },
+    },
   },
-  t5: {
+  {
+    id: 't5',
     group: 'techniques',
-    name: { en: '♩.♪♩ Dotted chords', ru: '♩.♪♩ Пунктирные аккорды' },
+    name: {
+      en: '♩.♪♩ Dotted chords',
+      ru: '♩.♪♩ Пунктирные аккорды',
+    },
     idea: {
       en: 'A dotted chord, then the same chord an octave higher and held, over a wide arpeggio.',
       ru: 'Аккорд с точкой, затем тот же аккорд октавой выше и выдержанный, над широким арпеджио.',
@@ -167,10 +300,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 't5',
     lh: 'wide',
+    method: {
+      code: 't5',
+      label: {
+        en: '♩.♪♩',
+        ru: '♩.♪♩',
+      },
+    },
   },
-  c3: {
+  {
+    id: 'c3',
     group: 'techniques',
-    name: { en: '3 chords', ru: '3 аккорда' },
+    name: {
+      en: '3 chords',
+      ru: '3 аккорда',
+    },
     idea: {
       en: 'The same chord in three octaves, climbing, over a wide arpeggio.',
       ru: 'Один аккорд в трёх октавах, снизу вверх, над широким арпеджио.',
@@ -181,10 +325,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'c3',
     lh: 'wide',
+    method: {
+      code: '3ch',
+      label: {
+        en: '3 chords',
+        ru: '3 аккорда',
+      },
+    },
   },
-  inv: {
+  {
+    id: 'inv',
     group: 'techniques',
-    name: { en: 'Inversions: root, 1st, 2nd', ru: 'Обращения: основной вид, 1-е, 2-е' },
+    name: {
+      en: 'Inversions: root, 1st, 2nd',
+      ru: 'Обращения: основной вид, 1-е, 2-е',
+    },
     idea: {
       en: 'The chord in root position, then its 1st and 2nd inversions, over an arpeggio up to the 12th.',
       ru: 'Аккорд в основном виде, затем его 1-е и 2-е обращения, над арпеджио до дуодецимы.',
@@ -195,10 +350,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'inv',
     lh: 'climb',
+    method: {
+      code: 'inv',
+      label: {
+        en: 'Invers.',
+        ru: 'Обращ.',
+      },
+    },
   },
-  p51: {
+  {
+    id: 'p51',
     group: 'techniques',
-    name: { en: '5.1 · The ♭7 under the root', ru: '5.1 · ♭7 под основным тоном' },
+    name: {
+      en: '5.1 · The ♭7 under the root',
+      ru: '5.1 · ♭7 под основным тоном',
+    },
     idea: {
       en: 'The chord twice, then twice with its ♭7 added under the root, over dotted octaves.',
       ru: 'Аккорд дважды, затем дважды с ♭7 под основным тоном, над пунктирными октавами.',
@@ -209,10 +375,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'p51',
     lh: 'dot',
+    method: {
+      code: '5.1',
+      label: {
+        en: '5.1',
+        ru: '5.1',
+      },
+    },
   },
-  p52: {
+  {
+    id: 'p52',
     group: 'techniques',
-    name: { en: '5.2 · Falling line 1–7–♭7–6', ru: '5.2 · Нисходящая линия 1–7–♭7–6' },
+    name: {
+      en: '5.2 · Falling line 1–7–♭7–6',
+      ru: '5.2 · Нисходящая линия 1–7–♭7–6',
+    },
     idea: {
       en: 'The lowest note of the chord falls by semitones: 1, 7, ♭7, 6.',
       ru: 'Нижний звук аккорда спускается по полутонам: 1, 7, ♭7, 6.',
@@ -223,10 +400,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'p52',
     lh: 'dot',
+    method: {
+      code: '5.2',
+      label: {
+        en: '5.2',
+        ru: '5.2',
+      },
+    },
   },
-  p53: {
+  {
+    id: 'p53',
     group: 'techniques',
-    name: { en: '5.3 · The 3rd moves 3–2–4–3', ru: '5.3 · Терция движется 3–2–4–3' },
+    name: {
+      en: '5.3 · The 3rd moves 3–2–4–3',
+      ru: '5.3 · Терция движется 3–2–4–3',
+    },
     idea: {
       en: 'The 3rd steps to the 2nd, up to the 4th and back, over dotted octaves.',
       ru: 'Терция уходит на секунду, затем на кварту и обратно, над пунктирными октавами.',
@@ -237,10 +425,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'p53',
     lh: 'dot',
+    method: {
+      code: '5.3',
+      label: {
+        en: '5.3',
+        ru: '5.3',
+      },
+    },
   },
-  s6u: {
+  {
+    id: 's6u',
     group: 'techniques',
-    name: { en: 'Rising sixths', ru: 'Восходящие сексты' },
+    name: {
+      en: 'Rising sixths',
+      ru: 'Восходящие сексты',
+    },
     idea: {
       en: 'Pairs of notes a 6th apart climb from the 3rd to the 5th over a 1–5–8–5 bass.',
       ru: 'Пары звуков через сексту поднимаются от терции к квинте над басом 1–5–8–5.',
@@ -251,10 +450,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 's6u',
     lh: 'q',
+    method: {
+      code: '6u',
+      label: {
+        en: '6th↑',
+        ru: 'Сексты ↑',
+      },
+    },
   },
-  s6d: {
+  {
+    id: 's6d',
     group: 'techniques',
-    name: { en: 'Falling sixths', ru: 'Нисходящие сексты' },
+    name: {
+      en: 'Falling sixths',
+      ru: 'Нисходящие сексты',
+    },
     idea: {
       en: 'Pairs of notes a 6th apart fall from the 5th to the 3rd over a 1–5–8–5 bass.',
       ru: 'Пары звуков через сексту спускаются от квинты к терции над басом 1–5–8–5.',
@@ -265,10 +475,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 's6d',
     lh: 'q',
+    method: {
+      code: '6d',
+      label: {
+        en: '6th↓',
+        ru: 'Сексты ↓',
+      },
+    },
   },
-  oct: {
+  {
+    id: 'oct',
     group: 'octaves',
-    name: { en: 'Octaves', ru: 'Октавы' },
+    name: {
+      en: 'Octaves',
+      ru: 'Октавы',
+    },
     idea: {
       en: 'Over a held octave bass, the right hand plays 1–2–3–5 in octaves, twice, climbing.',
       ru: 'Над выдержанной октавой в басу правая рука играет октавами 1–2–3–5, дважды, вверх.',
@@ -279,10 +500,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'oc',
     lh: 'o',
+    method: {
+      code: 'oct',
+      label: {
+        en: 'Octaves',
+        ru: 'Октавы',
+      },
+    },
   },
-  octs: {
+  {
+    id: 'octs',
     group: 'octaves',
-    name: { en: 'Octaves (scale)', ru: 'Октавы (гамма)' },
+    name: {
+      en: 'Octaves (scale)',
+      ru: 'Октавы (гамма)',
+    },
     idea: {
       en: 'Over a held octave bass, the right hand climbs the scale in octaves.',
       ru: 'Над выдержанной октавой в басу правая рука поднимается по гамме октавами.',
@@ -293,10 +525,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'ocs',
     lh: 'o',
+    method: {
+      code: 'octs',
+      label: {
+        en: 'Octaves (scale)',
+        ru: 'Октавы (гамма)',
+      },
+    },
   },
-  chd: {
+  {
+    id: 'chd',
     group: 'octaves',
-    name: { en: 'Chords', ru: 'Аккорды' },
+    name: {
+      en: 'Chords',
+      ru: 'Аккорды',
+    },
     idea: {
       en: 'Four-note chords on every beat, the outer notes stepping up and back, over a climbing arpeggio.',
       ru: 'Четырёхзвучные аккорды на каждую долю, крайние звуки шагают вверх и обратно, над восходящим арпеджио.',
@@ -307,10 +550,21 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     },
     rh: 'chd',
     lh: 'climb',
+    method: {
+      code: 'ch',
+      label: {
+        en: 'Chords',
+        ru: 'Аккорды',
+      },
+    },
   },
-  r1: {
+  {
+    id: 'r1',
     group: 'seven-types',
-    name: { en: '1 · Harmonic basis', ru: '1 · Гармоническая основа' },
+    name: {
+      en: '1 · Harmonic basis',
+      ru: '1 · Гармоническая основа',
+    },
     idea: {
       en: 'Chords and bass together in long, even notes, like a chorale.',
       ru: 'Аккорды и бас вместе долгими ровными нотами, как хорал.',
@@ -322,9 +576,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'r1',
     lh: 'h',
   },
-  r2: {
+  {
+    id: 'r2',
     group: 'seven-types',
-    name: { en: '2 · Bass–chord alternation', ru: '2 · Чередование бас-аккорд' },
+    name: {
+      en: '2 · Bass–chord alternation',
+      ru: '2 · Чередование бас-аккорд',
+    },
     idea: {
       en: 'The bass on the strong beats, the chord on the beats between.',
       ru: 'Бас на сильных долях, аккорд на долях между ними.',
@@ -336,9 +594,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'r2',
     lh: 'alt',
   },
-  r3: {
+  {
+    id: 'r3',
     group: 'seven-types',
-    name: { en: '3 · Chord pulse', ru: '3 · Аккордовая пульсация' },
+    name: {
+      en: '3 · Chord pulse',
+      ru: '3 · Аккордовая пульсация',
+    },
     idea: {
       en: 'The chord repeats in 8ths over a bass on beats 1 and 3.',
       ru: 'Аккорд повторяется восьмыми над басом на 1-ю и 3-ю доли.',
@@ -350,9 +612,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'r3',
     lh: 'alt',
   },
-  r4: {
+  {
+    id: 'r4',
     group: 'seven-types',
-    name: { en: '4 · Harmonic figuration', ru: '4 · Гармоническая фигурация' },
+    name: {
+      en: '4 · Harmonic figuration',
+      ru: '4 · Гармоническая фигурация',
+    },
     idea: {
       en: 'A flowing arpeggio passed from the left hand to the right, which plays chord notes 1–3–2–4–3 from the bottom.',
       ru: 'Плавное арпеджио переходит из левой руки в правую, которая играет звуки аккорда 1–3–2–4–3 снизу.',
@@ -364,9 +630,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'r4',
     lh: 'fig',
   },
-  r4b: {
+  {
+    id: 'r4b',
     group: 'seven-types',
-    name: { en: '4b · Broken arpeggios', ru: '4б · Ломаные арпеджио' },
+    name: {
+      en: '4b · Broken arpeggios',
+      ru: '4б · Ломаные арпеджио',
+    },
     idea: {
       en: 'Over a moving bass, the right hand breaks the chord: its lowest, top, middle and top notes.',
       ru: 'Над движущимся басом правая рука разбивает аккорд: нижний, верхний, средний и снова верхний звук.',
@@ -378,9 +648,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'r4b',
     lh: 'alt',
   },
-  r5: {
+  {
+    id: 'r5',
     group: 'seven-types',
-    name: { en: '5 · Melody doubling', ru: '5 · Дублирование мелодии' },
+    name: {
+      en: '5 · Melody doubling',
+      ru: '5 · Дублирование мелодии',
+    },
     idea: {
       en: 'The right hand plays the tune; the left hand breaks the chord under it.',
       ru: 'Правая рука играет мелодию, левая разбивает аккорд под ней.',
@@ -392,9 +666,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'mel',
     lh: 'bro',
   },
-  r6: {
+  {
+    id: 'r6',
     group: 'seven-types',
-    name: { en: '6 · Elements of the melody', ru: '6 · С элементами мелодии' },
+    name: {
+      en: '6 · Elements of the melody',
+      ru: '6 · С элементами мелодии',
+    },
     idea: {
       en: 'The tune at the start and end of each phrase, with figuration between.',
       ru: 'Мелодия в начале и в конце каждой фразы, между ними фигурация.',
@@ -406,9 +684,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'melE',
     lh: 'fig',
   },
-  r7: {
+  {
+    id: 'r7',
     group: 'seven-types',
-    name: { en: '7 · Harmony in the melody', ru: '7 · Гармония в мелодии' },
+    name: {
+      en: '7 · Harmony in the melody',
+      ru: '7 · Гармония в мелодии',
+    },
     idea: {
       en: 'The tune on top, with chord notes added under its long notes.',
       ru: 'Мелодия сверху, под её долгими нотами добавлены звуки аккорда.',
@@ -420,9 +702,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'melH',
     lh: 'q',
   },
-  g1: {
+  {
+    id: 'g1',
     group: 'gorshkov',
-    name: { en: '1 · Chord pulse', ru: '1 · Аккордовая пульсация' },
+    name: {
+      en: '1 · Chord pulse',
+      ru: '1 · Аккордовая пульсация',
+    },
     idea: {
       en: 'The chord on every beat over the held root, with beats 1 and 4 brighter.',
       ru: 'Аккорд на каждую долю над выдержанным басом, 1-я и 4-я доли ярче.',
@@ -434,9 +720,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'g1',
     lh: 'r',
   },
-  g2: {
+  {
+    id: 'g2',
     group: 'gorshkov',
-    name: { en: '2 · Pulse with the 2nd', ru: '2 · Пульсация с секундой' },
+    name: {
+      en: '2 · Pulse with the 2nd',
+      ru: '2 · Пульсация с секундой',
+    },
     idea: {
       en: 'Each chord gets its 2nd, D in C major, and pulses on every beat over the root.',
       ru: 'Каждый аккорд получает секунду, ре в до мажоре, и пульсирует на каждую долю над басом.',
@@ -448,9 +738,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'g2',
     lh: 'r',
   },
-  g3: {
+  {
+    id: 'g3',
     group: 'gorshkov',
-    name: { en: '3 · Broken in 8ths', ru: '3 · Ломаные аккорды восьмыми' },
+    name: {
+      en: '3 · Broken in 8ths',
+      ru: '3 · Ломаные аккорды восьмыми',
+    },
     idea: {
       en: 'In 8ths: the 3rd and 5th together, then the 2nd under them. A new texture for a new section.',
       ru: 'Восьмыми: терция и квинта вместе, затем секунда под ними. Новая фактура для нового раздела.',
@@ -462,9 +756,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'g3',
     lh: 'r',
   },
-  g4: {
+  {
+    id: 'g4',
     group: 'gorshkov',
-    name: { en: '4 · Harmonic figuration', ru: '4 · Гармоническая фигурация' },
+    name: {
+      en: '4 · Harmonic figuration',
+      ru: '4 · Гармоническая фигурация',
+    },
     idea: {
       en: 'Sixteenths through the chord: its 5th, then up 1, 2 and 3.',
       ru: 'Шестнадцатые по звукам аккорда: квинта, затем вверх 1, 2 и 3.',
@@ -476,9 +774,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'g4',
     lh: 'r',
   },
-  g5: {
+  {
+    id: 'g5',
     group: 'gorshkov',
-    name: { en: '5 · Pulse, then a run', ru: '5 · Пульсация, затем пассаж' },
+    name: {
+      en: '5 · Pulse, then a run',
+      ru: '5 · Пульсация, затем пассаж',
+    },
     idea: {
       en: 'The chord on beats 1 to 3, then a run down 5, 3, 2, 1 on beat 4.',
       ru: 'Аккорд на 1–3-ю доли, затем пассаж вниз 5, 3, 2, 1 на 4-ю долю.',
@@ -490,9 +792,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'g5',
     lh: 'r',
   },
-  g6: {
+  {
+    id: 'g6',
     group: 'gorshkov',
-    name: { en: '6 · A line on beats 3 and 4', ru: '6 · Линия на 3-ю и 4-ю доли' },
+    name: {
+      en: '6 · A line on beats 3 and 4',
+      ru: '6 · Линия на 3-ю и 4-ю доли',
+    },
     idea: {
       en: 'The chord for two beats, then a line down its 9th, 7th, 5th and 3rd.',
       ru: 'Аккорд на две доли, затем линия вниз по ноне, септиме, квинте и терции.',
@@ -504,9 +810,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'g6',
     lh: 'r',
   },
-  block: {
+  {
+    id: 'block',
     group: 'genres',
-    name: { en: 'Whole notes', ru: 'Целые ноты' },
+    name: {
+      en: 'Whole notes',
+      ru: 'Целые ноты',
+    },
     idea: {
       en: 'The whole chord held for the bar over its root.',
       ru: 'Весь аккорд, выдержанный на такт, над основным тоном.',
@@ -514,9 +824,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'x1',
     lh: 'r',
   },
-  flow: {
+  {
+    id: 'flow',
     group: 'genres',
-    name: { en: 'Chord flow (I–IV–I–V–I shapes)', ru: 'Смена аккордов (обороты I–IV–I–V–I)' },
+    name: {
+      en: 'Chord flow (I–IV–I–V–I shapes)',
+      ru: 'Смена аккордов (обороты I–IV–I–V–I)',
+    },
     idea: {
       en: 'Over a held root, the right hand moves through the key’s I, IV, I, V and back to I.',
       ru: 'Над выдержанным басом правая рука движется по аккордам тональности: I, IV, I, V и снова I.',
@@ -524,9 +838,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'flow',
     lh: 'r',
   },
-  pop8: {
+  {
+    id: 'pop8',
     group: 'genres',
-    name: { en: 'Pop 8ths', ru: 'Поп-восьмые' },
+    name: {
+      en: 'Pop 8ths',
+      ru: 'Поп-восьмые',
+    },
     idea: {
       en: 'Steady chords in 8ths over a root on beats 1 and 3.',
       ru: 'Ровные аккорды восьмыми над басом на 1-ю и 3-ю доли.',
@@ -534,9 +852,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'r3',
     lh: 'pop',
   },
-  popSync: {
+  {
+    id: 'popSync',
     group: 'genres',
-    name: { en: 'Pop syncopated', ru: 'Поп с синкопами' },
+    name: {
+      en: 'Pop syncopated',
+      ru: 'Поп с синкопами',
+    },
     idea: {
       en: 'Chords that land just ahead of the beat over a syncopated root.',
       ru: 'Аккорды чуть раньше доли над синкопированным басом.',
@@ -544,9 +866,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'sync',
     lh: 'sync',
   },
-  ballad: {
+  {
+    id: 'ballad',
     group: 'genres',
-    name: { en: 'Ballad arpeggio', ru: 'Арпеджио баллады' },
+    name: {
+      en: 'Ballad arpeggio',
+      ru: 'Арпеджио баллады',
+    },
     idea: {
       en: 'A gentle arpeggio over the root and 5th.',
       ru: 'Мягкое арпеджио над основным тоном и квинтой.',
@@ -554,9 +880,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'bal',
     lh: 'bal',
   },
-  rock: {
+  {
+    id: 'rock',
     group: 'genres',
-    name: { en: 'Rock', ru: 'Рок' },
+    name: {
+      en: 'Rock',
+      ru: 'Рок',
+    },
     idea: {
       en: 'Driving chords in 8ths over octaves in 8ths.',
       ru: 'Напористые аккорды восьмыми над октавами восьмыми.',
@@ -564,9 +894,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'rock',
     lh: 'rock',
   },
-  blues: {
+  {
+    id: 'blues',
     group: 'genres',
-    name: { en: 'Blues shuffle', ru: 'Блюз-шаффл' },
+    name: {
+      en: 'Blues shuffle',
+      ru: 'Блюз-шаффл',
+    },
     idea: {
       en: 'Short shuffled chords over a 1–5–6–5 boogie bass.',
       ru: 'Короткие аккорды в ритме шаффла над буги-басом 1–5–6–5.',
@@ -574,9 +908,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'blu',
     lh: 'shuf',
   },
-  rnb: {
+  {
+    id: 'rnb',
     group: 'genres',
-    name: { en: 'R&B', ru: 'R&B' },
+    name: {
+      en: 'R&B',
+      ru: 'R&B',
+    },
     idea: {
       en: 'Relaxed chords over a syncopated R&B bass.',
       ru: 'Неспешные аккорды над синкопированным R&B-басом.',
@@ -584,9 +922,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'rnb',
     lh: 'rnb',
   },
-  jazz: {
+  {
+    id: 'jazz',
     group: 'genres',
-    name: { en: 'Jazz Charleston', ru: 'Джазовый чарльстон' },
+    name: {
+      en: 'Jazz Charleston',
+      ru: 'Джазовый чарльстон',
+    },
     idea: {
       en: 'The Charleston rhythm, on beat 1 and just before beat 3, over the root and 5th.',
       ru: 'Ритм чарльстона, на 1-ю долю и чуть раньше 3-й, над основным тоном и квинтой.',
@@ -594,9 +936,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'jaz',
     lh: 'bal',
   },
-  hiphop: {
+  {
+    id: 'hiphop',
     group: 'genres',
-    name: { en: 'Hip-hop', ru: 'Хип-хоп' },
+    name: {
+      en: 'Hip-hop',
+      ru: 'Хип-хоп',
+    },
     idea: {
       en: 'A few syncopated chords over a held root.',
       ru: 'Редкие синкопированные аккорды над выдержанным басом.',
@@ -604,9 +950,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'hip',
     lh: 'r',
   },
-  salsa: {
+  {
+    id: 'salsa',
     group: 'genres',
-    name: { en: 'Salsa montuno', ru: 'Монтуно сальсы' },
+    name: {
+      en: 'Salsa montuno',
+      ru: 'Монтуно сальсы',
+    },
     idea: {
       en: 'The montuno, a broken chord that pushes across the beat, over a tumbao bass.',
       ru: 'Монтуно, ломаный аккорд со сдвигом относительно доли, над басом тумбао.',
@@ -614,9 +964,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'sal',
     lh: 'sal',
   },
-  funk: {
+  {
+    id: 'funk',
     group: 'genres',
-    name: { en: 'Funk', ru: 'Фанк' },
+    name: {
+      en: 'Funk',
+      ru: 'Фанк',
+    },
     idea: {
       en: 'Short, sharp chords over a busy funk bass.',
       ru: 'Короткие резкие аккорды над подвижным фанк-басом.',
@@ -624,9 +978,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'fun',
     lh: 'fun',
   },
-  gospel: {
+  {
+    id: 'gospel',
     group: 'genres',
-    name: { en: 'Gospel', ru: 'Госпел' },
+    name: {
+      en: 'Gospel',
+      ru: 'Госпел',
+    },
     idea: {
       en: 'Syncopated chords over gospel octaves.',
       ru: 'Синкопированные аккорды над госпел-октавами.',
@@ -634,9 +992,13 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'sync',
     lh: 'gos',
   },
-  country: {
+  {
+    id: 'country',
     group: 'genres',
-    name: { en: 'Country', ru: 'Кантри' },
+    name: {
+      en: 'Country',
+      ru: 'Кантри',
+    },
     idea: {
       en: 'Chords on the off-beats over a bass that alternates the root and 5th.',
       ru: 'Аккорды на слабые доли над басом, который чередует основной тон и квинту.',
@@ -644,4 +1006,4 @@ export const PATTERNS: Readonly<Record<PatternId, PatternEntry>> = {
     rh: 'cty',
     lh: 'bal',
   },
-}
+]

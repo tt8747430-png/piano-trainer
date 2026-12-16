@@ -1,12 +1,14 @@
 import { SCALE_KINDS } from '@/shared/lib/music'
 import { OCTAVES } from '../model/choice'
-import type { Exercise } from '../model/types'
+import type { Exercise } from '../model/exercise-schema'
+import { HANON_TRAINS } from './hanon'
 
 const FEW_OCTAVES = [1, 2] as const
 
 export const EXERCISES: readonly Exercise[] = [
   {
     id: 'scale',
+    drill: 'scale',
     group: 'scales',
     stage: 'beginner',
     name: { en: 'Scale', ru: 'Гамма' },
@@ -33,6 +35,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'thirds',
+    drill: 'thirds',
     group: 'scales',
     stage: 'intermediate',
     name: { en: 'In 3rds', ru: 'Терциями' },
@@ -52,6 +55,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'sixths',
+    drill: 'sixths',
     group: 'scales',
     stage: 'advanced',
     name: { en: 'In 6ths', ru: 'Секстами' },
@@ -71,6 +75,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'groups',
+    drill: 'groups',
     group: 'scales',
     stage: 'intermediate',
     name: { en: 'In groups', ru: 'Группами' },
@@ -90,6 +95,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'contrary',
+    drill: 'contrary',
     group: 'scales',
     stage: 'intermediate',
     name: { en: 'Contrary motion', ru: 'Расходящееся движение' },
@@ -109,6 +115,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'scale-routine',
+    drill: 'scale-routine',
     group: 'scales',
     stage: 'beginner',
     name: { en: 'Daily scale routine', ru: 'Ежедневная разминка в гаммах' },
@@ -128,6 +135,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'arpeggio',
+    drill: 'arpeggio',
     group: 'arpeggios',
     stage: 'intermediate',
     name: { en: 'Arpeggio', ru: 'Арпеджио' },
@@ -147,6 +155,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'inversions',
+    drill: 'inversions',
     group: 'arpeggios',
     stage: 'beginner',
     name: { en: 'Inversions', ru: 'Обращения' },
@@ -166,6 +175,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'sixth-diminished',
+    drill: 'sixth-diminished',
     mark: '6°',
     group: 'barryHarris',
     stage: 'advanced',
@@ -187,6 +197,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'sixth-diminished-chords',
+    drill: 'sixth-diminished-chords',
     mark: '6°7',
     group: 'barryHarris',
     stage: 'professional',
@@ -208,6 +219,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'dominant-scale',
+    drill: 'dominant-scale',
     mark: 'V7',
     group: 'barryHarris',
     stage: 'advanced',
@@ -229,6 +241,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'from-third',
+    drill: 'from-third',
     mark: '3–9',
     group: 'barryHarris',
     stage: 'professional',
@@ -250,6 +263,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'drop-two',
+    drill: 'drop-two',
     mark: 'D2',
     group: 'barryHarris',
     stage: 'professional',
@@ -271,6 +285,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'two-five-one-scale',
+    drill: 'two-five-one-scale',
     mark: '251',
     group: 'jonny',
     stage: 'beginner',
@@ -292,6 +307,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'inner-voice',
+    drill: 'inner-voice',
     mark: '7→6',
     group: 'jonny',
     stage: 'intermediate',
@@ -313,6 +329,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'modes',
+    drill: 'modes',
     mark: '1–7',
     group: 'jonny',
     stage: 'advanced',
@@ -334,6 +351,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'rapid-switch',
+    drill: 'rapid-switch',
     mark: '12',
     group: 'jonny',
     stage: 'professional',
@@ -358,6 +376,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'pattern-shifting',
+    drill: 'pattern-shifting',
     mark: 'seq',
     group: 'jonny',
     stage: 'professional',
@@ -379,6 +398,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'hanon',
+    drill: 'hanon',
     mark: '1–20',
     group: 'virtuoso',
     stage: 'intermediate',
@@ -392,6 +412,7 @@ export const EXERCISES: readonly Exercise[] = [
       en: 'Keep the hand in its five-finger shape and lift each finger well; play evenly, every note as loud as the next, as the figure climbs two octaves and comes back.',
       ru: 'Держите руку в позиции пяти пальцев и хорошо поднимайте каждый палец; играйте ровно, все ноты одинаково громко, пока фигура поднимается на две октавы и возвращается.',
     },
+    numbers: HANON_TRAINS,
     options: {},
     fields: { root: 'key', hanon: true, rhythm: true },
     own: { hanon: 1 },
@@ -400,6 +421,7 @@ export const EXERCISES: readonly Exercise[] = [
   },
   {
     id: 'five-finger',
+    drill: 'five-finger',
     mark: '1–5',
     group: 'fiveFinger',
     stage: 'beginner',

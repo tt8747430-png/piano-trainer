@@ -35,7 +35,7 @@ export const ARPEGGIO_QUALITIES = [
 ] as const satisfies readonly ChordQuality[]
 type ArpeggioQuality = (typeof ARPEGGIO_QUALITIES)[number]
 
-const FIGURE_IDS = ['1234', '1324', '1235', '1353', '3212'] as const
+export const FIGURE_IDS = ['1234', '1324', '1235', '1353', '3212'] as const
 export type FigureId = (typeof FIGURE_IDS)[number]
 
 export const FIGURES = {
