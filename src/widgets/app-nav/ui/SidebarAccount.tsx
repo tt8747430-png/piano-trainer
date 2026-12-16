@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { ChevronsUpDown, Globe, LogIn, LogOut, Settings, UserRound } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
+import { type AppPlace, cn, isAtOrUnder, OPEN_PLAINLY, useShownLocation } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { Avatar, ConfirmDialog } from '@/shared/ui'
 import {
@@ -17,6 +17,14 @@ import { Tipped } from './Tipped'
 const ITEM = 'min-h-10 pointer-coarse:min-h-11 gap-3 rounded-tile px-3 text-subhead'
 const ICON = 'size-4 text-foreground'
 
+const ACCOUNT_PLACES: readonly AppPlace[] = [
+  '/profile',
+  '/account',
+  '/settings',
+  '/admin',
+  '/legal',
+]
+
 export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const { t, i18n } = useTranslation(['common', 'settings'])
   const { account, auth } = useAccount()
@@ -25,9 +33,7 @@ export function SidebarAccount({ collapsed }: { collapsed: boolean }) {
   const pathname = useShownLocation().pathname
   const picture = state.kind === 'ready' ? state.profile.avatar : null
   const name = account ? account.name || account.email : t('nav.signIn')
-  const current = ['/profile', '/account', '/settings', '/admin', '/legal'].some(
-    (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`),
-  )
+  const current = ACCOUNT_PLACES.some((place) => isAtOrUnder(pathname, place))
   const language = i18n.resolvedLanguage === 'ru' ? 'ru' : 'en'
   const trigger = (
     <DropdownMenuTrigger

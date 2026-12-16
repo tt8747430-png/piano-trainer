@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useClearsToast, WindowHeader } from '@/shared/ui'
 import { Dialog, DialogContent } from '@/shared/ui/primitives/dialog'
 import { SettingsDialogContext, type AdminCounts } from '../model/dialog-context'
-import { settingsPlaceOf } from '../model/sections'
+import { settingsPageAt, settingsPlaceOf } from '../model/sections'
 import { SettingsNav } from './SettingsNav'
 
 export function SettingsDialog({
@@ -16,7 +16,7 @@ export function SettingsDialog({
   children: ReactNode
 }) {
   const { t } = useTranslation('settings')
-  const place = settingsPlaceOf(path === '/settings' ? '/settings/general' : path)
+  const place = settingsPlaceOf(settingsPageAt(path))
   const [counts, setCounts] = useState<AdminCounts>({})
   const dialog = useMemo(() => ({ path, showCounts: setCounts }), [path])
   useClearsToast(true)

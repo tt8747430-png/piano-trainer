@@ -7,12 +7,12 @@ import {
   type ReactElement,
   type ReactNode,
 } from 'react'
-import { closestOf, elementsIn } from '@/shared/lib'
+import { closestOf, dataHook, elementsIn } from '@/shared/lib'
 
 const InToolbar = createContext(false)
 
-const ITEM = '[data-toolbar-item]'
-const ON = '[data-toolbar-on]'
+const ITEM_HOOK = dataHook('toolbar-item')
+const ON_HOOK = dataHook('toolbar-on')
 
 function OutsideToolbar({ children }: { children: ReactNode }) {
   return <InToolbar value={false}>{children}</InToolbar>
@@ -33,10 +33,8 @@ function ToolbarItem({ link = false, children }: { link?: boolean; children: Rea
   const props: ItemProps =
     typeof children.props === 'object' && children.props !== null ? children.props : {}
   const marks = {
-    'data-toolbar-item': '',
-    ...(isOn(props['aria-pressed']) || isOn(props['aria-current'])
-      ? { 'data-toolbar-on': '' }
-      : {}),
+    ...ITEM_HOOK.on(),
+    ...ON_HOOK.when(isOn(props['aria-pressed']) || isOn(props['aria-current'])),
   }
   return (
     <OutsideToolbar>
@@ -59,7 +57,7 @@ const plain = (event: KeyboardEvent) =>
   !event.altKey && !event.ctrlKey && !event.metaKey && !event.shiftKey
 
 function itemsOf(bar: HTMLElement): HTMLElement[] {
-  return elementsIn(bar, ITEM, HTMLElement).filter(
+  return elementsIn(bar, ITEM_HOOK.any, HTMLElement).filter(
     (item) =>
       item.closest('[role=toolbar]') === bar &&
       !item.matches(':disabled') &&
@@ -84,13 +82,14 @@ function ToolbarRoot({
     const from = event.relatedTarget
     if (from instanceof Node && bar.contains(from)) return
     if (!(event.target instanceof HTMLElement) || !event.target.matches(':focus-visible')) return
-    const on = itemsOf(bar).find((item) => item.matches(ON))
+    const on = itemsOf(bar).find((item) => item.matches(ON_HOOK.any))
     if (on && on !== event.target) on.focus()
   }
   const keys = (event: Parameters<NonNullable<ToolbarPrimitive.Root.Props['onKeyDown']>>[0]) => {
     onKeyDown?.(event)
     const bar = event.currentTarget
-    const item = event.target instanceof Element ? closestOf(event.target, ITEM, HTMLElement) : null
+    const item =
+      event.target instanceof Element ? closestOf(event.target, ITEM_HOOK.any, HTMLElement) : null
     const fromAControlWithItsOwnArrows =
       event.defaultPrevented || !item || item.closest('[role=toolbar]') !== bar
     if (fromAControlWithItsOwnArrows) {

@@ -16,7 +16,7 @@ import {
   layerStaff,
   staffLayer,
 } from '@/entities/piece'
-import { downloadFile, fileTitle, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { downloadFile, FILE_FORMATS, fileTitle, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { DialogField, FormDialog, PhonePage, say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { barBeatOf } from '../model/caret-said'
@@ -72,8 +72,8 @@ export function CommentKeys() {
       .join('\n\n')
     downloadFile(
       new TextEncoder().encode(`${meta.title}\n\n${text}\n`),
-      `${fileTitle(meta.title)} ${t('comments.file')}.txt`,
-      'text/plain',
+      `${fileTitle(meta.title)} ${t('comments.file')}`,
+      FILE_FORMATS.text,
     )
   }
   return (

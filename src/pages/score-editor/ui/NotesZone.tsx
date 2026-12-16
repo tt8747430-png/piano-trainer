@@ -1,6 +1,6 @@
 import { useRef, type KeyboardEvent } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, elementsIn } from '@/shared/lib'
+import { cn, elementsIn, SLOT_HOOK } from '@/shared/lib'
 import { Toolbar } from '@/shared/ui'
 import { useScoreEditorContext } from '../model/editor-context'
 import { LineKeys } from './LineKeys'
@@ -74,7 +74,7 @@ export function NotesZone() {
           </Toolbar>
           <Toolbar
             ref={panel}
-            data-slot="notes-zone"
+            {...SLOT_HOOK.on('notes-zone')}
             vertical
             label={t('palette.notesPanel')}
             onKeyDown={onPanelKey}

@@ -1,8 +1,6 @@
-import { SAMPLE_SETS } from './instruments'
-import { SAMPLES_BASE, type FetchJson } from './sample-loader'
+import { PIANO_SAMPLES_CACHE, SAMPLE_MANIFEST, SAMPLE_SETS, SAMPLES_BASE } from './sample-files'
+import type { FetchJson } from './sample-loader'
 import { parseManifest } from './sample-manifest'
-
-const PIANO_CACHE = 'samples-piano'
 
 interface PianoKept {
   readonly kept: number
@@ -42,9 +40,9 @@ export function createPianoDownload({
 
   const read = async () => {
     if (!caches) return null
-    const manifest = parseManifest(await fetchJson(`${folder}manifest.json`))
+    const manifest = parseManifest(await fetchJson(`${folder}${SAMPLE_MANIFEST}`))
     if (!manifest) return null
-    const cache = await caches.open(PIANO_CACHE)
+    const cache = await caches.open(PIANO_SAMPLES_CACHE)
     const held = new Set((await cache.keys()).map((request) => new URL(request.url).pathname))
     const files = manifest.samples.map((sample) => ({
       url: `${folder}${sample.file}`,
@@ -90,7 +88,7 @@ export function createPianoDownload({
       return whole
     },
     async remove() {
-      await caches?.delete(PIANO_CACHE)
+      await caches?.delete(PIANO_SAMPLES_CACHE)
     },
   }
 }

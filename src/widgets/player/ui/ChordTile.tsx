@@ -8,6 +8,7 @@ import { LeadSymbol, symbolLetters } from '@/shared/ui'
 import { boxName } from '../model/box-name'
 import { gridCells, revealChord, ARROWS, tileToward } from './tile-focus'
 import type { BoxPlace } from '../model/engine'
+import { CHART_HOOK, tilePlace } from './dom-hooks'
 
 export interface TileActs {
   open(place: BoxPlace, typed?: string): void
@@ -112,7 +113,7 @@ export const ChordTile = memo(function ChordTile({
       acts.open(place)
     } else if (event.key === 'Backspace' || event.key === 'Delete') {
       event.preventDefault()
-      const chart = event.currentTarget.closest('[data-chart]')
+      const chart = event.currentTarget.closest(CHART_HOOK.any)
       const at = chart ? gridCells(chart).indexOf(event.currentTarget) : -1
       acts.remove(place)
       if (chart && at >= 0) requestAnimationFrame(() => gridCells(chart)[at]?.focus())
@@ -178,7 +179,7 @@ export const ChordTile = memo(function ChordTile({
         {...listeners}
         role="button"
         tabIndex={0}
-        data-place={`${section}-${index}`}
+        {...tilePlace({ section, index })}
         aria-roledescription={t('chordPlayer.tile')}
         aria-label={t('chordPlayer.box', {
           chord: name === symbol ? symbol : `${name}, ${symbol}`,

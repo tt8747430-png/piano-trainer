@@ -1,4 +1,4 @@
-import { downloadFile, midiFileName } from '@/shared/lib'
+import { downloadFile, FILE_FORMATS, midiFileTitle } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import { performanceMidi, type PartNames } from '@/shared/lib/schedule'
 
@@ -13,7 +13,7 @@ export interface PlayedMusic {
 export function exportMidi({ performance, title, tempo, names, lead }: PlayedMusic): void {
   downloadFile(
     performanceMidi(performance, { title, tempo, names, ...(lead === undefined ? {} : { lead }) }),
-    midiFileName(title, tempo),
-    'audio/midi',
+    midiFileTitle(title, tempo),
+    FILE_FORMATS.midi,
   )
 }

@@ -1,5 +1,5 @@
 import { RotateCcw, Target } from 'lucide-react'
-import { useEffect, useRef } from 'react'
+import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RunSummary } from '@/features/trainer'
 import { formatDecimal, formatPercent, useLocale } from '@/shared/i18n'
@@ -21,6 +21,7 @@ export function TrainerRunResults({
   onDone: () => void
 }) {
   const { t } = useTranslation('quiz')
+  const runResultsId = useId()
   const words = useRoundWords()
   const locale = useLocale()
   const title = useRef<HTMLHeadingElement>(null)
@@ -42,8 +43,8 @@ export function TrainerRunResults({
       missed.findIndex((other) => words.answer(other) === words.answer(question)) === i,
   )
   return (
-    <section aria-labelledby="run-results" className="flex flex-col gap-6">
-      <h2 id="run-results" ref={title} tabIndex={-1} className="text-4xl outline-none">
+    <section aria-labelledby={runResultsId} className="flex flex-col gap-6">
+      <h2 id={runResultsId} ref={title} tabIndex={-1} className="text-4xl outline-none">
         {t('summary.title')}
       </h2>
       <dl className={summary.cards ? 'grid grid-cols-2 gap-3' : 'grid grid-cols-3 gap-3'}>

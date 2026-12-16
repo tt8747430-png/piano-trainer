@@ -8,7 +8,7 @@ import { selectOwnLesson, useOwnLessons } from '@/entities/own-lessons'
 import { DraftPublishing, RemoveGroup, useLessonDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
-import { shareLink, type SettingsWindowOpen } from '@/shared/lib'
+import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { RowButton, RowLink, say, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
 import { useStanding } from '@/widgets/document'
@@ -43,7 +43,7 @@ export function LessonSettingsWindow({
       lesson={lesson}
       id={lessonId}
       step={lessonStepId(lessonId)}
-      path={`/lessons/${lessonId}`}
+      path={pathTo('/lessons/$lessonId', { lessonId })}
       {...win}
       where={{
         kind: 'level',
@@ -72,7 +72,7 @@ export function CourseLessonSettingsWindow({
       lesson={place.lesson}
       id={`${courseId}/${lessonId}`}
       step={courseLessonStepId(courseId, lessonId)}
-      path={`/courses/${courseId}/${lessonId}`}
+      path={pathTo('/courses/$courseId/$lessonId', { courseId, lessonId })}
       {...win}
       where={{
         kind: 'course',

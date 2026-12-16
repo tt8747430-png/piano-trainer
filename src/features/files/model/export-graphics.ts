@@ -1,5 +1,5 @@
 import { fullLayout, type PieceMusic, readDraft } from '@/entities/piece'
-import { downloadFile, fileTitle } from '@/shared/lib'
+import { downloadFile, FILE_FORMATS, fileNamed, fileTitle } from '@/shared/lib'
 import {
   isSingleStaff,
   type Score,
@@ -17,13 +17,9 @@ import { pageGraphics } from '@/shared/ui/score'
 import { draftMusic } from './draft-music'
 import { pageSetup } from './page-setup'
 
-const SVG_TYPE = 'image/svg+xml'
-const PNG_TYPE = 'image/png'
 const DOTS_PER_MM = 300 / 25.4
 const POINTS_PER_MM = 72 / 25.4
-const JPEG_TYPE = 'image/jpeg'
 const JPEG_QUALITY = 0.92
-const PDF_TYPE = 'application/pdf'
 
 export const GRAPHICS_FORMATS = ['pdf', 'parts', 'twoUp', 'booklet', 'svg', 'png'] as const
 export type GraphicsFormat = (typeof GRAPHICS_FORMATS)[number]
@@ -36,7 +32,6 @@ export const GRAPHICS_WORDS = {
   svg: 'graphics',
   png: 'image',
 } as const satisfies Record<GraphicsFormat, string>
-const ZIP_TYPE = 'application/zip'
 
 export interface GraphicsNames {
   readonly title: string
@@ -51,7 +46,7 @@ const millimetres = (svg: string, side: 'width' | 'height') =>
 
 async function pageCanvas(svg: string): Promise<HTMLCanvasElement> {
   const page = new Image()
-  const url = URL.createObjectURL(new Blob([svg], { type: SVG_TYPE }))
+  const url = URL.createObjectURL(new Blob([svg], { type: FILE_FORMATS.svg.type }))
   try {
     page.src = url
     await page.decode()
@@ -79,12 +74,12 @@ async function canvasBytes(
   return new Uint8Array(await blob.arrayBuffer())
 }
 
-const pagePng = async (svg: string) => canvasBytes(await pageCanvas(svg), PNG_TYPE)
+const pagePng = async (svg: string) => canvasBytes(await pageCanvas(svg), FILE_FORMATS.png.type)
 
 async function pdfPage(svg: string): Promise<PdfPage> {
   const canvas = await pageCanvas(svg)
   return {
-    jpeg: await canvasBytes(canvas, JPEG_TYPE, JPEG_QUALITY),
+    jpeg: await canvasBytes(canvas, FILE_FORMATS.jpeg.type, JPEG_QUALITY),
     pixels: { width: canvas.width, height: canvas.height },
     points: {
       width: millimetres(svg, 'width') * POINTS_PER_MM,
@@ -135,7 +130,7 @@ async function sheetPage(
     )
   })
   return {
-    jpeg: await canvasBytes(canvas, JPEG_TYPE, JPEG_QUALITY),
+    jpeg: await canvasBytes(canvas, FILE_FORMATS.jpeg.type, JPEG_QUALITY),
     pixels: { width: canvas.width, height: canvas.height },
     points: { width: high * POINTS_PER_MM, height: wide * POINTS_PER_MM },
   }
@@ -217,22 +212,22 @@ export async function exportGraphics(
             ? names.piano
             : (names.staffNames[staffPlace(first)] ?? names.piano)
         return {
-          name: `${file} - ${fileTitle(name)}.pdf`,
+          name: fileNamed(`${file} - ${fileTitle(name)}`, FILE_FORMATS.pdf),
           data: writePdf(await Promise.all((await pagesOf(staves)).map(pdfPage))),
         }
       }),
     )
-    downloadFile(writeZip(parts), `${file} - parts.zip`, ZIP_TYPE)
+    downloadFile(writeZip(parts), `${file} - parts`, FILE_FORMATS.zip)
     return
   }
   const pages = await pagesOf(score.staves)
   if (format === 'twoUp' || format === 'booklet') {
-    const name = format === 'booklet' ? `${file} - booklet.pdf` : `${file} - 2-up.pdf`
-    downloadFile(writePdf(await sheetsOf(pages, format === 'booklet')), name, PDF_TYPE)
+    const name = format === 'booklet' ? `${file} - booklet` : `${file} - 2-up`
+    downloadFile(writePdf(await sheetsOf(pages, format === 'booklet')), name, FILE_FORMATS.pdf)
     return
   }
   if (format === 'pdf') {
-    downloadFile(writePdf(await Promise.all(pages.map(pdfPage))), `${file}.pdf`, PDF_TYPE)
+    downloadFile(writePdf(await Promise.all(pages.map(pdfPage))), file, FILE_FORMATS.pdf)
     return
   }
   const encoder = new TextEncoder()
@@ -240,13 +235,13 @@ export async function exportGraphics(
     format === 'svg'
       ? pages.map((svg) => encoder.encode(svg))
       : await Promise.all(pages.map(pagePng))
+  const picture = FILE_FORMATS[format]
   const [only] = files
-  if (files.length === 1 && only !== undefined)
-    downloadFile(only, `${file}.${format}`, format === 'svg' ? SVG_TYPE : PNG_TYPE)
+  if (files.length === 1 && only !== undefined) downloadFile(only, file, picture)
   else
     downloadFile(
-      writeZip(files.map((data, at) => ({ name: `${file}-${at + 1}.${format}`, data }))),
-      `${file}.zip`,
-      ZIP_TYPE,
+      writeZip(files.map((data, at) => ({ name: fileNamed(`${file}-${at + 1}`, picture), data }))),
+      file,
+      FILE_FORMATS.zip,
     )
 }

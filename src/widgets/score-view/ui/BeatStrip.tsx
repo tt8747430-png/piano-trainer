@@ -1,8 +1,10 @@
 import { useEffect, useMemo, useRef } from 'react'
 import type { BarRange, CellBar, PlayedBeat } from '@/features/playback'
 import {
+  BAR_HOOK,
   barUnder,
   cn,
+  dataHook,
   elementIn,
   REDUCED_MOTION,
   useElementSize,
@@ -15,6 +17,7 @@ import { firstBeats } from '../model/strip-place'
 import { stripNames } from '../model/strip-names'
 
 const REST = '\u{1D13D}'
+const CELL_HOOK = dataHook<number>('cell')
 
 export function BeatStrip({
   performance,
@@ -49,7 +52,7 @@ export function BeatStrip({
   const placed = useRef(false)
   useEffect(() => {
     const el = strip.current
-    const cell = elementIn(el, `[data-cell="${sounding}"]`, HTMLElement)
+    const cell = elementIn(el, CELL_HOOK.is(sounding), HTMLElement)
     if (!el || !cell) return
     const left = cell.getBoundingClientRect().left - el.getBoundingClientRect().left + el.scrollLeft
     el.scrollTo({
@@ -72,7 +75,11 @@ export function BeatStrip({
         {bars.map(({ played, cells }, index) => {
           const looped = loop !== null && played >= loop.first && played <= loop.last
           return (
-            <div key={`${index}-${played}`} data-bar={played} className="relative flex gap-[3px]">
+            <div
+              key={`${index}-${played}`}
+              {...BAR_HOOK.on(played)}
+              className="relative flex gap-[3px]"
+            >
               {cells.map((_, at) => {
                 const cell = (firsts[index] ?? 0) + at
                 const named = names[index]?.[at]
@@ -82,7 +89,7 @@ export function BeatStrip({
                     key={at}
                     type="button"
                     tabIndex={-1}
-                    data-cell={cell}
+                    {...CELL_HOOK.on(cell)}
                     data-sounding={now ? '' : undefined}
                     data-looped={looped ? '' : undefined}
                     onClick={() => onBeat(ticks[cell] ?? 0)}

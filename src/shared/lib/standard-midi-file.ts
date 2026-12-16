@@ -144,5 +144,5 @@ export function noteEvents(notes: readonly MidiNote[], channel: number): TimedMi
   })
 }
 
-export const midiFileName = (title: string, bpm?: number): string =>
-  `${fileTitle(title)}${bpm === undefined ? '' : ` (${bpm} BPM)`}.mid`
+export const midiFileTitle = (title: string, bpm?: number): string =>
+  `${fileTitle(title)}${bpm === undefined ? '' : ` (${bpm} BPM)`}`

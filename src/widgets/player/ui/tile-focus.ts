@@ -1,4 +1,5 @@
 import { closestOf, elementIn, elementsIn, LAPTOP, motionReduced } from '@/shared/lib'
+import { CHART_HOOK } from './dom-hooks'
 
 const SHEET_ROOM = 448
 
@@ -8,7 +9,7 @@ export function revealChord(tile: HTMLElement) {
       tile.scrollIntoView({ block: 'start', behavior: 'instant' })
     return
   }
-  const chart = closestOf(tile, '[data-chart]', HTMLElement)
+  const chart = closestOf(tile, CHART_HOOK.any, HTMLElement)
   const behavior = motionReduced() ? 'instant' : 'smooth'
   const bring = (tries: number) => {
     const sheet = elementIn(document, '[role=dialog][data-swipe-direction=down]', HTMLElement)
@@ -34,7 +35,7 @@ export function gridCells(chart: ParentNode) {
 export const ARROWS = new Set(['ArrowLeft', 'ArrowRight', 'ArrowUp', 'ArrowDown'])
 
 export function tileToward(from: HTMLElement, key: string): HTMLElement | null {
-  const tiles = gridCells(from.closest('[data-chart]') ?? document)
+  const tiles = gridCells(from.closest(CHART_HOOK.any) ?? document)
   const at = tiles.indexOf(from)
   if (key === 'ArrowLeft') return tiles[at - 1] ?? null
   if (key === 'ArrowRight') return tiles[at + 1] ?? null

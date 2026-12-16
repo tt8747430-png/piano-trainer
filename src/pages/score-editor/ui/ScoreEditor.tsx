@@ -13,6 +13,7 @@ import {
   cn,
   LAPTOP,
   ROOMY,
+  SLOT_HOOK,
   useEdgeScroll,
   useElementSize,
   useKeyboardHeight,
@@ -21,7 +22,11 @@ import {
   useSetSearch,
 } from '@/shared/lib'
 import {
+  AREA_HOOK,
+  CanvasHand,
+  type CanvasZoom,
   CanvasZoomHost,
+  FollowPlayheadContext,
   ModePanel,
   ModeScreen,
   ResizeGrip,
@@ -29,10 +34,7 @@ import {
   SheetContent,
   SheetPill,
   SheetToolsContext,
-  FollowPlayheadContext,
-  CanvasHand,
   Toolbar,
-  type CanvasZoom,
 } from '@/shared/ui'
 import { PlayerArea, SCORE_FOOT, SCORE_SCREEN, ScoreBar } from '@/widgets/player'
 import { SheetLayoutTools } from '@/widgets/player-setup'
@@ -74,6 +76,7 @@ import { OpenField } from './OpenField'
 import { RecordingBar } from './RecordingBar'
 import { TakesPage } from './TakesPage'
 import { UnsavedNotice } from './UnsavedNotice'
+import { DOCKED_FIELD_HOOK } from '../model/dom-hooks'
 
 const KEYS_LEAST = 96
 const KEYS_MOST = 260
@@ -170,14 +173,14 @@ function EditorScreen({
   useLayoutEffect(() => {
     const box = sheet.current
     if (!typing || keyboard === 0 || !box || !docked) return setTypedOver(0)
-    const bar = document.querySelector('[data-docked-field]')?.getBoundingClientRect().height ?? 0
+    const bar = document.querySelector(DOCKED_FIELD_HOOK.any)?.getBoundingClientRect().height ?? 0
     const barTop = docked.getBoundingClientRect().top - bar - DOCKED_GAP
     setTypedOver(Math.max(0, Math.round(box.getBoundingClientRect().bottom - barTop)))
   }, [typing, keyboard, docked])
   const below = Math.max(floated, typedOver)
   useEffect(() => {
     const box = sheet.current
-    const caret = box?.querySelector('[data-slot="caret"]')
+    const caret = box?.querySelector(SLOT_HOOK.is('caret'))
     if (!box || !caret || below === 0) return
     const mark = caret.getBoundingClientRect()
     const view = box.getBoundingClientRect()
@@ -189,13 +192,13 @@ function EditorScreen({
   const chords = viewed.shown !== 'sheet'
   const music =
     viewed.shown !== 'sheet' ? (
-      <div data-area="sheet" className="h-full min-h-0 overflow-y-auto overscroll-contain">
+      <div {...AREA_HOOK.on('sheet')} className="h-full min-h-0 overflow-y-auto overscroll-contain">
         <EditorChordView view={viewed.shown} performance={viewed.performance} />
       </div>
     ) : editor.view.layout === 'page' ? (
       <div
         ref={sheet}
-        data-area="sheet"
+        {...AREA_HOOK.on('sheet')}
         className="relative -mx-gutter h-full min-h-0 overflow-clip"
       >
         <EditorSheet onAnchor={setAnchor} covered={{ bottom: below + GAP }} />
@@ -205,7 +208,7 @@ function EditorScreen({
       <div className="relative h-full min-h-0">
         <div
           ref={sheet}
-          data-area="sheet"
+          {...AREA_HOOK.on('sheet')}
           style={{ scrollPaddingBottom: below + GAP }}
           className="h-full min-h-0 overflow-y-auto overscroll-contain"
         >
@@ -220,7 +223,7 @@ function EditorScreen({
       <CanvasZoomHost value={laptop && !done ? setZoom : null}>
         <ModeScreen mode="edit" className={cn(SCORE_SCREEN, SCORE_FOOT)}>
           {done ? (
-            <div data-area="bar" className="z-20">
+            <div {...AREA_HOOK.on('bar')} className="z-20">
               <ScoreBar
                 lead={<EditorLead />}
                 middle={done}
@@ -233,7 +236,7 @@ function EditorScreen({
               )}
             </div>
           ) : (
-            <div data-area="bar" className="z-20">
+            <div {...AREA_HOOK.on('bar')} className="z-20">
               <EditorBand
                 played={played}
                 own={own !== undefined}
@@ -280,7 +283,7 @@ function EditorScreen({
           </PlayerArea>
           <ModePanel
             mode="edit"
-            data-area="work"
+            {...AREA_HOOK.on('work')}
             className={
               rail
                 ? 'relative flex min-h-0 -mx-gutter'

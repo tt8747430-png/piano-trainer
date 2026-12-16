@@ -1,6 +1,13 @@
 import { type NetOptions, netResult, serverError, statusError } from '../network'
-import type { Backend, PianoClient } from '../supabase'
+import {
+  avatarAddress,
+  avatarsBucket,
+  isUploadedAvatar,
+  type Backend,
+  type PianoClient,
+} from '../supabase'
 import type { LearnerProfile, ProfilePort } from './types'
+import { FILE_FORMATS, fileNamed } from '@/shared/lib'
 
 const FIELDS = 'name, handle, bio, avatar, public, created_at'
 
@@ -12,8 +19,6 @@ interface Row {
   readonly public: boolean
   readonly created_at: string
 }
-
-const isUploaded = (avatar: string | null): avatar is string => !!avatar && avatar.includes('/')
 
 export function createSupabaseProfile(backend: Backend, { online }: NetOptions = {}): ProfilePort {
   const ask = <T>(run: (client: PianoClient, me: string) => Promise<T>) =>
@@ -28,11 +33,7 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
       online ? { online } : {},
     )
   const profileOf = async (client: PianoClient, row: Row): Promise<LearnerProfile> => {
-    let avatar = row.avatar
-    if (isUploaded(avatar)) {
-      const { data } = await client.storage.from('avatars').createSignedUrl(avatar, 60 * 60)
-      avatar = data?.signedUrl ?? null
-    }
+    const avatar = await avatarAddress(client, row.avatar)
     return {
       name: row.name,
       handle: row.handle,
@@ -68,7 +69,7 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
         write(
           client,
           me,
-          patch.avatar !== undefined && patch.avatar !== null && isUploaded(patch.avatar)
+          patch.avatar !== undefined && patch.avatar !== null && isUploadedAvatar(patch.avatar)
             ? { ...patch, avatar: undefined }
             : patch,
         ),
@@ -81,10 +82,11 @@ export function createSupabaseProfile(backend: Backend, { online }: NetOptions =
       }),
     uploadAvatar: (picture) =>
       ask(async (client, me) => {
-        const path = `${me}/avatar-${Date.now()}.webp`
-        const { error } = await client.storage
-          .from('avatars')
-          .upload(path, picture, { contentType: picture.type || 'image/webp', upsert: true })
+        const path = `${me}/${fileNamed(`avatar-${Date.now()}`, FILE_FORMATS.webp)}`
+        const { error } = await avatarsBucket(client).upload(path, picture, {
+          contentType: picture.type || FILE_FORMATS.webp.type,
+          upsert: true,
+        })
         if (error) throw serverError(error, 400)
         return write(client, me, { avatar: path })
       }),

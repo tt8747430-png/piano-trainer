@@ -1,11 +1,13 @@
 import { isRecord } from './saved'
 import { createSavedStore } from './saved-store'
+import { dataHook } from './data-hook'
 
 const KEYBOARD_MIN = 120
 
 export const REVEAL_GAP = 24
 
 const KEYBOARD_STORAGE_KEY = 'pt-keyboard'
+const KEYBOARD_HOOK = dataHook('keyboard')
 
 interface Remembered {
   readonly height: number
@@ -52,7 +54,7 @@ function publish(): boolean {
   const root = document.documentElement
   root.style.setProperty('--kb-inset', `${next}px`)
   root.style.setProperty('--kb-range', open ? `${next + REVEAL_GAP}px` : '0px')
-  root.toggleAttribute('data-keyboard', open)
+  root.toggleAttribute(KEYBOARD_HOOK.attribute, open)
   return true
 }
 
@@ -176,6 +178,6 @@ export function startKeyboardViewport(): () => void {
     root.style.removeProperty('--kb-inset')
     root.style.removeProperty('--kb-range')
     root.style.removeProperty('--app-height')
-    root.removeAttribute('data-keyboard')
+    root.removeAttribute(KEYBOARD_HOOK.attribute)
   }
 }

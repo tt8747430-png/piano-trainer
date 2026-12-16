@@ -6,6 +6,7 @@ import { HeartToggle } from '@/shared/ui'
 import { type LibraryItem } from '@/features/manage-items'
 import { LevelBars } from './LevelBars'
 import { PatternRoll } from './PatternRoll'
+import { CHOSEN_HOOK } from './dom-hooks'
 
 export function PatternRow({
   item,
@@ -41,7 +42,7 @@ export function PatternRow({
       <button
         type="button"
         aria-pressed={chosen}
-        data-chosen={chosen ? '' : undefined}
+        {...CHOSEN_HOOK.when(chosen)}
         disabled={need !== null}
         onClick={onChoose}
         className="flex min-h-15 min-w-0 flex-1 items-center gap-3 rounded-control py-2 pr-1 pl-3 text-left focus-visible:-outline-offset-3 disabled:text-muted-foreground"

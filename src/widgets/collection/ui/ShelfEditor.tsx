@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { Library, Plus } from 'lucide-react'
-import { Fragment, useRef, useState, type ComponentType, type ReactNode } from 'react'
+import { type ComponentType, Fragment, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseById, SHELVES, type CourseOrder, type Shelf, SHELF_PAINT } from '@/entities/course'
 import { hasAbout, type About } from '@/entities/lesson'
@@ -47,6 +47,7 @@ function ShelvesDocument({
   AboutEditor: ComponentType<AboutEditing>
 }) {
   const { t } = useTranslation('learn')
+  const coursesAboutId = useId()
   const [order, setOrder] = useState(initial)
   const latest = useRef(initial)
   const change = (next: CourseOrder) => {
@@ -56,8 +57,8 @@ function ShelvesDocument({
   }
   return (
     <>
-      <section aria-labelledby="courses-about" className="flex flex-col gap-2">
-        <h2 id="courses-about" className="px-3 font-sans text-xl font-bold">
+      <section aria-labelledby={coursesAboutId} className="flex flex-col gap-2">
+        <h2 id={coursesAboutId} className="px-3 font-sans text-xl font-bold">
           {t('coursesAbout')}
         </h2>
         <AboutEditor

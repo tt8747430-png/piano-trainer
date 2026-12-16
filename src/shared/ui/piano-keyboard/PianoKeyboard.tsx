@@ -26,6 +26,7 @@ import { useNoteSpelling } from '../note-spelling'
 import { useKeyNames } from './use-key-names'
 import { useKeyPointers } from './use-key-pointers'
 import { useKeyboardScroll } from './use-keyboard-scroll'
+import { MIDI_HOOK } from '../dom-hooks'
 
 const MIN_WHITE_PX = 26
 const WHITES_IN_VIEW = 36
@@ -193,7 +194,7 @@ export function PianoKeyboard({
     if (next === undefined) return
     event.preventDefault()
     setTabStop(next)
-    elementIn(scroller.current, `[data-midi="${next}"]`, HTMLButtonElement)?.focus()
+    elementIn(scroller.current, MIDI_HOOK.is(next), HTMLButtonElement)?.focus()
   }
 
   const onFocus = (event: FocusEvent<HTMLDivElement>) => {
@@ -205,7 +206,7 @@ export function PianoKeyboard({
       return box.left >= view.left && box.right <= view.right
     }
     if (shown(event.target)) return
-    const first = elementsIn(event.currentTarget, '[data-midi]', HTMLElement).find(shown)
+    const first = elementsIn(event.currentTarget, MIDI_HOOK.any, HTMLElement).find(shown)
     first?.focus()
   }
 

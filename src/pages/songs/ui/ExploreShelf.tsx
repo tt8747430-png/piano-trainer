@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
@@ -31,12 +32,13 @@ function ShelfCard({ entry }: { entry: PublicEntry }) {
 
 export function ExploreShelf() {
   const { t } = useTranslation('songs')
+  const songsExploreId = useId()
   const show = useSetSearch<SongsHome>()
   const { browse } = useExploreBrowse({ cat: 'all', sort: 'new', q: '' })
   const shown = browse.kind === 'found' ? browse.entries.slice(0, SHOWN) : []
   return (
-    <section aria-labelledby="songs-explore" className="flex flex-col gap-3 lg:gap-4">
-      <SectionHead id="songs-explore" title={t('explore.views.explore')}>
+    <section aria-labelledby={songsExploreId} className="flex flex-col gap-3 lg:gap-4">
+      <SectionHead id={songsExploreId} title={t('explore.views.explore')}>
         <SeeAll label={t('explore.seeAll')} onClick={() => show({ ...FRESH, view: 'explore' })} />
       </SectionHead>
       {shown.length > 0 ? (

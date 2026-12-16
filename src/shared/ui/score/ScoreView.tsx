@@ -17,6 +17,7 @@ import { MusicFontShown, NotationStyleShown } from './notation-style'
 import { NoteSpelling } from '../note-spelling'
 import { TranslatedVerses } from './label-shifts'
 import './score.css'
+import { SLOT_HOOK } from '@/shared/lib'
 
 type Engraving =
   | { readonly status: 'loading' }
@@ -247,7 +248,7 @@ export function ScoreView({
     <div className="relative isolate" style={size}>
       <div
         ref={host}
-        data-slot="score"
+        {...SLOT_HOOK.on('score')}
         data-muted={muted}
         data-numbered={numbered || undefined}
         data-translated={translated.length > 0 ? translated.join(' ') : undefined}

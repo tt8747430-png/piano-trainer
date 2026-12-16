@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, factsOf, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
@@ -12,6 +13,7 @@ const SHOWN = 8
 
 export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
   const { t } = useTranslation('songs')
+  const songsAllId = useId()
   const locale = useLocale()
   const plays = useProgress((state) => state.songs)
   const learned = useProgress((state) => state.learned)
@@ -22,8 +24,8 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
     return piece ? factsOf(piece).bars : []
   }
   return (
-    <section aria-labelledby="songs-all" className="flex flex-col gap-3">
-      <SectionHead id="songs-all" title={t('all.title')}>
+    <section aria-labelledby={songsAllId} className="flex flex-col gap-3">
+      <SectionHead id={songsAllId} title={t('all.title')}>
         <SeeAll label={t('all.seeAll')} render={<Link to="/songs/all" />} />
       </SectionHead>
       <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none">

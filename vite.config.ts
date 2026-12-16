@@ -7,7 +7,15 @@ import type { Plugin } from 'vite'
 import { VitePWA, type VitePWAOptions } from 'vite-plugin-pwa'
 import { defineConfig } from 'vitest/config'
 import { PRECACHE_ENGRAVER_LIMIT } from './src/shared/config/precache.ts'
-import { THEME_COLORS } from './src/shared/config/theme-colors.ts'
+import {
+  PIANO_SAMPLES_CACHE,
+  SAMPLE_MANIFEST,
+  SAMPLE_MANIFESTS_CACHE,
+  SAMPLE_SETS,
+  SAMPLES_BASE,
+} from './src/shared/api/audio/sample-files.ts'
+import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './src/entities/settings/model/saved-as.ts'
+import { THEME_ATTRIBUTE, THEME_COLORS } from './src/shared/config/theme-colors.ts'
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
@@ -25,6 +33,28 @@ const BROWSER_TEST_DEPS = [
   'vitest-browser-react',
 ]
 
+const THEME_BOOT = `(function () {
+  var theme = 'system'
+  try {
+    var saved = JSON.parse(localStorage.getItem(${JSON.stringify(SETTINGS_STORAGE_KEY)}) || 'null')
+    var chosen = saved && saved.version === ${SETTINGS_VERSION} && saved.state && saved.state.theme
+    if (chosen === 'light' || chosen === 'dark') theme = chosen
+  } catch (_) {}
+  if (theme === 'system') {
+    try {
+      theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
+    } catch (_) {
+      theme = 'light'
+    }
+  }
+  document.documentElement.setAttribute(${JSON.stringify(THEME_ATTRIBUTE)}, theme)
+  var metas = document.querySelectorAll('meta[name="theme-color"]')
+  var painted = document.querySelector(
+    'meta[name="theme-color"][media="(prefers-color-scheme: ' + theme + ')"]',
+  )
+  if (painted) for (var i = 0; i < metas.length; i++) metas[i].content = painted.content
+})()`
+
 function themeColorMeta(): Plugin {
   return {
     name: 'theme-color-meta',
@@ -41,7 +71,13 @@ function themeColorMeta(): Plugin {
       {
         tag: 'style',
         attrs: { id: 'page-boot' },
-        children: `html{background:${THEME_COLORS.light}}html[data-theme=dark]{background:${THEME_COLORS.dark};color-scheme:dark}`,
+        children: `html{background:${THEME_COLORS.light}}html[${THEME_ATTRIBUTE}=dark]{background:${THEME_COLORS.dark};color-scheme:dark}`,
+        injectTo: 'head' as const,
+      },
+      {
+        tag: 'script',
+        attrs: { id: 'theme-boot' },
+        children: THEME_BOOT,
         injectTo: 'head' as const,
       },
     ],
@@ -90,21 +126,24 @@ function requireBackendEnv(): Plugin {
   }
 }
 
+const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
+const PIANO_SAMPLES = `${SAMPLES_BASE}${SAMPLE_SETS.piano}/`
+
 export const workbox = {
   globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,m4a,wav,glb}'],
   maximumFileSizeToCacheInBytes: PRECACHE_ENGRAVER_LIMIT,
-  globIgnores: ['**/apple-splash-*.png', 'samples/piano/**'],
+  globIgnores: ['**/apple-splash-*.png', `${PIANO_SAMPLES.slice(1)}**`],
   runtimeCaching: [
     {
-      urlPattern: /\/samples\/[^/]+\/manifest\.json$/,
+      urlPattern: new RegExp(`${literal(SAMPLES_BASE)}[^/]+/${literal(SAMPLE_MANIFEST)}$`),
       handler: 'StaleWhileRevalidate',
-      options: { cacheName: 'samples-manifests' },
+      options: { cacheName: SAMPLE_MANIFESTS_CACHE },
     },
     {
-      urlPattern: /\/samples\/piano\//,
+      urlPattern: new RegExp(literal(PIANO_SAMPLES)),
       handler: 'CacheFirst',
       options: {
-        cacheName: 'samples-piano',
+        cacheName: PIANO_SAMPLES_CACHE,
         cacheableResponse: { statuses: [200] },
         rangeRequests: true,
       },

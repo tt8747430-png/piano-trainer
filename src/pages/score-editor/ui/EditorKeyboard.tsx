@@ -7,6 +7,7 @@ import { cn, hasFinePointer } from '@/shared/lib'
 import { midi, rangeOf, type KeyRange, type Midi } from '@/shared/lib/music'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useEditorKeys } from '../model/use-editor-keys'
+import { AREA_HOOK } from '@/shared/ui'
 
 const MIDDLE: KeyRange = { from: midi(48), to: midi(72) }
 
@@ -50,7 +51,7 @@ export function EditorKeyboard({
   if (!shown) return null
   return (
     <div
-      data-area="keys"
+      {...AREA_HOOK.on('keys')}
       className={cn(
         'vt-keys min-w-0 shrink-0',
         edge === undefined

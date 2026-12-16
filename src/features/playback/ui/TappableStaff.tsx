@@ -5,7 +5,7 @@ import { printedSymbol, type Tick } from '@/shared/lib/music'
 import type { Score, StaffId, TimedMusic } from '@/shared/lib/notation'
 import { runSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { cn, elementsIn } from '@/shared/lib'
+import { cn, dataHook, elementsIn } from '@/shared/lib'
 import { LazyScoreView, type ShownKeys } from '@/shared/ui'
 import { notesShown } from '../model/notes-example'
 import { namesAt, noteColumns, passage, staffAt } from '../model/staff-taps'
@@ -19,6 +19,7 @@ function barSymbol(music: TimedMusic, start: Tick): string | undefined {
 
 const REACH = 16
 const LETTER_GAP = 12
+const NOTE_STOP_HOOK = dataHook<number>('note')
 const BAR_BAND = 24
 
 export function TappableStaff({
@@ -77,12 +78,16 @@ export function TappableStaff({
   const step = (event: KeyboardEvent<HTMLButtonElement>) => {
     const by = event.key === 'ArrowRight' ? 1 : event.key === 'ArrowLeft' ? -1 : 0
     if (by === 0) return
-    const notes = elementsIn(event.currentTarget.parentElement, '[data-note]', HTMLButtonElement)
+    const notes = elementsIn(
+      event.currentTarget.parentElement,
+      NOTE_STOP_HOOK.any,
+      HTMLButtonElement,
+    )
     const next = notes[notes.indexOf(event.currentTarget) + by]
     if (!next) return
     event.preventDefault()
     next.focus()
-    setStop(Number(next.dataset['note']))
+    setStop(Number(NOTE_STOP_HOOK.read(next)))
   }
   const play = (id: string, from: Tick, to: Tick, shown?: ShownKeys) => {
     const heard = passage(music, from, to)
@@ -208,7 +213,7 @@ export function TappableStaff({
                 <button
                   key={id}
                   type="button"
-                  data-note={column.tick}
+                  {...NOTE_STOP_HOOK.on(column.tick)}
                   tabIndex={(stop ?? onsets[0]?.tick) === column.tick ? 0 : -1}
                   onKeyDown={step}
                   onFocus={() => setStop(column.tick)}

@@ -1,6 +1,7 @@
 import { useMemo } from 'react'
 import { noteIds, type Score, type ScoreAnnotation } from '@/shared/lib/notation'
 import { VERDICT_INK, type VerdictMark } from '@/shared/ui'
+import { SLOT_HOOK } from '@/shared/lib'
 
 export function NoteVerdicts({
   score,
@@ -16,7 +17,7 @@ export function NoteVerdicts({
         .flatMap(([place, verdict]) =>
           (ids.get(place) ?? []).map(
             (id) =>
-              `[data-slot="score"] [id="${id}"]{color:${VERDICT_INK[verdict]};fill:${VERDICT_INK[verdict]}}`,
+              `${SLOT_HOOK.is('score')} [id="${id}"]{color:${VERDICT_INK[verdict]};fill:${VERDICT_INK[verdict]}}`,
           ),
         )
         .join(''),
@@ -44,7 +45,7 @@ export function CircledNotes({
       })
       .map(
         (id) =>
-          `[data-slot="score"] [id="${id}"] .notehead{filter:drop-shadow(0 0 1.5px var(--primary)) drop-shadow(0 0 1.5px var(--primary))}`,
+          `${SLOT_HOOK.is('score')} [id="${id}"] .notehead{filter:drop-shadow(0 0 1.5px var(--primary)) drop-shadow(0 0 1.5px var(--primary))}`,
       )
       .join('')
   }, [ids, marks])

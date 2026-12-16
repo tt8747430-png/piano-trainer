@@ -1,6 +1,9 @@
 import { CENTRAL_FILE, END_OF_DIRECTORY, LOCAL_FILE, STORED, writeZip } from '../zip'
 import { childAt, childrenOf, parseXml, XmlError } from './xml'
 
+const CONTAINER = 'META-INF/container.xml'
+import { FILE_FORMATS, fileNamed } from '../file-format'
+
 export class MxlError extends Error {
   override readonly name = 'MxlError'
 }
@@ -82,7 +85,7 @@ export async function unzipScore(bytes: Uint8Array): Promise<string> {
   const entries = entriesOf(bytes)
   const decoder = new TextDecoder()
   const byName = new Map(entries.map((entry) => [entry.name, entry]))
-  const container = byName.get('META-INF/container.xml')
+  const container = byName.get(CONTAINER)
   let path: string | undefined
   if (container) {
     try {
@@ -103,6 +106,8 @@ export async function unzipScore(bytes: Uint8Array): Promise<string> {
   return decoder.decode(await contentOf(bytes, score))
 }
 
+const ROOT_SCORE = fileNamed('score', FILE_FORMATS.musicXml)
+
 const container = (path: string, type: string) => `<?xml version="1.0" encoding="UTF-8"?>
 <container><rootfiles><rootfile full-path="${path}" media-type="${type}"/></rootfiles></container>
 `
@@ -110,12 +115,9 @@ const container = (path: string, type: string) => `<?xml version="1.0" encoding=
 export function writeMxl(xml: string): Uint8Array<ArrayBuffer> {
   const encoder = new TextEncoder()
   return writeZip([
-    { name: 'mimetype', data: encoder.encode('application/vnd.recordare.musicxml') },
-    {
-      name: 'META-INF/container.xml',
-      data: encoder.encode(container('score.musicxml', 'application/vnd.recordare.musicxml+xml')),
-    },
-    { name: 'score.musicxml', data: encoder.encode(xml) },
+    { name: 'mimetype', data: encoder.encode(FILE_FORMATS.mxl.type) },
+    { name: CONTAINER, data: encoder.encode(container(ROOT_SCORE, FILE_FORMATS.musicXml.type)) },
+    { name: ROOT_SCORE, data: encoder.encode(xml) },
   ])
 }
 
@@ -123,9 +125,9 @@ export function writeMscz(mscx: string, name = 'score'): Uint8Array<ArrayBuffer>
   const encoder = new TextEncoder()
   return writeZip([
     {
-      name: 'META-INF/container.xml',
-      data: encoder.encode(container(`${name}.mscx`, 'application/x-musescore+xml')),
+      name: CONTAINER,
+      data: encoder.encode(container(fileNamed(name, FILE_FORMATS.mscx), FILE_FORMATS.mscx.type)),
     },
-    { name: `${name}.mscx`, data: encoder.encode(mscx) },
+    { name: fileNamed(name, FILE_FORMATS.mscx), data: encoder.encode(mscx) },
   ])
 }

@@ -1,6 +1,6 @@
 import { useEffect, useRef, type CSSProperties } from 'react'
 import { useTranslation } from 'react-i18next'
-import { cn, swallowClick } from '@/shared/lib'
+import { cn, GRIP_HOOK, swallowClick } from '@/shared/lib'
 import { printedBarNumber, type BarMarks } from '@/shared/lib/music'
 
 const STEPS: Readonly<Record<string, number>> = {
@@ -58,7 +58,7 @@ export function LoopGrip({
       aria-valuetext={
         pointerOnly ? undefined : t('sheet.bar', { n: printedBarNumber(bars, bar, pickup) })
       }
-      data-grip={end}
+      {...GRIP_HOOK.on(end)}
       onKeyDown={(event) => {
         const step = STEPS[event.key]
         const to =

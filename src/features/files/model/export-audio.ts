@@ -1,5 +1,5 @@
 import type { AudioOutput } from '@/shared/api/audio'
-import { downloadFile, fileTitle } from '@/shared/lib'
+import { downloadFile, FILE_FORMATS, fileTitle } from '@/shared/lib'
 import { audibleHands, schedule } from '@/shared/lib/schedule'
 import { wavFile } from '@/shared/lib/wav'
 import type { PlayedMusic } from './export-midi'
@@ -23,6 +23,6 @@ export async function exportAudio(
   const channels = Array.from({ length: rendered.numberOfChannels }, (_, at) =>
     rendered.getChannelData(at),
   )
-  downloadFile(wavFile(channels, rendered.sampleRate), `${fileTitle(title)}.wav`, 'audio/wav')
+  downloadFile(wavFile(channels, rendered.sampleRate), fileTitle(title), FILE_FORMATS.wav)
   return true
 }

@@ -1,6 +1,7 @@
 import { cn } from '@/shared/lib'
 import { lineWords, type Span } from '../model/lyric-lines'
 import type { SungPlace } from '../model/sung-place'
+import { AREA_HOOK } from '@/shared/ui'
 
 function Wait({ progress }: { progress: number }) {
   return (
@@ -25,7 +26,7 @@ export function SungLines({ place, written }: { place: SungPlace; written: Span 
   return (
     <div
       data-song-text
-      data-area="words"
+      {...AREA_HOOK.on('words')}
       className="flex flex-col gap-2 text-center text-lg sm:text-xl landscape-phone:gap-1 landscape-phone:text-base landscape-phone:leading-snug"
     >
       {place.kind === 'line' ? (

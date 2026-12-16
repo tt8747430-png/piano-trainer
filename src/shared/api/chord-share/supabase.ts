@@ -2,6 +2,10 @@ import { type NetOptions, netResult, serverError, statusError } from '../network
 import type { Backend, PianoClient } from '../supabase'
 import type { ChordSharePort, LivePlace, OnlineSheet, SheetLine } from './types'
 
+const sheetTopic = (id: string) => `chord-sheet:${id}`
+const CHANGED = 'changed'
+const PLAYING = 'playing'
+
 const isPlace = (value: unknown): value is LivePlace =>
   typeof value === 'object' &&
   value !== null &&
@@ -75,18 +79,18 @@ export function createSupabaseChordShare(
       void backend().then((client) => {
         if (closed) return
         const channel = client
-          .channel(`chord-sheet:${id}`, { config: { broadcast: { self: false } } })
-          .on('broadcast', { event: 'changed' }, ({ payload }) => {
+          .channel(sheetTopic(id), { config: { broadcast: { self: false } } })
+          .on('broadcast', { event: CHANGED }, ({ payload }) => {
             const revision: unknown = payload?.revision
             if (typeof revision === 'number') onChanged(revision)
           })
-          .on('broadcast', { event: 'playing' }, ({ payload }) => {
+          .on('broadcast', { event: PLAYING }, ({ payload }) => {
             const place: unknown = payload?.place
             onPlaying(isPlace(place) ? place : null)
           })
           .subscribe()
         send = (place) =>
-          void channel.send({ type: 'broadcast', event: 'playing', payload: { place } })
+          void channel.send({ type: 'broadcast', event: PLAYING, payload: { place } })
         leave = () => void client.removeChannel(channel)
       })
       return {

@@ -66,8 +66,7 @@ export function writeBackup(storage: Storage, now: Date): string {
   return JSON.stringify({ kind: KIND, format: FORMAT, made: now.toISOString(), saves })
 }
 
-export const backupName = (now: Date): string =>
-  `piano-trainer-${now.toISOString().slice(0, 10)}.json`
+export const backupTitle = (now: Date): string => `piano-trainer-${now.toISOString().slice(0, 10)}`
 
 function readBackup(text: string): Backup | null {
   let file: unknown

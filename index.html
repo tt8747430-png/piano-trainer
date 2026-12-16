@@ -275,29 +275,6 @@
     <meta name="apple-mobile-web-app-status-bar-style" content="black" />
     <meta name="apple-mobile-web-app-title" content="Piano" />
     <title>Piano Trainer</title>
-    <script id="theme-boot">
-      ;(function () {
-        var theme = 'system'
-        try {
-          var saved = JSON.parse(localStorage.getItem('pt-settings') || 'null')
-          var chosen = saved && saved.version === 77 && saved.state && saved.state.theme
-          if (chosen === 'light' || chosen === 'dark') theme = chosen
-        } catch (_) {}
-        if (theme === 'system') {
-          try {
-            theme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light'
-          } catch (_) {
-            theme = 'light'
-          }
-        }
-        document.documentElement.dataset.theme = theme
-        var metas = document.querySelectorAll('meta[name="theme-color"]')
-        var painted = document.querySelector(
-          'meta[name="theme-color"][media="(prefers-color-scheme: ' + theme + ')"]',
-        )
-        if (painted) for (var i = 0; i < metas.length; i++) metas[i].content = painted.content
-      })()
-    </script>
     <script id="standalone-boot">
       ;(function () {
         try {
