@@ -1,7 +1,7 @@
 import { useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
-import { FEEDBACK_PREFIX, useReportError } from '@/shared/lib/error-reports'
+import { useSendFeedback } from '@/shared/lib/error-reports'
 import { say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Textarea } from '@/shared/ui/primitives/textarea'
@@ -11,13 +11,13 @@ const REPORT_MAX = 2000
 
 export function FeedbackPage() {
   const { t } = useTranslation('settings')
-  const report = useReportError()
+  const sendFeedback = useSendFeedback()
   const online = useOnline()
   const [text, setText] = useState('')
   const id = useId()
   const hint = useId()
   const send = () => {
-    report(`${FEEDBACK_PREFIX}${text.trim()}`, window.location.pathname)
+    sendFeedback(text.trim(), window.location.pathname)
     setText('')
     say(t('report.sent'))
   }

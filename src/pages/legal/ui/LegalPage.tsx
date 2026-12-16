@@ -4,7 +4,7 @@ import { useLocale } from '@/shared/i18n'
 import { BackButton, RowLink, ScreenHeader, SettingsGroup } from '@/shared/ui'
 import { dateSaid } from '@/shared/lib'
 
-const UPDATED = new Date(Date.UTC(2026, 10, 4))
+const UPDATED = new Date(Date.UTC(2026, 11, 16))
 
 const PRIVACY = [
   'device',

@@ -10,7 +10,7 @@ import { PatternsStoreProvider } from '@/entities/pattern'
 import { PracticeLibraryStoreProvider } from '@/entities/practice-library'
 import { HistoryStoreProvider, PiecesStoreProvider } from '@/entities/piece'
 import { ProgressStoreProvider } from '@/entities/progress'
-import { SettingsStoreProvider } from '@/entities/settings'
+import { selectErrorReports, SettingsStoreProvider } from '@/entities/settings'
 import { TakesStoreProvider } from '@/entities/take'
 import type { AdminPort, FeaturesPort } from '@/shared/api/admin'
 import type { AuthGateway } from '@/shared/api/auth'
@@ -73,7 +73,10 @@ export function App({
   router: AppRouter
 }) {
   return (
-    <ErrorReportsProvider reporter={errors}>
+    <ErrorReportsProvider
+      reporter={errors}
+      sending={() => selectErrorReports(stores.settings.getState())}
+    >
       <Analytics />
       <ErrorListener />
       <AccountProvider auth={auth} sync={sync}>

@@ -79,6 +79,7 @@ export {
   selectSidebar,
   selectSound,
   selectTheme,
+  selectErrorReports,
   selectTrainer,
 } from './model/selectors'
 export { SettingsStoreProvider, useSettings, useSettingsStoreApi } from './model/context'

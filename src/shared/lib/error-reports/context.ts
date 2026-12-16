@@ -1,3 +1,4 @@
 import { createContext } from 'react'
+import type { ErrorReports } from './reports'
 
-export const Context = createContext<((thrown: unknown, path: string) => void) | null>(null)
+export const Context = createContext<ErrorReports | null>(null)

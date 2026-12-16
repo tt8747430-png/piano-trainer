@@ -1,4 +1,4 @@
 export { ErrorReportsProvider } from './provider'
 
-export { useReportError } from './use-report-error'
-export { FEEDBACK_PREFIX, feedbackText } from './feedback'
+export { useReportError, useSendFeedback } from './use-report-error'
+export { feedbackText } from './feedback'

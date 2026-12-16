@@ -1,4 +1,5 @@
 import { BAR_SURFACES, DEFAULT_BARS, normaliseBar, type Bars } from './bars'
+import { SETTINGS_STEPS } from './steps'
 import type { StoreApi } from 'zustand/vanilla'
 import { isLocale } from '@/shared/i18n/locale'
 import { isStaffId } from '@/shared/lib/notation'
@@ -99,7 +100,7 @@ import {
 } from './types'
 
 export const SETTINGS_STORAGE_KEY = 'pt-settings'
-export const SETTINGS_VERSION = 77
+export const SETTINGS_VERSION = 78
 
 export type SettingsStore = StoreApi<SettingsState>
 
@@ -145,8 +146,10 @@ export function createSettingsStore({
         bars: DEFAULT_BARS,
         tuner: DEFAULT_TUNER,
         scaleStaff: DEFAULT_SCALE_STAFF,
+        errorReports: true,
       },
       read: sanitize,
+      steps: SETTINGS_STEPS,
     },
     saving,
   )
@@ -538,6 +541,8 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     bars: barsSettings(saved.bars),
     tuner: tunerSettings(saved.tuner),
     scaleStaff: scaleStaffSettings(saved.scaleStaff),
+    errorReports:
+      typeof saved.errorReports === 'boolean' ? saved.errorReports : current.errorReports,
   }
 }
 

@@ -124,6 +124,9 @@ function Guest({ scheduled }: { scheduled: string | null }) {
         <RowLink title={t('accountPage.signIn')} render={<Link to="/account/sign-in" />} />
         <RowLink title={t('accountPage.create')} render={<Link to="/account/create" />} />
       </Group>
+      <Group flush>
+        <RowLink title={t('accountPage.privacy')} render={<Link to="/settings/privacy" />} />
+      </Group>
     </>
   )
 }
