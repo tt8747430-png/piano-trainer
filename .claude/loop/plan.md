@@ -25,8 +25,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
-- Item: consolidation: content to the database (A8): the build snapshot (agent), then the missing kinds as rows
-- Reached: Agents running: content snapshot; remaining content kinds; kit Row and Group (canvas first); carrying old saves forward (5 stores had no steps, A7). Done since: token values and z-under-dock named, schema trigger designed (spec)
+- Item: content as Markdown with PO-style catalogs; songs as Dorico structures (flows, players, part layouts): research, decide, spec, build
+- Reached: Two research agents running (content format, Dorico song model); four build agents running (snapshot, remaining kinds, Row and Group, old saves forward); A4 progress checked: nothing to derive
 
 ## The owner's asks, verbatim (open)
 
