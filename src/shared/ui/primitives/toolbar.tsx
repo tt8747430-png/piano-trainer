@@ -1,9 +1,17 @@
 import { Toolbar as ToolbarPrimitive } from '@base-ui/react/toolbar'
-import { createContext, use, type KeyboardEvent, type ReactElement, type ReactNode } from 'react'
+import {
+  createContext,
+  use,
+  type FocusEvent,
+  type KeyboardEvent,
+  type ReactElement,
+  type ReactNode,
+} from 'react'
 
 const InToolbar = createContext(false)
 
 const ITEM = '[data-toolbar-item]'
+const ON = '[data-toolbar-on]'
 
 // A popup opened from a toolbar is portalled out of it, but React context still reaches it, so its
 // own buttons would otherwise join the toolbar's arrow keys.
@@ -29,9 +37,9 @@ function ToolbarItem({ link = false, children }: { link?: boolean; children: Rea
     typeof children.props === 'object' && children.props !== null ? children.props : {}
   const marks = {
     'data-toolbar-item': '',
-    // Base UI starts the tab stop on the item marked active: the pressed or current one.
+    // Tab into the toolbar lands on the pressed or current key; see ToolbarRoot.
     ...(isOn(props['aria-pressed']) || isOn(props['aria-current'])
-      ? { 'data-composite-item-active': '' }
+      ? { 'data-toolbar-on': '' }
       : {}),
   }
   return (
@@ -66,12 +74,25 @@ function itemsOf(bar: HTMLElement): HTMLElement[] {
 function ToolbarRoot({
   vertical = false,
   onKeyDown,
+  onFocus,
   children,
   ...props
-}: Omit<ToolbarPrimitive.Root.Props, 'orientation' | 'loopFocus' | 'onKeyDown'> & {
+}: Omit<ToolbarPrimitive.Root.Props, 'orientation' | 'loopFocus' | 'onKeyDown' | 'onFocus'> & {
   vertical?: boolean
   onKeyDown?: ((event: KeyboardEvent<HTMLDivElement>) => void) | undefined
+  onFocus?: ((event: FocusEvent<HTMLDivElement>) => void) | undefined
 }) {
+  // Base UI keeps the tab stop on the last key focused. Coming in from outside by keyboard, focus
+  // goes to the key that is on (pressed or current) instead, as it is the one a person returns to.
+  const enter = (event: FocusEvent<HTMLDivElement>) => {
+    onFocus?.(event)
+    const bar = event.currentTarget
+    const from = event.relatedTarget
+    if (from instanceof Node && bar.contains(from)) return
+    if (!(event.target instanceof HTMLElement) || !event.target.matches(':focus-visible')) return
+    const on = itemsOf(bar).find((item) => item.matches(ON))
+    if (on && on !== event.target) on.focus()
+  }
   const keys = (event: Parameters<NonNullable<ToolbarPrimitive.Root.Props['onKeyDown']>>[0]) => {
     onKeyDown?.(event)
     const bar = event.currentTarget
@@ -104,6 +125,7 @@ function ToolbarRoot({
         orientation={vertical ? 'vertical' : 'horizontal'}
         loopFocus={false}
         onKeyDown={keys}
+        onFocus={enter}
       >
         {children}
       </ToolbarPrimitive.Root>

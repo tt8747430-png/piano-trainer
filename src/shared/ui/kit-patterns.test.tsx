@@ -580,3 +580,44 @@ describe('the number entry', () => {
     expect(violations.map((v) => v.id)).toEqual([])
   })
 })
+
+function Tools() {
+  const [tool, setTool] = useState('Select')
+  return (
+    <>
+      <button type="button">Before</button>
+      <Toolbar label="Tools">
+        {['Select', 'Pen', 'Eraser'].map((name) => (
+          <ToolKey key={name} label={name} pressed={tool === name} onClick={() => setTool(name)}>
+            <Search />
+          </ToolKey>
+        ))}
+      </Toolbar>
+      <button type="button">After</button>
+    </>
+  )
+}
+
+describe('the toolbar', () => {
+  it('takes Tab in to the pressed key, also one pressed later', async () => {
+    await render(<Tools />)
+    await userEvent.click(page.getByRole('button', { name: 'Before' }))
+    await userEvent.keyboard('{Tab}')
+    await expect.element(page.getByRole('button', { name: 'Select' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowRight}{ArrowRight}')
+    await expect.element(page.getByRole('button', { name: 'Eraser' })).toHaveFocus()
+    // Eraser was only looked at, not pressed: coming back lands on Select again.
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}{Tab}')
+    await expect.element(page.getByRole('button', { name: 'Select' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowRight}{Enter}{Tab}')
+    await expect.element(page.getByRole('button', { name: 'After' })).toHaveFocus()
+    await userEvent.keyboard('{Shift>}{Tab}{/Shift}')
+    await expect.element(page.getByRole('button', { name: 'Pen' })).toHaveFocus()
+  })
+
+  it('leaves a clicked key focused', async () => {
+    await render(<Tools />)
+    await userEvent.click(page.getByRole('button', { name: 'Eraser' }))
+    await expect.element(page.getByRole('button', { name: 'Eraser' })).toHaveFocus()
+  })
+})
