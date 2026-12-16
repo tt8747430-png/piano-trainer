@@ -1,7 +1,8 @@
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { localeReady } from '@/shared/i18n'
-import { reportOnce } from '@/shared/lib/error-reports'
+import { selectErrorReports } from '@/entities/settings'
+import { createErrorReports } from '@/shared/lib/error-reports'
 import { App } from './app/App'
 import {
   createAdmin,
@@ -37,12 +38,20 @@ const firstScreen = new Promise<void>((resolve) => {
   firstScreenShown = resolve
 })
 const backend = createBackend(firstScreen)
-const errors = createErrorReporter(backend)
-const report = reportOnce(errors)
+const early: (readonly [unknown, string])[] = []
+let reportNow: (thrown: unknown, path: string) => void = (thrown, path) => {
+  early.push([thrown, path])
+}
+const report = (thrown: unknown, path: string) => reportNow(thrown, path)
 const contentUpdates = createContentUpdates(backend)
 await applyKeptContent(contentUpdates.cache, report)
 const sync = createSync(createCloud(backend))
 const stores = createStores({ storage: sync.storage }, {}, report)
+const errors = createErrorReports(createErrorReporter(backend), () =>
+  selectErrorReports(stores.settings.getState()),
+)
+reportNow = errors.report
+for (const [thrown, path] of early.splice(0)) errors.report(thrown, path)
 await localeReady(stores.settings.getState().locale)
 const router = createAppRouter({ ...stores, content: createContent() })
 const shown = router.subscribe('onResolved', () => {

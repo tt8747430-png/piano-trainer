@@ -1,15 +1,13 @@
-import { useState, type ReactNode } from 'react'
-import type { ErrorReporter } from '@/shared/api/errors'
+import type { ReactNode } from 'react'
 import { Context } from './context'
-import { reportOnce } from './report-once'
+import type { ErrorReports } from './reports'
 
 export function ErrorReportsProvider({
-  reporter,
+  reports,
   children,
 }: {
-  reporter: ErrorReporter
+  reports: ErrorReports
   children: ReactNode
 }) {
-  const [report] = useState(() => reportOnce(reporter))
-  return <Context value={report}>{children}</Context>
+  return <Context value={reports}>{children}</Context>
 }

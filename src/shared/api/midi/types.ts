@@ -6,6 +6,8 @@ export type MidiStatus =
   | { readonly state: 'away'; readonly device: string; readonly devices: readonly string[] }
   | { readonly state: 'no-device' }
   | { readonly state: 'denied' }
+  | { readonly state: 'failed'; readonly error: unknown }
+  | { readonly state: 'unsupported' }
   | { readonly state: 'off' }
 
 export interface MidiDevice {

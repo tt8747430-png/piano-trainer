@@ -6,10 +6,15 @@ import { useMidiInput } from '../use-midi-input'
 export function MidiAccessNotice() {
   const { t } = useTranslation('common')
   const { connection } = useMidiInput()
-  const unsupported = connection.kind === 'unsupported'
-  const denied = connection.kind === 'ready' && connection.status.state === 'denied'
-  if (!unsupported && !denied) return null
-  const said = unsupported ? t('midi.unsupported') : t('midi.denied')
+  const problem =
+    connection.kind === 'unsupported'
+      ? 'unsupported'
+      : connection.kind === 'ready' &&
+          (connection.status.state === 'denied' || connection.status.state === 'failed')
+        ? connection.status.state
+        : null
+  if (problem === null) return null
+  const said = t(`midi.${problem}`)
   return (
     <p
       role="status"
@@ -19,7 +24,7 @@ export function MidiAccessNotice() {
       <span className="min-w-0">
         {said}
         <InfoTip name={said} className="ms-1.5 align-middle">
-          {unsupported ? t('midiSettings.unsupportedNote') : t('midiSettings.deniedNote')}
+          {t(`midiSettings.${problem}Note`)}
         </InfoTip>
       </span>
     </p>

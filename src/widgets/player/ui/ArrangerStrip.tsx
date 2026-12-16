@@ -117,7 +117,7 @@ export function ArrangerStrip({
             `chordPlayer.arranger.alone.${status.state === 'no-device' ? 'noDevice' : status.state}`,
           )
   const retry =
-    status?.state === 'no-device' || status?.state === 'denied' ? (
+    status?.state === 'no-device' || status?.state === 'denied' || status?.state === 'failed' ? (
       <ToolbarItem>
         <button
           type="button"

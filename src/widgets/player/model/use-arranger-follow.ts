@@ -9,6 +9,7 @@ import {
   type ChordSheet,
 } from '@/shared/lib/arrangement'
 import { PLAY_DELAY } from '@/shared/api/audio'
+import { useReportError } from '@/shared/lib/error-reports'
 import { useServices } from '@/shared/lib/services'
 
 const MIDI_START = [0xfa] as const
@@ -39,6 +40,7 @@ interface Clock {
 
 export function useArrangerFollow(sheet: ChordSheet, on: boolean, tempo: number): ArrangerLink {
   const { arranger, audio } = useServices()
+  const report = useReportError()
   const cues = useMemo(() => arrangerCues(sheet), [sheet])
   const [status, setStatus] = useState<ArrangerStatus | null>(null)
   const [section, setSection] = useState<number | null>(null)
@@ -70,7 +72,10 @@ export function useArrangerFollow(sheet: ChordSheet, on: boolean, tempo: number)
 
   useEffect(() => {
     if (!on) return
-    const offStatus = arranger.onStatus(setStatus)
+    const offStatus = arranger.onStatus((linked) => {
+      setStatus(linked)
+      if (linked.state === 'failed') report(linked.error, window.location.pathname)
+    })
     const offTransport = arranger.onTransport((event) => {
       if (event.kind === 'section') {
         reports.current = true
@@ -96,7 +101,7 @@ export function useArrangerFollow(sheet: ChordSheet, on: boolean, tempo: number)
       arranger.disconnect()
       setSection(null)
     }
-  }, [on, arranger, audio, send, halt])
+  }, [on, arranger, audio, send, halt, report])
 
   const opening = cues.start.join(',')
   useEffect(() => {

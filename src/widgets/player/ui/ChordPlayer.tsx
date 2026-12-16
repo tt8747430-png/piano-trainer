@@ -55,6 +55,7 @@ import {
   useRootSize,
   useSearchPalette,
 } from '@/shared/lib'
+import { useReportError } from '@/shared/lib/error-reports'
 import {
   addSection,
   arrange,
@@ -272,6 +273,7 @@ export function ChordPlayer({
   const { t } = useTranslation(['practice', 'common', 'player', 'piece', 'songs'])
   const list = useListFormat()
   const { audio } = useServices()
+  const report = useReportError()
   const making = useRef(false)
   const locale = useLocale()
   const keyName = useKeyName()
@@ -603,7 +605,10 @@ export function ChordPlayer({
     const { sounds, seconds, gain } = bandSounds(playPlan())
     const rendered = await audio
       .bounce(sounds, seconds, gain)
-      .catch(() => null)
+      .catch((error: unknown) => {
+        report(error, window.location.pathname)
+        return null
+      })
       .finally(() => {
         making.current = false
       })

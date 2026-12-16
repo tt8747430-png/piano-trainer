@@ -835,6 +835,8 @@ export const practice = {
       alone: {
         noDevice: 'No Genos found. The app’s band plays the style’s sections.',
         denied: 'MIDI access was blocked. The app’s band plays the style’s sections.',
+        failed:
+          'The Genos didn’t connect: close other apps that use it, then try again. The app’s band plays the style’s sections.',
         unsupported:
           'This browser can’t connect a Genos: Chrome or Edge can. The app’s band plays the style’s sections.',
       },

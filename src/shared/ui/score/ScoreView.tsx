@@ -1,5 +1,6 @@
 import { useContext, useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useReportError } from '@/shared/lib/error-reports'
 import type { Midi, Tick, TimeSignature } from '@/shared/lib/music'
 import type { NextLine, Score, StaffId, StaffLabels } from '@/shared/lib/notation'
 import { PageTextStyle, usePageText } from '../page-text'
@@ -70,6 +71,7 @@ export function ScoreView({
   children?: (layout: ScoreLayout) => ReactNode
 }) {
   const { t } = useTranslation('music')
+  const report = useReportError()
   const host = useRef<HTMLDivElement>(null)
   const [engraving, setEngraving] = useState<Engraving>({ status: 'loading' })
   const beforeCount = timeBefore?.count
@@ -137,8 +139,10 @@ export function ScoreView({
       .then((layout) => {
         if (layout && !stopped.signal.aborted) setEngraving({ status: 'ready', layout })
       })
-      .catch(() => {
-        if (!stopped.signal.aborted) setEngraving({ status: 'error' })
+      .catch((error: unknown) => {
+        if (stopped.signal.aborted) return
+        report(error, window.location.pathname)
+        setEngraving({ status: 'error' })
       })
     return () => stopped.abort()
   }, [
@@ -165,6 +169,7 @@ export function ScoreView({
     quarterTones,
     lyricsPlace,
     font,
+    report,
   ])
 
   useEffect(() => {

@@ -7,7 +7,7 @@ export const legal = {
     sections: {
       device: {
         heading: 'On your device',
-        text: 'Without an account, everything you do stays on this device: your settings, progress, songs, recordings of your playing and the lessons you’ve read. Nothing is sent anywhere. Clearing the browser’s data for the app removes it.',
+        text: 'Without an account, everything you do stays on this device: your settings, progress, songs, recordings of your playing and the lessons you’ve read. None of it is sent anywhere; only an error report is, as below. Clearing the browser’s data for the app removes it.',
       },
       account: {
         heading: 'With an account',
@@ -23,7 +23,7 @@ export const legal = {
       },
       errors: {
         heading: 'When something goes wrong',
-        text: 'If a screen fails, the app sends what went wrong: the error, the screen’s address, the app’s version and your browser’s name, and your account if you’re signed in. It is read only to fix the app, and deleted after 90 days.',
+        text: 'If something in the app fails, it sends what went wrong: the error, the screen’s address, the app’s version and your browser’s name, and your account if you’re signed in. It is read only to fix the app, and deleted after 90 days. Settings › Account › Privacy › Send error reports turns this off; a report you write in Report a problem is still sent.',
       },
       where: {
         heading: 'Where it is kept',

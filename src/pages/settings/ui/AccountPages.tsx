@@ -1,5 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { selectErrorReports, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import { setErrorReports } from '@/features/preferences'
 import { useOnline } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
 import { FormField, Problem, say, SettingsGroup as Group, SwitchRow } from '@/shared/ui'
@@ -93,25 +95,44 @@ export function ChangePasswordPage() {
 
 export function ProfilePrivacyPage() {
   const { t } = useTranslation('account')
+  const { account } = useAccount()
+  const store = useSettingsStoreApi()
+  const errorReports = useSettings(selectErrorReports)
+  return (
+    <SettingsScreen title={t('privacy.title')}>
+      {account ? <ProfileShown /> : null}
+      <Group>
+        <SwitchRow
+          setting="errorReports"
+          label={t('privacy.errorReports')}
+          info={t('privacy.errorReportsSay')}
+          checked={errorReports}
+          onCheckedChange={(on) => setErrorReports(store, on)}
+        />
+      </Group>
+    </SettingsScreen>
+  )
+}
+
+function ProfileShown() {
+  const { t } = useTranslation('account')
   const { state, save } = useLearnerProfile()
   const online = useOnline()
   const shown = state.kind === 'ready' && state.profile.public
   return (
-    <SettingsScreen title={t('privacy.title')}>
-      <Group>
-        <SwitchRow
-          label={t('privacy.show')}
-          info={t('privacy.says')}
-          checked={shown}
-          disabled={state.kind !== 'ready' || !online}
-          reason={online ? undefined : t('editProfile.offline')}
-          onCheckedChange={(on) =>
-            void save({ public: on }).then((result) => {
-              if (!result.ok) say(t('editProfile.failed'))
-            })
-          }
-        />
-      </Group>
-    </SettingsScreen>
+    <Group>
+      <SwitchRow
+        label={t('privacy.show')}
+        info={t('privacy.says')}
+        checked={shown}
+        disabled={state.kind !== 'ready' || !online}
+        reason={online ? undefined : t('editProfile.offline')}
+        onCheckedChange={(on) =>
+          void save({ public: on }).then((result) => {
+            if (!result.ok) say(t('editProfile.failed'))
+          })
+        }
+      />
+    </Group>
   )
 }

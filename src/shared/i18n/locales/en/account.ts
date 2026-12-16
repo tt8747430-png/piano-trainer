@@ -260,6 +260,9 @@ export const account = {
     says: 'Your name and picture on songs you publish, and your profile in Explore. Off: published songs show “Piano Trainer learner”.',
     shown: 'Profile shown',
     hidden: 'Profile hidden',
+    errorReports: 'Send error reports',
+    errorReportsSay:
+      'When something in the app fails, it sends what went wrong so it can be fixed: the error, the screen’s address, the app’s version and your browser’s name. What you send from Report a problem is always sent.',
   },
   signIn: {
     title: 'Sign in',

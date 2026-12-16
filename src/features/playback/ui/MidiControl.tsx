@@ -21,6 +21,8 @@ function statusLine(
       return t('midi.away', { device: status.device })
     case 'denied':
       return t('midi.denied')
+    case 'failed':
+      return t('midi.failed')
     case 'no-device':
       return t('midi.noDevice')
     case 'off':

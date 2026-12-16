@@ -296,6 +296,7 @@ export interface SettingsState {
   bars: Bars
   tuner: TunerSettings
   scaleStaff: ScaleStaffSettings
+  errorReports: boolean
 }
 
 export interface ScaleStaffSettings {

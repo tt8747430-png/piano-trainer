@@ -238,8 +238,8 @@ export function songOfMidi(
   let song: SharedSong | null
   try {
     song = readSharedSong({ ...writeDraft(draft), title: titleOf(file.title, fileName) })
-  } catch {
-    song = null
+  } catch (thrown) {
+    return { ok: false, problem: 'broken', thrown }
   }
   if (!song) return { ok: false, problem: 'broken' }
   return { ok: true, song, leftOut }

@@ -208,6 +208,7 @@ export const common = {
     away: '{{device}} is not connected.',
     noDevice: 'No MIDI keyboard found.',
     denied: 'MIDI access was blocked.',
+    failed: 'The MIDI keyboard didn’t connect.',
     unsupported: 'This browser can’t connect a MIDI keyboard.',
     off: 'MIDI input is off.',
     connectHow: 'Plug in a keyboard by USB or pair it by Bluetooth, then press a key.',
@@ -246,6 +247,7 @@ export const common = {
       'Web MIDI works in Chrome, Edge, Opera and Firefox on a computer or an Android phone. Safari, and every browser on an iPhone or iPad, has none.',
     deniedNote:
       'Allow MIDI for this site in the browser’s site settings (the icon before the address), then choose a keyboard again.',
+    failedNote: 'Close other apps that use the keyboard, then try again.',
     devices: {
       label: 'Keyboards',
       info: 'Any MIDI keyboard works: plug it in by USB, or pair it by Bluetooth, then press a key.',
@@ -279,6 +281,7 @@ export const common = {
       unavailable: 'Not available',
       off: 'Not connected',
       denied: 'Blocked',
+      failed: 'Didn’t connect',
       connecting: 'Connecting…',
       noDevice: 'No device',
       away: '{{device}} away',

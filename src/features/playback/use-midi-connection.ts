@@ -2,11 +2,13 @@ import { useCallback, useState, useSyncExternalStore } from 'react'
 import type { MidiStatus } from '@/shared/api/midi'
 import { useServices } from '@/shared/lib/services'
 
+type HeardStatus = Exclude<MidiStatus, { readonly state: 'unsupported' }>
+
 export type MidiConnection =
   | { readonly kind: 'unsupported' }
   | { readonly kind: 'idle' }
   | { readonly kind: 'connecting' }
-  | { readonly kind: 'ready'; readonly status: MidiStatus }
+  | { readonly kind: 'ready'; readonly status: HeardStatus }
 
 export const isMidiConnected = (connection: MidiConnection): boolean =>
   connection.kind === 'ready' && connection.status.state === 'connected'
@@ -26,12 +28,13 @@ export function useMidiConnection(): { connection: MidiConnection; connect: () =
     setConnecting(true)
     void midi.connect().finally(() => setConnecting(false))
   }, [midi])
-  const connection: MidiConnection = !midi
-    ? { kind: 'unsupported' }
-    : connecting
-      ? { kind: 'connecting' }
-      : status
-        ? { kind: 'ready', status }
-        : { kind: 'idle' }
+  const connection: MidiConnection =
+    !midi || status?.state === 'unsupported'
+      ? { kind: 'unsupported' }
+      : connecting
+        ? { kind: 'connecting' }
+        : status
+          ? { kind: 'ready', status }
+          : { kind: 'idle' }
   return { connection, connect }
 }

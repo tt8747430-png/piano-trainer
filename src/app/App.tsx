@@ -15,7 +15,6 @@ import { TakesStoreProvider } from '@/entities/take'
 import type { AdminPort, FeaturesPort } from '@/shared/api/admin'
 import type { AuthGateway } from '@/shared/api/auth'
 import type { ContentEditingPort } from '@/shared/api/content-editing'
-import type { ErrorReporter } from '@/shared/api/errors'
 import type { ChordSharePort } from '@/shared/api/chord-share'
 import type { GroupsPort } from '@/shared/api/groups'
 import type { ProfilePort } from '@/shared/api/profile'
@@ -25,7 +24,7 @@ import type { PublicLibrary } from '@/shared/api/public-library'
 import { AccountProvider, ProfileProvider } from '@/shared/lib/account'
 import { AdminProvider } from '@/shared/lib/admin'
 import { ContentEditingProvider } from '@/shared/lib/content-editing'
-import { ErrorReportsProvider } from '@/shared/lib/error-reports'
+import { ErrorReportsProvider, type ErrorReports } from '@/shared/lib/error-reports'
 import { FeaturesProvider } from '@/shared/lib/features'
 import { PublicLibraryProvider } from '@/shared/lib/public-library'
 import { type Services, ServicesProvider } from '@/shared/lib/services'
@@ -69,11 +68,11 @@ export function App({
   admin: AdminPort
   features: FeaturesPort
   contentEditing: ContentEditingPort
-  errors: ErrorReporter
+  errors: ErrorReports
   router: AppRouter
 }) {
   return (
-    <ErrorReportsProvider reporter={errors}>
+    <ErrorReportsProvider reports={errors}>
       <Analytics />
       <ErrorListener />
       <AccountProvider auth={auth} sync={sync}>

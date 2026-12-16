@@ -1,6 +1,7 @@
 import { useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { PieceMusic } from '@/entities/piece'
+import { useReportError } from '@/shared/lib/error-reports'
 import { say, sayWhile, useCreditSidesOf, type SheetCreditLines } from '@/shared/ui'
 import { exportGraphics, type GraphicsFormat, type GraphicsNames } from '../model/export-graphics'
 
@@ -45,6 +46,7 @@ export function useGraphicsExport(): (
   format: GraphicsFormat,
 ) => () => void {
   const { t } = useTranslation(['songs', 'music', 'common'])
+  const report = useReportError()
   const making = useRef(false)
   const creditSides = useCreditSidesOf()
   return (music, names, format) =>
@@ -70,12 +72,13 @@ export function useGraphicsExport(): (
         format,
       )
         .then(() => say(t(said.done)))
-        .catch(() =>
+        .catch((error: unknown) => {
+          report(error, window.location.pathname)
           say(t(said.failed), {
             label: t('common:errors.retry'),
             onClick: make,
-          }),
-        )
+          })
+        })
         .finally(() => {
           making.current = false
         })

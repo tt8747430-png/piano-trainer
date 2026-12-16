@@ -2,6 +2,7 @@ import { PIANO, type Midi } from '@/shared/lib/music'
 import type { PedalKind } from '@/shared/lib/schedule'
 import { createListeners } from './listeners'
 import { parseMidiMessage } from './parse-message'
+import { requestMidiAccess, type MidiAccess } from './request-access'
 import {
   ANY_KEYBOARD,
   DEVICE_NAME_MAX,
@@ -12,6 +13,11 @@ import {
   type ControlEvent,
   type PedalEvent,
 } from './types'
+
+const refusal = (refused: Exclude<MidiAccess, { readonly ok: true }>): MidiStatus =>
+  refused.problem === 'failed'
+    ? { state: 'failed', error: refused.error }
+    : { state: refused.problem }
 
 export const hasWebMidi = (navigator: Navigator | undefined = globalThis.navigator): boolean =>
   typeof navigator.requestMIDIAccess === 'function'
@@ -49,7 +55,7 @@ function devicesOf(access: MIDIAccess): MidiDevice[] {
 }
 
 export function createWebMidi(
-  requestAccess: () => Promise<MIDIAccess> = () => navigator.requestMIDIAccess(),
+  requestAccess: () => Promise<MidiAccess> = () => requestMidiAccess(),
   permission: () => Promise<PermissionState> = midiPermission,
 ): MidiPort {
   const notes = createListeners<NoteEvent>()
@@ -164,23 +170,27 @@ export function createWebMidi(
 
   let granted: MIDIAccess | null = null
 
+  const hookUp = (access: MIDIAccess): MidiStatus => {
+    granted = access
+    off = false
+    try {
+      access.onstatechange = () => {
+        if (!off) report(hook(access))
+      }
+      return hook(access)
+    } catch (error) {
+      return { state: 'failed', error }
+    }
+  }
+
   const input: MidiPort = {
     async reconnect() {
       const state = await permission().catch(() => null)
       return state === 'granted' ? input.connect() : null
     },
     async connect() {
-      let status: MidiStatus
-      try {
-        const access = (granted ??= await requestAccess())
-        off = false
-        access.onstatechange = () => {
-          if (!off) report(hook(access))
-        }
-        status = hook(access)
-      } catch {
-        status = { state: 'denied' }
-      }
+      const asked: MidiAccess = granted ? { ok: true, access: granted } : await requestAccess()
+      const status = asked.ok ? hookUp(asked.access) : refusal(asked)
       report(status)
       return status
     },
