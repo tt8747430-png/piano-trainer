@@ -1,11 +1,9 @@
-import type { Collection } from '../../model/types'
-import voiCanta from './voi-canta'
-import cumVaFi from './cum-va-fi'
+import type { CollectionPlan } from '../../model/types'
 
-const worship: Collection = {
+const worship: CollectionPlan = {
   id: 'worship',
   name: { en: 'Worship songs', ru: 'Песни прославления' },
-  entries: [voiCanta, cumVaFi],
+  entries: ['voi-canta', 'cum-va-fi'],
 }
 
 export default worship

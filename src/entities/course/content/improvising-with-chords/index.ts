@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import accompanimentPatterns from './accompaniment-patterns'
 import fourNoteChords from './four-note-chords'
@@ -16,7 +17,7 @@ const course: Course = {
   },
   weeks: 4,
   lessons: [accompanimentPatterns, fourNoteChords, sixthAndAddNine, practisingImprovisation],
-  songs: ['swing-low', 'kumbaya', 'michael-row'],
+  songs: songsOf('improvising-with-chords'),
 }
 
 export default course

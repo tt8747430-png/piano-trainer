@@ -112,3 +112,14 @@ export function danglingLinks(rows: readonly ContentRow[]): readonly DanglingLin
       .map((link) => ({ kind: row.kind, id: row.id, ...link })),
   )
 }
+
+export function contentProblems(rows: readonly ContentRow[]): readonly string[] {
+  const refused = rows.flatMap((row) => {
+    const parsed = parseContentRow(row)
+    return parsed.ok ? [] : [`${row.kind} ${row.id}: ${parsed.field} ${parsed.problem}`]
+  })
+  const dangling = danglingLinks(rows).map(
+    ({ kind, id, field, to }) => `${kind} ${id}: ${field} links to ${to}, which is not there`,
+  )
+  return [...refused, ...dangling]
+}

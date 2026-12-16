@@ -2,7 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseLesson } from '@/entities/course'
-import { LESSONS, lessonById, lessonPlace, type Lesson } from '@/entities/lesson'
+import { isBundledLesson, lessonById, lessonPlace, type Lesson } from '@/entities/lesson'
 import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
 import { selectOwnLesson, useOwnLessons } from '@/entities/own-lessons'
 import { DraftPublishing, RemoveGroup, useLessonDraft } from '@/features/edit-score'
@@ -141,9 +141,7 @@ function LessonSettings({
             undo: t('settings.undo'),
           }}
         />
-        {editsContent(account) &&
-        where.kind === 'level' &&
-        !LESSONS.some((each) => each.id === lesson.id) ? (
+        {editsContent(account) && where.kind === 'level' && !isBundledLesson(lesson.id) ? (
           <RemoveGroup
             kind="lesson"
             id={id}

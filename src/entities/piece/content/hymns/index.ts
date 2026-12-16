@@ -1,14 +1,9 @@
-import type { Collection } from '../../model/types'
-import otche from './otche'
-import ode from './ode'
-import silent from './silent'
-import amazing from './amazing'
-import wonderful from './wonderful'
+import type { CollectionPlan } from '../../model/types'
 
-const hymns: Collection = {
+const hymns: CollectionPlan = {
   id: 'hymns',
   name: { en: 'Hymns', ru: 'Гимны' },
-  entries: [otche, ode, silent, amazing, wonderful],
+  entries: ['otche', 'ode', 'silent', 'amazing', 'wonderful'],
 }
 
 export default hymns

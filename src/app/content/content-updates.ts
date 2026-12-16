@@ -1,8 +1,8 @@
 import {
+  bundledContent,
   fetchContentUpdates,
   keepContent,
   type ContentCache,
-  type ContentKind,
   type ContentRemote,
 } from '@/shared/api/content'
 
@@ -31,17 +31,14 @@ export function startContentUpdates({
   tabs?: EventTarget
   later?: (run: () => void) => void
 }): () => void {
-  let versions: ReadonlyMap<string, string> | null = null
   let running = false
   let stopped = false
   const check = async () => {
     if (running || stopped) return
     running = true
     try {
-      versions ??= (await import('./export-content')).bundledVersions()
-      const known = versions
-      const bundled = (kind: ContentKind, id: string) => known.get(`${kind} ${id}`)
-      await fetchContentUpdates({ remote, cache, bundled })
+      const bundled = bundledContent()
+      await fetchContentUpdates({ remote, cache, bundled: (kind, id) => bundled.version(kind, id) })
     } finally {
       running = false
     }

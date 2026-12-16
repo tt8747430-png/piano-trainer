@@ -131,11 +131,15 @@ export { pieceChords } from './model/piece-chords'
 export {
   allCollections,
   choosableChordSize,
+  collectionPieces,
   entryById,
   hasEditableOriginal,
+  inMethodBook,
+  isCollectionPiece,
   keyShift,
   pieceById,
   piecesPlaying,
+  plannedSongCollections,
   selectHasVersion,
   selectOwnSong,
   selectRecordingSync,
@@ -168,7 +172,6 @@ export { usePieceHeadings, usePieceHeadingsOf, useSectionHeading } from './ui/us
 export { staffNamesOf, usePrintedNames, useStaffNames, useStaffTitle } from './ui/use-staff-names'
 export { TempoText } from './ui/TempoText'
 export { useTempoText } from './ui/use-tempo-text'
-export { METHOD_BOOK_PIECES, PIECES, SONG_COLLECTIONS } from './content'
 export {
   ANNOTATION_TEXT_MAX,
   samePlace,

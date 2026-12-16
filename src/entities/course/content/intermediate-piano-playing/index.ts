@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import dottedQuarter from './dotted-quarter'
 import fingeringTechniques from './fingering-techniques'
@@ -32,7 +33,7 @@ const course: Course = {
     sixEight,
     naturalSign,
   ],
-  songs: ['minuet-g', 'greensleeves', 'house-rising-sun', 'scarborough-fair'],
+  songs: songsOf('intermediate-piano-playing'),
 }
 
 export default course

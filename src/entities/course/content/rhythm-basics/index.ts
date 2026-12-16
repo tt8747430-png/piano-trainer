@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import noteValues from './note-values'
 import newNoteValues from './new-note-values'
@@ -16,7 +17,7 @@ const course: Course = {
   },
   weeks: 4,
   lessons: [noteValues, newNoteValues, pickupAndDottedHalf, quarterRestAndTie],
-  songs: ['auld-lang-syne', 'red-river-valley'],
+  songs: songsOf('rhythm-basics'),
 }
 
 export default course

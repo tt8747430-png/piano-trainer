@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PIECES } from '../content'
+import { PIECES } from '../content/pieces'
 import { pieceRecordBody } from './content-record'
 import {
   parseMadeSong,

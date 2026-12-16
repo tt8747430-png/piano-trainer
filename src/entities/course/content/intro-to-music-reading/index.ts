@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import pitchAndThePiano from './pitch-and-the-piano'
 import theStaff from './the-staff'
@@ -27,7 +28,7 @@ const course: Course = {
     belowTheBassStaff,
     accidentals,
   ],
-  songs: ['yankee-doodle', 'oh-susanna'],
+  songs: songsOf('intro-to-music-reading'),
 }
 
 export default course

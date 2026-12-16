@@ -1,13 +1,8 @@
-import { keptContent } from '@/shared/api/content'
-import { LESSONS } from '../content'
-import { JOURNEYS } from '../content/journeys'
+import { STAGES } from '@/entities/step/@x/lesson'
+import { bundledContent, keptContent } from '@/shared/api/content'
 import { parseJourney, type Chapter, type Journey } from './journey'
 import { parseLesson } from './lesson-schema'
 import type { Lesson } from './types'
-
-const BUNDLED_BY_ID: ReadonlyMap<string, Lesson> = new Map(
-  LESSONS.map((lesson) => [lesson.id, lesson]),
-)
 
 export interface LessonPlace {
   readonly journey: Journey
@@ -40,6 +35,15 @@ const placesOf = (journeys: readonly Journey[]): ReadonlyMap<string, LessonPlace
     }),
   )
 
+const byStage = (a: Journey, b: Journey) =>
+  STAGES.indexOf(a.stage) - STAGES.indexOf(b.stage) || a.id.localeCompare(b.id)
+
+const BUNDLED_LESSON_IDS: readonly string[] = bundledContent()
+  .ids('lesson')
+  .filter((id) => !id.includes('/'))
+
+export const isBundledLesson = (id: string): boolean => BUNDLED_LESSON_IDS.includes(id)
+
 interface Catalog {
   readonly revision: number
   readonly lessons: ReadonlyMap<string, Lesson>
@@ -48,20 +52,18 @@ interface Catalog {
   readonly places: ReadonlyMap<string, LessonPlace>
 }
 
-let built: Catalog = {
-  revision: -1,
-  lessons: BUNDLED_BY_ID,
-  journeys: JOURNEYS,
-  journeyIndex: new Map(JOURNEYS.map((journey) => [journey.id, journey])),
-  places: placesOf(JOURNEYS),
-}
+let built: Catalog | undefined
 
 function catalog(): Catalog {
   const kept = keptContent()
-  if (kept.revision === built.revision) return built
-  const lessons = new Map(BUNDLED_BY_ID)
-  const read = (id: string) => kept.read('lesson', id, (body) => parseLesson(id, body))
-  for (const id of BUNDLED_BY_ID.keys()) {
+  if (built?.revision === kept.revision) return built
+  const bundled = bundledContent()
+  const read = (id: string) => {
+    const parse = (body: unknown) => parseLesson(id, body)
+    return kept.read('lesson', id, parse) ?? bundled.read('lesson', id, parse)
+  }
+  const lessons = new Map<string, Lesson>()
+  for (const id of BUNDLED_LESSON_IDS) {
     const lesson = read(id)
     if (lesson) lessons.set(id, lesson)
   }
@@ -72,17 +74,25 @@ function catalog(): Catalog {
     lessons.set(id, lesson)
     return true
   }
-  const journeys = JOURNEYS.map((journey): Journey => {
-    const body = kept.read('journey', journey.id, (row) => parseJourney(journey.id, row))
-    if (!body) return journey
-    return {
-      ...body,
-      chapters: body.chapters.map((chapter) => ({
-        ...chapter,
-        steps: chapter.steps.filter((step) => step.kind !== 'lesson' || readable(step.lessonId)),
-      })),
-    }
-  })
+  const journeys = bundled
+    .ids('journey')
+    .flatMap((id): Journey[] => {
+      const parse = (body: unknown) => parseJourney(id, body)
+      const journey = kept.read('journey', id, parse) ?? bundled.read('journey', id, parse)
+      if (!journey) return []
+      return [
+        {
+          ...journey,
+          chapters: journey.chapters.map((chapter) => ({
+            ...chapter,
+            steps: chapter.steps.filter(
+              (step) => step.kind !== 'lesson' || readable(step.lessonId),
+            ),
+          })),
+        },
+      ]
+    })
+    .sort(byStage)
   built = {
     revision: kept.revision,
     lessons,
@@ -100,6 +110,9 @@ export const allJourneys = (): readonly Journey[] => catalog().journeys
 export const journeyById = (id: string): Journey | undefined => catalog().journeyIndex.get(id)
 
 export const lessonIds = (): readonly string[] => [...catalog().lessons.keys()]
+
+export const bundledLessons = (): readonly Lesson[] =>
+  BUNDLED_LESSON_IDS.flatMap((id) => lessonById(id) ?? [])
 
 export const lessonPlace = (lessonId: string): LessonPlace | undefined =>
   catalog().places.get(lessonId)

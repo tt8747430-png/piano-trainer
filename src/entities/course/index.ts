@@ -15,6 +15,7 @@ export {
   coursesOn,
   courseStepIds,
   coursesAbout,
+  isBundledCourse,
   nextCourseLesson,
   pieceStage,
 } from './model/selectors'
@@ -28,6 +29,5 @@ export {
   parseCourseRecordDraft,
   type CourseOrder,
 } from './model/course-schema'
-export { COURSES } from './content'
 export { SHELF_PAINT } from './ui/course-look'
 export { useStepTitle } from './ui/use-step-title'

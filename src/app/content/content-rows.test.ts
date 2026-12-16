@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { contentJsonSchemas } from './content-json-schemas'
-import { danglingLinks, parseContentRow, type ContentRow } from './content-rows'
-import { contentProblems, exportContent } from './export-content'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
+import { contentProblems, danglingLinks, parseContentRow, type ContentRow } from './content-rows'
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -21,9 +21,9 @@ const linking = (target: object): ContentRow => ({
   },
 })
 
-describe('the built-in content', () => {
-  it('exports with every row read and every link landing', () => {
-    expect(contentProblems(exportContent())).toStrictEqual([])
+describe('the test snapshot', () => {
+  it('has every row read and every link landing', () => {
+    expect(contentProblems(SNAPSHOT_FIXTURE)).toStrictEqual([])
   })
 })
 

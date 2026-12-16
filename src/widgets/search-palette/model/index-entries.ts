@@ -1,6 +1,6 @@
 import { EXERCISES, type ExerciseId } from '@/entities/exercise'
 import { allCourses } from '@/entities/course'
-import { LESSONS, lessonById, lessonPlace } from '@/entities/lesson'
+import { bundledLessons, lessonPlace } from '@/entities/lesson'
 import type { FolderId } from '@/entities/library'
 import type { OwnCourse, OwnLesson } from '@/entities/own-lessons'
 import type { BookPattern, PatternRef } from '@/entities/pattern'
@@ -153,8 +153,7 @@ export function indexEntries({
       words: [],
       target: { opens: 'folder', folder: folder.id },
     })),
-    ...LESSONS.map((bundled): IndexEntry => {
-      const lesson = lessonById(bundled.id) ?? bundled
+    ...bundledLessons().map((lesson): IndexEntry => {
       const place = lessonPlace(lesson.id)
       return {
         id: `lessons:${lesson.id}`,

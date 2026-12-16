@@ -1,3 +1,4 @@
+import { existsSync, readFileSync } from 'node:fs'
 import { fileURLToPath, URL } from 'node:url'
 import baseUiPackage from '@base-ui/react/package.json' with { type: 'json' }
 import tailwindcss from '@tailwindcss/vite'
@@ -16,6 +17,11 @@ import {
 } from './src/shared/api/audio/sample-files.ts'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './src/entities/settings/model/saved-as.ts'
 import { THEME_ATTRIBUTE, THEME_COLORS } from './src/shared/config/theme-colors.ts'
+import {
+  CONTENT_SNAPSHOT_FILE,
+  CONTENT_SNAPSHOT_FIXTURE,
+  CONTENT_SNAPSHOT_MODULE,
+} from './src/shared/api/content/snapshot-file.ts'
 
 const fromRoot = (path: string) => fileURLToPath(new URL(path, import.meta.url))
 
@@ -126,6 +132,31 @@ function requireBackendEnv(): Plugin {
   }
 }
 
+function contentSnapshot(): Plugin {
+  const loaded = `\0${CONTENT_SNAPSHOT_MODULE}`
+  const file = fromRoot(`./${CONTENT_SNAPSHOT_FILE}`)
+  let test = false
+  return {
+    name: 'content-snapshot',
+    configResolved({ mode }) {
+      test = mode === 'test'
+    },
+    resolveId(id) {
+      if (id !== CONTENT_SNAPSHOT_MODULE) return undefined
+      return test ? fromRoot(`./${CONTENT_SNAPSHOT_FIXTURE}`) : loaded
+    },
+    load(id) {
+      if (id !== loaded) return undefined
+      if (!existsSync(file))
+        this.error(
+          `${CONTENT_SNAPSHOT_FILE} is missing: run npm run content to pull the published content.`,
+        )
+      this.addWatchFile(file)
+      return `export default JSON.parse(${JSON.stringify(readFileSync(file, 'utf8'))})`
+    },
+  }
+}
+
 const literal = (text: string) => text.replace(/[.*+?^${}()|[\]\\/]/g, '\\$&')
 const PIANO_SAMPLES = `${SAMPLES_BASE}${SAMPLE_SETS.piano}/`
 
@@ -159,6 +190,7 @@ export default defineConfig({
   },
   plugins: [
     requireBackendEnv(),
+    contentSnapshot(),
     react(),
     tailwindcss(),
     themeColorMeta(),

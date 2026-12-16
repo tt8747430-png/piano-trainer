@@ -1,5 +1,5 @@
 import type { MethodBookId } from '@/entities/book/@x/piece'
-import { isPiece, type Collection, type Piece } from '../model/types'
+import type { CollectionPlan } from '../model/types'
 import bozheSpasibo from './bozhe-spasibo'
 import calledToPlay from './called-to-play'
 import calledToPlayTwo from './called-to-play-2'
@@ -9,7 +9,7 @@ import learningSongs from './learning-songs'
 import studies from './studies'
 import worship from './worship'
 
-export const SONG_COLLECTIONS: readonly Collection[] = [
+export const SONG_COLLECTION_PLANS: readonly CollectionPlan[] = [
   learningSongs,
   bozheSpasibo,
   calledToPlay,
@@ -19,15 +19,11 @@ export const SONG_COLLECTIONS: readonly Collection[] = [
   gorshkov,
 ]
 
-export const METHOD_BOOK_PIECES: Readonly<Record<MethodBookId, Collection>> = {
+export const METHOD_BOOK_PLANS: Readonly<Record<MethodBookId, CollectionPlan>> = {
   'called-to-play': studies,
   'called-to-play-2': calledToPlayTwo,
   'seven-types': hymns,
   gorshkov,
 }
 
-export const COLLECTIONS: readonly Collection[] = [...SONG_COLLECTIONS, studies]
-
-export const PIECES: readonly Piece[] = COLLECTIONS.flatMap(
-  (collection) => collection.entries,
-).filter(isPiece)
+export const COLLECTION_PLANS: readonly CollectionPlan[] = [...SONG_COLLECTION_PLANS, studies]

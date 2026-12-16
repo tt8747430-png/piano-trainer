@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import dailyPlan from './daily-plan'
 import mistakesToAvoid from './mistakes-to-avoid'
@@ -16,7 +17,7 @@ const course: Course = {
   },
   weeks: 2,
   lessons: [dailyPlan, scaleRoutine, speedPlan, mistakesToAvoid],
-  songs: [],
+  songs: songsOf('how-to-practise'),
 }
 
 export default course

@@ -6,3 +6,8 @@ interface ImportMetaEnv {
 
 declare const __APP_BUILD__: string
 declare const __APP_VERSION__: string
+
+declare module 'virtual:content-snapshot' {
+  const rows: unknown
+  export default rows
+}

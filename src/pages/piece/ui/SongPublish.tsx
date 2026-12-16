@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { Music } from 'lucide-react'
-import { PIECES, type ChartPiece, type Piece } from '@/entities/piece'
+import { isCollectionPiece, type ChartPiece, type Piece } from '@/entities/piece'
 import { useOriginalDraft } from '@/features/edit-score'
 import { DraftPublishScreen } from '@/widgets/document'
 import { PublishScreen, type PublishItem, type usePublish } from '@/features/share'
@@ -51,7 +51,7 @@ export function OriginalPublish({ piece, title }: { piece: ChartPiece; title: st
       path={pathTo('/songs/$pieceId', { pieceId: piece.id })}
       view={<Link to="/songs/$pieceId" params={{ pieceId: piece.id }} />}
       unreadable={t('original.unreadable')}
-      removable={!PIECES.some((each) => each.id === piece.id)}
+      removable={!isCollectionPiece(piece.id)}
       preview={
         <div className="card flex min-h-16 items-center gap-3 p-2">
           <TileMark icon={Music} paint="sand" />
