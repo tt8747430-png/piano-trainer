@@ -181,6 +181,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] (owner, 2026-12-17; cloud session 01BrtnH1) "Figures to the database" (answering: move the pattern figures (422 lines) to a figure kind next?) `src/entities/pattern/model/figures.ts` becomes rows of a `figure` kind, read from the snapshot; the file goes.
 - [x] (owner, 2026-12-17; cloud session 01BrtnH1) "cotninue and finish fast" (answering: replace the four order lists with an order field next?) The four order lists (collection, pattern, exercise, progression) become an `order` field on the rows; the default pattern ids and the default style move to the rows too; A8 done.
 - [x] (owner, 2026-12-17; cloud session 01BrtnH1) "Move recording next" (answering: move the one recording to Supabase Storage next?) The Romashki vocal `.m4a` leaves the bundle for a public `content` bucket; the piece row names its path.
 - [x] (owner, 2026-12-17; cloud session 01BrtnH1) "New style kind" (answering: how should band styles be stored?) The band styles (`entities/pattern/content/styles`) become rows of a new `style` kind, read from the snapshot; the style files go.

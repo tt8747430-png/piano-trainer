@@ -24,8 +24,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: Figures to the database
-- Reached: Leftovers recorded ([consolidation-left]); restructure checked; agent on deep-equal and gates
+- Item: Group kind (progression styles, style families, exercise shelves and groups, figure groups)
+- Reached: Figures are rows: 72, 585 in all; merged
 
 ## The owner's asks, verbatim (open)
 
@@ -159,7 +159,6 @@ with a test, the old save still kept under `<key>.v<old>`; built (`createSavedSt
 rewrite was measured and skipped. Dorico's letter keys, the pedal fields and the 128th note are built. Order now: the
 text styles, then voices 3–4.
 
-- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "Figures to the database" (answering: move the pattern figures (422 lines) to a figure kind next?) `src/entities/pattern/model/figures.ts` becomes rows of a `figure` kind, read from the snapshot; the file goes.
 
 - [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "PROGRESSION_STYLES, STYLE_FAMILIES but what if i add new progression styles or new shelf groups?" then "continue" (answering: add the group kind after the figures?) After the figures: a `group` kind (id, of, name en/ru, order, shelf) for progression styles, style families, exercise shelves and groups, and figure groups; adding one is a row, not code.
 
