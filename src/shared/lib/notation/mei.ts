@@ -485,11 +485,12 @@ interface Layer {
   readonly staff: StaffId
   readonly key: string
   readonly n: number
+  readonly lyrics?: ScoreVoice['lyrics']
 }
 
 const layerOf = (staff: StaffId, voice: ScoreVoice, index: number): Layer => {
   const n = layerNumber(voice, index)
-  return { staff, key: `${staff} ${n}`, n }
+  return { staff, key: `${staff} ${n}`, n, ...(voice.lyrics ? { lyrics: voice.lyrics } : {}) }
 }
 
 interface Opened {
@@ -644,7 +645,7 @@ class Writer {
   private readonly tieSides = new Map<string, CurveSide>()
   private readonly tieDashes = new Set<string>()
   private readonly open = new Map<string, Open>()
-  private readonly words = new Map<number, boolean>()
+  private readonly words = new Map<string, boolean>()
   private readonly numbered = new Set<number>()
   private readonly spans = new Map<number, string[]>()
   private readonly tieStarts = new Map<string, number>()
@@ -917,7 +918,7 @@ class Writer {
     const id = single ? noteId(staff, event.tick, inLayer, 0) : chordId(staff, event.tick, inLayer)
     const below = staff === 'bass'
     const verses = event.lyrics
-      ? this.verses(event.lyrics, (verse) => verseId(staff, event.tick, inLayer, verse))
+      ? this.verses(event.lyrics, layer, (verse) => verseId(staff, event.tick, inLayer, verse))
       : ''
     const inside = artics + verses
     const notes = event.notes.map((written, i) => {
@@ -1004,12 +1005,14 @@ class Writer {
     )
   }
 
-  private verses(lyrics: NoteLyrics, idOf: (verse: number) => string): string {
+  private verses(lyrics: NoteLyrics, layer: Layer, idOf: (verse: number) => string): string {
+    const above = (layer.lyrics ?? this.options.style?.lyricsPlace) === 'above'
+    const sung = layer.lyrics ? layer.key : layer.staff
     return lyrics
       .map((syllable, verse) => {
         if (!syllable) return ''
-        const open = this.words.get(verse) ?? false
-        this.words.set(verse, syllable.hyphen)
+        const open = this.words.get(`${sung} ${verse}`) ?? false
+        this.words.set(`${sung} ${verse}`, syllable.hyphen)
         const wordpos = open ? (syllable.hyphen ? 'm' : 't') : syllable.hyphen ? 'i' : null
         const con = syllable.hyphen ? 'd' : syllable.held > 0 ? 'u' : null
         const attrs = [wordpos ? ` wordpos="${wordpos}"` : '', con ? ` con="${con}"` : ''].join('')
@@ -1018,7 +1021,7 @@ class Writer {
         const typed = /^\s*\d+\s*\./.test(syllable.text)
         const label =
           first && !typed && (verse > 0 || lyrics.length > 1) ? `<label>${verse + 1}.</label>` : ''
-        return `<verse xml:id="${idOf(verse)}" n="${verse + 1}" type="verse-${verse + 1}"${this.options.style?.lyricsPlace === 'above' ? ' place="above"' : ''}>${label}<syl${attrs}>${escapeXml(syllable.text)}</syl></verse>`
+        return `<verse xml:id="${idOf(verse)}" n="${verse + 1}" type="verse-${verse + 1}"${above ? ' place="above"' : ''}>${label}<syl${attrs}>${escapeXml(syllable.text)}</syl></verse>`
       })
       .join('')
   }

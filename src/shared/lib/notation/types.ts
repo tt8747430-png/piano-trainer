@@ -126,6 +126,7 @@ export interface ScoreVoice {
   readonly events: readonly ScoreEvent[]
   readonly stem: Stem
   readonly voice?: OtherVoice
+  readonly lyrics?: 'above' | 'below'
 }
 
 export type SingleStaff = `staff${number}`
@@ -168,6 +169,18 @@ export type DrawnAs = 'repeat' | 'repeat2' | 'repeat4' | 'rest' | 'restOn'
 export type StaffVoices = Readonly<Record<PianoStaff, readonly ScoreVoice[]>> &
   Readonly<Partial<Record<SingleStaff, readonly ScoreVoice[]>>>
 
+export type Condensed = readonly (readonly SingleStaff[])[]
+
+export interface ScoreLayout {
+  readonly staves?: readonly StaffId[]
+  readonly pitch?: 'concert' | 'written'
+  readonly multiRests?: boolean
+  readonly chords?: boolean
+  readonly condensed?: Condensed
+}
+
+export const WHOLE_SCORE: ScoreLayout = {}
+
 export interface Score {
   readonly key: Key
   readonly meter: Meter
@@ -181,4 +194,5 @@ export interface Score {
   readonly transposed?: Readonly<Partial<Record<SingleStaff, number>>>
   readonly measures: readonly Measure[]
   readonly pickup?: true
+  readonly condensed?: Readonly<Partial<Record<SingleStaff, readonly SingleStaff[]>>>
 }
