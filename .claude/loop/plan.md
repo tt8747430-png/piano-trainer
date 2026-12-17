@@ -24,11 +24,12 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: Owner's ask 2026-12-17: remove the old facts from the published songs
-- Reached: done: 94 pieces stripped, backed up (piano-data d9e590c); waiting for the owner
+- Item: Owner's ask 2026-12-17: A8, the content into the database
+- Reached: stopped by the owner before any write: 152 missing rows (progressions, patterns, exercises, collections, the two-week template) prepared as 4 inserts, none run; let-it-be held (its draft row)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "continue with the a8 content to the database"
 - [ ] (owner, 2026-12-16, twenty-second; cloud session 01BrtnH1) "i want a full dorico song with all its features and also including the separate chour voices and condense or separate in four or two staves (check the dorico implementations and features)"
 - [ ] (owner, 2026-12-16, twenty-first; cloud session 01BrtnH1) "i want lessons and courses and all matching and content to be like the babel mo and po filess structure but in markdown as we edit them also in markdown: check and find something better, improve the structure and architecture design and so on" and "and for the songs i want like the dorico format and structure does and i can open a separate party along the song and so on so the features of the song" (first: research the content format and the song format on merit, decide, write the spec, then build)
 - [ ] (owner, 2026-12-16, twentieth; cloud session 01BrtnH1) "next start the loop for the consolidation plan and don't stop" (the order in piano-data/specs/consolidation.md: content to the database (A6, A8) first, its parsers in flight; then the kit, scores, built-in and own, collections, progress)
