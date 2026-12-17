@@ -53,9 +53,7 @@ export function PropertyRow({ name, children }: { name: string; children: ReactN
   return (
     <div className="grid min-h-12 grid-cols-[minmax(6rem,10rem)_minmax(0,1fr)] items-center gap-3">
       <dt className="text-sm text-muted-foreground">{name}</dt>
-      <dd className="flex min-w-0 justify-end">
-        {children}
-      </dd>
+      <dd className="flex min-w-0 justify-end">{children}</dd>
     </div>
   )
 }

@@ -186,7 +186,11 @@ function Shell({
         initialFocus={focus}
         className={cn(
           'max-h-(--available-height) overflow-y-auto',
-          wide ? 'w-[min(24rem,calc(100vw-2rem))]' : 'w-[min(20rem,calc(100vw-2rem))]',
+          wide
+            ? 'w-[min(24rem,calc(100vw-2rem))]'
+            : look === 'quiet'
+              ? 'w-50'
+              : 'w-[min(20rem,calc(100vw-2rem))]',
         )}
       >
         {children(panel)}
