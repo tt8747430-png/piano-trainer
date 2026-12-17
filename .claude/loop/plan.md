@@ -24,8 +24,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: Kit C2 Choice and Picker (agent), then the loop stops (owner)
-- Reached: C2 merged (db30fb8ef) and published (v1161); stopped at the owner's word after C2
+- Item: Owner's ask 2026-12-17: publish cum-va-fi's draft, fix voi-canta, tidy plan.md and done.md
+- Reached: done: both songs published with backups (piano-data 89b3cc2), facts no longer stored (9d6972406), plan tidied; waiting for the owner
 
 ## The owner's asks, verbatim (open)
 
