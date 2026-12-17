@@ -202,6 +202,7 @@ styles, the 128th note, then the `t()` rewrite.
   - [ ] built as Dorico stores it, no wait (owner, 2026-12-11): the model (a song's text-style library
         replacing `PieceLayout.text`'s five parts) changes the pieces store's shape, so `PIECES_VERSION` bumps with its carry-forward step; then page frames pointing at the song's info by
         token, a text mark naming its style, en and ru, both sizes walked.
+  - Order (2026-12-17): after the C2 and chord-symbol agents merge (both touch the pieces store and the editor's panels); Dorico's character styles (runs in one text, relative or absolute size) go in this model change, closing [dorico-waits]' last line.
 - [ ] [keys] Dorico's key commands as a preset. Waits for the owner's word: Dorico's single letters (T tie, S slur, U
       scissors, R repeat, V voice, ; tuplet, 1-8 durations, , rest, ↑/↓ staff) collide with the typing piano (A to ',
       Z/X octave) and the rule "a letter alone is the piano's"; the preset needs the typing piano off while it is on.
