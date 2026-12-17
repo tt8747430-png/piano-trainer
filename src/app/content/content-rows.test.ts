@@ -39,6 +39,7 @@ describe('parseContentRow', () => {
     ['exercise', { id: 'x', drill: 'scale' }],
     ['collection', { id: 'x', kind: 'book', title: 'X' }],
     ['template', { id: 'x', lessons: [] }],
+    ['style', { id: 'x', order: 1, family: 'pop', tempo: 100, variations: [] }],
   ] as const)('refuses a broken %s row', (kind, body) => {
     expect(parseContentRow({ kind, id: 'x', body }).ok).toBe(false)
   })
@@ -263,6 +264,7 @@ describe('contentJsonSchemas', () => {
       'exercise',
       'collection',
       'template',
+      'style',
     ])
     const lesson = schemas.find(({ kind }) => kind === 'lesson')?.schema
     expect(lesson).toMatchObject({

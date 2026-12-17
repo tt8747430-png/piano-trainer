@@ -293,6 +293,74 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
     version: 'fixture-template-lesson',
     body: lesson('day-1', 'Day one', 'День первый'),
   },
+  {
+    kind: 'style',
+    id: 'waltz',
+    version: 'fixture-style-waltz',
+    body: {
+      id: 'waltz',
+      order: 3,
+      family: 'classical',
+      name: text('Waltz', 'Вальс'),
+      tempo: 132,
+      meter: '3/4',
+      variations: [
+        { rh: 'r1', lh: 'str' },
+        { rh: 'b1', lh: 'alt' },
+      ],
+    },
+  },
+  {
+    kind: 'style',
+    id: 'pop-1',
+    version: 'fixture-style-pop',
+    body: {
+      id: 'pop-1',
+      order: 1,
+      family: 'pop',
+      name: text('Pop 1', 'Поп 1'),
+      tempo: 100,
+      variations: [
+        {
+          rh: 'b1',
+          lh: 'o',
+          bass: 'R.....r.r.......',
+          drums: { kick: 'X.....x.X.......', snare: '....X.......X...' },
+          fill: { drums: { snare: '....X.....x.XxXx' } },
+        },
+        {
+          rh: 'r3',
+          lh: 'o',
+          bass: 'R.....r.r...5...',
+          drums: { kick: 'X.....x.X.x.....', ride: 'x.x.x.x.x.x.x.x.' },
+          crash: true,
+        },
+      ],
+    },
+  },
+  {
+    kind: 'style',
+    id: 'slow-blues',
+    version: 'fixture-style-blues',
+    body: {
+      id: 'slow-blues',
+      order: 2,
+      family: 'blues',
+      name: text('Slow blues', 'Медленный блюз'),
+      tempo: 66,
+      swing: true,
+      bass: 'bassUpright',
+      variations: [
+        {
+          rh: 'r3',
+          lh: 'o',
+          bass: 'R...5...R...A...',
+          drums: { hatClosed: 'xxx.xxx.xxx.xxx.', kick: 'X.......X.......' },
+          fill: { bass: 'R.3.5.8._.8.5.A.' },
+        },
+      ],
+    },
+  },
 ]
 
 export default SNAPSHOT_FIXTURE

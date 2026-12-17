@@ -5,7 +5,7 @@ import { courseOrderSchema, courseRecordSchema } from '@/entities/course'
 import { exerciseSchema } from '@/entities/exercise'
 import { journeySchema, lessonSchema } from '@/entities/lesson'
 import { templateSchema } from '@/entities/own-lessons'
-import { patternSchema } from '@/entities/pattern'
+import { patternSchema, styleSchema } from '@/entities/pattern'
 import { madeSongSchema, pieceRecordSchema } from '@/entities/piece'
 import { progressionSchema } from '@/entities/progression-library'
 import type { ContentKind } from '@/shared/api/content'
@@ -21,6 +21,7 @@ const SCHEMAS: Readonly<Record<ContentKind, v.GenericSchema>> = {
   exercise: exerciseSchema,
   collection: collectionSchema,
   template: templateSchema,
+  style: styleSchema,
 }
 
 export const contentJsonSchemas = () =>
