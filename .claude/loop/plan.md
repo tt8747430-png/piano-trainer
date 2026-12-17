@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
 - Area: `restructure`
 - Item: [restructure-2] The canvas as a Python package
-- Reached: restructure-1 done (app 4f613e3ad; piano-data 7dba213, pushed); next restructure-2
+- Reached: restructure-2 phase 1: parts are modules, boards identical (piano-data bf549d4); next index.py execs, then kit/ and boards/ folders
 
 ## The owner's asks, verbatim (open)
 
@@ -21,6 +21,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-17, fifth; local session) "now start the loop and commit properly", then "no, what i meant is to start the refactoring of the design and other thigns we talked about"
 
 - [ ] (owner, 2026-12-17; cloud session 01BrtnH1, merged in from `main`) "continue with the a8 content to the database"
+
+- [ ] (owner, 2026-12-17, sixth; local session) "disable this risky command lock"
 
 ## Queue (open)
 
