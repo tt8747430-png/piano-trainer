@@ -24,8 +24,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: Order field and defaults on the rows
-- Reached: Ask queued; code to an agent
+- Item: A8 done; next queue item
+- Reached: Order field and defaults on the rows; 138 rows; merged
 
 ## The owner's asks, verbatim (open)
 
@@ -159,7 +159,6 @@ with a test, the old save still kept under `<key>.v<old>`; built (`createSavedSt
 rewrite was measured and skipped. Dorico's letter keys, the pedal fields and the 128th note are built. Order now: the
 text styles, then voices 3–4.
 
-- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "cotninue and finish fast" (answering: replace the four order lists with an order field next?) The four order lists (collection, pattern, exercise, progression) become an `order` field on the rows; the default pattern ids and the default style move to the rows too; A8 done.
 
 - [ ] [dorico-waits] What the Dorico audit left (owner, 2026-12-10, from [dorico]; built as Dorico does, no wait: owner,
       2026-12-11). Left: chord symbols' erase and alignment (stopped by the owner 2026-12-17, "stop chord and symbol
