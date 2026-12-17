@@ -5,7 +5,7 @@
 
 /scripts/*
 !/scripts/content.mjs
-!/scripts/content-files.mjs
+!/scripts/content/
 /supabase
 /components.json
 /eslint.config.js
