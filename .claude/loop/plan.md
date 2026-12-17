@@ -161,6 +161,8 @@ text styles, then voices 3–4.
 
 - [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "Figures to the database" (answering: move the pattern figures (422 lines) to a figure kind next?) `src/entities/pattern/model/figures.ts` becomes rows of a `figure` kind, read from the snapshot; the file goes.
 
+- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "PROGRESSION_STYLES, STYLE_FAMILIES but what if i add new progression styles or new shelf groups?" then "continue" (answering: add the group kind after the figures?) After the figures: a `group` kind (id, of, name en/ru, order, shelf) for progression styles, style families, exercise shelves and groups, and figure groups; adding one is a row, not code.
+
 - [ ] [dorico-waits] What the Dorico audit left (owner, 2026-12-10, from [dorico]; built as Dorico does, no wait: owner,
       2026-12-11). Left: chord symbols' erase and alignment (stopped by the owner 2026-12-17, "stop chord and symbol
       erase and alignemnt"; the unfinished work on branch worktree-agent-a73c406fbfc3bd330); character styles in one
