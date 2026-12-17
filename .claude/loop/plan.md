@@ -29,35 +29,11 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## The owner's asks, verbatim (open)
 
-- [x] [db] Owner, 2026-12-17: "i appropve teh changes" / "continue with the database" (the pending database changes: read policies, collection and template kinds, the content schema check, the A6 source tables; publishing My practice plan asked separately for its draft overwrite).
-  - Done 2026-12-17: all ten kind schemas (md5 checked; every published row passes: 187 lessons, 94 pieces, 19 courses, 4 journeys), the source tables, the three read policies folded into one a role (guest and account still read 304), types match, migrations in `supabase/migrations`, advisors: nothing new. Left: three drafts fail their schema (course `add`, progression `let-it-be`, catalog `courses`), so their publish is refused until fixed; publishing My practice plan still asked separately.
-- [x] (owner, 2026-12-17; cloud session 01BrtnH1) the Vercel build log of 515ef09: "Error: Cannot find module '/vercel/build/scripts/content.mjs'" (`.vercelignore` dropped `/scripts`, which the build's `npm run content` needs).
-      Then: "but you didnt check teh main issue whether the content is needed and so on" and "but what does this script do". Answer: needed; the build pulls the published content into the bundled offline starter (PRODUCT.md, Offline first). Fixed: `.vercelignore` keeps `scripts/content.mjs` and `content-files.mjs`, the rest of `/scripts` stays out; a build on a copy without the ignored files passes.
-      Then: "but is this needed because didnt we chose to not have content in the typescript files, or is it a workaround until we finish or what". Answer: the database pull is the end design (A8's build-time snapshot); the fill from the TS content files is the stopgap, gone when A8 deletes the 310 files.
-      Then: "when is the a8 finished? what is the progress with percenttage and proepr answer" (answered from counts, 2026-12-17).
-- [x] (owner, 2026-12-17; cloud session 01BrtnH1) "cleanup every process and agent process" (done: the dev server on 5191 and the background waits stopped, the chord agent's worktree removed with its branch kept; the C2 agent and its own processes left running to finish C2).
-- [x] (owner, 2026-12-17; cloud session 01BrtnH1) "i approve the database changes" (answering: publish "My practice plan" though it overwrites the `rhythm-first` draft's style variant; with it the other unpublished items: its 15 lessons, the songs `voi-canta` and `cum-va-fi`). Then: "but give me a posibility to revesrse these 18 chages or how many are tehre" and "put the backupsa in the piano data". Done: 16 rows published (3 drafts overwritten, 13 added), each checked against its file by checksum; `voi-canta` (192 kB of facts) and `cum-va-fi` (draft newer than its file) held back; backup in `private.content_rollback` and `piano-data/backups/database/2026-12-17-my-practice-plan` with `revert.sql`, dry-run checked.
-- [x] (owner, 2026-12-17; cloud session 01BrtnH1) "and when finishing the c2 stop" (finish C2: merge, gate, push, its canvas ledger published; then the loop stops).
-- [x] (owner, 2026-12-17; cloud session 01BrtnH1) "stop chord and symbol erase and alignemnt" (done: the agent stopped; its unfinished work kept on branch worktree-agent-a73c406fbfc3bd330, not merged).
-- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "restart the ageent because something is wron g" (the kit C2 agent: silent since its WIP commit 8b1c99d9c; stopped and restarted on that commit, 2026-12-17).
 - [ ] (owner, 2026-12-16, twenty-second; cloud session 01BrtnH1) "i want a full dorico song with all its features and also including the separate chour voices and condense or separate in four or two staves (check the dorico implementations and features)"
 - [ ] (owner, 2026-12-16, twenty-first; cloud session 01BrtnH1) "i want lessons and courses and all matching and content to be like the babel mo and po filess structure but in markdown as we edit them also in markdown: check and find something better, improve the structure and architecture design and so on" and "and for the songs i want like the dorico format and structure does and i can open a separate party along the song and so on so the features of the song" (first: research the content format and the song format on merit, decide, write the spec, then build)
 - [ ] (owner, 2026-12-16, twentieth; cloud session 01BrtnH1) "next start the loop for the consolidation plan and don't stop" (the order in piano-data/specs/consolidation.md: content to the database (A6, A8) first, its parsers in flight; then the kit, scores, built-in and own, collections, progress)
 - [ ] (owner, 2026-12-16, nineteenth; cloud session 01BrtnH1) "but this is not a correct thought process" (on: letting missing Supabase access decide the content plan, and taking the spec's storage choice unexamined; decide each kind's home and format on merit from sources first, then plan, then ask for any access needed)
 - [ ] (owner, 2026-12-16, eighteenth; cloud session 01BrtnH1) "now i want you to extract all the strings from the code an check whether they need to be hardcoded in the text or read from external format, and refactor all to use proper format and better implementations and structure and architecture design and check the legacy workarounds and other code refactor rules"
-- [x] (owner, 2026-12-16, eighth; cloud session 01BrtnH1) "i wanted to check if every test checks real behaviour" (done: mutation-tested with Stryker; bugs caught in the code the tests run 46% → 75% for the file import modules and 45% → 58% for the MuseScore converter; new tests for the file picker, the MIDI importer, the export and MuseScore lines and signs)
-- [x] (owner, 2026-12-16, seventh; cloud session 01BrtnH1) "fix all and and commit after that i allow every push to mani" (the nine fixes: tests without piano-data and a corpus command; lint messages; unused test helpers and fakes; DOM setup; mock resets in config; isolation; piano-data RULES.md; migration headers) then "check teh progress, adn also chec all hte tests that tehy tes with purpose and follow the best practices adn dont just test thigns that are not real, not needed to test or other things. we need good tests" then "i mean al the files and tests" (done: the nine fixes, every test reviewed and strengthened, knip added, dead code removed, the DOM and e2e test setups removed, `loop.mjs corpus`; check, typecheck, lint, knip, tests, corpus and build green)
-- [x] (owner, 2026-12-16, sixth; cloud session 01BrtnH1) "no test should reference the piano data, what do you propose?" then "find the best practices and patterns to write tests and what are the dos and donts. and also find other violations of such kinds liek referencing the piano data repo from our repo like referencing the claude.md and so on" then "also check the places that meantion like the adrs or rounds or all other kind of such things" (done: findings and the testing guide given in chat)
-- [x] (owner, 2026-12-16, fifth; cloud session 01BrtnH1) "i want you to improve all the configuraitons and use best practices and current documentation and modern practices and approaches and consolidate and clean up and no legacy workarounds, no backwards compatibility and no legacy leftovers" (done: tsconfig split into app and node with project references, TS 6 defaults dropped, erasableSyntaxOnly; ESLint on the react-refresh vite preset, unused directives an error; defaults dropped from Vite, Vitest, Playwright and Prettier; .gitignore regrouped)
-- [x] (owner, 2026-12-16, fourth; cloud session 01BrtnH1) "now clean up all the configurations and scripts and so on" (done in piano-trainer only: unused packages, stale ignore entries and the root test pattern removed)
-- [x] (owner, 2026-12-16, third; cloud session 01BrtnH1) "now remove everything we dont need from this repo or move to
-      piano data repo" then "no, i want the specs to be in the piano data, and the loop controls and script to
-      constolidate and imrpove the structure and architecture and so on" then "the loop controls are in the trainer"
-      (done: the specs in `piano-data/specs/`; the choir, transcript and split-spec tools in `piano-data/scripts/`;
-      the loop in `.claude/loop/`: `plan.md`, `done.md`, `read-map.json`, one `loop.mjs` for the six old scripts and
-      `paths.mjs`, which finds piano-data inside or beside piano-trainer or at `PIANO_DATA`)
-- [x] (owner, 2026-12-16, second; cloud session 01BrtnH1) "now merge with main and switch to main and remove this branch" (done: fast-forwarded into main, branch deleted)
-- [x] (owner, 2026-12-16, first; cloud session 01BrtnH1) "update the hooks with the best practices" (done: SessionStart context cut to fit the 10,000-character limit, full text in `.claude/cache/session-context.md`; PreCompact prints summary instructions; fork source, timeouts, fail-soft without `piano-data/`)
 
 - [ ] (owner, 2026-12-12, first; cloud session 01BrtnH1) "push to main" then "push to main and then fix all then
       push again" (pushed 767bdd5f6 with the six simple-to-compound tests red; now: a tick grid per bar, every
@@ -79,11 +55,6 @@ after every compaction, so the plan is read from the file, never from a summary.
     and compound time (choir 001, 007, 083) comes in whole; then the reader's last reports (an unknown dynamic, an
     octave line other than 8, 15 or 22, a non-consecutive ending list, notes outside the piano, drums).
 
-- [x] (owner, 2026-12-11, first) "why does it take so long, and how much do you have until you begin with the
-      consolidation plan" then "then you should always update the loop plan" (answered: the consolidation plan is
-      done; the order's status below is kept current every step, not only Now; owner: "but it doesn't mean that every plan
-      change should be committed: this role is only in this session": kept in this session only, never in
-      `piano-data/RULES.md`, and a plan change rides with the item's commit)
 - [ ] (owner, 2026-12-11, first) "continue in loop and dont stop and then continue with the consolidation plan in loop
       and after that launch code review in at least two rounds and then continue with the implemntation of the features
       left and research then also the research folder"
@@ -102,8 +73,6 @@ after every compaction, so the plan is read from the file, never from a summary.
            the chord quiz's staff); the rest queued for a canvas round (daily goal, latency calibration, weakness
            tracking, voicing library, rhythm taps, chord chart import, text size and motion, jam mode, mode guides,
            microphone input, falling notes).
-- [x] (owner, 2026-12-11, first) "continue now in the cloud" (the local session hit its 5-hour limit with pass 3's
-      five reviewers running; pass 3 restarts here from the beginning)
 - [ ] (owner, 2026-12-11, first) "review in loop the same way as implementation until i say stop. even if you
       thinkg you finihsed this area, you need to start from beginning and focus only on area i said: in this case the
       music editor."
@@ -154,14 +123,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - 2026-12-10: "i want everything to be rewritten to our app" (every Dorico feature, mode and the engraver rebuilt as our own code, clean-room, one per item)
 
-- 2026-12-10: "even if it is line by line if we rewrite it to typescript from anotehr language it will count as our own
-  implementation" (answered: a translation stays a derivative work; declined; the clean-room engraver goes on)
-
-- 2026-12-10: "i want to rewrite it completely to typescript or to reimplement it into our app because then it would
-  not count as code of the steinberg" (answered: a line-by-line translation of decompiled code stays a derivative of
-  Steinberg's; the clean-room way is kept: behaviour, rules and values studied, written down, then our own TypeScript
-  engraver written from them, first as a layout pass over Verovio, then our own engraver where Verovio cannot)
-
 - 2026-12-10: "i want all the features that the dorico score and engraver has. find a posibility to port its engrave to
   our app and use rea where possibel to direcly chekc the implementations" (an agent recovers Dorico's engraving rules
   with REA at a larger budget into `ENGINE_ALGORITHMS.md` with a porting plan: Verovio options, our own layout pass,
@@ -192,31 +153,22 @@ after every compaction, so the plan is read from the file, never from a summary.
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
 
-**Ruled (owner, 2026-12-11):** saved data — "Carry forward (Recommended)": each store gets one pure step per version
-with a test, the old save still kept under `<key>.v<old>`; built (`createSavedStore`'s `steps`). Other waits — "t()
-selector rewrite" measured and skipped (see [tooling]); the Dorico key preset stays parked. Order now: Dorico's chord and pedal fields, text
-styles, the 128th note, then the `t()` rewrite.
+**Ruled (owner, 2026-12-11):** saved data: "Carry forward (Recommended)": each store gets one pure step per version
+with a test, the old save still kept under `<key>.v<old>`; built (`createSavedStore`'s `steps`). The `t()` selector
+rewrite was measured and skipped. Dorico's letter keys, the pedal fields and the 128th note are built. Order now: the
+text styles, then voices 3–4.
 
-- [ ] [dorico-waits] What the Dorico audit left (built as Dorico does, no wait: owner, 2026-12-11) (owner, 2026-12-10, from
-      [dorico]): per-chord hide and bracketed chord symbols (built 2026-12-11, `notation.md` › A chord symbol in brackets or hidden; erase and alignment left),
-      character styles in one text, half-pedal changes (built 2026-12-11, `notation.md` › Pedal level), a tempo range (built 2026-12-11, `notation.md` › Tempo range), tuplet ratios like 5:3 (built 2026-12-11, `notation.md` › A tuplet's own ratio) and voices 3–4. Not drawable in Verovio 6.4: fanned beams,
-      the slashed turn, Haydn's ornament (found built 2026-12-17: `marks.ts`, MarkKeys, MusicXML `slash`). Chord erase and alignment: stopped by the owner 2026-12-17 ("stop chord and symbol erase and alignemnt"); unfinished work on branch worktree-agent-a73c406fbfc3bd330.
-- [x] [tooling] The typecheck's memory (owner, 2026-12-11: "what is the best option"): measured, `enableSelector:
-"optimize"` halves instantiations (5.7 M → 2.7 M) but peak memory only drops 2.13 → 2.06 GB, so the `t()`
-      rewrite is skipped; `typecheck` and `build` run `tsc` with a 4 GB heap instead.
+- [ ] [dorico-waits] What the Dorico audit left (owner, 2026-12-10, from [dorico]; built as Dorico does, no wait: owner,
+      2026-12-11). Left: chord symbols' erase and alignment (stopped by the owner 2026-12-17, "stop chord and symbol
+      erase and alignemnt"; the unfinished work on branch worktree-agent-a73c406fbfc3bd330); character styles in one
+      text (goes in [text]); voices 3–4 (`MAX_VOICES` is 2). Built and moved to done: hide and brackets, half-pedal,
+      tempo range, tuplet ratios, fanned beams, the slashed turn, Haydn's ornament.
 - [ ] [text] Text stored as Dorico stores it (owner, 2026-12-10, `text-and-drags.md` › Text as Dorico stores it):
   - [x] the board's Layout › Text styles as Dorico's paragraph styles with parents (6d6ba8ffd);
   - [ ] built as Dorico stores it, no wait (owner, 2026-12-11): the model (a song's text-style library
         replacing `PieceLayout.text`'s five parts) changes the pieces store's shape, so `PIECES_VERSION` bumps with its carry-forward step; then page frames pointing at the song's info by
         token, a text mark naming its style, en and ru, both sizes walked.
-  - Order (2026-12-17): after the C2 and chord-symbol agents merge (both touch the pieces store and the editor's panels); Dorico's character styles (runs in one text, relative or absolute size) go in this model change, closing [dorico-waits]' last line.
-- [ ] [keys] Dorico's key commands as a preset. Waits for the owner's word: Dorico's single letters (T tie, S slur, U
-      scissors, R repeat, V voice, ; tuplet, 1-8 durations, , rest, ↑/↓ staff) collide with the typing piano (A to ',
-      Z/X octave) and the rule "a letter alone is the piano's"; the preset needs the typing piano off while it is on.
-- [ ] [notation][data] The 128th note (the tick grid doubled, every saved song carried forward by its step; built as Dorico, no wait):
-      5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
-      in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
-      finer grid would hide every learner's songs unless the stores learn to carry a save forward.
+  - Order (2026-12-17): unblocked: C2 merged and the chord-symbol agent stopped; Dorico's character styles (runs in one text, relative or absolute size) go in this model change, closing [dorico-waits]' last line.
 - Parked: Dorico's Note Spacing per column, Note Spacing Change from a point, and Staff Spacing per system
   (`dorico/score-editing/LAYOUT_ON_SCORE.md` L4.3, L6.3, L6.4): Verovio spaces the whole score from one set of values
   and ignores a bar's width; they wait on an engraver that takes them.

@@ -1,5 +1,4 @@
 import { isRecord } from '@/shared/lib'
-import { factsOf } from './facts'
 import { musicOf, readMusic, type PieceMusic } from './music'
 import { parsePieceUpdate, type PieceRecord } from './piece-schema'
 import { readNote } from './song-facts'
@@ -16,7 +15,6 @@ export const pieceRecordMeta = (piece: Piece): Readonly<Record<string, unknown>>
   titleRu: piece.titleRu,
   key: piece.key,
   meter: piece.meter,
-  facts: factsOf(piece),
 })
 
 export function originalWith(piece: ChartPiece, music: PieceMusic): ChartPiece {

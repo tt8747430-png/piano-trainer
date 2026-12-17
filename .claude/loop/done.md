@@ -4,6 +4,43 @@ Moved from `.claude/loop/plan.md` when ticked; searched, never read whole.
 
 ## Asks
 
+- [db] Owner, 2026-12-17: "i appropve teh changes" / "continue with the database" (the pending database changes: read policies, collection and template kinds, the content schema check, the A6 source tables; publishing My practice plan asked separately for its draft overwrite).
+  - Done 2026-12-17: all ten kind schemas (md5 checked; every published row passes: 187 lessons, 94 pieces, 19 courses, 4 journeys), the source tables, the three read policies folded into one a role (guest and account still read 304), types match, migrations in `supabase/migrations`, advisors: nothing new. Left: three drafts fail their schema (course `add`, progression `let-it-be`, catalog `courses`), so their publish is refused until fixed; publishing My practice plan still asked separately.
+- (owner, 2026-12-17; cloud session 01BrtnH1) the Vercel build log of 515ef09: "Error: Cannot find module '/vercel/build/scripts/content.mjs'" (`.vercelignore` dropped `/scripts`, which the build's `npm run content` needs).
+  Then: "but you didnt check teh main issue whether the content is needed and so on" and "but what does this script do". Answer: needed; the build pulls the published content into the bundled offline starter (PRODUCT.md, Offline first). Fixed: `.vercelignore` keeps `scripts/content.mjs` and `content-files.mjs`, the rest of `/scripts` stays out; a build on a copy without the ignored files passes.
+  Then: "but is this needed because didnt we chose to not have content in the typescript files, or is it a workaround until we finish or what". Answer: the database pull is the end design (A8's build-time snapshot); the fill from the TS content files is the stopgap, gone when A8 deletes the 310 files.
+  Then: "when is the a8 finished? what is the progress with percenttage and proepr answer" (answered from counts, 2026-12-17).
+- (owner, 2026-12-17; cloud session 01BrtnH1) "cleanup every process and agent process" (done: the dev server on 5191 and the background waits stopped, the chord agent's worktree removed with its branch kept; the C2 agent and its own processes left running to finish C2).
+- (owner, 2026-12-17; cloud session 01BrtnH1) "i approve the database changes" (answering: publish "My practice plan" though it overwrites the `rhythm-first` draft's style variant; with it the other unpublished items: its 15 lessons, the songs `voi-canta` and `cum-va-fi`). Then: "but give me a posibility to revesrse these 18 chages or how many are tehre" and "put the backupsa in the piano data". Done: 16 rows published (3 drafts overwritten, 13 added), each checked against its file by checksum; `voi-canta` (192 kB of facts) and `cum-va-fi` (draft newer than its file) held back; backup in `private.content_rollback` and `piano-data/backups/database/2026-12-17-my-practice-plan` with `revert.sql`, dry-run checked.
+- (owner, 2026-12-17; cloud session 01BrtnH1) "and when finishing the c2 stop" (finish C2: merge, gate, push, its canvas ledger published; then the loop stops).
+- (owner, 2026-12-17; cloud session 01BrtnH1) "stop chord and symbol erase and alignemnt" (done: the agent stopped; its unfinished work kept on branch worktree-agent-a73c406fbfc3bd330, not merged).
+- (owner, 2026-12-17; cloud session 01BrtnH1) "restart the ageent because something is wron g" (the kit C2 agent: silent since its WIP commit 8b1c99d9c; stopped and restarted on that commit, 2026-12-17).; C2 then finished, merged db30fb8ef).
+- (owner, 2026-12-16, eighth; cloud session 01BrtnH1) "i wanted to check if every test checks real behaviour" (done: mutation-tested with Stryker; bugs caught in the code the tests run 46% → 75% for the file import modules and 45% → 58% for the MuseScore converter; new tests for the file picker, the MIDI importer, the export and MuseScore lines and signs)
+- (owner, 2026-12-16, seventh; cloud session 01BrtnH1) "fix all and and commit after that i allow every push to mani" (the nine fixes: tests without piano-data and a corpus command; lint messages; unused test helpers and fakes; DOM setup; mock resets in config; isolation; piano-data RULES.md; migration headers) then "check teh progress, adn also chec all hte tests that tehy tes with purpose and follow the best practices adn dont just test thigns that are not real, not needed to test or other things. we need good tests" then "i mean al the files and tests" (done: the nine fixes, every test reviewed and strengthened, knip added, dead code removed, the DOM and e2e test setups removed, `loop.mjs corpus`; check, typecheck, lint, knip, tests, corpus and build green)
+- (owner, 2026-12-16, sixth; cloud session 01BrtnH1) "no test should reference the piano data, what do you propose?" then "find the best practices and patterns to write tests and what are the dos and donts. and also find other violations of such kinds liek referencing the piano data repo from our repo like referencing the claude.md and so on" then "also check the places that meantion like the adrs or rounds or all other kind of such things" (done: findings and the testing guide given in chat)
+- (owner, 2026-12-16, fifth; cloud session 01BrtnH1) "i want you to improve all the configuraitons and use best practices and current documentation and modern practices and approaches and consolidate and clean up and no legacy workarounds, no backwards compatibility and no legacy leftovers" (done: tsconfig split into app and node with project references, TS 6 defaults dropped, erasableSyntaxOnly; ESLint on the react-refresh vite preset, unused directives an error; defaults dropped from Vite, Vitest, Playwright and Prettier; .gitignore regrouped)
+- (owner, 2026-12-16, fourth; cloud session 01BrtnH1) "now clean up all the configurations and scripts and so on" (done in piano-trainer only: unused packages, stale ignore entries and the root test pattern removed)
+- (owner, 2026-12-16, third; cloud session 01BrtnH1) "now remove everything we dont need from this repo or move to
+  piano data repo" then "no, i want the specs to be in the piano data, and the loop controls and script to
+  constolidate and imrpove the structure and architecture and so on" then "the loop controls are in the trainer"
+  (done: the specs in `piano-data/specs/`; the choir, transcript and split-spec tools in `piano-data/scripts/`;
+  the loop in `.claude/loop/`: `plan.md`, `done.md`, `read-map.json`, one `loop.mjs` for the six old scripts and
+  `paths.mjs`, which finds piano-data inside or beside piano-trainer or at `PIANO_DATA`)
+- (owner, 2026-12-16, second; cloud session 01BrtnH1) "now merge with main and switch to main and remove this branch" (done: fast-forwarded into main, branch deleted)
+- (owner, 2026-12-16, first; cloud session 01BrtnH1) "update the hooks with the best practices" (done: SessionStart context cut to fit the 10,000-character limit, full text in `.claude/cache/session-context.md`; PreCompact prints summary instructions; fork source, timeouts, fail-soft without `piano-data/`)
+- (owner, 2026-12-11, first) "why does it take so long, and how much do you have until you begin with the
+  consolidation plan" then "then you should always update the loop plan" (answered: the consolidation plan is
+  done; the order's status below is kept current every step, not only Now; owner: "but it doesn't mean that every plan
+  change should be committed: this role is only in this session": kept in this session only, never in
+  `piano-data/RULES.md`, and a plan change rides with the item's commit)
+- (owner, 2026-12-11, first) "continue now in the cloud" (the local session hit its 5-hour limit with pass 3's
+  five reviewers running; pass 3 restarts here from the beginning)
+- 2026-12-10: "even if it is line by line if we rewrite it to typescript from anotehr language it will count as our own
+  implementation" (answered: a translation stays a derivative work; declined; the clean-room engraver goes on)
+- 2026-12-10: "i want to rewrite it completely to typescript or to reimplement it into our app because then it would
+  not count as code of the steinberg" (answered: a line-by-line translation of decompiled code stays a derivative of
+  Steinberg's; the clean-room way is kept: behaviour, rules and values studied, written down, then our own TypeScript
+  engraver written from them, first as a layout pass over Verovio, then our own engraver where Verovio cannot)
 - 2026-12-15: "now copy the git folder and add to the piano data repo and initialize the current repo as new repo" Done:
   the full history (7,341 commits, fetched whole first) is `piano-data/archive/piano-trainer-git/`; this repository began
   afresh with one commit and was force-pushed over `main` on GitHub.
@@ -144,6 +181,21 @@ Moved from `.claude/loop/plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] (owner, 2026-12-17; cloud session 01BrtnH1) "puslish teh database draft of the cum va fi, and fix the voi canta. and the plan an done md were long not updated also. fix all" Done: `cum-va-fi` published from its database draft
+      (7c65368a6d2e697a) and `voi-canta` from its file (3edb816f32f3764c), its 192 kB of unused `meta.facts` dropped:
+      the export no longer writes them; backups in `private.content_rollback` batch `songs-2026-12-17` and
+      `piano-data/backups/database/2026-12-17-songs` (piano-data 89b3cc2) with `revert.sql`, checked; plan.md and
+      done.md tidied: finished asks and queue items moved, stale lines rewritten.
+- [x] [tooling] The typecheck's memory (owner, 2026-12-11: "what is the best option"): measured, `enableSelector:
+"optimize"` halves instantiations (5.7 M → 2.7 M) but peak memory only drops 2.13 → 2.06 GB, so the `t()`
+      rewrite is skipped; `typecheck` and `build` run `tsc` with a 4 GB heap instead.
+- [x] [keys] Dorico's key commands as a preset. Waits for the owner's word: Dorico's single letters (T tie, S slur, U
+      scissors, R repeat, V voice, ; tuplet, 1-8 durations, , rest, ↑/↓ staff) collide with the typing piano (A to ',
+      Z/X octave) and the rule "a letter alone is the piano's"; the preset needs the typing piano off while it is on. Built (checked 2026-12-17): the owner's answer of 2026-12-11, a gear switch "Letter keys", Dorico's by default (`editorLetters`), the typing piano the other choice.
+- [x] [notation][data] The 128th note (the tick grid doubled, every saved song carried forward by its step; built as Dorico, no wait):
+      5040 ticks a quarter has no whole 128th; annotations' `at` and the layout's `rest-…-<tick>` keys are saved
+      in ticks, and a store's version bump sets its old save aside and starts empty (`saved-store.ts`), so the
+      finer grid would hide every learner's songs unless the stores learn to carry a save forward. Built (the editor ask's list: the tick grid doubled; songs save beats, so no save step).
 - [x] [research] Research folder, what is still unbuilt (swept 2026-12-11 against `src/`; Search already runs every shortcut).
       Done: (a) stuck notes let go after a minute (cace9e464); (b) and (g) were found built (`quantise`'s least
       length and velocity, `quantisePedal`); (c) the scale finder; (d) quiz options never two with the same notes (same root first was built).
