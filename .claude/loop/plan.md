@@ -8,9 +8,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - Loop: running
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
-- Area: `restructure`
-- Item: [restructure-4b] (agent) + waiting items
-- Reached: 7b done (079c206fc; real data needs a pull with .env); typecheck+lint pass; tooltip fix handed to the 4b agent; next: a production build check
+- Area: `import`
+- Item: waiting on the 4b agent; next source: app review
+- Reached: arrangement import checked in Chrome at 402 and 1710 (whole, opens); dev server stopped
 
 ## The owner's asks, verbatim (open)
 
@@ -26,8 +26,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [restructure-4b] Drop the nine wasted first writes (Scales, Intervals, Progression, Exercise, Metronome, Tuner, ChordFinder, CircleOfFifths in `practice_pages.py`; Settings in `places.py`) and their page bodies, then fold the 35 version patches they leave (`piano-data/specs/restructure.md`, part 4's next step)
 - [ ] [canvas] (handed to the restructure-4b agent) PROBLEM: on Pattern and Exercise the back button's tooltip says "Back to Practice" while it goes to Accompaniment or Finger technique (`TOP(tip=…)`). Found 2026-12-17.
+- [ ] [restructure-4c] Canvas tidy after 4b: move the parts the moved boards still use (`SC_SHEETS`, `IV_SET`, `TILES`, `CF_NOTES`, `CIRCLE`, `CP_KEYS`…) out of `practice_pages.py` into their boards' modules, delete the dead `MODEBAR_L`; then fold the editor's 12 patches by letting the editor's body and script take the draft editor's additions (`piano-data/specs/restructure.md`, What stays patched)
 - [ ] [restructure-5] Smaller boards: shared style classes instead of inline styles (`piano-data/specs/restructure.md`, Will build 5)
 - [ ] [restructure-6] Incremental build and checks by input hash (`piano-data/specs/restructure.md`, Will build 6)
 - [ ] [restructure-2b] Split the canvas kit by role: `kit/base.py` and `kit/core.py` into tokens, icons, frames and parts (`piano-data/specs/restructure.md`, left for part 2)
