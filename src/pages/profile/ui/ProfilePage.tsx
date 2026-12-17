@@ -15,6 +15,7 @@ import { AchievementsPreview } from './AchievementsPreview'
 import { BadgesPreview } from './BadgesPreview'
 import { HistoryPreview } from './HistoryPreview'
 import { WeekCard } from './WeekCard'
+import { WorkOnPreview } from './WorkOnPreview'
 
 export function ProfilePage() {
   const { t } = useTranslation(['account', 'common', 'settings'])
@@ -87,6 +88,9 @@ export function ProfilePage() {
         </Cell>
         <Cell className="max-lg:order-5">
           <BadgesPreview />
+        </Cell>
+        <Cell className="lg:col-span-2">
+          <WorkOnPreview />
         </Cell>
         <Cell>
           <HistoryPreview />

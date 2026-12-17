@@ -97,6 +97,14 @@ export const account = {
       days_one: '{{count}} day',
       days_other: '{{count}} days',
     },
+    workOn: {
+      title: 'Work on',
+      info: 'Each chord and scale is ranked by its last {{last}} answers, the latest misses counting most. One shows after {{after}} answers.',
+      chord: 'Chords',
+      scale: 'Scales',
+      missed: '{{missed}} of the last {{total}} missed',
+      none: 'Nothing to work on yet. A chord or scale you miss shows here after {{after}} answers.',
+    },
     history: {
       title: 'Practice history',
       none: 'No practice yet. Every run in Practice is kept here.',

@@ -9,12 +9,14 @@ export function ProfileSection({
   title,
   to,
   aside,
+  info,
   children,
 }: {
-  fold: 'week' | 'history' | 'badges' | 'achievements'
+  fold: 'week' | 'history' | 'badges' | 'achievements' | 'workOn'
   title: string
   to?: '/profile/badges' | '/profile/achievements' | '/profile/history'
   aside?: ReactNode
+  info?: ReactNode
   children: ReactNode
 }) {
   const { t } = useTranslation('account')
@@ -25,6 +27,7 @@ export function ProfileSection({
       surface="bare"
       title={title}
       fold={fold}
+      info={info}
       action={to ? <SeeAll label={t('profile.badges.seeAll')} render={<Link to={to} />} /> : aside}
     >
       {children}
