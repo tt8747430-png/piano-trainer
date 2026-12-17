@@ -30,6 +30,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] (owner, 2026-12-12; cloud session zfn4BTmw, carried 2026-12-17) "give also the o noapte sfanta": only the alto file was sent; the full SATB "O, noapte preasfințită" is still to give.
 
+- [x] (owner, 2026-12-17, twelfth; local session) on which branches remain: "main + develop" (cleanup_branch, fully merged into main, deleted on GitHub and locally)
+
 ## Queue (open)
 
 - [ ] [consolidation-left] What the consolidation plan (piano-data/archive/specs/consolidation.md, archived by the restructure) still leaves, measured 2026-12-17 (cloud session 01BrtnH1), about 45% done overall:
