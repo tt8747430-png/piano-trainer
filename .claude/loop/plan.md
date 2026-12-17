@@ -6,11 +6,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Now
 
-- Loop: running
-- Session: 007f9d20-716a-473a-b531-0cccc3bd356a
+- Loop: stopped
 - Area: `restructure`
-- Item: [restructure-4c + 2b] (agent), then stop (owner: stop before restructure-6)
-- Reached: waiting on the kit agent; then review, push, stop
+- Item: next: restructure-6 (planned in the queue)
+- Reached: Stopped on the owner's word before restructure-6. Restructure parts 1-4, 4b, 4c, 2b, 7, 7b, 8 done and pushed; 5 and 6 open
 
 ## The owner's asks, verbatim (open)
 
