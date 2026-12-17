@@ -3,7 +3,9 @@
 /.claude
 /.mcp.json
 
-/scripts
+/scripts/*
+!/scripts/content.mjs
+!/scripts/content-files.mjs
 /supabase
 /components.json
 /eslint.config.js
