@@ -25,8 +25,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
-- Item: the full Dorico song: players, choir voices, condensing on two or four staves, parts beside the score; and content as Markdown with catalogs
-- Reached: Spec A1 updated (each choir voice a player, condensing per layout); agents: Dorico song model and condensing, Markdown pipeline, snapshot, remaining kinds, Row and Group, old saves forward
+- Item: Consolidation: merge the four resumed agents (snapshot, Markdown pipeline, Dorico song players and layouts, kit Row and Group)
+- Reached: Saved-data agent merged and pushed (72376bf4c); four agents resumed after the usage-limit reset, each merging main and running the full gate
 
 ## The owner's asks, verbatim (open)
 

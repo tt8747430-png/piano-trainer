@@ -22,6 +22,14 @@ export const settings: LocaleResources['settings'] = {
     naming: 'Названия нот',
     namings: { letters: 'C D E', syllables: 'До Ре Ми', german: 'C D H' },
   },
+  goal: {
+    label: 'Занятия',
+    row: 'Цель на день',
+    off: 'Нет',
+    minutes: '{{minutes}} мин',
+    shorter: 'Меньше',
+    longer: 'Больше',
+  },
   theme: {
     label: 'Оформление',
     row: 'Тема',

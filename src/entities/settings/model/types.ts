@@ -297,7 +297,12 @@ export interface SettingsState {
   tuner: TunerSettings
   scaleStaff: ScaleStaffSettings
   errorReports: boolean
+  dailyGoal: DailyGoal
 }
+
+export const DAILY_GOALS = [0, 5, 10, 15, 20, 30, 45, 60] as const
+
+export type DailyGoal = (typeof DAILY_GOALS)[number]
 
 export interface ScaleStaffSettings {
   readonly tonic: boolean

@@ -1,12 +1,19 @@
 import { useTranslation } from 'react-i18next'
-import { selectKeyboard, selectLocale, useSettings, useSettingsStoreApi } from '@/entities/settings'
+import {
+  DAILY_GOALS,
+  selectDailyGoal,
+  selectKeyboard,
+  selectLocale,
+  useSettings,
+  useSettingsStoreApi,
+} from '@/entities/settings'
 import { TypingSwitch, setKeyboard } from '@/features/playback'
-import { setLocale } from '@/features/preferences'
+import { setDailyGoal, setLocale } from '@/features/preferences'
 import { ShortcutsButton } from '@/features/shortcuts-help'
 import { LOCALES } from '@/shared/i18n'
 import { hasFinePointer } from '@/shared/lib'
 import { MIDDLE_C_NAMES, NOTE_NAMINGS } from '@/shared/lib/music'
-import { GroupRow, GroupSegmented, Segmented, SettingsGroup } from '@/shared/ui'
+import { GroupRow, GroupSegmented, Segmented, SettingsGroup, Stepper } from '@/shared/ui'
 import { SettingsScreen, UpdateRows, useSettingsDialog } from '@/widgets/settings-screen'
 
 export function GeneralPage() {
@@ -14,6 +21,7 @@ export function GeneralPage() {
   const settings = useSettingsStoreApi()
   const locale = useSettings(selectLocale)
   const { middleC, noteNaming } = useSettings(selectKeyboard)
+  const dailyGoal = useSettings(selectDailyGoal)
   const inDialog = useSettingsDialog() !== null
   const middleCs = MIDDLE_C_NAMES.map((value) => ({ value, label: value }))
   const namings = NOTE_NAMINGS.map((value) => ({ value, label: t(`notes.namings.${value}`) }))
@@ -85,6 +93,24 @@ export function GeneralPage() {
           />
         </SettingsGroup>
       )}
+      <SettingsGroup flush title={t('goal.label')}>
+        <GroupRow label={t('goal.row')} setting="dailyGoal">
+          <Stepper
+            label={t('goal.row')}
+            value={DAILY_GOALS.indexOf(dailyGoal)}
+            min={0}
+            max={DAILY_GOALS.length - 1}
+            format={(at) => {
+              const minutes = DAILY_GOALS[at] ?? 0
+              return minutes === 0 ? t('goal.off') : t('goal.minutes', { minutes })
+            }}
+            wide
+            onChange={(at) => setDailyGoal(settings, DAILY_GOALS[at] ?? dailyGoal)}
+            decrease={t('goal.shorter')}
+            increase={t('goal.longer')}
+          />
+        </GroupRow>
+      </SettingsGroup>
       {hasFinePointer() ? (
         <SettingsGroup
           flush
