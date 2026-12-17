@@ -8,9 +8,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - Loop: running
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
-- Area: `import`
-- Item: [import] PROBLEM: a meter-change section repeats its heading
-- Reached: Phone check of Import a file as a version passed (402 px: imports, opens, 3/8 then 3/4 bars)
+- Area: `songs-library`
+- Item: Дремлют в поле пастухи: one song, two versions
+- Reached: Heading fix done (2030d0ae2); finding the two PDFs
 
 ## The owner's asks, verbatim (open)
 
@@ -22,9 +22,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "finish this and records what you still left into the loop plan and check that the restsructrue doesnt have anything left from our session"
 
-- [ ] (owner, 2026-12-17, ~18:48; cloud session zfn4BTmw, carried 2026-12-17) two PDFs of "Дремлют в поле пастухи" (a piano solo, and voices S.A. with piano): "makes me this as proper format but in the app i want to import them as one song with two version". The versions feature is built (1be012bf7); the two scores were never committed: transcribe both, add the song with its two versions.
-
-- [ ] (owner, 2026-12-17; cloud session MabVU7, carried 2026-12-17) "stop chord and symbol erase and alignemnt": the chord symbols' erase and alignment work was stopped and its branch lost with the cloud container; it is open again.
+- [ ] (owner, 2026-12-17, ~18:48; cloud session zfn4BTmw, carried 2026-12-17) two PDFs of "Дремлют в поле пастухи" (a piano solo, and voices S.A. with piano): "makes me this as proper format but in the app i want to import them as one song with two version". The versions feature is built (1be012bf7); the two scores were never committed: transcribe both, add the song with its two versions. Parked 2026-12-17: the two PDFs were uploads to the cloud session only and are not on this computer; waits for the owner to send them again.
 
 - [ ] (owner, 2026-12-16, eighteenth to twenty-second; cloud session MabVU7, carried 2026-12-17 from piano-data/archive/claude-loop-2026-12-17) "now i want you to extract all the strings from the code…"; lessons and courses "like the babel mo and po files" (A6 in [consolidation-left]); "i want a full dorico song with all its features and also including the separate chour voices…". Each to be checked against the code and reopened or ticked.
 
