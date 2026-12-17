@@ -8,9 +8,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - Loop: running
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
-- Area: `restructure`
-- Item: [restructure-7] Content out of the bundle
-- Reached: restructure-8 done (3a00dd884; spec ruling waits for the canvas agent); starting restructure-7
+- Area: `import`
+- Item: [import] isus-iubit import throws
+- Reached: restructure-7 done (ea0afedd0); canvas items wait for the canvas agent; starting the import crash
 
 ## The owner's asks, verbatim (open)
 
@@ -26,9 +26,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
+- [ ] [import] PROBLEM: `npm run corpus -- piano-data/example-data/scores/hymns/choir/isus-iubit` throws `RangeError: No value writes 40320–40362 in 4/4` (shared/lib/notation/notate.ts:357) for isus-iubit-cand-vei-veni-piano (.mscz and .mxl); an import must never throw or drop notes. Found 2026-12-17.
 - [ ] [restructure-4] Fold the 590 output patches into the kit (`piano-data/specs/restructure.md`, Will build 4)
 - [ ] [restructure-5] Smaller boards: shared style classes instead of inline styles (`piano-data/specs/restructure.md`, Will build 5)
 - [ ] [restructure-6] Incremental build and checks by input hash (`piano-data/specs/restructure.md`, Will build 6)
 - [ ] [restructure-2b] Split the canvas kit by role: `kit/base.py` and `kit/core.py` into tokens, icons, frames and parts (`piano-data/specs/restructure.md`, left for part 2)
-- [ ] [restructure-7] One content script server (the content itself is out of the bundle on `main`: A8) (`piano-data/specs/restructure.md`, Will build 7)
 - [ ] [content] A8 leftovers: the recording to Storage, the order field, default pattern ids. Band styles are done on `main` (b46d17b87); the cloud session on `main` is doing the rest, so this branch leaves them to it and merges `main` in.
