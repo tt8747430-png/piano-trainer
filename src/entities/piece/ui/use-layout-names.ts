@@ -13,10 +13,10 @@ export function useLayoutNames(music: LaidOut): (ref: LayoutRef) => string {
         : (music.layouts?.custom?.find((each) => `custom:${each.id}` === ref)?.name ?? ref)
 }
 
-export function useLayoutGroups(music: LaidOut, without?: LayoutRef) {
+export function useLayoutGroups(music: LaidOut, without?: LayoutRef, empty = false) {
   const { t } = useTranslation('editor')
   const nameOf = useLayoutNames(music)
-  const refs = layoutRefs(music).filter((ref) => ref !== without)
+  const refs = layoutRefs(music, empty).filter((ref) => ref !== without)
   const option = (ref: LayoutRef) => ({ value: ref, label: nameOf(ref) })
   return [
     {

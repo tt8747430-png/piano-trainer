@@ -3,6 +3,7 @@ import {
   formatOf,
   savedLayout,
   savedNotation,
+  withCustomLayout,
   withLayoutFormat,
   songTitle,
   withEndText,
@@ -1539,6 +1540,11 @@ function reduced(state: EditorState, action: Keyed): EditorState {
         return state
       const layouts = withLayoutFormat(draft.layouts, of, layout)
       return commit(state, { ...draft, layouts }, {}, action.joins ?? false)
+    }
+    case 'customLayout': {
+      const layouts = withCustomLayout(draft.layouts, action.edit)
+      if (JSON.stringify(layouts) === JSON.stringify(draft.layouts ?? {})) return state
+      return commit(state, { ...draft, layouts })
     }
     case 'notation': {
       const notation = savedNotation(action.notation) ?? {}

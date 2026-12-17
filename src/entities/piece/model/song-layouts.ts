@@ -63,7 +63,7 @@ export function savedSongLayouts(saved: unknown): SongLayouts | undefined {
       if (typeof each.name !== 'string' || !Array.isArray(each.players)) return []
       const name = each.name.trim().slice(0, CUSTOM_NAME_MAX)
       const players = [...new Set(each.players.filter(isPlayerId))]
-      if (name === '' || players.length === 0) return []
+      if (name === '') return []
       ids.add(each.id)
       const format = savedLayout(each.format)
       return [{ id: each.id, name, players, ...(format ? { format } : {}) }]
@@ -164,11 +164,62 @@ export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayo
   }
 }
 
-export const layoutRefs = (music: LaidOut): readonly LayoutRef[] => [
+export const layoutRefs = (music: LaidOut, empty = false): readonly LayoutRef[] => [
   'score',
   ...playersOf(music).map((player) => partRef(player.id)),
-  ...(music.layouts?.custom ?? []).map((custom): LayoutRef => `custom:${custom.id}`),
+  ...(music.layouts?.custom ?? [])
+    .filter((custom) => empty || custom.players.length > 0)
+    .map((custom): LayoutRef => `custom:${custom.id}`),
 ]
+
+export type CustomLayoutEdit =
+  | { readonly kind: 'add'; readonly name: string }
+  | { readonly kind: 'rename'; readonly id: string; readonly name: string }
+  | { readonly kind: 'players'; readonly id: string; readonly players: readonly PlayerId[] }
+  | { readonly kind: 'remove'; readonly id: string }
+
+export function newCustomId(layouts: SongLayouts | undefined): string {
+  const taken = new Set((layouts?.custom ?? []).map((custom) => custom.id))
+  let at = 1
+  while (taken.has(`c${at}`)) at += 1
+  return `c${at}`
+}
+
+export function newCustomName(layouts: SongLayouts | undefined, base: string): string {
+  const taken = new Set((layouts?.custom ?? []).map((custom) => custom.name))
+  if (!taken.has(base)) return base
+  let at = 2
+  while (taken.has(`${base} ${at}`)) at += 1
+  return `${base} ${at}`
+}
+
+export function withCustomLayout(
+  layouts: SongLayouts | undefined,
+  edit: CustomLayoutEdit,
+): SongLayouts {
+  const all = layouts ?? {}
+  const custom = all.custom ?? []
+  if (edit.kind === 'add') {
+    if (custom.length >= CUSTOM_MAX) return all
+    const name = edit.name.trim().slice(0, CUSTOM_NAME_MAX)
+    return { ...all, custom: [...custom, { id: newCustomId(all), name, players: [] }] }
+  }
+  if (edit.kind === 'remove')
+    return withoutEmpty({ ...all, custom: custom.filter((each) => each.id !== edit.id) })
+  if (edit.kind === 'rename') {
+    const name = edit.name.trim().slice(0, CUSTOM_NAME_MAX)
+    if (name === '') return all
+    return {
+      ...all,
+      custom: custom.map((each) => (each.id === edit.id ? { ...each, name } : each)),
+    }
+  }
+  const players = [...new Set(edit.players)]
+  return {
+    ...all,
+    custom: custom.map((each) => (each.id === edit.id ? { ...each, players } : each)),
+  }
+}
 
 function withoutEmpty(layouts: SongLayouts): SongLayouts {
   const { score, parts, custom } = layouts

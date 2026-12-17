@@ -95,15 +95,19 @@ export {
   withoutGroup,
   type CastEdit,
 } from './model/cast'
-export type { Player, PlayerId } from './model/types'
+export type { CustomLayout, Player, PlayerId } from './model/types'
 export {
   condenseGroupsOf,
   formatOf,
   isLayoutRef,
   layoutOf,
+  newCustomId,
+  newCustomName,
   notationLayoutOf,
   partRef,
+  withCustomLayout,
   withLayoutFormat,
+  type CustomLayoutEdit,
   type LaidOut,
   type LayoutRef,
   type ResolvedLayout,

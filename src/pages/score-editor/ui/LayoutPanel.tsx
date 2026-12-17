@@ -5,6 +5,7 @@ import {
   type KeyboardEvent,
   type ReactNode,
 } from 'react'
+import { Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   BARS_PER_LINE,
@@ -28,7 +29,10 @@ import {
   condenseGroupsOf,
   formatOf,
   layoutOf,
-  partRef,
+  newCustomId,
+  newCustomName,
+  useLayoutGroups,
+  type CustomLayout,
   PITCHES,
   playersOf,
   usePlayerNames,
@@ -328,6 +332,87 @@ function TextPartRow({
 const PAGE_PARTS = ['title', 'credits'] as const satisfies readonly TextPart[]
 const MUSIC_PARTS = ['words', 'chords', 'tempo'] as const satisfies readonly TextPart[]
 
+function CustomFields({
+  custom,
+  players,
+  nameOf,
+}: {
+  custom: CustomLayout
+  players: readonly Player[]
+  nameOf: (id: string) => string
+}) {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const [text, setText] = useState<string | null>(null)
+  const keep = () => {
+    if (text !== null && text.trim() !== '')
+      actions.dispatch({
+        type: 'customLayout',
+        edit: { kind: 'rename', id: custom.id, name: text },
+      })
+    setText(null)
+  }
+  const choose = (id: string, on: boolean) =>
+    actions.dispatch({
+      type: 'customLayout',
+      edit: {
+        kind: 'players',
+        id: custom.id,
+        players: players
+          .map((player) => player.id)
+          .filter((each) => (each === id ? on : custom.players.includes(each))),
+      },
+    })
+  const remove = () => {
+    actions.dispatch({ type: 'customLayout', edit: { kind: 'remove', id: custom.id } })
+    sayUndo(t('layout.custom.deleted', { name: custom.name }), () =>
+      actions.dispatch({ type: 'undo' }),
+    )
+  }
+  return (
+    <div role="group" aria-label={t('layout.custom.group')} className="flex flex-col gap-3">
+      <label className="flex flex-col gap-1.5 text-footnote font-semibold text-muted-foreground">
+        {t('layout.custom.name')}
+        <Input
+          value={text ?? custom.name}
+          maxLength={60}
+          enterKeyHint="done"
+          onChange={(event) => setText(event.target.value)}
+          onBlur={keep}
+          onKeyDown={(event) => {
+            if (event.key === 'Enter') keep()
+          }}
+          className="h-10 text-base font-normal text-foreground"
+        />
+      </label>
+      <div className="flex flex-col">
+        <p className="py-1 text-footnote font-semibold text-muted-foreground">
+          {t('layout.custom.players')}
+        </p>
+        {players.map((player) => (
+          <label
+            key={player.id}
+            className="flex min-h-12 items-center gap-4 line-t first-of-type:shadow-none"
+          >
+            <span className="min-w-0 flex-1">{nameOf(player.id)}</span>
+            <Switch
+              checked={custom.players.includes(player.id)}
+              onCheckedChange={(on) => choose(player.id, on)}
+            />
+          </label>
+        ))}
+      </div>
+      <Button
+        variant="ghost"
+        className="-ms-3 h-10 self-start px-3 text-destructive hover:text-destructive"
+        onClick={remove}
+      >
+        {t('layout.custom.delete')}
+      </Button>
+    </div>
+  )
+}
+
 export function LayoutPanel() {
   const { t } = useTranslation(['editor', 'music'])
   const list = useListFormat()
@@ -336,12 +421,21 @@ export function LayoutPanel() {
   const draft = useEditorState((state) => state.draft)
   const [of, setOf] = useState<LayoutRef>('score')
   const shown = layoutOf(draft, of)
-  const format = formatOf(draft.layouts, shown.ref)
+  const custom = draft.layouts.custom?.find((each) => `custom:${each.id}` === of)
+  const ref: LayoutRef = custom ? of : shown.ref
+  const format = formatOf(draft.layouts, ref)
+  const groups = useLayoutGroups(draft, undefined, true)
+  const addCustom = () => {
+    actions.dispatch({
+      type: 'customLayout',
+      edit: { kind: 'add', name: newCustomName(draft.layouts, t('layout.custom.new')) },
+    })
+    setOf(`custom:${newCustomId(draft.layouts)}`)
+  }
   const layout = { ...shown.full, ...fullNotation(draft.notation) }
   const playerNames = usePlayerNames(draft)
   const players = playersOf(draft)
   const nameOf = (id: string) => playerNames.get(id) ?? id
-  const playerName = (player: Player) => nameOf(player.id)
   const pieces = usePiecesStoreApi()
   const newLayout = usePieces((state) => state.newLayout)
   const { labelShifts: _shifts, ...shared } = format ?? {}
@@ -360,7 +454,7 @@ export function LayoutPanel() {
       ...change,
     }
     if (next.barsPerLine === undefined) delete next.barsPerLine
-    actions.dispatch({ type: 'layout', layout: next, of: shown.ref })
+    actions.dispatch({ type: 'layout', layout: next, of: ref })
   }
   const setRule = (change: NotationRules) =>
     actions.dispatch({ type: 'notation', notation: { ...draft.notation, ...change } })
@@ -414,24 +508,12 @@ export function LayoutPanel() {
   const spacing = (value: number) => spacingEnd(value) ?? number(value)
   return (
     <div className="flex flex-col gap-3">
-      <Dropdown
-        label={t('layout.layouts.label')}
-        value={shown.ref}
-        groups={[
-          {
-            label: t('layout.layouts.scores'),
-            options: [{ value: 'score', label: t('layout.layouts.score') }],
-          },
-          {
-            label: t('layout.layouts.parts'),
-            options: players.map((player) => ({
-              value: partRef(player.id),
-              label: playerName(player),
-            })),
-          },
-        ]}
-        onChange={setOf}
-      />
+      <Dropdown label={t('layout.layouts.label')} value={ref} groups={groups} onChange={setOf} />
+      <Button variant="ghost" className="-my-1 -ms-3 h-10 self-start px-3" onClick={addCustom}>
+        <Plus aria-hidden data-icon="inline-start" />
+        {t('layout.custom.add')}
+      </Button>
+      {custom ? <CustomFields custom={custom} players={players} nameOf={nameOf} /> : null}
       <div className="flex flex-col">
         {fold(
           'pitch',
@@ -447,12 +529,12 @@ export function LayoutPanel() {
           ? null
           : fold(
               'condensing',
-              shown.format?.condense === true ? t('layout.on') : t('layout.off'),
+              format?.condense === true ? t('layout.on') : t('layout.off'),
               <>
                 <label className="flex min-h-12 items-center gap-4">
                   <span className="min-w-0 flex-1">{t('layout.condense')}</span>
                   <Switch
-                    checked={shown.format?.condense === true}
+                    checked={format?.condense === true}
                     onCheckedChange={(condense) => set({ condense })}
                   />
                 </label>

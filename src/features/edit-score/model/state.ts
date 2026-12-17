@@ -26,6 +26,7 @@ import {
   type CastEdit,
   type HeaderField,
   type LayoutFormat,
+  type CustomLayoutEdit,
   type LayoutRef,
   type NotationRules,
   type StaffName,
@@ -470,6 +471,7 @@ export type EditorAction =
       readonly of?: LayoutRef
       readonly joins?: boolean
     }
+  | { readonly type: 'customLayout'; readonly edit: CustomLayoutEdit }
   | { readonly type: 'notation'; readonly notation: NotationRules; readonly joins?: boolean }
   | {
       readonly type: 'lengthen'
