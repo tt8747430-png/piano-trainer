@@ -56,6 +56,7 @@ const parts = [
     'against the code, git log or the artifact. Every new owner ask goes into',
     `${PLAN} first, verbatim. A loop follows the work-loop skill; keep Now current as each step ends.`,
     'Before any HTML, CSS or client-side JS work, load the modern-web-guidance skill.',
+    'Progress goes on the checklist in percent (plan_steps, then report_progress), for every item, always.',
     'How the owner works: the piano-way skill. Map of both repos: CLAUDE.md.',
     `Shown here: the essentials, cut to fit Claude Code's 10,000-character limit. The full text: ${FULL}.`,
   ].join('\n'),

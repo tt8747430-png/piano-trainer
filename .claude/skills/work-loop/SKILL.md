@@ -10,10 +10,10 @@ description: >-
 
 The loop's state lives in two files, never in the chat or a summary:
 
-| File | Holds |
-|---|---|
+| File                   | Holds                                                                                                           |
+| ---------------------- | --------------------------------------------------------------------------------------------------------------- |
 | `.claude/loop/plan.md` | **Now** (loop state, area, item, step reached), **The owner's asks, verbatim (open)**, **Queue (open)**, Parked |
-| `.claude/loop/done.md` | Finished items and answered asks, moved there on commit. Search it with `grep`; never read it whole |
+| `.claude/loop/done.md` | Finished items and answered asks, moved there on commit. Search it with `grep`; never read it whole             |
 
 The session-context hook prints Now, the open asks and the next item at every start, resume and compaction. The
 Stop hook (`.claude/hooks/loop-guard.mjs`) refuses to end a turn while Now says `Loop: running` in this session.
@@ -69,6 +69,10 @@ app-wide ask is done there first and reaches other areas only after that area is
 
 ## Rules while the loop runs
 
+- **Progress in percent, always on the checklist.** Every item and every owner ask gets the checklist the owner
+  watches: `plan_steps` with its steps before any work, `report_progress` with a percent as each step moves and
+  100 when it ends. When one checklist ends, lay out the next item's at once; never work without one. When the
+  owner asks what you are doing, answer with the item, its step and its percent, and the whole plan's percent.
 - **No questions**. Research each open choice, decide it, build it and state it in one line.
   Build a feature the way the reference app does (Dorico for the score editor). It never waits for the owner's word. Security, secrets, accounts and hosting are the exception: they stay with the owner (`piano-way`).
 - **No closing report.** Every message ends in a tool call. What a skill calls a report (`design-review`,
