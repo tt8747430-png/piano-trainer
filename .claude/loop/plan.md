@@ -25,8 +25,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
-- Item: Kit C2 Choice and Picker with an agent; then Sheet and Menu
-- Reached: A6 editors in /admin merged and pushed (Texts and translations; migration waits for the owner)
+- Item: Kit C2 Choice and Picker with an agent (status asked); then Sheet and Menu
+- Reached: Database: 8 of 10 schemas applied; catalog and course wait for the Supabase sign-in
 
 ## The owner's asks, verbatim (open)
 
@@ -181,15 +181,6 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Queue (open)
 
-- [ ] [research] Research folder, what is still unbuilt (swept 2026-12-11 against `src/`; Search already runs every shortcut).
-      Done: (a) stuck notes let go after a minute (cace9e464); (b) and (g) were found built (`quantise`'s least
-      length and velocity, `quantisePedal`); (c) the scale finder; (d) quiz options never two with the same notes (same root first was built).
-      Decided against: (e) a timing strictness setting ("Fewer settings"; the window already scales with tempo,
-      40–120 ms). (f) a daily goal: built 2026-12-17 (piano-data c27147c, 3be9f65d8); latency calibration and weakness with "Work on" with agents (2026-12-17); mode guides and app text size decided against (`player-runs.md`, `settings.md` › Decided against); voicing library with an agent (2026-12-17); rhythm by taps and falling notes decided against (`player-pace-and-settings/history.md` › Decided against); the microphone in Wait mode built (2026-12-17); was: rhythm by taps: `feedbackOf`'s `rhythm` option already judges onsets only, the Player needs a tap mode (Space or the screen) once the Dorico song merge lands in the Player. Each left needs a screen, so a canvas round first: latency calibration by taps (`scale-runner` :36), weakness
-      across sessions with "Work on" (:46), a voicing library (:63), rhythm by taps (`metronaut` :13), a pasted chord
-      chart imported (`tiny-instrument` :29), jam mode (`scale-runner` :24; Random chords and Random progression exist, the gap is one key's diatonic chords one a bar in time, Prompted or Freestyle with no degree twice, scored by quality and degree),
-      microphone input for Wait mode (`metronaut` :24), falling notes (`tiny-instrument` :22);
-      reminders and a chord of the day only against `piano-data/PRODUCT.md` 6.
 
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
 what the owner sees, then housekeeping, then what waits on the owner.
