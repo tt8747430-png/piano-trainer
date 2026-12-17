@@ -1,12 +1,13 @@
 import * as v from 'valibot'
 import { sheetSetSchemaFor } from '@/entities/chord-sheet/@x/book'
 import { songCollectionsSchemaFor } from '@/entities/piece/@x/book'
-import { filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
+import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 
 function collectionSchemas(published: boolean) {
   const text = textFor(published)
   const written = {
     id: filledText,
+    order: contentOrder,
     title: filledText,
     author: filledText,
   }
@@ -14,6 +15,7 @@ function collectionSchemas(published: boolean) {
   const method = v.strictObject({ ...written, kind: v.literal('method'), name: text })
   const shelf = v.strictObject({
     id: filledText,
+    order: contentOrder,
     kind: v.literal('shelf'),
     name: text,
     book: v.optional(filledText),

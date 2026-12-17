@@ -3,6 +3,7 @@ import { STAGES } from '@/entities/step/@x/exercise'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { FINGERINGS } from '@/shared/lib/music'
 import {
+  contentOrder,
   filledText,
   inversion,
   list,
@@ -67,6 +68,7 @@ function exerciseSchemas(published: boolean) {
   const text = textFor(published)
   return v.strictObject({
     id: filledText,
+    order: contentOrder,
     drill: v.picklist(EXERCISE_DRILLS),
     group: v.picklist(EXERCISE_GROUPS),
     stage: v.picklist(STAGES),

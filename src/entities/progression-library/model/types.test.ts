@@ -4,6 +4,7 @@ import { parseProgression, parseProgressionDraft } from './types'
 
 const progression = (fields: object = {}) => ({
   id: 'axis',
+  order: 1,
   style: 'pop',
   major: 'I V vi IV',
   name: { en: 'Axis', ru: 'Ось' },
@@ -23,6 +24,7 @@ describe('parseProgression', () => {
   it.each([
     ['another progression', 'id', progression({ id: 'blues' })],
     ['a style of no known kind', 'style', progression({ style: 'polka' })],
+    ['an order that is not whole', 'order', progression({ order: 1.5 })],
     ['a pattern with no id', 'pattern', progression({ pattern: '' })],
     ['a mode of no known kind', 'mode', progression({ mode: 'aeolian' })],
   ])('refuses %s, naming the field', (_, field, row) => {

@@ -1,4 +1,5 @@
 import {
+  defaultPattern,
   LEFT_FIGURES,
   playableFigure,
   playablePattern,
@@ -38,7 +39,7 @@ export function chromaticChoice(
     root: noteFromParam(search.root),
     chords: readChords(search.chords),
     direction: search.direction,
-    pattern: playablePattern(book, search.pattern, CHROMATIC.pattern, CHROMATIC.fit),
+    pattern: playablePattern(book, search.pattern, defaultPattern('chords'), CHROMATIC.fit),
     rh: playableFigure(search.rh, RIGHT_FIGURES, CHROMATIC.fit),
     lh: playableFigure(search.lh, LEFT_FIGURES, CHROMATIC.fit),
     inversion: search.inversion ?? null,
@@ -53,5 +54,8 @@ export interface ChromaticChange extends FigureChange {
 }
 
 export function chromaticPatch({ chords, ...change }: ChromaticChange): Partial<ChromaticSearch> {
-  return { ...ownLeftOut(change, CHROMATIC), ...(chords ? { chords: chordsParam(chords) } : {}) }
+  return {
+    ...ownLeftOut(change, { ...CHROMATIC, pattern: defaultPattern('chords') }),
+    ...(chords ? { chords: chordsParam(chords) } : {}),
+  }
 }

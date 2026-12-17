@@ -1,6 +1,6 @@
 import {
   MOST_SHEETS,
-  NEW_ENTRY,
+  newEntry,
   sheetName,
   type ChordSheetsStore,
   type OnlineLink,
@@ -153,7 +153,7 @@ export async function openLink(
   store.setState({
     mine: [
       {
-        ...NEW_ENTRY,
+        ...newEntry(),
         id,
         name: sheetName(read.value.name) ?? id,
         text: sheetToText(body),

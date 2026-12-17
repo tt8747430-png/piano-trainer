@@ -6,6 +6,7 @@ const text = (en: string, ru = en) => ({ en, ru })
 
 const method = (fields: object = {}) => ({
   id: 'called-to-play',
+  order: 1,
   kind: 'method',
   title: 'Called to Play for Him',
   author: 'A. Savchenko',
@@ -15,6 +16,7 @@ const method = (fields: object = {}) => ({
 
 const sheets = (fields: object = {}) => ({
   id: 'sheets',
+  order: 5,
   kind: 'sheets',
   shelf: 'worship',
   songs: [{ id: 'one', name: 'One', by: 'Band', text: 'C 4/4; verse: C | F', tempo: 100 }],
@@ -31,7 +33,7 @@ describe('parseCollection', () => {
   })
 
   const { name: _name, ...book } = { ...method(), kind: 'book' }
-  const shelf = { id: 'ways', kind: 'shelf', name: text('Ways', 'Способы') }
+  const shelf = { id: 'ways', order: 3, kind: 'shelf', name: text('Ways', 'Способы') }
   const blank = { id: 'one', name: 'One', by: '', text: '', tempo: 100 }
 
   it.each([

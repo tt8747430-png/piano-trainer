@@ -3,7 +3,6 @@ import {
   type PatternBook,
   type Accompaniment,
   type PatternFit,
-  type PatternId,
 } from '@/entities/pattern'
 import { fourToALine, wholeBar } from '@/entities/piece'
 import { arrange, type Chart, type Performance } from '@/shared/lib/arrangement'
@@ -18,12 +17,10 @@ import {
 
 export const WALK = {
   tempo: 72,
-  pattern: 'block',
   chordSize: 'triads',
   fit: { methodCodes: false, tune: false, key: true, simpleTime: true },
 } as const satisfies {
   readonly tempo: number
-  readonly pattern: PatternId
   readonly chordSize: ChordSize
   readonly fit: PatternFit
 }

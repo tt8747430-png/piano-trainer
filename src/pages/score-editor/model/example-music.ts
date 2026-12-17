@@ -1,4 +1,5 @@
 import type { Lesson, LessonBlock } from '@/entities/lesson'
+import { defaultPattern } from '@/entities/pattern'
 import {
   keyText,
   readMusic,
@@ -60,7 +61,7 @@ export function exampleMusic(block: NotesBlock): PieceMusic {
     key: keyText(key),
     meter,
     tempo: 72,
-    pattern: 'r1',
+    pattern: defaultPattern('song'),
     sections: [{ kind: 'verse', lines: [bars.map(() => bar).join(' ')] }],
     ...(lower === null
       ? {

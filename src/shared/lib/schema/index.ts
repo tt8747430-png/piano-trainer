@@ -1,4 +1,5 @@
 export { list, parseRow, parseWith, refused, type Parsed } from './parsed'
+export { contentOrder } from './order'
 export { filledText, textFor } from './text'
 export {
   blockStyle,

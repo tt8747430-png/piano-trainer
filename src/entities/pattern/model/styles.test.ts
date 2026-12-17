@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { patternBook } from './book'
-import { styleBook, styleVariations, variationParts } from './styles'
+import { defaultStyleId, styleBook, styleVariations, variationParts } from './styles'
 
 describe('styleBook', () => {
   const book = styleBook(patternBook([]))
@@ -41,5 +41,9 @@ describe('styleBook', () => {
 
   it('falls back to the default style for an id it does not know', () => {
     expect(book.get('gone').id).toBe('pop-1')
+  })
+
+  it('takes the style of the lowest order as the default', () => {
+    expect(defaultStyleId()).toBe('pop-1')
   })
 })

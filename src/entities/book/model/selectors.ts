@@ -1,10 +1,9 @@
 import { contentOfKind, perContentRevision } from '@/shared/api/content'
-import { inListedOrder } from '@/shared/lib'
-import { COLLECTION_ORDER } from './collection-order'
+import { inContentOrder } from '@/shared/lib'
 import { parseCollection, type BookCollection, type Collection } from './collection-schema'
 
 const allCollections = perContentRevision((): readonly Collection[] =>
-  inListedOrder(contentOfKind('collection', parseCollection), COLLECTION_ORDER),
+  inContentOrder(contentOfKind('collection', parseCollection)),
 )
 
 const books = (): readonly BookCollection[] =>

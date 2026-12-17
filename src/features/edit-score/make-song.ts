@@ -1,3 +1,4 @@
+import { defaultPattern } from '@/entities/pattern'
 import {
   keyText,
   ownSongId,
@@ -183,7 +184,7 @@ export function chartStart(
     tempo,
     ...(tempoUnit && tempoUnit !== '4' ? { tempoUnit } : {}),
     ...(tempoText?.trim() ? { tempoText: tempoText.trim().slice(0, 40) } : {}),
-    pattern: 'r1',
+    pattern: defaultPattern('song'),
     sections: [{ kind: 'verse', lines: [[...first, ...whole.map(() => bar)].join(' ')] }],
     ...(staves.voices.length > 0
       ? {

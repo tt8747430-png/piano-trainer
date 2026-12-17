@@ -1,4 +1,5 @@
 import {
+  defaultPattern,
   LEFT_FIGURES,
   playableFigure,
   playablePattern,
@@ -37,7 +38,7 @@ export function progressionChoice(
   return {
     numerals: parseNumerals(search.p) ?? [],
     key: keyFromParam(search.key),
-    pattern: playablePattern(book, search.pattern, PROGRESSION.pattern, fit),
+    pattern: playablePattern(book, search.pattern, defaultPattern('chords'), fit),
     rh: playableFigure(search.rh, RIGHT_FIGURES, fit),
     lh: playableFigure(search.lh, LEFT_FIGURES, fit),
     inversion: search.inversion ?? null,
@@ -51,5 +52,8 @@ export function progressionPatch({
   key,
   ...change
 }: ProgressionChange): Partial<ProgressionSearch> {
-  return { ...ownLeftOut(change, PROGRESSION), ...(key ? { key } : {}) }
+  return {
+    ...ownLeftOut(change, { ...PROGRESSION, pattern: defaultPattern('chords') }),
+    ...(key ? { key } : {}),
+  }
 }

@@ -1,7 +1,6 @@
 import { bundledContent, contentOfKind, perContentRevision } from '@/shared/api/content'
-import { inListedOrder } from '@/shared/lib'
+import { inContentOrder } from '@/shared/lib'
 import { numeralsLine, numeralsParam, parseNumerals, type Numeral } from '@/shared/lib/music'
-import { PROGRESSION_ORDER } from './progression-order'
 import {
   PROGRESSION_STYLES,
   parseProgression,
@@ -27,8 +26,17 @@ export const libraryLine = (progression: LibraryProgression, minor: boolean): st
 const modeLine = (param: string, minor: boolean) => `${minor ? 'minor' : 'major'} ${param}`
 
 export const libraryProgressions = perContentRevision((): readonly LibraryProgression[] =>
-  inListedOrder(contentOfKind('progression', parseProgression), PROGRESSION_ORDER),
+  inContentOrder(contentOfKind('progression', parseProgression)),
 )
+
+export const blankProgression = (id: string, name: string): LibraryProgression => ({
+  id,
+  order: Math.max(0, ...libraryProgressions().map((each) => each.order)) + 1,
+  style: 'pop',
+  major: 'I IV V I',
+  name: { en: name, ru: '' },
+  character: { en: '', ru: '' },
+})
 
 const indexes = new WeakMap<
   readonly LibraryProgression[],

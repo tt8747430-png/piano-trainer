@@ -27,7 +27,13 @@ import {
   useChordSheetsStoreApi,
   type ChordSheetSong,
 } from '@/entities/chord-sheet'
-import { styleBook, styleVariations, usePatternBook, type Style } from '@/entities/pattern'
+import {
+  defaultPattern,
+  styleBook,
+  styleVariations,
+  usePatternBook,
+  type Style,
+} from '@/entities/pattern'
 import { OWN_PROGRESSION_NAME_MAX, usePracticeLibraryStoreApi } from '@/entities/practice-library'
 import { libraryParam, progressionMode } from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
@@ -648,7 +654,7 @@ export function ChordPlayer({
       printing
         ? arrange(sheetToChart(shown, writtenOrder(shown)), {
             tonic: shown.key.tonic,
-            pattern: patterns.require('block').pattern,
+            pattern: patterns.require(defaultPattern('chords')).pattern,
           })
         : null,
     [printing, shown, patterns],

@@ -92,14 +92,18 @@ describe('danglingLinks', () => {
     const pattern = (id: string, group: string): ContentRow => ({
       kind: 'pattern',
       id,
-      body: { id, group, name: text('P'), idea: text('P'), rh: 'b1', lh: 'o' },
+      body: { id, order: 1, group, name: text('P'), idea: text('P'), rh: 'b1', lh: 'o' },
     })
     const rows: ContentRow[] = [
-      { kind: 'collection', id: 'shelf', body: { id: 'shelf', kind: 'shelf', name: text('S') } },
+      {
+        kind: 'collection',
+        id: 'shelf',
+        body: { id: 'shelf', order: 1, kind: 'shelf', name: text('S') },
+      },
       {
         kind: 'collection',
         id: 'ways',
-        body: { id: 'ways', kind: 'shelf', name: text('W'), book: 'lost-book' },
+        body: { id: 'ways', order: 2, kind: 'shelf', name: text('W'), book: 'lost-book' },
       },
       pattern('M1', 'shelf'),
       pattern('M2', 'nowhere'),
@@ -108,6 +112,7 @@ describe('danglingLinks', () => {
         id: 'axis',
         body: {
           id: 'axis',
+          order: 1,
           style: 'pop',
           major: 'I V vi IV',
           name: text('Axis'),
@@ -174,12 +179,20 @@ describe('danglingLinks', () => {
       {
         kind: 'pattern',
         id: 'M1',
-        body: { id: 'M1', group: 'hymnal', name: text('P'), idea: text('P'), rh: 'b1', lh: 'o' },
+        body: {
+          id: 'M1',
+          order: 1,
+          group: 'hymnal',
+          name: text('P'),
+          idea: text('P'),
+          rh: 'b1',
+          lh: 'o',
+        },
       },
       {
         kind: 'collection',
         id: 'hymnal',
-        body: { id: 'hymnal', kind: 'book', title: 'Hymnal', author: 'A' },
+        body: { id: 'hymnal', order: 1, kind: 'book', title: 'Hymnal', author: 'A' },
       },
       { kind: 'piece', id: 'tune', body: tune },
       {
@@ -187,6 +200,7 @@ describe('danglingLinks', () => {
         id: 'songs',
         body: {
           id: 'songs',
+          order: 2,
           kind: 'songs',
           collections: [
             {

@@ -1,4 +1,4 @@
-import type { Accompaniment, PatternFit, PatternId } from '@/entities/pattern'
+import type { Accompaniment, PatternFit } from '@/entities/pattern'
 import { isOneOf } from '@/shared/lib'
 import { CHORD_QUALITIES, type ChordQuality, type SpelledNote } from '@/shared/lib/music'
 
@@ -11,13 +11,11 @@ export const CHROMATIC = {
   chords: ['maj'],
   direction: 'up',
   tempo: 72,
-  pattern: 'block',
   fit: { methodCodes: false, tune: false, key: false, simpleTime: true },
 } as const satisfies {
   readonly chords: ChromaticChords
   readonly direction: ChromaticDirection
   readonly tempo: number
-  readonly pattern: PatternId
   readonly fit: PatternFit
 }
 

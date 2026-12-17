@@ -1,3 +1,4 @@
+import { defaultPattern } from '@/entities/pattern'
 import {
   keyText,
   readSharedSong,
@@ -165,7 +166,7 @@ export function songOfPastedChart(
     key: keyText(key),
     meter: '4/4',
     tempo: 80,
-    pattern: 'r1',
+    pattern: defaultPattern('song'),
     sections: sections.flatMap((section) => section ?? []),
     ...(header ? { header } : {}),
   })

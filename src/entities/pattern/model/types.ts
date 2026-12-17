@@ -89,6 +89,9 @@ export type LeftFigureId = (typeof LEFT_FIGURE_IDS)[number]
 
 export type PatternId = string
 
+export const PATTERN_ROLES = ['song', 'chords'] as const
+export type PatternRole = (typeof PATTERN_ROLES)[number]
+
 export const METHOD_CODES = [
   '1',
   '2',
