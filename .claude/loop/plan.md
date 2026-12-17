@@ -25,8 +25,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
-- Item: Consolidation: merge the snapshot (rewiring content-sources) and the Dorico song (phases 3–5) when they report; meanwhile the research folder's unbuilt items, canvas first
-- Reached: Daily goal built (piano-data c27147c, app 3be9f65d8); kit Row/Group and Markdown sources merged and pushed (7af53e522); snapshot and Dorico agents resumed
+- Item: Next: rhythm by taps, falling notes, microphone Wait mode (the Player), canvas first
+- Reached: Dorico phase 4 (players panel, part beside, Play my part, condensed Player, custom layouts) and chord-chart paste merged and pushed (abdc70ead); corpus 313/313; canvas v1160
 
 ## The owner's asks, verbatim (open)
 
@@ -183,7 +183,7 @@ after every compaction, so the plan is read from the file, never from a summary.
       Done: (a) stuck notes let go after a minute (cace9e464); (b) and (g) were found built (`quantise`'s least
       length and velocity, `quantisePedal`); (c) the scale finder; (d) quiz options never two with the same notes (same root first was built).
       Decided against: (e) a timing strictness setting ("Fewer settings"; the window already scales with tempo,
-      40–120 ms). (f) a daily goal: built 2026-12-17 (piano-data c27147c, 3be9f65d8); latency calibration and weakness with "Work on" with agents (2026-12-17); mode guides and app text size decided against (`player-runs.md`, `settings.md` › Decided against); voicing library with an agent (2026-12-17); rhythm by taps: `feedbackOf`'s `rhythm` option already judges onsets only, the Player needs a tap mode (Space or the screen) once the Dorico song merge lands in the Player. Each left needs a screen, so a canvas round first: latency calibration by taps (`scale-runner` :36), weakness
+      40–120 ms). (f) a daily goal: built 2026-12-17 (piano-data c27147c, 3be9f65d8); latency calibration and weakness with "Work on" with agents (2026-12-17); mode guides and app text size decided against (`player-runs.md`, `settings.md` › Decided against); voicing library with an agent (2026-12-17); rhythm by taps and falling notes decided against (`player-pace-and-settings/history.md` › Decided against); the microphone in Wait mode built (2026-12-17); was: rhythm by taps: `feedbackOf`'s `rhythm` option already judges onsets only, the Player needs a tap mode (Space or the screen) once the Dorico song merge lands in the Player. Each left needs a screen, so a canvas round first: latency calibration by taps (`scale-runner` :36), weakness
       across sessions with "Work on" (:46), a voicing library (:63), rhythm by taps (`metronaut` :13), a pasted chord
       chart imported (`tiny-instrument` :29), jam mode (`scale-runner` :24; Random chords and Random progression exist, the gap is one key's diatonic chords one a bar in time, Prompted or Freestyle with no degree twice, scored by quality and degree),
       microphone input for Wait mode (`metronaut` :24), falling notes (`tiny-instrument` :22);
