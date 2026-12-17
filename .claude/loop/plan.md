@@ -25,13 +25,14 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
-- Item: Kit C2 Choice and Picker (agent restarted on 8b1c99d9c); chord erase and alignment (agent)
-- Reached: C2 agent stopped and restarted at the owner's word
+- Item: Kit C2 Choice and Picker (agent); C3 draft in scratchpad c3-sheet-menu.md
+- Reached: Chord erase and alignment stopped at the owner's word
 
 ## The owner's asks, verbatim (open)
 
 - [x] [db] Owner, 2026-12-17: "i appropve teh changes" / "continue with the database" (the pending database changes: read policies, collection and template kinds, the content schema check, the A6 source tables; publishing My practice plan asked separately for its draft overwrite).
   - Done 2026-12-17: all ten kind schemas (md5 checked; every published row passes: 187 lessons, 94 pieces, 19 courses, 4 journeys), the source tables, the three read policies folded into one a role (guest and account still read 304), types match, migrations in `supabase/migrations`, advisors: nothing new. Left: three drafts fail their schema (course `add`, progression `let-it-be`, catalog `courses`), so their publish is refused until fixed; publishing My practice plan still asked separately.
+- [x] (owner, 2026-12-17; cloud session 01BrtnH1) "stop chord and symbol erase and alignemnt" (done: the agent stopped; its unfinished work kept on branch worktree-agent-a73c406fbfc3bd330, not merged).
 - [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "restart the ageent because something is wron g" (the kit C2 agent: silent since its WIP commit 8b1c99d9c; stopped and restarted on that commit, 2026-12-17).
 - [ ] (owner, 2026-12-16, twenty-second; cloud session 01BrtnH1) "i want a full dorico song with all its features and also including the separate chour voices and condense or separate in four or two staves (check the dorico implementations and features)"
 - [ ] (owner, 2026-12-16, twenty-first; cloud session 01BrtnH1) "i want lessons and courses and all matching and content to be like the babel mo and po filess structure but in markdown as we edit them also in markdown: check and find something better, improve the structure and architecture design and so on" and "and for the songs i want like the dorico format and structure does and i can open a separate party along the song and so on so the features of the song" (first: research the content format and the song format on merit, decide, write the spec, then build)
@@ -193,7 +194,7 @@ styles, the 128th note, then the `t()` rewrite.
 - [ ] [dorico-waits] What the Dorico audit left (built as Dorico does, no wait: owner, 2026-12-11) (owner, 2026-12-10, from
       [dorico]): per-chord hide and bracketed chord symbols (built 2026-12-11, `notation.md` › A chord symbol in brackets or hidden; erase and alignment left),
       character styles in one text, half-pedal changes (built 2026-12-11, `notation.md` › Pedal level), a tempo range (built 2026-12-11, `notation.md` › Tempo range), tuplet ratios like 5:3 (built 2026-12-11, `notation.md` › A tuplet's own ratio) and voices 3–4. Not drawable in Verovio 6.4: fanned beams,
-      the slashed turn, Haydn's ornament (found built 2026-12-17: `marks.ts`, MarkKeys, MusicXML `slash`). Chord erase and alignment: with an agent 2026-12-17 (model, chart, render, MusicXML; palette after C2).
+      the slashed turn, Haydn's ornament (found built 2026-12-17: `marks.ts`, MarkKeys, MusicXML `slash`). Chord erase and alignment: stopped by the owner 2026-12-17 ("stop chord and symbol erase and alignemnt"); unfinished work on branch worktree-agent-a73c406fbfc3bd330.
 - [x] [tooling] The typecheck's memory (owner, 2026-12-11: "what is the best option"): measured, `enableSelector:
 "optimize"` halves instantiations (5.7 M → 2.7 M) but peak memory only drops 2.13 → 2.06 GB, so the `t()`
       rewrite is skipped; `typecheck` and `build` run `tsc` with a 4 GB heap instead.
