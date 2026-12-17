@@ -412,6 +412,8 @@ export const practice = {
     add: 'Add',
     moved: 'Moved to {{folder}}',
     deleted: '{{name}} deleted',
+    deletedMany_one: '{{count}} voicing deleted',
+    deletedMany_other: '{{count}} voicings deleted',
     drill: {
       keyOf: '{{name}} · key {{at}} of 12',
       play: 'Play the shape',

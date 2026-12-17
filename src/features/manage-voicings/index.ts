@@ -1,11 +1,11 @@
 export {
-  deleteVoicing,
+  deleteVoicings,
   duplicateVoicing,
-  moveVoicing,
+  moveVoicings,
   renameVoicing,
   saveNewVoicing,
   saveVoicingShape,
-  tagVoicing,
+  tagVoicings,
 } from './model/commands'
 export { useVoicingWords } from './model/use-voicing-words'
 export { shapeMarks } from './model/shape-marks'

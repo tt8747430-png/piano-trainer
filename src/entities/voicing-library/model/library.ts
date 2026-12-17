@@ -10,6 +10,11 @@ export interface NewVoicing extends Shape {
   readonly name: string
 }
 
+export interface PlacedVoicing {
+  readonly voicing: SavedVoicing
+  readonly at: number
+}
+
 const byName = (a: string, b: string) => a.localeCompare(b, undefined, { sensitivity: 'base' })
 
 export function keptShape(
@@ -34,15 +39,15 @@ export function withNew(library: VoicingLibrary, made: NewVoicing): VoicingLibra
 
 const changed = (
   library: VoicingLibrary,
-  id: string,
+  ids: readonly string[],
   change: (voicing: SavedVoicing) => SavedVoicing,
 ): VoicingLibrary => ({
   ...library,
-  voicings: library.voicings.map((each) => (each.id === id ? change(each) : each)),
+  voicings: library.voicings.map((each) => (ids.includes(each.id) ? change(each) : each)),
 })
 
 export const withShape = (library: VoicingLibrary, id: string, made: NewVoicing): VoicingLibrary =>
-  changed(library, id, (each) => ({
+  changed(library, [id], (each) => ({
     ...each,
     name: keptName(made.name, NAME_MOST) ?? each.name,
     keys: [...made.keys].sort((a, b) => a - b),
@@ -50,23 +55,41 @@ export const withShape = (library: VoicingLibrary, id: string, made: NewVoicing)
   }))
 
 export const renamed = (library: VoicingLibrary, id: string, name: string): VoicingLibrary =>
-  changed(library, id, (each) => ({ ...each, name: keptName(name, NAME_MOST) ?? each.name }))
+  changed(library, [id], (each) => ({ ...each, name: keptName(name, NAME_MOST) ?? each.name }))
 
-export const moved = (library: VoicingLibrary, id: string, folder: string | null): VoicingLibrary =>
-  changed(library, id, (each) => ({
+export const moved = (
+  library: VoicingLibrary,
+  ids: readonly string[],
+  folder: string | null,
+): VoicingLibrary =>
+  changed(library, ids, (each) => ({
     ...each,
     folder: folder === null ? null : keptName(folder, LABEL_MOST),
   }))
 
-export const tagged = (library: VoicingLibrary, id: string, tag: string): VoicingLibrary =>
-  changed(library, id, (each) => {
-    const kept = keptName(tag, LABEL_MOST)
-    if (kept === null) return each
-    const tags = each.tags.includes(kept)
+export const allTagged = (voicings: readonly SavedVoicing[], tag: string): boolean =>
+  voicings.length > 0 && voicings.every((each) => each.tags.includes(tag))
+
+export function tagged(
+  library: VoicingLibrary,
+  ids: readonly string[],
+  tag: string,
+): VoicingLibrary {
+  const kept = keptName(tag, LABEL_MOST)
+  if (kept === null) return library
+  const off = allTagged(
+    library.voicings.filter((each) => ids.includes(each.id)),
+    kept,
+  )
+  return changed(library, ids, (each) => ({
+    ...each,
+    tags: off
       ? each.tags.filter((other) => other !== kept)
-      : [...each.tags, kept]
-    return { ...each, tags }
-  })
+      : each.tags.includes(kept)
+        ? each.tags
+        : [...each.tags, kept],
+  }))
+}
 
 export function duplicated(library: VoicingLibrary, id: string, name: string): VoicingLibrary {
   const from = library.voicings.find((each) => each.id === id)
@@ -79,9 +102,26 @@ export function duplicated(library: VoicingLibrary, id: string, name: string): V
   }
 }
 
-export const without = (library: VoicingLibrary, id: string): VoicingLibrary => ({
+export const placesOf = (library: VoicingLibrary, ids: readonly string[]): PlacedVoicing[] =>
+  library.voicings.flatMap((voicing, at) => (ids.includes(voicing.id) ? [{ voicing, at }] : []))
+
+export const without = (library: VoicingLibrary, ids: readonly string[]): VoicingLibrary => ({
   ...library,
-  voicings: library.voicings.filter((each) => each.id !== id),
+  voicings: library.voicings.filter((each) => !ids.includes(each.id)),
+})
+
+export const putBack = (
+  library: VoicingLibrary,
+  gone: readonly PlacedVoicing[],
+): VoicingLibrary => ({
+  ...library,
+  voicings: [...gone]
+    .sort((a, b) => a.at - b.at)
+    .filter(({ voicing }) => !library.voicings.some((each) => each.id === voicing.id))
+    .reduce<SavedVoicing[]>(
+      (list, { voicing, at }) => [...list.slice(0, at), voicing, ...list.slice(at)],
+      [...library.voicings],
+    ),
 })
 
 export const foldersOf = (voicings: readonly SavedVoicing[]): string[] =>

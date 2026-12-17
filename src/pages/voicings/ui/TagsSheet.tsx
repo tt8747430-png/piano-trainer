@@ -1,33 +1,33 @@
 import { useTranslation } from 'react-i18next'
 import {
-  selectVoicing,
+  allTagged,
   selectVoicings,
   tagsOf,
   useVoicings,
   useVoicingsStoreApi,
-  type SavedVoicing,
 } from '@/entities/voicing-library'
-import { tagVoicing } from '@/features/manage-voicings'
+import { tagVoicings } from '@/features/manage-voicings'
 import { Group, MakeSheet, Row } from '@/shared/ui'
 import { AddField } from './AddField'
 
 export function TagsSheet({
-  voicing,
+  ids,
   onClose,
 }: {
-  voicing: SavedVoicing | undefined
+  ids: readonly string[] | undefined
   onClose: () => void
 }) {
   const { t } = useTranslation('practice')
   const store = useVoicingsStoreApi()
-  const live = useVoicings(selectVoicing(voicing?.id ?? ''))
-  const tags = tagsOf(useVoicings(selectVoicings))
+  const all = useVoicings(selectVoicings)
+  const live = all.filter((each) => ids?.includes(each.id))
+  const tags = tagsOf(all)
   const toggle = (tag: string) => {
-    if (voicing) tagVoicing(store, voicing.id, tag)
+    if (ids) tagVoicings(store, ids, tag)
   }
   return (
     <MakeSheet
-      open={voicing !== undefined}
+      open={ids !== undefined}
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
@@ -41,7 +41,7 @@ export function TagsSheet({
               <Row
                 as="check"
                 title={tag}
-                checked={live?.tags.includes(tag) ?? false}
+                checked={allTagged(live, tag)}
                 onCheckedChange={() => toggle(tag)}
               />
             </li>
@@ -51,7 +51,7 @@ export function TagsSheet({
       <AddField
         label={t('voicings.newTag')}
         onAdd={(tag) => {
-          if (!live?.tags.includes(tag)) toggle(tag)
+          if (!allTagged(live, tag)) toggle(tag)
         }}
       />
     </MakeSheet>

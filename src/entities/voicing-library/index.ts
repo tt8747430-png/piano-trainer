@@ -1,8 +1,11 @@
 export {
+  allTagged,
   duplicated,
   foldersOf,
   keptShape,
   moved,
+  placesOf,
+  putBack,
   renamed,
   sections,
   tagged,
