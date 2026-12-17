@@ -101,6 +101,18 @@ describe('the pieces store’s steps', () => {
     },
   )
 
+  it('reads a version-29 save into the version where a section holds the words on its chords', () => {
+    const sung = {
+      ...CHART,
+      sections: [{ kind: 'verse', lines: ['G C'], words: [['Amazing', 'grace']] }],
+    }
+    const state = opened(
+      savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
+    ).getState()
+    expect(PIECES_VERSION).toBe(30)
+    expect(state.songs[0]?.sections).toEqual(sung.sections)
+  })
+
   it('reads a version-4 lead sheet forward', () => {
     const music = { ...WITH_MELODY, hidden: ['piano'] }
     const state = opened(savedAt(4, { versions: { bz1: music } })).getState()

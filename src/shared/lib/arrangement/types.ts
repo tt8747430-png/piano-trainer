@@ -17,12 +17,14 @@ import type {
   Tone,
   TempoUnit,
   OtherVoice,
+  Syllable,
 } from '@/shared/lib/music'
 
 export interface ChartChord extends Chord {
   readonly beats: number
   readonly method?: string
   readonly look?: ChordLook
+  readonly words?: Syllable
 }
 export interface HandNote {
   readonly midi: Midi

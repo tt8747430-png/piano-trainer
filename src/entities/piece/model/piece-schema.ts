@@ -58,6 +58,7 @@ function pieceSchemas(published: boolean) {
     meter: v.optional(meter),
     pattern: v.optional(patternId),
     lines: list(v.string()),
+    words: v.optional(list(list(v.string()))),
   })
   const entry = {
     id: filledText,

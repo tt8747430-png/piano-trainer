@@ -5,6 +5,7 @@ export {
   pieceKey,
   type SongCollectionId,
   type ChartPiece,
+  type Section,
   type Entry,
   type Listing,
   type Piece,

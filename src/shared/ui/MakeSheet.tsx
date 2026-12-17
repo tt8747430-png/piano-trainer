@@ -13,6 +13,8 @@ export function MakeSheet({
   dismiss = 'cancel',
   footer,
   initialFocus,
+  back,
+  wide = false,
   children,
 }: {
   open: boolean
@@ -21,6 +23,8 @@ export function MakeSheet({
   dismiss?: 'cancel' | 'close' | 'done'
   footer?: ReactNode
   initialFocus?: () => HTMLElement | true
+  back?: ReactNode
+  wide?: boolean
   children: ReactNode
 }) {
   const { t } = useTranslation('common')
@@ -33,6 +37,7 @@ export function MakeSheet({
           title={title}
           dismiss={dismiss}
           footer={footer}
+          back={back}
           {...(initialFocus ? { initialFocus } : {})}
         >
           {children}
@@ -44,10 +49,14 @@ export function MakeSheet({
       <DialogContent
         showCloseButton={false}
         {...(initialFocus ? { initialFocus } : {})}
-        className="flex max-h-[86dvh] w-110 max-w-none flex-col gap-0 rounded-sheet bg-background p-0 text-base sm:max-w-none"
+        className={cn(
+          'flex max-h-[86dvh] max-w-none flex-col gap-0 rounded-sheet bg-background p-0 text-base sm:max-w-none',
+          wide ? 'w-220' : 'w-110',
+        )}
       >
         <div className={cn(SHEET_HEAD, 'items-center px-5 pt-4 pb-2')}>
-          <DialogTitle className="col-start-2 text-center font-sans text-lg/5 font-semibold text-balance">
+          {back ? <div className="col-start-1 row-start-1 justify-self-start">{back}</div> : null}
+          <DialogTitle className="col-start-2 row-start-1 text-center font-sans text-lg/5 font-semibold text-balance">
             {title}
           </DialogTitle>
           <DialogClose render={<Button variant="ghost" className={SHEET_DISMISS} />}>

@@ -16,6 +16,7 @@ import {
   type Jump,
   type Key,
   type Meter,
+  type Syllable,
 } from '@/shared/lib/music'
 import { MAX_BEATS, readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'
@@ -185,6 +186,24 @@ function sectionKey(piece: ChartPiece, text: string, s: number): Key {
 
 const sectionMeter = (piece: ChartPiece, meter: Meter | undefined): Meter => meter ?? piece.meter
 
+const sungWords = (text: string | undefined): Syllable | undefined => {
+  if (!text) return undefined
+  const hyphen = text.length > 1 && text.endsWith('-')
+  return { text: hyphen ? text.slice(0, -1) : text, hyphen, held: 0 }
+}
+
+function withWords(bars: readonly ChartBar[], words: readonly string[] | undefined): ChartBar[] {
+  if (!words) return [...bars]
+  let at = 0
+  return bars.map((bar) => ({
+    ...bar,
+    chords: bar.chords.map((chord) => {
+      const sung = sungWords(words[at++])
+      return sung ? { ...chord, words: sung } : chord
+    }),
+  }))
+}
+
 export function parseChart(piece: ChartPiece): Chart {
   const failAt =
     (position: ContentPosition): Fail =>
@@ -228,7 +247,7 @@ export function parseChart(piece: ChartPiece): Chart {
       }
       if (Object.keys(before).length > 0) fail('a repeat or ending with no bar after it')
       if (bars.length === 0) fail('empty line')
-      return bars
+      return withWords(bars, section.words?.[l])
     }),
   }))
   const hands = parseHands(piece, places)
