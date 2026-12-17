@@ -1,3 +1,4 @@
+import { contentOfKind, perContentRevision } from '@/shared/api/content'
 import type { LocalText } from '@/shared/i18n'
 import {
   bassLine,
@@ -8,16 +9,15 @@ import {
   type StyleParts,
   type Variation,
 } from '@/shared/lib/arrangement'
-import { WRITTEN_STYLES } from '../content/styles'
 import type { BookPattern, PatternBook } from './book'
 import { figurePattern } from './figure-pattern'
 import {
-  STYLE_FAMILIES,
-  type StyleFamily,
-  type WrittenGrid,
-  type WrittenStyle,
-  type WrittenVariation,
-} from './style-types'
+  parseStyle,
+  type DrumGridEntry,
+  type StyleEntry,
+  type StyleVariationEntry,
+} from './style-schema'
+import { STYLE_FAMILIES, type StyleFamily } from './style-types'
 
 export interface Style {
   readonly id: string
@@ -35,7 +35,7 @@ export interface Style {
 
 const DEFAULT_STYLE_ID = 'pop-1'
 
-const grid = (written: WrittenGrid | undefined): DrumGrid | null => {
+const grid = (written: DrumGridEntry | undefined): DrumGrid | null => {
   if (!written) return null
   const voices = DRUM_VOICES.flatMap((voice) => {
     const steps = written[voice]
@@ -44,7 +44,7 @@ const grid = (written: WrittenGrid | undefined): DrumGrid | null => {
   return Object.fromEntries(voices)
 }
 
-function parts(id: string, written: WrittenVariation): StyleParts {
+function parts(id: string, written: StyleVariationEntry): StyleParts {
   const fillBass = written.fill?.bass
   const fillDrums = grid(written.fill?.drums)
   return {
@@ -63,7 +63,7 @@ function parts(id: string, written: WrittenVariation): StyleParts {
   }
 }
 
-const readStyle = (written: WrittenStyle): Style => {
+const readStyle = (written: StyleEntry): Style => {
   const variations = written.variations.map((variation) => parts(written.id, variation))
   return {
     id: written.id,
@@ -79,7 +79,9 @@ const readStyle = (written: WrittenStyle): Style => {
   }
 }
 
-const BUILT_IN_STYLES: readonly Style[] = WRITTEN_STYLES.map(readStyle)
+const builtInStyles = perContentRevision((): readonly Style[] =>
+  [...contentOfKind('style', parseStyle)].sort((a, b) => a.order - b.order).map(readStyle),
+)
 
 const patternStyle = (pattern: BookPattern): Style => ({
   id: `pattern:${pattern.ref}`,
@@ -103,9 +105,10 @@ export interface StyleBook {
 
 export function styleBook(book: PatternBook): StyleBook {
   const patterns = [...book.builtIn, ...book.own]
-  const styles = [...BUILT_IN_STYLES, ...patterns.map(patternStyle)]
+  const builtIn = builtInStyles()
+  const styles = [...builtIn, ...patterns.map(patternStyle)]
   const byId = new Map(styles.map((style) => [style.id, style]))
-  const fallback = BUILT_IN_STYLES.find((style) => style.id === DEFAULT_STYLE_ID)
+  const fallback = builtIn.find((style) => style.id === DEFAULT_STYLE_ID)
   if (!fallback) throw new Error(`styleBook: no ${DEFAULT_STYLE_ID}`)
   return {
     styles,

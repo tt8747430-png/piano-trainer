@@ -11,6 +11,7 @@ const CONTENT_KINDS = [
   'exercise',
   'collection',
   'template',
+  'style',
 ] as const
 export type ContentKind = (typeof CONTENT_KINDS)[number]
 

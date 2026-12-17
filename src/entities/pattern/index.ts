@@ -50,6 +50,7 @@ export { isPatternId, patternGroups, patternsIn } from './model/groups'
 export { figurePattern } from './model/figure-pattern'
 export { patternMethods } from './model/method-patterns'
 export { parsePattern, patternSchema } from './model/pattern-schema'
+export { parseStyle, styleSchema } from './model/style-schema'
 export { followsInversion } from './model/plays-chord'
 export {
   selectFavourites,
