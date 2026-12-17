@@ -1,12 +1,11 @@
-import i18n, { type Namespace, type TFunction } from 'i18next'
+import i18n, { type BackendModule, type Namespace, type TFunction } from 'i18next'
 import { createElement, use, useCallback, useMemo, type ReactNode } from 'react'
 import { I18nextProvider, initReactI18next } from 'react-i18next'
-import { en } from './locales/en'
+import { common } from './locales/en/common'
 import { inEveryLocale, type LocalText } from './local-text'
 import { LOCALES, type Locale } from './locale'
-import type { LocaleResources } from './types'
 
-const NAMESPACES = [
+export const NAMESPACES = [
   'common',
   'songs',
   'piece',
@@ -21,54 +20,83 @@ const NAMESPACES = [
   'account',
   'admin',
   'legal',
-] as const
+] as const satisfies readonly Namespace[]
 
-void i18n.use(initReactI18next).init({
-  resources: { en },
-  lng: 'en',
-  fallbackLng: 'en',
-  ns: [...NAMESPACES],
-  defaultNS: 'common',
-  interpolation: { escapeValue: false },
-  initAsync: false,
-})
+const SHELL_NAMESPACES = ['common', 'settings'] as const satisfies readonly Namespace[]
+
+const SOURCES = import.meta.glob<Readonly<Record<string, object>>>([
+  './locales/*/*.ts',
+  '!./locales/*/index.ts',
+])
+
+const fromSources: BackendModule = {
+  type: 'backend',
+  init: () => undefined,
+  read(locale, namespace, done) {
+    const load = SOURCES[`./locales/${locale}/${namespace}.ts`]
+    if (!load) {
+      done(new Error(`No ${locale} words for ${namespace}`), false)
+      return
+    }
+    load().then(
+      (module) => done(null, module[namespace]),
+      (thrown: unknown) =>
+        done(thrown instanceof Error ? thrown : new Error(String(thrown)), false),
+    )
+  },
+}
+
+void i18n
+  .use(fromSources)
+  .use(initReactI18next)
+  .init({
+    resources: { en: { common } },
+    partialBundledLanguages: true,
+    lng: 'en',
+    fallbackLng: 'en',
+    ns: ['common'],
+    defaultNS: 'common',
+    interpolation: { escapeValue: false },
+    initAsync: false,
+  })
 i18n.services.formatter?.add('lowercase', (value: string, lng) => value.toLocaleLowerCase(lng))
 
-const LATER_LOCALES: Readonly<Record<Exclude<Locale, 'en'>, () => Promise<LocaleResources>>> = {
-  ru: () => import('./locales/ru').then((module) => module.ru),
+const loading = new Map<string, Promise<void>>()
+
+function wordsReady(locales: readonly Locale[], namespaces: readonly Namespace[]): Promise<void> {
+  const key = `${locales.join()}|${namespaces.join()}`
+  const known = loading.get(key)
+  if (known) return known
+  const loaded = new Promise<void>((resolve, reject) => {
+    i18n.services.backendConnector.load([...locales], [...namespaces], (failed: unknown) => {
+      if (failed) reject(failed instanceof Error ? failed : new Error(String(failed)))
+      else resolve()
+    })
+  })
+  loading.set(key, loaded)
+  return loaded
 }
 
-const ENGLISH_READY = Promise.resolve()
-const readying = new Map<Locale, Promise<void>>()
+const withEnglish = (locale: Locale): readonly Locale[] =>
+  locale === 'en' ? ['en'] : [locale, 'en']
 
 export function localeReady(locale: Locale): Promise<void> {
-  if (locale === 'en') return ENGLISH_READY
-  const known = readying.get(locale)
-  if (known) return known
-  const loading = LATER_LOCALES[locale]().then((resources) => {
-    for (const [namespace, words] of Object.entries(resources))
-      i18n.addResourceBundle(locale, namespace, words, true, true)
-  })
-  readying.set(locale, loading)
-  return loading
+  return wordsReady(withEnglish(locale), SHELL_NAMESPACES)
 }
 
-let allReady: Promise<void> | undefined
-
 export function allLocalesReady(): Promise<void> {
-  allReady ??= Promise.all(LOCALES.map(localeReady)).then(() => undefined)
-  return allReady
+  return wordsReady(LOCALES, NAMESPACES)
 }
 
 export function useFixedT<N extends Namespace>(locale: Locale, namespace: N): TFunction<N> {
-  use(localeReady(locale))
+  use(wordsReady(withEnglish(locale), [namespace]))
   return i18n.getFixedT(locale, namespace)
 }
 
 export function useEveryLocale<N extends Namespace>(
   namespace: N,
 ): (say: (t: TFunction<N>) => string) => LocalText {
-  use(allLocalesReady())
+  use(wordsReady(LOCALES, [namespace]))
   return useCallback(
     (say) => inEveryLocale((locale) => say(i18n.getFixedT(locale, namespace))),
     [namespace],

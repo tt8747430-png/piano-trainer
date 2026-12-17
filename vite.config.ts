@@ -228,6 +228,7 @@ export default defineConfig({
   },
   test: {
     passWithNoTests: true,
+    setupFiles: ['src/shared/i18n/testing/all-english.ts'],
     restoreMocks: true,
     unstubEnvs: true,
     unstubGlobals: true,
