@@ -25,13 +25,14 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
-- Item: Kit C2 Choice and Picker (agent); C3 draft in scratchpad c3-sheet-menu.md
-- Reached: Chord erase and alignment stopped at the owner's word
+- Item: Kit C2 Choice and Picker (agent), then the loop stops (owner)
+- Reached: Waiting for the C2 agent's report
 
 ## The owner's asks, verbatim (open)
 
 - [x] [db] Owner, 2026-12-17: "i appropve teh changes" / "continue with the database" (the pending database changes: read policies, collection and template kinds, the content schema check, the A6 source tables; publishing My practice plan asked separately for its draft overwrite).
   - Done 2026-12-17: all ten kind schemas (md5 checked; every published row passes: 187 lessons, 94 pieces, 19 courses, 4 journeys), the source tables, the three read policies folded into one a role (guest and account still read 304), types match, migrations in `supabase/migrations`, advisors: nothing new. Left: three drafts fail their schema (course `add`, progression `let-it-be`, catalog `courses`), so their publish is refused until fixed; publishing My practice plan still asked separately.
+- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "and when finishing the c2 stop" (finish C2: merge, gate, push, its canvas ledger published; then the loop stops).
 - [x] (owner, 2026-12-17; cloud session 01BrtnH1) "stop chord and symbol erase and alignemnt" (done: the agent stopped; its unfinished work kept on branch worktree-agent-a73c406fbfc3bd330, not merged).
 - [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "restart the ageent because something is wron g" (the kit C2 agent: silent since its WIP commit 8b1c99d9c; stopped and restarted on that commit, 2026-12-17).
 - [ ] (owner, 2026-12-16, twenty-second; cloud session 01BrtnH1) "i want a full dorico song with all its features and also including the separate chour voices and condense or separate in four or two staves (check the dorico implementations and features)"
