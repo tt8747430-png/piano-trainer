@@ -19,6 +19,10 @@ export interface Written {
 
 const CHORD_WORD = /(?<![\p{L}\p{N}])[A-G][^\s,.;:!?()«»“”"'’–—]*/gu
 
+const PITCH_WORD = /^[A-G](?:♭|♯|b|#|𝄫|𝄪)*-?[0-5]$/
+
+const tagFor = (word: string): string => (PITCH_WORD.test(word) ? 'note' : 'chord')
+
 const chordWords = (text: string): RegExpMatchArray[] =>
   [...text.matchAll(CHORD_WORD)].filter(
     ([word]) => parseNoteName(word) === null && readChordSymbol(word) !== null,
@@ -113,7 +117,7 @@ class Writer {
         if (chord === null) return escaped(run)
         n += 1
         numbers.set(chord, [...(numbers.get(chord) ?? []), n])
-        return `{% chord ${stringValue(chord)} /%}`
+        return `{% ${tagFor(chord)} ${stringValue(chord)} /%}`
       })
       .join('')
     const ownNumbers = new Map([...numbers].map(([chord, each]) => [chord, [...each]]))

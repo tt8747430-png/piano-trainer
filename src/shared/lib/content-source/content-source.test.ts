@@ -279,13 +279,20 @@ describe('writeSource', () => {
           data: {},
         },
         { kind: 'paragraph', text: { en: 'Play Am now.', ru: 'Сыграйте ля минор.' }, data: {} },
+        {
+          kind: 'paragraph',
+          text: { en: 'Middle C is C4.', ru: 'До первой октавы — C4.' },
+          data: {},
+        },
       ],
     })
     expect(source).toContain('{% chord "C6" /%} stands for {% chord "CMaj7" /%}.')
     expect(source).toContain('\nPlay Am now.\n')
+    expect(source).toContain('Middle C is {% note "C4" /%}.')
     expect(Object.values(catalog).map(({ src, tgt }) => [src, tgt])).toEqual([
       ['<1/> stands for <2/>.', '<1/> заменяет <2/>.'],
       ['Play Am now.', 'Сыграйте ля минор.'],
+      ['Middle C is <1/>.', 'До первой октавы — <1/>.'],
     ])
   })
 
