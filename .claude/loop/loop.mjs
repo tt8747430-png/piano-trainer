@@ -15,6 +15,7 @@ import {
   read,
   where,
 } from './paths.mjs'
+import { agentCommand, agentsCommand } from './agents.mjs'
 
 const USAGE = `node .claude/loop/loop.mjs <command> …  (from piano-trainer's root)
 
@@ -31,6 +32,11 @@ const USAGE = `node .claude/loop/loop.mjs <command> …  (from piano-trainer's r
       the ledger's Pending lines move to the top of Changes with that version
   research-index
       rewrite each piano-data/research/<app>/INDEX.md
+  agent <name> [--step k/n | --percent N] [--doing "…"] [--pid P]… [--unpid P]… [--done | --failed "why"]
+      an agent's progress (run from its worktree too: the status goes to the main checkout's .claude/loop/agents/)
+  agents [--reap] [--forget]
+      every agent's percent, what it does, when it last reported, and its processes: GHOST marks one left by a
+      finished or silent agent (--reap stops those); --forget drops finished agents with nothing left running
   corpus [folder]
       import every score under piano-data's choir folder (or the folder given) and report each one that loses a
       note or a word, in the import or in its MusicXML export`
@@ -358,5 +364,8 @@ const commands = {
     }
   },
 }
+
+commands.agent = () => agentCommand(args, flag, fail)
+commands.agents = () => agentsCommand(args)
 
 await (commands[command] ?? (() => fail(USAGE)))()
