@@ -11,3 +11,14 @@ export function savedObject<T>(value: unknown): Saved<T> {
   if (isRecord(value)) Object.assign(saved, value)
   return saved
 }
+
+export const unchangedSave = (saved: unknown): unknown => saved
+
+export function unionById<T>(
+  current: readonly T[],
+  recovered: readonly T[],
+  idOf: (item: T) => string,
+): T[] {
+  const held = new Set(current.map(idOf))
+  return [...current, ...recovered.filter((item) => !held.has(idOf(item)))]
+}

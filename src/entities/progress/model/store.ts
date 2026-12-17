@@ -7,6 +7,7 @@ import {
   isOneOf,
   isRecord,
   savedObject,
+  unionById,
   type SavingOptions,
 } from '@/shared/lib'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
@@ -37,6 +38,7 @@ import {
   type TrainerRecord,
 } from './types'
 import { songPlay, SONGS_KEPT } from './songs'
+import { PROGRESS_STEPS } from './steps'
 
 export const PROGRESS_STORAGE_KEY = 'pt-progress'
 export const PROGRESS_VERSION = 13
@@ -50,9 +52,40 @@ export const createProgressStore = (saving?: SavingOptions): ProgressStore =>
       version: PROGRESS_VERSION,
       initial: EMPTY_PROGRESS,
       read: sanitize,
+      steps: PROGRESS_STEPS,
+      recover: { discardedBelow: 13, merge: mergeProgress },
     },
     saving,
   )
+
+function mergeProgress(recovered: ProgressState, current: ProgressState): ProgressState {
+  const records = Object.fromEntries(
+    (
+      [
+        'learned',
+        'practised',
+        'answers',
+        'trainers',
+        'lessons',
+        'holds',
+        'read',
+        'tempos',
+        'seconds',
+        'keys',
+        'earned',
+        'firsts',
+        'exercised',
+        'songs',
+      ] as const
+    ).map((field) => [field, { ...recovered[field], ...current[field] }]),
+  )
+  return sanitize({
+    ...records,
+    days: [...new Set([...recovered.days, ...current.days])].sort(),
+    bestTake: Math.max(recovered.bestTake, current.bestTake),
+    history: unionById(current.history, recovered.history, (run) => run.id),
+  })
+}
 
 const isDate = (value: unknown): value is string =>
   typeof value === 'string' && !Number.isNaN(Date.parse(value))
