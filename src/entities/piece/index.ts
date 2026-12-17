@@ -72,7 +72,13 @@ export {
   type LayoutKind,
   type NotationRules,
 } from './model/piece-layout'
-export { choirPairOf, playersOf, restaffedPlayers, type ChoirVoice } from './model/players'
+export {
+  choirPairOf,
+  groupsOf,
+  playersOf,
+  restaffedPlayers,
+  type ChoirVoice,
+} from './model/players'
 export {
   formatOf,
   layoutOf,
@@ -80,6 +86,7 @@ export {
   partRef,
   withLayoutFormat,
   type LayoutRef,
+  type ResolvedLayout,
 } from './model/song-layouts'
 export {
   isOwnSongId,

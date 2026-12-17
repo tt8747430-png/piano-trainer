@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 import { createSettingsStore } from './store'
-import { errorReportsAdded, dailyGoalAdded } from './steps'
+import { errorReportsAdded, dailyGoalAdded, transposingFoldedIntoLayouts } from './steps'
 
 function storageWith(entries: Record<string, string>): Storage {
   const storage = createMemoryStorage()
@@ -39,6 +39,20 @@ describe('settings: error reports', () => {
   it('fills error reports on as the step from version 77', () => {
     expect(errorReportsAdded({ theme: 'dark' })).toEqual({ theme: 'dark', errorReports: true })
     expect(errorReportsAdded(null)).toBeNull()
+  })
+})
+
+describe('settings: the transposing score', () => {
+  it("leaves the view, as the pitch is now each score layout's, keeping the rest of the view", () => {
+    const view = { chordNames: false, transposing: true }
+    expect(transposingFoldedIntoLayouts({ scoreView: view })).toEqual({
+      scoreView: { chordNames: false },
+    })
+    const saved = JSON.stringify({ state: { scoreView: view }, version: 79 })
+    const storage = storageWith({ [SETTINGS_STORAGE_KEY]: saved })
+    expect(opened(storage).getState().scoreView).not.toHaveProperty('transposing')
+    expect(opened(storage).getState().scoreView.chordNames).toBe(false)
+    expect(storage.getItem(`${SETTINGS_STORAGE_KEY}.v79`)).toBe(saved)
   })
 })
 

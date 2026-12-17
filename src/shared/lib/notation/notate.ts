@@ -494,6 +494,15 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
           ),
         }
       : {}),
+    ...(layout.pitch === 'concert' && single.some(({ transposition }) => transposition)
+      ? {
+          concert: Object.fromEntries(
+            single.flatMap(({ transposition }, place) =>
+              transposition ? [[singleStaff(place), transposition]] : [],
+            ),
+          ),
+        }
+      : {}),
     measures: drawnAs(measures, layout.multiRests === true),
     ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
     ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),

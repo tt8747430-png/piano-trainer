@@ -9,7 +9,6 @@ export const SHEET_PARTS = [
   'voiceColours',
   'annotations',
   'outOfRange',
-  'transposing',
   'followPlayhead',
   'hearNotes',
   'hearChord',
@@ -19,7 +18,6 @@ export type SheetPart = (typeof SHEET_PARTS)[number]
 
 export const EDITING_PARTS = [
   'outOfRange',
-  'transposing',
   'followPlayhead',
 ] as const satisfies readonly SheetPart[]
 

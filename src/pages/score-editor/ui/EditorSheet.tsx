@@ -26,7 +26,14 @@ import {
   type MarkRef,
   notesOf,
 } from '@/features/edit-score'
-import { barAt, isHandLayer, staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
+import {
+  barAt,
+  fullLayout,
+  isHandLayer,
+  staffLayer,
+  type Layer,
+  type NoteLayer,
+} from '@/entities/piece'
 import { midi, type CurveSide, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
 import {
   chordKey,
@@ -125,7 +132,7 @@ export function EditorSheet({
     [selection, draft, layer],
   )
   const rangesShown = useSettings((state) => selectScoreView(state).outOfRange)
-  const transposing = useSettings((state) => selectScoreView(state).transposing)
+  const transposing = fullLayout(draft.layouts.score).pitch === 'written'
   const named = useSettings((state) => selectPractice(state).namedNotes)
   const shifts = useMemo(
     () => (transposing ? draft.staves.map((staff) => staff.transposition ?? 0) : []),

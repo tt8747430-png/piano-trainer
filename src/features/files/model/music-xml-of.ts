@@ -2,13 +2,20 @@ import {
   fullLayout,
   notationStyleOf,
   pageMm,
+  formatOf,
+  groupsOf,
+  layoutOf,
+  notationLayoutOf,
   type LayoutFormat,
+  type LayoutKind,
+  type LayoutRef,
+  type ResolvedLayout,
   type PieceMusic,
   barsOf,
   readDraft,
 } from '@/entities/piece'
 import { scoreToMusicXml } from '@/shared/lib/musicxml'
-import { notate } from '@/shared/lib/notation'
+import { isSingleStaff, notate, staffPlace, type StaffId } from '@/shared/lib/notation'
 import { songFileData, writeSongFileData } from './app-data'
 import { draftMusic } from './draft-music'
 
@@ -25,8 +32,8 @@ export interface SongFileNames {
   readonly piano: string
 }
 
-function pageOf(layout: LayoutFormat) {
-  const { margins, staffSize } = fullLayout(layout)
+function pageOf(layout: LayoutFormat | undefined, kind: LayoutKind) {
+  const { margins, staffSize } = fullLayout(layout, kind)
   const cm = (value: number) => value * 10
   return {
     ...pageMm(layout),
@@ -42,8 +49,32 @@ function pageOf(layout: LayoutFormat) {
 
 const SOFTWARE = 'Piano Trainer'
 
-export function musicXmlOf(music: PieceMusic, names: SongFileNames): string {
+function partsOf(music: PieceMusic, names: SongFileNames, layout: ResolvedLayout) {
+  const players = layout.players
+  const nameOf = (staves: readonly StaffId[]) => {
+    const [first] = staves
+    return first !== undefined && isSingleStaff(first)
+      ? (names.staffNames[staffPlace(first)] ?? '')
+      : names.piano
+  }
+  const parts = players.map((player) => ({ staves: player.staves, name: nameOf(player.staves) }))
+  const groups = groupsOf(music).flatMap((group) => {
+    const at = group.players.map((id) => players.findIndex((player) => player.id === id))
+    const from = Math.min(...at)
+    const to = Math.max(...at)
+    return at.length >= 2 && from >= 0 && to - from + 1 === at.length ? [{ from, to }] : []
+  })
+  return { parts, groups }
+}
+
+export function musicXmlOf(
+  music: PieceMusic,
+  names: SongFileNames,
+  ref: LayoutRef = 'score',
+): string {
   const draft = readDraft(music)
+  const layout = layoutOf(music, ref)
+  const format = formatOf(music.layouts, layout.ref)
   const placed = barsOf(draft)
   const firstBar = (section: number) => placed.findIndex((bar) => bar.section === section)
   const lineStarts = placed
@@ -53,7 +84,13 @@ export function musicXmlOf(music: PieceMusic, names: SongFileNames): string {
         (bar.line !== placed[index - 1]?.line || bar.section !== placed[index - 1]?.section),
     )
     .map((bar) => bar.index)
-  return scoreToMusicXml(notate(draftMusic(draft)), {
+  const score = notate(draftMusic(draft), {
+    ...notationLayoutOf(layout),
+    multiRests: false,
+    condensed: [],
+  })
+  return scoreToMusicXml(score, {
+    ...partsOf(music, names, layout),
     title: names.title,
     ...(names.composer ? { composer: names.composer } : {}),
     ...(names.lyricist ? { lyricist: names.lyricist } : {}),
@@ -64,7 +101,7 @@ export function musicXmlOf(music: PieceMusic, names: SongFileNames): string {
     staffNames: names.staffNames,
     pianoName: names.piano,
     pianoHidden: draft.leadSheet,
-    style: notationStyleOf(music.notation, music.layouts?.score),
+    style: notationStyleOf(music.notation, format),
     headings: (draft.sections.length < 2 ? [] : draft.sections)
       .map((_, section) => ({
         measure: firstBar(section),
@@ -74,6 +111,6 @@ export function musicXmlOf(music: PieceMusic, names: SongFileNames): string {
     lineStarts,
     appData: writeSongFileData(songFileData(draft)),
     software: SOFTWARE,
-    ...(music.layouts?.score ? { page: pageOf(music.layouts.score) } : {}),
+    page: pageOf(format, layout.kind),
   })
 }

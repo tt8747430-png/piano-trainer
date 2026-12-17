@@ -192,6 +192,7 @@ export interface Score {
   readonly tempoTo?: number
   readonly staves: readonly StaffId[]
   readonly transposed?: Readonly<Partial<Record<SingleStaff, number>>>
+  readonly concert?: Readonly<Partial<Record<SingleStaff, number>>>
   readonly measures: readonly Measure[]
   readonly pickup?: true
   readonly condensed?: Readonly<Partial<Record<SingleStaff, readonly SingleStaff[]>>>
