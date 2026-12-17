@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [restructure-8] Locales loaded per route (`piano-data/specs/restructure.md`, Will build 8)
 - [x] [restructure-3] No build input from build output (calm_kit.py reads Main/Laptop.dc.html) (`piano-data/specs/restructure.md`, Will build 3)
 - [x] [restructure-2] The canvas as a Python package with imports, not exec (`piano-data/specs/restructure.md`, Will build 2)
 - [x] [restructure-1] Tokens in one place: tokens.json feeding src/styles and the canvas kit (`piano-data/specs/restructure.md`, Will build 1)

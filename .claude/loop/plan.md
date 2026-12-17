@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
 - Area: `restructure`
-- Item: [restructure-4] Fold the output patches into the kit
-- Reached: restructure-3 done (piano-data, pushed); starting restructure-4
+- Item: [restructure-7] Content out of the bundle
+- Reached: restructure-8 done (3a00dd884; spec ruling waits for the canvas agent); starting restructure-7
 
 ## The owner's asks, verbatim (open)
 
@@ -31,5 +31,4 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [restructure-6] Incremental build and checks by input hash (`piano-data/specs/restructure.md`, Will build 6)
 - [ ] [restructure-2b] Split the canvas kit by role: `kit/base.py` and `kit/core.py` into tokens, icons, frames and parts (`piano-data/specs/restructure.md`, left for part 2)
 - [ ] [restructure-7] Content out of the bundle, one content script server (`piano-data/specs/restructure.md`, Will build 7)
-- [ ] [restructure-8] Locales loaded per route (`piano-data/specs/restructure.md`, Will build 8)
 - [ ] [content] A8 leftovers: recording, band styles, the order field, default pattern ids (477 rows published on `main`; its rulings go to a new `piano-data/specs/content.md`, from the code as it stands)
