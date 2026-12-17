@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [canvas] (handed to the restructure-4b agent) PROBLEM: on Pattern and Exercise the back button's tooltip says "Back to Practice" while it goes to Accompaniment or Finger technique (`TOP(tip=…)`). Found 2026-12-17.
 - [x] [restructure-4b] Drop the nine wasted first writes (Scales, Intervals, Progression, Exercise, Metronome, Tuner, ChordFinder, CircleOfFifths in `practice_pages.py`; Settings in `places.py`) and their page bodies, then fold the 35 version patches they leave (`piano-data/specs/restructure.md`, part 4's next step)
 - [x] [restructure-7b] `npm run content -- pull` also writes the canvas's `piano-data/design/canvas/data/*.json` (accompaniment, exercises, progressions) from the snapshot, in place of today's frozen copies (`piano-data/specs/restructure.md`, part 7's open end)
 - [x] [setup] PROBLEM: `.claude/hooks/agent-report.mjs` writes its record into the agent's working folder (an untracked `piano-data/.claude/loop/agents/`), not piano-trainer's `.claude/loop/agents/`. Found 2026-12-17.

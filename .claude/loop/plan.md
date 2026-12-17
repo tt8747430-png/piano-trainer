@@ -26,7 +26,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [canvas] (handed to the restructure-4b agent) PROBLEM: on Pattern and Exercise the back button's tooltip says "Back to Practice" while it goes to Accompaniment or Finger technique (`TOP(tip=…)`). Found 2026-12-17.
 - [ ] [restructure-4c] Canvas tidy after 4b: move the parts the moved boards still use (`SC_SHEETS`, `IV_SET`, `TILES`, `CF_NOTES`, `CIRCLE`, `CP_KEYS`…) out of `practice_pages.py` into their boards' modules, delete the dead `MODEBAR_L`; then fold the editor's 12 patches by letting the editor's body and script take the draft editor's additions (`piano-data/specs/restructure.md`, What stays patched)
 - [ ] [restructure-5] Smaller boards: shared style classes instead of inline styles (`piano-data/specs/restructure.md`, Will build 5)
 - [ ] [restructure-6] Incremental build and checks by input hash (`piano-data/specs/restructure.md`, Will build 6)
