@@ -35,12 +35,12 @@ still made first, then built at once: no "ok" awaited, every open choice decided
   a page of it. Never a second canvas.
 - **Generators:** `piano-data/design/canvas/`, a Python package: `kit/` (the parts), `boards/<area>.py` (one module
   per area, writing its phone `<Name>` at 402 wide and laptop `<Name>Laptop` at 1710 wide from the same parts and
-  state), `passes/` (steps run over the built boards). Each module imports the names it uses (`from kit.base import
+  state), `passes/` (steps run over the built boards). Each module imports the names it uses (`from kit.parts import
 GROUP`); `build.py` imports them in its `MODULES` order. Built boards land in `practice/project/*.dc.html`;
   `index.py` lists every page and board. A new area is a new `boards/` module, a line in `MODULES` and a page in
   `index.py`.
-- **The kit:** `kit/base.py` (`GROUP`, `BSHEET`, `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`) and
-  `kit/calm.py` (`PAGE`, `SHEET`, `INK`, `SOFT`, `FILL`, `LINE`, `LINK`, `ACCENT`, `SHADOW`, `PALETTE.x`, `DAY.x`,
+- **The kit:** `kit/parts.py` (`GROUP`, `BSHEET`, `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`) and
+  `kit/tokens.py` (`PAGE`, `SHEET`, `INK`, `SOFT`, `FILL`, `LINE`, `LINK`, `ACCENT`, `SHADOW`, `PALETTE.x`, `DAY.x`,
   `TOKA`), whose colours come from the app's `src/styles/tokens.json`; never write a colour literal. Call helpers,
   never copy their markup; a change to the kit is ours to make, and the report names every board it changes.
 - **Build and check:** `rebuild.sh` runs the build, `index.py`, `checks/regress.py` and

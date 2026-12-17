@@ -166,7 +166,7 @@ For each needed component, use this discovery order:
 
 1. The same thing already drawn on a board of this area.
 2. A part this area's generator already defines.
-3. The shared kit (`kit/base.py`, `kit/calm.py`).
+3. The shared kit (`kit/parts.py`, `kit/tokens.py`).
 4. The app's own component in `shared/ui`, drawn as it looks there.
 5. A platform control only where the product already uses one.
 6. A new local proposed component as the final option.
