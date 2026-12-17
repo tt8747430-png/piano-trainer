@@ -24,11 +24,12 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: A8: content to the database
-- Reached: all 475 items published (piano-data 829a479); next: the app reads every kind from the snapshot, then the content files go
+- Item: A8 code: every kind from the snapshot, then the content files go (agent in a worktree)
+- Reached: agent started; review and merge on its report
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "Start A8 code" (the app reads every content kind from the snapshot; content ids become strings; the content `.ts` files and the build's fallback go)
 - [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "continue with the a8 content to the database"
 - [ ] (owner, 2026-12-16, twenty-second; cloud session 01BrtnH1) "i want a full dorico song with all its features and also including the separate chour voices and condense or separate in four or two staves (check the dorico implementations and features)"
 - [ ] (owner, 2026-12-16, twenty-first; cloud session 01BrtnH1) "i want lessons and courses and all matching and content to be like the babel mo and po filess structure but in markdown as we edit them also in markdown: check and find something better, improve the structure and architecture design and so on" and "and for the songs i want like the dorico format and structure does and i can open a separate party along the song and so on so the features of the song" (first: research the content format and the song format on merit, decide, write the spec, then build)
