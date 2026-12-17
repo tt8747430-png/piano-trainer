@@ -112,7 +112,7 @@ export const SYSTEM_SPACE: Range = { min: 2, max: 16, step: 0.5, standard: 10 }
 export const NOTE_SPACING: Range = { min: 0, max: 100, step: 5, standard: 50 }
 export const BARS_PER_LINE = { min: 1, max: 8 } as const
 
-const PITCHES = ['concert', 'written'] as const
+export const PITCHES = ['concert', 'written'] as const
 type Pitch = (typeof PITCHES)[number]
 
 export type LayoutKind = 'score' | 'part' | 'custom'

@@ -84,7 +84,7 @@ function choirPairs(players: readonly Player[]): PlayerId[][] {
   ].flatMap(([upper, lower]) => (upper && lower ? [[upper.id, lower.id]] : []))
 }
 
-function condenseGroupsOf(music: LaidOut, format: LayoutFormat | undefined): CondenseGroups {
+export function condenseGroupsOf(music: LaidOut, format: LayoutFormat | undefined): CondenseGroups {
   if (format?.condenseGroups) return format.condenseGroups
   const players = playersOf(music)
   return groupsOf(music)

@@ -59,6 +59,7 @@ export {
   MUSIC_FONTS,
   NOTE_SPACING,
   ORIENTATIONS,
+  PITCHES,
   PAGE_SIZE_GROUPS,
   pageMm,
   savedLayout,
@@ -79,7 +80,9 @@ export {
   restaffedPlayers,
   type ChoirVoice,
 } from './model/players'
+export type { Player } from './model/types'
 export {
+  condenseGroupsOf,
   formatOf,
   layoutOf,
   notationLayoutOf,
