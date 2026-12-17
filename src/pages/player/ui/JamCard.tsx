@@ -1,0 +1,80 @@
+import { useTranslation } from 'react-i18next'
+import type { JamBar, JamChord, JamSetup } from '@/features/jam'
+import { useKeyName } from '@/shared/i18n'
+import { cn } from '@/shared/lib'
+import { degreeNumeral, jamNumeral, jamSymbol } from '../model/jam-names'
+
+const BEATS = [1, 2, 3, 4] as const
+
+export function JamCard({
+  setup,
+  prompt,
+  last,
+  first,
+  beat,
+}: {
+  setup: JamSetup
+  prompt: JamChord | null
+  last: JamBar | null
+  first: boolean
+  beat: number
+}) {
+  const { t } = useTranslation('player')
+  const keyName = useKeyName()
+  const ready = beat === 0
+  const played = last?.played ?? null
+  return (
+    <section
+      aria-label={t('jam.nextChord')}
+      aria-live="polite"
+      className="flex h-58 flex-col items-center justify-center gap-2 rounded-keys bg-card px-4 py-6 text-center ring-1 ring-border lg:h-75"
+    >
+      <span className="text-subhead font-semibold text-muted-foreground">
+        {first ? t('jam.ready') : t('jam.next')}
+      </span>
+      {ready ? (
+        <>
+          <span className="font-display text-5xl/[1.05] font-bold whitespace-nowrap lg:text-[4rem]/[1.05]">
+            {keyName(setup.key)}
+          </span>
+          <span className="text-lg text-muted-foreground">
+            {t('jam.chordCount', { count: setup.length })}
+          </span>
+        </>
+      ) : prompt ? (
+        <>
+          <span className="font-display text-[4rem]/[1.05] font-bold whitespace-nowrap lg:text-[6rem]/[1.05]">
+            {jamSymbol(prompt)}
+          </span>
+          <span className="font-display text-2xl/[1.05] font-semibold text-muted-foreground lg:text-3xl/[1.05]">
+            {jamNumeral(prompt, setup.key)}
+          </span>
+        </>
+      ) : (
+        <>
+          <span className="font-display text-5xl/[1.05] font-bold whitespace-nowrap lg:text-[4rem]/[1.05]">
+            {t('jam.any')}
+          </span>
+          <span className="text-lg text-muted-foreground">
+            {played
+              ? t('jam.notAgain', { numeral: degreeNumeral(played.degree, setup.key) })
+              : t('jam.inKey', { key: keyName(setup.key) })}
+          </span>
+        </>
+      )}
+      <span
+        role="img"
+        aria-label={t('jam.beat', { beat })}
+        className={cn('mt-2 flex gap-3', ready && 'invisible')}
+      >
+        {BEATS.map((each) => (
+          <span
+            key={each}
+            aria-hidden
+            className={cn('size-3 rounded-pill', each <= beat ? 'bg-foreground' : 'bg-border')}
+          />
+        ))}
+      </span>
+    </section>
+  )
+}

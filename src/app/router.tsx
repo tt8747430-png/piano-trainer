@@ -54,12 +54,15 @@ import {
   exampleSearch,
   EXERCISE_KEPT,
   exerciseSearch,
+  JAM_KEPT,
+  jamSearch,
   PLAYER_KEPT,
   playerSearch,
   PROGRESSION_KEPT,
   progressionPlayerSearch,
   readChromaticSearch,
   readExerciseSearch,
+  readJamSearch,
   readPlayerSearch,
   readProgressionPlayerSearch,
   readWalkSearch,
@@ -824,6 +827,14 @@ const chromaticRoute = createRoute({
   component: lazyRouteComponent(playerScreens, 'ChromaticPlayerPage'),
 })
 
+const jamRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/play/jam',
+  ...jamSearch,
+  ...remembered(readJamSearch, JAM_KEPT),
+  component: lazyRouteComponent(playerScreens, 'JamPlayerPage'),
+})
+
 const progressionPlayerRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/play/progression',
@@ -985,6 +996,7 @@ const routeTree = rootRoute.addChildren([
     checkRoute,
     walkRoute,
     chromaticRoute,
+    jamRoute,
     progressionPlayerRoute,
   ]),
   fullScreenRoute.addChildren([

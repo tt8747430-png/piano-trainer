@@ -77,6 +77,7 @@ export {
   beatHeard,
   beatsOf,
   beatSounds,
+  clicksAtVolume,
   clampBpm,
   goOnFrom,
   METRONOME_METERS,

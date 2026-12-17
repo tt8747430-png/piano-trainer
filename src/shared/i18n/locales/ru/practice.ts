@@ -135,6 +135,7 @@ export const practice: LocaleResources['practice'] = {
     chordsInScale: 'Аккорды: {{scale}}',
     onCircleOfFifths: 'На квинтовом круге',
     practiseIn: 'Отработать {{scale}} в плеере',
+    jam: 'Джем',
     settings: 'Настройки гаммы',
     compare: { label: 'Сравнить с', none: 'Ни с чем' },
     label: 'Гамма',
