@@ -6,5 +6,6 @@ export function waitingIn(overview: Overview): AdminCounts {
     ...(overview.reports > 0 ? { reports: overview.reports } : {}),
     ...(overview.errorsThisWeek > 0 ? { errors: overview.errorsThisWeek } : {}),
     ...(overview.unpublished > 0 ? { drafts: overview.unpublished } : {}),
+    ...(overview.textsLeft > 0 ? { texts: overview.textsLeft } : {}),
   }
 }

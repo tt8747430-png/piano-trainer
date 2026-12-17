@@ -1,1 +1,7 @@
-export { AdminPage, AdminSectionPage, isAdminSection } from '@/pages/admin'
+export {
+  AdminPage,
+  AdminSectionPage,
+  isAdminSection,
+  isTextKind,
+  TextEditorPage,
+} from '@/pages/admin'

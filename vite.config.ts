@@ -163,7 +163,7 @@ const PIANO_SAMPLES = `${SAMPLES_BASE}${SAMPLE_SETS.piano}/`
 export const workbox = {
   globPatterns: ['**/*.{js,css,html,svg,png,ico,woff2,m4a,wav,glb}'],
   maximumFileSizeToCacheInBytes: PRECACHE_ENGRAVER_LIMIT,
-  globIgnores: ['**/apple-splash-*.png', `${PIANO_SAMPLES.slice(1)}**`],
+  globIgnores: ['**/apple-splash-*.png', '**/SourceEditor-*.js', `${PIANO_SAMPLES.slice(1)}**`],
   runtimeCaching: [
     {
       urlPattern: new RegExp(`${literal(SAMPLES_BASE)}[^/]+/${literal(SAMPLE_MANIFEST)}$`),

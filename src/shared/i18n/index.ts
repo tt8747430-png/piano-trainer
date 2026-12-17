@@ -1,6 +1,6 @@
 import i18n, { type Namespace, type TFunction } from 'i18next'
-import { use, useCallback } from 'react'
-import { initReactI18next } from 'react-i18next'
+import { createElement, use, useCallback, useMemo, type ReactNode } from 'react'
+import { I18nextProvider, initReactI18next } from 'react-i18next'
 import { en } from './locales/en'
 import { inEveryLocale, type LocalText } from './local-text'
 import { LOCALES, type Locale } from './locale'
@@ -73,6 +73,16 @@ export function useEveryLocale<N extends Namespace>(
     (say) => inEveryLocale((locale) => say(i18n.getFixedT(locale, namespace))),
     [namespace],
   )
+}
+
+export function InLocale({ locale, children }: { locale: Locale; children: ReactNode }) {
+  use(localeReady(locale))
+  const scoped = useMemo(() => {
+    const clone = i18n.cloneInstance({ lng: locale })
+    void clone.changeLanguage(locale)
+    return clone
+  }, [locale])
+  return createElement(I18nextProvider, { i18n: scoped }, children)
 }
 
 export { i18n }

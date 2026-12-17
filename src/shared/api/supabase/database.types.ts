@@ -53,6 +53,44 @@ export interface Database {
         }
         Relationships: []
       }
+      content_catalogs: {
+        Row: {
+          entries: Json
+          id: string
+          kind: string
+          lang: string
+          source_rev: number
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          entries?: Json
+          id: string
+          kind: string
+          lang: string
+          source_rev: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          entries?: Json
+          id?: string
+          kind?: string
+          lang?: string
+          source_rev?: number
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'content_catalogs_kind_id_fkey'
+            columns: ['kind', 'id']
+            isOneToOne: false
+            referencedRelation: 'content_sources'
+            referencedColumns: ['kind', 'id']
+          },
+        ]
+      }
       content_drafts: {
         Row: {
           body: Json
@@ -74,6 +112,53 @@ export interface Database {
         Relationships: [
           {
             foreignKeyName: 'content_drafts_kind_id_fkey'
+            columns: ['kind', 'id']
+            isOneToOne: true
+            referencedRelation: 'content_items'
+            referencedColumns: ['kind', 'id']
+          },
+        ]
+      }
+      content_memory: {
+        Row: { lang: string; src: string; src_hash: string; tgt: string; updated_at: string }
+        Insert: { lang: string; src: string; src_hash: string; tgt: string; updated_at?: string }
+        Update: {
+          lang?: string
+          src?: string
+          src_hash?: string
+          tgt?: string
+          updated_at?: string
+        }
+        Relationships: []
+      }
+      content_sources: {
+        Row: {
+          id: string
+          kind: string
+          rev: number
+          source_md: string
+          updated_at: string
+          updated_by: string | null
+        }
+        Insert: {
+          id: string
+          kind: string
+          rev?: number
+          source_md: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Update: {
+          id?: string
+          kind?: string
+          rev?: number
+          source_md?: string
+          updated_at?: string
+          updated_by?: string | null
+        }
+        Relationships: [
+          {
+            foreignKeyName: 'content_sources_kind_id_fkey'
             columns: ['kind', 'id']
             isOneToOne: true
             referencedRelation: 'content_items'

@@ -18,6 +18,7 @@ export const FILE_FORMATS = {
   jpeg: { extension: 'jpg', type: 'image/jpeg' },
   webp: { extension: 'webp', type: 'image/webp' },
   zip: { extension: 'zip', type: 'application/zip' },
+  po: { extension: 'po', type: 'text/x-gettext-translation;charset=utf-8' },
 } as const satisfies Readonly<Record<string, FileFormat>>
 
 export const fileNamed = (title: string, format: FileFormat): string =>

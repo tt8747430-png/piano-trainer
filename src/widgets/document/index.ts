@@ -1,4 +1,4 @@
-export { LessonView, type UpLink } from './ui/LessonView'
+export { LessonSections, LessonView, type UpLink } from './ui/LessonView'
 
 export { AboutView } from './ui/AboutView'
 

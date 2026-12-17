@@ -120,6 +120,26 @@ const NODE_ATTRIBUTES: Readonly<Record<string, Attributes>> = {
   paragraph: STYLE,
 }
 
+export interface TagSchema {
+  readonly name: string
+  readonly block: readonly string[]
+  readonly inline: readonly string[]
+  readonly required: readonly string[]
+  readonly paired: boolean
+}
+
+export const TAG_SCHEMAS: readonly TagSchema[] = Object.entries(TAG_DECLARATIONS).map(
+  ([name, { block = {}, inline = {}, paired }]) => ({
+    name,
+    block: Object.keys(block),
+    inline: Object.keys(inline),
+    required: Object.entries({ ...block, ...inline }).flatMap(([key, { required }]) =>
+      required ? [key] : [],
+    ),
+    paired: paired === true,
+  }),
+)
+
 export const FRONT_TEXTS: readonly string[] = ['title', 'summary', 'line', 'goal']
 
 export function textAttributes(name: string, inline: boolean): readonly string[] {

@@ -3,6 +3,7 @@ import {
   Plug,
   ChartColumn,
   FileText,
+  Languages,
   Flag,
   Database,
   History,
@@ -130,6 +131,7 @@ export const ADMIN_SECTIONS = [
   'errors',
   'activity',
   'drafts',
+  'texts',
   'components',
 ] as const
 export type AdminSection = (typeof ADMIN_SECTIONS)[number]
@@ -147,6 +149,7 @@ export const ADMIN_PICTURES: Readonly<Record<AdminSection, { icon: LucideIcon; p
   errors: { icon: Bug, paint: 'sand' },
   activity: { icon: History, paint: 'grass' },
   drafts: { icon: FileText, paint: 'yellow' },
+  texts: { icon: Languages, paint: 'grass' },
   components: { icon: LayoutGrid, paint: 'lilac' },
 }
 
@@ -197,6 +200,6 @@ export function settingsParentOf(
 
 export function opensInDialog(path: string): boolean {
   if (isAtSlashed(path, SETTINGS)) return true
-  if (isUnder(path, '/legal')) return false
+  if (isUnder(path, '/legal') || path.startsWith(`${ADMIN}/texts/`)) return false
   return settingsPlaceOf(path) !== null
 }

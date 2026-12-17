@@ -22,6 +22,7 @@ import { AdminGroupPage, GroupsTab } from './GroupsTab'
 import { OverviewTab } from './OverviewTab'
 import { ReportsTab } from './ReportsTab'
 import { SwitchesTab } from './SwitchesTab'
+import { TextsTab } from './TextsTab'
 
 const SECTIONS: Readonly<Record<AdminSection, () => JSX.Element>> = {
   overview: OverviewTab,
@@ -33,6 +34,7 @@ const SECTIONS: Readonly<Record<AdminSection, () => JSX.Element>> = {
   errors: ErrorsTab,
   activity: ActivityTab,
   drafts: DraftsTab,
+  texts: TextsTab,
   components: ComponentsTab,
 }
 

@@ -1,4 +1,5 @@
 import type { AdminAccount, ErrorEntry } from '@/shared/api/admin'
+import type { Counts } from '@/shared/lib/content-source'
 import { groupErrors } from './group-errors'
 
 export interface Overview {
@@ -12,6 +13,7 @@ export interface Overview {
   readonly errorsThisWeek: number
   readonly errorKinds: number
   readonly unpublished: number
+  readonly textsLeft: number
 }
 
 const WEEK = 7 * 24 * 60 * 60 * 1000
@@ -22,11 +24,13 @@ export function overviewOf(
     errors,
     reports,
     drafts,
+    texts,
   }: {
     accounts: readonly AdminAccount[]
     errors: readonly ErrorEntry[]
     reports: readonly { readonly reportedAt: string }[]
     drafts: readonly { readonly published: boolean }[]
+    texts: readonly Pick<Counts, 'untranslated' | 'fuzzy'>[]
   },
   now: Date,
   page = 50,
@@ -52,5 +56,6 @@ export function overviewOf(
     errorsThisWeek: weekErrors.length,
     errorKinds: groupErrors(weekErrors).length,
     unpublished: drafts.filter((each) => !each.published).length,
+    textsLeft: texts.reduce((sum, { untranslated, fuzzy }) => sum + untranslated + fuzzy, 0),
   }
 }

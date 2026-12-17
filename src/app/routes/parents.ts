@@ -108,6 +108,8 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/admin': toSettings,
   '/shell/admin/$section': ({ wide }) => (wide ? null : up({ to: '/admin' })),
   '/shell/admin/groups/$group': () => up({ to: '/admin/$section', params: { section: 'groups' } }),
+  '/shell/admin/texts/$kind/$textId': () =>
+    up({ to: '/admin/$section', params: { section: 'texts' } }),
   '/shell/legal/privacy': toAbout,
   '/shell/legal/terms': toAbout,
   '/shell/account/sign-in': accountUp,

@@ -11,6 +11,7 @@ import {
   createCloud,
   createContent,
   createContentEditing,
+  createContentSources,
   createErrorReporter,
   createContentUpdates,
   createFeatures,
@@ -73,6 +74,7 @@ createRoot(rootElement).render(
       admin={createAdmin(backend)}
       features={createFeatures(backend)}
       contentEditing={createContentEditing(backend)}
+      contentSources={createContentSources(backend)}
       errors={errors}
       router={router}
     />
