@@ -172,6 +172,7 @@ export function songOfMidi(
     durationTicks: n.durationTicks,
   })
   const handNotes = { rh: hands.rh.map(spelled), lh: hands.lh.map(spelled) }
+  const staffNotes = single.map(({ notes }) => notes.map(spelled))
 
   const end = [...hands.rh, ...hands.lh, ...single.flatMap((each) => each.notes)].reduce(
     (latest, n) => Math.max(latest, n.startTick + n.durationTicks),
@@ -187,12 +188,13 @@ export function songOfMidi(
     heard = change.quarters
     const at = tickOf(change.tick)
     const mark = Math.round(change.quarters / perBeat)
-    const reached = [handNotes.rh, handNotes.lh]
-      .map(
-        (notes) =>
-          notes.filter((n) => n.startTick >= at).sort((a, b) => a.startTick - b.startTick)[0],
+    const reached = [handNotes.rh, handNotes.lh, ...staffNotes]
+      .flat()
+      .filter((n) => n.startTick >= at)
+      .reduce<DraftNote | undefined>(
+        (first, n) => (first === undefined || n.startTick < first.startTick ? n : first),
+        undefined,
       )
-      .find((n) => n !== undefined)
     if (reached && mark >= MARK_TEMPO.min && mark <= MARK_TEMPO.max) marked.set(reached, mark)
     else leave('tempos')
   }
@@ -224,13 +226,13 @@ export function songOfMidi(
         ),
       }
     }),
-    staves: single.map(({ part, notes }) => ({
+    staves: single.map(({ part, notes }, i) => ({
       ...(part.name ? { name: part.name.slice(0, 40) } : {}),
       clef:
         notes.length > 0 && notes.reduce((s, n) => s + n.midi, 0) / notes.length < BASS_BELOW
           ? 'bass'
           : 'treble',
-      notes: notes.map(spelled),
+      notes: (staffNotes[i] ?? []).map(withTempo),
     })),
     leadSheet: rh.length + lh.length + split.length === 0 && single.length > 0,
     lyricsOn: 'rh',

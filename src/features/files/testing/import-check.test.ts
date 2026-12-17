@@ -102,6 +102,31 @@ describe('importLosses', () => {
     expect(await importLosses(held, 'held.mid')).toEqual([])
   })
 
+  it('keeps a tempo change in a score of three voices, none of them piano', async () => {
+    const voices = [72, 64, 48].map((key, i) => ({
+      events: [
+        ...(i === 0
+          ? [
+              { kind: 'time' as const, count: 4, unit: 4, click: 24, tick: 0 },
+              { kind: 'tempo' as const, quarters: 100, tick: 0 },
+              { kind: 'tempo' as const, quarters: 60, tick: 4 * QUARTER },
+            ]
+          : []),
+        ...noteEvents(
+          Array.from({ length: 8 }, (_, beat) => ({
+            key,
+            on: beat * QUARTER,
+            off: (beat + 1) * QUARTER,
+            velocity: 80,
+          })),
+          i,
+        ),
+      ],
+      end: 8 * QUARTER,
+    }))
+    expect(await importLosses(standardMidiFile(voices), 'choir.mid')).toEqual([])
+  })
+
   it('keeps a chord tied over the bar line beside the next bar’s first chord', async () => {
     expect(await importLosses(overTheBarLine, 'over.mid')).toEqual([])
   })
