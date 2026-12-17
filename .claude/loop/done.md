@@ -5,3 +5,4 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [setup] Finish the Claude setup: `CLAUDE.md`, settings, `.claude/SKILLS.md`, the design-review, piano-ui, ux-writing and canvas-design skills checked and committed.

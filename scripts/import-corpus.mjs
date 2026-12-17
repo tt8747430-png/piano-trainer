@@ -1,5 +1,3 @@
-// Imports every score under a folder and reports each one that loses a note or a word,
-// in the import or in its MusicXML export.  Usage: npm run corpus -- <folder>
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'

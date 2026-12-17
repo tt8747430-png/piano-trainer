@@ -26,7 +26,7 @@ if (input.hook_event_name === 'SubagentStart') {
       hookSpecificOutput: {
         hookEventName: 'SubagentStart',
         additionalContext:
-          `Report your progress so the owner sees it live (owner's rule). Name: ${name}. ` +
+          `Report your progress so it shows live. Name: ${name}. ` +
           `Right away and at the start of each step of your task run: node ${script} agent ${name} --step <k>/<n> --doing "<one line>" ` +
           `(or --percent N for finer progress), from your working folder. ` +
           `Register every long-running process you start (dev server, background test run, browser) with --pid <PID> and, when you stop it, --unpid <PID>. ` +

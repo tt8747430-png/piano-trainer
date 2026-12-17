@@ -18,14 +18,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-17, third; local session) "and cleanup also all the local skils history like the loop or other owner way history and move to archive in the piano data, we need clean start"
 
 - [ ] (owner, 2026-12-17, fourth; local session) "and all the skills that cite me directly improve and refactor and so on, and by owner skills history i make such things like feedback log and other. check across all the skills"
-- [ ] (owner, 2026-12-17, fifth; local session) "now start the loop and commit properly"
+- [ ] (owner, 2026-12-17, fifth; local session) "now start the loop and commit properly", then "no, what i meant is to start the refactoring of the design and other thigns we talked about"
 
 - [ ] (owner, 2026-12-17; cloud session 01BrtnH1, merged in from `main`) "continue with the a8 content to the database"
 
 ## Queue (open)
 
-- [ ] [setup] Finish the Claude setup: `CLAUDE.md`, settings, `.claude/SKILLS.md`, the design-review, piano-ui, ux-writing and canvas-design skills checked and committed.
-- [ ] [content] A8 leftovers: recording, band styles, the order field, default pattern ids (`piano-data/specs/consolidation.md`; 477 rows published on `main`)
 - [ ] [restructure-1] Tokens in one place: tokens.json feeding src/styles and the canvas kit (`piano-data/specs/restructure.md`, Will build 1)
 - [ ] [restructure-2] The canvas as a Python package with imports, not exec (`piano-data/specs/restructure.md`, Will build 2)
 - [ ] [restructure-3] No build input from build output (calm_kit.py reads Main/Laptop.dc.html) (`piano-data/specs/restructure.md`, Will build 3)
@@ -34,3 +32,4 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [restructure-6] Incremental build and checks by input hash (`piano-data/specs/restructure.md`, Will build 6)
 - [ ] [restructure-7] Content out of the bundle, one content script server (`piano-data/specs/restructure.md`, Will build 7)
 - [ ] [restructure-8] Locales loaded per route (`piano-data/specs/restructure.md`, Will build 8)
+- [ ] [content] A8 leftovers: recording, band styles, the order field, default pattern ids (477 rows published on `main`; its rulings go to a new `piano-data/specs/content.md`, from the code as it stands)
