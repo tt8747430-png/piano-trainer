@@ -1,0 +1,75 @@
+# Skills for this project
+
+Every skill a Claude Code session in this repo loads, and where each one comes from, so a cloud
+session is set up the same as a local one. The settings live in `.claude/settings.json`
+(committed); nothing about skills belongs in `.claude/settings.local.json`.
+
+## How it is set up
+
+| What | Where | Effect |
+|---|---|---|
+| Repo skills | `.claude/skills/` | Committed; load everywhere |
+| Skill versions | `skills-lock.json` | Source and commit of each repo skill, for `npx skills update` |
+| Auto-update | SessionStart hook in `.claude/settings.json` | Runs `npx skills update -p -y` in the background at startup |
+| Plugins | `enabledPlugins` in `.claude/settings.json` | vercel and supabase, from `claude-plugins-official` |
+| MCP servers | `.mcp.json` + `enabledMcpjsonServers` | supabase |
+| Turned-off skills | `skillOverrides` in `.claude/settings.json` | Duplicates of repo skills, and skills unrelated to this app |
+
+Skills update with `npx skills update -p`. To add one: `npx skills add <owner/repo> --skill <name> -a claude-code -y`,
+then add it to the table below.
+
+## Repo skills: `.claude/skills/`
+
+| Skill | Source | Purpose |
+|---|---|---|
+| supabase | supabase/agent-skills | Supabase database, auth, edge functions, RLS |
+| supabase-postgres-best-practices | supabase/agent-skills | Schema, migrations, indexes, queries |
+| shadcn | shadcn-ui/ui | shadcn/ui components |
+| frontend-design | anthropics/skills | Visual design direction |
+| react-best-practices | vercel/vercel-plugin | React performance rules |
+| vercel-cli | vercel/vercel-plugin | Vercel CLI usage |
+| deployments-cicd | vercel/vercel-plugin | Deploys, promotions, rollbacks |
+| env-vars | vercel/vercel-plugin | Environment variables |
+| client-side-security | vercel/vercel-plugin | CSP and security headers |
+| cdn-caching | vercel/vercel-plugin | Vercel CDN caching |
+| claude-md-improver | anthropics/claude-plugins-official | Audit CLAUDE.md files |
+| claude-automation-recommender | anthropics/claude-plugins-official | Suggest Claude Code automations |
+| find-skills | vercel-labs/skills | Find and install skills |
+| revise-claude-md | copied from the claude-md-management plugin's command | Add session learnings to CLAUDE.md. Not in `skills-lock.json`: no updates |
+
+## From plugins (enabled in `.claude/settings.json`)
+
+| Plugin | Skills left on | Why the rest are off |
+|---|---|---|
+| vercel | deploy, env, status (commands) | Repo has its own copies, or the app doesn't use the product (AI, functions, flags, storage…) |
+| supabase | none | Both skills are in the repo |
+
+The vercel and supabase plugins also provide their MCP tools and hooks, which is why they stay enabled.
+
+## From the claude.ai account (load wherever you are signed in)
+
+| Source | Skills on | Skills off |
+|---|---|---|
+| anthropic-skills | chrome-browser, computer-use (local only) | xlsx, docx, docs, pdf, pptx, android-widget-builder, iphone-widget-builder, built-in-browser |
+| mobbin plugin | best-practices, plain-writing, redesign-screen, search | none |
+| modern-web-guidance plugin | modern-web-guidance, chrome-extensions | none |
+| cowork-plugin-management plugin | none | cowork-plugin-customizer, create-cowork-plugin |
+| Firecrawl connector | firecrawl, read-docs, firecrawl-deep-research, design, seo-audit | 16 general-research skills (shopping, flights, jobs, leads, markets…) |
+
+## Turned off because they duplicate repo skills
+
+Plugins installed for the user (not by this repo) would otherwise load a second copy:
+`vercel:*` for the six Vercel skills above, `supabase:supabase`, `supabase:supabase-postgres-best-practices`,
+`claude-md-management:claude-md-improver`, `claude-md-management:revise-claude-md`,
+`claude-code-setup:claude-automation-recommender`. Personal skills `reverse-engineer-anything` and
+`terminal-browser` are off as unrelated.
+
+## Built into Claude Code
+
+| Group | Skills |
+|---|---|
+| Code quality | code-review, simplify, security-review, init |
+| Running work | loop, schedule, run, ship, steward, workflow-authoring |
+| Settings | update-config, fewer-permission-prompts, keybindings-help |
+| Claude and approvals | claude-api, claude-approvals, eval-builder |
+| Other | plugin-authoring, dataviz, computer-use, claude-in-chrome (these two need the local machine) |

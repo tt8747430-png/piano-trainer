@@ -1,5 +1,68 @@
 {
   "skills": {
+    "cdn-caching": {
+      "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
+      "computedHash": "5138d8e5460c1edeb64ab40911f9728faabb762d5924aff33819ca7bed0475d4",
+      "skillPath": "skills/cdn-caching/SKILL.md",
+      "source": "vercel/vercel-plugin",
+      "sourceType": "github"
+    },
+    "claude-automation-recommender": {
+      "commit": "03ee161f621d745fa84a4b88e935cebdbf446fd3",
+      "computedHash": "2b9bb52772489edf6b2d5ee8b50051267b2e3bd92534c7059a4be97e8cd84294",
+      "skillPath": "plugins/claude-code-setup/skills/claude-automation-recommender/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "claude-md-improver": {
+      "commit": "03ee161f621d745fa84a4b88e935cebdbf446fd3",
+      "computedHash": "d6067bb87758243b6817ae021a0b72e409db8919cec22a4cdfc053cd5b269622",
+      "skillPath": "plugins/claude-md-management/skills/claude-md-improver/SKILL.md",
+      "source": "anthropics/claude-plugins-official",
+      "sourceType": "github"
+    },
+    "client-side-security": {
+      "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
+      "computedHash": "07a83f14ab2f1b2775dae02e8888d592e181d8562aff74bc39d1471b86b8daa7",
+      "skillPath": "skills/client-side-security/SKILL.md",
+      "source": "vercel/vercel-plugin",
+      "sourceType": "github"
+    },
+    "deployments-cicd": {
+      "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
+      "computedHash": "2f0c1154130f55d32d2d34820a867fe432e297e08f8f05644b6ce6e023cb9c90",
+      "skillPath": "skills/deployments-cicd/SKILL.md",
+      "source": "vercel/vercel-plugin",
+      "sourceType": "github"
+    },
+    "env-vars": {
+      "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
+      "computedHash": "e51800706c8739419e94d8fc58abbb361accea5c2f9730c655b6bf6bbbf490d3",
+      "skillPath": "skills/env-vars/SKILL.md",
+      "source": "vercel/vercel-plugin",
+      "sourceType": "github"
+    },
+    "find-skills": {
+      "commit": "97dc068369c333513f644050f39315cb745d73d4",
+      "computedHash": "eef1286b68248a1e06278bc21833a44f61d0bc9bea17a3191cc2a254b15313c7",
+      "skillPath": "skills/find-skills/SKILL.md",
+      "source": "vercel-labs/skills",
+      "sourceType": "github"
+    },
+    "frontend-design": {
+      "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
+      "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
+      "skillPath": "skills/frontend-design/SKILL.md",
+      "source": "anthropics/skills",
+      "sourceType": "github"
+    },
+    "react-best-practices": {
+      "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
+      "computedHash": "af3106400814fce1ea9f773d27d36999938054b5fcccb9ab5e89c5278ebb4f34",
+      "skillPath": "skills/react-best-practices/SKILL.md",
+      "source": "vercel/vercel-plugin",
+      "sourceType": "github"
+    },
     "shadcn": {
       "commit": "a934a52d241f9c6648a153680ea52bd13eb924a1",
       "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
@@ -22,6 +85,13 @@
       "installMode": "copy",
       "skillPath": "skills/supabase-postgres-best-practices/SKILL.md",
       "source": "supabase/agent-skills",
+      "sourceType": "github"
+    },
+    "vercel-cli": {
+      "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
+      "computedHash": "7409bddc299db91a2db312ecb8d09b5cb36a66e9cf7cc901ed83840b3575886d",
+      "skillPath": "skills/vercel-cli/SKILL.md",
+      "source": "vercel/vercel-plugin",
       "sourceType": "github"
     }
   },

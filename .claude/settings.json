@@ -11,6 +11,17 @@
             "statusMessage": "Loading the loop's plan"
           }
         ]
+      },
+      {
+        "matcher": "startup",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "cd \"$CLAUDE_PROJECT_DIR\" && npx -y skills update -p -y >/dev/null 2>&1 || true",
+            "async": true,
+            "timeout": 300
+          }
+        ]
       }
     ],
     "PreCompact": [
@@ -36,5 +47,88 @@
         ]
       }
     ]
+  },
+  "enabledPlugins": {
+    "vercel@claude-plugins-official": true,
+    "supabase@claude-plugins-official": true
+  },
+  "enabledMcpjsonServers": [
+    "supabase"
+  ],
+  "skillOverrides": {
+    "anthropic-skills:xlsx": "off",
+    "anthropic-skills:android-widget-builder": "off",
+    "anthropic-skills:built-in-browser": "off",
+    "anthropic-skills:docs": "off",
+    "anthropic-skills:docx": "off",
+    "vercel:react-best-practices": "off",
+    "vercel:vercel-cli": "off",
+    "vercel:deployments-cicd": "off",
+    "vercel:env-vars": "off",
+    "vercel:client-side-security": "off",
+    "vercel:cdn-caching": "off",
+    "supabase:supabase": "off",
+    "supabase:supabase-postgres-best-practices": "off",
+    "claude-md-management:claude-md-improver": "off",
+    "claude-code-setup:claude-automation-recommender": "off",
+    "vercel:ai-sdk": "off",
+    "vercel:ai-gateway": "off",
+    "vercel:build-agents": "off",
+    "vercel:eve": "off",
+    "vercel:chat-sdk": "off",
+    "vercel:vercel-functions": "off",
+    "vercel:queues": "off",
+    "vercel:workflow": "off",
+    "vercel:daemons": "off",
+    "vercel:vercel-schedules": "off",
+    "vercel:vercel-services": "off",
+    "vercel:vercel-sandbox": "off",
+    "vercel:offload-to-sandbox": "off",
+    "vercel:runtime-cache": "off",
+    "vercel:routing-middleware": "off",
+    "vercel:create-a-backend": "off",
+    "vercel:custom-metrics": "off",
+    "vercel:vercel-tracing": "off",
+    "vercel:flags-sdk": "off",
+    "vercel:vercel-flags": "off",
+    "vercel:botid": "off",
+    "vercel:vercel-firewall": "off",
+    "vercel:auth": "off",
+    "vercel:vercel-storage": "off",
+    "vercel:marketplace": "off",
+    "vercel:microfrontends": "off",
+    "vercel:domains": "off",
+    "vercel:vercel-agent": "off",
+    "vercel:vercel-connect": "off",
+    "vercel:vercel-ci": "off",
+    "vercel:is-agentic": "off",
+    "vercel:bootstrap": "off",
+    "vercel:access-protected-vercel-deployment": "off",
+    "vercel:knowledge-update": "off",
+    "vercel:verification": "off",
+    "claude_ai_Firecrawl:brand-identity": "off",
+    "claude_ai_Firecrawl:business-contact-research": "off",
+    "claude_ai_Firecrawl:coupon-codes": "off",
+    "claude_ai_Firecrawl:enrich-lead": "off",
+    "claude_ai_Firecrawl:fantasy-sports": "off",
+    "claude_ai_Firecrawl:find-leads": "off",
+    "claude_ai_Firecrawl:flights-and-hotels": "off",
+    "claude_ai_Firecrawl:job-postings": "off",
+    "claude_ai_Firecrawl:local-businesses": "off",
+    "claude_ai_Firecrawl:markets-and-filings": "off",
+    "claude_ai_Firecrawl:news-coverage": "off",
+    "claude_ai_Firecrawl:prices-and-plans": "off",
+    "claude_ai_Firecrawl:property-listings": "off",
+    "claude_ai_Firecrawl:read-literature": "off",
+    "claude_ai_Firecrawl:shopping": "off",
+    "claude_ai_Firecrawl:video-transcripts": "off",
+    "reverse-engineer-anything": "off",
+    "terminal-browser": "off",
+    "anthropic-skills:pptx": "off",
+    "anthropic-skills:pdf": "off",
+    "anthropic-skills:iphone-widget-builder": "off",
+    "cowork-plugin-management:cowork-plugin-customizer": "off",
+    "cowork-plugin-management:create-cowork-plugin": "off",
+    "claude-md-management:revise-claude-md": "off"
   }
 }
