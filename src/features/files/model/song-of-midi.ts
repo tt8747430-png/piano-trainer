@@ -146,8 +146,14 @@ export function songOfMidi(
   const quarters = first?.quarters ?? MIDI_TEMPO
   const perBeat = isCompound(meter) ? 1.5 : 1
   const beats = quarters / perBeat
-  const tickOf = (fileTick: number): Tick =>
-    Math.round(((fileTick / file.division) * TICKS_PER_BEAT) / perBeat)
+  const { sections: opened, last, unread, placeOf } = barMap(times, file.division, meter)
+  leave('meters', unread)
+  const tickOf = (fileTick: number): Tick => placeOf(fileTick / file.division)
+  const place = (tick: Tick): Tick => placeOf((tick / TICKS_PER_BEAT) * perBeat)
+  const placed = (n: QuantisedNote): QuantisedNote => {
+    const start = place(n.startTick)
+    return { ...n, startTick: start, durationTicks: place(n.startTick + n.durationTicks) - start }
+  }
   const msPerTick = 60_000 / quarters / file.division
   const [signature] = file.keys
   const key =
@@ -159,7 +165,7 @@ export function songOfMidi(
 
   const { rh, lh, split, staves } = placeParts(played)
   const notesOf = (parts: readonly MidiPart[]) =>
-    parts.length === 0 ? [] : snapped(takeOf(parts, msPerTick, beats, meter), quantize)
+    parts.length === 0 ? [] : snapped(takeOf(parts, msPerTick, beats, meter), quantize).map(placed)
   const both = notesOf(split)
   const hands = {
     rh: [...notesOf(rh), ...both.filter((n) => n.midi >= at)],
@@ -179,16 +185,22 @@ export function songOfMidi(
     (latest, n) => Math.max(latest, n.startTick + n.durationTicks),
     0,
   )
-  const { sections, unread } = meterSections(times, tickOf, meter, end)
-  leave('meters', unread)
-  const count = sections.reduce((sum, section) => sum + section.bars, 0)
+  const sections = [
+    ...opened,
+    { meter: last.meter, bars: Math.max(1, Math.ceil((end - last.tick) / barTicks(last.meter))) },
+  ]
+  const length = sections.reduce((sum, section) => sum + section.bars * barTicks(section.meter), 0)
+  const meterAt = (tick: Tick): Meter =>
+    tick >= last.tick
+      ? last.meter
+      : (meterSpans(opened).find((span) => tick < span.end)?.meter ?? meter)
   const marked = new Map<DraftNote, number>()
   let heard = quarters
   for (const change of tempos) {
     if (Math.abs(change.quarters - heard) <= 0.5) continue
     heard = change.quarters
     const at = tickOf(change.tick)
-    const mark = Math.round(change.quarters / perBeat)
+    const mark = Math.round(change.quarters / (isCompound(meterAt(at)) ? 1.5 : 1))
     const reached = [handNotes.rh, handNotes.lh, ...staffNotes]
       .flat()
       .filter((n) => n.startTick >= at)
@@ -238,7 +250,9 @@ export function songOfMidi(
     leadSheet: rh.length + lh.length + split.length === 0 && single.length > 0,
     lyricsOn: 'rh',
     hands: { rh: handNotes.rh.map(withTempo), lh: handNotes.lh.map(withTempo) },
-    pedal: pedalOf([...rh, ...lh, ...split], msPerTick, beats, meter, count * barTicks(meter)),
+    pedal: pedalOf([...rh, ...lh, ...split], msPerTick, beats, meter, (tick) =>
+      Math.min(length, place(tick)),
+    ),
   }
   let song: SharedSong | null
   try {
@@ -252,46 +266,73 @@ export function songOfMidi(
 
 const MARK_TEMPO = { min: 5, max: 999 } as const
 
-function meterSections(
+interface Section {
+  readonly meter: Meter
+  readonly bars: number
+}
+
+const quartersPerBar = (meter: Meter): number =>
+  (barTicks(meter) / TICKS_PER_BEAT) * (isCompound(meter) ? 1.5 : 1)
+const ticksPerQuarter = (meter: Meter): number =>
+  isCompound(meter) ? (TICKS_PER_BEAT * 2) / 3 : TICKS_PER_BEAT
+
+function barMap(
   times: readonly { readonly tick: number; readonly count: number; readonly unit: number }[],
-  tickOf: (fileTick: number) => Tick,
+  division: number,
   meter: Meter,
-  end: Tick,
-): { sections: { meter: Meter; bars: number }[]; unread: number } {
-  const sections: { meter: Meter; bars: number }[] = []
+): {
+  sections: Section[]
+  last: { readonly tick: Tick; readonly meter: Meter }
+  unread: number
+  placeOf: (quarters: number) => Tick
+} {
+  const sections: Section[] = []
+  const starts: { quarter: number; tick: Tick; meter: Meter }[] = [{ quarter: 0, tick: 0, meter }]
   let unread = 0
-  let current = meter
-  let from: Tick = 0
   for (const time of times) {
     const next = meterOf(time.count, time.unit)
-    if (next === current) continue
-    const at = tickOf(time.tick)
-    const bars = (at - from) / barTicks(current)
-    if (!next || isCompound(next) !== isCompound(meter) || !Number.isInteger(bars) || bars < 1) {
+    const from = starts[starts.length - 1]
+    if (!from || next === from.meter) continue
+    const quarter = time.tick / division
+    const bars = (quarter - from.quarter) / quartersPerBar(from.meter)
+    if (!next || !Number.isInteger(bars) || bars < 1) {
       unread += 1
       continue
     }
-    sections.push({ meter: current, bars })
-    current = next
-    from = at
+    sections.push({ meter: from.meter, bars })
+    starts.push({ quarter, tick: from.tick + bars * barTicks(from.meter), meter: next })
   }
-  sections.push({ meter: current, bars: Math.max(1, Math.ceil((end - from) / barTicks(current))) })
-  return { sections, unread }
+  const placeOf = (quarters: number): Tick => {
+    const from = starts.findLast((start) => start.quarter <= quarters) ?? starts[0]
+    return from
+      ? Math.round(from.tick + (quarters - from.quarter) * ticksPerQuarter(from.meter))
+      : 0
+  }
+  return { sections, last: starts.at(-1) ?? { tick: 0, meter }, unread, placeOf }
 }
+
+const meterSpans = (sections: readonly Section[]) =>
+  sections.reduce<{ meter: Meter; end: Tick }[]>(
+    (spans, section) => [
+      ...spans,
+      {
+        meter: section.meter,
+        end: (spans.at(-1)?.end ?? 0) + section.bars * barTicks(section.meter),
+      },
+    ],
+    [],
+  )
 
 function pedalOf(
   parts: readonly MidiPart[],
   msPerTick: number,
   beats: number,
   meter: Meter,
-  end: Tick,
+  place: (tick: Tick) => Tick,
 ): PedalEvent[] {
   const step = ticksOf({ value: 16, dots: 0 }, meter)
   const toTick = (fileTick: number) =>
-    Math.min(
-      end,
-      Math.round((((fileTick * msPerTick) / 60_000) * beats * TICKS_PER_BEAT) / step) * step,
-    )
+    place(Math.round((((fileTick * msPerTick) / 60_000) * beats * TICKS_PER_BEAT) / step) * step)
   return pedalLine(
     parts
       .flatMap((part) => part.pedals)

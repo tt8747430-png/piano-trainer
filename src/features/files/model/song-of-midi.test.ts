@@ -223,18 +223,64 @@ describe('a MIDI import', () => {
     expect(draft.sections).toHaveLength(1)
   })
 
-  it('reports a change between simple and compound time instead of dropping it silently', () => {
-    const { leftOut, draft } = imported([
-      track('Melody', [[72, 0, at(8)]], {
-        events: [
-          { kind: 'time', count: 3, unit: 4, click: 24, tick: 0 },
-          { kind: 'time', count: 6, unit: 8, click: 36, tick: at(6) },
+  it('keeps a change from simple to compound time, each bar timed in its own beat', () => {
+    const { leftOut, draft, played } = imported([
+      track(
+        'Melody',
+        [
+          [72, 0, at(1)],
+          [74, at(5), at(6)],
+          [76, at(6), at(6.5)],
+          [77, at(7.5), at(9)],
         ],
-      }),
+        {
+          events: [
+            { kind: 'time', count: 3, unit: 4, click: 24, tick: 0 },
+            { kind: 'time', count: 6, unit: 8, click: 36, tick: at(6) },
+          ],
+        },
+      ),
     ])
 
-    expect(leftOut).toEqual({ meters: 1 })
+    const compoundQuarter = (QUARTER * 2) / 3
+    expect(leftOut).toEqual({})
     expect(draft.meter).toBe('3/4')
+    expect(draft.sections.map((section) => section.heading.meter)).toEqual([undefined, '6/8'])
+    expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
+    expect(played).toEqual([
+      [72, 0, QUARTER],
+      [74, 5 * QUARTER, QUARTER],
+      [76, 6 * QUARTER, compoundQuarter / 2],
+      [77, 6 * QUARTER + 1.5 * compoundQuarter, 1.5 * compoundQuarter],
+    ])
+  })
+
+  it('keeps a short compound first bar before simple time', () => {
+    const { leftOut, draft, played } = imported([
+      track(
+        'Melody',
+        [
+          [67, 0, at(1.5)],
+          [72, at(1.5), at(2.5)],
+          [74, at(2.5), at(4.5)],
+        ],
+        {
+          events: [
+            { kind: 'time', count: 3, unit: 8, click: 36, tick: 0 },
+            { kind: 'time', count: 3, unit: 4, click: 24, tick: at(1.5) },
+          ],
+        },
+      ),
+    ])
+
+    expect(leftOut).toEqual({})
+    expect(draft.meter).toBe('3/8')
+    expect(draft.sections.map((section) => section.heading.meter)).toEqual([undefined, '3/4'])
+    expect(played).toEqual([
+      [67, 0, QUARTER],
+      [72, QUARTER, QUARTER],
+      [74, 2 * QUARTER, 2 * QUARTER],
+    ])
   })
 
   it('takes the opening tempo and marks a later change on the note it reaches', () => {
