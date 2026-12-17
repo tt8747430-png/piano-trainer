@@ -90,7 +90,7 @@ export interface DraftBar extends BarMarks {
   readonly clefs?: BarClefs
 }
 
-export type DraftHeading = Omit<Section, 'lines' | 'pattern'>
+export type DraftHeading = Omit<Section, 'lines' | 'pattern' | 'words'>
 
 export interface DraftSection {
   readonly heading: DraftHeading
@@ -160,38 +160,40 @@ export function readDraft(music: PieceMusic): Draft {
   const ossia: Record<HandId, DraftNote[]> = { rh: [], lh: [] }
   const left: { readonly hand: HandId; readonly start: Tick; readonly end: Tick }[] = []
   let tick = 0
-  const sections = music.sections.map(({ lines: _lines, pattern: _pattern, ...heading }, s) => {
-    return {
-      heading,
-      lines: (chart.sections[s]?.lines ?? []).map((line) =>
-        line.map((bar): DraftBar => {
-          const start = tick
-          const ticks = beatsToTicks(bar.beats)
-          tick += ticks
-          let at = 0
-          const chords = bar.chords.map(({ beats, method, look, ...chord }) => {
-            const placed = { at, chord, ...(method ? { method } : {}), ...(look ? { look } : {}) }
-            at += beatsToTicks(beats)
-            return placed
-          })
-          for (const hand of HAND_IDS) {
-            const written = bar.hands?.[hand]
-            if (written === undefined) left.push({ hand, start, end: start + ticks })
-            for (const n of written ?? [])
-              hands[hand].push({ ...n, startTick: start + n.startTick })
-            for (const n of bar.ossia?.[hand] ?? [])
-              ossia[hand].push({ ...n, startTick: start + n.startTick })
-          }
-          return {
-            ticks,
-            chords,
-            ...barMarksOf(bar),
-            ...(bar.clefs ? { clefs: bar.clefs } : {}),
-          }
-        }),
-      ),
-    }
-  })
+  const sections = music.sections.map(
+    ({ lines: _lines, pattern: _pattern, words: _words, ...heading }, s) => {
+      return {
+        heading,
+        lines: (chart.sections[s]?.lines ?? []).map((line) =>
+          line.map((bar): DraftBar => {
+            const start = tick
+            const ticks = beatsToTicks(bar.beats)
+            tick += ticks
+            let at = 0
+            const chords = bar.chords.map(({ beats, method, look, words: _words, ...chord }) => {
+              const placed = { at, chord, ...(method ? { method } : {}), ...(look ? { look } : {}) }
+              at += beatsToTicks(beats)
+              return placed
+            })
+            for (const hand of HAND_IDS) {
+              const written = bar.hands?.[hand]
+              if (written === undefined) left.push({ hand, start, end: start + ticks })
+              for (const n of written ?? [])
+                hands[hand].push({ ...n, startTick: start + n.startTick })
+              for (const n of bar.ossia?.[hand] ?? [])
+                ossia[hand].push({ ...n, startTick: start + n.startTick })
+            }
+            return {
+              ticks,
+              chords,
+              ...barMarksOf(bar),
+              ...(bar.clefs ? { clefs: bar.clefs } : {}),
+            }
+          }),
+        ),
+      }
+    },
+  )
   if (left.length > 0) {
     const { notes } = performed(music)
     for (const { hand, start, end } of left) {

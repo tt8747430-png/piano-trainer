@@ -558,6 +558,34 @@ function positionOf({ inversion, nearest }: ArrangeOptions, index: number): Righ
   return index === 0 || !nearest ? inversion : 'nearest'
 }
 
+function singerOf(notes: readonly PerformanceNote[], start: Tick, end: Tick): number {
+  for (const hand of HANDS) {
+    let found = -1
+    notes.forEach((n, index) => {
+      if (n.hand !== hand || n.startTick < start || n.startTick >= end) return
+      const best = notes[found]
+      if (
+        !best ||
+        n.startTick < best.startTick ||
+        (n.startTick === best.startTick && n.midi > best.midi)
+      )
+        found = index
+    })
+    if (found >= 0) return found
+  }
+  return -1
+}
+
+function singChordWords(notes: PerformanceNote[], chords: readonly PlacedChord[]): void {
+  for (const placed of chords) {
+    const { words } = placed.chord
+    if (!words) continue
+    const at = singerOf(notes, placed.startTick, placed.startTick + placed.durationTicks)
+    const singer = notes[at]
+    if (singer && !singer.lyrics) notes[at] = { ...singer, lyrics: [words] }
+  }
+}
+
 export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   const key: Key = { tonic: options.tonic, minor: chart.key.minor }
   const sectionKeys = chart.sections.map((section): Key | null =>
@@ -704,6 +732,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
 
   keepUnder(notes, leftFigure)
   notes.sort((a, b) => a.startTick - b.startTick || a.midi - b.midi)
+  singChordWords(notes, layout.chords)
   const barStarts = layout.bars.map((bar) => bar.startTick)
   const onsets = new Map<Tick, number[]>()
   notes.forEach((n, i) => {

@@ -1,4 +1,5 @@
-import { FileUp, Music } from 'lucide-react'
+import { Clipboard, FileUp, Music } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { midi, PIANO, sharpKeyName } from '@/shared/lib/music'
 import type { NamedPart } from '@/shared/lib/musicxml'
@@ -39,6 +40,7 @@ export type ImportState =
 export function ImportSheet({
   state,
   onChoose,
+  onPaste,
   onMidiChoice,
   onImportMidi,
   onPrinted,
@@ -48,6 +50,7 @@ export function ImportSheet({
 }: {
   state: ImportState
   onChoose: () => void
+  onPaste: () => void
   onMidiChoice: (choice: MidiImportChoice) => void
   onImportMidi: () => void
   onPrinted: (part: number, concert: boolean) => void
@@ -85,17 +88,20 @@ export function ImportSheet({
       }
     >
       {state.kind === 'choosing' ? (
-        <button
-          type="button"
-          onClick={onChoose}
-          className="flex flex-col items-center gap-2 rounded-control bg-card px-4 py-7 text-foreground ring-[1.5px] ring-border ring-inset transition-colors hover:bg-foreground/[0.03]"
-        >
-          <span className="flex size-12 items-center justify-center rounded-pill bg-muted">
-            <FileUp aria-hidden className="size-5" />
-          </span>
-          <span className="text-base font-bold">{t('import.choose')}</span>
-          <span className="text-sm text-muted-foreground">{t('import.kinds')}</span>
-        </button>
+        <div className="flex flex-col gap-4">
+          <ImportTile
+            icon={<FileUp aria-hidden className="size-5" />}
+            title={t('import.choose')}
+            kinds={t('import.kinds')}
+            onClick={onChoose}
+          />
+          <ImportTile
+            icon={<Clipboard aria-hidden className="size-5" />}
+            title={t('import.paste.action')}
+            kinds={t('import.paste.kinds')}
+            onClick={onPaste}
+          />
+        </div>
       ) : state.kind === 'midi' ? (
         <MidiChoice name={state.name} choice={state.choice} onChange={onMidiChoice} />
       ) : state.kind === 'printed' ? (
@@ -153,6 +159,30 @@ export function ImportSheet({
         </div>
       ) : null}
     </MakeSheet>
+  )
+}
+
+function ImportTile({
+  icon,
+  title,
+  kinds,
+  onClick,
+}: {
+  icon: ReactNode
+  title: string
+  kinds: string
+  onClick: () => void
+}) {
+  return (
+    <button
+      type="button"
+      onClick={onClick}
+      className="flex flex-col items-center gap-2 rounded-control bg-card px-4 py-7 text-foreground ring-[1.5px] ring-border ring-inset transition-colors hover:bg-foreground/[0.03]"
+    >
+      <span className="flex size-12 items-center justify-center rounded-pill bg-muted">{icon}</span>
+      <span className="text-base font-bold">{title}</span>
+      <span className="text-sm text-muted-foreground">{kinds}</span>
+    </button>
   )
 }
 

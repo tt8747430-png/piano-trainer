@@ -61,7 +61,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 29
+export const PIECES_VERSION = 30
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -171,7 +171,7 @@ const isTempo = (value: unknown): value is number =>
 
 function sectionOf(saved: unknown): Section | null {
   if (!isRecord(saved)) return null
-  const { kind, n, label, last, detail, key, meter, pattern, lines } = saved
+  const { kind, n, label, last, detail, key, meter, pattern, lines, words } = saved
   if (!isSectionKind(kind) || !Array.isArray(lines) || !lines.every(isText)) return null
   const number = typeof n === 'number' && Number.isInteger(n) && n > 0 ? n : undefined
   const en = isRecord(detail) ? detail.en : undefined
@@ -186,8 +186,12 @@ function sectionOf(saved: unknown): Section | null {
     ...(isMeter(meter) ? { meter } : {}),
     ...(isPatternId(pattern) ? { pattern } : {}),
     lines,
+    ...(isSungWords(words) ? { words } : {}),
   }
 }
+
+const isSungWords = (words: unknown): words is readonly (readonly string[])[] =>
+  Array.isArray(words) && words.every((line) => Array.isArray(line) && line.every(isText))
 
 function staffOf(saved: unknown): PieceStaff | null {
   if (!isRecord(saved) || !isText(saved.notes)) return null

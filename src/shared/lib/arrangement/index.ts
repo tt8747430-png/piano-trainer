@@ -54,6 +54,15 @@ export {
 export { mergeSheetTexts } from './merge-sheets'
 export { readChart, sheetChart, sheetToText, textToSheet, type ReadChart } from './chord-sheet-text'
 export {
+  readPastedChart,
+  slotsToCheck,
+  withSlotWritten,
+  type PastedChart,
+  type PastedLine,
+  type PastedSection,
+  type PastedSlot,
+} from './pasted-chart'
+export {
   arrangeStyle,
   bassLine,
   DRUM_VOICES,

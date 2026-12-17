@@ -41,6 +41,7 @@ export interface Section {
   readonly meter?: Meter
   readonly pattern?: PatternId
   readonly lines: readonly string[]
+  readonly words?: readonly (readonly string[])[]
 }
 
 export interface Harmony {

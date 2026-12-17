@@ -1,11 +1,13 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactNode } from 'react'
 import type { OwnSongId, SharedSong } from '@/entities/piece'
+import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useReportError } from '@/shared/lib/error-reports'
 import { readSongFile, SONG_FILE_TYPES } from '../model/read-song-file'
 import { MIDI_IMPORT, songOfMidi, type MidiImportChoice } from '../model/song-of-midi'
 import { songOfMusicXml, type SongFileResult } from '../model/song-of-music-xml'
 import { ImportSheet, type ImportState } from './ImportSheet'
+import { PasteSheet } from './PasteSheet'
 
 export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
   choose: () => void
@@ -17,6 +19,12 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
   const picker = useRef<HTMLInputElement>(null)
   const [state, setState] = useState<ImportState>({ kind: 'idle' })
   const [made, setMade] = useState<OwnSongId | null>(null)
+  const [pasting, setPasting] = useState<{
+    readonly open: boolean
+    readonly text: string
+    readonly name: string | null
+  }>({ open: false, text: '', name: null })
+  const laptop = useMediaQuery(LAPTOP)
   const reading = useRef(0)
   const openSong = (id: OwnSongId) =>
     void navigate({ to: '/songs/$pieceId', params: { pieceId: id } })
@@ -89,6 +97,10 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
       <ImportSheet
         state={state}
         onChoose={pick}
+        onPaste={() => {
+          setState({ kind: 'idle' })
+          setPasting((now) => ({ ...now, open: true }))
+        }}
         onMidiChoice={chooseMidi}
         onImportMidi={importMidi}
         onPrinted={choosePrinted}
@@ -100,6 +112,24 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
         onOpen={() => {
           setState({ kind: 'idle' })
           if (made) openSong(made)
+        }}
+      />
+      <PasteSheet
+        open={pasting.open}
+        text={pasting.text}
+        name={pasting.name}
+        wide={laptop}
+        onText={(text) => setPasting((now) => ({ ...now, text }))}
+        onName={(name) => setPasting((now) => ({ ...now, name }))}
+        onBack={() => {
+          setPasting((now) => ({ ...now, open: false }))
+          setState({ kind: 'choosing' })
+        }}
+        onClose={() => setPasting({ open: false, text: '', name: null })}
+        onCreate={({ song }) => {
+          const id = keep(song)
+          setPasting({ open: false, text: '', name: null })
+          openSong(id)
         }}
       />
     </>

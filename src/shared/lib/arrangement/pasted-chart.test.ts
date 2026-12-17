@@ -1,0 +1,135 @@
+import { describe, expect, it } from 'vitest'
+import { chordSymbol } from '@/shared/lib/music'
+import { readPastedChart, slotsToCheck, withSlotWritten, type PastedChart } from './pasted-chart'
+
+const GRACE = `title: Amazing Grace
+artist: John Newton
+key: G
+capo: 2
+
+[Intro]
+G    C    G    D    x2
+
+[Verse 1]
+G       G7         C         G
+Amazing grace, how sweet the sound
+G                   D
+That saved a wretch like me
+G      G7        H7         G
+I once was lost, but now am found
+Was blind, but now I see
+
+[Chorus] x3
+C            G
+  Praise the Lord
+`
+
+const slots = (chart: PastedChart, section: number, line: number) =>
+  chart.sections[section]?.lines[line]?.slots.map((slot) => [
+    slot.chord ? chordSymbol(slot.chord) : slot.written,
+    slot.words,
+  ])
+
+describe('readPastedChart', () => {
+  const chart = readPastedChart(GRACE)
+
+  it('reads the directives', () => {
+    expect(chart).toMatchObject({
+      title: 'Amazing Grace',
+      artist: 'John Newton',
+      key: 'G',
+      capo: '2',
+    })
+  })
+
+  it('reads each [section] with its repeats', () => {
+    expect(chart.sections.map((section) => [section.name, section.times])).toEqual([
+      ['Intro', 1],
+      ['Verse 1', 1],
+      ['Chorus', 3],
+    ])
+  })
+
+  it('puts each chord over the words sung on it', () => {
+    expect(slots(chart, 1, 0)).toEqual([
+      ['G', 'Amazing'],
+      ['G7', 'grace, how'],
+      ['C', 'sweet the'],
+      ['G', 'sound'],
+    ])
+  })
+
+  it('reads a chord line with no words, and its x2 as the line repeated', () => {
+    expect(slots(chart, 0, 0)).toEqual([
+      ['G', ''],
+      ['C', ''],
+      ['G', ''],
+      ['D', ''],
+    ])
+    expect(chart.sections[0]?.lines[0]?.times).toBe(2)
+  })
+
+  it('sings words with no chords over them on the chord before them', () => {
+    expect(slots(chart, 1, 3)).toEqual([['G', 'Was blind, but now I see']])
+    expect(chart.sections[1]?.lines[3]?.slots[0]?.at).toBeNull()
+  })
+
+  it('sings the words before a line’s first chord with it', () => {
+    expect(slots(chart, 2, 0)).toEqual([
+      ['C', 'Praise the'],
+      ['G', 'Lord'],
+    ])
+  })
+
+  it('marks a chord it cannot read for checking, where it was written', () => {
+    expect(slotsToCheck(chart).map((slot) => [slot.written, slot.at])).toEqual([
+      ['H7', { line: 13, column: 17 }],
+    ])
+  })
+
+  it('splits a word a chord stands inside with a hyphen', () => {
+    const split = readPastedChart('G       C\nAmazing grace')
+    expect(split.sections[0]?.lines[0]?.slots.map((slot) => [slot.words, slot.hyphen])).toEqual([
+      ['Amazing', false],
+      ['grace', false],
+    ])
+    const inside = readPastedChart('G   C\nAmazing grace')
+    expect(inside.sections[0]?.lines[0]?.slots.map((slot) => [slot.words, slot.hyphen])).toEqual([
+      ['Amaz', true],
+      ['ing grace', false],
+    ])
+  })
+
+  it('gives words before any chord the song’s first chord', () => {
+    const opening = readPastedChart('Hush, little baby\nD        A\nDon’t say a word')
+    expect(slots(opening, 0, 0)).toEqual([['D', 'Hush, little baby']])
+  })
+
+  it('reads ChordPro’s braced directives and a chart with no sections', () => {
+    const braced = readPastedChart('{key: Am}\nAm  E\nLa  la')
+    expect(braced.key).toBe('Am')
+    expect(braced.sections.map((section) => section.name)).toEqual([null])
+  })
+
+  it('takes a line of mostly words as words, though it opens with a chord’s letter', () => {
+    const words = readPastedChart('A man walked by')
+    expect(slots(words, 0, 0)).toEqual([['', 'A man walked by']])
+  })
+})
+
+describe('withSlotWritten', () => {
+  it('writes a checked chord in place and keeps the columns after it', () => {
+    const [slot] = slotsToCheck(readPastedChart(GRACE))
+    if (!slot) throw new Error('no slot to check')
+    const fixed = withSlotWritten(GRACE, slot, 'C6')
+    expect(fixed.split('\n')[13]).toBe('G      G7        C6         G')
+    expect(slotsToCheck(readPastedChart(fixed))).toEqual([])
+  })
+
+  it('takes a longer chord out of the spaces after it', () => {
+    const text = 'G X  C\nHello there you'
+    const [slot] = slotsToCheck(readPastedChart(text))
+    if (!slot) throw new Error('no slot to check')
+    expect(withSlotWritten(text, slot, 'Am7').split('\n')[0]).toBe('G Am7 C')
+  })
+})
