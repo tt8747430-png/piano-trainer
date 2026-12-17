@@ -7,18 +7,9 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Steps for each item
 
-1. Research: the reference apps' example images first (`ls piano-data/reference-apps/<app>/ | grep -i <word>`, each
-   opened), then `piano-data/research`, the area's spec rulings; `grep` the feedback log, history, for the thing in hand.
-2. The canvas generator in `piano-data/design/canvas`; `piano-data/design/canvas/rebuild.sh`.
-3. Shoot the board (`checks/run.mjs`); ledger line **pending** in `piano-data/design/canvas/CHANGES.md`; commit.
-4. Check the boards locally (shots from `checks/run.mjs`); the ledger line stays **pending**. Publish in one batch
-   when a queue item is finished or about five lines are pending (owner, 2026-12-10: "do you really need to publish
-   the artifact so often, don't you have it locally?"); then move the lines to Changes with the version.
-5. Port to the app from the board's code; `npm run typecheck`; check it in the browser at 402 and 1710.
-6. The decision written once (owner, 2026-12-10: "write in the one place spec"): its line in the area's index
-   (`piano-data/specs/<area>.md`) and its section in the topic file (`piano-data/specs/<area>/<topic>.md`); Prettier on touched
-   files.
-7. Commit by path, push to the session branch. One line, then the next item. Only "stop" ends the loop.
+1. Research: how the reference app does it, then the area's code and tests; `grep` the history for the thing in hand.
+2. Build it in the app; `npm run typecheck`; check it in the browser at 402 and 1710.
+3. Commit by path, push to the session branch. One line, then the next item. Only "stop" ends the loop.
 
 ## Now
 
@@ -32,7 +23,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "continue with the a8 content to the database"
 - [ ] (owner, 2026-12-16, twenty-second; cloud session 01BrtnH1) "i want a full dorico song with all its features and also including the separate chour voices and condense or separate in four or two staves (check the dorico implementations and features)"
 - [ ] (owner, 2026-12-16, twenty-first; cloud session 01BrtnH1) "i want lessons and courses and all matching and content to be like the babel mo and po filess structure but in markdown as we edit them also in markdown: check and find something better, improve the structure and architecture design and so on" and "and for the songs i want like the dorico format and structure does and i can open a separate party along the song and so on so the features of the song" (first: research the content format and the song format on merit, decide, write the spec, then build)
-- [ ] (owner, 2026-12-16, twentieth; cloud session 01BrtnH1) "next start the loop for the consolidation plan and don't stop" (the order in piano-data/specs/consolidation.md: content to the database (A6, A8) first, its parsers in flight; then the kit, scores, built-in and own, collections, progress)
+- [ ] (owner, 2026-12-16, twentieth; cloud session 01BrtnH1) "next start the loop for the consolidation plan and don't stop" (the order in the consolidation spec: content to the database (A6, A8) first, its parsers in flight; then the kit, scores, built-in and own, collections, progress)
 - [ ] (owner, 2026-12-16, nineteenth; cloud session 01BrtnH1) "but this is not a correct thought process" (on: letting missing Supabase access decide the content plan, and taking the spec's storage choice unexamined; decide each kind's home and format on merit from sources first, then plan, then ask for any access needed)
 - [ ] (owner, 2026-12-16, eighteenth; cloud session 01BrtnH1) "now i want you to extract all the strings from the code an check whether they need to be hardcoded in the text or read from external format, and refactor all to use proper format and better implementations and structure and architecture design and check the legacy workarounds and other code refactor rules"
 
@@ -51,7 +42,7 @@ after every compaction, so the plan is read from the file, never from a summary.
       new test for features you implement"
   - Status: 1. [x] keen-gates merged in (its `features/files`, trimmed tests; MuseScore in and out, the spinners and
     the update fixes carried into it). 2. [x] Import keeps every voice, chord and verse (4ebabbc39; 308 of the 314
-    choir scores whole, MIDI keeps every note). 3. [x] The instructions rewritten (`piano-data/RULES.md`, songs-library,
+    choir scores whole, MIDI keeps every note). 3. [x] The instructions rewritten (the rules, songs-library,
     feedback log, score-editor notation). 4. [ ] Next: a tick grid per bar, so a song that changes between simple
     and compound time (choir 001, 007, 083) comes in whole; then the reader's last reports (an unknown dynamic, an
     octave line other than 8, 15 or 22, a non-consecutive ending list, notes outside the piano, drums).
@@ -144,7 +135,7 @@ after every compaction, so the plan is read from the file, never from a summary.
 - 2026-12-10: "add to the list also how the text is stored from the data models to use all patterns and implementations.
   check the data models and also the app flow and other pannels and buttons md and other ones. when you read, read
   correctly and say if you didnt read all or searched only what you thought is good in order to prevent misconceptions
-  and wrong implementations" (read `piano-data/research/dorico/data-model`, `ui-flow/APP_FLOW.md`,
+  and wrong implementations" (read the Dorico research's `data-model`, `ui-flow/APP_FLOW.md`,
   `ui-flow/PANELS_AND_BUTTONS.md` and the rest of the folder in full, say what was read whole and what only searched;
   take how Dorico stores text (text styles, paragraph styles, the text item's model) into the editor's model and the
   board; first, before the app port)

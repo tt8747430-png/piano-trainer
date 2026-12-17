@@ -1,5 +1,5 @@
 -- A backup of content rows taken before a bulk write, so one batch can be undone: the row as it was (`item`) or that
--- it did not exist. Nobody reads it through the API; the files in piano-data/backups/database hold the same copy.
+-- it did not exist. Nobody reads it through the API.
 
 create table if not exists private.content_rollback (
   batch    text not null,
