@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
 - Area: `restructure`
-- Item: [restructure-4c + 2b] (agent); then restructure-6
-- Reached: all tests pass (718 unit + 162 browser on Chrome); app tour at 402/1710 clean; restructure-6 planned; waiting on the kit agent
+- Item: [restructure-4c + 2b] (agent); then restructure-6, then 5
+- Reached: tie fix a9ce2e1e1 pushed; bug work parked; owner asked for restructure focus and progress in percent (one-bar plan set)
 
 ## The owner's asks, verbatim (open)
 
