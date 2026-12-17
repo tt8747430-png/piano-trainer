@@ -127,6 +127,7 @@ export const practice = {
     chordsInScale: 'Chords in {{scale}}',
     onCircleOfFifths: 'On the circle of fifths',
     practiseIn: 'Practise {{scale}} in the Player',
+    jam: 'Jam',
     settings: 'Scale settings',
     compare: { label: 'Compare with', none: 'None' },
     label: 'Scale',

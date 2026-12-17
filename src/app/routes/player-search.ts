@@ -25,13 +25,18 @@ import {
   isTonality,
   isVoicing,
 } from '@/entities/exercise'
-import type {
-  ChromaticSearch,
-  ExerciseSearch,
-  PlayerSearch,
-  ProgressionSearch,
-  WalkSearch,
+import {
+  familiesOf,
+  familiesParam,
+  JAM_CHORDS,
+  type ChromaticSearch,
+  type ExerciseSearch,
+  type JamSearch,
+  type PlayerSearch,
+  type ProgressionSearch,
+  type WalkSearch,
 } from '@/pages/player'
+import { JAM_LENGTHS } from '@/features/jam'
 import {
   EDITOR_PANELS,
   type EditSearch,
@@ -276,3 +281,24 @@ const readExampleSearch = (raw: Raw): ExampleSearch => ({
   ...(typeof raw.course === 'string' && raw.course !== '' ? { course: raw.course } : {}),
 })
 export const exampleSearch = routeSearch(readExampleSearch, EXAMPLE_DEFAULTS)
+
+const JAM_DEFAULTS: JamSearch = {
+  key: C_MAJOR_PARAM,
+  chords: familiesParam(JAM_CHORDS),
+  length: 16,
+  tempo: 72,
+}
+const isJamLength = isOneOf(JAM_LENGTHS)
+export function readJamSearch(raw: Raw): JamSearch {
+  const key = readKey(raw.key)
+  return {
+    key: key ? keyParam(key) : JAM_DEFAULTS.key,
+    way: raw.way === 'own' ? 'own' : undefined,
+    chords:
+      typeof raw.chords === 'string' ? familiesParam(familiesOf(raw.chords)) : JAM_DEFAULTS.chords,
+    length: valueOr(isJamLength, raw.length, JAM_DEFAULTS.length),
+    tempo: wholeIn(raw.tempo, TEMPO_RANGE.min, TEMPO_RANGE.max, JAM_DEFAULTS.tempo),
+  }
+}
+export const jamSearch = routeSearch(readJamSearch, JAM_DEFAULTS)
+export const JAM_KEPT: readonly (keyof JamSearch & string)[] = ['way', 'chords', 'length', 'tempo']

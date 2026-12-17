@@ -12,6 +12,7 @@ export { ExampleEditorPage, ScoreEditorPage, TakePage } from '@/pages/score-edit
 export {
   ChromaticPlayerPage,
   ExercisePlayerPage,
+  JamPlayerPage,
   PlayerPage,
   ProgressionPlayerPage,
   WalkPlayerPage,

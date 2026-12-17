@@ -1,0 +1,35 @@
+import type { PlayedResult, RunStep, StaffNote } from '@/entities/progress'
+import { isRight, jamTally, type JamBar, type JamChord, type JamSetup } from '@/features/jam'
+import { letterIndex, midi, pitchClassOf, spellChord, writtenOctave } from '@/shared/lib/music'
+
+const MIDDLE_C = 60
+const HIGHEST_ROOT = 67
+
+function staffNotes(chord: JamChord): StaffNote[] {
+  const pc = pitchClassOf(chord.root)
+  const root = MIDDLE_C + pc > HIGHEST_ROOT ? MIDDLE_C + pc - 12 : MIDDLE_C + pc
+  return spellChord(chord.root, chord.quality).map((tone) => ({
+    step:
+      letterIndex(tone.note.letter) +
+      7 * (writtenOctave(midi(root + tone.semitones), tone.note) - 4),
+    accidental: tone.note.accidental,
+  }))
+}
+
+export function jamRun(
+  bars: readonly JamBar[],
+  setup: JamSetup,
+  title: string,
+  href: string,
+): PlayedResult {
+  const chords = bars.map((bar) => bar.asked ?? bar.played)
+  const steps = bars.map((bar): RunStep => (isRight(bar.mark) ? 'clean' : 'slip'))
+  return {
+    title,
+    href,
+    tempo: setup.tempo,
+    steps,
+    chords: chords.every((chord) => chord !== null) ? chords.map(staffNotes) : [],
+    accuracy: jamTally(bars).accuracy,
+  }
+}

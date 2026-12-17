@@ -2,7 +2,9 @@ import type { RegisteredRouter, RouteIds, ValidateNavigateOptions } from '@tanst
 import { exerciseOf, isExerciseId, shelfOf } from '@/entities/exercise'
 import { isRecord, type Up } from '@/shared/lib'
 import type { RouterContext } from '../router'
+import { keyFromParam, keyScale, noteParam } from '@/shared/lib/music'
 import { readChordsSearch, readProgressionsSearch, readScalesSearch } from './explorer-search'
+import { readJamSearch } from './player-search'
 
 export interface UpFrom {
   readonly params: Readonly<Record<string, string>>
@@ -158,6 +160,16 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
       search: readScalesSearch({ root: search.root, kind: search.kind, show: 'chords' }),
     }),
   '/shell/play/chromatic': toPractice,
+  '/shell/play/jam': ({ search }) => {
+    const key = keyFromParam(readJamSearch(search).key)
+    return up({
+      to: '/practice/scales',
+      search: readScalesSearch({
+        root: noteParam(key.tonic),
+        kind: keyScale(key),
+      }),
+    })
+  },
   '/shell/play/progression': async ({ search }) => {
     const line = readProgressionsSearch({ p: search.p, key: search.key })
     const { libraryLineId } = await import('./progression-place')
