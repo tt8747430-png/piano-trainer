@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
 - Area: `restructure`
-- Item: [restructure-6] done locally; push held
-- Reached: restructure-6 committed in piano-data (777b453, 3a6c95a), not pushed: piano-data/example-data vanished from disk at 22:03 (not by the loop); asking the owner before rebasing
+- Item: [restructure-5] smaller boards
+- Reached: restructure-6 pushed (piano-data 043ba1e, 3047243); example-data and backups restored from git on the owner's word; starting 5
 
 ## The owner's asks, verbatim (open)
 
@@ -27,6 +27,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-17, seventh; local session) "but why are you fixing buggs", "why arent you reporting your progress in percent as you should", then "finish this adn stop before hte restructure 6"
 
 - [ ] (owner, 2026-12-17, eighth; local session) "continu eand start hte loop"
+
+- [x] (owner, 2026-12-17, ninth; local session) "reveert my changes to revert" (example-data and backups restored from git), then "put hte backup in teh archive as it needs" (piano-data: backups/database/* moved to archive/backups/database/)
 
 ## Queue (open)
 
