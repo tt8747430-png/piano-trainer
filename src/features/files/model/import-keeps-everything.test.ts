@@ -8,7 +8,7 @@ interface Note {
   readonly length: Length
   readonly dot?: boolean
   readonly chord?: boolean
-  readonly tie?: 'start' | 'stop'
+  readonly tie?: 'start' | 'stop' | 'both'
   readonly staff?: 1 | 2
   readonly words?: readonly string[]
 }
@@ -37,17 +37,24 @@ const pitchXml = (pitch: string) => {
   return `<pitch><step>${step}</step>${alter}<octave>${octave}</octave></pitch>`
 }
 
+const tiesOf = (n: Note): readonly string[] =>
+  n.tie === 'both' ? ['stop', 'start'] : n.tie ? [n.tie] : []
+
 const noteXml = (n: Note, voice: Voice) =>
   [
     '<note>',
     n.chord ? '<chord/>' : '',
     n.pitch ? pitchXml(n.pitch) : '<rest/>',
     `<duration>${ticksOf(n)}</duration>`,
-    n.tie ? `<tie type="${n.tie}"/>` : '',
+    ...tiesOf(n).map((type) => `<tie type="${type}"/>`),
     `<voice>${voice.voice}</voice><type>${n.length}</type>`,
     n.dot ? '<dot/>' : '',
     `<staff>${n.staff ?? voice.staff}</staff>`,
-    n.tie ? `<notations><tied type="${n.tie}"/></notations>` : '',
+    n.tie
+      ? `<notations>${tiesOf(n)
+          .map((type) => `<tied type="${type}"/>`)
+          .join('')}</notations>`
+      : '',
     ...(n.words ?? []).map(
       (text, verse) =>
         `<lyric number="${verse + 1}"><syllabic>single</syllabic><text>${text}</text></lyric>`,
@@ -184,6 +191,21 @@ describe('an import keeps everything', () => {
       [60, 0, 4 * QUARTER],
       [64, 0, 4 * QUARTER],
       [67, 0, 4 * QUARTER],
+    ])
+  })
+
+  it('keeps a note held longer than 24 beats as one sound, through its export', async () => {
+    const held = (tie: Note['tie']): Note => ({ pitch: 'B1', length: 'whole', tie })
+    const bars: Bar[] = Array.from({ length: 8 }, (_, i) => ({
+      ...(i === 0 ? { time: [4, 4] as const } : {}),
+      voices: [
+        { staff: 1, voice: 1, notes: [{ pitch: 'B4', length: 'whole' }] },
+        { staff: 2, voice: 5, notes: [held(i === 0 ? 'start' : i === 7 ? 'stop' : 'both')] },
+      ],
+    }))
+    expect(await importLosses(musicXml(bars), 'pedal.musicxml')).toEqual([])
+    expect((await played(musicXml(bars))).filter(([midi]) => midi === 35)).toEqual([
+      [35, 0, 32 * QUARTER],
     ])
   })
 

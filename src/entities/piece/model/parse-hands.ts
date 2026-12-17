@@ -103,7 +103,7 @@ function readBar(entry: string, bar: HandBar, hand: HandId, fail: Fail): HandNot
     if (second && (atText === undefined || pitches === 'r')) unreadable()
     if (pitches === 'r' && marksText !== undefined) unreadable()
     const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
-    const beats = readBeats(beatsText)
+    const beats = readBeats(beatsText, Infinity)
     const durationTicks = beats === null ? null : ticksIn(beats)
     const at = atText === undefined ? null : readBeats(atText)
     const atTicks = at === null || at < 1 ? null : ticksIn(at - 1)
