@@ -6,10 +6,11 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Now
 
-- Loop: stopped
+- Loop: running
+- Session: 007f9d20-716a-473a-b531-0cccc3bd356a
 - Area: `setup`
 - Item: Set up Claude for the repo: skills, instructions, the loop as a skill, indexes
-- Reached: setup committed (70d4a7f73; piano-data 57a3fbe), not pushed; next [restructure-1]
+- Reached: loop started; checking setup item and the branch against main
 
 ## The owner's asks, verbatim (open)
 
@@ -17,6 +18,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-17, third; local session) "and cleanup also all the local skils history like the loop or other owner way history and move to archive in the piano data, we need clean start"
 
 - [ ] (owner, 2026-12-17, fourth; local session) "and all the skills that cite me directly improve and refactor and so on, and by owner skills history i make such things like feedback log and other. check across all the skills"
+- [ ] (owner, 2026-12-17, fifth; local session) "now start the loop and commit properly"
 
 ## Queue (open)
 
