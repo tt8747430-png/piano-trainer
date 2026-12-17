@@ -181,6 +181,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] (owner, 2026-12-17; cloud session 01BrtnH1) "Remove old facts" (answering: strip the unused `meta.facts` from the published songs, with a backup and an undo script like the last two). Done: 94 of the 96 published pieces stripped (377 kB); bodies and versions unchanged by checksum; backup in `private.content_rollback` batch `piece-facts-2026-12-17` and `piano-data/backups/database/2026-12-17-piece-facts` (piano-data d9e590c), `revert.sql` checked.
 - [x] (owner, 2026-12-17; cloud session 01BrtnH1) "puslish teh database draft of the cum va fi, and fix the voi canta. and the plan an done md were long not updated also. fix all" Done: `cum-va-fi` published from its database draft
       (7c65368a6d2e697a) and `voi-canta` from its file (3edb816f32f3764c), its 192 kB of unused `meta.facts` dropped:
       the export no longer writes them; backups in `private.content_rollback` batch `songs-2026-12-17` and

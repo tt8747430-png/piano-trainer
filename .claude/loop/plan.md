@@ -24,8 +24,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: Owner's ask 2026-12-17: publish cum-va-fi's draft, fix voi-canta, tidy plan.md and done.md
-- Reached: done: both songs published with backups (piano-data 89b3cc2), facts no longer stored (9d6972406), plan tidied; waiting for the owner
+- Item: Owner's ask 2026-12-17: remove the old facts from the published songs
+- Reached: done: 94 pieces stripped, backed up (piano-data d9e590c); waiting for the owner
 
 ## The owner's asks, verbatim (open)
 
