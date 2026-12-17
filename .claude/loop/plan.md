@@ -25,8 +25,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
-- Item: Kit C2 Choice and Picker with an agent (status asked); then Sheet and Menu
-- Reached: Database finished: schemas, source tables, one read policy a role (c69da7b54)
+- Item: Kit C2 Choice and Picker (agent); chord erase and alignment (agent)
+- Reached: Database finished (c69da7b54); slashed turn found built
 
 ## The owner's asks, verbatim (open)
 
@@ -192,7 +192,7 @@ styles, the 128th note, then the `t()` rewrite.
 - [ ] [dorico-waits] What the Dorico audit left (built as Dorico does, no wait: owner, 2026-12-11) (owner, 2026-12-10, from
       [dorico]): per-chord hide and bracketed chord symbols (built 2026-12-11, `notation.md` › A chord symbol in brackets or hidden; erase and alignment left),
       character styles in one text, half-pedal changes (built 2026-12-11, `notation.md` › Pedal level), a tempo range (built 2026-12-11, `notation.md` › Tempo range), tuplet ratios like 5:3 (built 2026-12-11, `notation.md` › A tuplet's own ratio) and voices 3–4. Not drawable in Verovio 6.4: fanned beams,
-      the slashed turn, Haydn's ornament.
+      the slashed turn, Haydn's ornament (found built 2026-12-17: `marks.ts`, MarkKeys, MusicXML `slash`). Chord erase and alignment: with an agent 2026-12-17 (model, chart, render, MusicXML; palette after C2).
 - [x] [tooling] The typecheck's memory (owner, 2026-12-11: "what is the best option"): measured, `enableSelector:
 "optimize"` halves instantiations (5.7 M → 2.7 M) but peak memory only drops 2.13 → 2.06 GB, so the `t()`
       rewrite is skipped; `typecheck` and `build` run `tsc` with a 4 GB heap instead.
