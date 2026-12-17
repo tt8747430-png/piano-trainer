@@ -43,6 +43,8 @@ export {
   type Theme,
   A4_RANGE,
   type ScaleStaffSettings,
+  DAILY_GOALS,
+  type DailyGoal,
 } from './model/types'
 export { resolveTheme } from './model/resolve-theme'
 export { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './model/saved-as'
@@ -75,6 +77,7 @@ export {
   selectSound,
   selectTheme,
   selectErrorReports,
+  selectDailyGoal,
   selectTrainer,
 } from './model/selectors'
 export { SettingsStoreProvider, useSettings, useSettingsStoreApi } from './model/context'

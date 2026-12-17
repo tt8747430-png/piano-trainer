@@ -385,13 +385,13 @@
   color: var(--color-foreground);
 }
 @utility settings-pane {
-  & [data-slot='settings-group'] {
+  & [data-slot='group'] {
     gap: --spacing(1);
   }
-  & [data-slot='settings-head'] {
+  & [data-slot='group-head'] {
     padding-inline: 0;
   }
-  & [data-slot='settings-heading'] {
+  & [data-slot='group-heading'] {
     padding-inline: 0;
     font-family: var(--font-sans);
     font-size: 1rem;
@@ -401,7 +401,7 @@
     text-transform: none;
     color: var(--foreground);
   }
-  & [data-slot='settings-card'] {
+  & [data-slot='group-body'] {
     border: 0;
     border-radius: 0;
     box-shadow: none;
@@ -409,18 +409,18 @@
     overflow: visible;
     padding-inline: 0;
   }
-  & [data-slot='settings-card'] > * {
+  & [data-slot='group-body'] > * {
     min-height: --spacing(14);
     padding-inline: 0;
     border-radius: 0;
   }
-  & [data-slot='settings-card'] > [data-slot='switch-row'] {
+  & [data-slot='group-body'] > [data-slot='switch-row'] {
     padding-inline: 0;
   }
-  & [data-slot='settings-card'] > :hover {
+  & [data-slot='group-body'] > :hover {
     background: transparent;
   }
-  & [data-slot='settings-foot'] {
+  & [data-slot='group-foot'] {
     padding-inline: 0;
   }
 }

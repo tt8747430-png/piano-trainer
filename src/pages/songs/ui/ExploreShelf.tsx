@@ -1,8 +1,7 @@
-import { useId } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useSetSearch } from '@/shared/lib'
-import { SectionHead, SeeAll } from '@/shared/ui'
+import { Group, SeeAll } from '@/shared/ui'
 import { PublicCover } from '@/features/share'
 import { useAuthorName } from '@/widgets/collection'
 import type { PublicEntry } from '@/shared/api/public-library'
@@ -32,15 +31,18 @@ function ShelfCard({ entry }: { entry: PublicEntry }) {
 
 export function ExploreShelf() {
   const { t } = useTranslation('songs')
-  const songsExploreId = useId()
   const show = useSetSearch<SongsHome>()
   const { browse } = useExploreBrowse({ cat: 'all', sort: 'new', q: '' })
   const shown = browse.kind === 'found' ? browse.entries.slice(0, SHOWN) : []
   return (
-    <section aria-labelledby={songsExploreId} className="flex flex-col gap-3 lg:gap-4">
-      <SectionHead id={songsExploreId} title={t('explore.views.explore')}>
+    <Group
+      level="section"
+      surface="bare"
+      title={t('explore.views.explore')}
+      action={
         <SeeAll label={t('explore.seeAll')} onClick={() => show({ ...FRESH, view: 'explore' })} />
-      </SectionHead>
+      }
+    >
       {shown.length > 0 ? (
         <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none lg:mx-0 lg:grid lg:grid-cols-6 lg:gap-5 lg:overflow-visible lg:px-0">
           {shown.map((entry) => (
@@ -58,6 +60,6 @@ export function ExploreShelf() {
           {t('explore.openLine')}
         </button>
       )}
-    </section>
+    </Group>
   )
 }

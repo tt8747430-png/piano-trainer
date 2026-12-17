@@ -96,6 +96,9 @@ export function hearNotesInTheView(saved: unknown): unknown {
 export const errorReportsAdded = (saved: unknown): unknown =>
   isRecord(saved) ? { ...saved, errorReports: true } : saved
 
+export const dailyGoalAdded = (saved: unknown): unknown =>
+  isRecord(saved) ? { ...saved, dailyGoal: 10 } : saved
+
 export const SETTINGS_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -174,4 +177,5 @@ export const SETTINGS_STEPS = {
   75: unchangedSave,
   76: unchangedSave,
   77: errorReportsAdded,
+  78: dailyGoalAdded,
 } as const

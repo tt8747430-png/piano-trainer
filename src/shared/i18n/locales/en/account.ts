@@ -178,6 +178,7 @@ export const account = {
       summary: '{{time}} · {{days}} of 7 days',
       day: '{{day}}: {{time}}',
       empty: 'Play anything today and it shows here.',
+      goal: '{{time}} goal',
     },
     notifications: {
       title: 'Notifications',

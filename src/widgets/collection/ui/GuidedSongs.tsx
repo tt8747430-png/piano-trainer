@@ -2,7 +2,7 @@ import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Course } from '@/entities/course'
 import { PieceLink, pieceById, type Entry } from '@/entities/piece'
-import { RowLink } from '@/shared/ui'
+import { Row } from '@/shared/ui'
 import { PieceMark } from '@/entities/library'
 import { useEntryFace } from './use-entry-face'
 
@@ -10,7 +10,12 @@ function GuidedSong({ entry }: { entry: Entry }) {
   const { face } = useEntryFace(entry)
   return (
     <li>
-      <RowLink {...face} mark={<PieceMark entry={entry} />} render={<PieceLink entry={entry} />} />
+      <Row
+        as="link"
+        {...face}
+        mark={<PieceMark entry={entry} />}
+        render={<PieceLink entry={entry} />}
+      />
     </li>
   )
 }

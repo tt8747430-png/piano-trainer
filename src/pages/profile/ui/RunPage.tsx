@@ -12,7 +12,7 @@ import {
 import { runPlaceOf, useRunName } from '@/features/trainer'
 import { useLocale } from '@/shared/i18n'
 import { clockSaid, TABLET, useMediaQuery } from '@/shared/lib'
-import { BackButton, ButtonLink, Docked, ScreenHeader, SettingsGroup } from '@/shared/ui'
+import { BackButton, ButtonLink, Docked, Group, ScreenHeader } from '@/shared/ui'
 import { useToday } from '@/widgets/practice-days'
 import { RunHero, RunResults, StatTile } from '@/widgets/player'
 import { useHistoryDay } from '../model/runs'
@@ -101,9 +101,9 @@ function QuizResult({
     return (
       <div className="flex flex-col gap-6">
         <ScreenHeader title={t('profile.history.title')} back={<BackButton />} />
-        <SettingsGroup>
-          <p className="py-1 text-pretty text-muted-foreground">{t('profile.history.gone')}</p>
-        </SettingsGroup>
+        <Group>
+          <p className="px-4 py-3 text-pretty text-muted-foreground">{t('profile.history.gone')}</p>
+        </Group>
       </div>
     )
   const perfect = run.accuracy === 100

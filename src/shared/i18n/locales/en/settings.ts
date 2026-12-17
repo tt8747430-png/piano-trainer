@@ -20,6 +20,14 @@ export const settings = {
     naming: 'Note names',
     namings: { letters: 'C D E', syllables: 'Do Re Mi', german: 'C D H' },
   },
+  goal: {
+    label: 'Practice',
+    row: 'Daily goal',
+    off: 'Off',
+    minutes: '{{minutes}} min',
+    shorter: 'Shorter goal',
+    longer: 'Longer goal',
+  },
   theme: {
     label: 'Appearance',
     row: 'Theme',

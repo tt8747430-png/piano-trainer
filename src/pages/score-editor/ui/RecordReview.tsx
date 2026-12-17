@@ -6,7 +6,7 @@ import { barNumber, draftPickup, type TakeInto } from '@/features/edit-score'
 import { barAt } from '@/entities/piece'
 import { MIDDLE_C, type Midi } from '@/shared/lib/music'
 import { notate, singleStaff } from '@/shared/lib/notation'
-import { Dropdown, Labelled, sayUndo, Segmented, SettingsGroup, SwitchRow } from '@/shared/ui'
+import { Dropdown, Group, Labelled, Row, sayUndo, Segmented } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { ScoreView } from '@/shared/ui/score'
 import { TakeRoll, useLayerName } from '@/widgets/score-view'
@@ -112,26 +112,34 @@ export function RecordReview({ take }: { take: Take }) {
           onChange={setChosen}
         />
       </Labelled>
-      <SettingsGroup flush>
+      <Group>
         {NOTATE_SWITCHES.map((each) => (
-          <SwitchRow
+          <Row
             key={each}
-            label={t(`review.${each}`)}
+            as="switch"
+            title={t(`review.${each}`)}
             checked={notateChoice[each]}
             onCheckedChange={(on) => setNotateChoice((was) => ({ ...was, [each]: on }))}
           />
         ))}
-        <SwitchRow
-          label={t('review.hideRaw')}
+        <Row
+          as="switch"
+          title={t('review.hideRaw')}
           checked={!raw}
           onCheckedChange={(on) => setRaw(!on)}
         />
-        <SwitchRow
-          label={t('review.automatic')}
+        <Row
+          as="switch"
+          title={t('review.automatic')}
           checked={automatic}
           onCheckedChange={setAutomatic}
         />
-        <SwitchRow label={t('review.overdub')} checked={overdub} onCheckedChange={setOverdub} />
+        <Row
+          as="switch"
+          title={t('review.overdub')}
+          checked={overdub}
+          onCheckedChange={setOverdub}
+        />
         {intoOptions.length > 1 ? (
           <div className="flex min-h-14 items-center gap-3 py-1.5 ps-4 pe-2">
             <span className="flex-1">{t('recorder.into.label')}</span>
@@ -144,7 +152,7 @@ export function RecordReview({ take }: { take: Take }) {
             />
           </div>
         ) : null}
-      </SettingsGroup>
+      </Group>
       <div className="grid grid-cols-2 gap-3">
         <Button
           size="lg"

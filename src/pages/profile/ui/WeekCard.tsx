@@ -3,6 +3,7 @@ import type { CSSProperties } from 'react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { dateOfDay, lastWeek, selectDays, useProgress } from '@/entities/progress'
+import { selectDailyGoal, useSettings } from '@/entities/settings'
 import { useLocale } from '@/shared/i18n'
 import { cn, formatLocale } from '@/shared/lib'
 import { useToday } from '@/widgets/practice-days'
@@ -18,6 +19,7 @@ export function WeekCard() {
   const seconds = useProgress((state) => state.seconds)
   const today = useToday()
   const time = usePracticeTime()
+  const goal = useSettings(selectDailyGoal)
   const week = useMemo(
     () =>
       lastWeek(days, today).map(({ day, practised }) => ({
@@ -29,7 +31,7 @@ export function WeekCard() {
   )
   const total = week.reduce((sum, day) => sum + day.minutes * 60, 0)
   const played = week.filter((day) => day.practised).length
-  const most = Math.max(...week.map((day) => day.minutes))
+  const most = Math.max(goal, ...week.map((day) => day.minutes))
   const step = STEPS.find((each) => each * 2 >= most) ?? STEPS.at(-1) ?? 240
   const letter = new Intl.DateTimeFormat(formatLocale(locale), { weekday: 'narrow' })
   const named = new Intl.DateTimeFormat(formatLocale(locale), { weekday: 'long' })
@@ -65,6 +67,17 @@ export function WeekCard() {
                 className="absolute inset-x-0 bottom-[calc(var(--chart-top)/2)] h-px bg-muted"
               />
               <span aria-hidden className="absolute inset-x-0 bottom-(--chart-top) h-px bg-muted" />
+              {goal > 0 ? (
+                <span
+                  aria-hidden
+                  className="absolute inset-x-0 z-1 border-t-[1.5px] border-dashed border-muted-foreground"
+                  style={
+                    {
+                      bottom: `calc(var(--chart-top) * ${goal / (step * 2)})`,
+                    } satisfies CSSProperties
+                  }
+                />
+              ) : null}
               {week.map((day) => (
                 <li
                   key={day.day}
@@ -107,6 +120,12 @@ export function WeekCard() {
                 </li>
               ))}
             </ol>
+            {goal > 0 ? (
+              <p className="flex items-center justify-end gap-1.5 text-xs text-muted-foreground tabular-nums">
+                <span aria-hidden className="w-4 border-t-[1.5px] border-dashed border-current" />
+                {t('profile.week.goal', { time: time(goal * 60) })}
+              </p>
+            ) : null}
           </div>
         </div>
         <Link

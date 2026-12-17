@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { Report } from '@/shared/api/admin'
 import { isOneOf } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
-import { ConfirmDialog, Said, say, SettingsGroup } from '@/shared/ui'
+import { ConfirmDialog, Group, Said, say } from '@/shared/ui'
 import { useLoaded } from '@/shared/lib'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
@@ -28,7 +28,7 @@ export function ReportsTab() {
           reports.length === 0 ? (
             <Said icon={Check} title={t('reports.none')} description={t('reports.noneLine')} />
           ) : (
-            <SettingsGroup flush>
+            <Group>
               {reports.map((report) => (
                 <div
                   key={`${report.itemId} ${report.reporterId}`}
@@ -72,7 +72,7 @@ export function ReportsTab() {
                   </div>
                 </div>
               ))}
-            </SettingsGroup>
+            </Group>
           )
         }
       </LoadedState>

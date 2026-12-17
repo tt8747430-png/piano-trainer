@@ -1,7 +1,7 @@
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
-import { CheckMark, Sheet, SheetContent, SheetRowTrigger } from '@/shared/ui'
+import { CheckMark, Row, Sheet, SheetContent, SheetTrigger } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 interface ListOption {
@@ -54,9 +54,11 @@ export function ListSheetRow({
   return (
     <div>
       <Sheet at={{}}>
-        <SheetRowTrigger
-          label={label}
+        <Row
+          as="select"
+          title={label}
           value={t('choice.chosen', { count: chosen.size, total: all.length })}
+          render={<SheetTrigger />}
         />
         <SheetContent title={label}>
           <div className="flex flex-col gap-4">

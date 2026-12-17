@@ -1,16 +1,16 @@
 import { Flag, Plus } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { FeatureSwitch, Group, SwitchState } from '@/shared/api/admin'
+import type { FeatureSwitch, Group as LearnerGroup, SwitchState } from '@/shared/api/admin'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
 import {
   Fab,
   FloatingActions,
+  Group,
   NewSheet,
   Said,
   Segmented,
-  SettingsGroup,
   SheetPart,
   ToggleChips,
 } from '@/shared/ui'
@@ -80,7 +80,7 @@ export function SwitchesTab() {
               action={<Button onClick={open}>{t('switches.new')}</Button>}
             />
           ) : (
-            <SettingsGroup flush>
+            <Group>
               {switches.map((feature) => (
                 <div key={feature.key} className="flex flex-col gap-3 py-3 ps-4 pe-3">
                   <div className="flex min-w-0 flex-col gap-0.5 leading-natural">
@@ -103,7 +103,7 @@ export function SwitchesTab() {
                   ) : null}
                 </div>
               ))}
-            </SettingsGroup>
+            </Group>
           )
         }
       </LoadedState>
@@ -143,7 +143,7 @@ function GroupChips({
   onChange,
 }: {
   feature: FeatureSwitch
-  groups: readonly Group[]
+  groups: readonly LearnerGroup[]
   onChange: (feature: FeatureSwitch) => void
 }) {
   const { t } = useTranslation('admin')

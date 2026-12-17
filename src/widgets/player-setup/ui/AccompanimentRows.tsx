@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { followsInversion, usePatternBook } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
-import { Dropdown, GroupAction, GroupLink, GroupRow, GroupRows } from '@/shared/ui'
+import { Dropdown, Group, Row } from '@/shared/ui'
 import { useSetup } from './setup-context'
 import { SETUP_PAGE_HOOK } from './dom-hooks'
 
@@ -23,46 +23,56 @@ export function AccompanimentRows() {
   const follows = followsInversion(book, figures, fit.chart)
   const own = figures.lh !== null || figures.rh !== null
   return (
-    <GroupRows surface="panel" label={t('player:accompaniment')}>
-      <GroupLink
-        label={t('pattern')}
+    <Group surface="panel" label={t('player:accompaniment')}>
+      <Row
+        as="select"
+        title={t('pattern')}
         value={own ? t('yourMix', { pattern: name }) : name}
-        {...SETUP_PAGE_HOOK.on('pattern')}
         onClick={() => openPage('pattern')}
+        trigger={SETUP_PAGE_HOOK.on('pattern')}
       />
-      <GroupRow label={t('music:position.first')}>
-        <Dropdown
-          quiet
-          align="end"
-          disabled={!follows}
-          label={t('music:position.first')}
-          value={figures.inversion ?? 0}
-          options={INVERSIONS.map(([value, name]) => ({
-            value,
-            label: t(`music:inversionName.${name}`),
-          }))}
-          onChange={(next) => onFigures({ inversion: next === 0 ? undefined : next })}
-        />
-      </GroupRow>
-      <GroupRow label={t('music:position.voicing.label')}>
-        <Dropdown
-          quiet
-          align="end"
-          label={t('music:position.voicing.label')}
-          value={figures.nearest ? 'led' : 'block'}
-          options={VOICINGS.map((each) => ({
-            value: each,
-            label: t(`music:position.voicing.${each}`),
-          }))}
-          onChange={(next) => onFigures({ nearest: next === 'led' ? undefined : false })}
-        />
-      </GroupRow>
+      <Row
+        as="static"
+        title={t('music:position.first')}
+        control={
+          <Dropdown
+            quiet
+            align="end"
+            disabled={!follows}
+            label={t('music:position.first')}
+            value={figures.inversion ?? 0}
+            options={INVERSIONS.map(([value, name]) => ({
+              value,
+              label: t(`music:inversionName.${name}`),
+            }))}
+            onChange={(next) => onFigures({ inversion: next === 0 ? undefined : next })}
+          />
+        }
+      />
+      <Row
+        as="static"
+        title={t('music:position.voicing.label')}
+        control={
+          <Dropdown
+            quiet
+            align="end"
+            label={t('music:position.voicing.label')}
+            value={figures.nearest ? 'led' : 'block'}
+            options={VOICINGS.map((each) => ({
+              value: each,
+              label: t(`music:position.voicing.${each}`),
+            }))}
+            onChange={(next) => onFigures({ nearest: next === 'led' ? undefined : false })}
+          />
+        }
+      />
       {own ? (
-        <GroupAction
-          label={t('backToPattern')}
+        <Row
+          tone="link"
+          title={t('backToPattern')}
           onClick={() => onFigures({ lh: undefined, rh: undefined })}
         />
       ) : null}
-    </GroupRows>
+    </Group>
   )
 }

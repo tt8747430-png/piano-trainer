@@ -11,7 +11,7 @@ import {
   type ScoreTrack,
 } from '@/features/playback'
 import { cn } from '@/shared/lib'
-import { PanelFold, SoloIcon, SwitchRow } from '@/shared/ui'
+import { Group, Row, SoloIcon } from '@/shared/ui'
 import { PartGlyph, PartToggle } from './PartControls'
 
 export function PartsFold({
@@ -36,12 +36,12 @@ export function PartsFold({
   const soloed = (id: TrackId) => parts.length > 1 && isSolo(staves, [id], ids, 'show')
   const first = parts[0]?.id
   return (
-    <PanelFold icon={Piano} title={t('parts.title')} fold={fold}>
-      <SwitchRow
-        label={t('parts.all')}
+    <Group surface="bare" ruled icon={Piano} title={t('parts.title')} fold={fold}>
+      <Row
+        as="switch"
+        title={t('parts.all')}
         checked={inSight === parts.length}
         onCheckedChange={(on) => showOnly((id) => on || id === first)}
-        className="min-h-11 w-full text-base"
       />
       <div className="flex flex-col gap-2">
         {parts.map((part) => {
@@ -98,6 +98,6 @@ export function PartsFold({
           )
         })}
       </div>
-    </PanelFold>
+    </Group>
   )
 }

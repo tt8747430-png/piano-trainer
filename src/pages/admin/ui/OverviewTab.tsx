@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { daySaid, formatLocale, useNow } from '@/shared/lib'
 import { useLocale } from '@/shared/i18n'
-import { RowLink, SettingsGroup } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 import { useOverview } from '../model/use-overview'
 import { LoadedState } from './LoadedState'
 
@@ -32,7 +32,7 @@ export function OverviewTab() {
     <LoadedState loaded={loaded} reload={reload}>
       {(overview) => (
         <>
-          <SettingsGroup title={t('overview.title')} bare>
+          <Group surface="bare" title={t('overview.title')}>
             <div className="grid grid-cols-2 gap-2 lg:grid-cols-3 lg:gap-4">
               <Tile
                 value={overview.accounts}
@@ -56,13 +56,10 @@ export function OverviewTab() {
                 }
               />
             </div>
-          </SettingsGroup>
-          <SettingsGroup
-            title={t('overview.attention')}
-            flush
-            className="[&_[data-slot=settings-card]>*]:min-h-15"
-          >
-            <RowLink
+          </Group>
+          <Group title={t('overview.attention')}>
+            <Row
+              as="link"
               title={t('sections.reports')}
               detail={
                 overview.oldestReportAt === null
@@ -74,7 +71,8 @@ export function OverviewTab() {
               }
               render={<Link to="/admin/$section" params={{ section: 'reports' }} />}
             />
-            <RowLink
+            <Row
+              as="link"
               title={t('sections.errors')}
               detail={
                 overview.errorsThisWeek === 0
@@ -86,7 +84,8 @@ export function OverviewTab() {
               }
               render={<Link to="/admin/$section" params={{ section: 'errors' }} />}
             />
-            <RowLink
+            <Row
+              as="link"
               title={t('sections.drafts')}
               detail={
                 overview.unpublished === 0
@@ -95,7 +94,7 @@ export function OverviewTab() {
               }
               render={<Link to="/admin/$section" params={{ section: 'drafts' }} />}
             />
-          </SettingsGroup>
+          </Group>
         </>
       )}
     </LoadedState>

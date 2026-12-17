@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { DraftListing } from '@/shared/api/content-editing'
 import { isLocalText, localText, useLocale } from '@/shared/i18n'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import { OpensMark, SettingsGroup } from '@/shared/ui'
+import { Group, OpensMark } from '@/shared/ui'
 import { useLoaded } from '@/shared/lib'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
@@ -65,7 +65,7 @@ export function DraftsTab() {
         drafts.length === 0 ? (
           <p className="text-muted-foreground">{t('drafts.none')}</p>
         ) : (
-          <SettingsGroup flush>
+          <Group>
             {drafts.map((draft) => (
               <Fragment key={`${draft.kind} ${draft.id}`}>
                 {editorOf(draft, {
@@ -96,7 +96,7 @@ export function DraftsTab() {
                 })}
               </Fragment>
             ))}
-          </SettingsGroup>
+          </Group>
         )
       }
     </LoadedState>

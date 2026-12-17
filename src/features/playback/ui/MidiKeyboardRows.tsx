@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { selectMidi, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setMidi } from '../set-midi'
 import { cn } from '@/shared/lib'
-import { Dropdown, GroupRow, GroupRows, GroupSwitch } from '@/shared/ui'
+import { Dropdown, Group, Row } from '@/shared/ui'
 import { useMidiDevices } from '../use-midi-devices'
 import { useMidiInput } from '../use-midi-input'
 
@@ -43,28 +43,38 @@ export function MidiKeyboardRows({
   const label = t('keyboard')
   const page = surface === 'sheet'
   return (
-    <GroupRows surface={surface} label={t('midi.label')}>
-      <GroupRow label={label} className={page ? 'py-0 pe-1.5' : undefined}>
-        <Dropdown<Heard>
-          quiet
-          className={page ? 'text-base' : undefined}
-          align="end"
-          label={label}
-          value={heard}
-          disabled={unsupported}
-          options={[
-            ...(keyboards.length === 1
-              ? []
-              : [{ value: 'any' as const, label: t('midiSettings.devices.any') }]),
-            ...keyboards.map((device) => ({ value: deviceOf(device.name), label: device.name })),
-            { value: 'none' as const, label: t('midi.none') },
-          ]}
-          onChange={choose}
-        />
-      </GroupRow>
+    <Group label={t('midi.label')} surface={page ? 'card' : 'band'}>
+      <Row
+        as="static"
+        title={label}
+        control={
+          <>
+            <Dropdown<Heard>
+              quiet
+              className={page ? 'text-base' : undefined}
+              align="end"
+              label={label}
+              value={heard}
+              disabled={unsupported}
+              options={[
+                ...(keyboards.length === 1
+                  ? []
+                  : [{ value: 'any' as const, label: t('midiSettings.devices.any') }]),
+                ...keyboards.map((device) => ({
+                  value: deviceOf(device.name),
+                  label: device.name,
+                })),
+                { value: 'none' as const, label: t('midi.none') },
+              ]}
+              onChange={choose}
+            />
+          </>
+        }
+      />
       {sound && on && keyboards.length > 0 ? (
-        <GroupSwitch
-          label={t('midi.soundFromApp')}
+        <Row
+          as="switch"
+          title={t('midi.soundFromApp')}
           checked={soundOn}
           onCheckedChange={(next) => setMidi(store, { sound: next })}
         />
@@ -81,6 +91,6 @@ export function MidiKeyboardRows({
         </p>
       )}
       {children}
-    </GroupRows>
+    </Group>
   )
 }

@@ -97,6 +97,7 @@ import {
   DEFAULT_SCALE_STAFF,
   type ScaleStaffSettings,
   type TunerSettings,
+  DAILY_GOALS,
 } from './types'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 
@@ -145,6 +146,7 @@ export function createSettingsStore({
         tuner: DEFAULT_TUNER,
         scaleStaff: DEFAULT_SCALE_STAFF,
         errorReports: true,
+        dailyGoal: 10,
       },
       read: sanitize,
       steps: SETTINGS_STEPS,
@@ -542,6 +544,7 @@ function sanitize(persisted: unknown, current: SettingsState): SettingsState {
     scaleStaff: scaleStaffSettings(saved.scaleStaff),
     errorReports:
       typeof saved.errorReports === 'boolean' ? saved.errorReports : current.errorReports,
+    dailyGoal: DAILY_GOALS.find((goal) => goal === saved.dailyGoal) ?? current.dailyGoal,
   }
 }
 

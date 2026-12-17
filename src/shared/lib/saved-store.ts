@@ -32,13 +32,15 @@ function carryForward(saved: unknown, from: number, to: number, steps: SaveSteps
 
 const waiting = new Map<Storage, Map<string, unknown>>()
 const SAVE_AFTER_MS = 150
-let flushQueued = false
+
+function saveStorage(storage: Storage) {
+  const names = waiting.get(storage)
+  waiting.delete(storage)
+  for (const [name, value] of names ?? []) saveUnlessNewer(storage, name, value)
+}
 
 function saveNow() {
-  flushQueued = false
-  for (const [storage, names] of waiting)
-    for (const [name, value] of names) saveUnlessNewer(storage, name, value)
-  waiting.clear()
+  for (const storage of [...waiting.keys()]) saveStorage(storage)
 }
 
 const newerSaveSeen = new Set<() => void>()
@@ -62,12 +64,6 @@ function saveUnlessNewer(storage: Storage, name: string, value: unknown) {
     return
   }
   storage.setItem(name, JSON.stringify(value))
-}
-
-function queueFlush() {
-  if (flushQueued) return
-  flushQueued = true
-  setTimeout(saveNow, SAVE_AFTER_MS)
 }
 
 if (typeof window !== 'undefined') {
@@ -94,9 +90,13 @@ function savesIn(storage: Storage): PersistStorage<unknown> {
         : { state: undefined, version: Number.NaN }
     },
     setItem: (name, value) => {
-      const names = waiting.get(storage) ?? new Map<string, unknown>()
-      waiting.set(storage, names.set(name, value))
-      queueFlush()
+      const names = waiting.get(storage)
+      if (names) {
+        names.set(name, value)
+        return
+      }
+      waiting.set(storage, new Map([[name, value]]))
+      setTimeout(() => saveStorage(storage), SAVE_AFTER_MS)
     },
     removeItem: (name) => {
       waiting.get(storage)?.delete(name)

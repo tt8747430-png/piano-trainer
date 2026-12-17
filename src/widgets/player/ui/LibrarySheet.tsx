@@ -22,13 +22,13 @@ import { cn } from '@/shared/lib'
 import {
   ActionMenu,
   ChoiceChips,
-  MenuSection,
+  Group,
   NewSheet,
   PhonePage,
-  Sheet,
-  SheetContent,
   say,
   sayUndo,
+  Sheet,
+  SheetContent,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { songShelves } from '../model/app-songs'
@@ -97,7 +97,7 @@ export function LibrarySheet({
   }
   const body = (
     <div className="flex flex-col gap-6">
-      <MenuSection title={t('chordPlayer.mine')} className="gap-1">
+      <Group surface="bare" title={t('chordPlayer.mine')} className="gap-1">
         {mine.length === 0 ? (
           <>
             <p className="text-pretty text-muted-foreground">{t('chordPlayer.noneMine')}</p>
@@ -165,8 +165,8 @@ export function LibrarySheet({
             })}
           </ul>
         )}
-      </MenuSection>
-      <MenuSection title={t('chordPlayer.songs')} className="gap-3">
+      </Group>
+      <Group surface="bare" title={t('chordPlayer.songs')} className="gap-3">
         <ChoiceChips
           label={t('chordPlayer.songs')}
           value={shelf}
@@ -189,8 +189,8 @@ export function LibrarySheet({
             </li>
           ))}
         </ul>
-      </MenuSection>
-      <MenuSection title={t('chordPlayer.progressions')} className="gap-3">
+      </Group>
+      <Group surface="bare" title={t('chordPlayer.progressions')} className="gap-3">
         <ChoiceChips
           label={t('chordPlayer.progressions')}
           value={style}
@@ -214,7 +214,7 @@ export function LibrarySheet({
             )
           })}
         </ul>
-      </MenuSection>
+      </Group>
     </div>
   )
   return (

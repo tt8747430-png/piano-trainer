@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { useOnline } from '@/shared/lib'
-import { RowButton, ConfirmDialog, SettingsGroup } from '@/shared/ui'
+import { ConfirmDialog, Group, Row } from '@/shared/ui'
 import type { PianoSoundControl } from '../model/use-piano-sound'
 
 const megabytes = (bytes: number, locale: string) =>
@@ -20,7 +20,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
   const { sound } = piano
   if (sound.state === 'none') return null
   return (
-    <SettingsGroup flush title={t('piano.sound')} info={t('pianoSound.info')}>
+    <Group title={t('piano.sound')} info={t('pianoSound.info')}>
       {sound.state === 'reading' ? (
         <div aria-busy className="flex flex-col gap-2 p-4">
           <p className="flex items-baseline justify-between gap-3">
@@ -31,12 +31,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
         </div>
       ) : null}
       {sound.state === 'reading' ? (
-        <RowButton
-          tone="link"
-          title={t('pianoSound.download')}
-          disabled
-          onClick={() => undefined}
-        />
+        <Row tone="link" title={t('pianoSound.download')} disabled onClick={() => undefined} />
       ) : (
         <>
           <div className="flex flex-col gap-2 p-4">
@@ -70,7 +65,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
           </div>
           {sound.kept >= sound.total ? null : (
             <>
-              <RowButton
+              <Row
                 tone="link"
                 title={t('pianoSound.download')}
                 value={
@@ -94,7 +89,7 @@ export function PianoSoundGroup({ piano }: { piano: PianoSoundControl }) {
           )}
         </>
       )}
-    </SettingsGroup>
+    </Group>
   )
 }
 
@@ -104,7 +99,7 @@ export function RemovePianoRow({ piano }: { piano: PianoSoundControl }) {
   if (piano.sound.state !== 'known' || piano.sound.kept === 0) return null
   return (
     <>
-      <RowButton tone="danger" title={t('pianoSound.remove')} onClick={() => setRemoving(true)} />
+      <Row tone="danger" title={t('pianoSound.remove')} onClick={() => setRemoving(true)} />
       <ConfirmDialog
         open={removing}
         onOpenChange={setRemoving}

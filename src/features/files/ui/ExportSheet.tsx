@@ -12,7 +12,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, type Piece } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
-import { RowButton, Sheet, SheetContent, type Paint } from '@/shared/ui'
+import { type Paint, Row, Sheet, SheetContent } from '@/shared/ui'
 import { useSongExport } from './use-song-export'
 import type { MusicXmlFormat } from '../model/export-music-xml'
 import {
@@ -133,7 +133,7 @@ function ExportRows({ files, onDone }: { files: ExportFiles; onDone: () => void 
     <ul aria-label={t('export.title')} className="flex flex-col gap-1">
       {rows.map((row) => (
         <li key={row.key}>
-          <RowButton
+          <Row
             title={row.title}
             icon={row.icon}
             paint={row.paint}

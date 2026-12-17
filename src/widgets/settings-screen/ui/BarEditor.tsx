@@ -12,7 +12,7 @@ import {
 } from '@/entities/settings'
 import { cn, useSortableList, useSortableItem } from '@/shared/lib'
 import { BAR_ICONS } from '../model/bar-icons'
-import { RowButton, DragHandle, SettingsGroup, placeIn, useDragWords } from '@/shared/ui'
+import { DragHandle, Group, placeIn, Row, useDragWords } from '@/shared/ui'
 
 function EditMark({
   kind,
@@ -133,7 +133,7 @@ export function BarEditor({
         <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
           <ul
             aria-label={label}
-            data-slot="settings-card"
+            data-slot="group-body"
             className="card overflow-hidden has-focus-visible:overflow-visible"
           >
             {sortable.items.map((act) => (
@@ -152,18 +152,18 @@ export function BarEditor({
         </SortableContext>
       </DndContext>
       {available.length > 0 ? (
-        <section data-slot="settings-group" className="flex flex-col gap-2">
-          <h2 data-slot="settings-heading" className="caps px-4">
+        <section data-slot="group" className="flex flex-col gap-2">
+          <h2 data-slot="group-heading" className="caps px-4">
             {t('bars.available')}
           </h2>
           {room ? null : (
-            <p data-slot="settings-foot" className="px-4 text-sm text-pretty text-muted-foreground">
+            <p data-slot="group-foot" className="px-4 text-sm text-pretty text-muted-foreground">
               {t('bars.full')}
             </p>
           )}
           <ul
             aria-label={t('bars.available')}
-            data-slot="settings-card"
+            data-slot="group-body"
             className="card overflow-hidden has-focus-visible:overflow-visible"
           >
             {available.map((act) => (
@@ -183,9 +183,9 @@ export function BarEditor({
           </ul>
         </section>
       ) : null}
-      <SettingsGroup flush>
-        <RowButton tone="link" title={t('bars.reset')} onClick={() => onChange(null)} />
-      </SettingsGroup>
+      <Group>
+        <Row tone="link" title={t('bars.reset')} onClick={() => onChange(null)} />
+      </Group>
     </div>
   )
 }

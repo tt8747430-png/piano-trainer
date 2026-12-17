@@ -24,18 +24,19 @@ import { chordSounds, walkSounds } from '@/shared/lib/schedule'
 import { usePlayback, usePlayhead } from '@/shared/lib/services'
 import { useElementSize, useFitZoom } from '@/shared/lib'
 import {
-  KeysIcon,
   FloatingActions,
   FloatingPiece,
-  FloatingPieces,
   FloatingPieceLink,
+  FloatingPieces,
   FloatingPlaySplit,
+  KeysIcon,
+  PlayButton,
+  PlayLabel,
+  PlayTile,
   RoleLegend,
   RoleTile,
   RoleTiles,
-  PlayButton,
-  PlayRow,
-  PlayLabel,
+  Row,
   type ShownKeys,
   unmarked,
   usePlayKey,
@@ -270,8 +271,12 @@ export function RowRoles() {
 export function RowPlayLine({ title, detail }: { title: string; detail: string }) {
   const { playing, playRow } = useRow()
   return (
-    <PlayRow
-      here
+    <Row
+      as="link"
+      size="place"
+      lead={<PlayTile />}
+      opens={false}
+      current
       title={title}
       detail={detail}
       render={<button type="button" aria-pressed={playing === 'row'} onClick={playRow} />}

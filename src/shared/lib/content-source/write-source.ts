@@ -1,0 +1,188 @@
+import type { LocalText } from '@/shared/i18n'
+import { parseNoteName, readChordSymbol } from '@/shared/lib/music'
+import type { Catalog, CatalogEntry } from './catalog'
+import { segment } from './segment'
+import {
+  isDataHash,
+  type DataHash,
+  type DataValue,
+  type SourceBlock,
+  type SourceDocument,
+  type Texts,
+} from './source-tree'
+import { FRONT_TEXTS } from './tags'
+
+export interface Written {
+  readonly source: string
+  readonly catalog: Catalog
+}
+
+const CHORD_WORD = /(?<![\p{L}\p{N}])[A-G][^\s,.;:!?()«»“”"'’–—]*/gu
+
+const PITCH_WORD = /^[A-G](?:♭|♯|b|#|𝄫|𝄪)*-?[0-5]$/
+
+const tagFor = (word: string): string => (PITCH_WORD.test(word) ? 'note' : 'chord')
+
+const chordWords = (text: string): RegExpMatchArray[] =>
+  [...text.matchAll(CHORD_WORD)].filter(
+    ([word]) => parseNoteName(word) === null && readChordSymbol(word) !== null,
+  )
+
+const sameWords = (a: readonly RegExpMatchArray[], b: readonly RegExpMatchArray[]): boolean =>
+  a.length === b.length &&
+  a
+    .map(([word]) => word)
+    .sort()
+    .join(' ') ===
+    b
+      .map(([word]) => word)
+      .sort()
+      .join(' ')
+
+const MARKDOWN_SIGNS = /[\\`*_[\]<>{}&|~#]/g
+
+const escaped = (text: string): string =>
+  text
+    .replace(MARKDOWN_SIGNS, '\\$&')
+    .replace(/^([+=-])/, '\\$1')
+    .replace(/^(\d+)([.)])/, '$1\\$2')
+
+interface Run {
+  readonly text: string
+  readonly chord: string | null
+}
+
+function runsOf(text: string, words: readonly RegExpMatchArray[]): Run[] {
+  const runs: Run[] = []
+  let from = 0
+  for (const match of words) {
+    const [word] = match
+    const at = match.index ?? 0
+    runs.push({ text: text.slice(from, at), chord: null }, { text: word, chord: word })
+    from = at + word.length
+  }
+  runs.push({ text: text.slice(from), chord: null })
+  return runs
+}
+
+function placeholdersOf(runs: readonly Run[], numbers: Map<string, number[]>): string {
+  return runs
+    .map(({ text, chord }) => {
+      if (chord === null) return text
+      const n = numbers.get(chord)?.shift()
+      return n === undefined ? text : `<${n}/>`
+    })
+    .join('')
+}
+
+const stringValue = (text: string): string => JSON.stringify(text)
+
+function dataValue(value: DataValue): string {
+  if (typeof value === 'string') return stringValue(value)
+  if (typeof value !== 'object') return String(value)
+  if (!isDataHash(value)) return `[${value.map(dataValue).join(', ')}]`
+  const entries = Object.entries(value).map(
+    ([key, each]) => `${/^[\w-]+$/.test(key) ? key : stringValue(key)}: ${dataValue(each)}`,
+  )
+  return `{${entries.join(', ')}}`
+}
+
+const attributes = (values: Readonly<Record<string, DataValue>>): string =>
+  Object.entries(values)
+    .map(([key, value]) => `${key}=${dataValue(value)}`)
+    .join(' ')
+
+const annotation = (data: DataHash): string => {
+  const written = attributes(data)
+  return written ? ` {% ${written} %}` : ''
+}
+
+class Writer {
+  readonly entries = new Map<string, CatalogEntry>()
+
+  private add(context: string, src: string, tgt: string) {
+    const { hash } = segment(context, src)
+    this.entries.set(hash, { context, src, tgt, state: 'translated' })
+  }
+
+  inline(text: LocalText, context: string): string {
+    const en = chordWords(text.en)
+    const ru = chordWords(text.ru)
+    const wrapped = sameWords(en, ru) ? en : []
+    const runs = runsOf(text.en, wrapped)
+    const numbers = new Map<string, number[]>()
+    let n = 0
+    const markdown = runs
+      .map(({ text: run, chord }) => {
+        if (chord === null) return escaped(run)
+        n += 1
+        numbers.set(chord, [...(numbers.get(chord) ?? []), n])
+        return `{% ${tagFor(chord)} ${stringValue(chord)} /%}`
+      })
+      .join('')
+    const ownNumbers = new Map([...numbers].map(([chord, each]) => [chord, [...each]]))
+    this.add(
+      context,
+      placeholdersOf(runs, ownNumbers),
+      placeholdersOf(runsOf(text.ru, wrapped.length ? ru : []), numbers),
+    )
+    return markdown
+  }
+
+  attribute(text: LocalText, context: string): string {
+    this.add(context, text.en, text.ru)
+    return stringValue(text.en)
+  }
+
+  block(block: SourceBlock, parent: string | null): string {
+    switch (block.kind) {
+      case 'heading':
+        return `## ${this.inline(block.text, 'heading')}${annotation(block.data)}`
+      case 'paragraph': {
+        const lead = block.lead ? `**${this.inline(block.lead, 'lead')}** ` : ''
+        return `${lead}${this.inline(block.text, parent ?? 'text')}${annotation(block.data)}`
+      }
+      case 'list':
+        return block.items
+          .map((item, at) => `${at + 1}. ${this.inline(item, parent ?? 'list')}`)
+          .join('\n')
+      case 'tag': {
+        const texts = Object.entries(block.texts).map(
+          ([key, text]) => `${key}=${this.attribute(text, `${block.name}.${key}`)}`,
+        )
+        const head = [block.name, ...texts, attributes(block.data)].filter(Boolean).join(' ')
+        if (block.body.length === 0) return `{% ${head} /%}`
+        const listed = block.body.every((each) => each.kind === 'tag' && each.body.length === 0)
+        const body = this.blocks(block.body, block.name, listed ? '\n' : '\n\n')
+        return `{% ${head} %}\n${body}\n{% /${block.name} %}`
+      }
+    }
+  }
+
+  blocks(blocks: readonly SourceBlock[], parent: string | null, between = '\n\n'): string {
+    return blocks.map((block) => this.block(block, parent)).join(between)
+  }
+
+  front(front: DataHash, texts: Texts): string {
+    const { id, ...rest } = front
+    const lines = [
+      ...(id === undefined ? [] : [`id: ${JSON.stringify(id)}`]),
+      ...FRONT_TEXTS.flatMap((key) => {
+        const text = texts[key]
+        return text ? [`${key}: ${this.attribute(text, key)}`] : []
+      }),
+      ...Object.entries(rest).map(([key, value]) => `${key}: ${JSON.stringify(value)}`),
+    ]
+    return `---\n${lines.join('\n')}\n---\n`
+  }
+}
+
+export function writeSource({ front, texts, body }: SourceDocument): Written {
+  const writer = new Writer()
+  const head = writer.front(front, texts)
+  const rest = writer.blocks(body, null)
+  return {
+    source: rest ? `${head}\n${rest}\n` : head,
+    catalog: Object.fromEntries(writer.entries),
+  }
+}

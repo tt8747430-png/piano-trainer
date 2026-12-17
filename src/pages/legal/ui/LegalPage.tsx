@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
-import { BackButton, RowLink, ScreenHeader, SettingsGroup } from '@/shared/ui'
+import { BackButton, Group, Row, ScreenHeader } from '@/shared/ui'
 import { dateSaid } from '@/shared/lib'
 
 const UPDATED = new Date(Date.UTC(2026, 11, 16))
@@ -72,9 +72,13 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
           ))}
         </div>
         <div className="lg:w-105">
-          <SettingsGroup flush>
-            <RowLink title={t(`tab.${other}`)} render={<Link to={`/legal/${other}`} replace />} />
-          </SettingsGroup>
+          <Group>
+            <Row
+              as="link"
+              title={t(`tab.${other}`)}
+              render={<Link to={`/legal/${other}`} replace />}
+            />
+          </Group>
         </div>
       </div>
     </div>

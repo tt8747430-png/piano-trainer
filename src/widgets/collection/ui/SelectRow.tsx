@@ -3,15 +3,12 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, useSortableItem } from '@/shared/lib'
 import { CARRY, INTO, useLibraryDnd } from '../model/library-dnd'
-import {
-  CheckMark,
-  DragHandle,
-  ROW_BODY,
-  ROW_CARD,
-  ROW_CONTROL,
-  ROW_FLAT,
-  ROW_LIBRARY_FACE,
-} from '@/shared/ui'
+import { CheckMark, DragHandle, ROW_CONTROL } from '@/shared/ui'
+
+const SHELL = 'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-200 ease-out'
+
+const BODY =
+  'group/row flex min-h-16 min-w-0 flex-1 items-center gap-3 self-stretch rounded-card py-2 ps-4 text-start focus-visible:-outline-offset-3'
 
 export function SelectRow({
   id,
@@ -21,8 +18,6 @@ export function SelectRow({
   sortable,
   carry,
   into,
-  face,
-  tall = false,
   children,
 }: {
   id: string
@@ -32,8 +27,6 @@ export function SelectRow({
   sortable: boolean
   carry: string
   into?: string | undefined
-  face?: string
-  tall?: boolean
   children: ReactNode
 }) {
   const { t } = useTranslation('songs')
@@ -62,8 +55,7 @@ export function SelectRow({
       <div
         data-drop={lit ? '' : undefined}
         className={cn(
-          ROW_FLAT,
-          tall && 'min-h-22',
+          SHELL,
           'hover:bg-muted data-drop:bg-selected/15 data-drop:ring-2 data-drop:ring-selected data-drop:ring-inset',
         )}
       >
@@ -82,12 +74,7 @@ export function SelectRow({
           aria-hidden
           onClick={onToggle}
           {...carrierListeners}
-          className={cn(
-            ROW_BODY,
-            ROW_LIBRARY_FACE,
-            face,
-            'cursor-pointer touch-manipulation select-none',
-          )}
+          className={cn(BODY, 'cursor-pointer touch-manipulation select-none')}
         >
           {children}
         </div>
@@ -111,13 +98,13 @@ export function RowInHand({
   children: ReactNode
 }) {
   return (
-    <div aria-hidden className={cn(ROW_CARD, 'relative cursor-grabbing elevation-3')}>
+    <div aria-hidden className={cn(SHELL, 'card relative cursor-grabbing elevation-3')}>
       {carried ? null : (
         <span className={cn(ROW_CONTROL, '-mr-3 ml-1')}>
           <CheckMark checked={checked} />
         </span>
       )}
-      <div className={ROW_BODY}>{children}</div>
+      <div className={BODY}>{children}</div>
       {count > 1 ? (
         <span
           data-slot="carried-count"

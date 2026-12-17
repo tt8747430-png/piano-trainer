@@ -1,4 +1,4 @@
-export { list, parseRow, parseWith, type Parsed } from './parsed'
+export { list, parseRow, parseWith, refused, type Parsed } from './parsed'
 export { filledText, textFor } from './text'
 export {
   blockStyle,

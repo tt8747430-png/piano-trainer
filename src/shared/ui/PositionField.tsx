@@ -9,7 +9,7 @@ import {
   type Midi,
   type RowPosition,
 } from '@/shared/lib/music'
-import { GroupField } from './GroupRows'
+import { GroupField } from './GroupFields'
 import { InversionChoice } from './InversionChoice'
 import { KeyDiagram } from './KeyDiagram'
 import { Labelled } from './Labelled'

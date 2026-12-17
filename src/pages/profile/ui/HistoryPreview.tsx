@@ -1,14 +1,15 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { selectHistory, useProgress } from '@/entities/progress'
-import { RowLink } from '@/shared/ui'
+import { Row } from '@/shared/ui'
 import { useRunLines, type RunLine } from '../model/runs'
 import { ProfileList } from './ProfileList'
 import { ProfileSection } from './ProfileSection'
 
 export function RunRow({ id, name, detail, accuracy }: RunLine) {
   return (
-    <RowLink
+    <Row
+      as="link"
       mark={
         <span className="grid h-11 w-13 shrink-0 place-items-center rounded-control bg-muted text-subhead font-bold tabular-nums">
           {accuracy}

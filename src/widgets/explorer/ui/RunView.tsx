@@ -23,11 +23,11 @@ import {
   FloatingPiece,
   FloatingPieces,
   FloatingPlaySplit,
-  GroupLink,
-  GroupRows,
+  Group,
   GroupSegmented,
   HandsPicture,
   MenuPicker,
+  Row,
   Sheet,
   SheetContent,
   Stepper,
@@ -135,7 +135,7 @@ export function RunView({
         </section>
       }
       fields={
-        <GroupRows label={t('practice:scales.settings')}>
+        <Group surface="fill" label={t('practice:scales.settings')}>
           {run.fingerings.length > 1 ? (
             <GroupSegmented
               label={t('practice:scales.fingering.label')}
@@ -153,7 +153,7 @@ export function RunView({
               value={start}
               options={tones.map((tone, i) => ({ value: i + 1, label: printedNote(tone.note) }))}
               onChange={(next) => onChange({ start: next })}
-              trigger={<GroupLink label={t('practice:scales.startOn')} value={startName} />}
+              trigger={<Row as="select" title={t('practice:scales.startOn')} value={startName} />}
             />
           ) : null}
           {tones.length === 7 ? (
@@ -169,8 +169,9 @@ export function RunView({
               ]}
               onChange={(next) => onChange({ compare: next === 'none' ? undefined : next })}
               trigger={
-                <GroupLink
-                  label={t('practice:scales.compare.label')}
+                <Row
+                  as="select"
+                  title={t('practice:scales.compare.label')}
                   value={compare ? scaleName(tonic, compare) : t('practice:scales.compare.none')}
                 />
               }
@@ -185,13 +186,14 @@ export function RunView({
             }))}
             onChange={(next) => onChange({ rhythm: next })}
             trigger={
-              <GroupLink
-                label={t('practice:scales.rhythmLabel')}
+              <Row
+                as="select"
+                title={t('practice:scales.rhythmLabel')}
                 value={t(`practice:scales.rhythm.${rhythm}`)}
               />
             }
           />
-        </GroupRows>
+        </Group>
       }
       bar={
         <FloatingActions>

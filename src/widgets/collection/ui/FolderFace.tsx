@@ -1,19 +1,8 @@
-import { FolderTile, useFolderName, type ShelvedFolder } from '@/entities/library'
+import type { ShelvedFolder } from '@/entities/library'
 import { RowFace } from '@/shared/ui'
-import { useHoldsLine } from './use-holds-line'
-
-export interface FolderHolds {
-  readonly folders: number
-  readonly songs: number
-  readonly learned?: number
-}
+import { useFolderFace } from './use-folder-face'
+import type { FolderHolds } from './use-holds-line'
 
 export function FolderFace({ folder, holds }: { folder: ShelvedFolder; holds: FolderHolds }) {
-  const nameOf = useFolderName()
-  return (
-    <>
-      <FolderTile look={folder} large />
-      <RowFace title={nameOf(folder)} detail={useHoldsLine(holds)} />
-    </>
-  )
+  return <RowFace {...useFolderFace(folder, holds)} />
 }

@@ -12,20 +12,20 @@ import { midi, type KeyRange, type Midi } from '@/shared/lib/music'
 import {
   FloatingPiece,
   FloatingPlayPiece,
-  GroupRow,
-  GroupRows,
+  Group,
   InfoTip,
+  type KeyMark,
   Labelled,
   nameMark,
   ProgressBar,
   RoundButton,
+  Row,
   ScreenHeader,
   Segmented,
   Sheet,
   SheetContent,
   Stepper,
   Toolbar,
-  type KeyMark,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import {
@@ -296,9 +296,10 @@ export function RunLayout({
               />
             </Labelled>
             {setup}
-            <GroupRows>
-              <GroupRow
-                label={
+            <Group surface="fill">
+              <Row
+                as="static"
+                title={
                   tempoInfo ? (
                     <span className="inline-flex items-center gap-1">
                       {t('player:run.tempo')}
@@ -308,21 +309,22 @@ export function RunLayout({
                     t('player:run.tempo')
                   )
                 }
-              >
-                <Stepper
-                  label={t('player:run.tempo')}
-                  value={player.tempo}
-                  min={TEMPO_RANGE.min}
-                  max={TEMPO_RANGE.max}
-                  step={TEMPO_STEP}
-                  typed
-                  format={(tempo) => t('music:bpm', { tempo })}
-                  onChange={player.setTempo}
-                  decrease={t('player:run.slower')}
-                  increase={t('player:run.faster')}
-                />
-              </GroupRow>
-            </GroupRows>
+                control={
+                  <Stepper
+                    label={t('player:run.tempo')}
+                    value={player.tempo}
+                    min={TEMPO_RANGE.min}
+                    max={TEMPO_RANGE.max}
+                    step={TEMPO_STEP}
+                    typed
+                    format={(tempo) => t('music:bpm', { tempo })}
+                    onChange={player.setTempo}
+                    decrease={t('player:run.slower')}
+                    increase={t('player:run.faster')}
+                  />
+                }
+              />
+            </Group>
             {laptop ? null : (
               <Button size="lg" className="-mt-2 h-13 w-full text-lg" onClick={start}>
                 {t('player:run.start')}

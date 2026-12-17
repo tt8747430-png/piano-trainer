@@ -33,14 +33,15 @@ import {
   ActionMenu,
   BackButton,
   ButtonLink,
+  Group,
+  type MenuAction,
   MoreMenu,
   NameHeart,
   NotFound,
-  PractiseRow,
-  PractiseRows,
+  PlayTile,
+  Row,
   sayUndo,
   ScreenHeader,
-  type MenuAction,
 } from '@/shared/ui'
 import { PatternPieces, PatternStaff } from '@/widgets/score-view'
 import { pathTo, useForgetScreens, useSettingsWindow } from '@/shared/lib'
@@ -199,19 +200,24 @@ function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBoo
         <div className="flex min-w-0 flex-col gap-4 lg:gap-6">
           {tune ? (
             sample.piece ? (
-              <PractiseRows title={t('progressions.practiseRows')}>
-                <PractiseRow
-                  title={entryTitles(sample.piece, locale).primary}
-                  detail={t('patterns.practise')}
-                  render={
-                    <Link
-                      to="/play/$pieceId"
-                      params={{ pieceId: sample.piece.id }}
-                      search={{ pattern: pattern.ref }}
-                    />
-                  }
-                />
-              </PractiseRows>
+              <Group tag="h3" list title={t('progressions.practiseRows')}>
+                <li>
+                  <Row
+                    as="link"
+                    size="place"
+                    lead={<PlayTile />}
+                    title={entryTitles(sample.piece, locale).primary}
+                    detail={t('patterns.practise')}
+                    render={
+                      <Link
+                        to="/play/$pieceId"
+                        params={{ pieceId: sample.piece.id }}
+                        search={{ pattern: pattern.ref }}
+                      />
+                    }
+                  />
+                </li>
+              </Group>
             ) : null
           ) : (
             <ProgressionPractice

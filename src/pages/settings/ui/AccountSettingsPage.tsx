@@ -4,18 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { dateSaid, useOnline } from '@/shared/lib'
 import { authProblem, useAccount, useLearnerProfile, useLearnerView } from '@/shared/lib/account'
-import {
-  Avatar,
-  ConfirmDialog,
-  DangerGroup,
-  RowButton,
-  GroupRow,
-  RowLink,
-  say,
-  SettingsGroup as Group,
-  SwitchRow,
-  ThingHead,
-} from '@/shared/ui'
+import { Avatar, ConfirmDialog, Group, Row, say, ThingHead } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { DELETE_CLOSED, deleteAccountMachine } from '../model/delete-account-machine'
 import { SyncGroup } from './SyncGroup'
@@ -30,24 +19,28 @@ export function AccountSettingsPage() {
       {account ? (
         <>
           <AccountHead />
-          <Group flush title={t('accountPage.profile')}>
-            <RowLink
+          <Group title={t('accountPage.profile')}>
+            <Row
+              as="link"
               title={t('accountPage.editProfile')}
               render={<Link to="/settings/account/profile" />}
             />
-            <RowLink
+            <Row
+              as="link"
               title={t('accountPage.privacy')}
               value={privacy}
               render={<Link to="/settings/privacy" />}
             />
           </Group>
-          <Group flush title={t('accountPage.security')}>
-            <RowLink
+          <Group title={t('accountPage.security')}>
+            <Row
+              as="link"
               title={t('accountPage.email')}
               value={account.email}
               render={<Link to="/settings/account/email" />}
             />
-            <RowLink
+            <Row
+              as="link"
               title={t('accountPage.password')}
               render={<Link to="/settings/account/password" />}
             />
@@ -90,12 +83,17 @@ function EditorialAccess() {
   const learner = useLearnerView()
   if (!learner.can || learner.role === null) return null
   return (
-    <Group flush title={t('accountPage.editorial')}>
-      <GroupRow label={t('accountPage.role')}>
-        <span className="text-muted-foreground">{t(`accountPage.roles.${learner.role}`)}</span>
-      </GroupRow>
-      <SwitchRow
-        label={t('learnerView.label')}
+    <Group title={t('accountPage.editorial')}>
+      <Row
+        as="static"
+        title={t('accountPage.role')}
+        control={
+          <span className="text-muted-foreground">{t(`accountPage.roles.${learner.role}`)}</span>
+        }
+      />
+      <Row
+        as="switch"
+        title={t('learnerView.label')}
         info={t('learnerView.info')}
         checked={learner.on}
         onCheckedChange={learner.set}
@@ -120,12 +118,12 @@ function Guest({ scheduled }: { scheduled: string | null }) {
               })}
         </p>
       </div>
-      <Group flush>
-        <RowLink title={t('accountPage.signIn')} render={<Link to="/account/sign-in" />} />
-        <RowLink title={t('accountPage.create')} render={<Link to="/account/create" />} />
+      <Group>
+        <Row as="link" title={t('accountPage.signIn')} render={<Link to="/account/sign-in" />} />
+        <Row as="link" title={t('accountPage.create')} render={<Link to="/account/create" />} />
       </Group>
-      <Group flush>
-        <RowLink title={t('accountPage.privacy')} render={<Link to="/settings/privacy" />} />
+      <Group>
+        <Row as="link" title={t('accountPage.privacy')} render={<Link to="/settings/privacy" />} />
       </Group>
     </>
   )
@@ -136,8 +134,8 @@ function SignOut() {
   const { auth } = useAccount()
   const [open, setOpen] = useState(false)
   return (
-    <DangerGroup className="mt-0">
-      <RowButton tone="danger" title={t('accountPage.signOut')} onClick={() => setOpen(true)} />
+    <Group tone="danger" className="mt-0">
+      <Row tone="danger" title={t('accountPage.signOut')} onClick={() => setOpen(true)} />
       <ConfirmDialog
         open={open}
         onOpenChange={setOpen}
@@ -147,7 +145,7 @@ function SignOut() {
         cancel={t('accountPage.signOutCancel')}
         onConfirm={() => void auth.signOut()}
       />
-    </DangerGroup>
+    </Group>
   )
 }
 
@@ -168,8 +166,8 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
     say(t(`account:problem.${authProblem(result)}`))
   }
   return (
-    <DangerGroup className="mt-4">
-      <RowButton
+    <Group tone="danger" className="mt-4">
+      <Row
         tone="danger"
         title={t('accountPage.delete.button')}
         disabled={!online || state.kind === 'deleting'}
@@ -186,6 +184,6 @@ function DeleteAccount({ onScheduled }: { onScheduled: (purgeAfter: string) => v
         typed={t('accountPage.delete.word')}
         onConfirm={() => void remove()}
       />
-    </DangerGroup>
+    </Group>
   )
 }

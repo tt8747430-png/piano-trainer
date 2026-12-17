@@ -6,7 +6,7 @@ import { groupErrors, splitReports } from '../model/group-errors'
 import { useLoaded } from '@/shared/lib'
 import { LoadedState } from './LoadedState'
 import { daySaid, useNow } from '@/shared/lib'
-import { SettingsGroup } from '@/shared/ui'
+import { Group } from '@/shared/ui'
 
 export function ErrorsTab() {
   const { t } = useTranslation('admin')
@@ -24,7 +24,7 @@ export function ErrorsTab() {
         entries.length === 0 ? (
           <p className="text-muted-foreground">{t('errors.none')}</p>
         ) : (
-          <SettingsGroup flush>
+          <Group>
             {groupErrors(entries).map(({ message, count, places, latest }) => (
               <details key={message} className="group leading-natural">
                 <summary className="flex cursor-pointer list-none flex-col gap-1 px-4 py-3 focus-visible:-outline-offset-3 [&::-webkit-details-marker]:hidden">
@@ -50,7 +50,7 @@ export function ErrorsTab() {
                 ) : null}
               </details>
             ))}
-          </SettingsGroup>
+          </Group>
         )
       }
     </LoadedState>
