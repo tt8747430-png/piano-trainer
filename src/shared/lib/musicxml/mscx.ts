@@ -470,6 +470,8 @@ function partXml(part: XmlElement, staves: readonly XmlElement[], id: string): s
         for (const event of events) {
           if (less(at, event.at))
             music.push(tag('forward', {}, text('duration', divisionsOf(sub(event.at, at)))))
+          else if (less(event.at, at))
+            music.push(tag('backup', {}, text('duration', divisionsOf(sub(at, event.at)))))
           music.push(event.xml)
           at = add(event.at, event.length)
         }

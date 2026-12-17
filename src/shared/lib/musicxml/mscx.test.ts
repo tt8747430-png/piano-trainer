@@ -267,3 +267,39 @@ describe('musicXmlToMscx', () => {
     expect(again.bars).toEqual(first.bars)
   })
 })
+
+const quarterChord = (pitch: number) =>
+  `<Chord><durationType>quarter</durationType><Note><pitch>${pitch}</pitch></Note></Chord>`
+
+const HAIRPIN_OVER_THE_BAR_LINE = `<?xml version="1.0" encoding="UTF-8"?>
+<museScore version="4.40">
+  <Score>
+    <Division>480</Division>
+    <Part><Staff id="1"/><trackName>Piano</trackName><Instrument><longName>Piano</longName></Instrument></Part>
+    <Staff id="1">
+      <Measure>
+        <voice>
+          <TimeSig><sigN>4</sigN><sigD>4</sigD></TimeSig>
+          ${[60, 62, 64, 65].map(quarterChord).join('')}
+          <location><fractions>-1/960</fractions><timeTick>1</timeTick></location>
+          <Spanner type="HairPin"><prev><location><fractions>-959/960</fractions></location></prev></Spanner>
+        </voice>
+      </Measure>
+      <Measure>
+        <voice>
+          <Spanner type="HairPin"><HairPin><subtype>1</subtype></HairPin><next><location><fractions>959/960</fractions></location></next></Spanner>
+          ${[67, 65, 64, 62].map(quarterChord).join('')}
+        </voice>
+      </Measure>
+    </Staff>
+  </Score>
+</museScore>`
+
+describe('a hairpin anchored on a time tick', () => {
+  it('leaves the bar its own length and the notes after it in time', () => {
+    const music = readMusicXml(mscxToMusicXml(HAIRPIN_OVER_THE_BAR_LINE))
+    expect(music.notes.map((note) => note.startTick)).toEqual(
+      [0, 1, 2, 3, 4, 5, 6, 7].map((beat) => beat * QUARTER),
+    )
+  })
+})
