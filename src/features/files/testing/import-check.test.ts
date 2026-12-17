@@ -58,9 +58,48 @@ const overTheBarLine = notes([
   [77, 24, 8],
 ])
 
+const EIGHTH = QUARTER / 2
+const twoTracks = (
+  meter: readonly [number, number],
+  tracks: readonly (readonly [number, number, number][])[],
+) =>
+  standardMidiFile(
+    tracks.map((list, i) => ({
+      events: [
+        ...(i === 0
+          ? [{ kind: 'time' as const, count: meter[0], unit: meter[1], click: 24, tick: 0 }]
+          : []),
+        ...noteEvents(
+          list.map(([key, on, eighths]) => ({
+            key,
+            on: on * EIGHTH,
+            off: (on + eighths) * EIGHTH,
+            velocity: 80,
+          })),
+          i,
+        ),
+      ],
+      end: Math.max(...list.map(([, on, eighths]) => (on + eighths) * EIGHTH)),
+    })),
+  )
+
 describe('importLosses', () => {
   it('checks a MIDI file: it imports and its export plays the same notes', async () => {
     expect(await importLosses(scale, 'scale.mid')).toEqual([])
+  })
+
+  it('keeps a note held over the bar line from the middle of a 12/8 bar', async () => {
+    const held = twoTracks(
+      [12, 8],
+      [
+        [[64, 828, 9]],
+        [
+          [69, 528, 12],
+          [59, 534, 15],
+        ],
+      ],
+    )
+    expect(await importLosses(held, 'held.mid')).toEqual([])
   })
 
   it('keeps a chord tied over the bar line beside the next bar’s first chord', async () => {

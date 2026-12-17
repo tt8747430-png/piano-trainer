@@ -497,15 +497,16 @@ class PartWriter {
       }),
     )
     const ending = new Map<number, Set<number>>()
-    for (const { staff, number } of voices)
-      for (const midi of this.carried.get(staff)?.get(number) ?? []) {
-        const own = opening.get(number)?.has(midi)
-        const other = voices.find(
-          (each) => each.staff === staff && opening.get(each.number)?.has(midi),
-        )
-        const to = own ? number : other?.number
-        if (to !== undefined) ending.set(to, (ending.get(to) ?? new Set()).add(midi))
-      }
+    for (const [staff, open] of this.carried)
+      for (const [number, pitches] of open)
+        for (const midi of pitches) {
+          const own = opening.get(number)?.has(midi)
+          const other = voices.find(
+            (each) => each.staff === staff && opening.get(each.number)?.has(midi),
+          )
+          const to = own ? number : other?.number
+          if (to !== undefined) ending.set(to, (ending.get(to) ?? new Set()).add(midi))
+        }
     return ending
   }
 
