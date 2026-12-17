@@ -15,11 +15,13 @@ export function MidiKeyboardRows({
   surface = 'sheet',
   sound = false,
   withKeyboard,
+  withoutKeyboard,
   children,
 }: {
   surface?: 'sheet' | 'band'
   sound?: boolean
   withKeyboard?: ReactNode
+  withoutKeyboard?: ReactNode
   children?: ReactNode
 }) {
   const { t } = useTranslation('common')
@@ -90,6 +92,7 @@ export function MidiKeyboardRows({
           {unsupported ? t('midi.unsupported') : t('midi.connectHow')}
         </p>
       )}
+      {!on || keyboards.length === 0 ? withoutKeyboard : null}
       {children}
     </Group>
   )

@@ -10,7 +10,12 @@ type OpenedMicrophone =
   | { readonly ok: true; readonly microphone: Microphone }
   | { readonly ok: false; readonly problem: MicrophoneProblem }
 
-export type OpenMicrophone = () => Promise<OpenedMicrophone>
+interface MicrophoneOptions {
+  readonly cancelEcho?: boolean
+  readonly frames?: number
+}
+
+export type OpenMicrophone = (options?: MicrophoneOptions) => Promise<OpenedMicrophone>
 
 const DENIED: ReadonlySet<string> = new Set(['NotAllowedError', 'SecurityError'])
 const MISSING: ReadonlySet<string> = new Set(['NotFoundError', 'OverconstrainedError'])
@@ -31,12 +36,16 @@ const stopListening = () => {
   if (listening === 0 && navigator.audioSession) navigator.audioSession.type = 'auto'
 }
 
-export const openBrowserMicrophone: OpenMicrophone = async () => {
+export const openBrowserMicrophone: OpenMicrophone = async (options = {}) => {
   listen()
   let stream: MediaStream
   try {
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: { echoCancellation: false, noiseSuppression: false, autoGainControl: false },
+      audio: {
+        echoCancellation: options.cancelEcho ?? false,
+        noiseSuppression: false,
+        autoGainControl: false,
+      },
     })
   } catch (refused) {
     stopListening()
@@ -54,7 +63,7 @@ export const openBrowserMicrophone: OpenMicrophone = async () => {
     stopListening()
     return { ok: false, problem: 'failed' }
   }
-  analyser.fftSize = 8192
+  analyser.fftSize = options.frames ?? 8192
   source.connect(analyser)
   let closed = false
   const microphone: Microphone = {

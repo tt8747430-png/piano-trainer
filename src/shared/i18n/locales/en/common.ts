@@ -215,6 +215,13 @@ export const common = {
     none: 'None',
     soundFromApp: 'Sound from the app',
   },
+  microphone: {
+    label: 'Microphone',
+    singleNotes: 'Only single notes are heard.',
+    denied: 'Allow the microphone in the browser to play in Wait mode.',
+    missing: 'Connect a microphone to play in Wait mode.',
+    failed: 'The microphone didn’t start. Close any other app using it, then try again.',
+  },
   recorderSettings: {
     metronome: 'Metronome',
     countIn: 'Start countdown',

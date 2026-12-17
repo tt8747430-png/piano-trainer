@@ -28,6 +28,11 @@ import {
   type Practice,
   type PracticeMode,
   clickVoice,
+  heardAs,
+  isMidiConnected,
+  useMicrophoneNotes,
+  useMidiConnection,
+  type MicrophoneInput,
 } from '@/features/playback'
 import { setPracticeToggle, setScoreView } from '@/features/preferences'
 import type { Performance } from '@/shared/lib/arrangement'
@@ -77,6 +82,7 @@ export interface PracticePlayer {
   readonly pedalKeys: ReadonlySet<Midi>
   readonly keys: boolean
   readonly practised: Hands
+  readonly microphone: MicrophoneInput
   setClick(on: boolean): void
   setKeys(on: boolean): void
   setMode(mode: PracticeMode): void
@@ -189,6 +195,10 @@ export function usePracticePlayer(
     () => (state.wrong === null ? undefined : new Set([state.wrong])),
     [state.wrong],
   )
+  const { connection } = useMidiConnection()
+  const microphone = useMicrophoneNotes(waiting && !isMidiConnected(connection), (key) =>
+    press(heardAs(key, state.expected), null),
+  )
   const tapKey = useCallback(
     (key: Midi, typed = false) => {
       if (waiting) press(key, typed ? COMPUTER_KEYBOARD : null)
@@ -226,6 +236,7 @@ export function usePracticePlayer(
     pedalKeys: heldByPedal,
     keys: view.keys ?? savedKeys,
     practised: practisedHand,
+    microphone,
     setClick: (on) =>
       view.click === undefined
         ? setPracticeToggle(settings, 'metronome', on)

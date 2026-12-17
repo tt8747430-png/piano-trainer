@@ -16,6 +16,8 @@ import {
   useMidiSummary,
   PianoKeysChoices,
   type PianoKeysShown,
+  MicrophoneRow,
+  type MicrophoneInput,
 } from '@/features/playback'
 import { selectSound, useSettings } from '@/entities/settings'
 import { cn } from '@/shared/lib'
@@ -95,6 +97,7 @@ export function PhoneScoreBand({
   lastRows = [],
   menu,
   record,
+  microphone,
 }: {
   title: string
   saveState?: ReactNode
@@ -116,6 +119,7 @@ export function PhoneScoreBand({
   lastRows?: readonly (readonly PhonePlace[])[]
   menu?: { readonly open: boolean; readonly onOpenChange: (open: boolean) => void } | undefined
   record?: BandRecord | undefined
+  microphone?: MicrophoneInput | undefined
 }) {
   const { t } = useTranslation(['player', 'common', 'songs'])
   const midi = useMidiSummary()
@@ -234,6 +238,9 @@ export function PhoneScoreBand({
       case 'midi':
         return (
           <MidiKeyboardRows
+            withoutKeyboard={
+              microphone ? <MicrophoneRow microphone={microphone} surface="sheet" /> : null
+            }
             sound
             withKeyboard={
               record ? (

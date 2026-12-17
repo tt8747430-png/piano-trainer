@@ -541,6 +541,7 @@ export function PlayerLayout({
             popped={popped}
             onPopped={setPopped}
             record={record}
+            microphone={player.microphone}
           />
         </div>
       ) : (
@@ -572,6 +573,7 @@ export function PlayerLayout({
           moreRows={phoneMore}
           fileActs={bandActs.filter((act) => act.group === 'file')}
           record={record}
+          microphone={player.microphone}
         />
       )}
       {laptop ? null : history?.layer}

@@ -8,6 +8,8 @@ import {
   MidiKeyboardRows,
   PianoKeysPopover,
   type PianoKeysShown,
+  MicrophoneRow,
+  type MicrophoneInput,
 } from '@/features/playback'
 import { setPlayback } from '@/features/preferences'
 import { ESPRESSIVO_LEVELS, RUBATO_LEVELS } from '@/shared/lib/schedule'
@@ -354,6 +356,7 @@ export function ScoreBand({
   onKeysShown,
   end,
   record,
+  microphone,
   popped,
   onPopped,
 }: {
@@ -371,6 +374,7 @@ export function ScoreBand({
   onKeysShown: (shown: PianoKeysShown) => void
   end?: ReactNode
   record?: BandRecord | undefined
+  microphone?: MicrophoneInput | undefined
   popped: Popped | null
   onPopped: (popped: Popped | null) => void
 }) {
@@ -490,6 +494,9 @@ export function ScoreBand({
           className="w-80"
         >
           <MidiKeyboardRows
+            withoutKeyboard={
+              microphone ? <MicrophoneRow microphone={microphone} surface="band" /> : null
+            }
             surface="band"
             sound
             withKeyboard={

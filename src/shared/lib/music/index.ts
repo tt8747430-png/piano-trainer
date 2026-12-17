@@ -451,6 +451,7 @@ export { nashvilleNumber } from './nashville'
 export { randomProgression } from './progression-random'
 export { fingerPart } from './part-fingering'
 export { centsOff, detectPitch, nearestNote } from './pitch-detect'
+export { hear, levelOf, NOTHING_HEARD, type Hearing } from './hear-notes'
 export {
   parseTempoChange,
   parseTempoEquation,
