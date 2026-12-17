@@ -24,8 +24,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: A8 leftovers: recording, band styles, order field, default pattern ids
-- Reached: Remaining rows published (22) and merged; 477 rows
+- Item: New style kind
+- Reached: Band styles found in entities/pattern/content/styles (4 files, 950 lines); code to an agent
 
 ## The owner's asks, verbatim (open)
 
@@ -158,6 +158,8 @@ what the owner sees, then housekeeping, then what waits on the owner.
 with a test, the old save still kept under `<key>.v<old>`; built (`createSavedStore`'s `steps`). The `t()` selector
 rewrite was measured and skipped. Dorico's letter keys, the pedal fields and the 128th note are built. Order now: the
 text styles, then voices 3–4.
+
+- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "New style kind" (answering: how should band styles be stored?) The band styles (`entities/pattern/content/styles`) become rows of a new `style` kind, read from the snapshot; the style files go.
 
 - [ ] [dorico-waits] What the Dorico audit left (owner, 2026-12-10, from [dorico]; built as Dorico does, no wait: owner,
       2026-12-11). Left: chord symbols' erase and alignment (stopped by the owner 2026-12-17, "stop chord and symbol
