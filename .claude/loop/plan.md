@@ -24,8 +24,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: Owner's ask 2026-12-17: A8, the content into the database
-- Reached: stopped by the owner before any write: 152 missing rows (progressions, patterns, exercises, collections, the two-week template) prepared as 4 inserts, none run; let-it-be held (its draft row)
+- Item: Owner's ask 2026-12-17: overwrite every draft
+- Reached: done; A8's 151 remaining inserts prepared, not run (the owner said stop)
 
 ## The owner's asks, verbatim (open)
 
