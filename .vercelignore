@@ -13,3 +13,4 @@
 /.prettierrc.json
 /.prettierignore
 /.env.example
+/archive

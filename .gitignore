@@ -9,7 +9,6 @@ coverage
 !.env.example
 .vercel
 
-/piano-data/
 
 .claude/settings.local.json
 .claude/worktrees/

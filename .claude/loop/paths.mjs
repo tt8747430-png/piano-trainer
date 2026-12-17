@@ -4,34 +4,12 @@ import { fileURLToPath } from 'node:url'
 
 export const TRAINER = resolve(fileURLToPath(new URL('../..', import.meta.url)))
 
-const candidates = [
-  process.env.PIANO_DATA,
-  join(TRAINER, 'piano-data'),
-  join(TRAINER, '..', 'piano-data'),
-]
-export const DATA =
-  candidates.filter(Boolean).find((dir) => existsSync(join(dir, 'RULES.md'))) ?? null
-
 export const PLAN = '.claude/loop/plan.md'
 export const DONE = '.claude/loop/done.md'
-export const READ_MAP = '.claude/loop/read-map.json'
-export const LEDGER = 'piano-data/design/canvas/CHANGES.md'
-export const SPECS = 'piano-data/specs'
-export const CHOIR = 'piano-data/scores/hymns/choir/musescore'
 
-export const DATA_PREFIX = 'piano-data/'
+export const where = (path) => join(TRAINER, path)
 
-export const where = (path) => {
-  if (!path.startsWith(DATA_PREFIX)) return join(TRAINER, path)
-  if (!DATA)
-    throw new Error(
-      `piano-data is not cloned beside or inside piano-trainer (or set PIANO_DATA): ${path}`,
-    )
-  return join(DATA, path.slice(DATA_PREFIX.length))
-}
-
-export const has = (path) =>
-  path.startsWith(DATA_PREFIX) && !DATA ? false : existsSync(where(path))
+export const has = (path) => existsSync(where(path))
 
 export const read = (path) => {
   try {
