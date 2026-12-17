@@ -1,5 +1,12 @@
 {
   "skills": {
+    "animate-expo": {
+      "commit": "82d613b20ae1ef6e8c1951232d8f8edabf784f95",
+      "computedHash": "a827c4dbec6d7975f9ab86f94df0807ecc84c2976e8f87bfcedc5d1572709d1e",
+      "skillPath": "skills/animate-expo/SKILL.md",
+      "source": "emilkowalski/skills",
+      "sourceType": "github"
+    },
     "ask-matt": {
       "commit": "61703f8f71d668e40369940cc95e0d758d02e67b",
       "computedHash": "e653ea2535f029528ffbc15f3380a530b860c330dcae274199b4132b2adcd877",
@@ -146,6 +153,13 @@
       "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github"
     },
+    "no-ai-design-slop": {
+      "commit": "d78598e2100ea55bae02f509e84ed9a31c154fd4",
+      "computedHash": "9c83a9f3855b69dab04224cec2bfc821107d3f0d1da2f5584bdfc550807446b3",
+      "skillPath": "agent-skills/ui/no-ai-design-slop/SKILL.md",
+      "source": "MengTo/Skills",
+      "sourceType": "github"
+    },
     "plain-writing": {
       "commit": "29833bd81a9d40dc35b95f5a591b4561787f040a",
       "computedHash": "23c3b8f8dec30adb5166a8fed58dd1f7fa707644be7030e69a3876cfeb075b5a",
@@ -234,6 +248,13 @@
       "installMode": "copy",
       "skillPath": "skills/engineering/to-spec/SKILL.md",
       "source": "mattpocock/skills",
+      "sourceType": "github"
+    },
+    "ui-ux-pro-max": {
+      "commit": "b8120d26abb98dd435d8fdc47f780e44475b357b",
+      "computedHash": "ce5be8f67d4be2a977c880b20817f18adbb2fbcf362fac7428764c9cd95fd7dc",
+      "skillPath": ".claude/skills/ui-ux-pro-max/SKILL.md",
+      "source": "nextlevelbuilder/ui-ux-pro-max-skill",
       "sourceType": "github"
     },
     "vercel-cli": {

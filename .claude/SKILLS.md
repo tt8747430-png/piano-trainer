@@ -47,6 +47,10 @@ then add it to the table below.
 | firecrawl-deep-research | firecrawl/firecrawl-claude-plugin | Research from many sources, with citations |
 | design | firecrawl/firecrawl-claude-plugin | Extract a site's design system |
 | seo-audit | firecrawl/firecrawl-claude-plugin | SEO checks |
+| ui-ux-pro-max | nextlevelbuilder/ui-ux-pro-max-skill | UI/UX design data: styles, palettes, font pairings, UX guidelines. Only this one of the repo's 7 skills (its `design` would replace Firecrawl's) |
+| no-ai-design-slop | mengto/skills | Catch generic AI-looking design choices and UI defects |
+| animate-expo | emilkowalski/skills | Animation in Expo / React Native |
+| impeccable | pbakaus/impeccable, via `npx impeccable install --providers=claude --scope=project` | Design, critique, polish; product facts in `PRODUCT.md`, settings in `.impeccable/config.json`, helper agents in `.claude/agents/`. Not in `skills-lock.json`: update with `npx impeccable update` |
 
 The Mobbin skills need the Mobbin MCP tools and the Firecrawl skills need the Firecrawl connector;
 both come from the claude.ai account, which cloud sessions also use.
