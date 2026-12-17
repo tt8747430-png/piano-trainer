@@ -222,6 +222,8 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/courses/$courseId/$lessonId/edit': toCourseLesson,
 
   '/shell/practice/chords': toPractice,
+  '/shell/practice/chords/voicings': () => up({ to: '/practice/chords' }),
+  '/shell/practice/chords/voicings/$voicingId': () => up({ to: '/practice/chords/voicings' }),
   '/shell/practice/scales': toPractice,
   '/shell/practice/intervals': toPractice,
   '/shell/practice/progressions': toPractice,

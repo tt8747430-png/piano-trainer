@@ -18,7 +18,7 @@ export function MakeSheet({
   open: boolean
   onOpenChange: (open: boolean) => void
   title: string
-  dismiss?: 'cancel' | 'close'
+  dismiss?: 'cancel' | 'close' | 'done'
   footer?: ReactNode
   initialFocus?: () => HTMLElement | true
   children: ReactNode
@@ -51,7 +51,11 @@ export function MakeSheet({
             {title}
           </DialogTitle>
           <DialogClose render={<Button variant="ghost" className={SHEET_DISMISS} />}>
-            {dismiss === 'close' ? t('close') : t('confirm.cancel')}
+            {dismiss === 'close'
+              ? t('close')
+              : dismiss === 'done'
+                ? t('done')
+                : t('confirm.cancel')}
           </DialogClose>
         </div>
         <div className="flex min-h-0 flex-1 flex-col gap-1 overflow-y-auto px-5 pt-1 pb-5 *:shrink-0">

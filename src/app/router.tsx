@@ -99,6 +99,7 @@ import {
   circleSearch,
   readChordFinderSearch,
 } from './routes/tool-search'
+import { voicingSearch, voicingsSearch } from './routes/voicing-search'
 import { chordPlayerSearch, readChordPlayerSearch } from './routes/chord-player-search'
 import { ShellLayout } from './ShellLayout'
 
@@ -576,6 +577,18 @@ const chordsRoute = createRoute({
   ...remembered(readChordsSearch, CHORDS_KEPT),
   component: lazyRouteComponent(explorerScreens, 'ChordsPage'),
 })
+const voicingsRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/practice/chords/voicings',
+  ...voicingsSearch,
+  component: lazyRouteComponent(explorerScreens, 'VoicingsPage'),
+})
+const voicingRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/practice/chords/voicings/$voicingId',
+  ...voicingSearch,
+  component: lazyRouteComponent(explorerScreens, 'VoicingPage'),
+})
 const scalesRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/scales',
@@ -941,6 +954,8 @@ const routeTree = rootRoute.addChildren([
     sectionRoute,
     courseRoute,
     chordsRoute,
+    voicingsRoute,
+    voicingRoute,
     scalesRoute,
     intervalsRoute,
     progressionsRoute,

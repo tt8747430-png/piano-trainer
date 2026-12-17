@@ -20,6 +20,7 @@ import {
   OWN_LESSONS_STORAGE_KEY,
   type OwnLessonsStore,
 } from '@/entities/own-lessons'
+import { createVoicingsStore, type VoicingsStore } from '@/entities/voicing-library'
 import {
   createPracticeLibraryStore,
   PRACTICE_LIBRARY_STORAGE_KEY,
@@ -89,6 +90,7 @@ export interface Stores {
   readonly notifications: NotificationsStore
   readonly practiceLibrary: PracticeLibraryStore
   readonly ownLessons: OwnLessonsStore
+  readonly voicings: VoicingsStore
 }
 
 export function createStores(
@@ -110,6 +112,7 @@ export function createStores(
     notifications: createNotificationsStore(saving),
     practiceLibrary: createPracticeLibraryStore(saving),
     ownLessons: createOwnLessonsStore(saving, report),
+    voicings: createVoicingsStore(saving),
   }
 }
 
