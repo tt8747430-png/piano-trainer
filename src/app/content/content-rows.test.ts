@@ -158,6 +158,73 @@ describe('danglingLinks', () => {
     ])
   })
 
+  it('names each song, book and song collection the songs row and a made song link to', () => {
+    const tune = {
+      id: 'tune',
+      kind: 'song',
+      title: 'Tune',
+      key: 'C',
+      meter: '4/4',
+      tempo: 90,
+      pattern: 'M1',
+      sections: [{ kind: 'verse', lines: ['C | F'] }],
+    }
+    const rows: ContentRow[] = [
+      {
+        kind: 'pattern',
+        id: 'M1',
+        body: { id: 'M1', group: 'hymnal', name: text('P'), idea: text('P'), rh: 'b1', lh: 'o' },
+      },
+      {
+        kind: 'collection',
+        id: 'hymnal',
+        body: { id: 'hymnal', kind: 'book', title: 'Hymnal', author: 'A' },
+      },
+      { kind: 'piece', id: 'tune', body: tune },
+      {
+        kind: 'collection',
+        id: 'songs',
+        body: {
+          id: 'songs',
+          kind: 'songs',
+          collections: [
+            {
+              id: 'hymns',
+              name: text('Hymns'),
+              book: 'hymnal',
+              entries: [
+                'tune',
+                'gone',
+                {
+                  kind: 'listing',
+                  id: 'psalm',
+                  title: 'Psalm',
+                  source: { book: 'psalter' },
+                  key: 'C',
+                  meter: '4/4',
+                },
+              ],
+            },
+            { id: 'studies', name: text('Studies'), book: 'lost', studies: true, entries: [] },
+          ],
+        },
+      },
+      { kind: 'piece', id: 'made', body: { ...tune, id: 'made', collection: 'hymns' } },
+      { kind: 'piece', id: 'stray', body: { ...tune, id: 'stray', collection: 'studies' } },
+    ]
+    expect(danglingLinks(rows)).toStrictEqual([
+      { kind: 'collection', id: 'songs', field: 'collections.0.entries.1', to: 'piece gone' },
+      {
+        kind: 'collection',
+        id: 'songs',
+        field: 'collections.0.entries.2.source.book',
+        to: 'collection psalter',
+      },
+      { kind: 'collection', id: 'songs', field: 'collections.1.book', to: 'collection lost' },
+      { kind: 'piece', id: 'stray', field: 'collection', to: 'song collection studies' },
+    ])
+  })
+
   it('finds a course lesson under its course', () => {
     const rows: ContentRow[] = [
       { ...linking({ opens: 'chords', chord: 'C' }), id: 'basics/links' },

@@ -89,8 +89,13 @@ function pieceLinks(piece: PieceRecord | MadeSong): Link[] {
       : typeof piece.progression === 'string'
         ? []
         : piece.progression
+  const collection =
+    'collection' in piece
+      ? [{ field: 'collection', to: `song collection ${piece.collection}` }]
+      : []
   return [
     ...book,
+    ...collection,
     { field: 'pattern', to: `pattern ${piece.pattern}` },
     ...sections.flatMap((section, n) =>
       section.pattern ? [{ field: `sections.${n}.pattern`, to: `pattern ${section.pattern}` }] : [],
@@ -101,7 +106,27 @@ function pieceLinks(piece: PieceRecord | MadeSong): Link[] {
 function collectionLinks(collection: Collection): Link[] {
   if (collection.kind === 'shelf' && collection.book)
     return [{ field: 'book', to: `collection ${collection.book}` }]
-  return []
+  if (collection.kind !== 'songs') return []
+  return collection.collections.flatMap(({ book, entries }, c): Link[] => [
+    ...(book ? [{ field: `collections.${c}.book`, to: `collection ${book}` }] : []),
+    ...entries.flatMap((entry, e): Link[] => {
+      const field = `collections.${c}.entries.${e}`
+      if (typeof entry === 'string') return [{ field, to: `piece ${entry}` }]
+      return entry.source
+        ? [{ field: `${field}.source.book`, to: `collection ${entry.source.book}` }]
+        : []
+    }),
+  ])
+}
+
+const songCollectionsOf = (row: ContentRow): string[] => {
+  if (row.kind !== 'collection') return []
+  const parsed = parseCollection(row.id, row.body)
+  return parsed.ok && parsed.value.kind === 'songs'
+    ? parsed.value.collections.flatMap(({ id, studies }) =>
+        studies ? [] : [`song collection ${id}`],
+      )
+    : []
 }
 
 const parsedLinks = <T>(parsed: Parsed<T>, links: (value: T) => Link[]): Link[] =>
@@ -165,7 +190,10 @@ function linksOf(row: ContentRow): Link[] {
 }
 
 export function danglingLinks(rows: readonly ContentRow[]): readonly DanglingLink[] {
-  const present = new Set(rows.map((row) => `${row.kind} ${row.id}`))
+  const present = new Set([
+    ...rows.map((row) => `${row.kind} ${row.id}`),
+    ...rows.flatMap(songCollectionsOf),
+  ])
   return rows.flatMap((row) =>
     linksOf(row)
       .filter((link) => !present.has(link.to))

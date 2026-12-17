@@ -114,6 +114,48 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
   },
   {
     kind: 'collection',
+    id: 'songs',
+    version: 'fixture-songs',
+    body: {
+      id: 'songs',
+      kind: 'songs',
+      collections: [
+        {
+          id: 'first-songs',
+          name: text('First songs', 'Первые песни'),
+          look: { picture: 'music', paint: 'yellow' },
+          entries: [
+            {
+              kind: 'listing',
+              id: 'psalm',
+              title: 'Псалом',
+              titleEn: 'A psalm',
+              credits: [{ role: 'music', names: 'A. Composer' }],
+              source: { book: 'called-to-play', number: 4, page: 14 },
+              key: 'Cm',
+              meter: '3/4',
+              note: text('Fingers marked.', 'Аппликатура указана.'),
+            },
+          ],
+        },
+        {
+          id: 'called-to-play',
+          name: text('Called to Play', 'Призван играть'),
+          look: { picture: 'piano', paint: 'sky' },
+          entries: ['house'],
+        },
+        {
+          id: 'studies',
+          name: text('Studies', 'Этюды'),
+          book: 'called-to-play',
+          studies: true,
+          entries: ['house'],
+        },
+      ],
+    },
+  },
+  {
+    kind: 'collection',
     id: 'first-ways',
     version: 'fixture-shelf',
     body: {

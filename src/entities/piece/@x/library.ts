@@ -1,5 +1,4 @@
-export { songCollections } from '../model/selectors'
-export { isSongCollectionId, type PieceId, type SongCollectionId } from '../model/types'
+export { isSongCollectionId, songCollections } from '../model/selectors'
+export type { Entry, PieceId } from '../model/types'
 export { useRepertoire } from '../model/use-repertoire'
-export type { Entry } from '../model/types'
 export { IncipitStaff } from '../ui/IncipitStaff'

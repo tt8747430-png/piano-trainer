@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import { isSongCollectionId, type PieceId } from '@/entities/piece/@x/library'
+import { isSongCollectionId, songCollections, type PieceId } from '@/entities/piece/@x/library'
 import {
   createSavedStore,
   isOneOf,
@@ -10,7 +10,6 @@ import {
 } from '@/shared/lib'
 import { LIBRARY_STEPS } from './steps'
 import {
-  COLLECTION_LOOKS,
   FOLDER_PAINTS,
   FOLDER_PICTURES,
   folderName,
@@ -20,6 +19,7 @@ import {
   SORT_DIRECTIONS,
   MOST_FOLDERS,
   MOST_PIECES,
+  OWN_LOOK,
   ownFolderNumber,
   type ArchiveEntry,
   type TrashedSong,
@@ -115,8 +115,6 @@ const isPaint = isOneOf(FOLDER_PAINTS)
 const isSort = isOneOf(LIBRARY_SORTS)
 const isDirection = isOneOf(SORT_DIRECTIONS)
 
-const OWN_LOOK: FolderLook = { picture: 'music', paint: 'sand' }
-
 const songsOf = (saved: unknown, taken: Set<PieceId>): PieceId[] =>
   (Array.isArray(saved) ? saved : [])
     .filter((id): id is PieceId => isPieceIdText(id) && !taken.has(id) && Boolean(taken.add(id)))
@@ -125,7 +123,7 @@ const songsOf = (saved: unknown, taken: Set<PieceId>): PieceId[] =>
 function folderOf(saved: unknown, taken: Set<PieceId>): SavedFolder | null {
   if (!isRecord(saved) || !isFolderId(saved.id)) return null
   const parent = isFolderId(saved.parent) && saved.parent !== saved.id ? saved.parent : null
-  const look = isSongCollectionId(saved.id) ? COLLECTION_LOOKS[saved.id] : OWN_LOOK
+  const look = songCollections().find(({ id }) => id === saved.id)?.look ?? OWN_LOOK
   const name = typeof saved.name === 'string' ? folderName(saved.name) : null
   if (!name && isOwnFolderId(saved.id)) return null
   return {

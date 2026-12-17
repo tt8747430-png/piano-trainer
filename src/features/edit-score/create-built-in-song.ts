@@ -1,5 +1,5 @@
 import { useCallback } from 'react'
-import { entryById, type MadeSong, type SongCollectionId } from '@/entities/piece'
+import { entryById, type MadeSong } from '@/entities/piece'
 import type { NetResult } from '@/shared/api/network'
 import { useContentEditing } from '@/shared/lib/content-editing'
 import { slug } from '@/shared/lib'
@@ -10,7 +10,7 @@ export interface BuiltInSongDraft extends SongStart {
   readonly title: string
   readonly key: Key
   readonly meter: Meter
-  readonly collection: SongCollectionId
+  readonly collection: string
 }
 
 export function useCreateBuiltInSong() {
