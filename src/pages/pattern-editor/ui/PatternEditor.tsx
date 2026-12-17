@@ -1,12 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import {
-  LEFT_FIGURE_GROUPS,
-  LEFT_FIGURES,
-  OWN_NAME_MAX,
-  RIGHT_FIGURE_GROUPS,
-  RIGHT_FIGURES,
-  type OwnPatternId,
-} from '@/entities/pattern'
+import { figureBook, OWN_NAME_MAX, type OwnPatternId } from '@/entities/pattern'
 import type { OwnPatternDraft } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
@@ -28,8 +21,8 @@ export function PatternEditor({
   const locale = useLocale()
   const { draft, change, sample, save, cancel, savable } = usePatternEditor(start, id)
   const wide = useMediaQuery(LAPTOP)
-  const rhName = localText(RIGHT_FIGURES[draft.rh].name, locale)
-  const lhName = localText(LEFT_FIGURES[draft.lh].name, locale)
+  const rhName = localText(figureBook().rh.get(draft.rh).name, locale)
+  const lhName = localText(figureBook().lh.get(draft.lh).name, locale)
   const acts = (
     <div className="flex w-full gap-2">
       <Button type="button" size="lg" variant="quiet" className="flex-1" onClick={cancel}>
@@ -76,14 +69,14 @@ export function PatternEditor({
         <div className="flex flex-col gap-4 lg:grid lg:grid-cols-2 lg:items-start lg:gap-10">
           <Labelled label={t('practice:patterns.rightHand')}>
             <div className="flex flex-col gap-3">
-              {RIGHT_FIGURE_GROUPS.map((group) => (
+              {figureBook().rh.groups.map((group) => (
                 <FigureGroup
                   key={group.id}
                   label={t(`player:rhGroup.${group.id}`)}
                   value={draft.rh}
                   options={group.figures.map((figure) => ({
                     value: figure,
-                    label: localText(RIGHT_FIGURES[figure].name, locale),
+                    label: localText(figureBook().rh.get(figure).name, locale),
                   }))}
                   onChange={(rh) => change({ rh })}
                 />
@@ -92,14 +85,14 @@ export function PatternEditor({
           </Labelled>
           <Labelled label={t('practice:patterns.leftHand')}>
             <div className="flex flex-col gap-3">
-              {LEFT_FIGURE_GROUPS.map((group) => (
+              {figureBook().lh.groups.map((group) => (
                 <FigureGroup
                   key={group.id}
                   label={t(`player:lhGroup.${group.id}`)}
                   value={draft.lh}
                   options={group.figures.map((figure) => ({
                     value: figure,
-                    label: localText(LEFT_FIGURES[figure].name, locale),
+                    label: localText(figureBook().lh.get(figure).name, locale),
                   }))}
                   onChange={(lh) => change({ lh })}
                 />

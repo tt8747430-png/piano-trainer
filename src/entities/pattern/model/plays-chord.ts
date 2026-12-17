@@ -1,5 +1,5 @@
 import type { EventFigure, Figure, FigureEvent } from '@/shared/lib/arrangement'
-import { RIGHT_FIGURES } from './figures'
+import { figureBook } from './figure-book'
 import type { AccompanimentChoice } from './accompaniment'
 import type { PatternBook } from './book'
 import type { PatternRef } from './own'
@@ -22,7 +22,7 @@ export function followsInversion(
   { pattern, rh }: Pick<AccompanimentChoice, 'pattern' | 'rh'>,
   chart: readonly PatternRef[] = [],
 ): boolean {
-  if (rh) return playsChord(RIGHT_FIGURES[rh].figure)
+  if (rh) return playsChord(figureBook().rh.get(rh).figure)
   const plays = (ref: PatternRef) => {
     const entry = book.get(ref)
     return entry !== undefined && playsChord(entry.pattern.rh)

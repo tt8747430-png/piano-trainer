@@ -5,6 +5,8 @@ import { contentProblems, danglingLinks, parseContentRow, type ContentRow } from
 
 const text = (en: string, ru = en) => ({ en, ru })
 
+const FIGURES = SNAPSHOT_FIXTURE.filter(({ kind }) => kind === 'figure')
+
 const linking = (target: object): ContentRow => ({
   kind: 'lesson',
   id: 'links',
@@ -40,6 +42,7 @@ describe('parseContentRow', () => {
     ['collection', { id: 'x', kind: 'book', title: 'X' }],
     ['template', { id: 'x', lessons: [] }],
     ['style', { id: 'x', order: 1, family: 'pop', tempo: 100, variations: [] }],
+    ['figure', { id: 'x', order: 1, hand: 'rh', group: 'chords', name: text('X') }],
   ] as const)('refuses a broken %s row', (kind, body) => {
     expect(parseContentRow({ kind, id: 'x', body }).ok).toBe(false)
   })
@@ -95,6 +98,7 @@ describe('danglingLinks', () => {
       body: { id, order: 1, group, name: text('P'), idea: text('P'), rh: 'b1', lh: 'o' },
     })
     const rows: ContentRow[] = [
+      ...FIGURES,
       {
         kind: 'collection',
         id: 'shelf',
@@ -164,6 +168,59 @@ describe('danglingLinks', () => {
     ])
   })
 
+  it('names each figure a pattern, a style and a tune figure link to', () => {
+    const rows: ContentRow[] = [
+      ...FIGURES,
+      {
+        kind: 'collection',
+        id: 'shelf',
+        body: { id: 'shelf', order: 1, kind: 'shelf', name: text('S') },
+      },
+      {
+        kind: 'pattern',
+        id: 'M1',
+        body: {
+          id: 'M1',
+          order: 1,
+          group: 'shelf',
+          name: text('P'),
+          idea: text('P'),
+          rh: 'b9',
+          lh: 'o',
+        },
+      },
+      {
+        kind: 'style',
+        id: 'pop-1',
+        body: {
+          id: 'pop-1',
+          order: 1,
+          family: 'pop',
+          name: text('Pop 1'),
+          tempo: 100,
+          variations: [{ rh: 'b1', lh: 'zz' }],
+        },
+      },
+      {
+        kind: 'figure',
+        id: 'rh-melH',
+        body: {
+          id: 'rh-melH',
+          order: 99,
+          hand: 'rh',
+          group: 'tune',
+          name: text('Melody'),
+          figure: { kind: 'tune', use: 'ends', between: 'r4b', withoutTune: 'r9' },
+        },
+      },
+    ]
+    expect(danglingLinks(rows)).toStrictEqual([
+      { kind: 'pattern', id: 'M1', field: 'rh', to: 'figure rh-b9' },
+      { kind: 'style', id: 'pop-1', field: 'variations.0.lh', to: 'figure lh-zz' },
+      { kind: 'figure', id: 'rh-melH', field: 'figure.withoutTune', to: 'figure rh-r9' },
+    ])
+  })
+
   it('names each song, book and song collection the songs row, a course and a made song link to', () => {
     const tune = {
       id: 'tune',
@@ -176,6 +233,7 @@ describe('danglingLinks', () => {
       sections: [{ kind: 'verse', lines: ['C | F'] }],
     }
     const rows: ContentRow[] = [
+      ...FIGURES,
       {
         kind: 'pattern',
         id: 'M1',
@@ -279,6 +337,7 @@ describe('contentJsonSchemas', () => {
       'collection',
       'template',
       'style',
+      'figure',
     ])
     const lesson = schemas.find(({ kind }) => kind === 'lesson')?.schema
     expect(lesson).toMatchObject({

@@ -4,11 +4,10 @@ import { useTranslation } from 'react-i18next'
 import { methodBooks, methodBookOf } from '@/entities/book'
 import { courseById } from '@/entities/course'
 import {
-  LEFT_FIGURES,
+  figureBook,
   partOfShelf,
   patternGroups,
   patternsIn,
-  RIGHT_FIGURES,
   selectFavourites,
   selectHidden,
   usePartName,
@@ -54,8 +53,8 @@ export function useAccompanimentLibrary(): {
   })
   const hands = (pattern: BookPattern) =>
     t('practice:library.handsLine', {
-      left: localText(LEFT_FIGURES[pattern.lh].name, locale),
-      right: localText(RIGHT_FIGURES[pattern.rh].name, locale),
+      left: localText(figureBook().lh.get(pattern.lh).name, locale),
+      right: localText(figureBook().rh.get(pattern.rh).name, locale),
     })
   const patternItem = (
     pattern: BookPattern,

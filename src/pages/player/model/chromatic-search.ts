@@ -1,9 +1,8 @@
 import {
   defaultPattern,
-  LEFT_FIGURES,
+  figureBook,
   playableFigure,
   playablePattern,
-  RIGHT_FIGURES,
   type PatternBook,
 } from '@/entities/pattern'
 import {
@@ -40,8 +39,8 @@ export function chromaticChoice(
     chords: readChords(search.chords),
     direction: search.direction,
     pattern: playablePattern(book, search.pattern, defaultPattern('chords'), CHROMATIC.fit),
-    rh: playableFigure(search.rh, RIGHT_FIGURES, CHROMATIC.fit),
-    lh: playableFigure(search.lh, LEFT_FIGURES, CHROMATIC.fit),
+    rh: playableFigure(search.rh, figureBook().rh, CHROMATIC.fit),
+    lh: playableFigure(search.lh, figureBook().lh, CHROMATIC.fit),
     inversion: search.inversion ?? null,
     nearest: search.nearest !== false,
   }

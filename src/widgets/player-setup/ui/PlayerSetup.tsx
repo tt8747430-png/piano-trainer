@@ -1,15 +1,6 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  LEFT_FIGURE_GROUPS,
-  LEFT_FIGURE_IDS,
-  LEFT_FIGURES,
-  RIGHT_FIGURE_GROUPS,
-  RIGHT_FIGURE_IDS,
-  RIGHT_FIGURES,
-  type AccompanimentChoice,
-  type PatternFit,
-} from '@/entities/pattern'
+import { figureBook, type AccompanimentChoice, type PatternFit } from '@/entities/pattern'
 import { type PracticeLibraryView } from '@/features/manage-items'
 import { PATTERN_VIEW } from '../model/pattern-folds'
 import type { FigureChange } from '../model/setup-params'
@@ -107,12 +98,12 @@ export function PlayerSetup({
                 <FigurePage
                   hand="rh"
                   label={t('rh')}
-                  ids={RIGHT_FIGURE_IDS}
-                  sections={RIGHT_FIGURE_GROUPS.map((group) => ({
+                  ids={figureBook().rh.ids}
+                  sections={figureBook().rh.groups.map((group) => ({
                     label: t(`rhGroup.${group.id}`),
                     ids: group.figures,
                   }))}
-                  figures={RIGHT_FIGURES}
+                  figures={figureBook().rh}
                   value={figures.rh}
                   fit={fit}
                   onChoose={(rh) => choose({ rh })}
@@ -127,12 +118,12 @@ export function PlayerSetup({
                   <FigurePage
                     hand="lh"
                     label={t('lh')}
-                    ids={LEFT_FIGURE_IDS}
-                    sections={LEFT_FIGURE_GROUPS.map((group) => ({
+                    ids={figureBook().lh.ids}
+                    sections={figureBook().lh.groups.map((group) => ({
                       label: t(`lhGroup.${group.id}`),
                       ids: group.figures,
                     }))}
-                    figures={LEFT_FIGURES}
+                    figures={figureBook().lh}
                     value={figures.lh}
                     fit={fit}
                     onChoose={(lh) => choose({ lh })}

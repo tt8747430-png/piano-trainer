@@ -33,7 +33,7 @@ describe('parseStyle', () => {
     ['a meter the band does not play', 'meter', style({ meter: '5/4' })],
     ['a bass the band does not have', 'bass', style({ bass: 'bassSynth' })],
     ['no variation', 'variations', style({ variations: [] })],
-    ['a figure the engine does not know', 'variations.0.rh', style(variation({ rh: 'b9' }))],
+    ['no figure', 'variations.0.rh', style(variation({ rh: '' }))],
     ['a bass step it cannot play', 'variations.0.bass', style(variation({ bass: 'R..q' }))],
     [
       'a drum the kit does not have',

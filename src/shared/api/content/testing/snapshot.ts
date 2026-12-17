@@ -37,6 +37,29 @@ const pattern = (
   },
 })
 
+const figure = (
+  hand: 'rh' | 'lh',
+  code: string,
+  order: number,
+  group: string,
+  [name, nameRu]: readonly [string, string],
+  written: object,
+  more: object = {},
+): ContentItem => ({
+  kind: 'figure',
+  id: `${hand}-${code}`,
+  version: `fixture-figure-${hand}-${code}`,
+  body: {
+    id: `${hand}-${code}`,
+    order,
+    hand,
+    group,
+    name: text(name, nameRu),
+    ...more,
+    figure: written,
+  },
+})
+
 const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
   {
     kind: 'course',
@@ -375,6 +398,106 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
       ],
     },
   },
+  figure('rh', 'x1', 1, 'chords', ['Whole-note chord', 'Аккорд целыми нотами'], {
+    kind: 'events',
+    events: '0/16 C',
+  }),
+  figure(
+    'rh',
+    'r1',
+    2,
+    'chords',
+    ['Held chords (half notes)', 'Выдержанные аккорды (половинные)'],
+    { kind: 'events', events: '0/8 C,8/8 C' },
+  ),
+  figure('rh', 'b1', 3, 'chords', ['Chord on every beat', 'Аккорд на каждую долю'], {
+    kind: 'events',
+    events: '0/4 C,4/4 C,8/4 C,12/4 C',
+  }),
+  figure('rh', 'r3', 4, 'chords', ['Pulsing chords (8ths)', 'Пульсирующие аккорды (восьмые)'], {
+    kind: 'events',
+    events: '0/2 C!,2/2 C,4/2 C,6/2 C,8/2 C!,10/2 C,12/2 C,14/2 C',
+  }),
+  figure('rh', 'r2', 5, 'chords', ['Chord on the off-beats', 'Аккорд на слабые доли'], {
+    kind: 'events',
+    events: '4/4 C,12/4 C',
+    inThree: '4/4 C,8/4 C',
+  }),
+  figure(
+    'rh',
+    'r4',
+    6,
+    'broken',
+    ['Figuration 1–3–2–4–3', 'Фигурация 1–3–2–4–3'],
+    {
+      kind: 'events',
+      events: '6/2 v1,8/2 v3,10/2 v2,12/2 v4,14/2 v3',
+      inThree: '6/2 v1,8/2 v3,10/2 v2',
+    },
+    { defaultFor: 'withoutTune' },
+  ),
+  figure('rh', 'r4b', 7, 'broken', ['Broken arpeggio 1–3–2–3', 'Ломаное арпеджио 1–3–2–3'], {
+    kind: 'events',
+    events: '0/2 v1,2/2 v3,4/2 v2,6/2 v3,8/2 v1,10/2 v3,12/2 v2,14/2 v3',
+  }),
+  figure('rh', 'mel', 8, 'tune', ['Melody (doubling the tune)', 'Мелодия (дублирование напева)'], {
+    kind: 'tune',
+    use: 'double',
+    withoutTune: 'r4',
+  }),
+  figure(
+    'rh',
+    'melE',
+    9,
+    'tune',
+    ['Melody at phrase starts and ends', 'Мелодия в начале и в конце фраз'],
+    { kind: 'tune', use: 'ends', between: 'r4b', withoutTune: 'r4' },
+  ),
+  figure('lh', 'r', 10, 'held', ['Root, whole note', 'Основной тон целой нотой'], {
+    kind: 'events',
+    events: '0/16 L1',
+  }),
+  figure('lh', 'o', 11, 'held', ['Octave, whole note', 'Октава целой нотой'], {
+    kind: 'events',
+    events: '0/16 L1+L8',
+  }),
+  figure('lh', 'h', 12, 'octaves', ['Octave on beats 1 and 3', 'Октава на 1-ю и 3-ю доли'], {
+    kind: 'events',
+    events: '0/8 L1+L8,8/8 L1+L8',
+  }),
+  figure(
+    'lh',
+    'fig',
+    13,
+    'arpeggios',
+    ['Arpeggio 1–5–8 (no 3rd)', 'Арпеджио 1–5–8 (без терции)'],
+    {
+      kind: 'events',
+      events: '0/2 L1^5,2/2 L5^2,4/2 L8^1',
+      inCompound: '0/2 L1^5,2/2 L5^2,4/2 L8^1,12/2 L1^5,14/2 L5^2,16/2 L8^1',
+    },
+    { defaultFor: 'withoutTune' },
+  ),
+  figure(
+    'lh',
+    'alt',
+    14,
+    'lines',
+    ['Bass on beats 1 and 3 (root, 5th)', 'Бас на 1-ю и 3-ю доли (основной тон, квинта)'],
+    { kind: 'events', events: '0/4 L1,8/4 L5', inThree: '0/4 L1' },
+  ),
+  figure(
+    'lh',
+    'str',
+    15,
+    'styles',
+    ['Stride: bass, chord, 5th, chord', 'Страйд: бас, аккорд, квинта, аккорд'],
+    {
+      kind: 'events',
+      events: '0/4 L1^5,4/4 L10+L12+L15,8/4 L5^5,12/4 L10+L12+L15',
+      inThree: '0/4 L1^5,4/4 L10+L12+L15,8/4 L10+L12+L15',
+    },
+  ),
 ]
 
 export default SNAPSHOT_FIXTURE

@@ -2,7 +2,6 @@ import * as v from 'valibot'
 import { DRUM_VOICES, SHEET_METERS } from '@/shared/lib/arrangement'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 import { BAND_FAMILIES } from './style-types'
-import { LEFT_FIGURE_IDS, RIGHT_FIGURE_IDS } from './types'
 
 const drumLine = v.pipe(
   v.string(),
@@ -15,8 +14,8 @@ const bassLine = v.pipe(
 const drumGrid = v.record(v.picklist(DRUM_VOICES), drumLine)
 
 const variation = v.strictObject({
-  rh: v.picklist(RIGHT_FIGURE_IDS),
-  lh: v.picklist(LEFT_FIGURE_IDS),
+  rh: filledText,
+  lh: filledText,
   bass: v.optional(bassLine),
   drums: v.optional(drumGrid),
   fill: v.optional(v.strictObject({ bass: v.optional(bassLine), drums: v.optional(drumGrid) })),

@@ -1,10 +1,5 @@
 export {
-  LEFT_FIGURE_IDS,
-  RIGHT_FIGURE_IDS,
-  isLeftFigureId,
   isMethodCode,
-  isRightFigureId,
-  type FigureEntry,
   type LeftFigureId,
   type MethodCode,
   type PatternId,
@@ -65,12 +60,8 @@ export {
   selectIsHidden,
   selectOwnPattern,
 } from './model/selectors'
-export {
-  LEFT_FIGURE_GROUPS,
-  LEFT_FIGURES,
-  RIGHT_FIGURE_GROUPS,
-  RIGHT_FIGURES,
-} from './model/figures'
+export { figureBook, isLeftFigureId, isRightFigureId, type HandFigures } from './model/figure-book'
+export { figureSchema, parseFigureRow } from './model/figure-schema'
 
 export {
   styleBook,

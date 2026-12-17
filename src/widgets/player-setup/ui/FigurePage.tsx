@@ -1,11 +1,11 @@
 import { useTranslation } from 'react-i18next'
-import { figureNeed, type FigureEntry, type PatternFit } from '@/entities/pattern'
+import { figureNeed, type HandFigures, type PatternFit } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
 import type { Figure } from '@/shared/lib/arrangement'
 import { FigureRoll } from './FigureRoll'
 import { ListPage } from './ListPage'
 
-export function FigurePage<Id extends string>({
+export function FigurePage({
   hand,
   label,
   ids,
@@ -17,17 +17,17 @@ export function FigurePage<Id extends string>({
 }: {
   hand: 'rh' | 'lh'
   label: string
-  ids: readonly Id[]
-  sections?: readonly { readonly label: string; readonly ids: readonly Id[] }[]
-  figures: Readonly<Record<Id, FigureEntry<Figure>>>
-  value: Id | null
+  ids: readonly string[]
+  sections?: readonly { readonly label: string; readonly ids: readonly string[] }[]
+  figures: HandFigures<Figure>
+  value: string | null
   fit: PatternFit
-  onChoose: (id: Id | undefined) => void
+  onChoose: (id: string | undefined) => void
 }) {
   const { t } = useTranslation('player')
   const locale = useLocale()
-  const choice = (id: Id) => {
-    const { name, figure } = figures[id]
+  const choice = (id: string) => {
+    const { name, figure } = figures.get(id)
     const need = figureNeed(figure, fit)
     return {
       key: id,

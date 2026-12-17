@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
-import { LEFT_FIGURE_IDS, METHOD_CODES, PATTERN_ROLES, RIGHT_FIGURE_IDS } from './types'
+import { METHOD_CODES, PATTERN_ROLES } from './types'
 
 function patternSchemas(published: boolean) {
   const text = textFor(published)
@@ -12,8 +12,8 @@ function patternSchemas(published: boolean) {
     name: text,
     idea: text,
     description: v.optional(text),
-    rh: v.picklist(RIGHT_FIGURE_IDS),
-    lh: v.picklist(LEFT_FIGURE_IDS),
+    rh: filledText,
+    lh: filledText,
     method: v.optional(v.strictObject({ code: v.picklist(METHOD_CODES), label: text })),
   })
 }
