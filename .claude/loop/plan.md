@@ -25,11 +25,12 @@ after every compaction, so the plan is read from the file, never from a summary.
 - Loop: running
 - Session: 1f93c084-cd1f-5c59-84be-b45177490970
 - Area: `content`
-- Item: Next: rhythm by taps, falling notes, microphone Wait mode (the Player), canvas first
-- Reached: Dorico phase 4 (players panel, part beside, Play my part, condensed Player, custom layouts) and chord-chart paste merged and pushed (abdc70ead); corpus 313/313; canvas v1160
+- Item: Kit C2 Choice and Picker with an agent; then Sheet and Menu
+- Reached: A6 editors in /admin merged and pushed (Texts and translations; migration waits for the owner)
 
 ## The owner's asks, verbatim (open)
 
+- [ ] [db] Owner, 2026-12-17: "i appropve teh changes" (the pending database changes: read policies, collection and template kinds, the content schema check, the A6 source tables; publishing My practice plan asked separately for its draft overwrite).
 - [ ] (owner, 2026-12-16, twenty-second; cloud session 01BrtnH1) "i want a full dorico song with all its features and also including the separate chour voices and condense or separate in four or two staves (check the dorico implementations and features)"
 - [ ] (owner, 2026-12-16, twenty-first; cloud session 01BrtnH1) "i want lessons and courses and all matching and content to be like the babel mo and po filess structure but in markdown as we edit them also in markdown: check and find something better, improve the structure and architecture design and so on" and "and for the songs i want like the dorico format and structure does and i can open a separate party along the song and so on so the features of the song" (first: research the content format and the song format on merit, decide, write the spec, then build)
 - [ ] (owner, 2026-12-16, twentieth; cloud session 01BrtnH1) "next start the loop for the consolidation plan and don't stop" (the order in piano-data/specs/consolidation.md: content to the database (A6, A8) first, its parsers in flight; then the kit, scores, built-in and own, collections, progress)

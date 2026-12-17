@@ -8,13 +8,68 @@ if (!out) {
   process.exit(1)
 }
 
+const SHARED_AT_LEAST = 120
+
+const canonical = (value) =>
+  Array.isArray(value)
+    ? `[${value.map(canonical).join(',')}]`
+    : value && typeof value === 'object'
+      ? `{${Object.keys(value)
+          .sort()
+          .map((key) => `${JSON.stringify(key)}:${canonical(value[key])}`)
+          .join(',')}}`
+      : JSON.stringify(value)
+
+function repeated(roots) {
+  const seen = new Map()
+  const walk = (node, root) => {
+    if (Array.isArray(node)) node.forEach((each) => walk(each, false))
+    else if (node && typeof node === 'object') {
+      if (!root && !('$ref' in node)) {
+        const key = canonical(node)
+        if (key.length > SHARED_AT_LEAST) seen.set(key, (seen.get(key) ?? 0) + 1)
+      }
+      Object.values(node).forEach((each) => walk(each, false))
+    }
+  }
+  roots.forEach((root) => walk(root, true))
+  return [...seen].filter(([, count]) => count > 1).map(([key]) => key)
+}
+
+function replaced(node, key, ref) {
+  if (Array.isArray(node)) return node.map((each) => replaced(each, key, ref))
+  if (node && typeof node === 'object') {
+    if (canonical(node) === key) return ref
+    return Object.fromEntries(Object.entries(node).map(([k, v]) => [k, replaced(v, key, ref)]))
+  }
+  return node
+}
+
+function shared(schema) {
+  let root = schema
+  let definitions = {}
+  for (;;) {
+    const keys = repeated([root, ...Object.values(definitions)])
+    if (keys.length === 0) break
+    const key = keys.reduce((longest, each) => (each.length > longest.length ? each : longest))
+    const name = `shared${Object.keys(definitions).length}`
+    const ref = { $ref: `#/definitions/${name}` }
+    root = replaced(root, key, ref)
+    definitions = Object.fromEntries(
+      Object.entries(definitions).map(([k, v]) => [k, replaced(v, key, ref)]),
+    )
+    definitions[name] = JSON.parse(key)
+  }
+  return Object.keys(definitions).length === 0 ? root : { ...root, definitions }
+}
+
 const folder = 'content-export/schemas'
 const schemas = readdirSync(folder)
   .filter((file) => file.endsWith('.json'))
   .sort()
   .map((file) => ({
     kind: basename(file, '.json'),
-    schema: JSON.stringify(JSON.parse(readFileSync(join(folder, file), 'utf8'))),
+    schema: JSON.stringify(shared(JSON.parse(readFileSync(join(folder, file), 'utf8')))),
   }))
 
 const quoted = (text) => {
