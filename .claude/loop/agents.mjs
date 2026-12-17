@@ -215,3 +215,51 @@ export function agentsCommand(args) {
       if (!procs.some((p) => status.pids.includes(p.pid)))
         (unlinkSync(fileOf(status.name)), console.log(`forgot ${status.name}`))
 }
+
+/** node .claude/loop/loop.mjs agents --watch: one line per change, until every agent has ended with nothing left. */
+export async function agentsWatch() {
+  const seen = new Map()
+  const told = new Set()
+  for (;;) {
+    const list = allStatus()
+    const procs = processes()
+    for (const status of list) {
+      const state = stateOf(status)
+      const key = `${status.percent}|${status.doing}|${state}`
+      if (seen.get(status.name) !== key) {
+        seen.set(status.name, key)
+        const mark =
+          {
+            done: '✓',
+            failed: '✗',
+            ended: '✗ ended without reporting done',
+            stale: '⚠ silent 45 min',
+            quiet: '… quiet 15 min',
+          }[state] ?? ''
+        console.log(
+          `${status.name} ${bar(status.percent)} ${mark} ${short(status.doing, 100)}`.trim(),
+        )
+      }
+      if (state === 'done' || state === 'failed' || state === 'stale')
+        for (const p of procs.filter(
+          (q) =>
+            status.pids.includes(q.pid) ||
+            (status.worktree &&
+              status.worktree !== mainRoot() &&
+              q.cwd.startsWith(status.worktree)),
+        ))
+          if (!told.has(p.pid)) {
+            told.add(p.pid)
+            console.log(
+              `${status.name} GHOST ${p.pid} ${short(p.cmd, 70)} (agents --reap stops it)`,
+            )
+          }
+    }
+    const open = list.some((s) => stateOf(s) === 'running' || stateOf(s) === 'quiet')
+    if (list.length > 0 && !open && procs.every((p) => !told.has(p.pid))) {
+      console.log('Every agent has ended; nothing of theirs is running.')
+      return
+    }
+    await new Promise((done) => setTimeout(done, 2000))
+  }
+}

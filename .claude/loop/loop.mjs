@@ -15,7 +15,7 @@ import {
   read,
   where,
 } from './paths.mjs'
-import { agentCommand, agentsCommand } from './agents.mjs'
+import { agentCommand, agentsCommand, agentsWatch } from './agents.mjs'
 
 const USAGE = `node .claude/loop/loop.mjs <command> …  (from piano-trainer's root)
 
@@ -34,9 +34,9 @@ const USAGE = `node .claude/loop/loop.mjs <command> …  (from piano-trainer's r
       rewrite each piano-data/research/<app>/INDEX.md
   agent <name> [--step k/n | --percent N] [--doing "…"] [--pid P]… [--unpid P]… [--done | --failed "why"]
       an agent's progress (run from its worktree too: the status goes to the main checkout's .claude/loop/agents/)
-  agents [--reap] [--forget]
+  agents [--reap] [--forget] [--watch]
       every agent's percent, what it does, when it last reported, and its processes: GHOST marks one left by a
-      finished or silent agent (--reap stops those); --forget drops finished agents with nothing left running
+      finished or silent agent (--reap stops those); --forget drops finished agents with nothing left running; --watch prints a line per change until all end
   corpus [folder]
       import every score under piano-data's choir folder (or the folder given) and report each one that loses a
       note or a word, in the import or in its MusicXML export`
@@ -366,6 +366,6 @@ const commands = {
 }
 
 commands.agent = () => agentCommand(args, flag, fail)
-commands.agents = () => agentsCommand(args)
+commands.agents = () => (args.includes('--watch') ? agentsWatch() : agentsCommand(args))
 
 await (commands[command] ?? (() => fail(USAGE)))()
