@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { PIECES } from '../content/pieces'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { pieceRecordBody } from './content-record'
 import {
   parseMadeSong,
@@ -7,7 +7,7 @@ import {
   parsePieceRecord,
   parsePieceUpdate,
 } from './piece-schema'
-import type { ChartPiece, Piece } from './types'
+import type { ChartPiece } from './types'
 
 const asRow = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
 
@@ -25,22 +25,20 @@ const song: ChartPiece = {
 const made = (fields: object = {}) => ({ ...song, collection: 'hymns', ...fields })
 
 describe('parsePieceRecord', () => {
-  it.each(PIECES.map((piece) => [piece.id, asRow(pieceRecordBody(piece))] as const))(
-    'reads the built-in piece %s as it is written',
-    (_, row) => {
-      expect(parsePieceRecord(row)).toStrictEqual({ ok: true, value: row })
-    },
-  )
+  it.each(
+    SNAPSHOT_FIXTURE.flatMap(({ kind, id, body }) =>
+      kind === 'piece' ? [[id, body] as const] : [],
+    ),
+  )('reads the piece row %s as it is written', (_, row) => {
+    expect(parsePieceRecord(row)).toStrictEqual({ ok: true, value: row })
+  })
 
-  it.each(PIECES.map((piece) => [piece.id, piece] as const))(
-    'gives the built-in piece %s back whole from its row',
-    (_, piece: Piece) => {
-      expect(parsePieceUpdate(piece, asRow(pieceRecordBody(piece)))).toStrictEqual({
-        ok: true,
-        value: asRow(piece),
-      })
-    },
-  )
+  it('gives a piece back whole from its row', () => {
+    expect(parsePieceUpdate(song, asRow(pieceRecordBody(song)))).toStrictEqual({
+      ok: true,
+      value: asRow(song),
+    })
+  })
 
   it.each([
     ['a key that is no key', 'key', { ...song, key: 'H' }],

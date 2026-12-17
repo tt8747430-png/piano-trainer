@@ -1,10 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { CHORD_SHEET_SET } from '@/entities/chord-sheet'
-import { PATTERN_SHELVES } from '@/entities/pattern'
-import { BOOKS } from '../content/books'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { parseCollection, parseCollectionDraft } from './collection-schema'
-
-const asRow = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -27,8 +23,10 @@ const sheets = (fields: object = {}) => ({
 
 describe('parseCollection', () => {
   it.each(
-    [...BOOKS, ...PATTERN_SHELVES, CHORD_SHEET_SET].map((each) => [each.id, asRow(each)] as const),
-  )('reads the built-in collection %s as it is written', (id, row) => {
+    SNAPSHOT_FIXTURE.flatMap(({ kind, id, body }) =>
+      kind === 'collection' ? [[id, body] as const] : [],
+    ),
+  )('reads the collection row %s as it is written', (id, row) => {
     expect(parseCollection(id, row)).toStrictEqual({ ok: true, value: row })
   })
 

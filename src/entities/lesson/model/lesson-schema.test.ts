@@ -1,10 +1,7 @@
 import { describe, expect, it } from 'vitest'
-import { LESSONS } from '../content'
-import { JOURNEYS } from '../content/journeys'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { parseJourney, parseJourneyDraft } from './journey'
 import { parseLesson, parseLessonDraft } from './lesson-schema'
-
-const asRow = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -19,12 +16,13 @@ const lesson = (blocks: readonly unknown[], fields: object = {}) => ({
 const C = { letter: 'C', accidental: 0 }
 
 describe('parseLesson', () => {
-  it.each(LESSONS.map((each) => [each.id, asRow(each)] as const))(
-    'reads the built-in lesson %s as it is written',
-    (id, row) => {
-      expect(parseLesson(id, row)).toStrictEqual({ ok: true, value: row })
-    },
-  )
+  it.each(
+    SNAPSHOT_FIXTURE.flatMap(({ kind, id, body }) =>
+      kind === 'lesson' ? [[id, id.slice(id.lastIndexOf('/') + 1), body] as const] : [],
+    ),
+  )('reads the lesson row %s as it is written', (_, id, row) => {
+    expect(parseLesson(id, row)).toStrictEqual({ ok: true, value: row })
+  })
 
   it.each([
     ['a row that is not an object', 'chords', '', 'chords'],
@@ -101,12 +99,13 @@ describe('parseLesson', () => {
 })
 
 describe('parseJourney', () => {
-  it.each(JOURNEYS.map((each) => [each.id, asRow(each)] as const))(
-    'reads the built-in journey %s as it is written',
-    (id, row) => {
-      expect(parseJourney(id, row)).toStrictEqual({ ok: true, value: row })
-    },
-  )
+  it.each(
+    SNAPSHOT_FIXTURE.flatMap(({ kind, id, body }) =>
+      kind === 'journey' ? [[id, body] as const] : [],
+    ),
+  )('reads the journey row %s as it is written', (id, row) => {
+    expect(parseJourney(id, row)).toStrictEqual({ ok: true, value: row })
+  })
 
   const journey = (steps: readonly unknown[]) => ({
     id: 'first',
