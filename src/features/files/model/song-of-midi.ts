@@ -203,6 +203,8 @@ export function songOfMidi(
   const tempo = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, beats))
   if (tempo !== beats) leave('tempo')
   const draft: Draft = {
+    notation: {},
+    layouts: {},
     key,
     meter,
     tempo: Math.round(tempo * TICKS_PER_BEAT) / TICKS_PER_BEAT,

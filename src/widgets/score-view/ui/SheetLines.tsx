@@ -11,7 +11,7 @@ import {
   useElementSize,
   useMediaQuery,
 } from '@/shared/lib'
-import { staffScale, type PieceLayout, type ScoreHeader, staffGapOf } from '@/entities/piece'
+import { staffScale, type LayoutFormat, type ScoreHeader, staffGapOf } from '@/entities/piece'
 import {
   hasCredits,
   LINES_HEAD,
@@ -77,7 +77,7 @@ export function SheetLines({
   pages: boolean
   title: string
   credits?: ScoreHeader | undefined
-  layout?: PieceLayout | undefined
+  layout?: LayoutFormat | undefined
   headings: readonly string[]
   current: number
   clock?: (() => Tick | null) | null | undefined

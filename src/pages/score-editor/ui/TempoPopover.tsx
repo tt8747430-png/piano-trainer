@@ -114,7 +114,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
       ? null
       : tempoMark(state.draft.tempoTo, wasUnit, state.draft.meter),
   )
-  const wasLook = useEditorState((state) => fullLayout(state.draft.layout).tempoLook)
+  const wasLook = useEditorState((state) => fullLayout(state.draft.layouts.score).tempoLook)
   const was: TempoValue = { unit: wasUnit, mark: wasMark, text: wasText }
   const [value, setValue] = useState<TempoValue>(was)
   const [chosenUpTo, setUpTo] = useState<number | null>(wasUpTo)

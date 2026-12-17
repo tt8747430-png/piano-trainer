@@ -2,6 +2,7 @@ import type { ShelvedFolder } from '@/entities/library'
 import {
   readSharedSong,
   SHARED_GRID,
+  SHARED_LAYOUTS,
   type Piece,
   type PieceId,
   type SharedSong,
@@ -32,6 +33,7 @@ export function folderShareOf(
         JSON.stringify({
           kind: 'own',
           grid: SHARED_GRID,
+          format: SHARED_LAYOUTS,
           title: shared.song.title,
           ...shared.song.music,
         }),
@@ -47,8 +49,11 @@ export function readSharedEntries(songs: readonly Json[]): SharedEntry[] {
     if (song.kind === 'built-in' && typeof song.id === 'string')
       return [{ kind: 'built-in', id: song.id }]
     if (song.kind !== 'own') return []
-    const { kind: _kind, grid, ...rest } = song
-    const read = readSharedSong(rest, { halfGrid: grid !== SHARED_GRID })
+    const { kind: _kind, grid, format, ...rest } = song
+    const read = readSharedSong(rest, {
+      halfGrid: grid !== SHARED_GRID,
+      oneLayout: format !== SHARED_LAYOUTS,
+    })
     return read ? [{ kind: 'own', song: read }] : []
   })
 }

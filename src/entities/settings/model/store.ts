@@ -406,7 +406,6 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
       | 'lyricsStrip'
       | 'annotations'
       | 'outOfRange'
-      | 'transposing'
       | 'hearNotes'
       | 'hearChord'
       | 'hearFixed'
@@ -427,7 +426,6 @@ function scoreViewSettings(value: unknown): ScoreViewSettings {
     textSize: isTextSize(saved.textSize) ? saved.textSize : DEFAULT_SCORE_VIEW.textSize,
     annotations: switched('annotations'),
     outOfRange: switched('outOfRange'),
-    transposing: switched('transposing'),
     hearNotes: switched('hearNotes'),
     hearChord: switched('hearChord'),
     hearFixed: switched('hearFixed'),

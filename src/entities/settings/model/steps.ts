@@ -101,6 +101,11 @@ export const dailyGoalAdded = (saved: unknown): unknown =>
 
 export const latencyAdded = withGroup('midi', (midi) => ({ ...midi, latency: {} }))
 
+export const transposingFoldedIntoLayouts = withGroup(
+  'scoreView',
+  ({ transposing: _was, ...view }) => view,
+)
+
 export const SETTINGS_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -181,4 +186,5 @@ export const SETTINGS_STEPS = {
   77: errorReportsAdded,
   78: dailyGoalAdded,
   79: latencyAdded,
+  80: transposingFoldedIntoLayouts,
 } as const

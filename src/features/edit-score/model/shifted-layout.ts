@@ -1,12 +1,12 @@
-import type { PieceLayout } from '@/entities/piece'
+import type { LayoutFormat } from '@/entities/piece'
 import { labelReach } from '@/shared/lib/notation'
 
 export function shiftedLayout(
-  layout: PieceLayout | undefined,
+  layout: LayoutFormat | undefined,
   key: string,
   x: number,
   y: number,
-): PieceLayout {
+): LayoutFormat {
   const was = layout ?? {}
   const { [key]: _was, ...kept } = was.labelShifts ?? {}
   const x1 = labelReach(x)

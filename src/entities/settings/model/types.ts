@@ -192,7 +192,6 @@ export interface ScoreViewSettings {
   readonly textSize: TextSize
   readonly annotations: boolean
   readonly outOfRange: boolean
-  readonly transposing: boolean
   readonly hearNotes: boolean
   readonly hearChord: boolean
   readonly hearFixed: boolean
@@ -219,7 +218,6 @@ export const DEFAULT_SCORE_VIEW: ScoreViewSettings = {
   textSize: 'medium',
   annotations: true,
   outOfRange: true,
-  transposing: false,
   hearNotes: true,
   hearChord: false,
   hearFixed: false,

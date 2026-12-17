@@ -10,7 +10,11 @@ import {
   beatsToTicks,
   opensOnPickup,
   midi,
+  NOTE_VOICES,
   timeSignature,
+  voiceField,
+  voiceOf,
+  voiceStem,
   transposedKey,
   transposeNote,
   writtenOctave,
@@ -25,18 +29,22 @@ import {
 import { printedAccidentals } from './accidentals'
 import { spellSpan, voiceGrid, type Span, type VoiceGrid } from './rhythm'
 import type {
+  Condensed,
   Measure,
   NotesEvent,
   RestEvent,
   Score,
+  NotationLayout,
   ScoreVoice,
+  SingleStaff,
   StaffId,
   StaffVoices,
   TimedMusic,
   TimedNote,
   WrittenNote,
 } from './types'
-import { clefOf, isSingleStaff, PIANO_STAVES, singleStaff, staffPlace } from './types'
+import { clefOf, isSingleStaff, PIANO_STAVES, singleStaff, staffPlace, WHOLE_SCORE } from './types'
+import { condensedMusic } from './condense'
 import { separateVoices, type BarChord, type BarNote, type VoiceChords } from './voices'
 
 interface Bar {
@@ -277,6 +285,21 @@ function writeStaff(chords: readonly BarChord[], bar: Bar): ScoreVoice[] {
   return withAccidentals(drafts, bar.key)
 }
 
+const isSilent = (voice: ScoreVoice) => voice.events.every((event) => event.kind === 'rest')
+
+function condensedStaff(voices: readonly ScoreVoice[], players: number, bar: Bar): ScoreVoice[] {
+  if (voices.every(isSilent)) return writeStaff([], bar)
+  const grid = voiceGrid([], bar.meter, bar.ticks)
+  return NOTE_VOICES.slice(0, players).map((voice, at) => {
+    const found = voices.find((each) => voiceOf(each) === voice) ?? {
+      events: rests({ start: bar.from, end: bar.ticks }, bar, grid, false),
+      stem: voiceStem(voice),
+      ...voiceField(voice),
+    }
+    return { ...found, lyrics: at === 0 ? 'above' : 'below' }
+  })
+}
+
 const blankStaff = (bar: Bar): ScoreVoice[] => [
   {
     events: rests(
@@ -360,16 +383,29 @@ function writtenNotes(music: TimedMusic, shifts: readonly number[]): readonly Ti
   })
 }
 
-export function notate(music: TimedMusic): Score {
+function condensedOf(groups: Condensed): ReadonlyMap<SingleStaff, readonly SingleStaff[]> {
+  return new Map(groups.flatMap(([first, ...rest]) => (first ? [[first, rest]] : [])))
+}
+
+export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE): Score {
+  const condensing = condensedMusic(whole, layout.condensed ?? [])
+  const music = condensing.music
+  const condensed = condensedOf(condensing.groups)
+  const absorbed = new Set(condensing.groups.flatMap((group) => group.slice(1)))
   const single = music.staves ?? []
-  const shifts = single.map(({ transposition }) => transposition ?? 0)
+  const shifts = single.map(({ transposition }) =>
+    layout.pitch === 'concert' ? 0 : (transposition ?? 0),
+  )
   const notes = writtenNotes(music, shifts)
   const ossia = writtenNotes({ ...music, notes: music.ossia ?? [] }, shifts)
   const shiftOf = (id: StaffId) => (isSingleStaff(id) ? (shifts[staffPlace(id)] ?? 0) : 0)
+  const shown = layout.staves
   const written: readonly StaffId[] = [
     ...single.map((_, place) => singleStaff(place)),
     ...(music.piano === false ? [] : PIANO_STAVES),
-  ]
+  ].filter(
+    (id) => !(isSingleStaff(id) && absorbed.has(id)) && (shown === undefined || shown.includes(id)),
+  )
   const echoed = new Set(
     music.notes.flatMap((n) =>
       n.hand === 'staff' && n.lyrics && written.includes(staffOf(n)) ? [n.lyrics] : [],
@@ -392,12 +428,14 @@ export function notate(music: TimedMusic): Score {
       key: placed.key ?? music.key,
     }
     const chords = barChords(notes, bar, tiedOn, echoed)
-    const staff = (id: StaffId): ScoreVoice[] =>
-      !written.includes(id)
-        ? []
-        : placed.blank?.includes(id)
-          ? blankStaff(bar)
-          : writeStaff(chords.get(id) ?? [], { ...bar, key: transposedKey(bar.key, shiftOf(id)) })
+    const staff = (id: StaffId): ScoreVoice[] => {
+      if (!written.includes(id)) return []
+      if (placed.blank?.includes(id)) return blankStaff(bar)
+      const keyed = { ...bar, key: transposedKey(bar.key, shiftOf(id)) }
+      const voices = writeStaff(chords.get(id) ?? [], keyed)
+      const others = isSingleStaff(id) ? condensed.get(id) : undefined
+      return others ? condensedStaff(voices, others.length + 1, keyed) : voices
+    }
     const staves: StaffVoices = {
       ...Object.fromEntries(written.map((id) => [id, staff(id)])),
       treble: staff('treble'),
@@ -426,7 +464,7 @@ export function notate(music: TimedMusic): Score {
       ...staffClefs(clefs[index] ?? HOME_CLEF, single),
       staves,
       ...(Object.keys(ossiaStaves).length > 0 ? { ossia: ossiaStaves } : {}),
-      chords: (music.plain ? [] : music.chords)
+      chords: (music.plain || layout.chords === false ? [] : music.chords)
         .filter(
           (chord) =>
             chord.startTick >= placed.startTick && chord.startTick < placed.startTick + ticks,
@@ -456,7 +494,17 @@ export function notate(music: TimedMusic): Score {
           ),
         }
       : {}),
-    measures: drawnAs(measures),
+    ...(layout.pitch === 'concert' && single.some(({ transposition }) => transposition)
+      ? {
+          concert: Object.fromEntries(
+            single.flatMap(({ transposition }, place) =>
+              transposition ? [[singleStaff(place), transposition]] : [],
+            ),
+          ),
+        }
+      : {}),
+    measures: drawnAs(measures, layout.multiRests === true),
     ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
+    ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),
   }
 }

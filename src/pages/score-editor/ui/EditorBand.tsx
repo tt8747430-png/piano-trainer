@@ -86,7 +86,7 @@ export function EditorBand({
   const instruments = useEditorState(
     (state) => state.draft.staves.length + (state.draft.leadSheet ? 0 : 1),
   )
-  const pageSize = useEditorState((state) => fullLayout(state.draft.layout).pageSize)
+  const pageSize = useEditorState((state) => fullLayout(state.draft.layouts.score).pageSize)
   const [popped, setPopped] = useState<Popped | null>(null)
   const shareSong = useShareSong()
   const songFiles = useSongFiles()

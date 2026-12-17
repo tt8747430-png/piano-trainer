@@ -26,7 +26,14 @@ import {
   type MarkRef,
   notesOf,
 } from '@/features/edit-score'
-import { barAt, isHandLayer, staffLayer, type Layer, type NoteLayer } from '@/entities/piece'
+import {
+  barAt,
+  fullLayout,
+  isHandLayer,
+  staffLayer,
+  type Layer,
+  type NoteLayer,
+} from '@/entities/piece'
 import { midi, type CurveSide, type Midi, type StemSide, type Tick } from '@/shared/lib/music'
 import {
   chordKey,
@@ -125,7 +132,7 @@ export function EditorSheet({
     [selection, draft, layer],
   )
   const rangesShown = useSettings((state) => selectScoreView(state).outOfRange)
-  const transposing = useSettings((state) => selectScoreView(state).transposing)
+  const transposing = fullLayout(draft.layouts.score).pitch === 'written'
   const named = useSettings((state) => selectPractice(state).namedNotes)
   const shifts = useMemo(
     () => (transposing ? draft.staves.map((staff) => staff.transposition ?? 0) : []),
@@ -206,7 +213,11 @@ export function EditorSheet({
   )
   const onSpace = useCallback(
     (staffSpace: number, joins: boolean) =>
-      dispatch({ type: 'layout', layout: { ...store.getState().draft.layout, staffSpace }, joins }),
+      dispatch({
+        type: 'layout',
+        layout: { ...store.getState().draft.layouts.score, staffSpace },
+        joins,
+      }),
     [dispatch, store],
   )
   const onChordMove = useCallback(
@@ -226,7 +237,7 @@ export function EditorSheet({
       const current = store.getState().draft
       if (to !== from && !movesChordAlone(current, from, to)) return false
       if (to !== from) dispatch({ type: 'moveChord', from, to, joins })
-      const cleared = shiftedLayout(current.layout ?? {}, chordKey(from), 0, 0)
+      const cleared = shiftedLayout(current.layouts.score ?? {}, chordKey(from), 0, 0)
       dispatch({ type: 'layout', layout: shiftedLayout(cleared, chordKey(to), x, y), joins: true })
       return true
     },
@@ -253,7 +264,7 @@ export function EditorSheet({
   )
   const onLabelShift = useCallback(
     (key: string, x: number, y: number, joins: boolean) => {
-      const layout = store.getState().draft.layout ?? {}
+      const layout = store.getState().draft.layouts.score ?? {}
       const next = shiftedLayout(layout, key, x, y)
       if (!joins && JSON.stringify(next) === JSON.stringify(layout)) return false
       dispatch({ type: 'layout', layout: next, joins })
@@ -470,7 +481,7 @@ export function EditorSheet({
   return (
     <NoteRangesShown value={ranges}>
       <HiddenMarksShown value>
-        <ScoreLayoutShown layout={draft.layout}>
+        <ScoreLayoutShown layout={draft.layouts.score} notation={draft.notation}>
           <AddOnDragShown value={addOnDrag && writes}>
             <CaretShown value={caretShown}>
               <SheetCommentsShown value={sheetComments}>

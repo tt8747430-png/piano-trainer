@@ -52,7 +52,7 @@ const endsRun = (measure: Measure) =>
   measure.barFermata !== undefined ||
   measure.toCoda !== undefined
 
-export function drawnAs(measures: readonly Measure[]): Measure[] {
+export function drawnAs(measures: readonly Measure[], consolidate = false): Measure[] {
   const drawn: (DrawnAs | undefined)[] = measures.map(() => undefined)
   measures.forEach((measure, i) => {
     if (measure.barRepeat === 1 && same(measure, measures[i - 1])) drawn[i] = 'repeat'
@@ -64,12 +64,22 @@ export function drawnAs(measures: readonly Measure[]): Measure[] {
       )
         for (const at of run) drawn[at] = length === 2 ? 'repeat2' : 'repeat4'
     }
-    if (measure.multiRest !== undefined && isEmpty(measure)) {
+    const resting = measure.multiRest ?? (consolidate ? measures.length : undefined)
+    const plain = !consolidate || measure.chords.length === 0
+    if (resting !== undefined && drawn[i] === undefined && plain && isEmpty(measure)) {
       let end = i + 1
-      while (end < i + measure.multiRest) {
+      while (end < i + resting) {
         const next = measures[end]
         const before = measures[end - 1]
-        if (!next || !before || !isEmpty(next) || startsAnew(next, before) || endsRun(before)) break
+        if (
+          !next ||
+          !before ||
+          !isEmpty(next) ||
+          (consolidate && next.chords.length > 0) ||
+          startsAnew(next, before) ||
+          endsRun(before)
+        )
+          break
         end += 1
       }
       if (end - i >= 2) for (let at = i; at < end; at += 1) drawn[at] = at === i ? 'rest' : 'restOn'

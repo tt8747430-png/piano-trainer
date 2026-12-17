@@ -79,6 +79,17 @@ import {
 } from './tables'
 import { tag, text } from './xml'
 
+interface MusicXmlPart {
+  readonly staves: readonly StaffId[]
+  readonly name: string
+}
+
+interface MusicXmlGroup {
+  readonly name?: string
+  readonly from: number
+  readonly to: number
+}
+
 export interface MusicXmlOptions {
   readonly title?: string
   readonly composer?: string
@@ -95,6 +106,8 @@ export interface MusicXmlOptions {
   readonly style?: NotationStyle
   readonly appData?: string
   readonly software?: string
+  readonly parts?: readonly MusicXmlPart[]
+  readonly groups?: readonly MusicXmlGroup[]
   readonly page?: {
     readonly width: number
     readonly height: number
@@ -110,7 +123,8 @@ export interface MusicXmlOptions {
 
 const STAFF_TENTHS = 40
 
-function defaultsOf(page: NonNullable<MusicXmlOptions['page']>): string {
+function defaultsOf(page: MusicXmlOptions['page'], concert: boolean): string {
+  if (!page) return concert ? tag('defaults', {}, '<concert-score/>') : ''
   const tenths = (mm: number) => String(Math.round((mm * STAFF_TENTHS) / page.staffMm))
   const margin = (side: 'top' | 'bottom' | 'left' | 'right') =>
     text(`${side}-margin`, tenths(page.margins[side]))
@@ -122,6 +136,7 @@ function defaultsOf(page: NonNullable<MusicXmlOptions['page']>): string {
       {},
       text('millimeters', String(page.staffMm)) + text('tenths', String(STAFF_TENTHS)),
     ) +
+      (concert ? '<concert-score/>' : '') +
       tag(
         'page-layout',
         {},
@@ -215,37 +230,59 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
       },
     ]
   })
-  const parts: Part[] = [
-    ...singleParts.map((part, i) => ({ id: `P${i + 1}`, ...part })),
-    ...(piano.length > 0
-      ? [
-          {
-            id: `P${singleParts.length + 1}`,
-            staves: piano,
-            name: options.pianoName ?? '',
-            printed: options.pianoName !== undefined && options.pianoName !== '',
-          },
-        ]
-      : []),
-  ]
+  const given = options.parts?.flatMap((part) => {
+    const staves = part.staves.filter((staff) => score.staves.includes(staff))
+    return staves.length > 0 ? [{ staves, name: part.name, printed: part.name !== '' }] : []
+  })
+  const parts: Part[] = given
+    ? given.map((part, i) => ({ id: `P${i + 1}`, ...part }))
+    : [
+        ...singleParts.map((part, i) => ({ id: `P${i + 1}`, ...part })),
+        ...(piano.length > 0
+          ? [
+              {
+                id: `P${singleParts.length + 1}`,
+                staves: piano,
+                name: options.pianoName ?? '',
+                printed: options.pianoName !== undefined && options.pianoName !== '',
+              },
+            ]
+          : []),
+      ]
+  const groupTag = (number: number, type: 'start' | 'stop', name?: string) =>
+    tag(
+      'part-group',
+      { type, number },
+      type === 'start'
+        ? (name ? text('group-name', name) : '') +
+            text('group-symbol', 'bracket') +
+            text('group-barline', 'yes')
+        : '',
+    )
+  const groups = given ? (options.groups ?? []) : []
   const partList = parts
-    .map((part) =>
-      tag(
-        'score-part',
-        { id: part.id },
-        part.printed
-          ? text('part-name', part.name)
-          : text('part-name', part.name, { 'print-object': 'no' }),
-        part.staves.length > 1
-          ? tag('score-instrument', { id: `${part.id}-I1` }, text('instrument-name', part.name)) +
-              tag(
-                'midi-instrument',
-                { id: `${part.id}-I1` },
-                text('midi-channel', 1),
-                text('midi-program', 1),
-              )
-          : '',
-      ),
+    .map(
+      (part, at) =>
+        groups
+          .flatMap((group, n) => (group.from === at ? [groupTag(n + 1, 'start', group.name)] : []))
+          .join('') +
+        tag(
+          'score-part',
+          { id: part.id },
+          part.printed
+            ? text('part-name', part.name)
+            : text('part-name', part.name, { 'print-object': 'no' }),
+          part.staves.length > 1
+            ? tag('score-instrument', { id: `${part.id}-I1` }, text('instrument-name', part.name)) +
+                tag(
+                  'midi-instrument',
+                  { id: `${part.id}-I1` },
+                  text('midi-channel', 1),
+                  text('midi-program', 1),
+                )
+            : '',
+        ) +
+        groups.flatMap((group, n) => (group.to === at ? [groupTag(n + 1, 'stop')] : [])).join(''),
     )
     .join('')
   const creators = [
@@ -282,7 +319,7 @@ export function scoreToMusicXml(written: Score, options: MusicXmlOptions = {}): 
     options.title ? tag('work', {}, text('work-title', options.title)) : '',
     options.title ? text('movement-title', options.title) : '',
     identification,
-    options.page ? defaultsOf(options.page) : '',
+    defaultsOf(options.page, score.concert !== undefined),
     tag('part-list', {}, partList),
     ...body,
     '</score-partwise>',
@@ -462,6 +499,13 @@ class PartWriter {
   private shift(): number {
     const [staff] = this.part.staves
     return this.part.staves.length === 1 && staff !== undefined && isSingleStaff(staff)
+      ? (this.score.transposed?.[staff] ?? this.score.concert?.[staff] ?? 0)
+      : 0
+  }
+
+  private keyShift(): number {
+    const [staff] = this.part.staves
+    return this.part.staves.length === 1 && staff !== undefined && isSingleStaff(staff)
       ? (this.score.transposed?.[staff] ?? 0)
       : 0
   }
@@ -484,7 +528,7 @@ class PartWriter {
   private attributes(measure: Measure, index: number): string {
     const before = this.score.measures[index - 1]
     const style = this.measureStyle(measure, index)
-    const keyOf = (m: Measure) => transposedKey(m.key ?? this.score.key, this.shift())
+    const keyOf = (m: Measure) => transposedKey(m.key ?? this.score.key, this.keyShift())
     const key = keyOf(measure)
     const keyXml =
       !before ||

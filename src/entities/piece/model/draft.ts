@@ -37,6 +37,9 @@ import {
   defaultLyricsStaff,
   lyricsStaff,
   type ChartPiece,
+  type Player,
+  type PlayerGroup,
+  type SongLayouts,
   type LyricsStaff,
   type Section,
   type StaffName,
@@ -49,8 +52,9 @@ import { keyText, readMusic, type PieceMusic } from './music'
 import { writeBar } from './write-chart'
 import { writeHand, writeOssia } from './write-hands'
 import { writePedalLine } from './pedal-line'
+import { layoutsKept } from './song-layouts'
 import { writeStaff } from './write-staff'
-import { type PieceLayout } from './piece-layout'
+import type { NotationRules } from './piece-layout'
 import { type ScoreHeader } from './score-header'
 import { arrangePiece, ownChoice } from './arrange-piece'
 import { clefFor } from './clef-for'
@@ -104,7 +108,10 @@ export interface DraftStaff {
 export interface Draft {
   readonly title?: string
   readonly header?: ScoreHeader
-  readonly layout?: PieceLayout
+  readonly notation: NotationRules
+  readonly players?: readonly Player[]
+  readonly groups?: readonly PlayerGroup[]
+  readonly layouts: SongLayouts
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
@@ -212,7 +219,10 @@ export function readDraft(music: PieceMusic): Draft {
   return {
     ...(music.title === undefined ? {} : { title: music.title }),
     ...(music.header ? { header: music.header } : {}),
-    ...(music.layout ? { layout: music.layout } : {}),
+    notation: music.notation ?? {},
+    ...(music.players ? { players: music.players } : {}),
+    ...(music.groups ? { groups: music.groups } : {}),
+    layouts: music.layouts ?? {},
     key,
     meter: music.meter,
     ...(music.timeSymbol ? { timeSymbol: true } : {}),
@@ -295,6 +305,9 @@ function wordsOf(draft: Draft): Words[] {
   })
 }
 
+const optionalLayouts = (layouts: SongLayouts | undefined): Pick<PieceMusic, 'layouts'> =>
+  layouts ? { layouts } : {}
+
 export function writeDraft(draft: Draft): PieceMusic {
   const placed = barsOf(draft)
   const timeline = placed.map(({ start, bar }) => ({ startTick: start, ticks: bar.ticks }))
@@ -317,7 +330,10 @@ export function writeDraft(draft: Draft): PieceMusic {
   return {
     ...(draft.title === undefined ? {} : { title: draft.title }),
     ...(draft.header && Object.keys(draft.header).length > 0 ? { header: draft.header } : {}),
-    ...(draft.layout && Object.keys(draft.layout).length > 0 ? { layout: draft.layout } : {}),
+    ...(Object.keys(draft.notation).length > 0 ? { notation: draft.notation } : {}),
+    ...(draft.players ? { players: draft.players } : {}),
+    ...(draft.groups ? { groups: draft.groups } : {}),
+    ...optionalLayouts(layoutsKept(draft.layouts)),
     key: keyText(draft.key),
     meter: draft.meter,
     ...(draft.timeSymbol ? { timeSymbol: true } : {}),

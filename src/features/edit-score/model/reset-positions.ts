@@ -1,6 +1,6 @@
 import { BAR_MARK_KINDS, barMarkKey, REST_PLACE } from '@/shared/lib/notation'
 import type { BarRange } from './bars'
-import { type Draft, type DraftNote, barsOf } from '@/entities/piece'
+import { type Draft, type DraftNote, barsOf, withLayoutFormat } from '@/entities/piece'
 import { chosenBars } from './form-edits'
 import type { EditorState } from './state'
 import { barsSpan } from './timeline'
@@ -39,7 +39,7 @@ export function positionsReset(draft: Draft, range: BarRange): Draft {
         ...BAR_MARK_KINDS.map((kind) => barMarkKey(kind, index)),
       ]),
   )
-  const shifts = draft.layout?.labelShifts ?? {}
+  const shifts = draft.layouts.score?.labelShifts ?? {}
   const kept = Object.fromEntries(
     Object.entries(shifts).filter(([key]) => {
       const [, , tick = /^chord(\d+)$/.exec(key)?.[1]] = REST_PLACE.exec(key) ?? []
@@ -53,15 +53,14 @@ export function positionsReset(draft: Draft, range: BarRange): Draft {
     pedal.some((event, i) => event !== draft.pedal[i]) ||
     Object.keys(kept).length !== Object.keys(shifts).length
   if (!changed) return draft
-  const { labelShifts: _was, ...layout } = draft.layout ?? {}
+  const { labelShifts: _was, ...layout } = draft.layouts.score ?? {}
   const nextLayout = Object.keys(kept).length > 0 ? { ...layout, labelShifts: kept } : layout
-  const { layout: _layout, ...rest } = draft
   return {
-    ...rest,
+    ...draft,
+    layouts: withLayoutFormat(draft.layouts, 'score', nextLayout),
     staves,
     hands: { ...draft.hands, rh, lh },
     pedal,
-    ...(Object.keys(nextLayout).length > 0 ? { layout: nextLayout } : {}),
   }
 }
 

@@ -1,7 +1,7 @@
 import { annotationOf, type Annotation } from './annotations'
 import { liveTempoOf, type LiveTempo } from './live-tempo'
 import { scoreCommentOf, type ScoreComment } from './score-comments'
-import { PIECES_STEPS } from './steps'
+import { musicSplit, PIECES_STEPS } from './steps'
 import { layoutsDoubled } from './ticks-doubled'
 import type { StoreApi } from 'zustand/vanilla'
 import { isPatternId } from '@/entities/pattern/@x/piece'
@@ -32,7 +32,9 @@ import { NO_CHORD } from './parse-chart'
 import { readNote } from './song-facts'
 import { musicOf, type PieceMusic } from './music'
 import { readPedalLine, writePedalLine } from './pedal-line'
-import { savedLayout, type PieceLayout } from './piece-layout'
+import { savedLayout, savedNotation, type LayoutFormat, type NotationRules } from './piece-layout'
+import { savedPlayerGroups, savedPlayers } from './players'
+import { savedSongLayouts } from './song-layouts'
 import { savedHeader } from './score-header'
 import { songVersionsOf, type SongVersions } from './song-versions'
 import {
@@ -59,7 +61,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 28
+export const PIECES_VERSION = 29
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -68,9 +70,14 @@ export interface PiecesState {
   readonly annotations: Readonly<Record<string, readonly Annotation[]>>
   readonly recordingSync: Readonly<Record<string, number>>
   readonly songVersions: Readonly<Record<string, SongVersions>>
-  readonly newLayout?: PieceLayout
+  readonly newLayout?: NewLayout
   readonly liveTempo?: Readonly<Record<string, LiveTempo>>
   readonly comments?: Readonly<Record<string, readonly ScoreComment[]>>
+}
+
+export interface NewLayout {
+  readonly format?: LayoutFormat
+  readonly notation?: NotationRules
 }
 
 export type PiecesStore = StoreApi<PiecesState>
@@ -275,7 +282,10 @@ export function musicOfSaved(saved: unknown): PieceMusic | null {
     ...(isLyricsStaff(lyricsOn, single.length) ? { lyricsOn } : {}),
     ...optional('pedal', savedPedal(saved.pedal)),
     ...optional('header', savedHeader(saved.header)),
-    ...optional('layout', savedLayout(saved.layout)),
+    ...optional('notation', savedNotation(saved.notation)),
+    ...optional('players', savedPlayers(saved.players)),
+    ...optional('groups', savedPlayerGroups(saved.groups)),
+    ...optional('layouts', savedSongLayouts(saved.layouts)),
   }
   const over = savedHands(saved.ossia)
   if (over && singsOssia({ ...piece, ossia: over })) piece = { ...piece, ossia: over }
@@ -330,17 +340,31 @@ function savedPedal(saved: unknown): string | undefined {
   }
 }
 
+function savedNewLayout(saved: unknown): NewLayout | undefined {
+  if (!isRecord(saved)) return undefined
+  const format = savedLayout(saved.format)
+  const notation = savedNotation(saved.notation)
+  return format || notation
+    ? { ...(format ? { format } : {}), ...(notation ? { notation } : {}) }
+    : undefined
+}
+
 export interface SharedSong {
   readonly title: string
   readonly music: PieceMusic
 }
 
 export const SHARED_GRID = 2
+export const SHARED_LAYOUTS = 2
 
-export function readSharedSong(saved: unknown, { halfGrid = false } = {}): SharedSong | null {
+export function readSharedSong(
+  saved: unknown,
+  { halfGrid = false, oneLayout = false } = {},
+): SharedSong | null {
   if (!isRecord(saved) || !isText(saved.title)) return null
   const title = songTitle(saved.title)
-  const read = musicOfSaved(halfGrid ? layoutsDoubled(saved) : saved)
+  const gridded = halfGrid ? layoutsDoubled(saved) : saved
+  const read = musicOfSaved(oneLayout ? musicSplit(gridded) : gridded)
   if (!title || !read) return null
   const { title: _title, ...music } = read
   return { title, music }
@@ -514,7 +538,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
     annotations,
     recordingSync,
     songVersions,
-    ...optional('newLayout', savedLayout(saved.newLayout)),
+    ...optional('newLayout', savedNewLayout(saved.newLayout)),
     ...(Object.keys(liveTempo).length > 0 ? { liveTempo } : {}),
     ...(Object.keys(comments).length > 0 ? { comments } : {}),
   }

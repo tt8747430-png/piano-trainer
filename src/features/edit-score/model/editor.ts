@@ -1,6 +1,9 @@
 import {
   HEADER_FIELDS,
+  formatOf,
   savedLayout,
+  savedNotation,
+  withLayoutFormat,
   songTitle,
   withEndText,
   withHeaderLine,
@@ -416,12 +419,14 @@ function printedRestAt(draft: Draft, layer: NoteLayer, at: Tick): Tick {
 
 function restLifted(state: EditorState, layer: NoteLayer, steps: number): EditorState {
   const key = restKey(layerStaff(layer), printedRestAt(state.draft, layer, state.caret))
-  const was = state.draft.layout?.labelShifts?.[key]
-  const next = shiftedLayout(state.draft.layout, key, was?.x ?? 0, (was?.y ?? 0) - steps)
-  const { layout: _was, ...draft } = state.draft
-  return commit(state, Object.keys(next).length > 0 ? { ...draft, layout: next } : draft, {
-    struck: null,
-  })
+  const format = state.draft.layouts.score
+  const was = format?.labelShifts?.[key]
+  const next = shiftedLayout(format, key, was?.x ?? 0, (was?.y ?? 0) - steps)
+  return commit(
+    state,
+    { ...state.draft, layouts: withLayoutFormat(state.draft.layouts, 'score', next) },
+    { struck: null },
+  )
 }
 
 const UNDOING: ReadonlySet<EditorAction['type']> = new Set(['undo', 'redo', 'undoTo'])
@@ -1484,9 +1489,15 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'tempo': {
       const marked = setTempoMark(draft, action.mark, action.unit, action.text, action.to)
       const looked =
-        action.look === undefined || action.look === (draft.layout?.tempoLook ?? 'mark')
+        action.look === undefined || action.look === (draft.layouts.score?.tempoLook ?? 'mark')
           ? marked
-          : { ...marked, layout: { ...marked.layout, tempoLook: action.look } }
+          : {
+              ...marked,
+              layouts: withLayoutFormat(marked.layouts, 'score', {
+                ...marked.layouts.score,
+                tempoLook: action.look,
+              }),
+            }
       return looked === draft ? state : commit(state, looked)
     }
     case 'transpose':
@@ -1511,10 +1522,18 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return commit(state, Object.keys(header).length > 0 ? { ...named, header } : named)
     }
     case 'layout': {
-      const layout = savedLayout(action.layout)
-      if (JSON.stringify(layout ?? {}) === JSON.stringify(draft.layout ?? {})) return state
-      const { layout: _was, ...rest } = draft
-      return commit(state, layout ? { ...rest, layout } : rest, {}, action.joins ?? false)
+      const of = action.of ?? 'score'
+      const kind = of === 'score' ? 'score' : of.startsWith('part:') ? 'part' : 'custom'
+      const layout = savedLayout(action.layout, kind)
+      if (JSON.stringify(layout ?? {}) === JSON.stringify(formatOf(draft.layouts, of) ?? {}))
+        return state
+      const layouts = withLayoutFormat(draft.layouts, of, layout)
+      return commit(state, { ...draft, layouts }, {}, action.joins ?? false)
+    }
+    case 'notation': {
+      const notation = savedNotation(action.notation) ?? {}
+      if (JSON.stringify(notation) === JSON.stringify(draft.notation)) return state
+      return commit(state, { ...draft, notation }, {}, action.joins ?? false)
     }
     case 'undo':
     case 'redo':

@@ -30,7 +30,9 @@ import {
   SWING_MARKS,
   SWING_TEXT,
   signatureKey,
+  C_MAJOR,
   transposedKey,
+  transposeNote,
   type BarMarks,
   type Chord,
   type ChordLook,
@@ -389,6 +391,13 @@ interface Building {
   tieStop: boolean
 }
 
+const MOST_VERSES = 12
+
+function verseNumbered(number: string): number | undefined {
+  const verse = Number(number)
+  return Number.isInteger(verse) && verse >= 1 && verse <= MOST_VERSES ? verse - 1 : undefined
+}
+
 export function readMusicXml(source: string, concert: ReadonlySet<number> = new Set()): ReadScore {
   const root = parseXml(source)
   if (root.name !== 'score-partwise' && root.name !== 'score-timewise')
@@ -397,6 +406,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const leave = (kind: LeftOut, count = 1) => {
     leftOut[kind] = (leftOut[kind] ?? 0) + count
   }
+  const defaults = childOf(root, 'defaults')
+  const atConcert = defaults !== undefined && childOf(defaults, 'concert-score') !== undefined
   const rawParts = partsOf(root)
   if (rawParts.length === 0 || rawParts.every((part) => part.measures.length === 0))
     throw new NotAScoreError('No measures')
@@ -521,6 +532,14 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const byName = shifted ? null : namedTransposition(fullName)
     if (byName) named.push({ part: p, name: fullName, key: byName.key })
     let transpose = byName && !concert.has(p) ? byName.chromatic : 0
+    let tonics: { readonly written: SpelledNote; readonly sounding: SpelledNote } | undefined
+    const soundingSpelling = (spelled: SpelledNote): SpelledNote => {
+      const shift = atConcert ? 0 : transpose
+      if (shift === 0) return spelled
+      const written = tonics?.written ?? C_MAJOR.tonic
+      const sounding = tonics?.sounding ?? transposedKey(C_MAJOR, shift).tonic
+      return transposeNote(spelled, written, sounding, 2)
+    }
     const openLines = new Map<string, LineSpan>()
     const awaiting: Pending[] = []
     const gradualOpen = new Set<number>()
@@ -554,7 +573,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             const keyElement = childOf(child, 'key')
             if (keyElement) {
               const written = keyOf(keyElement)
-              const read = written && transposedKey(written, transpose)
+              const read = written && transposedKey(written, atConcert ? 0 : transpose)
+              if (written && read) tonics = { written: written.tonic, sounding: read.tonic }
               if (!read) leave('keys')
               else if (!firstKeyed.done) {
                 key = read
@@ -750,7 +770,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               at += read.ticks
               break
             }
-            const midi = onThePiano(read.midi + transpose)
+            const midi = onThePiano(read.midi + (atConcert ? 0 : transpose))
             if (read.grace) {
               graces.set(voice, [
                 ...(graces.get(voice) ?? []),
@@ -780,14 +800,14 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               staff,
               voice,
               midi,
-              spelled: read.spelled,
+              spelled: soundingSpelling(read.spelled),
               startTick: onset,
               durationTicks: ends - onset,
               ...(read.finger ? { finger: read.finger } : {}),
               ...(read.courtesy ? { courtesy: true } : {}),
               marks,
               lyrics: read.lyrics.map(({ number, ...lyric }) => {
-                const verse = verses.get(number) ?? verses.size
+                const verse = verses.get(number) ?? verseNumbered(number) ?? verses.size
                 verses.set(number, verse)
                 return { verse, ...lyric }
               }),

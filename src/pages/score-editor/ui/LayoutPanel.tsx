@@ -8,7 +8,6 @@ import {
 import { useTranslation } from 'react-i18next'
 import {
   BARS_PER_LINE,
-  fullLayout,
   HIDE_EMPTY,
   MARGIN_CM,
   MARGIN_SIDES,
@@ -25,11 +24,23 @@ import {
   SYSTEM_SPACE,
   usePieces,
   usePiecesStoreApi,
-  type PieceLayout,
+  fullNotation,
+  condenseGroupsOf,
+  formatOf,
+  layoutOf,
+  partRef,
+  PITCHES,
+  playersOf,
+  useStaffNames,
+  type LayoutFormat,
+  type LayoutRef,
+  type Player,
+  type NotationRules,
 } from '@/entities/piece'
 import { setNewLayout } from '@/features/edit-score'
 import { useLocale, useListFormat } from '@/shared/i18n'
 import {
+  cn,
   flipped,
   fontFamily,
   TEXT_FONT_NAMES,
@@ -52,11 +63,14 @@ import {
   TUPLET_BRACKETS,
   TUPLET_NUMBERS,
   LYRICS_PLACES,
+  isSingleStaff,
+  staffPlace,
 } from '@/shared/lib/notation'
 import { CheckedRows, Dropdown, Group, sayUndo, Segmented, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
+import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
 const printedChords = (print: ChordPrint): string[] => [
@@ -66,6 +80,9 @@ const printedChords = (print: ChordPrint): string[] => [
 ]
 
 type Group =
+  | 'pitch'
+  | 'condensing'
+  | 'multiRests'
   | 'pages'
   | 'staves'
   | 'hideEmpty'
@@ -319,28 +336,52 @@ export function LayoutPanel() {
   const number = useNumber()
   const { actions } = useScoreEditorContext()
   const draft = useEditorState((state) => state.draft)
-  const layout = fullLayout(draft.layout)
+  const [of, setOf] = useState<LayoutRef>('score')
+  const shown = layoutOf(draft, of)
+  const format = formatOf(draft.layouts, shown.ref)
+  const layout = { ...shown.full, ...fullNotation(draft.notation) }
+  const staffNames = useStaffNames(draft.staves)
+  const playerName = (player: Player) => {
+    const [first] = player.staves
+    return first !== undefined && isSingleStaff(first)
+      ? (staffNames[staffPlace(first)] ?? t('layout.layouts.unnamed'))
+      : t('music:sheet.staves.piano')
+  }
+  const players = playersOf(draft)
+  const nameOf = (id: string) => {
+    const player = players.find((each) => each.id === id)
+    return player ? playerName(player) : id
+  }
   const pieces = usePiecesStoreApi()
   const newLayout = usePieces((state) => state.newLayout)
-  const isNewLayout = JSON.stringify(draft.layout ?? {}) === JSON.stringify(newLayout ?? {})
+  const { labelShifts: _shifts, ...shared } = format ?? {}
+  const isNewLayout =
+    JSON.stringify(shared) === JSON.stringify(newLayout?.format ?? {}) &&
+    JSON.stringify(draft.notation) === JSON.stringify(newLayout?.notation ?? {})
   const keepForNew = () => {
     const was = newLayout
-    setNewLayout(pieces, draft.layout)
+    setNewLayout(pieces, { ...(format ? { format } : {}), notation: draft.notation })
     sayUndo(t('layout.usedForNew'), () => setNewLayout(pieces, was))
   }
   const [open, setOpen] = useState<ReadonlySet<Group>>(new Set(['pages']))
-  const set = (change: PieceLayout & { readonly barsPerLine?: number | undefined }) => {
-    const next: { -readonly [K in keyof PieceLayout]: PieceLayout[K] } = {
-      ...draft.layout,
+  const set = (change: LayoutFormat & { readonly barsPerLine?: number | undefined }) => {
+    const next: { -readonly [K in keyof LayoutFormat]: LayoutFormat[K] } = {
+      ...format,
       ...change,
     }
     if (next.barsPerLine === undefined) delete next.barsPerLine
-    actions.dispatch({ type: 'layout', layout: next })
+    actions.dispatch({ type: 'layout', layout: next, of: shown.ref })
   }
+  const setRule = (change: NotationRules) =>
+    actions.dispatch({ type: 'notation', notation: { ...draft.notation, ...change } })
   const reset = () => {
-    const was = draft.layout ?? {}
-    actions.dispatch({ type: 'layout', layout: newLayout ?? {} })
-    sayUndo(t('layout.resetDone'), () => actions.dispatch({ type: 'layout', layout: was }))
+    const was = { format: format ?? {}, notation: draft.notation }
+    actions.dispatch({ type: 'layout', layout: newLayout?.format ?? {} })
+    actions.dispatch({ type: 'notation', notation: newLayout?.notation ?? {}, joins: true })
+    sayUndo(t('layout.resetDone'), () => {
+      actions.dispatch({ type: 'layout', layout: was.format })
+      actions.dispatch({ type: 'notation', notation: was.notation, joins: true })
+    })
   }
   const toggle = (group: Group) => setOpen((was) => flipped(was, group))
   const fold = (group: Group, value: string, children: ReactNode) => (
@@ -383,7 +424,75 @@ export function LayoutPanel() {
   const spacing = (value: number) => spacingEnd(value) ?? number(value)
   return (
     <div className="flex flex-col gap-3">
+      <Dropdown
+        label={t('layout.layouts.label')}
+        value={shown.ref}
+        groups={[
+          {
+            label: t('layout.layouts.scores'),
+            options: [{ value: 'score', label: t('layout.layouts.score') }],
+          },
+          {
+            label: t('layout.layouts.parts'),
+            options: players.map((player) => ({
+              value: partRef(player.id),
+              label: playerName(player),
+            })),
+          },
+        ]}
+        onChange={setOf}
+      />
       <div className="flex flex-col">
+        {fold(
+          'pitch',
+          t(`layout.pitches.${layout.pitch}`),
+          <TitledSegmented
+            label={t('layout.groups.pitch')}
+            value={layout.pitch}
+            options={PITCHES.map((each) => ({ value: each, label: t(`layout.pitches.${each}`) }))}
+            onChange={(pitch) => set({ pitch })}
+          />,
+        )}
+        {shown.kind === 'part'
+          ? null
+          : fold(
+              'condensing',
+              shown.format?.condense === true ? t('layout.on') : t('layout.off'),
+              <>
+                <label className="flex min-h-12 items-center gap-4">
+                  <span className="min-w-0 flex-1">{t('layout.condense')}</span>
+                  <Switch
+                    checked={shown.format?.condense === true}
+                    onCheckedChange={(condense) => set({ condense })}
+                  />
+                </label>
+                <p className="text-sm font-semibold text-muted-foreground">
+                  {t('layout.condensingGroups')}
+                </p>
+                {condenseGroupsOf(draft, format).length === 0 ? (
+                  <p className="text-muted-foreground">{t('layout.noCondensingGroups')}</p>
+                ) : (
+                  <ul className="flex flex-col">
+                    {condenseGroupsOf(draft, format).map((group) => (
+                      <li key={group.join(' ')} className="flex min-h-12 items-center">
+                        {list(group.map(nameOf))}
+                      </li>
+                    ))}
+                  </ul>
+                )}
+              </>,
+            )}
+        {fold(
+          'multiRests',
+          layout.multiRests ? t('layout.on') : t('layout.off'),
+          <label className="flex min-h-12 items-center gap-4">
+            <span className="min-w-0 flex-1">{t('layout.gatherEmptyBars')}</span>
+            <Switch
+              checked={layout.multiRests}
+              onCheckedChange={(multiRests) => set({ multiRests })}
+            />
+          </label>,
+        )}
         {fold(
           'pages',
           t(`layout.pageSizes.${layout.pageSize}`),
@@ -542,7 +651,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.beamChoices.${each}`),
               }))}
-              onChange={(beams) => set({ beams })}
+              onChange={(beams) => setRule({ beams })}
             />
             <span>{t('layout.beamRests')}</span>
             <CheckedRows
@@ -552,7 +661,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.beamRestChoices.${each}`),
               }))}
-              onChange={(beamRests) => set({ beamRests })}
+              onChange={(beamRests) => setRule({ beamRests })}
             />
           </>,
         )}
@@ -568,7 +677,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.tupletNumberChoices.${each}`),
               }))}
-              onChange={(tupletNumber) => set({ tupletNumber })}
+              onChange={(tupletNumber) => setRule({ tupletNumber })}
             />
             <span>{t('layout.tupletBracket')}</span>
             <CheckedRows
@@ -578,7 +687,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.tupletBracketChoices.${each}`),
               }))}
-              onChange={(tupletBracket) => set({ tupletBracket })}
+              onChange={(tupletBracket) => setRule({ tupletBracket })}
             />
           </>,
         )}
@@ -594,7 +703,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.accidentalRuleChoices.${each}`),
               }))}
-              onChange={(accidentals) => set({ accidentals })}
+              onChange={(accidentals) => setRule({ accidentals })}
             />
             <span>{t('layout.courtesy')}</span>
             <CheckedRows
@@ -604,7 +713,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.courtesyChoices.${each}`),
               }))}
-              onChange={(courtesy) => set({ courtesy })}
+              onChange={(courtesy) => setRule({ courtesy })}
             />
             <span>{t('layout.quarterTones')}</span>
             <CheckedRows
@@ -614,7 +723,7 @@ export function LayoutPanel() {
                 value: each,
                 label: t(`layout.quarterToneChoices.${each}`),
               }))}
-              onChange={(quarterTones) => set({ quarterTones })}
+              onChange={(quarterTones) => setRule({ quarterTones })}
             />
           </>,
         )}
@@ -701,7 +810,7 @@ export function LayoutPanel() {
           />,
         )}
       </div>
-      <div className="flex gap-2">
+      <div className={cn('flex gap-2', shown.kind !== 'score' && 'hidden')}>
         <Button variant="quiet" className="flex-1" disabled={isNewLayout} onClick={keepForNew}>
           {t('layout.useForNew')}
         </Button>

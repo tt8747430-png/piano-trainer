@@ -386,7 +386,25 @@ export const editor = {
     pianoHidden: 'Piano staves hidden',
   },
   layout: {
+    layouts: {
+      label: 'Layout',
+      scores: 'Scores',
+      score: 'Full score',
+      parts: 'Parts',
+      unnamed: 'Unnamed player',
+    },
+    pitches: { concert: 'Concert pitch', written: 'Written pitch' },
+    on: 'On',
+    off: 'Off',
+    condense: 'Condense players onto shared staves',
+    condensingGroups: 'Condensing groups',
+    noCondensingGroups:
+      'No players to condense: a choir’s Soprano and Alto, or Tenor and Bass, are condensed in pairs.',
+    gatherEmptyBars: 'Gather empty bars into multi-bar rests',
     groups: {
+      pitch: 'Pitch',
+      condensing: 'Condensing',
+      multiRests: 'Multi-bar rests',
       pages: 'Pages',
       staves: 'Staves',
       hideEmpty: 'Hide empty staves',

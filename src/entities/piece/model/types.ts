@@ -14,7 +14,8 @@ import {
 } from '@/shared/lib/music'
 import type { SectionKind } from '@/shared/lib/arrangement'
 import type { Recording } from '@/shared/lib/schedule'
-import type { PieceLayout } from './piece-layout'
+import type { StaffId } from '@/shared/lib/notation'
+import type { LayoutFormat, NotationRules } from './piece-layout'
 import type { ScoreHeader } from './score-header'
 
 export type PieceId = string
@@ -133,7 +134,10 @@ export interface ChartPiece extends PieceCommon {
   readonly words?: readonly Words[]
   readonly pedal?: string
   readonly header?: ScoreHeader
-  readonly layout?: PieceLayout
+  readonly notation?: NotationRules
+  readonly players?: readonly Player[]
+  readonly groups?: readonly PlayerGroup[]
+  readonly layouts?: SongLayouts
 }
 
 export type LyricsStaff = number | 'rh'
@@ -208,4 +212,42 @@ export function pieceKey(entry: Entry): Key {
   const key = parseKey(entry.key)
   if (!key) throw new RangeError(`${entry.id} is in no key: "${entry.key}"`)
   return key
+}
+
+export const PLAYER_KINDS = ['solo', 'section'] as const
+type PlayerKind = (typeof PLAYER_KINDS)[number]
+
+export const INSTRUMENTS = ['piano', 'organ', 'voice', 'chords', 'other'] as const
+export type Instrument = (typeof INSTRUMENTS)[number]
+
+export type PlayerId = string
+
+export interface Player {
+  readonly id: PlayerId
+  readonly name?: StaffName
+  readonly short?: string
+  readonly kind: PlayerKind
+  readonly instrument: Instrument
+  readonly staves: readonly StaffId[]
+  readonly chords?: true
+}
+
+export interface PlayerGroup {
+  readonly id: string
+  readonly name?: StaffName
+  readonly players: readonly PlayerId[]
+  readonly choir?: true
+}
+
+export interface CustomLayout {
+  readonly id: string
+  readonly name: string
+  readonly players: readonly PlayerId[]
+  readonly format?: LayoutFormat
+}
+
+export interface SongLayouts {
+  readonly score?: LayoutFormat
+  readonly parts?: Readonly<Record<PlayerId, LayoutFormat>>
+  readonly custom?: readonly CustomLayout[]
 }

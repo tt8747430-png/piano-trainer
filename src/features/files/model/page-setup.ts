@@ -4,7 +4,9 @@ import {
   NOTE_SPACING,
   pageMm,
   type LastLine,
-  type PieceLayout,
+  type LayoutFormat,
+  type LayoutKind,
+  type NotationRules,
   staffGapOf,
 } from '@/entities/piece'
 
@@ -13,8 +15,12 @@ import type { PageSetup } from '@/shared/ui/score'
 
 const MM_PER_CM = 10
 
-export function pageSetup(layout: PieceLayout | undefined): PageSetup {
-  const full = fullLayout(layout)
+export function pageSetup(
+  layout: LayoutFormat | undefined,
+  notation: NotationRules | undefined,
+  kind: LayoutKind = 'score',
+): PageSetup {
+  const full = fullLayout(layout, kind)
   const { width, height } = pageMm(layout)
   return {
     width,
@@ -34,7 +40,7 @@ export function pageSetup(layout: PieceLayout | undefined): PageSetup {
     stretchLastPast: STRETCH_PAST[full.lastLine],
     pageNumbers: full.pageNumbers === 'fromSecond',
     chordPrint: full.chordPrint,
-    style: notationStyleOf(layout),
+    style: notationStyleOf(notation, layout),
     text: full.text,
     font: full.font,
     systemBars: full.barsPerLine ?? undefined,

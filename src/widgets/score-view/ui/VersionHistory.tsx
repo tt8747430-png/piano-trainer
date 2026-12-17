@@ -178,7 +178,7 @@ function MomentPage({ title, moment }: { title: string; moment: Moment }) {
         view={PAGE_VIEW}
         title={moment.music.title ?? title}
         credits={moment.music.header}
-        layout={moment.music.layout}
+        layout={moment.music.layouts?.score}
         piano={!moment.music.leadSheet}
         staffNames={staffNames}
         performance={performance}

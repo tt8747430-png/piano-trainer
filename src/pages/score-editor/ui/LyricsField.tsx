@@ -66,13 +66,13 @@ export function LyricsField({ anchor, verse }: { anchor: HTMLElement | null; ver
     if (next !== null) dispatch({ type: 'place', tick: next, layer })
   }
   const [whole, setWhole] = useState(false)
-  const translations = fullLayout(draft.layout).translations
+  const translations = fullLayout(draft.layouts.score).translations
   const translated = translations.includes(verse + 1)
   const translate = () =>
     dispatch({
       type: 'layout',
       layout: {
-        ...draft.layout,
+        ...draft.layouts.score,
         translations: translated
           ? translations.filter((each) => each !== verse + 1)
           : [...translations, verse + 1].sort((a, b) => a - b),

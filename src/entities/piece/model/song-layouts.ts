@@ -1,0 +1,225 @@
+import { isRecord } from '@/shared/lib'
+import {
+  isSingleStaff,
+  type NotationLayout,
+  type SingleStaff,
+  type StaffId,
+} from '@/shared/lib/notation'
+import {
+  fullLayout,
+  isPlayerId,
+  savedLayout,
+  type CondenseGroups,
+  type FullLayout,
+  type LayoutFormat,
+  type LayoutKind,
+} from './piece-layout'
+import { castStaves, choirVoiceOf, CHOIR_VOICES, groupsOf, playersOf, type Cast } from './players'
+import type { CustomLayout, Player, PlayerId, SongLayouts } from './types'
+
+export type LayoutRef = 'score' | `part:${string}` | `custom:${string}`
+
+export const partRef = (player: PlayerId): LayoutRef => `part:${player}`
+
+export interface LaidOut extends Cast {
+  readonly layouts?: SongLayouts
+}
+
+export interface ResolvedLayout {
+  readonly ref: LayoutRef
+  readonly kind: LayoutKind
+  readonly name?: string
+  readonly players: readonly Player[]
+  readonly staves: readonly StaffId[]
+  readonly format: LayoutFormat | undefined
+  readonly full: FullLayout
+  readonly condensed: readonly (readonly StaffId[])[]
+  readonly chords: boolean
+}
+
+const CUSTOM_MAX = 16
+const CUSTOM_NAME_MAX = 60
+
+export function savedSongLayouts(saved: unknown): SongLayouts | undefined {
+  if (!isRecord(saved)) return undefined
+  const score = savedLayout(saved.score)
+  const parts: Record<PlayerId, LayoutFormat> = {}
+  if (isRecord(saved.parts))
+    for (const [id, format] of Object.entries(saved.parts)) {
+      const read = isPlayerId(id) ? savedLayout(format, 'part') : undefined
+      if (read) parts[id] = read
+    }
+  const ids = new Set<string>()
+  const custom = (Array.isArray(saved.custom) ? saved.custom : [])
+    .slice(0, CUSTOM_MAX)
+    .flatMap((each): CustomLayout[] => {
+      if (!isRecord(each) || !isPlayerId(each.id) || ids.has(each.id)) return []
+      if (typeof each.name !== 'string' || !Array.isArray(each.players)) return []
+      const name = each.name.trim().slice(0, CUSTOM_NAME_MAX)
+      const players = [...new Set(each.players.filter(isPlayerId))]
+      if (name === '' || players.length === 0) return []
+      ids.add(each.id)
+      const format = savedLayout(each.format)
+      return [{ id: each.id, name, players, ...(format ? { format } : {}) }]
+    })
+  const layouts: SongLayouts = {
+    ...(score ? { score } : {}),
+    ...(Object.keys(parts).length > 0 ? { parts } : {}),
+    ...(custom.length > 0 ? { custom } : {}),
+  }
+  return Object.keys(layouts).length > 0 ? layouts : undefined
+}
+
+const soleStaff = (player: Player): StaffId | undefined => {
+  const [only, more] = player.staves
+  return only !== undefined && more === undefined && isSingleStaff(only) ? only : undefined
+}
+
+function choirPairs(players: readonly Player[]): PlayerId[][] {
+  const at = (voice: string) => players.find((player) => choirVoiceOf(player.name) === voice)
+  const [soprano, alto, tenor, bass] = CHOIR_VOICES.map(at)
+  return [
+    [soprano, alto],
+    [tenor, bass],
+  ].flatMap(([upper, lower]) => (upper && lower ? [[upper.id, lower.id]] : []))
+}
+
+export function condenseGroupsOf(music: LaidOut, format: LayoutFormat | undefined): CondenseGroups {
+  if (format?.condenseGroups) return format.condenseGroups
+  const players = playersOf(music)
+  return groupsOf(music)
+    .filter((group) => group.choir)
+    .flatMap((group) => choirPairs(players.filter((player) => group.players.includes(player.id))))
+}
+
+function condensedStaves(
+  music: LaidOut,
+  players: readonly Player[],
+  format: LayoutFormat | undefined,
+  kind: LayoutKind,
+): (readonly StaffId[])[] {
+  if (kind === 'part') return []
+  if (format?.condense !== true) return []
+  const shown = new Set(players.map((player) => player.id))
+  const byId = new Map(players.map((player) => [player.id, player]))
+  return condenseGroupsOf(music, format).flatMap((group) => {
+    const staves = group.flatMap((id) => {
+      const player = byId.get(id)
+      const staff = player && shown.has(id) ? soleStaff(player) : undefined
+      return staff ? [staff] : []
+    })
+    return staves.length >= 2 ? [staves] : []
+  })
+}
+
+function scopeOf(
+  music: LaidOut,
+  ref: LayoutRef,
+): { kind: LayoutKind; players: readonly Player[]; format?: LayoutFormat; name?: string } {
+  const players = playersOf(music)
+  if (ref.startsWith('part:')) {
+    const id = ref.slice('part:'.length)
+    const player = players.find((each) => each.id === id)
+    if (player) return { kind: 'part', players: [player], format: music.layouts?.parts?.[id] }
+  }
+  if (ref.startsWith('custom:')) {
+    const id = ref.slice('custom:'.length)
+    const custom = music.layouts?.custom?.find((each) => each.id === id)
+    const chosen = players.filter((player) => custom?.players.includes(player.id))
+    if (custom && chosen.length > 0)
+      return {
+        kind: 'custom',
+        players: chosen,
+        name: custom.name,
+        ...(custom.format ? { format: custom.format } : {}),
+      }
+  }
+  return {
+    kind: 'score',
+    players,
+    ...(music.layouts?.score ? { format: music.layouts.score } : {}),
+  }
+}
+
+export function layoutOf(music: LaidOut, ref: LayoutRef = 'score'): ResolvedLayout {
+  const scope = scopeOf(music, ref)
+  const all = castStaves(music)
+  const staves = all.filter((staff) => scope.players.some((each) => each.staves.includes(staff)))
+  return {
+    ref: scope.kind === 'score' ? 'score' : ref,
+    kind: scope.kind,
+    ...(scope.name === undefined ? {} : { name: scope.name }),
+    players: scope.players,
+    staves,
+    format: scope.format,
+    full: fullLayout(scope.format, scope.kind),
+    condensed: condensedStaves(music, scope.players, scope.format, scope.kind),
+    chords: scope.kind !== 'part' || scope.players.some((player) => player.chords),
+  }
+}
+
+export const layoutRefs = (music: LaidOut): readonly LayoutRef[] => [
+  'score',
+  ...playersOf(music).map((player) => partRef(player.id)),
+  ...(music.layouts?.custom ?? []).map((custom): LayoutRef => `custom:${custom.id}`),
+]
+
+function withoutEmpty(layouts: SongLayouts): SongLayouts {
+  const { score, parts, custom } = layouts
+  return {
+    ...(score && Object.keys(score).length > 0 ? { score } : {}),
+    ...(parts && Object.keys(parts).length > 0 ? { parts } : {}),
+    ...(custom && custom.length > 0 ? { custom } : {}),
+  }
+}
+
+export const layoutsKept = (layouts: SongLayouts): SongLayouts | undefined => {
+  const kept = withoutEmpty(layouts)
+  return Object.keys(kept).length > 0 ? kept : undefined
+}
+
+export const formatOf = (
+  layouts: SongLayouts | undefined,
+  ref: LayoutRef,
+): LayoutFormat | undefined =>
+  ref === 'score'
+    ? layouts?.score
+    : ref.startsWith('part:')
+      ? layouts?.parts?.[ref.slice('part:'.length)]
+      : layouts?.custom?.find((custom) => `custom:${custom.id}` === ref)?.format
+
+export function withLayoutFormat(
+  layouts: SongLayouts | undefined,
+  ref: LayoutRef,
+  format: LayoutFormat | undefined,
+): SongLayouts {
+  const all = layouts ?? {}
+  if (ref === 'score') {
+    const { score: _was, ...rest } = all
+    return withoutEmpty(format ? { ...rest, score: format } : rest)
+  }
+  if (ref.startsWith('part:')) {
+    const id = ref.slice('part:'.length)
+    const { [id]: _was, ...others } = all.parts ?? {}
+    return withoutEmpty({ ...all, parts: format ? { ...others, [id]: format } : others })
+  }
+  const id = ref.slice('custom:'.length)
+  return withoutEmpty({
+    ...all,
+    custom: (all.custom ?? []).map((custom) => {
+      if (custom.id !== id) return custom
+      const { format: _was, ...rest } = custom
+      return format ? { ...rest, format } : rest
+    }),
+  })
+}
+
+const singleOnly = (staves: readonly StaffId[]): SingleStaff[] => staves.filter(isSingleStaff)
+
+export const notationLayoutOf = (layout: ResolvedLayout): NotationLayout => ({
+  staves: layout.staves,
+  pitch: layout.full.pitch,
+  multiRests: layout.full.multiRests,
+  chords: layout.chords,
+  condensed: layout.condensed.map(singleOnly),
+})
