@@ -23,13 +23,13 @@ import { cn } from '@/shared/lib'
 import type { BlockStyle } from '@/shared/lib/style'
 import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@/shared/lib/music'
 import {
-  Dropdown,
+  Picker,
   InfoTip,
   KeyPicker,
   KeysIcon,
   NotePicker,
   OpensMark,
-  Segmented,
+  Choice,
   TileMark,
   Toolbar,
 } from '@/shared/ui'
@@ -252,7 +252,7 @@ function KindFields({
     case 'notes':
       return (
         <>
-          <Segmented
+          <Choice
             label={t('learn:edit.doc.clef')}
             value={block.clef === 'bass' ? 'bass' : 'treble'}
             options={[
@@ -268,7 +268,7 @@ function KindFields({
       return <KeyPicker value={block.key} onChange={(key) => onChange({ ...block, key })} />
     case 'grid':
       return (
-        <Dropdown
+        <Picker
           label={t('learn:edit.doc.quality')}
           value={block.quality}
           options={CHORD_QUALITIES.map((quality) => ({
@@ -286,7 +286,7 @@ function KindFields({
             value={block.root}
             onChange={(root) => onChange({ ...block, root })}
           />
-          <Dropdown
+          <Picker
             label={t('learn:edit.doc.scale')}
             value={block.scale}
             options={SCALE_KINDS.map((scale) => ({
@@ -305,7 +305,7 @@ function KindFields({
             value={block.root}
             onChange={(root) => onChange({ ...block, root })}
           />
-          <Dropdown
+          <Picker
             label={t('learn:edit.doc.interval')}
             value={block.interval}
             options={[...INTERVAL_GROUPS.simple, ...INTERVAL_GROUPS.compound].map((interval) => ({

@@ -5,7 +5,7 @@ import { BUILT_IN_PATTERNS, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@/shared/lib/music'
-import { Dropdown, InfoTip, KeyPicker, NotePicker, Row } from '@/shared/ui'
+import { Picker, InfoTip, KeyPicker, NotePicker, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 
@@ -110,7 +110,7 @@ export function PatternFields({
   }
   return (
     <>
-      <Dropdown
+      <Picker
         label={t('edit.doc.pattern')}
         value={block.pattern}
         options={BUILT_IN_PATTERNS.builtIn.map(({ ref }) => ({
@@ -122,7 +122,7 @@ export function PatternFields({
         }
       />
       {pieces.length > 0 ? (
-        <Dropdown
+        <Picker
           label={t('edit.doc.piece')}
           value={block.piece}
           options={pieces.map((piece) => ({
@@ -162,7 +162,7 @@ export function LinkFields({
   const asWritten = !fresh(target.opens)
   return (
     <>
-      <Dropdown
+      <Picker
         label={t('learn:edit.doc.opens')}
         value={asWritten ? 'other' : target.opens}
         options={[...FRESH_KINDS, ...(asWritten ? (['other'] as const) : [])].map((kind) => ({
@@ -172,7 +172,7 @@ export function LinkFields({
         onChange={(kind) => (fresh(kind) ? go(FRESH[kind]) : undefined)}
       />
       {target.opens === 'lesson' ? (
-        <Dropdown
+        <Picker
           label={t('learn:edit.doc.lesson')}
           value={target.lesson}
           options={lessonIds().map((id) => ({
@@ -197,7 +197,7 @@ export function LinkFields({
             value={target.root}
             onChange={(root) => go({ ...target, root })}
           />
-          <Dropdown
+          <Picker
             label={t('learn:edit.doc.scale')}
             value={target.scale}
             options={SCALE_KINDS.map((scale) => ({

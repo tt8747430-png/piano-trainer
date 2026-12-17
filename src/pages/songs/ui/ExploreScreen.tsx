@@ -1,13 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
-import {
-  BackButton,
-  ChoiceChips,
-  FilterChips,
-  ScreenHeader,
-  SearchField,
-  Segmented,
-} from '@/shared/ui'
+import { BackButton, Choice, FilterChips, ScreenHeader, SearchField } from '@/shared/ui'
 import { PLACE_COLUMN, PlaceBar } from '@/widgets/collection'
 import { EXPLORE_CATEGORIES, EXPLORE_KINDS, type SongsHome } from '../model/explore-view'
 import { ExploreResults, ExploreSort } from './ExploreResults'
@@ -36,7 +29,7 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
   ) : null
   const results = <ExploreResults home={home} feed={feed} onClear={() => show({ q: '' })} />
   const kinds = (
-    <Segmented
+    <Choice
       label={t('explore.kinds.label')}
       value={home.kind}
       options={EXPLORE_KINDS.map((kind) => ({
@@ -47,7 +40,8 @@ export function ExploreScreen({ home }: { home: SongsHome }) {
     />
   )
   const categories = (
-    <ChoiceChips
+    <Choice
+      look="chips"
       label={t('explore.categories.label')}
       value={home.cat}
       options={EXPLORE_CATEGORIES.map((cat) => ({

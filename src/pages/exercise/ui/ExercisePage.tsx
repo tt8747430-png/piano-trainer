@@ -29,11 +29,11 @@ import {
   FloatingPieces,
   FloatingPlayLink,
   Group,
-  HandsSegmented,
+  useHandsOptions,
   KeyPicker,
   Row,
   ScreenHeader,
-  Segmented,
+  Choice,
   Stepper,
 } from '@/shared/ui'
 import type { ExercisePageSearch } from '../model/exercise-page-search'
@@ -56,6 +56,7 @@ export function ExercisePage() {
 
 function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   const { t } = useTranslation(['practice', 'player'])
+  const handsOptions = useHandsOptions()
   const locale = useLocale()
   const column = useRef<HTMLDivElement>(null)
   const { width } = useElementSize(column)
@@ -188,7 +189,8 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               ) : null}
               {exercise.options.bothHands ? null : (
                 <EndRow label={t('practice:exercisePage.hands')}>
-                  <HandsSegmented
+                  <Choice
+                    options={handsOptions}
                     label={t('practice:exercisePage.hands')}
                     value={hands}
                     onChange={(each) => setSearch({ hands: each })}
@@ -197,7 +199,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               )}
               {exercise.fields.rhythm ? (
                 <EndRow label={t('player:exercise.rhythm.label')} width="wide">
-                  <Segmented
+                  <Choice
                     label={t('player:exercise.rhythm.label')}
                     value={choice.rhythm}
                     options={HANON_RHYTHMS.map((each) => ({
@@ -210,7 +212,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               ) : null}
               {exercise.options.oneKey ? null : (
                 <EndRow label={t('practice:exercisePage.order')}>
-                  <Segmented
+                  <Choice
                     label={t('practice:exercisePage.order')}
                     value={order ?? 'fifths'}
                     options={(['fifths', 'chromatic'] as const).map((each) => ({
@@ -225,7 +227,7 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
               )}
               {exercise.fields.octaves ? (
                 <EndRow label={t('practice:exercisePage.octaves')}>
-                  <Segmented
+                  <Choice
                     label={t('practice:exercisePage.octaves')}
                     value={choice.octaves}
                     options={exercise.fields.octaves.map((each) => ({

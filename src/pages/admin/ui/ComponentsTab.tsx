@@ -3,8 +3,8 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ButtonLink,
-  ChoiceChips,
-  Dropdown,
+  Choice,
+  Picker,
   Group,
   KeysIcon,
   ProgressMeter,
@@ -12,7 +12,6 @@ import {
   RoundButton,
   Row,
   Said,
-  Segmented,
   TileMark,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -62,9 +61,9 @@ export function ComponentsTab() {
           icon={SunMoon}
           paint="sky"
           control={
-            <Dropdown
+            <Picker
               label={t('components.choiceRow')}
-              bare
+              look="bare"
               align="end"
               value={choice}
               options={options}
@@ -81,19 +80,20 @@ export function ComponentsTab() {
         />
       </Group>
       <Kind title={t('components.choices')}>
-        <Segmented
+        <Choice
           label={t('components.segmented')}
           value={choice}
           options={options}
           onChange={setChoice}
         />
-        <ChoiceChips
+        <Choice
+          look="chips"
           label={t('components.chips')}
           value={choice}
           options={options}
           onChange={setChoice}
         />
-        <Dropdown
+        <Picker
           label={t('components.dropdown')}
           value={choice}
           options={options}

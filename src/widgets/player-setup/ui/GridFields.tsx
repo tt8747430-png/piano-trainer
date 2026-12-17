@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useGridBars, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
-import { PanelField, Segmented } from '@/shared/ui'
+import { Group, Choice } from '@/shared/ui'
 
 export function GridFields() {
   const { t } = useTranslation('player')
@@ -9,8 +9,8 @@ export function GridFields() {
   const { bars, choices } = useGridBars()
   const label = t('views.barsPerRow')
   return (
-    <PanelField label={label}>
-      <Segmented
+    <Group title={label} tag="h4" surface="bare">
+      <Choice
         label={label}
         value={bars}
         options={choices.map((each) => ({
@@ -19,6 +19,6 @@ export function GridFields() {
         }))}
         onChange={(gridBars) => setScoreView(store, { gridBars })}
       />
-    </PanelField>
+    </Group>
   )
 }

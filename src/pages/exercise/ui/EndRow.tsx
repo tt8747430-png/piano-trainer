@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/shared/lib'
-import { GroupField } from '@/shared/ui'
+import { SettingField } from '@/shared/ui'
 
 const WIDTHS = {
   regular: 'lg:w-90',
@@ -17,11 +17,11 @@ export function EndRow({
   children: ReactNode
 }) {
   return (
-    <GroupField
+    <SettingField
       label={label}
       className="lg:flex-row lg:items-center lg:gap-3 lg:py-1 lg:[&>span]:flex-1"
     >
       <div className={cn('w-full flex-none', WIDTHS[width])}>{children}</div>
-    </GroupField>
+    </SettingField>
   )
 }

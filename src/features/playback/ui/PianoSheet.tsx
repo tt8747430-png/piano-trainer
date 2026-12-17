@@ -16,15 +16,13 @@ import { sharpKeyName, type Midi } from '@/shared/lib/music'
 import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
 import {
-  Dropdown,
+  Picker,
   Group,
-  GroupSegmented,
+  Choice,
   PanelPopover,
   Piano2DPicture,
   Piano3DPicture,
-  RadioCards,
   Row,
-  Segmented,
   Sheet,
   SheetContent,
   SheetTrigger,
@@ -84,23 +82,24 @@ export function PianoSheet<R extends string>({
         <Row as="switch" title={t('pianoSheet.show')} checked={keys} onCheckedChange={onKeys} />
       </Group>
       {onHands ? (
-        <RadioCards
+        <Choice
+          look="cards"
           label={t('pianoSheet.view')}
           value={shown}
           disabled={!keys}
-          cards={[
+          options={[
             {
               value: 'hands',
               label: t('pianoSheet.hands'),
-              picture: <Piano3DPicture />,
-              children: stage ? (
+              icon: <Piano3DPicture />,
+              more: stage ? (
                 <>
                   <Row
                     as="static"
                     title={t('pianoSheet.angle')}
                     control={
                       <div className="w-42 flex-none">
-                        <Segmented
+                        <Choice
                           label={t('pianoSheet.angle')}
                           value={stage.angle}
                           options={CAMERA_ANGLES.map((each) => ({
@@ -121,7 +120,7 @@ export function PianoSheet<R extends string>({
                 </>
               ) : undefined,
             },
-            { value: 'keys', label: t('pianoSheet.keys'), picture: <Piano2DPicture /> },
+            { value: 'keys', label: t('pianoSheet.keys'), icon: <Piano2DPicture /> },
           ]}
           onChange={(next) => onHands(next === 'hands')}
         />
@@ -143,7 +142,7 @@ export function PianoSheet<R extends string>({
             })}
             {...(range.move ? { move: range.move } : {})}
           />
-          <Segmented
+          <Choice
             label={t('pianoSheet.range')}
             value={range.value}
             options={range.options}
@@ -154,7 +153,7 @@ export function PianoSheet<R extends string>({
       {labels ? (
         <div className={`${BLOCK} ${keys ? '' : 'pointer-events-none opacity-45'}`}>
           <span className="text-base text-foreground">{t('pianoSheet.labels')}</span>
-          <Segmented
+          <Choice
             label={t('pianoSheet.labels')}
             value={labels.value}
             options={CHORD_LABELS.map((each) => ({
@@ -170,7 +169,7 @@ export function PianoSheet<R extends string>({
           className={`${BLOCK} ${keys ? '' : 'pointer-events-none opacity-45'}`}
         >
           <span className="text-base text-foreground">{t('pianoSheet.labels')}</span>
-          <Segmented
+          <Choice
             label={t('pianoSheet.labels')}
             value={named ? 'names' : 'none'}
             options={(['names', 'none'] as const).map((each) => ({
@@ -242,8 +241,8 @@ export function PianoKeysPopover({
           title={t('pianoSheet.piano')}
           control={
             <>
-              <Dropdown<PianoKeysShown>
-                quiet
+              <Picker<PianoKeysShown>
+                look="quiet"
                 align="end"
                 label={t('pianoSheet.piano')}
                 value={shown}
@@ -261,8 +260,8 @@ export function PianoKeysPopover({
           title={t('pianoSheet.labels')}
           setting="keyboard.namedKeys"
           control={
-            <Dropdown
-              quiet
+            <Picker
+              look="quiet"
               align="end"
               label={t('pianoSheet.labels')}
               value={namedKeys}
@@ -291,7 +290,8 @@ export function PianoKeysChoices({
   const { namedKeys } = useSettings(selectKeyboard)
   return (
     <Group label={t('common:pianoKeys')}>
-      <GroupSegmented<PianoKeysShown>
+      <Choice<PianoKeysShown>
+        field="under"
         label={t('pianoSheet.piano')}
         value={shown}
         options={(['hands', 'keys', 'off'] as const).map((each) => ({
@@ -300,7 +300,8 @@ export function PianoKeysChoices({
         }))}
         onChange={onShown}
       />
-      <GroupSegmented
+      <Choice
+        field="under"
         label={t('pianoSheet.labels')}
         setting="keyboard.namedKeys"
         value={namedKeys}

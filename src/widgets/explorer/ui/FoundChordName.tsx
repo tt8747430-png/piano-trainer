@@ -2,7 +2,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { printedNote, printedSymbol, type FoundChord, type Midi } from '@/shared/lib/music'
-import { GroupChips } from '@/shared/ui'
+import { Group } from '@/shared/ui'
 import { readingAt, toneOfKey, type Finding } from '../model/finding'
 import { chordLabel, useChordAbout } from './use-chord-about'
 
@@ -140,7 +140,7 @@ export function ChordReadings({
   const others = listed.filter(({ label }) => label !== shown)
   if (others.length === 0) return null
   return (
-    <GroupChips label={t('chordFinder.readings')}>
+    <Group title={t('chordFinder.readings')} tag="h3" surface="chips" className="px-4 py-3">
       {others.map(({ at, label }) => (
         <button
           key={label}
@@ -152,6 +152,6 @@ export function ChordReadings({
           {printedSymbol(label)}
         </button>
       ))}
-    </GroupChips>
+    </Group>
   )
 }

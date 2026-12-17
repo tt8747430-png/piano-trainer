@@ -5,7 +5,7 @@ import { ACCOMPANY_SCOPES, barNumber, scopeSpan, type AccompanyScope } from '@/f
 import { barAt, barsOf } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { isCompound } from '@/shared/lib/music'
-import { Segmented, sayUndo } from '@/shared/ui'
+import { Choice, sayUndo } from '@/shared/ui'
 import {
   AccompanimentRows,
   PlayerSetup,
@@ -71,7 +71,7 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
       <PlayerSetup figures={choice} fit={fit} onFigures={write}>
         {chorded ? (
           <div className="flex flex-col gap-2 pb-1">
-            <Segmented
+            <Choice
               label={t('accompany.where')}
               value={scope}
               options={ACCOMPANY_SCOPES.map((each) => ({ value: each, label: name(each) }))}

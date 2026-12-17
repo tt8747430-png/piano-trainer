@@ -11,22 +11,20 @@ import '@/styles/index.css'
 import { ActionMenu } from './ActionMenu'
 import { ActSearch } from './ActSearch'
 import { BandModes, ModePanel, ModeScreen } from './Band'
-import { CheckedRows } from './CheckedRows'
+import { Choice } from './Choice'
 import { OctaveGrid } from './pickers/OctaveGrid'
 import { Rail, RailButton, RailPanel } from './Rail'
 import { Row } from './Row'
 import { ToolKey } from './ToolKey'
 import { Toolbar, ToolbarItem } from './Toolbar'
-import { ChoiceChips } from './ChoiceChips'
 import { ConfirmDialog } from './ConfirmDialog'
-import { Dropdown } from './Dropdown'
 import { Group } from './Group'
 import { FormDialog } from './FormDialog'
 import { Listbox } from './Listbox'
 import { NumberEntry } from './NumberEntry'
 import { Checkbox } from './primitives/checkbox'
 import { Switch } from './primitives/switch'
-import { Segmented } from './Segmented'
+import { Picker, PickerList } from './Picker'
 import { VolumeSlider } from './VolumeSlider'
 
 await localeReady
@@ -95,6 +93,22 @@ function FoldCase() {
     >
       <Row title="Beginner" detail="Foundations" opens onClick={() => {}} />
     </Group>
+  )
+}
+
+function ManyKeys({ picker = false }: { picker?: boolean }) {
+  const [value, setValue] = useState<KeyName[]>(['g'])
+  return picker ? (
+    <Picker<KeyName>
+      multiple
+      label="Keys"
+      none="None"
+      value={value}
+      onChange={setValue}
+      options={KEYS}
+    />
+  ) : (
+    <Choice look="chips" multiple label="Keys" value={value} onChange={setValue} options={KEYS} />
   )
 }
 
@@ -212,37 +226,104 @@ const CASES: readonly Case[] = [
     root: opened('Song actions'),
   },
   {
-    name: 'the dropdown',
-    pattern: 'listbox',
+    name: 'the picker',
+    pattern: 'dialog',
     ui: (
       <Chosen>
-        {(value, set) => <Dropdown label="Key" value={value} onChange={set} options={KEYS} />}
+        {(value, set) => <Picker label="Key" value={value} onChange={set} options={KEYS} />}
       </Chosen>
     ),
     root: async (container) => {
-      const trigger = container.querySelector('[role="combobox"]')
-      if (!(trigger instanceof HTMLElement)) throw new Error('no combobox')
-      await userEvent.click(trigger)
-      return trigger
+      await opened('Key')(container)
+      return byRole('dialog')(container)
     },
   },
   {
-    name: 'the segmented control',
+    name: 'the picker’s list',
+    pattern: 'listbox',
+    ui: (
+      <Chosen>
+        {(value, set) => (
+          <PickerList
+            label="Key"
+            groups={[
+              { label: 'Sharps', options: KEYS.slice(0, 3) },
+              { label: 'Flats', options: KEYS.slice(3) },
+            ]}
+            chosen={(each) => each === value}
+            onChoose={set}
+          />
+        )}
+      </Chosen>
+    ),
+    root: byRole('listbox'),
+  },
+  {
+    name: 'the picker of many',
+    pattern: 'listbox',
+    ui: <ManyKeys picker />,
+    root: async (container) => {
+      await opened('Keys')(container)
+      return byRole('listbox')(container)
+    },
+  },
+  ...(['segmented', 'chips', 'tiles', 'cards', 'rows', 'icons'] as const).map((look): Case => ({
+    name: `the choice as ${look}`,
     pattern: 'radio-group',
     ui: (
       <Chosen>
-        {(value, set) => <Segmented label="Key" value={value} onChange={set} options={KEYS} />}
+        {(value, set) => (
+          <Choice
+            look={look}
+            label="Key"
+            value={value}
+            onChange={set}
+            options={KEYS.map((key) => ({ ...key, icon: <Library aria-hidden /> }))}
+          />
+        )}
+      </Chosen>
+    ),
+    root: byRole('radiogroup'),
+  })),
+  {
+    name: 'the dense choice with one option disabled and why',
+    pattern: 'radio-group',
+    ui: (
+      <Chosen>
+        {(value, set) => (
+          <Choice
+            size="dense"
+            label="Key"
+            value={value}
+            onChange={set}
+            options={KEYS.map((key) =>
+              key.value === 'f' ? { ...key, reason: 'Not in this piece' } : key,
+            )}
+          />
+        )}
       </Chosen>
     ),
     root: byRole('radiogroup'),
   },
   {
-    name: 'the choice chips',
+    name: 'the choice as a field in a group',
     pattern: 'radio-group',
     ui: (
-      <Chosen>
-        {(value, set) => <ChoiceChips label="Key" value={value} onChange={set} options={KEYS} />}
-      </Chosen>
+      <Group title="Practice">
+        <Chosen>
+          {(value, set) => (
+            <Choice
+              field="under"
+              setting="practice.key"
+              info="The key each round starts in."
+              label="Key"
+              value={value}
+              onChange={set}
+              options={KEYS}
+            />
+          )}
+        </Chosen>
+      </Group>
     ),
     root: byRole('radiogroup'),
   },
@@ -357,12 +438,16 @@ const CASES: readonly Case[] = [
     root: byRole('checkbox'),
   },
   {
-    name: 'the checked rows',
+    name: 'the choice as rows in a group',
     pattern: 'radio-group',
     ui: (
-      <Chosen>
-        {(value, set) => <CheckedRows label="Key" value={value} onChange={set} options={KEYS} />}
-      </Chosen>
+      <Group title="Metronome">
+        <Chosen>
+          {(value, set) => (
+            <Choice look="rows" label="Key" value={value} onChange={set} options={KEYS} />
+          )}
+        </Chosen>
+      </Group>
     ),
     root: byRole('radiogroup'),
   },
@@ -402,7 +487,7 @@ const CASES: readonly Case[] = [
           ]}
         />
         <Chosen>
-          {(value, set) => <Dropdown label="Key" value={value} onChange={set} options={KEYS} />}
+          {(value, set) => <Picker label="Key" value={value} onChange={set} options={KEYS} />}
         </Chosen>
       </Toolbar>
     ),
@@ -472,6 +557,62 @@ describe('the mode tabs', () => {
     await practice.click({ force: true })
     await expect
       .element(page.getByRole('tab', { name: 'Edit' }))
+      .toHaveAttribute('aria-selected', 'true')
+  })
+})
+
+describe('the choice of many', () => {
+  it('is a named group of toggles, each pressed or not, flipped by Space', async () => {
+    await render(<ManyKeys />)
+    await expect.element(page.getByRole('group', { name: 'Keys' })).toBeInTheDocument()
+    const g = page.getByRole('button', { name: 'G major' })
+    const d = page.getByRole('button', { name: 'D major' })
+    await expect.element(g).toHaveAttribute('aria-pressed', 'true')
+    await expect.element(d).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.click(d)
+    await expect.element(d).toHaveAttribute('aria-pressed', 'true')
+    await userEvent.keyboard(' ')
+    await expect.element(d).toHaveAttribute('aria-pressed', 'false')
+    await userEvent.tab({ shift: true })
+    await expect.element(g).toHaveFocus()
+  })
+
+  it('passes axe', async () => {
+    await render(<ManyKeys />)
+    const { violations } = await axe.run({ include: [document.body] }, { rules: WHOLE_PAGE_RULES })
+    expect(violations.map((v) => v.id)).toEqual([])
+  })
+})
+
+describe('the picker', () => {
+  it('names its trigger with the label and value, closes on a choice and gives focus back', async () => {
+    await render(
+      <Chosen>
+        {(value, set) => <Picker label="Key" value={value} onChange={set} options={KEYS} />}
+      </Chosen>,
+    )
+    const trigger = page.getByRole('button', { name: 'Key: G major' })
+    await userEvent.click(trigger)
+    await expect.element(page.getByRole('option', { name: 'G major' })).toHaveFocus()
+    await userEvent.keyboard('{ArrowDown}')
+    await userEvent.keyboard('{Enter}')
+    await expect.element(page.getByRole('listbox')).not.toBeInTheDocument()
+    await expect.element(page.getByRole('button', { name: 'Key: D major' })).toHaveFocus()
+  })
+})
+
+describe('the picker of many', () => {
+  it('keeps its list open while options are turned on and off', async () => {
+    await render(<ManyKeys picker />)
+    await userEvent.click(page.getByRole('button', { name: /Keys/ }))
+    const list = page.getByRole('listbox', { name: 'Keys' })
+    await expect.element(list).toHaveAttribute('aria-multiselectable', 'true')
+    await userEvent.click(page.getByRole('option', { name: 'D major' }))
+    await expect
+      .element(page.getByRole('option', { name: 'D major' }))
+      .toHaveAttribute('aria-selected', 'true')
+    await expect
+      .element(page.getByRole('option', { name: 'G major' }))
       .toHaveAttribute('aria-selected', 'true')
   })
 })

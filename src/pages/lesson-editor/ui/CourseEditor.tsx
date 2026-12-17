@@ -8,7 +8,7 @@ import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-score'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
-import { Dropdown, type EditAction, DocText, Properties, PropertyRow } from '@/shared/ui'
+import { Picker, type EditAction, DocText, Properties, PropertyRow } from '@/shared/ui'
 import { AboutDocument, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
 import { OwnCourseEditor } from './OwnCourseEditor'
@@ -85,8 +85,8 @@ function CourseDocument({
           />
         </PropertyRow>
         <PropertyRow name={t('learn:edit.course.shelf')}>
-          <Dropdown
-            bare
+          <Picker
+            look="quiet"
             className="max-w-full"
             label={t('learn:edit.course.shelf')}
             value={record.shelf ?? course.shelf}
@@ -95,8 +95,8 @@ function CourseDocument({
           />
         </PropertyRow>
         <PropertyRow name={t('learn:edit.course.stage')}>
-          <Dropdown
-            bare
+          <Picker
+            look="quiet"
             className="max-w-full"
             label={t('learn:edit.course.stage')}
             value={record.stage ?? course.stage}
@@ -105,8 +105,8 @@ function CourseDocument({
           />
         </PropertyRow>
         <PropertyRow name={t('learn:edit.course.weeks')}>
-          <Dropdown
-            bare
+          <Picker
+            look="quiet"
             className="max-w-full"
             label={t('learn:edit.course.weeks')}
             value={record.weeks ?? course.weeks}

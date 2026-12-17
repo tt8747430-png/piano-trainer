@@ -9,11 +9,11 @@ import {
   type Midi,
   type RowPosition,
 } from '@/shared/lib/music'
-import { GroupField } from './GroupFields'
-import { InversionChoice } from './InversionChoice'
+import { SettingField } from './SettingField'
+import { useInversionOptions } from './choice-options'
 import { KeyDiagram } from './KeyDiagram'
 import { Labelled } from './Labelled'
-import { Segmented } from './Segmented'
+import { Choice } from './Choice'
 
 const REACH: KeyRange = { from: midi(60), to: midi(76) }
 const C_POSITIONS: readonly {
@@ -64,12 +64,13 @@ export function PositionField({
   onChange: (change: { inversion?: Inversion; nearest?: boolean }) => void
 }) {
   const { t } = useTranslation('music')
-  const Field = rows ? GroupField : Labelled
+  const inversions = useInversionOptions(notes)
+  const Field = rows ? SettingField : Labelled
   return (
     <>
       <Field label={t('position.first')} info={info ?? <PositionsAbout />}>
-        <InversionChoice
-          notes={notes}
+        <Choice
+          options={inversions}
           label={t('position.first')}
           disabled={disabled}
           value={fitInversion(position.inversion, notes)}
@@ -79,7 +80,7 @@ export function PositionField({
         />
       </Field>
       <Field label={t('position.voicing.label')} info={t('position.voicing.info')}>
-        <Segmented
+        <Choice
           label={t('position.voicing.label')}
           value={position.nearest ? 'led' : 'block'}
           disabled={disabled}

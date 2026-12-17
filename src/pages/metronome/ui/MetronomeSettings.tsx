@@ -9,7 +9,7 @@ import {
   type MetronomeSound,
   type Subdivision,
 } from '@/shared/lib/schedule'
-import { ChoiceList, Group, Row, Sheet, SheetContent, Stepper } from '@/shared/ui'
+import { Choice, Group, Row, Sheet, SheetContent, Stepper } from '@/shared/ui'
 import { BarTrainerField } from './BarTrainerField'
 import { SpeedTrainerField } from './SpeedTrainerField'
 
@@ -125,7 +125,8 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
       {sheet(
         'subdivision',
         t('metronome.subdivision'),
-        <ChoiceList<Subdivision>
+        <Choice<Subdivision>
+          look="rows"
           label={t('metronome.subdivision')}
           value={metronome.subdivision}
           options={subdivisions}
@@ -135,7 +136,8 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
       {sheet(
         'sound',
         t('metronome.sound'),
-        <ChoiceList<MetronomeSound>
+        <Choice<MetronomeSound>
+          look="rows"
           label={t('metronome.sound')}
           value={metronome.sound}
           options={sounds}

@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { partsFromParams, qualityParams } from '@/shared/lib'
 import { useKeyName } from '@/shared/i18n'
 import { buildChord, noteFromParam, printedSymbol, writtenSymbol } from '@/shared/lib/music'
-import { Listbox, Segmented, Sheet, SheetContent } from '@/shared/ui'
+import { Choice, PickerList, Sheet, SheetContent } from '@/shared/ui'
 import { chordSteps, stepOf, type ChordStep, type ChordView } from '../model/chord-view'
 import { nextChords, staffKey, type NextChord, type NextWay } from '../model/next-chords'
 import { useChordTypes } from './use-chord-types'
@@ -61,32 +61,19 @@ export function NextChordSheet({
                 ? t('chords.next.change', { chord: symbolOf(changing) })
                 : t('chords.next.title')}
             </button>
-            <Listbox
+            <PickerList
               label={t('chords.next.all')}
-              className="gap-0.5 [&_[role=group]>p]:px-3 [&_[role=group]>p]:pt-3 [&_[role=group]>p]:pb-1"
-              optionClassName="min-h-11 rounded-control px-3 text-base"
-              groups={types.map((group) => ({
-                label: group.label,
-                options: group.options.map((option) => ({
-                  key: option.value,
-                  selected: false,
-                  content: (
-                    <span className="flex min-w-0 items-center gap-2">
-                      <span>{option.label}</span>
-                      <span className="text-muted-foreground">{option.detail}</span>
-                    </span>
-                  ),
-                  onChoose: () => {
-                    setAll(false)
-                    onPick({ root: view.root, ...qualityParams(option.value), inversion: 0 })
-                  },
-                })),
-              }))}
+              groups={types}
+              chosen={() => false}
+              onChoose={(quality) => {
+                setAll(false)
+                onPick({ root: view.root, ...qualityParams(quality), inversion: 0 })
+              }}
             />
           </div>
         ) : (
           <div className="flex flex-col gap-3">
-            <Segmented
+            <Choice
               label={t('chords.next.title')}
               value={way}
               options={(['diatonic', 'chromatic'] as const).map((each) => ({

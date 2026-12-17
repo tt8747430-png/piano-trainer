@@ -1,7 +1,7 @@
 import { Children, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SWING_FEELS, type SwingFeel } from '@/shared/lib/schedule'
-import { Group, Labelled, PictureTiles } from '@/shared/ui'
+import { Group, Labelled, Choice } from '@/shared/ui'
 import { SwingPicture } from './SwingPicture'
 
 export function SwingField({
@@ -14,14 +14,15 @@ export function SwingField({
   const { t } = useTranslation('player')
   return (
     <Labelled label={t('swing.label')} info={t('swing.about')}>
-      <PictureTiles
+      <Choice
+        look="tiles"
         label={t('swing.label')}
         value={swing}
         columns={4}
-        tiles={SWING_FEELS.map((feel) => ({
+        options={SWING_FEELS.map((feel) => ({
           value: feel,
           label: t(`swing.${feel}`),
-          picture: <SwingPicture feel={feel} />,
+          icon: <SwingPicture feel={feel} />,
         }))}
         onChange={onSwing}
       />

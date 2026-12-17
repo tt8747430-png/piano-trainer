@@ -3,7 +3,7 @@ import { CHORD_TONES, VOICINGS, type ExerciseChoice, type Exercise } from '@/ent
 import { localText, useLocale } from '@/shared/i18n'
 import { HANON_NUMBERS, HANON_RHYTHMS } from '@/shared/lib/exercise'
 import { fingeringsOf, isInversion, spellChord } from '@/shared/lib/music'
-import { Dropdown, InversionChoice, Labelled, Segmented } from '@/shared/ui'
+import { Picker, useInversionOptions, Labelled, Choice } from '@/shared/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
 export function ExerciseWayFields({
@@ -16,12 +16,20 @@ export function ExerciseWayFields({
   onChange: (change: ExerciseChange) => void
 }) {
   const { t } = useTranslation('player')
+  const { t: music } = useTranslation('music')
+  const inversions = useInversionOptions(
+    fields.quality
+      ? spellChord(choice.root, choice.quality).length
+      : fields.inversion
+        ? fields.inversion.length
+        : 0,
+  )
   const locale = useLocale()
   const fingerings = fingeringsOf(choice.kind, choice.start)
   return (
     <>
       {fields.hanon ? (
-        <Dropdown
+        <Picker
           label={t('exercise.hanon.label')}
           value={choice.hanon}
           options={HANON_NUMBERS.map((number) => {
@@ -37,7 +45,7 @@ export function ExerciseWayFields({
       ) : null}
       {fields.rhythm ? (
         <Labelled label={t('exercise.rhythm.label')}>
-          <Segmented
+          <Choice
             label={t('exercise.rhythm.label')}
             value={choice.rhythm}
             options={HANON_RHYTHMS.map((value) => ({
@@ -50,7 +58,7 @@ export function ExerciseWayFields({
       ) : null}
       {fields.fingering && fingerings.length > 1 ? (
         <Labelled label={t('exercise.fingering')}>
-          <Segmented
+          <Choice
             label={t('exercise.fingering')}
             value={choice.fingering}
             options={fingerings.map((value) => ({
@@ -62,12 +70,9 @@ export function ExerciseWayFields({
         </Labelled>
       ) : null}
       {fields.inversion ? (
-        <InversionChoice
-          notes={
-            fields.quality
-              ? spellChord(choice.root, choice.quality).length
-              : fields.inversion.length
-          }
+        <Choice
+          label={music('inversion.label')}
+          options={inversions}
           value={choice.inversion}
           onChange={(inversion) => {
             if (isInversion(inversion)) onChange({ inversion })
@@ -76,7 +81,7 @@ export function ExerciseWayFields({
       ) : null}
       {fields.octaves && fields.octaves.length > 1 ? (
         <Labelled label={t('exercise.octaves')}>
-          <Segmented
+          <Choice
             label={t('exercise.octaves')}
             value={choice.octaves}
             options={fields.octaves.map((octaves) => ({ value: octaves, label: String(octaves) }))}
@@ -86,7 +91,7 @@ export function ExerciseWayFields({
       ) : null}
       {fields.figure ? (
         <Labelled label={t('exercise.figure')}>
-          <Segmented
+          <Choice
             label={t('exercise.figure')}
             value={choice.figure}
             options={fields.figure.map((figure) => ({
@@ -99,7 +104,7 @@ export function ExerciseWayFields({
       ) : null}
       {fields.voicing ? (
         <Labelled label={t('exercise.voicing')}>
-          <Segmented
+          <Choice
             label={t('exercise.voicing')}
             value={choice.voicing}
             options={VOICINGS.map((voicing) => ({
@@ -112,7 +117,7 @@ export function ExerciseWayFields({
       ) : null}
       {fields.from ? (
         <Labelled label={t('exercise.from')}>
-          <Segmented
+          <Choice
             label={t('exercise.from')}
             value={choice.from}
             options={CHORD_TONES.map((from) => ({

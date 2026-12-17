@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { PatternChoice } from '@/entities/pattern'
 import { STAGES, type Stage } from '@/entities/step'
-import { ChoiceChips } from '@/shared/ui'
+import { Choice } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { PRACTICE_SORTS, type PracticeLibraryView } from '@/features/manage-items'
 import { usePatternLibrary } from '../model/use-pattern-library'
@@ -33,7 +33,8 @@ export function PatternFilterPage({
   return (
     <div className="flex flex-col gap-3">
       <GroupTitle>{t('practice:library.sortBy')}</GroupTitle>
-      <ChoiceChips
+      <Choice
+        look="chips"
         label={t('practice:library.sortBy')}
         tone="honey"
         className={GROUP_CHIPS}
@@ -42,7 +43,8 @@ export function PatternFilterPage({
         onChange={(sort) => onView({ sort })}
       />
       <GroupTitle>{t('practice:library.table.level')}</GroupTitle>
-      <ChoiceChips<Stage | 'any'>
+      <Choice<Stage | 'any'>
+        look="chips"
         label={t('practice:library.table.level')}
         tone="honey"
         className={GROUP_CHIPS}

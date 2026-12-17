@@ -21,7 +21,7 @@ import {
   RoundButton,
   Row,
   ScreenHeader,
-  Segmented,
+  Choice,
   Sheet,
   SheetContent,
   Stepper,
@@ -283,7 +283,7 @@ export function RunLayout({
         <SheetContent title={t('player:setup')} rising dismiss="close">
           <div className="flex flex-col gap-6">
             <Labelled label={t('player:pace.title')}>
-              <Segmented
+              <Choice
                 label={t('player:pace.title')}
                 value={view.mode}
                 options={[

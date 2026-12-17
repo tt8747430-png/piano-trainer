@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { followsInversion, usePatternBook } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
-import { Dropdown, Group, Row } from '@/shared/ui'
+import { Picker, Group, Row } from '@/shared/ui'
 import { useSetup } from './setup-context'
 import { SETUP_PAGE_HOOK } from './dom-hooks'
 
@@ -35,8 +35,8 @@ export function AccompanimentRows() {
         as="static"
         title={t('music:position.first')}
         control={
-          <Dropdown
-            quiet
+          <Picker
+            look="quiet"
             align="end"
             disabled={!follows}
             label={t('music:position.first')}
@@ -53,8 +53,8 @@ export function AccompanimentRows() {
         as="static"
         title={t('music:position.voicing.label')}
         control={
-          <Dropdown
-            quiet
+          <Picker
+            look="quiet"
             align="end"
             label={t('music:position.voicing.label')}
             value={figures.nearest ? 'led' : 'block'}

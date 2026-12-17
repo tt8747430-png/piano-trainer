@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { FolderShare } from '@/shared/api/groups'
 import { useGroups } from '@/shared/lib/groups'
-import { ButtonLink, Dropdown, Group, Problem, Said, Sheet, SheetContent } from '@/shared/ui'
+import { ButtonLink, Picker, Group, Problem, Said, Sheet, SheetContent } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Checkbox } from '@/shared/ui/primitives/checkbox'
 import { useGroupsData } from '../model/use-groups-data'
@@ -104,9 +104,9 @@ function ShareForm({ folder, onDone }: { folder: FolderShare; onDone: () => void
                   {group.name}
                 </label>
                 {choice ? (
-                  <Dropdown<'view' | 'edit'>
+                  <Picker<'view' | 'edit'>
                     label={t('groups.access')}
-                    bare
+                    look="bare"
                     value={choice}
                     onChange={(next) => setChanged((was) => ({ ...was, [group.id]: next }))}
                     options={[

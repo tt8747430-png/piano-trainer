@@ -29,7 +29,7 @@ import { KeyGrid, PaletteKey, PanelGroup, PopoverKey } from './palette-keys'
 import { RecentTools } from './palette-form'
 import { Drawn } from './Drawn'
 import { BAR_NUMBERS } from '@/shared/lib/music'
-import { Dropdown, Stepper } from '@/shared/ui'
+import { Picker, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 const EDIT_KEYS: readonly BarKeyEdit[] = ['insertBefore', 'insert', 'delete', 'split', 'join']
@@ -65,7 +65,7 @@ function InsertBarsForm() {
   }
   return (
     <div className="flex flex-col gap-2">
-      <Dropdown
+      <Picker
         label={t('bars.insertWhere')}
         value={place}
         options={INSERT_PLACES.map((each) => ({ value: each, label: t(`bars.insertAt.${each}`) }))}

@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react'
 import { printedNote, sameNote, type SpelledNote } from '@/shared/lib/music'
 import { OctaveGrid } from './OctaveGrid'
-import { PickerShell } from './PickerShell'
+import { Picker } from '../Picker'
 
 export function NotePicker({
   label,
@@ -21,12 +21,11 @@ export function NotePicker({
   className?: string
 }) {
   return (
-    <PickerShell
+    <Picker
       label={label}
-      value={name(value)}
+      face={name(value)}
       spoken={printedNote(value)}
-      bare={bare}
-      title={title}
+      look={title ? 'title' : bare ? 'bare' : 'field'}
       className={className}
     >
       {({ close, start }) => (
@@ -41,6 +40,6 @@ export function NotePicker({
           }}
         />
       )}
-    </PickerShell>
+    </Picker>
   )
 }

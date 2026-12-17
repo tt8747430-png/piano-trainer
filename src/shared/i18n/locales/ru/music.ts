@@ -241,6 +241,7 @@ export const music: LocaleResources['music'] = {
     },
     noteNames: 'Названия нот',
     chordNames: 'Аккордовые символы',
+    shown: 'Показать на нотах',
     loading: 'Загрузка нот',
     barOf: 'Такт {{at}} из {{of}}',
     error: 'Ноты не удаётся показать.',

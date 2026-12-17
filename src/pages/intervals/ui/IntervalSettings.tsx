@@ -7,7 +7,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setIntervals } from '@/features/preferences'
-import { Group, GroupSegmented } from '@/shared/ui'
+import { Group, Choice } from '@/shared/ui'
 
 export function IntervalSettings() {
   const { t } = useTranslation('practice')
@@ -15,7 +15,8 @@ export function IntervalSettings() {
   const intervals = useSettings(selectIntervals)
   return (
     <Group surface="fill" label={t('intervals.settings')}>
-      <GroupSegmented
+      <Choice
+        field="under"
         setting="intervals.order"
         label={t('intervals.order.label')}
         value={intervals.order}
@@ -25,7 +26,8 @@ export function IntervalSettings() {
         }))}
         onChange={(order) => setIntervals(store, { order })}
       />
-      <GroupSegmented
+      <Choice
+        field="under"
         setting="intervals.speed"
         label={t('intervals.speed.label')}
         value={intervals.speed}

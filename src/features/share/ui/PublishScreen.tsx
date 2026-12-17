@@ -14,14 +14,13 @@ import {
 import { cn, copyText, LAPTOP, pathTo, useMediaQuery } from '@/shared/lib'
 import {
   ButtonLink,
-  ChoiceList,
+  Choice,
   ConfirmDialog,
   Group,
   PAINT,
   ProgressBar,
   Row,
   say,
-  Segmented,
   Sheet,
   SheetContent,
   ThingHead,
@@ -261,7 +260,7 @@ function PublishForm({
       ) : null}
       {song ? (
         <Field label={t('public.type')}>
-          <Segmented
+          <Choice
             label={t('public.type')}
             value={face.type}
             options={PUBLIC_TYPES.map((value) => ({ value, label: t(`public.types.${value}`) }))}
@@ -354,7 +353,8 @@ function PublishForm({
       </Field>
       <Sheet at={{}} open={licences} onOpenChange={setLicences}>
         <SheetContent title={t('public.licence')}>
-          <ChoiceList
+          <Choice
+            look="rows"
             label={t('public.licence')}
             value={face.licence}
             options={PUBLIC_LICENCES.map((value) => ({

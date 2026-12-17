@@ -24,7 +24,7 @@ import { cn } from '@/shared/lib'
 import {
   BackButton,
   Group,
-  GroupSegmented,
+  Choice,
   KeysIcon,
   type MenuItem,
   PhoneBand,
@@ -189,7 +189,8 @@ export function PhoneScoreBand({
             <Group label={titles.options}>
               <SpeedRow playback={playback} />
               {practice.map((choice) => (
-                <GroupSegmented
+                <Choice
+                  field="under"
                   key={choice.key}
                   label={choice.label}
                   value={chosenOf(choice)?.value ?? null}
@@ -197,7 +198,8 @@ export function PhoneScoreBand({
                   onChange={pickOf(choice)}
                 />
               ))}
-              <GroupSegmented<Metronome>
+              <Choice<Metronome>
+                field="under"
                 label={t('band.metronomeRow')}
                 value={metronome}
                 options={METRONOMES.map((each) => ({

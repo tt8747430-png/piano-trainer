@@ -20,7 +20,7 @@ import {
   setInCourse,
 } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
-import { ChoiceChips, NewSheet, SheetPart } from '@/shared/ui'
+import { Choice, NewSheet, SheetPart } from '@/shared/ui'
 
 export type OwnKind = 'lesson' | 'course'
 const NO_COURSE = 'none'
@@ -87,7 +87,8 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
     >
       {kind === 'lesson' && courses.length > 0 ? (
         <SheetPart title={t('own.inCourse')}>
-          <ChoiceChips<OwnCourseId | typeof NO_COURSE>
+          <Choice<OwnCourseId | typeof NO_COURSE>
+            look="chips"
             label={t('own.inCourse')}
             value={into}
             options={[
@@ -101,7 +102,8 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
       ) : null}
       {kind === 'course' ? (
         <SheetPart title={t('own.startFrom')}>
-          <ChoiceChips<string>
+          <Choice<string>
+            look="chips"
             label={t('own.startFrom')}
             value={from}
             options={[

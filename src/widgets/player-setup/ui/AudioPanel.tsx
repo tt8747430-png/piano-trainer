@@ -23,7 +23,7 @@ import {
   PageSection,
   PanSlider,
   Row,
-  Segmented,
+  Choice,
   SoloIcon,
   Stepper,
   VolumeSlider,
@@ -121,7 +121,7 @@ export function AudioPanel({
   return (
     <div className={laptop ? 'flex flex-col' : 'flex flex-col gap-6 pt-1'}>
       <AudioSection laptop={laptop} icon={AudioWaveform} title={t('audio.room')} fold={room}>
-        <Segmented
+        <Choice
           label={t('audio.room')}
           value={sound.room}
           options={ROOMS.map((each) => ({ value: each, label: t(`audio.rooms.${each}`) }))}
@@ -167,7 +167,7 @@ export function AudioPanel({
               <div aria-hidden className="text-subhead">
                 {t('audio.live.points')}
               </div>
-              <Segmented
+              <Choice
                 label={t('audio.live.points')}
                 value={live.options.points}
                 options={TAP_POINTS.map((each) => ({

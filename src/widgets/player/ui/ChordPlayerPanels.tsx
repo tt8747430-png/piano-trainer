@@ -25,16 +25,7 @@ import { cn } from '@/shared/lib'
 import { relayMeter, SHEET_METERS, type SheetMeter } from '@/shared/lib/arrangement'
 import { pitchClassOf, tempoWord } from '@/shared/lib/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
-import {
-  Group,
-  GroupSegmented,
-  RootGrid,
-  Row,
-  sayUndo,
-  Segmented,
-  Stepper,
-  TempoSteps,
-} from '@/shared/ui'
+import { Group, Choice, RootGrid, Row, sayUndo, Stepper, TempoSteps } from '@/shared/ui'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
 import type { ChordSheetInHand } from '../model/use-chord-sheet'
 
@@ -136,7 +127,7 @@ export function AudioBody({ hand, style }: { hand: ChordSheetInHand; style: Styl
         </div>
       </PanelSection>
       <PanelSection title={t('chordPlayer.settings.voicing')} setting="chordPlayer.voicing">
-        <Segmented
+        <Choice
           label={t('chordPlayer.settings.voicing')}
           value={prefs.voicing}
           options={PROGRESSION_VOICINGS.map((value) => ({
@@ -165,7 +156,7 @@ export function ChartBody({
   return (
     <div className="flex flex-col gap-6">
       <PanelSection title={t('chordPlayer.settings.showAs')}>
-        <Segmented
+        <Choice
           label={t('chordPlayer.settings.showAs')}
           value={show}
           options={CHORD_SHOWS.map((value) => ({
@@ -176,7 +167,7 @@ export function ChartBody({
         />
       </PanelSection>
       <PanelSection title={t('chordPlayer.settings.time')}>
-        <Segmented
+        <Choice
           label={t('chordPlayer.settings.time')}
           value={hand.sheet.meter}
           options={SHEET_METERS.map((meter) => ({ value: meter, label: meter }))}
@@ -188,7 +179,7 @@ export function ChartBody({
         />
       </PanelSection>
       <PanelSection title={t('chordPlayer.settings.writtenAs')} setting="chordPlayer.names">
-        <Segmented
+        <Choice
           label={t('chordPlayer.settings.writtenAs')}
           value={prefs.names}
           options={PROGRESSION_NAMES.map((value) => ({
@@ -365,7 +356,8 @@ export function PlaybackBody({
           </span>
         }
       />
-      <GroupSegmented
+      <Choice
+        field="under"
         label={t('chordPlayer.settings.countIn')}
         value={settings.countIn}
         options={COUNT_INS.map((bars) => ({

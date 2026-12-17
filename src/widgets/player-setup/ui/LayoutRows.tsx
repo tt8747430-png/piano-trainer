@@ -8,7 +8,7 @@ import {
   type LayoutRef,
   type PlayerId,
 } from '@/entities/piece'
-import { Dropdown } from '@/shared/ui'
+import { Picker } from '@/shared/ui'
 
 const NONE = 'none'
 const PIANO = 'piano'
@@ -50,8 +50,8 @@ export function LayoutRows({
     <div className="flex flex-col border-b border-border pb-1">
       {onLayout ? (
         <LayoutRow label={t('parts.layout')}>
-          <Dropdown
-            quiet
+          <Picker
+            look="quiet"
             label={t('parts.layout')}
             value={layout}
             groups={main}
@@ -60,8 +60,8 @@ export function LayoutRows({
         </LayoutRow>
       ) : null}
       <LayoutRow label={t('parts.beside')}>
-        <Dropdown<string>
-          quiet
+        <Picker<string>
+          look="quiet"
           label={t('parts.beside')}
           value={beside ?? NONE}
           groups={[
@@ -80,8 +80,8 @@ export function LayoutRows({
       </LayoutRow>
       {onMine && own.length > 0 ? (
         <LayoutRow label={t('parts.mine')}>
-          <Dropdown<string>
-            quiet
+          <Picker<string>
+            look="quiet"
             label={t('parts.mine')}
             value={mine ?? (hasPiano ? PIANO : NONE)}
             options={[

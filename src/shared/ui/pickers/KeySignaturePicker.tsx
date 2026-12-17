@@ -8,7 +8,7 @@ import {
   type Key,
   printedNote,
 } from '@/shared/lib/music'
-import { Segmented } from '../Segmented'
+import { Choice } from '../Choice'
 import { PickerCell, PickerGrid } from './PickerGrid'
 import { usePickerLayout } from './picker-layout'
 import { SignatureSigns } from './picker-pictures'
@@ -105,7 +105,7 @@ export function KeySignaturePicker({
   }
   return (
     <>
-      <Segmented
+      <Choice
         label={t('music:key.mode')}
         value={value.minor ? 'minor' : 'major'}
         options={(['major', 'minor'] as const).map((mode) => ({

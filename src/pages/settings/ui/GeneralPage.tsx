@@ -13,7 +13,7 @@ import { ShortcutsButton } from '@/features/shortcuts-help'
 import { LOCALES } from '@/shared/i18n'
 import { hasFinePointer } from '@/shared/lib'
 import { MIDDLE_C_NAMES, NOTE_NAMINGS } from '@/shared/lib/music'
-import { Group, GroupSegmented, Row, Segmented, Stepper } from '@/shared/ui'
+import { Group, Choice, Row, Stepper } from '@/shared/ui'
 import { SettingsScreen, UpdateRows, useSettingsDialog } from '@/widgets/settings-screen'
 
 export function GeneralPage() {
@@ -36,7 +36,7 @@ export function GeneralPage() {
             setting="locale"
             control={
               <div className="w-60 shrink-0 py-1.5">
-                <Segmented
+                <Choice
                   label={t('language.app')}
                   value={locale}
                   options={languages}
@@ -48,7 +48,8 @@ export function GeneralPage() {
         </Group>
       ) : (
         <Group>
-          <GroupSegmented
+          <Choice
+            field="under"
             setting="locale"
             label={t('language.label')}
             value={locale}
@@ -65,7 +66,7 @@ export function GeneralPage() {
             setting="keyboard.middleC"
             control={
               <div className="w-60 shrink-0 py-1.5">
-                <Segmented
+                <Choice
                   label={t('notes.middleC')}
                   value={middleC}
                   options={middleCs}
@@ -80,7 +81,7 @@ export function GeneralPage() {
             setting="keyboard.noteNaming"
             control={
               <div className="w-75 shrink-0 py-1.5">
-                <Segmented
+                <Choice
                   label={t('notes.naming')}
                   value={noteNaming}
                   options={namings}
@@ -92,14 +93,16 @@ export function GeneralPage() {
         </Group>
       ) : (
         <Group title={t('notes.label')}>
-          <GroupSegmented
+          <Choice
+            field="under"
             setting="keyboard.middleC"
             label={t('notes.middleC')}
             value={middleC}
             options={middleCs}
             onChange={(value) => setKeyboard(settings, { middleC: value })}
           />
-          <GroupSegmented
+          <Choice
+            field="under"
             setting="keyboard.noteNaming"
             label={t('notes.naming')}
             value={noteNaming}

@@ -3,7 +3,7 @@ import { useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { ANNOTATION_TEXT_MAX, type Annotation, type AnnotationKind } from '@/entities/piece'
 import type { StaffId } from '@/shared/lib/notation'
-import { Segmented, Toolbar } from '@/shared/ui'
+import { Choice, Toolbar } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Popover, PopoverContent, PopoverTrigger } from '@/shared/ui/primitives/popover'
@@ -111,7 +111,7 @@ export function AnnotateBar({
       >
         {staves.length > 1 ? (
           <div className="w-max">
-            <Segmented
+            <Choice
               label={t('annotate.staff')}
               value={staff}
               options={staves.map((value, place) => ({

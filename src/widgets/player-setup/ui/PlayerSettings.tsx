@@ -11,7 +11,7 @@ import {
 } from '@/entities/settings'
 import { setPlayback, setSound } from '@/features/preferences'
 import { formatPercent, useLocale } from '@/shared/i18n'
-import { ChoiceCard, Group, Row, VolumeSlider } from '@/shared/ui'
+import { Choice, Group, Row, settingTip, VolumeSlider } from '@/shared/ui'
 
 export function PlayerPlayback({ children }: { children?: ReactNode }) {
   const { t } = useTranslation(['player', 'music'])
@@ -39,22 +39,26 @@ export function PlayerPlayback({ children }: { children?: ReactNode }) {
           />
         </div>
       </Group>
-      <ChoiceCard
+      <Group
         title={t('pace.speedTraining')}
-        description={t('settingsPage.speedStepDetail')}
-        info={t('settingsPage.speedStepInfo')}
+        info={settingTip(t('settingsPage.speedStepDetail'), t('settingsPage.speedStepInfo'))}
         setting="playback.speedStep"
-        value={String(playback.speedStep)}
-        options={SPEED_STEPS.map((step) => ({
-          value: String(step),
-          label: formatPercent(locale, step),
-        }))}
-        onChange={(step) =>
-          setPlayback(settings, {
-            speedStep: SPEED_STEPS.find((each) => String(each) === step) ?? playback.speedStep,
-          })
-        }
-      />
+      >
+        <Choice
+          look="rows"
+          label={t('pace.speedTraining')}
+          value={String(playback.speedStep)}
+          options={SPEED_STEPS.map((step) => ({
+            value: String(step),
+            label: formatPercent(locale, step),
+          }))}
+          onChange={(step) =>
+            setPlayback(settings, {
+              speedStep: SPEED_STEPS.find((each) => String(each) === step) ?? playback.speedStep,
+            })
+          }
+        />
+      </Group>
     </div>
   )
 }

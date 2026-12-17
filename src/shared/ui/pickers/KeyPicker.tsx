@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
 import { sameKey, type Key } from '@/shared/lib/music'
 import { KeySignaturePicker } from './KeySignaturePicker'
-import { PickerShell } from './PickerShell'
+import { Picker } from '../Picker'
 
 export function KeyPicker({
   value,
@@ -24,11 +24,11 @@ export function KeyPicker({
   const name = useKeyName()
   const title = label ?? t('key.label')
   return (
-    <PickerShell
+    <Picker
       label={title}
-      value={name(value)}
+      face={name(value)}
       spoken={name(value)}
-      bare={bare}
+      look={bare ? 'bare' : 'field'}
       trigger={trigger}
       wide
       className={className}
@@ -48,6 +48,6 @@ export function KeyPicker({
           />
         </div>
       )}
-    </PickerShell>
+    </Picker>
   )
 }

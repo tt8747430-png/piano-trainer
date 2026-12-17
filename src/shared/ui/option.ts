@@ -11,6 +11,8 @@ export interface Option<V extends OptionValue> {
   readonly short?: string
   readonly reason?: string | undefined
   readonly count?: number
+  readonly more?: ReactNode
+  readonly open?: boolean
 }
 
 export function optionName(option: Option<OptionValue>): string | undefined {
@@ -20,24 +22,3 @@ export function optionName(option: Option<OptionValue>): string | undefined {
   const said = label.length > 1 && title.toLocaleLowerCase().includes(label.toLocaleLowerCase())
   return !words || said ? title : `${label} · ${title}`
 }
-
-interface OptionGroup<V extends OptionValue> {
-  readonly label: string
-  readonly options: readonly Option<V>[]
-}
-
-export interface ChoiceGroup<V extends OptionValue> {
-  readonly label?: string
-  readonly options: readonly Option<V>[]
-}
-
-export type Choices<V extends OptionValue> =
-  | { readonly options: readonly Option<V>[]; readonly groups?: never }
-  | { readonly groups: readonly OptionGroup<V>[]; readonly options?: never }
-
-export const choiceGroups = <V extends OptionValue>(
-  choices: Choices<V>,
-): readonly ChoiceGroup<V>[] => choices.groups ?? [{ options: choices.options }]
-
-export const listKey = <V extends OptionValue>(groups: readonly ChoiceGroup<V>[]): string =>
-  groups.flatMap((group) => group.options.map((option) => option.value)).join('\n')

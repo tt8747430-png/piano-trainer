@@ -24,9 +24,9 @@ import {
   FloatingPieces,
   FloatingPlaySplit,
   Group,
-  GroupSegmented,
+  Choice,
   HandsPicture,
-  MenuPicker,
+  Picker,
   Row,
   Sheet,
   SheetContent,
@@ -137,7 +137,8 @@ export function RunView({
       fields={
         <Group surface="fill" label={t('practice:scales.settings')}>
           {run.fingerings.length > 1 ? (
-            <GroupSegmented
+            <Choice
+              field="under"
               label={t('practice:scales.fingering.label')}
               value={run.fingering}
               options={run.fingerings.map((value) => ({
@@ -148,7 +149,7 @@ export function RunView({
             />
           ) : null}
           {tones.length <= MOST_STARTS ? (
-            <MenuPicker
+            <Picker
               label={t('practice:scales.startOn')}
               value={start}
               options={tones.map((tone, i) => ({ value: i + 1, label: printedNote(tone.note) }))}
@@ -157,7 +158,7 @@ export function RunView({
             />
           ) : null}
           {tones.length === 7 ? (
-            <MenuPicker
+            <Picker
               label={t('practice:scales.compare.label')}
               value={compare ?? 'none'}
               options={[
@@ -177,7 +178,7 @@ export function RunView({
               }
             />
           ) : null}
-          <MenuPicker
+          <Picker
             label={t('practice:scales.rhythmLabel')}
             value={rhythm}
             options={PRACTICE_RHYTHM_IDS.map((r) => ({

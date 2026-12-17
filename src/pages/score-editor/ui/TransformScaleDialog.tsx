@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { type ScaleOf } from '@/features/edit-score'
 import { keyAt } from '@/entities/piece'
 import { keyScale, SCALE_KINDS, type ScaleKind } from '@/shared/lib/music'
-import { Labelled, MenuPicker, NotePicker } from '@/shared/ui'
+import { Labelled, Picker, NotePicker } from '@/shared/ui'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -39,8 +39,8 @@ function ScaleRow({
           value={scale.root}
           onChange={(root) => onChange({ ...scale, root })}
         />
-        <MenuPicker<ScaleKind>
-          bare
+        <Picker<ScaleKind>
+          look="bare"
           label={t('editor:transformScale.kind', { scale: label })}
           value={scale.kind}
           onChange={(kind) => onChange({ ...scale, kind })}

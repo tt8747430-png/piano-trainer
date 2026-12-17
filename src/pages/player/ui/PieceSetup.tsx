@@ -16,7 +16,7 @@ import {
   type ScoreTrack,
 } from '@/features/playback'
 import type { SwingFeel } from '@/shared/lib/schedule'
-import { ChordSizeField, Labelled } from '@/shared/ui'
+import { Choice, useChordSizeOptions, Labelled } from '@/shared/ui'
 import {
   PatternCard,
   PlayerSetup,
@@ -121,6 +121,7 @@ function Accompaniment({
   onSwing: (feel: SwingFeel) => void
 }) {
   const { t } = useTranslation(['player', 'music'])
+  const chordSizes = useChordSizeOptions()
   return (
     <>
       {chordSize ? (
@@ -128,7 +129,9 @@ function Accompaniment({
           label={t('music:chordSize.label')}
           info={simple ? t('simplify.chordSize') : undefined}
         >
-          <ChordSizeField
+          <Choice
+            label={t('music:chordSize.label')}
+            options={chordSizes}
             value={choice.chordSize ?? chordSize}
             disabled={simple}
             onChange={(next) => onChange({ chordSize: next })}

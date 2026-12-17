@@ -2,7 +2,7 @@ import type { ReactElement } from 'react'
 import { pitchClassOf, printedNote, type PitchClass } from '@/shared/lib/music'
 import { OctaveGrid } from './OctaveGrid'
 import { usualName } from './usual-name'
-import { PickerShell } from './PickerShell'
+import { Picker } from '../Picker'
 
 export function PitchPicker({
   label,
@@ -21,11 +21,11 @@ export function PitchPicker({
 }) {
   const name = printedNote(usualName(value))
   return (
-    <PickerShell
+    <Picker
       label={label}
-      value={name}
+      face={name}
       spoken={name}
-      bare={bare}
+      look={bare ? 'bare' : 'field'}
       trigger={trigger}
       className={className}
     >
@@ -42,6 +42,6 @@ export function PitchPicker({
           }}
         />
       )}
-    </PickerShell>
+    </Picker>
   )
 }

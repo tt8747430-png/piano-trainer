@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { PatternFit } from '@/entities/pattern'
 import type { ProgressionChoice } from '@/features/playback'
 import { KEY_WALKS, type KeyWalk } from '@/shared/lib/music'
-import { ChoiceChips, ChordSizeField, Labelled } from '@/shared/ui'
+import { Choice, useChordSizeOptions, Labelled } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { ProgressionChange } from '../model/progression-search'
@@ -18,16 +18,20 @@ export function ProgressionSetup({
   onChange: (change: ProgressionChange) => void
 }) {
   const { t } = useTranslation(['player', 'music'])
+  const chordSizes = useChordSizeOptions()
   return (
     <>
       <Labelled label={t('music:chordSize.label')}>
-        <ChordSizeField
+        <Choice
+          label={t('music:chordSize.label')}
+          options={chordSizes}
           value={choice.chordSize}
           onChange={(chordSize) => onChange({ chordSize })}
         />
       </Labelled>
       <Labelled label={t('player:keyWalk.label')}>
-        <ChoiceChips<KeyWalk | typeof ONE_KEY>
+        <Choice<KeyWalk | typeof ONE_KEY>
+          look="chips"
           label={t('player:keyWalk.label')}
           value={choice.walk ?? ONE_KEY}
           options={[

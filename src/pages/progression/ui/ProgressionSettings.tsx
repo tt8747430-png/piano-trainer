@@ -8,15 +8,17 @@ import {
 } from '@/entities/settings'
 import { setProgressions } from '@/features/preferences'
 import { INVERSIONS } from '@/shared/lib/music'
-import { Group, GroupField, GroupSegmented, InversionChoice } from '@/shared/ui'
+import { Choice, Group, useInversionOptions } from '@/shared/ui'
 
 export function ProgressionSettings() {
   const { t } = useTranslation('practice')
+  const inversions = useInversionOptions(4)
   const store = useSettingsStoreApi()
   const progressions = useSettings(selectProgressions)
   return (
     <Group surface="fill" label={t('progressions.settings')}>
-      <GroupSegmented
+      <Choice
+        field="under"
         setting="progressions.names"
         label={t('progressions.names.label')}
         value={progressions.names}
@@ -26,7 +28,8 @@ export function ProgressionSettings() {
         }))}
         onChange={(names) => setProgressions(store, { names })}
       />
-      <GroupSegmented
+      <Choice
+        field="under"
         setting="progressions.voicing"
         label={t('progressions.voicing.label')}
         value={progressions.voicing}
@@ -37,17 +40,17 @@ export function ProgressionSettings() {
         onChange={(voicing) => setProgressions(store, { voicing })}
       />
       {progressions.voicing === 'led' ? (
-        <GroupField setting="progressions.inversion" label={t('progressions.inversion.label')}>
-          <InversionChoice
-            notes={4}
-            label={t('progressions.inversion.label')}
-            value={progressions.inversion}
-            onChange={(next) => {
-              const inversion = INVERSIONS.find((one) => one === next)
-              if (inversion !== undefined) setProgressions(store, { inversion })
-            }}
-          />
-        </GroupField>
+        <Choice
+          field="under"
+          setting="progressions.inversion"
+          label={t('progressions.inversion.label')}
+          options={inversions}
+          value={progressions.inversion}
+          onChange={(next) => {
+            const inversion = INVERSIONS.find((one) => one === next)
+            if (inversion !== undefined) setProgressions(store, { inversion })
+          }}
+        />
       ) : null}
     </Group>
   )

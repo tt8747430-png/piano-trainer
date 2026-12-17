@@ -5,7 +5,7 @@ import { parseChordSymbol, printedSymbol, type SpelledNote } from '@/shared/lib/
 import { notate } from '@/shared/lib/notation'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { PlayToggle, SheetOption, type ShownKeys } from '@/shared/ui'
+import { Choice, PlayToggle, type ShownKeys } from '@/shared/ui'
 import { placeExample, placeUnder } from '../model/chord-example'
 
 const ON_A_STAFF = 8
@@ -53,20 +53,24 @@ export function ChordExamples({
             onShow={onShow}
           />
         </div>
-        <div className="flex shrink-0 flex-col gap-1">
-          <SheetOption
-            glyph="C7"
-            label={t('sheet.chordNames')}
-            pressed={chordNames}
-            onPressedChange={setChordNames}
-          />
-          <SheetOption
-            glyph="C E"
-            label={t('sheet.noteNames')}
-            pressed={names}
-            onPressedChange={setNames}
-          />
-        </div>
+        <Choice
+          look="icons"
+          multiple
+          label={t('sheet.shown')}
+          className="shrink-0 flex-col gap-1"
+          value={[
+            ...(chordNames ? (['chords'] as const) : []),
+            ...(names ? (['notes'] as const) : []),
+          ]}
+          options={[
+            { value: 'chords', label: t('sheet.chordNames'), icon: <SheetGlyph glyph="C7" /> },
+            { value: 'notes', label: t('sheet.noteNames'), icon: <SheetGlyph glyph="C E" /> },
+          ]}
+          onChange={(shown) => {
+            setChordNames(shown.includes('chords'))
+            setNames(shown.includes('notes'))
+          }}
+        />
       </figure>
     )
   return (
@@ -91,4 +95,8 @@ export function ChordExamples({
       })}
     </div>
   )
+}
+
+function SheetGlyph({ glyph }: { glyph: string }) {
+  return <span className="font-display text-sm font-semibold whitespace-nowrap">{glyph}</span>
 }

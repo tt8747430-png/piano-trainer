@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { WALK, type WalkChoice } from '@/features/playback'
 import { noteParam } from '@/shared/lib/music'
-import { ChordSizeField, Labelled, RootGrid } from '@/shared/ui'
+import { Choice, useChordSizeOptions, Labelled, RootGrid } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { WalkChange } from '../model/walk-search'
@@ -15,6 +15,7 @@ export function WalkSetup({
   onChange: (change: WalkChange) => void
 }) {
   const { t } = useTranslation(['player', 'music'])
+  const chordSizes = useChordSizeOptions()
   return (
     <>
       <Labelled label={t('root')}>
@@ -25,7 +26,9 @@ export function WalkSetup({
         />
       </Labelled>
       <Labelled label={t('music:chordSize.label')}>
-        <ChordSizeField
+        <Choice
+          label={t('music:chordSize.label')}
+          options={chordSizes}
           value={choice.chordSize}
           onChange={(chordSize) => onChange({ chordSize })}
         />

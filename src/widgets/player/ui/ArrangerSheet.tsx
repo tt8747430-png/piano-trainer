@@ -7,7 +7,7 @@ import {
   type Main,
   type SectionMarks,
 } from '@/shared/lib/arrangement'
-import { Segmented, Sheet, SheetContent } from '@/shared/ui'
+import { Choice, Sheet, SheetContent } from '@/shared/ui'
 import { ROMAN } from './marks-line'
 import { SheetSection } from './sheet-parts'
 
@@ -54,7 +54,7 @@ export function ArrangerSheet({
         <div className="flex flex-col gap-6">
           {first ? (
             <SheetSection title={t('chordPlayer.arranger.introLabel')}>
-              <Segmented
+              <Choice
                 label={t('chordPlayer.arranger.introLabel')}
                 value={numbered(marks.intro)}
                 options={numberedOptions('intro')}
@@ -66,7 +66,7 @@ export function ArrangerSheet({
             const title = t('chordPlayer.arranger.pass', { count: pass + 1, ordinal: true })
             return (
               <SheetSection key={pass} title={title}>
-                <Segmented
+                <Choice
                   label={title}
                   value={orNone<Main>(marks.mains[pass] ?? null)}
                   options={[none, ...MAINS.map((main) => ({ value: main, label: main }))]}
@@ -83,7 +83,7 @@ export function ArrangerSheet({
             )
           })}
           <SheetSection title={t('chordPlayer.arranger.intoLabel')}>
-            <Segmented
+            <Choice
               label={t('chordPlayer.arranger.intoLabel')}
               value={orNone<Into>(marks.into)}
               options={[
@@ -96,7 +96,7 @@ export function ArrangerSheet({
           </SheetSection>
           {last ? (
             <SheetSection title={t('chordPlayer.arranger.endingLabel')}>
-              <Segmented
+              <Choice
                 label={t('chordPlayer.arranger.endingLabel')}
                 value={numbered(marks.ending)}
                 options={numberedOptions('ending')}

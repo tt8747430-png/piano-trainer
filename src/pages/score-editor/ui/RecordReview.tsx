@@ -6,7 +6,7 @@ import { barNumber, draftPickup, type TakeInto } from '@/features/edit-score'
 import { barAt } from '@/entities/piece'
 import { MIDDLE_C, type Midi } from '@/shared/lib/music'
 import { notate, singleStaff } from '@/shared/lib/notation'
-import { Dropdown, Group, Labelled, Row, sayUndo, Segmented } from '@/shared/ui'
+import { Picker, Group, Labelled, Row, sayUndo, Choice } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { ScoreView } from '@/shared/ui/score'
 import { TakeRoll, useLayerName } from '@/widgets/score-view'
@@ -101,7 +101,7 @@ export function RecordReview({ take }: { take: Take }) {
         />
       </section>
       <Labelled label={t('review.quantize')}>
-        <Segmented
+        <Choice
           label={t('review.quantize')}
           value={chosen}
           options={grids.map((each) => ({
@@ -143,8 +143,8 @@ export function RecordReview({ take }: { take: Take }) {
         {intoOptions.length > 1 ? (
           <div className="flex min-h-14 items-center gap-3 py-1.5 ps-4 pe-2">
             <span className="flex-1">{t('recorder.into.label')}</span>
-            <Dropdown
-              bare
+            <Picker
+              look="bare"
               label={t('recorder.into.label')}
               value={into}
               options={intoOptions}

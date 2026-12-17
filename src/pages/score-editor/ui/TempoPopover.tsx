@@ -10,7 +10,7 @@ import {
   type Meter,
   type TempoUnit,
 } from '@/shared/lib/music'
-import { Segmented } from '@/shared/ui/Segmented'
+import { Choice } from '@/shared/ui/Choice'
 import { Button } from '@/shared/ui/primitives/button'
 import { FieldRow, MarkStepper, TempoField, type TempoValue } from '@/shared/ui/pickers/tempo-field'
 import { tempoMarkedAtCaret } from '../model/caret-marks'
@@ -151,7 +151,7 @@ function TempoPicker({ onDone }: { onDone: () => void }) {
           {t('tempo.shown')}
         </span>
         <div className="min-w-0 flex-1">
-          <Segmented
+          <Choice
             label={t('tempo.shown')}
             value={look === 'words' && !words ? 'mark' : look}
             options={TEMPO_LOOKS.filter((each) => each !== 'words' || words).map((each) => ({

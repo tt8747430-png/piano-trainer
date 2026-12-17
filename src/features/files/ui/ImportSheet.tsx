@@ -3,15 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { midi, PIANO, sharpKeyName } from '@/shared/lib/music'
 import type { NamedPart } from '@/shared/lib/musicxml'
-import {
-  Group,
-  GroupSegmented,
-  MakeSheet,
-  Row,
-  Spinner,
-  Stepper,
-  useOctaveShift,
-} from '@/shared/ui'
+import { Group, Choice, MakeSheet, Row, Spinner, Stepper, useOctaveShift } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { LEFT_KINDS, type LeftCounts } from '../model/draft-of-score'
 import type { SongFileProblem } from '../model/song-of-music-xml'
@@ -217,7 +209,8 @@ function PrintedChoice({
         </p>
         <Group>
           {named.map((part) => (
-            <GroupSegmented
+            <Choice
+              field="under"
               key={part.part}
               label={part.name}
               value={concert.has(part.part) ? 'concert' : 'written'}
@@ -270,7 +263,8 @@ function MidiChoice({
             />
           }
         />
-        <GroupSegmented
+        <Choice
+          field="under"
           label={t('import.midi.quantize')}
           value={choice.quantize}
           options={MIDI_QUANTIZE.map((quantize) => ({
