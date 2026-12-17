@@ -6,10 +6,11 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Now
 
-- Loop: stopped
+- Loop: running
+- Session: 007f9d20-716a-473a-b531-0cccc3bd356a
 - Area: `restructure`
-- Item: next: restructure-6 (planned in the queue)
-- Reached: Stopped on the owner's word before restructure-6. Restructure parts 1-4, 4b, 4c, 2b, 7, 7b, 8 done and pushed; 5 and 6 open
+- Item: [restructure-6] faster canvas checks
+- Reached: Loop restarted on the owner's word; restructure-6 next, then 5
 
 ## The owner's asks, verbatim (open)
 
@@ -24,6 +25,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-17, sixth; local session) "disable this risky command lock"
 
 - [ ] (owner, 2026-12-17, seventh; local session) "but why are you fixing buggs", "why arent you reporting your progress in percent as you should", then "finish this adn stop before hte restructure 6"
+
+- [ ] (owner, 2026-12-17, eighth; local session) "continu eand start hte loop"
 
 ## Queue (open)
 
