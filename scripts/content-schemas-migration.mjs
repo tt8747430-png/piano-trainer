@@ -1,10 +1,9 @@
-import { readdirSync, readFileSync, writeFileSync } from 'node:fs'
-import { basename, join } from 'node:path'
+import { writeFileSync } from 'node:fs'
+import { contentServer } from './content-files.mjs'
 
 const [, , out] = process.argv
 if (!out) {
   console.error('Usage: node scripts/content-schemas-migration.mjs <migration.sql>')
-  console.error('Run `node scripts/export-content.mjs` first: it writes content-export/schemas.')
   process.exit(1)
 }
 
@@ -63,14 +62,12 @@ function shared(schema) {
   return Object.keys(definitions).length === 0 ? root : { ...root, definitions }
 }
 
-const folder = 'content-export/schemas'
-const schemas = readdirSync(folder)
-  .filter((file) => file.endsWith('.json'))
-  .sort()
-  .map((file) => ({
-    kind: basename(file, '.json'),
-    schema: JSON.stringify(shared(JSON.parse(readFileSync(join(folder, file), 'utf8')))),
-  }))
+const vite = await contentServer()
+const { contentJsonSchemas } = await vite.ssrLoadModule('/src/app/content/content-json-schemas.ts')
+const schemas = contentJsonSchemas()
+  .sort((a, b) => a.kind.localeCompare(b.kind))
+  .map(({ kind, schema }) => ({ kind, schema: JSON.stringify(shared(schema)) }))
+await vite.close()
 
 const quoted = (text) => {
   let tag = 'schema'

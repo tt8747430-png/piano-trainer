@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { AudioWaveform, Heart, HeartOff, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { METHOD_BOOKS, methodBookOf } from '@/entities/book'
+import { methodBooks, methodBookOf } from '@/entities/book'
 import { courseById } from '@/entities/course'
 import {
   LEFT_FIGURES,
@@ -27,8 +27,6 @@ import { togglePatternFavourite } from '../toggle-pattern-favourite'
 import { toggleHidden } from '../toggle-hidden'
 import { MINE, type LibraryGroup, type LibraryItem } from './library-view'
 
-const BOOKS: readonly AccompanimentPart[] = [...METHOD_BOOKS.map((book) => book.id), 'styles']
-
 export const patternItemId = (ref: PatternRef): string => `pattern:${ref}`
 
 export function useAccompanimentLibrary(): {
@@ -45,7 +43,8 @@ export function useAccompanimentLibrary(): {
   const favourites = usePatterns(selectFavourites)
   const hidden = usePatterns(selectHidden)
   const store = usePatternsStoreApi()
-  const groups = BOOKS.map((part): LibraryGroup => ({ id: part, name: partName(part) }))
+  const parts: readonly AccompanimentPart[] = [...methodBooks().map((book) => book.id), 'styles']
+  const groups = parts.map((part): LibraryGroup => ({ id: part, name: partName(part) }))
   const favouriteAction = (favourite: boolean, onSelect: () => void): RowAction => ({
     key: 'favourite',
     label: t(favourite ? 'common:library.unfavourite' : 'common:library.favourite'),
@@ -113,6 +112,6 @@ export function useAccompanimentLibrary(): {
     patterns.set(patternItemId(pattern.ref), pattern)
     return patternItem(pattern, MINE, shelfName({ shelf: 'own' }), undefined)
   })
-  const byBook = BOOKS.flatMap((part) => builtInItems.filter((item) => item.group === part))
+  const byBook = parts.flatMap((part) => builtInItems.filter((item) => item.group === part))
   return { groups, items: [...byBook, ...own], patterns, mine: true }
 }

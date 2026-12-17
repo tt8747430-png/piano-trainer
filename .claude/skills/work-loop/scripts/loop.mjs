@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process'
 import { writeFileSync } from 'node:fs'
+import { agentCommand, agentsCommand, agentsWatch } from './agents.mjs'
 import { DONE, PLAN, TRAINER, has, nowFields, read, where } from './paths.mjs'
 
 const USAGE = `node .claude/skills/work-loop/scripts/loop.mjs <command> …  (from piano-trainer's root)
@@ -7,7 +8,12 @@ const USAGE = `node .claude/skills/work-loop/scripts/loop.mjs <command> …  (fr
   now --reached "done, next" [--item "…"] [--area score-editor] [--loop running|stopped]
       rewrite the plan's Now
   commit -m "Subject" [-b "Body"] [--done "start of a queue item"] -- <files…>
-      Prettier on the files it can format, one commit by path, --done moving the item to done.md, then pushes`
+      Prettier on the files it can format, one commit by path, --done moving the item to done.md, then pushes
+  agent <name> [--step k/n | --percent N] [--doing "…"] [--pid P]… [--unpid P]… [--done | --failed "why"]
+      an agent's progress (from its worktree too: the status goes to the main checkout's .claude/loop/agents/)
+  agents [--reap] [--forget] [--watch]
+      every agent's percent, step and processes; GHOST marks one left by a finished or silent agent (--reap stops
+      those); --forget drops finished agents with nothing running; --watch prints a line per change until all end`
 
 const [command, ...args] = process.argv.slice(2)
 const split = args.indexOf('--')
@@ -100,5 +106,8 @@ const commands = {
     console.log(`${git('log', '--oneline', '-1')} (pushed to ${branch})`)
   },
 }
+
+commands.agent = () => agentCommand(args, flag, fail)
+commands.agents = () => (args.includes('--watch') ? agentsWatch() : agentsCommand(args))
 
 await (commands[command] ?? (() => fail(USAGE)))()

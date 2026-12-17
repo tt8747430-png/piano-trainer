@@ -25,10 +25,12 @@ Run from the repo root.
 ```bash
 node .claude/skills/work-loop/scripts/loop.mjs now --reached "built X, next Y" [--item "…"] [--area score-editor] [--loop running|stopped]
 node .claude/skills/work-loop/scripts/loop.mjs commit -m "Subject" [-b "Body"] [--done "start of a queue item"] -- <files…>
+node .claude/skills/work-loop/scripts/loop.mjs agents [--reap] [--watch]
 ```
 
 `now` rewrites the Now block. `commit` runs Prettier on the files, makes one commit staged by path, moves the
-`--done` item from the plan to `done.md` and pushes to the session branch. It adds no trailers.
+`--done` item from the plan to `done.md` and pushes to the session branch. It adds no trailers. `agents` shows each agent's progress and any process one left
+behind (`--reap` stops those); agents report to it themselves, told by the `SubagentStart` hook.
 
 ## Starting and stopping
 

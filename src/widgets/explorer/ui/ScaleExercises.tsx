@@ -16,8 +16,6 @@ import {
 } from '@/shared/lib/music'
 import { Group, PlayTile, Row } from '@/shared/ui'
 
-const SCALE_EXERCISES = exercisesIn('scales')
-
 const jamKey = (root: SpelledNote, kind: ScaleKind): Key | null =>
   kind === 'major' || kind === 'natural' ? { tonic: root, minor: kind === 'natural' } : null
 
@@ -26,11 +24,11 @@ const jamLine = (key: Key): string =>
     .map((chord) => printedNote(chord.root) + printedSymbol(qualitySuffix(chord.quality)))
     .join(' · ')
 
-function opening(id: Exercise['id'], names: readonly string[]): string {
+function opening(drill: Exercise['drill'], names: readonly string[]): string {
   const at = (step: number) => names[((step % names.length) + names.length) % names.length] ?? ''
   const steps = (count: number, each: (step: number) => string) =>
     `${Array.from({ length: count }, (_, step) => each(step)).join(' · ')} …`
-  switch (id) {
+  switch (drill) {
     case 'thirds':
       return steps(3, (step) => `${at(step)} ${at(step + 2)}`)
     case 'sixths':
@@ -52,15 +50,16 @@ export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleK
   const jam = jamKey(root, kind)
   return (
     <Group tag="h3" list title={t('scales.practiseIn', { scale: scaleName(root, kind) })}>
-      {SCALE_EXERCISES.filter((exercise) => exercise.fields.kind?.includes(kind) !== false).map(
-        (exercise) => (
+      {exercisesIn('scales')
+        .filter((exercise) => exercise.fields.kind?.includes(kind) !== false)
+        .map((exercise) => (
           <li key={exercise.id}>
             <Row
               as="link"
               size="place"
               lead={<PlayTile />}
               title={localText(exercise.name, locale)}
-              detail={opening(exercise.id, names)}
+              detail={opening(exercise.drill, names)}
               render={
                 <Link
                   to="/play/exercise/$exerciseId"
@@ -70,8 +69,7 @@ export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleK
               }
             />
           </li>
-        ),
-      )}
+        ))}
       {jam ? (
         <li>
           <Row

@@ -1,8 +1,9 @@
-import { contentHash, isRecord } from '@/shared/lib'
-import { isContentKind } from '../content'
+import { contentHash, isOneOf, isRecord } from '@/shared/lib'
 import { type NetOptions, netResult, serverError, type ServerError, statusError } from '../network'
 import { toJson, type Backend, type PianoClient } from '../supabase'
-import type { ContentEditingPort } from './types'
+import { DRAFTED_KINDS, type ContentEditingPort } from './types'
+
+const isDraftedKind = isOneOf(DRAFTED_KINDS)
 
 export function createSupabaseContentEditing(
   backend: Backend,
@@ -54,7 +55,7 @@ export function createSupabaseContentEditing(
           .order('updated_at', { ascending: false })
         if (error) throw serverError(error, status)
         return data.flatMap((row) =>
-          isContentKind(row.kind)
+          isDraftedKind(row.kind)
             ? [
                 {
                   kind: row.kind,

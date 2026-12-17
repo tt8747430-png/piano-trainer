@@ -1,14 +1,10 @@
 import { describe, expect, it } from 'vitest'
-import { PROGRESSION_LIBRARY } from '@/entities/progression-library'
 import {
   createBrowserContentCache,
   type ContentKind,
   type ContentRemote,
 } from '@/shared/api/content'
-import { contentHash } from '@/shared/lib'
 import { startContentUpdates } from './content-updates'
-
-const [first] = PROGRESSION_LIBRARY
 
 describe('startContentUpdates', () => {
   it('brings only the rows whose published version differs from the one the app ships', async () => {
@@ -17,7 +13,7 @@ describe('startContentUpdates', () => {
       versions: async () => ({
         ok: true,
         value: [
-          { kind: 'progression', id: first?.id ?? '', version: contentHash(JSON.stringify(first)) },
+          { kind: 'progression', id: 'cadence', version: 'fixture-progression-cadence' },
           { kind: 'lesson', id: 'first-sounds', version: 'fixture-lesson' },
           { kind: 'piece', id: 'house', version: 'newer' },
         ],

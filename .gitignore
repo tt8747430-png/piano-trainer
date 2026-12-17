@@ -13,6 +13,7 @@ coverage
 .claude/settings.local.json
 .claude/worktrees/
 .claude/cache/
+.claude/loop/agents/
 .impeccable/config.local.json
 .impeccable/questions/
 .impeccable/tmp/

@@ -1,10 +1,10 @@
-import type { PieceId, SongCollectionId } from '@/entities/piece/@x/library'
+import type { PieceId } from '@/entities/piece/@x/library'
 import { isOneOf } from '@/shared/lib'
 import type { Paint } from '@/shared/ui'
 
 export type OwnFolderId = `folder-${number}`
 
-export type FolderId = SongCollectionId | OwnFolderId
+export type FolderId = string
 
 export const FOLDER_PICTURES = [
   'music',
@@ -99,12 +99,4 @@ export function folderName(text: string): string | null {
 export const isPieceIdText = (value: unknown): value is PieceId =>
   typeof value === 'string' && value.length > 0 && value.length <= PIECE_ID_MAX
 
-export const COLLECTION_LOOKS: Readonly<Record<SongCollectionId, FolderLook>> = {
-  'learning-songs': { picture: 'music', paint: 'yellow' },
-  'bozhe-spasibo': { picture: 'heart', paint: 'sand' },
-  'called-to-play': { picture: 'piano', paint: 'sky' },
-  'called-to-play-2': { picture: 'book', paint: 'lilac' },
-  hymns: { picture: 'church', paint: 'grass' },
-  worship: { picture: 'star', paint: 'sky' },
-  gorshkov: { picture: 'mic', paint: 'sand' },
-}
+export const OWN_LOOK: FolderLook = { picture: 'music', paint: 'sand' }

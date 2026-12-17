@@ -8,9 +8,9 @@ import { templateSchema } from '@/entities/own-lessons'
 import { patternSchema } from '@/entities/pattern'
 import { madeSongSchema, pieceRecordSchema } from '@/entities/piece'
 import { progressionSchema } from '@/entities/progression-library'
-import type { RowKind } from './content-rows'
+import type { ContentKind } from '@/shared/api/content'
 
-const SCHEMAS: Readonly<Record<RowKind, v.GenericSchema>> = {
+const SCHEMAS: Readonly<Record<ContentKind, v.GenericSchema>> = {
   piece: v.union([pieceRecordSchema, madeSongSchema]),
   lesson: lessonSchema,
   course: courseRecordSchema,

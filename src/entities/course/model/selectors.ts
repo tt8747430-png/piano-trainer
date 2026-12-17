@@ -2,7 +2,6 @@ import { bundledContent, keptContent } from '@/shared/api/content'
 import type { PieceId } from '@/entities/piece/@x/course'
 import { courseLessonStepId, type Stage, type StepId } from '@/entities/step/@x/course'
 import { parseLesson, type About, type Lesson } from '@/entities/lesson/@x/course'
-import { COURSE_SHELF, songsOf } from '../content/shelf'
 import { parseCourseOrder, parseCourseRecord, type CourseOrder } from './course-schema'
 import { COURSE_ORDER_ID, inCourseOrder } from './order'
 import { isWholeCourse, type Course, type CourseRecord, type Shelf } from './types'
@@ -10,8 +9,6 @@ import { isWholeCourse, type Course, type CourseRecord, type Shelf } from './typ
 const BUNDLED_COURSE_IDS: readonly string[] = bundledContent().ids('course')
 
 export const isBundledCourse = (id: string): boolean => BUNDLED_COURSE_IDS.includes(id)
-
-const SHELVED_IDS = COURSE_SHELF.map((course) => course.id)
 
 interface Catalog {
   readonly revision: number
@@ -41,17 +38,11 @@ function catalog(): Catalog {
     const base = bundled.read('course', id, parse)
     return base && update ? { ...base, ...update } : (update ?? base)
   }
-  const ids = [
-    ...new Set([
-      ...SHELVED_IDS.filter((id) => BUNDLED_COURSE_IDS.includes(id)),
-      ...BUNDLED_COURSE_IDS,
-      ...kept.ids('course'),
-    ]),
-  ]
+  const ids = [...new Set([...BUNDLED_COURSE_IDS, ...kept.ids('course')])]
   const listed = ids.flatMap((id): Course[] => {
     const record = recordOf(id)
     if (!record || !isWholeCourse(record)) return []
-    const { title, line, summary, shelf, stage, weeks, about } = record
+    const { title, line, summary, shelf, stage, weeks, songs = [], about } = record
     const lessons = record.lessons.flatMap((lesson) => lessonOf(id, lesson) ?? [])
     return [
       {
@@ -63,7 +54,7 @@ function catalog(): Catalog {
         stage,
         weeks,
         lessons,
-        songs: songsOf(id),
+        songs,
         ...(about ? { about } : {}),
       },
     ]

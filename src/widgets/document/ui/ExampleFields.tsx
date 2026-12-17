@@ -1,7 +1,7 @@
 import { Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { lessonById, lessonIds, type LessonBlock, type LessonLink } from '@/entities/lesson'
-import { BUILT_IN_PATTERNS, type PatternId } from '@/entities/pattern'
+import { builtInPatterns, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@/shared/lib/music'
@@ -105,7 +105,7 @@ export function PatternFields({
   const locale = useLocale()
   const pieces = piecesPlaying(block.pattern)
   const patternName = (id: PatternId) => {
-    const pattern = BUILT_IN_PATTERNS.get(id)
+    const pattern = builtInPatterns().get(id)
     return pattern ? localText(pattern.name, locale) : id
   }
   return (
@@ -113,7 +113,7 @@ export function PatternFields({
       <Picker
         label={t('edit.doc.pattern')}
         value={block.pattern}
-        options={BUILT_IN_PATTERNS.builtIn.map(({ ref }) => ({
+        options={builtInPatterns().builtIn.map(({ ref }) => ({
           value: ref,
           label: patternName(ref),
         }))}

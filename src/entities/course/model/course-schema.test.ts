@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { COURSES } from '../content'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import {
   parseCourseOrder,
   parseCourseOrderDraft,
@@ -7,9 +7,6 @@ import {
   parseCourseRecordDraft,
 } from './course-schema'
 import { parseLesson } from '@/entities/lesson/@x/course'
-import { courseRecord } from './types'
-
-const asRow = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -21,20 +18,23 @@ const record = (fields: object = {}) => ({
 })
 
 describe('parseCourseRecord', () => {
-  it.each(COURSES.map((course) => [course.id, asRow(courseRecord(course))] as const))(
-    'reads the built-in course %s as it is written',
+  const courses = SNAPSHOT_FIXTURE.filter(({ kind }) => kind === 'course')
+
+  it.each(courses.map(({ id, body }) => [id, body] as const))(
+    'reads the course row %s as it is written',
     (id, row) => {
       expect(parseCourseRecord(id, row)).toStrictEqual({ ok: true, value: row })
     },
   )
 
   it.each(
-    COURSES.flatMap((course) =>
-      course.lessons.map(
-        (lesson) => [`${course.id}/${lesson.id}`, lesson.id, asRow(lesson)] as const,
-      ),
-    ),
-  )('reads the built-in course lesson %s as it is written', (_, id, row) => {
+    SNAPSHOT_FIXTURE.flatMap(({ kind, id, body }) => {
+      const [course, lesson] = id.split('/')
+      return kind === 'lesson' && lesson && courses.some((each) => each.id === course)
+        ? [[id, lesson, body] as const]
+        : []
+    }),
+  )('reads the course lesson row %s as it is written', (_, id, row) => {
     expect(parseLesson(id, row)).toStrictEqual({ ok: true, value: row })
   })
 
@@ -44,6 +44,7 @@ describe('parseCourseRecord', () => {
     ['no weeks', 'weeks', record({ weeks: 0 })],
     ['weeks in part', 'weeks', record({ weeks: 2.5 })],
     ['an empty lesson in its list', 'lessons.1', record({ lessons: ['one', ''] })],
+    ['a song with no id', 'songs.0', record({ songs: [' '] })],
     [
       'an about with a block of no known kind',
       'about.0.blocks.0.kind',
@@ -68,7 +69,7 @@ describe('parseCourseRecord', () => {
 
 describe('parseCourseOrder', () => {
   it('reads an order of courses', () => {
-    const order = { courses: COURSES.map((course) => course.id) }
+    const order = { courses: ['first-steps', 'scales'] }
     expect(parseCourseOrder(order)).toStrictEqual({ ok: true, value: order })
   })
 

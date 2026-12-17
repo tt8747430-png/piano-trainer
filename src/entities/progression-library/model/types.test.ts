@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { PROGRESSION_LIBRARY } from '../content/library'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { parseProgression, parseProgressionDraft } from './types'
-
-const asRow = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
 
 const progression = (fields: object = {}) => ({
   id: 'axis',
@@ -14,12 +12,13 @@ const progression = (fields: object = {}) => ({
 })
 
 describe('parseProgression', () => {
-  it.each(PROGRESSION_LIBRARY.map((each) => [each.id, asRow(each)] as const))(
-    'reads the built-in progression %s as it is written',
-    (id, row) => {
-      expect(parseProgression(id, row)).toStrictEqual({ ok: true, value: row })
-    },
-  )
+  it.each(
+    SNAPSHOT_FIXTURE.flatMap(({ kind, id, body }) =>
+      kind === 'progression' ? [[id, body] as const] : [],
+    ),
+  )('reads the progression row %s as it is written', (id, row) => {
+    expect(parseProgression(id, row)).toStrictEqual({ ok: true, value: row })
+  })
 
   it.each([
     ['another progression', 'id', progression({ id: 'blues' })],

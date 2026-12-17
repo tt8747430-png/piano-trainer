@@ -1,9 +1,7 @@
 export {
   isDegreePiece,
   isPiece,
-  isSongCollectionId,
   pieceKey,
-  type SongCollectionId,
   type ChartPiece,
   type Section,
   type Entry,
@@ -183,6 +181,7 @@ export {
   hasEditableOriginal,
   inMethodBook,
   isCollectionPiece,
+  isSongCollectionId,
   keyShift,
   pieceById,
   piecesPlaying,

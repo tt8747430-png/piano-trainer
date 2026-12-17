@@ -22,13 +22,11 @@ import { musicSplit } from './steps'
 import {
   CREDIT_ROLES,
   KEY_TEXTS,
-  SONG_COLLECTION_IDS,
   INSTRUMENTS,
   PLAYER_KINDS,
   type ChartPiece,
   type DegreePiece,
   type Piece,
-  type SongCollectionId,
 } from './types'
 
 type Unrecorded<P> = P extends unknown
@@ -38,7 +36,7 @@ type Unrecorded<P> = P extends unknown
 export type PieceRecord = Unrecorded<Piece>
 
 export interface MadeSong extends ChartPiece {
-  readonly collection: SongCollectionId
+  readonly collection: string
 }
 
 const keyText = v.picklist(KEY_TEXTS)
@@ -46,21 +44,9 @@ const patternId = filledText
 const count = v.pipe(v.number(), v.integer(), v.minValue(0))
 const hands = v.strictObject({ rh: v.optional(v.string()), lh: v.optional(v.string()) })
 
-function pieceSchemas(published: boolean) {
+export function entryFields(published: boolean) {
   const text = textFor(published)
-  const section = v.strictObject({
-    kind: v.picklist(SECTION_KINDS),
-    n: v.optional(count),
-    label: v.optional(v.string()),
-    last: v.optional(v.boolean()),
-    detail: v.optional(text),
-    key: v.optional(keyText),
-    meter: v.optional(meter),
-    pattern: v.optional(patternId),
-    lines: list(v.string()),
-    words: v.optional(list(list(v.string()))),
-  })
-  const entry = {
+  return {
     id: filledText,
     title: filledText,
     titleEn: v.optional(v.string()),
@@ -84,6 +70,23 @@ function pieceSchemas(published: boolean) {
     meter,
     note: v.optional(text),
   }
+}
+
+function pieceSchemas(published: boolean) {
+  const text = textFor(published)
+  const section = v.strictObject({
+    kind: v.picklist(SECTION_KINDS),
+    n: v.optional(count),
+    label: v.optional(v.string()),
+    last: v.optional(v.boolean()),
+    detail: v.optional(text),
+    key: v.optional(keyText),
+    meter: v.optional(meter),
+    pattern: v.optional(patternId),
+    lines: list(v.string()),
+    words: v.optional(list(list(v.string()))),
+  })
+  const entry = entryFields(published)
   const played = {
     ...entry,
     timeSymbol: v.optional(v.literal(true)),
@@ -190,7 +193,7 @@ function pieceSchemas(published: boolean) {
   const madeSong: v.GenericSchema<unknown, MadeSong> = v.strictObject({
     ...chart,
     kind: v.literal('song'),
-    collection: v.picklist(SONG_COLLECTION_IDS),
+    collection: filledText,
   })
   return { chartRecord, degreeRecord, madeSong }
 }

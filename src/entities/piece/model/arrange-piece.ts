@@ -1,7 +1,7 @@
 import {
   accompanimentOptions,
-  BUILT_IN_PATTERNS,
-  METHOD_PATTERNS,
+  builtInPatterns,
+  methodPatterns,
   type PatternBook,
   type PatternChoice,
 } from '@/entities/pattern/@x/piece'
@@ -86,11 +86,11 @@ function arrangeOptions(piece: Piece, choice: PracticeChoice, book: PatternBook)
     ),
     ...(fromChart
       ? {
-          methods: METHOD_PATTERNS,
+          methods: methodPatterns(),
           sections: isDegreePiece(piece)
             ? []
             : piece.sections.map((section) =>
-                section.pattern ? BUILT_IN_PATTERNS.require(section.pattern).pattern : undefined,
+                section.pattern ? builtInPatterns().require(section.pattern).pattern : undefined,
               ),
         }
       : {}),

@@ -1,4 +1,4 @@
-import { EXERCISES, type ExerciseId } from '@/entities/exercise'
+import { allExercises, type ExerciseId } from '@/entities/exercise'
 import { allCourses } from '@/entities/course'
 import { bundledLessons, lessonPlace } from '@/entities/lesson'
 import type { FolderId } from '@/entities/library'
@@ -244,7 +244,7 @@ export function indexEntries({
       detail: localText(pattern.idea, locale),
       target: { opens: 'pattern', ref: pattern.ref },
     })),
-    ...EXERCISES.map((exercise): IndexEntry => ({
+    ...allExercises().map((exercise): IndexEntry => ({
       id: `exercises:${exercise.id}`,
       kind: 'exercises',
       ...named(exercise.name, locale),

@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi, type FolderId } from '@/entities/library'
-import { TITLE_MAX, usePiecesStoreApi, type SongCollectionId } from '@/entities/piece'
+import { TITLE_MAX, usePiecesStoreApi } from '@/entities/piece'
 import {
   makeSong,
   PIANO_ONLY,
@@ -58,7 +58,7 @@ export function NewSongSheet({
   open: boolean
   onOpenChange: (open: boolean) => void
   folder: FolderId | null
-  builtIn?: SongCollectionId | undefined
+  builtIn?: string | undefined
 }) {
   const { t } = useTranslation('songs')
   const newSongId = useId()
@@ -87,7 +87,7 @@ export function NewSongSheet({
     timeSymbol: false,
     pickup: 0,
   }
-  const makeBuiltIn = async (collection: SongCollectionId) => {
+  const makeBuiltIn = async (collection: string) => {
     setMaking(true)
     setFailed(false)
     const made = await createBuiltIn({ title, key, meter, collection, ...start })

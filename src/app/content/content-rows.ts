@@ -9,16 +9,14 @@ import { parseProgression } from '@/entities/progression-library'
 import type { ContentKind } from '@/shared/api/content'
 import type { Parsed } from '@/shared/lib/schema'
 
-export type RowKind = ContentKind | 'pattern' | 'exercise' | 'collection' | 'template'
-
 export interface ContentRow {
-  readonly kind: RowKind
+  readonly kind: ContentKind
   readonly id: string
   readonly body: unknown
 }
 
 export interface DanglingLink {
-  readonly kind: RowKind
+  readonly kind: ContentKind
   readonly id: string
   readonly field: string
   readonly to: string
@@ -34,7 +32,7 @@ function parsePieceRow(id: string, body: unknown): Parsed<PieceRecord | MadeSong
   return { ok: false, field: 'id', problem: `Expected "${id}" but received "${parsed.value.id}"` }
 }
 
-const PARSERS: Readonly<Record<RowKind, (id: string, body: unknown) => Parsed<unknown>>> = {
+const PARSERS: Readonly<Record<ContentKind, (id: string, body: unknown) => Parsed<unknown>>> = {
   piece: parsePieceRow,
   lesson: (id, body) => parseLesson(ownId(id), body),
   course: parseCourseRecord,
@@ -91,8 +89,13 @@ function pieceLinks(piece: PieceRecord | MadeSong): Link[] {
       : typeof piece.progression === 'string'
         ? []
         : piece.progression
+  const collection =
+    'collection' in piece
+      ? [{ field: 'collection', to: `song collection ${piece.collection}` }]
+      : []
   return [
     ...book,
+    ...collection,
     { field: 'pattern', to: `pattern ${piece.pattern}` },
     ...sections.flatMap((section, n) =>
       section.pattern ? [{ field: `sections.${n}.pattern`, to: `pattern ${section.pattern}` }] : [],
@@ -103,7 +106,27 @@ function pieceLinks(piece: PieceRecord | MadeSong): Link[] {
 function collectionLinks(collection: Collection): Link[] {
   if (collection.kind === 'shelf' && collection.book)
     return [{ field: 'book', to: `collection ${collection.book}` }]
-  return []
+  if (collection.kind !== 'songs') return []
+  return collection.collections.flatMap(({ book, entries }, c): Link[] => [
+    ...(book ? [{ field: `collections.${c}.book`, to: `collection ${book}` }] : []),
+    ...entries.flatMap((entry, e): Link[] => {
+      const field = `collections.${c}.entries.${e}`
+      if (typeof entry === 'string') return [{ field, to: `piece ${entry}` }]
+      return entry.source
+        ? [{ field: `${field}.source.book`, to: `collection ${entry.source.book}` }]
+        : []
+    }),
+  ])
+}
+
+const songCollectionsOf = (row: ContentRow): string[] => {
+  if (row.kind !== 'collection') return []
+  const parsed = parseCollection(row.id, row.body)
+  return parsed.ok && parsed.value.kind === 'songs'
+    ? parsed.value.collections.flatMap(({ id, studies }) =>
+        studies ? [] : [`song collection ${id}`],
+      )
+    : []
 }
 
 const parsedLinks = <T>(parsed: Parsed<T>, links: (value: T) => Link[]): Link[] =>
@@ -130,9 +153,10 @@ function linksOf(row: ContentRow): Link[] {
     case 'course': {
       const course = parseCourseRecord(id, body)
       if (!course.ok) return []
-      const { lessons = [], about = [] } = course.value
+      const { lessons = [], songs = [], about = [] } = course.value
       return [
         ...lessons.map((lesson, n) => ({ field: `lessons.${n}`, to: `lesson ${id}/${lesson}` })),
+        ...songs.map((song, n) => ({ field: `songs.${n}`, to: `piece ${song}` })),
         ...sectionLinks(about, 'about.'),
       ]
     }
@@ -166,11 +190,11 @@ function linksOf(row: ContentRow): Link[] {
   }
 }
 
-export function danglingLinks(
-  rows: readonly ContentRow[],
-  beside: readonly ContentRow[] = [],
-): readonly DanglingLink[] {
-  const present = new Set([...rows, ...beside].map((row) => `${row.kind} ${row.id}`))
+export function danglingLinks(rows: readonly ContentRow[]): readonly DanglingLink[] {
+  const present = new Set([
+    ...rows.map((row) => `${row.kind} ${row.id}`),
+    ...rows.flatMap(songCollectionsOf),
+  ])
   return rows.flatMap((row) =>
     linksOf(row)
       .filter((link) => !present.has(link.to))
@@ -178,15 +202,12 @@ export function danglingLinks(
   )
 }
 
-export function contentProblems(
-  rows: readonly ContentRow[],
-  beside: readonly ContentRow[] = [],
-): readonly string[] {
+export function contentProblems(rows: readonly ContentRow[]): readonly string[] {
   const refused = rows.flatMap((row) => {
     const parsed = parseContentRow(row)
     return parsed.ok ? [] : [`${row.kind} ${row.id}: ${parsed.field} ${parsed.problem}`]
   })
-  const dangling = danglingLinks(rows, beside).map(
+  const dangling = danglingLinks(rows).map(
     ({ kind, id, field, to }) => `${kind} ${id}: ${field} links to ${to}, which is not there`,
   )
   return [...refused, ...dangling]

@@ -30,9 +30,8 @@ export {
 } from './model/selectors'
 export { OwnLessonsStoreProvider, useOwnLessons, useOwnLessonsStoreApi } from './model/context'
 export {
+  ownCourseTemplates,
   parseTemplate,
-  templateRecord,
   templateSchema,
   type OwnCourseTemplate,
 } from './model/template'
-export { OWN_COURSE_TEMPLATES } from './content'

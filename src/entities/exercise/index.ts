@@ -27,6 +27,7 @@ export {
 export { exerciseSchema, parseExercise, type Exercise } from './model/exercise-schema'
 export { exerciseChoice, type ExerciseParams } from './model/resolve'
 export {
+  allExercises,
   exerciseFor,
   exerciseOf,
   exercisesIn,
@@ -36,5 +37,4 @@ export {
   shelfOf,
 } from './model/selectors'
 export { CLEAN_TO_CLIMB, rungAbove, rungBelow, tempoKey } from './model/ladder'
-export { EXERCISES } from './content/catalog'
 export { GROUP_PAINT, SHELF_TILES } from './ui/books'

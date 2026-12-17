@@ -18,5 +18,4 @@ export {
   progressionMode,
   shipsWithApp,
 } from './model/selectors'
-export { PROGRESSION_LIBRARY } from './content/library'
 export { heardLine, progressionsOf, songsWith, type SongPlace } from './model/in-songs'

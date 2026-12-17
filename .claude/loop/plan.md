@@ -20,9 +20,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-17, fourth; local session) "and all the skills that cite me directly improve and refactor and so on, and by owner skills history i make such things like feedback log and other. check across all the skills"
 - [ ] (owner, 2026-12-17, fifth; local session) "now start the loop and commit properly"
 
+- [ ] (owner, 2026-12-17; cloud session 01BrtnH1, merged in from `main`) "continue with the a8 content to the database"
+
 ## Queue (open)
 
 - [ ] [setup] Finish the Claude setup: `CLAUDE.md`, settings, `.claude/SKILLS.md`, the design-review, piano-ui, ux-writing and canvas-design skills checked and committed.
+- [ ] [content] A8 leftovers: recording, band styles, the order field, default pattern ids (`piano-data/specs/consolidation.md`; 477 rows published on `main`)
 - [ ] [restructure-1] Tokens in one place: tokens.json feeding src/styles and the canvas kit (`piano-data/specs/restructure.md`, Will build 1)
 - [ ] [restructure-2] The canvas as a Python package with imports, not exec (`piano-data/specs/restructure.md`, Will build 2)
 - [ ] [restructure-3] No build input from build output (calm_kit.py reads Main/Laptop.dc.html) (`piano-data/specs/restructure.md`, Will build 3)

@@ -20,6 +20,7 @@ function courseSchemas(published: boolean) {
     summary: text,
     line: v.optional(text),
     lessons: v.optional(list(filledText)),
+    songs: v.optional(list(filledText)),
     shelf: v.optional(v.picklist(SHELVES)),
     stage: v.optional(v.picklist(STAGES)),
     weeks: v.optional(weeks),

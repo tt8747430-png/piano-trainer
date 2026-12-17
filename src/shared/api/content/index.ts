@@ -1,4 +1,5 @@
 export { bundledContent } from './bundled'
+export { contentOfKind, perContentRevision } from './catalog'
 export {
   createBrowserContentCache,
   isContentItem,

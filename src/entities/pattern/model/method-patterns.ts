@@ -1,7 +1,8 @@
 import type { LocalText } from '@/shared/i18n'
+import { perContentRevision } from '@/shared/api/content'
 import type { Pattern } from '@/shared/lib/arrangement'
-import { PATTERNS } from '../content/patterns'
-import { BUILT_IN_PATTERNS } from './book'
+import { builtInPatterns } from './book'
+import { patternEntries } from './groups'
 import type { PatternId } from './types'
 
 interface MethodEntry {
@@ -9,12 +10,21 @@ interface MethodEntry {
   readonly label: LocalText
 }
 
-export const METHODS: ReadonlyMap<string, MethodEntry> = new Map(
-  PATTERNS.flatMap(({ id, method }) =>
-    method ? [[method.code, { pattern: id, label: method.label }] as const] : [],
-  ),
+export const patternMethods = perContentRevision(
+  (): ReadonlyMap<string, MethodEntry> =>
+    new Map(
+      patternEntries().flatMap(({ id, method }) =>
+        method ? [[method.code, { pattern: id, label: method.label }] as const] : [],
+      ),
+    ),
 )
 
-export const METHOD_PATTERNS: ReadonlyMap<string, Pattern> = new Map(
-  [...METHODS].map(([code, { pattern }]) => [code, BUILT_IN_PATTERNS.require(pattern).pattern]),
+export const methodPatterns = perContentRevision(
+  (): ReadonlyMap<string, Pattern> =>
+    new Map(
+      [...patternMethods()].map(([code, { pattern }]) => [
+        code,
+        builtInPatterns().require(pattern).pattern,
+      ]),
+    ),
 )

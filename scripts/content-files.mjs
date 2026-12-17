@@ -21,13 +21,3 @@ export const contentServer = () =>
     appType: 'custom',
     logLevel: 'error',
   })
-
-export async function snapshotKindRecords(vite) {
-  const load = (path) => vite.ssrLoadModule(path)
-  const { fileRows } = await load('/src/app/content/file-rows.ts')
-  const { LESSONS } = await load('/src/entities/lesson/content/index.ts')
-  const { JOURNEYS } = await load('/src/entities/lesson/content/journeys.ts')
-  const { COURSES } = await load('/src/entities/course/content/index.ts')
-  const { PIECES } = await load('/src/entities/piece/content/pieces.ts')
-  return fileRows({ pieces: PIECES, lessons: LESSONS, courses: COURSES, journeys: JOURNEYS })
-}

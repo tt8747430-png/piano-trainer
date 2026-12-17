@@ -55,9 +55,6 @@ const drafted = progressionSchemas(false)
 export const progressionSchema = published
 
 export type LibraryProgression = v.InferOutput<typeof published>
-type LinesOf<P> = P extends unknown ? Pick<P, Extract<keyof P, 'major' | 'minor'>> : never
-export type ModeLines = LinesOf<LibraryProgression>
-export type ProgressionDetails = Omit<LibraryProgression, 'major' | 'minor'>
 
 export const parseProgression = (id: string, body: unknown): Parsed<LibraryProgression> =>
   parseRow(published, id, body)

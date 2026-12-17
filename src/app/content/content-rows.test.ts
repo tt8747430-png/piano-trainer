@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contentJsonSchemas } from './content-json-schemas'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
-import { tsRows } from './ts-rows'
 import { contentProblems, danglingLinks, parseContentRow, type ContentRow } from './content-rows'
 
 const text = (en: string, ru = en) => ({ en, ru })
@@ -24,7 +23,7 @@ const linking = (target: object): ContentRow => ({
 
 describe('the test snapshot', () => {
   it('has every row read and every link landing', () => {
-    expect(contentProblems(SNAPSHOT_FIXTURE, tsRows())).toStrictEqual([])
+    expect(contentProblems(SNAPSHOT_FIXTURE)).toStrictEqual([])
   })
 })
 
@@ -156,6 +155,84 @@ describe('danglingLinks', () => {
         to: 'exercise trills',
       },
       { kind: 'template', id: 'week', field: 'lessons.0', to: 'lesson week/day-1' },
+    ])
+  })
+
+  it('names each song, book and song collection the songs row, a course and a made song link to', () => {
+    const tune = {
+      id: 'tune',
+      kind: 'song',
+      title: 'Tune',
+      key: 'C',
+      meter: '4/4',
+      tempo: 90,
+      pattern: 'M1',
+      sections: [{ kind: 'verse', lines: ['C | F'] }],
+    }
+    const rows: ContentRow[] = [
+      {
+        kind: 'pattern',
+        id: 'M1',
+        body: { id: 'M1', group: 'hymnal', name: text('P'), idea: text('P'), rh: 'b1', lh: 'o' },
+      },
+      {
+        kind: 'collection',
+        id: 'hymnal',
+        body: { id: 'hymnal', kind: 'book', title: 'Hymnal', author: 'A' },
+      },
+      { kind: 'piece', id: 'tune', body: tune },
+      {
+        kind: 'collection',
+        id: 'songs',
+        body: {
+          id: 'songs',
+          kind: 'songs',
+          collections: [
+            {
+              id: 'hymns',
+              name: text('Hymns'),
+              book: 'hymnal',
+              entries: [
+                'tune',
+                'gone',
+                {
+                  kind: 'listing',
+                  id: 'psalm',
+                  title: 'Psalm',
+                  source: { book: 'psalter' },
+                  key: 'C',
+                  meter: '4/4',
+                },
+              ],
+            },
+            { id: 'studies', name: text('Studies'), book: 'lost', studies: true, entries: [] },
+          ],
+        },
+      },
+      { kind: 'piece', id: 'made', body: { ...tune, id: 'made', collection: 'hymns' } },
+      { kind: 'piece', id: 'stray', body: { ...tune, id: 'stray', collection: 'studies' } },
+      {
+        kind: 'course',
+        id: 'basics',
+        body: {
+          id: 'basics',
+          title: text('Basics'),
+          summary: text('Start'),
+          songs: ['tune', 'lost-song'],
+        },
+      },
+    ]
+    expect(danglingLinks(rows)).toStrictEqual([
+      { kind: 'collection', id: 'songs', field: 'collections.0.entries.1', to: 'piece gone' },
+      {
+        kind: 'collection',
+        id: 'songs',
+        field: 'collections.0.entries.2.source.book',
+        to: 'collection psalter',
+      },
+      { kind: 'collection', id: 'songs', field: 'collections.1.book', to: 'collection lost' },
+      { kind: 'piece', id: 'stray', field: 'collection', to: 'song collection studies' },
+      { kind: 'course', id: 'basics', field: 'songs.1', to: 'piece lost-song' },
     ])
   })
 

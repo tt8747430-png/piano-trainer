@@ -29,6 +29,7 @@ export const courseRecord = ({
   shelf,
   stage,
   weeks,
+  songs,
   about,
 }: Course): CourseRecord => ({
   id,
@@ -36,6 +37,7 @@ export const courseRecord = ({
   line,
   summary,
   lessons: lessons.map((lesson) => lesson.id),
+  songs,
   shelf,
   stage,
   weeks,
