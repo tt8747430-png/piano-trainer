@@ -1,5 +1,10 @@
 import { isRecord } from '@/shared/lib'
-import { isSingleStaff, type StaffId } from '@/shared/lib/notation'
+import {
+  isSingleStaff,
+  type NotationLayout,
+  type SingleStaff,
+  type StaffId,
+} from '@/shared/lib/notation'
 import {
   fullLayout,
   isPlayerId,
@@ -14,7 +19,7 @@ import type { CustomLayout, Player, PlayerId, SongLayouts } from './types'
 
 export type LayoutRef = 'score' | `part:${string}` | `custom:${string}`
 
-const partRef = (player: PlayerId): LayoutRef => `part:${player}`
+export const partRef = (player: PlayerId): LayoutRef => `part:${player}`
 
 export interface LaidOut extends Cast {
   readonly layouts?: SongLayouts
@@ -211,3 +216,13 @@ export function withLayoutFormat(
     }),
   })
 }
+
+const singleOnly = (staves: readonly StaffId[]): SingleStaff[] => staves.filter(isSingleStaff)
+
+export const notationLayoutOf = (layout: ResolvedLayout): NotationLayout => ({
+  staves: layout.staves,
+  pitch: layout.full.pitch,
+  multiRests: layout.full.multiRests,
+  chords: layout.chords,
+  condensed: layout.condensed.map(singleOnly),
+})

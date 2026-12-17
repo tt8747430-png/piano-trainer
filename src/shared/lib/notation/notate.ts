@@ -34,7 +34,7 @@ import type {
   NotesEvent,
   RestEvent,
   Score,
-  ScoreLayout,
+  NotationLayout,
   ScoreVoice,
   SingleStaff,
   StaffId,
@@ -387,7 +387,7 @@ function condensedOf(groups: Condensed): ReadonlyMap<SingleStaff, readonly Singl
   return new Map(groups.flatMap(([first, ...rest]) => (first ? [[first, rest]] : [])))
 }
 
-export function notate(whole: TimedMusic, layout: ScoreLayout = WHOLE_SCORE): Score {
+export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE): Score {
   const condensing = condensedMusic(whole, layout.condensed ?? [])
   const music = condensing.music
   const condensed = condensedOf(condensing.groups)
@@ -404,9 +404,7 @@ export function notate(whole: TimedMusic, layout: ScoreLayout = WHOLE_SCORE): Sc
     ...single.map((_, place) => singleStaff(place)),
     ...(music.piano === false ? [] : PIANO_STAVES),
   ].filter(
-    (id) =>
-      !(isSingleStaff(id) && absorbed.has(id)) &&
-      (shown === undefined || shown.includes(id)),
+    (id) => !(isSingleStaff(id) && absorbed.has(id)) && (shown === undefined || shown.includes(id)),
   )
   const echoed = new Set(
     music.notes.flatMap((n) =>

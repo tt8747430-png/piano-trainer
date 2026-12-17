@@ -171,7 +171,7 @@ export type StaffVoices = Readonly<Record<PianoStaff, readonly ScoreVoice[]>> &
 
 export type Condensed = readonly (readonly SingleStaff[])[]
 
-export interface ScoreLayout {
+export interface NotationLayout {
   readonly staves?: readonly StaffId[]
   readonly pitch?: 'concert' | 'written'
   readonly multiRests?: boolean
@@ -179,7 +179,7 @@ export interface ScoreLayout {
   readonly condensed?: Condensed
 }
 
-export const WHOLE_SCORE: ScoreLayout = {}
+export const WHOLE_SCORE: NotationLayout = {}
 
 export interface Score {
   readonly key: Key

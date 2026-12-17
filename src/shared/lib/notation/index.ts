@@ -22,6 +22,7 @@ export {
   type Measure,
   type NoteValue,
   type Score,
+  type NotationLayout,
   type ScoreEvent,
   type SingleStaff,
   type StaffId,

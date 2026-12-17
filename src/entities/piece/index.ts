@@ -72,8 +72,15 @@ export {
   type LayoutKind,
   type NotationRules,
 } from './model/piece-layout'
-export { restaffedPlayers } from './model/players'
-export { formatOf, withLayoutFormat, type LayoutRef } from './model/song-layouts'
+export { playersOf, restaffedPlayers } from './model/players'
+export {
+  formatOf,
+  layoutOf,
+  notationLayoutOf,
+  partRef,
+  withLayoutFormat,
+  type LayoutRef,
+} from './model/song-layouts'
 export {
   isOwnSongId,
   ownSongId,
