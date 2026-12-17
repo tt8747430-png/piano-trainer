@@ -20,13 +20,13 @@ import {
 } from '@/shared/lib/content-source'
 import {
   BackButton,
+  Choice,
   ConfirmDialog,
   MoreMenu,
   NotOpen,
   Said,
   say,
   ScreenHeader,
-  Segmented,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { CircleAlert, LoaderCircle } from 'lucide-react'
@@ -273,7 +273,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
   const blocked = busy || !editor.dirty || problems.length > 0 || refused.size > 0
 
   const languages = (
-    <Segmented
+    <Choice
       label={t('texts.languages')}
       value={language}
       onChange={setLanguage}
@@ -347,7 +347,7 @@ function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
         {wide ? null : (
           <>
             {languages}
-            <Segmented
+            <Choice
               label={t('texts.view')}
               value={view}
               onChange={setView}

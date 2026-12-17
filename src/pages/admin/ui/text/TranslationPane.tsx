@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { TextEditor } from '@/features/edit-text'
 import { catalogCounts, extractSegments } from '@/shared/lib/content-source'
-import { ChoiceChips, Group } from '@/shared/ui'
+import { Choice, Group } from '@/shared/ui'
 import { TranslationRow } from './TranslationRow'
 
 type Filter = 'all' | 'untranslated' | 'fuzzy'
@@ -40,7 +40,8 @@ export function TranslationPane({
   })
   return (
     <div className="flex flex-col gap-3">
-      <ChoiceChips
+      <Choice
+        look="chips"
         label={t('texts.filters')}
         value={filter}
         onChange={setFilter}
