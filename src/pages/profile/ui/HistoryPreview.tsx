@@ -3,6 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { selectHistory, useProgress } from '@/entities/progress'
 import { Row } from '@/shared/ui'
 import { useRunLines, type RunLine } from '../model/runs'
+import { ProfileEmpty } from './ProfileEmpty'
 import { ProfileList } from './ProfileList'
 import { ProfileSection } from './ProfileSection'
 
@@ -24,19 +25,7 @@ export function RunRow({ id, name, detail, accuracy }: RunLine) {
 
 export function NoHistory() {
   const { t } = useTranslation('account')
-  return (
-    <div className="flex flex-col items-start gap-1 px-4 pt-4 pb-2">
-      <p className="text-subhead leading-[1.45] text-pretty text-muted-foreground">
-        {t('profile.history.none')}
-      </p>
-      <Link
-        to="/practice"
-        className="flex h-11 items-center rounded-control text-subhead font-semibold text-link"
-      >
-        {t('profile.history.open')}
-      </Link>
-    </div>
-  )
+  return <ProfileEmpty text={t('profile.history.none')} />
 }
 
 export function HistoryPreview() {

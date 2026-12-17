@@ -13,7 +13,8 @@ export {
   type StaffNote,
   type TrainerRecord,
 } from './model/types'
-export { knownCount, ratingOf, stillToKnow } from './model/mastery'
+export { EVIDENCE_SIZE, knownCount, ratingOf, stillToKnow } from './model/mastery'
+export { WEAK_AFTER, weakestSkills, type WeakSkill } from './model/weakest'
 export {
   withAnswer,
   withHold,

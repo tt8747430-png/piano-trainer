@@ -2,7 +2,7 @@ import { skillsOfStep, stepIdOf, stepOfSkill, type StepId } from '@/entities/ste
 import type { SkillId } from '@/shared/lib/music'
 import type { Answer, ProgressState } from './types'
 
-const EVIDENCE_SIZE = 5
+export const EVIDENCE_SIZE = 5
 const KNOWN_AT = 4
 
 type Rating = 'known' | 'gap' | 'unknown'

@@ -1,0 +1,128 @@
+import { Link } from '@tanstack/react-router'
+import { useMemo, type ComponentProps } from 'react'
+import { useTranslation } from 'react-i18next'
+import {
+  EVIDENCE_SIZE,
+  selectAllAnswers,
+  useProgress,
+  WEAK_AFTER,
+  weakestSkills,
+  type WeakSkill,
+} from '@/entities/progress'
+import { CUSTOM } from '@/features/trainer'
+import { cn } from '@/shared/lib'
+import { skillOf } from '@/shared/lib/music'
+import { Group, Row } from '@/shared/ui'
+import { ProfileEmpty } from './ProfileEmpty'
+import { ProfileList } from './ProfileList'
+import { ProfileSection } from './ProfileSection'
+
+const SHOWN_PER_KIND = 3
+
+type SkillKind = ReturnType<typeof skillOf>['kind']
+
+interface KindGroup {
+  readonly kind: SkillKind
+  readonly weak: readonly WeakSkill[]
+}
+
+function byKind(ranked: readonly WeakSkill[]): KindGroup[] {
+  const kindOf = (weak: WeakSkill) => skillOf(weak.skill).kind
+  return [...new Set(ranked.map(kindOf))].map((kind) => ({
+    kind,
+    weak: ranked.filter((weak) => kindOf(weak) === kind).slice(0, SHOWN_PER_KIND),
+  }))
+}
+
+function Answers({ latest }: { latest: readonly boolean[] }) {
+  return (
+    <span aria-hidden className="flex shrink-0 gap-1">
+      {latest.map((right, index) => (
+        <span
+          key={index}
+          className={cn('size-2 rounded-pill', right ? 'bg-border' : 'bg-foreground')}
+        />
+      ))}
+    </span>
+  )
+}
+
+interface DrillLinkProps extends ComponentProps<'a'> {
+  readonly weak: WeakSkill
+}
+
+function DrillLink({ weak, ...props }: DrillLinkProps) {
+  const skill = skillOf(weak.skill)
+  return skill.kind === 'chord' ? (
+    <Link
+      to="/practice/trainer/$trainerId"
+      params={{ trainerId: 'chords' }}
+      search={{ level: CUSTOM, chords: skill.quality, drill: 'entry' }}
+      {...props}
+    />
+  ) : (
+    <Link
+      to="/practice/trainer/$trainerId"
+      params={{ trainerId: 'build-scale' }}
+      search={{ level: CUSTOM, scales: skill.scale }}
+      {...props}
+    />
+  )
+}
+
+function WeakRow({ weak }: { weak: WeakSkill }) {
+  const { t } = useTranslation(['account', 'music'])
+  const skill = skillOf(weak.skill)
+  return (
+    <li>
+      <Row
+        as="link"
+        title={
+          skill.kind === 'chord'
+            ? t(`music:quality.${skill.quality}`)
+            : t(`music:scaleKind.${skill.scale}`)
+        }
+        detail={t('account:profile.workOn.missed', {
+          missed: weak.missed,
+          total: weak.latest.length,
+        })}
+        trailing={<Answers latest={weak.latest} />}
+        render={<DrillLink weak={weak} />}
+      />
+    </li>
+  )
+}
+
+export function WorkOnPreview() {
+  const { t } = useTranslation('account')
+  const answers = useProgress(selectAllAnswers)
+  const groups = useMemo(() => byKind(weakestSkills(answers)), [answers])
+  return (
+    <ProfileSection
+      fold="workOn"
+      title={t('profile.workOn.title')}
+      info={t('profile.workOn.info', { last: EVIDENCE_SIZE, after: WEAK_AFTER })}
+    >
+      {groups.length === 0 ? (
+        <ProfileList>
+          <ProfileEmpty text={t('profile.workOn.none', { after: WEAK_AFTER })} />
+        </ProfileList>
+      ) : (
+        <div className="grid gap-3 lg:grid-cols-2 lg:items-start lg:gap-x-8">
+          {groups.map((group) => (
+            <Group
+              key={group.kind}
+              title={t(`profile.workOn.${group.kind}`)}
+              list
+              className="lg:[&_[data-slot=row-chevron]]:hidden"
+            >
+              {group.weak.map((weak) => (
+                <WeakRow key={weak.skill} weak={weak} />
+              ))}
+            </Group>
+          ))}
+        </div>
+      )}
+    </ProfileSection>
+  )
+}
