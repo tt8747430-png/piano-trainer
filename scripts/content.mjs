@@ -1,6 +1,6 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
 import { loadEnv } from 'vite'
-import { contentServer, root, snapshotKindRecords } from './content-files.mjs'
+import { contentServer, root } from './content-files.mjs'
 
 const vite = await contentServer()
 try {
@@ -16,12 +16,6 @@ try {
       read: () => (existsSync(file) ? readFileSync(file, 'utf8') : undefined),
       write: (text) => writeFileSync(file, text),
     },
-    fromFiles: (await snapshotKindRecords(vite)).map(({ kind, id, version, body }) => ({
-      kind,
-      id,
-      version,
-      body,
-    })),
     log: (line) => console.log(`content: ${line}`),
   })
 } catch (thrown) {

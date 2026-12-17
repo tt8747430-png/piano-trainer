@@ -200,8 +200,6 @@ export interface CollectionPlan {
   readonly entries: readonly (PieceId | Listing)[]
 }
 
-export const definePiece = (piece: Piece): Piece => piece
-
 export const defineListing = (listing: Omit<Listing, 'kind'>): Listing => ({
   ...listing,
   kind: 'listing',

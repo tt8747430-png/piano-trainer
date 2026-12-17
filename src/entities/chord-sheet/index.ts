@@ -30,4 +30,3 @@ export {
 } from './model/selectors'
 export { ChordSheetsStoreProvider, useChordSheets, useChordSheetsStoreApi } from './model/context'
 export type { ChordSheetSong } from './model/sheet-set-schema'
-export { CHORD_SHEET_SET } from './content/songs'

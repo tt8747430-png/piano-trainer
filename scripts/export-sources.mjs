@@ -1,11 +1,13 @@
-import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
+import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
 import { isDeepStrictEqual } from 'node:util'
-import { contentServer, root, snapshotKindRecords } from './content-files.mjs'
+import { contentServer, root } from './content-files.mjs'
 
 const vite = await contentServer()
-const { contentSources, compileText } = await vite.ssrLoadModule('/src/features/edit-text/index.ts')
-const rows = await snapshotKindRecords(vite)
+const load = (path) => vite.ssrLoadModule(path)
+const { contentSources, compileText } = await load('/src/features/edit-text/index.ts')
+const { CONTENT_SNAPSHOT_FILE } = await load('/src/shared/api/content/snapshot-file.ts')
+const rows = JSON.parse(readFileSync(`${root}${CONTENT_SNAPSHOT_FILE}`, 'utf8'))
 
 const out = `${root}content-export/sources`
 rmSync(out, { recursive: true, force: true })

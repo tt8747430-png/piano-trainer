@@ -34,11 +34,6 @@ export interface OwnCourseTemplate extends Omit<TemplateRecord, 'lessons'> {
   readonly lessons: readonly Lesson[]
 }
 
-export const templateRecord = ({ lessons, ...template }: OwnCourseTemplate): TemplateRecord => ({
-  ...template,
-  lessons: lessons.map((lesson) => lesson.id),
-})
-
 export const parseTemplate = (id: string, body: unknown): Parsed<TemplateRecord> =>
   parseRow(published, id, body)
 

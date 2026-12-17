@@ -1,5 +1,5 @@
 export type { About } from '../model/about'
 export { aboutSchema, parseLesson } from '../model/lesson-schema'
-export type { Lesson, LessonBlock } from '../model/types'
+export type { Lesson } from '../model/types'
 export { lessonById, lessonPlace } from '../model/selectors'
 export { sectionsOf, sectionsSource } from '../model/lesson-source'

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseLesson } from '@/entities/lesson'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
-import { parseTemplate, parseTemplateDraft, templateRecord } from './template'
+import { parseTemplate, parseTemplateDraft } from './template'
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -33,15 +33,6 @@ describe('parseTemplate', () => {
     }),
   )('reads the template lesson row %s as it is written', (_, id, row) => {
     expect(parseLesson(id, row)).toStrictEqual({ ok: true, value: row })
-  })
-
-  it('names its lessons by id', () => {
-    const lesson = (id: string) => ({ id, title: text(id), summary: text(id), sections: [] })
-    const parsed = parseTemplate('two-weeks', template())
-    expect(
-      parsed.ok &&
-        templateRecord({ ...parsed.value, lessons: parsed.value.lessons.map(lesson) }).lessons,
-    ).toStrictEqual(['day-1', 'day-2'])
   })
 
   it.each([
