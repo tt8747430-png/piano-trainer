@@ -215,7 +215,7 @@ export function pieceKey(entry: Entry): Key {
 }
 
 export const PLAYER_KINDS = ['solo', 'section'] as const
-type PlayerKind = (typeof PLAYER_KINDS)[number]
+export type PlayerKind = (typeof PLAYER_KINDS)[number]
 
 export const INSTRUMENTS = ['piano', 'organ', 'voice', 'chords', 'other'] as const
 export type Instrument = (typeof INSTRUMENTS)[number]

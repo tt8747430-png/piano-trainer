@@ -376,7 +376,7 @@ export const player: LocaleResources['player'] = {
   },
   rail: {
     notation: 'Аккомп.',
-    instruments: 'Инструменты',
+    instruments: 'Исполнители',
     layout: 'Макет',
     versions: 'Версии',
     view: 'Вид',

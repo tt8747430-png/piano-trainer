@@ -1,12 +1,16 @@
 import {
   defaultLyricsStaff,
+  instrumentNamed,
+  playersOf,
   restaffedPlayers,
+  type CastEdit,
   staffName,
   type StaffName,
   type Draft,
   type DraftStaff,
 } from '@/entities/piece'
 import type { Clef } from '@/shared/lib/music'
+import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
 import { verseCount } from './lyrics'
 
 function restaffed(draft: Draft, placeOf: (place: number) => number | null): Draft {
@@ -68,7 +72,7 @@ export function removeStaff(draft: Draft, place: number): Draft {
   }
 }
 
-export function renameStaff(draft: Draft, place: number, text: string): Draft {
+function renameStaff(draft: Draft, place: number, text: string): Draft {
   const name = staffName(text)
   return withStaff(draft, place, (staff) => {
     if (name === staff.name) return staff
@@ -114,7 +118,7 @@ export function orderStaves(draft: Draft, order: readonly number[]): Draft {
   }
 }
 
-export function setStaffInstrument(
+function setStaffInstrument(
   draft: Draft,
   place: number,
   instrument: { readonly name?: StaffName; readonly clef: Clef },
@@ -128,4 +132,64 @@ export function setStaffInstrument(
     }
     return changed.clef === staff.clef && changed.name === staff.name ? staff : changed
   })
+}
+
+function withOwnerOf(
+  draft: Draft,
+  place: number,
+  name: StaffName | undefined,
+  instrument: boolean,
+): Draft {
+  if (draft.players === undefined) return draft
+  const staff = singleStaff(place)
+  return {
+    ...draft,
+    players: draft.players.map((player) => {
+      if (!player.staves.includes(staff) || player.staves.length > 1) return player
+      const { name: _was, ...nameless } = player
+      return {
+        ...nameless,
+        ...(name === undefined ? {} : { name }),
+        ...(instrument ? { instrument: instrumentNamed(name) } : {}),
+      }
+    }),
+  }
+}
+
+export const setInstrumentOf = (
+  draft: Draft,
+  place: number,
+  instrument: { readonly name?: StaffName; readonly clef: Clef },
+): Draft => {
+  const next = setStaffInstrument(draft, place, instrument)
+  return next === draft ? draft : withOwnerOf(next, place, next.staves[place]?.name, true)
+}
+
+export function renameStaffOf(draft: Draft, place: number, text: string): Draft {
+  const next = renameStaff(draft, place, text)
+  return next === draft ? draft : withOwnerOf(next, place, next.staves[place]?.name, false)
+}
+
+export function renamePlayer(draft: Draft, id: string, text: string): Draft {
+  const players = playersOf(draft)
+  const player = players.find((each) => each.id === id)
+  if (!player) return draft
+  const name = staffName(text)
+  const renamed = player.staves
+    .filter(isSingleStaff)
+    .reduce((kept, staff) => renameStaff(kept, staffPlace(staff), text), draft)
+  const { name: _was, ...nameless } = player
+  const changed = name === undefined ? nameless : { ...nameless, name }
+  if (JSON.stringify(changed) === JSON.stringify(player) && renamed === draft) return draft
+  return { ...renamed, players: players.map((each) => (each.id === id ? changed : each)) }
+}
+
+export function withCast(draft: Draft, cast: CastEdit): Draft {
+  if (
+    JSON.stringify(cast.players) === JSON.stringify(playersOf(draft)) &&
+    JSON.stringify(cast.groups) === JSON.stringify(draft.groups ?? null) &&
+    draft.players !== undefined
+  )
+    return draft
+  return { ...draft, players: cast.players, groups: cast.groups }
 }

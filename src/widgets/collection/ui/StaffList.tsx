@@ -2,7 +2,7 @@ import { DndContext } from '@dnd-kit/core'
 import { restrictToVerticalAxis } from '@dnd-kit/modifiers'
 import { SortableContext, verticalListSortingStrategy } from '@dnd-kit/sortable'
 import { Ellipsis, Eye, EyeOff, Mic, Music, PencilLine, Plus } from 'lucide-react'
-import { useState, type ReactNode } from 'react'
+import { Fragment, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery, useSortableList, useSortableItem } from '@/shared/lib'
 import {
@@ -13,6 +13,7 @@ import {
   placeIn,
   useDragWords,
   type MenuAction,
+  type MenuItem,
 } from '@/shared/ui'
 import { Input } from '@/shared/ui/primitives/input'
 
@@ -21,6 +22,8 @@ type StaffGlyph = 'voice' | 'piano' | 'staff'
 export interface StaffRow {
   readonly key: string
   readonly name: string
+  readonly detail?: string | undefined
+  readonly group?: string | undefined
   readonly glyph: StaffGlyph
   readonly movable: boolean
   readonly solo: boolean
@@ -28,20 +31,30 @@ export interface StaffRow {
   readonly onSolo: () => void
   readonly onShow: (shown: boolean) => void
   readonly onRename?: ((name: string) => void) | undefined
+  readonly actions: readonly MenuItem[]
+}
+
+export interface StaffGroupHead {
+  readonly key: string
+  readonly name: string
   readonly actions: readonly MenuAction[]
 }
 
 const GLYPHS = { voice: Mic, piano: KeysIcon, staff: Music } as const
 
+const BRACKETED = '-my-1 ms-6 py-1 ps-2 shadow-[inset_2px_0_0_var(--color-foreground)]'
+
 const ROUND = 'grid shrink-0 cursor-pointer place-items-center rounded-pill transition-colors'
 
 function RowName({
   name,
+  detail,
   renaming,
   onRename,
   onDone,
 }: {
   name: string
+  detail?: string | undefined
   renaming: boolean
   onRename?: ((name: string) => void) | undefined
   onDone: () => void
@@ -49,7 +62,14 @@ function RowName({
   const { t } = useTranslation('editor')
   const [text, setText] = useState(name)
   if (!renaming || !onRename)
-    return <span className="min-w-0 flex-1 truncate font-semibold">{name}</span>
+    return (
+      <span className="flex min-w-0 flex-1 flex-col">
+        <span className="truncate font-semibold">{name}</span>
+        {detail ? (
+          <span className="truncate text-footnote text-muted-foreground">{detail}</span>
+        ) : null}
+      </span>
+    )
   const keep = () => {
     if (text.trim() !== name) onRename(text)
     onDone()
@@ -92,7 +112,7 @@ function RowCard({
     <>
       <div
         className={cn(
-          'flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control bg-muted',
+          'flex min-h-12 min-w-0 flex-1 items-center gap-2 rounded-control bg-muted py-1',
           laptop ? 'ps-3 pe-1 text-subhead' : 'ps-4 pe-1.5 text-base',
         )}
       >
@@ -100,6 +120,7 @@ function RowCard({
         <RowName
           key={renaming ? 'renaming' : 'name'}
           name={row.name}
+          detail={row.detail}
           renaming={renaming}
           onRename={row.onRename}
           onDone={onDone}
@@ -179,7 +200,11 @@ function SortableRow({ row, children }: { row: StaffRow; children: ReactNode }) 
     <li
       ref={setNodeRef}
       style={style}
-      className={cn('flex items-center gap-1', isDragging && 'relative z-10')}
+      className={cn(
+        'flex items-center gap-1',
+        row.group !== undefined && BRACKETED,
+        isDragging && 'relative z-10',
+      )}
     >
       <DragHandle
         label={t('instruments.move', { staff: row.name })}
@@ -192,14 +217,42 @@ function SortableRow({ row, children }: { row: StaffRow; children: ReactNode }) 
   )
 }
 
+function GroupHead({ group }: { group: StaffGroupHead }) {
+  const { t } = useTranslation('editor')
+  const more = t('instruments.groupMore', { group: group.name })
+  return (
+    <li className="flex min-h-11 items-center gap-2 ps-6">
+      <span className="min-w-0 flex-1 truncate text-footnote font-semibold text-muted-foreground">
+        {group.name}
+      </span>
+      <ActionMenu
+        label={more}
+        align="end"
+        trigger={<Ellipsis aria-hidden className="size-6" />}
+        render={
+          <button
+            type="button"
+            aria-label={more}
+            title={more}
+            className={cn(ROUND, 'size-11 text-foreground hover:bg-muted')}
+          />
+        }
+        actions={group.actions}
+      />
+    </li>
+  )
+}
+
 export function StaffList({
   label,
   rows,
+  groups = [],
   onMove,
   onNew,
 }: {
   label: string
   rows: readonly StaffRow[]
+  groups?: readonly StaffGroupHead[]
   onMove: (order: string[]) => void
   onNew?: (() => void) | undefined
 }) {
@@ -230,20 +283,39 @@ export function StaffList({
       <DndContext {...sortable.dnd} accessibility={words} modifiers={[restrictToVerticalAxis]}>
         <SortableContext items={[...sortable.items]} strategy={verticalListSortingStrategy}>
           <ul aria-label={label} className="flex flex-col gap-2">
-            {sortable.items.map((key) => {
+            {sortable.items.map((key, at) => {
               const row = byKey.get(key)
-              return row ? (
-                <SortableRow key={key} row={row}>
-                  {card(row)}
-                </SortableRow>
-              ) : null
+              if (!row) return null
+              const before = byKey.get(sortable.items[at - 1] ?? '')
+              const head =
+                row.group !== undefined && before?.group !== row.group
+                  ? groups.find((group) => group.key === row.group)
+                  : undefined
+              return (
+                <Fragment key={key}>
+                  {head ? <GroupHead group={head} /> : null}
+                  <SortableRow row={row}>{card(row)}</SortableRow>
+                </Fragment>
+              )
             })}
-            {fixed.map((row) => (
-              <li key={row.key} className="flex items-center gap-1">
-                <span aria-hidden className="w-5 shrink-0" />
-                {card(row)}
-              </li>
-            ))}
+            {fixed.map((row, at) => {
+              const before = at === 0 ? byKey.get(sortable.items.at(-1) ?? '') : fixed[at - 1]
+              const head =
+                row.group !== undefined && before?.group !== row.group
+                  ? groups.find((group) => group.key === row.group)
+                  : undefined
+              return (
+                <Fragment key={row.key}>
+                  {head ? <GroupHead group={head} /> : null}
+                  <li
+                    className={cn('flex items-center gap-1', row.group !== undefined && BRACKETED)}
+                  >
+                    <span aria-hidden className="w-5 shrink-0" />
+                    {card(row)}
+                  </li>
+                </Fragment>
+              )
+            })}
           </ul>
         </SortableContext>
       </DndContext>

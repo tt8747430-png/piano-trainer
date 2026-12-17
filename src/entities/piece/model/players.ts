@@ -91,7 +91,7 @@ export function choirPairOf(
   return undefined
 }
 
-function instrumentOf(name: StaffName | undefined): Instrument {
+export function instrumentNamed(name: StaffName | undefined): Instrument {
   const words = nameWords(name)
   for (const instrument of ['piano', 'organ'] as const)
     if (words.some((text) => KEYBOARD[instrument]?.includes(firstWord(text)))) return instrument
@@ -131,7 +131,7 @@ function derivedPlayers(cast: Cast, free: readonly StaffId[]): Player[] {
       open = { player, name: staff.name }
       return
     }
-    const instrument = instrumentOf(staff.name)
+    const instrument = instrumentNamed(staff.name)
     const player: Player = {
       id: staffPlayerId(place),
       ...(staff.name === undefined ? {} : { name: staff.name }),
@@ -210,7 +210,7 @@ function savedPlayer(saved: unknown): Player | null {
     ...(name === undefined ? {} : { name }),
     ...(short === undefined ? {} : { short }),
     kind: isPlayerKind(saved.kind) ? saved.kind : 'solo',
-    instrument: isInstrument(saved.instrument) ? saved.instrument : instrumentOf(name),
+    instrument: isInstrument(saved.instrument) ? saved.instrument : instrumentNamed(name),
     staves,
     ...(saved.chords === true ? { chords: true } : {}),
   }

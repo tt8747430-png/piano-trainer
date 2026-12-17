@@ -23,6 +23,7 @@ import type { PitchFrom } from './letter-pitch'
 import type { OssiaEdit } from './ossia'
 import type { NoteFlag } from './stems'
 import {
+  type CastEdit,
   type HeaderField,
   type LayoutFormat,
   type LayoutRef,
@@ -250,6 +251,8 @@ export type EditorAction =
     }
   | { readonly type: 'removeStaff'; readonly place: number; readonly count?: number }
   | { readonly type: 'renameStaff'; readonly place: number; readonly name: string }
+  | { readonly type: 'renamePlayer'; readonly id: string; readonly name: string }
+  | { readonly type: 'cast'; readonly cast: CastEdit }
   | { readonly type: 'moveStaff'; readonly from: number; readonly to: number }
   | { readonly type: 'orderStaves'; readonly order: readonly number[] }
   | {

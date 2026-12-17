@@ -76,10 +76,24 @@ export {
 export {
   choirPairOf,
   groupsOf,
+  instrumentNamed,
   playersOf,
   restaffedPlayers,
   type ChoirVoice,
 } from './model/players'
+export {
+  changedGroup,
+  changedPlayer,
+  isSplittable,
+  joinedPlayer,
+  nextJoinable,
+  playerInGroup,
+  playerInNewGroup,
+  splitPlayer,
+  staffOrderFor,
+  withoutGroup,
+  type CastEdit,
+} from './model/cast'
 export type { Player } from './model/types'
 export {
   condenseGroupsOf,

@@ -26,7 +26,7 @@ import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { transposedKey } from '@/shared/lib/music'
 import type { MenuItem } from '@/shared/ui'
-import { fullLayout, type Piece, barAt, type Draft } from '@/entities/piece'
+import { fullLayout, playersOf, type Piece, barAt, type Draft } from '@/entities/piece'
 import {
   PhoneScoreBand,
   RECALL_COMBO,
@@ -42,7 +42,7 @@ import type { EditorDraft } from '../model/editor-draft'
 import { TAKES_PAGE } from '../model/use-editor-takes'
 import { useRecordTake } from '../model/use-record-take'
 import { EditorAudio, EditorVersions, EditorView } from './EditorRail'
-import { InstrumentsPanel } from './InstrumentsPanel'
+import { PlayersPanel } from './PlayersPanel'
 import { LayoutPanel } from './LayoutPanel'
 import { PropertiesPanel } from './PropertiesPanel'
 
@@ -83,9 +83,7 @@ export function EditorBand({
   const draftKey = useEditorState((state) => state.draft.key)
   const bar = useEditorState((state) => barAt(state.draft, state.caret).index + 1)
   const count = useTakes((state) => selectTakesOf(state, takes.pieceId).length)
-  const instruments = useEditorState(
-    (state) => state.draft.staves.length + (state.draft.leadSheet ? 0 : 1),
-  )
+  const instruments = useEditorState((state) => playersOf(state.draft).length)
   const pageSize = useEditorState((state) => fullLayout(state.draft.layouts.score).pageSize)
   const [popped, setPopped] = useState<Popped | null>(null)
   const shareSong = useShareSong()
@@ -213,7 +211,7 @@ export function EditorBand({
         icon: Piano,
         label: t('rail.instruments'),
         value: String(instruments),
-        page: <InstrumentsPanel />,
+        page: <PlayersPanel />,
       },
       {
         key: 'layout',

@@ -48,7 +48,7 @@ import type { EditorPanel } from '../model/edit-search'
 import { useEditorStaves } from '../model/use-editor-staves'
 import { isNotationCategory } from '../model/palette-categories'
 import { NotationPanel } from './NotationPanel'
-import { InstrumentsPanel } from './InstrumentsPanel'
+import { PlayersPanel } from './PlayersPanel'
 import { LayoutPanel } from './LayoutPanel'
 
 const PANEL_LEAST = 280
@@ -184,7 +184,7 @@ export function EditorRail({
               ) : panel === 'notation' ? (
                 <NotationPanel title={t('editor:accompany.title')} onFold={fold} />
               ) : panel === 'instruments' ? (
-                <InstrumentsPanel onFold={fold} />
+                <PlayersPanel onFold={fold} />
               ) : panel === 'layout' ? (
                 <RailPanel title={t('rail.layout')} onFold={fold}>
                   <LayoutPanel />

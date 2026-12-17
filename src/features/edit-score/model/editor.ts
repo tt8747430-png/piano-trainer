@@ -174,9 +174,11 @@ import {
   orderStaves,
   placeAfterMove,
   removeStaff,
-  renameStaff,
+  renamePlayer,
+  renameStaffOf,
+  setInstrumentOf,
   setStaffClef,
-  setStaffInstrument,
+  withCast,
 } from './staves'
 import { setKey, setTempo, setTempoMark, transpose } from './settings'
 import { accompany } from './accompany'
@@ -1048,7 +1050,15 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       })
     }
     case 'renameStaff':
-      return commit(state, renameStaff(draft, action.place, action.name))
+      return commit(state, renameStaffOf(draft, action.place, action.name))
+    case 'renamePlayer': {
+      const next = renamePlayer(draft, action.id, action.name)
+      return next === draft ? state : commit(state, next)
+    }
+    case 'cast': {
+      const next = withCast(draft, action.cast)
+      return next === draft ? state : commit(state, next)
+    }
     case 'moveStaff': {
       const next = moveStaff(draft, action.from, action.to)
       if (next === draft) return state
@@ -1070,7 +1080,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'staffInstrument':
       return commit(
         state,
-        setStaffInstrument(draft, action.place, {
+        setInstrumentOf(draft, action.place, {
           ...(action.name === undefined ? {} : { name: action.name }),
           clef: action.clef,
         }),

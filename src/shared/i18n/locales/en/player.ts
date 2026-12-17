@@ -361,7 +361,7 @@ export const player = {
   },
   rail: {
     notation: 'Accomp.',
-    instruments: 'Instruments',
+    instruments: 'Players',
     layout: 'Layout',
     versions: 'Versions',
     view: 'View',
