@@ -1,7 +1,7 @@
 import { execFileSync } from 'node:child_process'
 import { mkdirSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
-import { PLAN, TRAINER, firstOpen, read, section } from '../loop/paths.mjs'
+import { PLAN, TRAINER, firstOpen, read, section } from '../skills/work-loop/scripts/paths.mjs'
 
 const event = process.argv[2] ?? 'SessionStart'
 const CAP = 9500
@@ -53,8 +53,10 @@ const commits = run('git', ['log', '--oneline', '-5']).out
 const parts = [
   [
     'Session context, printed by .claude/hooks/session-context.mjs. Trust no summary or memory over it: check claims',
-    'against the code, git log or the artifact. Work the Queue top to bottom from Now; every new owner ask goes into',
-    `${PLAN} first, verbatim; keep Now current (node .claude/loop/loop.mjs now) as each step ends.`,
+    'against the code, git log or the artifact. Every new owner ask goes into',
+    `${PLAN} first, verbatim. A loop follows the work-loop skill; keep Now current as each step ends.`,
+    'Before any HTML, CSS or client-side JS work, load the modern-web-guidance skill.',
+    'How the owner works: the piano-way skill. Map of both repos: CLAUDE.md.',
     `Shown here: the essentials, cut to fit Claude Code's 10,000-character limit. The full text: ${FULL}.`,
   ].join('\n'),
   section(plan, '## Now'),

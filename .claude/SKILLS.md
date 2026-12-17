@@ -8,17 +8,35 @@ session is set up the same as a local one. The settings live in `.claude/setting
 
 | What | Where | Effect |
 |---|---|---|
-| Repo skills | `.claude/skills/` | Committed; load everywhere |
+| Project skills | `.claude/skills/` (not in `skills-lock.json`) | Ours; committed; never auto-updated |
+| Third-party skills | `.claude/skills/` (in `skills-lock.json`) | Committed; auto-updated at startup |
 | Skill versions | `skills-lock.json` | Source and commit of each repo skill, for `npx skills update` |
 | Auto-update | SessionStart hook in `.claude/settings.json` | Runs `npx skills update -p -y` in the background at startup |
 | Plugins | `enabledPlugins` in `.claude/settings.json` | vercel and supabase, from `claude-plugins-official` |
 | MCP servers | `.mcp.json` + `enabledMcpjsonServers` | supabase |
 | Turned-off skills | `skillOverrides` in `.claude/settings.json` | Duplicates of repo skills, and skills unrelated to this app |
 
-Skills update with `npx skills update -p`. To add one: `npx skills add <owner/repo> --skill <name> -a claude-code -y`,
+Third-party skills update with `npx skills update -p`. Always load `modern-web-guidance` before HTML, CSS or client JS (`CLAUDE.md`). To add one: `npx skills add <owner/repo> --skill <name> -a claude-code -y`,
 then add it to the table below.
 
-## Repo skills: `.claude/skills/`
+## Project skills (ours, not auto-updated)
+
+Written for this repo; edit them in place (`writing-for-agents`). They win over every third-party skill.
+
+| Skill | Purpose |
+|---|---|
+| piano-way | How the owner works: quality bar, reference apps, who decides, planning, reporting. References: practices (which skill for which job), agent-brief |
+| work-loop | The loop: plan file, one item a step, never stop. Scripts: `scripts/loop.mjs` (now, commit), `scripts/paths.mjs` (shared with the hooks) |
+| piano-ui | The app's own UI rules over the upstream UI skills, and which upstream skill to load per job |
+| canvas-design | Designing a screen on the canvas first, then porting it |
+| design-review | Reviewing a screen or board: the checklist, edge lines, the seven questions, consistency, testing and the screenshot harness (`scripts/`) |
+| ux-writing | The words on a screen, en and ru |
+| research | What piano-data's example data holds and how to research; `scripts/index.mjs` writes its indexes |
+| choir-scores | The choir's MuseScore scores |
+
+Their history (the old skills, loop plan and ledger) is in `piano-data/archive/`; it's never read as instructions.
+
+## Third-party repo skills: `.claude/skills/` (auto-updated)
 
 | Skill | Source | Purpose |
 |---|---|---|
@@ -49,7 +67,10 @@ then add it to the table below.
 | seo-audit | firecrawl/firecrawl-claude-plugin | SEO checks |
 | ui-ux-pro-max | nextlevelbuilder/ui-ux-pro-max-skill | UI/UX design data: styles, palettes, font pairings, UX guidelines. Only this one of the repo's 7 skills (its `design` would replace Firecrawl's) |
 | no-ai-design-slop | mengto/skills | Catch generic AI-looking design choices and UI defects |
-| animate-expo | emilkowalski/skills | Animation in Expo / React Native |
+| animate-expo | emilkowalski/skills | Animation in Expo / React Native: not this web app; use `animate` |
+| emil-design-eng, animate, choreograph, animation-performance, animation-vocabulary, find-animation-opportunities, improve-animations, remove-animations, review-animations, apple-design, mobile-native, break-ui, pick-ui-library | emilkowalski/skills | UI craft and motion; read through `piano-ui`'s overrides |
+| make-interfaces-feel-better | jakubkrehel/make-interfaces-feel-better | Polish details and reviews; read through `piano-ui` |
+| ask-matt, codebase-design, diagnosing-bugs, grill-with-docs, grilling, handoff, prototype, tdd, to-spec, wait-what, writing-for-agents | mattpocock/skills | Engineering habits; `piano-way` › practices says where our rules win |
 | impeccable | pbakaus/impeccable, via `npx impeccable install --providers=claude --scope=project` | Design, critique, polish; product facts in `PRODUCT.md`, settings in `.impeccable/config.json`, helper agents in `.claude/agents/`. Not in `skills-lock.json`: update with `npx impeccable update` |
 
 The Mobbin skills need the Mobbin MCP tools and the Firecrawl skills need the Firecrawl connector;

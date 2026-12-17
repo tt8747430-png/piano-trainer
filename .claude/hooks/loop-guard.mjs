@@ -1,5 +1,5 @@
 import { readFileSync } from 'node:fs'
-import { PLAN, firstOpen, nowFields, read } from '../loop/paths.mjs'
+import { PLAN, firstOpen, nowFields, read } from '../skills/work-loop/scripts/paths.mjs'
 
 let input = {}
 try {
@@ -24,6 +24,6 @@ process.stdout.write(
       `If that item is done, start the queue's first open item: ${next.slice(0, 160)}. ` +
       `Nothing about how a feature behaves waits for the owner: build it as the reference app does. ` +
       `A running agent is no reason to stop: work on something else until it reports. ` +
-      `On "stop": node .claude/loop/loop.mjs now --loop stopped --reached "…".`,
+      `On "stop": node .claude/skills/work-loop/scripts/loop.mjs now --loop stopped --reached "…".`,
   }),
 )

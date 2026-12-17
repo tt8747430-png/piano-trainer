@@ -27,7 +27,8 @@
     "format": "prettier --write .",
     "icons": "pwa-assets-generator",
     "knip": "knip",
-    "cycles": "depcruise src --output-type err"
+    "cycles": "depcruise src --output-type err",
+    "corpus": "node scripts/import-corpus.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

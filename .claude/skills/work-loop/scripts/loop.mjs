@@ -1,17 +1,13 @@
 import { execFileSync } from 'node:child_process'
-import { readdirSync, readFileSync, statSync, writeFileSync } from 'node:fs'
-import { join, relative, resolve } from 'node:path'
+import { writeFileSync } from 'node:fs'
 import { DONE, PLAN, TRAINER, has, nowFields, read, where } from './paths.mjs'
 
-const USAGE = `node .claude/loop/loop.mjs <command> …  (from piano-trainer's root)
+const USAGE = `node .claude/skills/work-loop/scripts/loop.mjs <command> …  (from piano-trainer's root)
 
   now --reached "done, next" [--item "…"] [--area score-editor] [--loop running|stopped]
       rewrite the plan's Now
   commit -m "Subject" [-b "Body"] [--done "start of a queue item"] -- <files…>
-      Prettier on the files it can format, one commit by path, --done moving the item to done.md, then pushes
-  corpus <folder>
-      import every score under the folder and report each one that loses a
-      note or a word, in the import or in its MusicXML export`
+      Prettier on the files it can format, one commit by path, --done moving the item to done.md, then pushes`
 
 const [command, ...args] = process.argv.slice(2)
 const split = args.indexOf('--')
@@ -87,11 +83,7 @@ const commands = {
     }
 
     const git = (...list) => run('git', list)
-    const trailer = git('log', '-1', '--format=%B')
-      .split('\n')
-      .filter((line) => /^(Co-Authored-By|Claude-Session):/.test(line))
-      .join('\n')
-    const message = [subject, flag('-b'), trailer].filter(Boolean).join('\n\n')
+    const message = [subject, flag('-b')].filter(Boolean).join('\n\n')
 
     git('add', '-A', '--', ...staged)
     git('commit', '-q', '-m', message)
@@ -106,44 +98,6 @@ const commands = {
       }
     }
     console.log(`${git('log', '--oneline', '-1')} (pushed to ${branch})`)
-  },
-
-  async corpus() {
-    const folder = args[0] ? resolve(args[0]) : fail(USAGE)
-    const SCORE = /\.(mscz|mscx|mxl|musicxml)$/i
-    const scores = (dir) =>
-      readdirSync(dir)
-        .sort()
-        .flatMap((name) => {
-          const path = join(dir, name)
-          if (statSync(path).isDirectory()) return scores(path)
-          return SCORE.test(name) ? [path] : []
-        })
-    const { createServer } = await import('vite')
-    const vite = await createServer({
-      root: TRAINER,
-      mode: 'test',
-      server: { middlewareMode: true, hmr: false },
-      appType: 'custom',
-      logLevel: 'error',
-    })
-    try {
-      const { importLosses } = await vite.ssrLoadModule(
-        '/src/features/files/testing/import-check.ts',
-      )
-      const found = scores(folder)
-      let lossy = 0
-      for (const path of found) {
-        const losses = await importLosses(new Uint8Array(readFileSync(path)), path)
-        if (!losses.length) continue
-        lossy += 1
-        console.log(`${relative(folder, path)}: ${losses.join('; ')}`)
-      }
-      console.log(`${found.length - lossy} of ${found.length} scores whole`)
-      process.exitCode = lossy ? 1 : 0
-    } finally {
-      await vite.close()
-    }
   },
 }
 

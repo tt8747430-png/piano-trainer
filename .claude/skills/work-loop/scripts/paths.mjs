@@ -2,7 +2,7 @@ import { existsSync, readFileSync } from 'node:fs'
 import { join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
-export const TRAINER = resolve(fileURLToPath(new URL('../..', import.meta.url)))
+export const TRAINER = resolve(fileURLToPath(new URL('../../../..', import.meta.url)))
 
 export const PLAN = '.claude/loop/plan.md'
 export const DONE = '.claude/loop/done.md'
