@@ -30,7 +30,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { DangerGroup, RowButton, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
+import { Group, Row, SettingsWindow, ThingHead } from '@/shared/ui'
 import { PublishRow } from '@/widgets/document'
 import { useSongByline } from '../model/use-song-byline'
 import { useSongPublish } from '../model/use-song-publish'
@@ -139,9 +139,9 @@ export function SongSettingsWindow({
         <div className="flex flex-col gap-6">
           <ThingHead mark={<SongCoverPicker piece={piece} />} name={title} line={byline} />
           {inLibrary ? (
-            <SettingsGroup flush title={t('settings.library')}>
+            <Group title={t('settings.library')}>
               {archived || !library.actions.some((each) => each.key === 'move') ? null : (
-                <RowButton
+                <Row
                   title={t('settings.folder')}
                   value={folder}
                   opens
@@ -149,9 +149,9 @@ export function SongSettingsWindow({
                 />
               )}
               {duplicate ? (
-                <RowButton tone="link" title={t('settings.duplicate')} onClick={duplicate} />
+                <Row tone="link" title={t('settings.duplicate')} onClick={duplicate} />
               ) : null}
-              <RowButton
+              <Row
                 tone="link"
                 title={t(archived ? 'songs:library.restore' : 'songs:library.archive')}
                 onClick={() =>
@@ -160,11 +160,11 @@ export function SongSettingsWindow({
                     ?.onSelect()
                 }
               />
-            </SettingsGroup>
+            </Group>
           ) : null}
-          <SettingsGroup flush title={t('settings.share')}>
+          <Group title={t('settings.share')}>
             {item ? (
-              <RowButton
+              <Row
                 title={t('editor:publishPage.open')}
                 value={t(
                   publishing.state === 'published'
@@ -179,25 +179,23 @@ export function SongSettingsWindow({
             ) : original ? (
               <OriginalPublishRow piece={original} onOpen={toPublish} />
             ) : null}
-            {shareable ? (
-              <RowButton tone="link" title={t('settings.shareLink')} onClick={share} />
-            ) : null}
-            <RowButton
+            {shareable ? <Row tone="link" title={t('settings.shareLink')} onClick={share} /> : null}
+            <Row
               title={t('songs:export.action')}
               value={t('settings.exportLine')}
               opens
               onClick={() => onPage('export')}
             />
-          </SettingsGroup>
+          </Group>
           {ownMusic ? (
             <div ref={danger} className="-mt-2">
-              <DangerGroup>
-                <RowButton
+              <Group tone="danger">
+                <Row
                   tone="danger"
                   title={t(ownMusic.kind === 'song' ? 'settings.deleteSong' : 'reset')}
                   onClick={() => (ownMusic.kind === 'song' ? trash(ownMusic.id) : setAsking(true))}
                 />
-              </DangerGroup>
+              </Group>
             </div>
           ) : null}
         </div>

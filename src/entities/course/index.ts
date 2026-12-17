@@ -29,5 +29,11 @@ export {
   parseCourseRecordDraft,
   type CourseOrder,
 } from './model/course-schema'
+export {
+  compileCatalog,
+  compileCourse,
+  decompileCatalog,
+  decompileCourse,
+} from './model/course-source'
 export { SHELF_PAINT } from './ui/course-look'
 export { useStepTitle } from './ui/use-step-title'

@@ -3,7 +3,7 @@ import type { PieceId } from '@/entities/piece'
 import { selectLessonDone, useProgress } from '@/entities/progress'
 import { loopParam } from '@/features/playback'
 import { OPEN_PLAINLY } from '@/shared/lib'
-import { RowLink } from '@/shared/ui'
+import { Row } from '@/shared/ui'
 import type { ChangeLesson, PatternLesson, SequenceLesson } from '../model/section-lessons'
 import { LessonStatus } from './LessonStatus'
 
@@ -24,7 +24,8 @@ export function LessonRow({
 }) {
   const done = useProgress(selectLessonDone(lesson.key))
   return (
-    <RowLink
+    <Row
+      as="link"
       title={title}
       trailing={<LessonStatus done={done} />}
       render={

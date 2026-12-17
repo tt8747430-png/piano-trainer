@@ -1,7 +1,7 @@
 import { Children, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { SWING_FEELS, type SwingFeel } from '@/shared/lib/schedule'
-import { Labelled, MenuSection, PictureTiles } from '@/shared/ui'
+import { Group, Labelled, PictureTiles } from '@/shared/ui'
 import { SwingPicture } from './SwingPicture'
 
 export function SwingField({
@@ -41,9 +41,9 @@ export function PlayingSection({
   const { t } = useTranslation('player')
   if (swing === null && Children.toArray(children).length === 0) return null
   return (
-    <MenuSection title={t('playing')} className="gap-5">
+    <Group surface="bare" title={t('playing')} className="gap-5">
       {swing === null ? null : <SwingField swing={swing} onSwing={onSwing} />}
       {children}
-    </MenuSection>
+    </Group>
   )
 }

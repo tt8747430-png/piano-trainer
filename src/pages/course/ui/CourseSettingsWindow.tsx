@@ -7,7 +7,7 @@ import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { RowButton, RowLink, say, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
+import { Group, Row, say, SettingsWindow, ThingHead } from '@/shared/ui'
 import { useStanding } from '@/widgets/document'
 import { CourseMark } from './CourseMark'
 import { OwnCourseSettings } from './OwnCourseSettings'
@@ -44,17 +44,18 @@ export function CourseSettingsWindow({
           line={t('settings.courseLine', { count: course.lessons.length })}
         />
         {editsContent(account) ? (
-          <SettingsGroup flush title={t('settings.course')}>
-            <RowLink
+          <Group title={t('settings.course')}>
+            <Row
+              as="link"
               title={t('edit.course.shelf')}
               value={t(`shelves.${course.shelf}`)}
               render={<Link to="/courses" search={{ edit: true }} />}
             />
-          </SettingsGroup>
+          </Group>
         ) : null}
-        <SettingsGroup flush title={t('settings.share')}>
-          <RowButton tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
-        </SettingsGroup>
+        <Group title={t('settings.share')}>
+          <Row tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
+        </Group>
         {editsContent(account) ? <CoursePublishing course={course} title={title} /> : null}
         <ResetStepsRow
           steps={courseStepIds(course)}

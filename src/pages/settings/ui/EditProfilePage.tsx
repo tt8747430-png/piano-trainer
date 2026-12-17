@@ -8,10 +8,10 @@ import {
   Avatar,
   BUILT_IN_AVATARS,
   FormField,
+  Group,
   isBuiltInAvatar,
-  RowButton,
+  Row,
   say,
-  SettingsGroup as Group,
   Sheet,
   SheetContent,
   Spinner,
@@ -225,8 +225,8 @@ function PhotoSheet({
               if (picked) void choose(picked)
             }}
           />
-          <Group flush>
-            <RowButton
+          <Group>
+            <Row
               title={t('editProfile.upload')}
               icon={ImageUp}
               paint="sky"
@@ -252,8 +252,8 @@ function PhotoSheet({
             </ul>
           </Group>
           {hasPhoto ? (
-            <Group flush>
-              <RowButton
+            <Group>
+              <Row
                 title={t('editProfile.removePhoto')}
                 icon={Trash2}
                 paint="sand"

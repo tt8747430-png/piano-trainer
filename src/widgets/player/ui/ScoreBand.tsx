@@ -24,14 +24,12 @@ import {
   BandPill,
   BandTransport,
   Dropdown,
-  GroupAction,
-  GroupRow,
-  GroupRows,
-  GroupSwitch,
+  Group,
   KeysIcon,
-  PanelPopover,
-  Stepper,
   type MenuItem,
+  PanelPopover,
+  Row,
+  Stepper,
   useRowSurface,
 } from '@/shared/ui'
 import { RecordRow, type BandRecord } from './RecordRow'
@@ -48,16 +46,20 @@ const HUNG: Readonly<Record<Popped, number>> = { options: -38, transpose: 10, mi
 
 function ChoiceRow({ choice }: { choice: BandChoice }) {
   return (
-    <GroupRow label={choice.label}>
-      <Dropdown
-        quiet
-        align="end"
-        label={choice.label}
-        value={chosenOf(choice)?.value ?? ''}
-        options={choice.options}
-        onChange={pickOf(choice)}
-      />
-    </GroupRow>
+    <Row
+      as="static"
+      title={choice.label}
+      control={
+        <Dropdown
+          quiet
+          align="end"
+          label={choice.label}
+          value={chosenOf(choice)?.value ?? ''}
+          options={choice.options}
+          onChange={pickOf(choice)}
+        />
+      }
+    />
   )
 }
 
@@ -92,19 +94,23 @@ function SteppedRow({
   const phone = useRowSurface() === 'sheet'
   if (phone)
     return (
-      <GroupRow label={label} className="py-1.5 pe-1.5">
-        <Stepper
-          label={label}
-          value={value}
-          min={min}
-          max={max}
-          step={step}
-          format={format}
-          onChange={onChange}
-          decrease={decrease}
-          increase={increase}
-        />
-      </GroupRow>
+      <Row
+        as="static"
+        title={label}
+        control={
+          <Stepper
+            label={label}
+            value={value}
+            min={min}
+            max={max}
+            step={step}
+            format={format}
+            onChange={onChange}
+            decrease={decrease}
+            increase={increase}
+          />
+        }
+      />
     )
   const stepButton = (by: -1 | 1) => {
     const name = by < 0 ? decrease : increase
@@ -123,13 +129,17 @@ function SteppedRow({
     )
   }
   return (
-    <GroupRow label={label}>
-      <span className="flex shrink-0 items-center gap-1">
-        {stepButton(-1)}
-        <span className="min-w-11 text-center tabular-nums">{format(value)}</span>
-        {stepButton(1)}
-      </span>
-    </GroupRow>
+    <Row
+      as="static"
+      title={label}
+      control={
+        <span className="flex shrink-0 items-center gap-1">
+          {stepButton(-1)}
+          <span className="min-w-11 text-center tabular-nums">{format(value)}</span>
+          {stepButton(1)}
+        </span>
+      }
+    />
   )
 }
 
@@ -159,32 +169,42 @@ export function FeelRows() {
   const rubato = useSettings((state) => selectPlayback(state).rubato)
   return (
     <>
-      <GroupRow label={t('band.espressivo.label')} setting="playback.espressivo">
-        <Dropdown
-          quiet
-          align="end"
-          label={t('band.espressivo.label')}
-          value={espressivo}
-          options={ESPRESSIVO_LEVELS.map((level) => ({
-            value: level,
-            label: t(`band.espressivo.${level}`),
-          }))}
-          onChange={(next) => setPlayback(store, { espressivo: next })}
-        />
-      </GroupRow>
-      <GroupRow label={t('band.rubato.label')} setting="playback.rubato">
-        <Dropdown
-          quiet
-          align="end"
-          label={t('band.rubato.label')}
-          value={rubato}
-          options={RUBATO_LEVELS.map((level) => ({
-            value: level,
-            label: t(`band.rubato.${level}`),
-          }))}
-          onChange={(next) => setPlayback(store, { rubato: next })}
-        />
-      </GroupRow>
+      <Row
+        as="static"
+        title={t('band.espressivo.label')}
+        setting="playback.espressivo"
+        control={
+          <Dropdown
+            quiet
+            align="end"
+            label={t('band.espressivo.label')}
+            value={espressivo}
+            options={ESPRESSIVO_LEVELS.map((level) => ({
+              value: level,
+              label: t(`band.espressivo.${level}`),
+            }))}
+            onChange={(next) => setPlayback(store, { espressivo: next })}
+          />
+        }
+      />
+      <Row
+        as="static"
+        title={t('band.rubato.label')}
+        setting="playback.rubato"
+        control={
+          <Dropdown
+            quiet
+            align="end"
+            label={t('band.rubato.label')}
+            value={rubato}
+            options={RUBATO_LEVELS.map((level) => ({
+              value: level,
+              label: t(`band.rubato.${level}`),
+            }))}
+            onChange={(next) => setPlayback(store, { rubato: next })}
+          />
+        }
+      />
     </>
   )
 }
@@ -194,9 +214,10 @@ export function BalanceRow() {
   const store = useSettingsStoreApi()
   const balance = useSettings((state) => selectPlayback(state).balance)
   return (
-    <GroupSwitch
+    <Row
+      as="switch"
       setting="playback.balance"
-      label={t('band.balance')}
+      title={t('band.balance')}
       checked={balance}
       onCheckedChange={(next) => setPlayback(store, { balance: next })}
     />
@@ -208,9 +229,10 @@ export function RepeatsRow() {
   const store = useSettingsStoreApi()
   const repeats = useSettings((state) => selectPlayback(state).repeats)
   return (
-    <GroupSwitch
+    <Row
+      as="switch"
       setting="playback.repeats"
-      label={t('band.repeats')}
+      title={t('band.repeats')}
       checked={repeats}
       onCheckedChange={(next) => setPlayback(store, { repeats: next })}
     />
@@ -222,9 +244,10 @@ export function RepeatsAfterJumpRow() {
   const store = useSettingsStoreApi()
   const again = useSettings((state) => selectPlayback(state).repeatsAfterJump)
   return (
-    <GroupSwitch
+    <Row
+      as="switch"
       setting="playback.repeatsAfterJump"
-      label={t('band.repeatsAfterJump')}
+      title={t('band.repeatsAfterJump')}
       checked={again}
       onCheckedChange={(next) => setPlayback(store, { repeatsAfterJump: next })}
     />
@@ -255,9 +278,10 @@ export function LowCpuRow() {
   const store = useSettingsStoreApi()
   const lean = useSettings((state) => selectPlayback(state).lowCpu)
   return (
-    <GroupSwitch
+    <Row
+      as="switch"
       setting="playback.lowCpu"
-      label={t('band.lowCpu')}
+      title={t('band.lowCpu')}
       checked={lean}
       onCheckedChange={(next) => setPlayback(store, { lowCpu: next })}
     />
@@ -269,9 +293,8 @@ export function NotesOffRow({ onRun }: { onRun: () => void }) {
   const phone = useRowSurface() === 'sheet'
   const mac = useShortcutsPlatform()
   return (
-    <GroupAction
-      label={t('band.notesOff')}
-      tone="ink"
+    <Row
+      title={t('band.notesOff')}
       keys={phone ? undefined : keysSaid(comboKeys(ALL_NOTES_OFF_KEYS, mac), mac)}
       onClick={onRun}
     />
@@ -293,9 +316,13 @@ export function TransposeRows({ transpose }: { transpose: BandTranspose }) {
         decrease={t('band.down')}
         increase={t('band.up')}
       />
-      <GroupRow label={t('band.key')} className={phone ? 'pe-4' : undefined}>
-        <span className={cn('text-muted-foreground', !phone && 'me-2')}>{transpose.key}</span>
-      </GroupRow>
+      <Row
+        as="static"
+        title={t('band.key')}
+        control={
+          <span className={cn('text-muted-foreground', !phone && 'me-2')}>{transpose.key}</span>
+        }
+      />
       {transpose.by === 0 ? null : (
         <button
           type="button"
@@ -406,7 +433,7 @@ export function ScoreBand({
             align="start"
             className="w-80"
           >
-            <GroupRows surface="band" label={t('common:playbackOptions')}>
+            <Group surface="band" label={t('common:playbackOptions')}>
               <SpeedRow playback={playback} />
               {practice.map((choice) => (
                 <ChoiceRow key={choice.key} choice={choice} />
@@ -418,7 +445,7 @@ export function ScoreBand({
               <FinalGapRow />
               <LowCpuRow />
               <NotesOffRow onRun={notesOff} />
-            </GroupRows>
+            </Group>
           </PanelPopover>
         }
         metronome={metronome !== 'off'}
@@ -442,9 +469,9 @@ export function ScoreBand({
             align="start"
             className="w-75"
           >
-            <GroupRows surface="band" label={t('band.transpose')}>
+            <Group surface="band" label={t('band.transpose')}>
               <TransposeRows transpose={transpose} />
-            </GroupRows>
+            </Group>
           </PanelPopover>
         ) : null}
         <PanelPopover

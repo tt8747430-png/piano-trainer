@@ -11,7 +11,7 @@ import {
 import { onlyTheChords, setSound, setStaffVolume } from '@/features/preferences'
 import { clefGlyph } from '@/shared/lib/music'
 import { RECORDING_SYNC } from '@/entities/piece'
-import { MenuSection, Stepper, VolumeSlider } from '@/shared/ui'
+import { Group, Stepper, VolumeSlider } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Switch } from '@/shared/ui/primitives/switch'
 
@@ -41,7 +41,7 @@ export function StavesSection({
       ? setSound(settings, { recording: percent })
       : setStaffVolume(settings, id, percent)
   return (
-    <MenuSection title={t('staves.title')} info={t('staves.about')}>
+    <Group surface="bare" title={t('staves.title')} info={t('staves.about')}>
       <div role="group" aria-label={t('staves.title')} className="overflow-hidden card">
         <div
           aria-hidden
@@ -141,6 +141,6 @@ export function StavesSection({
           {t('sound.onlyChords')}
         </Button>
       ) : null}
-    </MenuSection>
+    </Group>
   )
 }

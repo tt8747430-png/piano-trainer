@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { NetFailure } from '@/shared/api/network'
 import { Button } from '@/shared/ui/primitives/button'
-import { RowsLoading, Said } from '@/shared/ui'
+import { Group, Said } from '@/shared/ui'
 import type { Loaded } from '@/shared/lib'
 
 export function FailureLine({ reason }: { reason: NetFailure }) {
@@ -31,7 +31,7 @@ export function LoadedState<T>({
   children: (value: T) => ReactNode
 }) {
   const { t } = useTranslation('admin')
-  if (loaded.kind === 'loading') return <RowsLoading label={t('loading')} />
+  if (loaded.kind === 'loading') return <Group surface="bare" loading={t('loading')} />
   if (loaded.kind === 'failed')
     return (
       <Said

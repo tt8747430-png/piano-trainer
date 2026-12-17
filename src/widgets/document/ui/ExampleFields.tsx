@@ -5,7 +5,7 @@ import { BUILT_IN_PATTERNS, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@/shared/lib/music'
-import { Dropdown, InfoTip, KeyPicker, NotePicker, SwitchRow } from '@/shared/ui'
+import { Dropdown, InfoTip, KeyPicker, NotePicker, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 
@@ -30,8 +30,9 @@ export function VoicingsFields({
   return (
     <>
       <KeyPicker value={block.key ?? C_MAJOR} onChange={(key) => onChange({ ...block, key })} />
-      <SwitchRow
-        label={t('edit.doc.satb')}
+      <Row
+        as="switch"
+        title={t('edit.doc.satb')}
         checked={block.satb === true}
         onCheckedChange={(on) => onChange(on ? { ...block, satb: true } : unnamed)}
       />

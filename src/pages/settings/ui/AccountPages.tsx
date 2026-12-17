@@ -4,7 +4,7 @@ import { selectErrorReports, useSettings, useSettingsStoreApi } from '@/entities
 import { setErrorReports } from '@/features/preferences'
 import { useOnline } from '@/shared/lib'
 import { useAccount, useLearnerProfile } from '@/shared/lib/account'
-import { FormField, Problem, say, SettingsGroup as Group, SwitchRow } from '@/shared/ui'
+import { FormField, Group, Problem, Row, say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
@@ -102,9 +102,10 @@ export function ProfilePrivacyPage() {
     <SettingsScreen title={t('privacy.title')}>
       {account ? <ProfileShown /> : null}
       <Group>
-        <SwitchRow
+        <Row
+          as="switch"
           setting="errorReports"
-          label={t('privacy.errorReports')}
+          title={t('privacy.errorReports')}
           info={t('privacy.errorReportsSay')}
           checked={errorReports}
           onCheckedChange={(on) => setErrorReports(store, on)}
@@ -121,8 +122,9 @@ function ProfileShown() {
   const shown = state.kind === 'ready' && state.profile.public
   return (
     <Group>
-      <SwitchRow
-        label={t('privacy.show')}
+      <Row
+        as="switch"
+        title={t('privacy.show')}
         info={t('privacy.says')}
         checked={shown}
         disabled={state.kind !== 'ready' || !online}

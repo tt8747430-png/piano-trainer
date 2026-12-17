@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import type { StepId } from '@/entities/step'
-import { RowButton, SettingsGroup, say } from '@/shared/ui'
+import { Group, Row, say } from '@/shared/ui'
 import { resetSteps, restoreSteps } from '../reset-steps'
 
 export function ResetStepsRow({
@@ -18,8 +18,8 @@ export function ResetStepsRow({
   const { t } = useTranslation('common')
   const store = useProgressStoreApi()
   return (
-    <SettingsGroup flush title={t('progressGroup')}>
-      <RowButton
+    <Group title={t('progressGroup')}>
+      <Row
         tone="link"
         title={words.row}
         onClick={() => {
@@ -27,6 +27,6 @@ export function ResetStepsRow({
           say(words.done, { label: words.undo, onClick: () => restoreSteps(store, forgotten) })
         }}
       />
-    </SettingsGroup>
+    </Group>
   )
 }

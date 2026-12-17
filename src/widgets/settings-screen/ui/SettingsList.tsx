@@ -4,12 +4,9 @@ import { selectTheme, useSettings } from '@/entities/settings'
 import { useMidiSummary } from '@/features/playback'
 import { useAccount } from '@/shared/lib/account'
 import { useAppUpdate } from '@/shared/lib/app-update'
-import { RowLink, SettingsGroup } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 import { ADMIN_ENTRY, SETTINGS_GROUPS, type SettingsPageEntry } from '../model/sections'
 import { AccountCard } from './AccountCard'
-
-export const SETTINGS_ROWS =
-  '[&_[data-slot=settings-card]>*]:min-h-13 [&_[data-slot=settings-card]>*]:py-2'
 
 export function SettingsList() {
   const { t } = useTranslation(['settings', 'admin'])
@@ -25,18 +22,14 @@ export function SettingsList() {
     return undefined
   }
   return (
-    <div className="flex flex-col gap-4">
+    <div className="flex flex-col gap-6">
       <AccountCard />
       {SETTINGS_GROUPS.map((group) => (
-        <SettingsGroup
-          key={group.title}
-          flush
-          title={t(`settings:${group.title}`)}
-          className={SETTINGS_ROWS}
-        >
+        <Group key={group.title} title={t(`settings:${group.title}`)}>
           {group.pages.map((page) => (
-            <RowLink
+            <Row
               key={page.to}
+              as="link"
               title={t(`settings:${page.title}`)}
               icon={page.icon}
               paint={page.paint}
@@ -44,17 +37,18 @@ export function SettingsList() {
               render={<Link to={page.to} />}
             />
           ))}
-        </SettingsGroup>
+        </Group>
       ))}
       {account?.role === 'admin' ? (
-        <SettingsGroup flush className={SETTINGS_ROWS}>
-          <RowLink
+        <Group>
+          <Row
+            as="link"
             title={t('admin:title')}
             icon={ADMIN_ENTRY.icon}
             paint={ADMIN_ENTRY.paint}
             render={<Link to="/admin" />}
           />
-        </SettingsGroup>
+        </Group>
       ) : null}
     </div>
   )

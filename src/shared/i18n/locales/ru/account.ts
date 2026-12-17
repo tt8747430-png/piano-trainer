@@ -218,6 +218,7 @@ export const account: LocaleResources['account'] = {
       summary: '{{time}} · {{days}} из 7 дней',
       day: '{{day}}: {{time}}',
       empty: 'Сыграйте что-нибудь сегодня — и это появится здесь.',
+      goal: 'Цель: {{time}}',
     },
     notifications: {
       title: 'Уведомления',

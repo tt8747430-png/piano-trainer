@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 
 import { useTranslation } from 'react-i18next'
 import { APP_BUILD, APP_VERSION } from '@/shared/config'
-import { GroupLink, GroupRow, SettingsGroup } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
 const CREDITS = [
@@ -48,16 +48,20 @@ export function AboutPage() {
           </p>
         </div>
       </div>
-      <SettingsGroup flush>
-        <GroupRow label={t('aboutPage.licence')}>
-          <span className="text-end text-muted-foreground">{t('aboutPage.allRights')}</span>
-        </GroupRow>
-      </SettingsGroup>
-      <SettingsGroup flush title={t('aboutPage.legal')}>
-        <GroupLink label={t('help.privacy')} render={<Link to="/legal/privacy" />} />
-        <GroupLink label={t('help.terms')} render={<Link to="/legal/terms" />} />
-      </SettingsGroup>
-      <SettingsGroup flush title={t('aboutPage.credits')}>
+      <Group>
+        <Row
+          as="static"
+          title={t('aboutPage.licence')}
+          control={
+            <span className="text-end text-muted-foreground">{t('aboutPage.allRights')}</span>
+          }
+        />
+      </Group>
+      <Group title={t('aboutPage.legal')}>
+        <Row as="select" title={t('help.privacy')} render={<Link to="/legal/privacy" />} />
+        <Row as="select" title={t('help.terms')} render={<Link to="/legal/terms" />} />
+      </Group>
+      <Group title={t('aboutPage.credits')}>
         <ul className="flex flex-col rows-hairline">
           {CREDITS.map((credit) => (
             <li key={credit.name} className="flex flex-col gap-0.5 px-4 py-3">
@@ -78,7 +82,7 @@ export function AboutPage() {
             </li>
           ))}
         </ul>
-      </SettingsGroup>
+      </Group>
     </SettingsScreen>
   )
 }

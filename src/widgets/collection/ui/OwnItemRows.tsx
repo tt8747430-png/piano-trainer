@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { OWN_NAME_MAX } from '@/entities/own-lessons'
-import { DangerGroup, NewSheet, RowButton, say, SettingsGroup } from '@/shared/ui'
+import { Group, NewSheet, Row, say } from '@/shared/ui'
 
 export interface OwnItemWords {
   readonly group: string
@@ -32,10 +32,10 @@ export function OwnItemRows({
     setFailed(false)
   }
   return (
-    <SettingsGroup flush title={words.group}>
-      <RowButton title={t('edit.order.name')} value={title} opens onClick={() => open(true)} />
+    <Group title={words.group}>
+      <Row title={t('edit.order.name')} value={title} opens onClick={() => open(true)} />
       {children}
-      <RowButton tone="link" title={t('own.duplicate')} onClick={onDuplicate} />
+      <Row tone="link" title={t('own.duplicate')} onClick={onDuplicate} />
       <NewSheet
         open={renaming}
         onOpenChange={open}
@@ -52,7 +52,7 @@ export function OwnItemRows({
           say(t('own.renamed'))
         }}
       />
-    </SettingsGroup>
+    </Group>
   )
 }
 
@@ -64,8 +64,8 @@ export function OwnDeleteGroup({
   onDelete: () => void
 }) {
   return (
-    <DangerGroup className="mt-4">
-      <RowButton tone="danger" title={words.delete} onClick={onDelete} />
-    </DangerGroup>
+    <Group tone="danger" className="mt-4">
+      <Row tone="danger" title={words.delete} onClick={onDelete} />
+    </Group>
   )
 }

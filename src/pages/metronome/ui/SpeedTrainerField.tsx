@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { MetronomeSettings } from '@/entities/settings'
 import { BPM_RANGE } from '@/shared/lib/schedule'
-import { GroupRow, GroupRows, GroupSwitch, Stepper } from '@/shared/ui'
+import { Group, Row, Stepper } from '@/shared/ui'
 
 type Speed = MetronomeSettings['speed']
 
@@ -22,25 +22,31 @@ export function SpeedTrainerField({
   ] as const
   const name = t('metronome.speed.label')
   return (
-    <GroupRows label={name}>
-      <GroupSwitch
-        label={name}
+    <Group surface="fill" label={name}>
+      <Row
+        as="switch"
+        title={name}
         info={t('metronome.speed.info')}
         checked={speed.on}
         onCheckedChange={(on) => onChange({ on })}
       />
       {rows.map(([key, min, max, format]) => (
-        <GroupRow key={key} label={t(`metronome.speed.${key}`)}>
-          <Stepper
-            label={t(`metronome.speed.${key}`)}
-            value={speed[key]}
-            min={min}
-            max={max}
-            format={format}
-            onChange={(value) => onChange({ [key]: value })}
-          />
-        </GroupRow>
+        <Row
+          key={key}
+          as="static"
+          title={t(`metronome.speed.${key}`)}
+          control={
+            <Stepper
+              label={t(`metronome.speed.${key}`)}
+              value={speed[key]}
+              min={min}
+              max={max}
+              format={format}
+              onChange={(value) => onChange({ [key]: value })}
+            />
+          }
+        />
       ))}
-    </GroupRows>
+    </Group>
   )
 }

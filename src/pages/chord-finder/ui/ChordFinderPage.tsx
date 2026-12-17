@@ -11,9 +11,9 @@ import { usePlayback } from '@/shared/lib/services'
 import {
   FloatingPiece,
   FloatingPieceLink,
-  GroupLink,
-  GroupRows,
+  Group,
   KeyPicker,
+  Row,
   Sheet,
   SheetContent,
   usePlayKey,
@@ -142,7 +142,7 @@ export function ChordFinderPage() {
       }
       side={
         rows ? (
-          <GroupRows surface="sheet">
+          <Group>
             {finding.kind === 'chord' ? (
               <ChordReadings
                 readings={finding.readings}
@@ -153,20 +153,22 @@ export function ChordFinderPage() {
             ) : null}
             {trail}
             {holding.length > 0 ? (
-              <GroupLink
-                label={t('practice:chordFinder.inKeys')}
+              <Row
+                as="select"
+                title={t('practice:chordFinder.inKeys')}
                 value={list(holding.map(({ key }) => keyName(key)))}
                 onClick={() => setKeysOpen(true)}
               />
             ) : null}
             {scales.length > 0 ? (
-              <GroupLink
-                label={t('practice:chordFinder.inScales')}
+              <Row
+                as="select"
+                title={t('practice:chordFinder.inScales')}
                 value={t('practice:chordFinder.scaleCount', { count: scales.length })}
                 onClick={() => setScalesOpen(true)}
               />
             ) : null}
-          </GroupRows>
+          </Group>
         ) : null
       }
     >

@@ -1,0 +1,508 @@
+import { mergeProps } from '@base-ui/react/merge-props'
+import { useRender } from '@base-ui/react/use-render'
+import type { LucideIcon } from 'lucide-react'
+import { useId, type ComponentProps, type HTMLAttributes, type ReactNode, type Ref } from 'react'
+import { cn } from '@/shared/lib'
+import { CheckMark } from './CheckMark'
+import { useDisabledReason } from './disabled-reason'
+import { InfoTip } from './InfoTip'
+import { lastWord } from './last-word'
+import { OpensMark } from './NavMarks'
+import type { Paint } from './paint'
+import type { PagePicture } from './PagePictures'
+import { Switch } from './primitives/switch'
+import { useRowSurface } from './row-surface'
+import { settingTip } from './setting-tip'
+import { SwipeRow, type SwipeAction } from './SwipeRow'
+import { TileMark } from './TileMark'
+
+type RowTile =
+  | { icon: LucideIcon; numeral?: undefined; paint: Paint; picture?: PagePicture | undefined }
+  | { icon?: undefined; numeral: number; paint: Paint; picture?: undefined }
+  | { icon?: undefined; numeral?: undefined; paint?: undefined; picture?: undefined }
+
+type RowTone = 'default' | 'link' | 'danger'
+export type RowSize = 'row' | 'place'
+
+interface RowText {
+  title: ReactNode
+  info?: ReactNode
+  detail?: string | undefined
+  count?: string | undefined
+  trailing?: ReactNode
+  value?: string | undefined
+  children?: ReactNode
+  mark?: ReactNode
+  lead?: ReactNode
+  tone?: RowTone
+  size?: RowSize
+}
+
+export type RowFaceProps = RowText & RowTile
+
+const TONE_TILE = 'bg-destructive/10 text-destructive'
+
+export function RowFace({
+  title,
+  info,
+  detail,
+  count,
+  icon,
+  numeral,
+  paint,
+  picture,
+  trailing,
+  value,
+  children,
+  mark,
+  lead,
+  tone = 'default',
+  size = 'row',
+  end,
+}: RowFaceProps & { end?: ReactNode }) {
+  const place = size === 'place'
+  const name = (
+    <span
+      data-slot="row-title"
+      className={cn(
+        'line-clamp-2 text-base text-pretty group-data-current/row:font-semibold',
+        place ? 'leading-tight font-semibold' : 'leading-snug',
+        !place && (detail ? 'font-semibold' : 'font-normal'),
+        tone === 'link' && 'text-link',
+      )}
+    >
+      {title}
+    </span>
+  )
+  const tint = tone === 'danger' ? TONE_TILE : undefined
+  return (
+    <>
+      {mark}
+      {lead}
+      {paint ? (
+        icon ? (
+          <TileMark icon={icon} picture={picture} paint={paint} large={place} className={tint} />
+        ) : numeral === undefined ? null : (
+          <TileMark numeral={numeral} paint={paint} large={place} className={tint} />
+        )
+      ) : null}
+      <span className={value ? 'max-w-[65%] min-w-min flex-[1_4_auto]' : 'min-w-0 flex-1'}>
+        {info ? (
+          <span className="flex items-center gap-1">
+            {name}
+            <InfoTip name={typeof title === 'string' ? title : ''}>{info}</InfoTip>
+          </span>
+        ) : (
+          name
+        )}
+        {count ? (
+          <>
+            {' '}
+            <span className={cn('flex min-w-0 text-sm text-muted-foreground', place && 'mt-0.5')}>
+              {detail ? (
+                <>
+                  <span className="truncate">{detail}</span>
+                  <span className="shrink-0 whitespace-pre">{' · '}</span>
+                </>
+              ) : null}
+              <span className="shrink-0">{count}</span>
+            </span>
+          </>
+        ) : detail ? (
+          <>
+            {' '}
+            <span
+              data-slot="row-detail"
+              className={cn(
+                'text-sm text-muted-foreground',
+                place ? 'mt-0.5 block truncate leading-natural' : 'line-clamp-2 text-pretty',
+              )}
+            >
+              {detail}
+            </span>
+          </>
+        ) : null}
+        {children ? <> {children}</> : null}
+      </span>
+      {trailing ? <> {trailing}</> : null}
+      {value ? (
+        <>
+          {' '}
+          <span
+            data-slot="row-value"
+            className="ms-auto line-clamp-2 min-w-min text-end text-muted-foreground"
+          >
+            {value}
+          </span>
+        </>
+      ) : null}
+      {end}
+    </>
+  )
+}
+
+interface RowFrame {
+  setting?: string | undefined
+  swipe?: { leading?: readonly SwipeAction[]; trailing?: readonly SwipeAction[] } | undefined
+  controls?: ReactNode
+}
+
+interface RowButtonKind extends RowFrame {
+  as?: 'button'
+  onClick?: (() => void) | undefined
+  disabled?: boolean
+  reason?: string | undefined
+  current?: boolean
+  opens?: boolean
+  keys?: string | undefined
+  trigger?: ComponentProps<'button'>
+  ref?: Ref<HTMLButtonElement>
+}
+
+interface RowLinkKind extends RowFrame {
+  as: 'link'
+  render: useRender.RenderProp
+  opens?: boolean
+  current?: boolean
+  press?: HTMLAttributes<HTMLElement>
+}
+
+interface RowCheckKind extends RowFrame {
+  as: 'check'
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+}
+
+interface RowSwitchKind extends RowFrame {
+  as: 'switch'
+  checked: boolean
+  onCheckedChange: (checked: boolean) => void
+  disabled?: boolean
+  reason?: string | undefined
+  description?: string | undefined
+}
+
+interface RowSelectKind extends RowFrame {
+  as: 'select'
+  render?: useRender.RenderProp
+  onClick?: (() => void) | undefined
+  trigger?: Omit<ComponentProps<'button'>, 'value' | 'children'>
+}
+
+interface RowStaticKind extends RowFrame {
+  as: 'static'
+  control?: ReactNode
+}
+
+export type RowProps = RowFaceProps &
+  (RowButtonKind | RowLinkKind | RowCheckKind | RowSwitchKind | RowSelectKind | RowStaticKind)
+
+const ROOM = {
+  row: 'min-h-12 gap-3 py-2 ps-4 pe-3 text-base',
+  place: 'min-h-16 gap-3 py-2 ps-4 pe-3 text-base',
+  compact: 'min-h-11 gap-3 ps-3 pe-2 text-subhead',
+} as const
+
+const PRESS =
+  'group/row transition-colors duration-200 ease-out hover:bg-foreground/6 focus-visible:-outline-offset-3 data-current:bg-muted aria-[current=true]:bg-muted'
+
+function useRoom(size: RowSize) {
+  const surface = useRowSurface()
+  const compact = surface === 'band' || surface === 'panel'
+  return {
+    room: cn(
+      'flex w-full min-w-0 items-center text-start text-foreground no-underline',
+      ROOM[compact ? 'compact' : size],
+      surface === 'page' || surface === 'grid' ? 'rounded-card' : 'rounded-none',
+    ),
+    flush: surface !== 'page' && surface !== 'grid',
+  }
+}
+
+function Frame({
+  swipe,
+  controls,
+  flush,
+  children,
+}: Pick<RowFrame, 'swipe' | 'controls'> & { flush: boolean; children: ReactNode }) {
+  const body = controls ? (
+    <div
+      data-slot="row-frame"
+      className={cn(
+        'flex h-full min-w-0 items-center gap-1 pe-1 transition-colors duration-200 ease-out has-[>[data-slot=row-main]:hover]:bg-foreground/6',
+        flush ? 'rounded-none' : 'rounded-card',
+      )}
+    >
+      {children}
+      {controls}
+    </div>
+  ) : (
+    children
+  )
+  return swipe && (swipe.leading?.length || swipe.trailing?.length) ? (
+    <SwipeRow leading={swipe.leading ?? []} trailing={swipe.trailing ?? []} className="h-full">
+      {body}
+    </SwipeRow>
+  ) : (
+    body
+  )
+}
+
+export function Row(props: RowProps) {
+  const size = props.size ?? 'row'
+  const { room, flush } = useRoom(size)
+  const main = props.controls ? cn(room, 'flex-1 pe-0', 'self-stretch') : room
+  return (
+    <Frame swipe={props.swipe} controls={props.controls} flush={flush}>
+      {props.as === 'link' ? (
+        <LinkRow {...props} room={main} />
+      ) : props.as === 'check' ? (
+        <CheckRow {...props} room={main} />
+      ) : props.as === 'switch' ? (
+        <SwitchRow {...props} room={main} />
+      ) : props.as === 'select' ? (
+        <SelectRow {...props} room={main} />
+      ) : props.as === 'static' ? (
+        <StaticRow {...props} room={main} />
+      ) : (
+        <ButtonRow {...props} room={main} />
+      )}
+    </Frame>
+  )
+}
+
+const dataOf = (setting: string | undefined, slot: string) => ({
+  'data-setting': setting,
+  'data-slot': slot,
+})
+
+function faceOf({
+  title,
+  info,
+  detail,
+  count,
+  icon,
+  numeral,
+  paint,
+  picture,
+  trailing,
+  value,
+  children,
+  mark,
+  lead,
+  tone,
+  size,
+}: RowFaceProps): RowFaceProps {
+  const tile: RowTile =
+    paint && icon
+      ? { icon, paint, picture }
+      : paint && numeral !== undefined
+        ? { numeral, paint }
+        : {}
+  return {
+    title,
+    info,
+    detail,
+    count,
+    trailing,
+    value,
+    children,
+    mark,
+    lead,
+    tone: tone ?? 'default',
+    size: size ?? 'row',
+    ...tile,
+  }
+}
+
+function ButtonRow(props: RowFaceProps & RowButtonKind & { room: string }) {
+  const {
+    onClick,
+    disabled = false,
+    reason,
+    current = false,
+    opens = false,
+    keys,
+    trigger,
+    ref,
+    setting,
+    room,
+    controls,
+  } = props
+  const greyed = useDisabledReason(disabled, reason)
+  const face = faceOf(props)
+  return (
+    <button
+      ref={ref}
+      type="button"
+      {...trigger}
+      {...(onClick ? { onClick } : {})}
+      disabled={disabled}
+      {...greyed.props}
+      data-setting={setting}
+      data-slot={controls ? 'row-main' : 'row'}
+      aria-current={current ? 'true' : undefined}
+      data-danger={face.tone === 'danger' ? '' : undefined}
+      className={cn(
+        room,
+        PRESS,
+        'disabled:opacity-50 disabled:hover:bg-transparent',
+        face.tone === 'danger' && 'text-destructive',
+        trigger?.className,
+      )}
+    >
+      <RowFace
+        {...face}
+        end={
+          keys ? (
+            <kbd className="font-sans text-footnote text-muted-foreground">{keys}</kbd>
+          ) : opens ? (
+            <OpensMark />
+          ) : undefined
+        }
+      />
+      {greyed.note}
+    </button>
+  )
+}
+
+function LinkRow(props: RowFaceProps & RowLinkKind & { room: string }) {
+  const { render, opens = true, current = false, press, setting, room, controls } = props
+  return useRender({
+    defaultTagName: 'a',
+    render,
+    props: mergeProps<'a'>(press ?? {}, {
+      ...dataOf(setting, controls ? 'row-main' : 'row'),
+      className: cn(room, PRESS),
+      'aria-current': current ? 'page' : undefined,
+      children: <RowFace {...faceOf(props)} end={opens ? <OpensMark /> : undefined} />,
+    }),
+  })
+}
+
+function CheckRow(props: RowFaceProps & RowCheckKind & { room: string }) {
+  const { checked, onCheckedChange, setting, room } = props
+  return (
+    <button
+      type="button"
+      role="checkbox"
+      aria-checked={checked}
+      data-setting={setting}
+      data-slot="row"
+      onClick={() => onCheckedChange(!checked)}
+      className={cn(room, PRESS)}
+    >
+      <RowFace {...faceOf(props)} trailing={<CheckMark checked={checked} />} />
+    </button>
+  )
+}
+
+function SelectRow(props: RowFaceProps & RowSelectKind & { room: string }) {
+  const { render, trigger, onClick, setting, room, title, value, mark } = props
+  return useRender({
+    defaultTagName: 'button',
+    render: render ?? <button type="button" aria-haspopup="dialog" />,
+    props: mergeProps<'button'>(trigger ?? {}, {
+      ...(onClick ? { onClick } : {}),
+      ...dataOf(setting, 'row'),
+      className: cn(room, PRESS),
+      children: (
+        <>
+          <span className="shrink-0">{title}</span>
+          {mark ? (
+            <span className="flex min-w-0 flex-1 items-center justify-end gap-3 text-muted-foreground">
+              {mark}
+              <span className="truncate">{value}</span>
+            </span>
+          ) : (
+            <span className="min-w-0 flex-1 truncate text-end text-muted-foreground tabular-nums">
+              {value}
+            </span>
+          )}
+          <OpensMark />
+        </>
+      ),
+    }),
+  })
+}
+
+function StaticRow(props: RowFaceProps & RowStaticKind & { room: string }) {
+  const { control, setting, room } = props
+  return (
+    <div data-setting={setting} data-slot="row" className={room}>
+      <RowFace {...faceOf(props)} end={control} />
+    </div>
+  )
+}
+
+function SwitchRow(props: RowFaceProps & RowSwitchKind & { room: string }) {
+  const {
+    title,
+    info,
+    description,
+    checked,
+    disabled = false,
+    reason,
+    onCheckedChange,
+    setting,
+    room,
+    lead,
+  } = props
+  const id = useId()
+  const label = typeof title === 'string' ? title : ''
+  const { head, last } = lastWord(label)
+  const headId = `${id}-head`
+  const lastId = `${id}-last`
+  const why = disabled ? reason : undefined
+  const tip = settingTip(description, info)
+  const whyId = `${id}-why`
+  const descriptionId = `${id}-description`
+  const describedBy = [description ? descriptionId : null, why ? whyId : null]
+    .filter((each) => each !== null)
+    .join(' ')
+  return (
+    <div
+      data-slot="switch-row"
+      data-setting={setting}
+      title={why}
+      className={cn(room, 'relative isolate justify-between')}
+    >
+      {lead}
+      <label
+        htmlFor={id}
+        className={cn(
+          "min-w-0 flex-1 after:absolute after:inset-0 after:content-['']",
+          disabled && 'text-muted-foreground',
+        )}
+      >
+        {head ? <span id={headId}>{head} </span> : null}
+        <span className="whitespace-nowrap">
+          <span id={lastId}>{last}</span>
+          {tip ? (
+            <InfoTip name={label} className="z-10 ms-1.5 align-middle">
+              {tip}
+            </InfoTip>
+          ) : null}
+        </span>
+        {description ? (
+          <span id={descriptionId} className="sr-only">
+            {description}
+          </span>
+        ) : null}
+        {why ? (
+          <span id={whyId} className="sr-only">
+            {why}
+          </span>
+        ) : null}
+      </label>
+      <Switch
+        id={id}
+        aria-labelledby={head ? `${headId} ${lastId}` : lastId}
+        aria-describedby={describedBy || undefined}
+        checked={checked}
+        disabled={disabled}
+        onCheckedChange={onCheckedChange}
+      />
+    </div>
+  )
+}

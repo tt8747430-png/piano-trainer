@@ -3,7 +3,7 @@ import { dateOfDay, localDay, selectHistory, useProgress } from '@/entities/prog
 import { useLocale } from '@/shared/i18n'
 import { cn, shortDateSaid, weekdaySaid } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { BackButton, ScreenHeader, SettingsGroup } from '@/shared/ui'
+import { BackButton, Group, ScreenHeader } from '@/shared/ui'
 import { useToday } from '@/widgets/practice-days'
 import { usePracticeTime } from '../model/format'
 import { byDay, useHistoryDay, useRunLines } from '../model/runs'
@@ -106,16 +106,16 @@ export function HistoryPage() {
       <div className="page-column flex flex-col gap-6">
         <MonthChart />
         {days.length === 0 ? (
-          <SettingsGroup flush>
+          <Group>
             <NoHistory />
-          </SettingsGroup>
+          </Group>
         ) : (
           days.map(({ day, lines: shown }) => (
-            <SettingsGroup key={day} title={dayName(day)} flush>
+            <Group key={day} title={dayName(day)}>
               {shown.map((line) => (
                 <RunRow key={line.id} {...line} />
               ))}
-            </SettingsGroup>
+            </Group>
           ))
         )}
         <p className="text-center text-footnote text-pretty text-muted-foreground">

@@ -7,7 +7,7 @@ import { loopParam } from '@/features/playback'
 import { useLocale } from '@/shared/i18n'
 import { OPEN_PLAINLY } from '@/shared/lib'
 import { printedBarNumber, numeralText, parseNumerals } from '@/shared/lib/music'
-import { GroupLink, GroupRows } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 const FIRST_ROWS = 8
@@ -40,11 +40,11 @@ export function ProgressionSongs({
       <h3 id={id} className="font-sans text-sm font-semibold text-foreground">
         {t('progressions.songs.title')}
       </h3>
-      <GroupRows surface="sheet">
+      <Group>
         {shown.map(({ piece, places }) =>
           places[0] ? <SongRow key={piece.id} piece={piece} place={places[0]} /> : null,
         )}
-      </GroupRows>
+      </Group>
       {songs.length > shown.length ? (
         <Button variant="soft" className="self-start" onClick={() => setAll(true)}>
           {t('progressions.songs.all', { count: songs.length })}
@@ -60,8 +60,9 @@ function SongRow({ piece, place }: { piece: Piece; place: SongPlace }) {
   const title = entryTitles(piece, locale).primary
   const { first, last } = place.bars
   return (
-    <GroupLink
-      label={title}
+    <Row
+      as="select"
+      title={title}
       value={
         first === last
           ? t('barOne', { n: printedBarNumber([], first, place.pickup) })

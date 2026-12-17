@@ -10,7 +10,7 @@ import { loopParam } from '@/features/playback'
 import { formatPercent, useLocale } from '@/shared/i18n'
 import type { Performance } from '@/shared/lib/arrangement'
 import { printedBarNumber, opensOnPickup, type BarMarks } from '@/shared/lib/music'
-import { ButtonLink, ProgressBar, SettingsGroup } from '@/shared/ui'
+import { ButtonLink, Group, ProgressBar } from '@/shared/ui'
 import { monthDaySaid } from '@/shared/lib'
 
 const ROW = 'flex min-h-12 items-center justify-between gap-3 py-1.5 ps-4 pe-3'
@@ -35,7 +35,7 @@ export function YourPractice({ piece, performance }: { piece: Piece; performance
   const step = summary ? nextStep(summary) : null
   const percent = (value: number) => formatPercent(locale, value)
   return (
-    <SettingsGroup flush heading title={t('practice.title')}>
+    <Group level="section" title={t('practice.title')}>
       <dl className="flex flex-col rows-hairline">
         {day ? (
           <div className={ROW}>
@@ -101,7 +101,7 @@ export function YourPractice({ piece, performance }: { piece: Piece; performance
         ) : null}
       </dl>
       {step ? <StepLink piece={piece} step={step} bars={performance.bars} pickup={pickup} /> : null}
-    </SettingsGroup>
+    </Group>
   )
 }
 

@@ -12,15 +12,7 @@ import type { ContentKind } from '@/shared/api/content'
 import type { NetResult } from '@/shared/api/network'
 import { useAccount, editsContent } from '@/shared/lib/account'
 import { useContentEditing } from '@/shared/lib/content-editing'
-import {
-  ButtonLink,
-  ConfirmDialog,
-  InfoTip,
-  MenuSection,
-  OpensMark,
-  say,
-  NotOpen,
-} from '@/shared/ui'
+import { ButtonLink, ConfirmDialog, Group, InfoTip, NotOpen, OpensMark, say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { useStanding } from '../model/use-standing'
 
@@ -94,18 +86,18 @@ export function DraftPublishScreen<T>({
             <StandingLine standing={standing} />
             <InfoTip name={t('publishPage.title')}>{t('publishPage.whyBody')}</InfoTip>
           </div>
-          <MenuSection title={t('publishPage.changes')} inset>
+          <Group surface="bare" title={t('publishPage.changes')}>
             <p className="px-1 text-pretty">
               {draft.drafted || !published
                 ? t('publishPage.changesDrafted')
                 : t('publishPage.changesNone')}
             </p>
-          </MenuSection>
-          <MenuSection title={t('publishPage.preview')} inset>
+          </Group>
+          <Group surface="bare" title={t('publishPage.preview')}>
             {preview}
-          </MenuSection>
+          </Group>
           {published ? (
-            <MenuSection title={t('publishPage.link')} inset className="gap-3">
+            <Group surface="bare" title={t('publishPage.link')} className="gap-3">
               <CopyLinkField url={`${window.location.origin}${path}`} />
               <ButtonLink variant="outline" size="lg" render={view}>
                 {t('publishPage.view')}
@@ -122,7 +114,7 @@ export function DraftPublishScreen<T>({
                 </span>
                 <OpensMark />
               </Button>
-            </MenuSection>
+            </Group>
           ) : null}
           <div className="mt-auto flex flex-col gap-3 pt-4">
             <RightsCheck checked={rights} onChange={setRights} />

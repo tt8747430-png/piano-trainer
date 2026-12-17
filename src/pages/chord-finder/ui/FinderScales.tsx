@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useScaleName } from '@/shared/i18n'
 import { noteParam, type ScaleHolding } from '@/shared/lib/music'
-import { PAGE_TILES, RowLink } from '@/shared/ui'
+import { PAGE_TILES, Row } from '@/shared/ui'
 
 export function FinderScales({ scales }: { scales: readonly ScaleHolding[] }) {
   const scaleName = useScaleName()
@@ -9,7 +9,8 @@ export function FinderScales({ scales }: { scales: readonly ScaleHolding[] }) {
     <ul className="flex flex-col rows-line overflow-hidden rounded-control bg-card">
       {scales.map(({ root, kind }) => (
         <li key={scaleName(root, kind)}>
-          <RowLink
+          <Row
+            as="link"
             title={scaleName(root, kind)}
             {...PAGE_TILES.scales}
             render={<Link to="/practice/scales" search={{ root: noteParam(root), kind }} />}

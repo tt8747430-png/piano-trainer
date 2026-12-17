@@ -13,7 +13,12 @@ export interface TsRecord extends ContentRow {
   readonly meta: Readonly<Record<string, unknown>>
 }
 
-const record = (kind: RowKind, id: string, meta: TsRecord['meta'], body: unknown): TsRecord => ({
+export const record = (
+  kind: RowKind,
+  id: string,
+  meta: TsRecord['meta'],
+  body: unknown,
+): TsRecord => ({
   kind,
   id,
   version: contentHash(JSON.stringify(body)),

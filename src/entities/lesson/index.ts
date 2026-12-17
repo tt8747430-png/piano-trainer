@@ -38,3 +38,5 @@ export {
 } from './model/selectors'
 export { hasAbout, imageSource, type About } from './model/about'
 export { blankBlock, type InsertableBlock } from './model/structure'
+export { compileLesson, decompileLesson } from './model/lesson-source'
+export { compileJourney, decompileJourney } from './model/journey-source'

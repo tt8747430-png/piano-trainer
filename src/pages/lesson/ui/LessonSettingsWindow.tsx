@@ -10,7 +10,7 @@ import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import { RowButton, RowLink, say, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
+import { Group, Row, say, SettingsWindow, ThingHead } from '@/shared/ui'
 import { useStanding } from '@/widgets/document'
 import { OwnLessonSettings } from './OwnLessonSettings'
 import { LessonMark } from './LessonMark'
@@ -116,20 +116,26 @@ function LessonSettings({
     <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
         <ThingHead mark={<LessonMark />} name={title} line={placeLine} />
-        <SettingsGroup flush title={t('settings.lesson')}>
+        <Group title={t('settings.lesson')}>
           {where.kind === 'level' ? (
-            <RowLink
+            <Row
+              as="link"
               title={t('settings.place')}
               value={`${where.level} · ${where.chapter} · ${t('lessonNumber', { n: where.n })}`}
               render={where.manage}
             />
           ) : (
-            <RowLink title={t('settings.inCourse')} value={where.course} render={where.link} />
+            <Row
+              as="link"
+              title={t('settings.inCourse')}
+              value={where.course}
+              render={where.link}
+            />
           )}
-        </SettingsGroup>
-        <SettingsGroup flush title={t('settings.share')}>
-          <RowButton tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
-        </SettingsGroup>
+        </Group>
+        <Group title={t('settings.share')}>
+          <Row tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
+        </Group>
         {editsContent(account) && where.kind === 'level' ? (
           <LessonPublishing lesson={lesson} id={id} title={title} />
         ) : null}

@@ -1,12 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useMediaQuery, LAPTOP } from '@/shared/lib'
-import { FoldSection } from './FoldSection'
 import { FilterIcon } from './icons/FilterIcon'
 import { Button } from './primitives/button'
 import { Popover, PopoverContent, PopoverTrigger } from './primitives/popover'
 import { Toggle } from './primitives/toggle'
 import { Sheet, SheetContent } from './Sheet'
+import { Group } from './Group'
 
 export function FilterSheet({
   count,
@@ -87,9 +87,14 @@ export function FilterGroup({
 }) {
   const [open, setOpen] = useState(true)
   return (
-    <FoldSection title={title} fold={{ open, toggle: () => setOpen((was) => !was) }}>
+    <Group
+      level="section"
+      surface="bare"
+      title={title}
+      fold={{ open, toggle: () => setOpen((was) => !was) }}
+    >
       <ul className={list ? 'flex flex-wrap gap-2' : 'flex flex-col'}>{children}</ul>
-    </FoldSection>
+    </Group>
   )
 }
 

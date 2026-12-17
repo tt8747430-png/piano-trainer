@@ -8,7 +8,7 @@ import {
   type OwnLessonId,
 } from '@/entities/own-lessons'
 import { setInCourse } from '@/features/manage-items'
-import { RowButton, RowCheck, Sheet, SheetContent } from '@/shared/ui'
+import { Row, Sheet, SheetContent } from '@/shared/ui'
 
 export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
   const { t } = useTranslation('learn')
@@ -20,7 +20,7 @@ export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
   const named = courses.filter((course) => course.lessons.includes(lessonId))
   return (
     <>
-      <RowButton
+      <Row
         title={t('own.inCourses')}
         value={named.length > 0 ? list(named.map((course) => course.title)) : t('own.noCourses')}
         opens
@@ -31,7 +31,8 @@ export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
           <ul className="flex flex-col rows-hairline overflow-hidden card">
             {courses.map((course) => (
               <li key={course.id}>
-                <RowCheck
+                <Row
+                  as="check"
                   title={course.title}
                   checked={course.lessons.includes(lessonId)}
                   onCheckedChange={(inIt) => setInCourse(store, course.id, lessonId, inIt)}

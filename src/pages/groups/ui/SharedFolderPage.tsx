@@ -16,15 +16,12 @@ import {
   BackButton,
   ButtonLink,
   ConfirmDialog,
-  DangerGroup,
+  Group,
   Problem,
-  RowButton,
-  RowLink,
-  RowsLoading,
+  Row,
+  type RowAction,
   Said,
   ScreenHeader,
-  SettingsGroup,
-  type RowAction,
 } from '@/shared/ui'
 import { GroupsState } from './GroupsState'
 
@@ -53,7 +50,7 @@ export function SharedFolderPage() {
       <div className="flex w-full flex-col gap-2 pb-8 lg:gap-6 [&>*:not([data-slot=screen-bar])]:max-w-220">
         <ScreenHeader title={t('groups.sharedWithMe')} back={<BackButton />} />
         {data.kind === 'loading' ? (
-          <RowsLoading label={t('groups.loading')} />
+          <Group surface="bare" loading={t('groups.loading')} />
         ) : data.kind === 'ready' ? (
           <Said icon={Users} title={t('groups.notFound')} />
         ) : data.kind === 'guest' ? (
@@ -141,13 +138,9 @@ export function SharedFolderPage() {
   const stopping = (
     <>
       {folder.mine ? (
-        <DangerGroup footnote={t('groups.stopBody', { group: groupName })}>
-          <RowButton
-            tone="danger"
-            title={t('groups.stopSharing')}
-            onClick={() => setAsking(true)}
-          />
-        </DangerGroup>
+        <Group tone="danger" footnote={t('groups.stopBody', { group: groupName })}>
+          <Row tone="danger" title={t('groups.stopSharing')} onClick={() => setAsking(true)} />
+        </Group>
       ) : null}
       <ConfirmDialog
         open={asking}
@@ -177,15 +170,16 @@ export function SharedFolderPage() {
       <ScreenHeader title={folder.name} large back={<BackButton />} />
       {head}
       {failed ? <Problem>{t('groups.failed')}</Problem> : null}
-      <SettingsGroup flush title={t('folder.songCount', { count: entries.length })}>
+      <Group title={t('folder.songCount', { count: entries.length })}>
         {entries.map((entry, index) => {
           if (entry.kind === 'built-in') {
             const piece = repertoire.entry(entry.id)
             if (!piece) return null
             const titles = entryTitles(piece, locale)
             return (
-              <RowLink
+              <Row
                 key={`${entry.id}-${index}`}
+                as="link"
                 title={titles.primary}
                 detail={titles.secondary || undefined}
                 value={printedSymbol(keySymbol(pieceKey(piece)))}
@@ -194,7 +188,7 @@ export function SharedFolderPage() {
             )
           }
           return (
-            <RowButton
+            <Row
               key={`own-${index}`}
               title={entry.song.title}
               onClick={() =>
@@ -205,7 +199,7 @@ export function SharedFolderPage() {
             />
           )
         })}
-      </SettingsGroup>
+      </Group>
       {stopping}
     </div>
   )

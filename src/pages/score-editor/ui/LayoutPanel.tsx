@@ -53,7 +53,7 @@ import {
   TUPLET_NUMBERS,
   LYRICS_PLACES,
 } from '@/shared/lib/notation'
-import { CheckedRows, Dropdown, PanelFold, sayUndo, Segmented, Stepper } from '@/shared/ui'
+import { CheckedRows, Dropdown, Group, sayUndo, Segmented, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -344,14 +344,16 @@ export function LayoutPanel() {
   }
   const toggle = (group: Group) => setOpen((was) => flipped(was, group))
   const fold = (group: Group, value: string, children: ReactNode) => (
-    <PanelFold
+    <Group
       key={group}
+      surface="bare"
+      ruled
       title={t(`layout.groups.${group}`)}
       value={value}
       fold={{ open: open.has(group), toggle: () => toggle(group) }}
     >
       {children}
-    </PanelFold>
+    </Group>
   )
   const printRow = <K extends keyof ChordPrint>(
     part: K,

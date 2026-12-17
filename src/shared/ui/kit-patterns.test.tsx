@@ -14,11 +14,13 @@ import { BandModes, ModePanel, ModeScreen } from './Band'
 import { CheckedRows } from './CheckedRows'
 import { OctaveGrid } from './pickers/OctaveGrid'
 import { Rail, RailButton, RailPanel } from './Rail'
+import { Row } from './Row'
 import { ToolKey } from './ToolKey'
 import { Toolbar, ToolbarItem } from './Toolbar'
 import { ChoiceChips } from './ChoiceChips'
 import { ConfirmDialog } from './ConfirmDialog'
 import { Dropdown } from './Dropdown'
+import { Group } from './Group'
 import { FormDialog } from './FormDialog'
 import { Listbox } from './Listbox'
 import { NumberEntry } from './NumberEntry'
@@ -61,6 +63,38 @@ function Opener({
       </button>
       {children(open, setOpen)}
     </>
+  )
+}
+
+function SwitchRowCase() {
+  const [on, setOn] = useState(true)
+  return (
+    <Group title="Playback">
+      <Row as="switch" title="Count in" checked={on} onCheckedChange={setOn} />
+    </Group>
+  )
+}
+
+function CheckRowCase() {
+  const [on, setOn] = useState(false)
+  return (
+    <Group title="Practice">
+      <Row as="check" title="Loop" checked={on} onCheckedChange={setOn} />
+    </Group>
+  )
+}
+
+function FoldCase() {
+  const [open, setOpen] = useState(true)
+  return (
+    <Group
+      level="section"
+      surface="bare"
+      title="Levels"
+      fold={{ open, toggle: () => setOpen((was) => !was) }}
+    >
+      <Row title="Beginner" detail="Foundations" opens onClick={() => {}} />
+    </Group>
   )
 }
 
@@ -297,6 +331,24 @@ const CASES: readonly Case[] = [
     pattern: 'switch',
     ui: <Switch aria-label="Count in" defaultChecked />,
     root: byRole('switch'),
+  },
+  {
+    name: 'the switch row in a group',
+    pattern: 'switch',
+    ui: <SwitchRowCase />,
+    root: byRole('switch'),
+  },
+  {
+    name: 'the check row in a group',
+    pattern: 'checkbox',
+    ui: <CheckRowCase />,
+    root: byRole('checkbox'),
+  },
+  {
+    name: 'the folding group',
+    pattern: 'disclosure',
+    ui: <FoldCase />,
+    root: async (container) => container.querySelector('section') ?? container,
   },
   {
     name: 'the checkbox',

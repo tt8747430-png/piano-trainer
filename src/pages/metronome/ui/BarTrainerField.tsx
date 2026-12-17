@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { MetronomeSettings } from '@/entities/settings'
 import { TRAINER_BARS } from '@/shared/lib/schedule'
-import { GroupRow, GroupRows, GroupSwitch, Stepper } from '@/shared/ui'
+import { Group, Row, Stepper } from '@/shared/ui'
 
 type Trainer = MetronomeSettings['trainer']
 
@@ -23,27 +23,33 @@ export function BarTrainerField({
   ] as const
   const name = t('metronome.trainer')
   return (
-    <GroupRows label={name}>
-      <GroupSwitch
-        label={name}
+    <Group surface="fill" label={name}>
+      <Row
+        as="switch"
+        title={name}
         info={t('metronome.trainerInfo')}
         checked={trainer.on}
         onCheckedChange={(on) => onChange({ on })}
       />
       {rows.map(([key, label]) => (
-        <GroupRow key={key} label={t(label)}>
-          <Stepper
-            label={t(label)}
-            value={trainer[key]}
-            min={FEWEST}
-            max={MOST}
-            format={bars}
-            onChange={(value) =>
-              onChange({ [key]: TRAINER_BARS.find((each) => each === value) ?? trainer[key] })
-            }
-          />
-        </GroupRow>
+        <Row
+          key={key}
+          as="static"
+          title={t(label)}
+          control={
+            <Stepper
+              label={t(label)}
+              value={trainer[key]}
+              min={FEWEST}
+              max={MOST}
+              format={bars}
+              onChange={(value) =>
+                onChange({ [key]: TRAINER_BARS.find((each) => each === value) ?? trainer[key] })
+              }
+            />
+          }
+        />
       ))}
-    </GroupRows>
+    </Group>
   )
 }

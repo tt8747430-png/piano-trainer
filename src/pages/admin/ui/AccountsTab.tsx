@@ -5,7 +5,7 @@ import type { AdminAccount } from '@/shared/api/admin'
 import type { AccountRole } from '@/shared/api/auth'
 import { useLocale } from '@/shared/i18n'
 import { useAdmin } from '@/shared/lib/admin'
-import { ChoiceChips, ConfirmDialog, Said, SearchField, SettingsGroup } from '@/shared/ui'
+import { ChoiceChips, ConfirmDialog, Group, Said, SearchField } from '@/shared/ui'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
 import { dateSaid, daySaid, useLoaded, useNow } from '@/shared/lib'
@@ -57,7 +57,7 @@ export function AccountsTab() {
               <Said icon={Users} title={t('accounts.none')} />
             )
           ) : (
-            <SettingsGroup flush>
+            <Group>
               {accounts.map((account) => (
                 <div key={account.id} className="flex flex-col gap-3 py-3 ps-4 pe-3">
                   <div className="flex min-w-0 items-center gap-3">
@@ -90,7 +90,7 @@ export function AccountsTab() {
                   />
                 </div>
               ))}
-            </SettingsGroup>
+            </Group>
           )
         }
       </LoadedState>

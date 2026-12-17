@@ -11,7 +11,7 @@ import {
   parseChordSymbol,
 } from '@/shared/lib/music'
 import { qualityParams, typedSearch } from '@/shared/lib'
-import { RowLink, TileMark } from '@/shared/ui'
+import { Row, TileMark } from '@/shared/ui'
 import { linkTile } from '../model/link-tile'
 
 function LinkTile({ target }: { target: LessonLink }) {
@@ -23,7 +23,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
     case 'chords': {
       const chord = parseChordSymbol(target.chord)
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={
@@ -37,7 +38,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
     }
     case 'scales':
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={
@@ -54,7 +56,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
       )
     case 'key':
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={
@@ -70,7 +73,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
       )
     case 'intervals':
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={
@@ -83,7 +87,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
       )
     case 'tensions':
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={
@@ -99,7 +104,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
       )
     case 'lesson':
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={<Link to="/lessons/$lessonId" params={{ lessonId: target.lesson }} />}
@@ -108,7 +114,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
     case 'progressions': {
       const { numerals, key, size } = readProgression(target)
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={
@@ -125,7 +132,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
       if (!search)
         throw new RangeError(`A lesson's chords "${target.from} ${target.to}" do not read`)
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={<Link to="/practice/progressions/line" search={search} />}
@@ -136,7 +144,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
       const search = typedSearch(target.chords, { tonic: note('C'), minor: false })
       if (!search) throw new RangeError(`A lesson's chords "${target.chords}" do not read`)
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={<Link to="/practice/progressions/line" search={search} />}
@@ -146,7 +155,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
     case 'player': {
       const { numerals, key, size } = readProgression(target)
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={
@@ -168,7 +178,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
     }
     case 'exercise':
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={
@@ -186,7 +197,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
       )
     case 'quiz':
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={
@@ -202,7 +214,8 @@ export function LessonLinkRow({ title, target }: { title: string; target: Lesson
       const piece = pieceById(target.piece)
       if (!piece) throw new RangeError(`A lesson links to "${target.piece}": no piece`)
       return (
-        <RowLink
+        <Row
+          as="link"
           title={title}
           mark={<LinkTile target={target} />}
           render={

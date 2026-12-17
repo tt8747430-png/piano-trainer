@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import type { LearnerGroup } from '@/shared/api/groups'
 import { type AppPath, shareLink } from '@/shared/lib'
 import { useGroups } from '@/shared/lib/groups'
-import { RowButton, SettingsGroup, SwitchRow } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 
 const JOIN_PATH: AppPath = '/songs/groups/join'
 
@@ -28,8 +28,8 @@ export function InviteCard({
     )
   }
   return (
-    <SettingsGroup flush title={t('groups.inviteTitle')}>
-      <RowButton
+    <Group title={t('groups.inviteTitle')}>
+      <Row
         icon={Link2}
         paint="sky"
         title={t('groups.invite')}
@@ -38,15 +38,15 @@ export function InviteCard({
         onClick={() => void invite()}
       />
       {group.mine ? (
-        <SwitchRow
-          label={t('groups.linkOn')}
-          className="min-h-16 border-b-0 pr-3 pl-4"
+        <Row
+          as="switch"
+          title={t('groups.linkOn')}
           checked={group.inviteOpen}
           onCheckedChange={(open) =>
             void port.setInviteOpen(group.id, open).then((r) => onChanged(r.ok))
           }
         />
       ) : null}
-    </SettingsGroup>
+    </Group>
   )
 }

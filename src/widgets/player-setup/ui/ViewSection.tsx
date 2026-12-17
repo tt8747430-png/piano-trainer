@@ -8,7 +8,7 @@ import {
 } from '@/entities/settings'
 import { useFold, setScoreView } from '@/features/preferences'
 import { SHEET_VIEWS } from '@/shared/lib'
-import { MenuSection, PanelField, PanelFold, Segmented } from '@/shared/ui'
+import { Group, PanelField, Segmented } from '@/shared/ui'
 import { useOwnLayout } from '../model/layout-context'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'
@@ -60,9 +60,9 @@ function ViewOptions({ view, words }: { view: MusicView; words: boolean }) {
 export function ViewSection({ view, words }: { view: MusicView; words: boolean }) {
   const { t } = useTranslation('player')
   return (
-    <MenuSection title={t(`views.${view}`)} className="gap-3">
+    <Group surface="bare" title={t(`views.${view}`)} className="gap-3">
       <ViewOptions view={view} words={words} />
-    </MenuSection>
+    </Group>
   )
 }
 
@@ -82,16 +82,18 @@ export function ViewPanel({
   const options = useFold('player.view.options')
   return (
     <div className="flex flex-col">
-      <PanelFold icon={Eye} title={t('views.title')} fold={views}>
+      <Group surface="bare" ruled icon={Eye} title={t('views.title')} fold={views}>
         <ViewCards value={view} reasons={reasons} onChange={onPick} />
-      </PanelFold>
-      <PanelFold
+      </Group>
+      <Group
+        surface="bare"
+        ruled
         icon={SlidersHorizontal}
         title={t('views.options', { view: t(`views.short.${view}`) })}
         fold={options}
       >
         <ViewOptions view={view} words={words} />
-      </PanelFold>
+      </Group>
     </div>
   )
 }

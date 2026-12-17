@@ -19,6 +19,8 @@ const answering = (rows: readonly unknown[]) => {
   return { asked, fetch }
 }
 
+const filed = (items: readonly object[]) => items.map((item) => ({ ...item, source: 'files' }))
+
 const unreachable: SnapshotPull['fetch'] = async () => {
   throw new TypeError('fetch failed')
 }
@@ -123,9 +125,9 @@ describe('pullContentSnapshot', () => {
     const { written, files } = disk(JSON.stringify(SNAPSHOT_FIXTURE))
     const { lines, run } = pull({ fetch: unreachable, files })
     await run()
-    expect(written).toStrictEqual([])
+    expect(written).toStrictEqual([JSON.stringify(SNAPSHOT_FIXTURE)])
     expect(lines).toStrictEqual([
-      `The published content could not be read (fetch failed): kept the snapshot on disk (${SNAPSHOT_FIXTURE.length} rows).`,
+      `The published content could not be read (fetch failed): kept the published rows on disk: wrote ${SNAPSHOT_FIXTURE.length} published rows and 0 from the content files.`,
     ])
   })
 
@@ -138,9 +140,9 @@ describe('pullContentSnapshot', () => {
     const { written, files } = disk(JSON.stringify(SNAPSHOT_FIXTURE))
     const { lines, run } = pull({ fetch: refusing, files })
     await run()
-    expect(written).toStrictEqual([])
+    expect(written).toStrictEqual([JSON.stringify(SNAPSHOT_FIXTURE)])
     expect(lines).toStrictEqual([
-      `The published content could not be read (the database answered 401): kept the snapshot on disk (${SNAPSHOT_FIXTURE.length} rows).`,
+      `The published content could not be read (the database answered 401): kept the published rows on disk: wrote ${SNAPSHOT_FIXTURE.length} published rows and 0 from the content files.`,
     ])
   })
 
@@ -149,7 +151,7 @@ describe('pullContentSnapshot', () => {
     const { lines, run } = pull({ env: {}, fetch: unreachable, files })
     await run()
     expect(lines).toStrictEqual([
-      `VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are not both set: kept the snapshot on disk (${SNAPSHOT_FIXTURE.length} rows).`,
+      `VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are not both set: kept the published rows on disk: wrote ${SNAPSHOT_FIXTURE.length} published rows and 0 from the content files.`,
     ])
   })
 
@@ -157,7 +159,7 @@ describe('pullContentSnapshot', () => {
     const { written, files } = disk()
     const { lines, run } = pull({ env: {}, fetch: unreachable, files, fromFiles: SNAPSHOT_FIXTURE })
     await run()
-    expect(written).toStrictEqual([JSON.stringify(SNAPSHOT_FIXTURE)])
+    expect(written).toStrictEqual([JSON.stringify(filed(SNAPSHOT_FIXTURE))])
     expect(lines).toStrictEqual([
       `VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are not both set, and no snapshot is on disk: wrote 0 published rows and ${SNAPSHOT_FIXTURE.length} from the content files.`,
     ])
@@ -167,23 +169,41 @@ describe('pullContentSnapshot', () => {
     const { written, files } = disk()
     const { run } = pull({ fetch: unreachable, files, fromFiles: SNAPSHOT_FIXTURE })
     await run()
-    expect(written).toStrictEqual([JSON.stringify(SNAPSHOT_FIXTURE)])
+    expect(written).toStrictEqual([JSON.stringify(filed(SNAPSHOT_FIXTURE))])
   })
 
   it('keeps an item with no published row from its content file, and lets a published row win', async () => {
     const [course, ...others] = SNAPSHOT_FIXTURE
     const house = others.find((item) => item.id === 'house')
-    const filed = { kind: 'piece' as const, id: 'house', version: 'from-files', body: house?.body }
+    const houseFile = {
+      kind: 'piece' as const,
+      id: 'house',
+      version: 'from-files',
+      body: house?.body,
+    }
     const { written, files } = disk()
     const { lines, run } = pull({
       fetch: answering(others).fetch,
       files,
-      fromFiles: [filed, ...(course ? [course] : [])],
+      fromFiles: [houseFile, ...(course ? [course] : [])],
     })
     await run()
-    expect(written).toStrictEqual([JSON.stringify([...others, course])])
+    expect(written).toStrictEqual([JSON.stringify([...others, ...filed(course ? [course] : [])])])
     expect(lines).toStrictEqual([
       `Read the published content: wrote ${others.length} published rows and 1 from the content files (course how-to-practise).`,
+    ])
+  })
+
+  it("takes a kept snapshot's items from the content files again, as the files are now", async () => {
+    const [course, ...others] = SNAPSHOT_FIXTURE
+    const onDisk = [...others, ...filed(course ? [course] : [])]
+    const edited = course ? [{ ...course, version: 'edited' }] : []
+    const { written, files } = disk(JSON.stringify(onDisk))
+    const { lines, run } = pull({ fetch: unreachable, files, fromFiles: edited })
+    await run()
+    expect(written).toStrictEqual([JSON.stringify([...others, ...filed(edited)])])
+    expect(lines).toStrictEqual([
+      `The published content could not be read (fetch failed): kept the published rows on disk: wrote ${others.length} published rows and 1 from the content files (course how-to-practise).`,
     ])
   })
 

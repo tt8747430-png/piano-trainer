@@ -22,10 +22,12 @@ import type {
   SoundSettings,
   Theme,
   TrainerSettings,
+  DailyGoal,
 } from './types'
 
 export const selectTheme = (state: SettingsState): Theme => state.theme
 export const selectErrorReports = (state: SettingsState): boolean => state.errorReports
+export const selectDailyGoal = (state: SettingsState): DailyGoal => state.dailyGoal
 export const selectLocale = (state: SettingsState): Locale => state.locale
 export const selectPractice = (state: SettingsState): PracticeToggles => state.practice
 export const selectSound = (state: SettingsState): SoundSettings => state.sound

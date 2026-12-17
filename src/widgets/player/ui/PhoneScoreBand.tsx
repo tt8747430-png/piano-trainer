@@ -21,24 +21,24 @@ import { selectSound, useSettings } from '@/entities/settings'
 import { cn } from '@/shared/lib'
 import {
   BackButton,
-  GroupAction,
-  GroupRows,
+  Group,
   GroupSegmented,
   KeysIcon,
-  PhoneMenuRule,
+  type MenuItem,
   PhoneBand,
   PhoneBandButton,
   PhoneMenuButton,
   PhoneMenuPanel,
   PhoneMenuRow,
+  PhoneMenuRule,
   PhonePage,
   PhonePageLinks,
   PhoneTransport,
+  Row,
   Sheet,
   SheetContent,
-  type MenuItem,
-  ViewIcon,
   useModeTabs,
+  ViewIcon,
 } from '@/shared/ui'
 import { chosenOf, pickOf, type BandChoice, type BandPlayback, type Metronome } from '../model/band'
 import { useMetronome } from '../model/use-metronome'
@@ -182,7 +182,7 @@ export function PhoneScoreBand({
       case 'options':
         return (
           <>
-            <GroupRows surface="sheet" label={titles.options}>
+            <Group label={titles.options}>
               <SpeedRow playback={playback} />
               {practice.map((choice) => (
                 <GroupSegmented
@@ -209,7 +209,7 @@ export function PhoneScoreBand({
               <FinalGapRow />
               <LowCpuRow />
               <NotesOffRow onRun={notesOff} />
-            </GroupRows>
+            </Group>
             {audio ? (
               <PhonePageLinks label={titles.audio}>
                 <PhoneMenuRow
@@ -227,9 +227,9 @@ export function PhoneScoreBand({
         return <PianoKeysChoices shown={keysShown} onShown={onKeysShown} />
       case 'transpose':
         return transpose ? (
-          <GroupRows surface="sheet" label={titles.transpose}>
+          <Group label={titles.transpose}>
             <TransposeRows transpose={transpose} />
-          </GroupRows>
+          </Group>
         ) : null
       case 'midi':
         return (
@@ -256,19 +256,18 @@ export function PhoneScoreBand({
         )
       case 'export':
         return exportItems && 'items' in exportItems ? (
-          <GroupRows surface="sheet" label={titles.export}>
+          <Group label={titles.export}>
             {exportItems.items.map((item) => (
-              <GroupAction
+              <Row
                 key={item.key}
-                tone="ink"
-                label={item.label}
+                title={item.label}
                 onClick={() => {
                   shut()
                   item.onSelect()
                 }}
               />
             ))}
-          </GroupRows>
+          </Group>
         ) : null
       default:
         return null

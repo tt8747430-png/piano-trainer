@@ -20,14 +20,7 @@ import {
   type PracticeLibraryView,
 } from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
-import {
-  ChoiceChips,
-  FilterChips,
-  PAGE_TILES,
-  RowLink,
-  SearchField,
-  SettingsGroup,
-} from '@/shared/ui'
+import { ChoiceChips, FilterChips, Group, PAGE_TILES, Row, SearchField } from '@/shared/ui'
 import { patternSample } from '@/features/playback'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'
@@ -198,19 +191,21 @@ export function PatternPage({
           ))}
         </div>
       )}
-      <SettingsGroup flush>
-        <RowLink
+      <Group>
+        <Row
+          as="link"
           title={t('player:ownPattern')}
           icon={Plus}
           paint="grass"
           render={<Link to="/practice/accompaniment/patterns/new" />}
         />
-        <RowLink
+        <Row
+          as="link"
           title={t('player:allPatterns')}
           {...PAGE_TILES.patterns}
           render={<Link to="/practice/accompaniment" />}
         />
-      </SettingsGroup>
+      </Group>
     </div>
   )
 }

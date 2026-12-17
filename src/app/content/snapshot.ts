@@ -90,6 +90,11 @@ function checked(rows: readonly unknown[], log: SnapshotPull['log']): readonly C
 
 const keyOf = ({ kind, id }: ContentItem) => `${kind} ${id}`
 
+const FROM_FILES = 'files'
+
+const fromFiles = (row: unknown): boolean =>
+  typeof row === 'object' && row !== null && 'source' in row && row.source === FROM_FILES
+
 function written(
   { files, fromFiles, log }: SnapshotPull,
   published: readonly unknown[],
@@ -98,7 +103,11 @@ function written(
   const held = new Set(published.filter(isContentItem).map(keyOf))
   const filling = fromFiles.filter((item) => !held.has(keyOf(item)))
   const items = checked([...published, ...filling], log)
-  files.write(JSON.stringify(items))
+  files.write(
+    JSON.stringify(
+      items.map((item) => (held.has(keyOf(item)) ? item : { ...item, source: FROM_FILES })),
+    ),
+  )
   log(
     `${why}: wrote ${held.size} published rows and ${filling.length} from the content files` +
       (held.size > 0 && filling.length > 0 ? ` (${filling.map(keyOf).join(', ')})` : '') +
@@ -112,8 +121,11 @@ function keptSnapshot(pull: SnapshotPull, why: string): void {
   const rows: unknown = JSON.parse(text)
   if (!Array.isArray(rows))
     throw new Error(`${why}, and the snapshot on disk holds no list of rows.`)
-  const items = checked(rows, pull.log)
-  pull.log(`${why}: kept the snapshot on disk (${items.length} rows).`)
+  written(
+    pull,
+    rows.filter((row) => !fromFiles(row)),
+    `${why}: kept the published rows on disk`,
+  )
 }
 
 export async function pullContentSnapshot(pull: SnapshotPull): Promise<void> {

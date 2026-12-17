@@ -11,7 +11,7 @@ import {
 } from '@/entities/settings'
 import { setBar } from '@/features/preferences'
 import { cn } from '@/shared/lib'
-import { GroupLink, GroupRows, MenuPicker, PAINT, Segmented, SettingsGroup } from '@/shared/ui'
+import { Group, MenuPicker, PAINT, Row, Segmented } from '@/shared/ui'
 import { BAR_ICONS, BAR_PAINTS, SettingsScreen } from '@/widgets/settings-screen'
 
 const KINDS = {
@@ -40,8 +40,8 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
     return <Icon aria-hidden className={className} />
   }
   return (
-    <SettingsGroup bare title={title} info={info}>
-      <GroupRows surface="sheet" label={title}>
+    <Group surface="bare" title={title} info={info}>
+      <Group label={title}>
         {([0, 1] as const).map((index) => {
           const value: Slot = bar[index] ?? 'none'
           const other = bar[index === 0 ? 1 : 0]
@@ -59,8 +59,9 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
               ]}
               onChange={(next) => setBar(settings, surface, withSlot(bar, index, next))}
               trigger={
-                <GroupLink
-                  label={label}
+                <Row
+                  as="select"
+                  title={label}
                   value={name(value)}
                   mark={glyph(value, 'size-4.5 shrink-0')}
                   setting={`bars.${surface}`}
@@ -69,8 +70,8 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
             />
           )
         })}
-      </GroupRows>
-    </SettingsGroup>
+      </Group>
+    </Group>
   )
 }
 

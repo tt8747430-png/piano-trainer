@@ -1,5 +1,5 @@
 import { Ear, KeyboardMusic, Layers, ListChecks, Play, type LucideIcon } from 'lucide-react'
-import { useId, type ReactNode } from 'react'
+import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   CUSTOM,
@@ -38,10 +38,10 @@ import {
   Dropdown,
   FloatingActions,
   KeysChecklist,
+  Row,
   Segmented,
+  Group,
   SettingField,
-  SettingRows,
-  SwitchRow,
   ToggleChips,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -70,17 +70,7 @@ const whiteKeyText = (key: Midi): string =>
   WHITE_KEYS.flatMap((group) => group.keys).find((white) => white.key === key)?.text ?? ''
 
 function SetupGroup({ title, children }: { title: string; children: ReactNode }) {
-  const id = useId()
-  return (
-    <section aria-labelledby={id} className="flex flex-col gap-2">
-      <h2 id={id} className="px-3 font-sans text-sm font-semibold text-muted-foreground">
-        {title}
-      </h2>
-      <div className="card px-4 py-3">
-        <SettingRows>{children}</SettingRows>
-      </div>
-    </section>
-  )
+  return <Group title={title}>{children}</Group>
 }
 
 export function TrainerSetup({
@@ -218,8 +208,9 @@ export function TrainerSetup({
           />
         ) : null}
         {fields.has('inversions') ? (
-          <SwitchRow
-            label={t('quiz:choice.inversions')}
+          <Row
+            as="switch"
+            title={t('quiz:choice.inversions')}
             info={t('quiz:choice.inversionsInfo')}
             checked={view.inversions === true}
             onCheckedChange={(on) => onChange({ inversions: on || undefined })}
@@ -286,22 +277,25 @@ export function TrainerSetup({
             ))
           : null}
         {fields.has('descending') ? (
-          <SwitchRow
-            label={t('quiz:choice.descending')}
+          <Row
+            as="switch"
+            title={t('quiz:choice.descending')}
             checked={view.descending === true}
             onCheckedChange={(on) => onChange({ descending: on || undefined })}
           />
         ) : null}
         {fields.has('accidentals') ? (
-          <SwitchRow
-            label={t('quiz:choice.accidentals')}
+          <Row
+            as="switch"
+            title={t('quiz:choice.accidentals')}
             checked={view.accidentals === true}
             onCheckedChange={(on) => onChange({ accidentals: on || undefined })}
           />
         ) : null}
         {trainer.id === 'chords' && drill === 'ear' ? (
-          <SwitchRow
-            label={t('quiz:choice.arpeggio')}
+          <Row
+            as="switch"
+            title={t('quiz:choice.arpeggio')}
             checked={view.arpeggio === true}
             onCheckedChange={(on) => onChange({ arpeggio: on || undefined })}
           />
@@ -342,9 +336,10 @@ export function TrainerSetup({
             onChange={(limit) => onChange({ limit: limit === 0 ? undefined : limit })}
           />
         </SettingField>
-        <SwitchRow
+        <Row
+          as="switch"
           setting="trainer.autoNext"
-          label={t('quiz:autoNext')}
+          title={t('quiz:autoNext')}
           info={t('quiz:timing.autoNextInfo')}
           checked={autoNext}
           onCheckedChange={(on) => setAutoNext(store, on)}

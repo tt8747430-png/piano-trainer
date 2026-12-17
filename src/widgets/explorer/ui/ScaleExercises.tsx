@@ -9,7 +9,7 @@ import {
   type ScaleKind,
   type SpelledNote,
 } from '@/shared/lib/music'
-import { PractiseRow, PractiseRows } from '@/shared/ui'
+import { Group, PlayTile, Row } from '@/shared/ui'
 
 const SCALE_EXERCISES = exercisesIn('scales')
 
@@ -37,23 +37,27 @@ export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleK
   const scaleName = useScaleName()
   const names = spellScale(root, kind).map((tone) => printedNote(tone.note))
   return (
-    <PractiseRows title={t('scales.practiseIn', { scale: scaleName(root, kind) })}>
+    <Group tag="h3" list title={t('scales.practiseIn', { scale: scaleName(root, kind) })}>
       {SCALE_EXERCISES.filter((exercise) => exercise.fields.kind?.includes(kind) !== false).map(
         (exercise) => (
-          <PractiseRow
-            key={exercise.id}
-            title={localText(exercise.name, locale)}
-            detail={opening(exercise.id, names)}
-            render={
-              <Link
-                to="/play/exercise/$exerciseId"
-                params={{ exerciseId: exercise.id }}
-                search={{ root: noteParam(root), kind }}
-              />
-            }
-          />
+          <li key={exercise.id}>
+            <Row
+              as="link"
+              size="place"
+              lead={<PlayTile />}
+              title={localText(exercise.name, locale)}
+              detail={opening(exercise.id, names)}
+              render={
+                <Link
+                  to="/play/exercise/$exerciseId"
+                  params={{ exerciseId: exercise.id }}
+                  search={{ root: noteParam(root), kind }}
+                />
+              }
+            />
+          </li>
         ),
       )}
-    </PractiseRows>
+    </Group>
   )
 }

@@ -1,10 +1,9 @@
-import { useId } from 'react'
 import { Link } from '@tanstack/react-router'
 import { Search, SearchX } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useFolderName } from '@/entities/library'
 import { useSetSearch } from '@/shared/lib'
-import { OpensMark, Said, SectionHead } from '@/shared/ui'
+import { Group, OpensMark, Said } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { FolderFace } from '@/widgets/collection'
 import type { SongsHome } from '../model/explore-view'
@@ -27,9 +26,6 @@ export function SongsFound({
   onClear: () => void
 }) {
   const { t } = useTranslation('songs')
-  const foundSongsId = useId()
-  const foundFoldersId = useId()
-  const foundExploreId = useId()
   const show = useSetSearch<SongsHome>()
   const nameOf = useFolderName()
   const wanted = query.toLocaleLowerCase()
@@ -49,8 +45,7 @@ export function SongsFound({
         />
       ) : null}
       {songs ? (
-        <section aria-labelledby={foundSongsId} className="flex flex-col gap-3">
-          <SectionHead id={foundSongsId} title={t('found.songs')} />
+        <Group level="section" surface="bare" title={t('found.songs')}>
           {page.select.on ? (
             <LibrarySelect page={page} folder={null}>
               <SelectionBar page={page} folder={null} />
@@ -58,11 +53,10 @@ export function SongsFound({
           ) : (
             <LibraryBrowse page={page} noFolders onClear={onClear} />
           )}
-        </section>
+        </Group>
       ) : null}
       {folders.length > 0 ? (
-        <section aria-labelledby={foundFoldersId} className="flex flex-col gap-3">
-          <SectionHead id={foundFoldersId} title={t('folder.list')} />
+        <Group level="section" surface="bare" title={t('folder.list')}>
           <ul className="grid gap-3 lg:grid-cols-3">
             {folders.map(({ folder, ...holds }) => (
               <li key={folder.id} className="flex min-w-0">
@@ -77,10 +71,9 @@ export function SongsFound({
               </li>
             ))}
           </ul>
-        </section>
+        </Group>
       ) : null}
-      <section aria-labelledby={foundExploreId} className="flex flex-col gap-3">
-        <SectionHead id={foundExploreId} title={t('found.inExplore')} />
+      <Group level="section" surface="bare" title={t('found.inExplore')}>
         <button
           type="button"
           onClick={() => show({ ...FRESH, view: 'explore', q: query })}
@@ -92,7 +85,7 @@ export function SongsFound({
           </span>
           <OpensMark />
         </button>
-      </section>
+      </Group>
     </div>
   )
 }

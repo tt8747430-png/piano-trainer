@@ -7,7 +7,7 @@ import { diagramChord } from '@/features/playback'
 import { recordHold } from '@/features/progress'
 import type { Performance } from '@/shared/lib/arrangement'
 import { printedSymbol } from '@/shared/lib/music'
-import { RowButton, SettingsGroup } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 import { ChordSheet } from '@/widgets/score-view'
 import type { ChordLesson } from '../model/section-lessons'
 import { LessonStatus } from './LessonStatus'
@@ -17,7 +17,7 @@ function ChordLessonRow({ lesson, onOpen }: { lesson: ChordLesson; onOpen: () =>
   const held = useProgress(selectHolds(lesson.key))
   const learned = held >= CHORD_HOLDS
   return (
-    <RowButton
+    <Row
       title={
         <Trans
           t={t}
@@ -56,10 +56,9 @@ export function ChordLessons({
   if (chords.length === 0) return null
   return (
     <>
-      <SettingsGroup
+      <Group
         title={t('learnSection.chords')}
         info={t('learnSection.chordsInfo', { count: CHORD_HOLDS })}
-        flush
       >
         {chords.map((lesson) => (
           <ChordLessonRow
@@ -68,7 +67,7 @@ export function ChordLessons({
             onOpen={() => setShown({ lesson, open: true })}
           />
         ))}
-      </SettingsGroup>
+      </Group>
       {shown && chord ? (
         <ChordSheet
           chord={chord}

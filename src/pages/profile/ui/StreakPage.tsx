@@ -12,7 +12,7 @@ import {
 } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
 import { cn } from '@/shared/lib'
-import { BackButton, GroupRow, GroupRows, InfoTip, ScreenHeader } from '@/shared/ui'
+import { BackButton, Group, InfoTip, Row, ScreenHeader } from '@/shared/ui'
 import { PracticeCalendar, useToday } from '@/widgets/practice-days'
 
 export function StreakPage() {
@@ -53,19 +53,28 @@ export function StreakPage() {
           </span>
         </section>
         <PracticeCalendar title={t('profile.streakPage.calendar')} />
-        <GroupRows label={t('profile.streakPage.title')} surface="sheet">
-          <GroupRow label={t('profile.streakPage.longest')}>
-            <span className="text-muted-foreground">
-              {t('profile.achievements.days', { count: record.bestStreak })}
-            </span>
-          </GroupRow>
-          <GroupRow label={t('profile.streakPage.month')}>
-            <span className="text-muted-foreground">
-              {t('profile.achievements.days', { count: thisMonth })}
-            </span>
-          </GroupRow>
-          <GroupRow
-            label={
+        <Group label={t('profile.streakPage.title')}>
+          <Row
+            as="static"
+            title={t('profile.streakPage.longest')}
+            control={
+              <span className="text-muted-foreground">
+                {t('profile.achievements.days', { count: record.bestStreak })}
+              </span>
+            }
+          />
+          <Row
+            as="static"
+            title={t('profile.streakPage.month')}
+            control={
+              <span className="text-muted-foreground">
+                {t('profile.achievements.days', { count: thisMonth })}
+              </span>
+            }
+          />
+          <Row
+            as="static"
+            title={
               <span className="flex items-center gap-1.5">
                 {t('profile.streakPage.rests')}
                 <InfoTip name={t('profile.streakPage.rests')}>
@@ -73,12 +82,13 @@ export function StreakPage() {
                 </InfoTip>
               </span>
             }
-          >
-            <span className="text-muted-foreground tabular-nums">
-              {t('profile.streakPage.restsOf', { count: rests, max: RESTS_KEPT })}
-            </span>
-          </GroupRow>
-        </GroupRows>
+            control={
+              <span className="text-muted-foreground tabular-nums">
+                {t('profile.streakPage.restsOf', { count: rests, max: RESTS_KEPT })}
+              </span>
+            }
+          />
+        </Group>
       </div>
     </div>
   )

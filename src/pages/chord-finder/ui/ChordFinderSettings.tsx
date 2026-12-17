@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { selectChordFinder, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { useMidiSummary } from '@/features/playback'
 import { setChordFinder } from '@/features/preferences'
-import { GroupAction, GroupLink, GroupRows, GroupSwitch, sayUndo } from '@/shared/ui'
+import { Group, Row, sayUndo } from '@/shared/ui'
 
 export function ChordFinderSettings({
   canForget,
@@ -18,47 +18,53 @@ export function ChordFinderSettings({
   const midi = useMidiSummary()
   return (
     <>
-      <GroupRows label={t('practice:chordFinder.settings')}>
-        <GroupSwitch
+      <Group surface="fill" label={t('practice:chordFinder.settings')}>
+        <Row
+          as="switch"
           setting="chordFinder.slash"
-          label={t('practice:chordFinder.slash')}
+          title={t('practice:chordFinder.slash')}
           checked={finder.slash}
           onCheckedChange={(slash) => setChordFinder(store, { slash })}
         />
-        <GroupSwitch
+        <Row
+          as="switch"
           setting="chordFinder.inKeys"
-          label={t('practice:chordFinder.inKeysShown')}
+          title={t('practice:chordFinder.inKeysShown')}
           checked={finder.inKeys}
           onCheckedChange={(inKeys) => setChordFinder(store, { inKeys })}
         />
-        <GroupSwitch
+        <Row
+          as="switch"
           setting="chordFinder.scale"
-          label={t('practice:chordFinder.scaleShown')}
+          title={t('practice:chordFinder.scaleShown')}
           checked={finder.scale}
           onCheckedChange={(scale) => setChordFinder(store, { scale })}
         />
-        <GroupSwitch
+        <Row
+          as="switch"
           setting="chordFinder.remember"
-          label={t('practice:chordFinder.remember')}
+          title={t('practice:chordFinder.remember')}
           checked={finder.remember}
           onCheckedChange={(remember) => setChordFinder(store, { remember })}
         />
-        <GroupAction
-          label={t('practice:chordFinder.forget')}
+        <Row
+          tone="link"
+          title={t('practice:chordFinder.forget')}
           disabled={!canForget}
           onClick={() => {
             const undo = onForget()
             sayUndo(t('practice:chordFinder.forgotten'), undo)
           }}
         />
-      </GroupRows>
-      <GroupRows>
-        <GroupLink
-          label={t('settings:pages.connectPiano')}
+      </Group>
+      <Group surface="fill">
+        <Row
+          as="select"
+          title={t('settings:pages.connectPiano')}
           value={midi}
           render={<Link to="/settings/connect-piano" />}
         />
-      </GroupRows>
+      </Group>
     </>
   )
 }
