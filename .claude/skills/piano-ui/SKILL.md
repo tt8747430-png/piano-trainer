@@ -1,6 +1,9 @@
 ---
 name: piano-ui
-description: Piano Trainer's own UI rules, which win over every upstream UI, motion and design skill (emil-design-eng, animate, apple-design, make-interfaces-feel-better, mobile-native, impeccable and the rest), plus the map of which upstream skill to load for which job. Use whenever a screen, component, style, animation or mockup in piano-trainer is built, changed, polished or reviewed; when choosing a curve, duration, radius, shadow, press effect, target size or library; when a delete or other loss needs Undo or a confirm; and before loading any upstream UI skill, so its rules are read through these overrides.
+description: >-
+  Piano Trainer's own UI rules: load before any UI, motion or design skill (animate, emil-design-eng, apple-design,
+  impeccable…), since its overrides win. Curves, durations, radii, shadows, press effects, targets, Undo vs confirm,
+  the shadcn kit, and which upstream skill fits which job.
 ---
 
 # Piano UI

@@ -342,7 +342,7 @@ A tool for research, not a design lesson. Kept for how this repo's sessions fetc
 ## Kevin (AI and tech explainers): Matt Pocock's agent skills, v1.3 (transcript)
 
 How the work is run, not how a screen looks. The repo already carries most of these skills (`grill-with-docs`, `prototype`,
-`tdd`, `code-review`, `domain-modeling`, `research`).
+`tdd`, `/code-review`, `codebase-design`, `research`).
 
 - **The agent fills every gap with a guess.** One sentence of request ("improve the hands") hides a tree of
   decisions; a longer prompt only holds the ones already thought of. Facts are the agent's to look up; decisions are

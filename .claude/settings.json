@@ -140,6 +140,8 @@
     "claude_ai_Firecrawl:read-docs": "off",
     "claude_ai_Firecrawl:firecrawl-deep-research": "off",
     "claude_ai_Firecrawl:design": "off",
-    "claude_ai_Firecrawl:seo-audit": "off"
+    "claude_ai_Firecrawl:seo-audit": "off",
+    "chrome-extensions": "off",
+    "animate-expo": "off"
   }
 }

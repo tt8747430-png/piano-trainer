@@ -1,6 +1,9 @@
 ---
 name: ux-writing
-description: Reviews, rewrites, generates and harmonises the words on piano-trainer's canvas boards and app screens (labels, buttons, toasts, errors, empty states) in English and Russian, keeping the musician's terms and the rejected phrases out. Use when copy is written or changed, when the owner says a label is unclear or asks what a button should say, asks for a copy review, or when a string is added to `src/shared/i18n/locales`.
+description: >-
+  Words on piano-trainer screens and boards, in English and Russian: labels, buttons, toasts, errors, empty states.
+  Use when copy is written, reviewed or changed, a label is unclear, someone asks what a button should say, or a
+  string is added to src/shared/i18n/locales.
 ---
 
 # UX writing

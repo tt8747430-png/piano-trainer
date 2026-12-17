@@ -1,6 +1,9 @@
 ---
 name: piano-way
-description: How the piano-trainer owner works and judges the work. It covers the quality bar and reference apps, designing first and porting after, who decides what, planning, verifying, agents, commits and reporting. Use at the start of any piano-trainer task, whenever the owner sends feedback, screenshots or a reference app ("make it like Flat/Dorico/Chordify/Mindscape"), asks why something takes long, asks for agents, rounds or mockups, or when any screen is built or changed, even if they don't name this skill.
+description: >-
+  Start of every piano-trainer task: how the owner works and judges work. Covers reference apps (Dorico, Flat,
+  Chordify, Mindscape), design-first porting, who decides, planning, verifying, agents, commits, reporting. Use on
+  feedback, screenshots, "make it like X", or any screen built or changed.
 ---
 
 # Working for the piano-trainer owner

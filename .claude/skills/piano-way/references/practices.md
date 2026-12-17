@@ -104,4 +104,7 @@ Outside skills carry their authors' workflow. Read them for their rules, and app
 - **No scripted openings** ("I'm ready to help") and no "Using [skill]" announcements.
 - **Screens are shot through `design-review`'s harness.** Read a reference site with Firecrawl, or shoot it with
   Playwright, waiting on `settle.mjs` as the harness does.
-- **`animate-expo` is for React Native and doesn't apply to this web app.** Use `animate` instead.
+- **Overlapping design skills, in order:** `piano-ui` (our rules), then `impeccable` (the main design skill), then
+  the narrower ones it routes to. `frontend-design` and `ui-ux-pro-max` are for direction and palettes on new work
+  only; where they differ from `piano-ui` or `impeccable`, those win.
+- **`to-spec` writes to the area's spec** (`piano-data/specs/<area>.md`), never to an issue tracker.

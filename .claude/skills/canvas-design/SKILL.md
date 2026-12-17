@@ -1,6 +1,9 @@
 ---
 name: canvas-design
-description: Designs and redesigns piano-trainer screens on the one Design canvas (piano-data/design/canvas) before they are built, keeps each area's rulings in its spec, and ports the result to the app one item per commit. Use when a screen, its toolbar or its settings is designed, redesigned, simplified or made "ideal"; when a screen is called "cluttered", someone asks what is missing or still to be ported, or a design video or outside skill arrives; when a board lacks its phone or laptop size, or a generator has grown hard to read ("tidy the canvas").
+description: >-
+  Design or redesign a piano-trainer screen on the Design canvas (piano-data/design/canvas) before building, then
+  port it one item per commit. Use when a screen is made "ideal", simplified or called cluttered, a board lacks its
+  phone or laptop size, a generator needs tidying, or a design video or outside skill arrives.
 ---
 
 # Canvas design

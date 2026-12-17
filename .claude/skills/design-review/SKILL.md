@@ -1,6 +1,9 @@
 ---
 name: design-review
-description: Checks a piano-trainer screen, canvas board or port against the project's screen check, draws and measures its edges, gaps and targets with the project's scripts, and runs full reviews and consistency audits. Use before every publish or port and before calling a screen done; when the owner asks for a review, audit or QA pass; when a screen "looks AI-made", "cheap", "off", "cluttered", "too dense", "a wall of text", "feels wrong", spacing "feels too big" or "empty", things are "wrong aligned", parts "do not match", there are "weird paddings" or "two focus points"; and when the owner draws lines or boxes over a screenshot.
+description: >-
+  Review a piano-trainer screen or canvas board before a publish, port or "done": the screen check, measured edge
+  lines, gaps and targets, the size-matrix screenshots, full reviews and consistency audits. Use when a screen looks
+  "off", "cheap", "cluttered", "AI-made", "wrong aligned", or lines are drawn on a screenshot.
 ---
 
 # Design review

@@ -1,6 +1,9 @@
 ---
 name: choir-scores
-description: Builds and checks the choir's MuseScore scores so each prints exactly like its sheet, with a learnable part per voice (SATB or TTBB). Covers writing a song in from its PDF, the choir book or a photo; the house template; `match.txt`; and the choir builder. Use for any work on the songs in piano-data/example-data/scores/hymns/choir/musescore, and whenever the owner says a song, a part, a word, a slur or the layout "is wrong" or "not like the original".
+description: >-
+  The choir's MuseScore scores (SATB, TTBB) in piano-data/example-data/scores/hymns/choir: build, check or fix a
+  song or its voice parts so it prints exactly like its sheet; write a song in from a PDF, the book or a photo;
+  match.txt and the builder. Use when a song, part, word, slur or layout "is wrong".
 ---
 
 # Making the choir's scores

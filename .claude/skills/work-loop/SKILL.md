@@ -1,6 +1,9 @@
 ---
 name: work-loop
-description: Runs the owner's work loop in piano-trainer. It keeps a plan that survives compaction, works one queue item per step, commits each one and never stops until the owner says "stop". Use when the owner says "continue", "continue in loop", "don't stop", "improve", "review in a loop", "continue with all", when the session context says `Loop: running`, when an ask arrives mid-loop, and when the Stop hook blocks a turn.
+description: >-
+  The owner's work loop: "continue", "continue in loop", "don't stop", "improve", "review in a loop". Keeps
+  .claude/loop/plan.md, works one queue item per step, commits each, never stops until "stop". Use also when the
+  session context says Loop: running, an ask arrives mid-loop, or the Stop hook blocks a turn.
 ---
 
 # The loop

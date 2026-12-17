@@ -59,7 +59,7 @@ Their history (the old skills, loop plan and ledger) is in `piano-data/archive/`
 | redesign-screen | mobbin/skills | Redesign a screen from patterns real apps ship |
 | plain-writing | mobbin/skills | Plain wording in Mobbin reports |
 | modern-web-guidance | googlechrome/modern-web-guidance | Modern HTML, CSS and JS practices |
-| chrome-extensions | googlechrome/modern-web-guidance | Chrome extensions |
+| chrome-extensions | googlechrome/modern-web-guidance | Chrome extensions. Off in `skillOverrides`: the repo has none |
 | firecrawl | firecrawl/firecrawl-claude-plugin | Web search and scraping |
 | read-docs | firecrawl/firecrawl-claude-plugin | Read current library docs |
 | firecrawl-deep-research | firecrawl/firecrawl-claude-plugin | Research from many sources, with citations |
@@ -67,7 +67,7 @@ Their history (the old skills, loop plan and ledger) is in `piano-data/archive/`
 | seo-audit | firecrawl/firecrawl-claude-plugin | SEO checks |
 | ui-ux-pro-max | nextlevelbuilder/ui-ux-pro-max-skill | UI/UX design data: styles, palettes, font pairings, UX guidelines. Only this one of the repo's 7 skills (its `design` would replace Firecrawl's) |
 | no-ai-design-slop | mengto/skills | Catch generic AI-looking design choices and UI defects |
-| animate-expo | emilkowalski/skills | Animation in Expo / React Native: not this web app; use `animate` |
+| animate-expo | emilkowalski/skills | Animation in Expo / React Native. Off in `skillOverrides`: this is a web app; use `animate` |
 | emil-design-eng, animate, choreograph, animation-performance, animation-vocabulary, find-animation-opportunities, improve-animations, remove-animations, review-animations, apple-design, mobile-native, break-ui, pick-ui-library | emilkowalski/skills | UI craft and motion; read through `piano-ui`'s overrides |
 | make-interfaces-feel-better | jakubkrehel/make-interfaces-feel-better | Polish details and reviews; read through `piano-ui` |
 | ask-matt, codebase-design, diagnosing-bugs, grill-with-docs, grilling, handoff, prototype, tdd, to-spec, wait-what, writing-for-agents | mattpocock/skills | Engineering habits; `piano-way` › practices says where our rules win |

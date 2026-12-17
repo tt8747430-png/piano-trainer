@@ -1,6 +1,9 @@
 ---
 name: research
-description: Finds what piano-trainer already knows about a feature, flow, control or music topic in piano-data's example data (the research on 12 music apps, reference-app screenshots, books, scores, courses, transcriptions and web references), then fills any gap from primary sources, writing the findings back with citations. Use before building or drawing any feature, whenever the owner names a reference app (Dorico, Flat, Sibelius, Chordify, Noji…), asks "how do the other apps do it", wants a topic researched, or before typing music data by hand.
+description: >-
+  Look up what we know before building: piano-data/example-data's research on 12 music apps, reference-app
+  screenshots, books, scores and courses, then primary sources, writing findings back. Use before any feature, when
+  a reference app is named (Dorico, Flat, Sibelius, Chordify, Noji…), or before typing music data by hand.
 ---
 
 # Research

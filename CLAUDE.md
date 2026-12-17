@@ -10,6 +10,8 @@ Supabase for accounts and content, hosted on Vercel. Product facts are in `PRODU
 - **The loop** ("continue", "don't stop", a running plan): the `work-loop` skill. The plan's state is
   `.claude/loop/plan.md`; every new ask goes there first, verbatim.
 - **Any HTML, CSS or client-side JS:** load `modern-web-guidance` first, every time.
+- **Any UI, motion or design skill** (`impeccable`, `animate`, `emil-design-eng`, `apple-design`…): load `piano-ui`
+  first. Its overrides win over theirs.
 - **Which skill for which job:** `piano-way` › practices, Skills. Where every skill comes from: `.claude/SKILLS.md`.
 
 ## The two repositories
@@ -55,6 +57,6 @@ The commands are in `package.json`. `npm run build` pulls the content snapshot f
   test (`createSavedStore`'s `steps`), and the old save is kept under `<key>.v<old>`.
 - **No legacy code, shims or duplicates.** One implementation, changed everywhere it's used.
 - **Before a commit:** run `npm run typecheck` and `npm run lint`, then Prettier on the files you touched. Never
-  run `npm run format`.
+  run `npm run format`. In a loop, `work-loop` sets which checks run per item.
 - **Commits** are staged by path, one per task, with no `Co-Authored-By` trailer and no model ID.
 - **Never commit** `.env`, a key or an account value.
