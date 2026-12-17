@@ -9,7 +9,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: stopped
 - Area: `setup`
 - Item: Set up Claude for the repo: skills, instructions, the loop as a skill, indexes
-- Reached: skills refactored; next CLAUDE.md, settings, SKILLS.md, the canvas and content restructure spec
+- Reached: setup committed (70d4a7f73; piano-data 57a3fbe), not pushed; next [restructure-1]
 
 ## The owner's asks, verbatim (open)
 
