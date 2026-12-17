@@ -27,6 +27,7 @@ export const contentServer = (from = 'none') =>
   createServer({
     root,
     configFile: false,
+    define: { __APP_BUILD__: JSON.stringify('content'), __APP_VERSION__: JSON.stringify('0.0.0') },
     plugins: [snapshot(from)],
     optimizeDeps: { noDiscovery: true, include: [] },
     resolve: { alias: { '@': `${root}src` } },

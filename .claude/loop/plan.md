@@ -20,7 +20,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-17, fourth; local session) "and all the skills that cite me directly improve and refactor and so on, and by owner skills history i make such things like feedback log and other. check across all the skills"
 - [ ] (owner, 2026-12-17, fifth; local session) "now start the loop and commit properly", then "no, what i meant is to start the refactoring of the design and other thigns we talked about"
 
-- [ ] (owner, 2026-12-17; cloud session 01BrtnH1, merged in from `main`) "continue with the a8 content to the database"
 
 - [ ] (owner, 2026-12-17, sixth; local session) "disable this risky command lock"
 
@@ -32,5 +31,4 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [content] A8 leftovers: the recording to Storage, the order field, default pattern ids. Band styles are done on `main` (b46d17b87); the cloud session on `main` is doing the rest, so this branch leaves them to it and merges `main` in.
 - [ ] [import] PROBLEM (ties across voices fixed in the export, 2026-12-17; 4 of 5 still change, plus both choir MIDI files): MIDI imports lose on their MusicXML export: all 5 MIDI files in `hymns/arrangements` come back with changed notes (`npm run corpus -- ../piano-data/example-data/scores/hymns/arrangements`), and 3 leave out meter changes and up to 34 tempo changes (`leaves out {"meters":3,"tempos":15}`). Found 2026-12-17.

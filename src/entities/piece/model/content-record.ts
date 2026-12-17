@@ -1,13 +1,13 @@
 import { isRecord } from '@/shared/lib'
 import { musicOf, readMusic, type PieceMusic } from './music'
 import { parsePieceUpdate, type PieceRecord } from './piece-schema'
+import { recordedFile } from './recording-file'
 import { readNote } from './song-facts'
 import { isDegreePiece, type ChartPiece, type Piece } from './types'
 
 export function pieceRecordBody(piece: Piece): PieceRecord {
   if (!piece.recording) return piece
-  const { src: _src, ...recording } = piece.recording
-  return { ...piece, recording }
+  return { ...piece, recording: recordedFile(piece.recording) }
 }
 export const pieceRecordMeta = (piece: Piece): Readonly<Record<string, unknown>> => ({
   title: piece.title,
