@@ -2,7 +2,6 @@ import { bundledContent, keptContent } from '@/shared/api/content'
 import { transposition, type ChordSize, type SpelledNote } from '@/shared/lib/music'
 import type { Parsed } from '@/shared/lib/schema'
 import type { PatternId } from '@/entities/pattern/@x/piece'
-import { COLLECTION_PLANS, METHOD_BOOK_PLANS, SONG_COLLECTION_PLANS } from '../content'
 import { RECORDING_FILES } from '../content/recordings'
 import { parseMadeSong, parsePieceRecord, type MadeSong } from './piece-schema'
 import { asChartPiece } from './degree-chart'
@@ -10,33 +9,25 @@ import { factsOf } from './facts'
 import type { PieceMusic } from './music'
 import type { OwnSong } from './own'
 import { NO_VERSIONS, type SongVersions } from './song-versions'
+import {
+  parseSongCollections,
+  SONG_COLLECTIONS_ID,
+  type SongCollectionPlan,
+} from './song-collections'
 import type { PiecesState } from './store'
 import {
   isDegreePiece,
   isPiece,
-  isSongCollectionId,
   pieceKey,
   type ChartPiece,
   type Collection,
-  type CollectionPlan,
   type Entry,
   type Listing,
   type Piece,
 } from './types'
 
-const entryIdOf = (entry: CollectionPlan['entries'][number]): string =>
+const entryIdOf = (entry: SongCollectionPlan['entries'][number]): string =>
   typeof entry === 'string' ? entry : entry.id
-
-const PLANNED_PIECE_IDS: ReadonlySet<string> = new Set(
-  COLLECTION_PLANS.flatMap((plan) =>
-    plan.entries.flatMap((entry) => (typeof entry === 'string' ? [entry] : [])),
-  ),
-)
-
-export const isCollectionPiece = (id: string): boolean => PLANNED_PIECE_IDS.has(id)
-
-export const inMethodBook = (book: string, id: string): boolean =>
-  METHOD_BOOK_PLANS[book]?.entries.some((entry) => entryIdOf(entry) === id) ?? false
 
 function parseCollectionPiece(id: string, body: unknown): Parsed<Piece> {
   const parsed = parsePieceRecord(body)
@@ -51,8 +42,24 @@ function parseCollectionPiece(id: string, body: unknown): Parsed<Piece> {
   }
 }
 
+function parseMadeSongIn(
+  collections: ReadonlySet<string>,
+): (id: string, body: unknown) => Parsed<MadeSong> {
+  return (id, body) => {
+    const parsed = parseMadeSong(id, body)
+    if (!parsed.ok || collections.has(parsed.value.collection)) return parsed
+    return {
+      ok: false,
+      field: 'collection',
+      problem: `Expected a song collection but received "${parsed.value.collection}"`,
+    }
+  }
+}
+
 interface Catalog {
   readonly revision: number
+  readonly plans: readonly SongCollectionPlan[]
+  readonly plannedPieceIds: ReadonlySet<string>
   readonly index: ReadonlyMap<string, Entry>
   readonly songCollections: readonly Collection[]
   readonly plannedSongCollections: readonly Collection[]
@@ -65,35 +72,50 @@ function catalog(): Catalog {
   const kept = keptContent()
   if (built?.revision === kept.revision) return built
   const bundled = bundledContent()
+  const parseSongs = (body: unknown) => parseSongCollections(SONG_COLLECTIONS_ID, body)
+  const songs =
+    kept.read('collection', SONG_COLLECTIONS_ID, parseSongs) ??
+    bundled.read('collection', SONG_COLLECTIONS_ID, parseSongs)
+  const plans = songs?.collections ?? []
+  const plannedPieceIds: ReadonlySet<string> = new Set(
+    plans.flatMap((plan) =>
+      plan.entries.flatMap((entry) => (typeof entry === 'string' ? [entry] : [])),
+    ),
+  )
+  const songPlans = plans.filter((plan) => plan.studies !== true)
   const read = <T>(id: string, parse: (body: unknown) => Parsed<T>): T | undefined =>
     kept.read('piece', id, parse) ?? bundled.read('piece', id, parse)
   const index = new Map<string, Entry>()
-  for (const id of PLANNED_PIECE_IDS) {
+  for (const id of plannedPieceIds) {
     const piece = read(id, (body) => parseCollectionPiece(id, body))
     if (piece) index.set(id, piece)
   }
   const madeIds = [...new Set([...bundled.ids('piece'), ...kept.ids('piece')])].filter(
-    (id) => !PLANNED_PIECE_IDS.has(id),
+    (id) => !plannedPieceIds.has(id),
   )
+  const parseMade = parseMadeSongIn(new Set(songPlans.map((plan) => plan.id)))
   const made = madeIds.flatMap((id): MadeSong[] => {
-    const song = read(id, (body) => parseMadeSong(id, body))
+    const song = read(id, (body) => parseMade(id, body))
     return song ? [song] : []
   })
-  const resolve = (plan: CollectionPlan): Collection => ({
-    id: plan.id,
-    name: plan.name,
-    entries: plan.entries.flatMap((entry): Entry[] => {
+  const resolve = ({ id, name, look, entries }: SongCollectionPlan): Collection => ({
+    id,
+    name,
+    ...(look ? { look } : {}),
+    entries: entries.flatMap((entry): Entry[] => {
       if (typeof entry !== 'string') return [entry]
       const piece = index.get(entry)
       return piece ? [piece] : []
     }),
   })
-  for (const plan of COLLECTION_PLANS)
+  for (const plan of plans)
     for (const entry of plan.entries) if (typeof entry !== 'string') index.set(entry.id, entry)
   for (const song of made) index.set(song.id, song)
-  const plannedSongCollections = SONG_COLLECTION_PLANS.map(resolve)
+  const plannedSongCollections = songPlans.map(resolve)
   built = {
     revision: kept.revision,
+    plans,
+    plannedPieceIds,
     index,
     plannedSongCollections,
     songCollections: plannedSongCollections.map((collection) => {
@@ -102,11 +124,21 @@ function catalog(): Catalog {
         ? collection
         : { ...collection, entries: [...collection.entries, ...added] }
     }),
-    otherCollections: COLLECTION_PLANS.filter((plan) => !isSongCollectionId(plan.id)).map(resolve),
+    otherCollections: plans.filter((plan) => plan.studies === true).map(resolve),
   }
   PLAYING.clear()
   return built
 }
+
+export const isCollectionPiece = (id: string): boolean => catalog().plannedPieceIds.has(id)
+
+export const inMethodBook = (book: string, id: string): boolean =>
+  catalog().plans.some(
+    (plan) => plan.book === book && plan.entries.some((entry) => entryIdOf(entry) === id),
+  )
+
+export const isSongCollectionId = (value: unknown): value is string =>
+  typeof value === 'string' && songCollections().some((collection) => collection.id === value)
 
 const entryIndex = (): ReadonlyMap<string, Entry> => catalog().index
 
@@ -120,7 +152,7 @@ export const songCollections = (): readonly Collection[] => catalog().songCollec
 export const plannedSongCollections = (): readonly Collection[] => catalog().plannedSongCollections
 
 export const collectionPieces = (): readonly Piece[] =>
-  [...PLANNED_PIECE_IDS].flatMap((id) => pieceById(id) ?? [])
+  [...catalog().plannedPieceIds].flatMap((id) => pieceById(id) ?? [])
 
 export const entryById = (id: string): Entry | undefined => entryIndex().get(id)
 

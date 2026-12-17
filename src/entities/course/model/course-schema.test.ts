@@ -44,6 +44,7 @@ describe('parseCourseRecord', () => {
     ['no weeks', 'weeks', record({ weeks: 0 })],
     ['weeks in part', 'weeks', record({ weeks: 2.5 })],
     ['an empty lesson in its list', 'lessons.1', record({ lessons: ['one', ''] })],
+    ['a song with no id', 'songs.0', record({ songs: [' '] })],
     [
       'an about with a block of no known kind',
       'about.0.blocks.0.kind',

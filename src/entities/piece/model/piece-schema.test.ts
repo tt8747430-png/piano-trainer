@@ -85,7 +85,7 @@ describe('parseMadeSong', () => {
 
   it.each([
     ['another song', 'id', made({ id: 'other' })],
-    ['a collection that does not exist', 'collection', made({ collection: 'carols' })],
+    ['a collection with no id', 'collection', made({ collection: ' ' })],
     ['a study', 'kind', made({ kind: 'study' })],
     ['no title', 'title', made({ title: '' })],
   ])('refuses %s, naming the field', (_, field, row) => {

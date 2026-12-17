@@ -1,5 +1,6 @@
 import * as v from 'valibot'
 import { sheetSetSchemaFor } from '@/entities/chord-sheet/@x/book'
+import { songCollectionsSchemaFor } from '@/entities/piece/@x/book'
 import { filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 
 function collectionSchemas(published: boolean) {
@@ -17,7 +18,13 @@ function collectionSchemas(published: boolean) {
     name: text,
     book: v.optional(filledText),
   })
-  const collection = v.variant('kind', [book, method, shelf, sheetSetSchemaFor(published)])
+  const collection = v.variant('kind', [
+    book,
+    method,
+    shelf,
+    sheetSetSchemaFor(published),
+    songCollectionsSchemaFor(published),
+  ])
   return { book: v.variant('kind', [book, method]), collection }
 }
 

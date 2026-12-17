@@ -1,10 +1,10 @@
-import type { PieceId, SongCollectionId } from '@/entities/piece/@x/library'
+import type { PieceId } from '@/entities/piece/@x/library'
 import type { LibraryState } from './store'
 import {
-  COLLECTION_LOOKS,
   isOwnFolderId,
   type ArchiveEntry,
   type FolderId,
+  type FolderLook,
   type SavedFolder,
   type SongPlace,
   type TrashedSong,
@@ -13,7 +13,8 @@ import { reachableFolders } from './tree'
 
 export interface LibraryCatalog {
   readonly collections: readonly {
-    readonly id: SongCollectionId
+    readonly id: FolderId
+    readonly look: FolderLook
     readonly songs: readonly PieceId[]
   }[]
   readonly ownSongs: readonly PieceId[]
@@ -49,7 +50,7 @@ export function arrangeLibrary(
   state: Pick<LibraryState, 'folders' | 'home' | 'archive' | 'trash'>,
   catalog: LibraryCatalog,
 ): LibraryLayout {
-  const collectionOf = new Map<PieceId, SongCollectionId>()
+  const collectionOf = new Map<PieceId, FolderId>()
   for (const collection of catalog.collections)
     for (const song of collection.songs) collectionOf.set(song, collection.id)
   const own = new Set(catalog.ownSongs)
@@ -86,7 +87,7 @@ export function arrangeLibrary(
       folders.push({
         id: collection.id,
         parent: null,
-        ...COLLECTION_LOOKS[collection.id],
+        ...collection.look,
         builtIn: true,
         songs: [],
       })

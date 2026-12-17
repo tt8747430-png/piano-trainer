@@ -1,6 +1,6 @@
+import type { FolderLook } from '@/entities/library/@x/piece'
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
-import { isOneOf } from '@/shared/lib'
 import {
   LETTERS,
   parseKey,
@@ -167,43 +167,12 @@ export interface Listing extends EntryCommon {
 }
 
 export type Entry = Piece | Listing
-export type CollectionId =
-  | 'learning-songs'
-  | 'bozhe-spasibo'
-  | 'called-to-play'
-  | 'called-to-play-2'
-  | 'hymns'
-  | 'worship'
-  | 'gorshkov'
-  | 'studies'
-
-export const SONG_COLLECTION_IDS = [
-  'learning-songs',
-  'bozhe-spasibo',
-  'called-to-play',
-  'called-to-play-2',
-  'hymns',
-  'worship',
-  'gorshkov',
-] as const satisfies readonly CollectionId[]
-export type SongCollectionId = (typeof SONG_COLLECTION_IDS)[number]
-export const isSongCollectionId = isOneOf<SongCollectionId>(SONG_COLLECTION_IDS)
 export interface Collection {
-  readonly id: CollectionId
+  readonly id: string
   readonly name: LocalText
+  readonly look?: FolderLook
   readonly entries: readonly Entry[]
 }
-
-export interface CollectionPlan {
-  readonly id: CollectionId
-  readonly name: LocalText
-  readonly entries: readonly (PieceId | Listing)[]
-}
-
-export const defineListing = (listing: Omit<Listing, 'kind'>): Listing => ({
-  ...listing,
-  kind: 'listing',
-})
 
 export const isPiece = (entry: Entry): entry is Piece => entry.kind !== 'listing'
 
