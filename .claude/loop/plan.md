@@ -24,8 +24,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: Owner's ask 2026-12-17: overwrite every draft
-- Reached: done; A8's 151 remaining inserts prepared, not run (the owner said stop)
+- Item: A8: content to the database
+- Reached: all 475 items published (piano-data 829a479); next: the app reads every kind from the snapshot, then the content files go
 
 ## The owner's asks, verbatim (open)
 
