@@ -43,3 +43,9 @@ export function parseRow<T extends { readonly id: string }>(
 }
 
 export const list = <S extends v.GenericSchema>(item: S) => v.pipe(v.array(item), v.readonly())
+
+export const refused = (field: string, problem: string): Parsed<never> => ({
+  ok: false,
+  field,
+  problem,
+})
