@@ -3,7 +3,7 @@ import { join, relative, resolve } from 'node:path'
 
 export const needsApp = true
 
-const SCORE = /\.(mscz|mscx|mxl|musicxml)$/i
+const SCORE = /\.(mscz|mscx|mxl|musicxml|mid|midi)$/i
 const scores = (dir) =>
   readdirSync(dir)
     .sort()

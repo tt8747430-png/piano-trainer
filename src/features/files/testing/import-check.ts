@@ -9,6 +9,7 @@ import {
 } from '@/shared/lib/musicxml'
 import { musicXmlOf } from '../model/music-xml-of'
 import { readSongFile } from '../model/read-song-file'
+import { songOfMidi } from '../model/song-of-midi'
 import { songOfMusicXml } from '../model/song-of-music-xml'
 
 interface Sung {
@@ -67,13 +68,27 @@ const same = (a: readonly string[], b: readonly string[]) =>
 async function importedSong(bytes: Uint8Array, name: string) {
   const file = { name, size: bytes.length, arrayBuffer: async () => bytes.slice().buffer }
   const first = await readSongFile(file)
-  return first.ok === 'printed' ? songOfMusicXml(first.source, name, new Set()) : first
+  if (first.ok === 'printed') return songOfMusicXml(first.source, name, new Set())
+  return first.ok === 'midi' ? songOfMidi(first.bytes, name) : first
 }
+
+const isMidi = (bytes: Uint8Array) => new TextDecoder().decode(bytes.slice(0, 4)) === 'MThd'
 
 export async function importedNotes(bytes: Uint8Array, name: string) {
   const read = await importedSong(bytes, name)
   if (read.ok !== true) throw new Error(`${name} does not import`)
   return draftNotes(readDraft(read.song.music))
+}
+
+function scoreLosses(score: ReturnType<typeof readMusicXml>, draft: Draft): string[] {
+  const losses: string[] = []
+  if (draftNotes(draft).length !== score.notes.length)
+    losses.push(`keeps ${draftNotes(draft).length} of ${score.notes.length} notes`)
+  const fileWords = sungWords(
+    score.notes.map((n) => ({ ...n, place: `${n.staff}`, voice: voiceRank(score.notes, n) })),
+  )
+  if (!same(sungWords(draftLines(draft)), fileWords)) losses.push('changes the sung words')
+  return losses
 }
 
 export async function importLosses(bytes: Uint8Array, name: string): Promise<string[]> {
@@ -82,14 +97,8 @@ export async function importLosses(bytes: Uint8Array, name: string): Promise<str
 
   const losses: string[] = []
   if (Object.keys(read.leftOut).length) losses.push(`leaves out ${JSON.stringify(read.leftOut)}`)
-  const score = readMusicXml(await scoreText(bytes))
   const draft = readDraft(read.song.music)
-  if (draftNotes(draft).length !== score.notes.length)
-    losses.push(`keeps ${draftNotes(draft).length} of ${score.notes.length} notes`)
-  const fileWords = sungWords(
-    score.notes.map((n) => ({ ...n, place: `${n.staff}`, voice: voiceRank(score.notes, n) })),
-  )
-  if (!same(sungWords(draftLines(draft)), fileWords)) losses.push('changes the sung words')
+  if (!isMidi(bytes)) losses.push(...scoreLosses(readMusicXml(await scoreText(bytes)), draft))
 
   const names = { title: read.song.title, headings: [], staffNames: [], piano: 'Piano' }
   const again = songOfMusicXml(musicXmlOf(read.song.music, names), name)

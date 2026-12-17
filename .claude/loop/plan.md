@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
 - Area: `restructure`
-- Item: [restructure-4c + 2b] (agent)
-- Reached: 4b pushed (boards written once, 48→13 patches, tooltips fixed); full test run going; next: restructure-6 design after the agent
+- Item: [restructure-4c + 2b] (agent); then restructure-6
+- Reached: all tests pass (718 unit + 162 browser on Chrome); app tour at 402/1710 clean; restructure-6 planned; waiting on the kit agent
 
 ## The owner's asks, verbatim (open)
 
@@ -26,6 +26,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
+- [ ] [import] PROBLEM: MIDI imports lose on their MusicXML export: all 5 MIDI files in `hymns/arrangements` come back with changed notes (`npm run corpus -- ../piano-data/example-data/scores/hymns/arrangements`), and 3 leave out meter changes and up to 34 tempo changes (`leaves out {"meters":3,"tempos":15}`). Found 2026-12-17.
 - [ ] [restructure-4c] Canvas tidy after 4b: move the parts the moved boards still use (`SC_SHEETS`, `IV_SET`, `TILES`, `CF_NOTES`, `CIRCLE`, `CP_KEYS`…) out of `practice_pages.py` into their boards' modules, delete the dead `MODEBAR_L`; then fold the editor's 12 patches by letting the editor's body and script take the draft editor's additions (`piano-data/specs/restructure.md`, What stays patched)
 - [ ] [restructure-5] Smaller boards: shared style classes instead of inline styles (`piano-data/specs/restructure.md`, Will build 5)
 - [ ] [restructure-6] Incremental build and checks by input hash (`piano-data/specs/restructure.md`, Will build 6). Plan (read 2026-12-17): the build is 1 s; the time is in the checks. (1) `checks/regress.py` reads the committed boards with one `git cat-file --batch` instead of 148 `git show`; (2) `checks/dead_replaces.py` (a full instrumented copy and rebuild) runs only when a `.py` changed since its last pass, keyed by a hash of the sources in a git-ignored stamp; (3) `rebuild.sh` skips everything when the hash of every input (`.py`, `data/*.json`, `tokens.json`, `player/base/`) matches the last good run. Measure `rebuild.sh` before and after. Start after the 4c agent reports (it runs these checks)
