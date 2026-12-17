@@ -5,7 +5,7 @@ the migrations was changed by it; the database was only read.
 
 ## Start here
 
-1. [tasks.md](tasks.md): the prioritized task list and the decisions that are the owner's (D1–D13). **Waits for the
+1. [tasks.md](tasks.md): the prioritized task list and the decisions that are the owner's (D1–D14). **Waits for the
    owner's approval (D1) before anything is built.**
 2. [plan.md](plan.md): the revised consolidation plan, area by area (A–D as before; E the score data model, F
    analysis engines, G libraries, H housekeeping are new), with today's measured state of each part.
@@ -15,16 +15,17 @@ the migrations was changed by it; the database was only read.
 
 ## The files
 
-| File                            | What it is                                                                                                                 |
-| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------- |
-| `START.md`                      | The job's brief, as pasted by the owner                                                                                    |
-| `competitors.md`                | Part 1: data models, chord and key engines, content; facts with sources, then suggestions                                  |
-| `research/data-models.md`       | Part 1a in full: 13 topics compared, 12 ranked model changes, coverage                                                     |
-| `research/chord-key-engines.md` | Part 1b in full: our engines with probes, Dorico/Sibelius/MuseScore/music21/tonal, 15 ranked changes, microphone, coverage |
-| `research/content.md`           | Part 1c in full: what we have, what others offer, licences, 17 ranked additions, coverage                                  |
-| `left-behind.md`                | Part 2: forgotten (F1–F16), removed on purpose (P1–P8), rejected by the spec (R1–R6), found done; coverage table           |
-| `plan.md`                       | Part 3: the revised plan, NEW and CHANGED marked against `piano-data/archive/specs/consolidation.md`                       |
-| `tasks.md`                      | Part 4: tasks T1–T32 in priority bands P0–P7, each with why, components and dependencies; the owner's decisions            |
+| File                            | What it is                                                                                                                                                           |
+| ------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `START.md`                      | The job's brief, as pasted by the owner                                                                                                                              |
+| `competitors.md`                | Part 1: data models, chord and key engines, content; facts with sources, then suggestions                                                                            |
+| `research/data-models.md`       | Part 1a in full: 13 topics compared, 12 ranked model changes, coverage                                                                                               |
+| `research/chord-key-engines.md` | Part 1b in full: our engines with probes, Dorico/Sibelius/MuseScore/music21/tonal, 15 ranked changes, microphone, coverage                                           |
+| `research/content.md`           | Part 1c in full: what we have, what others offer, licences, 17 ranked additions, coverage                                                                            |
+| `research/old-app-shots.md`     | The owner's "Piano Trainer" screenshot folder: mostly the theory-book reference app (content ideas only), 18 shots of our app in November; read its correction first |
+| `left-behind.md`                | Part 2: forgotten (F1–F18), removed on purpose (P1–P8), rejected by the spec (R1–R6), found done; coverage table                                                     |
+| `plan.md`                       | Part 3: the revised plan, NEW and CHANGED marked against `piano-data/archive/specs/consolidation.md`                                                                 |
+| `tasks.md`                      | Part 4: tasks T1–T32 in priority bands P0–P7, each with why, components and dependencies; the owner's decisions                                                      |
 
 In every file, **Facts found** (with a source) stand apart from **Suggestions**; what could not be verified says so.
 
