@@ -183,10 +183,10 @@ after every compaction, so the plan is read from the file, never from a summary.
       Done: (a) stuck notes let go after a minute (cace9e464); (b) and (g) were found built (`quantise`'s least
       length and velocity, `quantisePedal`); (c) the scale finder; (d) quiz options never two with the same notes (same root first was built).
       Decided against: (e) a timing strictness setting ("Fewer settings"; the window already scales with tempo,
-      40–120 ms). (f) a daily goal: built 2026-12-17 (piano-data c27147c, 3be9f65d8); latency calibration and weakness with "Work on" with agents (2026-12-17); rhythm by taps: `feedbackOf`'s `rhythm` option already judges onsets only, the Player needs a tap mode (Space or the screen) once the Dorico song merge lands in the Player. Each left needs a screen, so a canvas round first: latency calibration by taps (`scale-runner` :36), weakness
+      40–120 ms). (f) a daily goal: built 2026-12-17 (piano-data c27147c, 3be9f65d8); latency calibration and weakness with "Work on" with agents (2026-12-17); mode guides decided against (`player-runs.md` › Decided against: the first-run tips do it); rhythm by taps: `feedbackOf`'s `rhythm` option already judges onsets only, the Player needs a tap mode (Space or the screen) once the Dorico song merge lands in the Player. Each left needs a screen, so a canvas round first: latency calibration by taps (`scale-runner` :36), weakness
       across sessions with "Work on" (:46), a voicing library (:63), rhythm by taps (`metronaut` :13), a pasted chord
       chart imported (`tiny-instrument` :29), app-wide text size and motion (:34), jam mode (`scale-runner` :24),
-      mode guides (:61), microphone input for Wait mode (`metronaut` :24), falling notes (`tiny-instrument` :22);
+      microphone input for Wait mode (`metronaut` :24), falling notes (`tiny-instrument` :22);
       reminders and a chord of the day only against `piano-data/PRODUCT.md` 6.
 
 Ordered by priority (owner, 2026-12-10: "prioritize the things on the queue"): what blocks a push to `main` first, then
