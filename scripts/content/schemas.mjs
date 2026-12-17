@@ -1,11 +1,4 @@
 import { writeFileSync } from 'node:fs'
-import { contentServer } from './content-files.mjs'
-
-const [, , out] = process.argv
-if (!out) {
-  console.error('Usage: node scripts/content-schemas-migration.mjs <migration.sql>')
-  process.exit(1)
-}
 
 const SHARED_AT_LEAST = 120
 
@@ -62,26 +55,28 @@ function shared(schema) {
   return Object.keys(definitions).length === 0 ? root : { ...root, definitions }
 }
 
-const vite = await contentServer()
-const { contentJsonSchemas } = await vite.ssrLoadModule('/src/app/content/content-json-schemas.ts')
-const schemas = contentJsonSchemas()
-  .sort((a, b) => a.kind.localeCompare(b.kind))
-  .map(({ kind, schema }) => ({ kind, schema: JSON.stringify(shared(schema)) }))
-await vite.close()
+export async function run(vite, [out]) {
+  if (!out) throw new Error('Usage: npm run content -- schemas <migration.sql>')
+  const { contentJsonSchemas } = await vite.ssrLoadModule(
+    '/src/app/content/content-json-schemas.ts',
+  )
+  const schemas = contentJsonSchemas()
+    .sort((a, b) => a.kind.localeCompare(b.kind))
+    .map(({ kind, schema }) => ({ kind, schema: JSON.stringify(shared(schema)) }))
 
-const quoted = (text) => {
-  let tag = 'schema'
-  while (text.includes(`$${tag}$`)) tag += '_'
-  return `$${tag}$${text}$${tag}$`
-}
+  const quoted = (text) => {
+    let tag = 'schema'
+    while (text.includes(`$${tag}$`)) tag += '_'
+    return `$${tag}$${text}$${tag}$`
+  }
 
-const rows = schemas
-  .map(({ kind, schema }) => `  ('${kind}', ${quoted(schema)}::jsonb)`)
-  .join(',\n')
+  const rows = schemas
+    .map(({ kind, schema }) => `  ('${kind}', ${quoted(schema)}::jsonb)`)
+    .join(',\n')
 
-writeFileSync(
-  out,
-  `create extension if not exists pg_jsonschema with schema extensions;
+  writeFileSync(
+    out,
+    `create extension if not exists pg_jsonschema with schema extensions;
 
 create schema if not exists private;
 
@@ -125,6 +120,7 @@ create trigger content_items_body_matches_schema
   when (new.status = 'published')
   execute function private.refuse_body_outside_schema();
 `,
-)
+  )
 
-console.log(`Wrote ${out}: ${schemas.map(({ kind }) => kind).join(', ')}`)
+  console.log(`Wrote ${out}: ${schemas.map(({ kind }) => kind).join(', ')}`)
+}

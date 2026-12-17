@@ -1,25 +1,24 @@
-import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { loadEnv } from 'vite'
-import { contentServer, root } from './content-files.mjs'
+import { appServer, contentServer } from './content/server.mjs'
 
-const vite = await contentServer()
+const COMMANDS = {
+  pull: () => import('./content/pull.mjs'),
+  sources: () => import('./content/sources.mjs'),
+  schemas: () => import('./content/schemas.mjs'),
+  corpus: () => import('./content/corpus.mjs'),
+}
+
+const [command = 'pull', ...args] = process.argv.slice(2)
+const load = COMMANDS[command]
+if (!load) {
+  console.error(`npm run content -- <${Object.keys(COMMANDS).join('|')}> [arguments]`)
+  process.exit(1)
+}
+const task = await load()
+const vite = await (task.needsApp ? appServer() : contentServer())
 try {
-  const { CONTENT_SNAPSHOT_FILE } = await vite.ssrLoadModule(
-    '/src/shared/api/content/snapshot-file.ts',
-  )
-  const { pullContentSnapshot } = await vite.ssrLoadModule('/src/app/content/snapshot.ts')
-  const file = `${root}${CONTENT_SNAPSHOT_FILE}`
-  await pullContentSnapshot({
-    env: loadEnv('production', root, 'VITE_'),
-    fetch: (url, init) => fetch(url, init),
-    files: {
-      read: () => (existsSync(file) ? readFileSync(file, 'utf8') : undefined),
-      write: (text) => writeFileSync(file, text),
-    },
-    log: (line) => console.log(`content: ${line}`),
-  })
+  await task.run(vite, args)
 } catch (thrown) {
-  console.error(`content: ${thrown instanceof Error ? thrown.message : thrown}`)
+  console.error(`content ${command}: ${thrown instanceof Error ? thrown.message : thrown}`)
   process.exitCode = 1
 } finally {
   await vite.close()

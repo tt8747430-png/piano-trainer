@@ -1,7 +1,7 @@
 import { fileURLToPath } from 'node:url'
 import { createServer } from 'vite'
 
-export const root = fileURLToPath(new URL('..', import.meta.url))
+export const root = fileURLToPath(new URL('../..', import.meta.url))
 
 const SNAPSHOT_MODULE = 'virtual:content-snapshot'
 const noSnapshot = {
@@ -17,6 +17,15 @@ export const contentServer = () =>
     plugins: [noSnapshot],
     optimizeDeps: { noDiscovery: true, include: [] },
     resolve: { alias: { '@': `${root}src` } },
+    server: { middlewareMode: true, hmr: false, ws: false },
+    appType: 'custom',
+    logLevel: 'error',
+  })
+
+export const appServer = () =>
+  createServer({
+    root,
+    mode: 'test',
     server: { middlewareMode: true, hmr: false, ws: false },
     appType: 'custom',
     logLevel: 'error',

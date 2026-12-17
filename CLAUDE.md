@@ -45,7 +45,7 @@ no-cycle rule. Each layer imports only from the layers below it:
 | `src/shared/i18n/locales/{en,ru}/` | Every visible string, in both languages                                                                                                                   |
 | `src/styles/`                      | `tokens.json`, the one source of design tokens for the app and the canvas (`npm run tokens` writes `tokens.css`); global CSS (`piano-ui` holds the rules) |
 | `supabase/migrations/`             | The database schema; `supabase` skill before any change                                                                                                   |
-| `scripts/`                         | Content snapshot, export and seed; `import-corpus.mjs` checks score imports (`npm run corpus -- <folder>`)                                                |
+| `scripts/`                         | `content.mjs <pull                                                                                                                                        | sources | schemas | corpus>` on one Vite server (`npm run content`; `npm run corpus -- <folder>`checks score imports);`tokens.mjs`writes`tokens.css` |
 
 The commands are in `package.json`. `npm run build` pulls the content snapshot first.
 

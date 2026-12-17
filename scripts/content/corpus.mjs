@@ -1,15 +1,8 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs'
 import { join, relative, resolve } from 'node:path'
-import { fileURLToPath } from 'node:url'
 
-const TRAINER = resolve(fileURLToPath(new URL('..', import.meta.url)))
-const args = process.argv.slice(2)
-const fail = (message) => {
-  console.log(message)
-  process.exit(1)
-}
-const USAGE = 'npm run corpus -- <folder>'
-const folder = args[0] ? resolve(args[0]) : fail(USAGE)
+export const needsApp = true
+
 const SCORE = /\.(mscz|mscx|mxl|musicxml)$/i
 const scores = (dir) =>
   readdirSync(dir)
@@ -19,15 +12,10 @@ const scores = (dir) =>
       if (statSync(path).isDirectory()) return scores(path)
       return SCORE.test(name) ? [path] : []
     })
-const { createServer } = await import('vite')
-const vite = await createServer({
-  root: TRAINER,
-  mode: 'test',
-  server: { middlewareMode: true, hmr: false },
-  appType: 'custom',
-  logLevel: 'error',
-})
-try {
+export async function run(vite, [given]) {
+  if (!given) throw new Error('Usage: npm run corpus -- <folder>')
+  const folder = resolve(given)
+
   const { importLosses } = await vite.ssrLoadModule('/src/features/files/testing/import-check.ts')
   const found = scores(folder)
   let lossy = 0
@@ -39,6 +27,4 @@ try {
   }
   console.log(`${found.length - lossy} of ${found.length} scores whole`)
   process.exitCode = lossy ? 1 : 0
-} finally {
-  await vite.close()
 }
