@@ -11,16 +11,25 @@ import {
   writeFileSync,
 } from 'node:fs'
 import { dirname, join, resolve } from 'node:path'
+import { fileURLToPath } from 'node:url'
 
 const QUIET_MIN = 15
 const STALE_MIN = 45
 const TOOLS =
   /\b(vite|vitest|playwright|chrom(e|ium)|tsc|eslint|knip|prettier|madge|npm|npx|tsx|node)\b/
 
-// The main checkout's folder, from any worktree: git's common dir is <main>/.git.
+// The main checkout's folder, from any worktree: git's common dir is <main>/.git. Asked from this script's own
+// folder, so an agent working in another repository (piano-data) still reports here.
+const HERE = dirname(fileURLToPath(import.meta.url))
 const mainRoot = () =>
   dirname(
-    resolve(execFileSync('git', ['rev-parse', '--git-common-dir'], { encoding: 'utf8' }).trim()),
+    resolve(
+      HERE,
+      execFileSync('git', ['rev-parse', '--git-common-dir'], {
+        encoding: 'utf8',
+        cwd: HERE,
+      }).trim(),
+    ),
   )
 const statusDir = () => join(mainRoot(), '.claude', 'loop', 'agents')
 const fileOf = (name) => join(statusDir(), `${name.replace(/[^\w.-]/g, '-')}.json`)
