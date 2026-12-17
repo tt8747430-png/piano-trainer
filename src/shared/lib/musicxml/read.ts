@@ -546,6 +546,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     const graces = new Map<string, GraceNote[]>()
     const verses = new Map<string, number>()
     const last = new Map<string, Building>()
+    let lastStruck: Building | undefined
     raw.measures.forEach((measure, index) => {
       const start = starts[index] ?? 0
       quarter = quarterIn(index)
@@ -760,8 +761,11 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               if (!read.chord && !read.grace) at += read.ticks
               break
             }
-            const staff = staffOf(read.staff)
-            const voice = `${staff}:${read.voice}`
+            const joins = read.kind === 'note' && read.chord ? lastStruck : undefined
+            const staff =
+              joins && numberAt(child, 'staff') === undefined ? joins.staff : staffOf(read.staff)
+            const voice =
+              joins && textAt(child, 'voice') === undefined ? joins.voice : `${staff}:${read.voice}`
             for (const entry of awaiting.filter((each) => each.staff === staff)) {
               entry.voice = voice
               awaiting.splice(awaiting.indexOf(entry), 1)
@@ -817,7 +821,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
             if (read.chord && before) {
               building.marks = { ...before.marks, ...building.marks }
             }
-            if (!read.chord) last.set(voice, building)
+            if (!read.chord) {
+              last.set(voice, building)
+              lastStruck = building
+            }
             notes.push(building)
             if (read.leftOut) leave('marks', read.leftOut)
             break
