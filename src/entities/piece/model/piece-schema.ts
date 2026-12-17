@@ -29,8 +29,11 @@ import {
   type Piece,
 } from './types'
 
+/** A recording as a row holds it: `file` is its path in the `content` bucket. */
+export type RecordedFile = Omit<Recording, 'src'> & { readonly file?: string }
+
 type Unrecorded<P> = P extends unknown
-  ? Omit<P, 'recording'> & { readonly recording?: Omit<Recording, 'src'> }
+  ? Omit<P, 'recording'> & { readonly recording?: RecordedFile }
   : never
 
 export type PieceRecord = Unrecorded<Piece>
@@ -97,7 +100,12 @@ function pieceSchemas(published: boolean) {
     pattern: patternId,
   }
   const recording = v.optional(
-    v.strictObject({ start: v.number(), tempo: v.number(), tuning: v.optional(v.number()) }),
+    v.strictObject({
+      start: v.number(),
+      tempo: v.number(),
+      tuning: v.optional(v.number()),
+      file: v.optional(v.pipe(v.string(), v.regex(/\S/))),
+    }),
   )
   const chart = {
     ...played,

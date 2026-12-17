@@ -2,8 +2,8 @@ import { bundledContent, keptContent } from '@/shared/api/content'
 import { transposition, type ChordSize, type SpelledNote } from '@/shared/lib/music'
 import type { Parsed } from '@/shared/lib/schema'
 import type { PatternId } from '@/entities/pattern/@x/piece'
-import { RECORDING_FILES } from '../content/recordings'
 import { parseMadeSong, parsePieceRecord, type MadeSong } from './piece-schema'
+import { recordingOf } from './recording-file'
 import { asChartPiece } from './degree-chart'
 import { factsOf } from './facts'
 import type { PieceMusic } from './music'
@@ -35,11 +35,8 @@ function parseCollectionPiece(id: string, body: unknown): Parsed<Piece> {
   const { recording, ...record } = parsed.value
   if (record.id !== id)
     return { ok: false, field: 'id', problem: `Expected "${id}" but received "${record.id}"` }
-  const file = RECORDING_FILES.get(id)
-  return {
-    ok: true,
-    value: recording && file ? { ...record, recording: { ...recording, src: file } } : record,
-  }
+  const played = recordingOf(recording)
+  return { ok: true, value: played ? { ...record, recording: played } : record }
 }
 
 function parseMadeSongIn(
