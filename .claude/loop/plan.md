@@ -24,8 +24,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: Publish remaining rows: song collections, listings, course shelf
-- Reached: agent preparing code, rows and the schema migration in a worktree; Supabase connector signed out: publishing waits for the owner to reconnect it
+- Item: A8 leftovers: recording, band styles, order field, default pattern ids
+- Reached: Remaining rows published (22) and merged; 477 rows
 
 ## The owner's asks, verbatim (open)
 
