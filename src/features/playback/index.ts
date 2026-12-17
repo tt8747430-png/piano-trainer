@@ -1,4 +1,9 @@
-export { practisedHands, type PracticeState } from './practice-machine'
+export {
+  initialPractice,
+  practiceReducer,
+  practisedHands,
+  type PracticeState,
+} from './practice-machine'
 export { PRACTICE_MODES, waitsForNotes, type PracticeMode } from './practice-mode'
 export { usePractice, type Practice } from './use-practice'
 export { type Mix } from './mix'

@@ -20,6 +20,7 @@ import { TAKES_VERSION } from '@/entities/take/model/store'
 import { TAKES_STEPS } from '@/entities/take/model/steps'
 import { VIEWS_VERSION } from '@/entities/views/model/store'
 import { VIEWS_STEPS } from '@/entities/views/model/steps'
+import { VOICINGS_VERSION } from '@/entities/voicing-library/model/store'
 import { KEYBOARD_VERSION } from '@/shared/lib/keyboard-viewport'
 
 interface SavedStore {
@@ -47,6 +48,7 @@ const SAVED_STORES: Readonly<Record<string, readonly SavedStore[]>> = {
   '/src/entities/settings/model/store.ts': [{ version: SETTINGS_VERSION, steps: SETTINGS_STEPS }],
   '/src/entities/take/model/store.ts': [{ version: TAKES_VERSION, steps: TAKES_STEPS }],
   '/src/entities/views/model/store.ts': [{ version: VIEWS_VERSION, steps: VIEWS_STEPS }],
+  '/src/entities/voicing-library/model/store.ts': [{ version: VOICINGS_VERSION, steps: {} }],
   '/src/shared/lib/keyboard-viewport.ts': [{ version: KEYBOARD_VERSION, steps: {} }],
 }
 

@@ -12,6 +12,7 @@ import { HistoryStoreProvider, PiecesStoreProvider } from '@/entities/piece'
 import { ProgressStoreProvider } from '@/entities/progress'
 import { SettingsStoreProvider } from '@/entities/settings'
 import { TakesStoreProvider } from '@/entities/take'
+import { VoicingsStoreProvider } from '@/entities/voicing-library'
 import type { AdminPort, FeaturesPort } from '@/shared/api/admin'
 import type { AuthGateway } from '@/shared/api/auth'
 import type { ContentEditingPort } from '@/shared/api/content-editing'
@@ -99,23 +100,25 @@ export function App({
                                             <NotificationsStoreProvider
                                               store={stores.notifications}
                                             >
-                                              <ServicesProvider services={services}>
-                                                <LocaleSync />
-                                                <AudioUnlock />
-                                                <AudioRoom />
-                                                <MidiReconnect />
-                                                <MidiSync />
-                                                <ThemeProvider>
-                                                  <NoteNames>
-                                                    <ShortcutsProvider>
-                                                      <RouterProvider router={router} />
-                                                      <Toaster />
-                                                      <Confirmer />
-                                                      <SpeedInsights />
-                                                    </ShortcutsProvider>
-                                                  </NoteNames>
-                                                </ThemeProvider>
-                                              </ServicesProvider>
+                                              <VoicingsStoreProvider store={stores.voicings}>
+                                                <ServicesProvider services={services}>
+                                                  <LocaleSync />
+                                                  <AudioUnlock />
+                                                  <AudioRoom />
+                                                  <MidiReconnect />
+                                                  <MidiSync />
+                                                  <ThemeProvider>
+                                                    <NoteNames>
+                                                      <ShortcutsProvider>
+                                                        <RouterProvider router={router} />
+                                                        <Toaster />
+                                                        <Confirmer />
+                                                        <SpeedInsights />
+                                                      </ShortcutsProvider>
+                                                    </NoteNames>
+                                                  </ThemeProvider>
+                                                </ServicesProvider>
+                                              </VoicingsStoreProvider>
                                             </NotificationsStoreProvider>
                                           </ChordSheetsStoreProvider>
                                         </DiagramInversionsStoreProvider>

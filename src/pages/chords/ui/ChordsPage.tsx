@@ -1,4 +1,4 @@
-import { useSearch } from '@tanstack/react-router'
+import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
   selectChords,
@@ -6,10 +6,11 @@ import {
   useSettings,
   useSettingsStoreApi,
 } from '@/entities/settings'
+import { selectVoicings, useVoicings } from '@/entities/voicing-library'
 import { useMidiSummary, PianoSheet, useFoldKeys } from '@/features/playback'
 import { setChords, setScoreView } from '@/features/preferences'
 import { CHORD_RANGES, useSetSearch } from '@/shared/lib'
-import { BackButton, RoundButton, ScreenHeader, KeysIcon } from '@/shared/ui'
+import { BackButton, Group, RoundButton, Row, ScreenHeader, KeysIcon } from '@/shared/ui'
 import { ChordExplorer, framedChord, RANGE_WHITES, type ChordView } from '@/widgets/explorer'
 import { StepPanel } from '@/widgets/document'
 
@@ -23,6 +24,7 @@ export function ChordsPage() {
   const framed = framedChord(chord, range, rangeFrom)
   const settings = useSettingsStoreApi()
   const midi = useMidiSummary()
+  const voicings = useVoicings(selectVoicings)
   return (
     <div className="flex flex-col gap-4">
       <ScreenHeader
@@ -76,6 +78,16 @@ export function ChordsPage() {
       />
       {step ? <StepPanel step={step} /> : null}
       <ChordExplorer chord={chord} onChange={onChange} />
+      <div className="mx-auto w-full lg:max-w-140">
+        <Group>
+          <Row
+            as="link"
+            title={t('voicings.open')}
+            value={String(voicings.length)}
+            render={<Link to="/practice/chords/voicings" />}
+          />
+        </Group>
+      </div>
     </div>
   )
 }

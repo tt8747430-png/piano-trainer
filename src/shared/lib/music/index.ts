@@ -195,6 +195,22 @@ export {
 } from './chord-symbol'
 export { nameChords, type FoundChord, type LeftOut } from './chord-finder'
 export { alteredSymbol, lowestFirst, voicingKind } from './voicing-kind'
+export {
+  canKeep,
+  DRILL_WAYS,
+  drillShapes,
+  isDrillWay,
+  likelyRoot,
+  nameSymbol,
+  sameShape,
+  shapeChord,
+  shapeName,
+  shapeNotes,
+  shapeRoot,
+  transposeShape,
+  type DrillWay,
+  type Shape,
+} from './captured-voicing'
 export { PASSING_CATEGORIES, passingChords, type PassingChords } from './passing-chords'
 export { middleOf, voiceLead, type RowPosition } from './voice-lead'
 export { chordRole, type KeyRole, type RoleOf, rootMove } from './harmony'
