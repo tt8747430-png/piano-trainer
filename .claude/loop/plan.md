@@ -22,11 +22,10 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 ## Now
 
-- Loop: running
-- Session: 1f93c084-cd1f-5c59-84be-b45177490970
+- Loop: stopped
 - Area: `content`
 - Item: Kit C2 Choice and Picker (agent), then the loop stops (owner)
-- Reached: Waiting for the C2 agent's report
+- Reached: C2 merged (db30fb8ef) and published (v1161); stopped at the owner's word after C2
 
 ## The owner's asks, verbatim (open)
 
