@@ -8,9 +8,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - Loop: running
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
-- Area: `restructure`
-- Item: [restructure-5] smaller boards
-- Reached: restructure-6 pushed (piano-data 043ba1e, 3047243); example-data and backups restored from git on the owner's word; starting 5
+- Area: `import`
+- Item: [import] MIDI export problem
+- Reached: owner's tenth ask queued: MIDI fix, then branches cleanup, merge to main, develop
 
 ## The owner's asks, verbatim (open)
 
@@ -20,7 +20,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-17, fourth; local session) "and all the skills that cite me directly improve and refactor and so on, and by owner skills history i make such things like feedback log and other. check across all the skills"
 - [ ] (owner, 2026-12-17, fifth; local session) "now start the loop and commit properly", then "no, what i meant is to start the refactoring of the design and other thigns we talked about"
 
-
 - [ ] (owner, 2026-12-17, sixth; local session) "disable this risky command lock"
 
 - [ ] (owner, 2026-12-17, seventh; local session) "but why are you fixing buggs", "why arent you reporting your progress in percent as you should", then "finish this adn stop before hte restructure 6"
@@ -29,6 +28,11 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [x] (owner, 2026-12-17, ninth; local session) "reveert my changes to revert" (example-data and backups restored from git), then "put hte backup in teh archive as it needs" (piano-data: backups/database/* moved to archive/backups/database/)
 
+- [ ] (owner, 2026-12-17, tenth; local session) "fix the problem, and then we need to cleanup the otehr four branches so that we have only these two main and this cleanup branch. and after you clean up all hte branches and merge them into this branch, you neeed to check the what the other session is doingn on the main adn its progress and when it finihsed to merge this branch into the main and after that make a new branch called develop from the newes main commit and and the work would continue from this branch"
+
 ## Queue (open)
 
 - [ ] [import] PROBLEM (ties across voices fixed in the export, 2026-12-17; 4 of 5 still change, plus both choir MIDI files): MIDI imports lose on their MusicXML export: all 5 MIDI files in `hymns/arrangements` come back with changed notes (`npm run corpus -- ../piano-data/example-data/scores/hymns/arrangements`), and 3 leave out meter changes and up to 34 tempo changes (`leaves out {"meters":3,"tempos":15}`). Found 2026-12-17.
+- [ ] [branches] Merge the other four branches into cleanup_branch, then delete them, leaving only main and cleanup_branch (owner, tenth ask)
+- [ ] [branches] Watch the main session until its work is finished, then merge cleanup_branch into main (owner, tenth ask)
+- [ ] [branches] Make `develop` from the newest main commit; work continues there (owner, tenth ask)
