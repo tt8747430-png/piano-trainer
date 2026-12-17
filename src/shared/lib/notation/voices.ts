@@ -50,34 +50,33 @@ const meanPitch = (voice: readonly BarChord[]) => {
   return keys.reduce((sum, key) => sum + key, 0) / keys.length
 }
 
-const endingAt = (chord: BarChord, end: Tick): BarNote[] =>
-  chord.notes.map((n) => ({ ...n, tiedTo: n.tiedTo && chord.end === end }))
-
-function place(voice: BarChord[], chord: BarChord) {
-  const last = voice.at(-1)
-  if (!last || last.end <= chord.start) {
-    voice.push(chord)
-    return
-  }
-  if (last.start === chord.start) {
-    const end = Math.min(last.end, chord.end)
-    const kept = endingAt(last, end)
-    const joined = endingAt(chord, end).filter((n) => !kept.some((other) => other.midi === n.midi))
-    voice[voice.length - 1] = {
-      ...last,
-      end,
-      notes: [...kept, ...joined].sort((a, b) => a.midi - b.midi),
-    }
-    return
-  }
-  voice[voice.length - 1] = { ...last, end: chord.start, notes: endingAt(last, chord.start) }
-  voice.push(chord)
-}
-
 function oneVoice(chords: readonly BarChord[]): BarChord[] {
-  const voice: BarChord[] = []
-  for (const chord of chords) place(voice, chord)
-  return voice
+  const ticks = [...new Set(chords.flatMap((chord) => [chord.start, chord.end]))].sort(
+    (a, b) => a - b,
+  )
+  return ticks.slice(1).flatMap((to, i): BarChord[] => {
+    const from = ticks[i] ?? to
+    const sounding = chords.filter((chord) => chord.start <= from && chord.end >= to)
+    const first = sounding[0]
+    if (!first) return []
+    const notes = new Map<Midi, BarNote>()
+    for (const chord of sounding)
+      for (const n of chord.notes)
+        if (!notes.has(n.midi))
+          notes.set(n.midi, {
+            ...n,
+            tiedFrom: n.tiedFrom || chord.start < from,
+            tiedTo: chord.end > to || n.tiedTo,
+          })
+    return [
+      {
+        start: from,
+        end: to,
+        notes: [...notes.values()].sort((a, b) => a.midi - b.midi),
+        ...(first.voice ? { voice: first.voice } : {}),
+      },
+    ]
+  })
 }
 
 export function separateVoices(chords: readonly BarChord[]): VoiceChords[] {
@@ -92,13 +91,9 @@ export function separateVoices(chords: readonly BarChord[]): VoiceChords[] {
     const free = voices.find((voice) => endOf(voice) <= chord.start)
     if (free) free.push(chord)
     else if (voices.length < MAX_VOICES) voices.push([chord])
-    else
-      place(
-        voices.reduce((a, b) => (endOf(b) < endOf(a) ? b : a)),
-        chord,
-      )
+    else voices.reduce((a, b) => (endOf(b) < endOf(a) ? b : a)).push(chord)
   }
-  const [first, second] = voices.filter((voice) => voice.length > 0)
+  const [first, second] = voices.filter((voice) => voice.length > 0).map(oneVoice)
   if (!first) return []
   if (!second) return [{ chords: first, stem: 'auto' }]
   const [one, two] = meanPitch(first) >= meanPitch(second) ? [first, second] : [second, first]

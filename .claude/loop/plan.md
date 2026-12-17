@@ -26,7 +26,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [import] PROBLEM: `npm run corpus -- piano-data/example-data/scores/hymns/choir/isus-iubit` throws `RangeError: No value writes 40320–40362 in 4/4` (shared/lib/notation/notate.ts:357) for isus-iubit-cand-vei-veni-piano (.mscz and .mxl); an import must never throw or drop notes. Found 2026-12-17.
 - [ ] [restructure-4] Fold the 590 output patches into the kit (`piano-data/specs/restructure.md`, Will build 4)
 - [ ] [restructure-5] Smaller boards: shared style classes instead of inline styles (`piano-data/specs/restructure.md`, Will build 5)
 - [ ] [restructure-6] Incremental build and checks by input hash (`piano-data/specs/restructure.md`, Will build 6)

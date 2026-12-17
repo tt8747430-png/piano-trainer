@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { importedNotes, importLosses } from '../testing/import-check'
 
-type Length = 'whole' | 'half' | 'quarter' | 'eighth'
+type Length = 'whole' | 'half' | 'quarter' | 'eighth' | '16th'
 
 interface Note {
   readonly pitch?: string
@@ -9,6 +9,7 @@ interface Note {
   readonly dot?: boolean
   readonly chord?: boolean
   readonly tie?: 'start' | 'stop'
+  readonly staff?: 1 | 2
   readonly words?: readonly string[]
 }
 
@@ -26,7 +27,7 @@ interface Bar {
 
 const DIVISIONS = 12
 const QUARTER = 10_080
-const TICKS: Record<Length, number> = { whole: 48, half: 24, quarter: 12, eighth: 6 }
+const TICKS: Record<Length, number> = { whole: 48, half: 24, quarter: 12, eighth: 6, '16th': 3 }
 const ticksOf = (n: Note) => (TICKS[n.length] * (n.dot ? 3 : 2)) / 2
 
 const pitchXml = (pitch: string) => {
@@ -45,7 +46,7 @@ const noteXml = (n: Note, voice: Voice) =>
     n.tie ? `<tie type="${n.tie}"/>` : '',
     `<voice>${voice.voice}</voice><type>${n.length}</type>`,
     n.dot ? '<dot/>' : '',
-    `<staff>${voice.staff}</staff>`,
+    `<staff>${n.staff ?? voice.staff}</staff>`,
     n.tie ? `<notations><tied type="${n.tie}"/></notations>` : '',
     ...(n.words ?? []).map(
       (text, verse) =>
@@ -183,6 +184,60 @@ describe('an import keeps everything', () => {
       [60, 0, 4 * QUARTER],
       [64, 0, 4 * QUARTER],
       [67, 0, 4 * QUARTER],
+    ])
+  })
+
+  it('keeps a held chord tone over a moving one in the same voice, through its export', async () => {
+    const e = (pitch: string, more: Partial<Note> = {}): Note => ({
+      pitch,
+      length: 'eighth',
+      ...more,
+    })
+    const bars: Bar[] = [
+      {
+        time: [4, 4],
+        voices: [
+          {
+            staff: 1,
+            voice: 1,
+            notes: [
+              h('C4'),
+              q('G3'),
+              { ...q('G4'), chord: true },
+              e('F3', { tie: 'start' }),
+              e('Eb4', { chord: true }),
+              e('G4', { chord: true, tie: 'start' }),
+              e('F3', { tie: 'stop' }),
+              e('D4', { chord: true }),
+              e('G4', { chord: true, tie: 'stop' }),
+            ],
+          },
+          {
+            staff: 2,
+            voice: 2,
+            notes: [
+              ...['D2', 'D3', 'F3', 'Ab3'].map((pitch): Note => ({ pitch, length: '16th' })),
+              ...['C4', 'D4', 'F4', 'Ab4'].map((pitch): Note => ({
+                pitch,
+                length: '16th',
+                staff: 1,
+              })),
+              q('G2'),
+              q('B2'),
+            ],
+          },
+        ],
+      },
+    ]
+    expect(await importLosses(musicXml(bars), 'held.musicxml')).toEqual([])
+    expect(
+      (await played(musicXml(bars))).filter(
+        ([midi, start]) => (start ?? 0) >= 2 * QUARTER && (midi === 53 || midi === 67),
+      ),
+    ).toEqual([
+      [67, 2 * QUARTER, QUARTER],
+      [53, 3 * QUARTER, QUARTER],
+      [67, 3 * QUARTER, QUARTER],
     ])
   })
 

@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [import] PROBLEM: `npm run corpus -- piano-data/example-data/scores/hymns/choir/isus-iubit` throws `RangeError: No value writes 40320–40362 in 4/4` (shared/lib/notation/notate.ts:357) for isus-iubit-cand-vei-veni-piano (.mscz and .mxl); an import must never throw or drop notes. Found 2026-12-17.
 - [x] [restructure-7] One content script server (the content itself is out of the bundle on `main`: A8) (`piano-data/specs/restructure.md`, Will build 7)
 - [x] [restructure-8] Locales loaded per route (`piano-data/specs/restructure.md`, Will build 8)
 - [x] [restructure-3] No build input from build output (calm_kit.py reads Main/Laptop.dc.html) (`piano-data/specs/restructure.md`, Will build 3)
