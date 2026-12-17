@@ -1,4 +1,5 @@
 import {
+  defaultPattern,
   LEFT_FIGURES,
   playableFigure,
   playablePattern,
@@ -31,7 +32,7 @@ export function walkChoice(
   return {
     root: noteFromParam(search.root),
     kind: search.kind,
-    pattern: playablePattern(book, search.pattern, WALK.pattern, WALK.fit),
+    pattern: playablePattern(book, search.pattern, defaultPattern('chords'), WALK.fit),
     rh: playableFigure(search.rh, RIGHT_FIGURES, WALK.fit),
     lh: playableFigure(search.lh, LEFT_FIGURES, WALK.fit),
     inversion: search.inversion ?? null,
@@ -40,4 +41,5 @@ export function walkChoice(
   }
 }
 
-export const walkPatch = (change: WalkChange): Partial<WalkSearch> => ownLeftOut(change, WALK)
+export const walkPatch = (change: WalkChange): Partial<WalkSearch> =>
+  ownLeftOut(change, { ...WALK, pattern: defaultPattern('chords') })

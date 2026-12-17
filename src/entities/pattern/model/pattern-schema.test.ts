@@ -6,6 +6,7 @@ const text = (en: string, ru = en) => ({ en, ru })
 
 const pattern = (fields: object = {}) => ({
   id: 'M1',
+  order: 1,
   group: 'five-ways',
   name: text('Bass + chords', 'Бас + аккорды'),
   idea: text('Chords over an octave', 'Аккорды над октавой'),
@@ -26,6 +27,8 @@ describe('parsePattern', () => {
   it.each([
     ['another pattern', 'id', pattern({ id: 'M2' })],
     ['a shelf with no id', 'group', pattern({ group: '' })],
+    ['an order below one', 'order', pattern({ order: 0 })],
+    ['a default for no known role', 'defaultFor', pattern({ defaultFor: 'waltz' })],
     ['a right-hand figure the engine does not know', 'rh', pattern({ rh: 'b9' })],
     ['a left-hand figure the engine does not know', 'lh', pattern({ lh: 'zz' })],
     [

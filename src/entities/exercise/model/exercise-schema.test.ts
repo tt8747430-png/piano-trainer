@@ -6,6 +6,7 @@ const text = (en: string, ru = en) => ({ en, ru })
 
 const exercise = (fields: object = {}) => ({
   id: 'scale',
+  order: 1,
   drill: 'scale',
   group: 'scales',
   stage: 'beginner',

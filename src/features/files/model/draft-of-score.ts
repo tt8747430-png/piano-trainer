@@ -1,4 +1,4 @@
-import type { PatternId } from '@/entities/pattern'
+import { defaultPattern, type PatternId } from '@/entities/pattern'
 import { choirSplit } from './choir-split'
 import {
   MOST_BARS_IN_AN_ODD_BAR,
@@ -36,7 +36,6 @@ export const LEFT_KINDS = [...LEFT_OUT, 'voices', 'clefs', 'lyrics', 'staves', '
 export type LeftKind = (typeof LEFT_KINDS)[number]
 export type LeftCounts = Readonly<Partial<Record<LeftKind, number>>>
 
-const NEW_SONG_PATTERN: PatternId = 'r1'
 const NEW_SONG_TEMPO = 90
 const BARS_PER_LINE = 4
 
@@ -83,7 +82,7 @@ function formOf(score: ReadScore): {
         : {}),
     }
   }
-  return { form: foundForm(score), pattern: NEW_SONG_PATTERN, methods: new Map(), own: false }
+  return { form: foundForm(score), pattern: defaultPattern('song'), methods: new Map(), own: false }
 }
 
 function foundForm(score: ReadScore): Form {

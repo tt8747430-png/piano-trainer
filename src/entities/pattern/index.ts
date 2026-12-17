@@ -46,7 +46,13 @@ export { PatternsStoreProvider, usePatterns, usePatternsStoreApi } from './model
 export { usePatternBook } from './model/use-pattern-book'
 export { type AccompanimentPart } from './model/parts'
 export { partOfShelf } from './model/shelves'
-export { isPatternId, patternGroups, patternsIn } from './model/groups'
+export {
+  defaultPattern,
+  firstPattern,
+  isPatternId,
+  patternGroups,
+  patternsIn,
+} from './model/groups'
 export { figurePattern } from './model/figure-pattern'
 export { patternMethods } from './model/method-patterns'
 export { parsePattern, patternSchema } from './model/pattern-schema'

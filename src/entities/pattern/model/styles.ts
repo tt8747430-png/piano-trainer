@@ -1,4 +1,5 @@
 import { contentOfKind, perContentRevision } from '@/shared/api/content'
+import { inContentOrder } from '@/shared/lib'
 import type { LocalText } from '@/shared/i18n'
 import {
   bassLine,
@@ -32,8 +33,6 @@ export interface Style {
   readonly hasDrums: boolean
   readonly shelf?: string
 }
-
-const DEFAULT_STYLE_ID = 'pop-1'
 
 const grid = (written: DrumGridEntry | undefined): DrumGrid | null => {
   if (!written) return null
@@ -80,7 +79,7 @@ const readStyle = (written: StyleEntry): Style => {
 }
 
 const builtInStyles = perContentRevision((): readonly Style[] =>
-  [...contentOfKind('style', parseStyle)].sort((a, b) => a.order - b.order).map(readStyle),
+  inContentOrder(contentOfKind('style', parseStyle)).map(readStyle),
 )
 
 const patternStyle = (pattern: BookPattern): Style => ({
@@ -97,6 +96,12 @@ const patternStyle = (pattern: BookPattern): Style => ({
   shelf: pattern.group,
 })
 
+export function defaultStyleId(): string {
+  const [first] = builtInStyles()
+  if (!first) throw new Error('defaultStyleId: no style')
+  return first.id
+}
+
 export interface StyleBook {
   readonly styles: readonly Style[]
   get(id: string): Style
@@ -108,8 +113,8 @@ export function styleBook(book: PatternBook): StyleBook {
   const builtIn = builtInStyles()
   const styles = [...builtIn, ...patterns.map(patternStyle)]
   const byId = new Map(styles.map((style) => [style.id, style]))
-  const fallback = builtIn.find((style) => style.id === DEFAULT_STYLE_ID)
-  if (!fallback) throw new Error(`styleBook: no ${DEFAULT_STYLE_ID}`)
+  const [fallback] = builtIn
+  if (!fallback) throw new Error('styleBook: no style')
   return {
     styles,
     get: (id) => byId.get(id) ?? fallback,

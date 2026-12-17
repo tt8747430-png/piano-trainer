@@ -1,3 +1,4 @@
+import { firstPattern } from '@/entities/pattern'
 import { createMemoryPublicLibrary, type PublicLibrary } from '@/shared/api/public-library'
 
 const chart = (title: string, key: string, line: string) => ({
@@ -5,7 +6,7 @@ const chart = (title: string, key: string, line: string) => ({
   key,
   meter: '4/4',
   tempo: 90,
-  pattern: 'M1',
+  pattern: firstPattern(),
   sections: [{ kind: 'verse', lines: [line] }],
 })
 

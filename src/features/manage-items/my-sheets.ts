@@ -2,7 +2,7 @@ import {
   IN_HAND,
   MOST_RECENT_SHEETS,
   MOST_SHEETS,
-  NEW_ENTRY,
+  newEntry,
   sheetName,
   type ChordSheetEntry,
   type ChordSheetsStore,
@@ -75,5 +75,5 @@ export function markOpened(store: ChordSheetsStore, id: string | undefined): voi
 }
 
 export function startNew(store: ChordSheetsStore): void {
-  store.setState({ scratch: NEW_ENTRY, scratchName: null })
+  store.setState({ scratch: newEntry(), scratchName: null })
 }

@@ -6,5 +6,5 @@ export {
   type PatternChoice,
 } from '../model/accompaniment'
 export { builtInPatterns, type PatternBook } from '../model/book'
-export { isPatternId } from '../model/groups'
+export { defaultPattern, isPatternId } from '../model/groups'
 export { methodPatterns, patternMethods } from '../model/method-patterns'

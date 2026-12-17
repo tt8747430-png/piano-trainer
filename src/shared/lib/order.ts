@@ -27,3 +27,6 @@ export function inListedOrder<T extends { readonly id: string }>(
     .sort((a, b) => a.rank - b.rank)
     .map(({ item }) => item)
 }
+
+export const inContentOrder = <T extends { readonly order: number }>(items: readonly T[]): T[] =>
+  [...items].sort((a, b) => a.order - b.order)

@@ -1,6 +1,6 @@
 import * as v from 'valibot'
 import { FOLDER_PAINTS, FOLDER_PICTURES } from '@/entities/library/@x/piece'
-import { filledText, list, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
+import { contentOrder, filledText, list, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 import { entryFields } from './piece-schema'
 import type { Listing } from './types'
 
@@ -28,7 +28,12 @@ export function songCollectionsSchemaFor(published: boolean) {
       'Expected each collection once',
     ),
   )
-  return v.strictObject({ id: filledText, kind: v.literal('songs'), collections })
+  return v.strictObject({
+    id: filledText,
+    order: contentOrder,
+    kind: v.literal('songs'),
+    collections,
+  })
 }
 
 const published = songCollectionsSchemaFor(true)

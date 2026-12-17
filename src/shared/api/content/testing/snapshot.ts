@@ -16,6 +16,7 @@ const lesson = (id: string, title: string, titleRu: string) => ({
 
 const pattern = (
   id: string,
+  order: number,
   group: string,
   [rh, lh]: readonly [string, string],
   [name, nameRu]: readonly [string, string],
@@ -26,6 +27,7 @@ const pattern = (
   version: `fixture-pattern-${id}`,
   body: {
     id,
+    order,
     group,
     name: text(name, nameRu),
     idea: text(`${name} in both hands`, `${nameRu} в обеих руках`),
@@ -123,6 +125,7 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
     version: 'fixture-method',
     body: {
       id: 'called-to-play',
+      order: 1,
       kind: 'method',
       title: 'Called to Play for Him',
       author: 'A. Savchenko',
@@ -135,6 +138,7 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
     version: 'fixture-songs',
     body: {
       id: 'songs',
+      order: 2,
       kind: 'songs',
       collections: [
         {
@@ -183,6 +187,7 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
     version: 'fixture-shelf',
     body: {
       id: 'first-ways',
+      order: 3,
       kind: 'shelf',
       name: text('The first ways', 'Первые способы'),
       book: 'called-to-play',
@@ -192,7 +197,7 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
     kind: 'collection',
     id: 'grooves',
     version: 'fixture-grooves',
-    body: { id: 'grooves', kind: 'shelf', name: text('Grooves', 'Ритмы') },
+    body: { id: 'grooves', order: 4, kind: 'shelf', name: text('Grooves', 'Ритмы') },
   },
   {
     kind: 'collection',
@@ -200,23 +205,29 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
     version: 'fixture-sheets',
     body: {
       id: 'sheets',
+      order: 5,
       kind: 'sheets',
       shelf: 'worship',
       songs: [{ id: 'one', name: 'One', by: 'Band', text: 'C 4/4; verse: C | F', tempo: 100 }],
     },
   },
-  pattern('M1', 'first-ways', ['b1', 'o'], ['Bass and chords', 'Бас и аккорды'], {
+  pattern('M1', 1, 'first-ways', ['b1', 'o'], ['Bass and chords', 'Бас и аккорды'], {
     method: { code: '1', label: text('Way 1', 'Способ 1') },
   }),
-  pattern('r1', 'grooves', ['r1', 'h'], ['Long chords', 'Долгие аккорды']),
-  pattern('r2', 'grooves', ['r2', 'alt'], ['Bass and chord', 'Бас и аккорд']),
-  pattern('block', 'grooves', ['x1', 'r'], ['Block chords', 'Аккорды блоком']),
+  pattern('r1', 2, 'grooves', ['r1', 'h'], ['Long chords', 'Долгие аккорды'], {
+    defaultFor: 'song',
+  }),
+  pattern('r2', 3, 'grooves', ['r2', 'alt'], ['Bass and chord', 'Бас и аккорд']),
+  pattern('block', 4, 'grooves', ['x1', 'r'], ['Block chords', 'Аккорды блоком'], {
+    defaultFor: 'chords',
+  }),
   {
     kind: 'exercise',
     id: 'scale',
     version: 'fixture-exercise-scale',
     body: {
       id: 'scale',
+      order: 1,
       drill: 'scale',
       group: 'scales',
       stage: 'beginner',
@@ -236,6 +247,7 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
     version: 'fixture-exercise-drop-two',
     body: {
       id: 'drop-two',
+      order: 2,
       drill: 'drop-two',
       group: 'barryHarris',
       stage: 'professional',
@@ -255,6 +267,7 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
     version: 'fixture-progression-four',
     body: {
       id: 'four-chords',
+      order: 1,
       style: 'pop',
       major: 'I V vi IV',
       minor: 'i VI III VII',
@@ -269,6 +282,7 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
     version: 'fixture-progression-cadence',
     body: {
       id: 'cadence',
+      order: 2,
       style: 'classical',
       major: 'I IV V I',
       name: text('Cadence', 'Каденция'),

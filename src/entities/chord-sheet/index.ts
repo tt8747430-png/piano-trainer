@@ -18,7 +18,7 @@ export {
   createChordSheetsStore,
   IN_HAND,
   MOST_RECENT_SHEETS,
-  NEW_ENTRY,
+  newEntry,
   type ChordSheetsStore,
 } from './model/store'
 export {
