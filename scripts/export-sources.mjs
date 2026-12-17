@@ -4,9 +4,7 @@ import { isDeepStrictEqual } from 'node:util'
 import { contentServer, root, snapshotKindRecords } from './content-files.mjs'
 
 const vite = await contentServer()
-const { contentSources, compileSource } = await vite.ssrLoadModule(
-  '/src/app/content/content-sources.ts',
-)
+const { contentSources, compileText } = await vite.ssrLoadModule('/src/features/edit-text/index.ts')
 const rows = await snapshotKindRecords(vite)
 
 const out = `${root}content-export/sources`
@@ -14,7 +12,7 @@ rmSync(out, { recursive: true, force: true })
 const refused = []
 const counts = {}
 for (const { kind, id, source, catalog, body } of contentSources(rows)) {
-  const compiled = compileSource(kind, source, { ru: catalog })
+  const compiled = compileText(kind, source, { ru: catalog })
   if (!compiled.ok || !isDeepStrictEqual(compiled.value, body)) refused.push(`${kind} ${id}`)
   const path = `${out}/${kind}/${id}`
   mkdirSync(dirname(path), { recursive: true })

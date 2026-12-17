@@ -11,6 +11,12 @@ const normalized = (text: string): string => text.trim().replace(/\s+/g, ' ')
 export const segmentHash = (context: string, src: string): string =>
   contentHash(`${context}\u0004${normalized(src)}`)
 
+export interface ShownSegment extends Segment {
+  readonly shown: ReadonlyMap<number, string>
+}
+
+export const memoryHash = (src: string): string => contentHash(normalized(src))
+
 export const segment = (context: string, src: string): Segment => ({
   hash: segmentHash(context, src),
   context,
@@ -19,12 +25,12 @@ export const segment = (context: string, src: string): Segment => ({
 
 const PLACEHOLDER = /<(\/?)(\d+)(\/?)>/g
 
-interface Mark {
+export interface Mark {
   readonly n: number
   readonly shape: 'open' | 'close' | 'self'
 }
 
-const marksOf = (text: string): Mark[] =>
+export const marksOf = (text: string): Mark[] =>
   [...text.matchAll(PLACEHOLDER)].flatMap(([, closing, n, self]) =>
     closing && self ? [] : [{ n: Number(n), shape: closing ? 'close' : self ? 'self' : 'open' }],
   )

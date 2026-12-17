@@ -214,6 +214,16 @@ const adminGroupRoute = createRoute({
   ...opensAsDialog,
   component: lazyRouteComponent(adminScreens, 'AdminSectionPage'),
 })
+const adminTextRoute = createRoute({
+  getParentRoute: () => shellRoute,
+  path: '/admin/texts/$kind/$textId',
+  notFoundComponent: notFoundIn('learn'),
+  beforeLoad: async ({ params }) => {
+    const { isTextKind } = await adminScreens()
+    if (!isTextKind(params.kind)) throw notFound()
+  },
+  component: lazyRouteComponent(adminScreens, 'TextEditorPage'),
+})
 const profileRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/profile',
@@ -925,6 +935,7 @@ const routeTree = rootRoute.addChildren([
     adminRoute,
     adminSectionRoute,
     adminGroupRoute,
+    adminTextRoute,
     settingsRoute,
     generalRoute,
     appearanceRoute,

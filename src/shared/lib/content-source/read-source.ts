@@ -2,7 +2,7 @@ import Markdoc, { type Node } from '@markdoc/markdoc'
 import type { LocalText } from '@/shared/i18n'
 import { refused, type Parsed } from '@/shared/lib/schema'
 import type { Catalog, Catalogs } from './catalog'
-import { filled, hasPlaceholder, placeholderProblem, segment, type Segment } from './segment'
+import { filled, hasPlaceholder, placeholderProblem, segment, type ShownSegment } from './segment'
 import {
   isDataValue,
   type DataHash,
@@ -245,10 +245,10 @@ function translated(catalog: Catalog): Translate {
 export const readSource = (source: string, catalogs: Catalogs): Parsed<SourceDocument> =>
   readWith(source, translated(catalogs.ru))
 
-export function extractSegments(source: string): Parsed<readonly Segment[]> {
-  const segments: Segment[] = []
+export function extractSegments(source: string): Parsed<readonly ShownSegment[]> {
+  const segments: ShownSegment[] = []
   const read = readWith(source, (context, { src, shown }) => {
-    segments.push(segment(context, src))
+    segments.push({ ...segment(context, src), shown })
     const en = filled(src, shown)
     return { ok: true, value: { en, ru: en } }
   })

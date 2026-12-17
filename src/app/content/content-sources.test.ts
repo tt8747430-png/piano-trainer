@@ -5,7 +5,7 @@ import { LESSONS } from '@/entities/lesson/content'
 import { JOURNEYS } from '@/entities/lesson/content/journeys'
 import { PIECES } from '@/entities/piece/content/pieces'
 import { readPo, writePo } from '@/shared/lib/content-source'
-import { compileSource, contentSources } from './content-sources'
+import { compileText, contentSources } from '@/features/edit-text'
 import { fileRows } from './file-rows'
 
 const sources = contentSources(
@@ -31,14 +31,14 @@ describe('content sources', () => {
   it.each(sources.map((each) => [`${each.kind} ${each.id}`, each] as const))(
     'compiles %s back to what it was written from',
     (_, { kind, source, catalog, body }) => {
-      expect(compileSource(kind, source, { ru: catalog })).toEqual({ ok: true, value: body })
+      expect(compileText(kind, source, { ru: catalog })).toEqual({ ok: true, value: body })
     },
   )
 
   it('compiles the course catalog, its order and its about, back', () => {
     const order = { courses: COURSES.map(({ id }) => id), about: LESSONS[0]?.sections }
     const { source, catalog } = decompileCatalog(order)
-    expect(compileSource('catalog', source, { ru: catalog })).toEqual({ ok: true, value: order })
+    expect(compileText('catalog', source, { ru: catalog })).toEqual({ ok: true, value: order })
   })
 
   it('carries every catalog through PO unchanged', () => {

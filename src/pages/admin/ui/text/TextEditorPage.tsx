@@ -1,0 +1,424 @@
+import { useParams } from '@tanstack/react-router'
+import { FileDown, FileUp, Save } from 'lucide-react'
+import { lazy, Suspense, useCallback, useDeferredValue, useMemo, useRef, useState } from 'react'
+import { useTranslation } from 'react-i18next'
+import { compiledText, useTextEditor, type Outcome, type TextEditor } from '@/features/edit-text'
+import {
+  isTextKind,
+  SOURCE_CHANGED,
+  SOURCE_TABLES_MISSING,
+  type TextKind,
+} from '@/shared/api/content-sources'
+import { localText, useLocale } from '@/shared/i18n'
+import { downloadFile, FILE_FORMATS, fileTitle, LAPTOP, useMediaQuery } from '@/shared/lib'
+import { editsContent, useAccount } from '@/shared/lib/account'
+import {
+  catalogCounts,
+  problemOfRefusal,
+  sourceProblems,
+  type SourceProblem,
+} from '@/shared/lib/content-source'
+import {
+  BackButton,
+  ConfirmDialog,
+  MoreMenu,
+  NotOpen,
+  Said,
+  say,
+  ScreenHeader,
+  Segmented,
+} from '@/shared/ui'
+import { Button } from '@/shared/ui/primitives/button'
+import { CircleAlert, LoaderCircle } from 'lucide-react'
+import { NotSetUp } from '../NotSetUp'
+import type { LineGoal } from './SourceEditor'
+import { TextPreview } from './TextPreview'
+import { TranslationPane } from './TranslationPane'
+
+const SourceEditor = lazy(() =>
+  import('./SourceEditor').then((module) => ({ default: module.SourceEditor })),
+)
+
+type Language = 'en' | 'ru'
+type View = 'write' | 'preview'
+
+const ROUTE = '/shell/admin/texts/$kind/$textId'
+
+const KNOWN_PROBLEMS = [
+  'attribute-missing-required',
+  'attribute-invalid',
+  'attribute-type-invalid',
+  'tag-undefined',
+  'tag-placement',
+  'missing-closing',
+] as const
+
+function useProblemWords() {
+  const { t } = useTranslation('admin')
+  return ({ id, message }: SourceProblem): string => {
+    const known = KNOWN_PROBLEMS.find((each) => each === id)
+    if (!known) return message
+    const name = /'([^']+)'/.exec(message)?.[1] ?? ''
+    return t(`texts.problems.${known}`, { name })
+  }
+}
+
+function useSaid() {
+  const { t } = useTranslation('admin')
+  return (outcome: Outcome<unknown>): string | null => {
+    if (outcome.kind === 'done') return null
+    if (outcome.kind === 'refused')
+      return outcome.problem.line === null
+        ? t('texts.sourceBrokenAnywhere')
+        : t('texts.sourceBroken', { line: outcome.problem.line })
+    if (outcome.code === SOURCE_CHANGED) return t('texts.changedElsewhere')
+    if (outcome.code === SOURCE_TABLES_MISSING) return t('texts.notSetTitle')
+    return outcome.reason === 'offline' ? t('texts.saveOffline') : t('texts.saveFailed')
+  }
+}
+
+function ProblemStrip({
+  problems,
+  onGo,
+}: {
+  problems: readonly SourceProblem[]
+  onGo: (line: number) => void
+}) {
+  const { t } = useTranslation('admin')
+  const words = useProblemWords()
+  if (problems.length === 0) return null
+  return (
+    <ul className="flex max-h-36 shrink-0 flex-col overflow-y-auto shadow-[inset_0_1px_0_var(--color-border)]">
+      {problems.map((problem, index) => (
+        <li
+          key={index}
+          role="status"
+          className="flex min-h-12 items-center gap-3 px-4 py-2 text-sm leading-natural"
+        >
+          <span aria-hidden className="size-2 shrink-0 rounded-pill bg-destructive" />
+          <span className="min-w-0 flex-1">
+            {problem.line === null ? null : (
+              <span className="font-semibold">{t('texts.line', { line: problem.line })} · </span>
+            )}
+            {words(problem)}
+          </span>
+          {problem.line === null ? null : (
+            <Button
+              variant="link"
+              className="h-10 shrink-0 px-3 text-sm"
+              onClick={() => onGo(problem.line ?? 1)}
+            >
+              {t('texts.goTo')}
+            </Button>
+          )}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+function SourcePane({
+  editor,
+  problems,
+}: {
+  editor: TextEditor
+  problems: readonly SourceProblem[]
+}) {
+  const { t } = useTranslation('admin')
+  const words = useProblemWords()
+  const [goal, setGoal] = useState<LineGoal | null>(null)
+  const marked = useMemo(
+    () =>
+      problems.flatMap(({ line, ...rest }) =>
+        line === null ? [] : [{ line, message: words({ line, ...rest }) }],
+      ),
+    [problems, words],
+  )
+  return (
+    <section
+      aria-label={t('texts.sourceLabel')}
+      className="flex h-[70dvh] min-h-80 flex-col overflow-hidden rounded-card bg-card ring-1 ring-border lg:h-full"
+    >
+      <div className="min-h-0 flex-1">
+        <Suspense
+          fallback={
+            <div className="flex h-full items-center justify-center text-muted-foreground">
+              <LoaderCircle aria-hidden className="size-6 motion-safe:animate-spin" />
+            </div>
+          }
+        >
+          <SourceEditor
+            value={editor.source}
+            label={t('texts.markdown')}
+            words={{ block: t('texts.tagBlock'), inline: t('texts.tagInline') }}
+            problems={marked}
+            goal={goal}
+            onChange={editor.write}
+          />
+        </Suspense>
+      </div>
+      <ProblemStrip problems={problems} onGo={(line) => setGoal({ line, at: Date.now() })} />
+    </section>
+  )
+}
+
+function useTitle(kind: TextKind, compiled: ReturnType<typeof compiledText>) {
+  const { t } = useTranslation('admin')
+  const locale = useLocale()
+  const fallback = t(`drafts.kinds.${kind}`)
+  const current = !compiled.ok
+    ? null
+    : compiled.value.kind === 'catalog'
+      ? fallback
+      : localText(compiled.value.value.title, locale) || fallback
+  const [kept, setKept] = useState(current)
+  if (current !== null && current !== kept) setKept(current)
+  return current ?? kept ?? fallback
+}
+
+function TextScreen({ kind, id }: { kind: TextKind; id: string }) {
+  const { t } = useTranslation('admin')
+  const wide = useMediaQuery(LAPTOP)
+  const editor = useTextEditor(kind, id)
+  const said = useSaid()
+  const [language, setLanguage] = useState<Language>('en')
+  const [view, setView] = useState<View>('write')
+  const [busy, setBusy] = useState(false)
+  const [asking, setAsking] = useState(false)
+  const [revision, setRevision] = useState(0)
+  const [refused, setRefused] = useState<ReadonlySet<string>>(() => new Set())
+  const markRefused = useCallback(
+    (hash: string, bad: boolean) =>
+      setRefused((was) => {
+        if (was.has(hash) === bad) return was
+        const next = new Set(was)
+        if (bad) next.add(hash)
+        else next.delete(hash)
+        return next
+      }),
+    [],
+  )
+  const file = useRef<HTMLInputElement>(null)
+  const source = useDeferredValue(editor.source)
+  const catalogs = editor.catalogs.ok ? editor.catalogs.value : editor.kept.catalogs
+  const compiled = useMemo(() => compiledText(kind, source, catalogs), [kind, source, catalogs])
+  const problems = useMemo(() => {
+    const marked = sourceProblems(source)
+    if (marked.length > 0) return marked
+    const refused = problemOfRefusal(compiled)
+    return refused ? [refused] : []
+  }, [source, compiled])
+  const title = useTitle(kind, compiled)
+
+  const back = <BackButton label={t('texts.back')} />
+  if (editor.load.state !== 'ready') {
+    const failed = editor.load.state === 'failed' ? editor.load : null
+    return (
+      <div className="flex flex-col gap-4">
+        <ScreenHeader title={t('sections.texts')} back={back} />
+        {failed === null ? (
+          <Said icon={LoaderCircle} busy title={t('loading')} />
+        ) : failed.code === SOURCE_TABLES_MISSING ? (
+          <NotSetUp onAgain={editor.retry} />
+        ) : failed.code === 'unreadable' ? (
+          <Said
+            icon={CircleAlert}
+            title={t('texts.unreadableTitle')}
+            description={t('texts.unreadableLine')}
+          />
+        ) : (
+          <Said
+            icon={CircleAlert}
+            title={failed.reason === 'offline' ? t('offlineTitle') : t('failedTitle')}
+            description={failed.reason === 'offline' ? t('offlineLine') : t('failedLine')}
+            primary
+            action={<Button onClick={editor.retry}>{t('again')}</Button>}
+          />
+        )}
+      </div>
+    )
+  }
+
+  const save = async () => {
+    setBusy(true)
+    const outcome = await editor.save()
+    setBusy(false)
+    if (outcome.kind !== 'done') return say(said(outcome) ?? t('texts.saveFailed'))
+    const fuzzy = outcome.value.ru
+    say(fuzzy > 0 ? t('texts.savedFuzzy', { count: fuzzy }) : t('texts.savedNone'))
+  }
+  const publish = async () => {
+    setAsking(false)
+    setBusy(true)
+    const outcome = await editor.publish()
+    setBusy(false)
+    say(
+      outcome.kind === 'done' ? t('texts.published') : (said(outcome) ?? t('texts.publishFailed')),
+    )
+  }
+  const exportPo = () => {
+    const name = `${fileTitle(id.replace(/\//g, '-'))}.ru`
+    downloadFile(new TextEncoder().encode(editor.exportPo('ru')), name, FILE_FORMATS.po)
+    say(t('texts.exported', { file: `${name}.${FILE_FORMATS.po.extension}` }))
+  }
+  const importPo = async (picked: File | undefined) => {
+    if (!picked) return
+    const outcome = editor.importPo('ru', await picked.text())
+    if (outcome.kind !== 'done') return say(t('texts.importFailed'))
+    setRevision((n) => n + 1)
+    say(t('texts.imported', { count: outcome.value }))
+  }
+  const left = editor.catalogs.ok ? catalogCounts(editor.catalogs.value.ru) : null
+  const stayEnglish = left ? left.untranslated + left.fuzzy : 0
+  const blocked = busy || !editor.dirty || problems.length > 0 || refused.size > 0
+
+  const languages = (
+    <Segmented
+      label={t('texts.languages')}
+      value={language}
+      onChange={setLanguage}
+      options={[
+        { value: 'en', label: t('texts.english') },
+        { value: 'ru', label: t('texts.russian') },
+      ]}
+    />
+  )
+  const preview = (
+    <TextPreview
+      compiled={compiled.ok ? compiled.value : null}
+      russian={language === 'ru'}
+      problem={
+        <p role="alert" className="text-destructive">
+          {problems[0]?.line
+            ? t('texts.sourceBroken', { line: problems[0].line })
+            : t('texts.sourceBrokenAnywhere')}
+        </p>
+      }
+    />
+  )
+  const writing =
+    language === 'en' ? (
+      <SourcePane editor={editor} problems={problems} />
+    ) : (
+      <TranslationPane editor={editor} phone={!wide} revision={revision} onRefused={markRefused} />
+    )
+
+  return (
+    <div className="flex flex-col gap-4 lg:h-[calc(100dvh-var(--spacing)*16)] lg:gap-0">
+      <ScreenHeader
+        title={title}
+        back={back}
+        titleOnPage="phone"
+        tools={
+          <>
+            {wide ? <div className="w-60">{languages}</div> : null}
+            <Button variant="bar" disabled={blocked} onClick={() => void save()}>
+              <Save aria-hidden />
+              {t('texts.save')}
+            </Button>
+            <MoreMenu
+              label={t('texts.more')}
+              actions={[
+                { key: 'export', label: t('texts.exportPo'), icon: FileDown, onSelect: exportPo },
+                {
+                  key: 'import',
+                  label: t('texts.importPo'),
+                  icon: FileUp,
+                  onSelect: () => file.current?.click(),
+                },
+              ]}
+            />
+            <Button disabled={busy} onClick={() => setAsking(true)}>
+              {t('texts.publish')}
+            </Button>
+          </>
+        }
+      />
+      <div className="flex flex-col gap-3 lg:ps-10 lg:pb-4">
+        {wide ? null : (
+          <h2 className="font-sans text-[1.375rem]/[1.2] font-bold tracking-title text-balance">
+            {title}
+          </h2>
+        )}
+        <span className="text-sm text-muted-foreground lg:-mt-1">
+          {t(`drafts.kinds.${kind}`)} ·{' '}
+          {busy ? t('texts.saving') : editor.dirty ? t('texts.notSaved') : t('texts.savedState')}
+        </span>
+        {wide ? null : (
+          <>
+            {languages}
+            <Segmented
+              label={t('texts.view')}
+              value={view}
+              onChange={setView}
+              options={[
+                { value: 'write', label: t('texts.write') },
+                { value: 'preview', label: t('texts.preview') },
+              ]}
+            />
+          </>
+        )}
+      </div>
+      {wide ? (
+        <div
+          className={
+            language === 'en'
+              ? 'grid min-h-0 flex-1 grid-cols-2 gap-6 pb-7 lg:-ms-4 lg:-me-7'
+              : 'grid min-h-0 flex-1 grid-cols-[minmax(0,1fr)_27.5rem] gap-6 pb-7 lg:-ms-4 lg:-me-7'
+          }
+        >
+          <div
+            className={
+              language === 'en'
+                ? 'min-h-0'
+                : '-m-1.5 min-h-0 overflow-y-auto p-1.5 [scrollbar-width:none]'
+            }
+          >
+            {writing}
+          </div>
+          <div className="-m-1.5 min-h-0 overflow-y-auto p-1.5 [scrollbar-width:none]">
+            {preview}
+          </div>
+        </div>
+      ) : view === 'write' ? (
+        writing
+      ) : (
+        preview
+      )}
+      <input
+        ref={file}
+        type="file"
+        accept=".po,text/x-gettext-translation"
+        aria-hidden
+        className="sr-only"
+        tabIndex={-1}
+        onChange={(event) => {
+          void importPo(event.target.files?.[0])
+          event.target.value = ''
+        }}
+      />
+      <ConfirmDialog
+        open={asking}
+        onOpenChange={setAsking}
+        title={t('texts.askTitle', { title })}
+        body={
+          stayEnglish > 0
+            ? `${t('texts.askBody')} ${t('texts.askEnglish', { count: stayEnglish })}`
+            : t('texts.askBody')
+        }
+        action={t('texts.publishGo')}
+        destructive={false}
+        onConfirm={() => void publish()}
+      />
+    </div>
+  )
+}
+
+export function TextEditorPage() {
+  const { t } = useTranslation('admin')
+  const { kind, textId } = useParams({ from: ROUTE })
+  const { account } = useAccount()
+  if (!editsContent(account)) return <NotOpen line={t('notAdmin')} />
+  if (!isTextKind(kind)) return null
+  return <TextScreen key={`${kind} ${textId}`} kind={kind} id={textId} />
+}

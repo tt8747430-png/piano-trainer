@@ -4,7 +4,7 @@ import type { NetFailure, NetResult } from '@/shared/api/network'
 export type Loaded<T> =
   | { readonly kind: 'loading' }
   | { readonly kind: 'ready'; readonly value: T }
-  | { readonly kind: 'failed'; readonly reason: NetFailure }
+  | { readonly kind: 'failed'; readonly reason: NetFailure; readonly code?: string }
 
 export function useLoaded<T>(load: () => Promise<NetResult<T>>): {
   loaded: Loaded<T>
@@ -19,7 +19,11 @@ export function useLoaded<T>(load: () => Promise<NetResult<T>>): {
         setLoaded(
           result.ok
             ? { kind: 'ready', value: result.value }
-            : { kind: 'failed', reason: result.reason },
+            : {
+                kind: 'failed',
+                reason: result.reason,
+                ...(result.code ? { code: result.code } : {}),
+              },
         )
     })
     return () => {

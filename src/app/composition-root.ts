@@ -44,6 +44,7 @@ import {
   type FeaturesPort,
 } from '@/shared/api/admin'
 import { createSupabaseContentEditing, type ContentEditingPort } from '@/shared/api/content-editing'
+import { createSupabaseContentSources, type ContentSourcesPort } from '@/shared/api/content-sources'
 import { createSupabaseErrorReporter, type ErrorReporter } from '@/shared/api/errors'
 import { createWebAudioOutput } from '@/shared/api/audio'
 import { createSupabaseAuth, type AuthGateway } from '@/shared/api/auth'
@@ -178,6 +179,9 @@ export const createAdmin = (backend: Backend): AdminPort => createSupabaseAdmin(
 
 export const createContentEditing = (backend: Backend): ContentEditingPort =>
   createSupabaseContentEditing(backend)
+
+export const createContentSources = (backend: Backend): ContentSourcesPort =>
+  createSupabaseContentSources(backend)
 
 export const createErrorReporter = (backend: Backend): ErrorReporter =>
   createSupabaseErrorReporter(backend)

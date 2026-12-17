@@ -146,6 +146,48 @@ function LessonBar({
   )
 }
 
+export function LessonSections({ lesson, listening }: { lesson: Lesson; listening: number }) {
+  const answers = useMemo(() => questionAnswers(lesson), [lesson])
+  return (
+    <>
+      {lesson.sections.map((section, s) => (
+        <section
+          key={section.heading.en}
+          id={sectionId(s)}
+          className="flex flex-col gap-3 text-lg/[1.55] *:[p]:max-w-[65ch] *:[p]:text-pretty"
+        >
+          <SectionHeading text={section.heading} style={section.style} />
+          {section.blocks.map((block, b) => {
+            const id = `${s}.${b}`
+            if (block.kind !== 'question') return <LessonBlock key={id} block={block} />
+            const answer = answers.get(id)
+            if (!answer) throw new RangeError(`A lesson's question at ${id} has no answer`)
+            const asked = (
+              <QuestionBlock
+                key={id}
+                ask={block.ask}
+                said={block.answer}
+                answer={answer}
+                listening={s === listening}
+              />
+            )
+            return block.style ? (
+              <StyledBlock key={id} style={block.style}>
+                {asked}
+              </StyledBlock>
+            ) : (
+              asked
+            )
+          })}
+          {section.takeaway ? (
+            <Takeaway text={section.takeaway} style={section.takeawayStyle} />
+          ) : null}
+        </section>
+      ))}
+    </>
+  )
+}
+
 export function LessonView({
   lesson,
   up,
@@ -167,44 +209,10 @@ export function LessonView({
   useEffect(() => {
     if (read !== null) heard(read)
   }, [read])
-  const answers = useMemo(() => questionAnswers(lesson), [lesson])
   return (
     <div className="mx-auto flex w-full max-w-190 min-w-0 flex-col gap-8">
       {head}
-      {lesson.sections.map((section, s) => (
-        <section
-          key={section.heading.en}
-          id={sectionId(s)}
-          className="flex flex-col gap-3 text-lg/[1.55] *:[p]:max-w-[65ch] *:[p]:text-pretty"
-        >
-          <SectionHeading text={section.heading} style={section.style} />
-          {section.blocks.map((block, b) => {
-            const id = `${s}.${b}`
-            if (block.kind !== 'question') return <LessonBlock key={id} block={block} />
-            const answer = answers.get(id)
-            if (!answer) throw new RangeError(`A lesson's question at ${id} has no answer`)
-            const asked = (
-              <QuestionBlock
-                key={id}
-                ask={block.ask}
-                said={block.answer}
-                answer={answer}
-                listening={s === at}
-              />
-            )
-            return block.style ? (
-              <StyledBlock key={id} style={block.style}>
-                {asked}
-              </StyledBlock>
-            ) : (
-              asked
-            )
-          })}
-          {section.takeaway ? (
-            <Takeaway text={section.takeaway} style={section.takeawayStyle} />
-          ) : null}
-        </section>
-      ))}
+      <LessonSections lesson={lesson} listening={at} />
       <FloatingActions className="lg:hidden">
         <LessonBar lesson={lesson} at={at} up={up} onward={onward} />
       </FloatingActions>

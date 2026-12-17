@@ -16,7 +16,7 @@ export interface Catalogs {
   readonly ru: Catalog
 }
 
-const FUZZY_AT_LEAST = 0.75
+export const FUZZY_AT_LEAST = 0.75
 
 function commonLength(a: readonly string[], b: readonly string[]): number {
   let previous = new Array<number>(b.length + 1).fill(0)
@@ -31,7 +31,7 @@ function commonLength(a: readonly string[], b: readonly string[]): number {
   return previous[b.length] ?? 0
 }
 
-function similarity(a: string, b: string): number {
+export function similarity(a: string, b: string): number {
   const left = [...a]
   const right = [...b]
   const total = left.length + right.length
