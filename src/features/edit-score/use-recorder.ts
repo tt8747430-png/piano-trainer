@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { selectMidi, useSettingsStoreApi } from '@/entities/settings'
 import type { Played } from '@/entities/take'
 import { useServices } from '@/shared/lib/services'
 import {
@@ -50,6 +51,7 @@ export function useRecorder(
   onTake: (played: Played, plan: RecorderPlan, ending: TakeEnding) => void,
 ): Recorder {
   const { audio, midi } = useServices()
+  const settings = useSettingsStoreApi()
   const [stage, setStage] = useState<RecorderStage>('idle')
   const [progress] = useState(createProgressSource)
   const session = useRef<RecorderSession | null>(null)
@@ -85,19 +87,25 @@ export function useRecorder(
     if (session.current || !midi) return
     setStage('counting')
     progress.set({ stage: 'counting', beat: 1 })
-    session.current = startRecorder(audio, midi, plan, {
-      progress: (now) => {
-        progress.set(now)
-        setStage(now.stage)
+    session.current = startRecorder(
+      audio,
+      midi,
+      plan,
+      {
+        progress: (now) => {
+          progress.set(now)
+          setStage(now.stage)
+        },
+        ended: (played) => {
+          session.current = null
+          recalled.current?.forget()
+          progress.set(null)
+          setStage('idle')
+          if (played) latestOnTake.current(played, plan, left.current ? 'left' : 'stopped')
+        },
       },
-      ended: (played) => {
-        session.current = null
-        recalled.current?.forget()
-        progress.set(null)
-        setStage('idle')
-        if (played) latestOnTake.current(played, plan, left.current ? 'left' : 'stopped')
-      },
-    })
+      selectMidi(settings.getState()).latency,
+    )
   }
   const stop = () => session.current?.stop()
   const along = (next: Along) => session.current?.along(next)

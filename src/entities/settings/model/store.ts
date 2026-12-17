@@ -8,9 +8,12 @@ import {
   createSavedStore,
   isCount,
   isOneOf,
+  isRecord,
+  LATENCY_MAX_MS,
   SHEET_VIEWS,
   readKeyList,
   savedObject,
+  type Latencies,
   type SavingOptions,
 } from '@/shared/lib'
 import { isInversion, MIDDLE_C_NAMES, midi, NOTE_NAMINGS, type Midi } from '@/shared/lib/music'
@@ -292,7 +295,19 @@ function midiSettings(value: unknown): MidiSettings {
         : DEFAULT_MIDI.softest,
     chordWindow: isChordWindow(saved.chordWindow) ? saved.chordWindow : DEFAULT_MIDI.chordWindow,
     commands: midiCommands(saved.commands),
+    latency: latencies(saved.latency),
   }
+}
+
+const isLatency = (value: unknown): value is number =>
+  typeof value === 'number' && Number.isInteger(value) && Math.abs(value) <= LATENCY_MAX_MS
+
+function latencies(value: unknown): Latencies {
+  if (!isRecord(value)) return DEFAULT_MIDI.latency
+  const kept: Record<string, number> = {}
+  for (const [device, ms] of Object.entries(value))
+    if (deviceName(device) !== null && isLatency(ms)) kept[device] = ms
+  return kept
 }
 
 const isController = (value: unknown): value is number =>

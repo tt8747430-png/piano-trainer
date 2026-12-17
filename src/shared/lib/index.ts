@@ -125,6 +125,17 @@ export { useElementSize } from './use-element-size'
 export { useFitZoom } from './use-fit-zoom'
 export { flipped, toggled } from './toggled'
 export { tapTempo } from './tap-tempo'
+export {
+  CALIBRATION_TAPS,
+  CALIBRATION_TEMPO,
+  calibrationOf,
+  COMPUTER_KEYBOARD,
+  LATENCY_MAX_MS,
+  lessLatency,
+  tapOffset,
+  type Calibration,
+  type Latencies,
+} from './latency'
 export { useScrollMotion } from './use-scroll-motion'
 export { useNow } from './use-now'
 export { useRootSize } from './use-root-size'

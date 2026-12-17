@@ -221,6 +221,20 @@ export const common = {
     countIns: { '0': 'Off', '1': '1 bar', '2': '2 bars' },
   },
   midiSettings: {
+    timing: {
+      label: 'Timing offset',
+      notSet: 'Not set',
+      ms: '{{ms}} ms',
+      computer: 'Computer keyboard',
+      start: 'Play any key on each click',
+      keep: 'Keep playing on each click',
+      count: '{{count}} of {{total}}',
+      range: 'Your taps ranged from {{low}} to {{high}} ms',
+      wide: 'Your taps were far apart, so this offset is only close. Try again somewhere quieter, or with wired headphones.',
+      retry: 'Try again',
+      save: 'Save',
+      saved: 'Timing offset saved',
+    },
     input: {
       label: 'Input',
       suspend: 'Suspend in the background',

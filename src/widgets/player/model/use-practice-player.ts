@@ -2,6 +2,7 @@ import { useCallback, useMemo, useRef } from 'react'
 import { useShallow } from 'zustand/react/shallow'
 import {
   PAN,
+  selectMidi,
   selectOtherHand,
   selectPlayback,
   selectPractice,
@@ -40,7 +41,7 @@ import {
   type RecordingAlong,
   type SwingFeel,
 } from '@/shared/lib/schedule'
-import { useWakeLock } from '@/shared/lib'
+import { COMPUTER_KEYBOARD, useWakeLock } from '@/shared/lib'
 import type { KeyMark } from '@/shared/ui'
 import { reachLoop, type LoopReach } from './loop-reach'
 import type { Between, PracticeView } from './practice-view'
@@ -94,7 +95,7 @@ export interface PracticePlayer {
   toggleLoop(): void
   setLoop(loop: BarRange | null): void
   reachLoop(by: LoopReach, direction: -1 | 1): void
-  tapKey(key: Midi): void
+  tapKey(key: Midi, typed?: boolean): void
 }
 
 export function usePracticePlayer(
@@ -112,6 +113,7 @@ export function usePracticePlayer(
   const keysShown = useSettings((state) => selectScoreView(state).range)
   const click = view.click ?? toggles.metronome
   const sound = useSettings(selectSound)
+  const latency = useSettings((state) => selectMidi(state).latency)
   const otherHand = useSettings(selectOtherHand)
   const playback = useSettings(selectPlayback)
   const voicing = useSettings(useShallow(({ metronome }) => clickVoice(metronome, metronome.meter)))
@@ -162,6 +164,7 @@ export function usePracticePlayer(
     ...(loop && view.repeats !== undefined ? { repeats: view.repeats } : {}),
     recording,
     mix,
+    latency,
   })
   const { state, press } = practice
   const waiting = waitsForNotes(state.mode)
@@ -185,8 +188,8 @@ export function usePracticePlayer(
     [state.wrong],
   )
   const tapKey = useCallback(
-    (key: Midi) => {
-      if (waiting) press(key)
+    (key: Midi, typed = false) => {
+      if (waiting) press(key, typed ? COMPUTER_KEYBOARD : null)
     },
     [waiting, press],
   )

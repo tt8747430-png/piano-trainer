@@ -99,6 +99,8 @@ export const errorReportsAdded = (saved: unknown): unknown =>
 export const dailyGoalAdded = (saved: unknown): unknown =>
   isRecord(saved) ? { ...saved, dailyGoal: 10 } : saved
 
+export const latencyAdded = withGroup('midi', (midi) => ({ ...midi, latency: {} }))
+
 export const SETTINGS_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -178,4 +180,5 @@ export const SETTINGS_STEPS = {
   76: unchangedSave,
   77: errorReportsAdded,
   78: dailyGoalAdded,
+  79: latencyAdded,
 } as const
