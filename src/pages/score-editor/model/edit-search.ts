@@ -1,3 +1,4 @@
+import type { LayoutRef } from '@/entities/piece'
 export const EDITOR_PANELS = [
   'versions',
   'view',
@@ -17,6 +18,7 @@ export interface EditSearch {
   readonly staves?: string
   readonly panel?: Exclude<EditorPanel, 'notation'>
   readonly lower?: 'properties'
+  readonly beside?: LayoutRef
 }
 
 export interface ExampleSearch {

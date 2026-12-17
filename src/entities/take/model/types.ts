@@ -1,5 +1,6 @@
 import type { PieceId } from '@/entities/piece/@x/take'
 import type { Meter, Midi } from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
 import type { PedalKind } from '@/shared/lib/schedule'
 
 export type TakeId = `take-${number}`
@@ -41,6 +42,7 @@ export interface Take extends Played {
   readonly tempo: number
   readonly meter: Meter
   readonly fromBar: number
+  readonly staves?: readonly StaffId[]
 }
 
 export const TAKE_NAME_MAX = 40

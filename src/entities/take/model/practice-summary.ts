@@ -32,8 +32,8 @@ export function practiceSummary(
   const ordered = [...takes].sort((a, b) => a.made - b.made)
   const last = ordered.at(-1)
   if (!last) return null
-  const judged = ordered.map((take) => feedbackOf(performance, take))
-  const lastFeedback = judged.at(-1) ?? feedbackOf(performance, last)
+  const judged = ordered.map((take) => feedbackOf(performance, take, { staves: take.staves }))
+  const lastFeedback = judged.at(-1) ?? feedbackOf(performance, last, { staves: last.staves })
   return {
     last: lastFeedback.percent,
     best: Math.max(...judged.map((feedback) => feedback.percent)),

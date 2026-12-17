@@ -1,3 +1,4 @@
+import { isLayoutRef, isPlayerId } from '@/entities/piece'
 import {
   isLeftFigureId,
   isPatternRef,
@@ -119,6 +120,9 @@ export function readPlayerSearch(raw: Raw): PlayerSearch {
     staves: isStavesParam(raw.staves) ? raw.staves : undefined,
     panel:
       raw.panel === 'view' || raw.panel === 'audio' || raw.panel === 'none' ? raw.panel : undefined,
+    layout: isLayoutRef(raw.layout) && raw.layout !== 'score' ? raw.layout : undefined,
+    beside: isLayoutRef(raw.beside) ? raw.beside : undefined,
+    part: isPlayerId(raw.part) ? raw.part : undefined,
   }
 }
 export const playerSearch = routeSearch(readPlayerSearch, PLAYER_DEFAULTS)
@@ -146,6 +150,9 @@ export const PLAYER_KEPT: readonly (keyof PlayerSearch & string)[] = [
   'ver',
   'staves',
   'panel',
+  'layout',
+  'beside',
+  'part',
   ...PLAYING,
 ]
 
@@ -267,6 +274,7 @@ const readEditSearch = (raw: Raw): EditSearch => ({
   ...(isStavesParam(raw.staves) ? { staves: raw.staves } : {}),
   ...withPanel(editorPanelOf(raw.panel)),
   ...(raw.lower === 'properties' ? { lower: 'properties' as const } : {}),
+  ...(isLayoutRef(raw.beside) ? { beside: raw.beside } : {}),
 })
 export const editSearch = routeSearch(readEditSearch, EDIT_DEFAULTS)
 

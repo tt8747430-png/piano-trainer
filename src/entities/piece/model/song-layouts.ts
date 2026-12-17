@@ -21,6 +21,12 @@ export type LayoutRef = 'score' | `part:${string}` | `custom:${string}`
 
 export const partRef = (player: PlayerId): LayoutRef => `part:${player}`
 
+export const isLayoutRef = (value: unknown): value is LayoutRef =>
+  value === 'score' ||
+  (typeof value === 'string' &&
+    /^(part|custom):/.test(value) &&
+    isPlayerId(value.slice(value.indexOf(':') + 1)))
+
 export interface LaidOut extends Cast {
   readonly layouts?: SongLayouts
 }

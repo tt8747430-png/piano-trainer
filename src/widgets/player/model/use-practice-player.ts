@@ -105,6 +105,7 @@ export function usePracticePlayer(
   ownTempo: number,
   recording: RecordingAlong | null = null,
   staves: PlayerStaves = NO_CHANGE,
+  mine: readonly StaffId[] | null = null,
 ): PracticePlayer {
   useWakeLock()
   const settings = useSettingsStoreApi()
@@ -145,6 +146,7 @@ export function usePracticePlayer(
   const practice = usePractice(performance, {
     mode: view.mode,
     hands: practisedHand,
+    mine,
     tempo,
     ownTempo,
     ...(view.target !== undefined ? { ceiling: view.target } : {}),

@@ -32,4 +32,5 @@ export const barlinesAdded = (saved: unknown): unknown =>
 export const TAKES_STEPS = {
   1: barlinesAdded,
   2: unchangedSave,
+  3: unchangedSave,
 } as const

@@ -423,7 +423,7 @@ export const editor: LocaleResources['editor'] = {
       scores: 'Партитуры',
       score: 'Полная партитура',
       parts: 'Партии',
-      unnamed: 'Исполнитель без имени',
+      custom: 'Свои',
     },
     pitches: { concert: 'Концертная высота', written: 'Транспонированная высота' },
     on: 'Вкл.',

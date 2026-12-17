@@ -31,7 +31,7 @@ import {
   partRef,
   PITCHES,
   playersOf,
-  useStaffNames,
+  usePlayerNames,
   type LayoutFormat,
   type LayoutRef,
   type Player,
@@ -63,8 +63,6 @@ import {
   TUPLET_BRACKETS,
   TUPLET_NUMBERS,
   LYRICS_PLACES,
-  isSingleStaff,
-  staffPlace,
 } from '@/shared/lib/notation'
 import { CheckedRows, Dropdown, Group, sayUndo, Segmented, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -340,18 +338,10 @@ export function LayoutPanel() {
   const shown = layoutOf(draft, of)
   const format = formatOf(draft.layouts, shown.ref)
   const layout = { ...shown.full, ...fullNotation(draft.notation) }
-  const staffNames = useStaffNames(draft.staves)
-  const playerName = (player: Player) => {
-    const [first] = player.staves
-    return first !== undefined && isSingleStaff(first)
-      ? (staffNames[staffPlace(first)] ?? t('layout.layouts.unnamed'))
-      : t('music:sheet.staves.piano')
-  }
+  const playerNames = usePlayerNames(draft)
   const players = playersOf(draft)
-  const nameOf = (id: string) => {
-    const player = players.find((each) => each.id === id)
-    return player ? playerName(player) : id
-  }
+  const nameOf = (id: string) => playerNames.get(id) ?? id
+  const playerName = (player: Player) => nameOf(player.id)
   const pieces = usePiecesStoreApi()
   const newLayout = usePieces((state) => state.newLayout)
   const { labelShifts: _shifts, ...shared } = format ?? {}

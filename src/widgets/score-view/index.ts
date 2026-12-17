@@ -1,4 +1,5 @@
 export { SheetMusic, type SheetViewChoice } from './ui/SheetMusic'
+export { LaidSheets, type SheetLayouts } from './ui/LaidSheets'
 export { HistoryPill } from './ui/SongHistory'
 export { useSongHistory, type SongHistory } from './ui/use-song-history'
 export { ScoreSheet } from './ui/ScoreSheet'

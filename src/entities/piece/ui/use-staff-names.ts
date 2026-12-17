@@ -1,8 +1,9 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
-import { shortStaffName, type PrintedName } from '@/shared/lib/notation'
-import type { StaffName } from '../model/types'
+import { isSingleStaff, shortStaffName, staffPlace, type PrintedName } from '@/shared/lib/notation'
+import { playersOf, type Cast } from '../model/players'
+import type { PlayerId, StaffName } from '../model/types'
 
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []
 
@@ -46,5 +47,24 @@ export function usePrintedNames(names: readonly (string | undefined)[]): readonl
           : { text: name, short: shortStaffName(name) },
       ),
     [names, title],
+  )
+}
+
+export function usePlayerNames(cast: Cast): ReadonlyMap<PlayerId, string> {
+  const { t } = useTranslation('music')
+  const locale = useLocale()
+  const title = useStaffTitle()
+  const staves = staffNamesOf(cast.staves ?? [], locale)
+  return new Map(
+    playersOf(cast).map((player) => {
+      const own = staffNamesOf([player], locale)[0]
+      const [first] = player.staves
+      const name =
+        own ??
+        (first !== undefined && isSingleStaff(first)
+          ? title(staves[staffPlace(first)], staffPlace(first))
+          : t('sheet.staves.piano'))
+      return [player.id, name]
+    }),
   )
 }

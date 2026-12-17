@@ -4,6 +4,9 @@ import type { Performance } from '@/shared/lib/arrangement'
 import {
   annotate,
   notate,
+  singleStaff,
+  staffPlace,
+  type NotationLayout,
   type ScoreAnnotation,
   type StaffId,
   type StaffLabels,
@@ -12,6 +15,7 @@ import { useStaffLabels } from '@/shared/ui/score'
 import { playedMusic } from '../model/played-music'
 
 const NO_MARKS: readonly ScoreAnnotation[] = []
+const WHOLE_SCORE: NotationLayout = {}
 const NO_LABELS: StaffLabels = {}
 
 export function useSheetScore(
@@ -23,10 +27,11 @@ export function useSheetScore(
   }: { readonly lyrics: boolean; readonly piano: boolean; readonly hidden: readonly StaffId[] },
   staffNames: readonly (string | undefined)[],
   marks: readonly ScoreAnnotation[] = NO_MARKS,
+  laidOut: NotationLayout = WHOLE_SCORE,
 ) {
   const written = useMemo(
-    () => annotate(notate(playedMusic(performance, { lyrics, piano })), marks),
-    [performance, lyrics, piano, marks],
+    () => annotate(notate(playedMusic(performance, { lyrics, piano }), laidOut), marks),
+    [performance, lyrics, piano, marks, laidOut],
   )
   const { score, tempos } = useMemo(
     () => ({
@@ -39,7 +44,18 @@ export function useSheetScore(
     const kept = score.staves.filter((staff) => !hidden.includes(staff))
     return kept.length > 0 ? kept : score.staves
   }, [score, hidden])
-  const named = useStaffLabels(staves, usePrintedNames(staffNames))
+  const together = useMemo(
+    () =>
+      staffNames.map((name, place) => {
+        const others = score.condensed?.[singleStaff(place)]
+        if (!others) return name
+        const texts = [name, ...others.map((staff) => staffNames[staffPlace(staff)])]
+        const known = texts.filter((text) => text !== undefined)
+        return known.length > 0 ? known.join(', ') : name
+      }),
+    [staffNames, score.condensed],
+  )
+  const named = useStaffLabels(staves, usePrintedNames(together))
   const labels = score.plain ? NO_LABELS : named
   return { score, tempos, staves, labels }
 }

@@ -60,6 +60,14 @@ describe('the takes store’s steps', () => {
     expect(state.nextTake).toBe(2)
   })
 
+  it('reads a version-3 take unchanged and keeps the staves a take was judged on', () => {
+    const state = opened(savedAt(3, { takes: [VERSION_2_TAKE], nextTake: 3 })).getState()
+    expect(state.takes[0]).not.toHaveProperty('staves')
+    const judged = { ...VERSION_2_TAKE, staves: ['staff1', 'staff1', 'nowhere'] }
+    const read = opened(savedAt(TAKES_VERSION, { takes: [judged], nextTake: 3 })).getState()
+    expect(read.takes[0]?.staves).toEqual(['staff1'])
+  })
+
   it('reads a version-2 save forward, its free recordings set aside', () => {
     const storage = savedAt(2, {
       takes: [VERSION_2_TAKE],

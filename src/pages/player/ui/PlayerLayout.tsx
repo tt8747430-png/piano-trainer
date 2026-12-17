@@ -82,7 +82,9 @@ import {
   shownView,
   viewNeeds,
   HistoryPill,
+  LaidSheets,
   SheetMusic,
+  type SheetLayouts,
   type SongHistory,
   SongPrint,
 } from '@/widgets/score-view'
@@ -157,7 +159,9 @@ export function PlayerLayout({
   history,
   panel,
   onPanel,
+  layouts,
 }: {
+  layouts?: SheetLayouts | undefined
   panel: PlayerPanel
   onPanel(panel: PlayerPanel): void
   version?: string | undefined
@@ -595,40 +599,47 @@ export function PlayerLayout({
             <PlayerArea area="sheet" className={cn('relative', laptop && '[--float-room:1rem]')}>
               {annotating}
               {shown === 'sheet' ? (
-                <PageTextStyle value={fullLayout(layout).text}>
-                  <NotationStyleShown value={notationStyleOf(notation, layout)}>
-                    <ChordPrintStyle value={fullLayout(layout).chordPrint}>
-                      <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
-                        <ChordsBetween value={fullLayout(layout).chordPlace === 'between'}>
-                          <TempoLookShown value={fullLayout(layout).tempoLook}>
-                            <TranslatedVerses value={fullLayout(layout).translations}>
-                              <SheetMusic
-                                view={sheetView}
-                                piano={piano}
-                                staffNames={names}
-                                title={title}
-                                credits={credits}
-                                layout={layout}
-                                performance={player.performance}
-                                headings={headings}
-                                current={practice.state.beatGroup}
-                                loop={player.loop}
-                                fingers={player.fingers}
-                                names={player.names}
-                                positions={player.positions}
-                                muted={player.muted}
-                                onJump={practice.jumpToBeatGroup}
-                                playing={practice.state.playing}
-                                onLoopChange={player.setLoop}
-                                annotations={scoreView.annotations ? annotations : undefined}
-                              />
-                            </TranslatedVerses>
-                          </TempoLookShown>
-                        </ChordsBetween>
-                      </LabelShiftsShown>
-                    </ChordPrintStyle>
-                  </NotationStyleShown>
-                </PageTextStyle>
+                <LaidSheets
+                  layouts={layouts}
+                  format={layout}
+                  sheet={(format, laidOut) => (
+                    <PageTextStyle value={fullLayout(format).text}>
+                      <NotationStyleShown value={notationStyleOf(notation, format)}>
+                        <ChordPrintStyle value={fullLayout(format).chordPrint}>
+                          <LabelShiftsShown value={format?.labelShifts ?? NO_LABEL_SHIFTS}>
+                            <ChordsBetween value={fullLayout(format).chordPlace === 'between'}>
+                              <TempoLookShown value={fullLayout(format).tempoLook}>
+                                <TranslatedVerses value={fullLayout(format).translations}>
+                                  <SheetMusic
+                                    view={sheetView}
+                                    piano={piano}
+                                    staffNames={names}
+                                    title={title}
+                                    credits={credits}
+                                    layout={format}
+                                    laidOut={laidOut}
+                                    performance={player.performance}
+                                    headings={headings}
+                                    current={practice.state.beatGroup}
+                                    loop={player.loop}
+                                    fingers={player.fingers}
+                                    names={player.names}
+                                    positions={player.positions}
+                                    muted={player.muted}
+                                    onJump={practice.jumpToBeatGroup}
+                                    playing={practice.state.playing}
+                                    onLoopChange={player.setLoop}
+                                    annotations={scoreView.annotations ? annotations : undefined}
+                                  />
+                                </TranslatedVerses>
+                              </TempoLookShown>
+                            </ChordsBetween>
+                          </LabelShiftsShown>
+                        </ChordPrintStyle>
+                      </NotationStyleShown>
+                    </PageTextStyle>
+                  )}
+                />
               ) : (
                 <ChordView
                   view={shown}

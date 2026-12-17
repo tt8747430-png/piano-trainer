@@ -13,8 +13,8 @@ import {
   playersOf,
   splitPlayer,
   staffOrderFor,
+  usePlayerNames,
   useStaffNames,
-  useStaffTitle,
   withoutGroup,
   type CastEdit,
   type Player,
@@ -55,10 +55,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
   const draft = useEditorState((state) => state.draft)
   const players = playersOf(draft)
   const groups = groupsOf(draft)
-  const staffNames = useStaffNames(draft.staves)
-  const ownNames = useStaffNames(players)
   const groupNames = useStaffNames(groups)
-  const titleOf = useStaffTitle()
   const [staves, setStaves] = useEditorStaves()
   const [picking, setPicking] = useState(false)
   const remove = useRemoveStaff()
@@ -71,14 +68,8 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
       : instrument === 'staff'
         ? t('scoreSettings.staff')
         : localText(VOICES[instrument].name, locale)
-  const nameOf = (player: Player, at: number): string => {
-    const own = ownNames[at]
-    if (own !== undefined) return own
-    const [first] = player.staves
-    if (first === undefined || !isSingleStaff(first)) return t('songs:setup.piano')
-    return titleOf(staffNames[staffPlace(first)], staffPlace(first))
-  }
-  const names = players.map(nameOf)
+  const playerNames = usePlayerNames(draft)
+  const names = players.map((player) => playerNames.get(player.id) ?? '')
   const groupName = (at: number) => {
     const group = groups[at]
     return (

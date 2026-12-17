@@ -1,5 +1,6 @@
 import type { Performance } from '@/shared/lib/arrangement'
 import { TICKS_PER_BEAT, type Midi, type Tick } from '@/shared/lib/music'
+import { staffOf, type StaffId } from '@/shared/lib/notation'
 import type { Take, TakeNote } from './types'
 
 type Played = Pick<Performance, 'notes' | 'bars'>
@@ -35,11 +36,12 @@ interface Due {
   readonly at: number
 }
 
-function dueNotes(performance: Played, take: Take): Due[] {
+function dueNotes(performance: Played, take: Take, staves?: readonly StaffId[]): Due[] {
   const first = take.fromBar - 1
   const due: Due[] = []
   for (const note of performance.notes) {
-    if (note.hand === 'staff' || note.silent) continue
+    if (note.silent) continue
+    if (staves ? !staves.includes(staffOf(note)) : note.hand === 'staff') continue
     const index = performance.bars.findLastIndex((bar) => bar.startTick <= note.startTick)
     const bar = performance.bars[index]
     const from = take.bars[index - first]
@@ -80,12 +82,18 @@ function timed(
   }
 }
 
+interface FeedbackOptions {
+  readonly tolerance?: number
+  readonly rhythm?: boolean
+  readonly staves?: readonly StaffId[] | undefined
+}
+
 export function feedbackOf(
   performance: Played,
   take: Take,
-  { tolerance = onBeatMs(take.tempo), rhythm = false } = {},
+  { tolerance = onBeatMs(take.tempo), rhythm = false, staves }: FeedbackOptions = {},
 ): Feedback {
-  const due = dueNotes(performance, take)
+  const due = dueNotes(performance, take, staves)
   const beat = 60_000 / take.tempo
   const reach = beat / 2
   const taken = new Set<number>()

@@ -12,6 +12,7 @@ import { PLAY_DELAY, type SoundGain, type SoundPan } from '@/shared/api/audio'
 import { lessLatency, type Latencies } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Midi, Tick } from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
 import {
   audibleHands,
   beatGroupSounds,
@@ -40,6 +41,7 @@ import { startTransport, type Transport } from './transport'
 export interface PracticeSetup {
   readonly mode: PracticeMode
   readonly hands: Hands
+  readonly mine?: readonly StaffId[] | null
   readonly tempo: number
   readonly ownTempo: number
   readonly ceiling?: number
@@ -82,8 +84,17 @@ const PAUSE_BEATS = 2
 const sameLoop = (a: BeatGroupRange | null, b: BeatGroupRange | null) =>
   a === b || (a !== null && b !== null && a.first === b.first && a.last === b.last)
 
+const sameStaves = (a: readonly StaffId[] | null, b: readonly StaffId[] | null) =>
+  a === b || (a !== null && b !== null && a.join() === b.join())
+
+const silenced = (mix: Mix, staves: readonly StaffId[]): Mix => ({
+  ...mix,
+  ...Object.fromEntries(staves.map((staff) => [staff, 0])),
+})
+
 export function usePractice(performance: Performance, setup: PracticeSetup): Practice {
   const { audio, midi } = useServices()
+  const mine = setup.mine ?? null
   const loopFirst = setup.loop?.first
   const loopLast = setup.loop?.last
   const bars = useMemo(
@@ -99,7 +110,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     [performance, bars, loop],
   )
   const [state, dispatch] = useReducer(practiceReducer, undefined, () =>
-    initialPractice(performance, setup.mode, setup.hands, loop),
+    initialPractice(performance, setup.mode, setup.hands, loop, mine),
   )
   const [passTempo, setPassTempo] = useState<number | null>(null)
   const [counting, setCounting] = useState<number | null>(null)
@@ -109,23 +120,31 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     state.performance !== performance ||
     state.mode !== setup.mode ||
     state.hands !== setup.hands ||
+    !sameStaves(state.mine, mine) ||
     !sameLoop(state.loop, loop)
   ) {
-    dispatch({ type: 'configure', performance, mode: setup.mode, hands: setup.hands, loop })
+    dispatch({ type: 'configure', performance, mode: setup.mode, hands: setup.hands, mine, loop })
   }
 
-  const { tempo, ownTempo, speedTraining, swing, metronome, countIn, mix } = setup
+  const { tempo, ownTempo, speedTraining, swing, metronome, countIn } = setup
+  const mix = useMemo(
+    () => (mine && setup.mode !== 'listen' ? silenced(setup.mix, mine) : setup.mix),
+    [mine, setup.mode, setup.mix],
+  )
   const restBeats = setup.rest
   const { restSilent, repeats, espressivo, rubato, balance, finalGap } = setup
   const mixed = useRef(mix)
-  const accompanyAll = useRef(setup.accompany !== false)
+  const accompanyAll = useRef(setup.accompany !== false || mine !== null)
   useLayoutEffect(() => {
     mixed.current = mix
-    accompanyAll.current = setup.accompany !== false
+    accompanyAll.current = setup.accompany !== false || mine !== null
   })
   const gain = useCallback<SoundGain>((sound) => mixGain(() => mixed.current)(sound), [])
   const pan = useCallback<SoundPan>((sound) => mixPan(() => mixed.current)(sound), [])
-  const heard = heardIn(audibleHands(setup.accompany === false ? state.hands : 'both'), mix)
+  const heard = heardIn(
+    audibleHands(setup.accompany === false && mine === null ? state.hands : 'both'),
+    mix,
+  )
   const { rh, lh, staff } = heard
   const clicks = partGain(mix, 'click') > 0
   const recording = partGain(mix, 'recording') > 0 ? setup.recording : null
@@ -226,7 +245,7 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
   const due = useRef<number | null>(null)
   const accompany = useEffectEvent((): number => {
     const at = due.current ?? audio.now() + PLAY_DELAY
-    const along = accompanyingHands(state.hands)
+    const along = state.mine ? audibleHands('both') : accompanyingHands(state.hands)
     const hands = heardIn(
       accompanyAll.current ? along : { rh: false, lh: false, staff: along.staff },
       mixed.current,

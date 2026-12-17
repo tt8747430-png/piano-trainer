@@ -62,6 +62,7 @@ export {
   PITCHES,
   PAGE_SIZE_GROUPS,
   pageMm,
+  isPlayerId,
   savedLayout,
   savedNotation,
   fullNotation,
@@ -94,14 +95,16 @@ export {
   withoutGroup,
   type CastEdit,
 } from './model/cast'
-export type { Player } from './model/types'
+export type { Player, PlayerId } from './model/types'
 export {
   condenseGroupsOf,
   formatOf,
+  isLayoutRef,
   layoutOf,
   notationLayoutOf,
   partRef,
   withLayoutFormat,
+  type LaidOut,
   type LayoutRef,
   type ResolvedLayout,
 } from './model/song-layouts'
@@ -209,7 +212,14 @@ export { PieceFactLine } from './ui/PieceFactLine'
 export { PieceLink } from './ui/PieceLink'
 export { SourceLine } from './ui/SourceLine'
 export { usePieceHeadings, usePieceHeadingsOf, useSectionHeading } from './ui/use-section-heading'
-export { staffNamesOf, usePrintedNames, useStaffNames, useStaffTitle } from './ui/use-staff-names'
+export { useLayoutGroups, useLayoutNames } from './ui/use-layout-names'
+export {
+  staffNamesOf,
+  usePlayerNames,
+  usePrintedNames,
+  useStaffNames,
+  useStaffTitle,
+} from './ui/use-staff-names'
 export { TempoText } from './ui/TempoText'
 export { useTempoText } from './ui/use-tempo-text'
 export {

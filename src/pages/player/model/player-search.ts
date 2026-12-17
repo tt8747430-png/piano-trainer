@@ -13,6 +13,8 @@ import {
   pieceKey,
   type Piece,
   ownChoice,
+  type LayoutRef,
+  type PlayerId,
   type PracticeChoice,
   type SongVersion,
 } from '@/entities/piece'
@@ -35,6 +37,9 @@ export interface PlayerSearch extends PracticeView, SetupParams {
   readonly bar?: number
   readonly staves?: string
   readonly panel?: Exclude<PlayerPanel, 'versions'>
+  readonly layout?: LayoutRef
+  readonly beside?: LayoutRef
+  readonly part?: PlayerId
 }
 
 export function resolveChoice(

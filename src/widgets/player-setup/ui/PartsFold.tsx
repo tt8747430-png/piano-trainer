@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react'
 import { Eye, EyeOff, Piano } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { useFold } from '@/features/preferences'
@@ -18,10 +19,12 @@ export function PartsFold({
   tracks,
   staves,
   onStaves,
+  head,
 }: {
   tracks: readonly ScoreTrack[]
   staves: PlayerStaves
   onStaves: (next: PlayerStaves) => void
+  head?: ReactNode
 }) {
   const { t } = useTranslation('player')
   const fold = useFold('player.view.parts')
@@ -37,6 +40,7 @@ export function PartsFold({
   const first = parts[0]?.id
   return (
     <Group surface="bare" ruled icon={Piano} title={t('parts.title')} fold={fold}>
+      {head}
       <Row
         as="switch"
         title={t('parts.all')}

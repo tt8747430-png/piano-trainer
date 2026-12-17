@@ -15,6 +15,7 @@ import { saveTake } from '@/features/manage-items'
 import { recordTakeAccuracy } from '@/features/progress'
 import { tuneFrom, useRecorder } from '@/features/edit-score'
 import type { Performance } from '@/shared/lib/arrangement'
+import type { StaffId } from '@/shared/lib/notation'
 import { useShortcuts } from '@/shared/lib/shortcuts'
 import { say } from '@/shared/ui'
 import { RECALL_COMBO, type BandRecord } from '@/widgets/player'
@@ -25,6 +26,7 @@ export function usePlayerRecording(
   tempo: number,
   bar: number,
   quiet: () => void,
+  mine: readonly StaffId[] | null = null,
 ): BandRecord {
   const { t } = useTranslation(['player', 'editor'])
   const takes = useTakesStoreApi()
@@ -44,9 +46,13 @@ export function usePlayerRecording(
       meter: plan.meter,
       fromBar: plan.from + 1,
       ...played,
+      ...(mine ? { staves: mine } : {}),
     }
     const saved = saveTake(takes, take)
-    recordTakeAccuracy(progress, feedbackOf(performance, { id: saved, ...take }).percent)
+    recordTakeAccuracy(
+      progress,
+      feedbackOf(performance, { id: saved, ...take }, { staves: take.staves }).percent,
+    )
     if (ending === 'stopped')
       say(t('band.recordingKept'), {
         label: t('band.openRecording'),

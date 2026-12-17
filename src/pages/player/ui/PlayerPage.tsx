@@ -45,6 +45,7 @@ import { ButtonLink, NotFound } from '@/shared/ui'
 import { SwingField } from '@/widgets/player'
 import {
   AudioPanel,
+  LayoutRows,
   PartsFold,
   SongVersions,
   useSongVersions,
@@ -85,6 +86,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     syncRecording,
     bestBefore,
     live,
+    mine,
   } = usePlayer(piece, search, setSearch)
   const keyName = useKeyName()
   const pieces = usePiecesStoreApi()
@@ -192,6 +194,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     player.tempo,
     performance.beatGroups[player.practice.state.beatGroup]?.bar ?? 0,
     player.practice.stop,
+    mine,
   )
   const versionsPanel = (
     <SongVersions
@@ -220,6 +223,16 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
         }}
         credits={isDegreePiece(piece) ? undefined : printedHeader(piece)}
         layout={isDegreePiece(piece) ? undefined : piece.layouts?.score}
+        layouts={
+          isDegreePiece(piece)
+            ? undefined
+            : {
+                music: piece,
+                main: search.layout ?? 'score',
+                beside: search.beside === (search.layout ?? 'score') ? undefined : search.beside,
+                onBeside: (beside) => setSearch({ beside }),
+              }
+        }
         notation={isDegreePiece(piece) ? undefined : piece.notation}
         onClose={close}
         view={search}
@@ -305,6 +318,24 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
             tracks={tracks}
             staves={staves}
             onStaves={(next) => setSearch({ staves: stavesParam(next) })}
+            head={
+              isDegreePiece(piece) ? undefined : (
+                <LayoutRows
+                  music={piece}
+                  layout={search.layout ?? 'score'}
+                  onLayout={(layout) =>
+                    setSearch({
+                      layout: layout === 'score' ? undefined : layout,
+                      ...(search.beside === layout ? { beside: undefined } : {}),
+                    })
+                  }
+                  beside={search.beside}
+                  onBeside={(beside) => setSearch({ beside })}
+                  mine={search.part}
+                  onMine={(part) => setSearch({ part })}
+                />
+              )
+            }
           />
         }
         audio={

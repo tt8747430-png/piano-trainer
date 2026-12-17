@@ -8,12 +8,15 @@ import {
   usePieceHeadings,
   usePieces,
   usePiecesStoreApi,
+  playersOf,
+  isDegreePiece,
   type Piece,
   arrangePiece,
   simplifies,
   type SongVersion,
   type PracticeChoice,
 } from '@/entities/piece'
+import type { StaffId } from '@/shared/lib/notation'
 import { selectPlayback, useSettings } from '@/entities/settings'
 import { useProgress, useProgressStoreApi, withWaitScore } from '@/entities/progress'
 import { WEAK } from '@/entities/take'
@@ -54,6 +57,7 @@ interface PiecePlayerOf extends WalkingPlayerOf<PracticeChoice, SetupChange> {
   changeTrack(id: TrackId, change: Partial<TrackChoice>): void
   readonly recordingSync: number
   readonly live: LiveTempoControls
+  readonly mine: readonly StaffId[] | null
   syncRecording(ms: number): void
   readonly bestBefore: number | null
 }
@@ -107,6 +111,12 @@ export function usePlayer(
     [playsRecording, piece.recording, semitones, sync],
   )
   const live = useLiveTempo(piece.id, performance, search.tempo ?? piece.tempo)
+  const mine = useMemo(
+    () =>
+      (isDegreePiece(piece) ? [] : playersOf(piece)).find((each) => each.id === search.part)
+        ?.staves ?? null,
+    [piece, search.part],
+  )
   const player = usePracticePlayer(
     live.performance,
     search,
@@ -114,6 +124,7 @@ export function usePlayer(
     piece.tempo,
     recording,
     staves,
+    mine,
   )
   const { passes } = player.practice.state
   const { state } = player.practice
@@ -176,5 +187,6 @@ export function usePlayer(
     recordingSync: sync,
     live,
     syncRecording: (ms) => syncRecording(pieces, piece.id, ms),
+    mine,
   }
 }

@@ -415,7 +415,7 @@ export const editor = {
       scores: 'Scores',
       score: 'Full score',
       parts: 'Parts',
-      unnamed: 'Unnamed player',
+      custom: 'Custom',
     },
     pitches: { concert: 'Concert pitch', written: 'Written pitch' },
     on: 'On',

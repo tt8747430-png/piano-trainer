@@ -56,6 +56,7 @@ import { useCommentShortcuts } from '../model/use-comments'
 import { CreditsForm } from './CreditsForm'
 import { GridMenu } from './GridMenu'
 import { EditorBand } from './EditorBand'
+import { EditorBeside } from './EditorBeside'
 import { EditorRail, PANEL_WIDTH } from './EditorRail'
 import type { EditSearch, EditorPanel as RailPlace } from '../model/edit-search'
 import { EditorPrint } from './EditorPrint'
@@ -317,7 +318,9 @@ function EditorScreen({
                 <SheetToolsContext value={panel && !rail ? <SheetLayoutTools /> : null}>
                   <div className="min-h-0 flex-1">
                     <FollowPlayheadContext value={following}>
-                      <CanvasHand value={hand}>{music}</CanvasHand>
+                      <EditorBeside>
+                        <CanvasHand value={hand}>{music}</CanvasHand>
+                      </EditorBeside>
                     </FollowPlayheadContext>
                   </div>
                 </SheetToolsContext>

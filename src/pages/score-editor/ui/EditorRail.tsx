@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate } from '@tanstack/react-router'
+import { useNavigate, useSearch } from '@tanstack/react-router'
 import {
   Clipboard,
   Copy,
@@ -20,7 +20,7 @@ import { setScoreView } from '@/features/preferences'
 import { RailActs } from '@/features/shortcuts-help'
 import { useSectionKeys } from './use-section-keys'
 import { keysSaid, modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
-import { cn, elementIn, SLOT_HOOK } from '@/shared/lib'
+import { cn, elementIn, SLOT_HOOK, useSetSearch } from '@/shared/lib'
 import {
   Rail,
   RailButton,
@@ -37,6 +37,7 @@ import {
   AudioPanel,
   SongVersions,
   EditingViewContext,
+  LayoutRows,
   OwnLayoutContext,
   ViewPanel,
 } from '@/widgets/player-setup'
@@ -44,7 +45,7 @@ import { controlsFor } from '@/widgets/player'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { arrangeDraft } from '../model/arrange-draft'
 import { useEditorMusicView } from '../model/use-editor-music-view'
-import type { EditorPanel } from '../model/edit-search'
+import type { EditorPanel, EditSearch } from '../model/edit-search'
 import { useEditorStaves } from '../model/use-editor-staves'
 import { isNotationCategory } from '../model/palette-categories'
 import { NotationPanel } from './NotationPanel'
@@ -257,9 +258,18 @@ export function EditorView() {
   const { view } = useScoreEditorContext()
   const settings = useSettingsStoreApi()
   const { shown, needs } = useEditorMusicView()
+  const draft = useEditorState((state) => state.draft)
+  const { beside }: Partial<EditSearch> = useSearch({ strict: false })
+  const setSearch = useSetSearch<EditSearch>()
   return (
     <EditingViewContext value>
       <OwnLayoutContext value={view.own}>
+        <LayoutRows
+          music={draft}
+          layout="score"
+          beside={beside}
+          onBeside={(next) => setSearch({ beside: next })}
+        />
         <ViewPanel
           view={shown}
           words={needs.lyrics !== 'words'}

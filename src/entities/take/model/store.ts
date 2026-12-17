@@ -2,6 +2,7 @@ import type { StoreApi } from 'zustand/vanilla'
 import { PIECE_TEMPO } from '@/entities/piece/@x/take'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { isMeter, midi, PIANO } from '@/shared/lib/music'
+import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import type { PedalKind } from '@/shared/lib/schedule'
 import {
   isTakeId,
@@ -17,7 +18,7 @@ import {
 import { TAKES_STEPS } from './steps'
 
 export const TAKES_STORAGE_KEY = 'pt-takes'
-export const TAKES_VERSION = 3
+export const TAKES_VERSION = 4
 
 export interface TakesState {
   readonly takes: readonly Take[]
@@ -99,6 +100,11 @@ function pressOf(saved: unknown, length: number): PedalPress | null {
   return down !== null && up !== null && up >= down && pedal ? { pedal, down, up } : null
 }
 
+function stavesOf(saved: unknown): { staves?: readonly StaffId[] } {
+  const staves = Array.isArray(saved) ? [...new Set(saved.filter(isStaffId))] : []
+  return staves.length > 0 ? { staves } : {}
+}
+
 function nameOf(saved: unknown): { name?: string } {
   const name = typeof saved === 'string' ? saved.trim() : ''
   return name.length > 0 && name.length <= TAKE_NAME_MAX ? { name } : {}
@@ -125,7 +131,7 @@ function barsOf(saved: unknown, length: number): number[] | null {
 
 function takeOf(saved: unknown): Take | null {
   if (!isRecord(saved)) return null
-  const { id, pieceId, fromBar, name, made, tempo, meter, length, notes, pedals } = saved
+  const { id, pieceId, fromBar, name, made, tempo, meter, length, notes, pedals, staves } = saved
   const lasting = msWithin(length, LONGEST_TAKE_MS)
   const bars = lasting === null ? null : barsOf(saved.bars, lasting)
   const tempoRead =
@@ -160,6 +166,7 @@ function takeOf(saved: unknown): Take | null {
     pedals: kept(pedals, (each) => pressOf(each, lasting)),
     bars,
     fromBar: barOf(fromBar),
+    ...stavesOf(staves),
   }
 }
 

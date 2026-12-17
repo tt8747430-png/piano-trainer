@@ -1,8 +1,10 @@
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Midi } from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
 import { audibleHands, type Audible, type Hands } from '@/shared/lib/schedule'
 import type { BeatGroupRange } from './loop'
 import { waitsForNotes, type PracticeMode } from './practice-mode'
+import { noteStaff } from './staves'
 
 type Outcome = 'waiting' | 'correct' | 'wrong' | 'finished'
 
@@ -10,6 +12,7 @@ export interface PracticeState {
   readonly performance: Performance
   readonly mode: PracticeMode
   readonly hands: Hands
+  readonly mine: readonly StaffId[] | null
   readonly loop: BeatGroupRange | null
   readonly beatGroup: number
   readonly arrival: number
@@ -34,6 +37,7 @@ export type PracticeEvent =
       readonly performance: Performance
       readonly mode: PracticeMode
       readonly hands: Hands
+      readonly mine?: readonly StaffId[] | null
       readonly loop: BeatGroupRange | null
     }
   | { readonly type: 'play' }
@@ -53,12 +57,20 @@ export function accompanyingHands(hands: Hands): Audible {
   return { rh: !practised.rh, lh: !practised.lh, staff: true }
 }
 
-function expectedAt(performance: Performance, beatGroup: number, hands: Hands): Midi[] {
+type Practised = Pick<PracticeState, 'hands' | 'mine'>
+
+function practisedBy({ hands, mine }: Practised): (note: Performance['notes'][number]) => boolean {
+  if (mine) return (note) => mine.includes(noteStaff(note))
   const practised = practisedHands(hands)
+  return (note) => practised[note.hand]
+}
+
+function expectedAt(performance: Performance, beatGroup: number, by: Practised): Midi[] {
+  const practised = practisedBy(by)
   const keys = new Set<Midi>()
   for (const index of performance.beatGroups[beatGroup]?.notes ?? []) {
     const played = performance.notes[index]
-    if (played && practised[played.hand]) keys.add(played.midi)
+    if (played && practised(played)) keys.add(played.midi)
   }
   return [...keys].sort((a, b) => a - b)
 }
@@ -88,9 +100,7 @@ function moveTo(state: PracticeState, beatGroup: number): PracticeState {
     pauses: beatGroup === bounds(state).first ? {} : state.pauses,
     skipped: beatGroup === bounds(state).first ? false : state.skipped,
     arrival: state.arrival + 1,
-    expected: waitsForNotes(state.mode)
-      ? expectedAt(state.performance, beatGroup, state.hands)
-      : [],
+    expected: waitsForNotes(state.mode) ? expectedAt(state.performance, beatGroup, state) : [],
     received: [],
     ahead: [],
     outcome: 'waiting',
@@ -119,11 +129,13 @@ export function initialPractice(
   mode: PracticeMode,
   hands: Hands,
   loop: BeatGroupRange | null = null,
+  mine: readonly StaffId[] | null = null,
 ): PracticeState {
   const state: PracticeState = {
     performance,
     mode,
     hands,
+    mine,
     loop,
     beatGroup: 0,
     arrival: 0,
@@ -176,11 +188,11 @@ function prev(state: PracticeState): PracticeState {
   return moveTo(state, waitsForNotes(state.mode) ? first : last)
 }
 
-function accompaniedAt(performance: Performance, beatGroup: number, hands: Hands): Midi[] {
-  const practised = practisedHands(hands)
+function accompaniedAt(performance: Performance, beatGroup: number, by: Practised): Midi[] {
+  const practised = practisedBy(by)
   return (performance.beatGroups[beatGroup]?.notes ?? []).flatMap((index) => {
     const played = performance.notes[index]
-    return played && !practised[played.hand] ? [played.midi] : []
+    return played && !practised(played) ? [played.midi] : []
   })
 }
 
@@ -192,7 +204,7 @@ function noteOn(given: PracticeState, key: Midi): PracticeState {
     return state.ahead.includes(key) ? state : { ...state, ahead: [...state.ahead, key] }
   }
   if (!state.expected.includes(key)) {
-    if (accompaniedAt(state.performance, state.beatGroup, state.hands).includes(key)) return state
+    if (accompaniedAt(state.performance, state.beatGroup, state).includes(key)) return state
     if (state.wrongHere.includes(key)) return { ...state, outcome: 'wrong', wrong: key }
     const bar = state.performance.beatGroups[state.beatGroup]?.bar ?? 0
     const first = state.wrongHere.length === 0
@@ -212,6 +224,7 @@ export function practiceReducer(state: PracticeState, event: PracticeEvent): Pra
         performance: event.performance,
         mode: event.mode,
         hands: event.hands,
+        mine: event.mine ?? null,
         loop: event.loop,
         playing: state.playing && event.mode === state.mode,
         slips: {},
