@@ -1,12 +1,17 @@
+import { BOOKS } from '@/entities/book'
+import { CHORD_SHEET_SET } from '@/entities/chord-sheet'
 import { COURSES, courseRecord } from '@/entities/course'
+import { EXERCISES } from '@/entities/exercise'
 import { JOURNEYS, LESSONS, type Lesson } from '@/entities/lesson'
+import { OWN_COURSE_TEMPLATES, templateRecord } from '@/entities/own-lessons'
+import { PATTERN_SHELVES, PATTERNS } from '@/entities/pattern'
 import { PIECES, pieceRecordBody, pieceRecordMeta } from '@/entities/piece'
-import type { ContentKind } from '@/shared/api/content'
+import { PROGRESSION_LIBRARY } from '@/entities/progression-library'
 import { contentHash } from '@/shared/lib'
-import { danglingLinks, parseContentRow, type ContentRow } from './content-rows'
+import { danglingLinks, parseContentRow, type ContentRow, type RowKind } from './content-rows'
 
 interface ContentRecord {
-  readonly kind: ContentKind
+  readonly kind: RowKind
   readonly id: string
   readonly version: string
   readonly meta: Readonly<Record<string, unknown>>
@@ -81,6 +86,24 @@ export function exportContent(): readonly ContentRecord[] {
       record('course', course.id, { title: course.title }, courseRecord(course)),
     ),
     ...JOURNEYS.map((journey) => record('journey', journey.id, { title: journey.title }, journey)),
+    ...PROGRESSION_LIBRARY.map((progression) =>
+      record('progression', progression.id, { title: progression.name }, progression),
+    ),
+    ...PATTERNS.map((pattern) => record('pattern', pattern.id, { title: pattern.name }, pattern)),
+    ...EXERCISES.map((exercise) =>
+      record('exercise', exercise.id, { title: exercise.name }, exercise),
+    ),
+    ...BOOKS.map((book) => record('collection', book.id, { title: book.title }, book)),
+    ...PATTERN_SHELVES.map((shelf) => record('collection', shelf.id, { title: shelf.name }, shelf)),
+    record('collection', CHORD_SHEET_SET.id, {}, CHORD_SHEET_SET),
+    ...OWN_COURSE_TEMPLATES.flatMap((template) =>
+      template.lessons.map((lesson) =>
+        record('lesson', `${template.id}/${lesson.id}`, lessonMeta(lesson), lesson),
+      ),
+    ),
+    ...OWN_COURSE_TEMPLATES.map((template) =>
+      record('template', template.id, { title: template.title }, templateRecord(template)),
+    ),
   ]
   const problems = contentProblems(records)
   if (problems.length > 0) throw new Error(`Content is refused:\n${problems.join('\n')}`)

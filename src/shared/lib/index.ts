@@ -61,8 +61,14 @@ export {
   scrollToCentre,
   type ScrollMetrics,
 } from './keyboard-view'
-export { keepsSaves, onFailedWrite, safeLocalStorage, unguarded } from './safe-storage'
-export { isCount, isRecord, savedObject } from './saved'
+export {
+  createMemoryStorage,
+  keepsSaves,
+  onFailedWrite,
+  safeLocalStorage,
+  unguarded,
+} from './safe-storage'
+export { isCount, isRecord, savedObject, unchangedSave, unionById } from './saved'
 export { createSavedStore, onNewerSave, type SavingOptions } from './saved-store'
 export { downloadFile, fileTitle } from './download-file'
 export { dotExtension, FILE_FORMATS, fileNamed, mediaType, type FileFormat } from './file-format'

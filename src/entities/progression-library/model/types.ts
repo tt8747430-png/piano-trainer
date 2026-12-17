@@ -1,7 +1,13 @@
 import * as v from 'valibot'
-import { PATTERN_IDS } from '@/entities/pattern/@x/progression-library'
 import { readsAsNumerals } from '@/shared/lib/music'
-import { chordSize, churchMode, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
+import {
+  chordSize,
+  churchMode,
+  filledText,
+  parseRow,
+  textFor,
+  type Parsed,
+} from '@/shared/lib/schema'
 
 export const PROGRESSION_STYLES = [
   'pop',
@@ -32,7 +38,7 @@ function progressionSchemas(published: boolean) {
     style: v.picklist(PROGRESSION_STYLES),
     name: text,
     character: text,
-    pattern: v.optional(v.picklist(PATTERN_IDS)),
+    pattern: v.optional(filledText),
     size: v.optional(chordSize),
     mode: v.optional(churchMode),
   }

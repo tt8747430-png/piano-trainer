@@ -1,7 +1,8 @@
 import { annotationOf, type Annotation } from './annotations'
 import { liveTempoOf, type LiveTempo } from './live-tempo'
 import { scoreCommentOf, type ScoreComment } from './score-comments'
-import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
+import { musicSplit, PIECES_STEPS } from './steps'
+import { layoutsDoubled } from './ticks-doubled'
 import type { StoreApi } from 'zustand/vanilla'
 import { isPatternId } from '@/entities/pattern/@x/piece'
 import {
@@ -32,13 +33,13 @@ import { readNote } from './song-facts'
 import { musicOf, type PieceMusic } from './music'
 import { readPedalLine, writePedalLine } from './pedal-line'
 import { savedLayout, savedNotation, type LayoutFormat, type NotationRules } from './piece-layout'
-import { musicSplit, piecesLayoutsSplit } from './layouts-split'
 import { savedPlayerGroups, savedPlayers } from './players'
 import { savedSongLayouts } from './song-layouts'
 import { savedHeader } from './score-header'
 import { songVersionsOf, type SongVersions } from './song-versions'
 import {
   isOwnSongId,
+  ownSongId,
   ownSongNumber,
   PIECE_TEMPO,
   songTitle,
@@ -90,23 +91,6 @@ const INITIAL: PiecesState = {
   songVersions: {},
 }
 
-const PIECES_STEPS = {
-  15: (saved: unknown) => saved,
-  16: (saved: unknown) => saved,
-  17: (saved: unknown) => saved,
-  18: (saved: unknown) => saved,
-  19: (saved: unknown) => saved,
-  20: (saved: unknown) => saved,
-  21: (saved: unknown) => saved,
-  22: (saved: unknown) => saved,
-  23: (saved: unknown) => saved,
-  24: (saved: unknown) => saved,
-  25: (saved: unknown) => saved,
-  26: (saved: unknown) => saved,
-  27: ticksDoubled,
-  28: piecesLayoutsSplit,
-} as const
-
 export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
   createSavedStore(
     {
@@ -115,9 +99,42 @@ export const createPiecesStore = (saving: SavingOptions = {}): PiecesStore =>
       initial: INITIAL,
       read: sanitize,
       steps: PIECES_STEPS,
+      recover: { discardedBelow: 16, merge: mergePieces },
     },
     saving,
   )
+
+const together = <T>(
+  recovered: Readonly<Record<string, T>> | undefined,
+  current: Readonly<Record<string, T>> | undefined,
+): Readonly<Record<string, T>> | undefined =>
+  recovered === undefined && current === undefined ? undefined : { ...recovered, ...current }
+
+function mergePieces(recovered: PiecesState, current: PiecesState): PiecesState {
+  const held = new Map(current.songs.map((song) => [song.id, JSON.stringify(song)]))
+  let next = Math.max(current.nextSong, recovered.nextSong)
+  const added = recovered.songs.flatMap((song): OwnSong[] => {
+    const kept = held.get(song.id)
+    if (kept === undefined) return [song]
+    if (kept === JSON.stringify(song)) return []
+    next += 1
+    return [{ ...song, id: ownSongId(next - 1) }]
+  })
+  const newLayout = current.newLayout ?? recovered.newLayout
+  const liveTempo = together(recovered.liveTempo, current.liveTempo)
+  const comments = together(recovered.comments, current.comments)
+  return {
+    versions: { ...recovered.versions, ...current.versions },
+    songs: [...current.songs, ...added],
+    nextSong: next,
+    annotations: { ...recovered.annotations, ...current.annotations },
+    recordingSync: { ...recovered.recordingSync, ...current.recordingSync },
+    songVersions: { ...recovered.songVersions, ...current.songVersions },
+    ...(newLayout === undefined ? {} : { newLayout }),
+    ...(liveTempo === undefined ? {} : { liveTempo }),
+    ...(comments === undefined ? {} : { comments }),
+  }
+}
 
 export const RECORDING_SYNC = { min: -500, max: 500, step: 10 } as const
 

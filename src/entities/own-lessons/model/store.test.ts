@@ -1,20 +1,7 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { createMemoryStorage } from '@/shared/lib'
 import { createOwnLessonsStore, OWN_LESSONS_STORAGE_KEY, OWN_LESSONS_VERSION } from './store'
 import type { OwnLesson } from './types'
-
-function memoryStorage(): Storage {
-  const held = new Map<string, string>()
-  return {
-    get length() {
-      return held.size
-    },
-    clear: () => held.clear(),
-    getItem: (key) => held.get(key) ?? null,
-    key: (index) => [...held.keys()][index] ?? null,
-    removeItem: (key) => void held.delete(key),
-    setItem: (key, value) => void held.set(key, value),
-  }
-}
 
 const text = (en: string) => ({ en, ru: '' })
 
@@ -44,7 +31,7 @@ describe('the own lessons store', () => {
 
   it('shows the lessons it reads, and saves an unread one back as it was', () => {
     vi.useFakeTimers()
-    const storage = memoryStorage()
+    const storage = createMemoryStorage()
     storage.setItem(
       OWN_LESSONS_STORAGE_KEY,
       JSON.stringify({

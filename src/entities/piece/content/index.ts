@@ -1,4 +1,3 @@
-import type { MethodBookId } from '@/entities/book/@x/piece'
 import { isPiece, type Collection, type Piece } from '../model/types'
 import bozheSpasibo from './bozhe-spasibo'
 import calledToPlay from './called-to-play'
@@ -19,7 +18,7 @@ export const SONG_COLLECTIONS: readonly Collection[] = [
   gorshkov,
 ]
 
-export const METHOD_BOOK_PIECES: Readonly<Record<MethodBookId, Collection>> = {
+export const METHOD_BOOK_PIECES: Readonly<Record<string, Collection>> = {
   'called-to-play': studies,
   'called-to-play-2': calledToPlayTwo,
   'seven-types': hymns,

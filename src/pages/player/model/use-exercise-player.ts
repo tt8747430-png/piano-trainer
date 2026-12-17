@@ -41,7 +41,10 @@ export function useExercisePlayer(
     hanon: search.hanon,
   })
   const choice = useMemo(() => exerciseChoice(exercise, params), [exercise, params])
-  const performance = useMemo(() => arrangeExercise(exercise.id, choice), [exercise.id, choice])
+  const performance = useMemo(
+    () => arrangeExercise(exercise.drill, choice),
+    [exercise.drill, choice],
+  )
   const view = exerciseView(exercise, search)
   const progress = useProgressStoreApi()
   const kept = tempoKey(exercise, choice)

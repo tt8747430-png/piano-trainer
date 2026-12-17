@@ -1,14 +1,11 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { createSavedStore, isRecord, type SavingOptions } from '@/shared/lib'
-import { historyLayoutsSplit } from './layouts-split'
-import { layoutsDoubled } from './ticks-doubled'
+import { HISTORY_STEPS } from './steps'
 import type { PieceMusic } from './music'
 import { musicOfSaved } from './store'
 
 const HISTORY_STORAGE_KEY = 'pt-history'
-const HISTORY_VERSION = 3
-
-const HISTORY_STEPS = { 1: layoutsDoubled, 2: historyLayoutsSplit } as const
+export const HISTORY_VERSION = 3
 
 const MOMENTS_KEPT = 40
 export const MOMENT_SPAN_MS = 10 * 60 * 1000

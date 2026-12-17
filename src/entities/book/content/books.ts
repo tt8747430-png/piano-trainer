@@ -1,17 +1,50 @@
-import type { LocalText } from '@/shared/i18n'
-import type { Book, BookId, MethodBookId } from '../model/types'
+import type { BookCollection } from '../model/collection-schema'
 
-export const BOOKS: Readonly<Record<BookId, Book>> = {
-  'bozhe-spasibo': { title: '«Боже, спасибо»', author: 'Надежда Боброва' },
-  'called-to-play': { title: 'Called to Play for Him', author: 'A. Savchenko' },
-  'called-to-play-2': { title: 'Призван играть для Него. Уровень 2', author: 'Александр Савченко' },
-  'seven-types': { title: 'Семь основных видов аккомпанемента', author: 'Н. В. Боброва' },
-  gorshkov: { title: 'Курс по аккомпанементу', author: 'Василий Горшков' },
-}
-
-export const METHOD_BOOK_NAMES: Readonly<Record<MethodBookId, LocalText>> = {
-  'called-to-play': { en: 'Called to Play', ru: 'Призван играть' },
-  'called-to-play-2': { en: 'Called to Play 2', ru: 'Призван играть 2' },
-  'seven-types': { en: 'Bobrova', ru: 'Боброва' },
-  gorshkov: { en: 'Gorshkov', ru: 'Горшков' },
-}
+export const BOOKS: readonly BookCollection[] = [
+  {
+    id: 'bozhe-spasibo',
+    kind: 'book',
+    title: '«Боже, спасибо»',
+    author: 'Надежда Боброва',
+  },
+  {
+    id: 'called-to-play',
+    kind: 'method',
+    title: 'Called to Play for Him',
+    author: 'A. Savchenko',
+    name: {
+      en: 'Called to Play',
+      ru: 'Призван играть',
+    },
+  },
+  {
+    id: 'called-to-play-2',
+    kind: 'method',
+    title: 'Призван играть для Него. Уровень 2',
+    author: 'Александр Савченко',
+    name: {
+      en: 'Called to Play 2',
+      ru: 'Призван играть 2',
+    },
+  },
+  {
+    id: 'seven-types',
+    kind: 'method',
+    title: 'Семь основных видов аккомпанемента',
+    author: 'Н. В. Боброва',
+    name: {
+      en: 'Bobrova',
+      ru: 'Боброва',
+    },
+  },
+  {
+    id: 'gorshkov',
+    kind: 'method',
+    title: 'Курс по аккомпанементу',
+    author: 'Василий Горшков',
+    name: {
+      en: 'Gorshkov',
+      ru: 'Горшков',
+    },
+  },
+]

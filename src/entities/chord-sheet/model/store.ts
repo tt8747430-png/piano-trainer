@@ -17,6 +17,7 @@ import {
   type OnlineLink,
   type SavedChordSheet,
 } from './types'
+import { CHORD_SHEETS_STEPS } from './steps'
 
 export const CHORD_SHEETS_STORAGE_KEY = 'pt-chord-sheets'
 export const CHORD_SHEETS_VERSION = 3
@@ -59,9 +60,34 @@ export const createChordSheetsStore = (saving: SavingOptions = {}): ChordSheetsS
       version: CHORD_SHEETS_VERSION,
       initial: INITIAL,
       read: sanitize,
+      steps: CHORD_SHEETS_STEPS,
+      recover: { discardedBelow: 3, merge: mergeChordSheets },
     },
     saving,
   )
+
+function mergeChordSheets(
+  recovered: ChordSheetsState,
+  current: ChordSheetsState,
+): ChordSheetsState {
+  const held = new Map(current.mine.map((sheet) => [sheet.id, JSON.stringify(sheet)]))
+  let next = Math.max(current.nextId, recovered.nextId)
+  const added = recovered.mine.flatMap((sheet): SavedChordSheet[] => {
+    const kept = held.get(sheet.id)
+    if (kept === undefined) return [sheet]
+    if (kept === JSON.stringify(sheet)) return []
+    next += 1
+    return [{ ...sheet, id: `sheet-${next - 1}` }]
+  })
+  const untouched = JSON.stringify(current.scratch) === JSON.stringify(NEW_ENTRY)
+  return sanitize({
+    scratch: untouched ? recovered.scratch : current.scratch,
+    scratchName: untouched ? recovered.scratchName : current.scratchName,
+    mine: [...current.mine, ...added],
+    nextId: next,
+    recent: [...current.recent, ...recovered.recent],
+  })
+}
 
 const between = (value: unknown, min: number, max: number, otherwise: number): number =>
   typeof value === 'number' && Number.isFinite(value)

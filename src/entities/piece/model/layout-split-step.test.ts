@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { createHistoryStore } from './history'
-import { historyLayoutsSplit, musicSplit, piecesLayoutsSplit } from './layouts-split'
+import { historyLayoutIntoNotationAndScore, layoutIntoNotationAndScore, musicSplit } from './steps'
 import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION, readSharedSong } from './store'
 
 function storageWith(entries: Record<string, string>): Storage {
@@ -92,7 +92,7 @@ describe('the step from pieces 28 to 29', () => {
       nextSong: 2,
       newLayout: { pageSize: 'a5', courtesy: 'hide' },
     }
-    expect(piecesLayoutsSplit(saved)).toEqual({
+    expect(layoutIntoNotationAndScore(saved)).toEqual({
       versions: { 'piece-1': musicSplit(oldLayouts.both) },
       songs: [
         {
@@ -106,12 +106,14 @@ describe('the step from pieces 28 to 29', () => {
       nextSong: 2,
       newLayout: { format: { pageSize: 'a5' }, notation: { courtesy: 'hide' } },
     })
-    expect(piecesLayoutsSplit('broken')).toBe('broken')
+    expect(layoutIntoNotationAndScore('broken')).toBe('broken')
   })
 
   it('splits every moment of the history', () => {
     expect(
-      historyLayoutsSplit({ moments: { 'my-1': [{ at: 1, music: oldLayouts.format }, 'odd'] } }),
+      historyLayoutIntoNotationAndScore({
+        moments: { 'my-1': [{ at: 1, music: oldLayouts.format }, 'odd'] },
+      }),
     ).toEqual({ moments: { 'my-1': [{ at: 1, music: musicSplit(oldLayouts.format) }, 'odd'] } })
   })
 

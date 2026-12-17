@@ -9,7 +9,6 @@ export {
   TRANSPOSE_RANGE,
   type ChordSheetEntry,
   type ChordSheetSettings,
-  type ChordSheetSong,
   type OnlineLink,
   type SavedChordSheet,
 } from './model/types'
@@ -30,4 +29,5 @@ export {
   selectScratchName,
 } from './model/selectors'
 export { ChordSheetsStoreProvider, useChordSheets, useChordSheetsStoreApi } from './model/context'
-export { CHORD_SHEET_SONGS } from './content/songs'
+export { CHORD_SHEET_SET } from './content/songs'
+export type { ChordSheetSong } from './model/sheet-set-schema'

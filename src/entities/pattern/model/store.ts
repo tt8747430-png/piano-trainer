@@ -8,7 +8,8 @@ import {
   type OwnPatternId,
   type PatternRef,
 } from './own'
-import { isLeftFigureId, isPatternId, isRightFigureId, type PatternId } from './types'
+import { isPatternId } from './groups'
+import { isLeftFigureId, isRightFigureId, type PatternId } from './types'
 
 export const PATTERNS_STORAGE_KEY = 'pt-patterns'
 export const PATTERNS_VERSION = 1

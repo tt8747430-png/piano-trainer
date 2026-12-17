@@ -137,6 +137,70 @@ function setAsideIn(storage: Storage, key: string, version: number) {
   }
 }
 
+export interface SetAsideRecovery<State> {
+  readonly discardedBelow: number
+  readonly merge?: (recovered: State, current: State) => State
+}
+
+const RECOVERED = '.recovered'
+
+function savedIn(json: string): { state: unknown; version: number } | null {
+  try {
+    const saved: unknown = JSON.parse(json)
+    return isRecord(saved) && typeof saved.version === 'number'
+      ? { state: saved.state, version: saved.version }
+      : null
+  } catch {
+    return null
+  }
+}
+
+function recoverSetAside<State>(
+  storage: Storage,
+  store: StoreApi<State>,
+  {
+    key,
+    version,
+    initial,
+    read,
+    write,
+    steps,
+    setAside,
+    recover: { discardedBelow, merge },
+  }: {
+    key: string
+    version: number
+    initial: State
+    read: (saved: unknown, current: State, setAside: (part: unknown) => void) => State
+    write: (state: State) => unknown
+    steps: SaveSteps
+    setAside: (part: unknown) => void
+    recover: SetAsideRecovery<State>
+  },
+) {
+  const untouched = JSON.stringify(write(initial))
+  for (let from = Math.min(discardedBelow, version) - 1; from >= 1; from -= 1) {
+    const aside = `${key}.v${from}`
+    const json = storage.getItem(aside)
+    const saved = json === null ? null : savedIn(json)
+    if (json === null || saved === null || saved.version !== from) continue
+    const carried = carryForward(saved.state, from, version, steps)
+    if (carried === DISCARDED) continue
+    const recovered = read(carried, initial, setAside)
+    const current = store.getState()
+    const merged = merge
+      ? merge(recovered, current)
+      : JSON.stringify(write(current)) === untouched
+        ? recovered
+        : null
+    if (merged === null) continue
+    if (storage.getItem(`${aside}${RECOVERED}`) === null)
+      storage.setItem(`${aside}${RECOVERED}`, json)
+    storage.removeItem(aside)
+    store.setState(merged, true)
+  }
+}
+
 export function createSavedStore<State>(
   {
     key,
@@ -145,6 +209,7 @@ export function createSavedStore<State>(
     read,
     write = (state) => state,
     steps = {},
+    recover = { discardedBelow: 1 },
   }: {
     key: string
     version: number
@@ -152,6 +217,7 @@ export function createSavedStore<State>(
     read: (saved: unknown, current: State, setAside: (part: unknown) => void) => State
     write?: (state: State) => unknown
     steps?: SaveSteps
+    recover?: SetAsideRecovery<State>
   },
   { storage = safeLocalStorage(), otherTabs = window, signal }: SavingOptions = {},
 ): StoreApi<State> {
@@ -167,6 +233,16 @@ export function createSavedStore<State>(
       merge: (saved, current) => (saved === DISCARDED ? current : read(saved, current, setAside)),
     }),
   )
+  recoverSetAside(storage, store, {
+    key,
+    version,
+    initial,
+    read,
+    write,
+    steps,
+    setAside,
+    recover,
+  })
   const reads = (from: number) => from === version || stepsBetween(from, version, steps) !== null
   followOtherTabs(store.persist, { key, reads }, otherTabs, signal)
   return store

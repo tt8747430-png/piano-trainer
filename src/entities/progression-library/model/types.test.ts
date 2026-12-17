@@ -24,7 +24,7 @@ describe('parseProgression', () => {
   it.each([
     ['another progression', 'id', progression({ id: 'blues' })],
     ['a style of no known kind', 'style', progression({ style: 'polka' })],
-    ['a pattern that does not exist', 'pattern', progression({ pattern: 'Z9' })],
+    ['a pattern with no id', 'pattern', progression({ pattern: '' })],
     ['a mode of no known kind', 'mode', progression({ mode: 'aeolian' })],
   ])('refuses %s, naming the field', (_, field, row) => {
     expect(parseProgression('axis', row)).toMatchObject({ ok: false, field })
