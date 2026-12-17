@@ -1,10 +1,12 @@
-import { appServer, contentServer } from './content/server.mjs'
+import { existsSync } from 'node:fs'
+import { SNAPSHOT_FILE, appServer, contentServer, root } from './content/server.mjs'
 
 const COMMANDS = {
   pull: () => import('./content/pull.mjs'),
   sources: () => import('./content/sources.mjs'),
   schemas: () => import('./content/schemas.mjs'),
   corpus: () => import('./content/corpus.mjs'),
+  canvas: () => import('./content/canvas.mjs'),
 }
 
 const [command = 'pull', ...args] = process.argv.slice(2)
@@ -14,7 +16,12 @@ if (!load) {
   process.exit(1)
 }
 const task = await load()
-const vite = await (task.needsApp ? appServer() : contentServer())
+const from = args.includes('--fixture') ? 'fixture' : 'pulled'
+if (task.usesSnapshot && from === 'pulled' && !existsSync(`${root}${SNAPSHOT_FILE}`)) {
+  console.error(`content ${command}: ${SNAPSHOT_FILE} is missing: run npm run content first`)
+  process.exit(1)
+}
+const vite = await (task.needsApp ? appServer() : contentServer(task.usesSnapshot ? from : 'none'))
 try {
   await task.run(vite, args)
 } catch (thrown) {

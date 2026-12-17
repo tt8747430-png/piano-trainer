@@ -28,7 +28,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] [restructure-4b] Drop the nine wasted first writes (Scales, Intervals, Progression, Exercise, Metronome, Tuner, ChordFinder, CircleOfFifths in `practice_pages.py`; Settings in `places.py`) and their page bodies, then fold the 35 version patches they leave (`piano-data/specs/restructure.md`, part 4's next step)
 - [ ] [canvas] PROBLEM: on Pattern and Exercise the back button's tooltip says "Back to Practice" while it goes to Accompaniment or Finger technique (`TOP(tip=…)`). Found 2026-12-17.
-- [ ] [restructure-7b] `npm run content -- pull` also writes the canvas's `piano-data/design/canvas/data/*.json` (accompaniment, exercises, progressions) from the snapshot, in place of today's frozen copies (`piano-data/specs/restructure.md`, part 7's open end)
 - [ ] [restructure-5] Smaller boards: shared style classes instead of inline styles (`piano-data/specs/restructure.md`, Will build 5)
 - [ ] [restructure-6] Incremental build and checks by input hash (`piano-data/specs/restructure.md`, Will build 6)
 - [ ] [restructure-2b] Split the canvas kit by role: `kit/base.py` and `kit/core.py` into tokens, icons, frames and parts (`piano-data/specs/restructure.md`, left for part 2)
