@@ -92,9 +92,6 @@ function condenseGroupsOf(music: LaidOut, format: LayoutFormat | undefined): Con
     .flatMap((group) => choirPairs(players.filter((player) => group.players.includes(player.id))))
 }
 
-const condensesByDefault = (music: LaidOut): boolean =>
-  groupsOf(music).some((group) => group.choir) && condenseGroupsOf(music, undefined).length > 0
-
 function condensedStaves(
   music: LaidOut,
   players: readonly Player[],
@@ -102,7 +99,7 @@ function condensedStaves(
   kind: LayoutKind,
 ): (readonly StaffId[])[] {
   if (kind === 'part') return []
-  if (!(format?.condense ?? (kind === 'score' && condensesByDefault(music)))) return []
+  if (format?.condense !== true) return []
   const shown = new Set(players.map((player) => player.id))
   const byId = new Map(players.map((player) => [player.id, player]))
   return condenseGroupsOf(music, format).flatMap((group) => {

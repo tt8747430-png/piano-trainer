@@ -72,7 +72,7 @@ export {
   type LayoutKind,
   type NotationRules,
 } from './model/piece-layout'
-export { playersOf, restaffedPlayers } from './model/players'
+export { choirPairOf, playersOf, restaffedPlayers, type ChoirVoice } from './model/players'
 export {
   formatOf,
   layoutOf,

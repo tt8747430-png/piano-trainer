@@ -383,7 +383,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   }
   keep('pitch', oneOf(PITCHES, saved.pitch))
   if (typeof saved.multiRests === 'boolean') keep('multiRests', saved.multiRests)
-  if (typeof saved.condense === 'boolean') kept.condense = saved.condense
+  if (saved.condense === true) kept.condense = true
   const groups = savedGroups(saved.condenseGroups)
   if (groups) kept.condenseGroups = groups
   return Object.keys(kept).length > 0 ? kept : undefined

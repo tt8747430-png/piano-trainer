@@ -1,4 +1,5 @@
 import type { PatternId } from '@/entities/pattern'
+import { choirSplit } from './choir-split'
 import {
   MOST_BARS_IN_AN_ODD_BAR,
   keyText,
@@ -325,5 +326,5 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     },
     pedal: score.pedal.filter(({ tick }) => tick <= end),
   }
-  return { draft, leftOut }
+  return { draft: choirSplit(draft), leftOut }
 }

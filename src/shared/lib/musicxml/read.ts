@@ -389,6 +389,13 @@ interface Building {
   tieStop: boolean
 }
 
+const MOST_VERSES = 12
+
+function verseNumbered(number: string): number | undefined {
+  const verse = Number(number)
+  return Number.isInteger(verse) && verse >= 1 && verse <= MOST_VERSES ? verse - 1 : undefined
+}
+
 export function readMusicXml(source: string, concert: ReadonlySet<number> = new Set()): ReadScore {
   const root = parseXml(source)
   if (root.name !== 'score-partwise' && root.name !== 'score-timewise')
@@ -787,7 +794,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               ...(read.courtesy ? { courtesy: true } : {}),
               marks,
               lyrics: read.lyrics.map(({ number, ...lyric }) => {
-                const verse = verses.get(number) ?? verses.size
+                const verse = verses.get(number) ?? verseNumbered(number) ?? verses.size
                 verses.set(number, verse)
                 return { verse, ...lyric }
               }),

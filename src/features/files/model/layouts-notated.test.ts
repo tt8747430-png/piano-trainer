@@ -20,6 +20,7 @@ const choir: PieceMusic = {
     { on: 0, verses: ['Sing the sun'] },
     { on: 1, verses: ['Rise and shine'] },
   ],
+  layouts: { score: { condense: true } },
 }
 
 const scoreOf = (music: PieceMusic, ref: Parameters<typeof layoutOf>[1] = 'score'): Score =>
@@ -47,7 +48,7 @@ const syllables = (score: Score) =>
 
 describe('a layout notated', () => {
   it('condenses a choir into SA and TB on two staves, losing no note or word', () => {
-    const full = scoreOf({ ...choir, layouts: { score: { condense: false } } })
+    const full = scoreOf({ ...choir, layouts: {} })
     const condensed = scoreOf(choir)
     expect(full.staves).toEqual(['staff0', 'staff1', 'staff2', 'staff3'])
     expect(condensed.staves).toEqual(['staff0', 'staff2'])

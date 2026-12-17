@@ -55,6 +55,42 @@ export function choirVoiceOf(name: StaffName | undefined): ChoirVoice | undefine
   return undefined
 }
 
+const LETTER_VOICES: Readonly<Record<string, ChoirVoice>> = {
+  s: 'soprano',
+  a: 'alto',
+  t: 'tenor',
+  b: 'bass',
+  с: 'soprano',
+  а: 'alto',
+  т: 'tenor',
+  б: 'bass',
+}
+
+function tokenVoices(token: string): readonly ChoirVoice[] {
+  const whole = CHOIR_VOICES.find((voice) => CHOIR_NAMES[voice].includes(token))
+  if (whole) return [whole]
+  const letters = [...token.replaceAll('.', '')]
+  const voices = letters.flatMap((letter) => {
+    const voice = LETTER_VOICES[letter]
+    return voice ? [voice] : []
+  })
+  return letters.length === 2 && voices.length === 2 ? voices : []
+}
+
+export function choirPairOf(
+  name: StaffName | undefined,
+): readonly [ChoirVoice, ChoirVoice] | undefined {
+  for (const text of nameWords(name)) {
+    const voices = text
+      .split(/[\s/,&+]+|\band\b|\bи\b/)
+      .filter((token) => token !== '')
+      .flatMap(tokenVoices)
+    const [upper, lower, more] = voices
+    if (upper && lower && more === undefined && upper !== lower) return [upper, lower]
+  }
+  return undefined
+}
+
 function instrumentOf(name: StaffName | undefined): Instrument {
   const words = nameWords(name)
   for (const instrument of ['piano', 'organ'] as const)

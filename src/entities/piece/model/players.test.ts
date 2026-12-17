@@ -134,17 +134,19 @@ describe('layouts', () => {
     expect(withLayoutFormat(layouts, 'part:staff0', undefined)).toEqual({})
   })
 
-  it('condenses a choir into SA and TB in the score, never in a part', () => {
-    expect(layoutOf(choir).condensed).toEqual([
+  it('condenses a choir as SA and TB when the score asks, as Dorico does, never in a part', () => {
+    expect(layoutOf(choir).condensed).toEqual([])
+    const condensing = { ...choir, layouts: { score: { condense: true } } }
+    expect(layoutOf(condensing).condensed).toEqual([
       ['staff0', 'staff1'],
       ['staff2', 'staff3'],
     ])
-    expect(layoutOf(choir, 'part:staff0').condensed).toEqual([])
+    expect(layoutOf(condensing, 'part:staff0').condensed).toEqual([])
     expect(layoutOf({ ...choir, layouts: { score: { condense: false } } }).condensed).toEqual([])
     expect(
       layoutOf({
         ...choir,
-        layouts: { score: { condenseGroups: [['staff0', 'staff1', 'staff2']] } },
+        layouts: { score: { condense: true, condenseGroups: [['staff0', 'staff1', 'staff2']] } },
       }).condensed,
     ).toEqual([['staff0', 'staff1', 'staff2']])
   })
