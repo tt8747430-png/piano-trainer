@@ -3,7 +3,7 @@ import { parseCourseOrder, parseCourseRecord } from '@/entities/course'
 import { parseExercise } from '@/entities/exercise'
 import { parseJourney, parseLesson, type Lesson, type LessonSection } from '@/entities/lesson'
 import { parseTemplate } from '@/entities/own-lessons'
-import { parsePattern } from '@/entities/pattern'
+import { parsePattern, parseStyle } from '@/entities/pattern'
 import { parseMadeSong, parsePieceRecord, type MadeSong, type PieceRecord } from '@/entities/piece'
 import { parseProgression } from '@/entities/progression-library'
 import type { ContentKind } from '@/shared/api/content'
@@ -43,6 +43,7 @@ const PARSERS: Readonly<Record<ContentKind, (id: string, body: unknown) => Parse
   exercise: parseExercise,
   collection: parseCollection,
   template: parseTemplate,
+  style: parseStyle,
 }
 
 export const parseContentRow = ({ kind, id, body }: ContentRow): Parsed<unknown> =>
@@ -186,6 +187,7 @@ function linksOf(row: ContentRow): Link[] {
         lessons.map((lesson, n) => ({ field: `lessons.${n}`, to: `lesson ${id}/${lesson}` })),
       )
     case 'exercise':
+    case 'style':
       return []
   }
 }

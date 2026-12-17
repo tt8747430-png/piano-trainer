@@ -30,5 +30,5 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] [restructure-5] Smaller boards: shared style classes instead of inline styles (`piano-data/specs/restructure.md`, Will build 5)
 - [ ] [restructure-6] Incremental build and checks by input hash (`piano-data/specs/restructure.md`, Will build 6)
 - [ ] [restructure-2b] Split the canvas kit by role: `kit/base.py` and `kit/core.py` into tokens, icons, frames and parts (`piano-data/specs/restructure.md`, left for part 2)
-- [ ] [restructure-7] Content out of the bundle, one content script server (`piano-data/specs/restructure.md`, Will build 7)
-- [ ] [content] A8 leftovers: recording, band styles, the order field, default pattern ids (477 rows published on `main`; its rulings go to a new `piano-data/specs/content.md`, from the code as it stands)
+- [ ] [restructure-7] One content script server (the content itself is out of the bundle on `main`: A8) (`piano-data/specs/restructure.md`, Will build 7)
+- [ ] [content] A8 leftovers: the recording to Storage, the order field, default pattern ids. Band styles are done on `main` (b46d17b87); the cloud session on `main` is doing the rest, so this branch leaves them to it and merges `main` in.
