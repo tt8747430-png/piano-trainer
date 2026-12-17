@@ -158,7 +158,7 @@ describe('danglingLinks', () => {
     ])
   })
 
-  it('names each song, book and song collection the songs row and a made song link to', () => {
+  it('names each song, book and song collection the songs row, a course and a made song link to', () => {
     const tune = {
       id: 'tune',
       kind: 'song',
@@ -211,6 +211,16 @@ describe('danglingLinks', () => {
       },
       { kind: 'piece', id: 'made', body: { ...tune, id: 'made', collection: 'hymns' } },
       { kind: 'piece', id: 'stray', body: { ...tune, id: 'stray', collection: 'studies' } },
+      {
+        kind: 'course',
+        id: 'basics',
+        body: {
+          id: 'basics',
+          title: text('Basics'),
+          summary: text('Start'),
+          songs: ['tune', 'lost-song'],
+        },
+      },
     ]
     expect(danglingLinks(rows)).toStrictEqual([
       { kind: 'collection', id: 'songs', field: 'collections.0.entries.1', to: 'piece gone' },
@@ -222,6 +232,7 @@ describe('danglingLinks', () => {
       },
       { kind: 'collection', id: 'songs', field: 'collections.1.book', to: 'collection lost' },
       { kind: 'piece', id: 'stray', field: 'collection', to: 'song collection studies' },
+      { kind: 'course', id: 'basics', field: 'songs.1', to: 'piece lost-song' },
     ])
   })
 

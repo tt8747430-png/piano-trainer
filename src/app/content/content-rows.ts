@@ -153,9 +153,10 @@ function linksOf(row: ContentRow): Link[] {
     case 'course': {
       const course = parseCourseRecord(id, body)
       if (!course.ok) return []
-      const { lessons = [], about = [] } = course.value
+      const { lessons = [], songs = [], about = [] } = course.value
       return [
         ...lessons.map((lesson, n) => ({ field: `lessons.${n}`, to: `lesson ${id}/${lesson}` })),
+        ...songs.map((song, n) => ({ field: `songs.${n}`, to: `piece ${song}` })),
         ...sectionLinks(about, 'about.'),
       ]
     }

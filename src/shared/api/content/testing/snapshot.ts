@@ -38,6 +38,22 @@ const pattern = (
 const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
   {
     kind: 'course',
+    id: 'first-scales',
+    version: 'fixture-course-scales',
+    body: {
+      id: 'first-scales',
+      title: text('First scales', 'Первые гаммы'),
+      line: text('Up and down', 'Вверх и вниз'),
+      summary: text('A scale a week.', 'Гамма в неделю.'),
+      lessons: [],
+      songs: [],
+      shelf: 'technique',
+      stage: 'beginner',
+      weeks: 4,
+    },
+  },
+  {
+    kind: 'course',
     id: 'how-to-practise',
     version: 'fixture-course',
     body: {
@@ -46,6 +62,7 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
       line: text('A plan for every day', 'План на каждый день'),
       summary: text('Short sessions, every day.', 'Короткие занятия каждый день.'),
       lessons: ['daily-plan'],
+      songs: ['house'],
       shelf: 'technique',
       stage: 'beginner',
       weeks: 2,
@@ -153,6 +170,12 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
         },
       ],
     },
+  },
+  {
+    kind: 'catalog',
+    id: 'courses',
+    version: 'fixture-catalog',
+    body: { courses: ['how-to-practise', 'first-scales'] },
   },
   {
     kind: 'collection',
