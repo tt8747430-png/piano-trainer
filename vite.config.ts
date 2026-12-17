@@ -171,6 +171,15 @@ export const workbox = {
       options: { cacheName: SAMPLE_MANIFESTS_CACHE },
     },
     {
+      urlPattern: /\/storage\/v1\/object\/public\/content\//,
+      handler: 'CacheFirst',
+      options: {
+        cacheName: 'content-files',
+        cacheableResponse: { statuses: [200] },
+        rangeRequests: true,
+      },
+    },
+    {
       urlPattern: new RegExp(literal(PIANO_SAMPLES)),
       handler: 'CacheFirst',
       options: {
