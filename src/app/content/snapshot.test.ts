@@ -39,6 +39,7 @@ const pull = (fields: Partial<SnapshotPull>) => {
       pullContentSnapshot({
         env: ENV,
         fetch: answering([]).fetch,
+        fromFiles: [],
         files: disk().files,
         log: (line) => void lines.push(line),
         ...fields,
@@ -70,14 +71,16 @@ describe('pullContentSnapshot', () => {
       `https://project.supabase.co/rest/v1/content_items?status=eq.published&select=kind,id,version,body&order=kind.asc,id.asc&limit=${SNAPSHOT_PAGE}&offset=${2 * SNAPSHOT_PAGE} sb_publishable_test`,
     ])
     expect(written).toStrictEqual([JSON.stringify(rows)])
-    expect(lines).toStrictEqual([`Wrote ${SNAPSHOT_PAGE + 1} published rows.`])
+    expect(lines).toStrictEqual([
+      `Read the published content: wrote ${SNAPSHOT_PAGE + 1} published rows and 0 from the content files.`,
+    ])
   })
 
   it('refuses a row its parser refuses, naming it, and writes nothing', async () => {
     const broken = { kind: 'lesson', id: 'broken', version: 'v', body: { id: 'broken' } }
     const { written, files } = disk()
     const { run } = pull({ fetch: answering([...SNAPSHOT_FIXTURE, broken]).fetch, files })
-    await expect(run()).rejects.toThrow('1 published row is refused:\nlesson broken: title')
+    await expect(run()).rejects.toThrow('1 row is refused:\nlesson broken: title')
     expect(written).toStrictEqual([])
   })
 
@@ -88,7 +91,7 @@ describe('pullContentSnapshot', () => {
       fetch: answering([...SNAPSHOT_FIXTURE, unversioned, unknown]).fetch,
     })
     await expect(run()).rejects.toThrow(
-      '1 published row is refused:\npiece loose: the row lacks a text id, a text version or a body',
+      '1 row is refused:\npiece loose: the row lacks a text id, a text version or a body',
     )
     expect(lines).toStrictEqual(['Skipped pattern p1: not a kind the app reads'])
   })
@@ -150,16 +153,43 @@ describe('pullContentSnapshot', () => {
     ])
   })
 
-  it('fails when the database cannot be reached and no snapshot is on disk', async () => {
-    const { run } = pull({ fetch: unreachable, files: disk().files })
-    await expect(run()).rejects.toThrow(
-      'The published content could not be read (fetch failed), and there is no snapshot on disk to build with.',
-    )
+  it('builds from the content files when no database is set and no snapshot is on disk', async () => {
+    const { written, files } = disk()
+    const { lines, run } = pull({ env: {}, fetch: unreachable, files, fromFiles: SNAPSHOT_FIXTURE })
+    await run()
+    expect(written).toStrictEqual([JSON.stringify(SNAPSHOT_FIXTURE)])
+    expect(lines).toStrictEqual([
+      `VITE_SUPABASE_URL and VITE_SUPABASE_PUBLISHABLE_KEY are not both set, and no snapshot is on disk: wrote 0 published rows and ${SNAPSHOT_FIXTURE.length} from the content files.`,
+    ])
+  })
+
+  it('builds from the content files when the database cannot be reached and no snapshot is on disk', async () => {
+    const { written, files } = disk()
+    const { run } = pull({ fetch: unreachable, files, fromFiles: SNAPSHOT_FIXTURE })
+    await run()
+    expect(written).toStrictEqual([JSON.stringify(SNAPSHOT_FIXTURE)])
+  })
+
+  it('keeps an item with no published row from its content file, and lets a published row win', async () => {
+    const [course, ...others] = SNAPSHOT_FIXTURE
+    const house = others.find((item) => item.id === 'house')
+    const filed = { kind: 'piece' as const, id: 'house', version: 'from-files', body: house?.body }
+    const { written, files } = disk()
+    const { lines, run } = pull({
+      fetch: answering(others).fetch,
+      files,
+      fromFiles: [filed, ...(course ? [course] : [])],
+    })
+    await run()
+    expect(written).toStrictEqual([JSON.stringify([...others, course])])
+    expect(lines).toStrictEqual([
+      `Read the published content: wrote ${others.length} published rows and 1 from the content files (course how-to-practise).`,
+    ])
   })
 
   it('refuses a snapshot on disk that the parsers refuse', async () => {
     const broken = [{ kind: 'course', id: 'x', version: 'v', body: {} }]
     const { run } = pull({ env: {}, files: disk(JSON.stringify(broken)).files })
-    await expect(run()).rejects.toThrow('1 published row is refused:\ncourse x:')
+    await expect(run()).rejects.toThrow('1 row is refused:\ncourse x:')
   })
 })

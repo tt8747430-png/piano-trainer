@@ -25,6 +25,7 @@ export interface SnapshotPull {
     init: { headers: Record<string, string> },
   ) => Promise<SnapshotResponse>
   readonly files: SnapshotFiles
+  readonly fromFiles: readonly ContentItem[]
   readonly log: (line: string) => void
 }
 
@@ -82,23 +83,41 @@ function checked(rows: readonly unknown[], log: SnapshotPull['log']): readonly C
   ]
   if (problems.length > 0)
     throw new Error(
-      `${problems.length} published ${problems.length === 1 ? 'row is' : 'rows are'} refused:\n${problems.join('\n')}`,
+      `${problems.length} ${problems.length === 1 ? 'row is' : 'rows are'} refused:\n${problems.join('\n')}`,
     )
   return items.map(({ kind, id, version, body }) => ({ kind, id, version, body }))
 }
 
-function keptSnapshot({ files, log }: SnapshotPull, why: string): void {
-  const text = files.read()
-  if (text === undefined) throw new Error(`${why}, and there is no snapshot on disk to build with.`)
+const keyOf = ({ kind, id }: ContentItem) => `${kind} ${id}`
+
+function written(
+  { files, fromFiles, log }: SnapshotPull,
+  published: readonly unknown[],
+  why: string,
+): void {
+  const held = new Set(published.filter(isContentItem).map(keyOf))
+  const filling = fromFiles.filter((item) => !held.has(keyOf(item)))
+  const items = checked([...published, ...filling], log)
+  files.write(JSON.stringify(items))
+  log(
+    `${why}: wrote ${held.size} published rows and ${filling.length} from the content files` +
+      (held.size > 0 && filling.length > 0 ? ` (${filling.map(keyOf).join(', ')})` : '') +
+      '.',
+  )
+}
+
+function keptSnapshot(pull: SnapshotPull, why: string): void {
+  const text = pull.files.read()
+  if (text === undefined) return written(pull, [], `${why}, and no snapshot is on disk`)
   const rows: unknown = JSON.parse(text)
   if (!Array.isArray(rows))
     throw new Error(`${why}, and the snapshot on disk holds no list of rows.`)
-  const items = checked(rows, log)
-  log(`${why}: kept the snapshot on disk (${items.length} rows).`)
+  const items = checked(rows, pull.log)
+  pull.log(`${why}: kept the snapshot on disk (${items.length} rows).`)
 }
 
 export async function pullContentSnapshot(pull: SnapshotPull): Promise<void> {
-  const { env, fetch, files, log } = pull
+  const { env, fetch } = pull
   const url = env.VITE_SUPABASE_URL
   const key = env.VITE_SUPABASE_PUBLISHABLE_KEY
   if (!url || !key)
@@ -114,7 +133,5 @@ export async function pullContentSnapshot(pull: SnapshotPull): Promise<void> {
       return keptSnapshot(pull, `The published content could not be read (${thrown.message})`)
     throw thrown
   }
-  const items = checked(rows, log)
-  files.write(JSON.stringify(items))
-  log(`Wrote ${items.length} published rows.`)
+  written(pull, rows, 'Read the published content')
 }

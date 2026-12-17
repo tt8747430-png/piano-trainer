@@ -1,24 +1,8 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { createServer, loadEnv } from 'vite'
+import { loadEnv } from 'vite'
+import { contentServer, root, snapshotKindRecords } from './content-files.mjs'
 
-const root = fileURLToPath(new URL('..', import.meta.url))
-const SNAPSHOT_MODULE = 'virtual:content-snapshot'
-const noSnapshotYet = {
-  name: 'no-snapshot-yet',
-  resolveId: (id) => (id === SNAPSHOT_MODULE ? `\0${SNAPSHOT_MODULE}` : undefined),
-  load: (id) => (id === `\0${SNAPSHOT_MODULE}` ? 'export default []' : undefined),
-}
-const vite = await createServer({
-  root,
-  configFile: false,
-  plugins: [noSnapshotYet],
-  optimizeDeps: { noDiscovery: true, include: [] },
-  resolve: { alias: { '@': `${root}src` } },
-  server: { middlewareMode: true, hmr: false },
-  appType: 'custom',
-  logLevel: 'error',
-})
+const vite = await contentServer()
 try {
   const { CONTENT_SNAPSHOT_FILE } = await vite.ssrLoadModule(
     '/src/shared/api/content/snapshot-file.ts',
@@ -32,6 +16,12 @@ try {
       read: () => (existsSync(file) ? readFileSync(file, 'utf8') : undefined),
       write: (text) => writeFileSync(file, text),
     },
+    fromFiles: (await snapshotKindRecords(vite)).map(({ kind, id, version, body }) => ({
+      kind,
+      id,
+      version,
+      body,
+    })),
     log: (line) => console.log(`content: ${line}`),
   })
 } catch (thrown) {
