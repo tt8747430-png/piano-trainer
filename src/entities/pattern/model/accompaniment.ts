@@ -1,6 +1,6 @@
 import type { ArrangeOptions } from '@/shared/lib/arrangement'
 import type { Inversion } from '@/shared/lib/music'
-import { LEFT_FIGURES, RIGHT_FIGURES } from './figures'
+import { figureBook } from './figure-book'
 import type { PatternBook } from './book'
 import { followsInversion } from './plays-chord'
 import type { PatternRef } from './own'
@@ -27,8 +27,8 @@ export function accompanimentOptions(
 ): Pick<ArrangeOptions, 'pattern' | 'rh' | 'lh' | 'inversion' | 'nearest'> {
   return {
     pattern: book.require(pattern).pattern,
-    ...(rh ? { rh: RIGHT_FIGURES[rh].figure } : {}),
-    ...(lh ? { lh: LEFT_FIGURES[lh].figure } : {}),
+    ...(rh ? { rh: figureBook().rh.get(rh).figure } : {}),
+    ...(lh ? { lh: figureBook().lh.get(lh).figure } : {}),
     ...(followsInversion(book, { pattern: chart ? 'chart' : pattern, rh }, chart)
       ? { inversion: inversion ?? 0, nearest }
       : {}),

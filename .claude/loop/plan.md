@@ -32,8 +32,22 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] (owner, 2026-12-17, eleventh; local session) on the two old-history branches (keen-gates, piano-trainer-cor): "Port the WIP, then delete" (bundle them into the archive, rebuild the unfinished song-versions change on cleanup_branch, delete all four extra branches)
 
+- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "PROGRESSION_STYLES, STYLE_FAMILIES but what if i add new progression styles or new shelf groups?" then "continue" (answering: add the group kind after the figures?) After the figures: a `group` kind (id, of, name en/ru, order, shelf) for progression styles, style families, exercise shelves and groups, and figure groups; adding one is a row, not code.
+
+- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "finish this and records what you still left into the loop plan and check that the restsructrue doesnt have anything left from our session"
+
 ## Queue (open)
 
+- [ ] [consolidation-left] What the consolidation plan (piano-data/archive/specs/consolidation.md, archived by the restructure) still leaves, measured 2026-12-17 (cloud session 01BrtnH1), about 45% done overall:
+  - A8: the figures as a `figure` kind (done 2026-12-17, 72 rows); then the `group` kind (progression styles, style families, exercise shelves and groups, figure groups), so a new style or shelf is a row, not code.
+  - A6: lessons and courses as Markdown sources with a catalog per language (gettext .po style, the owner's 2026-12-16 twenty-first ask), Markdoc prose in text fields and `document` (B2).
+  - C (kit): C3 `Sheet`, `confirm()` and `Menu` (measured, not built); then `Button` and `Field`; then the rest.
+  - A1: progressions and chord sheets into `PieceMusic`; the compact notation only for input; then `score-view`, `player`, `edit-score`, `playback` (B2, B3).
+  - A2: one model each for built-in and own, `own-lessons` folded in; then the item and edit routes (B1).
+  - A3, A5: `Collection` and `ItemRef`; then `collection`, `manage-items`, `share`.
+  - D leftovers that change what is seen (through the canvas): the four radii, three elevation levels, the off-scale sizes, the `leading-[…]` values, the hairline colour, breakpoints and icon sizes, local z values, the lint rule.
+  - The archived spec's Order step 3 still names the recording, band styles and order lists as left; all three are done (done.md).
+  - The restructure (cleanup_branch) waits for this session to finish before it merges into main and makes `develop`; this session's branch claude/brave-brahmagupta-3wiu54 is fully in main and may be deleted.
 - [ ] [branches] Merge the other four branches into cleanup_branch, then delete them, leaving only main and cleanup_branch (owner, tenth ask)
 - [ ] [branches] Watch the main session until its work is finished, then merge cleanup_branch into main (owner, tenth ask)
 - [ ] [branches] Make `develop` from the newest main commit; work continues there (owner, tenth ask)

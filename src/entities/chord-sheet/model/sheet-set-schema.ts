@@ -1,5 +1,5 @@
 import * as v from 'valibot'
-import { filledText, list, textFor } from '@/shared/lib/schema'
+import { contentOrder, filledText, list, textFor } from '@/shared/lib/schema'
 import { SHEET_TEMPO } from './types'
 
 const tempo = v.pipe(
@@ -20,6 +20,7 @@ function sheetSetSchemas(published: boolean) {
   })
   const set = v.strictObject({
     id: filledText,
+    order: contentOrder,
     kind: v.literal('sheets'),
     shelf: filledText,
     songs: list(song),

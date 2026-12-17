@@ -1,6 +1,6 @@
 import { useCallback, useLayoutEffect, useMemo, useRef, useSyncExternalStore } from 'react'
 import {
-  NEW_ENTRY,
+  newEntry,
   selectEntry,
   useChordSheets,
   useChordSheetsStoreApi,
@@ -64,7 +64,7 @@ export function useChordSheet(id: string | undefined): ChordSheetInHand | null {
     },
     () => `${historyOf(key).undo.length}/${historyOf(key).redo.length}`,
   )
-  const text = entry?.draft ?? entry?.text ?? NEW_ENTRY.text
+  const text = entry?.draft ?? entry?.text ?? newEntry().text
   const sheet = useMemo(() => textToSheet(text) ?? emptySheet(), [text])
   const transpose = entry?.settings.transpose ?? 0
   const shown = useMemo(() => shareSections(transposeSheet(sheet, transpose)), [sheet, transpose])

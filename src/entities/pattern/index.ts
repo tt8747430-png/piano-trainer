@@ -1,10 +1,5 @@
 export {
-  LEFT_FIGURE_IDS,
-  RIGHT_FIGURE_IDS,
-  isLeftFigureId,
   isMethodCode,
-  isRightFigureId,
-  type FigureEntry,
   type LeftFigureId,
   type MethodCode,
   type PatternId,
@@ -46,7 +41,13 @@ export { PatternsStoreProvider, usePatterns, usePatternsStoreApi } from './model
 export { usePatternBook } from './model/use-pattern-book'
 export { type AccompanimentPart } from './model/parts'
 export { partOfShelf } from './model/shelves'
-export { isPatternId, patternGroups, patternsIn } from './model/groups'
+export {
+  defaultPattern,
+  firstPattern,
+  isPatternId,
+  patternGroups,
+  patternsIn,
+} from './model/groups'
 export { figurePattern } from './model/figure-pattern'
 export { patternMethods } from './model/method-patterns'
 export { parsePattern, patternSchema } from './model/pattern-schema'
@@ -59,12 +60,8 @@ export {
   selectIsHidden,
   selectOwnPattern,
 } from './model/selectors'
-export {
-  LEFT_FIGURE_GROUPS,
-  LEFT_FIGURES,
-  RIGHT_FIGURE_GROUPS,
-  RIGHT_FIGURES,
-} from './model/figures'
+export { figureBook, isLeftFigureId, isRightFigureId, type HandFigures } from './model/figure-book'
+export { figureSchema, parseFigureRow } from './model/figure-schema'
 
 export {
   styleBook,

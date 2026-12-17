@@ -1,5 +1,4 @@
 export {
-  blankProgression,
   parseProgression,
   parseProgressionDraft,
   progressionSchema,
@@ -8,6 +7,7 @@ export {
   type ProgressionStyle,
 } from './model/types'
 export {
+  blankProgression,
   libraryByStyle,
   libraryLine,
   libraryNumerals,

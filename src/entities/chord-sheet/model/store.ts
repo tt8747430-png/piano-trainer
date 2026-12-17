@@ -1,4 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
+import { defaultStyleId } from '@/entities/pattern/@x/chord-sheet'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { emptySheet, sheetToText, textToSheet } from '@/shared/lib/arrangement'
 import {
@@ -22,8 +23,6 @@ import { CHORD_SHEETS_STEPS } from './steps'
 export const CHORD_SHEETS_STORAGE_KEY = 'pt-chord-sheets'
 export const CHORD_SHEETS_VERSION = 3
 
-const DEFAULT_STYLE = 'pop-1'
-
 export interface ChordSheetsState {
   readonly scratch: ChordSheetEntry
   readonly scratchName: string | null
@@ -37,28 +36,30 @@ type RecentSheet = string
 export const MOST_RECENT_SHEETS = 5
 export type ChordSheetsStore = StoreApi<ChordSheetsState>
 
-export const NEW_ENTRY: ChordSheetEntry = {
+const NEW_SHEET_TEMPO = 100
+
+export const newEntry = (): ChordSheetEntry => ({
   text: sheetToText(emptySheet()),
   draft: null,
-  style: DEFAULT_STYLE,
-  tempo: 100,
+  style: defaultStyleId(),
+  tempo: NEW_SHEET_TEMPO,
   settings: DEFAULT_SHEET_SETTINGS,
-}
+})
 
-const INITIAL: ChordSheetsState = {
-  scratch: NEW_ENTRY,
+const initial = (): ChordSheetsState => ({
+  scratch: newEntry(),
   scratchName: null,
   mine: [],
   nextId: 1,
   recent: [],
-}
+})
 
 export const createChordSheetsStore = (saving: SavingOptions = {}): ChordSheetsStore =>
   createSavedStore(
     {
       key: CHORD_SHEETS_STORAGE_KEY,
       version: CHORD_SHEETS_VERSION,
-      initial: INITIAL,
+      initial: initial(),
       read: sanitize,
       steps: CHORD_SHEETS_STEPS,
       recover: { discardedBelow: 3, merge: mergeChordSheets },
@@ -79,7 +80,7 @@ function mergeChordSheets(
     next += 1
     return [{ ...sheet, id: `sheet-${next - 1}` }]
   })
-  const untouched = JSON.stringify(current.scratch) === JSON.stringify(NEW_ENTRY)
+  const untouched = JSON.stringify(current.scratch) === JSON.stringify(newEntry())
   return sanitize({
     scratch: untouched ? recovered.scratch : current.scratch,
     scratchName: untouched ? recovered.scratchName : current.scratchName,
@@ -129,8 +130,9 @@ function readEntry(saved: unknown): ChordSheetEntry | null {
   return {
     text: sheetToText(sheet),
     draft: draft ? sheetToText(draft) : null,
-    style: typeof saved.style === 'string' && saved.style.length > 0 ? saved.style : DEFAULT_STYLE,
-    tempo: between(saved.tempo, SHEET_TEMPO.min, SHEET_TEMPO.max, NEW_ENTRY.tempo),
+    style:
+      typeof saved.style === 'string' && saved.style.length > 0 ? saved.style : defaultStyleId(),
+    tempo: between(saved.tempo, SHEET_TEMPO.min, SHEET_TEMPO.max, NEW_SHEET_TEMPO),
     settings: readSettings(saved.settings),
   }
 }
@@ -164,7 +166,7 @@ function sanitize(persisted: unknown): ChordSheetsState {
   )
   const past = Math.max(0, ...mine.map(({ id }) => Number(SHEET_ID.exec(id)?.[1] ?? 0))) + 1
   return {
-    scratch: readEntry(saved.scratch) ?? NEW_ENTRY,
+    scratch: readEntry(saved.scratch) ?? newEntry(),
     scratchName: typeof saved.scratchName === 'string' ? sheetName(saved.scratchName) : null,
     mine: mine.slice(0, MOST_SHEETS),
     nextId: Math.max(between(saved.nextId, 1, Number.MAX_SAFE_INTEGER, 1), past),

@@ -15,6 +15,7 @@ const listing = (fields: object = {}) => ({
 
 const songs = (collection: object = {}, more: object[] = []) => ({
   id: 'songs',
+  order: 2,
   kind: 'songs',
   collections: [
     { id: 'hymns', name: text('Hymns', 'Гимны'), entries: ['house', listing()], ...collection },

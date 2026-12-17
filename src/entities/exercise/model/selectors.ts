@@ -1,6 +1,5 @@
 import { contentOfKind, perContentRevision } from '@/shared/api/content'
-import { inListedOrder, isOneOf } from '@/shared/lib'
-import { EXERCISE_ORDER } from './exercise-order'
+import { inContentOrder, isOneOf } from '@/shared/lib'
 import { parseExercise, type Exercise } from './exercise-schema'
 import {
   EXERCISE_SHELVES,
@@ -12,7 +11,7 @@ import {
 } from './types'
 
 const catalog = perContentRevision(() => {
-  const all = inListedOrder(contentOfKind('exercise', parseExercise), EXERCISE_ORDER)
+  const all = inContentOrder(contentOfKind('exercise', parseExercise))
   return { all, byId: new Map(all.map((exercise) => [exercise.id, exercise] as const)) }
 })
 

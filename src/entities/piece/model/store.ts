@@ -4,7 +4,7 @@ import { scoreCommentOf, type ScoreComment } from './score-comments'
 import { musicSplit, PIECES_STEPS } from './steps'
 import { layoutsDoubled } from './ticks-doubled'
 import type { StoreApi } from 'zustand/vanilla'
-import { isPatternId } from '@/entities/pattern/@x/piece'
+import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
 import {
   createSavedStore,
   isCount,
@@ -374,7 +374,7 @@ export function readSharedSong(
   return { title, music }
 }
 
-const MENDED = { key: 'C', meter: '4/4', tempo: 80, pattern: 'r1' } as const
+const MENDED = { key: 'C', meter: '4/4', tempo: 80 } as const
 
 const NOTES_FIELDS = [
   'staves',
@@ -396,7 +396,7 @@ function mended(saved: Record<string, unknown>): Record<string, unknown> {
     key: isKeyText(key) ? key : MENDED.key,
     meter: isMeter(meter) ? meter : MENDED.meter,
     tempo: typeof tempo === 'number' && Number.isFinite(tempo) ? tempoWithin(tempo) : MENDED.tempo,
-    pattern: isPatternId(pattern) ? pattern : MENDED.pattern,
+    pattern: isPatternId(pattern) ? pattern : defaultPattern('song'),
     sections: read.length > 0 ? read : [{ kind: 'verse', lines: [NO_CHORD] }],
     staves: Array.isArray(staves) ? staves.filter((staff) => staffOf(staff) !== null) : undefined,
   }

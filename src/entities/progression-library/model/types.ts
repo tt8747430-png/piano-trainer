@@ -3,6 +3,7 @@ import { readsAsNumerals } from '@/shared/lib/music'
 import {
   chordSize,
   churchMode,
+  contentOrder,
   filledText,
   parseRow,
   textFor,
@@ -35,6 +36,7 @@ function progressionSchemas(published: boolean) {
   const line = numerals(published)
   const details = {
     id: v.string(),
+    order: contentOrder,
     style: v.picklist(PROGRESSION_STYLES),
     name: text,
     character: text,
@@ -61,11 +63,3 @@ export const parseProgression = (id: string, body: unknown): Parsed<LibraryProgr
 
 export const parseProgressionDraft = (id: string, body: unknown): Parsed<LibraryProgression> =>
   parseRow(drafted, id, body)
-
-export const blankProgression = (id: string, name: string): LibraryProgression => ({
-  id,
-  style: 'pop',
-  major: 'I IV V I',
-  name: { en: name, ru: '' },
-  character: { en: '', ru: '' },
-})

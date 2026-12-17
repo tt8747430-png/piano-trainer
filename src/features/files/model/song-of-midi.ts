@@ -1,3 +1,4 @@
+import { defaultPattern } from '@/entities/pattern'
 import {
   PIECE_TEMPO,
   readSharedSong,
@@ -210,7 +211,7 @@ export function songOfMidi(
     key,
     meter,
     tempo: Math.round(tempo * TICKS_PER_BEAT) / TICKS_PER_BEAT,
-    pattern: 'r1',
+    pattern: defaultPattern('song'),
     sections: sections.map((section, i) => {
       const bars = Array.from({ length: section.bars }, () => ({
         ticks: barTicks(section.meter),

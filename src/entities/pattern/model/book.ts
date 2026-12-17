@@ -1,7 +1,7 @@
 import type { LocalText } from '@/shared/i18n'
 import type { Pattern } from '@/shared/lib/arrangement'
 import { perContentRevision } from '@/shared/api/content'
-import { LEFT_FIGURES, RIGHT_FIGURES } from './figures'
+import { figureBook } from './figure-book'
 import { figurePattern } from './figure-pattern'
 import { patternEntries } from './groups'
 import type { PatternEntry } from './pattern-schema'
@@ -51,8 +51,9 @@ const builtIn = perContentRevision(() => {
 })
 
 function ownEntry({ id, name, rh, lh }: OwnPattern): BookPattern {
-  const right = RIGHT_FIGURES[rh].name
-  const left = LEFT_FIGURES[lh].name
+  const figures = figureBook()
+  const right = figures.rh.get(rh).name
+  const left = figures.lh.get(lh).name
   return {
     ref: id,
     group: 'own',
