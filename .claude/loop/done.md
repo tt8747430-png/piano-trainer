@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] [restructure-3] No build input from build output (calm_kit.py reads Main/Laptop.dc.html) (`piano-data/specs/restructure.md`, Will build 3)
 - [x] [restructure-2] The canvas as a Python package with imports, not exec (`piano-data/specs/restructure.md`, Will build 2)
 - [x] [restructure-1] Tokens in one place: tokens.json feeding src/styles and the canvas kit (`piano-data/specs/restructure.md`, Will build 1)
 - [x] [setup] Finish the Claude setup: `CLAUDE.md`, settings, `.claude/SKILLS.md`, the design-review, piano-ui, ux-writing and canvas-design skills checked and committed.

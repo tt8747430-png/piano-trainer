@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
 - Area: `restructure`
-- Item: [restructure-3] No build input from build output
-- Reached: restructure-2 done (piano-data, pushed); starting restructure-3
+- Item: [restructure-4] Fold the output patches into the kit
+- Reached: restructure-3 done (piano-data, pushed); starting restructure-4
 
 ## The owner's asks, verbatim (open)
 
@@ -26,7 +26,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [restructure-3] No build input from build output (calm_kit.py reads Main/Laptop.dc.html) (`piano-data/specs/restructure.md`, Will build 3)
 - [ ] [restructure-4] Fold the 590 output patches into the kit (`piano-data/specs/restructure.md`, Will build 4)
 - [ ] [restructure-5] Smaller boards: shared style classes instead of inline styles (`piano-data/specs/restructure.md`, Will build 5)
 - [ ] [restructure-6] Incremental build and checks by input hash (`piano-data/specs/restructure.md`, Will build 6)
