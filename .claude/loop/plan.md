@@ -34,7 +34,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [import] PROBLEM (seen 2026-12-17, phone check of bog-est-lyubov.mid): a meter change starts a new section, and the MIDI import heads every section "Verse", so the score prints "Verse" again at the change (bar 2). The MusicXML import letters its sections A, B instead. Decide one rule for both: a section that only changes meter or key keeps the heading of the one before and shows none (as Dorico shows no rehearsal mark there), through `useHeadings` and the importers' headings.
 - [ ] [consolidation-left] What the consolidation plan (piano-data/archive/specs/consolidation.md, archived by the restructure) still leaves, measured 2026-12-17 (cloud session 01BrtnH1), about 45% done overall:
   - A8: the figures as a `figure` kind (done 2026-12-17, 72 rows); then the `group` kind (progression styles, style families, exercise shelves and groups, figure groups), so a new style or shelf is a row, not code.
   - A6: lessons and courses as Markdown sources with a catalog per language (gettext .po style, the owner's 2026-12-16 twenty-first ask), Markdoc prose in text fields and `document` (B2).

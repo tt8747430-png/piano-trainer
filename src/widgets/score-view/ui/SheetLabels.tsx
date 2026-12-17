@@ -42,8 +42,9 @@ export const SheetLabels = memo(function SheetLabels({
         firstBar,
         firstBar + layout.measures.length,
         opensOnPickup(performance.bars, performance.meter),
+        (before, now) => before === now || headings[before] === headings[now],
       ),
-    [performance, tempos, firstBar, layout],
+    [performance, tempos, firstBar, layout, headings],
   )
   const chords = chordNames
     ? performance.chords.map((chord, index) => {

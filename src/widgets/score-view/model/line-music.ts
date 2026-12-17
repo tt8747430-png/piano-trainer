@@ -5,6 +5,7 @@ import {
   sectionMeter,
   staffLayer,
   type Draft,
+  type DraftSection,
   type DraftNote,
   type Layer,
   type NoteLayer,
@@ -56,6 +57,17 @@ export interface SheetLineBars {
 
 type UnlabelledLine = Omit<SheetLineBars, 'labels' | 'pickup' | 'numbers'>
 
+const named = ({ meter: _meter, key: _key, ...heading }: DraftSection['heading']) =>
+  JSON.stringify(heading)
+
+const sameHeading =
+  (draft: Draft) =>
+  (before: number, now: number): boolean => {
+    const a = draft.sections[before]?.heading
+    const b = draft.sections[now]?.heading
+    return before === now || (a !== undefined && b !== undefined && named(a) === named(b))
+  }
+
 function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars[] {
   const bars: LabelledBar[] = barsOf(draft).map((placed) => ({
     section: placed.section,
@@ -70,7 +82,7 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
     const first = line.bars[0]?.index ?? 0
     return {
       ...line,
-      labels: barLabels(bars, first, first + line.bars.length, pickup),
+      labels: barLabels(bars, first, first + line.bars.length, pickup, sameHeading(draft)),
       pickup,
       numbers,
     }
