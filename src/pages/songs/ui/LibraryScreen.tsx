@@ -2,7 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Archive } from 'lucide-react'
 import { useDeferredValue, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { CountSort, RowLink } from '@/shared/ui'
+import { CountSort, Row } from '@/shared/ui'
 import {
   folderArchive,
   LIBRARY_SORTS,
@@ -170,7 +170,8 @@ export function LibraryScreen({
       )}
       {folder && archived > 0 && !page.select.on ? (
         <div className="card">
-          <RowLink
+          <Row
+            as="link"
             render={
               <Link to="/songs/folders/$folderId/archived" params={{ folderId: folder.id }} />
             }

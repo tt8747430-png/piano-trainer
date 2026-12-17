@@ -3,7 +3,7 @@ import type { ExerciseChoice } from '@/entities/exercise'
 import { type Hand, printedNote } from '@/shared/lib/music'
 import { handOctaves, ownHandOctaves } from '@/shared/lib/exercise'
 import { TEMPO_RANGE, type Hands } from '@/shared/lib/schedule'
-import { HandsSegmented, Labelled, MenuPicker, Segmented, SwitchRow } from '@/shared/ui'
+import { HandsSegmented, Labelled, MenuPicker, Row, Segmented } from '@/shared/ui'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
 import type { PracticePlayer } from '@/widgets/player'
 import type { ExerciseChange } from '../model/exercise-search'
@@ -77,8 +77,9 @@ export function ScalePracticeFields({
           </span>
         </div>
       </Slider>
-      <SwitchRow
-        label={t('player:scalePractice.metronome')}
+      <Row
+        as="switch"
+        title={t('player:scalePractice.metronome')}
         checked={player.click}
         onCheckedChange={player.setClick}
       />

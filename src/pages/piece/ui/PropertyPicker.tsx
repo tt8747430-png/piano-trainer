@@ -1,6 +1,6 @@
 import { useState, type ComponentProps, type ReactElement, type ReactNode } from 'react'
 import { useMediaQuery, LAPTOP } from '@/shared/lib'
-import { PanelPopover, RowButton, Sheet, SheetContent } from '@/shared/ui'
+import { PanelPopover, Row, Sheet, SheetContent } from '@/shared/ui'
 
 export interface PickerTools {
   readonly close: () => void
@@ -63,7 +63,7 @@ export function PropertyRow({
   return (
     <Picker
       title={title}
-      trigger={(props) => <RowButton opens trigger={props} title={title} value={value || empty} />}
+      trigger={(props) => <Row opens trigger={props} title={title} value={value || empty} />}
     >
       {children}
     </Picker>

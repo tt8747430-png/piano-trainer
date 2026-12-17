@@ -6,14 +6,7 @@ import { VOICE_IDS, VOICES } from '@/features/edit-score'
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { isSingleStaff, singleStaff, staffPlace } from '@/shared/lib/notation'
-import {
-  BackButton,
-  GroupAction,
-  GroupRows,
-  PhonePage,
-  RailPanel,
-  type MenuAction,
-} from '@/shared/ui'
+import { BackButton, Group, type MenuAction, PhonePage, RailPanel, Row } from '@/shared/ui'
 import { StaffList, type StaffRow } from '@/widgets/collection'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { instrumentCount, NEW_INSTRUMENTS, voiceOf } from '../model/instruments'
@@ -122,19 +115,18 @@ export function InstrumentsPanel({ onFold }: { onFold?: (() => void) | undefined
   })
   const remove = useRemoveStaff()
   const pick = (
-    <GroupRows surface="sheet" label={t('instruments.new')}>
+    <Group label={t('instruments.new')}>
       {offered.map((each) => (
-        <GroupAction
+        <Row
           key={each.key}
-          tone="ink"
-          label={each.label}
+          title={each.label}
           onClick={() => {
             actions.dispatch(each.more)
             setPicking(false)
           }}
         />
       ))}
-    </GroupRows>
+    </Group>
   )
   const list = (
     <StaffList

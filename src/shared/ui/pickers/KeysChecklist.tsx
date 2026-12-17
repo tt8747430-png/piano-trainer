@@ -3,9 +3,8 @@ import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
 import { keySignature, signatureKey, type Key } from '@/shared/lib/music'
 import { Button } from '../primitives/button'
-import { RowCheck } from '../RowCheck'
-import { Sheet, SheetContent } from '../Sheet'
-import { SheetRowTrigger } from '../SheetRowTrigger'
+import { Row } from '../Row'
+import { Sheet, SheetContent, SheetTrigger } from '../Sheet'
 
 const SIGNATURES: readonly number[] = [0, 1, 2, 3, 4, 5, 6, 7, -1, -2, -3, -4, -5, -6, -7]
 
@@ -39,9 +38,11 @@ export function KeysChecklist({
           setOpen(next)
         }}
       >
-        <SheetRowTrigger
-          label={label}
+        <Row
+          as="select"
+          title={label}
           value={t('picker.chosen', { count: chosen.size, total: SIGNATURES.length })}
+          render={<SheetTrigger />}
         />
         <SheetContent
           title={label}
@@ -77,7 +78,8 @@ export function KeysChecklist({
           <ul className="card rows-hairline overflow-hidden">
             {SIGNATURES.map((count) => (
               <li key={count}>
-                <RowCheck
+                <Row
+                  as="check"
                   title={t('picker.keyPair', {
                     major: name(signatureKey(count, false)),
                     minor: name(signatureKey(count, true)),

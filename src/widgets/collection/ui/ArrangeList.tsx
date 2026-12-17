@@ -22,7 +22,7 @@ import {
   type ArrangeSheet,
 } from '@/features/manage-items'
 import { REDUCED_MOTION, useDragSensors, useMediaQuery } from '@/shared/lib'
-import { GROUPED_LIST, placeIn, useDragWords } from '@/shared/ui'
+import { Group, placeIn, useDragWords } from '@/shared/ui'
 import {
   arrangeDrop,
   arrangeLandsOn,
@@ -118,11 +118,11 @@ export function ArrangeList({
                 <SortableRow key={row.id} id={rowDragId(place.id, row.id)} item={row} />
               ))
             ) : (
-              <ul className={GROUPED_LIST}>
+              <Group list>
                 {rows.map((row) => (
                   <SortableRow key={row.id} id={rowDragId(place.id, row.id)} item={row} />
                 ))}
-              </ul>
+              </Group>
             )}
           </SortableContext>
         ) : table ? (

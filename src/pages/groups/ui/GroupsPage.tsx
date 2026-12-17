@@ -6,14 +6,13 @@ import { groupTile, NewGroupSheet, useGroupsData } from '@/features/share'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import {
   BackButton,
+  Group,
+  type MenuAction,
   NewDial,
   NewMenu,
   RoundButton,
-  RowLink,
-  RowsLoading,
+  Row,
   ScreenHeader,
-  SettingsGroup,
-  type MenuAction,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { GroupsState } from './GroupsState'
@@ -62,7 +61,7 @@ export function GroupsPage() {
         }
       />
       {data.kind === 'loading' ? (
-        <RowsLoading label={t('groups.loading')} />
+        <Group surface="bare" loading={t('groups.loading')} />
       ) : data.kind !== 'ready' ? (
         <GroupsState data={data} onRetry={reload} />
       ) : data.groups.length === 0 ? (
@@ -82,12 +81,13 @@ export function GroupsPage() {
         />
       ) : (
         <>
-          <SettingsGroup flush title={t('groups.yourGroups')} info={t('groups.about')}>
+          <Group title={t('groups.yourGroups')} info={t('groups.about')}>
             {data.groups.map((group) => {
               const folders = data.shared.filter((each) => each.groupId === group.id).length
               return (
-                <RowLink
+                <Row
                   key={group.id}
+                  as="link"
                   {...groupTile(group)}
                   title={group.name}
                   detail={[
@@ -99,12 +99,13 @@ export function GroupsPage() {
                 />
               )
             })}
-          </SettingsGroup>
+          </Group>
           {sharedWithMe.length > 0 ? (
-            <SettingsGroup flush title={t('groups.sharedWithMe')}>
+            <Group title={t('groups.sharedWithMe')}>
               {sharedWithMe.map((folder) => (
-                <RowLink
+                <Row
                   key={folder.id}
+                  as="link"
                   {...groupTile(folder)}
                   title={folder.name}
                   detail={[
@@ -119,7 +120,7 @@ export function GroupsPage() {
                   }
                 />
               ))}
-            </SettingsGroup>
+            </Group>
           ) : null}
           <NewDial className="lg:hidden" label={t('groups.new')} actions={making} />
         </>

@@ -10,15 +10,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { MidiAccessNotice, MidiDeviceList, useMidiLearn, setMidi } from '@/features/playback'
-import {
-  GroupRow,
-  GroupSegmented,
-  RowButton,
-  RowLink,
-  SettingsGroup,
-  Stepper,
-  SwitchRow,
-} from '@/shared/ui'
+import { Group, GroupSegmented, Row, Stepper } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
 export function MidiSettingsPage() {
@@ -38,45 +30,55 @@ export function MidiSettingsPage() {
   return (
     <SettingsScreen title={t('settings:pages.connectPiano')}>
       <MidiAccessNotice />
-      <SettingsGroup title={t('keyboard')} info={t('midiSettings.devices.info')} flush>
+      <Group title={t('keyboard')} info={t('midiSettings.devices.info')}>
         <MidiDeviceList />
-      </SettingsGroup>
-      <SettingsGroup title={t('midiSettings.input.label')} flush>
-        <SwitchRow
+      </Group>
+      <Group title={t('midiSettings.input.label')}>
+        <Row
+          as="switch"
           setting="midi.suspend"
-          label={t('midiSettings.input.suspend')}
+          title={t('midiSettings.input.suspend')}
           checked={suspend}
           onCheckedChange={(next) => setMidi(store, { suspend: next })}
         />
-        <SwitchRow
+        <Row
+          as="switch"
           setting="midi.filterControllers"
-          label={t('midiSettings.input.controllers')}
+          title={t('midiSettings.input.controllers')}
           checked={filterControllers}
           onCheckedChange={(next) => setMidi(store, { filterControllers: next })}
         />
-        <GroupRow label={t('midiSettings.input.softest')} setting="midi.softest">
-          <Stepper
-            label={t('midiSettings.input.softest')}
-            value={softest}
-            min={0}
-            max={SOFTEST_MAX}
-            step={SOFTEST_STEP}
-            format={(velocity) => (velocity === 0 ? t('midiSettings.input.off') : String(velocity))}
-            onChange={(next) => setMidi(store, { softest: next })}
-            decrease={t('midiSettings.input.softer')}
-            increase={t('midiSettings.input.louder')}
-          />
-        </GroupRow>
-      </SettingsGroup>
-      <SettingsGroup title={t('midiSettings.sound')} flush>
-        <SwitchRow
+        <Row
+          as="static"
+          title={t('midiSettings.input.softest')}
+          setting="midi.softest"
+          control={
+            <Stepper
+              label={t('midiSettings.input.softest')}
+              value={softest}
+              min={0}
+              max={SOFTEST_MAX}
+              step={SOFTEST_STEP}
+              format={(velocity) =>
+                velocity === 0 ? t('midiSettings.input.off') : String(velocity)
+              }
+              onChange={(next) => setMidi(store, { softest: next })}
+              decrease={t('midiSettings.input.softer')}
+              increase={t('midiSettings.input.louder')}
+            />
+          }
+        />
+      </Group>
+      <Group title={t('midiSettings.sound')}>
+        <Row
+          as="switch"
           setting="midi.sound"
-          label={t('midi.soundFromApp')}
+          title={t('midi.soundFromApp')}
           checked={sound}
           onCheckedChange={(next) => setMidi(store, { sound: next })}
         />
-      </SettingsGroup>
-      <SettingsGroup title={t('midiSettings.chords')} flush>
+      </Group>
+      <Group title={t('midiSettings.chords')}>
         <GroupSegmented
           setting="midi.chordWindow"
           label={t('midiSettings.chordWindow.label')}
@@ -87,12 +89,12 @@ export function MidiSettingsPage() {
           }))}
           onChange={(next) => setMidi(store, { chordWindow: next })}
         />
-      </SettingsGroup>
-      <SettingsGroup title={t('midiSettings.commands.label')} flush>
+      </Group>
+      <Group title={t('midiSettings.commands.label')}>
         {MIDI_COMMANDS.map((command) => {
           const controller = commands[command]
           return (
-            <RowButton
+            <Row
               key={command}
               title={t(`midiSettings.commands.${command}`)}
               value={
@@ -111,13 +113,14 @@ export function MidiSettingsPage() {
             />
           )
         })}
-      </SettingsGroup>
-      <SettingsGroup title={t('midiSettings.bluetooth.label')} flush>
-        <RowLink
+      </Group>
+      <Group title={t('midiSettings.bluetooth.label')}>
+        <Row
+          as="link"
           title={t('midiSettings.bluetooth.connect')}
           render={<Link to="/settings/connect-piano/bluetooth" />}
         />
-      </SettingsGroup>
+      </Group>
     </SettingsScreen>
   )
 }

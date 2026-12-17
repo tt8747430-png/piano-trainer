@@ -3,7 +3,7 @@ import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useKeyName } from '@/shared/i18n'
 import { TRANSPOSITION_RANGE, type Key } from '@/shared/lib/music'
-import { MenuSection, SwitchRow } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 const signed = (semitones: number): string =>
@@ -36,7 +36,7 @@ export function TransposeFields({
   const keyName = useKeyName()
   const landed = keyName(landing)
   return (
-    <MenuSection title={t('transpose.title')} info={info} className="gap-3">
+    <Group surface="bare" title={t('transpose.title')} info={info} className="gap-3">
       <div className="flex items-center gap-2">
         <Button
           variant="outline"
@@ -70,19 +70,21 @@ export function TransposeFields({
         {t('transpose.reset')}
       </Button>
       <div className="flex flex-col rows-hairline border-t border-hairline pt-2">
-        <SwitchRow
-          label={t('transpose.signature')}
+        <Row
+          as="switch"
+          title={t('transpose.signature')}
           info={t('transpose.signatureInfo')}
           checked={signature}
           onCheckedChange={onSignature}
         />
-        <SwitchRow
-          label={t('transpose.chordSymbols')}
+        <Row
+          as="switch"
+          title={t('transpose.chordSymbols')}
           info={t('transpose.chordSymbolsInfo')}
           checked={chordSymbols}
           onCheckedChange={onChordSymbols}
         />
       </div>
-    </MenuSection>
+    </Group>
   )
 }

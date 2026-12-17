@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { selectTheme, THEMES, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setTheme } from '@/features/preferences'
-import { GroupRow, SettingsGroup } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 import { SettingsScreen, useSettingsDialog } from '@/widgets/settings-screen'
 import { AppearanceChoice } from './GeneralChoices'
 
@@ -22,11 +22,9 @@ export function AppearancePage() {
   return (
     <SettingsScreen title={t('pages.appearance')}>
       {inDialog ? (
-        <SettingsGroup flush>
-          <GroupRow label={t('theme.row')} setting="theme">
-            {choice}
-          </GroupRow>
-        </SettingsGroup>
+        <Group>
+          <Row as="static" title={t('theme.row')} setting="theme" control={<>{choice}</>} />
+        </Group>
       ) : (
         <div data-setting="theme">{choice}</div>
       )}

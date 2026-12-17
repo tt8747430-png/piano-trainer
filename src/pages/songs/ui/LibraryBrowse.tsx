@@ -5,7 +5,7 @@ import { flipped } from '@/shared/lib'
 import { FolderRow, LibraryRows, SongRow } from '@/widgets/collection'
 import { folderKey, songKey, type LibraryPage } from '../model/use-library-page'
 import { folderActions, songActions } from './row-actions'
-import { FilteredNotice, FoldSection, type Fold, ShowAll } from '@/shared/ui'
+import { FilteredNotice, type Fold, Group, ShowAll } from '@/shared/ui'
 
 const FOLDED = 10
 
@@ -52,13 +52,15 @@ export function LibraryBrowse({
         <FilteredNotice shown={view.shown} hidden={view.hidden} onClear={onClear} />
         {noFolders ? null : view.folders.length > 0 || moreFolders ? (
           headed ? (
-            <FoldSection
+            <Group
+              level="section"
+              surface="bare"
               title={t('folder.list')}
               count={view.folders.length}
               fold={fold('folders')}
             >
               {folderRows}
-            </FoldSection>
+            </Group>
           ) : (
             <section aria-label={t('folder.list')}>{folderRows}</section>
           )
@@ -87,14 +89,16 @@ export function LibraryBrowse({
             </>
           )
           return group.heading ? (
-            <FoldSection
+            <Group
               key={group.key}
+              level="section"
+              surface="bare"
               title={group.heading}
               count={group.entries.length}
               fold={fold(group.key)}
             >
               {rows}
-            </FoldSection>
+            </Group>
           ) : (
             <section key={group.key} aria-label={t('title')} className="flex flex-col gap-3">
               {rows}

@@ -14,7 +14,7 @@ import { lessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { useFold } from '@/features/preferences'
-import { FoldSection, LessonIcon, OpensMark, PAINT, SeeAll } from '@/shared/ui'
+import { Group, LessonIcon, OpensMark, PAINT, SeeAll } from '@/shared/ui'
 
 const SHOWN = 3
 
@@ -92,7 +92,9 @@ export function OwnItems() {
     })),
   ]
   return (
-    <FoldSection
+    <Group
+      level="section"
+      surface="bare"
       title={t('own.title')}
       fold={fold}
       className="min-w-0"
@@ -114,6 +116,6 @@ export function OwnItems() {
           </li>
         ))}
       </ul>
-    </FoldSection>
+    </Group>
   )
 }

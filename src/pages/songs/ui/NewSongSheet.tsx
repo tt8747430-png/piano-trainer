@@ -22,7 +22,7 @@ import {
   type Key,
   type Meter,
 } from '@/shared/lib/music'
-import { ChoiceTiles, GroupRow, GroupRows, MakeSheet, Problem, Spinner, Stepper } from '@/shared/ui'
+import { ChoiceTiles, Group, MakeSheet, Problem, Row, Spinner, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 const STAVES = [
@@ -165,32 +165,40 @@ export function NewSongSheet({
             )}
           />
         </Part>
-        <GroupRows surface="sheet">
-          <GroupRow label={t('making.tempo')}>
-            <Stepper
-              label={t('making.tempo')}
-              value={tempo}
-              min={30}
-              max={240}
-              step={4}
-              format={(bpm) => `♩ = ${bpm}`}
-              onChange={setTempo}
-              decrease={t('making.slower')}
-              increase={t('making.faster')}
-            />
-          </GroupRow>
-          <GroupRow label={t('making.bars')}>
-            <Stepper
-              label={t('making.bars')}
-              value={bars}
-              min={1}
-              max={200}
-              onChange={setBars}
-              decrease={t('making.fewerBars')}
-              increase={t('making.moreBars')}
-            />
-          </GroupRow>
-        </GroupRows>
+        <Group>
+          <Row
+            as="static"
+            title={t('making.tempo')}
+            control={
+              <Stepper
+                label={t('making.tempo')}
+                value={tempo}
+                min={30}
+                max={240}
+                step={4}
+                format={(bpm) => `♩ = ${bpm}`}
+                onChange={setTempo}
+                decrease={t('making.slower')}
+                increase={t('making.faster')}
+              />
+            }
+          />
+          <Row
+            as="static"
+            title={t('making.bars')}
+            control={
+              <Stepper
+                label={t('making.bars')}
+                value={bars}
+                min={1}
+                max={200}
+                onChange={setBars}
+                decrease={t('making.fewerBars')}
+                increase={t('making.moreBars')}
+              />
+            }
+          />
+        </Group>
         <Part
           label={t('making.key')}
           value={

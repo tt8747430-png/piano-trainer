@@ -6,7 +6,7 @@ import { ratingOf, selectAllAnswers, selectIsLearned, useProgress } from '@/enti
 import type { CheckPlan } from '@/features/trainer'
 import { skillOf } from '@/shared/lib/music'
 import { qualityParams } from '@/shared/lib'
-import { GroupLink, SettingsGroup } from '@/shared/ui'
+import { Group, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 export function CheckResult({
@@ -59,26 +59,28 @@ export function CheckResult({
           <p className="card p-4 leading-[1.45]">
             {scales ? t('scaleFirst') : t('chordsFirst', { count: gaps.length })}
           </p>
-          <SettingsGroup title={t('skills')} flush>
+          <Group title={t('skills')}>
             {gaps.map((skillId) => {
               const skill = skillOf(skillId)
               return skill.kind === 'chord' ? (
-                <GroupLink
+                <Row
                   key={skillId}
-                  label={t(`music:quality.${skill.quality}`)}
+                  as="select"
+                  title={t(`music:quality.${skill.quality}`)}
                   value={t('openChords')}
                   render={<Link to="/practice/chords" search={qualityParams(skill.quality)} />}
                 />
               ) : (
-                <GroupLink
+                <Row
                   key={skillId}
-                  label={t(`music:scaleKind.${skill.scale}`)}
+                  as="select"
+                  title={t(`music:scaleKind.${skill.scale}`)}
                   value={t('openScales')}
                   render={<Link to="/practice/scales" search={{ kind: skill.scale }} />}
                 />
               )
             })}
-          </SettingsGroup>
+          </Group>
         </>
       ) : null}
       <div className="flex gap-2">

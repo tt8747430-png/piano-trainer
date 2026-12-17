@@ -4,14 +4,7 @@ import { useDeferredValue, useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLocale } from '@/shared/i18n'
 import { cn, useMediaQuery, useSetSearch, LAPTOP } from '@/shared/lib'
-import {
-  FilteredNotice,
-  FoldSection,
-  GROUPED_LIST,
-  ScreenHeader,
-  type ScreenHeaderProps,
-  ShowAll,
-} from '@/shared/ui'
+import { FilteredNotice, Group, ScreenHeader, type ScreenHeaderProps, ShowAll } from '@/shared/ui'
 import {
   FAVOURITES,
   RECENT,
@@ -51,24 +44,25 @@ function Section({
   const fold = useFold(foldId)
   const folded = folds && !open && section.items.length > FOLDED
   return (
-    <FoldSection
+    <Group
+      level="section"
+      surface="bare"
       title={section.name}
       count={section.items.length}
       fold={fold}
-      className="gap-3 pt-1.5"
     >
-      <ul className={GROUPED_LIST}>
+      <Group list size="place">
         {(folded ? section.items.slice(0, FOLDED) : section.items).map((item) => (
           <LibraryRow key={item.id} item={item} />
         ))}
-      </ul>
+      </Group>
       {folded ? (
         <ShowAll
           label={t('library.showAll', { count: section.items.length })}
           onClick={() => setOpen(true)}
         />
       ) : null}
-    </FoldSection>
+    </Group>
   )
 }
 

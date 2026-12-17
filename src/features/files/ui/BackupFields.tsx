@@ -10,7 +10,7 @@ import {
   mediaType,
   safeLocalStorage,
 } from '@/shared/lib'
-import { RowButton, ConfirmDialog, Problem } from '@/shared/ui'
+import { ConfirmDialog, Problem, Row } from '@/shared/ui'
 import {
   backupTitle,
   hasOtherVersions,
@@ -73,8 +73,8 @@ export function BackupFields({
 
   return (
     <>
-      <RowButton tone="link" title={t('backup.save')} onClick={save} />
-      <RowButton tone="link" title={t('backup.restore')} onClick={() => file.current?.click()} />
+      <Row tone="link" title={t('backup.save')} onClick={save} />
+      <Row tone="link" title={t('backup.restore')} onClick={() => file.current?.click()} />
       <input
         ref={file}
         type="file"

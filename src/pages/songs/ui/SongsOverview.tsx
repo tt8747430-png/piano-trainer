@@ -1,10 +1,9 @@
-import { useId } from 'react'
 import { Link, useSearch } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { useLibraryLayout } from '@/entities/library'
 import { useImportInto } from '../model/use-import-into'
 import { LAPTOP, useMediaQuery, useSetSearch } from '@/shared/lib'
-import { RowLink, ScreenHeader, SearchField, SectionHead } from '@/shared/ui'
+import { Group, Row, ScreenHeader, SearchField } from '@/shared/ui'
 import type { SongsHome } from '../model/explore-view'
 import { useLibraryPage } from '../model/use-library-page'
 import { AllSongsShelf } from './AllSongsShelf'
@@ -26,7 +25,6 @@ export function SongsOverview() {
 
 function SongsPhone({ q }: { q: string }) {
   const { t } = useTranslation(['songs', 'common'])
-  const songsPlaylistsId = useId()
   const show = useSetSearch<SongsHome>()
   const query = q.trim()
   const page = useLibraryPage(null, { q })
@@ -56,17 +54,18 @@ function SongsPhone({ q }: { q: string }) {
       ) : (
         <div className="mt-4 flex flex-col gap-7">
           <AllSongsShelf songs={recent.view.groups.flatMap((group) => group.entries)} />
-          <section aria-labelledby={songsPlaylistsId} className="flex flex-col gap-3">
-            <SectionHead id={songsPlaylistsId} title={t('folder.list')} />
+          <Group level="section" surface="bare" title={t('folder.list')}>
             <Playlists page={page} />
-          </section>
+          </Group>
           <div className="card overflow-hidden">
-            <RowLink
+            <Row
+              as="link"
               render={<Link to="/songs/archive" />}
               title={t('archive.title')}
               value={String(layout.archive.length)}
             />
-            <RowLink
+            <Row
+              as="link"
               render={<Link to="/songs/trash" />}
               title={t('trash.title')}
               value={String(layout.trash.length)}

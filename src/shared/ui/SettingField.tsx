@@ -1,6 +1,8 @@
 import type { ReactNode } from 'react'
+import { cn } from '@/shared/lib'
 import { InfoTip } from './InfoTip'
 import { lastWord } from './last-word'
+import { useRowSurface } from './row-surface'
 import { settingTip } from './setting-tip'
 
 const LAYOUT = {
@@ -25,8 +27,13 @@ export function SettingField({
 }) {
   const { head, last } = lastWord(label)
   const tip = settingTip(description, info)
+  const surface = useRowSurface()
   return (
-    <div data-slot="setting-field" data-setting={setting} className={LAYOUT[layout]}>
+    <div
+      data-slot="setting-field"
+      data-setting={setting}
+      className={cn(LAYOUT[layout], surface !== 'page' && surface !== 'grid' && 'py-3 ps-4 pe-3')}
+    >
       <span className="flex min-w-0 flex-col">
         <span className="text-foreground">
           {head ? `${head} ` : null}

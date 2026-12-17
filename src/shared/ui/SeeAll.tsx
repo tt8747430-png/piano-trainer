@@ -1,26 +1,4 @@
 import { useRender } from '@base-ui/react/use-render'
-import type { ReactNode } from 'react'
-
-export const HEADED_SECTION = 'flex flex-col gap-2 pt-4'
-
-export function SectionHead({
-  id,
-  title,
-  children,
-}: {
-  id: string
-  title: string
-  children?: ReactNode
-}) {
-  return (
-    <div className="flex items-baseline justify-between gap-3">
-      <h2 id={id} className="font-sans text-xl leading-6 font-bold">
-        {title}
-      </h2>
-      {children}
-    </div>
-  )
-}
 
 export function SeeAll({
   label,

@@ -2,7 +2,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
-import { FormField, GroupRow, say, SettingsGroup } from '@/shared/ui'
+import { FormField, Group, Row, say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
 
@@ -32,13 +32,17 @@ export function EmailPage() {
           if (ready) void send()
         }}
       >
-        <SettingsGroup flush>
-          <GroupRow label={t('accountPage.emailPage.current')}>
-            <span className="min-w-0 truncate text-end text-muted-foreground">
-              {account?.email}
-            </span>
-          </GroupRow>
-        </SettingsGroup>
+        <Group>
+          <Row
+            as="static"
+            title={t('accountPage.emailPage.current')}
+            control={
+              <span className="min-w-0 truncate text-end text-muted-foreground">
+                {account?.email}
+              </span>
+            }
+          />
+        </Group>
         <FormField
           label={t('account:editProfile.newEmail')}
           type="email"

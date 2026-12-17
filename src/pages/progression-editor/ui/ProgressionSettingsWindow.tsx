@@ -17,15 +17,7 @@ import {
   useForgetScreens,
 } from '@/shared/lib'
 import { editsContent, useAccount } from '@/shared/lib/account'
-import {
-  RowButton,
-  ProgressionTiles,
-  say,
-  SettingsGroup,
-  SettingsWindow,
-  ThingHead,
-  NotOpen,
-} from '@/shared/ui'
+import { Group, NotOpen, ProgressionTiles, Row, say, SettingsWindow, ThingHead } from '@/shared/ui'
 import { DraftPublishScreen, PublishRow } from '@/widgets/document'
 import { LibraryTile } from '@/widgets/collection'
 
@@ -105,14 +97,14 @@ function ProgressionSettings({
       />
       {editsContent(account) ? (
         <>
-          <SettingsGroup flush title={t('learn:settings.share')}>
+          <Group title={t('learn:settings.share')}>
             <PublishRow kind="progression" id={progression.id} draft={draft} onOpen={onPublish} />
-            <RowButton
+            <Row
               tone="link"
               title={t('editor:publishPage.shareLink')}
               onClick={() => void share()}
             />
-          </SettingsGroup>
+          </Group>
           {shipsWithApp(progression.id) ? null : (
             <RemoveGroup
               kind="progression"

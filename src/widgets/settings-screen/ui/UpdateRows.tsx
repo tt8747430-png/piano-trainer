@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { useAppUpdate } from '@/shared/lib/app-update'
-import { RowButton, StatusMark } from '@/shared/ui'
+import { Row, StatusMark } from '@/shared/ui'
 
 export function UpdateRows() {
   const { t } = useTranslation('settings')
@@ -22,7 +22,7 @@ export function UpdateRows() {
         />
         {t(`about.update.${status}`)}
       </p>
-      <RowButton
+      <Row
         tone="link"
         title={t(
           waiting

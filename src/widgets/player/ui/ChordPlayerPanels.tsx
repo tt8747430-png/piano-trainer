@@ -26,16 +26,13 @@ import { relayMeter, SHEET_METERS, type SheetMeter } from '@/shared/lib/arrangem
 import { pitchClassOf, tempoWord } from '@/shared/lib/music'
 import { CHORD_SHOWS, type ChordShow } from '../model/view'
 import {
-  GroupRow,
-  GroupRows,
+  Group,
   GroupSegmented,
-  GroupSwitch,
   RootGrid,
+  Row,
   sayUndo,
   Segmented,
-  SettingsGroup,
   Stepper,
-  SwitchRow,
   TempoSteps,
 } from '@/shared/ui'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -103,13 +100,14 @@ export function AudioBody({ hand, style }: { hand: ChordSheetInHand; style: Styl
   const onCount = drawn.filter((part) => settings[part].on).length
   return (
     <div className="flex flex-col gap-6">
-      <SettingsGroup flush>
+      <Group>
         {drawn.map((part) => {
           const last = settings[part].on && onCount === 1
           return (
-            <SwitchRow
+            <Row
               key={part}
-              label={t(`chordPlayer.settings.${part}`)}
+              as="switch"
+              title={t(`chordPlayer.settings.${part}`)}
               checked={settings[part].on}
               disabled={last}
               reason={last ? t('chordPlayer.settings.lastOn') : undefined}
@@ -117,7 +115,7 @@ export function AudioBody({ hand, style }: { hand: ChordSheetInHand; style: Styl
             />
           )
         })}
-      </SettingsGroup>
+      </Group>
       <PanelSection title={t('chordPlayer.settings.volume')}>
         <div className="flex flex-col gap-4">
           <Level
@@ -217,8 +215,9 @@ export function MidiBody({
   return (
     <MidiKeyboardRows surface={surface}>
       {follow ? (
-        <GroupSwitch
-          label={t('chordPlayer.settings.follow')}
+        <Row
+          as="switch"
+          title={t('chordPlayer.settings.follow')}
           setting="chordPlayer.follow"
           checked={prefs.follow}
           onCheckedChange={(on) => setChordPlayer(settingsStore, { follow: on })}
@@ -233,14 +232,15 @@ export function FollowRow() {
   const prefs = useSettings(selectChordPlayer)
   const settingsStore = useSettingsStoreApi()
   return (
-    <SettingsGroup flush>
-      <SwitchRow
-        label={t('chordPlayer.settings.follow')}
+    <Group>
+      <Row
+        as="switch"
+        title={t('chordPlayer.settings.follow')}
         setting="chordPlayer.follow"
         checked={prefs.follow}
         onCheckedChange={(follow) => setChordPlayer(settingsStore, { follow })}
       />
-    </SettingsGroup>
+    </Group>
   )
 }
 
@@ -342,23 +342,29 @@ export function PlaybackBody({
   const { t } = useTranslation(['practice', 'common'])
   const { settings } = hand.entry
   return (
-    <GroupRows surface="sheet" label={t('common:playbackOptions')}>
-      <GroupRow label={t('chordPlayer.playback.plays')}>
-        <span className="contents [&_output]:text-base lg:[&_output]:text-subhead">
-          <Stepper
-            label={t('chordPlayer.playback.plays')}
-            value={settings.plays}
-            min={0}
-            max={SHEET_PLAYS}
-            format={(count) =>
-              count === 0 ? t('chordPlayer.playback.untilStop') : t('chordPlayer.times', { count })
-            }
-            decrease={t('chordPlayer.fewer')}
-            increase={t('chordPlayer.moreTimes')}
-            onChange={(plays) => hand.setSettings({ plays })}
-          />
-        </span>
-      </GroupRow>
+    <Group label={t('common:playbackOptions')}>
+      <Row
+        as="static"
+        title={t('chordPlayer.playback.plays')}
+        control={
+          <span className="contents [&_output]:text-base lg:[&_output]:text-subhead">
+            <Stepper
+              label={t('chordPlayer.playback.plays')}
+              value={settings.plays}
+              min={0}
+              max={SHEET_PLAYS}
+              format={(count) =>
+                count === 0
+                  ? t('chordPlayer.playback.untilStop')
+                  : t('chordPlayer.times', { count })
+              }
+              decrease={t('chordPlayer.fewer')}
+              increase={t('chordPlayer.moreTimes')}
+              onChange={(plays) => hand.setSettings({ plays })}
+            />
+          </span>
+        }
+      />
       <GroupSegmented
         label={t('chordPlayer.settings.countIn')}
         value={settings.countIn}
@@ -369,13 +375,14 @@ export function PlaybackBody({
         onChange={(countIn) => hand.setSettings({ countIn })}
       />
       {metronome ? (
-        <GroupSwitch
-          label={t('chordPlayer.metronome.label')}
+        <Row
+          as="switch"
+          title={t('chordPlayer.metronome.label')}
           checked={settings.click}
           onCheckedChange={(click) => hand.setSettings({ click })}
         />
       ) : null}
-    </GroupRows>
+    </Group>
   )
 }
 

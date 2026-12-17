@@ -111,9 +111,10 @@ import {
   BandPill,
   BandTransport,
   CountInBeat,
-  GroupAction,
-  GroupRows,
+  Group,
   KeysIcon,
+  type MenuAction,
+  type MenuItem,
   PanelPopover,
   PhoneBand,
   PhoneBandButton,
@@ -121,12 +122,11 @@ import {
   Rail,
   RailButton,
   RailPanel,
+  Row,
   say,
   sayUndo,
   sayWhile,
   useDragWords,
-  type MenuAction,
-  type MenuItem,
 } from '@/shared/ui'
 import { boxName } from '../model/box-name'
 import { wavFile } from '@/shared/lib/wav'
@@ -1291,7 +1291,7 @@ export function ChordPlayer({
               chart: <ChartBody hand={hand} show={show} onShow={onShow} />,
               midi: <MidiBody follow />,
               export: (
-                <GroupRows surface="sheet" label={t('chordPlayer.exportMenu.label')}>
+                <Group label={t('chordPlayer.exportMenu.label')}>
                   {(
                     [
                       ['midi', exportMidi],
@@ -1299,17 +1299,16 @@ export function ChordPlayer({
                       ['audio', () => void exportAudio()],
                     ] as const
                   ).map(([key, run]) => (
-                    <GroupAction
+                    <Row
                       key={key}
-                      tone="ink"
-                      label={t(`chordPlayer.exportMenu.${key}`)}
+                      title={t(`chordPlayer.exportMenu.${key}`)}
                       onClick={() => {
                         setPage(null)
                         run()
                       }}
                     />
                   ))}
-                </GroupRows>
+                </Group>
               ),
             }}
           />

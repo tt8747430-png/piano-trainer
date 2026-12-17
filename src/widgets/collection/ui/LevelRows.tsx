@@ -5,7 +5,7 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { useFold } from '@/features/preferences'
-import { FoldSection, OpensMark } from '@/shared/ui'
+import { Group, OpensMark } from '@/shared/ui'
 import { journeyProgress } from '@/features/progress'
 
 function LevelRing({ n, share }: { n: number; share: number }) {
@@ -59,7 +59,7 @@ export function LevelRows() {
     )
   }
   return (
-    <FoldSection title={t('learn:levels')} fold={fold}>
+    <Group level="section" surface="bare" title={t('learn:levels')} fold={fold}>
       <ul
         className={cn(
           'flex flex-col rows-hairline overflow-hidden card',
@@ -70,6 +70,6 @@ export function LevelRows() {
           <li key={journey.id}>{row(journey, i)}</li>
         ))}
       </ul>
-    </FoldSection>
+    </Group>
   )
 }

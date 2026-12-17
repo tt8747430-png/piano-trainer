@@ -13,7 +13,7 @@ import { ShortcutsButton } from '@/features/shortcuts-help'
 import { LOCALES } from '@/shared/i18n'
 import { hasFinePointer } from '@/shared/lib'
 import { MIDDLE_C_NAMES, NOTE_NAMINGS } from '@/shared/lib/music'
-import { GroupRow, GroupSegmented, Segmented, SettingsGroup, Stepper } from '@/shared/ui'
+import { Group, GroupSegmented, Row, Segmented, Stepper } from '@/shared/ui'
 import { SettingsScreen, UpdateRows, useSettingsDialog } from '@/widgets/settings-screen'
 
 export function GeneralPage() {
@@ -29,20 +29,25 @@ export function GeneralPage() {
   return (
     <SettingsScreen title={t('pages.general')}>
       {inDialog ? (
-        <SettingsGroup flush title={t('language.label')}>
-          <GroupRow label={t('language.app')} setting="locale">
-            <div className="w-60 shrink-0 py-1.5">
-              <Segmented
-                label={t('language.app')}
-                value={locale}
-                options={languages}
-                onChange={(value) => setLocale(settings, value)}
-              />
-            </div>
-          </GroupRow>
-        </SettingsGroup>
+        <Group title={t('language.label')}>
+          <Row
+            as="static"
+            title={t('language.app')}
+            setting="locale"
+            control={
+              <div className="w-60 shrink-0 py-1.5">
+                <Segmented
+                  label={t('language.app')}
+                  value={locale}
+                  options={languages}
+                  onChange={(value) => setLocale(settings, value)}
+                />
+              </div>
+            }
+          />
+        </Group>
       ) : (
-        <SettingsGroup flush>
+        <Group>
           <GroupSegmented
             setting="locale"
             label={t('language.label')}
@@ -50,33 +55,43 @@ export function GeneralPage() {
             options={languages}
             onChange={(value) => setLocale(settings, value)}
           />
-        </SettingsGroup>
+        </Group>
       )}
       {inDialog ? (
-        <SettingsGroup flush title={t('notes.label')}>
-          <GroupRow label={t('notes.middleC')} setting="keyboard.middleC">
-            <div className="w-60 shrink-0 py-1.5">
-              <Segmented
-                label={t('notes.middleC')}
-                value={middleC}
-                options={middleCs}
-                onChange={(value) => setKeyboard(settings, { middleC: value })}
-              />
-            </div>
-          </GroupRow>
-          <GroupRow label={t('notes.naming')} setting="keyboard.noteNaming">
-            <div className="w-75 shrink-0 py-1.5">
-              <Segmented
-                label={t('notes.naming')}
-                value={noteNaming}
-                options={namings}
-                onChange={(value) => setKeyboard(settings, { noteNaming: value })}
-              />
-            </div>
-          </GroupRow>
-        </SettingsGroup>
+        <Group title={t('notes.label')}>
+          <Row
+            as="static"
+            title={t('notes.middleC')}
+            setting="keyboard.middleC"
+            control={
+              <div className="w-60 shrink-0 py-1.5">
+                <Segmented
+                  label={t('notes.middleC')}
+                  value={middleC}
+                  options={middleCs}
+                  onChange={(value) => setKeyboard(settings, { middleC: value })}
+                />
+              </div>
+            }
+          />
+          <Row
+            as="static"
+            title={t('notes.naming')}
+            setting="keyboard.noteNaming"
+            control={
+              <div className="w-75 shrink-0 py-1.5">
+                <Segmented
+                  label={t('notes.naming')}
+                  value={noteNaming}
+                  options={namings}
+                  onChange={(value) => setKeyboard(settings, { noteNaming: value })}
+                />
+              </div>
+            }
+          />
+        </Group>
       ) : (
-        <SettingsGroup flush title={t('notes.label')}>
+        <Group title={t('notes.label')}>
           <GroupSegmented
             setting="keyboard.middleC"
             label={t('notes.middleC')}
@@ -91,39 +106,40 @@ export function GeneralPage() {
             options={namings}
             onChange={(value) => setKeyboard(settings, { noteNaming: value })}
           />
-        </SettingsGroup>
+        </Group>
       )}
-      <SettingsGroup flush title={t('goal.label')}>
-        <GroupRow label={t('goal.row')} setting="dailyGoal">
-          <Stepper
-            label={t('goal.row')}
-            value={DAILY_GOALS.indexOf(dailyGoal)}
-            min={0}
-            max={DAILY_GOALS.length - 1}
-            format={(at) => {
-              const minutes = DAILY_GOALS[at] ?? 0
-              return minutes === 0 ? t('goal.off') : t('goal.minutes', { minutes })
-            }}
-            wide
-            onChange={(at) => setDailyGoal(settings, DAILY_GOALS[at] ?? dailyGoal)}
-            decrease={t('goal.shorter')}
-            increase={t('goal.longer')}
-          />
-        </GroupRow>
-      </SettingsGroup>
+      <Group title={t('goal.label')}>
+        <Row
+          as="static"
+          title={t('goal.row')}
+          setting="dailyGoal"
+          control={
+            <Stepper
+              label={t('goal.row')}
+              value={DAILY_GOALS.indexOf(dailyGoal)}
+              min={0}
+              max={DAILY_GOALS.length - 1}
+              format={(at) => {
+                const minutes = DAILY_GOALS[at] ?? 0
+                return minutes === 0 ? t('goal.off') : t('goal.minutes', { minutes })
+              }}
+              wide
+              onChange={(at) => setDailyGoal(settings, DAILY_GOALS[at] ?? dailyGoal)}
+              decrease={t('goal.shorter')}
+              increase={t('goal.longer')}
+            />
+          }
+        />
+      </Group>
       {hasFinePointer() ? (
-        <SettingsGroup
-          flush
-          title={t('pages.computerKeys')}
-          info={t('common:keyboardSettings.typingInfo')}
-        >
+        <Group title={t('pages.computerKeys')} info={t('common:keyboardSettings.typingInfo')}>
           <TypingSwitch />
           <ShortcutsButton />
-        </SettingsGroup>
+        </Group>
       ) : null}
-      <SettingsGroup flush title={t('about.update.label')}>
+      <Group title={t('about.update.label')}>
         <UpdateRows />
-      </SettingsGroup>
+      </Group>
     </SettingsScreen>
   )
 }

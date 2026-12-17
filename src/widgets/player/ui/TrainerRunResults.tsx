@@ -3,7 +3,7 @@ import { useEffect, useId, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { RunSummary } from '@/features/trainer'
 import { formatDecimal, formatPercent, useLocale } from '@/shared/i18n'
-import { Fab, FloatingActions, RowGroup, RowLink } from '@/shared/ui'
+import { Fab, FloatingActions, Group, Row } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { ReviewLink } from './ReviewLink'
 import { reviewPage } from './review-page'
@@ -58,13 +58,14 @@ export function TrainerRunResults({
       {summary.cards ? null : missed.length === 0 ? (
         <p className="text-muted-foreground">{t('summary.noneMissed')}</p>
       ) : (
-        <RowGroup title={t('summary.review')}>
+        <Group title={t('summary.review')} surface="grid" list>
           {toReview.map((question, i) => {
             const page = reviewPage(question)
             return (
               <li key={i}>
                 {page ? (
-                  <RowLink
+                  <Row
+                    as="link"
                     title={words.answer(question)}
                     detail={t(`summary.opens.${page}`)}
                     render={<ReviewLink question={question} />}
@@ -75,7 +76,7 @@ export function TrainerRunResults({
               </li>
             )
           })}
-        </RowGroup>
+        </Group>
       )}
       <div className="flex flex-wrap gap-3">
         <Button variant="soft" size="lg" onClick={onDone}>

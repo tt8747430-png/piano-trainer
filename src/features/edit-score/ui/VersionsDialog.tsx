@@ -13,7 +13,7 @@ import {
   AlertDialogTitle,
 } from '@/shared/ui/primitives/alert-dialog'
 import { Button } from '@/shared/ui/primitives/button'
-import { Problem, RowsLoading } from '@/shared/ui'
+import { Group, Problem } from '@/shared/ui'
 import { momentSaid } from '@/shared/lib'
 
 type Listed =
@@ -63,7 +63,7 @@ export function VersionsDialog({
           <AlertDialogDescription>{t('original.versionsBody')}</AlertDialogDescription>
         </AlertDialogHeader>
         {listed.state === 'loading' ? (
-          <RowsLoading label={t('original.versionsLoading')} rows={2} />
+          <Group surface="bare" loading={t('original.versionsLoading')} loadingRows={2} />
         ) : listed.state === 'failed' ? (
           <Problem>
             {t(listed.offline ? 'original.actionOffline' : 'original.actionFailed')}

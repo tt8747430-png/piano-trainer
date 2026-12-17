@@ -28,12 +28,12 @@ import {
   FloatingPieceLink,
   FloatingPieces,
   FloatingPlayLink,
-  GroupRow,
-  GroupRows,
-  Segmented,
+  Group,
   HandsSegmented,
   KeyPicker,
+  Row,
   ScreenHeader,
+  Segmented,
   Stepper,
 } from '@/shared/ui'
 import type { ExercisePageSearch } from '../model/exercise-page-search'
@@ -161,26 +161,30 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
         <div className="mt-2 flex flex-col gap-6 lg:mt-0">
           <section className="flex min-w-0 flex-col gap-2">
             <h3 className="section-head">{t('practice:exercisePage.options')}</h3>
-            <GroupRows surface="sheet">
+            <Group>
               {exercise.fields.hanon ? (
-                <GroupRow label={t('practice:exercisePage.number')}>
-                  <Stepper
-                    label={t('practice:exercisePage.number')}
-                    value={choice.hanon}
-                    min={Math.min(...HANON_NUMBERS)}
-                    max={Math.max(...HANON_NUMBERS)}
-                    step={1}
-                    format={(number) => t('player:exercise.hanon.number', { number })}
-                    onChange={(next) =>
-                      setSearch({
-                        hanon: HANON_NUMBERS.find((number) => number === next),
-                        tempo: undefined,
-                      })
-                    }
-                    decrease={t('practice:exercisePage.previous')}
-                    increase={t('practice:exercisePage.next')}
-                  />
-                </GroupRow>
+                <Row
+                  as="static"
+                  title={t('practice:exercisePage.number')}
+                  control={
+                    <Stepper
+                      label={t('practice:exercisePage.number')}
+                      value={choice.hanon}
+                      min={Math.min(...HANON_NUMBERS)}
+                      max={Math.max(...HANON_NUMBERS)}
+                      step={1}
+                      format={(number) => t('player:exercise.hanon.number', { number })}
+                      onChange={(next) =>
+                        setSearch({
+                          hanon: HANON_NUMBERS.find((number) => number === next),
+                          tempo: undefined,
+                        })
+                      }
+                      decrease={t('practice:exercisePage.previous')}
+                      increase={t('practice:exercisePage.next')}
+                    />
+                  }
+                />
               ) : null}
               {exercise.options.bothHands ? null : (
                 <EndRow label={t('practice:exercisePage.hands')}>
@@ -232,39 +236,47 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
                   />
                 </EndRow>
               ) : null}
-              <GroupRow label={t('practice:exercisePage.tempo')}>
-                <Stepper
-                  label={t('practice:exercisePage.tempo')}
-                  value={tempo}
-                  min={TEMPO_RANGE.min}
-                  max={TEMPO_RANGE.max}
-                  step={TEMPO_STEP}
-                  typed
-                  format={(bpm) => t('practice:exercisePage.bpm', { bpm })}
-                  onChange={(bpm) => setSearch({ tempo: bpm })}
-                  decrease={t('practice:exercisePage.slower')}
-                  increase={t('practice:exercisePage.faster')}
-                />
-              </GroupRow>
-              <GroupRow label={t('practice:exercisePage.target')}>
-                <Stepper
-                  label={t('practice:exercisePage.target')}
-                  value={Math.max(target ?? tempo, tempo)}
-                  min={tempo}
-                  max={TEMPO_RANGE.max}
-                  step={TEMPO_STEP}
-                  typed
-                  format={(bpm) =>
-                    bpm > tempo
-                      ? t('practice:exercisePage.bpm', { bpm })
-                      : t('practice:exercisePage.noTarget')
-                  }
-                  onChange={(bpm) => setSearch({ target: bpm > tempo ? bpm : undefined })}
-                  decrease={t('practice:exercisePage.lowerTarget')}
-                  increase={t('practice:exercisePage.raiseTarget')}
-                />
-              </GroupRow>
-            </GroupRows>
+              <Row
+                as="static"
+                title={t('practice:exercisePage.tempo')}
+                control={
+                  <Stepper
+                    label={t('practice:exercisePage.tempo')}
+                    value={tempo}
+                    min={TEMPO_RANGE.min}
+                    max={TEMPO_RANGE.max}
+                    step={TEMPO_STEP}
+                    typed
+                    format={(bpm) => t('practice:exercisePage.bpm', { bpm })}
+                    onChange={(bpm) => setSearch({ tempo: bpm })}
+                    decrease={t('practice:exercisePage.slower')}
+                    increase={t('practice:exercisePage.faster')}
+                  />
+                }
+              />
+              <Row
+                as="static"
+                title={t('practice:exercisePage.target')}
+                control={
+                  <Stepper
+                    label={t('practice:exercisePage.target')}
+                    value={Math.max(target ?? tempo, tempo)}
+                    min={tempo}
+                    max={TEMPO_RANGE.max}
+                    step={TEMPO_STEP}
+                    typed
+                    format={(bpm) =>
+                      bpm > tempo
+                        ? t('practice:exercisePage.bpm', { bpm })
+                        : t('practice:exercisePage.noTarget')
+                    }
+                    onChange={(bpm) => setSearch({ target: bpm > tempo ? bpm : undefined })}
+                    decrease={t('practice:exercisePage.lowerTarget')}
+                    increase={t('practice:exercisePage.raiseTarget')}
+                  />
+                }
+              />
+            </Group>
           </section>
           <section className="flex flex-col gap-2">
             <h3 className="section-head">{t('practice:exercisePage.how')}</h3>

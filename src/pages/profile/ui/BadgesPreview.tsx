@@ -3,7 +3,7 @@ import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { badgesOf, type Badge } from '@/entities/progress'
 import { useProfileFigures } from '@/features/progress'
-import { ProgressBar, RowLink } from '@/shared/ui'
+import { ProgressBar, Row } from '@/shared/ui'
 import { useBadgeStanding } from '../model/use-badge-standing'
 import { BadgeMark } from './marks'
 import { ProfileList } from './ProfileList'
@@ -13,7 +13,8 @@ export function BadgeRow({ badge }: { badge: Badge }) {
   const { t } = useTranslation('account')
   const standing = useBadgeStanding()
   return (
-    <RowLink
+    <Row
+      as="link"
       mark={<BadgeMark tier={badge.tier} />}
       title={t(`profile.badges.names.${badge.id}`)}
       detail={standing(badge)}
@@ -24,7 +25,7 @@ export function BadgeRow({ badge }: { badge: Badge }) {
           <ProgressBar done={badge.have} total={badge.next} />
         </span>
       ) : null}
-    </RowLink>
+    </Row>
   )
 }
 

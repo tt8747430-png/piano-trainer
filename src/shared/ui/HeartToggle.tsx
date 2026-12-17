@@ -1,6 +1,6 @@
 import { Heart } from 'lucide-react'
 import { cn } from '@/shared/lib'
-import { ROW_CONTROL } from './library-row-class'
+import { ROW_CONTROL } from './row-control'
 
 export function HeartToggle({
   pressed,

@@ -3,7 +3,7 @@ import { usePatternName } from '@/entities/pattern'
 import type { Piece } from '@/entities/piece'
 import type { Performance } from '@/shared/lib/arrangement'
 import { printedSymbol } from '@/shared/lib/music'
-import { SettingsGroup } from '@/shared/ui'
+import { Group } from '@/shared/ui'
 import type { SectionLessons } from '../model/section-lessons'
 import { ChordLessons } from './ChordLessons'
 import { LessonRow } from './LessonRow'
@@ -25,7 +25,7 @@ export function SectionLessonGroups({
       <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
         <ChordLessons pieceId={piece.id} performance={performance} chords={chords} />
         {sequences.length > 0 ? (
-          <SettingsGroup title={t('learnSection.inTime')} info={t('learnSection.inTimeInfo')} flush>
+          <Group title={t('learnSection.inTime')} info={t('learnSection.inTimeInfo')}>
             {sequences.map((sequence) => (
               <LessonRow
                 key={sequence.key}
@@ -34,16 +34,12 @@ export function SectionLessonGroups({
                 title={sequence.symbols.map(printedSymbol).join(' · ')}
               />
             ))}
-          </SettingsGroup>
+          </Group>
         ) : null}
       </div>
       <div className="flex min-w-0 flex-col gap-4 lg:gap-5">
         {oneAtATime.length > 0 ? (
-          <SettingsGroup
-            title={t('learnSection.oneChange')}
-            info={t('learnSection.oneChangeInfo')}
-            flush
-          >
+          <Group title={t('learnSection.oneChange')} info={t('learnSection.oneChangeInfo')}>
             {oneAtATime.map((change) => (
               <LessonRow
                 key={`${change.from} ${change.to}`}
@@ -55,13 +51,12 @@ export function SectionLessonGroups({
                 })}
               />
             ))}
-          </SettingsGroup>
+          </Group>
         ) : null}
         {patterns.length > 0 ? (
-          <SettingsGroup
+          <Group
             title={t('learnSection.pattern', { count: patterns.length })}
             info={t('learnSection.patternInfo')}
-            flush
           >
             {patterns.map((pattern) => (
               <LessonRow
@@ -71,7 +66,7 @@ export function SectionLessonGroups({
                 title={`${patternName(pattern.pattern) ?? t('learnSection.pattern', { count: 1 })} · ${t('learnSection.patternOn', { chord: printedSymbol(pattern.symbol) })}`}
               />
             ))}
-          </SettingsGroup>
+          </Group>
         ) : null}
       </div>
     </div>

@@ -11,7 +11,7 @@ import {
 } from '@/entities/settings'
 import { setPlayback, setSound } from '@/features/preferences'
 import { formatPercent, useLocale } from '@/shared/i18n'
-import { RowLink, ChoiceCard, SettingsGroup, VolumeSlider } from '@/shared/ui'
+import { ChoiceCard, Group, Row, VolumeSlider } from '@/shared/ui'
 
 export function PlayerPlayback({ children }: { children?: ReactNode }) {
   const { t } = useTranslation(['player', 'music'])
@@ -22,8 +22,9 @@ export function PlayerPlayback({ children }: { children?: ReactNode }) {
   return (
     <div className="flex flex-col gap-4">
       {children}
-      <SettingsGroup flush>
-        <RowLink
+      <Group>
+        <Row
+          as="link"
           title={t('settingsPage.metronome')}
           icon={Metronome}
           paint="grass"
@@ -37,7 +38,7 @@ export function PlayerPlayback({ children }: { children?: ReactNode }) {
             onChange={(percent) => setSound(settings, { click: percent })}
           />
         </div>
-      </SettingsGroup>
+      </Group>
       <ChoiceCard
         title={t('pace.speedTraining')}
         description={t('settingsPage.speedStepDetail')}

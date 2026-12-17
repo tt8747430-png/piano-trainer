@@ -21,15 +21,7 @@ import {
 import { moveTo } from '@/features/manage-items'
 import { nextName } from '@/shared/lib'
 import { C_MAJOR } from '@/shared/lib/music'
-import {
-  GroupLink,
-  GroupRow,
-  GroupRows,
-  GroupSegmented,
-  GroupSwitch,
-  MakeSheet,
-  Stepper,
-} from '@/shared/ui'
+import { Group, GroupSegmented, MakeSheet, Row, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 export function RecordSheet({
@@ -91,29 +83,35 @@ export function RecordSheet({
       }
     >
       <div className="flex flex-col gap-4">
-        <GroupRows surface="sheet">
-          <GroupLink
-            label={t('recording.input')}
+        <Group>
+          <Row
+            as="select"
+            title={t('recording.input')}
             value={input}
             onClick={() => void navigate({ to: '/settings/connect-piano' })}
           />
-        </GroupRows>
-        <GroupRows surface="sheet">
-          <GroupRow label={t('making.tempo')}>
-            <Stepper
-              label={t('making.tempo')}
-              value={tempo}
-              min={30}
-              max={240}
-              step={4}
-              format={(bpm) => `♩ = ${bpm}`}
-              onChange={setTempo}
-              decrease={t('making.slower')}
-              increase={t('making.faster')}
-            />
-          </GroupRow>
-          <GroupSwitch
-            label={t('recording.click')}
+        </Group>
+        <Group>
+          <Row
+            as="static"
+            title={t('making.tempo')}
+            control={
+              <Stepper
+                label={t('making.tempo')}
+                value={tempo}
+                min={30}
+                max={240}
+                step={4}
+                format={(bpm) => `♩ = ${bpm}`}
+                onChange={setTempo}
+                decrease={t('making.slower')}
+                increase={t('making.faster')}
+              />
+            }
+          />
+          <Row
+            as="switch"
+            title={t('recording.click')}
             checked={click}
             onCheckedChange={(on) => setRecorderClick(settings, on)}
           />
@@ -126,7 +124,7 @@ export function RecordSheet({
             }))}
             onChange={(bars) => setRecorderCountIn(settings, bars)}
           />
-        </GroupRows>
+        </Group>
       </div>
     </MakeSheet>
   )

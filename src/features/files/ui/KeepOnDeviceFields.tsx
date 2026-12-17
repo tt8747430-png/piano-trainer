@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import type { DeviceStorage } from '@/shared/api/device-storage'
 import { useLocale } from '@/shared/i18n'
-import { SettingsGroup, Spinner, SwitchRow } from '@/shared/ui'
+import { Group, Row, Spinner } from '@/shared/ui'
 import { useDeviceStorage } from '../model/use-device-storage'
 
 const megabytes = (bytes: number, locale: string) =>
@@ -23,7 +23,7 @@ export function KeepOnDeviceFields({
   const { kept, refused, keepSafe } = useDeviceStorage(storage)
   if (kept.state === 'unknown')
     return (
-      <SettingsGroup flush title={t('storage.label')} info={t('storage.info')}>
+      <Group title={t('storage.label')} info={t('storage.info')}>
         <div aria-busy className="flex flex-col gap-2 p-4">
           <p className="flex items-center gap-2 font-semibold text-muted-foreground">
             <Spinner />
@@ -34,22 +34,22 @@ export function KeepOnDeviceFields({
             &nbsp;
           </p>
         </div>
-        <SwitchRow
-          label={t('storage.keepSafe')}
+        <Row
+          as="switch"
+          title={t('storage.keepSafe')}
           checked={false}
           disabled
           reason={t('storage.reading')}
           onCheckedChange={() => undefined}
         />
-      </SettingsGroup>
+      </Group>
     )
   const used = kept.used ?? 0
   const pianoPart = Math.min(piano, used)
   const songs = used - pianoPart
   const share = (bytes: number) => `${used > 0 ? (bytes / used) * 100 : 0}%`
   return (
-    <SettingsGroup
-      flush
+    <Group
       title={t('storage.label')}
       info={t('storage.info')}
       footnote={kept.safe ? t('storage.safe') : refused ? t('storage.refused') : undefined}
@@ -75,8 +75,9 @@ export function KeepOnDeviceFields({
           </p>
         </div>
       )}
-      <SwitchRow
-        label={t('storage.keepSafe')}
+      <Row
+        as="switch"
+        title={t('storage.keepSafe')}
         checked={kept.safe}
         disabled={kept.safe}
         reason={t('storage.safe')}
@@ -84,6 +85,6 @@ export function KeepOnDeviceFields({
           if (on) void keepSafe()
         }}
       />
-    </SettingsGroup>
+    </Group>
   )
 }
