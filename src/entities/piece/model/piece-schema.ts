@@ -28,8 +28,6 @@ import {
   type DegreePiece,
   type Piece,
 } from './types'
-
-/** A recording as a row holds it: `file` is its path in the `content` bucket. */
 export type RecordedFile = Omit<Recording, 'src'> & { readonly file?: string }
 
 type Unrecorded<P> = P extends unknown

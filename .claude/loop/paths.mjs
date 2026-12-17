@@ -10,7 +10,10 @@ const candidates = [
   join(TRAINER, '..', 'piano-data'),
 ]
 export const DATA =
-  candidates.filter(Boolean).find((dir) => existsSync(join(dir, 'RULES.md'))) ?? null
+  candidates
+    .filter(Boolean)
+    .find((dir) => ['RULES.md', 'archive/RULES.md'].some((file) => existsSync(join(dir, file)))) ??
+  null
 
 export const PLAN = '.claude/loop/plan.md'
 export const DONE = '.claude/loop/done.md'

@@ -181,6 +181,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched, never read whole.
 
 ## Done
 
+- [x] (owner, 2026-12-17; cloud session 01BrtnH1) "Move recording next" (answering: move the one recording to Supabase Storage next?) The Romashki vocal `.m4a` leaves the bundle for a public `content` bucket; the piece row names its path.
 - [x] (owner, 2026-12-17; cloud session 01BrtnH1) "New style kind" (answering: how should band styles be stored?) The band styles (`entities/pattern/content/styles`) become rows of a new `style` kind, read from the snapshot; the style files go.
 - [x] (owner, 2026-12-17; cloud session 01BrtnH1) "Publish remaining rows" (answering: rows for the song collection plans and listings and the course shelf)
 - [x] (owner, 2026-12-17; cloud session 01BrtnH1) "Start A8 code" (the app reads every content kind from the snapshot; content ids become strings; the content `.ts` files and the build's fallback go) Done: merged (3 agent commits, e5af4f104): patterns, exercises, collections, templates and progressions read from the snapshot (all 475 rows, 9 kinds); tests on fixture rows (833); 315 content files and the files fallback deleted; full gate green on main. Left for A8: rows for the song collection plans and listings, the recording (to Storage), the course shelf (`songs` on courses, the `courses` catalog published), the band styles (a new `style` kind: a schema change, the owner's call), an order field to replace the four temporary order lists, and the default pattern ids in code.
