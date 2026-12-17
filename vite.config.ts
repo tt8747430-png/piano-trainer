@@ -233,7 +233,15 @@ export default defineConfig({
     unstubGlobals: true,
     coverage: { include: ['src'], exclude: ['src/**/testing/**', 'src/main.tsx'] },
     projects: [
-      { extends: true, test: { name: 'unit', include: ['src/**/*.test.ts'], isolate: false } },
+      {
+        extends: true,
+        test: {
+          name: 'unit',
+          include: ['src/**/*.test.ts'],
+          isolate: false,
+          css: { include: [/\.css\?raw$/] },
+        },
+      },
       {
         extends: true,
         optimizeDeps: { include: BROWSER_TEST_DEPS },

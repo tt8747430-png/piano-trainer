@@ -8,9 +8,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - Loop: running
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
-- Area: `setup`
-- Item: Set up Claude for the repo: skills, instructions, the loop as a skill, indexes
-- Reached: loop started; checking setup item and the branch against main
+- Area: `restructure`
+- Item: [restructure-1] Tokens in one place
+- Reached: setup done; reading the restructure spec
 
 ## The owner's asks, verbatim (open)
 

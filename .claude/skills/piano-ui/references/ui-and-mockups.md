@@ -17,7 +17,7 @@ How a screen gets built, and how a question for the owner gets drawn. The look i
    - **Mobbin** is the screenshot library for shipped apps: load `search`, then `search_screens`
      and `search_flows` by the screen's kind and the app's kind ("music learning app sign in screen"), look at the
      images, cite each by its `mobbin_url`. Search the web for more screenshots of the same control.
-   Cite what was looked at.
+     Cite what was looked at.
 2. **Look at it today:** shoot the current screen before changing it. **Question every part of it** (`piano-way`):
    what is drawn today is a draft, never the spec. List each page, section, tab, control and line of text; remove,
    merge or move what fails in the same turn, say what went and why, and polish only what survives. Across the app,
@@ -42,6 +42,7 @@ How a screen gets built, and how a question for the owner gets drawn. The look i
    Each phase is held to the five E's (effective, efficient, engaging, error tolerant, easy to learn) and
    `design-review`'s laws. A change to an existing board starts at the phase it touches: a moved section is a
    wireframe change, a colour a mockup change.
+
 5. **Build what the board's code draws** (`piano-way`, design first, then the port): read the board's generator in
    `piano-data/design/canvas/` and its kit helpers (`kit.py`, `calm_kit.py`), then `src/shared/ui/index.ts`.
 6. **Every state:** loading, empty, error, offline; every control's hover, focus, disabled.
@@ -158,7 +159,7 @@ order, their Night boards, the laptop boards, their Night boards.
   Pro, 402×874, the screen at 24,23 in its 450×920 frame (`iphone-17-pro.png`); the laptop the owner's MacBook Air,
   the 1710-wide page (`macbook-air.png`, `safari-light.png`, `safari-dark.png`). The 393×852 phone is a check, not a
   board; Safari's floating bottom bar is drawn only where a question depends on the browser's bars.
-- **Real parts:** the tokens from `src/styles/tokens.css` as CSS variables, Iowan Old Style and Instrument Sans, the
+- **Real parts:** the tokens from `src/styles/tokens.json` (as `tokens.css`'s CSS variables), Iowan Old Style and Instrument Sans, the
   app's real 44px sizes, corners, icons and honey. It must read as our app.
 - **Real content:** a real song, real chords, the exact English label each control will carry; checked in English
   only. No lorem ipsum, no "Hymn 1", no internal names.
@@ -180,7 +181,7 @@ Numbered, so the owner can answer "1. yes 2. …", in this order:
 
 1. Read the artifact server's `guide` (pages and design topics); feedback boxes need saved state, so read its
    capabilities first.
-2. Copy tokens from `src/styles/tokens.css`; shoot the real screen to know what it does today. A port runs the other
+2. Read tokens from `src/styles/tokens.json`; shoot the real screen to know what it does today. A port runs the other
    way: from the board's code to the app, never from the app's look to the board.
 3. Publish to the one canvas and give the link; every later turn updates it, keeping its URL.
 
@@ -198,14 +199,14 @@ Each check includes an `impeccable critique` of the mockup itself. A change afte
 
 ### Reading the answers
 
-| The owner says | Do |
-| --- | --- |
-| "yes", "yes maybe" | build it, refined by best practice |
-| "maybe" | recommend and decide |
-| "use proper decision" | research, decide, log the ruling |
-| "I don't like neither" | new options, drawn |
-| "I need more context", "I don't understand" | redraw with the whole screen and ask again |
-| "continue without my feedback" | apply the same patterns to the pages they skipped |
+| The owner says                              | Do                                                |
+| ------------------------------------------- | ------------------------------------------------- |
+| "yes", "yes maybe"                          | build it, refined by best practice                |
+| "maybe"                                     | recommend and decide                              |
+| "use proper decision"                       | research, decide, log the ruling                  |
+| "I don't like neither"                      | new options, drawn                                |
+| "I need more context", "I don't understand" | redraw with the whole screen and ask again        |
+| "continue without my feedback"              | apply the same patterns to the pages they skipped |
 
 Read all of it, apply it, answer each comment in the artifact, and keep it current. The answer becomes the item's
 spec, in the owner's words where they gave words. In a loop, follow the `work-loop` skill.

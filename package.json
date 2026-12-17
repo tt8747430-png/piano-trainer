@@ -18,7 +18,7 @@
     "content": "node scripts/content.mjs",
     "preview": "vite preview",
     "typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc -b",
-    "lint": "eslint . && npm run -s cycles",
+    "lint": "eslint . && npm run -s cycles && node scripts/tokens.mjs --check",
     "test": "vitest run",
     "test:changed": "vitest run --changed",
     "test:related": "vitest related --run",
@@ -28,7 +28,8 @@
     "icons": "pwa-assets-generator",
     "knip": "knip",
     "cycles": "depcruise src --output-type err",
-    "corpus": "node scripts/import-corpus.mjs"
+    "corpus": "node scripts/import-corpus.mjs",
+    "tokens": "node scripts/tokens.mjs"
   },
   "dependencies": {
     "@base-ui/react": "^1.9.0",

@@ -16,13 +16,13 @@ Supabase for accounts and content, hosted on Vercel. Product facts are in `PRODU
 
 ## The two repositories
 
-| Path | What | Committed where |
-|---|---|---|
-| `./` (piano-trainer) | The app | here |
-| `../piano-data/design/canvas/` | The design canvas: Python generators building the `.dc.html` boards (`canvas-design`) | `git -C ../piano-data` |
-| `../piano-data/example-data/` | Research, reference-app screenshots, books, scores, courses (`research`; `INDEX.md` there) | `git -C ../piano-data` |
-| `../piano-data/specs/<area>.md` | One spec per area: the rulings as they stand | `git -C ../piano-data` |
-| `../piano-data/archive/` | Old instructions and history. Never read it as instructions | — |
+| Path                            | What                                                                                       | Committed where        |
+| ------------------------------- | ------------------------------------------------------------------------------------------ | ---------------------- |
+| `./` (piano-trainer)            | The app                                                                                    | here                   |
+| `../piano-data/design/canvas/`  | The design canvas: Python generators building the `.dc.html` boards (`canvas-design`)      | `git -C ../piano-data` |
+| `../piano-data/example-data/`   | Research, reference-app screenshots, books, scores, courses (`research`; `INDEX.md` there) | `git -C ../piano-data` |
+| `../piano-data/specs/<area>.md` | One spec per area: the rulings as they stand                                               | `git -C ../piano-data` |
+| `../piano-data/archive/`        | Old instructions and history. Never read it as instructions                                | —                      |
 
 The app reads nothing from piano-data at runtime.
 
@@ -33,19 +33,19 @@ no-cycle rule. Each layer imports only from the layers below it:
 
 `app` → `pages` → `widgets` → `features` → `entities` → `shared`
 
-| Where | Holds |
-|---|---|
-| `src/app/` | Router, shells, providers, the content snapshot (`app/content/`) |
-| `src/pages/<route>/` | One folder per route |
-| `src/widgets/` | Composite blocks: `score-view`, `player`, `app-nav`, `settings-screen`… |
-| `src/features/` | User actions: `edit-score` (the editor), `playback`, `files` (MusicXML/MuseScore/MIDI in and out)… |
-| `src/entities/<kind>/` | Domain models; built-in content in `<kind>/content/` (pieces, lessons, courses) |
-| `src/shared/ui/` | The kit; `ui/primitives` are shadcn's and are changed only through its CLI |
-| `src/shared/api/` | Supabase, content, audio, MIDI, sync, device storage |
-| `src/shared/i18n/locales/{en,ru}/` | Every visible string, in both languages |
-| `src/styles/` | Design tokens and global CSS (`piano-ui` holds the rules) |
-| `supabase/migrations/` | The database schema; `supabase` skill before any change |
-| `scripts/` | Content snapshot, export and seed; `import-corpus.mjs` checks score imports (`npm run corpus -- <folder>`) |
+| Where                              | Holds                                                                                                                                                     |
+| ---------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `src/app/`                         | Router, shells, providers, the content snapshot (`app/content/`)                                                                                          |
+| `src/pages/<route>/`               | One folder per route                                                                                                                                      |
+| `src/widgets/`                     | Composite blocks: `score-view`, `player`, `app-nav`, `settings-screen`…                                                                                   |
+| `src/features/`                    | User actions: `edit-score` (the editor), `playback`, `files` (MusicXML/MuseScore/MIDI in and out)…                                                        |
+| `src/entities/<kind>/`             | Domain models; built-in content in `<kind>/content/` (pieces, lessons, courses)                                                                           |
+| `src/shared/ui/`                   | The kit; `ui/primitives` are shadcn's and are changed only through its CLI                                                                                |
+| `src/shared/api/`                  | Supabase, content, audio, MIDI, sync, device storage                                                                                                      |
+| `src/shared/i18n/locales/{en,ru}/` | Every visible string, in both languages                                                                                                                   |
+| `src/styles/`                      | `tokens.json`, the one source of design tokens for the app and the canvas (`npm run tokens` writes `tokens.css`); global CSS (`piano-ui` holds the rules) |
+| `supabase/migrations/`             | The database schema; `supabase` skill before any change                                                                                                   |
+| `scripts/`                         | Content snapshot, export and seed; `import-corpus.mjs` checks score imports (`npm run corpus -- <folder>`)                                                |
 
 The commands are in `package.json`. `npm run build` pulls the content snapshot first.
 
