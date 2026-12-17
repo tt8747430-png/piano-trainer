@@ -129,6 +129,17 @@
     "anthropic-skills:iphone-widget-builder": "off",
     "cowork-plugin-management:cowork-plugin-customizer": "off",
     "cowork-plugin-management:create-cowork-plugin": "off",
-    "claude-md-management:revise-claude-md": "off"
+    "claude-md-management:revise-claude-md": "off",
+    "mobbin:best-practices": "off",
+    "mobbin:plain-writing": "off",
+    "mobbin:redesign-screen": "off",
+    "mobbin:search": "off",
+    "modern-web-guidance:modern-web-guidance": "off",
+    "modern-web-guidance:chrome-extensions": "off",
+    "claude_ai_Firecrawl:firecrawl": "off",
+    "claude_ai_Firecrawl:read-docs": "off",
+    "claude_ai_Firecrawl:firecrawl-deep-research": "off",
+    "claude_ai_Firecrawl:design": "off",
+    "claude_ai_Firecrawl:seo-audit": "off"
   }
 }

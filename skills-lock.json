@@ -1,10 +1,24 @@
 {
   "skills": {
+    "best-practices": {
+      "commit": "29833bd81a9d40dc35b95f5a591b4561787f040a",
+      "computedHash": "3cda8c73f230e34b95423ab0bbc2392f44efd6625fdceb87f24138ed75c7dd6e",
+      "skillPath": "skills/best-practices/SKILL.md",
+      "source": "mobbin/skills",
+      "sourceType": "github"
+    },
     "cdn-caching": {
       "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
       "computedHash": "5138d8e5460c1edeb64ab40911f9728faabb762d5924aff33819ca7bed0475d4",
       "skillPath": "skills/cdn-caching/SKILL.md",
       "source": "vercel/vercel-plugin",
+      "sourceType": "github"
+    },
+    "chrome-extensions": {
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "802ef1e0135ebd69e0eec533914754ba8ed0f080af86e55400de6e7fb22e6bae",
+      "skillPath": "skills/chrome-extensions/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
       "sourceType": "github"
     },
     "claude-automation-recommender": {
@@ -35,6 +49,13 @@
       "source": "vercel/vercel-plugin",
       "sourceType": "github"
     },
+    "design": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "6d8f23345fe2d1313d63d20a49492bfba99cae5693e0e9701e654e5f041487a1",
+      "skillPath": "skills/design/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
     "env-vars": {
       "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
       "computedHash": "e51800706c8739419e94d8fc58abbb361accea5c2f9730c655b6bf6bbbf490d3",
@@ -49,6 +70,20 @@
       "source": "vercel-labs/skills",
       "sourceType": "github"
     },
+    "firecrawl": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "2a886ad59ab37f4f824cc071ce9fdf154d0a627fb7c41fea1a1b408f70e70f97",
+      "skillPath": "skills/firecrawl/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
+    "firecrawl-deep-research": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "f7b55cfb63396fd2c9c77f7fc93b30626d1f1e8ddf624f77aad6343e2275d5ad",
+      "skillPath": "skills/firecrawl-deep-research/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
     "frontend-design": {
       "commit": "c82f95bc9d46711013adb11f692bcd915f559ce0",
       "computedHash": "83485963700bcf11d5bf78118facb301676b69d918fee2e45a95e7f1a2840f6c",
@@ -56,11 +91,53 @@
       "source": "anthropics/skills",
       "sourceType": "github"
     },
+    "modern-web-guidance": {
+      "commit": "f86bda736bdb4cf7391e097b74adb0c2c8b700d0",
+      "computedHash": "cea4e1fd92b904de76fde0c8509b57ee371872d132aedcf67ba343579371d5f9",
+      "skillPath": "skills/modern-web-guidance/SKILL.md",
+      "source": "GoogleChrome/modern-web-guidance",
+      "sourceType": "github"
+    },
+    "plain-writing": {
+      "commit": "29833bd81a9d40dc35b95f5a591b4561787f040a",
+      "computedHash": "23c3b8f8dec30adb5166a8fed58dd1f7fa707644be7030e69a3876cfeb075b5a",
+      "skillPath": "skills/plain-writing/SKILL.md",
+      "source": "mobbin/skills",
+      "sourceType": "github"
+    },
     "react-best-practices": {
       "commit": "795cefe50d009c9a466529f7c64ff79643d3c163",
       "computedHash": "af3106400814fce1ea9f773d27d36999938054b5fcccb9ab5e89c5278ebb4f34",
       "skillPath": "skills/react-best-practices/SKILL.md",
       "source": "vercel/vercel-plugin",
+      "sourceType": "github"
+    },
+    "read-docs": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "7409346a9ed5f6cac4810d606810402fae43c6fdcdadf11b71a1c1b3ab84bc65",
+      "skillPath": "skills/read-docs/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
+      "sourceType": "github"
+    },
+    "redesign-screen": {
+      "commit": "29833bd81a9d40dc35b95f5a591b4561787f040a",
+      "computedHash": "30ceee22bf6b2ebd7505181136fc1e24b003706ced2797c4997cb3fdd5d17a66",
+      "skillPath": "skills/redesign-screen/SKILL.md",
+      "source": "mobbin/skills",
+      "sourceType": "github"
+    },
+    "search": {
+      "commit": "29833bd81a9d40dc35b95f5a591b4561787f040a",
+      "computedHash": "95c04f0c05f75cb6d06045254df0ff11a69c7d766799a27ba89a2d6b8fb5de10",
+      "skillPath": "skills/search/SKILL.md",
+      "source": "mobbin/skills",
+      "sourceType": "github"
+    },
+    "seo-audit": {
+      "commit": "1378a50024342aadee5ff542e1bb09156bcccffb",
+      "computedHash": "3a26db1fdd7e60a40aff06d12c02d691a5f223d2c496868ffbd07b11ea5c5395",
+      "skillPath": "skills/seo-audit/SKILL.md",
+      "source": "firecrawl/firecrawl-claude-plugin",
       "sourceType": "github"
     },
     "shadcn": {

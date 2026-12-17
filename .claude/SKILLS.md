@@ -36,6 +36,20 @@ then add it to the table below.
 | claude-automation-recommender | anthropics/claude-plugins-official | Suggest Claude Code automations |
 | find-skills | vercel-labs/skills | Find and install skills |
 | revise-claude-md | copied from the claude-md-management plugin's command | Add session learnings to CLAUDE.md. Not in `skills-lock.json`: no updates |
+| best-practices | mobbin/skills | What Mobbin can do; read before other Mobbin skills |
+| search | mobbin/skills | Better Mobbin searches |
+| redesign-screen | mobbin/skills | Redesign a screen from patterns real apps ship |
+| plain-writing | mobbin/skills | Plain wording in Mobbin reports |
+| modern-web-guidance | googlechrome/modern-web-guidance | Modern HTML, CSS and JS practices |
+| chrome-extensions | googlechrome/modern-web-guidance | Chrome extensions |
+| firecrawl | firecrawl/firecrawl-claude-plugin | Web search and scraping |
+| read-docs | firecrawl/firecrawl-claude-plugin | Read current library docs |
+| firecrawl-deep-research | firecrawl/firecrawl-claude-plugin | Research from many sources, with citations |
+| design | firecrawl/firecrawl-claude-plugin | Extract a site's design system |
+| seo-audit | firecrawl/firecrawl-claude-plugin | SEO checks |
+
+The Mobbin skills need the Mobbin MCP tools and the Firecrawl skills need the Firecrawl connector;
+both come from the claude.ai account, which cloud sessions also use.
 
 ## From plugins (enabled in `.claude/settings.json`)
 
@@ -51,10 +65,13 @@ The vercel and supabase plugins also provide their MCP tools and hooks, which is
 | Source | Skills on | Skills off |
 |---|---|---|
 | anthropic-skills | chrome-browser, computer-use (local only) | xlsx, docx, docs, pdf, pptx, android-widget-builder, iphone-widget-builder, built-in-browser |
-| mobbin plugin | best-practices, plain-writing, redesign-screen, search | none |
-| modern-web-guidance plugin | modern-web-guidance, chrome-extensions | none |
+| mobbin plugin | none (repo copies used; its MCP tools stay) | all 4 skills |
+| modern-web-guidance plugin | none (repo copies used) | both skills |
 | cowork-plugin-management plugin | none | cowork-plugin-customizer, create-cowork-plugin |
-| Firecrawl connector | firecrawl, read-docs, firecrawl-deep-research, design, seo-audit | 16 general-research skills (shopping, flights, jobs, leads, markets…) |
+| Firecrawl connector | none (repo copies used; its tools stay) | all 21 skills |
+
+chrome-browser and Claude Code's built-in claude-in-chrome have no public source, so they can't be
+copied into the repo with updates; they only work on a machine with Chrome and the extension anyway.
 
 ## Turned off because they duplicate repo skills
 
