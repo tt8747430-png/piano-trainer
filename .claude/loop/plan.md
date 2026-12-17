@@ -24,8 +24,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: A8 leftovers: recording, order field, default pattern and style ids
-- Reached: Style kind live: 36 rows, 513 in all; merged
+- Item: Move recording next
+- Reached: Recording found: src/entities/piece/content/recordings.ts + romashki-vocal.m4a (1 MB)
 
 ## The owner's asks, verbatim (open)
 
@@ -159,6 +159,7 @@ with a test, the old save still kept under `<key>.v<old>`; built (`createSavedSt
 rewrite was measured and skipped. Dorico's letter keys, the pedal fields and the 128th note are built. Order now: the
 text styles, then voices 3–4.
 
+- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "Move recording next" (answering: move the one recording to Supabase Storage next?) The Romashki vocal `.m4a` leaves the bundle for a public `content` bucket; the piece row names its path.
 
 - [ ] [dorico-waits] What the Dorico audit left (owner, 2026-12-10, from [dorico]; built as Dorico does, no wait: owner,
       2026-12-11). Left: chord symbols' erase and alignment (stopped by the owner 2026-12-17, "stop chord and symbol
