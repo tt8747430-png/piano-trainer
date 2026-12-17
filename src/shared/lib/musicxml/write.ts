@@ -62,6 +62,7 @@ import {
   type Measure,
   type Score,
   type ScoreEvent,
+  type ScoreVoice,
   type StaffId,
 } from '@/shared/lib/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
@@ -364,6 +365,7 @@ const writtenTimes = (measures: readonly Measure[]): readonly TimeSignature[] =>
 class PartWriter {
   private readonly tied = new Map<StaffId, Map<number, Set<number>>>()
   private readonly carried = new Map<StaffId, Map<number, Set<number>>>()
+  private ending = new Map<number, Set<number>>()
   private readonly open = new Map<number, Open>()
   private readonly held = new Map<number, number>()
   private readonly words = new Map<number, boolean>()
@@ -436,6 +438,7 @@ class PartWriter {
         first: v === 0,
       })),
     )
+    this.ending = this.tiesEnding(voices, measure)
     const lowest = staves.at(-1)
     voices.forEach(({ staff, voice, number, first }, at) => {
       const pedal = this.bottom && staff === lowest && first
@@ -473,6 +476,37 @@ class PartWriter {
     if (right) out.push(tag('barline', { location: 'right' }, right))
     this.carryTies()
     return tag('measure', { number, ...(number === 0 ? { implicit: 'yes' } : {}) }, ...out)
+  }
+
+  private tiesEnding(
+    voices: readonly {
+      staff: StaffId
+      voice: ScoreVoice
+      number: number
+    }[],
+    measure: Measure,
+  ): Map<number, Set<number>> {
+    const opening = new Map(
+      voices.map(({ voice, number }) => {
+        const first = voice.events[0]
+        const keys =
+          first?.kind === 'notes' && first.tick === measure.startTick
+            ? first.notes.map((n) => n.midi)
+            : []
+        return [number, new Set<number>(keys)]
+      }),
+    )
+    const ending = new Map<number, Set<number>>()
+    for (const { staff, number } of voices)
+      for (const midi of this.carried.get(staff)?.get(number) ?? []) {
+        const own = opening.get(number)?.has(midi)
+        const other = voices.find(
+          (each) => each.staff === staff && opening.get(each.number)?.has(midi),
+        )
+        const to = own ? number : other?.number
+        if (to !== undefined) ending.set(to, (ending.get(to) ?? new Set()).add(midi))
+      }
+    return ending
   }
 
   private carryTies() {
@@ -772,6 +806,7 @@ class PartWriter {
           tuplet: tupletOf(index),
           normal: normalOf(index),
           whole,
+          opening: event.tick === measure.startTick,
         }),
       )
       const open = this.open.get(voice)
@@ -802,11 +837,13 @@ class PartWriter {
       tuplet,
       normal,
       whole,
+      opening,
     }: {
       beam: string | undefined
       tuplet: 'start' | 'stop' | undefined
       normal: string | undefined
       whole: boolean
+      opening: boolean
     },
   ): string[] {
     const number = this.staffNumber(staff)
@@ -815,7 +852,7 @@ class PartWriter {
     this.tied.set(staff, voices)
     const tied = voices.get(voice) ?? new Set<number>()
     voices.set(voice, tied)
-    const carried = this.carried.get(staff)?.get(voice) ?? new Set<number>()
+    const carried = opening ? (this.ending.get(voice) ?? new Set<number>()) : new Set<number>()
     const type = TYPES[event.duration.value] ?? 'quarter'
     const dots = '<dot/>'.repeat(event.duration.dots)
     const tupletIn = event.duration.tuplet

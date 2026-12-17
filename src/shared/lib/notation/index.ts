@@ -24,6 +24,7 @@ export {
   type Score,
   type NotationLayout,
   type ScoreEvent,
+  type ScoreVoice,
   type SingleStaff,
   type StaffId,
   type TimedMusic,
