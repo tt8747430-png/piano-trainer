@@ -1,6 +1,8 @@
 import {
   duplicated,
   moved,
+  placesOf,
+  putBack,
   renamed,
   tagged,
   withNew,
@@ -29,23 +31,14 @@ export const renameVoicing = (store: VoicingsStore, id: string, name: string) =>
 export const duplicateVoicing = (store: VoicingsStore, id: string, name: string) =>
   change(store, (library) => duplicated(library, id, name))
 
-export const moveVoicing = (store: VoicingsStore, id: string, folder: string | null) =>
-  change(store, (library) => moved(library, id, folder))
+export const moveVoicings = (store: VoicingsStore, ids: readonly string[], folder: string | null) =>
+  change(store, (library) => moved(library, ids, folder))
 
-export const tagVoicing = (store: VoicingsStore, id: string, tag: string) =>
-  change(store, (library) => tagged(library, id, tag))
+export const tagVoicings = (store: VoicingsStore, ids: readonly string[], tag: string) =>
+  change(store, (library) => tagged(library, ids, tag))
 
-export function deleteVoicing(store: VoicingsStore, id: string): () => void {
-  const at = store.getState().voicings.findIndex((each) => each.id === id)
-  const gone = store.getState().voicings[at]
-  change(store, (library) => without(library, id))
-  return () =>
-    change(store, (library) =>
-      !gone || library.voicings.some((each) => each.id === id)
-        ? library
-        : {
-            ...library,
-            voicings: [...library.voicings.slice(0, at), gone, ...library.voicings.slice(at)],
-          },
-    )
+export function deleteVoicings(store: VoicingsStore, ids: readonly string[]): () => void {
+  const gone = placesOf(store.getState(), ids)
+  change(store, (library) => without(library, ids))
+  return () => change(store, (library) => putBack(library, gone))
 }

@@ -7,6 +7,7 @@ import { useWakeLock } from '@/shared/lib'
 import {
   beatHeard,
   beatSounds,
+  clicksAtVolume,
   goOnFrom,
   mutedBar,
   plannedBeats,
@@ -64,18 +65,6 @@ export interface Metronome extends MetronomeSettings {
   tap(): void
 }
 
-function atVolume(
-  sounds: ReturnType<typeof beatSounds>,
-  volume: number,
-): ReturnType<typeof beatSounds> {
-  const share = volume / 100
-  return sounds.map((sound) =>
-    sound.kind === 'click'
-      ? { ...sound, gain: (sound.gain ?? 1) * share }
-      : { ...sound, velocity: sound.velocity * share },
-  )
-}
-
 export function useMetronome(): Metronome {
   const { audio } = useServices()
   const store = useSettingsStoreApi()
@@ -96,7 +85,10 @@ export function useMetronome(): Metronome {
     for (const beat of beats)
       if (!mutedBar(beat.bar, trainerOf(settings.trainer)))
         audio.play(
-          atVolume(beatSounds(settings, beat.beat, 60 / tempoOf(time, beat.bar)), settings.volume),
+          clicksAtVolume(
+            beatSounds(settings, beat.beat, 60 / tempoOf(time, beat.bar)),
+            settings.volume,
+          ),
           beat.at,
         )
     current.next = next

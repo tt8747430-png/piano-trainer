@@ -1,5 +1,5 @@
 import { Link, useSearch } from '@tanstack/react-router'
-import { Piano, Plus, SearchX } from 'lucide-react'
+import { Folder, Piano, Plus, SearchX, Tag, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
@@ -11,14 +11,15 @@ import {
   type SavedVoicing,
 } from '@/entities/voicing-library'
 import {
-  deleteVoicing,
+  deleteVoicings,
   duplicateVoicing,
   saveNewVoicing,
   useVoicingWords,
 } from '@/features/manage-voicings'
-import { useSetSearch } from '@/shared/lib'
+import { useLongPress, useSetSearch } from '@/shared/lib'
 import {
   BackButton,
+  CheckMark,
   ChoiceChips,
   Fab,
   FloatingActions,
@@ -31,6 +32,9 @@ import {
   sayUndo,
   ScreenHeader,
   SearchField,
+  SelectAct,
+  SelectDock,
+  type MenuAction,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SAMPLE } from '../model/sample'
@@ -42,12 +46,13 @@ import { VoicingSheet } from './VoicingSheet'
 
 type Open =
   | { readonly sheet: 'new' }
-  | { readonly sheet: 'edit' | 'rename' | 'move' | 'tags'; readonly voicing: SavedVoicing }
+  | { readonly sheet: 'edit' | 'rename'; readonly voicing: SavedVoicing }
+  | { readonly sheet: 'move' | 'tags'; readonly voicings: readonly SavedVoicing[] }
 
 const ALL = ''
 
 export function VoicingsPage() {
-  const { t } = useTranslation(['practice', 'common'])
+  const { t } = useTranslation(['practice', 'common', 'songs'])
   const view = useSearch({ from: '/shell/practice/chords/voicings' })
   const setView = useSetSearch<VoicingsView>()
   const store = useVoicingsStoreApi()
@@ -63,7 +68,43 @@ export function VoicingsPage() {
   const tag = tags.includes(view.tag) ? view.tag : ALL
   const shown = sections(voicings, view.q, tag === ALL ? null : tag)
   const none = voicings.length === 0
-  const close = () => setOpen(null)
+  const [selecting, setSelecting] = useState(false)
+  const [chosen, setChosen] = useState<ReadonlySet<string>>(new Set())
+  const picked = shown.flatMap((section) =>
+    section.voicings.filter((voicing) => chosen.has(voicing.id)),
+  )
+  const pickedIds = picked.map((voicing) => voicing.id)
+  const selectOn = selecting && !none
+  const startSelect = (first?: string) => {
+    setSelecting(true)
+    setChosen(new Set(first ? [first] : []))
+  }
+  const exitSelect = () => {
+    setSelecting(false)
+    setChosen(new Set())
+  }
+  const toggle = (id: string) =>
+    setChosen((was) => {
+      const next = new Set(was)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+  const close = () => {
+    setOpen(null)
+    if (selectOn) exitSelect()
+  }
+  const deletePicked = () => {
+    const [first] = picked
+    if (!first) return
+    sayUndo(
+      picked.length === 1
+        ? t('voicings.deleted', { name: first.name })
+        : t('voicings.deletedMany', { count: picked.length }),
+      deleteVoicings(store, pickedIds),
+    )
+    exitSelect()
+  }
   const trySample = () => {
     const name = t('voicings.sampleName')
     saveNewVoicing(store, { ...SAMPLE, name })
@@ -94,33 +135,49 @@ export function VoicingsPage() {
     {
       key: 'move',
       label: t('voicings.menu.move'),
-      onSelect: () => show({ sheet: 'move', voicing }),
+      onSelect: () => show({ sheet: 'move', voicings: [voicing] }),
     },
     {
       key: 'tags',
       label: t('voicings.menu.tags'),
-      onSelect: () => show({ sheet: 'tags', voicing }),
+      onSelect: () => show({ sheet: 'tags', voicings: [voicing] }),
     },
     {
       key: 'delete',
       label: t('voicings.menu.delete'),
       destructive: true,
       onSelect: () =>
-        sayUndo(t('voicings.deleted', { name: voicing.name }), deleteVoicing(store, voicing.id)),
+        sayUndo(t('voicings.deleted', { name: voicing.name }), deleteVoicings(store, [voicing.id])),
     },
   ]
+  const selectButton = selectOn ? (
+    <Button variant="bar" onClick={exitSelect}>
+      {t('songs:select.cancel')}
+    </Button>
+  ) : none ? null : (
+    <Button variant="bar" onClick={() => startSelect()}>
+      {t('songs:select.start')}
+    </Button>
+  )
   return (
     <div className="flex flex-col pb-44">
       <ScreenHeader
-        title={t('voicings.title')}
+        title={selectOn ? t('songs:select.count', { count: picked.length }) : t('voicings.title')}
         large
         back={<BackButton />}
-        tools={none ? null : <div className="hidden w-105 lg:block">{search}</div>}
+        tools={
+          none ? null : (
+            <div className="flex items-center gap-3">
+              {selectButton}
+              <div className="hidden w-105 lg:block">{search}</div>
+            </div>
+          )
+        }
       />
       <div className="mt-2 flex flex-col gap-4 lg:mt-6 lg:max-w-220">
         {none ? null : (
           <>
-            <div className="lg:hidden">{search}</div>
+            {selectOn ? null : <div className="lg:hidden">{search}</div>}
             {tags.length > 0 ? (
               <ChoiceChips<string>
                 label={t('voicings.tags')}
@@ -181,36 +238,46 @@ export function VoicingsPage() {
                 size="place"
               >
                 {section.voicings.map((voicing) => (
-                  <li key={voicing.id}>
-                    <Row
-                      as="link"
-                      size="place"
-                      opens={false}
-                      lead={<MiniKeys keys={voicing.keys} />}
-                      title={voicing.name}
-                      detail={`${words.chord(voicing)} · ${words.notes(voicing)}`}
-                      render={
-                        <Link
-                          to="/practice/chords/voicings/$voicingId"
-                          params={{ voicingId: voicing.id }}
-                        />
-                      }
-                      controls={
-                        <MoreMenu
-                          on="row"
-                          label={t('voicings.more', { name: voicing.name })}
-                          actions={actionsOf(voicing)}
-                        />
-                      }
-                    />
-                  </li>
+                  <VoicingRow
+                    key={voicing.id}
+                    voicing={voicing}
+                    detail={`${words.chord(voicing)} · ${words.notes(voicing)}`}
+                    more={t('voicings.more', { name: voicing.name })}
+                    actions={actionsOf(voicing)}
+                    picking={selectOn}
+                    picked={chosen.has(voicing.id)}
+                    onPick={() => toggle(voicing.id)}
+                    onSelect={() => startSelect(voicing.id)}
+                  />
                 ))}
               </Group>
             ))}
           </div>
         )}
       </div>
-      {none ? null : (
+      {none ? null : selectOn ? (
+        <SelectDock label={t('songs:select.actions')}>
+          <SelectAct
+            label={t('voicings.menu.move')}
+            icon={Folder}
+            onClick={() => show({ sheet: 'move', voicings: picked })}
+            disabled={picked.length === 0}
+          />
+          <SelectAct
+            label={t('voicings.menu.tags')}
+            icon={Tag}
+            onClick={() => show({ sheet: 'tags', voicings: picked })}
+            disabled={picked.length === 0}
+          />
+          <SelectAct
+            label={t('voicings.menu.delete')}
+            icon={Trash2}
+            onClick={deletePicked}
+            disabled={picked.length === 0}
+            destructive
+          />
+        </SelectDock>
+      ) : (
         <FloatingActions>
           <Fab label={t('voicings.new')} icon={Plus} onClick={() => show({ sheet: 'new' })} />
         </FloatingActions>
@@ -222,8 +289,62 @@ export function VoicingsPage() {
         onClose={close}
       />
       <RenameSheet voicing={open?.sheet === 'rename' ? open.voicing : undefined} onClose={close} />
-      <FolderSheet voicing={open?.sheet === 'move' ? open.voicing : undefined} onClose={close} />
-      <TagsSheet voicing={open?.sheet === 'tags' ? open.voicing : undefined} onClose={close} />
+      <FolderSheet voicings={open?.sheet === 'move' ? open.voicings : undefined} onClose={close} />
+      <TagsSheet
+        ids={open?.sheet === 'tags' ? open.voicings.map((each) => each.id) : undefined}
+        onClose={close}
+      />
     </div>
+  )
+}
+
+function VoicingRow({
+  voicing,
+  detail,
+  more,
+  actions,
+  picking,
+  picked,
+  onPick,
+  onSelect,
+}: {
+  voicing: SavedVoicing
+  detail: string
+  more: string
+  actions: readonly MenuAction[]
+  picking: boolean
+  picked: boolean
+  onPick: () => void
+  onSelect: () => void
+}) {
+  const press = useLongPress({ onLongPress: onSelect })
+  return (
+    <li>
+      {picking ? (
+        <Row
+          size="place"
+          trigger={{ role: 'checkbox', 'aria-checked': picked }}
+          onClick={onPick}
+          mark={<CheckMark checked={picked} />}
+          lead={<MiniKeys keys={voicing.keys} />}
+          title={voicing.name}
+          detail={detail}
+        />
+      ) : (
+        <Row
+          as="link"
+          size="place"
+          opens={false}
+          press={press}
+          lead={<MiniKeys keys={voicing.keys} />}
+          title={voicing.name}
+          detail={detail}
+          render={
+            <Link to="/practice/chords/voicings/$voicingId" params={{ voicingId: voicing.id }} />
+          }
+          controls={<MoreMenu on="row" label={more} actions={actions} />}
+        />
+      )}
+    </li>
   )
 }

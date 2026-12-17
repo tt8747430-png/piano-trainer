@@ -135,6 +135,7 @@ export const practice: LocaleResources['practice'] = {
     chordsInScale: 'Аккорды: {{scale}}',
     onCircleOfFifths: 'На квинтовом круге',
     practiseIn: 'Отработать {{scale}} в плеере',
+    jam: 'Джем',
     settings: 'Настройки гаммы',
     compare: { label: 'Сравнить с', none: 'Ни с чем' },
     label: 'Гамма',
@@ -423,6 +424,10 @@ export const practice: LocaleResources['practice'] = {
     add: 'Добавить',
     moved: 'Перенесено в «{{folder}}»',
     deleted: '«{{name}}» удалено',
+    deletedMany_one: '{{count}} расположение удалено',
+    deletedMany_few: '{{count}} расположения удалены',
+    deletedMany_many: '{{count}} расположений удалено',
+    deletedMany_other: '{{count}} расположения удалены',
     drill: {
       keyOf: '{{name}} · тональность {{at}} из 12',
       play: 'Сыграйте расположение',

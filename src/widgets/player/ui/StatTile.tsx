@@ -14,11 +14,10 @@ export function StatTile({
       <dt className="order-3 pt-1.5 text-footnote leading-natural font-semibold text-muted-foreground">
         {label}
       </dt>
-      <dd className="order-1 text-long-title leading-natural font-bold tracking-title whitespace-nowrap tabular-nums">
-        {figure}
+      <dd className="order-1 flex flex-wrap items-baseline gap-x-1 text-long-title leading-natural font-bold tracking-title tabular-nums">
+        <span className="whitespace-nowrap">{figure}</span>
         {unit ? (
-          <span className="text-subhead font-semibold tracking-normal text-muted-foreground">
-            {' '}
+          <span className="text-subhead font-semibold tracking-normal whitespace-nowrap text-muted-foreground">
             {unit}
           </span>
         ) : null}

@@ -1,17 +1,30 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { exercisesIn, type Exercise } from '@/entities/exercise'
+import { jamPool } from '@/features/jam'
 import { localText, useLocale, useScaleName } from '@/shared/i18n'
 import {
+  keyParam,
   noteParam,
   printedNote,
+  printedSymbol,
+  qualitySuffix,
   spellScale,
+  type Key,
   type ScaleKind,
   type SpelledNote,
 } from '@/shared/lib/music'
 import { Group, PlayTile, Row } from '@/shared/ui'
 
 const SCALE_EXERCISES = exercisesIn('scales')
+
+const jamKey = (root: SpelledNote, kind: ScaleKind): Key | null =>
+  kind === 'major' || kind === 'natural' ? { tonic: root, minor: kind === 'natural' } : null
+
+const jamLine = (key: Key): string =>
+  jamPool(key, ['triads'])
+    .map((chord) => printedNote(chord.root) + printedSymbol(qualitySuffix(chord.quality)))
+    .join(' · ')
 
 function opening(id: Exercise['id'], names: readonly string[]): string {
   const at = (step: number) => names[((step % names.length) + names.length) % names.length] ?? ''
@@ -36,6 +49,7 @@ export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleK
   const locale = useLocale()
   const scaleName = useScaleName()
   const names = spellScale(root, kind).map((tone) => printedNote(tone.note))
+  const jam = jamKey(root, kind)
   return (
     <Group tag="h3" list title={t('scales.practiseIn', { scale: scaleName(root, kind) })}>
       {SCALE_EXERCISES.filter((exercise) => exercise.fields.kind?.includes(kind) !== false).map(
@@ -58,6 +72,18 @@ export function ScaleExercises({ root, kind }: { root: SpelledNote; kind: ScaleK
           </li>
         ),
       )}
+      {jam ? (
+        <li>
+          <Row
+            as="link"
+            size="place"
+            lead={<PlayTile />}
+            title={t('scales.jam')}
+            detail={jamLine(jam)}
+            render={<Link to="/play/jam" search={{ key: keyParam(jam) }} />}
+          />
+        </li>
+      ) : null}
     </Group>
   )
 }

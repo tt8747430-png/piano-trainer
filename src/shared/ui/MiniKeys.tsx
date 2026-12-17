@@ -40,7 +40,7 @@ export function MiniKeys({
         <span
           key={midi}
           className={cn(
-            'key-face-white absolute top-0 h-full rounded-b-[5px] border-e border-border',
+            'absolute top-0 h-full rounded-b-[5px] border-e border-border',
             held.has(midi) ? fill : 'bg-[var(--key-white)]',
           )}
           style={{ left: `${i * WIDTH}%`, width: `${WIDTH}%` }}
@@ -53,14 +53,13 @@ export function MiniKeys({
               <span
                 key={midi + 1}
                 className={cn(
-                  'key-face-black absolute top-0 z-10 h-7 rounded-b-[3px]',
+                  'absolute top-0 z-10 h-7 rounded-b-[3px]',
                   held.has(midi + 1) ? fill : 'bg-[var(--key-black)]',
                 )}
                 style={{ left: `${(i + 1) * WIDTH - BLACK_WIDTH / 2}%`, width: `${BLACK_WIDTH}%` }}
               />,
             ],
       )}
-      <span className="key-felt absolute inset-x-0 top-0 z-20" />
     </div>
   )
 }

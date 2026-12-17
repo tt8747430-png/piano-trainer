@@ -6,28 +6,33 @@ import {
   useVoicingsStoreApi,
   type SavedVoicing,
 } from '@/entities/voicing-library'
-import { moveVoicing } from '@/features/manage-voicings'
+import { moveVoicings } from '@/features/manage-voicings'
 import { Group, MakeSheet, Row, say } from '@/shared/ui'
 import { AddField } from './AddField'
 
 export function FolderSheet({
-  voicing,
+  voicings,
   onClose,
 }: {
-  voicing: SavedVoicing | undefined
+  voicings: readonly SavedVoicing[] | undefined
   onClose: () => void
 }) {
   const { t } = useTranslation('practice')
   const store = useVoicingsStoreApi()
   const folders = foldersOf(useVoicings(selectVoicings))
   const move = (folder: string | null) => {
-    if (voicing) moveVoicing(store, voicing.id, folder)
+    if (voicings)
+      moveVoicings(
+        store,
+        voicings.map((each) => each.id),
+        folder,
+      )
     say(t('voicings.moved', { folder: folder ?? t('voicings.noFolder') }))
     onClose()
   }
   return (
     <MakeSheet
-      open={voicing !== undefined}
+      open={voicings !== undefined}
       onOpenChange={(next) => {
         if (!next) onClose()
       }}
@@ -40,7 +45,11 @@ export function FolderSheet({
             <Row
               as="check"
               title={folder ?? t('voicings.noFolder')}
-              checked={voicing?.folder === folder}
+              checked={
+                voicings !== undefined &&
+                voicings.length > 0 &&
+                voicings.every((each) => each.folder === folder)
+              }
               onCheckedChange={() => move(folder)}
             />
           </li>
