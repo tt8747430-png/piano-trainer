@@ -9,16 +9,28 @@ import { songOfMusicXml, type SongFileResult } from '../model/song-of-music-xml'
 import { ImportSheet, type ImportState } from './ImportSheet'
 import { PasteSheet } from './PasteSheet'
 
-export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
-  choose: () => void
-  importFile: (file: File) => void
-  view: ReactNode
-} {
+interface FileImport {
+  readonly choose: () => void
+  readonly importFile: (file: File) => void
+  readonly view: ReactNode
+}
+
+export function useSongImport(keep: (song: SharedSong) => OwnSongId): FileImport {
   const navigate = useNavigate()
+  return useFileImport('song', (song) => {
+    const id = keep(song)
+    return () => void navigate({ to: '/songs/$pieceId', params: { pieceId: id } })
+  })
+}
+
+export function useFileImport(
+  into: 'song' | 'version',
+  land: (song: SharedSong) => () => void,
+): FileImport {
   const report = useReportError()
   const picker = useRef<HTMLInputElement>(null)
   const [state, setState] = useState<ImportState>({ kind: 'idle' })
-  const [made, setMade] = useState<OwnSongId | null>(null)
+  const [made, setMade] = useState<{ readonly open: () => void } | null>(null)
   const [pasting, setPasting] = useState<{
     readonly open: boolean
     readonly text: string
@@ -26,8 +38,6 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
   }>({ open: false, text: '', name: null })
   const laptop = useMediaQuery(LAPTOP)
   const reading = useRef(0)
-  const openSong = (id: OwnSongId) =>
-    void navigate({ to: '/songs/$pieceId', params: { pieceId: id } })
   const importFile = (file: File) => {
     const ticket = (reading.current += 1)
     setState({ kind: 'reading', name: file.name })
@@ -56,8 +66,7 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
       setState({ kind: 'failed', name, problem: read.problem })
       return
     }
-    const id = keep(read.song)
-    setMade(id)
+    setMade({ open: land(read.song) })
     setState({ kind: 'done', title: read.song.title, leftOut: read.leftOut })
   }
   const chooseMidi = (choice: MidiImportChoice) =>
@@ -95,6 +104,7 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
         }}
       />
       <ImportSheet
+        into={into}
         state={state}
         onChoose={pick}
         onPaste={() => {
@@ -111,7 +121,7 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
         }}
         onOpen={() => {
           setState({ kind: 'idle' })
-          if (made) openSong(made)
+          made?.open()
         }}
       />
       <PasteSheet
@@ -127,9 +137,9 @@ export function useSongImport(keep: (song: SharedSong) => OwnSongId): {
         }}
         onClose={() => setPasting({ open: false, text: '', name: null })}
         onCreate={({ song }) => {
-          const id = keep(song)
+          const open = land(song)
           setPasting({ open: false, text: '', name: null })
-          openSong(id)
+          open()
         }}
       />
     </>

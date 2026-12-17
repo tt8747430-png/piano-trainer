@@ -1,6 +1,6 @@
 import { Radio } from '@base-ui/react/radio'
 import { RadioGroup } from '@base-ui/react/radio-group'
-import { Check, MoreHorizontal, Plus } from 'lucide-react'
+import { Check, FileUp, MoreHorizontal, Plus } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
@@ -31,6 +31,7 @@ export function VersionsPanel({
   maxName,
   onPick,
   onNew,
+  onImport,
   onRename,
   onSetDefault,
   onDelete,
@@ -41,6 +42,7 @@ export function VersionsPanel({
   maxName: number
   onPick: (id: string) => void
   onNew: () => void
+  onImport: () => void
   onRename: (id: string, name: string) => boolean
   onSetDefault: (id: string) => void
   onDelete: (id: string) => void
@@ -120,6 +122,16 @@ export function VersionsPanel({
             <Plus className="size-4" />
           </Slot>
           <span className="flex-1">{t('versions.new')}</span>
+        </button>
+        <button
+          type="button"
+          onClick={onImport}
+          className={cn(rowLook, laptop ? 'min-h-11' : 'min-h-12', 'line-t')}
+        >
+          <Slot>
+            <FileUp className="size-4" />
+          </Slot>
+          <span className="flex-1">{t('versions.importFile')}</span>
         </button>
       </RadioGroup>
       <NewSheet

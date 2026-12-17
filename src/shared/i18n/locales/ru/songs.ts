@@ -578,6 +578,7 @@ export const songs: LocaleResources['songs'] = {
     reading: 'Читаем {{name}}…',
     leftOut: 'Не вошло в песню',
     open: 'Открыть песню',
+    openVersion: 'Открыть версию',
     failed: 'Не удалось импортировать {{name}}',
     problem: {
       'not-read':

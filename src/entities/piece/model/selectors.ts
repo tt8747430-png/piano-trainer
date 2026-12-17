@@ -182,6 +182,15 @@ export const selectSongVersions = (
   id: string,
 ): SongVersions => state.songVersions[id] ?? NO_VERSIONS
 
+export const selectVersionMusic = (
+  state: Pick<PiecesState, 'songVersions'>,
+  id: string,
+  version: string | undefined,
+): PieceMusic | undefined =>
+  version === undefined
+    ? undefined
+    : state.songVersions[id]?.list.find((each) => each.id === version)?.music
+
 export const selectRecordingSync = (
   state: Pick<PiecesState, 'recordingSync'>,
   id: string,

@@ -177,6 +177,7 @@ export { useDraftActs, type DraftAct } from './ui/use-draft-acts'
 export { RemoveGroup } from './ui/RemoveGroup'
 export { VersionsDialog } from './ui/VersionsDialog'
 export {
+  addMusicVersion,
   addSongVersion,
   deleteSongVersion,
   renameSongVersion,

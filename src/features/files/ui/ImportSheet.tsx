@@ -37,6 +37,7 @@ export function ImportSheet({
   onImportMidi,
   onPrinted,
   onImportPrinted,
+  into,
   onClose,
   onOpen,
 }: {
@@ -47,6 +48,7 @@ export function ImportSheet({
   onImportMidi: () => void
   onPrinted: (part: number, concert: boolean) => void
   onImportPrinted: () => void
+  into: 'song' | 'version'
   onClose: () => void
   onOpen: () => void
 }) {
@@ -69,7 +71,7 @@ export function ImportSheet({
           </Button>
         ) : state.kind === 'done' ? (
           <Button size="lg" className="w-full" onClick={onOpen}>
-            {t('import.open')}
+            {into === 'song' ? t('import.open') : t('import.openVersion')}
           </Button>
         ) : state.kind === 'failed' ? (
           <Button size="lg" variant="soft" className="w-full" onClick={onChoose}>

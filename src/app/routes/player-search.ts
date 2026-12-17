@@ -280,6 +280,7 @@ const readEditSearch = (raw: Raw): EditSearch => ({
   ...withPanel(editorPanelOf(raw.panel)),
   ...(raw.lower === 'properties' ? { lower: 'properties' as const } : {}),
   ...(isLayoutRef(raw.beside) ? { beside: raw.beside } : {}),
+  ...(typeof raw.ver === 'string' && /^v[1-9]\d*$/.test(raw.ver) ? { ver: raw.ver } : {}),
 })
 export const editSearch = routeSearch(readEditSearch, EDIT_DEFAULTS)
 

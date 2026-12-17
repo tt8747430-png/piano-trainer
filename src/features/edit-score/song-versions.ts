@@ -2,6 +2,7 @@ import {
   isBuiltInVersion,
   selectSongVersions,
   VERSION_NAME_MAX,
+  type PieceMusic,
   type PiecesStore,
   type SongVersions,
   type VersionParams,
@@ -28,6 +29,38 @@ export function addSongVersion(
     next: versions.next + 1,
   })
   return id
+}
+
+export function addMusicVersion(
+  store: PiecesStore,
+  song: string,
+  name: string,
+  { title: _title, ...music }: PieceMusic,
+): string | null {
+  const kept = named(name)
+  if (!kept) return null
+  const versions = selectSongVersions(store.getState(), song)
+  const id = `v${versions.next}`
+  write(store, song, {
+    ...versions,
+    list: [...versions.list, { id, name: kept, params: {}, music }],
+    next: versions.next + 1,
+  })
+  return id
+}
+
+export function saveVersionMusic(
+  store: PiecesStore,
+  song: string,
+  id: string,
+  { title: _title, ...music }: PieceMusic,
+): void {
+  const versions = selectSongVersions(store.getState(), song)
+  if (!versions.list.some((each) => each.id === id && each.music)) return
+  write(store, song, {
+    ...versions,
+    list: versions.list.map((each) => (each.id === id ? { ...each, music } : each)),
+  })
 }
 
 export function renameSongVersion(

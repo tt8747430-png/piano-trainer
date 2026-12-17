@@ -52,6 +52,8 @@ export const player = {
     more: '{{name}}: more',
     default: 'Default',
     new: 'New version',
+    importFile: 'Import a file as a version…',
+    ownScore: 'Own score',
     rename: 'Rename…',
     setDefault: 'Set as default',
     delete: 'Delete version',

@@ -1,4 +1,5 @@
 import { isRecord } from '@/shared/lib'
+import type { PieceMusic } from './music'
 
 const BUILT_IN_VERSIONS = ['original', 'simple', 'easy'] as const
 export type BuiltInVersion = (typeof BUILT_IN_VERSIONS)[number]
@@ -9,7 +10,10 @@ export interface SavedVersion {
   readonly id: string
   readonly name: string
   readonly params: VersionParams
+  readonly music?: PieceMusic
 }
+
+export type MusicReader = (saved: unknown) => PieceMusic | null
 
 export interface SongVersions {
   readonly list: readonly SavedVersion[]
@@ -54,18 +58,20 @@ function paramsOf(value: unknown): VersionParams {
   return kept
 }
 
-function savedVersionOf(value: unknown): SavedVersion | null {
+function savedVersionOf(value: unknown, readMusic: MusicReader): SavedVersion | null {
   if (!isRecord(value) || typeof value.id !== 'string' || !SAVED_ID.test(value.id)) return null
   const name = typeof value.name === 'string' ? value.name.trim().slice(0, VERSION_NAME_MAX) : ''
   if (!name) return null
-  return { id: value.id, name, params: paramsOf(value.params) }
+  if (value.music === undefined) return { id: value.id, name, params: paramsOf(value.params) }
+  const music = readMusic(value.music)
+  return music ? { id: value.id, name, params: {}, music } : null
 }
 
-export function songVersionsOf(value: unknown): SongVersions | null {
+export function songVersionsOf(value: unknown, readMusic: MusicReader): SongVersions | null {
   if (!isRecord(value)) return null
   const seen = new Set<string>()
   const list = (Array.isArray(value.list) ? value.list : []).flatMap((each) => {
-    const version = savedVersionOf(each)
+    const version = savedVersionOf(each, readMusic)
     if (!version || seen.has(version.id)) return []
     seen.add(version.id)
     return [version]

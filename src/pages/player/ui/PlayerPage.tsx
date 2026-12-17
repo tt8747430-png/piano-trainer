@@ -1,7 +1,7 @@
 import { Link, useParams, useSearch, useNavigate } from '@tanstack/react-router'
 import { ArrowUpDown, Highlighter } from 'lucide-react'
 import { useShallow } from 'zustand/react/shallow'
-import { useEffect, useEffectEvent, useState } from 'react'
+import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   entryTitles,
@@ -12,6 +12,8 @@ import {
   musicOf,
   printedHeader,
   harmonyOfVersion,
+  pieceInVersion,
+  selectVersionMusic,
   harmonyVersionId,
   isBuiltInVersion,
   selectHasVersion,
@@ -255,7 +257,12 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
           void navigate({
             to: '/edit/$pieceId',
             params: { pieceId: piece.id },
-            search: bar > 0 ? { bar: bar + 1 } : {},
+            search: {
+              ...(bar > 0 ? { bar: bar + 1 } : {}),
+              ...(versions.list.some((each) => each.id === openVersion && each.music)
+                ? { ver: openVersion }
+                : {}),
+            },
             replace: true,
           })
         }
@@ -379,11 +386,13 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
 export function PlayerPage() {
   const { pieceId } = useParams({ from: '/full-screen/play/$pieceId' })
   const { t } = useTranslation('common')
-  const { app } = useSearch({ from: '/full-screen/play/$pieceId' })
+  const { app, ver } = useSearch({ from: '/full-screen/play/$pieceId' })
   const repertoire = useRepertoire()
   const own = usePieces((state) => selectHasVersion(state, pieceId))
+  const music = usePieces((state) => selectVersionMusic(state, pieceId, ver))
   const original = own && app ? repertoire.original(pieceId) : undefined
-  const piece = original && isPiece(original) ? original : repertoire.piece(pieceId)
+  const main = original && isPiece(original) ? original : repertoire.piece(pieceId)
+  const piece = useMemo(() => main && pieceInVersion(main, music), [main, music])
   if (!piece) {
     return (
       <NotFound>

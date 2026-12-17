@@ -56,6 +56,8 @@ export const player: LocaleResources['player'] = {
     more: '{{name}}: ещё',
     default: 'По умолчанию',
     new: 'Новая версия',
+    importFile: 'Импортировать файл как версию…',
+    ownScore: 'Своя партитура',
     rename: 'Переименовать…',
     setDefault: 'Открывать первой',
     delete: 'Удалить версию',

@@ -550,6 +550,7 @@ export const songs = {
     reading: 'Reading {{name}}…',
     leftOut: 'Left out',
     open: 'Open song',
+    openVersion: 'Open version',
     failed: 'Can’t import {{name}}',
     problem: {
       'not-read': 'The file couldn’t be opened. Choose it again, or save it on this device first.',

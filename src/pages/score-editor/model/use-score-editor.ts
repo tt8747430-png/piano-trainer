@@ -136,7 +136,7 @@ export function useScoreEditor(
         if (target.kind === 'original' || target.kind === 'example') target.save(music)
         else {
           saveMusic(pieces, savingTo(target), music)
-          recordMoment(moments, target.id, target.music, music, Date.now())
+          if (!target.ver) recordMoment(moments, target.id, target.music, music, Date.now())
         }
       },
       startMode === 'insert',

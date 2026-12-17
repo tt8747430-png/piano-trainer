@@ -6,8 +6,10 @@ import { printedHeader } from './song-facts'
 import {
   defaultLyricsStaff,
   lyricsStaff,
+  isDegreePiece,
   type ChartPiece,
   type KeyText,
+  type Piece,
   type PieceStaff,
   type Section,
   type StaffName,
@@ -104,6 +106,9 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
     },
     title,
   )
+
+export const pieceInVersion = (piece: Piece, music: PieceMusic | undefined): Piece =>
+  music && !isDegreePiece(piece) ? withMusic(piece, music) : piece
 
 const sameText = (a: { en: string; ru: string } | undefined, b: typeof a) =>
   a?.en === b?.en && a?.ru === b?.ru

@@ -27,7 +27,14 @@ export {
   pieceFit,
   sectionCount,
 } from './model/chart'
-export { keyText, musicOf, readMusic, sameMusic, type PieceMusic } from './model/music'
+export {
+  keyText,
+  musicOf,
+  pieceInVersion,
+  readMusic,
+  sameMusic,
+  type PieceMusic,
+} from './model/music'
 export { MOST_BARS_IN_AN_ODD_BAR } from './model/parse-chart'
 export { HAND_IDS, type HandId } from './model/parse-hands'
 export {
@@ -190,6 +197,7 @@ export {
   selectOwnSong,
   selectRecordingSync,
   selectSongVersions,
+  selectVersionMusic,
   selectVersion,
   versionableEntry,
 } from './model/selectors'

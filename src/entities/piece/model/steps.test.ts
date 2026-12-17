@@ -109,7 +109,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(30)
+    expect(PIECES_VERSION).toBe(31)
     expect(state.songs[0]?.sections).toEqual(sung.sections)
   })
 

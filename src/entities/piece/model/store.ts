@@ -61,7 +61,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 30
+export const PIECES_VERSION = 31
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -512,7 +512,7 @@ function sanitize(persisted: unknown, current: PiecesState, setAside: SetAside):
   const songVersions: Record<string, SongVersions> = {}
   if (isRecord(saved.songVersions)) {
     for (const [id, value] of Object.entries(saved.songVersions)) {
-      const read = songVersionsOf(value)
+      const read = songVersionsOf(value, musicOfSaved)
       if (!read || lost(isRecord(value) ? (value.list ?? []) : [], read.list.length))
         setAside({ songVersions: { [id]: value } })
       if (read) songVersions[id] = same(read, current.songVersions[id])

@@ -19,6 +19,7 @@ export interface EditSearch {
   readonly panel?: Exclude<EditorPanel, 'notation'>
   readonly lower?: 'properties'
   readonly beside?: LayoutRef
+  readonly ver?: string
 }
 
 export interface ExampleSearch {

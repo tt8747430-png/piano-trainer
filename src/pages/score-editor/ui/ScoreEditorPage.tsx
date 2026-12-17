@@ -31,9 +31,9 @@ import { EditorGate } from './EditorGate'
 
 function Editing({ id }: { id: string }) {
   const { t } = useTranslation('common')
-  const { bar, credits } = useSearch({ from: '/full-screen/edit/$pieceId' })
+  const { bar, credits, ver } = useSearch({ from: '/full-screen/edit/$pieceId' })
   const pieces = usePiecesStoreApi()
-  const [target] = useState(() => editorTarget(pieces.getState(), id))
+  const [target] = useState(() => editorTarget(pieces.getState(), id, ver))
   const gone = usePieces(
     (state) => target?.kind === 'song' && selectOwnSong(state, target.id) === undefined,
   )

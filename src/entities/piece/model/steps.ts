@@ -150,6 +150,7 @@ export const PIECES_STEPS = {
   27: ticksDoubled,
   28: layoutIntoNotationAndScore,
   29: unchangedSave,
+  30: unchangedSave,
 } as const
 
 export const HISTORY_STEPS = { 1: layoutsDoubled, 2: historyLayoutIntoNotationAndScore } as const

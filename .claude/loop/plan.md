@@ -30,6 +30,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] (owner, 2026-12-17, tenth; local session) "fix the problem, and then we need to cleanup the otehr four branches so that we have only these two main and this cleanup branch. and after you clean up all hte branches and merge them into this branch, you neeed to check the what the other session is doingn on the main adn its progress and when it finihsed to merge this branch into the main and after that make a new branch called develop from the newes main commit and and the work would continue from this branch"
 
+- [ ] (owner, 2026-12-17, eleventh; local session) on the two old-history branches (keen-gates, piano-trainer-cor): "Port the WIP, then delete" (bundle them into the archive, rebuild the unfinished song-versions change on cleanup_branch, delete all four extra branches)
+
 ## Queue (open)
 
 - [ ] [branches] Merge the other four branches into cleanup_branch, then delete them, leaving only main and cleanup_branch (owner, tenth ask)

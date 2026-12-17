@@ -57,11 +57,13 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
       return {
         id: saved.id,
         name: saved.name,
-        sub: harmony
-          ? localText(harmony.name, locale)
-          : saved.params.pattern === undefined
-            ? t(`version.level.${levelOf(saved)}`)
-            : t('versions.withAccompaniment'),
+        sub: saved.music
+          ? t('versions.ownScore')
+          : harmony
+            ? localText(harmony.name, locale)
+            : saved.params.pattern === undefined
+              ? t(`version.level.${levelOf(saved)}`)
+              : t('versions.withAccompaniment'),
         builtIn: false,
       }
     }),
