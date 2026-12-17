@@ -24,8 +24,8 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: Group kind (progression styles, style families, exercise shelves and groups, figure groups)
-- Reached: Figures are rows: 72, 585 in all; merged
+- Item: Group kind (queued, not started)
+- Reached: Stopped on the owner's word after the figures
 
 ## The owner's asks, verbatim (open)
 
