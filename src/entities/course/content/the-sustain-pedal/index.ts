@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import pedalIntro from './pedal-intro'
 import handsAndFeet from './hands-and-feet'
@@ -16,7 +17,7 @@ const course: Course = {
   },
   weeks: 4,
   lessons: [pedalIntro, handsAndFeet, pedalChange, whenToChange],
-  songs: ['brahms-lullaby', 'aura-lee', 'shenandoah'],
+  songs: songsOf('the-sustain-pedal'),
 }
 
 export default course

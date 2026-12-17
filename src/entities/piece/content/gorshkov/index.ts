@@ -1,13 +1,9 @@
-import type { Collection } from '../../model/types'
-import metel from './metel'
-import olen from './olen'
-import romashki from './romashki'
-import wafriend from './wafriend'
+import type { CollectionPlan } from '../../model/types'
 
-const gorshkov: Collection = {
+const gorshkov: CollectionPlan = {
   id: 'gorshkov',
   name: { en: 'Gorshkov’s songs', ru: 'Песни курса Горшкова' },
-  entries: [romashki, olen, wafriend, metel],
+  entries: ['romashki', 'olen', 'wafriend', 'metel'],
 }
 
 export default gorshkov

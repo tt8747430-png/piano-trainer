@@ -6,7 +6,7 @@ import {
   selectIsHidden,
   type PatternsStore,
 } from '@/entities/pattern'
-import { METHOD_BOOK_PIECES } from '@/entities/piece'
+import { inMethodBook } from '@/entities/piece'
 
 export function patternPlace(state: ReturnType<PatternsStore['getState']>, ref: string): string {
   if (!isPatternId(ref)) return 'mine'
@@ -15,9 +15,7 @@ export function patternPlace(state: ReturnType<PatternsStore['getState']>, ref: 
 }
 
 export function studyPlace(pieceId: string): string {
-  const book = METHOD_BOOKS.find(({ id }) =>
-    METHOD_BOOK_PIECES[id]?.entries.some((entry) => entry.id === pieceId),
-  )
+  const book = METHOD_BOOKS.find(({ id }) => inMethodBook(id, pieceId))
   return book?.id ?? 'all'
 }
 export { AccompanimentPage } from '@/pages/accompaniment'

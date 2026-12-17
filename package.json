@@ -14,7 +14,8 @@
   },
   "scripts": {
     "dev": "vite",
-    "build": "NODE_OPTIONS=--max-old-space-size=4096 tsc -b && vite build",
+    "build": "npm run -s content && NODE_OPTIONS=--max-old-space-size=4096 tsc -b && vite build",
+    "content": "node scripts/content.mjs",
     "preview": "vite preview",
     "typecheck": "NODE_OPTIONS=--max-old-space-size=4096 tsc -b",
     "lint": "eslint . && npm run -s cycles",

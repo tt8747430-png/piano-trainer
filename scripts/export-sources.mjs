@@ -1,25 +1,19 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
 import { dirname } from 'node:path'
-import { fileURLToPath } from 'node:url'
 import { isDeepStrictEqual } from 'node:util'
-import { createServer } from 'vite'
+import { contentServer, root, snapshotKindRecords } from './content-files.mjs'
 
-const root = fileURLToPath(new URL('..', import.meta.url))
-const vite = await createServer({
-  root,
-  server: { middlewareMode: true, hmr: false },
-  appType: 'custom',
-  logLevel: 'error',
-})
+const vite = await contentServer()
 const { contentSources, compileSource } = await vite.ssrLoadModule(
   '/src/app/content/content-sources.ts',
 )
+const rows = await snapshotKindRecords(vite)
 
 const out = `${root}content-export/sources`
 rmSync(out, { recursive: true, force: true })
 const refused = []
 const counts = {}
-for (const { kind, id, source, catalog, body } of contentSources()) {
+for (const { kind, id, source, catalog, body } of contentSources(rows)) {
   const compiled = compileSource(kind, source, { ru: catalog })
   if (!compiled.ok || !isDeepStrictEqual(compiled.value, body)) refused.push(`${kind} ${id}`)
   const path = `${out}/${kind}/${id}`

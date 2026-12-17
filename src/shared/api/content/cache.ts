@@ -14,12 +14,13 @@ export interface ContentCache {
   remove(keys: readonly (readonly [ContentKind, string])[]): Promise<void>
 }
 
-const isContentItem = (value: unknown): value is ContentItem =>
+export const isContentItem = (value: unknown): value is ContentItem =>
   isRecord(value) &&
   typeof value.kind === 'string' &&
   isContentKind(value.kind) &&
   typeof value.id === 'string' &&
-  typeof value.version === 'string'
+  typeof value.version === 'string' &&
+  'body' in value
 
 const DATABASE = 'pt-content'
 const STORE = 'items'

@@ -5,7 +5,7 @@ import {
   harmonyChart,
   isDegreePiece,
   isPiece,
-  SONG_COLLECTIONS,
+  plannedSongCollections,
   type Piece,
 } from '@/entities/piece'
 import type { LocalText } from '@/shared/i18n'
@@ -50,12 +50,14 @@ function songsOf(piece: Piece): ChordSheetSong[] {
 }
 
 export function songShelves(): SongShelf[] {
-  return SONG_COLLECTIONS.map((collection) => ({
-    id: collection.id,
-    name: collection.name,
-    songs: [
-      ...collection.entries.flatMap((entry) => (isPiece(entry) ? songsOf(entry) : [])),
-      ...(collection.id === CHORD_SHEET_SET.shelf ? CHORD_SHEET_SET.songs : []),
-    ],
-  })).filter((shelf) => shelf.songs.length > 0)
+  return plannedSongCollections()
+    .map((collection) => ({
+      id: collection.id,
+      name: collection.name,
+      songs: [
+        ...collection.entries.flatMap((entry) => (isPiece(entry) ? songsOf(entry) : [])),
+        ...(collection.id === CHORD_SHEET_SET.shelf ? CHORD_SHEET_SET.songs : []),
+      ],
+    }))
+    .filter((shelf) => shelf.songs.length > 0)
 }

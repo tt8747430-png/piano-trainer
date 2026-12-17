@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import seventhsInASong from './sevenths-in-a-song'
 import ninthsInASong from './ninths-in-a-song'
@@ -17,7 +18,7 @@ const course: Course = {
   },
   weeks: 5,
   lessons: [seventhsInASong, ninthsInASong, thinkingInDegrees, chordPulse, melodicFiguration],
-  songs: ['romashki', 'olen', 'wafriend', 'metel'],
+  songs: songsOf('gorshkov'),
 }
 
 export default course

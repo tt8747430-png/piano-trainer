@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import seventhByTheKey from './seventh-by-the-key'
 import octavesAndChords from './octaves-and-chords'
@@ -35,33 +36,7 @@ const course: Course = {
     balanceOfAccompaniment,
     calledToPlayTwoExam,
   ],
-  songs: [
-    'molitva',
-    'zemlya',
-    'otchizna',
-    'dveri',
-    'angely',
-    'idti',
-    'posmotri',
-    'brat',
-    'prosti',
-    'posylaet',
-    'derznovenie',
-    'skala',
-    'vyshina',
-    'legenda',
-    'ktoya',
-    'vboge',
-    'buri',
-    'kryl',
-    'potoki',
-    'milost',
-    'nuzhdayus',
-    'vselennaya',
-    'letom',
-    'prostil',
-    'nebesa',
-  ],
+  songs: songsOf('called-to-play-2'),
 }
 
 export default course

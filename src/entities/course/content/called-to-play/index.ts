@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import playingByChords from './playing-by-chords'
 import majorAndMinorChords from './major-and-minor-chords'
@@ -35,32 +36,7 @@ const course: Course = {
     artOfAccompaniment,
     calledToPlayExam,
   ],
-  songs: [
-    'ex3',
-    'exm1',
-    'exm2',
-    'exm3',
-    'ex5',
-    'ex6',
-    'ex7',
-    'ex8',
-    'ex9',
-    'hgta',
-    'nojs',
-    'came',
-    'fellow',
-    'friend',
-    'glory',
-    'face',
-    'together',
-    'mercy',
-    'wonder',
-    'soon',
-    'house',
-    'lift',
-    'heaven',
-    'wander',
-  ],
+  songs: songsOf('called-to-play'),
 }
 
 export default course

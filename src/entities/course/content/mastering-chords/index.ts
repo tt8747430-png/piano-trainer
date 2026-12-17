@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import buildMajorChords from './build-major-chords'
 import buildMinorChords from './build-minor-chords'
@@ -16,7 +17,7 @@ const course: Course = {
   },
   weeks: 4,
   lessons: [buildMajorChords, buildMinorChords, majorInversions, minorInversions],
-  songs: [],
+  songs: songsOf('mastering-chords'),
 }
 
 export default course

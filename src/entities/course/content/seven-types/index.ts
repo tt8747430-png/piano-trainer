@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import sevenTypes from './seven-types'
 import accompanyingAHymn from './accompanying-a-hymn'
@@ -14,24 +15,7 @@ const course: Course = {
   },
   weeks: 4,
   lessons: [sevenTypes, accompanyingAHymn],
-  songs: [
-    'otche',
-    'amazing',
-    'silent',
-    'bz1',
-    'bz2',
-    'bz3',
-    'bz5',
-    'bz6',
-    'bz8',
-    'bz10',
-    'bz12',
-    'bz13',
-    'bz15',
-    'bz16',
-    'bz17',
-    'bz18',
-  ],
+  songs: songsOf('seven-types'),
 }
 
 export default course

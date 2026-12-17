@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import rhCDE from './rh-c-d-e'
 import rhFG from './rh-f-g'
@@ -20,7 +21,7 @@ const course: Course = {
   },
   weeks: 8,
   lessons: [rhCDE, rhFG, lhCBA, lhGF, bassEDC, bassBAGF, practiceOne, practiceTwo],
-  songs: [],
+  songs: songsOf('music-reading-training'),
 }
 
 export default course

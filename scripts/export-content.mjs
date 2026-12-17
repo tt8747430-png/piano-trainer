@@ -1,18 +1,15 @@
 import { mkdirSync, rmSync, writeFileSync } from 'node:fs'
-import { fileURLToPath } from 'node:url'
-import { createServer } from 'vite'
+import { contentServer, root, snapshotKindRecords } from './content-files.mjs'
 
-const root = fileURLToPath(new URL('..', import.meta.url))
-const vite = await createServer({
-  root,
-  server: { middlewareMode: true, hmr: false },
-  appType: 'custom',
-  logLevel: 'error',
-})
-const { exportContent } = await vite.ssrLoadModule('/src/app/content/export-content.ts')
-const { contentJsonSchemas } = await vite.ssrLoadModule('/src/app/content/content-json-schemas.ts')
+const vite = await contentServer()
+const load = (path) => vite.ssrLoadModule(path)
+const { contentJsonSchemas } = await load('/src/app/content/content-json-schemas.ts')
+const { contentProblems } = await load('/src/app/content/content-rows.ts')
+const { tsRows } = await load('/src/app/content/ts-rows.ts')
 
-const records = exportContent()
+const records = [...(await snapshotKindRecords(vite)), ...tsRows()]
+const problems = contentProblems(records)
+if (problems.length > 0) throw new Error(`Content is refused:\n${problems.join('\n')}`)
 const out = `${root}content-export`
 rmSync(out, { recursive: true, force: true })
 mkdirSync(out)

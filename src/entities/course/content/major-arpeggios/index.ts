@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import { arpeggioLesson, MAJOR_TONICS } from '../scale-lessons'
 import understanding from './understanding'
@@ -14,7 +15,7 @@ const course: Course = {
   },
   weeks: 13,
   lessons: [understanding, ...MAJOR_TONICS.map((tonic) => arpeggioLesson({ tonic, minor: false }))],
-  songs: [],
+  songs: songsOf('major-arpeggios'),
 }
 
 export default course

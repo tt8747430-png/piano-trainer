@@ -4,7 +4,7 @@ export default {
   entry: [
     'scripts/**/*.mjs',
     '.claude/**/*.mjs',
-    'src/app/content/export-content.ts',
+    'src/app/content/snapshot.ts',
     'src/app/content/content-json-schemas.ts',
     'src/app/content/content-sources.ts',
   ],

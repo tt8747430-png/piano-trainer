@@ -1,6 +1,6 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { COURSES, courseById, courseStepIds, type Course } from '@/entities/course'
+import { courseById, courseStepIds, isBundledCourse, type Course } from '@/entities/course'
 import { selectOwnCourse, useOwnLessons } from '@/entities/own-lessons'
 import { DraftPublishing, RemoveGroup, useCourseDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
@@ -65,7 +65,7 @@ export function CourseSettingsWindow({
             undo: t('settings.undo'),
           }}
         />
-        {editsContent(account) && !COURSES.some((each) => each.id === course.id) ? (
+        {editsContent(account) && !isBundledCourse(course.id) ? (
           <RemoveGroup
             kind="course"
             id={course.id}

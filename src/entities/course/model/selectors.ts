@@ -1,63 +1,58 @@
-import { keptContent } from '@/shared/api/content'
+import { bundledContent, keptContent } from '@/shared/api/content'
 import type { PieceId } from '@/entities/piece/@x/course'
 import { courseLessonStepId, type Stage, type StepId } from '@/entities/step/@x/course'
 import { parseLesson, type About, type Lesson } from '@/entities/lesson/@x/course'
-import { COURSES } from '../content'
-import { parseCourseOrder, parseCourseRecord } from './course-schema'
+import { COURSE_SHELF, songsOf } from '../content/shelf'
+import { parseCourseOrder, parseCourseRecord, type CourseOrder } from './course-schema'
 import { COURSE_ORDER_ID, inCourseOrder } from './order'
-import { isWholeCourse, type Course, type Shelf } from './types'
+import { isWholeCourse, type Course, type CourseRecord, type Shelf } from './types'
 
-let built: {
-  revision: number
-  courses: readonly Course[]
-  index: ReadonlyMap<string, Course>
-} = {
-  revision: -1,
-  courses: COURSES,
-  index: new Map(COURSES.map((course) => [course.id, course])),
+const BUNDLED_COURSE_IDS: readonly string[] = bundledContent().ids('course')
+
+export const isBundledCourse = (id: string): boolean => BUNDLED_COURSE_IDS.includes(id)
+
+const SHELVED_IDS = COURSE_SHELF.map((course) => course.id)
+
+interface Catalog {
+  readonly revision: number
+  readonly courses: readonly Course[]
+  readonly index: ReadonlyMap<string, Course>
+  readonly stageOfPiece: ReadonlyMap<PieceId, Stage>
 }
 
-function catalog(): typeof built {
+let built: Catalog | undefined
+
+const readOrder = (): CourseOrder | undefined =>
+  keptContent().read('catalog', COURSE_ORDER_ID, parseCourseOrder) ??
+  bundledContent().read('catalog', COURSE_ORDER_ID, parseCourseOrder)
+
+function catalog(): Catalog {
   const kept = keptContent()
-  if (kept.revision === built.revision) return built
-  const lessonsOf = (courseId: string, ids: readonly string[], own: ReadonlyMap<string, Lesson>) =>
-    ids.flatMap((id) => {
-      const lesson =
-        kept.read('lesson', `${courseId}/${id}`, (body) => parseLesson(id, body)) ?? own.get(id)
-      return lesson ? [lesson] : []
-    })
-  const own = COURSES.map((course) => {
-    const record = kept.read('course', course.id, (body) => parseCourseRecord(course.id, body))
-    const lessonsById = new Map(course.lessons.map((lesson) => [lesson.id, lesson]))
-    const ids = record?.lessons ?? [...lessonsById.keys()]
-    const lessons = lessonsOf(course.id, ids, lessonsById)
-    const relessoned =
-      lessons.length !== course.lessons.length ||
-      lessons.some((lesson, i) => lesson !== course.lessons[i])
-    if (!record && !relessoned) return course
-    return {
-      ...course,
-      ...(record
-        ? {
-            title: record.title,
-            summary: record.summary,
-            line: record.line ?? course.line,
-            shelf: record.shelf ?? course.shelf,
-            stage: record.stage ?? course.stage,
-            weeks: record.weeks ?? course.weeks,
-            ...(record.about ? { about: record.about } : {}),
-          }
-        : {}),
-      ...(relessoned ? { lessons } : {}),
-    }
-  })
-  const builtIn = new Set(COURSES.map((course) => course.id))
-  const made = kept.ids('course').flatMap((id): Course[] => {
-    if (builtIn.has(id)) return []
-    const record = kept.read('course', id, (body) => parseCourseRecord(id, body))
+  if (built?.revision === kept.revision) return built
+  const bundled = bundledContent()
+  const lessonOf = (courseId: string, id: string): Lesson | undefined => {
+    const parse = (body: unknown) => parseLesson(id, body)
+    const rowId = `${courseId}/${id}`
+    return kept.read('lesson', rowId, parse) ?? bundled.read('lesson', rowId, parse)
+  }
+  const recordOf = (id: string): CourseRecord | undefined => {
+    const parse = (body: unknown) => parseCourseRecord(id, body)
+    const update = kept.read('course', id, parse)
+    const base = bundled.read('course', id, parse)
+    return base && update ? { ...base, ...update } : (update ?? base)
+  }
+  const ids = [
+    ...new Set([
+      ...SHELVED_IDS.filter((id) => BUNDLED_COURSE_IDS.includes(id)),
+      ...BUNDLED_COURSE_IDS,
+      ...kept.ids('course'),
+    ]),
+  ]
+  const listed = ids.flatMap((id): Course[] => {
+    const record = recordOf(id)
     if (!record || !isWholeCourse(record)) return []
     const { title, line, summary, shelf, stage, weeks, about } = record
-    const lessons = lessonsOf(id, record.lessons, new Map())
+    const lessons = record.lessons.flatMap((lesson) => lessonOf(id, lesson) ?? [])
     return [
       {
         id,
@@ -68,17 +63,19 @@ function catalog(): typeof built {
         stage,
         weeks,
         lessons,
-        songs: [],
+        songs: songsOf(id),
         ...(about ? { about } : {}),
       },
     ]
   })
-  const order = kept.read('catalog', COURSE_ORDER_ID, parseCourseOrder)
-  const courses = inCourseOrder([...own, ...made], order)
+  const courses = inCourseOrder(listed, readOrder())
   built = {
     revision: kept.revision,
     courses,
     index: new Map(courses.map((course) => [course.id, course])),
+    stageOfPiece: new Map(
+      courses.flatMap((course) => course.songs.map((id): [PieceId, Stage] => [id, course.stage])),
+    ),
   }
   return built
 }
@@ -87,8 +84,7 @@ export const courseById = (id: string): Course | undefined => catalog().index.ge
 
 export const allCourses = (): readonly Course[] => catalog().courses
 
-export const coursesAbout = (): About | undefined =>
-  keptContent().read('catalog', COURSE_ORDER_ID, parseCourseOrder)?.about
+export const coursesAbout = (): About | undefined => readOrder()?.about
 
 export const courseIds = (): readonly string[] => [...catalog().index.keys()]
 
@@ -117,8 +113,4 @@ export const courseStepIds = (course: Course): readonly StepId[] => [
   ...course.songs.map((id): StepId => `piece:${id}`),
 ]
 
-const COURSE_OF_PIECE = new Map(
-  COURSES.flatMap((course) => course.songs.map((id): [PieceId, Course] => [id, course])),
-)
-
-export const pieceStage = (id: PieceId): Stage | undefined => COURSE_OF_PIECE.get(id)?.stage
+export const pieceStage = (id: PieceId): Stage | undefined => catalog().stageOfPiece.get(id)

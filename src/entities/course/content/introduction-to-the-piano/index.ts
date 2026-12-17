@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import firstSteps from './first-steps'
 import rightHandSongs from './right-hand-songs'
@@ -16,7 +17,7 @@ const course: Course = {
   },
   weeks: 4,
   lessons: [firstSteps, rightHandSongs, leftHand, newRightHandNotes],
-  songs: ['hot-cross-buns', 'mary-lamb', 'au-clair', 'lightly-row', 'twinkle', 'ode'],
+  songs: songsOf('introduction-to-the-piano'),
 }
 
 export default course

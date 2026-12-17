@@ -1,21 +1,21 @@
 import {
-  COURSES,
   compileCatalog,
   compileCourse,
-  courseRecord,
   decompileCourse,
+  parseCourseRecord,
 } from '@/entities/course'
 import {
   compileJourney,
   compileLesson,
   decompileJourney,
   decompileLesson,
-  JOURNEYS,
-  LESSONS,
+  parseJourney,
+  parseLesson,
 } from '@/entities/lesson'
 import type { ContentKind } from '@/shared/api/content'
 import type { Catalogs, Written } from '@/shared/lib/content-source'
 import type { Parsed } from '@/shared/lib/schema'
+import type { ContentRow } from './content-rows'
 
 type SourceKind = Extract<ContentKind, 'lesson' | 'course' | 'journey' | 'catalog'>
 
@@ -25,34 +25,35 @@ export interface ContentSource extends Written {
   readonly body: unknown
 }
 
-export function contentSources(): readonly ContentSource[] {
-  return [
-    ...LESSONS.map((lesson) => ({
-      kind: 'lesson' as const,
-      id: lesson.id,
-      body: lesson,
-      ...decompileLesson(lesson),
-    })),
-    ...COURSES.flatMap((course) =>
-      course.lessons.map((lesson) => ({
-        kind: 'lesson' as const,
-        id: `${course.id}/${lesson.id}`,
-        body: lesson,
-        ...decompileLesson(lesson),
-      })),
-    ),
-    ...COURSES.map((course) => {
-      const record = courseRecord(course)
-      return { kind: 'course' as const, id: course.id, body: record, ...decompileCourse(record) }
-    }),
-    ...JOURNEYS.map((journey) => ({
-      kind: 'journey' as const,
-      id: journey.id,
-      body: journey,
-      ...decompileJourney(journey),
-    })),
-  ]
+const ownId = (id: string) => id.slice(id.lastIndexOf('/') + 1)
+
+function readable<T>({ kind, id }: ContentRow, parsed: Parsed<T>): T {
+  if (!parsed.ok) throw new Error(`${kind} ${id} is refused at ${parsed.field}: ${parsed.problem}`)
+  return parsed.value
 }
+
+function sourceOf(row: ContentRow): readonly ContentSource[] {
+  const { kind, id, body } = row
+  switch (kind) {
+    case 'lesson': {
+      const lesson = readable(row, parseLesson(ownId(id), body))
+      return [{ kind, id, body: lesson, ...decompileLesson(lesson) }]
+    }
+    case 'course': {
+      const course = readable(row, parseCourseRecord(id, body))
+      return [{ kind, id, body: course, ...decompileCourse(course) }]
+    }
+    case 'journey': {
+      const journey = readable(row, parseJourney(id, body))
+      return [{ kind, id, body: journey, ...decompileJourney(journey) }]
+    }
+    default:
+      return []
+  }
+}
+
+export const contentSources = (rows: readonly ContentRow[]): readonly ContentSource[] =>
+  rows.flatMap(sourceOf)
 
 const COMPILERS: Readonly<
   Record<SourceKind, (source: string, catalogs: Catalogs) => Parsed<unknown>>

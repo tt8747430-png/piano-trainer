@@ -1,10 +1,16 @@
 import { describe, expect, it } from 'vitest'
-import { COURSES, decompileCatalog } from '@/entities/course'
-import { LESSONS } from '@/entities/lesson'
+import { COURSES } from '@/entities/course/content'
+import { decompileCatalog } from '@/entities/course'
+import { LESSONS } from '@/entities/lesson/content'
+import { JOURNEYS } from '@/entities/lesson/content/journeys'
+import { PIECES } from '@/entities/piece/content/pieces'
 import { readPo, writePo } from '@/shared/lib/content-source'
 import { compileSource, contentSources } from './content-sources'
+import { fileRows } from './file-rows'
 
-const sources = contentSources()
+const sources = contentSources(
+  fileRows({ pieces: PIECES, lessons: LESSONS, courses: COURSES, journeys: JOURNEYS }),
+)
 
 describe('content sources', () => {
   it('holds every built-in lesson, course and journey', () => {

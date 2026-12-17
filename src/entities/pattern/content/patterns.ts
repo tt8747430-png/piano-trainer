@@ -30,7 +30,7 @@ export const PATTERN_SHELVES: readonly ShelfCollection[] = [
     book: 'called-to-play-2',
   },
   {
-    id: 'seven-types',
+    id: 'seven-types-ways',
     kind: 'shelf',
     name: {
       en: 'The seven types of accompaniment',
@@ -39,7 +39,7 @@ export const PATTERN_SHELVES: readonly ShelfCollection[] = [
     book: 'seven-types',
   },
   {
-    id: 'gorshkov',
+    id: 'gorshkov-arranging',
     kind: 'shelf',
     name: {
       en: 'Arranging the accompaniment',
@@ -560,7 +560,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'r1',
-    group: 'seven-types',
+    group: 'seven-types-ways',
     name: {
       en: '1 · Harmonic basis',
       ru: '1 · Гармоническая основа',
@@ -578,7 +578,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'r2',
-    group: 'seven-types',
+    group: 'seven-types-ways',
     name: {
       en: '2 · Bass–chord alternation',
       ru: '2 · Чередование бас-аккорд',
@@ -596,7 +596,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'r3',
-    group: 'seven-types',
+    group: 'seven-types-ways',
     name: {
       en: '3 · Chord pulse',
       ru: '3 · Аккордовая пульсация',
@@ -614,7 +614,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'r4',
-    group: 'seven-types',
+    group: 'seven-types-ways',
     name: {
       en: '4 · Harmonic figuration',
       ru: '4 · Гармоническая фигурация',
@@ -632,7 +632,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'r4b',
-    group: 'seven-types',
+    group: 'seven-types-ways',
     name: {
       en: '4b · Broken arpeggios',
       ru: '4б · Ломаные арпеджио',
@@ -650,7 +650,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'r5',
-    group: 'seven-types',
+    group: 'seven-types-ways',
     name: {
       en: '5 · Melody doubling',
       ru: '5 · Дублирование мелодии',
@@ -668,7 +668,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'r6',
-    group: 'seven-types',
+    group: 'seven-types-ways',
     name: {
       en: '6 · Elements of the melody',
       ru: '6 · С элементами мелодии',
@@ -686,7 +686,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'r7',
-    group: 'seven-types',
+    group: 'seven-types-ways',
     name: {
       en: '7 · Harmony in the melody',
       ru: '7 · Гармония в мелодии',
@@ -704,7 +704,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'g1',
-    group: 'gorshkov',
+    group: 'gorshkov-arranging',
     name: {
       en: '1 · Chord pulse',
       ru: '1 · Аккордовая пульсация',
@@ -722,7 +722,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'g2',
-    group: 'gorshkov',
+    group: 'gorshkov-arranging',
     name: {
       en: '2 · Pulse with the 2nd',
       ru: '2 · Пульсация с секундой',
@@ -740,7 +740,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'g3',
-    group: 'gorshkov',
+    group: 'gorshkov-arranging',
     name: {
       en: '3 · Broken in 8ths',
       ru: '3 · Ломаные аккорды восьмыми',
@@ -758,7 +758,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'g4',
-    group: 'gorshkov',
+    group: 'gorshkov-arranging',
     name: {
       en: '4 · Harmonic figuration',
       ru: '4 · Гармоническая фигурация',
@@ -776,7 +776,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'g5',
-    group: 'gorshkov',
+    group: 'gorshkov-arranging',
     name: {
       en: '5 · Pulse, then a run',
       ru: '5 · Пульсация, затем пассаж',
@@ -794,7 +794,7 @@ export const PATTERNS: readonly PatternEntry[] = [
   },
   {
     id: 'g6',
-    group: 'gorshkov',
+    group: 'gorshkov-arranging',
     name: {
       en: '6 · A line on beats 3 and 4',
       ru: '6 · Линия на 3-ю и 4-ю доли',

@@ -22,6 +22,7 @@ coverage
 .impeccable/hook.cache.json
 .firecrawl/
 /content-export/
+/src/shared/api/content/snapshot.json
 
 .DS_Store
 *.log

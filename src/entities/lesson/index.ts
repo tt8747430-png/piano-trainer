@@ -28,14 +28,14 @@ export {
 export { lessonTexts } from './model/texts'
 export {
   allJourneys,
+  bundledLessons,
+  isBundledLesson,
   journeyById,
   lessonIds,
   lessonById,
   lessonPlace,
   nextLessonId,
 } from './model/selectors'
-export { LESSONS } from './content'
-export { JOURNEYS } from './content/journeys'
 export { hasAbout, imageSource, type About } from './model/about'
 export { blankBlock, type InsertableBlock } from './model/structure'
 export { compileLesson, decompileLesson } from './model/lesson-source'

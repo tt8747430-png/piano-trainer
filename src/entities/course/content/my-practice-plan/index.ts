@@ -1,3 +1,4 @@
+import { songsOf } from '../shelf'
 import type { Course } from '../../model/types'
 import arpeggios from './arpeggios'
 import arrangingAHymn from './arranging-a-hymn'
@@ -43,7 +44,7 @@ const course: Course = {
     improvising,
     byEar,
   ],
-  songs: [],
+  songs: songsOf('my-practice-plan'),
 }
 
 export default course

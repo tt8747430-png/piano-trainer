@@ -166,11 +166,28 @@ function linksOf(row: ContentRow): Link[] {
   }
 }
 
-export function danglingLinks(rows: readonly ContentRow[]): readonly DanglingLink[] {
-  const present = new Set(rows.map((row) => `${row.kind} ${row.id}`))
+export function danglingLinks(
+  rows: readonly ContentRow[],
+  beside: readonly ContentRow[] = [],
+): readonly DanglingLink[] {
+  const present = new Set([...rows, ...beside].map((row) => `${row.kind} ${row.id}`))
   return rows.flatMap((row) =>
     linksOf(row)
       .filter((link) => !present.has(link.to))
       .map((link) => ({ kind: row.kind, id: row.id, ...link })),
   )
+}
+
+export function contentProblems(
+  rows: readonly ContentRow[],
+  beside: readonly ContentRow[] = [],
+): readonly string[] {
+  const refused = rows.flatMap((row) => {
+    const parsed = parseContentRow(row)
+    return parsed.ok ? [] : [`${row.kind} ${row.id}: ${parsed.field} ${parsed.problem}`]
+  })
+  const dangling = danglingLinks(rows, beside).map(
+    ({ kind, id, field, to }) => `${kind} ${id}: ${field} links to ${to}, which is not there`,
+  )
+  return [...refused, ...dangling]
 }

@@ -1,8 +1,10 @@
-import { keptContent } from '@/shared/api/content'
+import { bundledContent, keptContent } from '@/shared/api/content'
 import { transposition, type ChordSize, type SpelledNote } from '@/shared/lib/music'
+import type { Parsed } from '@/shared/lib/schema'
 import type { PatternId } from '@/entities/pattern/@x/piece'
-import { COLLECTIONS, SONG_COLLECTIONS } from '../content'
-import { parseMadeSong, parsePieceUpdate, type MadeSong } from './piece-schema'
+import { COLLECTION_PLANS, METHOD_BOOK_PLANS, SONG_COLLECTION_PLANS } from '../content'
+import { RECORDING_FILES } from '../content/recordings'
+import { parseMadeSong, parsePieceRecord, type MadeSong } from './piece-schema'
 import { asChartPiece } from './degree-chart'
 import { factsOf } from './facts'
 import type { PieceMusic } from './music'
@@ -16,36 +18,92 @@ import {
   pieceKey,
   type ChartPiece,
   type Collection,
+  type CollectionPlan,
   type Entry,
   type Listing,
   type Piece,
 } from './types'
 
-const BUNDLED_BY_ID = new Map(
-  COLLECTIONS.flatMap((collection) => collection.entries).map((entry) => [entry.id, entry]),
-)
-let built: {
-  revision: number
-  index: ReadonlyMap<string, Entry>
-  made: readonly MadeSong[]
-} = { revision: -1, index: BUNDLED_BY_ID, made: [] }
+const entryIdOf = (entry: CollectionPlan['entries'][number]): string =>
+  typeof entry === 'string' ? entry : entry.id
 
-function catalog(): typeof built {
-  const kept = keptContent()
-  if (kept.revision === built.revision) return built
-  const index = new Map(BUNDLED_BY_ID)
-  for (const entry of BUNDLED_BY_ID.values()) {
-    if (!isPiece(entry)) continue
-    const update = kept.read('piece', entry.id, (body) => parsePieceUpdate(entry, body))
-    if (update) index.set(entry.id, update)
+const PLANNED_PIECE_IDS: ReadonlySet<string> = new Set(
+  COLLECTION_PLANS.flatMap((plan) =>
+    plan.entries.flatMap((entry) => (typeof entry === 'string' ? [entry] : [])),
+  ),
+)
+
+export const isCollectionPiece = (id: string): boolean => PLANNED_PIECE_IDS.has(id)
+
+export const inMethodBook = (book: string, id: string): boolean =>
+  METHOD_BOOK_PLANS[book]?.entries.some((entry) => entryIdOf(entry) === id) ?? false
+
+function parseCollectionPiece(id: string, body: unknown): Parsed<Piece> {
+  const parsed = parsePieceRecord(body)
+  if (!parsed.ok) return parsed
+  const { recording, ...record } = parsed.value
+  if (record.id !== id)
+    return { ok: false, field: 'id', problem: `Expected "${id}" but received "${record.id}"` }
+  const file = RECORDING_FILES.get(id)
+  return {
+    ok: true,
+    value: recording && file ? { ...record, recording: { ...recording, src: file } } : record,
   }
-  const made = kept.ids('piece').flatMap((id) => {
-    if (BUNDLED_BY_ID.has(id)) return []
-    const song = kept.read('piece', id, (body) => parseMadeSong(id, body))
+}
+
+interface Catalog {
+  readonly revision: number
+  readonly index: ReadonlyMap<string, Entry>
+  readonly songCollections: readonly Collection[]
+  readonly plannedSongCollections: readonly Collection[]
+  readonly otherCollections: readonly Collection[]
+}
+
+let built: Catalog | undefined
+
+function catalog(): Catalog {
+  const kept = keptContent()
+  if (built?.revision === kept.revision) return built
+  const bundled = bundledContent()
+  const read = <T>(id: string, parse: (body: unknown) => Parsed<T>): T | undefined =>
+    kept.read('piece', id, parse) ?? bundled.read('piece', id, parse)
+  const index = new Map<string, Entry>()
+  for (const id of PLANNED_PIECE_IDS) {
+    const piece = read(id, (body) => parseCollectionPiece(id, body))
+    if (piece) index.set(id, piece)
+  }
+  const madeIds = [...new Set([...bundled.ids('piece'), ...kept.ids('piece')])].filter(
+    (id) => !PLANNED_PIECE_IDS.has(id),
+  )
+  const made = madeIds.flatMap((id): MadeSong[] => {
+    const song = read(id, (body) => parseMadeSong(id, body))
     return song ? [song] : []
   })
+  const resolve = (plan: CollectionPlan): Collection => ({
+    id: plan.id,
+    name: plan.name,
+    entries: plan.entries.flatMap((entry): Entry[] => {
+      if (typeof entry !== 'string') return [entry]
+      const piece = index.get(entry)
+      return piece ? [piece] : []
+    }),
+  })
+  for (const plan of COLLECTION_PLANS)
+    for (const entry of plan.entries) if (typeof entry !== 'string') index.set(entry.id, entry)
   for (const song of made) index.set(song.id, song)
-  built = { revision: kept.revision, index, made }
+  const plannedSongCollections = SONG_COLLECTION_PLANS.map(resolve)
+  built = {
+    revision: kept.revision,
+    index,
+    plannedSongCollections,
+    songCollections: plannedSongCollections.map((collection) => {
+      const added = made.filter((song) => song.collection === collection.id)
+      return added.length === 0
+        ? collection
+        : { ...collection, entries: [...collection.entries, ...added] }
+    }),
+    otherCollections: COLLECTION_PLANS.filter((plan) => !isSongCollectionId(plan.id)).map(resolve),
+  }
   PLAYING.clear()
   return built
 }
@@ -53,20 +111,16 @@ function catalog(): typeof built {
 const entryIndex = (): ReadonlyMap<string, Entry> => catalog().index
 
 export const allCollections = (): readonly Collection[] => [
-  ...songCollections(),
-  ...COLLECTIONS.filter((collection) => !isSongCollectionId(collection.id)),
+  ...catalog().songCollections,
+  ...catalog().otherCollections,
 ]
 
-export const songCollections = (): readonly Collection[] => {
-  const { made } = catalog()
-  if (made.length === 0) return SONG_COLLECTIONS
-  return SONG_COLLECTIONS.map((collection) => {
-    const added = made.filter((song) => song.collection === collection.id)
-    return added.length === 0
-      ? collection
-      : { ...collection, entries: [...collection.entries, ...added] }
-  })
-}
+export const songCollections = (): readonly Collection[] => catalog().songCollections
+
+export const plannedSongCollections = (): readonly Collection[] => catalog().plannedSongCollections
+
+export const collectionPieces = (): readonly Piece[] =>
+  [...PLANNED_PIECE_IDS].flatMap((id) => pieceById(id) ?? [])
 
 export const entryById = (id: string): Entry | undefined => entryIndex().get(id)
 
