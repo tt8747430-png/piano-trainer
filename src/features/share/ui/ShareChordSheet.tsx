@@ -6,7 +6,7 @@ import { useChordSheetsStoreApi, type SavedChordSheet } from '@/entities/chord-s
 import { shareLink } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { useChordShare } from '@/shared/lib/chord-share'
-import { ButtonLink, Problem, Said, say, Segmented, Sheet, SheetContent } from '@/shared/ui'
+import { ButtonLink, Problem, Said, say, Choice, Sheet, SheetContent } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { setSheetAccess, shareSheet } from '../model/online-sheet'
 import { onlineSheetPath } from '../model/online-sheet-path'
@@ -85,7 +85,7 @@ function ShareForm({ sheet, onDone }: { sheet: SavedChordSheet; onDone: () => vo
               <h3 className="font-sans text-subhead/[normal] font-semibold">
                 {t('chordPlayer.online.people')}
               </h3>
-              <Segmented<Access>
+              <Choice<Access>
                 label={t('chordPlayer.online.people')}
                 value={access}
                 options={[

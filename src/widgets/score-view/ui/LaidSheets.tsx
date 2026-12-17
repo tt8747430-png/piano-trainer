@@ -12,7 +12,7 @@ import {
 } from '@/entities/piece'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import type { NotationLayout } from '@/shared/lib/notation'
-import { Dropdown, Segmented } from '@/shared/ui'
+import { Picker, Choice } from '@/shared/ui'
 
 export interface SheetLayouts {
   readonly music: LaidOut
@@ -49,8 +49,8 @@ function Beside({
       className="flex h-full w-140 min-w-0 shrink-0 flex-col bg-muted shadow-[inset_1px_0_0_var(--color-border)]"
     >
       <header className="flex h-13 shrink-0 items-center gap-2 ps-4 pe-2 shadow-[inset_0_-1px_0_var(--color-border)]">
-        <Dropdown
-          bare
+        <Picker
+          look="bare"
           label={t('parts.beside')}
           value={beside}
           groups={groups}
@@ -107,7 +107,7 @@ function Laid({ layouts, sheet }: { layouts: SheetLayouts; sheet: Sheet }) {
   return (
     <div className="flex h-full min-h-0 flex-col">
       <div className="mx-4 mt-2 shrink-0">
-        <Segmented
+        <Choice
           label={t('parts.layouts')}
           value={tab}
           options={[

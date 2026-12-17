@@ -6,7 +6,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setRecorderClick, setRecorderCountIn } from '../set-recorder-click'
-import { Segmented } from '@/shared/ui'
+import { Choice } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 
 export function RecordingChoices({ tempo, countdown }: { tempo: string; countdown: boolean }) {
@@ -25,9 +25,9 @@ export function RecordingChoices({ tempo, countdown }: { tempo: string; countdow
         <span className="text-muted-foreground tabular-nums">{tempo}</span>
       </label>
       <div data-setting="recorder.countIn" className="min-w-48">
-        <Segmented
+        <Choice
           label={t('recorderSettings.countIn')}
-          compact
+          size="dense"
           disabled={!countdown}
           value={String(countIn)}
           options={RECORDER_COUNT_INS.map((bars) => ({

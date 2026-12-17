@@ -5,7 +5,7 @@ import type { ReportReason } from '@/shared/api/public-library'
 import { useOnline } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { usePublicLibrary } from '@/shared/lib/public-library'
-import { ButtonLink, ChoiceChips } from '@/shared/ui'
+import { ButtonLink, Choice } from '@/shared/ui'
 import {
   AlertDialog,
   AlertDialogCancel,
@@ -64,7 +64,8 @@ export function ReportDialog({
         </AlertDialogHeader>
         {account && state !== 'sent' ? (
           <div className="flex flex-col gap-3">
-            <ChoiceChips
+            <Choice
+              look="chips"
               label={t('public.reasons.label')}
               value={reason}
               options={REASONS.map((value) => ({ value, label: t(`public.reasons.${value}`) }))}

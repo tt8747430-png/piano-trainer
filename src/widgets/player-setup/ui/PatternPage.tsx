@@ -20,7 +20,7 @@ import {
   type PracticeLibraryView,
 } from '@/features/manage-items'
 import { usePlayback } from '@/shared/lib/services'
-import { ChoiceChips, FilterChips, Group, PAGE_TILES, Row, SearchField } from '@/shared/ui'
+import { Choice, FilterChips, Group, PAGE_TILES, Row, SearchField } from '@/shared/ui'
 import { patternSample } from '@/features/playback'
 import { foldsOpen, patternFolds } from '../model/pattern-folds'
 import { usePatternLibrary } from '../model/use-pattern-library'
@@ -106,7 +106,8 @@ export function PatternPage({
           onOpen={onFilter}
         />
       </div>
-      <ChoiceChips
+      <Choice
+        look="chips"
         label={t('practice:library.placesLabel')}
         tone="honey"
         value={places.includes(shown.place) ? shown.place : ALL}

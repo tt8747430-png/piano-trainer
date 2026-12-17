@@ -68,7 +68,7 @@ import {
   TUPLET_NUMBERS,
   LYRICS_PLACES,
 } from '@/shared/lib/notation'
-import { CheckedRows, Dropdown, Group, sayUndo, Segmented, Stepper } from '@/shared/ui'
+import { Choice, Picker, Group, sayUndo, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -271,13 +271,13 @@ function NumberSlider({
   )
 }
 
-function TitledSegmented<V extends string>(props: ComponentProps<typeof Segmented<V>>) {
+function TitledSegmented<V extends string>(props: ComponentProps<typeof Choice<V>>) {
   return (
     <div className="flex flex-col gap-2">
       <span aria-hidden className="font-semibold">
         {props.label}
       </span>
-      <Segmented {...props} />
+      <Choice {...props} />
     </div>
   )
 }
@@ -303,8 +303,8 @@ function TextPartRow({
     <div role="group" aria-label={label} className="flex flex-col gap-1.5 py-1">
       <span>{label}</span>
       <div className="flex items-center gap-2">
-        <Dropdown
-          bare
+        <Picker
+          look="bare"
           label={t('layout.textFont', { part: label })}
           value={style.font}
           options={TEXT_FONTS.map((each) => ({ value: each, label: TEXT_FONT_NAMES[each] }))}
@@ -508,7 +508,7 @@ export function LayoutPanel() {
   const spacing = (value: number) => spacingEnd(value) ?? number(value)
   return (
     <div className="flex flex-col gap-3">
-      <Dropdown label={t('layout.layouts.label')} value={ref} groups={groups} onChange={setOf} />
+      <Picker label={t('layout.layouts.label')} value={ref} groups={groups} onChange={setOf} />
       <Button variant="ghost" className="-my-1 -ms-3 h-10 self-start px-3" onClick={addCustom}>
         <Plus aria-hidden data-icon="inline-start" />
         {t('layout.custom.add')}
@@ -569,7 +569,7 @@ export function LayoutPanel() {
           'pages',
           t(`layout.pageSizes.${layout.pageSize}`),
           <>
-            <Segmented
+            <Choice
               label={t('layout.orientation')}
               value={layout.orientation}
               options={ORIENTATIONS.map((each) => ({
@@ -578,7 +578,7 @@ export function LayoutPanel() {
               }))}
               onChange={(orientation) => set({ orientation })}
             />
-            <Dropdown
+            <Picker
               label={t('layout.pageSize')}
               value={layout.pageSize}
               groups={PAGE_SIZE_GROUP_IDS.map((group) => ({
@@ -644,7 +644,8 @@ export function LayoutPanel() {
         {fold(
           'hideEmpty',
           t(`layout.hideEmptyChoices.${layout.hideEmpty}`),
-          <CheckedRows
+          <Choice
+            look="rows"
             label={t('layout.groups.hideEmpty')}
             value={layout.hideEmpty}
             options={HIDE_EMPTY.map((each) => ({
@@ -700,7 +701,8 @@ export function LayoutPanel() {
               />
             </div>
             <span>{t('layout.lastLine')}</span>
-            <CheckedRows
+            <Choice
+              look="rows"
               label={t('layout.lastLine')}
               value={layout.lastLine}
               options={LAST_LINES.map((each) => ({
@@ -716,7 +718,8 @@ export function LayoutPanel() {
           `${t(`layout.beamChoices.${layout.beams}`)} · ${t(`layout.beamRestChoices.${layout.beamRests}`)}`,
           <>
             <span>{t('layout.beamGrouping')}</span>
-            <CheckedRows
+            <Choice
+              look="rows"
               label={t('layout.beamGrouping')}
               value={layout.beams}
               options={BEAM_GROUPINGS.map((each) => ({
@@ -726,7 +729,8 @@ export function LayoutPanel() {
               onChange={(beams) => setRule({ beams })}
             />
             <span>{t('layout.beamRests')}</span>
-            <CheckedRows
+            <Choice
+              look="rows"
               label={t('layout.beamRests')}
               value={layout.beamRests}
               options={BEAM_RESTS.map((each) => ({
@@ -742,7 +746,8 @@ export function LayoutPanel() {
           `${t(`layout.tupletNumberChoices.${layout.tupletNumber}`)} · ${t(`layout.tupletBracketChoices.${layout.tupletBracket}`)}`,
           <>
             <span>{t('layout.tupletNumber')}</span>
-            <CheckedRows
+            <Choice
+              look="rows"
               label={t('layout.tupletNumber')}
               value={layout.tupletNumber}
               options={TUPLET_NUMBERS.map((each) => ({
@@ -752,7 +757,8 @@ export function LayoutPanel() {
               onChange={(tupletNumber) => setRule({ tupletNumber })}
             />
             <span>{t('layout.tupletBracket')}</span>
-            <CheckedRows
+            <Choice
+              look="rows"
               label={t('layout.tupletBracket')}
               value={layout.tupletBracket}
               options={TUPLET_BRACKETS.map((each) => ({
@@ -768,7 +774,8 @@ export function LayoutPanel() {
           t(`layout.accidentalRuleChoices.${layout.accidentals}`),
           <>
             <span>{t('layout.accidentalRule')}</span>
-            <CheckedRows
+            <Choice
+              look="rows"
               label={t('layout.accidentalRule')}
               value={layout.accidentals}
               options={ACCIDENTAL_RULES.map((each) => ({
@@ -778,7 +785,8 @@ export function LayoutPanel() {
               onChange={(accidentals) => setRule({ accidentals })}
             />
             <span>{t('layout.courtesy')}</span>
-            <CheckedRows
+            <Choice
+              look="rows"
               label={t('layout.courtesy')}
               value={layout.courtesy}
               options={COURTESY_RULES.map((each) => ({
@@ -788,7 +796,8 @@ export function LayoutPanel() {
               onChange={(courtesy) => setRule({ courtesy })}
             />
             <span>{t('layout.quarterTones')}</span>
-            <CheckedRows
+            <Choice
+              look="rows"
               label={t('layout.quarterTones')}
               value={layout.quarterTones}
               options={QUARTER_TONE_SIGNS.map((each) => ({
@@ -802,7 +811,8 @@ export function LayoutPanel() {
         {fold(
           'measureNumbers',
           t(`layout.measureNumberChoices.${layout.measureNumbers}`),
-          <CheckedRows
+          <Choice
+            look="rows"
             label={t('layout.groups.measureNumbers')}
             value={layout.measureNumbers}
             options={MEASURE_NUMBERS.map((each) => ({
@@ -874,7 +884,8 @@ export function LayoutPanel() {
         {fold(
           'font',
           layout.font,
-          <CheckedRows
+          <Choice
+            look="rows"
             label={t('layout.groups.font')}
             value={layout.font}
             options={MUSIC_FONTS.map((each) => ({ value: each, label: each }))}

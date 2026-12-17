@@ -20,7 +20,7 @@ import { useLongPress, useSetSearch } from '@/shared/lib'
 import {
   BackButton,
   CheckMark,
-  ChoiceChips,
+  Choice,
   Fab,
   FloatingActions,
   Group,
@@ -179,7 +179,8 @@ export function VoicingsPage() {
           <>
             {selectOn ? null : <div className="lg:hidden">{search}</div>}
             {tags.length > 0 ? (
-              <ChoiceChips<string>
+              <Choice<string>
+                look="chips"
                 label={t('voicings.tags')}
                 scroll
                 value={tag}

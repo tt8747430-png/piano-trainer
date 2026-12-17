@@ -16,7 +16,7 @@ import {
 } from '@/shared/lib/music'
 import { chordSounds } from '@/shared/lib/schedule'
 import { usePlayback } from '@/shared/lib/services'
-import { FloatingPiece, NotFound, Segmented, usePlayKey } from '@/shared/ui'
+import { FloatingPiece, NotFound, Choice, usePlayKey } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { ToolPage } from '@/widgets/tool-page'
 import { useVoicingDrill, type KeyState } from '../model/use-voicing-drill'
@@ -168,7 +168,7 @@ function Drill({
         </div>
       ) : null}
       <div className="lg:w-90">
-        <Segmented<DrillWay>
+        <Choice<DrillWay>
           label={t('voicings.drill.ways')}
           value={way}
           options={DRILL_WAYS.map((each) => ({

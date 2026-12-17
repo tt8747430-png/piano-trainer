@@ -1,5 +1,5 @@
 import { useEffect, useRef, type ReactNode } from 'react'
-import { Listbox } from '@/shared/ui'
+import { PickerList } from '@/shared/ui'
 import { elementIn } from '@/shared/lib'
 
 interface SheetChoice {
@@ -27,6 +27,8 @@ export function ListPage({
   children?: ReactNode
 }) {
   const list = useRef<HTMLDivElement>(null)
+  const choiceOf = (key: string) =>
+    groups.flatMap((group) => group.choices).find((choice) => choice.key === key)
   useEffect(() => {
     const chosen = elementIn(list.current, '[role="option"][tabindex="0"]', HTMLElement)
     chosen?.focus({ preventScroll: true })
@@ -34,33 +36,34 @@ export function ListPage({
   }, [])
   return (
     <div ref={list} className="flex flex-col gap-4">
-      <Listbox
+      <PickerList
         label={label}
-        className="gap-4"
-        optionClassName="min-h-14 border-b border-border py-2"
         groups={groups.map((group) => ({
           ...(group.label ? { label: group.label } : {}),
           options: group.choices.map((choice) => ({
-            key: choice.key,
-            selected: choice.selected,
-            ...(choice.disabled ? { disabled: true } : {}),
-            onChoose: choice.onChoose,
-            content: (
-              <>
-                <span className="min-w-0 flex-1">
-                  <span className="block font-semibold">{choice.label}</span>
-                  {choice.note ? (
-                    <>
-                      {' '}
-                      <span className="block text-sm text-muted-foreground">{choice.note}</span>
-                    </>
-                  ) : null}
-                </span>
-                {choice.picture}
-              </>
-            ),
+            value: choice.key,
+            label: choice.label,
+            detail: choice.note,
+            icon: choice.picture,
+            reason: choice.disabled ? choice.label : undefined,
           })),
         }))}
+        chosen={(key) => choiceOf(key)?.selected === true}
+        onChoose={(key) => choiceOf(key)?.onChoose()}
+        content={(option) => (
+          <>
+            <span className="min-w-0 flex-1">
+              <span className="block font-semibold">{option.label}</span>
+              {option.detail ? (
+                <>
+                  {' '}
+                  <span className="block text-sm text-muted-foreground">{option.detail}</span>
+                </>
+              ) : null}
+            </span>
+            {option.icon}
+          </>
+        )}
       />
       {children}
     </div>

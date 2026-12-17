@@ -1,0 +1,373 @@
+import { Radio } from '@base-ui/react/radio'
+import { RadioGroup } from '@base-ui/react/radio-group'
+import { Toggle } from '@base-ui/react/toggle'
+import { Check } from 'lucide-react'
+import { useId, type ReactNode } from 'react'
+import { cn } from '@/shared/lib'
+import { optionName, type Option, type OptionValue } from './option'
+import { useRowSurface } from './row-surface'
+import { SettingField } from './SettingField'
+import { ToolbarItem } from './primitives/toolbar'
+
+type ChoiceLook = 'segmented' | 'chips' | 'tiles' | 'cards' | 'rows' | 'icons'
+
+interface ChoiceBase<V extends OptionValue> {
+  readonly look?: ChoiceLook
+  readonly label: string
+  readonly options: readonly Option<V>[]
+  readonly disabled?: boolean
+  readonly className?: string
+  readonly field?: 'under' | 'beside'
+  readonly setting?: string
+  readonly info?: ReactNode
+  readonly size?: 'row' | 'dense'
+  readonly tone?: 'ink' | 'honey'
+  readonly scroll?: boolean
+  readonly columns?: 2 | 3 | 4 | 6 | 7
+  readonly tile?: (option: Option<V>, chosen: boolean) => ReactNode
+  readonly again?: boolean
+  readonly bare?: boolean
+  readonly tileClassName?: string
+}
+
+interface OneChoice<V extends OptionValue> extends ChoiceBase<V> {
+  readonly multiple?: false
+  readonly value: V | null
+  readonly onChange: (value: V) => void
+}
+
+interface ManyChoice<V extends OptionValue> extends ChoiceBase<V> {
+  readonly multiple: true
+  readonly value: readonly V[]
+  readonly onChange: (value: V[]) => void
+}
+
+type ChoiceProps<V extends OptionValue> = OneChoice<V> | ManyChoice<V>
+
+const COLUMNS = {
+  2: 'grid-cols-2',
+  3: 'grid-cols-3',
+  4: 'grid-cols-4 narrow-phone:grid-cols-2',
+  6: 'grid-cols-6',
+  7: 'grid-cols-7',
+} as const
+
+const CHIP_TONES = {
+  ink: 'border-y-4 bg-muted px-4 text-sm text-foreground choice data-checked:bg-foreground! data-checked:text-card! aria-pressed:bg-foreground! aria-pressed:text-card!',
+  honey:
+    'gap-1 border-y-4 whitespace-nowrap bg-card px-4 text-footnote text-foreground line-in transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted data-checked:bg-chosen-honey data-checked:shadow-[inset_0_0_0_1px_var(--color-honey-ring)] data-[empty]:not-data-checked:opacity-45',
+} as const
+
+const SEGMENT = {
+  row: 'min-h-11 min-w-11 rounded-thumb px-3 py-1 text-sm font-medium data-checked:font-semibold',
+  dense: 'min-h-10 min-w-10 rounded-thumb px-3 text-footnote font-semibold',
+} as const
+
+const ITEM: Record<ChoiceLook, string> = {
+  segmented:
+    'inline-flex flex-1 flex-col items-center justify-center gap-1 text-center leading-tight whitespace-nowrap text-foreground transition-colors duration-quick hover:duration-0 ease-out data-checked:bg-card data-checked:elevation-thumb',
+  chips:
+    'inline-flex h-11 max-w-full min-w-11 shrink-0 items-center justify-center rounded-pill border-x-0 border-transparent bg-clip-padding font-semibold',
+  tiles:
+    'group min-w-0 rounded-control bg-card text-foreground ring-1 ring-border transition-colors duration-quick hover:duration-0 ease-out hover:not-aria-checked:not-aria-pressed:bg-muted aria-checked:bg-foreground aria-checked:text-background aria-pressed:bg-foreground aria-pressed:text-background',
+  cards: 'flex w-full items-center gap-3 py-2 pe-4 text-left',
+  rows: 'flex min-h-12 w-full items-center gap-3 py-2 ps-4 pe-3 text-left text-base text-foreground transition-colors duration-200 ease-out hover:bg-foreground/6',
+  icons: 'grid size-11 place-items-center rounded-pill text-muted-foreground choice [&_svg]:size-5',
+}
+
+const GROUP: Record<ChoiceLook, string> = {
+  segmented: 'grid w-full gap-0.5 bg-muted p-0.5',
+  chips: 'flex -my-1 gap-x-2 gap-y-0',
+  tiles: 'grid gap-2',
+  cards: 'gap-2',
+  rows: 'flex flex-col',
+  icons: 'flex items-center',
+}
+
+function segmentedGrid(options: readonly Option<OptionValue>[]): string {
+  const letters = options.reduce((sum, option) => sum + option.label.length, 0)
+  if (options.length > 5) return 'grid-cols-4'
+  if (options.length === 5 && letters > 20)
+    return 'grid-cols-6 *:col-span-2 *:nth-last-[-n+2]:col-span-3'
+  return 'auto-cols-[minmax(max-content,1fr)] grid-flow-col'
+}
+
+function Face<V extends OptionValue>({
+  option,
+  look,
+  chosen,
+  id,
+  tile,
+}: {
+  option: Option<V>
+  look: ChoiceLook
+  chosen: boolean
+  id: string
+  tile: ChoiceBase<V>['tile']
+}) {
+  if (tile) return tile(option, chosen)
+  const detail = option.detail ? (
+    <span id={`${id}-detail`} className="text-sm font-normal text-muted-foreground">
+      {option.detail}
+    </span>
+  ) : null
+  const why = option.reason ? (
+    <span id={`${id}-why`} hidden>
+      {option.reason}
+    </span>
+  ) : null
+  if (look === 'icons')
+    return (
+      <>
+        <span aria-hidden>{option.icon}</span>
+        {why}
+      </>
+    )
+  if (look === 'chips')
+    return (
+      <>
+        {option.icon}
+        <span className="truncate">{option.label}</span>
+        {option.count === undefined ? null : (
+          <>
+            {' '}
+            <span className="font-medium text-muted-foreground tabular-nums">{option.count}</span>
+          </>
+        )}
+        {why}
+      </>
+    )
+  if (look === 'rows' || look === 'cards')
+    return (
+      <>
+        {option.icon === undefined ? null : look === 'cards' ? (
+          <span
+            aria-hidden
+            className="grid h-12 w-16 flex-none place-items-center rounded-control bg-card text-foreground ring-1 ring-border"
+          >
+            {option.icon}
+          </span>
+        ) : (
+          <span aria-hidden className="flex shrink-0 [&_svg]:size-5">
+            {option.icon}
+          </span>
+        )}
+        <span className="flex min-w-0 flex-1 flex-col">
+          <span className={cn('text-pretty', look === 'cards' && 'font-semibold')}>
+            {option.label}
+          </span>
+          {detail}
+        </span>
+        {look === 'rows' ? (
+          chosen ? (
+            <Check aria-hidden className="size-5.5 shrink-0" strokeWidth={2} />
+          ) : null
+        ) : (
+          <span
+            aria-hidden
+            className={cn(
+              'grid size-5.5 flex-none place-items-center rounded-pill',
+              chosen ? 'bg-honey-ring text-card' : 'shadow-[inset_0_0_0_2px_var(--color-border)]',
+            )}
+          >
+            {chosen ? <Check className="size-3.5" strokeWidth={3} /> : null}
+          </span>
+        )}
+        {why}
+      </>
+    )
+  return (
+    <>
+      {option.icon}
+      <span>{option.label}</span>
+      {detail}
+      {why}
+    </>
+  )
+}
+
+function itemClass<V extends OptionValue>(props: ChoiceBase<V>, option: Option<V>): string {
+  const look = props.look ?? 'segmented'
+  return cn(
+    'cursor-default select-none focus-visible:-outline-offset-3 data-disabled:opacity-50',
+    !(look === 'tiles' && props.bare) && ITEM[look],
+    look === 'segmented' && SEGMENT[props.size ?? 'row'],
+    look === 'chips' && CHIP_TONES[props.tone ?? 'ink'],
+    look === 'tiles' &&
+      !props.tile &&
+      'flex min-h-11 flex-col items-center gap-2 p-2 text-center text-sm leading-tight font-medium text-pretty',
+    look === 'cards' && (option.icon === undefined ? 'min-h-12 ps-4' : 'min-h-16 ps-2'),
+    props.tileClassName,
+  )
+}
+
+function described(id: string, look: ChoiceLook, option: Option<OptionValue>): string | undefined {
+  const detail = option.detail && look !== 'icons' && look !== 'chips'
+  return (
+    [option.reason ? `${id}-why` : undefined, detail ? `${id}-detail` : undefined]
+      .filter(Boolean)
+      .join(' ') || undefined
+  )
+}
+
+function itemName(look: ChoiceLook, option: Option<OptionValue>): string | undefined {
+  if (look === 'icons' || look === 'tiles') return optionName(option) ?? option.label
+  return optionName(option) ?? (option.detail && look === 'segmented' ? option.label : undefined)
+}
+
+function groupClass<V extends OptionValue>(props: ChoiceBase<V>, flush: boolean): string {
+  const look = props.look ?? 'segmented'
+  return cn(
+    GROUP[look],
+    look === 'segmented' && segmentedGrid(props.options),
+    look === 'segmented' && 'rounded-control',
+    look === 'chips' &&
+      (props.scroll
+        ? '-mx-(--gutter) scrollbar-none overflow-x-auto overscroll-x-contain px-(--gutter)'
+        : 'flex-wrap'),
+    look === 'tiles' && props.columns !== undefined && COLUMNS[props.columns],
+    look === 'cards' &&
+      (props.options.every((option) => option.more === undefined)
+        ? 'grid grid-cols-2'
+        : 'flex flex-col'),
+    look === 'rows' &&
+      !flush &&
+      'card overflow-hidden has-focus-visible:overflow-visible rows-hairline',
+    look === 'rows' && flush && 'rows-line',
+    props.className,
+  )
+}
+
+function OneOf<V extends OptionValue>(props: OneChoice<V>) {
+  const id = useId()
+  const look = props.look ?? 'segmented'
+  const flush = useRowSurface() !== 'page'
+  const radio = (option: Option<V>, index: number) => {
+    const chosen = option.value === props.value
+    const own = `${id}-${index}`
+    return (
+      <Radio.Root
+        key={String(option.value)}
+        value={option.value}
+        aria-label={itemName(look, option)}
+        aria-describedby={described(own, look, option)}
+        title={option.reason ?? (look === 'icons' ? (option.detail ?? option.label) : undefined)}
+        disabled={option.reason !== undefined}
+        data-empty={option.count === 0 ? '' : undefined}
+        onClick={props.again && chosen ? () => props.onChange(option.value) : undefined}
+        className={itemClass(props, option)}
+      >
+        <Face option={option} look={look} chosen={chosen} id={own} tile={props.tile} />
+      </Radio.Root>
+    )
+  }
+  return (
+    <RadioGroup
+      aria-label={props.label}
+      data-setting={props.field ? undefined : props.setting}
+      value={props.value}
+      disabled={props.disabled ?? false}
+      onValueChange={(next) => {
+        const picked = props.options.find((option) => option.value === next)
+        if (picked && picked.value !== props.value) props.onChange(picked.value)
+      }}
+      className={cn(groupClass(props, flush), look === 'cards' && 'data-disabled:opacity-50')}
+    >
+      {props.options.map((option, index) =>
+        look === 'cards' ? (
+          <Card key={String(option.value)} chosen={option.value === props.value} option={option}>
+            {radio(option, index)}
+          </Card>
+        ) : (
+          radio(option, index)
+        ),
+      )}
+    </RadioGroup>
+  )
+}
+
+function Card<V extends OptionValue>({
+  chosen,
+  option,
+  children,
+}: {
+  chosen: boolean
+  option: Option<V>
+  children: ReactNode
+}) {
+  return (
+    <div
+      className={cn(
+        'overflow-hidden rounded-card',
+        chosen
+          ? 'bg-chosen-honey ring-2 ring-honey-ring [--color-hairline:color-mix(in_oklab,var(--color-honey-ring)_30%,transparent)]'
+          : 'bg-card ring-1 ring-hairline',
+      )}
+    >
+      {children}
+      {(chosen || option.open) && option.more ? (
+        <div className="flex flex-col rows-hairline border-t border-hairline">{option.more}</div>
+      ) : null}
+    </div>
+  )
+}
+
+function ManyOf<V extends OptionValue>(props: ManyChoice<V>) {
+  const id = useId()
+  const look = props.look ?? 'chips'
+  const flush = useRowSurface() !== 'page'
+  const disabled = props.disabled ?? false
+  return (
+    <div
+      role="group"
+      aria-label={props.label}
+      data-setting={props.field ? undefined : props.setting}
+      className={cn(groupClass({ ...props, look }, flush), look === 'chips' && 'gap-y-2')}
+    >
+      {props.options.map((option, index) => {
+        const on = !disabled && props.value.includes(option.value)
+        const own = `${id}-${index}`
+        return (
+          <ToolbarItem key={String(option.value)}>
+            <Toggle
+              aria-label={itemName(look, option)}
+              aria-describedby={described(own, look, option)}
+              title={
+                option.reason ?? (look === 'icons' ? (option.detail ?? option.label) : undefined)
+              }
+              pressed={on}
+              disabled={disabled || option.reason !== undefined}
+              onPressedChange={(next) =>
+                props.onChange(
+                  props.options
+                    .filter((each) =>
+                      each.value === option.value ? next : props.value.includes(each.value),
+                    )
+                    .map((each) => each.value),
+                )
+              }
+              className={itemClass({ ...props, look }, option)}
+            >
+              <Face option={option} look={look} chosen={on} id={own} tile={props.tile} />
+            </Toggle>
+          </ToolbarItem>
+        )
+      })}
+    </div>
+  )
+}
+
+export function Choice<V extends OptionValue>(props: ChoiceProps<V>) {
+  const choice = props.multiple ? <ManyOf {...props} /> : <OneOf {...props} />
+  if (!props.field) return choice
+  return (
+    <SettingField
+      label={props.label}
+      info={props.info}
+      layout={props.field}
+      setting={props.setting}
+    >
+      {choice}
+    </SettingField>
+  )
+}

@@ -14,7 +14,7 @@ import {
   spellScale,
   printedNote,
 } from '@/shared/lib/music'
-import { Dropdown, Labelled, NotePicker, Segmented } from '@/shared/ui'
+import { Picker, Labelled, NotePicker, Choice } from '@/shared/ui'
 import type { ExerciseChange } from '../model/exercise-search'
 
 const ARPEGGIO_GROUPS = [
@@ -44,7 +44,7 @@ export function ExerciseMusicFields({
       {fields.kind || fields.quality || fields.start ? (
         <div className="flex flex-wrap gap-2">
           {fields.kind ? (
-            <Dropdown
+            <Picker
               label={t('player:exercise.scale')}
               value={choice.kind}
               groups={SCALE_FAMILIES.map((family) => ({
@@ -57,7 +57,7 @@ export function ExerciseMusicFields({
             />
           ) : null}
           {fields.quality ? (
-            <Dropdown
+            <Picker
               label={t('player:exercise.chord')}
               value={choice.quality}
               groups={ARPEGGIO_GROUPS.map(({ family, qualities }) => ({
@@ -73,7 +73,7 @@ export function ExerciseMusicFields({
             />
           ) : null}
           {fields.start ? (
-            <Dropdown
+            <Picker
               label={t('player:exercise.startOn')}
               value={choice.start}
               options={spellScale(choice.root, choice.kind).map((tone, i) => ({
@@ -88,7 +88,7 @@ export function ExerciseMusicFields({
       ) : null}
       {fields.tonality ? (
         <Labelled label={t('player:exercise.tonality')}>
-          <Segmented
+          <Choice
             label={t('player:exercise.tonality')}
             value={choice.tonality}
             options={TONALITIES.map((tonality) => ({

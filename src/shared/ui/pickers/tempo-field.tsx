@@ -6,7 +6,7 @@ import { useServices } from '@/shared/lib/services'
 import { Button } from '../primitives/button'
 import { Input } from '../primitives/input'
 import { NumberEntry } from '../NumberEntry'
-import { MenuPicker } from './MenuPicker'
+import { Picker } from '../Picker'
 
 const TEMPO_TERMS = ['Largo', 'Adagio', 'Andante', 'Moderato', 'Allegro', 'Presto'] as const
 
@@ -78,8 +78,8 @@ export function TempoField({
     <div className="flex flex-col gap-3">
       {units ? (
         <FieldRow name={t('tempoField.beat')}>
-          <MenuPicker
-            bare
+          <Picker
+            look="bare"
             label={t('tempoField.beat')}
             value={value.unit}
             face={(unit) => (
@@ -119,8 +119,8 @@ export function TempoField({
       {words ? (
         <>
           <FieldRow name={t('tempoField.text')}>
-            <MenuPicker
-              bare
+            <Picker
+              look="bare"
               label={t('tempoField.text')}
               value={textChoice}
               options={[

@@ -6,6 +6,7 @@ interface ListboxOption {
   readonly key: string
   readonly selected: boolean
   readonly disabled?: boolean
+  readonly name?: string | undefined
   readonly content: ReactNode
   onChoose(): void
 }
@@ -18,13 +19,11 @@ export interface ListboxGroup {
 export function Listbox({
   label,
   groups,
-  className,
-  optionClassName,
+  multiple = false,
 }: {
   label: string
   groups: readonly ListboxGroup[]
-  className?: string
-  optionClassName?: string
+  multiple?: boolean
 }) {
   const id = useId()
   const list = useRef<HTMLDivElement>(null)
@@ -39,19 +38,23 @@ export function Listbox({
       ref={list}
       role="listbox"
       aria-label={label}
+      aria-multiselectable={multiple ? true : undefined}
       onKeyDown={keys.onKeyDown}
       onFocus={keys.onFocus}
-      className={cn('flex flex-col', className)}
+      className="flex flex-col gap-0.5"
     >
       {groups.map((group, g) => (
         <div
           key={group.label ?? g}
           role="group"
           aria-labelledby={group.label ? `${id}-${g}` : undefined}
-          className="flex flex-col"
+          className="flex flex-col gap-0.5"
         >
           {group.label ? (
-            <p id={`${id}-${g}`} className="text-sm font-semibold text-muted-foreground">
+            <p
+              id={`${id}-${g}`}
+              className="px-3 pt-3 pb-1 text-sm font-semibold text-muted-foreground"
+            >
               {group.label}
             </p>
           ) : null}
@@ -59,6 +62,7 @@ export function Listbox({
             <div
               key={option.key}
               role="option"
+              aria-label={option.name}
               aria-selected={option.selected}
               aria-disabled={option.disabled ? true : undefined}
               onClick={() => choose(option)}
@@ -68,8 +72,7 @@ export function Listbox({
                 choose(option)
               }}
               className={cn(
-                'flex w-full cursor-default items-center gap-3 text-left transition-colors duration-quick hover:duration-0 ease-out select-none hover:bg-muted aria-disabled:opacity-50 aria-disabled:hover:bg-transparent focus-visible:-outline-offset-3',
-                optionClassName,
+                'flex min-h-11 w-full cursor-default items-center gap-3 rounded-control px-3 text-left text-base transition-colors duration-quick hover:duration-0 ease-out select-none hover:bg-muted aria-disabled:opacity-50 aria-disabled:hover:bg-transparent focus-visible:-outline-offset-3',
               )}
             >
               <span className="flex min-w-0 flex-1 items-center gap-3">{option.content}</span>

@@ -3,7 +3,7 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, courseIds, SHELVES, type Shelf } from '@/entities/course'
 import { STAGES, type Stage } from '@/entities/step'
-import { ChoiceChips, NewSheet, SheetPart, Stepper } from '@/shared/ui'
+import { Choice, NewSheet, SheetPart, Stepper } from '@/shared/ui'
 import { useCreateCourse } from '../model/use-create-course'
 
 export function NewCourseSheet({
@@ -48,7 +48,8 @@ export function NewCourseSheet({
       onCreate={() => void make()}
     >
       <SheetPart title={t('learn:edit.course.shelf')}>
-        <ChoiceChips
+        <Choice
+          look="chips"
           label={t('learn:edit.course.shelf')}
           value={shelf}
           options={SHELVES.map((value) => ({ value, label: t(`learn:shelves.${value}`) }))}
@@ -56,7 +57,8 @@ export function NewCourseSheet({
         />
       </SheetPart>
       <SheetPart title={t('learn:edit.course.stage')}>
-        <ChoiceChips
+        <Choice
+          look="chips"
           label={t('learn:edit.course.stage')}
           value={stage}
           options={STAGES.map((value) => ({ value, label: t(`common:stage.${value}`) }))}

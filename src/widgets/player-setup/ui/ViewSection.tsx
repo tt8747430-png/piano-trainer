@@ -8,7 +8,7 @@ import {
 } from '@/entities/settings'
 import { useFold, setScoreView } from '@/features/preferences'
 import { SHEET_VIEWS } from '@/shared/lib'
-import { Group, PanelField, Segmented } from '@/shared/ui'
+import { Group, Choice } from '@/shared/ui'
 import { useOwnLayout } from '../model/layout-context'
 import { DiagramsFields } from './DiagramsFields'
 import { GridFields } from './GridFields'
@@ -24,8 +24,8 @@ function LayoutField() {
   const layout = own?.layout ?? saved
   const label = t('sheet.layout.label')
   return (
-    <PanelField label={label}>
-      <Segmented
+    <Group title={label} tag="h4" surface="bare">
+      <Choice
         label={label}
         value={layout}
         options={SHEET_VIEWS.map((each) => ({ value: each, label: t(`sheet.layout.${each}`) }))}
@@ -33,7 +33,7 @@ function LayoutField() {
           own ? own.onLayout(chosen) : setScoreView(store, { layout: chosen })
         }
       />
-    </PanelField>
+    </Group>
   )
 }
 

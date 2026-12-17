@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
 import { selectScoreView, TEXT_SIZES, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScoreView } from '@/features/preferences'
-import { PanelField, Segmented } from '@/shared/ui'
+import { Group, Choice } from '@/shared/ui'
 import { PartRow, PartRows } from './PartRows'
 
 export function LyricsFields() {
@@ -11,14 +11,14 @@ export function LyricsFields() {
   const label = t('views.textSize.label')
   return (
     <>
-      <PanelField label={label}>
-        <Segmented
+      <Group title={label} tag="h4" surface="bare">
+        <Choice
           label={label}
           value={textSize}
           options={TEXT_SIZES.map((each) => ({ value: each, label: t(`views.textSize.${each}`) }))}
           onChange={(chosen) => setScoreView(store, { textSize: chosen })}
         />
-      </PanelField>
+      </Group>
       <PartRows>
         <PartRow
           label={t('views.chordDiagrams')}

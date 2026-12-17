@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { selectMidi, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setMidi } from '../set-midi'
 import { cn } from '@/shared/lib'
-import { Dropdown, Group, Row } from '@/shared/ui'
+import { Picker, Group, Row } from '@/shared/ui'
 import { useMidiDevices } from '../use-midi-devices'
 import { useMidiInput } from '../use-midi-input'
 
@@ -51,8 +51,8 @@ export function MidiKeyboardRows({
         title={label}
         control={
           <>
-            <Dropdown<Heard>
-              quiet
+            <Picker<Heard>
+              look="quiet"
               className={page ? 'text-base' : undefined}
               align="end"
               label={label}

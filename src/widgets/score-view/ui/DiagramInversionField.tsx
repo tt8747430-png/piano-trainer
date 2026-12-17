@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import type { PieceInversionChoice } from '@/features/preferences'
 import type { DiagramChord } from '@/features/playback'
 import { isInversion } from '@/shared/lib/music'
-import { InversionChoice, Labelled } from '@/shared/ui'
+import { Choice, Labelled, useInversionOptions } from '@/shared/ui'
 
 export function DiagramInversionField({
   chord,
@@ -14,18 +14,19 @@ export function DiagramInversionField({
   const { t } = useTranslation('music')
   const { inversions } = chord
   const free = inversions.kind === 'free' ? inversions : null
+  const options = useInversionOptions(inversions.notes, (inversion) =>
+    !free
+      ? t(`chordSheet.drawnOneWay.${inversions.kind === 'slash' ? 'slash' : 'large'}`)
+      : free.fitting.some((each) => each === inversion)
+        ? undefined
+        : t('chordSheet.offKeys'),
+  )
   return (
     <Labelled label={t('inversion.label')} info={t('chordSheet.inversionInfo')}>
-      <InversionChoice
-        notes={inversions.notes}
+      <Choice
+        label={t('inversion.label')}
+        options={options}
         value={free?.drawn ?? null}
-        greyed={(inversion) =>
-          !free
-            ? t(`chordSheet.drawnOneWay.${inversions.kind === 'slash' ? 'slash' : 'large'}`)
-            : free.fitting.some((each) => each === inversion)
-              ? undefined
-              : t('chordSheet.offKeys')
-        }
         onChange={(inversion) => {
           if (free && isInversion(inversion))
             choose(chord.symbol, { chosen: inversion, folded: free.folded })

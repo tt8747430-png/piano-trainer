@@ -6,15 +6,7 @@ import { useProgressionDraft } from '@/features/edit-score'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { parseNumerals } from '@/shared/lib/music'
 import { cn, useSettingsWindow } from '@/shared/lib'
-import {
-  ChoiceChips,
-  FormField,
-  Group,
-  Labelled,
-  NameField,
-  Problem,
-  RoundButton,
-} from '@/shared/ui'
+import { Choice, FormField, Group, Labelled, NameField, Problem, RoundButton } from '@/shared/ui'
 import { DraftScreen } from '@/widgets/document'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
 
@@ -71,7 +63,8 @@ function ProgressionDocument({
         }
       />
       <Labelled label={t('progressions.edit.style')}>
-        <ChoiceChips
+        <Choice
+          look="chips"
           label={t('progressions.edit.style')}
           value={progression.style}
           options={PROGRESSION_STYLES.map((value) => ({

@@ -10,7 +10,7 @@ import {
 import type { OwnPatternDraft } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
-import { BackButton, ChoiceChips, Labelled, NameField, ScreenHeader } from '@/shared/ui'
+import { BackButton, Choice, Labelled, NameField, ScreenHeader } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { PatternRoll } from '@/widgets/score-view'
 import { usePatternEditor } from '../model/use-pattern-editor'
@@ -132,7 +132,8 @@ function FigureGroup<V extends string>({
       >
         {label}
       </span>
-      <ChoiceChips
+      <Choice
+        look="chips"
         label={label}
         value={options.some((option) => option.value === value) ? value : null}
         options={options}

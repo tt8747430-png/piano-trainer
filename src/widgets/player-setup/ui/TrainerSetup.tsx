@@ -35,14 +35,13 @@ import {
   type Midi,
 } from '@/shared/lib/music'
 import {
-  Dropdown,
+  Picker,
   FloatingActions,
   KeysChecklist,
   Row,
-  Segmented,
+  Choice,
   Group,
   SettingField,
-  ToggleChips,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { selectTrainer, useSettings, useSettingsStoreApi } from '@/entities/settings'
@@ -111,7 +110,7 @@ export function TrainerSetup({
   return (
     <div className="flex w-full max-w-2xl flex-col gap-6">
       {drill ? (
-        <Segmented
+        <Choice
           label={t('quiz:drill.label')}
           value={drill}
           options={trainer.drills.map((each) => {
@@ -129,7 +128,7 @@ export function TrainerSetup({
       <SetupGroup title={t('quiz:setup.options')}>
         {drill === 'flashcards' ? (
           <SettingField label={t('quiz:show.label')}>
-            <Segmented
+            <Choice
               label={t('quiz:show.label')}
               value={view.show ?? 'name'}
               options={trainer.sides.map((side) => ({
@@ -142,9 +141,9 @@ export function TrainerSetup({
         ) : null}
         {levels.length > 0 ? (
           <SettingField label={t('quiz:level')} layout="beside">
-            <Dropdown
+            <Picker
               label={t('quiz:level')}
-              bare
+              look="bare"
               className="min-w-0 max-w-full sm:max-w-80"
               value={level}
               options={levels}
@@ -218,7 +217,9 @@ export function TrainerSetup({
         ) : null}
         {fields.has('ways') && drill === 'ear' ? (
           <SettingField label={t('quiz:choice.ways')} layout="beside">
-            <ToggleChips
+            <Choice
+              look="chips"
+              multiple
               label={t('quiz:choice.ways')}
               value={listOf('ways')}
               options={CUSTOM_CHOICES.ways.map((way) => ({
@@ -263,9 +264,9 @@ export function TrainerSetup({
         {fields.has('range')
           ? (['from', 'to'] as const).map((end) => (
               <SettingField key={end} label={t(`quiz:choice.${end}`)} layout="beside">
-                <Dropdown
+                <Picker
                   label={t(`quiz:choice.${end}`)}
-                  bare
+                  look="bare"
                   value={view[end] ?? whiteKeyText(NOTE_RANGE[end])}
                   groups={WHITE_KEYS.map(({ octave, keys }) => ({
                     label: String(octave),
@@ -302,7 +303,7 @@ export function TrainerSetup({
         ) : null}
         <SettingField label={t('quiz:rounds.label')} layout="beside">
           <div className="w-44">
-            <Segmented
+            <Choice
               label={t('quiz:rounds.label')}
               value={view.rounds}
               options={ROUNDS.map((rounds) =>
@@ -322,9 +323,9 @@ export function TrainerSetup({
           info={t('quiz:timing.limitInfo')}
           layout="beside"
         >
-          <Dropdown
+          <Picker
             label={t('quiz:timing.limit')}
-            bare
+            look="bare"
             value={view.limit ?? 0}
             options={[
               { value: 0, label: t('quiz:timing.off') },

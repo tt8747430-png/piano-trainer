@@ -19,7 +19,7 @@ import { cn, flipped, matchesQuery } from '@/shared/lib'
 import {
   BackButton,
   CheckMark,
-  ChoiceChips,
+  Choice,
   LessonIcon,
   MoreMenu,
   NewDial,
@@ -419,7 +419,8 @@ export function OwnLibrary({
         {none ? null : (
           <>
             <div className="lg:hidden">{search}</div>
-            <ChoiceChips<OwnShown>
+            <Choice<OwnShown>
+              look="chips"
               label={t('own.show')}
               value={kind}
               options={[

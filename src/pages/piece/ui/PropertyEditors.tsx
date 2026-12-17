@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { TAG_MAX, tagOf } from '@/entities/library'
 import { Button } from '@/shared/ui/primitives/button'
 import { Textarea } from '@/shared/ui/primitives/textarea'
-import { Listbox, NameField } from '@/shared/ui'
+import { NameField, PickerList } from '@/shared/ui'
 import type { PickerTools } from './PropertyPicker'
 
 export function TextEditor({
@@ -89,28 +89,22 @@ export function ChoiceEditor<V extends string>({
   onChoose: (value: V) => void
 }) {
   return (
-    <Listbox
+    <PickerList
       label={label}
-      className="gap-0.5"
-      optionClassName="min-h-11 rounded-control px-3 text-base"
       groups={[
         {
           options: choices.map((choice) => ({
-            key: choice.value,
-            selected: choice.value === value,
-            content: (
-              <span className="flex min-w-0 items-center gap-3">
-                {choice.mark}
-                <span>{choice.label}</span>
-              </span>
-            ),
-            onChoose: () => {
-              tools.close()
-              if (choice.value !== value) onChoose(choice.value)
-            },
+            value: choice.value,
+            label: choice.label,
+            icon: choice.mark,
           })),
         },
       ]}
+      chosen={(each) => each === value}
+      onChoose={(next) => {
+        tools.close()
+        if (next !== value) onChoose(next)
+      }}
     />
   )
 }

@@ -5,7 +5,7 @@ import type { AdminAccount } from '@/shared/api/admin'
 import type { AccountRole } from '@/shared/api/auth'
 import { useLocale } from '@/shared/i18n'
 import { useAdmin } from '@/shared/lib/admin'
-import { ChoiceChips, ConfirmDialog, Group, Said, SearchField } from '@/shared/ui'
+import { Choice, ConfirmDialog, Group, Said, SearchField } from '@/shared/ui'
 import { useChangeProblem } from '../model/use-change-problem'
 import { FailureLine, LoadedState } from './LoadedState'
 import { dateSaid, daySaid, useLoaded, useNow } from '@/shared/lib'
@@ -79,7 +79,8 @@ export function AccountsTab() {
                       </span>
                     </div>
                   </div>
-                  <ChoiceChips
+                  <Choice
+                    look="chips"
                     label={t('accounts.role', { name: nameOf(account) })}
                     value={account.role}
                     options={ROLES.map((role) => ({

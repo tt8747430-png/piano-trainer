@@ -25,7 +25,7 @@ import {
   BandOptions,
   BandPill,
   BandTransport,
-  Dropdown,
+  Picker,
   Group,
   KeysIcon,
   type MenuItem,
@@ -52,8 +52,8 @@ function ChoiceRow({ choice }: { choice: BandChoice }) {
       as="static"
       title={choice.label}
       control={
-        <Dropdown
-          quiet
+        <Picker
+          look="quiet"
           align="end"
           label={choice.label}
           value={chosenOf(choice)?.value ?? ''}
@@ -176,8 +176,8 @@ export function FeelRows() {
         title={t('band.espressivo.label')}
         setting="playback.espressivo"
         control={
-          <Dropdown
-            quiet
+          <Picker
+            look="quiet"
             align="end"
             label={t('band.espressivo.label')}
             value={espressivo}
@@ -194,8 +194,8 @@ export function FeelRows() {
         title={t('band.rubato.label')}
         setting="playback.rubato"
         control={
-          <Dropdown
-            quiet
+          <Picker
+            look="quiet"
             align="end"
             label={t('band.rubato.label')}
             value={rubato}

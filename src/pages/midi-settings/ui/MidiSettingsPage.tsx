@@ -10,7 +10,7 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { MidiAccessNotice, MidiDeviceList, useMidiLearn, setMidi } from '@/features/playback'
-import { Group, GroupSegmented, Row, Stepper } from '@/shared/ui'
+import { Group, Choice, Row, Stepper } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { TimingOffset } from './TimingOffset'
 
@@ -81,7 +81,8 @@ export function MidiSettingsPage() {
         />
       </Group>
       <Group title={t('midiSettings.chords')}>
-        <GroupSegmented
+        <Choice
+          field="under"
           setting="midi.chordWindow"
           label={t('midiSettings.chordWindow.label')}
           value={chordWindow}

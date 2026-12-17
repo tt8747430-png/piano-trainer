@@ -32,7 +32,7 @@ import { gridSymbols } from '../model/chord-grid'
 import { ChordExamples } from './ChordExamples'
 import { LessonLinkRow } from './LessonLinkRow'
 import { PatternExample } from './PatternExample'
-import { ButtonLink, ChoiceChips, NO_KEYS, Segmented, type ShownKeys } from '@/shared/ui'
+import { ButtonLink, Choice, NO_KEYS, type ShownKeys } from '@/shared/ui'
 import { BLOCK_STYLE_HOOK } from '../model/dom-hooks'
 
 const SOUNDS_ONLY: (shown: ShownKeys) => void = () => {}
@@ -72,9 +72,15 @@ function VariantsBlock({ variants }: { variants: readonly LessonVariant[] }) {
   const options = variants.map((each, at) => ({ value: at, label: localText(each.label, locale) }))
   const choice =
     variants.length === 2 ? (
-      <Segmented label={t('variants')} value={chosen} options={options} onChange={setChosen} />
+      <Choice label={t('variants')} value={chosen} options={options} onChange={setChosen} />
     ) : (
-      <ChoiceChips label={t('variants')} value={chosen} options={options} onChange={setChosen} />
+      <Choice
+        look="chips"
+        label={t('variants')}
+        value={chosen}
+        options={options}
+        onChange={setChosen}
+      />
     )
   return (
     <div className="flex flex-col gap-3">

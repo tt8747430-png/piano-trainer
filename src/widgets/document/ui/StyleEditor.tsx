@@ -13,7 +13,7 @@ import {
   type BlockStyle,
   type StylePaint,
 } from '@/shared/lib/style'
-import { ChoiceTiles, PictureTiles, Pinned, Segmented } from '@/shared/ui'
+import { Choice, Pinned } from '@/shared/ui'
 
 const PRESETS = Object.keys(BLOCK_PRESETS).filter((name): name is BlockPreset =>
   Object.hasOwn(BLOCK_PRESETS, name),
@@ -117,21 +117,22 @@ export function StyleEditor({
         <PresetStrip value={value} onChange={onChange} />
         {layouts ? (
           <StyleChoice title={t('style.layout')}>
-            <PictureTiles
+            <Choice
+              look="tiles"
               label={t('style.layout')}
               value={value.layout}
               columns={3}
-              tiles={STYLE_LAYOUTS.map((layout) => ({
+              options={STYLE_LAYOUTS.map((layout) => ({
                 value: layout,
                 label: t(`style.layouts.${layout}.label`),
-                picture: <RowsPicture layout={layout} />,
+                icon: <RowsPicture layout={layout} />,
               }))}
               onChange={(layout) => set('layout', layout)}
             />
           </StyleChoice>
         ) : null}
         <StyleChoice title={t('style.padding')}>
-          <Segmented
+          <Choice
             label={t('style.padding')}
             value={value.padding}
             options={STYLE_PADDINGS.map((padding) => ({
@@ -143,7 +144,7 @@ export function StyleEditor({
         </StyleChoice>
         <StyleGroup title={t('style.card')}>
           <StyleChoice title={t('style.radius')}>
-            <Segmented
+            <Choice
               label={t('style.radius')}
               value={value.radius}
               options={RADII.map((radius) => ({
@@ -156,7 +157,7 @@ export function StyleEditor({
             />
           </StyleChoice>
           <StyleChoice title={t('style.border')}>
-            <Segmented
+            <Choice
               label={t('style.border')}
               value={value.border}
               options={STEPS.map((border) => ({
@@ -167,7 +168,7 @@ export function StyleEditor({
             />
           </StyleChoice>
           <StyleChoice title={t('style.shadow')}>
-            <Segmented
+            <Choice
               label={t('style.shadow')}
               value={value.shadow}
               options={STEPS.map((shadow) => ({
@@ -213,17 +214,22 @@ function PresetStrip({
     'grid h-18 w-full place-items-center rounded-card bg-muted ring-offset-2 ring-offset-background transition-shadow duration-quick'
   return (
     <StyleChoice title={t('style.presets')}>
-      <ChoiceTiles
+      <Choice
+        look="tiles"
+        again
         label={t('style.presets')}
         value={chosen ?? 'custom'}
-        options={chosen === null ? [...PRESETS, 'custom'] : PRESETS}
+        options={(chosen === null ? [...PRESETS, 'custom' as const] : PRESETS).map((preset) => ({
+          value: preset,
+          label: t(`style.preset.${preset}`),
+        }))}
         onChange={(preset) => {
           if (preset !== 'custom') onChange(BLOCK_PRESETS[preset])
         }}
         className="-mx-gutter flex snap-x snap-mandatory scroll-px-gutter gap-2 overflow-x-auto px-gutter py-1 scrollbar-none lg:mx-0 lg:flex-wrap lg:overflow-visible lg:px-0"
         bare
         tileClassName={tile}
-        tile={(preset, on) => (
+        tile={({ value: preset, label }, on) => (
           <>
             <span className={cn(face, on && 'ring-2 ring-foreground')}>
               <StyledCard
@@ -233,7 +239,7 @@ function PresetStrip({
                 <span aria-hidden>Aa</span>
               </StyledCard>
             </span>
-            <span className={cn(on && 'font-semibold')}>{t(`style.preset.${preset}`)}</span>
+            <span className={cn(on && 'font-semibold')}>{label}</span>
           </>
         )}
       />

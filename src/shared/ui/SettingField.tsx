@@ -16,6 +16,7 @@ export function SettingField({
   info,
   layout = 'under',
   setting,
+  className,
   children,
 }: {
   label: string
@@ -23,6 +24,7 @@ export function SettingField({
   info?: ReactNode
   layout?: keyof typeof LAYOUT
   setting?: string
+  className?: string
   children: ReactNode
 }) {
   const { head, last } = lastWord(label)
@@ -32,7 +34,11 @@ export function SettingField({
     <div
       data-slot="setting-field"
       data-setting={setting}
-      className={cn(LAYOUT[layout], surface !== 'page' && surface !== 'grid' && 'py-3 ps-4 pe-3')}
+      className={cn(
+        LAYOUT[layout],
+        surface !== 'page' && surface !== 'grid' && 'py-3 ps-4 pe-3',
+        className,
+      )}
     >
       <span className="flex min-w-0 flex-col">
         <span className="text-foreground">

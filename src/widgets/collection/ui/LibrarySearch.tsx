@@ -8,7 +8,7 @@ import {
   FilterGroup,
   FilterSheet,
   SearchField,
-  ChoiceChips,
+  Choice,
   type FilterChipOn,
 } from '@/shared/ui'
 import {
@@ -196,7 +196,8 @@ export function LibrarySearch({
   return (
     <div className="flex flex-col gap-3 empty:hidden">
       {at === 'row' ? box : null}
-      <ChoiceChips
+      <Choice
+        look="chips"
         label={t('practice:library.placesLabel')}
         value={placeChip}
         scroll

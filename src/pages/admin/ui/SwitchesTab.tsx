@@ -4,16 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { FeatureSwitch, Group as LearnerGroup, SwitchState } from '@/shared/api/admin'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
-import {
-  Fab,
-  FloatingActions,
-  Group,
-  NewSheet,
-  Said,
-  Segmented,
-  SheetPart,
-  ToggleChips,
-} from '@/shared/ui'
+import { Fab, FloatingActions, Group, NewSheet, Said, Choice, SheetPart } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Input } from '@/shared/ui/primitives/input'
 import { SettingsScreen } from '@/widgets/settings-screen'
@@ -89,7 +80,7 @@ export function SwitchesTab() {
                       {feature.key}
                     </span>
                   </div>
-                  <Segmented
+                  <Choice
                     label={t('switches.stateOf', { feature: feature.label })}
                     value={feature.state}
                     options={STATES.map((state) => ({
@@ -150,7 +141,9 @@ function GroupChips({
   if (groups.length === 0)
     return <p className="text-sm text-muted-foreground">{t('switches.noGroups')}</p>
   return (
-    <ToggleChips
+    <Choice
+      look="chips"
+      multiple
       label={t('switches.groups')}
       value={feature.groups}
       options={groups.map((group) => ({ value: group.id, label: group.name }))}

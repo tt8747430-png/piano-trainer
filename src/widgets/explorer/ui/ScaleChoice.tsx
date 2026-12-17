@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { noteFromParam, noteParam, SCALE_FAMILIES, scaleKindsIn } from '@/shared/lib/music'
-import { MenuPicker, NotePicker } from '@/shared/ui'
+import { Picker, NotePicker } from '@/shared/ui'
 import type { ScaleView } from '../model/scale-view'
 
 export function ScaleChoice({
@@ -21,8 +21,8 @@ export function ScaleChoice({
         value={noteFromParam(scale.root)}
         onChange={(root) => onChange({ root: noteParam(root) })}
       />
-      <MenuPicker
-        title
+      <Picker
+        look="title"
         label={t('practice:scales.label')}
         value={scale.kind}
         groups={SCALE_FAMILIES.map((family) => ({

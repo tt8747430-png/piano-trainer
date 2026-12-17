@@ -21,7 +21,7 @@ import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import {
   ActionMenu,
-  ChoiceChips,
+  Choice,
   Group,
   NewSheet,
   PhonePage,
@@ -167,7 +167,8 @@ export function LibrarySheet({
         )}
       </Group>
       <Group surface="bare" title={t('chordPlayer.songs')} className="gap-3">
-        <ChoiceChips
+        <Choice
+          look="chips"
           label={t('chordPlayer.songs')}
           value={shelf}
           options={songs.map((each) => ({ value: each.id, label: localText(each.name, locale) }))}
@@ -191,7 +192,8 @@ export function LibrarySheet({
         </ul>
       </Group>
       <Group surface="bare" title={t('chordPlayer.progressions')} className="gap-3">
-        <ChoiceChips
+        <Choice
+          look="chips"
           label={t('chordPlayer.progressions')}
           value={style}
           options={groups.map((group) => ({

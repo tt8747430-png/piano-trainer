@@ -12,7 +12,7 @@ export interface Fold {
   toggle(): void
 }
 
-export type GroupSurface = 'card' | 'fill' | 'bare' | 'grid' | 'panel' | 'band'
+export type GroupSurface = 'card' | 'fill' | 'bare' | 'grid' | 'panel' | 'band' | 'chips'
 
 const HEADING = {
   section: 'font-sans text-xl leading-6 font-bold',
@@ -26,6 +26,8 @@ const BODY: Record<GroupSurface, string> = {
   grid: 'grid-cards gap-x-2 card p-2',
   panel: 'card flex flex-col overflow-hidden has-focus-visible:overflow-visible rows-line',
   band: '-mx-3 flex flex-col rows-line',
+  chips:
+    'flex flex-wrap gap-2 *:relative *:flex *:h-8 *:items-center *:rounded-pill *:bg-muted *:px-3 *:text-subhead *:font-semibold',
 }
 
 const ROWS_ON: Record<GroupSurface, RowSurface> = {
@@ -35,6 +37,7 @@ const ROWS_ON: Record<GroupSurface, RowSurface> = {
   grid: 'grid',
   panel: 'panel',
   band: 'band',
+  chips: 'page',
 }
 
 const SKELETON: Record<RowSize, string> = { row: 'h-12', place: 'h-16' }
@@ -67,7 +70,7 @@ export function Group({
   label?: string | undefined
   info?: ReactNode
   level?: keyof typeof HEADING
-  tag?: 'h2' | 'h3'
+  tag?: 'h2' | 'h3' | 'h4'
   action?: ReactNode
   footnote?: ReactNode
   tone?: 'danger'
@@ -88,7 +91,8 @@ export function Group({
 }) {
   const headingId = useId()
   const Heading = tag
-  const inset = level === 'list' && surface !== 'bare' && surface !== 'band' && !fold
+  const inset =
+    level === 'list' && surface !== 'bare' && surface !== 'band' && surface !== 'chips' && !fold
   const Body = list ? 'ul' : 'div'
   const body = loading ? (
     <div role="status" aria-label={loading} className="flex flex-col gap-2">

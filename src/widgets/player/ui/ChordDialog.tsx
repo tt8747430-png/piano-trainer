@@ -24,7 +24,7 @@ import {
 } from '@/shared/lib/music'
 import {
   LeadSymbol,
-  MenuPicker,
+  Picker,
   NotePicker,
   Sheet,
   SheetContent,
@@ -145,9 +145,9 @@ export function ChordDialog({
                     value={chord.root}
                     onChange={(root) => take({ root, quality: chord.quality })}
                   />
-                  <MenuPicker
+                  <Picker
                     label={t('chordPlayer.chord.quality')}
-                    bare
+                    look="bare"
                     className={cn(POP, 'min-w-30')}
                     value={qualitySuffix(chord.quality)}
                     options={kinds.map((quality) => ({
@@ -168,9 +168,9 @@ export function ChordDialog({
                   />
                 </SheetRow>
                 <SheetRow label={t('chordPlayer.chord.bass')}>
-                  <MenuPicker
+                  <Picker
                     label={t('chordPlayer.chord.bass')}
-                    bare
+                    look="bare"
                     className={cn(POP, 'min-w-34')}
                     value={bassRole}
                     options={BASS_ROLES.flatMap((role) => {

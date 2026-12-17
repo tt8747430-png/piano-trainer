@@ -6,8 +6,9 @@ import {
   printedSymbol,
   qualitiesIn,
   qualitySuffix,
+  type ChordQuality,
 } from '@/shared/lib/music'
-import { Labelled, MultiDropdown, RootGrid, Segmented } from '@/shared/ui'
+import { Labelled, Picker, RootGrid, Choice } from '@/shared/ui'
 import { PatternCard, PlayerSetup } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
 import type { ChromaticChange } from '../model/chromatic-search'
@@ -24,7 +25,8 @@ export function ChromaticSetup({
   return (
     <>
       <Labelled label={t('player:qualities')}>
-        <MultiDropdown
+        <Picker<ChordQuality>
+          multiple
           label={t('player:qualities')}
           value={choice.chords}
           groups={CHORD_FAMILIES.map((family) => ({
@@ -49,7 +51,7 @@ export function ChromaticSetup({
         />
       </Labelled>
       <Labelled label={t('player:direction')}>
-        <Segmented
+        <Choice
           label={t('player:direction')}
           value={choice.direction}
           options={CHROMATIC_DIRECTIONS.map((direction) => ({

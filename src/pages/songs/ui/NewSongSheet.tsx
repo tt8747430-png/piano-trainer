@@ -22,7 +22,7 @@ import {
   type Key,
   type Meter,
 } from '@/shared/lib/music'
-import { ChoiceTiles, Group, MakeSheet, Problem, Row, Spinner, Stepper } from '@/shared/ui'
+import { Choice, Group, MakeSheet, Problem, Row, Spinner, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 const STAVES = [
@@ -148,14 +148,16 @@ export function NewSongSheet({
           />
         </label>
         <Part label={t('making.staves')}>
-          <ChoiceTiles
+          <Choice
+            look="tiles"
+            again
             label={t('making.staves')}
             value={stavesId}
-            options={STAVES.map(({ id }) => id)}
+            options={STAVES.map(({ id }) => ({ value: id, label: t(`making.stavesOf.${id}`) }))}
             onChange={setStavesId}
-            className="grid grid-cols-3 gap-2"
-            tileClassName="group flex min-h-16 flex-col items-start justify-center gap-0.5 px-3 py-2 text-start"
-            tile={(id) => (
+            columns={3}
+            tileClassName="flex min-h-16 flex-col items-start justify-center gap-0.5 px-3 py-2 text-start"
+            tile={({ value: id }) => (
               <>
                 <span className="text-subhead font-semibold">{t(`making.stavesOf.${id}`)}</span>
                 <span className="text-footnote text-muted-foreground group-aria-checked:text-background/75">
@@ -207,15 +209,20 @@ export function NewSongSheet({
               : keyName(signatureKey(signature, false))
           }
         >
-          <ChoiceTiles
+          <Choice
+            look="tiles"
+            again
             label={t('making.key')}
             value={signature === 0 ? null : signature}
-            options={[...SHARPS, ...FLATS]}
+            options={[...SHARPS, ...FLATS].map((count) => ({
+              value: count,
+              label: keyName(signatureKey(count, false)),
+            }))}
             onChange={(count) => setKey(signature === count ? C_MAJOR : signatureKey(count, false))}
-            name={(count) => keyName(signatureKey(count, false))}
-            className="grid grid-cols-7 gap-1"
+            columns={7}
+            className="gap-1"
             tileClassName="flex h-14 flex-col items-center justify-center gap-0.5"
-            tile={(count) => (
+            tile={({ value: count }) => (
               <>
                 <span className="text-base/[1.1] font-semibold">
                   {printedNote(signatureKey(count, false).tonic)}
@@ -229,15 +236,17 @@ export function NewSongSheet({
           />
         </Part>
         <Part label={t('making.meter')}>
-          <ChoiceTiles
+          <Choice
+            look="tiles"
+            again
             label={t('making.meter')}
             value={meter}
-            options={METERS}
+            options={METERS.map((each) => ({ value: each, label: each }))}
             onChange={setMeter}
-            name={(each) => each}
-            className="grid grid-cols-6 gap-1"
+            columns={6}
+            className="gap-1"
             tileClassName="flex h-15 flex-col items-center justify-center font-display text-[1.1875rem]/[0.95] font-bold"
-            tile={(each) => (
+            tile={({ value: each }) => (
               <>
                 <span>{each.split('/')[0]}</span>
                 <span>{each.split('/')[1]}</span>

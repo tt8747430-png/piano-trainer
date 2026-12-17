@@ -1,7 +1,7 @@
 import { Copy } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { SHEET_SECTION_KINDS, type SheetSection as Section } from '@/shared/lib/arrangement'
-import { MenuPicker, Sheet, SheetContent } from '@/shared/ui'
+import { Picker, Sheet, SheetContent } from '@/shared/ui'
 import { POP, SheetAct, SheetCard, SheetRow } from './sheet-parts'
 
 export function SectionSheet({
@@ -27,9 +27,9 @@ export function SectionSheet({
         <div className="flex flex-col gap-4 lg:gap-3">
           <SheetCard>
             <SheetRow label={t('chordPlayer.section')}>
-              <MenuPicker
+              <Picker
                 label={t('chordPlayer.section')}
-                bare
+                look="bare"
                 className={`${POP} min-w-34`}
                 value={section.kind}
                 options={SHEET_SECTION_KINDS.map((kind) => ({

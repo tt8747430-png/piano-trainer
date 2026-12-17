@@ -32,7 +32,7 @@ import {
   NOTE_LEVELS,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
-import { COARSE_REACH, ControlsPanel, Segmented } from '@/shared/ui'
+import { COARSE_REACH, ControlsPanel, Choice } from '@/shared/ui'
 import { Switch } from '@/shared/ui/primitives/switch'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
@@ -499,8 +499,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
           onChange={(event) => setQuery(event.target.value)}
           className="h-11 rounded-control bg-muted px-3 focus-visible:-outline-offset-3 lg:h-10 text-base text-foreground placeholder:text-muted-foreground"
         />
-        <Segmented
-          compact
+        <Choice
+          size="dense"
           label={t('properties.show')}
           value={activeOnly ? 'active' : 'all'}
           options={[
@@ -538,8 +538,8 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
                       <span className="text-sm text-muted-foreground tabular-nums">{row.note}</span>
                     ) : null}
                     {row.choices ? (
-                      <Segmented
-                        compact
+                      <Choice
+                        size="dense"
                         label={row.label}
                         value={row.active ? (row.value ?? null) : null}
                         options={row.choices.map(({ value, label }) => ({ value, label }))}

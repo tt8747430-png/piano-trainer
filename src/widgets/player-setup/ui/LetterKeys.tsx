@@ -6,14 +6,15 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setEditorLetters } from '@/features/preferences'
-import { GroupSegmented } from '@/shared/ui'
+import { Choice } from '@/shared/ui'
 
 export function LetterKeys() {
   const { t } = useTranslation('music')
   const store = useSettingsStoreApi()
   const letters = useSettings(selectEditorLetters)
   return (
-    <GroupSegmented
+    <Choice
+      field="under"
       label={t('view.letters.label')}
       setting="editorLetters"
       value={letters}

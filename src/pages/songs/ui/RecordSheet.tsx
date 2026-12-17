@@ -21,7 +21,7 @@ import {
 import { moveTo } from '@/features/manage-items'
 import { nextName } from '@/shared/lib'
 import { C_MAJOR } from '@/shared/lib/music'
-import { Group, GroupSegmented, MakeSheet, Row, Stepper } from '@/shared/ui'
+import { Group, Choice, MakeSheet, Row, Stepper } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 export function RecordSheet({
@@ -115,7 +115,8 @@ export function RecordSheet({
             checked={click}
             onCheckedChange={(on) => setRecorderClick(settings, on)}
           />
-          <GroupSegmented
+          <Choice
+            field="under"
             label={t('recording.countIn')}
             value={countIn}
             options={RECORDER_COUNT_INS.map((bars) => ({

@@ -239,6 +239,7 @@ export const music = {
     },
     noteNames: 'Note names',
     chordNames: 'Chord symbols',
+    shown: 'Show on the music',
     loading: 'Loading the music',
     barOf: 'Bar {{at}} of {{of}}',
     error: 'The music can’t be shown.',

@@ -11,7 +11,7 @@ import { pitchClassOf, printedChord, type SpelledNote } from '@/shared/lib/music
 import { exercisePatch, type ExerciseSearch } from '../model/exercise-search'
 import { nextKey } from '../model/next-key'
 import { useExercisePlayer } from '../model/use-exercise-player'
-import { HandsSegmented, Labelled, Segmented } from '@/shared/ui'
+import { useHandsOptions, Labelled, Choice } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsSheet } from '@/widgets/player-setup'
 import { PlayingSection } from '@/widgets/player'
@@ -55,6 +55,7 @@ export function ExercisePlayerPage() {
 function ExerciseScreen({ exercise }: { exercise: Exercise }) {
   const { t } = useTranslation('player')
   const { t: tp } = useTranslation('practice')
+  const paintedHands = useHandsOptions({ painted: true })
   const [page, setPage] = useState('main')
   const locale = useLocale()
   const search = useSearch({ from: '/shell/play/exercise/$exerciseId' })
@@ -146,17 +147,17 @@ function ExerciseScreen({ exercise }: { exercise: Exercise }) {
             />
           ) : (
             <Labelled label={tp('exercisePage.hands')}>
-              <HandsSegmented
+              <Choice
+                options={paintedHands}
                 label={tp('exercisePage.hands')}
                 value={view.hands}
                 onChange={player.setHands}
-                painted
               />
             </Labelled>
           )}
           {exercise.options.oneKey ? null : (
             <Labelled label={tp('exercisePage.order')}>
-              <Segmented
+              <Choice
                 label={tp('exercisePage.order')}
                 value={search.order ?? 'fifths'}
                 options={(['fifths', 'chromatic'] as const).map((each) => ({

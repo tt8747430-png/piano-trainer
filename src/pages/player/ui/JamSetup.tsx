@@ -2,7 +2,7 @@ import { useTranslation } from 'react-i18next'
 import { JAM_FAMILIES, JAM_LENGTHS, type JamFamily, type JamSetup } from '@/features/jam'
 import { keyParam } from '@/shared/lib/music'
 import { TEMPO_RANGE } from '@/shared/lib/schedule'
-import { Group, Labelled, RootGrid, Row, Segmented, Stepper } from '@/shared/ui'
+import { Group, Labelled, RootGrid, Row, Choice, Stepper } from '@/shared/ui'
 import { familiesParam, type JamSearch } from '../model/jam-search'
 
 const TEMPO_STEP = 4
@@ -32,7 +32,7 @@ export function JamFields({
             keyOf={key.minor ? 'minor' : 'major'}
             onChange={(tonic) => onChange({ key: keyParam({ tonic, minor: key.minor }) })}
           />
-          <Segmented
+          <Choice
             label={t('player:jam.key')}
             value={key.minor ? 'minor' : 'major'}
             options={[
@@ -46,7 +46,7 @@ export function JamFields({
         </div>
       </Labelled>
       <Labelled label={t('player:jam.way')}>
-        <Segmented
+        <Choice
           label={t('player:jam.way')}
           value={setup.own ? 'own' : 'follow'}
           options={[
@@ -76,7 +76,7 @@ export function JamFields({
         </Group>
       </Labelled>
       <Labelled label={t('player:jam.length')}>
-        <Segmented
+        <Choice
           label={t('player:jam.length')}
           value={setup.length}
           options={JAM_LENGTHS.map((length) => ({

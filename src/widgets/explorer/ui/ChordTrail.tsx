@@ -9,7 +9,7 @@ import {
   printedNote,
 } from '@/shared/lib/music'
 import { keyListParam } from '@/shared/lib'
-import { GroupChips } from '@/shared/ui'
+import { Group } from '@/shared/ui'
 import { findChord, readingAt, type Finding } from '../model/finding'
 import { chordLabel, useChordAbout } from './use-chord-about'
 
@@ -74,12 +74,12 @@ export function ChordTrail({
   const before = names.slice(0, -1).filter((name) => name.symbol !== '')
   if (before.length === 0) return null
   return (
-    <GroupChips label={t('practice:chordFinder.played')}>
+    <Group title={t('practice:chordFinder.played')} tag="h3" surface="chips" className="px-4 py-3">
       {before.map((name, i) => (
         <span key={i} aria-label={name.heard}>
           {name.symbol}
         </span>
       ))}
-    </GroupChips>
+    </Group>
   )
 }

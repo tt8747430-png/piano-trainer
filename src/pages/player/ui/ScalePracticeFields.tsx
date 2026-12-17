@@ -3,7 +3,7 @@ import type { ExerciseChoice } from '@/entities/exercise'
 import { type Hand, printedNote } from '@/shared/lib/music'
 import { handOctaves, ownHandOctaves } from '@/shared/lib/exercise'
 import { TEMPO_RANGE, type Hands } from '@/shared/lib/schedule'
-import { HandsSegmented, Labelled, MenuPicker, Row, Segmented } from '@/shared/ui'
+import { useHandsOptions, Labelled, Picker, Row, Choice } from '@/shared/ui'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
 import type { PracticePlayer } from '@/widgets/player'
 import type { ExerciseChange } from '../model/exercise-search'
@@ -26,6 +26,7 @@ export function ScalePracticeFields({
   onChange: (change: ExerciseChange) => void
 }) {
   const { t } = useTranslation(['player', 'common', 'music'])
+  const paintedHands = useHandsOptions({ painted: true })
   const run = choice
   const own = ownHandOctaves(run)
   const octaves = handOctaves(run)
@@ -33,11 +34,11 @@ export function ScalePracticeFields({
   return (
     <>
       <Labelled label={t('player:scalePractice.hands')}>
-        <HandsSegmented
+        <Choice
+          options={paintedHands}
           label={t('player:scalePractice.hands')}
           value={hands}
           onChange={player.setHands}
-          painted
         />
       </Labelled>
       {playing.map((hand) => {
@@ -46,8 +47,8 @@ export function ScalePracticeFields({
         const label = t(`player:scalePractice.startsOn.${hand}`)
         return (
           <Labelled key={hand} label={label}>
-            <MenuPicker
-              bare
+            <Picker
+              look="bare"
               label={label}
               value={asked !== undefined && fits ? asked : own[hand]}
               options={octaves.map(({ octave, out }) => ({
@@ -87,7 +88,7 @@ export function ScalePracticeFields({
         label={t('player:scalePractice.rest.label')}
         info={t('player:scalePractice.rest.info')}
       >
-        <Segmented
+        <Choice
           label={t('player:scalePractice.rest.label')}
           value={player.rest}
           options={RESTS.map((beats) => ({

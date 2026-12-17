@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { usePatternBook, type PatternChoice } from '@/entities/pattern'
 import { type SongVersion } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
-import { OpensMark, RadioCards, Segmented } from '@/shared/ui'
+import { OpensMark, Choice } from '@/shared/ui'
 import { InversionField, SETUP_PAGE_HOOK, useSetup } from '@/widgets/player-setup'
 
 const LEVELS: readonly SongVersion[] = ['easy', 'simple', 'original']
@@ -44,7 +44,8 @@ export function PlayCards({
       : localText(book.require(figures.pattern).name, locale)
   type Card = 'arrangement' | 'accompaniment'
   return (
-    <RadioCards<Card>
+    <Choice<Card>
+      look="cards"
       label={t('version.whatYouPlay')}
       value={accompanied ? 'accompaniment' : 'arrangement'}
       onChange={(card) =>
@@ -52,14 +53,14 @@ export function PlayCards({
           ? onFigures({ pattern: own, rh: undefined, lh: undefined })
           : page !== null && openPage(page)
       }
-      cards={[
+      options={[
         ...(arrangement
           ? [
               {
                 value: 'arrangement' as const,
                 label: t('version.arrangement'),
                 open: true,
-                children: (
+                more: (
                   <ArrangementRows
                     {...arrangement}
                     onChoose={(choice) => {
@@ -77,7 +78,7 @@ export function PlayCards({
                 value: 'accompaniment' as const,
                 label: t('settingsPage.accompaniment'),
                 open: true,
-                children: (
+                more: (
                   <>
                     <button
                       type="button"
@@ -113,7 +114,7 @@ function ArrangementRows({ chosen, own, voice, simplifies, onChoose }: Arrangeme
     <>
       {groups.length > 1 ? (
         <Row label={t('version.scoring')}>
-          <Segmented
+          <Choice
             label={t('version.scoring')}
             value={chosen.group}
             options={groups.map((group) => ({ value: group, label: t(`version.group.${group}`) }))}
@@ -122,7 +123,7 @@ function ArrangementRows({ chosen, own, voice, simplifies, onChoose }: Arrangeme
         </Row>
       ) : null}
       <Row label={t('version.levels')}>
-        <Segmented
+        <Choice
           label={t('version.levels')}
           value={chosen.version}
           options={LEVELS.map((version) => ({

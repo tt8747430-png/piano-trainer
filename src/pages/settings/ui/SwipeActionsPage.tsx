@@ -11,7 +11,7 @@ import {
 } from '@/entities/settings'
 import { setBar } from '@/features/preferences'
 import { cn } from '@/shared/lib'
-import { Group, MenuPicker, PAINT, Row, Segmented } from '@/shared/ui'
+import { Group, Picker, PAINT, Row, Choice } from '@/shared/ui'
 import { BAR_ICONS, BAR_PAINTS, SettingsScreen } from '@/widgets/settings-screen'
 
 const KINDS = {
@@ -47,7 +47,7 @@ function Side({ surface, title, info }: { surface: BarSurface; title: string; in
           const other = bar[index === 0 ? 1 : 0]
           const label = t(index === 0 ? 'bars.first' : 'bars.second')
           return (
-            <MenuPicker<Slot>
+            <Picker<Slot>
               key={index}
               label={t('common:labelled', { label: title, value: label })}
               value={value}
@@ -124,7 +124,7 @@ export function SwipeActionsPage() {
   const [kind, setKind] = useState<Kind>('songs')
   return (
     <SettingsScreen title={t('pages.swipeActions')}>
-      <Segmented
+      <Choice
         label={t('pages.swipeActions')}
         value={kind}
         options={[

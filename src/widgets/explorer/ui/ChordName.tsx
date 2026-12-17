@@ -13,7 +13,7 @@ import {
   type ChordQuality,
   type Tone,
 } from '@/shared/lib/music'
-import { MenuPicker, NotePicker } from '@/shared/ui'
+import { Picker, NotePicker } from '@/shared/ui'
 import { takesTwoHands, type ChordView } from '../model/chord-view'
 import { useChordTypes } from './use-chord-types'
 
@@ -52,8 +52,8 @@ export function ChordName({
         value={root}
         onChange={(spelled) => onChange({ root: noteParam(spelled) })}
       />
-      <MenuPicker
-        title
+      <Picker
+        look="title"
         label={t('practice:chords.builder.chord')}
         value={quality ?? 'maj'}
         groups={types}
@@ -70,8 +70,8 @@ export function ChordName({
         onChange={(each) => onChange(qualityParams(each))}
       />
       {inversions.length > 1 ? (
-        <MenuPicker
-          title
+        <Picker
+          look="title"
           label={t('practice:chords.inTheBass.label')}
           value={chord.inversion}
           options={inversions.map((inversion) => ({
