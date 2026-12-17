@@ -34,7 +34,9 @@ Read the token there; never restate a value in a component.
   for enters and exits. Never `ease-in`. Upstream curves (`cubic-bezier(0.23, 1, 0.32, 1)`, `--ease-in-out`,
   `--ease-drawer`) are not this app's tokens; a plan uses `--ease-out` instead of adding one.
 - Sheets (the drawer) rise on the iOS sheet curve, about 450ms, and follow the finger.
-- No springs, for anything touchable. Upstream "springs for everything touchable" does not apply.
+- No springs on taps, presses or state changes: they use the curve above. A gesture's release (a swipe row, a sheet,
+  anything dragged) settles on a spring that carries the finger's velocity, as `SwipeRow`'s `SETTLE_SPRING` does.
+  Upstream "springs for everything touchable" applies only to that release.
 - Durations: colour 200ms, keys 80ms; dialog from 0.98 in 200ms, popover, menu or select from 0.97 in
   200ms, each closing in 150ms; tooltip from 0.98 in 120ms, closing in 100ms; toast 500ms in rising 16px, 200ms out
   falling 8px, staying 6 s and paused under the pointer. Exits are shorter and smaller than enters. The code currently
@@ -51,7 +53,7 @@ Read the token there; never restate a value in a component.
 - `will-change` only on what is animating now (upstream apple-design's "where motion is imminent" yields).
 - **Motion confirms an act, or it is not drawn.** Allowed: a menu growing from its trigger, a sheet rising, a toast
   arriving, a check after Save, keys lighting as they sound. Not drawn: motion on load or first render, stagger,
-  motion on scroll, anything looping on its own off the music. Strips and diagrams move with the music; the page
+  motion on scroll (except a large title folding into the bar as the page scrolls, as iOS does), anything looping on its own off the music. Strips and diagrams move with the music; the page
   does not.
 - Frequency: things done tens of times a day (chips, list rows, keys, shortcuts) do not animate, they change.
   Upstream "reduce" for that tier is "delete" here.
@@ -132,7 +134,6 @@ Listed so nobody churns either side by guesswork; the owner decides, then this l
   (`dialog`, `popover`, `tooltip`, `dropdown-menu`, `alert-dialog`); colour transitions are 150ms too.
 - Toast enters 220ms from 12px and animates `height` (`primitives/toast.tsx:22`), and uses `shadow-lg` (`:20`).
 - `dial-card` staggers rows 40–130ms and grows from 0.9 (`theme.css:829-856`).
-- `bar-title` is a scroll-driven fade (`theme.css:346`).
 - Glass is `blur(24px) saturate(1.8)` with a `--border` ring (`theme.css:791`); the older ruling said 20px, 1.6, 7% ink.
 - Raw CSS `ease-out` keyword, not the token, on the tab bar (`theme.css:648`) and keys morph (`theme.css:1009-1018`).
 - Extra curves: `SwipeRow.tsx:277` (overshoot, and transitions `filter`), `drawer.tsx:137`.

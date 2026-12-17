@@ -36,6 +36,12 @@ The habits behind the best result for the least usage, and which skill to load f
 - **Fix every finding,** whatever its grade. There are no "deferred minors".
 - **YAGNI:** don't build a feature nobody asked for just because it looks professional. This never shrinks the task
   that was asked for: do that completely and check it twice.
+- **Smells to look for in a diff,** each a judgement call that the repo's own rules override: a name that hides
+  what it holds; the same logic in two places; a function reaching into another module's data more than its own;
+  fields that always travel together (a type wanting to be born); a string or number standing in for a domain
+  concept; the same `switch` on the same type in several places; one change forcing edits across many files; one
+  file changed for unrelated reasons; abstraction for a need nobody has; long `a.b().c().d()` chains; a function
+  that only passes the call on.
 - Ask for a fresh reviewer (`/code-review`) only for a large or risky change, and give it the code, not your
   conclusion.
 
