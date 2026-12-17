@@ -6,6 +6,7 @@ import {
   type ContentKind,
   type ContentRemote,
 } from '@/shared/api/content'
+import { tsVersions } from './ts-rows'
 
 export async function applyKeptContent(
   cache: ContentCache,
@@ -39,7 +40,7 @@ export function startContentUpdates({
     if (running || stopped) return
     running = true
     try {
-      onTs ??= (await import('./ts-rows')).tsVersions()
+      onTs ??= tsVersions()
       const tsVersion = onTs
       const snapshot = bundledContent()
       const bundled = (kind: ContentKind, id: string) =>

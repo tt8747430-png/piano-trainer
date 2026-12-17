@@ -37,7 +37,7 @@ describe('startContentUpdates', () => {
       },
     })
     run()
-    await expect.poll(() => asked, { timeout: 10_000 }).toStrictEqual(['piece house'])
+    await expect.poll(() => asked).toStrictEqual(['piece house'])
     stop()
   })
 })
