@@ -24,11 +24,12 @@ after every compaction, so the plan is read from the file, never from a summary.
 
 - Loop: stopped
 - Area: `content`
-- Item: A8 code
-- Reached: merged and pushed; left: rows for song plans, listings, recording, course shelf, band styles, an order field
+- Item: Publish remaining rows: song collections, listings, course shelf
+- Reached: agent preparing code, rows and the schema migration in a worktree; Supabase connector signed out: publishing waits for the owner to reconnect it
 
 ## The owner's asks, verbatim (open)
 
+- [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "Publish remaining rows" (answering: rows for the song collection plans and listings and the course shelf)
 - [ ] (owner, 2026-12-17; cloud session 01BrtnH1) "continue with the a8 content to the database"
 - [ ] (owner, 2026-12-16, twenty-second; cloud session 01BrtnH1) "i want a full dorico song with all its features and also including the separate chour voices and condense or separate in four or two staves (check the dorico implementations and features)"
 - [ ] (owner, 2026-12-16, twenty-first; cloud session 01BrtnH1) "i want lessons and courses and all matching and content to be like the babel mo and po filess structure but in markdown as we edit them also in markdown: check and find something better, improve the structure and architecture design and so on" and "and for the songs i want like the dorico format and structure does and i can open a separate party along the song and so on so the features of the song" (first: research the content format and the song format on merit, decide, write the spec, then build)
