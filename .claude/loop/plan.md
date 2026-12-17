@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: 007f9d20-716a-473a-b531-0cccc3bd356a
 - Area: `restructure`
 - Item: [restructure-2] The canvas as a Python package
-- Reached: restructure-2 phase 1: parts are modules, boards identical (piano-data bf549d4); next index.py execs, then kit/ and boards/ folders
+- Reached: restructure-2: package in kit/boards/passes (piano-data, pushed); next: split kit by role, JS colour tokens
 
 ## The owner's asks, verbatim (open)
 

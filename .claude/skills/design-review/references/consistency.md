@@ -9,8 +9,8 @@ Adapted from a third-party design skill written for Figma (source and licence no
 
 Each finding says which one it is against:
 
-- **The canvas's own:** the kit's constants and helpers (`piano-data/design/canvas/kit.py`: `GROUP`, `BSHEET`,
-  `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`; `calm_kit.py`: `PAGE`, `SHEET`, `INK`, `SOFT`, `FILL`,
+- **The canvas's own:** the kit's constants and helpers (`piano-data/design/canvas/kit/base.py`: `GROUP`, `BSHEET`,
+  `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`; `kit/calm.py`: `PAGE`, `SHEET`, `INK`, `SOFT`, `FILL`,
   `LINE`, `LINK`, `ACCENT`, `SHADOW`), and what the area's boards do consistently.
 - **The app's:** `src/styles/tokens.json` (which writes `tokens.css`) and `theme.css`, the kit in `src/shared/ui`, and the values in `piano-ui`.
 

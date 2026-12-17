@@ -18,28 +18,32 @@ still made first, then built at once: no "ok" awaited, every open choice decided
 
 ## Which reference for which moment
 
-| Moment | Read |
-| --- | --- |
-| A screen or flow designed or judged as a whole | [screen-design](references/screen-design.md): stance, Screen Contract, discovery, state matrix, final QA |
-| Every state a screen really has; before a port | [states](references/states.md) |
-| One size drawn, the other missing or drifting | [phone-from-laptop](references/phone-from-laptop.md) |
-| A generator grown hard to read, "tidy the canvas" | [board-cleanup](references/board-cleanup.md) |
-| A skill written for Figma, run on this canvas | [on-our-canvas](references/on-our-canvas.md) |
-| Before step 5, and when a new video or outside skill arrives | [lessons-from-videos](references/lessons-from-videos.md) |
-| The words | `ux-writing` |
-| Before a publish or a port | `design-review` |
+| Moment                                                       | Read                                                                                                     |
+| ------------------------------------------------------------ | -------------------------------------------------------------------------------------------------------- |
+| A screen or flow designed or judged as a whole               | [screen-design](references/screen-design.md): stance, Screen Contract, discovery, state matrix, final QA |
+| Every state a screen really has; before a port               | [states](references/states.md)                                                                           |
+| One size drawn, the other missing or drifting                | [phone-from-laptop](references/phone-from-laptop.md)                                                     |
+| A generator grown hard to read, "tidy the canvas"            | [board-cleanup](references/board-cleanup.md)                                                             |
+| A skill written for Figma, run on this canvas                | [on-our-canvas](references/on-our-canvas.md)                                                             |
+| Before step 5, and when a new video or outside skill arrives | [lessons-from-videos](references/lessons-from-videos.md)                                                 |
+| The words                                                    | `ux-writing`                                                                                             |
+| Before a publish or a port                                   | `design-review`                                                                                          |
 
 ## The canvas
 
 - **One canvas, one URL:** the published Design artifact named in `piano-data/design/canvas/CHANGES.md`; each area is
   a page of it. Never a second canvas.
-- **Generators:** `piano-data/design/canvas/`. `index.py` lists every page and board; one Python file per area writes
-  its phone (`<Name>`, 402 wide) and laptop (`<Name>Laptop`, 1710 wide) boards from the same parts and state; built
-  boards land in `practice/project/*.dc.html`. A new area is a new file and a new page in `index.py`.
-- **The kit:** `kit.py` (`GROUP`, `BSHEET`, `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`) and
-  `calm_kit.py` (`PAGE`, `SHEET`, `INK`, `SOFT`, `FILL`, `LINE`, `LINK`, `ACCENT`, `SHADOW`). Call helpers, never
-  copy their markup; a change to the kit is ours to make, and the report names every board it changes.
-- **Build and check:** `rebuild.sh` runs the build, `checks/shadow.py`, `index.py`, `checks/regress.py` and
+- **Generators:** `piano-data/design/canvas/`, a Python package: `kit/` (the parts), `boards/<area>.py` (one module
+  per area, writing its phone `<Name>` at 402 wide and laptop `<Name>Laptop` at 1710 wide from the same parts and
+  state), `passes/` (steps run over the built boards). Each module imports the names it uses (`from kit.base import
+GROUP`); `build.py` imports them in its `MODULES` order. Built boards land in `practice/project/*.dc.html`;
+  `index.py` lists every page and board. A new area is a new `boards/` module, a line in `MODULES` and a page in
+  `index.py`.
+- **The kit:** `kit/base.py` (`GROUP`, `BSHEET`, `POPOVER`, `ROWMENU`, `SEGC`, `TOGGLE`, `CARD`, `DOCK`, `BTN`) and
+  `kit/calm.py` (`PAGE`, `SHEET`, `INK`, `SOFT`, `FILL`, `LINE`, `LINK`, `ACCENT`, `SHADOW`, `PALETTE.x`, `DAY.x`,
+  `TOKA`), whose colours come from the app's `src/styles/tokens.json`; never write a colour literal. Call helpers,
+  never copy their markup; a change to the kit is ours to make, and the report names every board it changes.
+- **Build and check:** `rebuild.sh` runs the build, `index.py`, `checks/regress.py` and
   `checks/dead_replaces.py`, stopping on the first problem. `checks/run.mjs` taps through a board and shoots it;
   `checks/layout_check.js` is the gate before every publish. Details: `checks/README.md`.
 - **The ledger:** `piano-data/design/canvas/CHANGES.md`, one line per change (date · commit · what changed · boards ·
@@ -94,14 +98,14 @@ People trust what looks made with care, and care shows in a hundred small things
 
 ## Taste held across screens
 
-| Rule | Example |
-| --- | --- |
-| Fewer settings; one that shows or sounds no difference goes | no cursor, scroll, pedal, skin tone, recording or voicing settings |
-| No setting disables or hides another | each works in every mode |
-| A choice with its own list opens a page with Back (Flat) | Metronome sound ›, Pattern ›, Sort and filter |
-| Two exclusive choices are radio cards, each holding its own control | Arrangement (Level) or Accompaniment (Pattern) |
-| A collection is a library in the app's library shape | search; place chips on top; a Sort and filter page with its count on the button, removable chips and Show n; folders that fold with counts; Recently used and Favourites first; a heart, not a star |
-| Finger numbers on the keys only when the learner picks Fingers in Labels | the Labels setting |
+| Rule                                                                     | Example                                                                                                                                                                                             |
+| ------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Fewer settings; one that shows or sounds no difference goes              | no cursor, scroll, pedal, skin tone, recording or voicing settings                                                                                                                                  |
+| No setting disables or hides another                                     | each works in every mode                                                                                                                                                                            |
+| A choice with its own list opens a page with Back (Flat)                 | Metronome sound ›, Pattern ›, Sort and filter                                                                                                                                                       |
+| Two exclusive choices are radio cards, each holding its own control      | Arrangement (Level) or Accompaniment (Pattern)                                                                                                                                                      |
+| A collection is a library in the app's library shape                     | search; place chips on top; a Sort and filter page with its count on the button, removable chips and Show n; folders that fold with counts; Recently used and Favourites first; a heart, not a star |
+| Finger numbers on the keys only when the learner picks Fingers in Labels | the Labels setting                                                                                                                                                                                  |
 
 ## The polish pass
 
@@ -135,14 +139,14 @@ state, and open questions numbered, each with a recommendation, already drawn.
 
 ## Common mistakes
 
-| Mistake | Instead |
-| --- | --- |
-| Redrawing something a ruling removed | read the rulings first, every turn |
-| Saying where a feature lives from memory | check the code, then say it |
-| A reference cited but never read | read its manual or research file; quote its labels |
-| Several options drawn when one improvement was asked | build the recommendation; ask after, drawn |
-| Rejected patterns returning in new clothes (chips by kind, stars, two-a-row cards) | the spec's rulings |
-| App code started while the design is open | the canvas until "ok", then port |
-| A turn without its docs | ledger line, spec, commit, push: every turn |
-| A clean screen called done ("fine is the floor") | the evidence of care: status, undo, recovery, one pattern per situation |
-| Published without walking the states | the polish pass, every publish |
+| Mistake                                                                            | Instead                                                                 |
+| ---------------------------------------------------------------------------------- | ----------------------------------------------------------------------- |
+| Redrawing something a ruling removed                                               | read the rulings first, every turn                                      |
+| Saying where a feature lives from memory                                           | check the code, then say it                                             |
+| A reference cited but never read                                                   | read its manual or research file; quote its labels                      |
+| Several options drawn when one improvement was asked                               | build the recommendation; ask after, drawn                              |
+| Rejected patterns returning in new clothes (chips by kind, stars, two-a-row cards) | the spec's rulings                                                      |
+| App code started while the design is open                                          | the canvas until "ok", then port                                        |
+| A turn without its docs                                                            | ledger line, spec, commit, push: every turn                             |
+| A clean screen called done ("fine is the floor")                                   | the evidence of care: status, undo, recovery, one pattern per situation |
+| Published without walking the states                                               | the polish pass, every publish                                          |

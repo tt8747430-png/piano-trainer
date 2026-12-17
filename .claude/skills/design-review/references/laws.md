@@ -1,6 +1,6 @@
 # The laws, read from their sources
 
-Each law:  what the source says, then what it asks of a Piano Trainer screen.
+Each law: what the source says, then what it asks of a Piano Trainer screen.
 
 ## Grouping (Gestalt)
 
@@ -11,12 +11,14 @@ separates: a heading sits closer to its own section than to the one before; a la
 next label. "Grouping together unrelated elements may camouflage them", and "far-away elements appear unrelated, are
 easily overlooked" (tunnel vision). Groupings shift in responsive layouts: two things side by side on a laptop may end
 far apart on a phone.
+
 - Here: the gap inside a group is smaller than the gap between groups, always, measured. A control sits beside what it
   changes. A gap that is the same everywhere groups nothing.
 
 **Closeness of actions and objects** ([NN/g, Nielsen 2010](https://www.nngroup.com/articles/closeness-of-actions-and-objects-gui/)).
 "When buttons … are too far away from the objects they act on, people don't see them … and simply assume the features
 aren't available." iTunes' Update button at the window's foot, in "a separate colored stripe", went unseen for months.
+
 - Here: Play sits on the music it plays; a page's acts sit where the eye already is. A coloured strip under content
   reads as outside it.
 
@@ -30,11 +32,11 @@ How close groups things and how far separates them, as precise numbers. The sour
   observers α ran 6.72–11.57 (α ≈ 8 in their worked figure). The ratios they tested were 1.0, 1.26, 1.59 and 2.0,
   steps of about 1.26 (Weber's law: the eye judges distance by ratio, not by pixels). With α ≈ 8, how strongly a
   gap r times the shortest one still pulls, against the shortest:
-  | r (wider gap ÷ narrower) | 1.1 | 1.25 | 1.5 | 2 | 3 |
-  | --- | --- | --- | --- | --- | --- |
-  | pull of the wider gap | 0.45 | 0.14 | 0.02 | 0.0003 | ≈0 |
-  So under about 1.25 the grouping is ambiguous (people split); from 1.5 it is near-certain; at 2 it is certain.
-  Past 2–3× the eye gains nothing more: the extra space separates nothing further, it only empties the page.
+  | r (wider gap ÷ narrower)                                                                                       | 1.1  | 1.25 | 1.5  | 2      | 3   |
+  | -------------------------------------------------------------------------------------------------------------- | ---- | ---- | ---- | ------ | --- |
+  | pull of the wider gap                                                                                          | 0.45 | 0.14 | 0.02 | 0.0003 | ≈0  |
+  | So under about 1.25 the grouping is ambiguous (people split); from 1.5 it is near-certain; at 2 it is certain. |
+  | Past 2–3× the eye gains nothing more: the extra space separates nothing further, it only empties the page.     |
 - **Jakob Nielsen, "Gestalt Principles for Visual UI Design" (2026):** "The practical lever is the ratio of space,
   not its absolute amount: a form field 'belongs' to its label when the gap between them is visibly smaller than the
   gap to the next field. When labels sit equidistant… roughly half of them guess wrong." And the other way: "Squeeze
@@ -86,6 +88,7 @@ principles such as proximity". Use it "when whitespace alone doesn't suffice". *
 abundance of caution" make busy designs; full-width bands create **false floors** where people stop scrolling. Ask
 before adding a box: is it needed to understand the grouping; can whitespace do it; must these be set apart from
 nearby things?
+
 - Here: a box is the last tool, not the first. A box around one thing groups nothing.
 
 **Uniform connectedness** ([Laws of UX](https://lawsofux.com/law-of-uniform-connectedness/)): visually connected
@@ -103,6 +106,7 @@ different sizes"; 2–3 type sizes. Hierarchy comes from scale, value, colour, s
 hard time figuring out where to look on a page, it's more than likely that its layout is missing a clear visual
 hierarchy." Balance: visual weight distributed on both sides of an axis; "no one area draws your eye so much that you
 can't see the other areas". Contrast says two things differ in kind.
+
 - Here: one focal point per screen; a large white block beside an empty band is unbalanced weight.
 
 **Von Restorff** ([Laws of UX](https://lawsofux.com/von-restorff-effect/)): the one that differs is remembered. Two
@@ -150,6 +154,7 @@ The source's words first, then the instruction each one gives a board. Every ins
 **The three pillars.** "Information architecture has 3 main pillars: context, content, and users." Context is "the
 goals, mission, constraints, and the devices"; content is "the actual information that needs to be organized"; users
 are "the people who will use the product".
+
 - Before a page is drawn, write three lines in the spec: its context (phone on the piano's stand, one free hand, a
   laptop at a desk, offline in a hall), its content (the exact list of things it shows), its user's top task. A part
   that serves none of the three goes.
@@ -159,6 +164,7 @@ are "the people who will use the product".
 by author, organizing the books alphabetically by author's last name might be best." The screenshot: one undivided
 grid of "Our books" (wrong) against a row of categories, All · Biography · Fiction · Horror · Romance · Mystery ·
 Fantasy, the chosen one shown, then a titled shelf "Biography" with its own ‹ › (right).
+
 1. A collection of more than about 12 items is never one undivided grid or list: it is grouped by the key the learner
    hunts by (level, book, key, kind, composer), named in the spec.
 2. The groups are shown as a row of choices at the top, the first one All, the chosen one marked; the content under
@@ -169,50 +175,38 @@ Fantasy, the chosen one shown, then a titled shelf "Biography" with its own ‹ 
 **Labeling systems.** "Grouping items under clear labels like 'Electronics' or 'Furniture' … without using jargon";
 "ensure you use clear and meaningful labels consistently throughout the interface." The screenshot: a menu of
 "Tech & Tools, Ornamentation, Apparel, Children's Playsets, Cooking Tools, Literature, Personal Care" (wrong) against
-"Electronics, Furniture, Clothing, Toys, Kitchen Appliances, Books, Health & Beauty" (right).
-4. A category label is the plain, common name of what it holds, one or two words, the word the learner would type
-   in Search; never a coined or clever name. (Here the musician's term is the common name: Chords, Scales and keys,
-   Accompaniment.)
-5. Labels side by side are the same kind of word and the same level of generality (all nouns for kinds of thing; no
-   one label much broader or narrower than its siblings).
-6. One thing has one label on every screen, in the bar, the sidebar, the tab, Search and the page title.
+"Electronics, Furniture, Clothing, Toys, Kitchen Appliances, Books, Health & Beauty" (right). 4. A category label is the plain, common name of what it holds, one or two words, the word the learner would type
+in Search; never a coined or clever name. (Here the musician's term is the common name: Chords, Scales and keys,
+Accompaniment.) 5. Labels side by side are the same kind of word and the same level of generality (all nouns for kinds of thing; no
+one label much broader or narrower than its siblings). 6. One thing has one label on every screen, in the bar, the sidebar, the tab, Search and the page title.
 
 **Navigation systems.** Global, footer, sidebar, breadcrumbs. "A good navigation system is clear, concise, and helps
 users find what they need quickly." The screenshot: a top bar of "Catalog · Services · About Us · Contact" plus
-"Follow us" icons and "Terms of Use" crammed beside them (wrong) against the four places alone (right).
-7. The main navigation holds only the places (Learn, Songs, Practice, Profile). Nothing else stands beside them:
-   no social links, legal links, promotions or settings rows; those live at the foot of Settings or Profile.
-8. Navigation items are one kind (places), one style, evenly spaced; a sub-place is indented under its place (the
-   laptop sidebar), never a mixed row.
-9. Every page shows where it is: the current place marked in the bar or sidebar, the page's name in its bar, Back to
-   its parent.
+"Follow us" icons and "Terms of Use" crammed beside them (wrong) against the four places alone (right). 7. The main navigation holds only the places (Learn, Songs, Practice, Profile). Nothing else stands beside them:
+no social links, legal links, promotions or settings rows; those live at the foot of Settings or Profile. 8. Navigation items are one kind (places), one style, evenly spaced; a sub-place is indented under its place (the
+laptop sidebar), never a mixed row. 9. Every page shows where it is: the current place marked in the bar or sidebar, the page's name in its bar, Back to
+its parent.
 
-**Search systems.** "Save time … especially on large sites"; "auto-suggestions, filters, and advanced search options".
-10. Any collection a learner would hunt in has a search at its top; Search opens with help (recent, suggested) before a
-    word is typed, and its results are grouped by kind with counts.
+**Search systems.** "Save time … especially on large sites"; "auto-suggestions, filters, and advanced search options". 10. Any collection a learner would hunt in has a search at its top; Search opens with help (recent, suggested) before a
+word is typed, and its results are grouped by kind with counts.
 
 **Design value.** "What information to present, how much, and when." The screenshot: a hospital menu of "About Us, Our
 Cafeteria Menu, Visitor Guestbook, Gift Shop, Staff Blogs" (wrong) against "Departments ⌄, Specialists ⌄, Patient
-Records, Emergency Care" and one "Book Appointment" button at its foot (right).
-11. A menu or page lists first the things the learner comes for, never the organisation's own pages (about, news,
-    blog); the one main act of the menu is a filled button at its foot.
-12. An item with children shows a chevron ⌄ and opens in place; it never jumps to a page that only lists them.
+Records, Emergency Care" and one "Book Appointment" button at its foot (right). 11. A menu or page lists first the things the learner comes for, never the organisation's own pages (about, news,
+blog); the one main act of the menu is a filled button at its foot. 12. An item with children shows a chevron ⌄ and opens in place; it never jumps to a page that only lists them.
 
 **Value for users.** The screenshot: a Courses menu listing six single courses, "History 101 … Organic Chemistry"
-(wrong), against three groups, "Undergraduate Courses, Graduate Courses, Online Courses" (right).
-13. A menu shows groups, not a sample of items: at most about seven entries, each a group the learner recognises;
-    single items are reached inside their group. Six items picked from a hundred is a wrong menu.
+(wrong), against three groups, "Undergraduate Courses, Graduate Courses, Online Courses" (right). 13. A menu shows groups, not a sample of items: at most about seven entries, each a group the learner recognises;
+single items are reached inside their group. Six items picked from a hundred is a wrong menu.
 
 **Strategy and technology value.** The structure serves the product's goal (here: practice that brings the learner
-back, Continue first) and the data model holds the same groups the screen shows.
-14. The first thing on a place's overview is the learner's next step (Continue); its groups match the model's
-    groups one for one (a level's Journey, a book's exercises), so one name means one set everywhere.
+back, Continue first) and the data model holds the same groups the screen shows. 14. The first thing on a place's overview is the learner's next step (Continue); its groups match the model's
+groups one for one (a level's Journey, a book's exercises), so one name means one set everywhere.
 
 **UX and UI ("What is UX Design?").** UX "focuses on the overall journey"; UI "on what users see and interact with";
 "observing what users do rather than just listening to what they say". The design-thinking stages: empathize,
-define, ideate, prototype, test, "not strictly linear".
-15. A screen change starts from the learner's journey (how they arrive, what they do, where they go next), written in
-    the spec's sketch phase, before any look; a looks-only fix that leaves the journey broken is not done.
+define, ideate, prototype, test, "not strictly linear". 15. A screen change starts from the learner's journey (how they arrive, what they do, where they go next), written in
+the spec's sketch phase, before any look; a looks-only fix that leaves the journey broken is not done.
 
 ## One outcome per screen (Uxcel, "How to Design Landing Pages That Convert")
 
@@ -226,61 +220,48 @@ landing page is: the welcome, an empty library, a song's page, a lesson's end, E
 - "Remove everything on the page that doesn't directly support that information … secondary offers, distracting
   imagery … even navigation"; "most users read as little as 20% of web copy … limiting your paragraphs to 3-4 lines
   and add descriptive subheadings for every couple of paragraphs." The screenshot: a five-line headline over a cloud of
-  five images (wrong) against a three-line headline and one picture (right).
-  2. No second offer beside the one act (no banner, promotion or "also try" inside the content).
-  3. One picture per block, the one that shows the thing (the score, the keys, the cover); never a collage.
-  4. A paragraph is at most 4 lines at the column's width (phone 402: about 4 × 45 characters); a lesson section of
-     more than two paragraphs gets a subhead.
+  five images (wrong) against a three-line headline and one picture (right). 2. No second offer beside the one act (no banner, promotion or "also try" inside the content). 3. One picture per block, the one that shows the thing (the score, the keys, the cover); never a collage. 4. A paragraph is at most 4 lines at the column's width (phone 402: about 4 × 45 characters); a lesson section of
+  more than two paragraphs gets a subhead.
 - "Users form a first impression … in 0.05 seconds"; "clear, concise headlines … Shorter is generally better." The
   screenshot: "Becoming a designer may take years of study. We have a different offer for you" (wrong) against
-  "Become a UX Designer in 6 months" (right).
-  5. A screen's title or headline is one idea in at most about 6 words and two lines; a promise is concrete (a number,
-     a time, a thing) never a setup sentence.
+  "Become a UX Designer in 6 months" (right). 5. A screen's title or headline is one idea in at most about 6 words and two lines; a promise is concrete (a number,
+  a time, a thing) never a setup sentence.
 - Value proposition: "What is the product? How does it benefit users? How does it work?", answered by "a header, description, and
   image/video". The screenshot: "We're managing your finances, while you have time enjoying your life moments" (wrong)
-  against "We manage your finances, you savor life's moments" (right): active, present, shorter.
-  6. A welcome or empty state answers the three questions in a header (what), a line (the benefit) and a picture (how
-     it works), in that order, in active present tense.
+  against "We manage your finances, you savor life's moments" (right): active, present, shorter. 6. A welcome or empty state answers the three questions in a header (what), a line (the benefit) and a picture (how
+  it works), in that order, in active present tense.
 - "Avoid jargon … If your product is targeted at a specialized group of users, you may use technical terms, but you
   should explain what they mean first." The screenshot: "Optimize ROI through curricular frameworks and individualized
-  learning trajectories" (wrong) against "Unlock your full potential with personalized learning paths" (right).
-  7. Words are the learner's words. A musician's term is the learner's word here (the rulings); a term a beginner may
-     not know (voicing, inversion) has an ⓘ the first time it appears on a screen, never a paragraph.
+  learning trajectories" (wrong) against "Unlock your full potential with personalized learning paths" (right). 7. Words are the learner's words. A musician's term is the learner's word here (the rulings); a term a beginner may
+  not know (voicing, inversion) has an ⓘ the first time it appears on a screen, never a paragraph.
 - CTA: "an accent color … contrasting hue"; "without requiring users to scroll"; "active verbs"; "a larger CTA button";
   "a minimum touch target of 44x44 CSS pixels". The screenshot: "Start hiring" as a grey button (wrong) against the
-  same in the accent (right).
-  8. The one act is the screen's only honey (accent) fill, 44 high at least (48–56 for the page's main act), its label a
-     verb and its object, and it is on the first screen without scrolling at 402×874 and at 1710×904.
-  9. On a long page (over two screens) the act is reachable from the foot as well: it floats (one FAB) or repeats once
-     at the end, never more than twice.
+  same in the accent (right). 8. The one act is the screen's only honey (accent) fill, 44 high at least (48–56 for the page's main act), its label a
+  verb and its object, and it is on the first screen without scrolling at 402×874 and at 1710×904. 9. On a long page (over two screens) the act is reachable from the foot as well: it floats (one FAB) or repeats once
+  at the end, never more than twice.
 - "If there's content below the cut that isn't immediately apparent … use a visual indicator"; "the CTA, main image, and
-  headline are clearly visible without scrolling."
-  10. The first screen never ends on a clean break that looks like the end: the next block's top or a shelf's next
-      cover shows at the fold (a cut card, a peeking cover), so the learner sees there is more. The screenshot: a
-      hero that ends flat at the fold under "Get started" (wrong) against the same hero with a small drawn arrow
-      pointing down beside the act (right): where nothing peeks, a quiet ⌄ under the act says there is more.
-- "Use contextual images … that add to the meaning."
-  11. A picture is the content itself (the song's first bars, the chord's keys, a real cover), never stock or a
-      decorative illustration. The screenshot: "Let's travel to Switzerland" over a Paris street (wrong) against the
-      same words over the Alps (right): the picture proves the headline. Here: a song's cover is its own first bars,
-      a chord's card its own keys, a course's its own first piece; never a generic piano photo.
-- Social proof and authority ("reviews, ratings, stats"; logos).
-  12. Only where true and on a public thing: Explore's saves and plays, a course's learners; never invented numbers.
-      The screenshot: a vague claim, "Worldwide photographers choose our app", ringed by floating faces (wrong),
-      against quotes, each with its person's face and words ("I've been a professional photographer for 10 years…")
-      (right). And "Trusted by industry leaders worldwide" over faces and grey bars (wrong) against "Trusted by" and
-      five real logos in one row (right). So: proof is specific (a named person's words, a real count, a known
-      name), never an adjective; a count says what was counted ("1,240 saves"), on one line with its thing.
+  headline are clearly visible without scrolling." 10. The first screen never ends on a clean break that looks like the end: the next block's top or a shelf's next
+  cover shows at the fold (a cut card, a peeking cover), so the learner sees there is more. The screenshot: a
+  hero that ends flat at the fold under "Get started" (wrong) against the same hero with a small drawn arrow
+  pointing down beside the act (right): where nothing peeks, a quiet ⌄ under the act says there is more.
+- "Use contextual images … that add to the meaning." 11. A picture is the content itself (the song's first bars, the chord's keys, a real cover), never stock or a
+  decorative illustration. The screenshot: "Let's travel to Switzerland" over a Paris street (wrong) against the
+  same words over the Alps (right): the picture proves the headline. Here: a song's cover is its own first bars,
+  a chord's card its own keys, a course's its own first piece; never a generic piano photo.
+- Social proof and authority ("reviews, ratings, stats"; logos). 12. Only where true and on a public thing: Explore's saves and plays, a course's learners; never invented numbers.
+  The screenshot: a vague claim, "Worldwide photographers choose our app", ringed by floating faces (wrong),
+  against quotes, each with its person's face and words ("I've been a professional photographer for 10 years…")
+  (right). And "Trusted by industry leaders worldwide" over faces and grey bars (wrong) against "Trusted by" and
+  five real logos in one row (right). So: proof is specific (a named person's words, a real count, a known
+  name), never an adjective; a count says what was counted ("1,240 saves"), on one line with its thing.
   12a. A reward or perk is the concrete thing the learner gets, named in the headline: "Subscribe to stay updated on
-      new lessons" (wrong) against "Subscribe and get a free yoga practice session" (right). Here: a streak's or a
-      badge's line names what it unlocks or proves ("7 days: the Arpeggios course opens"), never "keep going".
-- "Design responsively"; "load times under 2.5 seconds".
-  13. The headline and the act hold at 393, 402, 744, 1024 and 1710 (testing.md); a screen shows its frame at once and
-      fills slow parts with skeletons, never a blank.
+  new lessons" (wrong) against "Subscribe and get a free yoga practice session" (right). Here: a streak's or a
+  badge's line names what it unlocks or proves ("7 days: the Arpeggios course opens"), never "keep going".
+- "Design responsively"; "load times under 2.5 seconds". 13. The headline and the act hold at 393, 402, 744, 1024 and 1710 (testing.md); a screen shows its frame at once and
+  fills slow parts with skeletons, never a blank.
 - "Sticky chat elements should be desktop features only … mobile users always complain that sticky chats overlay search
-  results, filters, or worse, the Checkout button."
-  14. Nothing floats over a phone screen's content except the bars and its one floating act; help is a row in Settings
-      and a ⓘ, never a floating bubble.
+  results, filters, or worse, the Checkout button." 14. Nothing floats over a phone screen's content except the bars and its one floating act; help is a row in Settings
+  and a ⓘ, never a floating bubble.
 
 ## Which component for which job (Uxcel, "Common UI Components Part I")
 
@@ -293,93 +274,71 @@ another component's job is a finding.
      noun alone ("Settings" is a row or an icon, not a button), never "OK" or "Yes".
   2. A button needs no line of text under it to be understood; if it does, its label is wrong.
 - **Checkbox.** "Multiple options to be selected … simultaneously"; "a checkmark inside" when on, "empty" when off;
-  "a label beside them … alone … or stacked."
-  3. Several independent picks from one list (Select mode's rows, a filter's options) are checkboxes, the label on
-     the right of the box, the whole row tapping it. Off is an empty ring, on is filled with a check (`design-review` ([seven-questions](seven-questions.md)), Scan first 5).
+  "a label beside them … alone … or stacked." 3. Several independent picks from one list (Select mode's rows, a filter's options) are checkboxes, the label on
+  the right of the box, the whole row tapping it. Off is an empty ring, on is filled with a check (`design-review` ([seven-questions](seven-questions.md)), Scan first 5).
 - **Radio button.** "Only allow one"; "filled with a dot" when chosen; "once an option is selected, it cannot be
-  returned to that state … If the deselected state is important, you'll need to give users an alternative."
-  4. One choice of several that are all shown and exclusive is a radio group (or a segmented control when there are
-     two to four short options); one option is always chosen, the usual one by default. "None" is an option of its
-     own when it is a real choice (Off, None), never a radio that cannot be unticked.
+  returned to that state … If the deselected state is important, you'll need to give users an alternative." 4. One choice of several that are all shown and exclusive is a radio group (or a segmented control when there are
+  two to four short options); one option is always chosen, the usual one by default. "None" is an option of its
+  own when it is a real choice (Off, None), never a radio that cannot be unticked.
 - **Toggle switch.** "Alternate between two options that cannot coexist … on and off"; "effective for tasks where the
-  response is instantaneous"; "make sure the on and off states … are immediately apparent."
-  5. On/off for a setting that takes effect at once is a switch, its row's label the thing switched ("Count-in"),
-     never a switch that needs a Save; on is filled with the track coloured, off is grey, both readable without colour
-     (the knob's side).
-- **Text input.** "Recognize different types of data … auto-format … switch the mobile keyboard."
-  6. Every field names its kind (`type`/`inputmode`: a tempo is numeric, an email is email, a search is search) and
-     carries a visible label; a value with a known form (BPM, 3/4) formats as typed and accepts loose input (Postel).
-- **Menu.** "Context-sensitive … appear when you need them and disappear when you don't."
-  7. A menu opens from the control the learner touched, holds the acts for that thing only, and closes on a tap
-     outside (ui-and-mockups: a ··· opens a menu at its button). Never a menu of one item; never the screen's main
-     act hidden in a menu.
-- **Form.** "Collect as little information as necessary to complete the user's action."
-  8. A form (New song, New playlist, sign in) asks only what the act needs now; everything else has a default and is
-     changed later in the thing's settings. Its one act is at its foot.
+  response is instantaneous"; "make sure the on and off states … are immediately apparent." 5. On/off for a setting that takes effect at once is a switch, its row's label the thing switched ("Count-in"),
+  never a switch that needs a Save; on is filled with the track coloured, off is grey, both readable without colour
+  (the knob's side).
+- **Text input.** "Recognize different types of data … auto-format … switch the mobile keyboard." 6. Every field names its kind (`type`/`inputmode`: a tempo is numeric, an email is email, a search is search) and
+  carries a visible label; a value with a known form (BPM, 3/4) formats as typed and accepts loose input (Postel).
+- **Menu.** "Context-sensitive … appear when you need them and disappear when you don't." 7. A menu opens from the control the learner touched, holds the acts for that thing only, and closes on a tap
+  outside (ui-and-mockups: a ··· opens a menu at its button). Never a menu of one item; never the screen's main
+  act hidden in a menu.
+- **Form.** "Collect as little information as necessary to complete the user's action." 8. A form (New song, New playlist, sign in) asks only what the act needs now; everything else has a default and is
+  changed later in the thing's settings. Its one act is at its foot.
 - **Modal.** "Disable the rest of the elements … while keeping them visible"; "used sparingly, either in response to
   an action users have taken or to warn them about something important"; "any time a modal is triggered indirectly,
-  it interrupts the flow."
-  9. A modal (a dialog, a sheet that blocks) opens only from the learner's own tap or for a loss that cannot be undone
-     (`ConfirmDialog`); never on arrival, never for news or a prompt to rate, sign in or upgrade.
+  it interrupts the flow." 9. A modal (a dialog, a sheet that blocks) opens only from the learner's own tap or for a loss that cannot be undone
+  (`ConfirmDialog`); never on arrival, never for news or a prompt to rate, sign in or upgrade.
 - **Card.** "Compact, self-contained information containers that present a snippet of content … like digital index
-  cards"; "may also contain interactive elements … such as a Learn More button."
-  10. As "Cards" below: a card is a thing you open, among siblings; at most one act of its own besides opening it.
+  cards"; "may also contain interactive elements … such as a Learn More button." 10. As "Cards" below: a card is a thing you open, among siblings; at most one act of its own besides opening it.
 - **Table.** "Rows and columns … each row … a single entry, while columns categorize"; "headers provide labels for
-  columns"; "filters … sorting … search."
-  11. Data compared across several attributes (All songs on a laptop, Explore, the Admin lists) is a table: one row per
-      thing, a header row naming every column, numbers right-aligned in tabular digits, sorting from the header or a
-      sort menu, and search above it.
-- **Header.** "Navigational landmarks … essential context"; "keep the design of your header uniform throughout."
-  12. Every screen's bar is the one bar (`ScreenHeader`, `ScoreBar` on the Player and editor): Back at the left, the
-      page's name, its own acts at the right, the same height and inset on every board (`lines.mjs` flow checks it).
+  columns"; "filters … sorting … search." 11. Data compared across several attributes (All songs on a laptop, Explore, the Admin lists) is a table: one row per
+  thing, a header row naming every column, numbers right-aligned in tabular digits, sorting from the header or a
+  sort menu, and search above it.
+- **Header.** "Navigational landmarks … essential context"; "keep the design of your header uniform throughout." 12. Every screen's bar is the one bar (`ScreenHeader`, `ScoreBar` on the Player and editor): Back at the left, the
+  page's name, its own acts at the right, the same height and inset on every board (`lines.mjs` flow checks it).
 - **Footer.** "Information that is useful but not necessarily the primary focus … contact information, links to
-  privacy policies or terms of use … closure."
-  13. What a web footer holds (Legal, About, version, Report a problem) lives at the foot of Settings, after its
-      groups, never on a working screen; the phone's tab bar is navigation, not a footer, and holds only the places.
+  privacy policies or terms of use … closure." 13. What a web footer holds (Legal, About, version, Report a problem) lives at the foot of Settings, after its
+  groups, never on a working screen; the phone's tab bar is navigation, not a footer, and holds only the places.
 
 ### More from "Common UI Components" (Uxcel, Design Terminology)
 
 - **Button or link.** "Clicking buttons changes the state of a system … while clicking links redirects you somewhere
-  else and doesn't change the system's state. Plus, links often appear in the text and thus, can be longer."
-  14. What changes something (Play, Save, Add, Delete, a toggle, opening a sheet or menu) is a button; what goes to
-      another page (See all, a lesson's "After: 6 · Half steps…", Find a song in Explore) is a link: link-coloured text
-      or a row with a chevron ›. The one exception is the screen's main act when it is the next step
-      itself (Continue, Next lesson, Start): it is the filled honey button though it opens a page. A secondary way to
-      another page is never a filled or tinted button, and a link never acts.
-- **Navigation.** "A product's navigation should be consistent across all pages."
-  15. The places' bar (phone tab bar, laptop sidebar) is identical on every board that shows it: same items, order,
-      icons, words and current mark.
-- **Hamburger menu.** "A compact way to hide navigation links … particularly useful for mobile."
-  16. No ☰ for navigation: the four places are always shown in the tab bar, and a laptop's sidebar folds with its own
-      button (the sidebar glyph), never behind a hamburger. The one ☰ is the Player's and the editor's on a phone: the
-      song's own menu (its versions, credits, files), as Flat's phone editor, never a place.
-- **Breadcrumbs.** "Display users' current location"; "the last item … should stand out … It should not be a link."
-  17. Where a trail is shown (a lesson's "Foundations · Chapter 3 · Lesson 7", Settings' Place row), every step before
-      the last opens its page and the last one, the page itself, is plain ink and not a link.
+  else and doesn't change the system's state. Plus, links often appear in the text and thus, can be longer." 14. What changes something (Play, Save, Add, Delete, a toggle, opening a sheet or menu) is a button; what goes to
+  another page (See all, a lesson's "After: 6 · Half steps…", Find a song in Explore) is a link: link-coloured text
+  or a row with a chevron ›. The one exception is the screen's main act when it is the next step
+  itself (Continue, Next lesson, Start): it is the filled honey button though it opens a page. A secondary way to
+  another page is never a filled or tinted button, and a link never acts.
+- **Navigation.** "A product's navigation should be consistent across all pages." 15. The places' bar (phone tab bar, laptop sidebar) is identical on every board that shows it: same items, order,
+  icons, words and current mark.
+- **Hamburger menu.** "A compact way to hide navigation links … particularly useful for mobile." 16. No ☰ for navigation: the four places are always shown in the tab bar, and a laptop's sidebar folds with its own
+  button (the sidebar glyph), never behind a hamburger. The one ☰ is the Player's and the editor's on a phone: the
+  song's own menu (its versions, credits, files), as Flat's phone editor, never a place.
+- **Breadcrumbs.** "Display users' current location"; "the last item … should stand out … It should not be a link." 17. Where a trail is shown (a lesson's "Foundations · Chapter 3 · Lesson 7", Settings' Place row), every step before
+  the last opens its page and the last one, the page itself, is plain ink and not a link.
 - **Containers.** "Divide content into meaningful sections … Rigid containers restrict the size … Flexible containers
-  grow to fit."
-  18. A container is drawn only where it marks a section (laws, Cards: whitespace first); a cover, a keyboard or a
-      staff sits in a rigid box of fixed proportion, a list or text in a flexible one that grows, never a fixed-height
-      box that cuts its words.
-- **Menus.** "Command labels paired with icons, and occasionally, some helper text."
-  19. A menu's items are a short command each, an icon at the left when any item has one (then all do), no helper
-      text unless the item's effect is a loss; the loss last, in crimson, after a hairline.
+  grow to fit." 18. A container is drawn only where it marks a section (laws, Cards: whitespace first); a cover, a keyboard or a
+  staff sits in a rigid box of fixed proportion, a list or text in a flexible one that grows, never a fixed-height
+  box that cuts its words.
+- **Menus.** "Command labels paired with icons, and occasionally, some helper text." 19. A menu's items are a short command each, an icon at the left when any item has one (then all do), no helper
+  text unless the item's effect is a loss; the loss last, in crimson, after a hairline.
 - **Toggle / segmented buttons.** "Group 2 functions (sometimes 3) into a single container … All buttons are usually
-  equal in width, and only one button can be selected … highlighted with colors or overlays."
-  20. A segmented control holds 2 to 4 options of equal width, one always chosen and shown by a raised fill; more than
-      four, or options of very different length, become a menu or a radio list.
-- **Inputs.** "Labels, placeholder text, and design cues like icons can guide users."
-  21. A field's label is outside it and always visible; the placeholder shows only an example or format ("e.g. 92");
-      a search field carries the magnifier.
+  equal in width, and only one button can be selected … highlighted with colors or overlays." 20. A segmented control holds 2 to 4 options of equal width, one always chosen and shown by a raised fill; more than
+  four, or options of very different length, become a menu or a radio list.
+- **Inputs.** "Labels, placeholder text, and design cues like icons can guide users." 21. A field's label is outside it and always visible; the placeholder shows only an example or format ("e.g. 92");
+  a search field carries the magnifier.
 - **Labels.** "A static piece of text that people can read and copy but not edit … help people understand the current
-  context and what they can do next."
-  22. A label is never tappable unless it is styled as a link or sits in a row that opens; static text and controls are
-      told apart by look (`design-review` ([seven-questions](seven-questions.md)), Scan first 4).
-- **Radio buttons.** "Once selected, an option can't be unselected … include a 'None of the above' or similar option."
-  23. As rule 4: Off or None is its own radio when not choosing is a real choice.
-- **Hyperlinks.** "Usually immediately recognizable by its bright color and/or underline."
-  24. A link inside running text is the link colour (`LINK`) and is the only text in that colour; the same colour on
-      plain text is a finding.
+  context and what they can do next." 22. A label is never tappable unless it is styled as a link or sits in a row that opens; static text and controls are
+  told apart by look (`design-review` ([seven-questions](seven-questions.md)), Scan first 4).
+- **Radio buttons.** "Once selected, an option can't be unselected … include a 'None of the above' or similar option." 23. As rule 4: Off or None is its own radio when not choosing is a real choice.
+- **Hyperlinks.** "Usually immediately recognizable by its bright color and/or underline." 24. A link inside running text is the link colour (`LINK`) and is the only text in that colour; the same colour on
+  plain text is a finding.
 
 ## Predictions and suggestions (Uxcel, "What Is AI-Powered UX?")
 
@@ -391,32 +350,25 @@ lesson, Continue, a level placement, a practice pace. The source's words, then t
   1. A guess is drawn as a suggestion (a quiet chip or row labelled Suggested, or a chord in the soft style), with
      its accept in one tap, a way to change it in place, and a way to dismiss it; it never replaces the learner's own
      choice or data until accepted.
-- "Predictions that miss the mark feel intrusive and waste interface space."
-  2. At most one suggestion block per screen, below what the learner came for, never above it; a dismissed
-     suggestion does not come back on the same screen in the same session.
+- "Predictions that miss the mark feel intrusive and waste interface space." 2. At most one suggestion block per screen, below what the learner came for, never above it; a dismissed
+  suggestion does not come back on the same screen in the same session.
 - "Users need to understand when the system is certain versus when it's making an educated guess"; "a weather app
-  might show a percentage chance of rain"; "hiding uncertainty often backfires."
-  3. A detected chord or note that is uncertain is marked as uncertain (a dashed outline, "?") and is the first one a
-     review step goes to; a certain one is drawn plainly. Never a percentage where a musician would not use one.
-- "Good designs include clear ways for users to provide feedback when predictions are wrong."
-  4. Correcting a guess is the same act as editing it (tap the chord, pick the right one); the correction is the
-     feedback, with no separate form.
+  might show a percentage chance of rain"; "hiding uncertainty often backfires." 3. A detected chord or note that is uncertain is marked as uncertain (a dashed outline, "?") and is the first one a
+  review step goes to; a certain one is drawn plainly. Never a percentage where a musician would not use one.
+- "Good designs include clear ways for users to provide feedback when predictions are wrong." 4. Correcting a guess is the same act as editing it (tap the chord, pick the right one); the correction is the
+  feedback, with no separate form.
 - "Balance personalization with transparency by showing users how the system learns from their behavior and giving
-  them control."
-  5. Every personal ordering says why in its head or ⓘ ("Recently played", "From your level"), and the learner can
-     change it (a sort menu) or clear it (Settings › Clear history).
+  them control." 5. Every personal ordering says why in its head or ⓘ ("Recently played", "From your level"), and the learner can
+  change it (a sort menu) or clear it (Settings › Clear history).
 - Personalization of "layout", "features" and "complexity": "bringing frequently used features forward … keeping
-  interfaces simpler for beginners."
-  6. The frame never rearranges itself by use: bars, places and the order of settings stay where they are (Jakob,
-     consistency). Personal order is allowed only inside lists (Recently used first) and in Continue.
+  interfaces simpler for beginners." 6. The frame never rearranges itself by use: bars, places and the order of settings stay where they are (Jakob,
+  consistency). Personal order is allowed only inside lists (Recently used first) and in Continue.
 - "Transparency mechanisms that help users understand … what data influences those decisions"; "clear user controls
-  over what information feeds into models"; "mechanisms for user redress."
-  7. Anything learned from the learner's playing is theirs: Settings shows what is kept and has Clear and Export;
-     Report a problem is reachable from the screen where a guess went wrong (its ··· menu). Never read a learner's
-     data to diagnose (`piano-way`).
-- "Automation offers consistency and reliability for well-defined tasks."
-  8. Where a rule gives the right answer (a key signature's accidentals, a scale's notes, a chord's tones), the app
-     uses the rule and shows it as fact, never as a guess.
+  over what information feeds into models"; "mechanisms for user redress." 7. Anything learned from the learner's playing is theirs: Settings shows what is kept and has Clear and Export;
+  Report a problem is reachable from the screen where a guess went wrong (its ··· menu). Never read a learner's
+  data to diagnose (`piano-way`).
+- "Automation offers consistency and reliability for well-defined tasks." 8. Where a rule gives the right answer (a key signature's accidentals, a scale's notes, a chord's tones), the app
+  uses the rule and shows it as fact, never as a guess.
 
 ## Cognitive biases: in the learner and in us (Uxcel, "Cognitive Biases")
 
@@ -427,31 +379,22 @@ lesson, Continue, a level placement, a practice pace. The source's words, then t
   2. A design choice no ruling or reference settles is checked against two shipped apps'
      screenshots (`piano-data/example-data/reference-apps/<app>/`, the web) before it is drawn, never decided by our own taste alone.
 - **Halo and horn.** "If their first interaction is negative, they might continue to view the app negatively"; the
-  search "often forms users' initial impressions"; "simplify the account setup."
-  3. The first screens a new learner meets (welcome, Learn's first run, the first song played, Search) are checked
-     first in every round, at every width; Search answers the first letter with results or help, never a blank.
-  4. Nothing asks for an account before the first song plays; signing in is offered after a thing worth saving
-     exists (accounts optional).
+  search "often forms users' initial impressions"; "simplify the account setup." 3. The first screens a new learner meets (welcome, Learn's first run, the first song played, Search) are checked
+  first in every round, at every width; Search answers the first letter with results or help, never a blank. 4. Nothing asks for an account before the first song plays; signing in is offered after a thing worth saving
+  exists (accounts optional).
 - **Confirmation bias.** "Favor information that confirms their existing beliefs"; "have someone not involved in the
-  project review."
-  5. A fix is checked by a measure that could prove it wrong (the lines tool, a shot after the change, a fresh look at a
-     stale shot's date), never by looking for what confirms it. A shot's file time is checked before it is judged.
+  project review." 5. A fix is checked by a measure that could prove it wrong (the lines tool, a shot after the change, a fresh look at a
+  stale shot's date), never by looking for what confirms it. A shot's file time is checked before it is judged.
 - **Negativity bias.** "A single issue … can seem more significant than many of its good features"; "keep navigation
-  and search functions in standard locations"; "ensure that error messages are helpful and polite."
-  6. The worst moment of each flow (a failed import, a wrong note, a lost connection) is drawn as carefully as its
-     best: the error says what happened, what is kept, and the one act that fixes it, beside the place it failed.
-  7. Search, Back, Settings and the places stay where the platform puts them on every board.
+  and search functions in standard locations"; "ensure that error messages are helpful and polite." 6. The worst moment of each flow (a failed import, a wrong note, a lost connection) is drawn as carefully as its
+  best: the error says what happened, what is kept, and the one act that fixes it, beside the place it failed. 7. Search, Back, Settings and the places stay where the platform puts them on every board.
 - **Anchoring.** "Rely heavily on the first piece of information they see"; "well-chosen numerical default values …
-  set expectations"; "providing an upfront time estimate."
-  8. Every number control starts on the usual value (tempo at the piece's marked tempo, Wait mode's pace at 100%, a
-     metronome at 4/4 and 80), and the default is shown as the default (grey, `design-review` ([seven-questions](seven-questions.md)), Scan first 5).
-  9. A wait over about 2 seconds (an import, an export, a recording's analysis) says how long it will take or how far
-     it has got, before it starts.
+  set expectations"; "providing an upfront time estimate." 8. Every number control starts on the usual value (tempo at the piece's marked tempo, Wait mode's pace at 100%, a
+  metronome at 4/4 and 80), and the default is shown as the default (grey, `design-review` ([seven-questions](seven-questions.md)), Scan first 5). 9. A wait over about 2 seconds (an import, an export, a recording's analysis) says how long it will take or how far
+  it has got, before it starts.
 - **Framing.** "Different presentations of the same information lead to different conclusions"; "use neutral language
-  … rather than asking users if they 'love' a new feature, ask how they 'feel'."
-  10. Progress is framed as what was done and what is next ("6 of 13 lessons", "2 more days to Gold"), never as a
-      failure count; a result after practice names the bars to work on as the next step, not as a score lost.
-  11. A loss is framed truly as a loss (`piano-way`), never softened into a gain; feedback prompts ask in neutral words.
+  … rather than asking users if they 'love' a new feature, ask how they 'feel'." 10. Progress is framed as what was done and what is next ("6 of 13 lessons", "2 more days to Gold"), never as a
+  failure count; a result after practice names the bars to work on as the next step, not as a score lost. 11. A loss is framed truly as a loss (`piano-way`), never softened into a gain; feedback prompts ask in neutral words.
 
 ## Type anatomy (Uxcel, "Characters in Typography")
 
@@ -464,59 +407,43 @@ pressed; `piano-ui`, Typography). Each rule is a yes-or-no check on a board's sh
   2. Iowan Old Style sets nothing under 16px (the Lines of a progression, a chord in a row) and nothing that is read as a
      sentence; a sentence is Instrument Sans Body.
 - **Cap height and the baseline:** "the invisible horizontal line that all letters sit on … plays an important role
-  in measuring the vertical distance between text and an element."
-  3. Gaps around text are judged from the ink, not the line box: a heading's space above and below is measured from
-     its cap height and its baseline (the lines tool's `inkBox` does this). A gap that is on the scale box to box but
-     off it ink to ink is fixed by the ink.
-  4. Text beside an icon or a control sits on a shared line: an icon centred on the x-height of a one-line label
-     (Lucide at 20 beside 16px text); a number beside a word shares its baseline (`align-items: baseline` in a value
-     row, never `center` when the two are different sizes).
+  in measuring the vertical distance between text and an element." 3. Gaps around text are judged from the ink, not the line box: a heading's space above and below is measured from
+  its cap height and its baseline (the lines tool's `inkBox` does this). A gap that is on the scale box to box but
+  off it ink to ink is fixed by the ink. 4. Text beside an icon or a control sits on a shared line: an icon centred on the x-height of a one-line label
+  (Lucide at 20 beside 16px text); a number beside a word shares its baseline (`align-items: baseline` in a value
+  row, never `center` when the two are different sizes).
 - **Ascender and descender:** "if descenders are too long they can intersect with the ascenders of letters on the
-  next line … fix this by … adjusting line spacing."
-  5. A title that wraps to two lines keeps its token's line height (Title 1 1.2, Large title 1.15, Display 1.1); a
-     board never sets a two-line title tighter than 1.1. Check every wrapped title in the shot: no g, p, y touching
-     the b, d, h, k, l below it.
-  6. Nothing cuts a descender: a clamped or truncated line keeps its full line box (no `height` equal to the font
-     size, no `overflow: hidden` on a line-height under 1.2).
-- **Serif:** serifs "create a feeling of sophistication, trust, and world-class quality."
-  7. The serif is the name of the thing (a song, a chord, a lesson, a screen's title: the Serif Names Rule); it never
-     sets a button, a tab, a chip, a field or a key label. One serif and one sans on every board: no third family
-     (Noto Music only for a music sign that stands alone). The sidebar's wordmark, Piano Trainer in Instrument Serif,
-     is the logo, a picture, and no third family.
+  next line … fix this by … adjusting line spacing." 5. A title that wraps to two lines keeps its token's line height (Title 1 1.2, Large title 1.15, Display 1.1); a
+  board never sets a two-line title tighter than 1.1. Check every wrapped title in the shot: no g, p, y touching
+  the b, d, h, k, l below it. 6. Nothing cuts a descender: a clamped or truncated line keeps its full line box (no `height` equal to the font
+  size, no `overflow: hidden` on a line-height under 1.2).
+- **Serif:** serifs "create a feeling of sophistication, trust, and world-class quality." 7. The serif is the name of the thing (a song, a chord, a lesson, a screen's title: the Serif Names Rule); it never
+  sets a button, a tab, a chip, a field or a key label. One serif and one sans on every board: no third family
+  (Noto Music only for a music sign that stands alone). The sidebar's wordmark, Piano Trainer in Instrument Serif,
+  is the logo, a picture, and no third family.
 - **Kerning:** "certain letter combinations (… W, Y, V, or T) have large gaps"; "kerning that looks fine at small
-  sizes … becomes unbalanced … when enlarged for headlines."
-  8. Kerning is the font's: `font-kerning: normal` everywhere (the default); no board turns it off.
-  9. At 34px and above (a screen's title, the Chord at 72), look at the shot for an open pair: a T or V beside a
-     lowercase letter, and the accidental after a root (C♯, E♭). A gap wider than the stems is a fault in Text
-     Accidentals' spacing, fixed in that font's metrics, never by a space or a margin in the board.
+  sizes … becomes unbalanced … when enlarged for headlines." 8. Kerning is the font's: `font-kerning: normal` everywhere (the default); no board turns it off. 9. At 34px and above (a screen's title, the Chord at 72), look at the shot for an open pair: a T or V beside a
+  lowercase letter, and the accidental after a root (C♯, E♭). A gap wider than the stems is a fault in Text
+  Accidentals' spacing, fixed in that font's metrics, never by a space or a margin in the board.
 - **Tracking:** "commonly applied to headlines … to diminish weird gaps"; "white text on a black background is …
-  more legible when it has increased tracking."
-  10. Three values only: titles 34px and above at -0.01em (the Chord's figures -0.03em); small capitals (a CAPS
-      heading, an EXERCISE-style eyebrow) at +0.04em; everything else 0. A fourth value on a board is a drift and is
-      changed to one of the three.
-  11. Nothing set in capitals is longer than four words; capitals are never set over a chord symbol (`design-review` ([seven-questions](seven-questions.md))
-      5).
-  12. By Night, light text on the dark page stays at these values; legibility by Night comes from the ink's contrast
-      (4.5:1) and weight, not from wider tracking.
+  more legible when it has increased tracking." 10. Three values only: titles 34px and above at -0.01em (the Chord's figures -0.03em); small capitals (a CAPS
+  heading, an EXERCISE-style eyebrow) at +0.04em; everything else 0. A fourth value on a board is a drift and is
+  changed to one of the three. 11. Nothing set in capitals is longer than four words; capitals are never set over a chord symbol (`design-review` ([seven-questions](seven-questions.md))
+  5). 12. By Night, light text on the dark page stays at these values; legibility by Night comes from the ink's contrast
+  (4.5:1) and weight, not from wider tracking.
 - **Weight:** "a common typeface may have 3 to 6 weights"; "when using very light … or very heavy weights … use
-  larger font sizes."
-  13. Four weights, each with its jobs, as the boards draw them: 400 for reading; 500 for a label and an inactive
-      tab; 600 for a control, a value and a small capital; 700 for a name, a title and an active tab. Nothing at
-      300 or below, nothing at 550 or 800 and above; no synthesised bold. (`piano-ui` names titles 600; the boards
-      set them 700, and the board is the spec: `piano-ui` moves to 700 at the port.)
-  14. Emphasis inside a sentence is 600, never italic, colour or underline (an underline is a link's alone).
+  larger font sizes." 13. Four weights, each with its jobs, as the boards draw them: 400 for reading; 500 for a label and an inactive
+  tab; 600 for a control, a value and a small capital; 700 for a name, a title and an active tab. Nothing at
+  300 or below, nothing at 550 or 800 and above; no synthesised bold. (`piano-ui` names titles 600; the boards
+  set them 700, and the board is the spec: `piano-ui` moves to 700 at the port.) 14. Emphasis inside a sentence is 600, never italic, colour or underline (an underline is a link's alone).
 - **Tabular and proportional figures:** tabular "where values change constantly and may look offset"; proportional
-  "for numbers inside of headlines, subheads, or any other copy where it should blend into text."
-  15. Tabular (`font-variant-numeric: tabular-nums`): every number that changes in place (tempo, a timer, a bar, a
-      count that ticks, a progress "61%") and every number in a column read down (the levels' "6 of 13", a list's
-      counts, a table).
-  16. Proportional (the default): a number inside a sentence or a title ("Lesson 7 of 13" under a title, "Bar 84 of
-      138" in a sentence that does not tick, "2 more days to the Gold badge").
-  17. Numbers in a column are right-aligned on their last digit, so places line up.
-- **Ligatures:** "standard … exist in order to increase legibility"; "discretionary … serve a decorative function."
-  18. Standard ligatures stay on (the default) in names and prose; discretionary ligatures (`dlig`) are never turned
-      on. Ligatures go off (`font-variant-ligatures: none`) only where letters are read one by one: a code a learner
-      types, a key's name, a field the learner is editing.
+  "for numbers inside of headlines, subheads, or any other copy where it should blend into text." 15. Tabular (`font-variant-numeric: tabular-nums`): every number that changes in place (tempo, a timer, a bar, a
+  count that ticks, a progress "61%") and every number in a column read down (the levels' "6 of 13", a list's
+  counts, a table). 16. Proportional (the default): a number inside a sentence or a title ("Lesson 7 of 13" under a title, "Bar 84 of
+  138" in a sentence that does not tick, "2 more days to the Gold badge"). 17. Numbers in a column are right-aligned on their last digit, so places line up.
+- **Ligatures:** "standard … exist in order to increase legibility"; "discretionary … serve a decorative function." 18. Standard ligatures stay on (the default) in names and prose; discretionary ligatures (`dlig`) are never turned
+  on. Ligatures go off (`font-variant-ligatures: none`) only where letters are read one by one: a code a learner
+  types, a key's name, a field the learner is editing.
 
 ## A phone is not a small laptop (Uxcel, "Designing for Mobile Interfaces")
 
@@ -544,7 +471,7 @@ provide visible alternative controls".
    - a name or a title (a song, a lesson, a folder): `autocapitalize="words"` for a title, `"sentences"` for a
      description; `enterkeyhint="done"` on the last field of a New sheet;
    - a link: `type="url"`.
-   Every field accepts paste and dictation; nothing blocks them.
+     Every field accepts paste and dictation; nothing blocks them.
 6. **Every gesture has a visible twin.** A swipe on a row is also in the row's ···; a long press is also a menu item;
    pinch on the score is also the zoom in its gear; a drag to reorder has its handle. A gesture is a shortcut, never
    the only way (biases, rule 1).
@@ -590,12 +517,12 @@ know exactly which colour to apply"; "governance … regular reviewing, updating
 
 Our layers, and where each lives:
 
-| Layer | The canvas | The app |
-| ----- | ---------- | ------- |
-| Foundations | `piano-ui` (look, type, the named rules) | the same `piano-ui` |
-| Tokens | `calm_kit.py`'s constants (`INK`, `SOFT`, `LINE`, `FILL`, `PAGE`, `SHEET`, `LINK`, `ACCENT`) | `src/styles/tokens.css` (`piano-ui`) |
-| Core systems | the 4/8 spacing scale, the type scale, the four radii, elevation (glass on what floats) | the same, in `theme.css` |
-| Components | `kit.py`'s helpers (`GROUP`, `BSHEET`, `ROWMENU`, `SEGC`, `BTN`, `DOCK`) | `src/shared/ui` |
+| Layer        | The canvas                                                                                                            | The app                               |
+| ------------ | --------------------------------------------------------------------------------------------------------------------- | ------------------------------------- |
+| Foundations  | `piano-ui` (look, type, the named rules)                                                                              | the same `piano-ui`                   |
+| Tokens       | `kit/calm.py`'s constants (`INK`, `SOFT`, `LINE`, `FILL`, `PAGE`, `SHEET`, `LINK`, `ACCENT`), read from `tokens.json` | `src/styles/tokens.json` (`piano-ui`) |
+| Core systems | the 4/8 spacing scale, the type scale, the four radii, elevation (glass on what floats)                               | the same, in `theme.css`              |
+| Components   | `kit/base.py`'s helpers (`GROUP`, `BSHEET`, `ROWMENU`, `SEGC`, `BTN`, `DOCK`)                                         | `src/shared/ui`                       |
 
 1. **A value comes from the layer below, never typed in:** a colour on a board is a kit constant; a gap is on the
    scale; a radius is one of the four; a size is a type-scale step. A literal hex, a gap of 10 or a radius of 15 in a
@@ -608,7 +535,7 @@ Our layers, and where each lives:
    the project's glossary (`piano-way`).
 4. **Each part is documented in its home:** a kit helper's name says what it is (the generators carry no comments),
    and its use and when not to use it are in `piano-ui`'s Components entry; a token in `piano-ui` says its role
-  .
+   .
 5. **Governance is the loop:** every change to a token or a helper is a ruling in the area's spec naming what changed, why,
    and the boards it touched, and a commit of its own; nothing in the system changes without that line.
 6. **A change at the core is checked at the edge:** after a token or a core-system change, `piano-data/design/canvas/rebuild.sh` and a
@@ -663,6 +590,7 @@ On a phone "consider swapping cards for lists"; on a large screen "adjust the ca
 focus" and "avoid extending UI elements across the screen".
 
 **What follows here**
+
 - A card is a **thing you can open**, or a few unlike facts about one thing, shown among siblings. Songs in a
   playlist, rows of Explore, settings rows: a list, not a card each (Flat, Apple Music).
 - **Never a card around the page's own subject on its own page.** A song's page is the song; its info is the page, in
@@ -685,6 +613,7 @@ shouldn't contain … actions found elsewhere on a screen." "Individual componen
 own FAB." It stays in place on scroll.
 
 **What follows here**
+
 - One floating action per screen, honey: the library's + (a dial of New song, Record, Import, New playlist), a public
   song's Add to my library (extended, labelled).
 - Play is not a second floating button beside it: it sits on the music it plays (closeness), a quiet control at the
@@ -693,16 +622,16 @@ own FAB." It stays in place on scroll.
 
 ## Common marks, by the law they break
 
-| Mark | Law broken |
-| ---- | ---------- |
+| Mark                                                              | Law broken                                                                 |
+| ----------------------------------------------------------------- | -------------------------------------------------------------------------- |
 | the eye goes to the Amazing Grace card, not the verses and chords | hierarchy, figure and ground: a white card on the page outweighs the music |
-| the card's top not level with the music's top | alignment (HIG): edges that nearly meet read as a mistake |
-| the play button doesn't fit there | closeness of actions and objects: Play away from what it plays |
-| the header empty | hierarchy: the bar holds the page's name |
-| the gap between the card and the sidebar too big | proximity and balance: the card floats free of everything |
-| white card on this background, other space empty | common region overused; balance |
-| Add to library and Play in one box on a phone | Von Restorff, one FAB: two focal points |
-| a pedal and a strip under the keyboard | removed features, and a coloured strip under content reads as outside it |
+| the card's top not level with the music's top                     | alignment (HIG): edges that nearly meet read as a mistake                  |
+| the play button doesn't fit there                                 | closeness of actions and objects: Play away from what it plays             |
+| the header empty                                                  | hierarchy: the bar holds the page's name                                   |
+| the gap between the card and the sidebar too big                  | proximity and balance: the card floats free of everything                  |
+| white card on this background, other space empty                  | common region overused; balance                                            |
+| Add to library and Play in one box on a phone                     | Von Restorff, one FAB: two focal points                                    |
+| a pedal and a strip under the keyboard                            | removed features, and a coloured strip under content reads as outside it   |
 
 ## Software ergonomics (mebis "Grundlagen – Knowledge Base", section 2)
 
