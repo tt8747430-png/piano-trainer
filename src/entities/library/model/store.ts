@@ -1,6 +1,14 @@
 import type { StoreApi } from 'zustand/vanilla'
 import { isSongCollectionId, type PieceId } from '@/entities/piece/@x/library'
-import { createSavedStore, isOneOf, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
+import {
+  createSavedStore,
+  isOneOf,
+  isRecord,
+  savedObject,
+  unionById,
+  type SavingOptions,
+} from '@/shared/lib'
+import { LIBRARY_STEPS } from './steps'
 import {
   COLLECTION_LOOKS,
   FOLDER_PAINTS,
@@ -62,9 +70,43 @@ export const createLibraryStore = (saving: SavingOptions = {}): LibraryStore =>
       version: LIBRARY_VERSION,
       initial: INITIAL_LIBRARY,
       read: sanitize,
+      steps: LIBRARY_STEPS,
+      recover: { discardedBelow: 9, merge: mergeLibrary },
     },
     saving,
   )
+
+function songsIn(library: LibraryState): Set<PieceId> {
+  const folderSongs = (folders: readonly SavedFolder[]) => folders.flatMap((folder) => folder.songs)
+  return new Set([
+    ...folderSongs(library.folders),
+    ...library.home,
+    ...library.archive.flatMap((entry) =>
+      entry.kind === 'song' ? [entry.id] : folderSongs([entry.folder, ...entry.subfolders]),
+    ),
+    ...library.trash.map((song) => song.id),
+  ])
+}
+
+function mergeLibrary(recovered: LibraryState, current: LibraryState): LibraryState {
+  const placed = songsIn(current)
+  const unplaced = (songs: readonly PieceId[]) => songs.filter((id) => !placed.has(id))
+  const folders = recovered.folders.map((folder) => ({ ...folder, songs: unplaced(folder.songs) }))
+  return sanitize({
+    ...current,
+    folders: unionById(current.folders, folders, (folder) => folder.id),
+    home: [...current.home, ...unplaced(recovered.home)],
+    favourites: [...current.favourites, ...recovered.favourites],
+    archive: [
+      ...current.archive,
+      ...recovered.archive.filter((entry) => entry.kind === 'folder' || !placed.has(entry.id)),
+    ],
+    trash: [...current.trash, ...recovered.trash.filter((song) => !placed.has(song.id))],
+    nextFolder: Math.max(current.nextFolder, recovered.nextFolder),
+    songLooks: { ...recovered.songLooks, ...current.songLooks },
+    songDetails: { ...recovered.songDetails, ...current.songDetails },
+  })
+}
 
 export const isFolderId = (value: unknown): value is FolderId =>
   isOwnFolderId(value) || isSongCollectionId(value)

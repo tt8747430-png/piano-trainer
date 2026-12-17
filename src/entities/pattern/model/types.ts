@@ -1,4 +1,3 @@
-import type { MethodBookId } from '@/entities/book/@x/pattern'
 import type { LocalText } from '@/shared/i18n'
 import { isOneOf } from '@/shared/lib'
 import {
@@ -7,17 +6,6 @@ import {
   type Figure,
   type FigureEvent,
 } from '@/shared/lib/arrangement'
-
-export const PATTERN_GROUPS = [
-  'five-ways',
-  'techniques',
-  'octaves',
-  'seven-types',
-  'gorshkov',
-  'genres',
-] as const
-export type PatternGroup = (typeof PATTERN_GROUPS)[number]
-export const isPatternGroup = isOneOf(PATTERN_GROUPS)
 
 export const RIGHT_FIGURE_IDS = [
   'b1',
@@ -99,57 +87,7 @@ export const LEFT_FIGURE_IDS = [
 ] as const
 export type LeftFigureId = (typeof LEFT_FIGURE_IDS)[number]
 
-export const PATTERN_IDS = [
-  'M1',
-  'M2',
-  'M3',
-  'M4',
-  'M5',
-  't1',
-  't2',
-  't3',
-  't4',
-  't5',
-  'c3',
-  'inv',
-  'p51',
-  'p52',
-  'p53',
-  's6u',
-  's6d',
-  'oct',
-  'octs',
-  'chd',
-  'r1',
-  'r2',
-  'r3',
-  'r4',
-  'r4b',
-  'r5',
-  'r6',
-  'r7',
-  'g1',
-  'g2',
-  'g3',
-  'g4',
-  'g5',
-  'g6',
-  'block',
-  'flow',
-  'pop8',
-  'popSync',
-  'ballad',
-  'rock',
-  'blues',
-  'rnb',
-  'jazz',
-  'hiphop',
-  'salsa',
-  'funk',
-  'gospel',
-  'country',
-] as const
-export type PatternId = (typeof PATTERN_IDS)[number]
+export type PatternId = string
 
 export const METHOD_CODES = [
   '1',
@@ -180,26 +118,6 @@ export interface FigureEntry<F extends Figure> {
   readonly figure: F
 }
 
-export interface PatternGroupEntry {
-  readonly name: LocalText
-  readonly book: MethodBookId | null
-}
-
-export interface PatternEntry {
-  readonly group: PatternGroup
-  readonly name: LocalText
-  readonly idea: LocalText
-  readonly description?: LocalText
-  readonly rh: RightFigureId
-  readonly lh: LeftFigureId
-}
-
-export interface MethodEntry {
-  readonly pattern: PatternId
-  readonly label: LocalText
-}
-
-export const isPatternId = isOneOf(PATTERN_IDS)
 export const isRightFigureId = isOneOf(RIGHT_FIGURE_IDS)
 export const isLeftFigureId = isOneOf(LEFT_FIGURE_IDS)
 export const isMethodCode = isOneOf(METHOD_CODES)

@@ -1,6 +1,12 @@
 import { readsAsNumerals } from '@/shared/lib/music'
 import type { StoreApi } from 'zustand/vanilla'
-import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
+import {
+  createSavedStore,
+  isRecord,
+  savedObject,
+  unionById,
+  type SavingOptions,
+} from '@/shared/lib'
 import {
   ARRANGED_LIBRARIES,
   arrangedName,
@@ -13,12 +19,14 @@ import {
 import {
   isChurchMode,
   isOwnProgressionId,
+  ownProgressionId,
   ownProgressionName,
   ownProgressionNumber,
   type OwnProgression,
   type OwnProgressionId,
   type PracticeKind,
 } from './types'
+import { PRACTICE_LIBRARY_STEPS } from './steps'
 
 export const PRACTICE_LIBRARY_STORAGE_KEY = 'pt-practice-library'
 export const PRACTICE_LIBRARY_VERSION = 3
@@ -56,9 +64,55 @@ export const createPracticeLibraryStore = (saving: SavingOptions = {}): Practice
       version: PRACTICE_LIBRARY_VERSION,
       initial: INITIAL,
       read: sanitize,
+      steps: PRACTICE_LIBRARY_STEPS,
+      recover: { discardedBelow: 3, merge: mergePracticeLibrary },
     },
     saving,
   )
+
+function mergePracticeLibrary(
+  recovered: PracticeLibraryState,
+  current: PracticeLibraryState,
+): PracticeLibraryState {
+  const held = new Map(current.progressions.map((each) => [each.id, JSON.stringify(each)]))
+  const renamed = new Map<string, OwnProgressionId>()
+  let next = Math.max(current.nextOwn, recovered.nextOwn)
+  const progressions = recovered.progressions.flatMap((each): OwnProgression[] => {
+    const kept = held.get(each.id)
+    if (kept === undefined) return [each]
+    if (kept === JSON.stringify(each)) return []
+    const id = ownProgressionId(next)
+    next += 1
+    renamed.set(each.id, id)
+    return [{ ...each, id }]
+  })
+  const ids = (list: readonly string[]) => list.map((id) => renamed.get(id) ?? id)
+  const together = (mine: readonly string[], theirs: readonly string[]) => [
+    ...new Set([...mine, ...ids(theirs)]),
+  ]
+  const arranged = (library: ArrangedLibrary) =>
+    JSON.stringify(current.arrangements[library]) === JSON.stringify(EMPTY_ARRANGEMENT)
+      ? recovered.arrangements[library]
+      : current.arrangements[library]
+  return sanitize({
+    favourites: {
+      exercises: together(current.favourites.exercises, recovered.favourites.exercises),
+      progressions: together(current.favourites.progressions, recovered.favourites.progressions),
+    },
+    progressions: unionById(current.progressions, progressions, (each) => each.id),
+    nextOwn: next,
+    arrangements: Object.fromEntries(
+      ARRANGED_LIBRARIES.map((library) => [library, arranged(library)]),
+    ),
+    nextFolder: Math.max(current.nextFolder, recovered.nextFolder),
+    recent: Object.fromEntries(
+      ARRANGED_LIBRARIES.map((library) => [
+        library,
+        together(current.recent[library], recovered.recent[library]).slice(0, RECENT_MAX),
+      ]),
+    ),
+  })
+}
 
 const isItemId = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z0-9][a-z0-9:-]{0,95}$/i.test(value)

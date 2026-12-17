@@ -1,5 +1,5 @@
 import { keyParam } from '@/shared/lib/music'
-import type { Exercise } from './types'
+import type { Exercise } from './exercise-schema'
 import type { ExerciseChoice } from './choice'
 
 const TEMPO_LADDER = [60, 72, 84, 96, 108, 120, 132] as const

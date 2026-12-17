@@ -1,4 +1,3 @@
-import type { BookId } from '@/entities/book/@x/piece'
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
 import { isOneOf } from '@/shared/lib'
@@ -50,7 +49,7 @@ export interface Harmony {
 }
 
 export interface Source {
-  readonly book: BookId
+  readonly book: string
   readonly number?: number
   readonly page?: number
 }

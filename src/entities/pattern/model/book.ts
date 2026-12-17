@@ -1,14 +1,15 @@
 import type { LocalText } from '@/shared/i18n'
 import type { Pattern } from '@/shared/lib/arrangement'
-import { LEFT_FIGURES, RIGHT_FIGURES } from '../content/figures'
+import { LEFT_FIGURES, RIGHT_FIGURES } from './figures'
 import { PATTERNS } from '../content/patterns'
 import { figurePattern } from './figure-pattern'
+import type { PatternEntry } from './pattern-schema'
 import type { OwnPattern, PatternRef } from './own'
-import { PATTERN_IDS, type LeftFigureId, type PatternGroup, type RightFigureId } from './types'
+import type { LeftFigureId, RightFigureId } from './types'
 
 export interface BookPattern {
   readonly ref: PatternRef
-  readonly group: PatternGroup | 'own'
+  readonly group: string
   readonly name: LocalText
   readonly idea: LocalText
   readonly description?: LocalText
@@ -20,15 +21,31 @@ export interface BookPattern {
 export interface PatternBook {
   get(ref: PatternRef): BookPattern | undefined
   require(ref: PatternRef): BookPattern
+  readonly builtIn: readonly BookPattern[]
   readonly own: readonly BookPattern[]
 }
 
-const BUILT_IN = new Map<PatternRef, BookPattern>(
-  PATTERN_IDS.map((id) => {
-    const entry = PATTERNS[id]
-    return [id, { ...entry, ref: id, pattern: figurePattern(id, entry.rh, entry.lh) }]
-  }),
-)
+const builtInEntry = ({
+  id,
+  group,
+  name,
+  idea,
+  description,
+  rh,
+  lh,
+}: PatternEntry): BookPattern => ({
+  ref: id,
+  group,
+  name,
+  idea,
+  ...(description ? { description } : {}),
+  rh,
+  lh,
+  pattern: figurePattern(id, rh, lh),
+})
+
+const BUILT_IN_ENTRIES = PATTERNS.map(builtInEntry)
+const BUILT_IN = new Map(BUILT_IN_ENTRIES.map((entry) => [entry.ref, entry]))
 
 function ownEntry({ id, name, rh, lh }: OwnPattern): BookPattern {
   const right = RIGHT_FIGURES[rh].name
@@ -55,6 +72,7 @@ export function patternBook(own: readonly OwnPattern[]): PatternBook {
       if (!entry) throw new RangeError(`Pattern ${ref} is not in the book`)
       return entry
     },
+    builtIn: BUILT_IN_ENTRIES,
     own: entries,
   }
 }

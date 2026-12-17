@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isMethodBookId } from '@/entities/book'
+import { methodBookOf } from '@/entities/book'
 import {
   patternNeed,
   usePatternBook,
@@ -67,7 +67,7 @@ export function PatternPage({
     },
     partOf: (item) => {
       const pattern = patterns.get(item.id)
-      return pattern && pattern.group !== 'own' && isMethodBookId(item.group)
+      return pattern && pattern.group !== 'own' && methodBookOf(item.group) !== undefined
         ? shelfName({ shelf: pattern.group })
         : null
     },

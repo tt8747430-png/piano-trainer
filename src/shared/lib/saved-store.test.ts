@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import { isRecord } from './saved'
+import { createMemoryStorage } from './safe-storage'
+import { createSavedStore } from './saved-store'
+
+interface Shelf {
+  readonly items: readonly string[]
+  readonly merges: number
+}
+
+const KEY = 'pt-test-shelf'
+const EMPTY: Shelf = { items: [], merges: 0 }
+
+const read = (saved: unknown, current: Shelf): Shelf =>
+  isRecord(saved) && Array.isArray(saved.items)
+    ? {
+        items: saved.items.filter((item): item is string => typeof item === 'string'),
+        merges: typeof saved.merges === 'number' ? saved.merges : 0,
+      }
+    : current
+
+const STEPS = {
+  1: (saved: unknown) => (isRecord(saved) ? { items: saved.things } : saved),
+  2: (saved: unknown) => saved,
+}
+
+const merged = (recovered: Shelf, current: Shelf): Shelf => ({
+  items: [...new Set([...current.items, ...recovered.items])],
+  merges: current.merges + 1,
+})
+
+const opened = (storage: Storage, merging = true) =>
+  createSavedStore(
+    {
+      key: KEY,
+      version: 3,
+      initial: EMPTY,
+      read,
+      steps: STEPS,
+      recover: { discardedBelow: 3, ...(merging ? { merge: merged } : {}) },
+    },
+    { storage, otherTabs: new EventTarget() },
+  )
+
+const save = (state: unknown, version: number) => JSON.stringify({ state, version })
+
+describe('a saved store’s set-aside saves', () => {
+  it('carries a discarded save forward, merges it into the state kept since, and renames it', () => {
+    const storage = createMemoryStorage()
+    const discarded = save({ things: ['old'] }, 1)
+    storage.setItem(KEY, save({ items: ['new'], merges: 0 }, 3))
+    storage.setItem(`${KEY}.v1`, discarded)
+    const carried = save({ items: ['carried'] }, 3)
+    storage.setItem(`${KEY}.v3`, carried)
+
+    const store = opened(storage)
+
+    expect(store.getState()).toEqual({ items: ['new', 'old'], merges: 1 })
+    expect(storage.getItem(`${KEY}.v1`)).toBeNull()
+    expect(storage.getItem(`${KEY}.v1.recovered`)).toBe(discarded)
+    expect(storage.getItem(`${KEY}.v3`)).toBe(carried)
+  })
+
+  it('merges once: a second load, as another tab opening, finds nothing left to merge', () => {
+    const storage = createMemoryStorage()
+    storage.setItem(`${KEY}.v2`, save({ items: ['old'] }, 2))
+    const first = opened(storage)
+    first.setState({ items: ['new'] })
+
+    const second = opened(storage)
+
+    expect(first.getState().merges).toBe(1)
+    expect(second.getState()).toEqual({ items: ['new'], merges: 1 })
+  })
+
+  it('merges the newest set-aside save first, each once', () => {
+    const storage = createMemoryStorage()
+    storage.setItem(`${KEY}.v1`, save({ things: ['oldest'] }, 1))
+    storage.setItem(`${KEY}.v2`, save({ items: ['older'] }, 2))
+    expect(opened(storage).getState()).toEqual({ items: ['older', 'oldest'], merges: 2 })
+  })
+
+  it('keeps a copy already recovered as it was', () => {
+    const storage = createMemoryStorage()
+    storage.setItem(`${KEY}.v2.recovered`, 'first')
+    storage.setItem(`${KEY}.v2`, save({ items: ['old'] }, 2))
+    opened(storage)
+    expect(storage.getItem(`${KEY}.v2.recovered`)).toBe('first')
+    expect(storage.getItem(`${KEY}.v2`)).toBeNull()
+  })
+
+  it('without a merge, recovers only into a state still as it started', () => {
+    const fresh = createMemoryStorage()
+    fresh.setItem(`${KEY}.v2`, save({ items: ['old'] }, 2))
+    expect(opened(fresh, false).getState()).toEqual({ items: ['old'], merges: 0 })
+
+    const used = createMemoryStorage()
+    const discarded = save({ items: ['old'] }, 2)
+    used.setItem(KEY, save({ items: ['new'] }, 3))
+    used.setItem(`${KEY}.v2`, discarded)
+    expect(opened(used, false).getState()).toEqual({ items: ['new'], merges: 0 })
+    expect(used.getItem(`${KEY}.v2`)).toBe(discarded)
+  })
+})

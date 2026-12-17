@@ -1,24 +1,13 @@
 import { describe, expect, it } from 'vitest'
+import { createMemoryStorage } from '@/shared/lib'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 import { createSettingsStore } from './store'
 import { errorReportsAdded } from './steps'
 
 function storageWith(entries: Record<string, string>): Storage {
-  const items = new Map(Object.entries(entries))
-  return {
-    get length() {
-      return items.size
-    },
-    clear: () => items.clear(),
-    getItem: (key) => items.get(key) ?? null,
-    key: (index) => [...items.keys()][index] ?? null,
-    removeItem: (key) => {
-      items.delete(key)
-    },
-    setItem: (key, value) => {
-      items.set(key, String(value))
-    },
-  }
+  const storage = createMemoryStorage()
+  for (const [key, value] of Object.entries(entries)) storage.setItem(key, value)
+  return storage
 }
 
 const opened = (storage: Storage) =>

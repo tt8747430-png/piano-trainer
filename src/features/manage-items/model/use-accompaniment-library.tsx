@@ -1,12 +1,12 @@
 import { Link } from '@tanstack/react-router'
 import { AudioWaveform, Heart, HeartOff, UserRound } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { isMethodBookId, METHOD_BOOK_IDS } from '@/entities/book'
+import { METHOD_BOOKS, methodBookOf } from '@/entities/book'
 import { courseById } from '@/entities/course'
 import {
   LEFT_FIGURES,
   partOfShelf,
-  PATTERN_GROUPS,
+  patternGroups,
   patternsIn,
   RIGHT_FIGURES,
   selectFavourites,
@@ -27,7 +27,7 @@ import { togglePatternFavourite } from '../toggle-pattern-favourite'
 import { toggleHidden } from '../toggle-hidden'
 import { MINE, type LibraryGroup, type LibraryItem } from './library-view'
 
-const BOOKS: readonly AccompanimentPart[] = [...METHOD_BOOK_IDS, 'styles']
+const BOOKS: readonly AccompanimentPart[] = [...METHOD_BOOKS.map((book) => book.id), 'styles']
 
 export const patternItemId = (ref: PatternRef): string => `pattern:${ref}`
 
@@ -97,10 +97,10 @@ export function useAccompanimentLibrary(): {
     }
   }
   const patterns = new Map<string, BookPattern>()
-  const builtInItems = PATTERN_GROUPS.flatMap((group) => {
+  const builtInItems = patternGroups().flatMap((group) => {
     const part = partOfShelf(group)
     if (part === 'yours') return []
-    const stage = isMethodBookId(part) ? courseById(part)?.stage : undefined
+    const stage = methodBookOf(part) ? courseById(part)?.stage : undefined
     const shelf = shelfName({ shelf: group })
     return patternsIn(group).flatMap((id) => {
       const pattern = book.get(id)

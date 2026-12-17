@@ -1,4 +1,4 @@
-import { isMethodCode, METHODS, type PatternFit, type PatternId } from '@/entities/pattern/@x/piece'
+import { METHODS, type PatternFit, type PatternId } from '@/entities/pattern/@x/piece'
 import { reharmonize, type Chart, type ChartChord, type StaffMusic } from '@/shared/lib/arrangement'
 import { beatsToTicks, isCompound, type ChordSize, type Tick } from '@/shared/lib/music'
 import { ContentError } from './content-error'
@@ -116,10 +116,11 @@ export function patternsOfPiece(piece: Piece): ReadonlySet<PatternId> {
     section.lines
       .flat()
       .flatMap((bar) => bar.chords)
-      .map(({ method }) =>
-        isMethodCode(method)
-          ? METHODS[method].pattern
-          : (piece.sections[index]?.pattern ?? piece.pattern),
+      .map(
+        ({ method }) =>
+          (method === undefined ? undefined : METHODS.get(method)?.pattern) ??
+          piece.sections[index]?.pattern ??
+          piece.pattern,
       ),
   )
   return new Set(played)

@@ -3,7 +3,7 @@ import { createSavedStore, isOneOf, isRecord, savedObject, type SavingOptions } 
 import { NOTICE_KINDS, NOTICES_KEPT, type Notice, type NoticeKind } from './types'
 
 export const NOTIFICATIONS_STORAGE_KEY = 'pt-notifications'
-const NOTIFICATIONS_VERSION = 1
+export const NOTIFICATIONS_VERSION = 1
 
 export interface NotificationsState {
   readonly notices: readonly Notice[]

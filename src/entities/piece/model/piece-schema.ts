@@ -1,6 +1,4 @@
 import * as v from 'valibot'
-import { BOOK_IDS } from '@/entities/book/@x/piece'
-import { PATTERN_IDS } from '@/entities/pattern/@x/piece'
 import { SECTION_KINDS } from '@/shared/lib/arrangement'
 import {
   chordSize,
@@ -40,7 +38,7 @@ export interface MadeSong extends ChartPiece {
 }
 
 const keyText = v.picklist(KEY_TEXTS)
-const patternId = v.picklist(PATTERN_IDS)
+const patternId = filledText
 const count = v.pipe(v.number(), v.integer(), v.minValue(0))
 const hands = v.strictObject({ rh: v.optional(v.string()), lh: v.optional(v.string()) })
 
@@ -72,7 +70,7 @@ function pieceSchemas(published: boolean) {
     ),
     source: v.optional(
       v.strictObject({
-        book: v.picklist(BOOK_IDS),
+        book: filledText,
         number: v.optional(count),
         page: v.optional(count),
       }),

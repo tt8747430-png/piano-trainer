@@ -1,10 +1,11 @@
-import { PATTERN_GROUP_ENTRIES } from '../content/patterns'
-import { isPatternGroup, type PatternGroup } from './types'
+import { shelfOf } from './groups'
 import type { AccompanimentPart } from './parts'
 
 export interface PatternShelf {
-  readonly shelf: 'favourites' | 'own' | PatternGroup | 'hidden'
+  readonly shelf: string
 }
 
-export const partOfShelf = (shelf: PatternShelf['shelf']): AccompanimentPart =>
-  isPatternGroup(shelf) ? (PATTERN_GROUP_ENTRIES[shelf].book ?? 'styles') : 'yours'
+export const partOfShelf = (shelf: PatternShelf['shelf']): AccompanimentPart => {
+  const found = shelfOf(shelf)
+  return found ? (found.book ?? 'styles') : 'yours'
+}

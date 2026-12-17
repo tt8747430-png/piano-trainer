@@ -1,5 +1,5 @@
 import type { EventFigure, Figure, FigureEvent } from '@/shared/lib/arrangement'
-import { RIGHT_FIGURES } from '../content/figures'
+import { RIGHT_FIGURES } from './figures'
 import type { AccompanimentChoice } from './accompaniment'
 import type { PatternBook } from './book'
 import type { PatternRef } from './own'

@@ -1,7 +1,7 @@
 import { Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { lessonById, lessonIds, type LessonBlock, type LessonLink } from '@/entities/lesson'
-import { BUILT_IN_PATTERNS, PATTERN_IDS, type PatternId } from '@/entities/pattern'
+import { BUILT_IN_PATTERNS, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@/shared/lib/music'
@@ -112,7 +112,10 @@ export function PatternFields({
       <Dropdown
         label={t('edit.doc.pattern')}
         value={block.pattern}
-        options={PATTERN_IDS.map((id) => ({ value: id, label: patternName(id) }))}
+        options={BUILT_IN_PATTERNS.builtIn.map(({ ref }) => ({
+          value: ref,
+          label: patternName(ref),
+        }))}
         onChange={(pattern) =>
           onChange({ ...block, pattern, piece: piecesPlaying(pattern)[0]?.id ?? block.piece })
         }

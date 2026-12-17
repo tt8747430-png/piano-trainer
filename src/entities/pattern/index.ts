@@ -1,11 +1,8 @@
 export {
   LEFT_FIGURE_IDS,
-  PATTERN_GROUPS,
-  PATTERN_IDS,
   RIGHT_FIGURE_IDS,
   isLeftFigureId,
   isMethodCode,
-  isPatternId,
   isRightFigureId,
   type FigureEntry,
   type LeftFigureId,
@@ -49,7 +46,10 @@ export { PatternsStoreProvider, usePatterns, usePatternsStoreApi } from './model
 export { usePatternBook } from './model/use-pattern-book'
 export { type AccompanimentPart } from './model/parts'
 export { partOfShelf } from './model/shelves'
-export { patternsIn } from './model/groups'
+export { isPatternId, patternGroups, patternsIn } from './model/groups'
+export { METHODS } from './model/method-patterns'
+export { parsePattern, patternSchema } from './model/pattern-schema'
+export { PATTERN_SHELVES, PATTERNS } from './content/patterns'
 export { followsInversion } from './model/plays-chord'
 export {
   selectFavourites,
@@ -63,8 +63,7 @@ export {
   LEFT_FIGURES,
   RIGHT_FIGURE_GROUPS,
   RIGHT_FIGURES,
-} from './content/figures'
-export { METHODS } from './content/methods'
+} from './model/figures'
 
 export {
   styleBook,

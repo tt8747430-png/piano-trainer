@@ -7,12 +7,14 @@ import {
   isTakeId,
   LONGEST_TAKE_MS,
   TAKE_NAME_MAX,
+  takeId,
   takeNumber,
   type PedalPress,
   type Take,
   type TakeId,
   type TakeNote,
 } from './types'
+import { TAKES_STEPS } from './steps'
 
 export const TAKES_STORAGE_KEY = 'pt-takes'
 export const TAKES_VERSION = 3
@@ -44,9 +46,31 @@ const write = ({ takes, nextTake }: TakesState) => ({ takes: takes.map(written),
 
 export const createTakesStore = (saving: SavingOptions = {}): TakesStore =>
   createSavedStore(
-    { key: TAKES_STORAGE_KEY, version: TAKES_VERSION, initial: INITIAL, read: sanitize, write },
+    {
+      key: TAKES_STORAGE_KEY,
+      version: TAKES_VERSION,
+      initial: INITIAL,
+      read: sanitize,
+      write,
+      steps: TAKES_STEPS,
+      recover: { discardedBelow: 3, merge: mergeTakes },
+    },
     saving,
   )
+
+function mergeTakes(recovered: TakesState, current: TakesState): TakesState {
+  const held = new Map(current.takes.map((take) => [take.id, JSON.stringify(take)]))
+  let next = Math.max(current.nextTake, recovered.nextTake)
+  const added = recovered.takes.flatMap((take): Take[] => {
+    const kept = held.get(take.id)
+    if (kept === undefined) return [take]
+    if (kept === JSON.stringify(take)) return []
+    next += 1
+    return [{ ...take, id: takeId(next - 1) }]
+  })
+  const takes = [...current.takes, ...added]
+  return { takes, nextTake: Math.max(next, ...takes.map((take) => takeNumber(take.id) + 1)) }
+}
 
 const msWithin = (value: unknown, length: number): number | null =>
   typeof value === 'number' && Number.isFinite(value) && value >= 0 && value <= length
@@ -139,8 +163,14 @@ function takeOf(saved: unknown): Take | null {
   }
 }
 
-function sanitize(persisted: unknown): TakesState {
+function sanitize(
+  persisted: unknown,
+  _current: TakesState,
+  setAside: (part: unknown) => void,
+): TakesState {
   const saved = savedObject<TakesState>(persisted)
+  if (isRecord(persisted) && Array.isArray(persisted.free) && persisted.free.length > 0)
+    setAside({ free: persisted.free })
   const seen = new Set<TakeId>()
   const once = (take: Take | null): Take | null => {
     if (!take || seen.has(take.id)) return null
