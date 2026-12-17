@@ -6,6 +6,7 @@ export default {
     '.claude/**/*.mjs',
     'src/app/content/export-content.ts',
     'src/app/content/content-json-schemas.ts',
+    'src/app/content/content-sources.ts',
   ],
   project: ['src/**/*.{ts,tsx,css}', 'scripts/**/*.mjs', '.claude/**/*.mjs', '*.ts'],
   ignore: ['supabase/functions/**'],

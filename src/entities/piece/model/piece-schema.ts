@@ -11,6 +11,7 @@ import {
   otherVoice,
   parseRow,
   parseWith,
+  refused,
   tempoUnit,
   textFor,
   type Parsed,
@@ -157,8 +158,6 @@ const drafted = pieceSchemas(false)
 
 export const pieceRecordSchema = v.union([published.chartRecord, published.degreeRecord])
 export const madeSongSchema = published.madeSong
-
-const refused = (field: string, problem: string): Parsed<never> => ({ ok: false, field, problem })
 
 export function parsePieceRecord(body: unknown): Parsed<PieceRecord> {
   const degree = typeof body === 'object' && body !== null && 'progression' in body
