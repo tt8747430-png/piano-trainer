@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useTakesStoreApi, type Take } from '@/entities/take'
 import { keepTakeBars } from '@/features/manage-items'
 import { printedBarNumber, type BarMarks } from '@/shared/lib/music'
-import { RowButton, ConfirmDialog, SettingsGroup, Stepper } from '@/shared/ui'
+import { ConfirmDialog, Group, Row, Stepper } from '@/shared/ui'
 import { wholeTake, type KeptBars } from '../model/kept-bars'
 
 export function KeepBars({
@@ -44,7 +44,7 @@ export function KeepBars({
     },
   ] as const
   return (
-    <SettingsGroup title={t('take.keep')} flush>
+    <Group title={t('take.keep')}>
       {rows.map((row) => (
         <div
           key={row.key}
@@ -61,7 +61,7 @@ export function KeepBars({
           />
         </div>
       ))}
-      <RowButton
+      <Row
         tone="link"
         title={t('take.keepIt', numbered)}
         disabled={kept.first === whole.first && kept.last === whole.last}
@@ -76,6 +76,6 @@ export function KeepBars({
         action={t('take.keeping.confirm')}
         onConfirm={keep}
       />
-    </SettingsGroup>
+    </Group>
   )
 }

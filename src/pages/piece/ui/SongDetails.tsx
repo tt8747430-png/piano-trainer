@@ -28,7 +28,7 @@ import { STAGES, StageMark, type Stage } from '@/entities/step'
 import { useOriginalDraft, setSongCredit, setSongFacts } from '@/features/edit-score'
 import { setSongDetails } from '@/features/manage-items'
 import { useLocale, useListFormat } from '@/shared/i18n'
-import { InfoTip, RowFace, SettingsGroup } from '@/shared/ui'
+import { Group, InfoTip, RowFace } from '@/shared/ui'
 import { useSongDetails } from '../model/use-song-details'
 import { ChoiceEditor, TagsEditor, TextEditor } from './PropertyEditors'
 import { PropertyRow } from './PropertyPicker'
@@ -119,7 +119,7 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
   const facts = songFacts(shown, locale)
   const level = course ?? details.level
   return (
-    <SettingsGroup flush heading title={t('piece:details.label')}>
+    <Group level="section" title={t('piece:details.label')}>
       {writes ? (
         <>
           <PropertyRow title={t('piece:details.title')} value={facts.title} empty={empty}>
@@ -248,7 +248,7 @@ function DetailsCard({ piece, writes }: { piece: Piece; writes: SongWrites | nul
           />
         )}
       </PropertyRow>
-    </SettingsGroup>
+    </Group>
   )
 }
 

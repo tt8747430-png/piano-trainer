@@ -14,7 +14,7 @@ export {
 } from './model/sections'
 
 export { SettingsDialog } from './ui/SettingsDialog'
-export { SettingsList, SETTINGS_ROWS } from './ui/SettingsList'
+export { SettingsList } from './ui/SettingsList'
 export { SettingsScreen } from './ui/SettingsScreen'
 export { UpdateRows } from './ui/UpdateRows'
 export { BarEditor, BarPreview } from './ui/BarEditor'

@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useListFormat } from '@/shared/i18n'
 import { selectScaleStaff, useSettings, useSettingsStoreApi } from '@/entities/settings'
 import { setScaleStaff } from '@/features/preferences'
-import { BackButton, GroupLink, GroupRows, GroupSwitch, Sheet, SheetContent } from '@/shared/ui'
+import { BackButton, Group, Row, Sheet, SheetContent } from '@/shared/ui'
 import { useScaleSettingsSheet } from '../model/settings-sheet'
 
 export function ScaleLayout({
@@ -50,37 +50,40 @@ export function ScaleLayout({
             title={t('scaleStaff.group')}
             back={<BackButton onClick={() => setOnStaff(false)} />}
           >
-            <GroupRows>
-              <GroupSwitch
+            <Group surface="fill">
+              <Row
+                as="switch"
                 setting="scaleStaff.tonic"
-                label={t('scaleStaff.tonic')}
+                title={t('scaleStaff.tonic')}
                 checked={staff.tonic}
                 onCheckedChange={(tonic) => setScaleStaff(store, { tonic })}
               />
-              <GroupSwitch
+              <Row
+                as="switch"
                 setting="scaleStaff.tetrachords"
-                label={t('scaleStaff.tetrachords')}
+                title={t('scaleStaff.tetrachords')}
                 info={t('scaleStaff.tetrachordsDetail')}
                 checked={staff.tetrachords}
                 onCheckedChange={(tetrachords) => setScaleStaff(store, { tetrachords })}
               />
-            </GroupRows>
+            </Group>
           </SheetContent>
         ) : (
           <SheetContent title={t('scales.settings')}>
             {fields}
-            <GroupRows>
-              <GroupLink
-                label={t('scaleStaff.group')}
-                aria-haspopup={undefined}
+            <Group surface="fill">
+              <Row
+                as="select"
+                title={t('scaleStaff.group')}
                 value={
                   written.length
                     ? list(written.map((layer) => t(`scaleStaff.${layer}`)))
                     : t('scaleStaff.none')
                 }
                 onClick={() => setOnStaff(true)}
+                trigger={{ 'aria-haspopup': undefined }}
               />
-            </GroupRows>
+            </Group>
           </SheetContent>
         )}
       </Sheet>

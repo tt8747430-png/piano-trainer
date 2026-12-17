@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFold } from '@/features/preferences'
-import { FoldSection, SeeAll } from '@/shared/ui'
+import { Group, SeeAll } from '@/shared/ui'
 
 export function ProfileSection({
   fold: foldId,
@@ -20,12 +20,14 @@ export function ProfileSection({
   const { t } = useTranslation('account')
   const fold = useFold(`profile.${foldId}`)
   return (
-    <FoldSection
+    <Group
+      level="section"
+      surface="bare"
       title={title}
       fold={fold}
       action={to ? <SeeAll label={t('profile.badges.seeAll')} render={<Link to={to} />} /> : aside}
     >
       {children}
-    </FoldSection>
+    </Group>
   )
 }

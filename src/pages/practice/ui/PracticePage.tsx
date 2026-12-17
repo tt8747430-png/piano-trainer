@@ -4,17 +4,16 @@ import { useTranslation } from 'react-i18next'
 import { EXERCISE_SHELVES, exercisesOnShelf, SHELF_TILES } from '@/entities/exercise'
 import { selectMetronome, selectTuner, useSettings } from '@/entities/settings'
 import { useFold } from '@/features/preferences'
-import { cn, OPEN_PLAINLY } from '@/shared/lib'
+import { OPEN_PLAINLY } from '@/shared/lib'
 import {
-  FoldSection,
-  GROUPED_LIST,
-  PlaceRow,
+  Group,
+  PRACTICE_GROUPS,
+  Row,
+  PRACTICE_PAGES,
+  type PracticePageId,
   ScreenHeader,
   type Tile,
-  PRACTICE_GROUPS,
-  PRACTICE_PAGES,
   usePageWords,
-  type PracticePageId,
 } from '@/shared/ui'
 import { PlaceActions } from '@/widgets/app-nav'
 import { PageCard } from './PageCard'
@@ -30,19 +29,17 @@ interface Place {
 function PracticeGroup({
   id,
   title,
-  headingClassName,
   children,
 }: {
   id: 'theory' | 'exercises' | 'tools'
   title: string
-  headingClassName: string
   children: ReactNode
 }) {
   const fold = useFold(`practice.${id}`)
   return (
-    <FoldSection title={title} fold={fold} headingClassName={headingClassName}>
+    <Group level="section" surface="bare" title={title} fold={fold}>
       {children}
-    </FoldSection>
+    </Group>
   )
 }
 
@@ -94,27 +91,25 @@ export function PracticePage() {
   return (
     <div className="flex flex-col">
       <ScreenHeader title={t('title')} large tools={<PlaceActions />} />
-      <div className="mt-5 flex flex-col gap-8 lg:mt-[33px]">
+      <div className="mt-5 flex flex-col gap-6 lg:mt-[33px]">
         {groups.map(({ id, places }) => (
-          <PracticeGroup
-            key={id}
-            id={id}
-            title={t(`groups.${id}`)}
-            headingClassName="font-sans text-xl font-bold"
-          >
-            <ul className={cn(GROUPED_LIST, 'lg:hidden')}>
+          <PracticeGroup key={id} id={id} title={t(`groups.${id}`)}>
+            <Group list className="lg:hidden">
               {places.map(({ key, title, detail, tile, link }) => (
-                <PlaceRow
-                  key={key}
-                  icon={tile.icon}
-                  picture={tile.picture}
-                  paint={tile.paint}
-                  title={title}
-                  detail={detail}
-                  render={link}
-                />
+                <li key={key} className="min-w-0">
+                  <Row
+                    as="link"
+                    size="place"
+                    icon={tile.icon}
+                    picture={tile.picture}
+                    paint={tile.paint}
+                    title={title}
+                    detail={detail}
+                    render={link}
+                  />
+                </li>
               ))}
-            </ul>
+            </Group>
             <ul className="hidden grid-cols-3 gap-4 lg:grid xl:grid-cols-5">
               {places.map(({ key, ...place }) => (
                 <li key={key} className="flex min-w-0 [&>a]:flex-1">

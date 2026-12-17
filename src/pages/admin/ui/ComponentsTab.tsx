@@ -4,26 +4,24 @@ import { useTranslation } from 'react-i18next'
 import {
   ButtonLink,
   ChoiceChips,
-  ChoiceRow,
   Dropdown,
+  Group,
   KeysIcon,
   ProgressMeter,
   ProgressRing,
   RoundButton,
-  RowButton,
+  Row,
   Said,
   Segmented,
-  SettingsGroup,
-  SwitchRow,
   TileMark,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 function Kind({ title, children }: { title: string; children: ReactNode }) {
   return (
-    <SettingsGroup title={title}>
-      <div className="flex flex-wrap items-center gap-3">{children}</div>
-    </SettingsGroup>
+    <Group title={title}>
+      <div className="flex flex-wrap items-center gap-3 px-4 py-3">{children}</div>
+    </Group>
   )
 }
 
@@ -50,32 +48,38 @@ export function ComponentsTab() {
           {t('components.link')}
         </ButtonLink>
       </Kind>
-      <SettingsGroup title={t('components.rows')} flush>
-        <RowButton
+      <Group title={t('components.rows')}>
+        <Row
           title={t('components.rowTitle')}
           detail={t('components.rowDetail')}
           icon={Music}
           paint="sand"
           onClick={() => undefined}
         />
-        <ChoiceRow title={t('components.choiceRow')} icon={SunMoon} paint="sky">
-          <Dropdown
-            label={t('components.choiceRow')}
-            bare
-            align="end"
-            value={choice}
-            options={options}
-            onChange={setChoice}
-          />
-        </ChoiceRow>
-        <SwitchRow
-          icon={<TileMark icon={Bell} paint="grass" />}
-          label={t('components.switchRow')}
+        <Row
+          as="static"
+          title={t('components.choiceRow')}
+          icon={SunMoon}
+          paint="sky"
+          control={
+            <Dropdown
+              label={t('components.choiceRow')}
+              bare
+              align="end"
+              value={choice}
+              options={options}
+              onChange={setChoice}
+            />
+          }
+        />
+        <Row
+          as="switch"
+          lead={<TileMark icon={Bell} paint="grass" />}
+          title={t('components.switchRow')}
           checked={on}
           onCheckedChange={setOn}
-          className="border-0 pr-3 pl-2 font-semibold"
         />
-      </SettingsGroup>
+      </Group>
       <Kind title={t('components.choices')}>
         <Segmented
           label={t('components.segmented')}

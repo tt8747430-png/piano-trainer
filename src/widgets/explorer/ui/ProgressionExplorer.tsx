@@ -23,7 +23,7 @@ import {
   LEAD_INS,
   CHORD_SIZES,
 } from '@/shared/lib/music'
-import { ActionMenu, GroupLink, GroupRows, KeyPicker } from '@/shared/ui'
+import { ActionMenu, Group, KeyPicker, Row } from '@/shared/ui'
 import {
   changedView,
   playedNumerals,
@@ -152,20 +152,22 @@ export function ProgressionExplorer({
             onShow={setShown}
           />
           <ProgressionSongs line={view.p} minor={key.minor} modal={view.mode !== undefined} />
-          <GroupRows surface="sheet">
-            <GroupLink
-              label={t('practice:progressions.inChordPlayer')}
+          <Group>
+            <Row
+              as="select"
+              title={t('practice:progressions.inChordPlayer')}
               render={<Link to="/practice/chord-player" search={{ p: view.p, key: view.key }} />}
             />
             {typed ? null : (
-              <GroupLink
-                label={t('practice:patterns.makeOwn')}
+              <Row
+                as="select"
+                title={t('practice:patterns.makeOwn')}
                 render={
                   <Link to="/practice/progressions/line" search={{ p: view.p, key: view.key }} />
                 }
               />
             )}
-          </GroupRows>
+          </Group>
         </div>
       </div>
     </div>

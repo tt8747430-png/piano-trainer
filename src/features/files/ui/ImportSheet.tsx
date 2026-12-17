@@ -3,10 +3,10 @@ import { useTranslation } from 'react-i18next'
 import { midi, PIANO, sharpKeyName } from '@/shared/lib/music'
 import type { NamedPart } from '@/shared/lib/musicxml'
 import {
-  GroupRow,
-  GroupRows,
+  Group,
   GroupSegmented,
   MakeSheet,
+  Row,
   Spinner,
   Stepper,
   useOctaveShift,
@@ -185,7 +185,7 @@ function PrintedChoice({
         <p className="mx-1 text-footnote font-semibold text-muted-foreground">
           {t('import.printed.title')}
         </p>
-        <GroupRows surface="sheet">
+        <Group>
           {named.map((part) => (
             <GroupSegmented
               key={part.part}
@@ -198,7 +198,7 @@ function PrintedChoice({
               onChange={(value) => onChange(part.part, value === 'concert')}
             />
           ))}
-        </GroupRows>
+        </Group>
       </div>
     </div>
   )
@@ -223,19 +223,23 @@ function MidiChoice({
         </span>
         <span className="min-w-0 text-lg font-bold text-balance break-words">{name}</span>
       </div>
-      <GroupRows surface="sheet">
-        <GroupRow label={t('import.midi.split')}>
-          <Stepper
-            label={t('import.midi.split')}
-            value={choice.split}
-            min={PIANO.from + 1}
-            max={PIANO.to}
-            format={(key) => sharpKeyName(midi(key), shift)}
-            onChange={(key) => onChange({ ...choice, split: midi(key) })}
-            decrease={t('import.midi.lower')}
-            increase={t('import.midi.higher')}
-          />
-        </GroupRow>
+      <Group>
+        <Row
+          as="static"
+          title={t('import.midi.split')}
+          control={
+            <Stepper
+              label={t('import.midi.split')}
+              value={choice.split}
+              min={PIANO.from + 1}
+              max={PIANO.to}
+              format={(key) => sharpKeyName(midi(key), shift)}
+              onChange={(key) => onChange({ ...choice, split: midi(key) })}
+              decrease={t('import.midi.lower')}
+              increase={t('import.midi.higher')}
+            />
+          }
+        />
         <GroupSegmented
           label={t('import.midi.quantize')}
           value={choice.quantize}
@@ -245,7 +249,7 @@ function MidiChoice({
           }))}
           onChange={(quantize) => onChange({ ...choice, quantize })}
         />
-      </GroupRows>
+      </Group>
     </div>
   )
 }

@@ -3,7 +3,7 @@ import type { Ref } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
 import { ActionMenu, type MenuAction } from './ActionMenu'
-import { ROW_CONTROL } from './library-row-class'
+import { ROW_CONTROL } from './row-control'
 import { Button } from './primitives/button'
 
 export function MoreMenu({

@@ -9,16 +9,7 @@ import {
   type MetronomeSound,
   type Subdivision,
 } from '@/shared/lib/schedule'
-import {
-  ChoiceList,
-  GroupLink,
-  GroupRow,
-  GroupRows,
-  GroupSwitch,
-  Sheet,
-  SheetContent,
-  Stepper,
-} from '@/shared/ui'
+import { ChoiceList, Group, Row, Sheet, SheetContent, Stepper } from '@/shared/ui'
 import { BarTrainerField } from './BarTrainerField'
 import { SpeedTrainerField } from './SpeedTrainerField'
 
@@ -45,53 +36,67 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
   const volume = METRONOME_VOLUMES.findIndex((each) => each === metronome.volume)
   return (
     <>
-      <GroupRows label={t('metronome.group')} surface="sheet">
-        <GroupRow label={t('metronome.meter')} setting="metronome.meter">
-          <Stepper
-            label={t('metronome.meter')}
-            value={meter}
-            min={0}
-            max={METRONOME_METERS.length - 1}
-            format={(at) => METRONOME_METERS[at] ?? metronome.meter}
-            onChange={(at) => {
-              const next = METRONOME_METERS[at]
-              if (next) metronome.setMeter(next)
-            }}
-          />
-        </GroupRow>
-        <GroupLink
-          label={t('metronome.subdivision')}
+      <Group label={t('metronome.group')}>
+        <Row
+          as="static"
+          title={t('metronome.meter')}
+          setting="metronome.meter"
+          control={
+            <Stepper
+              label={t('metronome.meter')}
+              value={meter}
+              min={0}
+              max={METRONOME_METERS.length - 1}
+              format={(at) => METRONOME_METERS[at] ?? metronome.meter}
+              onChange={(at) => {
+                const next = METRONOME_METERS[at]
+                if (next) metronome.setMeter(next)
+              }}
+            />
+          }
+        />
+        <Row
+          as="select"
+          title={t('metronome.subdivision')}
           value={t(`metronome.subdivisions.${metronome.subdivision}`)}
           setting="metronome.subdivision"
           onClick={() => setOpened('subdivision')}
         />
-        <GroupLink
-          label={t('metronome.sound')}
+        <Row
+          as="select"
+          title={t('metronome.sound')}
           value={t(`metronome.sounds.${metronome.sound}`)}
           setting="metronome.sound"
           onClick={() => setOpened('sound')}
         />
-        <GroupRow label={t('metronome.volume')} setting="metronome.volume">
-          <Stepper
-            label={t('metronome.volume')}
-            value={volume}
-            min={0}
-            max={METRONOME_VOLUMES.length - 1}
-            format={(at) => `${METRONOME_VOLUMES[at] ?? metronome.volume}%`}
-            onChange={(at) => {
-              const next = METRONOME_VOLUMES[at]
-              if (next !== undefined) metronome.setVolume(next)
-            }}
-          />
-        </GroupRow>
-        <GroupSwitch
-          label={t('metronome.flash')}
+        <Row
+          as="static"
+          title={t('metronome.volume')}
+          setting="metronome.volume"
+          control={
+            <Stepper
+              label={t('metronome.volume')}
+              value={volume}
+              min={0}
+              max={METRONOME_VOLUMES.length - 1}
+              format={(at) => `${METRONOME_VOLUMES[at] ?? metronome.volume}%`}
+              onChange={(at) => {
+                const next = METRONOME_VOLUMES[at]
+                if (next !== undefined) metronome.setVolume(next)
+              }}
+            />
+          }
+        />
+        <Row
+          as="switch"
+          title={t('metronome.flash')}
           setting="metronome.flash"
           checked={metronome.flash}
           onCheckedChange={metronome.setFlash}
         />
-        <GroupLink
-          label={t('metronome.speed.label')}
+        <Row
+          as="select"
+          title={t('metronome.speed.label')}
           value={
             speed.on
               ? t('metronome.speedValue', { from: speed.from, to: speed.to })
@@ -100,8 +105,9 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
           setting="metronome.speed"
           onClick={() => setOpened('speed')}
         />
-        <GroupLink
-          label={t('metronome.trainer')}
+        <Row
+          as="select"
+          title={t('metronome.trainer')}
           value={
             trainer.on
               ? t('metronome.trainerValue', { play: trainer.play, count: trainer.mute })
@@ -110,7 +116,7 @@ export function MetronomeSettings({ metronome }: { metronome: Metronome }) {
           setting="metronome.trainer"
           onClick={() => setOpened('trainer')}
         />
-      </GroupRows>
+      </Group>
       {metronome.playing && speed.on && metronome.bar !== null ? (
         <p role="status" className="text-center text-sm font-semibold tabular-nums">
           {t('metronome.speed.now', { bpm: metronome.tempoNow, bar: metronome.bar })}

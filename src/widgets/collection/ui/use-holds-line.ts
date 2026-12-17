@@ -1,5 +1,4 @@
 import { useTranslation } from 'react-i18next'
-import type { FolderHolds } from './FolderFace'
 
 export function useHoldsLine(holds: FolderHolds): string {
   const { t } = useTranslation('songs')
@@ -9,4 +8,10 @@ export function useHoldsLine(holds: FolderHolds): string {
     holds.learned ? t('folder.learnedCount', { count: holds.learned }) : null,
   ].filter((part) => part !== null)
   return counted.length > 0 ? counted.join(' · ') : t('folder.empty')
+}
+
+export interface FolderHolds {
+  readonly folders: number
+  readonly songs: number
+  readonly learned?: number
 }

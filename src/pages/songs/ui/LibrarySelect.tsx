@@ -7,7 +7,6 @@ import {
   LibraryDnd,
   RowInHand,
   SelectRow,
-  SONG_FACE,
   SongCardFace,
   SortableRows,
 } from '@/widgets/collection'
@@ -136,8 +135,6 @@ export function LibrarySelect({
                         onToggle={() => select.toggle(songKey(id))}
                         sortable={false}
                         carry={songKey(id)}
-                        face={SONG_FACE}
-                        tall
                       >
                         <SongCardFace entry={entry} />
                       </SelectRow>

@@ -1,4 +1,4 @@
-import type { LucideIcon } from 'lucide-react'
+import { Play, type LucideIcon } from 'lucide-react'
 import { cn } from '@/shared/lib'
 import type { PagePicture } from './PagePictures'
 import { PAINT, type Paint } from './paint'
@@ -35,6 +35,17 @@ export function TileMark({
       ) : (
         numeral
       )}
+    </span>
+  )
+}
+
+export function PlayTile() {
+  return (
+    <span
+      aria-hidden
+      className="grid size-9 flex-none place-items-center rounded-pill bg-muted text-foreground"
+    >
+      <Play className="size-3.5 fill-current" />
     </span>
   )
 }

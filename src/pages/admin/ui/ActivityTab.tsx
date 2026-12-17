@@ -4,7 +4,7 @@ import { useLocale } from '@/shared/i18n'
 import { clockSaid, daySaid, isOneOf, useLoaded, useNow } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
 import { LoadedState } from './LoadedState'
-import { SettingsGroup } from '@/shared/ui'
+import { Group } from '@/shared/ui'
 import { nameOf } from '../model/name-of'
 
 const ACTIONS = [
@@ -54,7 +54,7 @@ export function ActivityTab() {
         entries.length === 0 ? (
           <p className="text-muted-foreground">{t('activity.none')}</p>
         ) : (
-          <SettingsGroup flush>
+          <Group>
             {entries.map((entry, i) => (
               <div key={i} className="flex min-h-15 items-center gap-3 px-4 py-2 leading-natural">
                 <span className="flex min-w-0 flex-1 flex-col gap-0.5">
@@ -70,7 +70,7 @@ export function ActivityTab() {
                 </span>
               </div>
             ))}
-          </SettingsGroup>
+          </Group>
         )
       }
     </LoadedState>

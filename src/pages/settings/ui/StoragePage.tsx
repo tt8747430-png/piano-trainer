@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { useProgressStoreApi } from '@/entities/progress'
 import { BackupFields, KeepOnDeviceFields } from '@/features/files'
 import { resetProgress } from '@/features/progress'
-import { ConfirmDialog, DangerGroup, RowButton, SettingsGroup as Group } from '@/shared/ui'
+import { ConfirmDialog, Group, Row } from '@/shared/ui'
 import { SettingsScreen } from '@/widgets/settings-screen'
 import { usePianoSound } from '../model/use-piano-sound'
 import { PianoSoundGroup, RemovePianoRow } from './PianoSoundGroup'
@@ -16,13 +16,13 @@ export function StoragePage() {
   return (
     <SettingsScreen title={t('pages.storage')}>
       <KeepOnDeviceFields piano={piano.sound.state === 'known' ? piano.sound.kept : 0} />
-      <Group flush title={t('backup.label')}>
+      <Group title={t('backup.label')}>
         <BackupFields />
       </Group>
       <PianoSoundGroup piano={piano} />
-      <DangerGroup className="mt-4">
+      <Group tone="danger" className="mt-4">
         <RemovePianoRow piano={piano} />
-        <RowButton tone="danger" title={t('progress.reset')} onClick={() => setConfirming(true)} />
+        <Row tone="danger" title={t('progress.reset')} onClick={() => setConfirming(true)} />
         <ConfirmDialog
           open={confirming}
           onOpenChange={setConfirming}
@@ -32,7 +32,7 @@ export function StoragePage() {
           cancel={t('progress.cancel')}
           onConfirm={() => resetProgress(progress)}
         />
-      </DangerGroup>
+      </Group>
     </SettingsScreen>
   )
 }

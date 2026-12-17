@@ -16,16 +16,15 @@ import {
   ButtonLink,
   ChoiceList,
   ConfirmDialog,
-  GroupAction,
-  GroupLink,
-  GroupRows,
+  Group,
   PAINT,
   ProgressBar,
+  Row,
+  say,
   Segmented,
   Sheet,
   SheetContent,
   ThingHead,
-  say,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { Textarea } from '@/shared/ui/primitives/textarea'
@@ -145,36 +144,39 @@ function Published({
             : t('public.savesNone')}
         </span>
       </div>
-      <GroupRows surface="sheet">
-        <GroupAction
-          label={t('public.copyLink')}
+      <Group>
+        <Row
+          tone="link"
+          title={t('public.copyLink')}
           onClick={() =>
             void copyText(url).then((copied) =>
               say(t(copied ? 'public.linkCopied' : 'public.linkNotCopied')),
             )
           }
         />
-        <GroupLink
-          label={t('public.viewInLibrary')}
-          aria-haspopup={undefined}
+        <Row
+          as="select"
+          title={t('public.viewInLibrary')}
           onClick={() =>
             void navigate({ to: '/songs/public/$itemId', params: { itemId: publicId } })
           }
+          trigger={{ 'aria-haspopup': undefined }}
         />
         {publishing.state === 'changed' ? (
-          <GroupAction
-            label={t('public.publishNew')}
+          <Row
+            tone="link"
+            title={t('public.publishNew')}
             onClick={() => void publishing.publish(publishing.face)}
           />
         ) : null}
-      </GroupRows>
-      <GroupRows surface="sheet">
-        <GroupAction
-          tone="destructive"
-          label={t('public.unpublishShort')}
+      </Group>
+      <Group>
+        <Row
+          tone="danger"
+          title={t('public.unpublishShort')}
           onClick={() => setUnpublishing(true)}
         />
-      </GroupRows>
+      </Group>
       <ConfirmDialog
         open={unpublishing}
         onOpenChange={setUnpublishing}
@@ -342,12 +344,13 @@ function PublishForm({
         </p>
       </div>
       <Field label={t('public.licence')}>
-        <GroupRows surface="sheet">
-          <GroupLink
-            label={t(`public.licences.${face.licence}`)}
+        <Group>
+          <Row
+            as="select"
+            title={t(`public.licences.${face.licence}`)}
             onClick={() => setLicences(true)}
           />
-        </GroupRows>
+        </Group>
       </Field>
       <Sheet at={{}} open={licences} onOpenChange={setLicences}>
         <SheetContent title={t('public.licence')}>

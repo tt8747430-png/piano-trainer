@@ -1,15 +1,6 @@
 import { use, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  BackButton,
-  RailPanel,
-  RowButton,
-  RowLink,
-  Sheet,
-  SheetContent,
-  SettingsGroup,
-  type Paint,
-} from '@/shared/ui'
+import { BackButton, Group, type Paint, RailPanel, Row, Sheet, SheetContent } from '@/shared/ui'
 import { SetupTrigger } from './SetupTrigger'
 import {
   SettingsPanelContext,
@@ -73,7 +64,7 @@ export function SettingsSheet({
   ].sort((a, b) => rank(a) - rank(b))
   const actsIn = (group: SettingsAct['group']) => acts.filter((each) => each.group === group)
   const act = ({ key, label, icon, disabled, reason, onSelect }: SettingsAct) => (
-    <RowButton
+    <Row
       key={key}
       title={label}
       icon={icon}
@@ -104,9 +95,9 @@ export function SettingsSheet({
         <>
           {children}
           {music.length > 0 ? (
-            <SettingsGroup flush>
+            <Group>
               {music.map(({ id, label, icon, value }) => (
-                <RowButton
+                <Row
                   key={id}
                   title={label}
                   value={value}
@@ -115,7 +106,7 @@ export function SettingsSheet({
                   onClick={() => onPage(id)}
                 />
               ))}
-            </SettingsGroup>
+            </Group>
           ) : null}
         </>
       ) : (
@@ -158,11 +149,12 @@ export function SettingsSheet({
             {head}
             {children}
             {rows.length > 0 || actsIn('play').length > 0 ? (
-              <SettingsGroup flush>
+              <Group>
                 {rows.map(({ id, label, icon, value, render }) =>
                   render ? (
-                    <RowLink
+                    <Row
                       key={id}
+                      as="link"
                       title={label}
                       value={value}
                       icon={icon}
@@ -170,7 +162,7 @@ export function SettingsSheet({
                       render={render}
                     />
                   ) : (
-                    <RowButton
+                    <Row
                       key={id}
                       title={label}
                       value={value}
@@ -181,13 +173,13 @@ export function SettingsSheet({
                   ),
                 )}
                 {actsIn('play').map(act)}
-              </SettingsGroup>
+              </Group>
             ) : null}
             {(['song', 'share'] as const).map((group) =>
               actsIn(group).length > 0 ? (
-                <SettingsGroup key={group} flush title={t(`settingsPage.${group}Group`)}>
+                <Group key={group} title={t(`settingsPage.${group}Group`)}>
                   {actsIn(group).map(act)}
-                </SettingsGroup>
+                </Group>
               ) : null,
             )}
           </div>

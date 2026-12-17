@@ -3,21 +3,20 @@ import { Ellipsis, Plus, Users } from 'lucide-react'
 import { useCallback, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useListFormat } from '@/shared/i18n'
-import type { FeatureSwitch, Group } from '@/shared/api/admin'
+import type { FeatureSwitch, Group as LearnerGroup } from '@/shared/api/admin'
 import { LAPTOP, useMediaQuery, useLoaded } from '@/shared/lib'
 import { useAdmin } from '@/shared/lib/admin'
 import {
   ActionMenu,
+  AddRow,
   ConfirmDialog,
   Fab,
   FloatingActions,
+  Group,
   NewSheet,
-  RowButton,
-  RowLink,
+  Row,
   Said,
-  SettingsGroup,
   ShowAll,
-  AddRow,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { SettingsScreen } from '@/widgets/settings-screen'
@@ -84,15 +83,16 @@ export function GroupsTab() {
               action={<Button onClick={() => setNaming('')}>{t('groups.new')}</Button>}
             />
           ) : (
-            <SettingsGroup flush className="[&_[data-slot=settings-card]>*]:min-h-16">
+            <Group>
               {groups.map((group) => {
                 const faces = group.members
                   .map((id) => accounts.find((account) => account.id === id))
                   .filter((account) => account !== undefined)
                   .slice(0, 3)
                 return (
-                  <RowLink
+                  <Row
                     key={group.id}
+                    as="link"
                     title={group.name}
                     detail={t('groups.members', { count: group.members.length })}
                     mark={
@@ -106,7 +106,7 @@ export function GroupsTab() {
                   />
                 )
               })}
-            </SettingsGroup>
+            </Group>
           )
         }
       </LoadedState>
@@ -125,7 +125,7 @@ export function GroupsTab() {
   )
 }
 
-const flagsOf = (group: Group, switches: readonly FeatureSwitch[]) =>
+const flagsOf = (group: LearnerGroup, switches: readonly FeatureSwitch[]) =>
   switches.filter((each) => each.state === 'groups' && each.groups.includes(group.id))
 
 export function AdminGroupPage({ id }: { id: string }) {
@@ -150,7 +150,7 @@ export function AdminGroupPage({ id }: { id: string }) {
           const flags = flagsOf(group, switches)
           return (
             <>
-              <SettingsGroup title={t('groups.membersTitle', { count: members.length })} flush>
+              <Group title={t('groups.membersTitle', { count: members.length })}>
                 {(all ? members : members.slice(0, FOLDED)).map((account) => (
                   <div
                     key={account.id}
@@ -219,14 +219,14 @@ export function AdminGroupPage({ id }: { id: string }) {
                     return result.ok
                   }}
                 />
-              </SettingsGroup>
+              </Group>
               {!all && members.length > FOLDED ? (
                 <ShowAll
                   label={t('groups.showAll', { count: members.length })}
                   onClick={() => setAll(true)}
                 />
               ) : null}
-              <SettingsGroup title={t('sections.flags')} flush>
+              <Group title={t('sections.flags')}>
                 <p
                   className={
                     flags.length > 0
@@ -236,14 +236,10 @@ export function AdminGroupPage({ id }: { id: string }) {
                 >
                   {flags.length > 0 ? list(flags.map((each) => each.label)) : t('groups.noFlags')}
                 </p>
-              </SettingsGroup>
-              <SettingsGroup flush>
-                <RowButton
-                  title={t('groups.delete')}
-                  tone="danger"
-                  onClick={() => setDeleting(true)}
-                />
-              </SettingsGroup>
+              </Group>
+              <Group>
+                <Row title={t('groups.delete')} tone="danger" onClick={() => setDeleting(true)} />
+              </Group>
             </>
           )
         }}

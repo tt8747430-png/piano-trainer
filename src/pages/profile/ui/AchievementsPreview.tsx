@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import type { MilestoneId } from '@/entities/progress'
-import { RowLink } from '@/shared/ui'
+import { Row } from '@/shared/ui'
 import { ProfileList } from './ProfileList'
 import { ProfileSection } from './ProfileSection'
 import { useDayName } from '../model/format'
@@ -12,7 +12,8 @@ export function MilestoneRow({ id, day }: { id: MilestoneId; day: string | null 
   const { t } = useTranslation('account')
   const dayName = useDayName()
   return (
-    <RowLink
+    <Row
+      as="link"
       mark={<MilestoneMark earned={day !== null} />}
       title={
         day ? (

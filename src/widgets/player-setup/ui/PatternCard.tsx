@@ -5,7 +5,7 @@ import { LEFT_FIGURES, RIGHT_FIGURES, usePatternBook } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
 import type { Figure } from '@/shared/lib/arrangement'
 import { cn } from '@/shared/lib'
-import { Labelled, MenuSection, OpensMark, PAINT } from '@/shared/ui'
+import { Group, Labelled, OpensMark, PAINT } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import { FigureRoll } from './FigureRoll'
 import { InversionField } from './InversionField'
@@ -185,9 +185,9 @@ export function PatternCard({
     </>
   )
   return headed ? (
-    <MenuSection title={t('accompaniment')} className="gap-5">
+    <Group surface="bare" title={t('accompaniment')} className="gap-5">
       {parts}
-    </MenuSection>
+    </Group>
   ) : (
     <div className="flex flex-col gap-5">{parts}</div>
   )

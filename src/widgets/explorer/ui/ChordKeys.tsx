@@ -7,7 +7,7 @@ import {
   printedSymbol,
   type FoundChord,
 } from '@/shared/lib/music'
-import { PAGE_TILES, RowLink } from '@/shared/ui'
+import { PAGE_TILES, Row } from '@/shared/ui'
 import { useKeysHolding } from './use-keys-holding'
 
 export function ChordKeys({ found }: { found: FoundChord }) {
@@ -17,7 +17,8 @@ export function ChordKeys({ found }: { found: FoundChord }) {
     <ul className="flex flex-col rows-line overflow-hidden rounded-control bg-card">
       {keys.map(({ key, numeral }) => (
         <li key={keyName(key)}>
-          <RowLink
+          <Row
+            as="link"
             title={keyName(key)}
             {...PAGE_TILES.key}
             trailing={

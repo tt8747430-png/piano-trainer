@@ -8,11 +8,11 @@ import { deleteTake } from '@/features/manage-items'
 import {
   BackButton,
   ButtonLink,
-  DangerGroup,
-  RowButton,
+  Group,
   NotFound,
   PlayButton,
   RoundButton,
+  Row,
   sayUndo,
   ScreenHeader,
 } from '@/shared/ui'
@@ -98,9 +98,9 @@ function TakeView({ take }: { take: Take }) {
             bars={facts?.bars ?? []}
             onChange={setKept}
           />
-          <DangerGroup>
-            <RowButton tone="danger" title={t('recorder.delete')} onClick={remove} />
-          </DangerGroup>
+          <Group tone="danger">
+            <Row tone="danger" title={t('recorder.delete')} onClick={remove} />
+          </Group>
         </div>
       </div>
     </div>

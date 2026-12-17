@@ -5,7 +5,7 @@ import { selectLearned, useProgress } from '@/entities/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { useFold } from '@/features/preferences'
-import { FoldSection, PAINT, SeeAll } from '@/shared/ui'
+import { Group, PAINT, SeeAll } from '@/shared/ui'
 import { NextMark } from './NextMark'
 import { continueStep, courseProgress } from '@/features/progress'
 
@@ -74,7 +74,9 @@ export function CourseCovers() {
     SHOWN,
   )
   return (
-    <FoldSection
+    <Group
+      level="section"
+      surface="bare"
       title={t('courses')}
       fold={fold}
       className="min-w-0"
@@ -91,6 +93,6 @@ export function CourseCovers() {
           </li>
         ))}
       </ul>
-    </FoldSection>
+    </Group>
   )
 }

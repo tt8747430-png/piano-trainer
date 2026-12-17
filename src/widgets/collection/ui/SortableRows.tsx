@@ -1,4 +1,4 @@
-import { GROUPED_LIST } from '@/shared/ui'
+import { Group } from '@/shared/ui'
 import type { DragCancelEvent, DragEndEvent, DragStartEvent } from '@dnd-kit/core'
 import { rectSortingStrategy, SortableContext } from '@dnd-kit/sortable'
 import { useEffect, useLayoutEffect, useRef, type ReactNode } from 'react'
@@ -54,9 +54,9 @@ export function SortableRows<Id extends string>({
   )
   return (
     <SortableContext items={[...list.items]} strategy={rectSortingStrategy}>
-      <ul aria-label={label} className={GROUPED_LIST}>
+      <Group label={label} list>
         {list.items.map((id) => row(id))}
-      </ul>
+      </Group>
     </SortableContext>
   )
 }

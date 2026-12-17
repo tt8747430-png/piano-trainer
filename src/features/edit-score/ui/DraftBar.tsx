@@ -2,16 +2,7 @@ import { CloudCheck, CloudOff, Ellipsis, History, LoaderCircle, Trash2 } from 'l
 import { useState, type ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { cn } from '@/shared/lib'
-import {
-  ActionMenu,
-  ButtonLink,
-  GroupRow,
-  RowButton,
-  say,
-  SettingsGroup,
-  type MenuAction,
-  RoundButton,
-} from '@/shared/ui'
+import { ActionMenu, ButtonLink, Group, type MenuAction, RoundButton, Row, say } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 import type { ContentDraft } from '../model/use-content-draft'
 import { useDraftAsk } from '../model/use-draft-ask'
@@ -225,26 +216,28 @@ export function DraftPublishing({
   const { busy, publish } = usePublishNow(draft, unreadable, onReset)
   return (
     <>
-      <SettingsGroup flush title={t('original.draft')}>
-        <GroupRow label={t('publishPage.status')}>
-          <span className="text-muted-foreground">{status}</span>
-        </GroupRow>
-        <RowButton opens title={t('original.versions')} onClick={() => ask.setAsked('versions')} />
-      </SettingsGroup>
+      <Group title={t('original.draft')}>
+        <Row
+          as="static"
+          title={t('publishPage.status')}
+          control={<span className="text-muted-foreground">{status}</span>}
+        />
+        <Row opens title={t('original.versions')} onClick={() => ask.setAsked('versions')} />
+      </Group>
       {draft.drafted ? (
-        <SettingsGroup flush>
-          <RowButton
+        <Group>
+          <Row
             tone="link"
             title={t('original.publishChanges')}
             disabled={busy}
             onClick={() => void publish()}
           />
-          <RowButton
+          <Row
             tone="danger"
             title={t('original.discard')}
             onClick={() => ask.setAsked('discard')}
           />
-        </SettingsGroup>
+        </Group>
       ) : null}
       <DraftDialogs
         ask={ask}

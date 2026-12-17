@@ -10,7 +10,7 @@ import {
 } from '@/entities/library'
 import { groupTile, ShareFolderSheet, useFolderShare } from '@/features/share'
 import type { LearnerGroup, SharedFolder } from '@/shared/api/groups'
-import { RowButton, RowLink, SettingsGroup, Sheet, SheetContent } from '@/shared/ui'
+import { Group, Row, Sheet, SheetContent } from '@/shared/ui'
 
 export function GroupShared({
   group,
@@ -26,13 +26,14 @@ export function GroupShared({
   const [sharing, setSharing] = useState<ShelvedFolder | null>(null)
   const shareOf = useFolderShare()
   return (
-    <SettingsGroup flush title={t('groups.sharedHere')}>
+    <Group title={t('groups.sharedHere')}>
       {shared.length === 0 ? (
         <p className="px-4 py-3 text-pretty text-muted-foreground">{t('groups.nothingShared')}</p>
       ) : (
         shared.map((folder) => (
-          <RowLink
+          <Row
             key={folder.id}
+            as="link"
             {...groupTile(folder)}
             title={folder.name}
             detail={[
@@ -46,7 +47,7 @@ export function GroupShared({
           />
         ))
       )}
-      <RowButton
+      <Row
         icon={FolderPlus}
         paint="grass"
         title={t('groups.shareFolder')}
@@ -71,7 +72,7 @@ export function GroupShared({
           folder={shareOf(sharing)}
         />
       ) : null}
-    </SettingsGroup>
+    </Group>
   )
 }
 
@@ -93,9 +94,9 @@ function ChooseFolderSheet({
         {folders.length === 0 ? (
           <p className="text-pretty text-muted-foreground">{t('groups.noFolders')}</p>
         ) : (
-          <SettingsGroup flush>
+          <Group>
             {folders.map((folder) => (
-              <RowButton
+              <Row
                 key={folder.id}
                 icon={FOLDER_PICTURE_ICONS[folder.picture]}
                 paint={folder.paint}
@@ -104,7 +105,7 @@ function ChooseFolderSheet({
                 onClick={() => onChoose(folder)}
               />
             ))}
-          </SettingsGroup>
+          </Group>
         )}
       </SheetContent>
     </Sheet>

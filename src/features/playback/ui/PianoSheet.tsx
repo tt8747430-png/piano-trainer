@@ -17,20 +17,17 @@ import { KeyStrip } from './KeyStrip'
 import { useTranslation } from 'react-i18next'
 import {
   Dropdown,
-  GroupRow,
-  GroupRows,
+  Group,
+  GroupSegmented,
+  PanelPopover,
   Piano2DPicture,
   Piano3DPicture,
   RadioCards,
-  RowLink,
-  SettingsGroup,
-  Sheet,
+  Row,
   Segmented,
+  Sheet,
   SheetContent,
   SheetTrigger,
-  SwitchRow,
-  GroupSegmented,
-  PanelPopover,
   useOctaveShift,
 } from '@/shared/ui'
 
@@ -83,9 +80,9 @@ export function PianoSheet<R extends string>({
   const shown: PianoShown = hands ? 'hands' : 'keys'
   const body = (
     <div className="flex flex-col gap-2">
-      <SettingsGroup flush>
-        <SwitchRow label={t('pianoSheet.show')} checked={keys} onCheckedChange={onKeys} />
-      </SettingsGroup>
+      <Group>
+        <Row as="switch" title={t('pianoSheet.show')} checked={keys} onCheckedChange={onKeys} />
+      </Group>
       {onHands ? (
         <RadioCards
           label={t('pianoSheet.view')}
@@ -98,24 +95,28 @@ export function PianoSheet<R extends string>({
               picture: <Piano3DPicture />,
               children: stage ? (
                 <>
-                  <GroupRow label={t('pianoSheet.angle')}>
-                    <div className="w-42 flex-none">
-                      <Segmented
-                        label={t('pianoSheet.angle')}
-                        value={stage.angle}
-                        options={CAMERA_ANGLES.map((each) => ({
-                          value: each,
-                          label: t(`pianoSheet.angles.${each}`),
-                        }))}
-                        onChange={stage.onAngle}
-                      />
-                    </div>
-                  </GroupRow>
-                  <SwitchRow
-                    label={t('pianoSheet.handsOnKeys')}
+                  <Row
+                    as="static"
+                    title={t('pianoSheet.angle')}
+                    control={
+                      <div className="w-42 flex-none">
+                        <Segmented
+                          label={t('pianoSheet.angle')}
+                          value={stage.angle}
+                          options={CAMERA_ANGLES.map((each) => ({
+                            value: each,
+                            label: t(`pianoSheet.angles.${each}`),
+                          }))}
+                          onChange={stage.onAngle}
+                        />
+                      </div>
+                    }
+                  />
+                  <Row
+                    as="switch"
+                    title={t('pianoSheet.handsOnKeys')}
                     checked={stage.handsOnKeys}
                     onCheckedChange={stage.onHandsOnKeys}
-                    className="ps-4 pe-3"
                   />
                 </>
               ) : undefined,
@@ -180,19 +181,21 @@ export function PianoSheet<R extends string>({
           />
         </div>
       )}
-      <SettingsGroup flush>
-        <RowLink
+      <Group>
+        <Row
+          as="link"
           title={t('pianoSheet.sound')}
           value={t('pianoSheet.grand')}
           detail={online ? undefined : t('pianoSheet.offline')}
           render={<Link to="/settings/storage" />}
         />
-        <RowLink
+        <Row
+          as="link"
           title={t('pianoSheet.midi')}
           value={midi}
           render={<Link to="/settings/connect-piano" />}
         />
-      </SettingsGroup>
+      </Group>
     </div>
   )
   if (laptop && anchored)
@@ -233,34 +236,45 @@ export function PianoKeysPopover({
   const title = t('common:pianoKeys')
   return (
     <PanelPopover title={title} className="w-80" {...popover}>
-      <GroupRows surface="band" label={title}>
-        <GroupRow label={t('pianoSheet.piano')}>
-          <Dropdown<PianoKeysShown>
-            quiet
-            align="end"
-            label={t('pianoSheet.piano')}
-            value={shown}
-            options={(['hands', 'keys', 'off'] as const).map((each) => ({
-              value: each,
-              label: t(`common:keyboardTools.short.${each}`),
-            }))}
-            onChange={onShown}
-          />
-        </GroupRow>
-        <GroupRow label={t('pianoSheet.labels')} setting="keyboard.namedKeys">
-          <Dropdown
-            quiet
-            align="end"
-            label={t('pianoSheet.labels')}
-            value={namedKeys}
-            options={NAMED_KEYS.map((each) => ({
-              value: each,
-              label: t(`pianoSheet.named.${each}`),
-            }))}
-            onChange={(each) => setKeyboard(store, { namedKeys: each })}
-          />
-        </GroupRow>
-      </GroupRows>
+      <Group surface="band" label={title}>
+        <Row
+          as="static"
+          title={t('pianoSheet.piano')}
+          control={
+            <>
+              <Dropdown<PianoKeysShown>
+                quiet
+                align="end"
+                label={t('pianoSheet.piano')}
+                value={shown}
+                options={(['hands', 'keys', 'off'] as const).map((each) => ({
+                  value: each,
+                  label: t(`common:keyboardTools.short.${each}`),
+                }))}
+                onChange={onShown}
+              />
+            </>
+          }
+        />
+        <Row
+          as="static"
+          title={t('pianoSheet.labels')}
+          setting="keyboard.namedKeys"
+          control={
+            <Dropdown
+              quiet
+              align="end"
+              label={t('pianoSheet.labels')}
+              value={namedKeys}
+              options={NAMED_KEYS.map((each) => ({
+                value: each,
+                label: t(`pianoSheet.named.${each}`),
+              }))}
+              onChange={(each) => setKeyboard(store, { namedKeys: each })}
+            />
+          }
+        />
+      </Group>
     </PanelPopover>
   )
 }
@@ -276,7 +290,7 @@ export function PianoKeysChoices({
   const store = useSettingsStoreApi()
   const { namedKeys } = useSettings(selectKeyboard)
   return (
-    <GroupRows surface="sheet" label={t('common:pianoKeys')}>
+    <Group label={t('common:pianoKeys')}>
       <GroupSegmented<PianoKeysShown>
         label={t('pianoSheet.piano')}
         value={shown}
@@ -296,6 +310,6 @@ export function PianoKeysChoices({
         }))}
         onChange={(each) => setKeyboard(store, { namedKeys: each })}
       />
-    </GroupRows>
+    </Group>
   )
 }

@@ -14,7 +14,7 @@ import {
   type Chord,
   type Key,
 } from '@/shared/lib/music'
-import { PractiseRow, PractiseRows } from '@/shared/ui'
+import { Group, PlayTile, Row } from '@/shared/ui'
 import {
   chordChanges,
   diatonically,
@@ -63,97 +63,137 @@ export function ChordPractice({
   const home = several ? null : diatonically(chord)
   const shuffle = several ? shuffled(chords, staffKey) : null
   return (
-    <PractiseRows
+    <Group
+      tag="h3"
+      list
       title={several ? t('chords.practiseThese') : t('chords.practiseIn', { chord: symbol })}
     >
       {changes ? (
-        <PractiseRow
-          title={t('chords.changes')}
-          detail={changes.line}
-          render={progression(changes)}
-        />
+        <li>
+          <Row
+            as="link"
+            size="place"
+            lead={<PlayTile />}
+            title={t('chords.changes')}
+            detail={changes.line}
+            render={progression(changes)}
+          />
+        </li>
       ) : null}
       {INVERSIONS && isArpeggioQuality(quality) ? (
-        <PractiseRow
-          title={localText(INVERSIONS.name, locale)}
-          detail={names
-            .map((_, at) => [...names.slice(at), ...names.slice(0, at)].join(' '))
-            .join(' · ')}
-          render={
-            <Link
-              to="/play/exercise/$exerciseId"
-              params={{ exerciseId: INVERSIONS.id }}
-              search={{ root: noteParam(root), quality }}
-            />
-          }
-        />
+        <li>
+          <Row
+            as="link"
+            size="place"
+            lead={<PlayTile />}
+            title={localText(INVERSIONS.name, locale)}
+            detail={names
+              .map((_, at) => [...names.slice(at), ...names.slice(0, at)].join(' '))
+              .join(' · ')}
+            render={
+              <Link
+                to="/play/exercise/$exerciseId"
+                params={{ exerciseId: INVERSIONS.id }}
+                search={{ root: noteParam(root), quality }}
+              />
+            }
+          />
+        </li>
       ) : null}
       {ARPEGGIO && isArpeggioQuality(quality) ? (
-        <PractiseRow
-          title={localText(ARPEGGIO.name, locale)}
-          detail={`${names.join(' ')} ${names[0]} …`}
-          render={
-            <Link
-              to="/play/exercise/$exerciseId"
-              params={{ exerciseId: ARPEGGIO.id }}
-              search={{ root: noteParam(root), quality }}
-            />
-          }
-        />
+        <li>
+          <Row
+            as="link"
+            size="place"
+            lead={<PlayTile />}
+            title={localText(ARPEGGIO.name, locale)}
+            detail={`${names.join(' ')} ${names[0]} …`}
+            render={
+              <Link
+                to="/play/exercise/$exerciseId"
+                params={{ exerciseId: ARPEGGIO.id }}
+                search={{ root: noteParam(root), quality }}
+              />
+            }
+          />
+        </li>
       ) : null}
       {over ? (
-        <PractiseRow
-          title={t('chords.overRoot')}
-          detail={over.line}
-          render={progression(over, OVER_THE_ROOT)}
-        />
+        <li>
+          <Row
+            as="link"
+            size="place"
+            lead={<PlayTile />}
+            title={t('chords.overRoot')}
+            detail={over.line}
+            render={progression(over, OVER_THE_ROOT)}
+          />
+        </li>
       ) : null}
       {several && changes
         ? WALKS.map((direction) => (
-            <PractiseRow
-              key={direction}
-              title={t(direction === 'up' ? 'chords.chromatic' : 'chords.fifths')}
-              detail={walkedLine(chords, direction === 'up' ? 1 : 5)}
-              render={progression(changes, {
-                walk: direction === 'up' ? 'semitones-up' : 'fifths',
-              })}
-            />
+            <li key={direction}>
+              <Row
+                as="link"
+                size="place"
+                lead={<PlayTile />}
+                title={t(direction === 'up' ? 'chords.chromatic' : 'chords.fifths')}
+                detail={walkedLine(chords, direction === 'up' ? 1 : 5)}
+                render={progression(changes, {
+                  walk: direction === 'up' ? 'semitones-up' : 'fifths',
+                })}
+              />
+            </li>
           ))
         : isTableQuality(quality)
           ? WALKS.map((direction) => (
-              <PractiseRow
-                key={direction}
-                title={t(direction === 'up' ? 'chords.chromatic' : 'chords.fifths')}
-                detail={walkOpening(root, quality, direction)}
-                render={
-                  <Link
-                    to="/play/chromatic"
-                    search={{
-                      chords: chordsParam([quality]),
-                      root: noteParam(root),
-                      direction,
-                      ...(isInversion(inversion) ? { inversion } : {}),
-                      nearest: false,
-                    }}
-                  />
-                }
-              />
+              <li key={direction}>
+                <Row
+                  as="link"
+                  size="place"
+                  lead={<PlayTile />}
+                  title={t(direction === 'up' ? 'chords.chromatic' : 'chords.fifths')}
+                  detail={walkOpening(root, quality, direction)}
+                  render={
+                    <Link
+                      to="/play/chromatic"
+                      search={{
+                        chords: chordsParam([quality]),
+                        root: noteParam(root),
+                        direction,
+                        ...(isInversion(inversion) ? { inversion } : {}),
+                        nearest: false,
+                      }}
+                    />
+                  }
+                />
+              </li>
             ))
           : null}
       {home ? (
-        <PractiseRow
-          title={t('chords.diatonically', { key: keyName(home.home) })}
-          detail={home.line}
-          render={progression(home)}
-        />
+        <li>
+          <Row
+            as="link"
+            size="place"
+            lead={<PlayTile />}
+            title={t('chords.diatonically', { key: keyName(home.home) })}
+            detail={home.line}
+            render={progression(home)}
+          />
+        </li>
       ) : null}
       {shuffle ? (
-        <PractiseRow
-          title={t('chords.shuffle')}
-          detail={shuffle.line}
-          render={progression(shuffle)}
-        />
+        <li>
+          <Row
+            as="link"
+            size="place"
+            lead={<PlayTile />}
+            title={t('chords.shuffle')}
+            detail={shuffle.line}
+            render={progression(shuffle)}
+          />
+        </li>
       ) : null}
-    </PractiseRows>
+    </Group>
   )
 }

@@ -17,7 +17,7 @@ import {
 } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
 import { type SettingsWindowOpen } from '@/shared/lib'
-import { say, sayUndo, SettingsGroup, SettingsWindow, ThingHead } from '@/shared/ui'
+import { Group, say, sayUndo, SettingsWindow, ThingHead } from '@/shared/ui'
 import { deleteOwn, OwnDeleteGroup, OwnItemRows } from '@/widgets/collection'
 import { CourseMark } from './CourseMark'
 
@@ -54,7 +54,7 @@ export function OwnCourseSettings({
             void navigate({ to: '/courses/$courseId', params: { courseId: copy } })
           }}
         />
-        <SettingsGroup title={t('own.cover')} bare>
+        <Group surface="bare" title={t('own.cover')}>
           <LookFields
             pictures={false}
             paintLabel={false}
@@ -62,7 +62,7 @@ export function OwnCourseSettings({
             look={course.look}
             onChange={(look) => setOwnCourseLook(store, course.id, look)}
           />
-        </SettingsGroup>
+        </Group>
         <ResetStepsRow
           steps={lessons.map(({ lesson }) => lessonStepId(lesson.id))}
           words={{

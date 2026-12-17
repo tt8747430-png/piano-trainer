@@ -8,14 +8,14 @@ import {
 } from '@/entities/settings'
 import { setProgressions } from '@/features/preferences'
 import { INVERSIONS } from '@/shared/lib/music'
-import { GroupField, GroupRows, GroupSegmented, InversionChoice } from '@/shared/ui'
+import { Group, GroupField, GroupSegmented, InversionChoice } from '@/shared/ui'
 
 export function ProgressionSettings() {
   const { t } = useTranslation('practice')
   const store = useSettingsStoreApi()
   const progressions = useSettings(selectProgressions)
   return (
-    <GroupRows label={t('progressions.settings')}>
+    <Group surface="fill" label={t('progressions.settings')}>
       <GroupSegmented
         setting="progressions.names"
         label={t('progressions.names.label')}
@@ -49,6 +49,6 @@ export function ProgressionSettings() {
           />
         </GroupField>
       ) : null}
-    </GroupRows>
+    </Group>
   )
 }

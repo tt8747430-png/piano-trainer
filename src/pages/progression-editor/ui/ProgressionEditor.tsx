@@ -9,11 +9,11 @@ import { cn, useSettingsWindow } from '@/shared/lib'
 import {
   ChoiceChips,
   FormField,
+  Group,
   Labelled,
   NameField,
   Problem,
   RoundButton,
-  SettingsGroup,
 } from '@/shared/ui'
 import { DraftScreen } from '@/widgets/document'
 import { ProgressionSettingsWindow } from './ProgressionSettingsWindow'
@@ -81,11 +81,7 @@ function ProgressionDocument({
           onChange={(style) => change({ ...progression, style })}
         />
       </Labelled>
-      <SettingsGroup
-        title={t('progressions.edit.lines')}
-        info={t('progressions.edit.linesInfo')}
-        flush
-      >
+      <Group title={t('progressions.edit.lines')} info={t('progressions.edit.linesInfo')}>
         <LineRow
           label={t('progressions.edit.major')}
           value={major}
@@ -98,7 +94,7 @@ function ProgressionDocument({
           wrong={unread(minor)}
           onChange={(line) => setLines(major, line)}
         />
-      </SettingsGroup>
+      </Group>
       {wrong ? <Problem className="-mt-4 mx-4">{t('progressions.unread')}</Problem> : null}
     </div>
   )

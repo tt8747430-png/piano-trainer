@@ -1,9 +1,9 @@
-import { useId, useMemo, type ReactNode } from 'react'
+import { useMemo, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { usePieceInversions } from '@/features/preferences'
 import { chordSummary } from '@/features/playback'
 import type { Performance } from '@/shared/lib/arrangement'
-import { HEADED_SECTION, SectionHead } from '@/shared/ui'
+import { Group } from '@/shared/ui'
 import { ChordSummary } from '@/widgets/score-view'
 
 export function PieceChords({
@@ -14,15 +14,13 @@ export function PieceChords({
   children?: ReactNode
 }) {
   const { t } = useTranslation('music')
-  const id = useId()
   const chosen = usePieceInversions()?.chosen
   const chords = useMemo(() => chordSummary(performance, chosen), [performance, chosen])
   if (chords.length === 0) return null
   return (
-    <section aria-labelledby={id} className={HEADED_SECTION}>
-      <SectionHead id={id} title={t('chordSummary')} />
+    <Group level="section" surface="bare" title={t('chordSummary')}>
       <ChordSummary chords={chords} />
       {children}
-    </section>
+    </Group>
   )
 }

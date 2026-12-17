@@ -1,4 +1,3 @@
-import { useId } from 'react'
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { entryTitles, factsOf, PieceLink, useRepertoire, type Entry } from '@/entities/piece'
@@ -6,14 +5,13 @@ import { useProgress, isLearned } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { useLocale } from '@/shared/i18n'
 import { printedBarNumber, barsCounted } from '@/shared/lib/music'
-import { SectionHead, SeeAll } from '@/shared/ui'
+import { Group, SeeAll } from '@/shared/ui'
 import { PieceShelfCover } from '@/widgets/item-head'
 
 const SHOWN = 8
 
 export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
   const { t } = useTranslation('songs')
-  const songsAllId = useId()
   const locale = useLocale()
   const plays = useProgress((state) => state.songs)
   const learned = useProgress((state) => state.learned)
@@ -24,10 +22,12 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
     return piece ? factsOf(piece).bars : []
   }
   return (
-    <section aria-labelledby={songsAllId} className="flex flex-col gap-3">
-      <SectionHead id={songsAllId} title={t('all.title')}>
-        <SeeAll label={t('all.seeAll')} render={<Link to="/songs/all" />} />
-      </SectionHead>
+    <Group
+      level="section"
+      surface="bare"
+      title={t('all.title')}
+      action={<SeeAll label={t('all.seeAll')} render={<Link to="/songs/all" />} />}
+    >
       <ul className="-mx-gutter -my-1.5 flex snap-x snap-mandatory scroll-px-gutter gap-3 overflow-x-auto px-gutter py-1.5 scrollbar-none">
         {songs.slice(0, SHOWN).map((entry) => {
           const play = plays[entry.id]
@@ -66,6 +66,6 @@ export function AllSongsShelf({ songs }: { songs: readonly Entry[] }) {
           )
         })}
       </ul>
-    </section>
+    </Group>
   )
 }

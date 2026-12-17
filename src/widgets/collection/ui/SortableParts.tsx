@@ -2,7 +2,7 @@ import { useContext, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useFold } from '@/features/preferences'
 import { cn, useSortableItem } from '@/shared/lib'
-import { DragHandle, FoldSection } from '@/shared/ui'
+import { DragHandle, Group } from '@/shared/ui'
 import { type LibraryItem } from '@/features/manage-items'
 import { TableOf } from './arrange-table'
 import { LibraryRow } from './LibraryRow'
@@ -56,7 +56,9 @@ export function SortablePlace({
     )
   return (
     <li ref={setNodeRef} style={style} className={cn('min-w-0', isDragging && 'opacity-0')}>
-      <FoldSection
+      <Group
+        level="section"
+        surface="bare"
         title={name}
         count={count}
         mark={mark}
@@ -70,7 +72,7 @@ export function SortablePlace({
         }
       >
         {children}
-      </FoldSection>
+      </Group>
     </li>
   )
 }

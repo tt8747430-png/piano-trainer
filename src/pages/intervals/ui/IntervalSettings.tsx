@@ -7,14 +7,14 @@ import {
   useSettingsStoreApi,
 } from '@/entities/settings'
 import { setIntervals } from '@/features/preferences'
-import { GroupRows, GroupSegmented } from '@/shared/ui'
+import { Group, GroupSegmented } from '@/shared/ui'
 
 export function IntervalSettings() {
   const { t } = useTranslation('practice')
   const store = useSettingsStoreApi()
   const intervals = useSettings(selectIntervals)
   return (
-    <GroupRows label={t('intervals.settings')}>
+    <Group surface="fill" label={t('intervals.settings')}>
       <GroupSegmented
         setting="intervals.order"
         label={t('intervals.order.label')}
@@ -35,6 +35,6 @@ export function IntervalSettings() {
         }))}
         onChange={(speed) => setIntervals(store, { speed })}
       />
-    </GroupRows>
+    </Group>
   )
 }

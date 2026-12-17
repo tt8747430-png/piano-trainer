@@ -19,13 +19,13 @@ import {
 import { ROOMS } from '@/shared/api/audio'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
 import {
+  Group,
   PageSection,
-  PanelFold,
   PanSlider,
+  Row,
   Segmented,
   SoloIcon,
   Stepper,
-  SwitchRow,
   VolumeSlider,
 } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -50,9 +50,9 @@ function AudioSection({
   children: ReactNode
 }) {
   return laptop ? (
-    <PanelFold icon={icon} title={title} fold={fold}>
+    <Group surface="bare" ruled icon={icon} title={title} fold={fold}>
       {children}
-    </PanelFold>
+    </Group>
   ) : (
     <PageSection title={title}>{children}</PageSection>
   )
@@ -146,24 +146,24 @@ export function AudioPanel({
       </AudioSection>
       {live && (
         <AudioSection laptop={laptop} icon={Pointer} title={t('audio.live.title')} fold={liveFold}>
-          <div className="card overflow-hidden has-focus-visible:overflow-visible">
-            <SwitchRow
-              label={t('audio.live.play')}
+          <Group surface="panel">
+            <Row
+              as="switch"
+              title={t('audio.live.play')}
               checked={live.on}
               disabled={!live.kept}
               onCheckedChange={live.switchOn}
-              className="min-h-11 w-full px-3 text-subhead"
             />
             {live.graph && <LiveTempoGraph graph={live.graph} />}
-          </div>
-          <div className="card overflow-hidden has-focus-visible:overflow-visible">
-            <SwitchRow
-              label={t('audio.live.countIn')}
+          </Group>
+          <Group surface="panel">
+            <Row
+              as="switch"
+              title={t('audio.live.countIn')}
               checked={live.options.countIn}
               onCheckedChange={(countIn) => live.setOptions({ ...live.options, countIn })}
-              className="min-h-11 w-full px-3 text-subhead"
             />
-            <div className="flex flex-col gap-2 border-t border-border px-3 pt-2 pb-3">
+            <div className="flex flex-col gap-2 px-3 pt-2 pb-3">
               <div aria-hidden className="text-subhead">
                 {t('audio.live.points')}
               </div>
@@ -177,13 +177,13 @@ export function AudioPanel({
                 onChange={(points) => live.setOptions({ ...live.options, points })}
               />
             </div>
-            <SwitchRow
-              label={t('audio.live.multiples')}
+            <Row
+              as="switch"
+              title={t('audio.live.multiples')}
               checked={live.options.multiples}
               onCheckedChange={(multiples) => live.setOptions({ ...live.options, multiples })}
-              className="min-h-11 w-full border-t border-border px-3 text-subhead"
             />
-            <div className="border-t border-border px-3 pt-2 pb-1">
+            <div className="px-3 pt-2 pb-1">
               <div aria-hidden className="text-subhead">
                 {t('audio.live.sensitivity')}
               </div>
@@ -204,7 +204,7 @@ export function AudioPanel({
                 </span>
               </Slider>
             </div>
-          </div>
+          </Group>
           <div className="flex gap-2">
             <Button
               variant="quiet"
