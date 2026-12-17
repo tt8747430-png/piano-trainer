@@ -88,14 +88,14 @@ describe('pullContentSnapshot', () => {
 
   it('refuses a row of a known kind with no version, and skips a kind the app does not read', async () => {
     const unversioned = { kind: 'piece', id: 'loose', version: null, body: {} }
-    const unknown = { kind: 'pattern', id: 'p1', version: 'v', body: {} }
+    const unknown = { kind: 'book', id: 'b1', version: 'v', body: {} }
     const { lines, run } = pull({
       fetch: answering([...SNAPSHOT_FIXTURE, unversioned, unknown]).fetch,
     })
     await expect(run()).rejects.toThrow(
       '1 row is refused:\npiece loose: the row lacks a text id, a text version or a body',
     )
-    expect(lines).toStrictEqual(['Skipped pattern p1: not a kind the app reads'])
+    expect(lines).toStrictEqual(['Skipped book b1: not a kind the app reads'])
   })
 
   it('refuses a link that lands nowhere, naming it', async () => {

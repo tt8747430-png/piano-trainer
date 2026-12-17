@@ -1,6 +1,7 @@
-import { keptContent } from '@/shared/api/content'
+import { bundledContent, contentOfKind, perContentRevision } from '@/shared/api/content'
+import { inListedOrder } from '@/shared/lib'
 import { numeralsLine, numeralsParam, parseNumerals, type Numeral } from '@/shared/lib/music'
-import { PROGRESSION_LIBRARY } from '../content/library'
+import { PROGRESSION_ORDER } from './progression-order'
 import {
   PROGRESSION_STYLES,
   parseProgression,
@@ -25,26 +26,9 @@ export const libraryLine = (progression: LibraryProgression, minor: boolean): st
 
 const modeLine = (param: string, minor: boolean) => `${minor ? 'minor' : 'major'} ${param}`
 
-let built: { revision: number; all: readonly LibraryProgression[] } = { revision: -1, all: [] }
-
-export function libraryProgressions(): readonly LibraryProgression[] {
-  const kept = keptContent()
-  if (kept.revision === built.revision) return built.all
-  const own = new Set(PROGRESSION_LIBRARY.map((each) => each.id))
-  const all = [
-    ...PROGRESSION_LIBRARY.map(
-      (each) =>
-        kept.read('progression', each.id, (body) => parseProgression(each.id, body)) ?? each,
-    ),
-    ...kept.ids('progression').flatMap((id) => {
-      if (own.has(id)) return []
-      const progression = kept.read('progression', id, (body) => parseProgression(id, body))
-      return progression ? [progression] : []
-    }),
-  ]
-  built = { revision: kept.revision, all }
-  return all
-}
+export const libraryProgressions = perContentRevision((): readonly LibraryProgression[] =>
+  inListedOrder(contentOfKind('progression', parseProgression), PROGRESSION_ORDER),
+)
 
 const indexes = new WeakMap<
   readonly LibraryProgression[],
@@ -73,7 +57,7 @@ export const libraryProgression = (param: string, minor: boolean): LibraryProgre
   indexed().byLine.get(modeLine(param, minor))
 
 export const shipsWithApp = (id: string): boolean =>
-  PROGRESSION_LIBRARY.some((each) => each.id === id)
+  bundledContent().version('progression', id) !== undefined
 
 export const progressionById = (id: string): LibraryProgression | undefined =>
   indexed().byId.get(id)

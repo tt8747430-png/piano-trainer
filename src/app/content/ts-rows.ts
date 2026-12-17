@@ -6,7 +6,7 @@ import { PATTERN_SHELVES, PATTERNS } from '@/entities/pattern'
 import { PROGRESSION_LIBRARY } from '@/entities/progression-library'
 import type { ContentKind } from '@/shared/api/content'
 import { contentHash } from '@/shared/lib'
-import type { ContentRow, RowKind } from './content-rows'
+import type { ContentRow } from './content-rows'
 
 export interface TsRecord extends ContentRow {
   readonly version: string
@@ -14,7 +14,7 @@ export interface TsRecord extends ContentRow {
 }
 
 export const record = (
-  kind: RowKind,
+  kind: ContentKind,
   id: string,
   meta: TsRecord['meta'],
   body: unknown,

@@ -2,7 +2,7 @@ import type { Editor } from '@tiptap/core'
 import { closeHistory } from '@tiptap/pm/history'
 import { NodeSelection, TextSelection } from '@tiptap/pm/state'
 import { blankBlock, type InsertableBlock, type LessonBlock } from '@/entities/lesson'
-import { BUILT_IN_PATTERNS } from '@/entities/pattern'
+import { builtInPatterns } from '@/entities/pattern'
 import { piecesPlaying } from '@/entities/piece'
 import type { Locale, LocalText } from '@/shared/i18n'
 import {
@@ -43,7 +43,7 @@ export const ABOUT_INSERTABLES: readonly Insertable[] = INSERTABLES.filter(
 )
 
 export function firstPattern(): LessonBlock | null {
-  for (const { ref } of BUILT_IN_PATTERNS.builtIn) {
+  for (const { ref } of builtInPatterns().builtIn) {
     const piece = piecesPlaying(ref)[0]
     if (piece) return { kind: 'pattern', pattern: ref, piece: piece.id }
   }

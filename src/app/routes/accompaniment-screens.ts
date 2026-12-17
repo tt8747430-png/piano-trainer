@@ -1,6 +1,6 @@
-import { METHOD_BOOKS } from '@/entities/book'
+import { methodBooks } from '@/entities/book'
 import {
-  BUILT_IN_PATTERNS,
+  builtInPatterns,
   isPatternId,
   partOfShelf,
   selectIsHidden,
@@ -11,11 +11,11 @@ import { inMethodBook } from '@/entities/piece'
 export function patternPlace(state: ReturnType<PatternsStore['getState']>, ref: string): string {
   if (!isPatternId(ref)) return 'mine'
   if (selectIsHidden(ref)(state)) return 'hidden'
-  return partOfShelf(BUILT_IN_PATTERNS.require(ref).group)
+  return partOfShelf(builtInPatterns().require(ref).group)
 }
 
 export function studyPlace(pieceId: string): string {
-  const book = METHOD_BOOKS.find(({ id }) => inMethodBook(id, pieceId))
+  const book = methodBooks().find(({ id }) => inMethodBook(id, pieceId))
   return book?.id ?? 'all'
 }
 export { AccompanimentPage } from '@/pages/accompaniment'

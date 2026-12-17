@@ -1,4 +1,4 @@
-import { BUILT_IN_PATTERNS } from '@/entities/pattern'
+import { figurePattern } from '@/entities/pattern'
 import { wholeBar } from '@/entities/piece'
 import { arrange, type Chart, type Figure } from '@/shared/lib/arrangement'
 import { C_MAJOR, note } from '@/shared/lib/music'
@@ -15,7 +15,7 @@ const C_BAR: Chart = {
   sections: [{ lines: [[wholeBar({ root: note('C'), quality: 'maj' })]] }],
 }
 
-const BASE = BUILT_IN_PATTERNS.require('M1').pattern
+const BASE = figurePattern('roll', 'b1', 'o')
 
 export function figureRoll(hand: 'rh' | 'lh', figure: Figure): RollNote[] {
   const performance = arrange(C_BAR, {

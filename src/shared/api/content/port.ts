@@ -1,6 +1,17 @@
 import { type NetResult } from '../network'
 
-const CONTENT_KINDS = ['piece', 'lesson', 'course', 'journey', 'catalog', 'progression'] as const
+const CONTENT_KINDS = [
+  'piece',
+  'lesson',
+  'course',
+  'journey',
+  'catalog',
+  'progression',
+  'pattern',
+  'exercise',
+  'collection',
+  'template',
+] as const
 export type ContentKind = (typeof CONTENT_KINDS)[number]
 
 export const isContentKind = (value: string): value is ContentKind =>

@@ -1,6 +1,6 @@
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { METHODS } from '@/entities/pattern'
+import { patternMethods } from '@/entities/pattern'
 import { beatCells, writtenBarMarks } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
@@ -92,7 +92,7 @@ export function ChordChart({
         const each = cells.get(written)
         if (!bar || !each) return []
         const methods = bar.methods.flatMap((code) => {
-          const method = METHODS.get(code)
+          const method = patternMethods().get(code)
           return method ? [localText(method.label, locale)] : []
         })
         const beats = each.cells.length

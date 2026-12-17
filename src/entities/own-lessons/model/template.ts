@@ -1,6 +1,12 @@
 import * as v from 'valibot'
 import { FOLDER_PAINTS, FOLDER_PICTURES } from '@/entities/library/@x/own-lessons'
-import type { Lesson } from '@/entities/lesson/@x/own-lessons'
+import { parseLesson, type Lesson } from '@/entities/lesson/@x/own-lessons'
+import {
+  bundledContent,
+  contentOfKind,
+  keptContent,
+  perContentRevision,
+} from '@/shared/api/content'
 import { filledText, list, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 
 function templateSchemas(published: boolean) {
@@ -38,3 +44,16 @@ export const parseTemplate = (id: string, body: unknown): Parsed<TemplateRecord>
 
 export const parseTemplateDraft = (id: string, body: unknown): Parsed<TemplateRecord> =>
   parseRow(drafted, id, body)
+
+const templateLesson = (templateId: string, id: string): Lesson | undefined => {
+  const parse = (body: unknown) => parseLesson(id, body)
+  const rowId = `${templateId}/${id}`
+  return keptContent().read('lesson', rowId, parse) ?? bundledContent().read('lesson', rowId, parse)
+}
+
+export const ownCourseTemplates = perContentRevision((): readonly OwnCourseTemplate[] =>
+  contentOfKind('template', parseTemplate).map((template) => ({
+    ...template,
+    lessons: template.lessons.flatMap((lesson) => templateLesson(template.id, lesson) ?? []),
+  })),
+)

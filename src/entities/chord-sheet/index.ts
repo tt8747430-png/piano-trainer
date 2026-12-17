@@ -29,5 +29,5 @@ export {
   selectScratchName,
 } from './model/selectors'
 export { ChordSheetsStoreProvider, useChordSheets, useChordSheetsStoreApi } from './model/context'
-export { CHORD_SHEET_SET } from './content/songs'
 export type { ChordSheetSong } from './model/sheet-set-schema'
+export { CHORD_SHEET_SET } from './content/songs'

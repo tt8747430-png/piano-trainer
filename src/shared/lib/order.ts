@@ -16,3 +16,14 @@ export function reconcileHeldOrder<T>(
   const settled = ids.length === order.length && ids.every((id, i) => id === order[i])
   return { order, settled }
 }
+
+export function inListedOrder<T extends { readonly id: string }>(
+  items: readonly T[],
+  listed: readonly string[],
+): T[] {
+  const place = new Map(listed.map((id, at) => [id, at]))
+  return items
+    .map((item, at) => ({ item, rank: place.get(item.id) ?? listed.length + at }))
+    .sort((a, b) => a.rank - b.rank)
+    .map(({ item }) => item)
+}

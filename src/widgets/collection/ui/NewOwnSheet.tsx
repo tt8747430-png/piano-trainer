@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import type { FolderLook } from '@/entities/library'
 import {
   OWN_COURSE_LOOK,
-  OWN_COURSE_TEMPLATES,
+  ownCourseTemplates,
   OWN_NAME_MAX,
   selectOwnCourses,
   useOwnLessons,
@@ -36,9 +36,10 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
   const [into, setInto] = useState<OwnCourseId | typeof NO_COURSE>(NO_COURSE)
   const [look, setLook] = useState<FolderLook>(OWN_COURSE_LOOK)
   const [from, setFrom] = useState<string>(EMPTY)
-  const template = OWN_COURSE_TEMPLATES.find((each) => each.id === from)
+  const templates = ownCourseTemplates()
+  const template = templates.find((each) => each.id === from)
   const startFrom = (id: string) => {
-    const next = OWN_COURSE_TEMPLATES.find((each) => each.id === id)
+    const next = templates.find((each) => each.id === id)
     setFrom(id)
     setName(next ? localText(next.title, locale) : '')
     setLook(next ? next.look : OWN_COURSE_LOOK)
@@ -108,7 +109,7 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
             value={from}
             options={[
               { value: EMPTY, label: t('own.emptyCourse') },
-              ...OWN_COURSE_TEMPLATES.map((each) => ({
+              ...templates.map((each) => ({
                 value: each.id,
                 label: localText(each.title, locale),
               })),

@@ -9,16 +9,14 @@ import { parseProgression } from '@/entities/progression-library'
 import type { ContentKind } from '@/shared/api/content'
 import type { Parsed } from '@/shared/lib/schema'
 
-export type RowKind = ContentKind | 'pattern' | 'exercise' | 'collection' | 'template'
-
 export interface ContentRow {
-  readonly kind: RowKind
+  readonly kind: ContentKind
   readonly id: string
   readonly body: unknown
 }
 
 export interface DanglingLink {
-  readonly kind: RowKind
+  readonly kind: ContentKind
   readonly id: string
   readonly field: string
   readonly to: string
@@ -34,7 +32,7 @@ function parsePieceRow(id: string, body: unknown): Parsed<PieceRecord | MadeSong
   return { ok: false, field: 'id', problem: `Expected "${id}" but received "${parsed.value.id}"` }
 }
 
-const PARSERS: Readonly<Record<RowKind, (id: string, body: unknown) => Parsed<unknown>>> = {
+const PARSERS: Readonly<Record<ContentKind, (id: string, body: unknown) => Parsed<unknown>>> = {
   piece: parsePieceRow,
   lesson: (id, body) => parseLesson(ownId(id), body),
   course: parseCourseRecord,
