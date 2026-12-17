@@ -9,6 +9,7 @@ import {
   useState,
 } from 'react'
 import { PLAY_DELAY, type SoundGain, type SoundPan } from '@/shared/api/audio'
+import { lessLatency, type Latencies } from '@/shared/lib'
 import type { Performance } from '@/shared/lib/arrangement'
 import type { Midi, Tick } from '@/shared/lib/music'
 import {
@@ -58,6 +59,7 @@ export interface PracticeSetup {
   readonly repeats?: number
   readonly recording: RecordingAlong | null
   readonly mix: Mix
+  readonly latency: Latencies
   readonly accompany?: boolean
 }
 
@@ -71,7 +73,7 @@ export interface Practice {
   next(): void
   prev(): void
   jumpToBeatGroup(beatGroup: number): void
-  press(midi: Midi): void
+  press(midi: Midi, device: string | null): void
 }
 
 const CORRECT_PAUSE_MS = 150
@@ -247,20 +249,28 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
   }, [waiting, answered, rest, state.arrival, state.performance])
 
   const armed = useRef<number | null>(null)
+  const playedAt = useRef<number | null>(null)
+  const latency = useRef(setup.latency)
+  useEffect(() => {
+    latency.current = setup.latency
+  }, [setup.latency])
   const steps = waiting && state.expected.length > 0
   useEffect(() => {
     armed.current = steps ? audio.now() : null
   }, [steps, state.arrival, audio])
   useEffect(() => {
     if (!answered || armed.current === null) return
-    if (audio.now() - armed.current > PAUSE_BEATS * (60 / tempo)) dispatch({ type: 'pause' })
+    const at = playedAt.current ?? audio.now()
+    if (at - armed.current > PAUSE_BEATS * (60 / tempo)) dispatch({ type: 'pause' })
     armed.current = null
   }, [answered, audio, tempo])
 
   useEffect(
     () =>
       midi?.onNote((event) => {
-        if (event.on) dispatch({ type: 'noteOn', midi: event.midi })
+        if (!event.on) return
+        playedAt.current = lessLatency(audio.audioTimeAt(event.time), event.device, latency.current)
+        dispatch({ type: 'noteOn', midi: event.midi })
       }),
     [midi, audio],
   )
@@ -298,7 +308,11 @@ export function usePractice(performance: Performance, setup: PracticeSetup): Pra
     next: () => move({ type: 'next' }),
     prev: () => move({ type: 'prev' }),
     jumpToBeatGroup: (beatGroup: number) => move({ type: 'jumpToBeatGroup', beatGroup }),
-    press: (key: Midi) => dispatch({ type: 'noteOn', midi: key }),
+    press: (key: Midi, device: string | null) => {
+      playedAt.current =
+        device === null ? audio.now() : lessLatency(audio.now(), device, latency.current)
+      dispatch({ type: 'noteOn', midi: key })
+    },
   }
 
   const clock = useCallback(() => transport.current?.tickAt(audio.now()) ?? null, [audio])

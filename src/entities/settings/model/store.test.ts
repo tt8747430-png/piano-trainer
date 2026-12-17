@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 import { createSettingsStore } from './store'
-import { errorReportsAdded, dailyGoalAdded } from './steps'
+import { errorReportsAdded, dailyGoalAdded, latencyAdded } from './steps'
 
 function storageWith(entries: Record<string, string>): Storage {
   const storage = createMemoryStorage()
@@ -69,5 +69,44 @@ describe('settings: daily goal', () => {
   it('reads a goal outside the choices as the default', () => {
     const saved = JSON.stringify({ state: { dailyGoal: 7 }, version: SETTINGS_VERSION })
     expect(opened(storageWith({ [SETTINGS_STORAGE_KEY]: saved })).getState().dailyGoal).toBe(10)
+  })
+})
+
+describe('settings: timing offsets', () => {
+  it('has no timing offset in a new install', () => {
+    expect(opened(storageWith({})).getState().midi.latency).toEqual({})
+  })
+
+  it('reads a version 79 save forward with no offsets, keeping its MIDI settings', () => {
+    const saved = JSON.stringify({
+      state: { midi: { sound: true, softest: 8 }, dailyGoal: 20 },
+      version: 79,
+    })
+    expect(opened(storageWith({ [SETTINGS_STORAGE_KEY]: saved })).getState()).toMatchObject({
+      dailyGoal: 20,
+      midi: { sound: true, softest: 8, latency: {} },
+    })
+  })
+
+  it('adds no offsets as the step from version 79', () => {
+    expect(latencyAdded({ midi: { sound: true } })).toEqual({ midi: { sound: true, latency: {} } })
+    expect(latencyAdded({ theme: 'dark' })).toEqual({ theme: 'dark' })
+    expect(latencyAdded(null)).toBeNull()
+  })
+
+  it('keeps each keyboard’s offset by its name', () => {
+    const latency = { 'Roland FP-30X': 39, 'computer-keyboard': -12 }
+    const saved = JSON.stringify({ state: { midi: { latency } }, version: SETTINGS_VERSION })
+    expect(opened(storageWith({ [SETTINGS_STORAGE_KEY]: saved })).getState().midi.latency).toEqual(
+      latency,
+    )
+  })
+
+  it('drops an offset that is not a whole number of milliseconds within half a second', () => {
+    const latency = { a: 12.5, b: 900, c: '40', d: 40, '': 10 }
+    const saved = JSON.stringify({ state: { midi: { latency } }, version: SETTINGS_VERSION })
+    expect(opened(storageWith({ [SETTINGS_STORAGE_KEY]: saved })).getState().midi.latency).toEqual({
+      d: 40,
+    })
   })
 })

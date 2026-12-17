@@ -11,6 +11,7 @@ import {
   type CameraAngle,
   type ChordLabels,
   type ChordRange,
+  type Latencies,
   type SheetView,
   type NamedKeys,
   type SongRange,
@@ -144,6 +145,7 @@ export interface MidiSettings {
   readonly softest: number
   readonly chordWindow: ChordWindow
   readonly commands: MidiCommands
+  readonly latency: Latencies
 }
 
 export interface ChordFinderSettings {
@@ -349,6 +351,7 @@ export const DEFAULT_MIDI: MidiSettings = {
   softest: 0,
   chordWindow: 'normal',
   commands: { play: null, next: null, previous: null, undo: null },
+  latency: {},
 }
 
 export { DEVICE_NAME_MAX } from '@/shared/api/midi'

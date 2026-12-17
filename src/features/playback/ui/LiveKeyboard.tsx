@@ -30,7 +30,7 @@ export function LiveKeyboard({
   'down' | 'keySize' | 'swipe' | 'namedKeys' | 'markNotes' | 'letters' | 'onKeyPress' | 'height'
 > & {
   height?: number | undefined
-  onKeyPress?: ((key: Midi) => void) | undefined
+  onKeyPress?: ((key: Midi, typed: boolean) => void) | undefined
   spotlight?: boolean
   spacePedal?: boolean
   namesKeys?: boolean
@@ -46,16 +46,16 @@ export function LiveKeyboard({
   const held = useHeldKeys()
   const voice = useLiveVoice()
   const plays = keyPlays ?? ALONE
-  const play = (key: Midi) => {
+  const play = (key: Midi, typed = false) => {
     voice.down(key, plays(key))
-    onKeyPress?.(key)
+    onKeyPress?.(key, typed)
   }
   const letGo = (key: Midi) => voice.up(key)
   const soundingRange = useMemo(() => rangeOf([...sounding, ...held]), [sounding, held])
   const typingPlays = typable && typing && hasFinePointer()
   const typed = useTyping({
     enabled: typingPlays,
-    onKey: play,
+    onKey: (key) => play(key, true),
     onKeyUp: letGo,
     inView: inView ?? soundingRange,
   })
@@ -86,7 +86,7 @@ export function LiveKeyboard({
       letters={typed.letters}
       height={height}
       keyPlays={keyPlays}
-      onKeyPress={play}
+      onKeyPress={(key) => play(key)}
       onKeyRelease={letGo}
     />
   )

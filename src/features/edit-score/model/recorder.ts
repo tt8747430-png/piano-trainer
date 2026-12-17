@@ -1,6 +1,7 @@
 import { LONGEST_TAKE_MS, type Played } from '@/entities/take'
 import { PLAY_DELAY, type AudioOutput } from '@/shared/api/audio'
 import type { MidiPort } from '@/shared/api/midi'
+import { lessLatency, type Latencies } from '@/shared/lib'
 import { recorderClicks, type ClickPlan, type NoteSound } from '@/shared/lib/schedule'
 import { isKept, takeOf, type Heard } from './take-of'
 
@@ -49,6 +50,7 @@ export function startRecorder(
   midi: MidiPort,
   plan: RecorderPlan,
   on: RecorderEvents,
+  latency: Latencies,
 ): RecorderSession {
   const longest = LONGEST_TAKE_MS / 1000
   const clicks = recorderClicks({ ...plan, click: true, longest })
@@ -89,7 +91,7 @@ export function startRecorder(
 
   const played = (time: number) => audio.audioTimeAt(time)
   const stopNotes = midi.onNote((event) => {
-    const at = played(event.time)
+    const at = lessLatency(played(event.time), event.device, latency)
     if (start === Infinity) {
       if (!event.on) return
       start = at

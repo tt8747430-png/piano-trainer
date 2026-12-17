@@ -26,6 +26,7 @@ const midiPermission = async (): Promise<PermissionState> =>
   (await navigator.permissions.query({ name: 'midi' })).state
 
 interface Holding {
+  readonly device: string
   readonly keys: Set<Midi>
   readonly pedals: Set<PedalKind>
   readonly timers: Map<Midi, ReturnType<typeof setTimeout>>
@@ -74,6 +75,7 @@ export function createWebMidi(
 
   const listenTo = (input: MIDIInput) => {
     const holding = held.get(input.id) ?? {
+      device: nameOf(input),
       keys: new Set<Midi>(),
       pedals: new Set<PedalKind>(),
       timers: new Map<Midi, ReturnType<typeof setTimeout>>(),
@@ -114,7 +116,13 @@ export function createWebMidi(
         for (const timer of holding.timers.values()) clearTimeout(timer)
         holding.timers.clear()
         for (const key of holding.keys)
-          notes.emit({ midi: key, on: false, velocity: 0, time: message.time })
+          notes.emit({
+            midi: key,
+            device: holding.device,
+            on: false,
+            velocity: 0,
+            time: message.time,
+          })
         holding.keys.clear()
         return
       }
@@ -132,11 +140,17 @@ export function createWebMidi(
           setTimeout(() => {
             holding.timers.delete(key)
             if (holding.keys.delete(key))
-              notes.emit({ midi: key, on: false, velocity: 0, time: performance.now() })
+              notes.emit({
+                midi: key,
+                device: holding.device,
+                on: false,
+                velocity: 0,
+                time: performance.now(),
+              })
           }, STUCK_AFTER_MS),
         )
       } else if (!holding.keys.delete(key)) return
-      notes.emit({ ...note, midi: key })
+      notes.emit({ ...note, midi: key, device: holding.device })
     }
   }
 
@@ -146,7 +160,8 @@ export function createWebMidi(
     held.delete(id)
     for (const timer of holding.timers.values()) clearTimeout(timer)
     const time = performance.now()
-    for (const key of holding.keys) notes.emit({ midi: key, on: false, velocity: 0, time })
+    for (const key of holding.keys)
+      notes.emit({ midi: key, device: holding.device, on: false, velocity: 0, time })
     for (const pedal of holding.pedals) pedals.emit({ pedal, down: false, time })
   }
 

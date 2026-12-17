@@ -28,11 +28,15 @@ export const DEVICE_NAME_MAX = 100
 
 export const ANY_KEYBOARD: MidiChoice = { device: null }
 
-export interface NoteEvent {
+interface KeyMessage {
   readonly midi: Midi
   readonly on: boolean
   readonly velocity: number
   readonly time: number
+}
+
+export interface NoteEvent extends KeyMessage {
+  readonly device: string
 }
 
 export interface PedalEvent {
@@ -48,7 +52,7 @@ export interface ControlEvent {
 }
 
 export type MidiMessage =
-  | ({ readonly kind: 'note' } & NoteEvent)
+  | ({ readonly kind: 'note' } & KeyMessage)
   | ({ readonly kind: 'pedal' } & PedalEvent)
   | ({ readonly kind: 'control' } & ControlEvent)
   | { readonly kind: 'all-off'; readonly time: number }
