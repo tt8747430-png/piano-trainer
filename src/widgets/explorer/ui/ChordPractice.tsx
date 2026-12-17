@@ -25,8 +25,6 @@ import {
   type OverTheRootWords,
 } from '../model/chord-drills'
 
-const ARPEGGIO = exerciseFor('arpeggio')
-const INVERSIONS = exerciseFor('inversions')
 const WALKS = ['up', 'fifths'] as const
 const OVER_THE_ROOT = { lh: 'r', rh: 'x1' } as const
 
@@ -49,6 +47,8 @@ export function ChordPractice({
   const locale = useLocale()
   const keyName = useKeyName()
   const { root, quality } = chord
+  const arpeggio = exerciseFor('arpeggio')
+  const inversions = exerciseFor('inversions')
   const names = spellChord(root, quality).map((tone) => printedNote(tone.note))
   const symbol = printedNote(root) + printedSymbol(qualitySuffix(quality))
   const several = chords.length > 1
@@ -80,38 +80,38 @@ export function ChordPractice({
           />
         </li>
       ) : null}
-      {INVERSIONS && isArpeggioQuality(quality) ? (
+      {inversions && isArpeggioQuality(quality) ? (
         <li>
           <Row
             as="link"
             size="place"
             lead={<PlayTile />}
-            title={localText(INVERSIONS.name, locale)}
+            title={localText(inversions.name, locale)}
             detail={names
               .map((_, at) => [...names.slice(at), ...names.slice(0, at)].join(' '))
               .join(' · ')}
             render={
               <Link
                 to="/play/exercise/$exerciseId"
-                params={{ exerciseId: INVERSIONS.id }}
+                params={{ exerciseId: inversions.id }}
                 search={{ root: noteParam(root), quality }}
               />
             }
           />
         </li>
       ) : null}
-      {ARPEGGIO && isArpeggioQuality(quality) ? (
+      {arpeggio && isArpeggioQuality(quality) ? (
         <li>
           <Row
             as="link"
             size="place"
             lead={<PlayTile />}
-            title={localText(ARPEGGIO.name, locale)}
+            title={localText(arpeggio.name, locale)}
             detail={`${names.join(' ')} ${names[0]} …`}
             render={
               <Link
                 to="/play/exercise/$exerciseId"
-                params={{ exerciseId: ARPEGGIO.id }}
+                params={{ exerciseId: arpeggio.id }}
                 search={{ root: noteParam(root), quality }}
               />
             }

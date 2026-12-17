@@ -33,4 +33,3 @@ const drafted = sheetSetSchemas(false)
 export const sheetSetSchemaFor = (publishing: boolean) => (publishing ? published : drafted).set
 
 export type ChordSheetSong = v.InferOutput<typeof published.song>
-export type SheetSet = v.InferOutput<typeof published.set>

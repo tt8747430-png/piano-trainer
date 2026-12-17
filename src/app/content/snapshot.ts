@@ -1,6 +1,5 @@
 import { isContentItem, isContentKind, type ContentItem } from '@/shared/api/content'
 import { contentProblems } from './content-rows'
-import { tsRows } from './ts-rows'
 
 export interface SnapshotEnv {
   readonly VITE_SUPABASE_URL?: string
@@ -25,7 +24,6 @@ export interface SnapshotPull {
     init: { headers: Record<string, string> },
   ) => Promise<SnapshotResponse>
   readonly files: SnapshotFiles
-  readonly fromFiles: readonly ContentItem[]
   readonly log: (line: string) => void
 }
 
@@ -79,7 +77,7 @@ function checked(rows: readonly unknown[], log: SnapshotPull['log']): readonly C
     ...others
       .filter(ofKnownKind)
       .map((row) => `${named(row)}: the row lacks a text id, a text version or a body`),
-    ...contentProblems(items, tsRows()),
+    ...contentProblems(items),
   ]
   if (problems.length > 0)
     throw new Error(
@@ -88,44 +86,20 @@ function checked(rows: readonly unknown[], log: SnapshotPull['log']): readonly C
   return items.map(({ kind, id, version, body }) => ({ kind, id, version, body }))
 }
 
-const keyOf = ({ kind, id }: ContentItem) => `${kind} ${id}`
-
-const FROM_FILES = 'files'
-
-const fromFiles = (row: unknown): boolean =>
-  typeof row === 'object' && row !== null && 'source' in row && row.source === FROM_FILES
-
-function written(
-  { files, fromFiles, log }: SnapshotPull,
-  published: readonly unknown[],
-  why: string,
-): void {
-  const held = new Set(published.filter(isContentItem).map(keyOf))
-  const filling = fromFiles.filter((item) => !held.has(keyOf(item)))
-  const items = checked([...published, ...filling], log)
-  files.write(
-    JSON.stringify(
-      items.map((item) => (held.has(keyOf(item)) ? item : { ...item, source: FROM_FILES })),
-    ),
-  )
-  log(
-    `${why}: wrote ${held.size} published rows and ${filling.length} from the content files` +
-      (held.size > 0 && filling.length > 0 ? ` (${filling.map(keyOf).join(', ')})` : '') +
-      '.',
-  )
+function written({ files, log }: SnapshotPull, rows: readonly unknown[], why: string): void {
+  const items = checked(rows, log)
+  files.write(JSON.stringify(items))
+  log(`${why}: wrote ${items.length} published rows.`)
 }
 
 function keptSnapshot(pull: SnapshotPull, why: string): void {
   const text = pull.files.read()
-  if (text === undefined) return written(pull, [], `${why}, and no snapshot is on disk`)
+  if (text === undefined)
+    throw new Error(`${why}, and no snapshot is on disk: the app has no content to build with.`)
   const rows: unknown = JSON.parse(text)
   if (!Array.isArray(rows))
     throw new Error(`${why}, and the snapshot on disk holds no list of rows.`)
-  written(
-    pull,
-    rows.filter((row) => !fromFiles(row)),
-    `${why}: kept the published rows on disk`,
-  )
+  written(pull, rows, `${why}: kept the published rows on disk`)
 }
 
 export async function pullContentSnapshot(pull: SnapshotPull): Promise<void> {

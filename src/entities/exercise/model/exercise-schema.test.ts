@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { EXERCISES } from '../content/catalog'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { parseExercise, parseExerciseDraft } from './exercise-schema'
-
-const asRow = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -23,12 +21,13 @@ const exercise = (fields: object = {}) => ({
 })
 
 describe('parseExercise', () => {
-  it.each(EXERCISES.map((each) => [each.id, asRow(each)] as const))(
-    'reads the built-in exercise %s as it is written',
-    (id, row) => {
-      expect(parseExercise(id, row)).toStrictEqual({ ok: true, value: row })
-    },
-  )
+  it.each(
+    SNAPSHOT_FIXTURE.flatMap(({ kind, id, body }) =>
+      kind === 'exercise' ? [[id, body] as const] : [],
+    ),
+  )('reads the exercise row %s as it is written', (id, row) => {
+    expect(parseExercise(id, row)).toStrictEqual({ ok: true, value: row })
+  })
 
   it('reads an exercise whose id is not its drill', () => {
     const row = exercise({ id: 'warm-up' })

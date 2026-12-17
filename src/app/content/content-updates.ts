@@ -3,10 +3,8 @@ import {
   fetchContentUpdates,
   keepContent,
   type ContentCache,
-  type ContentKind,
   type ContentRemote,
 } from '@/shared/api/content'
-import { tsVersions } from './ts-rows'
 
 export async function applyKeptContent(
   cache: ContentCache,
@@ -33,19 +31,13 @@ export function startContentUpdates({
   tabs?: EventTarget
   later?: (run: () => void) => void
 }): () => void {
-  let onTs: ((kind: ContentKind, id: string) => string | undefined) | null = null
   let running = false
   let stopped = false
   const check = async () => {
     if (running || stopped) return
     running = true
     try {
-      onTs ??= tsVersions()
-      const tsVersion = onTs
-      const snapshot = bundledContent()
-      const bundled = (kind: ContentKind, id: string) =>
-        snapshot.version(kind, id) ?? tsVersion(kind, id)
-      await fetchContentUpdates({ remote, cache, bundled })
+      await fetchContentUpdates({ remote, cache, bundled: bundledContent().version })
     } finally {
       running = false
     }

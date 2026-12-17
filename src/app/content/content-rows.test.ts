@@ -1,7 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { contentJsonSchemas } from './content-json-schemas'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
-import { tsRows } from './ts-rows'
 import { contentProblems, danglingLinks, parseContentRow, type ContentRow } from './content-rows'
 
 const text = (en: string, ru = en) => ({ en, ru })
@@ -24,7 +23,7 @@ const linking = (target: object): ContentRow => ({
 
 describe('the test snapshot', () => {
   it('has every row read and every link landing', () => {
-    expect(contentProblems(SNAPSHOT_FIXTURE, tsRows())).toStrictEqual([])
+    expect(contentProblems(SNAPSHOT_FIXTURE)).toStrictEqual([])
   })
 })
 

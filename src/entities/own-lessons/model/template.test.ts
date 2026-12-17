@@ -1,9 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { parseLesson } from '@/entities/lesson'
-import { OWN_COURSE_TEMPLATES } from '../content'
-import { parseTemplate, parseTemplateDraft, templateRecord } from './template'
-
-const asRow = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
+import { parseTemplate, parseTemplateDraft } from './template'
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -17,26 +15,24 @@ const template = (fields: object = {}) => ({
 })
 
 describe('parseTemplate', () => {
-  it.each(OWN_COURSE_TEMPLATES.map((each) => [each.id, asRow(templateRecord(each))] as const))(
-    'reads the built-in template %s as it is written',
+  const templates = SNAPSHOT_FIXTURE.filter(({ kind }) => kind === 'template')
+
+  it.each(templates.map(({ id, body }) => [id, body] as const))(
+    'reads the template row %s as it is written',
     (id, row) => {
       expect(parseTemplate(id, row)).toStrictEqual({ ok: true, value: row })
     },
   )
 
   it.each(
-    OWN_COURSE_TEMPLATES.flatMap((each) =>
-      each.lessons.map((lesson) => [`${each.id}/${lesson.id}`, lesson.id, asRow(lesson)] as const),
-    ),
-  )('reads the built-in template lesson %s as it is written', (_, id, row) => {
+    SNAPSHOT_FIXTURE.flatMap(({ kind, id, body }) => {
+      const [template, lesson] = id.split('/')
+      return kind === 'lesson' && lesson && templates.some((each) => each.id === template)
+        ? [[id, lesson, body] as const]
+        : []
+    }),
+  )('reads the template lesson row %s as it is written', (_, id, row) => {
     expect(parseLesson(id, row)).toStrictEqual({ ok: true, value: row })
-  })
-
-  it('names its lessons by id', () => {
-    const [first] = OWN_COURSE_TEMPLATES
-    expect(first && templateRecord(first).lessons).toStrictEqual(
-      first?.lessons.map((lesson) => lesson.id),
-    )
   })
 
   it.each([

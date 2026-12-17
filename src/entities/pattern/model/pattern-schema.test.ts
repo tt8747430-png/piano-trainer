@@ -1,8 +1,6 @@
 import { describe, expect, it } from 'vitest'
-import { PATTERNS } from '../content/patterns'
+import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { parsePattern, parsePatternDraft } from './pattern-schema'
-
-const asRow = (value: unknown): unknown => JSON.parse(JSON.stringify(value))
 
 const text = (en: string, ru = en) => ({ en, ru })
 
@@ -17,12 +15,13 @@ const pattern = (fields: object = {}) => ({
 })
 
 describe('parsePattern', () => {
-  it.each(PATTERNS.map((each) => [each.id, asRow(each)] as const))(
-    'reads the built-in pattern %s as it is written',
-    (id, row) => {
-      expect(parsePattern(id, row)).toStrictEqual({ ok: true, value: row })
-    },
-  )
+  it.each(
+    SNAPSHOT_FIXTURE.flatMap(({ kind, id, body }) =>
+      kind === 'pattern' ? [[id, body] as const] : [],
+    ),
+  )('reads the pattern row %s as it is written', (id, row) => {
+    expect(parsePattern(id, row)).toStrictEqual({ ok: true, value: row })
+  })
 
   it.each([
     ['another pattern', 'id', pattern({ id: 'M2' })],

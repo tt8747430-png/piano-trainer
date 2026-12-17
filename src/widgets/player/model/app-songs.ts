@@ -1,4 +1,5 @@
-import { CHORD_SHEET_SET, type ChordSheetSong } from '@/entities/chord-sheet'
+import { sheetSets } from '@/entities/book'
+import type { ChordSheetSong } from '@/entities/chord-sheet'
 import {
   chartOf,
   harmoniesOf,
@@ -50,13 +51,14 @@ function songsOf(piece: Piece): ChordSheetSong[] {
 }
 
 export function songShelves(): SongShelf[] {
+  const sets = sheetSets()
   return plannedSongCollections()
     .map((collection) => ({
       id: collection.id,
       name: collection.name,
       songs: [
         ...collection.entries.flatMap((entry) => (isPiece(entry) ? songsOf(entry) : [])),
-        ...(collection.id === CHORD_SHEET_SET.shelf ? CHORD_SHEET_SET.songs : []),
+        ...sets.flatMap((set) => (set.shelf === collection.id ? set.songs : [])),
       ],
     }))
     .filter((shelf) => shelf.songs.length > 0)

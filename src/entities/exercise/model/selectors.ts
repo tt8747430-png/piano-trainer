@@ -1,6 +1,7 @@
-import { isOneOf } from '@/shared/lib'
-import { EXERCISES } from '../content/catalog'
-import type { Exercise } from './exercise-schema'
+import { contentOfKind, perContentRevision } from '@/shared/api/content'
+import { inListedOrder, isOneOf } from '@/shared/lib'
+import { EXERCISE_ORDER } from './exercise-order'
+import { parseExercise, type Exercise } from './exercise-schema'
 import {
   EXERCISE_SHELVES,
   SHELF_GROUPS,
@@ -10,22 +11,27 @@ import {
   type ExerciseShelf,
 } from './types'
 
-const BY_ID = new Map(EXERCISES.map((exercise) => [exercise.id, exercise] as const))
+const catalog = perContentRevision(() => {
+  const all = inListedOrder(contentOfKind('exercise', parseExercise), EXERCISE_ORDER)
+  return { all, byId: new Map(all.map((exercise) => [exercise.id, exercise] as const)) }
+})
+
+export const allExercises = (): readonly Exercise[] => catalog().all
 
 export const isExerciseId = (value: unknown): value is ExerciseId =>
-  typeof value === 'string' && BY_ID.has(value)
+  typeof value === 'string' && catalog().byId.has(value)
 
 export function exerciseOf(id: ExerciseId): Exercise {
-  const exercise = BY_ID.get(id)
+  const exercise = catalog().byId.get(id)
   if (!exercise) throw new RangeError(`No exercise ${id}`)
   return exercise
 }
 
 export const exerciseFor = (drill: ExerciseDrill): Exercise | undefined =>
-  EXERCISES.find((exercise) => exercise.drill === drill)
+  allExercises().find((exercise) => exercise.drill === drill)
 
 export const exercisesIn = (group: ExerciseGroup): readonly Exercise[] =>
-  EXERCISES.filter((exercise) => exercise.group === group)
+  allExercises().filter((exercise) => exercise.group === group)
 
 export const isExerciseShelf = isOneOf(EXERCISE_SHELVES)
 

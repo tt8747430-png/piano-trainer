@@ -1,8 +1,9 @@
 import type { LocalText } from '@/shared/i18n'
 import type { Pattern } from '@/shared/lib/arrangement'
+import { perContentRevision } from '@/shared/api/content'
 import { LEFT_FIGURES, RIGHT_FIGURES } from './figures'
-import { PATTERNS } from '../content/patterns'
 import { figurePattern } from './figure-pattern'
+import { patternEntries } from './groups'
 import type { PatternEntry } from './pattern-schema'
 import type { OwnPattern, PatternRef } from './own'
 import type { LeftFigureId, RightFigureId } from './types'
@@ -44,8 +45,10 @@ const builtInEntry = ({
   pattern: figurePattern(id, rh, lh),
 })
 
-const BUILT_IN_ENTRIES = PATTERNS.map(builtInEntry)
-const BUILT_IN = new Map(BUILT_IN_ENTRIES.map((entry) => [entry.ref, entry]))
+const builtIn = perContentRevision(() => {
+  const entries = patternEntries().map(builtInEntry)
+  return { entries, byRef: new Map(entries.map((entry) => [entry.ref, entry])) }
+})
 
 function ownEntry({ id, name, rh, lh }: OwnPattern): BookPattern {
   const right = RIGHT_FIGURES[rh].name
@@ -62,9 +65,10 @@ function ownEntry({ id, name, rh, lh }: OwnPattern): BookPattern {
 }
 
 export function patternBook(own: readonly OwnPattern[]): PatternBook {
+  const shipped = builtIn()
   const entries = own.map(ownEntry)
   const byRef = new Map(entries.map((entry) => [entry.ref, entry]))
-  const get = (ref: PatternRef) => BUILT_IN.get(ref) ?? byRef.get(ref)
+  const get = (ref: PatternRef) => shipped.byRef.get(ref) ?? byRef.get(ref)
   return {
     get,
     require(ref) {
@@ -72,9 +76,9 @@ export function patternBook(own: readonly OwnPattern[]): PatternBook {
       if (!entry) throw new RangeError(`Pattern ${ref} is not in the book`)
       return entry
     },
-    builtIn: BUILT_IN_ENTRIES,
+    builtIn: shipped.entries,
     own: entries,
   }
 }
 
-export const BUILT_IN_PATTERNS: PatternBook = patternBook([])
+export const builtInPatterns = perContentRevision(() => patternBook([]))

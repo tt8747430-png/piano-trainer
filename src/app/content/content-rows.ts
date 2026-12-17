@@ -9,16 +9,14 @@ import { parseProgression } from '@/entities/progression-library'
 import type { ContentKind } from '@/shared/api/content'
 import type { Parsed } from '@/shared/lib/schema'
 
-export type RowKind = ContentKind | 'pattern' | 'exercise' | 'collection' | 'template'
-
 export interface ContentRow {
-  readonly kind: RowKind
+  readonly kind: ContentKind
   readonly id: string
   readonly body: unknown
 }
 
 export interface DanglingLink {
-  readonly kind: RowKind
+  readonly kind: ContentKind
   readonly id: string
   readonly field: string
   readonly to: string
@@ -34,7 +32,7 @@ function parsePieceRow(id: string, body: unknown): Parsed<PieceRecord | MadeSong
   return { ok: false, field: 'id', problem: `Expected "${id}" but received "${parsed.value.id}"` }
 }
 
-const PARSERS: Readonly<Record<RowKind, (id: string, body: unknown) => Parsed<unknown>>> = {
+const PARSERS: Readonly<Record<ContentKind, (id: string, body: unknown) => Parsed<unknown>>> = {
   piece: parsePieceRow,
   lesson: (id, body) => parseLesson(ownId(id), body),
   course: parseCourseRecord,
@@ -166,11 +164,8 @@ function linksOf(row: ContentRow): Link[] {
   }
 }
 
-export function danglingLinks(
-  rows: readonly ContentRow[],
-  beside: readonly ContentRow[] = [],
-): readonly DanglingLink[] {
-  const present = new Set([...rows, ...beside].map((row) => `${row.kind} ${row.id}`))
+export function danglingLinks(rows: readonly ContentRow[]): readonly DanglingLink[] {
+  const present = new Set(rows.map((row) => `${row.kind} ${row.id}`))
   return rows.flatMap((row) =>
     linksOf(row)
       .filter((link) => !present.has(link.to))
@@ -178,15 +173,12 @@ export function danglingLinks(
   )
 }
 
-export function contentProblems(
-  rows: readonly ContentRow[],
-  beside: readonly ContentRow[] = [],
-): readonly string[] {
+export function contentProblems(rows: readonly ContentRow[]): readonly string[] {
   const refused = rows.flatMap((row) => {
     const parsed = parseContentRow(row)
     return parsed.ok ? [] : [`${row.kind} ${row.id}: ${parsed.field} ${parsed.problem}`]
   })
-  const dangling = danglingLinks(rows, beside).map(
+  const dangling = danglingLinks(rows).map(
     ({ kind, id, field, to }) => `${kind} ${id}: ${field} links to ${to}, which is not there`,
   )
   return [...refused, ...dangling]

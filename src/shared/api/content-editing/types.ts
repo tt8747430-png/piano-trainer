@@ -1,6 +1,16 @@
 import type { ContentKind } from '../content'
 import type { NetResult } from '../network'
 
+export const DRAFTED_KINDS = [
+  'piece',
+  'lesson',
+  'course',
+  'journey',
+  'catalog',
+  'progression',
+] as const satisfies readonly ContentKind[]
+type DraftedKind = (typeof DRAFTED_KINDS)[number]
+
 interface ContentDraft {
   readonly body: unknown
   readonly meta: Readonly<Record<string, unknown>>
@@ -8,7 +18,7 @@ interface ContentDraft {
 }
 
 export interface DraftListing {
-  readonly kind: ContentKind
+  readonly kind: DraftedKind
   readonly id: string
   readonly title: unknown
   readonly updatedAt: string

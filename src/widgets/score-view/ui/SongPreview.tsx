@@ -1,7 +1,7 @@
 import { Play, Square } from 'lucide-react'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BUILT_IN_PATTERNS } from '@/entities/pattern'
+import { builtInPatterns } from '@/entities/pattern'
 import {
   pieceKey,
   usePieceHeadings,
@@ -23,7 +23,7 @@ export function SongPreview({ song }: { song: SharedSong }) {
     [song],
   )
   const performance = useMemo(
-    () => arrangePiece(piece, ownChoice(piece), BUILT_IN_PATTERNS),
+    () => arrangePiece(piece, ownChoice(piece), builtInPatterns()),
     [piece],
   )
   const headings = usePieceHeadings(piece)

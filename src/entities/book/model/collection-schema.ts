@@ -18,7 +18,7 @@ function collectionSchemas(published: boolean) {
     book: v.optional(filledText),
   })
   const collection = v.variant('kind', [book, method, shelf, sheetSetSchemaFor(published)])
-  return { book: v.variant('kind', [book, method]), shelf, collection }
+  return { book: v.variant('kind', [book, method]), collection }
 }
 
 const published = collectionSchemas(true)
@@ -28,7 +28,6 @@ export const collectionSchema = published.collection
 
 export type Collection = v.InferOutput<typeof published.collection>
 export type BookCollection = v.InferOutput<typeof published.book>
-export type ShelfCollection = v.InferOutput<typeof published.shelf>
 
 export const parseCollection = (id: string, body: unknown): Parsed<Collection> =>
   parseRow(published.collection, id, body)

@@ -1,7 +1,7 @@
 import { X } from 'lucide-react'
 import { useMemo, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { BUILT_IN_PATTERNS } from '@/entities/pattern'
+import { builtInPatterns } from '@/entities/pattern'
 import {
   useSectionHeading,
   useStaffNames,
@@ -166,7 +166,7 @@ function MomentPage({ title, moment }: { title: string; moment: Moment }) {
   const staffNames = useStaffNames(moment.music.staves ?? [])
   const performance = useMemo(() => {
     const piece: ChartPiece = { id: 'moment', kind: 'song', title, ...moment.music }
-    return arrangePiece(piece, { ...ownChoice(piece), tune: true }, BUILT_IN_PATTERNS)
+    return arrangePiece(piece, { ...ownChoice(piece), tune: true }, builtInPatterns())
   }, [moment, title])
   const headings = useMemo(
     () => moment.music.sections.map((section) => named(section)),

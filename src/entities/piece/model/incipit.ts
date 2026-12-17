@@ -1,4 +1,4 @@
-import { BUILT_IN_PATTERNS } from '@/entities/pattern/@x/piece'
+import { builtInPatterns } from '@/entities/pattern/@x/piece'
 import { LETTERS } from '@/shared/lib/music'
 import { clefIn, notate, openingOf, type Score } from '@/shared/lib/notation'
 import { type Piece } from './types'
@@ -13,7 +13,7 @@ export function incipitScore(piece: Piece, bars: number = INCIPIT_BARS): Score {
 export function openingScore(piece: Piece, bars: number): Score {
   const score = notate(
     openingOf(
-      arrangePiece(piece, { ...ownChoice(piece), tune: true }, BUILT_IN_PATTERNS),
+      arrangePiece(piece, { ...ownChoice(piece), tune: true }, builtInPatterns()),
       bars + 1,
     ),
   )

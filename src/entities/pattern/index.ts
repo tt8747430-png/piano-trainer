@@ -35,7 +35,7 @@ export {
   type PatternRef,
   type SharedPattern,
 } from './model/own'
-export { BUILT_IN_PATTERNS, patternBook, type BookPattern, type PatternBook } from './model/book'
+export { builtInPatterns, patternBook, type BookPattern, type PatternBook } from './model/book'
 export {
   PATTERNS_STORAGE_KEY,
   PATTERNS_VERSION,
@@ -47,9 +47,9 @@ export { usePatternBook } from './model/use-pattern-book'
 export { type AccompanimentPart } from './model/parts'
 export { partOfShelf } from './model/shelves'
 export { isPatternId, patternGroups, patternsIn } from './model/groups'
-export { METHODS } from './model/method-patterns'
+export { figurePattern } from './model/figure-pattern'
+export { patternMethods } from './model/method-patterns'
 export { parsePattern, patternSchema } from './model/pattern-schema'
-export { PATTERN_SHELVES, PATTERNS } from './content/patterns'
 export { followsInversion } from './model/plays-chord'
 export {
   selectFavourites,
