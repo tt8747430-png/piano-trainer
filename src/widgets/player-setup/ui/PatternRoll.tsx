@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { LEFT_FIGURES, RIGHT_FIGURES, type BookPattern } from '@/entities/pattern'
+import { figureBook, type BookPattern } from '@/entities/pattern'
 import { figureRoll } from '../model/figure-roll'
 
 const WIDTH = 100
@@ -14,8 +14,8 @@ const MIDDLE = 24.5
 export function PatternRoll({ pattern }: { pattern: BookPattern }) {
   const hands = useMemo(
     () => ({
-      rh: figureRoll('rh', RIGHT_FIGURES[pattern.rh].figure),
-      lh: figureRoll('lh', LEFT_FIGURES[pattern.lh].figure),
+      rh: figureRoll('rh', figureBook().rh.get(pattern.rh).figure),
+      lh: figureRoll('lh', figureBook().lh.get(pattern.lh).figure),
     }),
     [pattern.rh, pattern.lh],
   )

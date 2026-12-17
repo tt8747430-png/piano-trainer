@@ -1,9 +1,8 @@
 import {
   defaultPattern,
-  LEFT_FIGURES,
+  figureBook,
   playableFigure,
   playablePattern,
-  RIGHT_FIGURES,
   type PatternBook,
 } from '@/entities/pattern'
 import { WALK, type WalkChoice } from '@/features/playback'
@@ -33,8 +32,8 @@ export function walkChoice(
     root: noteFromParam(search.root),
     kind: search.kind,
     pattern: playablePattern(book, search.pattern, defaultPattern('chords'), WALK.fit),
-    rh: playableFigure(search.rh, RIGHT_FIGURES, WALK.fit),
-    lh: playableFigure(search.lh, LEFT_FIGURES, WALK.fit),
+    rh: playableFigure(search.rh, figureBook().rh, WALK.fit),
+    lh: playableFigure(search.lh, figureBook().lh, WALK.fit),
     inversion: search.inversion ?? null,
     nearest: search.nearest !== false,
     chordSize: search.chordSize ?? WALK.chordSize,

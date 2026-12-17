@@ -3,9 +3,8 @@ import { CloudOff, Flag, FolderOpen, Plus, SearchX, TriangleAlert } from 'lucide
 import { useEffect, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  LEFT_FIGURES,
+  figureBook,
   readSharedPattern,
-  RIGHT_FIGURES,
   usePatterns,
   usePatternsStoreApi,
   type SharedPattern,
@@ -192,11 +191,11 @@ export function PublicSongPage() {
       : [
           {
             name: t('public.rightHand'),
-            value: localText(RIGHT_FIGURES[reading.pattern.rh].name, locale),
+            value: localText(figureBook().rh.get(reading.pattern.rh).name, locale),
           },
           {
             name: t('public.leftHand'),
-            value: localText(LEFT_FIGURES[reading.pattern.lh].name, locale),
+            value: localText(figureBook().lh.get(reading.pattern.lh).name, locale),
           },
         ]
   const facts = [

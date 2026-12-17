@@ -3,7 +3,7 @@ import { parseCourseOrder, parseCourseRecord } from '@/entities/course'
 import { parseExercise } from '@/entities/exercise'
 import { parseJourney, parseLesson, type Lesson, type LessonSection } from '@/entities/lesson'
 import { parseTemplate } from '@/entities/own-lessons'
-import { parsePattern, parseStyle } from '@/entities/pattern'
+import { parseFigureRow, parsePattern, parseStyle } from '@/entities/pattern'
 import { parseMadeSong, parsePieceRecord, type MadeSong, type PieceRecord } from '@/entities/piece'
 import { parseProgression } from '@/entities/progression-library'
 import type { ContentKind } from '@/shared/api/content'
@@ -44,6 +44,7 @@ const PARSERS: Readonly<Record<ContentKind, (id: string, body: unknown) => Parse
   collection: parseCollection,
   template: parseTemplate,
   style: parseStyle,
+  figure: parseFigureRow,
 }
 
 export const parseContentRow = ({ kind, id, body }: ContentRow): Parsed<unknown> =>
@@ -177,8 +178,10 @@ function linksOf(row: ContentRow): Link[] {
         pattern ? [{ field: 'pattern', to: `pattern ${pattern}` }] : [],
       )
     case 'pattern':
-      return parsedLinks(parsePattern(id, body), ({ group }) => [
+      return parsedLinks(parsePattern(id, body), ({ group, rh, lh }) => [
         { field: 'group', to: `collection ${group}` },
+        { field: 'rh', to: `figure rh-${rh}` },
+        { field: 'lh', to: `figure lh-${lh}` },
       ])
     case 'collection':
       return parsedLinks(parseCollection(id, body), collectionLinks)
@@ -186,8 +189,25 @@ function linksOf(row: ContentRow): Link[] {
       return parsedLinks(parseTemplate(id, body), ({ lessons }) =>
         lessons.map((lesson, n) => ({ field: `lessons.${n}`, to: `lesson ${id}/${lesson}` })),
       )
-    case 'exercise':
     case 'style':
+      return parsedLinks(parseStyle(id, body), ({ variations }) =>
+        variations.flatMap(({ rh, lh }, n) => [
+          { field: `variations.${n}.rh`, to: `figure rh-${rh}` },
+          { field: `variations.${n}.lh`, to: `figure lh-${lh}` },
+        ]),
+      )
+    case 'figure':
+      return parsedLinks(parseFigureRow(id, body), ({ figure }) =>
+        figure.kind === 'tune'
+          ? [
+              ...(figure.use === 'ends'
+                ? [{ field: 'figure.between', to: `figure rh-${figure.between}` }]
+                : []),
+              { field: 'figure.withoutTune', to: `figure rh-${figure.withoutTune}` },
+            ]
+          : [],
+      )
+    case 'exercise':
       return []
   }
 }

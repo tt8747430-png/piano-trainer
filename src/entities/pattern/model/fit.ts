@@ -2,7 +2,7 @@ import { playsKeyTriads, splitsTheBeat, type Figure, type Pattern } from '@/shar
 import type { PatternRef } from './own'
 import type { PatternChoice } from './accompaniment'
 import type { PatternBook } from './book'
-import type { FigureEntry } from './types'
+import type { HandFigures } from './figure-book'
 
 const FIGURE_NEEDS = ['tune', 'key', 'simpleTime'] as const
 type FigureNeed = (typeof FIGURE_NEEDS)[number]
@@ -40,10 +40,10 @@ export function playablePattern<Own extends PatternChoice>(
   return entry && patternNeed(entry, fit) === null ? named : own
 }
 
-export function playableFigure<Id extends string>(
-  id: Id | undefined,
-  figures: Readonly<Record<Id, FigureEntry<Figure>>>,
+export function playableFigure(
+  id: string | undefined,
+  figures: HandFigures<Figure>,
   fit: PatternFit,
-): Id | null {
-  return id !== undefined && figureNeed(figures[id].figure, fit) === null ? id : null
+): string | null {
+  return id !== undefined && figureNeed(figures.get(id).figure, fit) === null ? id : null
 }

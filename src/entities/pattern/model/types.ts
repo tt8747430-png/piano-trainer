@@ -7,85 +7,13 @@ import {
   type FigureEvent,
 } from '@/shared/lib/arrangement'
 
-export const RIGHT_FIGURE_IDS = [
-  'b1',
-  'b2',
-  'b3',
-  'b4',
-  't1',
-  't2',
-  't3',
-  't4',
-  't5',
-  'c3',
-  'inv',
-  'p51',
-  'p52',
-  'p53',
-  's6u',
-  's6d',
-  'oc',
-  'ocs',
-  'chd',
-  'r1',
-  'r2',
-  'r3',
-  'r4',
-  'r4b',
-  'g1',
-  'g2',
-  'g3',
-  'g4',
-  'g5',
-  'g6',
-  'mel',
-  'melE',
-  'melH',
-  'x1',
-  'flow',
-  'sync',
-  'bal',
-  'rock',
-  'blu',
-  'rnb',
-  'jaz',
-  'hip',
-  'sal',
-  'fun',
-  'cty',
-] as const
-export type RightFigureId = (typeof RIGHT_FIGURE_IDS)[number]
+export type RightFigureId = string
+export type LeftFigureId = string
 
-export const LEFT_FIGURE_IDS = [
-  'o',
-  'r',
-  'h',
-  'dot',
-  'wide',
-  'climb',
-  'q',
-  'alt',
-  'walk',
-  'fig',
-  'bro',
-  'pop',
-  'sync',
-  'bal',
-  'rock',
-  'shuf',
-  'rnb',
-  'sal',
-  'fun',
-  'gos',
-  'fifth',
-  'tenth',
-  'step',
-  'wlk',
-  'shell',
-  'chs',
-  'str',
-] as const
-export type LeftFigureId = (typeof LEFT_FIGURE_IDS)[number]
+export type FigureHand = 'rh' | 'lh'
+
+export const RIGHT_FIGURE_GROUPS = ['chords', 'broken', 'moving', 'tune', 'styles'] as const
+export const LEFT_FIGURE_GROUPS = ['held', 'octaves', 'arpeggios', 'lines', 'styles'] as const
 
 export type PatternId = string
 
@@ -121,8 +49,6 @@ export interface FigureEntry<F extends Figure> {
   readonly figure: F
 }
 
-export const isRightFigureId = isOneOf(RIGHT_FIGURE_IDS)
-export const isLeftFigureId = isOneOf(LEFT_FIGURE_IDS)
 export const isMethodCode = isOneOf(METHOD_CODES)
 
 export function eventFigure(

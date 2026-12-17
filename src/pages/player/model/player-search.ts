@@ -1,10 +1,4 @@
-import {
-  LEFT_FIGURES,
-  playableFigure,
-  playablePattern,
-  RIGHT_FIGURES,
-  type PatternBook,
-} from '@/entities/pattern'
+import { figureBook, playableFigure, playablePattern, type PatternBook } from '@/entities/pattern'
 import {
   choosableChordSize,
   harmoniesOf,
@@ -53,8 +47,8 @@ export function resolveChoice(
   return {
     tonic: search.transpose ? transposedKey(key, search.transpose).tonic : own.tonic,
     pattern: playablePattern(book, search.pattern, own.pattern, fit),
-    rh: playableFigure(search.rh, RIGHT_FIGURES, fit),
-    lh: playableFigure(search.lh, LEFT_FIGURES, fit),
+    rh: playableFigure(search.rh, figureBook().rh, fit),
+    lh: playableFigure(search.lh, figureBook().lh, fit),
     inversion: search.inversion ?? null,
     nearest: search.nearest !== false,
     chordSize: choosableChordSize(piece) === null ? null : (search.chordSize ?? null),

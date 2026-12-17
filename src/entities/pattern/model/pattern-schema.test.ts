@@ -29,8 +29,8 @@ describe('parsePattern', () => {
     ['a shelf with no id', 'group', pattern({ group: '' })],
     ['an order below one', 'order', pattern({ order: 0 })],
     ['a default for no known role', 'defaultFor', pattern({ defaultFor: 'waltz' })],
-    ['a right-hand figure the engine does not know', 'rh', pattern({ rh: 'b9' })],
-    ['a left-hand figure the engine does not know', 'lh', pattern({ lh: 'zz' })],
+    ['no right-hand figure', 'rh', pattern({ rh: '' })],
+    ['no left-hand figure', 'lh', pattern({ lh: ' ' })],
     [
       'a method code the charts do not use',
       'method.code',
