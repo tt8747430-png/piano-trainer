@@ -15,18 +15,18 @@ covers how the work is judged and run. A loop adds the `work-loop` skill's rules
 
 ## What to read, and when
 
-| Moment | Read |
-|---|---|
-| Session start, resume, after a compaction | What the session-context hook prints, then `.claude/loop/plan.md` for the item in hand. Never a summary in its place |
-| Before touching an area | Its spec, `piano-data/specs/<area>.md`, the one home of every ruling. If it doesn't exist yet, create it when the first ruling is made |
-| Before building any feature | The reference app's images and research, using the `research` skill |
-| Any HTML, CSS or client-side JS | `modern-web-guidance`, every time |
-| Any screen or visual detail | `piano-ui` (the app's own UI rules), then `impeccable` |
-| Designing or redesigning a screen | `canvas-design` |
-| Reviewing a screen or a board, or before saying a screen is done | `design-review` |
-| Words on a screen | `ux-writing` |
-| Before starting an agent | [agent-brief](references/agent-brief.md) |
-| Which skill fits a job | [practices](references/practices.md), Skills |
+| Moment                                                           | Read                                                                                                                                   |
+| ---------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------- |
+| Session start, resume, after a compaction                        | What the session-context hook prints, then `.claude/loop/plan.md` for the item in hand. Never a summary in its place                   |
+| Before touching an area                                          | Its spec, `piano-data/specs/<area>.md`, the one home of every ruling. If it doesn't exist yet, create it when the first ruling is made |
+| Before building any feature                                      | The reference app's images and research, using the `research` skill                                                                    |
+| Any HTML, CSS or client-side JS                                  | `modern-web-guidance`, every time                                                                                                      |
+| Any screen or visual detail                                      | `piano-ui` (the app's own UI rules), then `impeccable`                                                                                 |
+| Designing or redesigning a screen                                | `canvas-design`                                                                                                                        |
+| Reviewing a screen or a board, or before saying a screen is done | `design-review`                                                                                                                        |
+| Words on a screen                                                | `ux-writing`                                                                                                                           |
+| Before starting an agent                                         | [agent-brief](references/agent-brief.md)                                                                                               |
+| Which skill fits a job                                           | [practices](references/practices.md), Skills                                                                                           |
 
 ## The quality bar
 
@@ -36,18 +36,18 @@ features. A reference shows what to add as well as what to copy; the brief and t
 over it. Research informs how a thing is built, never whether: what the owner asks for is built even if no
 competitor has it.
 
-| Area | Reference |
-|---|---|
-| Score editor | Dorico and Flat first; Sibelius, forScore, MuseScore, Soundslice |
-| Engraving | LilyPond and abcjs rules; Verovio is the engine |
-| Player views, chords, song lessons | Chordify, without guitar features |
-| Library, folders, swipe actions | Mindscape, and the owner's `memory-palaces` repo (its code may be copied) |
-| Metronome; time, key and clef pickers | The owner's screenshots, the Chordify apps |
-| New song, creating things | Flat's new score (`reference-apps/flat-score-editor`) |
-| Public library, publish, export, Profile | Noji (`reference-apps/noji`) |
-| Profile, Settings, tab bar, selection bar | `memory-palaces` (`AppNav`, `BottomDock`, `ProfilePage`, `SettingsPage`) |
-| Lesson and course editors | Obsidian's live preview, Notion, Craft's floating toolbar |
-| Any control, component or page | `piano-data/example-data/reference-apps` by file name, then Mobbin (`search`) and the web. `music-theory-book-app` is for its content only, never its UI |
+| Area                                      | Reference                                                                                                                                                |
+| ----------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Score editor                              | Dorico and Flat first; Sibelius, forScore, MuseScore, Soundslice                                                                                         |
+| Engraving                                 | LilyPond and abcjs rules; Verovio is the engine                                                                                                          |
+| Player views, chords, song lessons        | Chordify, without guitar features                                                                                                                        |
+| Library, folders, swipe actions           | Mindscape, and the owner's `memory-palaces` repo (its code may be copied)                                                                                |
+| Metronome; time, key and clef pickers     | The owner's screenshots, the Chordify apps                                                                                                               |
+| New song, creating things                 | Flat's new score (`reference-apps/flat-score-editor`)                                                                                                    |
+| Public library, publish, export, Profile  | Noji (`reference-apps/noji`)                                                                                                                             |
+| Profile, Settings, tab bar, selection bar | `memory-palaces` (`AppNav`, `BottomDock`, `ProfilePage`, `SettingsPage`)                                                                                 |
+| Lesson and course editors                 | Obsidian's live preview, Notion, Craft's floating toolbar                                                                                                |
+| Any control, component or page            | `piano-data/example-data/reference-apps` by file name, then Mobbin (`search`) and the web. `music-theory-book-app` is for its content only, never its UI |
 
 ## Rules every change is held to
 
@@ -84,15 +84,15 @@ competitor has it.
 
 ## Whose decision is it
 
-| Kind | Who | How |
-|---|---|---|
-| How the code is built, internal names, distinctions inside the model | you | Decide, say nothing |
-| Texts, packages, samples | you | Research the references, decide, record the ruling in the spec |
-| Any Supabase database action | you | Do it directly, following best practice (`supabase` skill) |
-| How a feature behaves, its values, defaults and saved shape | you | Build it as the reference app does (Dorico for the score editor). Never parked for the owner |
-| What a screen looks like, where two ways are both fair | the owner | Build your recommendation, draw both, and ask |
-| Security, secrets, keys, accounts, roles, hosting, what the repo exposes | the owner | Never decided for them, even in a loop |
-| Installing a skill or plugin from outside the repo | the owner | Say what it is, its licence and its source |
+| Kind                                                                     | Who       | How                                                                                          |
+| ------------------------------------------------------------------------ | --------- | -------------------------------------------------------------------------------------------- |
+| How the code is built, internal names, distinctions inside the model     | you       | Decide, say nothing                                                                          |
+| Texts, packages, samples                                                 | you       | Research the references, decide, record the ruling in the spec                               |
+| Any Supabase database action                                             | you       | Do it directly, following best practice (`supabase` skill)                                   |
+| How a feature behaves, its values, defaults and saved shape              | you       | Build it as the reference app does (Dorico for the score editor). Never parked for the owner |
+| What a screen looks like, where two ways are both fair                   | the owner | Build your recommendation, draw both, and ask                                                |
+| Security, secrets, keys, accounts, roles, hosting, what the repo exposes | the owner | Never decided for them, even in a loop                                                       |
+| Installing a skill or plugin from outside the repo                       | the owner | Say what it is, its licence and its source                                                   |
 
 An unanswered question never stops the work. Build your recommendation and put the question at the end of the report.
 "Use proper decision" or "what is the best option" means: research and decide.
@@ -132,6 +132,9 @@ step. Run it inline, one task per commit.
 
 - Never commit `.env`, a key or any account value, even a public one. Never read a learner's saved data.
 - Before any database work, load `supabase`, then `supabase-postgres-best-practices`.
+- Back up the rows a database change touches before it runs, in
+  `piano-data/archive/backups/database/<date>-<what>/` (`README.md`, `before.json`, `revert.sql`), never at the
+  repo's top.
 - **Transcriptions** match the source note for note; check them again before merging. Credit Bobrova's material,
   and anything marked "n.b.", to Bobrova. Check music theory in English and Russian, and note any errors on sites.
 - **Never put a model ID in a commit.**
