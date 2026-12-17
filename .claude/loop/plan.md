@@ -6,11 +6,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Now
 
-- Loop: running
-- Session: 007f9d20-716a-473a-b531-0cccc3bd356a
+- Loop: stopped
 - Area: `content`
-- Item: The full Dorico song (SATB, players, condensed and full layouts)
-- Reached: Found a built-in piece holds players and layouts: no A1 needed; choosing the song
+- Item: The full Dorico song (O, noapte preasfințită SATB)
+- Reached: Stopped on the owner's word: song picked, imports whole (2 of 2); not yet imported in the app or published
 
 ## The owner's asks, verbatim (open)
 
@@ -29,6 +28,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-12; cloud session zfn4BTmw, carried 2026-12-17) "give also the o noapte sfanta": only the alto file was sent; the full SATB "O, noapte preasfințită" is still to give. Checked 2026-12-17: both are in piano-data, `choir/musescore/Cântări corul mixt/Colinde/`: "O, noapte preasfințită (SATB).mscz/.mxl" (full, four voices) and "O noapte sfanta, binecuvantata - alt.mscz" (alto only, with its PDF); which one the owner meant is still unanswered.
 
 - [x] (owner, 2026-12-17, twelfth; local session) on which branches remain: "main + develop" (cleanup_branch, fully merged into main, deleted on GitHub and locally)
+
+- [ ] (owner, 2026-12-17, thirteenth; local session) "stop ofr now and give all the list of tasks"
 
 ## Queue (open)
 
