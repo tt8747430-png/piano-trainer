@@ -32,7 +32,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Queue (open)
 
-- [ ] [import] PROBLEM (ties across voices fixed in the export, 2026-12-17; 4 of 5 still change, plus both choir MIDI files): MIDI imports lose on their MusicXML export: all 5 MIDI files in `hymns/arrangements` come back with changed notes (`npm run corpus -- ../piano-data/example-data/scores/hymns/arrangements`), and 3 leave out meter changes and up to 34 tempo changes (`leaves out {"meters":3,"tempos":15}`). Found 2026-12-17.
 - [ ] [branches] Merge the other four branches into cleanup_branch, then delete them, leaving only main and cleanup_branch (owner, tenth ask)
 - [ ] [branches] Watch the main session until its work is finished, then merge cleanup_branch into main (owner, tenth ask)
 - [ ] [branches] Make `develop` from the newest main commit; work continues there (owner, tenth ask)
+- [ ] [import] MIDI meter changes (2026-12-17): the MIDI import times every bar on the first meter's beat, so a change between simple and compound time (bog-est-lyubov: a 3/8 pickup into 3/4), a meter the app lacks (21/16 in sprosi-samaryanku; 7/2 in v-minutu-zhizni) or a 10/8 bar is left out. Build: each bar on its own beat, as `musicxml/read.ts` does (`quarterIn`), through `takeOf`'s quantising; a short first bar is a pickup
