@@ -21,7 +21,7 @@ import {
   type ChangeMarks,
 } from './change-marks'
 import { isKeyText } from './key-text'
-import { NO_CHORD } from './bar-tokens'
+import { endingRun, multiRest, NO_CHORD, numberFrom, START_TOKENS } from './bar-tokens'
 import { CLEF_TOKEN, NOTE_TOKEN, splitVoice } from './parse-hands'
 import { isSectionToken, lineTokens } from './section-mark'
 
@@ -130,6 +130,12 @@ function withTempos(marks: ChangeMarks, added: readonly TempoChange[]): ChangeMa
   return { ...marks, tempoChanges: [...written, ...fresh].toSorted((a, b) => atOf(a) - atOf(b)) }
 }
 
+const opensBar = (token: string): boolean =>
+  token in START_TOKENS ||
+  endingRun(token) !== undefined ||
+  multiRest(token) !== undefined ||
+  numberFrom(token) !== undefined
+
 function linesWith(
   lines: readonly string[],
   changes: ReadonlyMap<number, readonly TempoChange[]>,
@@ -148,7 +154,8 @@ function linesWith(
         marks = withChangeMark(marks, change) ?? marks
         continue
       }
-      if (!isSectionToken(token)) slot ??= out.length
+      if (opensBar(token)) slot ??= out.length
+      else if (!isSectionToken(token) && !isBarToken(token)) slot = null
       if (isBarToken(token)) {
         const added = changes.get(bar)
         out.splice(

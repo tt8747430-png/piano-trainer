@@ -79,4 +79,16 @@ describe('the step that moves tempo marks off the notes', () => {
       staves: [{ notes: 'C5/1 D5/1 E5/1 F5/1 | F5/4 | G5/4 | C5/4' }],
     })
   })
+
+  it('puts a moved tempo after the previous bar’s end marks and words, so the line still reads', () => {
+    const body = {
+      ...SONG,
+      lines: ['{verse} G "la" C "li" :| D G'],
+      staves: [{ notes: 'G4/4 | C5/4 | D5/4[tempo:120] | G4/4' }],
+    }
+    const lines = ['{verse} G "la" C "li" :| {tempo=120} D G']
+    expect(tempoOntoBars(body)).toMatchObject({ lines })
+    const chart = chartOf({ ...SONG, id: 'moved', kind: 'song', title: 'Moved', key: 'C', lines })
+    expect(chart.sections[0]?.lines[0]?.[2]?.tempoChanges).toEqual([{ tempo: 120 }])
+  })
 })
