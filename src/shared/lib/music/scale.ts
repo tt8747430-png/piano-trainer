@@ -1,3 +1,4 @@
+import type { InBothLanguages, Language } from './language'
 import rows from './data/scales.json'
 import { INTERVALS, isIntervalName, type IntervalName, type Interval } from './interval'
 import { keyPrefersSharps, keySignature, type Key } from './key'
@@ -9,11 +10,6 @@ export const SCALE_FAMILIES = ['keys', 'modes', 'blues', 'symmetric', 'other'] a
 type ScaleFamily = (typeof SCALE_FAMILIES)[number]
 
 export type ScaleKind = string
-
-interface Words {
-  readonly en: string
-  readonly ru: string
-}
 
 interface BlueNote {
   readonly blue: readonly [IntervalName, IntervalName]
@@ -35,8 +31,8 @@ interface ScaleEntry {
   readonly writtenIn?: 'plain' | number
   readonly noChords?: true
   readonly characteristic?: number
-  readonly name: Words
-  readonly nameAfterRoot: Words
+  readonly name: InBothLanguages
+  readonly nameAfterRoot: InBothLanguages
 }
 
 function fail(kind: string, problem: string): never {
@@ -99,9 +95,6 @@ export const SCALE_KINDS: readonly ScaleKind[] = [...SCALES.keys()]
 for (const [kind, { related }] of SCALES)
   if (related && !SCALES.has(related.kind)) fail(kind, `no related scale "${related.kind}"`)
 
-export const isScaleKind = (value: unknown): value is ScaleKind =>
-  typeof value === 'string' && SCALES.has(value)
-
 function entry(kind: ScaleKind): ScaleEntry {
   return SCALES.get(kind) ?? fail(kind, 'no such scale')
 }
@@ -109,10 +102,10 @@ function entry(kind: ScaleKind): ScaleEntry {
 export const scaleFingeringTable = (kind: ScaleKind): string | undefined =>
   SCALES.get(kind)?.fingering
 
-export const scaleKindName = (kind: ScaleKind, locale: keyof Words): string =>
+export const scaleKindName = (kind: ScaleKind, locale: Language): string =>
   SCALES.get(kind)?.name[locale] ?? kind
 
-export const scaleNameAfterRoot = (kind: ScaleKind, locale: keyof Words): string =>
+export const scaleNameAfterRoot = (kind: ScaleKind, locale: Language): string =>
   SCALES.get(kind)?.nameAfterRoot[locale] ?? kind
 
 const scaleFamily = (kind: ScaleKind): ScaleFamily => entry(kind).family

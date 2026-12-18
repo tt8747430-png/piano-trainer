@@ -36,7 +36,11 @@ import { Button } from '@/shared/ui/primitives/button'
 import { NewLearnItemSheet, type LearnItemKind } from './NewLearnItemSheet'
 import { useNewLearnItemActions } from './use-new-learn-item-actions'
 import { useItemRowActions } from './use-item-row-actions'
-import type { PersonalLibraryView, PersonalLibraryShown, PersonalLibrarySort } from '../model/learn-view'
+import type {
+  PersonalLibraryView,
+  PersonalLibraryShown,
+  PersonalLibrarySort,
+} from '../model/learn-view'
 
 type Pick = `${'lesson' | 'course'}:${string}`
 
@@ -351,7 +355,11 @@ export function PersonalLibrary({
         course &&
         coursesRepository
           .editing(id)
-          ?.duplicate(id, t('common:item.copyName', { name: localText(course.title, locale) }), locale)
+          ?.duplicate(
+            id,
+            t('common:item.copyName', { name: localText(course.title, locale) }),
+            locale,
+          )
       )
         courseCount += 1
     }

@@ -12,7 +12,7 @@ export interface ProfileFigures extends BadgeFigures {
   readonly bestAccuracy: number
 }
 
-export const MILESTONE_IDS = [
+const MILESTONE_IDS = [
   'first-lesson',
   'first-recording',
   'first-published',

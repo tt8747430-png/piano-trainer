@@ -1,3 +1,4 @@
+import type { InBothLanguages, Language } from '../music/language'
 import {
   beatsPerBar,
   beatsToTicks,
@@ -15,16 +16,10 @@ import sectionKindRows from './data/section-kinds.json'
 import type { Chart, ChartBar, ChartSection } from './types'
 
 export type SectionKind = string
-export type SheetSectionKind = SectionKind
-
-interface SectionWords {
-  readonly en: string
-  readonly ru: string
-}
 
 interface SectionKindEntry {
   readonly id: SectionKind
-  readonly name: SectionWords
+  readonly name: InBothLanguages
   readonly words: readonly string[]
   readonly song?: boolean
   readonly sheet?: boolean
@@ -36,16 +31,16 @@ export const SECTION_KINDS: readonly SectionKind[] = KIND_ROWS.map((row) => row.
 export const SONG_SECTION_KINDS: readonly SectionKind[] = KIND_ROWS.filter((row) => row.song).map(
   (row) => row.id,
 )
-export const SHEET_SECTION_KINDS: readonly SheetSectionKind[] = KIND_ROWS.filter(
+export const SHEET_SECTION_KINDS: readonly SectionKind[] = KIND_ROWS.filter(
   (row) => row.sheet,
 ).map((row) => row.id)
 
 export const isSectionKind = (value: unknown): value is SectionKind =>
   SECTION_KINDS.some((kind) => kind === value)
-export const isSheetSectionKind = (value: unknown): value is SheetSectionKind =>
+export const isSheetSectionKind = (value: unknown): value is SectionKind =>
   SHEET_SECTION_KINDS.some((kind) => kind === value)
 
-export const sectionKindName = (kind: SectionKind, locale: keyof SectionWords): string =>
+export const sectionKindName = (kind: SectionKind, locale: Language): string =>
   KIND_ROWS.find((row) => row.id === kind)?.name[locale] ?? kind
 
 const BY_WORD = new Map(

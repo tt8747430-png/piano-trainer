@@ -3,11 +3,9 @@ export {
   COURSE_WEEKS,
   courseLessonStep,
   courseRecord,
-  SHELF_LOOK,
   SHELVES,
   type Course,
   type CourseRecord,
-  type CourseLessonsAre,
   type Shelf,
 } from './model/types'
 export {
@@ -50,13 +48,10 @@ export {
   useCourseMaking,
   useCourses,
   useCoursesRepository,
-  type CourseChange,
   type CourseEditing,
-  type CourseMaking,
   type Courses,
-  type CourseSource,
-} from './model/courses'
-export { COURSE_SUMMARY_MAX, DEFAULT_COURSE_LOOK, ITEM_NAME_MAX } from './model/personal/ids'
+  } from './model/courses'
+export { DEFAULT_COURSE_LOOK, ITEM_NAME_MAX } from './model/personal/ids'
 export {
   createPersonalStore,
   PERSONAL_STORAGE_KEY,
@@ -68,5 +63,4 @@ export {
   courseTemplates,
   parseTemplate,
   templateSchema,
-  type CourseTemplate,
-} from './model/personal/template'
+  } from './model/personal/template'

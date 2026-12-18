@@ -24,8 +24,6 @@ const lists = perContentRevision(() => {
 
 export const groupsOf = (of: GroupList): readonly Group[] => lists().byList.get(of) ?? []
 
-export const groupKeys = (of: GroupList): readonly string[] => groupsOf(of).map(({ key }) => key)
-
 export const isGroupIn = (of: GroupList, key: unknown): key is string =>
   typeof key === 'string' && lists().ids.has(groupRowId(of, key))
 

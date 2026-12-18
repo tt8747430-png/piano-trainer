@@ -1,1 +1,1 @@
-export { groupKeys, groupName, groupsOf, isGroupIn, type Group } from '../model/selectors'
+export { groupName, groupsOf, } from '../model/selectors'

@@ -2,12 +2,7 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  allJourneys,
-  lessonById,
-  useEditableLessons,
-  useLessonMaking,
-} from '@/entities/lesson'
+import { allJourneys, lessonById, useEditableLessons, useLessonMaking } from '@/entities/lesson'
 import { FolderTile, type FolderLook } from '@/entities/library'
 import type { Course, CourseEditing } from '@/entities/course'
 import type { LocalText } from '@/shared/i18n'
@@ -52,13 +47,7 @@ interface Written {
   readonly lessons: readonly string[]
 }
 
-function CoverChoice({
-  course,
-  onChange,
-}: {
-  course: Written
-  onChange: (next: Written) => void
-}) {
+function CoverChoice({ course, onChange }: { course: Written; onChange: (next: Written) => void }) {
   const { t } = useTranslation(['learn', 'songs'])
   const value = t('learn:personal.coverValue', {
     picture: t(`songs:folder.pictures.${course.look.picture}`),

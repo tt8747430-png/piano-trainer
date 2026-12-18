@@ -22,7 +22,7 @@ import {
 import { cn } from '@/shared/lib'
 import { movesTempo } from '@/shared/lib/schedule'
 import {
-  EXPRESSION_GROUPS,
+  expressionsIn,
   fermataOf,
   type NoteMarks,
   FERMATA_HOLDS,
@@ -139,7 +139,7 @@ const ON_EVERY_NOTE: ReadonlySet<Group> = new Set([
   'ties',
 ])
 
-const TEMPO_EXPRESSIONS: ReadonlySet<string> = new Set(EXPRESSION_GROUPS.tempo)
+const TEMPO_EXPRESSIONS: ReadonlySet<string> = new Set(expressionsIn('tempo'))
 
 const groupsOf = (marks: NoteMarks | undefined): readonly Group[] => [
   ...ON_EVERY_NOTE,

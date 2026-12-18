@@ -7,8 +7,8 @@ import {
   type Draft,
   type DraftHeading,
 } from '@/entities/piece'
-import { SECTION_KINDS } from '@/shared/lib/arrangement'
-import { isOneOf, isRecord } from '@/shared/lib'
+import { isSectionKind } from '@/shared/lib/arrangement'
+import { isRecord } from '@/shared/lib'
 import { isMeter } from '@/shared/lib/music'
 
 const VERSION = 1
@@ -58,7 +58,6 @@ export function songFileData(draft: Draft): SongFileData {
 export const writeSongFileData = (data: SongFileData): string =>
   JSON.stringify({ version: VERSION, ...data })
 
-const isSectionKind = isOneOf(SECTION_KINDS)
 const isCount = (value: unknown): value is number =>
   typeof value === 'number' && Number.isInteger(value) && value > 0
 const isIndex = (value: unknown): value is number =>

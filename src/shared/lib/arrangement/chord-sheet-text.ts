@@ -1,15 +1,14 @@
 import { beatsPerBar, chordSymbol, keySymbol, parseKey, readChordSymbol } from '@/shared/lib/music'
 import {
   CHORD_BEATS,
-  isSectionKind,
   isSheetMeter,
   isArrangerNumber,
   isInto,
   isMain,
   isVariation,
   NO_MARKS,
-  SECTION_KINDS,
   SECTION_REPEATS,
+  sectionKindNamed,
   type ChordSheet,
   type SectionKind,
   type SheetChord,
@@ -107,7 +106,7 @@ export function readChart(
       const name = times ? each.slice(0, times.index).trim() : each
       sections.push({
         kind:
-          sectionKind(name) ?? KINDS.get(name.toLowerCase().replaceAll(/[\s-]/g, '')) ?? 'verse',
+          sectionKind(name) ?? sectionKindNamed(name) ?? 'verse',
         repeats: times ? Number(times[1]) : 1,
         bars: [],
       })
@@ -154,8 +153,6 @@ function readMarks(head: readonly string[]): SheetSection['marks'] {
   }
 }
 
-const KINDS = new Map<string, SectionKind>(SECTION_KINDS.map((kind) => [kind.toLowerCase(), kind]))
-
 const bounded = (text: string | undefined, min: number, max: number, otherwise: number) => {
   const value = Number(text)
   return Number.isInteger(value) ? Math.min(max, Math.max(min, value)) : otherwise
@@ -178,8 +175,8 @@ function layIntoBars(chords: readonly SheetChord[], perBar: number): { chords: S
 function readSection(text: string, bar: number): SheetSection | null {
   const colon = text.indexOf(':')
   const head = (colon < 0 ? text : text.slice(0, colon)).trim().split(/\s+/)
-  const kind = KINDS.get(head[0]?.toLowerCase() ?? '')
-  if (!kind || !isSectionKind(kind)) return null
+  const kind = sectionKindNamed(head[0] ?? '')
+  if (!kind) return null
   const repeats = head.find((word) => /^x\d+$/i.test(word))?.slice(1)
   const variation = head.find((word) => /^v\d+$/i.test(word))?.slice(1)
   const bars = (colon < 0 ? '' : text.slice(colon + 1))

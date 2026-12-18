@@ -17,7 +17,7 @@ export interface LessonEditing {
   readonly remove: (id: string) => (() => void) | null
 }
 
-export interface LessonMaking {
+interface LessonMaking {
   readonly create: (name: string) => string | null
 }
 

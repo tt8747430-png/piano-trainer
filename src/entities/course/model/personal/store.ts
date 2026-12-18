@@ -126,7 +126,9 @@ function sanitize(persisted: unknown, report: Report): PersonalState {
   const unread = kept.flatMap((each) => (each.kind === 'unread' ? [each.lesson] : []))
   const keptLessons = new Set(all.map((lesson) => lesson.id))
   const courses = once(
-    (Array.isArray(saved.courses) ? saved.courses : []).map((course) => readCourse(course, keptLessons)),
+    (Array.isArray(saved.courses) ? saved.courses : []).map((course) =>
+      readCourse(course, keptLessons),
+    ),
   )
   return {
     lessons,

@@ -26,6 +26,7 @@ export {
   SECTION_KINDS,
   sectionKindName,
   sectionKindNamed,
+  isSectionKind,
   SHEET_SECTION_KINDS,
   SONG_SECTION_KINDS,
   SECTION_REPEATS,

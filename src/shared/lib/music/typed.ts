@@ -1,7 +1,7 @@
 import { OPEN_KEY, parseKey, signatureKey, type Key } from './key'
 import {
   DYNAMICS,
-  EXPRESSION_GROUPS,
+  expressionsIn,
   expressionWords,
   type Dynamic,
   type Expression,
@@ -92,7 +92,7 @@ const plainWords = (text: string) =>
     .replace(/[\s.'’-]+/g, '')
 
 const TEMPO_CHANGES: ReadonlyMap<string, Expression> = new Map<string, Expression>([
-  ...EXPRESSION_GROUPS.tempo.flatMap((expression) => [
+  ...expressionsIn('tempo').flatMap((expression) => [
     [plainWords(expression), expression] as const,
     [plainWords(expressionWords(expression)), expression] as const,
   ]),

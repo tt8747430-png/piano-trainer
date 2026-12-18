@@ -1,12 +1,7 @@
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import {
-  courseStepIds,
-  useCourse,
-  useCourseEditing,
-  type Course,
-} from '@/entities/course'
+import { courseStepIds, useCourse, useCourseEditing, type Course } from '@/entities/course'
 import { PieceLink, pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { stepOf } from '@/entities/step'

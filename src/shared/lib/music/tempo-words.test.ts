@@ -3,10 +3,10 @@ import { TEMPO_TERMS, tempoTermWritten, tempoWord } from './tempo-words'
 
 describe('the tempo words', () => {
   it('holds each word once, named in both languages, with a playable speed', () => {
-    const ids = TEMPO_TERMS.map((term) => term.word)
+    const ids = TEMPO_TERMS.map((term) => term.id)
     expect(new Set(ids).size).toBe(ids.length)
     for (const term of TEMPO_TERMS) {
-      expect(term.word).toMatch(/^[a-z]+(-[a-z]+)*$/)
+      expect(term.id).toMatch(/^[a-z]+(-[a-z]+)*$/)
       expect(term.bpm).toBeGreaterThanOrEqual(20)
       expect(term.bpm).toBeLessThanOrEqual(220)
       expect(term.name.en && term.name.ru && term.meaning.en && term.meaning.ru).toBeTruthy()

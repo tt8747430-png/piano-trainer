@@ -87,11 +87,9 @@ export { createRepositoryContext } from './item-repository-context'
 export {
   composeSources,
   unchanging,
-  type Identified,
   type ItemRepository,
   type ItemSource,
-  type Readiness,
-} from './item-sources'
+  } from './item-sources'
 export {
   moveTypingOctave,
   OCTAVE_DOWN,

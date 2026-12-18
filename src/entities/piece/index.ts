@@ -3,7 +3,6 @@ export {
   isPiece,
   pieceKey,
   type ChartPiece,
-  type PublishedVersion,
   type Section,
   type Entry,
   type Listing,

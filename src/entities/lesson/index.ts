@@ -28,7 +28,6 @@ export {
 export { lessonTexts } from './model/texts'
 export {
   allJourneys,
-  bundledLessons,
   isBundledLesson,
   journeyById,
   lessonIds,
@@ -51,7 +50,5 @@ export {
   useLessons,
   useLessonsRepository,
   type LessonEditing,
-  type LessonMaking,
   type Lessons,
-  type LessonSource,
-} from './model/lessons'
+  } from './model/lessons'

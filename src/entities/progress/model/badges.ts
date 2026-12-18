@@ -11,7 +11,7 @@ export interface BadgeFigures {
 export const TIERS = ['bronze', 'silver', 'gold', 'platinum'] as const
 export type Tier = (typeof TIERS)[number]
 
-export const BADGE_IDS = [
+const BADGE_IDS = [
   'streak',
   'repertoire',
   'lessons',

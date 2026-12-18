@@ -12,7 +12,7 @@ import {
 } from '@/features/edit-score'
 import {
   EXPRESSION_GROUP_IDS,
-  EXPRESSION_GROUPS,
+  expressionsIn,
   isUprightExpression,
   expressionGlyph,
   expressionMeaning,
@@ -293,12 +293,12 @@ export function SymbolKeys() {
     <KeysWait value={chosen ? null : t('reason.chooseNote')}>
       <PanelGroup fold="comments/conductor" title={t('palette.groups.conductor')}>
         <KeyGrid>
-          <ExpressionKeys expressions={EXPRESSION_GROUPS.conductor} />
+          <ExpressionKeys expressions={expressionsIn('conductor')} />
         </KeyGrid>
       </PanelGroup>
       <PanelGroup fold="comments/function" title={t('palette.groups.function')}>
         <KeyGrid>
-          <ExpressionKeys expressions={EXPRESSION_GROUPS.function} />
+          <ExpressionKeys expressions={expressionsIn('function')} />
         </KeyGrid>
       </PanelGroup>
     </KeysWait>
@@ -548,12 +548,12 @@ function TempoWordKeys() {
         const name = localText(term.name, locale)
         return (
           <TermKey
-            key={term.word}
+            key={term.id}
             label={name}
             term={name}
             meaning={`${localText(term.meaning, locale)} · ♩ = ${term.bpm}`}
             onClick={() =>
-              actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.word })
+              actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.id })
             }
           />
         )
@@ -642,7 +642,7 @@ export function TextKeys() {
       <RehearsalKey />
       <KeysWait value={chosen ? null : t('reason.chooseNote')}>
         {TEXT_GROUPS.map((group) => (
-          <ExpressionKeys key={group} expressions={EXPRESSION_GROUPS[group]} />
+          <ExpressionKeys key={group} expressions={expressionsIn(group)} />
         ))}
       </KeysWait>
     </KeyGrid>

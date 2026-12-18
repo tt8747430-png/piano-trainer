@@ -1,7 +1,7 @@
 import * as v from 'valibot'
 import { filledText, list, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 
-export const DOCUMENT_IDS = ['guide', 'privacy', 'terms', 'credits'] as const
+const DOCUMENT_IDS = ['guide', 'privacy', 'terms', 'credits'] as const
 export type DocumentId = (typeof DOCUMENT_IDS)[number]
 
 const text = textFor(true)
@@ -29,7 +29,5 @@ export const documentSchema = v.strictObject({
 
 export type AppDocument = v.InferOutput<typeof documentSchema>
 export type DocumentSection = AppDocument['sections'][number]
-export type Credit = NonNullable<AppDocument['credits']>[number]
-
 export const parseDocument = (id: string, body: unknown): Parsed<AppDocument> =>
   parseRow(documentSchema, id, body)

@@ -10,7 +10,7 @@ export interface Deleted {
   readonly undo: () => void
 }
 
-export function deleteItems(
+function deleteItems(
   repositories: { readonly lessons: Lessons; readonly courses: Courses },
   progress: ProgressStore,
   ids: { readonly lessons?: readonly string[]; readonly courses?: readonly string[] },

@@ -14,7 +14,7 @@ export interface PersonalCourse {
 }
 
 export const ITEM_NAME_MAX = 80
-export const COURSE_SUMMARY_MAX = 200
+const COURSE_SUMMARY_MAX = 200
 export const MOST_PERSONAL_ITEMS = 200
 
 export const DEFAULT_COURSE_LOOK: FolderLook = { picture: 'book', paint: 'sky' }

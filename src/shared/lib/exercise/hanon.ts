@@ -28,7 +28,7 @@ const RHYTHM_LENGTHS: Readonly<Record<HanonRhythm, readonly number[]>> = {
 const HANON_BEATS = 2
 const HANON_BAR = HANON_BEATS * TICKS_PER_BEAT
 
-export interface HanonRun {
+interface HanonRun {
   readonly from: number
   readonly times: number
   readonly steps: readonly number[]

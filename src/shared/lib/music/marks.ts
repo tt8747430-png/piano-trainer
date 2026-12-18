@@ -1,3 +1,4 @@
+import type { InBothLanguages, Language } from './language'
 import expressionRows from './data/expressions.json'
 import type { TempoWord } from './tempo-words'
 import type { SpelledNote } from './note'
@@ -255,13 +256,8 @@ interface ExpressionEntry {
   readonly relative: boolean
   readonly tempoTo?: number
   readonly tempoHeld?: number
-  readonly name: ExpressionWords
-  readonly meaning: ExpressionWords
-}
-
-interface ExpressionWords {
-  readonly en: string
-  readonly ru: string
+  readonly name: InBothLanguages
+  readonly meaning: InBothLanguages
 }
 
 const isExpressionGroup = (value: string): value is ExpressionGroup =>
@@ -294,24 +290,23 @@ const EXPRESSION_ENTRIES: ReadonlyMap<Expression, ExpressionEntry> = new Map(
 
 export const EXPRESSIONS: readonly Expression[] = [...EXPRESSION_ENTRIES.keys()]
 
-export const EXPRESSION_GROUPS: Readonly<Record<ExpressionGroup, readonly Expression[]>> = {
-  character: EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === 'character'),
-  tempo: EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === 'tempo'),
-  technique: EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === 'technique'),
-  conductor: EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === 'conductor'),
-  function: EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === 'function'),
-}
+const BY_GROUP = new Map(
+  EXPRESSION_GROUP_IDS.map((group) => [
+    group,
+    EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === group),
+  ]),
+)
 
-export const isExpression = (value: unknown): value is Expression =>
-  typeof value === 'string' && EXPRESSION_ENTRIES.has(value)
+export const expressionsIn = (group: ExpressionGroup): readonly Expression[] =>
+  BY_GROUP.get(group) ?? []
 
 export const expressionWords = (expression: Expression): string =>
   EXPRESSION_ENTRIES.get(expression)?.words ?? expression
 
-export const expressionName = (expression: Expression, locale: keyof ExpressionWords): string =>
+export const expressionName = (expression: Expression, locale: Language): string =>
   EXPRESSION_ENTRIES.get(expression)?.name[locale] ?? expression
 
-export const expressionMeaning = (expression: Expression, locale: keyof ExpressionWords): string =>
+export const expressionMeaning = (expression: Expression, locale: Language): string =>
   EXPRESSION_ENTRIES.get(expression)?.meaning[locale] ?? ''
 
 export const expressionCode = (expression: Expression): string =>

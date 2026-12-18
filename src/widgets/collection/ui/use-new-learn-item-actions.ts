@@ -14,6 +14,11 @@ export function useNewLearnItemActions(
       icon: LessonIcon,
       onSelect: () => onPick('lesson'),
     },
-    { key: 'course', label: t('personal.newCourse'), icon: Library, onSelect: () => onPick('course') },
+    {
+      key: 'course',
+      label: t('personal.newCourse'),
+      icon: Library,
+      onSelect: () => onPick('course'),
+    },
   ]
 }

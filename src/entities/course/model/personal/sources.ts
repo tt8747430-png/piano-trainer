@@ -35,7 +35,9 @@ export function personalLessonSource(store: PersonalStore): LessonSource {
     rename: (id, name, locale) => {
       const kept = keptName(name)
       const lesson = lessonAt(id)
-      return kept && lesson ? save({ ...lesson, title: inLocale(lesson.title, locale, kept) }) : false
+      return kept && lesson
+        ? save({ ...lesson, title: inLocale(lesson.title, locale, kept) })
+        : false
     },
     duplicate: (id, name, locale) => {
       const kept = keptName(name)
@@ -130,7 +132,9 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
     const { courses, lessons } = store.getState()
     if (!courses.some((each) => each.id === record.id)) return false
     const kept = new Set<string>(lessons.map((lesson) => lesson.id))
-    const lessonIds = [...new Set(record.lessons)].filter((id) => !isPersonalLessonId(id) || kept.has(id))
+    const lessonIds = [...new Set(record.lessons)].filter(
+      (id) => !isPersonalLessonId(id) || kept.has(id),
+    )
     store.setState({
       courses: courses.map((each) =>
         each.id === record.id ? { ...record, lessons: lessonIds } : each,
@@ -150,7 +154,9 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
     rename: (id, name, locale) => {
       const kept = keptName(name)
       const record = recordAt(id)
-      return kept && record ? write({ ...record, title: inLocale(record.title, locale, kept) }) : false
+      return kept && record
+        ? write({ ...record, title: inLocale(record.title, locale, kept) })
+        : false
     },
     setLook: (id, look) => {
       const record = recordAt(id)
@@ -184,7 +190,9 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
           ...record,
           lessons: record.lessons.filter((each) => !isPersonalLessonId(each) || kept.has(each)),
         }
-        store.setState({ courses: now.courses.toSpliced(Math.min(at, now.courses.length), 0, back) })
+        store.setState({
+          courses: now.courses.toSpliced(Math.min(at, now.courses.length), 0, back),
+        })
       }
     },
   }

@@ -2,7 +2,7 @@ export interface Identified {
   readonly id: string
 }
 
-export type Readiness = { readonly ok: true } | { readonly ok: false; readonly reason: string }
+type Readiness = { readonly ok: true } | { readonly ok: false; readonly reason: string }
 
 const READY: Readiness = { ok: true }
 

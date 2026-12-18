@@ -173,15 +173,13 @@ export function indexEntries({
         detail: localText(course.summary, locale),
         target: { opens: 'course', course: course.id },
       },
-      ...(course.lessonsAre === 'contained' ? course.lessons : []).map(
-        (lesson): IndexEntry => ({
-          id: `courses:${course.id}/${lesson.id}`,
-          kind: 'courses',
-          ...named(lesson.title, locale),
-          detail: localText(course.title, locale),
-          target: { opens: 'course-lesson', course: course.id, lesson: lesson.id },
-        }),
-      ),
+      ...(course.lessonsAre === 'contained' ? course.lessons : []).map((lesson): IndexEntry => ({
+        id: `courses:${course.id}/${lesson.id}`,
+        kind: 'courses',
+        ...named(lesson.title, locale),
+        detail: localText(course.title, locale),
+        target: { opens: 'course-lesson', course: course.id, lesson: lesson.id },
+      })),
     ]),
     ...CHORD_QUALITIES.map((quality): IndexEntry => {
       const [symbol = '', ...others] = qualitySpellings(quality).map((suffix) =>

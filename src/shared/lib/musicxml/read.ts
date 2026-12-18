@@ -1159,7 +1159,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           else if (namesTempo) {
             if (words === APPROX_WORDS) approx = true
             else {
-              said ??= tempoTermWritten(words)?.word
+              said ??= tempoTermWritten(words)?.id
               phrase ??= written
             }
             break

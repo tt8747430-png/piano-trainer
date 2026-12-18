@@ -50,13 +50,13 @@ async function shownInItsOwnRouter(onClose = () => {}) {
         <PatternsStoreProvider store={createPatternsStore()}>
           <PracticeLibraryStoreProvider store={createPracticeLibraryStore()}>
             <LessonsProvider repository={lessons}>
-            <CoursesProvider repository={courses}>
-              <PiecesStoreProvider store={createPiecesStore()}>
-                <LibraryStoreProvider store={createLibraryStore()}>
-                  <RouterProvider router={router} />
-                </LibraryStoreProvider>
-              </PiecesStoreProvider>
-            </CoursesProvider>
+              <CoursesProvider repository={courses}>
+                <PiecesStoreProvider store={createPiecesStore()}>
+                  <LibraryStoreProvider store={createLibraryStore()}>
+                    <RouterProvider router={router} />
+                  </LibraryStoreProvider>
+                </PiecesStoreProvider>
+              </CoursesProvider>
             </LessonsProvider>
           </PracticeLibraryStoreProvider>
         </PatternsStoreProvider>
@@ -69,7 +69,10 @@ async function shownInItsOwnRouter(onClose = () => {}) {
 }
 
 const personal = createPersonalStore()
-const lessons = composeLessons([catalogLessonSource(filesContent()), personalLessonSource(personal)])
+const lessons = composeLessons([
+  catalogLessonSource(filesContent()),
+  personalLessonSource(personal),
+])
 const courses = composeCourses([catalogCourseSource, personalCourseSource(personal, lessons)])
 
 describe('the search palette', () => {

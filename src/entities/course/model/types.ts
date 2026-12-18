@@ -13,7 +13,7 @@ import { SHELVES, type CourseRecord } from './course-schema'
 export { COURSE_WEEKS, SHELVES, type CourseRecord } from './course-schema'
 export type Shelf = (typeof SHELVES)[number]
 
-export type CourseLessonsAre = 'contained' | 'gathered'
+type CourseLessonsAre = 'contained' | 'gathered'
 
 export interface Course {
   readonly id: string

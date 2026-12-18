@@ -11,7 +11,7 @@ import type { CourseTemplate } from './personal/template'
 import { allCourses } from './selectors'
 import type { Course } from './types'
 
-export interface CourseChange {
+interface CourseChange {
   readonly title?: LocalText
   readonly summary?: LocalText
   readonly lessons?: readonly string[]

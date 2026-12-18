@@ -1,3 +1,4 @@
+import type { InBothLanguages, Language } from './language'
 import rows from './data/chord-qualities.json'
 import { INTERVALS, isIntervalName, type IntervalName, type LabelledInterval } from './interval'
 import { plainSpelling, rootSpelling, type SpelledNote } from './note'
@@ -7,18 +8,13 @@ import { toneAbove } from './tone'
 export const CHORD_FAMILIES = ['tri', 'six', 'sev', 'nin', 'alt'] as const
 export type ChordFamily = (typeof CHORD_FAMILIES)[number]
 
-interface Words {
-  readonly en: string
-  readonly ru: string
-}
-
 interface QualityEntry {
   readonly family: ChordFamily
   readonly suffix: string
   readonly aliases: readonly string[]
   readonly intervals: readonly IntervalName[]
   readonly tensions: readonly IntervalName[]
-  readonly name: Words
+  readonly name: InBothLanguages
 }
 
 export type ChordQuality = string
@@ -51,16 +47,13 @@ const QUALITIES: ReadonlyMap<ChordQuality, QualityEntry> = new Map(
 
 export const CHORD_QUALITIES: readonly ChordQuality[] = [...QUALITIES.keys()]
 
-export const isChordQuality = (value: unknown): value is ChordQuality =>
-  typeof value === 'string' && QUALITIES.has(value)
-
 function entry(quality: ChordQuality): QualityEntry {
   const found = QUALITIES.get(quality)
   if (!found) throw new Error(`No chord quality "${quality}"`)
   return found
 }
 
-export const qualityName = (quality: ChordQuality, locale: keyof Words): string =>
+export const qualityName = (quality: ChordQuality, locale: Language): string =>
   QUALITIES.get(quality)?.name[locale] ?? quality
 
 export const availableTensions = (quality: ChordQuality): readonly LabelledInterval[] =>

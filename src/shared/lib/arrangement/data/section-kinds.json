@@ -129,7 +129,9 @@
       "en": "Practice",
       "ru": "Практика"
     },
-    "words": []
+    "words": [
+      "practice"
+    ]
   },
   {
     "id": "hymn",
@@ -137,7 +139,9 @@
       "en": "Hymn",
       "ru": "Гимн"
     },
-    "words": []
+    "words": [
+      "hymn"
+    ]
   },
   {
     "id": "part",
@@ -145,6 +149,8 @@
       "en": "Part",
       "ru": "Часть"
     },
-    "words": []
+    "words": [
+      "part"
+    ]
   }
 ]
