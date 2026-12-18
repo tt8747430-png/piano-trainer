@@ -76,3 +76,19 @@ A second review covers what the first did not: the id migration (e217cdcc1) and 
 4. Apply 20261218170000_personal_library and 20261218170100_public_items_personal_ids; check the table, policies,
    publication and the rewritten rows.
 5. Push develop to main; check the Vercel deployment and the live app (lessons sync, a published song opens).
+
+### Second review (ids e217cdcc1, T1-T5 data), 2026-12-18
+Before the deploy:
+1. public_items migration aborts on unique (author_id, source_id) if a song-N row already exists; usePublish
+   matches old-shape rows from old devices nowhere. Fix: skip conflicts in SQL; usePublish renames mine() ids.
+2. shared_chord_sheets.style keeps pattern:my-N and takeOnline/openLink write it back. Fix: rename on read; migrate
+   the column in the deploy.
+3. personal_library keeps own_lessons_pkey and own_lessons_user_id_fkey: rename both.
+4. Old personal URLs (/play/my-3, /lessons/own-lesson-2…) show not found. Fix: redirect via renameHref in the root
+   beforeLoad.
+After:
+5. sectionKindNamed maps imports differently since the lists merged (Outro, Part 2, Verse-1, Chorus (x2), Pre Chorus).
+6. goals.json milestones check only the count; require every MILESTONE_IDS id.
+7. Ids from JSON typed as string (ChordQuality, ScaleKind, Expression, SectionKind, TempoWord, InstrumentId).
+Part B values all matched origin/main.
+Collection agent: stopped at the usage limit (worktree agent-a8b76cdc23330f3be, work saved, uncommitted); resume it.

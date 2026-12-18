@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: deploy checklist in t6-plan; browser suite to rerun after the Collection agent (its Chrome runs close ours); waiting on Collection + second review
+- Reached: deploy backup + live function check done; waiting on Collection + second review
 - Checklist: Whole plan 7/36 (22%) · now T6
-- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (100%); One Collection for folders (10%); Code review of T1 to T6, fix findings (70%); Deploy: database migrations, merge to main (0%)
+- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (100%); One Collection for folders (10%); Code review of T1 to T6, fix findings (70%); Deploy: database migrations, merge to main (20%)
 
 ## The owner's asks, verbatim (open)
 
