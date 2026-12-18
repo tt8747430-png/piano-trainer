@@ -96,7 +96,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
 - [x] [parity-1] Show one voice alone in a view or a layout (6, 93) (`.claude/loop/consolidation/score-parity.md`)
-- [ ] [parity-2] Choose the voice pair to swap and the default stem of a voice (4, 9) (`.claude/loop/consolidation/score-parity.md`)
+- [x] [parity-2] Choose the voice pair to swap and the default stem of a voice (4, 9) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-3] Write rests in voices 2-4 so they can be hidden, deleted, moved and marked (13, 11/89, 40) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-4] Implode staves into voices and explode voices onto staves (18, 19, 17) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-5] Cross notes and beams between any staves of one player (15, 16) (`.claude/loop/consolidation/score-parity.md`)
