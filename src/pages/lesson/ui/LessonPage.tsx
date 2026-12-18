@@ -4,9 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { lessonById, lessonPlace, nextLessonId, type Lesson } from '@/entities/lesson'
 import {
   isDeviceLessonId,
-  selectDeviceLesson,
+  selectLesson,
   useCourse,
-  useDeviceCourses,
+  useCoursesState,
   type Course,
 } from '@/entities/course'
 import { CourseLessonLink } from '@/widgets/collection'
@@ -77,7 +77,7 @@ function LessonScreen({
 export function LessonPage() {
   const { lessonId } = useParams({ from: ROUTE })
   const { course: courseId } = useSearch({ from: ROUTE })
-  const own = useDeviceCourses(selectDeviceLesson(lessonId))
+  const own = useCoursesState(selectLesson(lessonId))
   const course = useCourse(courseId ?? '')
   const lesson = own ?? lessonById(lessonId)
   if (!lesson) return null

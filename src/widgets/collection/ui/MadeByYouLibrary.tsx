@@ -4,16 +4,16 @@ import { Check, ChevronRight, Copy, Library, SearchX, Trash2 } from 'lucide-reac
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  learnerCourseLessons,
-  selectDeviceCourses,
-  selectDeviceLessons,
-  useDeviceCourses,
-  useDeviceCoursesApi,
+  resolvedLessons,
+  selectCourses,
+  selectLessons,
+  useCoursesState,
+  useCoursesApi,
   type OwnCourse,
 } from '@/entities/course'
 import { selectLearned, useProgress, useProgressStoreApi, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
-import { duplicateDeviceCourse, duplicateDeviceLesson } from '@/features/manage-items'
+import { duplicateCourse, duplicateLesson } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn, flipped, matchesQuery } from '@/shared/lib'
 import {
@@ -37,7 +37,7 @@ import { Button } from '@/shared/ui/primitives/button'
 import { NewLearnItemSheet, type LearnItemKind } from './NewLearnItemSheet'
 import { useNewLearnItemActions } from './use-new-learn-item-actions'
 import { useItemRowActions } from './use-item-row-actions'
-import { deleteDeviceItems } from '../model/delete-learner-items'
+import { deleteItems } from '../model/delete-items'
 import type { MadeByYouView, MadeByYouShown, MadeByYouSort } from '../model/learn-view'
 
 type Pick = `${'lesson' | 'course'}:${string}`
@@ -188,7 +188,7 @@ function CourseItem({
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const learned = useProgress(selectLearned)
-  const listed = learnerCourseLessons(course, lessons)
+  const listed = resolvedLessons(course, lessons)
   const done = listed.filter(({ lesson }) => isLearned(learned, lessonStepId(lesson.id))).length
   const length = t('course.lessonCount', { count: listed.length })
   const facts = [
@@ -272,10 +272,10 @@ export function MadeByYouLibrary({
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
-  const store = useDeviceCoursesApi()
+  const store = useCoursesApi()
   const progress = useProgressStoreApi()
-  const lessons = useDeviceCourses(selectDeviceLessons)
-  const courses = useDeviceCourses(selectDeviceCourses)
+  const lessons = useCoursesState(selectLessons)
+  const courses = useCoursesState(selectCourses)
   const { q: query, kind, sort } = view
   const setQuery = (q: string) => onView({ q })
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
@@ -292,7 +292,7 @@ export function MadeByYouLibrary({
   const lessonName = (lesson: Lesson) => localText(lesson.title, locale)
   const inSome = new Set(courses.flatMap((course) => course.lessons))
   const lessonsOf = (course: OwnCourse) =>
-    learnerCourseLessons(course, lessons).flatMap(({ lesson, own }) =>
+    resolvedLessons(course, lessons).flatMap(({ lesson, own }) =>
       own ? lessons.filter((each) => each.id === lesson.id) : [],
     )
   const shownCourses =
@@ -352,20 +352,13 @@ export function MadeByYouLibrary({
       const course = courses.find((each) => each.id === id)
       if (
         course &&
-        duplicateDeviceCourse(
-          store,
-          id,
-          t('own.copyName', { name: localText(course.title, locale) }),
-        )
+        duplicateCourse(store, id, t('own.copyName', { name: localText(course.title, locale) }))
       )
         courseCount += 1
     }
     for (const id of lessonIds) {
       const lesson = lessons.find((each) => each.id === id)
-      if (
-        lesson &&
-        duplicateDeviceLesson(store, id, t('own.copyName', { name: lessonName(lesson) }))
-      )
+      if (lesson && duplicateLesson(store, id, t('own.copyName', { name: lessonName(lesson) })))
         lessonCount += 1
     }
     stopPicking()
@@ -375,7 +368,7 @@ export function MadeByYouLibrary({
   }
   const deleteChosen = () => {
     const { lessonIds, courseIds } = split(chosen)
-    const deleted = deleteDeviceItems(store, progress, { lessons: lessonIds, courses: courseIds })
+    const deleted = deleteItems(store, progress, { lessons: lessonIds, courses: courseIds })
     stopPicking()
     if (!deleted) return
     const { lessons: goneLessons, courses: goneCourses } = deleted

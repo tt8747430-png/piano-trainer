@@ -1,7 +1,7 @@
 import { use, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { archivedSongs, useFolderName, useLibraryLayout } from '@/entities/library'
-import { selectDeviceCourses, selectDeviceLessons, useDeviceCourses } from '@/entities/course'
+import { selectCourses, selectLessons, useCoursesState } from '@/entities/course'
 import { usePatternBook } from '@/entities/pattern'
 import { selectOwnProgressions, usePracticeLibrary } from '@/entities/practice-library'
 import { allCollections, useRepertoire } from '@/entities/piece'
@@ -46,8 +46,8 @@ export function useIndex(names: IndexNames): IndexEntry[] {
   const library = useLibraryLayout()
   const folderName = useFolderName()
   const progressions = usePracticeLibrary(selectOwnProgressions)
-  const learnerCourses = useDeviceCourses(selectDeviceLessons)
-  const learnerCourseRecords = useDeviceCourses(selectDeviceCourses)
+  const courses = useCoursesState(selectLessons)
+  const courseRecords = useCoursesState(selectCourses)
   return useMemo(
     () =>
       indexEntries({
@@ -71,19 +71,9 @@ export function useIndex(names: IndexNames): IndexEntry[] {
         ),
         patterns: [...book.own, ...book.builtIn],
         progressions,
-        learnerCourses,
-        learnerCourseRecords,
+        courses,
+        courseRecords,
       }),
-    [
-      locale,
-      names,
-      repertoire,
-      library,
-      folderName,
-      book,
-      progressions,
-      learnerCourses,
-      learnerCourseRecords,
-    ],
+    [locale, names, repertoire, library, folderName, book, progressions, courses, courseRecords],
   )
 }

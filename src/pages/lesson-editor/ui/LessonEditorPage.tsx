@@ -1,13 +1,13 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { blankLesson, lessonById } from '@/entities/lesson'
-import { selectDeviceLesson, useDeviceCourses } from '@/entities/course'
+import { selectLesson, useCoursesState } from '@/entities/course'
 import { BackButton } from '@/shared/ui'
 import { LessonEditor } from './LessonEditor'
 
 export function LessonEditorPage() {
   const navigate = useNavigate()
   const { lessonId } = useParams({ from: '/shell/lessons/$lessonId/edit' })
-  const own = useDeviceCourses(selectDeviceLesson(lessonId))
+  const own = useCoursesState(selectLesson(lessonId))
   const lesson = own ?? lessonById(lessonId) ?? blankLesson(lessonId)
   return (
     <LessonEditor

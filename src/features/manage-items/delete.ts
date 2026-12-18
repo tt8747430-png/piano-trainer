@@ -1,5 +1,5 @@
 import type { Lesson } from '@/entities/lesson'
-import { type OwnCourse, type LearnerCoursesStore } from '@/entities/course'
+import { type OwnCourse, type CoursesStore } from '@/entities/course'
 
 export interface DeletedLesson {
   readonly lesson: Lesson
@@ -12,7 +12,7 @@ export interface DeletedCourse {
   readonly at: number
 }
 
-export function deleteDeviceLesson(store: LearnerCoursesStore, id: string): DeletedLesson | null {
+export function deleteLesson(store: CoursesStore, id: string): DeletedLesson | null {
   const { lessons, courses } = store.getState()
   const at = lessons.findIndex((each) => each.id === id)
   const lesson = lessons[at]
@@ -32,7 +32,7 @@ export function deleteDeviceLesson(store: LearnerCoursesStore, id: string): Dele
   return { lesson, at, inCourses }
 }
 
-export function restoreDeviceLesson(store: LearnerCoursesStore, deleted: DeletedLesson): void {
+export function restoreLesson(store: CoursesStore, deleted: DeletedLesson): void {
   const { lessons, courses } = store.getState()
   if (lessons.some((each) => each.id === deleted.lesson.id)) return
   store.setState({
@@ -53,7 +53,7 @@ export function restoreDeviceLesson(store: LearnerCoursesStore, deleted: Deleted
   })
 }
 
-export function deleteDeviceCourse(store: LearnerCoursesStore, id: string): DeletedCourse | null {
+export function deleteCourse(store: CoursesStore, id: string): DeletedCourse | null {
   const { courses } = store.getState()
   const at = courses.findIndex((each) => each.id === id)
   const course = courses[at]
@@ -62,7 +62,7 @@ export function deleteDeviceCourse(store: LearnerCoursesStore, id: string): Dele
   return { course, at }
 }
 
-export function restoreDeviceCourse(store: LearnerCoursesStore, deleted: DeletedCourse): void {
+export function restoreCourse(store: CoursesStore, deleted: DeletedCourse): void {
   const { lessons, courses } = store.getState()
   if (courses.some((each) => each.id === deleted.course.id)) return
   const kept = new Set<string>(lessons.map((each) => each.id))

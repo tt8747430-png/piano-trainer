@@ -1,21 +1,20 @@
 import { lessonById, type Lesson } from '@/entities/lesson/@x/course'
 import type { Course } from '../types'
-import type { LearnerCoursesState } from './store'
+import type { CoursesState } from './store'
 import { isDeviceLessonId, type OwnCourse } from './types'
 
-export const selectDeviceLessons = (state: LearnerCoursesState): readonly Lesson[] => state.lessons
+export const selectLessons = (state: CoursesState): readonly Lesson[] => state.lessons
 
-export const selectDeviceLesson =
+export const selectLesson =
   (id: string) =>
-  (state: LearnerCoursesState): Lesson | undefined =>
+  (state: CoursesState): Lesson | undefined =>
     state.lessons.find((lesson) => lesson.id === id)
 
-export const selectDeviceCourses = (state: LearnerCoursesState): readonly OwnCourse[] =>
-  state.courses
+export const selectCourses = (state: CoursesState): readonly OwnCourse[] => state.courses
 
-export const selectDeviceCourse =
+export const selectCourse =
   (id: string) =>
-  (state: LearnerCoursesState): OwnCourse | undefined =>
+  (state: CoursesState): OwnCourse | undefined =>
     state.courses.find((course) => course.id === id)
 
 export interface CourseLesson {
@@ -23,7 +22,7 @@ export interface CourseLesson {
   readonly own: boolean
 }
 
-export function learnerCourseLessons(
+export function resolvedLessons(
   course: OwnCourse,
   lessons: readonly Lesson[],
 ): readonly CourseLesson[] {
@@ -34,7 +33,7 @@ export function learnerCourseLessons(
   })
 }
 
-export function learnerCourse(record: OwnCourse, lessons: readonly Lesson[]): Course {
+export function resolveCourse(record: OwnCourse, lessons: readonly Lesson[]): Course {
   return {
     id: record.id,
     saved: 'learner',
@@ -42,7 +41,7 @@ export function learnerCourse(record: OwnCourse, lessons: readonly Lesson[]): Co
     title: record.title,
     line: record.line,
     summary: record.line,
-    lessons: learnerCourseLessons(record, lessons).map(({ lesson }) => lesson),
+    lessons: resolvedLessons(record, lessons).map(({ lesson }) => lesson),
     songs: [],
   }
 }

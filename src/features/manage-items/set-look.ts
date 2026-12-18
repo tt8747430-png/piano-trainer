@@ -1,12 +1,8 @@
 import type { FolderLook } from '@/entities/library'
-import type { LearnerCoursesStore } from '@/entities/course'
-import { saveDeviceCourse } from './save-course'
+import type { CoursesStore } from '@/entities/course'
+import { saveCourse } from './save-course'
 
-export function setDeviceCourseLook(
-  store: LearnerCoursesStore,
-  id: string,
-  look: FolderLook,
-): boolean {
+export function setCourseLook(store: CoursesStore, id: string, look: FolderLook): boolean {
   const course = store.getState().courses.find((each) => each.id === id)
-  return course ? saveDeviceCourse(store, { ...course, look }) : false
+  return course ? saveCourse(store, { ...course, look }) : false
 }

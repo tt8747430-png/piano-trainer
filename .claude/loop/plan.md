@@ -34,6 +34,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] (owner, 2026-12-18; local session) "But it is still this separation, or I don't understand something. LearnerCoursesStore" (Answer: right. The two places stay (the app's content database, the learner's saves), but only inside each entity: one API per kind (useCourses, useCourse, saveCourse, deleteCourse; the same for lessons) routes by `saved`; the learner store is not exported and no Learner*/Device* name appears outside the entity.)
 
+- [ ] (owner, 2026-12-18; local session) "be should make propeer separations like the SOLID principles, because the app doesnt care where the courdse comes from it just needs a course and we need to improve this architecture" (Design in t6-plan.md › Architecture: a repository port per kind that screens depend on, two sources behind it (the app's content, the learner's saves) composed into one, injected at the composition root; screens ask what an item allows, never where it is from.)
+
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 
 1. (T2, 2026-12-18) Delete the draft course `add` from the database? It is an empty placeholder (titled "add", no

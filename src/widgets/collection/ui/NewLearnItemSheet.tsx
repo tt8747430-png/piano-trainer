@@ -6,17 +6,17 @@ import {
   DEFAULT_COURSE_LOOK,
   courseTemplates,
   ITEM_NAME_MAX,
-  selectDeviceCourses,
-  useDeviceCourses,
-  useDeviceCoursesApi,
+  selectCourses,
+  useCoursesState,
+  useCoursesApi,
   type LearnerCourseId,
 } from '@/entities/course'
 import {
   LookFields,
-  createDeviceCourse,
-  createDeviceCourseFrom,
-  createDeviceLesson,
-  saveDeviceCourse,
+  createCourse,
+  createCourseFromTemplate,
+  createLesson,
+  saveCourse,
   setInCourse,
 } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
@@ -35,9 +35,9 @@ export function NewLearnItemSheet({
 }) {
   const { t } = useTranslation('learn')
   const navigate = useNavigate()
-  const store = useDeviceCoursesApi()
+  const store = useCoursesApi()
   const locale = useLocale()
-  const courses = useDeviceCourses(selectDeviceCourses)
+  const courses = useCoursesState(selectCourses)
   const [name, setName] = useState('')
   const [into, setInto] = useState<LearnerCourseId | typeof NO_COURSE>(NO_COURSE)
   const [look, setLook] = useState<FolderLook>(DEFAULT_COURSE_LOOK)
@@ -63,7 +63,7 @@ export function NewLearnItemSheet({
   }
   const create = () => {
     if (kind === 'lesson') {
-      const made = createDeviceLesson(store, name)
+      const made = createLesson(store, name)
       if (!made) return setFailed(true)
       if (into !== NO_COURSE) setInCourse(store, into, made, true)
       close(false)
@@ -71,11 +71,11 @@ export function NewLearnItemSheet({
       return
     }
     const made = template
-      ? createDeviceCourseFrom(store, template, name)
-      : createDeviceCourse(store, name)
+      ? createCourseFromTemplate(store, template, name)
+      : createCourse(store, name)
     if (!made) return setFailed(true)
     const course = store.getState().courses.find((each) => each.id === made)
-    if (course) saveDeviceCourse(store, { ...course, look })
+    if (course) saveCourse(store, { ...course, look })
     close(false)
     void navigate({ to: '/courses/$courseId/edit', params: { courseId: made } })
   }

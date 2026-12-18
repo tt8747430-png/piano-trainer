@@ -16,7 +16,7 @@ import {
   type PatternsStore,
 } from '@/entities/pattern'
 import type { LibraryStore } from '@/entities/library'
-import type { LearnerCoursesStore } from '@/entities/course'
+import type { CoursesStore } from '@/entities/course'
 import type { PracticeLibraryStore } from '@/entities/practice-library'
 import type { PiecesStore } from '@/entities/piece'
 import type { TakesStore } from '@/entities/take'
@@ -142,7 +142,7 @@ export interface RouterContext {
   readonly takes: TakesStore
   readonly library: LibraryStore
   readonly practiceLibrary: PracticeLibraryStore
-  readonly learnerCourses: LearnerCoursesStore
+  readonly courses: CoursesStore
   readonly content: ContentPort
 }
 
@@ -717,9 +717,9 @@ const editPatternRoute = createRoute({
   component: lazyRouteComponent(accompanimentScreens, 'EditPatternPage'),
 })
 async function findLesson(context: RouterContext, lessonId: string): Promise<void> {
-  const { isDeviceLessonId, selectDeviceLesson, lessonById, lessonPlace } = await learnScreens()
+  const { isDeviceLessonId, selectLesson, lessonById, lessonPlace } = await learnScreens()
   if (isDeviceLessonId(lessonId)) {
-    if (!selectDeviceLesson(lessonId)(context.learnerCourses.getState())) throw notFound()
+    if (!selectLesson(lessonId)(context.courses.getState())) throw notFound()
     return
   }
   if (!lessonById(lessonId) || !lessonPlace(lessonId)) throw notFound()
@@ -727,9 +727,9 @@ async function findLesson(context: RouterContext, lessonId: string): Promise<voi
 }
 
 async function findCourse(context: RouterContext, courseId: string): Promise<void> {
-  const { isDeviceCourseId, selectDeviceCourse, courseById } = await learnScreens()
+  const { isDeviceCourseId, selectCourse, courseById } = await learnScreens()
   const there = isDeviceCourseId(courseId)
-    ? selectDeviceCourse(courseId)(context.learnerCourses.getState()) !== undefined
+    ? selectCourse(courseId)(context.courses.getState()) !== undefined
     : courseById(courseId) !== undefined
   if (!there) throw notFound()
 }
@@ -1027,13 +1027,13 @@ export function createAppRouter({
   takes,
   library,
   practiceLibrary,
-  learnerCourses,
+  courses,
   content,
 }: RouterContext & { history?: RouterHistory }) {
   const router = createRouter({
     routeTree,
     history,
-    context: { views, patterns, pieces, takes, library, practiceLibrary, learnerCourses, content },
+    context: { views, patterns, pieces, takes, library, practiceLibrary, courses, content },
     defaultPreload: 'intent',
     defaultErrorComponent: RouteError,
     defaultPendingComponent: RoutePending,

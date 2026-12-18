@@ -14,12 +14,12 @@ import {
   type OwnCourse,
   type LearnerLessonId,
 } from './types'
-import { LEARNER_COURSES_STEPS } from './steps'
+import { COURSES_STEPS } from './steps'
 
-export const LEARNER_COURSES_STORAGE_KEY = 'pt-own-lessons'
-export const LEARNER_COURSES_VERSION = 2
+export const COURSES_STORAGE_KEY = 'pt-own-lessons'
+export const COURSES_VERSION = 2
 
-export interface LearnerCoursesState {
+export interface CoursesState {
   readonly lessons: readonly Lesson[]
   readonly courses: readonly OwnCourse[]
   readonly nextLesson: number
@@ -34,9 +34,9 @@ interface UnreadLesson {
 
 type Report = (thrown: unknown, path: string) => void
 
-export type LearnerCoursesStore = StoreApi<LearnerCoursesState>
+export type CoursesStore = StoreApi<CoursesState>
 
-const INITIAL_DEVICE_COURSES: LearnerCoursesState = {
+const INITIAL_DEVICE_COURSES: CoursesState = {
   lessons: [],
   courses: [],
   nextLesson: 1,
@@ -44,17 +44,17 @@ const INITIAL_DEVICE_COURSES: LearnerCoursesState = {
   unread: [],
 }
 
-export const createDeviceCoursesStore = (
+export const createCoursesStore = (
   saving: SavingOptions = {},
   report: Report = () => undefined,
-): LearnerCoursesStore =>
+): CoursesStore =>
   createSavedStore(
     {
-      key: LEARNER_COURSES_STORAGE_KEY,
-      version: LEARNER_COURSES_VERSION,
+      key: COURSES_STORAGE_KEY,
+      version: COURSES_VERSION,
       initial: INITIAL_DEVICE_COURSES,
       read: (saved) => sanitize(saved, report),
-      steps: LEARNER_COURSES_STEPS,
+      steps: COURSES_STEPS,
       write: ({ unread, ...state }) => ({
         ...state,
         lessons: [...state.lessons, ...unread.map((lesson) => lesson.saved)],
@@ -113,8 +113,8 @@ function once<T extends { readonly id: string }>(items: readonly (T | null)[]): 
 const counter = (value: unknown, past: number) =>
   Math.max(typeof value === 'number' && Number.isSafeInteger(value) ? value : 1, past, 1)
 
-function sanitize(persisted: unknown, report: Report): LearnerCoursesState {
-  const saved = savedObject<LearnerCoursesState>(persisted)
+function sanitize(persisted: unknown, report: Report): CoursesState {
+  const saved = savedObject<CoursesState>(persisted)
   const read = (Array.isArray(saved.lessons) ? saved.lessons : []).map((lesson) =>
     ownLesson(lesson, report),
   )

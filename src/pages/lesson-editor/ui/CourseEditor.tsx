@@ -3,7 +3,7 @@ import { Undo2 } from 'lucide-react'
 import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, SHELVES, type Course, type CourseRecord } from '@/entities/course'
-import { blankCourse, courseById, selectDeviceCourse, useDeviceCourses } from '@/entities/course'
+import { blankCourse, courseById, selectCourse, useCoursesState } from '@/entities/course'
 import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-score'
@@ -145,7 +145,7 @@ interface EditorProps {
 }
 
 export function CourseEditor({ courseId, ...props }: EditorProps & { courseId: string }) {
-  const record = useDeviceCourses(selectDeviceCourse(courseId))
+  const record = useCoursesState(selectCourse(courseId))
   return record ? (
     <LearnerCourseEditor {...props} course={record} />
   ) : (

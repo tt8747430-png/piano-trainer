@@ -4,10 +4,10 @@ import {
   keptName,
   keptText,
   type OwnCourse,
-  type LearnerCoursesStore,
+  type CoursesStore,
 } from '@/entities/course'
 
-export function saveDeviceCourse(store: LearnerCoursesStore, course: OwnCourse): boolean {
+export function saveCourse(store: CoursesStore, course: OwnCourse): boolean {
   const { courses, lessons } = store.getState()
   const was = courses.find((each) => each.id === course.id)
   if (!was) return false

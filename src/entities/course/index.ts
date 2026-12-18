@@ -58,25 +58,21 @@ export {
   type LearnerLessonId,
 } from './model/learner/types'
 export {
-  createDeviceCoursesStore,
-  LEARNER_COURSES_STORAGE_KEY,
-  LEARNER_COURSES_VERSION,
-  type LearnerCoursesStore,
+  createCoursesStore,
+  COURSES_STORAGE_KEY,
+  COURSES_VERSION,
+  type CoursesStore,
 } from './model/learner/store'
 export {
-  learnerCourse,
-  learnerCourseLessons,
-  selectDeviceCourse,
-  selectDeviceCourses,
-  selectDeviceLesson,
-  selectDeviceLessons,
+  resolveCourse,
+  resolvedLessons,
+  selectCourse,
+  selectCourses,
+  selectLesson,
+  selectLessons,
   type CourseLesson,
 } from './model/learner/selectors'
-export {
-  LearnerCoursesProvider,
-  useDeviceCourses,
-  useDeviceCoursesApi,
-} from './model/learner/context'
+export { CoursesProvider, useCoursesState, useCoursesApi } from './model/learner/context'
 export {
   courseTemplates,
   parseTemplate,

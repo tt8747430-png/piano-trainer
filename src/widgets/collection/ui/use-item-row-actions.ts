@@ -1,12 +1,12 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Copy, Library, Settings, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useDeviceCoursesApi, type OwnCourse } from '@/entities/course'
+import { useCoursesApi, type OwnCourse } from '@/entities/course'
 import { useProgressStoreApi } from '@/entities/progress'
-import { duplicateDeviceCourse, duplicateDeviceLesson } from '@/features/manage-items'
+import { duplicateCourse, duplicateLesson } from '@/features/manage-items'
 import { OPEN_SETTINGS } from '@/shared/lib'
 import { LessonIcon, say, sayUndo, type MenuAction } from '@/shared/ui'
-import { deleteDeviceItems } from '../model/delete-learner-items'
+import { deleteItems } from '../model/delete-items'
 
 type LearnerItem =
   | { readonly kind: 'lesson'; readonly id: string }
@@ -15,7 +15,7 @@ type LearnerItem =
 export function useItemRowActions(thing: LearnerItem, title: string): readonly MenuAction[] {
   const { t } = useTranslation('learn')
   const navigate = useNavigate()
-  const store = useDeviceCoursesApi()
+  const store = useCoursesApi()
   const progress = useProgressStoreApi()
   return [
     {
@@ -35,8 +35,8 @@ export function useItemRowActions(thing: LearnerItem, title: string): readonly M
         const name = t('own.copyName', { name: title })
         const made =
           thing.kind === 'lesson'
-            ? duplicateDeviceLesson(store, thing.id, name)
-            : duplicateDeviceCourse(store, thing.id, name)
+            ? duplicateLesson(store, thing.id, name)
+            : duplicateCourse(store, thing.id, name)
         if (made) say(t('own.duplicated'))
       },
     },
@@ -63,7 +63,7 @@ export function useItemRowActions(thing: LearnerItem, title: string): readonly M
       icon: Trash2,
       destructive: true,
       onSelect: () => {
-        const deleted = deleteDeviceItems(
+        const deleted = deleteItems(
           store,
           progress,
           thing.kind === 'lesson' ? { lessons: [thing.id] } : { courses: [thing.id] },

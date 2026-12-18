@@ -6,13 +6,10 @@ import {
   keptName,
   bothLanguages,
   type LearnerLessonId,
-  type LearnerCoursesStore,
+  type CoursesStore,
 } from '@/entities/course'
 
-export function createDeviceLesson(
-  store: LearnerCoursesStore,
-  name: string,
-): LearnerLessonId | null {
+export function createLesson(store: CoursesStore, name: string): LearnerLessonId | null {
   const kept = keptName(name)
   const { lessons, nextLesson } = store.getState()
   if (!kept || lessons.length >= MOST_DEVICE_ITEMS) return null

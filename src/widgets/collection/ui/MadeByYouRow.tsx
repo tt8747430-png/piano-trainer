@@ -3,12 +3,7 @@ import { Check, Library } from 'lucide-react'
 import { useRender } from '@base-ui/react/use-render'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import {
-  learnerCourseLessons,
-  selectDeviceCourses,
-  selectDeviceLessons,
-  useDeviceCourses,
-} from '@/entities/course'
+import { resolvedLessons, selectCourses, selectLessons, useCoursesState } from '@/entities/course'
 import { selectLearned, useProgress, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
@@ -58,15 +53,15 @@ export function MadeByYouRow() {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const fold = useFold('learn.own')
-  const lessons = useDeviceCourses(selectDeviceLessons)
-  const courses = useDeviceCourses(selectDeviceCourses)
+  const lessons = useCoursesState(selectLessons)
+  const courses = useCoursesState(selectCourses)
   const learned = useProgress(selectLearned)
   if (lessons.length + courses.length === 0) return null
   const shownCourses = courses.toReversed().slice(0, SHOWN)
   const shownLessons = lessons.toReversed().slice(0, SHOWN - shownCourses.length)
   const rows = [
     ...shownCourses.map((course) => {
-      const listed = learnerCourseLessons(course, lessons)
+      const listed = resolvedLessons(course, lessons)
       const done = listed.filter(({ lesson }) => isLearned(learned, lessonStepId(lesson.id))).length
       const facts = [
         t('own.course'),

@@ -6,17 +6,12 @@ import {
   ITEM_NAME_MAX,
   DEFAULT_COURSE_LOOK,
   useCourse,
-  useDeviceCoursesApi,
+  useCoursesApi,
   type Course,
 } from '@/entities/course'
 import { useProgressStoreApi } from '@/entities/progress'
 import { DraftPublishing, useContentRemoval, useCourseDraft } from '@/features/edit-score'
-import {
-  duplicateDeviceCourse,
-  LookFields,
-  renameDeviceCourse,
-  setDeviceCourseLook,
-} from '@/features/manage-items'
+import { duplicateCourse, LookFields, renameCourse, setCourseLook } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
@@ -31,7 +26,7 @@ import {
   SettingsWindow,
   ThingHead,
 } from '@/shared/ui'
-import { deleteDeviceItems } from '@/widgets/collection'
+import { deleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 import { CourseMark } from './CourseMark'
 
@@ -45,7 +40,7 @@ export function CourseSettingsWindow({
   const { account } = useAccount()
   const navigate = useNavigate()
   const progress = useProgressStoreApi()
-  const store = useDeviceCoursesApi()
+  const store = useCoursesApi()
   const course = useCourse(courseId)
   const device = course?.saved === 'learner'
   const edits = !device && editsContent(account)
@@ -62,7 +57,7 @@ export function CourseSettingsWindow({
     ? {
         onDelete: () => {
           void navigate({ to: '/your-lessons', replace: true })
-          const deleted = deleteDeviceItems(store, progress, { courses: [course.id] })
+          const deleted = deleteItems(store, progress, { courses: [course.id] })
           if (deleted) sayUndo(t('own.deleted', { title }), deleted.undo)
         },
       }
@@ -94,13 +89,9 @@ export function CourseSettingsWindow({
               group={t('settings.course')}
               rename={t('own.renameCourse')}
               maxLength={ITEM_NAME_MAX}
-              onRename={(name) => renameDeviceCourse(store, course.id, name)}
+              onRename={(name) => renameCourse(store, course.id, name)}
               onDuplicate={() => {
-                const copy = duplicateDeviceCourse(
-                  store,
-                  course.id,
-                  t('own.copyName', { name: title }),
-                )
+                const copy = duplicateCourse(store, course.id, t('own.copyName', { name: title }))
                 if (!copy) return
                 say(t('own.duplicated'))
                 void navigate({ to: '/courses/$courseId', params: { courseId: copy } })
@@ -112,7 +103,7 @@ export function CourseSettingsWindow({
                 paintLabel={false}
                 covers
                 look={course.look ?? DEFAULT_COURSE_LOOK}
-                onChange={(look) => setDeviceCourseLook(store, course.id, look)}
+                onChange={(look) => setCourseLook(store, course.id, look)}
               />
             </Group>
           </>

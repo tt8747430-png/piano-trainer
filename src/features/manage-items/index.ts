@@ -26,24 +26,24 @@ export { saveProgression } from './save-progression'
 export { PracticeFavouriteButton } from './ui/PracticeFavouriteButton'
 export { arrangeLibrary, makeLibraryFolder } from './arrange-library'
 
-export { createDeviceCourse } from './create-course'
-export { createDeviceCourseFrom } from './create-from-template'
-export { createDeviceLesson } from './create-lesson'
+export { createCourse } from './create-course'
+export { createCourseFromTemplate } from './create-from-template'
+export { createLesson } from './create-lesson'
 export {
-  deleteDeviceCourse,
-  deleteDeviceLesson,
-  restoreDeviceCourse,
-  restoreDeviceLesson,
+  deleteCourse,
+  deleteLesson,
+  restoreCourse,
+  restoreLesson,
   type DeletedCourse,
   type DeletedLesson,
 } from './delete'
-export { duplicateDeviceCourse, duplicateDeviceLesson } from './duplicate'
+export { duplicateCourse, duplicateLesson } from './duplicate'
 
-export { renameDeviceCourse, renameDeviceLesson } from './rename'
-export { saveDeviceCourse } from './save-course'
-export { saveDeviceLesson } from './save-lesson'
+export { renameCourse, renameLesson } from './rename'
+export { saveCourse } from './save-course'
+export { saveLesson } from './save-lesson'
 export { setInCourse } from './set-in-course'
-export { setDeviceCourseLook } from './set-look'
+export { setCourseLook } from './set-look'
 export { deleteOwnPattern, restoreOwnPattern } from './delete-own-pattern'
 export { saveOwnPattern, type OwnPatternDraft } from './save-own-pattern'
 export { togglePatternFavourite } from './toggle-pattern-favourite'

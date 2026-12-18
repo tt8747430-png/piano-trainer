@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useListFormat, useLocale } from '@/shared/i18n'
-import { selectDeviceCourses, useDeviceCourses, useDeviceCoursesApi } from '@/entities/course'
+import { selectCourses, useCoursesState, useCoursesApi } from '@/entities/course'
 import { setInCourse } from '@/features/manage-items'
 import { Row, Sheet, SheetContent } from '@/shared/ui'
 
@@ -9,8 +9,8 @@ export function InCoursesRow({ lessonId }: { lessonId: string }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const list = useListFormat()
-  const store = useDeviceCoursesApi()
-  const courses = useDeviceCourses(selectDeviceCourses)
+  const store = useCoursesApi()
+  const courses = useCoursesState(selectCourses)
   const [open, setOpen] = useState(false)
   if (courses.length === 0) return null
   const named = courses.filter((course) => course.lessons.includes(lessonId))

@@ -7,12 +7,12 @@ import { FolderTile } from '@/entities/library'
 import {
   isDeviceLessonId,
   bothLanguages,
-  selectDeviceLessons,
-  useDeviceCourses,
-  useDeviceCoursesApi,
+  selectLessons,
+  useCoursesState,
+  useCoursesApi,
   type OwnCourse,
 } from '@/entities/course'
-import { LookFields, createDeviceLesson, saveDeviceCourse } from '@/features/manage-items'
+import { LookFields, createLesson, saveCourse } from '@/features/manage-items'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import {
@@ -96,10 +96,10 @@ export function LearnerCourseEditor({
   const locale = useLocale()
   const words = useFixedT(locale, 'learn')
   const navigate = useNavigate()
-  const store = useDeviceCoursesApi()
-  const own = useDeviceCourses(selectDeviceLessons)
+  const store = useCoursesApi()
+  const own = useCoursesState(selectLessons)
   const [value, setValue] = useState(course)
-  const saving = useRestingSave((next: OwnCourse) => saveDeviceCourse(store, next))
+  const saving = useRestingSave((next: OwnCourse) => saveCourse(store, next))
   const change = (next: OwnCourse) => {
     setValue(next)
     saving.save(next)
@@ -152,7 +152,7 @@ export function LearnerCourseEditor({
     },
   ]
   const create = async (name: string) => {
-    const id = createDeviceLesson(store, name)
+    const id = createLesson(store, name)
     if (!id) return false
     const next = { ...value, lessons: [...value.lessons, id] }
     setValue(next)

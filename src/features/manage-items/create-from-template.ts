@@ -8,11 +8,11 @@ import {
   type OwnCourse,
   type LearnerCourseId,
   type CourseTemplate,
-  type LearnerCoursesStore,
+  type CoursesStore,
 } from '@/entities/course'
 
-export function createDeviceCourseFrom(
-  store: LearnerCoursesStore,
+export function createCourseFromTemplate(
+  store: CoursesStore,
   template: CourseTemplate,
   name: string,
 ): LearnerCourseId | null {

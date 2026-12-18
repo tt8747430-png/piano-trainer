@@ -2,9 +2,9 @@ import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Lesson } from '@/entities/lesson'
-import { useDeviceCoursesApi } from '@/entities/course'
+import { useCoursesApi } from '@/entities/course'
 import { useLessonDraft } from '@/features/edit-score'
-import { saveDeviceLesson } from '@/features/manage-items'
+import { saveLesson } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import type { EditAction } from '@/shared/ui'
@@ -41,10 +41,10 @@ function LearnerLessonEditor({
   edit,
 }: Omit<EditorProps, 'lesson'> & { lesson: Lesson }) {
   const locale = useLocale()
-  const store = useDeviceCoursesApi()
+  const store = useCoursesApi()
   const [initial] = useState(lesson)
   const saving = useRestingSave((next: Lesson) =>
-    saveDeviceLesson(store, { ...inBothLanguages(next, locale), id: lesson.id }),
+    saveLesson(store, { ...inBothLanguages(next, locale), id: lesson.id }),
   )
   const done: EditAction = {
     editing: true,

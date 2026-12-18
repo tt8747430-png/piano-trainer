@@ -4,14 +4,9 @@ import { useTranslation } from 'react-i18next'
 import { courseLesson } from '@/entities/course'
 import { isBundledLesson, lessonById, lessonPlace, type Lesson } from '@/entities/lesson'
 import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
-import {
-  ITEM_NAME_MAX,
-  selectDeviceLesson,
-  useDeviceCourses,
-  useDeviceCoursesApi,
-} from '@/entities/course'
+import { ITEM_NAME_MAX, selectLesson, useCoursesState, useCoursesApi } from '@/entities/course'
 import { useProgressStoreApi } from '@/entities/progress'
-import { duplicateDeviceLesson, renameDeviceLesson } from '@/features/manage-items'
+import { duplicateLesson, renameLesson } from '@/features/manage-items'
 import { DraftPublishing, useContentRemoval, useLessonDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
@@ -27,7 +22,7 @@ import {
   SettingsWindow,
   ThingHead,
 } from '@/shared/ui'
-import { deleteDeviceItems, InCoursesRow } from '@/widgets/collection'
+import { deleteItems, InCoursesRow } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 import { LessonMark } from './LessonMark'
 
@@ -49,7 +44,7 @@ export function LessonSettingsWindow({
   ...win
 }: { lessonId: string } & SettingsWindowOpen) {
   const locale = useLocale()
-  const own = useDeviceCourses(selectDeviceLesson(lessonId))
+  const own = useCoursesState(selectLesson(lessonId))
   if (own)
     return (
       <LessonSettings
@@ -130,7 +125,7 @@ function LessonSettings({
   const locale = useLocale()
   const { account } = useAccount()
   const navigate = useNavigate()
-  const store = useDeviceCoursesApi()
+  const store = useCoursesApi()
   const progress = useProgressStoreApi()
   const title = localText(lesson.title, locale)
   const removable = editsContent(account) && where.kind === 'level' && !isBundledLesson(lesson.id)
@@ -153,7 +148,7 @@ function LessonSettings({
       ? {
           onDelete: () => {
             void navigate({ to: '/your-lessons', replace: true })
-            const deleted = deleteDeviceItems(store, progress, { lessons: [lesson.id] })
+            const deleted = deleteItems(store, progress, { lessons: [lesson.id] })
             if (deleted) sayUndo(t('own.deleted', { title }), deleted.undo)
           },
         }
@@ -181,13 +176,9 @@ function LessonSettings({
             group={t('settings.lesson')}
             rename={t('own.renameLesson')}
             maxLength={ITEM_NAME_MAX}
-            onRename={(name) => renameDeviceLesson(store, lesson.id, name)}
+            onRename={(name) => renameLesson(store, lesson.id, name)}
             onDuplicate={() => {
-              const copy = duplicateDeviceLesson(
-                store,
-                lesson.id,
-                t('own.copyName', { name: title }),
-              )
+              const copy = duplicateLesson(store, lesson.id, t('own.copyName', { name: title }))
               if (!copy) return
               say(t('own.duplicated'))
               void navigate({ to: '/lessons/$lessonId', params: { lessonId: copy } })

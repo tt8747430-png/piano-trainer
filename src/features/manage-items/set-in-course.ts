@@ -1,8 +1,8 @@
-import { type LearnerCoursesStore } from '@/entities/course'
-import { saveDeviceCourse } from './save-course'
+import { type CoursesStore } from '@/entities/course'
+import { saveCourse } from './save-course'
 
 export function setInCourse(
-  store: LearnerCoursesStore,
+  store: CoursesStore,
   id: string,
   lessonId: string,
   inIt: boolean,
@@ -12,5 +12,5 @@ export function setInCourse(
   const lessons = inIt
     ? [...course.lessons, lessonId]
     : course.lessons.filter((each) => each !== lessonId)
-  return saveDeviceCourse(store, { ...course, lessons })
+  return saveCourse(store, { ...course, lessons })
 }

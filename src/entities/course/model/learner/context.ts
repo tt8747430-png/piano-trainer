@@ -1,8 +1,8 @@
 import { createStoreContext } from '@/shared/lib'
-import type { LearnerCoursesState } from './store'
+import type { CoursesState } from './store'
 
-const context = createStoreContext<LearnerCoursesState>('OwnLessons')
+const context = createStoreContext<CoursesState>('OwnLessons')
 
-export const LearnerCoursesProvider = context.Provider
-export const useDeviceCourses = context.useSelector
-export const useDeviceCoursesApi = context.useStoreApi
+export const CoursesProvider = context.Provider
+export const useCoursesState = context.useSelector
+export const useCoursesApi = context.useStoreApi
