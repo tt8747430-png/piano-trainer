@@ -68,5 +68,8 @@ The commands are in `package.json`. `npm run build` pulls the content snapshot f
 ## Learned rules
 
 - When refactoring, also rename old, legacy, or outdated names, not just restructure the code.
+- Never stop to wait for the owner. An interrupted command or an unanswered question is not a stop: decide and
+  continue. Only the owner's word "stop" ends the work. Ask only what is truly the owner's (security, secrets,
+  accounts, hosting); build everything else and list open questions at the end.
 
 <!-- end claude-reflect -->
