@@ -1,21 +1,25 @@
 import {
-  isPersonalSongId,
+  songMusic,
   withMoment,
   type HistoryStore,
   type Moment,
   type PiecesStore,
+  type Songs,
 } from '@/entities/piece'
-import { saveMusic } from './save-music'
 
 export function restoreMoment(
-  pieces: PiecesStore,
-  history: HistoryStore,
+  { songs, pieces, history }: { songs: Songs; pieces: PiecesStore; history: HistoryStore },
   key: string,
   moment: Moment,
   at: number,
 ): () => void {
-  const before = { pieces: pieces.getState(), moments: history.getState().moments[key] }
-  if (isPersonalSongId(key)) saveMusic(pieces, { kind: 'song', id: key }, moment.music)
+  const editing = songs.editing(key)
+  const before = {
+    music: songMusic(songs, key),
+    versions: pieces.getState().versions,
+    moments: history.getState().moments[key],
+  }
+  if (editing) editing.saveMusic(key, moment.music)
   else pieces.setState((state) => ({ versions: { ...state.versions, [key]: moment.music } }))
   history.setState((state) => ({
     moments: {
@@ -31,7 +35,8 @@ export function restoreMoment(
     },
   }))
   return () => {
-    pieces.setState({ songs: before.pieces.songs, versions: before.pieces.versions })
+    if (editing && before.music) editing.saveMusic(key, before.music)
+    else pieces.setState({ versions: before.versions })
     history.setState((state) => ({
       moments: { ...state.moments, ...(before.moments ? { [key]: before.moments } : {}) },
     }))

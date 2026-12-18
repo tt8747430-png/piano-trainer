@@ -7,7 +7,6 @@ import { recordingOf } from './recording-file'
 import { asChartPiece } from './degree-chart'
 import { factsOf } from './facts'
 import type { PieceMusic } from './music'
-import type { PersonalSong } from './personal-song'
 import { publishedVersionsOf } from './chart'
 import { NO_VERSIONS, publishedOfVersion, type SongVersions } from './song-versions'
 import {
@@ -60,6 +59,7 @@ interface Catalog {
   readonly plans: readonly SongCollectionPlan[]
   readonly plannedPieceIds: ReadonlySet<string>
   readonly index: ReadonlyMap<string, Entry>
+  readonly entries: readonly Entry[]
   readonly songCollections: readonly Collection[]
   readonly plannedSongCollections: readonly Collection[]
   readonly otherCollections: readonly Collection[]
@@ -116,6 +116,7 @@ function catalog(): Catalog {
     plans,
     plannedPieceIds,
     index,
+    entries: [...index.values()],
     plannedSongCollections,
     songCollections: plannedSongCollections.map((collection) => {
       const added = made.filter((song) => song.collection === collection.id)
@@ -140,6 +141,8 @@ export const isSongCollectionId = (value: unknown): value is string =>
   typeof value === 'string' && songCollections().some((collection) => collection.id === value)
 
 const entryIndex = (): ReadonlyMap<string, Entry> => catalog().index
+
+export const catalogEntries = (): readonly Entry[] => catalog().entries
 
 export const allCollections = (): readonly Collection[] => [
   ...catalog().songCollections,
@@ -206,11 +209,6 @@ export const selectRecordingSync = (
   state: Pick<PiecesState, 'recordingSync'>,
   id: string,
 ): number => state.recordingSync[id] ?? 0
-
-export const selectPersonalSong = (
-  state: Pick<PiecesState, 'songs'>,
-  id: string,
-): PersonalSong | undefined => state.songs.find((song) => song.id === id)
 
 export const choosableChordSize = (piece: Piece): ChordSize | null =>
   isDegreePiece(piece) && piece.chordSize.choosable ? piece.chordSize.default : null

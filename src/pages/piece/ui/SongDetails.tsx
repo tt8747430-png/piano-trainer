@@ -15,17 +15,16 @@ import {
   songCredit,
   songFacts,
   useCreditNames,
-  usePiecesStoreApi,
   withSongCredit,
   withSongFacts,
   type ChartPiece,
-  type PersonalSongId,
   type Piece,
+  type SongEditing,
   type SongCredit,
   type SongFacts,
 } from '@/entities/piece'
 import { STAGES, StageMark, type Stage } from '@/entities/step'
-import { useOriginalDraft, setSongCredit, setSongFacts } from '@/features/edit-score'
+import { useOriginalDraft } from '@/features/edit-score'
 import { setSongDetails } from '@/features/manage-items'
 import { useLocale, useListFormat } from '@/shared/i18n'
 import { Group, InfoTip, RowFace } from '@/shared/ui'
@@ -44,29 +43,28 @@ interface SongWrites {
 
 export function SongDetails({
   piece,
-  own,
+  editable,
   original,
 }: {
   piece: Piece
-  own: { readonly piece: ChartPiece; readonly id: PersonalSongId } | null
+  editable: { readonly piece: ChartPiece; readonly editing: SongEditing } | null
   original: ChartPiece | null
 }) {
-  if (own) return <OwnSongDetails piece={own.piece} id={own.id} />
+  if (editable) return <EditableSongDetails piece={editable.piece} editing={editable.editing} />
   if (original) return <OriginalSongDetails piece={original} />
   return <DetailsCard piece={piece} writes={null} />
 }
 
-function OwnSongDetails({ piece, id }: { piece: ChartPiece; id: PersonalSongId }) {
+function EditableSongDetails({ piece, editing }: { piece: ChartPiece; editing: SongEditing }) {
   const locale = useLocale()
-  const store = usePiecesStoreApi()
   return (
     <DetailsCard
       piece={piece}
       writes={{
         song: piece,
         facts: (patch) =>
-          setSongFacts(store, id, { ...songFacts(piece, locale), ...patch }, locale),
-        credit: (field, text) => setSongCredit(store, id, field, text),
+          editing.setFacts(piece.id, { ...songFacts(piece, locale), ...patch }, locale),
+        credit: (field, text) => editing.setCredit(piece.id, field, text),
       }}
     />
   )

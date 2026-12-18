@@ -2,8 +2,7 @@ import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Music, Plus } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePiecesStoreApi, type SharedSong } from '@/entities/piece'
-import { addSong } from '@/features/manage-items'
+import { useSongMaking, type SharedSong } from '@/entities/piece'
 import { readSongLink } from '@/features/share'
 import { BackButton, ButtonLink, Fab, FloatingActions, Said, ScreenHeader } from '@/shared/ui'
 import { SongPreview } from '@/widgets/score-view'
@@ -16,7 +15,7 @@ type Reading =
 export function SharedSongPage() {
   const { t } = useTranslation('songs')
   const { song: data } = useSearch({ from: '/shell/songs/shared' })
-  const pieces = usePiecesStoreApi()
+  const making = useSongMaking()
   const navigate = useNavigate()
   const [reading, setReading] = useState<Reading>({ kind: 'reading' })
   useEffect(() => {
@@ -31,10 +30,10 @@ export function SharedSongPage() {
   const added = useRef(false)
   const [adding, setAdding] = useState(false)
   const add = (song: SharedSong) => {
-    if (added.current) return
+    if (added.current || !making) return
     added.current = true
     setAdding(true)
-    const id = addSong(pieces, song)
+    const id = making.add(song)
     void navigate({ to: '/songs/$pieceId', params: { pieceId: id }, replace: true })
   }
   const title = reading.kind === 'song' ? reading.song.title : t('shared.title')

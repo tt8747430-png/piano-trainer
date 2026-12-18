@@ -1,17 +1,17 @@
 import {
-  isPersonalSongId,
   musicOf,
   pieceKey,
-  selectPersonalSong,
   selectVersion,
   selectVersionMusic,
+  songMusic,
   versionableEntry,
   type ChartPiece,
   type Listing,
-  type PersonalSongId,
   type PieceId,
   type PieceMusic,
   type PiecesState,
+  type SongEditing,
+  type Songs,
   readDraft,
   writeDraft,
 } from '@/entities/piece'
@@ -30,7 +30,8 @@ export type EditorTarget =
     }
   | {
       readonly kind: 'song'
-      readonly id: PersonalSongId
+      readonly id: PieceId
+      readonly editing: SongEditing
       readonly music: PieceMusic & { readonly title: string }
       readonly ver?: string
     }
@@ -50,12 +51,11 @@ export type EditorTarget =
       readonly close: () => void
     }
 
-function mainTarget(state: PiecesState, id: string): EditorTarget | undefined {
-  if (isPersonalSongId(id)) {
-    const song = selectPersonalSong(state, id)
-    if (!song) return undefined
-    const { id: _id, ...music } = song
-    return { kind: 'song', id, music }
+function mainTarget(songs: Songs, state: PiecesState, id: string): EditorTarget | undefined {
+  const editing = songs.editing(id)
+  if (editing) {
+    const music = songMusic(songs, id)
+    return music ? { kind: 'song', id, editing, music } : undefined
   }
   const entry = versionableEntry(id)
   if (!entry) return undefined
@@ -66,15 +66,16 @@ function mainTarget(state: PiecesState, id: string): EditorTarget | undefined {
 }
 
 export function editorTarget(
+  songs: Songs,
   state: PiecesState,
   id: string,
   ver?: string,
 ): EditorTarget | undefined {
-  const main = mainTarget(state, id)
-  const own = selectVersionMusic(state, id, ver)
-  if (!main || !own || !ver) return main
-  if (main.kind === 'song') return { ...main, music: { ...own, title: main.music.title }, ver }
-  if (main.kind === 'version') return { ...main, music: own, ver }
+  const main = mainTarget(songs, state, id)
+  const saved = selectVersionMusic(state, id, ver)
+  if (!main || !saved || !ver) return main
+  if (main.kind === 'song') return { ...main, music: { ...saved, title: main.music.title }, ver }
+  if (main.kind === 'version') return { ...main, music: saved, ver }
   return main
 }
 
@@ -98,21 +99,22 @@ export const exampleTarget = (
   close,
 })
 
-export function savedMusic(state: PiecesState, target: EditorTarget): PieceMusic | undefined {
+export function savedMusic(
+  songs: Songs,
+  state: PiecesState,
+  target: EditorTarget,
+): PieceMusic | undefined {
   if (target.kind === 'original' || target.kind === 'example') return undefined
   if (target.ver) return selectVersionMusic(state, target.id, target.ver)
   if (target.kind === 'version') return selectVersion(state, target.id) ?? target.original
-  const song = selectPersonalSong(state, target.id)
-  if (!song) return undefined
-  const { id: _id, ...music } = song
-  return music
+  return songMusic(songs, target.id)
 }
 
 export const savingTo = (
   target: Exclude<EditorTarget, { kind: 'original' | 'example' }>,
 ): MusicTarget =>
   target.ver
-    ? { kind: 'own', id: target.id, version: target.ver }
+    ? { kind: 'saved-version', id: target.id, version: target.ver }
     : target.kind === 'song'
-      ? { kind: 'song', id: target.id }
+      ? { kind: 'song', id: target.id, editing: target.editing }
       : { kind: 'version', id: target.id, original: target.original }

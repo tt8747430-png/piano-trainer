@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { type FormEvent, type ReactNode, useId, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi, type FolderId } from '@/entities/library'
-import { TITLE_MAX, usePiecesStoreApi } from '@/entities/piece'
+import { editableSongs, TITLE_MAX, useSongsRepository } from '@/entities/piece'
 import {
   makeSong,
   PIANO_ONLY,
@@ -63,7 +63,7 @@ export function NewSongSheet({
   const { t } = useTranslation('songs')
   const newSongId = useId()
   const keyName = useKeyName()
-  const store = usePiecesStoreApi()
+  const songs = useSongsRepository()
   const library = useLibraryStoreApi()
   const navigate = useNavigate()
   const [title, setTitle] = useState('')
@@ -96,12 +96,12 @@ export function NewSongSheet({
     await navigate({ to: '/edit/$pieceId', params: { pieceId: made.value } })
   }
   const make = () => {
-    const id = makeSong(store, { title, key, meter, ...start })
+    const id = songs.making && makeSong(songs.making, { title, key, meter, ...start })
     if (!id) return
     if (folder)
       moveTo(
         library,
-        libraryCatalog({ personalSongs: store.getState().songs }),
+        libraryCatalog({ personalSongs: editableSongs(songs) }),
         { songs: [id], folders: [] },
         folder,
       )

@@ -9,9 +9,11 @@ const collections = (): LibraryCatalog['collections'] =>
     songs: entries.map((entry) => entry.id),
   }))
 
-export const libraryCatalog = (own: {
+export const libraryCatalog = ({
+  personalSongs,
+}: {
   readonly personalSongs: readonly { readonly id: PieceId }[]
 }): LibraryCatalog => ({
   collections: collections(),
-  personalSongs: own.personalSongs.map((song) => song.id),
+  personalSongs: personalSongs.map((song) => song.id),
 })

@@ -157,7 +157,6 @@ export {
 } from './make-song'
 export { resetVersion } from './reset-version'
 export { saveMusic, type MusicTarget } from './save-music'
-export { setSongCredit, setSongFacts } from './set-song-facts'
 export { syncRecording } from './sync-recording'
 export { useCreateBuiltInSong } from './create-built-in-song'
 export { restoreMoment } from './restore-moment'

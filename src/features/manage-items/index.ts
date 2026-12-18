@@ -50,7 +50,6 @@ export {
   replyToComment,
   restoreComments,
 } from './comments'
-export { addSong } from './add-song'
 export { importSong } from './import-song'
 export { useDuplicateSong } from './use-duplicate-song'
 export {

@@ -1,9 +1,9 @@
 import {
   isDegreePiece,
-  isPersonalSongId,
   musicOf,
   type Piece,
   SONG_VERSIONS,
+  type Songs,
   type SongVersion,
 } from '@/entities/piece'
 import type { RememberedView } from '@/entities/views'
@@ -28,11 +28,12 @@ function playedAs(_piece: Piece, remembered: RememberedView | undefined): Played
 }
 
 export function songToShare(
+  songs: Songs,
   piece: Piece,
   title: string,
   remembered: RememberedView | undefined,
 ): SongToShare | null {
-  if (!isPersonalSongId(piece.id))
+  if (!songs.editing(piece.id))
     return { kind: 'piece', id: piece.id, title, played: playedAs(piece, remembered) }
-  return isDegreePiece(piece) ? null : { kind: 'own', song: { title, music: musicOf(piece) } }
+  return isDegreePiece(piece) ? null : { kind: 'music', song: { title, music: musicOf(piece) } }
 }

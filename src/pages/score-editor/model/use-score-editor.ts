@@ -5,6 +5,7 @@ import {
   sameMusic,
   useHistoryStoreApi,
   usePiecesStoreApi,
+  useSongsRepository,
   barAt,
   barsOf,
   readDraft,
@@ -107,6 +108,7 @@ export function useScoreEditor(
 ): ScoreEditorValue {
   useWakeLock()
   const pieces = usePiecesStoreApi()
+  const songs = useSongsRepository()
   const moments = useHistoryStoreApi()
   const locale = useLocale()
   const editorKeys = useEditorKeys()
@@ -152,12 +154,12 @@ export function useScoreEditor(
   useEffect(
     () =>
       pieces.subscribe((state) => {
-        const now = savedMusic(state, target)
+        const now = savedMusic(songs, state, target)
         if (!now || sameMusic(now, saved.music)) return
         saved.music = now
         store.replace(readDraft(now))
       }),
-    [pieces, store, target, saved],
+    [pieces, songs, store, target, saved],
   )
   const setSearch = useSetSearch<EditSearch>()
   const goToBar = useCallback(
@@ -195,7 +197,7 @@ export function useScoreEditor(
     useStore(store, (state) => state.draft.title) ??
     (target.kind === 'song' ? target.music.title : entryTitles(target.entry, locale).primary)
 
-  const takes = useEditorTakes(target.id, store, title)
+  const takes = useEditorTakes(target, store, title)
   const recording = takes.stage !== 'idle'
 
   const away = menu || creditsFrom !== null || (takes.open && !recording)

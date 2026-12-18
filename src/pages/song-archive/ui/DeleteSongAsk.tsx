@@ -1,6 +1,6 @@
 import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi } from '@/entities/library'
-import { entryTitles, usePiecesStoreApi, useRepertoire, type PieceId } from '@/entities/piece'
+import { entryTitles, useRepertoire, useSongsRepository, type PieceId } from '@/entities/piece'
 import { useTakesStoreApi } from '@/entities/take'
 import { emptyTrash } from '@/features/manage-items'
 import { useLocale } from '@/shared/i18n'
@@ -20,7 +20,7 @@ export function DeleteSongAsk({
   const { t } = useTranslation('songs')
   const locale = useLocale()
   const library = useLibraryStoreApi()
-  const pieces = usePiecesStoreApi()
+  const repository = useSongsRepository()
   const takes = useTakesStoreApi()
   const repertoire = useRepertoire()
   const all = songs === 'all'
@@ -48,7 +48,11 @@ export function DeleteSongAsk({
       cancel={t('trash.cancel')}
       onConfirm={() => {
         if (songs === null) return
-        emptyTrash({ library, pieces, takes }, libraryCatalog(repertoire), all ? undefined : songs)
+        emptyTrash(
+          { library, songs: repository, takes },
+          libraryCatalog(repertoire),
+          all ? undefined : songs,
+        )
         onDeleted?.()
       }}
     />

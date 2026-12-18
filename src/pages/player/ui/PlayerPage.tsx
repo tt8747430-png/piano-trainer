@@ -7,7 +7,6 @@ import {
   entryTitles,
   isDegreePiece,
   isLeadSheet,
-  isPersonalSongId,
   isPiece,
   musicOf,
   printedHeader,
@@ -20,6 +19,7 @@ import {
   usePieces,
   usePiecesStoreApi,
   useRepertoire,
+  useSongEditing,
   type Annotation,
   type Piece,
   pieceKey,
@@ -143,7 +143,8 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
     if (search.bar !== undefined) openAt(search.bar)
   }, [search.bar])
   const shareSong = useShareSong()
-  const sharing: SongToShare | null = !isPersonalSongId(piece.id)
+  const editing = useSongEditing(piece.id)
+  const sharing: SongToShare | null = !editing
     ? {
         kind: 'piece',
         id: piece.id,
@@ -152,7 +153,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
       }
     : isDegreePiece(piece)
       ? null
-      : { kind: 'own', song: { title, music: musicOf(piece) } }
+      : { kind: 'music', song: { title, music: musicOf(piece) } }
   const share = sharing
     ? {
         onSelect: () => shareSong(sharing),

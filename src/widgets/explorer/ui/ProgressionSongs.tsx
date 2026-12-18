@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useId, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { collectionPieces, entryTitles, useRepertoire, type Piece } from '@/entities/piece'
+import { collectionPieces, entryTitles, isPiece, useRepertoire, type Piece } from '@/entities/piece'
 import { heardLine, songsWith, type SongPlace } from '@/entities/progression-library'
 import { loopParam } from '@/features/playback'
 import { useLocale } from '@/shared/i18n'
@@ -28,7 +28,7 @@ export function ProgressionSongs({
   const songs = useMemo(() => {
     const pieces: Piece[] = [
       ...collectionPieces().flatMap((each) => repertoire.piece(each.id) ?? []),
-      ...repertoire.personalSongs,
+      ...repertoire.personalSongs.filter(isPiece),
     ].filter((piece) => piece.kind === 'song')
     return songsWith(pieces, numerals, minor)
   }, [repertoire, numerals, minor])

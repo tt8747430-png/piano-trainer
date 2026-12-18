@@ -27,7 +27,14 @@ import {
   PatternsStateProvider,
   personalPatternSource,
 } from '@/entities/pattern'
-import { createPiecesStore, PiecesStoreProvider } from '@/entities/piece'
+import {
+  catalogSongSource,
+  composeSongs,
+  createPiecesStore,
+  personalSongSource,
+  PiecesStoreProvider,
+  SongsProvider,
+} from '@/entities/piece'
 import {
   createPracticeLibraryStore,
   PracticeLibraryStoreProvider,
@@ -43,6 +50,8 @@ await allLocalesReady()
 
 async function shownInItsOwnRouter(onClose = () => {}) {
   const views = createViewsStore()
+  const pieces = createPiecesStore()
+  const songs = composeSongs([catalogSongSource, personalSongSource(pieces)])
   const root = createRootRouteWithContext<{ views: ViewsStore }>()({
     component: () => <SearchPalette initial="" onClose={onClose} />,
   })
@@ -59,10 +68,12 @@ async function shownInItsOwnRouter(onClose = () => {}) {
             <PracticeLibraryStoreProvider store={createPracticeLibraryStore()}>
               <LessonsProvider repository={lessons}>
                 <CoursesProvider repository={courses}>
-                  <PiecesStoreProvider store={createPiecesStore()}>
-                    <LibraryStoreProvider store={createLibraryStore()}>
-                      <RouterProvider router={router} />
-                    </LibraryStoreProvider>
+                  <PiecesStoreProvider store={pieces}>
+                    <SongsProvider repository={songs}>
+                      <LibraryStoreProvider store={createLibraryStore()}>
+                        <RouterProvider router={router} />
+                      </LibraryStoreProvider>
+                    </SongsProvider>
                   </PiecesStoreProvider>
                 </CoursesProvider>
               </LessonsProvider>

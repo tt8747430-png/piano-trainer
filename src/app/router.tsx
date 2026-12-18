@@ -14,7 +14,7 @@ import type { LibraryStore } from '@/entities/library'
 import type { Courses } from '@/entities/course'
 import type { Lessons } from '@/entities/lesson'
 import type { PracticeLibraryStore } from '@/entities/practice-library'
-import type { PiecesStore } from '@/entities/piece'
+import type { PiecesStore, Songs } from '@/entities/piece'
 import type { TakesStore } from '@/entities/take'
 import type { ViewsStore } from '@/entities/views'
 import type { ContentPort } from '@/shared/api/content'
@@ -136,6 +136,7 @@ export interface RouterContext {
   readonly patterns: Patterns
   readonly personalPatterns: PersonalPatternsStore
   readonly pieces: PiecesStore
+  readonly songs: Songs
   readonly takes: TakesStore
   readonly library: LibraryStore
   readonly practiceLibrary: PracticeLibraryStore
@@ -453,7 +454,7 @@ const pieceRoute = createRoute({
   notFoundComponent: notFoundIn('songs'),
   beforeLoad: async ({ params, context }) => {
     const { entryIn, shelfOf } = await songsScreens()
-    const entry = entryIn(context.pieces.getState(), params.pieceId)
+    const entry = entryIn(context.songs, context.pieces.getState(), params.pieceId)
     if (!entry || shelfOf(entry.kind) !== 'songs') throw notFound()
     await ensureContent(context.content, 'piece', params.pieceId)
   },
@@ -466,8 +467,8 @@ const folderRoute = createRoute({
   ...folderSearch,
   beforeLoad: async ({ params, context }) => {
     const { folderIn } = await songsScreens()
-    const { pieces, library } = context
-    if (!folderIn(pieces.getState(), library.getState(), params.folderId)) throw notFound()
+    const { songs, library } = context
+    if (!folderIn(songs, library.getState(), params.folderId)) throw notFound()
   },
   component: lazyRouteComponent(songsScreens, 'FolderPage'),
 })
@@ -477,8 +478,8 @@ const folderArchivedRoute = createRoute({
   notFoundComponent: notFoundIn('songs'),
   beforeLoad: async ({ params, context }) => {
     const { folderIn } = await songsScreens()
-    const { pieces, library } = context
-    if (!folderIn(pieces.getState(), library.getState(), params.folderId)) throw notFound()
+    const { songs, library } = context
+    if (!folderIn(songs, library.getState(), params.folderId)) throw notFound()
   },
   component: lazyRouteComponent(songsScreens, 'FolderArchivedPage'),
 })
@@ -505,7 +506,8 @@ const sectionRoute = createRoute({
   beforeLoad: async ({ params, context }) => {
     const { sectionIn } = await songsScreens()
     const { pieceId, section } = params
-    if (!sectionIn(context.pieces.getState(), pieceId, section, 'songs')) throw notFound()
+    if (!sectionIn(context.songs, context.pieces.getState(), pieceId, section, 'songs'))
+      throw notFound()
     await ensureContent(context.content, 'piece', pieceId)
   },
   component: lazyRouteComponent(songsScreens, 'SectionPage'),
@@ -564,7 +566,8 @@ const studyRoute = createRoute({
   notFoundComponent: notFoundIn('accompaniment'),
   beforeLoad: async ({ params, context }) => {
     const { entryIn } = await songsScreens()
-    if (entryIn(context.pieces.getState(), params.pieceId)?.kind !== 'study') throw notFound()
+    if (entryIn(context.songs, context.pieces.getState(), params.pieceId)?.kind !== 'study')
+      throw notFound()
     await ensureContent(context.content, 'piece', params.pieceId)
   },
   component: lazyRouteComponent(songsScreens, 'PiecePage'),
@@ -576,7 +579,8 @@ const studySectionRoute = createRoute({
   beforeLoad: async ({ params, context }) => {
     const { sectionIn } = await songsScreens()
     const { pieceId, section } = params
-    if (!sectionIn(context.pieces.getState(), pieceId, section, 'practice')) throw notFound()
+    if (!sectionIn(context.songs, context.pieces.getState(), pieceId, section, 'practice'))
+      throw notFound()
     await ensureContent(context.content, 'piece', pieceId)
   },
   component: lazyRouteComponent(songsScreens, 'SectionPage'),
@@ -793,7 +797,8 @@ const playerRoute = createRoute({
   staticData: { remembered: true },
   beforeLoad: async (context) => {
     const { pieceIn } = await playerScreens()
-    if (!pieceIn(context.context.pieces.getState(), context.params.pieceId)) throw notFound()
+    if (!pieceIn(context.context.songs, context.context.pieces.getState(), context.params.pieceId))
+      throw notFound()
     await ensureContent(context.context.content, 'piece', context.params.pieceId)
     restorePiece(context)
   },
@@ -868,7 +873,7 @@ const editRoute = createRoute({
   ...editSearch,
   beforeLoad: async ({ params, context }) => {
     const { editableIn } = await playerScreens()
-    if (!editableIn(context.pieces.getState(), params.pieceId)) return
+    if (!editableIn(context.songs, context.pieces.getState(), params.pieceId)) return
     await ensureContent(context.content, 'piece', params.pieceId)
   },
   component: lazyRouteComponent(playerScreens, 'ScoreEditorPage'),
@@ -880,7 +885,7 @@ const takeRoute = createRoute({
   notFoundComponent: TakeNotFound,
   beforeLoad: async ({ params, context }) => {
     const { editableIn, takeIn } = await playerScreens()
-    if (!editableIn(context.pieces.getState(), params.pieceId)) {
+    if (!editableIn(context.songs, context.pieces.getState(), params.pieceId)) {
       throw notFound({ routeId: rootRouteId })
     }
     if (!takeIn(context.takes.getState(), params.pieceId, params.takeId)) throw notFound()
@@ -1009,6 +1014,7 @@ export function createAppRouter({
   patterns,
   personalPatterns,
   pieces,
+  songs,
   takes,
   library,
   practiceLibrary,
@@ -1024,6 +1030,7 @@ export function createAppRouter({
       patterns,
       personalPatterns,
       pieces,
+      songs,
       takes,
       library,
       practiceLibrary,

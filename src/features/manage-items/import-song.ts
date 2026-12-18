@@ -1,19 +1,19 @@
 import { libraryCatalog, type FolderId, type LibraryStore } from '@/entities/library'
-import type { PersonalSongId, PiecesStore, SharedSong } from '@/entities/piece'
-import { addSong } from './add-song'
+import { editableSongs, type SharedSong, type Songs } from '@/entities/piece'
 import { moveTo } from './move-to'
 
 export function importSong(
-  pieces: PiecesStore,
+  songs: Songs,
   library: LibraryStore,
   song: SharedSong,
   folder: FolderId | null,
-): PersonalSongId {
-  const id = addSong(pieces, song)
+): string | null {
+  const id = songs.making?.add(song)
+  if (id === undefined) return null
   if (folder)
     moveTo(
       library,
-      libraryCatalog({ personalSongs: pieces.getState().songs }),
+      libraryCatalog({ personalSongs: editableSongs(songs) }),
       { songs: [id], folders: [] },
       folder,
     )

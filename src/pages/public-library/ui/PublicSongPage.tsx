@@ -1,6 +1,6 @@
 import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { CloudOff, Flag, FolderOpen, Plus, SearchX, TriangleAlert } from 'lucide-react'
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useSyncExternalStore } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   figureBook,
@@ -9,14 +9,7 @@ import {
   usePatternMaking,
   type SharedPattern,
 } from '@/entities/pattern'
-import {
-  pieceKey,
-  readSharedSong,
-  usePieces,
-  usePiecesStoreApi,
-  type SharedSong,
-} from '@/entities/piece'
-import { addSong } from '@/features/manage-items'
+import { pieceKey, readSharedSong, useSongsRepository, type SharedSong } from '@/entities/piece'
 import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicRating } from '@/shared/api/public-library'
 import { localText, useKeyName, useLocale } from '@/shared/i18n'
@@ -78,7 +71,7 @@ export function PublicSongPage() {
   const { itemId } = useParams({ from: '/shell/songs/public/$itemId' })
   const library = usePublicLibrary()
   const { account } = useAccount()
-  const pieces = usePiecesStoreApi()
+  const songs = useSongsRepository()
   const making = usePatternMaking()
   const locale = useLocale()
   const navigate = useNavigate()
@@ -92,7 +85,7 @@ export function PublicSongPage() {
   const author = useAuthorName(
     reading.kind === 'song' || reading.kind === 'pattern' ? reading.entry : { authorName: '' },
   )
-  const copied = usePieces((state) => state.songs.find((song) => song.publicId === itemId)?.id)
+  const copied = useSyncExternalStore(songs.subscribe, () => songs.making?.copiedFrom(itemId))
   const editable = useEditablePatterns()
   const keptPattern =
     reading.kind === 'pattern'
@@ -101,7 +94,8 @@ export function PublicSongPage() {
         )?.id
       : undefined
   const add = () => {
-    if (reading.kind === 'song' && !copied) addSong(pieces, reading.song, author, itemId)
+    if (reading.kind === 'song' && !copied)
+      songs.making?.add(reading.song, { author, publicId: itemId })
     else if (reading.kind === 'pattern' && !keptPattern && !making?.create(reading.pattern)) return
     if (account) void library.save(itemId)
   }

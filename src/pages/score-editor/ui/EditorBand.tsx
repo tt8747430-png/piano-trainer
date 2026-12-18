@@ -26,7 +26,14 @@ import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { useAccount } from '@/shared/lib/account'
 import { transposedKey } from '@/shared/lib/music'
 import type { MenuItem } from '@/shared/ui'
-import { fullLayout, playersOf, type Piece, barAt, type Draft } from '@/entities/piece'
+import {
+  fullLayout,
+  playersOf,
+  useSongsRepository,
+  type Piece,
+  barAt,
+  type Draft,
+} from '@/entities/piece'
 import {
   PhoneScoreBand,
   RECALL_COMBO,
@@ -87,9 +94,10 @@ export function EditorBand({
   const pageSize = useEditorState((state) => fullLayout(state.draft.layouts.score).pageSize)
   const [popped, setPopped] = useState<Popped | null>(null)
   const shareSong = useShareSong()
+  const songs = useSongsRepository()
   const songFiles = useSongFiles()
   const exportItemsOf = useExportItems()
-  const sharing = played ? songToShare(played, meta.title, undefined) : null
+  const sharing = played ? songToShare(songs, played, meta.title, undefined) : null
   const duplicate = useDuplicateSong(played, meta.title)
   const [moves, setMoves] = useState<readonly { by: number; draft: Draft }[]>([])
   const by = useEditorState((state) => {

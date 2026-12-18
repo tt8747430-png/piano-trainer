@@ -2,7 +2,7 @@ import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi, type FolderId } from '@/entities/library'
-import { usePiecesStoreApi } from '@/entities/piece'
+import { editableSongs, useSongsRepository } from '@/entities/piece'
 import {
   RECORDER_COUNT_INS,
   selectRecorder,
@@ -35,7 +35,7 @@ export function RecordSheet({
 }) {
   const { t } = useTranslation('songs')
   const { t: common } = useTranslation('common')
-  const store = usePiecesStoreApi()
+  const songs = useSongsRepository()
   const library = useLibraryStoreApi()
   const settings = useSettingsStoreApi()
   const navigate = useNavigate()
@@ -46,25 +46,27 @@ export function RecordSheet({
   const start = () => {
     const title = nextName(
       t('recording.name'),
-      store.getState().songs.map((song) => song.title),
+      editableSongs(songs).map((song) => song.title),
     )
-    const id = makeSong(store, {
-      title,
-      key: C_MAJOR,
-      meter: '4/4',
-      staves: PIANO_ONLY,
-      tempo,
-      tempoUnit: '4',
-      tempoText: null,
-      bars: START_BARS,
-      timeSymbol: false,
-      pickup: 0,
-    })
+    const id =
+      songs.making &&
+      makeSong(songs.making, {
+        title,
+        key: C_MAJOR,
+        meter: '4/4',
+        staves: PIANO_ONLY,
+        tempo,
+        tempoUnit: '4',
+        tempoText: null,
+        bars: START_BARS,
+        timeSymbol: false,
+        pickup: 0,
+      })
     if (!id) return
     if (folder)
       moveTo(
         library,
-        libraryCatalog({ personalSongs: store.getState().songs }),
+        libraryCatalog({ personalSongs: editableSongs(songs) }),
         { songs: [id], folders: [] },
         folder,
       )

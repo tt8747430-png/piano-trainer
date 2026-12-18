@@ -1,6 +1,6 @@
 import { useEffect } from 'react'
 import { useFolderName, useLibraryLayout } from '@/entities/library'
-import { entryTitles, useRepertoire } from '@/entities/piece'
+import { entryTitles, useRepertoire, useSongsRepository } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { useGroups } from '@/shared/lib/groups'
 import { folderShareOf } from './folder-share'
@@ -12,6 +12,7 @@ export function useKeepSharesCurrent(data: GroupsData, onWritten: () => void): v
   const port = useGroups()
   const layout = useLibraryLayout()
   const repertoire = useRepertoire()
+  const songs = useSongsRepository()
   const nameOf = useFolderName()
   const locale = useLocale()
   useEffect(() => {
@@ -25,6 +26,7 @@ export function useKeepSharesCurrent(data: GroupsData, onWritten: () => void): v
         const now = folderShareOf(
           folder,
           nameOf(folder),
+          songs,
           (id) => {
             const entry = repertoire.entry(id)
             return entry && entry.kind !== 'listing' ? entry : undefined
@@ -41,5 +43,5 @@ export function useKeepSharesCurrent(data: GroupsData, onWritten: () => void): v
       if (writes.length > 0) void Promise.all(writes).then(onWritten)
     }, SETTLE_MS)
     return () => clearTimeout(timer)
-  }, [data, layout, repertoire, nameOf, locale, port, onWritten])
+  }, [data, layout, repertoire, songs, nameOf, locale, port, onWritten])
 }

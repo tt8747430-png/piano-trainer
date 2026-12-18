@@ -1,6 +1,12 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { selectMoments, useHistory, useHistoryStoreApi, usePiecesStoreApi } from '@/entities/piece'
+import {
+  selectMoments,
+  useHistory,
+  useHistoryStoreApi,
+  usePiecesStoreApi,
+  useSongsRepository,
+} from '@/entities/piece'
 import { restoreMoment } from '@/features/edit-score'
 import { say } from '@/shared/ui'
 import { useMomentSaid } from '../model/use-moment-said'
@@ -17,6 +23,7 @@ export function useSongHistory(pieceId: string, title: string): SongHistory | nu
   const moments = useHistory(selectMoments(pieceId))
   const pieces = usePiecesStoreApi()
   const history = useHistoryStoreApi()
+  const songs = useSongsRepository()
   const said = useMomentSaid()
   const [shown, setShown] = useState(false)
   const newest = moments[0]
@@ -31,7 +38,7 @@ export function useSongHistory(pieceId: string, title: string): SongHistory | nu
         title={title}
         moments={moments}
         onRestore={(moment) => {
-          const undo = restoreMoment(pieces, history, pieceId, moment, Date.now())
+          const undo = restoreMoment({ songs, pieces, history }, pieceId, moment, Date.now())
           setShown(false)
           say(t('history.said', { when: said(moment.at, true) }), {
             label: t('common:undo'),

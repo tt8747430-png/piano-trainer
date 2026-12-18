@@ -1,11 +1,8 @@
 import { defaultPattern } from '@/entities/pattern'
 import {
   keyText,
-  personalSongId,
-  songTitle,
-  type PersonalSongId,
   type PieceMusic,
-  type PiecesStore,
+  type SongMaking,
   writeBar,
   writeHand,
   writeStaff,
@@ -156,24 +153,5 @@ export function chartStart(
   }
 }
 
-export function makeSong(store: PiecesStore, draft: SongDraft): PersonalSongId | null {
-  const title = songTitle(draft.title)
-  if (!title) return null
-  const { songs, nextSong, newLayout } = store.getState()
-  const id = personalSongId(nextSong)
-  store.setState({
-    songs: [
-      ...songs,
-      {
-        id,
-        title,
-        added: new Date().toISOString(),
-        ...chartStart(draft.key, draft.meter, draft),
-        ...(newLayout?.notation ? { notation: newLayout.notation } : {}),
-        ...(newLayout?.format ? { layouts: { score: newLayout.format } } : {}),
-      },
-    ],
-    nextSong: nextSong + 1,
-  })
-  return id
-}
+export const makeSong = (making: SongMaking, draft: SongDraft): string | null =>
+  making.create(draft.title, chartStart(draft.key, draft.meter, draft))
