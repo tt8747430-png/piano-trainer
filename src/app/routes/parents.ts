@@ -178,8 +178,8 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   },
   '/shell/play/progression': async ({ search }) => {
     const line = readProgressionsSearch({ p: search.p, key: search.key })
-    const { libraryLineId } = await import('./progression-place')
-    const progressionId = libraryLineId(line.p, line.key)
+    const { catalogLineId } = await import('./progression-place')
+    const progressionId = catalogLineId(line.p, line.key)
     return progressionId
       ? up({
           to: '/practice/progressions/$progressionId',
@@ -239,13 +239,13 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/practice/progressions/line': () => up({ to: '/practice/progressions' }),
   '/shell/practice/progressions/$progressionId': async (from) => {
     const { progressionPlace } = await import('./progression-place')
-    const place = progressionPlace(param(from, 'progressionId'))
+    const place = progressionPlace(from.context.progressions, param(from, 'progressionId'))
     return up({ to: '/practice/progressions', search: { place } })
   },
   '/shell/practice/progressions/$progressionId/edit': async (from) => {
     const { progressionPlace } = await import('./progression-place')
     const progressionId = param(from, 'progressionId')
-    return progressionPlace(progressionId) === 'all'
+    return progressionPlace(from.context.progressions, progressionId) === 'all'
       ? up({ to: '/practice/progressions' })
       : up({ to: '/practice/progressions/$progressionId', params: { progressionId } })
   },

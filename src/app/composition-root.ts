@@ -34,6 +34,12 @@ import {
   type PersonalStore,
 } from '@/entities/course'
 import { catalogLessonSource, composeLessons, type Lessons } from '@/entities/lesson'
+import {
+  catalogProgressionSource,
+  composeProgressions,
+  personalProgressionSource,
+  type Progressions,
+} from '@/entities/progression-library'
 import { createVoicingsStore, type VoicingsStore } from '@/entities/voicing-library'
 import {
   createPracticeLibraryStore,
@@ -137,6 +143,7 @@ export interface Repositories {
   readonly lessons: Lessons
   readonly courses: Courses
   readonly patterns: Patterns
+  readonly progressions: Progressions
 }
 
 export function createRepositories(stores: Stores, content: ContentPort): Repositories {
@@ -152,7 +159,11 @@ export function createRepositories(stores: Stores, content: ContentPort): Reposi
     catalogPatternSource,
     personalPatternSource(stores.personalPatterns),
   ])
-  return { lessons, courses, patterns }
+  const progressions = composeProgressions([
+    catalogProgressionSource,
+    personalProgressionSource(stores.practiceLibrary),
+  ])
+  return { lessons, courses, patterns, progressions }
 }
 
 export const createContentUpdates = (

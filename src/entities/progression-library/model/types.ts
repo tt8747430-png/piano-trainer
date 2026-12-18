@@ -1,5 +1,6 @@
 import * as v from 'valibot'
-import { readsAsNumerals } from '@/shared/lib/music'
+import type { LocalText } from '@/shared/i18n'
+import { readsAsNumerals, type ChordSize, type ChurchMode } from '@/shared/lib/music'
 import {
   chordSize,
   churchMode,
@@ -11,6 +12,22 @@ import {
 } from '@/shared/lib/schema'
 
 export type ProgressionStyle = string
+
+interface ProgressionDetails {
+  readonly id: string
+  readonly style: ProgressionStyle
+  readonly name: LocalText
+  readonly character?: LocalText
+  readonly pattern?: string
+  readonly size?: ChordSize
+  readonly mode?: ChurchMode
+}
+
+type ProgressionLines =
+  | { readonly major: string; readonly minor?: string }
+  | { readonly major?: undefined; readonly minor: string }
+
+export type Progression = ProgressionDetails & ProgressionLines
 
 const numerals = (published: boolean) =>
   published
@@ -45,10 +62,10 @@ const drafted = progressionSchemas(false)
 
 export const progressionSchema = published
 
-export type LibraryProgression = v.InferOutput<typeof published>
+export type CatalogProgression = v.InferOutput<typeof published>
 
-export const parseProgression = (id: string, body: unknown): Parsed<LibraryProgression> =>
+export const parseProgression = (id: string, body: unknown): Parsed<CatalogProgression> =>
   parseRow(published, id, body)
 
-export const parseProgressionDraft = (id: string, body: unknown): Parsed<LibraryProgression> =>
+export const parseProgressionDraft = (id: string, body: unknown): Parsed<CatalogProgression> =>
   parseRow(drafted, id, body)

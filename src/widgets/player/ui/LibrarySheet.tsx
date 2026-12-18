@@ -10,10 +10,11 @@ import {
   type SavedChordSheet,
 } from '@/entities/chord-sheet'
 import {
-  libraryByStyle,
-  libraryLine,
+  progressionLine,
   progressionMode,
-  type LibraryProgression,
+  progressionsByStyle,
+  useProgressions,
+  type Progression,
   type ProgressionStyle,
 } from '@/entities/progression-library'
 import { deleteSheet, duplicateSheet, renameSheet } from '@/features/manage-items'
@@ -77,14 +78,16 @@ export function LibrarySheet({
   minor: boolean
   onOpenSaved(sheet: SavedChordSheet): void
   onOpenSong(song: ChordSheetSong): void
-  onOpenProgression(progression: LibraryProgression): void
+  onOpenProgression(progression: Progression): void
   onSaveAs(): void
 }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
   const store = useChordSheetsStoreApi()
   const sheets = useChordSheets(selectSheets)
-  const groups = libraryByStyle().filter((group) => group.progressions.length > 0)
+  const groups = progressionsByStyle(useProgressions()).filter(
+    (group) => group.progressions.length > 0,
+  )
   const [style, setStyle] = useState<ProgressionStyle>(groups[0]?.style ?? '')
   const [renaming, setRenaming] = useState<{ id: string; name: string } | null>(null)
   const shown = groups.find((group) => group.style === style)?.progressions ?? []
@@ -209,7 +212,7 @@ export function LibrarySheet({
               <li key={progression.id}>
                 <PickRow
                   title={localText(progression.name, locale)}
-                  line={libraryLine(progression, inMinor)}
+                  line={progressionLine(progression, inMinor)}
                   onPick={() => onOpenProgression(progression)}
                 />
               </li>

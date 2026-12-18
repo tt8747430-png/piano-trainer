@@ -5,8 +5,7 @@ import type { FolderId } from '@/entities/library'
 import type { Lesson } from '@/entities/lesson'
 import type { BookPattern } from '@/entities/pattern'
 import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/piece'
-import type { OwnProgression } from '@/entities/practice-library'
-import { libraryByStyle, libraryLine, progressionMode } from '@/entities/progression-library'
+import { progressionLine, progressionMode, type Progression } from '@/entities/progression-library'
 import { localText, type Locale, type LocalText } from '@/shared/i18n'
 import { foldText, matchesQuery, WORD_BREAK, typedSearch } from '@/shared/lib'
 import {
@@ -16,9 +15,7 @@ import {
   isTableQuality,
   keyFromParam,
   note,
-  numeralsLine,
   parseNoteName,
-  parseNumerals,
   pitchClassOf,
   printedNote,
   printedSymbol,
@@ -98,7 +95,7 @@ export interface IndexSources {
   }[]
   readonly archived: ReadonlySet<PieceId>
   readonly patterns: readonly BookPattern[]
-  readonly progressions: readonly OwnProgression[]
+  readonly progressions: readonly Progression[]
   readonly lessons: readonly Lesson[]
   readonly courses: readonly Course[]
 }
@@ -205,21 +202,11 @@ export function indexEntries({
       words: [],
       target: { opens: 'scale', scale },
     })),
-    ...libraryByStyle()
-      .flatMap((style) => style.progressions)
-      .map((progression): IndexEntry => ({
-        id: `progressions:${progression.id}`,
-        kind: 'progressions',
-        ...named(progression.name, locale),
-        detail: libraryLine(progression, progressionMode(progression, false)),
-        target: { opens: 'progression', id: progression.id },
-      })),
     ...progressions.map((progression): IndexEntry => ({
       id: `progressions:${progression.id}`,
       kind: 'progressions',
-      title: progression.name,
-      detail: numeralsLine(parseNumerals(progression.line) ?? []),
-      words: [],
+      ...named(progression.name, locale),
+      detail: progressionLine(progression, progressionMode(progression, false)),
       target: { opens: 'progression', id: progression.id },
     })),
     ...patterns.map((pattern): IndexEntry => ({

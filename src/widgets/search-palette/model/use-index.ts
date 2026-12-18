@@ -4,7 +4,7 @@ import { archivedSongs, useFolderName, useLibraryLayout } from '@/entities/libra
 import { useCourses } from '@/entities/course'
 import { useLessons } from '@/entities/lesson'
 import { usePatterns } from '@/entities/pattern'
-import { selectOwnProgressions, usePracticeLibrary } from '@/entities/practice-library'
+import { useProgressions } from '@/entities/progression-library'
 import { allCollections, useRepertoire } from '@/entities/piece'
 import {
   allLocalesReady,
@@ -46,7 +46,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
   const patterns = usePatterns()
   const library = useLibraryLayout()
   const folderName = useFolderName()
-  const progressions = usePracticeLibrary(selectOwnProgressions)
+  const progressions = useProgressions()
   const lessons = useLessons()
   const courses = useCourses()
   return useMemo(

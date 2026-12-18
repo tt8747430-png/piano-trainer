@@ -1,8 +1,8 @@
 import {
-  libraryParam,
-  libraryProgression,
+  catalogProgressionOfLine,
   progressionMode,
-  type LibraryProgression,
+  progressionParam,
+  type Progression,
 } from '@/entities/progression-library'
 import type { ProgressionsSettings } from '@/entities/settings'
 import {
@@ -45,8 +45,8 @@ export const rowPosition = ({
   readonly inversion: Inversion
 } => (voicing === 'block' ? { inversion: 0, nearest: false } : { inversion, nearest: true })
 
-const viewProgression = (view: ProgressionsView): LibraryProgression | undefined =>
-  libraryProgression(view.p, keyFromParam(view.key).minor)
+const viewProgression = (view: ProgressionsView): Progression | undefined =>
+  catalogProgressionOfLine(view.p, keyFromParam(view.key).minor)
 
 export function changedView(
   view: ProgressionsView,
@@ -65,17 +65,17 @@ export function changedView(
   if (minor === keyFromParam(view.key).minor) return next
   const shown = viewProgression(view)
   return shown && progressionMode(shown, minor) === minor
-    ? { ...next, p: libraryParam(shown, minor) }
+    ? { ...next, p: progressionParam(shown, minor) }
     : next
 }
 
-function chosenView(view: ProgressionsView, progression: LibraryProgression): ProgressionsView {
+function chosenView(view: ProgressionsView, progression: Progression): ProgressionsView {
   const { tonic, minor } = keyFromParam(view.key)
   const mode = progressionMode(progression, minor)
   return {
     ...withoutMode(view),
     key: mode === minor ? view.key : keyParam(writtenKey({ tonic, minor: mode })),
-    p: libraryParam(progression, mode),
+    p: progressionParam(progression, mode),
     size: progression.size ?? view.size,
     ...(progression.mode ? { mode: progression.mode } : {}),
   }
@@ -118,29 +118,12 @@ const baseView = ({ size: _size, ...search }: ProgressionSearch): ProgressionsVi
   size: 'triads',
 })
 
-export function libraryView(
+export function progressionView(
   search: ProgressionSearch,
-  progression: LibraryProgression,
+  progression: Progression,
 ): ProgressionsView {
   const view = chosenView(baseView(search), progression)
   return search.size ? { ...view, size: search.size } : view
-}
-
-export interface KeptLine {
-  readonly line: string
-  readonly minor: boolean
-  readonly mode?: ChurchMode
-}
-
-export function keptView(search: ProgressionSearch, kept: KeptLine): ProgressionsView {
-  const { tonic, minor } = keyFromParam(search.key)
-  return {
-    ...baseView(search),
-    key: minor === kept.minor ? search.key : keyParam(writtenKey({ tonic, minor: kept.minor })),
-    p: kept.line,
-    size: search.size ?? 'triads',
-    ...(kept.mode ? { mode: kept.mode } : {}),
-  }
 }
 
 export const progressionSearch = ({ key, size, lead }: ProgressionsView): ProgressionSearch => ({

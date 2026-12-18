@@ -1,5 +1,12 @@
-import { readsAsNumerals } from '@/shared/lib/music'
 import type { StoreApi } from 'zustand/vanilla'
+import {
+  isPersonalProgressionId,
+  personalProgression,
+  personalProgressionId,
+  personalProgressionNumber,
+  type PersonalProgression,
+  type PersonalProgressionId,
+} from '@/entities/progression-library/@x/practice-library'
 import {
   createSavedStore,
   isRecord,
@@ -16,25 +23,16 @@ import {
   type Arrangement,
   type LibraryFolder,
 } from './arrangement'
-import {
-  isChurchMode,
-  isOwnProgressionId,
-  ownProgressionId,
-  ownProgressionName,
-  ownProgressionNumber,
-  type OwnProgression,
-  type OwnProgressionId,
-  type PracticeKind,
-} from './types'
+import type { PracticeKind } from './types'
 import { PRACTICE_LIBRARY_STEPS } from './steps'
 
 export const PRACTICE_LIBRARY_STORAGE_KEY = 'pt-practice-library'
-export const PRACTICE_LIBRARY_VERSION = 3
+export const PRACTICE_LIBRARY_VERSION = 4
 
 export interface PracticeLibraryState {
   readonly favourites: Readonly<Record<PracticeKind, readonly string[]>>
-  readonly progressions: readonly OwnProgression[]
-  readonly nextOwn: number
+  readonly progressions: readonly PersonalProgression[]
+  readonly nextProgression: number
   readonly arrangements: Readonly<Record<ArrangedLibrary, Arrangement>>
   readonly nextFolder: number
   readonly recent: Readonly<Record<ArrangedLibrary, readonly string[]>>
@@ -47,7 +45,7 @@ export type PracticeLibraryStore = StoreApi<PracticeLibraryState>
 const INITIAL: PracticeLibraryState = {
   favourites: { exercises: [], progressions: [] },
   progressions: [],
-  nextOwn: 1,
+  nextProgression: 1,
   arrangements: {
     exercises: EMPTY_ARRANGEMENT,
     accompaniment: EMPTY_ARRANGEMENT,
@@ -75,20 +73,20 @@ function mergePracticeLibrary(
   current: PracticeLibraryState,
 ): PracticeLibraryState {
   const held = new Map(current.progressions.map((each) => [each.id, JSON.stringify(each)]))
-  const renamed = new Map<string, OwnProgressionId>()
-  let next = Math.max(current.nextOwn, recovered.nextOwn)
-  const progressions = recovered.progressions.flatMap((each): OwnProgression[] => {
+  const renamed = new Map<string, PersonalProgressionId>()
+  let next = Math.max(current.nextProgression, recovered.nextProgression)
+  const progressions = recovered.progressions.flatMap((each): PersonalProgression[] => {
     const kept = held.get(each.id)
     if (kept === undefined) return [each]
     if (kept === JSON.stringify(each)) return []
-    const id = ownProgressionId(next)
+    const id = personalProgressionId(next)
     next += 1
     renamed.set(each.id, id)
     return [{ ...each, id }]
   })
   const ids = (list: readonly string[]) => list.map((id) => renamed.get(id) ?? id)
-  const together = (mine: readonly string[], theirs: readonly string[]) => [
-    ...new Set([...mine, ...ids(theirs)]),
+  const together = (kept: readonly string[], recoveredIds: readonly string[]) => [
+    ...new Set([...kept, ...ids(recoveredIds)]),
   ]
   const arranged = (library: ArrangedLibrary) =>
     JSON.stringify(current.arrangements[library]) === JSON.stringify(EMPTY_ARRANGEMENT)
@@ -100,7 +98,7 @@ function mergePracticeLibrary(
       progressions: together(current.favourites.progressions, recovered.favourites.progressions),
     },
     progressions: unionById(current.progressions, progressions, (each) => each.id),
-    nextOwn: next,
+    nextProgression: next,
     arrangements: Object.fromEntries(
       ARRANGED_LIBRARIES.map((library) => [library, arranged(library)]),
     ),
@@ -117,21 +115,12 @@ function mergePracticeLibrary(
 const isItemId = (value: unknown): value is string =>
   typeof value === 'string' && /^[a-z0-9][a-z0-9:-]{0,95}$/i.test(value)
 
-function ownProgression(saved: unknown): OwnProgression | null {
-  if (!isRecord(saved)) return null
-  const { id, name, line, minor, mode } = saved
-  const kept = typeof name === 'string' ? ownProgressionName(name) : null
-  if (!isOwnProgressionId(id) || !kept || !readsAsNumerals(line) || typeof minor !== 'boolean')
-    return null
-  return { id, name: kept, line, minor, ...(isChurchMode(mode) ? { mode } : {}) }
-}
-
 function sanitize(persisted: unknown): PracticeLibraryState {
   const saved = savedObject<PracticeLibraryState>(persisted)
-  const seen = new Set<OwnProgressionId>()
+  const seen = new Set<PersonalProgressionId>()
   const progressions = (Array.isArray(saved.progressions) ? saved.progressions : []).flatMap(
     (value) => {
-      const progression = ownProgression(value)
+      const progression = personalProgression(value)
       if (!progression || seen.has(progression.id)) return []
       seen.add(progression.id)
       return [progression]
@@ -143,13 +132,15 @@ function sanitize(persisted: unknown): PracticeLibraryState {
     if (!Array.isArray(list)) return []
     const kept = list.filter(
       (id): id is string =>
-        isItemId(id) && (kind !== 'progressions' || !isOwnProgressionId(id) || seen.has(id)),
+        isItemId(id) && (kind !== 'progressions' || !isPersonalProgressionId(id) || seen.has(id)),
     )
     return [...new Set(kept)]
   }
-  const past = Math.max(0, ...progressions.map((each) => ownProgressionNumber(each.id))) + 1
+  const past = Math.max(0, ...progressions.map((each) => personalProgressionNumber(each.id))) + 1
   const next =
-    typeof saved.nextOwn === 'number' && Number.isSafeInteger(saved.nextOwn) ? saved.nextOwn : 1
+    typeof saved.nextProgression === 'number' && Number.isSafeInteger(saved.nextProgression)
+      ? saved.nextProgression
+      : 1
   const arrangements = isRecord(saved.arrangements) ? saved.arrangements : {}
   const kept: Record<ArrangedLibrary, Arrangement> = {
     exercises: arrangement(arrangements.exercises),
@@ -173,7 +164,7 @@ function sanitize(persisted: unknown): PracticeLibraryState {
     },
     favourites: { exercises: listOf('exercises'), progressions: listOf('progressions') },
     progressions,
-    nextOwn: Math.max(next, past, 1),
+    nextProgression: Math.max(next, past, 1),
     arrangements: kept,
     nextFolder: Math.max(nextFolder, Math.max(0, ...folderNumbers) + 1, 1),
   }

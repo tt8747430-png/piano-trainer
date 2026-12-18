@@ -1,7 +1,7 @@
 import { Settings } from 'lucide-react'
 import { useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { progressionStyles, type LibraryProgression } from '@/entities/progression-library'
+import { progressionStyles, type CatalogProgression } from '@/entities/progression-library'
 import { useProgressionDraft } from '@/features/edit-score'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { parseNumerals } from '@/shared/lib/music'
@@ -17,15 +17,15 @@ function ProgressionDocument({
   locale,
   onChange,
 }: {
-  initial: LibraryProgression
+  initial: CatalogProgression
   locale: Locale
-  onChange: (progression: LibraryProgression) => void
+  onChange: (progression: CatalogProgression) => void
 }) {
   const { t } = useTranslation('practice')
   const shown = useLocale()
   const words = useFixedT(locale, 'practice')
   const [progression, setProgression] = useState(initial)
-  const change = (next: LibraryProgression) => {
+  const change = (next: CatalogProgression) => {
     setProgression(next)
     onChange(next)
   }
@@ -130,7 +130,7 @@ export function ProgressionEditor({
   back,
   toProgressions,
 }: {
-  progression: LibraryProgression
+  progression: CatalogProgression
   back: ReactNode
   toProgressions: ReactElement
 }) {

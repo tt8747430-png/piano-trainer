@@ -2,6 +2,7 @@ import { useNavigate, useSearch } from '@tanstack/react-router'
 import { Library, Plus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useProgressionMaking } from '@/entities/progression-library'
 import { editsContent, useAccount } from '@/shared/lib/account'
 import { C_MAJOR, keyParam } from '@/shared/lib/music'
 import { BackButton, type MenuAction } from '@/shared/ui'
@@ -24,9 +25,16 @@ export function ProgressionsPage() {
   const { editing, edit } = useArrangeMode()
   const [open, setOpen] = useState<Open>('none')
   const editor = editsContent(account)
+  const making = useProgressionMaking()
   const newPersonal = () => setOpen('personal')
   const creates: MenuAction[] = [
-    { key: 'personal', label: t('progressions.personal.new'), icon: Plus, onSelect: newPersonal },
+    {
+      key: 'personal',
+      label: t('progressions.personal.new'),
+      icon: Plus,
+      hidden: !making,
+      onSelect: newPersonal,
+    },
     {
       key: 'library',
       label: t('progressions.edit.new'),

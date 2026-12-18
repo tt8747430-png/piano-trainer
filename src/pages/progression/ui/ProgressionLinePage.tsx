@@ -1,5 +1,5 @@
 import { useSearch } from '@tanstack/react-router'
-import { libraryProgression } from '@/entities/progression-library'
+import { catalogProgressionOfLine } from '@/entities/progression-library'
 import { useSetSearch } from '@/shared/lib'
 import { keyFromParam, numeralsLine, parseNumerals } from '@/shared/lib/music'
 import type { ProgressionsView } from '@/widgets/explorer'
@@ -8,7 +8,7 @@ import { ProgressionScreen } from './ProgressionScreen'
 export function ProgressionLinePage() {
   const view = useSearch({ from: '/shell/practice/progressions/line' })
   const set = useSetSearch<ProgressionsView>()
-  const named = libraryProgression(view.p, keyFromParam(view.key).minor)
+  const named = catalogProgressionOfLine(view.p, keyFromParam(view.key).minor)
   return (
     <ProgressionScreen
       shown={{

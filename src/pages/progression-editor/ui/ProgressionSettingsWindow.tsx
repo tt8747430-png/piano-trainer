@@ -1,11 +1,11 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
-  libraryNumerals,
-  libraryLine,
+  progressionNumerals,
+  progressionLine,
   progressionMode,
   shipsWithApp,
-  type LibraryProgression,
+  type CatalogProgression,
 } from '@/entities/progression-library'
 import { useContentRemoval, type ContentDraft } from '@/features/edit-score'
 import { localText, useLocale } from '@/shared/i18n'
@@ -32,7 +32,7 @@ import { LibraryTile } from '@/widgets/collection'
 
 const PLAYED_PROGRESSION: AppPath = '/play/progression'
 
-const progressionPath = (progression: LibraryProgression): string =>
+const progressionPath = (progression: CatalogProgression): string =>
   pathTo('/practice/progressions/$progressionId', { progressionId: progression.id })
 
 export function ProgressionSettingsWindow({
@@ -43,8 +43,8 @@ export function ProgressionSettingsWindow({
   page,
   onPage,
 }: {
-  progression: LibraryProgression
-  draft: ContentDraft<LibraryProgression>
+  progression: CatalogProgression
+  draft: ContentDraft<CatalogProgression>
 } & SettingsWindowState) {
   const { t } = useTranslation(['common', 'editor'])
   return (
@@ -72,8 +72,8 @@ function ProgressionSettings({
   draft,
   onPublish,
 }: {
-  progression: LibraryProgression
-  draft: ContentDraft<LibraryProgression>
+  progression: CatalogProgression
+  draft: ContentDraft<CatalogProgression>
   onPublish: () => void
 }) {
   const { t } = useTranslation(['practice', 'learn', 'editor'])
@@ -105,14 +105,14 @@ function ProgressionSettings({
           <span className="block shrink-0 [&_[data-slot=row-tile]]:size-16 [&_[data-slot=row-tile]]:rounded-thumb">
             <LibraryTile
               picture={{
-                chords: libraryNumerals(written, progressionMode(written, false)),
+                chords: progressionNumerals(written, progressionMode(written, false)),
                 minor: progressionMode(written, false),
               }}
             />
           </span>
         }
         name={title}
-        line={libraryLine(written, progressionMode(written, false))}
+        line={progressionLine(written, progressionMode(written, false))}
       />
       {editsContent(account) ? (
         <>
@@ -142,8 +142,8 @@ function ProgressionPublish({
   progression,
   draft,
 }: {
-  progression: LibraryProgression
-  draft: ContentDraft<LibraryProgression>
+  progression: CatalogProgression
+  draft: ContentDraft<CatalogProgression>
 }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
@@ -167,7 +167,7 @@ function ProgressionPublish({
           <span className="flex min-w-0 flex-col gap-1">
             <span className="text-lg font-semibold text-balance">{title}</span>
             <ProgressionTiles
-              numerals={libraryNumerals(written, progressionMode(written, false))}
+              numerals={progressionNumerals(written, progressionMode(written, false))}
               minor={progressionMode(written, false)}
             />
           </span>

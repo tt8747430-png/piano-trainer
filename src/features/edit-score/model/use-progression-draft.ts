@@ -2,12 +2,12 @@ import { useMemo } from 'react'
 import {
   parseProgression,
   parseProgressionDraft,
-  type LibraryProgression,
+  type CatalogProgression,
 } from '@/entities/progression-library'
 import { readParsed, useContentDraft, type DraftSpec } from './use-content-draft'
 
-export function useProgressionDraft(progression: LibraryProgression) {
-  const spec = useMemo<DraftSpec<LibraryProgression>>(
+export function useProgressionDraft(progression: CatalogProgression) {
+  const spec = useMemo<DraftSpec<CatalogProgression>>(
     () => ({
       kind: 'progression',
       id: progression.id,

@@ -1,79 +1,44 @@
 import { notFound, useParams, useSearch } from '@tanstack/react-router'
 import {
-  isOwnProgressionId,
-  selectOwnProgression,
-  usePracticeLibrary,
-  usePracticeLibraryStoreApi,
-  type OwnProgression,
-} from '@/entities/practice-library'
-import { progressionById, type LibraryProgression } from '@/entities/progression-library'
-import { saveProgression, useMarkPracticeUsed } from '@/features/manage-items'
+  useProgression,
+  useProgressionEditing,
+  type Progression,
+} from '@/entities/progression-library'
+import { useMarkPracticeUsed } from '@/features/manage-items'
 import { useSetSearch } from '@/shared/lib'
 import { keyFromParam } from '@/shared/lib/music'
-import {
-  keptView,
-  libraryView,
-  progressionSearch,
-  type ProgressionSearch,
-} from '@/widgets/explorer'
+import { progressionSearch, progressionView, type ProgressionSearch } from '@/widgets/explorer'
 import { ProgressionScreen } from './ProgressionScreen'
 
 export function ProgressionPage() {
   const { progressionId } = useParams({ from: '/shell/practice/progressions/$progressionId' })
-  const own = usePracticeLibrary((state) =>
-    isOwnProgressionId(progressionId) ? selectOwnProgression(progressionId)(state) : undefined,
-  )
-  const library = progressionById(progressionId)
-  if (!own && !library) throw notFound()
-  return <Shown own={own} library={library} id={progressionId} />
+  const progression = useProgression(progressionId)
+  if (!progression) throw notFound()
+  return <Shown progression={progression} />
 }
 
-function Shown({
-  own,
-  library,
-  id,
-}: {
-  own: OwnProgression | undefined
-  library: LibraryProgression | undefined
-  id: string
-}) {
-  useMarkPracticeUsed('progressions', id)
-  if (own) return <OwnPage progression={own} />
-  if (library) return <LibraryPage progression={library} />
-  throw notFound()
-}
-
-function LibraryPage({ progression }: { progression: LibraryProgression }) {
+function Shown({ progression }: { progression: Progression }) {
+  useMarkPracticeUsed('progressions', progression.id)
   const search = useSearch({ from: '/shell/practice/progressions/$progressionId' })
   const set = useSetSearch<ProgressionSearch>()
+  const editing = useProgressionEditing(progression.id)
+  const view = progressionView(search, progression)
   return (
     <ProgressionScreen
-      shown={{ kind: 'library', progression }}
-      view={libraryView(search, progression)}
-      onChange={(view) => set(progressionSearch(view))}
-    />
-  )
-}
-
-function OwnPage({ progression }: { progression: OwnProgression }) {
-  const search = useSearch({ from: '/shell/practice/progressions/$progressionId' })
-  const set = useSetSearch<ProgressionSearch>()
-  const store = usePracticeLibraryStoreApi()
-  const view = keptView(search, progression)
-  return (
-    <ProgressionScreen
-      shown={{ kind: 'own', progression }}
+      shown={{ kind: 'progression', progression }}
       view={view}
       onChange={(next) => {
         const minor = keyFromParam(next.key).minor
-        if (next.p !== view.p || next.mode !== view.mode || minor !== progression.minor) {
-          const { id, ...kept } = progression
-          const { mode: _mode, ...plain } = kept
-          saveProgression(
-            store,
-            { ...plain, line: next.p, minor, ...(next.mode ? { mode: next.mode } : {}) },
-            id,
-          )
+        if (
+          editing &&
+          (next.p !== view.p || next.mode !== view.mode || minor !== keyFromParam(view.key).minor)
+        ) {
+          editing.save(progression.id, {
+            name: progression.name,
+            line: next.p,
+            minor,
+            ...(next.mode ? { mode: next.mode } : {}),
+          })
         }
         set(progressionSearch(next))
       }}
