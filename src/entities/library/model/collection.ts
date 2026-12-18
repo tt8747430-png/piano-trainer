@@ -1,3 +1,4 @@
+import type { LocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
 import type { FolderLook } from './types'
 
@@ -11,9 +12,18 @@ export const COLLECTION_KINDS = [
 export type CollectionKind = (typeof COLLECTION_KINDS)[number]
 
 export type CollectionId = string
-export type PersonalCollectionId = `folder-${number}`
+export type FolderId = `folder-${number}`
 
 export interface Collection<K extends CollectionKind = CollectionKind> {
+  readonly id: CollectionId
+  readonly kind: K
+  readonly name: LocalText
+  readonly look?: FolderLook
+  readonly parent: CollectionId | null
+  readonly items: readonly string[]
+}
+
+export interface SavedCollection<K extends CollectionKind = CollectionKind> {
   readonly id: CollectionId
   readonly kind: K
   readonly name: string
@@ -22,36 +32,27 @@ export interface Collection<K extends CollectionKind = CollectionKind> {
   readonly items: readonly string[]
 }
 
-const PERSONAL_COLLECTION_ID = /^folder-[1-9]\d*$/
+const FOLDER_ID = /^folder-[1-9]\d*$/
 
-export const isPersonalCollectionId = (value: unknown): value is PersonalCollectionId =>
-  typeof value === 'string' && PERSONAL_COLLECTION_ID.test(value)
-export const personalCollectionId = (number: number): PersonalCollectionId => `folder-${number}`
-export const personalCollectionNumber = (id: PersonalCollectionId): number =>
-  Number(id.slice('folder-'.length))
+export const isFolderId = (value: unknown): value is FolderId =>
+  typeof value === 'string' && FOLDER_ID.test(value)
 
-export const isCatalogCollection = (collection: Pick<Collection, 'id'>): boolean =>
-  !isPersonalCollectionId(collection.id)
+export const folderId = (number: number): FolderId => `folder-${number}`
 
-export const nextCollectionNumber = (
-  collections: readonly Pick<Collection, 'id'>[],
+export const nextFolderNumber = (
+  collections: readonly Pick<SavedCollection, 'id'>[],
   saved: unknown,
 ): number =>
   Math.max(
     typeof saved === 'number' && Number.isSafeInteger(saved) ? saved : 1,
-    Math.max(
-      0,
-      ...collections.flatMap((each) =>
-        isPersonalCollectionId(each.id) ? [personalCollectionNumber(each.id)] : [],
-      ),
-    ) + 1,
+    Math.max(0, ...collections.map((each) => Number(each.id.slice('folder-'.length)))) + 1,
     1,
   )
 
 export interface CollectionRules {
-  readonly isId: (value: unknown) => value is CollectionId
-  readonly name: (value: unknown, id: CollectionId) => string | null
+  readonly name: (value: unknown) => string | null
   readonly isItem: (value: unknown) => value is string
+  readonly isParent?: (value: unknown) => value is CollectionId
   readonly most?: number
 }
 
@@ -60,11 +61,11 @@ export function readCollection<K extends CollectionKind>(
   kind: K,
   rules: CollectionRules,
   taken: Set<string>,
-): Collection<K> | null {
-  if (!isRecord(saved) || saved.kind !== kind || !rules.isId(saved.id)) return null
-  const name = rules.name(saved.name, saved.id)
+): SavedCollection<K> | null {
+  if (!isRecord(saved) || saved.kind !== kind || !isFolderId(saved.id)) return null
+  const name = rules.name(saved.name)
   if (name === null) return null
-  const parent = rules.isId(saved.parent) && saved.parent !== saved.id ? saved.parent : null
+  const parent = rules.isParent?.(saved.parent) && saved.parent !== saved.id ? saved.parent : null
   const items = (Array.isArray(saved.items) ? saved.items : [])
     .filter(
       (item): item is string => rules.isItem(item) && !taken.has(item) && Boolean(taken.add(item)),
@@ -73,7 +74,12 @@ export function readCollection<K extends CollectionKind>(
   return { id: saved.id, kind, name, parent, items }
 }
 
-export function itemsMoved<C extends Collection>(
+export const collectionOf = <K extends CollectionKind>({
+  name,
+  ...saved
+}: SavedCollection<K>): Collection<K> => ({ ...saved, name: { en: name, ru: name } })
+
+export function itemsMoved<C extends SavedCollection>(
   collections: readonly C[],
   items: readonly string[],
   to: CollectionId | null,
@@ -82,14 +88,14 @@ export function itemsMoved<C extends Collection>(
   return collections.map((each) => {
     const kept = each.items.filter((item) => !moving.has(item))
     return each.id === to
-      ? { ...each, items: [...kept, ...new Set(items)] }
+      ? { ...each, items: [...kept, ...moving] }
       : kept.length === each.items.length
         ? each
         : { ...each, items: kept }
   })
 }
 
-export const collectionHolding = <C extends Collection>(
+export const collectionHolding = <C extends SavedCollection>(
   collections: readonly C[],
   item: string,
 ): C | undefined => collections.find((each) => each.items.includes(item))

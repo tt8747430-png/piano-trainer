@@ -8,7 +8,18 @@ import {
   DIAGRAM_INVERSIONS_STORAGE_KEY,
   type DiagramInversionsStore,
 } from '@/entities/diagram-inversion'
-import { createLibraryStore, LIBRARY_STORAGE_KEY, type LibraryStore } from '@/entities/library'
+import {
+  catalogCollectionSource,
+  catalogSongCollections,
+  composeCollections,
+  createLibraryStore,
+  LIBRARY_STORAGE_KEY,
+  type Collection,
+  type CollectionKind,
+  type CollectionRepositories,
+  type LibraryStore,
+} from '@/entities/library'
+import { exerciseShelves, exercisesIn, groupsOnShelf } from '@/entities/exercise'
 import {
   createNotificationsStore,
   NOTIFICATIONS_STORAGE_KEY,
@@ -18,6 +29,7 @@ import {
   catalogPatternSource,
   composePatterns,
   createPersonalPatternsStore,
+  patternShelves,
   personalPatternSource,
   PATTERNS_STORAGE_KEY,
   type Patterns,
@@ -35,14 +47,21 @@ import {
 } from '@/entities/course'
 import { catalogLessonSource, composeLessons, type Lessons } from '@/entities/lesson'
 import {
+  catalogProgressionItems,
   catalogProgressionSource,
   composeProgressions,
   personalProgressionSource,
+  progressionStyles,
   type Progressions,
 } from '@/entities/progression-library'
-import { createVoicingsStore, type VoicingsStore } from '@/entities/voicing-library'
+import {
+  createVoicingsStore,
+  voicingCollectionSource,
+  type VoicingsStore,
+} from '@/entities/voicing-library'
 import {
   createPracticeLibraryStore,
+  practiceCollectionSource,
   PRACTICE_LIBRARY_STORAGE_KEY,
   type PracticeLibraryStore,
 } from '@/entities/practice-library'
@@ -79,7 +98,10 @@ import {
   type ContentCache,
   type ContentPort,
   type ContentRemote,
+  perContentRevision,
 } from '@/shared/api/content'
+import { patternItemId, songCollectionSource } from '@/features/manage-items'
+import type { LocalText } from '@/shared/i18n'
 import { createWebArranger, createWebMidi, hasWebMidi } from '@/shared/api/midi'
 import { lazyBackend, type Backend } from '@/shared/api/supabase'
 import { createSupabaseGroups, type GroupsPort } from '@/shared/api/groups'
@@ -149,6 +171,67 @@ export interface Repositories {
   readonly patterns: Patterns
   readonly progressions: Progressions
   readonly songs: Songs
+  readonly collections: CollectionRepositories
+}
+
+interface CatalogGroup {
+  readonly id: string
+  readonly name: LocalText
+  readonly items: readonly string[]
+}
+
+const catalogGroups = <K extends CollectionKind>(kind: K, read: () => readonly CatalogGroup[]) =>
+  catalogCollectionSource(
+    perContentRevision((): readonly Collection<K>[] =>
+      read().map(({ id, name, items }) => ({ id, kind, name, parent: null, items })),
+    ),
+  )
+
+const exerciseGroups = (): readonly CatalogGroup[] =>
+  exerciseShelves().flatMap((shelf) =>
+    groupsOnShelf(shelf.key).map((group) => ({
+      id: group.key,
+      name: group.name,
+      items: exercisesIn(group.key).map((exercise) => exercise.id),
+    })),
+  )
+
+const patternGroups = (): readonly CatalogGroup[] =>
+  patternShelves().map((shelf) => ({
+    id: shelf.id,
+    name: shelf.name,
+    items: shelf.patterns.map(patternItemId),
+  }))
+
+const progressionGroups = (): readonly CatalogGroup[] =>
+  progressionStyles().map((style) => ({
+    id: style.key,
+    name: style.name,
+    items: catalogProgressionItems()
+      .filter((progression) => progression.style === style.key)
+      .map((progression) => progression.id),
+  }))
+
+function createCollections(stores: Stores, songs: Songs): CollectionRepositories {
+  return {
+    songs: composeCollections([
+      catalogCollectionSource(catalogSongCollections),
+      songCollectionSource(stores.library, songs),
+    ]),
+    exercises: composeCollections([
+      catalogGroups('exercises', exerciseGroups),
+      practiceCollectionSource(stores.practiceLibrary, 'exercises'),
+    ]),
+    accompaniment: composeCollections([
+      catalogGroups('accompaniment', patternGroups),
+      practiceCollectionSource(stores.practiceLibrary, 'accompaniment'),
+    ]),
+    progressions: composeCollections([
+      catalogGroups('progressions', progressionGroups),
+      practiceCollectionSource(stores.practiceLibrary, 'progressions'),
+    ]),
+    voicings: composeCollections([voicingCollectionSource(stores.voicings)]),
+  }
 }
 
 export function createRepositories(stores: Stores, content: ContentPort): Repositories {
@@ -169,7 +252,8 @@ export function createRepositories(stores: Stores, content: ContentPort): Reposi
     personalProgressionSource(stores.practiceLibrary),
   ])
   const songs = composeSongs([catalogSongSource, personalSongSource(stores.pieces)])
-  return { lessons, courses, patterns, progressions, songs }
+  const collections = createCollections(stores, songs)
+  return { lessons, courses, patterns, progressions, songs, collections }
 }
 
 export const createContentUpdates = (

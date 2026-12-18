@@ -23,6 +23,13 @@ export const patternsIn = (group: string): readonly PatternId[] =>
     .filter((pattern) => pattern.group === group)
     .map((pattern) => pattern.id)
 
+export const patternShelves = () =>
+  shelfCollections().map((shelf) => ({
+    id: shelf.id,
+    name: shelf.name,
+    patterns: patternsIn(shelf.id),
+  }))
+
 export function firstPattern(): PatternId {
   const first = patternEntries()[0]
   if (!first) throw new Error('firstPattern: no pattern')

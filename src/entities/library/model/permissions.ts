@@ -23,13 +23,13 @@ export type LibraryAct =
 
 export type LibraryTarget =
   | {
-      readonly builtIn: boolean
+      readonly editable: boolean
     }
   | { readonly curriculum: 'level' | 'chapter' | 'shelf' }
 
 export type LibraryActor = { readonly role: LibraryRole } | null
 
-const EVERYONE_BUILT_IN: ReadonlySet<LibraryAct> = new Set([
+const ANYONE_ON_FIXED: ReadonlySet<LibraryAct> = new Set([
   'open',
   'sort',
   'favourite',
@@ -37,7 +37,7 @@ const EVERYONE_BUILT_IN: ReadonlySet<LibraryAct> = new Set([
   'archiveSong',
 ])
 
-const EDITOR_BUILT_IN: ReadonlySet<LibraryAct> = new Set([
+const EDITORS_ON_FIXED: ReadonlySet<LibraryAct> = new Set([
   'addSong',
   'importSong',
   'moveIn',
@@ -48,7 +48,7 @@ const editsContent = (actor: LibraryActor) => actor?.role === 'editor' || actor?
 
 export function can(actor: LibraryActor, act: LibraryAct, target: LibraryTarget): boolean {
   if ('curriculum' in target) return editsContent(actor)
-  if (!target.builtIn) return true
-  if (EVERYONE_BUILT_IN.has(act)) return true
-  return editsContent(actor) && EDITOR_BUILT_IN.has(act)
+  if (target.editable) return true
+  if (ANYONE_ON_FIXED.has(act)) return true
+  return editsContent(actor) && EDITORS_ON_FIXED.has(act)
 }

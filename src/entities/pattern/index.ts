@@ -52,6 +52,7 @@ export {
   firstPattern,
   isPatternId,
   patternGroups,
+  patternShelves,
   patternsIn,
 } from './model/groups'
 export { figurePattern } from './model/figure-pattern'

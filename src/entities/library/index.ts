@@ -1,4 +1,5 @@
 export {
+  DEFAULT_FOLDER_LOOK,
   FOLDER_NAME_MAX,
   FOLDER_PAINTS,
   FOLDER_PICTURES,
@@ -14,21 +15,32 @@ export {
   type FolderPicture,
   type LibrarySort,
   type SortDirection,
+  type SongCollection,
   type SongPlace,
 } from './model/types'
 export {
-  COLLECTION_KINDS,
-  isCatalogCollection,
-  isPersonalCollectionId,
-  personalCollectionId,
+  folderId,
   type Collection,
   type CollectionId,
   type CollectionKind,
-  type PersonalCollectionId,
 } from './model/collection'
 export {
+  catalogCollectionSource,
+  composeCollections,
+  savedCollectionItems,
+  useCollectionEditing,
+  useCollectionMaking,
+  useCollections,
+  type CollectionDraft,
+  type CollectionEditing,
+  type CollectionMaking,
+  type CollectionRepositories,
+  type Collections,
+  type CollectionSource,
+} from './model/collections'
+export { CollectionsProvider } from './model/collections-provider'
+export {
   createLibraryStore,
-  isFolderId,
   LIBRARY_STORAGE_KEY,
   LIBRARY_VERSION,
   type LibraryState,
@@ -45,7 +57,7 @@ export {
   type ShelvedEntry,
   type ShelvedFolder,
 } from './model/arrangement'
-export { libraryCatalog } from './model/catalog'
+export { catalogSongCollections, libraryCatalog } from './model/catalog'
 export {
   canMoveFolder,
   childFolders,

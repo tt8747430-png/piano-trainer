@@ -1,21 +1,21 @@
 import { describe, expect, it } from 'vitest'
 import {
   collectionHolding,
-  isCatalogCollection,
+  collectionOf,
   itemsMoved,
-  nextCollectionNumber,
+  nextFolderNumber,
   readCollection,
-  type Collection,
   type CollectionRules,
+  type SavedCollection,
 } from './collection'
+import { catalogCollectionSource, composeCollections } from './collections'
 
 const rules: CollectionRules = {
-  isId: (value): value is string => typeof value === 'string' && value.length > 0,
   name: (value) => (typeof value === 'string' && value.trim() !== '' ? value.trim() : null),
   isItem: (value): value is string => typeof value === 'string' && value.startsWith('v-'),
 }
 
-const folder = (id: string, items: string[]): Collection<'voicings'> => ({
+const folder = (id: string, items: string[]): SavedCollection<'voicings'> => ({
   id,
   kind: 'voicings',
   name: id,
@@ -24,7 +24,7 @@ const folder = (id: string, items: string[]): Collection<'voicings'> => ({
 })
 
 describe('readCollection', () => {
-  it('keeps a saved collection of its kind, each item once across the store', () => {
+  it('keeps a learner’s saved collection of its kind, each item once across the store', () => {
     const taken = new Set(['v-1'])
     expect(
       readCollection(
@@ -42,13 +42,11 @@ describe('readCollection', () => {
     ).toEqual({ id: 'folder-2', kind: 'voicings', name: 'Jazz', parent: null, items: ['v-2'] })
   })
 
-  it('drops a collection of another kind or without a name', () => {
-    expect(
-      readCollection({ id: 'folder-1', kind: 'songs', name: 'A' }, 'voicings', rules, new Set()),
-    ).toBe(null)
-    expect(
-      readCollection({ id: 'folder-1', kind: 'voicings', name: ' ' }, 'voicings', rules, new Set()),
-    ).toBe(null)
+  it('drops one of another kind, without a name, or not a learner’s folder', () => {
+    const read = (saved: unknown) => readCollection(saved, 'voicings', rules, new Set())
+    expect(read({ id: 'folder-1', kind: 'songs', name: 'A' })).toBe(null)
+    expect(read({ id: 'folder-1', kind: 'voicings', name: ' ' })).toBe(null)
+    expect(read({ id: 'hymns', kind: 'voicings', name: 'Hymns' })).toBe(null)
   })
 })
 
@@ -67,17 +65,42 @@ describe('itemsMoved', () => {
 })
 
 describe('collections', () => {
-  it('tells catalog ones from personal ones', () => {
-    expect(isCatalogCollection({ id: 'folder-3' })).toBe(false)
-    expect(isCatalogCollection({ id: 'hymns' })).toBe(true)
-  })
-
-  it('numbers the next personal one past the saved counter and every id', () => {
-    expect(nextCollectionNumber([{ id: 'folder-4' }, { id: 'hymns' }], 2)).toBe(5)
-    expect(nextCollectionNumber([], 'x')).toBe(1)
+  it('numbers the next folder past the saved counter and every id', () => {
+    expect(nextFolderNumber([{ id: 'folder-4' }], 2)).toBe(5)
+    expect(nextFolderNumber([], 'x')).toBe(1)
   })
 
   it('finds the collection holding an item', () => {
     expect(collectionHolding([folder('folder-1', ['a'])], 'a')?.id).toBe('folder-1')
+  })
+
+  it('reads a saved collection named in both languages', () => {
+    expect(collectionOf(folder('folder-1', [])).name).toEqual({ en: 'folder-1', ru: 'folder-1' })
+  })
+
+  it('lists catalog collections first and lets only the learner’s be edited', () => {
+    const catalog = catalogCollectionSource(() => [
+      {
+        id: 'hymns',
+        kind: 'voicings' as const,
+        name: { en: 'Hymns', ru: 'Гимны' },
+        parent: null,
+        items: [],
+      },
+    ])
+    const editing = {
+      rename: () => true,
+      setLook: () => false,
+      remove: () => true,
+      hold: () => true,
+    }
+    const mine = [collectionOf(folder('folder-1', ['v-1']))]
+    const repository = composeCollections([
+      catalog,
+      { items: () => mine, subscribe: () => () => undefined, editing },
+    ])
+    expect(repository.items().map((each) => each.id)).toEqual(['hymns', 'folder-1'])
+    expect(repository.editing('hymns')).toBeUndefined()
+    expect(repository.editing('folder-1')).toBe(editing)
   })
 })

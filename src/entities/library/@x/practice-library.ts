@@ -1,10 +1,15 @@
 export {
   collectionHolding,
-  isPersonalCollectionId,
+  folderId,
   itemsMoved,
-  nextCollectionNumber,
-  personalCollectionId,
+  nextFolderNumber,
   readCollection,
-  type Collection,
-  type PersonalCollectionId,
+  type CollectionId,
+  type SavedCollection,
 } from '../model/collection'
+export {
+  savedCollectionItems,
+  type CollectionEditing,
+  type CollectionMaking,
+  type CollectionSource,
+} from '../model/collections'

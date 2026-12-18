@@ -3,7 +3,7 @@ import { SpeedInsights } from '@vercel/speed-insights/react'
 import { Analytics } from '@vercel/analytics/react'
 import { ChordSheetsStoreProvider } from '@/entities/chord-sheet'
 import { DiagramInversionsStoreProvider } from '@/entities/diagram-inversion'
-import { LibraryStoreProvider } from '@/entities/library'
+import { CollectionsProvider, LibraryStoreProvider } from '@/entities/library'
 import { NotificationsStoreProvider } from '@/entities/notification'
 import { CoursesProvider } from '@/entities/course'
 import { LessonsProvider } from '@/entities/lesson'
@@ -118,23 +118,29 @@ export function App({
                                                         <VoicingsStoreProvider
                                                           store={stores.voicings}
                                                         >
-                                                          <ServicesProvider services={services}>
-                                                            <LocaleSync />
-                                                            <AudioUnlock />
-                                                            <AudioRoom />
-                                                            <MidiReconnect />
-                                                            <MidiSync />
-                                                            <ThemeProvider>
-                                                              <NoteNames>
-                                                                <ShortcutsProvider>
-                                                                  <RouterProvider router={router} />
-                                                                  <Toaster />
-                                                                  <Confirmer />
-                                                                  <SpeedInsights />
-                                                                </ShortcutsProvider>
-                                                              </NoteNames>
-                                                            </ThemeProvider>
-                                                          </ServicesProvider>
+                                                          <CollectionsProvider
+                                                            repositories={repositories.collections}
+                                                          >
+                                                            <ServicesProvider services={services}>
+                                                              <LocaleSync />
+                                                              <AudioUnlock />
+                                                              <AudioRoom />
+                                                              <MidiReconnect />
+                                                              <MidiSync />
+                                                              <ThemeProvider>
+                                                                <NoteNames>
+                                                                  <ShortcutsProvider>
+                                                                    <RouterProvider
+                                                                      router={router}
+                                                                    />
+                                                                    <Toaster />
+                                                                    <Confirmer />
+                                                                    <SpeedInsights />
+                                                                  </ShortcutsProvider>
+                                                                </NoteNames>
+                                                              </ThemeProvider>
+                                                            </ServicesProvider>
+                                                          </CollectionsProvider>
                                                         </VoicingsStoreProvider>
                                                       </NotificationsStoreProvider>
                                                     </ChordSheetsStoreProvider>
