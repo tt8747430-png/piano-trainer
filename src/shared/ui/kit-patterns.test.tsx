@@ -2,7 +2,7 @@ import { checkPattern, type Pattern } from '@ui-sdk/core/testing'
 import axe from 'axe-core'
 import { Copy, Home, Library, Printer, Search, Settings, Trash2 } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { localeReady } from '@/shared/i18n'
@@ -205,6 +205,7 @@ const opened = (name: string) => async (container: HTMLElement) => {
   )
   if (!trigger) throw new Error(`no button ${name}`)
   await userEvent.click(trigger)
+  await vi.waitFor(() => expect(document.activeElement).not.toBe(trigger))
   return trigger
 }
 
