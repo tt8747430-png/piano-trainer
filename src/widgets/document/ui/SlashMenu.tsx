@@ -86,6 +86,7 @@ export function SlashMenu({
   })
   const activeId = shown && actions[chosen] ? `${id}-${chosen}` : null
   useEffect(() => {
+    if (editor.isDestroyed) return
     const field = editor.view.dom
     if (activeId === null) {
       field.removeAttribute('aria-controls')
