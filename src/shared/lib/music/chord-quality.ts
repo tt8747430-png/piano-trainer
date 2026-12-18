@@ -1,4 +1,5 @@
-import { INTERVALS, type IntervalName, type LabelledInterval } from './interval'
+import rows from './data/chord-qualities.json'
+import { INTERVALS, isIntervalName, type IntervalName, type LabelledInterval } from './interval'
 import { plainSpelling, rootSpelling, type SpelledNote } from './note'
 import type { PitchClass } from './pitch'
 import { toneAbove } from './tone'
@@ -6,249 +7,68 @@ import { toneAbove } from './tone'
 export const CHORD_FAMILIES = ['tri', 'six', 'sev', 'nin', 'alt'] as const
 export type ChordFamily = (typeof CHORD_FAMILIES)[number]
 
+interface Words {
+  readonly en: string
+  readonly ru: string
+}
+
 interface QualityEntry {
   readonly family: ChordFamily
   readonly suffix: string
   readonly aliases: readonly string[]
   readonly intervals: readonly IntervalName[]
+  readonly tensions: readonly IntervalName[]
+  readonly name: Words
 }
 
-const QUALITIES = {
-  maj: { family: 'tri', suffix: '', aliases: ['M', 'maj'], intervals: ['r', 'M3', 'P5'] },
-  min: {
-    family: 'tri',
-    suffix: 'm',
-    aliases: ['−'],
-    intervals: ['r', 'm3', 'P5'],
-  },
-  dim: {
-    family: 'tri',
-    suffix: '°',
-    aliases: ['dim'],
-    intervals: ['r', 'm3', 'd5'],
-  },
-  aug: { family: 'tri', suffix: '+', aliases: ['aug'], intervals: ['r', 'M3', 'A5'] },
-  sus2: { family: 'tri', suffix: 'sus2', aliases: [], intervals: ['r', 'M2', 'P5'] },
-  sus4: { family: 'tri', suffix: 'sus4', aliases: ['sus'], intervals: ['r', 'P4', 'P5'] },
-  five: { family: 'tri', suffix: '5', aliases: ['(no3)'], intervals: ['r', 'P5'] },
-  six: { family: 'six', suffix: '6', aliases: [], intervals: ['r', 'M3', 'P5', 'M6'] },
-  m6: {
-    family: 'six',
-    suffix: 'm6',
-    aliases: ['−6'],
-    intervals: ['r', 'm3', 'P5', 'M6'],
-  },
-  s69: { family: 'six', suffix: '6/9', aliases: ['69'], intervals: ['r', 'M3', 'P5', 'M6', 'M9'] },
-  m69: {
-    family: 'six',
-    suffix: 'm6/9',
-    aliases: [],
-    intervals: ['r', 'm3', 'P5', 'M6', 'M9'],
-  },
-  add9: {
-    family: 'six',
-    suffix: 'add9',
-    aliases: ['add2', '2'],
-    intervals: ['r', 'M3', 'P5', 'M9'],
-  },
-  madd9: {
-    family: 'six',
-    suffix: 'm(add9)',
-    aliases: ['madd9', 'madd2', 'm(add2)', 'm2'],
-    intervals: ['r', 'm3', 'P5', 'M9'],
-  },
-  add11: {
-    family: 'six',
-    suffix: 'add11',
-    aliases: ['add4'],
-    intervals: ['r', 'M3', 'P5', 'P11'],
-  },
-  maj7: {
-    family: 'sev',
-    suffix: 'maj7',
-    aliases: ['Maj7', 'M7', 'Δ7', 'Δ'],
-    intervals: ['r', 'M3', 'P5', 'M7'],
-  },
-  m7: {
-    family: 'sev',
-    suffix: 'm7',
-    aliases: ['−7', 'min7'],
-    intervals: ['r', 'm3', 'P5', 'm7'],
-  },
-  d7: { family: 'sev', suffix: '7', aliases: ['x'], intervals: ['r', 'M3', 'P5', 'm7'] },
-  hd: {
-    family: 'sev',
-    suffix: 'm7♭5',
-    aliases: ['ø', 'ø7', 'm7(−5)', 'm7−5'],
-    intervals: ['r', 'm3', 'd5', 'm7'],
-  },
-  o7: {
-    family: 'sev',
-    suffix: '°7',
-    aliases: ['dim7'],
-    intervals: ['r', 'm3', 'd5', 'd7'],
-  },
-  mM7: {
-    family: 'sev',
-    suffix: 'm(maj7)',
-    aliases: ['−Δ', 'm(+7)', 'mMaj7', 'mM7', 'm(Maj7)'],
-    intervals: ['r', 'm3', 'P5', 'M7'],
-  },
-  sus7: {
-    family: 'sev',
-    suffix: '7sus4',
-    aliases: ['7sus'],
-    intervals: ['r', 'P4', 'P5', 'm7'],
-  },
-  M7s11: {
-    family: 'sev',
-    suffix: 'maj7#11',
-    aliases: ['Maj7#11', 'Δ(+4)'],
-    intervals: ['r', 'M3', 'P5', 'M7', 'A11'],
-  },
-  M7s5: {
-    family: 'sev',
-    suffix: '+maj7',
-    aliases: ['Δ(+5)', '+Maj7'],
-    intervals: ['r', 'M3', 'A5', 'M7'],
-  },
-  m9: {
-    family: 'nin',
-    suffix: 'm9',
-    aliases: ['−9'],
-    intervals: ['r', 'm3', 'P5', 'm7', 'M9'],
-  },
-  maj9: {
-    family: 'nin',
-    suffix: 'maj9',
-    aliases: ['Maj9', 'M9', 'Δ9'],
-    intervals: ['r', 'M3', 'P5', 'M7', 'M9'],
-  },
-  n9: { family: 'nin', suffix: '9', aliases: [], intervals: ['r', 'M3', 'P5', 'm7', 'M9'] },
-  sus9: {
-    family: 'nin',
-    suffix: '9sus4',
-    aliases: ['9sus'],
-    intervals: ['r', 'P4', 'P5', 'm7', 'M9'],
-  },
-  mM9: {
-    family: 'nin',
-    suffix: 'm(maj9)',
-    aliases: ['−Δ9', 'm(+9)'],
-    intervals: ['r', 'm3', 'P5', 'M7', 'M9'],
-  },
-  M9s5: {
-    family: 'nin',
-    suffix: '+maj9',
-    aliases: ['Δ9(+5)', '+Maj9'],
-    intervals: ['r', 'M3', 'A5', 'M7', 'M9'],
-  },
-  hd9: {
-    family: 'nin',
-    suffix: 'm9♭5',
-    aliases: ['ø9', 'm9(−5)'],
-    intervals: ['r', 'm3', 'd5', 'm7', 'M9'],
-  },
-  m11: {
-    family: 'nin',
-    suffix: 'm11',
-    aliases: ['−11'],
-    intervals: ['r', 'm3', 'P5', 'm7', 'M9', 'P11'],
-  },
-  n11: {
-    family: 'nin',
-    suffix: '11',
-    aliases: [],
-    intervals: ['r', 'M3', 'P5', 'm7', 'M9', 'P11'],
-  },
-  maj11: {
-    family: 'nin',
-    suffix: 'maj11',
-    aliases: ['Maj11', 'M11', 'Δ11'],
-    intervals: ['r', 'M3', 'P5', 'M7', 'M9', 'P11'],
-  },
-  m13: {
-    family: 'nin',
-    suffix: 'm13',
-    aliases: ['−13', 'min13'],
-    intervals: ['r', 'm3', 'P5', 'm7', 'M9', 'P11', 'M13'],
-  },
-  n13: {
-    family: 'nin',
-    suffix: '13',
-    aliases: [],
-    intervals: ['r', 'M3', 'P5', 'm7', 'M9', 'M13'],
-  },
-  maj13: {
-    family: 'nin',
-    suffix: 'maj13',
-    aliases: ['Maj13', 'M13', 'Δ13'],
-    intervals: ['r', 'M3', 'P5', 'M7', 'M9', 'M13'],
-  },
-  sus13: {
-    family: 'nin',
-    suffix: '13sus4',
-    aliases: ['13sus'],
-    intervals: ['r', 'P4', 'P5', 'm7', 'M9', 'M13'],
-  },
-  b9: {
-    family: 'alt',
-    suffix: '7♭9',
-    aliases: ['7(−9)', '7(♭9)'],
-    intervals: ['r', 'M3', 'P5', 'm7', 'm9'],
-  },
-  b9n13: {
-    family: 'alt',
-    suffix: '13♭9',
-    aliases: ['13(−9)'],
-    intervals: ['r', 'M3', 'P5', 'm7', 'm9', 'M13'],
-  },
-  s9: {
-    family: 'alt',
-    suffix: '7#9',
-    aliases: ['7(+9)'],
-    intervals: ['r', 'M3', 'P5', 'm7', 'A9'],
-  },
-  b5: { family: 'alt', suffix: '7♭5', aliases: ['7(−5)'], intervals: ['r', 'M3', 'd5', 'm7'] },
-  s5: {
-    family: 'alt',
-    suffix: '7#5',
-    aliases: ['7(+5)', '7+', '+7', 'aug7'],
-    intervals: ['r', 'M3', 'A5', 'm7'],
-  },
-  s11: {
-    family: 'alt',
-    suffix: '7#11',
-    aliases: ['7(+4)', '7#4'],
-    intervals: ['r', 'M3', 'P5', 'm7', 'A11'],
-  },
-  b13: {
-    family: 'alt',
-    suffix: '7♭13',
-    aliases: ['7♭6'],
-    intervals: ['r', 'M3', 'P5', 'm7', 'm13'],
-  },
-  b9s5: {
-    family: 'alt',
-    suffix: '7(#5,♭9)',
-    aliases: ['7♭9#5', '7#5♭9', '7(−9/+5)'],
-    intervals: ['r', 'M3', 'A5', 'm7', 'm9'],
-  },
-  alt: {
-    family: 'alt',
-    suffix: '7alt',
-    aliases: ['alt', '7(−9,+9,+5,−5)'],
-    intervals: ['r', 'M3', 'd5', 'A5', 'm7', 'm9', 'A9'],
-  },
-} as const satisfies Record<string, QualityEntry>
+export type ChordQuality = string
 
-export type ChordQuality = keyof typeof QUALITIES
+const isFamily = (value: string): value is ChordFamily =>
+  CHORD_FAMILIES.some((family) => family === value)
 
-export const CHORD_QUALITIES: readonly ChordQuality[] = Object.keys(QUALITIES).filter(
-  (key): key is ChordQuality => key in QUALITIES,
+function intervalNamed(name: string, quality: string): IntervalName {
+  if (!isIntervalName(name)) throw new Error(`Chord quality "${quality}": no interval "${name}"`)
+  return name
+}
+
+const QUALITIES: ReadonlyMap<ChordQuality, QualityEntry> = new Map(
+  rows.map((row) => {
+    if (!isFamily(row.family))
+      throw new Error(`Chord quality "${row.id}": no family "${row.family}"`)
+    return [
+      row.id,
+      {
+        family: row.family,
+        suffix: row.suffix,
+        aliases: row.aliases,
+        intervals: row.intervals.map((name) => intervalNamed(name, row.id)),
+        tensions: (row.tensions ?? []).map((name) => intervalNamed(name, row.id)),
+        name: row.name,
+      },
+    ]
+  }),
 )
 
-const entry = (quality: ChordQuality): QualityEntry => QUALITIES[quality]
+export const CHORD_QUALITIES: readonly ChordQuality[] = [...QUALITIES.keys()]
+
+export const isChordQuality = (value: unknown): value is ChordQuality =>
+  typeof value === 'string' && QUALITIES.has(value)
+
+function entry(quality: ChordQuality): QualityEntry {
+  const found = QUALITIES.get(quality)
+  if (!found) throw new Error(`No chord quality "${quality}"`)
+  return found
+}
+
+export const qualityName = (quality: ChordQuality, locale: keyof Words): string =>
+  QUALITIES.get(quality)?.name[locale] ?? quality
+
+export const availableTensions = (quality: ChordQuality): readonly LabelledInterval[] =>
+  (QUALITIES.get(quality)?.tensions ?? []).map((name) => INTERVALS[name])
+
+export const TENSION_CHORDS: readonly ChordQuality[] = CHORD_QUALITIES.filter(
+  (quality) => entry(quality).tensions.length > 0,
+)
 
 export const chordFamily = (quality: ChordQuality): ChordFamily => entry(quality).family
 

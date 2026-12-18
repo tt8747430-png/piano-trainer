@@ -2,6 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Check } from 'lucide-react'
 import { useEffect, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQualityName } from '@/shared/i18n'
 import { ratingOf, selectAllAnswers, selectIsLearned, useProgress } from '@/entities/progress'
 import type { CheckPlan } from '@/features/trainer'
 import { skillOf } from '@/shared/lib/music'
@@ -25,6 +26,7 @@ export function CheckResult({
   onDone: () => void
 }) {
   const { t } = useTranslation(['quiz', 'music'])
+  const nameQuality = useQualityName()
   const answers = useProgress(selectAllAnswers)
   const learned = useProgress(selectIsLearned(plan.of))
   const score = useRef<HTMLParagraphElement>(null)
@@ -66,7 +68,7 @@ export function CheckResult({
                 <Row
                   key={skillId}
                   as="select"
-                  title={t(`music:quality.${skill.quality}`)}
+                  title={nameQuality(skill.quality)}
                   value={t('openChords')}
                   render={<Link to="/practice/chords" search={qualityParams(skill.quality)} />}
                 />

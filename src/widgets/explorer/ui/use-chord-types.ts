@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useQualityName } from '@/shared/i18n'
 import {
   CHORD_FAMILIES,
   printedNote,
@@ -20,12 +21,13 @@ interface ChordTypeGroup {
 
 export function useChordTypes(root: SpelledNote): ChordTypeGroup[] {
   const { t } = useTranslation('music')
+  const nameQuality = useQualityName()
   return CHORD_FAMILIES.map((family) => ({
     label: t(`family.${family}`),
     options: qualitiesIn(family).map((each) => ({
       value: each,
       label: printedNote(root) + printedSymbol(qualitySuffix(each)),
-      detail: t(`quality.${each}`),
+      detail: nameQuality(each),
     })),
   }))
 }

@@ -18,7 +18,7 @@ import {
   type LessonVariant,
   type VariantExample,
 } from '@/entities/lesson'
-import { useFixedT, type LocalText } from '@/shared/i18n'
+import { useFixedT, type LocalText, useQualityName } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import type { BlockStyle } from '@/shared/lib/style'
 import { C_MAJOR, CHORD_QUALITIES, INTERVAL_GROUPS, SCALE_KINDS } from '@/shared/lib/music'
@@ -248,6 +248,7 @@ function KindFields({
   onChange: (block: LessonBlock) => void
 }): ReactNode {
   const { t } = useTranslation(['learn', 'music'])
+  const nameQuality = useQualityName()
   switch (block.kind) {
     case 'notes':
       return (
@@ -273,7 +274,7 @@ function KindFields({
           value={block.quality}
           options={CHORD_QUALITIES.map((quality) => ({
             value: quality,
-            label: t(`music:quality.${quality}`),
+            label: nameQuality(quality),
           }))}
           onChange={(quality) => onChange({ ...block, quality })}
         />

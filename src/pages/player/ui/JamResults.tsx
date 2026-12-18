@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQualityName } from '@/shared/i18n'
 import { jamTally, weakestOf, type JamBar, type JamCount, type JamSetup } from '@/features/jam'
 import { cn, LAPTOP, useMediaQuery } from '@/shared/lib'
 import { printedNote } from '@/shared/lib/music'
@@ -69,6 +70,7 @@ export function JamResults({
   done: () => void
 }) {
   const { t } = useTranslation(['player', 'account', 'music'])
+  const nameQuality = useQualityName()
   const laptop = useMediaQuery(LAPTOP)
   const tally = jamTally(bars)
   const r = 'account:profile.history.result'
@@ -129,9 +131,7 @@ export function JamResults({
         <StatRows
           title={t('jam.result.byQuality')}
           rows={tally.byQuality}
-          name={(row) => (
-            <span className="min-w-0 flex-1 truncate">{t(`music:quality.${row.key}`)}</span>
-          )}
+          name={(row) => <span className="min-w-0 flex-1 truncate">{nameQuality(row.key)}</span>}
         />
         <StatRows
           title={t('jam.result.byDegree')}

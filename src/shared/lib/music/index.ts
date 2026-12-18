@@ -147,8 +147,11 @@ export {
   CHORD_FAMILIES,
   CHORD_QUALITIES,
   chordFamily,
+  isChordQuality,
   qualitiesIn,
+  qualityName,
   qualitySpellings,
+  TENSION_CHORDS,
   type ChordFamily,
   type ChordQuality,
 } from './chord-quality'
@@ -290,7 +293,6 @@ export {
   scaleChords,
   type ChordSize,
 } from './scale-chord'
-export { TENSION_CHORDS } from './colour-notes'
 export { chordSkill, isSkillId, scaleSkill, skillOf, type SkillId } from './skill'
 export { CIRCLE_OF_FIFTHS, circleKey, sameKey, type CircleRing } from './circle'
 export { keysHolding } from './keys-holding'

@@ -7,7 +7,7 @@ import {
   type ChoiceQuestion,
   type Question,
 } from '@/features/trainer'
-import { useKeyName, useScaleName } from '@/shared/i18n'
+import { useKeyName, useScaleName, useQualityName } from '@/shared/i18n'
 import {
   CHORD_QUALITIES,
   INTERVAL_GROUPS,
@@ -43,6 +43,7 @@ const progressionLine = (line: string) => line.split(' ').join('–')
 
 export function useRoundWords() {
   const { t } = useTranslation(['quiz', 'music'])
+  const nameQuality = useQualityName()
   const scaleName = useScaleName()
   const keyName = useKeyName()
   const shift = useOctaveShift()
@@ -157,10 +158,10 @@ export function useRoundWords() {
       case 'build-chord':
         if (question.cadence)
           return `${printedSymbol(question.symbol)} · ${cadenceNumerals(question.cadence.voicing)}`
-        return `${printedSymbol(question.symbol)} · ${t(`music:quality.${question.quality}`)}`
+        return `${printedSymbol(question.symbol)} · ${nameQuality(question.quality)}`
       case 'name-chord':
       case 'chord-card':
-        return `${printedSymbol(question.symbol)} · ${t(`music:quality.${question.quality}`)}`
+        return `${printedSymbol(question.symbol)} · ${nameQuality(question.quality)}`
       case 'build-scale':
       case 'name-scale':
         return scaleName(question.root, question.kind)
@@ -201,7 +202,7 @@ export function useRoundWords() {
       notes: text('notes'),
       formula: text('formula'),
       root: text('root'),
-      quality: t(`music:quality.${idOf(CHORD_QUALITIES, text('quality'), 'maj')}`).toLowerCase(),
+      quality: nameQuality(idOf(CHORD_QUALITIES, text('quality'), 'maj')).toLowerCase(),
     }
     const key = () => {
       const read = parseKey(text('key'))

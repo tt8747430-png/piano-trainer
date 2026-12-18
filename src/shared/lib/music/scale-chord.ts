@@ -4,7 +4,7 @@ import { seventhName, triadName } from './chord-name'
 import { labelled } from './interval'
 import type { SpelledNote } from './note'
 import { spellScale, type ScaleKind } from './scale'
-import { availableTensions } from './colour-notes'
+import { availableTensions } from './chord-quality'
 import { toneAbove, type Tone } from './tone'
 export type ChordNotes = 3 | 4 | 5 | 6 | 7
 

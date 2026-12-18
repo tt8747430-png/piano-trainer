@@ -21,7 +21,7 @@ import {
   SIZE_NOTES,
   type ChordSize,
 } from './scale-chord'
-import { availableTensions } from './colour-notes'
+import { availableTensions } from './chord-quality'
 import type { Tone } from './tone'
 
 export interface Numeral {

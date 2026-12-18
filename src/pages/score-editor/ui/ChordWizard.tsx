@@ -1,6 +1,7 @@
 import { Tabs } from '@base-ui/react/tabs'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQualityName } from '@/shared/i18n'
 import {
   CHORD_FAMILIES,
   chordFamily,
@@ -66,6 +67,7 @@ export function ChordWizard({
   onAdd: () => void
 }) {
   const { t } = useTranslation(['editor', 'music'])
+  const nameQuality = useQualityName()
   const [family, setFamily] = useState<ChordFamily>(() => chordFamily(from.quality))
   const choose = (next: Partial<WizardChoice>) => {
     const choice = { ...from, ...next }
@@ -157,7 +159,7 @@ export function ChordWizard({
                 <Cell
                   key={quality}
                   pressed={from.quality === quality}
-                  label={t(`music:quality.${quality}`)}
+                  label={nameQuality(quality)}
                   onChoose={() => {
                     choose({ quality })
                     setTab('bass')

@@ -1,6 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useMemo, type ComponentProps } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQualityName } from '@/shared/i18n'
 import {
   EVIDENCE_SIZE,
   selectAllAnswers,
@@ -72,15 +73,14 @@ function DrillLink({ weak, ...props }: DrillLinkProps) {
 
 function WeakRow({ weak }: { weak: WeakSkill }) {
   const { t } = useTranslation(['account', 'music'])
+  const nameQuality = useQualityName()
   const skill = skillOf(weak.skill)
   return (
     <li>
       <Row
         as="link"
         title={
-          skill.kind === 'chord'
-            ? t(`music:quality.${skill.quality}`)
-            : t(`music:scaleKind.${skill.scale}`)
+          skill.kind === 'chord' ? nameQuality(skill.quality) : t(`music:scaleKind.${skill.scale}`)
         }
         detail={t('account:profile.workOn.missed', {
           missed: weak.missed,

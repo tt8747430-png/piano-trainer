@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useQualityName } from '@/shared/i18n'
 import {
   ARPEGGIO_QUALITIES,
   TONALITIES,
@@ -32,6 +33,7 @@ export function ExerciseMusicFields({
   onChange: (change: ExerciseChange) => void
 }) {
   const { t } = useTranslation(['player', 'music'])
+  const nameQuality = useQualityName()
   const { fields } = exercise
   return (
     <>
@@ -65,8 +67,8 @@ export function ExerciseMusicFields({
                 options: qualities.map((quality) => ({
                   value: quality,
                   label: printedSymbol(qualitySuffix(quality)) || t('music:major'),
-                  title: t(`music:quality.${quality}`),
-                  detail: t(`music:quality.${quality}`),
+                  title: nameQuality(quality),
+                  detail: nameQuality(quality),
                 })),
               }))}
               onChange={(quality) => onChange({ quality })}

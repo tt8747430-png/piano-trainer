@@ -1,4 +1,5 @@
 import { useTranslation } from 'react-i18next'
+import { useQualityName } from '@/shared/i18n'
 import { CHROMATIC, CHROMATIC_DIRECTIONS, type ChromaticChoice } from '@/features/playback'
 import {
   CHORD_FAMILIES,
@@ -22,6 +23,7 @@ export function ChromaticSetup({
   onChange: (change: ChromaticChange) => void
 }) {
   const { t } = useTranslation(['player', 'music'])
+  const nameQuality = useQualityName()
   return (
     <>
       <Labelled label={t('player:qualities')}>
@@ -34,8 +36,8 @@ export function ChromaticSetup({
             options: qualitiesIn(family).map((quality) => ({
               value: quality,
               label: printedSymbol(qualitySuffix(quality)) || t('music:major'),
-              title: t(`music:quality.${quality}`),
-              detail: t(`music:quality.${quality}`),
+              title: nameQuality(quality),
+              detail: nameQuality(quality),
             })),
           }))}
           onChange={([checked, ...others]) => {

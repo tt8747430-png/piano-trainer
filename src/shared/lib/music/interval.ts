@@ -72,6 +72,9 @@ export const INTERVALS = {
 } as const satisfies Record<string, LabelledInterval>
 export type IntervalName = keyof typeof INTERVALS
 
+export const isIntervalName = (value: string): value is IntervalName =>
+  Object.hasOwn(INTERVALS, value)
+
 function spelledOn(letter: Letter, pc: PitchClass): SpelledNote {
   const offset = pitchClass(pc - naturalPitch(letter))
   const accidental = offset > 5 ? offset - 12 : offset

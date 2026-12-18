@@ -1,6 +1,7 @@
 import { Ear, KeyboardMusic, Layers, ListChecks, Play, type LucideIcon } from 'lucide-react'
 import { type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useQualityName } from '@/shared/i18n'
 import {
   CUSTOM,
   CUSTOM_CHOICES,
@@ -90,6 +91,7 @@ export function TrainerSetup({
   footer?: ReactNode
 }) {
   const { t } = useTranslation(['quiz', 'music'])
+  const nameQuality = useQualityName()
   const store = useSettingsStoreApi()
   const { autoNext } = useSettings(selectTrainer)
   const drill = drillOf(trainer, view)
@@ -163,7 +165,7 @@ export function TrainerSetup({
               options: CHORD_QUALITIES.filter((quality) => chordFamily(quality) === family).map(
                 (quality) => ({
                   value: quality,
-                  label: t(`music:quality.${quality}`),
+                  label: nameQuality(quality),
                   example: printedSymbol(chordSymbol({ root: note('C'), quality })),
                 }),
               ),
