@@ -23,7 +23,7 @@ leftovers … workarounds … backwards compatibility. Everything must be clean.
 - i18n learn `own:` block (newOwn duplicates new; lessonFailed hardcodes 80) → `item.*`/`madeByYou.*`
 - test names "own lessons"; PRODUCT.md, design-review testing.md mention pt-own-lessons
 
-## B. Data moved to JSON/rows
+## B. Data moved to JSON/rows: done (4257d3156, 17beee0f4, 30ba9ed38, c5a74df3e, 37c7c3310). Kept by decision: the `X = string` id aliases (they name what a string holds), badge/milestone id lists (icons and names are keyed by them), HANON_NUMBERS (the book's range), the patterns style family (the app makes those styles). Left for D: instruments found by display name (with the staff-name shape).
 
 - `X = string` aliases left from unions (TempoWord, ChordQuality, ScaleKind, Expression, SectionKind, ExerciseGroup/Shelf, StyleFamily, ProgressionStyle, FingeringTable)
 - SheetSectionKind = SectionKind; chord-sheet-text.ts second lookup KINDS, redundant isSectionKind, `?? 'verse'`; app-data.ts isOneOf(SECTION_KINDS)
@@ -40,13 +40,13 @@ leftovers … workarounds … backwards compatibility. Everything must be clean.
 - make-song.ts Voice/VoiceId/VOICE_IDS/voiceInfo name instruments; dead `dorico`/`sung` fields; score-editor instruments.ts matches by display name
 - legal tab.* duplicates privacy/terms titles
 
-## C. Fallbacks that hide missing data
+## C. Fallbacks that hide missing data: done (d5b754ea0)
 
 - name lookups `?? id` (tempo words, qualities, scales, marks, section kinds, groups, progression styles) → throw like entry()
 - documentOf(...)?.x ?? [] on About, Legal, Guide
 - fingering.ts melodic special case → a field in scales.json
 
-## D. Song versions (T1)
+## D. Song versions (T1): done (d2384b362). Kept by decision: StaffName = LocalText | string is two meanings, not two versions of one shape (an app-given name in both languages; a name printed in an imported score, in its one language), and instruments are recognised from printed names because imported scores only have those.
 
 - StaffName = LocalText | string (two shapes) → one shape + step
 - published-version lookup written twice; `?? t('version.level.original')`

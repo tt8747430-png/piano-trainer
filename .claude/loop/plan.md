@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: lessons+courses repositories done (a6ef127c2, subject 'x' by mistake); next Audit B
+- Reached: audit D done (d2384b362); next audit F (own/my/mine in patterns, progressions, chord sheets, songs, folders) = T6 kinds
 - Checklist: Finish lessons, then clean the audit
-- Steps: Lessons and courses: learner names, record, i18n (100%); Audit B: data aliases, duplicates, dead exports (0%); Audit C: fallbacks that hide missing data (0%); Audit D: song versions cleanup (0%); Audit F: own/my/mine in other kinds (0%); T6 next kinds, ItemRef and Collection (0%)
+- Steps: Lessons and courses: learner names, record, i18n (100%); Audit B: data aliases, duplicates, dead exports (100%); Audit C: fallbacks that hide missing data (100%); Audit D: song versions cleanup (100%); Audit F: own/my/mine in other kinds (0%); T6 next kinds, ItemRef and Collection (0%)
 
 ## The owner's asks, verbatim (open)
 
