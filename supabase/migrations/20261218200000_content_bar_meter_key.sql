@@ -4,7 +4,7 @@
 -- writes the song's key or meter back where such a section follows a changed one. Each body here was converted from the
 -- published snapshot by the app's own carry-forward step (`changesOntoBars`, entities/piece/model/bar-changes-step.ts),
 -- the one that moves saved songs. Every row is kept as it was in private.content_rollback under the batch
--- 't8-bar-meter-key' first; a row only moves when it is still the version the snapshot held, and the migration stops if
+-- 't8-bar-meter-key' first; a row only moves while it still holds the line 20261218190000 wrote (its version changed there, so the body is the guard), and the migration stops if
 -- any piece still has a section mark holding a key or meter. Each moved row's version is recomputed from its body.
 
 insert into private.content_rollback (batch, kind, id, existed, item)
@@ -15,7 +15,7 @@ on conflict (batch, kind, id) do nothing;
 
 update public.content_items
 set body = $body${"id":"bz10","key":"Dm","kind":"song","meter":"4/4","tempo":76,"title":"Белоснежные одежды","source":{"book":"bozhe-spasibo","page":30,"number":10},"credits":[{"role":"words","names":"Л. Татаренко"},{"role":"music","names":"М. Мельничук"}],"pattern":"r4","titleEn":"Snow-white robes","lines":["{verse} Dm C Gm Gm/E@2-Asus4@1-A7@1","Dm@1-Edim@1-Dm/F@2 F#dim-Gm Gm/E-Dm/F Gm/E-Asus4","A7@2","{chorus} {meter=2/4} Dm-Edim Dm/F-F#dim Gm Gm","C C F Asus4-A7","Dm-Edim Dm/F-F#dim Gm Edim","Asus4 A","{ending} {meter=4/4} Dm Dm"]}$body$::jsonb
-where kind = 'piece' and id = 'bz10' and version = '8718dd96193147f7';
+where kind = 'piece' and id = 'bz10' and body->'lines' ? '{chorus meter=2/4} Dm-Edim Dm/F-F#dim Gm Gm';
 
 update public.content_items
 set version = left(md5(body::text), 16)
