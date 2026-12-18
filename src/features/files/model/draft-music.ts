@@ -1,8 +1,7 @@
 import {
   HAND_IDS,
   barsOf,
-  sectionKey,
-  sectionMeter,
+  forcesOf,
   type Draft,
   type DraftNote,
   type NoteLayer,
@@ -39,9 +38,9 @@ export function draftMusic(draft: Draft): TimedMusic {
     ...HAND_IDS.flatMap((hand) => timed(draft.hands[hand], hand)),
   ]
   const placed = barsOf(draft)
-  const bars = placed.map(({ start, bar, section, index }) => {
-    const key = sectionKey(draft, section)
-    const meter = sectionMeter(draft, section)
+  const forces = forcesOf(draft)
+  const bars = placed.map(({ start, bar, index }) => {
+    const { key, meter, grouping } = forces[index] ?? draft
     return {
       startTick: start,
       beats: bar.ticks / TICKS_PER_BEAT,
@@ -51,6 +50,7 @@ export function draftMusic(draft: Draft): TimedMusic {
         ? { key }
         : {}),
       ...(meter === draft.meter ? {} : { meter }),
+      ...(grouping ? { grouping } : {}),
       ...(bar.clefs ? { clefs: bar.clefs } : {}),
     }
   })

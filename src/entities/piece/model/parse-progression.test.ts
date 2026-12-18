@@ -54,10 +54,12 @@ describe('parseProgression', () => {
     },
   )
 
-  it('reads each section in its own key', () => {
-    const walk = song(['{verse} I:2 V7:2', '{verse key=D} I:2 V7:2', '{verse key=Am} i:2 V7:2'])
+  it('reads each line in the key its marks change to', () => {
+    const walk = song(['{verse} I:2 V7:2', '{verse} {key=D} I:2 V7:2', '{verse} {key=Am} i:2 V7:2'])
     expect(symbols(walk)).toStrictEqual([[['Cmaj7:2 G7:2']], [['Dmaj7:2 A7:2']], [['Am7:2 E7:2']]])
-    expect(parseProgression(walk, 'triads').sections.map((section) => section.key)).toStrictEqual([
+    expect(
+      parseProgression(walk, 'triads').sections.map((section) => section.lines[0]?.[0]?.keyChange),
+    ).toStrictEqual([
       undefined,
       { tonic: { letter: 'D', accidental: 0 }, minor: false },
       { tonic: { letter: 'A', accidental: 0 }, minor: true },

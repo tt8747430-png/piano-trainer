@@ -66,6 +66,7 @@ export interface TimedMusic {
     readonly blank?: readonly StaffId[]
     readonly key?: Key
     readonly meter?: Meter
+    readonly grouping?: readonly number[]
     readonly clefs?: BarClefs
     readonly places?: MarkPlaces
   })[]

@@ -195,12 +195,24 @@ export function songOfMidi(
       ? last.meter
       : (meterSpans(opened).find((span) => tick < span.end)?.meter ?? meter)
   const marked = new Map<DraftNote, number>()
+  const barStarts: Tick[] = []
+  sections.reduce((tick, section) => {
+    for (let bar = 0; bar < section.bars; bar += 1)
+      barStarts.push(tick + bar * barTicks(section.meter))
+    return tick + section.bars * barTicks(section.meter)
+  }, 0)
+  const barTempos = new Map<number, number>()
   let heard = quarters
   for (const change of tempos) {
     if (Math.abs(change.quarters - heard) <= 0.5) continue
     heard = change.quarters
     const at = tickOf(change.tick)
     const mark = Math.round(change.quarters / (isCompound(meterAt(at)) ? 1.5 : 1))
+    const bar = barStarts.indexOf(at)
+    if (bar > 0 && mark >= MARK_TEMPO.min && mark <= MARK_TEMPO.max) {
+      barTempos.set(bar, mark)
+      continue
+    }
     const reached = [handNotes.rh, handNotes.lh, ...staffNotes]
       .flat()
       .filter((n) => n.startTick >= at)
@@ -225,15 +237,19 @@ export function songOfMidi(
     tempo: Math.round(tempo * TICKS_PER_BEAT) / TICKS_PER_BEAT,
     pattern: defaultPattern('song'),
     sections: sections.map((section, i) => {
-      const bars = Array.from({ length: section.bars }, () => ({
-        ticks: barTicks(section.meter),
-        chords: [],
-      }))
+      const changed = section.meter !== (sections[i - 1]?.meter ?? meter)
+      const first = sections.slice(0, i).reduce((sum, each) => sum + each.bars, 0)
+      const bars = Array.from({ length: section.bars }, (_, at) => {
+        const tempo = barTempos.get(first + at)
+        return {
+          ticks: barTicks(section.meter),
+          chords: [],
+          ...(at === 0 && changed ? { meterChange: { meter: section.meter } } : {}),
+          ...(tempo === undefined ? {} : { tempoChange: { tempo } }),
+        }
+      })
       return {
-        mark: {
-          kind: 'verse',
-          ...(section.meter !== (sections[i - 1]?.meter ?? meter) ? { meter: section.meter } : {}),
-        },
+        mark: { kind: 'verse' },
         lines: Array.from({ length: Math.ceil(section.bars / BARS_PER_LINE) }, (_, i) =>
           bars.slice(i * BARS_PER_LINE, (i + 1) * BARS_PER_LINE),
         ),

@@ -3,6 +3,7 @@ import { isSectionKind } from '@/shared/lib/arrangement'
 import { isMeter } from '@/shared/lib/music'
 import { isKeyText } from './key-text'
 import { barMarkOfToken, NO_CHORD } from './bar-tokens'
+import { changesOntoBars, meterChangeText } from './bar-changes-step'
 import { sectionToken, wordsToken, type SectionMark } from './section-mark'
 
 type Body = Record<string, unknown>
@@ -33,7 +34,7 @@ function wordedLine(line: string, words: unknown): string {
 }
 
 function markOf(section: Body): SectionMark | null {
-  const { kind, n, label, last, detail, key, meter, pattern } = section
+  const { kind, n, label, last, detail, pattern } = section
   if (!isSectionKind(kind)) return null
   const en = isRecord(detail) ? detail.en : undefined
   const ru = isRecord(detail) ? detail.ru : undefined
@@ -43,22 +44,38 @@ function markOf(section: Body): SectionMark | null {
     ...(isText(label) && label !== '' ? { label } : {}),
     ...(last === true ? { last } : {}),
     ...(isText(en) && isText(ru) ? { detail: { en, ru } } : {}),
-    ...(isKeyText(key) ? { key } : {}),
-    ...(isMeter(meter) ? { meter } : {}),
     ...(isText(pattern) && pattern !== '' ? { pattern } : {}),
   }
 }
 
-function linesOf(sections: readonly unknown[]): string[] {
+interface Opening {
+  readonly key: unknown
+  readonly meter: unknown
+  readonly timeSymbol: unknown
+}
+
+function linesOf(sections: readonly unknown[], song: Opening): string[] {
+  let now = song
   return sections.flatMap((section) => {
     if (!isRecord(section) || !Array.isArray(section.lines)) return []
     const mark = markOf(section)
     const lines = section.lines.filter(isText)
     if (mark === null || lines.length === 0) return []
+    const own = {
+      key: isKeyText(section.key) ? section.key : song.key,
+      meter: isMeter(section.meter) ? section.meter : song.meter,
+    }
+    const changes = [
+      ...(own.key !== now.key && isKeyText(own.key) ? [`{key=${own.key}}`] : []),
+      ...(own.meter !== now.meter && isMeter(own.meter)
+        ? [meterChangeText(own.meter, song.timeSymbol)]
+        : []),
+    ]
+    now = { ...song, ...own }
     const words = Array.isArray(section.words) ? section.words : []
     return lines.map((line, l) => {
       const written = wordedLine(line, words[l])
-      return l === 0 ? `${sectionToken(mark)} ${written}` : written
+      return l === 0 ? [sectionToken(mark), ...changes, written].join(' ') : written
     })
   })
 }
@@ -82,10 +99,11 @@ function harmonyLines(harmony: unknown, sections: readonly unknown[]): unknown {
 
 export function sectionsIntoLines(body: Body): Body {
   const { sections, harmonies, versions, progression, ...rest } = body
+  const song = { key: body.key, meter: body.meter, timeSymbol: body.timeSymbol }
   return {
     ...rest,
     ...(Array.isArray(sections)
-      ? { lines: linesOf(sections) }
+      ? { lines: linesOf(sections, song) }
       : sections === undefined
         ? {}
         : { sections }),
@@ -106,12 +124,12 @@ export function sectionsIntoLines(body: Body): Body {
         ? {}
         : { versions }),
     ...(Array.isArray(progression) && progression.some(isRecord)
-      ? { progression: linesOf(progression) }
+      ? { progression: linesOf(progression, song) }
       : progression === undefined
         ? {}
         : { progression }),
   }
 }
 
-export const sharedSectionsIntoLines = (music: unknown): unknown =>
-  isRecord(music) ? sectionsIntoLines(music) : music
+export const sharedMusicInBars = (music: unknown): unknown =>
+  isRecord(music) ? changesOntoBars(sectionsIntoLines(music)) : music

@@ -59,6 +59,7 @@ interface EntryCommon {
 
 interface PieceCommon extends EntryCommon {
   readonly timeSymbol?: true
+  readonly grouping?: readonly number[]
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
   readonly tempo: number

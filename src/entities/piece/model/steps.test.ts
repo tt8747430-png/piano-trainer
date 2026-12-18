@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION } from './store'
 import {
+  changesBecomeBarMarks,
+  historyChangesBecomeBarMarks,
   commonTimeBecomesTimeSymbol,
   leadSheetForHiddenPiano,
   historyOfPersonalSongIds,
@@ -34,8 +36,15 @@ const WITH_MELODY = { ...CHART, melody: 'B4/4' }
 const WITH_STAVES = { ...CHART, staves: [{ notes: 'B4/4' }] }
 const ADDED = '2026-11-01T09:00:00.000Z'
 
+const { sections: _sections, ...IN_LINES } = WITH_STAVES
+
 const stateAt = (version: number) => {
-  const music = version < 7 ? WITH_MELODY : WITH_STAVES
+  const music =
+    version < 7
+      ? WITH_MELODY
+      : version < 33
+        ? WITH_STAVES
+        : { ...IN_LINES, lines: ['{verse n=1} Bm A G-Em F#7'] }
   const song = {
     id: version < 32 ? 'my-1' : 'song-1',
     title: 'Morning',
@@ -159,7 +168,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(33)
+    expect(PIECES_VERSION).toBe(34)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 
@@ -188,9 +197,9 @@ describe('the pieces store’s steps', () => {
   const PLAIN = { key: 'Bm', meter: '12/8', tempo: 56, pattern: 'r1' }
   const LINES = [
     '{intro} Bm Bm',
-    '{verse n=2 key=D meter=6/8 pattern=r1} |: Bm "Hel-" A "lo"',
+    '{verse n=2 pattern=r1} {key=D} {meter=6/8} |: Bm "Hel-" A "lo"',
     'G-Em "" "dear" F#7 "friend" :|',
-    '{part label="B side" en="in A minor" ru="в ля миноре"} _ Am',
+    '{part label="B side" en="in A minor" ru="в ля миноре"} {key=Bm} {meter=12/8} _ Am',
     '{chorus last} [1 C :|',
     '[2 D',
   ]
@@ -260,6 +269,55 @@ describe('the pieces store’s steps', () => {
       moments: { 'song-1': [{ at: 1, music: { ...rest, lines: LINES } }, 'odd'], bz1: 'odd' },
     })
     expect(historySectionsBecomeMarks('broken')).toBe('broken')
+  })
+
+  const MARKED = [
+    '{intro} Bm Bm',
+    '{verse n=2 key=D meter=6/8 pattern=r1} |: Bm A',
+    'G-Em F#7 :|',
+    '{chorus key=D} G D',
+    '{ending} Bm',
+  ]
+  const IN_BARS = [
+    '{intro} Bm Bm',
+    '{verse n=2 pattern=r1} {key=D} {meter=6/8} |: Bm A',
+    'G-Em F#7 :|',
+    '{chorus} {meter=12/8} G D',
+    '{ending} {key=Bm} Bm',
+  ]
+
+  it('moves each section mark’s key and meter onto its first bar, as changes in force', () => {
+    const music = { ...PLAIN, lines: MARKED }
+    const versions = { list: [{ id: 'v1', name: 'Slow', params: {}, music }], opens: 'v1' }
+    expect(
+      changesBecomeBarMarks({
+        versions: { bz1: music },
+        songs: [{ id: 'song-1', title: 'Morning', ...music }],
+        songVersions: { 'song-1': versions },
+      }),
+    ).toEqual({
+      versions: { bz1: { ...PLAIN, lines: IN_BARS } },
+      songs: [{ id: 'song-1', title: 'Morning', ...PLAIN, lines: IN_BARS }],
+      songVersions: {
+        'song-1': {
+          ...versions,
+          list: [{ ...versions.list[0], music: { ...PLAIN, lines: IN_BARS } }],
+        },
+      },
+    })
+    expect(
+      historyChangesBecomeBarMarks({ moments: { 'song-1': [{ at: 1, music }, 'odd'] } }),
+    ).toEqual({ moments: { 'song-1': [{ at: 1, music: { ...PLAIN, lines: IN_BARS } }, 'odd'] } })
+    const once = changesBecomeBarMarks({ versions: { bz1: music } })
+    expect(changesBecomeBarMarks(once)).toEqual(once)
+  })
+
+  it('reads a version-33 song whose sections hold their key and meter', () => {
+    const music = { ...PLAIN, lines: MARKED }
+    const state = opened(
+      savedAt(33, { versions: { bz1: music }, songs: [], nextSong: 1 }),
+    ).getState()
+    expect(state.versions.bz1?.lines).toEqual(IN_BARS)
   })
 
   it('reads a version-4 lead sheet forward', () => {

@@ -254,12 +254,18 @@ export interface TimeSignature {
   readonly count: number
   readonly unit: 1 | 2 | 4 | 8 | 16
   readonly parts?: readonly number[]
+  readonly grouping?: readonly number[]
 }
 
 const isWhole = (n: number) => Math.abs(n - Math.round(n)) < 1e-9
 
-export function timeSignature(beats: number, meter: Meter): TimeSignature {
-  if (beatsToTicks(beats) === barTicks(meter)) return meterParts(meter)
+export function timeSignature(
+  beats: number,
+  meter: Meter,
+  grouping?: readonly number[],
+): TimeSignature {
+  if (beatsToTicks(beats) === barTicks(meter))
+    return grouping ? { ...meterParts(meter), grouping } : meterParts(meter)
   const eighthsFirst = meterParts(meter).unit === 8
   if (!eighthsFirst && Number.isInteger(beats)) return { count: beats, unit: 4 }
   const eighths = (beats * TICKS_PER_BEAT) / eighthTicks(meter)

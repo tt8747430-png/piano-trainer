@@ -3,6 +3,7 @@ import { DYNAMICS, expressionsIn, expressionWords, type Dynamic, type Expression
 import { parseNoteName } from './note'
 import {
   additiveMeter,
+  meterOf,
   isTempoUnit,
   meterParts,
   METERS,
@@ -148,6 +149,7 @@ export function parseTypedDynamicLine(typed: string): TypedDynamicLine | null {
 
 export interface TypedTime {
   readonly meter: Meter
+  readonly grouping?: readonly number[]
   readonly symbol: boolean
   readonly pickup: number
 }
@@ -160,9 +162,18 @@ function typedMeter(text: string): Omit<TypedTime, 'pickup'> | null {
   if (/^(c|𝄴)$/i.test(text)) return { meter: '4/4', symbol: true }
   if (/^(c\||¢|𝄵)$/i.test(text)) return { meter: '2/2', symbol: true }
   const additive = ADDITIVE.exec(text)
-  const parts = additive?.groups?.bracketed ?? additive?.groups?.plain
+  const unit = Number(additive?.groups?.unit)
+  const grouped = additive?.groups?.bracketed?.split('+').map(Number)
+  if (grouped) {
+    const meter = meterOf(
+      grouped.reduce((sum, each) => sum + each, 0),
+      unit,
+    )
+    return meter ? { meter, grouping: grouped, symbol: false } : null
+  }
+  const parts = additive?.groups?.plain
   const meter = parts
-    ? additiveMeter(parts.split('+').map(Number), Number(additive?.groups?.unit))
+    ? additiveMeter(parts.split('+').map(Number), unit)
     : METERS.find((each) => each === text)
   return meter ? { meter, symbol: false } : null
 }

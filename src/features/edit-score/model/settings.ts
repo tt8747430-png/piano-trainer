@@ -2,7 +2,6 @@ import {
   keyText,
   PIECE_TEMPO,
   tempoUpTo,
-  type KeyText,
   withEveryStaff,
   type Draft,
   type DraftNote,
@@ -12,7 +11,6 @@ import { transposeChord, transposeNotes } from '@/shared/lib/arrangement'
 import {
   beatUnit,
   midi,
-  parseKey,
   tempoOfMark,
   TICKS_PER_BEAT,
   PIANO,
@@ -34,25 +32,18 @@ export function setKey(draft: Draft, key: Key): Draft {
   const from = draft.key
   if (keyText(from) === keyText(key)) return draft
   if (key.open || from.open) return { ...draft, key }
-  const sectionKey = (written: KeyText): KeyText => {
-    const own = parseKey(written)
-    return own
-      ? keyText(writtenKey({ ...own, tonic: transposeNote(own.tonic, from.tonic, key.tonic) }))
-      : written
-  }
+  const barKey = (own: Key): Key =>
+    own.open ? own : writtenKey({ ...own, tonic: transposeNote(own.tonic, from.tonic, key.tonic) })
   return withEveryStaff(
     {
       ...draft,
       key,
       sections: draft.sections.map((section) => ({
         ...section,
-        mark:
-          section.mark.key === undefined
-            ? section.mark
-            : { ...section.mark, key: sectionKey(section.mark.key) },
         lines: section.lines.map((line) =>
           line.map((bar) => ({
             ...bar,
+            ...(bar.keyChange ? { keyChange: barKey(bar.keyChange) } : {}),
             chords: bar.chords.map((placed) => ({
               ...placed,
               chord: transposeChord(placed.chord, from.tonic, key.tonic),
@@ -79,12 +70,18 @@ const keepingFrom = (
     const was = from[s]
     if (!was) return section
     return {
-      mark: applies.key ? section.mark : was.mark,
-      lines: applies.chords
-        ? section.lines
-        : section.lines.map((line, l) =>
-            line.map((bar, b) => ({ ...bar, chords: was.lines[l]?.[b]?.chords ?? bar.chords })),
-          ),
+      mark: section.mark,
+      lines: section.lines.map((line, l) =>
+        line.map((bar, b) => {
+          const before = was.lines[l]?.[b]
+          const { keyChange: _moved, ...rest } = bar
+          const kept =
+            applies.key || !before
+              ? bar
+              : { ...rest, ...(before.keyChange ? { keyChange: before.keyChange } : {}) }
+          return applies.chords ? kept : { ...kept, chords: before?.chords ?? bar.chords }
+        }),
+      ),
     }
   })
 

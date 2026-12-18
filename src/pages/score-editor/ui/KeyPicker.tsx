@@ -12,7 +12,7 @@ export function KeyPicker({ after }: { after?: ReactNode }) {
   const choose = (next: Key) =>
     sameKey(next, key) ||
     actions.dispatch(
-      song ? { type: 'settings', key: next } : { type: 'sectionKey', bar: from, key: next },
+      song ? { type: 'settings', key: next } : { type: 'barKey', bar: from, key: next },
     )
   return <KeySignaturePicker value={key} onChange={choose} after={after} atonal />
 }

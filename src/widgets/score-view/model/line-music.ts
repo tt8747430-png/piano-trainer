@@ -1,8 +1,9 @@
 import {
   HAND_IDS,
+  barMeter,
   barsOf,
+  forcesOf,
   layerStaff,
-  sectionMeter,
   staffLayer,
   type Draft,
   type DraftSection,
@@ -20,7 +21,7 @@ import {
   HOME_CLEF,
   barMarksOf,
   printedBarNumber,
-  parseKey,
+  sameKey,
   beatsPerBar,
   chordSymbol,
   TICKS_PER_BEAT,
@@ -57,8 +58,7 @@ export interface SheetLineBars {
 
 type UnlabelledLine = Omit<SheetLineBars, 'labels' | 'pickup' | 'numbers'>
 
-const named = ({ meter: _meter, key: _key, pattern: _pattern, ...mark }: DraftSection['mark']) =>
-  JSON.stringify(mark)
+const named = ({ pattern: _pattern, ...mark }: DraftSection['mark']) => JSON.stringify(mark)
 
 const sameMark =
   (draft: Draft) =>
@@ -247,10 +247,12 @@ export function lineMusic(
     ? clefsInForce(barsOf(draft).map((placed) => placed.bar))[first.index]
     : undefined
   const shifts = draft.layouts.score?.labelShifts ?? {}
-  const bars = line.bars.map(({ start, bar, section, index: at }, index) => {
+  const forces = forcesOf(draft)
+  const bars = line.bars.map(({ start, bar, index: at }, index) => {
     const startTick = start - from
-    const { key: written, meter } = draft.sections[section]?.mark ?? {}
-    const key = written === undefined ? null : parseKey(written)
+    const force = forces[at]
+    const key = force && !sameKey(force.key, draft.key) ? force.key : null
+    const meter = force && force.meter !== draft.meter ? force.meter : null
     const holds = (staff: StaffId) =>
       notes.some(
         (n) =>
@@ -282,6 +284,7 @@ export function lineMusic(
       ...(Object.keys(places).length > 0 ? { places } : {}),
       ...(key ? { key } : {}),
       ...(meter ? { meter } : {}),
+      ...(force?.grouping ? { grouping: force.grouping } : {}),
       ...(index === 0 && inForce && inForce !== HOME_CLEF
         ? { clefs: inForce }
         : bar.clefs
@@ -323,7 +326,7 @@ export function timeBeforeLine(draft: Draft, line: SheetLineBars): TimeSignature
   const index = line.bars[0]?.index ?? 0
   const before = barsOf(draft)[index - 1]
   if (!before) return undefined
-  const meter = sectionMeter(draft, before.section)
+  const meter = barMeter(draft, before.index)
   const full = beatsPerBar(meter)
   const beats = before.bar.ticks / TICKS_PER_BEAT
   return timeSignature(before.index === 0 && beats < full ? full : beats, meter)

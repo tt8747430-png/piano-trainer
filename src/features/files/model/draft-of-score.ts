@@ -2,7 +2,6 @@ import { defaultPattern, type PatternId } from '@/entities/pattern'
 import { choirSplit } from './choir-split'
 import {
   MOST_BARS_IN_AN_ODD_BAR,
-  keyText,
   PIECE_TEMPO,
   tempoUpTo,
   type HandId,
@@ -53,7 +52,6 @@ function formOf(score: ReadScore): {
   form: Form
   pattern: PatternId
   methods: Map<string, string>
-  own: boolean
   voiced?: Readonly<Record<HandId, ReadonlySet<number>>>
 } {
   const data = readSongFileData(score.appData)
@@ -69,13 +67,12 @@ function formOf(score: ReadScore): {
       form: { sections, marks: data.sections.map((section) => section.heading) },
       pattern: data.pattern,
       methods: new Map(data.methods.map(([bar, chord, method]) => [`${bar} ${chord}`, method])),
-      own: true,
       ...(data.voiced
         ? { voiced: { rh: new Set(data.voiced.rh), lh: new Set(data.voiced.lh) } }
         : {}),
     }
   }
-  return { form: foundForm(score), pattern: defaultPattern('song'), methods: new Map(), own: false }
+  return { form: foundForm(score), pattern: defaultPattern('song'), methods: new Map() }
 }
 
 function foundForm(score: ReadScore): Form {
@@ -199,7 +196,7 @@ function staffVoices(notes: readonly DraftNote[], read: readonly ReadNote[]): Dr
 
 export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCounts } {
   const leftOut: Partial<Record<LeftKind, number>> = { ...score.leftOut }
-  const { form, pattern, methods, own, voiced } = formOf(score)
+  const { form, pattern, methods, voiced } = formOf(score)
   const barAt = (tick: Tick) =>
     score.bars.findIndex((bar) => tick >= bar.startTick && tick < bar.startTick + bar.ticks)
   const voicedIn = (hand: HandId) => {
@@ -246,15 +243,10 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
       : (bar.clefs?.[staff] ?? (index === 0 ? score.staves[staff]?.clef : undefined))
   let key = score.key
   let meter: Meter = score.meter
+  let grouping = score.grouping?.join('+')
   const sounding: { chord?: Chord } = {}
   const sections: DraftSection[] = form.sections.map((section, s) => {
     const mark = form.marks[s] ?? { kind: 'verse' }
-    const firstBar = score.bars[section.start]
-    if (firstBar?.key) key = firstBar.key
-    if (firstBar?.meter) meter = firstBar.meter
-    const ownKey = !sameKey(key, score.key) ? { key: keyText(key) } : {}
-    const ownMeter = meter !== score.meter ? { meter } : {}
-    const { key: _key, meter: _meter, ...named } = mark
     let index = section.start
     const lines = section.lines.map((count) =>
       Array.from({ length: count }, (): DraftBar => {
@@ -272,15 +264,32 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
           const changed = at > 0 ? bar.clefs?.[staff] : undefined
           if (changed) clefs[place] = changed
         })
+        const keyChange = bar.key && !sameKey(bar.key, key) ? bar.key : undefined
+        const written = bar.grouping?.join('+')
+        const meterChange =
+          bar.meter && (bar.meter !== meter || written !== grouping)
+            ? {
+                meter: bar.meter,
+                ...(bar.grouping ? { grouping: bar.grouping } : {}),
+                ...(bar.symbol ? { symbol: bar.symbol } : {}),
+              }
+            : undefined
+        if (keyChange) key = keyChange
+        if (meterChange) {
+          meter = meterChange.meter
+          grouping = written
+        }
         return {
           ticks: bar.ticks,
           chords: barChords(score, bar, at, methods, sounding),
           ...barMarksOf(bar),
+          ...(keyChange ? { keyChange } : {}),
+          ...(meterChange ? { meterChange } : {}),
           ...(Object.keys(clefs).length > 0 ? { clefs } : {}),
         }
       }),
     )
-    return { mark: own ? mark : { ...named, ...ownKey, ...ownMeter }, lines }
+    return { mark, lines }
   })
 
   const tempo = score.tempo ?? NEW_SONG_TEMPO
@@ -293,6 +302,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
     key: score.key,
     meter: score.meter,
     ...(score.timeSymbol ? { timeSymbol: true } : {}),
+    ...(score.grouping ? { grouping: score.grouping } : {}),
     ...(score.tempoUnit ? { tempoUnit: score.tempoUnit } : {}),
     tempo: opening,
     ...(tempoTo === undefined ? {} : { tempoTo }),

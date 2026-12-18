@@ -1,3 +1,6 @@
+import type { Key } from './key'
+import type { Meter, MeterSymbol, TempoUnit } from './time'
+
 export type Barline = 'double' | 'final' | 'repeat' | 'dashed' | 'dotted' | 'heavy'
 
 const ENDINGS = [1, 2, 3, 4] as const
@@ -6,7 +9,22 @@ export type Ending = (typeof ENDINGS)[number]
 export const JUMPS = ['dc', 'dc-fine', 'dc-coda', 'ds', 'ds-fine', 'ds-coda'] as const
 export type Jump = (typeof JUMPS)[number]
 
+export interface MeterChange {
+  readonly meter: Meter
+  readonly grouping?: readonly number[]
+  readonly symbol?: MeterSymbol
+}
+
+export interface TempoChange {
+  readonly tempo: number
+  readonly unit?: TempoUnit
+  readonly text?: string
+}
+
 export interface BarMarks {
+  readonly meterChange?: MeterChange
+  readonly keyChange?: Key
+  readonly tempoChange?: TempoChange
   readonly repeatStart?: true
   readonly barline?: Barline
   readonly times?: number
@@ -46,6 +64,12 @@ export type BarRepeat = (typeof BAR_REPEATS)[number]
 export const MULTI_REST = { from: 2, to: 99 } as const
 export const BAR_NUMBERS = { from: 1, to: 999 } as const
 
+const CHANGE_KEYS = [
+  'meterChange',
+  'keyChange',
+  'tempoChange',
+] as const satisfies readonly (keyof BarMarks)[]
+
 const MARK_KEYS = [
   'repeatStart',
   'barline',
@@ -72,11 +96,12 @@ export function barMarksOf(bar: BarMarks): BarMarks {
   const keep = <K extends keyof BarMarks>(key: K) => {
     if (bar[key] !== undefined) marks[key] = bar[key]
   }
+  CHANGE_KEYS.forEach(keep)
   MARK_KEYS.forEach(keep)
   return marks
 }
 
-export function withoutBarMarks<B extends BarMarks>(bar: B): Omit<B, keyof BarMarks> {
+export function withoutBarMarks<B extends BarMarks>(bar: B): Omit<B, (typeof MARK_KEYS)[number]> {
   const plain = { ...bar }
   MARK_KEYS.forEach((key) => delete plain[key])
   return plain

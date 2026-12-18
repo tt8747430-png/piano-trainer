@@ -1,4 +1,4 @@
-import { parseKey, type Chord, type Key, type Meter, type Tick } from '@/shared/lib/music'
+import type { Chord, Key, Meter, Tick } from '@/shared/lib/music'
 import type { Draft, DraftBar, DraftChord } from './draft'
 
 export interface PlacedBar {
@@ -59,16 +59,37 @@ export function chordsAt(bar: DraftBar): (DraftChord & { readonly ticks: Tick })
   }))
 }
 
-export function sectionKey(draft: Draft, section: number): Key {
-  const written = draft.sections[section]?.mark.key
-  return (written === undefined ? null : parseKey(written)) ?? draft.key
+export interface BarForce {
+  readonly key: Key
+  readonly meter: Meter
+  readonly grouping?: readonly number[]
 }
 
-export const keyAt = (draft: Draft, tick: Tick): Key =>
-  sectionKey(draft, barAt(draft, tick).section)
+export function forcesOf(draft: Draft): BarForce[] {
+  let now: BarForce = {
+    key: draft.key,
+    meter: draft.meter,
+    ...(draft.grouping ? { grouping: draft.grouping } : {}),
+  }
+  return barsOf(draft).map(({ bar }) => {
+    const { meterChange, keyChange } = bar
+    if (meterChange)
+      now = {
+        key: now.key,
+        meter: meterChange.meter,
+        ...(meterChange.grouping ? { grouping: meterChange.grouping } : {}),
+      }
+    if (keyChange) now = { ...now, key: keyChange }
+    return now
+  })
+}
 
-export const sectionMeter = (draft: Draft, section: number): Meter =>
-  draft.sections[section]?.mark.meter ?? draft.meter
+export const barKey = (draft: Draft, index: number): Key => forcesOf(draft)[index]?.key ?? draft.key
+
+export const barMeter = (draft: Draft, index: number): Meter =>
+  forcesOf(draft)[index]?.meter ?? draft.meter
+
+export const keyAt = (draft: Draft, tick: Tick): Key => barKey(draft, barAt(draft, tick).index)
 
 export const meterAt = (draft: Draft, tick: Tick): Meter =>
-  sectionMeter(draft, barAt(draft, tick).section)
+  barMeter(draft, barAt(draft, tick).index)

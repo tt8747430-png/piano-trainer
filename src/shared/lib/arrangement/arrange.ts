@@ -6,6 +6,7 @@ import {
   beatsBefore,
   playOrder,
   barTicks,
+  beatUnit,
   beatsPerBar,
   beatsToTicks,
   chordBass,
@@ -19,6 +20,7 @@ import {
   pitchClassOf,
   sameKey,
   spellChord,
+  tempoOfMark,
   TICKS_PER_BEAT,
   transposeNote,
   transposition,
@@ -107,6 +109,7 @@ interface Layout {
   readonly lineEnds: ReadonlySet<number>
   readonly totalTicks: Tick
   readonly pickup: Tick
+  readonly forced: readonly InForce[]
 }
 
 interface WrittenBar {
@@ -127,6 +130,31 @@ const writtenBars = (chart: Chart): WrittenBar[] =>
       })),
     ),
   )
+
+export interface InForce {
+  readonly key: Key
+  readonly meter: Meter
+  readonly grouping?: readonly number[]
+}
+
+export function inForce(chart: Chart): InForce[] {
+  let now: InForce = {
+    key: chart.key,
+    meter: chart.meter,
+    ...(chart.grouping ? { grouping: chart.grouping } : {}),
+  }
+  return writtenBars(chart).map(({ bar }) => {
+    const { meterChange, keyChange } = bar
+    if (meterChange)
+      now = {
+        key: now.key,
+        meter: meterChange.meter,
+        ...(meterChange.grouping ? { grouping: meterChange.grouping } : {}),
+      }
+    if (keyChange) now = { ...now, key: keyChange }
+    return now
+  })
+}
 
 function playedBars(
   chart: Chart,
@@ -212,7 +240,9 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
   const ossia: (WrittenHands | undefined)[] = []
   const lineEnds = new Set<number>()
   const written = chart.sections.flatMap((section) => section.lines.flat())
-  const pickup = beatsToTicks(beatsBefore(written, 0, chart.sections[0]?.meter ?? chart.meter))
+  const forces = inForce(chart)
+  const forced: InForce[] = []
+  const pickup = beatsToTicks(beatsBefore(written, 0, forces[0]?.meter ?? chart.meter))
   let tick = 0
   const clefs = clefsInForce(written)
   let previous = -1
@@ -239,7 +269,9 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
     tick = barStart + beatsToTicks(bar.beats)
     hands.push(bar.hands)
     ossia.push(bar.ossia)
-    const meter = chart.sections[sectionIndex]?.meter
+    const force = forces[played.written] ?? { key: chart.key, meter: chart.meter }
+    forced.push(force)
+    const meter = force.meter === chart.meter ? undefined : force.meter
     bars.push({
       startTick: barStart,
       beats: bar.beats,
@@ -247,6 +279,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
       line: lineIndex,
       chords: chordIndexes,
       ...(meter ? { meter } : {}),
+      ...(force.grouping ? { grouping: force.grouping } : {}),
       ...barMarksOf(bar),
       ...(jumped && index > 0
         ? { clefs: clefs[played.written] ?? HOME_CLEF }
@@ -256,7 +289,7 @@ function layOut(chart: Chart, unfold = false, again = false): Layout {
       ...(unfold ? { written: played.written } : {}),
     })
   }
-  return { chords, bars, hands, ossia, lineEnds, totalTicks: tick, pickup }
+  return { chords, bars, hands, ossia, lineEnds, totalTicks: tick, pickup, forced }
 }
 
 function sounding(starts: readonly Tick[], tick: Tick): number {
@@ -588,15 +621,15 @@ function singChordWords(notes: PerformanceNote[], chords: readonly PlacedChord[]
 
 export function arrange(chart: Chart, options: ArrangeOptions): Performance {
   const key: Key = { tonic: options.tonic, minor: chart.key.minor }
-  const sectionKeys = chart.sections.map((section): Key | null =>
-    section.key && !sameKey(section.key, chart.key)
-      ? {
-          tonic: transposeNote(section.key.tonic, chart.key.tonic, options.tonic),
-          minor: section.key.minor,
-        }
+  const layout = layOut(chart, options.unfold, options.again)
+  const writtenKeys = layout.forced.map(({ key: own }): Key | null =>
+    sameKey(own, chart.key) ? null : own,
+  )
+  const barKeys = writtenKeys.map((own): Key | null =>
+    own
+      ? { tonic: transposeNote(own.tonic, chart.key.tonic, options.tonic), minor: own.minor }
       : null,
   )
-  const layout = layOut(chart, options.unfold, options.again)
   const staves = (options.staves ?? []).map(({ notes }) => {
     const moved = transposeNotes(notes, chart.key.tonic, options.tonic)
     return (
@@ -606,7 +639,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     ).sort((a, b) => a.startTick - b.startTick)
   })
   const tune = staves[0]?.length ? staves[0] : null
-  const barMeters = chart.sections.map((section) => barMeterOf(section.meter ?? chart.meter))
+  const barMeters = layout.forced.map((force) => barMeterOf(force.meter))
   const chords: PerformedChord[] = []
   const notes: PerformanceNote[] = []
   const leftFigure = new Set<PerformanceNote>()
@@ -630,7 +663,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     const context = chordContext(
       { root: chord.root, bass: chord.bass ?? chord.root, tones },
       previous,
-      sectionKeys[section] ?? key,
+      barKeys[placed.bar] ?? key,
       positionOf(options, index),
     )
     previous = context.voiced
@@ -656,7 +689,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
       ...(rh.kind === 'events' && !written?.rh && playsVoiced(rh) ? { hand: context.voiced } : {}),
     })
 
-    const barMeter = barMeters[section] ?? barMeterOf(chart.meter)
+    const barMeter = barMeters[placed.bar] ?? barMeterOf(chart.meter)
     const meterTicks = barMeter.beats * TICKS_PER_BEAT
     const end = placed.startTick + placed.durationTicks
     const picksUp = placed.chord.beats < 2 || (placed.bar === 0 && layout.pickup > 0)
@@ -750,9 +783,25 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     }
   })
 
-  const timing = notes.flatMap(({ startTick, durationTicks, marks }) =>
+  const marked = notes.flatMap(({ startTick, durationTicks, marks }) =>
     marks !== undefined && timesTheMusic(marks) ? [{ startTick, durationTicks, marks }] : [],
   )
+  const changed = layout.bars.flatMap(({ startTick, tempoChange }, index) => {
+    if (!tempoChange) return []
+    const meter = layout.forced[index]?.meter ?? chart.meter
+    const unit = tempoChange.unit ?? beatUnit(meter)
+    return [
+      {
+        startTick,
+        durationTicks: 0,
+        marks: { tempo: tempoOfMark(tempoChange.tempo, unit, meter) },
+      },
+    ]
+  })
+  const timing =
+    changed.length === 0
+      ? marked
+      : [...marked, ...changed].sort((a, b) => a.startTick - b.startTick)
   const written = (chart.pedal ?? []).map(({ tick, ...rest }) => ({ startTick: tick, ...rest }))
   const pedal = pedalLine(
     (options.unfold
@@ -772,13 +821,13 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     ...(timing.length > 0 ? { timing } : {}),
     pedal,
     bars: layout.bars.map((bar, index) => {
-      const section = chart.sections[bar.section]
-      const own = options.keepSignature
-        ? section?.key && !sameKey(section.key, chart.key)
-          ? section.key
-          : null
-        : sectionKeys[bar.section]
-      const keyed = own ? { ...bar, key: own } : bar
+      const own = options.keepSignature ? writtenKeys[index] : barKeys[index]
+      const change = bar.keyChange && (options.keepSignature ? bar.keyChange : (own ?? key))
+      const keyed = {
+        ...bar,
+        ...(own ? { key: own } : {}),
+        ...(change ? { keyChange: change } : {}),
+      }
       return index === 0 && options.tempo ? { ...keyed, tempo: options.tempo } : keyed
     }),
     chords,

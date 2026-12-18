@@ -22,7 +22,10 @@ import {
   LETTERS,
   TREMOLO_STROKES,
   MULTI_REST,
+  beatUnit,
   meterOf,
+  meterSymbol,
+  type MeterSymbol,
   numeralText,
   parseNumeral,
   readNashville,
@@ -144,6 +147,8 @@ export interface ReadBar extends BarMarks {
   readonly ticks: Tick
   readonly key?: Key
   readonly meter?: Meter
+  readonly grouping?: readonly number[]
+  readonly symbol?: MeterSymbol
   readonly clefs?: Readonly<Record<number, Clef>>
   readonly lineStart?: true
   readonly rehearsal?: string
@@ -160,6 +165,7 @@ export interface ReadScore {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly grouping?: readonly number[]
   readonly tempo?: number
   readonly tempoTo?: number
   readonly tempoUnit?: TempoUnit
@@ -434,9 +440,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const quarterIn = (index: number) =>
     isCompound(meterAt[index] ?? meter) ? (2 * TICKS_PER_BEAT) / 3 : TICKS_PER_BEAT
   let quarter = quarterIn(0)
-  const symbol = firstTime?.attrs.symbol
-  const timeSymbol =
-    (symbol === 'common' && meter === '4/4') || (symbol === 'cut' && meter === '2/2')
+  const timeSymbol = firstTime !== undefined && symbolOfTime(firstTime, meter) !== undefined
+  const grouping = firstTime && groupingOfTime(firstTime)
 
   const partNames = new Map<string, XmlElement>(
     childrenOf(childAt(root, 'part-list') ?? root, 'score-part').map((part) => [
@@ -591,6 +596,10 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               if (!changed) leave('meters')
               else {
                 bar.meter = changed
+                const grouped = groupingOfTime(time)
+                const symbol = symbolOfTime(time, changed)
+                if (grouped) bar.grouping = grouped
+                if (symbol) bar.symbol = symbol
                 const beats = current && tempoOf(current, changed).tempo
                 if (beats && isCompound(changed) !== isCompound(before))
                   pending.push({
@@ -732,6 +741,23 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
                   tempoText = read.text
                 } else if (quarters(current) === quarters(read)) {
                   if (current === tempo && read.unit) tempo = current = read
+                } else if (
+                  p === 0 &&
+                  tick === start &&
+                  read.unit &&
+                  read.to === undefined &&
+                  !read.word &&
+                  !read.approx &&
+                  !read.textOnly
+                ) {
+                  current = read
+                  const unit =
+                    read.unit === beatUnit(meterAt[index] ?? meter) ? {} : { unit: read.unit }
+                  bar.tempoChange = {
+                    tempo: read.tempo,
+                    ...unit,
+                    ...(read.text ? { text: read.text } : {}),
+                  }
                 } else {
                   current = read
                   const beats = Math.round(tempoOf(read, meterAt[index] ?? meter).tempo ?? 0)
@@ -906,6 +932,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     key: keyRead ?? signatureKey(0, false),
     meter,
     ...(timeSymbol ? { timeSymbol: true } : {}),
+    ...(grouping ? { grouping } : {}),
     ...tempoOf(tempo, meter),
     ...(tempoText ? { tempoText } : {}),
     parts,
@@ -953,8 +980,14 @@ function barQuarters(meter: Meter): number {
 
 function meterOfTime(time: XmlElement): Meter | undefined {
   if (childOf(time, 'senza-misura')) return undefined
-  const beats = (textAt(time, 'beats') ?? '').split('+').map(Number)
+  const groups = groupingOfTime(time)
   const unit = numberAt(time, 'beat-type') ?? 0
+  if (groups)
+    return meterOf(
+      groups.reduce((sum, part) => sum + part, 0),
+      unit,
+    )
+  const beats = (textAt(time, 'beats') ?? '').split('+').map(Number)
   return (
     additiveMeter(beats, unit) ??
     meterOf(
@@ -962,6 +995,25 @@ function meterOfTime(time: XmlElement): Meter | undefined {
       unit,
     )
   )
+}
+
+function groupingOfTime(time: XmlElement): readonly number[] | undefined {
+  const beats = childrenOf(time, 'beats').map((each) => Number(textOf(each)))
+  const units = childrenOf(time, 'beat-type').map((each) => Number(textOf(each)))
+  const [unit] = units
+  return beats.length > 1 &&
+    units.length === beats.length &&
+    units.every((each) => each === unit) &&
+    beats.every((each) => Number.isInteger(each) && each > 0)
+    ? beats
+    : undefined
+}
+
+function symbolOfTime(time: XmlElement, meter: Meter): MeterSymbol | undefined {
+  const symbol = time.attrs.symbol
+  return (symbol === 'common' || symbol === 'cut') && meterSymbol(meter) === symbol
+    ? symbol
+    : undefined
 }
 
 function keyOf(element: XmlElement): Key | undefined {

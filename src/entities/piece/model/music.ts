@@ -1,4 +1,3 @@
-import { type Key, OPEN_KEY_TEXT } from '@/shared/lib/music'
 import type { Chart, StaffMusic } from '@/shared/lib/arrangement'
 import { chartOf, stavesOf } from './chart'
 import { HEADER_FIELDS } from './score-header'
@@ -12,13 +11,13 @@ import {
   type PieceStaff,
   type StaffName,
 } from './types'
-import type { KeyText } from './key-text'
 
 export interface PieceMusic extends Pick<
   ChartPiece,
   | 'key'
   | 'meter'
   | 'timeSymbol'
+  | 'grouping'
   | 'tempoUnit'
   | 'tempoText'
   | 'tempo'
@@ -51,6 +50,7 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     key: piece.key,
     meter: piece.meter,
     ...(piece.timeSymbol ? { timeSymbol: true } : {}),
+    ...(piece.grouping ? { grouping: piece.grouping } : {}),
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),
     tempo: piece.tempo,
@@ -89,6 +89,7 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
     {
       ...piece,
       ...music,
+      grouping: music.grouping,
       staves: music.staves,
       leadSheet: music.leadSheet,
       hands: music.hands,
@@ -132,6 +133,7 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   a.key === b.key &&
   a.meter === b.meter &&
   (a.timeSymbol ?? false) === (b.timeSymbol ?? false) &&
+  (a.grouping ?? []).join('+') === (b.grouping ?? []).join('+') &&
   a.tempoUnit === b.tempoUnit &&
   a.tempoText === b.tempoText &&
   a.tempo === b.tempo &&
@@ -153,14 +155,3 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   (a.pedal ?? '') === (b.pedal ?? '') &&
   a.lines.length === b.lines.length &&
   a.lines.every((line, i) => line === b.lines[i])
-
-const KEY_ACCIDENTALS = { [-1]: 'b', 0: '', 1: '#' } as const
-
-export function keyText(key: Key): KeyText {
-  if (key.open) return OPEN_KEY_TEXT
-  const { letter, accidental } = key.tonic
-  if (accidental !== -1 && accidental !== 0 && accidental !== 1) {
-    throw new RangeError(`No key is written on ${letter} with ${accidental} accidentals`)
-  }
-  return `${letter}${KEY_ACCIDENTALS[accidental]}${key.minor ? 'm' : ''}`
-}

@@ -47,7 +47,8 @@ import {
 } from './types'
 import { gatherLyrics, lineNotes, sungLine, writeLyrics } from './lyrics'
 import { HAND_IDS, type HandId } from './parse-hands'
-import { keyText, readMusic, type PieceMusic } from './music'
+import { readMusic, type PieceMusic } from './music'
+import { keyText } from './key-text'
 import { markedSections, sectionToken, type SectionMark } from './section-mark'
 import { writeBar } from './write-chart'
 import { writeHand, writeOssia } from './write-hands'
@@ -58,7 +59,7 @@ import type { NotationRules } from './piece-layout'
 import { type ScoreHeader } from './score-header'
 import { arrangePiece, ownChoice } from './arrange-piece'
 import { clefFor } from './clef-for'
-import { barsOf, chordsAt, sectionMeter, startsIn, type PlacedBar } from './timeline'
+import { barsOf, chordsAt, forcesOf, startsIn, type PlacedBar } from './timeline'
 
 export type Layer = 'chords' | SingleStaff | HandId
 export type NoteLayer = Exclude<Layer, 'chords'>
@@ -113,6 +114,7 @@ export interface Draft {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly grouping?: readonly number[]
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
   readonly tempo: number
@@ -224,6 +226,7 @@ export function readDraft(music: PieceMusic): Draft {
     key,
     meter: music.meter,
     ...(music.timeSymbol ? { timeSymbol: true } : {}),
+    ...(music.grouping ? { grouping: music.grouping } : {}),
     ...(music.tempoUnit ? { tempoUnit: music.tempoUnit } : {}),
     ...(music.tempoText ? { tempoText: music.tempoText } : {}),
     tempo: music.tempo,
@@ -308,6 +311,8 @@ const optionalLayouts = (layouts: SongLayouts | undefined): Pick<PieceMusic, 'la
 
 export function writeDraft(draft: Draft): PieceMusic {
   const placed = barsOf(draft)
+  const forces = forcesOf(draft)
+  let written = 0
   const timeline = placed.map(({ start, bar }) => ({ startTick: start, ticks: bar.ticks }))
   const ticks = placed.map(({ bar }) => bar.ticks)
   const clefs = (hand: Hand) => placed.map(({ bar }) => bar.clefs?.[hand])
@@ -335,14 +340,17 @@ export function writeDraft(draft: Draft): PieceMusic {
     key: keyText(draft.key),
     meter: draft.meter,
     ...(draft.timeSymbol ? { timeSymbol: true } : {}),
+    ...(draft.grouping ? { grouping: draft.grouping } : {}),
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
     ...(draft.tempoText ? { tempoText: draft.tempoText } : {}),
     tempo: draft.tempo,
     ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
     pattern: draft.pattern,
-    lines: draft.sections.flatMap((section, s) =>
+    lines: draft.sections.flatMap((section) =>
       section.lines.map((line, l) => {
-        const bars = line.map((bar) => writeBar(chartBar(bar), sectionMeter(draft, s))).join(' ')
+        const bars = line
+          .map((bar) => writeBar(chartBar(bar), forces[written++]?.meter ?? draft.meter))
+          .join(' ')
         return l === 0 ? `${sectionToken(section.mark)} ${bars}` : bars
       }),
     ),

@@ -9,11 +9,13 @@ import {
   C_MAJOR,
   letterIndex,
   transposedKey,
+  additiveMeter,
   meterOf,
   meterSymbol,
   parseChordSymbol,
   rehearsalLetters,
   tempoMark,
+  tempoOfMark,
   beatUnit,
   SWING_TEXT,
   TICKS_PER_BEAT,
@@ -33,6 +35,7 @@ import {
   MICROTONE_CENTS,
   MICROTONE_SMUFL,
   type PedalEvent,
+  type TempoChange,
   type TempoUnit,
   type Tick,
   type TimeSignature,
@@ -584,15 +587,22 @@ class PartWriter {
       !timeBefore ||
       timeBefore.count !== time.count ||
       timeBefore.unit !== time.unit ||
-      timeBefore.parts?.join('+') !== time.parts?.join('+')
+      timeBefore.parts?.join('+') !== time.parts?.join('+') ||
+      timeBefore.grouping?.join('+') !== time.grouping?.join('+')
     const meter = meterOf(time.count, time.unit)
-    const symbol = this.score.timeSymbol && meter ? meterSymbol(meter) : null
+    const symbol = measure.meterChange
+      ? (measure.meterChange.symbol ?? null)
+      : this.score.timeSymbol && meter
+        ? meterSymbol(meter)
+        : null
+    const figures = time.grouping
+      ? time.grouping.flatMap((beats) => [text('beats', beats), text('beat-type', time.unit)])
+      : [text('beats', time.parts?.join('+') ?? time.count), text('beat-type', time.unit)]
     const timeXml = timeChanged
       ? tag(
           'time',
           { symbol: symbol === 'common' ? 'common' : symbol === 'cut' ? 'cut' : undefined },
-          text('beats', time.parts?.join('+') ?? time.count),
-          text('beat-type', time.unit),
+          ...figures,
         )
       : ''
     const clefs = this.part.staves
@@ -633,9 +643,27 @@ class PartWriter {
           upTo: this.score.tempoTo,
         }),
       )
+    if (measure.tempoChange) out.push(this.tempoChange(measure.tempoChange, measure.time))
     if (measure.segno) out.push(direction('above', '<segno/>', tag('sound', { segno: 'segno' })))
     if (measure.coda) out.push(direction('above', '<coda/>', tag('sound', { coda: 'coda' })))
     return out
+  }
+
+  private tempoChange(change: TempoChange, time: TimeSignature): string {
+    const meter =
+      (time.parts && additiveMeter(time.parts, time.unit)) ??
+      meterOf(time.count, time.unit) ??
+      this.score.meter
+    const unit = change.unit ?? beatUnit(meter)
+    const beats = tempoOfMark(change.tempo, unit, meter)
+    const type = (inside: string) => tag('direction-type', {}, inside)
+    return tag(
+      'direction',
+      { placement: 'above' },
+      change.text ? type(text('words', change.text, { 'font-weight': 'bold' })) : '',
+      type(tag('metronome', {}, beatUnitXml(unit), text('per-minute', change.tempo))),
+      tag('sound', { tempo: round((beats * TICKS_PER_BEAT) / this.divisions) }),
+    )
   }
 
   private endDirections(measure: Measure): string[] {

@@ -8,7 +8,8 @@ export {
   type Piece,
   type PieceId,
 } from './model/types'
-export { isKeyText, type KeyText } from './model/key-text'
+export { isKeyText, keyText, type KeyText } from './model/key-text'
+export { isGrouping, readChangeMark, changeTokens, type ChangeMarks } from './model/change-marks'
 export {
   lineMark,
   markedLine,
@@ -38,14 +39,7 @@ export {
   pieceFit,
   sectionCount,
 } from './model/chart'
-export {
-  keyText,
-  musicOf,
-  pieceInVersion,
-  readMusic,
-  sameMusic,
-  type PieceMusic,
-} from './model/music'
+export { musicOf, pieceInVersion, readMusic, sameMusic, type PieceMusic } from './model/music'
 export { MOST_BARS_IN_AN_ODD_BAR } from './model/parse-chart'
 export { HAND_IDS, type HandId } from './model/parse-hands'
 export {
@@ -321,10 +315,11 @@ export {
   chordPlacedAt,
   chordsAt,
   chordWrittenAt,
+  barKey,
+  barMeter,
+  forcesOf,
   keyAt,
   meterAt,
-  sectionKey,
-  sectionMeter,
   startsIn,
   totalTicks,
   type PlacedBar,

@@ -56,17 +56,18 @@ function stretchesOf(sections: ReturnType<typeof chartOf>['sections'], key: Key)
       })
     open = null
   }
+  let inKey = key
   for (const section of sections) {
-    const sectionKey = section.key ?? key
-    if (open && !sameKey(open.key, sectionKey)) close()
     for (const bar of section.lines.flat()) {
+      if (bar.keyChange) inKey = bar.keyChange
+      if (open && !sameKey(open.key, inKey)) close()
       const at = all.length
       all.push(bar)
       if (bar.chords.length === 0) {
         close()
         continue
       }
-      open ??= { key: sectionKey, chords: [], bars: [] }
+      open ??= { key: inKey, chords: [], bars: [] }
       for (const chord of bar.chords) {
         open.chords.push(chord)
         open.bars.push(at)
@@ -89,7 +90,7 @@ export function factsOf(piece: Piece): PieceFacts {
     chords: chordsOnce(chordsOf(chart)),
     patterns: [...patternsOfPiece(piece)],
     ...stretchesOf(chart.sections, chart.key),
-    pickup: opensOnPickup(bars, chart.sections[0]?.meter ?? chart.meter),
+    pickup: opensOnPickup(bars, bars[0]?.meterChange?.meter ?? chart.meter),
   }
   known.set(piece, facts)
   return facts

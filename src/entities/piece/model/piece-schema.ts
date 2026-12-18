@@ -19,7 +19,7 @@ import { layoutFormatSchema, notationRulesSchema } from './piece-layout'
 import { scoreHeaderSchema } from './score-header'
 import type { PieceMusic } from './music'
 import { musicSplit } from './layout-split'
-import { sharedSectionsIntoLines } from './sections-step'
+import { sharedMusicInBars } from './sections-step'
 import { KEY_TEXTS } from './key-text'
 import {
   CREDIT_ROLES,
@@ -45,6 +45,7 @@ const MUSIC_FIELDS = [
   'key',
   'meter',
   'timeSymbol',
+  'grouping',
   'tempoUnit',
   'tempoText',
   'tempo',
@@ -105,6 +106,7 @@ function pieceSchemas(published: boolean) {
   const played = {
     ...entry,
     timeSymbol: v.optional(v.literal(true)),
+    grouping: v.optional(list(v.pipe(v.number(), v.integer(), v.minValue(1)))),
     tempoUnit: v.optional(tempoUnit),
     tempoText: v.optional(v.string()),
     tempo: v.number(),
@@ -234,12 +236,12 @@ const drafted = pieceSchemas(false)
 export const pieceRecordSchema = v.union([published.chartRecord, published.degreeRecord])
 export const collectionSongSchema = published.collectionSong
 
-const songBody = (body: unknown): unknown => sharedSectionsIntoLines(musicSplit(body))
+const songBody = (body: unknown): unknown => sharedMusicInBars(musicSplit(body))
 
 export function parsePieceRecord(body: unknown): Parsed<PieceRecord> {
   const degree = typeof body === 'object' && body !== null && 'progression' in body
   return degree
-    ? parseWith(published.degreeRecord, sharedSectionsIntoLines(body))
+    ? parseWith(published.degreeRecord, sharedMusicInBars(body))
     : parseWith(published.chartRecord, songBody(body))
 }
 

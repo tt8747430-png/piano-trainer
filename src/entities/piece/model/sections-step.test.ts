@@ -59,7 +59,7 @@ describe('the step from sections to marked lines', () => {
     }
     expect(sectionsIntoLines(degree)).toStrictEqual({
       ...PLAIN,
-      progression: ['{verse} I:4 V:4', '{chorus key=D} I:4', 'IV:4'],
+      progression: ['{verse} I:4 V:4', '{chorus} {key=D} I:4', 'IV:4'],
     })
     expect(sectionsIntoLines({ ...PLAIN, progression: 'I:4 V:4' })).toStrictEqual({
       ...PLAIN,

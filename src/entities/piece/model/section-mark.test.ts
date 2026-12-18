@@ -30,10 +30,7 @@ describe('a section mark', () => {
     ['{chorus last}', { kind: 'chorus', last: true }],
     ['{part label=A}', { kind: 'part', label: 'A' }],
     ['{part label="B side"}', { kind: 'part', label: 'B side' }],
-    [
-      '{verse key=Am meter=3/4 pattern=r1}',
-      { kind: 'verse', key: 'Am', meter: '3/4', pattern: 'r1' },
-    ],
+    ['{verse pattern=r1}', { kind: 'verse', pattern: 'r1' }],
     [
       '{ending en="and ending" ru="и окончание"}',
       { kind: 'ending', detail: { en: 'and ending', ru: 'и окончание' } },
@@ -48,8 +45,8 @@ describe('a section mark', () => {
     '{coda-ish}',
     '{verse n=0}',
     '{verse n=two}',
-    '{verse key=H}',
-    '{verse meter=4/5}',
+    '{verse key=Am}',
+    '{verse meter=3/4}',
     '{verse en="only English"}',
     '{verse colour=red}',
     '{verse n=1 n=2}',
@@ -85,14 +82,15 @@ describe('a section mark', () => {
 })
 
 describe('a chart of marked lines', () => {
-  it('groups its bars into the sections the marks start, each in its own key and meter', () => {
-    const chart = chartOf(song(['{verse} C G', 'F C', '{chorus key=G meter=3/4} G D']))
+  it('groups its bars into the sections the marks start', () => {
+    const chart = chartOf(song(['{verse} C G', 'F C', '{chorus} {key=G} {meter=3/4} G D']))
     expect(chart.sections.map((section) => section.lines.map((line) => line.length))).toEqual([
       [2, 2],
       [2],
     ])
-    expect(chart.sections[1]?.meter).toBe('3/4')
-    expect(chart.sections[1]?.key).toMatchObject({ tonic: { letter: 'G' } })
+    const [first] = chart.sections[1]?.lines[0] ?? []
+    expect(first?.meterChange).toEqual({ meter: '3/4' })
+    expect(first?.keyChange).toMatchObject({ tonic: { letter: 'G' } })
   })
 
   it('sings the words after a bar on its chords in turn', () => {
@@ -106,6 +104,12 @@ describe('a chart of marked lines', () => {
   it.each([
     [['C G'], { line: 1 }, 'the first line starts no section'],
     [['{verse} C {chorus} G'], { section: 1, line: 1 }, 'a section starts a line: "{chorus}"'],
+    [['{verse} C {key=G}'], { section: 1, line: 1 }, 'a mark with no bar after it'],
+    [
+      ['{verse} {key=G} {key=D} C'],
+      { section: 1, line: 1 },
+      'two of a kind before one bar: "{key=D}"',
+    ],
     [['{verse} C "a" "b"'], { section: 1, line: 1 }, 'more words than chords in a bar'],
     [['{verse} "a" C'], { section: 1, line: 1 }, 'words before any bar: ""a""'],
     [

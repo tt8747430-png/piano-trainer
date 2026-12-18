@@ -1,3 +1,4 @@
+import { inForce } from '@/shared/lib/arrangement'
 import { chartOf } from './chart'
 import { sectionMarks, sectionToken, type SectionMark } from './section-mark'
 import { writeBar } from './write-chart'
@@ -12,11 +13,13 @@ export function asChartPiece(piece: DegreePiece): ChartPiece {
   const marks: readonly SectionMark[] =
     typeof progression === 'string' ? [{ kind: 'verse' }] : sectionMarks(progression)
   const chart = chartOf(piece)
+  const forces = inForce(chart)
+  let at = 0
   const written: ChartPiece = {
     ...common,
     lines: chart.sections.flatMap((section, s) =>
       section.lines.map((line, l) => {
-        const bars = line.map((bar) => writeBar(bar, piece.meter)).join(' ')
+        const bars = line.map((bar) => writeBar(bar, forces[at++]?.meter ?? piece.meter)).join(' ')
         return l === 0 ? `${sectionToken(marks[s] ?? { kind: 'verse' })} ${bars}` : bars
       }),
     ),

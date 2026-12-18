@@ -14,7 +14,6 @@ import {
   type Layer,
   type NoteLayer,
   barAt,
-  barsOf,
   keyAt,
   meterAt,
   totalTicks,
@@ -161,14 +160,9 @@ import {
   type Where,
   notesOf,
 } from './notes'
+import { setBarKey, setBarTempo } from './bar-changes'
 import { setTime } from './meters'
-import {
-  joinSection,
-  moveSection,
-  setSectionKey,
-  setSectionKind,
-  setSectionWords,
-} from './sections'
+import { joinSection, moveSection, setSectionKind, setSectionWords } from './sections'
 import {
   addStaff,
   moveStaff,
@@ -1483,14 +1477,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       if (moved === before && !joins) return state
       return commit(state, moved, { struck: null }, joins)
     }
-    case 'sectionKey': {
-      const section = barsOf(draft)[action.bar]?.section ?? 0
-      return commit(state, setSectionKey(draft, section, action.key))
-    }
-    case 'time': {
-      const section = barsOf(draft)[action.bar]?.section ?? 0
-      return commit(state, setTime(draft, section, action.time))
-    }
+    case 'barKey':
+      return commit(state, setBarKey(draft, action.bar, action.key))
+    case 'barTempo':
+      return commit(state, setBarTempo(draft, action.bar, action.tempo))
+    case 'time':
+      return commit(state, setTime(draft, action.bar, action.time))
     case 'settings': {
       let next = draft
       if (action.key) next = setKey(next, action.key)

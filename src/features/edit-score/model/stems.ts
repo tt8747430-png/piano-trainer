@@ -23,7 +23,14 @@ import {
 import { beamGroupAt } from '@/shared/lib/notation'
 import { spellNotes, spellNotesAcross } from './chosen'
 import { clefAt } from './clefs'
-import { type Draft, type DraftNote, type NoteLayer, barAt, meterAt } from '@/entities/piece'
+import {
+  type Draft,
+  type DraftNote,
+  type NoteLayer,
+  barAt,
+  forcesOf,
+  meterAt,
+} from '@/entities/piece'
 import { tiedMidi } from './mark-edits'
 import { remarked, withNoteMark } from './note-marks'
 import { isAt, notesOf, withNotes, type Where } from './notes'
@@ -58,6 +65,7 @@ function beamOf(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): Dr
   const bar = barAt(draft, first.startTick)
   const end = bar.start + bar.bar.ticks
   const meter = meterAt(draft, first.startTick)
+  const { grouping: beats } = forcesOf(draft)[bar.index] ?? {}
   const from = end - barTicks(meter)
   const voiced = notesOf(draft, layer).filter(
     (n) => voiceOf(n) === voiceOf(first) && n.startTick >= bar.start && n.startTick < end,
@@ -68,12 +76,12 @@ function beamOf(draft: Draft, layer: NoteLayer, group: readonly DraftNote[]): Dr
   const short = (tick: Tick) => lengthAt(tick) < TICKS_PER_BEAT
   const at = starts.indexOf(first.startTick)
   const grouping = draft.notation.beams ?? 'meter'
-  const group0 = beamGroupAt(meter, first.startTick - from, grouping)
+  const group0 = beamGroupAt(meter, first.startTick - from, grouping, beats)
   const joins = (a: Tick, b: Tick) =>
     a + lengthAt(a) === b &&
     short(a) &&
     short(b) &&
-    beamGroupAt(meter, b - from, grouping) === group0
+    beamGroupAt(meter, b - from, grouping, beats) === group0
   let left = at
   while (left > 0 && joins(starts[left - 1] ?? 0, starts[left] ?? 0)) left -= 1
   let right = at

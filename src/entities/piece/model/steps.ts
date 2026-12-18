@@ -2,7 +2,8 @@ import { renamePattern } from '@/entities/pattern/@x/piece'
 import { isRecord, unchangedSave } from '@/shared/lib'
 import { renameSong } from './personal/song'
 import { layoutSplit, musicSplit, splitLayout } from './layout-split'
-import { sectionsIntoLines, sharedSectionsIntoLines } from './sections-step'
+import { changesOntoBars } from './bar-changes-step'
+import { sectionsIntoLines } from './sections-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 
 type Music = Record<string, unknown>
@@ -141,30 +142,35 @@ export const historyOfPersonalSongIds = (saved: unknown): unknown =>
     ? { ...saved, moments: renamedKeys(saved.moments) }
     : saved
 
-const versionsInLines = (versions: unknown): unknown =>
+type Step = (music: Music) => Music
+
+const savedVersionsBy = (versions: unknown, step: Step): unknown =>
   isRecord(versions) && Array.isArray(versions.list)
     ? {
         ...versions,
         list: versions.list.map((version: unknown) =>
           isRecord(version) && isRecord(version.music)
-            ? { ...version, music: sectionsIntoLines(version.music) }
+            ? { ...version, music: step(version.music) }
             : version,
         ),
       }
     : versions
 
-export function sectionsBecomeMarks(saved: unknown): unknown {
-  const moved = withMusic(saved, sectionsIntoLines)
+function everySongBy(saved: unknown, step: Step): unknown {
+  const moved = withMusic(saved, step)
   if (!isRecord(moved) || !isRecord(moved.songVersions)) return moved
   return {
     ...moved,
     songVersions: Object.fromEntries(
-      Object.entries(moved.songVersions).map(([id, versions]) => [id, versionsInLines(versions)]),
+      Object.entries(moved.songVersions).map(([id, versions]) => [
+        id,
+        savedVersionsBy(versions, step),
+      ]),
     ),
   }
 }
 
-export const historySectionsBecomeMarks = (saved: unknown): unknown =>
+const everyMomentBy = (saved: unknown, step: Step): unknown =>
   isRecord(saved) && isRecord(saved.moments)
     ? {
         ...saved,
@@ -173,8 +179,8 @@ export const historySectionsBecomeMarks = (saved: unknown): unknown =>
             key,
             Array.isArray(list)
               ? list.map((moment: unknown) =>
-                  isRecord(moment)
-                    ? { ...moment, music: sharedSectionsIntoLines(moment.music) }
+                  isRecord(moment) && isRecord(moment.music)
+                    ? { ...moment, music: step(moment.music) }
                     : moment,
                 )
               : list,
@@ -182,6 +188,18 @@ export const historySectionsBecomeMarks = (saved: unknown): unknown =>
         ),
       }
     : saved
+
+export const sectionsBecomeMarks = (saved: unknown): unknown =>
+  everySongBy(saved, sectionsIntoLines)
+
+export const historySectionsBecomeMarks = (saved: unknown): unknown =>
+  everyMomentBy(saved, sectionsIntoLines)
+
+export const changesBecomeBarMarks = (saved: unknown): unknown =>
+  everySongBy(saved, changesOntoBars)
+
+export const historyChangesBecomeBarMarks = (saved: unknown): unknown =>
+  everyMomentBy(saved, changesOntoBars)
 
 export const PIECES_STEPS = {
   1: unchangedSave,
@@ -216,6 +234,7 @@ export const PIECES_STEPS = {
   30: unchangedSave,
   31: personalSongIds,
   32: sectionsBecomeMarks,
+  33: changesBecomeBarMarks,
 } as const
 
 export const HISTORY_STEPS = {
@@ -223,4 +242,5 @@ export const HISTORY_STEPS = {
   2: historyLayoutIntoNotationAndScore,
   3: historyOfPersonalSongIds,
   4: historySectionsBecomeMarks,
+  5: historyChangesBecomeBarMarks,
 } as const

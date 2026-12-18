@@ -1,6 +1,13 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useState } from 'react'
-import { useSongsRepository, type PieceId, barAt, barsOf, type Draft } from '@/entities/piece'
+import {
+  useSongsRepository,
+  type PieceId,
+  barAt,
+  barsOf,
+  forcesOf,
+  type Draft,
+} from '@/entities/piece'
 import { useProgressStoreApi } from '@/entities/progress'
 import {
   selectRecorder,
@@ -77,11 +84,17 @@ export interface EditorTakes {
   readonly remove: (id: TakeId) => () => void
 }
 
-const gridBars = (draft: Draft): GridBar[] =>
-  barsOf(draft).map(({ start, bar, section }) => {
-    const meter = draft.sections[section]?.mark.meter
-    return { startTick: start, beats: bar.ticks / TICKS_PER_BEAT, ...(meter ? { meter } : {}) }
+const gridBars = (draft: Draft): GridBar[] => {
+  const forces = forcesOf(draft)
+  return barsOf(draft).map(({ start, bar, index }) => {
+    const meter = forces[index]?.meter ?? draft.meter
+    return {
+      startTick: start,
+      beats: bar.ticks / TICKS_PER_BEAT,
+      ...(meter === draft.meter ? {} : { meter }),
+    }
   })
+}
 
 export function useEditorTakes(
   target: EditorTarget,

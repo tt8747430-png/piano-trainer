@@ -27,7 +27,7 @@ describe('section headings on the score', () => {
   it('names a section that only changes the meter under the heading before it', () => {
     const draft = draftOf([
       { mark: { kind: 'verse' }, lines: [[bar('3/4'), bar('3/4')]] },
-      { mark: { kind: 'verse', meter: '6/8' }, lines: [[bar('6/8')]] },
+      { mark: { kind: 'verse' }, lines: [[{ ...bar('6/8'), meterChange: { meter: '6/8' } }]] },
       { mark: { kind: 'chorus' }, lines: [[bar('6/8')]] },
     ])
 

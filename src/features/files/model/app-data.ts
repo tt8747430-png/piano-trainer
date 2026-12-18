@@ -1,15 +1,7 @@
 import { isPatternId, type PatternId } from '@/entities/pattern'
-import {
-  HAND_IDS,
-  isKeyText,
-  type HandId,
-  barsOf,
-  type Draft,
-  type SectionMark,
-} from '@/entities/piece'
+import { HAND_IDS, type HandId, barsOf, type Draft, type SectionMark } from '@/entities/piece'
 import { isSectionKind } from '@/shared/lib/arrangement'
 import { isRecord } from '@/shared/lib'
-import { isMeter } from '@/shared/lib/music'
 
 const VERSION = 1
 
@@ -75,7 +67,7 @@ function voicedOf(saved: unknown): Record<HandId, number[]> | null {
 
 function headingOf(saved: unknown): SectionMark | null {
   if (!isRecord(saved) || !isSectionKind(saved.kind)) return null
-  const { kind, n, label, last, detail, key, meter } = saved
+  const { kind, n, label, last, detail } = saved
   const en = isRecord(detail) ? detail.en : undefined
   const ru = isRecord(detail) ? detail.ru : undefined
   return {
@@ -84,8 +76,6 @@ function headingOf(saved: unknown): SectionMark | null {
     ...(typeof label === 'string' && label !== '' ? { label } : {}),
     ...(last === true ? { last } : {}),
     ...(typeof en === 'string' && typeof ru === 'string' ? { detail: { en, ru } } : {}),
-    ...(isKeyText(key) ? { key } : {}),
-    ...(isMeter(meter) ? { meter } : {}),
   }
 }
 

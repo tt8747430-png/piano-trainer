@@ -5,12 +5,10 @@ import {
   beatsToTicks,
   ChordSymbolError,
   parseChordSymbol,
-  parseKey,
   TICKS_PER_BEAT,
   type BarMarks,
   type Chord,
   type ChordLook,
-  type Key,
   type Meter,
   type Syllable,
 } from '@/shared/lib/music'
@@ -25,6 +23,7 @@ import {
   START_TOKENS,
 } from './bar-tokens'
 import { MAX_BEATS, readBeats, ticksIn } from './beats'
+import { isGrouping, readChangeMark } from './change-marks'
 import { ContentError, type ContentPosition } from './content-error'
 import { HAND_IDS, parseHandClefs, parseHands, type HandBar, type ReadHands } from './parse-hands'
 import { parseStaffClefs } from './parse-staff'
@@ -130,14 +129,6 @@ function barHands(read: ReadHands, index: number): WrittenHands | undefined {
   return hands.rh || hands.lh ? hands : undefined
 }
 
-function sectionKey(piece: ChartPiece, text: string, s: number): Key {
-  const key = parseKey(text)
-  if (!key) throw new ContentError(piece.id, { section: s + 1 }, `"${text}" names no key`)
-  return key
-}
-
-const sectionMeter = (piece: ChartPiece, meter: Meter | undefined): Meter => meter ?? piece.meter
-
 const sungWords = (text: string): Syllable | undefined => {
   if (!text) return undefined
   const hyphen = text.length > 1 && text.endsWith('-')
@@ -164,11 +155,11 @@ export function parseChart(piece: ChartPiece): Chart {
   const places: HandBar[] = []
   if (piece.lines.length > 0 && lineMark(piece.lines[0] ?? '') === null)
     failAt({ line: 1 })('the first line starts no section')
+  if (piece.grouping && !isGrouping(piece.grouping, piece.meter))
+    failAt({})(`the beats ${piece.grouping.join('+')} do not fill ${piece.meter}`)
   const marked = markedSections(piece.lines)
-  const meters = marked.map(({ mark }) => sectionMeter(piece, mark.meter))
-  const sections = marked.map(({ mark, lines }, s) => ({
-    key: mark.key === undefined ? null : sectionKey(piece, mark.key, s),
-    meter: meters[s] === piece.meter ? undefined : meters[s],
+  let meter: Meter = piece.meter
+  const sections = marked.map(({ lines }, s) => ({
     lines: lines.map((line, l) => {
       const fail: Fail = failAt({ section: s + 1, line: l + 1 })
       const tokens = lineTokens(line)
@@ -177,6 +168,13 @@ export function parseChart(piece: ChartPiece): Chart {
       let before: BarMarks = {}
       tokens.forEach((token, t) => {
         if (isSectionToken(token)) {
+          const change = readChangeMark(token)
+          if (change) {
+            if (Object.keys(change).some((mark) => mark in before))
+              fail(`two of a kind before one bar: "${token}"`)
+            before = { ...before, ...change }
+            return
+          }
           if (t > 0 || readSectionMark(token) === null)
             fail(
               t > 0 ? `a section starts a line: "${token}"` : `cannot read the section "${token}"`,
@@ -208,14 +206,14 @@ export function parseChart(piece: ChartPiece): Chart {
           return
         }
         const position = { section: s + 1, line: l + 1, bar: bars.length + 1 }
-        const meterBeats = beatsPerBar(meters[s] ?? piece.meter)
-        const bar = readBar(token, meterBeats, failAt(position))
+        if (before.meterChange) meter = before.meterChange.meter
+        const bar = readBar(token, beatsPerBar(meter), failAt(position))
         places.push({ ticks: beatsToTicks(bar.beats), position })
         bars.push({ ...before, ...bar })
         words.push([])
         before = {}
       })
-      if (Object.keys(before).length > 0) fail('a repeat or ending with no bar after it')
+      if (Object.keys(before).length > 0) fail('a mark with no bar after it')
       if (bars.length === 0) fail('empty line')
       return bars.map((bar, b) => withWords(bar, words[b] ?? [], fail))
     }),
@@ -233,12 +231,11 @@ export function parseChart(piece: ChartPiece): Chart {
     key: pieceKey(piece),
     meter: piece.meter,
     ...(piece.timeSymbol ? { timeSymbol: true } : {}),
+    ...(piece.grouping ? { grouping: piece.grouping } : {}),
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),
     ...(piece.tempoTo ? { tempoTo: piece.tempoTo } : {}),
     sections: sections.map((section) => ({
-      ...(section.key ? { key: section.key } : {}),
-      ...(section.meter ? { meter: section.meter } : {}),
       lines: section.lines.map((line) =>
         line.map((bar) => {
           const clef = clefs[index]

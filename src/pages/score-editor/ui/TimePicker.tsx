@@ -2,7 +2,7 @@ import { Pencil } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import { meterBar } from '@/features/edit-score'
-import { barsOf, sectionMeter } from '@/entities/piece'
+import { barMeter, barsOf } from '@/entities/piece'
 import { barTicks, meterParts, meterSymbol, type Meter, type Tick } from '@/shared/lib/music'
 import {
   TimeSignatureTiles,
@@ -31,15 +31,19 @@ const sameChosen = (a: Chosen, b: Chosen) =>
 
 function useTimeAt() {
   const { actions } = useScoreEditorContext()
-  const { from, section, song } = useSignatureFrom()
+  const { from, song } = useSignatureFrom()
   const draft = useEditorState((state) => state.draft)
-  const meter = sectionMeter(draft, section)
+  const meter = barMeter(draft, from)
   const first = barsOf(draft)[0]?.bar.ticks ?? barTicks(draft.meter)
+  const marked = barsOf(draft)
+    .slice(0, from + 1)
+    .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
+  const symbolShown = marked ? marked.symbol !== undefined : draft.timeSymbol === true
   const written: Chosen = {
-    value: { meter, symbol: meterSymbol(meter) !== null && draft.timeSymbol === true },
+    value: { meter, symbol: meterSymbol(meter) !== null && symbolShown },
     pickup: song ? pickupBeats(first, draft.meter) : 0,
   }
-  const barred = (each: Meter) => each !== meter && meterBar(draft, section, each) !== null
+  const barred = (each: Meter) => each !== meter && meterBar(draft, from, each) !== null
   const write = ({ value, pickup: asked }: Chosen) => {
     const pickup = Math.min(asked, meterParts(value.meter).count - 1)
     actions.dispatch({

@@ -147,7 +147,11 @@ export function exampleBlock(
 ): { ok: true; block: NotesBlock } | { ok: false; why: ExampleRefusal } {
   const { chart, staves } = readMusic(music)
   if (!isLineMeter(chart.meter)) return { ok: false, why: 'meter' }
-  if (chart.sections.some((section) => section.key || section.meter))
+  if (
+    chart.sections.some((section) =>
+      section.lines.some((line) => line.some((bar) => bar.keyChange || bar.meterChange)),
+    )
+  )
     return { ok: false, why: 'meter' }
   const meter = chart.meter
   const ticks = beatsToTicks(beatsPerBar(meter))

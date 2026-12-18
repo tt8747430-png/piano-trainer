@@ -46,6 +46,7 @@ import type {
   Key,
   Letter,
   Midi,
+  TempoChange,
   TempoUnit,
   Tick,
 } from '@/shared/lib/music'
@@ -432,7 +433,8 @@ export type EditorAction =
       readonly to: number
       readonly joins?: boolean
     }
-  | { readonly type: 'sectionKey'; readonly bar: number; readonly key: Key }
+  | { readonly type: 'barKey'; readonly bar: number; readonly key: Key }
+  | { readonly type: 'barTempo'; readonly bar: number; readonly tempo: TempoChange | null }
   | { readonly type: 'time'; readonly bar: number; readonly time: TimeChoice }
   | {
       readonly type: 'settings'

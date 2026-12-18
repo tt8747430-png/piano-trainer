@@ -20,6 +20,7 @@ export {
   meterParts,
   additiveMeter,
   meterSymbol,
+  type MeterSymbol,
   beatUnit,
   feltBeatUnit,
   isTempoUnit,
@@ -436,6 +437,8 @@ export {
   type Barline,
   type Ending,
   type Jump,
+  type MeterChange,
+  type TempoChange,
 } from './bar-marks'
 export { JUMP_TEXT } from './jumps'
 export {

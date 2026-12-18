@@ -3,24 +3,30 @@ import {
   beatUnit,
   eighthTicks,
   isCompound,
+  meterSymbol,
   TICKS_PER_BEAT,
   type Meter,
+  type MeterChange,
   type Tick,
 } from '@/shared/lib/music'
 import { finestValue } from '@/shared/lib/notation'
 import { setBarTicks, setPickup, setPickupTicks } from './bars'
-import { tempoUpTo, withEveryStaff, type Draft, barsOf, sectionMeter } from '@/entities/piece'
+import {
+  barsOf,
+  forcesOf,
+  isGrouping,
+  tempoUpTo,
+  withEveryStaff,
+  type Draft,
+  type DraftBar,
+} from '@/entities/piece'
 import { keptTempo, withTempo } from './settings'
 
 const sameKind = (a: Meter, b: Meter): boolean => isCompound(a) === isCompound(b)
 
-export function meterBar(
-  draft: Draft,
-  section: number,
-  meter: Meter,
-): 'otherKind' | 'between' | null {
+export function meterBar(draft: Draft, bar: number, meter: Meter): 'otherKind' | 'between' | null {
   if (sameKind(meter, draft.meter)) return null
-  if (section > 0) return 'otherKind'
+  if (bar > 0) return 'otherKind'
   return rescaled(draft, meter) ? null : 'between'
 }
 
@@ -72,79 +78,111 @@ const pickupIn = (ticks: Tick, to: Tick, meter: Meter): Tick => {
   return to > short ? Math.min(ticks, to - short) : to
 }
 
-function inMeters(draft: Draft, meters: readonly Meter[], was: readonly Tick[]): Draft {
-  const song = meters[0] ?? draft.meter
-  const counted: Draft = {
-    ...draft,
-    meter: song,
-    sections: draft.sections.map((section, index) => {
-      const { meter: _own, ...mark } = section.mark
-      const meter = meters[index] ?? song
-      return { ...section, mark: meter === song ? mark : { ...mark, meter } }
-    }),
-  }
-  return barsOf(counted).reduceRight((music, { bar, section }, index) => {
-    const meter = meters[section] ?? song
-    const from = was[section] ?? barTicks(song)
-    const to = barTicks(meter)
+const wholeBars = (draft: Draft): Tick[] => forcesOf(draft).map(({ meter }) => barTicks(meter))
+
+function counted(draft: Draft, was: readonly Tick[]): Draft {
+  const now = wholeBars(draft)
+  return barsOf(draft).reduceRight((music, { bar, index }) => {
+    const from = was[index] ?? barTicks(draft.meter)
+    const to = now[index] ?? barTicks(draft.meter)
     if (from === to) return music
     if (index === 0 && bar.ticks < from) {
-      const pickup = pickupIn(bar.ticks, to, meter)
+      const pickup = pickupIn(bar.ticks, to, forcesOf(draft)[0]?.meter ?? draft.meter)
       return pickup === bar.ticks ? music : setPickupTicks(music, pickup)
     }
     return setBarTicks(music, index, bar.ticks === from || bar.ticks > to ? to : bar.ticks)
-  }, counted)
+  }, draft)
 }
 
-const wholeBars = (draft: Draft): Tick[] =>
-  draft.sections.map((_, section) => barTicks(sectionMeter(draft, section)))
+function withBarMarks(draft: Draft, change: (bar: DraftBar, index: number) => DraftBar): Draft {
+  let index = 0
+  return {
+    ...draft,
+    sections: draft.sections.map((section) => ({
+      ...section,
+      lines: section.lines.map((line) => line.map((bar) => change(bar, index++))),
+    })),
+  }
+}
+
+const withoutMeterChange = ({ meterChange: _was, ...bar }: DraftBar): DraftBar => bar
 
 function setMeter(draft: Draft, meter: Meter): Draft {
-  const was = wholeBars(draft)
-  const meters = draft.sections.map(() => meter)
-  if (meters.every((each, section) => each === sectionMeter(draft, section))) return draft
+  const was = wholeBars(draft).map((ticks) => Math.round(ticks * kindFactor(draft.meter, meter)))
   const scaled = rescaled(draft, meter)
   if (!scaled) return draft
-  return inMeters(
-    scaled,
-    meters,
-    was.map((ticks) => Math.round(ticks * kindFactor(draft.meter, meter))),
+  const { grouping: _grouping, ...rest } = scaled
+  return counted(withBarMarks({ ...rest, meter }, withoutMeterChange), was)
+}
+
+const sameChange = (a: MeterChange | undefined, b: MeterChange | undefined): boolean =>
+  a?.meter === b?.meter &&
+  (a?.grouping ?? []).join('+') === (b?.grouping ?? []).join('+') &&
+  a?.symbol === b?.symbol
+
+const inForceChange = (draft: Draft, index: number): MeterChange => {
+  const force = forcesOf(draft)[index]
+  const meter = force?.meter ?? draft.meter
+  const symbol = meterSymbol(meter)
+  const written = barsOf(draft)
+    .slice(0, index + 1)
+    .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
+  return (
+    written ?? {
+      meter,
+      ...(force?.grouping ? { grouping: force.grouping } : {}),
+      ...(symbol && draft.timeSymbol ? { symbol } : {}),
+    }
   )
 }
 
-function setSectionMeter(draft: Draft, index: number, meter: Meter): Draft {
-  if (!draft.sections[index] || !sameKind(meter, draft.meter)) return draft
-  const was = sectionMeter(draft, index)
-  let running = true
-  const meters = draft.sections.map((_, section) => {
-    const own = sectionMeter(draft, section)
-    if (section < index || !running) return own
-    if (own !== was) {
-      running = false
-      return own
-    }
-    return meter
+function setBarTime(draft: Draft, index: number, change: MeterChange): Draft {
+  if (index < 1 || !barsOf(draft)[index] || !sameKind(change.meter, draft.meter)) return draft
+  const was = wholeBars(draft)
+  const before = inForceChange(draft, index - 1)
+  const next = barsOf(draft).find(({ bar, index: at }) => at > index && bar.meterChange)
+  const marked = withBarMarks(draft, (bar, at) => {
+    if (at === index)
+      return sameChange(change, before) ? withoutMeterChange(bar) : { ...bar, meterChange: change }
+    if (at === next?.index && sameChange(bar.meterChange, change)) return withoutMeterChange(bar)
+    return bar
   })
-  if (meters.every((each, section) => each === sectionMeter(draft, section))) return draft
-  return inMeters(draft, meters, wholeBars(draft))
+  return counted(marked, was)
 }
 
 export interface TimeChoice {
   readonly meter: Meter
+  readonly grouping?: readonly number[] | null
   readonly timeSymbol?: boolean
   readonly pickup?: Tick
 }
 
-export function setTime(draft: Draft, section: number, choice: TimeChoice): Draft {
-  if (meterBar(draft, section, choice.meter)) return draft
-  let next = draft
-  if (choice.meter !== sectionMeter(draft, section))
-    next =
-      section === 0 ? setMeter(next, choice.meter) : setSectionMeter(next, section, choice.meter)
+function songTime(draft: Draft, choice: TimeChoice): Draft {
+  let next = choice.meter === draft.meter ? draft : setMeter(draft, choice.meter)
+  if (choice.grouping !== undefined) {
+    const { grouping: _was, ...rest } = next
+    next = choice.grouping ? { ...rest, grouping: choice.grouping } : rest
+  }
   if (choice.timeSymbol !== undefined && choice.timeSymbol !== (next.timeSymbol ?? false)) {
     const { timeSymbol: _was, ...rest } = next
     next = choice.timeSymbol ? { ...rest, timeSymbol: true } : rest
   }
-  if (section === 0 && choice.pickup !== undefined) next = setPickup(next, choice.pickup)
+  if (choice.pickup !== undefined) next = setPickup(next, choice.pickup)
   return next
+}
+
+export function setTime(draft: Draft, bar: number, choice: TimeChoice): Draft {
+  if (meterBar(draft, bar, choice.meter)) return draft
+  if (bar === 0) return songTime(draft, choice)
+  const was = inForceChange(draft, bar)
+  const grouping = choice.grouping === undefined ? was.grouping : choice.grouping
+  const symbol = meterSymbol(choice.meter)
+  const shown =
+    choice.timeSymbol === undefined ? was.symbol !== undefined : choice.timeSymbol === true
+  const change: MeterChange = {
+    meter: choice.meter,
+    ...(grouping && isGrouping(grouping, choice.meter) ? { grouping } : {}),
+    ...(symbol && shown ? { symbol } : {}),
+  }
+  return setBarTime(draft, bar, change)
 }

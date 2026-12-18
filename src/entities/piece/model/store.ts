@@ -26,9 +26,10 @@ import {
 import { barTicksOf, chartOf, stavesOf } from './chart'
 import { ContentError } from './content-error'
 import { NO_CHORD } from './bar-tokens'
+import { isGrouping } from './change-marks'
 import { isKeyText } from './key-text'
 import { sectionToken } from './section-mark'
-import { sharedSectionsIntoLines } from './sections-step'
+import { sharedMusicInBars } from './sections-step'
 import { readNote } from './song-facts'
 import { musicOf, type PieceMusic } from './music'
 import { readPedalLine, writePedalLine } from './pedal-line'
@@ -57,7 +58,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 33
+export const PIECES_VERSION = 34
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -237,6 +238,11 @@ export function musicOfSaved(saved: unknown): PieceMusic | null {
     key,
     meter,
     ...(saved.timeSymbol === true ? { timeSymbol: true } : {}),
+    ...(Array.isArray(saved.grouping) &&
+    saved.grouping.every((each) => typeof each === 'number') &&
+    isGrouping(saved.grouping, meter)
+      ? { grouping: saved.grouping }
+      : {}),
     ...(isTempoUnit(saved.tempoUnit) ? { tempoUnit: saved.tempoUnit } : {}),
     ...(typeof saved.tempoText === 'string' && saved.tempoText.trim() !== ''
       ? { tempoText: saved.tempoText.trim().slice(0, 40) }
@@ -333,7 +339,7 @@ export function readSharedSong(
   if (!isRecord(saved) || !isText(saved.title)) return null
   const title = songTitle(saved.title)
   const gridded = halfGrid ? layoutsDoubled(saved) : saved
-  const read = musicOfSaved(sharedSectionsIntoLines(oneLayout ? musicSplit(gridded) : gridded))
+  const read = musicOfSaved(sharedMusicInBars(oneLayout ? musicSplit(gridded) : gridded))
   if (!title || !read) return null
   const { title: _title, ...music } = read
   return { title, music }

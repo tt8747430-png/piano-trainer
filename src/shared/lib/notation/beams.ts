@@ -2,6 +2,7 @@ import type { AccidentalRule, CourtesyRule, QuarterToneSigns } from './accidenta
 import {
   additiveMeter,
   beatsPerBar,
+  eighthTicks,
   groupTicks,
   isCompound,
   meterBeats,
@@ -58,6 +59,8 @@ interface BeamPlan {
 function eighthsGroups(time: TimeSignature, meter: Meter, grouping: BeamGrouping): Tick[] {
   const own = (time.parts && additiveMeter(time.parts, time.unit)) ?? meterOf(time.count, time.unit)
   if (!own || isCompound(meter) !== isCompound(own)) return [TICKS_PER_BEAT]
+  if (time.grouping && grouping === 'meter')
+    return time.grouping.map((each) => (each * 8 * eighthTicks(own)) / time.unit)
   if (grouping === 'beat') return time.unit === 4 ? [TICKS_PER_BEAT] : meterBeats(own)
   if (time.parts) return meterBeats(own)
   if (time.unit === 4 && time.count === 4) return [2 * TICKS_PER_BEAT]
@@ -167,8 +170,13 @@ export function beamPlan(
   }
 }
 
-export const beamGroupAt = (meter: Meter, tick: Tick, grouping: BeamGrouping = 'meter'): number =>
-  groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter), meter, grouping), tick)
+export const beamGroupAt = (
+  meter: Meter,
+  tick: Tick,
+  grouping: BeamGrouping = 'meter',
+  beats?: readonly number[],
+): number =>
+  groupAt(eighthsGroups(timeSignature(beatsPerBar(meter), meter, beats), meter, grouping), tick)
 
 export function beamedStems(
   events: readonly ScoreEvent[],

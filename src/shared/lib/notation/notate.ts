@@ -455,7 +455,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
     return {
       startTick: placed.startTick,
       ticks,
-      time: timeSignature(pickup ? beatsPerBar(meter) : placed.beats, meter),
+      time: timeSignature(pickup ? beatsPerBar(meter) : placed.beats, meter, placed.grouping),
       ...(!pickup && placed.beats !== beatsPerBar(meter) ? { irregular: true as const } : {}),
       ...(placed.key ? { key: placed.key } : {}),
       ...(placed.tempo ? { tempo: placed.tempo } : {}),

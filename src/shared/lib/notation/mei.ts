@@ -10,6 +10,7 @@ import {
   keySignature,
   transposedKey,
   type Key,
+  additiveMeter,
   meterOf,
   meterSymbol,
   type Accidental,
@@ -29,6 +30,8 @@ import {
   type BracketLine,
   type OctaveLine,
   type Ornament,
+  type MeterChange,
+  type TempoChange,
   type TimeSignature,
   beatUnit,
   CLEF_FORMS,
@@ -159,7 +162,7 @@ const hairpinWords = (marks: NoteMarks, form: 'cres' | 'dim'): string =>
     .filter(Boolean)
     .join(' ')
 
-export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement'>
+export type NextLine = Pick<Measure, 'key' | 'time' | 'clefs' | 'movement' | 'meterChange'>
 
 function tupletLook(
   style: NotationStyle | undefined,
@@ -410,14 +413,18 @@ function clefAttrs(clef: Clef, prefix = 'clef.'): string {
   return `${prefix}shape="${shape}" ${prefix}line="${line}"${dis}`
 }
 
-const meterAttrs = (time: TimeSignature | null, score: Pick<Score, 'meter' | 'timeSymbol'>) => {
+const meterAttrs = (
+  time: TimeSignature | null,
+  score: Pick<Score, 'meter' | 'timeSymbol'>,
+  change?: MeterChange,
+) => {
   const [count = '', unit = ''] = score.meter.split('/')
   const figures = {
     count: time ? (time.parts?.join('+') ?? String(time.count)) : count,
     unit: String(time?.unit ?? unit),
   }
   const meter = meterOf(Number(figures.count), Number(figures.unit))
-  const symbol = score.timeSymbol && meter ? meterSymbol(meter) : null
+  const symbol = change ? change.symbol : score.timeSymbol && meter ? meterSymbol(meter) : null
   return `meter.count="${figures.count}" meter.unit="${figures.unit}"${symbol ? ` meter.sym="${symbol}"` : ''}`
 }
 
@@ -426,7 +433,7 @@ function changedAttrs(score: Score, measure: NextLine, before: NextLine): string
     measure.movement === true ||
     before.time.count !== measure.time.count ||
     before.time.unit !== measure.time.unit
-      ? ` ${meterAttrs(measure.time, score)}`
+      ? ` ${meterAttrs(measure.time, score, measure.meterChange)}`
       : ''
   const keyOf = (m: NextLine) => keySignature(m.key ?? score.key)
   const key = keyOf(before) !== keyOf(measure) ? ` key.sig="${keySig(keyOf(measure))}"` : ''
@@ -738,6 +745,10 @@ class Writer {
           upTo: this.score.tempoTo,
         }),
       )
+    if (measure.tempoChange)
+      controls.push(
+        this.tempoChange(measure.tempoChange, measure.time, `staff="${top}" tstamp="1"`),
+      )
     const letter = this.rehearsals.get(index)
     if (letter)
       controls.push(
@@ -1046,6 +1057,16 @@ class Writer {
         ? `<rend fontweight="bold">${escapeXml(said.words)}</rend>`
         : `${words(said.words)}${metronome}`
     return `<tempo ${placed} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${inside}</tempo>`
+  }
+
+  private tempoChange(change: TempoChange, time: TimeSignature, placed: string): string {
+    const meter =
+      (time.parts && additiveMeter(time.parts, time.unit)) ??
+      meterOf(time.count, time.unit) ??
+      this.score.meter
+    const unit = change.unit ?? beatUnit(meter)
+    const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
+    return `<tempo ${placed} mm="${change.tempo}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${words(change.text)}${unitNote(unit)} = ${change.tempo}</tempo>`
   }
 
   private marks(

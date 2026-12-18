@@ -18,8 +18,8 @@ import {
   type DraftNote,
   type NoteLayer,
   barsOf,
+  barMeter,
   keyAt,
-  sectionMeter,
 } from '@/entities/piece'
 import { notesOf, withNotes } from './notes'
 import { chosenBars } from './form-edits'
@@ -41,7 +41,7 @@ function slashesIn(draft: Draft, layer: NoteLayer, index: number): DraftNote[] {
       .accidental ?? 0
   const spelled = note(letter, accidental)
   const midi = midiOf(spelled, Math.floor(step / 7))
-  const beat = beatTicks(sectionMeter(draft, placed.section))
+  const beat = beatTicks(barMeter(draft, placed.index))
   const slashes: DraftNote[] = []
   for (let at = 0; at < placed.bar.ticks; at += beat)
     slashes.push({

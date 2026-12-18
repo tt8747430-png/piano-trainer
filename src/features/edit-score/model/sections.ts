@@ -1,12 +1,5 @@
-import {
-  keyText,
-  sectionKey,
-  type Draft,
-  type DraftSection,
-  type SectionMark,
-} from '@/entities/piece'
+import { type Draft, type DraftSection, type SectionMark } from '@/entities/piece'
 import type { SectionKind } from '@/shared/lib/arrangement'
-import type { Key } from '@/shared/lib/music'
 import { slotsOf, withSlots } from './structure'
 
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ'
@@ -18,18 +11,9 @@ const sameMark = (a: SectionMark, b: SectionMark): boolean =>
   a.last === b.last &&
   a.detail?.en === b.detail?.en &&
   a.detail?.ru === b.detail?.ru &&
-  a.key === b.key &&
-  a.meter === b.meter &&
   a.pattern === b.pattern
 
-const keptOf = ({
-  key,
-  meter,
-  detail,
-  pattern,
-}: SectionMark): Pick<SectionMark, 'key' | 'meter' | 'detail' | 'pattern'> => ({
-  ...(key === undefined ? {} : { key }),
-  ...(meter === undefined ? {} : { meter }),
+const keptOf = ({ detail, pattern }: SectionMark): Pick<SectionMark, 'detail' | 'pattern'> => ({
   ...(detail === undefined ? {} : { detail }),
   ...(pattern === undefined ? {} : { pattern }),
 })
@@ -109,25 +93,6 @@ export function setSectionWords(draft: Draft, index: number, words: string): Dra
     ...draft,
     sections: draft.sections.map((other) => (other === section ? { ...other, mark } : other)),
   }
-}
-
-export function setSectionKey(draft: Draft, index: number, key: Key): Draft {
-  if (!draft.sections[index]) return draft
-  const was = keyText(sectionKey(draft, index))
-  const now = keyText(key)
-  if (was === now) return draft
-  const home = keyText(draft.key)
-  let running = true
-  const sections = draft.sections.map((section, i) => {
-    if (i < index || !running) return section
-    if (keyText(sectionKey(draft, i)) !== was) {
-      running = false
-      return section
-    }
-    const { key: _was, ...rest } = section.mark
-    return { ...section, mark: now === home ? rest : { ...rest, key: now } }
-  })
-  return { ...draft, sections }
 }
 
 export function newSection(draft: Draft, index: number): Draft {

@@ -51,13 +51,12 @@ export interface ChartBar extends BarMarks {
 }
 export interface ChartSection {
   readonly lines: readonly (readonly ChartBar[])[]
-  readonly key?: Key
-  readonly meter?: Meter
 }
 export interface Chart {
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
+  readonly grouping?: readonly number[]
   readonly tempoUnit?: TempoUnit
   readonly tempoText?: string
   readonly tempoTo?: number
@@ -150,6 +149,7 @@ export interface PerformanceBar extends BarMarks {
   readonly chords: readonly number[]
   readonly key?: Key
   readonly meter?: Meter
+  readonly grouping?: readonly number[]
   readonly clefs?: BarClefs
 }
 export interface PerformanceNote {

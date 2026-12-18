@@ -17,8 +17,8 @@ import {
   type DraftBar,
   type DraftNote,
   type NoteLayer,
+  barMeter,
   barsOf,
-  sectionMeter,
 } from '@/entities/piece'
 import { versesInOrder } from './sections'
 import { barsSpan } from './timeline'
@@ -52,15 +52,27 @@ function insertSlots(draft: Draft, after: number, bars: readonly DraftBar[]): Dr
   )
 }
 
-const newBar = (draft: Draft, section: number): DraftBar => ({
-  ticks: beatsPerBar(sectionMeter(draft, section)) * TICKS_PER_BEAT,
+const newBar = (draft: Draft, index: number): DraftBar => ({
+  ticks: beatsPerBar(barMeter(draft, index)) * TICKS_PER_BEAT,
   chords: [],
 })
 
+const changesOf = ({ meterChange, keyChange, tempoChange }: DraftBar): Partial<DraftBar> => ({
+  ...(meterChange ? { meterChange } : {}),
+  ...(keyChange ? { keyChange } : {}),
+  ...(tempoChange ? { tempoChange } : {}),
+})
+
+const withoutChanges = ({
+  meterChange: _meter,
+  keyChange: _key,
+  tempoChange: _tempo,
+  ...bar
+}: DraftBar): DraftBar => bar
+
 export function insertBar(draft: Draft, after: number): Draft {
-  const placed = barsOf(draft)[after]
-  if (!placed) return draft
-  return insertSlots(draft, after, [newBar(draft, placed.section)])
+  if (!barsOf(draft)[after]) return draft
+  return insertSlots(draft, after, [newBar(draft, after)])
 }
 
 export function insertBarBefore(draft: Draft, index: number): Draft {
@@ -68,12 +80,12 @@ export function insertBarBefore(draft: Draft, index: number): Draft {
   const slots = slotsOf(draft)
   const slot = slots[index]
   if (!placed || !slot) return draft
-  const bar = newBar(draft, placed.section)
+  const bar = { ...newBar(draft, index), ...changesOf(slot.bar) }
   return spliceAll(
     withSlots(draft, [
       ...slots.slice(0, index),
       { ...slot, bar },
-      { bar: slot.bar, newLine: false, newSection: null },
+      { bar: withoutChanges(slot.bar), newLine: false, newSection: null },
       ...slots.slice(index + 1),
     ]),
     placed.start,
@@ -88,13 +100,20 @@ export function deleteBars(draft: Draft, { from, to }: BarRange): Draft {
   const removed = slots.slice(from, to + 1)
   const startsLine = removed.some((slot) => slot.newLine)
   const section = removed.findLast((slot) => slot.newSection)?.newSection ?? null
-  const after = slots
-    .slice(to + 1)
-    .map((slot, i) =>
-      i === 0
-        ? { ...slot, newLine: slot.newLine || startsLine, newSection: slot.newSection ?? section }
-        : slot,
-    )
+  const changes = removed.reduce<Partial<DraftBar>>(
+    (carried, slot) => ({ ...carried, ...changesOf(slot.bar) }),
+    {},
+  )
+  const after = slots.slice(to + 1).map((slot, i) =>
+    i === 0
+      ? {
+          ...slot,
+          bar: { ...changes, ...slot.bar },
+          newLine: slot.newLine || startsLine,
+          newSection: slot.newSection ?? section,
+        }
+      : slot,
+  )
   const start = barsOf(draft)[from]?.start ?? 0
   const ticks = removed.reduce((sum, slot) => sum + slot.bar.ticks, 0)
   return versesInOrder(
@@ -138,7 +157,7 @@ export function pasteBars(draft: Draft, after: number, clip: BarsClip): Draft {
   )
 }
 
-const firstBar = (draft: Draft): Tick => beatsPerBar(sectionMeter(draft, 0)) * TICKS_PER_BEAT
+const firstBar = (draft: Draft): Tick => beatsPerBar(barMeter(draft, 0)) * TICKS_PER_BEAT
 
 const isPickup = (draft: Draft, index: number, ticks: Tick): boolean =>
   index === 0 && ticks < firstBar(draft)
@@ -489,7 +508,7 @@ interface BarLength {
 export function barLength(draft: Draft, index: number): BarLength | null {
   const placed = barsOf(draft)[index]
   if (!placed) return null
-  const meter = sectionMeter(draft, placed.section)
+  const meter = barMeter(draft, index)
   return {
     units: Math.round(placed.bar.ticks / unitTicks(meter)),
     unit: meterParts(meter).unit,
@@ -500,9 +519,8 @@ export function barLength(draft: Draft, index: number): BarLength | null {
 export function setBarLengths(draft: Draft, { from, to }: BarRange, units: number): Draft {
   let next = draft
   for (let index = from; index <= to; index += 1) {
-    const placed = barsOf(next)[index]
-    if (!placed) continue
-    next = setBarTicks(next, index, units * unitTicks(sectionMeter(next, placed.section)))
+    if (!barsOf(next)[index]) continue
+    next = setBarTicks(next, index, units * unitTicks(barMeter(next, index)))
   }
   return next
 }

@@ -167,7 +167,7 @@ export function KeyField({ anchor }: { anchor: HTMLElement | null }) {
     if (!next) return false
     if (!sameKey(next, key))
       actions.dispatch(
-        song ? { type: 'settings', key: next } : { type: 'sectionKey', bar: from, key: next },
+        song ? { type: 'settings', key: next } : { type: 'barKey', bar: from, key: next },
       )
     return true
   }
@@ -199,6 +199,7 @@ export function TimeField({ anchor }: { anchor: HTMLElement | null }) {
       bar: from,
       time: {
         meter: typed.meter,
+        grouping: typed.grouping ?? null,
         ...(meterSymbol(typed.meter) !== null ? { timeSymbol: typed.symbol } : {}),
         ...(typed.pickup > 0 ? { pickup: typed.pickup * beatTicks(typed.meter) } : {}),
       },

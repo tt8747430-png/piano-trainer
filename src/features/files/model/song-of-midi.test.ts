@@ -205,7 +205,10 @@ describe('a MIDI import', () => {
     ])
 
     expect(draft.meter).toBe('3/4')
-    expect(draft.sections.map((section) => section.mark.meter)).toEqual([undefined, '4/4'])
+    expect(draft.sections.map((section) => section.lines[0]?.[0]?.meterChange?.meter)).toEqual([
+      undefined,
+      '4/4',
+    ])
     expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
   })
 
@@ -245,7 +248,10 @@ describe('a MIDI import', () => {
     const compoundQuarter = (QUARTER * 2) / 3
     expect(leftOut).toEqual({})
     expect(draft.meter).toBe('3/4')
-    expect(draft.sections.map((section) => section.mark.meter)).toEqual([undefined, '6/8'])
+    expect(draft.sections.map((section) => section.lines[0]?.[0]?.meterChange?.meter)).toEqual([
+      undefined,
+      '6/8',
+    ])
     expect(draft.sections.map((section) => section.lines.flat().length)).toEqual([2, 1])
     expect(played).toEqual([
       [72, 0, QUARTER],
@@ -275,7 +281,10 @@ describe('a MIDI import', () => {
 
     expect(leftOut).toEqual({})
     expect(draft.meter).toBe('3/8')
-    expect(draft.sections.map((section) => section.mark.meter)).toEqual([undefined, '3/4'])
+    expect(draft.sections.map((section) => section.lines[0]?.[0]?.meterChange?.meter)).toEqual([
+      undefined,
+      '3/4',
+    ])
     expect(played).toEqual([
       [67, 0, QUARTER],
       [72, QUARTER, QUARTER],
@@ -283,7 +292,7 @@ describe('a MIDI import', () => {
     ])
   })
 
-  it('takes the opening tempo and marks a later change on the note it reaches', () => {
+  it('takes the opening tempo and marks a later change on the bar it starts', () => {
     const { draft } = imported([
       track(
         'Melody',
@@ -301,6 +310,29 @@ describe('a MIDI import', () => {
     ])
 
     expect(draft.tempo).toBe(90)
+    expect(
+      draft.sections.flatMap((section) => section.lines.flat()).map((bar) => bar.tempoChange),
+    ).toEqual([undefined, { tempo: 120 }])
+    expect(draft.hands.rh.map((n) => n.marks?.tempo)).toEqual([undefined, undefined])
+  })
+
+  it('marks a change inside a bar on the note it reaches', () => {
+    const { draft } = imported([
+      track(
+        'Melody',
+        [
+          [72, 0, at(2)],
+          [74, at(2), at(4)],
+        ],
+        {
+          events: [
+            { kind: 'tempo', quarters: 90, tick: 0 },
+            { kind: 'tempo', quarters: 120, tick: at(2) },
+          ],
+        },
+      ),
+    ])
+
     expect(draft.hands.rh.map((n) => [n.midi, n.marks?.tempo])).toEqual([
       [72, undefined],
       [74, 120],

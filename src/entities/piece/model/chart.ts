@@ -1,6 +1,7 @@
 import { patternMethods, type PatternFit, type PatternId } from '@/entities/pattern/@x/piece'
 import { reharmonize, type Chart, type ChartChord, type StaffMusic } from '@/shared/lib/arrangement'
 import { beatsToTicks, isCompound, type ChordSize, type Tick } from '@/shared/lib/music'
+import { withChangesOf } from './change-marks'
 import { ContentError } from './content-error'
 import { handLength, lineNotes, parseVerses, withHandLyrics, withStaffLyrics } from './lyrics'
 import { parseChart } from './parse-chart'
@@ -56,7 +57,7 @@ export function harmonyChart(piece: Piece, written: Chart, id: string | null): C
     ...piece,
     lines: piece.lines.map((line, at) => {
       const bars = harmony.lines[at]
-      return bars === undefined ? line : markedLine(lineMark(line), bars)
+      return bars === undefined ? line : markedLine(lineMark(line), withChangesOf(line, bars))
     }),
   })
   const [before, after] = [barsOf(written), barsOf(changed)]

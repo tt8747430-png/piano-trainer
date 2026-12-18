@@ -3,7 +3,6 @@ import {
   beatsPerBar,
   CHORD_SIZES,
   numeralChord,
-  parseKey,
   parseNumeral,
   TICKS_PER_BEAT,
   type Chord,
@@ -15,7 +14,14 @@ import {
 import { readBeats, ticksIn } from './beats'
 import { fourToALine } from './chart-layout'
 import { ContentError, type ContentPosition } from './content-error'
-import { markedSections, unmarkedLine, type MarkedSection } from './section-mark'
+import { readChangeMark, type ChangeMarks } from './change-marks'
+import {
+  isSectionToken,
+  lineTokens,
+  markedSections,
+  unmarkedLine,
+  type MarkedSection,
+} from './section-mark'
 import { pieceKey, type DegreePiece } from './types'
 
 type ChartSection = Chart['sections'][number]
@@ -65,12 +71,6 @@ function packIntoBars(chords: readonly TimedChord[], meterTicks: Tick): ChartBar
   return bars
 }
 
-function sectionKey(piece: DegreePiece, text: string, s: number): Key {
-  const key = parseKey(text)
-  if (!key) throw new ContentError(piece.id, { section: s + 1 }, `"${text}" names no key`)
-  return key
-}
-
 export function parseProgression(piece: DegreePiece, size: ChordSize): Chart {
   if (!CHORD_SIZES.includes(size)) throw new RangeError(`Unknown chord size "${size}"`)
   const barsOf = (written: string, key: Key, meter: Meter, at: ContentPosition): ChartBar[] =>
@@ -85,23 +85,33 @@ export function parseProgression(piece: DegreePiece, size: ChordSize): Chart {
         ),
       beatsPerBar(meter) * TICKS_PER_BEAT,
     )
-  const sectionOf = ({ mark, lines }: MarkedSection, s: number): ChartSection => {
-    const key = mark.key === undefined ? null : sectionKey(piece, mark.key, s)
-    const meter = mark.meter ?? piece.meter
-    return {
-      lines: lines.map((line, l) =>
-        barsOf(unmarkedLine(line), key ?? pieceKey(piece), meter, {
-          section: s + 1,
-          line: l + 1,
-        }),
-      ),
-      ...(key ? { key } : {}),
-      ...(mark.meter ? { meter: mark.meter } : {}),
+  let key = pieceKey(piece)
+  let meter = piece.meter
+  const lineOf = (line: string, at: ContentPosition): ChartBar[] => {
+    const fail = (problem: string): never => {
+      throw new ContentError(piece.id, at, problem)
     }
+    let changes: ChangeMarks = {}
+    const degrees = lineTokens(unmarkedLine(line)).filter((token) => {
+      if (!isSectionToken(token)) return true
+      const change = readChangeMark(token)
+      if (!change) return fail(`a section starts a line: "${token}"`)
+      if (Object.keys(change).some((mark) => mark in changes))
+        fail(`two of a kind before one bar: "${token}"`)
+      changes = { ...changes, ...change }
+      return false
+    })
+    if (changes.keyChange) key = changes.keyChange
+    if (changes.meterChange) meter = changes.meterChange.meter
+    const [first, ...rest] = barsOf(degrees.join(' '), key, meter, at)
+    return first ? [{ ...changes, ...first }, ...rest] : []
   }
+  const sectionOf = ({ lines }: MarkedSection, s: number): ChartSection => ({
+    lines: lines.map((line, l) => lineOf(line, { section: s + 1, line: l + 1 })),
+  })
   const sections =
     typeof piece.progression === 'string'
-      ? [{ lines: fourToALine(barsOf(piece.progression, pieceKey(piece), piece.meter, {})) }]
+      ? [{ lines: fourToALine(barsOf(piece.progression, key, meter, {})) }]
       : markedSections(piece.progression).map(sectionOf)
   return { key: pieceKey(piece), meter: piece.meter, sections }
 }

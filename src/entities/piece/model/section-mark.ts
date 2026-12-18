@@ -1,8 +1,6 @@
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
 import { isSectionKind, type SectionKind } from '@/shared/lib/arrangement'
-import { isMeter, type Meter } from '@/shared/lib/music'
-import { isKeyText, type KeyText } from './key-text'
 
 export interface SectionMark {
   readonly kind: SectionKind
@@ -10,8 +8,6 @@ export interface SectionMark {
   readonly label?: string
   readonly last?: true
   readonly detail?: LocalText
-  readonly key?: KeyText
-  readonly meter?: Meter
   readonly pattern?: PatternId
 }
 
@@ -47,12 +43,13 @@ export const wordsOfToken = (token: string): string | null =>
 
 export const wordsToken = (words: string): string => JSON.stringify(words)
 
-const valueText = (value: string): string => (BARE.test(value) ? value : JSON.stringify(value))
+export const valueText = (value: string): string =>
+  BARE.test(value) ? value : JSON.stringify(value)
 
 const readValue = (written: string | undefined): string | null =>
   written === undefined ? null : written.startsWith('"') ? stringOf(written) : written
 
-function fieldsOf(inner: string): Map<string, string | null> | null {
+export function fieldsOf(inner: string): Map<string, string | null> | null {
   const fields = new Map<string, string | null>()
   let at = 0
   while (at < inner.length) {
@@ -88,8 +85,6 @@ export function readSectionMark(token: string): SectionMark | null {
     if (name === 'last' && value === null) mark.last = true
     else if (name === 'n' && value !== null && COUNT.test(value)) mark.n = Number(value)
     else if (name === 'label' && value) mark.label = value
-    else if (name === 'key' && isKeyText(value)) mark.key = value
-    else if (name === 'meter' && isMeter(value)) mark.meter = value
     else if (name === 'pattern' && value) mark.pattern = value
     else if ((name === 'en' || name === 'ru') && typeof en === 'string' && typeof ru === 'string')
       mark.detail = { en, ru }
@@ -104,8 +99,6 @@ export function sectionToken(mark: SectionMark): string {
     ...(mark.n === undefined ? [] : [`n=${mark.n}`]),
     ...(mark.last ? ['last'] : []),
     ...(mark.label === undefined ? [] : [`label=${valueText(mark.label)}`]),
-    ...(mark.key === undefined ? [] : [`key=${mark.key}`]),
-    ...(mark.meter === undefined ? [] : [`meter=${mark.meter}`]),
     ...(mark.pattern === undefined ? [] : [`pattern=${valueText(mark.pattern)}`]),
     ...(mark.detail === undefined
       ? []
