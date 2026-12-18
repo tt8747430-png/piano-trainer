@@ -15,6 +15,7 @@ import { pitchClass } from './pitch'
 import type { ChurchMode } from './modal'
 import { keyScale, spellScale, type ScaleKind } from './scale'
 import {
+  CHORD_SIZES,
   ROMAN_NUMERALS,
   scaleChordAt,
   scaleChords,
@@ -30,7 +31,16 @@ export interface Numeral {
   readonly quality: ChordKind
   readonly of?: AppliedDegree
   readonly bass?: NumeralBass
+  readonly upTo?: GrowthStop
 }
+
+type GrowthStop = Exclude<ChordSize, 'ninths'>
+const STOP_TONES: ReadonlyMap<GrowthStop, string> = new Map<GrowthStop, string>([
+  ['triads', '7'],
+  ['sevenths', '9'],
+])
+const TONE_STOPS = new Map([...STOP_TONES].map(([size, tone]) => [tone, size] as const))
+const STOPPED = /^(.*)\(no([79])\)$/
 
 const NUMERAL_BASSES = ['3rd', '5th', '7th'] as const
 type NumeralBass = (typeof NUMERAL_BASSES)[number]
@@ -100,7 +110,11 @@ const GROWN_SEVENTH: Readonly<Record<PlainTriad, ChordQuality>> = {
 const isPlainTriad = (quality: ChordKind): quality is PlainTriad =>
   isTableQuality(quality) && quality in GROWN_SEVENTH
 
-export const numeralGrows = (numeral: Numeral): boolean => isPlainTriad(numeral.quality)
+export const numeralGrows = (numeral: Numeral): boolean =>
+  isPlainTriad(numeral.quality) && numeral.upTo !== 'triads'
+
+const grownTo = (size: ChordSize, upTo: GrowthStop | undefined): ChordSize =>
+  upTo !== undefined && CHORD_SIZES.indexOf(upTo) < CHORD_SIZES.indexOf(size) ? upTo : size
 
 function keyNinth(root: SpelledNote, scale: readonly Tone[]): number {
   const above = (letterIndex(root.letter) + 1) % 7
@@ -120,7 +134,7 @@ function lowerQuality(tail: string): ChordKind | null {
   return full && hasMinorThird(full) ? full : null
 }
 
-export function readDegree(
+function readDegree(
   sign: string,
   roman: string,
 ): { readonly degree: number; readonly shift: -1 | 0 | 1 } | null {
@@ -157,6 +171,15 @@ function parseOwnNumeral(token: string): Numeral | null {
     const bass = DIGIT_BASSES.get(digit)
     return !numeral || numeral.bass || !bass ? null : { ...numeral, bass }
   }
+  const stopped = STOPPED.exec(token)
+  if (stopped) {
+    const [, own = '', tone = ''] = stopped
+    const numeral = parseOwnNumeral(own)
+    const upTo = TONE_STOPS.get(tone)
+    return !numeral || numeral.bass || numeral.upTo || !upTo || !isPlainTriad(numeral.quality)
+      ? null
+      : { ...numeral, upTo }
+  }
   const match = TOKEN.exec(token)
   if (!match) return null
   const [, sign = '', roman = '', tail = ''] = match
@@ -188,6 +211,7 @@ export function numeralText(numeral: Numeral): string {
   const own =
     sign +
     (tail === undefined ? roman + qualitySuffix(numeral.quality) : roman.toLowerCase() + tail) +
+    (numeral.upTo ? `(no${STOP_TONES.get(numeral.upTo) ?? ''})` : '') +
     (numeral.bass ? `/${BASS_DIGITS.get(numeral.bass) ?? ''}` : '')
   return numeral.of ? `${own}/${appliedText(numeral.of)}` : own
 }
@@ -219,8 +243,9 @@ export function numeralChord(
   size: ChordSize,
   mode?: ChurchMode,
 ): Chord {
-  const { of, bass, ...own } = numeral
-  const chord = of ? ownChord(own, appliedKey(of, key), size) : ownChord(own, key, size, mode)
+  const { of, bass, upTo, ...own } = numeral
+  const grown = grownTo(size, upTo)
+  const chord = of ? ownChord(own, appliedKey(of, key), grown) : ownChord(own, key, grown, mode)
   const tone = bass && spellChord(chord.root, chord.quality).find((each) => each.role === bass)
   return tone ? { ...chord, bass: tone.note } : chord
 }

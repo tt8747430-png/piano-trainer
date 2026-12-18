@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T7] Progressions and chord sheets become songs
-- Reached: 2a (one numeral notation, Romashki checked chord for chord) running as agent; meanwhile: chord sheets as songs, reading
+- Reached: chord sheets as songs ordered after T8 bar marks; 2a agent running; next: 2b songOfProgression once 2a lands
 - Checklist: Whole plan 8/36 (22%) · now T7
 - Steps: Read the three paths to a performance (100%); Write T7 end state in t7-plan (100%); Build progressions as songs (35%); Build chord sheets as songs (0%); Check, review, commit (0%)
 

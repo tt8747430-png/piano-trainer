@@ -55,6 +55,7 @@ deploy. This file is the plan's start; the end state is written in full before a
    key and walk. What changes is the model and the engine under them, not what the learner sees.
 
 ## Build order (one commit each, suites green between)
+
 1. Engine (corrected after reading): the piano is already one engine, since `arrangeStyle` plays its piano through
    `arrange(chart, …)` and only adds bass and drums. The split is the input: the band reads a `ChordSheet`
    (`sheetToChart` inside), songs and progressions hand `arrange` a `Chart`. Step 1 makes the band take a chart
@@ -67,14 +68,35 @@ deploy. This file is the plan's start; the end state is written in full before a
    progression library's `Numeral` (`shared/lib/music/numerals.ts`: minor keys, church modes, applied chords,
    bass, read by `parseNumerals`, sounded by `numeralChord`) is the richer one. So:
    2a. One numeral notation: the degree piece is written in the library's numerals with a beat count
-       (`V7:2`-style), read by `parseNumerals` and `numeralChord`; a section's key is honoured (key walks are
-       sections in keys); the catalog's degree songs move by a content migration (backup first) and any saved
-       degree song by a pt-pieces step; the old token reader goes.
+   (`V7:2`-style), read by `parseNumerals` and `numeralChord`; a section's key is honoured (key walks are
+   sections in keys); the catalog's degree songs move by a content migration (backup first) and any saved
+   degree song by a pt-pieces step; the old token reader goes.
+   **Decided (2026-12-18):** a degree song's chord is `numeral:beats`, the numeral exactly as the progression
+   library writes it (`parseNumeral`, `numeralChord`) and the beats as `readBeats` reads them (`2`, `1.5`,
+   `1:2`), e.g. `i:4 iv:2 Vsus4:2 V/iv:1 I(no7)/3:2`. A bare numeral (`I`, `iv`, `ii°`) is a function and
+   grows with the chord size by the key, as in the library; anything spelled after it (`V7`, `Vsus4`, `i6`)
+   is fixed. One thing the old tokens could say had no numeral: a function that stops growing (`iv:=min`,
+   a triad at every size; `ii:hd`, dim → ø7 → ø7 with no ninth). numerals.ts now reads `(no7)` (stays a
+   triad) and `(no9)` (grows to the seventh, never the ninth) on a bare numeral, before its bass:
+   `iv(no7)`, `ii°(no9)`, `I(no7)/3`. The old functions map as `X:min`/`X:maj` → `X` where the key grows
+   them the same way, `domb9` on I in minor → `V/iv` (D, D7, D7♭9 in D minor), `=q` → `Xq`, `=maj`/`=min`
+   → `X(no7)`, `hd` → `ii°(no9)`. A section's `key` (and `meter`) is honoured. Romashki, the one catalog
+   degree song, moves by `supabase/migrations/20261218180000_content_romashki_numerals.sql` (backup row in
+   `private.content_rollback`, batch `t7-degree-numerals`); `parse-progression.test.ts` checks its chart
+   chord for chord against the old reader's output (`romashki-before.fixture.json`) at all three sizes.
+   No pt-pieces step: a learner cannot make or hold a degree song (saved songs and versions are
+   `PieceMusic`, read by `musicOfSaved`, which needs `sections` and keeps no `progression`; duplicating,
+   editing and publishing refuse a degree piece).
    2b. `songOfProgression(progression, key, chordSize, walk)` gives a degree song; the progression player plays it
+<<<<<<< HEAD
        through `arrangePiece`; `arrangeProgression` goes; the sound test in progression.test.ts holds.
 3. (Moved after T8's bar-level marks, decided 2026-12-18.) A chord sheet's bars carry marks a song cannot hold yet
    (variation, fill, break, ending, section repeats); T8 makes sections optional labels on bars and gives bars
    marks. Moving sheets into songs before that would add sheet-only fields to the song and reshape them again in
    T8. The two-way conversion already exists (`chartToSheet`, `sheetToChart`; the chord player lists built-in
    songs as sheets through `widgets/player/model/app-songs.ts`). After T8: Chord sheets: the chord-track song model, the text notation reading and writing it, pt-chord-sheets → pt-pieces
+=======
+   through `arrangePiece`; `arrangeProgression` goes; the sound test in progression.test.ts holds.
+3. Chord sheets: the chord-track song model, the text notation reading and writing it, pt-chord-sheets → pt-pieces
+>>>>>>> worktree-agent-a8086e172833a73cd
    step, the chord player on songs; `ChordSheetEntry` deleted.

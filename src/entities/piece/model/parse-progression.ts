@@ -1,44 +1,25 @@
 import type { Chart, ChartBar, ChartChord } from '@/shared/lib/arrangement'
 import {
   beatsPerBar,
-  CHORD_QUALITIES,
-  scaleIntervals,
-  spellAbove,
-  readDegree,
-  spellChord,
+  CHORD_SIZES,
+  numeralChord,
+  parseKey,
+  parseNumeral,
   TICKS_PER_BEAT,
   type Chord,
-  type ChordQuality,
-  type ChordRole,
-  type Tick,
-  CHORD_SIZES,
   type ChordSize,
+  type Key,
+  type Meter,
+  type Tick,
 } from '@/shared/lib/music'
-import { isOneOf } from '@/shared/lib'
 import { readBeats, ticksIn } from './beats'
 import { fourToALine } from './chart-layout'
 import { ContentError, type ContentPosition } from './content-error'
-import { pieceKey, type DegreePiece } from './types'
+import { pieceKey, type DegreePiece, type Section } from './types'
 
-const MAJOR_SCALE = scaleIntervals('major')
+type ChartSection = Chart['sections'][number]
 
-const FUNCTIONS = new Map<string, Readonly<Record<ChordSize, ChordQuality>>>([
-  ['maj', { triads: 'maj', sevenths: 'maj7', ninths: 'maj9' }],
-  ['min', { triads: 'min', sevenths: 'm7', ninths: 'm9' }],
-  ['dom', { triads: 'maj', sevenths: 'd7', ninths: 'n9' }],
-  ['domb9', { triads: 'maj', sevenths: 'd7', ninths: 'b9' }],
-  ['hd', { triads: 'dim', sevenths: 'hd', ninths: 'hd' }],
-])
-
-const BASS_ROLES = new Map<string, ChordRole>([
-  ['3', '3rd'],
-  ['5', '5th'],
-  ['7', '7th'],
-])
-
-const isQuality = isOneOf(CHORD_QUALITIES)
-
-const TOKEN = /^([b♭#♯]?)([ivIV]+):([^:]+):([^/]+)(?:\/(.))?$/
+const TIMED = /^([^:\s]+):(.+)$/
 
 interface TimedChord {
   readonly chord: Chord
@@ -47,34 +28,17 @@ interface TimedChord {
 
 function readChord(
   token: string,
-  piece: DegreePiece,
+  key: Key,
   size: ChordSize,
   fail: (problem: string) => never,
 ): TimedChord {
-  const [, chromatic = '', numeral = '', written = '', beatsText = '', bassText] =
-    TOKEN.exec(token) ?? fail(`cannot read the chord "${token}"`)
-  const read = readDegree(chromatic, numeral) ?? fail(`unknown degree in "${token}"`)
-  const degree = MAJOR_SCALE[read.degree] ?? fail(`unknown degree in "${token}"`)
-  const fixed = written.startsWith('=') ? written.slice(1) : null
-  const quality =
-    fixed === null
-      ? (FUNCTIONS.get(written)?.[size] ?? fail(`unknown function in "${token}"`))
-      : isQuality(fixed)
-        ? fixed
-        : fail(`unknown chord quality in "${token}"`)
+  const [, written = '', beatsText = ''] =
+    TIMED.exec(token) ?? fail(`cannot read the chord "${token}"`)
+  const numeral = parseNumeral(written) ?? fail(`cannot read the chord "${token}"`)
   const beats = readBeats(beatsText)
   const ticks = beats === null ? null : ticksIn(beats)
   if (ticks === null) fail(`"${token}" needs beats above 0 on whole ticks`)
-  const root = spellAbove(pieceKey(piece).tonic, {
-    steps: degree.steps,
-    semitones: degree.semitones + read.shift,
-  })
-  if (bassText === undefined) return { chord: { root, quality }, ticks }
-  const role = BASS_ROLES.get(bassText) ?? fail(`unknown bass in "${token}"`)
-  const bass =
-    spellChord(root, quality).find((tone) => tone.role === role)?.note ??
-    fail(`"${token}" has no ${role} for the bass at ${size}`)
-  return { chord: { root, quality, bass }, ticks }
+  return { chord: numeralChord(numeral, key, size), ticks }
 }
 
 function packIntoBars(chords: readonly TimedChord[], meterTicks: Tick): ChartBar[] {
@@ -100,26 +64,40 @@ function packIntoBars(chords: readonly TimedChord[], meterTicks: Tick): ChartBar
   return bars
 }
 
+function sectionKey(piece: DegreePiece, text: string, s: number): Key {
+  const key = parseKey(text)
+  if (!key) throw new ContentError(piece.id, { section: s + 1 }, `"${text}" names no key`)
+  return key
+}
+
 export function parseProgression(piece: DegreePiece, size: ChordSize): Chart {
   if (!CHORD_SIZES.includes(size)) throw new RangeError(`Unknown chord size "${size}"`)
-  const meterTicks = beatsPerBar(piece.meter) * TICKS_PER_BEAT
-  const barsOf = (written: string, at: ContentPosition): ChartBar[] =>
+  const barsOf = (written: string, key: Key, meter: Meter, at: ContentPosition): ChartBar[] =>
     packIntoBars(
       written
         .split(/\s+/)
         .filter(Boolean)
         .map((token, i) =>
-          readChord(token, piece, size, (problem) => {
+          readChord(token, key, size, (problem) => {
             throw new ContentError(piece.id, { ...at, chord: i + 1 }, problem)
           }),
         ),
-      meterTicks,
+      beatsPerBar(meter) * TICKS_PER_BEAT,
     )
+  const sectionOf = (section: Section, s: number): ChartSection => {
+    const key = section.key === undefined ? null : sectionKey(piece, section.key, s)
+    const meter = section.meter ?? piece.meter
+    return {
+      lines: section.lines.map((line, l) =>
+        barsOf(line, key ?? pieceKey(piece), meter, { section: s + 1, line: l + 1 }),
+      ),
+      ...(key ? { key } : {}),
+      ...(section.meter ? { meter: section.meter } : {}),
+    }
+  }
   const sections =
     typeof piece.progression === 'string'
-      ? [{ lines: fourToALine(barsOf(piece.progression, {})) }]
-      : piece.progression.map((section, s) => ({
-          lines: section.lines.map((line, l) => barsOf(line, { section: s + 1, line: l + 1 })),
-        }))
+      ? [{ lines: fourToALine(barsOf(piece.progression, pieceKey(piece), piece.meter, {})) }]
+      : piece.progression.map(sectionOf)
   return { key: pieceKey(piece), meter: piece.meter, sections }
 }

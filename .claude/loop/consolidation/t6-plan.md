@@ -121,3 +121,6 @@ migration rewrites shared_chord_sheets styles (0 rows today). No client shims fo
 (they update on next load) and no redirects for old personal-item bookmarks (4): no compatibility code, by the
 owner's rule. 5 fixed (dc30e9512), 6 fixed (79e3ba092). 7 (literal id types from JSON) is not done: cleanup audit B kept the `X = string` aliases by decision, so the data lives in JSON only; the readers throw on an unknown id, and the scan found no typo.
 Collection agent: stopped at the usage limit (worktree agent-a8b76cdc23330f3be, work saved, uncommitted); resume it.
+
+### Next main deploy (after Vercel's limit)
+Apply 20261218180000_content_romashki_numerals.sql together with the push to main (the live reader reads the old tokens until then); then `npm run content` locally.

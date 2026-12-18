@@ -1,0 +1,539 @@
+{
+  "triads": {
+    "key": { "tonic": { "letter": "D", "accidental": 0 }, "minor": true },
+    "meter": "4/4",
+    "sections": [
+      {
+        "lines": [
+          [
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "min", "beats": 4 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "sus4", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "min", "beats": 4 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus4", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "min", "beats": 2 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "maj", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                {
+                  "root": { "letter": "D", "accidental": 0 },
+                  "quality": "maj",
+                  "bass": { "letter": "F", "accidental": 1 },
+                  "beats": 2
+                },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus4", "beats": 1 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "F", "accidental": 0 }, "quality": "maj", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "B", "accidental": -1 }, "quality": "maj", "beats": 2 },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "E", "accidental": 0 }, "quality": "dim", "beats": 4 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "sus4", "beats": 2 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "maj", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ]
+        ]
+      },
+      {
+        "lines": [
+          [
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "min", "beats": 2 },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus2", "beats": 1 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "F", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "maj", "beats": 1 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 },
+                {
+                  "root": { "letter": "D", "accidental": 0 },
+                  "quality": "min",
+                  "bass": { "letter": "F", "accidental": 0 },
+                  "beats": 2
+                }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "E", "accidental": 0 }, "quality": "dim", "beats": 2 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "sus4", "beats": 1 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "maj", "beats": 1 }
+              ],
+              "beats": 4
+            }
+          ]
+        ]
+      },
+      {
+        "lines": [
+          [
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "min", "beats": 2 },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus2", "beats": 1 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "F", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "maj", "beats": 1 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 },
+                {
+                  "root": { "letter": "D", "accidental": 0 },
+                  "quality": "min",
+                  "bass": { "letter": "F", "accidental": 0 },
+                  "beats": 2
+                }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "E", "accidental": 0 }, "quality": "dim", "beats": 1 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m6", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "sevenths": {
+    "key": { "tonic": { "letter": "D", "accidental": 0 }, "minor": true },
+    "meter": "4/4",
+    "sections": [
+      {
+        "lines": [
+          [
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m7", "beats": 4 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "m7", "beats": 2 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "sus4", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m7", "beats": 4 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus4", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "min", "beats": 2 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "maj", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                {
+                  "root": { "letter": "D", "accidental": 0 },
+                  "quality": "maj",
+                  "bass": { "letter": "F", "accidental": 1 },
+                  "beats": 2
+                },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus4", "beats": 1 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "F", "accidental": 0 }, "quality": "maj", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "B", "accidental": -1 }, "quality": "maj", "beats": 2 },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "E", "accidental": 0 }, "quality": "hd", "beats": 4 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "sus4", "beats": 2 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "maj", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ]
+        ]
+      },
+      {
+        "lines": [
+          [
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m7", "beats": 2 },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "m7", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus2", "beats": 1 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "F", "accidental": 0 }, "quality": "maj7", "beats": 1 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "d7", "beats": 1 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "m7", "beats": 2 },
+                {
+                  "root": { "letter": "D", "accidental": 0 },
+                  "quality": "min",
+                  "bass": { "letter": "F", "accidental": 0 },
+                  "beats": 2
+                }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "E", "accidental": 0 }, "quality": "hd", "beats": 2 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "sus4", "beats": 1 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "maj", "beats": 1 }
+              ],
+              "beats": 4
+            }
+          ]
+        ]
+      },
+      {
+        "lines": [
+          [
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m7", "beats": 2 },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "m7", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus2", "beats": 1 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "F", "accidental": 0 }, "quality": "maj7", "beats": 1 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "d7", "beats": 1 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "m7", "beats": 2 },
+                {
+                  "root": { "letter": "D", "accidental": 0 },
+                  "quality": "min",
+                  "bass": { "letter": "F", "accidental": 0 },
+                  "beats": 2
+                }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "E", "accidental": 0 }, "quality": "hd", "beats": 1 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m6", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "ninths": {
+    "key": { "tonic": { "letter": "D", "accidental": 0 }, "minor": true },
+    "meter": "4/4",
+    "sections": [
+      {
+        "lines": [
+          [
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m9", "beats": 4 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "m9", "beats": 2 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "sus4", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m9", "beats": 4 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus4", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "min", "beats": 2 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "maj", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                {
+                  "root": { "letter": "D", "accidental": 0 },
+                  "quality": "maj",
+                  "bass": { "letter": "F", "accidental": 1 },
+                  "beats": 2
+                },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus4", "beats": 1 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "F", "accidental": 0 }, "quality": "maj", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "B", "accidental": -1 }, "quality": "maj", "beats": 2 },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "min", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "E", "accidental": 0 }, "quality": "hd", "beats": 4 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "sus4", "beats": 2 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "maj", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ]
+        ]
+      },
+      {
+        "lines": [
+          [
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m9", "beats": 2 },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "m9", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus2", "beats": 1 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "F", "accidental": 0 }, "quality": "maj9", "beats": 1 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "b9", "beats": 1 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "m9", "beats": 2 },
+                {
+                  "root": { "letter": "D", "accidental": 0 },
+                  "quality": "min",
+                  "bass": { "letter": "F", "accidental": 0 },
+                  "beats": 2
+                }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "E", "accidental": 0 }, "quality": "hd", "beats": 2 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "sus4", "beats": 1 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "maj", "beats": 1 }
+              ],
+              "beats": 4
+            }
+          ]
+        ]
+      },
+      {
+        "lines": [
+          [
+            {
+              "chords": [
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m9", "beats": 2 },
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "m9", "beats": 2 }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "sus2", "beats": 1 },
+                { "root": { "letter": "C", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "F", "accidental": 0 }, "quality": "maj9", "beats": 1 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "b9", "beats": 1 }
+              ],
+              "beats": 4
+            }
+          ],
+          [
+            {
+              "chords": [
+                { "root": { "letter": "G", "accidental": 0 }, "quality": "m9", "beats": 2 },
+                {
+                  "root": { "letter": "D", "accidental": 0 },
+                  "quality": "min",
+                  "bass": { "letter": "F", "accidental": 0 },
+                  "beats": 2
+                }
+              ],
+              "beats": 4
+            },
+            {
+              "chords": [
+                { "root": { "letter": "E", "accidental": 0 }, "quality": "hd", "beats": 1 },
+                { "root": { "letter": "A", "accidental": 0 }, "quality": "maj", "beats": 1 },
+                { "root": { "letter": "D", "accidental": 0 }, "quality": "m6", "beats": 2 }
+              ],
+              "beats": 4
+            }
+          ]
+        ]
+      }
+    ]
+  }
+}
