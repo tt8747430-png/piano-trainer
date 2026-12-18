@@ -16,7 +16,14 @@ export {
   scaleExercise,
   sequenceExercise,
 } from './scales'
-export { HANON_NUMBERS, HANON_RHYTHMS, hanon, type HanonNumber, type HanonRhythm } from './hanon'
+export {
+  HANON_NUMBERS,
+  HANON_RHYTHMS,
+  hanon,
+  type HanonFigure,
+  type HanonNumber,
+  type HanonRhythm,
+} from './hanon'
 export { fiveFinger } from './technique'
 export { scaleRoutine } from './routine'
 export { voicingDrill } from './voicing-drill'

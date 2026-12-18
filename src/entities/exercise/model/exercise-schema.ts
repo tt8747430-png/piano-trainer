@@ -28,6 +28,29 @@ const on = v.optional(v.literal(true))
 const octaves = v.picklist(OCTAVES)
 const figure = v.picklist(FIGURE_IDS)
 const handOctave = v.optional(v.pipe(v.number(), v.integer()))
+const fingers = v.pipe(v.string(), v.regex(/^[1-5]+$/))
+const degree = v.pipe(v.number(), v.integer())
+const held = v.strictObject({ degrees: list(degree), fingers })
+const hanonFigure = v.strictObject({
+  runs: v.pipe(
+    v.array(
+      v.strictObject({
+        from: degree,
+        times: v.pipe(
+          v.number(),
+          v.integer(),
+          v.check((times) => times !== 0, 'A run plays at least once'),
+        ),
+        steps: list(degree),
+        rh: fingers,
+        lh: fingers,
+      }),
+    ),
+    v.minLength(1),
+    v.readonly(),
+  ),
+  end: v.optional(v.strictObject({ rh: held, lh: held })),
+})
 
 const fields = v.strictObject({
   root: v.picklist(['scale', 'chord', 'key']),
@@ -83,6 +106,16 @@ function exerciseSchemas(published: boolean) {
         v.length(
           HANON_NUMBERS.length,
           `Expected what each of the ${HANON_NUMBERS.length} numbers trains`,
+        ),
+        v.readonly(),
+      ),
+    ),
+    hanonFigures: v.optional(
+      v.pipe(
+        v.array(hanonFigure),
+        v.length(
+          HANON_NUMBERS.length,
+          `Expected the figure of each of the ${HANON_NUMBERS.length} numbers`,
         ),
         v.readonly(),
       ),

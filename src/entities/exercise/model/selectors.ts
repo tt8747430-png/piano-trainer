@@ -1,5 +1,6 @@
 import { contentOfKind, perContentRevision } from '@/shared/api/content'
 import { inContentOrder, isOneOf } from '@/shared/lib'
+import type { HanonFigure, HanonNumber } from '@/shared/lib/exercise'
 import { parseExercise, type Exercise } from './exercise-schema'
 import {
   EXERCISE_SHELVES,
@@ -28,6 +29,12 @@ export function exerciseOf(id: ExerciseId): Exercise {
 
 export const exerciseFor = (drill: ExerciseDrill): Exercise | undefined =>
   allExercises().find((exercise) => exercise.drill === drill)
+
+export function hanonFigure(number: HanonNumber): HanonFigure {
+  const figure = exerciseFor('hanon')?.hanonFigures?.[number - 1]
+  if (!figure) throw new RangeError(`No figure for Hanon ${number}`)
+  return figure
+}
 
 export const exercisesIn = (group: ExerciseGroup): readonly Exercise[] =>
   allExercises().filter((exercise) => exercise.group === group)

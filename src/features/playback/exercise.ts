@@ -1,4 +1,4 @@
-import { FIGURES, type ExerciseChoice, type ExerciseDrill } from '@/entities/exercise'
+import { FIGURES, hanonFigure, type ExerciseChoice, type ExerciseDrill } from '@/entities/exercise'
 import type { Performance } from '@/shared/lib/arrangement'
 import {
   arpeggioExercise,
@@ -69,6 +69,6 @@ export function arrangeExercise(drill: ExerciseDrill, choice: ExerciseChoice): P
     case 'five-finger':
       return fiveFinger({ root, minor })
     case 'hanon':
-      return hanon({ root, number: choice.hanon, rhythm: choice.rhythm })
+      return hanon({ root, figure: hanonFigure(choice.hanon), rhythm: choice.rhythm })
   }
 }

@@ -30,6 +30,14 @@ describe('parseExercise', () => {
     expect(parseExercise(id, row)).toStrictEqual({ ok: true, value: row })
   })
 
+  it('takes Hanon only with the figure of all twenty numbers', () => {
+    const figure = { runs: [{ from: 0, times: 14, steps: [0, 2, 3], rh: '123', lh: '321' }] }
+    const row = (count: number) =>
+      exercise({ hanonFigures: Array.from({ length: count }, () => figure) })
+    expect(parseExercise('scale', row(20)).ok).toBe(true)
+    expect(parseExercise('scale', row(19)).ok).toBe(false)
+  })
+
   it('reads an exercise whose id is not its drill', () => {
     const row = exercise({ id: 'warm-up' })
     expect(parseExercise('warm-up', row)).toStrictEqual({ ok: true, value: row })

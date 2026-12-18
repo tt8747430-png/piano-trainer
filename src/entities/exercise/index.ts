@@ -29,6 +29,7 @@ export { exerciseChoice, type ExerciseParams } from './model/resolve'
 export {
   allExercises,
   exerciseFor,
+  hanonFigure,
   exerciseOf,
   exercisesIn,
   exercisesOnShelf,
