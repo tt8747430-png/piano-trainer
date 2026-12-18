@@ -1,0 +1,91 @@
+import { describe, expect, it } from 'vitest'
+import { midi, TICKS_PER_BEAT, type OtherVoice, type SpelledNote } from '@/shared/lib/music'
+import { scoreToMei } from './mei'
+import { notate } from './notate'
+import type { TimedMusic, TimedNote } from './types'
+
+const BEAT = TICKS_PER_BEAT
+
+const note = (
+  key: number,
+  spelled: SpelledNote,
+  beat: number,
+  beats: number,
+  voice?: OtherVoice,
+): TimedNote => ({
+  midi: midi(key),
+  spelled,
+  hand: 'rh',
+  startTick: beat * BEAT,
+  durationTicks: beats * BEAT,
+  ...(voice ? { voice } : {}),
+})
+
+const music = (notes: readonly TimedNote[]): TimedMusic => ({
+  key: { tonic: { letter: 'C', accidental: 0 }, minor: false },
+  meter: '4/4',
+  bars: [{ startTick: 0, beats: 4 }],
+  notes,
+  chords: [],
+})
+
+const FOUR = music([
+  note(81, { letter: 'A', accidental: 0 }, 0, 4),
+  note(76, { letter: 'E', accidental: 0 }, 2, 2, 2),
+  note(72, { letter: 'C', accidental: 0 }, 1, 1, 3),
+  note(67, { letter: 'G', accidental: 0 }, 0, 4, 4),
+])
+
+const layers = (mei: string) =>
+  [
+    ...(/<staff n="1">(.*?)<\/staff>/.exec(mei)?.[1] ?? '').matchAll(
+      /<layer n="(\d)"[^>]*>(.*?)<\/layer>/g,
+    ),
+  ].map(([, n, body]) => ({
+    n: Number(n),
+    body: body ?? '',
+  }))
+
+describe('four voices on a staff', () => {
+  it('writes voices 1 and 3 stems up, 2 and 4 stems down, each in its own layer', () => {
+    const score = notate(FOUR)
+    const voices = score.measures[0]?.staves.treble ?? []
+    expect(voices.map((voice) => [voice.voice ?? 1, voice.stem])).toEqual([
+      [1, 'up'],
+      [2, 'down'],
+      [3, 'up'],
+      [4, 'down'],
+    ])
+    const mei = scoreToMei(score)
+    expect(layers(mei).map(({ n }) => n)).toEqual([1, 2, 3, 4])
+    for (const { n, body } of layers(mei))
+      for (const [dir] of body.matchAll(/stem\.dir="(up|down)"/g))
+        expect(dir).toBe(n % 2 === 1 ? 'stem.dir="up"' : 'stem.dir="down"')
+  })
+
+  it('pads a written voice with rests, as Dorico does, and names each note by its voice', () => {
+    const mei = scoreToMei(notate(FOUR))
+    const [, second, third] = layers(mei)
+    expect(second?.body).toMatch(/^<rest xml:id="r-treble-0-2" dur="2"\/>/)
+    expect(third?.body).toMatch(/^<rest xml:id="r-treble-0-3" dur="4"\/>/)
+    expect(third?.body).toContain('xml:id="n-treble-10080-3-0"')
+    expect(mei).not.toContain('type="hidden"')
+  })
+
+  it('keeps the notes of one voice where they were when another voice is added', () => {
+    const alone = scoreToMei(notate(music([note(72, { letter: 'C', accidental: 0 }, 1, 1, 3)])))
+    expect(alone).toContain('xml:id="n-treble-10080-3-0"')
+  })
+
+  it('hides the rests of a voice it splits from overlapping notes', () => {
+    const mei = scoreToMei(
+      notate(
+        music([
+          note(76, { letter: 'E', accidental: 0 }, 0, 4),
+          note(72, { letter: 'C', accidental: 0 }, 2, 1),
+        ]),
+      ),
+    )
+    expect(mei).toContain('type="hidden"')
+  })
+})

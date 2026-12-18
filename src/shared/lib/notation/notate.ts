@@ -268,6 +268,7 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
 
 function writeStaff(chords: readonly BarChord[], bar: Bar): ScoreVoice[] {
   const voices = separateVoices(chords)
+  const written = voices.some((voice) => voice.voice !== undefined)
   const drafts: DraftVoice[] =
     voices.length === 0
       ? [
@@ -281,7 +282,7 @@ function writeStaff(chords: readonly BarChord[], bar: Bar): ScoreVoice[] {
             stem: 'auto',
           },
         ]
-      : voices.map((voice, index) => writeVoice(voice, bar, index > 0))
+      : voices.map((voice, index) => writeVoice(voice, bar, index > 0 && !written))
   return withAccidentals(drafts, bar.key)
 }
 
