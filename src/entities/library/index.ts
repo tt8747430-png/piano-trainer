@@ -20,6 +20,16 @@ export {
   type SongPlace,
 } from './model/types'
 export {
+  COLLECTION_KINDS,
+  isCatalogCollection,
+  isPersonalCollectionId,
+  personalCollectionId,
+  type Collection,
+  type CollectionId,
+  type CollectionKind,
+  type PersonalCollectionId,
+} from './model/collection'
+export {
   createLibraryStore,
   isFolderId,
   LIBRARY_STORAGE_KEY,
