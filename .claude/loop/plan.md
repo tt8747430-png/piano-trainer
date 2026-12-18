@@ -10,7 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: kit parts and rename sweep done (dd9ecb12e); next: device course record as CourseRecord, store readers, i18n own block
+- Reached: repository design written (t6-plan Architecture); building lesson/course repositories, made store moved to entities/course/model/made
+- Checklist: Finish lessons, then clean the audit
+- Steps: Lessons and courses: learner names, record, i18n (45%); Audit B: data aliases, duplicates, dead exports (0%); Audit C: fallbacks that hide missing data (0%); Audit D: song versions cleanup (0%); Audit F: own/my/mine in other kinds (0%); T6 next kinds, ItemRef and Collection (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -35,6 +37,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-18; local session) "But it is still this separation, or I don't understand something. LearnerCoursesStore" (Answer: right. The two places stay (the app's content database, the learner's saves), but only inside each entity: one API per kind (useCourses, useCourse, saveCourse, deleteCourse; the same for lessons) routes by `saved`; the learner store is not exported and no Learner*/Device* name appears outside the entity.)
 
 - [ ] (owner, 2026-12-18; local session) "be should make propeer separations like the SOLID principles, because the app doesnt care where the courdse comes from it just needs a course and we need to improve this architecture" (Design in t6-plan.md › Architecture: a repository port per kind that screens depend on, two sources behind it (the app's content, the learner's saves) composed into one, injected at the composition root; screens ask what an item allows, never where it is from.)
+
+- [ ] (owner, 2026-12-18; local session) "make so that the progress report survives compactiosn" (Plan: the checklist's title, steps and percents are written to plan.md's Now block by loop.mjs; the session-context hook prints them at every start and compaction with the instruction to lay the same checklist again.)
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 

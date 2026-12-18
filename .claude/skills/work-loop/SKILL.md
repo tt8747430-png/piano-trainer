@@ -69,7 +69,9 @@ app-wide ask is done there first and reaches other areas only after that area is
 
 ## Rules while the loop runs
 
-- **Progress in percent, always on the checklist.** Every item and every owner ask gets the checklist the owner
+- **Progress in percent, always on the checklist, kept in the plan.** Every `plan_steps` is mirrored by
+  `now --checklist "…" --steps "a;b;…"` and every `report_progress` by `now --progress "step=N"`, so the
+  checklist survives a compaction: the session-context hook prints it and it is laid again at once. Every item and every owner ask gets the checklist the owner
   watches: `plan_steps` with its steps before any work, `report_progress` with a percent as each step moves and
   100 when it ends. When one checklist ends, lay out the next item's at once; never work without one. When the
   owner asks what you are doing, answer with the item, its step and its percent, and the whole plan's percent.

@@ -30,9 +30,11 @@ export const section = (text, heading) => {
 export const nowFields = (plan) => {
   const now = /## Now\n\n([\s\S]*?)\n\n## /.exec(plan)?.[1] ?? ''
   return Object.fromEntries(
-    [...now.matchAll(/^- (Loop|Session|Area|Item|Reached): ([\s\S]*?)(?=\n- |$)/gm)].map(
-      (match) => [match[1], match[2].trim()],
-    ),
+    [
+      ...now.matchAll(
+        /^- (Loop|Session|Area|Item|Reached|Checklist|Steps): ([\s\S]*?)(?=\n- |$)/gm,
+      ),
+    ].map((match) => [match[1], match[2].trim()]),
   )
 }
 
