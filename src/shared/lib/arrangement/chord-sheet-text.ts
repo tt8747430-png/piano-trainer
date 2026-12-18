@@ -105,8 +105,7 @@ export function readChart(
       const times = CHART_TIMES.exec(each)
       const name = times ? each.slice(0, times.index).trim() : each
       sections.push({
-        kind:
-          sectionKind(name) ?? sectionKindNamed(name) ?? 'verse',
+        kind: sectionKind(name) ?? sectionKindNamed(name) ?? 'verse',
         repeats: times ? Number(times[1]) : 1,
         bars: [],
       })

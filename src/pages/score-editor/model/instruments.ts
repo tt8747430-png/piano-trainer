@@ -34,7 +34,8 @@ interface InstrumentCount {
   readonly more: EditorAction | null
 }
 
-const instrumentOf = (name: StaffName | undefined): InstrumentId | 'staff' => instrumentNamed(name) ?? 'staff'
+const instrumentOf = (name: StaffName | undefined): InstrumentId | 'staff' =>
+  instrumentNamed(name) ?? 'staff'
 
 export function instrumentCount(draft: Draft, instrument: ScoreInstrument): InstrumentCount {
   const { staves, leadSheet } = draft

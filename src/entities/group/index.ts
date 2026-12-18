@@ -1,4 +1,1 @@
-export {
-  groupSchema,
-  parseGroup,
-  } from './model/group-schema'
+export { groupSchema, parseGroup } from './model/group-schema'

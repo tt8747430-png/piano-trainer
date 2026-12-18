@@ -107,8 +107,7 @@ export const scaleFingeringTable = (kind: ScaleKind): string | undefined =>
 export const scaleThumbOffBlack = (kind: ScaleKind): string | undefined =>
   SCALES.get(kind)?.thumbOffBlack
 
-export const scaleKindName = (kind: ScaleKind, locale: Language): string =>
-  entry(kind).name[locale]
+export const scaleKindName = (kind: ScaleKind, locale: Language): string => entry(kind).name[locale]
 
 export const scaleNameAfterRoot = (kind: ScaleKind, locale: Language): string =>
   entry(kind).nameAfterRoot[locale]

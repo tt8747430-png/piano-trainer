@@ -31,9 +31,9 @@ export const SECTION_KINDS: readonly SectionKind[] = KIND_ROWS.map((row) => row.
 export const SONG_SECTION_KINDS: readonly SectionKind[] = KIND_ROWS.filter((row) => row.song).map(
   (row) => row.id,
 )
-export const SHEET_SECTION_KINDS: readonly SectionKind[] = KIND_ROWS.filter(
-  (row) => row.sheet,
-).map((row) => row.id)
+export const SHEET_SECTION_KINDS: readonly SectionKind[] = KIND_ROWS.filter((row) => row.sheet).map(
+  (row) => row.id,
+)
 
 export const isSectionKind = (value: unknown): value is SectionKind =>
   SECTION_KINDS.some((kind) => kind === value)

@@ -3,14 +3,8 @@
     "id": "flute",
     "clef": "treble",
     "range": {
-      "comfortable": [
-        60,
-        93
-      ],
-      "professional": [
-        59,
-        98
-      ]
+      "comfortable": [60, 93],
+      "professional": [59, 98]
     },
     "name": {
       "en": "Flute",
@@ -21,14 +15,8 @@
     "id": "clarinet",
     "clef": "treble",
     "range": {
-      "comfortable": [
-        50,
-        89
-      ],
-      "professional": [
-        50,
-        93
-      ]
+      "comfortable": [50, 89],
+      "professional": [50, 93]
     },
     "transposition": 2,
     "name": {
@@ -40,14 +28,8 @@
     "id": "voice",
     "clef": "treble",
     "range": {
-      "comfortable": [
-        43,
-        81
-      ],
-      "professional": [
-        36,
-        86
-      ]
+      "comfortable": [43, 81],
+      "professional": [36, 86]
     },
     "name": {
       "en": "Voice",
@@ -58,14 +40,8 @@
     "id": "soprano",
     "clef": "treble",
     "range": {
-      "comfortable": [
-        60,
-        81
-      ],
-      "professional": [
-        57,
-        86
-      ]
+      "comfortable": [60, 81],
+      "professional": [57, 86]
     },
     "name": {
       "en": "Soprano",
@@ -76,14 +52,8 @@
     "id": "alto",
     "clef": "treble",
     "range": {
-      "comfortable": [
-        55,
-        72
-      ],
-      "professional": [
-        53,
-        77
-      ]
+      "comfortable": [55, 72],
+      "professional": [53, 77]
     },
     "name": {
       "en": "Alto",
@@ -94,14 +64,8 @@
     "id": "tenor",
     "clef": "treble-8vb",
     "range": {
-      "comfortable": [
-        48,
-        67
-      ],
-      "professional": [
-        45,
-        72
-      ]
+      "comfortable": [48, 67],
+      "professional": [45, 72]
     },
     "name": {
       "en": "Tenor",
@@ -112,14 +76,8 @@
     "id": "baritone",
     "clef": "bass",
     "range": {
-      "comfortable": [
-        43,
-        65
-      ],
-      "professional": [
-        41,
-        67
-      ]
+      "comfortable": [43, 65],
+      "professional": [41, 67]
     },
     "name": {
       "en": "Baritone",
@@ -130,14 +88,8 @@
     "id": "bass",
     "clef": "bass",
     "range": {
-      "comfortable": [
-        40,
-        64
-      ],
-      "professional": [
-        36,
-        65
-      ]
+      "comfortable": [40, 64],
+      "professional": [36, 65]
     },
     "name": {
       "en": "Bass",
@@ -148,14 +100,8 @@
     "id": "guitar",
     "clef": "treble-8vb",
     "range": {
-      "comfortable": [
-        40,
-        88
-      ],
-      "professional": [
-        40,
-        88
-      ]
+      "comfortable": [40, 88],
+      "professional": [40, 88]
     },
     "name": {
       "en": "Guitar",
@@ -167,14 +113,8 @@
     "clef": "treble",
     "lower": "bass",
     "range": {
-      "comfortable": [
-        36,
-        96
-      ],
-      "professional": [
-        24,
-        103
-      ]
+      "comfortable": [36, 96],
+      "professional": [24, 103]
     },
     "name": {
       "en": "Organ",
@@ -185,14 +125,8 @@
     "id": "violin",
     "clef": "treble",
     "range": {
-      "comfortable": [
-        55,
-        91
-      ],
-      "professional": [
-        55,
-        107
-      ]
+      "comfortable": [55, 91],
+      "professional": [55, 107]
     },
     "name": {
       "en": "Violin",
@@ -203,14 +137,8 @@
     "id": "viola",
     "clef": "alto",
     "range": {
-      "comfortable": [
-        48,
-        84
-      ],
-      "professional": [
-        48,
-        93
-      ]
+      "comfortable": [48, 84],
+      "professional": [48, 93]
     },
     "name": {
       "en": "Viola",
@@ -221,14 +149,8 @@
     "id": "cello",
     "clef": "bass",
     "range": {
-      "comfortable": [
-        36,
-        79
-      ],
-      "professional": [
-        36,
-        88
-      ]
+      "comfortable": [36, 79],
+      "professional": [36, 88]
     },
     "name": {
       "en": "Cello",

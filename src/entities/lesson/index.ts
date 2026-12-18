@@ -51,4 +51,4 @@ export {
   useLessonsRepository,
   type LessonEditing,
   type Lessons,
-  } from './model/lessons'
+} from './model/lessons'

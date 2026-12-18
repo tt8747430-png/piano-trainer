@@ -1,11 +1,5 @@
 import { OPEN_KEY, parseKey, signatureKey, type Key } from './key'
-import {
-  DYNAMICS,
-  expressionsIn,
-  expressionWords,
-  type Dynamic,
-  type Expression,
-} from './marks'
+import { DYNAMICS, expressionsIn, expressionWords, type Dynamic, type Expression } from './marks'
 import { parseNoteName } from './note'
 import {
   additiveMeter,

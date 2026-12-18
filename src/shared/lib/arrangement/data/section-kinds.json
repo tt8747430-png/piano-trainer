@@ -5,11 +5,7 @@
       "en": "Intro",
       "ru": "Вступление"
     },
-    "words": [
-      "intro",
-      "introduction",
-      "вступление"
-    ],
+    "words": ["intro", "introduction", "вступление"],
     "song": true,
     "sheet": true
   },
@@ -19,10 +15,7 @@
       "en": "Verse",
       "ru": "Куплет"
     },
-    "words": [
-      "verse",
-      "куплет"
-    ],
+    "words": ["verse", "куплет"],
     "song": true,
     "sheet": true
   },
@@ -32,11 +25,7 @@
       "en": "Pre-chorus",
       "ru": "Предприпев"
     },
-    "words": [
-      "pre-chorus",
-      "prechorus",
-      "предприпев"
-    ],
+    "words": ["pre-chorus", "prechorus", "предприпев"],
     "sheet": true
   },
   {
@@ -45,12 +34,7 @@
       "en": "Chorus",
       "ru": "Припев"
     },
-    "words": [
-      "chorus",
-      "refrain",
-      "hook",
-      "припев"
-    ],
+    "words": ["chorus", "refrain", "hook", "припев"],
     "song": true,
     "sheet": true
   },
@@ -60,10 +44,7 @@
       "en": "Bridge",
       "ru": "Бридж"
     },
-    "words": [
-      "bridge",
-      "бридж"
-    ],
+    "words": ["bridge", "бридж"],
     "song": true,
     "sheet": true
   },
@@ -73,12 +54,7 @@
       "en": "Interlude",
       "ru": "Проигрыш"
     },
-    "words": [
-      "interlude",
-      "instrumental",
-      "break",
-      "проигрыш"
-    ],
+    "words": ["interlude", "instrumental", "break", "проигрыш"],
     "song": true,
     "sheet": true
   },
@@ -88,10 +64,7 @@
       "en": "Solo",
       "ru": "Соло"
     },
-    "words": [
-      "solo",
-      "соло"
-    ],
+    "words": ["solo", "соло"],
     "sheet": true
   },
   {
@@ -100,14 +73,7 @@
       "en": "Ending",
       "ru": "Окончание"
     },
-    "words": [
-      "ending",
-      "coda",
-      "tag",
-      "окончание",
-      "концовка",
-      "кода"
-    ],
+    "words": ["ending", "coda", "tag", "окончание", "концовка", "кода"],
     "song": true,
     "sheet": true
   },
@@ -117,10 +83,7 @@
       "en": "Outro",
       "ru": "Кода"
     },
-    "words": [
-      "outro",
-      "аутро"
-    ],
+    "words": ["outro", "аутро"],
     "sheet": true
   },
   {
@@ -129,9 +92,7 @@
       "en": "Practice",
       "ru": "Практика"
     },
-    "words": [
-      "practice"
-    ]
+    "words": ["practice"]
   },
   {
     "id": "hymn",
@@ -139,9 +100,7 @@
       "en": "Hymn",
       "ru": "Гимн"
     },
-    "words": [
-      "hymn"
-    ]
+    "words": ["hymn"]
   },
   {
     "id": "part",
@@ -149,8 +108,6 @@
       "en": "Part",
       "ru": "Часть"
     },
-    "words": [
-      "part"
-    ]
+    "words": ["part"]
   }
 ]

@@ -306,8 +306,7 @@ function expressionOf(expression: Expression): ExpressionEntry {
   return entry
 }
 
-export const expressionWords = (expression: Expression): string =>
-  expressionOf(expression).words
+export const expressionWords = (expression: Expression): string => expressionOf(expression).words
 
 export const expressionName = (expression: Expression, locale: Language): string =>
   expressionOf(expression).name[locale]
@@ -315,8 +314,7 @@ export const expressionName = (expression: Expression, locale: Language): string
 export const expressionMeaning = (expression: Expression, locale: Language): string =>
   EXPRESSION_ENTRIES.get(expression)?.meaning[locale] ?? ''
 
-export const expressionCode = (expression: Expression): string =>
-  expressionOf(expression).code
+export const expressionCode = (expression: Expression): string => expressionOf(expression).code
 
 export const isUprightExpression = (expression: Expression): boolean =>
   EXPRESSION_ENTRIES.get(expression)?.upright === true

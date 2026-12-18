@@ -12,7 +12,6 @@ import { cn } from '@/shared/lib'
 import { useFold } from '@/features/preferences'
 import { Group, LessonIcon, OpensMark, PAINT } from '@/shared/ui'
 
-
 function ItemTile({ learned }: { learned: boolean }) {
   return (
     <span aria-hidden className="grid size-11 shrink-0 place-items-center">
