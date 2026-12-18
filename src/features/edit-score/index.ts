@@ -134,6 +134,8 @@ export {
   flippable,
   type NoteFlag,
 } from './model/stems'
+export { chosenSpans, spanFlagApplies, spanFlaggedAs } from './model/span-flags'
+export { SPAN_FLAGS, type SpanFlag } from './model/spans'
 export { passesLimited, playedOnPass } from './model/passes'
 export { canScale } from './model/scale'
 export { canExplode, canImplode } from './model/explode'
@@ -197,6 +199,7 @@ export { tuneFrom } from './model/tune'
 export { lineEnds, markPlaced, marksForField, markTick } from './model/mark-place'
 export {
   dynamicCode,
+  hairpinAt,
   HOLD_CODES,
   holdsCode,
   octaveCode,

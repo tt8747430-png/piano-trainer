@@ -43,7 +43,7 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { useNotesChosen } from '../model/use-notes-chosen'
 import type { Tool } from '../model/shortcuts'
 import { KeyGrid, PaletteKey, PanelGroup, PopoverKey, SERIF_SIGN } from './palette-keys'
-import { FlagKey } from './NoteKeys'
+import { SpanFlagKey } from './NoteKeys'
 import { LineKeys } from './LineKeys'
 import { Drawn } from './Drawn'
 import { BarFermataKey } from './ScoreKeys'
@@ -797,11 +797,11 @@ export function DynamicKeys() {
       <PanelGroup fold="dynamics/gradual" title={gradual}>
         <KeyGrid label={gradual}>
           <LineKeys lines={['cresc', 'dim', 'messa', 'messaDown']} />
-          <FlagKey flag="hairpinWords" />
-          <FlagKey flag="hairpinPoco" />
-          <FlagKey flag="hairpinMolto" />
-          <FlagKey flag="pocoAPoco" />
-          <FlagKey flag="niente" />
+          <SpanFlagKey flag="words" />
+          <SpanFlagKey flag="poco" />
+          <SpanFlagKey flag="molto" />
+          <SpanFlagKey flag="pocoAPoco" />
+          <SpanFlagKey flag="niente" />
         </KeyGrid>
       </PanelGroup>
       <PanelGroup fold="dynamics/force" title={force}>

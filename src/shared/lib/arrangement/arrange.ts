@@ -35,6 +35,8 @@ import {
   FERMATAS,
   type NoteMarks,
   playsOnPass,
+  type PlacedRest,
+  type PlacedSpan,
 } from '@/shared/lib/music'
 import {
   autoFingers,
@@ -206,6 +208,30 @@ function unrolled<N extends { readonly startTick: Tick; readonly marks?: NoteMar
       )
       .filter((n) => playsOnPass(n.marks, pass))
       .map((n) => ({ ...n, startTick: n.startTick - from + bar.startTick }))
+  })
+}
+
+function unrolledSpans(
+  spans: readonly PlacedSpan[],
+  chart: Chart,
+  bars: readonly PerformanceBar[],
+): PlacedSpan[] {
+  const starts: Tick[] = []
+  let tick = 0
+  for (const { bar } of writtenBars(chart)) {
+    starts.push(tick)
+    tick += beatsToTicks(bar.beats)
+  }
+  return bars.flatMap((bar) => {
+    if (bar.written === undefined) return []
+    const from = starts[bar.written] ?? 0
+    const to = starts[bar.written + 1] ?? Infinity
+    return spans
+      .filter((span) => span.from >= from && span.from < to)
+      .map((span) => {
+        const start = span.from - from + bar.startTick
+        return { ...span, from: start, to: start + span.to - span.from }
+      })
   })
 }
 
@@ -638,6 +664,23 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     ).sort((a, b) => a.startTick - b.startTick)
   })
   const tune = staves[0]?.length ? staves[0] : null
+  const writtenSpans: PlacedSpan[] = [
+    ...(chart.spans ?? []),
+    ...(options.staves ?? []).flatMap(({ spans }, staff) =>
+      (spans ?? []).map((span) => ({ ...span, hand: 'staff' as const, staff })),
+    ),
+  ]
+  const writtenRests: PlacedRest[] = [
+    ...(chart.rests ?? []),
+    ...(options.staves ?? []).flatMap(({ rests }, staff) =>
+      (rests ?? []).map((rest) => ({ ...rest, hand: 'staff' as const, staff })),
+    ),
+  ]
+  const spans = options.unfold ? unrolledSpans(writtenSpans, chart, layout.bars) : writtenSpans
+  const ossiaSpans = options.unfold
+    ? unrolledSpans(chart.ossiaSpans ?? [], chart, layout.bars)
+    : (chart.ossiaSpans ?? [])
+  const rests = options.unfold ? unrolled(writtenRests, chart, layout.bars) : writtenRests
   const barMeters = layout.forced.map((force) => barMeterOf(force.meter))
   const chords: PerformedChord[] = []
   const notes: PerformanceNote[] = []
@@ -829,6 +872,9 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
     chords,
     notes,
     ...(ossia.length > 0 ? { ossia } : {}),
+    ...(spans.length > 0 ? { spans } : {}),
+    ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
+    ...(rests.length > 0 ? { rests } : {}),
     beatGroups,
   }
 }

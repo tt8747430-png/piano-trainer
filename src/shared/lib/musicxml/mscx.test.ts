@@ -240,11 +240,13 @@ describe('musicXmlToMscx', () => {
   it('carries a slur, a hairpin, an octave line and the pedal through MuseScore', () => {
     const { first, again } = throughMuseScore(EVERY_LINE_AND_SIGN)
 
+    expect(first.spans.map(({ span }) => span.kind)).toEqual(['hairpin', 'slur'])
+    expect(again.spans).toEqual(first.spans)
     expect(first.notes.slice(0, 8).map((note) => Object.keys(note.marks ?? {}).sort())).toEqual([
-      ['hairpin', 'slurStart'],
       [],
-      ['slurEnd'],
-      ['hairpin'],
+      [],
+      [],
+      [],
       ['octave'],
       ['octave'],
       ['octave'],

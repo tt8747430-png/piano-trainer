@@ -12,9 +12,17 @@ import {
   type DraftNote,
   type DraftSection,
   type DraftStaff,
+  type DraftSpan,
+  type NoteLayer,
 } from '@/entities/piece'
 import { SONG_SECTION_KINDS, sectionKindNamed } from '@/shared/lib/arrangement'
-import { LEFT_OUT, type ReadBar, type ReadNote, type ReadScore } from '@/shared/lib/musicxml'
+import {
+  LEFT_OUT,
+  type ReadBar,
+  type ReadNote,
+  type ReadScore,
+  type ReadSpan,
+} from '@/shared/lib/musicxml'
 import {
   barMarksOf,
   barTicks,
@@ -30,6 +38,7 @@ import {
   type Meter,
   type Tick,
 } from '@/shared/lib/music'
+import { singleStaff } from '@/shared/lib/notation'
 import { readSongFileData } from './app-data'
 
 export const LEFT_KINDS = [...LEFT_OUT, 'voices', 'clefs', 'lyrics', 'staves', 'tempo'] as const
@@ -194,6 +203,25 @@ function staffVoices(notes: readonly DraftNote[], read: readonly ReadNote[]): Dr
   })
 }
 
+function spansOf(
+  score: ReadScore,
+  layers: readonly {
+    readonly staff: number | undefined
+    readonly layer: NoteLayer
+    readonly read: readonly ReadNote[]
+    readonly notes: readonly DraftNote[]
+  }[],
+  end: Tick,
+): DraftSpan[] {
+  return score.spans.flatMap(({ staff, voice, span }: ReadSpan) => {
+    const on = layers.find((each) => each.staff === staff)
+    if (!on || span.to > end) return []
+    const at = on.read.findIndex((n) => n.voice === voice)
+    const own = on.notes[at]?.voice
+    return [{ ...span, ...(own ? { voice: own } : {}), layer: on.layer }]
+  })
+}
+
 export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCounts } {
   const leftOut: Partial<Record<LeftKind, number>> = { ...score.leftOut }
   const { form, pattern, methods, voiced } = formOf(score)
@@ -296,6 +324,30 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   const kept = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, tempo))
   const opening = Math.round(kept * TICKS_PER_BEAT) / TICKS_PER_BEAT
   const tempoTo = tempoUpTo(opening, score.tempoTo)
+  const rhNotes = inVoices(
+    notesOn(rhStaff).map((n) => draftNote(n, end)),
+    notesOn(rhStaff),
+    voicedIn('rh'),
+  )
+  const lhNotes = inVoices(
+    notesOn(lhStaff).map((n) => draftNote(n, end)),
+    notesOn(lhStaff),
+    voicedIn('lh'),
+  )
+  const spans = spansOf(
+    score,
+    [
+      { staff: rhStaff, layer: 'rh', read: notesOn(rhStaff), notes: rhNotes },
+      { staff: lhStaff, layer: 'lh', read: notesOn(lhStaff), notes: lhNotes },
+      ...single.map((staff, place) => ({
+        staff,
+        layer: singleStaff(place),
+        read: notesOn(staff),
+        notes: staves[place]?.notes ?? [],
+      })),
+    ],
+    end,
+  )
   const draft: Draft = {
     notation: {},
     layouts: {},
@@ -314,18 +366,9 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
       staves.length > 0 &&
       (!pianoPart || pianoPart.staves.every((staff) => score.staves[staff]?.hidden)),
     lyricsOn,
-    hands: {
-      rh: inVoices(
-        notesOn(rhStaff).map((n) => draftNote(n, end)),
-        notesOn(rhStaff),
-        voicedIn('rh'),
-      ),
-      lh: inVoices(
-        notesOn(lhStaff).map((n) => draftNote(n, end)),
-        notesOn(lhStaff),
-        voicedIn('lh'),
-      ),
-    },
+    hands: { rh: rhNotes, lh: lhNotes },
+    spans,
+    rests: [],
     pedal: score.pedal.filter(({ tick }) => tick <= end),
   }
   return { draft: choirSplit(draft), leftOut }

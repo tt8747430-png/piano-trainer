@@ -1,0 +1,141 @@
+import { hairpinQualifier, hairpinWords, spanVoice, type Tick } from '@/shared/lib/music'
+import { escapeXml } from './escape'
+import { chordId, layerNumber, markId, noteId, restId } from './ids'
+import type { Measure, Score, ScoreEvent, ScoreSpan, ScoreVoice, StaffId } from './types'
+import { ticksOf } from './values'
+
+export interface PlannedSpan {
+  readonly span: ScoreSpan
+  readonly start?: { readonly id: string; readonly layer: number }
+  readonly end?: string
+  readonly first: number
+  readonly last: number
+}
+
+export interface SpanPlan {
+  readonly byEnd: ReadonlyMap<string, readonly PlannedSpan[]>
+  readonly byStart: ReadonlyMap<string, readonly PlannedSpan[]>
+  readonly loose: ReadonlyMap<number, readonly PlannedSpan[]>
+}
+
+type VoicesOf = (measure: Measure, staff: StaffId) => readonly ScoreVoice[] | undefined
+
+export const eventId = (staff: StaffId, event: ScoreEvent, layer: number): string =>
+  event.kind === 'rest'
+    ? restId(staff, event.tick, layer, event.hidden)
+    : event.notes.length === 1
+      ? noteId(staff, event.tick, layer, 0)
+      : chordId(staff, event.tick, layer)
+
+const opens = (event: ScoreEvent, at: Tick): boolean =>
+  event.tick === at && (event.kind === 'rest' || event.notes.some((n) => !n.into))
+
+const closes = (event: ScoreEvent, span: ScoreSpan): boolean => {
+  if (event.kind === 'rest') return event.tick === span.to
+  if (span.kind === 'hairpin') return opens(event, span.to)
+  return event.notes.some((n) => event.tick - (n.into ?? 0) === span.to && !n.tie)
+}
+
+export function measureAt(measures: readonly Measure[], tick: Tick): number {
+  const found = measures.findLastIndex((measure) => measure.startTick <= tick)
+  return Math.max(0, found)
+}
+
+function add<K>(map: Map<K, PlannedSpan[]>, key: K, planned: PlannedSpan) {
+  map.set(key, [...(map.get(key) ?? []), planned])
+}
+
+export function planSpans(
+  score: Score,
+  spans: readonly ScoreSpan[],
+  staves: readonly StaffId[],
+  voicesOf: VoicesOf,
+): SpanPlan {
+  const starts = new Map<ScoreSpan, { readonly id: string; readonly layer: number }>()
+  const ends = new Map<ScoreSpan, string>()
+  score.measures.forEach((measure) => {
+    for (const staff of staves) {
+      const own = spans.filter((span) => span.staff === staff)
+      if (own.length === 0) continue
+      ;(voicesOf(measure, staff) ?? []).forEach((voice, v) => {
+        const layer = layerNumber(voice, v)
+        const sung = own.filter((span) => spanVoice(span) === (voice.voice ?? 1))
+        for (const event of voice.events) {
+          for (const span of sung) {
+            if (!starts.has(span) && opens(event, span.from))
+              starts.set(span, { id: eventId(staff, event, layer), layer })
+            if (!ends.has(span) && closes(event, span)) ends.set(span, eventId(staff, event, layer))
+          }
+        }
+      })
+    }
+  })
+  const byEnd = new Map<string, PlannedSpan[]>()
+  const byStart = new Map<string, PlannedSpan[]>()
+  const loose = new Map<number, PlannedSpan[]>()
+  for (const span of spans) {
+    const start = starts.get(span)
+    const end = ends.get(span)
+    const planned: PlannedSpan = {
+      span,
+      ...(start ? { start } : {}),
+      ...(end ? { end } : {}),
+      first: measureAt(score.measures, span.from),
+      last: measureAt(score.measures, span.to),
+    }
+    if (start) add(byStart, start.id, planned)
+    if (start && end) add(byEnd, end, planned)
+    else add(loose, planned.first, planned)
+  }
+  return { byEnd, byStart, loose }
+}
+
+export function stampIn(score: Score, index: number, tick: Tick): number {
+  const measure = score.measures[index]
+  if (!measure) return 1
+  const unit = ticksOf({ value: measure.time.unit, dots: 0 }, score.meter)
+  return 1 + (tick - measure.startTick) / unit
+}
+
+export const spanXmlId = (planned: PlannedSpan, kind: string = planned.span.kind): string =>
+  markId(
+    planned.span.staff,
+    planned.span.from,
+    planned.start?.layer ?? spanVoice(planned.span),
+    kind,
+  )
+
+export function spanElement(planned: PlannedSpan, staff: number, ends: string): string {
+  const { span } = planned
+  const id = spanXmlId(planned)
+  const offsets = span.offsets ?? {}
+  if (span.kind === 'slur') {
+    const side = span.side ? ` curvedir="${span.side}"` : ''
+    const vo = offsets.slur ?? 0
+    const head = offsets.slurHead ?? 0
+    const tail = offsets.slurTail ?? 0
+    const ho = span.shifts?.slur
+    const place = `${vo + head || vo + tail ? ` startvo="${vo + head}" endvo="${vo + tail}"` : ''}${ho ? ` startho="${ho}" endho="${ho}"` : ''}${offsets.arch ? ` bulge="${offsets.arch} 50"` : ''}`
+    return `<slur xml:id="${id}" staff="${staff}" ${ends}${side}${place}${span.dashed ? ' lform="dashed"' : ''}/>`
+  }
+  if (span.words)
+    return `<dir xml:id="${id}" type="hairpin-words" staff="${staff}" place="below" ${ends} extender="true" lform="dashed"><rend fontstyle="italic">${escapeXml(hairpinWords(span))}</rend></dir>`
+  const vo = offsets.hairpin
+  const ho = span.shifts?.hairpin
+  return `<hairpin xml:id="${id}" staff="${staff}" form="${span.form === 'cresc' ? 'cres' : 'dim'}"${span.niente ? ' niente="true"' : ''} ${ends}${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''}/>`
+}
+
+export function qualifierElement(planned: PlannedSpan, staff: number, ref: string): string | null {
+  const { span } = planned
+  if (span.kind !== 'hairpin' || span.words || !hairpinQualifier(span)) return null
+  const vo = span.offsets?.hairpinQualifier
+  const ho = span.shifts?.hairpinQualifier
+  return `<dir xml:id="${spanXmlId(planned, 'hairpinQualifier')}"${vo ? ` vo="${vo}"` : ''}${ho ? ` ho="${ho}"` : ''} staff="${staff}" ${ref} place="below"><rend fontstyle="italic">${hairpinQualifier(span)}</rend></dir>`
+}
+
+export function looseEnds(score: Score, planned: PlannedSpan): string {
+  const { span, start, end, first, last } = planned
+  const from = start ? `startid="#${start.id}"` : `tstamp="${stampIn(score, first, span.from)}"`
+  const to = end ? `endid="#${end}"` : `tstamp2="${last - first}m+${stampIn(score, last, span.to)}"`
+  return `${from} ${to}`
+}

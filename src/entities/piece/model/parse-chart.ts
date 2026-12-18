@@ -11,6 +11,8 @@ import {
   type ChordLook,
   type Meter,
   type Syllable,
+  type PlacedRest,
+  type PlacedSpan,
 } from '@/shared/lib/music'
 import {
   END_TOKENS,
@@ -27,6 +29,7 @@ import { isGrouping, readChangeMark, withChangeMark } from './change-marks'
 import { ContentError, type ContentPosition } from './content-error'
 import { HAND_IDS, parseHandClefs, parseHands, type HandBar, type ReadHands } from './parse-hands'
 import { parseStaffClefs } from './parse-staff'
+import { barsFrom, readSpans, type HandSpans } from './spans'
 import {
   isSectionToken,
   lineMark,
@@ -220,8 +223,16 @@ export function parseChart(piece: ChartPiece): Chart {
       return bars.map((bar, b) => withWords(bar, words[b] ?? [], fail))
     }),
   }))
-  const hands = parseHands(piece, places)
+  const rests: PlacedRest[] = []
+  const hands = parseHands(piece, places, rests)
   const ossia = piece.ossia ? parseHands({ ...piece, hands: piece.ossia }, places) : {}
+  const spanBars = barsFrom(places.map((place) => place.ticks))
+  const handSpans = (spans: HandSpans | undefined): PlacedSpan[] =>
+    HAND_IDS.flatMap((hand) =>
+      readSpans(piece.id, {}, spans?.[hand], spanBars).map((span) => ({ ...span, hand })),
+    )
+  const spans = handSpans(piece.handSpans)
+  const ossiaSpans = handSpans(piece.ossiaSpans)
   const handClefs = parseHandClefs(piece, places)
   const staffClefs = parseStaffClefs(piece, places)
   const clefs = places.map((_, i) => {
@@ -237,6 +248,9 @@ export function parseChart(piece: ChartPiece): Chart {
     ...(piece.tempoUnit ? { tempoUnit: piece.tempoUnit } : {}),
     ...(piece.tempoText ? { tempoText: piece.tempoText } : {}),
     ...(piece.tempoTo ? { tempoTo: piece.tempoTo } : {}),
+    ...(spans.length > 0 ? { spans } : {}),
+    ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
+    ...(rests.length > 0 ? { rests } : {}),
     sections: sections.map((section) => ({
       lines: section.lines.map((line) =>
         line.map((bar) => {

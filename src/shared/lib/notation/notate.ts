@@ -24,6 +24,8 @@ import {
   type Key,
   type Meter,
   type PedalEvent,
+  type PlacedSpan,
+  type RestMarks,
   type Tick,
 } from '@/shared/lib/music'
 import { printedAccidentals } from './accidentals'
@@ -34,6 +36,7 @@ import type {
   NotesEvent,
   RestEvent,
   Score,
+  ScoreSpan,
   NotationLayout,
   ScoreVoice,
   SingleStaff,
@@ -125,23 +128,43 @@ function inTuplet(grid: VoiceGrid, bar: Bar, tick: Tick): { tupletAt?: Tick } {
   return tuplet ? { tupletAt: bar.start + tuplet.start } : {}
 }
 
-function rests(span: Span, bar: Bar, grid: VoiceGrid, hidden: boolean): RestEvent[] {
-  return spellSpan(span, { meter: bar.meter, barTicks: bar.ticks, grid }).map((piece) => ({
-    kind: 'rest',
-    tick: bar.start + piece.tick,
-    duration: piece.duration,
-    ...inTuplet(grid, bar, piece.tick),
-    hidden,
-  }))
+function rests(
+  span: Span,
+  bar: Bar,
+  grid: VoiceGrid,
+  hidden: boolean,
+  marked: readonly RestMarks[] = [],
+): RestEvent[] {
+  const cuts = marked
+    .map((rest) => rest.startTick - bar.start)
+    .filter((tick) => tick > span.start && tick < span.end)
+  const edges = [...new Set([span.start, ...cuts, span.end])].sort((a, b) => a - b)
+  return edges.slice(1).flatMap((end, i) =>
+    spellSpan(
+      { start: edges[i] ?? span.start, end },
+      { meter: bar.meter, barTicks: bar.ticks, grid },
+    ).map((piece): RestEvent => {
+      const tick = bar.start + piece.tick
+      const marks = marked.find((rest) => rest.startTick === tick)?.marks
+      return {
+        kind: 'rest',
+        tick,
+        duration: piece.duration,
+        ...inTuplet(grid, bar, piece.tick),
+        hidden,
+        ...(marks ? { marks } : {}),
+      }
+    }),
+  )
 }
 
 const LOOK_KEYS = ['head', 'ink', 'stem', 'cue', 'slash', 'noHead'] as const
 
-function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): NoteMarks | null {
+function pieceMarks(notes: readonly BarNote[], first: boolean): NoteMarks | null {
   const marks: { -readonly [K in keyof NoteMarks]: NoteMarks[K] } = {}
   for (const n of notes) {
     if (!n.marks) continue
-    const { slurEnd, octave, bracket, articulations, hidden, offsets, shifts, ...rest } = n.marks
+    const { octave, bracket, articulations, hidden, offsets, shifts, ...rest } = n.marks
     if (octave) marks.octave ??= octave
     if (bracket) marks.bracket ??= bracket
     if (first && !n.tiedFrom) {
@@ -158,7 +181,6 @@ function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): N
     if (hidden) marks.hidden = [...new Set([...(marks.hidden ?? []), ...hidden])]
     if (offsets) marks.offsets = { ...offsets, ...marks.offsets }
     if (shifts) marks.shifts = { ...shifts, ...marks.shifts }
-    if (slurEnd && last && !n.tiedTo) marks.slurEnd = true
   }
   return Object.keys(marks).length > 0 ? marks : null
 }
@@ -166,7 +188,12 @@ function pieceMarks(notes: readonly BarNote[], first: boolean, last: boolean): N
 const pieceLyrics = (notes: readonly BarNote[], first: boolean): NoteLyrics | null =>
   (first ? notes.find((n) => n.lyrics && !n.tiedFrom)?.lyrics : undefined) ?? null
 
-function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
+function writeVoice(
+  voice: VoiceChords,
+  bar: Bar,
+  second: boolean,
+  marked: readonly RestMarks[],
+): DraftVoice {
   const grid = voiceGrid(voice.chords, bar.meter, bar.ticks)
   const events: (DraftEvent | RestEvent)[] = []
   let at = bar.from
@@ -174,7 +201,7 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
     const start = grid.place(chord.start)
     const end = grid.place(chord.end)
     if (start >= end) continue
-    if (start > at) events.push(...rests({ start: at, end: start }, bar, grid, second))
+    if (start > at) events.push(...rests({ start: at, end: start }, bar, grid, second, marked))
     const pieces = spellSpan(
       { start, end },
       {
@@ -186,7 +213,7 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
     )
     pieces.forEach((piece, i) => {
       const last = i === pieces.length - 1
-      const marks = pieceMarks(chord.notes, i === 0, last)
+      const marks = pieceMarks(chord.notes, i === 0)
       const lyrics = pieceLyrics(chord.notes, i === 0)
       events.push({
         kind: 'notes',
@@ -215,7 +242,8 @@ function writeVoice(voice: VoiceChords, bar: Bar, second: boolean): DraftVoice {
     })
     at = end
   }
-  if (at < bar.ticks) events.push(...rests({ start: at, end: bar.ticks }, bar, grid, second))
+  if (at < bar.ticks)
+    events.push(...rests({ start: at, end: bar.ticks }, bar, grid, second, marked))
   return { events, stem: voice.stem, ...(voice.voice ? { voice: voice.voice } : {}) }
 }
 
@@ -266,9 +294,15 @@ function withAccidentals(voices: readonly DraftVoice[], key: Key): ScoreVoice[] 
   }))
 }
 
-function writeStaff(chords: readonly BarChord[], bar: Bar): ScoreVoice[] {
+function writeStaff(
+  chords: readonly BarChord[],
+  bar: Bar,
+  marked: readonly RestMarks[] = [],
+): ScoreVoice[] {
   const voices = separateVoices(chords)
   const written = voices.some((voice) => voice.voice !== undefined)
+  const own = (voice: VoiceChords, index: number) =>
+    marked.filter((rest) => (written ? rest.voice === voice.voice : index === 0))
   const drafts: DraftVoice[] =
     voices.length === 0
       ? [
@@ -278,11 +312,14 @@ function writeStaff(chords: readonly BarChord[], bar: Bar): ScoreVoice[] {
               bar,
               voiceGrid([], bar.meter, bar.ticks),
               false,
+              marked.filter((rest) => rest.voice === undefined),
             ),
             stem: 'auto',
           },
         ]
-      : voices.map((voice, index) => writeVoice(voice, bar, index > 0 && !written))
+      : voices.map((voice, index) =>
+          writeVoice(voice, bar, index > 0 && !written, own(voice, index)),
+        )
   return withAccidentals(drafts, bar.key)
 }
 
@@ -388,6 +425,29 @@ function condensedOf(groups: Condensed): ReadonlyMap<SingleStaff, readonly Singl
   return new Map(groups.flatMap(([first, ...rest]) => (first ? [[first, rest]] : [])))
 }
 
+function scoreSpans(
+  music: TimedMusic,
+  written: readonly StaffId[],
+): Pick<Score, 'spans' | 'ossiaSpans'> {
+  const first = music.bars[0]?.startTick ?? 0
+  const lastBar = music.bars.at(-1)
+  const end = lastBar ? lastBar.startTick + beatsToTicks(lastBar.beats) : first
+  const placed = (spans: readonly PlacedSpan[] | undefined): ScoreSpan[] =>
+    (spans ?? []).flatMap((span) => {
+      const staff = staffOf(span)
+      const { hand: _hand, staff: _place, ...own } = span
+      return written.includes(staff) && span.from >= first && span.to <= end
+        ? [{ ...own, staff }]
+        : []
+    })
+  const spans = placed(music.spans)
+  const ossiaSpans = placed(music.ossiaSpans)
+  return {
+    ...(spans.length > 0 ? { spans } : {}),
+    ...(ossiaSpans.length > 0 ? { ossiaSpans } : {}),
+  }
+}
+
 export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE): Score {
   const condensing = condensedMusic(whole, layout.condensed ?? [])
   const music = condensing.music
@@ -433,7 +493,13 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       if (!written.includes(id)) return []
       if (placed.blank?.includes(id)) return blankStaff(bar)
       const keyed = { ...bar, key: transposedKey(bar.key, shiftOf(id)) }
-      const voices = writeStaff(chords.get(id) ?? [], keyed)
+      const marked = (music.rests ?? []).filter(
+        (rest) =>
+          staffOf(rest) === id &&
+          rest.startTick >= placed.startTick &&
+          rest.startTick < placed.startTick + ticks,
+      )
+      const voices = writeStaff(chords.get(id) ?? [], keyed, marked)
       const others = isSingleStaff(id) ? condensed.get(id) : undefined
       return others ? condensedStaff(voices, others.length + 1, keyed) : voices
     }
@@ -505,6 +571,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
         }
       : {}),
     measures: drawnAs(measures, layout.multiRests === true),
+    ...scoreSpans(music, written),
     ...(!music.continued && opensOnPickup(music.bars, music.meter) ? { pickup: true } : {}),
     ...(condensed.size > 0 ? { condensed: Object.fromEntries(condensed) } : {}),
   }

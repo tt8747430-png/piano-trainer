@@ -7,6 +7,8 @@ import {
   type Finger,
   type BarClefs,
   type OtherVoice,
+  type PlacedRest,
+  type RestMarks,
   type Tick,
 } from '@/shared/lib/music'
 import { readBeats, ticksIn } from './beats'
@@ -89,7 +91,13 @@ export function readPitches(text: string): Omit<HandNote, 'startTick' | 'duratio
   return pitches.every((pitch) => pitch !== null) ? pitches : null
 }
 
-function readBar(entry: string, bar: HandBar, hand: HandId, fail: Fail): HandNote[] {
+function readBar(
+  entry: string,
+  bar: HandBar,
+  hand: HandId,
+  fail: Fail,
+  rests: RestMarks[],
+): HandNote[] {
   const tokens = entry.split(/\s+/).filter(Boolean)
   if (tokens.length === 0) fail(`${HAND_NAMES[hand]} has an empty bar: write - for the pattern`)
   const notes: HandNote[] = []
@@ -101,7 +109,6 @@ function readBar(entry: string, bar: HandBar, hand: HandId, fail: Fail): HandNot
     const [, pitches = '', beatsText = '', atText, marksText] =
       NOTE_TOKEN.exec(token) ?? unreadable()
     if (second && (atText === undefined || pitches === 'r')) unreadable()
-    if (pitches === 'r' && marksText !== undefined) unreadable()
     const marks = marksText === undefined ? undefined : (readMarks(marksText) ?? unreadable())
     const beats = readBeats(beatsText, Infinity)
     const durationTicks = beats === null ? null : ticksIn(beats)
@@ -110,6 +117,7 @@ function readBar(entry: string, bar: HandBar, hand: HandId, fail: Fail): HandNot
     if (durationTicks === null || (atText !== undefined && atTicks === null)) unreadable()
     const startTick = atTicks ?? running
     if (startTick >= bar.ticks) fail(`${HAND_NAMES[hand]}'s "${token}" starts past its bar's end`)
+    if (pitches === 'r' && marks) rests.push({ startTick, durationTicks, marks })
     if (pitches !== 'r') {
       const played = readPitches(pitches) ?? unreadable()
       notes.push(
@@ -171,7 +179,11 @@ export function parseHandClefs(
   return clefs.map((bar) => (Object.keys(bar).length > 0 ? bar : undefined))
 }
 
-export function parseHands(piece: ChartPiece, bars: readonly HandBar[]): ReadHands {
+export function parseHands(
+  piece: ChartPiece,
+  bars: readonly HandBar[],
+  rests: PlacedRest[] = [],
+): ReadHands {
   const failAt =
     (position: ContentPosition): Fail =>
     (problem) => {
@@ -187,11 +199,17 @@ export function parseHands(piece: ChartPiece, bars: readonly HandBar[]): ReadHan
         `${HAND_NAMES[hand]} has ${entries.length} bar entries for a chart of ${bars.length} bars`,
       )
     }
+    let start: Tick = 0
     const notes = entries.map((written, index) => {
       const bar = bars[index]
+      const origin = start
+      start += bar?.ticks ?? 0
       const entry = splitClef(written).rest
       if (!bar || entry === '-') return null
-      return readBar(entry, bar, hand, failAt(bar.position))
+      const marked: RestMarks[] = []
+      const read = readBar(entry, bar, hand, failAt(bar.position), marked)
+      rests.push(...marked.map((rest) => ({ ...rest, startTick: origin + rest.startTick, hand })))
+      return read
     })
     checkHeld(bars, notes, hand, failAt)
     if (notes.some((bar) => bar !== null)) read[hand] = notes

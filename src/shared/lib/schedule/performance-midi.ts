@@ -120,7 +120,7 @@ export function performanceMidi(
     })),
   ]
 
-  const levels = loudness(performance.notes)
+  const levels = loudness(performance.notes, performance.spans, performance.rests)
   const placed = placement(performance, undefined, tempo)
   const heldOff = (n: PerformanceNote) => {
     const on = fileTick(placed(n.startTick))

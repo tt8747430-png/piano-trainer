@@ -1,0 +1,78 @@
+import { describe, expect, it } from 'vitest'
+import { readDraft, writeDraft, type PieceMusic } from '@/entities/piece'
+import { TICKS_PER_BEAT } from '@/shared/lib/music'
+import { createEditorStore } from './store'
+
+const BEAT = TICKS_PER_BEAT
+
+const MUSIC: PieceMusic = {
+  key: 'C',
+  meter: '4/4',
+  tempo: 80,
+  pattern: 'r1',
+  lines: ['{verse} C F'],
+  staves: [{ notes: 'C5/1 D5/1 E5/1 F5/1 | G5/2 r/2' }],
+}
+
+const opened = () => createEditorStore(readDraft(MUSIC), () => undefined)
+
+type Store = ReturnType<typeof opened>
+
+const chosen = (store: Store, from: number, to: number) =>
+  store.setState({
+    layer: 'staff0',
+    selection: {
+      anchor: { from: from * BEAT, to: from * BEAT + 1 },
+      head: { from: to * BEAT, to: to * BEAT + 1 },
+    },
+  })
+
+const spans = (store: Store) => writeDraft(store.getState().draft).staves?.[0]?.spans
+
+describe('slurs and hairpins in the editor', () => {
+  it('draws a slur over the chosen notes, drags its end to a rest, and undoes both', () => {
+    const store = opened()
+    chosen(store, 0, 2)
+    store.dispatch({ type: 'line', line: 'slur' })
+    expect(spans(store)).toEqual([
+      { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '2' } },
+    ])
+    store.dispatch({ type: 'chooseMark', mark: { layer: 'staff0', tick: 0, kind: 'slur' } })
+    store.dispatch({ type: 'stretchMark', from: 0, end: 'end', to: 6 * BEAT })
+    expect(spans(store)).toEqual([
+      { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 2, beat: '2' } },
+    ])
+    store.dispatch({ type: 'undo' })
+    expect(spans(store)).toEqual([
+      { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '2' } },
+    ])
+    store.dispatch({ type: 'undo' })
+    expect(spans(store)).toBeUndefined()
+  })
+
+  it('nests a slur inside another and draws a hairpin across the barline', () => {
+    const store = opened()
+    chosen(store, 0, 3)
+    store.dispatch({ type: 'line', line: 'slur' })
+    chosen(store, 1, 2)
+    store.dispatch({ type: 'line', line: 'slur' })
+    chosen(store, 2, 4)
+    store.dispatch({ type: 'line', line: 'cresc' })
+    expect(spans(store)).toEqual([
+      { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '3' } },
+      { kind: 'slur', from: { bar: 1, beat: '1' }, to: { bar: 1, beat: '2' } },
+      { kind: 'hairpin', form: 'cresc', from: { bar: 1, beat: '2' }, to: { bar: 2, beat: '0' } },
+    ])
+  })
+
+  it('moves a span with the music when a bar is inserted before it', () => {
+    const store = opened()
+    chosen(store, 2, 4)
+    store.dispatch({ type: 'line', line: 'dim' })
+    store.dispatch({ type: 'place', tick: 0, layer: 'staff0' })
+    store.dispatch({ type: 'bars', edit: 'insertBefore' })
+    expect(spans(store)).toEqual([
+      { kind: 'hairpin', form: 'dim', from: { bar: 2, beat: '2' }, to: { bar: 3, beat: '0' } },
+    ])
+  })
+})

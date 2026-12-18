@@ -85,6 +85,7 @@ import {
 import { positionsReset } from './reset-positions'
 import { editOssia } from './ossia'
 import { growFrom, GROWING_LINES, lineOver, lineSpan } from './lines'
+import { spansFlagged } from './span-flags'
 import { caretLine, movedSyllable, setSyllable, setVerseText, singsHere } from './lyrics'
 import {
   clearArticulations,
@@ -1210,6 +1211,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(state, (d, l, w) => passNotes(d, l, w, action.pass))
     case 'flag':
       return noteEdit(state, (d, l, w) => flagNotes(d, l, w, action.flag, action.turnsOn))
+    case 'spanFlag': {
+      const flagged = spansFlagged(state, action.flag)
+      return flagged === draft
+        ? state
+        : commit(state, flagged, { struck: null, selection: state.selection, mark: state.mark })
+    }
     case 'requantize': {
       if (layer === 'chords') return state
       const span = state.selection ? selectionSpan(state.selection) : { from: 0, to: Infinity }

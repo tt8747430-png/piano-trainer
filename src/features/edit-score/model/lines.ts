@@ -1,5 +1,13 @@
-import { BRACKET_LINES, type BracketLine, type NoteMarks, type Tick } from '@/shared/lib/music'
-import { type Draft, type DraftNote, type NoteLayer, barAt } from '@/entities/piece'
+import {
+  BRACKET_LINES,
+  spanVoice,
+  type BracketLine,
+  type HairpinForm,
+  type NoteMarks,
+  type Tick,
+} from '@/shared/lib/music'
+import { type Draft, type DraftNote, type DraftSpan, type NoteLayer, barAt } from '@/entities/piece'
+import { hairpinOver, slurOver, spansOn, withSpans } from './spans'
 import { selectionSpan } from './caret-moves'
 import { backFrom, notesOf, withNotes } from './notes'
 import type { WritableMarks } from './note-marks'
@@ -49,23 +57,38 @@ function reach(notes: readonly DraftNote[], { from, to }: TickSpan) {
   return { first, last: next ?? first }
 }
 
-function drawn(notes: readonly DraftNote[], first: Tick, last: Tick, line: Line): boolean {
+function drawn(draft: Draft, layer: NoteLayer, first: Tick, last: Tick, line: Line): boolean {
+  const notes = notesOf(draft, layer)
   const at = (tick: Tick) => notes.filter((n) => n.startTick === tick)
+  const spans = spansOn(draft, layer)
+  const hairpin = (form: HairpinForm, from: (tick: Tick) => boolean, to: (tick: Tick) => boolean) =>
+    spans.some(
+      (span) => span.kind === 'hairpin' && span.form === form && from(span.from) && to(span.to),
+    )
   switch (line) {
     case 'slur':
-      return at(first).some((n) => n.marks?.slurStart) && at(last).some((n) => n.marks?.slurEnd)
+      return spans.some((span) => span.kind === 'slur' && span.from === first && span.to === last)
     case 'cresc':
     case 'dim':
-      return (
-        at(first).some((n) => n.marks?.hairpin === line) &&
-        at(last).some((n) => n.marks?.hairpin !== undefined)
+      return hairpin(
+        line,
+        (from) => from === first,
+        (to) => to === last,
       )
     case 'messa':
     case 'messaDown': {
       const [opens, turns] = SWELLS[line]
       return (
-        at(first).some((n) => n.marks?.hairpin === opens) &&
-        notes.some((n) => n.startTick > first && n.startTick < last && n.marks?.hairpin === turns)
+        hairpin(
+          opens,
+          (from) => from === first,
+          (to) => to > first && to < last,
+        ) &&
+        hairpin(
+          turns,
+          (from) => from > first && from < last,
+          (to) => to === last,
+        )
       )
     }
     case 'gliss':
@@ -96,17 +119,7 @@ function lineMarks(
   on: boolean,
 ): NoteMarks | undefined {
   const next: WritableMarks = { ...marks }
-  if (line === 'slur') {
-    if (place !== 'last') delete next.slurStart
-    if (place !== 'first') delete next.slurEnd
-    if (on && place === 'first') next.slurStart = true
-    if (on && place === 'last') next.slurEnd = true
-  } else if (line === 'cresc' || line === 'dim') {
-    const startsNext = place === 'last' && next.hairpin !== undefined && next.hairpin !== 'end'
-    if (!startsNext) delete next.hairpin
-    if (on && place === 'first') next.hairpin = line
-    if (on && place === 'last' && !startsNext) next.hairpin = 'end'
-  } else if (line === 'gliss') {
+  if (line === 'gliss') {
     if (place !== 'last') delete next.glissando
     if (on && place === 'first') next.glissando = true
   } else if (isBracket(line)) {
@@ -137,7 +150,7 @@ function swellOver(
   if (onsets.length < 3 || first === undefined || last === undefined || middle === undefined)
     return draft
   const [opens, turns] = SWELLS[swell]
-  const already = drawn(notesOf(draft, layer), first, last, swell)
+  const already = drawn(draft, layer, first, last, swell)
   if (set === already) return draft
   if (already) return lineOver(draft, layer, { from: first, to: last + 1 }, opens, false)
   const swelled = lineOver(draft, layer, { from: first, to: middle + 1 }, opens, true)
@@ -156,9 +169,11 @@ export function lineOver(
   const ends = reach(notes, span)
   if (!ends) return draft
   const { first, last } = ends
-  const already = drawn(notes, first, last, line)
+  const already = drawn(draft, layer, first, last, line)
   if (set === already) return draft
   const on = !already
+  if (line === 'slur' || line === 'cresc' || line === 'dim')
+    return first === last ? draft : spanOver(draft, layer, first, last, line, on)
   return withNotes(
     draft,
     layer,
@@ -172,6 +187,34 @@ export function lineOver(
       return marks ? { ...note, marks } : note
     }),
   )
+}
+
+function spanOver(
+  draft: Draft,
+  layer: NoteLayer,
+  first: Tick,
+  last: Tick,
+  line: 'slur' | 'cresc' | 'dim',
+  on: boolean,
+): Draft {
+  const voice = notesOf(draft, layer).find((n) => n.startTick === first)?.voice
+  const kind = line === 'slur' ? 'slur' : 'hairpin'
+  const same = (span: DraftSpan) =>
+    span.layer === layer &&
+    !span.ossia &&
+    span.kind === kind &&
+    span.from === first &&
+    spanVoice(span) === (voice ?? 1)
+  if (!on)
+    return withSpans(
+      draft,
+      draft.spans.filter((span) => !(same(span) && span.to === last)),
+    )
+  const added =
+    line === 'slur'
+      ? slurOver(draft, layer, first, last, voice)
+      : hairpinOver(layer, first, last, line, voice)
+  return withSpans(draft, [...draft.spans.filter((span) => !same(span)), added])
 }
 
 export const GROWING_LINES: readonly Line[] = [
@@ -202,5 +245,5 @@ export function lineDrawn(state: EditorState, line: Line): boolean | null {
   const ends = reach(notes, lineSpan(state))
   if (!ends) return GROWING_LINES.includes(line) && growFrom(state) !== null ? false : null
   if (ends.first === ends.last && !isOctave(line) && !isBracket(line)) return null
-  return drawn(notes, ends.first, ends.last, line)
+  return drawn(state.draft, state.layer, ends.first, ends.last, line)
 }

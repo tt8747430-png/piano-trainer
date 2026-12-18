@@ -46,6 +46,7 @@ import {
 } from '@/entities/piece'
 import { staffPlace } from '@/shared/lib/notation'
 import { insertBar } from './bars'
+import { closedOver, pushedFrom, timeMoved, withSpans } from './spans'
 import { ratiosCarried, remarked, withNoteMark } from './note-marks'
 import type { GraceKind, InsertScope, TickSpan } from './state'
 
@@ -155,16 +156,25 @@ function makeRoomForPlayer(draft: Draft, at: Tick, ticks: Tick): Draft {
     (moved, hand) => withNotes(moved, hand, shifted(notesOf(moved, hand), at, ticks)),
     grown,
   )
-  return {
-    ...hands,
-    staves: hands.staves.map((staff) =>
-      staff.rides ? { ...staff, notes: shifted(staff.notes, at, ticks) } : staff,
-    ),
-    pedal: hands.pedal.map((event) =>
-      event.tick >= at ? { ...event, tick: event.tick + ticks } : event,
-    ),
-  }
+  return timeMoved(
+    {
+      ...hands,
+      staves: hands.staves.map((staff) =>
+        staff.rides ? { ...staff, notes: shifted(staff.notes, at, ticks) } : staff,
+      ),
+      pedal: hands.pedal.map((event) =>
+        event.tick >= at ? { ...event, tick: event.tick + ticks } : event,
+      ),
+    },
+    pushedFrom(at, ticks),
+    playerLayers(draft),
+  )
 }
+
+const playerLayers =
+  (draft: Draft) =>
+  (layer: NoteLayer): boolean =>
+    isHandLayer(layer) || draft.staves[staffPlace(layer)]?.rides === true
 
 function makeRoomEverywhere(draft: Draft, at: Tick, ticks: Tick): Draft {
   const pushed = [
@@ -178,12 +188,15 @@ function makeRoomEverywhere(draft: Draft, at: Tick, ticks: Tick): Draft {
   ]
   const end = Math.max(0, ...pushed) + ticks
   const grown = pushed.length > 0 && end > totalTicks(draft) ? reaching(draft, end - 1) : draft
-  return {
-    ...withEveryStaff(chordsShifted(grown, at, ticks), (notes) => shifted(notes, at, ticks)),
-    pedal: grown.pedal.map((event) =>
-      event.tick >= at ? { ...event, tick: event.tick + ticks } : event,
-    ),
-  }
+  return timeMoved(
+    {
+      ...withEveryStaff(chordsShifted(grown, at, ticks), (notes) => shifted(notes, at, ticks)),
+      pedal: grown.pedal.map((event) =>
+        event.tick >= at ? { ...event, tick: event.tick + ticks } : event,
+      ),
+    },
+    pushedFrom(at, ticks),
+  )
 }
 
 export function makeRoom(
@@ -198,7 +211,11 @@ export function makeRoom(
   const pushed = notesOf(draft, layer).filter((n) => n.startTick >= at)
   const end = Math.max(0, ...pushed.map((n) => n.startTick + n.durationTicks)) + ticks
   const grown = pushed.length > 0 && end > totalTicks(draft) ? reaching(draft, end - 1) : draft
-  return withNotes(grown, layer, shifted(notesOf(grown, layer), at, ticks))
+  return timeMoved(
+    withNotes(grown, layer, shifted(notesOf(grown, layer), at, ticks)),
+    pushedFrom(at, ticks),
+    (each) => each === layer,
+  )
 }
 
 export function closeGap(
@@ -209,25 +226,39 @@ export function closeGap(
 ): Draft {
   const { from, to } = span
   if (to <= from) return draft
-  const own = withNotes(draft, layer, shifted(clearUnder(draft, layer, from, to), to, from - to))
+  const closing = closedOver(from, to)
+  const own = timeMoved(
+    withNotes(draft, layer, shifted(clearUnder(draft, layer, from, to), to, from - to)),
+    closing,
+    (each) => each === layer,
+  )
   if (scope === 'global')
-    return {
-      ...withEveryStaff(chordsMoved(draft, closedTick(span)), (notes) => notesClosed(notes, span)),
-      pedal: pedalClosed(draft, span),
-    }
+    return timeMoved(
+      {
+        ...withEveryStaff(chordsMoved(draft, closedTick(span)), (notes) =>
+          notesClosed(notes, span),
+        ),
+        pedal: pedalClosed(draft, span),
+      },
+      closing,
+    )
   if (scope !== 'player' || !isHandLayer(layer)) return own
   const hands = HAND_IDS.reduce(
     (closed, hand) =>
       hand === layer ? closed : withNotes(closed, hand, notesClosed(notesOf(closed, hand), span)),
     own,
   )
-  return {
-    ...hands,
-    staves: hands.staves.map((staff) =>
-      staff.rides ? { ...staff, notes: notesClosed(staff.notes, span) } : staff,
-    ),
-    pedal: pedalClosed(hands, span),
-  }
+  return timeMoved(
+    {
+      ...hands,
+      staves: hands.staves.map((staff) =>
+        staff.rides ? { ...staff, notes: notesClosed(staff.notes, span) } : staff,
+      ),
+      pedal: pedalClosed(hands, span),
+    },
+    closing,
+    (each) => each !== layer && playerLayers(draft)(each),
+  )
 }
 
 export const spelledIn = (draft: Draft, key: Midi, at: Tick) => ({
@@ -736,17 +767,6 @@ export function notesIntoKey(draft: Draft, layer: NoteLayer, where: Where): Draf
   })
 }
 
-const reversedSlur = (n: DraftNote): DraftNote => {
-  const { slurStart, slurEnd, ...rest } = n.marks ?? {}
-  const marks = {
-    ...rest,
-    ...(slurEnd ? { slurStart: true as const } : {}),
-    ...(slurStart ? { slurEnd: true as const } : {}),
-  }
-  const { marks: _old, ...plain } = n
-  return Object.keys(marks).length > 0 ? { ...plain, marks } : plain
-}
-
 export function retrogradeNotes(draft: Draft, layer: NoteLayer, where: Where): Draft {
   const notes = notesOf(draft, layer)
   const taken = notes.filter(isAt(where))
@@ -754,12 +774,19 @@ export function retrogradeNotes(draft: Draft, layer: NoteLayer, where: Where): D
   const start = Math.min(...taken.map((n) => n.startTick))
   const end = Math.max(...taken.map((n) => n.startTick + n.durationTicks))
   const moved = new Map(
-    taken.map((n) => [
-      n,
-      reversedSlur({ ...n, startTick: start + end - (n.startTick + n.durationTicks) }),
-    ]),
+    taken.map((n) => [n, { ...n, startTick: start + end - (n.startTick + n.durationTicks) }]),
   )
-  return withNotes(draft, layer, ratiosCarried(draft.meter, notes, moved))
+  const mirrored = (tick: Tick) => {
+    const held = taken.find((n) => n.startTick === tick)
+    return held ? start + end - (held.startTick + held.durationTicks) : null
+  }
+  const spans = draft.spans.map((span) => {
+    if (span.layer !== layer || span.ossia || span.from < start || span.to >= end) return span
+    const from = mirrored(span.to)
+    const to = mirrored(span.from)
+    return from === null || to === null || from >= to ? span : { ...span, from, to }
+  })
+  return withSpans(withNotes(draft, layer, ratiosCarried(draft.meter, notes, moved)), spans)
 }
 
 export const rotatable = (notes: readonly DraftNote[]): boolean =>
@@ -981,17 +1008,6 @@ function absorbed(first: DraftNote, second: DraftNote): DraftNote {
   const held = remarked(first, (marks) => {
     const after = second.marks
     if (!after) return
-    if (after.slurEnd) {
-      if (marks.slurStart === undefined) marks.slurEnd = true
-      else delete marks.slurStart
-    }
-    if (after.slurStart !== undefined && marks.slurStart === undefined)
-      marks.slurStart = after.slurStart
-    if (after.hairpin === 'end') {
-      if (marks.hairpin === undefined) marks.hairpin = 'end'
-      else if (marks.hairpin !== 'end') delete marks.hairpin
-    } else if (after.hairpin !== undefined && marks.hairpin === undefined)
-      marks.hairpin = after.hairpin
     if (after.ratio && !marks.ratio) marks.ratio = after.ratio
   })
   const lyrics = first.lyrics ?? second.lyrics

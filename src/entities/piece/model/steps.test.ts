@@ -5,6 +5,7 @@ import {
   changesBecomeBarMarks,
   historyChangesBecomeBarMarks,
   historyTempoMarksBecomeBarMarks,
+  historyFlagsBecomeSpans,
   commonTimeBecomesTimeSymbol,
   leadSheetForHiddenPiano,
   historyOfPersonalSongIds,
@@ -169,7 +170,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(35)
+    expect(PIECES_VERSION).toBe(36)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 
@@ -337,6 +338,38 @@ describe('the pieces store’s steps', () => {
     ).getState()
     expect(state.versions.bz1).toMatchObject({ lines: moved.lines, staves: moved.staves })
     expect(historyTempoMarksBecomeBarMarks({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
+      moments: { bz1: [{ at: 1, music: moved }] },
+    })
+  })
+
+  it('reads a version-35 song whose notes hold slur and hairpin flags, and its history', () => {
+    const music = {
+      ...PLAIN,
+      lines: ['{verse} Bm Bm'],
+      staves: [{ notes: 'B4/2[(,cresc] B4/2[),/hairpin] | B4/4' }],
+    }
+    const moved = {
+      ...music,
+      staves: [
+        {
+          notes: 'B4/2 B4/2 | B4/4',
+          spans: [
+            { kind: 'slur', from: { bar: 1, beat: '0' }, to: { bar: 1, beat: '2' } },
+            {
+              kind: 'hairpin',
+              form: 'cresc',
+              from: { bar: 1, beat: '0' },
+              to: { bar: 1, beat: '2' },
+            },
+          ],
+        },
+      ],
+    }
+    const state = opened(
+      savedAt(35, { versions: { bz1: music }, songs: [], nextSong: 1 }),
+    ).getState()
+    expect(state.versions.bz1).toMatchObject({ staves: moved.staves })
+    expect(historyFlagsBecomeSpans({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
       moments: { bz1: [{ at: 1, music: moved }] },
     })
   })

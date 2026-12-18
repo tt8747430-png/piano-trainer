@@ -50,6 +50,9 @@ import {
   type Dynamic,
   type DynamicQualifier,
   tempoTermOf,
+  hairpinQualifier,
+  hairpinWords,
+  spanVoice,
 } from '@/shared/lib/music'
 import {
   barStartOf,
@@ -67,6 +70,7 @@ import {
   type Score,
   type ScoreEvent,
   type ScoreVoice,
+  type ScoreSpan,
   type StaffId,
 } from '@/shared/lib/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
@@ -352,12 +356,88 @@ const octaveSize = (line: OctaveLine): 8 | 15 | 22 =>
 interface Open {
   readonly staff: StaffId
   readonly voice: number
-  slur: boolean
-  hairpin: false | 'wedge' | 'dashes'
   octave?: OctaveLine
   bracket?: BracketLine
   gliss?: boolean
   tremolo?: number
+}
+
+interface SpanEdge {
+  readonly span: ScoreSpan
+  readonly stop: boolean
+  readonly offset: Tick
+}
+
+interface Layered {
+  readonly number: number
+  readonly event: ScoreEvent
+  readonly length: Tick
+}
+
+const edgeKey = (voice: number, tick: Tick) => `${voice} ${tick}`
+
+const slurOpens = (event: ScoreEvent, at: Tick): boolean =>
+  event.tick === at && (event.kind === 'rest' || event.notes.some((n) => !n.into))
+
+const slurCloses = (event: ScoreEvent, at: Tick): boolean =>
+  event.kind === 'rest'
+    ? event.tick === at
+    : event.notes.some((n) => event.tick - (n.into ?? 0) === at && !n.tie)
+
+function addEdge(edges: Map<string, SpanEdge[]>, key: string, edge: SpanEdge) {
+  edges.set(key, [...(edges.get(key) ?? []), edge])
+}
+
+function spanEdges(score: Score, staves: readonly StaffId[]): Map<string, SpanEdge[]> {
+  const edges = new Map<string, SpanEdge[]>()
+  for (const span of score.spans ?? []) {
+    const s = staves.indexOf(span.staff)
+    if (s < 0) continue
+    const events: Layered[] = score.measures.flatMap((measure) =>
+      (measure.staves[span.staff] ?? []).flatMap((voice, v) =>
+        (voice.voice ?? 1) === spanVoice(span)
+          ? voice.events.map((event) => ({
+              number: s * 4 + layerNumber(voice, v),
+              event,
+              length: ticksOf(event.duration, score.meter),
+            }))
+          : [],
+      ),
+    )
+    const around = (at: Tick) =>
+      events.find(({ event, length }) => event.tick <= at && at < event.tick + length) ??
+      events.findLast(({ event }) => event.tick <= at)
+    if (span.kind === 'hairpin') {
+      for (const stop of [false, true]) {
+        const at = stop ? span.to : span.from
+        const found = around(at)
+        if (found)
+          addEdge(edges, edgeKey(found.number, found.event.tick), {
+            span,
+            stop,
+            offset: at - found.event.tick,
+          })
+      }
+      continue
+    }
+    const start =
+      events.find(({ event }) => slurOpens(event, span.from)) ??
+      events.find(({ event }) => event.tick >= span.from)
+    const end =
+      events.find(({ event }) => slurCloses(event, span.to)) ??
+      events.findLast(({ event }) => event.tick <= span.to)
+    if (!start || !end || end.event.tick <= start.event.tick) continue
+    addEdge(edges, edgeKey(start.number, start.event.tick), { span, stop: false, offset: 0 })
+    addEdge(edges, edgeKey(end.number, end.event.tick), { span, stop: true, offset: 0 })
+  }
+  return edges
+}
+
+function lowestFree(used: ReadonlyMap<ScoreSpan, number>): number {
+  const taken = new Set(used.values())
+  let number = 1
+  while (taken.has(number)) number += 1
+  return number
 }
 
 const writtenTimes = (measures: readonly Measure[]): readonly TimeSignature[] =>
@@ -371,6 +451,9 @@ class PartWriter {
   private readonly carried = new Map<StaffId, Map<number, Set<number>>>()
   private ending = new Map<number, Set<number>>()
   private readonly open = new Map<number, Open>()
+  private readonly edges: ReadonlyMap<string, readonly SpanEdge[]>
+  private readonly slurNumbers = new Map<ScoreSpan, number>()
+  private readonly wedgeNumbers = new Map<ScoreSpan, number>()
   private readonly held = new Map<number, number>()
   private readonly words = new Map<number, boolean>()
   private sung: string | undefined
@@ -393,6 +476,7 @@ class PartWriter {
     this.divisions = ticksOf({ value: 4, dots: 0 }, score.meter)
     this.rehearsals = rehearsalLetters(score.measures)
     this.times = writtenTimes(score.measures)
+    this.edges = spanEdges(score, part.staves)
   }
 
   write(): string {
@@ -712,9 +796,6 @@ class PartWriter {
     const out: string[] = []
     for (const open of this.open.values()) {
       out.push(...this.closeLines(open, undefined))
-      if (open.hairpin)
-        out.push(direction(undefined, hairpinStop(open.hairpin), this.placeOf(open)))
-      open.hairpin = false
     }
     return out
   }
@@ -893,10 +974,20 @@ class PartWriter {
           normal ? text('normal-type', normal) : '',
         )
       : ''
+    const spanned = this.edges.get(edgeKey(voice, event.tick)) ?? []
+    const wedges = this.wedges(spanned, this.openOf(staff, voice))
+    const slurs = this.slurs(spanned)
     if (event.kind === 'rest') {
       tied.clear()
       const measureRest = whole && !event.hidden
+      const rested = [
+        slurs,
+        tuplet
+          ? tag('tuplet', { type: tuplet, ...tupletShown(this.options.style, undefined, usual) })
+          : '',
+      ].join('')
       return [
+        ...wedges,
         tag(
           'note',
           { 'print-object': event.hidden ? 'no' : undefined },
@@ -906,23 +997,14 @@ class PartWriter {
           measureRest ? '' : text('type', type) + dots,
           modification,
           number === undefined ? '' : text('staff', number),
-          tuplet
-            ? tag(
-                'notations',
-                {},
-                tag('tuplet', {
-                  type: tuplet,
-                  ...tupletShown(this.options.style, undefined, usual),
-                }),
-              )
-            : '',
+          rested ? tag('notations', {}, rested) : '',
         ),
       ]
     }
     const marks = event.marks
     const fermata = fermataOf(marks?.articulations)
     const open = this.openOf(staff, voice)
-    const out: string[] = [...this.directions(marks, open)]
+    const out: string[] = [...this.directions(marks, open), ...wedges]
     for (const grace of marks?.grace ?? [])
       out.push(
         tag(
@@ -960,7 +1042,7 @@ class PartWriter {
             })
           : '',
         marks?.laissezVibrer && !written.tie ? tag('tied', { type: 'let-ring' }) : '',
-        first ? this.slurs(marks, open, voice) : '',
+        first ? slurs : '',
         first && tuplet
           ? tag('tuplet', {
               type: tuplet,
@@ -1034,7 +1116,7 @@ class PartWriter {
   }
 
   private openOf(staff: StaffId, voice: number): Open {
-    const open = this.open.get(voice) ?? { staff, voice, slur: false, hairpin: false }
+    const open = this.open.get(voice) ?? { staff, voice }
     this.open.set(voice, open)
     return open
   }
@@ -1100,43 +1182,6 @@ class PartWriter {
           this.placeOf(open),
         ),
       )
-    if (marks.hairpin) {
-      if (open.hairpin) out.push(direction(below, hairpinStop(open.hairpin), this.placeOf(open)))
-      if (marks.hairpin !== 'end' && marks.hairpinWords)
-        out.push(
-          direction(
-            below,
-            tag(
-              'words',
-              { 'font-style': 'italic' },
-              `${marks.pocoAPoco ? 'poco a poco ' : ''}${qualifierOf(marks)}${marks.hairpin === 'cresc' ? 'cresc.' : 'dim.'}`,
-            ),
-            tag('direction-type', {}, tag('dashes', { type: 'start' })),
-            this.placeOf(open),
-          ),
-        )
-      else if (marks.hairpin !== 'end') {
-        if (qualifierOf(marks))
-          out.push(
-            direction(
-              below,
-              tag('words', { 'font-style': 'italic' }, qualifierOf(marks).trim()),
-              this.placeOf(open),
-            ),
-          )
-        out.push(
-          direction(
-            below,
-            tag('wedge', {
-              type: marks.hairpin === 'cresc' ? 'crescendo' : 'diminuendo',
-              niente: marks.niente && 'yes',
-            }),
-            this.placeOf(open),
-          ),
-        )
-      }
-      open.hairpin = marks.hairpin === 'end' ? false : marks.hairpinWords ? 'dashes' : 'wedge'
-    }
     if (marks.tempoEquation)
       out.push(
         direction(
@@ -1226,20 +1271,85 @@ class PartWriter {
     return stop + start
   }
 
-  private slurs(marks: NoteMarks | undefined, open: Open, voice: number): string {
-    if (!marks) return ''
+  private slurs(edges: readonly SpanEdge[]): string {
     const out: string[] = []
-    if (marks.slurEnd && open.slur) {
-      out.push(tag('slur', { type: 'stop', number: voice }))
-      open.slur = false
+    for (const { span, stop } of edges) {
+      if (span.kind !== 'slur' || !stop) continue
+      const number = this.slurNumbers.get(span)
+      if (number === undefined) continue
+      out.push(tag('slur', { type: 'stop', number }))
+      this.slurNumbers.delete(span)
     }
-    if (marks.slurStart) {
-      const placement = marks.slurStart === true ? {} : { placement: marks.slurStart }
-      const line = marks.slurDashed ? { 'line-type': 'dashed' } : {}
-      out.push(tag('slur', { type: 'start', number: voice, ...placement, ...line }))
-      open.slur = true
+    for (const { span, stop } of edges) {
+      if (span.kind !== 'slur' || stop) continue
+      const number = lowestFree(this.slurNumbers)
+      this.slurNumbers.set(span, number)
+      out.push(
+        tag('slur', {
+          type: 'start',
+          number,
+          placement: span.side,
+          'line-type': span.dashed && 'dashed',
+          'print-object': span.hidden && 'no',
+        }),
+      )
     }
     return out.join('')
+  }
+
+  private wedges(edges: readonly SpanEdge[], open: Open): string[] {
+    const out: string[] = []
+    const placed = (offset: Tick) => (offset > 0 ? text('offset', offset) : '') + this.placeOf(open)
+    const ordered = edges
+      .filter(({ span }) => span.kind === 'hairpin')
+      .toSorted((a, b) => a.offset - b.offset || Number(b.stop) - Number(a.stop))
+    for (const { span, stop, offset } of ordered) {
+      if (span.kind !== 'hairpin') continue
+      if (stop) {
+        const number = this.wedgeNumbers.get(span)
+        if (number === undefined) continue
+        this.wedgeNumbers.delete(span)
+        out.push(
+          direction(
+            'below',
+            tag(span.words ? 'dashes' : 'wedge', { type: 'stop', number }),
+            placed(offset),
+          ),
+        )
+        continue
+      }
+      const number = lowestFree(this.wedgeNumbers)
+      this.wedgeNumbers.set(span, number)
+      const qualifier = hairpinQualifier(span)
+      if (span.words)
+        out.push(
+          direction(
+            'below',
+            tag('words', { 'font-style': 'italic' }, hairpinWords(span)),
+            tag('direction-type', {}, tag('dashes', { type: 'start', number })),
+            placed(offset),
+          ),
+        )
+      else {
+        if (qualifier)
+          out.push(
+            direction('below', tag('words', { 'font-style': 'italic' }, qualifier), placed(offset)),
+          )
+        out.push(
+          direction(
+            'below',
+            tag('wedge', {
+              type: span.form === 'cresc' ? 'crescendo' : 'diminuendo',
+              number,
+              niente: span.niente && 'yes',
+              'print-object': span.hidden && 'no',
+            }),
+            placed(offset),
+          ),
+        )
+      }
+    }
+    return out
   }
 
   private lyrics(lyrics: NoteLyrics): string {
@@ -1309,12 +1419,6 @@ function tupletShown(
     'show-number': number === 'ratio' ? 'both' : number === 'none' ? 'none' : 'actual',
   }
 }
-
-const hairpinStop = (open: 'wedge' | 'dashes'): string =>
-  tag(open === 'wedge' ? 'wedge' : 'dashes', { type: 'stop' })
-
-const qualifierOf = (marks: NoteMarks): string =>
-  marks.hairpinPoco ? 'poco ' : marks.hairpinMolto ? 'molto ' : ''
 
 function direction(
   placement: 'above' | 'below' | undefined,

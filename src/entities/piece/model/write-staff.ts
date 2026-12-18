@@ -1,8 +1,8 @@
 import type { StaffNote } from '@/shared/lib/arrangement'
-import { TICKS_PER_BEAT, type Clef, type Tick } from '@/shared/lib/music'
+import { TICKS_PER_BEAT, type Clef, type RestMarks, type Tick } from '@/shared/lib/music'
 import { beatsText } from './beats'
 import { CLEF_TOKEN, voiceToken } from './parse-hands'
-import { chordsOf, marksText, noteText } from './write-hands'
+import { chordsOf, marksText, noteText, restTokens } from './write-hands'
 
 interface BarSpan {
   readonly startTick: Tick
@@ -15,10 +15,15 @@ interface Placed {
   readonly text: string
 }
 
-function rests(from: Tick, to: Tick, bars: readonly BarSpan[]): { at: Tick; ticks: Tick }[] {
+function rests(
+  from: Tick,
+  to: Tick,
+  bars: readonly BarSpan[],
+  marked: readonly RestMarks[],
+): { readonly at: Tick; readonly text: string }[] {
   if (from >= to) return []
   const cuts = bars.map((bar) => bar.startTick).filter((start) => start > from && start < to)
-  return [from, ...cuts].map((at, i) => ({ at, ticks: (cuts[i] ?? to) - at }))
+  return [from, ...cuts].flatMap((at, i) => restTokens(at, cuts[i] ?? to, marked))
 }
 
 const chordText = (chord: readonly StaffNote[], first: StaffNote, at: boolean): string =>
@@ -30,6 +35,7 @@ export function writeStaff(
   notes: readonly StaffNote[],
   bars: readonly BarSpan[],
   clefs: readonly (Clef | undefined)[] = [],
+  marked: readonly RestMarks[] = [],
 ): string {
   const starts = new Set(bars.map((bar) => bar.startTick).filter((start) => start > 0))
   const placed: Placed[] = bars.flatMap((bar, i) => {
@@ -44,14 +50,18 @@ export function writeStaff(
         ]
       : []
   })
-  if (notes.length === 0)
+  const end = bars.reduce((most, bar) => Math.max(most, bar.startTick + bar.ticks), 0)
+  if (notes.length === 0 && marked.length === 0)
     placed.push({ tick: 0, order: 1, text: `r/${beatsText(bars[0]?.ticks ?? 0)}` })
+  else if (marked.length > 0 && notes.every((n) => n.voice !== undefined))
+    for (const rest of rests(0, end, bars, marked))
+      placed.push({ tick: rest.at, order: 1, text: rest.text })
   let running: Tick = 0
   for (const chord of chordsOf(notes.filter((n) => n.voice === undefined))) {
     const [first] = chord
     if (!first) continue
-    for (const rest of rests(running, first.startTick, bars))
-      placed.push({ tick: rest.at, order: 1, text: `r/${beatsText(rest.ticks)}` })
+    for (const rest of rests(running, first.startTick, bars, marked))
+      placed.push({ tick: rest.at, order: 1, text: rest.text })
     placed.push({
       tick: first.startTick,
       order: 1,
@@ -59,6 +69,9 @@ export function writeStaff(
     })
     running = first.startTick + first.durationTicks
   }
+  if (running > 0 && marked.some((rest) => rest.startTick >= running))
+    for (const rest of rests(running, end, bars, marked))
+      placed.push({ tick: rest.at, order: 1, text: rest.text })
   for (const chord of chordsOf(notes.filter((n) => n.voice !== undefined))) {
     const [first] = chord
     if (!first?.voice) continue

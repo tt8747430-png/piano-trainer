@@ -25,6 +25,12 @@ import {
   type SpelledNote,
   type Tick,
   type OtherVoice,
+  type PartPlace,
+  type PlacedRest,
+  type PlacedSpan,
+  type RestMarks,
+  type Span,
+  spanAt,
 } from '@/shared/lib/music'
 import {
   isSingleStaff,
@@ -55,6 +61,7 @@ import { writeHand, writeOssia } from './write-hands'
 import { writePedalLine } from './pedal-line'
 import { layoutsKept } from './song-layouts'
 import { writeStaff } from './write-staff'
+import { savedSpan, type HandSpans, type SavedSpan, type SpanBar } from './spans'
 import type { NotationRules } from './piece-layout'
 import { type ScoreHeader } from './score-header'
 import { arrangePiece, ownChoice } from './arrange-piece'
@@ -77,6 +84,61 @@ export interface DraftNote {
   readonly cross?: true
   readonly courtesy?: true
 }
+
+export type DraftSpan = Span & { readonly layer: NoteLayer; readonly ossia?: true }
+
+export interface DraftRest extends RestMarks {
+  readonly layer: NoteLayer
+}
+
+const partLayer = (part: PartPlace): NoteLayer =>
+  part.hand === 'staff' ? singleStaff(part.staff ?? 0) : part.hand
+
+export const layerPart = (layer: NoteLayer): PartPlace =>
+  isHandLayer(layer) ? { hand: layer } : { hand: 'staff', staff: staffPlace(layer) }
+
+function unplaced(span: PlacedSpan): Span {
+  if (span.kind === 'slur') {
+    const { hand: _hand, staff: _staff, ...own } = span
+    return own
+  }
+  const { hand: _hand, staff: _staff, ...own } = span
+  return own
+}
+
+export function spanOf(span: DraftSpan): Span {
+  if (span.kind === 'slur') {
+    const { layer: _layer, ossia: _ossia, ...own } = span
+    return own
+  }
+  const { layer: _layer, ossia: _ossia, ...own } = span
+  return own
+}
+
+export const draftSpan = (span: PlacedSpan, ossia = false): DraftSpan => ({
+  ...unplaced(span),
+  layer: partLayer(span),
+  ...(ossia ? { ossia: true } : {}),
+})
+
+export const placedSpan = (span: DraftSpan, shift: Tick = 0): PlacedSpan => ({
+  ...spanAt(spanOf(span), span.from - shift, span.to - shift),
+  ...layerPart(span.layer),
+})
+
+export const draftRest = (rest: PlacedRest): DraftRest => ({
+  startTick: rest.startTick,
+  durationTicks: rest.durationTicks,
+  marks: rest.marks,
+  ...(rest.voice ? { voice: rest.voice } : {}),
+  layer: partLayer(rest),
+})
+
+export const placedRest = ({ layer, ...rest }: DraftRest, shift: Tick = 0): PlacedRest => ({
+  ...rest,
+  startTick: rest.startTick - shift,
+  ...layerPart(layer),
+})
 
 export interface DraftChord {
   readonly at: Tick
@@ -126,6 +188,8 @@ export interface Draft {
   readonly lyricsOn: LyricsStaff
   readonly hands: Readonly<Record<HandId, readonly DraftNote[]>>
   readonly ossia?: Readonly<Partial<Record<HandId, readonly DraftNote[]>>>
+  readonly spans: readonly DraftSpan[]
+  readonly rests: readonly DraftRest[]
   readonly pedal: readonly PedalEvent[]
 }
 
@@ -250,6 +314,19 @@ export function readDraft(music: PieceMusic): Draft {
           },
         }
       : {}),
+    spans: [
+      ...(chart.spans ?? []).map((span) => draftSpan(span)),
+      ...(chart.ossiaSpans ?? []).map((span) => draftSpan(span, true)),
+      ...staves.flatMap((staff, place) =>
+        (staff.spans ?? []).map((span) => draftSpan({ ...span, hand: 'staff', staff: place })),
+      ),
+    ],
+    rests: [
+      ...(chart.rests ?? []).map(draftRest),
+      ...staves.flatMap((staff, place) =>
+        (staff.rests ?? []).map((rest) => draftRest({ ...rest, hand: 'staff', staff: place })),
+      ),
+    ],
     pedal: [...(chart.pedal ?? [])],
   }
 }
@@ -318,7 +395,15 @@ export function writeDraft(draft: Draft): PieceMusic {
   const clefs = (hand: Hand) => placed.map(({ bar }) => bar.clefs?.[hand])
   const lyrics = gatherLyrics(tuneNotes(draft)).map(writeLyrics)
   const words = wordsOf(draft)
+  const spanBars: SpanBar[] = placed.map(({ start, bar }) => ({ start, ticks: bar.ticks }))
+  const spansOn = (layer: NoteLayer, ossia = false): SavedSpan[] =>
+    draft.spans
+      .filter((span) => span.layer === layer && (span.ossia === true) === ossia)
+      .map((span) => savedSpan(spanOf(span), spanBars))
+  const restsOn = (layer: NoteLayer): RestMarks[] =>
+    draft.rests.filter((rest) => rest.layer === layer).map(({ layer: _layer, ...rest }) => rest)
   const staves = draft.staves.map(({ name, clef, transposition, notes }, place) => {
+    const spans = spansOn(singleStaff(place))
     return {
       ...(name === undefined ? {} : { name }),
       ...(transposition ? { transposition } : {}),
@@ -327,9 +412,24 @@ export function writeDraft(draft: Draft): PieceMusic {
         notes,
         timeline,
         placed.map(({ bar }) => bar.clefs?.[place]),
+        restsOn(singleStaff(place)),
       ),
+      ...(spans.length > 0 ? { spans } : {}),
     }
   })
+  const handSpans = (ossia: boolean): HandSpans => {
+    const rh = spansOn('rh', ossia)
+    const lh = spansOn('lh', ossia)
+    return { ...(rh.length > 0 ? { rh } : {}), ...(lh.length > 0 ? { lh } : {}) }
+  }
+  const handRests = (hand: HandId) =>
+    placed.map((bar) =>
+      restsOn(hand)
+        .filter((rest) => startsIn(rest.startTick, bar))
+        .map((rest) => ({ ...rest, startTick: rest.startTick - bar.start })),
+    )
+  const handsSpanned = handSpans(false)
+  const ossiaSpanned = handSpans(true)
   return {
     ...(draft.title === undefined ? {} : { title: draft.title }),
     ...(draft.header && Object.keys(draft.header).length > 0 ? { header: draft.header } : {}),
@@ -362,10 +462,12 @@ export function writeDraft(draft: Draft): PieceMusic {
       : {}),
     ...(words.length > 0 ? { words } : {}),
     hands: {
-      rh: writeHand(handBars(draft.hands.rh, placed), ticks, clefs('rh')),
-      lh: writeHand(handBars(draft.hands.lh, placed), ticks, clefs('lh')),
+      rh: writeHand(handBars(draft.hands.rh, placed), ticks, clefs('rh'), handRests('rh')),
+      lh: writeHand(handBars(draft.hands.lh, placed), ticks, clefs('lh'), handRests('lh')),
     },
     ...ossiaWritten(draft, placed, ticks),
+    ...(Object.keys(handsSpanned).length > 0 ? { handSpans: handsSpanned } : {}),
+    ...(Object.keys(ossiaSpanned).length > 0 ? { ossiaSpans: ossiaSpanned } : {}),
     ...(draft.pedal.length > 0 ? { pedal: writePedalLine(draft.pedal) } : {}),
   }
 }

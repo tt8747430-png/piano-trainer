@@ -353,7 +353,6 @@ export {
   type Dynamic,
   type Expression,
   type GraceNote,
-  type Hairpin,
   type NoteMarks,
   type TupletRatio,
   type Arpeggio,
@@ -385,7 +384,6 @@ export {
   type BracketLine,
   type Ornament,
   type Pedal,
-  type SlurStart,
   type SwingMark,
   type Notehead,
   type Ink,
@@ -416,6 +414,26 @@ export {
   type NoteLevel,
   type FinalSpeed,
 } from './marks'
+export {
+  SPAN_KINDS,
+  isSpanKind,
+  HAIRPIN_FORMS,
+  spanAt,
+  hairpinQualifier,
+  hairpinWords,
+  bySpanStart,
+  spanVoice,
+  samePart,
+  type RestMarks,
+  type PartPlace,
+  type PlacedSpan,
+  type PlacedRest,
+  type SpanKind,
+  type HairpinForm,
+  type SlurSpan,
+  type HairpinSpan,
+  type Span,
+} from './spans'
 export { PEDAL_LEVELS, pedalLine, type PedalEvent, type PedalLevel } from './pedal'
 export {
   BAR_REPEATS,

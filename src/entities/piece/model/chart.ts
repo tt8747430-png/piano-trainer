@@ -7,7 +7,8 @@ import { handLength, lineNotes, parseVerses, withHandLyrics, withStaffLyrics } f
 import { parseChart } from './parse-chart'
 import { CLEF_TOKEN } from './parse-hands'
 import { parseProgression } from './parse-progression'
-import { parseStaff } from './parse-staff'
+import { parseStaff, parseStaffRests, parseStaffSpans } from './parse-staff'
+import { barsFrom } from './spans'
 import { readPedalLine } from './pedal-line'
 import { lineMark, markedLine, sectionMarks } from './section-mark'
 import {
@@ -78,7 +79,10 @@ export function stavesOf(piece: Piece): StaffMusic[] {
   const on = lyricsStaff(piece)
   if (piece.lyrics !== undefined && typeof on === 'number' && written[on] === undefined)
     throw new ContentError(piece.id, {}, `the lyrics are on staff ${on + 1}, which it has not`)
+  const bars = written.some((staff) => staff.spans?.length) ? barsFrom(barTicksOf(piece)) : []
   return written.map((staff, place) => {
+    const spans = parseStaffSpans(piece, place, bars)
+    const rests = parseStaffRests(piece, place)
     const lines = [
       ...(piece.lyrics !== undefined && on === place ? [{ on, verses: piece.lyrics }] : []),
       ...(piece.words ?? []).filter((line) => line.on === place),
@@ -90,6 +94,8 @@ export function stavesOf(piece: Piece): StaffMusic[] {
           withStaffLyrics(sung, parseVerses(piece, verses, lineNotes(sung, voice).length), voice),
         parseStaff(piece, place),
       ),
+      ...(spans.length > 0 ? { spans } : {}),
+      ...(rests.length > 0 ? { rests } : {}),
     }
   })
 }

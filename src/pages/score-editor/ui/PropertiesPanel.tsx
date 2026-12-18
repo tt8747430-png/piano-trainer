@@ -21,6 +21,11 @@ import {
   type EditorState,
   type NoteFlag,
   type TempoFlag,
+  chosenSpans,
+  spanFlagApplies,
+  spanFlaggedAs,
+  SPAN_FLAGS,
+  type SpanFlag,
 } from '@/features/edit-score'
 import { cn } from '@/shared/lib'
 import { movesTempo } from '@/shared/lib/schedule'
@@ -80,22 +85,16 @@ const PANEL_FLAGS = [
   'noAccid',
   'uncautioned',
   'laissezVibrer',
-  'slurDashed',
   'tieDashed',
-  'niente',
   'fingerCautionary',
   'trillUpper',
-  'hairpinWords',
   'tupletNoNumber',
   'dynamicEditorial',
   'dynamicLinked',
   'tupletNoBracket',
-  'pocoAPoco',
   'beamCentred',
   'beamletLeft',
   'beamletRight',
-  'hairpinPoco',
-  'hairpinMolto',
 ] as const satisfies readonly NoteFlag[]
 
 const MARK_GROUPS: Readonly<Record<string, Group>> = {
@@ -144,8 +143,7 @@ const TEMPO_EXPRESSIONS: ReadonlySet<string> = new Set(expressionsIn('tempo'))
 
 const groupsOf = (marks: NoteMarks | undefined): readonly Group[] => [
   ...ON_EVERY_NOTE,
-  ...(marks?.dynamic || marks?.hairpin ? (['dynamics'] as const) : []),
-  ...(marks?.slurStart || marks?.slurEnd ? (['slurs'] as const) : []),
+  ...(marks?.dynamic ? (['dynamics'] as const) : []),
   ...(marks?.ornament === 'trill' ? (['trills'] as const) : []),
   ...(marks?.expression && TEMPO_EXPRESSIONS.has(marks.expression) ? (['tempo'] as const) : []),
   ...(fermataOf(marks?.articulations) ? (['pause'] as const) : []),
@@ -153,10 +151,14 @@ const groupsOf = (marks: NoteMarks | undefined): readonly Group[] => [
 
 const tempoHere = (state: EditorState) => tempoChangeAt(state.draft, chosenTick(state))
 
+const spanGroups = (state: EditorState): ReadonlySet<Group> =>
+  new Set(chosenSpans(state).map((span) => (span.kind === 'slur' ? 'slurs' : 'dynamics')))
+
 const sharedGroups = (state: EditorState): string =>
   GROUPS.filter(
     (group) =>
       (group === 'tempo' && tempoHere(state) !== undefined) ||
+      spanGroups(state).has(group) ||
       spellNotesAcross(state).every((n) => groupsOf(n.marks).includes(group)),
   ).join(' ')
 
@@ -201,12 +203,12 @@ const read = (state: EditorState) => {
     tempoSet: tempoHere(state) !== undefined,
     tempoApprox: tempoHere(state)?.approx === true,
     tempoWordOnly: tempoHere(state)?.wordOnly === true,
-    hairpinWords: flaggedAs('hairpinWords')(state),
+    words: spanFlaggedAs('words')(state),
     tupletNoNumber: flaggedAs('tupletNoNumber')(state),
     dynamicEditorial: flaggedAs('dynamicEditorial')(state),
     dynamicLinked: flaggedAs('dynamicLinked')(state),
     tupletNoBracket: flaggedAs('tupletNoBracket')(state),
-    pocoAPoco: flaggedAs('pocoAPoco')(state),
+    pocoAPoco: spanFlaggedAs('pocoAPoco')(state),
     speedSet: notes.some((n) => n.marks?.finalSpeed !== undefined),
     levelSet: notes.some((n) => n.marks?.level !== undefined),
     sizeSet: notes.some((n) => n.marks?.markSize !== undefined),
@@ -220,9 +222,9 @@ const read = (state: EditorState) => {
     noStem: flaggedAs('noStem')(state),
     noHead: flaggedAs('noHead')(state),
     noAccid: flaggedAs('noAccid')(state),
-    slurDashed: flaggedAs('slurDashed')(state),
+    dashed: spanFlaggedAs('dashed')(state),
     tieDashed: flaggedAs('tieDashed')(state),
-    niente: flaggedAs('niente')(state),
+    niente: spanFlaggedAs('niente')(state),
     fingerCautionary: flaggedAs('fingerCautionary')(state),
     uncautioned: flaggedAs('uncautioned')(state),
     laissezVibrer: flaggedAs('laissezVibrer')(state),
@@ -233,9 +235,12 @@ const read = (state: EditorState) => {
     beamCentred: flaggedAs('beamCentred')(state),
     beamletLeft: flaggedAs('beamletLeft')(state),
     beamletRight: flaggedAs('beamletRight')(state),
-    hairpinPoco: flaggedAs('hairpinPoco')(state),
-    hairpinMolto: flaggedAs('hairpinMolto')(state),
-    applies: PANEL_FLAGS.filter((flag) => flagApplies(flag)(state)).join(' '),
+    poco: spanFlaggedAs('poco')(state),
+    molto: spanFlaggedAs('molto')(state),
+    applies: [
+      ...PANEL_FLAGS.filter((flag) => flagApplies(flag)(state)),
+      ...SPAN_FLAGS.filter((flag) => spanFlagApplies(flag)(state)),
+    ].join(' '),
     sized: notes.some((n) => n.marks?.dynamic !== undefined || n.marks?.text !== undefined),
     moving: notes.some((n) => movesTempo(n.marks?.expression)),
   }
@@ -255,6 +260,14 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     label,
     active: now[id],
     clear: { type: 'flag', flag: id },
+    shown: applies.has(id),
+  })
+  const spanFlag = (id: SpanFlag, group: Group, label: string): Row => ({
+    id,
+    group,
+    label,
+    active: now[id],
+    clear: { type: 'spanFlag', flag: id },
     shown: applies.has(id),
   })
   const tempoFlag = (id: TempoFlag, active: boolean, label: string): Row => ({
@@ -411,7 +424,7 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     flag('noHead', 'notes', t('hideNotehead')),
     flag('uncautioned', 'accidentals', t('suppressCourtesy')),
     flag('noAccid', 'accidentals', t('hideAccidental')),
-    flag('slurDashed', 'slurs', t('dashedSlur')),
+    spanFlag('dashed', 'slurs', t('dashedSlur')),
     flag('tieDashed', 'ties', t('dashedTie')),
     {
       id: 'markSize',
@@ -431,11 +444,11 @@ export function PropertiesPanel({ stacked = false }: { stacked?: boolean }) {
     tempoFlag('wordOnly', now.tempoWordOnly, t('tempoWordOnly')),
     flag('dynamicEditorial', 'dynamics', t('dynamicEditorial')),
     flag('dynamicLinked', 'dynamics', t('dynamicLinked')),
-    flag('niente', 'dynamics', t('niente')),
-    flag('hairpinWords', 'dynamics', t('hairpinWords')),
-    flag('pocoAPoco', 'dynamics', t('pocoAPoco')),
-    flag('hairpinPoco', 'dynamics', t('hairpinPoco')),
-    flag('hairpinMolto', 'dynamics', t('hairpinMolto')),
+    spanFlag('niente', 'dynamics', t('niente')),
+    spanFlag('words', 'dynamics', t('hairpinWords')),
+    spanFlag('pocoAPoco', 'dynamics', t('pocoAPoco')),
+    spanFlag('poco', 'dynamics', t('hairpinPoco')),
+    spanFlag('molto', 'dynamics', t('hairpinMolto')),
     flag('fingerCautionary', 'fingering', t('cautionaryFingering')),
     flag('tupletNoNumber', 'tuplets', t('tupletNoNumber')),
     flag('tupletNoBracket', 'tuplets', t('tupletNoBracket')),

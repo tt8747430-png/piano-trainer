@@ -59,7 +59,9 @@ import {
   type PedalEvent,
   PEDAL_LEVELS,
   type PedalLevel,
-  type SlurStart,
+  type CurveSide,
+  type HairpinSpan,
+  type Span,
   type SpelledNote,
   type Syllable,
   type TempoChange,
@@ -156,6 +158,12 @@ export interface ReadBar extends BarMarks {
   readonly rehearsal?: string
 }
 
+export interface ReadSpan {
+  readonly staff: number
+  readonly voice?: string
+  readonly span: Span
+}
+
 export interface ReadScore {
   readonly title?: string
   readonly composer?: string
@@ -176,6 +184,7 @@ export interface ReadScore {
   readonly staves: readonly ReadStaff[]
   readonly bars: readonly ReadBar[]
   readonly notes: readonly ReadNote[]
+  readonly spans: readonly ReadSpan[]
   readonly pedal: readonly PedalEvent[]
   readonly chords: readonly {
     readonly startTick: Tick
@@ -207,8 +216,31 @@ const TYPE_VALUES: Readonly<Record<string, string>> = {
   '16th': '16',
 }
 
-const slurSide = (attrs: Readonly<Record<string, string>>): SlurStart =>
-  attrs.placement === 'above' || attrs.placement === 'below' ? attrs.placement : true
+const slurSide = (attrs: Readonly<Record<string, string>>): CurveSide | undefined =>
+  attrs.placement === 'above' || attrs.placement === 'below' ? attrs.placement : undefined
+
+interface SlurFlag {
+  readonly type: 'start' | 'stop'
+  readonly number: string
+  readonly side?: CurveSide
+  readonly dashed?: true
+  readonly hidden?: true
+}
+
+function slurFlagOf(attrs: Readonly<Record<string, string>>): SlurFlag | null {
+  const type = attrs.type
+  if (type !== 'start' && type !== 'stop') return null
+  const side = slurSide(attrs)
+  return {
+    type,
+    number: attrs.number ?? '1',
+    ...(type === 'start' && side ? { side } : {}),
+    ...(type === 'start' && attrs['line-type'] === 'dashed' ? { dashed: true } : {}),
+    ...(type === 'start' && attrs['print-object'] === 'no' ? { hidden: true } : {}),
+  }
+}
+
+type HairpinOpening = Omit<HairpinSpan, 'from' | 'to' | 'voice'>
 
 const tremoloOf = (strokes: number): Ornament =>
   strokes <= 1
@@ -230,18 +262,15 @@ const EXPRESSION_BY_GLYPH = new Map<string, Expression>(
 
 const HAIRPIN_WORDS = /^(poco a poco )?(?:(poco|molto) )?(cresc|dim)$/
 
-function hairpinWordsOf(words: string): NoteMarks | null {
+function hairpinWordsOf(words: string): HairpinOpening | null {
   const read = HAIRPIN_WORDS.exec(words)
   if (!read) return null
   return {
-    hairpin: read[3] === 'cresc' ? 'cresc' : 'dim',
-    hairpinWords: true,
+    kind: 'hairpin',
+    form: read[3] === 'cresc' ? 'cresc' : 'dim',
+    words: true,
     ...(read[1] ? { pocoAPoco: true } : {}),
-    ...(read[2] === 'poco'
-      ? { hairpinPoco: true }
-      : read[2] === 'molto'
-        ? { hairpinMolto: true }
-        : {}),
+    ...(read[2] === 'poco' ? { poco: true } : read[2] === 'molto' ? { molto: true } : {}),
   }
 }
 
@@ -405,6 +434,21 @@ interface Building {
   lyrics: Lyric[]
   tieStart: boolean
   tieStop: boolean
+  slurs: SlurFlag[]
+}
+
+interface RestSlurs {
+  readonly staff: number
+  readonly voice: string
+  readonly tick: Tick
+  readonly slurs: readonly SlurFlag[]
+}
+
+interface OpenWedge {
+  readonly staff: number
+  readonly voice: string | undefined
+  readonly from: Tick
+  readonly opening: HairpinOpening
 }
 
 const MOST_VERSES = 12
@@ -466,6 +510,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   const named: NamedPart[] = []
   const notes: Building[] = []
   const pending: Pending[] = []
+  const wedges: ReadSpan[] = []
+  const restSlurs: RestSlurs[] = []
   const lines: LineSpan[] = []
   const pedal: PedalEvent[] = []
   const chords = new Map<Tick, { readonly chord: Chord; readonly look?: ChordLook } | null>()
@@ -557,7 +603,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
     }
     const openLines = new Map<string, LineSpan>()
     const awaiting: Pending[] = []
-    const gradualOpen = new Set<number>()
+    const openWedges = new Map<string, OpenWedge>()
     const graces = new Map<string, GraceNote[]>()
     const verses = new Map<string, number>()
     const last = new Map<string, Building>()
@@ -697,16 +743,29 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               span.arrow = arrow
               openLines.delete(id)
             }
+            const closeWedge = (id: string) => {
+              const open = openWedges.get(id)
+              if (!open) return
+              openWedges.delete(id)
+              if (tick > open.from)
+                wedges.push({
+                  staff: open.staff,
+                  ...(open.voice === undefined ? {} : { voice: open.voice }),
+                  span: { ...open.opening, from: open.from, to: tick },
+                })
+            }
             readDirection(child, {
-              mark: (marks) => {
-                if (marks.hairpinWords) gradualOpen.add(staff)
-                else if (marks.hairpin) gradualOpen.delete(staff)
-                later(marks)
+              mark: later,
+              wedge: (number, opening) => {
+                const id = `wedge ${number}`
+                closeWedge(id)
+                if (opening) openWedges.set(id, { staff, voice, from: tick, opening })
               },
-              gradualEnd: () => {
-                if (!gradualOpen.delete(staff)) return
-                later({ hairpin: 'end' })
+              gradual: (opening) => {
+                closeWedge(`words ${staff}`)
+                openWedges.set(`words ${staff}`, { staff, voice, from: tick, opening })
               },
+              gradualEnd: () => closeWedge(`words ${staff}`),
               pedal: (kind, level) =>
                 pedal.push({ tick, kind, ...(level === undefined ? {} : { level }) }),
               octave: (line) =>
@@ -794,6 +853,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               awaiting.splice(awaiting.indexOf(entry), 1)
             }
             if (read.kind === 'rest') {
+              if (read.slurs.length > 0)
+                restSlurs.push({ staff, voice, tick: start + Math.round(at), slurs: read.slurs })
               at += read.ticks
               break
             }
@@ -840,9 +901,11 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
               }),
               tieStart: read.tieStart,
               tieStop: read.tieStop,
+              slurs: read.chord ? [] : read.slurs,
             }
             if (read.chord && before) {
               building.marks = { ...before.marks, ...building.marks }
+              before.slurs.push(...read.slurs)
             }
             if (!read.chord) {
               last.set(voice, building)
@@ -869,6 +932,8 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
   applyLines(notes, lines)
   const joined = joinTies(notes)
   applyDirections(joined, pending)
+  const slurred = slursOf(joined, restSlurs, staves)
+  const spans = [...slurred.spans, ...wedges.map((each) => voicedSpan(each, joined))]
   const read: ReadNote[] = joined.map((n) => {
     const { lyrics: _lyrics, tieStart: _start, tieStop: _stop, marks, finger, ...rest } = n
     return {
@@ -877,7 +942,7 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       ...(Object.keys(marks).length > 0 ? { marks } : {}),
     }
   })
-  withLyrics(joined, read)
+  withLyrics(joined, read, slurred.ends)
 
   const appData = childrenOf(
     childAt(root, 'identification', 'miscellaneous') ?? root,
@@ -940,6 +1005,9 @@ export function readMusicXml(source: string, concert: ReadonlySet<number> = new 
       ticks,
     })),
     notes: read.sort((a, b) => a.startTick - b.startTick || a.staff - b.staff || a.midi - b.midi),
+    spans: spans.sort(
+      (a, b) => a.staff - b.staff || a.span.from - b.span.from || b.span.to - a.span.to,
+    ),
     pedal: pedalLine(pedal),
     chords: [...chords]
       .sort(([a], [b]) => a - b)
@@ -1060,6 +1128,8 @@ function bracketOf(form: string | undefined, end: string | undefined): BracketLi
 
 interface DirectionReader {
   readonly mark: (marks: NoteMarks) => void
+  readonly wedge: (number: string, opening: HairpinOpening | null) => void
+  readonly gradual: (opening: HairpinOpening) => void
   readonly gradualEnd: () => void
   readonly pedal: (kind: Pedal, level: PedalLevel | undefined) => void
   readonly octave: (line: OctaveLine | undefined) => void
@@ -1139,10 +1209,17 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
         }
         case 'wedge': {
           const kind = child.attrs.type
-          read.mark({
-            hairpin: kind === 'crescendo' ? 'cresc' : kind === 'diminuendo' ? 'dim' : 'end',
-            ...(child.attrs.niente === 'yes' ? { niente: true } : {}),
-          })
+          const form = kind === 'crescendo' ? 'cresc' : kind === 'diminuendo' ? 'dim' : null
+          if (kind === 'continue') break
+          read.wedge(
+            child.attrs.number ?? '1',
+            form && {
+              kind: 'hairpin',
+              form,
+              ...(child.attrs.niente === 'yes' ? { niente: true } : {}),
+              ...(child.attrs['print-object'] === 'no' ? { hidden: true } : {}),
+            },
+          )
           break
         }
         case 'octave-shift': {
@@ -1184,7 +1261,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           if (words === '') break
           const gradual = dashes?.attrs.type === 'start' ? hairpinWordsOf(words) : null
           if (gradual) {
-            read.mark(gradual)
+            read.gradual(gradual)
             break
           }
           if (withDynamic) {
@@ -1269,7 +1346,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
 
 type NoteRead =
   | { kind: 'skip'; ticks: Tick; chord: boolean; grace: boolean }
-  | { kind: 'rest'; ticks: Tick; staff: number; voice: string }
+  | { kind: 'rest'; ticks: Tick; staff: number; voice: string; slurs: SlurFlag[] }
   | {
       kind: 'note'
       ticks: Tick
@@ -1287,6 +1364,7 @@ type NoteRead =
       tieStart: boolean
       tieStop: boolean
       leftOut: number
+      slurs: SlurFlag[]
     }
 
 const TYPE_QUARTERS: Readonly<Record<string, number>> = {
@@ -1353,7 +1431,10 @@ function readNote(
   const voice = textAt(note, 'voice') ?? '1'
   if (childOf(note, 'cue') || childOf(note, 'unpitched'))
     return { kind: 'skip', ticks, chord, grace }
-  if (childOf(note, 'rest')) return { kind: 'rest', ticks, staff, voice }
+  const slurs = childrenOf(note, 'notations').flatMap((notations) =>
+    childrenOf(notations, 'slur').flatMap((slur) => slurFlagOf(slur.attrs) ?? []),
+  )
+  if (childOf(note, 'rest')) return { kind: 'rest', ticks, staff, voice, slurs }
   const pitch = childOf(note, 'pitch')
   const step = pitch && textAt(pitch, 'step')
   const octave = pitch && numberAt(pitch, 'octave')
@@ -1424,12 +1505,6 @@ function readNote(
             marks.tupletSide = child.attrs.placement
           break
         }
-        case 'slur':
-          if (child.attrs.type === 'start') marks.slurStart = slurSide(child.attrs)
-          if (child.attrs.type === 'start' && child.attrs['line-type'] === 'dashed')
-            marks.slurDashed = true
-          if (child.attrs.type === 'stop') marks.slurEnd = true
-          break
         case 'articulations':
           for (const each of child.children) {
             if (typeof each === 'string') continue
@@ -1564,6 +1639,7 @@ function readNote(
     tieStart,
     tieStop,
     leftOut,
+    slurs,
   }
 }
 
@@ -1584,7 +1660,7 @@ function joinTies(notes: readonly Building[]): Building[] {
     const from = fromId === undefined ? undefined : open.get(fromId)
     if (n.tieStop && fromId !== undefined && from) {
       from.durationTicks += n.durationTicks
-      if (n.marks.slurEnd) from.marks.slurEnd = true
+      from.slurs.push(...n.slurs.filter((slur) => slur.type === 'stop'))
       open.delete(fromId)
       if (n.tieStart) open.set(id, from)
       continue
@@ -1595,6 +1671,67 @@ function joinTies(notes: readonly Building[]): Building[] {
     else open.delete(id)
   }
   return kept
+}
+
+function slursOf(
+  notes: readonly Building[],
+  rests: readonly RestSlurs[],
+  staves: readonly { readonly part: number }[],
+): { readonly spans: ReadSpan[]; readonly ends: Set<Building> } {
+  const events = [
+    ...notes.map((n) => ({
+      staff: n.staff,
+      voice: n.voice,
+      tick: n.startTick,
+      slurs: n.slurs,
+      note: n,
+    })),
+    ...rests.map((rest) => ({ ...rest, note: undefined })),
+  ]
+    .filter((event) => event.slurs.length > 0)
+    .sort((a, b) => a.tick - b.tick)
+  const open = new Map<
+    string,
+    { readonly event: (typeof events)[number]; readonly flag: SlurFlag }
+  >()
+  const spans: ReadSpan[] = []
+  const ends = new Set<Building>()
+  for (const event of events) {
+    const part = staves[event.staff]?.part ?? 0
+    for (const flag of event.slurs.filter((each) => each.type === 'stop')) {
+      const id = `${part} ${flag.number}`
+      const from = open.get(id)
+      if (!from || from.event.tick >= event.tick) continue
+      open.delete(id)
+      if (event.note) ends.add(event.note)
+      spans.push({
+        staff: from.event.staff,
+        voice: from.event.voice,
+        span: {
+          kind: 'slur',
+          from: from.event.tick,
+          to: event.tick,
+          ...(from.flag.side ? { side: from.flag.side } : {}),
+          ...(from.flag.dashed ? { dashed: true } : {}),
+          ...(from.flag.hidden ? { hidden: true } : {}),
+        },
+      })
+    }
+    for (const flag of event.slurs.filter((each) => each.type === 'start'))
+      open.set(`${part} ${flag.number}`, { event, flag })
+  }
+  return { spans, ends }
+}
+
+function voicedSpan(read: ReadSpan, notes: readonly Building[]): ReadSpan {
+  if (read.voice !== undefined) return read
+  const next = notes
+    .filter((n) => n.staff === read.staff && n.startTick >= read.span.from)
+    .reduce<Building | undefined>(
+      (best, n) => (best === undefined || n.startTick < best.startTick ? n : best),
+      undefined,
+    )
+  return next ? { ...read, voice: next.voice } : read
 }
 
 function applyLines(notes: readonly Building[], lines: readonly LineSpan[]) {
@@ -1637,7 +1774,7 @@ function applyDirections(notes: readonly Building[], pending: readonly Pending[]
   }
 }
 
-function withLyrics(notes: readonly Building[], read: ReadNote[]) {
+function withLyrics(notes: readonly Building[], read: ReadNote[], slurEnds: ReadonlySet<Building>) {
   const sings = notes.map((n, i) => ({ n, i })).filter(({ n }) => n.lyrics.length > 0)
   if (sings.length === 0) return
   const explicit = notes.some((n) =>
@@ -1676,7 +1813,7 @@ function withLyrics(notes: readonly Building[], read: ReadNote[]) {
             } else if (explicit || on.startTick > end) break
             else {
               held += 1
-              if (on.marks.slurEnd) break
+              if (slurEnds.has(on)) break
             }
             end = on.startTick + on.durationTicks
           }
