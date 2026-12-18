@@ -1,6 +1,7 @@
 import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
 import { isOneOf } from '@/shared/lib'
 import type { HandNote, Performance } from '@/shared/lib/arrangement'
+import type { Syllable } from '@/shared/lib/music'
 import {
   OTHER_VOICES,
   type Clef,
@@ -145,6 +146,7 @@ export interface DraftChord {
   readonly chord: Chord
   readonly method?: string
   readonly look?: ChordLook
+  readonly words?: Syllable
 }
 
 export interface DraftBar extends BarMarks {
@@ -233,8 +235,14 @@ export function readDraft(music: PieceMusic): Draft {
           const ticks = beatsToTicks(bar.beats)
           tick += ticks
           let at = 0
-          const chords = bar.chords.map(({ beats, method, look, words: _words, ...chord }) => {
-            const placed = { at, chord, ...(method ? { method } : {}), ...(look ? { look } : {}) }
+          const chords = bar.chords.map(({ beats, method, look, words, ...chord }) => {
+            const placed = {
+              at,
+              chord,
+              ...(method ? { method } : {}),
+              ...(look ? { look } : {}),
+              ...(words ? { words } : {}),
+            }
             at += beatsToTicks(beats)
             return placed
           })
@@ -336,11 +344,12 @@ const barCount = (sections: readonly { readonly lines: readonly (readonly DraftB
 
 function chartBar(bar: DraftBar) {
   return {
-    chords: chordsAt(bar).map(({ chord, ticks, method, look }) => ({
+    chords: chordsAt(bar).map(({ chord, ticks, method, look, words }) => ({
       ...chord,
       beats: ticks / TICKS_PER_BEAT,
       ...(method ? { method } : {}),
       ...(look ? { look } : {}),
+      ...(words ? { words } : {}),
     })),
     beats: bar.ticks / TICKS_PER_BEAT,
     ...barMarksOf(bar),
