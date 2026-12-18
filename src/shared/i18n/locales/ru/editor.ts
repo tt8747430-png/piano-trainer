@@ -924,6 +924,7 @@ export const editor: LocaleResources['editor'] = {
     next: 'Следующий голос',
     numbered: 'Голос {{n}}',
     exchange: 'Поменять голоса местами',
+    moveTo: 'Перенести в голос {{n}}',
     swapStaves: 'Поменять нотоносцы местами',
   },
   mode: {

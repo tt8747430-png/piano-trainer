@@ -377,6 +377,7 @@ export type EditorAction =
   | { readonly type: 'realize' }
   | { readonly type: 'nameChords'; readonly everyBar?: true }
   | { readonly type: 'exchangeVoices' }
+  | { readonly type: 'changeVoice'; readonly to: NoteVoice }
   | { readonly type: 'swapHands' }
   | { readonly type: 'ossia'; readonly edit: OssiaEdit }
   | { readonly type: 'removeTime' }

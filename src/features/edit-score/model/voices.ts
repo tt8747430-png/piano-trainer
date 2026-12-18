@@ -19,8 +19,11 @@ import {
 } from '@/shared/lib/music'
 import { notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
+import { selectedStaves } from './chord-note'
+import { chosenNotes } from './chosen'
 import { pasteVoiceOf } from './clip-edits'
 import type { EditorAction, EditorState, Selection } from './state'
+import { commit } from './history'
 import { barsSpan } from './timeline'
 
 const IN_A_VOICE: ReadonlySet<EditorAction['type']> = new Set([
@@ -203,6 +206,31 @@ export function exchangeVoices(draft: Draft, layer: NoteLayer, { from, to }: Bar
     layer,
     notes.map((n) => (inside(n) ? writtenIn(n, exchangedVoice(voiceOf(n))) : n)),
   )
+}
+
+export function voiceChanged(state: EditorState, to: NoteVoice): Draft {
+  return selectedStaves(state.draft, state.layer, state.selection).reduce((draft, layer) => {
+    const chosen = new Set(chosenNotes({ ...state, draft, layer }))
+    const notes = notesOf(draft, layer)
+    return notes.some((n) => chosen.has(n) && voiceOf(n) !== to)
+      ? withNotes(
+          draft,
+          layer,
+          notes.map((n) => (chosen.has(n) ? writtenIn(n, to) : n)),
+        )
+      : draft
+  }, state.draft)
+}
+
+const keptIn = (selection: Selection | null, to: NoteVoice): Selection | null =>
+  selection?.keep?.startsWith('voice') ? { ...selection, keep: KEEP_VOICE[to] } : selection
+
+export function changedVoice(state: EditorState, to: NoteVoice): EditorState {
+  if (state.layer === 'chords') return state
+  return commit(state, voiceChanged(state, to), {
+    struck: null,
+    selection: keptIn(state.selection, to),
+  })
 }
 
 export function swapHands(draft: Draft, range: BarRange): Draft {

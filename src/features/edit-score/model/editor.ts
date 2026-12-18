@@ -69,6 +69,7 @@ import {
   createdVoice,
   editedInVoice,
   editsAVoice,
+  changedVoice,
   exchangeVoices,
   nextVoice,
   swapHands,
@@ -1226,6 +1227,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(state, (d, l) => fillSlashes(d, l, chosenBars(state)))
     case 'removeTime':
       return timeRemoved(state)
+    case 'changeVoice':
+      return changedVoice(state, action.to)
     case 'exchangeVoices':
       return layer !== 'chords'
         ? commit(state, exchangeVoices(draft, layer, chosenBars(state)), {

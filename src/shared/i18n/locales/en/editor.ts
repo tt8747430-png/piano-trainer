@@ -909,6 +909,7 @@ export const editor = {
     next: 'Next voice',
     numbered: 'Voice {{n}}',
     exchange: 'Exchange voices',
+    moveTo: 'Move to voice {{n}}',
     swapStaves: 'Swap staves',
   },
   mode: {

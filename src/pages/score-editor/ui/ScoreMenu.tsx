@@ -20,6 +20,7 @@ import {
 } from '@/features/edit-score'
 import { layerStaff } from '@/entities/piece'
 import { cn, SLOT_HOOK, useLongPress, useSetSearch } from '@/shared/lib'
+import { NOTE_VOICES } from '@/shared/lib/music'
 import { markIdsAt } from '@/shared/lib/notation'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
@@ -408,6 +409,9 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                 {sub(t('scoreMenu.voices'), [
                   item(t('voice.next'), act({ type: 'voice' }), toolKeys('nextVoice')),
                   item(t('voice.exchange'), act({ type: 'exchangeVoices' })),
+                  ...NOTE_VOICES.map((to) =>
+                    item(t('voice.moveTo', { n: to }), act({ type: 'changeVoice', to })),
+                  ),
                   item(t('voice.swapStaves'), act({ type: 'swapHands' })),
                 ])}
               </DropdownMenuGroup>
