@@ -52,7 +52,7 @@ leftovers … workarounds … backwards compatibility. Everything must be clean.
 - published-version lookup written twice; `?? t('version.level.original')`
 - learner's version called "own" (use-song-versions, PlayCards, player.ts group.own)
 
-## F. Learner-made own/my/mine outside these commits
+## F. Learner-made own/my/mine outside these commits: done as refactors, not renames. Patterns (a0b07b687), progressions (53df95c12) and songs (f400e494a, 218f87914) read through one repository each and no screen asks where an item is from; chord sheets' list is sheets (9a9ae50b3); the Made by you screen is gone (080225983). Renames only, because nothing was split: folders' PersonalFolderId (401ad8a8e; the real fix is the one Collection, T6 step 7), the Songs view library/explore (55039f065). Left for the id stage (T6 step 6, in progress): the saved ids own-lesson-N, own-course-N, my-N, mine-N and the shared-folder format's kind 'own'.
 
 - chord sheets: my-sheets.ts, mine, selectMine, saveAsMine
 - ownSongs; OwnFolderId/ownFolderId/OWN_FOLDER_ID/OWN_LOOK; OWN_ID (pattern, piece, practice-library); ownSongsAddedLongAgo
