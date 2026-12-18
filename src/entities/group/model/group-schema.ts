@@ -1,9 +1,8 @@
 import * as v from 'valibot'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
-import { PAGE_PICTURES, PAINTS } from '@/shared/ui'
+import { PAGE_PICTURE_IDS, PAINTS } from '@/shared/ui'
 
 export const SHELF_ICONS = ['hand', 'book'] as const
-const PICTURES = Object.keys(PAGE_PICTURES) as (keyof typeof PAGE_PICTURES)[]
 
 const GROUP_LISTS = [
   'progression-style',
@@ -25,7 +24,7 @@ export const groupSchema = v.pipe(
     name: textFor(true),
     shelf: v.optional(filledText),
     paint: v.optional(v.picklist(PAINTS)),
-    picture: v.optional(v.picklist(PICTURES)),
+    picture: v.optional(v.picklist(PAGE_PICTURE_IDS)),
     icon: v.optional(v.picklist(SHELF_ICONS)),
   }),
   v.check(
