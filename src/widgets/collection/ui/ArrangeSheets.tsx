@@ -1,20 +1,16 @@
 import { Check, Folder, FolderPlus } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useCollections } from '@/entities/library'
 import {
   ARRANGED_NAME_MAX,
   renameItem,
   renamePlace,
+  shelve,
   usePracticeLibraryStoreApi,
   type ArrangedPlace,
 } from '@/entities/practice-library'
-import {
-  arrangeLibrary,
-  makeLibraryFolder,
-  useMoveItem,
-  type ArrangeSheet,
-  type LibraryKind,
-} from '@/features/manage-items'
+import { useMoveItem, type ArrangeSheet, type LibraryKind } from '@/features/manage-items'
 import { NewSheet, say, Sheet, SheetContent } from '@/shared/ui'
 
 export function NameSheet({
@@ -28,13 +24,18 @@ export function NameSheet({
 }) {
   const { t } = useTranslation('practice')
   const store = usePracticeLibraryStoreApi()
+  const collections = useCollections(kind)
   const [name, setName] = useState(sheet.kind === 'newFolder' ? '' : sheet.name)
   const save = () => {
     if (sheet.kind === 'newFolder') {
-      if (makeLibraryFolder(store, kind, name)) say(t('library.edit.made', { name: name.trim() }))
+      if (collections.making?.create({ name })) say(t('library.edit.made', { name: name.trim() }))
     } else if (sheet.kind === 'renameItem')
-      arrangeLibrary(store, kind, (each) => renameItem(each, sheet.id, name))
-    else arrangeLibrary(store, kind, (each) => renamePlace(each, sheet.id, name))
+      shelve(store, kind, (each) => renameItem(each, sheet.id, name))
+    else {
+      const editing = collections.editing(sheet.id)
+      if (editing) editing.rename(sheet.id, name)
+      else shelve(store, kind, (each) => renamePlace(each, sheet.id, name))
+    }
     onClose()
   }
   return (

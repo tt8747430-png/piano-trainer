@@ -11,11 +11,12 @@ import { useTranslation } from 'react-i18next'
 import {
   orderItems,
   orderPlaces,
+  shelve,
   usePracticeLibraryStoreApi,
   type ArrangedPlace,
+  type PracticeShelf,
 } from '@/entities/practice-library'
 import {
-  arrangeLibrary,
   type LibraryItem,
   libraryFoldId,
   type LibraryKind,
@@ -72,7 +73,7 @@ export function ArrangeList({
   const sensors = useDragSensors()
   const rowsOf = (place: string) =>
     items.filter((item) => item.group === place).map((item) => item.id)
-  const change = (apply: Parameters<typeof arrangeLibrary>[2]) => arrangeLibrary(store, kind, apply)
+  const change = (apply: (shelf: PracticeShelf) => PracticeShelf) => shelve(store, kind, apply)
   const held = readArrangeId(inHand)
   const heldPlace = held?.kind === 'place' ? places.find((place) => place.id === held.place) : null
   const heldRow = held?.kind === 'row' ? items.find((item) => item.id === held.id) : null
@@ -106,7 +107,7 @@ export function ArrangeList({
         name={place.name}
         mark={place.hidden ? t('library.edit.hiddenPlace') : undefined}
         count={rows.length}
-        menu={<PlaceMenu place={place} change={change} onSheet={onSheet} />}
+        menu={<PlaceMenu kind={kind} place={place} change={change} onSheet={onSheet} />}
       >
         {rows.length > 0 ? (
           <SortableContext

@@ -7,12 +7,10 @@ export {
   type PracticeLibraryStore,
 } from './model/store'
 export {
-  addFolder,
   ARRANGED_NAME_MAX,
   arrangedItems,
   arrangedName,
   arrangedPlaces,
-  deleteFolder,
   moveItem,
   orderItems,
   orderPlaces,
@@ -23,10 +21,9 @@ export {
   type ArrangedLibrary,
   type ArrangedPlace,
   type Arrangement,
-  shelfOf,
-  type PracticeCollection,
   type PracticeShelf,
 } from './model/arrangement'
+export { practiceCollectionSource, shelve } from './model/collections'
 export {
   selectArrangement,
   selectRecent,

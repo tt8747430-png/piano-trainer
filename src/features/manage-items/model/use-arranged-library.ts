@@ -6,12 +6,13 @@ import {
   moveItem,
   renameItem,
   setItemHidden,
+  shelve,
   usePracticeLibraryStoreApi,
   usePracticeShelf,
   type ArrangedPlace,
+  type PracticeShelf,
 } from '@/entities/practice-library'
 import { sayUndo } from '@/shared/ui'
-import { arrangeLibrary } from '../arrange-library'
 import { HIDDEN, PERSONAL, type LibraryGroup, type LibraryItem } from './library-view'
 import type { LibraryKind } from './library-words'
 
@@ -77,7 +78,7 @@ export function useArrangedLibrary({
   const { t } = useTranslation('practice')
   const store = usePracticeLibraryStoreApi()
   const arranged = useLibraryArrangement({ kind, items, groups })
-  const change = (apply: Parameters<typeof arrangeLibrary>[2]) => arrangeLibrary(store, kind, apply)
+  const change = (apply: (shelf: PracticeShelf) => PracticeShelf) => shelve(store, kind, apply)
   const rows = arranged.items.map((item): LibraryItem => {
     const setHidden = (hidden: boolean) => {
       if (item.hide) item.hide.toggle()
@@ -150,14 +151,14 @@ export function useMoveItem(kind: LibraryKind) {
   const { t } = useTranslation('practice')
   const store = usePracticeLibraryStoreApi()
   return (item: { id: string; name: string; home: string }, to: ArrangedPlace) => {
+    const state = store.getState()
     const before =
-      store
-        .getState()
-        .collections.find((each) => each.kind === kind && each.items.includes(item.id))?.id ??
+      state.collections.find((each) => each.kind === kind && each.items.includes(item.id))?.id ??
+      state.arrangements[kind].placed[item.id] ??
       item.home
-    arrangeLibrary(store, kind, (each) => moveItem(each, item.id, to.id, item.home))
+    shelve(store, kind, (each) => moveItem(each, item.id, to.id, item.home))
     sayUndo(t('library.edit.moved', { name: item.name, place: to.name }), () =>
-      arrangeLibrary(store, kind, (each) => moveItem(each, item.id, before, item.home)),
+      shelve(store, kind, (each) => moveItem(each, item.id, before, item.home)),
     )
   }
 }

@@ -1,31 +1,32 @@
 import { Ellipsis, Eye, EyeOff, PencilLine, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { isPersonalCollectionId } from '@/entities/library'
-import { deleteFolder, setPlaceHidden, type ArrangedPlace } from '@/entities/practice-library'
-import { type arrangeLibrary, type ArrangeSheet } from '@/features/manage-items'
+import { useCollectionEditing } from '@/entities/library'
+import { setPlaceHidden, type ArrangedPlace, type PracticeShelf } from '@/entities/practice-library'
+import type { ArrangeSheet, LibraryKind } from '@/features/manage-items'
 import { ActionMenu, confirm } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
 
 export function PlaceMenu({
+  kind,
   place,
   change,
   onSheet,
 }: {
+  kind: LibraryKind
   place: ArrangedPlace
-  change: (apply: Parameters<typeof arrangeLibrary>[2]) => void
+  change: (apply: (shelf: PracticeShelf) => PracticeShelf) => void
   onSheet: (sheet: ArrangeSheet) => void
 }) {
   const { t } = useTranslation('practice')
-  const askDelete = async () => {
-    if (!isPersonalCollectionId(place.id)) return
-    const id = place.id
+  const editing = useCollectionEditing(kind, place.id)
+  const askDelete = async (remove: (id: string) => boolean) => {
     const yes = await confirm({
       title: t('library.edit.deleteFolder.title', { name: place.name }),
       body: t('library.edit.deleteFolder.body'),
       action: t('library.edit.deleteFolder.action'),
       destructive: true,
     })
-    if (yes) change((each) => deleteFolder(each, id))
+    if (yes) remove(place.id)
   }
   return (
     <ActionMenu
@@ -60,17 +61,17 @@ export function PlaceMenu({
               icon: EyeOff,
               onSelect: () => change((each) => setPlaceHidden(each, place.id, true)),
             },
-        ...(place.builtIn
-          ? []
-          : [
+        ...(editing
+          ? [
               {
                 key: 'delete',
                 label: t('library.edit.deleteFolder.action'),
                 icon: Trash2,
                 destructive: true,
-                onSelect: () => void askDelete(),
+                onSelect: () => void askDelete(editing.remove),
               },
-            ]),
+            ]
+          : []),
       ]}
     />
   )

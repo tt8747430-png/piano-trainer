@@ -7,11 +7,7 @@ import {
   type PersonalProgression,
   type PersonalProgressionId,
 } from '@/entities/progression-library/@x/practice-library'
-import {
-  isPersonalCollectionId,
-  nextCollectionNumber,
-  readCollection,
-} from '@/entities/library/@x/practice-library'
+import { nextFolderNumber, readCollection } from '@/entities/library/@x/practice-library'
 import {
   createSavedStore,
   isRecord,
@@ -151,12 +147,14 @@ function sanitize(persisted: unknown): PracticeLibraryState {
       ? saved.nextProgression
       : 1
   const arrangements = isRecord(saved.arrangements) ? saved.arrangements : {}
-  const kept: Record<ArrangedLibrary, Arrangement> = {
-    exercises: arrangement(arrangements.exercises),
-    accompaniment: arrangement(arrangements.accompaniment),
-    progressions: arrangement(arrangements.progressions),
-  }
   const collections = collectionsOf(saved.collections)
+  const foldersOf = (library: ArrangedLibrary) =>
+    new Set(collections.flatMap((each) => (each.kind === library ? [each.id] : [])))
+  const kept: Record<ArrangedLibrary, Arrangement> = {
+    exercises: arrangement(arrangements.exercises, foldersOf('exercises')),
+    accompaniment: arrangement(arrangements.accompaniment, foldersOf('accompaniment')),
+    progressions: arrangement(arrangements.progressions, foldersOf('progressions')),
+  }
   const recent = isRecord(saved.recent) ? saved.recent : {}
   const recentOf = (library: ArrangedLibrary): string[] => ids(recent[library]).slice(0, RECENT_MAX)
   return {
@@ -170,7 +168,7 @@ function sanitize(persisted: unknown): PracticeLibraryState {
     nextProgression: Math.max(next, past, 1),
     arrangements: kept,
     collections,
-    nextFolder: nextCollectionNumber(collections, saved.nextFolder),
+    nextFolder: nextFolderNumber(collections, saved.nextFolder),
   }
 }
 
@@ -187,12 +185,29 @@ function names(value: unknown): Record<string, string> {
   )
 }
 
-function arrangement(saved: unknown): Arrangement {
+function arrangement(saved: unknown, folders: ReadonlySet<string>): Arrangement {
   if (!isRecord(saved)) return EMPTY_ARRANGEMENT
+  const placed = isRecord(saved.placed)
+    ? Object.fromEntries(
+        Object.entries(saved.placed).filter(
+          (entry): entry is [string, string] =>
+            isItemId(entry[0]) && isItemId(entry[1]) && !folders.has(entry[1]),
+        ),
+      )
+    : {}
+  const sequence = isRecord(saved.sequence)
+    ? Object.fromEntries(
+        Object.entries(saved.sequence).flatMap(([place, order]) =>
+          isItemId(place) && !folders.has(place) ? [[place, ids(order)]] : [],
+        ),
+      )
+    : {}
   return {
     order: ids(saved.order),
     placeNames: names(saved.placeNames),
     hiddenPlaces: ids(saved.hiddenPlaces),
+    placed,
+    sequence,
     itemNames: names(saved.itemNames),
     hiddenItems: ids(saved.hiddenItems),
   }
@@ -208,21 +223,14 @@ function collectionsOf(saved: unknown): PracticeCollection[] {
         value,
         library,
         {
-          isId: isItemId,
-          name: (name, id) =>
-            isPersonalCollectionId(id)
-              ? typeof name === 'string'
-                ? arrangedName(name)
-                : null
-              : '',
+          name: (name) => (typeof name === 'string' ? arrangedName(name) : null),
           isItem: isItemId,
         },
         taken,
       )
       if (!collection || held.has(collection.id)) return []
-      if (!isPersonalCollectionId(collection.id) && collection.items.length === 0) return []
       held.add(collection.id)
-      return [{ ...collection, parent: null }]
+      return [collection]
     })
   })
 }

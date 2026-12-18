@@ -147,7 +147,7 @@ describe('the practice library save, version 4 to 5', () => {
 const VERSION_5 = PRACTICE_LIBRARY_STEPS[4](VERSION_4_ARRANGED)
 
 describe('the practice library save, version 5 to 6', () => {
-  it('turns each library’s folders, placed items and sequences into collections', () => {
+  it('turns each library’s folders into collections, keeping moves and order in catalog places', () => {
     const { arrangements: _arrangements, ...rest } = VERSION_4_ARRANGED
     const kept = { order: ['folder-1'], placeNames: { shelf: 'Shelf' }, hiddenPlaces: [] }
     expect(PRACTICE_LIBRARY_STEPS[5](VERSION_5)).toStrictEqual({
@@ -160,14 +160,18 @@ describe('the practice library save, version 5 to 6', () => {
         progressions: ['progression-1', 'pop-axis'],
       },
       arrangements: {
-        exercises: { ...kept, hiddenItems: ['my-1'] },
+        exercises: { ...kept, placed: {}, hiddenItems: ['my-1'] },
         accompaniment: {
           ...kept,
+          placed: { 'pattern:waltz': 'shelf' },
+          sequence: {},
           itemNames: { 'pattern:pattern-2': 'Mine' },
           hiddenItems: ['pattern:pattern-3'],
         },
         progressions: {
           ...kept,
+          placed: {},
+          sequence: {},
           itemNames: { 'progression-1': 'Sad' },
           hiddenItems: ['progression-2', 'pop-axis'],
         },
@@ -187,7 +191,6 @@ describe('the practice library save, version 5 to 6', () => {
           parent: null,
           items: ['pattern:pattern-2'],
         },
-        { id: 'shelf', kind: 'accompaniment', name: '', parent: null, items: ['pattern:waltz'] },
         {
           id: 'folder-1',
           kind: 'progressions',
@@ -226,9 +229,9 @@ describe('the practice library store’s steps', () => {
     expect(state.collections.map((each) => [each.kind, each.id, each.items])).toEqual([
       ['exercises', 'folder-1', ['my-1']],
       ['accompaniment', 'folder-1', ['pattern:pattern-2']],
-      ['accompaniment', 'shelf', ['pattern:waltz']],
       ['progressions', 'folder-1', ['progression-1']],
     ])
+    expect(state.arrangements.accompaniment.placed).toEqual({ 'pattern:waltz': 'shelf' })
     expect(storage.getItem(`${PRACTICE_LIBRARY_STORAGE_KEY}.v5`)).toBe(
       JSON.stringify({ state: VERSION_5, version: 5 }),
     )

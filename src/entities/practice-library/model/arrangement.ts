@@ -1,9 +1,8 @@
 import {
   collectionHolding,
-  isPersonalCollectionId,
   itemsMoved,
-  type Collection,
-  type PersonalCollectionId,
+  type CollectionId,
+  type SavedCollection,
 } from '@/entities/library/@x/practice-library'
 
 export const ARRANGED_LIBRARIES = ['exercises', 'accompaniment', 'progressions'] as const
@@ -11,22 +10,24 @@ export type ArrangedLibrary = (typeof ARRANGED_LIBRARIES)[number]
 
 export const ARRANGED_NAME_MAX = 60
 
-export type PracticeCollection = Collection<ArrangedLibrary>
+export type PracticeCollection<K extends ArrangedLibrary = ArrangedLibrary> = SavedCollection<K>
 
 export interface Arrangement {
   readonly order: readonly string[]
   readonly placeNames: Readonly<Record<string, string>>
   readonly hiddenPlaces: readonly string[]
+  readonly placed: Readonly<Record<string, string>>
+  readonly sequence: Readonly<Record<string, readonly string[]>>
   readonly itemNames: Readonly<Record<string, string>>
   readonly hiddenItems: readonly string[]
 }
-
-const isPersonal = (collection: PracticeCollection) => isPersonalCollectionId(collection.id)
 
 export const EMPTY_ARRANGEMENT: Arrangement = {
   order: [],
   placeNames: {},
   hiddenPlaces: [],
+  placed: {},
+  sequence: {},
   itemNames: {},
   hiddenItems: [],
 }
@@ -53,30 +54,24 @@ export function arrangedName(name: string): string | null {
 }
 
 const without = <T>(list: readonly T[], value: T): T[] => list.filter((each) => each !== value)
-const omit = <V>(record: Readonly<Record<string, V>>, key: string): Record<string, V> =>
-  Object.fromEntries(Object.entries(record).filter(([each]) => each !== key))
+const omit = <V>(record: Readonly<Record<string, V>>, keys: readonly string[]): Record<string, V> =>
+  Object.fromEntries(Object.entries(record).filter(([each]) => !keys.includes(each)))
 
 const arranged = (shelf: PracticeShelf, change: (arrangement: Arrangement) => Arrangement) => ({
   ...shelf,
   arrangement: change(shelf.arrangement),
 })
 
+const isFolder = (shelf: PracticeShelf, place: string) =>
+  shelf.collections.some((each) => each.id === place)
+
 export function renamePlace(shelf: PracticeShelf, place: string, name: string): PracticeShelf {
   const kept = arrangedName(name)
-  if (isPersonalCollectionId(place))
-    return kept
-      ? {
-          ...shelf,
-          collections: shelf.collections.map((each) =>
-            each.id === place ? { ...each, name: kept } : each,
-          ),
-        }
-      : shelf
   return arranged(shelf, (arrangement) => ({
     ...arrangement,
     placeNames: kept
       ? { ...arrangement.placeNames, [place]: kept }
-      : omit(arrangement.placeNames, place),
+      : omit(arrangement.placeNames, [place]),
   }))
 }
 
@@ -95,56 +90,76 @@ export const setPlaceHidden = (
 export const orderPlaces = (shelf: PracticeShelf, order: readonly string[]): PracticeShelf =>
   arranged(shelf, (arrangement) => ({ ...arrangement, order: [...new Set(order)] }))
 
-export function addFolder(
+export function withFolder(
   shelf: PracticeShelf,
-  id: PersonalCollectionId,
+  id: CollectionId,
   name: string,
+  items: readonly string[] = [],
 ): PracticeShelf {
   const kept = arrangedName(name)
-  if (!kept || shelf.collections.some((each) => each.id === id)) return shelf
-  return {
-    ...shelf,
-    collections: [
-      ...shelf.collections,
-      { id, kind: shelf.library, name: kept, parent: null, items: [] },
-    ],
-  }
+  if (!kept || isFolder(shelf, id)) return shelf
+  return holdItems(
+    {
+      ...shelf,
+      collections: [
+        ...shelf.collections,
+        { id, kind: shelf.library, name: kept, parent: null, items: [] },
+      ],
+    },
+    id,
+    items,
+  )
 }
 
-export function deleteFolder(shelf: PracticeShelf, id: PersonalCollectionId): PracticeShelf {
-  return {
-    ...arranged(shelf, (arrangement) => ({
-      ...arrangement,
-      order: without(arrangement.order, id),
-      hiddenPlaces: without(arrangement.hiddenPlaces, id),
-    })),
-    collections: shelf.collections.filter((each) => each.id !== id),
-  }
+export function renameFolder(shelf: PracticeShelf, id: CollectionId, name: string): PracticeShelf {
+  const kept = arrangedName(name)
+  return kept
+    ? {
+        ...shelf,
+        collections: shelf.collections.map((each) =>
+          each.id === id ? { ...each, name: kept } : each,
+        ),
+      }
+    : shelf
 }
 
-const holding = (shelf: PracticeShelf, place: string): PracticeCollection[] =>
-  shelf.collections.some((each) => each.id === place)
-    ? [...shelf.collections]
-    : [...shelf.collections, { id: place, kind: shelf.library, name: '', parent: null, items: [] }]
+export const withoutFolder = (shelf: PracticeShelf, id: CollectionId): PracticeShelf => ({
+  ...arranged(shelf, (arrangement) => ({
+    ...arrangement,
+    order: without(arrangement.order, id),
+    hiddenPlaces: without(arrangement.hiddenPlaces, id),
+  })),
+  collections: shelf.collections.filter((each) => each.id !== id),
+})
 
-const kept = (collections: readonly PracticeCollection[]): PracticeCollection[] =>
-  collections.filter((each) => isPersonalCollectionId(each.id) || each.items.length > 0)
+export const holdItems = (
+  shelf: PracticeShelf,
+  id: CollectionId,
+  items: readonly string[],
+): PracticeShelf =>
+  isFolder(shelf, id)
+    ? {
+        ...arranged(shelf, (arrangement) => ({
+          ...arrangement,
+          placed: omit(arrangement.placed, items),
+        })),
+        collections: itemsMoved(shelf.collections, items, id),
+      }
+    : shelf
 
-export const moveItem = (
+export function moveItem(
   shelf: PracticeShelf,
   item: string,
   to: string,
   home: string,
-): PracticeShelf => ({
-  ...shelf,
-  collections: kept(
-    itemsMoved(
-      to === home ? shelf.collections : holding(shelf, to),
-      [item],
-      to === home ? null : to,
-    ),
-  ),
-})
+): PracticeShelf {
+  const out = { ...shelf, collections: itemsMoved(shelf.collections, [item], null) }
+  if (isFolder(shelf, to)) return holdItems(out, to, [item])
+  return arranged(out, (arrangement) => ({
+    ...arrangement,
+    placed: to === home ? omit(arrangement.placed, [item]) : { ...arrangement.placed, [item]: to },
+  }))
+}
 
 export function renameItem(shelf: PracticeShelf, item: string, name: string): PracticeShelf {
   const kept = arrangedName(name)
@@ -152,7 +167,7 @@ export function renameItem(shelf: PracticeShelf, item: string, name: string): Pr
     ...arrangement,
     itemNames: kept
       ? { ...arrangement.itemNames, [item]: kept }
-      : omit(arrangement.itemNames, item),
+      : omit(arrangement.itemNames, [item]),
   }))
 }
 
@@ -168,12 +183,18 @@ export const orderItems = (
   shelf: PracticeShelf,
   place: string,
   order: readonly string[],
-): PracticeShelf => ({
-  ...shelf,
-  collections: holding(shelf, place).map((each) =>
-    each.id === place ? { ...each, items: [...new Set(order)] } : each,
-  ),
-})
+): PracticeShelf =>
+  isFolder(shelf, place)
+    ? {
+        ...shelf,
+        collections: shelf.collections.map((each) =>
+          each.id === place ? { ...each, items: [...new Set(order)] } : each,
+        ),
+      }
+    : arranged(shelf, (arrangement) => ({
+        ...arrangement,
+        sequence: { ...arrangement.sequence, [place]: [...new Set(order)] },
+      }))
 
 export interface CatalogPlace {
   readonly id: string
@@ -183,7 +204,6 @@ export interface CatalogPlace {
 export interface ArrangedPlace {
   readonly id: string
   readonly name: string
-  readonly builtIn: boolean
   readonly renamed: boolean
   readonly hidden: boolean
 }
@@ -196,14 +216,12 @@ export function arrangedPlaces(
     ...catalog.map((place) => ({
       id: place.id,
       name: arrangement.placeNames[place.id] ?? place.name,
-      builtIn: true,
       renamed: place.id in arrangement.placeNames,
       hidden: arrangement.hiddenPlaces.includes(place.id),
     })),
-    ...collections.filter(isPersonal).map((folder) => ({
+    ...collections.map((folder) => ({
       id: folder.id,
       name: folder.name,
-      builtIn: false,
       renamed: false,
       hidden: arrangement.hiddenPlaces.includes(folder.id),
     })),
@@ -236,7 +254,7 @@ export function arrangedItems<T extends CatalogItem>(
   const known = new Set(places.map((place) => place.id))
   const hiddenPlaces = new Set(places.filter((place) => place.hidden).map((place) => place.id))
   const arranged = items.map((item): ArrangedItem<T> => {
-    const moved = collectionHolding(collections, item.id)?.id
+    const moved = collectionHolding(collections, item.id)?.id ?? arrangement.placed[item.id]
     const group = moved !== undefined && known.has(moved) ? moved : item.group
     const name = arrangement.itemNames[item.id]
     return {
@@ -251,7 +269,10 @@ export function arrangedItems<T extends CatalogItem>(
   })
   const catalogAt = new Map(items.map((item, at) => [item.id, at]))
   const rank = (item: ArrangedItem<T>) => {
-    const sequence = collections.find((each) => each.id === item.group)?.items ?? []
+    const sequence =
+      collections.find((each) => each.id === item.group)?.items ??
+      arrangement.sequence[item.group] ??
+      []
     const at = sequence.indexOf(item.id)
     return at < 0 ? sequence.length + (catalogAt.get(item.id) ?? 0) : at
   }
