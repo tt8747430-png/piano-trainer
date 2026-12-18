@@ -160,3 +160,9 @@ note-level `marks.tempo` goes, and a step moves each note tempo mark to the bar 
 position lost). Also from step 2's leftovers: the bar-tempo command gets its menu field; the time picker offers
 groupings; grouping drives metronome accents; a per-bar common/cut symbol shows on later systems' first scoreDef.
 Migration order for the next main push: 20261218180000, 20261218190000, 20261218200000.
+
+## Step 4 done 2026-12-18 (7162bd960..d391bb135): four voices were mostly there (editor V/⇧V, engraving layers
+with stems 1,3 up and 2,4 down, MusicXML voices 3-4); added: numbered voices show their rests (Dorico default;
+whole-bar rests left out of secondary voices), Dorico's voice colours as tokens, Move to voice 1-4 (Edit › Voices
+› Change Voice), the overdub message names its voice. Left: merging matching rests across voices; stems normal
+when a voice is alone in a bar; a MusicXML piano file numbering the left hand 3-4 (needs a sample).

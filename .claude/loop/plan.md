@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: step 2 agent mid-way; steps 3-9 designed
+- Reached: tempo follow-up and step 4 (voices 3-4) running as two agents
 - Checklist: Whole plan 9/37 (24%) · now T8
-- Steps: Read Dorico's data model and today's song model (100%); Write T8 end state and order in t8-plan (100%); Bar marks and sections as labels (100%); Meter and key at any bar (40%); Voices 3-4, slurs and hairpins as spans (0%); Pages, flows, versions, instrument changes (0%)
+- Steps: Read Dorico's data model and today's song model (100%); Write T8 end state and order in t8-plan (100%); Bar marks and sections as labels (100%); Meter and key at any bar (80%); Voices 3-4, slurs and hairpins as spans (10%); Pages, flows, versions, instrument changes (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-18; local session) "Yes, continue and continue reporting."
