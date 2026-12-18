@@ -1085,7 +1085,11 @@ class PartWriter {
           {
             'time-only': marks?.passes?.join(','),
             color: marks?.ink && INK_HEX[marks.ink],
-            dynamics: marks?.mute ? '0' : undefined,
+            dynamics: marks?.mute
+              ? '0'
+              : marks?.velocity === undefined
+                ? undefined
+                : String(Math.round((marks.velocity / FORTE_VELOCITY) * 100)),
           },
           first ? '' : '<chord/>',
           pitchXml(written.midi, written.spelled, marks?.quarter, marks?.microtone),
@@ -1584,6 +1588,8 @@ const ELEMENT_DYNAMICS: ReadonlySet<Dynamic> = new Set<Dynamic>([
   'fp',
   'pf',
 ])
+
+const FORTE_VELOCITY = 90
 
 const tenths = (halfSpaces: number | undefined): string | undefined =>
   halfSpaces ? String(halfSpaces * TENTHS_PER_HALF_SPACE) : undefined

@@ -1025,6 +1025,7 @@ export const editor: LocaleResources['editor'] = {
     },
   },
   playOnPass: { label: 'Играть на проходе', pass: 'Проход {{pass}}' },
+  velocity: { label: 'Сила нажатия', usual: 'Как у нотоносца', reset: 'Сила нажатия нотоносца' },
   trillAccidental: {
     label: 'Знак у трели',
     sharp: 'Диез',

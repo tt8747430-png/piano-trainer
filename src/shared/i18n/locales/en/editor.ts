@@ -1008,6 +1008,7 @@ export const editor = {
     },
   },
   playOnPass: { label: 'Play on pass', pass: 'Pass {{pass}}' },
+  velocity: { label: 'Velocity', usual: 'As the staff', reset: 'Use the staff’s velocity' },
   trillAccidental: {
     label: 'Trill accidental',
     sharp: 'Sharp',

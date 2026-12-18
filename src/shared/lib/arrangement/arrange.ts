@@ -95,6 +95,11 @@ const VELOCITY = {
   staff: 0.17,
 } as const
 
+const USUAL_NOTE_VELOCITY = 64
+
+const played = (velocity: number | undefined, usual: number): number =>
+  velocity === undefined ? usual : (velocity / USUAL_NOTE_VELOCITY) * usual
+
 interface PlacedChord {
   readonly chord: ChartChord
   readonly startTick: Tick
@@ -571,7 +576,7 @@ function playWritten(
       ...(n.courtesy ? { courtesy: n.courtesy } : {}),
       startTick,
       durationTicks: n.durationTicks,
-      velocity: hand === 'lh' ? VELOCITY.left : VELOCITY.right,
+      velocity: played(marks?.velocity, hand === 'lh' ? VELOCITY.left : VELOCITY.right),
       ...(chord === undefined ? {} : { chord }),
     }
   })
@@ -794,7 +799,7 @@ export function arrange(chart: Chart, options: ArrangeOptions): Performance {
         ...(silent ? { silent } : {}),
         startTick: n.startTick,
         durationTicks: n.durationTicks,
-        velocity: VELOCITY.staff,
+        velocity: played(n.marks?.velocity, VELOCITY.staff),
         ...(chord === undefined ? {} : { chord }),
         ...(n.marks ? { marks: n.marks } : {}),
         ...(n.lyrics ? { lyrics: n.lyrics } : {}),

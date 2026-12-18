@@ -581,6 +581,7 @@ export interface NoteMarks {
   readonly natural?: true
   readonly cue?: true
   readonly mute?: true
+  readonly velocity?: number
   readonly slash?: SlashKind
   readonly laissezVibrer?: true
   readonly forced?: true
@@ -618,3 +619,8 @@ const OCTAVE_SHIFT: Readonly<Record<OctaveLine, number>> = {
 
 export const writtenShift = (marks: NoteMarks | undefined): number =>
   marks?.octave ? OCTAVE_SHIFT[marks.octave] : 0
+
+export const NOTE_VELOCITY = { min: 1, max: 127 } as const
+
+export const isNoteVelocity = (value: number): boolean =>
+  Number.isInteger(value) && value >= NOTE_VELOCITY.min && value <= NOTE_VELOCITY.max

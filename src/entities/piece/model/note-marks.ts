@@ -1,4 +1,5 @@
 import {
+  isNoteVelocity,
   DYNAMICS,
   OCTAVE_LINES,
   BRACKET_LINES,
@@ -133,6 +134,10 @@ const FINGER_TO = 'fto:'
 const MICROTONE = 'mt:'
 const HIDE = 'hide:'
 const PASS = 'pass:'
+const VELOCITY = 'vel:'
+
+const readVelocity = (text: string): number | null =>
+  /^\d{1,3}$/.test(text) && isNoteVelocity(Number(text)) ? Number(text) : null
 const OFFSET = 'vo:'
 const SHIFT = 'ho:'
 const RATIO = 'ratio:'
@@ -430,6 +435,7 @@ const MARK_ROWS: readonly MarkRow[] = [
     (hidden) => hidden.length > 0 && `${HIDE}${hidden.join('+')}`,
   ),
   prefixed('passes', PASS, readPasses, (passes) => `${PASS}${passes.join('+')}`),
+  prefixed('velocity', VELOCITY, readVelocity),
   prefixed('offsets', OFFSET, readOffsets, offsetsText(OFFSET)),
   prefixed('shifts', SHIFT, readOffsets, offsetsText(SHIFT)),
 ]

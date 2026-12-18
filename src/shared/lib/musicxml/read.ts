@@ -60,6 +60,7 @@ import {
   PEDAL_LEVELS,
   type PedalLevel,
   type Fermata,
+  isNoteVelocity,
   type CurveSide,
   type HairpinSpan,
   type SlurSpan,
@@ -251,6 +252,8 @@ interface SlurFlag {
   readonly x?: number
   readonly arch?: number
 }
+
+const FORTE_VELOCITY = 90
 
 const halfSpaces = (tenths: string | undefined): number | undefined => {
   const value = Math.round(Number(tenths ?? 0) / TENTHS_PER_HALF_SPACE)
@@ -1561,7 +1564,12 @@ function readNote(
   if (childOf(note, 'type')?.attrs.size === 'cue') marks.cue = true
   const ink = INKS.find((each) => INK_HEX[each] === note.attrs.color?.toUpperCase())
   if (ink) marks.ink = ink
-  if (note.attrs.dynamics !== undefined && Number(note.attrs.dynamics) === 0) marks.mute = true
+  const loudness = note.attrs.dynamics === undefined ? undefined : Number(note.attrs.dynamics)
+  if (loudness === 0) marks.mute = true
+  else if (loudness !== undefined && Number.isFinite(loudness)) {
+    const velocity = Math.round((loudness / 100) * FORTE_VELOCITY)
+    if (isNoteVelocity(velocity)) marks.velocity = velocity
+  }
   const passes = PLAY_PASSES.filter((pass) =>
     (note.attrs['time-only'] ?? '')
       .split(',')

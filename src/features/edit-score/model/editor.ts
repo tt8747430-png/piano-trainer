@@ -213,6 +213,7 @@ import {
   stemsTo,
 } from './stems'
 import { passNotes } from './passes'
+import { velocityNotes } from './velocity'
 import { swapped } from './swap'
 import { overdubVoice, writeTake } from './take-edits'
 import { withRatio } from './ratios'
@@ -1215,6 +1216,8 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(state, (d, l, w) => inkNotes(d, l, w, action.ink))
     case 'pass':
       return noteEdit(state, (d, l, w) => passNotes(d, l, w, action.pass))
+    case 'velocity':
+      return noteEdit(state, (d, l, w) => velocityNotes(d, l, w, action.velocity))
     case 'flag':
       return noteEdit(state, (d, l, w) => flagNotes(d, l, w, action.flag, action.turnsOn))
     case 'spanFlag': {

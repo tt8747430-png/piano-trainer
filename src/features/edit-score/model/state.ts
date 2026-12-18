@@ -407,6 +407,7 @@ export type EditorAction =
   | { readonly type: 'noteLevel'; readonly level: NoteLevel | null }
   | { readonly type: 'markSize'; readonly size: MarkSize | null }
   | { readonly type: 'pass'; readonly pass: PlayPass }
+  | { readonly type: 'velocity'; readonly velocity: number | null; readonly joins?: boolean }
   | { readonly type: 'flag'; readonly flag: NoteFlag; readonly turnsOn?: boolean }
   | { readonly type: 'spanFlag'; readonly flag: SpanFlag }
   | { readonly type: 'chord'; readonly chord: Chord }

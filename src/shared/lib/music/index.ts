@@ -413,6 +413,8 @@ export {
   type MarkSize,
   type NoteLevel,
   type FinalSpeed,
+  NOTE_VELOCITY,
+  isNoteVelocity,
 } from './marks'
 export {
   SPAN_KINDS,
