@@ -15,6 +15,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (20%); One Collection for folders (0%); T6 done, then T7 progressions become songs (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-18; local session) "The database deploys, and you can merge to main after we finish the T6 and run a code review agent for all the tasks up to T6." (Plan: finish T6 (ids, Collection); then a code-review agent over everything from T1 to T6 (main..develop); fix what it finds; full suite and build; apply the database migrations; merge develop to main.)
 
 - [ ] (owner, 2026-12-18; local session) "I agree with the deploy." (Read as: the own_lessons → personal_library table and key rename and the public_items.source_id rewrite ship with a deploy to main, applied together with the client that reads the new names, once the id migration passes the full suite and the build.)
 - [ ] (owner, 2026-12-18; local session) "Report your progress. Why don't you do this?"

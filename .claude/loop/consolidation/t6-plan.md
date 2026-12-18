@@ -50,3 +50,8 @@ own/my/mine/made names). What follows is the order and what is left.
    voicing's folder name → a voicing collection). One kit part shows a collection row for every library.
 
 Not in T6: songs and progressions as one kind (T7).
+
+## After T6 (owner, 2026-12-18)
+
+A code-review agent reviews everything from T1 to T6 (`main..develop`); its findings are fixed; the full suite and
+the build pass; the database migrations are applied; develop is merged to main.
