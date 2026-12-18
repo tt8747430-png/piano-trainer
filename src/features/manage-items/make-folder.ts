@@ -1,12 +1,12 @@
 import {
   folderName,
   MOST_FOLDERS,
-  ownFolderId,
+  personalFolderId,
   type FolderId,
   type FolderLook,
   type LibraryCatalog,
   type LibraryStore,
-  type OwnFolderId,
+  type PersonalFolderId,
 } from '@/entities/library'
 import type { PieceId } from '@/entities/piece'
 import * as edit from './model/layout-edits'
@@ -16,7 +16,7 @@ export function makeFolder(
   catalog: LibraryCatalog,
   { name, picture, paint }: FolderLook & { name: string },
   { songs = [], parent = null }: { songs?: readonly PieceId[]; parent?: FolderId | null } = {},
-): OwnFolderId | null {
+): PersonalFolderId | null {
   const kept = folderName(name)
   const { folders, archive, nextFolder } = store.getState()
   const held =
@@ -26,7 +26,7 @@ export function makeFolder(
       0,
     )
   if (!kept || held >= MOST_FOLDERS) return null
-  const id = ownFolderId(nextFolder)
+  const id = personalFolderId(nextFolder)
   edit.editLibrary(store, catalog, (layout) =>
     edit.addFolder(
       layout,

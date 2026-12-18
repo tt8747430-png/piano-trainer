@@ -1,7 +1,7 @@
 import type { PieceId } from '@/entities/piece/@x/library'
 import type { LibraryState } from './store'
 import {
-  isOwnFolderId,
+  isPersonalFolderId,
   type ArchiveEntry,
   type FolderId,
   type FolderLook,
@@ -61,7 +61,7 @@ export function arrangeLibrary(
     )
   const shelve = (folder: SavedFolder): Shelving => ({
     ...folder,
-    builtIn: !isOwnFolderId(folder.id),
+    builtIn: !isPersonalFolderId(folder.id),
     songs: take(folder.songs),
   })
 

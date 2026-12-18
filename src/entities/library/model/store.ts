@@ -13,14 +13,14 @@ import {
   FOLDER_PAINTS,
   FOLDER_PICTURES,
   folderName,
-  isOwnFolderId,
+  isPersonalFolderId,
   isPieceIdText,
   LIBRARY_SORTS,
   SORT_DIRECTIONS,
   MOST_FOLDERS,
   MOST_PIECES,
-  OWN_LOOK,
-  ownFolderNumber,
+  DEFAULT_FOLDER_LOOK,
+  personalFolderNumber,
   type ArchiveEntry,
   type TrashedSong,
   type FolderId,
@@ -109,7 +109,7 @@ function mergeLibrary(recovered: LibraryState, current: LibraryState): LibrarySt
 }
 
 export const isFolderId = (value: unknown): value is FolderId =>
-  isOwnFolderId(value) || isSongCollectionId(value)
+  isPersonalFolderId(value) || isSongCollectionId(value)
 const isPicture = isOneOf(FOLDER_PICTURES)
 const isPaint = isOneOf(FOLDER_PAINTS)
 const isSort = isOneOf(LIBRARY_SORTS)
@@ -123,9 +123,9 @@ const songsOf = (saved: unknown, taken: Set<PieceId>): PieceId[] =>
 function folderOf(saved: unknown, taken: Set<PieceId>): SavedFolder | null {
   if (!isRecord(saved) || !isFolderId(saved.id)) return null
   const parent = isFolderId(saved.parent) && saved.parent !== saved.id ? saved.parent : null
-  const look = songCollections().find(({ id }) => id === saved.id)?.look ?? OWN_LOOK
+  const look = songCollections().find(({ id }) => id === saved.id)?.look ?? DEFAULT_FOLDER_LOOK
   const name = typeof saved.name === 'string' ? folderName(saved.name) : null
-  if (!name && isOwnFolderId(saved.id)) return null
+  if (!name && isPersonalFolderId(saved.id)) return null
   return {
     id: saved.id,
     parent,
@@ -201,7 +201,10 @@ function sanitize(persisted: unknown): LibraryState {
     return id ? [{ id, from: placeOf(value.from), at: timeOf(value.at) }] : []
   })
   const past =
-    Math.max(0, ...[...folderIds].filter(isOwnFolderId).map((id) => ownFolderNumber(id))) + 1
+    Math.max(
+      0,
+      ...[...folderIds].filter(isPersonalFolderId).map((id) => personalFolderNumber(id)),
+    ) + 1
   const next =
     typeof saved.nextFolder === 'number' && Number.isSafeInteger(saved.nextFolder)
       ? saved.nextFolder

@@ -9,7 +9,7 @@ import {
   useLibraryStoreApi,
   type FolderId,
   type FolderLook,
-  type OwnFolderId,
+  type PersonalFolderId,
 } from '@/entities/library'
 import { useRepertoire } from '@/entities/piece'
 import { nextName } from '@/shared/lib'
@@ -29,7 +29,7 @@ export function FolderSheet({
 }: {
   target: FolderSheetTarget | null
   onOpenChange: (open: boolean) => void
-  onMade?: (id: OwnFolderId) => void
+  onMade?: (id: PersonalFolderId) => void
 }) {
   const { t } = useTranslation('songs')
   return (
@@ -56,7 +56,7 @@ export function FolderSheet({
   )
 }
 
-export function NewFolderPage({ onMade }: { onMade: (id: OwnFolderId) => void }) {
+export function NewFolderPage({ onMade }: { onMade: (id: PersonalFolderId) => void }) {
   const { t } = useTranslation('songs')
   return (
     <div className="flex flex-col gap-6">
@@ -80,7 +80,7 @@ function FolderForm({
   onDone,
 }: {
   target: FolderSheetTarget
-  onDone: (id: OwnFolderId | null) => void
+  onDone: (id: PersonalFolderId | null) => void
 }) {
   const { t } = useTranslation('songs')
   const store = useLibraryStoreApi()

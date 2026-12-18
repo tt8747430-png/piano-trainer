@@ -2,7 +2,7 @@ import type { PieceId } from '@/entities/piece/@x/library'
 import { isOneOf } from '@/shared/lib'
 import type { Paint } from '@/shared/ui'
 
-export type OwnFolderId = `folder-${number}`
+export type PersonalFolderId = `folder-${number}`
 
 export type FolderId = string
 
@@ -84,12 +84,13 @@ export const MOST_FOLDERS = 100
 export const MOST_PIECES = 500
 
 const PIECE_ID_MAX = 100
-const OWN_FOLDER_ID = /^folder-[1-9]\d*$/
+const PERSONAL_FOLDER_ID = /^folder-[1-9]\d*$/
 
-export const isOwnFolderId = (value: unknown): value is OwnFolderId =>
-  typeof value === 'string' && OWN_FOLDER_ID.test(value)
-export const ownFolderId = (number: number): OwnFolderId => `folder-${number}`
-export const ownFolderNumber = (id: OwnFolderId): number => Number(id.slice('folder-'.length))
+export const isPersonalFolderId = (value: unknown): value is PersonalFolderId =>
+  typeof value === 'string' && PERSONAL_FOLDER_ID.test(value)
+export const personalFolderId = (number: number): PersonalFolderId => `folder-${number}`
+export const personalFolderNumber = (id: PersonalFolderId): number =>
+  Number(id.slice('folder-'.length))
 
 export function folderName(text: string): string | null {
   const name = text.trim()
@@ -99,4 +100,4 @@ export function folderName(text: string): string | null {
 export const isPieceIdText = (value: unknown): value is PieceId =>
   typeof value === 'string' && value.length > 0 && value.length <= PIECE_ID_MAX
 
-export const OWN_LOOK: FolderLook = { picture: 'music', paint: 'sand' }
+export const DEFAULT_FOLDER_LOOK: FolderLook = { picture: 'music', paint: 'sand' }
