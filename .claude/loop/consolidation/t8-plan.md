@@ -88,3 +88,12 @@ poco/molto, words) }`, where `BarBeat` is the bar number and the beat as an exac
 `beats.ts` already writes). Rest tokens accept the same position marks a note takes (dynamics, fermata, text,
 tempo). pt-pieces: one tested step turning each slur and hairpin flag pair into a span at its notes' positions; the
 catalog by the same rule; MusicXML reads and writes spans (its `<slur>`/`<wedge>` start/stop numbers map one to one).
+
+## Step 4 (read 2026-12-18): no saved-shape change
+
+The saved notes already take voices 1 to 4 (`shared/lib/music/voice.ts` `NOTE_VOICES = [1, 2, 3, 4]`, a note's
+`voice?: OtherVoice`). The limit is in engraving and editing: `shared/lib/notation/voices.ts` `MAX_VOICES = 2`
+(voice splitting for notate/Verovio) and the editor's voice commands (`features/edit-score/model/voices.ts`,
+`state.ts`, `clip-edits.ts`). Step 4 lifts both to four as Dorico does (voices 1 and 3 stems up, 2 and 4 down by
+default; a new voice from the selection; rests per voice; the voice colours), with tests, and the MusicXML
+reader/writer keep `<voice>` 3 and 4 instead of folding them.
