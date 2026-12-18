@@ -57,7 +57,7 @@ export const player: LocaleResources['player'] = {
     default: 'По умолчанию',
     new: 'Новая версия',
     importFile: 'Импортировать файл как версию…',
-    ownScore: 'Своя партитура',
+    yourScore: 'Своя партитура',
     edited: 'Изменена вами',
     restore: 'Вернуть опубликованную партитуру',
     restored: '{{name}}: опубликованная партитура возвращена',

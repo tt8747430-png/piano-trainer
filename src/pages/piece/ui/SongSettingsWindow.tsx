@@ -47,7 +47,7 @@ export function SongSettingsWindow({
 }: { piece: Piece } & SettingsWindowState) {
   const { t } = useTranslation(['piece', 'songs', 'editor'])
   const { account } = useAccount()
-  const own = isPersonalSongId(piece.id) ? piece.id : null
+  const personal = isPersonalSongId(piece.id) ? piece.id : null
   const hasVersion = usePieces((state) => selectHasVersion(state, piece.id))
   const { item, title, publishing } = useSongPublish(piece)
   const shareSong = useShareSong()
@@ -80,7 +80,7 @@ export function SongSettingsWindow({
             layout.folders.find((each) => each.id === place.folder) ?? { id: place.folder },
           )
         : t('settings.home')
-  const shareable = !(own && isDegreePiece(piece))
+  const shareable = !(personal && isDegreePiece(piece))
   const share = () => {
     const what = songToShare(
       piece,
@@ -93,8 +93,8 @@ export function SongSettingsWindow({
     if (what) shareSong(what)
   }
   const byline = useSongByline(piece)
-  const ownMusic = own
-    ? ({ kind: 'song', id: own, title } as const)
+  const personalMusic = personal
+    ? ({ kind: 'song', id: personal, title } as const)
     : hasVersion
       ? ({ kind: 'version', id: piece.id, title } as const)
       : null
@@ -187,22 +187,24 @@ export function SongSettingsWindow({
               onClick={() => onPage('export')}
             />
           </Group>
-          {ownMusic ? (
+          {personalMusic ? (
             <div ref={danger} className="-mt-2">
               <Group tone="danger">
                 <Row
                   tone="danger"
-                  title={t(ownMusic.kind === 'song' ? 'settings.deleteSong' : 'reset')}
-                  onClick={() => (ownMusic.kind === 'song' ? trash(ownMusic.id) : setAsking(true))}
+                  title={t(personalMusic.kind === 'song' ? 'settings.deleteSong' : 'reset')}
+                  onClick={() =>
+                    personalMusic.kind === 'song' ? trash(personalMusic.id) : setAsking(true)
+                  }
                 />
               </Group>
             </div>
           ) : null}
         </div>
       )}
-      {ownMusic?.kind === 'version' ? (
+      {personalMusic?.kind === 'version' ? (
         <ResetVersionAsk
-          piece={ownMusic}
+          piece={personalMusic}
           open={asking}
           onOpenChange={setAsking}
           returnTo={danger}

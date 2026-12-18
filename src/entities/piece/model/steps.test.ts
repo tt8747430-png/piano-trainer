@@ -5,7 +5,7 @@ import {
   commonTimeBecomesTimeSymbol,
   leadSheetForHiddenPiano,
   melodyBecomesStaff,
-  ownSongsAddedLongAgo,
+  personalSongsAddedLongAgo,
   staffSizeInMillimetres,
 } from './steps'
 
@@ -78,15 +78,15 @@ describe('the pieces store’s steps', () => {
   })
 
   it('dates an own song added before songs kept the day', () => {
-    expect(ownSongsAddedLongAgo({ songs: [{ id: 'my-1' }, { id: 'my-2', added: ADDED }] })).toEqual(
-      {
-        songs: [
-          { id: 'my-1', added: '1970-01-01T00:00:00.000Z' },
-          { id: 'my-2', added: ADDED },
-        ],
-      },
-    )
-    expect(ownSongsAddedLongAgo(3)).toBe(3)
+    expect(
+      personalSongsAddedLongAgo({ songs: [{ id: 'my-1' }, { id: 'my-2', added: ADDED }] }),
+    ).toEqual({
+      songs: [
+        { id: 'my-1', added: '1970-01-01T00:00:00.000Z' },
+        { id: 'my-2', added: ADDED },
+      ],
+    })
+    expect(personalSongsAddedLongAgo(3)).toBe(3)
   })
 
   it.each(Array.from({ length: PIECES_VERSION - 1 }, (_, at) => at + 1))(

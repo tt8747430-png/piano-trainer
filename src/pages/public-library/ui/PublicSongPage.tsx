@@ -92,7 +92,7 @@ export function PublicSongPage() {
   const author = useAuthorName(
     reading.kind === 'song' || reading.kind === 'pattern' ? reading.entry : { authorName: '' },
   )
-  const ownSong = usePieces((state) => state.songs.find((song) => song.publicId === itemId)?.id)
+  const copied = usePieces((state) => state.songs.find((song) => song.publicId === itemId)?.id)
   const editable = useEditablePatterns()
   const keptPattern =
     reading.kind === 'pattern'
@@ -101,12 +101,12 @@ export function PublicSongPage() {
         )?.id
       : undefined
   const add = () => {
-    if (reading.kind === 'song' && !ownSong) addSong(pieces, reading.song, author, itemId)
+    if (reading.kind === 'song' && !copied) addSong(pieces, reading.song, author, itemId)
     else if (reading.kind === 'pattern' && !keptPattern && !making?.create(reading.pattern)) return
     if (account) void library.save(itemId)
   }
   const open = () => {
-    if (ownSong) void navigate({ to: '/songs/$pieceId', params: { pieceId: ownSong } })
+    if (copied) void navigate({ to: '/songs/$pieceId', params: { pieceId: copied } })
     else if (keptPattern)
       void navigate({
         to: '/practice/accompaniment/patterns/$patternId',
@@ -170,7 +170,7 @@ export function PublicSongPage() {
       </div>
     )
   const { entry } = reading
-  const owned = reading.kind === 'song' ? ownSong : keptPattern
+  const owned = reading.kind === 'song' ? copied : keptPattern
   const keyFacts =
     reading.kind === 'song'
       ? [

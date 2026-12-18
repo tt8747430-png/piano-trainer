@@ -54,7 +54,7 @@ export const staffSizeInMillimetres = (saved: unknown): unknown =>
 
 const ADDED_BEFORE_KEPT = new Date(0).toISOString()
 
-export function ownSongsAddedLongAgo(saved: unknown): unknown {
+export function personalSongsAddedLongAgo(saved: unknown): unknown {
   if (!isRecord(saved) || !Array.isArray(saved.songs)) return saved
   return {
     ...saved,
@@ -132,7 +132,7 @@ export const PIECES_STEPS = {
   9: unchangedSave,
   10: staffSizeInMillimetres,
   11: unchangedSave,
-  12: ownSongsAddedLongAgo,
+  12: personalSongsAddedLongAgo,
   13: unchangedSave,
   14: unchangedSave,
   15: unchangedSave,

@@ -53,7 +53,7 @@ export const player = {
     default: 'Default',
     new: 'New version',
     importFile: 'Import a file as a version…',
-    ownScore: 'Own score',
+    yourScore: 'Own score',
     edited: 'Changed by you',
     restore: 'Restore the published score',
     restored: '{{name}}: published score restored',

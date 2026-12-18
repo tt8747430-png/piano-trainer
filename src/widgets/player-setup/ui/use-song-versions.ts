@@ -92,7 +92,7 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
         id: saved.id,
         name: saved.name,
         sub: saved.music
-          ? t('versions.ownScore')
+          ? t('versions.yourScore')
           : harmony
             ? localText(harmony.name, locale)
             : saved.params.pattern === undefined
