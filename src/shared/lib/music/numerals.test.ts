@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { readInKey } from './key-of-chords'
-import { numeralText } from './numerals'
+import { chordSymbol } from './chord'
+import { numeralChord, numeralGrows, numeralText, parseNumeral } from './numerals'
+import { CHORD_SIZES } from './scale-chord'
 import { chordsNamed, keyNamed } from './testing'
 
 const numerals = (chords: string, key: string) =>
@@ -30,5 +32,42 @@ describe('Roman numerals, known gaps', () => {
   })
   it.fails('names the Neapolitan sixth: D♭/F in C minor is N6', () => {
     expect(numerals('Db/F G7 Cm', 'Cm')).toBe('N6 V7 i')
+  })
+})
+
+describe('a numeral that stops growing', () => {
+  const sizes = (written: string, key: string) => {
+    const numeral = parseNumeral(written)
+    if (!numeral) throw new Error(`"${written}" is no numeral`)
+    return CHORD_SIZES.map((size) => chordSymbol(numeralChord(numeral, keyNamed(key), size)))
+  }
+
+  it.each([
+    ['iv', 'Dm', ['Gm', 'Gm7', 'Gm9']],
+    ['iv(no7)', 'Dm', ['Gm', 'Gm', 'Gm']],
+    ['I(no7)/3', 'Dm', ['D/F#', 'D/F#', 'D/F#']],
+    ['ii°', 'Dm', ['E°', 'Em7♭5', 'Em9♭5']],
+    ['ii°(no9)', 'Dm', ['E°', 'Em7♭5', 'Em7♭5']],
+    ['V(no9)/V', 'C', ['D', 'D7', 'D7']],
+  ])('%s in %s at each chord size is %j', (written, key, expected) => {
+    expect(sizes(written, key)).toStrictEqual(expected)
+  })
+
+  it.each(['iv(no7)', 'ii°(no9)', 'I(no7)/3', 'V(no9)/V'])(
+    '%s is written back as read',
+    (written) => {
+      const numeral = parseNumeral(written)
+      expect(numeral && numeralText(numeral)).toBe(written)
+    },
+  )
+
+  it('grows no more once it stops at the triad', () => {
+    expect(
+      [parseNumeral('iv(no7)'), parseNumeral('ii°(no9)')].map((each) => each && numeralGrows(each)),
+    ).toStrictEqual([false, true])
+  })
+
+  it.each(['V7(no7)', 'Vsus4(no9)', 'I/3(no7)', 'I(no7)(no9)'])('reads no %s', (written) => {
+    expect(parseNumeral(written)).toBeNull()
   })
 })
