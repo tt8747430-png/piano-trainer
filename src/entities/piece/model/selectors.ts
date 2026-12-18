@@ -23,6 +23,7 @@ import {
   type ChartPiece,
   type Collection,
   type Entry,
+  type PublishedVersion,
   type Listing,
   type Piece,
 } from './types'
@@ -190,11 +191,14 @@ export const selectVersionMusic = (
 ): PieceMusic | undefined => {
   if (version === undefined) return undefined
   const saved = state.songVersions[id]?.list.find((each) => each.id === version)?.music
-  if (saved) return saved
+  return saved ?? publishedVersionOf(id, version)?.music
+}
+
+export function publishedVersionOf(pieceId: string, version: string): PublishedVersion | undefined {
   const published = publishedOfVersion(version)
-  const entry = published === null ? undefined : versionableEntry(id)
+  const entry = published === null ? undefined : versionableEntry(pieceId)
   return entry && entry.kind !== 'listing'
-    ? publishedVersionsOf(entry).find((each) => each.id === published)?.music
+    ? publishedVersionsOf(entry).find((each) => each.id === published)
     : undefined
 }
 

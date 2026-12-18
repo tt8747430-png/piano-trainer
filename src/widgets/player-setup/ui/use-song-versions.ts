@@ -6,12 +6,11 @@ import {
   isLeadSheet,
   playersOf,
   staffNamesOf,
-  publishedOfVersion,
+  publishedVersionOf,
   publishedVersionId,
   publishedVersionsOf,
   selectSongVersions,
   usePieces,
-  versionableEntry,
   type BuiltInVersion,
   type Piece,
   type SavedVersion,
@@ -36,12 +35,7 @@ export function useVersionName(pieceId: string, version: string | undefined) {
   if (version === undefined) return versions.names.original ?? t('version.level.original')
   const named = versions.names[version]
   if (named) return named
-  const published = publishedOfVersion(version)
-  const entry = published === null ? undefined : versionableEntry(pieceId)
-  const shown =
-    entry && entry.kind !== 'listing'
-      ? publishedVersionsOf(entry).find((each) => each.id === published)
-      : undefined
+  const shown = publishedVersionOf(pieceId, version)
   if (shown) return localText(shown.name, locale)
   return versions.list.find((each) => each.id === version)?.name ?? t('version.level.original')
 }
@@ -61,7 +55,7 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
       .filter((each) => published.some((one) => one.id === each.id))
       .map((each) => each.id),
   )
-  const own = versions.list.filter((each) => !edited.has(each.id))
+  const yours = versions.list.filter((each) => !edited.has(each.id))
   const rows: VersionRow[] = [
     ...levels.map((level) => ({
       id: level,
@@ -92,7 +86,7 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
       builtIn: true,
       ...(edited.has(saved.id) ? { edited: true } : {}),
     })),
-    ...own.map((saved) => {
+    ...yours.map((saved) => {
       const harmony = harmoniesOf(piece).find((each) => each.id === saved.params.harmony)
       return {
         id: saved.id,
@@ -110,7 +104,7 @@ export function useSongVersions(piece: Piece, levels: readonly BuiltInVersion[])
   ]
   return {
     rows,
-    list: [...published, ...own],
+    list: [...published, ...yours],
     opens: versions.opens,
     nameOf: (id: string) => rows.find((row) => row.id === id)?.name ?? '',
   }

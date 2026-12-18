@@ -199,6 +199,7 @@ export {
   selectRecordingSync,
   selectSongVersions,
   selectVersionMusic,
+  publishedVersionOf,
   selectVersion,
   versionableEntry,
 } from './model/selectors'
