@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: c8c67ca4-13e4-4f92-9698-1703fd0c4cef
 - Area: `consolidation`
-- Item: [consolidation-T2] Housekeeping
-- Reached: T1 done (e2e95a4e4); T2: research
+- Item: [consolidation-T3] Golden tests for the engines
+- Reached: T2 done (73f6a1177; course add waits on the owner); T3: research
 
 ## The owner's asks, verbatim (open)
 
@@ -27,7 +27,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
-- [ ] [consolidation-T3] Golden tests for the engines (`.claude/loop/consolidation/tasks.md` T3)
 - [ ] [consolidation-T4] Restore the choir builder (`.claude/loop/consolidation/tasks.md` T4)
 - [ ] [consolidation-T5] Music data out of TypeScript into JSON (`.claude/loop/consolidation/tasks.md` T5)
 - [ ] [consolidation-T5b] The `group` kind: progression styles, style families, exercise shelves and groups, figure groups as rows, so a new one is a row, not code (`.claude/loop/consolidation/tasks.md` T5b)
