@@ -41,6 +41,14 @@ describe('changing the key, meter and tempo at a bar', () => {
     expect(lines(store)).toEqual(MUSIC.lines)
   })
 
+  it('keeps a grouping for the song’s opening meter only when it fills the bar', () => {
+    const store = opened()
+    store.dispatch({ type: 'time', bar: 0, time: { meter: '7/8', grouping: [3, 0, 4] } })
+    expect(store.getState().draft.grouping).toBeUndefined()
+    store.dispatch({ type: 'time', bar: 0, time: { meter: '7/8', grouping: [2, 2, 3] } })
+    expect(store.getState().draft.grouping).toEqual([2, 2, 3])
+  })
+
   it('marks a tempo change at a bar or inside it, flags it, and takes it away', () => {
     const store = opened()
     const start = barsOf(store.getState().draft)[4]?.start ?? 0

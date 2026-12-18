@@ -161,7 +161,10 @@ function songTime(draft: Draft, choice: TimeChoice): Draft {
   let next = choice.meter === draft.meter ? draft : setMeter(draft, choice.meter)
   if (choice.grouping !== undefined) {
     const { grouping: _was, ...rest } = next
-    next = choice.grouping ? { ...rest, grouping: choice.grouping } : rest
+    next =
+      choice.grouping && isGrouping(choice.grouping, choice.meter)
+        ? { ...rest, grouping: choice.grouping }
+        : rest
   }
   if (choice.timeSymbol !== undefined && choice.timeSymbol !== (next.timeSymbol ?? false)) {
     const { timeSymbol: _was, ...rest } = next
