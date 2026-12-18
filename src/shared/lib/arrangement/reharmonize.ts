@@ -13,11 +13,29 @@ const sameChords = (a: ChartBar, b: ChartBar): boolean =>
     )
   })
 
+const starts = (bar: ChartBar): number[] =>
+  bar.chords.map((_, index) =>
+    bar.chords.slice(0, index).reduce((sum, chord) => sum + chord.beats, 0),
+  )
+
+function withWordsOf(written: ChartBar, changed: ChartBar): ChartBar['chords'] {
+  const writtenStarts = starts(written)
+  const changedStarts = starts(changed)
+  return changed.chords.map((chord, index) => {
+    const twin = written.chords[writtenStarts.indexOf(changedStarts[index] ?? -1)]
+    return twin?.words ? { ...chord, words: twin.words } : chord
+  })
+}
+
 function reharmonizedBar(written: ChartBar, changed: ChartBar): ChartBar {
   if (sameChords(written, changed)) return written
   const { hands, ...bar } = written
   const rh = hands?.rh
-  return { ...bar, chords: changed.chords, ...(rh ? { hands: { rh: topLine(rh) } } : {}) }
+  return {
+    ...bar,
+    chords: withWordsOf(written, changed),
+    ...(rh ? { hands: { rh: topLine(rh) } } : {}),
+  }
 }
 
 export function reharmonize(written: Chart, changed: Chart): Chart {
