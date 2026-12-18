@@ -37,16 +37,14 @@ import { savedPlayerGroups, savedPlayers } from './players'
 import { savedSongLayouts } from './song-layouts'
 import { savedHeader } from './score-header'
 import { songVersionsOf, type SongVersions } from './song-versions'
+import { PIECE_TEMPO, songTitle, TITLE_MAX } from './song-limits'
 import {
   isPersonalSongId,
   personalSongId,
   personalSongNumber,
-  PIECE_TEMPO,
-  songTitle,
-  TITLE_MAX,
   type PersonalSong,
   type PersonalSongId,
-} from './personal-song'
+} from './personal/song'
 import {
   staffName,
   TRANSPOSITION_SPAN,

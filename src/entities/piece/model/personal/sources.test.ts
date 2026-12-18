@@ -1,0 +1,54 @@
+import { describe, expect, it } from 'vitest'
+import { createMemoryStorage } from '@/shared/lib'
+import type { PieceMusic } from '../music'
+import { catalogEntries } from '../selectors'
+import { catalogSongSource, composeSongs, songMusic } from '../songs'
+import { createPiecesStore } from '../store'
+import { personalSongSource } from './sources'
+
+const music: PieceMusic = {
+  key: 'C',
+  meter: '4/4',
+  tempo: 80,
+  pattern: 'r1',
+  sections: [{ kind: 'verse', lines: ['C . . . |'] }],
+}
+
+function songsOnDevice() {
+  const store = createPiecesStore({ storage: createMemoryStorage(), otherTabs: new EventTarget() })
+  const songs = composeSongs([catalogSongSource, personalSongSource(store)])
+  const { making } = songs
+  if (!making) throw new Error('The personal place makes songs')
+  return { songs, making }
+}
+
+describe('the songs repository', () => {
+  it('lets a made song be changed and leaves the catalog read only', () => {
+    const { songs, making } = songsOnDevice()
+    const id = making.create('Evening', music)
+    if (id === null) throw new Error('Evening is a title')
+    expect(songs.item(id)?.title).toBe('Evening')
+    expect(songs.editing(id)).toBeDefined()
+    const [shipped] = catalogEntries()
+    if (shipped) expect(songs.editing(shipped.id)).toBeUndefined()
+    expect(songs.editing(id)?.saveMusic(id, { ...music, tempo: 96 })).toBe(true)
+    expect(songMusic(songs, id)?.tempo).toBe(96)
+    expect(songMusic(songs, id)?.title).toBe('Evening')
+  })
+
+  it('refuses a song with no title', () => {
+    expect(songsOnDevice().making.create('   ', music)).toBeNull()
+  })
+
+  it('removes a song and puts it back in its place on undo', () => {
+    const { songs, making } = songsOnDevice()
+    const first = making.add({ title: 'One', music })
+    const second = making.add({ title: 'Two', music }, { publicId: 'p-2' })
+    expect(making.copiedFrom('p-2')).toBe(second)
+    const undo = songs.editing(first)?.remove(first)
+    expect(songs.item(first)).toBeUndefined()
+    undo?.()
+    const kept = songs.items().filter((item) => songs.editing(item.id))
+    expect(kept.map((item) => item.id)).toEqual([first, second])
+  })
+})

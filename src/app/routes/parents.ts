@@ -34,7 +34,7 @@ const text = (value: unknown) => (typeof value === 'string' ? value : undefined)
 async function pieceHome(from: UpFrom): Promise<Up> {
   const pieceId = param(from, 'pieceId')
   const { entryIn } = await songs()
-  return entryIn(from.context.pieces.getState(), pieceId)?.kind === 'study'
+  return entryIn(from.context.songs, from.context.pieces.getState(), pieceId)?.kind === 'study'
     ? up({ to: '/practice/accompaniment/studies/$pieceId', params: { pieceId } })
     : up({ to: '/songs/$pieceId', params: { pieceId } })
 }
@@ -124,8 +124,8 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
 
   '/shell/songs/$pieceId': async (from) => {
     const { folderOf } = await songs()
-    const { pieces, library } = from.context
-    const folderId = folderOf(pieces.getState(), library.getState(), param(from, 'pieceId'))
+    const { library } = from.context
+    const folderId = folderOf(from.context.songs, library.getState(), param(from, 'pieceId'))
     return folderId
       ? up({ to: '/songs/folders/$folderId', params: { folderId } })
       : up({ to: '/songs' })
@@ -138,8 +138,8 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
     up({ to: '/songs/$pieceId', params: { pieceId: param(from, 'pieceId') } }),
   '/shell/songs/folders/$folderId': async (from) => {
     const { folderAbove } = await songs()
-    const { pieces, library } = from.context
-    const folderId = folderAbove(pieces.getState(), library.getState(), param(from, 'folderId'))
+    const { library } = from.context
+    const folderId = folderAbove(from.context.songs, library.getState(), param(from, 'folderId'))
     return folderId
       ? up({ to: '/songs/folders/$folderId', params: { folderId } })
       : up({ to: '/songs' })

@@ -5,7 +5,7 @@ import {
   useLibraryStoreApi,
   type ShelvedFolder,
 } from '@/entities/library'
-import { isPersonalSongId, useRepertoire } from '@/entities/piece'
+import { useRepertoire, useSongsRepository } from '@/entities/piece'
 import { ConfirmDialog } from '@/shared/ui'
 import { deleteFolder } from '../delete-folder'
 
@@ -21,8 +21,9 @@ export function DeleteFolderAsk({
   const { t } = useTranslation('songs')
   const library = useLibraryStoreApi()
   const repertoire = useRepertoire()
+  const songs = useSongsRepository()
   const nameOf = useFolderName()
-  const personal = folder?.songs.filter(isPersonalSongId).length ?? 0
+  const personal = folder?.songs.filter((id) => songs.editing(id) !== undefined).length ?? 0
   const app = (folder?.songs.length ?? 0) - personal
   const says = folder
     ? [

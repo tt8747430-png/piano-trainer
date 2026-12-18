@@ -6,6 +6,7 @@ import {
   type Piece,
   type PieceId,
   type SharedSong,
+  type Songs,
 } from '@/entities/piece'
 import type { FolderShare } from '@/shared/api/groups'
 import type { Json } from '@/shared/api/supabase'
@@ -19,13 +20,14 @@ export type SharedEntry =
 export function folderShareOf(
   folder: ShelvedFolder,
   name: string,
+  repository: Songs,
   pieceOf: (id: PieceId) => Piece | undefined,
   titleOf: (piece: Piece) => string,
 ): FolderShare {
   const songs = folder.songs.flatMap((id): Json[] => {
     const piece = pieceOf(id)
     if (!piece) return []
-    const shared = songToShare(piece, titleOf(piece), undefined)
+    const shared = songToShare(repository, piece, titleOf(piece), undefined)
     if (!shared) return []
     if (shared.kind === 'piece') return [{ kind: 'built-in', id }]
     return [

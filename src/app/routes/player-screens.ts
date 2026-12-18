@@ -1,11 +1,13 @@
 export { isExerciseId } from '@/entities/exercise'
-import { repertoire, type PiecesState } from '@/entities/piece'
+import { editableSongs, repertoire, type PiecesState, type Songs } from '@/entities/piece'
 import { isTakeId, selectTake, type TakesState } from '@/entities/take'
 import { editorTarget } from '@/pages/score-editor'
 
-export const pieceIn = (state: PiecesState, id: string) => repertoire(state).piece(id)
+export const pieceIn = (songs: Songs, state: PiecesState, id: string) =>
+  repertoire(songs, state.versions, editableSongs(songs)).piece(id)
 
-export const editableIn = (state: PiecesState, id: string) => editorTarget(state, id) !== undefined
+export const editableIn = (songs: Songs, state: PiecesState, id: string) =>
+  editorTarget(songs, state, id) !== undefined
 export const takeIn = (state: TakesState, pieceId: string, takeId: string) =>
   isTakeId(takeId) && selectTake(state, takeId)?.pieceId === pieceId
 export { ExampleEditorPage, ScoreEditorPage, TakePage } from '@/pages/score-editor'

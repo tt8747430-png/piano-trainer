@@ -119,16 +119,26 @@ export {
   type LayoutRef,
   type ResolvedLayout,
 } from './model/song-layouts'
+export { PIECE_TEMPO, tempoUpTo, songTitle, TITLE_MAX } from './model/song-limits'
 export {
-  isPersonalSongId,
-  personalSongId,
-  PIECE_TEMPO,
-  tempoUpTo,
-  songTitle,
-  TITLE_MAX,
-  type PersonalSong,
-  type PersonalSongId,
-} from './model/personal-song'
+  catalogSongSource,
+  composeSongs,
+  editableSongs,
+  songMusic,
+  SongsProvider,
+  useEditableSongs,
+  useSong,
+  useSongEditing,
+  useSongMaking,
+  useSongs,
+  useSongsRepository,
+  type SongEditing,
+  type SongFrom,
+  type SongMaking,
+  type SongSource,
+  type Songs,
+} from './model/songs'
+export { personalSongSource } from './model/personal/sources'
 export {
   SONG_CREDITS,
   printedHeader,
@@ -195,7 +205,6 @@ export {
   piecesPlaying,
   plannedSongCollections,
   selectHasVersion,
-  selectPersonalSong,
   selectRecordingSync,
   selectSongVersions,
   selectVersionMusic,

@@ -47,11 +47,15 @@ import {
   type PracticeLibraryStore,
 } from '@/entities/practice-library'
 import {
+  catalogSongSource,
+  composeSongs,
   createHistoryStore,
   createPiecesStore,
+  personalSongSource,
   PIECES_STORAGE_KEY,
   type HistoryStore,
   type PiecesStore,
+  type Songs,
 } from '@/entities/piece'
 import { createProgressStore, PROGRESS_STORAGE_KEY, type ProgressStore } from '@/entities/progress'
 import { createSettingsStore, SETTINGS_STORAGE_KEY, type SettingsStore } from '@/entities/settings'
@@ -144,6 +148,7 @@ export interface Repositories {
   readonly courses: Courses
   readonly patterns: Patterns
   readonly progressions: Progressions
+  readonly songs: Songs
 }
 
 export function createRepositories(stores: Stores, content: ContentPort): Repositories {
@@ -163,7 +168,8 @@ export function createRepositories(stores: Stores, content: ContentPort): Reposi
     catalogProgressionSource,
     personalProgressionSource(stores.practiceLibrary),
   ])
-  return { lessons, courses, patterns, progressions }
+  const songs = composeSongs([catalogSongSource, personalSongSource(stores.pieces)])
+  return { lessons, courses, patterns, progressions, songs }
 }
 
 export const createContentUpdates = (

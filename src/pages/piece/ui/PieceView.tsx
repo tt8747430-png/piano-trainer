@@ -5,8 +5,8 @@ import {
   entryTitles,
   hasEditableOriginal,
   isDegreePiece,
-  isPersonalSongId,
   PieceFactLine,
+  useSongEditing,
   type Piece,
 } from '@/entities/piece'
 import { pieceStepId } from '@/entities/step'
@@ -39,10 +39,11 @@ export function PieceView({ piece }: { piece: Piece }) {
   const locale = useLocale()
   const step = pieceStepId(piece.id)
   const chart = isDegreePiece(piece) ? null : piece
-  const own = chart && isPersonalSongId(piece.id) ? { piece: chart, id: piece.id } : null
+  const editing = useSongEditing(piece.id)
+  const editable = chart && editing ? { piece: chart, editing } : null
   const original =
-    chart && !own && editsContent(account) && hasEditableOriginal(piece.id) ? chart : null
-  const details = <SongDetails piece={piece} own={own} original={original} />
+    chart && !editable && editsContent(account) && hasEditableOriginal(piece.id) ? chart : null
+  const details = <SongDetails piece={piece} editable={editable} original={original} />
   const marks = writtenBarMarks(performance)
   const pickup = opensOnPickup(performance.bars, performance.meter)
   const settings = useSettingsWindow()

@@ -1,14 +1,6 @@
 import { useSearch } from '@tanstack/react-router'
 import { useEffect, useEffectEvent, useState } from 'react'
-import {
-  isPersonalSongId,
-  selectPersonalSong,
-  usePiecesStoreApi,
-  type PieceId,
-  barAt,
-  barsOf,
-  type Draft,
-} from '@/entities/piece'
+import { useSongsRepository, type PieceId, barAt, barsOf, type Draft } from '@/entities/piece'
 import { useProgressStoreApi } from '@/entities/progress'
 import {
   selectRecorder,
@@ -43,6 +35,7 @@ import { TICKS_PER_BEAT } from '@/shared/lib/music'
 import type { Duration } from '@/shared/lib/notation'
 import type { GridBar } from '@/shared/lib/schedule'
 import type { EditSearch } from './edit-search'
+import type { EditorTarget } from './editor-target'
 import { arrangeDraft } from './arrange-draft'
 import { hasTune, tuneOf } from './tune'
 import { downloadTake } from './use-take-download'
@@ -90,9 +83,14 @@ const gridBars = (draft: Draft): GridBar[] =>
     return { startTick: start, beats: bar.ticks / TICKS_PER_BEAT, ...(meter ? { meter } : {}) }
   })
 
-export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: string): EditorTakes {
+export function useEditorTakes(
+  target: EditorTarget,
+  store: EditorStore,
+  title: string,
+): EditorTakes {
+  const pieceId = target.id
   const takes = useTakesStoreApi()
-  const pieces = usePiecesStoreApi()
+  const songs = useSongsRepository()
   const settings = useSettingsStoreApi()
   const progress = useProgressStoreApi()
   const search: Partial<EditSearch> = useSearch({ strict: false })
@@ -109,7 +107,7 @@ export function useEditorTakes(pieceId: PieceId, store: EditorStore, title: stri
 
   const recorder = useRecorder((played, plan, ending) => {
     const nothingPlayed = played.notes.length === 0
-    const songGone = isPersonalSongId(pieceId) && !selectPersonalSong(pieces.getState(), pieceId)
+    const songGone = target.kind === 'song' && !songs.item(pieceId)
     let saved: TakeId | null = null
     if (!nothingPlayed && !songGone) {
       const take = {

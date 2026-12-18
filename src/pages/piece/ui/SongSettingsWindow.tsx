@@ -5,9 +5,10 @@ import { placeIn, useFolderName, useLibraryLayout } from '@/entities/library'
 import {
   hasEditableOriginal,
   isDegreePiece,
-  isPersonalSongId,
   selectHasVersion,
   usePieces,
+  useSongEditing,
+  useSongsRepository,
   type ChartPiece,
   type Piece,
   type PieceId,
@@ -47,7 +48,8 @@ export function SongSettingsWindow({
 }: { piece: Piece } & SettingsWindowState) {
   const { t } = useTranslation(['piece', 'songs', 'editor'])
   const { account } = useAccount()
-  const personal = isPersonalSongId(piece.id) ? piece.id : null
+  const editing = useSongEditing(piece.id)
+  const songs = useSongsRepository()
   const hasVersion = usePieces((state) => selectHasVersion(state, piece.id))
   const { item, title, publishing } = useSongPublish(piece)
   const shareSong = useShareSong()
@@ -80,9 +82,10 @@ export function SongSettingsWindow({
             layout.folders.find((each) => each.id === place.folder) ?? { id: place.folder },
           )
         : t('settings.home')
-  const shareable = !(personal && isDegreePiece(piece))
+  const shareable = !(editing && isDegreePiece(piece))
   const share = () => {
     const what = songToShare(
+      songs,
       piece,
       title,
       selectView(
@@ -93,8 +96,8 @@ export function SongSettingsWindow({
     if (what) shareSong(what)
   }
   const byline = useSongByline(piece)
-  const personalMusic = personal
-    ? ({ kind: 'song', id: personal, title } as const)
+  const removable = editing
+    ? ({ kind: 'song', id: piece.id, title } as const)
     : hasVersion
       ? ({ kind: 'version', id: piece.id, title } as const)
       : null
@@ -187,14 +190,14 @@ export function SongSettingsWindow({
               onClick={() => onPage('export')}
             />
           </Group>
-          {personalMusic ? (
+          {removable ? (
             <div ref={danger} className="-mt-2">
               <Group tone="danger">
                 <Row
                   tone="danger"
-                  title={t(personalMusic.kind === 'song' ? 'settings.deleteSong' : 'reset')}
+                  title={t(removable.kind === 'song' ? 'settings.deleteSong' : 'reset')}
                   onClick={() =>
-                    personalMusic.kind === 'song' ? trash(personalMusic.id) : setAsking(true)
+                    removable.kind === 'song' ? trash(removable.id) : setAsking(true)
                   }
                 />
               </Group>
@@ -202,9 +205,9 @@ export function SongSettingsWindow({
           ) : null}
         </div>
       )}
-      {personalMusic?.kind === 'version' ? (
+      {removable?.kind === 'version' ? (
         <ResetVersionAsk
-          piece={personalMusic}
+          piece={removable}
           open={asking}
           onOpenChange={setAsking}
           returnTo={danger}

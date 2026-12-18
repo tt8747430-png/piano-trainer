@@ -7,10 +7,10 @@ import {
   isDegreePiece,
   isPiece,
   musicOf,
-  selectPersonalSong,
   shelfOf,
-  usePieces,
   usePiecesStoreApi,
+  useSong,
+  useSongsRepository,
   type ChartPiece,
 } from '@/entities/piece'
 import {
@@ -33,10 +33,9 @@ function Editing({ id }: { id: string }) {
   const { t } = useTranslation('common')
   const { bar, credits, ver } = useSearch({ from: '/full-screen/edit/$pieceId' })
   const pieces = usePiecesStoreApi()
-  const [target] = useState(() => editorTarget(pieces.getState(), id, ver))
-  const gone = usePieces(
-    (state) => target?.kind === 'song' && selectPersonalSong(state, target.id) === undefined,
-  )
+  const songs = useSongsRepository()
+  const [target] = useState(() => editorTarget(songs, pieces.getState(), id, ver))
+  const gone = useSong(id) === undefined && target?.kind === 'song'
   if (!target || gone)
     return (
       <NotFound>
@@ -141,13 +140,12 @@ function MadeOriginal({ id }: { id: string }) {
 export function ScoreEditorPage() {
   const { pieceId } = useParams({ from: '/full-screen/edit/$pieceId' })
   const { account } = useAccount()
-  const pieces = usePiecesStoreApi()
+  const songs = useSongsRepository()
   if (editsContent(account)) {
     const entry = entryById(pieceId)
     if (entry && isPiece(entry) && !isDegreePiece(entry))
       return <EditingOriginal key={pieceId} piece={entry} />
-    if (!entry && !selectPersonalSong(pieces.getState(), pieceId))
-      return <MadeOriginal key={pieceId} id={pieceId} />
+    if (!songs.item(pieceId)) return <MadeOriginal key={pieceId} id={pieceId} />
   }
   return <Editing key={pieceId} id={pieceId} />
 }

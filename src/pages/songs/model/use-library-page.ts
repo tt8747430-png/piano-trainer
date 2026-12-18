@@ -21,9 +21,9 @@ import {
 } from '@/entities/library'
 import {
   entryTitles,
-  isPersonalSongId,
   usePieces,
   useRepertoire,
+  useSongsRepository,
   type PieceId,
 } from '@/entities/piece'
 import { byLastOpened, selectLearned, selectPractised, useProgress } from '@/entities/progress'
@@ -74,6 +74,7 @@ export function useLibraryPage(
   const store = useLibraryStoreApi()
   const layout = useLibraryLayout()
   const repertoire = useRepertoire()
+  const songs = useSongsRepository()
   const favourites = useLibrary(selectFavourites)
   const savedSort = useLibrary(selectSort)
   const savedDirection = useLibrary(selectDirection)
@@ -164,7 +165,8 @@ export function useLibraryPage(
   const may = (act: LibraryAct) => permits(act, { builtIn: folder?.builtIn ?? false })
   const mayOnFolder = (act: LibraryAct, each: ShelvedFolder) =>
     permits(act, { builtIn: each.builtIn })
-  const mayDelete = (id: PieceId) => permits('deleteSong', { builtIn: !isPersonalSongId(id) })
+  const mayDelete = (id: PieceId) =>
+    permits('deleteSong', { builtIn: songs.editing(id) === undefined })
   const accepts = (
     songs: readonly PieceId[],
     folders: readonly ShelvedFolder[],

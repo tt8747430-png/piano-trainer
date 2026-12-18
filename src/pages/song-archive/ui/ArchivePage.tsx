@@ -2,7 +2,7 @@ import { RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { useLibraryLayout, type ShelvedEntry, type ShelvedFolder } from '@/entities/library'
-import { isPersonalSongId, type PieceId } from '@/entities/piece'
+import { useSongsRepository, type PieceId } from '@/entities/piece'
 import { DeleteFolderAsk, useLibraryActs } from '@/features/manage-items'
 import { ArchiveEmpty } from './ArchiveEmpty'
 import { ShelfList, type ShelfItem } from './ShelfList'
@@ -10,13 +10,13 @@ import { ShelfList, type ShelfItem } from './ShelfList'
 const keyOf = (entry: ShelvedEntry) =>
   entry.kind === 'song' ? `song:${entry.id}` : `folder:${entry.folder.id}`
 
-const isOwn = (entry: ShelvedEntry) =>
-  entry.kind === 'song' ? isPersonalSongId(entry.id) : !entry.folder.builtIn
-
 export function ArchivePage() {
   const { t } = useTranslation('songs')
   const { archive } = useLibraryLayout()
   const acts = useLibraryActs()
+  const songs = useSongsRepository()
+  const removable = (entry: ShelvedEntry) =>
+    entry.kind === 'song' ? songs.editing(entry.id) !== undefined : !entry.folder.builtIn
   const [deletingFolder, setDeletingFolder] = useState<ShelvedFolder | null>(null)
   const restore = (entry: ShelvedEntry) =>
     entry.kind === 'song' ? acts.restore([entry.id]) : acts.restoreFolder(entry.folder)
@@ -31,7 +31,7 @@ export function ArchivePage() {
         icon: RotateCcw,
         onSelect: () => restore(entry),
       },
-      ...(isOwn(entry)
+      ...(removable(entry)
         ? [
             {
               key: 'trash',
@@ -74,7 +74,8 @@ export function ArchivePage() {
             can: (keys) => {
               const chosen = entriesOf(keys)
               return (
-                chosen.length > 0 && chosen.every((entry) => entry.kind === 'song' && isOwn(entry))
+                chosen.length > 0 &&
+                chosen.every((entry) => entry.kind === 'song' && removable(entry))
               )
             },
             run: (keys) =>

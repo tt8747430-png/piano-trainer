@@ -6,7 +6,7 @@ import { pieceLink, type PlayedAs } from './piece-link'
 import { SHARED_SONG_PATH, songLinkData } from './song-link'
 
 export type SongToShare =
-  | { readonly kind: 'own'; readonly song: SharedSong }
+  | { readonly kind: 'music'; readonly song: SharedSong }
   | {
       readonly kind: 'piece'
       readonly id: string
@@ -26,7 +26,7 @@ export function useShareSong(): (what: SongToShare) => void {
     const link = await linkOf(what).catch(() => undefined)
     if (link === undefined) return say(t('shareFailed'))
     if (link === null) return say(t('shareTooLong'))
-    const title = what.kind === 'own' ? what.song.title : what.title
+    const title = what.kind === 'music' ? what.song.title : what.title
     const shared = await shareLink({ title, path: link })
     if (shared === 'copied') say(t('shareCopied'))
     else if (shared === 'failed') say(t('shareFailed'))
