@@ -27,6 +27,7 @@ without these legacy leftovers, backwards compatibility, or other workarounds."
   folders and voicing folders.
 
 ## Architecture (owner, 2026-12-18: "proper separations like the SOLID principles … the app doesnt care where the
+
 course comes from it just needs a course")
 
 The app already wires ports at the composition root (`AuthGateway`, `CloudSync`); each kind gets the same shape.

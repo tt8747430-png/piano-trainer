@@ -3,7 +3,7 @@
 Owner: "check from the previous tasks what you refactored and what is still left … names … refactorings … legacy
 leftovers … workarounds … backwards compatibility. Everything must be clean." Each line is fixed, then struck.
 
-## A. Built-in/own merge (T6, lessons and courses)
+## A. Built-in/own merge (T6, lessons and courses): done in a6ef127c2 (pushed under the subject "x" by mistake; rewording it needs a force-push, which is the owner's call), except the saved ids/key/table (ItemRef stage) and the separate screen (T6b)
 
 - device/types.ts: OWN_* constants and own* helpers → renamed in the 2026-12-18 sweep (check none left)
 - saved ids `own-lesson-N`/`own-course-N`, storage key `pt-own-lessons`, Supabase table `own_lessons` → rename with a carry-forward step (ItemRef stage), migration for the table
