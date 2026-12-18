@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: step 2 complete and pushed; next: step 3 spans (agent)
+- Reached: review of T7-T8: 1 (migration guard), 2 (tempo step lines), 3 (section pattern), 4 (first-note tempo) fixed; next 5 (harmony words), 6 (grouping check), 7 (dead exports), editor dropping words; step 3 agent running
 - Checklist: Whole plan 9/37 (24%) · now T8
-- Steps: Read Dorico's data model and today's song model (100%); Write T8 end state and order in t8-plan (100%); Bar marks and sections as labels (100%); Meter and key at any bar (100%); Voices 3-4, slurs and hairpins as spans (50%); Pages, flows, versions, instrument changes (0%)
+- Steps: Read Dorico's data model and today's song model (100%); Write T8 end state and order in t8-plan (100%); Bar marks and sections as labels (100%); Meter and key at any bar (100%); Voices 3-4, slurs and hairpins as spans (60%); Pages, flows, versions, instrument changes (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-18; local session) "When you wait for a command and I don't respond, that's not a reason to stop because I may not be available. Therefore, you can continue. You should maybe think whether you really need to ask me or not." (Standing: only "stop" stops; interrupted or unanswered = decide and continue.)

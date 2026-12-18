@@ -171,3 +171,9 @@ when a voice is alone in a bar; a MusicXML piano file numbering the left hand 3-
 (a list per bar, each at an optional beat: real scores change tempo more than once in a bar; one per bar lost 44-54
 changes in the corpus); note tempo marks moved by step (pieces 34→35, history 6→7); the picker offers beat
 groupings and the metronome follows them; a later line opens with the common/cut time in force. 1059 unit tests.
+
+## Review of T7 + T8 steps 1-4 (2026-12-18), before the next main push
+Fixed: 1 migration 200000 guard (257d11664); 2 tempo step wrote unreadable lines (d5943f07b); 3 unknown section
+pattern crashed playback (cf24e508e); 4 first-note tempo becomes the song's tempo (65bf87449); 6 opening grouping
+checked (e16454f93); 7 dead exports (d05da18f8). After step 3 lands (same files): 5 harmony lines keep their words;
+the editor keeps words under chords on edit (also broken on main: readDraft strips words, writeDraft writes none).
