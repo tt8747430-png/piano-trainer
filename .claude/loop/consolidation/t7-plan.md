@@ -24,3 +24,28 @@ deploy. This file is the plan's start; the end state is written in full before a
    steps into the pieces save.
 4. What happens to `ChordSheetEntry` settings (style, tempo, settings) and online links (shared chord sheets table
    keyed by `sheet-N`).
+
+## Read further (2026-12-18)
+
+- The chord player has the richer engine: `widgets/player/model/engine.ts` (`arranged`, `arrangeStyle`) plays a
+  band (piano, bass, drums) from a `ChordSheet` with variations per section, fills, breaks, endings and an
+  imitated take; `writtenPiano` is its piano alone. Songs and progressions use `arrange(chart, options)` with a
+  pattern, piano only.
+- Callers: `arrangeProgression` (features/playback/progression.ts) from `use-progression-player`;
+  `writtenPiano` from `ChordSheetScore`; `arrange(sheetToChart(...))` in `ChordPlayer` for the piano part.
+
+## End state (proposed; settled before building)
+
+1. **One music model.** A chord sheet is a song whose music is a chord track (sections, bars, the sheet's marks:
+   variation, fill, break, ending) with no melody; its text notation is how that track is typed and read, as the
+   pasted-chart import already reads free text into a song. Chord sheets move into pt-pieces by a tested step; the
+   sheet's style, tempo and band settings become the song's playback settings. `ChordSheetEntry` goes.
+2. **One engine.** The band engine becomes the song player's accompaniment for any song played from its chords:
+   a pattern is a band style with piano only, so `arrange` and `arrangeStyle` merge into one, and the chord player
+   becomes the song player's band view. Walk, chromatic, exercise and voicing drills keep their own makers (they
+   are drills, not songs).
+3. **Progressions stay key-free lines** in their library (catalog and personal, as T6 left them), and open as a
+   song in the chosen key (`songOfProgression(progression, key, chordSize)`), played and shown by the song
+   player; "Save as song" keeps a copy in the learner's songs. `arrangeProgression` goes.
+4. Online chord sheets (`shared_chord_sheets`, `sheet-N`): shared as songs' chord tracks; the table keeps its rows
+   and the text column, read through the same notation.
