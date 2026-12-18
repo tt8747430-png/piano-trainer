@@ -3,7 +3,6 @@ import { aboutSchema } from '@/entities/lesson/@x/course'
 import { STAGES } from '@/entities/step/@x/course'
 import { filledText, list, parseRow, parseWith, textFor, type Parsed } from '@/shared/lib/schema'
 
-export const SHELVES = ['beginner', 'intermediate', 'technique', 'chords', 'method-books'] as const
 export const COURSE_WEEKS: readonly number[] = Array.from({ length: 24 }, (_, i) => i + 1)
 
 const weeks = v.pipe(
@@ -21,7 +20,7 @@ function courseSchemas(published: boolean) {
     line: v.optional(text),
     lessons: v.optional(list(filledText)),
     songs: v.optional(list(filledText)),
-    shelf: v.optional(v.picklist(SHELVES)),
+    shelf: v.optional(filledText),
     stage: v.optional(v.picklist(STAGES)),
     weeks: v.optional(weeks),
     about,

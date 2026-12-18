@@ -1,7 +1,9 @@
-import { bundledContent, keptContent } from '@/shared/api/content'
+import { bundledContent, keptContent, perContentRevision } from '@/shared/api/content'
 import type { PieceId } from '@/entities/piece/@x/course'
 import type { Stage, StepId } from '@/entities/step/@x/course'
 import { parseLesson, type About, type Lesson } from '@/entities/lesson/@x/course'
+import { groupsOf } from '@/entities/group/@x/course'
+import { FOLDER_PAINTS } from '@/entities/library/@x/course'
 import { parseCourseOrder, parseCourseRecord, type CourseOrder } from './course-schema'
 import { COURSE_ORDER_ID, inCourseOrder } from './order'
 import {
@@ -9,9 +11,19 @@ import {
   isWholeCourse,
   type Course,
   type CourseRecord,
-  type Shelf,
-  SHELF_LOOK,
+  type CourseShelf,
 } from './types'
+
+export const courseShelves = perContentRevision((): readonly CourseShelf[] =>
+  groupsOf('course-shelf').map(({ key, name, paint }) => {
+    const folderPaint = FOLDER_PAINTS.find((each) => each === paint)
+    if (!folderPaint) throw new Error(`The course shelf "${key}" has no cover paint`)
+    return { key, name, look: { picture: 'book', paint: folderPaint } }
+  }),
+)
+
+export const courseShelf = (key: string): CourseShelf | undefined =>
+  courseShelves().find((shelf) => shelf.key === key)
 
 const BUNDLED_COURSE_IDS: readonly string[] = bundledContent().ids('course')
 
@@ -50,12 +62,14 @@ function catalog(): Catalog {
     const record = recordOf(id)
     if (!record || !isWholeCourse(record)) return []
     const { title, line, summary, shelf, stage, weeks, songs = [], about } = record
+    const onShelf = courseShelf(shelf)
+    if (!onShelf) return []
     const lessons = record.lessons.flatMap((lesson) => lessonOf(id, lesson) ?? [])
     return [
       {
         id,
         lessonsAre: 'contained' as const,
-        look: SHELF_LOOK[shelf],
+        look: onShelf.look,
         title,
         line,
         summary,
@@ -90,7 +104,7 @@ export const coursesAbout = (): About | undefined => readOrder()?.about
 
 export const courseIds = (): readonly string[] => [...catalog().index.keys()]
 
-export const coursesOn = (shelf: Shelf): readonly Course[] =>
+export const coursesOn = (shelf: string): readonly Course[] =>
   catalog().courses.filter((course) => course.shelf === shelf)
 
 export interface CourseLessonPlace {

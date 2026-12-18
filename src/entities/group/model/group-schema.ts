@@ -11,6 +11,7 @@ const GROUP_LISTS = [
   'exercise-group',
   'rh-figure-group',
   'lh-figure-group',
+  'course-shelf',
 ] as const
 export type GroupList = (typeof GROUP_LISTS)[number]
 
@@ -36,8 +37,10 @@ export const groupSchema = v.pipe(
     'Only an exercise group sits on a shelf',
   ),
   v.check(
-    ({ of, paint }) => (of === 'exercise-group' || of === 'exercise-shelf') === (paint !== undefined),
-    'An exercise group or shelf has a paint, and only they do',
+    ({ of, paint }) =>
+      (of === 'exercise-group' || of === 'exercise-shelf' || of === 'course-shelf') ===
+      (paint !== undefined),
+    'An exercise group or shelf, or a course shelf, has a paint, and only they do',
   ),
   v.check(
     ({ of, icon }) => (of === 'exercise-shelf') === (icon !== undefined),

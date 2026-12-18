@@ -13,13 +13,6 @@ export const learn: LocaleResources['learn'] = {
     continue: 'Продолжить: {{title}}',
     review: 'Повторить: {{title}}',
   },
-  shelves: {
-    beginner: 'Для начинающих',
-    intermediate: 'Средний уровень',
-    technique: 'Техника и упражнения',
-    chords: 'Аккорды и импровизация',
-    'method-books': 'Методики',
-  },
   progress: 'Изучено {{learned}} из {{total}}',
   after: 'После {{lessons, list(style: narrow)}}',
   readSaid: '{{what}}, прочитано {{percent}}%',

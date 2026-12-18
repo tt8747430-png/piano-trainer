@@ -1,23 +1,24 @@
 import { useId, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { coursesAbout, coursesOn, SHELVES, type Shelf } from '@/entities/course'
+import { coursesAbout, coursesOn, courseShelves, type CourseShelf } from '@/entities/course'
+import { localText, useLocale } from '@/shared/i18n'
 import { hasAbout, type About } from '@/entities/lesson'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { InfoTip } from '@/shared/ui'
 import { continueStep } from '@/features/progress'
 import { CourseCard } from './CourseCard'
 
-function ShelfSection({ shelf, current }: { shelf: Shelf; current: string | undefined }) {
-  const { t } = useTranslation('learn')
+function ShelfSection({ shelf, current }: { shelf: CourseShelf; current: string | undefined }) {
+  const locale = useLocale()
   const id = useId()
-  const courses = coursesOn(shelf)
+  const courses = coursesOn(shelf.key)
   return (
     <section aria-labelledby={id} className="flex flex-col gap-2 lg:gap-3">
       <h2
         id={id}
         className="px-4 font-sans text-sm leading-natural font-semibold text-muted-foreground lg:px-0"
       >
-        {t(`shelves.${shelf}`)}
+        {localText(shelf.name, locale)}
       </h2>
       <ul className="flex flex-col rows-hairline overflow-hidden card lg:grid lg:grid-cols-[repeat(auto-fill,minmax(max(15rem,calc((100%-2rem)/3)),1fr))] lg:gap-4 lg:overflow-visible lg:rounded-none lg:ring-0 lg:bg-transparent lg:[&>li]:after:hidden">
         {courses.map((course) => (
@@ -36,8 +37,8 @@ export function CourseShelves() {
   const current = next && 'course' in next ? next.course.id : undefined
   return (
     <div className="flex w-full flex-col gap-4 lg:gap-10">
-      {SHELVES.map((shelf) => (
-        <ShelfSection key={shelf} shelf={shelf} current={current} />
+      {courseShelves().map((shelf) => (
+        <ShelfSection key={shelf.key} shelf={shelf} current={current} />
       ))}
     </div>
   )
@@ -49,17 +50,18 @@ export function CoursesAbout({
   aboutView: (about: About, label: string) => ReactNode
 }) {
   const { t } = useTranslation('learn')
+  const locale = useLocale()
   const about = coursesAbout()
   return (
     <InfoTip name={t('courses')} bar>
       <div className="flex flex-col gap-3">
         {hasAbout(about) ? aboutView(about, t('coursesAbout')) : <p>{t('coursesLine')}</p>}
         <ul aria-label={t('shelvesLabel')} className="flex flex-col rows-hairline">
-          {SHELVES.map((shelf) => (
-            <li key={shelf} className="flex min-h-9 items-center justify-between gap-3">
-              <span>{t(`shelves.${shelf}`)}</span>
+          {courseShelves().map((shelf) => (
+            <li key={shelf.key} className="flex min-h-9 items-center justify-between gap-3">
+              <span>{localText(shelf.name, locale)}</span>
               <span className="text-muted-foreground">
-                {t('courseCount', { count: coursesOn(shelf).length })}
+                {t('courseCount', { count: coursesOn(shelf.key).length })}
               </span>
             </li>
           ))}

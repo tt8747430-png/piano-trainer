@@ -1,7 +1,8 @@
+import { localText, useLocale } from '@/shared/i18n'
 import { useNavigate } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { COURSE_WEEKS, courseIds, SHELVES, type Shelf } from '@/entities/course'
+import { COURSE_WEEKS, courseIds, courseShelves } from '@/entities/course'
 import { STAGES, type Stage } from '@/entities/step'
 import { Choice, NewSheet, SheetPart, Stepper } from '@/shared/ui'
 import { useCreateCourse } from '../model/use-create-course'
@@ -9,17 +10,19 @@ import { useCreateCourse } from '../model/use-create-course'
 export function NewCourseSheet({
   open,
   onOpenChange,
-  shelf: onShelf = 'beginner',
+  shelf: onShelf,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
-  shelf?: Shelf | undefined
+  shelf?: string | undefined
 }) {
   const { t } = useTranslation(['learn', 'common'])
+  const locale = useLocale()
   const create = useCreateCourse()
   const navigate = useNavigate()
   const [name, setName] = useState('')
-  const [shelf, setShelf] = useState<Shelf>(onShelf)
+  const shelves = courseShelves()
+  const [shelf, setShelf] = useState(onShelf ?? shelves[0]?.key ?? '')
   const [stage, setStage] = useState<Stage>('beginner')
   const [weeks, setWeeks] = useState(4)
   const [creating, setCreating] = useState(false)
@@ -52,7 +55,7 @@ export function NewCourseSheet({
           look="chips"
           label={t('learn:edit.course.shelf')}
           value={shelf}
-          options={SHELVES.map((value) => ({ value, label: t(`learn:shelves.${value}`) }))}
+          options={shelves.map(({ key, name }) => ({ value: key, label: localText(name, locale) }))}
           onChange={setShelf}
         />
       </SheetPart>

@@ -8,17 +8,22 @@ import {
 } from '@/entities/step/@x/course'
 import type { FolderLook } from '@/entities/library/@x/course'
 import type { LocalText } from '@/shared/i18n'
-import { SHELVES, type CourseRecord } from './course-schema'
+import type { CourseRecord } from './course-schema'
 
-export { COURSE_WEEKS, SHELVES, type CourseRecord } from './course-schema'
-export type Shelf = (typeof SHELVES)[number]
+export { COURSE_WEEKS, type CourseRecord } from './course-schema'
 
 type CourseLessonsAre = 'contained' | 'gathered'
+
+export interface CourseShelf {
+  readonly key: string
+  readonly name: LocalText
+  readonly look: FolderLook
+}
 
 export interface Course {
   readonly id: string
   readonly lessonsAre: CourseLessonsAre
-  readonly shelf?: Shelf
+  readonly shelf?: string
   readonly stage?: Stage
   readonly look: FolderLook
   readonly title: LocalText
@@ -57,7 +62,7 @@ export const courseRecord = ({
 interface WholeCourseRecord extends CourseRecord {
   readonly line: LocalText
   readonly lessons: readonly string[]
-  readonly shelf: Shelf
+  readonly shelf: string
   readonly stage: Stage
   readonly weeks: number
 }
@@ -69,19 +74,11 @@ export const isWholeCourse = (record: CourseRecord): record is WholeCourseRecord
   record.stage !== undefined &&
   record.weeks !== undefined
 
-export const SHELF_LOOK: Readonly<Record<Shelf, FolderLook>> = {
-  beginner: { picture: 'book', paint: 'grass' },
-  intermediate: { picture: 'book', paint: 'sky' },
-  technique: { picture: 'book', paint: 'sand' },
-  chords: { picture: 'book', paint: 'yellow' },
-  'method-books': { picture: 'book', paint: 'lilac' },
-}
-
-export const blankCourse = (id: string): Course => ({
+export const blankCourse = (id: string, shelf: CourseShelf): Course => ({
   id,
   lessonsAre: 'contained',
-  look: SHELF_LOOK.beginner,
-  shelf: 'beginner',
+  look: shelf.look,
+  shelf: shelf.key,
   stage: 'beginner',
   title: { en: '', ru: '' },
   line: { en: '', ru: '' },

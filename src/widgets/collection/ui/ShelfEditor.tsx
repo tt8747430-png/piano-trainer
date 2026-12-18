@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { Library, Plus } from 'lucide-react'
 import { type ComponentType, Fragment, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { courseById, SHELVES, type CourseOrder, type Shelf } from '@/entities/course'
+import { courseById, courseShelves, type CourseOrder } from '@/entities/course'
 import { hasAbout, type About } from '@/entities/lesson'
 import { PublishWord, useCourseOrderDraft, NewCourseSheet, DraftGate } from '@/features/edit-score'
 import { localText, useLocale, type Locale } from '@/shared/i18n'
@@ -24,11 +24,11 @@ function withShelves(order: CourseOrder, shelves: RowOrder): CourseOrder {
 }
 
 function shelvesOf(order: CourseOrder) {
-  return SHELVES.map((shelf) => ({
+  return courseShelves().map((shelf) => ({
     shelf,
     courses: order.courses.flatMap((id) => {
       const course = courseById(id)
-      return course && course.shelf === shelf ? [course] : []
+      return course && course.shelf === shelf.key ? [course] : []
     }),
   }))
 }
@@ -43,7 +43,7 @@ function ShelvesDocument({
   initial: CourseOrder
   locale: Locale
   onChange: (order: CourseOrder) => void
-  onNew: (shelf: Shelf) => void
+  onNew: (shelf: string) => void
   AboutEditor: ComponentType<AboutEditing>
 }) {
   const { t } = useTranslation('learn')
@@ -76,11 +76,15 @@ function ShelvesDocument({
       <RowGroups
         fixed
         groups={shelvesOf(order).map(({ shelf, courses }) => ({
-          key: shelf,
-          region: t(`shelves.${shelf}`),
-          label: t(`shelves.${shelf}`),
+          key: shelf.key,
+          region: localText(shelf.name, locale),
+          label: localText(shelf.name, locale),
           empty: t('edit.courses.empty'),
-          head: <h2 className="mt-4 px-3 font-sans text-xl font-bold">{t(`shelves.${shelf}`)}</h2>,
+          head: (
+            <h2 className="mt-4 px-3 font-sans text-xl font-bold">
+              {localText(shelf.name, locale)}
+            </h2>
+          ),
           rows: courses.map((course) => {
             const paint = PAINT[course.look.paint]
             return {
@@ -96,7 +100,7 @@ function ShelvesDocument({
             <Button
               variant="ghost"
               className="self-start text-muted-foreground"
-              onClick={() => onNew(shelf)}
+              onClick={() => onNew(shelf.key)}
             >
               <Plus data-icon="inline-start" aria-hidden />
               {t('edit.course.new')}
@@ -119,7 +123,7 @@ export function ShelfEditor({
   const { t } = useTranslation(['learn', 'editor'])
   const locale = useLocale()
   const draft = useCourseOrderDraft()
-  const [making, setMaking] = useState<Shelf | null>(null)
+  const [making, setMaking] = useState<string | null>(null)
   const [written, setWritten] = useState<{ opened: number; order: CourseOrder } | null>(null)
   const { load } = draft
   const save = (next: CourseOrder) => {

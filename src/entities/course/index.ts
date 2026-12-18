@@ -3,10 +3,9 @@ export {
   COURSE_WEEKS,
   courseLessonStep,
   courseRecord,
-  SHELVES,
   type Course,
   type CourseRecord,
-  type Shelf,
+  type CourseShelf,
 } from './model/types'
 export {
   allCourses,
@@ -14,6 +13,8 @@ export {
   courseIds,
   courseLesson,
   coursesOn,
+  courseShelf,
+  courseShelves,
   courseStepIds,
   coursesAbout,
   isBundledCourse,

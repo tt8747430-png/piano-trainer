@@ -1,6 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import {
+  courseShelf,
   courseStepIds,
   isBundledCourse,
   ITEM_NAME_MAX,
@@ -50,6 +51,7 @@ export function CourseSettingsWindow({
     onDeleted: () => void navigate({ to: '/courses', replace: true }),
   })
   if (!course) return null
+  const shelf = course.shelf === undefined ? undefined : courseShelf(course.shelf)
   const deletion = editing
     ? {
         onDelete: () => {
@@ -110,12 +112,12 @@ export function CourseSettingsWindow({
           </>
         ) : (
           <>
-            {edits && course.shelf ? (
+            {edits && shelf ? (
               <Group title={t('settings.course')}>
                 <Row
                   as="link"
                   title={t('edit.course.shelf')}
-                  value={t(`shelves.${course.shelf}`)}
+                  value={localText(shelf.name, locale)}
                   render={<Link to="/courses" search={{ edit: true }} />}
                 />
               </Group>

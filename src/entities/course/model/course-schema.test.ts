@@ -40,7 +40,6 @@ describe('parseCourseRecord', () => {
 
   it.each([
     ['another course', 'id', record({ id: 'scales' })],
-    ['a shelf of no known kind', 'shelf', record({ shelf: 'attic' })],
     ['no weeks', 'weeks', record({ weeks: 0 })],
     ['weeks in part', 'weeks', record({ weeks: 2.5 })],
     ['an empty lesson in its list', 'lessons.1', record({ lessons: ['one', ''] })],

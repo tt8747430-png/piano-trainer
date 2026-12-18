@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { coursesOn, SHELVES, type Course } from '@/entities/course'
+import { coursesOn, courseShelves, type Course } from '@/entities/course'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
@@ -67,7 +67,7 @@ export function CourseCovers() {
   const stateOf = useCoverState()
   const next = continueStep(learned)
   const current = next && 'course' in next ? next.course.id : undefined
-  const all = SHELVES.flatMap((shelf) => coursesOn(shelf))
+  const all = courseShelves().flatMap((shelf) => coursesOn(shelf.key))
   const first = all.find((course) => course.id === current)
   const shown = [...(first ? [first] : []), ...all.filter((course) => course !== first)].slice(
     0,

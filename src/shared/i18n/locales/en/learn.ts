@@ -11,13 +11,6 @@ export const learn = {
     continue: 'Continue: {{title}}',
     review: 'Review: {{title}}',
   },
-  shelves: {
-    beginner: 'Beginner',
-    intermediate: 'Intermediate',
-    technique: 'Technique and exercises',
-    chords: 'Chords and improvisation',
-    'method-books': 'Method books',
-  },
   progress: '{{learned}} of {{total}} learned',
   lessonOf: 'Lesson {{n}} of {{count}}',
   continueProgress: 'Progress',

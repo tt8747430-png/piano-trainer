@@ -542,6 +542,35 @@ const SNAPSHOT_FIXTURE: readonly ContentItem[] = [
   group('style-family', 'blues', 12, ['Blues', 'Блюз']),
   group('style-family', 'classical', 13, ['Classical', 'Классика']),
   group('style-family', 'patterns', 14, ['Piano patterns', 'Фактуры фортепиано']),
+  group('course-shelf', 'beginner', 1, ['Beginner', 'Для начинающих'], undefined, {
+    paint: 'grass',
+  }),
+  group('course-shelf', 'intermediate', 2, ['Intermediate', 'Средний уровень'], undefined, {
+    paint: 'sky',
+  }),
+  group(
+    'course-shelf',
+    'technique',
+    3,
+    ['Technique and exercises', 'Техника и упражнения'],
+    undefined,
+    {
+      paint: 'sand',
+    },
+  ),
+  group(
+    'course-shelf',
+    'chords',
+    4,
+    ['Chords and improvisation', 'Аккорды и импровизация'],
+    undefined,
+    {
+      paint: 'yellow',
+    },
+  ),
+  group('course-shelf', 'method-books', 5, ['Method books', 'Методики'], undefined, {
+    paint: 'lilac',
+  }),
   group('exercise-shelf', 'technique', 1, ['Finger technique', 'Техника пальцев'], undefined, {
     paint: 'grass',
     picture: 'drill',

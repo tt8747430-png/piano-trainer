@@ -2,8 +2,14 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { Undo2 } from 'lucide-react'
 import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { COURSE_WEEKS, SHELVES, type Course, type CourseRecord } from '@/entities/course'
+import { COURSE_WEEKS, courseShelves, type Course, type CourseRecord } from '@/entities/course'
 import { blankCourse, useCourse, useCourseEditing } from '@/entities/course'
+
+const firstShelf = () => {
+  const [shelf] = courseShelves()
+  if (!shelf) throw new Error('There is no course shelf to put a new course on')
+  return shelf
+}
 import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-score'
@@ -89,8 +95,11 @@ function CourseDocument({
             look="quiet"
             className="max-w-full"
             label={t('learn:edit.course.shelf')}
-            value={record.shelf ?? course.shelf ?? SHELVES[0]}
-            options={SHELVES.map((value) => ({ value, label: t(`learn:shelves.${value}`) }))}
+            value={record.shelf ?? course.shelf ?? ''}
+            options={courseShelves().map(({ key, name }) => ({
+              value: key,
+              label: localText(name, locale),
+            }))}
             onChange={(shelf) => change({ ...record, shelf })}
           />
         </PropertyRow>
@@ -150,7 +159,7 @@ export function CourseEditor({ courseId, ...props }: EditorProps & { courseId: s
   return course && editing ? (
     <PersonalCourseEditor {...props} course={course} editing={editing} />
   ) : (
-    <CatalogCourseEditor {...props} course={course ?? blankCourse(courseId)} />
+    <CatalogCourseEditor {...props} course={course ?? blankCourse(courseId, firstShelf())} />
   )
 }
 

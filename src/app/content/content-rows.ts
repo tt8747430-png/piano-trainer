@@ -161,6 +161,9 @@ function linksOf(row: ContentRow): Link[] {
       if (!course.ok) return []
       const { lessons = [], songs = [], about = [] } = course.value
       return [
+        ...(course.value.shelf
+          ? [{ field: 'shelf', to: `group course-shelf/${course.value.shelf}` }]
+          : []),
         ...lessons.map((lesson, n) => ({ field: `lessons.${n}`, to: `lesson ${id}/${lesson}` })),
         ...songs.map((song, n) => ({ field: `songs.${n}`, to: `piece ${song}` })),
         ...sectionLinks(about, 'about.'),

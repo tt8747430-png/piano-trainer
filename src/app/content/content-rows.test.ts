@@ -55,7 +55,7 @@ describe('parseContentRow', () => {
 })
 
 describe('danglingLinks', () => {
-  it('names a style, family or group no group row holds', () => {
+  it('names a style, family, group or course shelf no group row holds', () => {
     const rows: ContentRow[] = [
       ...GROUPS,
       {
@@ -69,6 +69,11 @@ describe('danglingLinks', () => {
           shelf: 'classics',
           paint: 'sand',
         },
+      },
+      {
+        kind: 'course',
+        id: 'attic-course',
+        body: { id: 'attic-course', title: text('Attic'), summary: text('Old'), shelf: 'attic' },
       },
       {
         kind: 'progression',
@@ -90,6 +95,7 @@ describe('danglingLinks', () => {
         field: 'shelf',
         to: 'group exercise-shelf/classics',
       },
+      { kind: 'course', id: 'attic-course', field: 'shelf', to: 'group course-shelf/attic' },
       { kind: 'progression', id: 'axis', field: 'style', to: 'group progression-style/polka' },
     ])
   })
