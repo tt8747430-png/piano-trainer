@@ -35,13 +35,7 @@ export function InCoursesRow({ lessonId }: { lessonId: string }) {
                   title={localText(course.title, locale)}
                   checked={holds(course.lessons, lessonId)}
                   onCheckedChange={(inIt) =>
-                    repository.editing(course.id)?.save(course.id, {
-                      lessons: inIt
-                        ? [...course.lessons.map((lesson) => lesson.id), lessonId]
-                        : course.lessons.flatMap((lesson) =>
-                            lesson.id === lessonId ? [] : [lesson.id],
-                          ),
-                    })
+                    repository.editing(course.id)?.holdLesson(course.id, lessonId, inIt)
                   }
                 />
               </li>

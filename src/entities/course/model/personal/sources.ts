@@ -154,6 +154,13 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
       if (!title || !summary) return false
       return write({ ...record, title, summary, lessons: change.lessons ?? record.lessons })
     },
+    lessonIds: (id) => recordAt(id)?.lessons ?? [],
+    holdLesson: (id, lessonId, held) => {
+      const record = recordAt(id)
+      if (!record) return false
+      const others = record.lessons.filter((each) => each !== lessonId)
+      return write({ ...record, lessons: held ? [...others, lessonId] : others })
+    },
     rename: (id, name, locale) => {
       const kept = keptName(name)
       const record = recordAt(id)

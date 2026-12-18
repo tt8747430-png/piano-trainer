@@ -99,7 +99,7 @@ export function PersonalCourseEditor({
     title: course.title,
     summary: course.summary,
     look: course.look,
-    lessons: course.lessons.map((lesson) => lesson.id),
+    lessons: editing.lessonIds(course.id),
   })
   const saving = useRestingSave((next: Written) => {
     editing.setLook(course.id, next.look)

@@ -66,10 +66,7 @@ export function NewLearnItemSheet({
       const created = lessonMaking?.create(name)
       if (!created) return setFailed(true)
       const course = courses.find((each) => each.id === into)
-      if (course)
-        coursesRepository.editing(course.id)?.save(course.id, {
-          lessons: [...course.lessons.map((lesson) => lesson.id), created],
-        })
+      if (course) coursesRepository.editing(course.id)?.holdLesson(course.id, created, true)
       close(false)
       void navigate({ to: '/lessons/$lessonId/edit', params: { lessonId: created } })
       return
