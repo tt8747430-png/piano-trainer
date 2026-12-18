@@ -23,7 +23,20 @@ own/my/mine/made names). What follows is the order and what is left.
 2. Patterns: done (a0b07b687, merged 2956c0538). Chord sheets' saved list renamed (9a9ae50b3).
 3. Progressions: done (53df95c12, merged 50f93c65e).
 4. Songs: done (f400e494a, merged 93d662dc6). The "Made by you" screen is gone (080225983).
-5. `ItemRef` for every stored reference (favourites, recent, folders, search), with the id migration.
-6. One `Collection` (song folders, practice folders, voicing folders).
+5. Songs: no personal list left (218f87914).
+6. Per-kind ids, with the id migration (in progress). New ids: `lesson-N`, `course-N`, `song-N`, `pattern-N`,
+   `progression-N` (folders `folder-N` and sheets `sheet-N` already are). Every save that holds one moves forward by
+   a tested step, telling the kind by its field: pt-own-lessons (lesson and course ids, course lesson lists, lesson
+   bodies' piece/pattern/lesson refs; the key becomes pt-personal-library), pt-pieces (songs, the per-piece maps,
+   song versions' params.pattern), pt-history (moment keys), pt-patterns (ids, favourites), pt-practice-library
+   (progressions, favourites, recent, arrangements: accompaniment holds patterns, progressions holds progressions),
+   pt-library (folder songs, home, favourites, archive, trash, songLooks, songDetails), pt-progress (step ids
+   lesson:/course:/piece:, practised, songs, lessons, holds; history hrefs; run keys that hash a pattern id cannot be
+   rewritten and keep their old key), pt-views (/play/my-N paths, pattern params), pt-takes (pieceId),
+   pt-diagram-inversions (piece keys). The cloud tables keep one document per save, versioned, so the steps carry the
+   cloud copy too. Admin create paths refuse the five personal shapes. Written now, applied only with the next deploy
+   to main (the owner's call; the live app still reads the old names): the own_lessons table and pt-own-lessons key
+   renamed to personal_library / pt-personal-library, and public_items.source_id (my-N, pattern/my-N) rewritten.
+7. One `Collection` (song folders, practice folders, voicing folders).
 
 Not in T6: songs and progressions as one kind (T7).
