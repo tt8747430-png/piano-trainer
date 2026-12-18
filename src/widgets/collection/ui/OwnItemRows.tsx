@@ -1,6 +1,6 @@
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { OWN_NAME_MAX } from '@/entities/own-lessons'
+import { OWN_NAME_MAX } from '@/entities/course'
 import { Group, NewSheet, Row, say } from '@/shared/ui'
 
 export interface OwnItemWords {

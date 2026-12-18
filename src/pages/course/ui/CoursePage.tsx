@@ -2,7 +2,7 @@ import { Link, useNavigate, useParams } from '@tanstack/react-router'
 import { Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { courseById, courseStepIds, type Course, SHELF_PAINT } from '@/entities/course'
-import { selectOwnCourse, useOwnLessons } from '@/entities/own-lessons'
+import { selectDeviceCourse, useDeviceCourses } from '@/entities/course'
 import { PieceLink, pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { stepOf, type StepId } from '@/entities/step'
@@ -57,7 +57,7 @@ function stepTitle(course: Course, id: StepId, locale: Locale): string | undefin
 
 export function CoursePage() {
   const { courseId } = useParams({ from: '/shell/courses/$courseId' })
-  const own = useOwnLessons(selectOwnCourse(courseId))
+  const own = useDeviceCourses(selectDeviceCourse(courseId))
   return own ? <OwnCoursePage key={courseId} course={own} /> : <AppCourse courseId={courseId} />
 }
 

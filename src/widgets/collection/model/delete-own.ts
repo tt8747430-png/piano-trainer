@@ -1,4 +1,4 @@
-import type { OwnCourseId, OwnLessonId, OwnLessonsStore } from '@/entities/own-lessons'
+import type { OwnCourseId, OwnLessonId, DeviceCoursesStore } from '@/entities/course'
 import type { ProgressStore } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import {
@@ -18,7 +18,7 @@ export interface DeletedOwn {
 }
 
 export function deleteOwn(
-  store: OwnLessonsStore,
+  store: DeviceCoursesStore,
   progress: ProgressStore,
   ids: { readonly lessons?: readonly OwnLessonId[]; readonly courses?: readonly OwnCourseId[] },
 ): DeletedOwn | null {

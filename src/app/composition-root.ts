@@ -16,10 +16,10 @@ import {
 } from '@/entities/notification'
 import { createPatternsStore, PATTERNS_STORAGE_KEY, type PatternsStore } from '@/entities/pattern'
 import {
-  createOwnLessonsStore,
-  OWN_LESSONS_STORAGE_KEY,
-  type OwnLessonsStore,
-} from '@/entities/own-lessons'
+  createDeviceCoursesStore,
+  DEVICE_COURSES_STORAGE_KEY,
+  type DeviceCoursesStore,
+} from '@/entities/course'
 import { createVoicingsStore, type VoicingsStore } from '@/entities/voicing-library'
 import {
   createPracticeLibraryStore,
@@ -90,7 +90,7 @@ export interface Stores {
   readonly chordSheets: ChordSheetsStore
   readonly notifications: NotificationsStore
   readonly practiceLibrary: PracticeLibraryStore
-  readonly ownLessons: OwnLessonsStore
+  readonly ownLessons: DeviceCoursesStore
   readonly voicings: VoicingsStore
 }
 
@@ -112,7 +112,7 @@ export function createStores(
     chordSheets: createChordSheetsStore(saving),
     notifications: createNotificationsStore(saving),
     practiceLibrary: createPracticeLibraryStore(saving),
-    ownLessons: createOwnLessonsStore(saving, report),
+    ownLessons: createDeviceCoursesStore(saving, report),
     voicings: createVoicingsStore(saving),
   }
 }
@@ -147,7 +147,7 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
   { table: 'chord_sheets', key: CHORD_SHEETS_STORAGE_KEY },
   { table: 'notifications', key: NOTIFICATIONS_STORAGE_KEY },
   { table: 'practice_library', key: PRACTICE_LIBRARY_STORAGE_KEY },
-  { table: 'own_lessons', key: OWN_LESSONS_STORAGE_KEY },
+  { table: 'own_lessons', key: DEVICE_COURSES_STORAGE_KEY },
 ]
 
 export function createSync(

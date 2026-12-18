@@ -3,8 +3,8 @@ import {
   type OwnCourseId,
   type OwnLesson,
   type OwnLessonId,
-  type OwnLessonsStore,
-} from '@/entities/own-lessons'
+  type DeviceCoursesStore,
+} from '@/entities/course'
 
 export interface DeletedLesson {
   readonly lesson: OwnLesson
@@ -17,7 +17,7 @@ export interface DeletedCourse {
   readonly at: number
 }
 
-export function deleteOwnLesson(store: OwnLessonsStore, id: OwnLessonId): DeletedLesson | null {
+export function deleteOwnLesson(store: DeviceCoursesStore, id: OwnLessonId): DeletedLesson | null {
   const { lessons, courses } = store.getState()
   const at = lessons.findIndex((each) => each.id === id)
   const lesson = lessons[at]
@@ -37,7 +37,7 @@ export function deleteOwnLesson(store: OwnLessonsStore, id: OwnLessonId): Delete
   return { lesson, at, inCourses }
 }
 
-export function restoreOwnLesson(store: OwnLessonsStore, deleted: DeletedLesson): void {
+export function restoreOwnLesson(store: DeviceCoursesStore, deleted: DeletedLesson): void {
   const { lessons, courses } = store.getState()
   if (lessons.some((each) => each.id === deleted.lesson.id)) return
   store.setState({
@@ -58,7 +58,7 @@ export function restoreOwnLesson(store: OwnLessonsStore, deleted: DeletedLesson)
   })
 }
 
-export function deleteOwnCourse(store: OwnLessonsStore, id: OwnCourseId): DeletedCourse | null {
+export function deleteOwnCourse(store: DeviceCoursesStore, id: OwnCourseId): DeletedCourse | null {
   const { courses } = store.getState()
   const at = courses.findIndex((each) => each.id === id)
   const course = courses[at]
@@ -67,7 +67,7 @@ export function deleteOwnCourse(store: OwnLessonsStore, id: OwnCourseId): Delete
   return { course, at }
 }
 
-export function restoreOwnCourse(store: OwnLessonsStore, deleted: DeletedCourse): void {
+export function restoreOwnCourse(store: DeviceCoursesStore, deleted: DeletedCourse): void {
   const { lessons, courses } = store.getState()
   if (courses.some((each) => each.id === deleted.course.id)) return
   const kept = new Set<string>(lessons.map((each) => each.id))

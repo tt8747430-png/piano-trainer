@@ -8,11 +8,11 @@ import {
   type OwnCourseId,
   type OwnLesson,
   type OwnLessonId,
-  type OwnLessonsStore,
-} from '@/entities/own-lessons'
+  type DeviceCoursesStore,
+} from '@/entities/course'
 
 export function duplicateOwnLesson(
-  store: OwnLessonsStore,
+  store: DeviceCoursesStore,
   id: OwnLessonId,
   name: string,
 ): OwnLessonId | null {
@@ -30,7 +30,7 @@ export function duplicateOwnLesson(
 }
 
 export function duplicateOwnCourse(
-  store: OwnLessonsStore,
+  store: DeviceCoursesStore,
   id: OwnCourseId,
   name: string,
 ): OwnCourseId | null {

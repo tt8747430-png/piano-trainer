@@ -4,7 +4,7 @@ import { useTranslation } from 'react-i18next'
 import { courseLesson } from '@/entities/course'
 import { isBundledLesson, lessonById, lessonPlace, type Lesson } from '@/entities/lesson'
 import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
-import { selectOwnLesson, useOwnLessons } from '@/entities/own-lessons'
+import { selectDeviceLesson, useDeviceCourses } from '@/entities/course'
 import { DraftPublishing, RemoveGroup, useLessonDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
@@ -32,7 +32,7 @@ export function LessonSettingsWindow({
   ...win
 }: { lessonId: string } & SettingsWindowOpen) {
   const locale = useLocale()
-  const own = useOwnLessons(selectOwnLesson(lessonId))
+  const own = useDeviceCourses(selectDeviceLesson(lessonId))
   if (own) return <OwnLessonSettings key={lessonId} lesson={own} {...win} />
   const lesson = lessonById(lessonId)
   const place = lessonPlace(lessonId)

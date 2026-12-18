@@ -1,7 +1,7 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Copy, Library, Settings, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useOwnLessonsStoreApi, type OwnCourse, type OwnLesson } from '@/entities/own-lessons'
+import { useDeviceCoursesApi, type OwnCourse, type OwnLesson } from '@/entities/course'
 import { useProgressStoreApi } from '@/entities/progress'
 import { duplicateOwnCourse, duplicateOwnLesson } from '@/features/manage-items'
 import { OPEN_SETTINGS } from '@/shared/lib'
@@ -15,7 +15,7 @@ type OwnThing =
 export function useOwnRowActions(thing: OwnThing, title: string): readonly MenuAction[] {
   const { t } = useTranslation('learn')
   const navigate = useNavigate()
-  const store = useOwnLessonsStoreApi()
+  const store = useDeviceCoursesApi()
   const progress = useProgressStoreApi()
   return [
     {

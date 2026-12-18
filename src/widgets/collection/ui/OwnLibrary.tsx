@@ -4,13 +4,13 @@ import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
   ownCourseLessons,
-  selectOwnCourses,
-  selectOwnLessons,
-  useOwnLessons,
-  useOwnLessonsStoreApi,
+  selectDeviceCourses,
+  selectDeviceLessons,
+  useDeviceCourses,
+  useDeviceCoursesApi,
   type OwnCourse,
   type OwnLesson,
-} from '@/entities/own-lessons'
+} from '@/entities/course'
 import { selectLearned, useProgress, useProgressStoreApi, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import { duplicateOwnCourse, duplicateOwnLesson } from '@/features/manage-items'
@@ -272,10 +272,10 @@ export function OwnLibrary({
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
-  const store = useOwnLessonsStoreApi()
+  const store = useDeviceCoursesApi()
   const progress = useProgressStoreApi()
-  const lessons = useOwnLessons(selectOwnLessons)
-  const courses = useOwnLessons(selectOwnCourses)
+  const lessons = useDeviceCourses(selectDeviceLessons)
+  const courses = useDeviceCourses(selectDeviceCourses)
   const { q: query, kind, sort } = view
   const setQuery = (q: string) => onView({ q })
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())

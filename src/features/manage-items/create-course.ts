@@ -6,10 +6,10 @@ import {
   ownTitle,
   type OwnCourse,
   type OwnCourseId,
-  type OwnLessonsStore,
-} from '@/entities/own-lessons'
+  type DeviceCoursesStore,
+} from '@/entities/course'
 
-export function createOwnCourse(store: OwnLessonsStore, name: string): OwnCourseId | null {
+export function createOwnCourse(store: DeviceCoursesStore, name: string): OwnCourseId | null {
   const kept = ownName(name)
   const { courses, nextCourse } = store.getState()
   if (!kept || courses.length >= MOST_OWN) return null

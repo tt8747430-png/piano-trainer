@@ -7,11 +7,11 @@ import { FolderTile } from '@/entities/library'
 import {
   isOwnLessonId,
   ownTitle,
-  selectOwnLessons,
-  useOwnLessons,
-  useOwnLessonsStoreApi,
+  selectDeviceLessons,
+  useDeviceCourses,
+  useDeviceCoursesApi,
   type OwnCourse,
-} from '@/entities/own-lessons'
+} from '@/entities/course'
 import { LookFields, createOwnLesson, saveOwnCourse } from '@/features/manage-items'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
@@ -96,8 +96,8 @@ export function OwnCourseEditor({
   const locale = useLocale()
   const words = useFixedT(locale, 'learn')
   const navigate = useNavigate()
-  const store = useOwnLessonsStoreApi()
-  const own = useOwnLessons(selectOwnLessons)
+  const store = useDeviceCoursesApi()
+  const own = useDeviceCourses(selectDeviceLessons)
   const [value, setValue] = useState(course)
   const saving = useRestingSave((next: OwnCourse) => saveOwnCourse(store, next))
   const change = (next: OwnCourse) => {

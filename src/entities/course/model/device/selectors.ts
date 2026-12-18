@@ -1,19 +1,21 @@
-import { lessonById, type Lesson } from '@/entities/lesson/@x/own-lessons'
-import type { OwnLessonsState } from './store'
+import { lessonById, type Lesson } from '@/entities/lesson/@x/course'
+import type { DeviceCoursesState } from './store'
 import { isOwnLessonId, type OwnCourse, type OwnLesson } from './types'
 
-export const selectOwnLessons = (state: OwnLessonsState): readonly OwnLesson[] => state.lessons
+export const selectDeviceLessons = (state: DeviceCoursesState): readonly OwnLesson[] =>
+  state.lessons
 
-export const selectOwnLesson =
+export const selectDeviceLesson =
   (id: string) =>
-  (state: OwnLessonsState): OwnLesson | undefined =>
+  (state: DeviceCoursesState): OwnLesson | undefined =>
     state.lessons.find((lesson) => lesson.id === id)
 
-export const selectOwnCourses = (state: OwnLessonsState): readonly OwnCourse[] => state.courses
+export const selectDeviceCourses = (state: DeviceCoursesState): readonly OwnCourse[] =>
+  state.courses
 
-export const selectOwnCourse =
+export const selectDeviceCourse =
   (id: string) =>
-  (state: OwnLessonsState): OwnCourse | undefined =>
+  (state: DeviceCoursesState): OwnCourse | undefined =>
     state.courses.find((course) => course.id === id)
 
 export interface CourseLesson {

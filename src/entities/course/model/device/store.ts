@@ -1,5 +1,5 @@
 import type { StoreApi } from 'zustand/vanilla'
-import { parseLessonDraft } from '@/entities/lesson/@x/own-lessons'
+import { parseLessonDraft } from '@/entities/lesson/@x/course'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import {
   isOwnCourseId,
@@ -14,12 +14,12 @@ import {
   type OwnLesson,
   type OwnLessonId,
 } from './types'
-import { OWN_LESSONS_STEPS } from './steps'
+import { DEVICE_COURSES_STEPS } from './steps'
 
-export const OWN_LESSONS_STORAGE_KEY = 'pt-own-lessons'
-export const OWN_LESSONS_VERSION = 2
+export const DEVICE_COURSES_STORAGE_KEY = 'pt-own-lessons'
+export const DEVICE_COURSES_VERSION = 2
 
-export interface OwnLessonsState {
+export interface DeviceCoursesState {
   readonly lessons: readonly OwnLesson[]
   readonly courses: readonly OwnCourse[]
   readonly nextLesson: number
@@ -34,9 +34,9 @@ interface UnreadLesson {
 
 type Report = (thrown: unknown, path: string) => void
 
-export type OwnLessonsStore = StoreApi<OwnLessonsState>
+export type DeviceCoursesStore = StoreApi<DeviceCoursesState>
 
-const INITIAL_OWN_LESSONS: OwnLessonsState = {
+const INITIAL_DEVICE_COURSES: DeviceCoursesState = {
   lessons: [],
   courses: [],
   nextLesson: 1,
@@ -44,17 +44,17 @@ const INITIAL_OWN_LESSONS: OwnLessonsState = {
   unread: [],
 }
 
-export const createOwnLessonsStore = (
+export const createDeviceCoursesStore = (
   saving: SavingOptions = {},
   report: Report = () => undefined,
-): OwnLessonsStore =>
+): DeviceCoursesStore =>
   createSavedStore(
     {
-      key: OWN_LESSONS_STORAGE_KEY,
-      version: OWN_LESSONS_VERSION,
-      initial: INITIAL_OWN_LESSONS,
+      key: DEVICE_COURSES_STORAGE_KEY,
+      version: DEVICE_COURSES_VERSION,
+      initial: INITIAL_DEVICE_COURSES,
       read: (saved) => sanitize(saved, report),
-      steps: OWN_LESSONS_STEPS,
+      steps: DEVICE_COURSES_STEPS,
       write: ({ unread, ...state }) => ({
         ...state,
         lessons: [...state.lessons, ...unread.map((lesson) => lesson.saved)],
@@ -113,8 +113,8 @@ function once<T extends { readonly id: string }>(items: readonly (T | null)[]): 
 const counter = (value: unknown, past: number) =>
   Math.max(typeof value === 'number' && Number.isSafeInteger(value) ? value : 1, past, 1)
 
-function sanitize(persisted: unknown, report: Report): OwnLessonsState {
-  const saved = savedObject<OwnLessonsState>(persisted)
+function sanitize(persisted: unknown, report: Report): DeviceCoursesState {
+  const saved = savedObject<DeviceCoursesState>(persisted)
   const read = (Array.isArray(saved.lessons) ? saved.lessons : []).map((lesson) =>
     ownLesson(lesson, report),
   )

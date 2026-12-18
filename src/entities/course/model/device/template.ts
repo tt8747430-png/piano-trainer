@@ -1,6 +1,6 @@
 import * as v from 'valibot'
-import { FOLDER_PAINTS, FOLDER_PICTURES } from '@/entities/library/@x/own-lessons'
-import { parseLesson, type Lesson } from '@/entities/lesson/@x/own-lessons'
+import { FOLDER_PAINTS, FOLDER_PICTURES } from '@/entities/library/@x/course'
+import { parseLesson, type Lesson } from '@/entities/lesson/@x/course'
 import {
   bundledContent,
   contentOfKind,

@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useListFormat, useLocale } from '@/shared/i18n'
 import {
-  selectOwnCourses,
-  useOwnLessons,
-  useOwnLessonsStoreApi,
+  selectDeviceCourses,
+  useDeviceCourses,
+  useDeviceCoursesApi,
   type OwnLessonId,
-} from '@/entities/own-lessons'
+} from '@/entities/course'
 import { setInCourse } from '@/features/manage-items'
 import { Row, Sheet, SheetContent } from '@/shared/ui'
 
@@ -14,8 +14,8 @@ export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const list = useListFormat()
-  const store = useOwnLessonsStoreApi()
-  const courses = useOwnLessons(selectOwnCourses)
+  const store = useDeviceCoursesApi()
+  const courses = useDeviceCourses(selectDeviceCourses)
   const [open, setOpen] = useState(false)
   if (courses.length === 0) return null
   const named = courses.filter((course) => course.lessons.includes(lessonId))

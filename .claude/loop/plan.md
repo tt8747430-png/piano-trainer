@@ -9,12 +9,16 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: c8c67ca4-13e4-4f92-9698-1703fd0c4cef
 - Area: `consolidation`
-- Item: [consolidation-T5b] The group kind
-- Reached: T5 done; T5b scoping: 19 files use the style, family, shelf and group lists
+- Item: next queue item
+- Reached: T5b done (ed2d9d851)
 
 ## The owner's asks, verbatim (open)
 
 - [ ] (owner, 2026-12-18; local session) "Record every question, and I won't be able to answer tonight, so you should start and build, not ask." (The go: the loop runs the queue in order; every choice that would be the owner's is decided on the recommendation, built, and recorded under Questions for the owner below.)
+
+- [ ] (owner, 2026-12-18; local session) "Why do we still have the own lesson or normal lessons and such separation for other things ? Why do we still have this? Didn't we choose to merge this?" (Answer: yes, decided as A2/A3/A5; never built until T6, started today. T6 now merges types and screens, not only folders: one Lesson, one Course, one Pattern, one Progression, one Song, told apart only by where each is saved.)
+
+- [ ] (owner, 2026-12-18; local session) "Will you also refactor the names?" (Answer: yes. Every Own* name in code goes with the merge: OwnLesson, OwnCourse, OwnPattern, OwnProgression, OwnSong, useOwnLessons, selectOwnCourse, createOwnLessonsStore, OwnCoursePage and the rest become the one name of their kind; where it is saved is a field, `saved: 'app' | 'device'`, and the device store is named for what it holds (`DeviceCourses`, `useDeviceCourses`). Saved ids (`own-lesson-N`, `my-N`, `mine-N`) are data in learners' saves and progress keys; they change only with a carry-forward step, in the ItemRef stage.)
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 

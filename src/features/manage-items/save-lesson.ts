@@ -1,6 +1,6 @@
-import { type OwnLesson, type OwnLessonsStore } from '@/entities/own-lessons'
+import { type OwnLesson, type DeviceCoursesStore } from '@/entities/course'
 
-export function saveOwnLesson(store: OwnLessonsStore, lesson: OwnLesson): boolean {
+export function saveOwnLesson(store: DeviceCoursesStore, lesson: OwnLesson): boolean {
   const { lessons } = store.getState()
   if (!lessons.some((each) => each.id === lesson.id)) return false
   store.setState({ lessons: lessons.map((each) => (each.id === lesson.id ? lesson : each)) })

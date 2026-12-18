@@ -3,11 +3,11 @@ import { useTranslation } from 'react-i18next'
 import { localText, useLocale } from '@/shared/i18n'
 import {
   ownCourseLessons,
-  selectOwnLessons,
-  useOwnLessons,
-  useOwnLessonsStoreApi,
+  selectDeviceLessons,
+  useDeviceCourses,
+  useDeviceCoursesApi,
   type OwnCourse,
-} from '@/entities/own-lessons'
+} from '@/entities/course'
 import { useProgressStoreApi } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import {
@@ -31,8 +31,8 @@ export function OwnCourseSettings({
   const locale = useLocale()
   const navigate = useNavigate()
   const progress = useProgressStoreApi()
-  const store = useOwnLessonsStoreApi()
-  const lessons = ownCourseLessons(course, useOwnLessons(selectOwnLessons))
+  const store = useDeviceCoursesApi()
+  const lessons = ownCourseLessons(course, useDeviceCourses(selectDeviceLessons))
   return (
     <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">

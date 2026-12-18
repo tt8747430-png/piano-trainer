@@ -16,7 +16,7 @@ import {
   type PatternsStore,
 } from '@/entities/pattern'
 import type { LibraryStore } from '@/entities/library'
-import type { OwnLessonsStore } from '@/entities/own-lessons'
+import type { DeviceCoursesStore } from '@/entities/course'
 import type { PracticeLibraryStore } from '@/entities/practice-library'
 import type { PiecesStore } from '@/entities/piece'
 import type { TakesStore } from '@/entities/take'
@@ -142,7 +142,7 @@ export interface RouterContext {
   readonly takes: TakesStore
   readonly library: LibraryStore
   readonly practiceLibrary: PracticeLibraryStore
-  readonly ownLessons: OwnLessonsStore
+  readonly ownLessons: DeviceCoursesStore
   readonly content: ContentPort
 }
 
@@ -717,9 +717,9 @@ const editPatternRoute = createRoute({
   component: lazyRouteComponent(accompanimentScreens, 'EditPatternPage'),
 })
 async function findLesson(context: RouterContext, lessonId: string): Promise<void> {
-  const { isOwnLessonId, selectOwnLesson, lessonById, lessonPlace } = await learnScreens()
+  const { isOwnLessonId, selectDeviceLesson, lessonById, lessonPlace } = await learnScreens()
   if (isOwnLessonId(lessonId)) {
-    if (!selectOwnLesson(lessonId)(context.ownLessons.getState())) throw notFound()
+    if (!selectDeviceLesson(lessonId)(context.ownLessons.getState())) throw notFound()
     return
   }
   if (!lessonById(lessonId) || !lessonPlace(lessonId)) throw notFound()
@@ -727,9 +727,9 @@ async function findLesson(context: RouterContext, lessonId: string): Promise<voi
 }
 
 async function findCourse(context: RouterContext, courseId: string): Promise<void> {
-  const { isOwnCourseId, selectOwnCourse, courseById } = await learnScreens()
+  const { isOwnCourseId, selectDeviceCourse, courseById } = await learnScreens()
   const there = isOwnCourseId(courseId)
-    ? selectOwnCourse(courseId)(context.ownLessons.getState()) !== undefined
+    ? selectDeviceCourse(courseId)(context.ownLessons.getState()) !== undefined
     : courseById(courseId) !== undefined
   if (!there) throw notFound()
 }

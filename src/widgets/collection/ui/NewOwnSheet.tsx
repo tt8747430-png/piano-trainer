@@ -6,11 +6,11 @@ import {
   OWN_COURSE_LOOK,
   ownCourseTemplates,
   OWN_NAME_MAX,
-  selectOwnCourses,
-  useOwnLessons,
-  useOwnLessonsStoreApi,
+  selectDeviceCourses,
+  useDeviceCourses,
+  useDeviceCoursesApi,
   type OwnCourseId,
-} from '@/entities/own-lessons'
+} from '@/entities/course'
 import {
   LookFields,
   createOwnCourse,
@@ -29,9 +29,9 @@ const EMPTY = 'empty'
 export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: () => void }) {
   const { t } = useTranslation('learn')
   const navigate = useNavigate()
-  const store = useOwnLessonsStoreApi()
+  const store = useDeviceCoursesApi()
   const locale = useLocale()
-  const courses = useOwnLessons(selectOwnCourses)
+  const courses = useDeviceCourses(selectDeviceCourses)
   const [name, setName] = useState('')
   const [into, setInto] = useState<OwnCourseId | typeof NO_COURSE>(NO_COURSE)
   const [look, setLook] = useState<FolderLook>(OWN_COURSE_LOOK)

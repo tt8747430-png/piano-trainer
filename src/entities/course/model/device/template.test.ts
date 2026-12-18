@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { parseLesson } from '@/entities/lesson'
+import { parseLesson } from '@/entities/lesson/@x/course'
 import SNAPSHOT_FIXTURE from '@/shared/api/content/testing/snapshot'
 import { parseTemplate, parseTemplateDraft } from './template'
 

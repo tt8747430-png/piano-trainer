@@ -5,12 +5,12 @@ import { lessonById, lessonPlace, nextLessonId, type Lesson } from '@/entities/l
 import {
   isOwnLessonId,
   ownCourseLessons,
-  selectOwnCourse,
-  selectOwnLesson,
-  selectOwnLessons,
-  useOwnLessons,
+  selectDeviceCourse,
+  selectDeviceLesson,
+  selectDeviceLessons,
+  useDeviceCourses,
   type OwnCourse,
-} from '@/entities/own-lessons'
+} from '@/entities/course'
 import { lessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
 import { editsContent, useAccount } from '@/shared/lib/account'
@@ -78,8 +78,8 @@ function LessonScreen({
 export function LessonPage() {
   const { lessonId } = useParams({ from: ROUTE })
   const { course: courseId } = useSearch({ from: ROUTE })
-  const own = useOwnLessons(selectOwnLesson(lessonId))
-  const course = useOwnLessons(selectOwnCourse(courseId ?? ''))
+  const own = useDeviceCourses(selectDeviceLesson(lessonId))
+  const course = useDeviceCourses(selectDeviceCourse(courseId ?? ''))
   const lesson = own ?? lessonById(lessonId)
   if (!lesson) return null
   if (course?.lessons.includes(lessonId))
@@ -144,7 +144,7 @@ function InOwnCourse({ lesson, course }: { lesson: Lesson; course: OwnCourse }) 
   const locale = useLocale()
   const { account } = useAccount()
   const edit = useEdit(lesson.id)
-  const lessons = ownCourseLessons(course, useOwnLessons(selectOwnLessons))
+  const lessons = ownCourseLessons(course, useDeviceCourses(selectDeviceLessons))
   const at = lessons.findIndex((each) => each.lesson.id === lesson.id)
   const next = lessons[at + 1]?.lesson
   const home = { to: '/courses/$courseId', params: { courseId: course.id } } as const

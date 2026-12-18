@@ -5,11 +5,11 @@ import { useTranslation } from 'react-i18next'
 import { lessonPlace } from '@/entities/lesson'
 import {
   ownCourseLessons,
-  selectOwnLessons,
-  useOwnLessons,
+  selectDeviceLessons,
+  useDeviceCourses,
   type CourseLesson,
   type OwnCourse,
-} from '@/entities/own-lessons'
+} from '@/entities/course'
 import { selectLearned, selectRead, useProgress, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import { useSettingsWindow } from '@/shared/lib'
@@ -87,7 +87,7 @@ export function OwnCoursePage({ course }: { course: OwnCourse }) {
   const { t } = useTranslation('learn')
   const navigate = useNavigate()
   const learned = useProgress(selectLearned)
-  const lessons = ownCourseLessons(course, useOwnLessons(selectOwnLessons))
+  const lessons = ownCourseLessons(course, useDeviceCourses(selectDeviceLessons))
   const open = lessons.find(({ lesson }) => !isLearned(learned, lessonStepId(lesson.id)))
   const done = lessons.filter(({ lesson }) => isLearned(learned, lessonStepId(lesson.id)))
   const progress = { done: done.length, total: lessons.length }

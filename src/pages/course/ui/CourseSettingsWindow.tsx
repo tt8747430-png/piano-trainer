@@ -1,7 +1,7 @@
 import { Link, useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
 import { courseById, courseStepIds, isBundledCourse, type Course } from '@/entities/course'
-import { selectOwnCourse, useOwnLessons } from '@/entities/own-lessons'
+import { selectDeviceCourse, useDeviceCourses } from '@/entities/course'
 import { DraftPublishing, RemoveGroup, useCourseDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
@@ -21,7 +21,7 @@ export function CourseSettingsWindow({
   const locale = useLocale()
   const { account } = useAccount()
   const navigate = useNavigate()
-  const own = useOwnLessons(selectOwnCourse(courseId))
+  const own = useDeviceCourses(selectDeviceCourse(courseId))
   const course = courseById(courseId)
   if (own)
     return <OwnCourseSettings key={courseId} course={own} open={open} onOpenChange={onOpenChange} />

@@ -1,6 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { useOwnLessonsStoreApi, type OwnLesson } from '@/entities/own-lessons'
+import { useDeviceCoursesApi, type OwnLesson } from '@/entities/course'
 import { useProgressStoreApi } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import { duplicateOwnLesson, renameOwnLesson } from '@/features/manage-items'
@@ -19,7 +19,7 @@ export function OwnLessonSettings({
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const navigate = useNavigate()
-  const store = useOwnLessonsStoreApi()
+  const store = useDeviceCoursesApi()
   const progress = useProgressStoreApi()
   const title = localText(lesson.title, locale)
   const step = lessonStepId(lesson.id)

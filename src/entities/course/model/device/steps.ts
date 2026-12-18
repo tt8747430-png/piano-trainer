@@ -3,7 +3,7 @@ import { isRecord } from '@/shared/lib'
 const bothLanguages = (value: unknown) =>
   typeof value === 'string' ? { en: value, ru: value } : value
 
-export const OWN_LESSONS_STEPS = {
+export const DEVICE_COURSES_STEPS = {
   1: (saved: unknown): unknown => {
     if (!isRecord(saved) || !Array.isArray(saved['courses'])) return saved
     return {

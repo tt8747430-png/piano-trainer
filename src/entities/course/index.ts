@@ -37,3 +37,47 @@ export {
 } from './model/course-source'
 export { SHELF_PAINT } from './ui/course-look'
 export { useStepTitle } from './ui/use-step-title'
+
+export {
+  isOwnCourseId,
+  isOwnLessonId,
+  MOST_OWN,
+  OWN_COURSE_LOOK,
+  OWN_LINE_MAX,
+  OWN_NAME_MAX,
+  ownCourseId,
+  ownLessonId,
+  ownName,
+  ownLine,
+  ownText,
+  ownTitle,
+  type OwnCourse,
+  type OwnCourseId,
+  type OwnLesson,
+  type OwnLessonId,
+} from './model/device/types'
+export {
+  createDeviceCoursesStore,
+  DEVICE_COURSES_STORAGE_KEY,
+  DEVICE_COURSES_VERSION,
+  type DeviceCoursesStore,
+} from './model/device/store'
+export {
+  ownCourseLessons,
+  selectDeviceCourse,
+  selectDeviceCourses,
+  selectDeviceLesson,
+  selectDeviceLessons,
+  type CourseLesson,
+} from './model/device/selectors'
+export {
+  DeviceCoursesProvider,
+  useDeviceCourses,
+  useDeviceCoursesApi,
+} from './model/device/context'
+export {
+  ownCourseTemplates,
+  parseTemplate,
+  templateSchema,
+  type OwnCourseTemplate,
+} from './model/device/template'

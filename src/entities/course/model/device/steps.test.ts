@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { OWN_LESSONS_STEPS } from './steps'
+import { DEVICE_COURSES_STEPS } from './steps'
 
 describe('the own lessons save, version 1 to 2', () => {
   it('names each course and its line in both languages, as a lesson is', () => {
@@ -11,7 +11,7 @@ describe('the own lessons save, version 1 to 2', () => {
       nextLesson: 2,
       nextCourse: 2,
     }
-    expect(OWN_LESSONS_STEPS[1](v1)).toStrictEqual({
+    expect(DEVICE_COURSES_STEPS[1](v1)).toStrictEqual({
       ...v1,
       courses: [
         {
@@ -26,6 +26,6 @@ describe('the own lessons save, version 1 to 2', () => {
   })
 
   it('leaves a save it cannot read as it is', () => {
-    expect(OWN_LESSONS_STEPS[1]('broken')).toBe('broken')
+    expect(DEVICE_COURSES_STEPS[1]('broken')).toBe('broken')
   })
 })

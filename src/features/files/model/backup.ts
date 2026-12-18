@@ -4,7 +4,7 @@ import {
   DIAGRAM_INVERSIONS_STORAGE_KEY,
   DIAGRAM_INVERSIONS_VERSION,
 } from '@/entities/diagram-inversion'
-import { OWN_LESSONS_STORAGE_KEY, OWN_LESSONS_VERSION } from '@/entities/own-lessons'
+import { DEVICE_COURSES_STORAGE_KEY, DEVICE_COURSES_VERSION } from '@/entities/course'
 import { PATTERNS_STORAGE_KEY, PATTERNS_VERSION } from '@/entities/pattern'
 import { PIECES_STORAGE_KEY, PIECES_VERSION } from '@/entities/piece'
 import { PRACTICE_LIBRARY_STORAGE_KEY, PRACTICE_LIBRARY_VERSION } from '@/entities/practice-library'
@@ -25,7 +25,7 @@ const STORES = {
   [LIBRARY_STORAGE_KEY]: LIBRARY_VERSION,
   [DIAGRAM_INVERSIONS_STORAGE_KEY]: DIAGRAM_INVERSIONS_VERSION,
   [PRACTICE_LIBRARY_STORAGE_KEY]: PRACTICE_LIBRARY_VERSION,
-  [OWN_LESSONS_STORAGE_KEY]: OWN_LESSONS_VERSION,
+  [DEVICE_COURSES_STORAGE_KEY]: DEVICE_COURSES_VERSION,
 } as const
 type SaveKey = keyof typeof STORES
 const SAVE_KEYS = Object.keys(STORES).filter((key): key is SaveKey => key in STORES)
