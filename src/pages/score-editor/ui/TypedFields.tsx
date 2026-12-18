@@ -4,7 +4,7 @@ import {
   beatUnit,
   TICKS_PER_BEAT,
   EXPRESSIONS,
-  EXPRESSION_TEXT,
+  expressionWords,
   CLEFS,
   OCTAVE_LINES,
   ORNAMENTS,
@@ -521,7 +521,7 @@ const TYPED_TECHNIQUES: Readonly<Record<string, EditorAction>> = {
       const action = { type: 'mark', mark: { kind: 'expression', expression } }
       return [
         [typedName(expression), action],
-        [typedName(EXPRESSION_TEXT[expression]), action],
+        [typedName(expressionWords(expression)), action],
       ]
     }),
   ),

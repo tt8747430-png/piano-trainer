@@ -2,7 +2,7 @@ import { OPEN_KEY, parseKey, signatureKey, type Key } from './key'
 import {
   DYNAMICS,
   EXPRESSION_GROUPS,
-  EXPRESSION_TEXT,
+  expressionWords,
   type Dynamic,
   type Expression,
 } from './marks'
@@ -94,7 +94,7 @@ const plainWords = (text: string) =>
 const TEMPO_CHANGES: ReadonlyMap<string, Expression> = new Map<string, Expression>([
   ...EXPRESSION_GROUPS.tempo.flatMap((expression) => [
     [plainWords(expression), expression] as const,
-    [plainWords(EXPRESSION_TEXT[expression]), expression] as const,
+    [plainWords(expressionWords(expression)), expression] as const,
   ]),
   ['ritardando', 'rit'],
   ['rallentando', 'rall'],

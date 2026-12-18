@@ -1,0 +1,1098 @@
+[
+  {
+    "id": "dolce",
+    "group": "character",
+    "text": "dolce",
+    "code": "dolce",
+    "name": {
+      "en": "Dolce",
+      "ru": "Dolce"
+    },
+    "meaning": {
+      "en": "Sweetly",
+      "ru": "Нежно"
+    }
+  },
+  {
+    "id": "cantabile",
+    "group": "character",
+    "text": "cantabile",
+    "code": "cantabile",
+    "name": {
+      "en": "Cantabile",
+      "ru": "Cantabile"
+    },
+    "meaning": {
+      "en": "In a singing style",
+      "ru": "Певуче"
+    }
+  },
+  {
+    "id": "espressivo",
+    "group": "character",
+    "text": "espress.",
+    "code": "espress",
+    "name": {
+      "en": "Espressivo",
+      "ru": "Espressivo"
+    },
+    "meaning": {
+      "en": "Expressively",
+      "ru": "Выразительно"
+    }
+  },
+  {
+    "id": "leggiero",
+    "group": "character",
+    "text": "leggiero",
+    "code": "leggiero",
+    "name": {
+      "en": "Leggiero",
+      "ru": "Leggiero"
+    },
+    "meaning": {
+      "en": "Lightly",
+      "ru": "Легко"
+    }
+  },
+  {
+    "id": "agitato",
+    "group": "character",
+    "text": "agitato",
+    "code": "agitato",
+    "name": {
+      "en": "Agitato",
+      "ru": "Agitato"
+    },
+    "meaning": {
+      "en": "Agitated, restless",
+      "ru": "Взволнованно"
+    }
+  },
+  {
+    "id": "animato",
+    "group": "character",
+    "text": "animato",
+    "code": "animato",
+    "name": {
+      "en": "Animato",
+      "ru": "Animato"
+    },
+    "meaning": {
+      "en": "Animated, lively",
+      "ru": "Оживлённо"
+    }
+  },
+  {
+    "id": "con-brio",
+    "group": "character",
+    "text": "con brio",
+    "code": "conbrio",
+    "name": {
+      "en": "Con brio",
+      "ru": "Con brio"
+    },
+    "meaning": {
+      "en": "With spirit",
+      "ru": "С жаром, с блеском"
+    }
+  },
+  {
+    "id": "con-fuoco",
+    "group": "character",
+    "text": "con fuoco",
+    "code": "confuoco",
+    "name": {
+      "en": "Con fuoco",
+      "ru": "Con fuoco"
+    },
+    "meaning": {
+      "en": "With fire",
+      "ru": "С огнём"
+    }
+  },
+  {
+    "id": "con-moto",
+    "group": "character",
+    "text": "con moto",
+    "code": "conmoto",
+    "name": {
+      "en": "Con moto",
+      "ru": "Con moto"
+    },
+    "meaning": {
+      "en": "With movement",
+      "ru": "С движением"
+    }
+  },
+  {
+    "id": "con-amore",
+    "group": "character",
+    "text": "con amore",
+    "code": "conamore",
+    "name": {
+      "en": "Con amore",
+      "ru": "Con amore"
+    },
+    "meaning": {
+      "en": "Tenderly",
+      "ru": "Нежно"
+    }
+  },
+  {
+    "id": "doloroso",
+    "group": "character",
+    "text": "doloroso",
+    "code": "doloroso",
+    "name": {
+      "en": "Doloroso",
+      "ru": "Doloroso"
+    },
+    "meaning": {
+      "en": "Sorrowfully",
+      "ru": "Скорбно"
+    }
+  },
+  {
+    "id": "energico",
+    "group": "character",
+    "text": "energico",
+    "code": "energico",
+    "name": {
+      "en": "Energico",
+      "ru": "Energico"
+    },
+    "meaning": {
+      "en": "With energy",
+      "ru": "Энергично"
+    }
+  },
+  {
+    "id": "grazioso",
+    "group": "character",
+    "text": "grazioso",
+    "code": "grazioso",
+    "name": {
+      "en": "Grazioso",
+      "ru": "Grazioso"
+    },
+    "meaning": {
+      "en": "Gracefully",
+      "ru": "Грациозно"
+    }
+  },
+  {
+    "id": "maestoso",
+    "group": "character",
+    "text": "maestoso",
+    "code": "maestoso",
+    "name": {
+      "en": "Maestoso",
+      "ru": "Maestoso"
+    },
+    "meaning": {
+      "en": "Majestically",
+      "ru": "Величественно"
+    }
+  },
+  {
+    "id": "risoluto",
+    "group": "character",
+    "text": "risoluto",
+    "code": "risoluto",
+    "name": {
+      "en": "Risoluto",
+      "ru": "Risoluto"
+    },
+    "meaning": {
+      "en": "Resolutely",
+      "ru": "Решительно"
+    }
+  },
+  {
+    "id": "scherzando",
+    "group": "character",
+    "text": "scherzando",
+    "code": "scherzando",
+    "name": {
+      "en": "Scherzando",
+      "ru": "Scherzando"
+    },
+    "meaning": {
+      "en": "Playfully",
+      "ru": "Шутливо"
+    }
+  },
+  {
+    "id": "sostenuto",
+    "group": "character",
+    "text": "sost.",
+    "code": "sost",
+    "name": {
+      "en": "Sostenuto",
+      "ru": "Sostenuto"
+    },
+    "meaning": {
+      "en": "Sustained, held back",
+      "ru": "Сдержанно, протяжно"
+    }
+  },
+  {
+    "id": "tranquillo",
+    "group": "character",
+    "text": "tranquillo",
+    "code": "tranquillo",
+    "name": {
+      "en": "Tranquillo",
+      "ru": "Tranquillo"
+    },
+    "meaning": {
+      "en": "Calmly",
+      "ru": "Спокойно"
+    }
+  },
+  {
+    "id": "giocoso",
+    "group": "character",
+    "text": "giocoso",
+    "code": "giocoso",
+    "name": {
+      "en": "Giocoso",
+      "ru": "Giocoso"
+    },
+    "meaning": {
+      "en": "Joyfully, playfully",
+      "ru": "Игриво, весело"
+    }
+  },
+  {
+    "id": "appassionato",
+    "group": "character",
+    "text": "appassionato",
+    "code": "appassionato",
+    "name": {
+      "en": "Appassionato",
+      "ru": "Appassionato"
+    },
+    "meaning": {
+      "en": "Passionately",
+      "ru": "Страстно"
+    }
+  },
+  {
+    "id": "misterioso",
+    "group": "character",
+    "text": "misterioso",
+    "code": "misterioso",
+    "name": {
+      "en": "Misterioso",
+      "ru": "Misterioso"
+    },
+    "meaning": {
+      "en": "Mysteriously",
+      "ru": "Таинственно"
+    }
+  },
+  {
+    "id": "rit",
+    "group": "tempo",
+    "text": "rit.",
+    "code": "rit",
+    "tempoTo": 0.75,
+    "name": {
+      "en": "Ritardando",
+      "ru": "Ritardando"
+    },
+    "meaning": {
+      "en": "Gradually slower",
+      "ru": "Постепенно замедляя"
+    }
+  },
+  {
+    "id": "poco-rit",
+    "group": "tempo",
+    "text": "poco rit.",
+    "code": "pocorit",
+    "tempoTo": 0.9,
+    "name": {
+      "en": "Poco ritardando",
+      "ru": "Poco ritardando"
+    },
+    "meaning": {
+      "en": "Slow down a little",
+      "ru": "Немного замедляя"
+    }
+  },
+  {
+    "id": "molto-rit",
+    "group": "tempo",
+    "text": "molto rit.",
+    "code": "moltorit",
+    "tempoTo": 0.5,
+    "name": {
+      "en": "Molto ritardando",
+      "ru": "Molto ritardando"
+    },
+    "meaning": {
+      "en": "Slow down a lot",
+      "ru": "Сильно замедляя"
+    }
+  },
+  {
+    "id": "rall",
+    "group": "tempo",
+    "text": "rall.",
+    "code": "rall",
+    "tempoTo": 0.75,
+    "name": {
+      "en": "Rallentando",
+      "ru": "Rallentando"
+    },
+    "meaning": {
+      "en": "Gradually slower",
+      "ru": "Постепенно замедляя"
+    }
+  },
+  {
+    "id": "accel",
+    "group": "tempo",
+    "text": "accel.",
+    "code": "accel",
+    "tempoTo": 1.33,
+    "name": {
+      "en": "Accelerando",
+      "ru": "Accelerando"
+    },
+    "meaning": {
+      "en": "Gradually faster",
+      "ru": "Постепенно ускоряя"
+    }
+  },
+  {
+    "id": "poco-accel",
+    "group": "tempo",
+    "text": "poco accel.",
+    "code": "pocoaccel",
+    "tempoTo": 1.1,
+    "name": {
+      "en": "Poco accelerando",
+      "ru": "Poco accelerando"
+    },
+    "meaning": {
+      "en": "Speed up a little",
+      "ru": "Немного ускоряя"
+    }
+  },
+  {
+    "id": "molto-accel",
+    "group": "tempo",
+    "text": "molto accel.",
+    "code": "moltoaccel",
+    "tempoTo": 1.5,
+    "name": {
+      "en": "Molto accelerando",
+      "ru": "Molto accelerando"
+    },
+    "meaning": {
+      "en": "Speed up a lot",
+      "ru": "Сильно ускоряя"
+    }
+  },
+  {
+    "id": "a-tempo",
+    "group": "tempo",
+    "text": "a tempo",
+    "code": "atempo",
+    "name": {
+      "en": "A tempo",
+      "ru": "A tempo"
+    },
+    "meaning": {
+      "en": "Return to the original tempo",
+      "ru": "Вернуться к исходному темпу"
+    }
+  },
+  {
+    "id": "tempo-primo",
+    "group": "tempo",
+    "text": "Tempo primo",
+    "code": "tprimo",
+    "name": {
+      "en": "Tempo primo",
+      "ru": "Tempo primo"
+    },
+    "meaning": {
+      "en": "Back to the opening tempo",
+      "ru": "Вернуться к начальному темпу"
+    }
+  },
+  {
+    "id": "riten",
+    "group": "tempo",
+    "text": "riten.",
+    "code": "riten",
+    "relative": true,
+    "tempoHeld": 0.75,
+    "name": {
+      "en": "Ritenuto",
+      "ru": "Ritenuto"
+    },
+    "meaning": {
+      "en": "Immediately slower",
+      "ru": "Сразу замедляя"
+    }
+  },
+  {
+    "id": "stringendo",
+    "group": "tempo",
+    "text": "string.",
+    "code": "string",
+    "tempoTo": 1.33,
+    "name": {
+      "en": "Stringendo",
+      "ru": "Stringendo"
+    },
+    "meaning": {
+      "en": "Pressing on, gradually faster",
+      "ru": "Ускоряя, напирая"
+    }
+  },
+  {
+    "id": "rubato",
+    "group": "tempo",
+    "text": "rubato",
+    "code": "rubato",
+    "name": {
+      "en": "Rubato",
+      "ru": "Rubato"
+    },
+    "meaning": {
+      "en": "With flexible tempo",
+      "ru": "Со свободным темпом"
+    }
+  },
+  {
+    "id": "allargando",
+    "group": "tempo",
+    "text": "allarg.",
+    "code": "allarg",
+    "tempoTo": 0.8,
+    "name": {
+      "en": "Allargando",
+      "ru": "Allargando"
+    },
+    "meaning": {
+      "en": "Broadening, gradually slower",
+      "ru": "Расширяя, замедляя"
+    }
+  },
+  {
+    "id": "calando",
+    "group": "tempo",
+    "text": "calando",
+    "code": "calando",
+    "tempoTo": 0.75,
+    "name": {
+      "en": "Calando",
+      "ru": "Calando"
+    },
+    "meaning": {
+      "en": "Slower and softer",
+      "ru": "Замедляя и затихая"
+    }
+  },
+  {
+    "id": "morendo",
+    "group": "tempo",
+    "text": "morendo",
+    "code": "morendo",
+    "tempoTo": 0.75,
+    "name": {
+      "en": "Morendo",
+      "ru": "Morendo"
+    },
+    "meaning": {
+      "en": "Dying away",
+      "ru": "Замирая"
+    }
+  },
+  {
+    "id": "smorzando",
+    "group": "tempo",
+    "text": "smorz.",
+    "code": "smorz",
+    "tempoTo": 0.75,
+    "name": {
+      "en": "Smorzando",
+      "ru": "Smorzando"
+    },
+    "meaning": {
+      "en": "Fading away",
+      "ru": "Угасая"
+    }
+  },
+  {
+    "id": "lentando",
+    "group": "tempo",
+    "text": "lentando",
+    "code": "lentando",
+    "tempoTo": 0.75,
+    "name": {
+      "en": "Lentando",
+      "ru": "Lentando"
+    },
+    "meaning": {
+      "en": "Gradually slower",
+      "ru": "Постепенно замедляя"
+    }
+  },
+  {
+    "id": "precipitando",
+    "group": "tempo",
+    "text": "precipitando",
+    "code": "precip",
+    "tempoTo": 1.33,
+    "name": {
+      "en": "Precipitando",
+      "ru": "Precipitando"
+    },
+    "meaning": {
+      "en": "Rushing, gradually faster",
+      "ru": "Стремительно ускоряя"
+    }
+  },
+  {
+    "id": "lento",
+    "group": "tempo",
+    "text": "Lento",
+    "code": "lento",
+    "relative": true,
+    "tempoHeld": 0.85,
+    "name": {
+      "en": "Lento",
+      "ru": "Lento"
+    },
+    "meaning": {
+      "en": "Slower",
+      "ru": "Медленнее"
+    }
+  },
+  {
+    "id": "mosso",
+    "group": "tempo",
+    "text": "Mosso",
+    "code": "mosso",
+    "relative": true,
+    "tempoHeld": 1.15,
+    "name": {
+      "en": "Mosso",
+      "ru": "Mosso"
+    },
+    "meaning": {
+      "en": "With motion, faster",
+      "ru": "Подвижнее"
+    }
+  },
+  {
+    "id": "movimento",
+    "group": "tempo",
+    "text": "Movimento",
+    "code": "movimento",
+    "relative": true,
+    "tempoHeld": 1.15,
+    "name": {
+      "en": "Movimento",
+      "ru": "Movimento"
+    },
+    "meaning": {
+      "en": "With movement, faster",
+      "ru": "С движением, быстрее"
+    }
+  },
+  {
+    "id": "stretto",
+    "group": "tempo",
+    "text": "Stretto",
+    "code": "stretto",
+    "relative": true,
+    "tempoHeld": 1.2,
+    "name": {
+      "en": "Stretto",
+      "ru": "Stretto"
+    },
+    "meaning": {
+      "en": "Pressing on, faster",
+      "ru": "Сжато, быстрее"
+    }
+  },
+  {
+    "id": "listesso",
+    "group": "tempo",
+    "text": "L’istesso tempo",
+    "code": "listesso",
+    "name": {
+      "en": "L’istesso tempo",
+      "ru": "L’istesso tempo"
+    },
+    "meaning": {
+      "en": "The same beat, in the new metre",
+      "ru": "Та же доля в новом размере"
+    }
+  },
+  {
+    "id": "tempo-i",
+    "group": "tempo",
+    "text": "Tempo I",
+    "code": "tempoI",
+    "name": {
+      "en": "Tempo I",
+      "ru": "Tempo I"
+    },
+    "meaning": {
+      "en": "Back to the first tempo",
+      "ru": "Вернуться к первому темпу"
+    }
+  },
+  {
+    "id": "tempo-ii",
+    "group": "tempo",
+    "text": "Tempo II",
+    "code": "tempoII",
+    "name": {
+      "en": "Tempo II",
+      "ru": "Tempo II"
+    },
+    "meaning": {
+      "en": "Back to the second tempo",
+      "ru": "Вернуться ко второму темпу"
+    }
+  },
+  {
+    "id": "tempo-secondo",
+    "group": "tempo",
+    "text": "Tempo secondo",
+    "code": "tsecondo",
+    "name": {
+      "en": "Tempo secondo",
+      "ru": "Tempo secondo"
+    },
+    "meaning": {
+      "en": "Back to the second tempo",
+      "ru": "Вернуться ко второму темпу"
+    }
+  },
+  {
+    "id": "legato",
+    "group": "technique",
+    "text": "legato",
+    "code": "legato",
+    "name": {
+      "en": "Legato",
+      "ru": "Legato"
+    },
+    "meaning": {
+      "en": "Smoothly",
+      "ru": "Связно"
+    }
+  },
+  {
+    "id": "simile",
+    "group": "technique",
+    "text": "simile",
+    "code": "simile",
+    "name": {
+      "en": "Simile",
+      "ru": "Simile"
+    },
+    "meaning": {
+      "en": "Continue in the same manner",
+      "ru": "Продолжать так же"
+    }
+  },
+  {
+    "id": "md",
+    "group": "technique",
+    "text": "m.d.",
+    "code": "md",
+    "name": {
+      "en": "Mano destra",
+      "ru": "Mano destra"
+    },
+    "meaning": {
+      "en": "With the right hand",
+      "ru": "Правой рукой"
+    }
+  },
+  {
+    "id": "ms",
+    "group": "technique",
+    "text": "m.s.",
+    "code": "ms",
+    "name": {
+      "en": "Mano sinistra",
+      "ru": "Mano sinistra"
+    },
+    "meaning": {
+      "en": "With the left hand",
+      "ru": "Левой рукой"
+    }
+  },
+  {
+    "id": "lv",
+    "group": "technique",
+    "text": "l.v.",
+    "code": "lv",
+    "name": {
+      "en": "Laissez vibrer",
+      "ru": "Laissez vibrer"
+    },
+    "meaning": {
+      "en": "Let ring",
+      "ru": "Не глушить"
+    }
+  },
+  {
+    "id": "una-corda",
+    "group": "technique",
+    "text": "una corda",
+    "code": "unacorda",
+    "name": {
+      "en": "Una corda",
+      "ru": "Una corda"
+    },
+    "meaning": {
+      "en": "Use the soft pedal",
+      "ru": "Левая педаль"
+    }
+  },
+  {
+    "id": "tre-corde",
+    "group": "technique",
+    "text": "tre corde",
+    "code": "trecorde",
+    "name": {
+      "en": "Tre corde",
+      "ru": "Tre corde"
+    },
+    "meaning": {
+      "en": "Release the soft pedal",
+      "ru": "Снять левую педаль"
+    }
+  },
+  {
+    "id": "sost-ped",
+    "group": "technique",
+    "text": "Sost. Ped.",
+    "code": "sostped",
+    "name": {
+      "en": "Sostenuto pedal",
+      "ru": "Средняя педаль"
+    },
+    "meaning": {
+      "en": "Hold the notes down with the middle pedal",
+      "ru": "Держать звуки средней педалью"
+    }
+  },
+  {
+    "id": "ord",
+    "group": "technique",
+    "text": "ord.",
+    "code": "ord",
+    "name": {
+      "en": "Ordinario",
+      "ru": "Ordinario"
+    },
+    "meaning": {
+      "en": "Play normally again",
+      "ru": "Играть обычно"
+    }
+  },
+  {
+    "id": "loco",
+    "group": "technique",
+    "text": "loco",
+    "code": "loco",
+    "name": {
+      "en": "Loco",
+      "ru": "Loco"
+    },
+    "meaning": {
+      "en": "Play at the written pitch again",
+      "ru": "Снова на написанной высоте"
+    }
+  },
+  {
+    "id": "cond-2",
+    "group": "conductor",
+    "glyph": "conductorBeat2Simple",
+    "code": "cond2",
+    "name": {
+      "en": "Two beats",
+      "ru": "На два"
+    },
+    "meaning": {
+      "en": "Conduct in two",
+      "ru": "Дирижировать на два"
+    }
+  },
+  {
+    "id": "cond-3",
+    "group": "conductor",
+    "glyph": "conductorBeat3Simple",
+    "code": "cond3",
+    "name": {
+      "en": "Three beats",
+      "ru": "На три"
+    },
+    "meaning": {
+      "en": "Conduct in three",
+      "ru": "Дирижировать на три"
+    }
+  },
+  {
+    "id": "cond-4",
+    "group": "conductor",
+    "glyph": "conductorBeat4Simple",
+    "code": "cond4",
+    "name": {
+      "en": "Four beats",
+      "ru": "На четыре"
+    },
+    "meaning": {
+      "en": "Conduct in four",
+      "ru": "Дирижировать на четыре"
+    }
+  },
+  {
+    "id": "cond-2c",
+    "group": "conductor",
+    "glyph": "conductorBeat2Compound",
+    "code": "cond2c",
+    "name": {
+      "en": "Two beats, compound",
+      "ru": "На два, сложный размер"
+    },
+    "meaning": {
+      "en": "Conduct in two, compound",
+      "ru": "На два в сложном размере"
+    }
+  },
+  {
+    "id": "cond-3c",
+    "group": "conductor",
+    "glyph": "conductorBeat3Compound",
+    "code": "cond3c",
+    "name": {
+      "en": "Three beats, compound",
+      "ru": "На три, сложный размер"
+    },
+    "meaning": {
+      "en": "Conduct in three, compound",
+      "ru": "На три в сложном размере"
+    }
+  },
+  {
+    "id": "cond-4c",
+    "group": "conductor",
+    "glyph": "conductorBeat4Compound",
+    "code": "cond4c",
+    "name": {
+      "en": "Four beats, compound",
+      "ru": "На четыре, сложный размер"
+    },
+    "meaning": {
+      "en": "Conduct in four, compound",
+      "ru": "На четыре в сложном размере"
+    }
+  },
+  {
+    "id": "cond-strong",
+    "group": "conductor",
+    "glyph": "conductorStrongBeat",
+    "code": "condstrong",
+    "name": {
+      "en": "Strong beat",
+      "ru": "Сильная доля"
+    },
+    "meaning": {
+      "en": "A downward beat",
+      "ru": "Удар вниз"
+    }
+  },
+  {
+    "id": "cond-weak",
+    "group": "conductor",
+    "glyph": "conductorWeakBeat",
+    "code": "condweak",
+    "name": {
+      "en": "Weak beat",
+      "ru": "Слабая доля"
+    },
+    "meaning": {
+      "en": "An upward beat",
+      "ru": "Взмах вверх"
+    }
+  },
+  {
+    "id": "cond-left",
+    "group": "conductor",
+    "glyph": "conductorLeftBeat",
+    "code": "condleft",
+    "name": {
+      "en": "Left beat",
+      "ru": "Влево"
+    },
+    "meaning": {
+      "en": "A beat to the left",
+      "ru": "Доля влево"
+    }
+  },
+  {
+    "id": "cond-right",
+    "group": "conductor",
+    "glyph": "conductorRightBeat",
+    "code": "condright",
+    "name": {
+      "en": "Right beat",
+      "ru": "Вправо"
+    },
+    "meaning": {
+      "en": "A beat to the right",
+      "ru": "Доля вправо"
+    }
+  },
+  {
+    "id": "cond-unconducted",
+    "group": "conductor",
+    "glyph": "conductorUnconducted",
+    "code": "condunconducted",
+    "name": {
+      "en": "Unconducted",
+      "ru": "Без дирижирования"
+    },
+    "meaning": {
+      "en": "Not conducted, played freely",
+      "ru": "Свободно, без дирижирования"
+    }
+  },
+  {
+    "id": "fn-t",
+    "group": "function",
+    "text": "T",
+    "code": "fnT",
+    "upright": true,
+    "name": {
+      "en": "Tonic",
+      "ru": "Тоника"
+    },
+    "meaning": {
+      "en": "The home chord",
+      "ru": "Главный аккорд лада"
+    }
+  },
+  {
+    "id": "fn-s",
+    "group": "function",
+    "text": "S",
+    "code": "fnS",
+    "upright": true,
+    "name": {
+      "en": "Subdominant",
+      "ru": "Субдоминанта"
+    },
+    "meaning": {
+      "en": "The chord on the fourth degree",
+      "ru": "Аккорд на четвёртой ступени"
+    }
+  },
+  {
+    "id": "fn-d",
+    "group": "function",
+    "text": "D",
+    "code": "fnD",
+    "upright": true,
+    "name": {
+      "en": "Dominant",
+      "ru": "Доминанта"
+    },
+    "meaning": {
+      "en": "The chord on the fifth degree",
+      "ru": "Аккорд на пятой ступени"
+    }
+  },
+  {
+    "id": "fn-tp",
+    "group": "function",
+    "text": "Tp",
+    "code": "fnTp",
+    "upright": true,
+    "name": {
+      "en": "Tonic parallel",
+      "ru": "Тоникапараллель"
+    },
+    "meaning": {
+      "en": "The relative of the tonic",
+      "ru": "Параллельный аккорд тоники"
+    }
+  },
+  {
+    "id": "fn-sp",
+    "group": "function",
+    "text": "Sp",
+    "code": "fnSp",
+    "upright": true,
+    "name": {
+      "en": "Subdominant parallel",
+      "ru": "Субдоминантпараллель"
+    },
+    "meaning": {
+      "en": "The relative of the subdominant",
+      "ru": "Параллельный аккорд субдоминанты"
+    }
+  },
+  {
+    "id": "fn-dp",
+    "group": "function",
+    "text": "Dp",
+    "code": "fnDp",
+    "upright": true,
+    "name": {
+      "en": "Dominant parallel",
+      "ru": "Доминантпараллель"
+    },
+    "meaning": {
+      "en": "The relative of the dominant",
+      "ru": "Параллельный аккорд доминанты"
+    }
+  },
+  {
+    "id": "fn-d7",
+    "group": "function",
+    "text": "D⁷",
+    "code": "fnD7",
+    "upright": true,
+    "name": {
+      "en": "Dominant seventh",
+      "ru": "Доминантсептаккорд"
+    },
+    "meaning": {
+      "en": "The dominant with its seventh",
+      "ru": "Доминанта с септимой"
+    }
+  },
+  {
+    "id": "fn-dd",
+    "group": "function",
+    "text": "DD",
+    "code": "fnDD",
+    "upright": true,
+    "name": {
+      "en": "Double dominant",
+      "ru": "Двойная доминанта"
+    },
+    "meaning": {
+      "en": "The dominant of the dominant",
+      "ru": "Доминанта к доминанте"
+    }
+  }
+]

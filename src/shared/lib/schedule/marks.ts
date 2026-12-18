@@ -1,3 +1,4 @@
+import playback from './data/playback.json'
 import type { PerformanceNote } from '@/shared/lib/arrangement'
 import {
   breathOf,
@@ -21,54 +22,45 @@ import {
   type TrillAccidental,
   isPaired,
   pairedLevels,
-  type Paired,
 } from '@/shared/lib/music'
 import { partOf } from './legato'
 import type { NoteSound } from './schedule'
 
-const LEVEL = {
-  pppp: 0.3,
-  ppp: 0.4,
-  pp: 0.5,
-  p: 0.7,
-  mp: 0.85,
-  mf: 1,
-  f: 1.25,
-  ff: 1.5,
-  fff: 1.75,
-  ffff: 2,
-} as const
+type Level = keyof typeof playback.levels
 
-const DYNAMIC_PLAY: Readonly<
-  Record<
-    Exclude<Dynamic, Paired>,
-    { readonly level?: number; readonly stress?: number; readonly strike?: number }
-  >
-> = {
-  pppp: { level: LEVEL.pppp },
-  ppp: { level: LEVEL.ppp },
-  pp: { level: LEVEL.pp },
-  p: { level: LEVEL.p },
-  mp: { level: LEVEL.mp },
-  mf: { level: LEVEL.mf },
-  f: { level: LEVEL.f },
-  ff: { level: LEVEL.ff },
-  fff: { level: LEVEL.fff },
-  ffff: { level: LEVEL.ffff },
-  sf: { stress: 1.5 },
-  sfz: { stress: 1.5 },
-  fz: { stress: 1.5 },
-  ffz: { stress: 1.8 },
-  mfz: { stress: 1.3 },
-  sffz: { stress: 1.8 },
-  rf: { stress: 1.35 },
-  rfz: { stress: 1.35 },
-  rffz: { stress: 1.6 },
-  sfp: { strike: LEVEL.ff, level: LEVEL.p },
-  sfpp: { strike: LEVEL.ff, level: LEVEL.pp },
+const LEVEL: Readonly<Record<Level, number>> = playback.levels
+
+const isLevel = (value: string): value is Level => Object.hasOwn(LEVEL, value)
+
+function levelOf(force: string, name: string | undefined): number | undefined {
+  if (name === undefined) return undefined
+  if (!isLevel(name)) throw new Error(`Playback of "${force}": no level "${name}"`)
+  return LEVEL[name]
 }
+
+interface DynamicPlay {
+  readonly level?: number
+  readonly stress?: number
+  readonly strike?: number
+}
+
+const DYNAMIC_PLAY: ReadonlyMap<string, DynamicPlay> = new Map([
+  ...Object.entries(LEVEL).map(([name, level]): [string, DynamicPlay] => [name, { level }]),
+  ...Object.entries(playback.forces).map(([force, play]): [string, DynamicPlay] => {
+    const level = levelOf(force, 'level' in play ? play.level : undefined)
+    const strike = levelOf(force, 'strike' in play ? play.strike : undefined)
+    return [
+      force,
+      {
+        ...('stress' in play ? { stress: play.stress } : {}),
+        ...(level === undefined ? {} : { level }),
+        ...(strike === undefined ? {} : { strike }),
+      },
+    ]
+  }),
+])
 const playOf = (dynamic: Dynamic) => {
-  if (!isPaired(dynamic)) return DYNAMIC_PLAY[dynamic]
+  if (!isPaired(dynamic)) return DYNAMIC_PLAY.get(dynamic) ?? {}
   const parts = pairedLevels(dynamic)
   return parts ? { strike: LEVEL[parts[0]], level: LEVEL[parts[1]] } : {}
 }
@@ -77,18 +69,22 @@ export const dynamicLevel = (dynamic: Dynamic): number => {
   return play.level ?? play.strike ?? 1
 }
 
-const ACCENT = 1.3
-const MARCATO = 1.4
-const STRESS = 1.15
-const GLISS_STEP = 0.05
-const UNSTRESS = 0.85
-const OPEN_HAIRPIN = { cresc: 1.25, dim: 0.8 } as const
+const {
+  accent: ACCENT,
+  marcato: MARCATO,
+  stress: STRESS,
+  unstress: UNSTRESS,
+} = playback.articulations
+const OPEN_HAIRPIN: Readonly<Record<'cresc' | 'dim', number>> = playback.hairpin
 const hairpinSpread = (marks: NoteMarks): number =>
   marks.hairpinPoco ? 0.5 : marks.hairpinMolto ? 2 : 1
-const ROLL_STEP = 0.03
-const GRACE = 0.06
-const SHORTEST = 0.06
-const LET_RING = 3
+const {
+  glissStep: GLISS_STEP,
+  rollStep: ROLL_STEP,
+  grace: GRACE,
+  shortest: SHORTEST,
+  letRing: LET_RING,
+} = playback.seconds
 
 interface MarkTiming {
   readonly key: Key

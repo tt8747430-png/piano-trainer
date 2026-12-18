@@ -1,6 +1,9 @@
+import playback from './data/playback.json'
 import {
   equationFactor,
   fermataOf,
+  tempoHeldAt,
+  tempoMovedTo,
   TICKS_PER_BEAT,
   type Expression,
   type Fermata,
@@ -11,33 +14,8 @@ import {
 
 import type { Easing } from './feel'
 
-const SLOWER = 0.75
-const MOVE_TO: Partial<Record<Expression, number>> = {
-  'molto-rit': 0.5,
-  rit: SLOWER,
-  rall: SLOWER,
-  'poco-rit': 0.9,
-  'poco-accel': 1.1,
-  accel: 1.33,
-  stringendo: 1.33,
-  'molto-accel': 1.5,
-  allargando: 0.8,
-  calando: SLOWER,
-  morendo: SLOWER,
-  smorzando: SLOWER,
-  lentando: SLOWER,
-  precipitando: 1.33,
-}
-
 export const movesTempo = (expression: Expression | undefined): boolean =>
-  expression !== undefined && MOVE_TO[expression] !== undefined
-const HELD: Partial<Record<Expression, number>> = {
-  riten: SLOWER,
-  lento: 0.85,
-  mosso: 1.15,
-  movimento: 1.15,
-  stretto: 1.2,
-}
+  tempoMovedTo(expression) !== undefined
 const QUALIFIED: Readonly<Record<TempoQualifier, (held: number) => number>> = {
   piu: (held) => 1 + (held - 1) * 1.5,
   molto: (held) => 1 + (held - 1) * 1.5,
@@ -57,16 +35,7 @@ type Marked = readonly {
   readonly marks?: NoteMarks
 }[]
 
-const FERMATA: Readonly<Record<Fermata, number>> = {
-  'fermata-very-short': 1.125,
-  'fermata-short': 1.25,
-  'fermata-short-henze': 1.25,
-  fermata: 1.5,
-  curlew: 1.5,
-  'fermata-long': 2,
-  'fermata-long-henze': 2,
-  'fermata-very-long': 3,
-}
+const FERMATA: Readonly<Record<Fermata, number>> = playback.fermatas
 
 interface TempoChange {
   readonly tick: Tick
@@ -106,10 +75,10 @@ function tempoChanges(
         changes.push({ tick: n.startTick, kind: 'equation', target: equationFactor(equation) })
       }
       const expression = n.marks?.expression
-      const fixed = expression && MOVE_TO[expression]
+      const fixed = tempoMovedTo(expression)
       const speed = n.marks?.finalSpeed
       const moving = fixed && (speed ? speed / 100 : fixed)
-      const plainHeld = expression && HELD[expression]
+      const plainHeld = tempoHeldAt(expression)
       const qualifier = n.marks?.tempoQualifier
       const held = plainHeld && qualifier ? QUALIFIED[qualifier](plainHeld) : plainHeld
       if (moving) changes.push({ tick: n.startTick, kind: 'move', target: moving })

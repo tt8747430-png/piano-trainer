@@ -15,7 +15,9 @@ import {
   EXPRESSION_GROUPS,
   isUprightExpression,
   expressionGlyph,
-  EXPRESSION_TEXT,
+  expressionMeaning,
+  expressionName,
+  expressionWords,
   type Expression,
   TEMPO_TERMS,
   type ChordLook,
@@ -241,7 +243,7 @@ function RehearsalKey() {
 const isSmuflName = (name: string): name is SmuflName => Object.hasOwn(SMUFL, name)
 
 function ExpressionKeys({ expressions }: { expressions: readonly Expression[] }) {
-  const { t } = useTranslation('editor')
+  const locale = useLocale()
   const { actions } = useScoreEditorContext()
   return expressions.map((expression) => {
     const glyph = expressionGlyph(expression)
@@ -249,8 +251,8 @@ function ExpressionKeys({ expressions }: { expressions: readonly Expression[] })
     return glyph && isSmuflName(glyph) ? (
       <PaletteKey
         key={expression}
-        label={t(`marks.${expression}`)}
-        description={t(`meaning.${expression}`)}
+        label={expressionName(expression, locale)}
+        description={expressionMeaning(expression, locale)}
         onClick={add}
       >
         <SmuflGlyph names={[glyph]} em={16} />
@@ -258,9 +260,9 @@ function ExpressionKeys({ expressions }: { expressions: readonly Expression[] })
     ) : (
       <TermKey
         key={expression}
-        label={t(`marks.${expression}`)}
-        term={EXPRESSION_TEXT[expression]}
-        meaning={t(`meaning.${expression}`)}
+        label={expressionName(expression, locale)}
+        term={expressionWords(expression)}
+        meaning={expressionMeaning(expression, locale)}
         upright={isUprightExpression(expression)}
         onClick={add}
       />

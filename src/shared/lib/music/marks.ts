@@ -1,3 +1,4 @@
+import expressionRows from './data/expressions.json'
 import type { TempoWord } from './tempo-words'
 import type { SpelledNote } from './note'
 import type { Midi } from './pitch'
@@ -203,17 +204,6 @@ export const TEMPO_QUALIFIER_TEXT: Readonly<Record<TempoQualifier, string>> = {
   'non-tanto': 'non tanto',
 }
 
-const RELATIVE_TEMPI = [
-  'lento',
-  'mosso',
-  'movimento',
-  'riten',
-  'stretto',
-] as const satisfies readonly Expression[]
-
-export const isRelativeTempo = (expression: Expression | undefined): boolean =>
-  RELATIVE_TEMPI.some((each) => each === expression)
-
 const tempoQualifiesAfter = (qualifier: TempoQualifier): boolean => qualifier.startsWith('non-')
 
 export function expressionText(marks: {
@@ -221,7 +211,7 @@ export function expressionText(marks: {
   readonly tempoQualifier?: TempoQualifier
 }): string {
   if (!marks.expression) return ''
-  const words = EXPRESSION_TEXT[marks.expression]
+  const words = expressionWords(marks.expression)
   const qualifier = isRelativeTempo(marks.expression) ? marks.tempoQualifier : undefined
   if (!qualifier) return words
   const said = TEMPO_QUALIFIER_TEXT[qualifier]
@@ -246,175 +236,101 @@ export const BRACKET_LINES = [
 export type BracketLine = (typeof BRACKET_LINES)[number]
 export type Hairpin = 'cresc' | 'dim' | 'end'
 
-export const EXPRESSION_GROUPS = {
-  character: [
-    'dolce',
-    'cantabile',
-    'espressivo',
-    'leggiero',
-    'agitato',
-    'animato',
-    'con-brio',
-    'con-fuoco',
-    'con-moto',
-    'con-amore',
-    'doloroso',
-    'energico',
-    'grazioso',
-    'maestoso',
-    'risoluto',
-    'scherzando',
-    'sostenuto',
-    'tranquillo',
-    'giocoso',
-    'appassionato',
-    'misterioso',
-  ],
-  tempo: [
-    'rit',
-    'poco-rit',
-    'molto-rit',
-    'rall',
-    'accel',
-    'poco-accel',
-    'molto-accel',
-    'a-tempo',
-    'tempo-primo',
-    'riten',
-    'stringendo',
-    'rubato',
-    'allargando',
-    'calando',
-    'morendo',
-    'smorzando',
-    'lentando',
-    'precipitando',
-    'lento',
-    'mosso',
-    'movimento',
-    'stretto',
-    'listesso',
-    'tempo-i',
-    'tempo-ii',
-    'tempo-secondo',
-  ],
-  technique: [
-    'legato',
-    'simile',
-    'md',
-    'ms',
-    'lv',
-    'una-corda',
-    'tre-corde',
-    'sost-ped',
-    'ord',
-    'loco',
-  ],
-  conductor: [
-    'cond-2',
-    'cond-3',
-    'cond-4',
-    'cond-2c',
-    'cond-3c',
-    'cond-4c',
-    'cond-strong',
-    'cond-weak',
-    'cond-left',
-    'cond-right',
-    'cond-unconducted',
-  ],
-  function: ['fn-t', 'fn-s', 'fn-d', 'fn-tp', 'fn-sp', 'fn-dp', 'fn-d7', 'fn-dd'],
-} as const
-export type ExpressionGroup = keyof typeof EXPRESSION_GROUPS
-const isExpressionGroup = (key: string): key is ExpressionGroup => key in EXPRESSION_GROUPS
-export const EXPRESSION_GROUP_IDS: readonly ExpressionGroup[] =
-  Object.keys(EXPRESSION_GROUPS).filter(isExpressionGroup)
-export const EXPRESSIONS = Object.values(EXPRESSION_GROUPS).flat()
-export type Expression = (typeof EXPRESSIONS)[number]
-export const EXPRESSION_TEXT: Readonly<Record<Expression, string>> = {
-  dolce: 'dolce',
-  cantabile: 'cantabile',
-  espressivo: 'espress.',
-  leggiero: 'leggiero',
-  agitato: 'agitato',
-  animato: 'animato',
-  'con-brio': 'con brio',
-  'con-fuoco': 'con fuoco',
-  'con-moto': 'con moto',
-  'con-amore': 'con amore',
-  doloroso: 'doloroso',
-  energico: 'energico',
-  grazioso: 'grazioso',
-  maestoso: 'maestoso',
-  risoluto: 'risoluto',
-  scherzando: 'scherzando',
-  sostenuto: 'sost.',
-  tranquillo: 'tranquillo',
-  giocoso: 'giocoso',
-  appassionato: 'appassionato',
-  misterioso: 'misterioso',
-  allargando: 'allarg.',
-  calando: 'calando',
-  morendo: 'morendo',
-  smorzando: 'smorz.',
-  rit: 'rit.',
-  rall: 'rall.',
-  accel: 'accel.',
-  'poco-rit': 'poco rit.',
-  'molto-rit': 'molto rit.',
-  'poco-accel': 'poco accel.',
-  'molto-accel': 'molto accel.',
-  'a-tempo': 'a tempo',
-  'tempo-primo': 'Tempo primo',
-  riten: 'riten.',
-  stringendo: 'string.',
-  lentando: 'lentando',
-  precipitando: 'precipitando',
-  lento: 'Lento',
-  mosso: 'Mosso',
-  movimento: 'Movimento',
-  stretto: 'Stretto',
-  listesso: 'L’istesso tempo',
-  'tempo-i': 'Tempo I',
-  'tempo-ii': 'Tempo II',
-  'tempo-secondo': 'Tempo secondo',
-  rubato: 'rubato',
-  legato: 'legato',
-  simile: 'simile',
-  md: 'm.d.',
-  ms: 'm.s.',
-  lv: 'l.v.',
-  'una-corda': 'una corda',
-  'tre-corde': 'tre corde',
-  'sost-ped': 'Sost. Ped.',
-  ord: 'ord.',
-  loco: 'loco',
-  'cond-2': 'conductorBeat2Simple',
-  'cond-3': 'conductorBeat3Simple',
-  'cond-4': 'conductorBeat4Simple',
-  'cond-2c': 'conductorBeat2Compound',
-  'cond-3c': 'conductorBeat3Compound',
-  'cond-4c': 'conductorBeat4Compound',
-  'cond-strong': 'conductorStrongBeat',
-  'cond-weak': 'conductorWeakBeat',
-  'cond-left': 'conductorLeftBeat',
-  'cond-right': 'conductorRightBeat',
-  'cond-unconducted': 'conductorUnconducted',
-  'fn-t': 'T',
-  'fn-s': 'S',
-  'fn-d': 'D',
-  'fn-tp': 'Tp',
-  'fn-sp': 'Sp',
-  'fn-dp': 'Dp',
-  'fn-d7': 'D⁷',
-  'fn-dd': 'DD',
+export const EXPRESSION_GROUP_IDS = [
+  'character',
+  'tempo',
+  'technique',
+  'conductor',
+  'function',
+] as const
+export type ExpressionGroup = (typeof EXPRESSION_GROUP_IDS)[number]
+export type Expression = string
+
+interface ExpressionEntry {
+  readonly group: ExpressionGroup
+  readonly words: string
+  readonly glyph?: string
+  readonly code: string
+  readonly upright: boolean
+  readonly relative: boolean
+  readonly tempoTo?: number
+  readonly tempoHeld?: number
+  readonly name: ExpressionWords
+  readonly meaning: ExpressionWords
 }
-const FUNCTION_SYMBOLS: ReadonlySet<Expression> = new Set(EXPRESSION_GROUPS.function)
+
+interface ExpressionWords {
+  readonly en: string
+  readonly ru: string
+}
+
+const isExpressionGroup = (value: string): value is ExpressionGroup =>
+  EXPRESSION_GROUP_IDS.some((group) => group === value)
+
+const EXPRESSION_ENTRIES: ReadonlyMap<Expression, ExpressionEntry> = new Map(
+  expressionRows.map((row) => {
+    if (!isExpressionGroup(row.group))
+      throw new Error(`Expression "${row.id}": no group "${row.group}"`)
+    const glyph = 'glyph' in row ? row.glyph : undefined
+    const words = 'text' in row ? row.text : glyph
+    if (words === undefined) throw new Error(`Expression "${row.id}" has no text and no glyph`)
+    return [
+      row.id,
+      {
+        group: row.group,
+        words,
+        ...(glyph === undefined ? {} : { glyph }),
+        code: row.code,
+        upright: 'upright' in row && row.upright === true,
+        relative: 'relative' in row && row.relative === true,
+        ...('tempoTo' in row ? { tempoTo: row.tempoTo } : {}),
+        ...('tempoHeld' in row ? { tempoHeld: row.tempoHeld } : {}),
+        name: row.name,
+        meaning: row.meaning,
+      },
+    ]
+  }),
+)
+
+export const EXPRESSIONS: readonly Expression[] = [...EXPRESSION_ENTRIES.keys()]
+
+export const EXPRESSION_GROUPS: Readonly<Record<ExpressionGroup, readonly Expression[]>> = {
+  character: EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === 'character'),
+  tempo: EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === 'tempo'),
+  technique: EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === 'technique'),
+  conductor: EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === 'conductor'),
+  function: EXPRESSIONS.filter((each) => EXPRESSION_ENTRIES.get(each)?.group === 'function'),
+}
+
+export const isExpression = (value: unknown): value is Expression =>
+  typeof value === 'string' && EXPRESSION_ENTRIES.has(value)
+
+export const expressionWords = (expression: Expression): string =>
+  EXPRESSION_ENTRIES.get(expression)?.words ?? expression
+
+export const expressionName = (expression: Expression, locale: keyof ExpressionWords): string =>
+  EXPRESSION_ENTRIES.get(expression)?.name[locale] ?? expression
+
+export const expressionMeaning = (expression: Expression, locale: keyof ExpressionWords): string =>
+  EXPRESSION_ENTRIES.get(expression)?.meaning[locale] ?? ''
+
+export const expressionCode = (expression: Expression): string =>
+  EXPRESSION_ENTRIES.get(expression)?.code ?? expression
+
 export const isUprightExpression = (expression: Expression): boolean =>
-  FUNCTION_SYMBOLS.has(expression)
-const CONDUCTOR_SYMBOLS: ReadonlySet<Expression> = new Set(EXPRESSION_GROUPS.conductor)
+  EXPRESSION_ENTRIES.get(expression)?.upright === true
+
 export const expressionGlyph = (expression: Expression): string | null =>
-  CONDUCTOR_SYMBOLS.has(expression) ? EXPRESSION_TEXT[expression] : null
+  EXPRESSION_ENTRIES.get(expression)?.glyph ?? null
+
+export const isRelativeTempo = (expression: Expression | undefined): boolean =>
+  expression !== undefined && EXPRESSION_ENTRIES.get(expression)?.relative === true
+
+export const tempoMovedTo = (expression: Expression | undefined): number | undefined =>
+  expression === undefined ? undefined : EXPRESSION_ENTRIES.get(expression)?.tempoTo
+
+export const tempoHeldAt = (expression: Expression | undefined): number | undefined =>
+  expression === undefined ? undefined : EXPRESSION_ENTRIES.get(expression)?.tempoHeld
 
 export const SWING_STRENGTHS = ['light', 'medium', 'heavy', 'twoToOne', 'threeToOne'] as const
 export type SwingStrength = (typeof SWING_STRENGTHS)[number]

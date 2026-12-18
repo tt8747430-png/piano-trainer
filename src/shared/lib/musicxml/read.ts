@@ -5,7 +5,7 @@ import {
   type TempoWord,
   CLEF_FORMS,
   CLEFS,
-  EXPRESSION_TEXT,
+  expressionWords,
   INK_HEX,
   INKS,
   expressionGlyph,
@@ -239,7 +239,7 @@ function hairpinWordsOf(words: string): NoteMarks | null {
 
 const EXPRESSION_WORDS = new Map<string, Expression>([
   ...EXPRESSIONS.map(
-    (expression) => [normalWords(EXPRESSION_TEXT[expression]), expression] as const,
+    (expression) => [normalWords(expressionWords(expression)), expression] as const,
   ),
   ...EXPRESSIONS.map((expression) => [normalWords(expression), expression] as const),
   ['espressivo', 'espressivo'],
