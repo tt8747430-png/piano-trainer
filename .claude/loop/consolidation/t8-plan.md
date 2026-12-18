@@ -171,3 +171,42 @@ when a voice is alone in a bar; a MusicXML piano file numbering the left hand 3-
 (a list per bar, each at an optional beat: real scores change tempo more than once in a bar; one per bar lost 44-54
 changes in the corpus); note tempo marks moved by step (pieces 34→35, history 6→7); the picker offers beat
 groupings and the metronome follows them; a later line opens with the common/cut time in force. 1059 unit tests.
+
+## Step 3 done 2026-12-18 (branch worktree-agent-a4817d46d687ffcff): slurs and hairpins are spans
+
+Saved: `PieceStaff.spans`, `ChartPiece.handSpans` / `ossiaSpans` (`{ rh?, lh? }`), each `Span<BarBeat>` =
+`{ kind: 'slur' | 'hairpin', voice?, from, to, hidden?, offsets?, shifts?, …options }`, `BarBeat = { bar, beat }`
+(bar 1-based over the song's written bars, a pickup is bar 1; beat from the bar's start as `beatsText` writes it,
+`'0'`, `'1.5'`, `'1:3'`). Slur: `side?`, `dashed?`; hairpin: `form: 'cresc' | 'dim'`, `niente?`, `words?`,
+`pocoAPoco?`, `poco?`, `molto?`. Rest tokens take marks (`r/1[mf,ferm]`, voice 1). The note flags `(` `(^` `(v` `)`
+`slurdash` `cresc` `dim` `/hairpin` `hpwords` `niente` `hppoco` `hpless` `hpmore` are gone from the reader.
+Step: `spansOfFlags` (pieces 35→36, history 7→8, and the read-side `sharedMusicInBars`); catalog: migration
+`20261218210000_content_spans.sql` (cum-va-fi, silent, voi-canta; batch `t8-spans`). Migration order for the next
+main push: …200000, 210000.
+
+Proof: 95 catalog songs (+ their published versions) through readDraft → draftMusic → notate → MEI and through
+arrangePiece (unfolded) → schedule, old code on the old body vs new code on the migrated body: notes and the
+scheduled sound identical for 95/95; MEI byte-identical for 94/95; voi-canta adds one hidden (not printed) dim
+hairpin, see below. `npm run corpus` identical before/after (choir 320/320 whole).
+
+Decided, as Dorico does:
+- A span ends at a position. A slur's `to` is its last note's onset and the slur is drawn to that note's last tied
+  note; a hairpin's `to` is the onset where it ends. Engraving uses startid/endid on the note or rest at the position
+  and falls back to tstamp/tstamp2 where nothing starts (span-plan.ts).
+- A hairpin or slur flag that was opened and never closed (voi-canta's closing `mp, dim`) becomes a hidden span to
+  the part's last note: it printed nothing before and played to the end, and it still does; unhiding it is one click.
+- Unpaired closing flags are dropped (they drew and played nothing).
+- Spans move with the music when bars or time are inserted, removed, unrolled or rescaled; a span whose start or end
+  falls in removed time is removed. Merging tied notes keeps span positions; retrograde mirrors spans inside it.
+- The editor knows one slur (and one hairpin) per kind, layer and start position: drawing again over the same start
+  replaces it. Nesting is explicit (different starts).
+- Span options are span properties: Properties and the palette toggle them on the chosen slur/hairpin (or those
+  starting in the selection), action `spanFlag` (`dashed`, `niente`, `words`, `pocoAPoco`, `poco`, `molto`).
+- Ottava and bracket lines stay as they are: they are per-note runs, not flag pairs; pedal is already its own line.
+- Marks on rests: voice 1 only (voiced rests are not written today); notate splits a gap at a marked rest so the
+  rest exists to carry it.
+
+Left: MusicXML does not read or write marks on rests, span offsets/shifts, or ossia spans; a MusicXML slur ending
+where no event starts snaps to the nearest event. The editor has no command yet to put a dynamic/fermata/text on a
+rest from the caret (the saved shape, reader, writer, engraving and playback take them). Ossia rests take no marks.
+Rest marks in condensed staves show only on the first staff.
