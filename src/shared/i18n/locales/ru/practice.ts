@@ -339,7 +339,7 @@ export const practice: LocaleResources['practice'] = {
   scaleStaff: {
     none: 'Выкл.',
     characteristic: 'Характерная',
-    group: 'На нотоносце',
+    group: 'На нотном стане',
     tonic: 'Тоника и вводный тон',
     tetrachords: 'Тетрахорды',
     tetrachordsDetail:

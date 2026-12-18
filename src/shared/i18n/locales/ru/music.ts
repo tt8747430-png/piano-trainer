@@ -161,7 +161,7 @@ export const music: LocaleResources['music'] = {
     loopEnd: 'Конец повтора',
     staves: { piano: 'Фортепиано', pianoShort: 'Ф-п.' },
     melody: 'Мелодия',
-    staff: 'Нотоносец {{n}}',
+    staff: 'Нотный стан {{n}}',
     canvas: {
       label: 'Страницы: перетащите, чтобы сдвинуть; сведите пальцы или Ctrl с колёсиком — масштаб',
       zoomIn: 'Крупнее',
@@ -174,8 +174,8 @@ export const music: LocaleResources['music'] = {
     },
   },
   view: {
-    upper: 'Верхний нотоносец',
-    lower: 'Нижний нотоносец',
+    upper: 'Верхний нотный стан',
+    lower: 'Нижний нотный стан',
     parts: {
       chordNames: 'Аккорды',
       positions: 'Обращения',
@@ -193,7 +193,7 @@ export const music: LocaleResources['music'] = {
       hearChord: 'Звучание всего аккорда',
       hearFixed: 'Постоянная громкость',
     },
-    lastStaff: 'Последний видимый нотоносец остаётся',
+    lastStaff: 'Последний видимый нотный стан остаётся',
     letters: { label: 'Буквенные клавиши', dorico: 'Как в Dorico', piano: 'Фортепиано' },
   },
   patternShelf: { favourites: 'Избранное', personal: 'Ваши фактуры', hidden: 'Скрытые' },

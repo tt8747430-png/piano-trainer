@@ -15,6 +15,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (60%); Parity 3: rests in voices 2-4 as items (5%); Parity 4-7: implode, cross-staff, voice playback (0%); T8 steps 6-9: pages, instruments, flows (0%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-19; local session) "Name Notanosis is not correct. I don't understand: where did you take this?" (Answer: «нотоносец» was already the app's word; it is an old textbook term. Replaced app-wide by «нотный стан», every case form, 89 strings.)
 - [ ] (owner, 2026-12-19; local session) "When you make a translation, make sure that you use proper translations, not like this slop. Как у нотоносца" (Fixed every ru string of the night; standing rule in memory: natural musician's Russian, from the meaning.)
 - [ ] (owner, 2026-12-19; local session) "Report your progress." (Answered.)
 - [ ] (owner, 2026-12-18; local session) "You should do as much work as possible and test less, or at least test only once before merging with main, and not everything tested because it's very slow." (Standing rule: per change run only its own test file; typecheck, lint and the full suites once, before a merge to main.)
