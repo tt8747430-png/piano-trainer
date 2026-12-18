@@ -10,11 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: song leftovers done (218f87914); id map in hand; deciding the ItemRef migration
+- Reached: id migration delegated (agent, worktree); meanwhile reading the folder models for the Collection step
 - Checklist: Whole plan 7/36 (22%) · now T6
-- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (10%); One Collection for folders (0%); T6 done, then T7 progressions become songs (0%)
+- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (20%); One Collection for folders (0%); T6 done, then T7 progressions become songs (0%)
 
 ## The owner's asks, verbatim (open)
+
+- [ ] (owner, 2026-12-18; local session) "I agree with the deploy." (Read as: the own_lessons → personal_library table and key rename and the public_items.source_id rewrite ship with a deploy to main, applied together with the client that reads the new names, once the id migration passes the full suite and the build.)
 - [ ] (owner, 2026-12-18; local session) "Report your progress. Why don't you do this?"
 - [ ] (owner, 2026-12-18; local session) "How much of the consolidation plan is still left? Report the whole progress also." (Answer given: 7 of 36 items, about 22%; P1 consolidation about 31% by items; T6 about 80%.)
 - [ ] (owner, 2026-12-18; local session) "I need you to add this also in the checklist as the first task, like an overview, and all other tasks are the current tasks, or something like that, or propose a better design." (Design: the checklist title carries the whole plan (done/total items and percent), the steps are the current item's; an overview step cannot sit first, because the tool works through steps in order and a first step at 22% would block the others. Mirrored in Now as Checklist.)
@@ -52,7 +54,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] (owner, 2026-12-18; local session) "Make this also survive compaction." (Answer: the session-context hook now opens with a FIRST ACTION line holding the exact plan_steps title and steps and the percents to report, built from Now's Checklist/Steps; and a memory rule says the same.)
 
-- [ ] (owner, 2026-12-18; local session) "Why is there something like this? route /your-lessons" (Answer: it is the "Made by you" screen, a page of only the learner's own lessons and courses: the split again, at screen level. Plan: draw on the canvas one Learn where personal courses sit on the Courses shelves ("Your courses") and personal lessons beside the levels, with no separate route; port after the board, then delete /your-lessons, PersonalLibrary's page, YoursPage and learn-search's YOURS_* names. Queued as [consolidation-T6b].)
 
 - [ ] (owner, 2026-12-18; local session) "Since when do we have a separate screen for "Made by Me" lessons? And also, there are still leftovers from the refactoring, like this. const made = new Set(all.map((lesson) => lesson.id))" (Answer: it is in the repository's first commit, 486365648 of 2026-12-15, so older than the history; its removal is T6b. The made/own/mine locals in the personal store and sources are renamed in this pass, and a grep for made|own|mine|learner|device gates the commit.)
 

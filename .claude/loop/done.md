@@ -5,6 +5,7 @@ Moved from `.claude/loop/plan.md` when ticked; searched with `grep`, never read 
 
 ## Done
 
+- [x] (owner, 2026-12-18; local session) "Why is there something like this? route /your-lessons" (Answer: it is the "Made by you" screen, a page of only the learner's own lessons and courses: the split again, at screen level. Plan: draw on the canvas one Learn where personal courses sit on the Courses shelves ("Your courses") and personal lessons beside the levels, with no separate route; port after the board, then delete /your-lessons, PersonalLibrary's page, YoursPage and learn-search's YOURS_* names. Queued as [consolidation-T6b].)
 - [x] [consolidation-T5b] The `group` kind: progression styles, style families, exercise shelves and groups, figure groups as rows, so a new one is a row, not code (`.claude/loop/consolidation/tasks.md` T5b)
 - [x] [consolidation-T5] Music data out of TypeScript into JSON (`.claude/loop/consolidation/tasks.md` T5)
 - [x] [consolidation-T4] Restore the choir builder (`.claude/loop/consolidation/tasks.md` T4)
