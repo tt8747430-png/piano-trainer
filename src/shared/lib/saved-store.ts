@@ -201,9 +201,21 @@ function recoverSetAside<State>(
   }
 }
 
+function moveSaves(storage: Storage, from: string, to: string) {
+  if (storage.getItem(to) !== null) return
+  const names = Array.from({ length: storage.length }, (_, at) => storage.key(at))
+  for (const name of names) {
+    if (name === null || (name !== from && !name.startsWith(`${from}.`))) continue
+    const json = storage.getItem(name)
+    const moved = `${to}${name.slice(from.length)}`
+    if (json !== null && storage.getItem(moved) === null) storage.setItem(moved, json)
+  }
+}
+
 export function createSavedStore<State>(
   {
     key,
+    movedFrom,
     version,
     initial,
     read,
@@ -212,6 +224,7 @@ export function createSavedStore<State>(
     recover = { discardedBelow: 1 },
   }: {
     key: string
+    movedFrom?: string
     version: number
     initial: State
     read: (saved: unknown, current: State, setAside: (part: unknown) => void) => State
@@ -221,6 +234,7 @@ export function createSavedStore<State>(
   },
   { storage = safeLocalStorage(), otherTabs = window, signal }: SavingOptions = {},
 ): StoreApi<State> {
+  if (movedFrom !== undefined) moveSaves(storage, movedFrom, key)
   keepOtherVersion(storage, key, version)
   const setAside = setAsideIn(storage, key, version)
   const store = createStore<State>()(

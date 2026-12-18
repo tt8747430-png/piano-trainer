@@ -16,7 +16,7 @@ import {
 } from './ids'
 import { PERSONAL_STEPS } from './steps'
 
-export const PERSONAL_STORAGE_KEY = 'pt-own-lessons'
+export const PERSONAL_STORAGE_KEY = 'pt-personal-library'
 export const PERSONAL_VERSION = 5
 
 export interface PersonalState {
@@ -51,6 +51,7 @@ export const createPersonalStore = (
   createSavedStore(
     {
       key: PERSONAL_STORAGE_KEY,
+      movedFrom: 'pt-own-lessons',
       version: PERSONAL_VERSION,
       initial: INITIAL_PERSONAL,
       read: (saved) => sanitize(saved, report),

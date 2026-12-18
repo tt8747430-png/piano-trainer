@@ -102,3 +102,32 @@ describe('a saved store’s set-aside saves', () => {
     expect(used.getItem(`${KEY}.v2`)).toBe(discarded)
   })
 })
+
+describe('a save that moved to a new key', () => {
+  const read = (saved: unknown) =>
+    isRecord(saved) && Array.isArray(saved['items'])
+      ? { items: saved['items'].map(String) }
+      : { items: [] }
+  const opened = (storage: Storage) =>
+    createSavedStore(
+      { key: 'pt-new', movedFrom: 'pt-old', version: 1, initial: { items: [] as string[] }, read },
+      { storage, otherTabs: new EventTarget() },
+    )
+
+  it('is read from the old key the first time, and the old save is kept', () => {
+    const storage = createMemoryStorage()
+    const old = JSON.stringify({ state: { items: ['hymn'] }, version: 1 })
+    storage.setItem('pt-old', old)
+    storage.setItem('pt-old.v0', 'an older save')
+    expect(opened(storage).getState()).toEqual({ items: ['hymn'] })
+    expect(storage.getItem('pt-old')).toBe(old)
+    expect(storage.getItem('pt-new.v0')).toBe('an older save')
+  })
+
+  it('is not read from the old key once the new key holds a save', () => {
+    const storage = createMemoryStorage()
+    storage.setItem('pt-old', JSON.stringify({ state: { items: ['old'] }, version: 1 }))
+    storage.setItem('pt-new', JSON.stringify({ state: { items: ['new'] }, version: 1 }))
+    expect(opened(storage).getState()).toEqual({ items: ['new'] })
+  })
+})

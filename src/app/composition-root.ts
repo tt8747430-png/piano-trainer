@@ -200,7 +200,7 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
   { table: 'chord_sheets', key: CHORD_SHEETS_STORAGE_KEY },
   { table: 'notifications', key: NOTIFICATIONS_STORAGE_KEY },
   { table: 'practice_library', key: PRACTICE_LIBRARY_STORAGE_KEY },
-  { table: 'own_lessons', key: PERSONAL_STORAGE_KEY },
+  { table: 'personal_library', key: PERSONAL_STORAGE_KEY },
 ]
 
 export function createSync(

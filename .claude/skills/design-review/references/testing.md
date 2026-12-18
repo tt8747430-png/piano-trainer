@@ -17,14 +17,14 @@ of about twice what it needs. A test that fails only under load is made robust, 
 Sizes come from the device, never from what a browser's emulator reports. The phone
 is the owner's iPhone 17 Pro at 402×874, on the canvas and in the app; 393 is the smaller phone, checked every pass.
 
-| Name             | Size     | What it is                                       | Source                                                     |
-| ---------------- | -------- | ------------------------------------------------ | ---------------------------------------------------------- |
-| `iphone-17-pro`  | 402×874  | iPhone 17 Pro, the installed app: **the phone**  | the owner's frame (status bar 62, home indicator 34)       |
+| Name             | Size     | What it is                                          | Source                                                  |
+| ---------------- | -------- | --------------------------------------------------- | ------------------------------------------------------- |
+| `iphone-17-pro`  | 402×874  | iPhone 17 Pro, the installed app: **the phone**     | the owner's frame (status bar 62, home indicator 34)    |
 | `iphone-app`     | 393×852  | iPhone 14 Pro, the installed app: the smaller check | published spec, the whole screen                        |
-| `iphone-safari`  | 393×695  | iPhone 14 Pro in Safari, bars showing            | measured in Safari on a simulated 393×852 phone            |
-| `iphone-side`    | 852×393  | on its side, the installed app                   | published spec; Safari's side size is **not measured**     |
-| `macbook-safari` | 1710×904 | MacBook Air M3 15-inch, Safari filling the screen | measured in Safari on the owner's Mac                      |
-| `macbook-app`    | 1710×984 | the same Mac, the most an app window can take    | macOS's usable screen, measured; a title bar takes some    |
+| `iphone-safari`  | 393×695  | iPhone 14 Pro in Safari, bars showing               | measured in Safari on a simulated 393×852 phone         |
+| `iphone-side`    | 852×393  | on its side, the installed app                      | published spec; Safari's side size is **not measured**  |
+| `macbook-safari` | 1710×904 | MacBook Air M3 15-inch, Safari filling the screen   | measured in Safari on the owner's Mac                   |
+| `macbook-app`    | 1710×984 | the same Mac, the most an app window can take       | macOS's usable screen, measured; a title bar takes some |
 
 Pass 2 also opens each changed screen at 744×1133 (`ipad-mini`, iPad mini upright, published spec) and 1024×768
 (`tablet-side`), the widths a tablet or an opened foldable takes (`piano-ui`, craft-details); both are in the harness's matrix.
@@ -52,6 +52,7 @@ as the installed app: the status bar and the home indicator are emulated as safe
 `navigator.standalone` is true. It waits for a score to be engraved before shooting. A step can act first:
 `"/play/hot-cross-buns >> click=Version >> scroll"` taps by accessible name (a button, link, tab, radio, menu item, option, switch or checkbox), waits for the screen to settle, and then shoots the top, the middle and the end; `hover=<name>` points at it instead (a tooltip, a row's hover acts); `press=<key>` presses a key (`press=Escape`, `press=Shift+?`); `type=<text>` types into the field focused (a New sheet's name); `click=<en>|<ru>` names the control in each language; `slide=<0 to 1>` drags the first slider from its middle to that part of its width (the Piano sheet's Range strip); `wait=<ms>` waits. Running it with no arguments prints them all.
 `inspect.js` checks every shot and prints a `PROBLEM` line for:
+
 - text cut with no ellipsis (`CUT`);
 - two controls or texts drawn over each other (`OVERLAP`);
 - a fixed or sticky layer over text that isn't its own (`COVERED`), never a popover, menu or tooltip a step opened;
@@ -77,7 +78,7 @@ version, so run it from the checkout that serves the app.
 `quick` for the phone and the Mac); `REDUCED=1` shoots under reduced motion. The sizes, the launch and the seeded
 learner live once in `scripts/browser.mjs`, which every script in `scripts/` shares.
 
-`SEED=<file.json>` starts the learner with saved stores (`{ "pt-own-lessons": "…" }`, made once through the app's own screens and read from its storage), for a screen that lists what the learner made. `SIZES`, `THEMES` and `LANGUAGES` narrow it while iterating; a pass is the whole matrix. The Claude-in-Chrome tab is no substitute: it reports as hidden,
+`SEED=<file.json>` starts the learner with saved stores (`{ "pt-personal-library": "…" }`, made once through the app's own screens and read from its storage), for a screen that lists what the learner made. `SIZES`, `THEMES` and `LANGUAGES` narrow it while iterating; a pass is the whole matrix. The Claude-in-Chrome tab is no substitute: it reports as hidden,
 so lazy staves stay blank and sheets never finish opening.
 
 ## Pass 1: as the builder
@@ -102,12 +103,12 @@ A second, complete pass after the fixes, on a fresh start. It is a new look, not
 **If Pass 2 changes anything, it was not Pass 2.** Fix it and run another full pass. Two passes is the least; done means the
 last pass found nothing. A quick request, a late hour or a green suite changes none of this.
 
-| Thought                                     | Reality                                                            |
-| ------------------------------------------- | ------------------------------------------------------------------ |
-| "It looked fine at one width"               | Titles clip at the other widths.                                   |
-| "Only one component changed"                | That component is on every screen that uses it.                    |
-| "Pass 1 was clean, Pass 2 is a formality"   | Pass 2 is a different walk, in a fresh state, against the request. |
-| "The owner wants it quick"                  | A round sent back costs more than two passes.                      |
+| Thought                                   | Reality                                                            |
+| ----------------------------------------- | ------------------------------------------------------------------ |
+| "It looked fine at one width"             | Titles clip at the other widths.                                   |
+| "Only one component changed"              | That component is on every screen that uses it.                    |
+| "Pass 1 was clean, Pass 2 is a formality" | Pass 2 is a different walk, in a fresh state, against the request. |
+| "The owner wants it quick"                | A round sent back costs more than two passes.                      |
 
 ## The shots a pass must include
 
