@@ -9,8 +9,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Loop: running
 - Session: c8c67ca4-13e4-4f92-9698-1703fd0c4cef
 - Area: `consolidation`
-- Item: [consolidation-T1] Silent Night as one song with two versions
-- Reached: Loop started on the owner's go (2026-12-18); T1: research
+- Item: [consolidation-T2] Housekeeping
+- Reached: T1 done (e2e95a4e4); T2: research
 
 ## The owner's asks, verbatim (open)
 
@@ -18,13 +18,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 
-(none yet)
+1. (T2, 2026-12-18) Delete the draft course `add` from the database? It is an empty placeholder (titled "add", no
+   Russian title, no lessons, made 2026-10-29, nothing refers to it). The backup and `revert.sql` are ready in
+   `piano-data/archive/backups/database/2026-12-18-draft-course-add/`; the delete asked for a confirmation that
+   expired unanswered, so the row is still there. Recommendation: delete it.
 
 ## Queue (open)
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 
-- [ ] [consolidation-T2] Housekeeping (`.claude/loop/consolidation/tasks.md` T2)
 - [ ] [consolidation-T3] Golden tests for the engines (`.claude/loop/consolidation/tasks.md` T3)
 - [ ] [consolidation-T4] Restore the choir builder (`.claude/loop/consolidation/tasks.md` T4)
 - [ ] [consolidation-T5] Music data out of TypeScript into JSON (`.claude/loop/consolidation/tasks.md` T5)

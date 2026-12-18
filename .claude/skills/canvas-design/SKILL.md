@@ -115,7 +115,7 @@ Before every publish, and again before a port is called done:
    then open the whole-screen shots, never only a crop, and look at the edges, the floating bar and each open menu.
    Without both, a control can sit off the screen's edge unseen.
 1. **Walk every state** of what changed: rest, hover, focus, pressed, open, loading, empty, error, offline, a long
-   title, phone and laptop, Day and Night, in English. Replay motion at 10% speed.
+   title, phone and laptop, by Day (the canvas draws Day only), in English. Replay motion at 10% speed.
 2. **On the phone,** the screen does one thing; each section scrolls one way; type and targets no smaller than on the
    laptop; a choice in context is a bottom sheet, something new a page; both empty states drawn.
 3. **Run `design-review`:** the screen check and `lines.mjs` on every changed board.

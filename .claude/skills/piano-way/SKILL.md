@@ -68,7 +68,7 @@ competitor has it.
 ## Design first, then the port
 
 - **The canvas leads**. An area is first redrawn on the canvas as its ideal (every
-  page, sheet and state, phone and laptop, Day and Night) and published. Only then is the app built to match it,
+  page, sheet and state, phone and laptop, by Day: the canvas draws Day only) and published. Only then is the app built to match it,
   with no backwards compatibility. `canvas-design` covers how.
 - **Which area gets ported is the owner's call**. Until the owner names an area, a
   loop changes only the canvas.

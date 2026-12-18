@@ -151,8 +151,8 @@ question about a screen is always a drawing of that screen.
 
 One canvas holds every place (v15): The ideal Piano Trainer, built by `piano-data/design/canvas/index.py` from the kit
 (`kit/parts.py`, `kit/tokens.py`). Each area is a page of it, every page and option of that area drawn on it; a place drawn
-elsewhere is merged in, never left in a canvas of its own. On each area's page, four rows: the flow's phone boards in
-order, their Night boards, the laptop boards, their Night boards.
+elsewhere is merged in, never left in a canvas of its own. On each area's page, two rows: the flow's phone boards in
+order, then the laptop boards. The canvas draws Day only (owner, 2026-11-16: "remove all the night versions").
 
 - **The whole screen, never the control alone:** bar, toolbar, content, floating actions, tab bar.
 - **Phone and laptop** for every option (frames in `piano-data/design/devices/`): the phone is the owner's iPhone 17
@@ -163,7 +163,7 @@ order, their Night boards, the laptop boards, their Night boards.
   app's real 44px sizes, corners, icons and honey. It must read as our app.
 - **Real content:** a real song, real chords, the exact English label each control will carry; checked in English
   only. No lorem ipsum, no "Hymn 1", no internal names.
-- **Both themes,** Night as its own boards in its own row, never a toggle. Options the owner settles by eye are drawn
+- **Day only** on the canvas; Night is checked in the app, never drawn. Options the owner settles by eye are drawn
   side by side, labelled A and B.
 - **What does not change** is drawn too, so the owner sees the option in place.
 
@@ -189,7 +189,7 @@ Numbered, so the owner can answer "1. yes 2. …", in this order:
 
 A broken drawing wastes the owner's time as much as a broken screen.
 
-- **Check 1, the render:** open it at 402 and 1710 wide (and the 393 check), Day and Night. Nothing overflows, every
+- **Check 1, the render:** open it at 402 and 1710 wide (and the 393 check), by Day. Nothing overflows, every
   frame shows its whole screen, every font loaded, every toggle and box works.
 - **Check 2, as the owner:** read it from the top with no context from this session. Can each question be answered from
   the page alone? Does each option look like our app beside a real screenshot? Is any word internal? Does any option

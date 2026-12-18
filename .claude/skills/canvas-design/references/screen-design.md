@@ -149,7 +149,7 @@ Identify:
 
 Map the available:
 
-- The kit's constants, and Day and Night values where the canvas draws both.
+- The kit's constants and their Day values (the canvas draws Day only).
 - Primitive and semantic color tokens.
 - Spacing, sizing, radius, opacity, timing, and motion tokens.
 - Text styles and font families.

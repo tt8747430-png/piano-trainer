@@ -1,7 +1,7 @@
 # The seven questions, then scan first
 
-The depth behind checklist lines 1, 6, 11-16 and 21 of `SKILL.md`. Ask both parts of every screen, phone and laptop,
-Day and Night. A "no" is fixed before the publish, never only reported. What premium means for the area, and the one
+The depth behind checklist lines 1, 6, 11-16 and 21 of `SKILL.md`. Ask both parts of every screen, phone and laptop:
+boards by Day (the canvas draws Day only), the app's screens by Day and Night. A "no" is fixed before the publish, never only reported. What premium means for the area, and the one
 decision only Piano Trainer would make, are settled before drawing (`canvas-design`, Premium).
 
 Sources: a UI-design channel's videos, "the seven things every good UI has", "weirdly perfect", "every UI concept in
@@ -116,16 +116,16 @@ the answer turns up.
 
 ## On our canvas
 
-| Question | Where to look |
-| --- | --- |
-| 1 focal point | whole-screen shots, both sizes: look, then remove |
-| 2 spacing | `checks/spacing_measure.js`; [spacing-audit](spacing-audit.md) |
-| 3 hierarchy | `checks/review_measure.js` (fonts, weights) |
-| 4 accent, 6 details | `checks/system_measure.js` (colours, radii, shadows) |
-| 5 content | the board's text against `src/shared/i18n/locales/en`; `ux-writing` |
-| 7 motion, Scan 4 states | the board's `<style data-motion>` (hover, pressed, `:focus-visible`); shots 60ms after a tap |
-| Scan 1 edges, Scan 6 cards | `lines.mjs` ([edge-lines](edge-lines.md)) |
-| Scan 8 hidden | `[data-tip]` on every icon-only control |
+| Question                   | Where to look                                                                                |
+| -------------------------- | -------------------------------------------------------------------------------------------- |
+| 1 focal point              | whole-screen shots, both sizes: look, then remove                                            |
+| 2 spacing                  | `checks/spacing_measure.js`; [spacing-audit](spacing-audit.md)                               |
+| 3 hierarchy                | `checks/review_measure.js` (fonts, weights)                                                  |
+| 4 accent, 6 details        | `checks/system_measure.js` (colours, radii, shadows)                                         |
+| 5 content                  | the board's text against `src/shared/i18n/locales/en`; `ux-writing`                          |
+| 7 motion, Scan 4 states    | the board's `<style data-motion>` (hover, pressed, `:focus-visible`); shots 60ms after a tap |
+| Scan 1 edges, Scan 6 cards | `lines.mjs` ([edge-lines](edge-lines.md))                                                    |
+| Scan 8 hidden              | `[data-tip]` on every icon-only control                                                      |
 
 `checks/` is `piano-data/design/canvas/checks/`. A question that cannot be answered on the canvas (motion in a still
 drawing) says so.
