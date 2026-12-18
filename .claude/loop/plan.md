@@ -10,11 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: parity 1-2 done; next parity 3 (rests in voices 2-4 as items); step 5 agent at 59 files
+- Reached: parity 1,2,4 done, 6 half, 15 three of four; agents: step 6 pages, ru review; queued i18n-json
 - Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
-- Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (60%); Parity 3: rests in voices 2-4 as items (5%); Parity 4-7: implode, cross-staff, voice playback (0%); T8 steps 6-9: pages, instruments, flows (0%); Parity 8-18: engraving and notation options (0%)
+- Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (60%); Parity 3: rests in voices 2-4 as items (5%); Parity 4-7: implode, cross-staff, voice playback (45%); T8 steps 6-9: pages, instruments, flows (0%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-19; local session) "Should also research how the other apps load the internationalization strings so that we have better performance." (Researched: piano-data research/_shared/TRANSLATIONS.md. Ruling: keep per-language/namespace chunks; routes preload their namespaces in parallel with their code; bundle the saved language's shell words; stop loading English beside Russian.)
+- [ ] (owner, 2026-12-19; local session) "Well, my Memory Palaces app is also in development. Also, it can have not the best practices." (Saved: memory-palaces is a UI reference only.)
 - [ ] (owner, 2026-12-19; local session) "Heh, and why are the translations also in the TypeScript files? Heh, check how other apps do it. Didn't we say that we want to remove from the TypeScript, like JSON or other things? Heh, how do other apps do this? How do they manage translations? Is this a good practice to keep the translations in TypeScript files?" (Answer: not decided before (T5 was music data). Other apps keep translations as JSON/PO, one file per language and namespace; i18next recommends JSON; TS locale files are not good practice. Decision: move all 30 locale files to locales/{en,ru}/{ns}.json, typed keys from the en JSON, lazy loading kept, parity by the locale test; right after the ru review agent lands.)
 - [ ] (owner, 2026-12-19; local session) "Translate and improve all the strings in the app. Make proper words and proper professional words like this. Notestan is better than Notenotes." (Plan: an agent reviews every ru string against en with a musician's glossary (нотный стан, такт, штиль, лига, вилка…), fixes wording app-wide, writes the glossary into the ux-writing skill.)
 - [ ] (owner, 2026-12-19; local session) "Name Notanosis is not correct. I don't understand: where did you take this?" (Answer: «нотоносец» was already the app's word; it is an old textbook term. Replaced app-wide by «нотный стан», every case form, 89 strings.)
@@ -101,6 +103,7 @@ In the owner's order (2026-12-18); each item's full text, reasons and dependenci
 
 - [ ] [consolidation-T8] The song in the Dorico format, everything a Dorico project saves (`.claude/loop/consolidation/tasks.md` T8)
 - [ ] [i18n-json] Translations out of TypeScript into JSON: locales/{en,ru}/{ns}.json, typed keys from en, lazy loading, parity test; after the ru review
+- [ ] [i18n-load] Words load faster: routes preload their namespaces with their code (and on link intent), the saved language's shell words bundled, no English loaded beside Russian (research/_shared/TRANSLATIONS.md)
 - [x] [parity-1] Show one voice alone in a view or a layout (6, 93) (`.claude/loop/consolidation/score-parity.md`)
 - [x] [parity-2] Choose the voice pair to swap and the default stem of a voice (4, 9) (`.claude/loop/consolidation/score-parity.md`)
 - [ ] [parity-3] Write rests in voices 2-4 so they can be hidden, deleted, moved and marked (13, 11/89, 40) (`.claude/loop/consolidation/score-parity.md`)
