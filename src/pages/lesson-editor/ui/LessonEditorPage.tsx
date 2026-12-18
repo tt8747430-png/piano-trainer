@@ -1,5 +1,5 @@
-import { Link, useNavigate, useParams } from '@tanstack/react-router'
-import { blankLesson, useLesson, useLessonEditing } from '@/entities/lesson'
+import { Link, notFound, useNavigate, useParams } from '@tanstack/react-router'
+import { blankLesson, useLesson, useLessonEditing, useLessonsRepository } from '@/entities/lesson'
 import { BackButton } from '@/shared/ui'
 import { LessonEditor } from './LessonEditor'
 
@@ -8,6 +8,7 @@ export function LessonEditorPage() {
   const { lessonId } = useParams({ from: '/shell/lessons/$lessonId/edit' })
   const lesson = useLesson(lessonId) ?? blankLesson(lessonId)
   const editing = useLessonEditing(lessonId)
+  if (useLessonsRepository().missing(lessonId)) throw notFound()
   return (
     <LessonEditor
       key={lessonId}

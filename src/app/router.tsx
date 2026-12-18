@@ -740,6 +740,9 @@ const courseEditRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/courses/$courseId/edit',
   notFoundComponent: notFoundIn('learn'),
+  beforeLoad: ({ params, context }) => {
+    if (context.courses.missing(params.courseId)) throw notFound()
+  },
   component: lazyRouteComponent(lessonEditorScreens, 'CourseEditorPage'),
 })
 const lessonEditRoute = createRoute({
@@ -747,6 +750,7 @@ const lessonEditRoute = createRoute({
   path: '/lessons/$lessonId/edit',
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: async ({ params, context }) => {
+    if (context.lessons.missing(params.lessonId)) throw notFound()
     if (context.lessons.item(params.lessonId)) await findLesson(context, params.lessonId)
     else await ensureContent(context.content, 'lesson', params.lessonId)
   },

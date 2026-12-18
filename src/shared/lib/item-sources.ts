@@ -12,6 +12,7 @@ export interface ItemSource<Item extends Identified, Editing, Making = never> {
   readonly editing?: Editing
   readonly making?: Making
   readonly ready?: (id: string) => Promise<Readiness>
+  readonly holds?: (id: string) => boolean
 }
 
 export interface ItemRepository<Item extends Identified, Editing, Making = never> {
@@ -21,6 +22,7 @@ export interface ItemRepository<Item extends Identified, Editing, Making = never
   readonly editing: (id: string) => Editing | undefined
   readonly making: Making | undefined
   readonly ready: (id: string) => Promise<Readiness>
+  readonly missing: (id: string) => boolean
 }
 
 export const unchanging = (): (() => void) => () => undefined
@@ -54,6 +56,9 @@ export function composeSources<Item extends Identified, Editing, Making = never>
     item: (id) => current().index.get(id)?.item,
     editing: (id) => sourceOf(id)?.editing,
     ready: async (id) => (await sourceOf(id)?.ready?.(id)) ?? READY,
+    missing: (id) =>
+      current().index.get(id) === undefined &&
+      sources.some((source) => source.holds?.(id) === true),
     subscribe: (listener) => {
       const stops = sources.map((source) => source.subscribe(listener))
       return () => stops.forEach((stop) => stop())

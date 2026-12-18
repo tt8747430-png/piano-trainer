@@ -1,9 +1,9 @@
-import { Link, useNavigate } from '@tanstack/react-router'
+import { Link, notFound, useNavigate } from '@tanstack/react-router'
 import { Undo2 } from 'lucide-react'
 import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, courseShelves, type Course, type CourseRecord } from '@/entities/course'
-import { blankCourse, useCourse, useCourseEditing } from '@/entities/course'
+import { blankCourse, useCourse, useCourseEditing, useCoursesRepository } from '@/entities/course'
 
 const firstShelf = () => {
   const [shelf] = courseShelves()
@@ -156,6 +156,7 @@ interface EditorProps {
 export function CourseEditor({ courseId, ...props }: EditorProps & { courseId: string }) {
   const course = useCourse(courseId)
   const editing = useCourseEditing(courseId)
+  if (useCoursesRepository().missing(courseId)) throw notFound()
   return course && editing ? (
     <PersonalCourseEditor {...props} course={course} editing={editing} />
   ) : (

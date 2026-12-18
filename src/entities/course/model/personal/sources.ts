@@ -11,6 +11,7 @@ import {
   bothLanguages,
   courseLook,
   inLocale,
+  isPersonalCourseId,
   isPersonalLessonId,
   keptName,
   keptSummary,
@@ -71,6 +72,7 @@ export function personalLessonSource(store: PersonalStore): LessonSource {
   return {
     items: () => store.getState().lessons,
     subscribe: (listener) => store.subscribe(listener),
+    holds: isPersonalLessonId,
     editing,
     making: {
       create: (name) => {
@@ -255,6 +257,7 @@ export function personalCourseSource(store: PersonalStore, lessons: Lessons): Co
         stopLessons()
       }
     },
+    holds: isPersonalCourseId,
     editing,
     making,
   }
