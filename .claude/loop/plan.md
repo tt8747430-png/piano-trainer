@@ -15,6 +15,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (100%); One Collection for folders (100%); Code review of T1 to T6, fix findings (100%); Deploy: database migrations, merge to main (40%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-18; local session) "Why did it take so long?" (Answer: the collections rework (~18 min agent), the full suites before the deploy, and a wait for Vercel that ran into a command time limit and came back 10 minutes later.)
 - [ ] (owner, 2026-12-18; local session) "Why is there still something like this?   isPersonalCollectionId,"
 - [ ] (owner, 2026-12-18; local session) "And don't forget to report your progress." (Standing: every step reports on the checklist and in the chat line, with the whole-plan view.)
 
