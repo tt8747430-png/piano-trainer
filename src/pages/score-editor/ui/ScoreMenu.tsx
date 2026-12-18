@@ -14,6 +14,7 @@ import {
   canRemoveTime,
   undoSteps,
   spellNotes,
+  VOICE_PAIRS,
   type EditorAction,
   type MarkRef,
   type EditorState,
@@ -408,7 +409,12 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                 ])}
                 {sub(t('scoreMenu.voices'), [
                   item(t('voice.next'), act({ type: 'voice' }), toolKeys('nextVoice')),
-                  item(t('voice.exchange'), act({ type: 'exchangeVoices' })),
+                  ...VOICE_PAIRS.map((pair) =>
+                    item(
+                      t('voice.exchangePair', { one: pair[0], two: pair[1] }),
+                      act({ type: 'exchangeVoices', pair }),
+                    ),
+                  ),
                   ...NOTE_VOICES.map((to) =>
                     item(t('voice.moveTo', { n: to }), act({ type: 'changeVoice', to })),
                   ),

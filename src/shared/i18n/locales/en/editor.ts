@@ -916,7 +916,7 @@ export const editor = {
   voice: {
     next: 'Next voice',
     numbered: 'Voice {{n}}',
-    exchange: 'Exchange voices',
+    exchangePair: 'Exchange voices {{one}} and {{two}}',
     moveTo: 'Move to voice {{n}}',
     swapStaves: 'Swap staves',
   },

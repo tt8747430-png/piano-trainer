@@ -10,13 +10,7 @@ import {
   barsOf,
   startsIn,
 } from '@/entities/piece'
-import {
-  exchangedVoice,
-  NOTE_VOICES,
-  voiceField,
-  voiceOf,
-  type NoteVoice,
-} from '@/shared/lib/music'
+import { NOTE_VOICES, voiceField, voiceOf, type NoteVoice } from '@/shared/lib/music'
 import { notesOf, withNotes } from './notes'
 import type { BarRange } from './bars'
 import { selectedStaves } from './chord-note'
@@ -194,17 +188,30 @@ const inBars = (draft: Draft, range: BarRange) => {
   return (n: DraftNote) => span !== null && n.startTick >= span.from && n.startTick < span.to
 }
 
-export function exchangeVoices(draft: Draft, layer: NoteLayer, { from, to }: BarRange): Draft {
+export type VoicePair = readonly [NoteVoice, NoteVoice]
+
+export const VOICE_PAIRS: readonly VoicePair[] = NOTE_VOICES.flatMap((one) =>
+  NOTE_VOICES.filter((two) => two > one).map((two): VoicePair => [one, two]),
+)
+
+export function exchangeVoices(
+  draft: Draft,
+  layer: NoteLayer,
+  { from, to }: BarRange,
+  [one, two]: VoicePair,
+): Draft {
   const notes = notesOf(draft, layer)
+  const paired = (n: DraftNote) => voiceOf(n) === one || voiceOf(n) === two
   const voiced = barsOf(draft)
     .slice(from, to + 1)
-    .filter((placed) => notes.some((n) => n.voice !== undefined && startsIn(n.startTick, placed)))
+    .filter((placed) => notes.some((n) => paired(n) && startsIn(n.startTick, placed)))
   if (voiced.length === 0) return draft
-  const inside = (n: DraftNote) => voiced.some((placed) => startsIn(n.startTick, placed))
+  const inside = (n: DraftNote) =>
+    paired(n) && voiced.some((placed) => startsIn(n.startTick, placed))
   return withNotes(
     draft,
     layer,
-    notes.map((n) => (inside(n) ? writtenIn(n, exchangedVoice(voiceOf(n))) : n)),
+    notes.map((n) => (inside(n) ? writtenIn(n, voiceOf(n) === one ? two : one) : n)),
   )
 }
 

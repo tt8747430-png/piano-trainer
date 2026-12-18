@@ -1245,7 +1245,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return changedVoice(state, action.to)
     case 'exchangeVoices':
       return layer !== 'chords'
-        ? commit(state, exchangeVoices(draft, layer, chosenBars(state)), {
+        ? commit(state, exchangeVoices(draft, layer, chosenBars(state), action.pair), {
             struck: null,
             selection: state.selection,
           })

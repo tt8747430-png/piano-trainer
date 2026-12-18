@@ -211,3 +211,4 @@ export {
 export { setRecorderClick, setRecorderCountIn } from './set-recorder-click'
 export { DraftGate } from './ui/DraftGate'
 export { NewCourseSheet } from './ui/NewCourseSheet'
+export { VOICE_PAIRS, type VoicePair } from './model/voices'

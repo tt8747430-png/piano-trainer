@@ -18,6 +18,7 @@ import type {
 } from '@/shared/lib/music'
 import type { BarMarkChoice } from './bar-marks'
 import type { CrossTo, NaturalSign, NextNoteFit, PitchMap, ScaleOf } from './notes'
+import type { VoicePair } from './voices'
 import type { DurationScale } from './scale'
 import type { PitchFrom } from './letter-pitch'
 import type { OssiaEdit } from './ossia'
@@ -381,7 +382,7 @@ export type EditorAction =
   | { readonly type: 'slashes' }
   | { readonly type: 'realize' }
   | { readonly type: 'nameChords'; readonly everyBar?: true }
-  | { readonly type: 'exchangeVoices' }
+  | { readonly type: 'exchangeVoices'; readonly pair: VoicePair }
   | { readonly type: 'changeVoice'; readonly to: NoteVoice }
   | { readonly type: 'swapHands' }
   | { readonly type: 'ossia'; readonly edit: OssiaEdit }
