@@ -89,7 +89,8 @@ export {
   unchanging,
   type ItemRepository,
   type ItemSource,
-  } from './item-sources'
+  type Readiness,
+} from './item-sources'
 export {
   moveTypingOctave,
   OCTAVE_DOWN,

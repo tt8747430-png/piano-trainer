@@ -30,7 +30,7 @@ import { opensAsDialog } from './settings-dialog/background'
 import { RouteError } from './RouteError'
 import { RoutePending } from './RoutePending'
 import { callbackSearch } from './routes/account-search'
-import { ensureContent } from './routes/content'
+import { ensureContent, onDevice } from './routes/content'
 import { validateNewPatternSearch } from './routes/accompaniment-search'
 import {
   CHORDS_KEPT,
@@ -702,12 +702,7 @@ const editPatternRoute = createRoute({
 })
 async function findLesson({ lessons }: RouterContext, lessonId: string): Promise<void> {
   if (!lessons.item(lessonId)) throw notFound()
-  const ready = await lessons.ready(lessonId)
-  if (ready.ok) return
-  if (ready.reason === 'refused') throw notFound()
-  throw new Error(`The lesson ${lessonId} could not be brought onto the device: ${ready.reason}`, {
-    cause: ready,
-  })
+  await onDevice(lessons.ready(lessonId), 'lesson', lessonId)
 }
 
 function findCourse({ courses }: RouterContext, courseId: string): void {
