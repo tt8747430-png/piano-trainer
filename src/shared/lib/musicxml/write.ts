@@ -72,6 +72,12 @@ import {
   type ScoreVoice,
   type ScoreSpan,
   type StaffId,
+  paragraphLook,
+  runLook,
+  STAFF_TEXT_POINTS,
+  wholeRun,
+  type StyleLayers,
+  type TextLook,
 } from '@/shared/lib/notation'
 import { harmonyXml, NO_CHORD_XML } from './harmony'
 import {
@@ -113,6 +119,7 @@ export interface MusicXmlOptions {
   readonly headings?: readonly { readonly measure: number; readonly text: string }[]
   readonly lineStarts?: readonly number[]
   readonly style?: NotationStyle
+  readonly styles?: StyleLayers
   readonly appData?: string
   readonly software?: string
   readonly parts?: readonly MusicXmlPart[]
@@ -800,6 +807,13 @@ class PartWriter {
     return out
   }
 
+  private textLook(marks: NoteMarks): TextLook {
+    const layers = this.options.styles ?? []
+    const look = paragraphLook(marks.textStyle, layers)
+    const run = wholeRun(marks.textRuns)
+    return run === undefined ? look : runLook(look, run, layers)
+  }
+
   private placeOf(open: Open): string {
     return text('voice', open.voice) + staffXml(this.staffNumber(open.staff))
   }
@@ -1213,10 +1227,7 @@ class PartWriter {
           text('words', marks.text, {
             ...shown('text'),
             ...(marks.textBox ? { enclosure: 'rectangle' } : {}),
-            ...(marks.textBold ? { 'font-weight': 'bold' } : {}),
-            ...(marks.textItalic ? { 'font-style': 'italic' } : {}),
-            ...(marks.textUnderline ? { underline: 1 } : {}),
-            ...(marks.textStrike ? { 'line-through': 1 } : {}),
+            ...lookXml(this.textLook(marks)),
           }),
           this.placeOf(open),
         ),
@@ -1440,6 +1451,17 @@ function tupletShown(
     'show-number': number === 'ratio' ? 'both' : number === 'none' ? 'none' : 'actual',
   }
 }
+
+const JUSTIFY = { left: undefined, centre: 'center', right: 'right', outside: 'right' } as const
+
+const lookXml = (look: TextLook) => ({
+  ...(look.bold ? { 'font-weight': 'bold' } : {}),
+  ...(look.italic ? { 'font-style': 'italic' } : {}),
+  ...(look.underline ? { underline: 1 } : {}),
+  ...(look.strikethrough ? { 'line-through': 1 } : {}),
+  ...(look.size === STAFF_TEXT_POINTS ? {} : { 'font-size': look.size }),
+  ...(JUSTIFY[look.align] ? { justify: JUSTIFY[look.align] } : {}),
+})
 
 function direction(
   placement: 'above' | 'below' | undefined,

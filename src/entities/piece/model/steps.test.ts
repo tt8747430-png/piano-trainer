@@ -6,6 +6,7 @@ import {
   historyChangesBecomeBarMarks,
   historyTempoMarksBecomeBarMarks,
   historyFlagsBecomeSpans,
+  historyTextFlagsBecomeStyles,
   commonTimeBecomesTimeSymbol,
   leadSheetForHiddenPiano,
   historyOfPersonalSongIds,
@@ -170,7 +171,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(36)
+    expect(PIECES_VERSION).toBe(37)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 
@@ -370,6 +371,33 @@ describe('the pieces store’s steps', () => {
     ).getState()
     expect(state.versions.bz1).toMatchObject({ staves: moved.staves })
     expect(historyFlagsBecomeSpans({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
+      moments: { bz1: [{ at: 1, music: moved }] },
+    })
+  })
+
+  it('reads a version-36 song whose texts hold bold and italic flags, its layout and history', () => {
+    const music = {
+      ...PLAIN,
+      lines: ['{verse} Bm Bm'],
+      staves: [{ notes: 'B4/2[txt:dolce,tbold,titalic] B4/2 | B4/4' }],
+      layouts: { score: { text: { title: { font: 'sans', size: 30 } } } },
+    }
+    const moved = {
+      ...music,
+      staves: [{ notes: 'B4/2[txt:dolce,tchar:character.bold-italic] B4/2 | B4/4' }],
+      layouts: { score: { styles: { paragraph: [{ id: 'paragraph.title', font: 'sans' }] } } },
+    }
+    const storage = savedAt(36, {
+      versions: { bz1: music },
+      songs: [],
+      nextSong: 1,
+      newLayout: { format: { text: { tempo: { font: 'serif', size: 13 } }, pageSize: 'a5' } },
+    })
+    const state = opened(storage).getState()
+    expect(state.versions.bz1).toMatchObject({ staves: moved.staves, layouts: moved.layouts })
+    expect(state.newLayout).toEqual({ format: { pageSize: 'a5' } })
+    expect(storage.getItem(`${PIECES_STORAGE_KEY}.v36`)).not.toBeNull()
+    expect(historyTextFlagsBecomeStyles({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
       moments: { bz1: [{ at: 1, music: moved }] },
     })
   })

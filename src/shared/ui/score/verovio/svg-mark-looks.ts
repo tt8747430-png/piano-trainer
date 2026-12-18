@@ -19,6 +19,26 @@ const decorationOf = (dir: Element): string =>
     .map((line) => (line === 'strike' ? 'line-through' : line))
     .join(' ')
 
+const RUN_ID = /-run\d+-([a-z-]+)$/
+
+function runLookOf(id: string): string {
+  const kinds = RUN_ID.exec(id)?.[1]?.split('-') ?? []
+  const lines = ['underline', 'strike']
+    .filter((line) => kinds.includes(line))
+    .map((line) => (line === 'strike' ? 'line-through' : line))
+  const font = kinds.includes('sans')
+    ? 'var(--font-sans)'
+    : kinds.includes('serif')
+      ? 'var(--font-display)'
+      : ''
+  return [
+    lines.length > 0 ? `text-decoration: ${lines.join(' ')}` : '',
+    font ? `font-family: ${font}` : '',
+  ]
+    .filter(Boolean)
+    .join('; ')
+}
+
 const added = (element: Element, look: string) =>
   element.setAttribute('style', [element.getAttribute('style'), look].filter(Boolean).join('; '))
 
@@ -28,4 +48,8 @@ export function giveMarkLooks(svg: SVGSVGElement) {
   for (const dir of svg.querySelectorAll('g.dir.underline, g.dir.strike'))
     for (const text of dir.querySelectorAll('text'))
       added(text, `text-decoration: ${decorationOf(dir)}`)
+  for (const run of svg.querySelectorAll('g.dir tspan.rend[id*="-run"]')) {
+    const look = runLookOf(run.id)
+    if (look) added(run, look)
+  }
 }

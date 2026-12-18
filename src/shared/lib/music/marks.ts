@@ -529,6 +529,12 @@ export interface TupletRatio {
   readonly unit: number
 }
 
+export interface TextRun {
+  readonly style: string
+  readonly from?: number
+  readonly to?: number
+}
+
 export interface NoteMarks {
   readonly articulations?: readonly Articulation[]
   readonly articSide?: CurveSide
@@ -553,13 +559,11 @@ export interface NoteMarks {
   readonly nashville?: string
   readonly figures?: string
   readonly text?: string
+  readonly textStyle?: string
+  readonly textRuns?: readonly TextRun[]
   readonly textBox?: true
-  readonly textBold?: true
-  readonly textItalic?: true
   readonly textErase?: true
   readonly textBelow?: true
-  readonly textUnderline?: true
-  readonly textStrike?: true
   readonly textSystem?: true
   readonly step?: string
   readonly stem?: StemSide

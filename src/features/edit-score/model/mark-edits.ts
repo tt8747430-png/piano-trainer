@@ -70,13 +70,11 @@ function without(marks: WritableMarks, kind: string) {
   const field = fieldOf(kind)
   if (field) delete marks[field]
   if (field === 'text') {
+    delete marks.textStyle
+    delete marks.textRuns
     delete marks.textBox
-    delete marks.textBold
-    delete marks.textItalic
     delete marks.textErase
     delete marks.textBelow
-    delete marks.textUnderline
-    delete marks.textStrike
     delete marks.textSystem
   }
 }
@@ -172,13 +170,11 @@ function markOf(notes: readonly DraftNote[], tick: Tick, kind: string): Partial<
   if (field === 'text' && marks?.text !== undefined)
     return {
       text: marks.text,
+      ...(marks.textStyle ? { textStyle: marks.textStyle } : {}),
+      ...(marks.textRuns ? { textRuns: marks.textRuns } : {}),
       ...(marks.textBox ? { textBox: true } : {}),
-      ...(marks.textBold ? { textBold: true } : {}),
-      ...(marks.textItalic ? { textItalic: true } : {}),
       ...(marks.textErase ? { textErase: true } : {}),
       ...(marks.textBelow ? { textBelow: true } : {}),
-      ...(marks.textUnderline ? { textUnderline: true } : {}),
-      ...(marks.textStrike ? { textStrike: true } : {}),
       ...(marks.textSystem ? { textSystem: true } : {}),
     }
   return field && marks?.[field] !== undefined ? { [field]: marks[field] } : {}

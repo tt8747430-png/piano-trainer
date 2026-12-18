@@ -7,9 +7,11 @@ import {
   chordToRename,
   hasRepeats,
   JUMP_CHOICES,
+  characterFlagsOf,
   type BarMarkChoice,
-  type TextStyle,
+  type TextFlag,
 } from '@/features/edit-score'
+import type { CharacterFlag } from '@/shared/lib/notation'
 import {
   EXPRESSION_GROUP_IDS,
   expressionsIn,
@@ -562,28 +564,54 @@ function TempoWordKeys() {
   )
 }
 
-const TEXT_STYLE_KEYS = {
-  textBold: { label: 'words.bold', sign: 'B', face: 'font-bold' },
-  textItalic: { label: 'words.italic', sign: 'I', face: 'italic' },
+const CHARACTER_KEYS = {
+  bold: { label: 'words.bold', sign: 'B', face: 'font-bold' },
+  italic: { label: 'words.italic', sign: 'I', face: 'italic' },
+  underline: { label: 'words.underline', sign: 'U', face: 'underline underline-offset-2' },
+  strikethrough: { label: 'words.strike', sign: 'S', face: 'line-through' },
+} as const
+
+const TEXT_FLAG_KEYS = {
   textErase: { label: 'words.erase', sign: 'A', face: 'rounded-mark bg-muted px-1 italic' },
-  textUnderline: { label: 'words.underline', sign: 'U', face: 'underline underline-offset-2' },
-  textStrike: { label: 'words.strike', sign: 'S', face: 'line-through' },
   textBelow: { label: 'words.below', sign: 'A↓', face: '' },
 } as const
 
-function TextStyleKey({ style }: { style: TextStyle }) {
+function CharacterKey({ flag }: { flag: CharacterFlag }) {
   const { t } = useTranslation('editor')
   const { actions } = useScoreEditorContext()
   const written = useEditorState((state) => chosenMarks(state)?.text !== undefined)
-  const on = useEditorState((state) => chosenMarks(state)?.[style] === true)
-  const key = TEXT_STYLE_KEYS[style]
+  const on = useEditorState((state) =>
+    characterFlagsOf(chosenMarks(state), state.draft.styles).has(flag),
+  )
+  const key = CHARACTER_KEYS[flag]
   return (
     <PaletteKey
       label={t(key.label)}
       disabled={!written}
       reason={t('reason.noText')}
       pressed={on}
-      onClick={() => actions.dispatch({ type: 'textStyle', style })}
+      onClick={() => actions.dispatch({ type: 'characterFlag', flag })}
+    >
+      <span aria-hidden className={cn('font-display text-[17px]', key.face)}>
+        {key.sign}
+      </span>
+    </PaletteKey>
+  )
+}
+
+function TextFlagKey({ flag }: { flag: TextFlag }) {
+  const { t } = useTranslation('editor')
+  const { actions } = useScoreEditorContext()
+  const written = useEditorState((state) => chosenMarks(state)?.text !== undefined)
+  const on = useEditorState((state) => chosenMarks(state)?.[flag] === true)
+  const key = TEXT_FLAG_KEYS[flag]
+  return (
+    <PaletteKey
+      label={t(key.label)}
+      disabled={!written}
+      reason={t('reason.noText')}
+      pressed={on}
+      onClick={() => actions.dispatch({ type: 'textFlag', flag })}
     >
       <span aria-hidden className={cn('font-display text-[17px]', key.face)}>
         {key.sign}
@@ -631,12 +659,12 @@ export function TextKeys() {
       </KeysWait>
       <FieldKey field="text" />
       <TextBoxKey />
-      <TextStyleKey style="textBold" />
-      <TextStyleKey style="textItalic" />
-      <TextStyleKey style="textUnderline" />
-      <TextStyleKey style="textStrike" />
-      <TextStyleKey style="textErase" />
-      <TextStyleKey style="textBelow" />
+      <CharacterKey flag="bold" />
+      <CharacterKey flag="italic" />
+      <CharacterKey flag="underline" />
+      <CharacterKey flag="strikethrough" />
+      <TextFlagKey flag="textErase" />
+      <TextFlagKey flag="textBelow" />
       <SystemTextKey />
       <FieldKey field="figures" />
       <RehearsalKey />

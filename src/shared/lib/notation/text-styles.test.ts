@@ -1,0 +1,104 @@
+import { describe, expect, it } from 'vitest'
+import {
+  characterFlags,
+  characterStyleWith,
+  CHARACTER_STYLE_IDS,
+  pageTextOf,
+  paragraphLook,
+  PARAGRAPH_STYLE_IDS,
+  runLook,
+  savedTextStyles,
+  textSegments,
+  TEXT_POINTS,
+  withParagraphChange,
+} from './text-styles'
+
+describe('the text style library', () => {
+  it('holds Dorico’s 21 paragraph styles and the app’s own kinds, each inheriting from Default Text', () => {
+    expect(PARAGRAPH_STYLE_IDS).toHaveLength(25)
+    expect(PARAGRAPH_STYLE_IDS).toContain('paragraph.flowtitle')
+    expect(paragraphLook('paragraph.defaulttext', [])).toEqual({
+      font: 'serif',
+      size: 12,
+      sizing: 'staff',
+      align: 'left',
+      bold: false,
+      italic: false,
+      underline: false,
+      strikethrough: false,
+      border: false,
+    })
+  })
+
+  it('names a character style for every mix of bold, italic, underline and strikethrough', () => {
+    expect(CHARACTER_STYLE_IDS).toHaveLength(15)
+    expect(characterStyleWith(new Set(['italic', 'bold']))).toBe('character.bold-italic')
+    expect(characterStyleWith(new Set())).toBeUndefined()
+    expect([...characterFlags('character.bold-underline', [])]).toEqual(['bold', 'underline'])
+  })
+
+  it('resolves a style through its parents, then the song’s changes, then the layout’s', () => {
+    const song = {
+      paragraph: [
+        { id: 'paragraph.defaulttext', font: 'sans' as const },
+        { id: 'paragraph.boxed', name: 'Boxed', parent: 'paragraph.defaulttext', border: true },
+      ],
+    }
+    const layout = { paragraph: [{ id: 'paragraph.boxed', size: 14 }] }
+    expect(paragraphLook('paragraph.boxed', [song, layout])).toMatchObject({
+      font: 'sans',
+      size: 14,
+      border: true,
+    })
+    expect(paragraphLook('paragraph.flowtitle', [])).toMatchObject({ size: 16, align: 'centre' })
+    expect(paragraphLook('paragraph.gone', [])).toEqual(paragraphLook(undefined, []))
+  })
+
+  it('lays a character style over the paragraph look', () => {
+    const look = paragraphLook('paragraph.tempo', [])
+    expect(runLook(look, 'character.italic', [])).toMatchObject({ bold: true, italic: true })
+    expect(runLook(look, 'character.none', [])).toBe(look)
+  })
+
+  it('cuts a text into the runs its character styles cover', () => {
+    expect(
+      textSegments('Allegro vivace', [
+        { style: 'character.bold' },
+        { style: 'character.italic', from: 8, to: 14 },
+      ]),
+    ).toEqual([
+      { text: 'Allegro ', style: 'character.bold' },
+      { text: 'vivace', style: 'character.italic' },
+    ])
+    expect(textSegments('dolce', undefined)).toEqual([{ text: 'dolce' }])
+  })
+
+  it('reads only well-formed saved styles and keeps a song’s change beside its others', () => {
+    expect(
+      savedTextStyles({
+        paragraph: [{ id: 'paragraph.title', size: 34, align: 'nowhere' }, { id: 'bad' }],
+        character: [{ id: 'character.loud', name: 'Loud', bold: true, size: 2 }],
+      }),
+    ).toEqual({
+      paragraph: [{ id: 'paragraph.title', size: 34 }],
+      character: [{ id: 'character.loud', name: 'Loud', bold: true }],
+    })
+    expect(savedTextStyles({ paragraph: [] })).toBeUndefined()
+    const changed = withParagraphChange(
+      { paragraph: [{ id: 'paragraph.title', size: 34 }] },
+      'paragraph.title',
+      {
+        font: 'sans',
+      },
+    )
+    expect(changed).toEqual({ paragraph: [{ id: 'paragraph.title', size: 34, font: 'sans' }] })
+  })
+
+  it('gives the page’s text parts their standard sizes from the library', () => {
+    const text = pageTextOf([])
+    expect(text.title.size).toBe(TEXT_POINTS.title.standard)
+    expect(TEXT_POINTS.title.standard).toBe(30)
+    expect(TEXT_POINTS.chords.standard).toBe(15)
+    expect(TEXT_POINTS.text.standard).toBe(12)
+  })
+})

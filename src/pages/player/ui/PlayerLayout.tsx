@@ -48,7 +48,7 @@ import {
   CountInBeat,
   ModePanel,
   ModeScreen,
-  PageTextStyle,
+  PageStyles,
   Rail,
   RailButton,
   RailPanel,
@@ -103,7 +103,7 @@ import { usePlayerFiles } from '../model/use-player-files'
 import { useExportItems, type GraphicsFormat, type MusicXmlFormat } from '@/features/files'
 import type { PlayerPanel } from '../model/player-search'
 import { SongHead } from './SongHead'
-import type { ScoreAnnotation } from '@/shared/lib/notation'
+import type { ScoreAnnotation, TextStyles } from '@/shared/lib/notation'
 
 const NO_HEADINGS: readonly string[] = []
 const NO_STAVES: readonly { readonly name?: StaffName }[] = []
@@ -129,6 +129,7 @@ export function PlayerLayout({
   credits,
   layout,
   notation,
+  styles,
   onClose,
   view,
   player,
@@ -182,6 +183,7 @@ export function PlayerLayout({
   credits?: ScoreHeader | undefined
   layout?: LayoutFormat | undefined
   notation?: NotationRules | undefined
+  styles?: TextStyles | undefined
   onClose: () => void
   view: PracticeView
   player: PracticePlayer
@@ -605,7 +607,7 @@ export function PlayerLayout({
                   layouts={layouts}
                   format={layout}
                   sheet={(format, laidOut) => (
-                    <PageTextStyle value={fullLayout(format).text}>
+                    <PageStyles value={[styles, fullLayout(format).styles]}>
                       <NotationStyleShown value={notationStyleOf(notation, format)}>
                         <ChordPrintStyle value={fullLayout(format).chordPrint}>
                           <LabelShiftsShown value={format?.labelShifts ?? NO_LABEL_SHIFTS}>
@@ -639,7 +641,7 @@ export function PlayerLayout({
                           </LabelShiftsShown>
                         </ChordPrintStyle>
                       </NotationStyleShown>
-                    </PageTextStyle>
+                    </PageStyles>
                   )}
                 />
               ) : (
@@ -703,7 +705,7 @@ export function PlayerLayout({
               title={title}
             />
             {printing ? (
-              <PageTextStyle value={fullLayout(layout).text}>
+              <PageStyles value={[styles, fullLayout(layout).styles]}>
                 <NotationStyleShown value={notationStyleOf(notation, layout)}>
                   <ChordPrintStyle value={fullLayout(layout).chordPrint}>
                     <LabelShiftsShown value={layout?.labelShifts ?? NO_LABEL_SHIFTS}>
@@ -732,7 +734,7 @@ export function PlayerLayout({
                     </LabelShiftsShown>
                   </ChordPrintStyle>
                 </NotationStyleShown>
-              </PageTextStyle>
+              </PageStyles>
             ) : null}
           </PlayerScreen>
         </div>

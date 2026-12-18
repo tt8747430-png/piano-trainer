@@ -1,7 +1,6 @@
 import type { VerovioToolkit } from 'verovio/esm'
 import type { ChordPrint } from '@/shared/lib/music'
-import { textScale, type TextStyle } from '@/shared/lib/text-style'
-import type { NotationStyle } from '@/shared/lib/notation'
+import { pageTextOf, textScale, type NotationStyle, type StyleLayers } from '@/shared/lib/notation'
 import { GAP_SPACES } from '../size'
 
 const MNUM_INTERVAL = { every: 1, five: 5, ten: 10, system: 0, none: 0 } as const
@@ -25,7 +24,7 @@ export interface PageSetup {
   readonly pageNumbers: boolean
   readonly chordPrint: ChordPrint
   readonly style: NotationStyle
-  readonly text: TextStyle
+  readonly styles: StyleLayers
   readonly font: 'Bravura' | 'Petaluma' | 'Leland'
   readonly systemBars?: number | undefined
 }
@@ -79,7 +78,7 @@ function pageOptions(page: PageSetup): Record<string, unknown> {
     svgViewBox: true,
     svgRemoveXlink: true,
     font: page.font,
-    lyricSize: LYRIC_SIZE * textScale(page.text, 'words'),
+    lyricSize: LYRIC_SIZE * textScale(pageTextOf(page.styles), 'words'),
     ...LINES,
     ...ENGRAVING,
   }

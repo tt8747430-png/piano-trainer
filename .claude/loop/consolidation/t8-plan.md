@@ -220,3 +220,56 @@ Rest marks in condensed staves show only on the first staff.
 - Step 4: a voice alone in its bar is stemmed as a single voice (9e2909eb7); matching rests across voices are drawn once, the others written as spaces (dd822ad2c).
 - Step 3: MusicXML reads and writes a rest's dynamic and fermata (this commit's successor).
 Still open from step 3: a caret command to put a mark on a rest in the editor; MusicXML span offsets/shifts and ossia spans; rest marks in condensed staves past the first.
+## Step 5 done 2026-12-18 (branch worktree-agent-a170fb060f52d437c): text styles as Dorico's
+
+Library (`shared/lib/notation/data/paragraph-styles.json`, `character-styles.json`, `text-styles.ts`): Dorico's 21
+paragraph styles, each with its parent (`paragraph.defaulttext` at the root, `flowtitle` under `title`, the inner and
+grid staff labels under `stafflabels`), plus the four kinds Dorico draws with font styles: `paragraph.tempo` (bold),
+`paragraph.rehearsalmarks` (bold, border), `paragraph.lyrics`, `paragraph.chordsymbols`. Fields kept: `font`
+(`serif` for Academico, `sans` for Source Sans Pro), `size`, `sizing` (`absolute` | `staff`), `align` (`left`,
+`centre`, `right`, `outside`), `bold`, `italic`, `underline`, `strikethrough`, `border`. Character styles: one per mix
+of bold, italic, underline, strikethrough (15, `character.bold-italic`…), no parents, as Dorico's.
+
+Saved: `ChartPiece.styles?` (also in versions' music) and `LayoutFormat.styles?` (replaces `text`), each
+`{ paragraph?: ParagraphStyle[], character?: CharacterStyle[] }` holding only changes by id or new styles with a
+`name`. Resolution: built-in, then the song's changes, then the layout's, then the parent chain. A staff or system
+text names its paragraph style (`tpara:<id>`, absent = Default Text) and holds character runs (`tchar:<id>` over
+the whole text, `tchar:<id>@<from>-<to>+…` for a range). The note words `tbold` `titalic` `tunder` `tstrike` are gone.
+Step `textStylesOfFlags` (pieces 36→37, history 8→9, the read-side `sharedMusicInBars`, versions inside songs,
+`newLayout`): each text's flags become the one character style with those flags; a layout's `text` becomes
+paragraph changes (title → Title, credits → Composer, words → Lyrics, chords → Chord symbols, tempo → Tempo and
+Default Text, since the old tempo size and font also drew staff text and expressions).
+
+Catalog: no song holds text flags or a layout `text` (counted in the snapshot: 0 texts at all), so no content
+migration. The piece schema changed (`styles`, layouts' `styles`), so `20261218215000_content_schemas_text_styles.sql`
+(generated); ajv: all 635 snapshot bodies pass it, a body with styles passes, a body with a layout `text` is refused.
+Migration order for the next main push: …210000, 215000.
+
+Proof: catalog MEI (96 songs + 1 version, readDraft → draftMusic → notate → scoreToMei with title and credits),
+before (38b4e5426) vs after: 96/96 byte-identical; romashki throws the same error on both (already broken before this
+step). A synthetic song with every flag mix plus box, erase, below and system text: old code on the flagged body and
+new code on the stepped body give byte-identical MEI.
+
+Decided, as Dorico does:
+- Only staff and system text name a style per item (Dorico's text items). Tempo, rehearsal marks, lyrics, chord
+  symbols and the header use their kind's paragraph style, changed in the song's or layout's library (Dorico's font
+  styles work the same way: per kind, in the library).
+- Box, erase, below and system stay item properties (Dorico's Properties: Border, Erase background, Above/Below).
+- The editor's B/I/U/S keys and menu items keep their place and toggle the whole text's character style; Erase and
+  Below are text flags; Edit › Text › Paragraph style lists every style (built-in names in en and ru, song styles by
+  their name). The layout panel's text rows write paragraph changes on the layout; a sixth row, Text and expressions,
+  edits Default Text.
+- Engraving: staff text writes weight, style, size (as a percentage of Default Text), alignment (`halign`) and font
+  (a `font-sans`/`font-serif` class) from its resolved style; whole-text underline/strikethrough stay classes on the
+  dir; a ranged run with a decoration or font is a `rend` whose id names them and the drawing styles that tspan.
+  Tempo, rehearsal marks, lyrics (`syl`) and chord symbols take weight and style from their paragraph style; their
+  sizes and fonts still come from the page-text scale and CSS variables, now resolved from the styles.
+- MusicXML: `<words>` writes font-weight, font-style, underline, line-through, font-size (when not 12) and justify
+  from the resolved look; reading maps the four flags to the character style and a font-size/justify pair to the
+  built-in paragraph style with that size and alignment, if one has it.
+
+Left: no Library dialog to create or edit styles (the saved shape, reader, resolution and engraving take them);
+ranged character runs are not typed in the editor (its text field is plain) and MusicXML writes only the paragraph
+look for them (several `<words>` in one direction are not read as runs); the page header (Verovio `pgHead`) takes
+size and font, not weight or alignment; absolute and staff-relative sizes are drawn alike inside the music; per-item
+styles for tempo, rehearsal marks, lyrics and chord symbols; text frames and tokens wait for step 6.

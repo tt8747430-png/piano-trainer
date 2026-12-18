@@ -9,6 +9,7 @@ import {
   type BracketLine,
   type Ornament,
   type TupletRatio,
+  type TextRun,
   numeralText,
   parseNumeral,
   readNashville,
@@ -32,7 +33,7 @@ import {
   EXPRESSIONS,
   expressionCode,
 } from '@/shared/lib/music'
-import { isTupletRatio } from '@/shared/lib/notation'
+import { isCharacterId, isParagraphId, isTupletRatio } from '@/shared/lib/notation'
 import { pitchText, readPitch } from './note-text'
 
 const ARTICULATION_WORDS: Readonly<Record<Articulation, string>> = {
@@ -114,6 +115,8 @@ const TWO_NOTE_TREMOLO = 'ftrem'
 const NUMERAL = 'rn:'
 const NASHVILLE = 'nn:'
 const TEXT = 'txt:'
+const PARAGRAPH = 'tpara:'
+const CHARACTER = 'tchar:'
 const FIGURES = 'fb:'
 const HEAD = 'head:'
 const INK = 'ink:'
@@ -184,6 +187,29 @@ function readNumeral(text: string): string | null {
   const numeral = parseNumeral(text)
   return numeral ? numeralText(numeral) : null
 }
+
+const RUN = /^([a-z0-9.-]+)(?:@(\d{1,4})-(\d{1,4}))?$/
+
+function readRuns(text: string): TextRun[] | null {
+  const runs = text.split('+').map((part): TextRun | null => {
+    const [, style, from, to] = RUN.exec(part) ?? []
+    if (!isCharacterId(style)) return null
+    if (from === undefined || to === undefined) return { style }
+    return Number(from) < Number(to) ? { style, from: Number(from), to: Number(to) } : null
+  })
+  return runs.every((run) => run !== null) && runs.length > 0 ? runs : null
+}
+
+const runsText = (runs: readonly TextRun[]): string =>
+  `${CHARACTER}${runs
+    .map((run) =>
+      run.from === undefined || run.to === undefined
+        ? run.style
+        : `${run.style}@${run.from}-${run.to}`,
+    )
+    .join('+')}`
+
+const readParagraph = (text: string): string | null => (isParagraphId(text) ? text : null)
 
 const readText = (text: string): string | null => {
   try {
@@ -390,13 +416,11 @@ const MARK_ROWS: readonly MarkRow[] = [
   prefixed('numeral', NUMERAL, readNumeral),
   prefixed('nashville', NASHVILLE, readNashville),
   prefixed('text', TEXT, readText, (text) => `${TEXT}${encodeURIComponent(text)}`),
+  prefixed('textStyle', PARAGRAPH, readParagraph),
+  prefixed('textRuns', CHARACTER, readRuns, runsText),
   flag('textBox', 'boxed'),
-  flag('textBold', 'tbold'),
-  flag('textItalic', 'titalic'),
   flag('textErase', 'terase'),
   flag('textBelow', 'tbelow'),
-  flag('textUnderline', 'tunder'),
-  flag('textStrike', 'tstrike'),
   flag('textSystem', 'systext'),
   prefixed('figures', FIGURES, readText, (figures) => `${FIGURES}${encodeURIComponent(figures)}`),
   prefixed(

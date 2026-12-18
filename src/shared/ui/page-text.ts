@@ -1,23 +1,23 @@
 import { createContext, use, useContext, type CSSProperties } from 'react'
 import {
+  pageTextOf,
   TEXT_PARTS,
-  TEXT_STYLE,
   textFamily,
   textScale,
+  type StyleLayers,
   type TextPart,
-  type TextStyle,
-} from '@/shared/lib'
+} from '@/shared/lib/notation'
 
-export const PageTextStyle = createContext<TextStyle>(TEXT_STYLE)
+export const PageStyles = createContext<StyleLayers>([])
 
 export function usePageText(): CSSProperties {
-  const style = useContext(PageTextStyle)
+  const text = pageTextOf(useContext(PageStyles))
   return Object.fromEntries(
     TEXT_PARTS.flatMap((part) => [
-      [`--${part}-font`, textFamily(style, part)],
-      [`--${part}-scale`, textScale(style, part)],
+      [`--${part}-font`, textFamily(text, part)],
+      [`--${part}-scale`, textScale(text, part)],
     ]),
   )
 }
 
-export const useTextScale = (part: TextPart): number => textScale(use(PageTextStyle), part)
+export const useTextScale = (part: TextPart): number => textScale(pageTextOf(use(PageStyles)), part)

@@ -11,7 +11,7 @@ import {
   type TempoUnit,
 } from '@/shared/lib/music'
 import type { Recording } from '@/shared/lib/schedule'
-import type { StaffId } from '@/shared/lib/notation'
+import type { StaffId, TextStyles } from '@/shared/lib/notation'
 import type { PieceMusic } from './music'
 import type { LayoutFormat, NotationRules } from './piece-layout'
 import type { ScoreHeader } from './score-header'
@@ -127,6 +127,7 @@ export interface ChartPiece extends PieceCommon {
   readonly players?: readonly Player[]
   readonly groups?: readonly PlayerGroup[]
   readonly layouts?: SongLayouts
+  readonly styles?: TextStyles
 }
 
 export type LyricsStaff = number | 'rh'

@@ -136,7 +136,7 @@ describe('the step from pieces 28 to 29', () => {
       }),
     })
     const store = createPiecesStore({ storage, otherTabs: new EventTarget() })
-    expect(PIECES_VERSION).toBe(36)
+    expect(PIECES_VERSION).toBe(37)
     const [song] = store.getState().songs
     expect(song?.notation).toEqual(everyRule)
     expect(song?.layouts).toEqual({ score: { pageSize: 'letter', lyricsPlace: 'above' } })

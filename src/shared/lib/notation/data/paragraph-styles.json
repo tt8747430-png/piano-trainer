@@ -1,0 +1,207 @@
+[
+  {
+    "id": "paragraph.barnumbers.part",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 9,
+    "sizing": "staff",
+    "align": "left",
+    "italic": true
+  },
+  {
+    "id": "paragraph.barnumbers.score",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 9,
+    "sizing": "staff",
+    "align": "left",
+    "italic": true
+  },
+  {
+    "id": "paragraph.composer",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 13,
+    "sizing": "absolute",
+    "align": "right"
+  },
+  {
+    "id": "paragraph.copyright",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 8,
+    "sizing": "absolute",
+    "align": "centre"
+  },
+  {
+    "id": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 12,
+    "sizing": "staff",
+    "align": "left"
+  },
+  {
+    "id": "paragraph.figuredbasstastosolo",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 8,
+    "sizing": "staff",
+    "align": "left"
+  },
+  {
+    "id": "paragraph.flowtitle",
+    "parent": "paragraph.title",
+    "font": "serif",
+    "size": 16,
+    "sizing": "absolute",
+    "align": "centre"
+  },
+  {
+    "id": "paragraph.galleyviewsmarginlabels",
+    "font": "sans",
+    "size": 8,
+    "sizing": "staff",
+    "align": "left"
+  },
+  {
+    "id": "paragraph.header",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 10,
+    "sizing": "absolute",
+    "align": "centre"
+  },
+  {
+    "id": "paragraph.instrumentchangelabels",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 12,
+    "sizing": "staff",
+    "align": "left"
+  },
+  {
+    "id": "paragraph.layoutname",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 14,
+    "sizing": "absolute",
+    "align": "left"
+  },
+  {
+    "id": "paragraph.lyricist",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 13,
+    "sizing": "absolute",
+    "align": "left"
+  },
+  {
+    "id": "paragraph.pagenumber",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 10,
+    "sizing": "absolute",
+    "align": "outside"
+  },
+  {
+    "id": "paragraph.playergrouplabels",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 10,
+    "sizing": "staff",
+    "align": "left"
+  },
+  {
+    "id": "paragraph.condensationlabels",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 8,
+    "sizing": "staff",
+    "align": "left"
+  },
+  {
+    "id": "paragraph.repeatcount",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 11,
+    "sizing": "staff",
+    "align": "left",
+    "bold": true
+  },
+  {
+    "id": "paragraph.stafflabels",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 10,
+    "sizing": "staff",
+    "align": "right"
+  },
+  {
+    "id": "paragraph.stafflabelsinner",
+    "parent": "paragraph.stafflabels",
+    "font": "serif",
+    "size": 10,
+    "sizing": "staff",
+    "align": "right"
+  },
+  {
+    "id": "paragraph.stafflabelsgrid",
+    "parent": "paragraph.stafflabels",
+    "font": "serif",
+    "size": 8,
+    "sizing": "staff",
+    "align": "right"
+  },
+  {
+    "id": "paragraph.tacet",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 16,
+    "sizing": "absolute",
+    "align": "centre",
+    "border": true
+  },
+  {
+    "id": "paragraph.title",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 30,
+    "sizing": "absolute",
+    "align": "centre"
+  },
+  {
+    "id": "paragraph.tempo",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 13,
+    "sizing": "staff",
+    "align": "left",
+    "bold": true
+  },
+  {
+    "id": "paragraph.rehearsalmarks",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 12,
+    "sizing": "staff",
+    "align": "left",
+    "bold": true,
+    "border": true
+  },
+  {
+    "id": "paragraph.lyrics",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 13,
+    "sizing": "staff",
+    "align": "centre"
+  },
+  {
+    "id": "paragraph.chordsymbols",
+    "parent": "paragraph.defaulttext",
+    "font": "serif",
+    "size": 15,
+    "sizing": "staff",
+    "align": "left"
+  }
+]

@@ -22,7 +22,7 @@ import {
 import { layerStaff } from '@/entities/piece'
 import { cn, SLOT_HOOK, useLongPress, useSetSearch } from '@/shared/lib'
 import { NOTE_VOICES } from '@/shared/lib/music'
-import { markIdsAt } from '@/shared/lib/notation'
+import { knownParagraphs, markIdsAt } from '@/shared/lib/notation'
 import { modifierCaps, useShortcuts, useShortcutsPlatform } from '@/shared/lib/shortcuts'
 import {
   DropdownMenu,
@@ -43,6 +43,7 @@ import { useEditorKeys } from '../model/use-editor-keys'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 import { MapPitchesDialog } from './MapPitchesDialog'
 import { TransformScaleDialog } from './TransformScaleDialog'
+import { useParagraphName } from './paragraph-names'
 
 interface Point {
   readonly x: number
@@ -213,6 +214,7 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
     </DropdownMenuItem>
   )
   const act = (action: EditorAction) => () => actions.dispatch(action)
+  const paragraphName = useParagraphName()
   const history = open && undoable > 0 ? undoSteps(store.getState(), UNDO_SHOWN) : []
   const stepName = ({ added, removed, bars }: (typeof history)[number]) => {
     const what = [
@@ -399,12 +401,18 @@ export function ScoreMenu({ children }: { children: ReactNode }) {
                   item(t('words.text'), field('text'), toolKeys('annotation')),
                   item(t('words.boxed'), act({ type: 'textBox' })),
                   item(t('words.system'), act({ type: 'textSystem' }), toolKeys('textSystem')),
-                  item(t('words.bold'), act({ type: 'textStyle', style: 'textBold' })),
-                  item(t('words.italic'), act({ type: 'textStyle', style: 'textItalic' })),
-                  item(t('words.underline'), act({ type: 'textStyle', style: 'textUnderline' })),
-                  item(t('words.strike'), act({ type: 'textStyle', style: 'textStrike' })),
-                  item(t('words.erase'), act({ type: 'textStyle', style: 'textErase' })),
-                  item(t('words.below'), act({ type: 'textStyle', style: 'textBelow' })),
+                  sub(
+                    t('words.paragraphStyle'),
+                    knownParagraphs([draft.styles]).map((style) =>
+                      item(paragraphName(style), act({ type: 'paragraphStyle', style: style.id })),
+                    ),
+                  ),
+                  item(t('words.bold'), act({ type: 'characterFlag', flag: 'bold' })),
+                  item(t('words.italic'), act({ type: 'characterFlag', flag: 'italic' })),
+                  item(t('words.underline'), act({ type: 'characterFlag', flag: 'underline' })),
+                  item(t('words.strike'), act({ type: 'characterFlag', flag: 'strikethrough' })),
+                  item(t('words.erase'), act({ type: 'textFlag', flag: 'textErase' })),
+                  item(t('words.below'), act({ type: 'textFlag', flag: 'textBelow' })),
                   item(t('words.figures'), field('figures')),
                 ])}
                 {sub(t('scoreMenu.voices'), [

@@ -86,7 +86,18 @@ import {
   QUALIFIER_TEXT,
   TRILL_ACCIDENTALS,
 } from '@/shared/lib/music'
-import { isTupletRatio, isUsualTuplet, NOTE_VALUES } from '@/shared/lib/notation'
+import {
+  CHARACTER_FLAGS,
+  characterStyleWith,
+  isTupletRatio,
+  isUsualTuplet,
+  NOTE_VALUES,
+  paragraphLook,
+  PARAGRAPH_STYLE_IDS,
+  STAFF_TEXT_POINTS,
+  type CharacterFlag,
+  type TextAlign,
+} from '@/shared/lib/notation'
 import { harmonyLook, readHarmony } from './harmony'
 import {
   APP_FIELD,
@@ -1263,8 +1274,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
             else
               read.mark({
                 text: each.name === 'other-dynamics' ? textOf(each).trim() : each.name,
-                textItalic: true,
-                textBold: true,
+                textRuns: [{ style: 'character.bold-italic' }],
                 ...(direction.attrs.placement === 'above' ? {} : { textBelow: true }),
               })
           }
@@ -1364,10 +1374,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
             read.mark({
               text: written,
               ...(child.attrs.enclosure === 'rectangle' ? { textBox: true } : {}),
-              ...(child.attrs['font-weight'] === 'bold' ? { textBold: true } : {}),
-              ...(child.attrs['font-style'] === 'italic' ? { textItalic: true } : {}),
-              ...(Number(child.attrs.underline) > 0 ? { textUnderline: true } : {}),
-              ...(Number(child.attrs['line-through']) > 0 ? { textStrike: true } : {}),
+              ...wordsStyle(child.attrs),
               ...(direction.attrs.placement === 'below' ? { textBelow: true } : {}),
               ...unseen('text'),
             })
@@ -1933,5 +1940,40 @@ function withLyrics(notes: readonly Building[], read: ReadNote[], slurEnds: Read
       const target = read[i]
       if (target && lyrics.length > 0) read[i] = { ...target, lyrics }
     })
+  }
+}
+
+const ALIGNS: Readonly<Record<string, TextAlign>> = {
+  left: 'left',
+  center: 'centre',
+  right: 'right',
+}
+
+function paragraphOfWords(attrs: Readonly<Record<string, string>>): string | undefined {
+  const size = Number(attrs['font-size'])
+  const align = attrs.justify === undefined ? undefined : ALIGNS[attrs.justify]
+  if (!(size > 0) && align === undefined) return undefined
+  const wanted = { size: size > 0 ? size : STAFF_TEXT_POINTS, align: align ?? 'left' }
+  return PARAGRAPH_STYLE_IDS.find((id) => {
+    const look = paragraphLook(id, [])
+    return look.size === wanted.size && look.align === wanted.align
+  })
+}
+
+function wordsStyle(attrs: Readonly<Record<string, string>>) {
+  const on: Readonly<Record<CharacterFlag, boolean>> = {
+    bold: attrs['font-weight'] === 'bold',
+    italic: attrs['font-style'] === 'italic',
+    underline: Number(attrs.underline) > 0,
+    strikethrough: Number(attrs['line-through']) > 0,
+  }
+  const flags = new Set(CHARACTER_FLAGS.filter((flag) => on[flag]))
+  const style = characterStyleWith(flags)
+  const paragraph = paragraphOfWords(attrs)
+  return {
+    ...(paragraph === undefined || paragraph === 'paragraph.defaulttext'
+      ? {}
+      : { textStyle: paragraph }),
+    ...(style === undefined ? {} : { textRuns: [{ style }] }),
   }
 }

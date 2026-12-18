@@ -1,10 +1,13 @@
-import { textScale, type TextStyle } from '@/shared/lib/text-style'
 import type { Midi, NoteSpeller, TimeSignature } from '@/shared/lib/music'
 import {
   layerNumber,
   noteId,
+  pageTextOf,
   scoreToMei,
+  textScale,
   type NotationStyle,
+  type PageText,
+  type StyleLayers,
   type NextLine,
   type Score,
   type StaffId,
@@ -40,7 +43,7 @@ export interface DrawOptions {
   readonly labels?: StaffLabels | undefined
   readonly gap?: number | undefined
   readonly font?: PageSetup['font'] | undefined
-  readonly text?: TextStyle | undefined
+  readonly styles?: StyleLayers | undefined
   readonly style?: NotationStyle | undefined
   readonly numbered?: boolean | undefined
 }
@@ -64,6 +67,7 @@ export async function drawScore(
       next,
       labels: options.labels,
       style: options.style,
+      styles: options.styles,
     })
   const justified = meiOf(options.next)
   const natural = options.next ? meiOf(undefined) : justified
@@ -75,7 +79,7 @@ export async function drawScore(
       braced: options.staves.length > 1,
       gap: options.gap,
       font: options.font,
-      words: options.text && textScale(options.text, 'words'),
+      words: options.styles && textScale(pageTextOf(options.styles), 'words'),
       numbered: options.numbered,
     })
     const sheet = host.ownerDocument.createElement('div')
@@ -83,7 +87,7 @@ export async function drawScore(
     const element = sheet.querySelector('svg')
     if (!element) throw new Error('Verovio drew no score')
     if (options.numbered && score.pickup) element.querySelector('[id="m-0"] g.mNum')?.remove()
-    if (options.text) sizeMusicText(element, options.text)
+    if (options.styles) sizeMusicText(element, pageTextOf(options.styles))
     if (options.style?.beamRests === 'stemlets') drawStemlets(element)
     drawJazzMarks(element, score)
     drawSmuflDirs(element)
@@ -150,6 +154,7 @@ const pageMei = (score: Score, options: PageDrawing, systemStarts?: readonly num
     chordPrint: options.page.chordPrint,
     style: options.page.style,
     credits: options.credits,
+    styles: options.page.styles,
   })
 
 function creditsAside(element: SVGSVGElement, credits: HeadCredits | undefined) {
@@ -177,16 +182,18 @@ function scaleFontSizes(element: SVGSVGElement, selector: string, factor: number
   }
 }
 
-function sizeMusicText(element: SVGSVGElement, text: TextStyle) {
+function sizeMusicText(element: SVGSVGElement, text: PageText) {
   scaleFontSizes(element, 'g.harm [font-size]', textScale(text, 'chords'))
-  scaleFontSizes(element, ':is(g.tempo, g.dir) [font-size]', textScale(text, 'tempo'))
+  scaleFontSizes(element, 'g.tempo [font-size]', textScale(text, 'tempo'))
+  scaleFontSizes(element, 'g.dir [font-size]', textScale(text, 'text'))
 }
 
 function finishPage(element: SVGSVGElement, score: Score, options: PageDrawing) {
   const { page } = options
   creditsAside(element, options.credits)
-  scaleFontSizes(element, 'g.pgHead [font-size]', textScale(page.text, 'title'))
-  sizeMusicText(element, page.text)
+  const text = pageTextOf(page.styles)
+  scaleFontSizes(element, 'g.pgHead [font-size]', textScale(text, 'title'))
+  sizeMusicText(element, text)
   if (page.style.beamRests === 'stemlets') drawStemlets(element)
   drawJazzMarks(element, score)
   drawSmuflDirs(element)

@@ -22,6 +22,7 @@ import { musicSplit } from './layout-split'
 import { sharedMusicInBars } from './sections-step'
 import { KEY_TEXTS } from './key-text'
 import { spansSchema } from './spans'
+import { textStylesSchema } from './text-styles-schema'
 import {
   CREDIT_ROLES,
   INSTRUMENTS,
@@ -68,6 +69,7 @@ const MUSIC_FIELDS = [
   'players',
   'groups',
   'layouts',
+  'styles',
 ] as const satisfies readonly (keyof PieceMusic)[]
 
 const keyText = v.picklist(KEY_TEXTS)
@@ -192,6 +194,7 @@ function pieceSchemas(published: boolean) {
         }),
       ),
     ),
+    styles: v.optional(textStylesSchema),
     layouts: v.optional(
       v.strictObject({
         score: v.optional(layoutFormatSchema),

@@ -1,0 +1,35 @@
+import { describe, expect, it } from 'vitest'
+import { writeDraft, type PieceMusic } from '@/entities/piece'
+import { readMusicXml } from '@/shared/lib/musicxml'
+import { musicXmlOf, type SongFileNames } from './music-xml-of'
+import { draftOfScore } from './draft-of-score'
+
+const NAMES: SongFileNames = { title: 'Styles', headings: [], staffNames: [], piano: 'Piano' }
+
+const STYLED: PieceMusic = {
+  key: 'C',
+  meter: '4/4',
+  tempo: 80,
+  pattern: 'r1',
+  lines: ['{verse} C C'],
+  staves: [
+    {
+      notes:
+        'C5/2[txt:with%20joy,tchar:character.bold-italic] D5/2[txt:Coda,tpara:paragraph.flowtitle] | E5/4[txt:a,tchar:character.underline-strikethrough]',
+    },
+  ],
+  leadSheet: true,
+}
+
+describe('text styles in MusicXML', () => {
+  it('writes a text’s weight, style, decorations, size and justification, and reads them back', () => {
+    const xml = musicXmlOf(STYLED, NAMES)
+    expect(xml).toContain('font-weight="bold" font-style="italic"')
+    expect(xml).toMatch(/<words[^>]*font-size="16"[^>]*justify="center"[^>]*>Coda</)
+    expect(xml).toMatch(/<words[^>]*underline="1"[^>]*line-through="1"[^>]*>a</)
+    const notes = writeDraft(draftOfScore(readMusicXml(xml)).draft).staves?.[0]?.notes ?? ''
+    expect(notes).toContain('txt:with%20joy,tchar:character.bold-italic')
+    expect(notes).toContain('txt:Coda,tpara:paragraph.flowtitle')
+    expect(notes).toContain('txt:a,tchar:character.underline-strikethrough')
+  })
+})

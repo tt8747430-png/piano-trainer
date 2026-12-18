@@ -97,7 +97,9 @@ import {
   setText,
   toggleTextBox,
   toggleTextSystem,
-  toggleTextStyle,
+  toggleTextFlag,
+  toggleCharacterFlag,
+  setParagraphStyle,
   toggleNumeral,
   toggleNashville,
 } from './marks'
@@ -1187,8 +1189,12 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(state, (d, l, w) => mapScaleNotes(d, l, w, action.from, action.to))
     case 'textBox':
       return noteEdit(state, toggleTextBox, chosenSpan)
-    case 'textStyle':
-      return noteEdit(state, (d, l, w) => toggleTextStyle(d, l, w, action.style), chosenSpan)
+    case 'textFlag':
+      return noteEdit(state, (d, l, w) => toggleTextFlag(d, l, w, action.flag), chosenSpan)
+    case 'characterFlag':
+      return noteEdit(state, (d, l, w) => toggleCharacterFlag(d, l, w, action.flag), chosenSpan)
+    case 'paragraphStyle':
+      return noteEdit(state, (d, l, w) => setParagraphStyle(d, l, w, action.style), chosenSpan)
     case 'textSystem':
       return noteEdit(state, toggleTextSystem, chosenSpan)
     case 'rhythmSlash':
