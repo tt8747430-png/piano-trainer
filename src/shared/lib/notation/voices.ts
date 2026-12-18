@@ -81,11 +81,13 @@ function oneVoice(chords: readonly BarChord[]): BarChord[] {
 
 export function separateVoices(chords: readonly BarChord[]): VoiceChords[] {
   const ordered = [...chords].sort((a, b) => a.start - b.start || top(b) - top(a))
-  if (ordered.some((chord) => chord.voice !== undefined))
-    return NOTE_VOICES.flatMap((voice) => {
+  if (ordered.some((chord) => chord.voice !== undefined)) {
+    const written = NOTE_VOICES.flatMap((voice) => {
       const chords = oneVoice(ordered.filter((chord) => voiceOf(chord) === voice))
       return chords.length === 0 ? [] : [{ chords, stem: voiceStem(voice), ...voiceField(voice) }]
     })
+    return written.length === 1 ? written.map((voice) => ({ ...voice, stem: 'auto' })) : written
+  }
   const voices: BarChord[][] = []
   for (const chord of ordered) {
     const free = voices.find((voice) => endOf(voice) <= chord.start)

@@ -63,6 +63,12 @@ describe('four voices on a staff', () => {
         expect(dir).toBe(n % 2 === 1 ? 'stem.dir="up"' : 'stem.dir="down"')
   })
 
+  it('stems a voice in its usual direction in a bar where it is the only voice', () => {
+    const alone = notate(music([note(60, { letter: 'C', accidental: 0 }, 0, 4, 2)]))
+    expect(alone.measures[0]?.staves.treble?.map((voice) => voice.stem)).toEqual(['auto'])
+    expect(scoreToMei(alone)).not.toContain('stem.dir=')
+  })
+
   it('pads a written voice with rests, as Dorico does, and names each note by its voice', () => {
     const mei = scoreToMei(notate(FOUR))
     const [, second, third] = layers(mei)

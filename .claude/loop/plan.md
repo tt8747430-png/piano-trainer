@@ -11,8 +11,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
 - Reached: deployed: migrations 175000/190000/200000/210000 applied and checked; develop pushed to main (38b4e5426), Vercel builds when its limit resets; next: T8 step 5 text styles
-- Checklist: Whole plan 9/37 (24%) · now T8
-- Steps: Read Dorico's data model and today's song model (100%); Write T8 end state and order in t8-plan (100%); Bar marks and sections as labels (100%); Meter and key at any bar (100%); Voices 3-4, slurs and hairpins as spans (100%); Pages, flows, versions, instrument changes (5%)
+- Checklist: Whole plan 9/37 (24%) · now T8 (4/9 steps)
+- Steps: T8 steps 1-4: sections, bar changes, spans, voices (100%); Ship T8 so far: review fixes, migrations, main (100%); Stem a lone voice normally (step 4 leftover) (60%); Step 5: text styles (agent running) (0%); Step 6: pages and layout (0%); Step 7: instrument changes and divisi (0%); Step 8: flows, several pieces in a project (0%); Step 9: versions share their music (0%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-18; local session) "Run everything, every migration, everything you need, and ignore the production build because nobody uses it, actually. You can do everything you need." (Standing: apply each migration as its step lands; production build not watched.)
