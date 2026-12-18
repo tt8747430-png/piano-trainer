@@ -4,7 +4,7 @@ import { VIEWS_STEPS } from './steps'
 import { latestViews, viewOf, type RememberedView, type Views } from './view'
 
 export const VIEWS_STORAGE_KEY = 'pt-views'
-export const VIEWS_VERSION = 2
+export const VIEWS_VERSION = 3
 
 export interface ViewsState {
   readonly views: Views

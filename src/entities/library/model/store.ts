@@ -33,7 +33,7 @@ import {
 import { isEmptyDetails, sanitiseSongDetails, type SongDetails } from './song-details'
 
 export const LIBRARY_STORAGE_KEY = 'pt-library'
-export const LIBRARY_VERSION = 9
+export const LIBRARY_VERSION = 10
 
 export interface LibraryState {
   readonly folders: readonly SavedFolder[]

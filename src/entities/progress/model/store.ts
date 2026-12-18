@@ -41,7 +41,7 @@ import { songPlay, SONGS_KEPT } from './songs'
 import { PROGRESS_STEPS } from './steps'
 
 export const PROGRESS_STORAGE_KEY = 'pt-progress'
-export const PROGRESS_VERSION = 13
+export const PROGRESS_VERSION = 14
 
 export type ProgressStore = StoreApi<ProgressState>
 

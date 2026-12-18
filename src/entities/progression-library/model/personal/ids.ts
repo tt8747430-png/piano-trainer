@@ -2,19 +2,27 @@ import type { LocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
 import { CHURCH_MODES, readsAsNumerals, type ChurchMode } from '@/shared/lib/music'
 
-export type PersonalProgressionId = `mine-${number}`
+export type PersonalProgressionId = `progression-${number}`
 
 export const PROGRESSION_NAME_MAX = 40
 
-const PERSONAL_PROGRESSION = /^mine-[1-9]\d*$/
+const PERSONAL_PROGRESSION = /^progression-[1-9]\d*$/
 
 export const isPersonalProgressionId = (value: unknown): value is PersonalProgressionId =>
   typeof value === 'string' && PERSONAL_PROGRESSION.test(value)
 
-export const personalProgressionId = (number: number): PersonalProgressionId => `mine-${number}`
+export const personalProgressionId = (number: number): PersonalProgressionId =>
+  `progression-${number}`
 
 export const personalProgressionNumber = (id: PersonalProgressionId): number =>
   Number(id.slice(id.indexOf('-') + 1))
+
+const SAVED_PROGRESSION = /^mine-([1-9]\d*)$/
+
+export function renameProgression(id: string): string {
+  const number = SAVED_PROGRESSION.exec(id)?.[1]
+  return number === undefined ? id : personalProgressionId(Number(number))
+}
 
 export function keptName(text: string): string | null {
   const name = text.trim()

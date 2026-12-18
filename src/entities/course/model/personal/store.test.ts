@@ -6,14 +6,14 @@ import { createPersonalStore, PERSONAL_STORAGE_KEY, PERSONAL_VERSION } from './s
 const text = (en: string) => ({ en, ru: '' })
 
 const valid: Lesson = {
-  id: 'own-lesson-1',
+  id: 'lesson-1',
   title: text('Mine'),
   summary: text(''),
   sections: [{ heading: text(''), blocks: [] }],
 }
 
 const invalid = {
-  id: 'own-lesson-2',
+  id: 'lesson-2',
   title: text('Odd'),
   summary: text(''),
   sections: [{ heading: text(''), blocks: [{ kind: 'scale', root: 'C', scale: 'heptatonic' }] }],
@@ -44,7 +44,7 @@ describe('the personal library store', () => {
       reported.push(thrown),
     )
 
-    expect(store.getState().lessons.map((lesson) => lesson.id)).toStrictEqual(['own-lesson-1'])
+    expect(store.getState().lessons.map((lesson) => lesson.id)).toStrictEqual(['lesson-1'])
     expect(reported).toHaveLength(1)
 
     const edited = { ...valid, title: text('Mine, edited') }

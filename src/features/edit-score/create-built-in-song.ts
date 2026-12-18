@@ -24,9 +24,7 @@ export function useCreateBuiltInSong() {
       ...start
     }: BuiltInSongDraft): Promise<NetResult<string>> => {
       const name = title.trim()
-      const base = slug(name, [], 'song').replace(/^my-(?=\d+$)/, 'song-my-')
-      let id = base
-      for (let n = 2; entryById(id); n += 1) id = `${base}-${n}`
+      const id = slug(name, (taken) => entryById(taken) !== undefined, 'song')
       const song: CollectionSong = {
         id,
         kind: 'song',

@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createHistoryStore } from './history'
-import { historyLayoutIntoNotationAndScore, layoutIntoNotationAndScore, musicSplit } from './steps'
+import { musicSplit } from './layout-split'
+import { historyLayoutIntoNotationAndScore, layoutIntoNotationAndScore } from './steps'
 import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION, readSharedSong } from './store'
 
 function storageWith(entries: Record<string, string>): Storage {
@@ -135,7 +136,7 @@ describe('the step from pieces 28 to 29', () => {
       }),
     })
     const store = createPiecesStore({ storage, otherTabs: new EventTarget() })
-    expect(PIECES_VERSION).toBe(31)
+    expect(PIECES_VERSION).toBe(32)
     const [song] = store.getState().songs
     expect(song?.notation).toEqual(everyRule)
     expect(song?.layouts).toEqual({ score: { pageSize: 'letter', lyricsPlace: 'above' } })
@@ -155,7 +156,7 @@ describe('the step from pieces 28 to 29', () => {
       }),
     })
     const store = createHistoryStore({ storage, otherTabs: new EventTarget() })
-    const [moment] = store.getState().moments['my-1'] ?? []
+    const [moment] = store.getState().moments['song-1'] ?? []
     expect(moment?.music.notation).toEqual(everyRule)
     expect(moment?.music.layouts?.score).toEqual({ pageSize: 'letter', lyricsPlace: 'above' })
   })

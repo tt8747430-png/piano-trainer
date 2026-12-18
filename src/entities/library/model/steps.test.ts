@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createLibraryStore, LIBRARY_STORAGE_KEY, LIBRARY_VERSION } from './store'
-import { cardLooksGone, setlistsBecomeFolders, sortsRenamed } from './steps'
+import { cardLooksGone, personalSongIds, setlistsBecomeFolders, sortsRenamed } from './steps'
 
 const opened = (storage: Storage) => createLibraryStore({ storage, otherTabs: new EventTarget() })
 
@@ -71,13 +71,63 @@ describe('the library store’s steps', () => {
     expect(cardLooksGone({ cardLooks: {}, home: ['bz1'] })).toEqual({ home: ['bz1'] })
   })
 
+  it('gives the learner’s songs their song ids wherever the library holds them', () => {
+    const folder = (songs: readonly string[]) => ({ ...FOLDER, parent: null, songs })
+    const from = { folder: null, index: 0 }
+    expect(
+      personalSongIds({
+        folders: [folder(['bz1', 'my-2'])],
+        home: ['my-1', 'bz3'],
+        favourites: ['my-1'],
+        archive: [
+          { kind: 'song', id: 'my-3', from, at: 1 },
+          {
+            kind: 'folder',
+            folder: folder(['my-4']),
+            subfolders: [folder(['my-5', 'bz2'])],
+            index: 0,
+            at: 2,
+          },
+        ],
+        trash: [{ id: 'my-6', from, at: 3 }],
+        sort: 'played',
+        songLooks: { 'my-1': { picture: 'music', paint: 'sand' }, bz1: { picture: 'church' } },
+        songDetails: { 'my-2': { level: 2 } },
+        nextFolder: 3,
+      }),
+    ).toEqual({
+      folders: [folder(['bz1', 'song-2'])],
+      home: ['song-1', 'bz3'],
+      favourites: ['song-1'],
+      archive: [
+        { kind: 'song', id: 'song-3', from, at: 1 },
+        {
+          kind: 'folder',
+          folder: folder(['song-4']),
+          subfolders: [folder(['song-5', 'bz2'])],
+          index: 0,
+          at: 2,
+        },
+      ],
+      trash: [{ id: 'song-6', from, at: 3 }],
+      sort: 'played',
+      songLooks: { 'song-1': { picture: 'music', paint: 'sand' }, bz1: { picture: 'church' } },
+      songDetails: { 'song-2': { level: 2 } },
+      nextFolder: 3,
+    })
+  })
+
+  it('leaves a library save it cannot read as it is', () => {
+    expect(personalSongIds('broken')).toBe('broken')
+  })
+
   it('reads a version-1 save forward, its setlists as folders', () => {
     const state = opened(savedAt(1, VERSION_1)).getState()
     expect(state.folders.map((folder) => [folder.id, folder.name, folder.songs])).toEqual([
-      ['folder-1', 'Sunday', ['bz1', 'my-2']],
+      ['folder-1', 'Sunday', ['bz1', 'song-2']],
       ['folder-4', 'Warm-ups', ['hanon-1']],
     ])
-    expect(state.favourites).toEqual(['bz3', 'my-2'])
+    expect(state.favourites).toEqual(['bz3', 'song-2'])
     expect(state.nextFolder).toBe(5)
   })
 
@@ -89,14 +139,15 @@ describe('the library store’s steps', () => {
     [6, VERSION_6, 'played'],
     [7, VERSION_7, 'title'],
     [8, VERSION_8, 'title'],
+    [9, VERSION_8, 'title'],
   ])('reads a version-%i save forward', (version, saved, sort) => {
     const state = opened(savedAt(version, saved)).getState()
     expect(state.folders.map((folder) => [folder.id, folder.songs])).toEqual([
       ['folder-2', ['bz1', 'bz2']],
     ])
-    expect(state.home).toEqual(['my-1'])
+    expect(state.home).toEqual(['song-1'])
     expect(state.archive.map((entry) => (entry.kind === 'song' ? entry.id : null))).toEqual([
-      'my-3',
+      'song-3',
     ])
     expect(state.sort).toBe(sort)
   })
@@ -105,7 +156,7 @@ describe('the library store’s steps', () => {
     const discarded = JSON.stringify({ state: VERSION_8, version: 8 })
     const storage = savedAt(LIBRARY_VERSION, {
       folders: [{ id: 'folder-1', name: 'New', picture: 'music', paint: 'sand', songs: ['bz2'] }],
-      home: ['my-5'],
+      home: ['song-5'],
       favourites: ['bz9'],
       archive: [],
       trash: [],
@@ -122,9 +173,9 @@ describe('the library store’s steps', () => {
       ['folder-1', ['bz2']],
       ['folder-2', ['bz1']],
     ])
-    expect(state.home).toEqual(['my-5', 'my-1'])
+    expect(state.home).toEqual(['song-5', 'song-1'])
     expect(state.favourites).toEqual(['bz9', 'bz1'])
-    expect(state.trash.map((song) => song.id)).toEqual(['my-4'])
+    expect(state.trash.map((song) => song.id)).toEqual(['song-4'])
     expect(state.sort).toBe('played')
     expect(state.nextFolder).toBe(3)
     expect(storage.getItem(`${LIBRARY_STORAGE_KEY}.v8`)).toBeNull()

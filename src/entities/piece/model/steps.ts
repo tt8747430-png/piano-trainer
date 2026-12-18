@@ -1,5 +1,7 @@
+import { renamePattern } from '@/entities/pattern/@x/piece'
 import { isRecord, unchangedSave } from '@/shared/lib'
-import { NOTATION_RULES } from './piece-layout'
+import { renameSong } from './personal/song'
+import { layoutSplit, musicSplit, splitLayout } from './layout-split'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 
 type Music = Record<string, unknown>
@@ -64,39 +66,6 @@ export function personalSongsAddedLongAgo(saved: unknown): unknown {
   }
 }
 
-const isRule = (key: string) => NOTATION_RULES.some((rule) => rule === key)
-
-const transposes = (music: Music) =>
-  Array.isArray(music.staves) &&
-  music.staves.some(
-    (staff) =>
-      isRecord(staff) && typeof staff.transposition === 'number' && staff.transposition !== 0,
-  )
-
-function splitLayout(layout: Music): { readonly format: Music; readonly notation: Music } {
-  const entries = Object.entries(layout)
-  return {
-    format: Object.fromEntries(entries.filter(([key]) => !isRule(key))),
-    notation: Object.fromEntries(entries.filter(([key]) => isRule(key))),
-  }
-}
-
-function layoutSplit(music: Music): Music {
-  if (!('layout' in music)) return music
-  const { layout, ...rest } = music
-  if (!isRecord(layout)) return rest
-  const { format, notation } = splitLayout(layout)
-  const score = transposes(rest) ? { pitch: 'written', ...format } : format
-  return {
-    ...rest,
-    ...(Object.keys(notation).length > 0 ? { notation } : {}),
-    ...(Object.keys(score).length > 0 ? { layouts: { score } } : {}),
-  }
-}
-
-export const musicSplit = (music: unknown): unknown =>
-  isRecord(music) ? layoutSplit(music) : music
-
 export function layoutIntoNotationAndScore(saved: unknown): unknown {
   const split = withMusic(saved, layoutSplit)
   if (!isRecord(split) || !isRecord(split.newLayout)) return split
@@ -119,6 +88,57 @@ export function historyLayoutIntoNotationAndScore(saved: unknown): unknown {
     ),
   }
 }
+
+const PER_PIECE = [
+  'versions',
+  'annotations',
+  'recordingSync',
+  'songVersions',
+  'liveTempo',
+  'comments',
+] as const
+
+const renamedKeys = (record: Record<string, unknown>): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(record).map(([id, value]) => [renameSong(id), value]))
+
+function versionsWithPatterns(versions: unknown): unknown {
+  if (!isRecord(versions) || !Array.isArray(versions.list)) return versions
+  return {
+    ...versions,
+    list: versions.list.map((version: unknown) =>
+      isRecord(version) && isRecord(version.params) && typeof version.params.pattern === 'string'
+        ? {
+            ...version,
+            params: { ...version.params, pattern: renamePattern(version.params.pattern) },
+          }
+        : version,
+    ),
+  }
+}
+
+export function personalSongIds(saved: unknown): unknown {
+  if (!isRecord(saved)) return saved
+  const renamed: Record<string, unknown> = { ...saved }
+  for (const field of PER_PIECE) {
+    const record = saved[field]
+    if (isRecord(record)) renamed[field] = renamedKeys(record)
+  }
+  const { songs, songVersions } = renamed
+  if (isRecord(songVersions))
+    renamed.songVersions = Object.fromEntries(
+      Object.entries(songVersions).map(([id, versions]) => [id, versionsWithPatterns(versions)]),
+    )
+  if (Array.isArray(songs))
+    renamed.songs = songs.map((song: unknown) =>
+      isRecord(song) && typeof song.id === 'string' ? { ...song, id: renameSong(song.id) } : song,
+    )
+  return renamed
+}
+
+export const historyOfPersonalSongIds = (saved: unknown): unknown =>
+  isRecord(saved) && isRecord(saved.moments)
+    ? { ...saved, moments: renamedKeys(saved.moments) }
+    : saved
 
 export const PIECES_STEPS = {
   1: unchangedSave,
@@ -151,6 +171,11 @@ export const PIECES_STEPS = {
   28: layoutIntoNotationAndScore,
   29: unchangedSave,
   30: unchangedSave,
+  31: personalSongIds,
 } as const
 
-export const HISTORY_STEPS = { 1: layoutsDoubled, 2: historyLayoutIntoNotationAndScore } as const
+export const HISTORY_STEPS = {
+  1: layoutsDoubled,
+  2: historyLayoutIntoNotationAndScore,
+  3: historyOfPersonalSongIds,
+} as const

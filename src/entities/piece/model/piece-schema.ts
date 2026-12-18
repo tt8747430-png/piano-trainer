@@ -19,7 +19,7 @@ import { isStaffId } from '@/shared/lib/notation'
 import { layoutFormatSchema, notationRulesSchema } from './piece-layout'
 import { scoreHeaderSchema } from './score-header'
 import type { PieceMusic } from './music'
-import { musicSplit } from './steps'
+import { musicSplit } from './layout-split'
 import {
   CREDIT_ROLES,
   KEY_TEXTS,

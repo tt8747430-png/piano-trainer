@@ -27,7 +27,7 @@ import type { PracticeKind } from './types'
 import { PRACTICE_LIBRARY_STEPS } from './steps'
 
 export const PRACTICE_LIBRARY_STORAGE_KEY = 'pt-practice-library'
-export const PRACTICE_LIBRARY_VERSION = 4
+export const PRACTICE_LIBRARY_VERSION = 5
 
 export interface PracticeLibraryState {
   readonly favourites: Readonly<Record<PracticeKind, readonly string[]>>

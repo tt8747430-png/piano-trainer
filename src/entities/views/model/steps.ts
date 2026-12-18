@@ -1,4 +1,5 @@
 import { isRecord } from '@/shared/lib'
+import { renameParam, renamePath } from './renamed-refs'
 
 const MOVED_PAGES: readonly (readonly [string, string])[] = [
   ['/practice/trainers/', '/practice/quiz/'],
@@ -29,6 +30,30 @@ export const practicePathsMoved = (saved: unknown): unknown =>
       }
     : saved
 
+const renamedView = (path: string, view: unknown): unknown =>
+  isRecord(view)
+    ? Object.fromEntries(
+        Object.entries(view).map(([param, value]) => [
+          param,
+          typeof value === 'string' ? renameParam(path, param, value) : value,
+        ]),
+      )
+    : view
+
+export const personalIdsPerKind = (saved: unknown): unknown =>
+  isRecord(saved) && isRecord(saved.views)
+    ? {
+        ...saved,
+        views: Object.fromEntries(
+          Object.entries(saved.views).map(([path, view]) => [
+            renamePath(path),
+            renamedView(path, view),
+          ]),
+        ),
+      }
+    : saved
+
 export const VIEWS_STEPS = {
   1: practicePathsMoved,
+  2: personalIdsPerKind,
 } as const
