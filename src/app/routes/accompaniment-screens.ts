@@ -1,17 +1,20 @@
 import { methodBooks } from '@/entities/book'
 import {
-  builtInPatterns,
-  isPatternId,
   partOfShelf,
+  requirePattern,
   selectIsHidden,
-  type PatternsStore,
+  type Patterns,
+  type PersonalPatternsStore,
 } from '@/entities/pattern'
 import { inMethodBook } from '@/entities/piece'
 
-export function patternPlace(state: ReturnType<PatternsStore['getState']>, ref: string): string {
-  if (!isPatternId(ref)) return 'mine'
-  if (selectIsHidden(ref)(state)) return 'hidden'
-  return partOfShelf(builtInPatterns().require(ref).group)
+export function patternPlace(
+  patterns: Patterns,
+  personalPatterns: PersonalPatternsStore,
+  id: string,
+): string {
+  if (selectIsHidden(id)(personalPatterns.getState())) return 'hidden'
+  return partOfShelf(requirePattern(patterns, id).group)
 }
 
 export function studyPlace(pieceId: string): string {

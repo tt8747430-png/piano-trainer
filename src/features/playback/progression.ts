@@ -1,4 +1,4 @@
-import { accompanimentOptions, type PatternBook } from '@/entities/pattern'
+import { accompanimentOptions, type Patterns } from '@/entities/pattern'
 import { fourToALine, wholeBar } from '@/entities/piece'
 import { arrange, type Chart, type Performance } from '@/shared/lib/arrangement'
 import {
@@ -24,10 +24,10 @@ function walkedChart(keys: readonly Key[], inKey: (key: Key) => Chart): Chart {
   }
 }
 
-export function arrangeProgression(choice: ProgressionChoice, book: PatternBook): Performance {
+export function arrangeProgression(choice: ProgressionChoice, patterns: Patterns): Performance {
   const inKey = (key: Key) => progressionChart(choice.numerals, key, choice.chordSize)
   const chart = choice.walk
     ? walkedChart(walkKeys(choice.key, choice.walk), inKey)
     : inKey(choice.key)
-  return arrange(chart, { tonic: chart.key.tonic, ...accompanimentOptions(book, choice) })
+  return arrange(chart, { tonic: chart.key.tonic, ...accompanimentOptions(patterns, choice) })
 }

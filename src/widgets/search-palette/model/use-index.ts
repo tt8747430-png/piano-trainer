@@ -3,7 +3,7 @@ import { useTranslation } from 'react-i18next'
 import { archivedSongs, useFolderName, useLibraryLayout } from '@/entities/library'
 import { useCourses } from '@/entities/course'
 import { useLessons } from '@/entities/lesson'
-import { usePatternBook } from '@/entities/pattern'
+import { usePatterns } from '@/entities/pattern'
 import { selectOwnProgressions, usePracticeLibrary } from '@/entities/practice-library'
 import { allCollections, useRepertoire } from '@/entities/piece'
 import {
@@ -43,7 +43,7 @@ export function useIndexNames(): IndexNames {
 export function useIndex(names: IndexNames): IndexEntry[] {
   const locale = useLocale()
   const repertoire = useRepertoire()
-  const book = usePatternBook()
+  const patterns = usePatterns()
   const library = useLibraryLayout()
   const folderName = useFolderName()
   const progressions = usePracticeLibrary(selectOwnProgressions)
@@ -70,11 +70,11 @@ export function useIndex(names: IndexNames): IndexEntry[] {
             entry.kind === 'song' ? [entry.id] : archivedSongs(entry),
           ),
         ),
-        patterns: [...book.own, ...book.builtIn],
+        patterns,
         progressions,
         lessons,
         courses,
       }),
-    [locale, names, repertoire, library, folderName, book, progressions, lessons, courses],
+    [locale, names, repertoire, library, folderName, patterns, progressions, lessons, courses],
   )
 }

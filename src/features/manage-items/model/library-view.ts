@@ -13,7 +13,7 @@ export const ALL = 'all'
 export const FAVOURITES = 'favourites'
 export const RECENT = 'recent'
 const RECENT_LEADING = 3
-export const MINE = 'mine'
+export const PERSONAL = 'personal'
 export const HIDDEN = 'hidden'
 
 export interface PracticeLibraryView {
@@ -78,9 +78,9 @@ export interface LibraryShown {
   readonly modeCounts: Readonly<Record<KeyMode, number>>
 }
 
-const placesOf = (groups: readonly LibraryGroup[], mine: boolean): string[] => [
+const placesOf = (groups: readonly LibraryGroup[], personal: boolean): string[] => [
   ...groups.map((group) => group.id),
-  ...(mine ? [MINE] : []),
+  ...(personal ? [PERSONAL] : []),
   HIDDEN,
 ]
 
@@ -89,19 +89,21 @@ export function libraryShown(
   view: PracticeLibraryView,
   {
     groups,
-    mine,
+    personal,
     compare,
     names,
     recent = [],
   }: {
     groups: readonly LibraryGroup[]
-    mine: boolean
+    personal: boolean
     compare: (a: string, b: string) => number
-    names: Readonly<Record<typeof RECENT | typeof FAVOURITES | typeof MINE | typeof HIDDEN, string>>
+    names: Readonly<
+      Record<typeof RECENT | typeof FAVOURITES | typeof PERSONAL | typeof HIDDEN, string>
+    >
     recent?: readonly string[]
   },
 ): LibraryShown {
-  const places = placesOf(groups, mine)
+  const places = placesOf(groups, personal)
   const place =
     view.place === FAVOURITES || view.place === RECENT || places.includes(view.place)
       ? view.place
@@ -147,7 +149,7 @@ export function libraryShown(
     item.section ?? {
       id: item.group,
       name:
-        item.group === MINE || item.group === HIDDEN
+        item.group === PERSONAL || item.group === HIDDEN
           ? names[item.group]
           : (groups.find((group) => group.id === item.group)?.name ?? item.group),
     }

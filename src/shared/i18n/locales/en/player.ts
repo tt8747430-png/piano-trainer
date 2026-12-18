@@ -298,7 +298,7 @@ export const player = {
     retry: 'Try again',
   },
   allPatterns: 'All patterns',
-  ownPattern: 'Make your own pattern',
+  makePattern: 'Make your own pattern',
   patternSheet: {
     search: 'Search patterns',
     closeAll: 'Close all',

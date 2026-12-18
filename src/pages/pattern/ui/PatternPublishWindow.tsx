@@ -23,7 +23,7 @@ export function PatternPublishWindow({
             kind: item.kind,
             title: item.title,
             meta: item.meta,
-            line: t('practice:patterns.yours'),
+            line: t('practice:patterns.personal'),
           }}
           publishing={publishing}
         />

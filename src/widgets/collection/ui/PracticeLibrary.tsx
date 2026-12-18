@@ -10,7 +10,7 @@ import {
   RECENT,
   HIDDEN,
   libraryShown,
-  MINE,
+  PERSONAL,
   type LibraryGroup,
   type LibraryItem,
   type PracticeLibraryView,
@@ -74,7 +74,7 @@ export function PracticeLibrary({
   groupWord,
   levels,
   columns,
-  mine,
+  personal,
   screen,
   header,
   editing = false,
@@ -87,7 +87,7 @@ export function PracticeLibrary({
   groupWord: GroupWord
   levels: boolean
   columns: TableColumns
-  mine?: { empty: ReactNode }
+  personal?: { empty: ReactNode }
   screen: string
   editing?: boolean
 }) {
@@ -100,7 +100,7 @@ export function PracticeLibrary({
   const names = {
     [RECENT]: t('practice:library.recent'),
     [FAVOURITES]: t('common:library.favourites'),
-    [MINE]: t('practice:library.mine'),
+    [PERSONAL]: t('practice:library.personal'),
     [HIDDEN]: t('practice:library.hidden'),
   }
   const [sheet, setSheet] = useState<ArrangeSheet | null>(null)
@@ -118,7 +118,13 @@ export function PracticeLibrary({
   const shown = libraryShown(
     arranged.items,
     { ...view, q },
-    { groups: arranged.groups, mine: mine !== undefined, compare: collator.compare, names, recent },
+    {
+      groups: arranged.groups,
+      personal: personal !== undefined,
+      compare: collator.compare,
+      names,
+      recent,
+    },
   )
   const narrowed = shown.filtering || shown.place !== 'all'
   const search = {
@@ -131,7 +137,7 @@ export function PracticeLibrary({
     modes: items.some((item) => item.modes !== undefined),
     screen,
     names,
-    mine: mine !== undefined,
+    personal: personal !== undefined,
   }
   const bar = (
     <ScreenHeader
@@ -177,7 +183,7 @@ export function PracticeLibrary({
           view={view}
           place={shown.place}
           filtering={shown.filtering}
-          mine={mine?.empty}
+          personal={personal?.empty}
         />
       ) : wide ? (
         <LibraryTable kind={kind} sections={shown.sections} levels={levels} columns={columns} />

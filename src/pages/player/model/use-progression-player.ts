@@ -1,4 +1,4 @@
-import { usePatternBook, type PatternFit } from '@/entities/pattern'
+import { usePatternsRepository, type PatternFit } from '@/entities/pattern'
 import { useMemo } from 'react'
 import { arrangeProgression, PROGRESSION, type ProgressionChoice } from '@/features/playback'
 import { usePracticePlayer } from '@/widgets/player'
@@ -15,13 +15,14 @@ export function useProgressionPlayer(
   search: ProgressionSearch,
   setSearch: (patch: Partial<ProgressionSearch>) => void,
 ): PlayerOf<ProgressionChoice, ProgressionChange> & { readonly fit: PatternFit } {
-  const book = usePatternBook()
+  const patterns = usePatternsRepository()
   const { p, key, pattern, rh, lh, inversion, nearest, chordSize, walk } = search
   const choice = useMemo(
-    () => progressionChoice({ p, key, pattern, rh, lh, inversion, nearest, chordSize, walk }, book),
-    [p, key, pattern, rh, lh, inversion, nearest, chordSize, walk, book],
+    () =>
+      progressionChoice({ p, key, pattern, rh, lh, inversion, nearest, chordSize, walk }, patterns),
+    [p, key, pattern, rh, lh, inversion, nearest, chordSize, walk, patterns],
   )
-  const performance = useMemo(() => arrangeProgression(choice, book), [choice, book])
+  const performance = useMemo(() => arrangeProgression(choice, patterns), [choice, patterns])
   const player = usePracticePlayer(performance, search, setSearch, PROGRESSION.tempo)
   return {
     choice,

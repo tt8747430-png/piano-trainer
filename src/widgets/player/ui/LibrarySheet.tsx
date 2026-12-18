@@ -97,10 +97,10 @@ export function LibrarySheet({
   }
   const body = (
     <div className="flex flex-col gap-6">
-      <Group surface="bare" title={t('chordPlayer.mine')} className="gap-1">
+      <Group surface="bare" title={t('chordPlayer.personal')} className="gap-1">
         {mine.length === 0 ? (
           <>
-            <p className="text-pretty text-muted-foreground">{t('chordPlayer.noneMine')}</p>
+            <p className="text-pretty text-muted-foreground">{t('chordPlayer.nonePersonal')}</p>
             <button
               type="button"
               onClick={onSaveAs}

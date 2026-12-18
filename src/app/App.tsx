@@ -7,7 +7,7 @@ import { LibraryStoreProvider } from '@/entities/library'
 import { NotificationsStoreProvider } from '@/entities/notification'
 import { CoursesProvider } from '@/entities/course'
 import { LessonsProvider } from '@/entities/lesson'
-import { PatternsStoreProvider } from '@/entities/pattern'
+import { PatternsProvider, PatternsStateProvider } from '@/entities/pattern'
 import { PracticeLibraryStoreProvider } from '@/entities/practice-library'
 import { HistoryStoreProvider, PiecesStoreProvider } from '@/entities/piece'
 import { ProgressStoreProvider } from '@/entities/progress'
@@ -94,51 +94,55 @@ export function App({
                       <ContentSourcesProvider sources={contentSources}>
                         <SettingsStoreProvider store={stores.settings}>
                           <ProgressStoreProvider store={stores.progress}>
-                            <PatternsStoreProvider store={stores.patterns}>
-                              <PracticeLibraryStoreProvider store={stores.practiceLibrary}>
-                                <LessonsProvider repository={repositories.lessons}>
-                                  <CoursesProvider repository={repositories.courses}>
-                                    <PiecesStoreProvider store={stores.pieces}>
-                                      <HistoryStoreProvider store={stores.moments}>
-                                        <TakesStoreProvider store={stores.takes}>
-                                          <LibraryStoreProvider store={stores.library}>
-                                            <DiagramInversionsStoreProvider
-                                              store={stores.diagramInversions}
-                                            >
-                                              <ChordSheetsStoreProvider store={stores.chordSheets}>
-                                                <NotificationsStoreProvider
-                                                  store={stores.notifications}
+                            <PatternsStateProvider store={stores.personalPatterns}>
+                              <PatternsProvider repository={repositories.patterns}>
+                                <PracticeLibraryStoreProvider store={stores.practiceLibrary}>
+                                  <LessonsProvider repository={repositories.lessons}>
+                                    <CoursesProvider repository={repositories.courses}>
+                                      <PiecesStoreProvider store={stores.pieces}>
+                                        <HistoryStoreProvider store={stores.moments}>
+                                          <TakesStoreProvider store={stores.takes}>
+                                            <LibraryStoreProvider store={stores.library}>
+                                              <DiagramInversionsStoreProvider
+                                                store={stores.diagramInversions}
+                                              >
+                                                <ChordSheetsStoreProvider
+                                                  store={stores.chordSheets}
                                                 >
-                                                  <VoicingsStoreProvider store={stores.voicings}>
-                                                    <ServicesProvider services={services}>
-                                                      <LocaleSync />
-                                                      <AudioUnlock />
-                                                      <AudioRoom />
-                                                      <MidiReconnect />
-                                                      <MidiSync />
-                                                      <ThemeProvider>
-                                                        <NoteNames>
-                                                          <ShortcutsProvider>
-                                                            <RouterProvider router={router} />
-                                                            <Toaster />
-                                                            <Confirmer />
-                                                            <SpeedInsights />
-                                                          </ShortcutsProvider>
-                                                        </NoteNames>
-                                                      </ThemeProvider>
-                                                    </ServicesProvider>
-                                                  </VoicingsStoreProvider>
-                                                </NotificationsStoreProvider>
-                                              </ChordSheetsStoreProvider>
-                                            </DiagramInversionsStoreProvider>
-                                          </LibraryStoreProvider>
-                                        </TakesStoreProvider>
-                                      </HistoryStoreProvider>
-                                    </PiecesStoreProvider>
-                                  </CoursesProvider>
-                                </LessonsProvider>
-                              </PracticeLibraryStoreProvider>
-                            </PatternsStoreProvider>
+                                                  <NotificationsStoreProvider
+                                                    store={stores.notifications}
+                                                  >
+                                                    <VoicingsStoreProvider store={stores.voicings}>
+                                                      <ServicesProvider services={services}>
+                                                        <LocaleSync />
+                                                        <AudioUnlock />
+                                                        <AudioRoom />
+                                                        <MidiReconnect />
+                                                        <MidiSync />
+                                                        <ThemeProvider>
+                                                          <NoteNames>
+                                                            <ShortcutsProvider>
+                                                              <RouterProvider router={router} />
+                                                              <Toaster />
+                                                              <Confirmer />
+                                                              <SpeedInsights />
+                                                            </ShortcutsProvider>
+                                                          </NoteNames>
+                                                        </ThemeProvider>
+                                                      </ServicesProvider>
+                                                    </VoicingsStoreProvider>
+                                                  </NotificationsStoreProvider>
+                                                </ChordSheetsStoreProvider>
+                                              </DiagramInversionsStoreProvider>
+                                            </LibraryStoreProvider>
+                                          </TakesStoreProvider>
+                                        </HistoryStoreProvider>
+                                      </PiecesStoreProvider>
+                                    </CoursesProvider>
+                                  </LessonsProvider>
+                                </PracticeLibraryStoreProvider>
+                              </PatternsProvider>
+                            </PatternsStateProvider>
                           </ProgressStoreProvider>
                         </SettingsStoreProvider>
                       </ContentSourcesProvider>

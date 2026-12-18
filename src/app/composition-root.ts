@@ -14,7 +14,15 @@ import {
   NOTIFICATIONS_STORAGE_KEY,
   type NotificationsStore,
 } from '@/entities/notification'
-import { createPatternsStore, PATTERNS_STORAGE_KEY, type PatternsStore } from '@/entities/pattern'
+import {
+  catalogPatternSource,
+  composePatterns,
+  createPersonalPatternsStore,
+  personalPatternSource,
+  PATTERNS_STORAGE_KEY,
+  type Patterns,
+  type PersonalPatternsStore,
+} from '@/entities/pattern'
 import {
   catalogCourseSource,
   composeCourses,
@@ -86,7 +94,7 @@ export function createServices(): Services {
 export interface Stores {
   readonly settings: SettingsStore
   readonly progress: ProgressStore
-  readonly patterns: PatternsStore
+  readonly personalPatterns: PersonalPatternsStore
   readonly pieces: PiecesStore
   readonly takes: TakesStore
   readonly moments: HistoryStore
@@ -108,7 +116,7 @@ export function createStores(
   return {
     settings: createSettingsStore({ ...saving, ...device }),
     progress: createProgressStore(saving),
-    patterns: createPatternsStore(saving),
+    personalPatterns: createPersonalPatternsStore(saving),
     pieces: createPiecesStore(saving),
     takes: createTakesStore(saving),
     moments: createHistoryStore(saving),
@@ -128,6 +136,7 @@ export const createContent = (): ContentPort => filesContent()
 export interface Repositories {
   readonly lessons: Lessons
   readonly courses: Courses
+  readonly patterns: Patterns
 }
 
 export function createRepositories(stores: Stores, content: ContentPort): Repositories {
@@ -139,7 +148,11 @@ export function createRepositories(stores: Stores, content: ContentPort): Reposi
     catalogCourseSource,
     personalCourseSource(stores.personal, lessons),
   ])
-  return { lessons, courses }
+  const patterns = composePatterns([
+    catalogPatternSource,
+    personalPatternSource(stores.personalPatterns),
+  ])
+  return { lessons, courses, patterns }
 }
 
 export const createContentUpdates = (

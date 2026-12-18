@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { followsInversion, usePatternBook } from '@/entities/pattern'
+import { followsInversion, usePatternsRepository, requirePattern } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
 import { Picker, Group, Row } from '@/shared/ui'
 import { useSetup } from './setup-context'
@@ -16,11 +16,11 @@ const VOICINGS = ['led', 'block'] as const
 export function AccompanimentRows() {
   const { t } = useTranslation(['player', 'music'])
   const locale = useLocale()
-  const book = usePatternBook()
+  const patterns = usePatternsRepository()
   const { figures, fit, openPage, onFigures } = useSetup()
-  const pattern = figures.pattern === 'chart' ? null : book.require(figures.pattern)
+  const pattern = figures.pattern === 'chart' ? null : requirePattern(patterns, figures.pattern)
   const name = pattern ? localText(pattern.name, locale) : t('fromChart')
-  const follows = followsInversion(book, figures, fit.chart)
+  const follows = followsInversion(patterns, figures, fit.chart)
   const own = figures.lh !== null || figures.rh !== null
   return (
     <Group surface="panel" label={t('player:accompaniment')}>

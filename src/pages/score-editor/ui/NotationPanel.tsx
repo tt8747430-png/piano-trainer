@@ -1,6 +1,11 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePatternBook, type AccompanimentChoice, type PatternFit } from '@/entities/pattern'
+import {
+  usePatternsRepository,
+  type AccompanimentChoice,
+  type PatternFit,
+  requirePattern,
+} from '@/entities/pattern'
 import { ACCOMPANY_SCOPES, barNumber, scopeSpan, type AccompanyScope } from '@/features/edit-score'
 import { barAt, barsOf } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
@@ -17,7 +22,7 @@ import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 export function NotationPanel({ title, onFold }: { title: string; onFold: () => void }) {
   const { t } = useTranslation(['editor', 'player'])
   const { actions } = useScoreEditorContext()
-  const book = usePatternBook()
+  const patterns = usePatternsRepository()
   const locale = useLocale()
   const draft = useEditorState((state) => state.draft)
   const index = useEditorState((state) => barAt(state.draft, state.caret).index)
@@ -53,11 +58,11 @@ export function NotationPanel({ title, onFold }: { title: string; onFold: () => 
     }
     setChoice(next)
     const { from, to } = scopeSpan(draft, index, scope)
-    actions.dispatch({ type: 'accompany', from, to, choice: next, book })
+    actions.dispatch({ type: 'accompany', from, to, choice: next, patterns })
     const pattern =
       next.pattern === 'chart'
         ? t('player:fromChart')
-        : localText(book.require(next.pattern).name, locale)
+        : localText(requirePattern(patterns, next.pattern).name, locale)
     sayUndo(
       t('accompany.written', {
         pattern,

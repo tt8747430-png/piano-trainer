@@ -5,6 +5,6 @@ export {
   type AccompanimentChoice,
   type PatternChoice,
 } from '../model/accompaniment'
-export { builtInPatterns, type PatternBook } from '../model/book'
+export { catalogPatterns, requirePattern, type Patterns } from '../model/patterns'
 export { defaultPattern, isPatternId } from '../model/groups'
 export { methodPatterns, patternMethods } from '../model/method-patterns'

@@ -53,15 +53,15 @@ export function KeepProgressionSheet({
     <NewSheet
       open={open}
       onOpenChange={onOpenChange}
-      title={t(editing ? 'progressions.mine.edit' : 'progressions.mine.new')}
-      nameLabel={t('progressions.mine.name')}
+      title={t(editing ? 'progressions.personal.edit' : 'progressions.personal.new')}
+      nameLabel={t('progressions.personal.name')}
       name={name}
       onName={setName}
       maxLength={OWN_PROGRESSION_NAME_MAX}
-      createLabel={t(editing ? 'progressions.mine.save' : 'progressions.mine.create')}
+      createLabel={t(editing ? 'progressions.personal.save' : 'progressions.personal.create')}
       onCreate={keep}
     >
-      <SheetPart title={t('progressions.mine.line')}>
+      <SheetPart title={t('progressions.personal.line')}>
         <ProgressionField
           progression={line.p}
           musicKey={keyFromParam(line.key)}

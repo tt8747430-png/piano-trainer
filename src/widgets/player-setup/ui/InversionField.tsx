@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { followsInversion, usePatternBook } from '@/entities/pattern'
+import { followsInversion, usePatternsRepository } from '@/entities/pattern'
 import { PositionField } from '@/shared/ui'
 import { useSetup } from './setup-context'
 
@@ -8,7 +8,7 @@ const NOTES = 4
 export function InversionField({ rows = false }: { rows?: boolean }) {
   const { t } = useTranslation('player')
   const { figures, fit, onFigures } = useSetup()
-  const follows = followsInversion(usePatternBook(), figures, fit.chart)
+  const follows = followsInversion(usePatternsRepository(), figures, fit.chart)
   return (
     <PositionField
       notes={NOTES}

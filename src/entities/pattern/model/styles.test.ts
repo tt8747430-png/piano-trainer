@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest'
-import { patternBook } from './book'
+import { catalogPatternItems } from './book'
 import { defaultStyleId, styleBook, styleVariations, variationParts } from './styles'
 
 describe('styleBook', () => {
-  const book = styleBook(patternBook([]))
+  const book = styleBook(catalogPatternItems())
   const band = book.families.filter(({ family }) => family !== 'patterns')
 
   it('lists the band styles in the order their rows give', () => {

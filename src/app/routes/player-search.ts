@@ -1,10 +1,5 @@
 import { isLayoutRef, isPlayerId } from '@/entities/piece'
-import {
-  isLeftFigureId,
-  isPatternRef,
-  isRightFigureId,
-  type PatternChoice,
-} from '@/entities/pattern'
+import { isLeftFigureId, isPatternChoice, isRightFigureId } from '@/entities/pattern'
 import {
   CHROMATIC,
   CHROMATIC_DIRECTIONS,
@@ -62,8 +57,6 @@ import {
   type Raw,
 } from './read-search'
 
-const isPlayerPattern = (value: unknown): value is PatternChoice =>
-  value === 'chart' || isPatternRef(value)
 const isMode = isOneOf(PRACTICE_MODES)
 const isSwingFeel: (value: unknown) => value is SwingFeel = isOneOf(SWING_FEELS)
 
@@ -94,7 +87,7 @@ function practiceView(raw: Raw): PracticeView {
 }
 function figures(raw: Raw): Pick<SetupParams, 'pattern' | 'rh' | 'lh' | 'inversion' | 'nearest'> {
   return {
-    pattern: isPlayerPattern(raw.pattern) ? raw.pattern : undefined,
+    pattern: isPatternChoice(raw.pattern) ? raw.pattern : undefined,
     rh: isRightFigureId(raw.rh) ? raw.rh : undefined,
     lh: isLeftFigureId(raw.lh) ? raw.lh : undefined,
     inversion: isInversion(raw.inversion) ? raw.inversion : undefined,

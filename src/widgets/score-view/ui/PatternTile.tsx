@@ -1,4 +1,4 @@
-import type { BookPattern, PatternBook } from '@/entities/pattern'
+import { usePatternsRepository, type BookPattern } from '@/entities/pattern'
 import { cn } from '@/shared/lib'
 import type { Midi } from '@/shared/lib/music'
 import { PAINT } from '@/shared/ui'
@@ -10,8 +10,8 @@ const LEVELS = 4
 const STEP = 3.5
 const LOW = 33
 
-export function PatternTile({ pattern, book }: { pattern: BookPattern; book: PatternBook }) {
-  const sample = usePatternSample(pattern, book)
+export function PatternTile({ pattern }: { pattern: BookPattern }) {
+  const sample = usePatternSample(pattern, usePatternsRepository())
   const notes = sample.sounds.flatMap((sound) =>
     sound.kind === 'note' && (sound.part === 'rh' || sound.part === 'lh')
       ? [{ at: sound.at, duration: sound.duration, midi: sound.midi, part: sound.part }]

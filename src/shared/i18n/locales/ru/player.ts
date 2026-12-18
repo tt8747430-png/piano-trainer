@@ -315,7 +315,7 @@ export const player: LocaleResources['player'] = {
     retry: 'Повторить',
   },
   allPatterns: 'Все фактуры',
-  ownPattern: 'Своя фактура',
+  makePattern: 'Своя фактура',
   patternSheet: {
     search: 'Поиск фактур',
     closeAll: 'Свернуть все',

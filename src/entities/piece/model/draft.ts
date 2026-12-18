@@ -1,4 +1,4 @@
-import { builtInPatterns, type PatternId } from '@/entities/pattern/@x/piece'
+import { catalogPatterns, type PatternId } from '@/entities/pattern/@x/piece'
 import { isOneOf } from '@/shared/lib'
 import type { HandNote, Performance } from '@/shared/lib/arrangement'
 import {
@@ -144,7 +144,7 @@ export const playedNote = (n: Performance['notes'][number], end: Tick): DraftNot
 
 function performed(music: PieceMusic): Performance {
   const piece: ChartPiece = { id: 'draft', kind: 'song', title: '', ...music }
-  return arrangePiece(piece, { ...ownChoice(piece), tune: true }, builtInPatterns())
+  return arrangePiece(piece, { ...ownChoice(piece), tune: true }, catalogPatterns)
 }
 
 export const byTime = (a: DraftNote, b: DraftNote): number =>

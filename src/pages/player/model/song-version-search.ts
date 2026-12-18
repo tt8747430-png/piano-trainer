@@ -1,4 +1,4 @@
-import { isLeftFigureId, isPatternRef, isRightFigureId } from '@/entities/pattern'
+import { isLeftFigureId, isPatternChoice, isRightFigureId } from '@/entities/pattern'
 import { isHarmonyId, type VersionParams, SONG_VERSIONS } from '@/entities/piece'
 import { isOneOf } from '@/shared/lib'
 import { CHORD_SIZES, isInversion } from '@/shared/lib/music'
@@ -44,7 +44,7 @@ export function versionSearch(params: VersionParams): VersionSearch {
   return {
     version: isVersion(version) ? version : 'original',
     harmony: isHarmonyId(harmony) ? harmony : undefined,
-    pattern: pattern === 'chart' || isPatternRef(pattern) ? pattern : undefined,
+    pattern: isPatternChoice(pattern) ? pattern : undefined,
     rh: isRightFigureId(rh) ? rh : undefined,
     lh: isLeftFigureId(lh) ? lh : undefined,
     inversion: isInversion(inversion) ? inversion : undefined,

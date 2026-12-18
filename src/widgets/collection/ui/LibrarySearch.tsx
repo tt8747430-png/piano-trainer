@@ -17,7 +17,7 @@ import {
   RECENT,
   HIDDEN,
   KEY_MODES,
-  MINE,
+  PERSONAL,
   PRACTICE_SORTS,
   type LibraryGroup,
   type LibraryShown,
@@ -37,7 +37,7 @@ export function LibrarySearch({
   modes,
   screen,
   names,
-  mine,
+  personal,
   at,
 }: {
   at: 'row' | 'bar' | 'under'
@@ -50,7 +50,7 @@ export function LibrarySearch({
   modes: boolean
   screen: string
   names: Readonly<Record<string, string>>
-  mine: boolean
+  personal: boolean
 }) {
   const { t } = useTranslation(['practice', 'common', 'music'])
   const set = useSetSearch<PracticeLibraryView>()
@@ -61,7 +61,7 @@ export function LibrarySearch({
   const placeName =
     view.place === FAVOURITES ||
     view.place === RECENT ||
-    view.place === MINE ||
+    view.place === PERSONAL ||
     view.place === HIDDEN
       ? names[view.place]
       : groups.find((group) => group.id === view.place)?.name
@@ -69,7 +69,7 @@ export function LibrarySearch({
     ALL,
     FAVOURITES,
     ...((shown.counts[RECENT] ?? 0) > 0 ? [RECENT] : []),
-    ...(mine ? [MINE] : []),
+    ...(personal ? [PERSONAL] : []),
   ]
   const placeChip = placeChips.includes(shown.place) ? shown.place : ALL
   const stages = STAGES.filter((stage) => shown.stages.includes(stage) || stage === view.stage)

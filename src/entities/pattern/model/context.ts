@@ -1,8 +1,8 @@
 import { createStoreContext } from '@/shared/lib'
-import type { PatternsState } from './store'
+import type { PersonalPatternsState } from './personal/store'
 
-const context = createStoreContext<PatternsState>('Patterns')
+const context = createStoreContext<PersonalPatternsState>('PatternsState')
 
-export const PatternsStoreProvider = context.Provider
-export const usePatterns = context.useSelector
-export const usePatternsStoreApi = context.useStoreApi
+export const PatternsStateProvider = context.Provider
+export const usePatternsState = context.useSelector
+export const usePatternsStateApi = context.useStoreApi

@@ -3,7 +3,7 @@ import type { Course } from '@/entities/course'
 import { lessonPlace } from '@/entities/lesson'
 import type { FolderId } from '@/entities/library'
 import type { Lesson } from '@/entities/lesson'
-import type { BookPattern, PatternRef } from '@/entities/pattern'
+import type { BookPattern } from '@/entities/pattern'
 import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/piece'
 import type { OwnProgression } from '@/entities/practice-library'
 import { libraryByStyle, libraryLine, progressionMode } from '@/entities/progression-library'
@@ -63,7 +63,7 @@ export type IndexTarget =
   | { readonly opens: 'chord'; readonly root: SpelledNote; readonly quality: ChordKind }
   | { readonly opens: 'scale'; readonly scale: ScaleKind; readonly root?: SpelledNote }
   | { readonly opens: 'progression'; readonly id: string }
-  | { readonly opens: 'pattern'; readonly ref: PatternRef }
+  | { readonly opens: 'pattern'; readonly pattern: string }
   | { readonly opens: 'exercise'; readonly exercise: ExerciseId }
   | { readonly opens: 'typed-line'; readonly key: KeyParam; readonly p: string }
 
@@ -223,11 +223,11 @@ export function indexEntries({
       target: { opens: 'progression', id: progression.id },
     })),
     ...patterns.map((pattern): IndexEntry => ({
-      id: `patterns:${pattern.ref}`,
+      id: `patterns:${pattern.id}`,
       kind: 'patterns',
       ...named(pattern.name, locale),
       detail: localText(pattern.idea, locale),
-      target: { opens: 'pattern', ref: pattern.ref },
+      target: { opens: 'pattern', pattern: pattern.id },
     })),
     ...allExercises().map((exercise): IndexEntry => ({
       id: `exercises:${exercise.id}`,

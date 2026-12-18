@@ -1,6 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { figureBook, OWN_NAME_MAX, type OwnPatternId } from '@/entities/pattern'
-import type { OwnPatternDraft } from '@/features/manage-items'
+import { figureBook, PATTERN_NAME_MAX, type PatternDraft } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
 import { LAPTOP, useMediaQuery } from '@/shared/lib'
 import { BackButton, Choice, Labelled, NameField, ScreenHeader } from '@/shared/ui'
@@ -14,8 +13,8 @@ export function PatternEditor({
   id,
 }: {
   title: string
-  start: OwnPatternDraft
-  id?: OwnPatternId
+  start: PatternDraft
+  id?: string
 }) {
   const { t } = useTranslation(['practice', 'player'])
   const locale = useLocale()
@@ -48,7 +47,7 @@ export function PatternEditor({
             <NameField
               label={t('practice:patterns.editor.name')}
               value={draft.name}
-              maxLength={OWN_NAME_MAX}
+              maxLength={PATTERN_NAME_MAX}
               onChange={(event) => change({ name: event.target.value })}
             />
             <div className="mt-auto hidden lg:flex">{acts}</div>

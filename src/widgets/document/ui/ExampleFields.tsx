@@ -1,7 +1,7 @@
 import { Plus, X } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { lessonById, lessonIds, type LessonBlock, type LessonLink } from '@/entities/lesson'
-import { builtInPatterns, type PatternId } from '@/entities/pattern'
+import { catalogPatterns, type PatternId } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { localText, useLocale, useScaleKindName } from '@/shared/i18n'
 import { C_MAJOR, SCALE_KINDS } from '@/shared/lib/music'
@@ -105,7 +105,7 @@ export function PatternFields({
   const locale = useLocale()
   const pieces = piecesPlaying(block.pattern)
   const patternName = (id: PatternId) => {
-    const pattern = builtInPatterns().get(id)
+    const pattern = catalogPatterns.item(id)
     return pattern ? localText(pattern.name, locale) : id
   }
   return (
@@ -113,9 +113,9 @@ export function PatternFields({
       <Picker
         label={t('edit.doc.pattern')}
         value={block.pattern}
-        options={builtInPatterns().builtIn.map(({ ref }) => ({
-          value: ref,
-          label: patternName(ref),
+        options={catalogPatterns.items().map(({ id }) => ({
+          value: id,
+          label: patternName(id),
         }))}
         onChange={(pattern) =>
           onChange({ ...block, pattern, piece: piecesPlaying(pattern)[0]?.id ?? block.piece })

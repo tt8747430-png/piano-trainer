@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { usePatternBook, type PatternChoice } from '@/entities/pattern'
+import { usePatternsRepository, type PatternChoice, requirePattern } from '@/entities/pattern'
 import { type SongVersion } from '@/entities/piece'
 import { localText, useLocale } from '@/shared/i18n'
 import { OpensMark, Choice } from '@/shared/ui'
@@ -34,14 +34,14 @@ export function PlayCards({
 }) {
   const { t } = useTranslation('player')
   const locale = useLocale()
-  const book = usePatternBook()
+  const patterns = usePatternsRepository()
   const { figures, openPage, onFigures } = useSetup()
   const accompanied =
     page !== null && (figures.pattern !== own || figures.rh !== null || figures.lh !== null)
   const name =
     figures.pattern === 'chart'
       ? t('fromChart')
-      : localText(book.require(figures.pattern).name, locale)
+      : localText(requirePattern(patterns, figures.pattern).name, locale)
   type Card = 'arrangement' | 'accompaniment'
   return (
     <Choice<Card>

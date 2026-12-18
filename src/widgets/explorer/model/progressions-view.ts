@@ -4,7 +4,6 @@ import {
   progressionMode,
   type LibraryProgression,
 } from '@/entities/progression-library'
-import type { PatternRef } from '@/entities/pattern'
 import type { ProgressionsSettings } from '@/entities/settings'
 import {
   keyFromParam,
@@ -91,7 +90,7 @@ export interface InPlayer {
   readonly p: string
   readonly key: KeyParam
   readonly chordSize?: Exclude<ChordSize, 'triads'>
-  readonly pattern?: PatternRef
+  readonly pattern?: string
   readonly inversion?: Inversion
   readonly nearest?: boolean
 }

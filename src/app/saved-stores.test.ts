@@ -7,7 +7,8 @@ import { LIBRARY_STEPS } from '@/entities/library/model/steps'
 import { NOTIFICATIONS_VERSION } from '@/entities/notification/model/store'
 import { PERSONAL_STEPS } from '@/entities/course/model/personal/steps'
 import { PERSONAL_VERSION } from '@/entities/course/model/personal/store'
-import { PATTERNS_VERSION } from '@/entities/pattern/model/store'
+import { PERSONAL_PATTERNS_STEPS } from '@/entities/pattern/model/personal/steps'
+import { PATTERNS_VERSION } from '@/entities/pattern/model/personal/store'
 import { HISTORY_VERSION } from '@/entities/piece/model/history'
 import { HISTORY_STEPS, PIECES_STEPS } from '@/entities/piece/model/steps'
 import { PIECES_VERSION } from '@/entities/piece/model/store'
@@ -41,7 +42,9 @@ const SAVED_STORES: Readonly<Record<string, readonly SavedStore[]>> = {
   '/src/entities/course/model/personal/store.ts': [
     { version: PERSONAL_VERSION, steps: PERSONAL_STEPS },
   ],
-  '/src/entities/pattern/model/store.ts': [{ version: PATTERNS_VERSION, steps: {} }],
+  '/src/entities/pattern/model/personal/store.ts': [
+    { version: PATTERNS_VERSION, steps: PERSONAL_PATTERNS_STEPS },
+  ],
   '/src/entities/piece/model/history.ts': [{ version: HISTORY_VERSION, steps: HISTORY_STEPS }],
   '/src/entities/piece/model/store.ts': [{ version: PIECES_VERSION, steps: PIECES_STEPS }],
   '/src/entities/practice-library/model/store.ts': [

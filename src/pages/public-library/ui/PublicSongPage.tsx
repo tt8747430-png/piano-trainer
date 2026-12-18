@@ -5,8 +5,8 @@ import { useTranslation } from 'react-i18next'
 import {
   figureBook,
   readSharedPattern,
-  usePatterns,
-  usePatternsStoreApi,
+  useEditablePatterns,
+  usePatternMaking,
   type SharedPattern,
 } from '@/entities/pattern'
 import {
@@ -16,7 +16,7 @@ import {
   usePiecesStoreApi,
   type SharedSong,
 } from '@/entities/piece'
-import { saveOwnPattern, addSong } from '@/features/manage-items'
+import { addSong } from '@/features/manage-items'
 import type { NetFailure } from '@/shared/api/network'
 import type { PublicEntry, PublicRating } from '@/shared/api/public-library'
 import { localText, useKeyName, useLocale } from '@/shared/i18n'
@@ -79,7 +79,7 @@ export function PublicSongPage() {
   const library = usePublicLibrary()
   const { account } = useAccount()
   const pieces = usePiecesStoreApi()
-  const patterns = usePatternsStoreApi()
+  const making = usePatternMaking()
   const locale = useLocale()
   const navigate = useNavigate()
   const { t: tm, i18n } = useTranslation(['music', 'piece'])
@@ -93,29 +93,24 @@ export function PublicSongPage() {
     reading.kind === 'song' || reading.kind === 'pattern' ? reading.entry : { authorName: '' },
   )
   const ownSong = usePieces((state) => state.songs.find((song) => song.publicId === itemId)?.id)
-  const ownPattern = usePatterns((state) =>
+  const editable = useEditablePatterns()
+  const keptPattern =
     reading.kind === 'pattern'
-      ? state.own.find(
+      ? editable.find(
           (pattern) => pattern.rh === reading.pattern.rh && pattern.lh === reading.pattern.lh,
         )?.id
-      : undefined,
-  )
+      : undefined
   const add = () => {
     if (reading.kind === 'song' && !ownSong) addSong(pieces, reading.song, author, itemId)
-    else if (
-      reading.kind === 'pattern' &&
-      !ownPattern &&
-      !saveOwnPattern(patterns, reading.pattern)
-    )
-      return
+    else if (reading.kind === 'pattern' && !keptPattern && !making?.create(reading.pattern)) return
     if (account) void library.save(itemId)
   }
   const open = () => {
     if (ownSong) void navigate({ to: '/songs/$pieceId', params: { pieceId: ownSong } })
-    else if (ownPattern)
+    else if (keptPattern)
       void navigate({
-        to: '/practice/accompaniment/patterns/$patternRef',
-        params: { patternRef: ownPattern },
+        to: '/practice/accompaniment/patterns/$patternId',
+        params: { patternId: keptPattern },
       })
   }
   const title =
@@ -172,7 +167,7 @@ export function PublicSongPage() {
       </div>
     )
   const { entry } = reading
-  const owned = reading.kind === 'song' ? ownSong : ownPattern
+  const owned = reading.kind === 'song' ? ownSong : keptPattern
   const keyFacts =
     reading.kind === 'song'
       ? [

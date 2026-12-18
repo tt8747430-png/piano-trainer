@@ -3,7 +3,7 @@ import {
   figureBook,
   playableFigure,
   playablePattern,
-  type PatternBook,
+  type Patterns,
 } from '@/entities/pattern'
 import {
   chordsParam,
@@ -32,13 +32,13 @@ export function chromaticChoice(
     ChromaticSearch,
     'chords' | 'root' | 'direction' | 'pattern' | 'rh' | 'lh' | 'inversion' | 'nearest'
   >,
-  book: PatternBook,
+  patterns: Patterns,
 ): ChromaticChoice {
   return {
     root: noteFromParam(search.root),
     chords: readChords(search.chords),
     direction: search.direction,
-    pattern: playablePattern(book, search.pattern, defaultPattern('chords'), CHROMATIC.fit),
+    pattern: playablePattern(patterns, search.pattern, defaultPattern('chords'), CHROMATIC.fit),
     rh: playableFigure(search.rh, figureBook().rh, CHROMATIC.fit),
     lh: playableFigure(search.lh, figureBook().lh, CHROMATIC.fit),
     inversion: search.inversion ?? null,

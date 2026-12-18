@@ -3,7 +3,7 @@ import {
   figureBook,
   playableFigure,
   playablePattern,
-  type PatternBook,
+  type Patterns,
 } from '@/entities/pattern'
 import { WALK, type WalkChoice } from '@/features/playback'
 import { noteFromParam, type NoteParam, type ScaleKind } from '@/shared/lib/music'
@@ -26,12 +26,12 @@ export function walkChoice(
     WalkSearch,
     'root' | 'kind' | 'pattern' | 'rh' | 'lh' | 'inversion' | 'nearest' | 'chordSize'
   >,
-  book: PatternBook,
+  patterns: Patterns,
 ): WalkChoice {
   return {
     root: noteFromParam(search.root),
     kind: search.kind,
-    pattern: playablePattern(book, search.pattern, defaultPattern('chords'), WALK.fit),
+    pattern: playablePattern(patterns, search.pattern, defaultPattern('chords'), WALK.fit),
     rh: playableFigure(search.rh, figureBook().rh, WALK.fit),
     lh: playableFigure(search.lh, figureBook().lh, WALK.fit),
     inversion: search.inversion ?? null,

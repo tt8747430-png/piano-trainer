@@ -1,4 +1,4 @@
-import { builtInPatterns } from '@/entities/pattern'
+import { catalogPatterns } from '@/entities/pattern'
 import type { PatternId } from '@/entities/pattern'
 import { type Piece, arrangePiece, ownChoice } from '@/entities/piece'
 
@@ -13,7 +13,7 @@ interface PatternOpening {
 const BOTH = audibleHands('both')
 
 export function patternOpening(piece: Piece, pattern: PatternId): PatternOpening {
-  const performance = arrangePiece(piece, { ...ownChoice(piece), pattern }, builtInPatterns())
+  const performance = arrangePiece(piece, { ...ownChoice(piece), pattern }, catalogPatterns)
   const secondLine = performance.bars.find((bar) => bar.section > 0 || bar.line > 0)
   const { sounds } = schedule(performance, {
     tempo: piece.tempo,

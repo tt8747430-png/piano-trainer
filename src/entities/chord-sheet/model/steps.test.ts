@@ -12,7 +12,7 @@ const savedAt = (version: number, state: unknown) => {
   return storage
 }
 
-const MINE = {
+const PERSONAL = {
   id: 'sheet-1',
   name: 'Sunday set',
   text: 'G 4/4; verse: G D Em C',
@@ -22,7 +22,7 @@ const MINE = {
 
 const SCRATCH = { text: 'D 3/4; verse: D A', style: 'pop-1', tempo: 90 }
 
-const VERSION_1 = { scratch: SCRATCH, mine: [MINE], nextId: 2 }
+const VERSION_1 = { scratch: SCRATCH, mine: [PERSONAL], nextId: 2 }
 const VERSION_2 = { ...VERSION_1, recent: ['sheet-1', 'in-hand'] }
 
 const named = (sheets: readonly SavedChordSheet[]) => sheets.map((sheet) => [sheet.id, sheet.name])
@@ -46,7 +46,7 @@ describe('the chord sheets store’s steps', () => {
   it('merges a discarded save into the sheets kept since, and renames it', () => {
     const discarded = JSON.stringify({ state: VERSION_2, version: 2 })
     const storage = savedAt(CHORD_SHEETS_VERSION, {
-      mine: [{ ...MINE, name: 'Since' }],
+      mine: [{ ...PERSONAL, name: 'Since' }],
       nextId: 2,
     })
     storage.setItem(`${CHORD_SHEETS_STORAGE_KEY}.v2`, discarded)
