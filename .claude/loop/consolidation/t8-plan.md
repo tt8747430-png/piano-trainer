@@ -73,3 +73,18 @@ End: the song's opening `key` and `meter` stay on the song (Dorico's first event
 the bar's start; the section mark from step 1 loses its key and meter. Beat grouping is saved where the meter is
 (the song's opening meter gets `grouping?` too) and drives beaming in notate. pt-pieces: one tested step moving each
 section mark's key and meter onto its bar's own marks; the catalog by the same rule in one content migration.
+
+## Step 3 saved shape (written 2026-12-18)
+
+Dorico: a slur, hairpin, ottava line or pedal line is an event in a voice (or stave) stream with a `position` and a
+`duration` in exact crotchets; dynamics, fermatas and text can sit at any position, on a rest too. Today
+(`note-marks.ts`): slurs are `(` / `)` flags on the notes that start and end them, hairpins `cresc`/`dim` …
+`/hairpin` flags, so a span cannot start or end where no note sounds, nesting is read by order, and a rest takes no
+marks.
+
+End: each staff gets `spans?: readonly Span[]`, `Span = { kind: 'slur' | 'hairpin' | 'ottava' | 'pedal' | 'line',
+voice?, from: BarBeat, to: BarBeat, ...the kind's own options (slur placement and dash; hairpin cresc/dim, niente,
+poco/molto, words) }`, where `BarBeat` is the bar number and the beat as an exact fraction (the `n:d` text
+`beats.ts` already writes). Rest tokens accept the same position marks a note takes (dynamics, fermata, text,
+tempo). pt-pieces: one tested step turning each slur and hairpin flag pair into a span at its notes' positions; the
+catalog by the same rule; MusicXML reads and writes spans (its `<slur>`/`<wedge>` start/stop numbers map one to one).
