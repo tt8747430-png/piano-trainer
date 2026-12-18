@@ -151,7 +151,7 @@ export {
   transpositionOf,
   VOICE_IDS,
   lowerClefOf,
-  VOICES,
+  voiceInfo,
   type ScoreStaves,
   type VoiceId,
 } from './make-song'

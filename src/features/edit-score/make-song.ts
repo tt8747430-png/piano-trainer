@@ -14,6 +14,7 @@ import type { LocalText } from '@/shared/i18n'
 import {
   beatsPerBar,
   beatsToTicks,
+  CLEFS,
   meterParts,
   type Clef,
   type Key,
@@ -21,109 +22,59 @@ import {
   type TempoUnit,
 } from '@/shared/lib/music'
 import type { NoteRange } from '@/shared/lib/notation'
+import instruments from './data/instruments.json'
 
-export const VOICES = {
-  flute: {
-    clef: 'treble',
-    sung: false,
-    range: { comfortable: [60, 93], professional: [59, 98] },
-    name: { en: 'Flute', ru: 'Флейта' },
-  },
-  clarinet: {
-    clef: 'treble',
-    sung: false,
-    range: { comfortable: [50, 89], professional: [50, 93] },
-    transposition: 2,
-    name: { en: 'Clarinet in B♭', ru: 'Кларнет in B' },
-  },
-  voice: {
-    clef: 'treble',
-    sung: true,
-    range: { comfortable: [43, 81], professional: [36, 86] },
-    name: { en: 'Voice', ru: 'Голос' },
-  },
-  soprano: {
-    clef: 'treble',
-    sung: true,
-    range: { comfortable: [60, 81], professional: [57, 86] },
-    name: { en: 'Soprano', ru: 'Сопрано' },
-  },
-  alto: {
-    clef: 'treble',
-    sung: true,
-    range: { comfortable: [55, 72], professional: [53, 77] },
-    name: { en: 'Alto', ru: 'Альт' },
-  },
-  tenor: {
-    clef: 'treble-8vb',
-    sung: true,
-    range: { comfortable: [48, 67], professional: [45, 72] },
-    name: { en: 'Tenor', ru: 'Тенор' },
-  },
-  baritone: {
-    clef: 'bass',
-    sung: true,
-    range: { comfortable: [43, 65], professional: [41, 67] },
-    name: { en: 'Baritone', ru: 'Баритон' },
-  },
-  bass: {
-    clef: 'bass',
-    sung: true,
-    range: { comfortable: [40, 64], professional: [36, 65] },
-    name: { en: 'Bass', ru: 'Бас' },
-  },
-  guitar: {
-    clef: 'treble-8vb',
-    sung: false,
-    range: { comfortable: [40, 88], professional: [40, 88] },
-    name: { en: 'Guitar', ru: 'Гитара' },
-  },
-  organ: {
-    clef: 'treble',
-    lower: 'bass',
-    sung: false,
-    range: { comfortable: [36, 96], professional: [24, 103] },
-    name: { en: 'Organ', ru: 'Орган' },
-  },
-  violin: {
-    clef: 'treble',
-    sung: false,
-    range: { comfortable: [55, 91], professional: [55, 107] },
-    name: { en: 'Violin', ru: 'Скрипка' },
-  },
-  viola: {
-    clef: 'alto',
-    sung: false,
-    range: { comfortable: [48, 84], professional: [48, 93] },
-    name: { en: 'Viola', ru: 'Альт' },
-  },
-  cello: {
-    clef: 'bass',
-    sung: false,
-    range: { comfortable: [36, 79], professional: [36, 88] },
-    name: { en: 'Cello', ru: 'Виолончель' },
-  },
-} as const satisfies Record<
-  string,
-  {
-    clef: Clef
-    lower?: Clef
-    sung: boolean
-    range: NoteRange
-    transposition?: number
-    name: LocalText
-  }
->
-export type VoiceId = keyof typeof VOICES
-export const transpositionOf = (voice: VoiceId): number => {
-  const kind = VOICES[voice]
-  return 'transposition' in kind ? kind.transposition : 0
+export interface Voice {
+  readonly dorico: string
+  readonly clef: Clef
+  readonly lower?: Clef
+  readonly sung: boolean
+  readonly range: NoteRange
+  readonly transposition?: number
+  readonly name: LocalText
 }
-export const lowerClefOf = (voice: VoiceId): Clef | undefined => {
-  const kind = VOICES[voice]
-  return 'lower' in kind ? kind.lower : undefined
+
+export type VoiceId = string
+
+function clefOf(voice: string, value: string): Clef {
+  const clef = CLEFS.find((each) => each === value)
+  if (!clef) throw new Error(`Instrument "${voice}": no clef "${value}"`)
+  return clef
 }
-export const VOICE_IDS = Object.keys(VOICES).filter((key): key is VoiceId => key in VOICES)
+
+function rangeOf(voice: string, [low, high]: readonly number[]): readonly [number, number] {
+  if (low === undefined || high === undefined || low > high)
+    throw new Error(`Instrument "${voice}": its range runs backwards`)
+  return [low, high]
+}
+
+const VOICES: Readonly<Record<VoiceId, Voice>> = Object.fromEntries(
+  instruments.map((row) => [
+    row.id,
+    {
+      dorico: row.dorico,
+      clef: clefOf(row.id, row.clef),
+      ...('lower' in row && row.lower ? { lower: clefOf(row.id, row.lower) } : {}),
+      sung: row.sung,
+      range: {
+        comfortable: rangeOf(row.id, row.range.comfortable),
+        professional: rangeOf(row.id, row.range.professional),
+      },
+      ...('transposition' in row && row.transposition ? { transposition: row.transposition } : {}),
+      name: row.name,
+    },
+  ]),
+)
+export const VOICE_IDS: readonly VoiceId[] = instruments.map((row) => row.id)
+
+export function voiceInfo(voice: VoiceId): Voice {
+  const found = VOICES[voice]
+  if (!found) throw new Error(`No instrument "${voice}"`)
+  return found
+}
+
+export const transpositionOf = (voice: VoiceId): number => voiceInfo(voice).transposition ?? 0
+export const lowerClefOf = (voice: VoiceId): Clef | undefined => voiceInfo(voice).lower
 
 export interface ScoreStaves {
   readonly piano: boolean
@@ -191,7 +142,7 @@ export function chartStart(
           staves: [...staves.voices]
             .sort((a, b) => VOICE_IDS.indexOf(a) - VOICE_IDS.indexOf(b))
             .map((voice) => {
-              const { clef, name } = VOICES[voice]
+              const { clef, name } = voiceInfo(voice)
               const shift = transpositionOf(voice)
               return {
                 name,

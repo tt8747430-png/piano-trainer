@@ -1,0 +1,264 @@
+[
+  {
+    "id": "flute",
+    "dorico": "instrument.wind.flute",
+    "clef": "treble",
+    "sung": false,
+    "range": {
+      "comfortable": [
+        60,
+        93
+      ],
+      "professional": [
+        59,
+        98
+      ]
+    },
+    "name": {
+      "en": "Flute",
+      "ru": "Флейта"
+    }
+  },
+  {
+    "id": "clarinet",
+    "dorico": "instrument.wind.clarinet.bflat",
+    "clef": "treble",
+    "sung": false,
+    "range": {
+      "comfortable": [
+        50,
+        89
+      ],
+      "professional": [
+        50,
+        93
+      ]
+    },
+    "transposition": 2,
+    "name": {
+      "en": "Clarinet in B♭",
+      "ru": "Кларнет in B"
+    }
+  },
+  {
+    "id": "voice",
+    "dorico": "instrument.singers.voice",
+    "clef": "treble",
+    "sung": true,
+    "range": {
+      "comfortable": [
+        43,
+        81
+      ],
+      "professional": [
+        36,
+        86
+      ]
+    },
+    "name": {
+      "en": "Voice",
+      "ru": "Голос"
+    }
+  },
+  {
+    "id": "soprano",
+    "dorico": "instrument.singers.soprano",
+    "clef": "treble",
+    "sung": true,
+    "range": {
+      "comfortable": [
+        60,
+        81
+      ],
+      "professional": [
+        57,
+        86
+      ]
+    },
+    "name": {
+      "en": "Soprano",
+      "ru": "Сопрано"
+    }
+  },
+  {
+    "id": "alto",
+    "dorico": "instrument.singers.alto",
+    "clef": "treble",
+    "sung": true,
+    "range": {
+      "comfortable": [
+        55,
+        72
+      ],
+      "professional": [
+        53,
+        77
+      ]
+    },
+    "name": {
+      "en": "Alto",
+      "ru": "Альт"
+    }
+  },
+  {
+    "id": "tenor",
+    "dorico": "instrument.singers.tenor",
+    "clef": "treble-8vb",
+    "sung": true,
+    "range": {
+      "comfortable": [
+        48,
+        67
+      ],
+      "professional": [
+        45,
+        72
+      ]
+    },
+    "name": {
+      "en": "Tenor",
+      "ru": "Тенор"
+    }
+  },
+  {
+    "id": "baritone",
+    "dorico": "instrument.singers.baritone",
+    "clef": "bass",
+    "sung": true,
+    "range": {
+      "comfortable": [
+        43,
+        65
+      ],
+      "professional": [
+        41,
+        67
+      ]
+    },
+    "name": {
+      "en": "Baritone",
+      "ru": "Баритон"
+    }
+  },
+  {
+    "id": "bass",
+    "dorico": "instrument.singers.bass",
+    "clef": "bass",
+    "sung": true,
+    "range": {
+      "comfortable": [
+        40,
+        64
+      ],
+      "professional": [
+        36,
+        65
+      ]
+    },
+    "name": {
+      "en": "Bass",
+      "ru": "Бас"
+    }
+  },
+  {
+    "id": "guitar",
+    "dorico": "instrument.fretted.classical-guitar",
+    "clef": "treble-8vb",
+    "sung": false,
+    "range": {
+      "comfortable": [
+        40,
+        88
+      ],
+      "professional": [
+        40,
+        88
+      ]
+    },
+    "name": {
+      "en": "Guitar",
+      "ru": "Гитара"
+    }
+  },
+  {
+    "id": "organ",
+    "dorico": "instrument.keyboard.organ",
+    "clef": "treble",
+    "lower": "bass",
+    "sung": false,
+    "range": {
+      "comfortable": [
+        36,
+        96
+      ],
+      "professional": [
+        24,
+        103
+      ]
+    },
+    "name": {
+      "en": "Organ",
+      "ru": "Орган"
+    }
+  },
+  {
+    "id": "violin",
+    "dorico": "instrument.strings.violin",
+    "clef": "treble",
+    "sung": false,
+    "range": {
+      "comfortable": [
+        55,
+        91
+      ],
+      "professional": [
+        55,
+        107
+      ]
+    },
+    "name": {
+      "en": "Violin",
+      "ru": "Скрипка"
+    }
+  },
+  {
+    "id": "viola",
+    "dorico": "instrument.strings.viola",
+    "clef": "alto",
+    "sung": false,
+    "range": {
+      "comfortable": [
+        48,
+        84
+      ],
+      "professional": [
+        48,
+        93
+      ]
+    },
+    "name": {
+      "en": "Viola",
+      "ru": "Альт"
+    }
+  },
+  {
+    "id": "cello",
+    "dorico": "instrument.strings.violoncello",
+    "clef": "bass",
+    "sung": false,
+    "range": {
+      "comfortable": [
+        36,
+        79
+      ],
+      "professional": [
+        36,
+        88
+      ]
+    },
+    "name": {
+      "en": "Cello",
+      "ru": "Виолончель"
+    }
+  }
+]

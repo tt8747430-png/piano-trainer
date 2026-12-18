@@ -3,7 +3,7 @@ import {
   lowerClefOf,
   transpositionOf,
   VOICE_IDS,
-  VOICES,
+  voiceInfo,
   type VoiceId,
   type EditorAction,
 } from '@/features/edit-score'
@@ -23,8 +23,8 @@ export function voiceOf(name: StaffName | undefined): VoiceId | undefined {
   if (name === undefined) return undefined
   return VOICE_IDS.find((voice) =>
     typeof name === 'string'
-      ? name === VOICES[voice].name.en || name === VOICES[voice].name.ru
-      : name.en === VOICES[voice].name.en,
+      ? name === voiceInfo(voice).name.en || name === voiceInfo(voice).name.ru
+      : name.en === voiceInfo(voice).name.en,
   )
 }
 
@@ -65,8 +65,8 @@ export function instrumentCount(draft: Draft, instrument: ScoreInstrument): Inst
     more: {
       type: 'addStaff',
       place,
-      name: VOICES[instrument].name,
-      clef: VOICES[instrument].clef,
+      name: voiceInfo(instrument).name,
+      clef: voiceInfo(instrument).clef,
       ...(lowerClef === undefined ? {} : { lower: lowerClef }),
       ...(transpositionOf(instrument) ? { transposition: transpositionOf(instrument) } : {}),
     },
@@ -81,7 +81,7 @@ export function noteRanges(draft: Pick<Draft, 'staves' | 'leadSheet'>): NoteRang
     : { treble: PIANO_RANGE, bass: PIANO_RANGE }
   draft.staves.forEach((staff, place) => {
     const kind = voiceOf(staff.name)
-    if (kind) ranges[singleStaff(place)] = VOICES[kind].range
+    if (kind) ranges[singleStaff(place)] = voiceInfo(kind).range
   })
   return ranges
 }

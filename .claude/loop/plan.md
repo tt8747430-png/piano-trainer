@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: c8c67ca4-13e4-4f92-9698-1703fd0c4cef
 - Area: `consolidation`
 - Item: [consolidation-T5] Music data out of TypeScript into JSON
-- Reached: T5: tempo words, chord qualities done (2199e5a45); scales next
+- Reached: T5: tempo, qualities, scales done (49008fe08); instruments next
 
 ## The owner's asks, verbatim (open)
 

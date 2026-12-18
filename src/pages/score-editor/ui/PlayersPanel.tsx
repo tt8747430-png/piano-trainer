@@ -19,7 +19,7 @@ import {
   type CastEdit,
   type Player,
 } from '@/entities/piece'
-import { VOICE_IDS, VOICES } from '@/features/edit-score'
+import { VOICE_IDS, voiceInfo } from '@/features/edit-score'
 import { allPlay, isSolo, trackOf, withShown, withSolo, type TrackId } from '@/features/playback'
 import { localText, useLocale } from '@/shared/i18n'
 import { isSingleStaff, staffPlace } from '@/shared/lib/notation'
@@ -67,7 +67,7 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
       ? t('songs:setup.piano')
       : instrument === 'staff'
         ? t('scoreSettings.staff')
-        : localText(VOICES[instrument].name, locale)
+        : localText(voiceInfo(instrument).name, locale)
   const playerNames = usePlayerNames(draft)
   const names = players.map((player) => playerNames.get(player.id) ?? '')
   const groupName = (at: number) => {
@@ -110,8 +110,8 @@ export function PlayersPanel({ onFold }: { onFold?: (() => void) | undefined }) 
               : {
                   type: 'staffInstrument',
                   place,
-                  name: VOICES[instrument].name,
-                  clef: VOICES[instrument].clef,
+                  name: voiceInfo(instrument).name,
+                  clef: voiceInfo(instrument).clef,
                 },
           ),
       }))
