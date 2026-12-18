@@ -21,8 +21,6 @@ export { useSongActions } from './ui/use-song-actions'
 export { markPracticeUsed } from './mark-used'
 export { useMarkPracticeUsed } from './model/use-mark-used'
 export { togglePracticeFavourite } from './toggle-practice-favourite'
-export { deleteProgression, restoreProgression } from './delete-progression'
-export { saveProgression } from './save-progression'
 export { PracticeFavouriteButton } from './ui/PracticeFavouriteButton'
 export { arrangeLibrary, makeLibraryFolder } from './arrange-library'
 

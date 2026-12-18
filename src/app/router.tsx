@@ -10,6 +10,7 @@ import {
   type RouterHistory,
 } from '@tanstack/react-router'
 import type { Patterns, PersonalPatternsStore } from '@/entities/pattern'
+import type { Progressions } from '@/entities/progression-library'
 import type { LibraryStore } from '@/entities/library'
 import type { Courses } from '@/entities/course'
 import type { Lessons } from '@/entities/lesson'
@@ -139,6 +140,7 @@ export interface RouterContext {
   readonly takes: TakesStore
   readonly library: LibraryStore
   readonly practiceLibrary: PracticeLibraryStore
+  readonly progressions: Progressions
   readonly lessons: Lessons
   readonly courses: Courses
   readonly content: ContentPort
@@ -632,10 +634,8 @@ const progressionRoute = createRoute({
   path: '/practice/progressions/$progressionId',
   notFoundComponent: notFoundIn('progressions'),
   ...progressionSearch,
-  beforeLoad: async ({ params, context }) => {
-    const { isProgressionThere } = await explorerScreens()
-    const own = context.practiceLibrary.getState().progressions
-    if (!isProgressionThere(params.progressionId, own)) throw notFound()
+  beforeLoad: ({ params, context }) => {
+    if (!context.progressions.item(params.progressionId)) throw notFound()
   },
   component: lazyRouteComponent(explorerScreens, 'ProgressionPage'),
 })
@@ -1012,6 +1012,7 @@ export function createAppRouter({
   takes,
   library,
   practiceLibrary,
+  progressions,
   lessons,
   courses,
   content,
@@ -1027,6 +1028,7 @@ export function createAppRouter({
       takes,
       library,
       practiceLibrary,
+      progressions,
       lessons,
       courses,
       content,

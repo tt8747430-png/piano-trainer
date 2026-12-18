@@ -36,11 +36,15 @@ import {
   usePatterns,
   type Style,
 } from '@/entities/pattern'
-import { OWN_PROGRESSION_NAME_MAX, usePracticeLibraryStoreApi } from '@/entities/practice-library'
-import { libraryParam, progressionMode } from '@/entities/progression-library'
+import {
+  PROGRESSION_NAME_MAX,
+  progressionMode,
+  progressionParam,
+  useProgressionMaking,
+} from '@/entities/progression-library'
 import { selectChordPlayer, useSettings } from '@/entities/settings'
 import { LiveKeyboard } from '@/features/playback'
-import { discardDraft, restoreDraft, saveDraft, saveProgression } from '@/features/manage-items'
+import { discardDraft, restoreDraft, saveDraft } from '@/features/manage-items'
 import { saveOnline } from '@/features/share'
 import { useOpenShortcuts } from '@/features/shortcuts-help'
 import { localText, useKeyName, useLocale, useListFormat } from '@/shared/i18n'
@@ -579,7 +583,7 @@ export function ChordPlayer({
   }, [dialog, shown.sections, meter, t])
 
   const chartPicker = useRef<HTMLInputElement>(null)
-  const practiceLibrary = usePracticeLibraryStoreApi()
+  const progressionMaking = useProgressionMaking()
   const styleName = localText(style.name, locale)
   const playLabel = playing ? t('chordPlayer.stop') : t('chordPlayer.play')
   const keyHead = t('chordPlayer.keyChords', { key: keyName(shown.key) })
@@ -672,12 +676,12 @@ export function ChordPlayer({
   )
   const toProgressions = () => {
     if (!numerals) return
-    saveProgression(practiceLibrary, {
-      name: name.slice(0, OWN_PROGRESSION_NAME_MAX),
+    const made = progressionMaking?.create({
+      name: name.slice(0, PROGRESSION_NAME_MAX),
       line: numeralsParam(numerals),
       minor: shown.key.minor,
     })
-    say(t('chordPlayer.savedToProgressions'))
+    if (made) say(t('chordPlayer.savedToProgressions'))
   }
   const inProgressions = () =>
     void navigate({
@@ -1411,7 +1415,7 @@ export function ChordPlayer({
           setLibrary(false)
           const minor = progressionMode(progression, shown.key.minor)
           routes.openLine(
-            parseNumerals(libraryParam(progression, minor)) ?? [],
+            parseNumerals(progressionParam(progression, minor)) ?? [],
             minor,
             localText(progression.name, locale),
           )

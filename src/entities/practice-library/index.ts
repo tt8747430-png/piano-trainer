@@ -1,12 +1,4 @@
-export {
-  isOwnProgressionId,
-  OWN_PROGRESSION_NAME_MAX,
-  ownProgressionId,
-  ownProgressionName,
-  type OwnProgression,
-  type OwnProgressionId,
-  type PracticeKind,
-} from './model/types'
+export type { PracticeKind } from './model/types'
 export {
   createPracticeLibraryStore,
   PRACTICE_LIBRARY_STORAGE_KEY,
@@ -40,8 +32,6 @@ export {
   selectRecent,
   selectFavouritesOf,
   selectIsFavouriteOf,
-  selectOwnProgression,
-  selectOwnProgressions,
 } from './model/selectors'
 export {
   PracticeLibraryStoreProvider,

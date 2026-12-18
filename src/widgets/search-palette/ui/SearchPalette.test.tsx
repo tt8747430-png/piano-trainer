@@ -33,6 +33,12 @@ import {
   PracticeLibraryStoreProvider,
 } from '@/entities/practice-library'
 import { createProgressStore, ProgressStoreProvider } from '@/entities/progress'
+import {
+  catalogProgressionSource,
+  composeProgressions,
+  personalProgressionSource,
+  ProgressionsProvider,
+} from '@/entities/progression-library'
 import { createSettingsStore, SettingsStoreProvider } from '@/entities/settings'
 import { createViewsStore, selectRecentSearches, type ViewsStore } from '@/entities/views'
 import { allLocalesReady } from '@/shared/i18n'
@@ -56,16 +62,18 @@ async function shownInItsOwnRouter(onClose = () => {}) {
       <ProgressStoreProvider store={createProgressStore()}>
         <PatternsStateProvider store={personalPatterns}>
           <PatternsProvider repository={patterns}>
-            <PracticeLibraryStoreProvider store={createPracticeLibraryStore()}>
-              <LessonsProvider repository={lessons}>
-                <CoursesProvider repository={courses}>
-                  <PiecesStoreProvider store={createPiecesStore()}>
-                    <LibraryStoreProvider store={createLibraryStore()}>
-                      <RouterProvider router={router} />
-                    </LibraryStoreProvider>
-                  </PiecesStoreProvider>
-                </CoursesProvider>
-              </LessonsProvider>
+            <PracticeLibraryStoreProvider store={practiceLibrary}>
+              <ProgressionsProvider repository={progressions}>
+                <LessonsProvider repository={lessons}>
+                  <CoursesProvider repository={courses}>
+                    <PiecesStoreProvider store={createPiecesStore()}>
+                      <LibraryStoreProvider store={createLibraryStore()}>
+                        <RouterProvider router={router} />
+                      </LibraryStoreProvider>
+                    </PiecesStoreProvider>
+                  </CoursesProvider>
+                </LessonsProvider>
+              </ProgressionsProvider>
             </PracticeLibraryStoreProvider>
           </PatternsProvider>
         </PatternsStateProvider>
@@ -85,6 +93,11 @@ const lessons = composeLessons([
 const courses = composeCourses([catalogCourseSource, personalCourseSource(personal, lessons)])
 const personalPatterns = createPersonalPatternsStore()
 const patterns = composePatterns([catalogPatternSource, personalPatternSource(personalPatterns)])
+const practiceLibrary = createPracticeLibraryStore()
+const progressions = composeProgressions([
+  catalogProgressionSource,
+  personalProgressionSource(practiceLibrary),
+])
 
 describe('the search palette', () => {
   it('is a named combobox whose Escape closes the palette', async () => {

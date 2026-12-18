@@ -2,7 +2,7 @@ import { Link } from '@tanstack/react-router'
 import { useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import type { Piece } from '@/entities/piece'
-import { libraryLine, libraryParam, progressionsOf } from '@/entities/progression-library'
+import { progressionLine, progressionParam, progressionsOf } from '@/entities/progression-library'
 import { localText, useLocale } from '@/shared/i18n'
 import { keyParam } from '@/shared/lib/music'
 import { Group, Row } from '@/shared/ui'
@@ -19,13 +19,13 @@ export function PieceProgressions({ piece }: { piece: Piece }) {
           <Row
             as="link"
             title={localText(progression.name, locale)}
-            value={libraryLine(progression, key.minor)}
+            value={progressionLine(progression, key.minor)}
             render={
               <Link
                 to="/practice/progressions/line"
                 search={{
                   key: keyParam(key),
-                  p: libraryParam(progression, key.minor),
+                  p: progressionParam(progression, key.minor),
                   ...(progression.size ? { size: progression.size } : {}),
                 }}
               />

@@ -3,25 +3,23 @@ import { Heart, HeartOff } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import {
   selectFavouritesOf,
-  selectOwnProgressions,
   usePracticeLibrary,
   usePracticeLibraryStoreApi,
 } from '@/entities/practice-library'
 import {
-  libraryByStyle,
-  libraryLine,
-  libraryNumerals,
+  progressionLine,
   progressionMode,
+  progressionNumerals,
+  progressionStyles,
+  useProgressions,
 } from '@/entities/progression-library'
 import {
   togglePracticeFavourite,
-  PERSONAL,
   type KeyMode,
   type LibraryGroup,
   type LibraryItem,
 } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
-import { numeralsLine, parseNumerals } from '@/shared/lib/music'
 import type { RowAction } from '@/shared/ui'
 
 export function useProgressionLibrary(mode: KeyMode | 'any'): {
@@ -31,9 +29,11 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
   const { t } = useTranslation(['practice', 'common', 'music'])
   const locale = useLocale()
   const favourites = usePracticeLibrary(selectFavouritesOf('progressions'))
-  const own = usePracticeLibrary(selectOwnProgressions)
+  const progressions = useProgressions()
   const store = usePracticeLibraryStoreApi()
-  const styles = libraryByStyle().filter((style) => style.progressions.length > 0)
+  const styles = progressionStyles().filter(({ key }) =>
+    progressions.some((progression) => progression.style === key),
+  )
   const favouriteAction = (id: string, favourite: boolean): RowAction => ({
     key: 'favourite',
     label: t(favourite ? 'common:library.unfavourite' : 'common:library.favourite'),
@@ -41,60 +41,39 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
     paint: 'sand',
     onSelect: () => togglePracticeFavourite(store, 'progressions', id),
   })
-  const link = (id: string) => (
-    <Link to="/practice/progressions/$progressionId" params={{ progressionId: id }} />
-  )
-  const library = styles.flatMap(({ style, progressions }) =>
-    progressions.map((progression): LibraryItem => {
-      const minor = progressionMode(progression, mode === 'minor')
-      const numerals = libraryLine(progression, minor)
-      const favourite = favourites.includes(progression.id)
-      return {
-        id: progression.id,
-        name: localText(progression.name, locale),
-        detail: numerals,
-        third: t(minor ? 'music:key.minorMode' : 'music:key.majorMode'),
-        modes: [
-          ...(progression.major === undefined ? [] : ['major' as const]),
-          ...(progression.minor === undefined ? [] : ['minor' as const]),
-        ],
-        group: style,
-        words: [
-          progression.name.en,
-          progression.name.ru,
-          progression.character.en,
-          progression.character.ru,
-          numerals,
-        ],
-        picture: { chords: libraryNumerals(progression, minor), minor },
-        link: link(progression.id),
-        favourite,
-        actions: [favouriteAction(progression.id, favourite)],
-      }
-    }),
-  )
-  const mine = own.map((progression): LibraryItem => {
-    const parsed = parseNumerals(progression.line) ?? []
+  const items = progressions.map((progression): LibraryItem => {
+    const minor = progressionMode(progression, mode === 'minor')
+    const numerals = progressionLine(progression, minor)
     const favourite = favourites.includes(progression.id)
     return {
       id: progression.id,
-      name: progression.name,
-      detail: numeralsLine(parsed),
-      third: t(progression.minor ? 'music:key.minorMode' : 'music:key.majorMode'),
-      modes: [progression.minor ? 'minor' : 'major'],
-      words: [numeralsLine(parsed)],
-      group: PERSONAL,
-      picture: { chords: parsed, minor: progression.minor },
-      link: link(progression.id),
+      name: localText(progression.name, locale),
+      detail: numerals,
+      third: t(minor ? 'music:key.minorMode' : 'music:key.majorMode'),
+      modes: [
+        ...(progression.major === undefined ? [] : ['major' as const]),
+        ...(progression.minor === undefined ? [] : ['minor' as const]),
+      ],
+      group: progression.style,
+      words: [
+        progression.name.en,
+        progression.name.ru,
+        ...(progression.character ? [progression.character.en, progression.character.ru] : []),
+        numerals,
+      ],
+      picture: { chords: progressionNumerals(progression, minor), minor },
+      link: (
+        <Link
+          to="/practice/progressions/$progressionId"
+          params={{ progressionId: progression.id }}
+        />
+      ),
       favourite,
       actions: [favouriteAction(progression.id, favourite)],
     }
   })
   return {
-    groups: styles.map(({ style, name }) => ({
-      id: style,
-      name: localText(name, locale),
-    })),
-    items: [...library, ...mine],
+    groups: styles.map(({ key, name }) => ({ id: key, name: localText(name, locale) })),
+    items,
   }
 }

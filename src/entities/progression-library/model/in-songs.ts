@@ -7,8 +7,8 @@ import {
   type Key,
   type Numeral,
 } from '@/shared/lib/music'
-import { libraryProgressions, progressionMode } from './selectors'
-import type { LibraryProgression } from './types'
+import { catalogProgressionItems, progressionMode } from './selectors'
+import type { Progression } from './types'
 
 interface Bars {
   readonly first: number
@@ -96,7 +96,7 @@ export const songsWith = (
   })
 
 export interface UsedProgression {
-  readonly progression: LibraryProgression
+  readonly progression: Progression
   readonly key: Key
   readonly places: readonly SongPlace[]
 }
@@ -107,7 +107,7 @@ export function heardLine(numerals: readonly Numeral[], modal: boolean): readonl
 }
 
 const linesOf = () =>
-  libraryProgressions().map((progression) => ({
+  catalogProgressionItems().map((progression) => ({
     progression,
     lines: [false, true].flatMap((minor) => {
       if (progressionMode(progression, minor) !== minor) return []
@@ -132,9 +132,9 @@ export function progressionsOf(piece: Piece): UsedProgression[] {
   const everywhere = all.flatMap(({ places }) => places)
   return all
     .flatMap(({ progression, places }) => {
-      const own = places.filter((place) => !everywhere.some((other) => inside(place, other)))
-      const [first] = own
-      return first ? [{ progression, key: first.key, places: own, first }] : []
+      const outermost = places.filter((place) => !everywhere.some((other) => inside(place, other)))
+      const [first] = outermost
+      return first ? [{ progression, key: first.key, places: outermost, first }] : []
     })
     .sort(
       (a, b) =>
