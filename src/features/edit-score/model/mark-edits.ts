@@ -14,6 +14,7 @@ import { changedSpan, spanKindOf, spanStarting, spansOn } from './spans'
 import type { MarkFilter, TickSpan } from './state'
 import { remarked, type WritableMarks } from './note-marks'
 import { notesOf, withNotes } from './notes'
+import { shownRows } from './rows'
 
 export interface MarkRef {
   readonly layer: NoteLayer
@@ -280,10 +281,12 @@ export function marksLike(draft: Draft, ref: MarkRef): MarkRef[] {
     return draft.pedal
       .filter((event) => event.kind === 'down')
       .map((event) => ({ ...ref, tick: event.tick }))
-  const ticks = startsOf(draft, ref.layer, ref.kind)
-  return ticks.length === 0
-    ? [ref]
-    : ticks.map((tick) => ({ layer: ref.layer, tick, kind: ref.kind }))
+  const found = shownRows(draft).flatMap((layer) =>
+    layer === 'chords'
+      ? []
+      : startsOf(draft, layer, ref.kind).map((tick) => ({ layer, tick, kind: ref.kind })),
+  )
+  return found.length === 0 ? [ref] : found
 }
 
 export function moveMark(draft: Draft, ref: MarkRef, to: Tick, layer = ref.layer): Draft {

@@ -32,26 +32,26 @@ the size: S is under half a day, M is about a day, L is several days.
 
 Stable Dorico links used below:
 
-| Id | Title |
-| --- | --- |
-| `6iKQTrzuoCFPxjg5aiZauA` | Inputting notes into multiple voices |
-| `Yf5AeY9py7LwiTs6aNnWwQ` | Changing the voice of existing notes |
-| `4v3jJWF1s2yQdmbTLwG4gA` | Swapping the contents of voices |
-| `joOkYzF4oTT_zOs9KMxqMA` | Voice column index |
+| Id                       | Title                                                        |
+| ------------------------ | ------------------------------------------------------------ |
+| `6iKQTrzuoCFPxjg5aiZauA` | Inputting notes into multiple voices                         |
+| `Yf5AeY9py7LwiTs6aNnWwQ` | Changing the voice of existing notes                         |
+| `4v3jJWF1s2yQdmbTLwG4gA` | Swapping the contents of voices                              |
+| `joOkYzF4oTT_zOs9KMxqMA` | Voice column index                                           |
 | `dEi_HjEG~_7IbWvFlLk2Zg` | Allowing/Disallowing noteheads in opposing voices to overlap |
-| `VQ0~SwmWNHK9SpkjPHh7VQ` | Implicit rests in multiple-voice contexts |
-| `3r80g58F3rLCssSijgOyNA` | Notation options for rests |
-| `Mjc~RrqVyPjy_eRWmHEXtw` | Stem direction |
-| `8DfNE1HRZqV_IoIc0yvf9g` | Moving notes/items to other staves |
-| `AvURfS~7ZHyVGE7AgmouJQ` | Creating cross-staff beams/tremolos |
-| `nynmTvAMmhaKbmnxbDu3Zw` | Slash voices |
-| `Emd7ebQ4w3myCWmxU2C2dA` | Notation Options dialog |
-| `gj~p97hO20bniYnJWrAFKQ` | Engraving Options dialog |
-| `aKosgXefn2AVoiTklFRP1A` | Properties panel |
-| `U~hnNwoTIQhHwG6F~SVa8g` | Changing the property scope |
-| `zY5A_qejVqXoKQNysnLnpQ` | View Options dialog |
-| `BtsPhviAqnvA_wc44BV0hg` | Note spacing |
-| `KfoRJnDXwz~6sM_Vdj80zQ` | Adjusting the spacing of individual notes/items |
+| `VQ0~SwmWNHK9SpkjPHh7VQ` | Implicit rests in multiple-voice contexts                    |
+| `3r80g58F3rLCssSijgOyNA` | Notation options for rests                                   |
+| `Mjc~RrqVyPjy_eRWmHEXtw` | Stem direction                                               |
+| `8DfNE1HRZqV_IoIc0yvf9g` | Moving notes/items to other staves                           |
+| `AvURfS~7ZHyVGE7AgmouJQ` | Creating cross-staff beams/tremolos                          |
+| `nynmTvAMmhaKbmnxbDu3Zw` | Slash voices                                                 |
+| `Emd7ebQ4w3myCWmxU2C2dA` | Notation Options dialog                                      |
+| `gj~p97hO20bniYnJWrAFKQ` | Engraving Options dialog                                     |
+| `aKosgXefn2AVoiTklFRP1A` | Properties panel                                             |
+| `U~hnNwoTIQhHwG6F~SVa8g` | Changing the property scope                                  |
+| `zY5A_qejVqXoKQNysnLnpQ` | View Options dialog                                          |
+| `BtsPhviAqnvA_wc44BV0hg` | Note spacing                                                 |
+| `KfoRJnDXwz~6sM_Vdj80zQ` | Adjusting the spacing of individual notes/items              |
 
 ## 1. Voices
 
@@ -83,7 +83,7 @@ Stable Dorico links used below:
    it (`voiceStem`; alone-in-bar stems normal, commit 9e2909eb7). Size S.
 9. **Change a voice's default stem direction, for example voice 2 up.** D:stems › Changing the default stem
    direction of voices; M and S: only per note. App: partly (per-note `marks.stem`, `features/edit-score/model/
-   stems.ts`; there is no per-voice default). Size S.
+stems.ts`; there is no per-voice default). Size S.
 10. **Rests shown per voice, matching rests merged across voices.** D#VQ0~SwmWNHK9SpkjPHh7VQ; M › Adjusting rests;
     S ER › Accidentals and Dots / Rests p.473. App: has it (step 4: numbered voices show rests;
     `notate.ts` `consolidatedRests` writes a `<space>` for a rest matching voice 1). Size S.
@@ -132,7 +132,7 @@ Stable Dorico links used below:
     voice colour); M (toolbar voice buttons). App: has it (caret says its layer and voice,
     `pages/score-editor/model/caret-said.ts`; the overdub message names its voice). Size S.
 27. **Play one voice on its own sound, mute or solo a voice.** D `play_mode/play_mode_tracks_instruments_independent_
-    voice_playback_enabling_t.html` (each voice becomes a voice track); M: no ("It's not yet possible to assign
+voice_playback_enabling_t.html` (each voice becomes a voice track); M: no ("It's not yet possible to assign
     different sounds to individual voices", working-with-multiple-voices); S: no. App: missing. Playback mixes per
     staff (`features/playback/staves.ts` `TrackChoice` play/show/half, `mix.ts` gain/pan per `StaffId`). Size M.
 
@@ -153,7 +153,7 @@ Stable Dorico links used below:
 33. **MIDI step input and recording to notation.** D `write_mode_midi_recording`; M basics/alternative-note-input-
     methods; S p.291 (Flexi-time). App: has it (recorder, `take`, `requantize`). Size S.
 34. **Copy and paste, repeat the selection, swap with the clipboard.** M basics/copy-and-paste; S p.152; D. App:
-    partly (`clip`, `repeat`, `copyTo`; there is no "swap with clipboard"). Size S.
+    has it (checked 2026-12-19: `swapClip`/`canSwapClip`, Edit menu "Swap with clipboard"). The audit's "partly" was wrong.
 35. **Grow the selection by object type** ("select more", "select similar"). M basics/selecting-elements › Selecting
     similar elements; S p.153 (Filters); D (Select More). App: partly (`selectMore`, `MARK_FILTERS` for 5 kinds; no
     "all similar in the score"). Size S.
@@ -317,7 +317,8 @@ distance).
     view); M (hide instrument). App: has it (`TrackChoice.show`, `features/playback/staves.ts`). Size S.
 93. **Show or hide a voice in the view.** See 6. App: missing. Size M.
 94. **Show hidden objects greyed.** D (View › Hidden objects); S p.779 (View › Hidden Objects); M (Show invisible).
-    App: missing (a hidden mark is simply not drawn). Size S.
+    App: has it (checked 2026-12-19: the editor wraps its sheet in `HiddenMarksShown`, and `shared/ui/score/hidden-marks.ts`
+    draws hidden marks and spans with the `hidden-mark` class). The audit's "missing" was wrong.
 95. **Note colours: voice colours, notes out of range, pitch colours.** D:voices; S p.297; M. App: has it
     (`voiceColours`, `outOfRange`, `noteColours`). Size S.
 
@@ -329,18 +330,18 @@ distance).
 98. **Sound or instrument per staff.** M › Mixer; S; D. App: partly (instruments per player, piano/organ/voice/
     other, `types.ts` `INSTRUMENTS`; no sound choice per staff of one player). Size M.
 99. **Independent voice playback** (voice tracks). See 27. App: missing. Size M.
-100. **Repeats and jumps in playback, play on passes.** M notation/repeats/items-across-repeats-and-jumps; D; S.
-     App: has it (unrolled arrangement `arrange-piece.ts`, `passes`). Size S.
+100.  **Repeats and jumps in playback, play on passes.** M notation/repeats/items-across-repeats-and-jumps; D; S.
+      App: has it (unrolled arrangement `arrange-piece.ts`, `passes`). Size S.
 
 ## Counts
 
-| Status | Count |
-| --- | --- |
-| has it | 44 |
-| partly | 41 (with 89, which is 11) |
-| missing | 10 |
-| planned in T8 | 4 (41, 42, 64, 65) |
-| total | 100 |
+| Status        | Count                     |
+| ------------- | ------------------------- |
+| has it        | 44                        |
+| partly        | 41 (with 89, which is 11) |
+| missing       | 10                        |
+| planned in T8 | 4 (41, 42, 64, 65)        |
+| total         | 100                       |
 
 Three features are listed in two areas: 89 is 11, 93 is 6, and 99 is 27. Without those repeats there are
 8 missing and 40 partly.
