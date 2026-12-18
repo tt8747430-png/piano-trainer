@@ -10,18 +10,18 @@ const capital = (word) => word[0].toUpperCase() + word.slice(1)
 function accompaniment(load) {
   const { methodBooks, methodBookOf } = load.book
   const { courseById } = load.course
-  const { figureBook, partOfShelf, patternBook, patternGroups, patternsIn } = load.pattern
+  const { figureBook, partOfShelf, patternGroups, patternsIn, catalogPatterns } = load.pattern
   const figures = figureBook()
   const { patternSample } = load.playback
-  const book = patternBook([])
+  const book = catalogPatterns
   const parts = [...methodBooks().map((each) => each.id), 'styles']
   const partName = (part) => methodBookOf(part)?.name.en ?? load.music.patternPart[part] ?? part
   const rows = patternGroups().flatMap((group) => {
     const part = partOfShelf(group)
-    if (part === 'yours') return []
+    if (part === 'personal') return []
     const stage = methodBookOf(part) ? courseById(part)?.stage : undefined
     return patternsIn(group).flatMap((id) => {
-      const pattern = book.get(id)
+      const pattern = book.item(id)
       if (!pattern) return []
       const notes = patternSample(pattern, book).sounds.flatMap((n) =>
         n.kind === 'note' && (n.part === 'rh' || n.part === 'lh')
@@ -81,6 +81,12 @@ const progressions = (load) =>
     minor: each.minor ?? null,
   }))
 
+function legal({ document }) {
+  const sections = (id) =>
+    document.documentOf(id).sections.map((section) => [section.heading.en, section.text.en])
+  return { privacy: sections('privacy'), terms: sections('terms') }
+}
+
 export async function run(vite, args) {
   const at = args.indexOf('--out')
   const out =
@@ -92,6 +98,7 @@ export async function run(vite, args) {
     pattern: await module('/src/entities/pattern/index.ts'),
     exercise: await module('/src/entities/exercise/index.ts'),
     progressions: await module('/src/entities/progression-library/index.ts'),
+    document: await module('/src/entities/document/index.ts'),
     playback: await module('/src/features/playback/index.ts'),
     music: (await module('/src/shared/i18n/locales/en/music.ts')).music,
     practice: (await module('/src/shared/i18n/locales/en/practice.ts')).practice,
@@ -100,6 +107,7 @@ export async function run(vite, args) {
     'accompaniment.json': accompaniment(load),
     'exercises.json': exercises(load),
     'progressions.json': progressions(load),
+    'legal.json': legal(load),
   }
   mkdirSync(out, { recursive: true })
   for (const [name, data] of Object.entries(files)) {
