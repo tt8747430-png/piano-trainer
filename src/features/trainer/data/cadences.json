@@ -1,0 +1,366 @@
+{
+  "tonic": {
+    "major": {
+      "numeral": "I",
+      "voices": [
+        [0, -12],
+        [1, 4],
+        [2, 7],
+        [0, 12]
+      ]
+    },
+    "minor": {
+      "numeral": "i",
+      "voices": [
+        [0, -12],
+        [1, 3],
+        [2, 7],
+        [0, 12]
+      ]
+    }
+  },
+  "shapes": {
+    "major": {
+      "authentic": {
+        "chords": [
+          {
+            "numeral": "V",
+            "voices": [
+              [0, -17],
+              [2, 2],
+              [0, 7],
+              [1, 11]
+            ]
+          },
+          {
+            "numeral": "I",
+            "voices": [
+              [0, -12],
+              [1, 4],
+              [2, 7],
+              [0, 12]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 0,
+          "inversion": null
+        }
+      },
+      "perfect": {
+        "chords": [
+          {
+            "numeral": "V",
+            "voices": [
+              [0, -17],
+              [2, 2],
+              [0, 7],
+              [1, 11]
+            ]
+          },
+          {
+            "numeral": "I",
+            "voices": [
+              [0, -12],
+              [1, 4],
+              [2, 7],
+              [0, 12]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 0,
+          "inversion": 0
+        }
+      },
+      "imperfect": {
+        "chords": [
+          {
+            "numeral": "V",
+            "voices": [
+              [1, -13],
+              [0, -5],
+              [2, 2],
+              [0, 7]
+            ]
+          },
+          {
+            "numeral": "I",
+            "voices": [
+              [0, -12],
+              [2, -5],
+              [0, 0],
+              [1, 4]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 0,
+          "inversion": 1
+        }
+      },
+      "plagal": {
+        "chords": [
+          {
+            "numeral": "IV",
+            "voices": [
+              [0, -19],
+              [0, 5],
+              [1, 9],
+              [2, 12]
+            ]
+          },
+          {
+            "numeral": "I",
+            "voices": [
+              [0, -12],
+              [1, 4],
+              [2, 7],
+              [0, 12]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 0,
+          "inversion": null
+        }
+      },
+      "half": {
+        "chords": [
+          {
+            "numeral": "IV",
+            "voices": [
+              [0, -7],
+              [2, 0],
+              [0, 5],
+              [1, 9]
+            ]
+          },
+          {
+            "numeral": "V",
+            "voices": [
+              [0, -17],
+              [1, -1],
+              [2, 2],
+              [0, 7]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 1,
+          "inversion": null
+        }
+      },
+      "deceptive": {
+        "chords": [
+          {
+            "numeral": "V",
+            "voices": [
+              [0, -17],
+              [2, 2],
+              [0, 7],
+              [1, 11]
+            ]
+          },
+          {
+            "numeral": "vi",
+            "voices": [
+              [0, -15],
+              [2, 4],
+              [0, 9],
+              [1, 12]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 1,
+          "inversion": null
+        }
+      }
+    },
+    "minor": {
+      "authentic": {
+        "chords": [
+          {
+            "numeral": "V",
+            "voices": [
+              [0, -17],
+              [2, 2],
+              [0, 7],
+              [1, 11]
+            ]
+          },
+          {
+            "numeral": "i",
+            "voices": [
+              [0, -12],
+              [1, 3],
+              [2, 7],
+              [0, 12]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 0,
+          "inversion": null
+        }
+      },
+      "perfect": {
+        "chords": [
+          {
+            "numeral": "V",
+            "voices": [
+              [0, -17],
+              [2, 2],
+              [0, 7],
+              [1, 11]
+            ]
+          },
+          {
+            "numeral": "i",
+            "voices": [
+              [0, -12],
+              [1, 3],
+              [2, 7],
+              [0, 12]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 0,
+          "inversion": 0
+        }
+      },
+      "imperfect": {
+        "chords": [
+          {
+            "numeral": "V",
+            "voices": [
+              [1, -13],
+              [0, -5],
+              [2, 2],
+              [0, 7]
+            ]
+          },
+          {
+            "numeral": "i",
+            "voices": [
+              [0, -12],
+              [2, -5],
+              [0, 0],
+              [1, 3]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 0,
+          "inversion": 1
+        }
+      },
+      "plagal": {
+        "chords": [
+          {
+            "numeral": "iv",
+            "voices": [
+              [0, -19],
+              [0, 5],
+              [1, 8],
+              [2, 12]
+            ]
+          },
+          {
+            "numeral": "i",
+            "voices": [
+              [0, -12],
+              [1, 3],
+              [2, 7],
+              [0, 12]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 0,
+          "inversion": null
+        }
+      },
+      "half": {
+        "chords": [
+          {
+            "numeral": "iv",
+            "voices": [
+              [0, -7],
+              [2, 0],
+              [0, 5],
+              [1, 8]
+            ]
+          },
+          {
+            "numeral": "V",
+            "voices": [
+              [0, -17],
+              [1, -1],
+              [2, 2],
+              [0, 7]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 1,
+          "inversion": null
+        }
+      },
+      "deceptive": {
+        "chords": [
+          {
+            "numeral": "V",
+            "voices": [
+              [0, -17],
+              [2, 2],
+              [0, 7],
+              [1, 11]
+            ]
+          },
+          {
+            "numeral": "VI",
+            "voices": [
+              [0, -16],
+              [2, 3],
+              [0, 8],
+              [1, 12]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 1,
+          "inversion": null
+        }
+      },
+      "phrygian": {
+        "chords": [
+          {
+            "numeral": "iv",
+            "voices": [
+              [1, -16],
+              [2, 0],
+              [0, 5],
+              [1, 8]
+            ]
+          },
+          {
+            "numeral": "V",
+            "voices": [
+              [0, -17],
+              [1, -1],
+              [2, 2],
+              [0, 7]
+            ]
+          }
+        ],
+        "plays": {
+          "at": 0,
+          "inversion": 1
+        }
+      }
+    }
+  }
+}

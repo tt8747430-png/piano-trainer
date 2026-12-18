@@ -1,3 +1,4 @@
+import cadenceRows from '../data/cadences.json'
 import {
   CIRCLE_OF_FIFTHS,
   keySignature,
@@ -22,90 +23,62 @@ export const CADENCES = [
 ] as const
 export type Cadence = (typeof CADENCES)[number]
 
+type Voice = readonly [tone: number, semitones: number]
+
 interface WrittenChord {
   readonly numeral: string
-  readonly voices: readonly (readonly [tone: number, semitones: number])[]
+  readonly voices: readonly Voice[]
+}
+
+interface CadencePlays {
+  readonly at: 0 | 1
+  readonly inversion: number | null
 }
 
 interface CadenceShape {
   readonly chords: readonly [WrittenChord, WrittenChord]
-  readonly plays: { readonly at: 0 | 1; readonly inversion: number | null }
+  readonly plays: CadencePlays
 }
 
-const chord = (numeral: string, ...voices: (readonly [number, number])[]): WrittenChord => ({
-  numeral,
-  voices,
-})
+type Mode = 'major' | 'minor'
 
-const MAJOR_TONIC = chord('I', [0, -12], [1, 4], [2, 7], [0, 12])
-const MINOR_TONIC = chord('i', [0, -12], [1, 3], [2, 7], [0, 12])
-const DOMINANT = chord('V', [0, -17], [2, 2], [0, 7], [1, 11])
+const isCadence = (value: string): value is Cadence => CADENCES.some((each) => each === value)
 
-const perfect = (tonic: WrittenChord): CadenceShape => ({
-  chords: [DOMINANT, tonic],
-  plays: { at: 0, inversion: 0 },
-})
+function writtenOf(row: { numeral: string; voices: readonly (readonly number[])[] }): WrittenChord {
+  if (!parseNumerals(row.numeral)?.length)
+    throw new Error(`Cadences: "${row.numeral}" is not a numeral`)
+  return {
+    numeral: row.numeral,
+    voices: row.voices.map(([tone, semitones, ...rest]): Voice => {
+      if (tone === undefined || semitones === undefined || rest.length > 0 || tone < 0 || tone > 2)
+        throw new Error(`Cadences: ${row.numeral} has a voice that is not [tone 0-2, semitones]`)
+      return [tone, semitones]
+    }),
+  }
+}
 
-const SHAPES: Readonly<Record<'major' | 'minor', Partial<Record<Cadence, CadenceShape>>>> = {
-  major: {
-    authentic: { ...perfect(MAJOR_TONIC), plays: { at: 0, inversion: null } },
-    perfect: perfect(MAJOR_TONIC),
-    imperfect: {
-      chords: [
-        chord('V', [1, -13], [0, -5], [2, 2], [0, 7]),
-        chord('I', [0, -12], [2, -5], [0, 0], [1, 4]),
-      ],
-      plays: { at: 0, inversion: 1 },
-    },
-    plagal: {
-      chords: [chord('IV', [0, -19], [0, 5], [1, 9], [2, 12]), MAJOR_TONIC],
-      plays: { at: 0, inversion: null },
-    },
-    half: {
-      chords: [
-        chord('IV', [0, -7], [2, 0], [0, 5], [1, 9]),
-        chord('V', [0, -17], [1, -1], [2, 2], [0, 7]),
-      ],
-      plays: { at: 1, inversion: null },
-    },
-    deceptive: {
-      chords: [DOMINANT, chord('vi', [0, -15], [2, 4], [0, 9], [1, 12])],
-      plays: { at: 1, inversion: null },
-    },
-  },
-  minor: {
-    authentic: { ...perfect(MINOR_TONIC), plays: { at: 0, inversion: null } },
-    perfect: perfect(MINOR_TONIC),
-    imperfect: {
-      chords: [
-        chord('V', [1, -13], [0, -5], [2, 2], [0, 7]),
-        chord('i', [0, -12], [2, -5], [0, 0], [1, 3]),
-      ],
-      plays: { at: 0, inversion: 1 },
-    },
-    plagal: {
-      chords: [chord('iv', [0, -19], [0, 5], [1, 8], [2, 12]), MINOR_TONIC],
-      plays: { at: 0, inversion: null },
-    },
-    half: {
-      chords: [
-        chord('iv', [0, -7], [2, 0], [0, 5], [1, 8]),
-        chord('V', [0, -17], [1, -1], [2, 2], [0, 7]),
-      ],
-      plays: { at: 1, inversion: null },
-    },
-    deceptive: {
-      chords: [DOMINANT, chord('VI', [0, -16], [2, 3], [0, 8], [1, 12])],
-      plays: { at: 1, inversion: null },
-    },
-    phrygian: {
-      chords: [
-        chord('iv', [1, -16], [2, 0], [0, 5], [1, 8]),
-        chord('V', [0, -17], [1, -1], [2, 2], [0, 7]),
-      ],
-      plays: { at: 0, inversion: 1 },
-    },
-  },
+function shapesOf(mode: Mode): Readonly<Partial<Record<Cadence, CadenceShape>>> {
+  return Object.fromEntries(
+    Object.entries(cadenceRows.shapes[mode]).map(([cadence, row]) => {
+      const [first, last, ...more] = row.chords
+      const { at, inversion } = row.plays
+      if (!isCadence(cadence)) throw new Error(`Cadences: no cadence "${cadence}"`)
+      if (!first || !last || more.length > 0)
+        throw new Error(`Cadence "${cadence}" needs two chords`)
+      if (at !== 0 && at !== 1) throw new Error(`Cadence "${cadence}" plays chord 0 or 1`)
+      return [cadence, { chords: [writtenOf(first), writtenOf(last)], plays: { at, inversion } }]
+    }),
+  )
+}
+
+const TONIC: Readonly<Record<Mode, WrittenChord>> = {
+  major: writtenOf(cadenceRows.tonic.major),
+  minor: writtenOf(cadenceRows.tonic.minor),
+}
+
+const SHAPES: Readonly<Record<Mode, Partial<Record<Cadence, CadenceShape>>>> = {
+  major: shapesOf('major'),
+  minor: shapesOf('minor'),
 }
 
 interface VoicedKey {
@@ -155,15 +128,12 @@ export function voiceCadence(cadence: Cadence, key: Key): CadenceVoicing {
   if (!shape) throw new RangeError(`A ${key.minor ? 'minor' : 'major'} key has no ${cadence}`)
   const [first, last] = shape.chords
   return {
-    tonic: voice(key.minor ? MINOR_TONIC : MAJOR_TONIC, key),
+    tonic: voice(TONIC[key.minor ? 'minor' : 'major'], key),
     chords: [voice(first, key), voice(last, key)],
   }
 }
 
-export function cadencePlays(
-  cadence: Cadence,
-  key: Key,
-): { readonly at: 0 | 1; readonly inversion: number | null } {
+export function cadencePlays(cadence: Cadence, key: Key): CadencePlays {
   const shape = shapeOf(cadence, key)
   if (!shape) throw new RangeError(`A ${key.minor ? 'minor' : 'major'} key has no ${cadence}`)
   return shape.plays
