@@ -11,14 +11,14 @@ export function editFolder(
   store: LibraryStore,
   catalog: LibraryCatalog,
   id: CollectionId,
-  { name, picture, paint }: FolderLook & { name: string | undefined },
+  change: { readonly name?: string; readonly look?: FolderLook },
 ): void {
-  const kept = name === undefined ? undefined : folderName(name)
+  const name = change.name === undefined ? null : folderName(change.name)
   edit.editLibrary(store, catalog, (layout) =>
     edit.changeFolder(layout, id, (folder) => ({
       ...folder,
-      look: { picture, paint },
-      name: kept ?? folder.name,
+      look: change.look ?? folder.look,
+      name: name ?? folder.name,
     })),
   )
 }

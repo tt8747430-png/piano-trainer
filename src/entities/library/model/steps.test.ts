@@ -128,8 +128,14 @@ describe('the library store’s steps', () => {
     expect(foldersBecomeCollections('broken')).toBe('broken')
   })
 
-  it('makes every folder, archived ones too, a song collection', () => {
-    const catalog = { id: 'hymns', parent: 'folder-2', picture: 'book', paint: 'sky', songs: [] }
+  it('makes the learner’s folders song collections, and a catalog one’s place view state', () => {
+    const catalog = {
+      id: 'hymns',
+      parent: 'folder-2',
+      picture: 'book',
+      paint: 'sky',
+      songs: ['h1'],
+    }
     expect(
       foldersBecomeCollections({
         folders: [{ ...FOLDER, parent: null, songs: ['bz1'] }, catalog],
@@ -153,15 +159,9 @@ describe('the library store’s steps', () => {
           parent: null,
           items: ['bz1'],
         },
-        {
-          id: 'hymns',
-          kind: 'songs',
-          name: '',
-          look: { picture: 'book', paint: 'sky' },
-          parent: 'folder-2',
-          items: [],
-        },
       ],
+      placements: [{ id: 'hymns', parent: 'folder-2', items: ['h1'] }],
+      folderOrder: ['folder-2', 'hymns'],
       archive: [
         { kind: 'song', id: 'bz3' },
         {

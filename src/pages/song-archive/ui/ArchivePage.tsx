@@ -1,7 +1,12 @@
 import { RotateCcw, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useLibraryLayout, type ShelvedEntry, type ShelvedFolder } from '@/entities/library'
+import {
+  useCollections,
+  useLibraryLayout,
+  type ShelvedEntry,
+  type ShelvedFolder,
+} from '@/entities/library'
 import { useSongsRepository, type PieceId } from '@/entities/piece'
 import { DeleteFolderAsk, useLibraryActs } from '@/features/manage-items'
 import { ArchiveEmpty } from './ArchiveEmpty'
@@ -15,8 +20,11 @@ export function ArchivePage() {
   const { archive } = useLibraryLayout()
   const acts = useLibraryActs()
   const songs = useSongsRepository()
+  const collections = useCollections('songs')
   const removable = (entry: ShelvedEntry) =>
-    entry.kind === 'song' ? songs.editing(entry.id) !== undefined : !entry.folder.builtIn
+    entry.kind === 'song'
+      ? songs.editing(entry.id) !== undefined
+      : collections.editing(entry.folder.id) !== undefined
   const [deletingFolder, setDeletingFolder] = useState<ShelvedFolder | null>(null)
   const restore = (entry: ShelvedEntry) =>
     entry.kind === 'song' ? acts.restore([entry.id]) : acts.restoreFolder(entry.folder)

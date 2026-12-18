@@ -1,7 +1,7 @@
 import type { PieceId } from '@/entities/piece/@x/library'
 import { isOneOf } from '@/shared/lib'
 import type { Paint } from '@/shared/ui'
-import type { Collection, CollectionId } from './collection'
+import type { CollectionId, SavedCollection } from './collection'
 
 export const FOLDER_PICTURES = [
   'music',
@@ -34,9 +34,17 @@ export interface FolderLook {
   readonly paint: FolderPaint
 }
 
-export interface SongCollection extends Collection<'songs'> {
+export interface SongCollection extends SavedCollection<'songs'> {
   readonly look: FolderLook
 }
+
+export interface Placement {
+  readonly id: CollectionId
+  readonly parent: CollectionId | null
+  readonly items: readonly PieceId[]
+}
+
+export type ShelfRecord = SongCollection | Placement
 
 export interface SongPlace {
   readonly folder: CollectionId | null
@@ -52,8 +60,8 @@ export type ArchiveEntry =
     }
   | {
       readonly kind: 'folder'
-      readonly folder: SongCollection
-      readonly subfolders: readonly SongCollection[]
+      readonly folder: ShelfRecord
+      readonly subfolders: readonly ShelfRecord[]
       readonly index: number
       readonly at: number
     }

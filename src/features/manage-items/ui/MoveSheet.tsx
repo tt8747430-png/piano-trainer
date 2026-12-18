@@ -8,6 +8,7 @@ import {
   subtreeIds,
   useFolderName,
   useLibraryLayout,
+  useCollections,
   usePermissions,
   type CollectionId,
   type LibraryLayout,
@@ -137,12 +138,14 @@ function MovePicker({
   const layout = useLibraryLayout()
   const nameOf = useFolderName()
   const permits = usePermissions()
+  const collections = useCollections('songs')
   const here = hereOf(layout, moving)
   const barred = new Set(moving.folders.flatMap((id) => subtreeIds(layout.folders, id)))
   const barredWhy = (folder: ShelvedFolder) =>
     barred.has(folder.id)
       ? t('move.intoItself')
-      : here !== folder.id && !permits('moveIn', { builtIn: folder.builtIn })
+      : here !== folder.id &&
+          !permits('moveIn', { editable: collections.editing(folder.id) !== undefined })
         ? t('move.appsFolder')
         : null
   const [shut, setShut] = useState<ReadonlySet<CollectionId>>(new Set())

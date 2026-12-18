@@ -1,18 +1,34 @@
 import { songCollections, type Entry } from '@/entities/piece/@x/library'
 import type { LibraryCatalog } from './arrangement'
-import { DEFAULT_FOLDER_LOOK } from './types'
+import type { Collection } from './collection'
+import { DEFAULT_FOLDER_LOOK, type FolderLook } from './types'
 
-const collections = (): LibraryCatalog['collections'] =>
-  songCollections().map(({ id, look, entries }) => ({
-    id,
-    kind: 'songs',
-    name: '',
-    look: look ?? DEFAULT_FOLDER_LOOK,
-    parent: null,
-    items: entries.map((entry) => entry.id),
-  }))
+export interface CatalogSongCollection extends Collection<'songs'> {
+  readonly look: FolderLook
+}
+
+let held:
+  | { from: ReturnType<typeof songCollections>; collections: readonly CatalogSongCollection[] }
+  | undefined
+
+export function catalogSongCollections(): readonly CatalogSongCollection[] {
+  const from = songCollections()
+  if (held?.from !== from)
+    held = {
+      from,
+      collections: from.map(({ id, name, look, entries }) => ({
+        id,
+        kind: 'songs',
+        name,
+        look: look ?? DEFAULT_FOLDER_LOOK,
+        parent: null,
+        items: entries.map((entry) => entry.id),
+      })),
+    }
+  return held.collections
+}
 
 export const libraryCatalog = (keptSongs: readonly Pick<Entry, 'id'>[]): LibraryCatalog => ({
-  collections: collections(),
+  collections: catalogSongCollections(),
   keptSongs: keptSongs.map((song) => song.id),
 })

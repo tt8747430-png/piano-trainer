@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import { libraryCatalog, useLibraryStoreApi } from '@/entities/library'
+import { libraryCatalog, useCollections, useLibraryStoreApi } from '@/entities/library'
 import { editableSongs, useSongsRepository } from '@/entities/piece'
-import { deleteFolder, trashSongs } from '@/features/manage-items'
+import { trashSongs } from '@/features/manage-items'
 import { ConfirmDialog } from '@/shared/ui'
 import type { LibraryPage } from '../model/use-library-page'
 
@@ -9,6 +9,7 @@ export function DeleteAsk({ page }: { page: LibraryPage }) {
   const { t } = useTranslation('songs')
   const library = useLibraryStoreApi()
   const repository = useSongsRepository()
+  const collections = useCollections('songs')
   const { pending, select } = page
   const open = pending?.kind === 'delete-chosen'
   const songs = open ? select.songs : []
@@ -32,7 +33,7 @@ export function DeleteAsk({ page }: { page: LibraryPage }) {
       cancel={t('deleting.cancel')}
       onConfirm={() => {
         const catalog = libraryCatalog(editableSongs(repository))
-        for (const folder of folders) deleteFolder(library, catalog, folder.id)
+        for (const folder of folders) collections.editing(folder.id)?.remove(folder.id)
         trashSongs(library, catalog, songs)
         select.exit()
         page.close()

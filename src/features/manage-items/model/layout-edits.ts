@@ -35,7 +35,7 @@ export function editLibrary(
   change: (layout: LibraryLayout) => LibraryLayout,
 ): void {
   const layout = arrangeLibrary(store.getState(), catalog)
-  store.setState(savedLayout(change(layout)))
+  store.setState(savedLayout(change(layout), catalog))
 }
 
 const insert = <T>(list: readonly T[], at: number, items: readonly T[]): T[] => [
@@ -301,6 +301,7 @@ export function dropFolder(
   at: number,
 ): LibraryLayout {
   const personal = new Set(catalog.keptSongs)
+  const fromCatalog = new Set(catalog.collections.map((collection) => collection.id))
   const collectionOf = new Map(
     catalog.collections.flatMap((collection) =>
       collection.items.map((song) => [song, collection.id] as const),
@@ -321,7 +322,7 @@ export function dropFolder(
   )
   const kept = dropping.flatMap((folder): ShelvedEntry[] => {
     const songs = folder.items.filter((song) => !personal.has(song))
-    if (folder.builtIn)
+    if (fromCatalog.has(folder.id))
       return [
         {
           kind: 'folder',

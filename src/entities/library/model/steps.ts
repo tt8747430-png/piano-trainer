@@ -1,5 +1,6 @@
 import { renameSong } from '@/entities/piece/@x/library'
 import { isRecord, unchangedSave } from '@/shared/lib'
+import { isFolderId } from './collection'
 
 const SETLIST_ID = /^set-([1-9]\d*)$/
 
@@ -94,35 +95,44 @@ export function personalSongIds(saved: unknown): unknown {
   }
 }
 
-function collectionOfFolder(folder: unknown): unknown {
+function recordOfFolder(folder: unknown): unknown {
   if (!isRecord(folder)) return folder
   const { name, picture, paint, songs, ...rest } = folder
+  if (!isFolderId(folder.id)) return { id: folder.id, parent: folder.parent ?? null, items: songs }
   return {
     ...rest,
     kind: 'songs',
-    name: typeof name === 'string' ? name : '',
+    name,
     look: { picture, paint },
     items: songs,
   }
 }
 
-function archivedCollections(entry: unknown): unknown {
+function archivedRecords(entry: unknown): unknown {
   if (!isRecord(entry) || entry.kind !== 'folder') return entry
   const { folder, subfolders } = entry
   return {
     ...entry,
-    folder: collectionOfFolder(folder),
-    ...(Array.isArray(subfolders) ? { subfolders: subfolders.map(collectionOfFolder) } : {}),
+    folder: recordOfFolder(folder),
+    ...(Array.isArray(subfolders) ? { subfolders: subfolders.map(recordOfFolder) } : {}),
   }
 }
 
 export function foldersBecomeCollections(saved: unknown): unknown {
   if (!isRecord(saved)) return saved
   const { folders, archive, ...rest } = saved
+  const list = Array.isArray(folders) ? folders : []
+  const ids = list.flatMap((folder: unknown) => (isRecord(folder) ? [folder.id] : []))
   return {
     ...rest,
-    collections: mapped(folders, collectionOfFolder),
-    ...(archive === undefined ? {} : { archive: mapped(archive, archivedCollections) }),
+    collections: list
+      .filter((folder: unknown) => isRecord(folder) && isFolderId(folder.id))
+      .map(recordOfFolder),
+    placements: list
+      .filter((folder: unknown) => isRecord(folder) && !isFolderId(folder.id))
+      .map(recordOfFolder),
+    folderOrder: ids,
+    ...(archive === undefined ? {} : { archive: mapped(archive, archivedRecords) }),
   }
 }
 

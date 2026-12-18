@@ -53,12 +53,12 @@ export function NewSongSheet({
   open,
   onOpenChange,
   folder,
-  builtIn,
+  collection,
 }: {
   open: boolean
   onOpenChange: (open: boolean) => void
   folder: CollectionId | null
-  builtIn?: string | undefined
+  collection?: string | undefined
 }) {
   const { t } = useTranslation('songs')
   const newSongId = useId()
@@ -105,7 +105,7 @@ export function NewSongSheet({
   const submit = (event: FormEvent) => {
     event.preventDefault()
     if (!named || making) return
-    if (builtIn) void makeBuiltIn(builtIn)
+    if (collection) void makeBuiltIn(collection)
     else make()
   }
   return (

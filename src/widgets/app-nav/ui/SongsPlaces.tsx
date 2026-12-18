@@ -6,7 +6,7 @@ import {
   FOLDER_PAINTS,
   useFolderName,
   useLibraryLayout,
-  usePermissions,
+  useCollectionMaking,
   playlistPaint,
 } from '@/entities/library'
 import { FolderSheet, type FolderSheetTarget } from '@/features/manage-items'
@@ -49,7 +49,7 @@ export function SongsPlaces() {
   const here = useSongsPlace()
   const layout = useLibraryLayout()
   const nameOf = useFolderName()
-  const permits = usePermissions()
+  const folderMaking = useCollectionMaking('songs')
   const navigate = useNavigate()
   const { data } = useGroupsData()
   const [making, setMaking] = useState<FolderSheetTarget | null>(null)
@@ -73,7 +73,7 @@ export function SongsPlaces() {
         <span className="flex-1 text-footnote font-semibold text-muted-foreground">
           {t('folder.list')}
         </span>
-        {permits('addFolder', { builtIn: false }) ? (
+        {folderMaking ? (
           <button
             type="button"
             aria-label={t('folder.new')}

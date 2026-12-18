@@ -6,15 +6,13 @@ import { CountSort, Row } from '@/shared/ui'
 import {
   folderArchive,
   LIBRARY_SORTS,
-  libraryCatalog,
   SORT_DIRECTIONS,
+  useCollections,
   useFolderName,
-  useLibraryStoreApi,
   usePermissions,
   type ShelvedFolder,
 } from '@/entities/library'
-import { editableSongs, useSongsRepository } from '@/entities/piece'
-import { editFolder, FolderEditPanel, type FolderEdit } from '@/features/manage-items'
+import { FolderEditPanel, type FolderEdit } from '@/features/manage-items'
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useSongDrop } from '@/features/files'
 import { useImportInto } from '../model/use-import-into'
@@ -60,20 +58,19 @@ export function LibraryScreen({
   const clear = () =>
     void navigate({ to: '.', search: (was) => ({ ...was, q: '' }), replace: true })
   const { view } = page
-  const store = useLibraryStoreApi()
-  const songs = useSongsRepository()
+  const collections = useCollections('songs')
   const permits = usePermissions()
   const setSearch = useSetSearch<FolderSearch>()
-  const renames = folder !== null && permits('renameFolder', { builtIn: folder.builtIn })
+  const folderEditing = folder ? collections.editing(folder.id) : undefined
+  const renames =
+    folder !== null && permits('renameFolder', { editable: folderEditing !== undefined })
   const [draft, setDraft] = useState<FolderEdit | null>(null)
   const editing: FolderEdit | null =
     folder && renames && inEdit ? (draft ?? { name: '', look: folder.look }) : null
   const done = () => {
-    if (folder && editing) {
-      editFolder(store, libraryCatalog(editableSongs(songs)), folder.id, {
-        name: editing.name.trim() || folder.name,
-        ...editing.look,
-      })
+    if (folder && editing && folderEditing) {
+      if (editing.name.trim()) folderEditing.rename(folder.id, editing.name)
+      folderEditing.setLook(folder.id, editing.look)
     }
     setDraft(null)
     setSearch({ edit: false })

@@ -3,7 +3,6 @@ import { useNavigate } from '@tanstack/react-router'
 import { useCallback, useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  isFolderId,
   libraryCatalog,
   selectDirection,
   selectFavourites,
@@ -12,6 +11,7 @@ import {
   useLibrary,
   useLibraryLayout,
   useLibraryStoreApi,
+  useCollections,
   usePermissions,
   type CollectionId,
   type LibraryAct,
@@ -45,7 +45,7 @@ export type Chosen = `folder:${CollectionId}` | `song:${PieceId}`
 export const folderKey = (id: CollectionId): Chosen => `folder:${id}`
 export const songKey = (id: PieceId): Chosen => `song:${id}`
 export const isChosen = (key: string): key is Chosen =>
-  key.startsWith('song:') || (key.startsWith('folder:') && isFolderId(key.slice('folder:'.length)))
+  key.startsWith('song:') || key.startsWith('folder:')
 
 export type Pending =
   | { readonly kind: 'move'; readonly moving: Moving; readonly what: string }
@@ -95,6 +95,7 @@ export function useLibraryPage(
   const folderName = useFolderName()
   const acts = useLibraryActs()
   const permits = usePermissions()
+  const collections = useCollections('songs')
   const navigate = useNavigate()
   const forget = useForgetScreens()
   const [pending, setPending] = useState<Pending | null>(null)
@@ -158,11 +159,13 @@ export function useLibraryPage(
   )
   const chosenFolders = layout.folders.filter((each) => inSight.includes(folderKey(each.id)))
   const catalog = () => libraryCatalog(editableSongs(songs))
-  const may = (act: LibraryAct) => permits(act, { builtIn: folder?.builtIn ?? false })
+  const editable = (id: CollectionId) => collections.editing(id) !== undefined
+  const may = (act: LibraryAct) =>
+    permits(act, { editable: folder === null || editable(folder.id) })
   const mayOnFolder = (act: LibraryAct, each: ShelvedFolder) =>
-    permits(act, { builtIn: each.builtIn })
+    permits(act, { editable: editable(each.id) })
   const mayDelete = (id: PieceId) =>
-    permits('deleteSong', { builtIn: songs.editing(id) === undefined })
+    permits('deleteSong', { editable: songs.editing(id) !== undefined })
   const accepts = (
     songs: readonly PieceId[],
     folders: readonly ShelvedFolder[],
@@ -170,7 +173,9 @@ export function useLibraryPage(
   ) => {
     if ('into' in target) {
       const into = layout.folders.find((each) => each.id === target.into)
-      return into !== undefined && may('moveOut') && permits('moveIn', { builtIn: into.builtIn })
+      return (
+        into !== undefined && may('moveOut') && permits('moveIn', { editable: editable(into.id) })
+      )
     }
     if (target.zone === 'out') return may('moveOut')
     return (

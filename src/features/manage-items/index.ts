@@ -1,6 +1,5 @@
-export { deleteFolder } from './delete-folder'
 export { emptyTrash } from './empty-trash'
-export { editFolder } from './edit-folder'
+export { songCollectionSource } from './song-collections'
 export { setSongDetails } from './set-song-details'
 
 export { moveTo, type Moving } from './move-to'
@@ -22,7 +21,6 @@ export { markPracticeUsed } from './mark-used'
 export { useMarkPracticeUsed } from './model/use-mark-used'
 export { togglePracticeFavourite } from './toggle-practice-favourite'
 export { PracticeFavouriteButton } from './ui/PracticeFavouriteButton'
-export { arrangeLibrary, makeLibraryFolder } from './arrange-library'
 
 export { togglePatternFavourite } from './toggle-pattern-favourite'
 export { toggleHidden } from './toggle-hidden'

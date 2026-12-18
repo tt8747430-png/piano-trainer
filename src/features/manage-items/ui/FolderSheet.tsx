@@ -3,19 +3,15 @@ import { useTranslation } from 'react-i18next'
 import {
   FOLDER_NAME_MAX,
   FOLDER_PAINTS,
-  libraryCatalog,
+  useCollectionMaking,
   useFolderName,
   useLibraryLayout,
-  useLibraryStoreApi,
   type CollectionId,
   type FolderLook,
-  type PersonalCollectionId,
 } from '@/entities/library'
-import { editableSongs, useSongsRepository } from '@/entities/piece'
 import { nextName } from '@/shared/lib'
 import { MakeSheet, NameField } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
-import { makeFolder } from '../make-folder'
 
 export interface FolderSheetTarget {
   readonly kind: 'new'
@@ -29,7 +25,7 @@ export function FolderSheet({
 }: {
   target: FolderSheetTarget | null
   onOpenChange: (open: boolean) => void
-  onMade?: (id: PersonalCollectionId) => void
+  onMade?: (id: CollectionId) => void
 }) {
   const { t } = useTranslation('songs')
   return (
@@ -56,7 +52,7 @@ export function FolderSheet({
   )
 }
 
-export function NewFolderPage({ onMade }: { onMade: (id: PersonalCollectionId) => void }) {
+export function NewFolderPage({ onMade }: { onMade: (id: CollectionId) => void }) {
   const { t } = useTranslation('songs')
   return (
     <div className="flex flex-col gap-6">
@@ -80,11 +76,10 @@ function FolderForm({
   onDone,
 }: {
   target: FolderSheetTarget
-  onDone: (id: PersonalCollectionId | null) => void
+  onDone: (id: CollectionId | null) => void
 }) {
   const { t } = useTranslation('songs')
-  const store = useLibraryStoreApi()
-  const songs = useSongsRepository()
+  const making = useCollectionMaking('songs')
   const layout = useLibraryLayout()
   const nameOf = useFolderName()
   const suggestion = nextName(
@@ -99,10 +94,7 @@ function FolderForm({
   const typed = name.trim()
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const catalog = libraryCatalog(editableSongs(songs))
-    onDone(
-      makeFolder(store, catalog, { name: typed || suggestion, ...look }, { parent: target.parent }),
-    )
+    onDone(making?.create({ name: typed || suggestion, look, parent: target.parent }) ?? null)
   }
   return (
     <form id={FOLDER_FORM} onSubmit={submit} className="flex flex-col gap-6">

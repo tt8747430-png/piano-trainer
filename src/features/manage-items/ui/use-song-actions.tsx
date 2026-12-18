@@ -1,7 +1,7 @@
 import { Archive, ArchiveRestore, FolderInput } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { placeIn, useLibraryLayout, usePermissions } from '@/entities/library'
+import { placeIn, useCollections, useLibraryLayout, usePermissions } from '@/entities/library'
 import { entryTitles, type Entry } from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import type { MenuAction } from '@/shared/ui'
@@ -17,6 +17,7 @@ export function useSongActions(entry: Entry): {
   const layout = useLibraryLayout()
   const acts = useLibraryActs()
   const permits = usePermissions()
+  const collections = useCollections('songs')
   const [moving, setMoving] = useState(false)
   const place = placeIn(layout, entry.id)
   const archived = place === 'archived'
@@ -24,7 +25,9 @@ export function useSongActions(entry: Entry): {
     place && place !== 'archived' && place.folder
       ? layout.folders.find((each) => each.id === place.folder)
       : undefined
-  const movable = permits('moveOut', { builtIn: folder?.builtIn ?? false })
+  const movable = permits('moveOut', {
+    editable: folder === undefined || collections.editing(folder.id) !== undefined,
+  })
   const actions: MenuAction[] = archived
     ? [
         {

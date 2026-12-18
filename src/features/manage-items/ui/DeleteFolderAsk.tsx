@@ -1,13 +1,7 @@
 import { useTranslation } from 'react-i18next'
-import {
-  libraryCatalog,
-  useFolderName,
-  useLibraryStoreApi,
-  type ShelvedFolder,
-} from '@/entities/library'
-import { editableSongs, useSongsRepository } from '@/entities/piece'
+import { useCollections, useFolderName, type ShelvedFolder } from '@/entities/library'
+import { useSongsRepository } from '@/entities/piece'
 import { ConfirmDialog } from '@/shared/ui'
-import { deleteFolder } from '../delete-folder'
 
 export function DeleteFolderAsk({
   folder,
@@ -19,18 +13,16 @@ export function DeleteFolderAsk({
   onDeleted?: () => void
 }) {
   const { t } = useTranslation('songs')
-  const library = useLibraryStoreApi()
   const songs = useSongsRepository()
+  const editing = useCollections('songs').editing(folder?.id ?? '')
   const nameOf = useFolderName()
   const personal = folder?.items.filter((id) => songs.editing(id) !== undefined).length ?? 0
   const app = (folder?.items.length ?? 0) - personal
   const says = folder
     ? [
-        folder.builtIn
-          ? t('folder.deleting.builtIn', { count: app })
-          : t('folder.deleting.personal'),
+        editing ? t('folder.deleting.personal') : t('folder.deleting.builtIn', { count: app }),
         personal > 0 ? t('folder.deleting.personalSongs', { count: personal }) : null,
-        !folder.builtIn && app > 0 ? t('folder.deleting.appSongs', { count: app }) : null,
+        editing && app > 0 ? t('folder.deleting.appSongs', { count: app }) : null,
       ].filter((line) => line !== null)
     : []
   return (
@@ -44,7 +36,7 @@ export function DeleteFolderAsk({
       onConfirm={() => {
         if (!folder) return
         onDeleted?.()
-        deleteFolder(library, libraryCatalog(editableSongs(songs)), folder.id)
+        editing?.remove(folder.id)
       }}
     />
   )

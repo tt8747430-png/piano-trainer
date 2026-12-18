@@ -62,7 +62,7 @@ export function LibraryDialogs({
         open={pending?.kind === 'new-song' && (pending.record !== true || collection !== undefined)}
         onOpenChange={shut}
         folder={folder?.id ?? null}
-        builtIn={collection}
+        collection={collection}
       />
       <RecordSheet
         open={pending?.kind === 'new-song' && pending.record === true && collection === undefined}
