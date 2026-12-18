@@ -10,11 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: audit done, 18 parity items queued; now MusicXML span positions; step 5 agent running
-- Checklist: Whole plan 9/38 (24%) · now T8 (4/9 steps)
-- Steps: T8 steps 1-4 and shipping them (100%); Step 4 leftovers: lone-voice stems, one rest (100%); Audit voices and score options vs Dorico (100%); Step 5: text styles (agent running) (15%); Step 6: pages and layout (0%); Step 7: instrument changes and divisi (0%); Step 8: flows, several pieces in a project (0%); Step 9: versions share their music (0%)
+- Reached: parity 1-2 done; next parity 3 (rests in voices 2-4 as items); step 5 agent at 59 files
+- Checklist: Whole plan 11/56 (20%) · now T8 + voice parity
+- Steps: T8 steps 1-4, leftovers, shipping (100%); Audit vs Dorico: 18 parity items queued (100%); Parity 1-2: show voices, swap pairs, stems (100%); Step 5: text styles (agent running) (60%); Parity 3: rests in voices 2-4 as items (5%); Parity 4-7: implode, cross-staff, voice playback (0%); T8 steps 6-9: pages, instruments, flows (0%); Parity 8-18: engraving and notation options (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-19; local session) "When you make a translation, make sure that you use proper translations, not like this slop. Как у нотоносца" (Fixed every ru string of the night; standing rule in memory: natural musician's Russian, from the meaning.)
+- [ ] (owner, 2026-12-19; local session) "Report your progress." (Answered.)
 - [ ] (owner, 2026-12-18; local session) "You should do as much work as possible and test less, or at least test only once before merging with main, and not everything tested because it's very slow." (Standing rule: per change run only its own test file; typecheck, lint and the full suites once, before a merge to main.)
 - [ ] (owner, 2026-12-18; local session) "How many commits, how many lines of code, and how much work did you do in the last hour? You should prove your work." (Answered with git log counts: last hour 3 commits +128/-9; last 3 hours 32 commits +3578/-808.)
 - [ ] (owner, 2026-12-18; local session) "Why does it take so long, and what did you do the last hour? Why does it take so long, huh? Did you stop? What happened?" (Answer: not stopped; five fixes; slow because two agents loaded the machine, a 10-minute wait on agents, and the full suite after each small fix. Rule now: no waiting on agents; targeted tests per item, full suite before a merge.)
