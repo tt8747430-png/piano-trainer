@@ -1,7 +1,8 @@
 import {
   isOwnLessonId,
-  OWN_LINE_MAX,
+  ownLine,
   ownName,
+  ownText,
   type OwnCourse,
   type OwnLessonsStore,
 } from '@/entities/own-lessons'
@@ -13,8 +14,8 @@ export function saveOwnCourse(store: OwnLessonsStore, course: OwnCourse): boolea
   const own = new Set<string>(lessons.map((lesson) => lesson.id))
   const kept: OwnCourse = {
     ...course,
-    title: ownName(course.title) ?? was.title,
-    line: course.line.slice(0, OWN_LINE_MAX),
+    title: ownText(course.title, ownName) ?? was.title,
+    line: ownText(course.line, ownLine) ?? was.line,
     lessons: [...new Set(course.lessons)].filter((id) => !isOwnLessonId(id) || own.has(id)),
   }
   store.setState({ courses: courses.map((each) => (each.id === course.id ? kept : each)) })

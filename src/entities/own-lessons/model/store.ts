@@ -5,17 +5,19 @@ import {
   isOwnCourseId,
   isOwnLessonId,
   MOST_OWN,
-  OWN_LINE_MAX,
+  ownLine,
   ownLook,
   ownName,
   ownNumber,
+  ownText,
   type OwnCourse,
   type OwnLesson,
   type OwnLessonId,
 } from './types'
+import { OWN_LESSONS_STEPS } from './steps'
 
 export const OWN_LESSONS_STORAGE_KEY = 'pt-own-lessons'
-export const OWN_LESSONS_VERSION = 1
+export const OWN_LESSONS_VERSION = 2
 
 export interface OwnLessonsState {
   readonly lessons: readonly OwnLesson[]
@@ -52,6 +54,7 @@ export const createOwnLessonsStore = (
       version: OWN_LESSONS_VERSION,
       initial: INITIAL_OWN_LESSONS,
       read: (saved) => sanitize(saved, report),
+      steps: OWN_LESSONS_STEPS,
       write: ({ unread, ...state }) => ({
         ...state,
         lessons: [...state.lessons, ...unread.map((lesson) => lesson.saved)],
@@ -84,7 +87,7 @@ function ownLesson(saved: unknown, report: Report): ReadLesson | null {
 function ownCourse(saved: unknown, own: ReadonlySet<OwnLessonId>): OwnCourse | null {
   if (!isRecord(saved)) return null
   const { id, title, line, look, lessons } = saved
-  const name = typeof title === 'string' ? ownName(title) : null
+  const name = ownText(title, ownName)
   if (!isOwnCourseId(id) || !name) return null
   const refs = (Array.isArray(lessons) ? lessons : []).filter(
     (ref): ref is string => isLessonRef(ref) && (!isOwnLessonId(ref) || own.has(ref)),
@@ -92,7 +95,7 @@ function ownCourse(saved: unknown, own: ReadonlySet<OwnLessonId>): OwnCourse | n
   return {
     id,
     title: name,
-    line: typeof line === 'string' ? line.trim().slice(0, OWN_LINE_MAX) : '',
+    line: ownText(line, ownLine) ?? { en: '', ru: '' },
     look: ownLook(look),
     lessons: [...new Set(refs)],
   }

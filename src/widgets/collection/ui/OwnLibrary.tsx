@@ -186,6 +186,7 @@ function OwnCourseItem({
   onPick: () => void
 }) {
   const { t } = useTranslation('learn')
+  const locale = useLocale()
   const learned = useProgress(selectLearned)
   const listed = ownCourseLessons(course, lessons)
   const done = listed.filter(({ lesson }) => isLearned(learned, lessonStepId(lesson.id))).length
@@ -199,14 +200,17 @@ function OwnCourseItem({
     mine ? lessons.filter((each) => each.id === lesson.id) : [],
   )
   const paint = PAINT[course.look.paint].fill
-  const actions = useOwnRowActions({ kind: 'course', id: course.id }, course.title)
+  const actions = useOwnRowActions(
+    { kind: 'course', id: course.id },
+    localText(course.title, locale),
+  )
   return (
     <Row
       fold
       picking={picking}
       picked={picked}
       onPick={onPick}
-      name={course.title}
+      name={localText(course.title, locale)}
       indent={
         <button
           type="button"
@@ -242,13 +246,19 @@ function OwnCourseItem({
             <Library className="size-5" />
           </span>
           <span className="flex min-w-0 flex-1 flex-col gap-0.5">
-            <span className="font-semibold text-pretty">{course.title}</span>
+            <span className="font-semibold text-pretty">{localText(course.title, locale)}</span>
             <span className="text-sm text-muted-foreground lg:hidden">{facts.join(' · ')}</span>
           </span>
         </Link>
       }
       columns={[length, t('own.learnedOf', { done, total: listed.length })]}
-      more={<MoreMenu on="row" label={t('own.more', { title: course.title })} actions={actions} />}
+      more={
+        <MoreMenu
+          on="row"
+          label={t('own.more', { title: localText(course.title, locale) })}
+          actions={actions}
+        />
+      }
     />
   )
 }
@@ -291,9 +301,10 @@ export function OwnLibrary({
       : order(
           courses.filter(
             (course) =>
-              matches(course.title) || lessonsOf(course).some((l) => matches(lessonName(l))),
+              matches(localText(course.title, locale)) ||
+              lessonsOf(course).some((l) => matches(lessonName(l))),
           ),
-          (course) => course.title,
+          (course) => localText(course.title, locale),
         )
   const shownLessons =
     kind === 'courses'
@@ -339,7 +350,10 @@ export function OwnLibrary({
     let courseCount = 0
     for (const id of courseIds) {
       const course = courses.find((each) => each.id === id)
-      if (course && duplicateOwnCourse(store, id, t('own.copyName', { name: course.title })))
+      if (
+        course &&
+        duplicateOwnCourse(store, id, t('own.copyName', { name: localText(course.title, locale) }))
+      )
         courseCount += 1
     }
     for (const id of lessonIds) {
@@ -359,7 +373,7 @@ export function OwnLibrary({
     if (!deleted) return
     const { lessons: goneLessons, courses: goneCourses } = deleted
     const only =
-      goneCourses[0]?.course.title ??
+      (goneCourses[0] ? localText(goneCourses[0].course.title, locale) : undefined) ??
       (goneLessons[0] ? lessonName(goneLessons[0].lesson) : undefined)
     sayUndo(
       goneLessons.length + goneCourses.length === 1 && only !== undefined
@@ -468,7 +482,10 @@ export function OwnLibrary({
               {shownCourses.map((course) => {
                 const open = (opened.has(course.id) || searching) && kind !== 'courses'
                 const inside = lessonsOf(course).filter(
-                  (lesson) => !searching || matches(course.title) || matches(lessonName(lesson)),
+                  (lesson) =>
+                    !searching ||
+                    matches(localText(course.title, locale)) ||
+                    matches(lessonName(lesson)),
                 )
                 return [
                   <li key={course.id}>

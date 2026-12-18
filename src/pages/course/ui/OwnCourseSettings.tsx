@@ -1,5 +1,6 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
+import { localText, useLocale } from '@/shared/i18n'
 import {
   ownCourseLessons,
   selectOwnLessons,
@@ -27,6 +28,7 @@ export function OwnCourseSettings({
   onOpenChange,
 }: { course: OwnCourse } & SettingsWindowOpen) {
   const { t } = useTranslation('learn')
+  const locale = useLocale()
   const navigate = useNavigate()
   const progress = useProgressStoreApi()
   const store = useOwnLessonsStoreApi()
@@ -36,18 +38,18 @@ export function OwnCourseSettings({
       <div className="flex flex-col gap-6">
         <ThingHead
           mark={<CourseMark />}
-          name={course.title}
+          name={localText(course.title, locale)}
           line={t('own.courseLine', { count: lessons.length })}
         />
         <OwnItemRows
-          title={course.title}
+          title={localText(course.title, locale)}
           words={{ group: t('settings.course'), rename: t('own.renameCourse') }}
           onRename={(name) => renameOwnCourse(store, course.id, name)}
           onDuplicate={() => {
             const copy = duplicateOwnCourse(
               store,
               course.id,
-              t('own.copyName', { name: course.title }),
+              t('own.copyName', { name: localText(course.title, locale) }),
             )
             if (!copy) return
             say(t('own.duplicated'))
@@ -78,7 +80,8 @@ export function OwnCourseSettings({
           onDelete={() => {
             void navigate({ to: '/your-lessons', replace: true })
             const deleted = deleteOwn(store, progress, { courses: [course.id] })
-            if (deleted) sayUndo(t('own.deleted', { title: course.title }), deleted.undo)
+            if (deleted)
+              sayUndo(t('own.deleted', { title: localText(course.title, locale) }), deleted.undo)
           }}
         />
       </div>

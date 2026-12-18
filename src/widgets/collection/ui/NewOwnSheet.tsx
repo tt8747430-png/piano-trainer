@@ -65,7 +65,7 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
       return
     }
     const made = template
-      ? createOwnCourseFrom(store, template, name, locale)
+      ? createOwnCourseFrom(store, template, name)
       : createOwnCourse(store, name)
     if (!made) return setFailed(true)
     const course = store.getState().courses.find((each) => each.id === made)
@@ -94,7 +94,10 @@ export function NewOwnSheet({ kind, onClose }: { kind: OwnKind | null; onClose: 
             value={into}
             options={[
               { value: NO_COURSE, label: t('own.noCourse') },
-              ...courses.map((course) => ({ value: course.id, label: course.title })),
+              ...courses.map((course) => ({
+                value: course.id,
+                label: localText(course.title, locale),
+              })),
             ]}
             onChange={setInto}
             scroll

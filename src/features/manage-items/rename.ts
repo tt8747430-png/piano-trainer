@@ -18,5 +18,5 @@ export function renameOwnLesson(store: OwnLessonsStore, id: OwnLessonId, name: s
 export function renameOwnCourse(store: OwnLessonsStore, id: OwnCourseId, name: string): boolean {
   const kept = ownName(name)
   const course = store.getState().courses.find((each) => each.id === id)
-  return kept && course ? saveOwnCourse(store, { ...course, title: kept }) : false
+  return kept && course ? saveOwnCourse(store, { ...course, title: ownTitle(kept) }) : false
 }

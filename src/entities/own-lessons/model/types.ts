@@ -12,8 +12,8 @@ export interface OwnLesson extends Lesson {
 
 export interface OwnCourse {
   readonly id: OwnCourseId
-  readonly title: string
-  readonly line: string
+  readonly title: LocalText
+  readonly line: LocalText
   readonly look: FolderLook
   readonly lessons: readonly string[]
 }
@@ -52,3 +52,12 @@ export function ownLook(value: unknown): FolderLook {
 }
 
 export const ownTitle = (name: string): LocalText => ({ en: name, ru: name })
+
+export function ownText(value: unknown, keep: (text: string) => string | null): LocalText | null {
+  if (!isRecord(value)) return null
+  const en = typeof value['en'] === 'string' ? keep(value['en']) : null
+  const ru = typeof value['ru'] === 'string' ? keep(value['ru']) : null
+  return en === null || ru === null ? null : { en, ru }
+}
+
+export const ownLine = (line: string): string => line.trim().slice(0, OWN_LINE_MAX)

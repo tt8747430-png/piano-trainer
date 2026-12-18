@@ -3,19 +3,18 @@ import {
   ownCourseId,
   ownLessonId,
   ownName,
+  ownTitle,
   type OwnCourse,
   type OwnCourseId,
   type OwnCourseTemplate,
   type OwnLesson,
   type OwnLessonsStore,
 } from '@/entities/own-lessons'
-import { localText, type Locale } from '@/shared/i18n'
 
 export function createOwnCourseFrom(
   store: OwnLessonsStore,
   template: OwnCourseTemplate,
   name: string,
-  locale: Locale,
 ): OwnCourseId | null {
   const kept = ownName(name)
   const { lessons, courses, nextLesson, nextCourse } = store.getState()
@@ -28,8 +27,8 @@ export function createOwnCourseFrom(
   const id = ownCourseId(nextCourse)
   const course: OwnCourse = {
     id,
-    title: kept,
-    line: localText(template.line, locale),
+    title: ownTitle(kept),
+    line: template.line,
     look: template.look,
     lessons: copies.map((copy) => copy.id),
   }

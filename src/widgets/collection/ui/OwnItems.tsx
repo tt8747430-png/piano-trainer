@@ -77,7 +77,7 @@ export function OwnItems() {
         key: course.id,
         link: <Link to="/courses/$courseId" params={{ courseId: course.id }} />,
         kind: 'course' as const,
-        title: course.title,
+        title: localText(course.title, locale),
         detail: facts.join(' · '),
       }
     }),

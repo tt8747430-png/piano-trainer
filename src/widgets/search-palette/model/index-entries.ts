@@ -175,9 +175,8 @@ export function indexEntries({
     ...ownCourses.map((course): IndexEntry => ({
       id: `courses:${course.id}`,
       kind: 'courses',
-      title: course.title,
-      detail: course.line,
-      words: [],
+      ...named(course.title, locale),
+      detail: localText(course.line, locale),
       target: { opens: 'course', course: course.id },
     })),
     ...allCourses().flatMap((course): IndexEntry[] => [

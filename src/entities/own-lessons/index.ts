@@ -8,6 +8,8 @@ export {
   ownCourseId,
   ownLessonId,
   ownName,
+  ownLine,
+  ownText,
   ownTitle,
   type OwnCourse,
   type OwnCourseId,

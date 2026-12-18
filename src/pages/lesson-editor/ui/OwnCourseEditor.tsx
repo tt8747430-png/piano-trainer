@@ -170,13 +170,13 @@ export function OwnCourseEditor({
     },
   }
   return (
-    <LocalScreen heading={course.title} back={back} edit={done}>
+    <LocalScreen heading={localText(course.title, locale)} back={back} edit={done}>
       <CourseParts
         locale={locale}
-        title={ownTitle(value.title)}
-        summary={ownTitle(value.line)}
-        onTitle={(title) => change({ ...value, title: title[locale] })}
-        onSummary={(line) => change({ ...value, line: line[locale] })}
+        title={value.title}
+        summary={value.line}
+        onTitle={(title) => change({ ...value, title: ownTitle(title[locale]) })}
+        onSummary={(line) => change({ ...value, line: ownTitle(line[locale]) })}
         summaryPlaceholder={words('own.line')}
         rows={rows}
         found={found}

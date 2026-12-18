@@ -98,7 +98,7 @@ export function OwnCoursePage({ course }: { course: OwnCourse }) {
   return (
     <div className="flex flex-col gap-8 pb-8">
       <ScreenHeader
-        title={course.title}
+        title={localText(course.title, locale)}
         titleOnPage
         back={<BackButton />}
         settings={
@@ -122,8 +122,8 @@ export function OwnCoursePage({ course }: { course: OwnCourse }) {
       <div className="-mt-6 flex min-w-0 flex-col gap-8 lg:-mt-4">
         <CourseOverview
           cover={<CourseBanner fill={paint.fill} ink={paint.ink} />}
-          title={<PageName>{course.title}</PageName>}
-          summary={course.line || undefined}
+          title={<PageName>{localText(course.title, locale)}</PageName>}
+          summary={localText(course.line, locale) || undefined}
           facts={[t('own.course'), t('course.lessonCount', { count: lessons.length })]}
           progress={progress}
           action={

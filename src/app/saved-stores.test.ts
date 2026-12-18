@@ -5,6 +5,7 @@ import { DIAGRAM_INVERSIONS_VERSION } from '@/entities/diagram-inversion/model/s
 import { LIBRARY_VERSION } from '@/entities/library/model/store'
 import { LIBRARY_STEPS } from '@/entities/library/model/steps'
 import { NOTIFICATIONS_VERSION } from '@/entities/notification/model/store'
+import { OWN_LESSONS_STEPS } from '@/entities/own-lessons/model/steps'
 import { OWN_LESSONS_VERSION } from '@/entities/own-lessons/model/store'
 import { PATTERNS_VERSION } from '@/entities/pattern/model/store'
 import { HISTORY_VERSION } from '@/entities/piece/model/history'
@@ -37,7 +38,9 @@ const SAVED_STORES: Readonly<Record<string, readonly SavedStore[]>> = {
   ],
   '/src/entities/library/model/store.ts': [{ version: LIBRARY_VERSION, steps: LIBRARY_STEPS }],
   '/src/entities/notification/model/store.ts': [{ version: NOTIFICATIONS_VERSION, steps: {} }],
-  '/src/entities/own-lessons/model/store.ts': [{ version: OWN_LESSONS_VERSION, steps: {} }],
+  '/src/entities/own-lessons/model/store.ts': [
+    { version: OWN_LESSONS_VERSION, steps: OWN_LESSONS_STEPS },
+  ],
   '/src/entities/pattern/model/store.ts': [{ version: PATTERNS_VERSION, steps: {} }],
   '/src/entities/piece/model/history.ts': [{ version: HISTORY_VERSION, steps: HISTORY_STEPS }],
   '/src/entities/piece/model/store.ts': [{ version: PIECES_VERSION, steps: PIECES_STEPS }],

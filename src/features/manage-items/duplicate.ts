@@ -39,7 +39,7 @@ export function duplicateOwnCourse(
   const at = courses.findIndex((each) => each.id === id)
   const course = courses[at]
   if (!kept || !course || courses.length >= MOST_OWN) return null
-  const copy: OwnCourse = { ...course, id: ownCourseId(nextCourse), title: kept }
+  const copy: OwnCourse = { ...course, id: ownCourseId(nextCourse), title: ownTitle(kept) }
   store.setState({
     courses: [...courses.slice(0, at + 1), copy, ...courses.slice(at + 1)],
     nextCourse: nextCourse + 1,

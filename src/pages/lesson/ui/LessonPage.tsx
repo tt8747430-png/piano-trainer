@@ -151,7 +151,11 @@ function InOwnCourse({ lesson, course }: { lesson: Lesson; course: OwnCourse }) 
   const inCourse = (id: string) => (
     <Link to="/lessons/$lessonId" params={{ lessonId: id }} search={{ course: course.id }} />
   )
-  const back = { link: <Link {...home} />, label: t('track.courseDone'), title: course.title }
+  const back = {
+    link: <Link {...home} />,
+    label: t('track.courseDone'),
+    title: localText(course.title, locale),
+  }
   return (
     <LessonScreen
       lesson={lesson}
@@ -160,11 +164,15 @@ function InOwnCourse({ lesson, course }: { lesson: Lesson; course: OwnCourse }) 
       place={
         <>
           {t('place', { n: at + 1, total: lessons.length })} ·{' '}
-          <PlaceLink {...home}>{course.title}</PlaceLink>
+          <PlaceLink {...home}>{localText(course.title, locale)}</PlaceLink>
         </>
       }
       track={{
-        up: { link: <Link {...home} />, label: t('track.toCourseLessons'), title: course.title },
+        up: {
+          link: <Link {...home} />,
+          label: t('track.toCourseLessons'),
+          title: localText(course.title, locale),
+        },
         next: next
           ? {
               link: inCourse(next.id),

@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { useListFormat } from '@/shared/i18n'
+import { localText, useListFormat, useLocale } from '@/shared/i18n'
 import {
   selectOwnCourses,
   useOwnLessons,
@@ -12,6 +12,7 @@ import { Row, Sheet, SheetContent } from '@/shared/ui'
 
 export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
   const { t } = useTranslation('learn')
+  const locale = useLocale()
   const list = useListFormat()
   const store = useOwnLessonsStoreApi()
   const courses = useOwnLessons(selectOwnCourses)
@@ -22,7 +23,11 @@ export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
     <>
       <Row
         title={t('own.inCourses')}
-        value={named.length > 0 ? list(named.map((course) => course.title)) : t('own.noCourses')}
+        value={
+          named.length > 0
+            ? list(named.map((course) => localText(course.title, locale)))
+            : t('own.noCourses')
+        }
         opens
         onClick={() => setOpen(true)}
       />
@@ -33,7 +38,7 @@ export function InCoursesRow({ lessonId }: { lessonId: OwnLessonId }) {
               <li key={course.id}>
                 <Row
                   as="check"
-                  title={course.title}
+                  title={localText(course.title, locale)}
                   checked={course.lessons.includes(lessonId)}
                   onCheckedChange={(inIt) => setInCourse(store, course.id, lessonId, inIt)}
                 />
