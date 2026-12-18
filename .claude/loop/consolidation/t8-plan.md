@@ -129,4 +129,8 @@ needed, only the reader of the new field; Verovio still breaks systems inside a 
 MusicXML, harmonies, versions). Follow-up (no compatibility code): the read-side sections step still converts old
 rows in public_items, shared_folders, shared links, content_drafts and content_versions, and the public library
 list query falls back to `body->sections`; migrate those tables once and delete the read-side step and the fallback.
+Decided 2026-12-18 after counting (public_items 2, content_drafts 0, content_versions 455 rows in sections): the
+read-side step stays as the carry-forward for what is not rewritten: learners' published songs and shared folders
+(rewriting means reading a learner's data, which we do not), content history (a record of what was published, kept
+as written), and exported files. Everything the app owns (the catalog) is migrated.
 Exported score files' embedded data (app-data v1) stay readable: files on a learner's disk cannot be migrated.
