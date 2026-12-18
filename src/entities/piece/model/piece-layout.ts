@@ -1,5 +1,11 @@
 import * as v from 'valibot'
-import { LABEL_REACH, type LabelShift, type LabelShifts } from '@/shared/lib/notation'
+import {
+  isStaffId,
+  LABEL_REACH,
+  type LabelShift,
+  type LabelShifts,
+  type StaffId,
+} from '@/shared/lib/notation'
 import {
   isRecord,
   TEXT_FONTS,
@@ -16,7 +22,9 @@ import {
   DIMINISHEDS,
   MAJOR_SEVENTHS,
   MINORS,
+  NOTE_VOICES,
   type ChordPrint,
+  type NoteVoice,
 } from '@/shared/lib/music'
 import {
   ACCIDENTAL_RULES,
@@ -183,10 +191,13 @@ export interface LayoutFormat {
   readonly multiRests?: boolean
   readonly condense?: boolean
   readonly condenseGroups?: CondenseGroups
+  readonly voices?: VoicesShown
 }
 
+export type VoicesShown = Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
+
 export interface FullLayout extends Required<
-  Omit<LayoutFormat, 'barsPerLine' | 'labelShifts' | 'condense' | 'condenseGroups'>
+  Omit<LayoutFormat, 'barsPerLine' | 'labelShifts' | 'condense' | 'condenseGroups' | 'voices'>
 > {
   readonly barsPerLine: number | null
 }
@@ -293,6 +304,17 @@ export const isPlayerId = (value: unknown): value is string =>
 
 const GROUPS_MAX = 16
 
+function savedVoices(saved: unknown): VoicesShown | undefined {
+  if (!isRecord(saved)) return undefined
+  const kept: Partial<Record<StaffId, readonly NoteVoice[]>> = {}
+  for (const [staff, voices] of Object.entries(saved)) {
+    if (!isStaffId(staff) || !Array.isArray(voices)) continue
+    const shown = NOTE_VOICES.filter((voice) => voices.includes(voice))
+    if (shown.length > 0 && shown.length < NOTE_VOICES.length) kept[staff] = shown
+  }
+  return Object.keys(kept).length > 0 ? kept : undefined
+}
+
 function savedGroups(saved: unknown): CondenseGroups | undefined {
   if (!Array.isArray(saved)) return undefined
   const seen = new Set<string>()
@@ -386,6 +408,8 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   if (saved.condense === true) kept.condense = true
   const groups = savedGroups(saved.condenseGroups)
   if (groups) kept.condenseGroups = groups
+  const voices = savedVoices(saved.voices)
+  if (voices) kept.voices = voices
   return Object.keys(kept).length > 0 ? kept : undefined
 }
 
@@ -397,6 +421,7 @@ export const fullLayout = (
     condense: _condense,
     condenseGroups: _groups,
     labelShifts: _shifts,
+    voices: _voices,
     ...format
   } = layout ?? {}
   return { ...standardOf(kind), ...format, barsPerLine: layout?.barsPerLine ?? null }
@@ -502,4 +527,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   multiRests: v.optional(v.boolean()),
   condense: v.optional(v.boolean()),
   condenseGroups: v.optional(list(list(v.pipe(v.string(), v.guard(isPlayerId))))),
+  voices: v.optional(
+    v.record(v.pipe(v.string(), v.guard(isStaffId)), list(v.picklist(NOTE_VOICES))),
+  ),
 })

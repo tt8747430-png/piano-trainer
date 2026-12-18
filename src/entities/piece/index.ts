@@ -80,6 +80,7 @@ export {
   staffScale,
   SYSTEM_SPACE,
   type LayoutFormat,
+  type VoicesShown,
   type LayoutKind,
   type NotationRules,
 } from './model/piece-layout'

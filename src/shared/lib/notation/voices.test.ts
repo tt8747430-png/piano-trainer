@@ -108,4 +108,11 @@ describe('four voices on a staff', () => {
     )
     expect(mei).toContain('type="hidden"')
   })
+
+  it('shows only the voices a layout names for a staff', () => {
+    const score = notate(FOUR, { voices: { treble: [2] } })
+    const voices = score.measures[0]?.staves.treble ?? []
+    expect(voices.map((voice) => voice.voice ?? 1)).toEqual([2])
+    expect(voices[0]?.stem).toBe('auto')
+  })
 })

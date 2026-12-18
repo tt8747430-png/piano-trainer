@@ -40,6 +40,7 @@ import {
   type LayoutFormat,
   type LayoutRef,
   type Player,
+  type VoicesShown,
   type NotationRules,
 } from '@/entities/piece'
 import { setNewLayout } from '@/features/edit-score'
@@ -57,7 +58,16 @@ import {
   type TextPart,
   type TextStyle,
 } from '@/shared/lib'
-import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/lib/music'
+import {
+  DIMINISHEDS,
+  MAJOR_SEVENTHS,
+  MINORS,
+  NOTE_VOICES,
+  type ChordPrint,
+  type NoteVoice,
+} from '@/shared/lib/music'
+import type { StaffId } from '@/shared/lib/notation'
+import { Checkbox } from '@/shared/ui/primitives/checkbox'
 import {
   ACCIDENTAL_RULES,
   BEAM_GROUPINGS,
@@ -85,6 +95,7 @@ const printedChords = (print: ChordPrint): string[] => [
 type Group =
   | 'pitch'
   | 'condensing'
+  | 'voices'
   | 'multiRests'
   | 'pages'
   | 'staves'
@@ -414,6 +425,68 @@ function CustomFields({
   )
 }
 
+function VoicesShownFields({
+  players,
+  nameOf,
+  voices,
+  onChange,
+}: {
+  players: readonly Player[]
+  nameOf: (id: string) => string
+  voices: VoicesShown
+  onChange: (voices: VoicesShown | undefined) => void
+}) {
+  const { t } = useTranslation('editor')
+  const staves = players.flatMap((player) =>
+    player.staves.map((staff, at) => ({
+      staff,
+      name:
+        player.staves.length === 1
+          ? nameOf(player.id)
+          : t('layout.staffPart', { player: nameOf(player.id), n: at + 1 }),
+    })),
+  )
+  const toggle = (staff: StaffId, voice: NoteVoice, on: boolean) => {
+    const was = voices[staff] ?? NOTE_VOICES
+    const next = NOTE_VOICES.filter((each) => (each === voice ? on : was.includes(each)))
+    const { [staff]: _was, ...rest } = voices
+    const kept =
+      next.length === 0 || next.length === NOTE_VOICES.length ? rest : { ...rest, [staff]: next }
+    onChange(Object.keys(kept).length > 0 ? kept : undefined)
+  }
+  return (
+    <ul className="flex flex-col">
+      {staves.map(({ staff, name }) => (
+        <li key={staff} className="flex min-h-12 flex-wrap items-center gap-x-4 gap-y-1">
+          <span className="min-w-0 flex-1">{name}</span>
+          <div
+            role="group"
+            aria-label={t('layout.staffVoices', { staff: name })}
+            className="flex gap-3"
+          >
+            {NOTE_VOICES.map((voice) => (
+              <label key={voice} className="flex min-h-10 items-center gap-1.5">
+                <Checkbox
+                  aria-label={t('layout.voiceShown', { n: voice })}
+                  checked={(voices[staff] ?? NOTE_VOICES).includes(voice)}
+                  disabled={
+                    (voices[staff] ?? NOTE_VOICES).length === 1 &&
+                    (voices[staff] ?? NOTE_VOICES).includes(voice)
+                  }
+                  onCheckedChange={(on) => toggle(staff, voice, on === true)}
+                />
+                <span aria-hidden className="tabular-nums">
+                  {voice}
+                </span>
+              </label>
+            ))}
+          </div>
+        </li>
+      ))}
+    </ul>
+  )
+}
+
 export function LayoutPanel() {
   const { t } = useTranslation(['editor', 'music'])
   const list = useListFormat()
@@ -449,12 +522,18 @@ export function LayoutPanel() {
     sayUndo(t('layout.usedForNew'), () => setNewLayout(pieces, was))
   }
   const [open, setOpen] = useState<ReadonlySet<Group>>(new Set(['pages']))
-  const set = (change: LayoutFormat & { readonly barsPerLine?: number | undefined }) => {
+  const set = (
+    change: LayoutFormat & {
+      readonly barsPerLine?: number | undefined
+      readonly voices?: VoicesShown | undefined
+    },
+  ) => {
     const next: { -readonly [K in keyof LayoutFormat]: LayoutFormat[K] } = {
       ...format,
       ...change,
     }
     if (next.barsPerLine === undefined) delete next.barsPerLine
+    if (next.voices === undefined) delete next.voices
     actions.dispatch({ type: 'layout', layout: next, of: ref })
   }
   const setRule = (change: NotationRules) =>
@@ -555,6 +634,18 @@ export function LayoutPanel() {
                 )}
               </>,
             )}
+        {fold(
+          'voices',
+          Object.keys(format?.voices ?? {}).length === 0
+            ? t('layout.allVoices')
+            : t('layout.someVoices', { count: Object.keys(format?.voices ?? {}).length }),
+          <VoicesShownFields
+            players={shown.players}
+            nameOf={nameOf}
+            voices={format?.voices ?? {}}
+            onChange={(voices) => set({ voices })}
+          />,
+        )}
         {fold(
           'multiRests',
           layout.multiRests ? t('layout.on') : t('layout.off'),

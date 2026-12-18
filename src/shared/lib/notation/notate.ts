@@ -1,5 +1,6 @@
 import { drawnAs } from './drawn'
 import {
+  type OtherVoice,
   clefsInForce,
   HOME_CLEF,
   type Clef,
@@ -488,8 +489,20 @@ function scoreSpans(
   }
 }
 
+function voicesShown(music: TimedMusic, voices: NotationLayout['voices']): TimedMusic {
+  if (!voices) return music
+  const shown = (part: Pick<TimedNote, 'hand' | 'staff'> & { readonly voice?: OtherVoice }) =>
+    voices[staffOf(part)]?.includes(voiceOf(part)) ?? true
+  return {
+    ...music,
+    notes: music.notes.filter(shown),
+    ...(music.rests ? { rests: music.rests.filter(shown) } : {}),
+    ...(music.spans ? { spans: music.spans.filter(shown) } : {}),
+  }
+}
+
 export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE): Score {
-  const condensing = condensedMusic(whole, layout.condensed ?? [])
+  const condensing = condensedMusic(voicesShown(whole, layout.voices), layout.condensed ?? [])
   const music = condensing.music
   const condensed = condensedOf(condensing.groups)
   const absorbed = new Set(condensing.groups.flatMap((group) => group.slice(1)))

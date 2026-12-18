@@ -435,9 +435,16 @@ export const editor = {
     noCondensingGroups:
       'No players to condense: a choir’s Soprano and Alto, or Tenor and Bass, are condensed in pairs.',
     gatherEmptyBars: 'Gather empty bars into multi-bar rests',
+    allVoices: 'All voices',
+    someVoices_one: '{{count}} staff shows some voices',
+    someVoices_other: '{{count}} staves show some voices',
+    staffVoices: '{{staff}}: voices shown',
+    staffPart: '{{player}}, staff {{n}}',
+    voiceShown: 'Voice {{n}}',
     groups: {
       pitch: 'Pitch',
       condensing: 'Condensing',
+      voices: 'Voices shown',
       multiRests: 'Multi-bar rests',
       pages: 'Pages',
       staves: 'Staves',

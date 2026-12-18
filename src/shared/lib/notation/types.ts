@@ -1,6 +1,7 @@
 import type { MarkPlaces } from './label-shift'
 import type {
   Accidental,
+  NoteVoice,
   BarMarks,
   ChordLook,
   ChordRole,
@@ -188,6 +189,7 @@ export interface NotationLayout {
   readonly multiRests?: boolean
   readonly chords?: boolean
   readonly condensed?: Condensed
+  readonly voices?: Readonly<Partial<Record<StaffId, readonly NoteVoice[]>>>
 }
 
 export const WHOLE_SCORE: NotationLayout = {}
