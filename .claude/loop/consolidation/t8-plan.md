@@ -134,3 +134,21 @@ read-side step stays as the carry-forward for what is not rewritten: learners' p
 (rewriting means reading a learner's data, which we do not), content history (a record of what was published, kept
 as written), and exported files. Everything the app owns (the catalog) is migrated.
 Exported score files' embedded data (app-data v1) stay readable: files on a learner's disk cannot be migrated.
+
+## Steps 7-9 saved shapes (written 2026-12-18)
+
+7. **Instrument change, divided sections.** Dorico: a player holds several instruments in order and the music
+   switches with an instrument-change label; a section player's staff can divide (divisi) into extra staves for a
+   passage. Today `Player { id, name?, short?, kind, instrument, staves, chords? }`, one instrument. End:
+   `Player.instruments: { instrument, staves, name? }[]` (first = today's one) and a bar mark
+   `instrument?: { player, index }` where it switches; `divisi?: { staff, parts: number, until: bar }` as a bar mark
+   on that staff. Step: `instrument` → `instruments: [{ instrument, staves }]`.
+8. **Flows.** Dorico: a project holds flows, each with its own players' music, meter, key, tempo, numbering and
+   heading. End: a song file is `flows: { id, title?, music }[]` around today's music, the players and layouts
+   shared at the song level; a song with one flow engraves and plays as now. Step: today's music becomes the one
+   flow.
+9. **Versions that share their music.** Today a `PublishedVersion` and a saved version hold a whole `PieceMusic`.
+   End: a version is `{ id, name, from: 'original' | version id, changes }` where `changes` are the edits as bar
+   ranges of replaced lines and staff bars (as harmonies already store `lines` by index); reading a version applies
+   its changes to its source; a change to the original shows in every version that did not change that bar. Step:
+   each whole-copy version becomes the difference from the original, checked to read back to the same music.
