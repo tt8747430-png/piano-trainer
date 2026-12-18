@@ -65,3 +65,12 @@ memo follows its items (4fcc4aa0e); 3 a course's lesson list is edited as saved 
 line is kept (d62128ec8); 5 one onDevice check (fa5ac8d23); 6-8 Prettier, the unused hook and 35 keys (000171430);
 9 unused exports and one isChurchMode (23c8f7627). Also: the kit menu test that failed on main too (21d0300e1).
 A second review covers what the first did not: the id migration (e217cdcc1) and the T1-T5 data moved to JSON.
+
+### Deploy checklist (owner's go, 2026-12-18)
+1. Client switched (846d2529a): store key pt-personal-library (moved from pt-own-lessons), sync table personal_library.
+2. Before applying: compare live `pg_get_functiondef('public.push_documents'::regproc)` with the migration's; back up
+   the public_items rows the second migration rewrites (piano-data/archive/backups/database/2026-12-18-personal-ids/).
+3. Full suite (unit, laptop, phone) and `npm run build` pass on develop.
+4. Apply 20261218170000_personal_library and 20261218170100_public_items_personal_ids; check the table, policies,
+   publication and the rewritten rows.
+5. Push develop to main; check the Vercel deployment and the live app (lessons sync, a published song opens).
