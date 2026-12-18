@@ -2,7 +2,7 @@ import * as v from 'valibot'
 import { contentOrder, filledText, parseRow, textFor, type Parsed } from '@/shared/lib/schema'
 import { PAGE_PICTURE_IDS, PAINTS } from '@/shared/ui'
 
-export const SHELF_ICONS = ['hand', 'book'] as const
+const SHELF_ICONS = ['hand', 'book'] as const
 
 const GROUP_LISTS = [
   'progression-style',

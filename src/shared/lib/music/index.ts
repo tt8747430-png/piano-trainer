@@ -461,7 +461,7 @@ export {
   type TempoWord,
 } from './tempo-words'
 export { neighbourKeys } from './key-relations'
-export { CHURCH_MODES, isMinorMode, readInMode, type ChurchMode } from './modal'
+export { CHURCH_MODES, isChurchMode, isMinorMode, readInMode, type ChurchMode } from './modal'
 export { nashvilleNumber } from './nashville'
 export { randomProgression } from './progression-random'
 export { fingerPart } from './part-fingering'

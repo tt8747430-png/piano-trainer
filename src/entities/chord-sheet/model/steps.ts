@@ -11,7 +11,7 @@ const withStyle = (entry: unknown): unknown =>
       }
     : entry
 
-export function personalPatternStyles(saved: unknown): unknown {
+function personalPatternStyles(saved: unknown): unknown {
   if (!isRecord(saved)) return saved
   const { scratch, sheets } = saved
   return {

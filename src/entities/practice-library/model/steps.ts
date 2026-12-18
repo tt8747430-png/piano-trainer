@@ -61,7 +61,7 @@ const perLibrary = (
       )
     : record
 
-export function personalIdsPerKind(saved: unknown): unknown {
+function personalIdsPerKind(saved: unknown): unknown {
   if (!isRecord(saved)) return saved
   const { progressions, favourites, recent, arrangements } = saved
   return {

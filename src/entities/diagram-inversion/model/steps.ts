@@ -1,7 +1,7 @@
 import { renameSong } from '@/entities/piece/@x/diagram-inversion'
 import { isRecord } from '@/shared/lib'
 
-export const personalSongIds = (saved: unknown): unknown =>
+const personalSongIds = (saved: unknown): unknown =>
   isRecord(saved) && isRecord(saved.pieces)
     ? {
         ...saved,

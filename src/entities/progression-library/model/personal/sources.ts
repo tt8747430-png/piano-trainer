@@ -4,15 +4,9 @@ import type { ProgressionEditing, ProgressionMaking, ProgressionSource } from '.
 import type { Progression } from '../types'
 import { keptName, keptText, personalProgressionId, type PersonalProgression } from './ids'
 
-export const PERSONAL_STYLE = 'personal'
+const PERSONAL_STYLE = 'personal'
 
-export const progressionOf = ({
-  id,
-  name,
-  line,
-  minor,
-  mode,
-}: PersonalProgression): Progression => ({
+const progressionOf = ({ id, name, line, minor, mode }: PersonalProgression): Progression => ({
   id,
   style: PERSONAL_STYLE,
   name,

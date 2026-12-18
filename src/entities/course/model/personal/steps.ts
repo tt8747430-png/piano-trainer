@@ -60,7 +60,7 @@ const renamedCourse = (course: unknown): unknown =>
       }
     : course
 
-export function personalIdsPerKind(saved: unknown): unknown {
+function personalIdsPerKind(saved: unknown): unknown {
   if (!isRecord(saved)) return saved
   const { lessons, courses } = saved
   return {

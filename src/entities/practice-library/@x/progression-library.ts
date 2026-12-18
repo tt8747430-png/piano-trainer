@@ -1,1 +1,1 @@
-export type { PracticeLibraryState, PracticeLibraryStore } from '../model/store'
+export type { PracticeLibraryStore } from '../model/store'

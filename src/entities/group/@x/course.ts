@@ -1,1 +1,1 @@
-export { groupsOf, type Group } from '../model/selectors'
+export { groupsOf } from '../model/selectors'

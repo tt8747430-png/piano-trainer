@@ -12,8 +12,6 @@ export {
   courseById,
   courseIds,
   courseLesson,
-  onShelves,
-  type ShelvedCourses,
   courseShelf,
   courseShelves,
   courseStepIds,

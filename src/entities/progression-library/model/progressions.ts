@@ -10,14 +10,14 @@ import type { ChurchMode } from '@/shared/lib/music'
 import { catalogProgressionItems } from './selectors'
 import type { Progression } from './types'
 
-export interface ProgressionChange {
+interface ProgressionChange {
   readonly name: LocalText
   readonly line: string
   readonly minor: boolean
   readonly mode?: ChurchMode
 }
 
-export interface ProgressionDraft {
+interface ProgressionDraft {
   readonly name: string
   readonly line: string
   readonly minor: boolean
@@ -45,14 +45,6 @@ export const catalogProgressionSource: ProgressionSource = {
 export const composeProgressions = (sources: readonly ProgressionSource[]): Progressions =>
   composeSources(sources)
 
-export const catalogProgressions: Progressions = composeProgressions([catalogProgressionSource])
-
-export function requireProgression(progressions: Progressions, id: string): Progression {
-  const progression = progressions.item(id)
-  if (!progression) throw new RangeError(`Progression ${id} is not in the library`)
-  return progression
-}
-
 const context = createRepositoryContext<Progression, ProgressionEditing, ProgressionMaking>(
   'Progressions',
 )
@@ -60,7 +52,6 @@ const context = createRepositoryContext<Progression, ProgressionEditing, Progres
 export const ProgressionsProvider = context.Provider
 export const useProgressionsRepository = context.useRepository
 export const useProgressions = context.useItems
-export const useEditableProgressions = context.useEditableItems
 export const useProgression = context.useItem
 export const useProgressionEditing = context.useEditing
 export const useProgressionMaking = context.useMaking

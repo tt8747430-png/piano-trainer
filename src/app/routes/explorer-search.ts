@@ -14,7 +14,7 @@ import {
 import {
   buildChord,
   BUILT_SIZES,
-  CHURCH_MODES,
+  isChurchMode,
   chordInversions,
   type ChordFamily,
   type Fingering,
@@ -217,7 +217,6 @@ export function readProgressionsSearch(raw: Raw): ProgressionsView {
     mode: isChurchMode(raw.mode) ? raw.mode : undefined,
   }
 }
-const isChurchMode = isOneOf(CHURCH_MODES)
 const stripOpeningLine: SearchMiddleware<ProgressionsView> = (context) => {
   const search = context.next(context.search)
   const opening = openingLine(readProgressionsSearch({ key: search.key }).key)

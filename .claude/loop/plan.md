@@ -10,11 +10,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: T7 plan started (3958cc8d4); waiting on id-migration and review agents
+- Reached: review fix 1 done (c2b3546bf); next fix 3 (course lesson refs), 4, 9
 - Checklist: Whole plan 7/36 (22%) · now T6
-- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (25%); One Collection for folders (0%); Code review of T1 to T6, fix findings (0%); Deploy: database migrations, merge to main (0%)
+- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (90%); One Collection for folders (0%); Code review of T1 to T6, fix findings (0%); Deploy: database migrations, merge to main (0%)
 
 ## The owner's asks, verbatim (open)
+
 - [ ] (owner, 2026-12-18; local session) "What is the state of the consolidation plan and the songs' consolidation to be like the Dorico format, and what is the current state?" (Answer given: whole plan 7/36; T8 not started as a task, about a third exists: players, groups, layouts and parts built; layout options partial; sections still structural; meter/key per section only; no pages, flows, voices 3-4, instrument changes, divided sections or shared-music versions.)
 - [ ] (owner, 2026-12-18; local session) "The database deploys, and you can merge to main after we finish the T6 and run a code review agent for all the tasks up to T6." (Plan: finish T6 (ids, Collection); then a code-review agent over everything from T1 to T6 (main..develop); fix what it finds; full suite and build; apply the database migrations; merge develop to main.)
 
@@ -55,7 +56,6 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - [ ] (owner, 2026-12-18; local session) "why i dont see your progress in the chat repor t" (Answer: after the compaction the checklist was kept only in plan.md (loop.mjs --progress) and not laid again with plan_steps. Fixed: laid again; each step now goes to both report_progress and loop.mjs --progress.)
 
 - [ ] (owner, 2026-12-18; local session) "Make this also survive compaction." (Answer: the session-context hook now opens with a FIRST ACTION line holding the exact plan_steps title and steps and the percents to report, built from Now's Checklist/Steps; and a memory rule says the same.)
-
 
 - [ ] (owner, 2026-12-18; local session) "Since when do we have a separate screen for "Made by Me" lessons? And also, there are still leftovers from the refactoring, like this. const made = new Set(all.map((lesson) => lesson.id))" (Answer: it is in the repository's first commit, 486365648 of 2026-12-15, so older than the history; its removal is T6b. The made/own/mine locals in the personal store and sources are renamed in this pass, and a grep for made|own|mine|learner|device gates the commit.)
 

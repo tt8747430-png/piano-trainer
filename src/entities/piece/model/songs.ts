@@ -19,7 +19,7 @@ export interface SongEditing {
   readonly remove: (id: string) => (() => void) | null
 }
 
-export interface SongFrom {
+interface SongFrom {
   readonly author?: string
   readonly publicId?: string
 }

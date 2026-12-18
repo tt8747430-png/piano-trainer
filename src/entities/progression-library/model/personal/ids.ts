@@ -1,6 +1,6 @@
 import type { LocalText } from '@/shared/i18n'
 import { isRecord } from '@/shared/lib'
-import { CHURCH_MODES, readsAsNumerals, type ChurchMode } from '@/shared/lib/music'
+import { isChurchMode, readsAsNumerals, type ChurchMode } from '@/shared/lib/music'
 
 export type PersonalProgressionId = `progression-${number}`
 
@@ -35,9 +35,6 @@ export function keptText(value: unknown): LocalText | null {
   const ru = typeof value['ru'] === 'string' ? keptName(value['ru']) : null
   return en === null || ru === null ? null : { en, ru }
 }
-
-export const isChurchMode = (value: unknown): value is ChurchMode =>
-  CHURCH_MODES.some((mode) => mode === value)
 
 export interface PersonalProgression {
   readonly id: PersonalProgressionId

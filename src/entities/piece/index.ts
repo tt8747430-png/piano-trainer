@@ -130,12 +130,9 @@ export {
   useSong,
   useSongEditing,
   useSongMaking,
-  useSongs,
   useSongsRepository,
   type SongEditing,
-  type SongFrom,
   type SongMaking,
-  type SongSource,
   type Songs,
 } from './model/songs'
 export { personalSongSource } from './model/personal/sources'
@@ -192,9 +189,7 @@ export { fourToALine, wholeBar } from './model/chart-layout'
 export { factsOf } from './model/facts'
 export { pieceChords } from './model/piece-chords'
 export {
-  allCollections,
   choosableChordSize,
-  collectionPieces,
   entryById,
   hasEditableOriginal,
   inMethodBook,
