@@ -68,6 +68,7 @@ export {
   startNear,
 } from './model/notes'
 export { meterBar } from './model/meters'
+export { tempoChangeAt, type TempoFlag } from './model/bar-changes'
 export { createEditorStore, type EditorStore } from './model/store'
 export { overdubVoice, takeParts, type TakeInto } from './model/take-edits'
 export {
@@ -79,7 +80,14 @@ export {
   DOT_COUNTS,
   type ChosenValue,
 } from './model/values'
-export { chosenNotes, fingeredAt, shownValue, spellNotes, spellNotesAcross } from './model/chosen'
+export {
+  chosenNotes,
+  chosenTick,
+  fingeredAt,
+  shownValue,
+  spellNotes,
+  spellNotesAcross,
+} from './model/chosen'
 export {
   canMergePedalLines,
   canSplitPedalLines,

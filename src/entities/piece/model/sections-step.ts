@@ -4,6 +4,7 @@ import { isMeter } from '@/shared/lib/music'
 import { isKeyText } from './key-text'
 import { barMarkOfToken, NO_CHORD } from './bar-tokens'
 import { changesOntoBars, meterChangeText } from './bar-changes-step'
+import { tempoOntoBars } from './tempo-step'
 import { sectionToken, wordsToken, type SectionMark } from './section-mark'
 
 type Body = Record<string, unknown>
@@ -132,4 +133,4 @@ export function sectionsIntoLines(body: Body): Body {
 }
 
 export const sharedMusicInBars = (music: unknown): unknown =>
-  isRecord(music) ? changesOntoBars(sectionsIntoLines(music)) : music
+  isRecord(music) ? tempoOntoBars(changesOntoBars(sectionsIntoLines(music))) : music

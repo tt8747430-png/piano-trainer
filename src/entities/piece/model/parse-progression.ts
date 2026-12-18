@@ -14,7 +14,7 @@ import {
 import { readBeats, ticksIn } from './beats'
 import { fourToALine } from './chart-layout'
 import { ContentError, type ContentPosition } from './content-error'
-import { readChangeMark, type ChangeMarks } from './change-marks'
+import { readChangeMark, withChangeMark, type ChangeMarks } from './change-marks'
 import {
   isSectionToken,
   lineTokens,
@@ -96,9 +96,7 @@ export function parseProgression(piece: DegreePiece, size: ChordSize): Chart {
       if (!isSectionToken(token)) return true
       const change = readChangeMark(token)
       if (!change) return fail(`a section starts a line: "${token}"`)
-      if (Object.keys(change).some((mark) => mark in changes))
-        fail(`two of a kind before one bar: "${token}"`)
-      changes = { ...changes, ...change }
+      changes = withChangeMark(changes, change) ?? fail(`two of a kind before one bar: "${token}"`)
       return false
     })
     if (changes.keyChange) key = changes.keyChange

@@ -16,7 +16,6 @@ import {
   type SwingMark,
   type TremoloStrokes,
   type Arpeggio,
-  type TempoWord,
   type Tick,
   type DynamicQualifier,
   type TempoQualifier,
@@ -392,8 +391,6 @@ export const canSplitPedalLines = (draft: Draft, from: Tick, to: Tick): boolean 
 
 type Words = Pick<
   NoteMarks,
-  | 'tempo'
-  | 'tempoWord'
   | 'numeral'
   | 'nashville'
   | 'text'
@@ -408,8 +405,6 @@ type Words = Pick<
   | 'figures'
 >
 const WORD_FIELDS = [
-  'tempo',
-  'tempoWord',
   'numeral',
   'nashville',
   'text',
@@ -454,18 +449,6 @@ function wordsOnFirst(
     }),
   )
 }
-
-export const setTempoChange = (
-  draft: Draft,
-  layer: NoteLayer,
-  span: Where,
-  tempo: number | null,
-  word?: TempoWord,
-) =>
-  wordsOnFirst(draft, layer, span, () => ({
-    tempo: tempo ?? undefined,
-    tempoWord: tempo === null ? undefined : word,
-  }))
 
 export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: string) =>
   wordsOnFirst(draft, layer, span, (now) =>

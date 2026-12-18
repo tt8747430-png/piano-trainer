@@ -4,7 +4,7 @@ import type { Extent, ScoreLayout, Sign, StaffLabel } from '@/shared/ui/score'
 
 export type Printed =
   | { readonly kind: 'tempo' }
-  | { readonly kind: 'tempoChange' }
+  | { readonly kind: 'tempoChange'; readonly at?: number }
   | { readonly kind: 'section'; readonly section: number }
   | { readonly kind: 'key'; readonly bar: number }
   | { readonly kind: 'time'; readonly bar: number }

@@ -33,6 +33,7 @@ type Marked = readonly {
   readonly startTick: Tick
   readonly durationTicks?: Tick
   readonly marks?: NoteMarks
+  readonly tempo?: number
 }[]
 
 const FERMATA: Readonly<Record<Fermata, number>> = playback.fermatas
@@ -66,7 +67,7 @@ function tempoChanges(
   return notes
     .flatMap((n): TempoChange[] => {
       const changes: TempoChange[] = []
-      const tempo = n.marks?.tempo
+      const { tempo } = n
       if (tempo !== undefined && written !== undefined && written > 0)
         changes.push({ tick: n.startTick, kind: 'mark', target: tempo / written })
       const equation = n.marks?.tempoEquation

@@ -57,16 +57,16 @@ const newBar = (draft: Draft, index: number): DraftBar => ({
   chords: [],
 })
 
-const changesOf = ({ meterChange, keyChange, tempoChange }: DraftBar): Partial<DraftBar> => ({
+const changesOf = ({ meterChange, keyChange, tempoChanges }: DraftBar): Partial<DraftBar> => ({
   ...(meterChange ? { meterChange } : {}),
   ...(keyChange ? { keyChange } : {}),
-  ...(tempoChange ? { tempoChange } : {}),
+  ...(tempoChanges ? { tempoChanges } : {}),
 })
 
 const withoutChanges = ({
   meterChange: _meter,
   keyChange: _key,
-  tempoChange: _tempo,
+  tempoChanges: _tempos,
   ...bar
 }: DraftBar): DraftBar => bar
 

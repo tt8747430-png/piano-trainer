@@ -3,11 +3,13 @@ import { useTranslation } from 'react-i18next'
 import {
   METER_COUNTS,
   METER_UNITS,
+  meterGroupings,
   meterOf,
   meterParts,
   meterSymbol,
   type Meter,
 } from '@/shared/lib/music'
+import { Choice } from '../Choice'
 import { TimeSignatureSign } from '../smufl'
 import { PickerCell } from './PickerGrid'
 import { StaffWheel } from './StaffWheel'
@@ -15,6 +17,42 @@ import { StaffWheel } from './StaffWheel'
 export interface TimeSignatureValue {
   readonly meter: Meter
   readonly symbol: boolean
+  readonly grouping?: readonly number[] | undefined
+}
+
+const USUAL = 'usual'
+
+const groupingText = (grouping: readonly number[] | undefined) => grouping?.join('+') ?? USUAL
+
+function GroupingChoice({
+  value,
+  onChange,
+}: {
+  value: TimeSignatureValue
+  onChange: (value: TimeSignatureValue) => void
+}) {
+  const { t } = useTranslation('music')
+  const groupings = meterGroupings(value.meter)
+  if (groupings.length === 0) return null
+  return (
+    <Choice
+      look="chips"
+      label={t('timeField.grouping')}
+      value={groupingText(value.grouping)}
+      options={[
+        { value: USUAL, label: t('timeField.groupingUsual') },
+        ...groupings.map((grouping) => ({
+          value: groupingText(grouping),
+          label: groupingText(grouping),
+        })),
+      ]}
+      onChange={(chosen) => {
+        const { grouping: _was, ...rest } = value
+        const grouping = groupings.find((each) => groupingText(each) === chosen)
+        onChange(grouping ? { ...rest, grouping } : rest)
+      }}
+    />
+  )
 }
 
 const PALETTE_TILES: readonly TimeSignatureValue[] = [
@@ -27,7 +65,9 @@ const PALETTE_TILES: readonly TimeSignatureValue[] = [
 ]
 
 const sameValue = (a: TimeSignatureValue, b: TimeSignatureValue) =>
-  a.meter === b.meter && (a.symbol && meterSymbol(a.meter) !== null) === b.symbol
+  a.meter === b.meter &&
+  (a.symbol && meterSymbol(a.meter) !== null) === b.symbol &&
+  groupingText(a.grouping) === groupingText(b.grouping)
 
 function TimeSignatureTile({ value }: { value: TimeSignatureValue }) {
   const { count, unit } = meterParts(value.meter)
@@ -87,6 +127,7 @@ export function TimeSignatureTiles({
   return (
     <div className="flex flex-col gap-2">
       <TileGrid label={t('timeField.label')}>{cells}</TileGrid>
+      <GroupingChoice value={value} onChange={onChange} />
       {after ? (
         <div className="grid grid-cols-[auto_1fr] items-center gap-2">
           {after}
@@ -114,35 +155,38 @@ export function TimeSignatureWheels({
     meter ? onChange({ meter, symbol: value.symbol && meterSymbol(meter) !== null }) : undefined
   const most = count - 1
   return (
-    <div className="flex justify-center gap-5">
-      <StaffWheel
-        label={t('timeField.current')}
-        top={{
-          label: t('timeField.beats'),
-          values: METER_COUNTS,
-          value: count,
-          onChange: (next) => choose(meterOf(next, unit)),
-        }}
-        bottom={{
-          label: t('timeField.beatUnit'),
-          values: METER_UNITS,
-          value: unit,
-          onChange: (next) => choose(meterOf(count, next)),
-        }}
-      />
-      {pickup ? (
+    <div className="flex flex-col gap-4">
+      <div className="flex justify-center gap-5">
         <StaffWheel
-          label={t('timeField.pickup')}
+          label={t('timeField.current')}
           top={{
-            label: t('timeField.pickupBeats'),
-            values: Array.from({ length: most + 1 }, (_, at) => at),
-            value: Math.min(pickup.beats, most),
-            onChange: pickup.onChange,
-            text: (beats) => (beats === 0 ? '–' : String(beats)),
+            label: t('timeField.beats'),
+            values: METER_COUNTS,
+            value: count,
+            onChange: (next) => choose(meterOf(next, unit)),
           }}
-          bottom={unit}
+          bottom={{
+            label: t('timeField.beatUnit'),
+            values: METER_UNITS,
+            value: unit,
+            onChange: (next) => choose(meterOf(count, next)),
+          }}
         />
-      ) : null}
+        {pickup ? (
+          <StaffWheel
+            label={t('timeField.pickup')}
+            top={{
+              label: t('timeField.pickupBeats'),
+              values: Array.from({ length: most + 1 }, (_, at) => at),
+              value: Math.min(pickup.beats, most),
+              onChange: pickup.onChange,
+              text: (beats) => (beats === 0 ? '–' : String(beats)),
+            }}
+            bottom={unit}
+          />
+        ) : null}
+      </div>
+      <GroupingChoice value={value} onChange={onChange} />
     </div>
   )
 }

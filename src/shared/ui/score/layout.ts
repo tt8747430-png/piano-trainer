@@ -94,6 +94,7 @@ export interface Marked extends Extent {
 export interface BarMarked extends Extent {
   readonly measure: number
   readonly kind: BarMarkKind
+  readonly nth?: number
 }
 
 export interface StaffLabel extends Extent {

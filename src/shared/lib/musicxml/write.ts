@@ -643,7 +643,8 @@ class PartWriter {
           upTo: this.score.tempoTo,
         }),
       )
-    if (measure.tempoChange) out.push(this.tempoChange(measure.tempoChange, measure.time))
+    for (const change of measure.tempoChanges ?? [])
+      out.push(this.tempoChange(change, measure.time))
     if (measure.segno) out.push(direction('above', '<segno/>', tag('sound', { segno: 'segno' })))
     if (measure.coda) out.push(direction('above', '<coda/>', tag('sound', { coda: 'coda' })))
     return out
@@ -657,11 +658,18 @@ class PartWriter {
     const unit = change.unit ?? beatUnit(meter)
     const beats = tempoOfMark(change.tempo, unit, meter)
     const type = (inside: string) => tag('direction-type', {}, inside)
+    const said = change.text ?? (change.word && (tempoTermOf(change.word)?.text ?? change.word))
+    const metronome =
+      said && change.wordOnly
+        ? ''
+        : (change.approx ? type(text('words', 'c.')) : '') +
+          type(tag('metronome', {}, beatUnitXml(unit), text('per-minute', change.tempo)))
     return tag(
       'direction',
       { placement: 'above' },
-      change.text ? type(text('words', change.text, { 'font-weight': 'bold' })) : '',
-      type(tag('metronome', {}, beatUnitXml(unit), text('per-minute', change.tempo))),
+      said ? type(text('words', said, { 'font-weight': 'bold' })) : '',
+      metronome,
+      change.at ? text('offset', change.at) : '',
       tag('sound', { tempo: round((beats * TICKS_PER_BEAT) / this.divisions) }),
     )
   }
@@ -681,11 +689,6 @@ class PartWriter {
     said: {
       readonly words?: string | undefined
       readonly upTo?: number | undefined
-      readonly approx?: true | undefined
-      readonly textOnly?: true | undefined
-      readonly shown?: Readonly<Record<string, string>>
-      readonly voice?: number | undefined
-      readonly staff?: number | undefined
     },
   ): string {
     const unit = this.score.tempoUnit ?? beatUnit(this.score.meter)
@@ -695,18 +698,12 @@ class PartWriter {
         ? `${mark}`
         : `${mark}-${tempoMark(said.upTo, unit, this.score.meter)}`
     const type = (inside: string) => tag('direction-type', {}, inside)
-    const metronome =
-      said.words && said.textOnly
-        ? ''
-        : (said.approx ? type(text('words', 'c.')) : '') +
-          type(tag('metronome', said.shown ?? {}, beatUnitXml(unit), text('per-minute', perMinute)))
+    const metronome = type(tag('metronome', {}, beatUnitXml(unit), text('per-minute', perMinute)))
     return tag(
       'direction',
       { placement: 'above' },
       said.words ? type(text('words', said.words, { 'font-weight': 'bold' })) : '',
       metronome,
-      said.voice === undefined ? '' : text('voice', said.voice),
-      staffXml(said.staff),
       tag('sound', { tempo: round((tempo * TICKS_PER_BEAT) / this.divisions) }),
     )
   }
@@ -1043,7 +1040,6 @@ class PartWriter {
   }
 
   private directions(marks: NoteMarks | undefined, open: Open): string[] {
-    const number = this.staffNumber(open.staff)
     const out: string[] = [...this.closeLines(open, marks)]
     const below = 'below'
     if (marks?.bracket && !open.bracket) {
@@ -1153,17 +1149,6 @@ class PartWriter {
           ),
           this.placeOf(open),
         ),
-      )
-    if (marks.tempo !== undefined)
-      out.push(
-        this.tempo(marks.tempo, {
-          words: marks.tempoWord && (tempoTermOf(marks.tempoWord)?.text ?? marks.tempoWord),
-          approx: marks.tempoApprox,
-          textOnly: marks.tempoTextOnly,
-          shown: shown('tempo'),
-          voice: open.voice,
-          staff: number,
-        }),
       )
     if (marks.swing)
       out.push(

@@ -26,6 +26,7 @@ import {
   keySymbol,
   sameKey,
   tempoMark,
+  tempoTermWritten,
   typedTempoSaid,
   typedTimeSaid,
 } from '@/shared/lib/music'
@@ -43,8 +44,10 @@ import {
   ornamentsCode,
   techniquesCode,
   TRILL_CODES,
+  chosenTick,
   markTick,
   marksForField,
+  tempoChangeAt,
 } from '@/features/edit-score'
 import { barAt, barsOf, isHandLayer, meterAt } from '@/entities/piece'
 import { TUPLET_COUNTS } from '@/shared/lib/notation'
@@ -114,7 +117,14 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
   const { t } = useTranslation('editor')
   const { actions, store } = useScoreEditorContext()
   const markDispatch = useMarkDispatch()
-  const shown = useEditorState(({ draft }) => {
+  const shown = useEditorState((state) => {
+    const { draft } = state
+    const tick = chosenTick(state)
+    const change = tick > 0 ? tempoChangeAt(draft, tick) : undefined
+    if (change) {
+      const meter = meterAt(draft, tick)
+      return typedTempoSaid(change.tempo, change.unit ?? beatUnit(meter), change.text)
+    }
     const unit = draft.tempoUnit ?? beatUnit(draft.meter)
     return typedTempoSaid(
       Math.round(tempoMark(draft.tempo, unit, draft.meter)),
@@ -138,6 +148,18 @@ export function TempoField({ anchor }: { anchor: HTMLElement | null }) {
     }
     const typed = parseTypedTempo(text)
     if (!typed) return false
+    const tick = chosenTick(store.getState())
+    if (tick > 0) {
+      if (typed.mark === null) return false
+      const term = typed.text === null ? undefined : tempoTermWritten(typed.text)
+      actions.dispatch({
+        type: 'tempoChange',
+        tempo: typed.mark,
+        ...(typed.unit ? { unit: typed.unit } : {}),
+        ...(term ? { word: term.id } : typed.text ? { text: typed.text } : {}),
+      })
+      return true
+    }
     const { draft } = store.getState()
     const unit = typed.unit ?? draft.tempoUnit ?? beatUnit(draft.meter)
     const mark =

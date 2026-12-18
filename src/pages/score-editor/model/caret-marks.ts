@@ -1,5 +1,11 @@
-import { chosenNotes, notesOf, type EditorState } from '@/features/edit-score'
-import type { NoteMarks } from '@/shared/lib/music'
+import {
+  chosenNotes,
+  chosenTick,
+  notesOf,
+  tempoChangeAt,
+  type EditorState,
+} from '@/features/edit-score'
+import type { NoteMarks, Tick } from '@/shared/lib/music'
 
 export function chosenMarks(state: EditorState): NoteMarks | undefined {
   if (state.layer === 'chords') return undefined
@@ -8,8 +14,8 @@ export function chosenMarks(state: EditorState): NoteMarks | undefined {
   return notesOf(state.draft, state.layer).find((n) => n.startTick === at)?.marks
 }
 
-export const tempoMarkedAtCaret = (state: EditorState): number | undefined =>
-  chosenMarks(state)?.tempo
+export const tempoMarkedAt = (state: EditorState, at?: Tick): number | undefined =>
+  tempoChangeAt(state.draft, at ?? chosenTick(state))?.tempo
 
 export const tempoAtCaret = (state: EditorState): number =>
-  tempoMarkedAtCaret(state) ?? state.draft.tempo
+  tempoMarkedAt(state) ?? state.draft.tempo

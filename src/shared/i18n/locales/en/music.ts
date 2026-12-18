@@ -80,6 +80,8 @@ export const music = {
     symbol: 'Write as common or cut time',
     customize: 'Customize',
     customizeTitle: 'Customize time signature',
+    grouping: 'Beat grouping',
+    groupingUsual: 'As usual',
   },
   key: {
     label: 'Key',

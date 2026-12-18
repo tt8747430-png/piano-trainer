@@ -24,6 +24,7 @@ import {
   type Meter,
   type Midi,
   type PedalEvent,
+  type TempoChange,
   type Tick,
 } from '@/shared/lib/music'
 import { ticksOf, type Duration } from '@/shared/lib/notation'
@@ -194,38 +195,25 @@ export function songOfMidi(
     tick >= last.tick
       ? last.meter
       : (meterSpans(opened).find((span) => tick < span.end)?.meter ?? meter)
-  const marked = new Map<DraftNote, number>()
   const barStarts: Tick[] = []
   sections.reduce((tick, section) => {
     for (let bar = 0; bar < section.bars; bar += 1)
       barStarts.push(tick + bar * barTicks(section.meter))
     return tick + section.bars * barTicks(section.meter)
   }, 0)
-  const barTempos = new Map<number, number>()
+  const barTempos = new Map<number, TempoChange[]>()
   let heard = quarters
   for (const change of tempos) {
     if (Math.abs(change.quarters - heard) <= 0.5) continue
     heard = change.quarters
     const at = tickOf(change.tick)
     const mark = Math.round(change.quarters / (isCompound(meterAt(at)) ? 1.5 : 1))
-    const bar = barStarts.indexOf(at)
-    if (bar > 0 && mark >= MARK_TEMPO.min && mark <= MARK_TEMPO.max) {
-      barTempos.set(bar, mark)
-      continue
-    }
-    const reached = [handNotes.rh, handNotes.lh, ...staffNotes]
-      .flat()
-      .filter((n) => n.startTick >= at)
-      .reduce<DraftNote | undefined>(
-        (first, n) => (first === undefined || n.startTick < first.startTick ? n : first),
-        undefined,
-      )
-    if (reached && mark >= MARK_TEMPO.min && mark <= MARK_TEMPO.max) marked.set(reached, mark)
-    else leave('tempos')
-  }
-  const withTempo = (n: DraftNote): DraftNote => {
-    const mark = marked.get(n)
-    return mark === undefined ? n : { ...n, marks: { ...n.marks, tempo: mark } }
+    const bar = barStarts.findLastIndex((start) => start <= at)
+    const into = at - (barStarts[bar] ?? 0)
+    if (at > 0 && bar >= 0 && mark >= MARK_TEMPO.min && mark <= MARK_TEMPO.max) {
+      const kept = (barTempos.get(bar) ?? []).filter((each) => (each.at ?? 0) !== into)
+      barTempos.set(bar, [...kept, { tempo: mark, ...(into > 0 ? { at: into } : {}) }])
+    } else leave('tempos')
   }
   const tempo = Math.min(PIECE_TEMPO.max, Math.max(PIECE_TEMPO.min, beats))
   if (tempo !== beats) leave('tempo')
@@ -240,12 +228,12 @@ export function songOfMidi(
       const changed = section.meter !== (sections[i - 1]?.meter ?? meter)
       const first = sections.slice(0, i).reduce((sum, each) => sum + each.bars, 0)
       const bars = Array.from({ length: section.bars }, (_, at) => {
-        const tempo = barTempos.get(first + at)
+        const tempoChanges = barTempos.get(first + at)
         return {
           ticks: barTicks(section.meter),
           chords: [],
           ...(at === 0 && changed ? { meterChange: { meter: section.meter } } : {}),
-          ...(tempo === undefined ? {} : { tempoChange: { tempo } }),
+          ...(tempoChanges ? { tempoChanges } : {}),
         }
       })
       return {
@@ -261,11 +249,11 @@ export function songOfMidi(
         notes.length > 0 && notes.reduce((s, n) => s + n.midi, 0) / notes.length < BASS_BELOW
           ? 'bass'
           : 'treble',
-      notes: (staffNotes[i] ?? []).map(withTempo),
+      notes: staffNotes[i] ?? [],
     })),
     leadSheet: rh.length + lh.length + split.length === 0 && single.length > 0,
     lyricsOn: 'rh',
-    hands: { rh: handNotes.rh.map(withTempo), lh: handNotes.lh.map(withTempo) },
+    hands: handNotes,
     pedal: pedalOf([...rh, ...lh, ...split], msPerTick, beats, meter, (tick) =>
       Math.min(length, place(tick)),
     ),

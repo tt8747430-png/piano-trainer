@@ -1,6 +1,5 @@
 import type { InBothLanguages, Language } from './language'
 import expressionRows from './data/expressions.json'
-import type { TempoWord } from './tempo-words'
 import type { SpelledNote } from './note'
 import type { Midi } from './pitch'
 import type { Finger } from './fingering'
@@ -553,8 +552,6 @@ export interface NoteMarks {
   readonly expression?: Expression
   readonly tempoQualifier?: TempoQualifier
   readonly grace?: readonly GraceNote[]
-  readonly tempo?: number
-  readonly tempoWord?: TempoWord
   readonly tempoEquation?: TempoEquation
   readonly swing?: SwingMark
   readonly numeral?: string
@@ -594,7 +591,6 @@ export interface NoteMarks {
   readonly tieDashed?: true
   readonly niente?: true
   readonly fingerCautionary?: true
-  readonly tempoApprox?: true
   readonly hairpinWords?: true
   readonly tupletNoNumber?: true
   readonly dynamicEditorial?: true
@@ -606,7 +602,6 @@ export interface NoteMarks {
   readonly pocoAPoco?: true
   readonly hairpinPoco?: true
   readonly hairpinMolto?: true
-  readonly tempoTextOnly?: true
   readonly noAccid?: true
   readonly fingerTo?: Finger
   readonly uncautioned?: true

@@ -299,10 +299,15 @@ export function lineMusic(
       ...(look ? { look } : {}),
     })),
   )
+  const opening = line.bars[0]?.index ?? 0
+  const marked = barsOf(draft)
+    .slice(0, opening + 1)
+    .findLast(({ bar }) => bar.meterChange)?.bar.meterChange
+  const symbolShown = marked ? marked.symbol !== undefined : draft.timeSymbol === true
   return {
     key: draft.key,
     meter: draft.meter,
-    ...(draft.timeSymbol ? { timeSymbol: true } : {}),
+    ...(symbolShown ? { timeSymbol: true } : {}),
     ...(draft.tempoUnit ? { tempoUnit: draft.tempoUnit } : {}),
     ...(draft.tempoTo ? { tempoTo: draft.tempoTo } : {}),
     bars,

@@ -200,6 +200,7 @@ export interface Performance {
     readonly startTick: Tick
     readonly durationTicks: Tick
     readonly marks: NoteMarks
+    readonly tempo?: number
   }[]
   readonly liveTempo?: readonly LiveBeat[]
 }

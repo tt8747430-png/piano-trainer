@@ -25,7 +25,15 @@ import { shownRows, staffLeftFor } from './rows'
 import { scaleNotes } from './scale'
 import { chordSpan, explodeNotes, implodeNotes } from './explode'
 import { isGridStep, movedByGrid, nextGrid, requantized } from './grid'
-import { chosenNotes, chosenSpan, fingerPlace, shownValue, spellSpan, takenAway } from './chosen'
+import {
+  chosenNotes,
+  chosenSpan,
+  chosenTick,
+  fingerPlace,
+  shownValue,
+  spellSpan,
+  takenAway,
+} from './chosen'
 import { versesMoved } from './lyric-verses'
 import { moveCaret, placeCaret, placed, selectionSpan, stepOf } from './caret-moves'
 import { clipEdited, copiedTo, repeated } from './clip-edits'
@@ -85,7 +93,6 @@ import {
   mergePedalLines,
   splitPedalLines,
   setFigures,
-  setTempoChange,
   setText,
   toggleTextBox,
   toggleTextSystem,
@@ -161,7 +168,7 @@ import {
   type Where,
   notesOf,
 } from './notes'
-import { setBarKey, setBarTempo } from './bar-changes'
+import { flagTempoAt, setBarKey, setTempoAt } from './bar-changes'
 import { setTime } from './meters'
 import { joinSection, moveSection, setSectionKind, setSectionWords } from './sections'
 import {
@@ -1296,12 +1303,13 @@ function reduced(state: EditorState, action: Keyed): EditorState {
       return noteEdit(state, toggleNumeral, chosenSpan)
     case 'nashville':
       return noteEdit(state, toggleNashville, chosenSpan)
-    case 'tempoChange':
-      return noteEdit(
-        state,
-        (d, l, w) => setTempoChange(d, l, w, action.tempo, action.word),
-        chosenSpan,
-      )
+    case 'tempoChange': {
+      const { tempo, word, unit, text } = action
+      const asked = tempo === null ? null : { tempo, word, unit, text }
+      return commit(state, setTempoAt(draft, action.at ?? chosenTick(state), asked))
+    }
+    case 'tempoFlag':
+      return commit(state, flagTempoAt(draft, chosenTick(state), action.flag))
     case 'figures':
       return noteEdit(state, (d, l, w) => setFigures(d, l, w, action.text), chosenSpan)
     case 'text':
@@ -1482,8 +1490,6 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     }
     case 'barKey':
       return commit(state, setBarKey(draft, action.bar, action.key))
-    case 'barTempo':
-      return commit(state, setBarTempo(draft, action.bar, action.tempo))
     case 'time':
       return commit(state, setTime(draft, action.bar, action.time))
     case 'settings': {

@@ -1343,7 +1343,6 @@ const FLAG_LABEL = {
   niente: 'niente',
   fingerCautionary: 'cautionaryFingering',
   trillUpper: 'trillUpper',
-  tempoApprox: 'tempoApprox',
   hairpinWords: 'hairpinWords',
   tupletNoNumber: 'tupletNoNumber',
   dynamicEditorial: 'dynamicEditorial',
@@ -1352,7 +1351,6 @@ const FLAG_LABEL = {
   pocoAPoco: 'pocoAPoco',
   hairpinPoco: 'hairpinPoco',
   hairpinMolto: 'hairpinMolto',
-  tempoTextOnly: 'tempoTextOnly',
   featherAccel: 'beams.featherAccel',
   beamCentred: 'beams.centred',
   beamletLeft: 'beams.beamletLeft',
@@ -1426,24 +1424,6 @@ const FLAG_ICON: Record<NoteFlag, ReactNode> = {
   hairpinMolto: (
     <text x="12" y="15" textAnchor="middle" fontSize="9" fontStyle="italic" fill="currentColor">
       molto
-    </text>
-  ),
-  tempoApprox: (
-    <text
-      x="12"
-      y="16"
-      textAnchor="middle"
-      fontSize="11"
-      fontStyle="italic"
-      fontWeight="600"
-      fill="currentColor"
-    >
-      c.♩
-    </text>
-  ),
-  tempoTextOnly: (
-    <text x="12" y="16" textAnchor="middle" fontSize="10" fontWeight="700" fill="currentColor">
-      Allo
     </text>
   ),
   trillUpper: (

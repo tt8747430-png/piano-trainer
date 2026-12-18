@@ -15,7 +15,6 @@ export function fieldOfMark(mark: { readonly kind: string }): SheetField | null 
     case 'text':
     case 'figures':
     case 'dynamic':
-    case 'tempo':
       return { kind }
     case 'hairpin':
       return { kind: 'dynamic' }

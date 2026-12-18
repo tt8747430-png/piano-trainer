@@ -32,9 +32,11 @@ export const BAR_MARK_KINDS = [
   'ending',
   'barRepeat',
   'multiRest',
+  'tempo',
 ] as const
 export type BarMarkKind = (typeof BAR_MARK_KINDS)[number]
-export const barMarkId = (measure: number, kind: BarMarkKind): string => `bm-${measure}-${kind}`
+export const barMarkId = (measure: number, kind: BarMarkKind, nth = 0): string =>
+  `bm-${measure}-${kind}${nth > 0 ? `-${nth}` : ''}`
 
 export const TUPLET_PREFIX = 'tu'
 export const tupletId = (staff: StaffId, tick: number, layer: number, num: number): string =>

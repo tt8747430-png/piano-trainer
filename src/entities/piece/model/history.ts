@@ -5,7 +5,7 @@ import type { PieceMusic } from './music'
 import { musicOfSaved } from './store'
 
 const HISTORY_STORAGE_KEY = 'pt-history'
-export const HISTORY_VERSION = 6
+export const HISTORY_VERSION = 7
 
 const MOMENTS_KEPT = 40
 export const MOMENT_SPAN_MS = 10 * 60 * 1000

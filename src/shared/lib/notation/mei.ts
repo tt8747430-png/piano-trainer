@@ -745,9 +745,13 @@ class Writer {
           upTo: this.score.tempoTo,
         }),
       )
-    if (measure.tempoChange)
+    for (const [nth, change] of (measure.tempoChanges ?? []).entries())
       controls.push(
-        this.tempoChange(measure.tempoChange, measure.time, `staff="${top}" tstamp="1"`),
+        this.tempoChange(
+          change,
+          measure.time,
+          `xml:id="${barMarkId(index, 'tempo', nth)}" staff="${top}" tstamp="${at(measure.startTick + (change.at ?? 0))}"`,
+        ),
       )
     const letter = this.rehearsals.get(index)
     if (letter)
@@ -1066,7 +1070,13 @@ class Writer {
       this.score.meter
     const unit = change.unit ?? beatUnit(meter)
     const dots = unit.endsWith('.') ? ' mm.dots="1"' : ''
-    return `<tempo ${placed} mm="${change.tempo}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${words(change.text)}${unitNote(unit)} = ${change.tempo}</tempo>`
+    const said = change.text ?? (change.word && (tempoTermOf(change.word)?.text ?? change.word))
+    const metronome = `${change.approx ? 'c. ' : ''}${unitNote(unit)} = ${change.tempo}`
+    const inside =
+      said && change.wordOnly
+        ? `<rend fontweight="bold">${escapeXml(said)}</rend>`
+        : `${words(said)}${metronome}`
+    return `<tempo ${placed} mm="${change.tempo}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${inside}</tempo>`
   }
 
   private marks(
@@ -1209,14 +1219,6 @@ class Writer {
     if (marks.tempoEquation)
       controls.push(
         `<tempo ${own('tempoEquation')} staff="${n}" ${ref} place="above">${tempoEquationSaid(marks.tempoEquation)}</tempo>`,
-      )
-    if (marks.tempo !== undefined)
-      controls.push(
-        this.tempo(marks.tempo, `${own('tempo')} staff="${n}" ${ref}`, {
-          words: marks.tempoWord && (tempoTermOf(marks.tempoWord)?.text ?? marks.tempoWord),
-          approx: marks.tempoApprox,
-          textOnly: marks.tempoTextOnly,
-        }),
       )
     if (marks.swing)
       controls.push(

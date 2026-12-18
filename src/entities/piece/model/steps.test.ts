@@ -4,6 +4,7 @@ import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION } from './store'
 import {
   changesBecomeBarMarks,
   historyChangesBecomeBarMarks,
+  historyTempoMarksBecomeBarMarks,
   commonTimeBecomesTimeSymbol,
   leadSheetForHiddenPiano,
   historyOfPersonalSongIds,
@@ -168,7 +169,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(34)
+    expect(PIECES_VERSION).toBe(35)
     expect(state.songs[0]?.lines).toEqual(['{verse} G "Amazing" C "grace"'])
   })
 
@@ -318,6 +319,26 @@ describe('the pieces store’s steps', () => {
       savedAt(33, { versions: { bz1: music }, songs: [], nextSong: 1 }),
     ).getState()
     expect(state.versions.bz1?.lines).toEqual(IN_BARS)
+  })
+
+  it('reads a version-34 song whose notes hold tempo marks, and its history', () => {
+    const music = {
+      ...PLAIN,
+      lines: ['{verse} Bm Bm'],
+      staves: [{ notes: 'B4/2 B4/2[tempo:40] | B4/4' }],
+    }
+    const moved = {
+      ...music,
+      lines: ['{verse} {tempo=40 at=2} Bm Bm'],
+      staves: [{ notes: 'B4/2 B4/2 | B4/4' }],
+    }
+    const state = opened(
+      savedAt(34, { versions: { bz1: music }, songs: [], nextSong: 1 }),
+    ).getState()
+    expect(state.versions.bz1).toMatchObject({ lines: moved.lines, staves: moved.staves })
+    expect(historyTempoMarksBecomeBarMarks({ moments: { bz1: [{ at: 1, music }] } })).toEqual({
+      moments: { bz1: [{ at: 1, music: moved }] },
+    })
   })
 
   it('reads a version-4 lead sheet forward', () => {

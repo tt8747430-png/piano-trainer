@@ -1,9 +1,11 @@
-import { barKey, barsOf, keyText, type Draft, type DraftBar } from '@/entities/piece'
-import type { Key, TempoChange } from '@/shared/lib/music'
+import { barAt, barKey, barsOf, keyText, type Draft, type DraftBar } from '@/entities/piece'
+import type { Key, TempoChange, TempoUnit, TempoWord, Tick } from '@/shared/lib/music'
 
 const withoutKeyChange = ({ keyChange: _was, ...bar }: DraftBar): DraftBar => bar
 
-const withoutTempoChange = ({ tempoChange: _was, ...bar }: DraftBar): DraftBar => bar
+const withoutTempoChanges = ({ tempoChanges: _was, ...bar }: DraftBar): DraftBar => bar
+
+const atOf = (change: TempoChange): Tick => change.at ?? 0
 
 function withBar(draft: Draft, change: (bar: DraftBar, index: number) => DraftBar): Draft {
   let at = 0
@@ -31,13 +33,58 @@ export function setBarKey(draft: Draft, index: number, key: Key): Draft {
   })
 }
 
-const sameTempo = (a: TempoChange | undefined, b: TempoChange | null): boolean =>
-  a?.tempo === b?.tempo && a?.unit === b?.unit && a?.text === b?.text
-
-export function setBarTempo(draft: Draft, index: number, tempo: TempoChange | null): Draft {
-  const placed = barsOf(draft)[index]
-  if (index < 1 || !placed || sameTempo(placed.bar.tempoChange, tempo)) return draft
-  return withBar(draft, (bar, at) =>
-    at !== index ? bar : tempo ? { ...bar, tempoChange: tempo } : withoutTempoChange(bar),
-  )
+export interface TempoAsked {
+  readonly tempo: number
+  readonly unit?: TempoUnit | undefined
+  readonly text?: string | undefined
+  readonly word?: TempoWord | undefined
 }
+
+export function tempoChangeAt(draft: Draft, tick: Tick): TempoChange | undefined {
+  const { start, bar } = barAt(draft, tick)
+  return bar.tempoChanges?.find((change) => atOf(change) === tick - start)
+}
+
+function withTempoAt(
+  draft: Draft,
+  tick: Tick,
+  change: (was: TempoChange | undefined, at: Tick) => TempoChange | null,
+): Draft {
+  const { index, start } = barAt(draft, tick)
+  const at = tick - start
+  if (tick <= 0) return draft
+  return withBar(draft, (bar, here) => {
+    if (here !== index) return bar
+    const was = bar.tempoChanges?.find((each) => atOf(each) === at)
+    const next = change(was, at)
+    const kept = (bar.tempoChanges ?? []).filter((each) => atOf(each) !== at)
+    const tempoChanges = (next ? [...kept, next] : kept).toSorted((a, b) => atOf(a) - atOf(b))
+    return tempoChanges.length > 0 ? { ...bar, tempoChanges } : withoutTempoChanges(bar)
+  })
+}
+
+export const setTempoAt = (draft: Draft, tick: Tick, asked: TempoAsked | null): Draft =>
+  withTempoAt(draft, tick, (was, at) =>
+    asked === null
+      ? null
+      : {
+          tempo: asked.tempo,
+          ...(at > 0 ? { at } : {}),
+          ...(asked.unit ? { unit: asked.unit } : {}),
+          ...(asked.text ? { text: asked.text } : {}),
+          ...(asked.word ? { word: asked.word } : {}),
+          ...(was?.approx ? { approx: true } : {}),
+          ...(was?.wordOnly && asked.word ? { wordOnly: true } : {}),
+        },
+  )
+
+export type TempoFlag = 'approx' | 'wordOnly'
+
+export const flagTempoAt = (draft: Draft, tick: Tick, flag: TempoFlag): Draft =>
+  tempoChangeAt(draft, tick)
+    ? withTempoAt(draft, tick, (was) => {
+        if (!was) return null
+        const { [flag]: on, ...rest } = was
+        return on ? rest : { ...rest, [flag]: true }
+      })
+    : draft

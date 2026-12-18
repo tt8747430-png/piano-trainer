@@ -88,10 +88,12 @@ const gridBars = (draft: Draft): GridBar[] => {
   const forces = forcesOf(draft)
   return barsOf(draft).map(({ start, bar, index }) => {
     const meter = forces[index]?.meter ?? draft.meter
+    const grouping = forces[index]?.grouping
     return {
       startTick: start,
       beats: bar.ticks / TICKS_PER_BEAT,
       ...(meter === draft.meter ? {} : { meter }),
+      ...(grouping ? { grouping } : {}),
     }
   })
 }

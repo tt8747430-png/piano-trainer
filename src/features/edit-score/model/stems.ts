@@ -249,7 +249,6 @@ export type NoteFlag =
   | 'tieDashed'
   | 'niente'
   | 'fingerCautionary'
-  | 'tempoApprox'
   | 'hairpinWords'
   | 'tupletNoNumber'
   | 'dynamicEditorial'
@@ -261,7 +260,6 @@ export type NoteFlag =
   | 'pocoAPoco'
   | 'hairpinPoco'
   | 'hairpinMolto'
-  | 'tempoTextOnly'
   | 'trillUpper'
   | 'featherAccel'
   | 'featherRit'
@@ -333,7 +331,6 @@ export function inputMarked(
 const hasHairpin = (n: DraftNote) => n.marks?.hairpin === 'cresc' || n.marks?.hairpin === 'dim'
 const hasDynamic = (n: DraftNote) => n.marks?.dynamic !== undefined
 const inTuplet = (n: DraftNote) => n.marks?.ratio !== undefined
-const hasTempo = (n: DraftNote) => n.marks?.tempo !== undefined
 
 const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: DraftNote) => boolean>>> = {
   niente: hasHairpin,
@@ -346,8 +343,6 @@ const FLAG_NEEDS: Partial<Readonly<Record<NoteFlag, (n: DraftNote) => boolean>>>
   fingerCautionary: (n) => n.finger !== undefined,
   tupletNoNumber: inTuplet,
   tupletNoBracket: inTuplet,
-  tempoApprox: hasTempo,
-  tempoTextOnly: hasTempo,
   trillUpper: (n) => n.marks?.ornament === 'trill',
   slurDashed: (n) => n.marks?.slurStart !== undefined,
 }

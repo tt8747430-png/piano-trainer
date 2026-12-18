@@ -8,7 +8,6 @@ import { isStaffId, type StaffId } from '@/shared/lib/notation'
 import { spaceOf, type Extent, type Marked, type ScoreLayout } from '@/shared/ui/score'
 import type { SheetField } from '../model/field-place'
 import { fieldOfMark } from '../model/field-of-mark'
-import type { EditPrinted } from '../model/printed'
 import type { SheetLineBars } from '../model/line-music'
 import { HairpinGrip, type Wedge } from './HairpinGrip'
 import { ScoreTarget } from './ScoreTarget'
@@ -41,7 +40,6 @@ const PAD = 3
 const TEXT_MARKS: ReadonlySet<string> = new Set([
   'text',
   'expression',
-  'tempo',
   'swing',
   'figures',
   'numeral',
@@ -118,7 +116,6 @@ const PRINTED_MARKS = [
   'dynamic',
   'expression',
   'swing',
-  'tempo',
   'numeral',
   'nashville',
   'text',
@@ -141,12 +138,10 @@ export function MarkTargets({
   layout,
   line,
   marks,
-  edit,
   onField,
   onWedge,
   placeName,
 }: {
-  edit: EditPrinted
   layout: ScoreLayout
   line: SheetLineBars
   marks: SheetMarks
@@ -477,7 +472,7 @@ export function MarkTargets({
         : undefined
     return (
       <Fragment key={mark.id}>
-        {mark.kind === 'tempo' ? edit({ kind: 'tempoChange' }, target) : target}
+        {target}
         {text && chosen && !guides ? (
           <span
             aria-hidden
