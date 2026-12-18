@@ -14,7 +14,7 @@ import {
   type DraftSection,
   type DraftStaff,
 } from '@/entities/piece'
-import { sectionKindNamed } from '@/shared/lib/arrangement'
+import { SONG_SECTION_KINDS, sectionKindNamed } from '@/shared/lib/arrangement'
 import { LEFT_OUT, type ReadBar, type ReadNote, type ReadScore } from '@/shared/lib/musicxml'
 import {
   barMarksOf,
@@ -121,7 +121,7 @@ function foundForm(score: ReadScore): Form {
   let letter = 0
   const headings = starts.map(({ rehearsal }): DraftHeading => {
     const words = rehearsal?.trim() ?? ''
-    const kind = sectionKindNamed(words)
+    const kind = sectionKindNamed(words, SONG_SECTION_KINDS)
     if (kind) return { kind }
     if (starts.length === 1) return { kind: 'verse' }
     const label =

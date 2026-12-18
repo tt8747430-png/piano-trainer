@@ -53,12 +53,20 @@ const BY_WORD = new Map(
   KIND_ROWS.flatMap((row) => row.words.map((word) => [word, row.id] as const)),
 )
 
-export function sectionKindNamed(name: string): SectionKind | undefined {
+const BY_JOINED_WORD = new Map([...BY_WORD].map(([word, kind]) => [word.replaceAll('-', ''), kind]))
+
+export function sectionKindNamed(
+  name: string,
+  among: readonly SectionKind[] = SECTION_KINDS,
+): SectionKind | undefined {
   const words = name
     .trim()
     .toLowerCase()
-    .replace(/\s*\d+$/, '')
-  return BY_WORD.get(words) ?? BY_WORD.get(words.split(/[\s(:.,]+/)[0] ?? '')
+    .replace(/[\s-]*\d+$/, '')
+  const kind =
+    BY_JOINED_WORD.get(words.replaceAll(/[\s-]/g, '')) ??
+    BY_WORD.get(words.split(/[\s(:.,/-]+/)[0] ?? '')
+  return kind !== undefined && among.includes(kind) ? kind : undefined
 }
 
 export const VARIATIONS = [1, 2, 3, 4] as const
