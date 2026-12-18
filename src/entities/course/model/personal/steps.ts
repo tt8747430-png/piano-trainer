@@ -83,7 +83,7 @@ export const PERSONAL_STEPS = {
           ? {
               ...course,
               title: bothLanguages(course['title']),
-              line: bothLanguages(course['line']),
+              line: bothLanguages(course['line'] ?? ''),
             }
           : course,
       ),

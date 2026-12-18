@@ -25,6 +25,27 @@ describe('the personal library save, version 1 to 2', () => {
     })
   })
 
+  it('gives a course saved without a line an empty one, so the course is kept', () => {
+    const v1 = {
+      lessons: [],
+      courses: [{ id: 'own-course-1', title: 'Hymns', look: {}, lessons: [] }],
+      nextLesson: 1,
+      nextCourse: 2,
+    }
+    expect(PERSONAL_STEPS[1](v1)).toStrictEqual({
+      ...v1,
+      courses: [
+        {
+          id: 'own-course-1',
+          title: { en: 'Hymns', ru: 'Hymns' },
+          line: { en: '', ru: '' },
+          look: {},
+          lessons: [],
+        },
+      ],
+    })
+  })
+
   it('leaves a save it cannot read as it is', () => {
     expect(PERSONAL_STEPS[1]('broken')).toBe('broken')
   })
