@@ -159,7 +159,7 @@ tempo has ONE shape, as Dorico's global-timebase tempo event: `tempoChange` gain
 note-level `marks.tempo` goes, and a step moves each note tempo mark to the bar mark at its bar and beat (no
 position lost). Also from step 2's leftovers: the bar-tempo command gets its menu field; the time picker offers
 groupings; grouping drives metronome accents; a per-bar common/cut symbol shows on later systems' first scoreDef.
-Migration order for the next main push: 20261218180000, 20261218190000, 20261218200000.
+Migration order (applied 2026-12-18): 20261218175000 (schemas), 20261218190000 (with Romashki's numerals, once 180000), 20261218200000, 20261218210000.
 
 ## Step 4 done 2026-12-18 (7162bd960..d391bb135): four voices were mostly there (editor V/⇧V, engraving layers
 with stems 1,3 up and 2,4 down, MusicXML voices 3-4); added: numbered voices show their rests (Dorico default;
