@@ -62,6 +62,7 @@ import {
   type Fermata,
   type CurveSide,
   type HairpinSpan,
+  type SlurSpan,
   type Span,
   type SpelledNote,
   type Syllable,
@@ -235,6 +236,14 @@ interface SlurFlag {
   readonly side?: CurveSide
   readonly dashed?: true
   readonly hidden?: true
+  readonly y?: number
+  readonly x?: number
+  readonly arch?: number
+}
+
+const halfSpaces = (tenths: string | undefined): number | undefined => {
+  const value = Math.round(Number(tenths ?? 0) / TENTHS_PER_HALF_SPACE)
+  return value === 0 || !Number.isFinite(value) ? undefined : value
 }
 
 function slurFlagOf(attrs: Readonly<Record<string, string>>): SlurFlag | null {
@@ -247,6 +256,38 @@ function slurFlagOf(attrs: Readonly<Record<string, string>>): SlurFlag | null {
     ...(type === 'start' && side ? { side } : {}),
     ...(type === 'start' && attrs['line-type'] === 'dashed' ? { dashed: true } : {}),
     ...(type === 'start' && attrs['print-object'] === 'no' ? { hidden: true } : {}),
+    ...placedAt(attrs),
+    ...(type === 'start' && halfSpaces(attrs['bezier-y'])
+      ? { arch: halfSpaces(attrs['bezier-y']) }
+      : {}),
+  }
+}
+
+function wedgePlace(
+  attrs: Readonly<Record<string, string>>,
+): Pick<HairpinSpan, 'offsets' | 'shifts'> {
+  const { y, x } = placedAt(attrs)
+  return { ...(y ? { offsets: { hairpin: y } } : {}), ...(x ? { shifts: { hairpin: x } } : {}) }
+}
+
+function placedAt(attrs: Readonly<Record<string, string>>): { y?: number; x?: number } {
+  const y = halfSpaces(attrs['relative-y'])
+  const x = halfSpaces(attrs['relative-x'])
+  return { ...(y ? { y } : {}), ...(x ? { x } : {}) }
+}
+
+function slurPlace(start: SlurFlag, stop: SlurFlag): Pick<SlurSpan, 'offsets' | 'shifts'> {
+  const head = start.y ?? 0
+  const tail = stop.y ?? 0
+  const lifted =
+    head === tail
+      ? { ...(head ? { slur: head } : {}) }
+      : { ...(head ? { slurHead: head } : {}), ...(tail ? { slurTail: tail } : {}) }
+  const offsets = { ...lifted, ...(start.arch ? { arch: start.arch } : {}) }
+  const along = start.x ?? stop.x
+  return {
+    ...(Object.keys(offsets).length > 0 ? { offsets } : {}),
+    ...(along ? { shifts: { slur: along } } : {}),
   }
 }
 
@@ -1244,6 +1285,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
               form,
               ...(child.attrs.niente === 'yes' ? { niente: true } : {}),
               ...(child.attrs['print-object'] === 'no' ? { hidden: true } : {}),
+              ...wedgePlace(child.attrs),
             },
           )
           break
@@ -1761,6 +1803,7 @@ function slursOf(
           ...(from.flag.side ? { side: from.flag.side } : {}),
           ...(from.flag.dashed ? { dashed: true } : {}),
           ...(from.flag.hidden ? { hidden: true } : {}),
+          ...slurPlace(from.flag, flag),
         },
       })
     }

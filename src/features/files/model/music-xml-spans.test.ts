@@ -75,4 +75,34 @@ describe('slurs and hairpins in MusicXML', () => {
       (readMusicXml(xml).bars[1]?.startTick ?? 0) + 1.5 * TICKS_PER_BEAT,
     )
   })
+
+  it('keeps where a slur and a hairpin were moved and how far a slur arches', () => {
+    const moved: PieceMusic = {
+      ...SPANNED,
+      staves: [
+        {
+          notes: 'C5/1 D5/1 E5/1 F5/1 | G5/4 | C5/4',
+          spans: [
+            {
+              kind: 'slur',
+              from: { bar: 1, beat: '0' },
+              to: { bar: 2, beat: '0' },
+              offsets: { slur: 2, arch: 3 },
+              shifts: { slur: 1 },
+            },
+            {
+              kind: 'hairpin',
+              from: { bar: 1, beat: '1' },
+              to: { bar: 3, beat: '0' },
+              form: 'cresc',
+              offsets: { hairpin: -2 },
+              shifts: { hairpin: 1 },
+            },
+          ],
+        },
+      ],
+    }
+    const again = writeDraft(draftOfScore(readMusicXml(musicXmlOf(moved, NAMES))).draft)
+    expect(spansOf(again)).toEqual(spansOf(moved))
+  })
 })

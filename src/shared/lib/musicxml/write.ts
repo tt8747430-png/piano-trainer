@@ -1280,7 +1280,15 @@ class PartWriter {
       if (span.kind !== 'slur' || !stop) continue
       const number = this.slurNumbers.get(span)
       if (number === undefined) continue
-      out.push(tag('slur', { type: 'stop', number }))
+      const at = (span.offsets?.slur ?? 0) + (span.offsets?.slurTail ?? 0)
+      out.push(
+        tag('slur', {
+          type: 'stop',
+          number,
+          'relative-y': tenths(at),
+          'relative-x': tenths(span.shifts?.slur),
+        }),
+      )
       this.slurNumbers.delete(span)
     }
     for (const { span, stop } of edges) {
@@ -1294,6 +1302,9 @@ class PartWriter {
           placement: span.side,
           'line-type': span.dashed && 'dashed',
           'print-object': span.hidden && 'no',
+          'relative-y': tenths((span.offsets?.slur ?? 0) + (span.offsets?.slurHead ?? 0)),
+          'relative-x': tenths(span.shifts?.slur),
+          'bezier-y': tenths(span.offsets?.arch),
         }),
       )
     }
@@ -1315,7 +1326,12 @@ class PartWriter {
         out.push(
           direction(
             'below',
-            tag(span.words ? 'dashes' : 'wedge', { type: 'stop', number }),
+            tag(span.words ? 'dashes' : 'wedge', {
+              type: 'stop',
+              number,
+              'relative-y': tenths(span.offsets?.hairpin),
+              'relative-x': tenths(span.shifts?.hairpin),
+            }),
             placed(offset),
           ),
         )
@@ -1346,6 +1362,8 @@ class PartWriter {
               number,
               niente: span.niente && 'yes',
               'print-object': span.hidden && 'no',
+              'relative-y': tenths(span.offsets?.hairpin),
+              'relative-x': tenths(span.shifts?.hairpin),
             }),
             placed(offset),
           ),
@@ -1544,6 +1562,9 @@ const ELEMENT_DYNAMICS: ReadonlySet<Dynamic> = new Set<Dynamic>([
   'fp',
   'pf',
 ])
+
+const tenths = (halfSpaces: number | undefined): string | undefined =>
+  halfSpaces ? String(halfSpaces * TENTHS_PER_HALF_SPACE) : undefined
 
 function dynamicsOf(dynamic: Dynamic, qualifier: DynamicQualifier | undefined): string {
   const sign = ELEMENT_DYNAMICS.has(dynamic)
