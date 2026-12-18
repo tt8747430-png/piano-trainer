@@ -444,7 +444,17 @@ export {
   type BarClefs,
   type ClefsInForce,
 } from './clef'
-export { TEMPO_TERMS, TEMPO_WORDS, tempoWord, type TempoTerm, type TempoWord } from './tempo-words'
+export {
+  isTempoWord,
+  TEMPO_TERMS,
+  TEMPO_WORDS,
+  tempoTermOf,
+  tempoTermWritten,
+  tempoWord,
+  tempoWordName,
+  type TempoTerm,
+  type TempoWord,
+} from './tempo-words'
 export { neighbourKeys } from './key-relations'
 export { CHURCH_MODES, isMinorMode, readInMode, type ChurchMode } from './modal'
 export { nashvilleNumber } from './nashville'

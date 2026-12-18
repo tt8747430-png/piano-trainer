@@ -18,7 +18,7 @@ import {
   type TempoEquation,
   type TempoUnit,
 } from './time'
-import { TEMPO_TERMS } from './tempo-words'
+import { tempoTermWritten } from './tempo-words'
 
 const TYPED_UNITS: ReadonlyMap<string, TempoUnit> = new Map<string, TempoUnit>([
   ['h', '2'],
@@ -52,14 +52,10 @@ export function parseTypedTempo(typed: string): TypedTempo | null {
   if (!found?.groups) return null
   const { words = '', unit, dot, mark } = found.groups
   const text = words.trim().normalize('NFC')
-  const term = TEMPO_TERMS.find((each) => each.word === text.toLowerCase())
+  const term = tempoTermWritten(text)
   const parsedUnit = unit === undefined ? null : typedUnit(unit, dot)
   if (unit && parsedUnit === null) return null
-  const bpm = mark
-    ? Number(mark)
-    : term
-      ? Math.round((term.from + (term.to ?? term.from)) / 2)
-      : null
+  const bpm = mark ? Number(mark) : (term?.bpm ?? null)
   if (bpm === null && text === '') return null
   return {
     mark: bpm,

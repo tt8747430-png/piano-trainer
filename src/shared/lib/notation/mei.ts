@@ -49,6 +49,7 @@ import {
   type PedalLevel,
   writtenOctave,
   writtenShift,
+  tempoTermOf,
 } from '@/shared/lib/music'
 import {
   clefIn,
@@ -1191,7 +1192,7 @@ class Writer {
     if (marks.tempo !== undefined)
       controls.push(
         this.tempo(marks.tempo, `${own('tempo')} staff="${n}" ${ref}`, {
-          words: marks.tempoWord && marks.tempoWord[0]?.toUpperCase() + marks.tempoWord.slice(1),
+          words: marks.tempoWord && (tempoTermOf(marks.tempoWord)?.text ?? marks.tempoWord),
           approx: marks.tempoApprox,
           textOnly: marks.tempoTextOnly,
         }),

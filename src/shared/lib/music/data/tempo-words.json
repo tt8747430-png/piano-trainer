@@ -1,0 +1,769 @@
+[
+  {
+    "id": "larghissimo",
+    "text": "Larghissimo",
+    "bpm": 24,
+    "from": 20,
+    "to": 24,
+    "name": {
+      "en": "Larghissimo",
+      "ru": "Ларгиссимо"
+    },
+    "meaning": {
+      "en": "As slowly as possible",
+      "ru": "Как можно медленнее"
+    }
+  },
+  {
+    "id": "grave",
+    "text": "Grave",
+    "bpm": 36,
+    "from": 25,
+    "to": 45,
+    "ladder": true,
+    "name": {
+      "en": "Grave",
+      "ru": "Граве"
+    },
+    "meaning": {
+      "en": "Very slow and solemn",
+      "ru": "Очень медленно и торжественно"
+    }
+  },
+  {
+    "id": "largo",
+    "text": "Largo",
+    "bpm": 56,
+    "from": 40,
+    "to": 60,
+    "ladder": true,
+    "name": {
+      "en": "Largo",
+      "ru": "Ларго"
+    },
+    "meaning": {
+      "en": "Slow and broad",
+      "ru": "Медленно и широко"
+    }
+  },
+  {
+    "id": "lacrimoso",
+    "text": "Lacrimoso",
+    "bpm": 60,
+    "name": {
+      "en": "Lacrimoso",
+      "ru": "Лакримозо"
+    },
+    "meaning": {
+      "en": "Tearfully",
+      "ru": "Слёзно, скорбно"
+    }
+  },
+  {
+    "id": "lamentoso",
+    "text": "Lamentoso",
+    "bpm": 60,
+    "name": {
+      "en": "Lamentoso",
+      "ru": "Ламентозо"
+    },
+    "meaning": {
+      "en": "Mournfully",
+      "ru": "Жалобно"
+    }
+  },
+  {
+    "id": "larghetto",
+    "text": "Larghetto",
+    "bpm": 60,
+    "from": 60,
+    "to": 66,
+    "ladder": true,
+    "name": {
+      "en": "Larghetto",
+      "ru": "Ларгетто"
+    },
+    "meaning": {
+      "en": "Rather broad, a little faster than largo",
+      "ru": "Довольно широко, чуть быстрее ларго"
+    }
+  },
+  {
+    "id": "lento",
+    "text": "Lento",
+    "bpm": 60,
+    "from": 45,
+    "to": 60,
+    "name": {
+      "en": "Lento",
+      "ru": "Ленто"
+    },
+    "meaning": {
+      "en": "Slow",
+      "ru": "Медленно"
+    }
+  },
+  {
+    "id": "malinconico",
+    "text": "Malinconico",
+    "bpm": 60,
+    "name": {
+      "en": "Malinconico",
+      "ru": "Малинконико"
+    },
+    "meaning": {
+      "en": "Melancholy",
+      "ru": "Меланхолично"
+    }
+  },
+  {
+    "id": "mesto",
+    "text": "Mesto",
+    "bpm": 60,
+    "name": {
+      "en": "Mesto",
+      "ru": "Место"
+    },
+    "meaning": {
+      "en": "Sadly",
+      "ru": "Печально"
+    }
+  },
+  {
+    "id": "tranquillamente",
+    "text": "Tranquillamente",
+    "bpm": 60,
+    "name": {
+      "en": "Tranquillamente",
+      "ru": "Транквилламенте"
+    },
+    "meaning": {
+      "en": "Calmly",
+      "ru": "Спокойно"
+    }
+  },
+  {
+    "id": "adagio",
+    "text": "Adagio",
+    "bpm": 66,
+    "from": 66,
+    "to": 76,
+    "ladder": true,
+    "name": {
+      "en": "Adagio",
+      "ru": "Адажио"
+    },
+    "meaning": {
+      "en": "Slow and at ease",
+      "ru": "Медленно, спокойно"
+    }
+  },
+  {
+    "id": "misterioso",
+    "text": "Misterioso",
+    "bpm": 66,
+    "name": {
+      "en": "Misterioso",
+      "ru": "Мистериозо"
+    },
+    "meaning": {
+      "en": "Mysteriously",
+      "ru": "Таинственно"
+    }
+  },
+  {
+    "id": "maestoso",
+    "text": "Maestoso",
+    "bpm": 70,
+    "name": {
+      "en": "Maestoso",
+      "ru": "Маэстозо"
+    },
+    "meaning": {
+      "en": "Majestically",
+      "ru": "Величественно"
+    }
+  },
+  {
+    "id": "adagietto",
+    "text": "Adagietto",
+    "bpm": 72,
+    "from": 70,
+    "to": 80,
+    "name": {
+      "en": "Adagietto",
+      "ru": "Адажиетто"
+    },
+    "meaning": {
+      "en": "A little faster than adagio",
+      "ru": "Чуть быстрее адажио"
+    }
+  },
+  {
+    "id": "affettuoso",
+    "text": "Affettuoso",
+    "bpm": 72,
+    "name": {
+      "en": "Affettuoso",
+      "ru": "Аффеттуозо"
+    },
+    "meaning": {
+      "en": "Tenderly, with warmth",
+      "ru": "Нежно, с теплотой"
+    }
+  },
+  {
+    "id": "con-dolcezza",
+    "text": "Con dolcezza",
+    "bpm": 72,
+    "name": {
+      "en": "Con dolcezza",
+      "ru": "Кон дольчецца"
+    },
+    "meaning": {
+      "en": "With sweetness",
+      "ru": "С нежностью"
+    }
+  },
+  {
+    "id": "grandioso",
+    "text": "Grandioso",
+    "bpm": 72,
+    "name": {
+      "en": "Grandioso",
+      "ru": "Грандиозо"
+    },
+    "meaning": {
+      "en": "Grandly",
+      "ru": "Величественно, торжественно"
+    }
+  },
+  {
+    "id": "nobilmente",
+    "text": "Nobilmente",
+    "bpm": 72,
+    "name": {
+      "en": "Nobilmente",
+      "ru": "Нобильменте"
+    },
+    "meaning": {
+      "en": "Nobly",
+      "ru": "Благородно"
+    }
+  },
+  {
+    "id": "patetico",
+    "text": "Patetico",
+    "bpm": 72,
+    "name": {
+      "en": "Patetico",
+      "ru": "Патетико"
+    },
+    "meaning": {
+      "en": "With pathos",
+      "ru": "Патетически"
+    }
+  },
+  {
+    "id": "tempo-comodo",
+    "text": "Tempo comodo",
+    "bpm": 72,
+    "name": {
+      "en": "Tempo comodo",
+      "ru": "Темпо комодо"
+    },
+    "meaning": {
+      "en": "At a comfortable speed",
+      "ru": "В удобном темпе"
+    }
+  },
+  {
+    "id": "tempo-giusto",
+    "text": "Tempo giusto",
+    "bpm": 72,
+    "name": {
+      "en": "Tempo giusto",
+      "ru": "Темпо джусто"
+    },
+    "meaning": {
+      "en": "At the right speed, strictly",
+      "ru": "В точном темпе"
+    }
+  },
+  {
+    "id": "tempo-semplice",
+    "text": "Tempo semplice",
+    "bpm": 72,
+    "name": {
+      "en": "Tempo semplice",
+      "ru": "Темпо семпличе"
+    },
+    "meaning": {
+      "en": "At a simple, plain speed",
+      "ru": "В простом темпе"
+    }
+  },
+  {
+    "id": "trionfante",
+    "text": "Trionfante",
+    "bpm": 72,
+    "name": {
+      "en": "Trionfante",
+      "ru": "Трионфанте"
+    },
+    "meaning": {
+      "en": "Triumphantly",
+      "ru": "Торжествующе"
+    }
+  },
+  {
+    "id": "andante",
+    "text": "Andante",
+    "bpm": 80,
+    "from": 76,
+    "to": 108,
+    "ladder": true,
+    "name": {
+      "en": "Andante",
+      "ru": "Анданте"
+    },
+    "meaning": {
+      "en": "At a walking pace",
+      "ru": "Не спеша, шагом"
+    }
+  },
+  {
+    "id": "marcia-moderato",
+    "text": "Marcia moderato",
+    "bpm": 86,
+    "name": {
+      "en": "Marcia moderato",
+      "ru": "Марча модерато"
+    },
+    "meaning": {
+      "en": "A moderate march",
+      "ru": "Умеренный марш"
+    }
+  },
+  {
+    "id": "andantino",
+    "text": "Andantino",
+    "bpm": 92,
+    "from": 80,
+    "to": 108,
+    "name": {
+      "en": "Andantino",
+      "ru": "Андантино"
+    },
+    "meaning": {
+      "en": "A little faster than andante",
+      "ru": "Чуть быстрее анданте"
+    }
+  },
+  {
+    "id": "andante-moderato",
+    "text": "Andante moderato",
+    "bpm": 96,
+    "name": {
+      "en": "Andante moderato",
+      "ru": "Анданте модерато"
+    },
+    "meaning": {
+      "en": "A moderate walking pace",
+      "ru": "Умеренным шагом"
+    }
+  },
+  {
+    "id": "eroico",
+    "text": "Eroico",
+    "bpm": 96,
+    "name": {
+      "en": "Eroico",
+      "ru": "Эроико"
+    },
+    "meaning": {
+      "en": "Heroically",
+      "ru": "Героически"
+    }
+  },
+  {
+    "id": "grazioso",
+    "text": "Grazioso",
+    "bpm": 108,
+    "name": {
+      "en": "Grazioso",
+      "ru": "Грациозо"
+    },
+    "meaning": {
+      "en": "Gracefully",
+      "ru": "Грациозно"
+    }
+  },
+  {
+    "id": "moderato",
+    "text": "Moderato",
+    "bpm": 108,
+    "from": 108,
+    "to": 120,
+    "ladder": true,
+    "name": {
+      "en": "Moderato",
+      "ru": "Модерато"
+    },
+    "meaning": {
+      "en": "At a moderate speed",
+      "ru": "Умеренно"
+    }
+  },
+  {
+    "id": "allegretto",
+    "text": "Allegretto",
+    "bpm": 112,
+    "from": 112,
+    "to": 120,
+    "name": {
+      "en": "Allegretto",
+      "ru": "Аллегретто"
+    },
+    "meaning": {
+      "en": "Moderately fast, a little slower than allegro",
+      "ru": "Довольно скоро, чуть медленнее аллегро"
+    }
+  },
+  {
+    "id": "alla-marcia",
+    "text": "Alla marcia",
+    "bpm": 120,
+    "name": {
+      "en": "Alla marcia",
+      "ru": "Алла марча"
+    },
+    "meaning": {
+      "en": "In the manner of a march",
+      "ru": "В характере марша"
+    }
+  },
+  {
+    "id": "allegro-moderato",
+    "text": "Allegro moderato",
+    "bpm": 120,
+    "name": {
+      "en": "Allegro moderato",
+      "ru": "Аллегро модерато"
+    },
+    "meaning": {
+      "en": "Moderately fast",
+      "ru": "Умеренно скоро"
+    }
+  },
+  {
+    "id": "con-brio",
+    "text": "Con brio",
+    "bpm": 120,
+    "name": {
+      "en": "Con brio",
+      "ru": "Кон брио"
+    },
+    "meaning": {
+      "en": "With vigour and spirit",
+      "ru": "С огнём, с жаром"
+    }
+  },
+  {
+    "id": "con-moto",
+    "text": "Con moto",
+    "bpm": 120,
+    "name": {
+      "en": "Con moto",
+      "ru": "Кон мото"
+    },
+    "meaning": {
+      "en": "With motion, moving on",
+      "ru": "С движением"
+    }
+  },
+  {
+    "id": "deciso",
+    "text": "Deciso",
+    "bpm": 120,
+    "name": {
+      "en": "Deciso",
+      "ru": "Дечизо"
+    },
+    "meaning": {
+      "en": "Decisively",
+      "ru": "Решительно"
+    }
+  },
+  {
+    "id": "giocoso",
+    "text": "Giocoso",
+    "bpm": 120,
+    "name": {
+      "en": "Giocoso",
+      "ru": "Джокозо"
+    },
+    "meaning": {
+      "en": "Playfully",
+      "ru": "Игриво"
+    }
+  },
+  {
+    "id": "marziale",
+    "text": "Marziale",
+    "bpm": 120,
+    "name": {
+      "en": "Marziale",
+      "ru": "Марциале"
+    },
+    "meaning": {
+      "en": "Martially",
+      "ru": "Воинственно"
+    }
+  },
+  {
+    "id": "gioioso",
+    "text": "Gioioso",
+    "bpm": 132,
+    "name": {
+      "en": "Gioioso",
+      "ru": "Джойозо"
+    },
+    "meaning": {
+      "en": "Joyfully",
+      "ru": "Радостно"
+    }
+  },
+  {
+    "id": "allegro",
+    "text": "Allegro",
+    "bpm": 140,
+    "from": 120,
+    "to": 156,
+    "ladder": true,
+    "name": {
+      "en": "Allegro",
+      "ru": "Аллегро"
+    },
+    "meaning": {
+      "en": "Fast and bright",
+      "ru": "Скоро, оживлённо"
+    }
+  },
+  {
+    "id": "agitato",
+    "text": "Agitato",
+    "bpm": 144,
+    "name": {
+      "en": "Agitato",
+      "ru": "Ажитато"
+    },
+    "meaning": {
+      "en": "Agitated, restless",
+      "ru": "Взволнованно, тревожно"
+    }
+  },
+  {
+    "id": "alla-breve",
+    "text": "Alla breve",
+    "bpm": 144,
+    "name": {
+      "en": "Alla breve",
+      "ru": "Алла бреве"
+    },
+    "meaning": {
+      "en": "In cut time, two minims to the bar",
+      "ru": "Счёт половинными, два в такте"
+    }
+  },
+  {
+    "id": "animato",
+    "text": "Animato",
+    "bpm": 144,
+    "name": {
+      "en": "Animato",
+      "ru": "Анимато"
+    },
+    "meaning": {
+      "en": "Animated, with life",
+      "ru": "Оживлённо"
+    }
+  },
+  {
+    "id": "appassionato",
+    "text": "Appassionato",
+    "bpm": 144,
+    "name": {
+      "en": "Appassionato",
+      "ru": "Аппассионато"
+    },
+    "meaning": {
+      "en": "With passion",
+      "ru": "Страстно"
+    }
+  },
+  {
+    "id": "con-bravura",
+    "text": "Con bravura",
+    "bpm": 144,
+    "name": {
+      "en": "Con bravura",
+      "ru": "Кон бравура"
+    },
+    "meaning": {
+      "en": "With bravura, boldly",
+      "ru": "С удалью, виртуозно"
+    }
+  },
+  {
+    "id": "energico",
+    "text": "Energico",
+    "bpm": 144,
+    "name": {
+      "en": "Energico",
+      "ru": "Энерджико"
+    },
+    "meaning": {
+      "en": "Energetically",
+      "ru": "Энергично"
+    }
+  },
+  {
+    "id": "scherzando",
+    "text": "Scherzando",
+    "bpm": 144,
+    "name": {
+      "en": "Scherzando",
+      "ru": "Скерцандо"
+    },
+    "meaning": {
+      "en": "Playfully, jokingly",
+      "ru": "Шутливо"
+    }
+  },
+  {
+    "id": "con-fuoco",
+    "text": "Con fuoco",
+    "bpm": 160,
+    "name": {
+      "en": "Con fuoco",
+      "ru": "Кон фуоко"
+    },
+    "meaning": {
+      "en": "With fire",
+      "ru": "С огнём"
+    }
+  },
+  {
+    "id": "vivace",
+    "text": "Vivace",
+    "bpm": 160,
+    "from": 156,
+    "to": 176,
+    "ladder": true,
+    "name": {
+      "en": "Vivace",
+      "ru": "Виваче"
+    },
+    "meaning": {
+      "en": "Lively and fast",
+      "ru": "Живо и быстро"
+    }
+  },
+  {
+    "id": "brillante",
+    "text": "Brillante",
+    "bpm": 172,
+    "name": {
+      "en": "Brillante",
+      "ru": "Бриллянте"
+    },
+    "meaning": {
+      "en": "Brilliantly, sparkling",
+      "ru": "Блестяще"
+    }
+  },
+  {
+    "id": "furioso",
+    "text": "Furioso",
+    "bpm": 172,
+    "name": {
+      "en": "Furioso",
+      "ru": "Фуриозо"
+    },
+    "meaning": {
+      "en": "Furiously",
+      "ru": "Неистово"
+    }
+  },
+  {
+    "id": "presto",
+    "text": "Presto",
+    "bpm": 172,
+    "from": 168,
+    "to": 200,
+    "ladder": true,
+    "name": {
+      "en": "Presto",
+      "ru": "Престо"
+    },
+    "meaning": {
+      "en": "Very fast",
+      "ru": "Очень быстро"
+    }
+  },
+  {
+    "id": "vivacissimo",
+    "text": "Vivacissimo",
+    "bpm": 172,
+    "name": {
+      "en": "Vivacissimo",
+      "ru": "Виваччиссимо"
+    },
+    "meaning": {
+      "en": "Very lively",
+      "ru": "Очень живо"
+    }
+  },
+  {
+    "id": "allegrissimo",
+    "text": "Allegrissimo",
+    "bpm": 176,
+    "name": {
+      "en": "Allegrissimo",
+      "ru": "Аллегриссимо"
+    },
+    "meaning": {
+      "en": "Very fast, faster than allegro",
+      "ru": "Очень скоро, быстрее аллегро"
+    }
+  },
+  {
+    "id": "allegro-vivace",
+    "text": "Allegro vivace",
+    "bpm": 176,
+    "name": {
+      "en": "Allegro vivace",
+      "ru": "Аллегро виваче"
+    },
+    "meaning": {
+      "en": "Fast and lively",
+      "ru": "Скоро и живо"
+    }
+  },
+  {
+    "id": "prestissimo",
+    "text": "Prestissimo",
+    "bpm": 200,
+    "from": 200,
+    "ladder": true,
+    "name": {
+      "en": "Prestissimo",
+      "ru": "Престиссимо"
+    },
+    "meaning": {
+      "en": "As fast as possible",
+      "ru": "Как можно быстрее"
+    }
+  }
+]

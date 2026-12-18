@@ -19,7 +19,6 @@ import {
   type Expression,
   TEMPO_TERMS,
   type ChordLook,
-  type TempoTerm,
   TEMPO_QUALIFIERS,
   TEMPO_QUALIFIER_TEXT,
   isRelativeTempo,
@@ -28,6 +27,7 @@ import {
   unitNote,
   type TempoUnit,
 } from '@/shared/lib/music'
+import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
 import { KeysWait } from '@/shared/ui'
 import { SMUFL, SmuflGlyph, type SmuflName } from '@/shared/ui/smufl'
@@ -535,25 +535,23 @@ function TempoQualifierKeys() {
   ))
 }
 
-const wordMark = (term: TempoTerm): number =>
-  Math.round(term.to === undefined ? term.from + 8 : (term.from + term.to) / 2)
-
 function TempoWordKeys() {
   const { t } = useTranslation(['editor', 'music'])
+  const locale = useLocale()
   const { actions } = useScoreEditorContext()
   const chosen = useNotesChosen()
   return (
     <KeysWait value={chosen ? null : t('reason.chooseNote')}>
       {TEMPO_TERMS.map((term) => {
-        const name = t(`music:tempoWord.${term.word}.name`)
+        const name = localText(term.name, locale)
         return (
           <TermKey
             key={term.word}
             label={name}
             term={name}
-            meaning={`${t(`music:tempoWord.${term.word}.meaning`)} · ♩ = ${wordMark(term)}`}
+            meaning={`${localText(term.meaning, locale)} · ♩ = ${term.bpm}`}
             onClick={() =>
-              actions.dispatch({ type: 'tempoChange', tempo: wordMark(term), word: term.word })
+              actions.dispatch({ type: 'tempoChange', tempo: term.bpm, word: term.word })
             }
           />
         )

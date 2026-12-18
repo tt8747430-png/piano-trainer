@@ -1,14 +1,14 @@
 import { Play } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { unitNote, type TempoUnit } from '@/shared/lib/music'
+import { TEMPO_TERMS, unitNote, type TempoUnit } from '@/shared/lib/music'
 import { useServices } from '@/shared/lib/services'
 import { Button } from '../primitives/button'
 import { Input } from '../primitives/input'
 import { NumberEntry } from '../NumberEntry'
 import { Picker } from '../Picker'
 
-const TEMPO_TERMS = ['Largo', 'Adagio', 'Andante', 'Moderato', 'Allegro', 'Presto'] as const
+const TEMPO_TEXTS = TEMPO_TERMS.filter((term) => term.ladder).map((term) => term.text)
 
 export interface TempoValue {
   readonly mark: number
@@ -63,7 +63,7 @@ export function TempoField({
 }) {
   const { t } = useTranslation(['music', 'editor'])
   const { audio } = useServices()
-  const custom = value.text !== null && !TEMPO_TERMS.some((term) => term === value.text)
+  const custom = value.text !== null && !TEMPO_TEXTS.some((text) => text === value.text)
   const [ownWords, setOwnWords] = useState(custom)
   const textChoice = value.text === null ? '' : ownWords || custom ? 'own' : value.text
   const hear = () => {
@@ -125,7 +125,7 @@ export function TempoField({
               value={textChoice}
               options={[
                 { value: '', label: t('tempoField.noText') },
-                ...TEMPO_TERMS.map((term) => ({ value: term, label: term })),
+                ...TEMPO_TEXTS.map((text) => ({ value: text, label: text })),
                 { value: 'own', label: t('tempoField.ownText') },
               ]}
               onChange={(choice) => {

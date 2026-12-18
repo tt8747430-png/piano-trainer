@@ -46,6 +46,7 @@ import {
   qualifiesAfter,
   type Dynamic,
   type DynamicQualifier,
+  tempoTermOf,
 } from '@/shared/lib/music'
 import {
   barStartOf,
@@ -1128,7 +1129,7 @@ class PartWriter {
     if (marks.tempo !== undefined)
       out.push(
         this.tempo(marks.tempo, {
-          words: marks.tempoWord && marks.tempoWord[0]?.toUpperCase() + marks.tempoWord.slice(1),
+          words: marks.tempoWord && (tempoTermOf(marks.tempoWord)?.text ?? marks.tempoWord),
           approx: marks.tempoApprox,
           textOnly: marks.tempoTextOnly,
           shown: shown('tempo'),

@@ -2,7 +2,8 @@ import { Hand } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
 import { BeatSquares, useMetronome } from '@/features/playback'
 import { useShortcuts } from '@/shared/lib/shortcuts'
-import { tempoWord } from '@/shared/lib/music'
+import { useLocale } from '@/shared/i18n'
+import { tempoWord, tempoWordName } from '@/shared/lib/music'
 import { BPM_RANGE } from '@/shared/lib/schedule'
 import { FloatingPiece } from '@/shared/ui'
 import { Slider, SliderLabel } from '@/shared/ui/primitives/slider'
@@ -12,6 +13,7 @@ import { TempoSteps } from '@/shared/ui'
 
 export function MetronomePage() {
   const { t } = useTranslation(['practice', 'music'])
+  const locale = useLocale()
   const metronome = useMetronome()
   const name = t('practice:pages.metronome')
   const toggleName = metronome.playing
@@ -66,7 +68,7 @@ export function MetronomePage() {
     >
       <TempoSteps
         bpm={metronome.tempoNow}
-        mark={t(`music:tempoWord.${tempoWord(metronome.tempoNow)}.name`)}
+        mark={tempoWordName(tempoWord(metronome.tempoNow), locale)}
         onStep={metronome.nudge}
       />
       <div

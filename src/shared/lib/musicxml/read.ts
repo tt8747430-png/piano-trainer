@@ -1,7 +1,7 @@
 import { namedTransposition } from './named-transposition'
 import { inferMinor } from './infer-mode'
 import {
-  TEMPO_WORDS,
+  tempoTermWritten,
   type TempoWord,
   CLEF_FORMS,
   CLEFS,
@@ -1159,7 +1159,7 @@ function readDirection(direction: XmlElement, read: DirectionReader) {
           else if (namesTempo) {
             if (words === APPROX_WORDS) approx = true
             else {
-              said ??= TEMPO_WORDS.find((each) => each === words)
+              said ??= tempoTermWritten(words)?.word
               phrase ??= written
             }
             break
