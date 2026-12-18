@@ -10,11 +10,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: audit F recorded (b8ee12e4f); build passes; waiting on the id-migration and review agents
+- Reached: T7 plan started (3958cc8d4); waiting on id-migration and review agents
 - Checklist: Whole plan 7/36 (22%) · now T6
 - Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (25%); One Collection for folders (0%); Code review of T1 to T6, fix findings (0%); Deploy: database migrations, merge to main (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-18; local session) "What is the state of the consolidation plan and the songs' consolidation to be like the Dorico format, and what is the current state?" (Answer given: whole plan 7/36; T8 not started as a task, about a third exists: players, groups, layouts and parts built; layout options partial; sections still structural; meter/key per section only; no pages, flows, voices 3-4, instrument changes, divided sections or shared-music versions.)
 - [ ] (owner, 2026-12-18; local session) "The database deploys, and you can merge to main after we finish the T6 and run a code review agent for all the tasks up to T6." (Plan: finish T6 (ids, Collection); then a code-review agent over everything from T1 to T6 (main..develop); fix what it finds; full suite and build; apply the database migrations; merge develop to main.)
 
 - [ ] (owner, 2026-12-18; local session) "I agree with the deploy." (Read as: the own_lessons → personal_library table and key rename and the public_items.source_id rewrite ship with a deploy to main, applied together with the client that reads the new names, once the id migration passes the full suite and the build.)
