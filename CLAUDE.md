@@ -58,8 +58,9 @@ The commands are in `package.json`. `npm run build` pulls the content snapshot f
 - **Saved data changes shape only with a carry-forward step:** each store gets one pure step per version, with a
   test (`createSavedStore`'s `steps`), and the old save is kept under `<key>.v<old>`.
 - **No legacy code, shims or duplicates.** One implementation, changed everywhere it's used.
-- **Before a commit:** run `npm run typecheck` and `npm run lint`, then Prettier on the files you touched. Never
-  run `npm run format`. In a loop, `work-loop` sets which checks run per item.
+- **Before a commit:** run the change's own test file, then Prettier on the files you touched. Never run
+  `npm run format`. Typecheck, lint and the full suites run once, before a merge to `main` (the owner: "test only
+  once before merging with main").
 - **Commits** are staged by path, one per task, with no `Co-Authored-By` trailer and no model ID.
 - **Never commit** `.env`, a key or an account value.
 

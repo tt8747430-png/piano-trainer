@@ -10,11 +10,13 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: leftovers: lone-voice stems, one rest, MusicXML rest marks, editor marks on rests — all pushed; step 5 agent + parity audit running
+- Reached: audit done, 18 parity items queued; now MusicXML span positions; step 5 agent running
 - Checklist: Whole plan 9/38 (24%) · now T8 (4/9 steps)
-- Steps: T8 steps 1-4 and shipping them (100%); Step 4 leftovers: lone-voice stems, one rest (100%); Audit voices and score options vs Dorico (10%); Step 5: text styles (agent running) (15%); Step 6: pages and layout (0%); Step 7: instrument changes and divisi (0%); Step 8: flows, several pieces in a project (0%); Step 9: versions share their music (0%)
+- Steps: T8 steps 1-4 and shipping them (100%); Step 4 leftovers: lone-voice stems, one rest (100%); Audit voices and score options vs Dorico (100%); Step 5: text styles (agent running) (15%); Step 6: pages and layout (0%); Step 7: instrument changes and divisi (0%); Step 8: flows, several pieces in a project (0%); Step 9: versions share their music (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-18; local session) "You should do as much work as possible and test less, or at least test only once before merging with main, and not everything tested because it's very slow." (Standing rule: per change run only its own test file; typecheck, lint and the full suites once, before a merge to main.)
+- [ ] (owner, 2026-12-18; local session) "How many commits, how many lines of code, and how much work did you do in the last hour? You should prove your work." (Answered with git log counts: last hour 3 commits +128/-9; last 3 hours 32 commits +3578/-808.)
 - [ ] (owner, 2026-12-18; local session) "Why does it take so long, and what did you do the last hour? Why does it take so long, huh? Did you stop? What happened?" (Answer: not stopped; five fixes; slow because two agents loaded the machine, a 10-minute wait on agents, and the full suite after each small fix. Rule now: no waiting on agents; targeted tests per item, full suite before a merge.)
 - [ ] (owner, 2026-12-18; local session) "Hi, what's your progress?" (Answered with the whole-plan view.)
 - [ ] (owner, 2026-12-18; local session) "and not only voices, but all the customizations of the score and all other things" (Plan: a parity audit of every voice feature and score customization in Dorico, MuseScore and Sibelius against the app, written to .claude/loop/consolidation/score-parity.md as numbered gaps; each gap becomes a queue item after T8, built in order.)
