@@ -70,6 +70,8 @@ A second review covers what the first did not: the id migration (e217cdcc1) and 
 1. Client switched (846d2529a): store key pt-personal-library (moved from pt-own-lessons), sync table personal_library.
 2. Before applying: compare live `pg_get_functiondef('public.push_documents'::regproc)` with the migration's; back up
    the public_items rows the second migration rewrites (piano-data/archive/backups/database/2026-12-18-personal-ids/).
+   Done: the live function's body matches 20261105130000 (same md5); 2 published songs (my-3, my-4) backed up
+   (piano-data 47942b7), no published pattern has an old id.
 3. Full suite (unit, laptop, phone) and `npm run build` pass on develop.
 4. Apply 20261218170000_personal_library and 20261218170100_public_items_personal_ids; check the table, policies,
    publication and the rewritten rows.
