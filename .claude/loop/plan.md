@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: second review: 1,2,3,6 fixed (1a5ec4d1a, 79e3ba092); 4 decided (no redirects); 5,7 next; Collection agent resumed
+- Reached: both reviews handled (7 queued); waiting on Collection agent, then browser suite, build, migrations, main
 - Checklist: Whole plan 7/36 (22%) · now T6
-- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (100%); One Collection for folders (10%); Code review of T1 to T6, fix findings (85%); Deploy: database migrations, merge to main (30%)
+- Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (100%); One Collection for folders (10%); Code review of T1 to T6, fix findings (95%); Deploy: database migrations, merge to main (30%)
 
 ## The owner's asks, verbatim (open)
 - [ ] (owner, 2026-12-18; local session) "And don't forget to report your progress." (Standing: every step reports on the checklist and in the chat line, with the whole-plan view.)
