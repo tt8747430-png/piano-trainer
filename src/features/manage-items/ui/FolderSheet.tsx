@@ -11,7 +11,7 @@ import {
   type FolderLook,
   type PersonalFolderId,
 } from '@/entities/library'
-import { useRepertoire } from '@/entities/piece'
+import { editableSongs, useSongsRepository } from '@/entities/piece'
 import { nextName } from '@/shared/lib'
 import { MakeSheet, NameField } from '@/shared/ui'
 import { Button } from '@/shared/ui/primitives/button'
@@ -84,7 +84,7 @@ function FolderForm({
 }) {
   const { t } = useTranslation('songs')
   const store = useLibraryStoreApi()
-  const repertoire = useRepertoire()
+  const songs = useSongsRepository()
   const layout = useLibraryLayout()
   const nameOf = useFolderName()
   const suggestion = nextName(
@@ -99,7 +99,7 @@ function FolderForm({
   const typed = name.trim()
   const submit = (event: FormEvent) => {
     event.preventDefault()
-    const catalog = libraryCatalog(repertoire)
+    const catalog = libraryCatalog(editableSongs(songs))
     onDone(
       makeFolder(store, catalog, { name: typed || suggestion, ...look }, { parent: target.parent }),
     )

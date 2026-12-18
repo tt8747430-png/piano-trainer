@@ -13,7 +13,7 @@ import {
   usePermissions,
   type ShelvedFolder,
 } from '@/entities/library'
-import { useRepertoire } from '@/entities/piece'
+import { editableSongs, useSongsRepository } from '@/entities/piece'
 import { editFolder, FolderEditPanel, type FolderEdit } from '@/features/manage-items'
 import { useGroupsData, useKeepSharesCurrent } from '@/features/share'
 import { useSongDrop } from '@/features/files'
@@ -61,7 +61,7 @@ export function LibraryScreen({
     void navigate({ to: '.', search: (was) => ({ ...was, q: '' }), replace: true })
   const { view } = page
   const store = useLibraryStoreApi()
-  const repertoire = useRepertoire()
+  const songs = useSongsRepository()
   const permits = usePermissions()
   const setSearch = useSetSearch<FolderSearch>()
   const renames = folder !== null && permits('renameFolder', { builtIn: folder.builtIn })
@@ -72,7 +72,7 @@ export function LibraryScreen({
       : null
   const done = () => {
     if (folder && editing) {
-      editFolder(store, libraryCatalog(repertoire), folder.id, {
+      editFolder(store, libraryCatalog(editableSongs(songs)), folder.id, {
         name: editing.name.trim() || folder.name,
         ...editing.look,
       })

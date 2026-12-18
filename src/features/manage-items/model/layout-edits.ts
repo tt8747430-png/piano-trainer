@@ -296,7 +296,7 @@ export function dropFolder(
   catalog: LibraryCatalog,
   at: number,
 ): LibraryLayout {
-  const personal = new Set(catalog.personalSongs)
+  const personal = new Set(catalog.keptSongs)
   const collectionOf = new Map(
     catalog.collections.flatMap((collection) =>
       collection.songs.map((song) => [song, collection.id] as const),

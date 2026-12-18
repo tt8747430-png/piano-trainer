@@ -1,6 +1,12 @@
 import { useTranslation } from 'react-i18next'
 import { libraryCatalog, useLibraryStoreApi } from '@/entities/library'
-import { entryTitles, useRepertoire, useSongsRepository, type PieceId } from '@/entities/piece'
+import {
+  editableSongs,
+  entryTitles,
+  useRepertoire,
+  useSongsRepository,
+  type PieceId,
+} from '@/entities/piece'
 import { useTakesStoreApi } from '@/entities/take'
 import { emptyTrash } from '@/features/manage-items'
 import { useLocale } from '@/shared/i18n'
@@ -50,7 +56,7 @@ export function DeleteSongAsk({
         if (songs === null) return
         emptyTrash(
           { library, songs: repository, takes },
-          libraryCatalog(repertoire),
+          libraryCatalog(editableSongs(repository)),
           all ? undefined : songs,
         )
         onDeleted?.()

@@ -11,7 +11,7 @@ import { sectionIndex } from '@/pages/piece'
 export { shelfOf } from '@/entities/piece'
 
 export const entryIn = (songs: Songs, state: PiecesState, id: string) =>
-  repertoire(songs, state.versions, editableSongs(songs)).entry(id)
+  repertoire(songs, state.versions).entry(id)
 
 export function sectionIn(
   songs: Songs,
@@ -20,27 +20,21 @@ export function sectionIn(
   section: string,
   shelf: ReturnType<typeof shelfOf>,
 ): boolean {
-  const piece = repertoire(songs, state.versions, editableSongs(songs)).piece(id)
+  const piece = repertoire(songs, state.versions).piece(id)
   return (
     piece !== undefined && shelfOf(piece.kind) === shelf && sectionIndex(piece, section) !== null
   )
 }
 export function folderIn(songs: Songs, library: LibraryState, id: string): boolean {
-  const { folders } = arrangeLibrary(
-    library,
-    libraryCatalog({ personalSongs: editableSongs(songs) }),
-  )
+  const { folders } = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
   return folders.some((folder) => folder.id === id)
 }
 export function folderAbove(songs: Songs, library: LibraryState, id: string): FolderId | null {
-  const { folders } = arrangeLibrary(
-    library,
-    libraryCatalog({ personalSongs: editableSongs(songs) }),
-  )
+  const { folders } = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
   return folders.find((folder) => folder.id === id)?.parent ?? null
 }
 export function folderOf(songs: Songs, library: LibraryState, id: string): FolderId | null {
-  const layout = arrangeLibrary(library, libraryCatalog({ personalSongs: editableSongs(songs) }))
+  const layout = arrangeLibrary(library, libraryCatalog(editableSongs(songs)))
   const place = placeIn(layout, id)
   return place && place !== 'archived' ? place.folder : null
 }

@@ -1,10 +1,10 @@
 export { isExerciseId } from '@/entities/exercise'
-import { editableSongs, repertoire, type PiecesState, type Songs } from '@/entities/piece'
+import { repertoire, type PiecesState, type Songs } from '@/entities/piece'
 import { isTakeId, selectTake, type TakesState } from '@/entities/take'
 import { editorTarget } from '@/pages/score-editor'
 
 export const pieceIn = (songs: Songs, state: PiecesState, id: string) =>
-  repertoire(songs, state.versions, editableSongs(songs)).piece(id)
+  repertoire(songs, state.versions).piece(id)
 
 export const editableIn = (songs: Songs, state: PiecesState, id: string) =>
   editorTarget(songs, state, id) !== undefined

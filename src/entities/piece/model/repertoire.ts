@@ -10,7 +10,7 @@ export interface Repertoire {
   entry(id: string): Entry | undefined
   piece(id: string): Piece | undefined
   original(id: string): Entry | undefined
-  readonly personalSongs: readonly Entry[]
+  readonly songs: readonly Entry[]
 }
 
 function sameTimeline(original: ChartPiece, version: ChartPiece): boolean {
@@ -39,11 +39,7 @@ function playedVersion(original: ChartPiece | Listing, music: PieceMusic): Chart
   return version
 }
 
-export function repertoire(
-  songs: Songs,
-  versions: PiecesState['versions'],
-  personalSongs: readonly Entry[],
-): Repertoire {
+export function repertoire(songs: Songs, versions: PiecesState['versions']): Repertoire {
   const entry = (id: string): Entry | undefined => {
     const original = versionableEntry(id)
     const music = selectVersion({ versions }, id)
@@ -56,6 +52,6 @@ export function repertoire(
       return found && isPiece(found) ? found : undefined
     },
     original: entryById,
-    personalSongs,
+    songs: songs.items().map((each) => entry(each.id) ?? each),
   }
 }

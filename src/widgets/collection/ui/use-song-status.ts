@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { usePieces, type Entry } from '@/entities/piece'
+import type { Entry } from '@/entities/piece'
 import { selectIsLearned, selectPractised, selectSongPlay, useProgress } from '@/entities/progress'
 import { pieceStepId } from '@/entities/step'
 import { useLocale } from '@/shared/i18n'
@@ -13,7 +13,7 @@ export function useSongStanding(entry: Entry): { status: string; when: string | 
   const learned = useProgress(selectIsLearned(pieceStepId(entry.id)))
   const at = useProgress((state) => selectPractised(state)[entry.id])
   const play = useProgress(selectSongPlay(entry.id))
-  const added = usePieces((state) => state.songs.find((song) => song.id === entry.id)?.added)
+  const { added } = entry
   const stopped = play && play.at > 0 && play.at < play.bars ? play : undefined
   const status = learned
     ? t('common:learned.done')

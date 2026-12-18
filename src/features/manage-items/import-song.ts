@@ -11,11 +11,6 @@ export function importSong(
   const id = songs.making?.add(song)
   if (id === undefined) return null
   if (folder)
-    moveTo(
-      library,
-      libraryCatalog({ personalSongs: editableSongs(songs) }),
-      { songs: [id], folders: [] },
-      folder,
-    )
+    moveTo(library, libraryCatalog(editableSongs(songs)), { songs: [id], folders: [] }, folder)
   return id
 }

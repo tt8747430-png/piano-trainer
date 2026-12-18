@@ -99,12 +99,7 @@ export function NewSongSheet({
     const id = songs.making && makeSong(songs.making, { title, key, meter, ...start })
     if (!id) return
     if (folder)
-      moveTo(
-        library,
-        libraryCatalog({ personalSongs: editableSongs(songs) }),
-        { songs: [id], folders: [] },
-        folder,
-      )
+      moveTo(library, libraryCatalog(editableSongs(songs)), { songs: [id], folders: [] }, folder)
     void navigate({ to: '/edit/$pieceId', params: { pieceId: id }, search: { record: false } })
   }
   const submit = (event: FormEvent) => {

@@ -1,5 +1,5 @@
 import { useMemo } from 'react'
-import { useRepertoire } from '@/entities/piece/@x/library'
+import { useEditableSongs } from '@/entities/piece/@x/library'
 import { arrangeLibrary, type LibraryLayout } from './arrangement'
 import { libraryCatalog } from './catalog'
 import { useLibrary } from './context'
@@ -15,9 +15,9 @@ export function useLibraryLayout(): LibraryLayout {
   const home = useLibrary(selectHome)
   const archive = useLibrary(selectArchive)
   const trash = useLibrary(selectTrash)
-  const repertoire = useRepertoire()
+  const kept = useEditableSongs()
   return useMemo(
-    () => arrangeLibrary({ folders, home, archive, trash }, libraryCatalog(repertoire)),
-    [folders, home, archive, trash, repertoire],
+    () => arrangeLibrary({ folders, home, archive, trash }, libraryCatalog(kept)),
+    [folders, home, archive, trash, kept],
   )
 }

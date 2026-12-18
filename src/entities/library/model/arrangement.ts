@@ -17,7 +17,7 @@ export interface LibraryCatalog {
     readonly look: FolderLook
     readonly songs: readonly PieceId[]
   }[]
-  readonly personalSongs: readonly PieceId[]
+  readonly keptSongs: readonly PieceId[]
 }
 
 export interface ShelvedFolder extends Omit<SavedFolder, 'songs'> {
@@ -53,11 +53,11 @@ export function arrangeLibrary(
   const collectionOf = new Map<PieceId, FolderId>()
   for (const collection of catalog.collections)
     for (const song of collection.songs) collectionOf.set(song, collection.id)
-  const own = new Set(catalog.personalSongs)
+  const kept = new Set(catalog.keptSongs)
   const placed = new Set<PieceId>()
   const take = (songs: readonly PieceId[]): PieceId[] =>
     songs.filter(
-      (id) => (collectionOf.has(id) || own.has(id)) && !placed.has(id) && Boolean(placed.add(id)),
+      (id) => (collectionOf.has(id) || kept.has(id)) && !placed.has(id) && Boolean(placed.add(id)),
     )
   const shelve = (folder: SavedFolder): Shelving => ({
     ...folder,
@@ -65,7 +65,7 @@ export function arrangeLibrary(
     songs: take(folder.songs),
   })
 
-  const trash = state.trash.filter((entry) => own.has(entry.id) && take([entry.id]).length > 0)
+  const trash = state.trash.filter((entry) => kept.has(entry.id) && take([entry.id]).length > 0)
   const folders = reachableFolders(state.folders.map(shelve))
   const home = take(state.home)
   const archived: Shelving[] = []
@@ -99,7 +99,7 @@ export function arrangeLibrary(
         placed.add(song)
         folderOf.get(collection.id)?.songs.push(song)
       }
-  home.push(...catalog.personalSongs.filter((id) => !placed.has(id)))
+  home.push(...catalog.keptSongs.filter((id) => !placed.has(id)))
   return { folders, home, archive, trash }
 }
 

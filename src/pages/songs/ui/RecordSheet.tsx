@@ -64,12 +64,7 @@ export function RecordSheet({
       })
     if (!id) return
     if (folder)
-      moveTo(
-        library,
-        libraryCatalog({ personalSongs: editableSongs(songs) }),
-        { songs: [id], folders: [] },
-        folder,
-      )
+      moveTo(library, libraryCatalog(editableSongs(songs)), { songs: [id], folders: [] }, folder)
     void navigate({ to: '/edit/$pieceId', params: { pieceId: id }, search: { record: true } })
   }
   return (

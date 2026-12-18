@@ -8,7 +8,13 @@ import {
   type LibraryCatalog,
   type ShelvedFolder,
 } from '@/entities/library'
-import { entryTitles, useRepertoire, type PieceId } from '@/entities/piece'
+import {
+  editableSongs,
+  entryTitles,
+  useRepertoire,
+  useSongsRepository,
+  type PieceId,
+} from '@/entities/piece'
 import { useLocale } from '@/shared/i18n'
 import { say } from '@/shared/ui'
 import { archiveFolder, restoreFolder } from '../archive-folder'
@@ -22,9 +28,10 @@ export function useLibraryActs() {
   const { t } = useTranslation('songs')
   const store = useLibraryStoreApi()
   const repertoire = useRepertoire()
+  const songs = useSongsRepository()
   const locale = useLocale()
   const folderName = useFolderName()
-  const catalog = (): LibraryCatalog => libraryCatalog(repertoire)
+  const catalog = (): LibraryCatalog => libraryCatalog(editableSongs(songs))
   const undo = (run: () => void) => ({ label: t('library.undo'), onClick: run })
   const titleOf = (id: PieceId) => {
     const entry = repertoire.entry(id)

@@ -20,8 +20,8 @@ import {
   type ShelvedFolder,
 } from '@/entities/library'
 import {
+  editableSongs,
   entryTitles,
-  usePieces,
   useRepertoire,
   useSongsRepository,
   type PieceId,
@@ -81,11 +81,7 @@ export function useLibraryPage(
   const sort = order?.sort ?? savedSort
   const direction = order?.direction ?? savedDirection
   const details = useLibrary((state) => state.songDetails)
-  const personalSongs = usePieces((state) => state.songs)
-  const addedOf = useMemo(() => {
-    const added = new Map<PieceId, string>(personalSongs.map((song) => [song.id, song.added]))
-    return (id: PieceId) => added.get(id) ?? null
-  }, [personalSongs])
+  const addedOf = useCallback((id: PieceId) => repertoire.entry(id)?.added ?? null, [repertoire])
   const detailWords = useCallback(
     (id: PieceId) => {
       const own = details[id]
@@ -161,7 +157,7 @@ export function useLibraryPage(
     key.startsWith('song:') ? [key.slice('song:'.length)] : [],
   )
   const chosenFolders = layout.folders.filter((each) => inSight.includes(folderKey(each.id)))
-  const catalog = () => libraryCatalog(repertoire)
+  const catalog = () => libraryCatalog(editableSongs(songs))
   const may = (act: LibraryAct) => permits(act, { builtIn: folder?.builtIn ?? false })
   const mayOnFolder = (act: LibraryAct, each: ShelvedFolder) =>
     permits(act, { builtIn: each.builtIn })

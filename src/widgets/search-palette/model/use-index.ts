@@ -5,7 +5,7 @@ import { useCourses } from '@/entities/course'
 import { useLessons } from '@/entities/lesson'
 import { usePatterns } from '@/entities/pattern'
 import { useProgressions } from '@/entities/progression-library'
-import { allCollections, useRepertoire } from '@/entities/piece'
+import { useRepertoire } from '@/entities/piece'
 import {
   allLocalesReady,
   LOCALES,
@@ -54,12 +54,7 @@ export function useIndex(names: IndexNames): IndexEntry[] {
       indexEntries({
         locale,
         names,
-        pieces: [
-          ...repertoire.personalSongs,
-          ...allCollections().flatMap((collection) =>
-            collection.entries.map((entry) => repertoire.entry(entry.id) ?? entry),
-          ),
-        ],
+        pieces: repertoire.songs,
         folders: library.folders.map((folder) => ({
           id: folder.id,
           name: folderName(folder),

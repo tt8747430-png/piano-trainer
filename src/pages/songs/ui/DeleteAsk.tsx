@@ -31,7 +31,7 @@ export function DeleteAsk({ page }: { page: LibraryPage }) {
       action={t('deleting.confirm')}
       cancel={t('deleting.cancel')}
       onConfirm={() => {
-        const catalog = libraryCatalog({ personalSongs: editableSongs(repository) })
+        const catalog = libraryCatalog(editableSongs(repository))
         for (const folder of folders) deleteFolder(library, catalog, folder.id)
         trashSongs(library, catalog, songs)
         select.exit()

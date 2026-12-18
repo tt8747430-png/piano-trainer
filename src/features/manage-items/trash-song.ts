@@ -7,7 +7,7 @@ export function trashSongs(
   catalog: LibraryCatalog,
   ids: readonly PieceId[],
 ): PieceId[] {
-  const personal = new Set(catalog.personalSongs)
+  const personal = new Set(catalog.keptSongs)
   const trashed = ids.filter((id) => personal.has(id))
   edit.editLibrary(store, catalog, (layout) => edit.trashSongs(layout, trashed, Date.now()))
   return trashed

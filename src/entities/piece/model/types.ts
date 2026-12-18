@@ -80,6 +80,7 @@ interface EntryCommon {
   readonly key: KeyText
   readonly meter: Meter
   readonly note?: LocalText
+  readonly added?: string
 }
 
 interface PieceCommon extends EntryCommon {

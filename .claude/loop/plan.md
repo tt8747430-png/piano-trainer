@@ -10,11 +10,15 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: courses, progressions, songs browser-checked; next ItemRef + per-kind id migration
-- Checklist: Finish T6: real refactors, not renames
-- Steps: Answer: refactor or rename (100%); T6b: Made by you screen gone from the app (100%); Merge progressions repository (agent) (100%); Merge songs repository (agent) (100%); Browser-check courses, progressions, songs (100%); ItemRef and per-kind id migration (0%); One Collection for folders (0%)
+- Reached: song leftovers written, suite 889 passed, one lint warning to fix
+- Checklist: Whole plan 7/36 (22%) · now T6
+- Steps: Songs: no personal list left (3 leftovers) (90%); ItemRef and per-kind id migration (0%); One Collection for folders (0%); T6 done (0%); next T7: progressions become songs (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-18; local session) "Report your progress. Why don't you do this?"
+- [ ] (owner, 2026-12-18; local session) "How much of the consolidation plan is still left? Report the whole progress also." (Answer given: 7 of 36 items, about 22%; P1 consolidation about 31% by items; T6 about 80%.)
+- [ ] (owner, 2026-12-18; local session) "I need you to add this also in the checklist as the first task, like an overview, and all other tasks are the current tasks, or something like that, or propose a better design." (Design: the checklist title carries the whole plan (done/total items and percent), the steps are the current item's; an overview step cannot sit first, because the tool works through steps in order and a first step at 22% would block the others. Mirrored in Now as Checklist.)
+- [ ] (owner, 2026-12-18; local session) "But we still have these personal songs or other songs. Is this correct, or didn't we properly refactor it?" (Answer: screens ask the repository, but three leftovers still split songs: repertoire.personalSongs (two lists glued back in search and the explorer), libraryCatalog({ personalSongs }) in the library arrangement and trash (should be the songs whose editing allows removal), and the added date read from the pieces store around the repository (should be a field on the song). Being fixed now.)
 
 - [ ] (owner, 2026-12-18; local session) "Whether I don't understand or you just renamed all this and didn't really refactor this, I see everywhere that you just changed from `own` to `personal` or something like that, but didn't really refactor the codes. There was "make own" or "make from" in the progression explorer change. Is this really a refactoring, or did you just change the names?" (Answer: both. Lessons, courses and patterns are real refactors (one type, one repository, screens ask editing(id)). Songs (OwnSong→PersonalSong) and folders (OwnFolderId→PersonalFolderId) were renames only: 18 screens still call isPersonalSongId. Progressions not yet done. Plan: songs and progressions repositories (agents running), folders through the one Collection step; every remaining commit is checked for structure, not names.)
 
