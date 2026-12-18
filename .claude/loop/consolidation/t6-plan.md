@@ -21,8 +21,8 @@ own/my/mine/made names). What follows is the order and what is left.
 
 1. Lessons and courses: done (a6ef127c2).
 2. Patterns: done (a0b07b687, merged 2956c0538). Chord sheets' saved list renamed (9a9ae50b3).
-3. Progressions: in progress.
-4. Songs: names done (af496829e); the repository in progress.
+3. Progressions: done (53df95c12, merged 50f93c65e).
+4. Songs: done (f400e494a, merged 93d662dc6). The "Made by you" screen is gone (080225983).
 5. `ItemRef` for every stored reference (favourites, recent, folders, search), with the id migration.
 6. One `Collection` (song folders, practice folders, voicing folders).
 

@@ -10,9 +10,9 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: T6b app port written, checks running; progressions agent done (53df95c12), merge next; songs agent running
+- Reached: courses, progressions, songs browser-checked; next ItemRef + per-kind id migration
 - Checklist: Finish T6: real refactors, not renames
-- Steps: Answer: refactor or rename (100%); T6b: Made by you screen gone from the app (80%); Merge progressions repository (agent) (0%); Merge songs repository (agent) (0%); Browser-check courses, progressions, songs (0%); ItemRef and per-kind id migration (0%); One Collection for folders (0%)
+- Steps: Answer: refactor or rename (100%); T6b: Made by you screen gone from the app (100%); Merge progressions repository (agent) (100%); Merge songs repository (agent) (100%); Browser-check courses, progressions, songs (100%); ItemRef and per-kind id migration (0%); One Collection for folders (0%)
 
 ## The owner's asks, verbatim (open)
 
