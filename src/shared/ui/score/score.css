@@ -106,9 +106,24 @@
 [data-translated~='6'] g.verse-6 text {
   font-style: italic;
 }
+:root[data-voice-colours]
+  [data-slot='score']
+  g.layer:not(.voice-2, .voice-3, .voice-4)
+  > :not(.clef) {
+  color: var(--voice-1);
+  fill: var(--voice-1);
+}
 :root[data-voice-colours] [data-slot='score'] g.layer.voice-2 {
-  color: #c0602b;
-  fill: #c0602b;
+  color: var(--voice-2);
+  fill: var(--voice-2);
+}
+:root[data-voice-colours] [data-slot='score'] g.layer.voice-3 {
+  color: var(--voice-3);
+  fill: var(--voice-3);
+}
+:root[data-voice-colours] [data-slot='score'] g.layer.voice-4 {
+  color: var(--voice-4);
+  fill: var(--voice-4);
 }
 [data-slot='score'] g.measure[data-chosen] g.note .notehead use {
   stroke: var(--color-link);

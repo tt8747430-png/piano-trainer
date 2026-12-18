@@ -81,6 +81,10 @@
   --p-crimson-light: #e18885;
   --p-sky-night: #1f303e;
   --p-sky-night-ink: #c2dbf1;
+  --p-voice-1: #008ae6;
+  --p-voice-2: #df0771;
+  --p-voice-3: #00a83b;
+  --p-voice-4: #8f0ae8;
   --radius: 0.75rem;
   --background: var(--p-paper);
   --foreground: var(--p-ink);
@@ -225,6 +229,10 @@
   --hand-staff-ink: var(--p-grass-deep);
   --roll-upper: var(--p-roll-amber);
   --roll-lower: var(--p-roll-blue);
+  --voice-1: var(--p-voice-1);
+  --voice-2: var(--p-voice-2);
+  --voice-3: var(--p-voice-3);
+  --voice-4: var(--p-voice-4);
   --key-white: var(--p-paper-card);
   --key-black: var(--p-black-key);
   --key-bed: var(--p-bed);
