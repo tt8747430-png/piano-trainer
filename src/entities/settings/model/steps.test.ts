@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { SETTINGS_STORAGE_KEY, SETTINGS_VERSION } from './saved-as'
 import {
+  personalLibraryFoldRenamed,
   countdownHeard,
   countInBecomesCountdown,
   handVolumesBecomeStaves,
@@ -158,5 +159,17 @@ describe('the settings store’s steps', () => {
     changed.setItem(`${SETTINGS_STORAGE_KEY}.v40`, discarded)
     expect(opened(changed).getState().theme).toBe('light')
     expect(changed.getItem(`${SETTINGS_STORAGE_KEY}.v40`)).toBe(discarded)
+  })
+})
+
+describe('settings version 81 to 82', () => {
+  it('keeps the personal library row folded under its new name', () => {
+    expect(
+      personalLibraryFoldRenamed({ foldedSections: ['learn.own', 'songs.recent'] }),
+    ).toStrictEqual({ foldedSections: ['learn.personal', 'songs.recent'] })
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(personalLibraryFoldRenamed('broken')).toBe('broken')
   })
 })

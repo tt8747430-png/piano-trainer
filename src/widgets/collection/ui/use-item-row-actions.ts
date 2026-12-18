@@ -1,26 +1,28 @@
 import { useNavigate } from '@tanstack/react-router'
 import { Copy, Library, Settings, Trash2 } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { useCoursesApi, type OwnCourse } from '@/entities/course'
-import { useProgressStoreApi } from '@/entities/progress'
-import { duplicateCourse, duplicateLesson } from '@/features/manage-items'
+import { useCoursesRepository } from '@/entities/course'
+import { useLessonsRepository } from '@/entities/lesson'
+import { useDeleteItems } from '../model/delete-items'
+import { useLocale } from '@/shared/i18n'
 import { OPEN_SETTINGS } from '@/shared/lib'
 import { LessonIcon, say, sayUndo, type MenuAction } from '@/shared/ui'
-import { deleteItems } from '../model/delete-items'
 
-type LearnerItem =
+type LearnItem =
   | { readonly kind: 'lesson'; readonly id: string }
-  | { readonly kind: 'course'; readonly id: OwnCourse['id'] }
+  | { readonly kind: 'course'; readonly id: string }
 
-export function useItemRowActions(thing: LearnerItem, title: string): readonly MenuAction[] {
-  const { t } = useTranslation('learn')
+export function useItemRowActions(thing: LearnItem, title: string): readonly MenuAction[] {
+  const { t } = useTranslation(['learn', 'common'])
   const navigate = useNavigate()
-  const store = useCoursesApi()
-  const progress = useProgressStoreApi()
+  const locale = useLocale()
+  const lessons = useLessonsRepository()
+  const courses = useCoursesRepository()
+  const deleteItems = useDeleteItems()
   return [
     {
       key: 'open',
-      label: t('own.open'),
+      label: t('personal.open'),
       icon: thing.kind === 'lesson' ? LessonIcon : Library,
       onSelect: () =>
         void (thing.kind === 'lesson'
@@ -29,20 +31,20 @@ export function useItemRowActions(thing: LearnerItem, title: string): readonly M
     },
     {
       key: 'duplicate',
-      label: t('own.duplicate'),
+      label: t('common:item.duplicate'),
       icon: Copy,
       onSelect: () => {
-        const name = t('own.copyName', { name: title })
-        const made =
+        const name = t('common:item.copyName', { name: title })
+        const copy =
           thing.kind === 'lesson'
-            ? duplicateLesson(store, thing.id, name)
-            : duplicateCourse(store, thing.id, name)
-        if (made) say(t('own.duplicated'))
+            ? lessons.editing(thing.id)?.duplicate(thing.id, name, locale)
+            : courses.editing(thing.id)?.duplicate(thing.id, name, locale)
+        if (copy) say(t('common:item.duplicated'))
       },
     },
     {
       key: 'settings',
-      label: t('own.settings'),
+      label: t('personal.settings'),
       icon: Settings,
       onSelect: () =>
         void (thing.kind === 'lesson'
@@ -59,16 +61,14 @@ export function useItemRowActions(thing: LearnerItem, title: string): readonly M
     },
     {
       key: 'delete',
-      label: t('own.delete'),
+      label: t('personal.delete'),
       icon: Trash2,
       destructive: true,
       onSelect: () => {
         const deleted = deleteItems(
-          store,
-          progress,
           thing.kind === 'lesson' ? { lessons: [thing.id] } : { courses: [thing.id] },
         )
-        if (deleted) sayUndo(t('own.deleted', { title }), deleted.undo)
+        if (deleted) sayUndo(t('common:item.deleted', { title }), deleted.undo)
       },
     },
   ]

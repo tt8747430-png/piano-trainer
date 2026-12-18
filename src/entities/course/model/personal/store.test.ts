@@ -1,7 +1,7 @@
 import type { Lesson } from '@/entities/lesson/@x/course'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
-import { createCoursesStore, COURSES_STORAGE_KEY, COURSES_VERSION } from './store'
+import { createPersonalStore, PERSONAL_STORAGE_KEY, PERSONAL_VERSION } from './store'
 
 const text = (en: string) => ({ en, ru: '' })
 
@@ -21,26 +21,26 @@ const invalid = {
 }
 
 const savedLessons = (storage: Storage): unknown => {
-  const json = storage.getItem(COURSES_STORAGE_KEY)
+  const json = storage.getItem(PERSONAL_STORAGE_KEY)
   const saved: unknown = json === null ? null : JSON.parse(json)
   return typeof saved === 'object' && saved !== null && 'state' in saved ? saved.state : null
 }
 
-describe('the own lessons store', () => {
+describe('the personal library store', () => {
   afterEach(() => vi.useRealTimers())
 
   it('shows the lessons it reads, and saves an unread one back as it was', () => {
     vi.useFakeTimers()
     const storage = createMemoryStorage()
     storage.setItem(
-      COURSES_STORAGE_KEY,
+      PERSONAL_STORAGE_KEY,
       JSON.stringify({
-        version: COURSES_VERSION,
+        version: PERSONAL_VERSION,
         state: { lessons: [valid, invalid], courses: [], nextLesson: 3, nextCourse: 1 },
       }),
     )
     const reported: unknown[] = []
-    const store = createCoursesStore({ storage, otherTabs: new EventTarget() }, (thrown) =>
+    const store = createPersonalStore({ storage, otherTabs: new EventTarget() }, (thrown) =>
       reported.push(thrown),
     )
 

@@ -3,7 +3,8 @@ import { Check, Library } from 'lucide-react'
 import { useRender } from '@base-ui/react/use-render'
 import type { ReactElement, ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { resolvedLessons, selectCourses, selectLessons, useCoursesState } from '@/entities/course'
+import { courseLessonStep, useEditableCourses } from '@/entities/course'
+import { useEditableLessons } from '@/entities/lesson'
 import { selectLearned, useProgress, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
@@ -49,24 +50,26 @@ function ItemLink({ link, children }: { link: ReactElement; children: ReactNode 
   })
 }
 
-export function MadeByYouRow() {
+export function PersonalLibraryRow() {
   const { t } = useTranslation('learn')
   const locale = useLocale()
-  const fold = useFold('learn.own')
-  const lessons = useCoursesState(selectLessons)
-  const courses = useCoursesState(selectCourses)
+  const fold = useFold('learn.personal')
+  const lessons = useEditableLessons()
+  const courses = useEditableCourses()
   const learned = useProgress(selectLearned)
   if (lessons.length + courses.length === 0) return null
   const shownCourses = courses.toReversed().slice(0, SHOWN)
   const shownLessons = lessons.toReversed().slice(0, SHOWN - shownCourses.length)
   const rows = [
     ...shownCourses.map((course) => {
-      const listed = resolvedLessons(course, lessons)
-      const done = listed.filter(({ lesson }) => isLearned(learned, lessonStepId(lesson.id))).length
+      const listed = course.lessons
+      const done = listed.filter((lesson) =>
+        isLearned(learned, courseLessonStep(course, lesson.id)),
+      ).length
       const facts = [
-        t('own.course'),
+        t('personal.course'),
         t('course.lessonCount', { count: listed.length }),
-        ...(done > 0 ? [t('own.learnedCount', { count: done })] : []),
+        ...(done > 0 ? [t('personal.learnedCount', { count: done })] : []),
       ]
       return {
         key: course.id,
@@ -83,14 +86,14 @@ export function MadeByYouRow() {
         ? ('lesson' as const)
         : ('learned' as const),
       title: localText(lesson.title, locale),
-      detail: `${t('kind.lesson')} · ${t('own.sectionCount', { count: lesson.sections.length })}`,
+      detail: `${t('kind.lesson')} · ${t('personal.sectionCount', { count: lesson.sections.length })}`,
     })),
   ]
   return (
     <Group
       level="section"
       surface="bare"
-      title={t('own.title')}
+      title={t('personal.title')}
       fold={fold}
       className="min-w-0"
       action={<SeeAll label={t('seeAll')} render={<Link to="/your-lessons" />} />}

@@ -1,14 +1,15 @@
 import { Link, useNavigate, useParams, useSearch } from '@tanstack/react-router'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { lessonById, lessonPlace, nextLessonId, type Lesson } from '@/entities/lesson'
 import {
-  isDeviceLessonId,
-  selectLesson,
-  useCourse,
-  useCoursesState,
-  type Course,
-} from '@/entities/course'
+  lessonById,
+  lessonPlace,
+  nextLessonId,
+  useLesson,
+  useLessonEditing,
+  type Lesson,
+} from '@/entities/lesson'
+import { useCourse, type Course } from '@/entities/course'
 import { CourseLessonLink } from '@/widgets/collection'
 import { lessonStepId } from '@/entities/step'
 import { localText, useLocale } from '@/shared/i18n'
@@ -77,14 +78,13 @@ function LessonScreen({
 export function LessonPage() {
   const { lessonId } = useParams({ from: ROUTE })
   const { course: courseId } = useSearch({ from: ROUTE })
-  const own = useCoursesState(selectLesson(lessonId))
+  const lesson = useLesson(lessonId)
   const course = useCourse(courseId ?? '')
-  const lesson = own ?? lessonById(lessonId)
   if (!lesson) return null
   if (course?.lessons.some((each) => each.id === lessonId))
     return <InCourse key={`${course.id}/${lessonId}`} lesson={lesson} course={course} />
-  if (isDeviceLessonId(lessonId)) return <LearnerLesson key={lessonId} lesson={lesson} />
-  return <LevelLesson key={lessonId} lesson={lesson} />
+  if (lessonPlace(lessonId)) return <LevelLesson key={lessonId} lesson={lesson} />
+  return <PersonalLesson key={lessonId} lesson={lesson} />
 }
 
 function LevelLesson({ lesson }: { lesson: Lesson }) {
@@ -122,17 +122,17 @@ function LevelLesson({ lesson }: { lesson: Lesson }) {
   )
 }
 
-function LearnerLesson({ lesson }: { lesson: Lesson }) {
+function PersonalLesson({ lesson }: { lesson: Lesson }) {
   const { t } = useTranslation('learn')
   const edit = useEdit(lesson.id)
-  const own = { to: '/your-lessons' } as const
-  const title = t('own.title')
-  const back = { link: <Link {...own} />, label: t('own.toOwn'), title }
+  const library = { to: '/your-lessons' } as const
+  const title = t('personal.title')
+  const back = { link: <Link {...library} />, label: t('personal.back'), title }
   return (
     <LessonScreen
       lesson={lesson}
       edit={edit}
-      place={<PlaceLink {...own}>{title}</PlaceLink>}
+      place={<PlaceLink {...library}>{title}</PlaceLink>}
       track={{ up: back, next: back }}
     />
   )
@@ -143,6 +143,7 @@ function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
   const locale = useLocale()
   const { account } = useAccount()
   const edit = useEdit(lesson.id)
+  const editable = useLessonEditing(lesson.id) !== undefined
   const { lessons } = course
   const at = lessons.findIndex((each) => each.id === lesson.id)
   const next = lessons[at + 1]
@@ -156,7 +157,7 @@ function InCourse({ lesson, course }: { lesson: Lesson; course: Course }) {
     <LessonScreen
       lesson={lesson}
       course={course.id}
-      edit={isDeviceLessonId(lesson.id) || editsContent(account) ? edit : undefined}
+      edit={editable || editsContent(account) ? edit : undefined}
       place={
         <>
           {t('place', { n: at + 1, total: lessons.length })} ·{' '}

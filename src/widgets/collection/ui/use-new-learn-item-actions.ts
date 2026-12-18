@@ -10,10 +10,10 @@ export function useNewLearnItemActions(
   return [
     {
       key: 'lesson',
-      label: t('own.newLesson'),
+      label: t('personal.newLesson'),
       icon: LessonIcon,
       onSelect: () => onPick('lesson'),
     },
-    { key: 'course', label: t('own.newCourse'), icon: Library, onSelect: () => onPick('course') },
+    { key: 'course', label: t('personal.newCourse'), icon: Library, onSelect: () => onPick('course') },
   ]
 }

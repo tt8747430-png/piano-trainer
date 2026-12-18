@@ -47,6 +47,7 @@ export const isBundledLesson = (id: string): boolean => BUNDLED_LESSON_IDS.inclu
 interface Catalog {
   readonly revision: number
   readonly lessons: ReadonlyMap<string, Lesson>
+  readonly list: readonly Lesson[]
   readonly journeys: readonly Journey[]
   readonly journeyIndex: ReadonlyMap<string, Journey>
   readonly places: ReadonlyMap<string, LessonPlace>
@@ -96,6 +97,7 @@ function catalog(): Catalog {
   built = {
     revision: kept.revision,
     lessons,
+    list: [...lessons.values()],
     journeys,
     journeyIndex: new Map(journeys.map((journey) => [journey.id, journey])),
     places: placesOf(journeys),
@@ -110,6 +112,8 @@ export const allJourneys = (): readonly Journey[] => catalog().journeys
 export const journeyById = (id: string): Journey | undefined => catalog().journeyIndex.get(id)
 
 export const lessonIds = (): readonly string[] => [...catalog().lessons.keys()]
+
+export const catalogLessons = (): readonly Lesson[] => catalog().list
 
 export const bundledLessons = (): readonly Lesson[] =>
   BUNDLED_LESSON_IDS.flatMap((id) => lessonById(id) ?? [])

@@ -3,10 +3,11 @@ export {
   COURSE_WEEKS,
   courseLessonStep,
   courseRecord,
+  SHELF_LOOK,
   SHELVES,
   type Course,
   type CourseRecord,
-  type CourseSaved,
+  type CourseLessonsAre,
   type Shelf,
 } from './model/types'
 export {
@@ -37,46 +38,35 @@ export {
   decompileCatalog,
   decompileCourse,
 } from './model/course-source'
-export { coursePaint, SHELF_PAINT } from './ui/course-look'
 export { useStepTitle } from './ui/use-step-title'
 
 export {
-  isDeviceCourseId,
-  isDeviceLessonId,
-  MOST_DEVICE_ITEMS,
-  DEFAULT_COURSE_LOOK,
-  COURSE_LINE_MAX,
-  ITEM_NAME_MAX,
-  learnerCourseId,
-  learnerLessonId,
-  keptName,
-  keptLine,
-  keptText,
-  bothLanguages,
-  type OwnCourse,
-  type LearnerCourseId,
-  type LearnerLessonId,
-} from './model/learner/types'
+  catalogCourseSource,
+  composeCourses,
+  CoursesProvider,
+  useCourse,
+  useCourseEditing,
+  useEditableCourses,
+  useCourseMaking,
+  useCourses,
+  useCoursesRepository,
+  type CourseChange,
+  type CourseEditing,
+  type CourseMaking,
+  type Courses,
+  type CourseSource,
+} from './model/courses'
+export { COURSE_SUMMARY_MAX, DEFAULT_COURSE_LOOK, ITEM_NAME_MAX } from './model/personal/ids'
 export {
-  createCoursesStore,
-  COURSES_STORAGE_KEY,
-  COURSES_VERSION,
-  type CoursesStore,
-} from './model/learner/store'
-export {
-  resolveCourse,
-  resolvedLessons,
-  selectCourse,
-  selectCourses,
-  selectLesson,
-  selectLessons,
-  type CourseLesson,
-} from './model/learner/selectors'
-export { CoursesProvider, useCoursesState, useCoursesApi } from './model/learner/context'
+  createPersonalStore,
+  PERSONAL_STORAGE_KEY,
+  PERSONAL_VERSION,
+  type PersonalStore,
+} from './model/personal/store'
+export { personalCourseSource, personalLessonSource } from './model/personal/sources'
 export {
   courseTemplates,
   parseTemplate,
   templateSchema,
   type CourseTemplate,
-} from './model/learner/template'
-export { useCourse } from './model/use-course'
+} from './model/personal/template'

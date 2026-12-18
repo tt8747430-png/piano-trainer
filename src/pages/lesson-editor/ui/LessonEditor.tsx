@@ -1,10 +1,8 @@
 import { useNavigate } from '@tanstack/react-router'
 import { useRef, useState, type ReactElement, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import type { Lesson } from '@/entities/lesson'
-import { useCoursesApi } from '@/entities/course'
+import type { Lesson, LessonEditing } from '@/entities/lesson'
 import { useLessonDraft } from '@/features/edit-score'
-import { saveLesson } from '@/features/manage-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import type { EditAction } from '@/shared/ui'
@@ -18,7 +16,7 @@ import {
 
 type LessonSource =
   | { readonly kind: 'draft'; readonly id: string; readonly course?: string }
-  | { readonly kind: 'own'; readonly lesson: Lesson }
+  | { readonly kind: 'personal'; readonly editing: LessonEditing }
 
 interface EditorProps {
   lesson: Lesson
@@ -28,23 +26,23 @@ interface EditorProps {
 }
 
 export function LessonEditor({ source, ...props }: EditorProps & { source: LessonSource }) {
-  return source.kind === 'own' ? (
-    <LearnerLessonEditor {...props} lesson={source.lesson} />
+  return source.kind === 'personal' ? (
+    <PersonalLessonEditor {...props} editing={source.editing} />
   ) : (
     <DraftLessonEditor {...props} id={source.id} course={source.course} />
   )
 }
 
-function LearnerLessonEditor({
+function PersonalLessonEditor({
   lesson,
+  editing,
   back,
   edit,
-}: Omit<EditorProps, 'lesson'> & { lesson: Lesson }) {
+}: EditorProps & { editing: LessonEditing }) {
   const locale = useLocale()
-  const store = useCoursesApi()
   const [initial] = useState(lesson)
   const saving = useRestingSave((next: Lesson) =>
-    saveLesson(store, { ...inBothLanguages(next, locale), id: lesson.id }),
+    editing.save({ ...inBothLanguages(next, locale), id: lesson.id }),
   )
   const done: EditAction = {
     editing: true,

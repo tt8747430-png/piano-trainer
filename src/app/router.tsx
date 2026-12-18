@@ -16,7 +16,8 @@ import {
   type PatternsStore,
 } from '@/entities/pattern'
 import type { LibraryStore } from '@/entities/library'
-import type { CoursesStore } from '@/entities/course'
+import type { Courses } from '@/entities/course'
+import type { Lessons } from '@/entities/lesson'
 import type { PracticeLibraryStore } from '@/entities/practice-library'
 import type { PiecesStore } from '@/entities/piece'
 import type { TakesStore } from '@/entities/take'
@@ -142,7 +143,8 @@ export interface RouterContext {
   readonly takes: TakesStore
   readonly library: LibraryStore
   readonly practiceLibrary: PracticeLibraryStore
-  readonly courses: CoursesStore
+  readonly lessons: Lessons
+  readonly courses: Courses
   readonly content: ContentPort
 }
 
@@ -716,22 +718,18 @@ const editPatternRoute = createRoute({
   },
   component: lazyRouteComponent(accompanimentScreens, 'EditPatternPage'),
 })
-async function findLesson(context: RouterContext, lessonId: string): Promise<void> {
-  const { isDeviceLessonId, selectLesson, lessonById, lessonPlace } = await learnScreens()
-  if (isDeviceLessonId(lessonId)) {
-    if (!selectLesson(lessonId)(context.courses.getState())) throw notFound()
-    return
-  }
-  if (!lessonById(lessonId) || !lessonPlace(lessonId)) throw notFound()
-  await ensureContent(context.content, 'lesson', lessonId)
+async function findLesson({ lessons }: RouterContext, lessonId: string): Promise<void> {
+  if (!lessons.item(lessonId)) throw notFound()
+  const ready = await lessons.ready(lessonId)
+  if (ready.ok) return
+  if (ready.reason === 'refused') throw notFound()
+  throw new Error(`The lesson ${lessonId} could not be brought onto the device: ${ready.reason}`, {
+    cause: ready,
+  })
 }
 
-async function findCourse(context: RouterContext, courseId: string): Promise<void> {
-  const { isDeviceCourseId, selectCourse, courseById } = await learnScreens()
-  const there = isDeviceCourseId(courseId)
-    ? selectCourse(courseId)(context.courses.getState()) !== undefined
-    : courseById(courseId) !== undefined
-  if (!there) throw notFound()
+function findCourse({ courses }: RouterContext, courseId: string): void {
+  if (!courses.item(courseId)) throw notFound()
 }
 
 const lessonRoute = createRoute({
@@ -765,10 +763,6 @@ const courseEditRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/courses/$courseId/edit',
   notFoundComponent: notFoundIn('learn'),
-  beforeLoad: async ({ params, context }) => {
-    const { isDeviceCourseId } = await learnScreens()
-    if (isDeviceCourseId(params.courseId)) await findCourse(context, params.courseId)
-  },
   component: lazyRouteComponent(lessonEditorScreens, 'CourseEditorPage'),
 })
 const lessonEditRoute = createRoute({
@@ -776,8 +770,7 @@ const lessonEditRoute = createRoute({
   path: '/lessons/$lessonId/edit',
   notFoundComponent: notFoundIn('learn'),
   beforeLoad: async ({ params, context }) => {
-    const { isDeviceLessonId } = await learnScreens()
-    if (isDeviceLessonId(params.lessonId)) await findLesson(context, params.lessonId)
+    if (context.lessons.item(params.lessonId)) await findLesson(context, params.lessonId)
     else await ensureContent(context.content, 'lesson', params.lessonId)
   },
   component: lazyRouteComponent(lessonEditorScreens, 'LessonEditorPage'),
@@ -1027,13 +1020,24 @@ export function createAppRouter({
   takes,
   library,
   practiceLibrary,
+  lessons,
   courses,
   content,
 }: RouterContext & { history?: RouterHistory }) {
   const router = createRouter({
     routeTree,
     history,
-    context: { views, patterns, pieces, takes, library, practiceLibrary, courses, content },
+    context: {
+      views,
+      patterns,
+      pieces,
+      takes,
+      library,
+      practiceLibrary,
+      lessons,
+      courses,
+      content,
+    },
     defaultPreload: 'intent',
     defaultErrorComponent: RouteError,
     defaultPendingComponent: RoutePending,

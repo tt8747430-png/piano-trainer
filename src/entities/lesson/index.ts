@@ -40,3 +40,18 @@ export { hasAbout, imageSource, type About } from './model/about'
 export { blankBlock, type InsertableBlock } from './model/structure'
 export { compileLesson, decompileLesson } from './model/lesson-source'
 export { compileJourney, decompileJourney } from './model/journey-source'
+export {
+  catalogLessonSource,
+  composeLessons,
+  LessonsProvider,
+  useLesson,
+  useLessonEditing,
+  useEditableLessons,
+  useLessonMaking,
+  useLessons,
+  useLessonsRepository,
+  type LessonEditing,
+  type LessonMaking,
+  type Lessons,
+  type LessonSource,
+} from './model/lessons'

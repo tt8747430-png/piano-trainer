@@ -26,24 +26,6 @@ export { saveProgression } from './save-progression'
 export { PracticeFavouriteButton } from './ui/PracticeFavouriteButton'
 export { arrangeLibrary, makeLibraryFolder } from './arrange-library'
 
-export { createCourse } from './create-course'
-export { createCourseFromTemplate } from './create-from-template'
-export { createLesson } from './create-lesson'
-export {
-  deleteCourse,
-  deleteLesson,
-  restoreCourse,
-  restoreLesson,
-  type DeletedCourse,
-  type DeletedLesson,
-} from './delete'
-export { duplicateCourse, duplicateLesson } from './duplicate'
-
-export { renameCourse, renameLesson } from './rename'
-export { saveCourse } from './save-course'
-export { saveLesson } from './save-lesson'
-export { setInCourse } from './set-in-course'
-export { setCourseLook } from './set-look'
 export { deleteOwnPattern, restoreOwnPattern } from './delete-own-pattern'
 export { saveOwnPattern, type OwnPatternDraft } from './save-own-pattern'
 export { togglePatternFavourite } from './toggle-pattern-favourite'

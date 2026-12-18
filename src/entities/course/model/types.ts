@@ -13,14 +13,14 @@ import { SHELVES, type CourseRecord } from './course-schema'
 export { COURSE_WEEKS, SHELVES, type CourseRecord } from './course-schema'
 export type Shelf = (typeof SHELVES)[number]
 
-export type CourseSaved = 'app' | 'learner'
+export type CourseLessonsAre = 'contained' | 'gathered'
 
 export interface Course {
   readonly id: string
-  readonly saved: CourseSaved
+  readonly lessonsAre: CourseLessonsAre
   readonly shelf?: Shelf
   readonly stage?: Stage
-  readonly look?: FolderLook
+  readonly look: FolderLook
   readonly title: LocalText
   readonly line: LocalText
   readonly summary: LocalText
@@ -69,9 +69,18 @@ export const isWholeCourse = (record: CourseRecord): record is WholeCourseRecord
   record.stage !== undefined &&
   record.weeks !== undefined
 
+export const SHELF_LOOK: Readonly<Record<Shelf, FolderLook>> = {
+  beginner: { picture: 'book', paint: 'grass' },
+  intermediate: { picture: 'book', paint: 'sky' },
+  technique: { picture: 'book', paint: 'sand' },
+  chords: { picture: 'book', paint: 'yellow' },
+  'method-books': { picture: 'book', paint: 'lilac' },
+}
+
 export const blankCourse = (id: string): Course => ({
   id,
-  saved: 'app',
+  lessonsAre: 'contained',
+  look: SHELF_LOOK.beginner,
   shelf: 'beginner',
   stage: 'beginner',
   title: { en: '', ru: '' },
@@ -82,5 +91,10 @@ export const blankCourse = (id: string): Course => ({
   songs: [],
 })
 
-export const courseLessonStep = (course: Pick<Course, 'id' | 'saved'>, lessonId: string): StepId =>
-  course.saved === 'app' ? courseLessonStepId(course.id, lessonId) : lessonStepId(lessonId)
+export const courseLessonStep = (
+  course: Pick<Course, 'id' | 'lessonsAre'>,
+  lessonId: string,
+): StepId =>
+  course.lessonsAre === 'contained'
+    ? courseLessonStepId(course.id, lessonId)
+    : lessonStepId(lessonId)

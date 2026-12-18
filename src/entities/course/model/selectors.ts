@@ -10,6 +10,7 @@ import {
   type Course,
   type CourseRecord,
   type Shelf,
+  SHELF_LOOK,
 } from './types'
 
 const BUNDLED_COURSE_IDS: readonly string[] = bundledContent().ids('course')
@@ -53,7 +54,8 @@ function catalog(): Catalog {
     return [
       {
         id,
-        saved: 'app' as const,
+        lessonsAre: 'contained' as const,
+        look: SHELF_LOOK[shelf],
         title,
         line,
         summary,

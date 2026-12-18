@@ -83,6 +83,15 @@ export {
 } from './standard-midi-file'
 export { keyListParam, readKeyList, readNote, readText, valueOr, wholeIn } from './search-params'
 export { createStoreContext } from './store-context'
+export { createRepositoryContext } from './item-repository-context'
+export {
+  composeSources,
+  unchanging,
+  type Identified,
+  type ItemRepository,
+  type ItemSource,
+  type Readiness,
+} from './item-sources'
 export {
   moveTypingOctave,
   OCTAVE_DOWN,

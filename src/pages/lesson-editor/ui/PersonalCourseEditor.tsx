@@ -2,17 +2,16 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import { ChevronDown } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { allJourneys, lessonById } from '@/entities/lesson'
-import { FolderTile } from '@/entities/library'
 import {
-  isDeviceLessonId,
-  bothLanguages,
-  selectLessons,
-  useCoursesState,
-  useCoursesApi,
-  type OwnCourse,
-} from '@/entities/course'
-import { LookFields, createLesson, saveCourse } from '@/features/manage-items'
+  allJourneys,
+  lessonById,
+  useEditableLessons,
+  useLessonMaking,
+} from '@/entities/lesson'
+import { FolderTile, type FolderLook } from '@/entities/library'
+import type { Course, CourseEditing } from '@/entities/course'
+import type { LocalText } from '@/shared/i18n'
+import { LookFields } from '@/features/manage-items'
 import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { useRestingSave } from '@/shared/lib'
 import {
@@ -46,22 +45,29 @@ const levelLessons = (locale: Locale) =>
     ),
   )
 
+interface Written {
+  readonly title: LocalText
+  readonly summary: LocalText
+  readonly look: FolderLook
+  readonly lessons: readonly string[]
+}
+
 function CoverChoice({
   course,
   onChange,
 }: {
-  course: OwnCourse
-  onChange: (next: OwnCourse) => void
+  course: Written
+  onChange: (next: Written) => void
 }) {
   const { t } = useTranslation(['learn', 'songs'])
-  const value = t('learn:own.coverValue', {
+  const value = t('learn:personal.coverValue', {
     picture: t(`songs:folder.pictures.${course.look.picture}`),
     paint: t(`songs:folder.paints.${course.look.paint}`),
   })
   const [open, setOpen] = useState(false)
   return (
     <PanelPopover
-      title={t('learn:own.cover')}
+      title={t('learn:personal.cover')}
       open={open}
       onOpenChange={setOpen}
       align="end"
@@ -70,7 +76,7 @@ function CoverChoice({
         <Button
           variant="ghost"
           className="h-auto min-h-11 max-w-full gap-3 px-2"
-          aria-label={t('learn:own.coverIs', { cover: value })}
+          aria-label={t('learn:personal.coverIs', { cover: value })}
         >
           <FolderTile look={course.look} />
           <span className="truncate">{value}</span>
@@ -83,12 +89,14 @@ function CoverChoice({
   )
 }
 
-export function LearnerCourseEditor({
+export function PersonalCourseEditor({
   course,
+  editing,
   back,
   edit,
 }: {
-  course: OwnCourse
+  course: Course
+  editing: CourseEditing
   back: ReactNode
   edit?: EditAction | undefined
 }) {
@@ -96,30 +104,38 @@ export function LearnerCourseEditor({
   const locale = useLocale()
   const words = useFixedT(locale, 'learn')
   const navigate = useNavigate()
-  const store = useCoursesApi()
-  const own = useCoursesState(selectLessons)
-  const [value, setValue] = useState(course)
-  const saving = useRestingSave((next: OwnCourse) => saveCourse(store, next))
-  const change = (next: OwnCourse) => {
+  const personal = useEditableLessons()
+  const making = useLessonMaking()
+  const [value, setValue] = useState<Written>({
+    title: course.title,
+    summary: course.summary,
+    look: course.look,
+    lessons: course.lessons.map((lesson) => lesson.id),
+  })
+  const saving = useRestingSave((next: Written) => {
+    editing.setLook(course.id, next.look)
+    return editing.save(course.id, next)
+  })
+  const change = (next: Written) => {
     setValue(next)
     saving.save(next)
   }
-  const ownById = new Map<string, (typeof own)[number]>(own.map((lesson) => [lesson.id, lesson]))
+  const personalById = new Map(personal.map((lesson) => [lesson.id, lesson]))
   const level = levelLessons(locale)
   const levelOf = new Map(level.map((each) => [each.key, each]))
   const rows = value.lessons.flatMap((id): DocRow[] => {
-    const mine = ownById.get(id)
-    if (mine)
+    const yours = personalById.get(id)
+    if (yours)
       return [
         {
           key: id,
-          title: localText(mine.title, locale),
-          detail: t('own.yourLesson'),
+          title: localText(yours.title, locale),
+          detail: t('personal.yourLesson'),
           link: <Link to="/lessons/$lessonId/edit" params={{ lessonId: id }} />,
         },
       ]
     const app = levelOf.get(id)
-    return app && !isDeviceLessonId(id)
+    return app
       ? [
           {
             key: id,
@@ -138,21 +154,21 @@ export function LearnerCourseEditor({
   })
   const found: AddGroup[] = [
     {
-      title: t('own.lessons'),
+      title: t('personal.lessons'),
       icon: LessonIcon,
-      items: own
+      items: personal
         .filter((lesson) => !value.lessons.includes(lesson.id))
         .map((lesson) => ({ key: lesson.id, title: localText(lesson.title, locale) })),
     },
     {
-      title: t('own.appLessons'),
+      title: t('personal.appLessons'),
       icon: LessonIcon,
       typed: true,
       items: level.filter((each) => !value.lessons.includes(each.key)),
     },
   ]
   const create = async (name: string) => {
-    const id = createLesson(store, name)
+    const id = making?.create(name)
     if (!id) return false
     const next = { ...value, lessons: [...value.lessons, id] }
     setValue(next)
@@ -174,10 +190,10 @@ export function LearnerCourseEditor({
       <CourseParts
         locale={locale}
         title={value.title}
-        summary={value.line}
-        onTitle={(title) => change({ ...value, title: bothLanguages(title[locale]) })}
-        onSummary={(line) => change({ ...value, line: bothLanguages(line[locale]) })}
-        summaryPlaceholder={words('own.line')}
+        summary={value.summary}
+        onTitle={(title) => change({ ...value, title })}
+        onSummary={(summary) => change({ ...value, summary })}
+        summaryPlaceholder={words('personal.line')}
         rows={rows}
         found={found}
         onPick={(id) => change({ ...value, lessons: [...value.lessons, id] })}
@@ -185,7 +201,7 @@ export function LearnerCourseEditor({
         onOrder={(order) => change({ ...value, lessons: order })}
       >
         <Properties label={t('edit.doc.properties')}>
-          <PropertyRow name={t('own.cover')}>
+          <PropertyRow name={t('personal.cover')}>
             <CoverChoice course={value} onChange={change} />
           </PropertyRow>
         </Properties>

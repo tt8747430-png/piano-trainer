@@ -106,6 +106,16 @@ export const transposingFoldedIntoLayouts = withGroup(
   ({ transposing: _was, ...view }) => view,
 )
 
+export const personalLibraryFoldRenamed = (saved: unknown): unknown =>
+  isRecord(saved) && Array.isArray(saved.foldedSections)
+    ? {
+        ...saved,
+        foldedSections: saved.foldedSections.map((id: unknown) =>
+          id === 'learn.own' ? 'learn.personal' : id,
+        ),
+      }
+    : saved
+
 export const SETTINGS_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -187,4 +197,5 @@ export const SETTINGS_STEPS = {
   78: dailyGoalAdded,
   79: latencyAdded,
   80: transposingFoldedIntoLayouts,
+  81: personalLibraryFoldRenamed,
 } as const

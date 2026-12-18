@@ -9,7 +9,16 @@ import { describe, expect, it, vi } from 'vitest'
 import { page, userEvent } from 'vitest/browser'
 import { render } from 'vitest-browser-react'
 import { createLibraryStore, LibraryStoreProvider } from '@/entities/library'
-import { createCoursesStore, CoursesProvider } from '@/entities/course'
+import {
+  catalogCourseSource,
+  composeCourses,
+  CoursesProvider,
+  createPersonalStore,
+  personalCourseSource,
+  personalLessonSource,
+} from '@/entities/course'
+import { catalogLessonSource, composeLessons, LessonsProvider } from '@/entities/lesson'
+import { filesContent } from '@/shared/api/content'
 import { createPatternsStore, PatternsStoreProvider } from '@/entities/pattern'
 import { createPiecesStore, PiecesStoreProvider } from '@/entities/piece'
 import {
@@ -40,13 +49,15 @@ async function shownInItsOwnRouter(onClose = () => {}) {
       <ProgressStoreProvider store={createProgressStore()}>
         <PatternsStoreProvider store={createPatternsStore()}>
           <PracticeLibraryStoreProvider store={createPracticeLibraryStore()}>
-            <CoursesProvider store={createCoursesStore()}>
+            <LessonsProvider repository={lessons}>
+            <CoursesProvider repository={courses}>
               <PiecesStoreProvider store={createPiecesStore()}>
                 <LibraryStoreProvider store={createLibraryStore()}>
                   <RouterProvider router={router} />
                 </LibraryStoreProvider>
               </PiecesStoreProvider>
             </CoursesProvider>
+            </LessonsProvider>
           </PracticeLibraryStoreProvider>
         </PatternsStoreProvider>
       </ProgressStoreProvider>
@@ -56,6 +67,10 @@ async function shownInItsOwnRouter(onClose = () => {}) {
   await expect.element(field).toHaveFocus()
   return { router, views, field }
 }
+
+const personal = createPersonalStore()
+const lessons = composeLessons([catalogLessonSource(filesContent()), personalLessonSource(personal)])
+const courses = composeCourses([catalogCourseSource, personalCourseSource(personal, lessons)])
 
 describe('the search palette', () => {
   it('is a named combobox whose Escape closes the palette', async () => {

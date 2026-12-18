@@ -2,11 +2,17 @@ import { Link, useNavigate } from '@tanstack/react-router'
 import type { ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
 import { courseLesson } from '@/entities/course'
-import { isBundledLesson, lessonById, lessonPlace, type Lesson } from '@/entities/lesson'
+import {
+  isBundledLesson,
+  lessonById,
+  lessonPlace,
+  useLesson,
+  useLessonEditing,
+  type Lesson,
+  type LessonEditing,
+} from '@/entities/lesson'
 import { courseLessonStepId, lessonStepId, type StepId } from '@/entities/step'
-import { ITEM_NAME_MAX, selectLesson, useCoursesState, useCoursesApi } from '@/entities/course'
-import { useProgressStoreApi } from '@/entities/progress'
-import { duplicateLesson, renameLesson } from '@/features/manage-items'
+import { ITEM_NAME_MAX } from '@/entities/course'
 import { DraftPublishing, useContentRemoval, useLessonDraft } from '@/features/edit-score'
 import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
@@ -22,7 +28,7 @@ import {
   SettingsWindow,
   ThingHead,
 } from '@/shared/ui'
-import { deleteItems, InCoursesRow } from '@/widgets/collection'
+import { InCoursesRow, useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 import { LessonMark } from './LessonMark'
 
@@ -37,24 +43,25 @@ type Where =
       readonly manage: ReactElement
     }
   | { readonly kind: 'course'; readonly course: string; readonly link: ReactElement }
-  | { readonly kind: 'learner' }
+  | { readonly kind: 'personal'; readonly editing: LessonEditing }
 
 export function LessonSettingsWindow({
   lessonId,
   ...win
 }: { lessonId: string } & SettingsWindowOpen) {
   const locale = useLocale()
-  const own = useCoursesState(selectLesson(lessonId))
-  if (own)
+  const personal = useLesson(lessonId)
+  const editing = useLessonEditing(lessonId)
+  if (personal && editing)
     return (
       <LessonSettings
         key={lessonId}
-        lesson={own}
+        lesson={personal}
         id={lessonId}
         step={lessonStepId(lessonId)}
         path={pathTo('/lessons/$lessonId', { lessonId })}
         {...win}
-        where={{ kind: 'learner' }}
+        where={{ kind: 'personal', editing }}
       />
     )
   const lesson = lessonById(lessonId)
@@ -121,12 +128,11 @@ function LessonSettings({
   path: string
   where: Where
 }) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
   const { account } = useAccount()
   const navigate = useNavigate()
-  const store = useCoursesApi()
-  const progress = useProgressStoreApi()
+  const deleteItems = useDeleteItems()
   const title = localText(lesson.title, locale)
   const removable = editsContent(account) && where.kind === 'level' && !isBundledLesson(lesson.id)
   const removal = useContentRemoval({
@@ -144,12 +150,12 @@ function LessonSettings({
         : undefined,
   })
   const deletion =
-    where.kind === 'learner'
+    where.kind === 'personal'
       ? {
           onDelete: () => {
             void navigate({ to: '/your-lessons', replace: true })
-            const deleted = deleteItems(store, progress, { lessons: [lesson.id] })
-            if (deleted) sayUndo(t('own.deleted', { title }), deleted.undo)
+            const deleted = deleteItems({ lessons: [lesson.id] })
+            if (deleted) sayUndo(t('common:item.deleted', { title }), deleted.undo)
           },
         }
       : removable
@@ -165,22 +171,26 @@ function LessonSettings({
       ? `${t('place', { n: where.n, total: where.total })} · ${where.level}`
       : where.kind === 'course'
         ? where.course
-        : t('own.lessonLine', { count: lesson.sections.length })
+        : t('personal.lessonLine', { count: lesson.sections.length })
   return (
     <SettingsWindow open={open} onOpenChange={onOpenChange} title={t('settings.title')}>
       <div className="flex flex-col gap-6">
         <ThingHead mark={<LessonMark />} name={title} line={placeLine} />
-        {where.kind === 'learner' ? (
+        {where.kind === 'personal' ? (
           <ItemRows
             title={title}
             group={t('settings.lesson')}
-            rename={t('own.renameLesson')}
+            rename={t('personal.renameLesson')}
             maxLength={ITEM_NAME_MAX}
-            onRename={(name) => renameLesson(store, lesson.id, name)}
+            onRename={(name) => where.editing.rename(lesson.id, name, locale)}
             onDuplicate={() => {
-              const copy = duplicateLesson(store, lesson.id, t('own.copyName', { name: title }))
+              const copy = where.editing.duplicate(
+                lesson.id,
+                t('common:item.copyName', { name: title }),
+                locale,
+              )
               if (!copy) return
-              say(t('own.duplicated'))
+              say(t('common:item.duplicated'))
               void navigate({ to: '/lessons/$lessonId', params: { lessonId: copy } })
             }}
           >
@@ -205,7 +215,7 @@ function LessonSettings({
             )}
           </Group>
         )}
-        {where.kind === 'learner' ? null : (
+        {where.kind === 'personal' ? null : (
           <Group title={t('settings.share')}>
             <Row tone="link" title={t('settings.shareLink')} onClick={() => void share()} />
           </Group>
@@ -221,7 +231,7 @@ function LessonSettings({
             undo: t('settings.undo'),
           }}
         />
-        {deletion ? <DeleteGroup label={t('own.deleteLesson')} {...deletion} /> : null}
+        {deletion ? <DeleteGroup label={t('personal.deleteLesson')} {...deletion} /> : null}
       </div>
     </SettingsWindow>
   )

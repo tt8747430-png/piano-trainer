@@ -4,14 +4,12 @@ import {
   courseStepIds,
   isBundledCourse,
   ITEM_NAME_MAX,
-  DEFAULT_COURSE_LOOK,
   useCourse,
-  useCoursesApi,
+  useCourseEditing,
   type Course,
 } from '@/entities/course'
-import { useProgressStoreApi } from '@/entities/progress'
 import { DraftPublishing, useContentRemoval, useCourseDraft } from '@/features/edit-score'
-import { duplicateCourse, LookFields, renameCourse, setCourseLook } from '@/features/manage-items'
+import { LookFields } from '@/features/manage-items'
 import { ResetStepsRow } from '@/features/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { pathTo, type SettingsWindowOpen, shareLink } from '@/shared/lib'
@@ -26,7 +24,7 @@ import {
   SettingsWindow,
   ThingHead,
 } from '@/shared/ui'
-import { deleteItems } from '@/widgets/collection'
+import { useDeleteItems } from '@/widgets/collection'
 import { useStanding } from '@/widgets/document'
 import { CourseMark } from './CourseMark'
 
@@ -35,15 +33,14 @@ export function CourseSettingsWindow({
   open,
   onOpenChange,
 }: { courseId: string } & SettingsWindowOpen) {
-  const { t } = useTranslation('learn')
+  const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
   const { account } = useAccount()
   const navigate = useNavigate()
-  const progress = useProgressStoreApi()
-  const store = useCoursesApi()
+  const deleteItems = useDeleteItems()
   const course = useCourse(courseId)
-  const device = course?.saved === 'learner'
-  const edits = !device && editsContent(account)
+  const editing = useCourseEditing(courseId)
+  const edits = !editing && editsContent(account)
   const title = course ? localText(course.title, locale) : ''
   const removal = useContentRemoval({
     kind: 'course',
@@ -53,12 +50,12 @@ export function CourseSettingsWindow({
     onDeleted: () => void navigate({ to: '/courses', replace: true }),
   })
   if (!course) return null
-  const deletion = device
+  const deletion = editing
     ? {
         onDelete: () => {
           void navigate({ to: '/your-lessons', replace: true })
-          const deleted = deleteItems(store, progress, { courses: [course.id] })
-          if (deleted) sayUndo(t('own.deleted', { title }), deleted.undo)
+          const deleted = deleteItems({ courses: [course.id] })
+          if (deleted) sayUndo(t('common:item.deleted', { title }), deleted.undo)
         },
       }
     : edits && !isBundledCourse(course.id)
@@ -78,32 +75,36 @@ export function CourseSettingsWindow({
         <ThingHead
           mark={<CourseMark />}
           name={title}
-          line={t(device ? 'own.courseLine' : 'settings.courseLine', {
+          line={t(editing ? 'personal.courseLine' : 'settings.courseLine', {
             count: course.lessons.length,
           })}
         />
-        {device ? (
+        {editing ? (
           <>
             <ItemRows
               title={title}
               group={t('settings.course')}
-              rename={t('own.renameCourse')}
+              rename={t('personal.renameCourse')}
               maxLength={ITEM_NAME_MAX}
-              onRename={(name) => renameCourse(store, course.id, name)}
+              onRename={(name) => editing.rename(course.id, name, locale)}
               onDuplicate={() => {
-                const copy = duplicateCourse(store, course.id, t('own.copyName', { name: title }))
+                const copy = editing.duplicate(
+                  course.id,
+                  t('common:item.copyName', { name: title }),
+                  locale,
+                )
                 if (!copy) return
-                say(t('own.duplicated'))
+                say(t('common:item.duplicated'))
                 void navigate({ to: '/courses/$courseId', params: { courseId: copy } })
               }}
             />
-            <Group surface="bare" title={t('own.cover')}>
+            <Group surface="bare" title={t('personal.cover')}>
               <LookFields
                 pictures={false}
                 paintLabel={false}
                 covers
-                look={course.look ?? DEFAULT_COURSE_LOOK}
-                onChange={(look) => setCourseLook(store, course.id, look)}
+                look={course.look}
+                onChange={(look) => editing.setLook(course.id, look)}
               />
             </Group>
           </>
@@ -133,7 +134,7 @@ export function CourseSettingsWindow({
             undo: t('settings.undo'),
           }}
         />
-        {deletion ? <DeleteGroup label={t('own.deleteCourse')} {...deletion} /> : null}
+        {deletion ? <DeleteGroup label={t('personal.deleteCourse')} {...deletion} /> : null}
       </div>
     </SettingsWindow>
   )

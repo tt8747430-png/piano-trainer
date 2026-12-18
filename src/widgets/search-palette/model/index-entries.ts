@@ -1,8 +1,7 @@
 import { allExercises, type ExerciseId } from '@/entities/exercise'
-import { allCourses } from '@/entities/course'
-import { bundledLessons, lessonPlace } from '@/entities/lesson'
+import type { Course } from '@/entities/course'
+import { lessonPlace } from '@/entities/lesson'
 import type { FolderId } from '@/entities/library'
-import type { OwnCourse } from '@/entities/course'
 import type { Lesson } from '@/entities/lesson'
 import type { BookPattern, PatternRef } from '@/entities/pattern'
 import { entryAuthor, entryTitles, type Entry, type PieceId } from '@/entities/piece'
@@ -100,8 +99,8 @@ export interface IndexSources {
   readonly archived: ReadonlySet<PieceId>
   readonly patterns: readonly BookPattern[]
   readonly progressions: readonly OwnProgression[]
-  readonly courses: readonly Lesson[]
-  readonly courseRecords: readonly OwnCourse[]
+  readonly lessons: readonly Lesson[]
+  readonly courses: readonly Course[]
 }
 
 const C = note('C')
@@ -119,8 +118,8 @@ export function indexEntries({
   archived,
   patterns,
   progressions,
+  lessons,
   courses,
-  courseRecords,
 }: IndexSources): IndexEntry[] {
   return [
     ...PRACTICE_PAGE_IDS.map((page): IndexEntry => {
@@ -154,7 +153,7 @@ export function indexEntries({
       words: [],
       target: { opens: 'folder', folder: folder.id },
     })),
-    ...bundledLessons().map((lesson): IndexEntry => {
+    ...lessons.map((lesson): IndexEntry => {
       const place = lessonPlace(lesson.id)
       return {
         id: `lessons:${lesson.id}`,
@@ -166,21 +165,7 @@ export function indexEntries({
         target: { opens: 'lesson', lesson: lesson.id },
       }
     }),
-    ...courses.map((lesson): IndexEntry => ({
-      id: `lessons:${lesson.id}`,
-      kind: 'lessons',
-      ...named(lesson.title, locale),
-      detail: localText(lesson.summary, locale),
-      target: { opens: 'lesson', lesson: lesson.id },
-    })),
-    ...courseRecords.map((course): IndexEntry => ({
-      id: `courses:${course.id}`,
-      kind: 'courses',
-      ...named(course.title, locale),
-      detail: localText(course.line, locale),
-      target: { opens: 'course', course: course.id },
-    })),
-    ...allCourses().flatMap((course): IndexEntry[] => [
+    ...courses.flatMap((course): IndexEntry[] => [
       {
         id: `courses:${course.id}`,
         kind: 'courses',
@@ -188,13 +173,15 @@ export function indexEntries({
         detail: localText(course.summary, locale),
         target: { opens: 'course', course: course.id },
       },
-      ...course.lessons.map((lesson): IndexEntry => ({
-        id: `courses:${course.id}/${lesson.id}`,
-        kind: 'courses',
-        ...named(lesson.title, locale),
-        detail: localText(course.title, locale),
-        target: { opens: 'course-lesson', course: course.id, lesson: lesson.id },
-      })),
+      ...(course.lessonsAre === 'contained' ? course.lessons : []).map(
+        (lesson): IndexEntry => ({
+          id: `courses:${course.id}/${lesson.id}`,
+          kind: 'courses',
+          ...named(lesson.title, locale),
+          detail: localText(course.title, locale),
+          target: { opens: 'course-lesson', course: course.id, lesson: lesson.id },
+        }),
+      ),
     ]),
     ...CHORD_QUALITIES.map((quality): IndexEntry => {
       const [symbol = '', ...others] = qualitySpellings(quality).map((suffix) =>

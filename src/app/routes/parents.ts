@@ -208,14 +208,13 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   '/shell/courses': toLearn,
   '/shell/your-lessons': toLearn,
   '/shell/lessons/$lessonId': async (from) => {
-    const { isDeviceCourseId, isDeviceLessonId, lessonPlace } = await import('./learn-screens')
+    const { lessonPlace } = await import('./learn-screens')
     const course = text(from.search.course)
-    if (course && isDeviceCourseId(course))
-      return up({ to: '/courses/$courseId', params: { courseId: course } })
-    const lessonId = param(from, 'lessonId')
-    if (isDeviceLessonId(lessonId)) return up({ to: '/your-lessons' })
-    const levelId = lessonPlace(lessonId)?.journey.id
-    return levelId ? up({ to: '/levels/$levelId', params: { levelId } }) : up({ to: '/' })
+    if (course) return up({ to: '/courses/$courseId', params: { courseId: course } })
+    const levelId = lessonPlace(param(from, 'lessonId'))?.journey.id
+    return levelId
+      ? up({ to: '/levels/$levelId', params: { levelId } })
+      : up({ to: '/your-lessons' })
   },
   '/shell/lessons/$lessonId/edit': toLesson,
   '/full-screen/lessons/$lessonId/example': ({ params, search }) => {
@@ -226,10 +225,10 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
       : up({ to: '/lessons/$lessonId/edit', params: { lessonId } })
   },
   '/shell/courses/$courseId': async (from) => {
-    const { isDeviceCourseId } = await import('./learn-screens')
-    return isDeviceCourseId(param(from, 'courseId'))
-      ? up({ to: '/your-lessons' })
-      : up({ to: '/courses' })
+    const { courseById } = await import('./learn-screens')
+    return courseById(param(from, 'courseId'))
+      ? up({ to: '/courses' })
+      : up({ to: '/your-lessons' })
   },
   '/shell/courses/$courseId/edit': toCourse,
   '/shell/courses/$courseId/$lessonId': toCourse,

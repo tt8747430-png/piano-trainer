@@ -8,7 +8,7 @@ import {
   CourseCovers,
   LevelRows,
   NewLearnItemSheet,
-  MadeByYouRow,
+  PersonalLibraryRow,
   useNewLearnItemActions,
   type LearnItemKind,
 } from '@/widgets/collection'
@@ -25,9 +25,9 @@ export function LearnPage() {
         <ContinueAction />
         <LevelRows />
         <CourseCovers />
-        <MadeByYouRow />
+        <PersonalLibraryRow />
       </div>
-      <NewDial label={t('own.newOwn')} actions={newActions} quiet={firstVisit} />
+      <NewDial label={t('personal.new')} actions={newActions} quiet={firstVisit} />
       <NewLearnItemSheet kind={making} onClose={() => setMaking(null)} />
     </div>
   )

@@ -58,3 +58,4 @@ leftovers … workarounds … backwards compatibility. Everything must be clean.
 - ownSongs; OwnFolderId/ownFolderId/OWN_FOLDER_ID/OWN_LOOK; OWN_ID (pattern, piece, practice-library); ownSongsAddedLongAgo
 - save-own-pattern.ts, delete-own-pattern.ts; songs-search view 'mine'; accompaniment 'mine'
 - i18n: practice mine/noneMine/mineEmpty/makeOwn/ownPlace; music patternShelf.own, patternPart.yours; songs views.mine
+- MadeSong / parseMadeSong / useMadeSong / madeSongSchema (songs written in the editor): rename with the songs step

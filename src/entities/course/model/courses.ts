@@ -1,0 +1,48 @@
+import type { FolderLook } from '@/entities/library/@x/course'
+import type { Locale, LocalText } from '@/shared/i18n'
+import {
+  composeSources,
+  createRepositoryContext,
+  unchanging,
+  type ItemRepository,
+  type ItemSource,
+} from '@/shared/lib'
+import type { CourseTemplate } from './personal/template'
+import { allCourses } from './selectors'
+import type { Course } from './types'
+
+export interface CourseChange {
+  readonly title?: LocalText
+  readonly summary?: LocalText
+  readonly lessons?: readonly string[]
+}
+
+export interface CourseEditing {
+  readonly rename: (id: string, name: string, locale: Locale) => boolean
+  readonly duplicate: (id: string, name: string, locale: Locale) => string | null
+  readonly save: (id: string, change: CourseChange) => boolean
+  readonly setLook: (id: string, look: FolderLook) => boolean
+  readonly remove: (id: string) => (() => void) | null
+}
+
+export interface CourseMaking {
+  readonly create: (name: string, look: FolderLook) => string | null
+  readonly createFrom: (template: CourseTemplate, name: string, look: FolderLook) => string | null
+}
+
+export type CourseSource = ItemSource<Course, CourseEditing, CourseMaking>
+export type Courses = ItemRepository<Course, CourseEditing, CourseMaking>
+
+export const catalogCourseSource: CourseSource = { items: allCourses, subscribe: unchanging }
+
+export const composeCourses = (sources: readonly CourseSource[]): Courses => composeSources(sources)
+
+const context = createRepositoryContext<Course, CourseEditing, CourseMaking>('Courses')
+
+export const CoursesProvider = context.Provider
+export const useCoursesRepository = context.useRepository
+export const useCourses = context.useItems
+export const useEditableCourses = context.useEditableItems
+export const useCourse = context.useItem
+export const useCourseEditing = context.useEditing
+export const useCourseMaking = context.useMaking

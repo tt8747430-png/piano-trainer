@@ -3,7 +3,7 @@ import { Undo2 } from 'lucide-react'
 import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, SHELVES, type Course, type CourseRecord } from '@/entities/course'
-import { blankCourse, courseById, selectCourse, useCoursesState } from '@/entities/course'
+import { blankCourse, useCourse, useCourseEditing } from '@/entities/course'
 import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-score'
@@ -11,7 +11,7 @@ import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { Picker, type EditAction, DocText, Properties, PropertyRow } from '@/shared/ui'
 import { AboutDocument, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
-import { LearnerCourseEditor } from './LearnerCourseEditor'
+import { PersonalCourseEditor } from './PersonalCourseEditor'
 
 function CourseDocument({
   course,
@@ -145,15 +145,16 @@ interface EditorProps {
 }
 
 export function CourseEditor({ courseId, ...props }: EditorProps & { courseId: string }) {
-  const record = useCoursesState(selectCourse(courseId))
-  return record ? (
-    <LearnerCourseEditor {...props} course={record} />
+  const course = useCourse(courseId)
+  const editing = useCourseEditing(courseId)
+  return course && editing ? (
+    <PersonalCourseEditor {...props} course={course} editing={editing} />
   ) : (
-    <AppCourseEditor {...props} course={courseById(courseId) ?? blankCourse(courseId)} />
+    <CatalogCourseEditor {...props} course={course ?? blankCourse(courseId)} />
   )
 }
 
-function AppCourseEditor({ course, back, toCourse, edit }: EditorProps & { course: Course }) {
+function CatalogCourseEditor({ course, back, toCourse, edit }: EditorProps & { course: Course }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const draft = useCourseDraft(course)
@@ -170,13 +171,13 @@ function AppCourseEditor({ course, back, toCourse, edit }: EditorProps & { cours
   }
   const add = async (name: string, record: CourseRecord) => {
     const ids = record.lessons ?? []
-    const made = await addLesson(name, ids)
-    if (!made.ok) return false
-    save({ ...record, lessons: [...ids, made.value] })
+    const created = await addLesson(name, ids)
+    if (!created.ok) return false
+    save({ ...record, lessons: [...ids, created.value] })
     await draft.flush()
     await navigate({
       to: '/courses/$courseId/$lessonId/edit',
-      params: { courseId: course.id, lessonId: made.value },
+      params: { courseId: course.id, lessonId: created.value },
     })
     return true
   }

@@ -6,6 +6,7 @@ import { DiagramInversionsStoreProvider } from '@/entities/diagram-inversion'
 import { LibraryStoreProvider } from '@/entities/library'
 import { NotificationsStoreProvider } from '@/entities/notification'
 import { CoursesProvider } from '@/entities/course'
+import { LessonsProvider } from '@/entities/lesson'
 import { PatternsStoreProvider } from '@/entities/pattern'
 import { PracticeLibraryStoreProvider } from '@/entities/practice-library'
 import { HistoryStoreProvider, PiecesStoreProvider } from '@/entities/piece'
@@ -42,11 +43,12 @@ import { MidiReconnect } from './providers/MidiReconnect'
 import { MidiSync } from './providers/MidiSync'
 import { NoteNames } from './providers/NoteNames'
 import { ThemeProvider } from './providers/ThemeProvider'
-import type { Stores } from './composition-root'
+import type { Repositories, Stores } from './composition-root'
 import type { AppRouter } from './router'
 
 export function App({
   stores,
+  repositories,
   services,
   auth,
   sync,
@@ -62,6 +64,7 @@ export function App({
   router,
 }: {
   stores: Stores
+  repositories: Repositories
   services: Services
   auth: AuthGateway
   sync: SyncRunner
@@ -93,7 +96,8 @@ export function App({
                           <ProgressStoreProvider store={stores.progress}>
                             <PatternsStoreProvider store={stores.patterns}>
                               <PracticeLibraryStoreProvider store={stores.practiceLibrary}>
-                                <CoursesProvider store={stores.courses}>
+                                <LessonsProvider repository={repositories.lessons}>
+<CoursesProvider repository={repositories.courses}>
                                   <PiecesStoreProvider store={stores.pieces}>
                                     <HistoryStoreProvider store={stores.moments}>
                                       <TakesStoreProvider store={stores.takes}>
@@ -132,6 +136,7 @@ export function App({
                                     </HistoryStoreProvider>
                                   </PiecesStoreProvider>
                                 </CoursesProvider>
+</LessonsProvider>
                               </PracticeLibraryStoreProvider>
                             </PatternsStoreProvider>
                           </ProgressStoreProvider>

@@ -1,7 +1,7 @@
 import { Link } from '@tanstack/react-router'
 import { useId } from 'react'
 import { useTranslation } from 'react-i18next'
-import { courseLessonStep, isDeviceLessonId, type Course } from '@/entities/course'
+import { courseLessonStep, type Course } from '@/entities/course'
 import { lessonPlace } from '@/entities/lesson'
 import { selectLearned, selectRead, useProgress, isLearned } from '@/entities/progress'
 import type { StepId } from '@/entities/step'
@@ -16,9 +16,9 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
   const id = useId()
   const learned = useProgress(selectLearned)
   const read = useProgress(selectRead)
-  const sourceOf = (lessonId: string) => {
-    const place = isDeviceLessonId(lessonId) ? undefined : lessonPlace(lessonId)
-    return place ? localText(place.journey.title, locale) : t('own.yourLesson')
+  const levelOf = (lessonId: string) => {
+    const place = lessonPlace(lessonId)
+    return place ? localText(place.journey.title, locale) : null
   }
   const numberOf = (lessonId: string) =>
     course.lessons.findIndex((each) => each.id === lessonId) + 1
@@ -54,7 +54,7 @@ export function CourseLessons({ course, next }: { course: Course; next: StepId |
                 detail={
                   [
                     t('lessonNumber', { n: i + 1 }),
-                    course.saved === 'learner' ? sourceOf(lesson.id) : null,
+                    course.lessonsAre === 'gathered' ? levelOf(lesson.id) : null,
                     after.length > 0 ? t('after', { lessons: after.map(String) }) : null,
                   ]
                     .filter(Boolean)
@@ -74,10 +74,10 @@ export function CourseLessonLink({
   lessonId,
   ...props
 }: {
-  course: Pick<Course, 'id' | 'saved'>
+  course: Pick<Course, 'id' | 'lessonsAre'>
   lessonId: string
 }) {
-  return course.saved === 'app' ? (
+  return course.lessonsAre === 'contained' ? (
     <Link to="/courses/$courseId/$lessonId" params={{ courseId: course.id, lessonId }} {...props} />
   ) : (
     <Link to="/lessons/$lessonId" params={{ lessonId }} search={{ course: course.id }} {...props} />

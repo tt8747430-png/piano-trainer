@@ -1,6 +1,6 @@
 import { Link } from '@tanstack/react-router'
 import { useTranslation } from 'react-i18next'
-import { coursesOn, SHELVES, type Course, coursePaint } from '@/entities/course'
+import { coursesOn, SHELVES, type Course } from '@/entities/course'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn } from '@/shared/lib'
@@ -31,7 +31,7 @@ function CourseCover({
   state: string
 }) {
   const locale = useLocale()
-  const paint = PAINT[coursePaint(course)]
+  const paint = PAINT[course.look.paint]
   return (
     <Link
       to="/courses/$courseId"

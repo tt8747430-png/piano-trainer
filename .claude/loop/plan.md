@@ -12,7 +12,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
 - Reached: repository design written (t6-plan Architecture); building lesson/course repositories, made store moved to entities/course/model/made
 - Checklist: Finish lessons, then clean the audit
-- Steps: Lessons and courses: learner names, record, i18n (72%); Audit B: data aliases, duplicates, dead exports (0%); Audit C: fallbacks that hide missing data (0%); Audit D: song versions cleanup (0%); Audit F: own/my/mine in other kinds (0%); T6 next kinds, ItemRef and Collection (0%)
+- Steps: Lessons and courses: learner names, record, i18n (78%); Audit B: data aliases, duplicates, dead exports (0%); Audit C: fallbacks that hide missing data (0%); Audit D: song versions cleanup (0%); Audit F: own/my/mine in other kinds (0%); T6 next kinds, ItemRef and Collection (0%)
 
 ## The owner's asks, verbatim (open)
 
@@ -46,6 +46,10 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 
 - [ ] (owner, 2026-12-18; local session) "Make this also survive compaction." (Answer: the session-context hook now opens with a FIRST ACTION line holding the exact plan_steps title and steps and the percents to report, built from Now's Checklist/Steps; and a memory rule says the same.)
 
+- [ ] (owner, 2026-12-18; local session) "Why is there something like this? route /your-lessons" (Answer: it is the "Made by you" screen, a page of only the learner's own lessons and courses: the split again, at screen level. Plan: draw on the canvas one Learn where personal courses sit on the Courses shelves ("Your courses") and personal lessons beside the levels, with no separate route; port after the board, then delete /your-lessons, PersonalLibrary's page, YoursPage and learn-search's YOURS_* names. Queued as [consolidation-T6b].)
+
+- [ ] (owner, 2026-12-18; local session) "Since when do we have a separate screen for "Made by Me" lessons? And also, there are still leftovers from the refactoring, like this. const made = new Set(all.map((lesson) => lesson.id))" (Answer: it is in the repository's first commit, 486365648 of 2026-12-15, so older than the history; its removal is T6b. The made/own/mine locals in the personal store and sources are renamed in this pass, and a grep for made|own|mine|learner|device gates the commit.)
+
 ## Questions for the owner (recorded, not asked; the loop built its recommendation)
 
 1. (T2, 2026-12-18) Delete the draft course `add` from the database? It is an empty placeholder (titled "add", no
@@ -58,6 +62,8 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
    the guide, legal and credits are `document` rows. Say if any of these should be rows the admin can edit.
 
 ## Queue (open)
+
+- [ ] [consolidation-T6b] No separate "Made by you" screen: personal courses on the Courses shelves, personal lessons beside the levels; canvas board first, then port; /your-lessons, YoursPage, YOURS_* go.
 
 In the owner's order (2026-12-18); each item's full text, reasons and dependencies are in `.claude/loop/consolidation/tasks.md`. Nothing starts before the owner's go.
 

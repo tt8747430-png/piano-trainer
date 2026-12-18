@@ -1,7 +1,12 @@
 import { useNavigate, useParams } from '@tanstack/react-router'
 import { Settings } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { courseStepIds, coursePaint, useCourse, type Course } from '@/entities/course'
+import {
+  courseStepIds,
+  useCourse,
+  useCourseEditing,
+  type Course,
+} from '@/entities/course'
 import { PieceLink, pieceById } from '@/entities/piece'
 import { selectLearned, useProgress } from '@/entities/progress'
 import { stepOf } from '@/entities/step'
@@ -66,9 +71,9 @@ function CourseScreen({ course }: { course: Course }) {
   const { account } = useAccount()
   const navigate = useNavigate()
   const courseId = course.id
-  const device = course.saved === 'learner'
+  const editable = useCourseEditing(courseId) !== undefined
   const progress = courseProgress(course, learned)
-  const paint = PAINT[coursePaint(course)]
+  const paint = PAINT[course.look.paint]
   const next = openCourseStep(course, learned)
   const title = localText(course.title, locale)
   return (
@@ -85,7 +90,7 @@ function CourseScreen({ course }: { course: Course }) {
           />
         }
         edit={
-          device || editsContent(account)
+          editable || editsContent(account)
             ? {
                 editing: false,
                 onEdit: () =>
@@ -105,9 +110,7 @@ function CourseScreen({ course }: { course: Course }) {
           title={<PageName>{title}</PageName>}
           summary={localText(course.summary, locale) || undefined}
           facts={[
-            ...(device
-              ? [t('own.course'), t('course.lessonCount', { count: course.lessons.length })]
-              : []),
+            t('course.lessonCount', { count: course.lessons.length }),
             ...(course.stage ? [t(`common:stage.${course.stage}`)] : []),
             ...(course.songs.length > 0
               ? [t('course.songCount', { count: course.songs.length })]

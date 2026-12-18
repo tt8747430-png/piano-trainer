@@ -3,3 +3,5 @@ export { aboutSchema, parseLesson, parseLessonDraft } from '../model/lesson-sche
 export type { Lesson } from '../model/types'
 export { lessonById, lessonPlace } from '../model/selectors'
 export { sectionsOf, sectionsSource } from '../model/lesson-source'
+export { blankLesson } from '../model/types'
+export type { LessonEditing, LessonMaking, LessonSource, Lessons } from '../model/lessons'

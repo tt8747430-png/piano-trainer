@@ -4,16 +4,15 @@ import { Check, ChevronRight, Copy, Library, SearchX, Trash2 } from 'lucide-reac
 import { useState, type ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  resolvedLessons,
-  selectCourses,
-  selectLessons,
-  useCoursesState,
-  useCoursesApi,
-  type OwnCourse,
+  courseLessonStep,
+  useCoursesRepository,
+  useEditableCourses,
+  type Course,
 } from '@/entities/course'
-import { selectLearned, useProgress, useProgressStoreApi, isLearned } from '@/entities/progress'
+import { useEditableLessons, useLessonsRepository } from '@/entities/lesson'
+import { selectLearned, useProgress, isLearned } from '@/entities/progress'
 import { lessonStepId } from '@/entities/step'
-import { duplicateCourse, duplicateLesson } from '@/features/manage-items'
+import { useDeleteItems } from '../model/delete-items'
 import { localText, useLocale } from '@/shared/i18n'
 import { cn, flipped, matchesQuery } from '@/shared/lib'
 import {
@@ -37,8 +36,7 @@ import { Button } from '@/shared/ui/primitives/button'
 import { NewLearnItemSheet, type LearnItemKind } from './NewLearnItemSheet'
 import { useNewLearnItemActions } from './use-new-learn-item-actions'
 import { useItemRowActions } from './use-item-row-actions'
-import { deleteItems } from '../model/delete-items'
-import type { MadeByYouView, MadeByYouShown, MadeByYouSort } from '../model/learn-view'
+import type { PersonalLibraryView, PersonalLibraryShown, PersonalLibrarySort } from '../model/learn-view'
 
 type Pick = `${'lesson' | 'course'}:${string}`
 
@@ -136,7 +134,7 @@ function LessonItem({
   const step = lessonStepId(lesson.id)
   const done = isLearned(learned, step)
   const title = localText(lesson.title, locale)
-  const length = t('own.sectionCount', { count: lesson.sections.length })
+  const length = t('personal.sectionCount', { count: lesson.sections.length })
   const actions = useItemRowActions({ kind: 'lesson', id: lesson.id }, title)
   return (
     <Row
@@ -162,8 +160,8 @@ function LessonItem({
           </span>
         </Link>
       }
-      columns={[length, done ? t('own.learned') : '—']}
-      more={<MoreMenu on="row" label={t('own.more', { title })} actions={actions} />}
+      columns={[length, done ? t('personal.learned') : '—']}
+      more={<MoreMenu on="row" label={t('personal.more', { title })} actions={actions} />}
     />
   )
 }
@@ -177,7 +175,7 @@ function CourseItem({
   picked,
   onPick,
 }: {
-  course: OwnCourse
+  course: Course
   lessons: readonly Lesson[]
   open: boolean
   onToggle: () => void
@@ -188,17 +186,17 @@ function CourseItem({
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const learned = useProgress(selectLearned)
-  const listed = resolvedLessons(course, lessons)
-  const done = listed.filter(({ lesson }) => isLearned(learned, lessonStepId(lesson.id))).length
+  const listed = course.lessons
+  const done = listed.filter((lesson) =>
+    isLearned(learned, courseLessonStep(course, lesson.id)),
+  ).length
   const length = t('course.lessonCount', { count: listed.length })
   const facts = [
-    t('own.course'),
+    t('personal.course'),
     length,
-    ...(done > 0 ? [t('own.learnedCount', { count: done })] : []),
+    ...(done > 0 ? [t('personal.learnedCount', { count: done })] : []),
   ]
-  const own = listed.flatMap(({ lesson, own: mine }) =>
-    mine ? lessons.filter((each) => each.id === lesson.id) : [],
-  )
+  const personal = listed.filter((lesson) => lessons.some((each) => each.id === lesson.id))
   const paint = PAINT[course.look.paint].fill
   const actions = useItemRowActions(
     { kind: 'course', id: course.id },
@@ -215,10 +213,10 @@ function CourseItem({
         <button
           type="button"
           aria-expanded={open}
-          aria-label={t('own.showLessons')}
-          title={t('own.showLessons')}
+          aria-label={t('personal.showLessons')}
+          title={t('personal.showLessons')}
           onClick={onToggle}
-          disabled={own.length === 0}
+          disabled={personal.length === 0}
           className={cn(
             'grid size-11 shrink-0 place-items-center rounded-pill text-muted-foreground transition-colors duration-quick hover:duration-0 ease-out hover:bg-muted hover:text-foreground disabled:invisible',
             picking && 'ms-3 lg:ms-1',
@@ -251,11 +249,11 @@ function CourseItem({
           </span>
         </Link>
       }
-      columns={[length, t('own.learnedOf', { done, total: listed.length })]}
+      columns={[length, t('personal.learnedOf', { done, total: listed.length })]}
       more={
         <MoreMenu
           on="row"
-          label={t('own.more', { title: localText(course.title, locale) })}
+          label={t('personal.more', { title: localText(course.title, locale) })}
           actions={actions}
         />
       }
@@ -263,19 +261,20 @@ function CourseItem({
   )
 }
 
-export function MadeByYouLibrary({
+export function PersonalLibrary({
   view,
   onView,
 }: {
-  view: MadeByYouView
-  onView: (change: Partial<MadeByYouView>) => void
+  view: PersonalLibraryView
+  onView: (change: Partial<PersonalLibraryView>) => void
 }) {
   const { t } = useTranslation(['learn', 'common'])
   const locale = useLocale()
-  const store = useCoursesApi()
-  const progress = useProgressStoreApi()
-  const lessons = useCoursesState(selectLessons)
-  const courses = useCoursesState(selectCourses)
+  const lessonsRepository = useLessonsRepository()
+  const coursesRepository = useCoursesRepository()
+  const deleteItems = useDeleteItems()
+  const lessons = useEditableLessons()
+  const courses = useEditableCourses()
   const { q: query, kind, sort } = view
   const setQuery = (q: string) => onView({ q })
   const [opened, setOpened] = useState<ReadonlySet<string>>(new Set())
@@ -290,11 +289,9 @@ export function MadeByYouLibrary({
       ? items.toSorted((a, b) => name(a).localeCompare(name(b), locale))
       : items.toReversed()
   const lessonName = (lesson: Lesson) => localText(lesson.title, locale)
-  const inSome = new Set(courses.flatMap((course) => course.lessons))
-  const lessonsOf = (course: OwnCourse) =>
-    resolvedLessons(course, lessons).flatMap(({ lesson, own }) =>
-      own ? lessons.filter((each) => each.id === lesson.id) : [],
-    )
+  const inSome = new Set(courses.flatMap((course) => course.lessons.map((lesson) => lesson.id)))
+  const lessonsOf = (course: Course) =>
+    course.lessons.filter((lesson) => lessons.some((each) => each.id === lesson.id))
   const shownCourses =
     kind === 'lessons'
       ? []
@@ -339,11 +336,11 @@ export function MadeByYouLibrary({
   })
   const counted = (lessonCount: number, courseCount: number) =>
     [
-      lessonCount > 0 ? t('own.lessonsCounted', { count: lessonCount }) : '',
-      courseCount > 0 ? t('own.coursesCounted', { count: courseCount }) : '',
+      lessonCount > 0 ? t('personal.lessonsCounted', { count: lessonCount }) : '',
+      courseCount > 0 ? t('personal.coursesCounted', { count: courseCount }) : '',
     ]
       .filter(Boolean)
-      .join(t('own.and'))
+      .join(t('personal.and'))
   const duplicateChosen = () => {
     const { lessonIds, courseIds } = split(chosen)
     let lessonCount = 0
@@ -352,55 +349,65 @@ export function MadeByYouLibrary({
       const course = courses.find((each) => each.id === id)
       if (
         course &&
-        duplicateCourse(store, id, t('own.copyName', { name: localText(course.title, locale) }))
+        coursesRepository
+          .editing(id)
+          ?.duplicate(id, t('common:item.copyName', { name: localText(course.title, locale) }), locale)
       )
         courseCount += 1
     }
     for (const id of lessonIds) {
       const lesson = lessons.find((each) => each.id === id)
-      if (lesson && duplicateLesson(store, id, t('own.copyName', { name: lessonName(lesson) })))
+      if (
+        lesson &&
+        lessonsRepository
+          .editing(id)
+          ?.duplicate(id, t('common:item.copyName', { name: lessonName(lesson) }), locale)
+      )
         lessonCount += 1
     }
     stopPicking()
-    if (lessonCount + courseCount === 1) say(t('own.duplicated'))
+    if (lessonCount + courseCount === 1) say(t('common:item.duplicated'))
     else if (lessonCount + courseCount > 1)
-      say(t('own.copied', { things: counted(lessonCount, courseCount) }))
+      say(t('personal.copied', { things: counted(lessonCount, courseCount) }))
   }
   const deleteChosen = () => {
     const { lessonIds, courseIds } = split(chosen)
-    const deleted = deleteItems(store, progress, { lessons: lessonIds, courses: courseIds })
+    const firstCourse = courses.find((course) => course.id === courseIds[0])
+    const firstLesson = lessons.find((lesson) => lesson.id === lessonIds[0])
+    const only = firstCourse
+      ? localText(firstCourse.title, locale)
+      : firstLesson
+        ? lessonName(firstLesson)
+        : undefined
+    const deleted = deleteItems({ lessons: lessonIds, courses: courseIds })
     stopPicking()
     if (!deleted) return
-    const { lessons: goneLessons, courses: goneCourses } = deleted
-    const only =
-      (goneCourses[0] ? localText(goneCourses[0].course.title, locale) : undefined) ??
-      (goneLessons[0] ? lessonName(goneLessons[0].lesson) : undefined)
     sayUndo(
-      goneLessons.length + goneCourses.length === 1 && only !== undefined
-        ? t('own.deleted', { title: only })
-        : t('own.deletedMany', { things: counted(goneLessons.length, goneCourses.length) }),
+      deleted.lessons + deleted.courses === 1 && only !== undefined
+        ? t('common:item.deleted', { title: only })
+        : t('personal.deletedMany', { things: counted(deleted.lessons, deleted.courses) }),
       deleted.undo,
     )
   }
   const title = selecting
     ? picks.size > 0
-      ? t('own.selectedCount', { count: picks.size })
-      : t('own.select')
-    : t('own.title')
+      ? t('personal.selectedCount', { count: picks.size })
+      : t('personal.select')
+    : t('personal.title')
   const search = (
     <SearchField
       value={query}
       onChange={setQuery}
-      label={t('own.search')}
-      hint={t('own.searchHint')}
+      label={t('personal.search')}
+      hint={t('personal.searchHint')}
       end={
-        <SortMenu<MadeByYouSort>
+        <SortMenu<PersonalLibrarySort>
           field
           label={t('common:library.sort')}
           sort={sort}
           sorts={[
-            { value: 'recent', label: t('own.sortRecent') },
-            { value: 'name', label: t('own.sortName') },
+            { value: 'recent', label: t('personal.sortRecent') },
+            { value: 'name', label: t('personal.sortName') },
           ]}
           onSort={(next) => onView({ sort: next })}
         />
@@ -413,7 +420,7 @@ export function MadeByYouLibrary({
       className="shrink-0 px-4"
       onClick={() => (selecting ? stopPicking() : setPicking(true))}
     >
-      {selecting ? t('common:confirm.cancel') : t('own.select')}
+      {selecting ? t('common:confirm.cancel') : t('personal.select')}
     </Button>
   ) : null
   return (
@@ -433,14 +440,14 @@ export function MadeByYouLibrary({
         {none ? null : (
           <>
             <div className="lg:hidden">{search}</div>
-            <Choice<MadeByYouShown>
+            <Choice<PersonalLibraryShown>
               look="chips"
-              label={t('own.show')}
+              label={t('personal.show')}
               value={kind}
               options={[
-                { value: 'all', label: t('own.all') },
-                { value: 'lessons', label: t('own.lessonsOnly') },
-                { value: 'courses', label: t('own.coursesOnly') },
+                { value: 'all', label: t('personal.all') },
+                { value: 'lessons', label: t('personal.lessonsOnly') },
+                { value: 'courses', label: t('personal.coursesOnly') },
               ]}
               onChange={(next) => onView({ kind: next })}
             />
@@ -449,14 +456,14 @@ export function MadeByYouLibrary({
         {none ? (
           <Said
             icon={LessonIcon}
-            title={t('own.bareTitle')}
-            description={t('own.bareLine')}
+            title={t('personal.bareTitle')}
+            description={t('personal.bareLine')}
             action={
               <Link
                 to="/courses"
                 className="inline-flex min-h-11 items-center px-2 font-semibold text-link"
               >
-                {t('own.browseCourses')}
+                {t('personal.browseCourses')}
               </Link>
             }
           />
@@ -464,18 +471,18 @@ export function MadeByYouLibrary({
           <Said
             quiet
             icon={SearchX}
-            title={t('own.noMatch', { query: query.trim() })}
-            description={t('own.noMatchLine')}
-            action={<Button onClick={() => setQuery('')}>{t('own.clear')}</Button>}
+            title={t('personal.noMatch', { query: query.trim() })}
+            description={t('personal.noMatchLine')}
+            action={<Button onClick={() => setQuery('')}>{t('personal.clear')}</Button>}
           />
         ) : (
           <div className="flex flex-col">
             <div className="hidden gap-4 pb-2 text-footnote/[normal] font-semibold text-muted-foreground line-b lg:flex">
               <span className="min-w-0 flex-[2.4]">
-                <span className={selecting ? 'ps-41' : 'ps-27'}>{t('own.columnName')}</span>
+                <span className={selecting ? 'ps-41' : 'ps-27'}>{t('personal.columnName')}</span>
               </span>
-              <span className="min-w-0 flex-1">{t('own.columnLength')}</span>
-              <span className="min-w-0 flex-[1.2]">{t('own.columnProgress')}</span>
+              <span className="min-w-0 flex-1">{t('personal.columnLength')}</span>
+              <span className="min-w-0 flex-[1.2]">{t('personal.columnProgress')}</span>
               <span className="w-11 shrink-0" />
             </div>
             <ul className="flex flex-col rows-hairline overflow-hidden card ps-2 lg:overflow-visible lg:rounded-none lg:ring-0 lg:bg-transparent lg:ps-0">
@@ -533,18 +540,18 @@ export function MadeByYouLibrary({
         <SelectDock label={title} className="lg:w-110">
           <SelectAct
             icon={Copy}
-            label={picks.size > 0 ? t('own.duplicate') : t('own.duplicateAll')}
+            label={picks.size > 0 ? t('common:item.duplicate') : t('personal.duplicateAll')}
             onClick={duplicateChosen}
           />
           <SelectAct
             icon={Trash2}
             destructive
-            label={picks.size > 0 ? t('own.delete') : t('own.deleteAll')}
+            label={picks.size > 0 ? t('personal.delete') : t('personal.deleteAll')}
             onClick={deleteChosen}
           />
         </SelectDock>
       ) : (
-        <NewDial label={t('own.new')} actions={newActions} />
+        <NewDial label={t('personal.new')} actions={newActions} />
       )}
       <NewLearnItemSheet kind={making} onClose={() => setMaking(null)} />
     </div>

@@ -15,7 +15,17 @@ import {
   type NotificationsStore,
 } from '@/entities/notification'
 import { createPatternsStore, PATTERNS_STORAGE_KEY, type PatternsStore } from '@/entities/pattern'
-import { createCoursesStore, COURSES_STORAGE_KEY, type CoursesStore } from '@/entities/course'
+import {
+  catalogCourseSource,
+  composeCourses,
+  createPersonalStore,
+  personalCourseSource,
+  personalLessonSource,
+  PERSONAL_STORAGE_KEY,
+  type Courses,
+  type PersonalStore,
+} from '@/entities/course'
+import { catalogLessonSource, composeLessons, type Lessons } from '@/entities/lesson'
 import { createVoicingsStore, type VoicingsStore } from '@/entities/voicing-library'
 import {
   createPracticeLibraryStore,
@@ -86,7 +96,7 @@ export interface Stores {
   readonly chordSheets: ChordSheetsStore
   readonly notifications: NotificationsStore
   readonly practiceLibrary: PracticeLibraryStore
-  readonly courses: CoursesStore
+  readonly personal: PersonalStore
   readonly voicings: VoicingsStore
 }
 
@@ -108,12 +118,29 @@ export function createStores(
     chordSheets: createChordSheetsStore(saving),
     notifications: createNotificationsStore(saving),
     practiceLibrary: createPracticeLibraryStore(saving),
-    courses: createCoursesStore(saving, report),
+    personal: createPersonalStore(saving, report),
     voicings: createVoicingsStore(saving),
   }
 }
 
 export const createContent = (): ContentPort => filesContent()
+
+export interface Repositories {
+  readonly lessons: Lessons
+  readonly courses: Courses
+}
+
+export function createRepositories(stores: Stores, content: ContentPort): Repositories {
+  const lessons = composeLessons([
+    catalogLessonSource(content),
+    personalLessonSource(stores.personal),
+  ])
+  const courses = composeCourses([
+    catalogCourseSource,
+    personalCourseSource(stores.personal, lessons),
+  ])
+  return { lessons, courses }
+}
 
 export const createContentUpdates = (
   backend: Backend,
@@ -143,7 +170,7 @@ const SYNCED_SAVES: readonly SyncedSave[] = [
   { table: 'chord_sheets', key: CHORD_SHEETS_STORAGE_KEY },
   { table: 'notifications', key: NOTIFICATIONS_STORAGE_KEY },
   { table: 'practice_library', key: PRACTICE_LIBRARY_STORAGE_KEY },
-  { table: 'own_lessons', key: COURSES_STORAGE_KEY },
+  { table: 'own_lessons', key: PERSONAL_STORAGE_KEY },
 ]
 
 export function createSync(
