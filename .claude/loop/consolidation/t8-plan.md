@@ -113,3 +113,14 @@ paragraph-styles.json`, each with a parent); every text item (staff text, system
 chord symbols, header fields, page text) names a paragraph style and may hold character-style runs; the old per-item
 flags become a character style the step creates. Layouts may override a style. pt-pieces: one tested step mapping
 each item's flags to a named character style; the catalog by the same rule.
+
+## Step 6 saved shape (written 2026-12-18, from research/pages-and-placement.md suggestions 2-3)
+
+Each layout gets `pages?: { templates?: PageTemplate[], inserted?: InsertedPage[], overrides?: Record<page,
+Frame[]> }`: `PageTemplate { id, kind: 'first' | 'default' | 'custom', frames: Frame[] }`; `Frame { id, kind:
+'music' | 'text' | 'image' | 'blankStaves', box (mm from the margins), chain?, content?: token text }` with the
+tokens `{title} {composer} {lyricist} {arranger} {copyright} {page} {student} {date}`; `InsertedPage { id, after:
+page | 'start', template? }` (no template = a blank page). Built-in custom templates: title page, text page (our
+document editor), blank page, worksheet (music frame + blank staves + name/date). The app's built-in first and
+default templates reproduce today's pages, so a song without `pages` engraves exactly as now: no save step is
+needed, only the reader of the new field; Verovio still breaks systems inside a music frame.
