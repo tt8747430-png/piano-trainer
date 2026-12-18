@@ -3,10 +3,12 @@ import { SortableContext } from '@dnd-kit/sortable'
 import { Plus, Trash2 } from 'lucide-react'
 import { memo, useMemo, useRef } from 'react'
 import { useTranslation } from 'react-i18next'
+import { useLocale } from '@/shared/i18n'
 import type { ProgressionNames } from '@/entities/settings'
 import { cn, elementsIn, useMediaQuery, useSortableItem } from '@/shared/lib'
 import { DragHandle, standAt } from '@/shared/ui'
 import {
+  sectionKindName,
   sectionBars,
   sectionChords,
   SECTION_REPEATS,
@@ -63,7 +65,8 @@ export const SheetSection = memo(function SheetSection({
   onTag(index: number): void
 }) {
   const { t } = useTranslation(['practice', 'piece'])
-  const name = t(`piece:section.${section.kind}`)
+  const locale = useLocale()
+  const name = sectionKindName(section.kind, locale)
   const bars = useMemo(() => sectionBars(section, meter), [section, meter])
   const perBar = beatsPerBar(meter)
   const wide = useMediaQuery(WIDER_THAN_PHONE)

@@ -63,6 +63,7 @@ import {
 } from '@/shared/lib'
 import { useReportError } from '@/shared/lib/error-reports'
 import {
+  sectionKindName,
   addSection,
   arrange,
   duplicateChord,
@@ -456,7 +457,8 @@ export function ChordPlayer({
   }
   const loopSection = picked?.section ?? lit?.section ?? 0
   const toggleLoop = () => band.setLoop(band.looped === null ? loopSection : null)
-  const loopName = (index: number) => t(`piece:section.${shown.sections[index]?.kind ?? 'verse'}`)
+  const loopName = (index: number) =>
+    sectionKindName(shown.sections[index]?.kind ?? 'verse', locale)
   const loopLabel =
     band.looped !== null
       ? t('chordPlayer.looping', { name: loopName(band.looped) })
@@ -496,7 +498,7 @@ export function ChordPlayer({
   }
   const sectionName = (index: number) => {
     const section = shown.sections[index]
-    return section ? t(`piece:section.${section.kind}`) : undefined
+    return section ? sectionKindName(section.kind, locale) : undefined
   }
   const words = useDragWords(
     (id, carried) => {
@@ -557,7 +559,7 @@ export function ChordPlayer({
     if (!section) return
     setOpened(null)
     hand.edit((sheet) => removeSection(sheet, index))
-    undoable(t('chordPlayer.sectionDeleted', { name: t(`piece:section.${section.kind}`) }))
+    undoable(t('chordPlayer.sectionDeleted', { name: sectionKindName(section.kind, locale) }))
   })
   const openedSection = opened === null ? undefined : shown.sections[opened]
   const dialogChord = dialog ? chordAt(dialog.place) : undefined
@@ -633,7 +635,7 @@ export function ChordPlayer({
     downloadFile(
       new TextEncoder().encode(
         sheetChart(shown, { title: name, tempo: entry.tempo }, (kind) =>
-          t(`piece:section.${kind}`),
+          sectionKindName(kind, locale),
         ),
       ),
       fileTitle(name),
@@ -643,10 +645,10 @@ export function ChordPlayer({
     () =>
       shown.sections.map(
         (section) =>
-          t(`piece:section.${section.kind}`) +
+          sectionKindName(section.kind, locale) +
           (section.repeats === 1 ? '' : ` ×${section.repeats}`),
       ),
-    [shown.sections, t],
+    [shown.sections, locale],
   )
   const [printing, setPrinting] = useState(false)
   const printed = useMemo(
@@ -815,7 +817,7 @@ export function ChordPlayer({
       await file.text(),
       (named) =>
         SECTION_KINDS.find(
-          (kind) => t(`piece:section.${kind}`).toLowerCase() === named.toLowerCase(),
+          (kind) => sectionKindName(kind, locale).toLowerCase() === named.toLowerCase(),
         ) ?? null,
     )
     if (!chart) return say(t('chordPlayer.import.failed', { name: file.name }))
@@ -1063,7 +1065,7 @@ export function ChordPlayer({
           <ChordFace chord={heldChord.chord} musicKey={shown.key} names={prefs.names} />
         ) : heldSection ? (
           <div className="flex min-h-14 items-center gap-3 card px-4 elevation-3">
-            <span className="font-semibold">{t(`piece:section.${heldSection.kind}`)}</span>
+            <span className="font-semibold">{sectionKindName(heldSection.kind, locale)}</span>
             <span className="text-sm text-muted-foreground tabular-nums">
               {t('chordPlayer.bars', { count: sectionBars(heldSection, meter).length })}
             </span>
@@ -1377,7 +1379,7 @@ export function ChordPlayer({
         <ArrangerSheet
           open
           onOpenChange={(open) => (open ? null : setTagged(null))}
-          name={t(`piece:section.${shown.sections[tagged].kind}`)}
+          name={sectionKindName(shown.sections[tagged].kind, locale)}
           marks={shown.sections[tagged].marks}
           repeats={shown.sections[tagged].repeats}
           first={tagged === 0}

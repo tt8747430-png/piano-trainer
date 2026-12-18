@@ -14,6 +14,7 @@ import {
   type DraftSection,
   type DraftStaff,
 } from '@/entities/piece'
+import { sectionKindNamed } from '@/shared/lib/arrangement'
 import { LEFT_OUT, type ReadBar, type ReadNote, type ReadScore } from '@/shared/lib/musicxml'
 import {
   barMarksOf,
@@ -39,14 +40,6 @@ export type LeftCounts = Readonly<Partial<Record<LeftKind, number>>>
 const NEW_SONG_TEMPO = 90
 const BARS_PER_LINE = 4
 
-const HEADING_WORDS: readonly [RegExp, DraftHeading['kind']][] = [
-  [/^(intro|introduction|вступление)\b/i, 'intro'],
-  [/^(verse|куплет)\b/i, 'verse'],
-  [/^(chorus|refrain|припев)\b/i, 'chorus'],
-  [/^(bridge|бридж)\b/i, 'bridge'],
-  [/^(interlude|instrumental|проигрыш)\b/i, 'interlude'],
-  [/^(ending|outro|coda|окончание|кода)\b/i, 'ending'],
-]
 const LABEL_MAX = 12
 
 const sameKey = (a: Key, b: Key) => keySignature(a) === keySignature(b) && a.minor === b.minor
@@ -128,7 +121,7 @@ function foundForm(score: ReadScore): Form {
   let letter = 0
   const headings = starts.map(({ rehearsal }): DraftHeading => {
     const words = rehearsal?.trim() ?? ''
-    const kind = HEADING_WORDS.find(([pattern]) => pattern.test(words))?.[1]
+    const kind = sectionKindNamed(words)
     if (kind) return { kind }
     if (starts.length === 1) return { kind: 'verse' }
     const label =

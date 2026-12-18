@@ -24,6 +24,8 @@ export {
   removeSection,
   resizeChord,
   SECTION_KINDS,
+  sectionKindName,
+  sectionKindNamed,
   SHEET_SECTION_KINDS,
   SONG_SECTION_KINDS,
   SECTION_REPEATS,

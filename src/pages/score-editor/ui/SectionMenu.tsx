@@ -2,7 +2,8 @@ import { Merge } from 'lucide-react'
 import { barsOf } from '@/entities/piece'
 import type { ComponentProps, ReactElement } from 'react'
 import { useTranslation } from 'react-i18next'
-import { SONG_SECTION_KINDS } from '@/shared/lib/arrangement'
+import { useLocale } from '@/shared/i18n'
+import { sectionKindName, SONG_SECTION_KINDS } from '@/shared/lib/arrangement'
 import { ActionMenu } from '@/shared/ui'
 import { useEditorState, useScoreEditorContext } from '../model/editor-context'
 
@@ -14,6 +15,7 @@ export function SectionMenu({
   trigger: ReactElement<ComponentProps<'button'>>
 }) {
   const { t } = useTranslation(['editor', 'piece'])
+  const locale = useLocale()
   const { actions, view } = useScoreEditorContext()
   const kind = useEditorState((state) => state.draft.sections[section]?.heading.kind)
   const start = useEditorState(
@@ -30,7 +32,7 @@ export function SectionMenu({
       actions={[
         ...SONG_SECTION_KINDS.map((each) => ({
           key: each,
-          label: t(`piece:section.${each}`),
+          label: sectionKindName(each, locale),
           group: t('editor:section.kind'),
           checked: each === kind,
           onSelect: () => {

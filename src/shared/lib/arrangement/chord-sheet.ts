@@ -11,47 +11,54 @@ import {
   type Tick,
 } from '@/shared/lib/music'
 import { transposeChord } from './arrange'
+import sectionKindRows from './data/section-kinds.json'
 import type { Chart, ChartBar, ChartSection } from './types'
 
-export const SECTION_KINDS = [
-  'intro',
-  'verse',
-  'preChorus',
-  'chorus',
-  'bridge',
-  'interlude',
-  'solo',
-  'ending',
-  'outro',
-  'practice',
-  'hymn',
-  'part',
-] as const
-export type SectionKind = (typeof SECTION_KINDS)[number]
-export const SONG_SECTION_KINDS = [
-  'intro',
-  'verse',
-  'chorus',
-  'bridge',
-  'interlude',
-  'ending',
-] as const satisfies readonly SectionKind[]
-export const SHEET_SECTION_KINDS = [
-  'intro',
-  'verse',
-  'preChorus',
-  'chorus',
-  'bridge',
-  'interlude',
-  'solo',
-  'ending',
-  'outro',
-] as const satisfies readonly SectionKind[]
+export type SectionKind = string
+export type SheetSectionKind = SectionKind
+
+interface SectionWords {
+  readonly en: string
+  readonly ru: string
+}
+
+interface SectionKindEntry {
+  readonly id: SectionKind
+  readonly name: SectionWords
+  readonly words: readonly string[]
+  readonly song?: boolean
+  readonly sheet?: boolean
+}
+
+const KIND_ROWS: readonly SectionKindEntry[] = sectionKindRows
+
+export const SECTION_KINDS: readonly SectionKind[] = KIND_ROWS.map((row) => row.id)
+export const SONG_SECTION_KINDS: readonly SectionKind[] = KIND_ROWS.filter((row) => row.song).map(
+  (row) => row.id,
+)
+export const SHEET_SECTION_KINDS: readonly SheetSectionKind[] = KIND_ROWS.filter(
+  (row) => row.sheet,
+).map((row) => row.id)
+
 export const isSectionKind = (value: unknown): value is SectionKind =>
   SECTION_KINDS.some((kind) => kind === value)
-export type SheetSectionKind = (typeof SHEET_SECTION_KINDS)[number]
 export const isSheetSectionKind = (value: unknown): value is SheetSectionKind =>
   SHEET_SECTION_KINDS.some((kind) => kind === value)
+
+export const sectionKindName = (kind: SectionKind, locale: keyof SectionWords): string =>
+  KIND_ROWS.find((row) => row.id === kind)?.name[locale] ?? kind
+
+const BY_WORD = new Map(
+  KIND_ROWS.flatMap((row) => row.words.map((word) => [word, row.id] as const)),
+)
+
+export function sectionKindNamed(name: string): SectionKind | undefined {
+  const words = name
+    .trim()
+    .toLowerCase()
+    .replace(/\s*\d+$/, '')
+  return BY_WORD.get(words) ?? BY_WORD.get(words.split(/[\s(:.,]+/)[0] ?? '')
+}
 
 export const VARIATIONS = [1, 2, 3, 4] as const
 export type Variation = (typeof VARIATIONS)[number]

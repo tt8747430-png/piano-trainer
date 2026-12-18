@@ -9,11 +9,11 @@ import {
   type SharedSong,
 } from '@/entities/piece'
 import {
+  sectionKindNamed,
   transposeChord,
   type PastedChart,
   type PastedLine,
   type PastedSection,
-  type SectionKind,
 } from '@/shared/lib/arrangement'
 import {
   chordSymbol,
@@ -27,22 +27,10 @@ import {
   type Key,
 } from '@/shared/lib/music'
 
-const NAMES: readonly (readonly [RegExp, SectionKind])[] = [
-  [/^(intro|вступление)$/i, 'intro'],
-  [/^(verse|куплет)$/i, 'verse'],
-  [/^(pre-?chorus|предприпев)$/i, 'preChorus'],
-  [/^(chorus|refrain|hook|припев)$/i, 'chorus'],
-  [/^(bridge|бридж)$/i, 'bridge'],
-  [/^(interlude|instrumental|break|проигрыш)$/i, 'interlude'],
-  [/^(solo|соло)$/i, 'solo'],
-  [/^(outro|аутро)$/i, 'outro'],
-  [/^(ending|coda|tag|концовка|кода)$/i, 'ending'],
-]
-
 export function sectionHead(name: string | null): Omit<Section, 'lines'> {
   if (name === null) return { kind: 'verse' }
   const [, word = name, number] = /^(.*?)\s*(\d+)?$/.exec(name.trim()) ?? []
-  const kind = NAMES.find(([named]) => named.test(word))?.[1]
+  const kind = sectionKindNamed(word)
   if (!kind) return { kind: 'part', label: name.trim() }
   if (number === undefined) return { kind }
   return kind === 'verse'

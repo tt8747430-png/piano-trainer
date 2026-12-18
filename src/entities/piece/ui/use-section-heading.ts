@@ -1,6 +1,7 @@
 import { useCallback, useMemo } from 'react'
 import { useTranslation } from 'react-i18next'
 import { localText, useLocale } from '@/shared/i18n'
+import { sectionKindName } from '@/shared/lib/arrangement'
 import { isDegreePiece, type Piece, type Section } from '../model/types'
 
 export function useSectionHeading(): (section: Section) => string {
@@ -17,7 +18,7 @@ export function useSectionHeading(): (section: Section) => string {
               ? t('section.lastEnding')
               : section.kind === 'part' && section.label
                 ? t('section.partLabelled', { label: section.label })
-                : t(`section.${section.kind}`)
+                : sectionKindName(section.kind, locale)
       return section.detail
         ? t('section.withDetail', { section: base, detail: localText(section.detail, locale) })
         : base

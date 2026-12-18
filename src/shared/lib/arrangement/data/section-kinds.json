@@ -1,0 +1,150 @@
+[
+  {
+    "id": "intro",
+    "name": {
+      "en": "Intro",
+      "ru": "Вступление"
+    },
+    "words": [
+      "intro",
+      "introduction",
+      "вступление"
+    ],
+    "song": true,
+    "sheet": true
+  },
+  {
+    "id": "verse",
+    "name": {
+      "en": "Verse",
+      "ru": "Куплет"
+    },
+    "words": [
+      "verse",
+      "куплет"
+    ],
+    "song": true,
+    "sheet": true
+  },
+  {
+    "id": "preChorus",
+    "name": {
+      "en": "Pre-chorus",
+      "ru": "Предприпев"
+    },
+    "words": [
+      "pre-chorus",
+      "prechorus",
+      "предприпев"
+    ],
+    "sheet": true
+  },
+  {
+    "id": "chorus",
+    "name": {
+      "en": "Chorus",
+      "ru": "Припев"
+    },
+    "words": [
+      "chorus",
+      "refrain",
+      "hook",
+      "припев"
+    ],
+    "song": true,
+    "sheet": true
+  },
+  {
+    "id": "bridge",
+    "name": {
+      "en": "Bridge",
+      "ru": "Бридж"
+    },
+    "words": [
+      "bridge",
+      "бридж"
+    ],
+    "song": true,
+    "sheet": true
+  },
+  {
+    "id": "interlude",
+    "name": {
+      "en": "Interlude",
+      "ru": "Проигрыш"
+    },
+    "words": [
+      "interlude",
+      "instrumental",
+      "break",
+      "проигрыш"
+    ],
+    "song": true,
+    "sheet": true
+  },
+  {
+    "id": "solo",
+    "name": {
+      "en": "Solo",
+      "ru": "Соло"
+    },
+    "words": [
+      "solo",
+      "соло"
+    ],
+    "sheet": true
+  },
+  {
+    "id": "ending",
+    "name": {
+      "en": "Ending",
+      "ru": "Окончание"
+    },
+    "words": [
+      "ending",
+      "coda",
+      "tag",
+      "окончание",
+      "концовка",
+      "кода"
+    ],
+    "song": true,
+    "sheet": true
+  },
+  {
+    "id": "outro",
+    "name": {
+      "en": "Outro",
+      "ru": "Кода"
+    },
+    "words": [
+      "outro",
+      "аутро"
+    ],
+    "sheet": true
+  },
+  {
+    "id": "practice",
+    "name": {
+      "en": "Practice",
+      "ru": "Практика"
+    },
+    "words": []
+  },
+  {
+    "id": "hymn",
+    "name": {
+      "en": "Hymn",
+      "ru": "Гимн"
+    },
+    "words": []
+  },
+  {
+    "id": "part",
+    "name": {
+      "en": "Part",
+      "ru": "Часть"
+    },
+    "words": []
+  }
+]
