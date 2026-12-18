@@ -69,7 +69,7 @@ export {
 } from './model/notes'
 export { meterBar } from './model/meters'
 export { createEditorStore, type EditorStore } from './model/store'
-export { takeParts, type TakeInto } from './model/take-edits'
+export { overdubVoice, takeParts, type TakeInto } from './model/take-edits'
 export {
   takesDot,
   takesTuplet,

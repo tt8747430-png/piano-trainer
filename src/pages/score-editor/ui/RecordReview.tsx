@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { HANDS } from '@/shared/lib/schedule'
 import { handsOf, quantise, type QuantiseChoice, type Take } from '@/entities/take'
-import { barNumber, draftPickup, type TakeInto } from '@/features/edit-score'
+import { barNumber, draftPickup, overdubVoice, type TakeInto } from '@/features/edit-score'
 import { barAt } from '@/entities/piece'
 import { MIDDLE_C, type Midi } from '@/shared/lib/music'
 import { notate, singleStaff } from '@/shared/lib/notation'
@@ -170,7 +170,7 @@ export function RecordReview({ take }: { take: Take }) {
           title={t('recorder.writeFrom', { n: fromBar })}
           onClick={() => {
             if (!grid) return
-            const before = store.getState().draft
+            const { draft: before, voice } = store.getState()
             const written = takes.write(take, {
               into,
               split: handSplit,
@@ -185,6 +185,7 @@ export function RecordReview({ take }: { take: Take }) {
             const said = {
               count: from === to ? 1 : 2,
               bars: from === to ? `${from}` : `${from}–${to}`,
+              voice: overdubVoice(voice),
             }
             sayUndo(t(overdub ? 'review.writtenVoice' : 'review.written', said), () => {
               const { past } = store.getState()
