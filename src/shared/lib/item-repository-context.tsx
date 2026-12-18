@@ -15,7 +15,8 @@ export function createRepositoryContext<Item extends Identified, Editing, Making
   function useRepository(): Repository {
     const repository = use(Context)
     if (!repository) throw new Error(`${name} were read outside <${name}Provider>`)
-    return repository
+    const items = useSyncExternalStore(repository.subscribe, repository.items)
+    return useMemo(() => ({ ...repository, items: () => items }), [repository, items])
   }
 
   function useItems(): readonly Item[] {

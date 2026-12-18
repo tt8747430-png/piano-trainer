@@ -58,3 +58,12 @@ Not in T6: songs and progressions as one kind (T7).
 
 A code-review agent reviews everything from T1 to T6 (`main..develop`); its findings are fixed; the full suite and
 the build pass; the database migrations are applied; develop is merged to main.
+
+### Review of T1-T6 (2026-12-18): findings and fixes
+1. bug: missing personal lesson/course edit routes open the catalog draft editor (router courseEditRoute, lessonEditRoute) — after the id merge.
+2. bug: pattern screens hold a stale repository (use-player, progression/walk/chromatic players, PatternCard, AccompanimentRows, PlayCards, NotationPanel) — fixing now.
+3. data risk: course lesson edits rebuild the list from resolved lessons and drop unresolved refs — after the id merge.
+4. data risk: v1 personal course save with no line drops the course (steps 1-2) — after the id merge.
+5. rule: findLesson duplicates ensureContent — fixing now.
+6. rule: Prettier on 17 files — fixing now.
+7. dead: use-item-row-actions.ts. 8. dead: 33 learn.personal keys. 9. dead: knip exports — fixing now.
