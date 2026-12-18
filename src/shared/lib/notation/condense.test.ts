@@ -1,6 +1,8 @@
 import { describe, expect, it } from 'vitest'
 import { midi, type NoteLyrics } from '@/shared/lib/music'
 import { condensedMusic } from './condense'
+import { scoreToMei } from './mei'
+import { notate } from './notate'
 import type { TimedMusic, TimedNote } from './types'
 
 const sung = (text: string): NoteLyrics => [{ text, hyphen: false, held: 0 }]
@@ -41,5 +43,25 @@ describe('condensed lyrics', () => {
       [['staff0', 'staff1']],
     )
     expect(condensed.notes.map((each) => each.lyrics)).toEqual([sung('Si'), sung('lent')])
+  })
+})
+
+describe('condensed rests', () => {
+  it('keeps the mark of a rest in a voice that rests the whole bar', () => {
+    const whole: TimedMusic = {
+      ...music([note(0, 0, sung('Si'))]),
+      rests: [
+        {
+          hand: 'staff',
+          staff: 1,
+          startTick: 0,
+          durationTicks: 4 * 10080,
+          marks: { dynamic: 'pp' },
+        },
+      ],
+    }
+    const mei = scoreToMei(notate(whole, { condensed: [['staff0', 'staff1']] }))
+    expect(mei).toContain('<dynam')
+    expect(mei).toMatch(/<dynam[^>]*>pp</)
   })
 })

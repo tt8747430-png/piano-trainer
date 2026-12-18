@@ -354,12 +354,23 @@ function consolidatedRests(voices: ScoreVoice[]): ScoreVoice[] {
 
 const isSilent = (voice: ScoreVoice) => voice.events.every((event) => event.kind === 'rest')
 
-function condensedStaff(voices: readonly ScoreVoice[], players: number, bar: Bar): ScoreVoice[] {
-  if (voices.every(isSilent)) return writeStaff([], bar)
+function condensedStaff(
+  voices: readonly ScoreVoice[],
+  players: number,
+  bar: Bar,
+  marked: readonly RestMarks[],
+): ScoreVoice[] {
+  if (voices.every(isSilent) && marked.length === 0) return writeStaff([], bar)
   const grid = voiceGrid([], bar.meter, bar.ticks)
   return NOTE_VOICES.slice(0, players).map((voice, at) => {
     const found = voices.find((each) => voiceOf(each) === voice) ?? {
-      events: rests({ start: bar.from, end: bar.ticks }, bar, grid, false),
+      events: rests(
+        { start: bar.from, end: bar.ticks },
+        bar,
+        grid,
+        false,
+        marked.filter((rest) => voiceOf(rest) === voice),
+      ),
       stem: voiceStem(voice),
       ...voiceField(voice),
     }
@@ -530,7 +541,7 @@ export function notate(whole: TimedMusic, layout: NotationLayout = WHOLE_SCORE):
       )
       const voices = writeStaff(chords.get(id) ?? [], keyed, marked)
       const others = isSingleStaff(id) ? condensed.get(id) : undefined
-      return others ? condensedStaff(voices, others.length + 1, keyed) : voices
+      return others ? condensedStaff(voices, others.length + 1, keyed, marked) : voices
     }
     const staves: StaffVoices = {
       ...Object.fromEntries(written.map((id) => [id, staff(id)])),

@@ -10,11 +10,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: lone-voice stems done; step 5 agent running; next: step 4 leftover merge matching rests across voices
-- Checklist: Whole plan 9/37 (24%) · now T8 (4/9 steps)
-- Steps: T8 steps 1-4: sections, bar changes, spans, voices (100%); Ship T8 so far: review fixes, migrations, main (100%); Stem a lone voice normally (step 4 leftover) (100%); Step 5: text styles (agent running) (0%); Step 6: pages and layout (0%); Step 7: instrument changes and divisi (0%); Step 8: flows, several pieces in a project (0%); Step 9: versions share their music (0%)
+- Reached: leftovers: lone-voice stems, one rest, MusicXML rest marks, editor marks on rests — all pushed; step 5 agent + parity audit running
+- Checklist: Whole plan 9/38 (24%) · now T8 (4/9 steps)
+- Steps: T8 steps 1-4 and shipping them (100%); Step 4 leftovers: lone-voice stems, one rest (100%); Audit voices and score options vs Dorico (10%); Step 5: text styles (agent running) (15%); Step 6: pages and layout (0%); Step 7: instrument changes and divisi (0%); Step 8: flows, several pieces in a project (0%); Step 9: versions share their music (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-18; local session) "Hi, what's your progress?" (Answered with the whole-plan view.)
 - [ ] (owner, 2026-12-18; local session) "and not only voices, but all the customizations of the score and all other things" (Plan: a parity audit of every voice feature and score customization in Dorico, MuseScore and Sibelius against the app, written to .claude/loop/consolidation/score-parity.md as numbered gaps; each gap becomes a queue item after T8, built in order.)
 - [ ] (owner, 2026-12-18; local session) "And all things like Verovio, like Dorico does, where we can see a separate voice separately, and all things like this, and all that Dorico, MuseScore, and Sibelius voices do: all features, you should implement all features." (Plan: T8 step 4b, voices complete: research every voice feature in Dorico, MuseScore and Sibelius, list them in t8-plan, build each.)
 - [ ] (owner, 2026-12-18; local session) "Run everything, every migration, everything you need, and ignore the production build because nobody uses it, actually. You can do everything you need." (Standing: apply each migration as its step lands; production build not watched.)
