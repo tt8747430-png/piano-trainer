@@ -61,6 +61,16 @@ deploy. This file is the plan's start; the end state is written in full before a
    with per-bar plays, so a song or a progression can have a band too, and `writtenPiano` is the band's piano for
    any chart. Characterisation tests on today's output (piano notes of a progression, a song chart and a sheet;
    the band's bass and drums for a sheet) come first and must not change.
-2. Progressions: `songOfProgression`; the progression player plays that song; `arrangeProgression` deleted.
+2. Progressions. Found 2026-12-18: songs already have a numeral form, the degree piece (`DegreePiece.progression`,
+   read by `entities/piece/model/parse-progression.ts`), but in a second notation: tokens `I:maj:4`
+   (major-scale degree, function, beats), read against the piece's key only (a section's own key is ignored). The
+   progression library's `Numeral` (`shared/lib/music/numerals.ts`: minor keys, church modes, applied chords,
+   bass, read by `parseNumerals`, sounded by `numeralChord`) is the richer one. So:
+   2a. One numeral notation: the degree piece is written in the library's numerals with a beat count
+       (`V7:2`-style), read by `parseNumerals` and `numeralChord`; a section's key is honoured (key walks are
+       sections in keys); the catalog's degree songs move by a content migration (backup first) and any saved
+       degree song by a pt-pieces step; the old token reader goes.
+   2b. `songOfProgression(progression, key, chordSize, walk)` gives a degree song; the progression player plays it
+       through `arrangePiece`; `arrangeProgression` goes; the sound test in progression.test.ts holds.
 3. Chord sheets: the chord-track song model, the text notation reading and writing it, pt-chord-sheets → pt-pieces
    step, the chord player on songs; `ChordSheetEntry` deleted.
