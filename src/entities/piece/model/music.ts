@@ -39,6 +39,7 @@ export interface PieceMusic extends Pick<
   | 'players'
   | 'groups'
   | 'layouts'
+  | 'styles'
 > {
   readonly title?: string
 }
@@ -74,6 +75,7 @@ export function musicOf(piece: ChartPiece): PieceMusic {
     ...(piece.players ? { players: piece.players } : {}),
     ...(piece.groups ? { groups: piece.groups } : {}),
     ...(piece.layouts ? { layouts: piece.layouts } : {}),
+    ...(piece.styles ? { styles: piece.styles } : {}),
   }
 }
 
@@ -109,6 +111,7 @@ export const withMusic = (piece: ChartPiece, { title, ...music }: PieceMusic): C
       players: music.players,
       groups: music.groups,
       layouts: music.layouts,
+      styles: music.styles,
     },
     title,
   )
@@ -137,6 +140,7 @@ export const sameMusic = (a: PieceMusic, b: PieceMusic): boolean =>
   JSON.stringify(a.players ?? []) === JSON.stringify(b.players ?? []) &&
   JSON.stringify(a.groups ?? []) === JSON.stringify(b.groups ?? []) &&
   JSON.stringify(a.layouts ?? {}) === JSON.stringify(b.layouts ?? {}) &&
+  JSON.stringify(a.styles ?? {}) === JSON.stringify(b.styles ?? {}) &&
   a.key === b.key &&
   a.meter === b.meter &&
   (a.timeSymbol ?? false) === (b.timeSymbol ?? false) &&

@@ -481,7 +481,11 @@ export function EditorSheet({
   return (
     <NoteRangesShown value={ranges}>
       <HiddenMarksShown value>
-        <ScoreLayoutShown layout={draft.layouts.score} notation={draft.notation}>
+        <ScoreLayoutShown
+          layout={draft.layouts.score}
+          notation={draft.notation}
+          styles={draft.styles}
+        >
           <AddOnDragShown value={addOnDrag && writes}>
             <CaretShown value={caretShown}>
               <SheetCommentsShown value={sheetComments}>

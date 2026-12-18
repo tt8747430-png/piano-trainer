@@ -102,6 +102,7 @@ export function musicXmlOf(
     pianoName: names.piano,
     pianoHidden: draft.leadSheet,
     style: notationStyleOf(music.notation, format),
+    styles: [music.styles, format?.styles],
     headings: (draft.sections.length < 2 ? [] : draft.sections)
       .map((_, section) => ({
         measure: firstBar(section),

@@ -12,7 +12,7 @@ export function EditorPrint({ onDone }: { onDone: () => void }) {
   const staffNames = useStaffNames(draft.staves)
   const headings = useHeadings(draft)
   return (
-    <ScoreLayoutShown layout={draft.layouts.score} notation={draft.notation}>
+    <ScoreLayoutShown layout={draft.layouts.score} notation={draft.notation} styles={draft.styles}>
       <SongPrint
         view="sheet"
         title={meta.title}

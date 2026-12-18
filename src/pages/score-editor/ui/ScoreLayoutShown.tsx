@@ -6,7 +6,8 @@ import {
   type LayoutKind,
   type NotationRules,
 } from '@/entities/piece'
-import { PageTextStyle } from '@/shared/ui'
+import { PageStyles } from '@/shared/ui'
+import type { TextStyles } from '@/shared/lib/notation'
 import {
   ChordPrintStyle,
   ChordsBetween,
@@ -21,17 +22,19 @@ import {
 export function ScoreLayoutShown({
   layout,
   notation,
+  styles,
   kind = 'score',
   children,
 }: {
   layout: LayoutFormat | undefined
   notation: NotationRules
+  styles: TextStyles | undefined
   kind?: LayoutKind
   children: ReactNode
 }) {
   const full = fullLayout(layout, kind)
   return (
-    <PageTextStyle value={full.text}>
+    <PageStyles value={[styles, full.styles]}>
       <MusicFontShown value={full.font}>
         <NotationStyleShown value={notationStyleOf(notation, layout)}>
           <ChordPrintStyle value={full.chordPrint}>
@@ -45,6 +48,6 @@ export function ScoreLayoutShown({
           </ChordPrintStyle>
         </NotationStyleShown>
       </MusicFontShown>
-    </PageTextStyle>
+    </PageStyles>
   )
 }

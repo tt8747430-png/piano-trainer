@@ -6,6 +6,7 @@ import { changesOntoBars } from './bar-changes-step'
 import { tempoOntoBars } from './tempo-step'
 import { spansOfFlags } from './spans-step'
 import { sectionsIntoLines } from './sections-step'
+import { layoutStyled, textStylesOfFlags } from './text-styles-step'
 import { layoutsDoubled, ticksDoubled } from './ticks-doubled'
 
 type Music = Record<string, unknown>
@@ -214,6 +215,19 @@ export const flagsBecomeSpans = (saved: unknown): unknown => everySongBy(saved, 
 export const historyFlagsBecomeSpans = (saved: unknown): unknown =>
   everyMomentBy(saved, spansOfFlags)
 
+export function textFlagsBecomeStyles(saved: unknown): unknown {
+  const moved = everySongBy(saved, textStylesOfFlags)
+  if (!isRecord(moved) || !isRecord(moved.newLayout) || moved.newLayout.format === undefined)
+    return moved
+  return {
+    ...moved,
+    newLayout: { ...moved.newLayout, format: layoutStyled(moved.newLayout.format) },
+  }
+}
+
+export const historyTextFlagsBecomeStyles = (saved: unknown): unknown =>
+  everyMomentBy(saved, textStylesOfFlags)
+
 export const PIECES_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -250,6 +264,7 @@ export const PIECES_STEPS = {
   33: changesBecomeBarMarks,
   34: tempoMarksBecomeBarMarks,
   35: flagsBecomeSpans,
+  36: textFlagsBecomeStyles,
 } as const
 
 export const HISTORY_STEPS = {
@@ -260,4 +275,5 @@ export const HISTORY_STEPS = {
   5: historyChangesBecomeBarMarks,
   6: historyTempoMarksBecomeBarMarks,
   7: historyFlagsBecomeSpans,
+  8: historyTextFlagsBecomeStyles,
 } as const

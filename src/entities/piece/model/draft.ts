@@ -39,6 +39,7 @@ import {
   staffPlace,
   type SingleStaff,
   type StaffId,
+  type TextStyles,
 } from '@/shared/lib/notation'
 import {
   defaultLyricsStaff,
@@ -175,6 +176,7 @@ export interface Draft {
   readonly players?: readonly Player[]
   readonly groups?: readonly PlayerGroup[]
   readonly layouts: SongLayouts
+  readonly styles?: TextStyles
   readonly key: Key
   readonly meter: Meter
   readonly timeSymbol?: true
@@ -295,6 +297,7 @@ export function readDraft(music: PieceMusic): Draft {
     ...(music.players ? { players: music.players } : {}),
     ...(music.groups ? { groups: music.groups } : {}),
     layouts: music.layouts ?? {},
+    ...(music.styles ? { styles: music.styles } : {}),
     key,
     meter: music.meter,
     ...(music.timeSymbol ? { timeSymbol: true } : {}),
@@ -446,6 +449,7 @@ export function writeDraft(draft: Draft): PieceMusic {
     ...(draft.players ? { players: draft.players } : {}),
     ...(draft.groups ? { groups: draft.groups } : {}),
     ...optionalLayouts(layoutsKept(draft.layouts)),
+    ...(draft.styles ? { styles: draft.styles } : {}),
     key: keyText(draft.key),
     meter: draft.meter,
     ...(draft.timeSymbol ? { timeSymbol: true } : {}),

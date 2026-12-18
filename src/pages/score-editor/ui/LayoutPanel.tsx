@@ -44,19 +44,22 @@ import {
 } from '@/entities/piece'
 import { setNewLayout } from '@/features/edit-score'
 import { useLocale, useListFormat } from '@/shared/i18n'
+import { cn, flipped } from '@/shared/lib'
 import {
-  cn,
-  flipped,
   fontFamily,
+  pageTextOf,
+  PART_STYLES,
   TEXT_FONT_NAMES,
   TEXT_FONTS,
   TEXT_PARTS,
   TEXT_POINTS,
-  type PartStyle,
+  withParagraphChange,
+  type PageText,
   type PointRange,
+  type TextFont,
   type TextPart,
-  type TextStyle,
-} from '@/shared/lib'
+  type TextStyles,
+} from '@/shared/lib/notation'
 import { DIMINISHEDS, MAJOR_SEVENTHS, MINORS, type ChordPrint } from '@/shared/lib/music'
 import {
   ACCIDENTAL_RULES,
@@ -283,23 +286,26 @@ function TitledSegmented<V extends string>(props: ComponentProps<typeof Choice<V
   )
 }
 
-const fontsUsed = (text: TextStyle): readonly string[] => [
+const fontsUsed = (text: PageText): readonly string[] => [
   ...new Set(TEXT_PARTS.map((part) => TEXT_FONT_NAMES[text[part].font])),
 ]
 
 function TextPartRow({
   part,
   text,
+  styles,
   onChange,
 }: {
   part: TextPart
-  text: TextStyle
-  onChange: (text: TextStyle) => void
+  text: PageText
+  styles: TextStyles
+  onChange: (styles: TextStyles) => void
 }) {
   const { t } = useTranslation('editor')
   const label = t(`layout.textParts.${part}`)
   const style = text[part]
-  const setPart = (next: Partial<PartStyle>) => onChange({ ...text, [part]: { ...style, ...next } })
+  const setPart = (next: { readonly font?: TextFont; readonly size?: number }) =>
+    onChange(withParagraphChange(styles, PART_STYLES[part], next))
   return (
     <div role="group" aria-label={label} className="flex flex-col gap-1.5 py-1">
       <span>{label}</span>
@@ -331,7 +337,7 @@ function TextPartRow({
 }
 
 const PAGE_PARTS = ['title', 'credits'] as const satisfies readonly TextPart[]
-const MUSIC_PARTS = ['words', 'chords', 'tempo'] as const satisfies readonly TextPart[]
+const MUSIC_PARTS = ['words', 'chords', 'tempo', 'text'] as const satisfies readonly TextPart[]
 
 function CustomFields({
   custom,
@@ -434,6 +440,7 @@ export function LayoutPanel() {
     setOf(`custom:${newCustomId(draft.layouts)}`)
   }
   const layout = { ...shown.full, ...fullNotation(draft.notation) }
+  const pageText = pageTextOf([draft.styles, layout.styles])
   const playerNames = usePlayerNames(draft)
   const players = playersOf(draft)
   const nameOf = (id: string) => playerNames.get(id) ?? id
@@ -856,8 +863,8 @@ export function LayoutPanel() {
         )}
         {fold(
           'text',
-          fontsUsed(layout.text).length === 1
-            ? (fontsUsed(layout.text)[0] ?? '')
+          fontsUsed(pageText).length === 1
+            ? (fontsUsed(pageText)[0] ?? '')
             : t('layout.mixedFonts'),
           <>
             {(
@@ -874,8 +881,9 @@ export function LayoutPanel() {
                   <TextPartRow
                     key={part}
                     part={part}
-                    text={layout.text}
-                    onChange={(text) => set({ text })}
+                    text={pageText}
+                    styles={layout.styles}
+                    onChange={(styles) => set({ styles })}
                   />
                 ))}
               </fieldset>

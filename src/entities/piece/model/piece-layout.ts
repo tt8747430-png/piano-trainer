@@ -1,15 +1,6 @@
 import * as v from 'valibot'
 import { LABEL_REACH, type LabelShift, type LabelShifts } from '@/shared/lib/notation'
-import {
-  isRecord,
-  TEXT_FONTS,
-  TEXT_POINTS,
-  TEXT_STYLE,
-  type PartStyle,
-  type TextFont,
-  type TextPart,
-  type TextStyle,
-} from '@/shared/lib'
+import { isRecord } from '@/shared/lib'
 import { list } from '@/shared/lib/schema'
 import {
   CHORD_PRINT,
@@ -40,7 +31,10 @@ import {
   type TupletBracket,
   type TupletNumber,
   type StaffNaming,
+  savedTextStyles,
+  type TextStyles,
 } from '@/shared/lib/notation'
+import { textStylesSchema } from './text-styles-schema'
 
 interface Range {
   readonly min: number
@@ -176,7 +170,7 @@ export interface LayoutFormat {
   readonly translations?: readonly number[]
   readonly hideEmpty?: HideEmpty
   readonly font?: MusicFont
-  readonly text?: TextStyle
+  readonly styles?: TextStyles
   readonly staffNames?: StaffNaming
   readonly labelShifts?: LabelShifts
   readonly pitch?: Pitch
@@ -212,7 +206,7 @@ const STANDARD_LAYOUT: FullLayout = {
   translations: [],
   hideEmpty: 'never',
   font: 'Bravura',
-  text: TEXT_STYLE,
+  styles: {},
   staffNames: STAFF_NAMING,
   pitch: 'concert',
   multiRests: false,
@@ -228,27 +222,6 @@ const PART_DEFAULTS: Pick<FullLayout, 'pitch' | 'multiRests' | 'staffSize'> = {
 
 const standardOf = (kind: LayoutKind): FullLayout =>
   kind === 'part' ? { ...STANDARD_LAYOUT, ...PART_DEFAULTS } : STANDARD_LAYOUT
-
-function partStyleOf(saved: unknown, part: TextPart, font: TextFont | undefined): PartStyle {
-  const standard = TEXT_STYLE[part]
-  if (isRecord(saved))
-    return {
-      font: oneOf(TEXT_FONTS, saved.font) ?? standard.font,
-      size: inRange(saved.size, TEXT_POINTS[part]) ?? standard.size,
-    }
-  return { font: font ?? standard.font, size: inRange(saved, TEXT_POINTS[part]) ?? standard.size }
-}
-
-function textStyleOf(saved: Readonly<Record<string, unknown>>): TextStyle {
-  const font = oneOf(TEXT_FONTS, saved.font)
-  return {
-    title: partStyleOf(saved.title, 'title', font),
-    credits: partStyleOf(saved.credits, 'credits', font),
-    words: partStyleOf(saved.words, 'words', font),
-    chords: partStyleOf(saved.chords, 'chords', font),
-    tempo: partStyleOf(saved.tempo, 'tempo', font),
-  }
-}
 
 function inRange(value: unknown, range: Range): number | undefined {
   if (typeof value !== 'number' || !Number.isFinite(value)) return undefined
@@ -355,7 +328,7 @@ export function savedLayout(saved: unknown, kind: LayoutKind = 'score'): LayoutF
   }
   keep('hideEmpty', oneOf(HIDE_EMPTY, saved.hideEmpty))
   keep('font', oneOf(MUSIC_FONTS, saved.font))
-  if (isRecord(saved.text)) keep('text', textStyleOf(saved.text))
+  keep('styles', savedTextStyles(saved.styles))
   if (isRecord(saved.staffNames)) {
     const names = saved.staffNames
     keep('staffNames', {
@@ -428,9 +401,6 @@ export const staffGapOf = (layout: LayoutFormat | undefined, chordsShown: boolea
 const within = (range: { readonly min: number; readonly max: number }) =>
   v.pipe(v.number(), v.minValue(range.min), v.maxValue(range.max))
 
-const partStyle = (part: TextPart) =>
-  v.strictObject({ font: v.picklist(TEXT_FONTS), size: within(TEXT_POINTS[part]) })
-
 export const notationRulesSchema: v.GenericSchema<unknown, NotationRules> = v.strictObject({
   beams: v.optional(v.picklist(BEAM_GROUPINGS)),
   beamRests: v.optional(v.picklist(BEAM_RESTS)),
@@ -474,15 +444,7 @@ export const layoutFormatSchema: v.GenericSchema<unknown, LayoutFormat> = v.stri
   translations: v.optional(list(v.pipe(v.number(), v.integer(), within(TRANSLATED_VERSES)))),
   hideEmpty: v.optional(v.picklist(HIDE_EMPTY)),
   font: v.optional(v.picklist(MUSIC_FONTS)),
-  text: v.optional(
-    v.strictObject({
-      title: partStyle('title'),
-      credits: partStyle('credits'),
-      words: partStyle('words'),
-      chords: partStyle('chords'),
-      tempo: partStyle('tempo'),
-    }),
-  ),
+  styles: v.optional(textStylesSchema),
   staffNames: v.optional(
     v.strictObject({
       first: v.picklist(STAFF_NAME_FORMS),

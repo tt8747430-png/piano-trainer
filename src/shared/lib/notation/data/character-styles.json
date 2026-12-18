@@ -1,0 +1,79 @@
+[
+  {
+    "id": "character.bold",
+    "bold": true
+  },
+  {
+    "id": "character.italic",
+    "italic": true
+  },
+  {
+    "id": "character.underline",
+    "underline": true
+  },
+  {
+    "id": "character.strikethrough",
+    "strikethrough": true
+  },
+  {
+    "id": "character.bold-italic",
+    "bold": true,
+    "italic": true
+  },
+  {
+    "id": "character.bold-underline",
+    "bold": true,
+    "underline": true
+  },
+  {
+    "id": "character.bold-strikethrough",
+    "bold": true,
+    "strikethrough": true
+  },
+  {
+    "id": "character.italic-underline",
+    "italic": true,
+    "underline": true
+  },
+  {
+    "id": "character.italic-strikethrough",
+    "italic": true,
+    "strikethrough": true
+  },
+  {
+    "id": "character.underline-strikethrough",
+    "underline": true,
+    "strikethrough": true
+  },
+  {
+    "id": "character.bold-italic-underline",
+    "bold": true,
+    "italic": true,
+    "underline": true
+  },
+  {
+    "id": "character.bold-italic-strikethrough",
+    "bold": true,
+    "italic": true,
+    "strikethrough": true
+  },
+  {
+    "id": "character.bold-underline-strikethrough",
+    "bold": true,
+    "underline": true,
+    "strikethrough": true
+  },
+  {
+    "id": "character.italic-underline-strikethrough",
+    "italic": true,
+    "underline": true,
+    "strikethrough": true
+  },
+  {
+    "id": "character.bold-italic-underline-strikethrough",
+    "bold": true,
+    "italic": true,
+    "underline": true,
+    "strikethrough": true
+  }
+]

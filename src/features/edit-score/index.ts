@@ -95,7 +95,8 @@ export {
   hasPedal,
   hasPedalLevel,
   type MarkChoice,
-  type TextStyle,
+  characterFlagsOf,
+  type TextFlag,
 } from './model/marks'
 export {
   hideable,

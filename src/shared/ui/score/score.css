@@ -75,8 +75,17 @@
 [data-slot='score'] g.harm text {
   font-family: var(--chords-font, var(--font-display));
 }
-[data-slot='score'] :is(g.dir, g.tempo) text {
+[data-slot='score'] g.tempo text {
   font-family: var(--tempo-font, var(--font-display));
+}
+[data-slot='score'] g.dir text {
+  font-family: var(--text-font, var(--font-display));
+}
+[data-slot='score'] g.dir.font-sans text {
+  font-family: var(--font-sans);
+}
+[data-slot='score'] g.dir.font-serif text {
+  font-family: var(--font-display);
 }
 [data-slot='score'] g.note.role-root .notehead use,
 [data-slot='score'] g.note.role-3rd .notehead use,

@@ -237,6 +237,7 @@ function PiecePlayer({ piece, own }: { piece: Piece; own: boolean }) {
               }
         }
         notation={isDegreePiece(piece) ? undefined : piece.notation}
+        styles={isDegreePiece(piece) ? undefined : piece.styles}
         onClose={close}
         view={search}
         player={player}

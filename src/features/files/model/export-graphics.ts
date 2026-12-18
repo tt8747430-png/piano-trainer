@@ -199,7 +199,7 @@ async function laidOutPages(
   const layout = layoutOf(music, ref)
   const score = notate(draftMusic(draft), notationLayoutOf(layout))
   return pageGraphics(score, {
-    page: pageSetup(layout.format, music.notation, layout.kind),
+    page: pageSetup(layout.format, music.notation, layout.kind, music.styles),
     staves: score.staves,
     title: names.title,
     credits: names.credits,

@@ -9,6 +9,7 @@ import {
   type NotationRules,
   staffGapOf,
 } from '@/entities/piece'
+import type { TextStyles } from '@/shared/lib/notation'
 
 const STRETCH_PAST: Readonly<Record<LastLine, number>> = { never: 1, pastHalf: 0.5, always: 0 }
 import type { PageSetup } from '@/shared/ui/score'
@@ -19,6 +20,7 @@ export function pageSetup(
   layout: LayoutFormat | undefined,
   notation: NotationRules | undefined,
   kind: LayoutKind = 'score',
+  songStyles?: TextStyles,
 ): PageSetup {
   const full = fullLayout(layout, kind)
   const { width, height } = pageMm(layout)
@@ -41,7 +43,7 @@ export function pageSetup(
     pageNumbers: full.pageNumbers === 'fromSecond',
     chordPrint: full.chordPrint,
     style: notationStyleOf(notation, layout),
-    text: full.text,
+    styles: [songStyles, full.styles],
     font: full.font,
     systemBars: full.barsPerLine ?? undefined,
   }

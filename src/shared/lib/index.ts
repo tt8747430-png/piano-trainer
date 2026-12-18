@@ -203,21 +203,6 @@ export { avatarOf } from './image'
 export { REST_MS, useRestingSave } from './use-resting-save'
 export { useDragSensors } from './use-drag-sensors'
 export { useLoaded, type Loaded } from './use-loaded'
-export {
-  fontFamily,
-  TEXT_FONT_NAMES,
-  TEXT_FONTS,
-  TEXT_PARTS,
-  TEXT_POINTS,
-  TEXT_STYLE,
-  textFamily,
-  textScale,
-  type PartStyle,
-  type PointRange,
-  type TextFont,
-  type TextPart,
-  type TextStyle,
-} from './text-style'
 export { useEdgeScroll } from './use-edge-scroll'
 export { SearchPaletteContext, useSearchPalette, type SearchPaletteControl } from './search-palette'
 export { readProgression, tonicMinor, typedSearch } from './typed-progression'

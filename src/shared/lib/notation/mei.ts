@@ -69,6 +69,8 @@ import { respelledAccidentals, type QuarterToneSigns } from './accidentals'
 import { barStartOf, beamedStems, beamPlan, type NotationStyle } from './beams'
 import { isUsualTuplet, ticksOf } from './values'
 import { escapeXml } from './escape'
+import { faceAttrs, facedText, rendOf, styledStaffText } from './text-mei'
+import { paragraphLook, type StyleLayers, type TextLook } from './text-styles'
 import {
   barMarkId,
   chordId,
@@ -122,6 +124,7 @@ interface MeiOptions {
   readonly chordPrint?: ChordPrint | undefined
   readonly style?: NotationStyle | undefined
   readonly credits?: HeadCredits | undefined
+  readonly styles?: StyleLayers | undefined
 }
 
 export interface HeadCredits {
@@ -390,8 +393,8 @@ const harmText = (
   return lookedSymbol(`${escapeXml(root + letters)}${up}${escapeXml(bass)}`, look)
 }
 
-const words = (text: string | undefined) =>
-  text ? `<rend fontweight="bold">${escapeXml(text)}</rend> ` : ''
+const words = (text: string | undefined, look: TextLook) =>
+  text ? `${facedText(text, look)} ` : ''
 
 const label = ({ text, short, placeholder }: PrintedName) =>
   `${text ? `<label><rend fontsize="small"${placeholder ? ' fontstyle="italic"' : ''}>${escapeXml(text)}</rend></label>` : ''}${
@@ -469,12 +472,6 @@ function courtesy(score: Score, last: Measure, next: NextLine, staves: readonly 
     .map((_, index) => `<staff n="${index + 1}"><layer n="1"><mSpace/></layer></staff>`)
     .join('')
   return `<pb/>${def}<measure xml:id="m-next" n="${score.measures.length + 1}">${empty}</measure>`
-}
-
-const styled = (text: string, marks: NoteMarks): string => {
-  const weight = marks.textBold ? ' fontweight="bold"' : ''
-  const style = marks.textItalic ? ' fontstyle="italic"' : ''
-  return weight || style ? `<rend${weight}${style}>${text}</rend>` : text
 }
 
 const boxed = (text: string, box?: true): string => (box ? `<rend rend="box">${text}</rend>` : text)
@@ -649,12 +646,25 @@ class Writer {
   private readonly options: MeiOptions
 
   private readonly spanned: SpanPlan
+  private readonly looks: {
+    readonly tempo: TextLook
+    readonly rehearsal: TextLook
+    readonly lyrics: TextLook
+    readonly chords: TextLook
+  }
 
   constructor(score: Score, staves: readonly StaffId[], options: MeiOptions, ossia = false) {
     this.score = score
     this.staves = staves
     this.options = options
     this.rehearsals = rehearsalLetters(score.measures)
+    const layers = options.styles ?? []
+    this.looks = {
+      tempo: paragraphLook('paragraph.tempo', layers),
+      rehearsal: paragraphLook('paragraph.rehearsalmarks', layers),
+      lyrics: paragraphLook('paragraph.lyrics', layers),
+      chords: paragraphLook('paragraph.chordsymbols', layers),
+    }
     this.spanned = ossia
       ? planSpans(score, score.ossiaSpans ?? [], staves, (measure, staff) => measure.ossia?.[staff])
       : planSpans(score, score.spans ?? [], staves, (measure, staff) => measure.staves[staff])
@@ -712,7 +722,7 @@ class Writer {
       for (const chord of measure.chords)
         if (chord.look !== 'hidden')
           controls.push(
-            `<harm staff="${top}" tstamp="${at(chord.tick)}">${harmText(chord, this.options.chordPrint)}</harm>`,
+            `<harm staff="${top}" tstamp="${at(chord.tick)}">${rendOf(harmText(chord, this.options.chordPrint), faceAttrs(this.looks.chords))}</harm>`,
           )
     const lowest = this.number(this.staves.at(-1) ?? 'bass')
     for (const { tick, kind, place, level } of measure.pedal ?? []) {
@@ -742,7 +752,7 @@ class Writer {
     const letter = this.rehearsals.get(index)
     if (letter)
       controls.push(
-        `<reh xml:id="${barMarkId(index, 'rehearsal')}" staff="${top}" tstamp="0" place="above"><rend rend="box" fontweight="bold">${letter}</rend></reh>`,
+        `<reh xml:id="${barMarkId(index, 'rehearsal')}" staff="${top}" tstamp="0" place="above">${rendOf(letter, `${this.looks.rehearsal.border ? ' rend="box"' : ''}${faceAttrs(this.looks.rehearsal)}`)}</reh>`,
       )
     if (measure.segno)
       controls.push(
@@ -1035,7 +1045,7 @@ class Writer {
         const typed = /^\s*\d+\s*\./.test(syllable.text)
         const label =
           first && !typed && (verse > 0 || lyrics.length > 1) ? `<label>${verse + 1}.</label>` : ''
-        return `<verse xml:id="${idOf(verse)}" n="${verse + 1}" type="verse-${verse + 1}"${above ? ' place="above"' : ''}>${label}<syl${attrs}>${escapeXml(syllable.text)}</syl></verse>`
+        return `<verse xml:id="${idOf(verse)}" n="${verse + 1}" type="verse-${verse + 1}"${above ? ' place="above"' : ''}>${label}<syl${attrs}${faceAttrs(this.looks.lyrics)}>${escapeXml(syllable.text)}</syl></verse>`
       })
       .join('')
   }
@@ -1056,8 +1066,8 @@ class Writer {
     const metronome = `${said.approx ? 'c. ' : ''}${unitNote(unit)} = ${tempoRange(tempo, said.upTo, unit, this.score.meter)}`
     const inside =
       said.words && said.textOnly
-        ? `<rend fontweight="bold">${escapeXml(said.words)}</rend>`
-        : `${words(said.words)}${metronome}`
+        ? facedText(said.words, this.looks.tempo)
+        : `${words(said.words, this.looks.tempo)}${metronome}`
     return `<tempo ${placed} mm="${mark}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${inside}</tempo>`
   }
 
@@ -1072,8 +1082,8 @@ class Writer {
     const metronome = `${change.approx ? 'c. ' : ''}${unitNote(unit)} = ${change.tempo}`
     const inside =
       said && change.wordOnly
-        ? `<rend fontweight="bold">${escapeXml(said)}</rend>`
-        : `${words(said)}${metronome}`
+        ? facedText(said, this.looks.tempo)
+        : `${words(said, this.looks.tempo)}${metronome}`
     return `<tempo ${placed} mm="${change.tempo}" mm.unit="${unit.replace('.', '')}"${dots} place="above">${inside}</tempo>`
   }
 
@@ -1222,15 +1232,20 @@ class Writer {
           .map((figure) => `<f>${escapeXml(figure)}</f>`)
           .join('')}</fb></harm>`,
       )
-    if (marks.text)
+    if (marks.text) {
+      const styled = styledStaffText(
+        { text: marks.text, textStyle: marks.textStyle, textRuns: marks.textRuns },
+        this.options.styles ?? [],
+        markId(staff, at.tick, layer.n, 'text'),
+      )
       controls.push(
         `<dir ${own('text')}${typed(
           marks.textErase && 'erase',
-          marks.textUnderline && 'underline',
-          marks.textStrike && 'strike',
+          ...styled.kinds,
           marks.markSize && `size-${marks.markSize}`,
-        )} staff="${marks.textSystem ? 1 : n}" ${ref} place="${marks.textBelow ? 'below' : 'above'}">${boxed(styled(marks.text.split('\n').map(escapeXml).join('<lb/>'), marks), marks.textBox)}</dir>`,
+        )} staff="${marks.textSystem ? 1 : n}" ${ref} place="${marks.textBelow ? 'below' : 'above'}">${boxed(styled.xml, marks.textBox ?? (styled.border || undefined))}</dir>`,
       )
+    }
     const upper = marks.trillAccidental ? ` accidupper="${TRILL_ACCID[marks.trillAccidental]}"` : ''
     const ornament = ornamentOf(marks.ornament, n, `${own('ornament')} ${ref}${upper}`)
     if (ornament) controls.push(ornament)

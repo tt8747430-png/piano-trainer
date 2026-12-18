@@ -55,10 +55,10 @@ import type { Clip } from './clip'
 import { topStaff } from './rows'
 import type { TakePart } from './take-edits'
 import type { Line } from './lines'
-import type { MarkChoice, TextStyle } from './marks'
+import type { MarkChoice, TextFlag } from './marks'
 import type { MarkEnd, MarkRef } from './mark-edits'
 import type { TransposeApplies } from './settings'
-import type { TupletCount } from '@/shared/lib/notation'
+import type { CharacterFlag, TupletCount } from '@/shared/lib/notation'
 import type { ChosenValue, Dots } from './values'
 import type { TimeChoice } from './meters'
 import type { TempoFlag } from './bar-changes'
@@ -390,7 +390,9 @@ export type EditorAction =
   | { readonly type: 'barNumber'; readonly number: number }
   | { readonly type: 'rhythmSlash' }
   | { readonly type: 'textBox' }
-  | { readonly type: 'textStyle'; readonly style: TextStyle }
+  | { readonly type: 'textFlag'; readonly flag: TextFlag }
+  | { readonly type: 'characterFlag'; readonly flag: CharacterFlag }
+  | { readonly type: 'paragraphStyle'; readonly style: string }
   | { readonly type: 'textSystem' }
   | { readonly type: 'implode' }
   | { readonly type: 'transformScale'; readonly from: ScaleOf; readonly to: ScaleOf }

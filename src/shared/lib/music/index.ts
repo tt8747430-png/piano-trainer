@@ -354,6 +354,7 @@ export {
   type Expression,
   type GraceNote,
   type NoteMarks,
+  type TextRun,
   type TupletRatio,
   type Arpeggio,
   type CurveSide,

@@ -22,7 +22,16 @@ import {
   isRelativeTempo,
   type PedalLevel,
   TICKS_PER_BEAT,
+  type TextRun,
 } from '@/shared/lib/music'
+import {
+  characterFlags,
+  characterStyleWith,
+  DEFAULT_TEXT,
+  wholeRun,
+  type CharacterFlag,
+  type TextStyles,
+} from '@/shared/lib/notation'
 import { pedalSpanAt } from '@/shared/lib/schedule'
 import { type Draft, type DraftNote, type NoteLayer, chordAt, keyAt } from '@/entities/piece'
 import type { WritableMarks } from './note-marks'
@@ -377,13 +386,11 @@ type Words = Pick<
   | 'numeral'
   | 'nashville'
   | 'text'
+  | 'textStyle'
+  | 'textRuns'
   | 'textBox'
-  | 'textBold'
-  | 'textItalic'
   | 'textErase'
   | 'textBelow'
-  | 'textUnderline'
-  | 'textStrike'
   | 'textSystem'
   | 'figures'
 >
@@ -391,13 +398,11 @@ const WORD_FIELDS = [
   'numeral',
   'nashville',
   'text',
+  'textStyle',
+  'textRuns',
   'textBox',
-  'textBold',
-  'textItalic',
   'textErase',
   'textBelow',
-  'textUnderline',
-  'textStrike',
   'textSystem',
   'figures',
 ] as const satisfies readonly (keyof Words)[]
@@ -438,24 +443,20 @@ export const setText = (draft: Draft, layer: NoteLayer, span: Where, text: strin
     text.trim() === ''
       ? {
           text: undefined,
+          textStyle: undefined,
+          textRuns: undefined,
           textBox: undefined,
-          textBold: undefined,
-          textItalic: undefined,
           textErase: undefined,
           textBelow: undefined,
-          textUnderline: undefined,
-          textStrike: undefined,
           textSystem: undefined,
         }
       : {
           text: text.trim(),
+          textStyle: now?.textStyle,
+          textRuns: runsKept(now?.textRuns, text.trim()),
           textBox: now?.textBox,
-          textBold: now?.textBold,
-          textItalic: now?.textItalic,
           textErase: now?.textErase,
           textBelow: now?.textBelow,
-          textUnderline: now?.textUnderline,
-          textStrike: now?.textStrike,
           textSystem: now?.textSystem,
         },
   )
@@ -465,12 +466,44 @@ export const toggleTextBox = (draft: Draft, layer: NoteLayer, span: Where) =>
     now?.text ? { textBox: now.textBox ? undefined : true } : {},
   )
 
-export type TextStyle =
-  'textBold' | 'textItalic' | 'textUnderline' | 'textStrike' | 'textErase' | 'textBelow'
+export type TextFlag = 'textErase' | 'textBelow'
 
-export const toggleTextStyle = (draft: Draft, layer: NoteLayer, span: Where, style: TextStyle) =>
+export const toggleTextFlag = (draft: Draft, layer: NoteLayer, span: Where, flag: TextFlag) =>
   wordsOnFirst(draft, layer, span, (now) =>
-    now?.text ? { [style]: now[style] ? undefined : true } : {},
+    now?.text ? { [flag]: now[flag] ? undefined : true } : {},
+  )
+
+function runsKept(
+  runs: readonly TextRun[] | undefined,
+  text: string,
+): readonly TextRun[] | undefined {
+  const kept = runs?.filter((run) => (run.to ?? 0) <= text.length)
+  return kept && kept.length > 0 ? kept : undefined
+}
+
+export const characterFlagsOf = (
+  marks: NoteMarks | undefined,
+  styles: TextStyles | undefined,
+): ReadonlySet<CharacterFlag> => characterFlags(wholeRun(marks?.textRuns), [styles])
+
+export const toggleCharacterFlag = (
+  draft: Draft,
+  layer: NoteLayer,
+  span: Where,
+  flag: CharacterFlag,
+) =>
+  wordsOnFirst(draft, layer, span, (now) => {
+    if (!now?.text) return {}
+    const flags = new Set(characterFlagsOf(now, draft.styles))
+    if (flags.has(flag)) flags.delete(flag)
+    else flags.add(flag)
+    const style = characterStyleWith(flags)
+    return { textRuns: style === undefined ? undefined : [{ style }] }
+  })
+
+export const setParagraphStyle = (draft: Draft, layer: NoteLayer, span: Where, style: string) =>
+  wordsOnFirst(draft, layer, span, (now) =>
+    now?.text ? { textStyle: style === DEFAULT_TEXT ? undefined : style } : {},
   )
 
 export const toggleTextSystem = (draft: Draft, layer: NoteLayer, span: Where) =>

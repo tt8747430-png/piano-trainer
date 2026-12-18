@@ -1,3 +1,4 @@
+import { savedTextStyles } from '@/shared/lib/notation'
 import { annotationOf, type Annotation } from './annotations'
 import { liveTempoOf, type LiveTempo } from './live-tempo'
 import { scoreCommentOf, type ScoreComment } from './score-comments'
@@ -59,7 +60,7 @@ import {
 import { savedSpans, type HandSpans } from './spans'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 36
+export const PIECES_VERSION = 37
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>
@@ -269,6 +270,7 @@ export function musicOfSaved(saved: unknown): PieceMusic | null {
     ...optional('players', savedPlayers(saved.players)),
     ...optional('groups', savedPlayerGroups(saved.groups)),
     ...optional('layouts', savedSongLayouts(saved.layouts)),
+    ...optional('styles', savedTextStyles(saved.styles)),
   }
   const over = savedHands(saved.ossia)
   if (over && singsOssia({ ...piece, ossia: over })) piece = { ...piece, ossia: over }
