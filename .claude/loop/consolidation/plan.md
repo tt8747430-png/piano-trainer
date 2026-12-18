@@ -24,7 +24,7 @@ scales, progressions and pieces** (NEW). H holds the housekeeping the review fou
 | A5 references                 | one `ItemRef`                                   | not started (`ItemRef` in 0 files)                                                                                                                                                                                                                         | 0%          |
 | A6 Markdown sources, catalogs | researched, ruled                               | machinery built: `content_sources`, `content_catalogs` (migration 20261217120000), Markdoc tags (`shared/lib/content-source/`), Administration › Texts and translations ported; **1 of 217 lessons** has a source, 0 courses (database, read 2026-12-17)   | ~25%        |
 | A7 saved stores               | one step a version                              | holds: `createSavedStore` steps; `PIECES_VERSION` 31                                                                                                                                                                                                       | 100% (rule) |
-| A8 no content in TypeScript   | the files went                                  | done: 585 published rows in 12 kinds (`content_items`); the `group` kind set aside on the owner's word; one draft (`add`) left                                                                                                                             | ~95%        |
+| A8 no content in TypeScript   | the files went                                  | done: 585 published rows in 12 kinds (`content_items`); the `group` kind set aside 2026-12-17 and put back 2026-12-18 (T5b); one draft (`add`) left                                                                                                        | ~95%        |
 | B1 routes 41 → ~15            |                                                 | 43 page folders                                                                                                                                                                                                                                            | 0%          |
 | B2 widgets 45 → ~15           | gathered into 12 folders                        | 12 folders; one implementation each not done (`EditSheetLine`, `TrainerRunResults`, `FoundChordName` still beside their twins)                                                                                                                             | ~50%        |
 | B3 features 42 → ~12          | gathered into 9                                 | 12 folders; inner duplicates wait on A2, A3, A5                                                                                                                                                                                                            | ~60%        |
@@ -74,7 +74,7 @@ Markdoc tags, so they land after the migration's tag schema, not before.
 
 ### A8. No content in TypeScript — CHANGED (nearly done)
 
-Found: 585 published rows in 12 kinds; the `group` kind set aside on the owner's word; the draft course `add` left
+Found: 585 published rows in 12 kinds; the `group` kind set aside 2026-12-17 and put back 2026-12-18 as T5b; the draft course `add` left
 (`left-behind.md` F13). Target: decide `add` (delete or finish); nothing else.
 
 ### A9. Lesson blocks that ask the learner to play — NEW
@@ -198,4 +198,4 @@ Settled in eight grilling rounds (verbatim in `.claude/loop/plan.md`); `tasks.md
    worksheets.
 7. **Last:** graded public-domain pieces, rhythm by taps, borrowed chords and songs in this key, microphone chords.
 8. **Postponed:** the design system (last of all), then the whole canvas; the kit (C) and visual tokens (D) wait for
-   it; the `group` kind; the other choir songs.
+   it; the other choir songs. The `group` kind is back in step 1 (T5b).
