@@ -3,7 +3,7 @@ import { Undo2 } from 'lucide-react'
 import { type ReactElement, type ReactNode, useId, useRef, useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import { COURSE_WEEKS, SHELVES, type Course, type CourseRecord } from '@/entities/course'
-import type { OwnCourse } from '@/entities/course'
+import { blankCourse, courseById, selectDeviceCourse, useDeviceCourses } from '@/entities/course'
 import { hasAbout } from '@/entities/lesson'
 import { STAGES } from '@/entities/step'
 import { useAddLesson, useCourseDraft } from '@/features/edit-score'
@@ -11,7 +11,7 @@ import { useFixedT, localText, useLocale, type Locale } from '@/shared/i18n'
 import { Picker, type EditAction, DocText, Properties, PropertyRow } from '@/shared/ui'
 import { AboutDocument, DraftScreen } from '@/widgets/document'
 import { CourseParts } from './CourseParts'
-import { OwnCourseEditor } from './OwnCourseEditor'
+import { DeviceCourseEditor } from './DeviceCourseEditor'
 
 function CourseDocument({
   course,
@@ -138,25 +138,22 @@ function CourseDocument({
   )
 }
 
-type CourseSource =
-  | { readonly kind: 'draft'; readonly course: Course }
-  | { readonly kind: 'own'; readonly course: OwnCourse }
-
 interface EditorProps {
   back: ReactNode
   toCourse: ReactElement
   edit?: EditAction | undefined
 }
 
-export function CourseEditor({ source, ...props }: EditorProps & { source: CourseSource }) {
-  return source.kind === 'own' ? (
-    <OwnCourseEditor {...props} course={source.course} />
+export function CourseEditor({ courseId, ...props }: EditorProps & { courseId: string }) {
+  const record = useDeviceCourses(selectDeviceCourse(courseId))
+  return record ? (
+    <DeviceCourseEditor {...props} course={record} />
   ) : (
-    <DraftCourseEditor {...props} course={source.course} />
+    <AppCourseEditor {...props} course={courseById(courseId) ?? blankCourse(courseId)} />
   )
 }
 
-function DraftCourseEditor({ course, back, toCourse, edit }: EditorProps & { course: Course }) {
+function AppCourseEditor({ course, back, toCourse, edit }: EditorProps & { course: Course }) {
   const { t } = useTranslation('learn')
   const locale = useLocale()
   const draft = useCourseDraft(course)
