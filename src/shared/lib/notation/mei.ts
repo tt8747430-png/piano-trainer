@@ -915,6 +915,7 @@ class Writer {
           controls,
           this.stamp(event.tick + length),
         )
+      if (event.consolidated) return `<space xml:id="${id}" ${dur}/>`
       return `<rest xml:id="${id}" ${dur}${event.hidden ? ' type="hidden"' : ''}/>`
     }
     const marks = event.marks

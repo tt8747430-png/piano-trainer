@@ -35,6 +35,7 @@ import type {
   Measure,
   NotesEvent,
   RestEvent,
+  ScoreEvent,
   Score,
   ScoreSpan,
   NotationLayout,
@@ -320,7 +321,35 @@ function writeStaff(
       : voices.map((voice, index) =>
           writeVoice(voice, bar, index > 0 && !written, own(voice, index)),
         )
-  return withAccidentals(drafts, bar.key)
+  return consolidatedRests(withAccidentals(drafts, bar.key))
+}
+
+const isPlainRest = (event: ScoreEvent): event is RestEvent =>
+  event.kind === 'rest' && !event.hidden && event.marks === undefined
+
+function consolidatedRests(voices: ScoreVoice[]): ScoreVoice[] {
+  const [first, ...others] = voices
+  if (!first || others.length === 0) return voices
+  const resting = first.events.filter(isPlainRest)
+  const alike = (event: ScoreEvent) =>
+    isPlainRest(event) &&
+    resting.some(
+      (rest) =>
+        rest.tick === event.tick &&
+        rest.duration.value === event.duration.value &&
+        rest.duration.dots === event.duration.dots &&
+        rest.duration.tuplet === undefined &&
+        event.duration.tuplet === undefined,
+    )
+  return [
+    first,
+    ...others.map((voice) => ({
+      ...voice,
+      events: voice.events.map((event) =>
+        event.kind === 'rest' && alike(event) ? { ...event, consolidated: true as const } : event,
+      ),
+    })),
+  ]
 }
 
 const isSilent = (voice: ScoreVoice) => voice.events.every((event) => event.kind === 'rest')

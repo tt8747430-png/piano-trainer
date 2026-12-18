@@ -123,6 +123,7 @@ export interface RestEvent extends InTuplet {
   readonly tick: Tick
   readonly duration: Duration
   readonly hidden: boolean
+  readonly consolidated?: true
   readonly marks?: NoteMarks
 }
 

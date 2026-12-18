@@ -69,6 +69,20 @@ describe('four voices on a staff', () => {
     expect(scoreToMei(alone)).not.toContain('stem.dir=')
   })
 
+  it('draws one rest where two voices rest alike, as Dorico consolidates them', () => {
+    const mei = scoreToMei(
+      notate(
+        music([
+          note(72, { letter: 'C', accidental: 0 }, 0, 2),
+          note(64, { letter: 'E', accidental: 0 }, 0, 2, 2),
+        ]),
+      ),
+    )
+    const [first, second] = layers(mei)
+    expect(first?.body).toContain('<rest xml:id="r-treble-20160-1" dur="2"/>')
+    expect(second?.body).toContain('<space xml:id="r-treble-20160-2" dur="2"/>')
+  })
+
   it('pads a written voice with rests, as Dorico does, and names each note by its voice', () => {
     const mei = scoreToMei(notate(FOUR))
     const [, second, third] = layers(mei)
