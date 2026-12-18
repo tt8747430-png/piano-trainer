@@ -20,6 +20,7 @@ In a loop, follow the `work-loop` skill: a report is one line and the next item 
 - **Both languages.** The canvas is drawn in English; a string that changes changes in `en` and `ru`
   (`src/shared/i18n/locales/en`, `ru`) when it is ported, and the Russian is checked for fit (it runs longer).
   Translate meaning, not word order; no sentences concatenated around variables, plurals through the i18n templates.
+  Every Russian term comes from [the glossary](references/glossary-ru.md): one term per thing, across the app.
 - **A musician's term always wins** over a plain-language paraphrase, and an option is never explained in a line
   under it ("Chromatically", never "in every key, up by half steps"). "Diatonic | Chromatic", not "In the key |
   Chromatic": choices side by side are the same kind of word.
@@ -73,12 +74,12 @@ The general craft of interface writing beyond these is `impeccable`'s; this app'
 
 ## Modes
 
-| Mode | When | Does |
-| --- | --- | --- |
-| Review | only a review was asked for | no edits; findings table below |
-| Rewrite | default when intent is unclear (what is found is fixed, `piano-way`) | the smallest change that resolves each issue; tokens, variables and structure kept |
-| Generate | copy for new screens or missing states | from visible product facts; uncertain behaviour marked |
-| Harmonise | a flow uses several words for one thing | pick the term from existing evidence (code, `en` strings, spec); one term per object, one verb per act |
+| Mode      | When                                                                 | Does                                                                                                   |
+| --------- | -------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------ |
+| Review    | only a review was asked for                                          | no edits; findings table below                                                                         |
+| Rewrite   | default when intent is unclear (what is found is fixed, `piano-way`) | the smallest change that resolves each issue; tokens, variables and structure kept                     |
+| Generate  | copy for new screens or missing states                               | from visible product facts; uncertain behaviour marked                                                 |
+| Harmonise | a flow uses several words for one thing                              | pick the term from existing evidence (code, `en` strings, spec); one term per object, one verb per act |
 
 Read each string on its whole screen, in a screenshot at phone and laptop, never as a line of the generator alone.
 After an edit, compare both sizes, every sheet and state, for wrapping, truncation and the Russian's length.
@@ -88,7 +89,7 @@ After an edit, compare both sizes, every sheet and state, for wrapping, truncati
 A review starts with one sentence of scope, then:
 
 | Priority | Location | Current | Proposed | Why |
-| --- | --- | --- | --- | --- |
+| -------- | -------- | ------- | -------- | --- |
 
 Critical obscures a consequence, misleads or blocks a task; Important causes ambiguity, inconsistency or likely
 layout failure; Improvement strengthens clarity or tone. Do not inflate severity. After an edit, report only what
