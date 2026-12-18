@@ -15,7 +15,7 @@ import {
 } from '@/entities/progression-library'
 import {
   togglePracticeFavourite,
-  MINE,
+  PERSONAL,
   type KeyMode,
   type LibraryGroup,
   type LibraryItem,
@@ -83,7 +83,7 @@ export function useProgressionLibrary(mode: KeyMode | 'any'): {
       third: t(progression.minor ? 'music:key.minorMode' : 'music:key.majorMode'),
       modes: [progression.minor ? 'minor' : 'major'],
       words: [numeralsLine(parsed)],
-      group: MINE,
+      group: PERSONAL,
       picture: { chords: parsed, minor: progression.minor },
       link: link(progression.id),
       favourite,

@@ -1,16 +1,17 @@
 import { Link, useParams } from '@tanstack/react-router'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
-import { isOwnPatternId, selectOwnPattern, usePatterns } from '@/entities/pattern'
+import { usePattern, usePatternEditing } from '@/entities/pattern'
+import { localText, useLocale } from '@/shared/i18n'
 import { ButtonLink, NotFound } from '@/shared/ui'
 import { PatternEditor } from './PatternEditor'
 
-function Editing({ patternRef }: { patternRef: string }) {
+function Editing({ patternId }: { patternId: string }) {
   const { t } = useTranslation(['common', 'practice'])
-  const now = usePatterns((state) =>
-    isOwnPatternId(patternRef) ? selectOwnPattern(patternRef)(state) : undefined,
-  )
-  const [pattern] = useState(now)
+  const locale = useLocale()
+  const now = usePattern(patternId)
+  const editable = usePatternEditing(patternId) !== undefined
+  const [pattern] = useState(editable ? now : undefined)
   if (!pattern) {
     return (
       <NotFound>
@@ -23,15 +24,15 @@ function Editing({ patternRef }: { patternRef: string }) {
   return (
     <PatternEditor
       title={t('practice:patterns.editor.editTitle')}
-      start={{ name: pattern.name, rh: pattern.rh, lh: pattern.lh }}
+      start={{ name: localText(pattern.name, locale), rh: pattern.rh, lh: pattern.lh }}
       id={pattern.id}
     />
   )
 }
 
 export function EditPatternPage() {
-  const { patternRef } = useParams({
-    from: '/shell/practice/accompaniment/patterns/$patternRef/edit',
+  const { patternId } = useParams({
+    from: '/shell/practice/accompaniment/patterns/$patternId/edit',
   })
-  return <Editing key={patternRef} patternRef={patternRef} />
+  return <Editing key={patternId} patternId={patternId} />
 }

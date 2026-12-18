@@ -49,7 +49,7 @@ import type {
   TempoUnit,
   Tick,
 } from '@/shared/lib/music'
-import type { AccompanimentChoice, PatternBook } from '@/entities/pattern'
+import type { AccompanimentChoice, Patterns } from '@/entities/pattern'
 import type { Clip } from './clip'
 import { topStaff } from './rows'
 import type { TakePart } from './take-edits'
@@ -452,7 +452,7 @@ export type EditorAction =
       readonly from: Tick
       readonly to: Tick
       readonly choice: AccompanimentChoice
-      readonly book: PatternBook
+      readonly patterns: Patterns
     }
   | {
       readonly type: 'transpose'

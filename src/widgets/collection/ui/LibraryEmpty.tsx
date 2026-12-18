@@ -7,7 +7,7 @@ import { Button } from '@/shared/ui/primitives/button'
 import {
   ALL,
   FAVOURITES,
-  MINE,
+  PERSONAL,
   RECENT,
   type PracticeLibraryView,
   type LibraryKind,
@@ -18,13 +18,13 @@ export function LibraryEmpty({
   view,
   place,
   filtering,
-  mine,
+  personal,
 }: {
   kind: LibraryKind
   view: PracticeLibraryView
   place: string
   filtering: boolean
-  mine?: ReactNode
+  personal?: ReactNode
 }) {
   const { t } = useTranslation(['practice', 'common'])
   const set = useSetSearch<PracticeLibraryView>()
@@ -76,8 +76,8 @@ export function LibraryEmpty({
   return (
     <Said
       icon={Inbox}
-      title={place === MINE ? t(`library.kinds.${kind}.mineEmpty`) : t('library.empty')}
-      action={place === MINE ? mine : undefined}
+      title={place === PERSONAL ? t(`library.kinds.${kind}.personalEmpty`) : t('library.empty')}
+      action={place === PERSONAL ? personal : undefined}
     />
   )
 }

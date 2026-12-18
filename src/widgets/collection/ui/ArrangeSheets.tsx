@@ -87,7 +87,7 @@ function MoveSheet({
                 <span className="min-w-0 flex-1">{place.name}</span>
                 {place.id === sheet.home ? (
                   <span className="text-sm text-muted-foreground">
-                    {t('library.edit.ownPlace')}
+                    {t('library.edit.originalPlace')}
                   </span>
                 ) : null}
                 {place.id === current ? (

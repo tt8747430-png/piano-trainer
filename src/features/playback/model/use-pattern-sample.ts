@@ -1,12 +1,12 @@
 import { useMemo } from 'react'
-import type { BookPattern, PatternBook } from '@/entities/pattern'
+import type { BookPattern, Patterns } from '@/entities/pattern'
 import type { Piece } from '@/entities/piece'
 import { patternSample, type PatternSample } from './pattern-sample'
 
 export function usePatternSample(
   pattern: BookPattern,
-  book: PatternBook,
+  patterns: Patterns,
   over?: Piece,
 ): PatternSample {
-  return useMemo(() => patternSample(pattern, book, over), [pattern, book, over])
+  return useMemo(() => patternSample(pattern, patterns, over), [pattern, patterns, over])
 }

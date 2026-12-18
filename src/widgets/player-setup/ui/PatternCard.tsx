@@ -1,7 +1,7 @@
 import { AudioWaveform, Hand, RotateCcw } from 'lucide-react'
 import type { ReactNode } from 'react'
 import { useTranslation } from 'react-i18next'
-import { figureBook, usePatternBook } from '@/entities/pattern'
+import { figureBook, usePatternsRepository, requirePattern } from '@/entities/pattern'
 import { localText, useLocale } from '@/shared/i18n'
 import type { Figure } from '@/shared/lib/arrangement'
 import { cn } from '@/shared/lib'
@@ -105,8 +105,8 @@ export function PatternCard({
   const { t } = useTranslation('player')
   const locale = useLocale()
   const { figures, openPage, onFigures } = useSetup()
-  const book = usePatternBook()
-  const pattern = figures.pattern === 'chart' ? null : book.require(figures.pattern)
+  const patterns = usePatternsRepository()
+  const pattern = figures.pattern === 'chart' ? null : requirePattern(patterns, figures.pattern)
   const name = pattern ? localText(pattern.name, locale) : t('fromChart')
   const changed = changedHands(figures)
   const left = figures.lh

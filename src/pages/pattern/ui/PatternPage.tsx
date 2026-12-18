@@ -3,30 +3,22 @@ import { CopyPlus, Eye, EyeOff, Globe, PencilLine, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { useTranslation } from 'react-i18next'
 import {
-  isOwnPatternId,
-  isPatternId,
-  isPatternRef,
   selectIsFavourite,
   selectIsHidden,
-  usePatternBook,
-  usePatterns,
-  usePatternsStoreApi,
+  usePattern,
+  usePatternEditing,
+  usePatternMaking,
+  usePatternsRepository,
+  usePatternsState,
+  usePatternsStateApi,
   usePartName,
   partOfShelf,
   type BookPattern,
-  type OwnPatternId,
-  type PatternBook,
 } from '@/entities/pattern'
 import { entryTitles, piecesPlaying } from '@/entities/piece'
 import { PinnedKeyboard, useShownKeys, PROGRESSION, usePatternSample } from '@/features/playback'
 import { PianoButton, EntryRow } from '@/widgets/collection'
-import {
-  deleteOwnPattern,
-  restoreOwnPattern,
-  togglePatternFavourite,
-  toggleHidden,
-  useMarkPracticeUsed,
-} from '@/features/manage-items'
+import { togglePatternFavourite, toggleHidden, useMarkPracticeUsed } from '@/features/manage-items'
 import { Button } from '@/shared/ui/primitives/button'
 import { localText, useLocale } from '@/shared/i18n'
 import {
@@ -53,59 +45,60 @@ const FOLDED = 5
 
 function FavouriteButton({ pattern }: { pattern: BookPattern }) {
   const { t } = useTranslation('practice')
-  const store = usePatternsStoreApi()
-  const favourite = usePatterns(selectIsFavourite(pattern.ref))
+  const store = usePatternsStateApi()
+  const favourite = usePatternsState(selectIsFavourite(pattern.id))
   return (
     <NameHeart
       pressed={favourite}
       label={t('patterns.favourite')}
-      onToggle={() => togglePatternFavourite(store, pattern.ref)}
+      onToggle={() => togglePatternFavourite(store, pattern.id)}
     />
   )
 }
 
 function usePatternActions(pattern: BookPattern, name: string, onPublish: () => void) {
   const { t } = useTranslation(['practice', 'songs', 'editor'])
-  const store = usePatternsStoreApi()
+  const store = usePatternsStateApi()
   const navigate = useNavigate()
   const forget = useForgetScreens()
-  const own = isOwnPatternId(pattern.ref) ? pattern.ref : null
-  const builtIn = isPatternId(pattern.ref) ? pattern.ref : null
-  const hidden = usePatterns((state) => builtIn !== null && selectIsHidden(builtIn)(state))
-  const remove = (id: OwnPatternId) => {
-    forget(pathTo('/practice/accompaniment/patterns/$patternRef', { patternRef: id }))
+  const editing = usePatternEditing(pattern.id)
+  const making = usePatternMaking()
+  const hidden = usePatternsState(selectIsHidden(pattern.id))
+  const remove = (removing: NonNullable<typeof editing>) => {
+    forget(pathTo('/practice/accompaniment/patterns/$patternId', { patternId: pattern.id }))
     void navigate({
       to: '/practice/accompaniment',
-      search: { place: 'mine' },
+      search: { place: 'personal' },
       replace: true,
     }).then(() => {
-      const deleted = deleteOwnPattern(store, id)
-      if (!deleted) return
-      sayUndo(t('patterns.deleted', { name }), () => restoreOwnPattern(store, deleted))
+      const undo = removing.remove(pattern.id)
+      if (undo) sayUndo(t('patterns.deleted', { name }), undo)
     })
   }
   const actions: MenuAction[] =
-    own === null
-      ? builtIn === null
-        ? []
-        : [
-            {
-              key: 'own',
-              label: t('patterns.makeOwn'),
-              icon: CopyPlus,
-              onSelect: () =>
-                void navigate({
-                  to: '/practice/accompaniment/patterns/new',
-                  search: { from: builtIn },
-                }),
-            },
-            {
-              key: 'hide',
-              label: t(hidden ? 'patterns.show' : 'patterns.hide'),
-              icon: hidden ? Eye : EyeOff,
-              onSelect: () => toggleHidden(store, builtIn),
-            },
-          ]
+    editing === undefined
+      ? [
+          ...(making
+            ? [
+                {
+                  key: 'makeFrom',
+                  label: t('patterns.makeFrom'),
+                  icon: CopyPlus,
+                  onSelect: () =>
+                    void navigate({
+                      to: '/practice/accompaniment/patterns/new',
+                      search: { from: pattern.id },
+                    }),
+                },
+              ]
+            : []),
+          {
+            key: 'hide',
+            label: t(hidden ? 'patterns.show' : 'patterns.hide'),
+            icon: hidden ? Eye : EyeOff,
+            onSelect: () => toggleHidden(store, pattern.id),
+          },
+        ]
       : [
           {
             key: 'edit',
@@ -113,8 +106,8 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
             icon: PencilLine,
             onSelect: () =>
               void navigate({
-                to: '/practice/accompaniment/patterns/$patternRef/edit',
-                params: { patternRef: own },
+                to: '/practice/accompaniment/patterns/$patternId/edit',
+                params: { patternId: pattern.id },
                 replace: true,
               }),
           },
@@ -129,7 +122,7 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
             label: t('patterns.delete'),
             icon: Trash2,
             destructive: true,
-            onSelect: () => remove(own),
+            onSelect: () => remove(editing),
           },
         ]
   const said = (
@@ -140,21 +133,21 @@ function usePatternActions(pattern: BookPattern, name: string, onPublish: () => 
   return { actions, said }
 }
 
-function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBook }) {
+function PatternView({ pattern }: { pattern: BookPattern }) {
   const { t } = useTranslation('practice')
   const locale = useLocale()
-  useMarkPracticeUsed('accompaniment', `pattern:${pattern.ref}`)
+  useMarkPracticeUsed('accompaniment', `pattern:${pattern.id}`)
   const partName = usePartName()
-  const pieces = isPatternId(pattern.ref) ? piecesPlaying(pattern.ref) : []
+  const pieces = piecesPlaying(pattern.id)
   const tune = pattern.pattern.rh.kind === 'tune'
   const [overId, setOverId] = useState<string | null>(tune ? (pieces[0]?.id ?? null) : null)
   const over = pieces.find((piece) => piece.id === overId)
-  const sample = usePatternSample(pattern, book, over)
-  const [shown, show] = useShownKeys(`${pattern.ref} ${overId ?? ''}`, sample.shown)
+  const sample = usePatternSample(pattern, usePatternsRepository(), over)
+  const [shown, show] = useShownKeys(`${pattern.id} ${overId ?? ''}`, sample.shown)
   const name = localText(pattern.name, locale)
   const publishWindow = useSettingsWindow()
   const more = usePatternActions(pattern, name, () => publishWindow.openAt('publish'))
-  const own = isOwnPatternId(pattern.ref)
+  const editable = usePatternEditing(pattern.id) !== undefined
   const [allUses, setAllUses] = useState(false)
   const overs = [
     ...(tune ? [] : [{ id: null, label: t('patterns.barOfC') }]),
@@ -170,7 +163,7 @@ function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBoo
         settings={<PianoButton />}
         more={<MoreMenu actions={more.actions} />}
       />
-      {own ? (
+      {editable ? (
         <PatternPublishWindow
           pattern={pattern}
           open={publishWindow.open}
@@ -186,7 +179,7 @@ function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBoo
               <FavouriteButton pattern={pattern} />
             </div>
             <p className="ms-0.5 text-subhead/[normal] text-muted-foreground">
-              {own ? t('patterns.yours') : partName(partOfShelf(pattern.group))}
+              {editable ? t('patterns.personal') : partName(partOfShelf(pattern.group))}
             </p>
           </div>
           {more.said}
@@ -212,7 +205,7 @@ function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBoo
                       <Link
                         to="/play/$pieceId"
                         params={{ pieceId: sample.piece.id }}
-                        search={{ pattern: pattern.ref }}
+                        search={{ pattern: pattern.id }}
                       />
                     }
                   />
@@ -222,7 +215,7 @@ function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBoo
           ) : (
             <ProgressionPractice
               musicKey={C_MAJOR}
-              inPlayer={{ p: PROGRESSION.numerals, key: keyParam(C_MAJOR), pattern: pattern.ref }}
+              inPlayer={{ p: PROGRESSION.numerals, key: keyParam(C_MAJOR), pattern: pattern.id }}
             />
           )}
           {pieces.length > 0 ? (
@@ -270,11 +263,10 @@ function PatternView({ pattern, book }: { pattern: BookPattern; book: PatternBoo
 
 export function PatternPage() {
   const { t } = useTranslation('common')
-  const { patternRef } = useParams({ from: '/shell/practice/accompaniment/patterns/$patternRef' })
-  const book = usePatternBook()
-  const pattern = isPatternRef(patternRef) ? book.get(patternRef) : undefined
+  const { patternId } = useParams({ from: '/shell/practice/accompaniment/patterns/$patternId' })
+  const pattern = usePattern(patternId)
   return pattern ? (
-    <PatternView key={pattern.ref} pattern={pattern} book={book} />
+    <PatternView key={pattern.id} pattern={pattern} />
   ) : (
     <NotFound>
       <ButtonLink render={<Link to="/practice/accompaniment" />}>

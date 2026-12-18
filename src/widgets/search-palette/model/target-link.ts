@@ -89,8 +89,8 @@ export function targetLink(target: IndexTarget): { readonly link: Up; readonly t
     case 'pattern':
       return {
         link: opens({
-          to: '/practice/accompaniment/patterns/$patternRef',
-          params: { patternRef: target.ref },
+          to: '/practice/accompaniment/patterns/$patternId',
+          params: { patternId: target.pattern },
         }),
         tile: PAGE_TILES.patterns,
       }

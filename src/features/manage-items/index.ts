@@ -26,8 +26,6 @@ export { saveProgression } from './save-progression'
 export { PracticeFavouriteButton } from './ui/PracticeFavouriteButton'
 export { arrangeLibrary, makeLibraryFolder } from './arrange-library'
 
-export { deleteOwnPattern, restoreOwnPattern } from './delete-own-pattern'
-export { saveOwnPattern, type OwnPatternDraft } from './save-own-pattern'
 export { togglePatternFavourite } from './toggle-pattern-favourite'
 export { toggleHidden } from './toggle-hidden'
 export { editSheet, holdSheet } from './edit-sheet'
@@ -60,7 +58,7 @@ export {
   FAVOURITES,
   HIDDEN,
   KEY_MODES,
-  MINE,
+  PERSONAL,
   PRACTICE_SORTS,
   RECENT,
   libraryFiltersOn,

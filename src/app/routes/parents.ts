@@ -59,13 +59,17 @@ const toCourseLesson: Parent = (from) =>
   })
 const toPattern: Parent = (from) =>
   up({
-    to: '/practice/accompaniment/patterns/$patternRef',
-    params: { patternRef: param(from, 'patternRef') },
+    to: '/practice/accompaniment/patterns/$patternId',
+    params: { patternId: param(from, 'patternId') },
   })
 const toAccompaniment: Parent = () => up({ to: '/practice/accompaniment' })
 const toPatternPlace: Parent = async (from) => {
   const { patternPlace } = await import('./accompaniment-screens')
-  const place = patternPlace(from.context.patterns.getState(), param(from, 'patternRef'))
+  const place = patternPlace(
+    from.context.patterns,
+    from.context.personalPatterns,
+    param(from, 'patternId'),
+  )
   return up({ to: '/practice/accompaniment', search: { place } })
 }
 const toStudy: Parent = (from) =>
@@ -267,8 +271,8 @@ const PARENTS: Readonly<Record<ScreenRouteId, Parent>> = {
   },
   '/shell/practice/accompaniment': toPractice,
   '/shell/practice/accompaniment/patterns/new': toAccompaniment,
-  '/shell/practice/accompaniment/patterns/$patternRef': toPatternPlace,
-  '/shell/practice/accompaniment/patterns/$patternRef/edit': toPattern,
+  '/shell/practice/accompaniment/patterns/$patternId': toPatternPlace,
+  '/shell/practice/accompaniment/patterns/$patternId/edit': toPattern,
   '/shell/practice/accompaniment/studies/$pieceId': async (from) => {
     const { studyPlace } = await import('./accompaniment-screens')
     const book = studyPlace(param(from, 'pieceId'))

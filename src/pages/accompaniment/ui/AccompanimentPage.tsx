@@ -1,7 +1,6 @@
 import { Link, useNavigate, useSearch } from '@tanstack/react-router'
 import { Music4, Plus } from 'lucide-react'
 import { useTranslation } from 'react-i18next'
-import { usePatternBook } from '@/entities/pattern'
 import { BackButton, ButtonLink } from '@/shared/ui'
 import { PatternTile } from '@/widgets/score-view'
 import { PracticeLibrary, useArrangeMode, useLibraryNew } from '@/widgets/collection'
@@ -10,13 +9,10 @@ import { useAccompanimentLibrary } from '@/features/manage-items'
 export function AccompanimentPage() {
   const { t } = useTranslation('practice')
   const view = useSearch({ from: '/shell/practice/accompaniment' })
-  const { groups, items: rows, patterns, mine } = useAccompanimentLibrary()
-  const book = usePatternBook()
+  const { groups, items: rows, patterns, personal } = useAccompanimentLibrary()
   const items = rows.map((item) => {
     const pattern = patterns.get(item.id)
-    return pattern
-      ? { ...item, picture: { drawn: <PatternTile pattern={pattern} book={book} /> } }
-      : item
+    return pattern ? { ...item, picture: { drawn: <PatternTile pattern={pattern} /> } } : item
   })
   const { editing, edit } = useArrangeMode()
   const navigate = useNavigate()
@@ -48,9 +44,9 @@ export function AccompanimentPage() {
           second: t('library.table.hands'),
           shares: [2, 3.4, 0.8],
         }}
-        {...(mine
+        {...(personal
           ? {
-              mine: {
+              personal: {
                 empty: (
                   <ButtonLink
                     variant="soft"

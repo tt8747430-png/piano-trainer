@@ -1,4 +1,4 @@
-import { accompanimentOptions, type BookPattern, type PatternBook } from '@/entities/pattern'
+import { accompanimentOptions, type BookPattern, type Patterns } from '@/entities/pattern'
 import { pieceById, wholeBar, type Piece, arrangePiece, ownChoice } from '@/entities/piece'
 import { arrange, type Chart, type Performance } from '@/shared/lib/arrangement'
 import { C_MAJOR, note } from '@/shared/lib/music'
@@ -45,16 +45,16 @@ function firstLine(performance: Performance): { music: TimedMusic; from: number;
 
 export function patternSample(
   pattern: BookPattern,
-  book: PatternBook,
+  patterns: Patterns,
   over?: Piece,
 ): PatternSample {
   const tunePiece = over ?? (pattern.pattern.rh.kind === 'tune' ? pieceById(TUNE_PIECE) : undefined)
   const performance = tunePiece
-    ? arrangePiece(tunePiece, { ...ownChoice(tunePiece), pattern: pattern.ref }, book)
+    ? arrangePiece(tunePiece, { ...ownChoice(tunePiece), pattern: pattern.id }, patterns)
     : arrange(C_BAR, {
         tonic: C_MAJOR.tonic,
-        ...accompanimentOptions(book, {
-          pattern: pattern.ref,
+        ...accompanimentOptions(patterns, {
+          pattern: pattern.id,
           rh: null,
           lh: null,
           inversion: null,

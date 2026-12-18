@@ -1,8 +1,9 @@
 import {
   accompanimentOptions,
-  builtInPatterns,
+  catalogPatterns,
   methodPatterns,
-  type PatternBook,
+  requirePattern,
+  type Patterns,
   type PatternChoice,
 } from '@/entities/pattern/@x/piece'
 import {
@@ -41,7 +42,7 @@ export const ownChoice = (piece: Piece): PracticeChoice => ({
 export function arrangePiece(
   piece: Piece,
   choice: PracticeChoice,
-  book: PatternBook,
+  patterns: Patterns,
   { unfold = false, again = false }: { unfold?: boolean; again?: boolean } = {},
 ): Performance {
   const chart = harmonyChart(piece, chartOf(piece, choice.chordSize ?? undefined), choice.harmony)
@@ -52,7 +53,7 @@ export function arrangePiece(
         ? easyChart(chart)
         : chart
   const performance = arrange(played, {
-    ...arrangeOptions(piece, choice, book),
+    ...arrangeOptions(piece, choice, patterns),
     ...(unfold ? { unfold } : {}),
     ...(unfold && again ? { again } : {}),
   })
@@ -65,7 +66,7 @@ export const simplifies = (piece: Piece, chordSize: ChordSize | null): boolean =
 export const isSingleStaff = (piece: Piece): boolean =>
   isLeadSheet(piece) && !isDegreePiece(piece) && stavesOf(piece).length === 1
 
-function arrangeOptions(piece: Piece, choice: PracticeChoice, book: PatternBook): ArrangeOptions {
+function arrangeOptions(piece: Piece, choice: PracticeChoice, patterns: Patterns): ArrangeOptions {
   const staves = stavesOf(piece)
   const fromChart = choice.pattern === 'chart'
   return {
@@ -74,7 +75,7 @@ function arrangeOptions(piece: Piece, choice: PracticeChoice, book: PatternBook)
     ...(choice.chordSymbols ? {} : { keepChordSymbols: true }),
     tempo: piece.tempo,
     ...accompanimentOptions(
-      book,
+      patterns,
       {
         pattern: fromChart ? piece.pattern : choice.pattern,
         rh: choice.rh,
@@ -90,7 +91,9 @@ function arrangeOptions(piece: Piece, choice: PracticeChoice, book: PatternBook)
           sections: isDegreePiece(piece)
             ? []
             : piece.sections.map((section) =>
-                section.pattern ? builtInPatterns().require(section.pattern).pattern : undefined,
+                section.pattern
+                  ? requirePattern(catalogPatterns, section.pattern).pattern
+                  : undefined,
               ),
         }
       : {}),

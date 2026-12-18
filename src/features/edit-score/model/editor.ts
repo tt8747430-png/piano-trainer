@@ -1514,7 +1514,7 @@ function reduced(state: EditorState, action: Keyed): EditorState {
     case 'transpose':
       return commit(state, transpose(draft, action.semitones, action.applies))
     case 'accompany':
-      return commit(state, accompany(draft, action.from, action.to, action.choice, action.book))
+      return commit(state, accompany(draft, action.from, action.to, action.choice, action.patterns))
     case 'credits': {
       const title = songTitle(action.title) ?? draft.title
       let header = draft.header ?? {}

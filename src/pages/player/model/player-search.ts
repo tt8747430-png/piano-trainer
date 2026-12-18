@@ -1,4 +1,4 @@
-import { figureBook, playableFigure, playablePattern, type PatternBook } from '@/entities/pattern'
+import { figureBook, playableFigure, playablePattern, type Patterns } from '@/entities/pattern'
 import {
   choosableChordSize,
   harmoniesOf,
@@ -39,14 +39,14 @@ export interface PlayerSearch extends PracticeView, SetupParams {
 export function resolveChoice(
   piece: Piece,
   search: PieceParams,
-  book: PatternBook,
+  patterns: Patterns,
 ): PracticeChoice {
   const own = ownChoice(piece)
   const fit = pieceFit(piece)
   const key = pieceKey(piece)
   return {
     tonic: search.transpose ? transposedKey(key, search.transpose).tonic : own.tonic,
-    pattern: playablePattern(book, search.pattern, own.pattern, fit),
+    pattern: playablePattern(patterns, search.pattern, own.pattern, fit),
     rh: playableFigure(search.rh, figureBook().rh, fit),
     lh: playableFigure(search.lh, figureBook().lh, fit),
     inversion: search.inversion ?? null,

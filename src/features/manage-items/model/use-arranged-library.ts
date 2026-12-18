@@ -13,7 +13,7 @@ import {
 } from '@/entities/practice-library'
 import { sayUndo } from '@/shared/ui'
 import { arrangeLibrary } from '../arrange-library'
-import { HIDDEN, MINE, type LibraryGroup, type LibraryItem } from './library-view'
+import { HIDDEN, PERSONAL, type LibraryGroup, type LibraryItem } from './library-view'
 import type { LibraryKind } from './library-words'
 
 export type ArrangeSheet =
@@ -99,7 +99,7 @@ export function useArrangedLibrary({
           group: 'arrange',
           onSelect: () => onSheet({ kind: 'renameItem', id: item.id, name: item.name }),
         },
-        ...(item.home === MINE || item.home === HIDDEN
+        ...(item.home === PERSONAL || item.home === HIDDEN
           ? []
           : [
               {

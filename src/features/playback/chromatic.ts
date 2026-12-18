@@ -1,4 +1,4 @@
-import { accompanimentOptions, type PatternBook } from '@/entities/pattern'
+import { accompanimentOptions, type Patterns } from '@/entities/pattern'
 import { fourToALine, wholeBar } from '@/entities/piece'
 import { arrange, type Chart, type Performance } from '@/shared/lib/arrangement'
 import {
@@ -34,9 +34,9 @@ function chromaticChart(
   return { key: C_MAJOR, meter: '4/4', sections: [{ lines: fourToALine(bars) }] }
 }
 
-export function arrangeChromatic(choice: ChromaticChoice, book: PatternBook): Performance {
+export function arrangeChromatic(choice: ChromaticChoice, patterns: Patterns): Performance {
   const chart = chromaticChart(choice.root, choice.chords, choice.direction)
-  return arrange(chart, { tonic: chart.key.tonic, ...accompanimentOptions(book, choice) })
+  return arrange(chart, { tonic: chart.key.tonic, ...accompanimentOptions(patterns, choice) })
 }
 
 export function walkOpening(

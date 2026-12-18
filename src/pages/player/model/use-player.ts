@@ -1,4 +1,4 @@
-import { usePatternBook } from '@/entities/pattern'
+import { usePatternsRepository } from '@/entities/pattern'
 import { useEffect, useEffectEvent, useMemo, useState } from 'react'
 import {
   hasWrittenStaves,
@@ -73,7 +73,7 @@ export function usePlayer(
   const controls = useMemo(() => controlsFor(hasWrittenStaves(piece) ? 'score' : 'chart'), [piece])
   const staves = useMemo(() => readStaves(search.staves), [search.staves])
   const progress = useProgressStoreApi()
-  const book = usePatternBook()
+  const patterns = usePatternsRepository()
   const params = useShallowStable({
     transpose: search.transpose,
     tkey: search.tkey,
@@ -88,12 +88,12 @@ export function usePlayer(
     version: search.version,
     harmony: search.harmony,
   })
-  const choice = useMemo(() => resolveChoice(piece, params, book), [piece, params, book])
+  const choice = useMemo(() => resolveChoice(piece, params, patterns), [piece, params, patterns])
   const repeats = useSettings((state) => selectPlayback(state).repeats)
   const again = useSettings((state) => selectPlayback(state).repeatsAfterJump)
   const performance = useMemo(
-    () => arrangePiece(piece, choice, book, { unfold: repeats, again }),
-    [piece, choice, book, repeats, again],
+    () => arrangePiece(piece, choice, patterns, { unfold: repeats, again }),
+    [piece, choice, patterns, repeats, again],
   )
   const headings = usePieceHeadings(piece)
   const semitones = keyShift(piece, choice.tonic)

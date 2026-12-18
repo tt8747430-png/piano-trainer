@@ -31,7 +31,9 @@ import {
   defaultPattern,
   styleBook,
   styleVariations,
-  usePatternBook,
+  catalogPatterns,
+  requirePattern,
+  usePatterns,
   type Style,
 } from '@/entities/pattern'
 import { OWN_PROGRESSION_NAME_MAX, usePracticeLibraryStoreApi } from '@/entities/practice-library'
@@ -284,7 +286,7 @@ export function ChordPlayer({
   const making = useRef(false)
   const locale = useLocale()
   const keyName = useKeyName()
-  const patterns = usePatternBook()
+  const patterns = usePatterns()
   const book = useMemo(() => styleBook(patterns), [patterns])
   const prefs = useSettings(selectChordPlayer)
   const laptop = useMediaQuery(LAPTOP)
@@ -656,10 +658,10 @@ export function ChordPlayer({
       printing
         ? arrange(sheetToChart(shown, writtenOrder(shown)), {
             tonic: shown.key.tonic,
-            pattern: patterns.require(defaultPattern('chords')).pattern,
+            pattern: requirePattern(catalogPatterns, defaultPattern('chords')).pattern,
           })
         : null,
-    [printing, shown, patterns],
+    [printing, shown],
   )
   const printedName = useMemo(
     () =>

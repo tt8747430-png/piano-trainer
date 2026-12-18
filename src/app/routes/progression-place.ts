@@ -3,7 +3,7 @@ import { libraryProgression, progressionById } from '@/entities/progression-libr
 import { keyFromParam, type KeyParam } from '@/shared/lib/music'
 
 export function progressionPlace(id: string): string {
-  if (isOwnProgressionId(id)) return 'mine'
+  if (isOwnProgressionId(id)) return 'personal'
   return progressionById(id)?.style ?? 'all'
 }
 

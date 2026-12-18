@@ -5,7 +5,7 @@ import { useTranslation } from 'react-i18next'
 import { methodBookOf } from '@/entities/book'
 import {
   patternNeed,
-  usePatternBook,
+  usePatternsRepository,
   useShelfName,
   type PatternChoice,
   type PatternFit,
@@ -15,7 +15,7 @@ import {
   markPracticeUsed,
   ALL,
   FAVOURITES,
-  MINE,
+  PERSONAL,
   RECENT,
   type PracticeLibraryView,
 } from '@/features/manage-items'
@@ -46,7 +46,7 @@ export function PatternPage({
   onFilter: () => void
 }) {
   const { t } = useTranslation(['player', 'practice', 'common'])
-  const book = usePatternBook()
+  const repository = usePatternsRepository()
   const shelfName = useShelfName()
   const store = usePracticeLibraryStoreApi()
   const playback = usePlayback<string>()
@@ -60,14 +60,14 @@ export function PatternPage({
     },
     partOf: (item) => {
       const pattern = patterns.get(item.id)
-      return pattern && pattern.group !== 'own' && methodBookOf(item.group) !== undefined
+      return pattern && methodBookOf(item.group) !== undefined
         ? shelfName({ shelf: pattern.group })
         : null
     },
   })
   const [opened, setOpened] = useState<Readonly<Record<string, boolean>>>({})
   const key = (id: string) => `${narrowed ? 'narrowed' : 'whole'}:${id}`
-  const isChosen = (item: { id: string }) => patterns.get(item.id)?.ref === value
+  const isChosen = (item: { id: string }) => patterns.get(item.id)?.id === value
   const holdsChosen = (id: string) =>
     folds.some((fold) => fold.id === id && fold.parts.some((part) => part.rows.some(isChosen)))
   const chosenInSight = folds.some((fold) => foldsOpen(narrowed, fold.id) && holdsChosen(fold.id))
@@ -80,14 +80,14 @@ export function PatternPage({
     chosen?.focus({ preventScroll: true })
     chosen?.scrollIntoView({ block: 'center' })
   }, [])
-  const places = [ALL, FAVOURITES, RECENT, ...groups.map((group) => group.id), MINE]
+  const places = [ALL, FAVOURITES, RECENT, ...groups.map((group) => group.id), PERSONAL]
   const placeName = (id: string) =>
     id === ALL
       ? t('practice:library.all')
       : (names[id] ?? groups.find((group) => group.id === id)?.name ?? id)
-  const choose = (ref: PatternChoice, id?: string) => {
+  const choose = (pattern: PatternChoice, id?: string) => {
     if (id) markPracticeUsed(store, 'accompaniment', id)
-    onChoose(ref)
+    onChoose(pattern)
   }
   return (
     <div ref={page} className="flex flex-col gap-3">
@@ -175,12 +175,12 @@ export function PatternPage({
                     key={item.id}
                     item={item}
                     pattern={pattern}
-                    chosen={pattern.ref === value}
+                    chosen={pattern.id === value}
                     need={need ? t(`player:needs.${need}`) : null}
                     playing={playback.playing === item.id}
-                    onChoose={() => choose(pattern.ref, item.id)}
+                    onChoose={() => choose(pattern.id, item.id)}
                     onListen={() =>
-                      playback.toggle(item.id, () => patternSample(pattern, book).sounds)
+                      playback.toggle(item.id, () => patternSample(pattern, repository).sounds)
                     }
                     onFavourite={() =>
                       item.actions.find((action) => action.key === 'favourite')?.onSelect()
@@ -195,7 +195,7 @@ export function PatternPage({
       <Group>
         <Row
           as="link"
-          title={t('player:ownPattern')}
+          title={t('player:makePattern')}
           icon={Plus}
           paint="grass"
           render={<Link to="/practice/accompaniment/patterns/new" />}

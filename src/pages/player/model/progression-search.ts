@@ -3,7 +3,7 @@ import {
   figureBook,
   playableFigure,
   playablePattern,
-  type PatternBook,
+  type Patterns,
   type PatternFit,
 } from '@/entities/pattern'
 import { PROGRESSION, walkingFit, type ProgressionChoice } from '@/features/playback'
@@ -30,14 +30,14 @@ export function progressionChoice(
     ProgressionSearch,
     'p' | 'key' | 'pattern' | 'rh' | 'lh' | 'inversion' | 'nearest' | 'chordSize' | 'walk'
   >,
-  book: PatternBook,
+  patterns: Patterns,
 ): ProgressionChoice {
   const walk = search.walk ?? null
   const fit = progressionFit(walk)
   return {
     numerals: parseNumerals(search.p) ?? [],
     key: keyFromParam(search.key),
-    pattern: playablePattern(book, search.pattern, defaultPattern('chords'), fit),
+    pattern: playablePattern(patterns, search.pattern, defaultPattern('chords'), fit),
     rh: playableFigure(search.rh, figureBook().rh, fit),
     lh: playableFigure(search.lh, figureBook().lh, fit),
     inversion: search.inversion ?? null,

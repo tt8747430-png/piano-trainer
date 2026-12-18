@@ -1,5 +1,5 @@
 import { useTranslation } from 'react-i18next'
-import { builtInPatterns } from '@/entities/pattern'
+import { catalogPatterns } from '@/entities/pattern'
 import {
   isLeadSheet,
   asChartPiece,
@@ -93,18 +93,18 @@ export function useSongFiles(): (piece: Piece) => SongFiles {
           format,
         )(),
       audio: audioOf({
-        performance: arrangePiece(chart, ownChoice(chart), builtInPatterns()),
+        performance: arrangePiece(chart, ownChoice(chart), catalogPatterns),
         title,
         tempo: chart.tempo,
       }),
       lyrics:
         chart.lyrics === undefined
           ? undefined
-          : () => exportLyrics(arrangePiece(chart, ownChoice(chart), builtInPatterns()), title),
+          : () => exportLyrics(arrangePiece(chart, ownChoice(chart), catalogPatterns), title),
       midi: () =>
         exportMidi(
           {
-            performance: arrangePiece(chart, ownChoice(chart), builtInPatterns()),
+            performance: arrangePiece(chart, ownChoice(chart), catalogPatterns),
             title,
             tempo: chart.tempo,
             names: {

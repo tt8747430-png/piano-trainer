@@ -6,7 +6,7 @@ import {
   FAVOURITES,
   HIDDEN,
   libraryShown,
-  MINE,
+  PERSONAL,
   patternItemId,
   RECENT,
   useAccompanimentLibrary,
@@ -43,12 +43,12 @@ export function usePatternLibrary(
   const names = {
     [RECENT]: t('practice:library.recent'),
     [FAVOURITES]: t('common:library.favourites'),
-    [MINE]: t('practice:library.mine'),
+    [PERSONAL]: t('practice:library.personal'),
     [HIDDEN]: t('practice:library.hidden'),
   }
   const shown = libraryShown(items, view, {
     groups: arranged.groups,
-    mine: library.mine,
+    personal: library.personal,
     compare: new Intl.Collator(locale).compare,
     names,
     recent,

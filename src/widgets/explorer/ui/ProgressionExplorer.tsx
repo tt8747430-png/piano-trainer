@@ -161,7 +161,7 @@ export function ProgressionExplorer({
             {typed ? null : (
               <Row
                 as="select"
-                title={t('practice:patterns.makeOwn')}
+                title={t('practice:patterns.makeFrom')}
                 render={
                   <Link to="/practice/progressions/line" search={{ p: view.p, key: view.key }} />
                 }

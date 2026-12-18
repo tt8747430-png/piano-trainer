@@ -7,6 +7,7 @@ export {
 } from './model/types'
 export {
   accompanimentOptions,
+  isPatternChoice,
   type Accompaniment,
   type AccompanimentChoice,
   type PatternChoice,
@@ -18,27 +19,32 @@ export {
   playablePattern,
   type PatternFit,
 } from './model/fit'
+export { PATTERN_NAME_MAX } from './model/personal/ids'
+export { readSharedPattern, type SharedPattern } from './model/shared-pattern'
+export type { BookPattern } from './model/book'
 export {
-  isOwnPatternId,
-  isPatternRef,
-  OWN_NAME_MAX,
-  keptName,
-  ownPatternId,
-  readSharedPattern,
-  type OwnPattern,
-  type OwnPatternId,
-  type PatternRef,
-  type SharedPattern,
-} from './model/own'
-export { builtInPatterns, patternBook, type BookPattern, type PatternBook } from './model/book'
+  catalogPatterns,
+  catalogPatternSource,
+  composePatterns,
+  PatternsProvider,
+  requirePattern,
+  useEditablePatterns,
+  usePattern,
+  usePatternEditing,
+  usePatternMaking,
+  usePatterns,
+  usePatternsRepository,
+  type PatternDraft,
+  type Patterns,
+} from './model/patterns'
 export {
   PATTERNS_STORAGE_KEY,
   PATTERNS_VERSION,
-  createPatternsStore,
-  type PatternsStore,
-} from './model/store'
-export { PatternsStoreProvider, usePatterns, usePatternsStoreApi } from './model/context'
-export { usePatternBook } from './model/use-pattern-book'
+  createPersonalPatternsStore,
+  type PersonalPatternsStore,
+} from './model/personal/store'
+export { bookPatternOf, personalPatternSource } from './model/personal/sources'
+export { PatternsStateProvider, usePatternsState, usePatternsStateApi } from './model/context'
 export { type AccompanimentPart } from './model/parts'
 export { partOfShelf } from './model/shelves'
 export {
@@ -58,7 +64,6 @@ export {
   selectHidden,
   selectIsFavourite,
   selectIsHidden,
-  selectOwnPattern,
 } from './model/selectors'
 export { figureBook, isLeftFigureId, isRightFigureId, type HandFigures } from './model/figure-book'
 export { figureSchema, parseFigureRow } from './model/figure-schema'

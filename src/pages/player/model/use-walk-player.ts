@@ -1,4 +1,4 @@
-import { usePatternBook } from '@/entities/pattern'
+import { usePatternsRepository } from '@/entities/pattern'
 import { useEffect, useMemo } from 'react'
 import { useProgressStoreApi } from '@/entities/progress'
 import { arrangeWalk, WALK, type WalkChoice } from '@/features/playback'
@@ -12,13 +12,13 @@ export function useWalkPlayer(
   search: WalkSearch,
   setSearch: (patch: Partial<WalkSearch>) => void,
 ): PlayerOf<WalkChoice, WalkChange> {
-  const book = usePatternBook()
+  const patterns = usePatternsRepository()
   const { root, kind, pattern, rh, lh, inversion, nearest, chordSize } = search
   const choice = useMemo(
-    () => walkChoice({ root, kind, pattern, rh, lh, inversion, nearest, chordSize }, book),
-    [root, kind, pattern, rh, lh, inversion, nearest, chordSize, book],
+    () => walkChoice({ root, kind, pattern, rh, lh, inversion, nearest, chordSize }, patterns),
+    [root, kind, pattern, rh, lh, inversion, nearest, chordSize, patterns],
   )
-  const performance = useMemo(() => arrangeWalk(choice, book), [choice, book])
+  const performance = useMemo(() => arrangeWalk(choice, patterns), [choice, patterns])
   const player = usePracticePlayer(performance, search, setSearch, WALK.tempo)
   const progress = useProgressStoreApi()
   const { playing } = player.practice.state

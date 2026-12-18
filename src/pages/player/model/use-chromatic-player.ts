@@ -1,4 +1,4 @@
-import { usePatternBook } from '@/entities/pattern'
+import { usePatternsRepository } from '@/entities/pattern'
 import { useMemo } from 'react'
 import { arrangeChromatic, CHROMATIC, type ChromaticChoice } from '@/features/playback'
 import { usePracticePlayer } from '@/widgets/player'
@@ -14,13 +14,14 @@ export function useChromaticPlayer(
   search: ChromaticSearch,
   setSearch: (patch: Partial<ChromaticSearch>) => void,
 ): PlayerOf<ChromaticChoice, ChromaticChange> {
-  const book = usePatternBook()
+  const patterns = usePatternsRepository()
   const { chords, root, direction, pattern, rh, lh, inversion, nearest } = search
   const choice = useMemo(
-    () => chromaticChoice({ chords, root, direction, pattern, rh, lh, inversion, nearest }, book),
-    [chords, root, direction, pattern, rh, lh, inversion, nearest, book],
+    () =>
+      chromaticChoice({ chords, root, direction, pattern, rh, lh, inversion, nearest }, patterns),
+    [chords, root, direction, pattern, rh, lh, inversion, nearest, patterns],
   )
-  const performance = useMemo(() => arrangeChromatic(choice, book), [choice, book])
+  const performance = useMemo(() => arrangeChromatic(choice, patterns), [choice, patterns])
   const player = usePracticePlayer(performance, search, setSearch, CHROMATIC.tempo)
   return {
     choice,

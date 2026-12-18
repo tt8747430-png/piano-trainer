@@ -1,12 +1,11 @@
 import { localText, useLocale } from '@/shared/i18n'
-import { usePatternBook } from '../model/use-pattern-book'
-import { isPatternRef } from '../model/own'
+import { usePatterns } from '../model/patterns'
 
-export function usePatternName(): (ref: string) => string | undefined {
-  const book = usePatternBook()
+export function usePatternName(): (id: string) => string | undefined {
+  const patterns = usePatterns()
   const locale = useLocale()
-  return (ref) => {
-    const entry = isPatternRef(ref) ? book.get(ref) : undefined
+  return (id) => {
+    const entry = patterns.find((pattern) => pattern.id === id)
     return entry ? localText(entry.name, locale) : undefined
   }
 }

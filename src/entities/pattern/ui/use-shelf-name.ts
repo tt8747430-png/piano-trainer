@@ -7,7 +7,7 @@ export function useShelfName(): (shelf: PatternShelf) => string {
   const { t } = useTranslation('music')
   const locale = useLocale()
   return ({ shelf }) => {
-    if (shelf === 'favourites' || shelf === 'own' || shelf === 'hidden')
+    if (shelf === 'favourites' || shelf === 'personal' || shelf === 'hidden')
       return t(`patternShelf.${shelf}`)
     const found = shelfOf(shelf)
     return found ? localText(found.name, locale) : shelf

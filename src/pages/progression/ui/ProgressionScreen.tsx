@@ -46,12 +46,12 @@ export function ProgressionScreen({
     forget(pathTo('/practice/progressions/$progressionId', { progressionId: progression.id }))
     void navigate({
       to: '/practice/progressions',
-      search: { place: 'mine' },
+      search: { place: 'personal' },
       replace: true,
     }).then(() => {
       const deleted = deleteProgression(store, progression.id)
       if (!deleted) return
-      sayUndo(t('progressions.mine.deleted', { name: progression.name }), () =>
+      sayUndo(t('progressions.personal.deleted', { name: progression.name }), () =>
         restoreProgression(store, deleted),
       )
     })
@@ -76,7 +76,7 @@ export function ProgressionScreen({
     <>
       {listed ? null : (
         <RoundButton
-          label={t('progressions.mine.keep')}
+          label={t('progressions.personal.keep')}
           icon={BookmarkPlus}
           onClick={() => setOpen('keep')}
         />
@@ -105,7 +105,7 @@ export function ProgressionScreen({
           ? {
               edit: {
                 editing: false,
-                label: t('progressions.mine.edit'),
+                label: t('progressions.personal.edit'),
                 onEdit: () => setOpen('keep'),
                 onDone: () => setOpen('none'),
               },
@@ -122,11 +122,11 @@ export function ProgressionScreen({
         more={
           own ? (
             <MoreMenu
-              label={t('progressions.mine.more')}
+              label={t('progressions.personal.more')}
               actions={[
                 {
                   key: 'delete',
-                  label: t('progressions.mine.delete'),
+                  label: t('progressions.personal.delete'),
                   icon: Trash2,
                   destructive: true,
                   onSelect: () => remove(own),

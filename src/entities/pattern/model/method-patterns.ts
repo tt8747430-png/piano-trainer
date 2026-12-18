@@ -1,7 +1,7 @@
 import type { LocalText } from '@/shared/i18n'
 import { perContentRevision } from '@/shared/api/content'
 import type { Pattern } from '@/shared/lib/arrangement'
-import { builtInPatterns } from './book'
+import { catalogPatterns, requirePattern } from './patterns'
 import { patternEntries } from './groups'
 import type { PatternId } from './types'
 
@@ -24,7 +24,7 @@ export const methodPatterns = perContentRevision(
     new Map(
       [...patternMethods()].map(([code, { pattern }]) => [
         code,
-        builtInPatterns().require(pattern).pattern,
+        requirePattern(catalogPatterns, pattern).pattern,
       ]),
     ),
 )

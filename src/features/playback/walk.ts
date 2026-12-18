@@ -1,6 +1,6 @@
 import {
   accompanimentOptions,
-  type PatternBook,
+  type Patterns,
   type Accompaniment,
   type PatternFit,
 } from '@/entities/pattern'
@@ -40,7 +40,7 @@ function walkChart(root: SpelledNote, kind: ScaleKind, chordSize: ChordSize): Ch
   return { key: scaleKey(root, kind), meter: '4/4', sections: [{ lines: fourToALine(bars) }] }
 }
 
-export function arrangeWalk(choice: WalkChoice, book: PatternBook): Performance {
+export function arrangeWalk(choice: WalkChoice, patterns: Patterns): Performance {
   const chart = walkChart(choice.root, choice.kind, choice.chordSize)
-  return arrange(chart, { tonic: chart.key.tonic, ...accompanimentOptions(book, choice) })
+  return arrange(chart, { tonic: chart.key.tonic, ...accompanimentOptions(patterns, choice) })
 }

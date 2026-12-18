@@ -10,7 +10,7 @@ import {
   type StyleParts,
   type Variation,
 } from '@/shared/lib/arrangement'
-import type { BookPattern, PatternBook } from './book'
+import type { BookPattern } from './book'
 import { figurePattern } from './figure-pattern'
 import {
   parseStyle,
@@ -84,7 +84,7 @@ const builtInStyles = perContentRevision((): readonly Style[] =>
 )
 
 const patternStyle = (pattern: BookPattern): Style => ({
-  id: `pattern:${pattern.ref}`,
+  id: `pattern:${pattern.id}`,
   family: PATTERN_FAMILY,
   name: pattern.name,
   tempo: 90,
@@ -113,8 +113,7 @@ export interface StyleBook {
   }[]
 }
 
-export function styleBook(book: PatternBook): StyleBook {
-  const patterns = [...book.builtIn, ...book.own]
+export function styleBook(patterns: readonly BookPattern[]): StyleBook {
   const builtIn = builtInStyles()
   const styles = [...builtIn, ...patterns.map(patternStyle)]
   const byId = new Map(styles.map((style) => [style.id, style]))

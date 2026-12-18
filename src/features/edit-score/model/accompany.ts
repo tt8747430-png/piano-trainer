@@ -1,4 +1,4 @@
-import type { AccompanimentChoice, PatternBook } from '@/entities/pattern'
+import type { AccompanimentChoice, Patterns } from '@/entities/pattern'
 import {
   type ChartPiece,
   arrangePiece,
@@ -40,11 +40,11 @@ export function accompany(
   from: Tick,
   to: Tick,
   choice: AccompanimentChoice,
-  book: PatternBook,
+  patterns: Patterns,
 ): Draft {
   const { hands: _written, ...music } = writeDraft(draft)
   const piece: ChartPiece = { id: 'draft', kind: 'song', title: '', ...music }
-  const played = arrangePiece(piece, { ...ownChoice(piece), ...choice }, book)
+  const played = arrangePiece(piece, { ...ownChoice(piece), ...choice }, patterns)
   const inSpan = (start: Tick) => start >= from && start < to
   const hand = (id: 'rh' | 'lh', kept: readonly DraftNote[]) =>
     [

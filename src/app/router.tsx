@@ -9,12 +9,7 @@ import {
   type AnyRoute,
   type RouterHistory,
 } from '@tanstack/react-router'
-import {
-  isOwnPatternId,
-  isPatternRef,
-  selectOwnPattern,
-  type PatternsStore,
-} from '@/entities/pattern'
+import type { Patterns, PersonalPatternsStore } from '@/entities/pattern'
 import type { LibraryStore } from '@/entities/library'
 import type { Courses } from '@/entities/course'
 import type { Lessons } from '@/entities/lesson'
@@ -138,7 +133,8 @@ function notFoundIn(way: NotFoundWay) {
 
 export interface RouterContext {
   readonly views: ViewsStore
-  readonly patterns: PatternsStore
+  readonly patterns: Patterns
+  readonly personalPatterns: PersonalPatternsStore
   readonly pieces: PiecesStore
   readonly takes: TakesStore
   readonly library: LibraryStore
@@ -689,9 +685,6 @@ const accompanimentRoute = createRoute({
   ...remembered(readPracticeLibrarySearch, PRACTICE_LIBRARY_KEPT, PRACTICE_LIBRARY_KEPT),
   component: lazyRouteComponent(accompanimentScreens, 'AccompanimentPage'),
 })
-const inBook = (ref: string, patterns: PatternsStore) =>
-  isPatternRef(ref) &&
-  (!isOwnPatternId(ref) || selectOwnPattern(ref)(patterns.getState()) !== undefined)
 const newPatternRoute = createRoute({
   getParentRoute: () => shellRoute,
   path: '/practice/accompaniment/patterns/new',
@@ -700,21 +693,19 @@ const newPatternRoute = createRoute({
 })
 const patternRoute = createRoute({
   getParentRoute: () => shellRoute,
-  path: '/practice/accompaniment/patterns/$patternRef',
+  path: '/practice/accompaniment/patterns/$patternId',
   notFoundComponent: notFoundIn('accompaniment'),
   beforeLoad: ({ params, context }) => {
-    if (!inBook(params.patternRef, context.patterns)) throw notFound()
+    if (!context.patterns.item(params.patternId)) throw notFound()
   },
   component: lazyRouteComponent(accompanimentScreens, 'PatternPage'),
 })
 const editPatternRoute = createRoute({
   getParentRoute: () => shellRoute,
-  path: '/practice/accompaniment/patterns/$patternRef/edit',
+  path: '/practice/accompaniment/patterns/$patternId/edit',
   notFoundComponent: notFoundIn('accompaniment'),
   beforeLoad: ({ params, context }) => {
-    if (!isOwnPatternId(params.patternRef) || !inBook(params.patternRef, context.patterns)) {
-      throw notFound()
-    }
+    if (!context.patterns.editing(params.patternId)) throw notFound()
   },
   component: lazyRouteComponent(accompanimentScreens, 'EditPatternPage'),
 })
@@ -1016,6 +1007,7 @@ export function createAppRouter({
   history,
   views,
   patterns,
+  personalPatterns,
   pieces,
   takes,
   library,
@@ -1030,6 +1022,7 @@ export function createAppRouter({
     context: {
       views,
       patterns,
+      personalPatterns,
       pieces,
       takes,
       library,

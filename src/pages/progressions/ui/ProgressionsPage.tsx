@@ -13,7 +13,7 @@ import { useProgressionLibrary } from '../model/use-progression-library'
 
 const NEW_LINE = { name: '', line: 'I-V-vi-IV', key: keyParam(C_MAJOR) }
 
-type Open = 'none' | 'mine' | 'library'
+type Open = 'none' | 'personal' | 'library'
 
 export function ProgressionsPage() {
   const { t } = useTranslation(['practice', 'music'])
@@ -24,9 +24,9 @@ export function ProgressionsPage() {
   const { editing, edit } = useArrangeMode()
   const [open, setOpen] = useState<Open>('none')
   const editor = editsContent(account)
-  const newMine = () => setOpen('mine')
+  const newPersonal = () => setOpen('personal')
   const creates: MenuAction[] = [
-    { key: 'mine', label: t('progressions.mine.new'), icon: Plus, onSelect: newMine },
+    { key: 'personal', label: t('progressions.personal.new'), icon: Plus, onSelect: newPersonal },
     {
       key: 'library',
       label: t('progressions.edit.new'),
@@ -57,11 +57,11 @@ export function ProgressionsPage() {
           third: t('music:key.label'),
           shares: [2, 3, 0.6],
         }}
-        mine={{
+        personal={{
           empty: (
-            <Button variant="soft" onClick={newMine}>
+            <Button variant="soft" onClick={newPersonal}>
               <Plus data-icon="inline-start" aria-hidden />
-              {t('progressions.mine.new')}
+              {t('progressions.personal.new')}
             </Button>
           ),
         }}
@@ -69,10 +69,10 @@ export function ProgressionsPage() {
         editing={editing}
       />
       {editing ? null : newDial}
-      {open === 'mine' ? (
+      {open === 'personal' ? (
         <KeepProgressionSheet
           open
-          onOpenChange={(next) => setOpen(next ? 'mine' : 'none')}
+          onOpenChange={(next) => setOpen(next ? 'personal' : 'none')}
           start={NEW_LINE}
           onKept={(progressionId, key) =>
             void navigate({

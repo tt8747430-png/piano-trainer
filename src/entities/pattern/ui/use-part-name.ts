@@ -9,6 +9,6 @@ export function usePartName(): (part: AccompanimentPart) => string {
   return (part) => {
     const book = methodBookOf(part)
     if (book) return localText(book.name, locale)
-    return part === 'styles' || part === 'yours' ? t(`patternPart.${part}`) : part
+    return part === 'styles' || part === 'personal' ? t(`patternPart.${part}`) : part
   }
 }
