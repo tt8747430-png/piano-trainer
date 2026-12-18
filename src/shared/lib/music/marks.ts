@@ -300,17 +300,23 @@ const BY_GROUP = new Map(
 export const expressionsIn = (group: ExpressionGroup): readonly Expression[] =>
   BY_GROUP.get(group) ?? []
 
+function expressionOf(expression: Expression): ExpressionEntry {
+  const entry = EXPRESSION_ENTRIES.get(expression)
+  if (!entry) throw new Error(`No expression "${expression}"`)
+  return entry
+}
+
 export const expressionWords = (expression: Expression): string =>
-  EXPRESSION_ENTRIES.get(expression)?.words ?? expression
+  expressionOf(expression).words
 
 export const expressionName = (expression: Expression, locale: Language): string =>
-  EXPRESSION_ENTRIES.get(expression)?.name[locale] ?? expression
+  expressionOf(expression).name[locale]
 
 export const expressionMeaning = (expression: Expression, locale: Language): string =>
   EXPRESSION_ENTRIES.get(expression)?.meaning[locale] ?? ''
 
 export const expressionCode = (expression: Expression): string =>
-  EXPRESSION_ENTRIES.get(expression)?.code ?? expression
+  expressionOf(expression).code
 
 export const isUprightExpression = (expression: Expression): boolean =>
   EXPRESSION_ENTRIES.get(expression)?.upright === true

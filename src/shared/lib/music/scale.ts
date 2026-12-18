@@ -27,6 +27,7 @@ interface ScaleEntry {
   readonly intervals: readonly ScaleInterval[]
   readonly minor: boolean
   readonly fingering?: string
+  readonly thumbOffBlack?: string
   readonly related?: Related
   readonly writtenIn?: 'plain' | number
   readonly noChords?: true
@@ -79,6 +80,7 @@ const SCALES: ReadonlyMap<ScaleKind, ScaleEntry> = new Map(
         intervals: row.intervals.map((each) => intervalOf(row.id, each)),
         minor: row.minor,
         ...('fingering' in row ? { fingering: row.fingering } : {}),
+        ...('thumbOffBlack' in row ? { thumbOffBlack: row.thumbOffBlack } : {}),
         ...(related ? { related } : {}),
         ...(written === undefined ? {} : { writtenIn: written }),
         ...('noChords' in row && row.noChords ? { noChords: true as const } : {}),
@@ -102,11 +104,14 @@ function entry(kind: ScaleKind): ScaleEntry {
 export const scaleFingeringTable = (kind: ScaleKind): string | undefined =>
   SCALES.get(kind)?.fingering
 
+export const scaleThumbOffBlack = (kind: ScaleKind): string | undefined =>
+  SCALES.get(kind)?.thumbOffBlack
+
 export const scaleKindName = (kind: ScaleKind, locale: Language): string =>
-  SCALES.get(kind)?.name[locale] ?? kind
+  entry(kind).name[locale]
 
 export const scaleNameAfterRoot = (kind: ScaleKind, locale: Language): string =>
-  SCALES.get(kind)?.nameAfterRoot[locale] ?? kind
+  entry(kind).nameAfterRoot[locale]
 
 const scaleFamily = (kind: ScaleKind): ScaleFamily => entry(kind).family
 

@@ -10,9 +10,9 @@ function LegalPage({ page }: { page: 'privacy' | 'terms' }) {
   const { t } = useTranslation('legal')
   const locale = useLocale()
   const doc = documentOf(page)
-  const updated = doc?.updated
+  const updated = doc.updated
   const other = page === 'privacy' ? 'terms' : 'privacy'
-  const sections = (doc?.sections ?? []).map((section) => ({
+  const sections = doc.sections.map((section) => ({
     key: section.id,
     heading: localText(section.heading, locale),
     text: section.text ? localText(section.text, locale) : '',

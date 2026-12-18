@@ -40,8 +40,14 @@ export const isSectionKind = (value: unknown): value is SectionKind =>
 export const isSheetSectionKind = (value: unknown): value is SectionKind =>
   SHEET_SECTION_KINDS.some((kind) => kind === value)
 
+function kindRow(kind: SectionKind) {
+  const row = KIND_ROWS.find((each) => each.id === kind)
+  if (!row) throw new Error(`No section kind "${kind}"`)
+  return row
+}
+
 export const sectionKindName = (kind: SectionKind, locale: Language): string =>
-  KIND_ROWS.find((row) => row.id === kind)?.name[locale] ?? kind
+  kindRow(kind).name[locale]
 
 const BY_WORD = new Map(
   KIND_ROWS.flatMap((row) => row.words.map((word) => [word, row.id] as const)),

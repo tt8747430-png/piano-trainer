@@ -6,7 +6,7 @@ import { GuideSection } from './GuideSection'
 
 export function HowToUsePage() {
   const { t } = useTranslation('settings')
-  const sections = documentOf('guide')?.sections ?? []
+  const sections = documentOf('guide').sections
   const [open, setOpen] = useState<string | null>(sections[0]?.id ?? null)
   return (
     <SettingsScreen title={t('howToUse.title')}>

@@ -8,6 +8,7 @@ import {
   relatedScale,
   SCALE_KINDS,
   scaleFingeringTable,
+  scaleThumbOffBlack,
   scaleIntervals,
   spellScale,
   type ScaleKind,
@@ -58,13 +59,14 @@ function tableRun(table: FingeringTable, root: SpelledNote, hand: Hand): Finger[
 
 function tableFor(kind: ScaleKind, root: SpelledNote, hand: Hand): FingeringTable | undefined {
   const own = scaleFingeringTable(kind)
-  if (kind !== 'melodic' || own === undefined) return own
+  const offBlack = scaleThumbOffBlack(kind)
+  if (offBlack === undefined || own === undefined) return own
   const tones = spellScale(root, kind)
   const thumbOnBlack = tableRun(own, root, hand).some((finger, i) => {
     const tone = tones[i % tones.length]
     return finger === 1 && tone !== undefined && isBlackKey(midi(tone.pitchClass))
   })
-  return thumbOnBlack ? 'major' : own
+  return thumbOnBlack ? offBlack : own
 }
 
 function continuing(run: readonly Finger[], hand: Hand): Finger[] {

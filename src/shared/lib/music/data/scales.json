@@ -2,7 +2,15 @@
   {
     "id": "major",
     "family": "keys",
-    "intervals": ["r", "M2", "M3", "P4", "P5", "M6", "M7"],
+    "intervals": [
+      "r",
+      "M2",
+      "M3",
+      "P4",
+      "P5",
+      "M6",
+      "M7"
+    ],
     "minor": false,
     "fingering": "major",
     "related": {
@@ -22,7 +30,15 @@
   {
     "id": "natural",
     "family": "keys",
-    "intervals": ["r", "M2", "m3", "P4", "P5", "m6", "m7"],
+    "intervals": [
+      "r",
+      "M2",
+      "m3",
+      "P4",
+      "P5",
+      "m6",
+      "m7"
+    ],
     "minor": true,
     "fingering": "natural",
     "related": {
@@ -42,7 +58,15 @@
   {
     "id": "harmonic",
     "family": "keys",
-    "intervals": ["r", "M2", "m3", "P4", "P5", "m6", "M7"],
+    "intervals": [
+      "r",
+      "M2",
+      "m3",
+      "P4",
+      "P5",
+      "m6",
+      "M7"
+    ],
     "minor": true,
     "fingering": "natural",
     "related": {
@@ -62,9 +86,18 @@
   {
     "id": "melodic",
     "family": "keys",
-    "intervals": ["r", "M2", "m3", "P4", "P5", "M6", "M7"],
+    "intervals": [
+      "r",
+      "M2",
+      "m3",
+      "P4",
+      "P5",
+      "M6",
+      "M7"
+    ],
     "minor": true,
     "fingering": "natural",
+    "thumbOffBlack": "major",
     "related": {
       "kind": "major",
       "degree": 2,
@@ -82,7 +115,15 @@
   {
     "id": "dorian",
     "family": "modes",
-    "intervals": ["r", "M2", "m3", "P4", "P5", "M6", "m7"],
+    "intervals": [
+      "r",
+      "M2",
+      "m3",
+      "P4",
+      "P5",
+      "M6",
+      "m7"
+    ],
     "minor": true,
     "related": {
       "kind": "major",
@@ -102,7 +143,15 @@
   {
     "id": "phrygian",
     "family": "modes",
-    "intervals": ["r", "m2", "m3", "P4", "P5", "m6", "m7"],
+    "intervals": [
+      "r",
+      "m2",
+      "m3",
+      "P4",
+      "P5",
+      "m6",
+      "m7"
+    ],
     "minor": true,
     "related": {
       "kind": "major",
@@ -122,7 +171,15 @@
   {
     "id": "lydian",
     "family": "modes",
-    "intervals": ["r", "M2", "M3", "A4", "P5", "M6", "M7"],
+    "intervals": [
+      "r",
+      "M2",
+      "M3",
+      "A4",
+      "P5",
+      "M6",
+      "M7"
+    ],
     "minor": false,
     "related": {
       "kind": "major",
@@ -142,7 +199,15 @@
   {
     "id": "mixolydian",
     "family": "modes",
-    "intervals": ["r", "M2", "M3", "P4", "P5", "M6", "m7"],
+    "intervals": [
+      "r",
+      "M2",
+      "M3",
+      "P4",
+      "P5",
+      "M6",
+      "m7"
+    ],
     "minor": false,
     "related": {
       "kind": "major",
@@ -162,7 +227,15 @@
   {
     "id": "locrian",
     "family": "modes",
-    "intervals": ["r", "m2", "m3", "P4", "d5", "m6", "m7"],
+    "intervals": [
+      "r",
+      "m2",
+      "m3",
+      "P4",
+      "d5",
+      "m6",
+      "m7"
+    ],
     "minor": true,
     "related": {
       "kind": "major",
@@ -182,7 +255,13 @@
   {
     "id": "pent",
     "family": "blues",
-    "intervals": ["r", "M2", "M3", "P5", "M6"],
+    "intervals": [
+      "r",
+      "M2",
+      "M3",
+      "P5",
+      "M6"
+    ],
     "minor": false,
     "fingering": "pent",
     "related": {
@@ -202,7 +281,13 @@
   {
     "id": "mpent",
     "family": "blues",
-    "intervals": ["r", "m3", "P4", "P5", "m7"],
+    "intervals": [
+      "r",
+      "m3",
+      "P4",
+      "P5",
+      "m7"
+    ],
     "minor": true,
     "related": {
       "kind": "pent",
@@ -225,7 +310,10 @@
       "r",
       "M2",
       {
-        "blue": ["m3", "A2"]
+        "blue": [
+          "m3",
+          "A2"
+        ]
       },
       "M3",
       "P5",
@@ -254,7 +342,10 @@
       "m3",
       "P4",
       {
-        "blue": ["d5", "A4"]
+        "blue": [
+          "d5",
+          "A4"
+        ]
       },
       "P5",
       "m7"
@@ -278,7 +369,14 @@
   {
     "id": "wholeTone",
     "family": "symmetric",
-    "intervals": ["r", "M2", "M3", "A4", "A5", "m7"],
+    "intervals": [
+      "r",
+      "M2",
+      "M3",
+      "A4",
+      "A5",
+      "m7"
+    ],
     "minor": false,
     "writtenIn": "plain",
     "name": {
@@ -293,7 +391,16 @@
   {
     "id": "halfWhole",
     "family": "symmetric",
-    "intervals": ["r", "m2", "m3", "M3", "A4", "P5", "M6", "m7"],
+    "intervals": [
+      "r",
+      "m2",
+      "m3",
+      "M3",
+      "A4",
+      "P5",
+      "M6",
+      "m7"
+    ],
     "minor": false,
     "writtenIn": "plain",
     "name": {
@@ -308,7 +415,16 @@
   {
     "id": "wholeHalf",
     "family": "symmetric",
-    "intervals": ["r", "M2", "m3", "P4", "d5", "m6", "M6", "M7"],
+    "intervals": [
+      "r",
+      "M2",
+      "m3",
+      "P4",
+      "d5",
+      "m6",
+      "M6",
+      "M7"
+    ],
     "minor": true,
     "writtenIn": "plain",
     "name": {
@@ -323,7 +439,20 @@
   {
     "id": "chromatic",
     "family": "symmetric",
-    "intervals": ["r", "m2", "M2", "m3", "M3", "P4", "A4", "P5", "m6", "M6", "m7", "M7"],
+    "intervals": [
+      "r",
+      "m2",
+      "M2",
+      "m3",
+      "M3",
+      "P4",
+      "A4",
+      "P5",
+      "m6",
+      "M6",
+      "m7",
+      "M7"
+    ],
     "minor": false,
     "writtenIn": "plain",
     "name": {
@@ -338,7 +467,15 @@
   {
     "id": "harmonicMajor",
     "family": "other",
-    "intervals": ["r", "M2", "M3", "P4", "P5", "m6", "M7"],
+    "intervals": [
+      "r",
+      "M2",
+      "M3",
+      "P4",
+      "P5",
+      "m6",
+      "M7"
+    ],
     "minor": false,
     "fingering": "major",
     "name": {
@@ -353,7 +490,15 @@
   {
     "id": "hungarian",
     "family": "other",
-    "intervals": ["r", "M2", "m3", "A4", "P5", "m6", "M7"],
+    "intervals": [
+      "r",
+      "M2",
+      "m3",
+      "A4",
+      "P5",
+      "m6",
+      "M7"
+    ],
     "minor": true,
     "noChords": true,
     "name": {
@@ -368,7 +513,16 @@
   {
     "id": "bebopMajor",
     "family": "other",
-    "intervals": ["r", "M2", "M3", "P4", "P5", "A5", "M6", "M7"],
+    "intervals": [
+      "r",
+      "M2",
+      "M3",
+      "P4",
+      "P5",
+      "A5",
+      "M6",
+      "M7"
+    ],
     "minor": false,
     "name": {
       "en": "Bebop major",
@@ -382,7 +536,16 @@
   {
     "id": "bebopDominant",
     "family": "other",
-    "intervals": ["r", "M2", "M3", "P4", "P5", "M6", "m7", "M7"],
+    "intervals": [
+      "r",
+      "M2",
+      "M3",
+      "P4",
+      "P5",
+      "M6",
+      "m7",
+      "M7"
+    ],
     "minor": false,
     "writtenIn": 3,
     "name": {

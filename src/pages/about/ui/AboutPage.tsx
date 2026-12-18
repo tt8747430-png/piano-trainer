@@ -10,7 +10,7 @@ import { SettingsScreen } from '@/widgets/settings-screen'
 export function AboutPage() {
   const { t } = useTranslation(['settings', 'common'])
   const locale = useLocale()
-  const credits = documentOf('credits')?.credits ?? []
+  const credits = documentOf('credits').credits ?? []
   return (
     <SettingsScreen title={t('aboutPage.title')}>
       <div className="flex items-center gap-4">

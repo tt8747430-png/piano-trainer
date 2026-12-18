@@ -53,8 +53,14 @@ function entry(quality: ChordQuality): QualityEntry {
   return found
 }
 
+function qualityOf(quality: ChordQuality) {
+  const found = QUALITIES.get(quality)
+  if (!found) throw new Error(`No chord quality "${quality}"`)
+  return found
+}
+
 export const qualityName = (quality: ChordQuality, locale: Language): string =>
-  QUALITIES.get(quality)?.name[locale] ?? quality
+  qualityOf(quality).name[locale]
 
 export const availableTensions = (quality: ChordQuality): readonly LabelledInterval[] =>
   (QUALITIES.get(quality)?.tensions ?? []).map((name) => INTERVALS[name])

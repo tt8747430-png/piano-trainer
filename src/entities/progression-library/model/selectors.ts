@@ -81,4 +81,4 @@ export const libraryByStyle = (): readonly {
 export const progressionStyles = () => groupsOf('progression-style')
 
 export const progressionStyleName = (style: ProgressionStyle, locale: keyof LocalText): string =>
-  groupName('progression-style', style)?.[locale] ?? style
+  groupName('progression-style', style)[locale]

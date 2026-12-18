@@ -22,5 +22,8 @@ export const groupsOf = (of: GroupList): readonly Group[] => lists().byList.get(
 export const isGroupIn = (of: GroupList, key: unknown): key is string =>
   typeof key === 'string' && lists().ids.has(groupRowId(of, key))
 
-export const groupName = (of: GroupList, key: string): LocalText | undefined =>
-  groupsOf(of).find((group) => group.key === key)?.name
+export function groupName(of: GroupList, key: string): LocalText {
+  const group = groupsOf(of).find((each) => each.key === key)
+  if (!group) throw new Error(`No ${of} group "${key}"`)
+  return group.name
+}

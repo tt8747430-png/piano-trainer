@@ -26,8 +26,14 @@ export const tempoTermOf = (word: TempoWord): TempoTerm | undefined => BY_WORD.g
 export const tempoTermWritten = (text: string): TempoTerm | undefined =>
   BY_TEXT.get(text.trim().toLowerCase())
 
+function termOf(word: TempoWord): TempoTerm {
+  const term = BY_WORD.get(word)
+  if (!term) throw new Error(`No tempo word "${word}"`)
+  return term
+}
+
 export const tempoWordName = (word: TempoWord, locale: Language): string =>
-  BY_WORD.get(word)?.name[locale] ?? word
+  termOf(word).name[locale]
 
 const TEMPO_LADDER: readonly TempoTerm[] = TEMPO_TERMS.filter(
   (term) => term.ladder === true && term.from !== undefined,

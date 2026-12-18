@@ -54,7 +54,7 @@ export const exercisesOnShelf = (shelf: ExerciseShelf): readonly Exercise[] =>
   groupsOnShelf(shelf).flatMap(({ key }) => exercisesIn(key))
 
 export const exerciseGroupName = (group: ExerciseGroup, locale: keyof LocalText): string =>
-  groupName('exercise-group', group)?.[locale] ?? group
+  groupName('exercise-group', group)[locale]
 
 export const exerciseShelfName = (shelf: ExerciseShelf, locale: keyof LocalText): string =>
-  groupName('exercise-shelf', shelf)?.[locale] ?? shelf
+  groupName('exercise-shelf', shelf)[locale]
