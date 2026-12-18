@@ -10,7 +10,7 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T6] lessons and courses, then cleanup-audit.md in full
-- Reached: id agent + review agent running; building develop
+- Reached: audit F recorded (b8ee12e4f); build passes; waiting on the id-migration and review agents
 - Checklist: Whole plan 7/36 (22%) · now T6
 - Steps: Songs: no personal list left (3 leftovers) (100%); ItemRef and per-kind id migration (25%); One Collection for folders (0%); Code review of T1 to T6, fix findings (0%); Deploy: database migrations, merge to main (0%)
 

@@ -48,6 +48,9 @@ own/my/mine/made names). What follows is the order and what is left.
    library is view state, not folders: home, archive and trash for songs; order, names and hidden for practice
    places. Each store moves by a tested step (folders → collections; placed/sequence → each collection's items; a
    voicing's folder name → a voicing collection). One kit part shows a collection row for every library.
+   Screens keep the canvas's behaviour (boards Voicings, Progressions, Accompaniment, Songs): a voicing collection is
+   made by typing a new name in Move to folder and is dropped when its last voicing leaves; practice and song
+   folders are made with New folder and stay when empty. The change is in the model, not in what the learner sees.
 
 Not in T6: songs and progressions as one kind (T7).
 
