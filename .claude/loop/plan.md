@@ -10,11 +10,12 @@ never stop) is the `work-loop` skill; finished items move to `done.md`. The hist
 - Session: cb71ef1c-a431-4a3f-a34e-ea8b275553ae
 - Area: `consolidation`
 - Item: [consolidation-T8] The song in the Dorico format, everything a Dorico project saves
-- Reached: resumed after the owner's question; checking and pushing the tempo merge
+- Reached: step 2 complete and pushed; next: step 3 spans (agent)
 - Checklist: Whole plan 9/37 (24%) · now T8
-- Steps: Read Dorico's data model and today's song model (100%); Write T8 end state and order in t8-plan (100%); Bar marks and sections as labels (100%); Meter and key at any bar (80%); Voices 3-4, slurs and hairpins as spans (50%); Pages, flows, versions, instrument changes (0%)
+- Steps: Read Dorico's data model and today's song model (100%); Write T8 end state and order in t8-plan (100%); Bar marks and sections as labels (100%); Meter and key at any bar (100%); Voices 3-4, slurs and hairpins as spans (50%); Pages, flows, versions, instrument changes (0%)
 
 ## The owner's asks, verbatim (open)
+- [ ] (owner, 2026-12-18; local session) "When you wait for a command and I don't respond, that's not a reason to stop because I may not be available. Therefore, you can continue. You should maybe think whether you really need to ask me or not." (Standing: only "stop" stops; interrupted or unanswered = decide and continue.)
 - [ ] (owner, 2026-12-18; local session) "Report your whole progress." / "Hey, why did you stop?" (Answer: a stopped command carries an instruction to wait; the loop was paused, now resumed.)
 - [ ] (owner, 2026-12-18; local session) "Yes, continue and continue reporting."
 - [ ] (owner, 2026-12-18; local session) "And when will you? What is the point of the T7 and T8?" (Answer: push main after the Vercel limit resets, about 2026-12-19 16:45; T7 = one music model so every feature works for songs, progressions and chord sheets alike; T8 = the song model holds what a Dorico project saves, which T9-T11 build on.)
