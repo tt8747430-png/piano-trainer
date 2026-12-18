@@ -4,8 +4,10 @@ import {
   readSharedSong,
   savedHeader,
   songTitle,
+  sectionToken,
   TITLE_MAX,
-  type Section,
+  wordsToken,
+  type SectionMark,
   type SharedSong,
 } from '@/entities/piece'
 import {
@@ -27,7 +29,7 @@ import {
   type Key,
 } from '@/shared/lib/music'
 
-export function sectionHead(name: string | null): Omit<Section, 'lines'> {
+export function sectionHead(name: string | null): SectionMark {
   if (name === null) return { kind: 'verse' }
   const [, word = name, number] = /^(.*?)\s*(\d+)?$/.exec(name.trim()) ?? []
   const kind = sectionKindNamed(word)
@@ -91,7 +93,6 @@ export interface ChartSong {
 
 interface WrittenLine {
   readonly bars: readonly string[]
-  readonly words: readonly string[]
 }
 
 const copies = <T>(times: number, made: () => readonly T[]): T[] =>
@@ -123,14 +124,15 @@ export function songOfPastedChart(
   const key = transposedKey(written, pitchClass(soundingShift(chart)))
   const symbol = (chord: Chord) => soundingSymbol(chord, written, key)
   const lineOf = (line: PastedLine): WrittenLine | null => {
-    const bars = line.slots.flatMap((slot) => (slot.chord ? [symbol(slot.chord)] : []))
-    if (bars.length !== line.slots.length) return null
-    return {
-      bars,
-      words: line.slots.map((slot) => (slot.hyphen ? `${slot.words}-` : slot.words)),
-    }
+    const bars = line.slots.flatMap((slot) => {
+      if (!slot.chord) return []
+      const words = slot.hyphen ? `${slot.words}-` : slot.words
+      return [words ? `${symbol(slot.chord)} ${wordsToken(words)}` : symbol(slot.chord)]
+    })
+    return bars.length === line.slots.length ? { bars } : null
   }
-  const sectionOf = (section: PastedSection): Section | null => {
+  const lineText = ({ bars }: WrittenLine): string => bars.join(' ')
+  const sectionOf = (section: PastedSection): string[] | null => {
     const read = section.lines.map(lineOf)
     if (read.some((line) => line === null)) return null
     const lines = read.flatMap((line, at) => {
@@ -138,13 +140,10 @@ export function songOfPastedChart(
       if (!line) return []
       return section.times > 1 ? copies(times, () => [line]) : signed([line], times)
     })
-    const laid = signed(lines, section.times)
-    const words = laid.map((line) => line.words)
-    return {
-      ...sectionHead(section.name),
-      lines: laid.map((line) => line.bars.join(' ')),
-      ...(words.some((line) => line.some((each) => each !== '')) ? { words } : {}),
-    }
+    const laid = signed(lines, section.times).map(lineText)
+    return laid.map((line, at) =>
+      at === 0 ? `${sectionToken(sectionHead(section.name))} ${line}` : line,
+    )
   }
   const sections = chart.sections.filter((section) => section.lines.length > 0).map(sectionOf)
   if (sections.length === 0 || sections.some((section) => section === null)) return null
@@ -155,7 +154,7 @@ export function songOfPastedChart(
     meter: '4/4',
     tempo: 80,
     pattern: defaultPattern('song'),
-    sections: sections.flatMap((section) => section ?? []),
+    lines: sections.flatMap((section) => section ?? []),
     ...(header ? { header } : {}),
   })
   return song ? { key, song } : null

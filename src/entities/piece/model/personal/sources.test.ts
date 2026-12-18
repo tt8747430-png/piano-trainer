@@ -11,7 +11,7 @@ const music: PieceMusic = {
   meter: '4/4',
   tempo: 80,
   pattern: 'r1',
-  sections: [{ kind: 'verse', lines: ['C . . . |'] }],
+  lines: ['{verse} C . . . |'],
 }
 
 function songsOnDevice() {

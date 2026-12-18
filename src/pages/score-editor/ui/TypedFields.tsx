@@ -220,7 +220,7 @@ export function SectionWordsField({ anchor }: { anchor: HTMLElement | null }) {
   const { actions } = useScoreEditorContext()
   const locale = useLocale()
   const section = useEditorState(({ draft, caret }) => barAt(draft, caret).section)
-  const detail = useEditorState(({ draft }) => draft.sections[section]?.heading.detail)
+  const detail = useEditorState(({ draft }) => draft.sections[section]?.mark.detail)
   const shown = detail ? localText(detail, locale) : ''
   const write = (text: string) => {
     if (text.trim() !== shown) actions.dispatch({ type: 'sectionWords', section, words: text })

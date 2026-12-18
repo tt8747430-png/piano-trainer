@@ -183,7 +183,7 @@ describe('danglingLinks', () => {
           tempo: 90,
           pattern: 'M1',
           source: { book: 'hymnal' },
-          sections: [{ kind: 'verse', pattern: 'M7', lines: ['C | F'] }],
+          lines: ['{verse pattern=M7} C | F'],
         },
       },
       linking({ opens: 'exercise', exercise: 'trills' }),
@@ -204,7 +204,7 @@ describe('danglingLinks', () => {
       { kind: 'pattern', id: 'M2', field: 'group', to: 'collection nowhere' },
       { kind: 'progression', id: 'axis', field: 'pattern', to: 'pattern M9' },
       { kind: 'piece', id: 'tune', field: 'source.book', to: 'collection hymnal' },
-      { kind: 'piece', id: 'tune', field: 'sections.0.pattern', to: 'pattern M7' },
+      { kind: 'piece', id: 'tune', field: 'lines.0', to: 'pattern M7' },
       {
         kind: 'lesson',
         id: 'links',
@@ -278,7 +278,7 @@ describe('danglingLinks', () => {
       meter: '4/4',
       tempo: 90,
       pattern: 'M1',
-      sections: [{ kind: 'verse', lines: ['C | F'] }],
+      lines: ['{verse} C | F'],
     }
     const rows: ContentRow[] = [
       ...GROUPS,

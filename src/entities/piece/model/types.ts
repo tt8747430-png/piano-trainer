@@ -2,53 +2,27 @@ import type { FolderLook } from '@/entities/library/@x/piece'
 import type { PatternId } from '@/entities/pattern/@x/piece'
 import type { LocalText } from '@/shared/i18n'
 import {
-  LETTERS,
   parseKey,
   type ChordSize,
   type Clef,
   type Key,
-  type Letter,
   type Meter,
   type OtherVoice,
   type TempoUnit,
 } from '@/shared/lib/music'
-import type { SectionKind } from '@/shared/lib/arrangement'
 import type { Recording } from '@/shared/lib/schedule'
 import type { StaffId } from '@/shared/lib/notation'
 import type { PieceMusic } from './music'
 import type { LayoutFormat, NotationRules } from './piece-layout'
 import type { ScoreHeader } from './score-header'
+import type { KeyText } from './key-text'
 
 export type PieceId = string
-
-export type KeyText = `${Letter}${'' | '#' | 'b'}${'' | 'm'}` | 'open'
-
-export const KEY_TEXTS: readonly KeyText[] = [
-  'open',
-  ...LETTERS.flatMap((letter) =>
-    (['', '#', 'b'] as const).flatMap((sign) =>
-      (['', 'm'] as const).map((mode): KeyText => `${letter}${sign}${mode}`),
-    ),
-  ),
-]
-
-export interface Section {
-  readonly kind: SectionKind
-  readonly n?: number
-  readonly label?: string
-  readonly last?: boolean
-  readonly detail?: LocalText
-  readonly key?: KeyText
-  readonly meter?: Meter
-  readonly pattern?: PatternId
-  readonly lines: readonly string[]
-  readonly words?: readonly (readonly string[])[]
-}
 
 export interface Harmony {
   readonly id: string
   readonly name: LocalText
-  readonly sections: Readonly<Record<number, readonly string[]>>
+  readonly lines: Readonly<Record<number, string>>
 }
 
 export interface Source {
@@ -132,7 +106,7 @@ export interface PublishedVersion {
 
 export interface ChartPiece extends PieceCommon {
   readonly kind: 'song' | 'study'
-  readonly sections: readonly Section[]
+  readonly lines: readonly string[]
   readonly staves?: readonly PieceStaff[]
   readonly leadSheet?: boolean
   readonly hands?: Hands
@@ -161,7 +135,7 @@ export const lyricsStaff = (piece: Pick<ChartPiece, 'staves' | 'lyricsOn'>): Lyr
 export interface DegreePiece extends PieceCommon {
   readonly kind: 'song'
   readonly chordSize: { readonly default: ChordSize; readonly choosable: boolean }
-  readonly progression: string | readonly Section[]
+  readonly progression: string | readonly string[]
 }
 
 export type Piece = ChartPiece | DegreePiece

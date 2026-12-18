@@ -3,7 +3,7 @@ import { createPiecesStore, selectSongVersions, type PieceMusic } from '@/entiti
 import { createMemoryStorage } from '@/shared/lib'
 import { deleteSongVersion, saveVersionMusic } from './song-versions'
 
-const music: PieceMusic = { key: 'C', meter: '6/8', tempo: 90, pattern: 'r1', sections: [] }
+const music: PieceMusic = { key: 'C', meter: '6/8', tempo: 90, pattern: 'r1', lines: [] }
 
 describe('editing a published version', () => {
   it('keeps your edit as your copy, and Restore takes it away again', () => {

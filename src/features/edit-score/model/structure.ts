@@ -3,17 +3,15 @@ import {
   withEveryStaff,
   type Draft,
   type DraftBar,
-  type DraftHeading,
+  type SectionMark,
   type DraftNote,
   type DraftSection,
 } from '@/entities/piece'
 
-export type Heading = DraftHeading
-
 export interface Slot {
   readonly bar: DraftBar
   readonly newLine: boolean
-  readonly newSection: Heading | null
+  readonly newSection: SectionMark | null
 }
 
 export function slotsOf(draft: Draft): Slot[] {
@@ -22,18 +20,18 @@ export function slotsOf(draft: Draft): Slot[] {
       line.map((bar, b) => ({
         bar,
         newLine: b === 0,
-        newSection: l === 0 && b === 0 ? section.heading : null,
+        newSection: l === 0 && b === 0 ? section.mark : null,
       })),
     ),
   )
 }
 
 function sectionsOf(slots: readonly Slot[]): DraftSection[] {
-  const sections: { heading: Heading; lines: DraftBar[][] }[] = []
+  const sections: { mark: SectionMark; lines: DraftBar[][] }[] = []
   for (const slot of slots) {
     const current = sections.at(-1)
     if (slot.newSection || !current) {
-      sections.push({ heading: slot.newSection ?? { kind: 'verse' }, lines: [[slot.bar]] })
+      sections.push({ mark: slot.newSection ?? { kind: 'verse' }, lines: [[slot.bar]] })
     } else if (slot.newLine) {
       current.lines.push([slot.bar])
     } else {

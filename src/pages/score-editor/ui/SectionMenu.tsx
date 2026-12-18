@@ -17,7 +17,7 @@ export function SectionMenu({
   const { t } = useTranslation(['editor', 'piece'])
   const locale = useLocale()
   const { actions, view } = useScoreEditorContext()
-  const kind = useEditorState((state) => state.draft.sections[section]?.heading.kind)
+  const kind = useEditorState((state) => state.draft.sections[section]?.mark.kind)
   const start = useEditorState(
     (state) => barsOf(state.draft).find((bar) => bar.section === section)?.start ?? 0,
   )

@@ -9,7 +9,7 @@ import {
   type LyricsStaff,
   type Draft,
   type DraftBar,
-  type DraftHeading,
+  type SectionMark,
   type DraftNote,
   type DraftSection,
   type DraftStaff,
@@ -46,7 +46,7 @@ const sameKey = (a: Key, b: Key) => keySignature(a) === keySignature(b) && a.min
 
 interface Form {
   readonly sections: readonly { readonly start: number; readonly lines: readonly number[] }[]
-  readonly headings: readonly DraftHeading[]
+  readonly marks: readonly SectionMark[]
 }
 
 function formOf(score: ReadScore): {
@@ -66,7 +66,7 @@ function formOf(score: ReadScore): {
       return { start: at, lines: section.lines }
     })
     return {
-      form: { sections, headings: data.sections.map((section) => section.heading) },
+      form: { sections, marks: data.sections.map((section) => section.heading) },
       pattern: data.pattern,
       methods: new Map(data.methods.map(([bar, chord, method]) => [`${bar} ${chord}`, method])),
       own: true,
@@ -119,7 +119,7 @@ function foundForm(score: ReadScore): Form {
     return { start, lines }
   })
   let letter = 0
-  const headings = starts.map(({ rehearsal }): DraftHeading => {
+  const marks = starts.map(({ rehearsal }): SectionMark => {
     const words = rehearsal?.trim() ?? ''
     const kind = sectionKindNamed(words, SONG_SECTION_KINDS)
     if (kind) return { kind }
@@ -129,7 +129,7 @@ function foundForm(score: ReadScore): Form {
     letter += 1
     return { kind: 'part', label }
   })
-  return { sections, headings }
+  return { sections, marks }
 }
 
 function barChords(
@@ -248,13 +248,13 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
   let meter: Meter = score.meter
   const sounding: { chord?: Chord } = {}
   const sections: DraftSection[] = form.sections.map((section, s) => {
-    const heading = form.headings[s] ?? { kind: 'verse' }
+    const mark = form.marks[s] ?? { kind: 'verse' }
     const firstBar = score.bars[section.start]
     if (firstBar?.key) key = firstBar.key
     if (firstBar?.meter) meter = firstBar.meter
     const ownKey = !sameKey(key, score.key) ? { key: keyText(key) } : {}
     const ownMeter = meter !== score.meter ? { meter } : {}
-    const { key: _key, meter: _meter, ...named } = heading
+    const { key: _key, meter: _meter, ...named } = mark
     let index = section.start
     const lines = section.lines.map((count) =>
       Array.from({ length: count }, (): DraftBar => {
@@ -280,7 +280,7 @@ export function draftOfScore(score: ReadScore): { draft: Draft; leftOut: LeftCou
         }
       }),
     )
-    return { heading: own ? heading : { ...named, ...ownKey, ...ownMeter }, lines }
+    return { mark: own ? mark : { ...named, ...ownKey, ...ownMeter }, lines }
   })
 
   const tempo = score.tempo ?? NEW_SONG_TEMPO

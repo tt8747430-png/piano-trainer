@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest'
 import type { PieceMusic } from './music'
 import { isVersionRef, publishedOfVersion, songVersionsOf } from './song-versions'
 
-const music: PieceMusic = { key: 'C', meter: '4/4', tempo: 90, pattern: 'r1', sections: [] }
+const music: PieceMusic = { key: 'C', meter: '4/4', tempo: 90, pattern: 'r1', lines: [] }
 const readMusic = (saved: unknown) => (saved === undefined ? null : music)
 
 describe('published versions', () => {

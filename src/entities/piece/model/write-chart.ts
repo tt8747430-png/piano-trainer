@@ -1,6 +1,7 @@
 import type { ChartBar, ChartChord } from '@/shared/lib/arrangement'
 import { beatsText } from './beats'
-import { HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './parse-chart'
+import { HIDDEN_CHORD, JUMP_TOKENS, NO_CHORD } from './bar-tokens'
+import { wordsToken } from './section-mark'
 import {
   endingPasses,
   beatsPerBar,
@@ -44,6 +45,14 @@ function chordsText(bar: ChartBar, meter: Meter): string {
     .join('-')
 }
 
+function wordsText(bar: ChartBar): string[] {
+  const words = bar.chords.map(({ words }) =>
+    words ? `${words.text}${words.hyphen ? '-' : ''}` : '',
+  )
+  const last = words.findLastIndex((text) => text !== '')
+  return words.slice(0, last + 1).map(wordsToken)
+}
+
 export function writeBar(bar: ChartBar, meter: Meter): string {
   const chords = chordsText(bar, meter)
   return [
@@ -59,6 +68,7 @@ export function writeBar(bar: ChartBar, meter: Meter): string {
     ...(bar.multiRest ? [`Rest${bar.multiRest}`] : []),
     ...(bar.ending ? [`[${endingPasses(bar)}`] : []),
     chords,
+    ...wordsText(bar),
     ...(bar.barline
       ? [`${END_TOKEN[bar.barline]}${bar.barline === 'repeat' && bar.times ? `x${bar.times}` : ''}`]
       : []),

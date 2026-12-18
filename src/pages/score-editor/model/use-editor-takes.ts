@@ -79,7 +79,7 @@ export interface EditorTakes {
 
 const gridBars = (draft: Draft): GridBar[] =>
   barsOf(draft).map(({ start, bar, section }) => {
-    const meter = draft.sections[section]?.heading.meter
+    const meter = draft.sections[section]?.mark.meter
     return { startTick: start, beats: bar.ticks / TICKS_PER_BEAT, ...(meter ? { meter } : {}) }
   })
 

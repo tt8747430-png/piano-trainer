@@ -1,94 +1,46 @@
 import { isMethodCode, type MethodCode } from '@/entities/pattern/@x/piece'
 import type { Chart, ChartBar, ChartChord, WrittenHands } from '@/shared/lib/arrangement'
 import {
-  endingOfNumbers,
   beatsPerBar,
   beatsToTicks,
   ChordSymbolError,
-  MULTI_REST,
-  BAR_NUMBERS,
   parseChordSymbol,
   parseKey,
   TICKS_PER_BEAT,
   type BarMarks,
   type Chord,
   type ChordLook,
-  type Jump,
   type Key,
   type Meter,
   type Syllable,
 } from '@/shared/lib/music'
+import {
+  END_TOKENS,
+  endingRun,
+  HIDDEN_CHORD,
+  multiRest,
+  NO_CHORD,
+  numberFrom,
+  repeatTimes,
+  START_TOKENS,
+} from './bar-tokens'
 import { MAX_BEATS, readBeats, ticksIn } from './beats'
 import { ContentError, type ContentPosition } from './content-error'
 import { HAND_IDS, parseHandClefs, parseHands, type HandBar, type ReadHands } from './parse-hands'
 import { parseStaffClefs } from './parse-staff'
+import {
+  isSectionToken,
+  lineMark,
+  lineTokens,
+  markedSections,
+  readSectionMark,
+  wordsOfToken,
+} from './section-mark'
 import { pieceKey, type ChartPiece } from './types'
 
 type Fail = (problem: string) => never
 
-export const JUMP_TOKENS: Readonly<Record<Jump, string>> = {
-  dc: 'DC',
-  'dc-fine': 'DC.Fine',
-  'dc-coda': 'DC.Coda',
-  ds: 'DS',
-  'ds-fine': 'DS.Fine',
-  'ds-coda': 'DS.Coda',
-}
-
-const END_TOKENS: Readonly<Record<string, BarMarks>> = {
-  ':|': { barline: 'repeat' },
-  '||': { barline: 'double' },
-  '|.': { barline: 'final' },
-  Dashed: { barline: 'dashed' },
-  Dotted: { barline: 'dotted' },
-  Heavy: { barline: 'heavy' },
-  ...Object.fromEntries(Object.entries(JUMP_TOKENS).map(([jump, token]) => [token, { jump }])),
-  Fine: { fine: true },
-  ToCoda: { toCoda: true },
-  Ferm: { barFermata: true },
-}
-function repeatTimes(token: string): BarMarks | undefined {
-  const times = /^:\|x([3-9])$/.exec(token)?.[1]
-  return times ? { barline: 'repeat', times: Number(times) } : undefined
-}
-
-function endingRun(token: string): BarMarks | undefined {
-  const run = /^\[(\d)-(\d)$/.exec(token)
-  const read = run ? endingOfNumbers(`${run[1]}-${run[2]}`) : null
-  return read?.endingTo === undefined ? undefined : read
-}
-
-const START_TOKENS: Readonly<Record<string, BarMarks>> = {
-  '|:': { repeatStart: true },
-  '[1': { ending: 1 },
-  '[2': { ending: 2 },
-  '[3': { ending: 3 },
-  '[4': { ending: 4 },
-  Segno: { segno: true },
-  Reh: { rehearsalMark: true },
-  Coda: { coda: true },
-  Page: { pageBreak: true },
-  Mvt: { movement: true },
-  Uncounted: { uncounted: true },
-  '%': { barRepeat: 1 },
-  '%%': { barRepeat: 2 },
-  '%%%%': { barRepeat: 4 },
-}
-
-function numberFrom(token: string): BarMarks | undefined {
-  const number = Number(/^No(\d+)$/.exec(token)?.[1])
-  return number >= BAR_NUMBERS.from && number <= BAR_NUMBERS.to ? { numberFrom: number } : undefined
-}
-
-function multiRest(token: string): BarMarks | undefined {
-  const count = Number(/^Rest(\d+)$/.exec(token)?.[1])
-  return count >= MULTI_REST.from && count <= MULTI_REST.to ? { multiRest: count } : undefined
-}
-
 export const MOST_BARS_IN_AN_ODD_BAR = 4
-
-export const NO_CHORD = '_'
-export const HIDDEN_CHORD = '_'
 
 interface WrittenChord {
   readonly chord: Chord | null
@@ -186,22 +138,21 @@ function sectionKey(piece: ChartPiece, text: string, s: number): Key {
 
 const sectionMeter = (piece: ChartPiece, meter: Meter | undefined): Meter => meter ?? piece.meter
 
-const sungWords = (text: string | undefined): Syllable | undefined => {
+const sungWords = (text: string): Syllable | undefined => {
   if (!text) return undefined
   const hyphen = text.length > 1 && text.endsWith('-')
   return { text: hyphen ? text.slice(0, -1) : text, hyphen, held: 0 }
 }
 
-function withWords(bars: readonly ChartBar[], words: readonly string[] | undefined): ChartBar[] {
-  if (!words) return [...bars]
-  let at = 0
-  return bars.map((bar) => ({
+function withWords(bar: ChartBar, words: readonly string[], fail: Fail): ChartBar {
+  if (words.length > bar.chords.length) fail(`more words than chords in a bar`)
+  return {
     ...bar,
-    chords: bar.chords.map((chord) => {
-      const sung = sungWords(words[at++])
+    chords: bar.chords.map((chord, i) => {
+      const sung = sungWords(words[i] ?? '')
       return sung ? { ...chord, words: sung } : chord
     }),
-  }))
+  }
 }
 
 export function parseChart(piece: ChartPiece): Chart {
@@ -211,16 +162,34 @@ export function parseChart(piece: ChartPiece): Chart {
       throw new ContentError(piece.id, position, problem)
     }
   const places: HandBar[] = []
-  const meters = piece.sections.map((section) => sectionMeter(piece, section.meter))
-  const sections = piece.sections.map((section, s) => ({
-    key: section.key === undefined ? null : sectionKey(piece, section.key, s),
+  if (piece.lines.length > 0 && lineMark(piece.lines[0] ?? '') === null)
+    failAt({ line: 1 })('the first line starts no section')
+  const marked = markedSections(piece.lines)
+  const meters = marked.map(({ mark }) => sectionMeter(piece, mark.meter))
+  const sections = marked.map(({ mark, lines }, s) => ({
+    key: mark.key === undefined ? null : sectionKey(piece, mark.key, s),
     meter: meters[s] === piece.meter ? undefined : meters[s],
-    lines: section.lines.map((line, l) => {
+    lines: lines.map((line, l) => {
       const fail: Fail = failAt({ section: s + 1, line: l + 1 })
-      const tokens = line.split(/\s+/).filter(Boolean)
+      const tokens = lineTokens(line)
       const bars: ChartBar[] = []
+      const words: string[][] = []
       let before: BarMarks = {}
-      for (const token of tokens) {
+      tokens.forEach((token, t) => {
+        if (isSectionToken(token)) {
+          if (t > 0 || readSectionMark(token) === null)
+            fail(
+              t > 0 ? `a section starts a line: "${token}"` : `cannot read the section "${token}"`,
+            )
+          return
+        }
+        const sung = wordsOfToken(token)
+        if (sung !== null) {
+          if (bars.length === 0 || Object.keys(before).length > 0)
+            fail(`words before any bar: "${token}"`)
+          words[bars.length - 1]?.push(sung)
+          return
+        }
         const end = END_TOKENS[token] ?? repeatTimes(token)
         if (end) {
           const last = bars.at(-1)
@@ -228,7 +197,7 @@ export function parseChart(piece: ChartPiece): Chart {
           if (Object.keys(end).some((mark) => mark in last))
             fail(`two of a kind after one bar: "${token}"`)
           bars[bars.length - 1] = { ...last, ...end }
-          continue
+          return
         }
         const start =
           START_TOKENS[token] ?? endingRun(token) ?? multiRest(token) ?? numberFrom(token)
@@ -236,18 +205,19 @@ export function parseChart(piece: ChartPiece): Chart {
           if (Object.keys(start).some((mark) => mark in before))
             fail(`two of a kind before one bar: "${token}"`)
           before = { ...before, ...start }
-          continue
+          return
         }
         const position = { section: s + 1, line: l + 1, bar: bars.length + 1 }
         const meterBeats = beatsPerBar(meters[s] ?? piece.meter)
-        const read = readBar(token, meterBeats, failAt(position))
-        places.push({ ticks: beatsToTicks(read.beats), position })
-        bars.push({ ...before, ...read })
+        const bar = readBar(token, meterBeats, failAt(position))
+        places.push({ ticks: beatsToTicks(bar.beats), position })
+        bars.push({ ...before, ...bar })
+        words.push([])
         before = {}
-      }
+      })
       if (Object.keys(before).length > 0) fail('a repeat or ending with no bar after it')
       if (bars.length === 0) fail('empty line')
-      return withWords(bars, section.words?.[l])
+      return bars.map((bar, b) => withWords(bar, words[b] ?? [], fail))
     }),
   }))
   const hands = parseHands(piece, places)

@@ -3,6 +3,7 @@ import { defaultPattern } from '@/entities/pattern'
 import {
   keyText,
   readMusic,
+  sectionToken,
   writeBar,
   writeHand,
   writeStaff,
@@ -62,7 +63,7 @@ export function exampleMusic(block: NotesBlock): PieceMusic {
     meter,
     tempo: 72,
     pattern: defaultPattern('song'),
-    sections: [{ kind: 'verse', lines: [bars.map(() => bar).join(' ')] }],
+    lines: [[sectionToken({ kind: 'verse' }), ...bars.map(() => bar)].join(' ')],
     ...(lower === null
       ? {
           staves: [

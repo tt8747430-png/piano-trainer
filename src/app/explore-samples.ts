@@ -7,7 +7,7 @@ const chart = (title: string, key: string, line: string) => ({
   meter: '4/4',
   tempo: 90,
   pattern: firstPattern(),
-  sections: [{ kind: 'verse', lines: [line] }],
+  lines: [`{verse} ${line}`],
 })
 
 export const createSamplePublicLibrary = (): PublicLibrary =>

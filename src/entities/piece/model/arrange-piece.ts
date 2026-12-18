@@ -19,6 +19,7 @@ import { withClef } from '@/shared/lib/notation'
 import { chartOf, harmonyChart, hasChartPlan, patternsOfPiece, stavesOf } from './chart'
 import { isDegreePiece, isLeadSheet, pieceKey, type Piece } from './types'
 import type { PracticeChoice } from './practice-choice'
+import { sectionMarks } from './section-mark'
 
 export const defaultPattern = (piece: Piece): PatternChoice =>
   hasChartPlan(piece) ? 'chart' : piece.pattern
@@ -90,10 +91,8 @@ function arrangeOptions(piece: Piece, choice: PracticeChoice, patterns: Patterns
           methods: methodPatterns(),
           sections: isDegreePiece(piece)
             ? []
-            : piece.sections.map((section) =>
-                section.pattern
-                  ? requirePattern(catalogPatterns, section.pattern).pattern
-                  : undefined,
+            : sectionMarks(piece.lines).map((mark) =>
+                mark.pattern ? requirePattern(catalogPatterns, mark.pattern).pattern : undefined,
               ),
         }
       : {}),

@@ -27,7 +27,7 @@ const music = {
   meter: '4/4',
   tempo: 80,
   pattern: 'r1',
-  sections: [{ kind: 'verse', lines: ['C F G C'] }],
+  lines: ['{verse} C F G C'],
 }
 
 const everyRule = {
@@ -136,7 +136,7 @@ describe('the step from pieces 28 to 29', () => {
       }),
     })
     const store = createPiecesStore({ storage, otherTabs: new EventTarget() })
-    expect(PIECES_VERSION).toBe(32)
+    expect(PIECES_VERSION).toBe(33)
     const [song] = store.getState().songs
     expect(song?.notation).toEqual(everyRule)
     expect(song?.layouts).toEqual({ score: { pageSize: 'letter', lyricsPlace: 'above' } })

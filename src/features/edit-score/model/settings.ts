@@ -46,10 +46,10 @@ export function setKey(draft: Draft, key: Key): Draft {
       key,
       sections: draft.sections.map((section) => ({
         ...section,
-        heading:
-          section.heading.key === undefined
-            ? section.heading
-            : { ...section.heading, key: sectionKey(section.heading.key) },
+        mark:
+          section.mark.key === undefined
+            ? section.mark
+            : { ...section.mark, key: sectionKey(section.mark.key) },
         lines: section.lines.map((line) =>
           line.map((bar) => ({
             ...bar,
@@ -79,7 +79,7 @@ const keepingFrom = (
     const was = from[s]
     if (!was) return section
     return {
-      heading: applies.key ? section.heading : was.heading,
+      mark: applies.key ? section.mark : was.mark,
       lines: applies.chords
         ? section.lines
         : section.lines.map((line, l) =>

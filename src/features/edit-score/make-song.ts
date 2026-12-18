@@ -2,6 +2,7 @@ import { defaultPattern } from '@/entities/pattern'
 import {
   keyText,
   type PieceMusic,
+  sectionToken,
   type SongMaking,
   writeBar,
   writeHand,
@@ -131,7 +132,7 @@ export function chartStart(
     ...(tempoUnit && tempoUnit !== '4' ? { tempoUnit } : {}),
     ...(tempoText?.trim() ? { tempoText: tempoText.trim().slice(0, 40) } : {}),
     pattern: defaultPattern('song'),
-    sections: [{ kind: 'verse', lines: [[...first, ...whole.map(() => bar)].join(' ')] }],
+    lines: [[sectionToken({ kind: 'verse' }), ...first, ...whole.map(() => bar)].join(' ')],
     ...(staves.instruments.length > 0
       ? {
           staves: [...staves.instruments]

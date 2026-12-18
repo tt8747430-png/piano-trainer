@@ -16,12 +16,8 @@ interface Held extends Omit<PublicEntry, 'rating' | 'opening'> {
 }
 
 function openingOf(body: unknown): string | undefined {
-  if (typeof body !== 'object' || body === null || !('sections' in body)) return undefined
-  const { sections } = body
-  if (!Array.isArray(sections)) return undefined
-  const first: unknown = sections[0]
-  if (typeof first !== 'object' || first === null || !('lines' in first)) return undefined
-  const { lines } = first
+  if (typeof body !== 'object' || body === null || !('lines' in body)) return undefined
+  const { lines } = body
   const line: unknown = Array.isArray(lines) ? lines[0] : undefined
   return typeof line === 'string' ? line : undefined
 }

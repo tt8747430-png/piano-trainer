@@ -78,9 +78,9 @@ function inMeters(draft: Draft, meters: readonly Meter[], was: readonly Tick[]):
     ...draft,
     meter: song,
     sections: draft.sections.map((section, index) => {
-      const { meter: _own, ...heading } = section.heading
+      const { meter: _own, ...mark } = section.mark
       const meter = meters[index] ?? song
-      return { ...section, heading: meter === song ? heading : { ...heading, meter } }
+      return { ...section, mark: meter === song ? mark : { ...mark, meter } }
     }),
   }
   return barsOf(counted).reduceRight((music, { bar, section }, index) => {

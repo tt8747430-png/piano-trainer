@@ -57,14 +57,14 @@ export interface SheetLineBars {
 
 type UnlabelledLine = Omit<SheetLineBars, 'labels' | 'pickup' | 'numbers'>
 
-const named = ({ meter: _meter, key: _key, ...heading }: DraftSection['heading']) =>
-  JSON.stringify(heading)
+const named = ({ meter: _meter, key: _key, pattern: _pattern, ...mark }: DraftSection['mark']) =>
+  JSON.stringify(mark)
 
-const sameHeading =
+const sameMark =
   (draft: Draft) =>
   (before: number, now: number): boolean => {
-    const a = draft.sections[before]?.heading
-    const b = draft.sections[now]?.heading
+    const a = draft.sections[before]?.mark
+    const b = draft.sections[now]?.mark
     return before === now || (a !== undefined && b !== undefined && named(a) === named(b))
   }
 
@@ -82,7 +82,7 @@ function labelled(draft: Draft, lines: readonly UnlabelledLine[]): SheetLineBars
     const first = line.bars[0]?.index ?? 0
     return {
       ...line,
-      labels: barLabels(bars, first, first + line.bars.length, pickup, sameHeading(draft)),
+      labels: barLabels(bars, first, first + line.bars.length, pickup, sameMark(draft)),
       pickup,
       numbers,
     }
@@ -249,7 +249,7 @@ export function lineMusic(
   const shifts = draft.layouts.score?.labelShifts ?? {}
   const bars = line.bars.map(({ start, bar, section, index: at }, index) => {
     const startTick = start - from
-    const { key: written, meter } = draft.sections[section]?.heading ?? {}
+    const { key: written, meter } = draft.sections[section]?.mark ?? {}
     const key = written === undefined ? null : parseKey(written)
     const holds = (staff: StaffId) =>
       notes.some(

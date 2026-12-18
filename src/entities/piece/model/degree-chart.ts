@@ -1,6 +1,7 @@
 import { chartOf } from './chart'
+import { sectionMarks, sectionToken, type SectionMark } from './section-mark'
 import { writeBar } from './write-chart'
-import type { ChartPiece, DegreePiece, Section } from './types'
+import type { ChartPiece, DegreePiece } from './types'
 
 const charts = new WeakMap<DegreePiece, ChartPiece>()
 
@@ -8,17 +9,17 @@ export function asChartPiece(piece: DegreePiece): ChartPiece {
   const known = charts.get(piece)
   if (known) return known
   const { progression, chordSize: _size, ...common } = piece
-  const headings: readonly Omit<Section, 'lines'>[] =
-    typeof progression === 'string'
-      ? [{ kind: 'verse' }]
-      : progression.map(({ lines: _lines, ...heading }) => heading)
+  const marks: readonly SectionMark[] =
+    typeof progression === 'string' ? [{ kind: 'verse' }] : sectionMarks(progression)
   const chart = chartOf(piece)
   const written: ChartPiece = {
     ...common,
-    sections: chart.sections.map((section, s) => ({
-      ...(headings[s] ?? { kind: 'verse' }),
-      lines: section.lines.map((line) => line.map((bar) => writeBar(bar, piece.meter)).join(' ')),
-    })),
+    lines: chart.sections.flatMap((section, s) =>
+      section.lines.map((line, l) => {
+        const bars = line.map((bar) => writeBar(bar, piece.meter)).join(' ')
+        return l === 0 ? `${sectionToken(marks[s] ?? { kind: 'verse' })} ${bars}` : bars
+      }),
+    ),
   }
   charts.set(piece, written)
   return written

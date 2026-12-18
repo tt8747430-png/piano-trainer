@@ -230,7 +230,7 @@ export function songOfMidi(
         chords: [],
       }))
       return {
-        heading: {
+        mark: {
           kind: 'verse',
           ...(section.meter !== (sections[i - 1]?.meter ?? meter) ? { meter: section.meter } : {}),
         },
