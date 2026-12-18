@@ -6,6 +6,8 @@
 
 alter table public.own_lessons rename to personal_library;
 alter index public.own_lessons_user_updated_idx rename to personal_library_user_updated_idx;
+alter table public.personal_library rename constraint own_lessons_pkey to personal_library_pkey;
+alter table public.personal_library rename constraint own_lessons_user_id_fkey to personal_library_user_id_fkey;
 
 create or replace function public.push_documents(p_table text, p_rows jsonb)
 returns jsonb
