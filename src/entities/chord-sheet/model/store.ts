@@ -21,7 +21,7 @@ import {
 import { CHORD_SHEETS_STEPS } from './steps'
 
 export const CHORD_SHEETS_STORAGE_KEY = 'pt-chord-sheets'
-export const CHORD_SHEETS_VERSION = 4
+export const CHORD_SHEETS_VERSION = 5
 
 export interface ChordSheetsState {
   readonly scratch: ChordSheetEntry

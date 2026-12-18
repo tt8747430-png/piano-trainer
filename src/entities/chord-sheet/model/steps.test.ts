@@ -78,3 +78,31 @@ describe('the chord sheets save, version 3 to 4', () => {
     })
   })
 })
+
+describe('the chord sheets save, version 4 to 5', () => {
+  it('plays a sheet set to one of the learner’s patterns with that pattern’s new id', () => {
+    expect(
+      CHORD_SHEETS_STEPS[4]({
+        scratch: { ...SCRATCH, style: 'pattern:my-2' },
+        sheets: [
+          { ...SAVED, style: 'pattern:my-3' },
+          { ...SAVED, id: 'sheet-2', style: 'pattern:waltz' },
+          { ...SAVED, id: 'sheet-3' },
+        ],
+        nextId: 4,
+      }),
+    ).toEqual({
+      scratch: { ...SCRATCH, style: 'pattern:pattern-2' },
+      sheets: [
+        { ...SAVED, style: 'pattern:pattern-3' },
+        { ...SAVED, id: 'sheet-2', style: 'pattern:waltz' },
+        { ...SAVED, id: 'sheet-3' },
+      ],
+      nextId: 4,
+    })
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(CHORD_SHEETS_STEPS[4]('broken')).toBe('broken')
+  })
+})

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { CHORD_SHEETS_VERSION } from '@/entities/chord-sheet/model/store'
 import { CHORD_SHEETS_STEPS } from '@/entities/chord-sheet/model/steps'
 import { DIAGRAM_INVERSIONS_VERSION } from '@/entities/diagram-inversion/model/store'
+import { DIAGRAM_INVERSIONS_STEPS } from '@/entities/diagram-inversion/model/steps'
 import { LIBRARY_VERSION } from '@/entities/library/model/store'
 import { LIBRARY_STEPS } from '@/entities/library/model/steps'
 import { NOTIFICATIONS_VERSION } from '@/entities/notification/model/store'
@@ -35,7 +36,7 @@ const SAVED_STORES: Readonly<Record<string, readonly SavedStore[]>> = {
     { version: CHORD_SHEETS_VERSION, steps: CHORD_SHEETS_STEPS },
   ],
   '/src/entities/diagram-inversion/model/store.ts': [
-    { version: DIAGRAM_INVERSIONS_VERSION, steps: {} },
+    { version: DIAGRAM_INVERSIONS_VERSION, steps: DIAGRAM_INVERSIONS_STEPS },
   ],
   '/src/entities/library/model/store.ts': [{ version: LIBRARY_VERSION, steps: LIBRARY_STEPS }],
   '/src/entities/notification/model/store.ts': [{ version: NOTIFICATIONS_VERSION, steps: {} }],

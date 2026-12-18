@@ -17,7 +17,7 @@ import {
 import { PERSONAL_STEPS } from './steps'
 
 export const PERSONAL_STORAGE_KEY = 'pt-own-lessons'
-export const PERSONAL_VERSION = 4
+export const PERSONAL_VERSION = 5
 
 export interface PersonalState {
   readonly lessons: readonly Lesson[]

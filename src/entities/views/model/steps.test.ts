@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createViewsStore, VIEWS_STORAGE_KEY, VIEWS_VERSION } from './store'
-import { practicePathsMoved } from './steps'
+import { personalIdsPerKind, practicePathsMoved } from './steps'
 
 const opened = (storage: Storage) => createViewsStore({ storage, otherTabs: new EventTarget() })
 
@@ -62,5 +62,36 @@ describe('the views store’s steps', () => {
 
     store.setState({ views: {}, searchRecent: [] })
     expect(opened(storage).getState()).toEqual({ views: {}, searchRecent: [] })
+  })
+
+  it('renames the learner’s own items in each path and in the pattern and course of a view', () => {
+    expect(
+      personalIdsPerKind({
+        views: {
+          '/play/my-3': { pattern: 'my-2', course: 'own-course-1', key: 'A', place: 'my-1' },
+          '/practice/progressions/mine-4': { key: 'C' },
+          '/practice/accompaniment/patterns/my-2/edit': { tab: 'bass' },
+          '/lessons/own-lesson-1': { panel: 'notes' },
+          '/courses/own-course-1/own-lesson-2': { tempo: 80 },
+          '/play/bz5': { pattern: 'waltz' },
+        },
+        searchRecent: ['my-3'],
+      }),
+    ).toEqual({
+      views: {
+        '/play/song-3': { pattern: 'pattern-2', course: 'course-1', key: 'A', place: 'my-1' },
+        '/practice/progressions/progression-4': { key: 'C' },
+        '/practice/accompaniment/patterns/pattern-2/edit': { tab: 'bass' },
+        '/lessons/lesson-1': { panel: 'notes' },
+        '/courses/course-1/lesson-2': { tempo: 80 },
+        '/play/bz5': { pattern: 'waltz' },
+      },
+      searchRecent: ['my-3'],
+    })
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(personalIdsPerKind('broken')).toBe('broken')
+    expect(personalIdsPerKind({ views: 3 })).toEqual({ views: 3 })
   })
 })

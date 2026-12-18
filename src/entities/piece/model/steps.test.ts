@@ -4,7 +4,9 @@ import { createPiecesStore, PIECES_STORAGE_KEY, PIECES_VERSION } from './store'
 import {
   commonTimeBecomesTimeSymbol,
   leadSheetForHiddenPiano,
+  historyOfPersonalSongIds,
   melodyBecomesStaff,
+  personalSongIds,
   personalSongsAddedLongAgo,
   staffSizeInMillimetres,
 } from './steps'
@@ -89,13 +91,54 @@ describe('the pieces store’s steps', () => {
     expect(personalSongsAddedLongAgo(3)).toBe(3)
   })
 
+  it('gives the learner’s songs their song ids, and the patterns in their versions pattern ids', () => {
+    const versions = (pattern: string) => ({
+      list: [
+        { id: 'v1', name: 'Slow', params: { pattern, tempo: 60 } },
+        { id: 'v2', name: 'Plain', params: {} },
+      ],
+      opens: 'v1',
+      next: 3,
+      names: {},
+    })
+    expect(
+      personalSongIds({
+        versions: { bz1: CHART, 'my-4': CHART },
+        songs: [{ id: 'my-1', title: 'Morning' }, 'odd'],
+        nextSong: 5,
+        annotations: { 'my-1': [{ bar: 1 }], bz1: [] },
+        recordingSync: { 'my-1': 20 },
+        songVersions: { 'my-1': versions('my-2'), bz1: versions('waltz') },
+        liveTempo: { 'my-1': { tempo: 90 } },
+        comments: { 'my-3': [{ text: 'here' }] },
+      }),
+    ).toEqual({
+      versions: { bz1: CHART, 'song-4': CHART },
+      songs: [{ id: 'song-1', title: 'Morning' }, 'odd'],
+      nextSong: 5,
+      annotations: { 'song-1': [{ bar: 1 }], bz1: [] },
+      recordingSync: { 'song-1': 20 },
+      songVersions: { 'song-1': versions('pattern-2'), bz1: versions('waltz') },
+      liveTempo: { 'song-1': { tempo: 90 } },
+      comments: { 'song-3': [{ text: 'here' }] },
+    })
+    expect(personalSongIds('broken')).toBe('broken')
+  })
+
+  it('keeps the score history of each of the learner’s songs under its song id', () => {
+    expect(historyOfPersonalSongIds({ moments: { 'my-1': [{ at: 1 }], bz1: [] } })).toEqual({
+      moments: { 'song-1': [{ at: 1 }], bz1: [] },
+    })
+    expect(historyOfPersonalSongIds('broken')).toBe('broken')
+  })
+
   it.each(Array.from({ length: PIECES_VERSION - 1 }, (_, at) => at + 1))(
     'reads a version-%i save forward',
     (version) => {
       const state = opened(savedAt(version, stateAt(version))).getState()
       expect(state.versions.bz1).toMatchObject({ key: 'Bm', staves: [{ notes: 'B4/4' }] })
       expect(state.songs.map((song) => [song.id, song.title, song.key])).toEqual([
-        ['my-1', 'Morning', 'Bm'],
+        ['song-1', 'Morning', 'Bm'],
       ])
       expect(state.nextSong).toBe(2)
     },
@@ -109,7 +152,7 @@ describe('the pieces store’s steps', () => {
     const state = opened(
       savedAt(29, { songs: [{ id: 'my-1', title: 'Grace', added: ADDED, ...sung }], nextSong: 2 }),
     ).getState()
-    expect(PIECES_VERSION).toBe(31)
+    expect(PIECES_VERSION).toBe(32)
     expect(state.songs[0]?.sections).toEqual(sung.sections)
   })
 
@@ -121,7 +164,7 @@ describe('the pieces store’s steps', () => {
 
   it('merges a discarded save into the songs kept since, and renames it', () => {
     const discarded = JSON.stringify({ state: stateAt(13), version: 13 })
-    const since = { id: 'my-1', title: 'Since', added: ADDED, ...WITH_STAVES }
+    const since = { id: 'song-1', title: 'Since', added: ADDED, ...WITH_STAVES }
     const storage = savedAt(PIECES_VERSION, { songs: [since], nextSong: 2 })
     storage.setItem(`${PIECES_STORAGE_KEY}.v13`, discarded)
     const carried = JSON.stringify({ state: stateAt(20), version: 20 })
@@ -131,8 +174,8 @@ describe('the pieces store’s steps', () => {
     const state = store.getState()
 
     expect(state.songs.map((song) => [song.id, song.title])).toEqual([
-      ['my-1', 'Since'],
-      ['my-2', 'Morning'],
+      ['song-1', 'Since'],
+      ['song-2', 'Morning'],
     ])
     expect(state.versions.bz1).toMatchObject({ key: 'Bm' })
     expect(state.nextSong).toBe(3)
@@ -142,7 +185,7 @@ describe('the pieces store’s steps', () => {
 
     store.setState({ songs: state.songs.slice(0, 1), versions: {} })
     const again = opened(storage).getState()
-    expect(again.songs.map((song) => song.id)).toEqual(['my-1'])
+    expect(again.songs.map((song) => song.id)).toEqual(['song-1'])
     expect(again.versions).toEqual({})
   })
 })

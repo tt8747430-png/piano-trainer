@@ -2,9 +2,10 @@ import type { StoreApi } from 'zustand/vanilla'
 import { createSavedStore, isRecord, savedObject, type SavingOptions } from '@/shared/lib'
 import { isInversion, readChordSymbol } from '@/shared/lib/music'
 import { latestPieces, type ChosenInversions, type PieceInversions } from './chosen'
+import { DIAGRAM_INVERSIONS_STEPS } from './steps'
 
 export const DIAGRAM_INVERSIONS_STORAGE_KEY = 'pt-diagram-inversions'
-export const DIAGRAM_INVERSIONS_VERSION = 1
+export const DIAGRAM_INVERSIONS_VERSION = 2
 
 export interface DiagramInversionsState {
   readonly pieces: PieceInversions
@@ -19,6 +20,7 @@ export const createDiagramInversionsStore = (saving: SavingOptions = {}): Diagra
       version: DIAGRAM_INVERSIONS_VERSION,
       initial: { pieces: {} },
       read: sanitize,
+      steps: DIAGRAM_INVERSIONS_STEPS,
     },
     saving,
   )

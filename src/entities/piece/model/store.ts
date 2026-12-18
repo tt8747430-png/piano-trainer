@@ -1,7 +1,8 @@
 import { annotationOf, type Annotation } from './annotations'
 import { liveTempoOf, type LiveTempo } from './live-tempo'
 import { scoreCommentOf, type ScoreComment } from './score-comments'
-import { musicSplit, PIECES_STEPS } from './steps'
+import { musicSplit } from './layout-split'
+import { PIECES_STEPS } from './steps'
 import { layoutsDoubled } from './ticks-doubled'
 import type { StoreApi } from 'zustand/vanilla'
 import { defaultPattern, isPatternId } from '@/entities/pattern/@x/piece'
@@ -59,7 +60,7 @@ import {
 } from './types'
 
 export const PIECES_STORAGE_KEY = 'pt-pieces'
-export const PIECES_VERSION = 31
+export const PIECES_VERSION = 32
 
 export interface PiecesState {
   readonly versions: Readonly<Record<PieceId, PieceMusic>>

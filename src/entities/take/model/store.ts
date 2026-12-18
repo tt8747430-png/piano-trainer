@@ -18,7 +18,7 @@ import {
 import { TAKES_STEPS } from './steps'
 
 export const TAKES_STORAGE_KEY = 'pt-takes'
-export const TAKES_VERSION = 4
+export const TAKES_VERSION = 5
 
 export interface TakesState {
   readonly takes: readonly Take[]

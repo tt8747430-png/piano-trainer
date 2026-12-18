@@ -1,3 +1,4 @@
+import { renameSong } from '@/entities/piece/@x/library'
 import { isRecord, unchangedSave } from '@/shared/lib'
 
 const SETLIST_ID = /^set-([1-9]\d*)$/
@@ -45,6 +46,54 @@ export function cardLooksGone(saved: unknown): unknown {
   return rest
 }
 
+const renamedSongs = (list: unknown): unknown =>
+  Array.isArray(list)
+    ? list.map((id: unknown) => (typeof id === 'string' ? renameSong(id) : id))
+    : list
+
+const renamedKeys = (record: unknown): unknown =>
+  isRecord(record)
+    ? Object.fromEntries(Object.entries(record).map(([id, value]) => [renameSong(id), value]))
+    : record
+
+const withSongs = (folder: unknown): unknown =>
+  isRecord(folder) && folder.songs !== undefined
+    ? { ...folder, songs: renamedSongs(folder.songs) }
+    : folder
+
+const withId = (entry: unknown): unknown =>
+  isRecord(entry) && typeof entry.id === 'string' ? { ...entry, id: renameSong(entry.id) } : entry
+
+function archived(entry: unknown): unknown {
+  if (!isRecord(entry)) return entry
+  if (entry.kind === 'song') return withId(entry)
+  if (entry.kind !== 'folder') return entry
+  const { folder, subfolders } = entry
+  return {
+    ...entry,
+    folder: withSongs(folder),
+    ...(Array.isArray(subfolders) ? { subfolders: subfolders.map(withSongs) } : {}),
+  }
+}
+
+const mapped = (list: unknown, change: (each: unknown) => unknown): unknown =>
+  Array.isArray(list) ? list.map(change) : list
+
+export function personalSongIds(saved: unknown): unknown {
+  if (!isRecord(saved)) return saved
+  const { folders, home, favourites, archive, trash, songLooks, songDetails } = saved
+  return {
+    ...saved,
+    ...(folders === undefined ? {} : { folders: mapped(folders, withSongs) }),
+    ...(home === undefined ? {} : { home: renamedSongs(home) }),
+    ...(favourites === undefined ? {} : { favourites: renamedSongs(favourites) }),
+    ...(archive === undefined ? {} : { archive: mapped(archive, archived) }),
+    ...(trash === undefined ? {} : { trash: mapped(trash, withId) }),
+    ...(songLooks === undefined ? {} : { songLooks: renamedKeys(songLooks) }),
+    ...(songDetails === undefined ? {} : { songDetails: renamedKeys(songDetails) }),
+  }
+}
+
 export const LIBRARY_STEPS = {
   1: setlistsBecomeFolders,
   2: unchangedSave,
@@ -54,4 +103,5 @@ export const LIBRARY_STEPS = {
   6: sortsRenamed,
   7: unchangedSave,
   8: cardLooksGone,
+  9: personalSongIds,
 } as const

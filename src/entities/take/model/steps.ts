@@ -1,3 +1,4 @@
+import { renameSong } from '@/entities/piece/@x/take'
 import { isRecord, unchangedSave } from '@/shared/lib'
 import { beatsPerBar, isMeter } from '@/shared/lib/music'
 import { LONGEST_TAKE_MS } from './types'
@@ -29,8 +30,14 @@ export const barlinesAdded = (saved: unknown): unknown =>
     return bars ? { ...take, bars } : take
   })
 
+export const personalSongIds = (saved: unknown): unknown =>
+  withTakes(saved, (take) =>
+    typeof take.pieceId === 'string' ? { ...take, pieceId: renameSong(take.pieceId) } : take,
+  )
+
 export const TAKES_STEPS = {
   1: barlinesAdded,
   2: unchangedSave,
   3: unchangedSave,
+  4: personalSongIds,
 } as const

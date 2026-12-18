@@ -1,3 +1,5 @@
+import { renameSong } from '@/entities/piece/@x/progress'
+import { renameHref, renameStepId } from '@/entities/views/@x/progress'
 import { isRecord, unchangedSave } from '@/shared/lib'
 
 const EXERCISE_TEMPO = /^[a-z][a-z0-9-]*(:[0-9]+)?$/
@@ -48,6 +50,51 @@ export const songLastPlayedUnknown = (saved: unknown): unknown =>
 export const songsWithoutPickup = (saved: unknown): unknown =>
   withSongPlays(saved, (play) => ('pickup' in play ? play : { ...play, pickup: false }))
 
+type Rename = (key: string) => string
+
+const PER_STEP = ['learned', 'read'] as const
+const PER_PIECE = ['practised', 'songs'] as const
+const PER_PIECE_PART = ['lessons', 'holds'] as const
+
+function renamePiecePart(key: string): string {
+  const colon = key.indexOf(':')
+  return colon === -1 ? key : `${renameSong(key.slice(0, colon))}${key.slice(colon)}`
+}
+
+function renameRunKey(key: string): string {
+  const [kind, run, ...rest] = key.split(':')
+  return kind === 'play' && run !== undefined ? [kind, renameSong(run), ...rest].join(':') : key
+}
+
+const renamedKeys = (record: Record<string, unknown>, rename: Rename): Record<string, unknown> =>
+  Object.fromEntries(Object.entries(record).map(([key, value]) => [rename(key), value]))
+
+function renamedRun(run: unknown): unknown {
+  if (!isRecord(run)) return run
+  return {
+    ...run,
+    ...(typeof run.key === 'string' ? { key: renameRunKey(run.key) } : {}),
+    ...(typeof run.href === 'string' ? { href: renameHref(run.href) } : {}),
+  }
+}
+
+export function personalIdsPerKind(saved: unknown): unknown {
+  if (!isRecord(saved)) return saved
+  const renamed: Record<string, unknown> = { ...saved }
+  const keysOf = (fields: readonly string[], rename: Rename) => {
+    for (const field of fields) {
+      const record = saved[field]
+      if (isRecord(record)) renamed[field] = renamedKeys(record, rename)
+    }
+  }
+  keysOf(PER_STEP, renameStepId)
+  keysOf(PER_PIECE, renameSong)
+  keysOf(PER_PIECE_PART, renamePiecePart)
+  keysOf(['trainers'], renameRunKey)
+  if (Array.isArray(saved.history)) renamed.history = saved.history.map(renamedRun)
+  return renamed
+}
+
 export const PROGRESS_STEPS = {
   1: unchangedSave,
   2: unchangedSave,
@@ -61,4 +108,5 @@ export const PROGRESS_STEPS = {
   10: songLastPlayedUnknown,
   11: unchangedSave,
   12: songsWithoutPickup,
+  13: personalIdsPerKind,
 } as const

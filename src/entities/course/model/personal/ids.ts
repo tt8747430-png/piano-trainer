@@ -2,8 +2,8 @@ import { FOLDER_PAINTS, isFolderPicture, type FolderLook } from '@/entities/libr
 import type { Locale, LocalText } from '@/shared/i18n'
 import { isOneOf, isRecord } from '@/shared/lib'
 
-export type PersonalLessonId = `own-lesson-${number}`
-export type PersonalCourseId = `own-course-${number}`
+export type PersonalLessonId = `lesson-${number}`
+export type PersonalCourseId = `course-${number}`
 
 export interface PersonalCourse {
   readonly id: PersonalCourseId
@@ -20,18 +20,31 @@ export const MOST_PERSONAL_ITEMS = 200
 
 export const DEFAULT_COURSE_LOOK: FolderLook = { picture: 'book', paint: 'sky' }
 
-const PERSONAL_LESSON = /^own-lesson-[1-9]\d*$/
-const PERSONAL_COURSE = /^own-course-[1-9]\d*$/
+const PERSONAL_LESSON = /^lesson-[1-9]\d*$/
+const PERSONAL_COURSE = /^course-[1-9]\d*$/
 
 export const isPersonalLessonId = (value: unknown): value is PersonalLessonId =>
   typeof value === 'string' && PERSONAL_LESSON.test(value)
 export const isPersonalCourseId = (value: unknown): value is PersonalCourseId =>
   typeof value === 'string' && PERSONAL_COURSE.test(value)
 
-export const personalLessonId = (number: number): PersonalLessonId => `own-lesson-${number}`
-export const personalCourseId = (number: number): PersonalCourseId => `own-course-${number}`
+export const personalLessonId = (number: number): PersonalLessonId => `lesson-${number}`
+export const personalCourseId = (number: number): PersonalCourseId => `course-${number}`
 
 export const personalNumber = (id: string): number => Number(id.slice(id.lastIndexOf('-') + 1))
+
+const SAVED_LESSON = /^own-lesson-([1-9]\d*)$/
+const SAVED_COURSE = /^own-course-([1-9]\d*)$/
+
+export function renameLesson(id: string): string {
+  const number = SAVED_LESSON.exec(id)?.[1]
+  return number === undefined ? id : personalLessonId(Number(number))
+}
+
+export function renameCourse(id: string): string {
+  const number = SAVED_COURSE.exec(id)?.[1]
+  return number === undefined ? id : personalCourseId(Number(number))
+}
 
 export function keptName(name: string): string | null {
   const kept = name.trim()

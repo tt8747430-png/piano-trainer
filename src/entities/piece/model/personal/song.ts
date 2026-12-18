@@ -1,7 +1,7 @@
 import type { LocalText } from '@/shared/i18n'
 import type { PieceMusic } from '../music'
 
-export type PersonalSongId = `my-${number}`
+export type PersonalSongId = `song-${number}`
 
 export interface PersonalSong extends PieceMusic {
   readonly id: PersonalSongId
@@ -12,11 +12,19 @@ export interface PersonalSong extends PieceMusic {
   readonly added: string
 }
 
-const PERSONAL_SONG_ID = /^my-[1-9]\d*$/
+const PERSONAL_SONG_ID = /^song-[1-9]\d*$/
 
 export const isPersonalSongId = (value: unknown): value is PersonalSongId =>
   typeof value === 'string' && PERSONAL_SONG_ID.test(value)
 
-export const personalSongId = (number: number): PersonalSongId => `my-${number}`
+export const personalSongId = (number: number): PersonalSongId => `song-${number}`
 
-export const personalSongNumber = (id: PersonalSongId): number => Number(id.slice(3))
+export const personalSongNumber = (id: PersonalSongId): number =>
+  Number(id.slice(id.indexOf('-') + 1))
+
+const SAVED_SONG = /^my-([1-9]\d*)$/
+
+export function renameSong(id: string): string {
+  const number = SAVED_SONG.exec(id)?.[1]
+  return number === undefined ? id : personalSongId(Number(number))
+}

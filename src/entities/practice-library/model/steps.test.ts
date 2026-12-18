@@ -19,7 +19,7 @@ const savedAt = (version: number, state: unknown) => {
 
 const SAD_SAVED = { id: 'mine-1', name: 'Sad loop', line: 'vi-IV-I-V', minor: false }
 
-const SAD: PersonalProgression = {
+const SAD = {
   id: 'mine-1',
   name: { en: 'Sad loop', ru: 'Sad loop' },
   line: 'vi-IV-I-V',
@@ -72,15 +72,91 @@ describe('the practice library save, version 3 to 4', () => {
   })
 })
 
+const SAD_NOW: PersonalProgression = { ...SAD, id: 'progression-1' }
+
+const PLACES = {
+  order: ['folder-1'],
+  placeNames: { shelf: 'Shelf' },
+  hiddenPlaces: [],
+  folders: [{ id: 'folder-1', name: 'Mornings' }],
+}
+
+const VERSION_4_ARRANGED = {
+  ...VERSION_4,
+  favourites: { exercises: ['hanon-1', 'my-1'], progressions: ['mine-1', 'pop-axis'] },
+  recent: {
+    exercises: ['hanon-1'],
+    accompaniment: ['pattern:my-2', 'pattern:waltz', 'study:my-2'],
+    progressions: ['mine-1', 'pop-axis'],
+  },
+  arrangements: {
+    exercises: { ...PLACES, placed: { 'my-1': 'folder-1' }, hiddenItems: ['my-1'] },
+    accompaniment: {
+      ...PLACES,
+      placed: { 'pattern:my-2': 'folder-1', 'pattern:waltz': 'shelf' },
+      itemNames: { 'pattern:my-2': 'Mine' },
+      hiddenItems: ['pattern:my-3'],
+      sequence: { 'folder-1': ['pattern:my-2', 'pattern:waltz'] },
+    },
+    progressions: {
+      ...PLACES,
+      placed: { 'mine-1': 'folder-1' },
+      itemNames: { 'mine-1': 'Sad' },
+      hiddenItems: ['mine-2', 'pop-axis'],
+      sequence: { 'folder-1': ['mine-1', 'pop-axis'] },
+    },
+  },
+}
+
+describe('the practice library save, version 4 to 5', () => {
+  it('gives the learner’s progressions and patterns their per-kind ids wherever the save holds them', () => {
+    expect(PRACTICE_LIBRARY_STEPS[4](VERSION_4_ARRANGED)).toStrictEqual({
+      ...VERSION_4_ARRANGED,
+      progressions: [SAD_NOW],
+      favourites: { exercises: ['hanon-1', 'my-1'], progressions: ['progression-1', 'pop-axis'] },
+      recent: {
+        exercises: ['hanon-1'],
+        accompaniment: ['pattern:pattern-2', 'pattern:waltz', 'study:my-2'],
+        progressions: ['progression-1', 'pop-axis'],
+      },
+      arrangements: {
+        exercises: { ...PLACES, placed: { 'my-1': 'folder-1' }, hiddenItems: ['my-1'] },
+        accompaniment: {
+          ...PLACES,
+          placed: { 'pattern:pattern-2': 'folder-1', 'pattern:waltz': 'shelf' },
+          itemNames: { 'pattern:pattern-2': 'Mine' },
+          hiddenItems: ['pattern:pattern-3'],
+          sequence: { 'folder-1': ['pattern:pattern-2', 'pattern:waltz'] },
+        },
+        progressions: {
+          ...PLACES,
+          placed: { 'progression-1': 'folder-1' },
+          itemNames: { 'progression-1': 'Sad' },
+          hiddenItems: ['progression-2', 'pop-axis'],
+          sequence: { 'folder-1': ['progression-1', 'pop-axis'] },
+        },
+      },
+    })
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(PRACTICE_LIBRARY_STEPS[4]('broken')).toBe('broken')
+  })
+})
+
 describe('the practice library store’s steps', () => {
   it.each([
     [1, VERSION_1],
     [2, VERSION_2],
     [3, VERSION_3],
+    [4, VERSION_4],
   ])('reads a version-%i save forward', (version, saved) => {
     const state = opened(savedAt(version, saved)).getState()
-    expect(state.progressions).toEqual([SAD])
-    expect(state.favourites).toEqual(VERSION_1.favourites)
+    expect(state.progressions).toEqual([SAD_NOW])
+    expect(state.favourites).toEqual({
+      exercises: ['hanon-1'],
+      progressions: ['progression-1', 'pop-axis'],
+    })
     expect(state.nextProgression).toBe(2)
   })
 
@@ -91,10 +167,10 @@ describe('the practice library store’s steps', () => {
 
   it('merges a discarded save into what was kept since, and renames it', () => {
     const discarded = JSON.stringify({ state: VERSION_2, version: 2 })
-    const since: PersonalProgression = { ...SAD, name: { en: 'Since', ru: 'Since' } }
+    const since: PersonalProgression = { ...SAD_NOW, name: { en: 'Since', ru: 'Since' } }
     const storage = savedAt(PRACTICE_LIBRARY_VERSION, {
       ...VERSION_4,
-      favourites: { exercises: [], progressions: ['mine-1'] },
+      favourites: { exercises: [], progressions: ['progression-1'] },
       progressions: [since],
       arrangements: {},
       recent: {},
@@ -104,10 +180,10 @@ describe('the practice library store’s steps', () => {
     const store = opened(storage)
     const state = store.getState()
 
-    expect(state.progressions).toEqual([since, { ...SAD, id: 'mine-2' }])
+    expect(state.progressions).toEqual([since, { ...SAD, id: 'progression-2' }])
     expect(state.favourites).toEqual({
       exercises: ['hanon-1'],
-      progressions: ['mine-1', 'mine-2', 'pop-axis'],
+      progressions: ['progression-1', 'progression-2', 'pop-axis'],
     })
     expect(state.arrangements.exercises.folders).toEqual([{ id: 'folder-1', name: 'Mornings' }])
     expect(state.nextProgression).toBe(3)

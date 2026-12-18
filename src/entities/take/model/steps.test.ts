@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createTakesStore, TAKES_STORAGE_KEY, TAKES_VERSION } from './store'
-import { barlinesAdded } from './steps'
+import { barlinesAdded, personalSongIds } from './steps'
 
 const opened = (storage: Storage) => createTakesStore({ storage, otherTabs: new EventTarget() })
 
@@ -52,6 +52,23 @@ describe('the takes store’s steps', () => {
     expect(barlinesAdded('odd')).toBe('odd')
   })
 
+  it('keeps each take on its song under the song’s id', () => {
+    expect(
+      personalSongIds({
+        takes: [VERSION_2_TAKE, { ...VERSION_2_TAKE, id: 'take-3', pieceId: 'bz1' }, 'odd'],
+        nextTake: 4,
+      }),
+    ).toEqual({
+      takes: [
+        { ...VERSION_2_TAKE, pieceId: 'song-1' },
+        { ...VERSION_2_TAKE, id: 'take-3', pieceId: 'bz1' },
+        'odd',
+      ],
+      nextTake: 4,
+    })
+    expect(personalSongIds('odd')).toBe('odd')
+  })
+
   it('reads a version-1 save forward, its take kept', () => {
     const state = opened(savedAt(1, { takes: [VERSION_1_TAKE], nextTake: 2 })).getState()
     expect(state.takes.map((take) => [take.id, take.bars, take.fromBar, take.name])).toEqual([
@@ -87,15 +104,15 @@ describe('the takes store’s steps', () => {
       state: { takes: [VERSION_2_TAKE], free: [], nextTake: 3 },
       version: 2,
     })
-    const fresh = { ...VERSION_2_TAKE, id: 'take-1', pieceId: 'my-9' }
+    const fresh = { ...VERSION_2_TAKE, id: 'take-1', pieceId: 'song-9' }
     const storage = savedAt(TAKES_VERSION, { takes: [fresh], nextTake: 2 })
     storage.setItem(`${TAKES_STORAGE_KEY}.v2`, discarded)
 
     const store = opened(storage)
 
     expect(store.getState().takes.map((take) => [take.id, take.pieceId])).toEqual([
-      ['take-1', 'my-9'],
-      ['take-2', 'my-1'],
+      ['take-1', 'song-9'],
+      ['take-2', 'song-1'],
     ])
     expect(storage.getItem(`${TAKES_STORAGE_KEY}.v2`)).toBeNull()
     expect(storage.getItem(`${TAKES_STORAGE_KEY}.v2.recovered`)).toBe(discarded)
@@ -110,7 +127,7 @@ describe('the takes store’s steps', () => {
 
   it('gives a recovered take whose number was taken since a new one', () => {
     const storage = savedAt(TAKES_VERSION, {
-      takes: [{ ...VERSION_2_TAKE, id: 'take-2', pieceId: 'my-9' }],
+      takes: [{ ...VERSION_2_TAKE, id: 'take-2', pieceId: 'song-9' }],
       nextTake: 3,
     })
     storage.setItem(
@@ -119,8 +136,8 @@ describe('the takes store’s steps', () => {
     )
     const state = opened(storage).getState()
     expect(state.takes.map((take) => [take.id, take.pieceId])).toEqual([
-      ['take-2', 'my-9'],
-      ['take-3', 'my-1'],
+      ['take-2', 'song-9'],
+      ['take-3', 'song-1'],
     ])
     expect(state.nextTake).toBe(4)
   })

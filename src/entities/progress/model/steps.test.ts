@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { createMemoryStorage } from '@/shared/lib'
 import { createProgressStore, PROGRESS_STORAGE_KEY, PROGRESS_VERSION } from './store'
 import {
+  personalIdsPerKind,
   songBarsAsReached,
   songLastPlayedUnknown,
   songsWithoutPickup,
@@ -154,5 +155,73 @@ describe('the progress store’s steps', () => {
 
     store.setState({ practised: {} })
     expect(opened(storage).getState().practised).toEqual({})
+  })
+
+  it('renames the learner’s own items by the field that holds each, a run’s hash kept', () => {
+    const at = '2026-12-01T10:00:00.000Z'
+    const played = { kind: 'played', title: 'Mine', tempo: 80, accuracy: 90, at }
+    expect(
+      personalIdsPerKind({
+        learned: {
+          'lesson:own-lesson-1': at,
+          'course:own-course-2/own-lesson-3': at,
+          'course:basics/first-steps': at,
+          'piece:my-4': at,
+          'piece:bz1': at,
+        },
+        read: { 'lesson:own-lesson-1': [0, 2] },
+        practised: { 'my-4': at, bz1: at },
+        songs: { 'my-4': { times: 2 } },
+        lessons: { 'my-4:bars:1-4': at, 'bz1:chord:C': at },
+        holds: { 'my-4:chord:G7': 1 },
+        trainers: { 'play:my-4:k3x9': { runs: 1 }, 'intervals:2': { runs: 3 } },
+        tempos: { 'hanon-1:C': 80 },
+        history: [
+          {
+            ...played,
+            key: 'play:my-4:k3x9',
+            href: '/play/my-4?pattern=my-2&course=own-course-2&key=C',
+          },
+          { ...played, key: 'play:jam:z1', href: '/practice/accompaniment/patterns/my-2' },
+          { ...played, key: 'play:jam:z2', href: '/practice/progressions/mine-5/edit' },
+          { ...played, key: 'play:jam:z3', href: '/lessons/own-lesson-1' },
+          { ...played, key: 'play:jam:z4', href: '/courses/own-course-2/own-lesson-3' },
+          { kind: 'quiz', key: 'intervals:2', accuracy: 80, at },
+        ],
+        bestTake: 40,
+      }),
+    ).toEqual({
+      learned: {
+        'lesson:lesson-1': at,
+        'course:course-2/lesson-3': at,
+        'course:basics/first-steps': at,
+        'piece:song-4': at,
+        'piece:bz1': at,
+      },
+      read: { 'lesson:lesson-1': [0, 2] },
+      practised: { 'song-4': at, bz1: at },
+      songs: { 'song-4': { times: 2 } },
+      lessons: { 'song-4:bars:1-4': at, 'bz1:chord:C': at },
+      holds: { 'song-4:chord:G7': 1 },
+      trainers: { 'play:song-4:k3x9': { runs: 1 }, 'intervals:2': { runs: 3 } },
+      tempos: { 'hanon-1:C': 80 },
+      history: [
+        {
+          ...played,
+          key: 'play:song-4:k3x9',
+          href: '/play/song-4?pattern=pattern-2&course=course-2&key=C',
+        },
+        { ...played, key: 'play:jam:z1', href: '/practice/accompaniment/patterns/pattern-2' },
+        { ...played, key: 'play:jam:z2', href: '/practice/progressions/progression-5/edit' },
+        { ...played, key: 'play:jam:z3', href: '/lessons/lesson-1' },
+        { ...played, key: 'play:jam:z4', href: '/courses/course-2/lesson-3' },
+        { kind: 'quiz', key: 'intervals:2', accuracy: 80, at },
+      ],
+      bestTake: 40,
+    })
+  })
+
+  it('leaves a progress save it cannot read as it is', () => {
+    expect(personalIdsPerKind('broken')).toBe('broken')
   })
 })

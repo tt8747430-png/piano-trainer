@@ -8,7 +8,7 @@ import { isPersonalPatternId, keptText, personalNumber, type PersonalPatternId }
 import { PERSONAL_PATTERNS_STEPS } from './steps'
 
 export const PATTERNS_STORAGE_KEY = 'pt-patterns'
-export const PATTERNS_VERSION = 2
+export const PATTERNS_VERSION = 3
 
 export interface PersonalPattern {
   readonly id: PersonalPatternId

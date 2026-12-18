@@ -60,3 +60,114 @@ describe('the personal library save, version 3 to 4', () => {
     expect(PERSONAL_STEPS[3]('broken')).toBe('broken')
   })
 })
+
+describe('the personal library save, version 4 to 5', () => {
+  const section = (blocks: readonly unknown[]) => ({ heading: { en: 'A', ru: 'A' }, blocks })
+  const lessonWith = (id: string, blocks: readonly unknown[], after?: readonly string[]) => ({
+    id,
+    title: { en: 'Mine', ru: 'Mine' },
+    summary: { en: '', ru: '' },
+    sections: [section(blocks)],
+    ...(after ? { after } : {}),
+  })
+
+  it('gives the lessons, the courses and what a lesson opens their per-kind ids', () => {
+    const v4 = {
+      lessons: [
+        lessonWith(
+          'own-lesson-1',
+          [
+            { kind: 'pattern', pattern: 'my-2', piece: 'my-3' },
+            { kind: 'pattern', pattern: 'waltz', piece: 'bz1' },
+            {
+              kind: 'link',
+              title: { en: 'Go', ru: 'Go' },
+              target: { opens: 'lesson', lesson: 'own-lesson-2' },
+            },
+            {
+              kind: 'link',
+              title: { en: 'Go', ru: 'Go' },
+              target: { opens: 'lesson', lesson: 'scales' },
+            },
+            {
+              kind: 'link',
+              title: { en: 'Play', ru: 'Play' },
+              target: { opens: 'piece', piece: 'my-3', pattern: 'my-2' },
+            },
+            {
+              kind: 'link',
+              title: { en: 'Chord', ru: 'Chord' },
+              target: { opens: 'chords', chord: 'my-2' },
+            },
+            { kind: 'text', text: { en: 'my-2', ru: 'my-2' } },
+          ],
+          ['own-lesson-2', 'basics'],
+        ),
+        { id: 'own-lesson-2', sections: 'unread' },
+      ],
+      courses: [
+        {
+          id: 'own-course-1',
+          title: { en: 'Hymns', ru: 'Hymns' },
+          summary: { en: '', ru: '' },
+          look: {},
+          shelf: null,
+          lessons: ['own-lesson-1', 'first-steps', 'own-lesson-2'],
+        },
+      ],
+      nextLesson: 3,
+      nextCourse: 2,
+    }
+    expect(PERSONAL_STEPS[4](v4)).toStrictEqual({
+      lessons: [
+        lessonWith(
+          'lesson-1',
+          [
+            { kind: 'pattern', pattern: 'pattern-2', piece: 'song-3' },
+            { kind: 'pattern', pattern: 'waltz', piece: 'bz1' },
+            {
+              kind: 'link',
+              title: { en: 'Go', ru: 'Go' },
+              target: { opens: 'lesson', lesson: 'lesson-2' },
+            },
+            {
+              kind: 'link',
+              title: { en: 'Go', ru: 'Go' },
+              target: { opens: 'lesson', lesson: 'scales' },
+            },
+            {
+              kind: 'link',
+              title: { en: 'Play', ru: 'Play' },
+              target: { opens: 'piece', piece: 'song-3', pattern: 'pattern-2' },
+            },
+            {
+              kind: 'link',
+              title: { en: 'Chord', ru: 'Chord' },
+              target: { opens: 'chords', chord: 'my-2' },
+            },
+            { kind: 'text', text: { en: 'my-2', ru: 'my-2' } },
+          ],
+          ['lesson-2', 'basics'],
+        ),
+        { id: 'lesson-2', sections: 'unread' },
+      ],
+      courses: [
+        {
+          id: 'course-1',
+          title: { en: 'Hymns', ru: 'Hymns' },
+          summary: { en: '', ru: '' },
+          look: {},
+          shelf: null,
+          lessons: ['lesson-1', 'first-steps', 'lesson-2'],
+        },
+      ],
+      nextLesson: 3,
+      nextCourse: 2,
+    })
+  })
+
+  it('leaves a save it cannot read as it is', () => {
+    expect(PERSONAL_STEPS[4]('broken')).toBe('broken')
+    expect(PERSONAL_STEPS[4]({ lessons: 'odd' })).toStrictEqual({ lessons: 'odd' })
+  })
+})
