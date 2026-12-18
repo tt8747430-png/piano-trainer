@@ -55,8 +55,12 @@ deploy. This file is the plan's start; the end state is written in full before a
    key and walk. What changes is the model and the engine under them, not what the learner sees.
 
 ## Build order (one commit each, suites green between)
-1. Engine: merge `arrange` into the band engine (a pattern as a piano-only band style); songs, progressions and
-   chord sheets all play through it; same sound tests (performance snapshots) before and after.
+1. Engine (corrected after reading): the piano is already one engine, since `arrangeStyle` plays its piano through
+   `arrange(chart, …)` and only adds bass and drums. The split is the input: the band reads a `ChordSheet`
+   (`sheetToChart` inside), songs and progressions hand `arrange` a `Chart`. Step 1 makes the band take a chart
+   with per-bar plays, so a song or a progression can have a band too, and `writtenPiano` is the band's piano for
+   any chart. Characterisation tests on today's output (piano notes of a progression, a song chart and a sheet;
+   the band's bass and drums for a sheet) come first and must not change.
 2. Progressions: `songOfProgression`; the progression player plays that song; `arrangeProgression` deleted.
 3. Chord sheets: the chord-track song model, the text notation reading and writing it, pt-chord-sheets → pt-pieces
    step, the chord player on songs; `ChordSheetEntry` deleted.
